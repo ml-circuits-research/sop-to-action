@@ -51,7 +51,7 @@ export function opTransformCompose({ circuit, ctx, wave }) {
   let bridge = '';
   let synthesis = '';
 
-  if (nocturnal.length >= 2 || (topics.length >= 2 && facts.length >= 2)) {
+  if (nocturnal.length >= 2) {
     const cleanText = (s) => lowerLeadUnlessProper(s, ctx.catalog);
     const f1 = facts.find((f) => f.entity === 'firefly') || facts.find((f) => f.entity === topics[0]) || facts[0];
     const f2 = facts.find((f) => f.entity !== f1?.entity) || facts[1];
@@ -65,6 +65,15 @@ export function opTransformCompose({ circuit, ctx, wave }) {
     } else {
       synthesis = `Put together, each one solves the same challenge differently: finding structure where visibility is low`;
     }
+  } else if (topics.length >= 2 && facts.length >= 2) {
+    const cleanText = (s) => lowerLeadUnlessProper(s, ctx.catalog);
+    const f1 = facts.find((f) => f.entity === topics[0]) || facts[0];
+    const f2 = facts.find((f) => f.entity && f.entity !== f1?.entity) || facts[1];
+    thesis = `Tracing the thread across ${topics.slice(0, 4).join(', ')}, each builds a different way of ordering ideas and testing the world`;
+    if (f1 && f2) {
+      bridge = `From one side, ${cleanText(f1.text)}; from the other, ${cleanText(f2.text)}`;
+    }
+    synthesis = `Taken together, they link disciplined observation with broader human questions of meaning and method`;
   }
 
   const composedText = [thesis, bridge, synthesis].filter(Boolean).join('. ');

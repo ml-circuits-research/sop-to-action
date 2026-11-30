@@ -8,32 +8,90 @@ import { KnowledgeCatalog } from './knowledge/catalog.mjs';
 import { createNluReader } from './nlu/reader.mjs';
 import { DiscourseRealizer } from './realize/realizer.mjs';
 import { createRewriterRegistry } from './rewriters/index.mjs';
+import { BeamKernelStrategy } from './strategies/beam-kernel.mjs';
 import { DecisionTableEngine } from './strategies/decision-table.mjs';
+import { GuidedSynthesisStrategy } from './strategies/guided-synthesis.mjs';
+import { HornRegressionStrategy } from './strategies/horn-regression.mjs';
 
 const WORLD_FILE = (name) => fileURLToPath(new URL(`../worlds/${name}`, import.meta.url));
 const SCHEMA_FILE = (name) => fileURLToPath(new URL(`../schemas/${name}`, import.meta.url));
 const SYNTAX_SCHEMA_FILE = fileURLToPath(new URL('../../soplang-nlu/schemas/syntax/schema.sop', import.meta.url));
 
+export const AVAILABLE_STRATEGIES = ['decision-table', 'beam-kernel', 'horn-regression', 'guided-synthesis'];
+export const AVAILABLE_STORAGES = ['memory', 'sqlite'];
+
+const STRATEGY_ALIASES = new Map([
+  ['1', 'decision-table'],
+  ['dt', 'decision-table'],
+  ['decision', 'decision-table'],
+  ['decision-table', 'decision-table'],
+  ['2', 'beam-kernel'],
+  ['beam', 'beam-kernel'],
+  ['kernel', 'beam-kernel'],
+  ['beam-kernel', 'beam-kernel'],
+  ['3', 'horn-regression'],
+  ['horn', 'horn-regression'],
+  ['reg', 'horn-regression'],
+  ['regression', 'horn-regression'],
+  ['horn-regression', 'horn-regression'],
+  ['4', 'guided-synthesis'],
+  ['guided', 'guided-synthesis'],
+  ['gs', 'guided-synthesis'],
+  ['synth', 'guided-synthesis'],
+  ['guided-synthesis', 'guided-synthesis'],
+]);
+
+export function resolveStrategyName(input) {
+  const key = String(input ?? '').trim().toLowerCase();
+  const canonical = STRATEGY_ALIASES.get(key);
+  if (!canonical) {
+    throw new Error(`Unknown strategy "${input}". Choose one of: ${AVAILABLE_STRATEGIES.join(', ')} (or 1..4 / dt / beam / horn / guided)`);
+  }
+  return canonical;
+}
+
+function createStrategyEngine(strategy) {
+  if (strategy === 'decision-table') return new DecisionTableEngine([WORLD_FILE('decision-tables.sop')]);
+  if (strategy === 'beam-kernel') return new BeamKernelStrategy();
+  if (strategy === 'horn-regression') return new HornRegressionStrategy();
+  if (strategy === 'guided-synthesis') return new GuidedSynthesisStrategy();
+  throw new Error(`Unknown strategy "${strategy}". Expected one of: ${AVAILABLE_STRATEGIES.join(', ')}`);
+}
+
 /**
  * Create a sop-to-action Symbolic LLM session/synthesizer.
- * Default strategy: `decision-table` with wildcards, groups, and recursive JS circuit rewriters.
- * Default NLU: `spacy` from `soplang-nlu` (86.8% Official GOAL).
+ * Host-configured `strategy` and `storage` ('memory' | 'sqlite') over 100% pure `.sop` primary files.
+ * Supports zero-latency live switching via `setStrategy(nameOrAlias)` without losing session memory.
  */
 export async function createSynthesizer({
   strategy = 'decision-table',
+  storage = 'memory',
+  sqlitePath,
   nluStrategy = 'spacy',
   knowledgeDir,
+  cultureDir,
   seed = 101,
   externalSop = '',
   nluReader = null,
 } = {}) {
   const catalog = new KnowledgeCatalog({
+    storage,
+    sqlitePath,
     knowledgeDir,
+    cultureDir,
     localWorlds: [WORLD_FILE('topics-and-preferences.sop'), WORLD_FILE('lexical-cues.sop')],
   });
   if (externalSop) catalog.loadExternalSopText(externalSop, 'external:init');
 
-  const dtEngine = new DecisionTableEngine([WORLD_FILE('decision-tables.sop')]);
+  let currentStrategy = resolveStrategyName(strategy);
+  const engineCache = new Map();
+  const getOrBuildEngine = (name) => {
+    if (!engineCache.has(name)) engineCache.set(name, createStrategyEngine(name));
+    return engineCache.get(name);
+  };
+
+  let strategyEngine = getOrBuildEngine(currentStrategy);
+  const dtEngine = getOrBuildEngine('decision-table');
   const realizer = new DiscourseRealizer([WORLD_FILE('discourse-patterns.sop')]);
   const rewriters = createRewriterRegistry();
 
@@ -41,25 +99,33 @@ export async function createSynthesizer({
     SCHEMA_FILE('w.s2a.dt.schema.sop'),
     SCHEMA_FILE('w.s2a.blackboard.schema.sop'),
     SCHEMA_FILE('w.s2a.casual.schema.sop'),
+    SCHEMA_FILE('w.s2a.culture.schema.sop'),
+    SCHEMA_FILE('w.s2a.kernel.schema.sop'),
     ...(existsSync(SYNTAX_SCHEMA_FILE) ? [SYNTAX_SCHEMA_FILE] : []),
   ].filter((p) => existsSync(p));
   const schemaValidator = new SchemaValidator(schemaFiles);
 
   const ownReader = !nluReader;
-  const reader = nluReader || await createNluReader({ strategy: nluStrategy });
+  let reader = nluReader || await createNluReader({ strategy: nluStrategy });
 
-  const createSession = ({ sessionSeed = seed } = {}) => {
-    const session = {
-      userName: null,
-      focus: [],
-      said: [],
-      history: [],
-      memory: { likes: [], facts: [] },
-    };
+  const createSession = ({ sessionSeed = seed, initialSession = null } = {}) => {
+    const session = initialSession
+      ? structuredClone(initialSession)
+      : {
+        userName: null,
+        focus: [],
+        said: [],
+        usedOpeners: [],
+        history: [],
+        memory: { likes: [], facts: [] },
+      };
     const rng = createRng(sessionSeed);
 
-    async function turn(text, { turnSeed = null, syntaxSopOverride = null } = {}) {
+    async function turn(text, { turnSeed = null, syntaxSopOverride = null, strategyOverride = null } = {}) {
       const t0 = performance.now();
+      const activeName = strategyOverride ? resolveStrategyName(strategyOverride) : currentStrategy;
+      const activeEngine = getOrBuildEngine(activeName);
+
       const nluRes = syntaxSopOverride
         ? { engine: 'override', text, sop: syntaxSopOverride, valid: true, ms: 0 }
         : await reader.parse(text);
@@ -67,6 +133,8 @@ export async function createSynthesizer({
       if (!nluRes.sop) {
         return {
           text,
+          strategy: activeName,
+          storage,
           nlu: nluRes,
           reply: "I couldn't parse that sentence cleanly — could you rephrase it?",
           circuit: new Circuit(),
@@ -75,10 +143,10 @@ export async function createSynthesizer({
         };
       }
 
-      const circuit = Circuit.fromSop(nluRes.sop, { viaOp: 'soplang-nlu', wave: 0 });
+      let circuit = Circuit.fromSop(nluRes.sop, { viaOp: 'soplang-nlu', wave: 0 });
       const turnRng = turnSeed !== null ? createRng(turnSeed) : rng;
 
-      const { waves, features } = await dtEngine.run(circuit, {
+      const runRes = await activeEngine.run(circuit, {
         text,
         catalog,
         session,
@@ -87,17 +155,20 @@ export async function createSynthesizer({
         rewriters,
       });
 
+      if (runRes?.circuit) circuit = runRes.circuit;
       const replyWire = circuit.get('reply1');
       const reply = replyWire ? attrFirst(replyWire, 'text', '') : '';
 
       return {
         text,
-        strategy,
+        strategy: activeName,
+        storage,
         nlu: nluRes,
         reply,
         circuit,
-        waves,
-        features,
+        waves: runRes?.waves ?? 0,
+        features: runRes?.features ?? null,
+        meta: runRes?.meta ?? null,
         ms: performance.now() - t0,
       };
     }
@@ -109,16 +180,67 @@ export async function createSynthesizer({
     };
   };
 
+  /** Parse once and compare all 4 symbolic strategies side-by-side without mutating the live session. */
+  async function compareTurn(text, { sessionSnapshot = null, compareSeed = seed } = {}) {
+    const nluRes = await reader.parse(text);
+    const out = [];
+    for (const st of AVAILABLE_STRATEGIES) {
+      const t0 = performance.now();
+      if (!nluRes.sop) {
+        out.push({ strategy: st, reply: '(NLU parse failed)', ms: 0, valid: false });
+        continue;
+      }
+      const isoSession = sessionSnapshot
+        ? structuredClone(sessionSnapshot)
+        : { userName: null, focus: [], said: [], usedOpeners: [], history: [], memory: { likes: [], facts: [] } };
+      let circuit = Circuit.fromSop(nluRes.sop, { viaOp: 'soplang-nlu', wave: 0 });
+      const eng = getOrBuildEngine(st);
+      const res = await eng.run(circuit, {
+        text,
+        catalog,
+        session: isoSession,
+        rng: createRng(compareSeed),
+        realizer,
+        rewriters,
+      });
+      if (res?.circuit) circuit = res.circuit;
+      const replyWire = circuit.get('reply1');
+      const reply = replyWire ? attrFirst(replyWire, 'text', '') : '';
+      const valid = schemaValidator.validate(circuit, { strictUnknownTypes: true }).ok;
+      out.push({ strategy: st, reply, ms: performance.now() - t0, valid });
+    }
+    return { text, nlu: nluRes, results: out };
+  }
+
   return {
-    strategy,
-    nluEngine: reader.name,
+    get strategy() { return currentStrategy; },
+    getStrategy: () => currentStrategy,
+    setStrategy(nameOrAlias) {
+      const next = resolveStrategyName(nameOrAlias);
+      currentStrategy = next;
+      strategyEngine = getOrBuildEngine(next);
+      return next;
+    },
+    availableStrategies: () => [...AVAILABLE_STRATEGIES],
+    storage,
+    storeStats: catalog.storeStats,
+    get nluEngine() { return reader.name; },
+    async setNluStrategy(nextNlu) {
+      if (!ownReader) throw new Error('Cannot switch shared NLU reader');
+      const fresh = await createNluReader({ strategy: nextNlu });
+      await reader.close();
+      reader = fresh;
+      return reader.name;
+    },
     catalog,
     dtEngine,
     schemaValidator,
     createSession,
+    compareTurn,
     validateCircuit: (circuit) => schemaValidator.validate(circuit, { strictUnknownTypes: true }),
     validateReplySyntax: (replyText) => reader.parse(replyText),
     async close() {
+      catalog.close();
       if (ownReader) await reader.close();
     },
   };

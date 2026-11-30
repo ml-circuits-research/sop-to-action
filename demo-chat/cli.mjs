@@ -1,14 +1,16 @@
 #!/usr/bin/env node
 import { createInterface } from 'node:readline/promises';
 import { stdin as input, stdout as output } from 'node:process';
-import { attrFirst, attrValues } from '../src/core/sop.mjs';
-import { createSynthesizer } from '../src/index.mjs';
+import { attrFirst } from '../src/core/sop.mjs';
+import { AVAILABLE_STORAGES, AVAILABLE_STRATEGIES, createSynthesizer } from '../src/index.mjs';
 import { createSpellBridge } from './spell-bridge.mjs';
 
 function parseArgs(argv) {
   const opts = {
     spell: 'hybrid',
     nlu: 'spacy',
+    strategy: 'guided-synthesis',
+    storage: 'memory',
     seed: 101,
     trace: false,
     once: null,
@@ -18,12 +20,14 @@ function parseArgs(argv) {
     const a = argv[i];
     if (a === '--spell' || a === '-s') opts.spell = argv[++i] ?? 'hybrid';
     else if (a === '--nlu') opts.nlu = argv[++i] ?? 'spacy';
+    else if (a === '--strategy' || a === '--st') opts.strategy = argv[++i] ?? 'guided-synthesis';
+    else if (a === '--storage') opts.storage = argv[++i] ?? 'memory';
     else if (a === '--seed') opts.seed = Number(argv[++i] ?? 101);
     else if (a === '--trace' || a === '-t') opts.trace = true;
     else if (a === '--once') opts.once = argv[++i] ?? '';
     else if (a === '--help' || a === '-h') {
       console.log(
-        `Usage: node demo-chat/cli.mjs [--spell hybrid|world-symspell|naive|off] [--nlu spacy|hmm-rules] [--seed N] [--trace] [--once "<text>"]`,
+        `Usage: node demo-chat/cli.mjs [--strategy ${AVAILABLE_STRATEGIES.join('|')}] [--storage ${AVAILABLE_STORAGES.join('|')}] [--spell hybrid|world-symspell|naive|off] [--nlu spacy|hmm-rules] [--seed N] [--trace] [--once "<text>"]`,
       );
       process.exit(0);
     } else {
@@ -34,18 +38,28 @@ function parseArgs(argv) {
   return opts;
 }
 
+function formatStrategyList(active) {
+  return AVAILABLE_STRATEGIES
+    .map((name, i) => `  ${name === active ? '*' : ' '} ${i + 1}. ${name}`)
+    .join('\n');
+}
+
 function formatHelp(spellBridge) {
   return [
     'Comenzi CLI:',
-    '  /help                 — afișează comenzile disponibile',
-    '  /trace                — pornește/oprește afișarea detaliată (syntax, plan, replan, fapte)',
-    '  /circuit              — afișează ultimul circuit Blackboard SOP Lang v1.1 + validarea pe schemă',
-    '  /memory               — afișează memoria de sesiune (nume, preferințe, focus, fapte spuse)',
-    '  /table                — afișează tabelul de decizie compilat (Markdown)',
-    `  /spell [strategie]    — afișează sau schimbă strategia spellchecker (${spellBridge.availableStrategies().join(', ')})`,
-    '  /seed <n>             — setează un nou seed pentru diversitatea răspunsurilor și resetează sesiunea',
-    '  /reset                — resetează conversația și memoria de sesiune',
-    '  /quit sau /exit       — închide chat-ul',
+    '  /help                     — afișează comenzile disponibile',
+    '  /st | /strategy [nume|1-4]— listează sau schimbă instant strategia (dt, beam, horn, guided)',
+    '  /dt /beam /horn /guided   — scurtături directe (merg și /1 /2 /3 /4)',
+    '  /compare [text]           — compară toate 4 strategiile pe text (sau pe ultima ta replică)',
+    `  /storage [memory|sqlite]  — afișează sau schimbă strategia de stocare (.sop pur)`,
+    '  /nlu [spacy|rvss|hmm-rules]— afișează sau schimbă parserul soplang-nlu',
+    `  /spell [strategie]        — afișează/schimbă spellchecker (${spellBridge.availableStrategies().join(', ')})`,
+    '  /trace                    — pornește/oprește trace-ul detaliat (syntax, plan, fapte)',
+    '  /circuit                  — afișează ultimul circuit Blackboard SOP Lang v1.1 + schema check',
+    '  /memory                   — afișează memoria sesiunii (nume, like-uri, focus, istoric)',
+    '  /table                    — afișează tabelul de decizie din worlds/decision-tables.sop',
+    '  /seed <n> | /reset        — schimbă seed-ul sau resetează sesiunea',
+    '  /quit sau /exit           — închide chat-ul',
   ].join('\n');
 }
 
@@ -59,8 +73,9 @@ function summarizeTurn(turnRes, spellRes, schemaCheck) {
   )];
   const spellTag = spellRes.changed ? `${spellRes.strategy}:fixed(${spellRes.corrections.length || 1})` : `${spellRes.strategy}:clean`;
   const nluMs = turnRes.nlu?.ms !== undefined ? `${turnRes.nlu.ms.toFixed(0)}ms` : 'n/a';
+  const synthMs = Math.max(0, turnRes.ms - (turnRes.nlu?.ms || 0)).toFixed(1);
   const schemaTag = schemaCheck.ok ? 'ok' : `err(${schemaCheck.violations.length})`;
-  return `[spell=${spellTag} | nlu=${turnRes.nlu?.engine}(${nluMs}) | dt=${turnRes.ms.toFixed(1)}ms | waves=${turnRes.waves} | replans=${rewrites.length ? rewrites.join(',') : 'none'} | schema=${schemaTag} | sources=${shards.length ? shards.join(',') : 'session'}]`;
+  return `[strategy=${turnRes.strategy} | storage=${turnRes.storage} | spell=${spellTag} | nlu=${turnRes.nlu?.engine}(${nluMs}) | synth=${synthMs}ms | replans=${rewrites.length ? rewrites.join(',') : 'none'} | schema=${schemaTag} | sources=${shards.length ? shards.join(',') : 'session'}]`;
 }
 
 function printTrace(turnRes) {
@@ -87,24 +102,126 @@ function printTrace(turnRes) {
 
 const opts = parseArgs(process.argv.slice(2));
 const spellBridge = await createSpellBridge({ strategy: opts.spell });
-const synth = await createSynthesizer({ nluStrategy: opts.nlu, seed: opts.seed });
+let synth = await createSynthesizer({
+  strategy: opts.strategy,
+  storage: opts.storage,
+  nluStrategy: opts.nlu,
+  seed: opts.seed,
+});
 
 let currentSeed = opts.seed;
 let traceMode = opts.trace;
 let chat = synth.createSession({ sessionSeed: currentSeed });
 let lastResult = null;
+let lastCleanInput = '';
+
+const SHORTCUT_STRATEGIES = new Map([
+  ['/dt', 'decision-table'],
+  ['/beam', 'beam-kernel'],
+  ['/horn', 'horn-regression'],
+  ['/guided', 'guided-synthesis'],
+  ['/1', 'decision-table'],
+  ['/2', 'beam-kernel'],
+  ['/3', 'horn-regression'],
+  ['/4', 'guided-synthesis'],
+]);
 
 async function handleLine(rawLine) {
   const trimmed = rawLine.trim();
   if (!trimmed) return true;
 
   if (trimmed.startsWith('/')) {
-    const [cmd, ...args] = trimmed.split(/\s+/);
+    const [rawCmd, ...args] = trimmed.split(/\s+/);
+    const cmd = rawCmd.toLowerCase();
+
     if (cmd === '/quit' || cmd === '/exit') return false;
     if (cmd === '/help') {
       console.log(formatHelp(spellBridge));
       return true;
     }
+
+    if (SHORTCUT_STRATEGIES.has(cmd)) {
+      const next = synth.setStrategy(SHORTCUT_STRATEGIES.get(cmd));
+      console.log(`Strategy switched to: ${next} (session memory preserved)`);
+      return true;
+    }
+
+    if (cmd === '/strategy' || cmd === '/strategies' || cmd === '/st') {
+      if (!args.length) {
+        console.log(`Active strategy: ${synth.strategy} (storage=${synth.storage}, nlu=${synth.nluEngine}, spell=${spellBridge.getStrategy()})\n${formatStrategyList(synth.strategy)}`);
+      } else {
+        try {
+          const next = synth.setStrategy(args[0]);
+          console.log(`Strategy switched to: ${next} (session memory preserved)`);
+        } catch (err) {
+          console.log(`Error: ${err.message}`);
+        }
+      }
+      return true;
+    }
+
+    if (cmd === '/compare' || cmd === '/cmp') {
+      const targetText = args.length ? args.join(' ') : lastCleanInput;
+      if (!targetText) {
+        console.log('Usage: /compare <text> (sau trimite întâi o replică și apoi scrie /compare)');
+        return true;
+      }
+      const spellRes = args.length ? await spellBridge.check(targetText) : { changed: false, cleanText: targetText };
+      if (spellRes.changed) {
+        for (const line of spellBridge.formatReport(spellRes)) console.log(line);
+      }
+      const cmp = await synth.compareTurn(spellRes.cleanText, {
+        sessionSnapshot: chat.getMemory(),
+        compareSeed: currentSeed,
+      });
+      console.log(`--- Compare 4 strategies on: "${cmp.text}" ---`);
+      for (const r of cmp.results) {
+        const mark = r.strategy === synth.strategy ? '*' : ' ';
+        console.log(`${mark} [${r.strategy}] (${r.ms.toFixed(1)}ms, schema=${r.valid ? 'ok' : 'err'}): ${r.reply}`);
+      }
+      console.log('---------------------------------------------');
+      return true;
+    }
+
+    if (cmd === '/storage') {
+      if (!args.length) {
+        console.log(`Active storage: ${synth.storage} (${JSON.stringify(synth.storeStats)})`);
+      } else {
+        const nextStorage = args[0].toLowerCase();
+        if (!AVAILABLE_STORAGES.includes(nextStorage)) {
+          console.log(`Unknown storage "${nextStorage}". Choose one of: ${AVAILABLE_STORAGES.join(', ')}`);
+          return true;
+        }
+        const savedMem = chat.getMemory();
+        const curStrat = synth.strategy;
+        const curNlu = synth.nluEngine;
+        await synth.close();
+        synth = await createSynthesizer({
+          strategy: curStrat,
+          storage: nextStorage,
+          nluStrategy: curNlu,
+          seed: currentSeed,
+        });
+        chat = synth.createSession({ sessionSeed: currentSeed, initialSession: savedMem });
+        console.log(`Storage switched to: ${synth.storage} (${synth.storeStats.wireCount} wires, ${synth.storeStats.filesSynced ?? synth.storeStats.filesRead} .sop files, open=${(synth.storeStats.syncMs ?? synth.storeStats.parseMs ?? 0).toFixed(1)}ms)`);
+      }
+      return true;
+    }
+
+    if (cmd === '/nlu') {
+      if (!args.length) {
+        console.log(`Active NLU strategy: ${synth.nluEngine} (available: spacy, rvss, hmm-rules)`);
+      } else {
+        try {
+          const next = await synth.setNluStrategy(args[0]);
+          console.log(`NLU strategy switched to: ${next}`);
+        } catch (err) {
+          console.log(`Error: ${err.message}`);
+        }
+      }
+      return true;
+    }
+
     if (cmd === '/trace') {
       traceMode = !traceMode;
       console.log(`Trace mode: ${traceMode ? 'ON' : 'OFF'}`);
@@ -157,6 +274,7 @@ async function handleLine(rawLine) {
     if (cmd === '/reset') {
       chat = synth.createSession({ sessionSeed: currentSeed });
       lastResult = null;
+      lastCleanInput = '';
       console.log('Session reset.');
       return true;
     }
@@ -170,6 +288,7 @@ async function handleLine(rawLine) {
   }
 
   // Strictly feed only the spellchecked cleanText into soplang-nlu & sop-to-action
+  lastCleanInput = spellRes.cleanText;
   const turnRes = await chat.turn(spellRes.cleanText);
   lastResult = turnRes;
   const schemaCheck = synth.validateCircuit(turnRes.circuit);
@@ -186,18 +305,17 @@ try {
   } else {
     const isInteractive = Boolean(input.isTTY);
     if (isInteractive) {
-      console.log(`sop-to-action Demo Chat | spell=${spellBridge.getStrategy()} | nlu=${synth.nluEngine} | seed=${currentSeed}`);
-      console.log('Scrie în engleză (cu sau fără typo-uri). Scrie /help pentru comenzi sau /quit pentru ieșire.\n');
+      console.log(`sop-to-action Demo Chat | strategy=${synth.strategy} | storage=${synth.storage} | spell=${spellBridge.getStrategy()} | nlu=${synth.nluEngine} | seed=${currentSeed}`);
+      console.log('Comenzi rapide strategie: /dt /beam /horn /guided | /st [1-4] | /compare [text] | /help | /quit\n');
     }
     const rl = createInterface({ input, output, terminal: isInteractive });
+    if (isInteractive) process.stdout.write(`You [${synth.strategy}|${synth.storage}]> `);
     try {
-      while (true) {
-        const line = await rl.question(isInteractive ? 'You> ' : '');
+      for await (const line of rl) {
         const keepGoing = await handleLine(line);
         if (!keepGoing) break;
+        if (isInteractive) process.stdout.write(`You [${synth.strategy}|${synth.storage}]> `);
       }
-    } catch (err) {
-      if (err?.code !== 'ERR_USE_AFTER_CLOSE') throw err;
     } finally {
       rl.close();
     }

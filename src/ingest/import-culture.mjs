@@ -1,0 +1,498 @@
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { SchemaValidator } from '../core/schema-validator.mjs';
+import { formatSop, writeVal } from '../core/sop.mjs';
+
+const CULTURE_DIR = fileURLToPath(new URL('../../worlds/culture', import.meta.url));
+const CULTURE_SCHEMA = fileURLToPath(new URL('../../schemas/w.s2a.culture.schema.sop', import.meta.url));
+const USER_AGENT = 'sop-to-action/0.2 (https://github.com/ml-circuits-research/sop-to-action)';
+
+export const CULTURE_CATALOG = {
+  history: [
+    'Renaissance',
+    'Ancient Greece',
+    'Roman Empire',
+    'Industrial Revolution',
+    'French Revolution',
+    'Scientific Revolution',
+    'Age of Enlightenment',
+    'Silk Road',
+    'Library of Alexandria',
+    'Middle Ages',
+    'Byzantine Empire',
+    'Mesopotamia',
+    'Ancient Egypt',
+    'Magna Carta',
+    'Cold War',
+    'Space Race',
+    'Apollo 11',
+    'Printing',
+    'Cuneiform',
+    'History of the Internet',
+  ],
+  science: [
+    'General relativity',
+    'Quantum mechanics',
+    'Photosynthesis',
+    'DNA',
+    'Evolution',
+    'Plate tectonics',
+    'Gravity',
+    'Electromagnetism',
+    'Thermodynamics',
+    'Black hole',
+    'Neutron star',
+    'Supernova',
+    'Milky Way',
+    'Atom',
+    'Periodic table',
+    'Big Bang',
+    'Greenhouse effect',
+    'Water cycle',
+    'Radioactive decay',
+    'Vaccine',
+    'Immune system',
+    'Germ theory of disease',
+  ],
+  biographies: [
+    'Leonardo da Vinci',
+    'Michelangelo',
+    'Galileo Galilei',
+    'Isaac Newton',
+    'Marie Curie',
+    'Albert Einstein',
+    'Nikola Tesla',
+    'Ada Lovelace',
+    'Alan Turing',
+    'Johannes Gutenberg',
+    'Charles Darwin',
+    'Rosalind Franklin',
+    'Aristotle',
+    'Plato',
+    'Socrates',
+    'Constantin Brâncuși',
+    'George Enescu',
+    'William Shakespeare',
+    'Wolfgang Amadeus Mozart',
+    'Ludwig van Beethoven',
+    'Archimedes',
+    'Euclid',
+  ],
+  inventions: [
+    'Printing press',
+    'Transistor',
+    'Integrated circuit',
+    'Internet',
+    'World Wide Web',
+    'Compass',
+    'Steam engine',
+    'Penicillin',
+    'Antibiotic',
+    'Incandescent light bulb',
+    'Electrical telegraph',
+    'Telephone',
+    'Camera',
+    'Microscope',
+    'Telescope',
+    'Airplane',
+    'Electric battery',
+    'Solar cell',
+    'Paper',
+    'Mechanical clock',
+  ],
+  'arts-literature': [
+    'Mona Lisa',
+    'Sistine Chapel ceiling',
+    'The Starry Night',
+    'Endless Column',
+    'Guernica (Picasso)',
+    'Odyssey',
+    'Iliad',
+    'Hamlet',
+    'Don Quixote',
+    'Symphony',
+    'Jazz',
+    'Classical music',
+    'Opera',
+    'Impressionism',
+    'Surrealism',
+    'Gothic architecture',
+    'Sculpture',
+    'Poetry',
+    'Novel',
+    'Polyphony',
+  ],
+  'philosophy-society': [
+    'Stoicism',
+    'Ethics',
+    'Logic',
+    'Democracy',
+    'Republic',
+    'Constitution',
+    'Epistemology',
+    'Scientific method',
+    'Rationalism',
+    'Empiricism',
+    'Existentialism',
+    'Justice',
+    'Economics',
+    'Human rights',
+    'Rule of law',
+    'Socratic method',
+    'Renaissance humanism',
+    'Utilitarianism',
+  ],
+  'geography-landmarks': [
+    'Danube',
+    'Carpathian Mountains',
+    'Mediterranean Sea',
+    'Amazon River',
+    'Sahara',
+    'Himalayas',
+    'Pacific Ocean',
+    'Arctic Ocean',
+    'Mount Everest',
+    'Machu Picchu',
+    'Acropolis of Athens',
+    'Colosseum',
+    'Eiffel Tower',
+    'Great Wall of China',
+    'Petra',
+    'Panama Canal',
+    'Suez Canal',
+    'Alps',
+  ],
+  'nature-everyday': [
+    'Octopus',
+    'Honey bee',
+    'Coral reef',
+    'Sequoioideae',
+    'Mycelium',
+    'Virus',
+    'Bacteria',
+    'Coffee',
+    'Tea',
+    'Chocolate',
+    'Olive oil',
+    'Fermentation',
+    'Glass',
+    'Steel',
+    'Ceramic',
+    'Volcano',
+    'Earthquake',
+    'Aurora',
+  ],
+};
+
+// Display-friendly canonical names when Wikipedia article titles use technical disambiguation
+const TITLE_OVERRIDES = {
+  'Guernica (Picasso)': 'Guernica',
+  Sequoioideae: 'Redwood',
+  'Radioactive decay': 'Radioactivity',
+  'Honey bee': 'Honeybee',
+};
+
+const EXTRA_ALIASES = {
+  'Leonardo da Vinci': ['Da Vinci', 'Leonardo'],
+  'Constantin Brâncuși': ['Constantin Brancusi', 'Brancusi', 'Brâncuși'],
+  'George Enescu': ['Enescu'],
+  'Marie Curie': ['Curie', 'Madame Curie'],
+  'Albert Einstein': ['Einstein'],
+  'Isaac Newton': ['Newton'],
+  'Nikola Tesla': ['Tesla'],
+  'Ada Lovelace': ['Lovelace'],
+  'Alan Turing': ['Turing'],
+  'Johannes Gutenberg': ['Gutenberg'],
+  'Charles Darwin': ['Darwin'],
+  'Rosalind Franklin': ['Franklin'],
+  'Galileo Galilei': ['Galileo'],
+  'William Shakespeare': ['Shakespeare'],
+  'Wolfgang Amadeus Mozart': ['Mozart'],
+  'Ludwig van Beethoven': ['Beethoven'],
+  'World Wide Web': ['WWW', 'Web'],
+  'Antibiotic': ['Antibiotics'],
+  'Radioactivity': ['Radioactive decay'],
+  'Honeybee': ['Honey bee', 'Bees'],
+  'Printing press': ['Press'],
+  'General relativity': ['Relativity'],
+  'Quantum mechanics': ['Quantum physics'],
+  'Endless Column': ['Coloana Infinitului', 'The Endless Column'],
+  'Carpathian Mountains': ['Carpathians'],
+  'Acropolis of Athens': ['Acropolis'],
+};
+
+const CLAIM_MAP = [
+  ['P31', 'instance_of', 2],
+  ['P101', 'field', 3],
+  ['P106', 'field', 3],
+  ['P136', 'field', 2],
+  ['P135', 'era', 2],
+  ['P2348', 'era', 2],
+  ['P17', 'country', 2],
+  ['P27', 'country', 2],
+  ['P495', 'country', 2],
+  ['P170', 'creator', 3],
+  ['P61', 'creator', 3],
+  ['P50', 'creator', 3],
+  ['P112', 'creator', 3],
+  ['P800', 'notable_work', 4],
+  ['P828', 'cause', 3],
+  ['P1542', 'effect', 3],
+  ['P737', 'influenced_by', 3],
+];
+
+function sleep(ms) {
+  return new Promise((r) => setTimeout(r, ms));
+}
+
+async function fetchJsonWithRetry(url, retries = 3) {
+  for (let attempt = 1; attempt <= retries; attempt++) {
+    try {
+      const res = await fetch(url, {
+        headers: { 'User-Agent': USER_AGENT, Accept: 'application/json' },
+      });
+      if (res.ok) return await res.json();
+      if (res.status === 404) return null;
+      if (attempt < retries) await sleep(350 * attempt);
+    } catch (err) {
+      if (attempt === retries) throw err;
+      await sleep(350 * attempt);
+    }
+  }
+  return null;
+}
+
+function asciiFold(s) {
+  return String(s ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[șş]/gi, (m) => (m === m.toUpperCase() ? 'S' : 's'))
+    .replace(/[țţ]/gi, (m) => (m === m.toUpperCase() ? 'T' : 't'));
+}
+
+function slugId(s) {
+  return asciiFold(s)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 48) || 'item';
+}
+
+function splitCleanSentences(extract) {
+  const clean = String(extract ?? '')
+    .replace(/\s+/g, ' ')
+    .replace(/\((?:[^()]{0,60})\)/g, '')
+    .replace(/\s+([,.;:!?])/g, '$1')
+    .trim();
+  if (!clean) return [];
+  const raw = clean.split(/(?<=[.!?])\s+(?=[A-Z0-9"'])/);
+  return raw.map((s) => s.trim()).filter((s) => s.length >= 25 && s.length <= 260);
+}
+
+const CAUSAL_HINTS = ['because', ' due to ', ' by ', 'allowing', 'allows', 'led to', 'resulting in', 'through ', 'enabling', 'used to', 'used for', 'converts', 'produces', 'caused by'];
+
+function extractSentenceFacts(extract) {
+  const sentences = splitCleanSentences(extract);
+  const lead = sentences[0] || '';
+  const detail = sentences.find((s, i) => i >= 1 && s !== lead) || '';
+  const causal = sentences.find((s) => {
+    if (s === lead) return false;
+    const low = ` ${s.toLowerCase()} `;
+    return CAUSAL_HINTS.some((h) => low.includes(h));
+  }) || '';
+  return { lead, detail, causal };
+}
+
+function parseWikidataYear(claims) {
+  for (const prop of ['P571', 'P585', 'P569', 'P575']) {
+    const arr = claims?.[prop];
+    if (!arr?.length) continue;
+    const t = arr[0]?.mainsnak?.datavalue?.value?.time;
+    if (!t) continue;
+    const m = String(t).match(/^([+-]?\d{1,5})-/);
+    if (!m) continue;
+    const yr = Number(m[1]);
+    if (Number.isNaN(yr) || yr === 0) continue;
+    return yr < 0 ? `${Math.abs(yr)} BCE` : String(yr);
+  }
+  return '';
+}
+
+async function fetchWikiBatch(titles, concurrency = 8) {
+  const results = new Map();
+  let idx = 0;
+  async function worker() {
+    while (idx < titles.length) {
+      const title = titles[idx++];
+      const url = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, '_'))}`;
+      const data = await fetchJsonWithRetry(url);
+      if (data && data.type !== 'https://mediawiki.org/wiki/HyperSwitch/errors/not_found') {
+        results.set(title, data);
+      }
+      await sleep(35);
+    }
+  }
+  await Promise.all(Array.from({ length: concurrency }, () => worker()));
+  return results;
+}
+
+async function fetchWikidataEntities(qids, props = 'labels|descriptions|aliases|claims') {
+  const entities = {};
+  for (let i = 0; i < qids.length; i += 45) {
+    const chunk = qids.slice(i, i + 45);
+    const url = `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${chunk.join('|')}&props=${encodeURIComponent(props)}&languages=en&format=json`;
+    const json = await fetchJsonWithRetry(url);
+    if (json?.entities) Object.assign(entities, json.entities);
+    await sleep(60);
+  }
+  return entities;
+}
+
+function makeWireObj(id, type, attrsMap) {
+  const attrs = {};
+  for (const [k, vals] of Object.entries(attrsMap)) {
+    const list = (Array.isArray(vals) ? vals : [vals]).filter((v) => v !== undefined && v !== null && String(v).trim() !== '');
+    if (!list.length) continue;
+    const kind = (k === 'domain' || k === 'qid') ? 'atom' : (k === 'core.source' || k === 'name' ? null : 'string');
+    attrs[k] = list.map((v) => writeVal(String(v).trim(), kind));
+  }
+  return { id, type, attrs };
+}
+
+export async function runCultureImport({ outputDir = CULTURE_DIR } = {}) {
+  mkdirSync(outputDir, { recursive: true });
+  const t0 = performance.now();
+
+  const entries = [];
+  for (const [domain, titles] of Object.entries(CULTURE_CATALOG)) {
+    for (const title of titles) entries.push({ domain, title });
+  }
+
+  console.log(`Fetching Wikipedia summaries for ${entries.length} topics across ${Object.keys(CULTURE_CATALOG).length} domains...`);
+  const wikiMap = await fetchWikiBatch(entries.map((e) => e.title), 8);
+
+  const qids = [...new Set([...wikiMap.values()].map((d) => d.wikibase_item).filter(Boolean))];
+  console.log(`Fetching Wikidata claims/descriptions for ${qids.length} Q-IDs...`);
+  const wdPrimary = await fetchWikidataEntities(qids, 'labels|descriptions|aliases|claims');
+
+  // Gather referenced Q-IDs to resolve human-readable labels in 1 batched pass
+  const refQids = new Set();
+  for (const qid of qids) {
+    const claims = wdPrimary[qid]?.claims || {};
+    for (const [prop, , limit] of CLAIM_MAP) {
+      for (const c of (claims[prop] || []).slice(0, limit)) {
+        const ref = c?.mainsnak?.datavalue?.value?.id;
+        if (ref && ref.startsWith('Q') && !wdPrimary[ref]) refQids.add(ref);
+      }
+    }
+  }
+  console.log(`Resolving ${refQids.size} linked Wikidata entity labels...`);
+  const wdLabels = refQids.size ? await fetchWikidataEntities([...refQids], 'labels') : {};
+  const labelOf = (id) => wdPrimary[id]?.labels?.en?.value || wdLabels[id]?.labels?.en?.value || '';
+
+  const validator = existsSync(CULTURE_SCHEMA) ? new SchemaValidator([CULTURE_SCHEMA]) : null;
+  const domainCounts = {};
+  let totalItems = 0;
+  let totalAliases = 0;
+
+  for (const [domain, titles] of Object.entries(CULTURE_CATALOG)) {
+    const wires = [];
+    const seenAliases = new Set();
+
+    for (const title of titles) {
+      const wiki = wikiMap.get(title);
+      if (!wiki) continue;
+      const canonicalName = TITLE_OVERRIDES[title] || title;
+      const slug = slugId(canonicalName);
+      const qid = wiki.wikibase_item || '';
+      const wd = wdPrimary[qid] || {};
+      const desc = wd.descriptions?.en?.value || wiki.description || '';
+      const { lead, detail, causal } = extractSentenceFacts(wiki.extract);
+
+      const attrs = {
+        name: [canonicalName],
+        domain: [domain],
+        qid: qid ? [qid] : [],
+        summary: desc ? [desc] : [],
+        lead_fact: lead ? [lead] : [],
+        detail_fact: detail && detail !== causal ? [detail] : [],
+        causal_fact: causal ? [causal] : [],
+      };
+
+      const claims = wd.claims || {};
+      for (const [prop, slot, limit] of CLAIM_MAP) {
+        const vals = [];
+        for (const c of (claims[prop] || []).slice(0, limit)) {
+          const ref = c?.mainsnak?.datavalue?.value?.id;
+          const lbl = ref ? labelOf(ref) : '';
+          if (lbl && !vals.includes(lbl) && lbl.toLowerCase() !== canonicalName.toLowerCase()) {
+            vals.push(lbl);
+          }
+        }
+        if (vals.length) {
+          attrs[slot] = [...new Set([...(attrs[slot] || []), ...vals])].slice(0, limit);
+        }
+      }
+
+      const yr = parseWikidataYear(claims);
+      if (yr) attrs.year = [yr];
+      attrs['core.source'] = [`wikipedia+wikidata ${qid || 'rest'}`.trim()];
+
+      const itemWire = makeWireObj(`k.cul.${slug}`, 'k.culture.item', attrs);
+      if (validator) {
+        const vRes = validator.validate([itemWire], { strictUnknownTypes: true });
+        if (!vRes.ok) {
+          throw new Error(`Culture schema validation failed for ${canonicalName}: ${JSON.stringify(vRes.violations)}`);
+        }
+      }
+      wires.push(itemWire);
+      totalItems += 1;
+
+      // Build clean core.word alias wires (ASCII folded, EXTRA_ALIASES, Wikipedia title if overridden, short Wikidata aliases)
+      const aliasSet = new Set();
+      const folded = asciiFold(canonicalName);
+      if (folded.toLowerCase() !== canonicalName.toLowerCase()) aliasSet.add(folded);
+      if (title !== canonicalName) aliasSet.add(title);
+      for (const ea of EXTRA_ALIASES[canonicalName] || EXTRA_ALIASES[title] || []) aliasSet.add(ea);
+      for (const wa of (wd.aliases?.en || []).slice(0, 3)) {
+        const v = wa.value?.trim();
+        if (v && v.length >= 3 && v.length <= 36 && v.toLowerCase() !== canonicalName.toLowerCase()) aliasSet.add(v);
+      }
+
+      const cleanedAliases = [...aliasSet].filter((a) => {
+        const k = a.toLowerCase();
+        if (seenAliases.has(k) || k === canonicalName.toLowerCase()) return false;
+        seenAliases.add(k);
+        return true;
+      });
+
+      if (cleanedAliases.length) {
+        wires.push(makeWireObj(`k.cul.alias.${slug}`, 'core.word', {
+          text: cleanedAliases,
+          means: [canonicalName],
+          of: ['k.culture.item.name'],
+          'core.source': ['wikidata+culture-alias'],
+        }));
+        totalAliases += cleanedAliases.length;
+      }
+    }
+
+    const outPath = join(outputDir, `${domain}.sop`);
+    const header = `# General-culture SOP Lang v1.1 shard (${domain}) — deterministically compiled from Wikipedia REST + Wikidata (Zero LLM)\n`;
+    writeFileSync(outPath, `${header}\n${formatSop(wires)}\n`, 'utf8');
+    domainCounts[domain] = wires.filter((w) => w.type === 'k.culture.item').length;
+  }
+
+  const elapsedSec = ((performance.now() - t0) / 1000).toFixed(2);
+  console.log(`Done in ${elapsedSec}s: ${totalItems} k.culture.item wires + ${totalAliases} alias forms written to ${outputDir}`);
+  console.log('Per-domain counts:', domainCounts);
+  return { totalItems, totalAliases, domainCounts, elapsedSec };
+}
+
+if (process.argv[1] && process.argv[1] === fileURLToPath(import.meta.url)) {
+  runCultureImport().catch((err) => {
+    console.error('Import failed:', err);
+    process.exit(1);
+  });
+}

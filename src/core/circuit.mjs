@@ -1,8 +1,9 @@
+import { createHash } from 'node:crypto';
 import { formatSop, parseSop, writeVal } from './sop.mjs';
 
 /**
- * Mutable SOP Lang Blackboard representing the live symbolic state of a conversation turn.
- * Maintains insertion order, fast type/id lookups, provenance metadata, and an explicit trace.
+ * SOP Lang Blackboard / SSA Circuit supporting both in-place wave patching (decision-table)
+ * and immutable Copy-on-Write overlays with SHA-256 contentHash (beam-kernel / guided-synthesis).
  */
 export class Circuit {
   constructor(initialWires = []) {
@@ -11,6 +12,7 @@ export class Circuit {
     this.types = new Map();
     this.meta = new Map();
     this.trace = [];
+    this.refinedIds = new Set();
     this.seq = 0;
     for (const w of initialWires) this.addWire(w);
   }
@@ -30,7 +32,6 @@ export class Circuit {
     return candidate;
   }
 
-  /** Build a wire object from plain JS attrs ({ key: val | val[] }) with optional value kinds. */
   makeWire(id, type, plainAttrs = {}, kinds = {}) {
     const attrs = {};
     for (const [key, val] of Object.entries(plainAttrs)) {
@@ -111,6 +112,14 @@ export class Circuit {
     return this.types.get(type) || [];
   }
 
+  activeWires() {
+    return this.wires.filter((w) => !this.refinedIds.has(w.id));
+  }
+
+  activeByType(type) {
+    return (this.types.get(type) || []).filter((w) => !this.refinedIds.has(w.id));
+  }
+
   byTypePrefix(prefix) {
     const out = [];
     for (const [t, list] of this.types.entries()) {
@@ -122,8 +131,29 @@ export class Circuit {
   fork() {
     const cloned = new Circuit(this.wires);
     for (const [id, m] of this.meta.entries()) cloned.meta.set(id, { ...m });
+    cloned.trace = this.trace.map((t) => ({ ...t }));
+    cloned.refinedIds = new Set(this.refinedIds);
     cloned.seq = this.seq;
     return cloned;
+  }
+
+  /**
+   * Immutable Copy-on-Write overlay returning a derived SSA Circuit without mutating `this`.
+   */
+  withOverlay(addedWires = [], newlyRefinedIds = [], traceEntry = null, meta = { viaOp: 'overlay' }) {
+    const next = this.fork();
+    for (const id of newlyRefinedIds) next.refinedIds.add(String(id).replace(/^\$/, ''));
+    for (const w of addedWires) next.addWire(w, meta);
+    if (traceEntry) next.recordTrace(traceEntry);
+    return next;
+  }
+
+  /** Deterministic SHA-256 signature over active wires for Beam Search deduplication & caching. */
+  contentHash() {
+    const sigs = this.activeWires()
+      .map((w) => `${w.id}|${w.type}|${Object.keys(w.attrs || {}).sort().map((k) => `${k}=${w.attrs[k].join(',')}`).join(';')}`)
+      .sort();
+    return createHash('sha256').update(sigs.join('\n')).digest('hex').slice(0, 16);
   }
 
   recordTrace(entry) {

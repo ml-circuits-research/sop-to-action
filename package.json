@@ -8,6 +8,8 @@
   "scripts": {
     "test": "node --test test/*.test.mjs",
     "eval:dialogues": "node eval/run-simulated-dialogues.mjs",
+    "eval:compare": "node eval/compare-strategies.mjs",
+    "ingest:culture": "node src/ingest/import-culture.mjs",
     "chat": "node demo-chat/cli.mjs"
   },
   "engines": {

@@ -10,14 +10,14 @@
 @s2a.w.compare core.word text=compare text=difference text=versus text=vs text=between text=bigger text=larger text=smaller text=wider text=older text=longer text=higher means=s2a.intent.compare_diff core.source="s2a-local 1"
 @s2a.w.why core.word text=why means=s2a.intent.why core.source="s2a-local 1"
 @s2a.w.which core.word text=which means=s2a.intent.which core.source="s2a-local 1"
-@s2a.w.what core.word text="what is" text="what are" text="tell me about" means=s2a.intent.ask_def core.source="s2a-local 1"
+@s2a.w.what core.word text="what is" text="what are" text="who is" text="who was" text="tell me about" means=s2a.intent.ask_def core.source="s2a-local 1"
 @s2a.w.tell core.word text=tell text=describe text=explain means=s2a.intent.imperative_def core.source="s2a-local 1"
 @s2a.w.greet core.word text=hi text=hello text=hey means=s2a.intent.greet core.source="s2a-local 1"
 
 # --- Self-disclosure claims & pronominal roles ---
 @s2a.w.like core.word text=love text=like text=enjoy text=prefer means=s2a.claim.user_like core.source="s2a-local 1"
 @s2a.w.self core.word text=i text=my means=s2a.role.self core.source="s2a-local 1"
-@s2a.w.anaphor core.word text=it text=its text=they text=them text=their text=those text=these means=s2a.role.anaphor core.source="s2a-local 1"
+@s2a.w.anaphor core.word text=it text=its text=they text=them text=their text=those text=these text=he text=his text=him text=she text=her means=s2a.role.anaphor core.source="s2a-local 1"
 
 # --- Supplemental everyday attribute cues (joining with sop-knowledge-worlds/*/shards/words.sop) ---
 @s2a.w.parts core.word text=wing text=wings text=part text=parts means=s2a.slot.parts core.source="s2a-local 1"
@@ -34,3 +34,11 @@
 @s2a.w.density core.word text=density means=s2a.slot.density core.source="s2a-local 1"
 @s2a.w.speed core.word text=speed text=fast means=s2a.slot.speed_about core.source="s2a-local 1"
 @s2a.w.weight core.word text=weight text=heavy text=weigh means=s2a.slot.weight_about core.source="s2a-local 1"
+
+# --- General-culture encyclopedic slot cues ---
+@s2a.w.creator core.word text="who invented" text="who painted" text="who wrote" text="who composed" text="who discovered" text="who created" text="who built" text="who sculpted" text=inventor text=creator text=author text=discoverer means=s2a.slot.creator core.source="s2a-local 1"
+@s2a.w.work core.word text="famous work" text="famous works" text="notable work" text="known for" text=masterpiece text=work text=works means=s2a.slot.notable_work core.source="s2a-local 1"
+@s2a.w.era core.word text="what year" text="what century" text=when text=era text=period text=century means=s2a.slot.era_or_year core.source="s2a-local 1"
+@s2a.w.cause core.word text="what caused" text="cause of" text=causes text=trigger means=s2a.slot.cause core.source="s2a-local 1"
+@s2a.w.effect core.word text=impact text=effect text=effects text=consequence text=consequences means=s2a.slot.effect core.source="s2a-local 1"
+@s2a.w.field core.word text=field text=discipline means=s2a.slot.field core.source="s2a-local 1"

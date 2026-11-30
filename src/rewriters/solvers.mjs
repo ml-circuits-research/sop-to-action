@@ -129,6 +129,31 @@ function formatAttrFactText(ent, attr, vals, catalog, entries = []) {
   }
   if (attr === 'is_a') return `${name} is ${'aeiouAEIOU'.includes(vList[0]?.[0] || '') ? 'an' : 'a'} ${vList[0]}`;
   if (attr === 'kind') return `${name} is ${'aeiouAEIOU'.includes(vList[0]?.[0] || '') ? 'an' : 'a'} ${vList[0]}`;
+  if (attr === 'used_by') return `${name} is commonly used by ${joined}`;
+  if (attr === 'lead_fact' || attr === 'detail_fact' || attr === 'causal_fact') {
+    return stripTrailingDot(joined);
+  }
+  if (attr === 'summary') {
+    const body = stripTrailingDot(joined);
+    const bl = body.toLowerCase();
+    if (bl.includes(name.toLowerCase())) return body;
+    if (['a ', 'an ', 'the '].some((p) => bl.startsWith(p))) {
+      return `${name} is ${body.charAt(0).toLowerCase()}${body.slice(1)}`;
+    }
+    const useAn = 'aeiouAEIOU'.includes(body[0] || '') && !bl.startsWith('eu');
+    return `${name} is ${useAn ? 'an' : 'a'} ${body}`;
+  }
+  if (attr === 'creator') return `${name} was created or pioneered by ${joined}`;
+  if (attr === 'notable_work') return `a landmark work associated with ${name} is ${joined}`;
+  if (attr === 'era') return `${name} belongs to ${joined}`;
+  if (attr === 'field') return `${name} spans ${joined}`;
+  if (attr === 'year') return `${name} is dated around ${joined}`;
+  if (attr === 'cause') return `${name} was driven by ${joined}`;
+  if (attr === 'effect') return `${name} led to ${joined}`;
+  if (attr === 'influenced_by') return `${name} was influenced by ${joined}`;
+  if (attr === 'country') {
+    return primaryType.startsWith('k.geo.') ? `the country of ${name} is ${joined}` : `${name} is associated with ${joined}`;
+  }
   return `the ${attr.replaceAll('_', ' ')} of ${name} is ${joined}`;
 }
 
@@ -269,9 +294,9 @@ export function opSolveAbduce({ circuit, ctx, wave, targetAdded = null }) {
   const ents = getKnownTurnEntities(circuit, catalog);
 
   for (const ent of ents) {
-    // 1. Check explicit *_why / about fields in sop-knowledge-worlds
+    // 1. Check explicit *_why / causal_fact / cause / about fields in sop-knowledge-worlds & k.culture
     for (const [k, entries] of ent.attrs.entries()) {
-      if (k.endsWith('_why') || k === 'about') {
+      if (k.endsWith('_why') || k === 'about' || k === 'causal_fact' || k === 'cause') {
         addFinding(circuit, added, {
           kind: 'explanation',
           entity: ent.displayName,
@@ -427,6 +452,29 @@ export function opQuerySolve({ circuit, ctx, wave }) {
             sourceShard: 'none',
           }, wave, 'query.solve');
         }
+      } else if (askedAttr === 'era_or_year') {
+        const key = ['year', 'era'].find((k) => ent.attrs.has(k));
+        if (key) {
+          const entries = ent.attrs.get(key);
+          addFinding(circuit, added, {
+            kind: 'direct_fact',
+            entity: ent.displayName,
+            attr: key,
+            val: entries.map((e) => e.val).join(', '),
+            text: formatAttrFactText(ent, key, entries.map((e) => e.val), catalog, entries),
+            sourceShard: entries[0].shard,
+            sourceWire: entries[0].wireId,
+            interest: 3.8,
+          }, wave, 'query.solve');
+        } else {
+          addFinding(circuit, added, {
+            kind: 'missing_attribute',
+            entity: ent.displayName,
+            attr: askedAttr,
+            text: `my knowledge circuits don't record the exact year or era of ${ent.displayName}`,
+            sourceShard: 'none',
+          }, wave, 'query.solve');
+        }
       } else if (askedAttr === 'general' || askedAttr === 'about') {
         // Return highest-interest facts for "Tell me about Venus" / "What is Romania?" / "What is democracy?"
         const bridges = findBridgeForEntity(catalog, ent.displayName);
@@ -446,9 +494,22 @@ export function opQuerySolve({ circuit, ctx, wave }) {
         const isDefQuery = qKind === 'ask_def';
         const pickedKeys = new Set();
 
-        // For explicit "What is X?" definition queries, lead with ontological identity (gloss / type / country summary)
+        // For explicit "What is X?" definition queries, lead with ontological identity (lead_fact / gloss / type / country summary)
         if (isDefQuery && !bridges.length) {
-          if (ent.attrs.has('gloss')) {
+          if (ent.attrs.has('lead_fact')) {
+            const entries = ent.attrs.get('lead_fact');
+            pickedKeys.add('lead_fact');
+            addFinding(circuit, added, {
+              kind: 'direct_fact',
+              entity: ent.displayName,
+              attr: 'lead_fact',
+              val: entries[0].val,
+              text: formatAttrFactText(ent, 'lead_fact', entries[0].val, catalog, entries),
+              sourceShard: entries[0].shard,
+              sourceWire: entries[0].wireId,
+              interest: 5.4,
+            }, wave, 'query.solve');
+          } else if (ent.attrs.has('gloss')) {
             const entries = ent.attrs.get('gloss');
             pickedKeys.add('gloss');
             addFinding(circuit, added, {
@@ -500,7 +561,7 @@ export function opQuerySolve({ circuit, ctx, wave }) {
         for (const [k, entries] of ent.attrs.entries()) {
           if (pickedKeys.has(k)) continue;
           if (isDefQuery && ['cannot', 'part_of', 'formal'].includes(k)) continue;
-          if (pickedKeys.has('gloss') && ['instance_of', 'is_a', 'class', 'kind'].includes(k)) continue;
+          if ((pickedKeys.has('gloss') || pickedKeys.has('lead_fact')) && ['instance_of', 'is_a', 'class', 'kind', 'summary', 'gloss'].includes(k)) continue;
           candidates.push({
             k,
             entries,
@@ -520,6 +581,31 @@ export function opQuerySolve({ circuit, ctx, wave }) {
             sourceShard: c.entries[0].shard,
             sourceWire: c.entries[0].wireId,
             interest: c.score,
+          }, wave, 'query.solve');
+        }
+      } else if (askedAttr === 'cause' || askedAttr === 'effect') {
+        const key = askedAttr === 'cause'
+          ? ['cause', 'causal_fact', 'detail_fact'].find((k) => ent.attrs.has(k))
+          : ['effect', 'causal_fact', 'detail_fact'].find((k) => ent.attrs.has(k));
+        if (key) {
+          const entries = ent.attrs.get(key);
+          addFinding(circuit, added, {
+            kind: 'direct_fact',
+            entity: ent.displayName,
+            attr: key,
+            val: entries.map((e) => e.val).join(', '),
+            text: formatAttrFactText(ent, key, entries.map((e) => e.val), catalog, entries),
+            sourceShard: entries[0].shard,
+            sourceWire: entries[0].wireId,
+            interest: 4.4,
+          }, wave, 'query.solve');
+        } else {
+          addFinding(circuit, added, {
+            kind: 'missing_attribute',
+            entity: ent.displayName,
+            attr: askedAttr,
+            text: `my knowledge circuits don't record the ${askedAttr} of ${ent.displayName}`,
+            sourceShard: 'none',
           }, wave, 'query.solve');
         }
       } else if (askedAttr && (ent.attrs.has(askedAttr) || ent.attrs.has(`${askedAttr}_about`))) {

@@ -1,0 +1,324 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { verifyProofTree } from '../core/proof-checker.mjs';
+import { attrFirst } from '../core/sop.mjs';
+import {
+  activateTwoStageSubgraph,
+  capFirst,
+  endSentence,
+  groundCircuit,
+  recordSessionTurn,
+  runHornClosure,
+  solvePrimaryFindings,
+  stripDot,
+} from './shared-grounding.mjs';
+
+const HORN_FILE = fileURLToPath(new URL('../../worlds/horn-rules.sop', import.meta.url));
+
+function normalizeSentence(raw) {
+  return endSentence(capFirst(String(raw ?? '').trim()));
+}
+
+function leadSignature(text) {
+  return String(text ?? '').trim().toLowerCase().split(' ').filter(Boolean).slice(0, 2).join(' ');
+}
+
+function unquoteSop(tok) {
+  const s = String(tok ?? '');
+  return (s.startsWith('"') && s.endsWith('"')) ? s.slice(1, -1) : s;
+}
+
+function dedupCandidateClauses(clauses) {
+  const kept = [];
+  for (const c of clauses) {
+    const clean = normalizeSentence(c);
+    if (!clean) continue;
+    const low = clean.toLowerCase();
+    const isDuplicate = kept.some((existing) => {
+      const eLow = existing.toLowerCase();
+      if (eLow === low) return true;
+      const eHead = eLow.slice(0, Math.min(36, eLow.length));
+      const cHead = low.slice(0, Math.min(36, low.length));
+      return eLow.includes(cHead) || low.includes(eHead);
+    });
+    if (!isDuplicate) kept.push(clean);
+  }
+  return kept;
+}
+
+/**
+ * Strategy 4: `guided-synthesis` (Combined Symbolic Strategy).
+ * Unifies:
+ *   1) Two-Stage Graph Activation (`fanoutCap`) + FTS5 culture/entity lookup,
+ *   2) Positive Horn multi-hop closure checked by `proof-checker.mjs`,
+ *   3) Multi-branch SSA overlay candidate plans (`withOverlay` + `contentHash`),
+ *   4) Constraint validation (no ungrounded claims, no repeats, no canned clichés) +
+ *      Lexicographic selection + organic natural prose weaving tuned to dialogue pacing.
+ */
+export class GuidedSynthesisStrategy {
+  constructor({ hornFile = HORN_FILE, fanoutCap = 28 } = {}) {
+    this.name = 'guided-synthesis';
+    this.hornFile = hornFile;
+    this.fanoutCap = fanoutCap;
+  }
+
+  async run(initialCircuit, ctx) {
+    const { text, catalog, session, rng } = ctx;
+    const base = initialCircuit.fork();
+    groundCircuit(base, ctx);
+
+    const subgraph = activateTwoStageSubgraph(base, catalog, session, { fanoutCap: this.fanoutCap });
+    const qKind = solvePrimaryFindings(base, ctx);
+    const hornRes = runHornClosure(subgraph.allEntities, [this.hornFile], verifyProofTree);
+
+    const findings = base.byType('solve.finding');
+    const remembered = findings.filter((f) => attrFirst(f, 'kind') === 'remembered');
+    const unknowns = findings.filter((f) => attrFirst(f, 'kind') === 'unknown_entity');
+    const missing = findings.filter((f) => attrFirst(f, 'kind') === 'missing_attribute');
+    const primary = findings.filter((f) => !['remembered', 'unknown_entity', 'missing_attribute', 'serendipity', 'memory_bridge'].includes(attrFirst(f, 'kind')));
+
+    const saidKeys = new Set((session.said || []).map((s) => `${s.entity}|${s.key}|${s.val}`));
+    const focusSet = new Set(subgraph.primaryEntities.map((e) => e.displayName.toLowerCase()));
+
+    // Pick best causal/mechanism detail not already emitted by primary solver
+    let causalDetail = null;
+    for (const ent of subgraph.primaryEntities) {
+      for (const attr of ['causal_fact', 'colour_why', 'about', 'detail_fact', 'effect', 'cause']) {
+        const val = catalog.getAttr(ent, attr)[0];
+        if (!val) continue;
+        if (saidKeys.has(`${ent.displayName}|${attr}|${val}`)) continue;
+        const already = primary.some((p) => attrFirst(p, 'text', '').toLowerCase().includes(val.toLowerCase().slice(0, 26)));
+        if (already) continue;
+        causalDetail = { entity: ent.displayName, attr, val, text: stripDot(val) };
+        break;
+      }
+      if (causalDetail) break;
+    }
+
+    // Pick best proof-checked Horn multi-hop link touching current topic or session context
+    const hornBridge = hornRes.derivations.find((d) =>
+      (focusSet.has(d.entity.toLowerCase()) || focusSet.has(String(d.other || '').toLowerCase()))
+      && !saidKeys.has(`${d.entity}|horn|${d.text}`)
+      && !primary.some((p) => attrFirst(p, 'text', '').toLowerCase().includes(d.text.toLowerCase().slice(0, 26))),
+    ) || null;
+
+    // Pick organic cross-domain link to user memory likes (only if relevant or open turn)
+    let memoryLink = null;
+    for (const like of session.memory?.likes || []) {
+      const likeEnt = catalog.lookup(like);
+      if (!likeEnt) continue;
+      if (focusSet.has(likeEnt.key)) continue;
+
+      // Check shared field/era/attribute with current turn entity, OR local bridge.assoc
+      let bridgeSentence = null;
+      for (const ent of subgraph.primaryEntities) {
+        const sharedEra = catalog.getAttr(ent, 'era').find((v) => catalog.getAttr(likeEnt, 'era').includes(v));
+        const sharedField = catalog.getAttr(ent, 'field').find((v) => catalog.getAttr(likeEnt, 'field').includes(v));
+        const sharedTrait = sharedEra || sharedField;
+        if (sharedTrait) {
+          bridgeSentence = `Given your interest in ${likeEnt.displayName}, both connect through ${sharedTrait}`;
+          break;
+        }
+      }
+      if (!bridgeSentence && (qKind === 'open_remark' || qKind === 'greet' || qKind === 'compose')) {
+        const lf = catalog.getAttr(likeEnt, 'causal_fact')[0] || catalog.getAttr(likeEnt, 'lead_fact')[0] || catalog.getAttr(likeEnt, 'about')[0];
+        if (lf && !saidKeys.has(`${likeEnt.displayName}|memory_link|${lf}`)) {
+          bridgeSentence = `Thinking about ${likeEnt.displayName} too — ${lf.charAt(0).toLowerCase() + stripDot(lf).slice(1)}`;
+        }
+      }
+      if (!bridgeSentence) {
+        // Also check declared bridge.assoc rules
+        for (const b of catalog.bridgeAssocs || []) {
+          const mems = (b.attrs?.memory_like || []).map((v) => v.toLowerCase());
+          const trigs = (b.attrs?.trigger || []).map((v) => v.toLowerCase());
+          const lowText = text.toLowerCase();
+          if (mems.includes(like.toLowerCase()) && trigs.some((t) => lowText.includes(t))) {
+            bridgeSentence = unquoteSop(b.attrs?.text?.[0]) || null;
+            break;
+          }
+        }
+      }
+      if (bridgeSentence && !saidKeys.has(`${likeEnt.displayName}|mem_bridge|${bridgeSentence}`)) {
+        memoryLink = { entity: likeEnt.displayName, text: bridgeSentence };
+        break;
+      }
+    }
+
+    // Check contextual exploration pick for open remarks
+    let openCultureLead = null;
+    if (!primary.length && !unknowns.length) {
+      const pool = [...subgraph.primaryEntities, ...subgraph.neighborEntities];
+      const richPool = pool.filter((e) => catalog.getAttr(e, 'lead_fact').length || catalog.getAttr(e, 'about').length || catalog.getAttr(e, 'colour_why').length);
+      const chosen = richPool.length ? rng.pickWeighted(richPool, (e) => e.attrs.size) : null;
+      if (chosen) {
+        const f1 = catalog.getAttr(chosen, 'lead_fact')[0] || catalog.getAttr(chosen, 'about')[0] || catalog.getAttr(chosen, 'colour_why')[0];
+        const f2 = catalog.getAttr(chosen, 'causal_fact')[0] || catalog.getAttr(chosen, 'detail_fact')[0];
+        openCultureLead = { entity: chosen.displayName, f1, f2 };
+      }
+    }
+
+    // Synthesize 3–4 SSA candidate plans via Circuit.withOverlay + contentHash
+    const candidates = [];
+    const seenHashes = new Set();
+
+    const makeCandidate = (modeName, clauseList, { isConcise = false, priorityTier = 1, usedList = [] } = {}) => {
+      const deduped = dedupCandidateClauses(clauseList);
+      if (!deduped.length) return;
+      const replyText = deduped.join(' ');
+      const candCircuit = base.withOverlay([
+        base.makeWire('pg1', 'plan.goal', { mode: qKind, status: 'ready' }, { mode: 'atom', status: 'atom' }),
+        base.makeWire('dm1', 'discourse.move', { order: '1', move: modeName }, { order: 'atom', move: 'atom' }),
+        base.makeWire('reply1', 'chat.reply', { text: replyText }, { text: 'string' }),
+      ], [], { wave: 5, phase: 'guided_synthesis', branch: modeName, verifiedHorn: hornRes.verification.verifiedCount });
+
+      const h = candCircuit.contentHash();
+      if (seenHashes.has(h)) return;
+      seenHashes.add(h);
+      candidates.push({ circuit: candCircuit, modeName, replyText, isConcise, priorityTier, usedList, sentCount: deduped.length });
+    };
+
+    // Prefix ack naturally if user introduced themselves or shared a preference
+    const ackClauses = [];
+    if (remembered.length) {
+      const nm = remembered.find((f) => attrFirst(f, 'attr') === 'name');
+      const likes = remembered.filter((f) => attrFirst(f, 'attr') === 'likes').map((f) => attrFirst(f, 'val'));
+      const uName = nm ? attrFirst(nm, 'val') : session.userName;
+      if (likes.length && primary.length === 0 && !openCultureLead) {
+        ackClauses.push(`Good to meet you${uName ? `, ${uName}` : ''} — I'll remember that you enjoy ${likes.join(' and ')}`);
+      } else if (likes.length) {
+        ackClauses.push(`Glad to meet you${uName ? `, ${uName}` : ''}; ${likes.join(' and ')} ${likes.length > 1 ? 'give' : 'gives'} us plenty of great material`);
+      } else if (uName) {
+        ackClauses.push(`Nice to meet you, ${uName}`);
+      }
+    }
+
+    if (unknowns.length) {
+      const uPart = unknowns.map((f) => attrFirst(f, 'text')).join('; ');
+      const anchorPart = primary.length
+        ? `What I can confirm from my circuits is that ${attrFirst(primary[0], 'text').charAt(0).toLowerCase() + stripDot(attrFirst(primary[0], 'text')).slice(1)}`
+        : '';
+      makeCandidate('honest_unknown_branch', [...ackClauses, uPart, anchorPart], {
+        priorityTier: 3,
+        usedList: [...remembered, ...unknowns, ...primary.slice(0, 1)],
+      });
+    } else if (missing.length) {
+      const missText = `I don't have a verified record for ${missing.map((f) => attrFirst(f, 'attr').replaceAll('_', ' ')).join(' or ')} on ${missing.map((f) => attrFirst(f, 'entity')).join(', ')}`;
+      const fallbackPivot = causalDetail
+        ? `What is documented is that ${causalDetail.text.charAt(0).toLowerCase() + causalDetail.text.slice(1)}`
+        : (hornBridge ? hornBridge.text : '');
+      makeCandidate('honest_partial_pivot', [...ackClauses, missText, fallbackPivot], {
+        priorityTier: 3,
+        usedList: [...remembered, ...missing],
+      });
+    } else if (qKind === 'summarize' || qKind === 'compose') {
+      const hornTag = hornBridge ? `Across those topics, ${hornBridge.text.charAt(0).toLowerCase() + hornBridge.text.slice(1)}` : '';
+      makeCandidate(`meta_${qKind}`, [...ackClauses, ...primary.map((f) => attrFirst(f, 'text')), hornTag], {
+        priorityTier: 3,
+        usedList: [...remembered, ...primary],
+      });
+    } else if (primary.length) {
+      const pTexts = primary.slice(0, 2).map((f) => attrFirst(f, 'text'));
+      // Branch A: Primary + Causal Mechanism + Horn/Memory Insight (rich synthesis)
+      const richExtra = [];
+      if (causalDetail) richExtra.push(causalDetail.text);
+      if (hornBridge && richExtra.length < 1) richExtra.push(hornBridge.text);
+      if (memoryLink) richExtra.push(memoryLink.text);
+      makeCandidate('deep_woven_branch', [...ackClauses, ...pTexts, ...richExtra], {
+        priorityTier: 2,
+        usedList: [...remembered, ...primary.slice(0, 2)],
+      });
+
+      // Branch B: Primary + Horn derivation highlight
+      if (hornBridge) {
+        makeCandidate('horn_linked_branch', [...ackClauses, pTexts[0], hornBridge.text, memoryLink?.text || ''], {
+          priorityTier: 2,
+          usedList: [...remembered, ...primary.slice(0, 1)],
+        });
+      }
+
+      // Branch C: Crisp 2-sentence direct factual answer (preferred for narrow slot questions like creator/year)
+      makeCandidate('crisp_direct_branch', [...ackClauses, ...pTexts], {
+        isConcise: true,
+        priorityTier: 1,
+        usedList: [...remembered, ...primary.slice(0, 2)],
+      });
+    } else {
+      // Open-ended remark / casual greeting / preference disclosure
+      const openParts = [...ackClauses];
+      if (qKind === 'greet' && !openParts.length && !openCultureLead) {
+        openParts.push(session.userName
+          ? `Hey ${session.userName}! Good to chat — what topic are we diving into next?`
+          : "Hi there! What are you curious about today — science, history, philosophy, or music?");
+      } else {
+        if (openCultureLead) {
+          openParts.push(openCultureLead.f1);
+          if (openCultureLead.f2) openParts.push(openCultureLead.f2);
+        }
+        if (hornBridge) openParts.push(hornBridge.text);
+        if (memoryLink && !openParts.some((p) => p.includes(memoryLink.entity))) openParts.push(memoryLink.text);
+        if (openParts.length < 2 && session.focus?.[0]) {
+          openParts.push(`We could also connect that to ${session.focus[0]} if you'd like`);
+        }
+      }
+      makeCandidate('open_cultural_weave', openParts, {
+        priorityTier: 2,
+        usedList: [...remembered],
+      });
+    }
+
+    // Constraint filtering & Stratified Lexicographic ranking [session, user, policy, default]
+    const recentLeads = new Set(session.usedOpeners || []);
+    const isNarrowFactQuery = ['creator', 'era_or_year', 'capital', 'neighbour', 'landlocked', 'size_or_area', 'day_or_orbit'].includes(
+      attrFirst(base.byType('turn.question')[0], 'attr', ''),
+    );
+
+    candidates.sort((a, b) => {
+      const score = (c) => {
+        const sSession = (unknowns.length && c.replyText.includes("don't have") ? 10 : 0) + c.priorityTier;
+        const sUser = isNarrowFactQuery
+          ? (c.sentCount <= 2 ? 20 : 12)
+          : (c.modeName === 'horn_linked_branch' || c.modeName === 'deep_woven_branch' ? 20 : 10);
+        const lead = leadSignature(c.replyText);
+        const sPolicy = (recentLeads.has(lead) ? -15 : 15) + (c.sentCount <= 3 ? 10 : -5);
+        const sDefault = 20 - Math.abs(c.sentCount - (isNarrowFactQuery ? 2 : 3)) * 3;
+        return [sSession, sUser, sPolicy, sDefault];
+      };
+      const va = score(a);
+      const vb = score(b);
+      for (let i = 0; i < va.length; i++) {
+        if (vb[i] !== va[i]) return vb[i] - va[i];
+      }
+      return 0;
+    });
+
+    const winner = candidates[0] || {
+      circuit: base.withOverlay([base.makeWire('reply1', 'chat.reply', { text: "What topic shall we explore next?" }, { text: 'string' })]),
+      modeName: 'fallback',
+      replyText: 'What topic shall we explore next?',
+      usedList: [],
+    };
+
+    session.usedOpeners = [leadSignature(winner.replyText), ...(session.usedOpeners || [])].slice(0, 4);
+    if (causalDetail) {
+      session.said = session.said || [];
+      session.said.push({ entity: causalDetail.entity, key: causalDetail.attr, val: causalDetail.val });
+    }
+    if (hornBridge) {
+      session.said = session.said || [];
+      session.said.push({ entity: hornBridge.entity, key: 'horn', val: hornBridge.text });
+    }
+    recordSessionTurn(session, text, winner.replyText, winner.circuit, winner.usedList);
+
+    return {
+      circuit: winner.circuit,
+      waves: 5,
+      meta: {
+        strategy: 'guided-synthesis',
+        branch: winner.modeName,
+        candidatesExplored: candidates.length,
+        entailedCount: hornRes.verification.verifiedCount,
+        skippedHubs: subgraph.skippedHubs,
+      },
+    };
+  }
+}

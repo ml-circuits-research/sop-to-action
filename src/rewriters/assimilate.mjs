@@ -312,8 +312,15 @@ export function opLexBind({ circuit, ctx, wave }) {
     let matchedPhrase = false;
     if (nonStopDeps.length) {
       const phrase = [...nonStopDeps, head].join(' ');
+      const lemmaPhrase = [...nonStopDeps, lemmatizeNoun(head)].join(' ');
       if (catalog.lookup(phrase)) {
-        registerEntity(phrase, { isProper: isUpperStart(head) });
+        registerEntity(phrase, { isProper: isUpperStart(head) || isUpperStart(nonStopDeps[0]) });
+        matchedPhrase = true;
+      } else if (lemmaPhrase !== phrase && catalog.lookup(lemmaPhrase)) {
+        registerEntity(lemmaPhrase, { isProper: isUpperStart(head) || isUpperStart(nonStopDeps[0]) });
+        matchedPhrase = true;
+      } else if (catalog.lookupLexical(phrase.toLowerCase()).some((c) => c.kind === 'slot' || c.kind === 'intent')) {
+        // Multi-word attribute/intent cue phrase (e.g. "melting point", "official language") — skip modifier noise like "melting"
         matchedPhrase = true;
       } else {
         for (const dep of nonStopDeps) {

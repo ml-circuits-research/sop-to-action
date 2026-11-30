@@ -1,0 +1,22 @@
+# Closed SOP Lang v1.1 schema for imported general-culture worlds (worlds/culture/*.sop).
+@w.s2a.culture core.module name=w.s2a.culture version=1 exports=k.culture.item
+
+@k.culture.item core.type of=k.culture.item closed=true
+@k.culture.item.name core.slot of=k.culture.item key=name id=true required=true present=true kind=atom kind=string
+@k.culture.item.domain core.slot of=k.culture.item key=domain required=true present=true kind=atom
+@k.culture.item.qid core.slot of=k.culture.item key=qid kind=atom
+@k.culture.item.summary core.slot of=k.culture.item key=summary kind=string
+@k.culture.item.lead_fact core.slot of=k.culture.item key=lead_fact kind=string
+@k.culture.item.detail_fact core.slot of=k.culture.item key=detail_fact kind=string
+@k.culture.item.causal_fact core.slot of=k.culture.item key=causal_fact kind=string
+@k.culture.item.instance_of core.slot of=k.culture.item key=instance_of many=true kind=string kind=atom
+@k.culture.item.field core.slot of=k.culture.item key=field many=true kind=string kind=atom
+@k.culture.item.era core.slot of=k.culture.item key=era many=true kind=string kind=atom
+@k.culture.item.country core.slot of=k.culture.item key=country many=true kind=string kind=atom
+@k.culture.item.creator core.slot of=k.culture.item key=creator many=true kind=string kind=atom
+@k.culture.item.notable_work core.slot of=k.culture.item key=notable_work many=true kind=string kind=atom
+@k.culture.item.cause core.slot of=k.culture.item key=cause many=true kind=string kind=atom
+@k.culture.item.effect core.slot of=k.culture.item key=effect many=true kind=string kind=atom
+@k.culture.item.influenced_by core.slot of=k.culture.item key=influenced_by many=true kind=string kind=atom
+@k.culture.item.year core.slot of=k.culture.item key=year kind=string kind=atom
+@k.culture.item.core.source core.slot of=k.culture.item key=core.source kind=atom kind=string

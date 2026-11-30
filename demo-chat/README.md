@@ -1,12 +1,10 @@
 # `demo-chat` — CLI Interactiv cu `symbolic-spell` + `sop-to-action`
 
-Acest folder oferă un CLI interactiv pentru testarea manuală a prototipului `sop-to-action`, având integrat `symbolic-spell` ca **Etapa 1** înainte de `soplang-nlu` și motorul de decizie simbolică:
+Acest folder oferă un CLI interactiv pentru testarea manuală a celor **4 strategii simbolice** și a celor **2 strategii de stocare pur `.sop`** (`memory` / `sqlite`), cu `symbolic-spell` integrat ca **Etapa 1** înainte de `soplang-nlu`:
 
 ```text
-raw text ──► symbolic-spell (hybrid) ──► cleanText ──► soplang-nlu (spacy) ──► sop-to-action (decision-table)
+raw text ──► symbolic-spell (hybrid) ──► cleanText ──► soplang-nlu (spacy) ──► sop-to-action
 ```
-
-Motorul de sinteză primește **exclusiv** `cleanText` rezultat din `symbolic-spell`, iar dacă s-au făcut corecții, CLI-ul afișează explicit înaintea răspunsului ce s-a modificat (`Raw`, `Clean`, corecțiile per cuvânt, încrederea și latența).
 
 ## Pornire rapidă
 
@@ -16,36 +14,30 @@ Din `/home/salboaie/work/sopworlds/sop-to-action`:
 npm run chat
 ```
 
-Sau o singură replică fără sesiune interactivă (`--once`) ori cu trace complet (`--trace`):
+Exemple cu flag-uri:
 
 ```bash
-node demo-chat/cli.mjs --trace --once "cna pengiuns fly or wyh do tehy have wnigs?"
+node demo-chat/cli.mjs --strategy guided-synthesis --storage sqlite
+node demo-chat/cli.mjs --strategy beam-kernel --trace --once "Who invented the printing press?"
 node demo-chat/cli.mjs --spell world-symspell --seed 42
 ```
 
 Opțiuni CLI:
+- `--strategy <nume>` (`--st`) — `guided-synthesis` (implicit), `beam-kernel`, `horn-regression`, `decision-table` (sau aliasuri `guided`, `beam`, `horn`, `dt`, `1`..`4`)
+- `--storage <mod>` — `memory` (implicit, zero scrieri disc) sau `sqlite` (cache local `.cache/sop-store.sqlite`, auto-sincronizat cu `.sop`-urile)
 - `--spell <strategie>` — `hybrid` (implicit), `world-symspell`, `trained-model`, `naive`, `prolog`, `z3`, `off`
-- `--nlu <strategie>` — `spacy` (implicit, `en_core_web_trf`) sau `hmm-rules`
-- `--seed <număr>` — seed PRNG pentru varierea pattern-urilor de discurs și a serendipității
-- `--trace` / `-t` — afișează firele `syntax.*`, pașii din `plan.step`, replanificările și faptele ancorate
+- `--nlu <strategie>` — `spacy` (implicit, `en_core_web_trf`), `rvss` sau `hmm-rules`
+- `--seed <număr>` — seed PRNG pentru varierea răspunsurilor
+- `--trace` / `-t` — afișează firele `syntax.*`, pașii, replanificările și faptele ancorate
 - `--once "<text>"` — rulează o singură replică și iese curat
 
-## Comenzi în sesiune
+## Comenzi rapide în sesiune (schimbare live fără pierderea memoriei)
 
-- `/help` — listează comenzile
-- `/trace` — pornește/oprește afișarea detaliată sub capotă
-- `/circuit` — tipărește întreg circuitul Blackboard în SOP Lang v1.1 și rezultatul validării pe schema închisă
-- `/memory` — afișează memoria conversațională (`userName`, `likes`, `focus`, `said`)
-- `/table` — afișează tabelul de decizie compilat din `worlds/decision-tables.sop`
-- `/spell [strategie]` — afișează sau comută strategia de spellcheck în timp real (ex. `/spell off`, `/spell hybrid`)
-- `/seed <n>` / `/reset` — schimbă seed-ul sau resetează sesiunea
-- `/quit` sau `/exit` — ieșire
-
-## Exemple distractive de încercat (cu typo-uri intenționate)
-
-1. `hi my naem is Ana and i lvoe pengiuns and astrnomy`
-2. `cna pengiuns fly or wyh do tehy have wnigs?`
-3. `hwo deos jupter comapre to erath?`
-4. `waht do zorgblats eat on mars?`
-5. `wich countries boder rmania and wich are landlokced?`
-6. `sumarize waht we talked abotu`
+- `/st` sau `/strategy` — listează toate cele 4 strategii cu `*` pe cea activă
+- `/st <nume|1..4>` — comută instant strategia (ex.: `/st beam`, `/st 3`, `/st dt`) păstrând memoria conversației
+- `/dt`, `/beam`, `/horn`, `/guided` (sau `/1`, `/2`, `/3`, `/4`) — scurtături directe de 1 cuvânt
+- `/compare [text]` (sau `/cmp [text]`) — rulează toate cele 4 strategii side-by-side pe `text` (sau pe ultima ta replică dacă nu scrii argument)
+- `/storage [memory|sqlite]` — afișează statisticile store-ului sau comută stocarea păstrând memoria sesiunii
+- `/nlu [spacy|rvss|hmm-rules]` — afișează sau schimbă parserul `soplang-nlu`
+- `/spell [strategie]` — afișează sau comută strategia de spellcheck
+- `/trace`, `/circuit`, `/memory`, `/table`, `/seed <n>`, `/reset`, `/help`, `/quit`
