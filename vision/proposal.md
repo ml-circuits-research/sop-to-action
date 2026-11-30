@@ -1,53 +1,54 @@
 # `sop-to-action` — Analiză Workspace, Arhitectură Action Synthesizer și Plan Experiment `casual-chat`
 
-> Document de viziune și design (Pasul 0). Toate convențiile SOP Lang respectă strict specificația normativă din `soplang-words-lib/docs/language.md` (SOP Lang v1.1) și schema `syntax` v3 din `soplang-nlu/schemas/syntax/schema.sop`.
+> Document de viziune și design (Pasul 0, actualizat la 2026-11-30). Toate convențiile SOP Lang respectă strict specificația normativă din `soplang-words-lib/docs/language.md` (SOP Lang v1.1) și schema `syntax` v3 din `soplang-nlu/schemas/syntax/schema.sop`.
 
 ## Cuprins
 
-1. [Analiza Ecosistemului din Workspace și Fluxul de Date](#1-analiza-ecosistemului-din-workspace-%C8%99i-fluxul-de-date)
+1. [Analiza Ecosistemului din Workspace și Scope-ul Strict al `sop-to-action`](#1-analiza-ecosistemului-din-workspace-%C8%99i-scope-ul-strict-al-sop-to-action)
 2. [Contractul Exact SOP Lang v1.1 și al Firelor `syntax` v3 din `soplang-nlu`](#2-contractul-exact-sop-lang-v11-%C8%99i-al-firelor-syntax-v3-din-soplang-nlu)
 3. [Arhitectura `sop-to-action` (Action Synthesizer) și Experimentul `casual-chat`](#3-arhitectura-sop-to-action-action-synthesizer-%C8%99i-experimentul-casual-chat)
 4. [Strategii Interschimbabile prin Transpilare](#4-strategii-interschimbabile-prin-transpilare)
 5. [Micro-Datasetul Open-Source `casual-chat` și Metrica de Benchmark](#5-micro-datasetul-open-source-casual-chat-%C8%99i-metrica-de-benchmark)
-6. [Decizii Deschise pentru Confirmare înainte de Implementare](#6-decizii-deschise-pentru-confirmare-%C3%AEnainte-de-implementare)
+6. [Puncte de Confirmare înainte de Implementare](#6-puncte-de-confirmare-%C3%AEnainte-de-implementare)
 
 ---
 
-## 1. Analiza Ecosistemului din Workspace și Fluxul de Date
+## 1. Analiza Ecosistemului din Workspace și Scope-ul Strict al `sop-to-action`
 
-### 1.1 Rolul fiecărui repository din workspace
+### 1.1 Dependințe directe ale `sop-to-action` vs. repouri din afara scope-ului
 
-| Repo / Director | Rol în arhitectură | Referințe cheie |
+`sop-to-action` este proiectat să fie **complet autonom în propriul repo** (regulile, tool-urile, adaptoarele și micro-datasetul `casual-chat` trăiesc aici), consumând din workspace **exclusiv cele 3 repouri runtime**:
+
+| Repo din workspace | Rol pentru `sop-to-action` | Status & referințe cheie |
 | --- | --- | --- |
-| **`soplang-words-lib`** (`sopworld` v0.250.0) | **Motorul și specificația normativă SOP Lang v1.1**. Librărie Node.js ES modules cu zero dependențe runtime. Oferă parserul, matricea de consistență (`core.type`, `core.slot`, `core.rule`, `core.deny`, `core.calc`, `core.check`, `core.action`), deducție/abducție/inducție, modulele standard (`std.acts`, `std.fill`, `std.focus`, `std.know`, `std.decide`, `std.dialogue`, `std.request`, `std.compile`, `std.capability`), realizare de text (`say.mjs`, `realise.mjs`) și adaptoare de solvere (`node/solvers.mjs`, `docs/z3-translate.mjs`, `experiments/z3world`). | `soplang-words-lib/SPEC.md`, `docs/language.md`, `docs/reference.md`, `docs/modules.md` |
-| **`sop-knowledge-worlds`** | **Catalogul declarativ de lumi SOP Lang**: 43 de lumi de cunoaștere (`k.*`) și 19 scheme reutilizabile (`w.*`). Regulă structurală: *modulele (`schema.sop`) țin tipuri și reguli; shard-urile (`shards/*.sop`) țin exclusiv fapte*, încărcate leneș prin `vocab.json` și `index.json`. Include `w.lang.en`, `w.dialogue`, `w.person`, `k.actions`, `k.commonsense`, `k.interest`, `k.animals`, `k.food`, `k.geo`, `k.space`, `k.objects`, `k.attributes`. | `sop-knowledge-worlds/README.md`, `docs/worlds/index.json`, `docs/worlds/vocab.json` |
-| **`symbolic-spell`** | **Stagiul 1 (Normalizare ortografică)**: librărie Node.js zero-dependency cu 7 strategii interschimbabile (`naive`, `world-symspell`, `prolog`, `z3`, `trained-model`, `hybrid`, `pretrained-onnx`). | `symbolic-spell/README.md` |
-| **`soplang-nlu`** + `proposed-schema.md` | **Stagiul 2 (Cititor sintactic)**: transformă un mesaj în engleză (izolat, fără context conversațional și fără lumi de cunoaștere) într-un circuit sintactic validat în schema `syntax` v3, expus printr-un API comun peste strategii multiple (`spacy`, `hmm-rules`, `distilbert`, `prolog`, `z3`, `rvss`). | `soplang-nlu/README.md`, `schemas/syntax/schema.sop`, `lib/syntax.mjs`, `docs/reference/library.md` |
-| **`webmeet-dataset`** + `syntax-1pct-OFuOk8or` | **Corpusuri și benchmark-uri**: ~183.5k mesaje oglindite între `syntactic/` (`syntax` v3) și `legacy/semantic/` (`w.request`), plus `nlu/` (~16k mesaje held-out din corpusuri publice permisive) și evaluarea pe eșantionul de 1%. | `webmeet-dataset/README.md`, `nlu/README.md`, `syntax-1pct-OFuOk8or/table.md` |
-| **`prolog-formaliser`** & **`z3-formaliser`** | **Formalizatoare semantice directe (generația anterioară)**: traduceau direct text → `w.request` prin subproces SWI-Prolog (`tools/swipl`), respectiv `z3-solver` WASM / SMT-LIB2. Servesc drept referință practică pentru izolarea adaptoarelor Prolog și Z3 în Node `.mjs`. | `prolog-formaliser/README.md`, `z3-formaliser/README.md` |
-| **`vsa-semantic-space`** & **`vss-vs-bert`** | **Cercetare VSA/VSS (Python/PyTorch)**: cititor compozițional pe spații vector-simbolice și comparația controlată cu BERT, incluzând calibrarea abstinenței și metrica `confident-wrong`. | `vsa-semantic-space/STATUS.md`, `vss-vs-bert/README.md` |
-| **`sop-to-action`** | **Stagiul 3 — Action Synthesizer (acest repo)**: „Next layer”-ul prevăzut în `soplang-nlu/docs/concepts/syntax-and-semantics.md`, care citește circuitul `syntax`, contextul conversațional și cunoașterea externă pentru a produce circuite acționabile și răspunsuri dinamice. | `sop-to-action/README.md` |
+| **`soplang-words-lib`** (`sopworld` v0.250.0) | **Motorul și specificația normativă SOP Lang v1.1**. Librărie Node.js ES modules cu zero dependențe runtime. Oferă parserul, matricea de consistență (`core.type`, `core.slot`, `core.rule`, `core.deny`, `core.calc`, `core.check`, `core.action`), deducție/abducție/inducție, modulele standard (`std.acts`, `std.fill`, `std.focus`, `std.know`, `std.decide`, `std.dialogue`, `std.request`, `std.compile`, `std.capability`), realizare de text (`say.mjs`, `realise.mjs`) și adaptoare de solvere (`node/solvers.mjs`, `docs/z3-translate.mjs`). | **Folosit direct** (`SPEC.md`, `docs/language.md`, `docs/reference.md`, `docs/modules.md`). |
+| **`soplang-nlu`** (commit `18c470e`, 2026-11-30) | **Stagiul de înțelegere sintactică**: transformă un mesaj în engleză (izolat, fără context conversațional și fără lumi de cunoaștere) într-un circuit sintactic validat în schema `syntax` v3. Strategia activă recomandată este **`spacy`** (86.8% Official GOAL), cu opțiune de dual-reading **`spacy+rvss`** (90.5% Official GOAL). | **Folosit direct** (`README.md`, `schemas/syntax/schema.sop`, `lib/syntax.mjs`, `strategies/spacy/index.mjs`). |
+| **`sop-knowledge-worlds`** | **Cunoaștere generală și scheme de limbă/dialog**: 43 lumi de cunoaștere (`k.*`) și 19 scheme (`w.*`). Regulă structurală: *modulele (`schema.sop`) țin tipuri și reguli; shard-urile (`shards/*.sop`) țin doar fapte*, încărcate leneș via `vocab.json` și `index.json`. `sop-to-action` încarcă de aici cunoașterea generală (`k.animals`, `k.food`, `k.geo`, `k.space`, `k.objects`, `k.attributes`, `k.parts`, `k.people`, `k.feelings`, `k.commonsense`, `k.interest`) plus `w.lang.en`, `w.person` și `w.dialogue` pentru a răspunde natural și informat. | **Folosit direct** (`README.md`, `docs/worlds/index.json`, `docs/worlds/vocab.json`). |
+| **`symbolic-spell`** | **Opțional (Stagiul 1 pre-procesare)**: normalizare ortografică zero-dependency în Node.js (`hybrid` 1.02 ms/mesaj) înaintea lui `soplang-nlu` pentru mesaje reale cu greșeli de tastare. | **Opțional la intrare** (`README.md`). |
 
-### 1.2 Cum comunică repourile (fluxul de date)
+**Repouri din workspace ignorate de `sop-to-action` (în afara scope-ului):**
+- **`prolog-formaliser`**, **`z3-formaliser`**, **`vsa-semantic-space`**, **`vss-vs-bert`**: repouri de cercetare și experimentare ale formalizatoarelor anterioare / VSA. `sop-to-action` nu depinde de codul, binarele sau metricile lor — adaptoarele Prolog și Z3 ale `sop-to-action` sunt construite izolat în propriul repo.
+- **`webmeet-dataset`** (inclusiv `syntax-1pct-OFuOk8or`): este exclusiv corpusul de antrenare și benchmark al `soplang-nlu` (a ajuns la **1,142,155 mesaje** la 2026-11-30, commit `ff9274c2a`: **1,125,892** în `syntactic/` — 179,584 din WebMeet + 946,308 în `syntactic/general/` peste 18 corpusuri publice permisive și texte lungi, din care `pick` 564,050 provizorii, `judge` 153,753, `written` 93,027, `agreement` 87,422, `codex` 47,394, `plausible` 623 — și **16,263** held-out în `nlu/` — 16,000 mesaje scurte din 8 corpusuri + 263 rânduri din 100 texte lungi: 95 paragrafe și 5 documente întregi, etichetate cu Codex pentru benchmark-ul oficial; plus `legacy/semantic/` înghețat). `sop-to-action` nu citește și nu depinde de `webmeet-dataset`; propriul micro-dataset `casual-chat` trăiește în `sop-to-action/datasets/`.
 
-Toată comunicarea dintre etape se face prin **text SOP Lang canonic** (sau JSONL cu câmpul `sop` în procesare batch) și interfețe ES module uniforme:
+### 1.2 Cum comunică modulele în pipeline (fluxul de date)
+
+Toată comunicarea dintre etape se face prin **text SOP Lang canonic** și interfețe ES module uniforme:
 
 ```mermaid
 flowchart LR
-    U["Mesaj brut utilizator"] --> S["symbolic-spell (Stagiul 1)"]
-    S -->|text curat| NLU["soplang-nlu (Stagiul 2)"]
-    NLU -->|"Circuit syntax v3 (4 tipuri, fara context)"| ACT["sop-to-action (Stagiul 3)"]
+    U["Mesaj utilizator"] -->|"optional: symbolic-spell"| NLU["soplang-nlu (spacy / spacy+rvss)"]
+    NLU -->|"1-2 circuite syntax v3 (fara context)"| ACT["sop-to-action (Action Synthesizer)"]
     CTX["Context sesiune (w.dialogue, w.person, std.focus)"] --> ACT
-    KW["Cunostinte externe (k.* via vocab.json + w.lang.en)"] --> ACT
-    RULES["Reguli & pattern-uri .sop"] --> TR["Transpilator IR"]
+    KW["Cunostinte generale (sop-knowledge-worlds via vocab.json) + circuite externe .sop"] --> ACT
+    RULES["Reguli & pattern-uri .sop (sop-to-action)"] --> TR["Transpilator IR"]
     TR -->|"sopworld-native / decision-table / prolog / z3"| ACT
-    ACT -->|"Apeluri ordonate (std.compile.call / w.chat.call) + raspuns realizat"| W["sopworld World.act + Host"]
+    ACT -->|"Apeluri ordonate (w.chat.call) + raspuns realizat (w.lang.en)"| W["sopworld World.act + Host"]
     W -->|"Actualizare stare & istoric"| CTX
 ```
 
-Principiul fundamental al ecosistemului (documentat în `soplang-words-lib/experiments/RESULTS-2.md` și `soplang-nlu/docs/concepts/syntax-and-semantics.md`):
-- **Cititorul sintactic (`soplang-nlu`)** nu cunoaște domeniul, utilizatorul sau istoricul.
-- **Sintetizatorul de acțiuni (`sop-to-action`)** unește structura sintactică cu contextul și cunoașterea externă declarată în SOP Lang — niciodată hardcodată în cod imperativ.
+Principiul fundamental:
+- **Cititorul sintactic (`soplang-nlu`)** nu cunoaște domeniul, utilizatorul sau istoricul conversației.
+- **Sintetizatorul de acțiuni (`sop-to-action`)** unește structura sintactică cu contextul sesiunii, cunoașterea generală din `sop-knowledge-worlds` și eventuale circuite externe ad-hoc — prin reguli și pattern-uri declarate integral în SOP Lang.
 
 ---
 
@@ -55,7 +56,7 @@ Principiul fundamental al ecosistemului (documentat în `soplang-words-lib/exper
 
 ### 2.1 Convențiile normative SOP Lang v1.1 (`soplang-words-lib/docs/language.md`)
 
-1. **Structura unui fir:** `@id type key=value key=value ...` (comentarii cu `#`). O cheie repetată pe același fir produce o listă ordonată (`many=true`). Nu există liste imbricate, paranteze sau expresii în sintaxă.
+1. **Structura unui fir:** `@id type key=value key=value ...` (comentarii cu `#`). O cheie repetată pe același fir produce o listă ordonată (`many=true`). Nu există liste imbricate, paranteze sau operatori în sintaxă.
 2. **Cele trei sigilii:**
    - `@id` — declară un fir (doar la începutul declarației; faptele și matricea au spații de ID separate).
    - `$id` — referință către alt fir (în reguli, `$?x` referă firul al cărui ID a fost legat în `?x`).
@@ -65,24 +66,24 @@ Principiul fundamental al ecosistemului (documentat în `soplang-words-lib/exper
    - `string` (`"next to"`, `"penguins"`) — text cu escape JSON canonic;
    - `reference` (`$n1`);
    - `variable` (`?v`).
-   - **Atenție critică la unificare:** stringul `"dolphin"` și atomul `dolphin` sunt tokeni distincți în `sopworld`! De aceea este necesar un pas explicit de împământare lexicală între stringurile din `syntax` și atomii din `k.*`.
+   - **Detaliu critic la unificare:** stringul `"dolphin"` și atomul `dolphin` sunt tokeni distincți în `sopworld`. De aceea este necesar un pas explicit de împământare lexicală între stringurile din `syntax` și atomii din `k.*`.
 4. **Fapte vs. Matrice:**
    - Declarațiile de schemă și logică folosesc tipurile matricei: `core.module`, `core.type`, `core.slot`, `core.rule` (`when=`, `not=`, `with=`, `if=`, `then=`, `lazy=`), `core.deny` (`soft=true`, `priority=`, `why=`), `core.calc`, `core.check`, `core.action`, `std.decide.criterion`.
    - Modificatori pe pattern-uri și template-uri în reguli: doar `core.absent=<key>`, `core.select=latest|first` și `core.on=$pattern`.
 5. **Convenția de compilare a acțiunilor (`std.compile`):**
-   - `soplang-words-lib/src/rule-circuit-contract.mjs` și `test/rule-circuit.test.mjs` definesc deja contractul `std.compile.call`: un subtip închis cu `extends=std.compile.call`, sloturi `arg.<nume>`, `action=<atom>` și `order=<1..k>`, executabil tranzacțional prin `World.act(calls)` și reversibil prin `World.undo()`.
+   - `soplang-words-lib/src/rule-circuit-contract.mjs` și `test/rule-circuit.test.mjs` definesc contractul `std.compile.call`: un subtip închis cu `extends=std.compile.call`, sloturi `arg.<nume>`, `action=<atom>` și `order=<1..k>`, executabil tranzacțional prin `World.act(calls)` și reversibil prin `World.undo()`.
 
 ### 2.2 Formatul exact al „firelor de citire” produse de `soplang-nlu`
 
-Apelul public (`soplang-nlu/docs/reference/library.md`):
+Apelul public (`soplang-nlu/docs/reference/library.md`, `strategies/spacy/index.mjs`):
 
 ```js
 import { createReader } from 'soplang-nlu'
-import { hmmRules } from 'soplang-nlu/strategies/hmm-rules'
+import { spacy } from 'soplang-nlu/strategies/spacy'
 
-const reader = await createReader({ strategy: hmmRules })
+const reader = await createReader({ strategy: spacy })
 const result = await reader.propose('Can a penguin fly?')
-// result = { engine, schema: 'syntax', text, candidates: [{ sop, check }], rejected, error }
+// result = { engine: 'spacy', schema: 'syntax', text, candidates: [{ sop, check }], rejected, error }
 ```
 
 Un circuit validat (`validateSyntax`) conține exclusiv **4 tipuri închise** (`closed=true`) și **18 chei** (`soplang-nlu/schemas/syntax/schema.sop`):
@@ -109,9 +110,22 @@ Un circuit validat (`validateSyntax`) conține exclusiv **4 tipuri închise** (`
 
 #### Invariantele de intrare pe care se sprijină `sop-to-action`:
 - **Regula 1 (Aliniere):** fiecare cuvânt din `wordsOf(text)` (fără punctuație; cliticele `"n't"`, `"'s"` sunt cuvinte separate) apare exact o dată într-o valoare string, în ordinea mesajului.
-- **Regula 2 (`attachment=ambiguous`):** dacă sintaxa nu decide atașarea unui PP (`on the table`, `of a spider`), relația pornește de la clauză cu `attachment=ambiguous` — rezolvarea aparține stratului semantic `sop-to-action`.
+- **Regula 2 (`attachment=ambiguous`):** dacă sintaxa nu decide atașarea unui PP (`on the table`, `of a spider`), `spacy` (când parse-urile din beam nu cad de acord ≥ 25%) pune `attachment=ambiguous` pe relația pornită din clauză — dezambiguizarea revine lui `sop-to-action` cu ajutorul cunoașterii din `sop-knowledge-worlds`.
 - **Regula 3 (`ellipsis`):** un fragment cu `ellipsis=$c1` moștenește verbul, auxiliarele și negația clauzei `$c1`.
 - **Lipsa interpretării:** `syntax` nu oferă leme, tipuri din catalog, rezolvare anaforică (`"it"`, `"they"`) sau roluri semantice — acestea sunt responsabilitatea `sop-to-action`.
+
+### 2.3 Starea actuală a strategiilor `soplang-nlu` (2026-11-30, commit `18c470e`)
+
+Pe **Official Benchmark** (`soplang-nlu/eval-results/2026-11-30-official-1/`, eșantion proaspăt 10% = 1,600 mesaje held-out din `nlu/` + texte concatenate + 100 texte lungi held-out; țintă 98% GOAL):
+
+| Strategie `soplang-nlu` | Stare (2026-11-30) | Official GOAL | Rol recomandat pentru `sop-to-action` |
+| --- | --- | ---: | --- |
+| **`spacy`** (`strategies/spacy`: `en_core_web_trf` 3.8.0 + reparații `spacy-direct` + beam `spacy-beam`) | **Activă** | **86.8%** *(81.9% texte concatenate)* | **Strategia principală implicită** pentru `sop-to-action` (via `SOP_NLU_SYNTAX_PYTHON` / `SOP_NLU_SYNTAX_MODEL`, ex. `~/models/sop-nlu-trf`). Emite și `attachment=ambiguous` din beam. |
+| **`rvss`** (`strategies/rvss`: cititor vector-simbolic antrenat) | **Activă** | **73.8%** *(combinat **`spacy+rvss`**: **90.5%**)* | **Opțiune dual-reading (`spacy+rvss`)**: când cele două diferă, oferă 2 citiri candidate (reducând eroarea pe single-reading de la 13.2% la 3.3%), iar `sop-to-action` le poate arbitra prin consistența semantică în `sopworld`. |
+| **`brainvss`** (`strategies/brainvss`: cititorul recursiv din carte) | **Activă (prioritate cercetare)** | **60.5%** *(model `e2-k5`; `spacy+rvss+brainvss`: 91.0%)* | Momentan cod Python de cercetare, încă neexpus în API-ul JS `createReader`. |
+| **`hmm-rules`** (fostul `vss`) | **Înghețată ca cititor** (din 2026-11-28) | *(ne-măsurat pe official; 79.0% vechi)* | Nu mai e strategie activă; utilă doar ca fallback pur Node.js în teste rapide fără Python (`--nlu hmm-rules`). |
+| **`distilbert`**, **`prolog`**, **`z3`** | **On hold** (din 2026-11-27) | — | Neutilizate de `sop-to-action`. |
+| **`spacy-direct`**, **`spacy-beam`**, **`neural-dependencies`**, **`neuro-*`**, **`selector-distilbert`**, **`prolog-example-transfer`** | **Retired** | — | Neutilizate. |
 
 ---
 
@@ -122,12 +136,12 @@ Un circuit validat (`validateSyntax`) conține exclusiv **4 tipuri închise** (`
 Pentru ca **exact aceleași fișiere `.sop` de reguli** să poată fi rulate nativ în `sopworld` și transpuse fără pierderi către Tabele de Decizie, Prolog și Z3:
 
 1. **Împământare lexicală înaintea raționamentului (`w.chat.ground`):**
-   - Deoarece în `syntax` cuvintele sunt stringuri flexionare (`head="penguins"`, `verb="lives"`), iar în `sop-knowledge-worlds` identificatorii sunt atomi lemmatizați (`name=penguin`, `can=fly`), un loader subțire consultă tabelele morfologice din `w.lang.en` și indexul `vocab.json`, încarcă **leneș doar shard-urile relevante** (0–1 hop de la entitățile detectate și din `std.focus`) și emite fapte pure `w.chat.ground` în World.
+   - Deoarece în `syntax` cuvintele sunt stringuri flexionare (`head="penguins"`, `verb="lives"`), iar în `sop-knowledge-worlds` identificatorii sunt atomi lemmatizați (`name=penguin`, `can=fly`), un loader subțire consultă tabelele morfologice din `w.lang.en` și indexul `vocab.json`, încarcă **leneș doar shard-urile relevante** din `sop-knowledge-worlds` (0–1 hop de la entitățile detectate și din `std.focus`) și emite fapte pure `w.chat.ground` în World.
    - Astfel, regulile `core.rule` **nu apelează funcții JS opace** pentru lemmatizare sau string matching — ele operează exclusiv prin unificare simbolică peste atomi și referințe, ceea ce le face direct transpilabile în Prolog, Z3 și Tabele de Decizie.
-2. **Contextul conversațional ca fapte SOP:**
-   - Starea dialogului folosește tipurile existente din `w.dialogue` (`turn`, `result`), `w.person` (`person`, `taste`, `relative`) și `std.focus` (`mention`, `last`), plus marcajele de non-repetiție pentru faptele deja spuse utilizatorului (`w.chat.said`).
-3. **Circuite externe de cunoaștere:**
-   - Pe lângă lumile din `sop-knowledge-worlds` (`k.animals`, `k.commonsense`, `k.attributes`, `k.food`, `k.geo`, `k.space`, `k.objects`, `k.people`, `k.actions`, `k.interest`), `sop-to-action` acceptă orice circuit `.sop` extern ad-hoc (ex. fapte despre un document, un profil sau un pasaj enciclopedic), unificat uniform prin aceleași pattern-uri.
+2. **Cunoaștere generală + context conversațional ca fapte SOP:**
+   - **Cunoaștere generală (`sop-knowledge-worlds`):** `k.animals`, `k.food`, `k.geo`, `k.space`, `k.objects`, `k.attributes`, `k.parts`, `k.people`, `k.feelings`, `k.commonsense`, `k.interest` (încărcate la cerere prin `vocab.json`) permit chatbotului să poarte discuții casual coerente și naturale fără cunoștințe hardcodate în JS.
+   - **Context conversațional:** tipurile standard din `w.dialogue` (`turn`, `result`), `w.person` (`person`, `taste`, `relative`) și `std.focus` (`mention`, `last`), plus marcajele de non-repetiție pentru faptele deja spuse (`w.chat.said`).
+   - **Circuite externe ad-hoc:** orice circuit `.sop` extern furnizat în context (ex. fapte despre o persoană, un pasaj sau o situație curentă) este ingerat uniform și combinat cu cunoașterea generală.
 
 ### 3.2 Designul modulului și tool-urilor `casual-chat` (`w.chat`)
 
@@ -136,10 +150,10 @@ Propunem un set de **5 tool-uri ortogonale** declarate ca acțiuni SOP Lang (`co
 | Tool (`core.action`) | Parametri (`arg.*`) | Rol în conversația casual |
 | --- | --- | --- |
 | **`chat.remember`** | `person`, `key`, `val`, `stance` | Salvează în contextul sesiunii (`w.person`, `std.focus`) afirmații despre utilizator sau schimbarea de topic (*"I'm Ana and I love penguins"*). |
-| **`chat.recall`** | `entity`, `key` (opțional), `source` | Recuperează fapte directe din circuitele externe (`k.*` / context) despre o entitate sau atribut (*"What do dolphins eat?"*, *"How many legs does it have?"*). |
-| **`chat.link`** | `entity`, `other`, `key` (opțional), `mode` | Leagă și compară două entități sau leagă entitatea curentă de preferințele utilizatorului (*"Which is bigger, a train or a tent?"*, *"What do penguins and dolphins have in common?"*). |
+| **`chat.recall`** | `entity`, `key` (opțional), `source` | Recuperează fapte directe din circuitele externe / `sop-knowledge-worlds` sau din context (*"What do dolphins eat?"*, *"How many legs does it have?"*). |
+| **`chat.link`** | `entity`, `other`, `key` (opțional), `mode` | Leagă și compară două entități sau leagă entitatea curentă de preferințele utilizatorului (*"Which is bigger, an elephant or a horse?"*, *"What do penguins and dolphins have in common?"*). |
 | **`chat.infer`** | `entity`, `key`, `val`, `verdict` | Execută inferențe multi-hop peste `k.commonsense`, ierarhii (`class` / `is_a`) și excepții (`cannot`) (*"Can a penguin fly?"* → `no` ca excepție a clasei `bird`; *"Does a dolphin live in water?"* → `yes` via `habitat=sea` + `k.commonsense.lives`). |
-| **`chat.say`** | `move`, `entity`, `other`, `key`, `val`, `verdict`, `curiosity` | Selectează un pattern de răspuns `w.chat.pattern` și realizează propoziția dinamică folosind `w.lang.en.phrasing` (`say.mjs`: `phraseOf`), articole `a/an` și plural `{kind:num=pl}`, evitând repetarea faptelor deja spuse (`core.deny soft=true`) și alegând un follow-up interesant (`k.interest`). |
+| **`chat.say`** | `move`, `entity`, `other`, `key`, `val`, `verdict`, `curiosity_key`, `curiosity_val` | Selectează un pattern de răspuns `w.chat.pattern` și realizează propoziția dinamică folosind `w.lang.en.phrasing` (`say.mjs`: `phraseOf`), articole `a/an` și plural `{kind:num=pl}`, evitând repetarea faptelor deja spuse (`core.deny soft=true`) și alegând un follow-up interesant (`k.interest`). |
 
 #### Schema SOP Lang completă pentru `w.chat` (fără sintaxă inventată):
 
@@ -210,14 +224,14 @@ Propunem un set de **5 tool-uri ortogonale** declarate ca acțiuni SOP Lang (`co
 
 Regulile `.sop` sunt organizate în **4 straturi stratificate** (DAG fără recursie prin negație, garantând compatibilitatea identică între `sopworld`, Decision Table, Prolog și Z3):
 
-1. **`rules/01-grounding.sop` — Rezoluție de context, anaforă și elipsă:**
+1. **`rules/01-grounding.sop` — Rezoluție de context, anaforă, elipsă și atașare:**
    - Leagă pronumele (`head="it"` / `"they"`) de ultimul `std.focus.mention` compatibil din context.
    - Propagă verbul/auxiliarele peste `syntax.clause` cu `ellipsis=$c1` (Regula 3).
-   - Dezambiguizează `attachment=ambiguous` verificând dacă relația marcată leagă un atribut al nominalului (`k.kinds.relation`).
+   - Dezambiguizează `attachment=ambiguous` (emis de `spacy` când beam-ul are divergență) verificând în `k.kinds.relation` dacă prepoziția leagă un atribut al nominalului sau al verbului.
 2. **`rules/02-intent.sop` — Clasificare intenție conversațională:**
    - Transformă tiparele `syntax.clause` + `w.chat.ground` + `syntax.relation` în fire `w.chat.intent`.
 3. **`rules/03-reasoning.sop` — Interogare, Legare și Inferență:**
-   - Derivă fapte candidate din `k.*`, `k.commonsense`, `w.person` și circuitele externe încărcate; deduce proprietăți implicite (ex. `habitat=sea` + `k.commonsense.lives` → `at=water`) și excepții de clasă (`cannot`).
+   - Derivă fapte candidate din `sop-knowledge-worlds` (`k.*`, `k.commonsense`), `w.person` și circuitele externe încărcate; deduce proprietăți implicite (ex. `habitat=sea` + `k.commonsense.lives` → `at=water`) și excepții de clasă (`cannot`).
 4. **`rules/04-synthesis.sop` — Sinteză tool calls și Selecție răspuns:**
    - Emite secvența ordonată `w.chat.call` (`order=1..k`).
    - Penalizează prin `core.deny soft=true` alegerea unui fapt deja prezent în `w.chat.said` și folosește criterii `std.decide.criterion` (`consistent`, `coverage`, `specificity`, `priority`) pentru selecția unică a planului.
@@ -249,14 +263,14 @@ Regulile `.sop` sunt organizate în **4 straturi stratificate** (DAG fără recu
 
 #### Trasă completă multi-turn (exemplu end-to-end):
 - **Turn 1:** *"Hi! I love penguins."*
-  - `soplang-nlu` produce: `syntax.clause` (`form=declarative`, `discourse="Hi"`, `verb="love"`, `subject`→`"I"`, `complement`→`"penguins"`).
-  - `sop-to-action` împământează `"penguins"` → `penguin` (`k.animals`), încarcă `k.animals` + `k.commonsense`, sintetizează:
+  - `soplang-nlu` (`spacy`) produce: `syntax.clause` (`form=declarative`, `discourse="Hi"`, `verb="love"`, `subject`→`"I"`, `complement`→`"penguins"`).
+  - `sop-to-action` împământează `"penguins"` → `penguin` via `w.lang.en`, încarcă leneș shard-urile `k.animals` + `k.commonsense` prin `vocab.json`, și sintetizează:
     1. `chat.remember` (`person=user`, `key=taste`, `val=penguin`, `stance=likes`)
     2. `chat.recall` (`entity=penguin`, `key=any`) → găsește `habitat=sea`, `eats=fish`
     3. `chat.say` (`move=acknowledge_taste`, `entity=penguin`, `curiosity_key=eats`, `curiosity_val=fish`)
   - Răspuns realizat: *"Nice, penguins are great — the penguin eats fish."* (`w.chat.said` marchează `penguin/eats/fish`, `std.focus` setează `penguin`).
 - **Turn 2:** *"Can they fly?"*
-  - `soplang-nlu` produce: `syntax.clause` (`form=interrogative`, `auxiliary="Can"`, `verb="fly"`, `subject`→`head="they"`).
+  - `soplang-nlu` (`spacy`) produce: `syntax.clause` (`form=interrogative`, `auxiliary="Can"`, `verb="fly"`, `subject`→`head="they"`).
   - Stratul 1 rezolvă `"they"` → `penguin` din `std.focus`.
   - Stratul 3 + 4 găsesc `k.animals.animal name=penguin class=bird cannot=fly can=swim`, evită `eats=fish` (deja în `w.chat.said`), și emit:
     1. `chat.infer` (`entity=penguin`, `key=can`, `val=fly`, `verdict=no`)
@@ -267,7 +281,7 @@ Regulile `.sop` sunt organizate în **4 straturi stratificate** (DAG fără recu
 
 ## 4. Strategii Interschimbabile prin Transpilare
 
-Toate strategiile împărtășesc o interfață unică în Node.js (`.mjs`):
+Toate strategiile împărtășesc o interfață unică în Node.js (`.mjs`), cu adaptoare complet izolate în `sop-to-action`:
 
 ```js
 const synth = await createSynthesizer({ strategy: 'decision-table' }) // sau 'sopworld-native' | 'prolog' | 'z3'
@@ -280,12 +294,12 @@ const { calls, reply, trace, diagnostics } = await synth.synthesise({
 
 Un compilator unic (`src/ir/from-sop.mjs`) folosește `parse()` din `sopworld` pentru a extrage un **IR declarativ neutru** din fișierele `.sop` de reguli (pattern-uri pozitive, pattern-uri negative stratificate `not=`/`core.absent=`, `core.check`, `core.deny` hard/soft, `std.decide.criterion`) și îl transpilează în fiecare backend:
 
-| Strategie | Mecanism de transpilare & execuție | Avantaje & Rol |
+| Strategie | Mecanism de transpilare & execuție (izolat în `sop-to-action`) | Avantaje & Rol |
 | --- | --- | --- |
 | **`sopworld-native`** *(Referință JS)* | Încarcă direct regulile și faptele într-un `World` (`sopworld`) → deducție fixpoint + `std.decide.choose`. | Zero subprocese, latență < 1 ms, **oracol de conformitate** pentru toate celelalte strategii. |
 | **`decision-table`** *(Sistem Expert compilat)* | Transpilează regulile stratificate într-o matrice de condiții discrete (`form`, `aux`, `wh`, `neg`, `fact_shape`) cu indexare prin bitmask și rezolvare de conflicte prin ordinea lexicografică `std.decide`. | Executare instantanee, auditabilitate umană (export tabel Markdown/CSV), detecție statică de reguli contradictorii sau subsumate. |
-| **`prolog`** *(Adaptor SWI-Prolog)* | Transpilează faptele (`wire/2`, `attr/3`) și regulile `core.rule` în clauze Horn stratificate cu `\+` pentru negație și sortare `std.decide`, rulate într-un worker persistent JSON-over-stdio (`swipl` / `prolog-formaliser/tools/swipl`). | Excelent pentru căutare relațională multi-hop (`chat.link`, lanțuri taxonomice/cauzale în `k.*`). |
-| **`z3`** *(Adaptor MaxSMT `z3-solver`)* | Transpilează candidații de tool/fapt și constrângerile `core.deny` (hard + soft cu ponderi din `std.decide` / `k.interest`) într-un model `z3.Optimize`. Aplică lecțiile din `soplang-words-lib/experiments/RESULTS-2.md`: sume construite pereche-cu-pereche, `timeout` explicit din buget, și un `z3.Solver` separat cu `addAndTrack` pentru *unsat core* la conflicte. | Optim pentru dezambiguizarea globală când există atașări ambigue (`attachment=ambiguous`) și preferințe concurente. |
+| **`prolog`** *(Adaptor SWI-Prolog)* | Transpilează faptele (`wire/2`, `attr/3`) și regulile `core.rule` în clauze Horn stratificate cu `\+` pentru negație și sortare `std.decide`, rulate într-un worker persistent JSON-over-stdio folosind `swipl` din sistem (sau `process.env.SWIPL`). | Excelent pentru căutare relațională multi-hop (`chat.link`, lanțuri taxonomice/cauzale în `k.*`). |
+| **`z3`** *(Adaptor MaxSMT `z3-solver`)* | Transpilează candidații de tool/fapt și constrângerile `core.deny` (hard + soft cu ponderi din `std.decide` / `k.interest`) într-un model `z3.Optimize` folosind dependința proprie `z3-solver` WASM (sau binarul `z3` în subproces). Aplică lecțiile din `soplang-words-lib/experiments/RESULTS-2.md`: sume construite pereche-cu-pereche, `timeout` explicit din buget, și un `z3.Solver` separat cu `addAndTrack` pentru *unsat core* la conflicte. | Optim pentru dezambiguizarea globală când există atașări ambigue (`attachment=ambiguous`), citiri duale (`spacy+rvss`) și preferințe concurente. |
 | *(Opțional Etapa 2)* **`clingo`** *(ASP)* | Transpilare în Answer Set Programming (peste pattern-ul `clingoProcess` din `sopworld/node/solvers.mjs`) cu `#minimize` pe criterii `std.decide`. | Alternativă declarativă nativă pentru reguli stratificate + selecție. |
 
 **Garanția de siguranță:** orice circuit de acțiuni produs de o strategie externă (`decision-table`, `prolog`, `z3`) este validat obligatoriu la întoarcere de `sopworld` (`World.tell` + `World.check`) înainte de execuția `World.act`.
@@ -294,26 +308,25 @@ Un compilator unic (`src/ir/from-sop.mjs`) folosește `parse()` din `sopworld` p
 
 ## 5. Micro-Datasetul Open-Source `casual-chat` și Metrica de Benchmark
 
-### 5.1 Micro-datasetul `casual-chat`
+### 5.1 Micro-datasetul `casual-chat` (self-contained în `sop-to-action/datasets/casual-chat/`)
 
-Respectând regulile stricte de licențiere permisivă și separare fără scurgere de date din `webmeet-dataset/nlu/README.md`, construim un micro-dataset de **150 de ture în ~45 mini-dialoguri (2–4 ture/dialog)**, împărțit la nivel de dialog:
+Construim în interiorul `sop-to-action` (fără dependență de `webmeet-dataset`) un micro-dataset curat de **150 de ture în ~45 mini-dialoguri (2–4 ture/dialog)**, împărțit strict la nivel de dialog:
 - **`dev` (75 ture):** folosit pentru descoperirea și rafinarea regulilor `.sop` și a pattern-urilor `w.chat`.
 - **`test` (75 ture, held-out înghețat):** folosit exclusiv pentru evaluarea comparativă a strategiilor.
 
 **Surse open-source permisive propuse (aliniate cu domeniile `sop-knowledge-worlds`):**
-1. **FaithDial** (*Apache-2.0*, Dziri et al., TACL 2022 — versiunea verificată fără halucinații a *Wizard of Wikipedia*): dialoguri informaționale casual pe topicuri acoperite de `k.animals`, `k.food`, `k.space`, `k.geo`, `k.music`, `k.objects`, însoțite de micul circuit `.sop` al faptelor pasajului extern (pentru a testa legarea cu cunoaștere externă ad-hoc).
-2. **Commonsense-Dialogues** (*MIT*, Zhou et al., ACL 2021) / **Synthetic-Persona-Chat** (*CC-BY-4.0*): schimburi scurte despre preferințe personale (`w.person`) și raționament de bun-simț (`k.commonsense`).
-3. **`psys2-eval` Talk** (`sop-knowledge-worlds/sources/psys2-eval/real-questions.jsonl`, *CC0-1.0*, deja prezent în workspace): întrebări comparative, anafore (`"how many wheels does it have?"`), elipse (`"bigger than a train?"`) și controale cu entități inventate (`.inv`) pentru testarea abstinenței oneste.
+1. **FaithDial** (*Apache-2.0*, Dziri et al., TACL 2022 — dialoguri conversaționale ancorate în fapte reale, versiunea verificată fără halucinații a *Wizard of Wikipedia*): dialoguri casual pe topicuri acoperite de `sop-knowledge-worlds` (`k.animals`, `k.food`, `k.space`, `k.geo`, `k.music`, `k.objects`), însoțite de micul circuit `.sop` al faptelor pasajului extern (pentru a testa legarea dintre contextul conversațional, cunoașterea generală și faptele externe ad-hoc).
+2. **Commonsense-Dialogues** (*MIT*, Zhou et al., ACL 2021) / **Synthetic-Persona-Chat** (*CC-BY-4.0*): schimburi scurte casual despre preferințe personale (`w.person`: nume, hobby/likes, familie), reacții sociale și raționament de bun-simț (`k.commonsense`).
 
 **Structură stratificată (6 categorii × 25 ture):**
 1. *Social & Persona (`remember` + `say`)*: saluturi, nume, preferințe (`likes`/`dislikes`).
-2. *Recall direct (`recall` + `say`)*: proprietăți, definiții, părți componente.
-3. *Context multi-turn (`focus` / anaforă / elipsă)*: rezolvare pronume și continuări fără verb.
-4. *Legare & Comparație (`link` + `say`)*: proprietăți comune, diferențe, comparații scalare.
-5. *Inferență simbolică (`infer` + `say`)*: deducții multi-hop și excepții de clasă.
-6. *Abstinență controlată (`unknown`)*: entități sau atribute absente din circuite → trebuie să refuze onest fără a inventa fapte.
+2. *Recall direct (`recall` + `say`)*: proprietăți, definiții, părți componente din `sop-knowledge-worlds` sau circuite externe.
+3. *Context multi-turn (`focus` / anaforă / elipsă)*: rezolvare pronume (`"it"`, `"they"`) și continuări fără verb (`"What about dolphins?"`).
+4. *Legare & Comparație (`link` + `say`)*: proprietăți comune, diferențe și legături cu preferințele utilizatorului.
+5. *Inferență simbolică (`infer` + `say`)*: deducții multi-hop (`habitat -> water`, `drink -> liquid`) și excepții de clasă (`penguin` vs `bird`).
+6. *Abstinență controlată (`unknown`)*: entități sau atribute absente din context și din circuitele încărcate → trebuie să refuze onest fără a inventa fapte.
 
-Fiecare rând `.jsonl` va conține `dialogue_id`, `turn_idx`, `text`, `syntax_sop` (pre-calculat și validat pentru comparația controlată între strategii; runner-ul va suporta și `--end-to-end` prin `soplang-nlu` live), `context_sop`, `external_knowledge_sop`, `gold_calls_sop` și `expected_facts`.
+Fiecare rând `.jsonl` va stoca `dialogue_id`, `turn_idx`, `text`, `syntax_sop` (pre-generat și validat cu **`spacy`** din `soplang-nlu` pentru comparația controlată între strategiile `sop-to-action`; runner-ul va suporta și modul `--end-to-end` invocând live `soplang-nlu` cu `spacy` sau `spacy+rvss`), `context_sop`, `external_knowledge_sop`, `gold_calls_sop` și `expected_facts`.
 
 ### 5.2 Metrica de benchmark comparativ
 
@@ -323,13 +336,13 @@ Runner-ul de benchmark (`bench/run.mjs`) va produce un tabel comparativ peste to
 | --- | --- | --- |
 | **1. Validitate mecanică** | `valid_sop %` | Procentul circuitelor `w.chat.call` care trec `parse` + `World.check()` în `sopworld` (țintă: **100%**). |
 | **2. Echivalență și acuratețe acțiune** | `action_exact %`, `tool_f1`, `cross_strategy_agreement %` | Potrivirea canonică a secvenței `w.chat.call` față de gold și acordul între `decision-table` / `prolog` / `z3` față de `sopworld-native` pe exact aceleași reguli `.sop`. |
-| **3. Fidelitate și calitate lingvistică** | `fact_recall %`, `confident_wrong %`, `roundtrip_syntax %` | Prezența faptelor corecte și a abstinenței corecte (`unknown`); rata de afirmații halucinate/contradictorii față de circuite (`confident_wrong %`, țintă **< 2%**); validitatea sintactică a răspunsului generat verificată cu `soplang-nlu` (`validateSyntax`). |
+| **3. Fidelitate și calitate lingvistică** | `fact_recall %`, `hallucination_rate %`, `roundtrip_syntax %` | Prezența faptelor corecte și a abstinenței corecte (`unknown`); rata de afirmații halucinate/contradictorii față de circuite (țintă **0% – < 2%**); validitatea sintactică a răspunsului generat verificată cu `soplang-nlu` (`validateSyntax`). |
 | **4. Cost și determinism** | `startupMs`, `medianMs`, `p95Ms`, `timeout %`, `deterministic` | Măsurat după protocolul `soplang-nlu/lib/measure-strategy.mjs`, separând explicit `timeout/budget` de `unsat/unknown`. |
 
 ---
 
-## 6. Decizii Deschise pentru Confirmare înainte de Implementare
+## 6. Puncte de Confirmare înainte de Implementare
 
-1. **Strategiile incluse în MVP (Pasul 1):** pornim cu toate cele 4 strategii principale (`sopworld-native`, `decision-table`, `prolog`, `z3`) în aceeași interfață `createSynthesizer({ strategy })`?
-2. **Cititorul `soplang-nlu` implicit pentru rularea `--end-to-end`:** folosim `hmm-rules` (zero-Python, 0.47 ms/mesaj) ca default și `spacy` ca opțiune de acuratețe maximă?
-3. **Sursa datasetului `casual-chat`:** rămânem la combinația stratificată de 150 ture (*FaithDial* + *Commonsense-Dialogues/Synthetic-Persona-Chat* + *`psys2-eval` Talk*) sau preferi să începem strict cu o singură sursă externă + `psys2-eval`?
+1. **Strategiile `sop-to-action` pentru MVP (Pasul 1):** pornim cu toate cele 4 strategii (`sopworld-native`, `decision-table`, `prolog` prin `swipl` din sistem, `z3` prin `z3-solver`) sub aceeași interfață `createSynthesizer({ strategy })`?
+2. **Cititorul `soplang-nlu`:** confirmăm **`spacy`** ca default (86.8% Official GOAL) cu suport opțional pentru **`spacy+rvss`** (90.5% Official GOAL), și `hmm-rules` doar ca fallback fără Python pentru teste rapide de fum?
+3. **Micro-datasetul `casual-chat` (self-contained în `sop-to-action`):** confirmăm structura de 150 ture (`75 dev / 75 test`) extrasă din *FaithDial* + *Commonsense-Dialogues / Synthetic-Persona-Chat* + cunoaștere generală din `sop-knowledge-worlds`?
