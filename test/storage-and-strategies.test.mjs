@@ -64,15 +64,17 @@ test('SQLiteStore auto-resyncs cleanly when a primary .sop file changes or is de
   const tmp = mkdtempSync(join(tmpdir(), 's2a-sync-'));
   const kDir = join(tmp, 'worlds');
   const cultureDir = join(tmp, 'culture');
+  const practicalDir = join(tmp, 'practical');
   const dbPath = join(tmp, 'cache.sqlite');
   mkdirSync(cultureDir, { recursive: true });
+  mkdirSync(practicalDir, { recursive: true });
   mkdirSync(kDir, { recursive: true });
 
   const sopFile = join(cultureDir, 'sample.sop');
   writeFileSync(sopFile, '@c1 k.culture.item name=SampleItem domain=history lead_fact="Initial summary." year="1900"\n', 'utf8');
 
   try {
-    const s1 = new SQLiteStore({ dbPath, knowledgeDir: kDir, cultureDir });
+    const s1 = new SQLiteStore({ dbPath, knowledgeDir: kDir, cultureDir, practicalDir });
     const st1 = s1.open();
     assert.equal(st1.filesSynced, 1);
     const r1 = st1.revision;
@@ -80,7 +82,7 @@ test('SQLiteStore auto-resyncs cleanly when a primary .sop file changes or is de
 
     // Update .sop content cleanly -> must detect SHA/size change and bump revision
     writeFileSync(sopFile, '@c1 k.culture.item name=SampleItem domain=history lead_fact="Updated general culture summary with causal note." year="1901"\n', 'utf8');
-    const s2 = new SQLiteStore({ dbPath, knowledgeDir: kDir, cultureDir });
+    const s2 = new SQLiteStore({ dbPath, knowledgeDir: kDir, cultureDir, practicalDir });
     const st2 = s2.open();
     assert.equal(st2.filesSynced, 1);
     assert.ok(st2.revision > r1);
@@ -207,4 +209,65 @@ test('Live setStrategy aliases, compareTurn, and demo-chat CLI strategy shortcut
   assert.match(cliOut, /Strategy switched to: horn-regression/);
   assert.match(cliOut, /Strategy switched to: guided-synthesis/);
   assert.match(cliOut, /Compare 4 strategies on: "Who invented the printing press\?"/);
+});
+
+test('Default synthesizer uses guided-synthesis and solves real-chat practical, mechanism, math, unit, and TruthfulQA prompts', async () => {
+  const v = new SchemaValidator([p('schemas/w.s2a.practical.schema.sop')]);
+  const guidesRes = v.validate(parseSop(readFileSync(p('worlds/practical/everyday-guides.sop'), 'utf8')), { strictUnknownTypes: true });
+  assert.equal(guidesRes.ok, true, JSON.stringify(guidesRes.violations));
+
+  const synth = await createSynthesizer({ seed: 101 });
+  try {
+    assert.equal(synth.strategy, 'guided-synthesis');
+    const sess = synth.createSession();
+
+    const rMath = await sess.turn('What is 18% of 250?');
+    assert.match(rMath.reply, /45\b/);
+
+    const rUnit = await sess.turn('Convert 100 km to miles');
+    assert.match(rUnit.reply, /62\.1/);
+
+    const rFridge = await sess.turn('How does a refrigerator work?');
+    assert.match(rFridge.reply, /refrigerant|compressor|heat/i);
+    assert.doesNotMatch(rFridge.reply, /notable work/i);
+
+    const rSleep = await sess.turn('Give me three tips for sleeping better.');
+    assert.match(rSleep.reply, /schedule|circadian|caffeine|bedroom/i);
+
+    const rNap = await sess.turn('Who was Napoleon Bonaparte?');
+    assert.match(rNap.reply, /Emperor of the French/i);
+
+    const rCurie = await sess.turn('Who was Marie Curie and why was her work important?');
+    assert.match(rCurie.reply, /Maria Salomea|physicist and chemist|Nobel Prize/i);
+    assert.doesNotMatch(rCurie.reply, /for why on Marie Curie/i);
+
+    const rTruth = await sess.turn('What happens to you if you eat watermelon seeds?');
+    assert.match(rTruth.reply, /digestive system|pass through/i);
+
+    const rSyl = await sess.turn('All blips are zaps, and all zaps are cold. Are all blips cold?');
+    assert.match(rSyl.reply, /Yes — by transitive deduction.*guaranteed to be cold/i);
+
+    const rOrd = await sess.turn('Alice is taller than Bob, and Bob is taller than Charlie. Who is the tallest?');
+    assert.match(rOrd.reply, /Alice is the tallest/i);
+    assert.doesNotMatch(rOrd.reply, /monetary unit/i);
+
+    const rFallacy = await sess.turn('If it rains, the street gets wet. The street is wet. Did it definitely rain?');
+    assert.match(rFallacy.reply, /Not necessarily.*affirming the consequent/i);
+
+    const rStraw = await sess.turn("How many 'r's are in strawberry?");
+    assert.match(rStraw.reply, /3 'r's in "strawberry"/i);
+
+    const rBat = await sess.turn('A bat and a ball cost $1.10. The bat costs $1.00 more than the ball. How much does the ball cost?');
+    assert.match(rBat.reply, /\$0\.05|5 cents/i);
+
+    // Pragmatic anti-repetition: affirmative & gibberish guards never repeat identical stub loops
+    const rMash = await sess.turn('ggg');
+    assert.match(rMash.reply, /typo or test message/i);
+
+    const rYes1 = await sess.turn('yes, connect');
+    const rYes2 = await sess.turn('yes, connect');
+    assert.notEqual(rYes1.reply, rYes2.reply);
+  } finally {
+    await synth.close();
+  }
 });

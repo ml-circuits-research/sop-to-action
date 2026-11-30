@@ -12,6 +12,10 @@ export const DEFAULT_CULTURE_DIR = fileURLToPath(
   new URL('../../worlds/culture', import.meta.url),
 );
 
+export const DEFAULT_PRACTICAL_DIR = fileURLToPath(
+  new URL('../../worlds/practical', import.meta.url),
+);
+
 export const CONVERSATIONAL_WORLDS = [
   'k.animals',
   'k.space',
@@ -50,6 +54,26 @@ export function shouldIncludeShardFile(worldName, fileName) {
   return true;
 }
 
+function addLocalDirShards(files, dirPath, relPrefix, shardPrefix, worldName) {
+  if (!dirPath || !existsSync(resolve(dirPath))) return;
+  const root = resolve(dirPath);
+  for (const fname of readdirSync(root).sort()) {
+    if (!fname.endsWith('.sop')) continue;
+    const absPath = join(root, fname);
+    const st = statSync(absPath);
+    if (!st.isFile()) continue;
+    files.push({
+      relPath: `${relPrefix}/${fname}`,
+      absPath,
+      shardId: `${shardPrefix}/${fname.slice(0, -4)}`,
+      role: 'fact',
+      world: worldName,
+      size: st.size,
+      mtimeMs: st.mtimeMs,
+    });
+  }
+}
+
 /**
  * Discover all primary `.sop` knowledge & lexical files (ZERO JSON files read).
  * Returns [{ relPath, absPath, shardId, role, world, size, mtimeMs }].
@@ -57,6 +81,7 @@ export function shouldIncludeShardFile(worldName, fileName) {
 export function discoverSopSources({
   knowledgeDir = DEFAULT_KNOWLEDGE_DIR,
   cultureDir = DEFAULT_CULTURE_DIR,
+  practicalDir = DEFAULT_PRACTICAL_DIR,
   localWorlds = [],
 } = {}) {
   const files = [];
@@ -90,24 +115,8 @@ export function discoverSopSources({
     }
   }
 
-  if (cultureDir && existsSync(resolve(cultureDir))) {
-    const cRoot = resolve(cultureDir);
-    for (const fname of readdirSync(cRoot).sort()) {
-      if (!fname.endsWith('.sop')) continue;
-      const absPath = join(cRoot, fname);
-      const st = statSync(absPath);
-      if (!st.isFile()) continue;
-      files.push({
-        relPath: `culture/${fname}`,
-        absPath,
-        shardId: `culture/${fname.slice(0, -4)}`,
-        role: 'fact',
-        world: 'k.culture',
-        size: st.size,
-        mtimeMs: st.mtimeMs,
-      });
-    }
-  }
+  addLocalDirShards(files, cultureDir, 'culture', 'culture', 'k.culture');
+  addLocalDirShards(files, practicalDir, 'practical', 'practical', 'k.practical');
 
   for (const lw of localWorlds) {
     const absPath = resolve(lw);
@@ -138,7 +147,9 @@ export function extractWireTokens(wire) {
   const tokens = new Set();
   const isWordSense = wire.type === 'k.words.sense';
   const nameVals = isWordSense ? attrValues(wire, 'word') : attrValues(wire, 'name');
-  const primaryName = nameVals[0] ? nameVals[0].trim().toLowerCase() : '';
+  const primaryName = nameVals[0]
+    ? nameVals[0].trim().toLowerCase()
+    : (attrFirst(wire, 'topic', '').trim().toLowerCase() || attrFirst(wire, 'word', '').toLowerCase());
 
   const addPhraseTokens = (raw) => {
     const s = String(raw ?? '').trim().toLowerCase();
@@ -165,12 +176,19 @@ export function extractWireTokens(wire) {
       for (const v of attrValues(wire, field)) addPhraseTokens(v);
     }
   }
+  if (wire.type === 'k.practical.qa') {
+    for (const kw of attrValues(wire, 'keywords')) {
+      addPhraseTokens(kw);
+      for (const hp of kw.split('-')) addPhraseTokens(hp);
+    }
+    addPhraseTokens(attrFirst(wire, 'topic', ''));
+  }
   if (wire.type === 'topic.bridge') {
     addPhraseTokens(attrFirst(wire, 'word', ''));
   }
 
   return {
-    entityKey: primaryName || (attrFirst(wire, 'word', '').toLowerCase()),
+    entityKey: primaryName,
     tokens: [...tokens],
   };
 }

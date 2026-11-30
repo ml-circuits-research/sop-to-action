@@ -10,7 +10,7 @@ function parseArgs(argv) {
     spell: 'hybrid',
     nlu: 'spacy',
     strategy: 'guided-synthesis',
-    storage: 'memory',
+    storage: 'sqlite',
     seed: 101,
     trace: false,
     once: null,
@@ -54,6 +54,7 @@ function formatHelp(spellBridge) {
     `  /storage [memory|sqlite]  — afișează sau schimbă strategia de stocare (.sop pur)`,
     '  /nlu [spacy|rvss|hmm-rules]— afișează sau schimbă parserul soplang-nlu',
     `  /spell [strategie]        — afișează/schimbă spellchecker (${spellBridge.availableStrategies().join(', ')})`,
+    '  /thinking                 — pornește/oprește linia gri de gândire (💭)',
     '  /trace                    — pornește/oprește trace-ul detaliat (syntax, plan, fapte)',
     '  /circuit                  — afișează ultimul circuit Blackboard SOP Lang v1.1 + schema check',
     '  /memory                   — afișează memoria sesiunii (nume, like-uri, focus, istoric)',
@@ -63,7 +64,19 @@ function formatHelp(spellBridge) {
   ].join('\n');
 }
 
-function summarizeTurn(turnRes, spellRes, schemaCheck) {
+function formatThinkingLine(turnRes, spellRes, schemaCheck) {
+  const qW = turnRes.circuit.byType('turn.question')[0];
+  const qKind = attrFirst(qW, 'kind', turnRes.meta?.qKind || 'chat');
+  const qAttr = attrFirst(qW, 'attr', '');
+  const qDesc = qAttr && qAttr !== 'general' && qAttr !== 'about' ? `${qKind}(${qAttr})` : qKind;
+
+  const ents = [...new Set(
+    turnRes.circuit.byType('turn.entity').map((e) => {
+      const n = attrFirst(e, 'name', '');
+      const known = attrFirst(e, 'known') === 'true';
+      return known ? n : `${n}?`;
+    }).filter(Boolean),
+  )];
   const rewrites = turnRes.circuit.byType('plan.rewrite').map((w) => attrFirst(w, 'reason'));
   const shards = [...new Set(
     turnRes.circuit
@@ -71,11 +84,21 @@ function summarizeTurn(turnRes, spellRes, schemaCheck) {
       .map((f) => attrFirst(f, 'source_shard'))
       .filter((s) => s && s !== 'none'),
   )];
-  const spellTag = spellRes.changed ? `${spellRes.strategy}:fixed(${spellRes.corrections.length || 1})` : `${spellRes.strategy}:clean`;
-  const nluMs = turnRes.nlu?.ms !== undefined ? `${turnRes.nlu.ms.toFixed(0)}ms` : 'n/a';
+
+  const parts = [];
+  if (spellRes.changed) parts.push(`spell: "${spellRes.rawText.trim()}" -> "${spellRes.cleanText.trim()}"`);
+  parts.push(`understood: ${qDesc}`);
+  if (ents.length) parts.push(`focus: ${ents.join(', ')}`);
+  if (turnRes.meta?.branch) parts.push(`mode: ${turnRes.meta.branch}`);
+  if (rewrites.length) parts.push(`replan: ${rewrites.join('+')}`);
+  if (turnRes.meta?.entailedCount) parts.push(`horn: ${turnRes.meta.entailedCount} proof`);
+  parts.push(`src: ${shards.length ? shards.join(', ') : 'session'}`);
+  if (!schemaCheck.ok) parts.push(`schema-err:${schemaCheck.violations.length}`);
   const synthMs = Math.max(0, turnRes.ms - (turnRes.nlu?.ms || 0)).toFixed(1);
-  const schemaTag = schemaCheck.ok ? 'ok' : `err(${schemaCheck.violations.length})`;
-  return `[strategy=${turnRes.strategy} | storage=${turnRes.storage} | spell=${spellTag} | nlu=${turnRes.nlu?.engine}(${nluMs}) | synth=${synthMs}ms | replans=${rewrites.length ? rewrites.join(',') : 'none'} | schema=${schemaTag} | sources=${shards.length ? shards.join(',') : 'session'}]`;
+  parts.push(`${synthMs}ms`);
+
+  const line = `  💭 ${parts.join(' · ')}`;
+  return output.isTTY ? `\x1b[90m${line}\x1b[0m` : line;
 }
 
 function printTrace(turnRes) {
@@ -111,9 +134,14 @@ let synth = await createSynthesizer({
 
 let currentSeed = opts.seed;
 let traceMode = opts.trace;
+let showThinking = true;
 let chat = synth.createSession({ sessionSeed: currentSeed });
 let lastResult = null;
 let lastCleanInput = '';
+
+function promptLabel() {
+  return `You [${synth.strategy}|${synth.storage}]> `;
+}
 
 const SHORTCUT_STRATEGIES = new Map([
   ['/dt', 'decision-table'],
@@ -222,6 +250,11 @@ async function handleLine(rawLine) {
       return true;
     }
 
+    if (cmd === '/thinking') {
+      showThinking = !showThinking;
+      console.log(`Thinking display: ${showThinking ? 'ON' : 'OFF'}`);
+      return true;
+    }
     if (cmd === '/trace') {
       traceMode = !traceMode;
       console.log(`Trace mode: ${traceMode ? 'ON' : 'OFF'}`);
@@ -283,9 +316,6 @@ async function handleLine(rawLine) {
   }
 
   const spellRes = await spellBridge.check(rawLine);
-  if (spellRes.changed) {
-    for (const line of spellBridge.formatReport(spellRes)) console.log(line);
-  }
 
   // Strictly feed only the spellchecked cleanText into soplang-nlu & sop-to-action
   lastCleanInput = spellRes.cleanText;
@@ -293,8 +323,8 @@ async function handleLine(rawLine) {
   lastResult = turnRes;
   const schemaCheck = synth.validateCircuit(turnRes.circuit);
 
-  console.log(`Bot: ${turnRes.reply}`);
-  console.log(summarizeTurn(turnRes, spellRes, schemaCheck));
+  if (showThinking) console.log(formatThinkingLine(turnRes, spellRes, schemaCheck));
+  console.log(`Bot: ${turnRes.reply}\n`);
   if (traceMode) printTrace(turnRes);
   return true;
 }
@@ -306,15 +336,21 @@ try {
     const isInteractive = Boolean(input.isTTY);
     if (isInteractive) {
       console.log(`sop-to-action Demo Chat | strategy=${synth.strategy} | storage=${synth.storage} | spell=${spellBridge.getStrategy()} | nlu=${synth.nluEngine} | seed=${currentSeed}`);
-      console.log('Comenzi rapide strategie: /dt /beam /horn /guided | /st [1-4] | /compare [text] | /help | /quit\n');
+      console.log('Comenzi rapide strategie: /dt /beam /horn /guided | /st [1-4] | /compare [text] | /thinking | /help | /quit\n');
     }
     const rl = createInterface({ input, output, terminal: isInteractive });
-    if (isInteractive) process.stdout.write(`You [${synth.strategy}|${synth.storage}]> `);
+    if (isInteractive) {
+      rl.setPrompt(promptLabel());
+      rl.prompt();
+    }
     try {
       for await (const line of rl) {
         const keepGoing = await handleLine(line);
         if (!keepGoing) break;
-        if (isInteractive) process.stdout.write(`You [${synth.strategy}|${synth.storage}]> `);
+        if (isInteractive) {
+          rl.setPrompt(promptLabel());
+          rl.prompt();
+        }
       }
     } finally {
       rl.close();

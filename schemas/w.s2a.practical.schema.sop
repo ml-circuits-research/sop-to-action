@@ -1,0 +1,13 @@
+# Closed SOP Lang v1.1 schema for real-chat practical QA & myth-busting worlds (worlds/practical/*.sop).
+@w.s2a.practical core.module name=w.s2a.practical version=1 exports=k.practical.qa
+
+@k.practical.qa core.type of=k.practical.qa closed=true
+@k.practical.qa.topic core.slot of=k.practical.qa key=topic id=true required=true present=true kind=string kind=atom
+@k.practical.qa.category core.slot of=k.practical.qa key=category required=true present=true enum=open_qa enum=general_qa enum=howto enum=truthful
+@k.practical.qa.qtype core.slot of=k.practical.qa key=qtype required=true present=true enum=why enum=how enum=what enum=when enum=where enum=who enum=tips enum=compare enum=general
+@k.practical.qa.keywords core.slot of=k.practical.qa key=keywords many=true required=true present=true kind=atom kind=string
+@k.practical.qa.question core.slot of=k.practical.qa key=question kind=string
+@k.practical.qa.answer core.slot of=k.practical.qa key=answer required=true present=true kind=string
+@k.practical.qa.detail core.slot of=k.practical.qa key=detail kind=string
+@k.practical.qa.myth core.slot of=k.practical.qa key=myth kind=string
+@k.practical.qa.core.source core.slot of=k.practical.qa key=core.source kind=string kind=atom

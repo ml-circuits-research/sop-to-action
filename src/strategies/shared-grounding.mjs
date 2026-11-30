@@ -18,6 +18,7 @@ import {
   opSolveHypothetical,
 } from '../rewriters/solvers.mjs';
 import { opTransformCompose, opTransformSummarize } from '../rewriters/transforms.mjs';
+import { extractQueryKeywords, opUtilitySolve } from '../rewriters/utility-solvers.mjs';
 
 /**
  * Uniform turn-level NLU grounding (zero regexes) shared by all symbolic strategies
@@ -325,20 +326,59 @@ export function runHornClosure(entities, hornRuleFiles, verifyFn) {
 export function solvePrimaryFindings(circuit, ctx) {
   const q = circuit.byType('turn.question')[0];
   const qKind = attrFirst(q, 'kind', 'open_remark');
+
+  opUtilitySolve({ circuit, ctx, wave: 3 });
+  const solvedByUtility = circuit.byType('solve.finding').some((f) => attrFirst(f, 'kind') === 'direct_fact');
+
   let queried = false;
-  if (qKind === 'summarize') opTransformSummarize({ circuit, ctx, wave: 3 });
-  else if (qKind === 'compose') opTransformCompose({ circuit, ctx, wave: 3 });
-  else if (qKind === 'what_if') opSolveHypothetical({ circuit, ctx, wave: 3 });
-  else if (['compare_shared', 'compare_diff', 'compare_scale'].includes(qKind)) opSolveCompare({ circuit, ctx, wave: 3 });
-  else if (qKind === 'why') opSolveAbduce({ circuit, ctx, wave: 3 });
-  else if (['verify_ability', 'verify_prop'].includes(qKind)) opSolveDeduce({ circuit, ctx, wave: 3 });
-  else if (['ask_prop', 'ask_def', 'ask_count', 'ask_constraint'].includes(qKind)) {
-    opQuerySolve({ circuit, ctx, wave: 3 });
-    queried = true;
+  if (!solvedByUtility) {
+    if (qKind === 'summarize') opTransformSummarize({ circuit, ctx, wave: 3 });
+    else if (qKind === 'compose') opTransformCompose({ circuit, ctx, wave: 3 });
+    else if (qKind === 'what_if') opSolveHypothetical({ circuit, ctx, wave: 3 });
+    else if (['compare_shared', 'compare_diff', 'compare_scale'].includes(qKind)) opSolveCompare({ circuit, ctx, wave: 3 });
+    else if (qKind === 'why') opSolveAbduce({ circuit, ctx, wave: 3 });
+    else if (['verify_ability', 'verify_prop'].includes(qKind)) opSolveDeduce({ circuit, ctx, wave: 3 });
+    else if (['ask_prop', 'ask_def', 'ask_count', 'ask_constraint'].includes(qKind)) {
+      opQuerySolve({ circuit, ctx, wave: 3 });
+      queried = true;
+    }
+
+    // Fallback to practical / TruthfulQA .sop shards if `why` or `open_remark` still yielded no findings
+    const hasCoreFinding = circuit.byType('solve.finding').some((f) => !['remembered', 'missing_attribute', 'unknown_entity'].includes(attrFirst(f, 'kind')));
+    const hasUnknownEnt = circuit.byType('turn.entity').some((e) => attrFirst(e, 'known') !== 'true' && attrFirst(e, 'proper_unknown') === 'true');
+    if (!hasCoreFinding && !hasUnknownEnt && ['why', 'open_remark', 'ask_prop', 'ask_def'].includes(qKind)) {
+      const kws = extractQueryKeywords(ctx.text, circuit);
+      const qType = qKind === 'why' ? 'why' : (qKind === 'how_works' ? 'how' : 'what');
+      const matches = ctx.catalog.matchPracticalQa({ tokens: kws, qType, limit: 1 });
+      if (matches.length) {
+        const m = matches[0];
+        const mythNote = m.myth ? ` (misconception: "${stripDot(m.myth)}")` : '';
+        const fullText = `${stripDot(m.answer)}${m.detail ? `. ${stripDot(m.detail)}` : ''}${mythNote}`;
+        circuit.addWire(circuit.makeWire(circuit.nextId('sf'), 'solve.finding', {
+          kind: 'direct_fact',
+          entity: m.topic,
+          attr: m.category,
+          val: m.answer,
+          text: fullText,
+          source_shard: m.shardId,
+          source_wire: m.wireId,
+          interest: '6.20',
+        }, {
+          kind: 'atom',
+          entity: 'atom',
+          attr: 'atom',
+          val: 'string',
+          text: 'string',
+          source_shard: 'string',
+          source_wire: 'atom',
+          interest: 'atom',
+        }), { viaOp: 'practical.qa', wave: 3 });
+      }
+    }
   }
 
   const hasUnknown = circuit.byType('turn.entity').some((e) => attrFirst(e, 'known') !== 'true' && attrFirst(e, 'proper_unknown') === 'true');
-  if (hasUnknown) {
+  if (hasUnknown && !solvedByUtility) {
     if (!queried) opQuerySolve({ circuit, ctx, wave: 3 });
     opSolveHonestUnknown({ circuit, ctx, wave: 4 });
   }
@@ -363,7 +403,19 @@ export function stripDot(s) {
 
 export function recordSessionTurn(session, userText, replyText, circuit, usedFindings = []) {
   session.said = session.said || [];
+  session.deliveredSentences = session.deliveredSentences || [];
   session.history = session.history || [];
+
+  for (const rawSent of String(replyText ?? '').split('. ')) {
+    const clean = stripDot(rawSent).toLowerCase().trim();
+    if (clean.length >= 6 && !session.deliveredSentences.includes(clean)) {
+      session.deliveredSentences.push(clean);
+    }
+  }
+  if (session.deliveredSentences.length > 200) {
+    session.deliveredSentences = session.deliveredSentences.slice(-200);
+  }
+
   for (const f of usedFindings) {
     const ent = attrFirst(f, 'entity', '');
     const attr = attrFirst(f, 'attr', '');

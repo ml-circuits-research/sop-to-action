@@ -64,12 +64,13 @@ function createStrategyEngine(strategy) {
  * Supports zero-latency live switching via `setStrategy(nameOrAlias)` without losing session memory.
  */
 export async function createSynthesizer({
-  strategy = 'decision-table',
+  strategy = 'guided-synthesis',
   storage = 'memory',
   sqlitePath,
   nluStrategy = 'spacy',
   knowledgeDir,
   cultureDir,
+  practicalDir,
   seed = 101,
   externalSop = '',
   nluReader = null,
@@ -79,6 +80,7 @@ export async function createSynthesizer({
     sqlitePath,
     knowledgeDir,
     cultureDir,
+    practicalDir,
     localWorlds: [WORLD_FILE('topics-and-preferences.sop'), WORLD_FILE('lexical-cues.sop')],
   });
   if (externalSop) catalog.loadExternalSopText(externalSop, 'external:init');
@@ -100,6 +102,7 @@ export async function createSynthesizer({
     SCHEMA_FILE('w.s2a.blackboard.schema.sop'),
     SCHEMA_FILE('w.s2a.casual.schema.sop'),
     SCHEMA_FILE('w.s2a.culture.schema.sop'),
+    SCHEMA_FILE('w.s2a.practical.schema.sop'),
     SCHEMA_FILE('w.s2a.kernel.schema.sop'),
     ...(existsSync(SYNTAX_SCHEMA_FILE) ? [SYNTAX_SCHEMA_FILE] : []),
   ].filter((p) => existsSync(p));

@@ -60,7 +60,7 @@ test('KnowledgeCatalog lazily resolves penguin, Mars, Romania, and Venus from so
 });
 
 test('End-to-end decision-table synthesis with spacy handles exception, replanning, and honest abstention', async () => {
-  const synth = await createSynthesizer({ nluStrategy: 'spacy', seed: 7 });
+  const synth = await createSynthesizer({ strategy: 'decision-table', nluStrategy: 'spacy', seed: 7 });
   try {
     const s = synth.createSession();
 

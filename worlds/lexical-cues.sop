@@ -1,7 +1,7 @@
 # Lexical cues for sop-to-action expressed as standard SOP Lang core.word wires,
 # complementing sop-knowledge-worlds/*/shards/words.sop (SOP Lang v1.1).
 
-# --- Conversational & reasoning intents ---
+# --- Conversational, meta & reasoning intents ---
 @s2a.w.summarize core.word text=summarize text=summarise text=summary text=recap means=s2a.intent.summarize core.source="s2a-local 1"
 @s2a.w.compose core.word text=compose text=reflection text="short essay" text="connect those ideas" text="tie those together" means=s2a.intent.compose core.source="s2a-local 1"
 @s2a.w.whatif core.word text="what if" text=suppose means=s2a.intent.what_if core.source="s2a-local 1"
@@ -10,6 +10,11 @@
 @s2a.w.compare core.word text=compare text=difference text=versus text=vs text=between text=bigger text=larger text=smaller text=wider text=older text=longer text=higher means=s2a.intent.compare_diff core.source="s2a-local 1"
 @s2a.w.why core.word text=why means=s2a.intent.why core.source="s2a-local 1"
 @s2a.w.which core.word text=which means=s2a.intent.which core.source="s2a-local 1"
+@s2a.w.how_works core.word text="how does" text="how do" text="how did" text="how to" text="how can i" means=s2a.intent.how_works core.source="s2a-local 1"
+@s2a.w.ask_tips core.word text=tips text=advice text="ways to" text="best way" text=habits means=s2a.intent.ask_tips core.source="s2a-local 1"
+@s2a.w.elaborate core.word text="tell me more" text=elaborate text="go on" text="more details" text="explain further" means=s2a.intent.elaborate core.source="s2a-local 1"
+@s2a.w.self_bot core.word text="who are you" text="what are you" text="what can you do" means=s2a.intent.self_bot core.source="s2a-local 1"
+@s2a.w.thanks core.word text=thanks text="thank you" means=s2a.intent.thanks core.source="s2a-local 1"
 @s2a.w.what core.word text="what is" text="what are" text="who is" text="who was" text="tell me about" means=s2a.intent.ask_def core.source="s2a-local 1"
 @s2a.w.tell core.word text=tell text=describe text=explain means=s2a.intent.imperative_def core.source="s2a-local 1"
 @s2a.w.greet core.word text=hi text=hello text=hey means=s2a.intent.greet core.source="s2a-local 1"
@@ -42,3 +47,4 @@
 @s2a.w.cause core.word text="what caused" text="cause of" text=causes text=trigger means=s2a.slot.cause core.source="s2a-local 1"
 @s2a.w.effect core.word text=impact text=effect text=effects text=consequence text=consequences means=s2a.slot.effect core.source="s2a-local 1"
 @s2a.w.field core.word text=field text=discipline means=s2a.slot.field core.source="s2a-local 1"
+@s2a.w.units core.word text=km text=cm text=mm text=kg text=mg text=ml text=lb text=lbs text=oz text=ft text=mph text=celsius text=fahrenheit text=kelvin means=s2a.unit.abbrev core.source="s2a-local 1"

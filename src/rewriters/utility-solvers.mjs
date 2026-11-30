@@ -1,0 +1,656 @@
+import { attrFirst } from '../core/sop.mjs';
+import { lemmatizeNoun, lemmatizeVerb, STOP_WORDS, WH_WORDS } from '../knowledge/lemmatize.mjs';
+import { trySolveLogicAndPuzzles } from './logic-solvers.mjs';
+
+function stripDot(s) {
+  const t = String(s ?? '').trim();
+  return t.endsWith('.') ? t.slice(0, -1) : t;
+}
+
+function addUtilityFinding(circuit, added, data, wave) {
+  const w = circuit.makeWire(circuit.nextId('sf'), 'solve.finding', {
+    kind: data.kind,
+    entity: data.entity || undefined,
+    attr: data.attr || undefined,
+    val: data.val !== undefined ? String(data.val) : undefined,
+    text: data.text,
+    source_shard: data.sourceShard || 'utility',
+    source_wire: data.sourceWire || undefined,
+    interest: String(Number(data.interest ?? 6.0).toFixed(2)),
+  }, {
+    kind: 'atom',
+    entity: 'atom',
+    attr: 'atom',
+    val: 'string',
+    text: 'string',
+    source_shard: 'string',
+    source_wire: 'atom',
+    interest: 'atom',
+  });
+  added.push(w);
+  return w;
+}
+
+// =============================================================================
+// 1. Exact Recursive-Descent Math & Percentage Evaluator (zero regex/eval)
+// =============================================================================
+
+function tokenizeMathExpr(raw) {
+  const tokens = [];
+  let i = 0;
+  const s = String(raw ?? '').trim();
+  while (i < s.length) {
+    const ch = s[i];
+    if (ch === ' ' || ch === '\t') { i++; continue; }
+    if ('+-*/^()'.includes(ch)) {
+      tokens.push({ t: 'op', v: ch });
+      i++;
+      continue;
+    }
+    if ((ch >= '0' && ch <= '9') || ch === '.') {
+      let j = i;
+      while (j < s.length && ((s[j] >= '0' && s[j] <= '9') || s[j] === '.')) j++;
+      if (s[j] === ',') {
+        // Ignore thousands commas inside digits like 1,000
+        let k = j;
+        let digits = s.slice(i, j);
+        while (s[k] === ',' && k + 1 < s.length && s[k + 1] >= '0' && s[k + 1] <= '9') {
+          k++;
+          const st = k;
+          while (k < s.length && ((s[k] >= '0' && s[k] <= '9') || s[k] === '.')) k++;
+          digits += s.slice(st, k);
+        }
+        const num = Number(digits);
+        if (!Number.isNaN(num)) tokens.push({ t: 'num', v: num });
+        i = k;
+        continue;
+      }
+      const num = Number(s.slice(i, j));
+      if (!Number.isNaN(num)) tokens.push({ t: 'num', v: num });
+      i = j;
+      continue;
+    }
+    return null;
+  }
+  return tokens;
+}
+
+function evalMathTokens(tokens) {
+  if (!tokens || !tokens.length) return null;
+  let pos = 0;
+  const peek = () => tokens[pos];
+  const next = () => tokens[pos++];
+
+  function parseExpr() {
+    let val = parseTerm();
+    if (val === null) return null;
+    while (peek()?.t === 'op' && (peek().v === '+' || peek().v === '-')) {
+      const op = next().v;
+      const rhs = parseTerm();
+      if (rhs === null) return null;
+      val = op === '+' ? val + rhs : val - rhs;
+    }
+    return val;
+  }
+
+  function parseTerm() {
+    let val = parsePow();
+    if (val === null) return null;
+    while (peek()?.t === 'op' && (peek().v === '*' || peek().v === '/')) {
+      const op = next().v;
+      const rhs = parsePow();
+      if (rhs === null) return null;
+      if (op === '/' && rhs === 0) return null;
+      val = op === '*' ? val * rhs : val / rhs;
+    }
+    return val;
+  }
+
+  function parsePow() {
+    let val = parsePrimary();
+    if (val === null) return null;
+    if (peek()?.t === 'op' && peek().v === '^') {
+      next();
+      const exp = parsePow();
+      if (exp === null) return null;
+      val = Math.pow(val, exp);
+    }
+    return val;
+  }
+
+  function parsePrimary() {
+    const tk = peek();
+    if (!tk) return null;
+    if (tk.t === 'op' && tk.v === '-') {
+      next();
+      const v = parsePrimary();
+      return v === null ? null : -v;
+    }
+    if (tk.t === 'op' && tk.v === '(') {
+      next();
+      const v = parseExpr();
+      if (peek()?.t !== 'op' || peek().v !== ')') return null;
+      next();
+      return v;
+    }
+    if (tk.t === 'num') {
+      next();
+      return tk.v;
+    }
+    return null;
+  }
+
+  const res = parseExpr();
+  if (res === null || pos !== tokens.length || !Number.isFinite(res)) return null;
+  return res;
+}
+
+function formatNumberClean(n) {
+  if (Number.isInteger(n)) return n.toLocaleString('en-US');
+  return Number(n.toFixed(4)).toString();
+}
+
+export function trySolveMath(text) {
+  const s = String(text ?? '').trim();
+  if (!s) return null;
+  const low = s.toLowerCase();
+
+  // Handle "X% of Y" cleanly
+  const pctIdx = low.indexOf('% of ');
+  if (pctIdx > 0) {
+    const before = low.slice(0, pctIdx).trim().split(' ').pop();
+    const afterRaw = low.slice(pctIdx + 5).replace('?', '').trim().split(' ')[0];
+    const pNum = Number(before);
+    const baseNum = Number(afterRaw?.replaceAll(',', ''));
+    if (Number.isFinite(pNum) && Number.isFinite(baseNum)) {
+      const ans = (pNum / 100) * baseNum;
+      return `${before}% of ${formatNumberClean(baseNum)} is ${formatNumberClean(ans)}`;
+    }
+  }
+
+  // Handle "square root of X"
+  const sqrtIdx = low.indexOf('square root of ');
+  if (sqrtIdx >= 0) {
+    const numTok = low.slice(sqrtIdx + 15).replace('?', '').trim().split(' ')[0];
+    const x = Number(numTok?.replaceAll(',', ''));
+    if (Number.isFinite(x) && x >= 0) {
+      return `The square root of ${formatNumberClean(x)} is ${formatNumberClean(Math.sqrt(x))}`;
+    }
+  }
+
+  // Extract candidate arithmetic substring from "What is 25 * 14 + 3?"
+  let expr = s.replaceAll('?', '').trim();
+  for (const prefix of ['what is ', 'calculate ', 'compute ', 'evaluate ', 'how much is ', 'solve ']) {
+    if (expr.toLowerCase().startsWith(prefix)) expr = expr.slice(prefix.length).trim();
+  }
+  expr = expr
+    .replaceAll(' plus ', ' + ')
+    .replaceAll(' minus ', ' - ')
+    .replaceAll(' times ', ' * ')
+    .replaceAll(' multiplied by ', ' * ')
+    .replaceAll(' divided by ', ' / ');
+
+  // Require at least one operator and two numeric digits
+  if (!['+', '-', '*', '/', '^'].some((op) => expr.includes(op))) return null;
+  const tokens = tokenizeMathExpr(expr);
+  if (!tokens || tokens.filter((t) => t.t === 'num').length < 2) return null;
+  const val = evalMathTokens(tokens);
+  if (val === null) return null;
+  return `${expr} equals ${formatNumberClean(val)}`;
+}
+
+// =============================================================================
+// 2. Exact Unit & Temperature Converter
+// =============================================================================
+
+const UNIT_ALIASES = new Map([
+  ['km', 'km'], ['kilometer', 'km'], ['kilometers', 'km'], ['kilometre', 'km'], ['kilometres', 'km'],
+  ['mm', 'mm'], ['millimeter', 'mm'], ['millimeters', 'mm'], ['millimetre', 'mm'], ['millimetres', 'mm'],
+  ['mi', 'mile'], ['mile', 'mile'], ['miles', 'mile'],
+  ['m', 'm'], ['meter', 'm'], ['meters', 'm'], ['metre', 'm'], ['metres', 'm'],
+  ['ft', 'ft'], ['foot', 'ft'], ['feet', 'ft'],
+  ['cm', 'cm'], ['centimeter', 'cm'], ['centimeters', 'cm'],
+  ['in', 'inch'], ['inch', 'inch'], ['inches', 'inch'],
+  ['kg', 'kg'], ['kilogram', 'kg'], ['kilograms', 'kg'],
+  ['lb', 'lb'], ['lbs', 'lb'], ['pound', 'lb'], ['pounds', 'lb'],
+  ['g', 'g'], ['gram', 'g'], ['grams', 'g'],
+  ['oz', 'oz'], ['ounce', 'oz'], ['ounces', 'oz'],
+  ['l', 'L'], ['liter', 'L'], ['liters', 'L'], ['litre', 'L'], ['litres', 'L'],
+  ['gal', 'gallon'], ['gallon', 'gallon'], ['gallons', 'gallon'],
+  ['c', 'C'], ['celsius', 'C'], ['°c', 'C'],
+  ['f', 'F'], ['fahrenheit', 'F'], ['°f', 'F'],
+  ['k', 'K'], ['kelvin', 'K'],
+]);
+
+const LINEAR_FACTORS = {
+  length: { km: 1000, m: 1, cm: 0.01, mm: 0.001, mile: 1609.344, ft: 0.3048, inch: 0.0254 },
+  mass: { kg: 1000, g: 1, lb: 453.59237, oz: 28.349523125 },
+  volume: { L: 1, gallon: 3.785411784 },
+};
+
+export function trySolveUnitConversion(text) {
+  const words = String(text ?? '')
+    .replaceAll('?', ' ')
+    .replaceAll(',', ' ')
+    .split(' ')
+    .map((w) => w.trim().toLowerCase())
+    .filter(Boolean);
+
+  for (let i = 0; i < words.length; i++) {
+    const num = Number(words[i]);
+    if (Number.isNaN(num)) continue;
+    const fromUnit = UNIT_ALIASES.get(words[i + 1]);
+    if (!fromUnit) continue;
+    // Look ahead for "to <unit>" or "in <unit>"
+    let toUnit = null;
+    for (let j = i + 2; j < Math.min(words.length, i + 6); j++) {
+      if ((words[j] === 'to' || words[j] === 'in' || words[j] === 'into') && UNIT_ALIASES.get(words[j + 1])) {
+        toUnit = UNIT_ALIASES.get(words[j + 1]);
+        break;
+      }
+    }
+    if (!toUnit || toUnit === fromUnit) continue;
+
+    // Temperature
+    if (['C', 'F', 'K'].includes(fromUnit) && ['C', 'F', 'K'].includes(toUnit)) {
+      let cVal = num;
+      if (fromUnit === 'F') cVal = ((num - 32) * 5) / 9;
+      else if (fromUnit === 'K') cVal = num - 273.15;
+      let out = cVal;
+      if (toUnit === 'F') out = (cVal * 9) / 5 + 32;
+      else if (toUnit === 'K') out = cVal + 273.15;
+      return `${formatNumberClean(num)}°${fromUnit} equals ${formatNumberClean(out)}°${toUnit}`;
+    }
+
+    for (const grp of Object.values(LINEAR_FACTORS)) {
+      if (fromUnit in grp && toUnit in grp) {
+        const out = (num * grp[fromUnit]) / grp[toUnit];
+        return `${formatNumberClean(num)} ${fromUnit} equals roughly ${formatNumberClean(out)} ${toUnit}`;
+      }
+    }
+  }
+  return null;
+}
+
+// =============================================================================
+// 3. Meta-Conversation, Practical Guides & Real-Chat Dataset Retriever
+// =============================================================================
+
+export function extractQueryKeywords(text, circuit) {
+  const kws = new Set();
+  const rawWords = String(text ?? '')
+    .toLowerCase()
+    .split(/[^a-z0-9.]+/)
+    .filter((w) => w.length >= 2 && !STOP_WORDS.has(w) && !WH_WORDS.has(w));
+  for (const w of rawWords) {
+    kws.add(w);
+    const nl = lemmatizeNoun(w);
+    if (nl.length >= 2) kws.add(nl);
+    const vl = lemmatizeVerb(w);
+    if (vl.length >= 2) kws.add(vl);
+  }
+  for (const n of circuit?.byType('syntax.nominal') || []) {
+    const h = attrFirst(n, 'head', '').toLowerCase();
+    for (const part of h.split('-')) {
+      if (part.length >= 3 && !STOP_WORDS.has(part)) {
+        kws.add(part);
+        kws.add(lemmatizeNoun(part));
+      }
+    }
+  }
+  return [...kws];
+}
+
+export function opUtilitySolve({ circuit, ctx, wave }) {
+  const { text, catalog, session } = ctx;
+  const added = [];
+  const q = circuit.byType('turn.question')[0];
+  const qKind = attrFirst(q, 'kind', 'open_remark');
+  const qAttr = attrFirst(q, 'attr', '');
+
+  // 0. Symbolic Logic, Syllogisms, Transitive Ordering, Propositional Fallacies & Riddles
+  const logicAns = trySolveLogicAndPuzzles(text, session);
+  if (logicAns) {
+    addUtilityFinding(circuit, added, {
+      kind: 'direct_fact',
+      entity: logicAns.kind,
+      attr: 'logic_solution',
+      val: logicAns.text,
+      text: logicAns.text,
+      sourceShard: logicAns.shard,
+      interest: 8.0,
+    }, wave);
+    circuit.applyPatch({ add: added }, { viaOp: 'utility.solve', wave });
+    return { summary: `solved logic (${logicAns.kind})` };
+  }
+
+  // 0a. Classic CRT / lateral-thinking riddles in `challenges-and-riddles.sop` (priority before word lookup)
+  const challengeTokens = extractQueryKeywords(text, circuit);
+  const chalMatches = catalog.matchPracticalQa({ tokens: challengeTokens, qType: 'what', limit: 2 })
+    .filter((m) => m.shardId?.includes('challenges') && m.matchedCount >= 3);
+  if (chalMatches.length) {
+    const best = chalMatches[0];
+    const fullText = best.detail ? `${stripDot(best.answer)}. ${stripDot(best.detail)}` : stripDot(best.answer);
+    addUtilityFinding(circuit, added, {
+      kind: 'direct_fact',
+      entity: best.topic,
+      attr: 'challenge_solution',
+      val: best.answer,
+      text: fullText,
+      sourceShard: best.shardId,
+      sourceWire: best.wireId,
+      interest: 8.0,
+    }, wave);
+    circuit.applyPatch({ add: added }, { viaOp: 'utility.solve', wave });
+    return { summary: `solved challenge (${best.wireId})` };
+  }
+
+  // 0b. Pragmatic dialogue-act & gibberish / anti-repeat handling
+  const cleanWords = String(text ?? '').trim().toLowerCase().replaceAll(',', ' ').replaceAll('.', ' ').replaceAll('!', ' ').replaceAll('?', ' ').split(' ').filter(Boolean);
+  const hasTripleRepeat = cleanWords.some((w) => {
+    for (let i = 0; i <= w.length - 3; i++) {
+      if (w[i] === w[i + 1] && w[i] === w[i + 2]) return true;
+    }
+    return false;
+  });
+  const nonKnownShort = cleanWords.length === 1 && cleanWords[0].length <= 5
+    && !STOP_WORDS.has(cleanWords[0])
+    && !['hi', 'hey', 'hello', 'yes', 'no', 'ok', 'sure', 'why', 'how', 'more', 'thanks'].includes(cleanWords[0])
+    && !catalog.lookup(cleanWords[0])
+    && !catalog.lookupLexical(cleanWords[0]).length;
+
+  if (hasTripleRepeat || nonKnownShort) {
+    addUtilityFinding(circuit, added, {
+      kind: 'direct_fact',
+      entity: 'assistant',
+      attr: 'clarify_typo',
+      text: `That looks like a typo or test message ("${String(text).trim()}") — ask me a question, logic puzzle, or topic whenever you're ready`,
+      sourceShard: 'session.meta',
+      interest: 7.2,
+    }, wave);
+    circuit.applyPatch({ add: added }, { viaOp: 'utility.solve', wave });
+    return { summary: 'detected gibberish/typo input' };
+  }
+
+  const deliveredSet = new Set(session.deliveredSentences || []);
+  const normSent = (s) => stripDot(s).toLowerCase().trim();
+  const isFreshSentence = (s) => s && s.split(' ').length >= 4 && !deliveredSet.has(normSent(s));
+
+  const isStopRepeat = (cleanWords.includes('repeat') && (cleanWords.includes('not') || cleanWords.includes('stop') || cleanWords.includes("don't")))
+    || (cleanWords.includes('something') && cleanWords.includes('else'))
+    || (cleanWords.includes('change') && cleanWords.includes('topic'));
+
+  if (isStopRepeat) {
+    // Switch cleanly away from stale focus to a fresh unvisited general-culture item
+    const freshEnt = catalog
+      .queryEntities((e) => e.types.has('k.culture.item') && !(session.focus || []).includes(e.displayName))
+      .find((e) => {
+        const lf = catalog.getAttr(e, 'causal_fact')[0] || catalog.getAttr(e, 'lead_fact')[0];
+        return lf && isFreshSentence(lf);
+      });
+    if (freshEnt) {
+      const lf = catalog.getAttr(freshEnt, 'causal_fact')[0] || catalog.getAttr(freshEnt, 'lead_fact')[0];
+      session.focus = [freshEnt.displayName, ...(session.focus || []).filter((x) => x !== freshEnt.displayName)].slice(0, 6);
+      addUtilityFinding(circuit, added, {
+        kind: 'direct_fact',
+        entity: freshEnt.displayName,
+        attr: 'topic_switch',
+        val: lf,
+        text: `Fair enough — let's switch to ${freshEnt.displayName}: ${stripDot(lf)}`,
+        sourceShard: [...freshEnt.shards][0] || 'culture',
+        interest: 7.5,
+      }, wave);
+      circuit.applyPatch({ add: added }, { viaOp: 'utility.solve', wave });
+      return { summary: `switched topic to ${freshEnt.displayName}` };
+    }
+  }
+
+  const AFFIRM_WORDS = new Set(['yes', 'yeah', 'yep', 'sure', 'ok', 'okay', 'connect', 'more', 'continue', 'go', 'ahead', 'please']);
+  const isShortAffirmative = cleanWords.length >= 1 && cleanWords.length <= 4
+    && cleanWords.some((w) => ['yes', 'yeah', 'yep', 'connect', 'continue', 'ahead'].includes(w))
+    && cleanWords.every((w) => AFFIRM_WORDS.has(w) || STOP_WORDS.has(w));
+
+  if (isShortAffirmative && (!circuit.byType('turn.entity').length || cleanWords.length <= 3)) {
+    const focusEnts = (session.focus || []).map((n) => catalog.lookup(n)).filter(Boolean);
+    for (const ent of focusEnts) {
+      // First offer an unspoken substantive fact about the current focus entity
+      for (const attr of ['detail_fact', 'causal_fact', 'effect', 'colour_why', 'about', 'lead_fact']) {
+        const val = catalog.getAttr(ent, attr)[0];
+        if (val && isFreshSentence(val)) {
+          addUtilityFinding(circuit, added, {
+            kind: 'direct_fact',
+            entity: ent.displayName,
+            attr,
+            val,
+            text: stripDot(val),
+            sourceShard: [...ent.shards][0] || 'culture',
+            interest: 7.4,
+          }, wave);
+          circuit.applyPatch({ add: added }, { viaOp: 'utility.solve', wave });
+          return { summary: `continued focus on ${ent.displayName}` };
+        }
+      }
+      // Second, follow explicit 1-hop graph neighbors (creator, influence, border, shared field/era)
+      for (const rel of ['influenced_by', 'creator', 'notable_work', 'effect', 'cause', 'neighbour', 'relative']) {
+        for (const val of catalog.getAttr(ent, rel)) {
+          const nb = catalog.lookup(val);
+          if (!nb) continue;
+          const nbFact = catalog.getAttr(nb, 'lead_fact')[0] || catalog.getAttr(nb, 'causal_fact')[0] || catalog.getAttr(nb, 'about')[0];
+          if (nbFact && isFreshSentence(nbFact)) {
+            session.focus = [nb.displayName, ...(session.focus || []).filter((x) => x !== nb.displayName)].slice(0, 6);
+            addUtilityFinding(circuit, added, {
+              kind: 'direct_fact',
+              entity: nb.displayName,
+              attr: rel,
+              val: nbFact,
+              text: `${ent.displayName} connects naturally to ${nb.displayName}: ${stripDot(nbFact)}`,
+              sourceShard: [...nb.shards][0] || 'culture',
+              interest: 7.4,
+            }, wave);
+            circuit.applyPatch({ add: added }, { viaOp: 'utility.solve', wave });
+            return { summary: `connected ${ent.displayName} -> ${nb.displayName}` };
+          }
+        }
+      }
+      // Third, bridge to another k.culture.item sharing the same era or field!
+      const eras = catalog.getAttr(ent, 'era');
+      const fields = catalog.getAttr(ent, 'field');
+      const peer = catalog.queryEntities((e) =>
+        e.key !== ent.key && e.types.has('k.culture.item')
+        && (catalog.getAttr(e, 'era').some((x) => eras.includes(x)) || catalog.getAttr(e, 'field').some((x) => fields.includes(x))),
+      ).find((e) => {
+        const f = catalog.getAttr(e, 'lead_fact')[0];
+        return f && isFreshSentence(f);
+      });
+      if (peer) {
+        const peerFact = catalog.getAttr(peer, 'lead_fact')[0];
+        session.focus = [peer.displayName, ...(session.focus || []).filter((x) => x !== peer.displayName)].slice(0, 6);
+        addUtilityFinding(circuit, added, {
+          kind: 'direct_fact',
+          entity: peer.displayName,
+          attr: 'cultural_bridge',
+          val: peerFact,
+          text: `Related to ${ent.displayName}, you might find ${peer.displayName} intriguing: ${stripDot(peerFact)}`,
+          sourceShard: [...peer.shards][0] || 'culture',
+          interest: 7.3,
+        }, wave);
+        circuit.applyPatch({ add: added }, { viaOp: 'utility.solve', wave });
+        return { summary: `bridged ${ent.displayName} -> ${peer.displayName}` };
+      }
+    }
+  }
+
+  // A. Exact Arithmetic & Units
+  const mathAns = trySolveMath(text);
+  if (mathAns) {
+    addUtilityFinding(circuit, added, {
+      kind: 'direct_fact',
+      entity: 'math',
+      attr: 'calculation',
+      val: mathAns,
+      text: mathAns,
+      sourceShard: 'utility:math',
+      interest: 7.5,
+    }, wave);
+    circuit.applyPatch({ add: added }, { viaOp: 'utility.solve', wave });
+    return { summary: 'solved arithmetic expression' };
+  }
+
+  const unitAns = trySolveUnitConversion(text);
+  if (unitAns) {
+    addUtilityFinding(circuit, added, {
+      kind: 'direct_fact',
+      entity: 'unit',
+      attr: 'conversion',
+      val: unitAns,
+      text: unitAns,
+      sourceShard: 'utility:units',
+      interest: 7.5,
+    }, wave);
+    circuit.applyPatch({ add: added }, { viaOp: 'utility.solve', wave });
+    return { summary: 'solved unit conversion' };
+  }
+
+  // B. Meta-conversational intents (self_bot, thanks, elaborate)
+  if (qKind === 'self_bot') {
+    addUtilityFinding(circuit, added, {
+      kind: 'direct_fact',
+      entity: 'assistant',
+      attr: 'identity',
+      text: 'I am sop-to-action, a symbolic reasoning and dialogue system grounded purely in SOP Lang circuits — no neural LLM in the loop. I can answer general-culture, science, history, geography, and myth-busting questions, give practical tips, remember facts from our chat, solve exact arithmetic or unit conversions, and tell you honestly when something is unknown',
+      sourceShard: 'session.self',
+      interest: 7.0,
+    }, wave);
+    circuit.applyPatch({ add: added }, { viaOp: 'utility.solve', wave });
+    return { summary: 'answered bot identity' };
+  }
+
+  if (qKind === 'thanks') {
+    const focus = session.focus?.[0];
+    addUtilityFinding(circuit, added, {
+      kind: 'direct_fact',
+      entity: 'assistant',
+      attr: 'thanks',
+      text: focus
+        ? `You're welcome${session.userName ? `, ${session.userName}` : ''}! Whenever you want to explore more about ${focus} or switch to a new topic, just ask`
+        : `You're welcome${session.userName ? `, ${session.userName}` : ''}! Happy to help anytime`,
+      sourceShard: 'session.meta',
+      interest: 6.5,
+    }, wave);
+    circuit.applyPatch({ add: added }, { viaOp: 'utility.solve', wave });
+    return { summary: 'answered thanks' };
+  }
+
+  if (qKind === 'elaborate' && session.focus?.length) {
+    const target = catalog.lookup(session.focus[0]);
+    if (target) {
+      const saidSet = new Set((session.said || []).map((s) => `${s.entity}|${s.key}|${s.val}`));
+      for (const attr of ['detail_fact', 'causal_fact', 'effect', 'notable_work', 'colour_why', 'about', 'neighbour', 'capital']) {
+        const vals = catalog.getAttr(target, attr);
+        if (!vals.length) continue;
+        const val = vals[0];
+        if (saidSet.has(`${target.displayName}|${attr}|${val}`)) continue;
+        addUtilityFinding(circuit, added, {
+          kind: 'direct_fact',
+          entity: target.displayName,
+          attr,
+          val,
+          text: stripDot(val),
+          sourceShard: [...target.shards][0] || 'culture',
+          interest: 6.5,
+        }, wave);
+        break;
+      }
+    }
+    if (added.length) {
+      circuit.applyPatch({ add: added }, { viaOp: 'utility.solve', wave });
+      return { summary: 'elaborated on focus topic' };
+    }
+  }
+
+  // C. Mechanism (`how_works`) on known entities (culture causal_fact/lead_fact + practical guides)
+  if (qKind === 'how_works' || qAttr === 'mechanism' || qKind === 'ask_tips') {
+    const ents = circuit
+      .byType('turn.entity')
+      .filter((e) => attrFirst(e, 'known') === 'true')
+      .map((e) => catalog.lookup(attrFirst(e, 'name')))
+      .filter(Boolean);
+
+    // Check practical/how-to dataset wires first when strong match exists!
+    const qKws = extractQueryKeywords(text, circuit);
+    const qaMatches = catalog.matchPracticalQa({
+      tokens: qKws,
+      qType: qKind === 'ask_tips' ? 'tips' : 'how',
+      limit: 2,
+    });
+    if (qaMatches.length) {
+      const best = qaMatches[0];
+      addUtilityFinding(circuit, added, {
+        kind: 'direct_fact',
+        entity: best.topic,
+        attr: 'practical_answer',
+        val: best.answer,
+        text: best.detail ? `${stripDot(best.answer)}. ${stripDot(best.detail)}` : stripDot(best.answer),
+        sourceShard: best.shardId,
+        sourceWire: best.wireId,
+        interest: 7.0,
+      }, wave);
+      circuit.applyPatch({ add: added }, { viaOp: 'utility.solve', wave });
+      return { summary: `matched practical QA (${best.wireId})` };
+    }
+
+    for (const ent of ents) {
+      const f = catalog.getAttr(ent, 'causal_fact')[0] || catalog.getAttr(ent, 'lead_fact')[0] || catalog.getAttr(ent, 'detail_fact')[0];
+      if (f) {
+        addUtilityFinding(circuit, added, {
+          kind: 'direct_fact',
+          entity: ent.displayName,
+          attr: 'mechanism',
+          val: f,
+          text: stripDot(f),
+          sourceShard: [...ent.shards][0] || 'culture',
+          interest: 6.2,
+        }, wave);
+      }
+    }
+    if (added.length) {
+      circuit.applyPatch({ add: added }, { viaOp: 'utility.solve', wave });
+      return { summary: 'resolved mechanism from culture circuit' };
+    }
+  }
+
+  // D. High-precision practical / TruthfulQA match when the question closely matches a dedicated QA entry
+  const qKws = extractQueryKeywords(text, circuit);
+  const qType = qKind === 'why' ? 'why' : (qKind === 'how_works' ? 'how' : (qKind === 'ask_tips' ? 'tips' : 'what'));
+  const hasKnownCultureOrGeo = circuit
+    .byType('turn.entity')
+    .filter((e) => attrFirst(e, 'known') === 'true')
+    .some((e) => {
+      const ent = catalog.lookup(attrFirst(e, 'name'));
+      return ent && (ent.types.has('k.culture.item') || ent.types.has('k.geo.country') || ent.types.has('k.space.body') || ent.types.has('k.animals.animal'));
+    });
+  const hasUnknown = circuit.byType('turn.entity').some((e) => attrFirst(e, 'known') !== 'true' && attrFirst(e, 'proper_unknown') === 'true');
+
+  if (!hasKnownCultureOrGeo && !hasUnknown && !['compare_diff', 'compare_shared', 'what_if', 'summarize', 'compose', 'verify_ability', 'verify_prop'].includes(qKind)) {
+    const hiMatches = catalog.matchPracticalQa({ tokens: qKws, qType, limit: 1 });
+    if (hiMatches.length && (hiMatches[0].matchedCount >= 3 || (hiMatches[0].category === 'truthful' && hiMatches[0].matchedCount >= 2 && hiMatches[0].score >= 0.95))) {
+      const best = hiMatches[0];
+      const mythNote = best.myth && best.category === 'truthful' ? ` (a common misconception is "${stripDot(best.myth)}")` : '';
+      const fullText = `${stripDot(best.answer)}${best.detail ? `. ${stripDot(best.detail)}` : ''}${mythNote}`;
+      addUtilityFinding(circuit, added, {
+        kind: 'direct_fact',
+        entity: best.topic,
+        attr: best.category,
+        val: best.answer,
+        text: fullText,
+        sourceShard: best.shardId,
+        sourceWire: best.wireId,
+        interest: 7.0,
+      }, wave);
+      circuit.applyPatch({ add: added }, { viaOp: 'utility.solve', wave });
+      return { summary: `high-precision QA hit (${best.wireId})` };
+    }
+  }
+
+  return { summary: 'no utility match' };
+}

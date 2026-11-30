@@ -8,6 +8,8 @@ const DEFAULT_WORLDS_DIR = fileURLToPath(new URL('../worlds', import.meta.url));
  * Bridge wrapping `symbolic-spell` as Stage 1 input sanitizer before `soplang-nlu` and `sop-to-action`.
  * Never leaks raw typos downstream: `cleanText` is the sole text passed to NLU & synthesis.
  */
+const UNIT_ABBREV_RE = /(\b\d+(?:[.,]\d+)?)\s+(km|cm|mm|kg|mg|ml|lb|lbs|oz|ft)\b/gi;
+
 export async function createSpellBridge({
   strategy = 'hybrid',
   overlayPaths = existsSync(DEFAULT_WORLDS_DIR) ? [DEFAULT_WORLDS_DIR] : [],
@@ -46,17 +48,64 @@ export async function createSpellBridge({
       };
     }
 
+    const rawTrimmed = raw.trim();
+    // Preserve 3+ repeated identical-letter tokens (e.g. "ggg", "zzz") from being rewritten into unrelated words like "go"
+    if (/^[a-zA-Z]{3,}$/.test(rawTrimmed) && /^(.)\1{2,}$/i.test(rawTrimmed)) {
+      return {
+        rawText: raw,
+        cleanText: raw,
+        changed: false,
+        strategy: currentStrategy,
+        confidence: 1,
+        ambiguous: false,
+        corrections: [],
+        tokens: [],
+        alternatives: [{ cleanText: raw, confidence: 1 }],
+        ms: 0,
+      };
+    }
+    // Do not spell-correct letter-counting queries like "How many r's are in strawberry?" where single letters are deliberate
+    if (/\bhow many\b/i.test(rawTrimmed) && /\b(?:['"]?[a-z]['"]?s?|letters?)\b/i.test(rawTrimmed)) {
+      return {
+        rawText: raw,
+        cleanText: raw,
+        changed: false,
+        strategy: currentStrategy,
+        confidence: 1,
+        ambiguous: false,
+        corrections: [],
+        tokens: [],
+        alternatives: [{ cleanText: raw, confidence: 1 }],
+        ms: 0,
+      };
+    }
     const res = await checker.check(raw, { topK: 2 });
+    // Restore exact unit abbreviations after numbers (e.g. "100 km") if spellchecker short-word heuristic altered them
+    let cleanText = res.cleanText;
+    const rawUnits = [];
+    raw.replace(UNIT_ABBREV_RE, (m, num, u) => { rawUnits.push({ num, u }); return m; });
+    if (rawUnits.length) {
+      let ui = 0;
+      cleanText = cleanText.replace(/(\b\d+(?:[.,]\d+)?)\s+([a-zA-Z]{2,4})\b/g, (m, num, u) => {
+        const match = rawUnits[ui];
+        if (match && match.num === num) { ui += 1; return `${num} ${match.u}`; }
+        return m;
+      });
+    }
+    const corrections = Array.isArray(res.corrections)
+      ? res.corrections.filter((c) => !rawUnits.some((ru) => ru.u.toLowerCase() === String(c.original || '').toLowerCase()))
+      : [];
+    const changed = Boolean(cleanText !== raw);
     return {
       rawText: raw,
-      cleanText: res.cleanText,
-      changed: Boolean(res.changed && res.cleanText !== raw),
+      cleanText,
+      changed,
       strategy: res.strategy || currentStrategy,
       confidence: res.confidence ?? 1,
       ambiguous: Boolean(res.ambiguous),
-      corrections: Array.isArray(res.corrections) ? res.corrections : [],
+      corrections,
       tokens: Array.isArray(res.tokens) ? res.tokens : [],
-      alternatives: Array.isArray(res.alternatives) ? res.alternatives : [{ cleanText: res.cleanText, confidence: res.confidence ?? 1 }],
+      alternatives: Array.isArray(res.alternatives) ? res.alternatives : [{ cleanText, confidence: res.confidence ?? 1 }],
       ms: res.elapsedMs ?? 0,
     };
   }

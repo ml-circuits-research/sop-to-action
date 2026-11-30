@@ -30,6 +30,7 @@ import {
   opTransformCompose,
   opTransformSummarize,
 } from './transforms.mjs';
+import { opUtilitySolve } from './utility-solvers.mjs';
 
 export function createRewriterRegistry() {
   return {
@@ -47,6 +48,7 @@ export function createRewriterRegistry() {
     'plan.mark_replan_done': opPlanMarkReplanDone,
     'meta.replan': opMetaReplan,
     'query.solve': opQuerySolve,
+    'utility.solve': opUtilitySolve,
     'solve.deduce': opSolveDeduce,
     'solve.abduce': opSolveAbduce,
     'solve.compare': opSolveCompare,

@@ -334,6 +334,10 @@ export function opSolveAbduce({ circuit, ctx, wave, targetAdded = null }) {
 /** Multi-hop relational & constraint queries (direct lookup, borders + landlocked filter, parts, etc.). */
 export function opQuerySolve({ circuit, ctx, wave }) {
   const { catalog } = ctx;
+  // If utility.solve (math, unit conversion, self/meta, practical guide) already answered the turn, skip redundant lookup
+  if (circuit.byType('solve.finding').some((f) => ['utility:math', 'utility:units', 'session.self', 'session.meta'].includes(attrFirst(f, 'source_shard')) || attrFirst(f, 'source_shard', '').startsWith('practical/'))) {
+    return { summary: 'skipped query.solve (resolved by utility.solve)' };
+  }
   const added = [];
   const ents = getKnownTurnEntities(circuit, catalog);
   const unknowns = getUnknownTurnEntities(circuit);
@@ -352,6 +356,7 @@ export function opQuerySolve({ circuit, ctx, wave }) {
 
   for (const q of questions) {
     const qKind = attrFirst(q, 'kind');
+    if (!['ask_prop', 'ask_def', 'ask_count', 'ask_constraint'].includes(qKind)) continue;
     const askedAttr = attrFirst(q, 'attr');
 
     if (qKind === 'ask_constraint' && askedAttr === 'landlocked' && ents.length) {
@@ -635,6 +640,47 @@ export function opQuerySolve({ circuit, ctx, wave }) {
     }
   }
 
+  // Fallback to real-chat practical/TruthfulQA .sop shards when no entity answer or missing_attribute appeared
+  const realHits = added.filter((w) => attrFirst(w, 'kind') !== 'unknown_entity' && attrFirst(w, 'kind') !== 'missing_attribute');
+  const missingFindings = added.filter((w) => attrFirst(w, 'kind') === 'missing_attribute');
+  if (questions.length > 0 && !realHits.length && !unknowns.length) {
+    const tokens = [...collectCircuitTokens(circuit)];
+    const q = questions[0];
+    const qKind = q ? attrFirst(q, 'kind', 'general') : 'general';
+    const qType = qKind === 'why' ? 'why' : (qKind === 'how_works' ? 'how' : (qKind === 'ask_tips' ? 'tips' : 'what'));
+    const qaMatches = catalog.matchPracticalQa({ tokens, qType, limit: 1 });
+    if (qaMatches.length) {
+      const m = qaMatches[0];
+      const qLow = String(m.question || '').toLowerCase();
+      const kwSet = new Set(m.keywords || []);
+      const coversMissingEntity = !missingFindings.length || (
+        m.matchedCount >= 2
+        && missingFindings.every((mf) => {
+          const entLow = attrFirst(mf, 'entity', '').toLowerCase();
+          return entLow && (qLow.includes(entLow) || kwSet.has(entLow));
+        })
+      );
+      if (coversMissingEntity) {
+        // Clear spurious missing_attribute only when a strong practical/TruthfulQA wire targets the asked entity directly
+        for (let i = added.length - 1; i >= 0; i--) {
+          if (attrFirst(added[i], 'kind') === 'missing_attribute') added.splice(i, 1);
+        }
+        const mythNote = m.myth ? ` (a common misconception is "${stripTrailingDot(m.myth)}")` : '';
+        const fullText = `${stripTrailingDot(m.answer)}${m.detail ? `. ${stripTrailingDot(m.detail)}` : ''}${mythNote}`;
+        addFinding(circuit, added, {
+          kind: 'direct_fact',
+          entity: m.topic,
+          attr: m.category,
+          val: m.answer,
+          text: fullText,
+          sourceShard: m.shardId,
+          sourceWire: m.wireId,
+          interest: 6.4,
+        }, wave, 'query.solve');
+      }
+    }
+  }
+
   circuit.applyPatch({ add: added }, { viaOp: 'query.solve', wave });
   return { summary: `resolved ${added.length} query findings` };
 }
@@ -700,6 +746,24 @@ export function opSolveCompare({ circuit, ctx, wave }) {
   const contB = catalog.getAttr(b, 'continent')[0];
   if (contA && contB && contA !== contB) {
     diffTexts.push(`${a.displayName} is in ${contA} (capital ${catalog.getAttr(a, 'capital')[0] || '?'}) whereas ${b.displayName} is in ${contB} (capital ${catalog.getAttr(b, 'capital')[0] || '?'})`);
+  }
+
+  // Cultural / technical concept comparison (summary, lead_fact, field, era, creator)
+  if (!diffTexts.length && (a.types.has('k.culture.item') || b.types.has('k.culture.item'))) {
+    const pickLine = (e) => catalog.getAttr(e, 'summary')[0] || catalog.getAttr(e, 'lead_fact')[0] || catalog.getAttr(e, 'field').slice(0, 2).join(', ');
+    const dA = pickLine(a);
+    const dB = pickLine(b);
+    if (dA && dB) {
+      diffTexts.push(`${a.displayName} is ${dA.endsWith('.') ? dA.slice(0, -1) : dA}, whereas ${b.displayName} is ${dB.endsWith('.') ? dB.slice(0, -1) : dB}`);
+    }
+    const fA = catalog.getAttr(a, 'field');
+    const fB = catalog.getAttr(b, 'field');
+    const sharedField = fA.find((x) => fB.includes(x));
+    if (sharedField) sharedTexts.push(`both belong to ${sharedField}`);
+    const eA = catalog.getAttr(a, 'era');
+    const eB = catalog.getAttr(b, 'era');
+    const sharedEra = eA.find((x) => eB.includes(x));
+    if (sharedEra) sharedTexts.push(`both belong to ${sharedEra}`);
   }
 
   if (qKind === 'compare_shared' && sharedTexts.length) {

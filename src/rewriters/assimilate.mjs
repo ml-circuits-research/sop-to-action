@@ -141,6 +141,8 @@ function isPureActionEntity(ent) {
 function resolveEntityCandidate(rawWord, catalog, session, anaphorWords, { isProper = false, forceAnaphor = false } = {}) {
   const lower = String(rawWord ?? '').trim().toLowerCase();
   if (!lower || STOP_WORDS.has(lower) || WH_WORDS.has(lower)) return null;
+  const ch0 = lower.charCodeAt(0);
+  if ((ch0 >= 48 && ch0 <= 57) || ch0 === 36) return null; // skip numeric / currency literals like 1.10, $1.00, 2026
 
   if (forceAnaphor || anaphorWords.has(lower) || PRONOUNS.has(lower)) {
     if (forceAnaphor || anaphorWords.has(lower)) {
@@ -184,7 +186,16 @@ function resolveEntityCandidate(rawWord, catalog, session, anaphorWords, { isPro
     };
   }
 
-  if (isProper || lower.length >= 4) {
+  if (isProper && lower.length >= 3) {
+    return {
+      canonical: lemma || lower,
+      surface: rawWord,
+      known: false,
+      fromFocus: false,
+      properUnknown: true,
+    };
+  }
+  if (!isProper && lower.length >= 5 && !catalog.practicalByKw?.has(lower)) {
     return {
       canonical: lemma || lower,
       surface: rawWord,
@@ -215,6 +226,10 @@ export function opLexBind({ circuit, ctx, wave }) {
 
   const added = [];
   const seenCueKeys = new Set();
+  const nominalTokenSet = new Set(
+    nominals.flatMap((n) => [attrFirst(n, 'head', ''), ...attrValues(n, 'dependent')].flatMap((w) => tokenizePlain(w))),
+  );
+  const clauseVerbSet = new Set(clauses.map((c) => lemmatizeVerb(attrFirst(c, 'verb', '').toLowerCase())).filter(Boolean));
 
   const emitCuesForTokens = (tokens, clauseId = null) => {
     const maxN = catalog.maxLexicalNgram || 3;
@@ -223,6 +238,10 @@ export function opLexBind({ circuit, ctx, wave }) {
         const phrase = tokens.slice(i, i + len).join(' ');
         const entries = catalog.lookupLexical(phrase);
         for (const e of entries) {
+          // POS guard: "work"/"works" as a clause verb ("How does X work?") is mechanism, not the notable_work noun slot
+          if (e.kind === 'slot' && e.value === 'notable_work' && !phrase.includes(' ') && clauseVerbSet.has(lemmatizeVerb(phrase)) && !nominalTokenSet.has(phrase)) {
+            continue;
+          }
           const dedup = `${e.kind}|${e.value}|${clauseId || ''}|${phrase}`;
           if (seenCueKeys.has(dedup)) continue;
           seenCueKeys.add(dedup);
@@ -241,6 +260,7 @@ export function opLexBind({ circuit, ctx, wave }) {
   for (const c of clauses) {
     emitCuesForTokens(collectClauseOrderedTokens(circuit, c), c.id);
   }
+
   for (const n of nominals) {
     const toks = [...attrValues(n, 'dependent'), attrFirst(n, 'head', '')].flatMap((w) => tokenizePlain(w));
     emitCuesForTokens(toks, null);
@@ -276,11 +296,22 @@ export function opLexBind({ circuit, ctx, wave }) {
   }
 
   const seenEntities = new Set();
+  const seenWordGlosses = new Set();
   const entityOrder = [];
   const registerEntity = (raw, { role = 'topic', isProper = false, forceAnaphor = false } = {}) => {
     const resolved = resolveEntityCandidate(raw, catalog, session, anaphorWords, { isProper, forceAnaphor });
     if (!resolved) return null;
     const key = resolved.canonical.toLowerCase();
+    if (resolved.known) {
+      const entObj = catalog.lookup(resolved.canonical);
+      const gloss = entObj && entObj.types.size === 1 && entObj.types.has('k.words.sense')
+        ? catalog.getAttr(entObj, 'gloss')[0]
+        : null;
+      if (gloss) {
+        if (seenWordGlosses.has(gloss)) return null;
+        seenWordGlosses.add(gloss);
+      }
+    }
     if (!seenEntities.has(key)) {
       seenEntities.add(key);
       entityOrder.push(resolved);
@@ -295,6 +326,20 @@ export function opLexBind({ circuit, ctx, wave }) {
     }
     return resolved;
   };
+
+  // Pre-scan capitalized multi-word titles directly from raw text (e.g. "World War I", "Library of Alexandria")
+  const rawWords = String(ctx.text ?? '').replaceAll('?', ' ').replaceAll(',', ' ').replaceAll('.', ' ').split(' ').filter(Boolean);
+  for (let i = 0; i < rawWords.length; i++) {
+    if (!isUpperStart(rawWords[i])) continue;
+    for (let len = 4; len >= 2; len--) {
+      if (i + len > rawWords.length) continue;
+      const cand = rawWords.slice(i, i + len).join(' ');
+      if (catalog.lookup(cand)) {
+        registerEntity(cand, { isProper: true });
+        break;
+      }
+    }
+  }
 
   for (const n of nominals) {
     const head = cleanWord(attrFirst(n, 'head', ''));
@@ -455,7 +500,8 @@ export function opInterpretResolveClauses({ circuit, ctx, wave }) {
     const verb = lemmatizeVerb(rawVerb);
     const auxs = attrValues(c, 'auxiliary').map((a) => a.toLowerCase());
     const cCues = cuesForClause(c.id);
-    const clauseSlot = getSlotValue(cCues) || globalSlot;
+    // Avoid leaking another clause's slot onto an explicit ask_def clause ("Who was Marie Curie and why was her work important?")
+    const clauseSlot = getSlotValue(cCues) || (clauses.length === 1 ? globalSlot : null);
     const cTokens = collectClauseOrderedTokens(circuit, c);
 
     const isQuestionClause =
@@ -467,7 +513,11 @@ export function opInterpretResolveClauses({ circuit, ctx, wave }) {
       const hasShared = hasCue(cCues, 'intent', 'compare_shared_strong')
         || (entities.length >= 2 && hasCue(cCues, 'intent', 'compare_shared'));
 
-      if (hasShared) {
+      if (hasCue(lexCues, 'intent', 'self_bot')) {
+        questions.push({ kind: 'self_bot', attr: 'identity', val: '', clause: c.id });
+      } else if (hasCue(cCues, 'intent', 'ask_tips') || hasCue(lexCues, 'intent', 'ask_tips')) {
+        questions.push({ kind: 'ask_tips', attr: 'tips', val: '', clause: c.id });
+      } else if (hasShared) {
         questions.push({ kind: 'compare_shared', attr: 'shared', val: '', clause: c.id });
       } else if (hasCue(cCues, 'intent', 'compare_diff')) {
         questions.push({
@@ -478,6 +528,8 @@ export function opInterpretResolveClauses({ circuit, ctx, wave }) {
         });
       } else if (hasCue(cCues, 'intent', 'why')) {
         questions.push({ kind: 'why', attr: clauseSlot || verb || 'reason', val: clauseSlot || verb, clause: c.id });
+      } else if (hasCue(cCues, 'intent', 'how_works')) {
+        questions.push({ kind: 'how_works', attr: 'mechanism', val: '', clause: c.id });
       } else if (auxs.includes('can') || auxs.includes('could')) {
         questions.push({ kind: 'verify_ability', attr: 'can', val: verb, clause: c.id });
       } else if (clauseSlot === 'landlocked' && hasCue(cCues, 'intent', 'which')) {
@@ -489,6 +541,12 @@ export function opInterpretResolveClauses({ circuit, ctx, wave }) {
       } else {
         questions.push({ kind: 'ask_prop', attr: 'general', val: '', clause: c.id });
       }
+    } else if (hasCue(lexCues, 'intent', 'elaborate')) {
+      questions.push({ kind: 'elaborate', attr: 'details', val: '', clause: c.id });
+    } else if (hasCue(lexCues, 'intent', 'thanks')) {
+      questions.push({ kind: 'thanks', attr: 'polite', val: '', clause: c.id });
+    } else if (hasCue(cCues, 'intent', 'ask_tips') || hasCue(lexCues, 'intent', 'ask_tips')) {
+      questions.push({ kind: 'ask_tips', attr: 'tips', val: '', clause: c.id });
     } else if (form === 'imperative' && (hasCue(cCues, 'intent', 'imperative_def') || hasCue(cCues, 'intent', 'compare_diff'))) {
       if (hasCue(cCues, 'intent', 'compare_diff')) {
         questions.push({ kind: 'compare_diff', attr: clauseSlot || 'general', val: '', clause: c.id });
@@ -508,7 +566,18 @@ export function opInterpretResolveClauses({ circuit, ctx, wave }) {
     });
   }
 
-  const added = questions.map((q) => circuit.makeWire(circuit.nextId('tq'), 'turn.question', {
+  // Deduplicate redundant coordinated slots when a turn asks both ask_def and why on the same single entity
+  const dedupedQuestions = [];
+  const hasAskDef = questions.some((q) => q.kind === 'ask_def');
+  for (const q of questions) {
+    if (q.kind === 'why' && hasAskDef && entities.length <= 1) {
+      if (!dedupedQuestions.some((d) => d.kind === 'why')) dedupedQuestions.push(q);
+    } else if (!dedupedQuestions.some((d) => d.kind === q.kind && d.attr === q.attr)) {
+      dedupedQuestions.push(q);
+    }
+  }
+
+  const added = dedupedQuestions.map((q) => circuit.makeWire(circuit.nextId('tq'), 'turn.question', {
     kind: q.kind,
     attr: q.attr || 'general',
     val: q.val || undefined,
@@ -516,7 +585,7 @@ export function opInterpretResolveClauses({ circuit, ctx, wave }) {
   }, { kind: 'atom', attr: 'atom', val: 'atom', clause: 'ref' }));
 
   circuit.applyPatch({ add: added }, { viaOp: 'interpret.resolve_clauses', wave });
-  return { summary: `questions=[${questions.map((q) => `${q.kind}:${q.attr}`).join(', ')}]` };
+  return { summary: `questions=[${dedupedQuestions.map((q) => `${q.kind}:${q.attr}`).join(', ')}]` };
 }
 
 export function opInterpretMarkAssimilated({ circuit, wave }) {

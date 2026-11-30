@@ -1,9 +1,9 @@
 # `demo-chat` — CLI Interactiv cu `symbolic-spell` + `sop-to-action`
 
-Acest folder oferă un CLI interactiv pentru testarea manuală a celor **4 strategii simbolice** și a celor **2 strategii de stocare pur `.sop`** (`memory` / `sqlite`), cu `symbolic-spell` integrat ca **Etapa 1** înainte de `soplang-nlu`:
+Acest folder oferă un CLI interactiv pentru testarea manuală a celor **4 strategii simbolice** și a celor **2 strategii de stocare pur `.sop`** (`sqlite` / `memory`), cu `symbolic-spell` integrat ca **Etapa 1** înainte de `soplang-nlu` și o linie discretă gri (`💭`) care arată ce a înțeles sistemul înainte de răspuns:
 
 ```text
-raw text ──► symbolic-spell (hybrid) ──► cleanText ──► soplang-nlu (spacy) ──► sop-to-action
+raw text ──► symbolic-spell (hybrid) ──► cleanText ──► soplang-nlu (spacy) ──► sop-to-action (guided-synthesis)
 ```
 
 ## Pornire rapidă
@@ -18,13 +18,13 @@ Exemple cu flag-uri:
 
 ```bash
 node demo-chat/cli.mjs --strategy guided-synthesis --storage sqlite
-node demo-chat/cli.mjs --strategy beam-kernel --trace --once "Who invented the printing press?"
+node demo-chat/cli.mjs --strategy beam-kernel --trace --once "All blips are zaps, and all zaps are cold. Are all blips cold?"
 node demo-chat/cli.mjs --spell world-symspell --seed 42
 ```
 
 Opțiuni CLI:
 - `--strategy <nume>` (`--st`) — `guided-synthesis` (implicit), `beam-kernel`, `horn-regression`, `decision-table` (sau aliasuri `guided`, `beam`, `horn`, `dt`, `1`..`4`)
-- `--storage <mod>` — `memory` (implicit, zero scrieri disc) sau `sqlite` (cache local `.cache/sop-store.sqlite`, auto-sincronizat cu `.sop`-urile)
+- `--storage <mod>` — `sqlite` (implicit în CLI, cache local `.cache/sop-store.sqlite`, auto-sincronizat SHA-256 cu `.sop`-urile) sau `memory` (RAM pur, zero scrieri disc)
 - `--spell <strategie>` — `hybrid` (implicit), `world-symspell`, `trained-model`, `naive`, `prolog`, `z3`, `off`
 - `--nlu <strategie>` — `spacy` (implicit, `en_core_web_trf`), `rvss` sau `hmm-rules`
 - `--seed <număr>` — seed PRNG pentru varierea răspunsurilor
@@ -37,7 +37,8 @@ Opțiuni CLI:
 - `/st <nume|1..4>` — comută instant strategia (ex.: `/st beam`, `/st 3`, `/st dt`) păstrând memoria conversației
 - `/dt`, `/beam`, `/horn`, `/guided` (sau `/1`, `/2`, `/3`, `/4`) — scurtături directe de 1 cuvânt
 - `/compare [text]` (sau `/cmp [text]`) — rulează toate cele 4 strategii side-by-side pe `text` (sau pe ultima ta replică dacă nu scrii argument)
+- `/thinking` — pornește/oprește linia discretă gri (`💭`) care arată ce a înțeles sistemul înainte de răspuns
 - `/storage [memory|sqlite]` — afișează statisticile store-ului sau comută stocarea păstrând memoria sesiunii
 - `/nlu [spacy|rvss|hmm-rules]` — afișează sau schimbă parserul `soplang-nlu`
-- `/spell [strategie]` — afișează sau comută strategia de spellcheck
+- `/spell [strategie]` — afișează sau schimbă strategia de spellcheck
 - `/trace`, `/circuit`, `/memory`, `/table`, `/seed <n>`, `/reset`, `/help`, `/quit`

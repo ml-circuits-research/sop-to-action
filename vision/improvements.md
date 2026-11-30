@@ -8,7 +8,8 @@
 2. [Cele 2 Strategii de Stocare Pură `.sop`: `memory` vs. `sqlite`](#2-cele-2-strategii-de-stocare-pur%C4%83-sop-memory-vs-sqlite)
 3. [Cunoașterea de Cultură Generală în Repo (`worlds/culture/*.sop`)](#3-cunoa%C8%99terea-de-cultur%C4%83-general%C4%83-%C3%AEn-repo-worldsculture-sop)
 4. [Cele 4 Strategii Simbolice de Dialog (Host-Configured)](#4-cele-4-strategii-simbolice-de-dialog-host-configured)
-5. [Următorii Pași Concreți (Bazat pe Transcripturile Reale)](#5-urm%C4%83torii-pa%C8%99i-concre%C8%9Bi-bazat-pe-transcripturile-reale)
+5. [Dataset-uri Reale de Chat, Logică Simbolică & UX Natural în CLI](#5-dataset-uri-reale-de-chat-logic%C4%83-simbolic%C4%83--ux-natural-%C3%AEn-cli)
+6. [Următorii Pași Concreți (Bazat pe Transcripturile Reale)](#6-urm%C4%83torii-pa%C8%99i-concre%C8%9Bi-bazat-pe-transcripturile-reale)
 
 ---
 
@@ -48,7 +49,7 @@ Pentru ca sistemul să poată purta conversații reale de cultură generală **f
 
 * **8 shard-uri `.sop` locale** validate strict de [`schemas/w.s2a.culture.schema.sop`](../schemas/w.s2a.culture.schema.sop):
   * `history.sop`, `science.sop`, `biographies.sop`, `inventions.sop`, `arts-literature.sop`, `philosophy-society.sop`, `geography-landmarks.sop`, `nature-everyday.sop`.
-* **Volum curent:** **`158` entități `k.culture.item`** (`lead_fact`, `detail_fact`, `causal_fact`, `creator`, `notable_work`, `era`, `field`, `cause`, `effect`, `influenced_by`, `country`, `year`, `qid`) + **`295` aliasuri `core.word ... of=k.culture.item.name`** (`Da Vinci`, `Brancusi`, `Einstein`, `Gutenberg`, `Relativity`, `WWW`, etc.).
+* **Volum curent:** **`317` entități `k.culture.item`** (`lead_fact`, `detail_fact`, `causal_fact`, `creator`, `notable_work`, `era`, `field`, `cause`, `effect`, `influenced_by`, `country`, `year`, `qid`) across 8 shard-uri + **`568` aliasuri `core.word ... of=k.culture.item.name`** (`Da Vinci`, `Brancusi`, `Einstein`, `Gutenberg`, `Relativity`, `WWW`, etc., cu gardă pe acronime scurte ca `ICE` ca să nu umbrească entități canonice ca `ice`).
 * **Împământare lexicală:** extinsă în [`worlds/lexical-cues.sop`](../worlds/lexical-cues.sop) (`who invented/painted/wrote/discovered` -> `creator`, `notable work` -> `notable_work`, `when/year/century` -> `era_or_year`, `what caused` -> `cause`, `he/his/she/her` -> `anaphor`).
 
 ---
@@ -68,7 +69,30 @@ Vezi rezultatele complete pe cele **10 discuții realiste (scor 1–10)** în [`
 
 ---
 
-## 5. Următorii Pași Concreți (Bazat pe Transcripturile Reale)
+## 5. Dataset-uri Reale de Chat, Logică Simbolică & UX Natural în CLI
+
+Pentru a transforma CLI-ul într-un asistent simbolic util zi de zi (fără LLM în buclă și fără `.json`), am adăugat încă patru straturi:
+
+1. **Dataset-uri reale de chat & ghiduri practice în `.sop` ([`worlds/practical/`](../worlds/practical/), validate de [`schemas/w.s2a.practical.schema.sop`](../schemas/w.s2a.practical.schema.sop)):**
+   * Import determinist prin [`src/ingest/import-chat-knowledge.mjs`](../src/ingest/import-chat-knowledge.mjs) cu rezervare strictă `10%` *held-out unseen* (`hash % 10 === 0`):
+     * `dolly-open-qa.sop` (`950` fire `k.practical.qa`), `dolly-general-howto.sop` (`950`), `truthful-qa.sop` (`656` contra-mituri + fapte exacte), `everyday-guides.sop` (`18` mecanisme & ghiduri), plus `challenges-and-riddles.sop` (`18` provocări cognitive CRT / ghicitori). Total: **`2.574` fire `k.practical.qa`** + **`18` provocări**.
+2. **Solvere simbolice de logică, matematică & dialog pragmatic ([`src/rewriters/logic-solvers.mjs`](../src/rewriters/logic-solvers.mjs), [`src/rewriters/utility-solvers.mjs`](../src/rewriters/utility-solvers.mjs)):**
+   * Silogisme categoriale & deducție tranzitivă (*All A are B...*), *modus ponens* / *modus tollens* / erori condiționale (*affirming the consequent*), ordonări tranzitive (*Alice > Bob > Charlie*), secvențe numerice, probleme clasice CRT (*bat & ball = $0.05*, *widgets*, *lily pad*), numărare exactă de litere/cuvinte (*3 `'r'`s in strawberry*), aritmetică exactă, conversii de unități SI/imperial/temperatură și gestionare pragmatică a replicilor conversaționale (`yes, connect`, `do not repeat`, input zgomotos `ggg`).
+3. **Default-uri & UX de discuție naturală în CLI ([`demo-chat/cli.mjs`](../demo-chat/cli.mjs)):**
+   * Default: `strategy = 'guided-synthesis'` (în `src/index.mjs` și CLI) + `storage = 'sqlite'` (în CLI, auto-sincronizat SHA-256 cu `.sop`).
+   * Linie discretă gri `💭 ...` de *thinking* înainte de `Bot: ...` (comutabilă cu `/thinking`), prompt curat fără duplicare și invariant anti-repetiție prin `session.deliveredSentences` (nu mai repetă aceeași frază la replici consecutive).
+   * Scurtături rapide în CLI: `/st`, `/dt`, `/beam`, `/horn`, `/guided`, `/1`..`/4`, `/compare`, `/storage`, `/thinking`.
+4. **Rezultatele benchmark-ului pe 95 prompturi reale (`guided-synthesis`, [`vision/real-chat-eval.md`](real-chat-eval.md)):**
+   * Dolly-15k importate (`20`): **60.0%** hit / **95.0%** honest-safe
+   * TruthfulQA (`20`): **55.0%** hit / **80.0%** honest-safe
+   * Utilitare, mecanisme, sfaturi, matematică, unități (`20`): **95.0%** hit / **95.0%** honest-safe
+   * Logică, silogisme, paradoxuri & puzzle-uri (`15`): **80.0%** hit / **80.0%** honest-safe
+   * Unseen Held-Out `Dolly-15k` NEIMPORTATE (`20`): **25.0%** hit / **70.0%** honest-safe
+   * **Total (`95` prompturi):** **62.1%** (`59/95`) hit | **84.2%** honest-safe | **100.0%** round-trip SOP | **2.9 ms** mediană sinteză (`npm test`: `16/16`, `eval:dialogues`: `21/21`).
+
+---
+
+## 6. Următorii Pași Concreți (Bazat pe Transcripturile Reale)
 
 1. **Extinderea `worlds/culture/*.sop` la 1.000–2.500 entități** prin același `import-culture.mjs` (plus un pas opțional `wiki-spacy-to-sop.mjs` care trece propozițiile prin `soplang-nlu` `spacy` pentru extracție cauzală mai fină) și caching permanent în `SQLiteStore`.
 2. **Compunere & rezumare orientată pe graf (`transform.compose`):** construirea compozițiilor finale direct peste lanțurile `horn.proof` și relațiile din `session.history`, în loc de șabloane generale.

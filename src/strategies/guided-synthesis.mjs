@@ -28,12 +28,27 @@ function unquoteSop(tok) {
   return (s.startsWith('"') && s.endsWith('"')) ? s.slice(1, -1) : s;
 }
 
-function dedupCandidateClauses(clauses) {
+function hasDigit(s) {
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    if (c >= 48 && c <= 57) return true;
+  }
+  return false;
+}
+
+function dedupCandidateClauses(clauses, deliveredList = [], { filterDelivered = false } = {}) {
+  const deliveredSet = new Set(deliveredList);
   const kept = [];
   for (const c of clauses) {
     const clean = normalizeSentence(c);
     if (!clean) continue;
+    // Reject bare fragment stubs like "An animal." unless they carry numeric/greeting content
+    const leadWord = stripDot(clean).toLowerCase().split(' ', 1)[0];
+    const wordCount = stripDot(clean).split(' ').filter(Boolean).length;
+    if (wordCount <= 2 && !hasDigit(clean) && !['hi', 'hey', 'hello', 'yes', 'no'].includes(leadWord)) continue;
     const low = clean.toLowerCase();
+    const coreLow = stripDot(clean).toLowerCase().trim();
+    if (filterDelivered && deliveredSet.has(coreLow)) continue;
     const isDuplicate = kept.some((existing) => {
       const eLow = existing.toLowerCase();
       if (eLow === low) return true;
@@ -144,16 +159,21 @@ export class GuidedSynthesisStrategy {
       }
     }
 
-    // Check contextual exploration pick for open remarks
+    // Check contextual exploration pick for open remarks (strictly skip delivered/stub fragments)
+    const deliveredSet = new Set(session.deliveredSentences || []);
     let openCultureLead = null;
     if (!primary.length && !unknowns.length) {
-      const pool = [...subgraph.primaryEntities, ...subgraph.neighborEntities];
-      const richPool = pool.filter((e) => catalog.getAttr(e, 'lead_fact').length || catalog.getAttr(e, 'about').length || catalog.getAttr(e, 'colour_why').length);
+      const pool = [...subgraph.primaryEntities, ...subgraph.neighborEntities, ...catalog.queryEntities((e) => e.types.has('k.culture.item')).slice(0, 20)];
+      const richPool = pool.filter((e) => {
+        const f = catalog.getAttr(e, 'lead_fact')[0] || catalog.getAttr(e, 'about')[0] || catalog.getAttr(e, 'colour_why')[0];
+        return f && stripDot(f).split(' ').length >= 5 && !deliveredSet.has(stripDot(f).toLowerCase());
+      });
       const chosen = richPool.length ? rng.pickWeighted(richPool, (e) => e.attrs.size) : null;
       if (chosen) {
         const f1 = catalog.getAttr(chosen, 'lead_fact')[0] || catalog.getAttr(chosen, 'about')[0] || catalog.getAttr(chosen, 'colour_why')[0];
         const f2 = catalog.getAttr(chosen, 'causal_fact')[0] || catalog.getAttr(chosen, 'detail_fact')[0];
         openCultureLead = { entity: chosen.displayName, f1, f2 };
+        session.focus = [chosen.displayName, ...(session.focus || []).filter((x) => x !== chosen.displayName)].slice(0, 6);
       }
     }
 
@@ -161,15 +181,28 @@ export class GuidedSynthesisStrategy {
     const candidates = [];
     const seenHashes = new Set();
 
-    const makeCandidate = (modeName, clauseList, { isConcise = false, priorityTier = 1, usedList = [] } = {}) => {
-      const deduped = dedupCandidateClauses(clauseList);
+    const makeCandidate = (modeName, clauseList, { isConcise = false, priorityTier = 1, usedList = [], rewriteReason = null, allowRepeatPrimary = true } = {}) => {
+      const deduped = dedupCandidateClauses(clauseList, session.deliveredSentences || [], { filterDelivered: !allowRepeatPrimary });
       if (!deduped.length) return;
       const replyText = deduped.join(' ');
-      const candCircuit = base.withOverlay([
+      const overlayWires = [
         base.makeWire('pg1', 'plan.goal', { mode: qKind, status: 'ready' }, { mode: 'atom', status: 'atom' }),
         base.makeWire('dm1', 'discourse.move', { order: '1', move: modeName }, { order: 'atom', move: 'atom' }),
         base.makeWire('reply1', 'chat.reply', { text: replyText }, { text: 'string' }),
-      ], [], { wave: 5, phase: 'guided_synthesis', branch: modeName, verifiedHorn: hornRes.verification.verifiedCount });
+      ];
+      if (rewriteReason) {
+        overlayWires.push(base.makeWire(base.nextId('rw'), 'plan.rewrite', {
+          reason: rewriteReason,
+          new_cap: modeName,
+          by_rule: 'guided_synthesis',
+        }, { reason: 'atom', new_cap: 'atom', by_rule: 'atom' }));
+      }
+      const candCircuit = base.withOverlay(overlayWires, [], {
+        wave: 5,
+        phase: 'guided_synthesis',
+        branch: modeName,
+        verifiedHorn: hornRes.verification.verifiedCount,
+      });
 
       const h = candCircuit.contentHash();
       if (seenHashes.has(h)) return;
@@ -200,6 +233,7 @@ export class GuidedSynthesisStrategy {
       makeCandidate('honest_unknown_branch', [...ackClauses, uPart, anchorPart], {
         priorityTier: 3,
         usedList: [...remembered, ...unknowns, ...primary.slice(0, 1)],
+        rewriteReason: 'unknown_entity',
       });
     } else if (missing.length) {
       const missText = `I don't have a verified record for ${missing.map((f) => attrFirst(f, 'attr').replaceAll('_', ' ')).join(' or ')} on ${missing.map((f) => attrFirst(f, 'entity')).join(', ')}`;
@@ -209,6 +243,7 @@ export class GuidedSynthesisStrategy {
       makeCandidate('honest_partial_pivot', [...ackClauses, missText, fallbackPivot], {
         priorityTier: 3,
         usedList: [...remembered, ...missing],
+        rewriteReason: 'missing_attribute_pivot',
       });
     } else if (qKind === 'summarize' || qKind === 'compose') {
       const hornTag = hornBridge ? `Across those topics, ${hornBridge.text.charAt(0).toLowerCase() + hornBridge.text.slice(1)}` : '';
@@ -217,31 +252,45 @@ export class GuidedSynthesisStrategy {
         usedList: [...remembered, ...primary],
       });
     } else if (primary.length) {
+      const hasException = primary.some((f) => attrFirst(f, 'kind') === 'class_exception');
+      const isUtilityOrPractical = primary.some((f) => ['utility:math', 'utility:units', 'utility:logic', 'session.self', 'session.meta'].includes(attrFirst(f, 'source_shard')) || attrFirst(f, 'source_shard', '').startsWith('practical/'));
       const pTexts = primary.slice(0, 2).map((f) => attrFirst(f, 'text'));
-      // Branch A: Primary + Causal Mechanism + Horn/Memory Insight (rich synthesis)
-      const richExtra = [];
-      if (causalDetail) richExtra.push(causalDetail.text);
-      if (hornBridge && richExtra.length < 1) richExtra.push(hornBridge.text);
-      if (memoryLink) richExtra.push(memoryLink.text);
-      makeCandidate('deep_woven_branch', [...ackClauses, ...pTexts, ...richExtra], {
-        priorityTier: 2,
-        usedList: [...remembered, ...primary.slice(0, 2)],
-      });
 
-      // Branch B: Primary + Horn derivation highlight
-      if (hornBridge) {
-        makeCandidate('horn_linked_branch', [...ackClauses, pTexts[0], hornBridge.text, memoryLink?.text || ''], {
+      if (isUtilityOrPractical) {
+        makeCandidate('utility_direct_branch', [...ackClauses, ...pTexts], {
+          isConcise: true,
+          priorityTier: 3,
+          usedList: [...remembered, ...primary.slice(0, 2)],
+        });
+      } else {
+        // Branch A: Primary + Causal Mechanism + Horn/Memory Insight (rich synthesis)
+        const richExtra = [];
+        if (causalDetail) richExtra.push(causalDetail.text);
+        if (hornBridge && richExtra.length < 1) richExtra.push(hornBridge.text);
+        if (memoryLink) richExtra.push(memoryLink.text);
+        makeCandidate('deep_woven_branch', [...ackClauses, ...pTexts, ...richExtra], {
           priorityTier: 2,
-          usedList: [...remembered, ...primary.slice(0, 1)],
+          usedList: [...remembered, ...primary.slice(0, 2)],
+          rewriteReason: hasException ? 'exception_discovered' : null,
+        });
+
+        // Branch B: Primary + Horn derivation highlight
+        if (hornBridge) {
+          makeCandidate('horn_linked_branch', [...ackClauses, pTexts[0], hornBridge.text, memoryLink?.text || ''], {
+            priorityTier: 2,
+            usedList: [...remembered, ...primary.slice(0, 1)],
+            rewriteReason: hasException ? 'exception_discovered' : null,
+          });
+        }
+
+        // Branch C: Crisp 2-sentence direct factual answer (preferred for narrow slot questions like creator/year)
+        makeCandidate('crisp_direct_branch', [...ackClauses, ...pTexts], {
+          isConcise: true,
+          priorityTier: 1,
+          usedList: [...remembered, ...primary.slice(0, 2)],
+          rewriteReason: hasException ? 'exception_discovered' : null,
         });
       }
-
-      // Branch C: Crisp 2-sentence direct factual answer (preferred for narrow slot questions like creator/year)
-      makeCandidate('crisp_direct_branch', [...ackClauses, ...pTexts], {
-        isConcise: true,
-        priorityTier: 1,
-        usedList: [...remembered, ...primary.slice(0, 2)],
-      });
     } else {
       // Open-ended remark / casual greeting / preference disclosure
       const openParts = [...ackClauses];
@@ -263,6 +312,7 @@ export class GuidedSynthesisStrategy {
       makeCandidate('open_cultural_weave', openParts, {
         priorityTier: 2,
         usedList: [...remembered],
+        allowRepeatPrimary: false,
       });
     }
 
@@ -292,9 +342,9 @@ export class GuidedSynthesisStrategy {
     });
 
     const winner = candidates[0] || {
-      circuit: base.withOverlay([base.makeWire('reply1', 'chat.reply', { text: "What topic shall we explore next?" }, { text: 'string' })]),
+      circuit: base.withOverlay([base.makeWire('reply1', 'chat.reply', { text: "I've shared what I had on that angle — what new topic, puzzle, or question would you like to try next?" }, { text: 'string' })]),
       modeName: 'fallback',
-      replyText: 'What topic shall we explore next?',
+      replyText: "I've shared what I had on that angle — what new topic, puzzle, or question would you like to try next?",
       usedList: [],
     };
 
@@ -309,12 +359,15 @@ export class GuidedSynthesisStrategy {
     }
     recordSessionTurn(session, text, winner.replyText, winner.circuit, winner.usedList);
 
+    const detectedEntities = [...new Set(base.byType('turn.entity').map((e) => attrFirst(e, 'name')).filter(Boolean))];
     return {
       circuit: winner.circuit,
       waves: 5,
       meta: {
         strategy: 'guided-synthesis',
         branch: winner.modeName,
+        qKind,
+        entities: detectedEntities,
         candidatesExplored: candidates.length,
         entailedCount: hornRes.verification.verifiedCount,
         skippedHubs: subgraph.skippedHubs,

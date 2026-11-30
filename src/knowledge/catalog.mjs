@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { attrFirst, attrValues, parseSop } from '../core/sop.mjs';
-import { DEFAULT_CULTURE_DIR, DEFAULT_KNOWLEDGE_DIR } from '../storage/sop-discovery.mjs';
+import { DEFAULT_CULTURE_DIR, DEFAULT_KNOWLEDGE_DIR, DEFAULT_PRACTICAL_DIR } from '../storage/sop-discovery.mjs';
 import { MemoryStore } from '../storage/memory-store.mjs';
 import { SQLiteStore } from '../storage/sqlite-store.mjs';
 import { lemmatizeNoun, STOP_WORDS } from './lemmatize.mjs';
@@ -18,7 +18,7 @@ function isLowerInitial(str) {
 
 const SKIP_K_SLOTS = new Set([
   'name', 'thing', 'drawing', 'in', 'at', 'kind', 'class', 'do', 'can', 'cannot',
-  'has', 'does', 'about', 'where', 'called', 'colour_why', 'code', 'code2', 'formal',
+  'has', 'does', 'about', 'where', 'called', 'colour_why', 'why', 'code', 'code2', 'formal',
   'independent', 'recognition', 'lat', 'lon', 'west', 'south', 'east', 'north',
   'size', 'size_rank', 'year', 'day_hours_about', 'orbit_days_about', 'orbit_years',
   'plain', 'gloss', 'steps', 'from', 'named', 'core', 'letter', 'accidental', 'number',
@@ -48,6 +48,7 @@ const ALLOWED_WORLD_PREFIXES = [
   'k.actions/',
   'k.words/',
   'culture/',
+  'practical/',
 ];
 
 const IGNORED_SHARDS = new Set([
@@ -91,10 +92,12 @@ export class KnowledgeCatalog {
     store = null,
     knowledgeDir = process.env.SOP_KNOWLEDGE_DIR || DEFAULT_KNOWLEDGE_DIR,
     cultureDir = process.env.SOP_CULTURE_DIR || DEFAULT_CULTURE_DIR,
+    practicalDir = process.env.SOP_PRACTICAL_DIR || DEFAULT_PRACTICAL_DIR,
     localWorlds = [],
   } = {}) {
     this.knowledgeDir = resolve(knowledgeDir);
     this.cultureDir = resolve(cultureDir);
+    this.practicalDir = resolve(practicalDir);
     this.storageName = storage;
 
     if (store) {
@@ -105,6 +108,7 @@ export class KnowledgeCatalog {
         dbPath: sqlitePath,
         knowledgeDir: this.knowledgeDir,
         cultureDir: this.cultureDir,
+        practicalDir: this.practicalDir,
         localWorlds,
       });
       this.ownStore = true;
@@ -112,6 +116,7 @@ export class KnowledgeCatalog {
       this.store = new MemoryStore({
         knowledgeDir: this.knowledgeDir,
         cultureDir: this.cultureDir,
+        practicalDir: this.practicalDir,
         localWorlds,
       });
       this.ownStore = true;
@@ -130,6 +135,8 @@ export class KnowledgeCatalog {
     this.topicSeeds = [];
     this.bridgeAssocs = [];
     this.bridgeInsights = [];
+    this.practicalQas = [];
+    this.practicalByKw = new Map();
 
     this._bootstrapFromStore();
   }
@@ -143,7 +150,7 @@ export class KnowledgeCatalog {
       this._ingestLocalOrFactWire(rec.wire, rec.shardId);
     }
 
-    // Eagerly hydrate geographic entity aliases & general culture headers so multi-word titles resolve fast
+    // Eagerly hydrate geographic entity aliases, general culture headers, and practical QA index
     this.loadShard('k.geo/shards/aliases');
     this.loadShard('k.geo/shards/psys2-countries');
     for (const rec of this.store.getByType('k.culture.item')) {
@@ -152,6 +159,91 @@ export class KnowledgeCatalog {
     for (const rec of this.store.getByType('core.word')) {
       if (rec.shardId.startsWith('culture/')) this._ingestEntityAliasWire(rec.wire);
     }
+    for (const rec of this.store.getByType('k.practical.qa')) {
+      this._ingestPracticalWire(rec.wire, rec.shardId);
+    }
+  }
+
+  _ingestPracticalWire(w, shardId) {
+    const kws = attrValues(w, 'keywords').map((k) => k.toLowerCase());
+    if (!kws.length) return;
+    const item = {
+      wireId: w.id,
+      shardId,
+      topic: attrFirst(w, 'topic', ''),
+      category: attrFirst(w, 'category', 'general_qa'),
+      qtype: attrFirst(w, 'qtype', 'general'),
+      keywords: kws,
+      question: attrFirst(w, 'question', ''),
+      answer: attrFirst(w, 'answer', ''),
+      detail: attrFirst(w, 'detail', ''),
+      myth: attrFirst(w, 'myth', ''),
+      source: attrFirst(w, 'core.source', shardId),
+    };
+    const idx = this.practicalQas.length;
+    this.practicalQas.push(item);
+    for (const kw of new Set(kws)) {
+      if (!this.practicalByKw.has(kw)) this.practicalByKw.set(kw, []);
+      this.practicalByKw.get(kw).push(idx);
+    }
+  }
+
+  /**
+   * Pure IDF-weighted symbolic matcher against `k.practical.qa` items (everyday guides, Dolly-15k, TruthfulQA).
+   * Requires strong keyword overlap so unrelated unseen questions abstain cleanly instead of misfiring.
+   */
+  matchPracticalQa({ tokens = [], qType = 'general', limit = 3 } = {}) {
+    const Q_STOP = new Set([
+      'what', 'who', 'why', 'how', 'when', 'where', 'which', 'the', 'and', 'for', 'are', 'was',
+      'were', 'does', 'did', 'can', 'could', 'would', 'should', 'have', 'has', 'had', 'with',
+      'from', 'into', 'about', 'that', 'this', 'you', 'your', 'give', 'tell',
+    ]);
+    const uniqTokens = [...new Set(tokens.map((t) => String(t).trim().toLowerCase()).filter((t) => t.length >= 3))];
+    if (!uniqTokens.length || !this.practicalQas.length) return [];
+    const contentTokens = uniqTokens.filter((t) => !Q_STOP.has(t));
+
+    const scores = new Map();
+    const matchedCounts = new Map();
+    const minDfMap = new Map();
+
+    for (const tok of uniqTokens) {
+      const bucket = this.practicalByKw.get(tok);
+      if (!bucket || !bucket.length) continue;
+      const df = bucket.length;
+      if (df > 220) continue; // skip noisy ultra-frequent tokens
+      const idf = 1 / Math.log(2 + df);
+      for (const idx of bucket) {
+        scores.set(idx, (scores.get(idx) || 0) + idf);
+        matchedCounts.set(idx, (matchedCounts.get(idx) || 0) + 1);
+        const curMin = minDfMap.get(idx) ?? Infinity;
+        if (df < curMin) minDfMap.set(idx, df);
+      }
+    }
+
+    const candidates = [];
+    for (const [idx, baseScore] of scores.entries()) {
+      const qa = this.practicalQas[idx];
+      const matched = matchedCounts.get(idx) || 0;
+      const minDf = minDfMap.get(idx) ?? 999;
+      const isGuide = qa.shardId?.includes('everyday-guides') || qa.shardId?.includes('challenges');
+      const allowSingle = (isGuide && matched === 1 && minDf <= 20)
+        || (matched === 1 && contentTokens.length <= 1 && minDf <= 6 && qa.qtype === qType);
+      if (matched < 2 && !allowSingle) continue;
+
+      const coverage = matched / Math.max(2, Math.min(qa.keywords.length, uniqTokens.length));
+      const qOverlap = matched / Math.max(1, uniqTokens.length);
+      if (coverage < 0.25 && qOverlap < 0.34) continue;
+
+      let total = baseScore * (1 + coverage);
+      if (qa.qtype === qType) total += 0.35;
+      if (qa.category === 'howto' && (qType === 'tips' || qType === 'how')) total += 0.45;
+      if (isGuide) total += 0.35;
+      if (qa.category === 'truthful') total += 0.2;
+      candidates.push({ ...qa, score: total, matchedCount: matched });
+    }
+
+    candidates.sort((a, b) => b.score - a.score);
+    return candidates.slice(0, limit);
   }
 
   _registerEntityAlias(alias, canonical) {
@@ -167,8 +259,13 @@ export class KnowledgeCatalog {
     const ofSlot = attrFirst(w, 'of', '');
     const target = attrFirst(w, 'means', '');
     if (!ofSlot.endsWith('.name') || !target) return;
+    const safeShort = new Set(['dna', 'rna', 'www', 'gps', 'cpu', 'gpu', 'led']);
     for (const t of attrValues(w, 'text')) {
-      this._registerEntityAlias(t, target);
+      const clean = String(t ?? '').trim();
+      if (ofSlot === 'k.culture.item.name' && !clean.includes(' ') && clean.length <= 3 && !safeShort.has(clean.toLowerCase())) {
+        continue;
+      }
+      this._registerEntityAlias(clean, target);
     }
   }
 
@@ -390,16 +487,25 @@ export class KnowledgeCatalog {
     const incomingSal = typeSalience(w.type);
 
     for (const rawDisplayName of rawNames) {
-      const displayName = (isWordSense && this.entityAliases.get(rawDisplayName.toLowerCase())) || rawDisplayName;
+      const displayName = (isWordSense && !this.entities.has(rawDisplayName.toLowerCase()) && this.entityAliases.get(rawDisplayName.toLowerCase())) || rawDisplayName;
       const key = displayName.toLowerCase();
       let ent = this.entities.get(key);
       if (!ent) {
-        ent = { key, displayName, types: new Set(), attrs: new Map(), shards: new Set(), maxSalience: incomingSal };
+        ent = { key, displayName, types: new Set(), attrs: new Map(), shards: new Set(), maxSalience: incomingSal, cultureDomain: attrFirst(w, 'domain', '') };
         this.entities.set(key, ent);
       } else {
         const curSal = ent.maxSalience ?? 50;
         if (curSal >= 90 && incomingSal <= 50) continue;
-        if (incomingSal >= 90 && curSal <= 50) {
+        // Prevent biological animal traits (e.g. Python snake) from colliding onto tech/inventions (Python language)
+        if (ent.types.has('k.culture.item') && w.type === 'k.animals.animal' && ent.cultureDomain && ent.cultureDomain !== 'nature-everyday') continue;
+        if (w.type === 'k.culture.item' && ent.types.has('k.animals.animal') && attrFirst(w, 'domain', '') !== 'nature-everyday') {
+          ent.types.clear();
+          ent.attrs.clear();
+          ent.shards.clear();
+          ent.displayName = displayName;
+          ent.maxSalience = incomingSal;
+          ent.cultureDomain = attrFirst(w, 'domain', '');
+        } else if (incomingSal >= 90 && curSal <= 50) {
           ent.types.clear();
           ent.attrs.clear();
           ent.shards.clear();
@@ -451,6 +557,7 @@ export class KnowledgeCatalog {
     }
 
     if (directEnt && aliasEnt) {
+      if ((directEnt.maxSalience ?? 50) >= 75 && (aliasEnt.maxSalience ?? 50) < 100) return directEnt;
       return (aliasEnt.maxSalience ?? 50) > (directEnt.maxSalience ?? 50) ? aliasEnt : directEnt;
     }
     if (aliasEnt) return aliasEnt;
