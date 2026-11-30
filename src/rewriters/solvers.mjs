@@ -35,11 +35,10 @@ function addFinding(circuit, added, data, wave, cap) {
 }
 
 function getKnownTurnEntities(circuit, catalog) {
-  return circuit
-    .byType('turn.entity')
+  const wires = [...circuit.byType('turn.entity')]
     .filter((e) => attrFirst(e, 'known') === 'true')
-    .map((e) => catalog.lookup(attrFirst(e, 'name')))
-    .filter(Boolean);
+    .sort((a, b) => (attrFirst(b, 'role') === 'primary_target' ? 1 : 0) - (attrFirst(a, 'role') === 'primary_target' ? 1 : 0));
+  return wires.map((e) => catalog.lookup(attrFirst(e, 'name'))).filter(Boolean);
 }
 
 function getUnknownTurnEntities(circuit) {
@@ -221,12 +220,23 @@ export function opSolveDeduce({ circuit, ctx, wave }) {
   const ents = getKnownTurnEntities(circuit, catalog);
   const questions = circuit.byType('turn.question').filter((q) => ['verify_ability', 'verify_prop'].includes(attrFirst(q, 'kind')));
 
+  const qToks = collectCircuitTokens(circuit);
+  const aquaticBreatheAnimals = [];
+
   for (const q of questions) {
     const targetVerb = attrFirst(q, 'val', '').toLowerCase();
     for (const ent of ents) {
       const cannot = catalog.getAttr(ent, 'cannot').map((x) => x.toLowerCase());
       const can = catalog.getAttr(ent, 'can').map((x) => x.toLowerCase());
-      const cls = catalog.getAttr(ent, 'class')[0];
+      const cls = catalog.getAttr(ent, 'class')[0] || catalog.getAttr(ent, 'is_a').find((x) => x.toLowerCase().includes('mammal'));
+      const habitats = [...catalog.getAttr(ent, 'habitat'), ...catalog.getAttr(ent, 'at'), ...catalog.getAttr(ent, 'lives_in')].map((x) => x.toLowerCase());
+
+      if ((targetVerb === 'breathe' || (qToks.has('breathe') && qToks.has('underwater')))
+        && cls?.toLowerCase().includes('mammal')
+        && (can.includes('swim') || habitats.some((h) => h.includes('sea') || h.includes('water') || h.includes('ocean')))) {
+        aquaticBreatheAnimals.push(ent);
+        continue;
+      }
 
       if (targetVerb && cannot.includes(targetVerb)) {
         const entry = ent.attrs.get('cannot').find((x) => x.val.toLowerCase() === targetVerb);
@@ -275,6 +285,29 @@ export function opSolveDeduce({ circuit, ctx, wave }) {
         }, wave, 'solve.deduce');
       }
     }
+  }
+
+  if (aquaticBreatheAnimals.length) {
+    const uniq = [];
+    const seenNames = new Set();
+    for (const a of aquaticBreatheAnimals) {
+      if (!seenNames.has(a.displayName)) {
+        seenNames.add(a.displayName);
+        uniq.push(a);
+      }
+    }
+    const names = uniq.length <= 1 ? uniq[0].displayName : `${uniq.slice(0, -1).map((x) => x.displayName).join(', ')} and ${uniq.at(-1).displayName}`;
+    addFinding(circuit, added, {
+      kind: 'class_exception',
+      entity: uniq[0].displayName,
+      other: 'mammal',
+      attr: 'cannot',
+      val: 'breathe underwater',
+      verdict: 'no',
+      text: `No — even though ${names} live in the ocean, as mammals they breathe air with lungs (through blowholes) and must surface regularly rather than breathing underwater like fish`,
+      sourceShard: 'k.kinds+k.animals',
+      interest: 6.4,
+    }, wave, 'solve.deduce');
   }
 
   // Also check if another clause in the same turn asked a causal "why" question!
@@ -386,7 +419,24 @@ export function opQuerySolve({ circuit, ctx, wave }) {
       continue;
     }
 
-    for (const ent of ents) {
+    const wsdTargets = ents.filter((e) => e.types.has('k.wsd.sense'));
+    const loopEnts = (wsdTargets.length === 1 && ents.length > 1) ? wsdTargets : ents;
+
+    for (const ent of loopEnts) {
+      if (ent.types.has('k.wsd.sense') && ent.attrs.has('detail_fact') && (!askedAttr || !ent.attrs.has(askedAttr))) {
+        const dEntries = ent.attrs.get('detail_fact');
+        addFinding(circuit, added, {
+          kind: 'direct_fact',
+          entity: ent.displayName,
+          attr: 'detail_fact',
+          val: dEntries[0].val,
+          text: dEntries[0].val,
+          sourceShard: dEntries[0].shard,
+          sourceWire: dEntries[0].wireId,
+          interest: 6.2,
+        }, wave, 'query.solve');
+        continue;
+      }
       if (askedAttr === 'parts') {
         const parts = catalog.getAttr(ent, 'has');
         if (parts.length) {
@@ -657,7 +707,9 @@ export function opQuerySolve({ circuit, ctx, wave }) {
         m.matchedCount >= 2
         && missingFindings.every((mf) => {
           const entLow = attrFirst(mf, 'entity', '').toLowerCase();
-          return entLow && (qLow.includes(entLow) || kwSet.has(entLow));
+          if (!entLow) return false;
+          const stem = (entLow.length >= 4 && entLow.endsWith('y')) ? entLow.slice(0, -1) : entLow;
+          return qLow.includes(entLow) || qLow.includes(stem) || kwSet.has(entLow) || kwSet.has(stem);
         })
       );
       if (coversMissingEntity) {

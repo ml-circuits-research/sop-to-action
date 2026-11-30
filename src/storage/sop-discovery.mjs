@@ -31,6 +31,7 @@ export const CONVERSATIONAL_WORLDS = [
   'k.shapes',
   'k.feelings',
   'k.actions',
+  'k.kinds',
   'k.words',
 ];
 
@@ -47,6 +48,7 @@ export const LEXICAL_WORD_WORLDS = new Set([
 
 export function shouldIncludeShardFile(worldName, fileName) {
   if (!fileName.endsWith('.sop')) return false;
+  if (worldName === 'k.kinds') return ['kind.sop', 'classes.sop', 'diet.sop', 'origin.sop'].includes(fileName);
   if (fileName.startsWith('frequency-') || fileName.startsWith('given-names-')) return false;
   if (worldName === 'k.attributes' && (fileName.startsWith('same-') || fileName.startsWith('drawn-'))) {
     return false;

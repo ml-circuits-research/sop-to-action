@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { verifyProofTree } from '../core/proof-checker.mjs';
 import { attrFirst } from '../core/sop.mjs';
+import { processEpisodicAndQud, tryResolveQudTurn } from '../rewriters/episodic-qud.mjs';
+import { opUtilitySolve } from '../rewriters/utility-solvers.mjs';
 import {
   activateTwoStageSubgraph,
   capFirst,
@@ -82,9 +84,49 @@ export class GuidedSynthesisStrategy {
     const base = initialCircuit.fork();
     groundCircuit(base, ctx);
 
-    const subgraph = activateTwoStageSubgraph(base, catalog, session, { fanoutCap: this.fanoutCap });
-    const qKind = solvePrimaryFindings(base, ctx);
-    const hornRes = runHornClosure(subgraph.allEntities, [this.hornFile], verifyProofTree);
+    // 1. Check fast QUD follow-ups / repairs, then exact symbolic utility/logic solvers before episodic assimilation
+    const earlyQud = tryResolveQudTurn({ text, circuit: base, ctx });
+    let epiRes = earlyQud
+      ? { handled: true, mode: earlyQud.kind, findings: [earlyQud], verification: { verifiedCount: 0 } }
+      : { handled: false, mode: null, findings: [], verification: { verifiedCount: 0 } };
+
+    if (!epiRes.handled) {
+      opUtilitySolve({ circuit: base, ctx, wave: 3 });
+      const solvedUtility = base.byType('solve.finding').some((f) => attrFirst(f, 'kind') === 'direct_fact');
+      if (!solvedUtility) {
+        epiRes = await processEpisodicAndQud({ text, circuit: base, ctx });
+      }
+    }
+    let qKind;
+    let subgraph = { allEntities: [], primaryEntities: [], skippedHubs: 0 };
+    let hornRes = { verification: { verifiedCount: 0 }, derivations: [] };
+
+    if (epiRes.handled && epiRes.findings.length) {
+      qKind = epiRes.mode || 'episodic_qud';
+      const epiWires = epiRes.findings.map((f) => base.makeWire(base.nextId('sf'), 'solve.finding', {
+        kind: f.kind || 'direct_fact',
+        entity: f.entity || undefined,
+        attr: f.attr || undefined,
+        val: f.val !== undefined ? String(f.val) : undefined,
+        text: f.text,
+        source_shard: f.sourceShard || 'utility:episodic',
+        interest: '6.50',
+      }, {
+        kind: 'atom',
+        entity: 'atom',
+        attr: 'atom',
+        val: 'string',
+        text: 'string',
+        source_shard: 'string',
+        interest: 'atom',
+      }));
+      base.applyPatch({ add: epiWires }, { viaOp: 'episodic.qud', wave: 3 });
+      hornRes = { verification: { verifiedCount: epiRes.verification?.verifiedCount || 0 }, derivations: [] };
+    } else {
+      subgraph = activateTwoStageSubgraph(base, catalog, session, { fanoutCap: this.fanoutCap });
+      qKind = solvePrimaryFindings(base, ctx);
+      hornRes = runHornClosure(subgraph.allEntities, [this.hornFile], verifyProofTree);
+    }
 
     const findings = base.byType('solve.finding');
     const remembered = findings.filter((f) => attrFirst(f, 'kind') === 'remembered');
@@ -235,16 +277,6 @@ export class GuidedSynthesisStrategy {
         usedList: [...remembered, ...unknowns, ...primary.slice(0, 1)],
         rewriteReason: 'unknown_entity',
       });
-    } else if (missing.length) {
-      const missText = `I don't have a verified record for ${missing.map((f) => attrFirst(f, 'attr').replaceAll('_', ' ')).join(' or ')} on ${missing.map((f) => attrFirst(f, 'entity')).join(', ')}`;
-      const fallbackPivot = causalDetail
-        ? `What is documented is that ${causalDetail.text.charAt(0).toLowerCase() + causalDetail.text.slice(1)}`
-        : (hornBridge ? hornBridge.text : '');
-      makeCandidate('honest_partial_pivot', [...ackClauses, missText, fallbackPivot], {
-        priorityTier: 3,
-        usedList: [...remembered, ...missing],
-        rewriteReason: 'missing_attribute_pivot',
-      });
     } else if (qKind === 'summarize' || qKind === 'compose') {
       const hornTag = hornBridge ? `Across those topics, ${hornBridge.text.charAt(0).toLowerCase() + hornBridge.text.slice(1)}` : '';
       makeCandidate(`meta_${qKind}`, [...ackClauses, ...primary.map((f) => attrFirst(f, 'text')), hornTag], {
@@ -253,7 +285,7 @@ export class GuidedSynthesisStrategy {
       });
     } else if (primary.length) {
       const hasException = primary.some((f) => attrFirst(f, 'kind') === 'class_exception');
-      const isUtilityOrPractical = primary.some((f) => ['utility:math', 'utility:units', 'utility:logic', 'session.self', 'session.meta'].includes(attrFirst(f, 'source_shard')) || attrFirst(f, 'source_shard', '').startsWith('practical/'));
+      const isUtilityOrPractical = primary.some((f) => ['utility:math', 'utility:units', 'utility:logic', 'utility:episodic', 'session.self', 'session.meta', 'k.wsd.sense', 'k.kinds+k.animals'].includes(attrFirst(f, 'source_shard')) || attrFirst(f, 'source_shard', '').startsWith('practical/') || attrFirst(f, 'source_shard', '').startsWith('local:wsd'));
       const pTexts = primary.slice(0, 2).map((f) => attrFirst(f, 'text'));
 
       if (isUtilityOrPractical) {
@@ -291,6 +323,25 @@ export class GuidedSynthesisStrategy {
           rewriteReason: hasException ? 'exception_discovered' : null,
         });
       }
+    } else if (missing.length) {
+      const missText = `I don't have a verified record for ${missing.map((f) => attrFirst(f, 'attr').replaceAll('_', ' ')).join(' or ')} on ${missing.map((f) => attrFirst(f, 'entity')).join(', ')}`;
+      const fallbackPivot = causalDetail
+        ? `What is documented is that ${causalDetail.text.charAt(0).toLowerCase() + causalDetail.text.slice(1)}`
+        : (hornBridge ? hornBridge.text : '');
+      makeCandidate('honest_partial_pivot', [...ackClauses, missText, fallbackPivot], {
+        priorityTier: 3,
+        usedList: [...remembered, ...missing],
+        rewriteReason: 'missing_attribute_pivot',
+      });
+    } else if (!['open_remark', 'greet'].includes(qKind)) {
+      // Calibrated abstention: never dump unrelated culture leads (e.g. "The Iliad") on an unanswered concrete question
+      makeCandidate('honest_unanswered_question', [
+        ...ackClauses,
+        "I don't have verified facts in my SOP circuits to answer that accurately yet — you can teach me the rules or facts directly in chat, or try another question",
+      ], {
+        priorityTier: 3,
+        usedList: [...remembered],
+      });
     } else {
       // Open-ended remark / casual greeting / preference disclosure
       const openParts = [...ackClauses];

@@ -1,6 +1,6 @@
 # Evaluare Discuții Simulate — Prototip `sop-to-action` (`casual-chat`)
 
-> Generat automat la 2026-11-30T19:55:22.834Z prin execuție reală end-to-end cu `soplang-nlu` (**`spacy`** / `en_core_web_trf`), `sop-knowledge-worlds` și motorul propriu `decision-table` (grupuri + wildcards + rescriere recursivă de circuite).
+> Generat automat la 2026-11-30T21:27:32.909Z prin execuție reală end-to-end cu `soplang-nlu` (**`spacy`** / `en_core_web_trf`), `sop-knowledge-worlds` și motorul propriu `decision-table` (grupuri + wildcards + rescriere recursivă de circuite).
 
 ## 1. Sumar Executiv & Metrici Cantitative
 
@@ -12,7 +12,7 @@
 | Validitate sintactică round-trip a răspunsurilor (`soplang-nlu`) | **21/21 (100.0%)** | Răspunsurile generate de bot sunt validate sintactic ca engleză naturală |
 | Valuri medii de rescriere recursivă / tură | **8.38** | Buclă `assimilate → plan → solve → replan → compose` |
 | Replanificări declanșate (`plan.rewrite`) | **13** (61.9% din ture) | Pivotări la excepții, îmbogățire anti-plictiseală, punți de memorie și refuz onest |
-| Latență mediană NLU (`spacy`) / Sinteză (`decision-table`) | **170.0 ms / 5.1 ms** | Nucleul simbolic `decision-table` + `sop-knowledge-worlds` rulează în câteva milisecunde |
+| Latență mediană NLU (`spacy`) / Sinteză (`decision-table`) | **142.8 ms / 4.3 ms** | Nucleul simbolic `decision-table` + `sop-knowledge-worlds` rulează în câteva milisecunde |
 
 ### Tabelul de Decizie Compilat (`worlds/decision-tables.sop`)
 
@@ -52,7 +52,7 @@
 
 - **Turn 1 — User:** Hi, my name is Ana and I love penguins and astronomy!
   - **Bot:** Love that, Ana — penguin and astronomy give us plenty of cool threads to explore. Fun detail: on Venus, thick clouds of acid cover it and reflect the sunlight. One surprising thing here is that penguin eats fish, krill and squid. Would you like to dig deeper into astronomy?
-  - *Trace:* 10 valuri (86.9 ms sinteză, 238.8 ms spaCy) · pași: `1:memory.consolidate[done] → 1:utility.solve[done] → 2:explore.serendipity[done] → 3:solve.open_chat[done] → 5:memory.bridge[done]` · **replan:** `memory_serendipity_bridge -> memory.bridge` · roundtrip=OK · status=PASS
+  - *Trace:* 10 valuri (84.0 ms sinteză, 198.6 ms spaCy) · pași: `1:memory.consolidate[done] → 1:utility.solve[done] → 2:explore.serendipity[done] → 3:solve.open_chat[done] → 5:memory.bridge[done]` · **replan:** `memory_serendipity_bridge -> memory.bridge` · roundtrip=OK · status=PASS
 
   <details>
   <summary>Sub capotă — Circuit <code>syntax</code>, planificare, rescriere și proveniență fapte (Turn 1)</summary>
@@ -76,7 +76,7 @@
   - Val 3 [`plan` / `g_plan` → `plan_remember_user, plan_utility_solve, plan_open_serendipity`]: `plan.emit_step` (emit memory.consolidate (order=1)); `plan.emit_step` (emit utility.solve (order=1)); `plan.emit_step` (emit explore.serendipity (order=2)); `plan.emit_step` (emit solve.open_chat (order=3)); `plan.finalize_initial` (goal=open_remark with 4 steps)
   - Val 4 [`solve` / `g_solve` → `dispatch_pending_step`]: `plan.execute_next_step` (memory.consolidate -> consolidated 3 user claims)
   - Val 5 [`solve` / `g_solve` → `dispatch_pending_step`]: `plan.execute_next_step` (utility.solve -> no utility match)
-  - Val 6 [`solve` / `g_solve` → `dispatch_pending_step`]: `plan.execute_next_step` (explore.serendipity -> sampled 2 serendipitous facts from 88 candidates)
+  - Val 6 [`solve` / `g_solve` → `dispatch_pending_step`]: `plan.execute_next_step` (explore.serendipity -> sampled 2 serendipitous facts from 91 candidates)
   - Val 7 [`solve` / `g_solve` → `dispatch_pending_step`]: `plan.execute_next_step` (solve.open_chat -> open_chat added 0 insight wires)
   - Val 8 [`replan` / `g_replan` → `replan_memory_bridge`]: `meta.replan` (replan(memory_serendipity_bridge) -> +memory.bridge)
   - Val 9 [`solve` / `g_solve` → `dispatch_pending_step`]: `plan.execute_next_step` (memory.bridge -> memory bridge candidates=0, added=0)
@@ -92,7 +92,7 @@
 
 - **Turn 2 — User:** Wait, can penguins fly, or why do they have wings?
   - **Bot:** A penguin's wings work like stiff flippers for fast underwater swimming rather than flying in air. No — even though penguin is a bird, penguin cannot fly (penguin can swim). Speaking of that, penguin is a short-legged flightless birds of cold southern especially Antarctic regions having webbed feet and wings modified as flippers.
-  - *Trace:* 11 valuri (35.6 ms sinteză, 175.8 ms spaCy) · pași: `1:utility.solve[done] → 2:solve.abduce[done] → 2:solve.deduce[done] → 4:explore.serendipity[done] → 5:memory.bridge[done]` · **replan:** `exception_discovered -> explore.serendipity; memory_serendipity_bridge -> memory.bridge` · roundtrip=OK · status=PASS
+  - *Trace:* 11 valuri (39.8 ms sinteză, 139.6 ms spaCy) · pași: `1:utility.solve[done] → 2:solve.abduce[done] → 2:solve.deduce[done] → 4:explore.serendipity[done] → 5:memory.bridge[done]` · **replan:** `exception_discovered -> explore.serendipity; memory_serendipity_bridge -> memory.bridge` · roundtrip=OK · status=PASS
 
   <details>
   <summary>Sub capotă — Circuit <code>syntax</code>, planificare, rescriere și proveniență fapte (Turn 2)</summary>
@@ -130,10 +130,10 @@
 
 - **Turn 3 — User:** What do dolphins and penguins have in common?
   - **Bot:** Both eat squid and fish; both Dolphin and penguin can swim; both live in sea and water. Penguin has more legs than Dolphin: 2 legs vs. 0; Dolphin is a mammal while penguin is a bird.
-  - *Trace:* 8 valuri (24.8 ms sinteză, 122.3 ms spaCy) · pași: `1:utility.solve[done] → 2:solve.compare[done] → 3:memory.bridge[done]` · **replan:** `memory_serendipity_bridge -> memory.bridge` · roundtrip=OK · status=PASS
+  - *Trace:* 8 valuri (18.9 ms sinteză, 159.4 ms spaCy) · pași: `1:utility.solve[done] → 2:solve.compare[done] → 3:memory.bridge[done]` · **replan:** `memory_serendipity_bridge -> memory.bridge` · roundtrip=OK · status=PASS
 - **Turn 4 — User:** I love thinking about ice.
   - **Bot:** What makes this especially interesting is that ice is a water frozen in the solid state. And since you're into astronomy, there's a neat connection: comets in space are actually lumps of ice and dust that grow a bright tail near the Sun. Would you like to dig deeper into ice?
-  - *Trace:* 9 valuri (6.7 ms sinteză, 73.1 ms spaCy) · pași: `1:utility.solve[done] → 2:explore.serendipity[done] → 3:solve.open_chat[done] → 4:memory.bridge[done]` · **replan:** `memory_serendipity_bridge -> memory.bridge` · roundtrip=OK · status=PASS
+  - *Trace:* 9 valuri (12.1 ms sinteză, 190.0 ms spaCy) · pași: `1:utility.solve[done] → 2:explore.serendipity[done] → 3:solve.open_chat[done] → 4:memory.bridge[done]` · **replan:** `memory_serendipity_bridge -> memory.bridge` · roundtrip=OK · status=PASS
 
   <details>
   <summary>Sub capotă — Circuit <code>syntax</code>, planificare, rescriere și proveniență fapte (Turn 4)</summary>
@@ -159,7 +159,7 @@
 
   **3. Fapte ancorate (`solve.finding` + sursa din `sop-knowledge-worlds` / memorie):**
   - `serendipity` (ice) [k.words/shards/ic]: "ice is a water frozen in the solid state"
-  - `serendipity` (ice) [k.attributes/shards/things-nature]: "ice is a material"
+  - `serendipity` (ice) [k.kinds/shards/kind]: "ice is a material"
   - `memory_bridge` (comet) [k.space/shards/kinds]: "comets in space are actually lumps of ice and dust that grow a bright tail near the Sun"
   </details>
 
@@ -169,10 +169,10 @@
 
 - **Turn 1 — User:** Why is Mars red?
   - **Bot:** On Mars, its soil is full of iron that has rusted. Speaking of that, Mars has no rings.
-  - *Trace:* 9 valuri (12.4 ms sinteză, 191.0 ms spaCy) · pași: `1:utility.solve[done] → 2:solve.abduce[done] → 3:explore.serendipity[done]` · **replan:** `enrich_dry_answer -> explore.serendipity` · roundtrip=OK · status=PASS
+  - *Trace:* 9 valuri (3.2 ms sinteză, 55.1 ms spaCy) · pași: `1:utility.solve[done] → 2:solve.abduce[done] → 3:explore.serendipity[done]` · **replan:** `enrich_dry_answer -> explore.serendipity` · roundtrip=OK · status=PASS
 - **Turn 2 — User:** Tell me about Venus.
   - **Bot:** On Venus, thick clouds of acid cover it and reflect the sunlight. Venus is the second nearest planet to the sun; it is peculiar in that its rotation is slow and retrograde (in the opposite sense of the Earth and all other planets except Uranus); it is visible from Earth as an early `morning star' or an `evening star'. A single day on Venus lasts about 5,830 hours (roughly 243 Earth days) — longer than its 225-day year. Makes you wonder what else connects to Venus, doesn't it?
-  - *Trace:* 7 valuri (2.1 ms sinteză, 114.2 ms spaCy) · pași: `1:utility.solve[done] → 3:query.solve[done]` · roundtrip=OK · status=PASS
+  - *Trace:* 7 valuri (2.6 ms sinteză, 163.4 ms spaCy) · pași: `1:utility.solve[done] → 3:query.solve[done]` · roundtrip=OK · status=PASS
 
   <details>
   <summary>Sub capotă — Circuit <code>syntax</code>, planificare, rescriere și proveniență fapte (Turn 2)</summary>
@@ -202,10 +202,10 @@
 
 - **Turn 3 — User:** How does Jupiter compare to Earth?
   - **Bot:** Jupiter is wider than Earth (roughly 11.0x): 140,000 km across vs. 12,700. Fun detail: Jupiter is a Jovian planet. Would you like to dig deeper into Earth?
-  - *Trace:* 9 valuri (3.7 ms sinteză, 149.1 ms spaCy) · pași: `1:utility.solve[done] → 2:solve.compare[done] → 3:explore.serendipity[done]` · **replan:** `enrich_dry_answer -> explore.serendipity` · roundtrip=OK · status=PASS
+  - *Trace:* 9 valuri (2.0 ms sinteză, 135.4 ms spaCy) · pași: `1:utility.solve[done] → 2:solve.compare[done] → 3:explore.serendipity[done]` · **replan:** `enrich_dry_answer -> explore.serendipity` · roundtrip=OK · status=PASS
 - **Turn 4 — User:** What if Earth had rings like Saturn?
   - **Bot:** Normally Earth has no rings and just 1 moon, unlike Saturn (which has rings and about 270 moons). In that what-if scenario, Earth would have a bright ring system circling its equator like Saturn, changing how sunlight illuminates its sky.
-  - *Trace:* 7 valuri (3.2 ms sinteză, 74.7 ms spaCy) · pași: `1:utility.solve[done] → 2:solve.hypothetical[done]` · roundtrip=OK · status=PASS
+  - *Trace:* 7 valuri (6.4 ms sinteză, 117.4 ms spaCy) · pași: `1:utility.solve[done] → 2:solve.hypothetical[done]` · roundtrip=OK · status=PASS
 
   <details>
   <summary>Sub capotă — Circuit <code>syntax</code>, planificare, rescriere și proveniență fapte (Turn 4)</summary>
@@ -242,7 +242,7 @@
 
 - **Turn 1 — User:** I've been drinking way too much coffee today.
   - **Bot:** Fun detail: Coffee is used for drinking. One surprising thing here is that Coffee is a beverage consisting of an infusion of ground coffee beans. Would you like to dig deeper into Coffee?
-  - *Trace:* 8 valuri (12.4 ms sinteză, 180.3 ms spaCy) · pași: `1:utility.solve[done] → 2:explore.serendipity[done] → 3:solve.open_chat[done]` · roundtrip=OK · status=PASS
+  - *Trace:* 8 valuri (10.0 ms sinteză, 178.1 ms spaCy) · pași: `1:utility.solve[done] → 2:explore.serendipity[done] → 3:solve.open_chat[done]` · roundtrip=OK · status=PASS
 
   <details>
   <summary>Sub capotă — Circuit <code>syntax</code>, planificare, rescriere și proveniență fapte (Turn 1)</summary>
@@ -271,10 +271,10 @@
 
 - **Turn 2 — User:** Honestly I just need a break somewhere in Europe with neighbours to explore.
   - **Bot:** One surprising thing here is that Greece has a sea coastline. Fun detail: Europe is a continent. Makes you wonder what else connects to Europe, doesn't it?
-  - *Trace:* 8 valuri (10.9 ms sinteză, 184.1 ms spaCy) · pași: `1:utility.solve[done] → 2:explore.serendipity[done] → 3:solve.open_chat[done]` · roundtrip=OK · status=PASS
+  - *Trace:* 8 valuri (9.1 ms sinteză, 112.7 ms spaCy) · pași: `1:utility.solve[done] → 2:explore.serendipity[done] → 3:solve.open_chat[done]` · roundtrip=OK · status=PASS
 - **Turn 3 — User:** Playing a few minor chords on my guitar always helps me unwind.
   - **Bot:** A minor shares the exact same notes as C major and naturally pairs chords like Am, Bdim, C, Dm. Fun detail: Am is a minor chord. Curious if you'd like to explore guitar next?
-  - *Trace:* 8 valuri (17.5 ms sinteză, 182.5 ms spaCy) · pași: `1:utility.solve[done] → 2:explore.serendipity[done] → 3:solve.open_chat[done]` · roundtrip=OK · status=PASS
+  - *Trace:* 8 valuri (16.2 ms sinteză, 168.3 ms spaCy) · pași: `1:utility.solve[done] → 2:explore.serendipity[done] → 3:solve.open_chat[done]` · roundtrip=OK · status=PASS
 
   <details>
   <summary>Sub capotă — Circuit <code>syntax</code>, planificare, rescriere și proveniență fapte (Turn 3)</summary>
@@ -314,10 +314,10 @@
 
 - **Turn 1 — User:** Which countries border Romania?
   - **Bot:** Romania borders Bulgaria, Hungary, Moldova, Serbia and Ukraine. One surprising thing here is that Romania is a republic in southeastern Europe with a short coastline on the Black Sea.
-  - *Trace:* 9 valuri (10.0 ms sinteză, 179.1 ms spaCy) · pași: `1:utility.solve[done] → 3:query.solve[done] → 3:explore.serendipity[done]` · **replan:** `enrich_dry_answer -> explore.serendipity` · roundtrip=OK · status=PASS
+  - *Trace:* 9 valuri (4.3 ms sinteză, 138.8 ms spaCy) · pași: `1:utility.solve[done] → 3:query.solve[done] → 3:explore.serendipity[done]` · **replan:** `enrich_dry_answer -> explore.serendipity` · roundtrip=OK · status=PASS
 - **Turn 2 — User:** Which of those neighbours are landlocked?
   - **Bot:** Among Romania's neighbours, Hungary, Moldova and Serbia are landlocked (while Bulgaria and Ukraine open onto the sea). Fun detail: the capital of Romania is Bucharest.
-  - *Trace:* 9 valuri (5.1 ms sinteză, 87.0 ms spaCy) · pași: `1:utility.solve[done] → 3:query.solve[done] → 3:explore.serendipity[done]` · **replan:** `enrich_dry_answer -> explore.serendipity` · roundtrip=OK · status=PASS
+  - *Trace:* 9 valuri (3.7 ms sinteză, 63.2 ms spaCy) · pași: `1:utility.solve[done] → 3:query.solve[done] → 3:explore.serendipity[done]` · **replan:** `enrich_dry_answer -> explore.serendipity` · roundtrip=OK · status=PASS
 
   <details>
   <summary>Sub capotă — Circuit <code>syntax</code>, planificare, rescriere și proveniență fapte (Turn 2)</summary>
@@ -349,23 +349,23 @@
 
 - **Turn 3 — User:** How does Romania compare to Japan?
   - **Bot:** Japan is more populous than Romania (roughly 6.5x): 126,264,931 people vs. 19,356,544; Japan is larger by area than Romania: 377,930 km² vs. 238,391. What makes this especially interesting is that the official language of Japan is Japanese.
-  - *Trace:* 9 valuri (2.9 ms sinteză, 173.2 ms spaCy) · pași: `1:utility.solve[done] → 2:solve.compare[done] → 3:explore.serendipity[done]` · **replan:** `enrich_dry_answer -> explore.serendipity` · roundtrip=OK · status=PASS
+  - *Trace:* 9 valuri (3.2 ms sinteză, 156.0 ms spaCy) · pași: `1:utility.solve[done] → 2:solve.compare[done] → 3:explore.serendipity[done]` · **replan:** `enrich_dry_answer -> explore.serendipity` · roundtrip=OK · status=PASS
 
 ### D5 — Sinteză Simbolică (Rezumare) & Compunere Logică pe Memorie
 *Obiectiv:* Parcurge animale nocturne și concepte de lumină, apoi cere rezumarea conversației (transform.summarize) și o compunere logică structurată (transform.compose).
 
 - **Turn 1 — User:** Hi, I enjoy studying stars and music.
-  - **Bot:** Hi! Great to chat with you. Yes, all stars are stars (a common misconception is "No, not all stars are stars"). One surprising thing here is that C is a degree. Makes you wonder what else connects to music, doesn't it?
-  - *Trace:* 8 valuri (3.4 ms sinteză, 165.3 ms spaCy) · pași: `1:utility.solve[done] → 2:explore.serendipity[done] → 3:solve.open_chat[done]` · roundtrip=OK · status=PASS
+  - **Bot:** Hi! Great to chat with you. Yes, all stars are stars (a common misconception is "No, not all stars are stars"). One surprising thing here is that guitar is commonly used by musician. Makes you wonder what else connects to music, doesn't it?
+  - *Trace:* 8 valuri (5.6 ms sinteză, 171.0 ms spaCy) · pași: `1:utility.solve[done] → 2:explore.serendipity[done] → 3:solve.open_chat[done]` · roundtrip=OK · status=PASS
 - **Turn 2 — User:** What is a firefly?
   - **Bot:** Firefly is a tropical American click beetle having bright luminous spots. A baby firefly is called a larva. Fireflies produce cold light in their abdomens to signal in the dark.
-  - *Trace:* 7 valuri (1.8 ms sinteză, 73.3 ms spaCy) · pași: `1:utility.solve[done] → 3:query.solve[done]` · roundtrip=OK · status=PASS
+  - *Trace:* 7 valuri (1.7 ms sinteză, 74.7 ms spaCy) · pași: `1:utility.solve[done] → 3:query.solve[done]` · roundtrip=OK · status=PASS
 - **Turn 3 — User:** What do owls eat?
   - **Bot:** Owl eats mice and insects. One surprising thing here is that a baby owl is called a owlet.
-  - *Trace:* 9 valuri (4.2 ms sinteză, 173.7 ms spaCy) · pași: `1:utility.solve[done] → 3:query.solve[done] → 3:explore.serendipity[done]` · **replan:** `enrich_dry_answer -> explore.serendipity` · roundtrip=OK · status=PASS
+  - *Trace:* 9 valuri (3.7 ms sinteză, 142.8 ms spaCy) · pași: `1:utility.solve[done] → 3:query.solve[done] → 3:explore.serendipity[done]` · **replan:** `enrich_dry_answer -> explore.serendipity` · roundtrip=OK · status=PASS
 - **Turn 4 — User:** Can you summarize what we have talked about so far?
-  - **Bot:** We explored star, music, firefly, owl — key takeaways so far: C is a degree; fireflies produce cold light in their abdomens to signal in the dark; firefly is a tropical American click beetle having bright luminous spots.
-  - *Trace:* 7 valuri (4.5 ms sinteză, 170.0 ms spaCy) · pași: `1:utility.solve[done] → 2:transform.summarize[done]` · roundtrip=OK · status=PASS
+  - **Bot:** We explored star, music, firefly, owl — key takeaways so far: guitar is commonly used by musician; fireflies produce cold light in their abdomens to signal in the dark; firefly is a tropical American click beetle having bright luminous spots.
+  - *Trace:* 7 valuri (4.5 ms sinteză, 174.0 ms spaCy) · pași: `1:utility.solve[done] → 2:transform.summarize[done]` · roundtrip=OK · status=PASS
 
   <details>
   <summary>Sub capotă — Circuit <code>syntax</code>, planificare, rescriere și proveniență fapte (Turn 4)</summary>
@@ -391,12 +391,12 @@
   - Val 7 [`compose` / `g_compose` → `compose_discourse_circuit`]: `discourse.compose_and_realize` (realized 1 discourse moves)
 
   **3. Fapte ancorate (`solve.finding` + sursa din `sop-knowledge-worlds` / memorie):**
-  - `summary` (star) [session.history]: "we explored star, music, firefly, owl — key takeaways so far: C is a degree; fireflies produce cold light in their abdomens to signal in the dark; firefly is a tropical American click beetle having bright luminous spots"
+  - `summary` (star) [session.history]: "we explored star, music, firefly, owl — key takeaways so far: guitar is commonly used by musician; fireflies produce cold light in their abdomens to signal in the dark; firefly is a tropical American click beetle having bright luminous spots"
   </details>
 
 - **Turn 5 — User:** Compose a short reflection connecting those ideas.
   - **Bot:** Looking across star, music, firefly, owl, a clear pattern emerges around how things adapt to darkness and signal across space. On one hand, fireflies produce cold light in their abdomens to signal in the dark; on the other, yes, all stars are stars (a common misconception is "No, not all stars are stars"). Put together, each one solves the same challenge differently: finding structure where visibility is low.
-  - *Trace:* 7 valuri (6.7 ms sinteză, 187.1 ms spaCy) · pași: `1:utility.solve[done] → 2:transform.compose[done]` · roundtrip=OK · status=PASS
+  - *Trace:* 7 valuri (1.4 ms sinteză, 102.1 ms spaCy) · pași: `1:utility.solve[done] → 2:transform.compose[done]` · roundtrip=OK · status=PASS
 
   <details>
   <summary>Sub capotă — Circuit <code>syntax</code>, planificare, rescriere și proveniență fapte (Turn 5)</summary>
@@ -429,7 +429,7 @@
 
 - **Turn 1 — User:** What do zorgblats eat on Mars?
   - **Bot:** I don't have any verified knowledge about "zorgblats" in my circuits. To be honest, my knowledge circuits don't record what Mars eats. On Mars, its soil is full of iron that has rusted.
-  - *Trace:* 8 valuri (3.0 ms sinteză, 122.2 ms spaCy) · pași: `1:utility.solve[done] → 3:query.solve[done] → 3:solve.honest_unknown[done]` · **replan:** `unknown_entity -> solve.honest_unknown` · roundtrip=OK · status=PASS
+  - *Trace:* 8 valuri (3.5 ms sinteză, 149.3 ms spaCy) · pași: `1:utility.solve[done] → 3:query.solve[done] → 3:solve.honest_unknown[done]` · **replan:** `unknown_entity -> solve.honest_unknown` · roundtrip=OK · status=PASS
 
   <details>
   <summary>Sub capotă — Circuit <code>syntax</code>, planificare, rescriere și proveniență fapte (Turn 1)</summary>
@@ -460,8 +460,8 @@
   </details>
 
 - **Turn 2 — User:** What is the melting point of a guitar?
-  - **Bot:** To be honest, my knowledge circuits don't record the melting point of guitar. Speaking of that, guitar has fingerboard, bridge, peg and sounding board. What makes this especially interesting is that guitar is in the expensive price range. Curious if you'd like to explore guitar next?
-  - *Trace:* 9 valuri (4.9 ms sinteză, 82.6 ms spaCy) · pași: `1:utility.solve[done] → 3:query.solve[done] → 3:explore.serendipity[done]` · **replan:** `missing_attribute_pivot -> explore.serendipity` · roundtrip=OK · status=PASS
+  - **Bot:** To be honest, my knowledge circuits don't record the melting point of guitar. Speaking of that, guitar has fingerboard, bridge, peg and sounding board. What makes this especially interesting is that guitar has a medium weight. Curious if you'd like to explore guitar next?
+  - *Trace:* 9 valuri (1.4 ms sinteză, 112.7 ms spaCy) · pași: `1:utility.solve[done] → 3:query.solve[done] → 3:explore.serendipity[done]` · **replan:** `missing_attribute_pivot -> explore.serendipity` · roundtrip=OK · status=PASS
 
   <details>
   <summary>Sub capotă — Circuit <code>syntax</code>, planificare, rescriere și proveniență fapte (Turn 2)</summary>
@@ -489,7 +489,7 @@
   **3. Fapte ancorate (`solve.finding` + sursa din `sop-knowledge-worlds` / memorie):**
   - `missing_attribute` (guitar) [none]: "my knowledge circuits don't record the melting point of guitar"
   - `serendipity` (guitar) [k.parts/shards/g]: "guitar has fingerboard, bridge, peg and sounding board"
-  - `serendipity` (guitar) [k.attributes/shards/numbers-g-o]: "guitar is in the expensive price range"
+  - `serendipity` (guitar) [k.attributes/shards/numbers-g-o]: "guitar has a medium weight"
   </details>
 
 

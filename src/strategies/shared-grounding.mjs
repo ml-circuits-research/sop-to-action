@@ -327,8 +327,11 @@ export function solvePrimaryFindings(circuit, ctx) {
   const q = circuit.byType('turn.question')[0];
   const qKind = attrFirst(q, 'kind', 'open_remark');
 
-  opUtilitySolve({ circuit, ctx, wave: 3 });
-  const solvedByUtility = circuit.byType('solve.finding').some((f) => attrFirst(f, 'kind') === 'direct_fact');
+  let solvedByUtility = circuit.byType('solve.finding').some((f) => attrFirst(f, 'kind') === 'direct_fact');
+  if (!solvedByUtility) {
+    opUtilitySolve({ circuit, ctx, wave: 3 });
+    solvedByUtility = circuit.byType('solve.finding').some((f) => attrFirst(f, 'kind') === 'direct_fact');
+  }
 
   let queried = false;
   if (!solvedByUtility) {
@@ -343,15 +346,16 @@ export function solvePrimaryFindings(circuit, ctx) {
       queried = true;
     }
 
-    // Fallback to practical / TruthfulQA .sop shards if `why` or `open_remark` still yielded no findings
+    // Fallback to practical / TruthfulQA .sop shards if `why`, `how_works`, `ask_tips`, or `open_remark` yielded no findings
     const hasCoreFinding = circuit.byType('solve.finding').some((f) => !['remembered', 'missing_attribute', 'unknown_entity'].includes(attrFirst(f, 'kind')));
     const hasUnknownEnt = circuit.byType('turn.entity').some((e) => attrFirst(e, 'known') !== 'true' && attrFirst(e, 'proper_unknown') === 'true');
-    if (!hasCoreFinding && !hasUnknownEnt && ['why', 'open_remark', 'ask_prop', 'ask_def'].includes(qKind)) {
+    if (!hasCoreFinding && !hasUnknownEnt && ['why', 'how_works', 'ask_tips', 'open_remark', 'ask_prop', 'ask_def'].includes(qKind)) {
       const kws = extractQueryKeywords(ctx.text, circuit);
-      const qType = qKind === 'why' ? 'why' : (qKind === 'how_works' ? 'how' : 'what');
+      const qType = qKind === 'why' ? 'why' : (qKind === 'how_works' ? 'how' : (qKind === 'ask_tips' ? 'tips' : 'what'));
       const matches = ctx.catalog.matchPracticalQa({ tokens: kws, qType, limit: 1 });
-      if (matches.length) {
-        const m = matches[0];
+      const top = matches[0];
+      if (top && (qKind !== 'open_remark' || top.score >= 0.48)) {
+        const m = top;
         const mythNote = m.myth ? ` (misconception: "${stripDot(m.myth)}")` : '';
         const fullText = `${stripDot(m.answer)}${m.detail ? `. ${stripDot(m.detail)}` : ''}${mythNote}`;
         circuit.addWire(circuit.makeWire(circuit.nextId('sf'), 'solve.finding', {

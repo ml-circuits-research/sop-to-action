@@ -138,7 +138,7 @@ function isPureActionEntity(ent) {
   return ent.types.size === 1 && ent.types.has('k.actions.action');
 }
 
-function resolveEntityCandidate(rawWord, catalog, session, anaphorWords, { isProper = false, forceAnaphor = false } = {}) {
+function resolveEntityCandidate(rawWord, catalog, session, anaphorWords, { isProper = false, forceAnaphor = false, contextTokens = [] } = {}) {
   const lower = String(rawWord ?? '').trim().toLowerCase();
   if (!lower || STOP_WORDS.has(lower) || WH_WORDS.has(lower)) return null;
   const ch0 = lower.charCodeAt(0);
@@ -163,6 +163,33 @@ function resolveEntityCandidate(rawWord, catalog, session, anaphorWords, { isPro
     return null;
   }
 
+  // Contextual Word Sense Disambiguation (WSD) before unguided dictionary lookup
+  const lemma = lemmatizeNoun(lower);
+  const forcedSense = session.qud?.forcedSenses?.[lower] || session.qud?.forcedSenses?.[lemma] || null;
+  const wsd = catalog.disambiguateWord?.(lower, contextTokens, forcedSense);
+  if (wsd) {
+    session.qud = session.qud || {};
+    session.qud.lastPolysemous = {
+      word: wsd.word,
+      chosen: wsd.canonical || rawWord,
+      domain: wsd.domain || null,
+      candidates: wsd.candidates || [],
+    };
+    if (wsd.canonical) {
+      const wsdEnt = catalog.lookup(wsd.canonical);
+      if (wsdEnt) {
+        return {
+          canonical: wsdEnt.displayName,
+          surface: rawWord,
+          known: true,
+          fromFocus: false,
+          properUnknown: false,
+          wsdSense: wsd.canonical,
+        };
+      }
+    }
+  }
+
   catalog.ensureWordLoaded(lower);
   const direct = catalog.lookup(lower);
   if (direct && !isPureActionEntity(direct)) {
@@ -174,7 +201,6 @@ function resolveEntityCandidate(rawWord, catalog, session, anaphorWords, { isPro
       properUnknown: false,
     };
   }
-  const lemma = lemmatizeNoun(lower);
   const lemEnt = catalog.lookup(lemma);
   if (lemEnt && !isPureActionEntity(lemEnt)) {
     return {
@@ -295,11 +321,12 @@ export function opLexBind({ circuit, ctx, wave }) {
     }
   }
 
+  const contextTokens = [...collectCircuitTokens(circuit), ...tokenizePlain(ctx.text)];
   const seenEntities = new Set();
   const seenWordGlosses = new Set();
   const entityOrder = [];
   const registerEntity = (raw, { role = 'topic', isProper = false, forceAnaphor = false } = {}) => {
-    const resolved = resolveEntityCandidate(raw, catalog, session, anaphorWords, { isProper, forceAnaphor });
+    const resolved = resolveEntityCandidate(raw, catalog, session, anaphorWords, { isProper, forceAnaphor, contextTokens });
     if (!resolved) return null;
     const key = resolved.canonical.toLowerCase();
     if (resolved.known) {
@@ -315,31 +342,49 @@ export function opLexBind({ circuit, ctx, wave }) {
     if (!seenEntities.has(key)) {
       seenEntities.add(key);
       entityOrder.push(resolved);
+      const effectiveRole = resolved.wsdSense ? 'primary_target' : role;
       added.push(circuit.makeWire(circuit.nextId('te'), 'turn.entity', {
         name: resolved.canonical,
         surface: resolved.surface,
         known: resolved.known ? 'true' : 'false',
         from_focus: resolved.fromFocus ? 'true' : 'false',
         proper_unknown: (!resolved.known && resolved.properUnknown) ? 'true' : 'false',
-        role,
+        role: effectiveRole,
       }, { name: 'atom', surface: 'string', known: 'boolean', from_focus: 'boolean', proper_unknown: 'boolean', role: 'atom' }));
     }
     return resolved;
   };
 
-  // Pre-scan capitalized multi-word titles directly from raw text (e.g. "World War I", "Library of Alexandria")
+  // Pre-scan multi-word titles directly from raw text (e.g. "World War I", "Library of Alexandria", "blue whale") and mask their component tokens
+  const maskedSpanCounts = new Map();
   const rawWords = String(ctx.text ?? '').replaceAll('?', ' ').replaceAll(',', ' ').replaceAll('.', ' ').split(' ').filter(Boolean);
   for (let i = 0; i < rawWords.length; i++) {
-    if (!isUpperStart(rawWords[i])) continue;
     for (let len = 4; len >= 2; len--) {
       if (i + len > rawWords.length) continue;
-      const cand = rawWords.slice(i, i + len).join(' ');
-      if (catalog.lookup(cand)) {
-        registerEntity(cand, { isProper: true });
-        break;
+      const slice = rawWords.slice(i, i + len);
+      const hasUpper = isUpperStart(slice[0]) || slice.some((w) => isUpperStart(w));
+      const cand = slice.join(' ');
+      if (!hasUpper && slice.every((w) => STOP_WORDS.has(w.toLowerCase()))) continue;
+      const hit = catalog.lookup(cand);
+      if (hit && (!hit.types.has('k.words.sense') || hasUpper)) {
+        const res = registerEntity(cand, { isProper: hasUpper });
+        if (res?.known) {
+          for (const tok of slice.map((w) => w.toLowerCase())) {
+            maskedSpanCounts.set(tok, (maskedSpanCounts.get(tok) || 0) + 1);
+          }
+          i += len - 1;
+          break;
+        }
       }
     }
   }
+  const consumeMasked = (tok) => {
+    const k = String(tok ?? '').toLowerCase();
+    const cur = maskedSpanCounts.get(k) || 0;
+    if (cur <= 0) return false;
+    maskedSpanCounts.set(k, cur - 1);
+    return true;
+  };
 
   for (const n of nominals) {
     const head = cleanWord(attrFirst(n, 'head', ''));
@@ -348,7 +393,7 @@ export function opLexBind({ circuit, ctx, wave }) {
     const depsLower = deps.map((d) => d.toLowerCase());
     const nonStopDeps = deps.filter((d) => !STOP_WORDS.has(d.toLowerCase()) && !WH_WORDS.has(d.toLowerCase()));
 
-    if (depsLower.some((d) => anaphorWords.has(d)) && NON_ENTITY_NOUNS.has(lemmatizeNoun(head))) {
+    if (depsLower.some((d) => anaphorWords.has(d)) && (NON_ENTITY_NOUNS.has(lemmatizeNoun(head)) || cueEntitySkipWords.has(head.toLowerCase()))) {
       registerEntity(head, { forceAnaphor: true });
       continue;
     }
@@ -369,6 +414,7 @@ export function opLexBind({ circuit, ctx, wave }) {
         matchedPhrase = true;
       } else {
         for (const dep of nonStopDeps) {
+          if (consumeMasked(dep)) continue;
           if (catalog.lookup(dep) || catalog.lookup(lemmatizeNoun(dep))) {
             registerEntity(dep, { isProper: isUpperStart(dep) });
           }
@@ -376,6 +422,7 @@ export function opLexBind({ circuit, ctx, wave }) {
       }
     }
     if (!matchedPhrase) {
+      if (consumeMasked(head)) continue;
       registerEntity(head, { isProper: isUpperStart(head) || (head.length >= 4 && !STOP_WORDS.has(head.toLowerCase())) });
     }
   }

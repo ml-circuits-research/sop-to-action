@@ -126,12 +126,13 @@ test('Independent proof-checker accepts grounded Horn derivations and rejects mi
   assert.equal(broken.reports[0].status, 'REJECTED');
 });
 
-test('Culture & kernel closed SOP schemas validate all new .sop worlds cleanly', () => {
+test('Culture, kernel, and WSD closed SOP schemas validate all new .sop worlds cleanly', () => {
   const v = new SchemaValidator([
     p('schemas/w.s2a.culture.schema.sop'),
     p('schemas/w.s2a.kernel.schema.sop'),
+    p('schemas/w.s2a.wsd.schema.sop'),
   ]);
-  for (const wf of ['worlds/beam-refinements.sop', 'worlds/horn-rules.sop']) {
+  for (const wf of ['worlds/beam-refinements.sop', 'worlds/horn-rules.sop', 'worlds/wsd-senses.sop']) {
     const res = v.validate(parseSop(readFileSync(p(wf), 'utf8')), { strictUnknownTypes: true });
     assert.equal(res.ok, true, `${wf}: ${JSON.stringify(res.violations)}`);
   }
@@ -140,7 +141,7 @@ test('Culture & kernel closed SOP schemas validate all new .sop worlds cleanly',
   assert.equal(cRes.ok, true, JSON.stringify(cRes.violations));
 });
 
-test('All 4 host-configured symbolic strategies share NLU & pure .sop KB cleanly and emit valid circuits', async () => {
+test('All 5 host-configured symbolic strategies share NLU & pure .sop KB cleanly and emit valid circuits', async () => {
   const reader = await createNluReader({ strategy: 'spacy' });
   try {
     for (const st of AVAILABLE_STRATEGIES) {
@@ -186,8 +187,9 @@ test('Live setStrategy aliases, compareTurn, and demo-chat CLI strategy shortcut
     assert.equal(sess.session.userName, 'Mara');
 
     assert.equal(synth.setStrategy('3'), 'horn-regression');
+    assert.equal(synth.setStrategy('episodic'), 'episodic-qud');
     const cmp = await synth.compareTurn('Who invented the printing press?', { sessionSnapshot: sess.getMemory() });
-    assert.equal(cmp.results.length, 4);
+    assert.equal(cmp.results.length, 5);
     for (const r of cmp.results) {
       assert.equal(r.valid, true);
       assert.match(r.reply, /Gutenberg/i);
@@ -200,7 +202,7 @@ test('Live setStrategy aliases, compareTurn, and demo-chat CLI strategy shortcut
     process.execPath,
     [p('demo-chat/cli.mjs')],
     {
-      input: '/st\n/dt\n/st\n/beam\n/horn\n/4\n/compare Who invented the printing press?\n/quit\n',
+      input: '/st\n/dt\n/st\n/beam\n/horn\n/4\n/episodic\n/compare Who invented the printing press?\n/quit\n',
       encoding: 'utf8',
     },
   );
@@ -208,7 +210,8 @@ test('Live setStrategy aliases, compareTurn, and demo-chat CLI strategy shortcut
   assert.match(cliOut, /Strategy switched to: beam-kernel/);
   assert.match(cliOut, /Strategy switched to: horn-regression/);
   assert.match(cliOut, /Strategy switched to: guided-synthesis/);
-  assert.match(cliOut, /Compare 4 strategies on: "Who invented the printing press\?"/);
+  assert.match(cliOut, /Strategy switched to: episodic-qud/);
+  assert.match(cliOut, /Compare 5 strategies on: "Who invented the printing press\?"/);
 });
 
 test('Default synthesizer uses guided-synthesis and solves real-chat practical, mechanism, math, unit, and TruthfulQA prompts', async () => {

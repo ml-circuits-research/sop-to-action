@@ -4,9 +4,55 @@ import { fileURLToPath } from 'node:url';
 const TRF_PYTHON = '/home/salboaie/models/sop-nlu-trf/python-trf-one';
 const TRF_MODEL = '/home/salboaie/models/sop-nlu-trf/venv/lib/python3.12/site-packages/en_core_web_trf/en_core_web_trf-3.8.0';
 
+const ABBREVS = new Set(['dr.', 'mr.', 'ms.', 'mrs.', 'prof.', 'st.', 'jr.', 'sr.', 'inc.', 'vs.', 'u.s.', 'e.g.', 'i.e.', 'etc.']);
+
+function isDigitChar(ch) {
+  const c = ch ? ch.charCodeAt(0) : 0;
+  return c >= 48 && c <= 57;
+}
+
+/**
+ * Pure character-loop multi-sentence splitter (zero regexes) preserving decimals (1.10)
+ * and common abbreviations (Dr., Mr., U.S., Inc.) for dynamic paragraph/discourse parsing.
+ */
+export function splitSentencesClean(text) {
+  const s = String(text ?? '').trim();
+  if (!s) return [];
+  const out = [];
+  let start = 0;
+
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (ch === '\n') {
+      const piece = s.slice(start, i).trim();
+      if (piece) out.push(piece);
+      start = i + 1;
+      continue;
+    }
+    if (ch === '.' || ch === '!' || ch === '?' || ch === ';') {
+      if (ch === '.' && isDigitChar(s[i - 1]) && isDigitChar(s[i + 1])) continue;
+      if (ch === '.') {
+        let j = i - 1;
+        while (j >= start && s[j] !== ' ' && s[j] !== '\t') j--;
+        const lastWord = s.slice(j + 1, i + 1).toLowerCase();
+        if (ABBREVS.has(lastWord)) continue;
+      }
+      const nextCh = s[i + 1];
+      if (!nextCh || nextCh === ' ' || nextCh === '\n' || nextCh === '\t' || ch === ';') {
+        const piece = s.slice(start, i + 1).trim();
+        if (piece) out.push(piece);
+        start = i + 1;
+      }
+    }
+  }
+  const tail = s.slice(start).trim();
+  if (tail) out.push(tail);
+  return out;
+}
+
 /**
  * Adapter around soplang-nlu (`spacy` default at 86.8% Official GOAL, or `hmm-rules` fallback).
- * Also exposes `validateSyntax` for round-trip checks of generated bot replies.
+ * Also exposes `parseDiscourse` for multi-sentence reading comprehension and `validateSyntax` for round-trip checks.
  */
 export async function createNluReader({ strategy = 'spacy' } = {}) {
   const nluPkg = await import(fileURLToPath(new URL('../../../soplang-nlu/lib/index.mjs', import.meta.url)));
@@ -49,6 +95,23 @@ export async function createNluReader({ strategy = 'spacy' } = {}) {
         error: res.error || null,
         ms,
       };
+    },
+    async parseDiscourse(text, firstParse = null) {
+      const sents = splitSentencesClean(text);
+      if (sents.length <= 1) {
+        const single = firstParse || await this.parse(text);
+        return {
+          sentences: [{ text: sents[0] || String(text ?? '').trim(), ...single }],
+          ms: single.ms,
+        };
+      }
+      const t0 = performance.now();
+      const parsed = [];
+      for (const sText of sents) {
+        const res = await this.parse(sText);
+        parsed.push({ text: sText, ...res });
+      }
+      return { sentences: parsed, ms: performance.now() - t0 };
     },
     validateSyntax(text, sop) {
       return nluPkg.validateSyntax(text, sop);

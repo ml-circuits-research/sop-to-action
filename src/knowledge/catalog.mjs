@@ -46,6 +46,7 @@ const ALLOWED_WORLD_PREFIXES = [
   'k.shapes/',
   'k.feelings/',
   'k.actions/',
+  'k.kinds/',
   'k.words/',
   'culture/',
   'practical/',
@@ -71,10 +72,12 @@ const K_WORDS_DEFINITION_KEYS = new Set(['gloss', 'is_a', 'instance_of', 'part_o
 
 function typeSalience(type) {
   if (type === 'k.geo.country' || type === 'k.space.body') return 100;
+  if (type === 'k.wsd.sense') return 96;
   if (type === 'k.culture.item' || type === 'k.geo.continent') return 95;
   if (type === 'k.animals.animal') return 90;
   if (type === 'k.food.food' || type === 'k.music.key' || type === 'k.music.chord') return 85;
   if (type === 'k.commonsense.thing' || type === 'k.attributes.thing' || type === 'k.parts.whole') return 75;
+  if (type === 'k.kinds.parent') return 65;
   if (type === 'k.words.sense') return 60;
   if (type === 'k.geo.city') return 50;
   if (type === 'k.geo.river' || type === 'k.geo.mountain' || type === 'k.geo.lake' || type === 'k.geo.desert') return 40;
@@ -137,6 +140,7 @@ export class KnowledgeCatalog {
     this.bridgeInsights = [];
     this.practicalQas = [];
     this.practicalByKw = new Map();
+    this.wsdByWord = new Map();
 
     this._bootstrapFromStore();
   }
@@ -373,9 +377,100 @@ export class KnowledgeCatalog {
       this.bridgeAssocs.push(w);
     } else if (w.type === 'bridge.insight') {
       this.bridgeInsights.push(w);
+    } else if (w.type === 'k.wsd.sense') {
+      this._ingestWsdWire(w, shardLabel);
     } else if (!w.type.startsWith('core.') && !w.type.startsWith('dt.') && !w.type.startsWith('w.chat.')) {
       this._ingestFactWire(w, shardLabel);
     }
+  }
+
+  _ingestWsdWire(w, shardLabel) {
+    const word = attrFirst(w, 'word', '').trim().toLowerCase();
+    const canonical = attrFirst(w, 'canonical', '').trim();
+    const domain = attrFirst(w, 'domain', '').trim().toLowerCase();
+    const summary = attrFirst(w, 'summary', '').trim();
+    const detailFact = attrFirst(w, 'detail_fact', '').trim();
+    const cues = new Set(attrValues(w, 'cue').map((c) => c.trim().toLowerCase()).filter(Boolean));
+    if (!word || !canonical) return;
+
+    if (!this.wsdByWord.has(word)) this.wsdByWord.set(word, []);
+    const list = this.wsdByWord.get(word);
+    if (!list.some((x) => x.canonical === canonical)) {
+      list.push({ word, canonical, domain, cues, summary, detailFact, shardId: shardLabel, wireId: w.id });
+    }
+
+    const cKey = canonical.toLowerCase();
+    let ent = this.entities.get(cKey);
+    if (!ent) {
+      ent = {
+        key: cKey,
+        displayName: canonical,
+        types: new Set(['k.wsd.sense']),
+        attrs: new Map(),
+        shards: new Set([shardLabel]),
+        maxSalience: 96,
+        cultureDomain: domain,
+      };
+      this.entities.set(cKey, ent);
+    } else {
+      ent.types.add('k.wsd.sense');
+      ent.shards.add(shardLabel);
+    }
+    const pushAttr = (k, val) => {
+      if (!val) return;
+      if (!ent.attrs.has(k)) ent.attrs.set(k, []);
+      const b = ent.attrs.get(k);
+      if (!b.some((x) => x.val === val)) b.push({ val, shard: shardLabel, wireId: w.id, type: 'k.wsd.sense' });
+    };
+    if (summary && !ent.attrs.has('summary')) pushAttr('summary', summary);
+    if (summary && !ent.attrs.has('lead_fact')) pushAttr('lead_fact', `${canonical} is a ${summary}`);
+    if (detailFact && !ent.attrs.has('detail_fact')) pushAttr('detail_fact', detailFact);
+  }
+
+  getWsdCandidates(rawWord) {
+    const k = String(rawWord ?? '').trim().toLowerCase();
+    return this.wsdByWord.get(k) || this.wsdByWord.get(lemmatizeNoun(k)) || [];
+  }
+
+  disambiguateWord(rawWord, contextTokens = [], forcedSenseOrCue = null) {
+    const senses = this.getWsdCandidates(rawWord);
+    if (!senses.length) return null;
+
+    if (forcedSenseOrCue) {
+      const fLow = String(forcedSenseOrCue).trim().toLowerCase();
+      const matched = senses.find((s) =>
+        s.canonical.toLowerCase() === fLow
+        || s.domain === fLow
+        || s.cues.has(fLow)
+        || s.canonical.toLowerCase().includes(fLow));
+      if (matched) {
+        return { word: matched.word, canonical: matched.canonical, domain: matched.domain, hits: 10, ambiguous: false, forced: true };
+      }
+    }
+
+    const ctxSet = new Set();
+    for (const t of contextTokens) {
+      const low = String(t ?? '').trim().toLowerCase();
+      if (!low) continue;
+      ctxSet.add(low);
+      ctxSet.add(lemmatizeNoun(low));
+      ctxSet.add(lemmatizeVerbFromNoun(low));
+    }
+
+    const ranked = senses.map((s) => {
+      let hits = 0;
+      for (const tok of ctxSet) {
+        if (s.cues.has(tok)) hits += 1;
+      }
+      return { sense: s, hits };
+    }).sort((a, b) => b.hits - a.hits);
+
+    const best = ranked[0];
+    const second = ranked[1];
+    if (best && best.hits >= 1 && (!second || best.hits > second.hits)) {
+      return { word: best.sense.word, canonical: best.sense.canonical, domain: best.sense.domain, hits: best.hits, ambiguous: false };
+    }
+    return { word: senses[0].word, canonical: null, domain: null, hits: 0, ambiguous: true, candidates: senses.map((s) => s.canonical) };
   }
 
   loadSopFile(filePath, shardLabel = filePath) {
@@ -472,6 +567,25 @@ export class KnowledgeCatalog {
   _ingestFactWire(w, shardLabel) {
     if (!w) return;
     this.rawWires.push({ wire: w, shard: shardLabel });
+    if (w.type === 'k.kinds.parent') {
+      const name = attrFirst(w, 'name', '').trim();
+      const parentVal = attrFirst(w, 'is_a', '').trim();
+      const dim = attrFirst(w, 'dimension', 'kind');
+      if (!name || !parentVal || !['kind', 'diet', 'origin'].includes(dim)) return;
+      const key = name.toLowerCase();
+      let ent = this.entities.get(key);
+      if (!ent) {
+        ent = { key, displayName: name, types: new Set(), attrs: new Map(), shards: new Set(), maxSalience: 65, cultureDomain: '' };
+        this.entities.set(key, ent);
+      }
+      ent.types.add(w.type);
+      ent.shards.add(shardLabel);
+      const attrName = dim === 'diet' ? 'diet' : 'is_a';
+      if (!ent.attrs.has(attrName)) ent.attrs.set(attrName, []);
+      const b = ent.attrs.get(attrName);
+      if (!b.some((x) => x.val === parentVal)) b.push({ val: parentVal, shard: shardLabel, wireId: w.id, type: w.type });
+      return;
+    }
     const isWordSense = w.type === 'k.words.sense';
     if (isWordSense && (attrFirst(w, 'pos') !== 'noun' || attrFirst(w, 'n') !== '1')) return;
 

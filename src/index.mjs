@@ -5,11 +5,13 @@ import { createRng } from './core/rng.mjs';
 import { SchemaValidator } from './core/schema-validator.mjs';
 import { attrFirst } from './core/sop.mjs';
 import { KnowledgeCatalog } from './knowledge/catalog.mjs';
-import { createNluReader } from './nlu/reader.mjs';
+import { createNluReader, splitSentencesClean } from './nlu/reader.mjs';
 import { DiscourseRealizer } from './realize/realizer.mjs';
+import { updateQudFromReply } from './rewriters/episodic-qud.mjs';
 import { createRewriterRegistry } from './rewriters/index.mjs';
 import { BeamKernelStrategy } from './strategies/beam-kernel.mjs';
 import { DecisionTableEngine } from './strategies/decision-table.mjs';
+import { EpisodicQudStrategy } from './strategies/episodic-qud.mjs';
 import { GuidedSynthesisStrategy } from './strategies/guided-synthesis.mjs';
 import { HornRegressionStrategy } from './strategies/horn-regression.mjs';
 
@@ -17,7 +19,7 @@ const WORLD_FILE = (name) => fileURLToPath(new URL(`../worlds/${name}`, import.m
 const SCHEMA_FILE = (name) => fileURLToPath(new URL(`../schemas/${name}`, import.meta.url));
 const SYNTAX_SCHEMA_FILE = fileURLToPath(new URL('../../soplang-nlu/schemas/syntax/schema.sop', import.meta.url));
 
-export const AVAILABLE_STRATEGIES = ['decision-table', 'beam-kernel', 'horn-regression', 'guided-synthesis'];
+export const AVAILABLE_STRATEGIES = ['decision-table', 'beam-kernel', 'horn-regression', 'guided-synthesis', 'episodic-qud'];
 export const AVAILABLE_STORAGES = ['memory', 'sqlite'];
 
 const STRATEGY_ALIASES = new Map([
@@ -39,13 +41,18 @@ const STRATEGY_ALIASES = new Map([
   ['gs', 'guided-synthesis'],
   ['synth', 'guided-synthesis'],
   ['guided-synthesis', 'guided-synthesis'],
+  ['5', 'episodic-qud'],
+  ['episodic', 'episodic-qud'],
+  ['qud', 'episodic-qud'],
+  ['eq', 'episodic-qud'],
+  ['episodic-qud', 'episodic-qud'],
 ]);
 
 export function resolveStrategyName(input) {
   const key = String(input ?? '').trim().toLowerCase();
   const canonical = STRATEGY_ALIASES.get(key);
   if (!canonical) {
-    throw new Error(`Unknown strategy "${input}". Choose one of: ${AVAILABLE_STRATEGIES.join(', ')} (or 1..4 / dt / beam / horn / guided)`);
+    throw new Error(`Unknown strategy "${input}". Choose one of: ${AVAILABLE_STRATEGIES.join(', ')} (or 1..5 / dt / beam / horn / guided / episodic)`);
   }
   return canonical;
 }
@@ -55,6 +62,7 @@ function createStrategyEngine(strategy) {
   if (strategy === 'beam-kernel') return new BeamKernelStrategy();
   if (strategy === 'horn-regression') return new HornRegressionStrategy();
   if (strategy === 'guided-synthesis') return new GuidedSynthesisStrategy();
+  if (strategy === 'episodic-qud') return new EpisodicQudStrategy();
   throw new Error(`Unknown strategy "${strategy}". Expected one of: ${AVAILABLE_STRATEGIES.join(', ')}`);
 }
 
@@ -81,7 +89,7 @@ export async function createSynthesizer({
     knowledgeDir,
     cultureDir,
     practicalDir,
-    localWorlds: [WORLD_FILE('topics-and-preferences.sop'), WORLD_FILE('lexical-cues.sop')],
+    localWorlds: [WORLD_FILE('topics-and-preferences.sop'), WORLD_FILE('lexical-cues.sop'), WORLD_FILE('wsd-senses.sop')],
   });
   if (externalSop) catalog.loadExternalSopText(externalSop, 'external:init');
 
@@ -103,6 +111,7 @@ export async function createSynthesizer({
     SCHEMA_FILE('w.s2a.casual.schema.sop'),
     SCHEMA_FILE('w.s2a.culture.schema.sop'),
     SCHEMA_FILE('w.s2a.practical.schema.sop'),
+    SCHEMA_FILE('w.s2a.wsd.schema.sop'),
     SCHEMA_FILE('w.s2a.kernel.schema.sop'),
     ...(existsSync(SYNTAX_SCHEMA_FILE) ? [SYNTAX_SCHEMA_FILE] : []),
   ].filter((p) => existsSync(p));
@@ -129,9 +138,27 @@ export async function createSynthesizer({
       const activeName = strategyOverride ? resolveStrategyName(strategyOverride) : currentStrategy;
       const activeEngine = getOrBuildEngine(activeName);
 
-      const nluRes = syntaxSopOverride
-        ? { engine: 'override', text, sop: syntaxSopOverride, valid: true, ms: 0 }
-        : await reader.parse(text);
+      let nluRes;
+      let discourse = null;
+      if (syntaxSopOverride) {
+        nluRes = { engine: 'override', text, sop: syntaxSopOverride, valid: true, ms: 0 };
+      } else {
+        const sents = splitSentencesClean(text);
+        if (sents.length >= 2 && typeof reader.parseDiscourse === 'function') {
+          discourse = await reader.parseDiscourse(text);
+          const validFirst = discourse.sentences.find((x) => x.sop) || discourse.sentences[0];
+          nluRes = {
+            engine: validFirst?.engine || reader.name,
+            text,
+            sop: validFirst?.sop || null,
+            valid: Boolean(validFirst?.sop),
+            error: validFirst?.error || null,
+            ms: discourse.ms,
+          };
+        } else {
+          nluRes = await reader.parse(text);
+        }
+      }
 
       if (!nluRes.sop) {
         return {
@@ -156,11 +183,14 @@ export async function createSynthesizer({
         rng: turnRng,
         realizer,
         rewriters,
+        discourse,
+        nluReader: reader,
       });
 
       if (runRes?.circuit) circuit = runRes.circuit;
       const replyWire = circuit.get('reply1');
       const reply = replyWire ? attrFirst(replyWire, 'text', '') : '';
+      updateQudFromReply(session, reply);
 
       return {
         text,

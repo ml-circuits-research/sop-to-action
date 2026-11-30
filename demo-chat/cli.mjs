@@ -48,12 +48,13 @@ function formatHelp(spellBridge) {
   return [
     'Comenzi CLI:',
     '  /help                     — afișează comenzile disponibile',
-    '  /st | /strategy [nume|1-4]— listează sau schimbă instant strategia (dt, beam, horn, guided)',
-    '  /dt /beam /horn /guided   — scurtături directe (merg și /1 /2 /3 /4)',
-    '  /compare [text]           — compară toate 4 strategiile pe text (sau pe ultima ta replică)',
+    '  /st | /strategy [nume|1-5]— listează sau schimbă instant strategia (dt, beam, horn, guided, episodic)',
+    '  /dt /beam /horn /guided /episodic — scurtături directe (merg și /1 /2 /3 /4 /5, /qud)',
+    '  /compare [text]           — compară toate cele 5 strategii pe text (sau pe ultima ta replică)',
     `  /storage [memory|sqlite]  — afișează sau schimbă strategia de stocare (.sop pur)`,
     '  /nlu [spacy|rvss|hmm-rules]— afișează sau schimbă parserul soplang-nlu',
     `  /spell [strategie]        — afișează/schimbă spellchecker (${spellBridge.availableStrategies().join(', ')})`,
+    '  /facts | /forget          — afișează sau șterge regulile/faptele învățate episodic + corecțiile WSD',
     '  /thinking                 — pornește/oprește linia gri de gândire (💭)',
     '  /trace                    — pornește/oprește trace-ul detaliat (syntax, plan, fapte)',
     '  /circuit                  — afișează ultimul circuit Blackboard SOP Lang v1.1 + schema check',
@@ -90,6 +91,10 @@ function formatThinkingLine(turnRes, spellRes, schemaCheck) {
   parts.push(`understood: ${qDesc}`);
   if (ents.length) parts.push(`focus: ${ents.join(', ')}`);
   if (turnRes.meta?.branch) parts.push(`mode: ${turnRes.meta.branch}`);
+  if (turnRes.meta?.qudMode) parts.push(`qud: ${turnRes.meta.qudMode}`);
+  if (turnRes.meta?.episodicRules || turnRes.meta?.episodicFacts) {
+    parts.push(`episodic: ${turnRes.meta.episodicRules || 0}r/${turnRes.meta.episodicFacts || 0}f`);
+  }
   if (rewrites.length) parts.push(`replan: ${rewrites.join('+')}`);
   if (turnRes.meta?.entailedCount) parts.push(`horn: ${turnRes.meta.entailedCount} proof`);
   parts.push(`src: ${shards.length ? shards.join(', ') : 'session'}`);
@@ -148,10 +153,13 @@ const SHORTCUT_STRATEGIES = new Map([
   ['/beam', 'beam-kernel'],
   ['/horn', 'horn-regression'],
   ['/guided', 'guided-synthesis'],
+  ['/episodic', 'episodic-qud'],
+  ['/qud', 'episodic-qud'],
   ['/1', 'decision-table'],
   ['/2', 'beam-kernel'],
   ['/3', 'horn-regression'],
   ['/4', 'guided-synthesis'],
+  ['/5', 'episodic-qud'],
 ]);
 
 async function handleLine(rawLine) {
@@ -202,7 +210,7 @@ async function handleLine(rawLine) {
         sessionSnapshot: chat.getMemory(),
         compareSeed: currentSeed,
       });
-      console.log(`--- Compare 4 strategies on: "${cmp.text}" ---`);
+      console.log(`--- Compare ${AVAILABLE_STRATEGIES.length} strategies on: "${cmp.text}" ---`);
       for (const r of cmp.results) {
         const mark = r.strategy === synth.strategy ? '*' : ' ';
         console.log(`${mark} [${r.strategy}] (${r.ms.toFixed(1)}ms, schema=${r.valid ? 'ok' : 'err'}): ${r.reply}`);
@@ -262,6 +270,22 @@ async function handleLine(rawLine) {
     }
     if (cmd === '/memory') {
       console.log(JSON.stringify(chat.getMemory(), null, 2));
+      return true;
+    }
+    if (cmd === '/facts') {
+      const mem = chat.getMemory();
+      const ep = mem.episodic || { rules: [], facts: [], derived: [] };
+      const qud = mem.qud || { lastResultSet: [], forcedSenses: {} };
+      console.log(`Episodic rules (${ep.rules?.length || 0}):`, (ep.rules || []).map((r) => r.rawText));
+      console.log(`Episodic facts (${ep.facts?.length || 0}):`, (ep.facts || []).map((f) => f.rawText));
+      console.log(`Derived (${ep.derived?.length || 0}):`, (ep.derived || []).map((d) => `${d.subj} ${d.verb} ${d.obj}`));
+      console.log(`QUD state:`, JSON.stringify(qud));
+      return true;
+    }
+    if (cmd === '/forget') {
+      chat.session.episodic = { facts: [], rules: [], derived: [], entityOrder: [], lastFocus: null };
+      chat.session.qud = { lastResultSet: [], lastPolysemous: null, forcedSenses: {} };
+      console.log('Cleared episodic rules/facts and QUD disambiguation overrides.');
       return true;
     }
     if (cmd === '/table') {
