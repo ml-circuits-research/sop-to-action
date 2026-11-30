@@ -1,0 +1,83 @@
+# Closed SOP Lang v1.1 schema for the sop-to-action Blackboard wires (local to sop-to-action).
+@w.s2a.blackboard core.module name=w.s2a.blackboard version=1 exports=turn.meta exports=turn.entity exports=turn.claim exports=turn.question exports=plan.goal exports=plan.step exports=plan.rewrite exports=solve.finding exports=hypo.state exports=mem.fact exports=mem.said exports=discourse.move exports=chat.reply
+
+@turn.meta core.type of=turn.meta closed=true
+@turn.meta.assimilated core.slot of=turn.meta key=assimilated kind=boolean
+@turn.meta.replan_done core.slot of=turn.meta key=replan_done kind=boolean
+@turn.meta.memory_bridge_checked core.slot of=turn.meta key=memory_bridge_checked kind=boolean
+
+@turn.entity core.type of=turn.entity closed=true
+@turn.entity.name core.slot of=turn.entity key=name required=true present=true kind=atom kind=string
+@turn.entity.surface core.slot of=turn.entity key=surface kind=string
+@turn.entity.known core.slot of=turn.entity key=known kind=boolean
+@turn.entity.from_focus core.slot of=turn.entity key=from_focus kind=boolean
+@turn.entity.proper_unknown core.slot of=turn.entity key=proper_unknown kind=boolean
+@turn.entity.role core.slot of=turn.entity key=role kind=atom
+
+@turn.claim core.type of=turn.claim closed=true
+@turn.claim.kind core.slot of=turn.claim key=kind required=true present=true enum=user_name enum=user_like
+@turn.claim.key core.slot of=turn.claim key=key required=true present=true kind=atom
+@turn.claim.val core.slot of=turn.claim key=val required=true present=true kind=atom kind=string
+@turn.claim.stance core.slot of=turn.claim key=stance kind=atom
+
+@turn.question core.type of=turn.question closed=true
+@turn.question.kind core.slot of=turn.question key=kind required=true present=true kind=atom
+@turn.question.attr core.slot of=turn.question key=attr kind=atom kind=string
+@turn.question.val core.slot of=turn.question key=val kind=atom kind=string kind=boolean
+@turn.question.clause core.slot of=turn.question key=clause kind=ref
+
+@plan.goal core.type of=plan.goal closed=true
+@plan.goal.mode core.slot of=plan.goal key=mode required=true present=true kind=atom
+@plan.goal.status core.slot of=plan.goal key=status required=true present=true enum=solving enum=ready enum=failed
+@plan.goal.steps core.slot of=plan.goal key=steps many=true kind=ref type=plan.step
+
+@plan.step core.type of=plan.step closed=true
+@plan.step.cap core.slot of=plan.step key=cap required=true present=true kind=atom
+@plan.step.order core.slot of=plan.step key=order required=true present=true kind=integer min=1
+@plan.step.status core.slot of=plan.step key=status required=true present=true enum=pending enum=done enum=superseded enum=cancelled enum=failed
+@plan.step.by_rule core.slot of=plan.step key=by_rule kind=atom
+@plan.step.via_rewrite core.slot of=plan.step key=via_rewrite kind=ref type=plan.rewrite
+@plan.step.reason core.slot of=plan.step key=reason kind=string
+
+@plan.rewrite core.type of=plan.rewrite closed=true
+@plan.rewrite.reason core.slot of=plan.rewrite key=reason required=true present=true kind=atom
+@plan.rewrite.new_cap core.slot of=plan.rewrite key=new_cap kind=atom
+@plan.rewrite.by_rule core.slot of=plan.rewrite key=by_rule kind=atom
+
+@solve.finding core.type of=solve.finding closed=true
+@solve.finding.kind core.slot of=solve.finding key=kind required=true present=true kind=atom
+@solve.finding.entity core.slot of=solve.finding key=entity kind=atom kind=string
+@solve.finding.other core.slot of=solve.finding key=other kind=atom kind=string
+@solve.finding.attr core.slot of=solve.finding key=attr kind=atom kind=string
+@solve.finding.val core.slot of=solve.finding key=val kind=string kind=atom kind=number kind=boolean
+@solve.finding.verdict core.slot of=solve.finding key=verdict kind=atom
+@solve.finding.text core.slot of=solve.finding key=text required=true present=true kind=string
+@solve.finding.source_shard core.slot of=solve.finding key=source_shard required=true present=true kind=string kind=atom
+@solve.finding.source_wire core.slot of=solve.finding key=source_wire kind=atom kind=string
+@solve.finding.interest core.slot of=solve.finding key=interest kind=number
+
+@hypo.state core.type of=hypo.state closed=true
+@hypo.state.entity core.slot of=hypo.state key=entity kind=atom kind=string
+@hypo.state.borrowed_from core.slot of=hypo.state key=borrowed_from kind=atom kind=string
+@hypo.state.rings core.slot of=hypo.state key=rings kind=boolean
+@hypo.state.assumed_attr core.slot of=hypo.state key=assumed_attr kind=atom
+@hypo.state.assumed_val core.slot of=hypo.state key=assumed_val kind=atom kind=string kind=boolean
+@hypo.state.model_entity core.slot of=hypo.state key=model_entity kind=atom kind=string
+
+@mem.fact core.type of=mem.fact closed=true
+@mem.fact.key core.slot of=mem.fact key=key required=true present=true kind=atom
+@mem.fact.val core.slot of=mem.fact key=val required=true present=true kind=atom kind=string
+
+@mem.said core.type of=mem.said closed=true
+@mem.said.entity core.slot of=mem.said key=entity required=true present=true kind=atom kind=string
+@mem.said.key core.slot of=mem.said key=key required=true present=true kind=atom kind=string
+@mem.said.val core.slot of=mem.said key=val required=true present=true kind=string kind=atom
+
+@discourse.move core.type of=discourse.move closed=true
+@discourse.move.order core.slot of=discourse.move key=order required=true present=true kind=integer min=1
+@discourse.move.move core.slot of=discourse.move key=move required=true present=true kind=atom
+@discourse.move.topic core.slot of=discourse.move key=topic kind=atom kind=string
+@discourse.move.finding core.slot of=discourse.move key=finding many=true kind=ref type=solve.finding
+
+@chat.reply core.type of=chat.reply closed=true
+@chat.reply.text core.slot of=chat.reply key=text required=true present=true kind=string

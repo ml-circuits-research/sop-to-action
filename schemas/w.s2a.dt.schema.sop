@@ -1,0 +1,26 @@
+# Closed SOP Lang v1.1 schema for wildcard decision-table groups and rules (local to sop-to-action).
+@w.s2a.dt core.module name=w.s2a.dt version=1 exports=dt.group exports=dt.rule
+
+@dt.group core.type of=dt.group closed=true
+@dt.group.name core.slot of=dt.group key=name id=true required=true present=true kind=atom
+@dt.group.phase core.slot of=dt.group key=phase enum=assimilate enum=plan enum=solve enum=replan enum=compose enum=realize required=true present=true
+@dt.group.policy core.slot of=dt.group key=policy enum=first_match enum=all_matches enum=weighted_random default=first_match
+@dt.group.priority core.slot of=dt.group key=priority kind=integer min=0 max=1000 default=50
+@dt.group.pre_op core.slot of=dt.group key=pre_op many=true kind=atom
+@dt.group.post_op core.slot of=dt.group key=post_op many=true kind=atom
+@dt.group.f core.slot of=dt.group key=f. prefix=true many=true kind=atom kind=string kind=boolean kind=number
+@dt.group.not core.slot of=dt.group key=not. prefix=true many=true kind=atom kind=string kind=boolean kind=number
+@dt.group.min core.slot of=dt.group key=min. prefix=true kind=number
+@dt.group.max core.slot of=dt.group key=max. prefix=true kind=number
+
+@dt.rule core.type of=dt.rule closed=true
+@dt.rule.name core.slot of=dt.rule key=name id=true required=true present=true kind=atom
+@dt.rule.group core.slot of=dt.rule key=group required=true present=true kind=atom type=dt.group by=name strict=true
+@dt.rule.priority core.slot of=dt.rule key=priority kind=integer min=0 max=1000 default=50
+@dt.rule.weight core.slot of=dt.rule key=weight kind=number min=0 default=1
+@dt.rule.op core.slot of=dt.rule key=op required=true present=true many=true kind=atom
+@dt.rule.f core.slot of=dt.rule key=f. prefix=true many=true kind=atom kind=string kind=boolean kind=number
+@dt.rule.not core.slot of=dt.rule key=not. prefix=true many=true kind=atom kind=string kind=boolean kind=number
+@dt.rule.min core.slot of=dt.rule key=min. prefix=true kind=number
+@dt.rule.max core.slot of=dt.rule key=max. prefix=true kind=number
+@dt.rule.arg core.slot of=dt.rule key=arg. prefix=true many=true kind=atom kind=string kind=boolean kind=number

@@ -1,6 +1,8 @@
 # `sop-to-action` — Analiză Workspace, Arhitectură de Rescriere Recursivă a Circuitelor & Decision-Table Extins
 
 > Document de viziune și design (Pasul 0, revizia 3 — 2026-11-30). Toate circuitele respectă strict gramatica normativă SOP Lang v1.1 (`soplang-words-lib/docs/language.md`) și schema `syntax` v3 (`soplang-nlu/schemas/syntax/schema.sop`).
+>
+> **Evaluare prototip demonstrativ (2026-11-30):** Vezi transcripturile și analiza „sub capotă” pentru cele 6 dialoguri simulate + experimentul de diversitate în [`vision/simulated-dialogues-eval.md`](simulated-dialogues-eval.md).
 
 ## Cuprins
 

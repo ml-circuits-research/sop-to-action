@@ -1,0 +1,79 @@
+# Wildcard Decision Tables driving sop-to-action's recursive circuit rewriting loop.
+# Syntax conventions (SOP Lang v1.1):
+#   - omitted f.<key> or f.<key>=*  => wildcard (matches any value)
+#   - repeated f.<key>=a f.<key>=b  => disjunctive set (IN)
+#   - not.<key>=val                 => exclusion (NOT IN)
+#   - min.<key>=N / max.<key>=N     => numeric threshold bounds
+
+# ==============================================================================
+# PHASE 1: ASSIMILATE (syntax -> implicit turn extraction & world grounding)
+# ==============================================================================
+@g.assimilate dt.group name=g_assimilate phase=assimilate policy=first_match priority=100 f.assimilated=false
+@r.assim.run dt.rule group=g_assimilate name=assimilate_and_ground priority=100 f.assimilated=false op=turn.assimilate op=memory.recall_context
+
+# ==============================================================================
+# PHASE 2: PLAN (explicit plan.goal + plan.step generation)
+# ==============================================================================
+@g.plan dt.group name=g_plan phase=plan policy=all_matches priority=90 f.assimilated=true f.has_plan=false post_op=plan.finalize_initial
+
+# Memory capture whenever the user shares personal info, likes, or claims
+@r.plan.remember dt.rule group=g_plan name=plan_remember_user priority=95 f.has_user_claim=true op=plan.emit_step arg.cap=memory.consolidate arg.order=1
+
+# Symbolic compression (summarize conversation/context)
+@r.plan.summarize dt.rule group=g_plan name=plan_summarize priority=92 f.q_kind=summarize op=plan.emit_step arg.cap=transform.summarize arg.order=2
+
+# Symbolic expansion / logical micro-composition
+@r.plan.compose dt.rule group=g_plan name=plan_compose priority=92 f.q_kind=compose op=plan.emit_step arg.cap=transform.compose arg.order=2
+
+# Hypothetical / counterfactual ("What if Earth had rings like Saturn?")
+@r.plan.whatif dt.rule group=g_plan name=plan_whatif priority=91 f.q_kind=what_if op=plan.emit_step arg.cap=solve.hypothetical arg.order=2
+
+# Comparisons, shared traits, and scale questions (including multi-entity queries)
+@r.plan.compare dt.rule group=g_plan name=plan_compare priority=88 f.q_kind=compare_shared f.q_kind=compare_diff f.q_kind=compare_scale op=plan.emit_step arg.cap=solve.compare arg.order=2
+
+# Causal explanations ("why ...?")
+@r.plan.why dt.rule group=g_plan name=plan_abduce priority=86 f.q_kind=why op=plan.emit_step arg.cap=solve.abduce arg.order=2
+
+# Capability & property verification ("can penguins fly?")
+@r.plan.deduce dt.rule group=g_plan name=plan_deduce priority=85 f.q_kind=verify_ability f.q_kind=verify_prop op=plan.emit_step arg.cap=solve.deduce arg.order=2
+
+# Direct relational / attribute / constraint queries ("who borders Romania, which landlocked?")
+@r.plan.query dt.rule group=g_plan name=plan_query_solve priority=82 f.q_kind=ask_prop f.q_kind=ask_def f.q_kind=ask_count f.q_kind=ask_constraint op=plan.emit_step arg.cap=query.solve arg.order=2
+
+# Wildcard fallback: open-ended casual remarks, greetings without narrow query, undecided intent
+@r.plan.open dt.rule group=g_plan name=plan_open_serendipity priority=60 f.q_kind=none f.q_kind=open_remark f.q_kind=greet f.clause_form=* op=plan.emit_step arg.cap=explore.serendipity arg.order=2 op=plan.emit_step arg.cap=solve.open_chat arg.order=3
+
+# ==============================================================================
+# PHASE 3: SOLVE (dispatch pending plan.step capabilities onto the Blackboard)
+# ==============================================================================
+@g.solve dt.group name=g_solve phase=solve policy=first_match priority=80 min.pending_steps=1
+@r.solve.next dt.rule group=g_solve name=dispatch_pending_step priority=80 min.pending_steps=1 op=plan.execute_next_step
+
+# ==============================================================================
+# PHASE 4: REPLAN (recursive circuit & plan rewriting after knowledge arrives)
+# ==============================================================================
+@g.replan dt.group name=g_replan phase=replan policy=first_match priority=70 f.assimilated=true max.pending_steps=0 f.replan_done=false
+
+# Replan 1: Unknown/invented entity -> switch strictly to honest_unknown + safe context anchor
+@r.replan.unknown dt.rule group=g_replan name=replan_unknown_entity priority=96 f.has_unknown_entity=true f.query_empty=true op=meta.replan arg.reason=unknown_entity arg.cap=solve.honest_unknown
+
+# Replan 2: Known entity but missing specific asked attribute -> partial abstention + serendipitous pivot
+@r.replan.partial dt.rule group=g_replan name=replan_partial_missing priority=92 f.entity_known=true f.query_empty=true not.q_kind=none not.has_serendipity=true op=meta.replan arg.reason=missing_attribute_pivot arg.cap=explore.serendipity
+
+# Replan 3: Class exception discovered (cannot=fly vs bird) -> upgrade plan to contrast + compensatory trait
+@r.replan.exception dt.rule group=g_replan name=replan_class_exception priority=90 f.found_exception=true not.has_serendipity=true op=meta.replan arg.reason=exception_discovered arg.cap=explore.serendipity
+
+# Replan 4: Anti-boredom enrichment — known entity but too brief (< 2 findings) or memory bridge available
+@r.replan.enrich dt.rule group=g_replan name=replan_anti_boredom priority=75 f.entity_known=true max.finding_count=1 not.q_kind=summarize not.q_kind=compose not.has_serendipity=true op=meta.replan arg.reason=enrich_dry_answer arg.cap=explore.serendipity
+
+# Replan 5: Check cross-domain bridge with long-term memory (e.g. ice -> comets for astronomy fan)
+@r.replan.memory_bridge dt.rule group=g_replan name=replan_memory_bridge priority=70 f.has_memory_likes=true not.checked_memory_bridge=true not.q_kind=summarize not.q_kind=compose op=meta.replan arg.reason=memory_serendipity_bridge arg.cap=memory.bridge
+
+# Replan done fallback
+@r.replan.done dt.rule group=g_replan name=replan_mark_done priority=10 f.replan_done=false op=plan.mark_replan_done
+
+# ==============================================================================
+# PHASE 5: COMPOSE & REALIZE (discourse planning & surface realization)
+# ==============================================================================
+@g.compose dt.group name=g_compose phase=compose policy=first_match priority=60 f.replan_done=true f.plan_status=solving
+@r.compose.build dt.rule group=g_compose name=compose_discourse_circuit priority=60 f.plan_status=solving op=discourse.compose_and_realize

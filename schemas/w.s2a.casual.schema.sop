@@ -1,0 +1,24 @@
+# Closed SOP Lang v1.1 schema for casual-chat topics, preferences, bridges, and discourse patterns (local to sop-to-action).
+@w.s2a.casual core.module name=w.s2a.casual version=1 exports=agent.pref exports=topic.bridge exports=bridge.rule exports=discourse.pattern
+
+@agent.pref core.type of=agent.pref closed=true
+@agent.pref.tone core.slot of=agent.pref key=tone kind=atom
+@agent.pref.max_sentences core.slot of=agent.pref key=max_sentences kind=integer min=1 max=10
+@agent.pref.prefer_contrasts core.slot of=agent.pref key=prefer_contrasts kind=boolean
+@agent.pref.prefer_memory_bridges core.slot of=agent.pref key=prefer_memory_bridges kind=boolean
+@agent.pref.avoid_dry_lists core.slot of=agent.pref key=avoid_dry_lists kind=boolean
+@agent.pref.min_rich_findings core.slot of=agent.pref key=min_rich_findings kind=integer min=1
+
+@topic.bridge core.type of=topic.bridge closed=true
+@topic.bridge.word core.slot of=topic.bridge key=word id=true required=true present=true kind=atom kind=string
+@topic.bridge.shard core.slot of=topic.bridge key=shard required=true present=true many=true kind=string
+
+@bridge.rule core.type of=bridge.rule closed=true
+@bridge.rule.entity core.slot of=bridge.rule key=entity required=true present=true kind=atom kind=string
+@bridge.rule.attr core.slot of=bridge.rule key=attr required=true present=true kind=atom
+@bridge.rule.text core.slot of=bridge.rule key=text required=true present=true kind=string
+
+@discourse.pattern core.type of=discourse.pattern closed=true
+@discourse.pattern.move core.slot of=discourse.pattern key=move required=true present=true kind=atom
+@discourse.pattern.weight core.slot of=discourse.pattern key=weight kind=number min=0 default=1
+@discourse.pattern.text core.slot of=discourse.pattern key=text required=true present=true kind=string

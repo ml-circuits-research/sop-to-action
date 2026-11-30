@@ -1,0 +1,17 @@
+{
+  "name": "sop-to-action",
+  "version": "0.1.0",
+  "description": "Symbolic LLM prototype: recursive SOP Lang circuit rewriting, explicit planning/replanning, and compact wildcard decision tables over soplang-nlu and sop-knowledge-worlds.",
+  "type": "module",
+  "private": true,
+  "main": "./src/index.mjs",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "eval:dialogues": "node eval/run-simulated-dialogues.mjs",
+    "chat": "node demo-chat/cli.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "Apache-2.0"
+}
