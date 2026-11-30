@@ -32,3 +32,11 @@
 @br.coffee.stim bridge.rule entity=coffee attr=effect text="coffee is a warm, bitter drink prized for keeping people alert during busy days"
 @br.minor.mood bridge.rule entity="A minor" attr=mood text="minor keys often sound wistful or contemplative, yet share the exact same notes as their relative major key"
 @br.firefly.light bridge.rule entity=firefly attr=bioluminescence text="fireflies produce cold light in their abdomens to signal in the dark"
+
+# --- Declarative topic seeds & associative bridges (replacing hardcoded solver pools) ---
+@ts.europe topic.seed trigger=europe trigger=country trigger=countries trigger=break entity=Romania entity=Hungary entity=France entity=Italy entity=Greece entity=Iceland entity=Norway entity=Portugal
+@ts.music topic.seed trigger=minor trigger=chord trigger=chords trigger=guitar trigger=music entity="A minor" entity="C major" entity=Am entity=C entity=guitar
+@ts.space topic.seed trigger=astronomy trigger=space trigger=star trigger=stars entity=comet entity=star entity=Mars entity=Saturn entity=Venus
+
+@mb.ice.astro bridge.assoc trigger=ice memory_like=astronomy memory_like=space memory_like=planet memory_like=star entity=comet shard="k.space/shards/kinds" text="comets in space are actually lumps of ice and dust that grow a bright tail near the Sun"
+@oi.minor.harmony bridge.insight trigger=minor co_trigger=chord co_trigger=chords co_trigger=guitar entity="A minor" shard="k.music/shards/keys"

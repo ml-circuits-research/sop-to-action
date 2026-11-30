@@ -1,12 +1,48 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { attrValues, parseSop } from '../core/sop.mjs';
-import { lemmatizeNoun } from './lemmatize.mjs';
+import { attrFirst, attrValues, parseSop } from '../core/sop.mjs';
+import { lemmatizeNoun, lemmatizeVerb, STOP_WORDS } from './lemmatize.mjs';
+
+function isUpperInitial(str) {
+  const code = String(str ?? '').charCodeAt(0);
+  return code >= 65 && code <= 90;
+}
+
+function isLowerInitial(str) {
+  const code = String(str ?? '').charCodeAt(0);
+  return code >= 97 && code <= 122;
+}
 
 const DEFAULT_KNOWLEDGE_DIR = fileURLToPath(
   new URL('../../../sop-knowledge-worlds/docs/worlds', import.meta.url),
 );
+
+const LEXICAL_WORLD_NAMES = [
+  'k.animals',
+  'k.geo',
+  'k.space',
+  'k.food',
+  'k.attributes',
+  'k.commonsense',
+  'k.parts',
+  'k.music',
+];
+
+const SKIP_K_SLOTS = new Set([
+  'name', 'thing', 'drawing', 'in', 'at', 'kind', 'class', 'do', 'can', 'cannot',
+  'has', 'does', 'about', 'where', 'called', 'colour_why', 'code', 'code2', 'formal',
+  'independent', 'recognition', 'lat', 'lon', 'west', 'south', 'east', 'north',
+  'size', 'size_rank', 'year', 'day_hours_about', 'orbit_days_about', 'orbit_years',
+  'plain', 'gloss', 'steps', 'from', 'named', 'core', 'letter', 'accidental', 'number',
+  'quality', 'root', 'mode', 'tonic', 'type',
+]);
+
+const GENERIC_SINGLE_CUES = new Set([
+  ...STOP_WORDS,
+  'has', 'have', 'with', 'made', 'make', 'comes', 'come', 'used', 'use', 'says', 'say',
+  'people', 'thing', 'world', 'type', 'kind', 'long', 'high', 'when', 'where',
+]);
 
 const ALLOWED_WORLD_PREFIXES = [
   'k.animals/',
@@ -54,18 +90,119 @@ export class KnowledgeCatalog {
     this.entities = new Map(); // lowerKey -> { key, displayName, types: Set, attrs: Map<attr, Array<{ val, shard, wireId, type }>> }
     this.rawWires = [];
     this.topicBridges = new Map(); // word -> Set<shardPath>
+    this.lexicalMap = new Map(); // lowerPhraseOrWord -> Array<{ kind, value, means, priority }>
+    this.maxLexicalNgram = 1;
     this.agentPrefs = {};
     this.customBridges = [];
+    this.topicSeeds = [];
+    this.bridgeAssocs = [];
+    this.bridgeInsights = [];
 
+    this._loadLexicalWorlds();
     for (const filePath of localWorlds) this.loadSopFile(filePath, `local:${filePath}`);
   }
 
-  /** Load a local .sop file containing topic.bridge, agent.pref, or external knowledge facts. */
+  _loadLexicalWorlds() {
+    for (const worldName of LEXICAL_WORLD_NAMES) {
+      const filePath = join(this.knowledgeDir, worldName, 'shards', 'words.sop');
+      if (!existsSync(filePath)) continue;
+      const wires = parseSop(readFileSync(filePath, 'utf8'));
+      for (const w of wires) {
+        if (w.type === 'core.word') this._ingestLexicalWire(w);
+      }
+    }
+  }
+
+  _addLexicalEntry(phrase, entry) {
+    const clean = String(phrase ?? '').trim().toLowerCase();
+    if (!clean) return;
+    const wc = clean.split(' ').length;
+    if (wc > this.maxLexicalNgram) this.maxLexicalNgram = Math.min(4, wc);
+    if (!this.lexicalMap.has(clean)) this.lexicalMap.set(clean, []);
+    const bucket = this.lexicalMap.get(clean);
+    if (!bucket.some((x) => x.kind === entry.kind && x.value === entry.value)) {
+      bucket.push(entry);
+      bucket.sort((a, b) => b.priority - a.priority);
+    }
+  }
+
+  _ingestLexicalWire(w) {
+    const means = attrFirst(w, 'means', '');
+    const texts = attrValues(w, 'text');
+    if (!means || !texts.length) return;
+
+    let kind = null;
+    let value = null;
+    let priority = 1;
+
+    if (means.startsWith('s2a.intent.')) {
+      kind = 'intent';
+      value = means.slice('s2a.intent.'.length);
+      priority = 3;
+    } else if (means.startsWith('s2a.claim.')) {
+      kind = 'claim';
+      value = means.slice('s2a.claim.'.length);
+      priority = 3;
+    } else if (means.startsWith('s2a.role.')) {
+      kind = means.slice('s2a.role.'.length); // 'self' | 'anaphor'
+      value = kind;
+      priority = 3;
+    } else if (means.startsWith('s2a.slot.')) {
+      kind = 'slot';
+      value = means.slice('s2a.slot.'.length);
+      priority = 2;
+    } else if (means.startsWith('k.')) {
+      const parts = means.split('.');
+      if (parts.length !== 4) return;
+      const slot = parts[3];
+      if (SKIP_K_SLOTS.has(slot)) return;
+      kind = 'slot';
+      value = slot;
+      priority = 1;
+    } else {
+      return;
+    }
+
+    for (const t of texts) {
+      const clean = t.trim().toLowerCase();
+      if (!clean) continue;
+      if (priority === 1 && !clean.includes(' ') && GENERIC_SINGLE_CUES.has(clean)) continue;
+      this._addLexicalEntry(clean, { kind, value, means, priority });
+    }
+  }
+
+  /** Lookup lexical cues (1..4-gram phrase or lemmatized token) from core.word wires. */
+  lookupLexical(phraseOrWord) {
+    const clean = String(phraseOrWord ?? '').trim().toLowerCase();
+    if (!clean) return [];
+    const exact = this.lexicalMap.get(clean);
+    if (exact?.length) return exact;
+    if (!clean.includes(' ')) {
+      const nounLem = lemmatizeNoun(clean);
+      const verbLem = lemmatizeVerb(clean);
+      for (const alt of [nounLem, verbLem, nounLem.endsWith('s') ? '' : `${nounLem}s`]) {
+        if (alt && this.lexicalMap.has(alt)) return this.lexicalMap.get(alt);
+      }
+    }
+    return [];
+  }
+
+  /** True if an entity is stored with a capitalized proper display name (e.g., Mars, Romania). */
+  isProperEntityName(word) {
+    const clean = String(word ?? '').trim();
+    if (!clean) return false;
+    const ent = this.entities.get(clean.toLowerCase());
+    return Boolean(ent && isUpperInitial(ent.displayName));
+  }
+
+  /** Load a local .sop file containing topic.bridge, agent.pref, core.word, or external knowledge facts. */
   loadSopFile(filePath, shardLabel = filePath) {
     if (!existsSync(filePath)) return;
     const wires = parseSop(readFileSync(filePath, 'utf8'));
     for (const w of wires) {
-      if (w.type === 'topic.bridge') {
+      if (w.type === 'core.word') {
+        this._ingestLexicalWire(w);
+      } else if (w.type === 'topic.bridge') {
         const word = attrValues(w, 'word')[0]?.toLowerCase();
         const shards = attrValues(w, 'shard');
         if (word && shards.length) {
@@ -73,11 +210,17 @@ export class KnowledgeCatalog {
           for (const s of shards) this.topicBridges.get(word).add(s);
         }
       } else if (w.type === 'agent.pref') {
-        for (const [k, raw] of Object.entries(w.attrs)) {
+        for (const [k] of Object.entries(w.attrs)) {
           this.agentPrefs[k] = attrValues(w, k);
         }
       } else if (w.type === 'bridge.rule') {
         this.customBridges.push(w);
+      } else if (w.type === 'topic.seed') {
+        this.topicSeeds.push(w);
+      } else if (w.type === 'bridge.assoc') {
+        this.bridgeAssocs.push(w);
+      } else if (w.type === 'bridge.insight') {
+        this.bridgeInsights.push(w);
       } else if (!w.type.startsWith('core.') && !w.type.startsWith('dt.') && !w.type.startsWith('w.chat.')) {
         this._ingestFactWire(w, shardLabel);
       }
@@ -98,7 +241,7 @@ export class KnowledgeCatalog {
   }
 
   loadShard(shardId) {
-    const clean = shardId.replace(/\.sop$/, '');
+    const clean = shardId.endsWith('.sop') ? shardId.slice(0, -4) : shardId;
     if (this.loadedShards.has(clean)) return false;
     const filePath = join(this.knowledgeDir, `${clean}.sop`);
     this.loadedShards.add(clean);
@@ -144,7 +287,7 @@ export class KnowledgeCatalog {
         ent = { key, displayName, types: new Set(), attrs: new Map(), shards: new Set() };
         this.entities.set(key, ent);
       }
-      if (/^[A-Z]/.test(displayName) && /^[a-z]/.test(ent.displayName)) {
+      if (isUpperInitial(displayName) && isLowerInitial(ent.displayName)) {
         ent.displayName = displayName;
       }
       ent.types.add(w.type);

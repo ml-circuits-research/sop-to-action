@@ -1,4 +1,5 @@
 import { attrFirst } from '../core/sop.mjs';
+import { lowerLeadUnlessProper } from '../realize/realizer.mjs';
 
 /**
  * Symbolic summarization (compression), logical micro-composition (expansion),
@@ -16,7 +17,7 @@ export function opTransformSummarize({ circuit, ctx, wave }) {
   if (topics.length) summaryParts.push(`we explored ${topics.join(', ')}`);
   if (likes.length) summaryParts.push(`noted your interest in ${likes.join(', ')}`);
   if (keyFacts.length) {
-    const compact = keyFacts.slice(0, 3).map((f) => f.text.replace(/\.$/, ''));
+    const compact = keyFacts.slice(0, 3).map((f) => (f.text.endsWith('.') ? f.text.slice(0, -1) : f.text));
     summaryParts.push(`key takeaways so far: ${compact.join('; ')}`);
   }
 
@@ -51,12 +52,7 @@ export function opTransformCompose({ circuit, ctx, wave }) {
   let synthesis = '';
 
   if (nocturnal.length >= 2 || (topics.length >= 2 && facts.length >= 2)) {
-    const cleanText = (s) => {
-      const t = String(s || '').trim().replace(/\.$/, '');
-      return /^[A-Z][a-z]+\b/.test(t) && !/^(Saturn|Mars|Venus|Jupiter|Earth)\b/.test(t)
-        ? t.charAt(0).toLowerCase() + t.slice(1)
-        : t;
-    };
+    const cleanText = (s) => lowerLeadUnlessProper(s, ctx.catalog);
     const f1 = facts.find((f) => f.entity === 'firefly') || facts.find((f) => f.entity === topics[0]) || facts[0];
     const f2 = facts.find((f) => f.entity !== f1?.entity) || facts[1];
     thesis = `Looking across ${topics.slice(0, 4).join(', ')}, a clear pattern emerges around how things adapt to darkness and signal across space`;
@@ -151,7 +147,7 @@ export function opDiscourseComposeAndRealize({ circuit, ctx, wave }) {
 
   circuit.applyPatch({ add: moveWires }, { viaOp: 'discourse.compose_and_realize', wave });
 
-  const replyText = realizer.realize({ circuit, moveWires, session, rng });
+  const replyText = realizer.realize({ circuit, moveWires, session, rng, catalog: ctx.catalog });
   const replyWire = circuit.makeWire('reply1', 'chat.reply', { text: replyText }, { text: 'string' });
   circuit.addWire(replyWire, { viaOp: 'discourse.compose_and_realize', wave });
 

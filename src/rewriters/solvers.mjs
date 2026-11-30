@@ -1,5 +1,10 @@
 import { attrFirst, attrValues } from '../core/sop.mjs';
 import { lemmatizeNoun } from '../knowledge/lemmatize.mjs';
+import { collectCircuitTokens } from './assimilate.mjs';
+
+function stripTrailingDot(s) {
+  return s.endsWith('.') ? s.slice(0, -1) : s;
+}
 
 function addFinding(circuit, added, data, wave, cap) {
   const w = circuit.makeWire(circuit.nextId('sf'), 'solve.finding', {
@@ -71,11 +76,11 @@ function formatAttrFactText(ent, attr, vals, catalog, entries = []) {
   if (attr === 'class') return `${name} is a ${joined}`;
   if (attr === 'colour') return `${name} is ${joined}`;
   if (attr === 'colour_why') {
-    const body = joined.charAt(0).toLowerCase() + joined.slice(1).replace(/\.$/, '');
+    const body = joined.charAt(0).toLowerCase() + stripTrailingDot(joined.slice(1));
     return body.toLowerCase().includes(name.toLowerCase()) ? body : `on ${name}, ${body}`;
   }
   if (attr === 'about') {
-    const body = joined.replace(/\.$/, '');
+    const body = stripTrailingDot(joined);
     return body.toLowerCase().includes(name.toLowerCase()) ? body : `${name}: ${body}`;
   }
   if (attr === 'neighbour') return `${name} borders ${joined}`;
@@ -107,9 +112,9 @@ function formatAttrFactText(ent, attr, vals, catalog, entries = []) {
   if (attr === 'relative') return `the relative key of ${name} is ${joined}`;
   if (attr === 'enharmonic') return `in music notation, the note ${name} has enharmonic spellings like ${joined}`;
   if (attr === 'quality') return `${name} is a ${joined} chord`;
-  if (attr === 'is_a') return `${name} is ${/^[aeiou]/i.test(vList[0]) ? 'an' : 'a'} ${vList[0]}`;
-  if (attr === 'kind') return `${name} is ${/^[aeiou]/i.test(vList[0]) ? 'an' : 'a'} ${vList[0]}`;
-  return `the ${attr.replace(/_/g, ' ')} of ${name} is ${joined}`;
+  if (attr === 'is_a') return `${name} is ${'aeiouAEIOU'.includes(vList[0]?.[0] || '') ? 'an' : 'a'} ${vList[0]}`;
+  if (attr === 'kind') return `${name} is ${'aeiouAEIOU'.includes(vList[0]?.[0] || '') ? 'an' : 'a'} ${vList[0]}`;
+  return `the ${attr.replaceAll('_', ' ')} of ${name} is ${joined}`;
 }
 
 function findBridgeForEntity(catalog, entityName) {
@@ -464,7 +469,7 @@ export function opQuerySolve({ circuit, ctx, wave }) {
           attr: askedAttr,
           text: askedAttr === 'eats'
             ? `my knowledge circuits don't record what ${ent.displayName} eats`
-            : `my knowledge circuits don't record the ${askedAttr.replace(/_/g, ' ')} of ${ent.displayName}`,
+            : `my knowledge circuits don't record the ${askedAttr.replaceAll('_', ' ')} of ${ent.displayName}`,
           sourceShard: 'none',
         }, wave, 'query.solve');
       }
@@ -641,25 +646,16 @@ export function opExploreSerendipity({ circuit, ctx, wave }) {
     if (fEnt) ents = [fEnt];
   }
 
-  // Also include related entities from loaded shards (e.g., if user says "minor" or "Europe" or "astronomy")
-  const textLower = String(ctx.text ?? '').toLowerCase();
+  // Declarative topic.seed lookup using circuit syntax tokens (zero hardcoded regexes)
+  const turnTokens = collectCircuitTokens(circuit);
   const extraPool = [];
-  if (/\b(europe|country|countries|break)\b/.test(textLower)) {
-    for (const candidate of ['Romania', 'Hungary', 'France', 'Italy', 'Greece', 'Iceland', 'Norway', 'Portugal']) {
-      const e = catalog.lookup(candidate);
-      if (e) extraPool.push(e);
-    }
-  }
-  if (/\b(minor|chord|chords|guitar|music)\b/.test(textLower)) {
-    for (const candidate of ['A minor', 'C major', 'Am', 'C', 'guitar']) {
-      const e = catalog.lookup(candidate);
-      if (e) extraPool.push(e);
-    }
-  }
-  if (/\b(astronomy|space|stars)\b/.test(textLower)) {
-    for (const candidate of ['comet', 'star', 'Mars', 'Saturn', 'Venus']) {
-      const e = catalog.lookup(candidate);
-      if (e) extraPool.push(e);
+  for (const seedWire of catalog.topicSeeds || []) {
+    const triggers = attrValues(seedWire, 'trigger').map((t) => t.toLowerCase());
+    if (triggers.some((t) => turnTokens.has(t))) {
+      for (const candidate of attrValues(seedWire, 'entity')) {
+        const e = catalog.lookup(candidate);
+        if (e) extraPool.push(e);
+      }
     }
   }
 
@@ -756,21 +752,25 @@ export function opSolveOpenChat({ circuit, ctx, wave }) {
     }
   }
 
-  // Check if we have a rich multi-entity tie-in (e.g., A minor <-> C major)
-  const textLower = String(ctx.text ?? '').toLowerCase();
-  if (/\bminor\b/.test(textLower) && /\bchord|chords|guitar\b/.test(textLower)) {
-    const aminor = catalog.lookup('A minor');
-    if (aminor && !existing.some((f) => attrFirst(f, 'entity') === 'A minor')) {
-      const rel = catalog.getAttr(aminor, 'relative')[0];
-      const chords = catalog.getAttr(aminor, 'chord').slice(0, 4).join(', ');
+  // Declarative bridge.insight tie-ins (e.g., A minor <-> C major) matched against syntax tokens
+  const turnTokens = collectCircuitTokens(circuit);
+  for (const ins of catalog.bridgeInsights || []) {
+    const triggers = attrValues(ins, 'trigger').map((t) => t.toLowerCase());
+    const coTriggers = attrValues(ins, 'co_trigger').map((t) => t.toLowerCase());
+    if (!triggers.some((t) => turnTokens.has(t)) || !coTriggers.some((t) => turnTokens.has(t))) continue;
+    const entName = attrFirst(ins, 'entity');
+    const ent = catalog.lookup(entName);
+    if (ent && !existing.some((f) => attrFirst(f, 'entity') === ent.displayName)) {
+      const rel = catalog.getAttr(ent, 'relative')[0];
+      const chords = catalog.getAttr(ent, 'chord').slice(0, 4).join(', ');
       if (rel) {
         addFinding(circuit, added, {
           kind: 'open_insight',
-          entity: 'A minor',
+          entity: ent.displayName,
           attr: 'relative',
           val: rel,
-          text: `A minor shares the exact same notes as ${rel} and naturally pairs chords like ${chords}`,
-          sourceShard: 'k.music/shards/keys',
+          text: `${ent.displayName} shares the exact same notes as ${rel} and naturally pairs chords like ${chords}`,
+          sourceShard: attrFirst(ins, 'shard', 'k.music/shards/keys'),
           interest: 4.5,
         }, wave, 'solve.open_chat');
       }
@@ -788,7 +788,7 @@ export function opMemoryBridge({ circuit, ctx, wave }) {
   if (!likes.length) return { summary: 'no memory likes' };
 
   const turnEnts = getKnownTurnEntities(circuit, catalog);
-  const turnText = String(ctx.text ?? '').toLowerCase();
+  const turnTokens = collectCircuitTokens(circuit);
   const added = [];
   const candidates = [];
 
@@ -796,19 +796,24 @@ export function opMemoryBridge({ circuit, ctx, wave }) {
     if (turnEnts.some((e) => e.key === like.toLowerCase())) continue; // skip if already foregrounded
     catalog.ensureWordLoaded(like);
 
-    // Bridge 1: shared attribute values between current turn word/entity and liked topic (e.g. "ice" -> comet material=ice!)
-    if (/\bice\b/.test(turnText) && ['astronomy', 'space', 'planet', 'star'].includes(like.toLowerCase())) {
-      const comet = catalog.lookup('comet');
-      if (comet) {
-        candidates.push({
-          memoryTopic: like,
-          entity: 'comet',
-          attr: 'about',
-          val: catalog.getAttr(comet, 'about')[0],
-          text: `comets in space are actually lumps of ice and dust that grow a bright tail near the Sun`,
-          shard: 'k.space/shards/kinds',
-          weight: 20.0,
-        });
+    // Bridge 1: declarative bridge.assoc rules in topics-and-preferences.sop
+    for (const assoc of catalog.bridgeAssocs || []) {
+      const triggers = attrValues(assoc, 'trigger').map((t) => t.toLowerCase());
+      const memLikes = attrValues(assoc, 'memory_like').map((t) => t.toLowerCase());
+      if (triggers.some((t) => turnTokens.has(t)) && memLikes.includes(like.toLowerCase())) {
+        const targetName = attrFirst(assoc, 'entity');
+        const targetEnt = catalog.lookup(targetName);
+        if (targetEnt) {
+          candidates.push({
+            memoryTopic: like,
+            entity: targetEnt.displayName,
+            attr: 'about',
+            val: catalog.getAttr(targetEnt, 'about')[0] || attrFirst(assoc, 'text'),
+            text: attrFirst(assoc, 'text'),
+            shard: attrFirst(assoc, 'shard', 'local:topics-and-preferences'),
+            weight: 20.0,
+          });
+        }
       }
     }
 

@@ -1,10 +1,18 @@
 # Closed SOP Lang v1.1 schema for the sop-to-action Blackboard wires (local to sop-to-action).
-@w.s2a.blackboard core.module name=w.s2a.blackboard version=1 exports=turn.meta exports=turn.entity exports=turn.claim exports=turn.question exports=plan.goal exports=plan.step exports=plan.rewrite exports=solve.finding exports=hypo.state exports=mem.fact exports=mem.said exports=discourse.move exports=chat.reply
+@w.s2a.blackboard core.module name=w.s2a.blackboard version=1 exports=turn.meta exports=lex.cue exports=turn.entity exports=turn.claim exports=turn.question exports=plan.goal exports=plan.step exports=plan.rewrite exports=solve.finding exports=hypo.state exports=mem.fact exports=mem.said exports=discourse.move exports=chat.reply
 
 @turn.meta core.type of=turn.meta closed=true
+@turn.meta.bound core.slot of=turn.meta key=bound kind=boolean
 @turn.meta.assimilated core.slot of=turn.meta key=assimilated kind=boolean
 @turn.meta.replan_done core.slot of=turn.meta key=replan_done kind=boolean
 @turn.meta.memory_bridge_checked core.slot of=turn.meta key=memory_bridge_checked kind=boolean
+
+@lex.cue core.type of=lex.cue closed=true
+@lex.cue.kind core.slot of=lex.cue key=kind required=true present=true enum=intent enum=slot enum=claim enum=self enum=anaphor
+@lex.cue.value core.slot of=lex.cue key=value required=true present=true kind=atom kind=string
+@lex.cue.token core.slot of=lex.cue key=token required=true present=true kind=string kind=atom
+@lex.cue.means core.slot of=lex.cue key=means kind=atom kind=string
+@lex.cue.clause core.slot of=lex.cue key=clause kind=ref
 
 @turn.entity core.type of=turn.entity closed=true
 @turn.entity.name core.slot of=turn.entity key=name required=true present=true kind=atom kind=string

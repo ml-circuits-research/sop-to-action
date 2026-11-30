@@ -1,0 +1,36 @@
+# Lexical cues for sop-to-action expressed as standard SOP Lang core.word wires,
+# complementing sop-knowledge-worlds/*/shards/words.sop (SOP Lang v1.1).
+
+# --- Conversational & reasoning intents ---
+@s2a.w.summarize core.word text=summarize text=summarise text=summary text=recap means=s2a.intent.summarize core.source="s2a-local 1"
+@s2a.w.compose core.word text=compose text=reflection text="short essay" text="connect those ideas" text="tie those together" means=s2a.intent.compose core.source="s2a-local 1"
+@s2a.w.whatif core.word text="what if" text=suppose means=s2a.intent.what_if core.source="s2a-local 1"
+@s2a.w.common core.word text=common means=s2a.intent.compare_shared_strong core.source="s2a-local 1"
+@s2a.w.shared core.word text=both text=share text=similar means=s2a.intent.compare_shared core.source="s2a-local 1"
+@s2a.w.compare core.word text=compare text=difference text=versus text=vs text=between text=bigger text=larger text=smaller text=wider text=older text=longer text=higher means=s2a.intent.compare_diff core.source="s2a-local 1"
+@s2a.w.why core.word text=why means=s2a.intent.why core.source="s2a-local 1"
+@s2a.w.which core.word text=which means=s2a.intent.which core.source="s2a-local 1"
+@s2a.w.what core.word text="what is" text="what are" text="tell me about" means=s2a.intent.ask_def core.source="s2a-local 1"
+@s2a.w.tell core.word text=tell text=describe text=explain means=s2a.intent.imperative_def core.source="s2a-local 1"
+@s2a.w.greet core.word text=hi text=hello text=hey means=s2a.intent.greet core.source="s2a-local 1"
+
+# --- Self-disclosure claims & pronominal roles ---
+@s2a.w.like core.word text=love text=like text=enjoy text=prefer means=s2a.claim.user_like core.source="s2a-local 1"
+@s2a.w.self core.word text=i text=my means=s2a.role.self core.source="s2a-local 1"
+@s2a.w.anaphor core.word text=it text=its text=they text=them text=their text=those text=these means=s2a.role.anaphor core.source="s2a-local 1"
+
+# --- Supplemental everyday attribute cues (joining with sop-knowledge-worlds/*/shards/words.sop) ---
+@s2a.w.parts core.word text=wing text=wings text=part text=parts means=s2a.slot.parts core.source="s2a-local 1"
+@s2a.w.size_area core.word text=area text=size text=big text=bigger text=large text=larger text=small text=smaller means=s2a.slot.size_or_area core.source="s2a-local 1"
+@s2a.w.day_orbit core.word text=day text=orbit text=year means=s2a.slot.day_or_orbit core.source="s2a-local 1"
+@s2a.w.music core.word text=note text=notes text=chord text=chords text=scale text=relative means=s2a.slot.music core.source="s2a-local 1"
+@s2a.w.colour core.word text=colour text=color text=red text=blue text=green text=yellow means=s2a.slot.colour core.source="s2a-local 1"
+@s2a.w.made_of core.word text="made of" text=ingredient text=ingredients means=s2a.slot.made_of core.source="s2a-local 1"
+@s2a.w.used_for core.word text="used for" text="use for" text=purpose means=s2a.slot.used_for core.source="s2a-local 1"
+@s2a.w.melting core.word text="melting point" means=s2a.slot.melting_point core.source="s2a-local 1"
+@s2a.w.boiling core.word text="boiling point" means=s2a.slot.boiling_point core.source="s2a-local 1"
+@s2a.w.taste core.word text=taste means=s2a.slot.taste core.source="s2a-local 1"
+@s2a.w.smell core.word text=smell means=s2a.slot.smell core.source="s2a-local 1"
+@s2a.w.density core.word text=density means=s2a.slot.density core.source="s2a-local 1"
+@s2a.w.speed core.word text=speed text=fast means=s2a.slot.speed_about core.source="s2a-local 1"
+@s2a.w.weight core.word text=weight text=heavy text=weigh means=s2a.slot.weight_about core.source="s2a-local 1"

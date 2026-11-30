@@ -9,7 +9,25 @@ function capFirst(s) {
 function endSentence(s) {
   const clean = String(s ?? '').trim();
   if (!clean) return '';
-  return /[.!?]$/.test(clean) ? clean : `${clean}.`;
+  return '.!?'.includes(clean.at(-1)) ? clean : `${clean}.`;
+}
+
+function stripTrailingDot(s) {
+  const t = String(s ?? '').trim();
+  return t.endsWith('.') ? t.slice(0, -1) : t;
+}
+
+/** Lowercase sentence lead word unless it is a multi-word title token (e.g., "A minor") or a proper entity in KnowledgeCatalog. */
+export function lowerLeadUnlessProper(s, catalog = null) {
+  const t = stripTrailingDot(s);
+  if (!t) return '';
+  const firstWord = t.split(' ', 1)[0];
+  if (firstWord.length < 2) return t;
+  const c0 = firstWord.charCodeAt(0);
+  const c1 = firstWord.charCodeAt(1);
+  if (!(c0 >= 65 && c0 <= 90 && c1 >= 97 && c1 <= 122)) return t;
+  if (catalog?.isProperEntityName?.(firstWord)) return t;
+  return t.charAt(0).toLowerCase() + t.slice(1);
 }
 
 function formatList(items) {
@@ -48,7 +66,7 @@ export class DiscourseRealizer {
     return chosen;
   }
 
-  realize({ circuit, moveWires, session, rng }) {
+  realize({ circuit, moveWires, session, rng, catalog = null }) {
     const sentences = [];
     const usedPatterns = new Set();
     const ordered = [...moveWires].sort((a, b) => Number(attrFirst(a, 'order', 0)) - Number(attrFirst(b, 'order', 0)));
@@ -60,7 +78,7 @@ export class DiscourseRealizer {
       if (move === 'greet') {
         const tpl = this._pickPattern('greet', rng) || 'Hi! Great to chat with you.';
         const userPrefix = session.userName ? ` ${session.userName}` : '';
-        sentences.push(endSentence(tpl.replace('{user_prefix}', userPrefix).replace(/\s+!/g, '!')));
+        sentences.push(endSentence(tpl.replace('{user_prefix}', userPrefix).replaceAll(' !', '!')));
       } else if (move === 'ack_remember') {
         const nameF = findings.find((f) => attrFirst(f, 'attr') === 'name');
         const likeFs = findings.filter((f) => attrFirst(f, 'attr') === 'likes');
@@ -92,10 +110,8 @@ export class DiscourseRealizer {
         for (const f of findings) {
           const factText = attrFirst(f, 'text', '');
           const tpl = this._pickPattern('serendipity_hook', rng, usedPatterns) || 'Speaking of that, {fact}.';
-          const normalizedFact = /^[A-Z][a-z]+\b/.test(factText) && !/^(Mars|Venus|Jupiter|Saturn|Earth|Sun|Romania|Japan|Hungary|Moldova|Serbia|Bulgaria|Ukraine|Greece|France|Italy|Norway|Portugal|Iceland|Europe|Asia|A minor|C major|G major)\b/.test(factText)
-            ? factText.charAt(0).toLowerCase() + factText.slice(1)
-            : factText;
-          sentences.push(endSentence(tpl.replace('{fact}', normalizedFact.replace(/\.$/, ''))));
+          const normalizedFact = lowerLeadUnlessProper(factText, catalog);
+          sentences.push(endSentence(tpl.replace('{fact}', normalizedFact)));
         }
       } else if (move === 'memory_bridge') {
         const f = findings[0];
@@ -103,7 +119,7 @@ export class DiscourseRealizer {
           const tpl = this._pickPattern('memory_bridge', rng) || 'Since you like {memory_topic}, {fact}.';
           const filled = tpl
             .replace('{memory_topic}', attrFirst(f, 'other', 'that'))
-            .replace('{fact}', attrFirst(f, 'text', '').replace(/\.$/, ''));
+            .replace('{fact}', stripTrailingDot(attrFirst(f, 'text', '')));
           sentences.push(endSentence(filled));
         }
       } else if (move === 'followup') {
@@ -113,6 +129,6 @@ export class DiscourseRealizer {
       }
     }
 
-    return sentences.filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+    return sentences.filter(Boolean).join(' ').split(' ').filter(Boolean).join(' ').trim();
   }
 }

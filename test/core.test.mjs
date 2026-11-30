@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseSop, formatSop, readVal, attrFirst } from '../src/core/sop.mjs';
 import { SchemaValidator } from '../src/core/schema-validator.mjs';
@@ -103,7 +104,7 @@ test('Closed SOP schemas validate worlds, reject bad keys/joins, and validate li
     syntaxSchemaPath,
   ]);
 
-  for (const worldFile of ['worlds/decision-tables.sop', 'worlds/topics-and-preferences.sop', 'worlds/discourse-patterns.sop']) {
+  for (const worldFile of ['worlds/decision-tables.sop', 'worlds/topics-and-preferences.sop', 'worlds/discourse-patterns.sop', 'worlds/lexical-cues.sop']) {
     const res = validator.validate(parseSop(readFileSync(p(worldFile), 'utf8')), { strictUnknownTypes: true });
     assert.equal(res.ok, true, `${worldFile} violations: ${JSON.stringify(res.violations)}`);
   }
@@ -123,7 +124,7 @@ test('Closed SOP schemas validate worlds, reject bad keys/joins, and validate li
   const slr = w.load(readFileSync(syntaxSchemaPath, 'utf8'));
   assert.equal(slr.ok, true, `syntax schema sopworld violations: ${JSON.stringify(slr.violations)}`);
 
-  for (const wf of ['worlds/decision-tables.sop', 'worlds/topics-and-preferences.sop', 'worlds/discourse-patterns.sop']) {
+  for (const wf of ['worlds/decision-tables.sop', 'worlds/topics-and-preferences.sop', 'worlds/discourse-patterns.sop', 'worlds/lexical-cues.sop']) {
     const tr = w.tell(readFileSync(p(wf), 'utf8'));
     assert.equal(tr.ok, true, `${wf} sopworld violations: ${JSON.stringify(tr.violations)}`);
   }
@@ -151,6 +152,11 @@ test('demo-chat spell-bridge fixes noisy typos before feeding cleanText to sopla
     assert.equal(sr.cleanText, 'can penguins fly or why do they have wings?');
     assert.equal(sr.corrections.length, 5);
 
+    assert.equal((await spell.check('waht do pengiuns eat on Mras?')).cleanText, 'what do penguins eat on Mars?');
+    assert.equal((await spell.check('tell me abotu Venuss')).cleanText, 'tell me about Venus');
+    assert.equal((await spell.check('wich countries boder Rmania?')).cleanText, 'which countries border Romania?');
+    assert.equal((await spell.check('hi my naem is Mihai')).cleanText, 'hi my name is Mihai');
+
     const s = synth.createSession();
     const res = await s.turn(sr.cleanText);
     assert.match(res.reply, /cannot fly/i);
@@ -159,6 +165,30 @@ test('demo-chat spell-bridge fixes noisy typos before feeding cleanText to sopla
     assert.equal(check.ok, true, JSON.stringify(check.violations));
   } finally {
     await spell.close();
+    await synth.close();
+  }
+});
+
+test('Lexical binding uses core.word wires (lex.cue) and g_interpret with zero regexes in rewriters/features/strategies/realize', async () => {
+  const srcRoot = fileURLToPath(new URL('../src', import.meta.url));
+  for (const dir of ['rewriters', 'features', 'strategies', 'realize']) {
+    const fullDir = join(srcRoot, dir);
+    for (const file of readdirSync(fullDir)) {
+      if (!file.endsWith('.mjs')) continue;
+      const body = readFileSync(join(fullDir, file), 'utf8');
+      assert.equal(body.includes('.test('), false, `Unexpected regex .test( found in ${dir}/${file}`);
+    }
+  }
+
+  const synth = await createSynthesizer({ nluStrategy: 'spacy', seed: 101 });
+  try {
+    const s = synth.createSession();
+    const res = await s.turn('Which countries border Romania?');
+    const cues = res.circuit.byType('lex.cue');
+    assert.ok(cues.some((c) => attrFirst(c, 'kind') === 'slot' && attrFirst(c, 'value') === 'neighbour'));
+    assert.ok(cues.some((c) => attrFirst(c, 'kind') === 'intent' && attrFirst(c, 'value') === 'which'));
+    assert.match(res.reply, /Hungary/i);
+  } finally {
     await synth.close();
   }
 });

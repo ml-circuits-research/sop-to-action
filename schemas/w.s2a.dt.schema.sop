@@ -3,7 +3,7 @@
 
 @dt.group core.type of=dt.group closed=true
 @dt.group.name core.slot of=dt.group key=name id=true required=true present=true kind=atom
-@dt.group.phase core.slot of=dt.group key=phase enum=assimilate enum=plan enum=solve enum=replan enum=compose enum=realize required=true present=true
+@dt.group.phase core.slot of=dt.group key=phase enum=bind enum=interpret enum=assimilate enum=plan enum=solve enum=replan enum=compose enum=realize required=true present=true
 @dt.group.policy core.slot of=dt.group key=policy enum=first_match enum=all_matches enum=weighted_random default=first_match
 @dt.group.priority core.slot of=dt.group key=priority kind=integer min=0 max=1000 default=50
 @dt.group.pre_op core.slot of=dt.group key=pre_op many=true kind=atom

@@ -1,4 +1,10 @@
-import { opTurnAssimilate } from './assimilate.mjs';
+import {
+  opInterpretEmitClaims,
+  opInterpretEmitQuestion,
+  opInterpretMarkAssimilated,
+  opInterpretResolveClauses,
+  opLexBind,
+} from './assimilate.mjs';
 import {
   opMetaReplan,
   opPlanEmitStep,
@@ -27,7 +33,11 @@ import {
 
 export function createRewriterRegistry() {
   return {
-    'turn.assimilate': opTurnAssimilate,
+    'lex.bind': opLexBind,
+    'interpret.emit_claims': opInterpretEmitClaims,
+    'interpret.emit_question': opInterpretEmitQuestion,
+    'interpret.resolve_clauses': opInterpretResolveClauses,
+    'interpret.mark_assimilated': opInterpretMarkAssimilated,
     'memory.recall_context': opMemoryRecallContext,
     'memory.consolidate': opMemoryConsolidate,
     'memory.bridge': opMemoryBridge,

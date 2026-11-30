@@ -29,7 +29,7 @@ export async function createSynthesizer({
 } = {}) {
   const catalog = new KnowledgeCatalog({
     knowledgeDir,
-    localWorlds: [WORLD_FILE('topics-and-preferences.sop')],
+    localWorlds: [WORLD_FILE('topics-and-preferences.sop'), WORLD_FILE('lexical-cues.sop')],
   });
   if (externalSop) catalog.loadExternalSopText(externalSop, 'external:init');
 

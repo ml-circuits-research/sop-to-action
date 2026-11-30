@@ -6,10 +6,17 @@
 #   - min.<key>=N / max.<key>=N     => numeric threshold bounds
 
 # ==============================================================================
-# PHASE 1: ASSIMILATE (syntax -> implicit turn extraction & world grounding)
+# PHASE 1: BIND & INTERPRET (syntax + core.word -> lex.cue, turn.claim, turn.question)
 # ==============================================================================
-@g.assimilate dt.group name=g_assimilate phase=assimilate policy=first_match priority=100 f.assimilated=false
-@r.assim.run dt.rule group=g_assimilate name=assimilate_and_ground priority=100 f.assimilated=false op=turn.assimilate op=memory.recall_context
+@g.bind dt.group name=g_bind phase=bind policy=first_match priority=105 f.bound=false
+@r.bind.run dt.rule group=g_bind name=bind_syntax_and_lexicon priority=105 f.bound=false op=lex.bind op=memory.recall_context
+
+@g.interpret dt.group name=g_interpret phase=interpret policy=all_matches priority=100 f.bound=true f.assimilated=false post_op=interpret.mark_assimilated
+@r.int.claims dt.rule group=g_interpret name=interpret_claims priority=95 f.has_self_cue=true op=interpret.emit_claims
+@r.int.summarize dt.rule group=g_interpret name=interpret_summarize priority=92 f.lex_intent=summarize op=interpret.emit_question arg.kind=summarize arg.attr=dialogue
+@r.int.compose dt.rule group=g_interpret name=interpret_compose priority=92 f.lex_intent=compose op=interpret.emit_question arg.kind=compose arg.attr=reflection
+@r.int.whatif dt.rule group=g_interpret name=interpret_whatif priority=91 f.lex_intent=what_if op=interpret.emit_question arg.kind=what_if
+@r.int.clauses dt.rule group=g_interpret name=interpret_clauses priority=80 not.lex_intent=summarize not.lex_intent=compose not.lex_intent=what_if op=interpret.resolve_clauses
 
 # ==============================================================================
 # PHASE 2: PLAN (explicit plan.goal + plan.step generation)

@@ -5,17 +5,70 @@ function cleanWord(w) {
   return String(w ?? '').trim();
 }
 
+function isUpperStart(str) {
+  const code = String(str ?? '').charCodeAt(0);
+  return code >= 65 && code <= 90;
+}
+
+function isTokenChar(ch) {
+  const c = ch.charCodeAt(0);
+  return (c >= 97 && c <= 122) || (c >= 48 && c <= 57) || ch === '_' || ch === '-';
+}
+
+/** Extract normalized lowercase tokens from any syntax string without regexes. */
+export function tokenizePlain(str) {
+  const s = String(str ?? '').trim().toLowerCase();
+  const out = [];
+  let cur = '';
+  for (let i = 0; i < s.length; i++) {
+    if (isTokenChar(s[i])) cur += s[i];
+    else if (cur) {
+      out.push(cur);
+      cur = '';
+    }
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+
+/** Collect all surface word tokens present in syntax.* wires on the Blackboard circuit. */
+export function collectCircuitTokens(circuit) {
+  const tokens = new Set();
+  for (const n of circuit.byType('syntax.nominal')) {
+    for (const w of [attrFirst(n, 'head', ''), ...attrValues(n, 'dependent')]) {
+      for (const t of tokenizePlain(w)) tokens.add(t);
+    }
+  }
+  for (const c of circuit.byType('syntax.clause')) {
+    for (const w of [
+      attrFirst(c, 'verb', ''),
+      ...attrValues(c, 'auxiliary'),
+      ...attrValues(c, 'modifier'),
+      ...attrValues(c, 'discourse'),
+    ]) {
+      for (const t of tokenizePlain(w)) tokens.add(t);
+    }
+  }
+  for (const r of circuit.byType('syntax.relation')) {
+    for (const m of attrValues(r, 'marker')) {
+      for (const t of tokenizePlain(m)) tokens.add(t);
+    }
+  }
+  return tokens;
+}
+
 function nominalPhraseInfo(circuit, wire) {
-  if (!wire) return { heads: [], dependents: [], phrases: [], rawWords: [] };
+  if (!wire) return { heads: [], dependents: [], phrases: [], rawWords: [], nodeIds: [] };
   if (wire.type === 'syntax.coordination') {
     const sub = attrValues(wire, 'conjunct').map((id) => circuit.get(id)).filter(Boolean);
-    const merged = { heads: [], dependents: [], phrases: [], rawWords: [] };
+    const merged = { heads: [], dependents: [], phrases: [], rawWords: [], nodeIds: [wire.id] };
     for (const s of sub) {
       const info = nominalPhraseInfo(circuit, s);
       merged.heads.push(...info.heads);
       merged.dependents.push(...info.dependents);
       merged.phrases.push(...info.phrases);
       merged.rawWords.push(...info.rawWords);
+      merged.nodeIds.push(...info.nodeIds);
     }
     return merged;
   }
@@ -28,15 +81,69 @@ function nominalPhraseInfo(circuit, wire) {
     dependents: deps,
     phrases: fullPhrase ? [fullPhrase] : [],
     rawWords: [...deps, head].filter(Boolean),
+    nodeIds: [wire.id],
   };
 }
 
-function resolveEntityCandidate(rawWord, catalog, session, { isProper = false, forceAnaphor = false } = {}) {
-  const lower = rawWord.toLowerCase();
+function collectClauseOrderedTokens(circuit, clauseWire) {
+  const relations = circuit.byType('syntax.relation');
+  const subjWire = circuit.get(attrFirst(clauseWire, 'subject'));
+  const subjInfo = nominalPhraseInfo(circuit, subjWire);
+  const compWires = attrValues(clauseWire, 'complement').map((id) => circuit.get(id)).filter(Boolean);
+  const compInfos = compWires.map((w) => nominalPhraseInfo(circuit, w));
+
+  const frontWords = [...attrValues(clauseWire, 'discourse'), ...attrValues(clauseWire, 'modifier')];
+  const auxWords = attrValues(clauseWire, 'auxiliary');
+  const verbWord = attrFirst(clauseWire, 'verb', '');
+  const postWords = [];
+
+  const isWhNominal = (info) => info.heads.some((h) => WH_WORDS.has(h.toLowerCase()));
+  if (isWhNominal(subjInfo)) {
+    frontWords.push(...subjInfo.rawWords);
+  } else {
+    postWords.push(...subjInfo.rawWords);
+  }
+
+  for (const ci of compInfos) {
+    if (attrFirst(clauseWire, 'form') === 'interrogative' && isWhNominal(ci)) {
+      frontWords.push(...ci.rawWords);
+    } else {
+      postWords.push(...ci.rawWords);
+    }
+  }
+
+  const attachedNodeIds = new Set([
+    clauseWire.id,
+    ...subjInfo.nodeIds,
+    ...compInfos.flatMap((ci) => ci.nodeIds),
+  ]);
+
+  const relWords = [];
+  for (const r of relations) {
+    const fromId = attrFirst(r, 'from', '').replace(/^\$/, '');
+    if (!attachedNodeIds.has(fromId)) continue;
+    relWords.push(...attrValues(r, 'marker'));
+    const target = circuit.get(attrFirst(r, 'to'));
+    if (target && target.type !== 'syntax.clause') {
+      relWords.push(...nominalPhraseInfo(circuit, target).rawWords);
+    }
+  }
+
+  const orderedRaw = [...frontWords, ...auxWords, verbWord, ...postWords, ...relWords].filter(Boolean);
+  return orderedRaw.flatMap((w) => tokenizePlain(w));
+}
+
+function isPureActionEntity(ent) {
+  if (!ent) return false;
+  return ent.types.size === 1 && ent.types.has('k.actions.action');
+}
+
+function resolveEntityCandidate(rawWord, catalog, session, anaphorWords, { isProper = false, forceAnaphor = false } = {}) {
+  const lower = String(rawWord ?? '').trim().toLowerCase();
   if (!lower || STOP_WORDS.has(lower) || WH_WORDS.has(lower)) return null;
 
-  if (forceAnaphor || PRONOUNS.has(lower)) {
-    if (forceAnaphor || ['it', 'its', 'they', 'them', 'their', 'those', 'these'].includes(lower)) {
+  if (forceAnaphor || anaphorWords.has(lower) || PRONOUNS.has(lower)) {
+    if (forceAnaphor || anaphorWords.has(lower)) {
       if (session.focus?.length) {
         return {
           canonical: session.focus[0],
@@ -89,133 +196,100 @@ function resolveEntityCandidate(rawWord, catalog, session, { isProper = false, f
   return null;
 }
 
-function isPureActionEntity(ent) {
-  if (!ent) return false;
-  return ent.types.size === 1 && ent.types.has('k.actions.action');
-}
-
-function detectClauseAttribute(clauseTextLower) {
-  if (/\b(border|borders|neighbour|neighbours|neighbor|neighbors)\b/.test(clauseTextLower)) return 'neighbour';
-  if (/\b(landlocked|coast|sea access)\b/.test(clauseTextLower)) return 'landlocked';
-  if (/\b(capital)\b/.test(clauseTextLower)) return 'capital';
-  if (/\b(population|how many people)\b/.test(clauseTextLower)) return 'population';
-  if (/\b(area|size|big|bigger|large|larger|small|smaller)\b/.test(clauseTextLower)) return 'size_or_area';
-  if (/\b(eat|eats|diet|food)\b/.test(clauseTextLower)) return 'eats';
-  if (/\b(live|lives|habitat|where)\b/.test(clauseTextLower)) return 'habitat';
-  if (/\b(wing|wings|part|parts)\b/.test(clauseTextLower)) return 'parts';
-  if (/\b(leg|legs)\b/.test(clauseTextLower)) return 'legs';
-  if (/\b(sound|say|noise)\b/.test(clauseTextLower)) return 'sound';
-  if (/\b(baby|young)\b/.test(clauseTextLower)) return 'baby';
-  if (/\b(colour|color|red|blue|green|yellow)\b/.test(clauseTextLower)) return 'colour';
-  if (/\b(moon|moons)\b/.test(clauseTextLower)) return 'moons';
-  if (/\b(ring|rings)\b/.test(clauseTextLower)) return 'rings';
-  if (/\b(day|orbit|year)\b/.test(clauseTextLower)) return 'day_or_orbit';
-  if (/\b(note|notes|chord|chords|scale|relative)\b/.test(clauseTextLower)) return 'music';
-  if (/\b(made of|ingredient|ingredients)\b/.test(clauseTextLower)) return 'made_of';
-  if (/\b(melting point|boiling point|taste|smell|density|atomic)\b/.test(clauseTextLower)) {
-    return clauseTextLower.match(/\b(melting point|boiling point|taste|smell|density|atomic)\b/)[1].replace(/\s+/g, '_');
-  }
-  if (/\b(used for|use for|purpose)\b/.test(clauseTextLower)) return 'used_for';
-  if (/\b(cover|covered|fur|feathers|scales)\b/.test(clauseTextLower)) return 'covering';
-  if (/\b(speed|fast)\b/.test(clauseTextLower)) return 'speed_about';
-  if (/\b(weight|heavy|weigh)\b/.test(clauseTextLower)) return 'weight_about';
-  if (/\b(temperature|hot|cold)\b/.test(clauseTextLower)) return 'temperature_about';
-  if (/\b(group|flock|pack|herd|pride)\b/.test(clauseTextLower)) return 'group';
-  return null;
-}
-
 /**
- * Assimilate the syntactic circuit from soplang-nlu into rich implicit turn.* wires:
- * entities, user claims/preferences, explicit & multi-clause questions, and grounded world shards.
+ * Step 1 (g_bind -> lex.bind): bind syntax.* wires against core.word lexical wires
+ * from sop-knowledge-worlds + worlds/lexical-cues.sop into lex.cue & turn.entity Blackboard wires.
+ * Zero regular expressions.
  */
-export function opTurnAssimilate({ circuit, ctx, wave }) {
-  const { catalog, session, text } = ctx;
-  const textLower = String(text ?? '').toLowerCase();
+export function opLexBind({ circuit, ctx, wave }) {
+  const { catalog, session } = ctx;
   const clauses = circuit.byType('syntax.clause');
   const nominals = circuit.byType('syntax.nominal');
-  const relations = circuit.byType('syntax.relation');
 
-  const allWords = [];
-  for (const n of nominals) allWords.push(attrFirst(n, 'head', ''), ...attrValues(n, 'dependent'));
-  for (const c of clauses) {
-    if (attrFirst(c, 'verb')) allWords.push(attrFirst(c, 'verb'));
-    allWords.push(...attrValues(c, 'modifier'), ...attrValues(c, 'discourse'));
+  for (const tok of collectCircuitTokens(circuit)) {
+    catalog.ensureWordLoaded(tok);
   }
-  for (const w of allWords) catalog.ensureWordLoaded(w);
-  for (const tok of textLower.match(/[a-z]+/g) || []) catalog.ensureWordLoaded(tok);
-  for (const like of session.memory?.likes || []) catalog.ensureWordLoaded(like);
+  for (const like of session.memory?.likes || []) {
+    catalog.ensureWordLoaded(like);
+  }
 
   const added = [];
+  const seenCueKeys = new Set();
+
+  const emitCuesForTokens = (tokens, clauseId = null) => {
+    const maxN = catalog.maxLexicalNgram || 3;
+    for (let i = 0; i < tokens.length; i++) {
+      for (let len = 1; len <= maxN && i + len <= tokens.length; len++) {
+        const phrase = tokens.slice(i, i + len).join(' ');
+        const entries = catalog.lookupLexical(phrase);
+        for (const e of entries) {
+          const dedup = `${e.kind}|${e.value}|${clauseId || ''}|${phrase}`;
+          if (seenCueKeys.has(dedup)) continue;
+          seenCueKeys.add(dedup);
+          added.push(circuit.makeWire(circuit.nextId('lc'), 'lex.cue', {
+            kind: e.kind,
+            value: e.value,
+            token: phrase,
+            means: e.means,
+            clause: clauseId ? `$${clauseId}` : undefined,
+          }, { kind: 'atom', value: 'atom', token: 'string', means: 'atom', clause: 'ref' }));
+        }
+      }
+    }
+  };
+
+  for (const c of clauses) {
+    emitCuesForTokens(collectClauseOrderedTokens(circuit, c), c.id);
+  }
+  for (const n of nominals) {
+    const toks = [...attrValues(n, 'dependent'), attrFirst(n, 'head', '')].flatMap((w) => tokenizePlain(w));
+    emitCuesForTokens(toks, null);
+  }
+
+  const anaphorWords = new Set();
+  for (const w of added) {
+    if (w.type === 'lex.cue' && attrFirst(w, 'kind') === 'anaphor') {
+      anaphorWords.add(attrFirst(w, 'token', '').toLowerCase());
+    }
+  }
+
+  // Register entities from nominals, skipping user-name predicates captured by self+be
+  const skipUserNames = new Set();
+  for (const c of clauses) {
+    const subj = nominalPhraseInfo(circuit, circuit.get(attrFirst(c, 'subject')));
+    const subjLower = subj.heads.map((h) => h.toLowerCase());
+    const depsLower = subj.dependents.map((d) => d.toLowerCase());
+    const verb = lemmatizeVerb(attrFirst(c, 'verb', ''));
+    if (attrFirst(c, 'form') === 'declarative' && depsLower.includes('my') && subjLower.includes('name') && verb === 'be') {
+      for (const compId of attrValues(c, 'complement')) {
+        for (const h of nominalPhraseInfo(circuit, circuit.get(compId)).heads) {
+          skipUserNames.add(h.toLowerCase());
+        }
+      }
+    }
+  }
+
   const seenEntities = new Set();
   const entityOrder = [];
-
   const registerEntity = (raw, { role = 'topic', isProper = false, forceAnaphor = false } = {}) => {
-    const resolved = resolveEntityCandidate(raw, catalog, session, { isProper, forceAnaphor });
+    const resolved = resolveEntityCandidate(raw, catalog, session, anaphorWords, { isProper, forceAnaphor });
     if (!resolved) return null;
     const key = resolved.canonical.toLowerCase();
     if (!seenEntities.has(key)) {
       seenEntities.add(key);
       entityOrder.push(resolved);
-      const id = circuit.nextId('te');
-      added.push(circuit.makeWire(id, 'turn.entity', {
+      added.push(circuit.makeWire(circuit.nextId('te'), 'turn.entity', {
         name: resolved.canonical,
         surface: resolved.surface,
         known: resolved.known ? 'true' : 'false',
         from_focus: resolved.fromFocus ? 'true' : 'false',
         proper_unknown: (!resolved.known && resolved.properUnknown) ? 'true' : 'false',
         role,
-      }, { name: 'atom', surface: 'string', known: 'atom', from_focus: 'atom', proper_unknown: 'atom', role: 'atom' }));
+      }, { name: 'atom', surface: 'string', known: 'boolean', from_focus: 'boolean', proper_unknown: 'boolean', role: 'atom' }));
     }
     return resolved;
   };
 
-  // Detect user name & personal preferences/claims from declarative clauses
-  const userNamesFound = [];
-  const userLikesFound = [];
-
-  for (const c of clauses) {
-    const form = attrFirst(c, 'form');
-    const verb = lemmatizeVerb(attrFirst(c, 'verb', ''));
-    const subjWire = circuit.get(attrFirst(c, 'subject'));
-    const subjInfo = nominalPhraseInfo(circuit, subjWire);
-    const compWires = attrValues(c, 'complement').map((id) => circuit.get(id)).filter(Boolean);
-    const compInfos = compWires.map((w) => nominalPhraseInfo(circuit, w));
-
-    const subjLower = subjInfo.heads.map((h) => h.toLowerCase());
-    const isFirstPerson = subjLower.includes('i') || (subjInfo.dependents.map((d) => d.toLowerCase()).includes('my') && subjLower.includes('name'));
-
-    if (form === 'declarative' && isFirstPerson) {
-      if (subjLower.includes('name') && verb === 'be') {
-        for (const ci of compInfos) {
-          for (const h of ci.heads) {
-            userNamesFound.push(h);
-            added.push(circuit.makeWire(circuit.nextId('tc'), 'turn.claim', {
-              kind: 'user_name',
-              key: 'name',
-              val: h,
-            }, { kind: 'atom', key: 'atom', val: 'atom' }));
-          }
-        }
-      } else if (['love', 'like', 'enjoy', 'prefer'].includes(verb)) {
-        for (const ci of compInfos) {
-          for (const p of ci.phrases) {
-            const ent = registerEntity(p, { role: 'liked_topic' });
-            const topic = ent?.canonical || lemmatizeNoun(p);
-            userLikesFound.push(topic);
-            added.push(circuit.makeWire(circuit.nextId('tc'), 'turn.claim', {
-              kind: 'user_like',
-              key: 'taste',
-              val: topic,
-              stance: 'likes',
-            }, { kind: 'atom', key: 'atom', val: 'atom', stance: 'atom' }));
-          }
-        }
-      }
-    }
-  }
-
-  // Register entities from all nominals (excluding user name & relational meta nouns)
-  const skipUserNames = new Set(userNamesFound.map((x) => x.toLowerCase()));
   for (const n of nominals) {
     const head = cleanWord(attrFirst(n, 'head', ''));
     if (!head || skipUserNames.has(head.toLowerCase())) continue;
@@ -223,8 +297,7 @@ export function opTurnAssimilate({ circuit, ctx, wave }) {
     const depsLower = deps.map((d) => d.toLowerCase());
     const nonStopDeps = deps.filter((d) => !STOP_WORDS.has(d.toLowerCase()) && !WH_WORDS.has(d.toLowerCase()));
 
-    // Handle anaphoric noun phrases like "those neighbours" -> resolve to session.focus[0]
-    if (depsLower.some((d) => ['those', 'these', 'its', 'their'].includes(d)) && NON_ENTITY_NOUNS.has(lemmatizeNoun(head))) {
+    if (depsLower.some((d) => anaphorWords.has(d)) && NON_ENTITY_NOUNS.has(lemmatizeNoun(head))) {
       registerEntity(head, { forceAnaphor: true });
       continue;
     }
@@ -233,110 +306,29 @@ export function opTurnAssimilate({ circuit, ctx, wave }) {
     if (nonStopDeps.length) {
       const phrase = [...nonStopDeps, head].join(' ');
       if (catalog.lookup(phrase)) {
-        registerEntity(phrase, { isProper: /^[A-Z]/.test(head) });
+        registerEntity(phrase, { isProper: isUpperStart(head) });
         matchedPhrase = true;
       } else {
         for (const dep of nonStopDeps) {
           if (catalog.lookup(dep) || catalog.lookup(lemmatizeNoun(dep))) {
-            registerEntity(dep, { isProper: /^[A-Z]/.test(dep) });
+            registerEntity(dep, { isProper: isUpperStart(dep) });
           }
         }
       }
     }
     if (!matchedPhrase) {
-      registerEntity(head, { isProper: /^[A-Z]/.test(head) || (head.length >= 4 && !STOP_WORDS.has(head.toLowerCase())) });
+      registerEntity(head, { isProper: isUpperStart(head) || (head.length >= 4 && !STOP_WORDS.has(head.toLowerCase())) });
     }
-  }
-
-  // Extract explicit & implicit questions PER CLAUSE (never bleeding "why" across clauses!)
-  const globalAttr = detectClauseAttribute(textLower);
-  const questions = [];
-
-  if (/\b(summarize|summarise|summary|recap)\b/.test(textLower)) {
-    questions.push({ kind: 'summarize', attr: 'dialogue', val: '' });
-  } else if (/\b(compose|reflection|short essay|write a short|connect those ideas|tie those together)\b/.test(textLower)) {
-    questions.push({ kind: 'compose', attr: 'reflection', val: '' });
-  } else if (/\bwhat if\b/.test(textLower)) {
-    questions.push({ kind: 'what_if', attr: globalAttr || 'rings', val: '' });
-  } else {
-    for (const c of clauses) {
-      const form = attrFirst(c, 'form');
-      const rawVerb = attrFirst(c, 'verb', '');
-      const verb = lemmatizeVerb(rawVerb);
-      const auxs = attrValues(c, 'auxiliary').map((a) => a.toLowerCase());
-      const mods = attrValues(c, 'modifier').map((m) => m.toLowerCase());
-      const subjW = circuit.get(attrFirst(c, 'subject'));
-      const compWs = attrValues(c, 'complement').map((id) => circuit.get(id)).filter(Boolean);
-      const relWords = relations
-        .filter((r) => attrFirst(r, 'from') === c.id)
-        .flatMap((r) => [attrFirst(r, 'marker', ''), ...nominalPhraseInfo(circuit, circuit.get(attrFirst(r, 'to'))).rawWords]);
-
-      const clauseWords = [
-        ...nominalPhraseInfo(circuit, subjW).rawWords,
-        rawVerb,
-        ...auxs,
-        ...mods,
-        ...compWs.flatMap((w) => nominalPhraseInfo(circuit, w).rawWords),
-        ...relWords,
-      ].filter(Boolean);
-      const clauseTextLower = clauseWords.join(' ').toLowerCase();
-      const clauseAttr = detectClauseAttribute(clauseTextLower) || globalAttr;
-
-      const isQuestionClause = form === 'interrogative' || WH_WORDS.has(clauseWords[0]?.toLowerCase()) || (clauses.length === 1 && /\?$/.test(textLower));
-
-      if (isQuestionClause) {
-        const hasCommon = /\bcommon\b/.test(clauseTextLower) || (entityOrder.length >= 2 && /\b(both|share|similar|common)\b/.test(clauseTextLower));
-        if (hasCommon) {
-          questions.push({ kind: 'compare_shared', attr: 'shared', val: '', clause: c.id });
-        } else if (/\b(compare|difference|versus|vs|between)\b/.test(clauseTextLower) || /\b(bigger|larger|smaller|older|longer|higher)\b/.test(clauseTextLower)) {
-          questions.push({ kind: entityOrder.length >= 2 ? 'compare_diff' : 'ask_prop', attr: clauseAttr || 'size_or_area', val: '', clause: c.id });
-        } else if (mods.includes('why') || /\bwhy\b/.test(clauseTextLower)) {
-          questions.push({ kind: 'why', attr: clauseAttr || verb || 'reason', val: clauseAttr || verb, clause: c.id });
-        } else if (auxs.includes('can') || auxs.includes('could')) {
-          questions.push({ kind: 'verify_ability', attr: 'can', val: verb, clause: c.id });
-        } else if (clauseAttr === 'landlocked' && /\bwhich\b/.test(clauseTextLower)) {
-          questions.push({ kind: 'ask_constraint', attr: 'landlocked', val: 'true', clause: c.id });
-        } else if (clauseAttr && clauseAttr !== 'general') {
-          questions.push({ kind: 'ask_prop', attr: clauseAttr, val: '', clause: c.id });
-        } else if (/\bwhat (is|are)\b/.test(clauseTextLower) || /\btell me about\b/.test(clauseTextLower)) {
-          questions.push({ kind: 'ask_def', attr: 'about', val: '', clause: c.id });
-        } else {
-          questions.push({ kind: 'ask_prop', attr: 'general', val: '', clause: c.id });
-        }
-      } else if (form === 'imperative' && /\b(tell|describe|explain|compare)\b/.test(verb)) {
-        if (/\bcompare\b/.test(verb)) questions.push({ kind: 'compare_diff', attr: clauseAttr || 'general', val: '', clause: c.id });
-        else questions.push({ kind: 'ask_def', attr: clauseAttr || 'about', val: '', clause: c.id });
-      }
-    }
-  }
-
-  if (!questions.length) {
-    const hasGreet = clauses.some((c) => attrValues(c, 'discourse').some((d) => /^(hi|hello|hey)$/i.test(d)))
-      || /^(hi|hello|hey)\b/i.test(textLower);
-    questions.push({
-      kind: userLikesFound.length ? 'open_remark' : hasGreet && !entityOrder.length ? 'greet' : 'open_remark',
-      attr: globalAttr || 'general',
-      val: '',
-    });
-  }
-
-  for (const q of questions) {
-    added.push(circuit.makeWire(circuit.nextId('tq'), 'turn.question', {
-      kind: q.kind,
-      attr: q.attr || 'general',
-      val: q.val || undefined,
-      clause: q.clause ? `$${q.clause}` : undefined,
-    }, { kind: 'atom', attr: 'atom', val: 'atom', clause: 'ref' }));
   }
 
   const metaWire = circuit.byType('turn.meta')[0];
   if (metaWire) {
-    circuit.rewriteWire(metaWire.id, { assimilated: ['true'] }, { replace: false, viaOp: 'turn.assimilate', wave });
+    circuit.rewriteWire(metaWire.id, { bound: ['true'] }, { replace: false, viaOp: 'lex.bind', wave });
   } else {
-    added.push(circuit.makeWire('tm1', 'turn.meta', { assimilated: 'true', replan_done: 'false' }, { assimilated: 'atom', replan_done: 'atom' }));
+    added.push(circuit.makeWire('tm1', 'turn.meta', { bound: 'true', assimilated: 'false', replan_done: 'false' }, { bound: 'boolean', assimilated: 'boolean', replan_done: 'boolean' }));
   }
 
-  circuit.applyPatch({ add: added }, { viaOp: 'turn.assimilate', wave });
+  circuit.applyPatch({ add: added }, { viaOp: 'lex.bind', wave });
 
   for (const e of entityOrder) {
     if (e.known && !e.fromFocus) {
@@ -345,6 +337,178 @@ export function opTurnAssimilate({ circuit, ctx, wave }) {
   }
 
   return {
-    summary: `entities=[${entityOrder.map((e) => `${e.canonical}${e.known ? '' : '(?)'}`).join(', ')}], questions=[${questions.map((q) => `${q.kind}:${q.attr}`).join(', ')}]`,
+    summary: `bound ${added.filter((w) => w.type === 'lex.cue').length} lex.cues, ${entityOrder.length} entities`,
   };
+}
+
+/**
+ * Step 2a (g_interpret -> interpret.emit_claims): extract user_name & user_like claims
+ * purely from declarative syntax.clause + lex.cue(claim) wires.
+ */
+export function opInterpretEmitClaims({ circuit, ctx, wave }) {
+  const { catalog } = ctx;
+  const clauses = circuit.byType('syntax.clause');
+  const lexCues = circuit.byType('lex.cue');
+  const selfTokens = new Set(lexCues.filter((w) => attrFirst(w, 'kind') === 'self').map((w) => attrFirst(w, 'token')));
+  const likeClaimTokens = new Set(
+    lexCues.filter((w) => attrFirst(w, 'kind') === 'claim' && attrFirst(w, 'value') === 'user_like').map((w) => attrFirst(w, 'token')),
+  );
+
+  const added = [];
+  for (const c of clauses) {
+    if (attrFirst(c, 'form') !== 'declarative') continue;
+    const verb = lemmatizeVerb(attrFirst(c, 'verb', ''));
+    const subjInfo = nominalPhraseInfo(circuit, circuit.get(attrFirst(c, 'subject')));
+    const subjLower = subjInfo.heads.map((h) => h.toLowerCase());
+    const subjDepsLower = subjInfo.dependents.map((d) => d.toLowerCase());
+    const isFirstPerson = subjLower.some((s) => selfTokens.has(s)) || (subjDepsLower.some((d) => selfTokens.has(d)) && subjLower.includes('name'));
+    if (!isFirstPerson) continue;
+
+    const compInfos = attrValues(c, 'complement').map((id) => nominalPhraseInfo(circuit, circuit.get(id)));
+    if (subjLower.includes('name') && verb === 'be') {
+      for (const ci of compInfos) {
+        for (const h of ci.heads) {
+          added.push(circuit.makeWire(circuit.nextId('tc'), 'turn.claim', {
+            kind: 'user_name',
+            key: 'name',
+            val: h,
+          }, { kind: 'atom', key: 'atom', val: 'atom' }));
+        }
+      }
+    } else if (likeClaimTokens.has(verb)) {
+      for (const ci of compInfos) {
+        for (const p of ci.phrases) {
+          const ent = catalog.lookup(p) || catalog.lookup(lemmatizeNoun(p));
+          const topic = ent ? ent.displayName : lemmatizeNoun(p);
+          added.push(circuit.makeWire(circuit.nextId('tc'), 'turn.claim', {
+            kind: 'user_like',
+            key: 'taste',
+            val: topic,
+            stance: 'likes',
+          }, { kind: 'atom', key: 'atom', val: 'atom', stance: 'atom' }));
+          const existingEntity = circuit.byType('turn.entity').find((e) => attrFirst(e, 'name', '').toLowerCase() === topic.toLowerCase());
+          if (existingEntity) {
+            circuit.rewriteWire(existingEntity.id, { role: ['liked_topic'] }, { replace: false, viaOp: 'interpret.emit_claims', wave });
+          }
+        }
+      }
+    }
+  }
+
+  if (added.length) circuit.applyPatch({ add: added }, { viaOp: 'interpret.emit_claims', wave });
+  return { summary: `emitted ${added.length} user claims` };
+}
+
+/**
+ * Step 2b (g_interpret -> interpret.emit_question): triggered by Decision-Table rules for global intents.
+ */
+export function opInterpretEmitQuestion({ circuit, args, wave }) {
+  const kind = args.kind || 'open_remark';
+  const slotCue = circuit.byType('lex.cue').find((w) => attrFirst(w, 'kind') === 'slot');
+  const attr = args.attr || (slotCue ? attrFirst(slotCue, 'value') : 'general');
+  const qWire = circuit.makeWire(circuit.nextId('tq'), 'turn.question', {
+    kind,
+    attr,
+    val: args.val || undefined,
+  }, { kind: 'atom', attr: 'atom', val: 'atom' });
+  circuit.applyPatch({ add: [qWire] }, { viaOp: 'interpret.emit_question', wave });
+  return { summary: `emit question ${kind}:${attr}` };
+}
+
+/**
+ * Step 2c (g_interpret -> interpret.resolve_clauses): resolve per-clause turn.question wires
+ * purely from syntax.clause + lex.cue + turn.entity Blackboard wires.
+ */
+export function opInterpretResolveClauses({ circuit, ctx, wave }) {
+  const clauses = circuit.byType('syntax.clause');
+  const lexCues = circuit.byType('lex.cue');
+  const entities = circuit.byType('turn.entity');
+  const claims = circuit.byType('turn.claim');
+  const textTrimmed = String(ctx.text ?? '').trim();
+
+  const cuesForClause = (clauseId) => lexCues.filter((w) => attrFirst(w, 'clause') === clauseId);
+  const hasCue = (list, kind, value = null) => list.some((w) => attrFirst(w, 'kind') === kind && (value === null || attrFirst(w, 'value') === value));
+  const getSlotValue = (list) => {
+    const slots = list.filter((w) => attrFirst(w, 'kind') === 'slot').map((w) => attrFirst(w, 'value'));
+    return slots[0] || null;
+  };
+  const globalSlot = getSlotValue(lexCues);
+
+  const questions = [];
+  for (const c of clauses) {
+    const form = attrFirst(c, 'form');
+    const rawVerb = attrFirst(c, 'verb', '');
+    const verb = lemmatizeVerb(rawVerb);
+    const auxs = attrValues(c, 'auxiliary').map((a) => a.toLowerCase());
+    const cCues = cuesForClause(c.id);
+    const clauseSlot = getSlotValue(cCues) || globalSlot;
+    const cTokens = collectClauseOrderedTokens(circuit, c);
+
+    const isQuestionClause =
+      form === 'interrogative'
+      || (cTokens.length > 0 && WH_WORDS.has(cTokens[0]))
+      || (clauses.length === 1 && textTrimmed.endsWith('?'));
+
+    if (isQuestionClause) {
+      const hasShared = hasCue(cCues, 'intent', 'compare_shared_strong')
+        || (entities.length >= 2 && hasCue(cCues, 'intent', 'compare_shared'));
+
+      if (hasShared) {
+        questions.push({ kind: 'compare_shared', attr: 'shared', val: '', clause: c.id });
+      } else if (hasCue(cCues, 'intent', 'compare_diff')) {
+        questions.push({
+          kind: entities.length >= 2 ? 'compare_diff' : 'ask_prop',
+          attr: clauseSlot || 'size_or_area',
+          val: '',
+          clause: c.id,
+        });
+      } else if (hasCue(cCues, 'intent', 'why')) {
+        questions.push({ kind: 'why', attr: clauseSlot || verb || 'reason', val: clauseSlot || verb, clause: c.id });
+      } else if (auxs.includes('can') || auxs.includes('could')) {
+        questions.push({ kind: 'verify_ability', attr: 'can', val: verb, clause: c.id });
+      } else if (clauseSlot === 'landlocked' && hasCue(cCues, 'intent', 'which')) {
+        questions.push({ kind: 'ask_constraint', attr: 'landlocked', val: 'true', clause: c.id });
+      } else if (clauseSlot && clauseSlot !== 'general') {
+        questions.push({ kind: 'ask_prop', attr: clauseSlot, val: '', clause: c.id });
+      } else if (hasCue(cCues, 'intent', 'ask_def')) {
+        questions.push({ kind: 'ask_def', attr: 'about', val: '', clause: c.id });
+      } else {
+        questions.push({ kind: 'ask_prop', attr: 'general', val: '', clause: c.id });
+      }
+    } else if (form === 'imperative' && (hasCue(cCues, 'intent', 'imperative_def') || hasCue(cCues, 'intent', 'compare_diff'))) {
+      if (hasCue(cCues, 'intent', 'compare_diff')) {
+        questions.push({ kind: 'compare_diff', attr: clauseSlot || 'general', val: '', clause: c.id });
+      } else {
+        questions.push({ kind: 'ask_def', attr: clauseSlot || 'about', val: '', clause: c.id });
+      }
+    }
+  }
+
+  if (!questions.length) {
+    const hasGreet = hasCue(lexCues, 'intent', 'greet');
+    const hasLikeClaim = claims.some((c) => attrFirst(c, 'kind') === 'user_like');
+    questions.push({
+      kind: hasLikeClaim ? 'open_remark' : (hasGreet && !entities.length ? 'greet' : 'open_remark'),
+      attr: globalSlot || 'general',
+      val: '',
+    });
+  }
+
+  const added = questions.map((q) => circuit.makeWire(circuit.nextId('tq'), 'turn.question', {
+    kind: q.kind,
+    attr: q.attr || 'general',
+    val: q.val || undefined,
+    clause: q.clause ? `$${q.clause}` : undefined,
+  }, { kind: 'atom', attr: 'atom', val: 'atom', clause: 'ref' }));
+
+  circuit.applyPatch({ add: added }, { viaOp: 'interpret.resolve_clauses', wave });
+  return { summary: `questions=[${questions.map((q) => `${q.kind}:${q.attr}`).join(', ')}]` };
+}
+
+export function opInterpretMarkAssimilated({ circuit, wave }) {
+  const metaWire = circuit.byType('turn.meta')[0];
+  if (metaWire) {
+    circuit.rewriteWire(metaWire.id, { assimilated: ['true'] }, { replace: false, viaOp: 'interpret.mark_assimilated', wave });
+  }
+  return { summary: 'assimilated=true' };
 }

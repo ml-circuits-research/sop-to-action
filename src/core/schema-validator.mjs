@@ -129,6 +129,7 @@ export class SchemaValidator {
     const byId = new Map(wires.map((w) => [w.id, w]));
 
     for (const w of wires) {
+      if (w.type.startsWith('core.')) continue;
       const spec = this._resolveTypeSpec(w.type);
       if (!spec) {
         if (strictUnknownTypes) {
