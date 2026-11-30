@@ -192,3 +192,32 @@ test('Lexical binding uses core.word wires (lex.cue) and g_interpret with zero r
     await synth.close();
   }
 });
+
+test('Ontological ask_def queries resolve country aliases (USA) without river collision and use k.words definitions', async () => {
+  const synth = await createSynthesizer({ nluStrategy: 'spacy', seed: 101 });
+  try {
+    const s = synth.createSession();
+
+    const ro = await s.turn('What is Romania?');
+    assert.match(ro.reply, /Europe/i);
+    assert.match(ro.reply, /Bucharest/i);
+
+    const usa1 = await s.turn('What is USA?');
+    assert.match(usa1.reply, /United States/i);
+    assert.match(usa1.reply, /North America|Washington/i);
+    assert.doesNotMatch(usa1.reply, /Russia|is in Europe/i);
+
+    const usa2 = await s.turn('What is the USA?');
+    assert.match(usa2.reply, /United States/i);
+    assert.doesNotMatch(usa2.reply, /Russia|is in Europe/i);
+
+    const dem = await s.turn('What is democracy?');
+    assert.match(dem.reply, /political|government|people/i);
+
+    const cat = await s.turn('What is a cat?');
+    assert.match(cat.reply, /mammal|feline/i);
+    assert.doesNotMatch(cat.reply, /^Cat cannot fly/i);
+  } finally {
+    await synth.close();
+  }
+});

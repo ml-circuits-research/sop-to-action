@@ -112,6 +112,21 @@ function formatAttrFactText(ent, attr, vals, catalog, entries = []) {
   if (attr === 'relative') return `the relative key of ${name} is ${joined}`;
   if (attr === 'enharmonic') return `in music notation, the note ${name} has enharmonic spellings like ${joined}`;
   if (attr === 'quality') return `${name} is a ${joined} chord`;
+  if (attr === 'language') return `the official language of ${name} is ${joined}`;
+  if (attr === 'formal') return `${name} is officially called the ${joined}`;
+  if (attr === 'gloss') {
+    const g = stripTrailingDot(joined);
+    const gl = g.toLowerCase();
+    const startsArticleOrPrep = ['a ', 'an ', 'the ', 'in ', 'on ', 'of '].some((p) => gl.startsWith(p));
+    if (startsArticleOrPrep) return `${name} is ${g}`;
+    const art = 'aeiouAEIOU'.includes(g[0] || '') ? 'an' : 'a';
+    return `${name} is ${art} ${g}`;
+  }
+  if (attr === 'instance_of') {
+    const v0 = vList[0];
+    const useAn = 'aeiouAEIOU'.includes(v0?.[0] || '') && !v0.toLowerCase().startsWith('eu');
+    return `${name} is ${useAn ? 'an' : 'a'} ${v0}`;
+  }
   if (attr === 'is_a') return `${name} is ${'aeiouAEIOU'.includes(vList[0]?.[0] || '') ? 'an' : 'a'} ${vList[0]}`;
   if (attr === 'kind') return `${name} is ${'aeiouAEIOU'.includes(vList[0]?.[0] || '') ? 'an' : 'a'} ${vList[0]}`;
   return `the ${attr.replaceAll('_', ' ')} of ${name} is ${joined}`;
@@ -413,7 +428,7 @@ export function opQuerySolve({ circuit, ctx, wave }) {
           }, wave, 'query.solve');
         }
       } else if (askedAttr === 'general' || askedAttr === 'about') {
-        // Return highest-interest facts for "Tell me about Venus" / "What is a firefly?"
+        // Return highest-interest facts for "Tell me about Venus" / "What is Romania?" / "What is democracy?"
         const bridges = findBridgeForEntity(catalog, ent.displayName);
         for (const b of bridges) {
           addFinding(circuit, added, {
@@ -427,8 +442,65 @@ export function opQuerySolve({ circuit, ctx, wave }) {
             interest: 5.5,
           }, wave, 'query.solve');
         }
+
+        const isDefQuery = qKind === 'ask_def';
+        const pickedKeys = new Set();
+
+        // For explicit "What is X?" definition queries, lead with ontological identity (gloss / type / country summary)
+        if (isDefQuery && !bridges.length) {
+          if (ent.attrs.has('gloss')) {
+            const entries = ent.attrs.get('gloss');
+            pickedKeys.add('gloss');
+            addFinding(circuit, added, {
+              kind: 'direct_fact',
+              entity: ent.displayName,
+              attr: 'gloss',
+              val: entries[0].val,
+              text: formatAttrFactText(ent, 'gloss', entries[0].val, catalog, entries),
+              sourceShard: entries[0].shard,
+              sourceWire: entries[0].wireId,
+              interest: 5.2,
+            }, wave, 'query.solve');
+          } else if (ent.types.has('k.geo.country')) {
+            const cont = catalog.getAttr(ent, 'continent')[0];
+            const cap = catalog.getAttr(ent, 'capital')[0];
+            const defParts = [cont ? `a country in ${cont}` : 'a country'];
+            if (cap) defParts.push(`whose capital is ${cap}`);
+            if (cont) pickedKeys.add('continent');
+            if (cap) pickedKeys.add('capital');
+            addFinding(circuit, added, {
+              kind: 'direct_fact',
+              entity: ent.displayName,
+              attr: 'class',
+              val: cont || 'country',
+              text: `${ent.displayName} is ${defParts.join(' ')}`,
+              sourceShard: [...ent.shards][0] || 'k.geo',
+              interest: 5.2,
+            }, wave, 'query.solve');
+          } else {
+            const defKey = ['instance_of', 'class', 'kind', 'is_a'].find((k) => ent.attrs.has(k));
+            if (defKey) {
+              const entries = ent.attrs.get(defKey);
+              pickedKeys.add(defKey);
+              addFinding(circuit, added, {
+                kind: 'direct_fact',
+                entity: ent.displayName,
+                attr: defKey,
+                val: entries[0].val,
+                text: formatAttrFactText(ent, defKey, [entries[0].val], catalog, entries),
+                sourceShard: entries[0].shard,
+                sourceWire: entries[0].wireId,
+                interest: 4.8,
+              }, wave, 'query.solve');
+            }
+          }
+        }
+
         const candidates = [];
         for (const [k, entries] of ent.attrs.entries()) {
+          if (pickedKeys.has(k)) continue;
+          if (isDefQuery && ['cannot', 'part_of', 'formal'].includes(k)) continue;
+          if (pickedKeys.has('gloss') && ['instance_of', 'is_a', 'class', 'kind'].includes(k)) continue;
           candidates.push({
             k,
             entries,
@@ -437,7 +509,8 @@ export function opQuerySolve({ circuit, ctx, wave }) {
           });
         }
         candidates.sort((a, b) => b.score - a.score);
-        for (const c of candidates.slice(0, 2)) {
+        const remainingSlots = isDefQuery && pickedKeys.size ? 1 : 2;
+        for (const c of candidates.slice(0, remainingSlots)) {
           addFinding(circuit, added, {
             kind: 'direct_fact',
             entity: ent.displayName,

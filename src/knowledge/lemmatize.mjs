@@ -103,7 +103,8 @@ export const STOP_WORDS = new Set([
   'only', 'all', 'every', 'each', 'both', 'other', 'another', 'such', 'so', 'even', 'still',
   'there', 'here', 'far', 'right', 'now', 'today', 'honestly', 'actually', 'basically', 'well',
   'please', 'wait', 'hey', 'hi', 'hello', 'thanks', 'yes', 'no', 'maybe', 'probably', 'guess',
-  'thing', 'things', 'something', 'anything', 'break', 'bit', 'lot',
+  'thing', 'things', 'something', 'anything', 'somewhere', 'anywhere', 'everywhere', 'nowhere',
+  'someone', 'anyone', 'everyone', 'nobody', 'break', 'bit', 'lot',
 ]);
 
 /** Nouns that act as relational/meta words rather than standalone entities to look up. */

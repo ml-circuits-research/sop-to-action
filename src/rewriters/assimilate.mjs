@@ -247,9 +247,15 @@ export function opLexBind({ circuit, ctx, wave }) {
   }
 
   const anaphorWords = new Set();
+  const cueEntitySkipWords = new Set();
+  const keepTopicCues = new Set(['music', 'star', 'stars', 'guitar', 'coffee', 'ice']);
   for (const w of added) {
-    if (w.type === 'lex.cue' && attrFirst(w, 'kind') === 'anaphor') {
-      anaphorWords.add(attrFirst(w, 'token', '').toLowerCase());
+    if (w.type !== 'lex.cue') continue;
+    const k = attrFirst(w, 'kind');
+    const tok = attrFirst(w, 'token', '').toLowerCase();
+    if (k === 'anaphor') anaphorWords.add(tok);
+    else if ((k === 'slot' || k === 'intent') && !tok.includes(' ') && !keepTopicCues.has(tok)) {
+      cueEntitySkipWords.add(tok);
     }
   }
 
@@ -301,6 +307,7 @@ export function opLexBind({ circuit, ctx, wave }) {
       registerEntity(head, { forceAnaphor: true });
       continue;
     }
+    if (cueEntitySkipWords.has(head.toLowerCase()) && !isUpperStart(head)) continue;
 
     let matchedPhrase = false;
     if (nonStopDeps.length) {
