@@ -1,4 +1,10 @@
+# k.culture/shards/geography-landmarks: 36 k.culture.item wires (name, domain, qid, summary, lead_fact, causal_fact, …); 31 core.word wires (text, means, of)
+# sources: wikidata+culture-alias, wikipedia+wikidata (36 versions)
+# license: CC-BY-SA-4.0
+# script: import-culture (src/ingest/import-culture.mjs)
+# named=model on every fact wire (LLM/dataset-written): none — values are imported verbatim from the sources above
 # General-culture SOP Lang v1.1 shard (geography-landmarks) — deterministically compiled from Wikipedia REST + Wikidata (Zero LLM)
+# Wikidata values are CC0-1.0; the Wikipedia REST summaries are CC-BY-SA-4.0 and govern this file.
 
 @k.cul.danube k.culture.item name=Danube domain=geography-landmarks qid=Q1653 summary="second-longest river in Europe" lead_fact="The Danube is a river in Europe, the second-longest after the Volga." causal_fact="It flows through Central and Southeastern Europe, from the Black Forest of Germany south through the Danube Delta in Romania into the Black Sea." instance_of="river" instance_of="transboundary river" country="Germany" country="Austria" core.source="wikipedia+wikidata Q1653"
 @k.cul.alias.danube core.word text="Donau" text="Danube River" text="River Danube" means="Danube" of="k.culture.item.name" core.source=wikidata+culture-alias

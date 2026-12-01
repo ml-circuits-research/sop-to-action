@@ -1,4 +1,10 @@
+# k.culture/shards/nature-everyday: 35 k.culture.item wires (name, domain, qid, summary, lead_fact, detail_fact, …); 25 core.word wires (text, means, of)
+# sources: wikidata+culture-alias, wikipedia+wikidata (35 versions)
+# license: CC-BY-SA-4.0
+# script: import-culture (src/ingest/import-culture.mjs)
+# named=model on every fact wire (LLM/dataset-written): none — values are imported verbatim from the sources above
 # General-culture SOP Lang v1.1 shard (nature-everyday) — deterministically compiled from Wikipedia REST + Wikidata (Zero LLM)
+# Wikidata values are CC0-1.0; the Wikipedia REST summaries are CC-BY-SA-4.0 and govern this file.
 
 @k.cul.octopus k.culture.item name=Octopus domain=nature-everyday qid=Q40152 summary="order of molluscs" lead_fact="An octopus is a soft-bodied, eight-limbed mollusc of the order Octopoda." detail_fact="The order consists of some 300 species and is grouped within the class Cephalopoda with squids, cuttlefish, and nautiloids." causal_fact="An octopus can radically deform its shape, enabling it to squeeze through small gaps." instance_of="taxon" core.source="wikipedia+wikidata Q40152"
 @k.cul.alias.octopus core.word text="octopods" text="octopodes" means="Octopus" of="k.culture.item.name" core.source=wikidata+culture-alias

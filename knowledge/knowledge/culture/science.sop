@@ -1,4 +1,10 @@
+# k.culture/shards/science: 44 k.culture.item wires (name, domain, qid, summary, lead_fact, detail_fact, …); 38 core.word wires (text, means, of)
+# sources: wikidata+culture-alias, wikipedia+wikidata (44 versions)
+# license: CC-BY-SA-4.0
+# script: import-culture (src/ingest/import-culture.mjs)
+# named=model on every fact wire (LLM/dataset-written): none — values are imported verbatim from the sources above
 # General-culture SOP Lang v1.1 shard (science) — deterministically compiled from Wikipedia REST + Wikidata (Zero LLM)
+# Wikidata values are CC0-1.0; the Wikipedia REST summaries are CC-BY-SA-4.0 and govern this file.
 
 @k.cul.general_relativity k.culture.item name="General relativity" domain=science qid=Q11452 summary="standard and classical physics theory of gravity and space" lead_fact="General relativity generalizes special relativity and refines Isaac Newton's law of universal gravitation, providing a unified description of gravity as a geometric property of space and time, or four-dimensional spacetime." detail_fact="In particular, the curvature of spacetime is directly related to the energy, momentum, and stress of whatever is present, including matter and radiation." causal_fact="The relation is specified by the Einstein field equations, a system of second-order partial differential equations." instance_of="scientific theory" instance_of="physical law" creator="Albert Einstein" year="1916" core.source="wikipedia+wikidata Q11452"
 @k.cul.alias.general_relativity core.word text="Relativity" text="general theory of relativity" text="GTR" means="General relativity" of="k.culture.item.name" core.source=wikidata+culture-alias

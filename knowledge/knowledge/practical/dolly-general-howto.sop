@@ -1,3 +1,8 @@
+# k.practical/shards/dolly-general-howto: 950 k.practical.qa wires (topic, category, qtype, keywords, question, answer, …)
+# sources: databricks-dolly-15k/general_qa
+# license: CC-BY-SA-3.0
+# script: import-chat-knowledge (src/ingest/import-chat-knowledge.mjs)
+# named=model on every fact wire (LLM/dataset-written): none — values are imported verbatim from the sources above
 # Real human general QA & practical chat compiled from databricks-dolly-15k (90% split, CC-BY-SA-3.0)
 
 @k.prac.dgen_1 k.practical.qa topic="How do I start running" category=general_qa qtype=how keywords=start keywords=running keywords=run question="How do I start running?" answer="Make sure you get comfortable running shoes and attire." detail="Start with achievable goal in mind like a 5K race. If you never ran before, start gradually from a walk, to brisk walk, light jog aiming for 15-30mins initially. Slowly increase your running time and distance as your fitness level improves. One of the most important things is cool down and gentle stretching. Always listen to your body,." core.source="databricks-dolly-15k/general_qa"

@@ -1,4 +1,10 @@
+# k.practical/shards/everyday-guides: 18 k.practical.qa wires (topic, category, qtype, keywords, question, answer, …)
+# sources: s2a-everyday-guides
+# license: Apache-2.0
+# script: import-chat-knowledge (src/ingest/import-chat-knowledge.mjs)
+# named=model on every fact wire (LLM/dataset-written): none — values are imported verbatim from the sources above
 # Everyday practical guides, how-to mechanisms & actionable advice (SOP Lang v1.1)
+# Hand-written in this repository (curated guides); no dataset, no language model.
 
 @k.prac.guide_1 k.practical.qa topic="Sleep hygiene and better sleep" category=howto qtype=tips keywords=sleep keywords=sleeping keywords=better keywords=insomnia keywords=bedtime keywords=rest keywords=circadian keywords=nap keywords=tired question="Give me practical tips for sleeping better." answer="Keep a consistent sleep and wake schedule every day, get bright morning daylight to anchor your circadian rhythm, and keep your bedroom cool, dark, and quiet." detail="Avoid caffeine after early afternoon, dim bright screens 45 minutes before bed, and avoid heavy meals or intense exercise right before sleeping." core.source="s2a-everyday-guides"
 @k.prac.guide_2 k.practical.qa topic="Effective studying and retention" category=howto qtype=tips keywords=study keywords=studying keywords=learn keywords=learning keywords=memorize keywords=exam keywords=retention keywords=recall question="How can I study more effectively?" answer="Replace passive re-reading with active recall (testing yourself from memory) and spaced repetition across several days." detail="Short focused blocks such as 25-45 minutes followed by brief breaks prevent fatigue, and teaching a concept in plain words quickly exposes gaps." core.source="s2a-everyday-guides"

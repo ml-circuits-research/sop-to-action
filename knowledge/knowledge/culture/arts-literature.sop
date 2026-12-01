@@ -1,4 +1,10 @@
+# k.culture/shards/arts-literature: 37 k.culture.item wires (name, domain, qid, summary, lead_fact, detail_fact, …); 26 core.word wires (text, means, of)
+# sources: wikidata+culture-alias, wikipedia+wikidata (37 versions)
+# license: CC-BY-SA-4.0
+# script: import-culture (src/ingest/import-culture.mjs)
+# named=model on every fact wire (LLM/dataset-written): none — values are imported verbatim from the sources above
 # General-culture SOP Lang v1.1 shard (arts-literature) — deterministically compiled from Wikipedia REST + Wikidata (Zero LLM)
+# Wikidata values are CC0-1.0; the Wikipedia REST summaries are CC-BY-SA-4.0 and govern this file.
 
 @k.cul.mona_lisa k.culture.item name="Mona Lisa" domain=arts-literature qid=Q12418 summary="oil painting by Leonardo da Vinci in the Louvre, Paris" lead_fact="The Mona Lisa is a half-length portrait painting by the Italian artist Leonardo da Vinci." detail_fact="Considered an archetypal masterpiece of the Italian Renaissance, it has been described as \"the best known, the most visited, the most written about, the most sung about, [and] the most parodied work of art in the world\"." instance_of="painting" field="portrait" era="Italian Renaissance" country="France" country="Republic of Florence" creator="Leonardo da Vinci" year="1503" core.source="wikipedia+wikidata Q12418"
 @k.cul.alias.mona_lisa core.word text="The Mona Lisa" means="Mona Lisa" of="k.culture.item.name" core.source=wikidata+culture-alias

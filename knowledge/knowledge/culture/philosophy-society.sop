@@ -1,4 +1,10 @@
+# k.culture/shards/philosophy-society: 33 k.culture.item wires (name, domain, qid, summary, lead_fact, detail_fact, …); 24 core.word wires (text, means, of)
+# sources: wikidata+culture-alias, wikipedia+wikidata (33 versions)
+# license: CC-BY-SA-4.0
+# script: import-culture (src/ingest/import-culture.mjs)
+# named=model on every fact wire (LLM/dataset-written): none — values are imported verbatim from the sources above
 # General-culture SOP Lang v1.1 shard (philosophy-society) — deterministically compiled from Wikipedia REST + Wikidata (Zero LLM)
+# Wikidata values are CC0-1.0; the Wikipedia REST summaries are CC-BY-SA-4.0 and govern this file.
 
 @k.cul.stoicism k.culture.item name=Stoicism domain=philosophy-society qid=Q48235 summary="school of Hellenistic philosophy who held that the practice of virtue suffices to attain eudaimonia" lead_fact="Stoicism is a philosophical movement and practical guide to living, emphasizing daily self-discipline and moral improvement, which originated in the Hellenistic period of ancient Greece and continued well into the Roman Imperial period." detail_fact="The ancient Stoics believed that the universe operated according to reason, or logos, providing a unified account of the world, constructed from ideals of rational discourse, monistic physics, and naturalistic ethics." instance_of="philosophical schools and traditions" creator="Zeno of Citium" year="300 BCE" core.source="wikipedia+wikidata Q48235"
 @k.cul.alias.stoicism core.word text="the porch" text="stoics" text="Stoa" means="Stoicism" of="k.culture.item.name" core.source=wikidata+culture-alias

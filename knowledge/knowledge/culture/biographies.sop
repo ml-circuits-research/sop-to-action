@@ -1,4 +1,10 @@
+# k.culture/shards/biographies: 48 k.culture.item wires (name, domain, qid, summary, lead_fact, detail_fact, …); 43 core.word wires (text, means, of)
+# sources: wikidata+culture-alias, wikipedia+wikidata (48 versions)
+# license: CC-BY-SA-4.0
+# script: import-culture (src/ingest/import-culture.mjs)
+# named=model on every fact wire (LLM/dataset-written): none — values are imported verbatim from the sources above
 # General-culture SOP Lang v1.1 shard (biographies) — deterministically compiled from Wikipedia REST + Wikidata (Zero LLM)
+# Wikidata values are CC0-1.0; the Wikipedia REST summaries are CC-BY-SA-4.0 and govern this file.
 
 @k.cul.leonardo_da_vinci k.culture.item name="Leonardo da Vinci" domain=biographies qid=Q762 summary="Italian Renaissance polymath (1452−1519)" lead_fact="Leonardo di ser Piero da Vinci, better known as Leonardo da Vinci, was an Italian polymath of the High Renaissance who was active as a painter, draughtsman, engineer, scientist, anatomist, sculptor, and architect." detail_fact="While his fame initially rested on his achievements as a painter, he has also become known for his notebooks, in which he made drawings and notes on a variety of subjects, including anatomy, astronomy, botany, cartography, painting, and palaeontology." causal_fact="Leonardo is widely regarded as a genius who epitomised the Renaissance humanist ideal, and his collective works contributed to the development of European art to an extent rivalled only by that of his younger contemporary Michelangelo." instance_of="human" field="Renaissance architecture" field="scenography" era="High Renaissance" era="Renaissance" country="Republic of Florence" notable_work="Adoration of the Magi" notable_work="Virgin of the Rocks" notable_work="Mona Lisa" notable_work="The Last Supper" year="1452" core.source="wikipedia+wikidata Q762"
 @k.cul.alias.leonardo_da_vinci core.word text="Da Vinci" text="Leonardo" means="Leonardo da Vinci" of="k.culture.item.name" core.source=wikidata+culture-alias

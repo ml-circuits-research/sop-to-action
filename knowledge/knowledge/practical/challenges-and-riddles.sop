@@ -1,4 +1,10 @@
+# k.practical/shards/challenges-and-riddles: 18 k.practical.qa wires (topic, category, qtype, keywords, answer, detail, …)
+# sources: s2a-challenges
+# license: Apache-2.0
+# script: none (hand-written)
+# named=model on every fact wire (LLM/dataset-written): none — values are imported verbatim from the sources above
 # Classic Cognitive Reflection Tests, Lateral-Thinking Riddles & Logic Challenges (SOP Lang v1.1)
+# Hand-written in this repository; no dataset, no language model.
 
 @k.prac.chal_bat_ball k.practical.qa topic="Bat and ball cognitive reflection puzzle" category=howto qtype=what keywords=bat keywords=ball keywords=dollar keywords=cost keywords=1.10 keywords=costs answer="The ball costs $0.05 (5 cents), not 10 cents." detail="If the ball cost $0.10, a bat costing $1.00 more would be $1.10, making the total $1.20. Setting x + (x + 1.00) = 1.10 gives x = $0.05 for the ball and $1.05 for the bat." core.source=s2a-challenges
 @k.prac.chal_machines k.practical.qa topic="5 machines 5 minutes widgets puzzle" category=howto qtype=what keywords=machines keywords=minutes keywords=widgets keywords=100 answer="It takes 5 minutes for 100 machines to make 100 widgets." detail="Each machine works in parallel and takes 5 minutes to produce 1 widget, so 100 machines working simultaneously also take 5 minutes." core.source=s2a-challenges

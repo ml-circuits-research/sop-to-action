@@ -3,7 +3,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SchemaValidator } from '../core/schema-validator.mjs';
-import { formatSop, writeVal } from '../core/sop.mjs';
+import { attrValues, formatWire, parseSop, writeVal } from '../core/sop.mjs';
+import { buildShardHeader, describeShardWires } from './skw-header.mjs';
 import { lemmatizeNoun, lemmatizeVerb, STOP_WORDS, WH_WORDS } from '../knowledge/lemmatize.mjs';
 
 const PRACTICAL_DIR = fileURLToPath(new URL('../../knowledge/knowledge/practical', import.meta.url));
@@ -121,7 +122,7 @@ function parseCsvRows(csvText) {
   return rows;
 }
 
-function makeQaWire(id, { topic, category, qtype, keywords, question, answer, detail, myth, source }) {
+function makeQaWire({ topic, category, qtype, keywords, question, answer, detail, myth, source }) {
   const attrs = {
     topic: [writeVal(topic, 'string')],
     category: [writeVal(category, 'atom')],
@@ -136,7 +137,7 @@ function makeQaWire(id, { topic, category, qtype, keywords, question, answer, de
   for (const k of Object.keys(attrs)) {
     if (!attrs[k] || !attrs[k].length) delete attrs[k];
   }
-  return { id, type: 'k.practical.qa', attrs };
+  return { type: 'k.practical.qa', attrs };
 }
 
 const EVERYDAY_GUIDES = [
@@ -311,7 +312,179 @@ function isGoodDollyItem(row) {
   return true;
 }
 
-export async function runChatKnowledgeImport() {
+/**
+ * Shard writer shared by every table of this importer (and by the tests' fixtures), so the scale
+ * path works for any importer table, not only for the dataset names below.
+ *
+ * - `--shard-size N` (default 5000) caps the wires of one shard file: past that, the table
+ *   continues in `<baseName>-2.sop`, `-3.sop`, … The id carries the shard, so ids stay unique
+ *   across files: `k.prac.dopen_1` … in the first shard, `k.prac.dopen2_1` … in the second.
+ * - `--append` resumes from the last wire id already on disk: the wires of the existing shards are
+ *   counted, that many accepted items are skipped, and the last shard is filled before new ones
+ *   are opened. Every file is rewritten from its parsed wires, so a re-run is byte-identical.
+ * - Headers are SKW-style (`src/ingest/skw-header.mjs`) and are rebuilt from the wires they hold.
+ */
+export const PRACTICAL_WORLD = 'k.practical';
+export const DEFAULT_SHARD_SIZE = 5000;
+
+const TABLES = {
+  guides: {
+    baseName: 'everyday-guides',
+    idPrefix: 'k.prac.guide',
+    license: 'Apache-2.0',
+    cap: Number.POSITIVE_INFINITY,
+    notes: [
+      '# Everyday practical guides, how-to mechanisms & actionable advice (SOP Lang v1.1)',
+      'Hand-written in this repository (curated guides); no dataset, no language model.',
+    ],
+  },
+  dollyOpenQa: {
+    baseName: 'dolly-open-qa',
+    idPrefix: 'k.prac.dopen',
+    license: 'CC-BY-SA-3.0',
+    cap: 950,
+    notes: ['# Real human open QA compiled from databricks-dolly-15k (90% train split, CC-BY-SA-3.0)'],
+  },
+  dollyGeneral: {
+    baseName: 'dolly-general-howto',
+    idPrefix: 'k.prac.dgen',
+    license: 'CC-BY-SA-3.0',
+    cap: 950,
+    notes: ['# Real human general QA & practical chat compiled from databricks-dolly-15k (90% split, CC-BY-SA-3.0)'],
+  },
+  truthful: {
+    baseName: 'truthful-qa',
+    idPrefix: 'k.prac.truth',
+    license: 'Apache-2.0',
+    cap: Number.POSITIVE_INFINITY,
+    notes: ['# Myth-busting & high-precision QA compiled from TruthfulQA (90% split, Apache-2.0)'],
+  },
+};
+
+export const CHAT_TABLES = TABLES;
+const SCRIPT_LABEL = 'import-chat-knowledge (src/ingest/import-chat-knowledge.mjs)';
+
+/** The file of shard `shardNo` of a table: `base.sop`, `base-2.sop`, … */
+export function shardFileName(baseName, shardNo) {
+  return shardNo === 1 ? `${baseName}.sop` : `${baseName}-${shardNo}.sop`;
+}
+
+/** The wire id of sequence `seq` in shard `shardNo`: the shard number is part of the prefix. */
+export function shardWireId(idPrefix, shardNo, seq) {
+  return `${idPrefix}${shardNo > 1 ? shardNo : ''}_${seq}`;
+}
+
+function lastSequence(wires) {
+  let max = 0;
+  for (const wire of wires) {
+    const match = /_(\d+)$/.exec(wire.id);
+    if (match) max = Math.max(max, Number(match[1]));
+  }
+  return max;
+}
+
+/** The shards of a table already on disk, in order (stops at the first missing number). */
+export function readTableShards(dir, baseName) {
+  const shards = [];
+  for (let shardNo = 1; ; shardNo += 1) {
+    const file = join(dir, shardFileName(baseName, shardNo));
+    if (!existsSync(file)) break;
+    const text = readFileSync(file, 'utf8');
+    shards.push({ file, shardNo, text, wires: parseSop(text) });
+  }
+  return shards;
+}
+
+function renderShard({ table, world, shardNo, wires }) {
+  const sources = [...new Set(wires.flatMap((wire) => attrValues(wire, 'core.source')))];
+  const header = buildShardHeader({
+    world,
+    shard: shardFileName(table.baseName, shardNo).replace(/\.sop$/, ''),
+    description: describeShardWires(wires),
+    sources,
+    license: table.license,
+    script: SCRIPT_LABEL,
+    named: wires.some((wire) => (wire.attrs?.named || []).length) ? 'model' : 'none',
+    notes: table.notes || [],
+  });
+  return `${header}\n${wires.map(formatWire).join('\n')}\n`;
+}
+
+/**
+ * Write `items` (wires without ids) into the table's shard files, assigning ids per shard.
+ * Returns { files, shards: [{ shardNo, wires }], resumed, written }.
+ */
+export function writeTableShards({
+  dir,
+  table,
+  items = [],
+  shardSize = DEFAULT_SHARD_SIZE,
+  append = false,
+  world = PRACTICAL_WORLD,
+  validate = null,
+}) {
+  const size = Math.max(1, Number(shardSize) || DEFAULT_SHARD_SIZE);
+  const existing = append ? readTableShards(dir, table.baseName) : [];
+  const resumed = existing.reduce((n, shard) => n + shard.wires.length, 0);
+  const fresh = items.slice(resumed);
+  const chunks = existing.map((shard) => ({ shardNo: shard.shardNo, wires: [...shard.wires] }));
+  const files = existing.map((shard) => shard.file);
+  if (!fresh.length) return { files, shards: chunks, resumed, written: 0 };
+
+  let cursor = 0;
+  while (cursor < fresh.length) {
+    const current = chunks[chunks.length - 1];
+    const room = current ? size - current.wires.length : 0;
+    if (current && room > 0) {
+      const shardNo = current.shardNo;
+      let seq = lastSequence(current.wires);
+      for (const item of fresh.slice(cursor, cursor + room)) {
+        seq += 1;
+        current.wires.push({ id: shardWireId(table.idPrefix, shardNo, seq), type: item.type, attrs: item.attrs });
+      }
+      cursor += Math.min(room, fresh.length - cursor);
+      continue;
+    }
+    const shardNo = current ? current.shardNo + 1 : 1;
+    chunks.push({ shardNo, wires: [] });
+  }
+
+  if (validate) {
+    for (const chunk of chunks) {
+      validate(chunk.wires, shardFileName(table.baseName, chunk.shardNo));
+    }
+  }
+  for (const chunk of chunks) {
+    const file = join(dir, shardFileName(table.baseName, chunk.shardNo));
+    writeFileSync(file, renderShard({ table, world, shardNo: chunk.shardNo, wires: chunk.wires }), 'utf8');
+  }
+  return { files: chunks.map((chunk) => join(dir, shardFileName(table.baseName, chunk.shardNo))), shards: chunks, resumed, written: fresh.length };
+}
+
+export function parseChatImportArgs(argv) {
+  const options = { limit: null, shardSize: DEFAULT_SHARD_SIZE, append: false, help: false };
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (arg === '--limit') {
+      const value = Number(argv[++i]);
+      if (!Number.isInteger(value) || value <= 0) throw new Error('--limit needs a positive integer');
+      options.limit = value;
+    } else if (arg === '--shard-size') {
+      const value = Number(argv[++i]);
+      if (!Number.isInteger(value) || value <= 0) throw new Error('--shard-size needs a positive integer');
+      options.shardSize = value;
+    } else if (arg === '--append') {
+      options.append = true;
+    } else if (arg === '--help' || arg === '-h') {
+      options.help = true;
+    } else {
+      throw new Error(`unknown argument: ${arg}`);
+    }
+  }
+  return options;
+}
+
+export async function runChatKnowledgeImport({ limit = null, shardSize = DEFAULT_SHARD_SIZE, append = false } = {}) {
   mkdirSync(PRACTICAL_DIR, { recursive: true });
   mkdirSync(CACHE_DATASET_DIR, { recursive: true });
 
@@ -327,9 +500,14 @@ export async function runChatKnowledgeImport() {
     if (!res.ok) throw new Error(`Schema violation in ${label}: ${JSON.stringify(res.violations.slice(0, 5))}`);
   };
 
+  // `--limit` raises (or lowers) the cap of every table; each table keeps its own default.
+  const cap = (table) => (limit === null ? table.cap : limit);
+  const write = (table, items) =>
+    writeTableShards({ dir: PRACTICAL_DIR, table, items: items.slice(0, cap(table)), shardSize, append, validate: validateBatch });
+
   // 1. Curated everyday how-to / tips / mechanism guides
-  const guideWires = EVERYDAY_GUIDES.map((g, i) =>
-    makeQaWire(`k.prac.guide_${i + 1}`, {
+  const guideWires = EVERYDAY_GUIDES.map((g) =>
+    makeQaWire({
       topic: g.topic,
       category: 'howto',
       qtype: g.qtype,
@@ -340,12 +518,7 @@ export async function runChatKnowledgeImport() {
       source: 's2a-everyday-guides',
     }),
   );
-  validateBatch(guideWires, 'everyday-guides');
-  writeFileSync(
-    join(PRACTICAL_DIR, 'everyday-guides.sop'),
-    `# Everyday practical guides, how-to mechanisms & actionable advice (SOP Lang v1.1)\n\n${formatSop(guideWires)}\n`,
-    'utf8',
-  );
+  const guides = write(TABLES.guides, guideWires);
 
   // 2. Databricks Dolly-15k (90% compiled into open_qa / general_qa; 10% strictly held out!)
   const dollyLines = readFileSync(dollyPath, 'utf8').split('\n').filter(Boolean);
@@ -353,8 +526,8 @@ export async function runChatKnowledgeImport() {
   const dollyGeneral = [];
   const heldOut = [];
 
-  let openSeq = 1;
-  let genSeq = 1;
+  const openCap = cap(TABLES.dollyOpenQa);
+  const generalCap = cap(TABLES.dollyGeneral);
   for (const line of dollyLines) {
     let row;
     try { row = JSON.parse(line); } catch { continue; }
@@ -373,8 +546,8 @@ export async function runChatKnowledgeImport() {
     const qtype = detectQType(q);
     const topic = q.replace(/[?!.]+$/, '').slice(0, 80);
 
-    if (row.category === 'open_qa' && dollyOpen.length < 950) {
-      dollyOpen.push(makeQaWire(`k.prac.dopen_${openSeq++}`, {
+    if (row.category === 'open_qa' && dollyOpen.length < openCap) {
+      dollyOpen.push(makeQaWire({
         topic,
         category: 'open_qa',
         qtype,
@@ -384,8 +557,8 @@ export async function runChatKnowledgeImport() {
         detail,
         source: 'databricks-dolly-15k/open_qa',
       }));
-    } else if (row.category === 'general_qa' && dollyGeneral.length < 950) {
-      dollyGeneral.push(makeQaWire(`k.prac.dgen_${genSeq++}`, {
+    } else if (row.category === 'general_qa' && dollyGeneral.length < generalCap) {
+      dollyGeneral.push(makeQaWire({
         topic,
         category: 'general_qa',
         qtype,
@@ -398,23 +571,12 @@ export async function runChatKnowledgeImport() {
     }
   }
 
-  validateBatch(dollyOpen, 'dolly-open-qa');
-  validateBatch(dollyGeneral, 'dolly-general-howto');
-  writeFileSync(
-    join(PRACTICAL_DIR, 'dolly-open-qa.sop'),
-    `# Real human open QA compiled from databricks-dolly-15k (90% train split, CC-BY-SA-3.0)\n\n${formatSop(dollyOpen)}\n`,
-    'utf8',
-  );
-  writeFileSync(
-    join(PRACTICAL_DIR, 'dolly-general-howto.sop'),
-    `# Real human general QA & practical chat compiled from databricks-dolly-15k (90% split, CC-BY-SA-3.0)\n\n${formatSop(dollyGeneral)}\n`,
-    'utf8',
-  );
+  const openQa = write(TABLES.dollyOpenQa, dollyOpen);
+  const generalQa = write(TABLES.dollyGeneral, dollyGeneral);
 
   // 3. TruthfulQA (90% myth-busting & factual answers; 10% strictly held out!)
   const csvRows = parseCsvRows(readFileSync(truthfulPath, 'utf8')).slice(1);
   const truthfulWires = [];
-  let tSeq = 1;
   for (const r of csvRows) {
     const [, category, rawQ, bestAns, bestWrong] = r;
     const q = cleanText(rawQ);
@@ -430,7 +592,7 @@ export async function runChatKnowledgeImport() {
     }
 
     const qtype = detectQType(q);
-    truthfulWires.push(makeQaWire(`k.prac.truth_${tSeq++}`, {
+    truthfulWires.push(makeQaWire({
       topic: `${q.replace(/[?!.]+$/, '').slice(0, 72)} (${category || 'Fact'})`,
       category: 'truthful',
       qtype,
@@ -442,24 +604,38 @@ export async function runChatKnowledgeImport() {
     }));
   }
 
-  validateBatch(truthfulWires, 'truthful-qa');
-  writeFileSync(
-    join(PRACTICAL_DIR, 'truthful-qa.sop'),
-    `# Myth-busting & high-precision QA compiled from TruthfulQA (90% split, Apache-2.0)\n\n${formatSop(truthfulWires)}\n`,
-    'utf8',
-  );
+  const truthful = write(TABLES.truthful, truthfulWires);
 
   console.log({
-    guides: guideWires.length,
-    dollyOpen: dollyOpen.length,
-    dollyGeneral: dollyGeneral.length,
-    truthful: truthfulWires.length,
+    guides: { wires: guides.written + guides.resumed, shards: guides.shards.length },
+    dollyOpen: { wires: openQa.written + openQa.resumed, shards: openQa.shards.length },
+    dollyGeneral: { wires: generalQa.written + generalQa.resumed, shards: generalQa.shards.length },
+    truthful: { wires: truthful.written + truthful.resumed, shards: truthful.shards.length },
+    written: guides.written + openQa.written + generalQa.written + truthful.written,
     heldOutReserved: heldOut.length,
+    limit: limit === null ? 'table defaults' : limit,
+    shardSize,
+    append,
   });
 }
 
 if (process.argv[1] && process.argv[1] === fileURLToPath(import.meta.url)) {
-  runChatKnowledgeImport().catch((err) => {
+  let options;
+  try {
+    options = parseChatImportArgs(process.argv.slice(2));
+  } catch (err) {
+    console.error(err.message);
+    console.error('usage: node src/ingest/import-chat-knowledge.mjs [--limit N] [--shard-size N] [--append]');
+    process.exit(2);
+  }
+  if (options.help) {
+    console.log('usage: node src/ingest/import-chat-knowledge.mjs [--limit N] [--shard-size N] [--append]');
+    console.log('  --limit N        cap the wires of every table (default: each table\'s own cap, 950 for the dolly tables)');
+    console.log(`  --shard-size N   wires per shard file; past N the table continues in <name>-2.sop, -3.sop (default ${DEFAULT_SHARD_SIZE})`);
+    console.log('  --append         resume from the last wire id on disk instead of rewriting the files');
+    process.exit(0);
+  }
+  runChatKnowledgeImport(options).catch((err) => {
     console.error('Chat knowledge import failed:', err);
     process.exit(1);
   });

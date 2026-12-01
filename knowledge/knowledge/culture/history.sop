@@ -1,4 +1,10 @@
+# k.culture/shards/history: 40 k.culture.item wires (name, domain, qid, summary, lead_fact, detail_fact, …); 30 core.word wires (text, means, of)
+# sources: wikidata+culture-alias, wikipedia+wikidata (40 versions)
+# license: CC-BY-SA-4.0
+# script: import-culture (src/ingest/import-culture.mjs)
+# named=model on every fact wire (LLM/dataset-written): none — values are imported verbatim from the sources above
 # General-culture SOP Lang v1.1 shard (history) — deterministically compiled from Wikipedia REST + Wikidata (Zero LLM)
+# Wikidata values are CC0-1.0; the Wikipedia REST summaries are CC-BY-SA-4.0 and govern this file.
 
 @k.cul.renaissance k.culture.item name=Renaissance domain=history qid=Q4692 summary="cultural movement that spanned the period roughly from the 14th to the 17th century" lead_fact="The Renaissance was a European period of history and cultural movement taking place at the end of the Middle Ages and the beginning of the Early modern era." detail_fact="It is variously defined as covering the 15th and 16th centuries or, more broadly, as lasting from the 16th century to the 17th century." causal_fact="It was characterized by the European rediscovery and revival of the literary, philosophical, and artistic achievements of classical antiquity." instance_of="art movement" instance_of="cultural movement" core.source="wikipedia+wikidata Q4692"
 @k.cul.ancient_greece k.culture.item name="Ancient Greece" domain=history qid=Q11772 summary="Greek civilization from 1200 BC to 600 AD" lead_fact="Prior to the Roman period, most of this area was officially unified only once, from 338 to 323 BC under the Kingdom of Macedon." causal_fact="In Western history, the era of classical antiquity was immediately followed by the Early Middle Ages and the Byzantine period." instance_of="art style" instance_of="ancient civilization" core.source="wikipedia+wikidata Q11772"

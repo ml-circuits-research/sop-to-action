@@ -2,7 +2,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SchemaValidator } from '../core/schema-validator.mjs';
-import { formatSop, writeVal } from '../core/sop.mjs';
+import { attrValues, formatSop, writeVal } from '../core/sop.mjs';
+import { buildShardHeader, describeShardWires } from './skw-header.mjs';
 
 const CULTURE_DIR = fileURLToPath(new URL('../../knowledge/knowledge/culture', import.meta.url));
 const CULTURE_SCHEMA = fileURLToPath(new URL('../../schemas/w.s2a.culture.schema.sop', import.meta.url));
@@ -410,7 +411,19 @@ export async function runCultureImport({ outputDir = CULTURE_DIR } = {}) {
     }
 
     const outPath = join(outputDir, `${domain}.sop`);
-    const header = `# General-culture SOP Lang v1.1 shard (${domain}) — deterministically compiled from Wikipedia REST + Wikidata (Zero LLM)\n`;
+    const header = buildShardHeader({
+      world: 'k.culture',
+      shard: domain,
+      description: describeShardWires(wires),
+      sources: [...new Set(wires.flatMap((w) => attrValues(w, 'core.source')))],
+      license: 'CC-BY-SA-4.0',
+      script: 'import-culture (src/ingest/import-culture.mjs)',
+      named: wires.some((w) => (w.attrs?.named || []).length) ? 'model' : 'none',
+      notes: [
+        `# General-culture SOP Lang v1.1 shard (${domain}) — deterministically compiled from Wikipedia REST + Wikidata (Zero LLM)`,
+        'Wikidata values are CC0-1.0; the Wikipedia REST summaries are CC-BY-SA-4.0 and govern this file.',
+      ],
+    });
     writeFileSync(outPath, `${header}\n${formatSop(wires)}\n`, 'utf8');
     domainCounts[domain] = wires.filter((w) => w.type === 'k.culture.item').length;
   }

@@ -1,3 +1,8 @@
+# k.practical/shards/dolly-open-qa: 950 k.practical.qa wires (topic, category, qtype, keywords, question, answer, …)
+# sources: databricks-dolly-15k/open_qa
+# license: CC-BY-SA-3.0
+# script: import-chat-knowledge (src/ingest/import-chat-knowledge.mjs)
+# named=model on every fact wire (LLM/dataset-written): none — values are imported verbatim from the sources above
 # Real human open QA compiled from databricks-dolly-15k (90% train split, CC-BY-SA-3.0)
 
 @k.prac.dopen_1 k.practical.qa topic="Alice's parents have three daughters: Amy, Jessy, and what’s the name of the thi" category=open_qa qtype=general keywords=alice keywords=parents keywords=parent keywords=daughters keywords=daughter keywords=amy keywords=jessy keywords=and keywords=third question="Alice's parents have three daughters: Amy, Jessy, and what’s the name of the third daughter?" answer="The name of the third daughter is Alice" core.source="databricks-dolly-15k/open_qa"
