@@ -7,7 +7,7 @@ circuit. The reply text is never inspected, and there is **no LLM anywhere** —
 exact, deterministic assertion over wire attributes.
 
 The intent layer itself is data: `knowledge/rules/intent/patterns.sop` (patterns) matched against
-`worlds/lexical-cues.sop` (cue phrases). A failing golden case is therefore usually a *data* bug —
+`knowledge/knowledge/lexicon/cues.sop` (cue phrases). A failing golden case is therefore usually a *data* bug —
 a missing cue phrase or an over-broad condition — never a reason to special-case JS. That is the
 intended fix path: add the cue, tighten the condition, re-run.
 

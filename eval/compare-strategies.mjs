@@ -10,8 +10,8 @@ import { REALISTIC_DIALOGUES } from './realistic-dialogues.mjs';
 
 const COMPARISON_REPORT = fileURLToPath(new URL('../vision/strategy-comparison.md', import.meta.url));
 const LOCAL_WORLDS = [
-  fileURLToPath(new URL('../worlds/topics-and-preferences.sop', import.meta.url)),
-  fileURLToPath(new URL('../worlds/lexical-cues.sop', import.meta.url)),
+  fileURLToPath(new URL('../knowledge/knowledge/bridges/topics.sop', import.meta.url)),
+  fileURLToPath(new URL('../knowledge/knowledge/lexicon/cues.sop', import.meta.url)),
 ];
 
 const BOILERPLATE_PATTERNS = [
