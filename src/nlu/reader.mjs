@@ -72,6 +72,9 @@ export async function createNluReader({ strategy = 'spacy' } = {}) {
   } else if (strategy === 'rvss') {
     const mod = await import(fileURLToPath(new URL('../../../soplang-nlu/strategies/rvss/index.mjs', import.meta.url)));
     chosenStrategy = mod.rvss;
+  } else if (strategy === 'brainvss') {
+    const mod = await import(fileURLToPath(new URL('../../../soplang-nlu/strategies/brainvss/index.mjs', import.meta.url)));
+    chosenStrategy = mod.brainvss;
   } else {
     const mod = await import(fileURLToPath(new URL('../../../soplang-nlu/strategies/hmm-rules/index.mjs', import.meta.url)));
     chosenStrategy = mod.hmmRules;

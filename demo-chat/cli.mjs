@@ -32,7 +32,7 @@ function parseArgs(argv) {
     else if (a === '--once') opts.once = argv[++i] ?? '';
     else if (a === '--help' || a === '-h') {
       console.log(
-        `Usage: node demo-chat/cli.mjs [--strategy ${AVAILABLE_STRATEGIES.join('|')}] [--storage ${AVAILABLE_STORAGES.join('|')}] [--spell hybrid|world-symspell|naive|off] [--nlu spacy|hmm-rules] [--seed N] [--trace] [--once "<text>"]`,
+        `Usage: node demo-chat/cli.mjs [--strategy ${AVAILABLE_STRATEGIES.join('|')}] [--storage ${AVAILABLE_STORAGES.join('|')}] [--spell hybrid|world-symspell|naive|off] [--nlu spacy|rvss|brainvss|hmm-rules] [--seed N] [--trace] [--once "<text>"]`,
       );
       process.exit(0);
     } else {
@@ -57,7 +57,7 @@ function formatHelp(spellBridge) {
     '  /dt /beam /horn /guided /episodic — scurtături directe (merg și /1 /2 /3 /4 /5, /qud)',
     '  /compare [text]           — compară toate cele 5 strategii pe text (sau pe ultima ta replică)',
     `  /storage [memory|sqlite]  — afișează sau schimbă strategia de stocare (.sop pur)`,
-    '  /nlu [spacy|rvss|hmm-rules]— afișează sau schimbă parserul soplang-nlu',
+    '  /nlu [spacy|rvss|brainvss|hmm-rules]— afișează sau schimbă parserul soplang-nlu',
     `  /spell [strategie]        — afișează/schimbă spellchecker (${spellBridge.availableStrategies().join(', ')})`,
     '  /facts | /forget          — afișează sau șterge regulile/faptele învățate episodic + corecțiile WSD',
     '  /thinking                 — pornește/oprește linia gri de gândire (💭)',
@@ -285,7 +285,7 @@ async function handleLine(rawLine) {
 
     if (cmd === '/nlu') {
       if (!args.length) {
-        console.log(`Active NLU strategy: ${synth.nluEngine} (available: spacy, rvss, hmm-rules)`);
+        console.log(`Active NLU strategy: ${synth.nluEngine} (available: spacy, rvss, brainvss, hmm-rules)`);
       } else {
         try {
           const next = await synth.setNluStrategy(args[0]);
