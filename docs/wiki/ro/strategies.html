@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Strategii — sop-to-action wiki</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="navtoggle" aria-label="Deschide navigarea" aria-controls="sidebar">&#9776;</button>
+  <span class="crumb">Strategii</span>
+  <span class="lang" aria-label="Limba"><a href="../strategies.html" data-lang="en">EN</a><span class="on">RO</span></span>
+</header>
+<div id="backdrop"></div>
+<div class="layout">
+  <aside id="sidebar">
+    <div class="brand">wiki sop-to-action <small>generat din datele din repo</small></div>
+    <nav><div class="group">Prezentare generală</div><a class="item" href="index.html">Hubul wiki<small>ce este aceasta, statistici în timp real</small></a><a class="item" href="pipeline.html">Concepte &amp; faze<small>cum călătorește un turn</small></a><div class="group">Date &amp; scheme</div><a class="item" href="schemas.html">Scheme &amp; tipuri de wire<small>fiecare slot, fiecare enum</small></a><a class="item" href="knowledge.html">Arborele de cunoaștere<small>shard-uri, numărători, export SKW</small></a><a class="item" href="preferences.html">Preferințe<small>straturile agent.pref</small></a><div class="group">Strategii</div><a class="item active" href="strategies.html">Toate strategiile<small>5 motoare, ce diferă</small></a><a class="item" href="strategy-decision-table.html">decision-table<small>pipeline + reguli</small></a><a class="item" href="strategy-beam-kernel.html">beam-kernel<small>pipeline + reguli</small></a><a class="item" href="strategy-horn-regression.html">horn-regression<small>pipeline + reguli</small></a><a class="item" href="strategy-guided-synthesis.html">guided-synthesis<small>pipeline + reguli</small></a><a class="item" href="strategy-episodic-qud.html">episodic-qud<small>pipeline + reguli</small></a><div class="group">Interfețe</div><a class="item" href="tools.html">Instrumente &amp; op-uri<small>registrul de op + CLI</small></a><a class="item" href="intents.html">Taxonomia intențiilor<small>modele + fraze cue</small></a><a class="item" href="discourse.html">Discurs &amp; stil<small>mișcări, constrângeri</small></a><div class="group">Calitate</div><a class="item" href="eval.html">Evaluare<small>cazuri, verificări automate, metrici</small></a><a class="item" href="quality.html">Clase de defecțiune<small>defect → mecanism</small></a><a class="item" href="roadmap.html">Foaie de parcurs<small>muncă planificată, onest</small></a></nav>
+    <div class="docsback"><a href="../../index.html">Toată documentația</a></div>
+    <div class="langrow"><span class="lang" aria-label="Limba"><a href="../strategies.html" data-lang="en">EN</a><span class="on">RO</span></span></div>
+  </aside>
+  <main>
+    <article>
+      <h1>Strategii</h1>
+      <p class="lead">Cele cinci motoare interschimbabile și colecția de reguli de care este condus fiecare.</p>
+      <p class="idnote">Titlurile de coloană, cheile, tipurile de wire și semnăturile de op sunt identificatori: rămân în engleză în ambele limbi. Listele de cue-uri, numele de dataset și șabloanele de răspuns citate sunt date verbatim din repository, afișate exact cum sunt stocate.</p>
+<h2>Cinci motoare, un singur pipeline</h2>
+<p>Toate cele cinci strategii împart același front end (puntea de spell, <code>soplang-nlu</code>, tabla neagră Circuit, <code>lex.bind</code>, <code>interpret.*</code>) și aceeași politică de răspuns; ceea ce diferă este modul în care raționează, planifică și selectează textul. Oricare dintre ele poate fi schimbată în timpul rulării fără a pierde memoria sesiunii (<code>setStrategy</code>, comanda CLI <code>/st</code>).</p>
+<div class="tw"><table><thead><tr><th>strategie</th><th>sursă</th><th>autodescriere pe o singură linie (din comentariul clasei sale)</th><th>date de reguli</th></tr></thead><tbody><tr><td><a href="strategy-decision-table.html"><code>decision-table</code></a></td><td><code>src/strategies/decision-table.mjs</code></td><td><span class="muted">Motor de tabel de decizie cu wildcard &amp; grupuri, parsat din wire-uri SOP Lang v1.1 (<code>dt.group</code> + <code>dt.rule</code>).</span></td><td>6 groups / 32 rules</td></tr><tr><td><a href="strategy-beam-kernel.html"><code>beam-kernel</code></a></td><td><code>src/strategies/beam-kernel.mjs</code></td><td><span class="muted">Strategia 2: <code>beam-kernel</code> (adaptată din sop-kernel-v0.3).</span></td><td>8 beam.rule / 5 invariante / 5 pref.weight</td></tr><tr><td><a href="strategy-horn-regression.html"><code>horn-regression</code></a></td><td><code>src/strategies/horn-regression.mjs</code></td><td><span class="muted">Strategia 3: <code>horn-regression</code> (adaptată din SOP_Lang_v2 / soplab).</span></td><td>8 horn.rule</td></tr><tr><td><a href="strategy-guided-synthesis.html"><code>guided-synthesis</code></a></td><td><code>src/strategies/guided-synthesis.mjs</code></td><td><span class="muted">Strategia 4: <code>guided-synthesis</code> (Strategia Simbolică Combinată).</span></td><td>0 wire-uri (placeholder)</td></tr><tr><td><a href="strategy-episodic-qud.html"><code>episodic-qud</code></a></td><td><code>src/strategies/episodic-qud.mjs</code></td><td><span class="muted">Strategia 5: <code>episodic-qud</code> (Învățare live în sesiune + Înțelegere a citirii paragrafelor + Stare QUD).</span></td><td>0 wire-uri (placeholder)</td></tr></tbody></table></div>
+<p class="src">sursă: <code>src/index.mjs</code>, <code>src/strategies/*.mjs</code>, <code>knowledge/rules/**</code></p>
+<h2>Ce este de fapt diferit</h2>
+<div class="tw"><table><thead><tr><th>strategie</th><th>planificare</th><th>selecție</th><th>fișier de reguli</th></tr></thead><tbody><tr><td><a href="strategy-decision-table.html"><code>decision-table</code></a></td><td>Tabel de decizie recursiv cu wildcard: 6 grupuri / 32 de reguli peste vectorul de caracteristici, maximum 14 valuri</td><td>group <code>policy</code> (<code>first_match</code> / <code>all_matches</code> / <code>weighted_random</code>) + rule <code>priority</code></td><td><code>knowledge/rules/decision-table/tables.sop</code></td></tr><tr><td><a href="strategy-beam-kernel.html"><code>beam-kernel</code></a></td><td>Activare de graf în două etape (<code>fanoutCap</code>), apoi coborâre beam SSA peste ramurile <code>beam.rule</code></td><td>Invariantele ConstraintVerifier + LexicographicSelector stratificat (<code>session &gt; user &gt; policy &gt; default</code>)</td><td><code>knowledge/rules/beam-kernel/refinements.sop</code></td></tr><tr><td><a href="strategy-horn-regression.html"><code>horn-regression</code></a></td><td>Închidere Horn pozitivă + regresie pe scopuri peste obligațiile comunicative <code>G+</code> cu invariante interzise</td><td>doar derivări verificate de proof checker (<code>ENTAILED</code> / <code>DIRECT</code> / <code>UNKNOWN</code>)</td><td><code>knowledge/rules/horn-regression/rules.sop</code></td></tr><tr><td><a href="strategy-guided-synthesis.html"><code>guided-synthesis</code></a></td><td>Întâi QUD/utilitate, apoi activare de graf + închidere Horn, apoi planuri candidate pe mai multe ramuri</td><td>deduplicare de candidați prin <code>contentHash</code> + validarea constrângerilor + deduplicare de clauze față de propozițiile livrate</td><td><code>knowledge/rules/guided-synthesis/rules.sop</code> (placeholder — logica în JS)</td></tr><tr><td><a href="strategy-episodic-qud.html"><code>episodic-qud</code></a></td><td>Învățare episodică (fapte/reguli predate în sesiune) și stare QUD mai întâi, apoi delegare către guided-synthesis</td><td>Rezolvare de QUD / fapte episodice verificate de proof checker</td><td><code>knowledge/rules/episodic-qud/rules.sop</code> (placeholder — logica în JS)</td></tr></tbody></table></div>
+<p class="src">sursă: <code>src/strategies/*.mjs</code></p>
+<h2>Calea de fundamentare partajată</h2>
+<p><code>src/strategies/shared-grounding.mjs</code> este piesa care face comparația corectă: <code>groundCircuit</code> rulează <code>lex.bind</code>, <code>memory.recall_context</code>, <code>interpret.emit_claims</code>, rezolvarea întrebării și <code>interpret.intent</code> identic pentru fiecare strategie, astfel încât o diferență între două răspunsuri este o diferență de raționare, nu de parsare. Același modul aplică <code>knowledge/rules/discourse/constraints.sop</code> în <code>solvePrimaryFindings</code>, motiv pentru care turnurile sociale, refuzurile și confirmările se comportă la fel în toate.</p>
+<p class="src">sursă: <code>src/strategies/shared-grounding.mjs</code></p>
+      <footer>
+        Generat la 2026-12-01T15:02:53.040Z — rulează <code>npm run wiki:build</code> (sau <code>node tools/build-wiki.mjs</code>) pentru a regenera. Fiecare tabel din pagină este citit din repository la build; regenerează după ce schimbi <code>schemas/</code>, <code>worlds/</code>, <code>knowledge/</code> sau <code>eval/</code>. Înapoi la <a href="index.html">hubul wiki</a>.
+      </footer>
+    </article>
+  </main>
+</div>
+<script>
+(function () {
+  var b = document.getElementById('navtoggle');
+  var s = document.getElementById('sidebar');
+  var k = document.getElementById('backdrop');
+  var toggle = function (on) {
+    s.classList.toggle('open', on);
+    k.classList.toggle('show', on);
+  };
+  if (b) b.addEventListener('click', function () { toggle(!s.classList.contains('open')); });
+  if (k) k.addEventListener('click', function () { toggle(false); });
+})();
+</script>
+<script>
+(function () {
+  var links = document.querySelectorAll('.lang a[data-lang]');
+  for (var i = 0; i < links.length; i++) {
+    links[i].addEventListener('click', function () {
+      try { localStorage.setItem('docs-lang', this.getAttribute('data-lang')); } catch (e) {}
+    });
+  }
+})();
+</script>
+</body>
+</html>

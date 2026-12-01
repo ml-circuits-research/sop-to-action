@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Foaie de parcurs — sop-to-action wiki</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="navtoggle" aria-label="Deschide navigarea" aria-controls="sidebar">&#9776;</button>
+  <span class="crumb">Foaie de parcurs</span>
+  <span class="lang" aria-label="Limba"><a href="../roadmap.html" data-lang="en">EN</a><span class="on">RO</span></span>
+</header>
+<div id="backdrop"></div>
+<div class="layout">
+  <aside id="sidebar">
+    <div class="brand">wiki sop-to-action <small>generat din datele din repo</small></div>
+    <nav><div class="group">Prezentare generală</div><a class="item" href="index.html">Hubul wiki<small>ce este aceasta, statistici în timp real</small></a><a class="item" href="pipeline.html">Concepte &amp; faze<small>cum călătorește un turn</small></a><div class="group">Date &amp; scheme</div><a class="item" href="schemas.html">Scheme &amp; tipuri de wire<small>fiecare slot, fiecare enum</small></a><a class="item" href="knowledge.html">Arborele de cunoaștere<small>shard-uri, numărători, export SKW</small></a><a class="item" href="preferences.html">Preferințe<small>straturile agent.pref</small></a><div class="group">Strategii</div><a class="item" href="strategies.html">Toate strategiile<small>5 motoare, ce diferă</small></a><a class="item" href="strategy-decision-table.html">decision-table<small>pipeline + reguli</small></a><a class="item" href="strategy-beam-kernel.html">beam-kernel<small>pipeline + reguli</small></a><a class="item" href="strategy-horn-regression.html">horn-regression<small>pipeline + reguli</small></a><a class="item" href="strategy-guided-synthesis.html">guided-synthesis<small>pipeline + reguli</small></a><a class="item" href="strategy-episodic-qud.html">episodic-qud<small>pipeline + reguli</small></a><div class="group">Interfețe</div><a class="item" href="tools.html">Instrumente &amp; op-uri<small>registrul de op + CLI</small></a><a class="item" href="intents.html">Taxonomia intențiilor<small>modele + fraze cue</small></a><a class="item" href="discourse.html">Discurs &amp; stil<small>mișcări, constrângeri</small></a><div class="group">Calitate</div><a class="item" href="eval.html">Evaluare<small>cazuri, verificări automate, metrici</small></a><a class="item" href="quality.html">Clase de defecțiune<small>defect → mecanism</small></a><a class="item active" href="roadmap.html">Foaie de parcurs<small>muncă planificată, onest</small></a></nav>
+    <div class="docsback"><a href="../../index.html">Toată documentația</a></div>
+    <div class="langrow"><span class="lang" aria-label="Limba"><a href="../roadmap.html" data-lang="en">EN</a><span class="on">RO</span></span></div>
+  </aside>
+  <main>
+    <article>
+      <h1>Foaie de parcurs</h1>
+      <p class="lead">Lista onestă de viitor, cu statusul fiecărui artefact verificat la momentul buildului.</p>
+      <p class="idnote">Titlurile de coloană, cheile, tipurile de wire și semnăturile de op sunt identificatori: rămân în engleză în ambele limbi. Listele de cue-uri, numele de dataset și șabloanele de răspuns citate sunt date verbatim din repository, afișate exact cum sunt stocate.</p>
+<h2>Cum se citește această listă</h2>
+<p>Fiecare element este marcat cu un status verificat de această buildare: <b>aterizat</b> (artefactul este în arbore), <b>parțial</b> (o parte din el este acolo), <b>planificat</b> (există doar nota de design). Nimic de aici nu este o promisiune; este coada de lucru.</p>
+<div class="tw"><table><thead><tr><th>element</th><th>status</th><th>dovezi prezente în arbore</th></tr></thead><tbody><tr><td>P1 — schemă de rafinare a planului (stil HTN)</td><td><span class="pill pending">planned</span></td><td>lipsă <code>schemas/w.s2a.constraint.schema.sop</code><br>prezent <code>.tasks/agy-plan-refinement.md</code></td></tr><tr><td>P2 — instrumente de cerere (corectare / rescriere / schiță / extragere)</td><td><span class="pill ok">landed</span></td><td>prezent <code>knowledge/knowledge/requests/</code><br>prezent <code>schemas/w.s2a.requests.schema.sop</code></td></tr><tr><td>P3 — seturi de date de cerere</td><td><span class="pill ok">landed</span></td><td>prezent <code>tools/fetch-request-datasets.mjs</code><br>prezent <code>knowledge/knowledge/requests/</code></td></tr><tr><td>M3 — saliență semantică + preîncărcare (setul de lucru al atenției)</td><td><span class="pill pending">partial</span></td><td>prezent <code>src/vsa/index.mjs</code><br>prezent <code>tools/build-vsa-index.py</code></td></tr><tr><td>M4 — metrici integrate în raportul de evaluare</td><td><span class="pill ok">landed</span></td><td>prezent <code>eval/metrics/fluency.mjs</code><br>prezent <code>eval/metrics/coherence.mjs</code><br>prezent <code>eval/run-eval.mjs</code></td></tr><tr><td>M5 — buclă de extragere de reguli/preferințe</td><td><span class="pill pending">planned</span></td><td>prezent <code>.tasks/agy-no-llm-metrics.md</code></td></tr><tr><td>Faza B — migrări de strategie</td><td><span class="pill pending">planned</span></td><td>prezent <code>knowledge/rules/guided-synthesis/rules.sop</code><br>prezent <code>knowledge/rules/episodic-qud/rules.sop</code><br>prezent <code>worlds/ops.sop</code></td></tr><tr><td>pack:kb — artefact de cunoaștere sqlite preconstruit</td><td><span class="pill pending">planned</span></td><td>lipsă <code>tools/pack-sqlite.mjs</code><br>prezent <code>src/storage/sqlite-store.mjs</code></td></tr><tr><td>Setul de lucru al atenției (preîncărcare)</td><td><span class="pill pending">planned</span></td><td>prezent <code>.tasks/deepseek-pack-kb.md</code></td></tr><tr><td>Recoltă de teste</td><td><span class="pill">ongoing</span></td><td>prezent <code>test/</code></td></tr></tbody></table></div>
+<p class="src">sursă: <code>package.json</code>, <code>docs/design/</code>, <code>.tasks/</code></p>
+<h3 id="roadmap-p1-plan-refinement-schema-htn-style-">P1 — schemă de rafinare a planului (stil HTN)</h3>
+<p>O schemă pentru planuri intermediare de nivel înalt, rafinate pas cu pas până când fiecare pas este executabil, cu constrângeri/preferințe globale pe care cererea curentă le poate suprascrie. Astăzi <code>plan.goal</code> / <code>plan.step</code> / <code>plan.rewrite</code> și bucla tabelului de decizie exprimă deja rafinarea planului; ceea ce lipsește este stratul declarativ de constrângeri (wire-uri <code>constraint.policy</code>) și schema care îl validează. Design: <code>docs/design/plan-refinement-agy.md</code> (încă nu în acest arbore) și <code>.tasks/agy-plan-refinement.md</code>.</p>
+<h3 id="roadmap-p2-request-tools-proofread-rewrite-outline-extract-">P2 — instrumente de cerere (corectare / rescriere / schiță / extragere)</h3>
+<p>Intenții de verb de cerere și instrumentele simbolice din spatele lor: corectare bazată pe reguli, rescriere pe șablon, extragere și schițare, fiecare cu un contract <code>op.decl</code>. Jumătatea de DATE a aterizat deja: <code>knowledge/knowledge/requests/</code> conține 2134 wire-uri <code>k.request.example</code> (summarize, rewrite, extract, outline, qa_context) și schema de cerere există. Instrumentele și intențiile lor sunt pasul următor.</p>
+<h3 id="roadmap-p3-request-datasets">P3 — seturi de date de cerere</h3>
+<p>Un eșantion mic, verificat din punct de vedere al licenței, din sarcinile <code>allenai/natural-instructions</code> pentru fiecare tip de cerere, adus de <code>tools/fetch-request-datasets.mjs</code> (manifestul <code>.cache/datasets/natural-instructions/</code> listează exact ce sarcini au fost trase). Calea de import refolosește <code>import-chat-knowledge.mjs</code> cu aceleași reguli de sărire și convenții de antet ca la Dolly/TruthfulQA.</p>
+<h3 id="roadmap-m3-semantic-salience-prefetch-attention-working-set-">M3 — saliență semantică + preîncărcare (setul de lucru al atenției)</h3>
+<p>Adaugă saliență semantică (nu doar lexicală) în regăsire: vectori VSA per wire/entitate construiți offline, un index cosinus top-k și o regulă de saliență pe partea de regăsire care combină potrivirile de tokeni cu similaritatea. Substratul VSA există (<code>src/vsa/</code>, <code>tools/build-vsa-index.py</code>, folosit de metrica de coerență); conectarea lui în catalog și într-o preîncărcare deterministă a setului de lucru per turn este încă deschisă. Schiță de design: <code>.tasks/agy-no-llm-metrics.md</code>, <code>.tasks/deepseek-pack-kb.md</code> partea 3.</p>
+<h3 id="roadmap-m4-metrics-integrated-into-the-eval-report">M4 — metrici integrate în raportul de evaluare</h3>
+<p>Arată scorurile de fluență și coerență lângă totalurile automate — per turn verificat în <code>response.md</code>, agregate per caz/strategie în <code>last-run.md</code> și în <code>/eval</code> chiar și când nu a rulat niciun judecător LLM. Scorarii și wire-urile lor de politică există; <code>eval/run-eval.mjs</code> nu le apelează încă.</p>
+<h3 id="roadmap-m5-rule-preference-mining-loop">M5 — buclă de extragere de reguli/preferințe</h3>
+<p>Analizează seturile de date, propune wire-uri de reguli/preferințe (candidați agent.pref, discourse.constraint, intent.pattern), validează-le automat cu metricile și cu cazurile de evaluare și promovează doar ce trece — fără LLM în buclă. Întrebări de design în <code>.tasks/agy-no-llm-metrics.md</code>.</p>
+<h3 id="roadmap-phase-b-strategy-migrations">Faza B — migrări de strategie</h3>
+<p>Termină migrarea la un singur instrument de răspuns: externalizează fișierele de reguli guided-synthesis și episodic-qud (ambele sunt azi simple substituenți cu comentarii), apoi șterge aliasul din Faza A <code>discourse.compose_and_realize</code>. Op-ul <code>chat.reply</code> și verificarea de paritate a op.decl sunt deja în loc.</p>
+<h3 id="roadmap-pack-kb-pre-built-sqlite-knowledge-artifact">pack:kb — artefact de cunoaștere sqlite preconstruit</h3>
+<p>Compilează întregul arbore de cunoaștere într-un singur fișier sqlite pre-indexat pentru pornirea instantanee a demo-ului, cu o verificare de prospețime față de mtime-urile fișierelor <code>.sop</code> primare și o cădere pe calea leneșă când pachetul este învechit. <code>.sop</code> rămâne forma primară auditabilă; pachetul este un artefact de build ignorat de git. Specificație: <code>.tasks/deepseek-pack-kb.md</code>.</p>
+<h3 id="roadmap-attention-working-set-prefetch-">Setul de lucru al atenției (preîncărcare)</h3>
+<p>Critica proprietarului la adresa încărcării pur leneșe, consemnată onest: încărcarea reactivă cuvânt cu cuvânt este superficială (eșuează la parafrază, la întrebări cu mai mulți pași și la contextul tematic). Direcția este un set activ mărginit și determinist per turn, construit ÎNAINTE ca strategia să ruleze: focus/teme de sesiune, ținte de intenție din <code>turn.intent</code>, extindere de graf la un hop din entitățile active, FTS ca soluție de rezervă pentru parafrază.</p>
+<h3 id="roadmap-test-harvest">Recoltă de teste</h3>
+<p>Continuă să transformi defectele găsite în teste de regresie (<code>test/*.test.mjs</code>): tipurile oracol, garanția de citare, stratul de intenție, instrumentul de chat, infra de evaluare, metricile și exportul SKW au toate câte unul.</p>
+<h2>Documentele de design</h2>
+<div class="tw"><table><thead><tr><th>document</th><th>în acest arbore?</th></tr></thead><tbody><tr><td><code>docs/design/plan-refinement-agy.md</code></td><td><span class="pill ok">present</span></td></tr><tr><td><code>docs/design/intent-layer.md</code></td><td><span class="pill ok">present</span></td></tr><tr><td><code>docs/design/agy-chattool-design-review.md</code></td><td><span class="pill ok">present</span></td></tr><tr><td><code>docs/design/no-llm-metrics-agy.md</code></td><td><span class="pill ok">present</span></td></tr><tr><td><code>docs/design/vsa-metrics.md</code></td><td><span class="pill ok">present</span></td></tr><tr><td><code>docs/design/fluency-metrics.md</code></td><td><span class="pill ok">present</span></td></tr><tr><td><code>docs/design/attention.md</code></td><td><span class="pill ok">present</span></td></tr><tr><td><code>docs/quality/failure-analysis-2026-12-01.md</code></td><td><span class="pill ok">present</span></td></tr></tbody></table></div>
+<p>Documentele de design sunt scrise de alți lucrători din acest repo. Această pagină pretinde doar ce conține efectiv arborele la momentul generării; regenerează când apar.</p>
+<p class="src">sursă: <code>docs/design/</code>, <code>docs/quality/</code></p>
+      <footer>
+        Generat la 2026-12-01T15:02:53.040Z — rulează <code>npm run wiki:build</code> (sau <code>node tools/build-wiki.mjs</code>) pentru a regenera. Fiecare tabel din pagină este citit din repository la build; regenerează după ce schimbi <code>schemas/</code>, <code>worlds/</code>, <code>knowledge/</code> sau <code>eval/</code>. Înapoi la <a href="index.html">hubul wiki</a>.
+      </footer>
+    </article>
+  </main>
+</div>
+<script>
+(function () {
+  var b = document.getElementById('navtoggle');
+  var s = document.getElementById('sidebar');
+  var k = document.getElementById('backdrop');
+  var toggle = function (on) {
+    s.classList.toggle('open', on);
+    k.classList.toggle('show', on);
+  };
+  if (b) b.addEventListener('click', function () { toggle(!s.classList.contains('open')); });
+  if (k) k.addEventListener('click', function () { toggle(false); });
+})();
+</script>
+<script>
+(function () {
+  var links = document.querySelectorAll('.lang a[data-lang]');
+  for (var i = 0; i < links.length; i++) {
+    links[i].addEventListener('click', function () {
+      try { localStorage.setItem('docs-lang', this.getAttribute('data-lang')); } catch (e) {}
+    });
+  }
+})();
+</script>
+</body>
+</html>

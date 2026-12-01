@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Strategia: guided-synthesis — sop-to-action wiki</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="navtoggle" aria-label="Deschide navigarea" aria-controls="sidebar">&#9776;</button>
+  <span class="crumb">Strategia: guided-synthesis</span>
+  <span class="lang" aria-label="Limba"><a href="../strategy-guided-synthesis.html" data-lang="en">EN</a><span class="on">RO</span></span>
+</header>
+<div id="backdrop"></div>
+<div class="layout">
+  <aside id="sidebar">
+    <div class="brand">wiki sop-to-action <small>generat din datele din repo</small></div>
+    <nav><div class="group">Prezentare generală</div><a class="item" href="index.html">Hubul wiki<small>ce este aceasta, statistici în timp real</small></a><a class="item" href="pipeline.html">Concepte &amp; faze<small>cum călătorește un turn</small></a><div class="group">Date &amp; scheme</div><a class="item" href="schemas.html">Scheme &amp; tipuri de wire<small>fiecare slot, fiecare enum</small></a><a class="item" href="knowledge.html">Arborele de cunoaștere<small>shard-uri, numărători, export SKW</small></a><a class="item" href="preferences.html">Preferințe<small>straturile agent.pref</small></a><div class="group">Strategii</div><a class="item" href="strategies.html">Toate strategiile<small>5 motoare, ce diferă</small></a><a class="item" href="strategy-decision-table.html">decision-table<small>pipeline + reguli</small></a><a class="item" href="strategy-beam-kernel.html">beam-kernel<small>pipeline + reguli</small></a><a class="item" href="strategy-horn-regression.html">horn-regression<small>pipeline + reguli</small></a><a class="item active" href="strategy-guided-synthesis.html">guided-synthesis<small>pipeline + reguli</small></a><a class="item" href="strategy-episodic-qud.html">episodic-qud<small>pipeline + reguli</small></a><div class="group">Interfețe</div><a class="item" href="tools.html">Instrumente &amp; op-uri<small>registrul de op + CLI</small></a><a class="item" href="intents.html">Taxonomia intențiilor<small>modele + fraze cue</small></a><a class="item" href="discourse.html">Discurs &amp; stil<small>mișcări, constrângeri</small></a><div class="group">Calitate</div><a class="item" href="eval.html">Evaluare<small>cazuri, verificări automate, metrici</small></a><a class="item" href="quality.html">Clase de defecțiune<small>defect → mecanism</small></a><a class="item" href="roadmap.html">Foaie de parcurs<small>muncă planificată, onest</small></a></nav>
+    <div class="docsback"><a href="../../index.html">Toată documentația</a></div>
+    <div class="langrow"><span class="lang" aria-label="Limba"><a href="../strategy-guided-synthesis.html" data-lang="en">EN</a><span class="on">RO</span></span></div>
+  </aside>
+  <main>
+    <article>
+      <h1>Strategia: guided-synthesis</h1>
+      <p class="lead">Strategia combinată: QUD/utilitate mai întâi, activare de graf + închidere Horn verificată prin dovezi, sinteză de candidați pe mai multe ramuri.</p>
+      <p class="idnote">Titlurile de coloană, cheile, tipurile de wire și semnăturile de op sunt identificatori: rămân în engleză în ambele limbi. Listele de cue-uri, numele de dataset și șabloanele de răspuns citate sunt date verbatim din repository, afișate exact cum sunt stocate.</p>
+<h2>Ce este</h2>
+<ul><li>Strategia 4: <code>guided-synthesis</code> (Strategia Simbolică Combinată).</li><li>Unifică:</li><li>  1) Activare de graf în două etape (<code>fanoutCap</code>) + căutare FTS5 de cultură/entități,</li><li>  2) Închidere Horn pozitivă cu mai mulți pași, verificată de <code>proof-checker.mjs</code>,</li><li>  3) Planuri candidate cu overlay SSA pe mai multe ramuri (<code>withOverlay</code> + <code>contentHash</code>),</li><li>  4) Validarea constrângerilor (fără afirmații nefundamentate, fără repetiții, fără clișee gata făcute) +</li><li>     Selecție lexicografică + țesere organică de proză naturală, acordată la ritmul dialogului.</li></ul>
+<p class="src">sursă: <code>src/strategies/guided-synthesis.mjs</code></p>
+<h2>Cum rulează un turn</h2>
+<ol><li>groundCircuit (partajat): cue-uri, afirmații, clauze, entități și intenții.</li><li>tryResolveQudTurn — o continuare QUD rapidă (&quot;al doilea&quot;, o reparare WSD) poate răspunde singură turnului.</li><li>opUtilitySolve — răspunsurile exacte de aritmetică/unități/logică/pragmatică au prioritate; dacă a produs un fapt direct, asimilarea episodică este omisă.</li><li>processEpisodicAndQud — altfel, învață din turn (fapte din paragraf, reguli predate de utilizator) și urmărește întrebarea aflată în discuție.</li><li>Dacă nimic nu a tratat turnul: activateTwoStageSubgraph + solvePrimaryFindings + runHornClosure(verifyProofTree) — aceeași fundamentare ca în beam-kernel și horn-regression.</li><li>Alege un detaliu cauzal/de mecanism nefolosit, apoi o punte de memorie, apoi o pistă culturală nesolicitată doar când utilizatorul a deschis un subiect.</li><li>Construiește 3–4 planuri candidate SSA cu Circuit.withOverlay + contentHash, deduplică clauzele față de propozițiile livrate, validează constrângerile și selectează câștigătorul.</li><li>Scrie wire-ul reply1 și înregistrează turnul (recordSessionTurn).</li></ol>
+<p class="src">sursă: <code>src/strategies/guided-synthesis.mjs</code>, <code>src/strategies/shared-grounding.mjs</code></p>
+<h2>Fișierul său de reguli</h2>
+<div class="note"><b>knowledge/rules/guided-synthesis/rules.sop</b> este un placeholder doar cu comentarii: 0 wire-uri (<code>parseSop</code> returnează un tablou gol). Logica este astăzi în JavaScript; planul fazei B este să o externalizeze în acest fișier, exact ca în celelalte trei strategii.</div>
+<pre><code>Guided-synthesis strategy rules (SOP Lang v1.1) — placeholder for future externalization.
+
+This strategy currently keeps its logic in JavaScript (src/strategies/guided-synthesis.mjs,
+backed by src/strategies/shared-grounding.mjs and src/rewriters/*): grounding, Horn closure
+(over knowledge/rules/horn-regression/rules.sop), utility solving, and clause synthesis are
+implemented as code. Its rules will be externalized into this file later.
+
+This file intentionally contains zero wires (parseSop yields []).</code></pre>
+<p>Fișierul de reguli este gol intenționat astăzi: strategia este o compoziție JavaScript a op-urilor partajate. De aceea această pagină documentează calea din cod, nu un tabel de reguli.</p>
+<p class="src">sursă: <code>knowledge/rules/guided-synthesis/rules.sop</code></p>
+      <footer>
+        Generat la 2026-12-01T15:02:53.040Z — rulează <code>npm run wiki:build</code> (sau <code>node tools/build-wiki.mjs</code>) pentru a regenera. Fiecare tabel din pagină este citit din repository la build; regenerează după ce schimbi <code>schemas/</code>, <code>worlds/</code>, <code>knowledge/</code> sau <code>eval/</code>. Înapoi la <a href="index.html">hubul wiki</a>.
+      </footer>
+    </article>
+  </main>
+</div>
+<script>
+(function () {
+  var b = document.getElementById('navtoggle');
+  var s = document.getElementById('sidebar');
+  var k = document.getElementById('backdrop');
+  var toggle = function (on) {
+    s.classList.toggle('open', on);
+    k.classList.toggle('show', on);
+  };
+  if (b) b.addEventListener('click', function () { toggle(!s.classList.contains('open')); });
+  if (k) k.addEventListener('click', function () { toggle(false); });
+})();
+</script>
+<script>
+(function () {
+  var links = document.querySelectorAll('.lang a[data-lang]');
+  for (var i = 0; i < links.length; i++) {
+    links[i].addEventListener('click', function () {
+      try { localStorage.setItem('docs-lang', this.getAttribute('data-lang')); } catch (e) {}
+    });
+  }
+})();
+</script>
+</body>
+</html>

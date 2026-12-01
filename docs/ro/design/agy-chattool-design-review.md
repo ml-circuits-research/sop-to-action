@@ -1,0 +1,27 @@
+# Consultanță de design: contractul „tool comun de chat” în sop-to-action
+
+Revizuiești o decizie de design în repo-ul /home/salboaie/work/sopworlds/sop-to-action (poți citi orice fișier). Răspunde cu sfaturi de inginerie concrete, aplicabile. Fii critic — arată unde designul se rupe sau rămâne prea particular. Ține răspunsul sub ~120 de linii.
+
+## Contextul proiectului
+sop-to-action este un asistent de chat simbolic: soplang-nlu (spaCy) parsează un turn al utilizatorului în fire de sintaxă SOP Lang; o tablă neagră `Circuit` rulează o strategie; strategia produce fire (finding-uri, planuri) și un răspuns; un realizer compune textul final. Există cinci strategii: `decision-table` (complet condusă de date prin worlds→knowledge/rules/decision-table/tables.sop + un registru comun de op-uri), `beam-kernel`, `horn-regression`, `guided-synthesis` (implicit), `episodic-qud` — ultimele patru își hardcodează pipeline-urile și compunerea răspunsului în JS (src/strategies/*.mjs, src/strategies/shared-grounding.mjs, src/rewriters/*). Registrul comun de op-uri (src/rewriters/index.mjs) are ~25 de op-uri (lex.bind, interpret.*, memory.*, plan.*, solve.*, transform.*, discourse.compose_and_realize). Doar decision-table folosește registrul cap-coadă; celelalte dublează logica de construire a răspunsului în JS, cu șabloane englezești hardcodate.
+
+## Cerințele dure ale proprietarului proiectului (fără compromisuri)
+- Totul general și standardizat prin fire SOP Lang + scheme clare; codul doar ca lipici între tooluri; traduceri din date generice în tehnologii particulare. Fără hardcodări, fără logică specifică strategiei acolo unde datele generice o pot exprima.
+- Strategiile NU trebuie să aibă fiecare propriile scheme — CU EXCEPȚIA cazului în care o strategie poate exporta TOOLURI (op-uri) suplimentare pe care alte strategii le pot refolosi; dar circuitele executabile finale trebuie să folosească toate UNICUL tool comun de chat pentru a produce răspunsul.
+- Preferințele de utilizare (knowledge/preferences/, tip agent.pref — „substitutul de reinforcement learning”) trebuie să fie independente de strategie și consumate printr-o singură cale generică.
+- Refolosirea între strategii, maximizată. O strategie nouă ar trebui să fie în mare parte un fișier de reguli nou, nu JS nou.
+
+## Designul propus (critică acest lucru)
+1. UN singur op canonic de răspuns: păstrează numele `discourse.compose_and_realize` (deja în registru; emite firul `reply1` prin realizerul partajat + datele discourse-patterns). TOATE cele cinci strategii trebuie să se încheie apelând acest op; nicio strategie nu poate construi singură `reply1`. (Alternativă considerată: un nume nou de op, `chat.reply`, care să îl înfășoare — dar asta adaugă un al doilea nume pentru același contract.)
+2. Capabilitățile specifice unei strategii devin op-uri în registru (de ex., `horn.closure`, `beam.refine`, `episodic.teach`), astfel încât orice strategie/regulă DT să le poată invoca. Registrul de op-uri ESTE catalogul de tooluri; documentat, nu cu schemă per strategie.
+3. Cele patru strategii JS nu mai compun text: ele produc doar fire de date (solve.finding, plan.step, turn.question, memory.* etc.); op-ul comun de realizare transformă datele în text folosind discourse-patterns.sop + preferințe din knowledge/preferences/ (ton, max_sentences, avoid_dry_lists...). Șabloanele englezești hardcodate din shared-grounding.mjs/beam-kernel.mjs migrează în modele de date în discourse-patterns.sop.
+4. Fără scheme noi per strategie. Schema existentă w.s2a.kernel.schema.sop rămâne, dar este re-documentată ca schema fișierelor de date TOOL-EXPORT pentru horn/beam (knowledge/rules/horn-regression/rules.sop, knowledge/rules/beam-kernel/refinements.sop) — excepție permisă.
+5. Preferințe: un singur PreferenceStore (knowledge/preferences/*.sop, schema w.s2a.pref.schema.sop) citit DOAR de realizerul comun + op-urile de memorie, astfel încât fiecare strategie să respecte automat aceleași preferințe de stil.
+6. Migrare fără regresii: testele afirmă acum conținutul răspunsului (saluturi, „Nice to meet you, X”, răspunsuri la matematică). Pasul 1: fiecare strategie JS apelează op-ul comun, trecând părțile deja compuse ca intrări pentru realizer (comportament păstrat); Pasul 2: mută textul șabloanelor în discourse-patterns.sop; Pasul 3: taie JS-ul duplicat. Fiecare pas ține npm test verde.
+
+## Întrebări (răspunde la fiecare)
+1. Este `discourse.compose_and_realize` contractul unic potrivit, sau ar trebui să existe un op dedicat `chat.reply`? Lipsesc detalii de contract (de ex., cine deține starea la nivel de turn, cum raportează op-ul ce a folosit)?
+2. Este migrarea pas cu pas (6) decizia corectă, sau există o cale mai ieftină/mai sigură? Unde sunt capcanele de regresie, dat fiind că testele afirmă text de răspuns aproape exact?
+3. Ar trebui ca DECLARAȚIILE de op să devină și ele date SOP (o schemă w.s2a.op + fire de op care listează nume/argumente/rezumat, validate la pornire), astfel încât și catalogul de tooluri să fie verificat prin schemă? Sau este suficient să documentezi registrul JS? Proprietarul vrea „fără hardcodări” — dar op-urile sunt cod prin definiție (lipici). Unde tragi linia?
+4. Ceva din codul actual se va opune acestui design (uită-te la src/strategies/shared-grounding.mjs, src/strategies/beam-kernel.mjs, src/realize/realizer.mjs, worlds/discourse-patterns.sop, knowledge/rules/decision-table/tables.sop)? Numește conflictele concrete.
+5. Top 3 riscuri ale acestui design și cum le atenuezi pe fiecare.

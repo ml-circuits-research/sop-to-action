@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Strategia: horn-regression — sop-to-action wiki</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="navtoggle" aria-label="Deschide navigarea" aria-controls="sidebar">&#9776;</button>
+  <span class="crumb">Strategia: horn-regression</span>
+  <span class="lang" aria-label="Limba"><a href="../strategy-horn-regression.html" data-lang="en">EN</a><span class="on">RO</span></span>
+</header>
+<div id="backdrop"></div>
+<div class="layout">
+  <aside id="sidebar">
+    <div class="brand">wiki sop-to-action <small>generat din datele din repo</small></div>
+    <nav><div class="group">Prezentare generală</div><a class="item" href="index.html">Hubul wiki<small>ce este aceasta, statistici în timp real</small></a><a class="item" href="pipeline.html">Concepte &amp; faze<small>cum călătorește un turn</small></a><div class="group">Date &amp; scheme</div><a class="item" href="schemas.html">Scheme &amp; tipuri de wire<small>fiecare slot, fiecare enum</small></a><a class="item" href="knowledge.html">Arborele de cunoaștere<small>shard-uri, numărători, export SKW</small></a><a class="item" href="preferences.html">Preferințe<small>straturile agent.pref</small></a><div class="group">Strategii</div><a class="item" href="strategies.html">Toate strategiile<small>5 motoare, ce diferă</small></a><a class="item" href="strategy-decision-table.html">decision-table<small>pipeline + reguli</small></a><a class="item" href="strategy-beam-kernel.html">beam-kernel<small>pipeline + reguli</small></a><a class="item active" href="strategy-horn-regression.html">horn-regression<small>pipeline + reguli</small></a><a class="item" href="strategy-guided-synthesis.html">guided-synthesis<small>pipeline + reguli</small></a><a class="item" href="strategy-episodic-qud.html">episodic-qud<small>pipeline + reguli</small></a><div class="group">Interfețe</div><a class="item" href="tools.html">Instrumente &amp; op-uri<small>registrul de op + CLI</small></a><a class="item" href="intents.html">Taxonomia intențiilor<small>modele + fraze cue</small></a><a class="item" href="discourse.html">Discurs &amp; stil<small>mișcări, constrângeri</small></a><div class="group">Calitate</div><a class="item" href="eval.html">Evaluare<small>cazuri, verificări automate, metrici</small></a><a class="item" href="quality.html">Clase de defecțiune<small>defect → mecanism</small></a><a class="item" href="roadmap.html">Foaie de parcurs<small>muncă planificată, onest</small></a></nav>
+    <div class="docsback"><a href="../../index.html">Toată documentația</a></div>
+    <div class="langrow"><span class="lang" aria-label="Limba"><a href="../strategy-horn-regression.html" data-lang="en">EN</a><span class="on">RO</span></span></div>
+  </aside>
+  <main>
+    <article>
+      <h1>Strategia: horn-regression</h1>
+      <p class="lead">Închidere Horn pozitivă verificată de un verificator de dovezi independent, plus regresie de scop peste obligațiile comunicative.</p>
+      <p class="idnote">Titlurile de coloană, cheile, tipurile de wire și semnăturile de op sunt identificatori: rămân în engleză în ambele limbi. Listele de cue-uri, numele de dataset și șabloanele de răspuns citate sunt date verbatim din repository, afișate exact cum sunt stocate.</p>
+<h2>Ce este</h2>
+<ul><li>Strategia 3: <code>horn-regression</code> (adaptată din SOP_Lang_v2 / soplab).</li><li>Execută închiderea regulilor Horn pozitive peste <code>knowledge/rules/horn-regression/rules.sop</code>, verifică fiecare derivare</li><li>prin <code>proof-checker.mjs</code> independent (<code>ENTAILED</code> / <code>DIRECT</code> / <code>UNKNOWN</code>) și rulează</li><li>planificare prin regresie pe scopuri peste obligațiile comunicative <code>G+</code> cu invariante <code>forbidden</code> propagate.</li></ul>
+<p class="src">sursă: <code>src/strategies/horn-regression.mjs</code></p>
+<h2>Cum rulează un turn</h2>
+<ol><li><code>groundCircuit</code> + <code>activateTwoStageSubgraph</code> + <code>solvePrimaryFindings</code> — aceeași fundamentare partajată ca în fiecare altă strategie.</li><li><code>runHornClosure(entities, [rulesFile], verifyProofTree)</code> derivă fiecare consecință Horn pozitivă peste entitățile activate și verifică independent fiecare derivare.</li><li>Obligațiile comunicative <code>G+</code> sunt derivate din finding-uri: <code>ack_claim</code>, <code>declare_unknown</code>, <code>declare_missing_slot</code>, <code>deliver_direct_answer</code>, <code>emit_verified_entailment</code>, <code>anchor_open_discussion</code>.</li><li>Regresia pe scopuri parcurge obligațiile în ordine; invariantele <code>forbidden</code> (<code>no_ungrounded_speculation</code>, <code>no_filler_when_unknown</code>) se propagă și blochează o clauză.</li><li>Sunt citate doar derivările care menționează o entitate din ACEST turn, iar textele livrate sunt excluse — un fapt verificat dar irelevant pentru turn nu este emis.</li><li>Răspunsul este clauzele unite, cu etichetele epistemice ale clauzelor care au supraviețuit; un set gol de obligații revine la o propoziție UNKNOWN explicită.</li></ol>
+<p class="src">sursă: <code>src/strategies/horn-regression.mjs</code>, <code>src/strategies/shared-grounding.mjs</code></p>
+<h2>horn.rule — fiecare regulă de inferență</h2>
+<div class="tw"><table><thead><tr><th>id de regulă</th><th>nume</th><th>cap (concluzie)</th><th>corp (premise)</th><th>prioritate</th><th>descriere</th></tr></thead><tbody><tr><td><code>h.landlocked</code></td><td><code>landlocked_neighbour</code></td><td><code>landlocked_neighbour</code></td><td><code>neighbour</code> <code>landlocked</code></td><td>95</td><td>Dacă țara X se învecinează cu Y și Y are landlocked=true, atunci Y este un vecin fără ieșire la mare al lui X.</td></tr><tr><td><code>h.era_pair</code></td><td><code>contemporary_movement</code></td><td><code>contemporary_movement</code></td><td><code>era</code> <code>era</code></td><td>85</td><td>Dacă X și Y aparțin aceleiași epoci/mișcări istorice sau artistice E, ele formează o pereche culturală în E.</td></tr><tr><td><code>h.field_pair</code></td><td><code>common_discipline</code></td><td><code>common_discipline</code></td><td><code>field</code> <code>field</code></td><td>80</td><td>Dacă X și Y împart disciplina/domeniul F, perspectivele se leagă prin F.</td></tr><tr><td><code>h.creator_work</code></td><td><code>creator_lineage</code></td><td><code>creator_lineage</code></td><td><code>creator</code> <code>field</code></td><td>90</td><td>Dacă elementul X a fost creat/descoperit de C și creatorul C lucrează în domeniul F, implică creator_lineage(X, C, F).</td></tr><tr><td><code>h.work_to_creator</code></td><td><code>work_attribution</code></td><td><code>work_attribution</code></td><td><code>notable_work</code> <code>creator</code></td><td>88</td><td>Leagă înapoi opera notable_work W a creatorului C de epoca sau domeniul C&#39;s.</td></tr><tr><td><code>h.influence</code></td><td><code>intellectual_lineage</code></td><td><code>intellectual_lineage</code></td><td><code>influenced_by</code> <code>field</code></td><td>86</td><td>Dacă X a fost influențat de M și M a modelat domeniul F, implică intellectual_lineage(X, M, F).</td></tr><tr><td><code>h.causal_arc</code></td><td><code>causal_arc</code></td><td><code>causal_arc</code></td><td><code>cause</code> <code>effect</code></td><td>92</td><td>Dacă X are o cauză documentată C și un efect E, implică arcul cauzal complet causal_arc(X, C, E).</td></tr><tr><td><code>h.class_exc</code></td><td><code>biological_exception</code></td><td><code>biological_exception</code></td><td><code>class</code> <code>cannot</code></td><td>94</td><td>Dacă entitatea X este clasificată ca C dar nu poate executa acțiunea A, implică o evidențiere de excepție non-monotonă.</td></tr></tbody></table></div>
+<p class="src">sursă: <code>knowledge/rules/horn-regression/rules.sop</code></p>
+<h2>Cum verifică proof checker-ul o derivare</h2>
+<p><code>verifyProofTree</code> (<code>src/core/proof-checker.mjs</code>) este un verificator independent — nu are încredere în închiderea care a produs derivarea. Fiecare nod de concluzie trebuie să poarte premise, iar fiecare premisă trebuie să fie fie:</p>
+<ul><li><code>kind=ground</code> — semnătura <code>entity|attr|val</code> trebuie să existe în setul de atribute de bază citite din catalog; o premisă de bază lipsă respinge derivarea (<code>missing_ground_premise</code>).</li><li><code>kind=derived</code> — nodul referit este verificat recursiv; un nod aflat deja pe stiva de recursie este un ciclu (<code>cycle_at:&lt;id&gt;</code>) și este respins.</li></ul>
+<p>Statusuri: <b>DIRECT</b> (un singur atribut de bază pe o entitate cunoscută), <b>ENTAILED</b> (o derivare cu mai mulți pași ale cărei premise se verifică toate), <b>UNKNOWN</b> (absență în lumea deschisă — niciodată fabricată), <b>REJECTED</b> (ruptă sau ciclică). Doar clauzele <code>ENTAILED</code>/<code>DIRECT</code> sunt permise în răspuns, iar eticheta călătorește în metadatele de trace ca <code>proofVerification.epistemicTags</code>.</p>
+<p class="src">sursă: <code>src/core/proof-checker.mjs</code>, <code>src/strategies/horn-regression.mjs</code></p>
+<h2>Obligațiile, în cod</h2>
+<div class="tw"><table><thead><tr><th>obligație</th><th>emise când</th><th>clauza pe care o produce</th></tr></thead><tbody><tr><td><code>ack_claim</code></td><td>există finding-uri reținute</td><td>o confirmare care numește utilizatorul / preferințele reținute</td></tr><tr><td><code>declare_unknown</code></td><td>există un finding de entitate necunoscută</td><td>declarația UNKNOWN onestă cu <code>(epistemic status: UNKNOWN …)</code></td></tr><tr><td><code>declare_missing_slot</code></td><td>există un finding de atribut lipsă</td><td><code>Open-world check: …</code></td></tr><tr><td><code>deliver_direct_answer</code></td><td>există finding-uri primare (valide)</td><td>primele două texte de finding fundamentate</td></tr><tr><td><code>emit_verified_entailment</code></td><td>derivările Horn ating entitățile acestui turn</td><td><code>Verified link (&lt;ruleId&gt;): …</code></td></tr><tr><td><code>anchor_open_discussion</code></td><td>nimic din cele de mai sus nu s-a declanșat</td><td>o salutare sau un fapt principal ancorat</td></tr></tbody></table></div>
+<p class="src">sursă: <code>src/strategies/horn-regression.mjs</code></p>
+      <footer>
+        Generat la 2026-12-01T15:02:53.040Z — rulează <code>npm run wiki:build</code> (sau <code>node tools/build-wiki.mjs</code>) pentru a regenera. Fiecare tabel din pagină este citit din repository la build; regenerează după ce schimbi <code>schemas/</code>, <code>worlds/</code>, <code>knowledge/</code> sau <code>eval/</code>. Înapoi la <a href="index.html">hubul wiki</a>.
+      </footer>
+    </article>
+  </main>
+</div>
+<script>
+(function () {
+  var b = document.getElementById('navtoggle');
+  var s = document.getElementById('sidebar');
+  var k = document.getElementById('backdrop');
+  var toggle = function (on) {
+    s.classList.toggle('open', on);
+    k.classList.toggle('show', on);
+  };
+  if (b) b.addEventListener('click', function () { toggle(!s.classList.contains('open')); });
+  if (k) k.addEventListener('click', function () { toggle(false); });
+})();
+</script>
+<script>
+(function () {
+  var links = document.querySelectorAll('.lang a[data-lang]');
+  for (var i = 0; i < links.length; i++) {
+    links[i].addEventListener('click', function () {
+      try { localStorage.setItem('docs-lang', this.getAttribute('data-lang')); } catch (e) {}
+    });
+  }
+})();
+</script>
+</body>
+</html>

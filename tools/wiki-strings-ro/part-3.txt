@@ -1,0 +1,291 @@
+- Deleagă fără cusur chat-ul enciclopedic / de cultură generală către `GuidedSynthesisStrategy`.
+groundCircuit (partajat).
+tryResolveQudTurn — rezolvă o continuare ordinală/de set de rezultate sau o reparare WSD conversațională pornind de la session.qud.
+opUtilitySolve — răspunsurile exacte de utilitate câștigă înainte ca ceva să fie învățat din turn.
+processEpisodicAndQud — compilează paragrafe cu mai multe propoziții și condiționale învățate de la utilizator din wire-urile syntax.* în starea episodică a sesiunii, fiecare fapt verificat de proof-checker.mjs.
+Dacă turnul este enciclopedic sau de cultură generală, deleagă către GuidedSynthesisStrategy (aceleași op-uri, aceeași politică de răspuns).
+Scrie wire-ul reply1 și înregistrează turnul.
+<b>knowledge/rules/episodic-qud/rules.sop</b> este un substituent doar cu comentarii: 0 wire-uri (`parseSop` returnează un tablou gol). Logica este astăzi în JavaScript; planul fazei B este să o externalizeze în acest fișier, exact ca celelalte trei strategii.
+Registrul de op
+Registrul (<code>src/rewriters/index.mjs</code>) mapează 0 nume de op la funcții; <code>worlds/ops.sop</code> declară fiecare dintre ele ca un wire <code>op.decl</code> (0 declarate). Paritatea la pornire (<code>assertOpDeclarations</code>) eșuează dacă cele două diverg, și impune de asemenea ca exact un op să declare `writes=chat.reply` — invariantul fazei A care spune că există un singur instrument de răspuns.
+Cum se citește un op
+cheia op.decl
+cheia din registru (totodată valoarea `op=` folosită de o regulă din tabelul de decizie)
+`true` = citește circuitul plus căutări doar în citire în catalog/preferințe și scrie wire-uri; `false` = atinge starea sesiunii, depozitul memory/sqlite sau NLU
+tipuri de wire pe care op-ul le inspectează (cheie repetată)
+tipuri de wire pe care op-ul le emite (cheie repetată)
+argumentele pe care op-ul le acceptă — același payload pe care o regulă din tabelul de decizie îl transmite ca `arg.*`
+contract de o singură linie
+argumente
+-
+CLI-ul: comenzi cu slash
+Chatul demo interactiv (<code>demo-chat/cli.mjs</code>) răspunde la aceste comenzi. Lista de mai jos este parsată din dispatch-ul comenzilor, așa că nu poate divergea de cod.
+comandă
+ce face
+afișează ultimul circuit Blackboard plus verificarea sa de schemă
+vezi dispatch-ul din demo-chat/cli.mjs
+rulează același text prin toate cele cinci strategii, în paralel (alias /cmp)
+afișează ultima rulare de evaluare (`eval/last-run.json`)
+închide chatul
+arată regulile/faptele episodice învățate în această sesiune
+șterge regulile/faptele episodice învățate și corecțiile WSD
+afișează lista de comenzi
+afișează memoria sesiunii (nume, preferințe, focus, istoric)
+arată sau comută parserul soplang-nlu (`spacy` | `hmm-rules` | …)
+resetează sesiunea
+reinițializează sămânța RNG a sesiunii
+arată sau comută strategia de verificare ortografică (include `off`)
+listează sau comută strategia activă (aliasuri: /strategy, /strategies)
+arată sau comută backendul de stocare (`memory` | `sqlite`)
+listează sau comută strategia activă
+afișează tabelul de decizie compilat din fișierul de reguli
+comută linia gri de gândire de sub fiecare răspuns
+comută trace-ul detaliat (sintaxă, plan, fapte)
+CLI-ul: flaguri
+flag
+afișează linia de utilizare
+parserul soplang-nlu (`spacy` implicit, `hmm-rules` de rezervă)
+răspunde cu o singură linie și ieși
+sămânța sesiunii (implicit 101)
+strategia de verificare ortografică (`hybrid` implicit; `off` dezactivează sanitizatorul)
+forma scurtă a `--strategy`
+backendul de stocare (`sqlite` implicit în CLI)
+strategia cu care se pornește (`guided-synthesis` implicit)
+pornește cu linia de trace activată
+forma scurtă a `--help`
+forma scurtă a `--spell`
+forma scurtă a `--trace`
+scripturi npm
+script
+Motoare: <code>&gt;=20</code>. Fiecare script rulează cu zero dependențe npm.
+Scripturi de unelte
+scop (propriul antet)
+tools/wiki-strings.mjs — cele două tabele de șiruri ale wiki-ului generat, și căutarea folosită de
+Inventar de wire-uri doar în citire al fișierelor principale de cunoaștere `.sop`.
+Ce este stratul de intenție
+`interpret.intent` (<code>src/rewriters/intent.mjs</code>) evaluează generic <code>knowledge/rules/intent/patterns.sop</code>: fiecare wire `intent.pattern` este un set de condiții peste wire-urile `lex.cue` legate, formele `syntax.*` și vectorul de caracteristici, iar fiecare pattern care se potrivește emite propriul wire `turn.intent`. Nu există JavaScript per tip și nicio listă de expresii în cod — expresiile sunt cue-uri `core.word` în <code>worlds/lexical-cues.sop</code>.
+Turnurile cu mai multe intenții sunt cazul normal: "Can penguins fly? Answer with one word." produce `ask_question` + `instruct`.
+`priority` mai mare câștigă atunci când două pattern-uri emit aceeași pereche `(kind, target)`, așa că o regulă de rafinare poate înlocui una grosieră.
+Payload-urile `%` sunt rezolvate de motor: `%text` (turn brut), `%first_entity`, `%primary_entity`, `%clause_slot`, `%q_kind`.
+Exact un pattern are `fallback=true` (`smalltalk`): este evaluat doar când nimic altceva nu s-a potrivit.
+`arg.target_scope` declară de unde pot veni referenții acelei intenții; strategiile îl citesc prin `turnTargets`.
+Taxonomia
+tip
+pattern-uri
+convenția pentru payload
+Fiecare pattern, decodat
+pattern
+when.cue (expresii de declanșare)
+-
+-
+excluderi
+payload
+țintă
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+Expresiile cue care le declanșează
+Toate cele 332 de expresii cue din <code>worlds/lexical-cues.sop</code>, grupate după caracteristica pe care o numește `means=`. Motorul compară o condiție `when.cue=<value>` cu `value` al unui wire `lex.cue` legat și cu `token`-ul expresiei potrivite, așa că o expresie de aici este literalmente ceea ce trebuie să tasteze un utilizator.
+expresii
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+Cum ajung intențiile la strategii
+Fiecare strategie le vede prin <code>extractFeatures</code>: <code>f.intent=&lt;kind&gt;</code> și <code>f.intent_pref_&lt;key&gt;=&lt;value&gt;</code> (vezi <a href="pipeline.html">harta de caracteristici</a>).
+Tabelul de decizie le rutează deja (2 reguli folosesc <code>f.intent</code>/<code>f.intent_pref_*</code>); <a href="strategy-decision-table.html">decodarea regulilor</a> le listează.
+Politica de discurs reacționează la ele: 7 constrângeri se bazează pe <code>when_intent</code> (vezi <a href="discourse.html">Discurs și stil</a>).
+Gazda fuzionează payload-urile `state_pref` în `session.prefs` după turn (`applyStatePrefIntents`), așa că o preferință enunțată o dată orientează fiecare turn ulterior.
+regulă din tabelul de decizie
+condiții de intenție
+acțiuni
+Două fișiere de date decid forma unui răspuns
+<code>worlds/discourse-patterns.sop</code> — șabloanele de suprafață: un wire <code>discourse.pattern</code> pentru fiecare variantă (move, ton, condiție), cu o pondere astfel încât o variantă să poată fi preferată.
+<code>knowledge/rules/discourse/constraints.sop</code> — politica: un wire <code>discourse.constraint</code> pentru fiecare regulă despre ce poate conține un răspuns, în cinci familii (coerență, social/meta, anti-repetare, emiterea de move-uri, fallback).
+Motorul care le aplică este generic (<code>src/rewriters/transforms.mjs</code>): un filtru de finding-uri înainte de realizare, emiterea de move-uri condusă de intenție, planificarea move-urilor peste pattern-uri și o verificare de clauze după realizare. Deoarece fiecare strategie împărtășește această cale, o clauză de aici se aplică tuturor celor cinci.
+discourse.pattern — fiecare variantă
+-
+id
+ton
+când
+șablon de text
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+Șabloanele umplu sloturile primite de la op-ul de răspuns (`{fact}`, `{user_name}`, `{user_prefix}`, `{likes_list}`, `{topic}`, `{answer}`, `{clause}`, `{raw_token}`, `{memory_topic}`, `{user_comma}`). Un move fără pattern potrivit revine la textul finding-ului însuși — niciun conținut nu este pierdut din cauza unui șablon lipsă.
+discourse.constraint — politica de răspuns, în întregime
+acțiune
+domeniu
+-
+fereastră
+prag
+la potrivire
+excepție
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+Familie cu familie
+familie
+constrângeri
+ce protejează
+coerență
+răspunsul trebuie să fie despre referenții ACESTUI turn; un turn care nu a rezolvat nimic nu poate fi răspuns cu un fapt recuperat
+social și meta
+un compliment, un mulțumesc, o nemulțumire, o continuare epistemică, o instrucțiune nesuportată sau o comandă de sesiune primesc răspuns printr-un move, niciodată printr-un finding din setul de date
+anti-repetare
+niciun pasaj, fapt, clauză sau clauză aproape duplicată livrat deja nu este re-emis; deschiderile și pattern-urile se rotesc
+fallback
+când totul a fost filtrat: pune o scurtă întrebare de clarificare sau spune că subiectul este deja acoperit
+Cele două excepții care țin gărzile corecte: `unless=final_answer` (utilizatorul a cerut un token gol — răspunsul trebuie emis chiar dacă reia un pasaj anterior) și `unless=reask_reformat` (aceeași întrebare a revenit în alt format — a răspunde din nou este corect, nu repetare). `unless=utility_exact` scutește ieșirea exactă de utilitate de regula de coerență a țintei, iar `unless=no_targets` retrage o regulă bazată pe referenți pe un turn care nu a declarat niciun referent.

@@ -1,0 +1,283 @@
+Ce este acest sistem
+`sop-to-action` este un motor de chat simbolic: un turn al utilizatorului devine un <b>circuit SOP Lang v1.1</b> pe o tablă neagră, circuitul este rescris de un registru de op, o strategie planifică și rezolvă turnul, iar un realizator scrie răspunsul. Tot ce decide <i>ce</i> se întâmplă — scheme, reguli, cue-uri, tipare de discurs, constrângeri, preferințe, cunoaștere — este date în fișiere `.sop`; JavaScript-ul este liantul. De aceea acest wiki poate fi generat: faptele sunt fișiere.
+<b>Scheme închise.</b> Fiecare tip de wire și fiecare cheie de slot este declarat în `schemas/*.sop` și validat strict; o greșeală de tastare în date eșuează zgomotos la pornire, nu silențios în timpul execuției.
+<b>Un singur registru de op.</b> `src/rewriters/index.mjs` asociază nume de op cu funcții; `worlds/ops.sop` declară fiecare op ca un wire `op.decl`, iar verificarea de paritate de la pornire eșuează dacă cele două diverg.
+<b>Strategii interschimbabile.</b> Cinci motoare împart aceleași op-uri, aceeași cale de fundamentare și aceeași politică de răspuns; doar raționamentul/planificarea diferă.
+<b>Strat de intenție.</b> Wire-urile `turn.intent` sunt produse din date (`knowledge/rules/intent/patterns.sop`) — nicio listă de fraze în cod.
+<b>Politica de răspuns ca date.</b> `knowledge/rules/discourse/constraints.sop` decide ce poate conține un răspuns (coerență, anti-repetiție, confirmări sociale, replieri).
+<b>Măsurat, fără LLM în buclă.</b> Cazuri de evaluare bazate pe fișiere, cu verificări automate stricte, plus un LM de fluență și o metrică VSA de coerență.
+<b>Onest prin construcție.</b> Absența este un wire (`kind=unknown_entity`), niciodată o propoziție inventată.
+Wiki-ul, pe secțiuni
+Prezentare generală
+<a href="index.html">Hub-ul wiki-ului</a> — <span class="muted">ce este acesta, statistici live</span>
+<a href="pipeline.html">Concepte &amp; faze</a> — <span class="muted">cum călătorește un turn</span>
+Date & scheme
+<a href="schemas.html">Scheme &amp; tipuri de wire</a> — <span class="muted">fiecare slot, fiecare enum</span>
+<a href="knowledge.html">Arborele de cunoaștere</a> — <span class="muted">shard-uri, numărători, export SKW</span>
+<a href="preferences.html">Preferințe</a> — <span class="muted">straturi agent.pref</span>
+Strategii
+<a href="strategies.html">Toate strategiile</a> — <span class="muted">5 motoare, ce diferă</span>
+<a href="strategy-decision-table.html">decision-table</a> — <span class="muted">pipeline + reguli</span>
+<a href="strategy-beam-kernel.html">beam-kernel</a> — <span class="muted">pipeline + reguli</span>
+<a href="strategy-horn-regression.html">horn-regression</a> — <span class="muted">pipeline + reguli</span>
+<a href="strategy-guided-synthesis.html">guided-synthesis</a> — <span class="muted">pipeline + reguli</span>
+<a href="strategy-episodic-qud.html">episodic-qud</a> — <span class="muted">pipeline + reguli</span>
+Interfețe
+<a href="tools.html">Instrumente &amp; op-uri</a> — <span class="muted">registrul de op + CLI</span>
+<a href="intents.html">Taxonomia intențiilor</a> — <span class="muted">tipare + fraze cue</span>
+<a href="discourse.html">Discurs &amp; stil</a> — <span class="muted">mișcări, constrângeri</span>
+Calitate
+<a href="eval.html">Evaluare</a> — <span class="muted">cazuri, verificări automate, metrici</span>
+<a href="quality.html">Clase de defecțiune</a> — <span class="muted">defect → mecanism</span>
+<a href="roadmap.html">Foaie de parcurs</a> — <span class="muted">muncă planificată, onest</span>
+Statistici live (calculate la momentul construirii)
+Măsură
+Valoare
+De unde provine
+Tipuri de wire (scheme)
+în 14 fișiere de schemă
+Chei de slot (scheme)
+fiecare cheie, enum și limită documentate
+Op-uri din registru
+câte un wire `op.decl` fiecare în `worlds/ops.sop`
+Grupuri / reguli din tabelul de decizie
+Tipare de intenție
+Fraze cue
+Tipare de discurs
+Constrângeri de discurs
+Wire-uri de cunoaștere
+Cazuri de evaluare pentru chat
+1 curatoriat + 8 ciornă
+Evaluare de intenție
+Corpusul de cunoaștere dintr-o privire
+Arborele de cunoaștere conține <b>10,422</b> wire-uri în <b>78</b> fișiere (<b>11,484</b> linii). Cel mai mare fișier are <b>909</b> linii — regula de shardare <code>&lt;1000-line</code> se respectă (în medie 147 linii/fișier).
+Tip de wire
+Număr
+<a href="knowledge.html">Arborele de cunoaștere complet</a> — shard-uri pe domenii, anteturi, încărcare leneșă, export SKW.
+Cum se regenerează
+Rulați <code>node tools/build-wiki.mjs</code> (sau <code>npm run wiki:build</code> odată ce scriptul există în <code>package.json</code>). Rescrie întregul director.
+Construirea citește `schemas/`, `worlds/`, `knowledge/`, `eval/`, `demo-chat/cli.mjs` și `package.json`; importă parserul real (`src/core/sop.mjs`) și inventarul real (`tools/wire-inventory.mjs`) în loc să le reimplementeze.
+Se încheie cu o <b>verificare de legături</b>: fiecare `href` intern și fiecare `#anchor` trebuie să se rezolve în interiorul directorului generat, altfel construirea eșuează.
+Singurul moment de timp este în subsolul paginii (<code>generated at &lt;ISO&gt;</code>); conținutul este determinist.
+Wiki-ul reflectă arborele de lucru din care a fost generat. Fișierele pe care un alt lucrător le editează încă apar în starea în care se află la momentul construirii — regenerați pentru a reîmprospăta.
+Un turn, de la un capăt la altul
+Un mesaj traversează șapte granițe. Corectarea ortografică și NLU sunt în afara acestui depozit (sunt proiectele `symbolic-spell` și `soplang-nlu`); tot ce urmează după circuit se află aici.
+<b>CLI</b> — <code>demo-chat/cli.mjs</code> citește o linie, aplică puntea ortografică (<code>demo-chat/spell-bridge.mjs</code>, sanitizatorul etapei 1) și apelează <code>session.turn(text)</code>.
+<b>Analiză</b> — <code>src/nlu/reader.mjs</code> rulează <code>soplang-nlu</code> (<code>spacy</code> implicit, <code>hmm-rules</code> ca rezervă). Turnurile cu mai multe propoziții trec prin <code>parseDiscourse</code> (<code>splitSentencesClean</code> păstrează zecimalele și abrevierile).
+<b>Circuit</b> — <code>Circuit.fromSop(sop)</code> (<code>src/core/circuit.mjs</code>) materializează tabla neagră cu proveniență (<code>viaOp</code>, <code>wave</code>).
+<b>Rescriere</b> — strategia activă rulează op-uri din registru; tabelul de decizie execută de asemenea valuri de <code>dt.group</code>/<code>dt.rule</code> (max 14), și aici are loc <code>bind → interpret → plan → solve → replan → compose</code>.
+<b>Răspuns</b> — se citește wire-ul <code>reply1</code>; strategiile care nu sunt decision-table îl scriu singure, iar strategia decision-table ajunge la el prin op-ul <code>chat.reply</code>.
+<b>Confirmarea de către gazdă</b> — <code>interpret.intent</code> rulează din nou peste circuitul finalizat, <code>applyStatePrefIntents</code> fuzionează preferințele declarate, <code>updateQudFromReply</code> avansează starea QUD, iar <code>commitTurnToSession</code> înregistrează turnul.
+Faza: bind
+Prima rescriere: <code>lex.bind</code> transformă materialul <code>core.word</code> și <code>syntax.clause</code> al circuitului NLU în wire-uri <code>lex.cue</code> și înregistrează referenții <code>turn.entity</code>; <code>memory.recall_context</code> readuce în turn numele/preferințele reținute ale sesiunii. Grupul <code>g_bind</code> al tabelului de decizie rulează cât timp <code>f.bound=false</code> și se oprește în momentul în care wire-ul meta spune <code>bound=true</code>.
+op
+pur
+citește
+scrie
+rezumat
+Leagă cue-urile core.word de wire-uri lex.cue și înregistrează entitățile turnului din sintaxă
+Recheamă memoria pe termen lung (nume, preferințe) în contextul turnului
+Grupuri de tabel de decizie în această fază: <code>g_bind</code> (politica <code>first_match</code>, prioritate 105) — vedeți <a href="strategy-decision-table.html">strategia decision-table</a> pentru decodarea completă a regulilor.
+Faza: interpret
+Interpretarea este locul unde o propoziție devine o sarcină: afirmații (<code>interpret.emit_claims</code>), o întrebare (<code>interpret.emit_question</code>/<code>interpret.resolve_clauses</code>), indicatorul de asimilare și — cel mai nou strat — <code>interpret.intent</code>, care potrivește <code>knowledge/rules/intent/patterns.sop</code> cu cue-urile legate, formele sintactice și caracteristicile extrase și emite wire-uri <code>turn.intent</code> standardizate. <code>post_op</code> al grupului este <code>interpret.intent</code>, așa că nicio regulă de planificare nu vede vreodată un turn fără intențiile sale.
+Emite wire-uri turn.claim pentru autodezvăluiri (nume, preferințe)
+Emite un wire turn.question dintr-o intenție lexicală
+Derivă generic wire-uri turn.intent din datele tiparelor de intenție
+Marchează turnul ca asimilat pentru ca planificarea să poată începe
+Derivă tipul întrebării turnului din clauze, cue-uri și entități
+Persistă în memoria sesiunii afirmațiile despre nume/preferințe ale utilizatorului
+Grupuri de tabel de decizie în această fază: <code>g_interpret</code> (politica <code>all_matches</code>, prioritate 100) — vedeți <a href="strategy-decision-table.html">strategia decision-table</a> pentru decodarea completă a regulilor.
+Faza: plan
+Planificarea este explicită: fiecare capabilitate devine un <code>plan.step</code> (<code>plan.emit_step</code>), iar <code>plan.finalize_initial</code> înfășoară pașii într-un <code>plan.goal</code> cu o stare. Regulile din <code>g_plan</code> sunt ceea ce un utilizator ar numi "înțelegerea cererii": mai întâi utilitarele/aritmetica, apoi rezolvitoarele specializate după tipul întrebării, apoi replierile.
+Adaugă un plan.step pentru o capabilitate (sau un subscop rafinabil: arg.level=subgoal arg.status=identified)
+Creează plan.goal și referințele ordonate către pași
+Rafinează un plan.step neexecutabil în sub-pași din datele refine.rule
+Rezolvă constrângerile default/global/task/session/request în wire-uri constraint.resolved
+Grupuri de tabel de decizie în această fază: <code>g_plan</code> (politica <code>all_matches</code>, prioritate 90) — vedeți <a href="strategy-decision-table.html">strategia decision-table</a> pentru decodarea completă a regulilor.
+Faza: solve
+Rezolvarea este execuția planului: <code>plan.execute_next_step</code> scoate un <code>plan.step</code> în așteptare și îi trimite capabilitatea, astfel încât același op poate rula în orice strategie. Finding-urile ajung ca wire-uri <code>solve.finding</code> cu un <code>kind</code> (<code>direct_fact</code>, <code>missing_attribute</code>, <code>unknown_entity</code>, <code>class_exception</code>, <code>serendipity</code>, <code>memory_bridge</code>, …) plus proveniență (<code>source_shard</code>, <code>source_wire</code>, <code>interest</code>).
+Extrage fapte adiacente nerepetate pentru a evita un răspuns sec
+Leagă un subiect nou de un interes reținut
+Confirmă finding-ul fundamentat al turnului anterior pentru o intenție epistemică de continuare
+Trimite următoarea capabilitate plan.step în așteptare pe Blackboard
+Căutare relațională/de atribute peste graful de cunoaștere
+Explicație cauzală prin abducție peste fapte fundamentate
+Trăsături comune, contraste și comparații de scară
+Deducție bazată pe clase, cu excepții de clasă oneste
+Răspunde la o întrebare de definiție din familiile de definiții preferate după saliență înainte de QA pe setul de date
+Abținere onestă pentru cunoaștere necunoscută sau lipsă
+Proiecție contrafactuală pe un circuit bifurcat
+Confirmare socială/chat deschis fundamentată în turn
+Strat utilitar: matematică, unități, logică, pragmatică socială, QA practic
+Grupuri de tabel de decizie în această fază: <code>g_solve</code> (politica <code>first_match</code>, prioritate 80) — vedeți <a href="strategy-decision-table.html">strategia decision-table</a> pentru decodarea completă a regulilor.
+Faza: replan
+Replanificarea este reparare recursivă: <code>meta.replan</code> înregistrează un <code>plan.rewrite</code> cu un <code>reason</code> (<code>unknown_entity</code>, <code>missing_attribute_pivot</code>, <code>exception_discovered</code>, <code>enrich_dry_answer</code>, <code>memory_serendipity_bridge</code>) și pune în coadă capabilitatea compensatoare, apoi <code>plan.mark_replan_done</code> închide faza. Aici o entitate inventată devine o abținere onestă, iar un răspuns sec devine unul pivotat — ca date, nu ca cod.
+Înregistrează un plan.rewrite și pune în coadă capabilitatea compensatoare
+Închide faza replan
+Grupuri de tabel de decizie în această fază: <code>g_replan</code> (politica <code>first_match</code>, prioritate 70) — vedeți <a href="strategy-decision-table.html">strategia decision-table</a> pentru decodarea completă a regulilor.
+Faza: compose
+Compunerea comprimă sau conectează ceea ce s-a găsit (<code>transform.summarize</code>, <code>transform.compose</code>) înainte ca răspunsul să fie realizat.
+Micro-compunere logică peste faptele de pe circuit
+Comprimare simbolică a istoricului dialogului
+Grupuri de tabel de decizie în această fază: <code>g_compose</code> (politica <code>first_match</code>, prioritate 60) — vedeți <a href="strategy-decision-table.html">strategia decision-table</a> pentru decodarea completă a regulilor.
+Faza: realize
+Realizarea este singurul op de răspuns: <code>chat.reply</code> planifică mișcările de discurs, aplică <code>knowledge/rules/discourse/constraints.sop</code> și randează șabloanele <code>discourse.pattern</code> în wire-ul <code>reply1</code> (tipul <code>chat.reply</code>). Op-ul este <b>pur</b>: nu scrie niciodată stare de sesiune — gazda (<code>src/index.mjs</code>) deține confirmarea turnului.
+Unicul instrument comun de chat: planifică mișcările de discurs și realizează wire-ul reply1
+Alias depreciat PHASE-A al chat.reply (aceeași funcție; eliminat în Phase B)
+Cine rulează ce op
+Strategia decision-table ajunge la op-uri doar prin regulile sale (o regulă numește `op=` cu încărcături `arg.*`); celelalte patru strategii apelează direct aceleași funcții din registru, din `src/strategies/shared-grounding.mjs` și din propriile metode run. Harta completă regulă→op este în paginile de strategie.
+Strategie
+Cum sunt invocate op-urile
+Se încheie cu
+apeluri directe în `run()` + `shared-grounding.mjs`
+Harta caracteristicilor (cheile `f.*`)
+Regulile din tabelul de decizie și tiparele de intenție se potrivesc ambele pe vectorul de caracteristici calculat de `extractFeatures` (`src/features/extract.mjs`). Acestea sunt toate cheile sale, cu domeniul de valori pe care regulile îl pot testa.
+caracteristică
+domeniu
+semnificație
+-
+-
+wire-ul meta spune că turnul a fost legat de `lex.bind`
+-
+interpretarea s-a încheiat
+-
+există un `plan.goal`
+-
+-
+starea primului `plan.goal`
+-
+faza replan s-a închis
+-
+-
+valorile wire-urilor `lex.cue` de tip `intent`
+-
+un `lex.cue` de tip `self` (autodezvăluire)
+-
+formele `syntax.clause` (interrogative, imperative, declarative, fragment)
+-
+tipurile `turn.question`
+-
+există un `turn.claim`
+-
+-
+câte wire-uri `turn.entity`
+-
+cel puțin o entitate rezolvată în catalog
+-
+o entitate `proper_unknown` (nume inventat)
+-
+wire-uri `plan.step` cu starea `pending`
+-
+wire-uri `solve.finding` valide (cu excepția remembered/missing/unknown)
+-
+un finding `class_exception`
+-
+turnul a întrebat ceva la care niciun finding nu răspunde
+-
+un pas `explore.serendipity` sau un finding de serendipity
+-
+memoria sesiunii are preferințe
+-
+puntea de memorie a fost deja încercată în acest turn
+-
+tipurile `turn.intent` — stratul generic de intenție
+-
+-
+încărcătura unei intenții `state_pref` (`arg.pref` → `arg.val`), punctele și liniile ca `_`
+-
+o clauză poartă o negație
+-
+-
+proveniența referentului (`explicit`, `anaphor`, `qud_ref`, `spell_inferred`)
+-
+cea mai mică încredere a referentului din turn
+-
+un referent a provenit dintr-o rescriere de token
+-
+numărul de cuvinte al turnului brut
+-
+cel mult 5 cuvinte
+Ce fac constrângerile cu răspunsul
+Indiferent ce a produs finding-urile, răspunsul trece printr-o singură politică. Patru momente ale ei, în ordine:
+<b>Filtru de pre-realizare</b> — `filterFindings` elimină finding-urile care sunt în afara țintei, repetate sau social greșite (`knowledge/rules/discourse/constraints.sop`).
+<b>Mișcări conduse de intenție</b> — confirmările, confirmarea epistemică și refuzurile oneste sunt emise de regulile `emit_move`.
+<b>Planificarea mișcărilor</b> — `planDiscourseMoves` alege variantele `discourse.pattern` după mișcare, ton și greutate, rotind id-urile deja folosite.
+<b>Paznicul de clauze</b> — `guardClauses` reverifică propozițiile realizate (hash-uri de clauze, Jaccard de tokeni ≥ 0.82, rotația deschiderilor) și revine la `clarify`/`already_covered`.
+<a href="discourse.html">Discurs & stil</a> documentează fiecare constrângere și tipar; <a href="pipeline.html#phase-realize">faza realize</a> de mai sus listează op-ul.
+Gramatica wire-urilor (SOP Lang v1.1)
+Un fișier `.sop` este o secvență de <b>wire-uri</b>, convențional unul pe linie:
+Element
+Regulă
+Exemplu
+antet de wire obligatoriu; segmente `[A-Za-z_][A-Za-z0-9_-]*` separate prin puncte
+obligatoriu, aceeași gramatică de identificatori; trebuie să fie un `core.type` declarat într-o schemă închisă
+zero sau mai multe intrări; `key` urmează gramatica identificatorilor
+șir între ghilimele
+o valoare care începe cu `"` este un șir JSON (spații permise, `\"` ca escape)
+cheie repetată
+aceeași cheie repetată pe un wire = un slot cu valori multiple (`many=true`)
+o referință către un alt wire
+o variabilă (folosită de dialectele de potrivire/reguli)
+comentariu `#`
+de la `#` până la sfârșitul liniei; `#` din interiorul unei valori este păstrat
+Un wire real, citit din `worlds/ops.sop`, și decodarea lui:
+Parte
+Citire
+id de wire
+tip de wire (`op.decl`, declarat în `w.s2a.op`)
+valoare `chat.reply`
+valoare `realize`
+valoare `true`
+valoare `solve.finding`
+valoare `discourse.move`
+valoare `lex.cue`
+valoare `"The`
+`parseSop` (`src/core/sop.mjs`) păstrează cheile repetate ca tablouri de valori brute, astfel încât ordinea și multiplicitatea supraviețuiesc unui ciclu dus-întors; `attrFirst`/`attrValues` sunt accesoriile pe care motorul le folosește peste tot.
+Fișiere de schemă, module și fiecare tip de wire
+Există <b>14</b> fișiere de schemă care declară <b>45</b> tipuri de wire și <b>312</b> chei de slot. Un tip este <b>închis</b>: un wire nu poate purta o cheie pe care schema nu o declară (cu excepția explicită `prefix=true` acolo unde un namespace este deschis).
+Fișier de schemă
+modul
+versiune
+exportă
+tipuri
+w.s2a.blackboard.schema.sop
+Modulul <code>w.s2a.blackboard</code> (versiunea 1) exportă 18 tipuri: <a href="schemas.html#type-turn.meta"><code>turn.meta</code></a> <a href="schemas.html#type-lex.cue"><code>lex.cue</code></a> <a href="schemas.html#type-turn.entity"><code>turn.entity</code></a> <a href="schemas.html#type-turn.claim"><code>turn.claim</code></a> <a href="schemas.html#type-turn.question"><code>turn.question</code></a> <a href="schemas.html#type-plan.goal"><code>plan.goal</code></a> <a href="schemas.html#type-plan.step"><code>plan.step</code></a> <a href="schemas.html#type-plan.rewrite"><code>plan.rewrite</code></a> <a href="schemas.html#type-plan.refinement"><code>plan.refinement</code></a> <a href="schemas.html#type-constraint.policy"><code>constraint.policy</code></a> <a href="schemas.html#type-constraint.resolved"><code>constraint.resolved</code></a> <a href="schemas.html#type-refine.rule"><code>refine.rule</code></a> <a href="schemas.html#type-solve.finding"><code>solve.finding</code></a> <a href="schemas.html#type-hypo.state"><code>hypo.state</code></a> <a href="schemas.html#type-mem.fact"><code>mem.fact</code></a> <a href="schemas.html#type-mem.said"><code>mem.said</code></a> <a href="schemas.html#type-discourse.move"><code>discourse.move</code></a> <a href="schemas.html#type-chat.reply"><code>chat.reply</code></a>.
+-
+cheie
+valori enum (toate)
+steaguri
+limite / implicit
+îmbinare
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+w.s2a.casual.schema.sop
+Modulul <code>w.s2a.casual</code> (versiunea 1) exportă 6 tipuri: <a href="schemas.html#type-topic.bridge"><code>topic.bridge</code></a> <a href="schemas.html#type-bridge.rule"><code>bridge.rule</code></a> <a href="schemas.html#type-discourse.pattern"><code>discourse.pattern</code></a> <a href="schemas.html#type-topic.seed"><code>topic.seed</code></a> <a href="schemas.html#type-bridge.assoc"><code>bridge.assoc</code></a> <a href="schemas.html#type-bridge.insight"><code>bridge.insight</code></a>.
+-
+-
+-
+-
+-
+-
+w.s2a.culture.schema.sop
+Modulul <code>w.s2a.culture</code> (versiunea 1) exportă 1 tipuri: <a href="schemas.html#type-k.culture.item"><code>k.culture.item</code></a>.
+-
+w.s2a.discourse.schema.sop
+Modulul <code>w.s2a.discourse</code> (versiunea 1) exportă 1 tipuri: <a href="schemas.html#type-discourse.constraint"><code>discourse.constraint</code></a>.
+-
+w.s2a.dt.schema.sop
+Modulul <code>w.s2a.dt</code> (versiunea 1) exportă 2 tipuri: <a href="schemas.html#type-dt.group"><code>dt.group</code></a> <a href="schemas.html#type-dt.rule"><code>dt.rule</code></a>.

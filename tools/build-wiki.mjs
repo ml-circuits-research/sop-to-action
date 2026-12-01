@@ -23,6 +23,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { attrFirst, attrValues, parseSop, readVal } from '../src/core/sop.mjs';
 import { KNOWLEDGE_ROOT, countSopText, formatTypes, inventoryTree } from './wire-inventory.mjs';
+import { LANGS, getLang, narrativeReport, resetUsage, setLang, t, tn, ui } from './wiki-strings.mjs';
 
 const REPO_ROOT = fileURLToPath(new URL('..', import.meta.url));
 const OUT_DIR = join(REPO_ROOT, 'docs', 'wiki');
@@ -60,18 +61,18 @@ function c(value) {
 }
 
 function table(headers, rows, { cls = '', caption = '' } = {}) {
-  const head = `<tr>${headers.map((h) => `<th>${h}</th>`).join('')}</tr>`;
-  const body = rows.map((r) => `<tr>${r.map((cell) => `<td>${cell === undefined || cell === null ? '' : cell}</td>`).join('')}</tr>`).join('');
-  const cap = caption ? `<caption>${caption}</caption>` : '';
+  const head = `<tr>${headers.map((h) => `<th>${t(h)}</th>`).join('')}</tr>`;
+  const body = rows.map((r) => `<tr>${r.map((cell) => `<td>${cell === undefined || cell === null ? '' : t(cell)}</td>`).join('')}</tr>`).join('');
+  const cap = caption ? `<caption>${t(caption)}</caption>` : '';
   return `<div class="tw"><table${cls ? ` class="${esc(cls)}"` : ''}>${cap}<thead>${head}</thead><tbody>${body}</tbody></table></div>`;
 }
 
 function ul(items) {
-  return `<ul>${items.map((i) => `<li>${i}</li>`).join('')}</ul>`;
+  return `<ul>${items.map((i) => `<li>${t(i)}</li>`).join('')}</ul>`;
 }
 
 function ol(items) {
-  return `<ol>${items.map((i) => `<li>${i}</li>`).join('')}</ol>`;
+  return `<ol>${items.map((i) => `<li>${t(i)}</li>`).join('')}</ol>`;
 }
 
 function pre(text) {
@@ -81,23 +82,23 @@ function pre(text) {
 /** The mandatory "source" line under every section, so a reader can audit the claim. */
 function src(paths) {
   const list = Array.isArray(paths) ? paths : [paths];
-  return `<p class="src">source: ${list.map((p) => c(p)).join(', ')}</p>`;
+  return `<p class="src">${ui('srcPrefix')} ${list.map((p) => c(p)).join(', ')}</p>`;
 }
 
 function h2(text, id = null) {
-  return `<h2${id ? ` id="${esc(id)}"` : ''}>${text}</h2>`;
+  return `<h2${id ? ` id="${esc(id)}"` : ''}>${t(text)}</h2>`;
 }
 
 function h3(text, id = null) {
-  return `<h3${id ? ` id="${esc(id)}"` : ''}>${text}</h3>`;
+  return `<h3${id ? ` id="${esc(id)}"` : ''}>${t(text)}</h3>`;
 }
 
 function p(text) {
-  return `<p>${text}</p>`;
+  return `<p>${t(text)}</p>`;
 }
 
 function note(text) {
-  return `<div class="note">${text}</div>`;
+  return `<div class="note">${t(text)}</div>`;
 }
 
 function pill(text, kind = '') {
@@ -145,8 +146,8 @@ function rel(absPath) {
 }
 
 function yesNo(value) {
-  if (value === true || value === 'true') return 'yes';
-  if (value === false || value === 'false') return 'no';
+  if (value === true || value === 'true') return ui('yes');
+  if (value === false || value === 'false') return ui('no');
   return value ?? '—';
 }
 
@@ -755,6 +756,17 @@ nav a.item:hover { background: var(--panel2); text-decoration: none; }
 nav a.item.active { background: var(--panel2); border-color: var(--border); color: var(--accent); }
 nav a.item small { display: block; color: var(--muted); font-size: 11.5px; margin-top: 1px; }
 
+/* --- language pill (RO | EN), shared look with docs/index.html --- */
+.lang { display: inline-flex; gap: 2px; border: 1px solid var(--border); border-radius: 999px;
+  padding: 2px; background: var(--panel2); flex: 0 0 auto; }
+.lang .on, .lang a { font-size: 11.5px; letter-spacing: .04em; padding: 3px 10px; border-radius: 999px;
+  color: var(--muted); text-decoration: none; line-height: 1.4; }
+.lang .on { background: var(--accent); color: #0f1115; font-weight: 700; }
+.topbar .lang { margin-left: auto; }
+.langrow { margin: 14px 0 0; padding: 0 6px; }
+.docsback { margin: 12px 0 0; padding: 0 6px; font-size: 12.5px; }
+.idnote { color: var(--muted); font-size: 12.5px; margin: .2em 0 1em; font-style: italic; }
+
 main { padding: 18px 14px 70px; }
 article { max-width: 940px; margin: 0 auto; }
 h1 { font-size: 1.5em; line-height: 1.25; margin: .2em 0 .5em; border-bottom: 1px solid var(--border); padding-bottom: .35em; }
@@ -817,6 +829,19 @@ const NAV_SCRIPT = `<script>
 })();
 </script>`;
 
+/* The language pill shares its choice with the hand-written viewer (docs/index.html) through
+   localStorage('docs-lang'); the pill itself is a plain link so navigation works without JS. */
+const LANG_SCRIPT = `<script>
+(function () {
+  var links = document.querySelectorAll('.lang a[data-lang]');
+  for (var i = 0; i < links.length; i++) {
+    links[i].addEventListener('click', function () {
+      try { localStorage.setItem('docs-lang', this.getAttribute('data-lang')); } catch (e) {}
+    });
+  }
+})();
+</script>`;
+
 // ---------------------------------------------------------------------------------------------
 // The page registry (drives the nav AND the link check).
 // ---------------------------------------------------------------------------------------------
@@ -868,47 +893,55 @@ function pageRegistry() {
 }
 
 function shell({ registry, active, title, subtitle, body }) {
+  const lang = getLang();
+  const up = lang === 'ro' ? '../' : '';           // the RO mirror lives in docs/wiki/ro/
+  const root = lang === 'ro' ? '../../' : '../';   // docs/index.html
+  const langPill = LANGS.map((code) => (code === lang
+    ? `<span class="on">${code.toUpperCase()}</span>`
+    : `<a href="${esc(code === 'ro' ? `ro/${active}` : `../${active}`)}" data-lang="${esc(code)}">${code.toUpperCase()}</a>`)).join('');
   const nav = registry.map((group) => {
     const links = group.items.map((item) => {
       const isActive = item.file === active;
-      return `<a class="item${isActive ? ' active' : ''}" href="${esc(item.file)}">${esc(item.title)}<small>${esc(item.sub || '')}</small></a>`;
+      return `<a class="item${isActive ? ' active' : ''}" href="${esc(item.file)}">${esc(t(item.title))}<small>${esc(t(item.sub || ''))}</small></a>`;
     }).join('');
-    return `<div class="group">${esc(group.group)}</div>${links}`;
+    return `<div class="group">${esc(t(group.group))}</div>${links}`;
   }).join('');
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="${esc(lang)}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(title)} — sop-to-action wiki</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="${esc(up)}style.css">
 </head>
 <body>
 <header class="topbar">
-  <button id="navtoggle" aria-label="Open navigation" aria-controls="sidebar">&#9776;</button>
+  <button id="navtoggle" aria-label="${esc(ui('navAria'))}" aria-controls="sidebar">&#9776;</button>
   <span class="crumb">${esc(title)}</span>
+  <span class="lang" aria-label="${esc(ui('langSwitchAria'))}">${langPill}</span>
 </header>
 <div id="backdrop"></div>
 <div class="layout">
   <aside id="sidebar">
-    <div class="brand">sop-to-action wiki <small>generated from the repo data</small></div>
+    <div class="brand">${esc(ui('brand'))} <small>${esc(ui('brandSub'))}</small></div>
     <nav>${nav}</nav>
+    <div class="docsback"><a href="${esc(root)}index.html">${esc(ui('allDocs'))}</a></div>
+    <div class="langrow"><span class="lang" aria-label="${esc(ui('langSwitchAria'))}">${langPill}</span></div>
   </aside>
   <main>
     <article>
       <h1>${esc(title)}</h1>
       ${subtitle ? `<p class="lead">${subtitle}</p>` : ''}
+      ${lang === 'ro' ? `<p class="idnote">${ui('identifiersNote')}</p>` : ''}
 ${body}
       <footer>
-        Generated at ${esc(GENERATED_AT)} — run <code>npm run wiki:build</code> (or <code>node tools/build-wiki.mjs</code>) to refresh.
-        Every table on this page is read from the repository at build time; regenerate after changing
-        <code>schemas/</code>, <code>worlds/</code>, <code>knowledge/</code> or <code>eval/</code>.
-        Back to the ${wiki('index.html', 'wiki hub')}.
+        ${ui('footer', { at: esc(GENERATED_AT), hub: wiki('index.html', t('wiki hub')) })}
       </footer>
     </article>
   </main>
 </div>
 ${NAV_SCRIPT}
+${LANG_SCRIPT}
 </body>
 </html>
 `;
@@ -921,7 +954,7 @@ function matcherCell(matcher) {
   for (const [key, values] of Object.entries(matcher.not)) parts.push(`${c(`not.${key}`)}=${values.map((v) => esc(v)).join('|')}`);
   for (const [key, value] of Object.entries(matcher.min)) parts.push(`${c(`min.${key}`)}=${esc(value)}`);
   for (const [key, value] of Object.entries(matcher.max)) parts.push(`${c(`max.${key}`)}=${esc(value)}`);
-  return parts.length ? parts.join(' ') : '<span class="muted">no conditions (always)</span>';
+  return parts.length ? parts.join(' ') : `<span class="muted">${t('no conditions (always matches)')}</span>`;
 }
 
 function opsWithArgs(ops, args) {
@@ -1259,7 +1292,13 @@ function pageSchemas(ctx) {
       `<p class="src">source: ${c(schema.path)} — ${n(schema.wires)} wires</p>`,
       ...schema.types.map((type) => [
         h3(type.name, `type-${type.name}`),
-        p(`closed=${esc(type.closed ?? '—')} · ${type.slots.length} slot key${type.slots.length === 1 ? '' : 's'} · enforced by: ${(enforcers.get(schema.file) || ['<span class="muted">no loader validates this file directly</span>']).join('; ')}`),
+        `<p>${tn(type.slots.length === 1
+          ? 'closed={0} · 1 slot key · enforced by: {1}'
+          : 'closed={0} · {1} slot keys · enforced by: {2}', [
+          esc(type.closed ?? '—'),
+          String(type.slots.length),
+          (enforcers.get(schema.file) || ['<span class="muted">no loader validates this file directly</span>']).join('; '),
+        ])}</p>`,
         type.slots.length
           ? table(
             ['key', 'types', 'enum values (all)', 'flags', 'bounds / default', 'join'],
@@ -1908,12 +1947,12 @@ function pageDiscourse(ctx) {
         esc(rule.onHit || '—'),
         rule.unless.length ? rule.unless.map((v) => esc(v)).join(', ') : '<span class="muted">—</span>',
         [
-          rule.allowKind.length ? `allow: ${rule.allowKind.map((v) => esc(v)).join(', ')}` : '',
-          rule.whenIntent.length ? `when: ${rule.whenIntent.map((v) => esc(v)).join(', ')}` : '',
-          rule.unlessIntent.length ? `unless: ${rule.unlessIntent.map((v) => esc(v)).join(', ')}` : '',
-          rule.whenIntentArg.length ? `arg: ${rule.whenIntentArg.map((v) => esc(v)).join(', ')}` : '',
-          rule.emitMove ? `emit <code>${esc(rule.emitMove)}</code> (${esc(rule.emitKind || '—')})` : '',
-          rule.whenEmpty ? 'only when nothing resolved' : '',
+          rule.allowKind.length ? `${ui('allowLabel')} ${rule.allowKind.map((v) => esc(v)).join(', ')}` : '',
+          rule.whenIntent.length ? `${ui('whenLabel')} ${rule.whenIntent.map((v) => esc(v)).join(', ')}` : '',
+          rule.unlessIntent.length ? `${ui('unlessLabel')} ${rule.unlessIntent.map((v) => esc(v)).join(', ')}` : '',
+          rule.whenIntentArg.length ? `${ui('argLabel')} ${rule.whenIntentArg.map((v) => esc(v)).join(', ')}` : '',
+          rule.emitMove ? `${ui('emitLabel')} <code>${esc(rule.emitMove)}</code> (${esc(rule.emitKind || '—')})` : '',
+          rule.whenEmpty ? ui('onlyWhenNothing') : '',
         ].filter(Boolean).join('<br>') || '<span class="muted">—</span>',
         esc(rule.priority),
       ]),
@@ -2276,7 +2315,13 @@ function pageEval(ctx) {
       '`/eval` in the demo chat prints the last run from `eval/last-run.json` without re-running anything.',
     ]),
     evalRun.judgeTasks.length
-      ? p(`Judge tasks currently on disk (${evalRun.judgeTasks.length}): ${evalRun.judgeTasks.map((name) => c(name)).join(', ')}. ` + (evalRun.judgeScores ? `Scores: ${c(evalRun.judgeScores)}.` : 'No `scores.json` yet.'))
+      ? `<p>${tn(evalRun.judgeScores
+        ? 'Judge tasks currently on disk ({0}): {1}. Scores: {2}.'
+        : 'Judge tasks currently on disk ({0}): {1}. No `scores.json` yet.', [
+        String(evalRun.judgeTasks.length),
+        evalRun.judgeTasks.map((name) => c(name)).join(', '),
+        evalRun.judgeScores ? c(evalRun.judgeScores) : '',
+      ])}</p>`
       : p('<span class="muted">No judge task files on disk yet.</span>'),
     src(['eval/judge/tasks/', 'eval/apply-judge-scores.mjs', 'demo-chat/cli.mjs']),
 
@@ -2654,7 +2699,21 @@ function loadSynthesizerSchemas() {
 
 // ---------------------------------------------------------------------------------------------
 // The link check: every internal href target must exist; every #anchor must have an id.
+// It runs over BOTH language trees, so a missing RO mirror or a stale anchor there also fails.
 // ---------------------------------------------------------------------------------------------
+/** Resolve `dir` + `target` without touching the file system (posix semantics, no leading slash). */
+function resolveRel(dir, target) {
+  const out = [];
+  for (const part of `${dir}${target}`.split('/')) {
+    if (part === '' || part === '.') continue;
+    if (part === '..') {
+      if (out.length && out[out.length - 1] !== '..') out.pop();
+      else out.push('..');
+    } else out.push(part);
+  }
+  return out.join('/');
+}
+
 function linkCheck(pages) {
   const byFile = new Map(pages.map((page) => [page.file, page.html]));
   const ids = new Map();
@@ -2665,12 +2724,20 @@ function linkCheck(pages) {
   }
   const problems = [];
   for (const page of pages) {
+    const dir = page.file.includes('/') ? page.file.slice(0, page.file.lastIndexOf('/') + 1) : '';
     for (const match of page.html.matchAll(/href="([^"]+)"/g)) {
       const href = match[1];
       if (!href || href.startsWith('http') || href.startsWith('//') || href.startsWith('mailto:')) continue;
       const [target, frag] = href.split('#');
-      const file = target === '' ? page.file : target;
-      if (file === 'style.css') continue;
+      const file = target === '' ? page.file : resolveRel(dir, target);
+      if (file.endsWith('style.css')) continue;
+      if (file.startsWith('..')) {
+        // Escapes docs/wiki/ on purpose (the "all documentation" link back into the viewer).
+        if (!existsSync(join(REPO_ROOT, 'docs', 'wiki', file))) {
+          problems.push(`${page.file}: href="${href}" → missing file docs/wiki/${file}`);
+        }
+        continue;
+      }
       if (!byFile.has(file)) {
         problems.push(`${page.file}: href="${href}" → missing page ${file}`);
         continue;
@@ -2755,7 +2822,9 @@ export async function buildWiki({ outDir = OUT_DIR, alsoIndex = true } = {}) {
   };
   ctx.failures = loadFailureClasses(ctx.docs);
 
-  const templatePages = [
+  // The builders call `t()` for every heading, paragraph and cell, so they must run AFTER
+  // `setLang(lang)`: one pass per language, not one shared template translated at render time.
+  const templatePages = () => [
     pageIndex(ctx),
     pagePipeline(ctx),
     pageSchemas(ctx),
@@ -2802,16 +2871,29 @@ export async function buildWiki({ outDir = OUT_DIR, alsoIndex = true } = {}) {
   ];
 
   const registryPages = pageRegistry();
-  const pages = templatePages.map((page) => ({
-    ...page,
-    html: shell({
-      registry: registryPages,
-      active: page.file,
-      title: page.title,
-      subtitle: mdInline(page.subtitle),
-      body: mdInline(page.body),
-    }),
-  }));
+  const renderLanguage = (lang) => {
+    setLang(lang);
+    return templatePages().map((page) => {
+      const title = t(page.title);
+      return {
+        file: lang === 'ro' ? `ro/${page.file}` : page.file,
+        lang,
+        title,
+        html: shell({
+          registry: registryPages,
+          active: page.file,
+          title,
+          subtitle: page.subtitle ? mdInline(t(page.subtitle)) : '',
+          body: mdInline(page.body),
+        }),
+      };
+    });
+  };
+
+  resetUsage();
+  const pagesEn = renderLanguage('en');
+  const pagesRo = renderLanguage('ro');
+  const pages = [...pagesEn, ...pagesRo];
 
   const problems = linkCheck(pages);
   if (problems.length) {
@@ -2820,6 +2902,7 @@ export async function buildWiki({ outDir = OUT_DIR, alsoIndex = true } = {}) {
   }
 
   mkdirSync(outDir, { recursive: true });
+  mkdirSync(join(outDir, 'ro'), { recursive: true });
   writeFileSync(join(outDir, 'style.css'), CSS);
   const written = [];
   for (const page of pages) {
@@ -2830,7 +2913,8 @@ export async function buildWiki({ outDir = OUT_DIR, alsoIndex = true } = {}) {
 
   const indexResult = alsoIndex ? ensureDocsIndex() : { ok: true, message: 'skipped (--no-index)' };
 
-  return { outDir, pages: written, linkProblems: problems, index: indexResult, stats: {
+  return { outDir, pages: written, linkProblems: problems, index: indexResult, narrative: narrativeReport(), stats: {
+    pages: pagesEn.length,
     schemas: schemas.length,
     types: schemas.reduce((acc, schema) => acc + schema.types.length, 0),
     slots: schemas.reduce((acc, schema) => acc + schema.types.reduce((a, type) => a + type.slots.length, 0), 0),
@@ -2845,11 +2929,19 @@ async function main(argv = process.argv.slice(2)) {
   const outDir = checkOnly ? mkdtempSync(join(tmpdir(), 's2a-wiki-')) : OUT_DIR;
   const result = await buildWiki({ outDir, alsoIndex: !checkOnly });
   const where = checkOnly ? outDir : rel(result.outDir);
+  const en = result.pages.filter((page) => !page.file.startsWith('ro/'));
+  const ro = result.pages.filter((page) => page.file.startsWith('ro/'));
   const lines = [
-    `sop-to-action wiki → ${where}/`,
-    ...result.pages.map((page) => `  ${page.file.padEnd(34)} ${String(page.bytes).padStart(8)} bytes`),
+    `sop-to-action wiki → ${where}/  (en: ${en.length - 1} pages, ro: ${ro.length} pages, shared style.css)`,
+    ...en.map((page) => `  ${page.file.padEnd(34)} ${String(page.bytes).padStart(8)} bytes`),
+    ...ro.map((page) => `  ${page.file.padEnd(34)} ${String(page.bytes).padStart(8)} bytes`),
     '',
-    `link check: ${result.linkProblems.length === 0 ? 'ok — every internal href and anchor resolves' : `${result.linkProblems.length} broken link(s)`}`,
+    `link check: ${result.linkProblems.length === 0 ? 'ok — every internal href and anchor resolves in both languages' : `${result.linkProblems.length} broken link(s)`}`,
+    `ro narrative: ${result.narrative.translated}/${result.narrative.entries} strings translated, ${result.narrative.used} used`
+      + (result.narrative.stale.length ? `, ${result.narrative.stale.length} stale (see tools/wiki-strings-ro/)` : '')
+      + (result.narrative.misses.length
+        ? `, ${result.narrative.misses.length} string(s) rendered as stored (cue lists, quoted replies, identifiers)`
+        : ''),
     `data: ${result.stats.schemas} schema files, ${result.stats.types} wire types, ${result.stats.slots} slot keys, `
       + `${result.stats.ops} ops, ${result.stats.knowledgeWires} knowledge wires in ${result.stats.knowledgeFiles} files`,
     `docs/index.html: ${result.index.message}`,

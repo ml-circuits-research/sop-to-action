@@ -34,11 +34,19 @@
     background: var(--panel2); color: var(--text); border: 1px solid var(--border);
     border-radius: 8px; padding: 8px 14px; font-size: 15px; cursor: pointer;
   }
-  header.topbar .crumb { font-size: 14px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  header.topbar .crumb { font-size: 14px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+
+  /* Language pill (shared with the generated wiki via localStorage 'docs-lang') */
+  .lang { display: inline-flex; gap: 2px; border: 1px solid var(--border); border-radius: 999px;
+    padding: 2px; background: var(--panel2); flex: 0 0 auto; }
+  .lang button { border: none; background: transparent; color: var(--muted); font: inherit;
+    font-size: 12.5px; letter-spacing: .04em; padding: 3px 11px; border-radius: 999px; cursor: pointer; }
+  .lang button.on { background: var(--accent); color: #0f1115; font-weight: 700; }
 
   /* Nav */
-  .brand { font-weight: 700; font-size: 17px; margin: 6px 4px 14px; }
+  .brand { font-weight: 700; font-size: 17px; margin: 6px 4px 10px; }
   .brand small { display: block; color: var(--muted); font-weight: 400; font-size: 12.5px; }
+  .brandrow { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
   .group { margin: 14px 0 4px; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 0 8px; }
   nav a.item {
     display: block; padding: 8px 10px; margin: 2px 0; border-radius: 8px; color: var(--text);
@@ -78,6 +86,8 @@
 
   .placeholder { color: var(--muted); }
   .spinner { color: var(--muted); padding: 30px 0; }
+  .notice { border-left: 3px solid var(--accent); background: var(--panel); border-radius: 0 8px 8px 0;
+    padding: .5em 12px; margin: 0 0 1.2em; font-size: .93em; color: var(--muted); }
 
   @media (max-width: 1080px) {
     aside { position: fixed; left: 0; top: 0; z-index: 30; transform: translateX(-100%); transition: transform .22s ease; box-shadow: 0 0 40px rgba(0,0,0,.5); }
@@ -94,15 +104,19 @@
   <header class="topbar">
     <button id="menuBtn" aria-label="Meniu">☰</button>
     <span class="crumb" id="crumb">sop-to-action</span>
+    <span class="lang" id="langbarTop"></span>
   </header>
   <div class="backdrop" id="backdrop"></div>
 
   <aside id="sidebar">
-    <div class="brand">sop-to-action <small>documentație live · SOP Lang</small></div>
+    <div class="brandrow">
+      <div class="brand">sop-to-action <small data-i18n="brandSub">documentație live · SOP Lang</small></div>
+      <span class="lang" id="langbarSide"></span>
+    </div>
     <nav id="nav"></nav>
     <div class="foot">
-      Sursa: <code>docs/</code> în repo.<br>
-      Pagini: GitHub Pages · randare client, zero dependențe.
+      <span data-i18n="footSource">Sursa: <code>docs/</code> în repo.</span><br>
+      <span data-i18n="footPages">Pagini: GitHub Pages · randare client, zero dependențe.</span>
     </div>
   </aside>
 
@@ -112,32 +126,104 @@
 </div>
 
 <script>
-/* ===== Manifestul navigației — întreținut manual; viewer-ul randează orice .md din lista de mai jos ===== */
+/* ============================================================================
+   i18n — the language is shared with the generated wiki (docs/wiki/**) through
+   localStorage('docs-lang'); default is 'ro' (the owner is Romanian).
+   Nothing is built: the RO availability of each page is declared here, per
+   MANIFEST item (`ro: true`), because GitHub Pages serves no directory listing.
+   `node tools/check-docs-links.mjs` fails when a declared `ro: true` mirror is
+   missing on disk, so the flag cannot drift.
+   ========================================================================== */
+const I18N = {
+  ro: {
+    brandSub: 'documentație live · SOP Lang',
+    footSource: 'Sursa: <code>docs/</code> în repo.',
+    footPages: 'Pagini: GitHub Pages · randare client, zero dependențe.',
+    loading: 'Se încarcă',
+    docTitle: 'documentație',
+    tocTitle: 'sop-to-action — documentație',
+    tocIntro: 'Simbolic LLM peste fire <strong>SOP Lang</strong>: cunoaștere, reguli, preferințe și intenții — totul fișiere .sop validate de scheme închise; codul doar gluetează toolurile. Alege o pagină din meniu (butonul ☰ pe telefon).',
+    missingRo: 'Traducerea RO nu există încă pentru această pagină.',
+    loadFailTitle: 'Nu am putut încărca pagina',
+    loadFailBody: 'Verifică că fișierul există în <code>docs/</code> și că Pages e activat pe branch-ul potrivit.',
+    error: 'Eroare',
+    page: 'Pagina',
+    menu: 'Meniu',
+    searchWiki: 'Wiki (engleză și română)',
+  },
+  en: {
+    brandSub: 'live documentation · SOP Lang',
+    footSource: 'Source: <code>docs/</code> in the repo.',
+    footPages: 'Pages: GitHub Pages · client-side rendering, zero dependencies.',
+    loading: 'Loading',
+    docTitle: 'documentation',
+    tocTitle: 'sop-to-action — documentation',
+    tocIntro: 'A symbolic LLM over <strong>SOP Lang</strong> wires: knowledge, rules, preferences and intents — all of it .sop files validated by closed schemas; the code only glues the tools together. Pick a page from the menu (the ☰ button on a phone).',
+    missingRo: 'The RO translation does not exist yet for this page.',
+    loadFailTitle: 'Could not load the page',
+    loadFailBody: 'Check that the file exists under <code>docs/</code> and that Pages is enabled on the right branch.',
+    error: 'Error',
+    page: 'Page',
+    menu: 'Menu',
+    searchWiki: 'Wiki (English and Romanian)',
+  },
+};
+
+/* ===== Manifestul navigației — întreținut manual; viewer-ul randează orice .md din lista de mai jos.
+         `title`/`sub` = română (limba canonică a navigației), `titleEn`/`subEn` = engleză.
+         `ro: true` = există oglinda RO în docs/ro/<page>. ===== */
 const MANIFEST = [
-  { group: 'Wiki', items: [
-    { id: 'wiki', title: 'Wiki', sub: 'concepts, schemas, tools, strategies', page: 'wiki/index.html' },
+  { group: 'Wiki', groupEn: 'Wiki', items: [
+    { id: 'wiki', title: 'Wiki', titleEn: 'Wiki', sub: 'concepts, schemas, tools, strategies', subEn: 'concepts, schemas, tools, strategies', page: 'wiki/index.html', ro: true },
   ]},
-  { group: 'Start', items: [
-    { id: 'home', title: 'Acasă', sub: 'cuprins general', page: 'design/_home.md' },
+  { group: 'Start', groupEn: 'Start', items: [
+    { id: 'home', title: 'Acasă', titleEn: 'Home', sub: 'cuprins general', subEn: 'overview', page: 'design/_home.md', ro: true },
   ]},
-  { group: 'Arhitectură & design', items: [
-    { id: 'chattool', title: 'Toolul comun de chat', sub: 'chat.reply, puritate, op.decl', page: 'design/agy-chattool-design-review.md' },
-    { id: 'intent',  title: 'Stratul de intenții', sub: 'turn.intent, gramatică condiții', page: 'design/intent-layer.md' },
-    { id: 'planref',  title: 'Rafinarea planului & tooluri de cereri', sub: 'constraint.policy, HTN', page: 'design/plan-refinement-agy.md' },
+  { group: 'Arhitectură & design', groupEn: 'Architecture & design', items: [
+    { id: 'chattool', title: 'Toolul comun de chat', titleEn: 'The shared chat tool', sub: 'chat.reply, puritate, op.decl', subEn: 'chat.reply, purity, op.decl', page: 'design/agy-chattool-design-review.md', ro: true },
+    { id: 'intent',  title: 'Stratul de intenții', titleEn: 'The intent layer', sub: 'turn.intent, gramatică condiții', subEn: 'turn.intent, condition grammar', page: 'design/intent-layer.md', ro: true },
+    { id: 'planref',  title: 'Rafinarea planului & tooluri de cereri', titleEn: 'Plan refinement & request tools', sub: 'constraint.policy, HTN', subEn: 'constraint.policy, HTN', page: 'design/plan-refinement-agy.md', ro: true },
+    { id: 'planimpl', title: 'Rafinarea planului — implementare', titleEn: 'Plan refinement — implementation', sub: 'wire grammar, refinement.sop', subEn: 'wire grammar, refinement.sop', page: 'design/plan-refinement-implementation.md', ro: true },
+    { id: 'attention', title: 'Atenția: setul de lucru per turn', titleEn: 'Attention: the per-turn working set', sub: 'VSA prefetch, salience fusion', subEn: 'VSA prefetch, salience fusion', page: 'design/attention.md', ro: true },
   ]},
-  { group: 'Metrici fără LLM', items: [
-    { id: 'metrics',  title: 'Consult metrici no-LLM', sub: 'fluency + coherence + mining', page: 'design/no-llm-metrics-agy.md' },
-    { id: 'vsa',      title: 'Spațiul semantic VSA', sub: 'coerență & weirdness', page: 'design/vsa-metrics.md' },
-    { id: 'fluency',  title: 'Fluența (LM trigram)', sub: 'KN sqlite + scorer', page: 'design/fluency-metrics.md' },
+  { group: 'Metrici fără LLM', groupEn: 'Metrics without an LLM', items: [
+    { id: 'metrics',  title: 'Consult metrici no-LLM', titleEn: 'The no-LLM metrics consult', sub: 'fluency + coherence + mining', subEn: 'fluency + coherence + mining', page: 'design/no-llm-metrics-agy.md', ro: true },
+    { id: 'vsa',      title: 'Spațiul semantic VSA', titleEn: 'The VSA semantic space', sub: 'coerență & weirdness', subEn: 'coherence & weirdness', page: 'design/vsa-metrics.md', ro: true },
+    { id: 'fluency',  title: 'Fluența (LM trigram)', titleEn: 'Fluency (trigram LM)', sub: 'KN sqlite + scorer', subEn: 'KN sqlite + scorer', page: 'design/fluency-metrics.md', ro: true },
   ]},
-  { group: 'Calitate', items: [
-    { id: 'failures', title: 'Analiza defecțiunilor', sub: '12 clase, transcript real', page: 'quality/failure-analysis-2026-12-01.md' },
-    { id: 'natural',  title: 'Generalizarea naturalității', sub: 'consult agy', page: 'quality/naturalness-generalization-agy.md' },
+  { group: 'Calitate', groupEn: 'Quality', items: [
+    { id: 'failures', title: 'Analiza defecțiunilor', titleEn: 'Failure analysis', sub: '12 clase, transcript real', subEn: '12 classes, real transcript', page: 'quality/failure-analysis-2026-12-01.md', ro: true },
+    { id: 'natural',  title: 'Generalizarea naturalității', titleEn: 'Naturalness generalization', sub: 'consult agy', subEn: 'agy consult', page: 'quality/naturalness-generalization-agy.md', ro: true },
   ]},
-  { group: 'Eval', items: [
-    { id: 'eval',     title: 'Ghidul de evaluare', sub: 'cazuri, auto-checks, judge', page: '../eval/README.md' },
+  { group: 'Eval', groupEn: 'Eval', items: [
+    { id: 'eval',     title: 'Ghidul de evaluare', titleEn: 'The evaluation guide', sub: 'cazuri, auto-checks, judge', subEn: 'cases, auto-checks, judge', page: '../eval/README.md', ro: false },
   ]},
 ];
+
+/* ===== Language state ===== */
+const LANG_KEY = 'docs-lang';
+function readLang() {
+  try { const v = localStorage.getItem(LANG_KEY); if (v === 'ro' || v === 'en') return v; } catch (e) {}
+  return 'ro';
+}
+let LANG = readLang();
+const T = () => I18N[LANG];
+
+function applyStaticI18n() {
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.innerHTML = T()[el.dataset.i18n] || el.textContent; });
+  document.getElementById('menuBtn').setAttribute('aria-label', T().menu);
+}
+
+/* RO mirror path for an md page: docs/design/x.md -> docs/ro/design/x.md
+   Html pages mirror differently: docs/wiki/index.html -> docs/wiki/ro/index.html */
+function roPath(page) { return 'ro/' + page; }
+function roHtmlPath(page) { return page.replace(/^([\s\S]*\/)?([^/]+)$/, (m, dir, file) => (dir || '') + 'ro/' + file); }
+
+function manifestItem(page) {
+  for (const g of MANIFEST) for (const it of g.items) if (it.page === page) return it;
+  return null;
+}
 
 /* ===== Mini markdown renderer (safe: escape -> transform) ===== */
 function esc(s) {
@@ -214,40 +300,96 @@ const crumb = document.getElementById('crumb');
 const sidebar = document.getElementById('sidebar');
 const backdrop = document.getElementById('backdrop');
 
-MANIFEST.forEach(g => {
-  const h = document.createElement('div'); h.className = 'group'; h.textContent = g.group; nav.appendChild(h);
-  g.items.forEach(it => {
-    const a = document.createElement('a');
-    a.className = 'item'; a.href = '#/' + it.page; a.dataset.id = it.id;
-    a.innerHTML = esc(it.title) + (it.sub ? '<small>' + esc(it.sub) + '</small>' : '');
-    a.onclick = () => { sidebar.classList.remove('open'); backdrop.classList.remove('show'); };
-    nav.appendChild(a);
+function renderNav() {
+  nav.innerHTML = '';
+  MANIFEST.forEach(g => {
+    const h = document.createElement('div'); h.className = 'group';
+    h.textContent = (LANG === 'en' && g.groupEn) ? g.groupEn : g.group;
+    nav.appendChild(h);
+    g.items.forEach(it => {
+      const a = document.createElement('a');
+      a.className = 'item'; a.href = '#/' + it.page; a.dataset.id = it.id;
+      const title = (LANG === 'en' && it.titleEn) ? it.titleEn : it.title;
+      const sub = (LANG === 'en' && it.subEn) ? it.subEn : it.sub;
+      a.innerHTML = esc(title) + (sub ? '<small>' + esc(sub) + '</small>' : '');
+      a.onclick = () => { sidebar.classList.remove('open'); backdrop.classList.remove('show'); };
+      nav.appendChild(a);
+    });
   });
-});
+}
+
+function renderLangBar() {
+  ['langbarTop', 'langbarSide'].forEach(id => {
+    const host = document.getElementById(id);
+    host.innerHTML = '';
+    ['ro', 'en'].forEach(code => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = code.toUpperCase();
+      b.className = (LANG === code) ? 'on' : '';
+      b.setAttribute('aria-pressed', String(LANG === code));
+      b.onclick = () => setLang(code);
+      host.appendChild(b);
+    });
+  });
+}
+
+function setLang(code) {
+  if (code !== 'ro' && code !== 'en') return;
+  if (code === LANG) return;
+  LANG = code;
+  try { localStorage.setItem(LANG_KEY, code); } catch (e) {}
+  applyStaticI18n();
+  renderLangBar();
+  renderNav();
+  route();
+}
 
 async function loadHome() {
-  const items = MANIFEST.flatMap(g => g.items.map(it => ({ g: g.group, ...it })));
-  const toc = ['<h1>sop-to-action — documentație</h1>',
-    '<p>Simbolic LLM peste fire <strong>SOP Lang</strong>: cunoaștere, reguli, preferințe și intenții — totul fișiere .sop validate de scheme închise; codul doar gluetează toolurile. Alege o pagină din meniu (butonul ☰ pe telefon).</p>']
-    .concat(MANIFEST.map(g => '<h2>' + esc(g.group) + '</h2><ul>' + g.items.map(it =>
-      '<li><a href="#/' + it.page + '">' + esc(it.title) + '</a> — <span style="color:var(--muted)">' + esc(it.sub || '') + '</span></li>').join('') + '</ul>')).join('\n');
+  const toc = ['# ' + T().tocTitle, '', T().tocIntro, '']
+    .concat(MANIFEST.map(g => '## ' + ((LANG === 'en' && g.groupEn) ? g.groupEn : g.group) + '\n' +
+      g.items.map(it => '- [' + ((LANG === 'en' && it.titleEn) ? it.titleEn : it.title) + '](#/' + it.page + ') — ' +
+        ((LANG === 'en' && it.subEn) ? it.subEn : it.sub)).join('\n')))
+    .join('\n');
   docEl.innerHTML = renderMd(toc);
+  document.title = 'sop-to-action — ' + T().docTitle;
+}
+
+async function fetchMd(path) {
+  const res = await fetch(path);
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const text = await res.text();
+  if (/^\s*(<!DOCTYPE|<html\b)/i.test(text)) throw new Error('serverul a returnat HTML (404?), nu fișierul markdown cerut');
+  return text;
 }
 
 async function loadPage(page) {
-  if (/\.html$/i.test(page)) { location.href = page; return; } // pagini standalone (wiki) — navigare reală, nu randare md
-  docEl.innerHTML = '<div class="spinner">Se încarcă <code>' + esc(page) + '</code>…</div>';
+  const item = manifestItem(page);
+  if (/\.html$/i.test(page)) { // pagini standalone (wiki) — navigare reală, nu randare md
+    location.href = (LANG === 'ro' && item && item.ro) ? roHtmlPath(page) : page;
+    return;
+  }
+  docEl.innerHTML = '<div class="spinner">' + esc(T().loading) + ' <code>' + esc(page) + '</code>…</div>';
+  const wantRo = (LANG === 'ro');
+  let notice = '';
+  let text = null;
   try {
-    const res = await fetch(page);
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const text = await res.text();
-    if (/^\s*(<!DOCTYPE|<html\b)/i.test(text)) throw new Error('serverul a returnat HTML (404?), nu fișierul markdown cerut');
-    docEl.innerHTML = renderMd(text);
+    if (wantRo) {
+      if (item && item.ro && !/^\.\.\//.test(page)) {
+        try {
+          text = await fetchMd(roPath(page));
+        } catch (e) {
+          text = null; // mirror declarat dar absent pe disc → cădem pe engleză, cu anunț
+        }
+      }
+      if (text === null) notice = '<p class="notice">' + esc(T().missingRo) + '</p>';
+    }
+    if (text === null) text = await fetchMd(page);
+    docEl.innerHTML = notice + renderMd(text);
     document.title = page.split('/').pop().replace(/\.md$/, '') + ' — sop-to-action docs';
     window.scrollTo(0, 0);
   } catch (e) {
-    docEl.innerHTML = '<h1>Nu am putut încărca pagina</h1><p class="placeholder">Eroare: ' + esc(String(e)) + '</p>' +
-      '<p class="placeholder">Pagina: <code>' + esc(page) + '</code>. Verifică că fișierul există în <code>docs/</code> și că Pages e activat pe branch-ul potrivit.</p>';
+    docEl.innerHTML = '<h1>' + esc(T().loadFailTitle) + '</h1><p class="placeholder">' + esc(T().error) + ': ' + esc(String(e)) + '</p>' +
+      '<p class="placeholder">' + esc(T().page) + ': <code>' + esc(page) + '</code>. ' + T().loadFailBody + '</p>';
   }
 }
 
@@ -266,6 +408,10 @@ window.addEventListener('hashchange', route);
 
 document.getElementById('menuBtn').onclick = () => { sidebar.classList.add('open'); backdrop.classList.add('show'); };
 backdrop.onclick = () => { sidebar.classList.remove('open'); backdrop.classList.remove('show'); };
+
+applyStaticI18n();
+renderLangBar();
+renderNav();
 route();
 </script>
 </body>

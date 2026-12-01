@@ -1,0 +1,271 @@
+Butoanele de stil pe care le respectă acestea
+cheie de preferință
+valoare în repo
+efect
+4 (global), 2 sau 6 când le indică utilizatorul
+bugetul de propoziții al răspunsului (`resolveReplyStyle`)
+selectează varianta `tone=` a unui pattern
+preferă o clauză de contrast când două entități sunt pe circuit
+permite mutarea prin puntea de memorie
+împletește finding-urile în proză în loc să le enumere
+câte finding-uri ar trebui să încerce să împletească un răspuns
+true (false când utilizatorul spune "no more questions")
+dacă o întrebare de continuare poate încheia răspunsul
+politică anti-repetiție: `never` / `vary` / `allow`
+`on_topic` ține răspunsurile în țintele de intenție ale acestui turn; `open` permite piste adiacente
+un turn cu încredere scăzută pune o scurtă întrebare de clarificare (`eager`) sau se abține (`minimal`)
+turnurile sociale primesc o confirmare caldă și variată (`warm`), o scurtă replică neutră (`concise`) sau nimic (`minimal`)
+<a href="preferences.html">Preferințe</a> documentează unde stă fiecare strat și cum se combină valorile.
+Invariantele nucleului (alt dialect)
+<code>knowledge/rules/beam-kernel/refinements.sop</code> declară de asemenea 5 wire-uri `discourse.constraint`, dar cu `rule_kind=` — acelea sunt invariantele dure ale ConstraintVerifier folosite de beam-kernel și guided-synthesis (`require_lowering`, `forbid_ungrounded`, `forbid_repeat`, `forbid_cliche`, `concise_direct`), nu reguli de politică a răspunsului.
+Trei straturi, un singur obiect
+Fiecare op primește același `ctx.prefs` — o instanță `EffectivePrefs` construită per turn. Răspunde la `get`/`getAll`/`getBool`/`getNumber`/`all` cu valorile de sesiune mai întâi și cu depozitul global al doilea și nu trebuie să știe niciodată din ce strat provine o valoare.
+unde se află
+cum se scrie
+cerere
+turnul curent / apelul API
+<b>neimplementat</b> — <code>effectivePrefs(globalStore, session)</code> combină astăzi doar două straturi; o suprascriere per cerere este pe <a href="roadmap.html">foaia de parcurs</a>
+sesiune
+`session.prefs` (în memorie)
+scrisă de `applyStatePrefIntents` din intențiile `state_pref` după fiecare turn — de ex. "keep it short" setează `max_sentences=2`
+global
+`knowledge/preferences/*.sop` (wire-uri `agent.pref`)
+încărcate și validate strict de `PreferenceStore` la construirea synthesizer-ului; expuse ca `catalog.prefs`
+implicite
+codul (`resolveReplyStyle`, valori de rezervă per op)
+folosite când niciun strat nu definește cheia
+Ordinea de rezolvare
+O intenție `state_pref` a acestei sesiuni (de exemplu `arg.pref=max_sentences arg.val=2`) — `EffectivePrefs.get` verifică mai întâi `session.prefs` și o returnează.
+Depozitul global `agent.pref` (`knowledge/preferences/*.sop`), a doua căutare.
+Valoarea implicită din cod a consumatorului (implicitele `resolveReplyStyle`: `max_sentences=4`, `prefer_contrasts=true`, `prefer_memory_bridges=true`, `pref.followups=true`).
+Deoarece stratul de sesiune câștigă, o afirmație a utilizatorului poate strânge sau relaxa stilul casei, dar nu poate fi niciodată suprascrisă de acesta.
+Wire-urile globale `agent.pref`
+-
+Două wire-uri, ambele `agent.pref`: `pref.style` (butoanele de lungime, ton și împletire) și `pref.naturalness` (comutatoarele de naturalitate `pref.*` pe care le citește calea răspunsului). Semnificația lor este documentată lângă ele, în fișierul însuși.
+Schema care le ține oneste
+`agent.pref` este un tip închis, cu sloturi numite pentru cheile cunoscute și un slot cu prefix `pref.` pentru cele viitoare, astfel încât o cheie de preferință nouă se validează fără a edita schema (`prefix=true many=true`).
+cheie de slot
+Documentația completă a sloturilor: <a href="schemas.html#type-agent.pref">agent.pref în pagina de schemă</a>.
+Cum se enunță o preferință
+Stratul de intenție recunoaște enunțurile; hostul le combină. Doar aceste 6 pattern-uri emit astăzi `state_pref`:
+valoare de cue
+-
+-
+-
+-
+-
+-
+`applyStatePrefIntents` (partea de host) copiază `arg.pref`/`arg.val` în `session.prefs` pentru restul sesiunii; op-ul `chat.reply` în sine rămâne pur și nu scrie niciodată stare de sesiune.
+Cum este organizat arborele
+`knowledge/` are trei roluri, iar loader-ul le tratează diferit:
+<code>knowledge/preferences/</code> — wire-uri de stil <code>agent.pref</code> (vezi <a href="preferences.html">Preferințe</a>).
+<code>knowledge/rules/</code> — un folder per strategie (<a href="strategies.html">paginile lor</a> le decodează), plus fișierele de reguli comune <code>intent/</code>, <code>discourse/</code>, <code>retrieval/</code> și <code>eval/</code>.
+<code>knowledge/knowledge/</code> — domeniile de cunoaștere: <code>culture/</code>, <code>practical/…</code>, <code>requests/…</code>. Orice folder nou plasat aici este descoperit automat (<code>discoverDomains()</code>).
+Inventarul de wire-uri
+Numărate de <code>tools/wire-inventory.mjs</code> (aceeași funcție pe care o apelează această pagină): un rând per subarbore/domeniu/sursă/categorie.
+subarbore / domeniu / sursă / categorie
+fișiere
+linii
+wire-uri
+tipuri de wire
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+<b>TOTAL</b>
+-
+Domeniile
+calea domeniului
+`culture/` conține elemente de cultură generală importate plus vocabularul lor de aliasuri (wire-uri `core.word`). `practical/` conține carduri curate manual și cele două seturi de date importate: `practical/dolly/<category>/NNNN.sop` (Databricks Dolly-15k) și `practical/truthful/<category>/0001.sop` (TruthfulQA). `requests/` conține shard-urile `k.request.example` eșantionate din `allenai/natural-instructions` de `tools/fetch-request-datasets.mjs`.
+Shard-uri și antete
+Fiecare shard este un fișier <code>.sop</code> simplu, cu un antet de comentariu și un wire per linie. Cel mai mare fișier din arbore are <b>909</b> linii în <b>78</b> fișiere (în medie 147 de linii), deci regula <b>&lt;1000 de linii per shard</b> se respectă. Blocul de antet al fiecărui shard generat își numește proveniența:
+linie de antet
+exemplu (primul shard care o are)
+wikidata+culture-alias, wikipedia+wikidata (37 de versiuni)
+-
+named=model pe fiecare wire de fapt (scris de LLM/dataset): niciunul — valorile sunt importate verbatim din sursele de mai sus
+<b>Proveniență onestă:</b> un shard spune `named=model on every fact wire (LLM/dataset-written): none` doar când rândurile au fost copiate verbatim dintr-un set de date — ceea ce este adevărat pentru shard-urile Dolly, TruthfulQA și natural-instructions. O linie de licență numește licența reală a sursei (CC-BY-SA-4.0 pentru rezumatele Wikipedia, Apache-2.0 pentru Dolly).
+Fiecare fișier de shard
+fișier
+surse
+wikidata+culture-alias, wikipedia+wikidata (48 de versiuni)
+wikidata+culture-alias, wikipedia+wikidata (36 de versiuni)
+wikidata+culture-alias, wikipedia+wikidata (40 de versiuni)
+wikidata+culture-alias, wikipedia+wikidata (44 de versiuni)
+wikidata+culture-alias, wikipedia+wikidata (35 de versiuni)
+wikidata+culture-alias, wikipedia+wikidata (33 de versiuni)
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+natural-instructions (2 versiuni)
+-
+-
+-
+`worlds/` din runtime (clei, nu cunoaștere administrată)
+Aceste fișiere sunt încărcate direct de `src/index.mjs` la construirea synthesizer-ului: indiciile lexicale (<a href="intents.html">pagina de intenții</a>), pattern-urile de discurs (<a href="discourse.html">Discurs & stil</a>), punțile de subiect/preferință, sensurile WSD (dezambiguizarea contextuală a sensului cuvântului: un cuvânt plus indiciile sale de context aleg sensul corect) și catalogul de op-uri (`ops.sop`, documentat în <a href="tools.html">Unelte & op-uri</a>).
+Politica de saliență la regăsire
+`knowledge/rules/retrieval/salience.sop` este politica de regăsire ca date: un wire `salience.rule` per clauză, aplicat generic de `SaliencePolicy` din `src/knowledge/catalog.mjs`. Patru familii: <b>prefer</b> (o familie de surse/atribute este clasată mai sus decât alta pentru aceste tipuri de întrebări), <b>gate</b> (precondiție de eligibilitate, inclusiv "nu regăsi deloc pe un turn social"), <b>filter</b> (filtru de calitate a datelor peste textul răspunsului candidat) și <b>floor</b> (scorul de care un candidat are nevoie ca să fie utilizabil ca răspuns principal).
+surse / limite
+-
+-
+-
+-
+-
+-
+-
+-
+-
+Încărcare leneșă: cum se ajunge la un shard
+Catalogul citește la pornire un index de vocabular/tokenuri (`_bootstrapFromStore`) și, pentru `storage=sqlite`, resincronizează fișierele `.sop` care s-au schimbat (tabelul `sop_files` cu mtime/dimensiune/număr de wire-uri).
+`ensureWordLoaded(word)` încarcă doar shard-urile care menționează un token — indexul asociază token → id-uri de shard, astfel încât un turn atinge doar câteva shard-uri în loc de tot arborele.
+`searchTextFts(queryText)` este soluția de rezervă FTS pentru parafraza pe care indexul de tokenuri o ratează.
+`loadShard(shardId)` este singura cale care parsează un fișier întreg și este apelată la recomandarea acelui index.
+Nu există niciun fișier de vocabular `.json` în arbore: cuvintele sunt wire-uri (`core.word`), iar constructorul (`tools/build-vsa-index.py`) citește aceleași shard-uri `.sop`.
+Cache-ul sqlite și planul `pack:kb`
+Depozitul sqlite din runtime (`src/storage/sqlite-store.mjs`, ales cu `--storage sqlite`, implicitul CLI) ține tabelele `meta`, `sop_files`, `wires` și `wire_tokens` ca un cache aruncabil: fișierele `.sop` rămân forma primară, auditabilă, iar cache-ul este reconstruit din ele. `pack:kb` (planificat — `tools/pack-sqlite.mjs`) va compila tot arborele într-un singur fișier preindexat pentru pornire instantanee în demo, cu o verificare de prospețime față de mtime-urile fișierelor primare și o soluție de rezervă documentată spre calea leneșă când pachetul este învechit.
+Relația cu sop-knowledge-worlds (SKW)
+Un domeniu local poate fi exportat ca un world în stil SKW cu <code>tools/export-to-skw.mjs</code>:
+Trei transformări generice, fără cunoaștere de domeniu: id-ul de wire devine `<type>.<slug>` (wire-urile `core.word` sunt colectate în `shards/words.sop` al world-ului însuși), schema este reemisă în gramatica de modul SKW (tipurile devin `shared=true` și `extends=k.named.labelled`), iar `vocab.json` este derivat din formele sloturilor (sloturi de identitate, texte `core.word`, sloturi atom/string cu `many=true` și orice valoare de tip string care se termină cu `?`). Totul este validat față de schema exportată înainte de a fi scris. Direcția inversă este `discoverSkwWorlds` al catalogului, care permite runtime-ului să citească un world SKW publicat ca sursă de cunoaștere.
+Acest arbore conține deja un world exportat în <code>build/skw/</code> (un artefact de build, ignorat de git): arată forma descrisă mai sus.
+`worlds/README.md` documentează separarea între cleiul de runtime (`worlds/`) și datele administrate (`knowledge/`).
+Evaluarea de chat: cazuri pe fișiere, redate turn cu turn
+Fiecare caz este un folder cu o conversație scriptată (`chat.md`) și verificările pe care trebuie să le îndeplinească (`expected.md`). Runner-ul redă turnurile utilizatorului unul câte unul, printr-o singură sesiune live per strategie, astfel încât păstrarea contextului, respectarea preferințelor și fundamentarea sunt toate măsurabile doar din sistemul de fișiere.
+caz
+unde
+turnuri
+verificări automate
+Un caz real: eval/cases/smoke/chat.md
+Verificările sale: eval/cases/smoke/expected.md
+Semantica verificărilor automate (fără LLM)
+Un turn verificat trece doar când <b>ambele</b> condiții sunt îndeplinite:
+<b>Concizie</b> — răspunsul are cel mult 2 propoziții (`splitSentencesClean`).
+<b>Conținut</b> — răspunsul așteptat (sau o alternativă `accept:`) apare ca token de sine stătător în <b>prima</b> propoziție: prima propoziție este împărțită la fiecare caracter nealfanumeric și comparată token cu token, fără a ține cont de majuscule, cifrele numeric.
+Se disting două moduri de eșec: `[FAIL]` (răspunsul nu este acolo) și `[FAIL: near-miss]` (răspunsul ESTE în prima propoziție, dar răspunsul a continuat prea mult — modelul știa și doar nu s-a oprit). Runner-ul scrie doar prima propoziție a fiecărui răspuns verificat în `response.md`, etichetată cu verdictul ei; transcrierile complete trăiesc în sarcinile de judge.
+Ultima rulare
+<code>2026-12-01T14:20:38.487Z</code> · seed 101 · nlu spacy · strategii decision-table · cazuri smoke
+-
+automat
+naturalitate
+corectitudine
+-
+Citibil de mașină: <code>eval/last-run.json</code>; citibil de om: <code>eval/last-run.md</code>.
+Fluxul de judge
+Runner-ul scrie un fișier de sarcină per (caz, strategie) în `eval/judge/tasks/` — singurele artefacte care poartă transcrierea completă.
+Un judge LLM extern citește acele sarcini și scrie `eval/judge/scores.json` (naturalitate și corectitudine, 1-10).
+`npm run eval:judge:apply` fuzionează scorurile în `eval/last-run.json`/`last-run.md` lângă totalurile automate (coloanele `nat`/`corr`; `—` înseamnă nejudecat).
+`/eval` în chatul demo afișează ultima rulare din `eval/last-run.json` fără a rula nimic din nou.
+Evaluarea de intenție
+O a doua evaluare, structurală, verifică wire-urile `turn.intent` de sub răspunsuri: grupuri de aur de enunțuri cu tipul și payload-ul `arg.*` pe care fiecare trebuie să le producă. Un tip neașteptat, diferit de `smalltalk`, face turnul să eșueze la fel ca unul lipsă — o intenție falsă este și ea un defect.
+Ultima rulare: <code>Run: 2026-12-01T09:51:46.793Z | seed 101 | nlu: spacy | strategy: decision-table | structural checks, no LLM</code>
+reușite
+total
+rată
+Metricile fără LLM
+Doi scoruri rulează fără un model neural: un LM de <b>fluență</b> n-gram Kneser-Ney (construit offline în sqlite de `tools/build-ngram-lm.py`, citit de `eval/metrics/fluency.mjs`) și o metrică VSA de <b>coerență</b> care compară vectorul răspunsului cu contextul turnului (construită de `tools/build-vsa-index.py`, citită de `eval/metrics/coherence.mjs`). Pragurile lor sunt date, nu cod:
+-
+wire
+tip
+setări
+-
+-
+-
+-
+-
+-
+-
+Pentru ce sunt cele două metrici, în câte o linie fiecare: <b>fluența</b> întreabă "este propoziția aceasta cumva limbaj" (în stil perplexitate, normalizată prin lungime și cu amortizare, astfel încât un scurt "Nu." onest să nu fie niciodată pedepsit); <b>coerența</b> întreabă "este propoziția aceasta despre ceea ce era turnul" (vectorul răspunsului vs. suprapunerea de context a țintelor, QUD, frame și finding-uri, cu o cotă de intruziune pentru tokenurile străine). Pragurile și ponderile de mai sus vin din repo, deci pot fi reglate ca date.
+Rațiunea de design: <code>docs/design/vsa-metrics.md</code> <code>docs/design/fluency-metrics.md</code>
+Cum se rulează
+De unde vine această listă
+Catalogul de defecte este parsat din <code>docs/quality/failure-analysis-2026-12-01.md</code> la momentul buildului (30 de titluri), deci editarea acelui document schimbă această pagină.
+clasă (titlu în document)
+primele linii
+1. Schimb cu schimb
+Severitate: **S1** = răspunsul este despre subiectul greșit / relevanță fabricată; **S2** = subiect corect, încadrare sau voce greșită; **S3** = zgomot cosmetic care tot afectează calitatea percepută. | # | Turnul utilizatorului | Comportament urmărit | Verdict | Lanțul cauzei rădăcină (intenție → rutare → regăsire → realizare) | Sev | |---|---|---|---|-
+2. Clase generice de defecte
+Clasele sunt ordonate după cât din transcriere explică. | ID | Clasă de defect | Dovezi (turnuri) | Ancoră de mecanism | Sev | Cote | |---|---|---|---|---|---| | **D1** | **Regăsirea literală pe cuvinte-cheie domină semantica, iar întrebările de definiție nu sunt rutate către definiții** | 2, 3, 5, 9, 10, 12 | `catalog.mjs:21
+3. Remedieri, exprimate ca reguli / preferințe / date
+Fiecare remediere numește artefactul care o poartă, forma idiomatică SOP Lang și codul care se micșorează. Tipurile noi de wire au nevoie de un fișier de schemă (schemelor sunt închise) — asta este semnalat acolo unde se aplică.
+F1 — Preferință anti-repetiție + poartă dură de repetiție (omoară D2, atenuează D11)
+**Unde:** `knowledge/preferences/style.sop` (preferință), nou `knowledge/rules/realize/rules.sop` (regulă), `schemas/w.s2a.pref.schema.sop` (adaugă sloturi numite). ```sop @pref.style agent.pref tone=curious_and_warm max_sentences=4 prefer_contrasts=true prefer_memory_bridges=true avoid_dry_lists=true min_rich_findings=2 @pre
+F2 — Rutare cu definiția pe primul loc pentru `ask_def` / `ask_prop` (omoară miezul lui D1)
+**Unde:** nou `knowledge/rules/routing/rules.sop` + `schemas/w.s2a.route.schema.sop`. ```sop @route.def route.rule name=definition_first when.q_kind=ask_def when.q_kind=ask_prop when.target.known=true order=1 source=k.words:gloss,summary,instance_of,is_a,purpose before=practical_qa,practical/dolly @route.def_fallback 

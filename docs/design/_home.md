@@ -1,29 +1,29 @@
-# sop-to-action — Acasă
+# sop-to-action — Home
 
-Simbolic LLM peste fire **SOP Lang**: cunoaștere, reguli, preferințe și intenții —
-totul fișiere `.sop` validate de scheme închise; codul doar gluetează toolurile.
-Fără hardcodări, fără logică particulară per strategie; totul generic, refolosibil.
+A symbolic LLM over **SOP Lang** wires: knowledge, rules, preferences and intents —
+all of them `.sop` files validated by closed schemas; the code only glues the tools together.
+No hardcoded behaviour, no per-strategy special-casing; everything generic and reusable.
 
-## Ce e aici
+## What is here
 
-| Zonă | Descriere |
+| Area | Description |
 | --- | --- |
-| **Wiki** | Toate conceptele: scheme, tipuri de fire cu toate cheile, strategii, reguli, op-uri/tooluri — pagini generate din cod și date (`docs/wiki/`) |
-| **Arhitectură & design** | Toolul comun de chat (`chat.reply`), stratul de intenții, rafinarea planului (HTN) și constrainții stratificate |
-| **Metrici fără LLM** | Fluență (LM trigram), coerență VSA, consulturi pe naturalitate |
-| **Calitate** | Analiza defecțiunilor pe transcript real (12 clase), generalizarea naturalității |
-| **Eval** | Cazuri file-based, auto-checks stricte, judge LLM opțional |
+| **Wiki** | Every concept: schemas, wire types with all their keys, strategies, rules, ops/tools — pages generated from code and data (`docs/wiki/`) |
+| **Architecture & design** | The shared chat tool (`chat.reply`), the intent layer, plan refinement (HTN) and layered constraints |
+| **Metrics without an LLM** | Fluency (trigram LM), VSA coherence, naturalness reviews |
+| **Quality** | Failure analysis on a real transcript (12 classes), naturalness generalization |
+| **Eval** | File-based cases, strict auto-checks, optional LLM judge |
 
-## Regulile proiectului, pe scurt
+## The project rules, in short
 
-1. **Fire SOP Lang + scheme închise** — orice tip de fir are o schemă în `schemas/`; nimic nu intră în circuit fără schemă.
-2. **Preferințele = substitutul de RL** — `knowledge/preferences/` global + strat de sesiune + strat de cerere, cu precedență `request > session > global > defaults`.
-3. **Regulile pe strategie** stau în `knowledge/rules/<strategie>/` — comune în `knowledge/rules/discourse|retrieval|intent|eval/`.
-4. **Cunoașterea la scară** în `knowledge/<domeniu>/` (fire `.sop`, fișiere sub 1000 de linii), export către `sop-knowledge-worlds` cu headere oneste (sursă/licență).
-5. **Codul = doar glue** — translatează fire generice în tehnologii particulare; strategiile nu au scheme separate de tooluri, ci folosesc op-ul comun `chat.reply`.
+1. **SOP Lang wires + closed schemas** — every wire type has a schema in `schemas/`; nothing enters the circuit without one.
+2. **Preferences = the RL substitute** — `knowledge/preferences/` global + session layer + request layer, with precedence `request > session > global > defaults`.
+3. **Per-strategy rules** live in `knowledge/rules/<strategy>/` — shared ones in `knowledge/rules/discourse|retrieval|intent|eval/`.
+4. **Knowledge at scale** in `knowledge/<domain>/` (`.sop` wires, files under 1000 lines), exported to `sop-knowledge-worlds` with honest headers (source/licence).
+5. **The code is only glue** — it translates generic wires into particular technologies; strategies have no separate tool schemas, they all use the shared `chat.reply` op.
 
-## Unde rulezi lucrurile
+## Where to run things
 
-- Teste: `npm test` · Eval smoke: `node eval/run-eval.mjs --cases smoke --strategies decision-table`
-- Inventar fire: `node tools/wire-inventory.mjs` · Wiki: `node tools/build-wiki.mjs`
-- Documentație live: GitHub Pages → `docs/` pe main.
+- Tests: `npm test` · Eval smoke: `node eval/run-eval.mjs --cases smoke --strategies decision-table`
+- Wire inventory: `node tools/wire-inventory.mjs` · Wiki: `node tools/build-wiki.mjs`
+- Live documentation: GitHub Pages → `docs/` on main.

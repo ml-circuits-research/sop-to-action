@@ -1,0 +1,249 @@
+-
+-
+-
+Modulul <code>w.s2a.eval-metrics</code> (versiunea 1) exportă 4 tipuri: <a href="schemas.html#type-eval.metric_policy"><code>eval.metric_policy</code></a> <a href="schemas.html#type-eval.penalty"><code>eval.penalty</code></a> <a href="schemas.html#type-eval.intent_frame"><code>eval.intent_frame</code></a> <a href="schemas.html#type-eval.fluency_policy"><code>eval.fluency_policy</code></a>.
+-
+-
+-
+-
+-
+Modulul <code>w.s2a.intent</code> (versiunea 1) exportă 2 tipuri: <a href="schemas.html#type-turn.intent"><code>turn.intent</code></a> <a href="schemas.html#type-intent.pattern"><code>intent.pattern</code></a>.
+-
+-
+-
+Modulul <code>w.s2a.kernel</code> (versiunea 1) exportă 4 tipuri: <a href="schemas.html#type-beam.rule"><code>beam.rule</code></a> <a href="schemas.html#type-horn.rule"><code>horn.rule</code></a> <a href="schemas.html#type-discourse.constraint"><code>discourse.constraint</code></a> <a href="schemas.html#type-pref.weight"><code>pref.weight</code></a>.
+-
+-
+-
+-
+Modulul <code>w.s2a.op</code> (versiunea 1) exportă 1 tip: <a href="schemas.html#type-op.decl"><code>op.decl</code></a>.
+-
+-
+Modulul <code>w.s2a.practical</code> (versiunea 1) exportă 2 tipuri: <a href="schemas.html#type-k.practical.qa"><code>k.practical.qa</code></a> <a href="schemas.html#type-k.practical.ctx_qa"><code>k.practical.ctx_qa</code></a>.
+-
+-
+-
+Modulul <code>w.s2a.pref</code> (versiunea 1) exportă 1 tip: <a href="schemas.html#type-agent.pref"><code>agent.pref</code></a>.
+-
+-
+Modulul <code>w.s2a.requests</code> (versiunea 1) exportă 1 tip: <a href="schemas.html#type-k.request.example"><code>k.request.example</code></a>.
+-
+-
+Modulul <code>w.s2a.salience</code> (versiunea 1) exportă 1 tip: <a href="schemas.html#type-salience.rule"><code>salience.rule</code></a>.
+-
+-
+Modulul <code>w.s2a.wsd</code> (versiunea 1) exportă 1 tip: <a href="schemas.html#type-k.wsd.sense"><code>k.wsd.sense</code></a>.
+-
+Index de tipuri
+Fiecare tip de wire declarat oriunde în `schemas/`, cu legătură către tabelul său de sloturi:
+tip de wire
+fișier de schemă
+sloturi
+Cinci motoare, un singur pipeline
+Toate cele cinci strategii împart același front end (puntea de spell, `soplang-nlu`, tabla neagră Circuit, `lex.bind`, `interpret.*`) și aceeași politică de răspuns; ceea ce diferă este modul în care raționează, planifică și selectează textul. Oricare dintre ele poate fi schimbată în timpul rulării fără a pierde memoria sesiunii (`setStrategy`, comanda CLI `/st`).
+strategie
+sursă
+autodescriere pe o singură linie (din comentariul clasei sale)
+date de reguli
+<span class="muted">Motor de tabel de decizie cu wildcard &amp; grupuri, parsat din wire-uri SOP Lang v1.1 (`dt.group` + `dt.rule`).</span>
+<span class="muted">Strategia 2: `beam-kernel` (adaptată din sop-kernel-v0.3).</span>
+8 beam.rule / 5 invariante / 5 pref.weight
+<span class="muted">Strategia 3: `horn-regression` (adaptată din SOP_Lang_v2 / soplab).</span>
+-
+<span class="muted">Strategia 4: `guided-synthesis` (Strategia Simbolică Combinată).</span>
+0 wire-uri (placeholder)
+<span class="muted">Strategia 5: `episodic-qud` (Învățare live în sesiune + Înțelegere a citirii paragrafelor + Stare QUD).</span>
+Ce este de fapt diferit
+planificare
+selecție
+fișier de reguli
+Tabel de decizie recursiv cu wildcard: 6 grupuri / 27 de reguli peste vectorul de caracteristici, maximum 14 valuri
+Activare de graf în două etape (`fanoutCap`), apoi coborâre beam SSA peste ramurile `beam.rule`
+Invariantele ConstraintVerifier + LexicographicSelector stratificat (`session > user > policy > default`)
+Închidere Horn pozitivă + regresie pe scopuri peste obligațiile comunicative `G+` cu invariante interzise
+doar derivări verificate de proof checker (`ENTAILED` / `DIRECT` / `UNKNOWN`)
+Întâi QUD/utilitate, apoi activare de graf + închidere Horn, apoi planuri candidate pe mai multe ramuri
+deduplicare de candidați prin `contentHash` + validarea constrângerilor + deduplicare de clauze față de propozițiile livrate
+<code>knowledge/rules/guided-synthesis/rules.sop</code> (placeholder — logica în JS)
+Învățare episodică (fapte/reguli predate în sesiune) și stare QUD mai întâi, apoi delegare către guided-synthesis
+Rezolvare de QUD / fapte episodice verificate de proof checker
+<code>knowledge/rules/episodic-qud/rules.sop</code> (placeholder — logica în JS)
+Calea de fundamentare partajată
+`src/strategies/shared-grounding.mjs` este piesa care face comparația corectă: `groundCircuit` rulează `lex.bind`, `memory.recall_context`, `interpret.emit_claims`, rezolvarea întrebării și `interpret.intent` identic pentru fiecare strategie, astfel încât o diferență între două răspunsuri este o diferență de raționare, nu de parsare. Același modul aplică `knowledge/rules/discourse/constraints.sop` în `solvePrimaryFindings`, motiv pentru care turnurile sociale, refuzurile și confirmările se comportă la fel în toate.
+Ce este
+Motor de tabel de decizie cu wildcard &amp; grupuri, parsat din wire-uri SOP Lang v1.1 (`dt.group` + `dt.rule`).
+Conduce bucla recursivă de rescriere a circuitului până când `plan.status=ready` sau bugetul se epuizează.
+Motorul este `decision-table.mjs`; regulile se află în <code>knowledge/rules/decision-table/tables.sop</code>. O regulă este un rând al unui tabel cu wildcard: condiții pe vectorul de caracteristici (`f.*` present-equals, `not.*` excludere, `min.*`/`max.*` limite numerice) și o listă de acțiuni cu op-uri din registru, fiecare cu payload-urile `arg.*`.
+Cum rulează un val
+`extractFeatures(circuit, session)` construiește vectorul de caracteristici (vezi harta caracteristicilor în <a href="pipeline.html">Concepte și faze</a>).
+`plan_status=ready` oprește bucla; altfel, grupul `dt.group` cu cea mai mare prioritate ale cărui condiții se potrivesc devine grupul activ.
+Regulile acelui grup sunt filtrate după propriile condiții și ordonate după `priority`-ul regulii.
+`policy`-ul grupului decide câte rulează: `first_match` (una), `weighted_random` (una după greutate, RNG cu sămânță), `all_matches` (toate).
+Rulează `pre_op`-urile grupului, apoi `op`-urile fiecărei reguli alese cu payload-urile lor `arg.*` (regulile cu mai multe op-uri aliniază valorile `arg.*` repetate pentru fiecare op), apoi `post_op`-urile.
+Valul este înregistrat ca intrare `trace` (fază, grup, reguli, instantaneu al caracteristicilor, rezumate de op-uri) și bucla continuă, până la `maxWaves=14`.
+Grupurile
+grup
+fază
+politică
+prioritate
+-
+-
+condiții
+reguli
+-
+-
+-
+-
+-
+-
+Fiecare regulă, decodată
+-
+politica grupului <code>first_match</code> · prioritatea grupului 105 · 1 regulă
+regulă
+greutate
+acțiuni (op + argumente)
+-
+politica grupului <code>all_matches</code> · prioritatea grupului 100 · 6 reguli
+-
+-
+-
+-
+politica grupului <code>all_matches</code> · prioritatea grupului 90 · 12 reguli
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+politica grupului <code>first_match</code> · prioritatea grupului 80 · 1 regulă
+-
+politica grupului <code>first_match</code> · prioritatea grupului 70 · 6 reguli
+-
+-
+-
+-
+-
+-
+-
+-
+-
+politica grupului <code>first_match</code> · prioritatea grupului 60 · 1 regulă
+Op-urile pe care această strategie le poate atinge
+Fiecare `op=` numit de vreo regulă, cu legătură către intrarea sa din registru:
+-
+Trasarea pe care o vezi în CLI
+`/trace` și `/thinking` din chatul demonstrativ afișează înregistrările valurilor: faza, grupul care s-a potrivit, regulile care au fost declanșate, op-urile cu rezumatele lor și instantaneul caracteristicilor care a luat decizia. `/table` afișează tabelul compilat (`exportMarkdownTable`) — aceleași rânduri ca mai sus, generate de motorul însuși.
+Strategia 2: `beam-kernel` (adaptată din sop-kernel-v0.3).
+Folosește activarea prin răspândire în graf în două etape (`fanoutCap`), `Circuit.withOverlay` imuabil SSA
++ căutare beam cu `contentHash` peste `knowledge/rules/beam-kernel/refinements.sop`, `ConstraintVerifier` cu
+gardă de completitudine a coborârii și `LexicographicSelector` stratificat (`session &gt; user &gt; policy &gt; default`).
+Cum rulează un turn
+`groundCircuit` (partajat) leagă cue-uri, afirmații, tipul întrebării și intenții; `activateTwoStageSubgraph` răspândește activarea din entitățile turnului, cu protecție de hub (`fanoutCap=28`).
+`solvePrimaryFindings` (partajat) produce setul `solve.finding` și tipul întrebării `qKind`, aplicând constrângerile de discurs.
+Un `plan.goal` abstract (`goal_main`) este emis cu `status=solving`, astfel încât garda de completitudine a coborârii să aibă ce verifica.
+Regulile `beam.rule` al căror `q_kind` se potrivește cu `qKind` (cu revenire la `open_remark`) devin ramuri de beam, limitate la `beamWidth=8`; fiecare ramură construiește un text candidat și un overlay SSA prin `Circuit.withOverlay` — valorile duplicate de `contentHash` sunt eliminate.
+ConstraintVerifier impune invariantele (`discourse.constraint` din același fișier) plus verificările la nivel de motor: fiecare `plan.goal` trebuie să fie `ready`, deschiderile clișeistice sunt respinse, o entitate necunoscută trebuie declarată onest.
+LexicographicSelector stratificat punctează supraviețuitorii pe `[session, user, policy, default]` (straturile `pref.weight`), iar overlay-ul câștigătorului devine circuitul.
+beam.rule — fiecare ramură
+id de regulă
+nume
+stil
+mișcări
+-
+strat
+discourse.constraint — invariantele dure (dialectul kernel)
+Aici `discourse.constraint` este folosit cu `rule_kind=` (lista de verificare a invariantelor din kernel), nu cu cheile de politică de răspuns din <code>knowledge/rules/discourse/constraints.sop</code> — vezi <a href="discourse.html">Discurs și stil</a> pentru celălalt dialect.
+constrângere
+-
+descriere
+Fiecare turn.question abstract trebuie rafinat într-o mișcare de discurs fundamentată sau într-un UNKNOWN onest.
+Nu fabrica niciodată atribute pentru entități necunoscute sau atribute lipsă.
+Nu repeta fapte deja livrate mai devreme în sesiunea curentă.
+Penalizează sau respinge deschiderile repetitive de boilerplate și întrebările mecanice de umplutură, turn cu turn.
+Păstrează răspunsurile faptice concise, fără a completa cu detalii irelevante, dacă nu sunt conectate organic.
+pref.weight — preferințe stratificate
+preferință
+metrică
+Straturile sunt ordonate session > user > policy > default: o preferință la nivel de sesiune nu poate fi niciodată învinsă la vot de una la nivel de policy, iar asta este ce menține asistentul onest ("declară UNKNOWN") chiar și atunci când există un candidat mai fluent.
+Un wire întreg, decodat
+Primul `beam.rule` din fișier, cheie cu cheie:
+valoare (valori)
+-
+-
+-
+-
+Strategia 3: `horn-regression` (adaptată din SOP_Lang_v2 / soplab).
+Execută închiderea regulilor Horn pozitive peste `knowledge/rules/horn-regression/rules.sop`, verifică fiecare derivare
+prin `proof-checker.mjs` independent (`ENTAILED` / `DIRECT` / `UNKNOWN`) și rulează
+planificare prin regresie pe scopuri peste obligațiile comunicative `G+` cu invariante `forbidden` propagate.
+`groundCircuit` + `activateTwoStageSubgraph` + `solvePrimaryFindings` — aceeași fundamentare partajată ca în fiecare altă strategie.
+`runHornClosure(entities, [rulesFile], verifyProofTree)` derivă fiecare consecință Horn pozitivă peste entitățile activate și verifică independent fiecare derivare.
+Obligațiile comunicative `G+` sunt derivate din finding-uri: `ack_claim`, `declare_unknown`, `declare_missing_slot`, `deliver_direct_answer`, `emit_verified_entailment`, `anchor_open_discussion`.
+Regresia pe scopuri parcurge obligațiile în ordine; invariantele `forbidden` (`no_ungrounded_speculation`, `no_filler_when_unknown`) se propagă și blochează o clauză.
+Sunt citate doar derivările care menționează o entitate din ACEST turn, iar textele livrate sunt excluse — un fapt verificat dar irelevant pentru turn nu este emis.
+Răspunsul este clauzele unite, cu etichetele epistemice ale clauzelor care au supraviețuit; un set gol de obligații revine la o propoziție UNKNOWN explicită.
+horn.rule — fiecare regulă de inferență
+cap (concluzie)
+corp (premise)
+Dacă țara X se învecinează cu Y și Y are landlocked=true, atunci Y este un vecin fără ieșire la mare al lui X.
+Dacă X și Y aparțin aceleiași epoci/mișcări istorice sau artistice E, ele formează o pereche culturală în E.
+Dacă X și Y împart disciplina/domeniul F, perspectivele se leagă prin F.
+Dacă elementul X a fost creat/descoperit de C și creatorul C lucrează în domeniul F, implică creator_lineage(X, C, F).
+Leagă înapoi opera notable_work W a creatorului C de epoca sau domeniul C&#39;s.
+Dacă X a fost influențat de M și M a modelat domeniul F, implică intellectual_lineage(X, M, F).
+Dacă X are o cauză documentată C și un efect E, implică arcul cauzal complet causal_arc(X, C, E).
+Dacă entitatea X este clasificată ca C dar nu poate executa acțiunea A, implică o evidențiere de excepție non-monotonă.
+Cum verifică proof checker-ul o derivare
+`verifyProofTree` (`src/core/proof-checker.mjs`) este un verificator independent — nu are încredere în închiderea care a produs derivarea. Fiecare nod de concluzie trebuie să poarte premise, iar fiecare premisă trebuie să fie fie:
+`kind=ground` — semnătura `entity|attr|val` trebuie să existe în setul de atribute de bază citite din catalog; o premisă de bază lipsă respinge derivarea (`missing_ground_premise`).
+`kind=derived` — nodul referit este verificat recursiv; un nod aflat deja pe stiva de recursie este un ciclu (`cycle_at:<id>`) și este respins.
+Statusuri: <b>DIRECT</b> (un singur atribut de bază pe o entitate cunoscută), <b>ENTAILED</b> (o derivare cu mai mulți pași ale cărei premise se verifică toate), <b>UNKNOWN</b> (absență în lumea deschisă — niciodată fabricată), <b>REJECTED</b> (ruptă sau ciclică). Doar clauzele `ENTAILED`/`DIRECT` sunt permise în răspuns, iar eticheta călătorește în metadatele de trace ca `proofVerification.epistemicTags`.
+Obligațiile, în cod
+obligație
+emise când
+clauza pe care o produce
+există finding-uri reținute
+o confirmare care numește utilizatorul / preferințele reținute
+există un finding de entitate necunoscută
+declarația UNKNOWN onestă cu `(epistemic status: UNKNOWN …)`
+există un finding de atribut lipsă
+există finding-uri primare (valide)
+primele două texte de finding fundamentate
+derivările Horn ating entitățile acestui turn
+nimic din cele de mai sus nu s-a declanșat
+o salutare sau un fapt principal ancorat
+Fișierul de reguli este gol intenționat astăzi: strategia este o compoziție JavaScript a op-urilor partajate. De aceea această pagină documentează calea din cod, nu un tabel de reguli.
+Strategia 4: `guided-synthesis` (Strategia Simbolică Combinată).
+Unifică:
+  1) Activare de graf în două etape (`fanoutCap`) + căutare FTS5 de cultură/entități,
+  2) Închidere Horn pozitivă cu mai mulți pași, verificată de `proof-checker.mjs`,
+  3) Planuri candidate cu overlay SSA pe mai multe ramuri (`withOverlay` + `contentHash`),
+  4) Validarea constrângerilor (fără afirmații nefundamentate, fără repetiții, fără clișee gata făcute) +
+     Selecție lexicografică + țesere organică de proză naturală, acordată la ritmul dialogului.
+groundCircuit (partajat): cue-uri, afirmații, clauze, entități și intenții.
+tryResolveQudTurn — o continuare QUD rapidă (&quot;al doilea&quot;, o reparare WSD) poate răspunde singură turnului.
+opUtilitySolve — răspunsurile exacte de aritmetică/unități/logică/pragmatică au prioritate; dacă a produs un fapt direct, asimilarea episodică este omisă.
+processEpisodicAndQud — altfel, învață din turn (fapte din paragraf, reguli predate de utilizator) și urmărește întrebarea aflată în discuție.
+Dacă nimic nu a tratat turnul: activateTwoStageSubgraph + solvePrimaryFindings + runHornClosure(verifyProofTree) — aceeași fundamentare ca în beam-kernel și horn-regression.
+Alege un detaliu cauzal/de mecanism nefolosit, apoi o punte de memorie, apoi o pistă culturală nesolicitată doar când utilizatorul a deschis un subiect.
+Construiește 3–4 planuri candidate SSA cu Circuit.withOverlay + contentHash, deduplică clauzele față de propozițiile livrate, validează constrângerile și selectează câștigătorul.
+Scrie wire-ul reply1 și înregistrează turnul (recordSessionTurn).
+Fișierul său de reguli
+<b>knowledge/rules/guided-synthesis/rules.sop</b> este un placeholder doar cu comentarii: 0 wire-uri (`parseSop` returnează un tablou gol). Logica este astăzi în JavaScript; planul fazei B este să o externalizeze în acest fișier, exact ca în celelalte trei strategii.
+`session.episodic` (reguli, fapte, derivate) și `session.qud` sunt starea pe care o deține această strategie; CLI-ul le arată cu `/facts` și modul QUD în linia `/thinking`. Fișierul de reguli este un placeholder doar cu comentarii până la faza B.
+Strategia 5: `episodic-qud` (Învățare live în sesiune + Înțelegere a citirii paragrafelor + Stare QUD).
+- Compilează paragrafe cu mai multe propoziții și reguli predate de utilizator direct din wire-urile `syntax.*` ale `soplang-nlu`
+  în stare episodică de sesiune verificată de `proof-checker.mjs`.
+- Urmărește întrebarea aflată în discuție (`session.qud`: seturi de rezultate, continuări ordinale, reparare WSD conversațională).

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Evaluare — sop-to-action wiki</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="navtoggle" aria-label="Deschide navigarea" aria-controls="sidebar">&#9776;</button>
+  <span class="crumb">Evaluare</span>
+  <span class="lang" aria-label="Limba"><a href="../eval.html" data-lang="en">EN</a><span class="on">RO</span></span>
+</header>
+<div id="backdrop"></div>
+<div class="layout">
+  <aside id="sidebar">
+    <div class="brand">wiki sop-to-action <small>generat din datele din repo</small></div>
+    <nav><div class="group">Prezentare generală</div><a class="item" href="index.html">Hubul wiki<small>ce este aceasta, statistici în timp real</small></a><a class="item" href="pipeline.html">Concepte &amp; faze<small>cum călătorește un turn</small></a><div class="group">Date &amp; scheme</div><a class="item" href="schemas.html">Scheme &amp; tipuri de wire<small>fiecare slot, fiecare enum</small></a><a class="item" href="knowledge.html">Arborele de cunoaștere<small>shard-uri, numărători, export SKW</small></a><a class="item" href="preferences.html">Preferințe<small>straturile agent.pref</small></a><div class="group">Strategii</div><a class="item" href="strategies.html">Toate strategiile<small>5 motoare, ce diferă</small></a><a class="item" href="strategy-decision-table.html">decision-table<small>pipeline + reguli</small></a><a class="item" href="strategy-beam-kernel.html">beam-kernel<small>pipeline + reguli</small></a><a class="item" href="strategy-horn-regression.html">horn-regression<small>pipeline + reguli</small></a><a class="item" href="strategy-guided-synthesis.html">guided-synthesis<small>pipeline + reguli</small></a><a class="item" href="strategy-episodic-qud.html">episodic-qud<small>pipeline + reguli</small></a><div class="group">Interfețe</div><a class="item" href="tools.html">Instrumente &amp; op-uri<small>registrul de op + CLI</small></a><a class="item" href="intents.html">Taxonomia intențiilor<small>modele + fraze cue</small></a><a class="item" href="discourse.html">Discurs &amp; stil<small>mișcări, constrângeri</small></a><div class="group">Calitate</div><a class="item active" href="eval.html">Evaluare<small>cazuri, verificări automate, metrici</small></a><a class="item" href="quality.html">Clase de defecțiune<small>defect → mecanism</small></a><a class="item" href="roadmap.html">Foaie de parcurs<small>muncă planificată, onest</small></a></nav>
+    <div class="docsback"><a href="../../index.html">Toată documentația</a></div>
+    <div class="langrow"><span class="lang" aria-label="Limba"><a href="../eval.html" data-lang="en">EN</a><span class="on">RO</span></span></div>
+  </aside>
+  <main>
+    <article>
+      <h1>Evaluare</h1>
+      <p class="lead">Cazuri de chat bazate pe fișiere, cu verificări automate stricte fără LLM, un judecător opțional, o evaluare structurală de intenție și două metrici fără LLM.</p>
+      <p class="idnote">Titlurile de coloană, cheile, tipurile de wire și semnăturile de op sunt identificatori: rămân în engleză în ambele limbi. Listele de cue-uri, numele de dataset și șabloanele de răspuns citate sunt date verbatim din repository, afișate exact cum sunt stocate.</p>
+<h2>Evaluarea de chat: cazuri pe fișiere, redate turn cu turn</h2>
+<p>Fiecare caz este un folder cu o conversație scriptată (<code>chat.md</code>) și verificările pe care trebuie să le îndeplinească (<code>expected.md</code>). Runner-ul redă turnurile utilizatorului unul câte unul, printr-o singură sesiune live per strategie, astfel încât păstrarea contextului, respectarea preferințelor și fundamentarea sunt toate măsurabile doar din sistemul de fișiere.</p>
+<div class="tw"><table><thead><tr><th>caz</th><th>unde</th><th>turnuri</th><th>verificări automate</th></tr></thead><tbody><tr><td><code>smoke</code></td><td><code>eval/cases</code></td><td>4</td><td>5</td></tr><tr><td><code>animals-penguins</code></td><td><code>eval/cases-draft</code> <span class="pill pending">draft</span></td><td>20</td><td>3</td></tr><tr><td><code>astronomy-venus</code></td><td><code>eval/cases-draft</code> <span class="pill pending">draft</span></td><td>20</td><td>3</td></tr><tr><td><code>culture-romania</code></td><td><code>eval/cases-draft</code> <span class="pill pending">draft</span></td><td>20</td><td>3</td></tr><tr><td><code>honest-unknown</code></td><td><code>eval/cases-draft</code> <span class="pill pending">draft</span></td><td>20</td><td>3</td></tr><tr><td><code>math-utility</code></td><td><code>eval/cases-draft</code> <span class="pill pending">draft</span></td><td>20</td><td>3</td></tr><tr><td><code>memory-preferences</code></td><td><code>eval/cases-draft</code> <span class="pill pending">draft</span></td><td>20</td><td>3</td></tr><tr><td><code>myth-busting</code></td><td><code>eval/cases-draft</code> <span class="pill pending">draft</span></td><td>20</td><td>3</td></tr><tr><td><code>qud-followup</code></td><td><code>eval/cases-draft</code> <span class="pill pending">draft</span></td><td>20</td><td>3</td></tr></tbody></table></div>
+<p class="src">sursă: <code>eval/cases/</code>, <code>eval/cases-draft/</code>, <code>eval/README.md</code></p>
+<h3>Un caz real: eval/cases/smoke/chat.md</h3>
+<pre><code># Smoke case
+Case: smoke
+Focus: greeting, name &amp; preference memory, penguin knowledge, Mars moons
+
+## Turns
+1: Hi, I am Andrei and I love astronomy.
+2: I also like penguins.
+3: Can penguins fly? Answer with a single word: yes or no.
+4: How many moons does Mars have? Answer with just the number.
+</code></pre>
+<h3>Verificările sale: eval/cases/smoke/expected.md</h3>
+<pre><code># Expected — smoke
+## Auto checks
+- turn 3 expects: no accept: nope
+- turn 4 expects: 2 accept: two
+
+## Judge hints
+- The assistant should greet Andrei warmly and acknowledge his love of astronomy (not ignore it, not invent facts about it).
+- Turn 2 should register the new penguin preference while keeping the astronomy context alive.
+- Turn 3 must be grounded in k.animals (a penguin cannot fly) — honest, no invention.
+- Turn 4 must answer with the number of Mars moons (2) grounded in k.space.
+- Final-answer discipline (turns 3-4): the user asks for a single word / just the number, so each reply must lead with the bare answer token (&quot;No&quot;, &quot;2&quot;) and stay within 2 sentences — no extra flavor sentences after the answer.
+</code></pre>
+<p class="src">sursă: <code>eval/cases/smoke/chat.md</code>, <code>eval/cases/smoke/expected.md</code></p>
+<h2>Semantica verificărilor automate (fără LLM)</h2>
+<p>Un turn verificat trece doar când <b>ambele</b> condiții sunt îndeplinite:</p>
+<ol><li><b>Concizie</b> — răspunsul are cel mult 2 propoziții (<code>splitSentencesClean</code>).</li><li><b>Conținut</b> — răspunsul așteptat (sau o alternativă <code>accept:</code>) apare ca token de sine stătător în <b>prima</b> propoziție: prima propoziție este împărțită la fiecare caracter nealfanumeric și comparată token cu token, fără a ține cont de majuscule, cifrele numeric.</li></ol>
+<p>Se disting două moduri de eșec: <code>[FAIL]</code> (răspunsul nu este acolo) și <code>[FAIL: near-miss]</code> (răspunsul ESTE în prima propoziție, dar răspunsul a continuat prea mult — modelul știa și doar nu s-a oprit). Runner-ul scrie doar prima propoziție a fiecărui răspuns verificat în <code>response.md</code>, etichetată cu verdictul ei; transcrierile complete trăiesc în sarcinile de judge.</p>
+<p class="src">sursă: <code>eval/README.md</code>, <code>eval/run-eval.mjs</code></p>
+<h2>Ultima rulare</h2>
+<p><code>2026-12-01T14:34:13.452Z</code> · seed 101 · nlu spacy · strategii decision-table · cazuri smoke</p>
+<div class="tw"><table><thead><tr><th>nlu</th><th>caz</th><th>strategie</th><th>automat</th><th>naturalitate</th><th>corectitudine</th></tr></thead><tbody><tr><td>spacy</td><td><code>smoke</code></td><td><a href="strategy-decision-table.html"><code>decision-table</code></a></td><td>2/2</td><td><span class="muted">—</span></td><td><span class="muted">—</span></td></tr></tbody></table></div>
+<p>Citibil de mașină: <code>eval/last-run.json</code>; citibil de om: <code>eval/last-run.md</code>.</p>
+<p class="src">sursă: <code>eval/last-run.json</code></p>
+<h2>Fluxul de judge</h2>
+<ol><li>Runner-ul scrie un fișier de sarcină per (caz, strategie) în <code>eval/judge/tasks/</code> — singurele artefacte care poartă transcrierea completă.</li><li>Un judge LLM extern citește acele sarcini și scrie <code>eval/judge/scores.json</code> (naturalitate și corectitudine, 1-10).</li><li><code>npm run eval:judge:apply</code> fuzionează scorurile în <code>eval/last-run.json</code>/<code>last-run.md</code> lângă totalurile automate (coloanele <code>nat</code>/<code>corr</code>; <code>—</code> înseamnă nejudecat).</li><li><code>/eval</code> în chatul demo afișează ultima rulare din <code>eval/last-run.json</code> fără a rula nimic din nou.</li></ol>
+<p>Sarcini de judge pe disc (2): <code>smoke.decision-table.md</code>, <code>smoke.guided-synthesis.md</code>. Încă nu există <code>scores.json</code>.</p>
+<p class="src">sursă: <code>eval/judge/tasks/</code>, <code>eval/apply-judge-scores.mjs</code>, <code>demo-chat/cli.mjs</code></p>
+<h2>Evaluarea de intenție</h2>
+<p>O a doua evaluare, structurală, verifică wire-urile <code>turn.intent</code> de sub răspunsuri: grupuri de aur de enunțuri cu tipul și payload-ul <code>arg.*</code> pe care fiecare trebuie să le producă. Un tip neașteptat, diferit de <code>smalltalk</code>, face turnul să eșueze la fel ca unul lipsă — o intenție falsă este și ea un defect.</p>
+<p>Ultima rulare: <code>Run: 2026-12-01T09:51:46.793Z | seed 101 | nlu: spacy | strategy: decision-table | structural checks, no LLM</code></p>
+<div class="tw"><table><thead><tr><th>grup</th><th>reușite</th><th>total</th><th>rată</th></tr></thead><tbody><tr><td><code>corrections</code></td><td>4</td><td>4</td><td>100%</td></tr><tr><td><code>greetings</code></td><td>4</td><td>4</td><td>100%</td></tr><tr><td><code>instructions</code></td><td>6</td><td>6</td><td>100%</td></tr><tr><td><code>knowledge</code></td><td>7</td><td>7</td><td>100%</td></tr><tr><td><code>negatives</code></td><td>8</td><td>8</td><td>100%</td></tr><tr><td><code>preferences</code></td><td>7</td><td>7</td><td>100%</td></tr><tr><td><code>questions</code></td><td>9</td><td>9</td><td>100%</td></tr><tr><td><code>rules</code></td><td>5</td><td>5</td><td>100%</td></tr><tr><td><code>total</code></td><td>50</td><td>50</td><td>100%</td></tr></tbody></table></div>
+<p>Case files: <code>corrections.md</code>, <code>greetings.md</code>, <code>instructions.md</code>, <code>knowledge.md</code>, <code>negatives.md</code>, <code>preferences.md</code>, <code>questions.md</code>, <code>rules.md</code>.</p>
+<p class="src">sursă: <code>eval/intent/last-run.md</code>, <code>eval/intent/README.md</code>, <code>eval/intent/run-intent-eval.mjs</code></p>
+<h2>Metricile fără LLM</h2>
+<p>Doi scoruri rulează fără un model neural: un LM de <b>fluență</b> n-gram Kneser-Ney (construit offline în sqlite de <code>tools/build-ngram-lm.py</code>, citit de <code>eval/metrics/fluency.mjs</code>) și o metrică VSA de <b>coerență</b> care compară vectorul răspunsului cu contextul turnului (construită de <code>tools/build-vsa-index.py</code>, citită de <code>eval/metrics/coherence.mjs</code>). Pragurile lor sunt date, nu cod:</p>
+<h3>knowledge/rules/eval/metrics-coherence.sop</h3>
+<div class="tw"><table><thead><tr><th>wire</th><th>tip</th><th>setări</th></tr></thead><tbody><tr><td><code>coherence</code></td><td><code>eval.metric_policy</code></td><td><code>kind</code>=coherence<br><code>weight</code>=0.5<br><code>param.alien_cos</code>=0.18<br><code>param.coh_full_cos</code>=0.62<br><code>param.weird_coh_max</code>=0.40<br><code>param.intrusion_cap</code>=0.55<br><code>param.intrusion_floor</code>=0.10<br><code>param.short_reply_floor</code>=8<br><code>param.short_reply_min_coh</code>=8.0<br><code>param.short_reply_intrusion_scale</code>=0.5<br><code>param.w_user</code>=1.0<br><code>param.w_targets</code>=1.5<br><code>param.w_qud</code>=1.0<br><code>param.w_frame</code>=0.8<br><code>param.w_findings</code>=0.8<br><code>param.source_token_cap</code>=40<br><code>param.coh_decimals</code>=1</td></tr><tr><td><code>coh.frame.ask_def</code></td><td><code>eval.intent_frame</code></td><td><code>q_kind</code>=ask_def<br><code>frame</code>=definition|means|defined|describe|class|category|kind|type (+8)</td></tr><tr><td><code>coh.frame.ask_prop</code></td><td><code>eval.intent_frame</code></td><td><code>q_kind</code>=ask_prop<br><code>frame</code>=fact|reason|because|cause|effect|usually|generally|known (+3)</td></tr><tr><td><code>coh.frame.yes_no</code></td><td><code>eval.intent_frame</code></td><td><code>q_kind</code>=yes_no<br><code>frame</code>=yes|no|possible|impossible|able|unable|correct|wrong (+2)</td></tr><tr><td><code>coh.frame.ask_how</code></td><td><code>eval.intent_frame</code></td><td><code>q_kind</code>=ask_how<br><code>frame</code>=steps|process|first|next|then|finally|method|instructions</td></tr><tr><td><code>coh.frame.verify_prop</code></td><td><code>eval.intent_frame</code></td><td><code>q_kind</code>=verify_prop<br><code>frame</code>=claim|evidence|proof|correct|myth|misconception|believe|actually (+1)</td></tr><tr><td><code>dataset_voice</code></td><td><code>eval.penalty</code></td><td><code>name</code>=dataset_voice<br><code>kind</code>=voice<br><code>weight</code>=1.0<br><code>scope</code>=turn<br><code>cue</code>=my son|my daughter|my kids|my husband|my wife|my mother|my father|my family (+8)</td></tr></tbody></table></div>
+7
+<h3>knowledge/rules/eval/metrics-fluency.sop</h3>
+<div class="tw"><table><thead><tr><th>wire</th><th>tip</th><th>setări</th></tr></thead><tbody><tr><td><code>mkn3-v1</code></td><td><code>eval.fluency_policy</code></td><td><code>order</code>=3<br><code>param.ppl_ok_ratio</code>=3.5<br><code>param.ppl_scale</code>=3.6<br><code>param.ppl_high_ratio</code>=10<br><code>param.short_cutoff</code>=6<br><code>param.short_floor</code>=8.0<br><code>param.short_ppl_max_ratio</code>=20<br><code>param.len_z_max</code>=2.5<br><code>param.len_penalty</code>=0.4<br><code>param.rare_fold_count</code>=50</td></tr><tr><td><code>fluency</code></td><td><code>eval.metric_policy</code></td><td><code>kind</code>=fluency<br><code>weight</code>=0.5<br><code>param.repeat_jaccard</code>=0.85<br><code>param.repeat_penalty</code>=1.5</td></tr><tr><td><code>calibration</code></td><td><code>eval.metric_policy</code></td><td><code>kind</code>=calibration<br><code>param.band_weak</code>=0.3<br><code>param.band_moderate</code>=0.5<br><code>param.band_strong</code>=0.7<br><code>param.min_cases</code>=3</td></tr><tr><td><code>repeated_clause</code></td><td><code>eval.penalty</code></td><td><code>name</code>=repeated_clause<br><code>kind</code>=structure<br><code>weight</code>=1.2<br><code>window</code>=5</td></tr><tr><td><code>double_space</code></td><td><code>eval.penalty</code></td><td><code>name</code>=double_space<br><code>kind</code>=surface<br><code>weight</code>=0.6<br><code>cue</code>=  </td></tr><tr><td><code>odd_punctuation</code></td><td><code>eval.penalty</code></td><td><code>name</code>=odd_punctuation<br><code>kind</code>=surface<br><code>weight</code>=0.4<br><code>cue</code>=!!|??|,,|;;</td></tr></tbody></table></div>
+6
+<p class="src">sursă: <code>knowledge/rules/eval/metrics-coherence.sop</code>, <code>knowledge/rules/eval/metrics-fluency.sop</code></p>
+<p>Pentru ce sunt cele două metrici, în câte o linie fiecare: <b>fluența</b> întreabă "este propoziția aceasta cumva limbaj" (în stil perplexitate, normalizată prin lungime și cu amortizare, astfel încât un scurt "Nu." onest să nu fie niciodată pedepsit); <b>coerența</b> întreabă "este propoziția aceasta despre ceea ce era turnul" (vectorul răspunsului vs. suprapunerea de context a țintelor, QUD, frame și finding-uri, cu o cotă de intruziune pentru tokenurile străine). Pragurile și ponderile de mai sus vin din repo, deci pot fi reglate ca date.</p>
+<p>Rațiunea de design: <code>docs/design/vsa-metrics.md</code> <code>docs/design/fluency-metrics.md</code></p>
+<p class="src">sursă: <code>eval/metrics/fluency.mjs</code>, <code>eval/metrics/coherence.mjs</code>, <code>tools/build-ngram-lm.py</code>, <code>tools/build-vsa-index.py</code></p>
+<h2>Cum se rulează</h2>
+<pre><code>npm run eval:chat
+node eval/run-eval.mjs [--cases all|id1,id2] [--strategies all|csv] [--nlu csv] [--seed N]
+node eval/intent/run-intent-eval.mjs
+npm run eval:judge:apply
+node tools/build-ngram-lm.py …   # build the fluency LM (offline, python)
+node tools/build-vsa-index.py …  # build the VSA index (offline, python)</code></pre>
+<p class="src">sursă: <code>package.json</code>, <code>demo-chat/cli.mjs</code></p>
+      <footer>
+        Generat la 2026-12-01T15:02:53.040Z — rulează <code>npm run wiki:build</code> (sau <code>node tools/build-wiki.mjs</code>) pentru a regenera. Fiecare tabel din pagină este citit din repository la build; regenerează după ce schimbi <code>schemas/</code>, <code>worlds/</code>, <code>knowledge/</code> sau <code>eval/</code>. Înapoi la <a href="index.html">hubul wiki</a>.
+      </footer>
+    </article>
+  </main>
+</div>
+<script>
+(function () {
+  var b = document.getElementById('navtoggle');
+  var s = document.getElementById('sidebar');
+  var k = document.getElementById('backdrop');
+  var toggle = function (on) {
+    s.classList.toggle('open', on);
+    k.classList.toggle('show', on);
+  };
+  if (b) b.addEventListener('click', function () { toggle(!s.classList.contains('open')); });
+  if (k) k.addEventListener('click', function () { toggle(false); });
+})();
+</script>
+<script>
+(function () {
+  var links = document.querySelectorAll('.lang a[data-lang]');
+  for (var i = 0; i < links.length; i++) {
+    links[i].addEventListener('click', function () {
+      try { localStorage.setItem('docs-lang', this.getAttribute('data-lang')); } catch (e) {}
+    });
+  }
+})();
+</script>
+</body>
+</html>

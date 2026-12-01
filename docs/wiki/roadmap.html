@@ -10,20 +10,24 @@
 <header class="topbar">
   <button id="navtoggle" aria-label="Open navigation" aria-controls="sidebar">&#9776;</button>
   <span class="crumb">Roadmap</span>
+  <span class="lang" aria-label="Language"><span class="on">EN</span><a href="ro/roadmap.html" data-lang="ro">RO</a></span>
 </header>
 <div id="backdrop"></div>
 <div class="layout">
   <aside id="sidebar">
     <div class="brand">sop-to-action wiki <small>generated from the repo data</small></div>
     <nav><div class="group">Overview</div><a class="item" href="index.html">Wiki hub<small>what this is, live stats</small></a><a class="item" href="pipeline.html">Concepts &amp; phases<small>how one turn travels</small></a><div class="group">Data &amp; schemas</div><a class="item" href="schemas.html">Schemas &amp; wire types<small>every slot, every enum</small></a><a class="item" href="knowledge.html">Knowledge tree<small>shards, counts, SKW export</small></a><a class="item" href="preferences.html">Preferences<small>agent.pref layers</small></a><div class="group">Strategies</div><a class="item" href="strategies.html">All strategies<small>5 engines, what differs</small></a><a class="item" href="strategy-decision-table.html">decision-table<small>pipeline + rules</small></a><a class="item" href="strategy-beam-kernel.html">beam-kernel<small>pipeline + rules</small></a><a class="item" href="strategy-horn-regression.html">horn-regression<small>pipeline + rules</small></a><a class="item" href="strategy-guided-synthesis.html">guided-synthesis<small>pipeline + rules</small></a><a class="item" href="strategy-episodic-qud.html">episodic-qud<small>pipeline + rules</small></a><div class="group">Interfaces</div><a class="item" href="tools.html">Tools &amp; ops<small>op registry + CLI</small></a><a class="item" href="intents.html">Intent taxonomy<small>patterns + cue phrases</small></a><a class="item" href="discourse.html">Discourse &amp; style<small>moves, constraints</small></a><div class="group">Quality</div><a class="item" href="eval.html">Evaluation<small>cases, auto-checks, metrics</small></a><a class="item" href="quality.html">Failure classes<small>defect → mechanism</small></a><a class="item active" href="roadmap.html">Roadmap<small>planned work, honestly</small></a></nav>
+    <div class="docsback"><a href="../index.html">All documentation</a></div>
+    <div class="langrow"><span class="lang" aria-label="Language"><span class="on">EN</span><a href="ro/roadmap.html" data-lang="ro">RO</a></span></div>
   </aside>
   <main>
     <article>
       <h1>Roadmap</h1>
       <p class="lead">The honest future list, with the status of every artifact verified at build time.</p>
+      
 <h2>How to read this list</h2>
 <p>Every item is marked with a status this build verified: <b>landed</b> (the artifact is in the tree), <b>partial</b> (part of it is), <b>planned</b> (only the design note exists). Nothing here is a promise; it is the queue.</p>
-<div class="tw"><table><thead><tr><th>item</th><th>status</th><th>evidence present in the tree</th></tr></thead><tbody><tr><td>P1 — plan refinement schema (HTN-style)</td><td><span class="pill pending">planned</span></td><td>missing <code>schemas/w.s2a.constraint.schema.sop</code><br>present <code>.tasks/agy-plan-refinement.md</code></td></tr><tr><td>P2 — request tools (proofread / rewrite / outline / extract)</td><td><span class="pill pending">planned</span></td><td>present <code>knowledge/knowledge/requests/</code><br>present <code>schemas/w.s2a.requests.schema.sop</code></td></tr><tr><td>P3 — request datasets</td><td><span class="pill ok">landed</span></td><td>present <code>tools/fetch-request-datasets.mjs</code><br>present <code>knowledge/knowledge/requests/</code></td></tr><tr><td>M3 — semantic salience + prefetch (attention working set)</td><td><span class="pill pending">partial</span></td><td>present <code>src/vsa/index.mjs</code><br>present <code>tools/build-vsa-index.py</code></td></tr><tr><td>M4 — metrics integrated into the eval report</td><td><span class="pill pending">partial</span></td><td>present <code>eval/metrics/fluency.mjs</code><br>present <code>eval/metrics/coherence.mjs</code><br>present <code>eval/run-eval.mjs</code></td></tr><tr><td>M5 — rule/preference mining loop</td><td><span class="pill pending">planned</span></td><td>present <code>.tasks/agy-no-llm-metrics.md</code></td></tr><tr><td>Phase B — strategy migrations</td><td><span class="pill pending">planned</span></td><td>present <code>knowledge/rules/guided-synthesis/rules.sop</code><br>present <code>knowledge/rules/episodic-qud/rules.sop</code><br>present <code>worlds/ops.sop</code></td></tr><tr><td>pack:kb — pre-built sqlite knowledge artifact</td><td><span class="pill pending">planned</span></td><td>missing <code>tools/pack-sqlite.mjs</code><br>present <code>src/storage/sqlite-store.mjs</code></td></tr><tr><td>Attention working set (prefetch)</td><td><span class="pill pending">planned</span></td><td>present <code>.tasks/deepseek-pack-kb.md</code></td></tr><tr><td>Test harvest</td><td><span class="pill">ongoing</span></td><td>present <code>test/</code></td></tr></tbody></table></div>
+<div class="tw"><table><thead><tr><th>item</th><th>status</th><th>evidence present in the tree</th></tr></thead><tbody><tr><td>P1 — plan refinement schema (HTN-style)</td><td><span class="pill pending">planned</span></td><td>missing <code>schemas/w.s2a.constraint.schema.sop</code><br>present <code>.tasks/agy-plan-refinement.md</code></td></tr><tr><td>P2 — request tools (proofread / rewrite / outline / extract)</td><td><span class="pill ok">landed</span></td><td>present <code>knowledge/knowledge/requests/</code><br>present <code>schemas/w.s2a.requests.schema.sop</code></td></tr><tr><td>P3 — request datasets</td><td><span class="pill ok">landed</span></td><td>present <code>tools/fetch-request-datasets.mjs</code><br>present <code>knowledge/knowledge/requests/</code></td></tr><tr><td>M3 — semantic salience + prefetch (attention working set)</td><td><span class="pill pending">partial</span></td><td>present <code>src/vsa/index.mjs</code><br>present <code>tools/build-vsa-index.py</code></td></tr><tr><td>M4 — metrics integrated into the eval report</td><td><span class="pill ok">landed</span></td><td>present <code>eval/metrics/fluency.mjs</code><br>present <code>eval/metrics/coherence.mjs</code><br>present <code>eval/run-eval.mjs</code></td></tr><tr><td>M5 — rule/preference mining loop</td><td><span class="pill pending">planned</span></td><td>present <code>.tasks/agy-no-llm-metrics.md</code></td></tr><tr><td>Phase B — strategy migrations</td><td><span class="pill pending">planned</span></td><td>present <code>knowledge/rules/guided-synthesis/rules.sop</code><br>present <code>knowledge/rules/episodic-qud/rules.sop</code><br>present <code>worlds/ops.sop</code></td></tr><tr><td>pack:kb — pre-built sqlite knowledge artifact</td><td><span class="pill pending">planned</span></td><td>missing <code>tools/pack-sqlite.mjs</code><br>present <code>src/storage/sqlite-store.mjs</code></td></tr><tr><td>Attention working set (prefetch)</td><td><span class="pill pending">planned</span></td><td>present <code>.tasks/deepseek-pack-kb.md</code></td></tr><tr><td>Test harvest</td><td><span class="pill">ongoing</span></td><td>present <code>test/</code></td></tr></tbody></table></div>
 <p class="src">source: <code>package.json</code>, <code>docs/design/</code>, <code>.tasks/</code></p>
 <h3 id="roadmap-p1-plan-refinement-schema-htn-style-">P1 — plan refinement schema (HTN-style)</h3>
 <p>A schema for high-level intermediate plans that are refined step by step until every step is executable, with global constraints/preferences that the current request can override. Today <code>plan.goal</code> / <code>plan.step</code> / <code>plan.rewrite</code> and the decision-table loop already express plan refinement; what is missing is the declarative constraint layer (<code>constraint.policy</code> wires) and the schema that validates it. Design: <code>docs/design/plan-refinement-agy.md</code> (not in this tree yet) and <code>.tasks/agy-plan-refinement.md</code>.</p>
@@ -50,10 +54,7 @@
 <p>The design docs are authored by other workers in this repo. This page only claims what the tree actually contains at generation time; regenerate when they land.</p>
 <p class="src">source: <code>docs/design/</code>, <code>docs/quality/</code></p>
       <footer>
-        Generated at 2026-12-01T14:09:37.338Z — run <code>npm run wiki:build</code> (or <code>node tools/build-wiki.mjs</code>) to refresh.
-        Every table on this page is read from the repository at build time; regenerate after changing
-        <code>schemas/</code>, <code>worlds/</code>, <code>knowledge/</code> or <code>eval/</code>.
-        Back to the <a href="index.html">wiki hub</a>.
+        Generated at 2026-12-01T15:02:53.040Z — run <code>npm run wiki:build</code> (or <code>node tools/build-wiki.mjs</code>) to refresh. Every table on this page is read from the repository at build time; regenerate after changing <code>schemas/</code>, <code>worlds/</code>, <code>knowledge/</code> or <code>eval/</code>. Back to the <a href="index.html">wiki hub</a>.
       </footer>
     </article>
   </main>
@@ -69,6 +70,16 @@
   };
   if (b) b.addEventListener('click', function () { toggle(!s.classList.contains('open')); });
   if (k) k.addEventListener('click', function () { toggle(false); });
+})();
+</script>
+<script>
+(function () {
+  var links = document.querySelectorAll('.lang a[data-lang]');
+  for (var i = 0; i < links.length; i++) {
+    links[i].addEventListener('click', function () {
+      try { localStorage.setItem('docs-lang', this.getAttribute('data-lang')); } catch (e) {}
+    });
+  }
 })();
 </script>
 </body>

@@ -10,17 +10,21 @@
 <header class="topbar">
   <button id="navtoggle" aria-label="Open navigation" aria-controls="sidebar">&#9776;</button>
   <span class="crumb">Strategy: horn-regression</span>
+  <span class="lang" aria-label="Language"><span class="on">EN</span><a href="ro/strategy-horn-regression.html" data-lang="ro">RO</a></span>
 </header>
 <div id="backdrop"></div>
 <div class="layout">
   <aside id="sidebar">
     <div class="brand">sop-to-action wiki <small>generated from the repo data</small></div>
     <nav><div class="group">Overview</div><a class="item" href="index.html">Wiki hub<small>what this is, live stats</small></a><a class="item" href="pipeline.html">Concepts &amp; phases<small>how one turn travels</small></a><div class="group">Data &amp; schemas</div><a class="item" href="schemas.html">Schemas &amp; wire types<small>every slot, every enum</small></a><a class="item" href="knowledge.html">Knowledge tree<small>shards, counts, SKW export</small></a><a class="item" href="preferences.html">Preferences<small>agent.pref layers</small></a><div class="group">Strategies</div><a class="item" href="strategies.html">All strategies<small>5 engines, what differs</small></a><a class="item" href="strategy-decision-table.html">decision-table<small>pipeline + rules</small></a><a class="item" href="strategy-beam-kernel.html">beam-kernel<small>pipeline + rules</small></a><a class="item active" href="strategy-horn-regression.html">horn-regression<small>pipeline + rules</small></a><a class="item" href="strategy-guided-synthesis.html">guided-synthesis<small>pipeline + rules</small></a><a class="item" href="strategy-episodic-qud.html">episodic-qud<small>pipeline + rules</small></a><div class="group">Interfaces</div><a class="item" href="tools.html">Tools &amp; ops<small>op registry + CLI</small></a><a class="item" href="intents.html">Intent taxonomy<small>patterns + cue phrases</small></a><a class="item" href="discourse.html">Discourse &amp; style<small>moves, constraints</small></a><div class="group">Quality</div><a class="item" href="eval.html">Evaluation<small>cases, auto-checks, metrics</small></a><a class="item" href="quality.html">Failure classes<small>defect → mechanism</small></a><a class="item" href="roadmap.html">Roadmap<small>planned work, honestly</small></a></nav>
+    <div class="docsback"><a href="../index.html">All documentation</a></div>
+    <div class="langrow"><span class="lang" aria-label="Language"><span class="on">EN</span><a href="ro/strategy-horn-regression.html" data-lang="ro">RO</a></span></div>
   </aside>
   <main>
     <article>
       <h1>Strategy: horn-regression</h1>
       <p class="lead">Positive Horn closure checked by an independent proof checker, plus Goal Regression over communicative obligations.</p>
+      
 <h2>What it is</h2>
 <ul><li>Strategy 3: <code>horn-regression</code> (adapted from SOP_Lang_v2 / soplab).</li><li>Executes positive Horn rule closure over <code>knowledge/rules/horn-regression/rules.sop</code>, verifies every derivation</li><li>through the independent <code>proof-checker.mjs</code> (<code>ENTAILED</code> / <code>DIRECT</code> / <code>UNKNOWN</code>), and runs</li><li>Goal-Regression planning over communicative obligations <code>G+</code> with propagated <code>forbidden</code> invariants.</li></ul>
 <p class="src">source: <code>src/strategies/horn-regression.mjs</code></p>
@@ -39,10 +43,7 @@
 <div class="tw"><table><thead><tr><th>obligation</th><th>emitted when</th><th>clause it produces</th></tr></thead><tbody><tr><td><code>ack_claim</code></td><td>remembered findings exist</td><td>an acknowledgement naming the user / the remembered likes</td></tr><tr><td><code>declare_unknown</code></td><td>an unknown entity finding exists</td><td>the honest UNKNOWN declaration with <code>(epistemic status: UNKNOWN …)</code></td></tr><tr><td><code>declare_missing_slot</code></td><td>a missing attribute finding exists</td><td><code>Open-world check: …</code></td></tr><tr><td><code>deliver_direct_answer</code></td><td>primary (valid) findings exist</td><td>the first two grounded finding texts</td></tr><tr><td><code>emit_verified_entailment</code></td><td>Horn derivations touch this turn's entities</td><td><code>Verified link (&lt;ruleId&gt;): …</code></td></tr><tr><td><code>anchor_open_discussion</code></td><td>nothing above fired</td><td>a greeting or an anchored lead fact</td></tr></tbody></table></div>
 <p class="src">source: <code>src/strategies/horn-regression.mjs</code></p>
       <footer>
-        Generated at 2026-12-01T14:09:37.338Z — run <code>npm run wiki:build</code> (or <code>node tools/build-wiki.mjs</code>) to refresh.
-        Every table on this page is read from the repository at build time; regenerate after changing
-        <code>schemas/</code>, <code>worlds/</code>, <code>knowledge/</code> or <code>eval/</code>.
-        Back to the <a href="index.html">wiki hub</a>.
+        Generated at 2026-12-01T15:02:53.040Z — run <code>npm run wiki:build</code> (or <code>node tools/build-wiki.mjs</code>) to refresh. Every table on this page is read from the repository at build time; regenerate after changing <code>schemas/</code>, <code>worlds/</code>, <code>knowledge/</code> or <code>eval/</code>. Back to the <a href="index.html">wiki hub</a>.
       </footer>
     </article>
   </main>
@@ -58,6 +59,16 @@
   };
   if (b) b.addEventListener('click', function () { toggle(!s.classList.contains('open')); });
   if (k) k.addEventListener('click', function () { toggle(false); });
+})();
+</script>
+<script>
+(function () {
+  var links = document.querySelectorAll('.lang a[data-lang]');
+  for (var i = 0; i < links.length; i++) {
+    links[i].addEventListener('click', function () {
+      try { localStorage.setItem('docs-lang', this.getAttribute('data-lang')); } catch (e) {}
+    });
+  }
 })();
 </script>
 </body>

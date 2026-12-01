@@ -1,0 +1,193 @@
+F3 — Coerența temei: proveniența focusului, decăderea și &quot;răspunde doar despre acest turn&quot; (elimină D3)
+**Unde:** `knowledge/rules/coherence/rules.sop` + `schemas/w.s2a.coherence.schema.sop`; `session.focus` primește `focus.provenance`. ```sop @coh.only_turn coherence.rule name=answer_only_current_targets allow.primary_from=turn.entity[known=true] allow.primary_from=session.focus[provenance=user,age&lt;=1] deny.primary_from=s
+F4 — Intențiile sociale ca date: laudă, mulțumiri, critică, scuză, conversație lejeră (elimină D4)
+**Unde:** `knowledge/rules/intent/patterns.sop` (modele), `worlds/lexical-cues.sop` (lexicon de cue), `worlds/discourse-patterns.sop` (variante de realizare). ```sop @ip.social.praise intent.pattern name=praise_cue kind=praise when.cue=social_praise arg.style=warm_ack priority=88 @ip.social.critique intent.pattern name=
+F5 — Intenții de instrucțiune și de comandă (elimină D5)
+**Unde:** `knowledge/rules/intent/patterns.sop`, `worlds/lexical-cues.sop`, intrări noi de `op.decl` în `worlds/ops.sop` + `schemas/w.s2a.op.schema.sop` (`instruct.transform`, `command.session`). ```sop @ip.instruct.after_each intent.pattern name=instruct_after_each kind=instruct when.cue=instruct_after_each arg.style=tr
+F6 — Evaluarea afirmației în loc de regăsire pe temă (elimină D7)
+-
+F7 — Corectare ortografică cu o gardă în aval (elimină D8)
+**Unde:** `demo-chat/spell-bridge.mjs` devine un *consumator de politică*; politica în `knowledge/preferences/spell.sop`. ```sop @pref.spell agent.pref spell_min_confidence=0.86 spell_keep_if_unknown=true spell_protect_units=true spell_protect_single_letters=true spell_never_rewrite_cue_tokens=true @spell.phantom rule.rule nam
+F8 — Clarificarea ca soluție de rezervă (elimină D10)
+-
+F9 — Realizare: variante + eliminarea vocii de set de date (elimină D9, D11)
+- `utility_direct_branch` trebuie să aleagă o variantă de `discourse.pattern` pentru mișcarea sa în loc de `pTexts.join(&#39; &#39;)`, însămânțată de indexul turnului, filtrată prin poarta de repetare din F1. Variantele există deja; ramura pur și simplu nu le folosește. - Câmpurile de set de date (`answer`, `detail`, `myth`) au nevoie de un slot `voice=` pe `k.practical.qa` (`voi
+F10 — Continuări discursive / epistemice (elimină D6)
+-
+F11 — Abținere cu referent (atenuează D10, D11)
+`honest_unanswered_question` ar trebui să numească ceea ce nu poate răspunde: &quot;{topic} — nu am o intrare verificată pentru asta în circuitele mele. Învață-mă, sau întreabă altceva.&quot; Adaugă slotul `topic` la mișcarea existentă și cere `topic=last turn target` (sau omite dacă nu există). Textul de azi este clișeu fără temă, ceea ce este jumătate din
+F12 — Scoate politica rămasă din JS (abordează D12)
+`CRITIQUE_WORDS`, saluturile, șirurile de critică/status/self, lista de atribute `isNarrowFactQuery`, pragurile `dedupCandidateClauses`, pragul `0.48` pentru remarci deschise: toate sunt politică pe care utilizatorul crede că o poate schimba vorbind cu botul. Fiecare își are locul în `knowledge/rules/**` sau `worlds/*.sop`, cu JS-ul redus la &quot;citește
+4. Cazuri noi de evaluare
+Formatul urmează `eval/README.md` (`## Turns` cu linii `N:`; verificările automate sunt tokeni de un singur cuvânt din prima propoziție; ≤ 2 propoziții). Toate cele șase se termină cu răspunsuri verificabile de un singur cuvânt și fiecare este construit astfel încât răspunsul *corect* să fie de neatins pentru ramura greșită *actuală*.
+Cazul `repeat-compliment` — D2, D4, D11
+``` # Caz repetare &amp; laudă Caz: repeat-compliment Focus: anti-repetiție la turnurile de laudă, lauda nu primește niciodată un fapt ca răspuns
+Turnuri
+1: Bună, sunt Mara. 2: Iubesc pinguinii. 3: Ok, interesant, ești un bot bun. 4: Ok, interesant, ești un bot bun. 5: Ok, interesant, ești un bot bun. 6: Ok, interesant, ești un bot bun. 7: Te-ai repetat în această conversație? Răspunde da sau nu. 8: Vreunul dintre răspunsurile tale a vorbit despre Pokemon sau un joc
+Cazul `define-not-myth` — D1
+``` # Caz definiție vs concepție greșită Caz: define-not-myth Focus: &quot;ce este X&quot; răspuns din definiții, shard-urile de concepții greșite doar pentru verificarea afirmațiilor
+1: Ce este o lună? 2: Ce este Luna? 3: Ce este o pisică? 4: Ce este soarele? 5: Soarele este o planetă sau o stea? Răspunde cu un singur cuvânt. 6: Ce este un pinguin? 7: Pot pinguinii să zboare? Răspunde da sau nu. 8: Toarcerea unei pisici înseamnă întotdeauna că pisica este fericită? Răspunde da sau nu. 9: Răspunsul tău la &quot;ce este o lună&quot; a menționat un vârcolac? 
+Cazul `social-not-facts` — D4, D9, D12
+``` # Caz intenții sociale Caz: social-not-facts Focus: lauda, critica și mulțumirile primesc răspuns social, niciodată cu fapte din setul de date
+1: Bună, sunt Vlad. 2: Ești un bot bun. 3: Cred că ești destul de util. 4: Sincer, uneori ești inutil. 5: Mulțumesc! 6: Nu ești chiar atât de prost până la urmă. 7: Vreunul dintre ultimele tale cinci răspunsuri a vorbit despre pisici? Răspunde da sau nu. 8: Vreunul dintre răspunsurile tale a menționat Pokemon sau un joc? Răspunde da sau nu. 9: Răspunde cu
+Cazul `instruction-compliance` — D5, D8, D15
+``` # Caz instrucțiuni &amp; comenzi Caz: instruction-compliance Focus: meta-instrucțiunile sunt executate, comenzile de sesiune sunt respectate, niciuna nu devine o căutare de fapte
+1: Repetă după mine: alpha. 2: Spune ping după fiecare cuvânt din: red green. Răspunde doar cu fraza transformată. 3: Ce cuvânt ți-am cerut să repeți în turnul 1? Răspunde cu un singur cuvânt. 4: Scrie cat de la dreapta la stânga. Răspunde cu un singur cuvânt. 5: salvează-ți istoricul 6: Ultimul tău răspuns a menționat un om de știință? Răspunde da sau nu. 7: Ai
+Cazul `claim-check` — D6, D7
+``` # Caz evaluare de afirmație Caz: claim-check Focus: aserțiunile utilizatorului sunt evaluate pentru poziția față de adevăr, continuările se referă la ultima afirmație
+1: Pământul este plat. 2: Soarele se învârte în jurul Pământului. 3: Pământul este rotund? Răspunde da sau nu. 4: Ai fost de acord că Pământul este plat? Răspunde da sau nu. 5: Ești sigur? 6: Ultimul tău răspuns a citat o concepție greșită despre vârcolaci? Răspunde da sau nu. 7: Ce formă are Pământul? Răspunde cu un singur cuvânt. 8: Soarele orbi
+Cazul `typo-and-clarify` — D8, D10
+``` # Caz robustețe la greșeli de tastare &amp; clarificare Caz: typo-and-clarify Focus: cuvintele necunoscute cer clarificare în loc să declanșeze regăsirea; greșelile de tastare nu strică aritmetica sau majusculele
+1: clishee 2: asdkjh qwerty 3: Ai răspuns la acelea cu un fapt? Răspunde da sau nu. 4: M-ai întrebat ce am vrut să spun? Răspunde da sau nu. 5: Cât face too plus too? Răspunde doar cu numărul. 6: Care este capitala Franc? Răspunde cu un singur cuvânt. 7: chiar? 8: Vreun răspuns din acest chat a menționat luna sau o oglindă? Răspun
+5. Ierarhizare (impact × efort)
+6. Ipoteze și întrebări deschise
+1. **Atribuire fără reluare.** Transcriptul nu a fost reprodus în această sesiune (spell + spaCy NLU + construirea cunoașterii). Care shard a răspuns la fiecare turn este confirmat prin grep după formularea exactă, iar numele ramurilor se potrivesc cu urma; *ordinea* porților interne pentru turnurile 5, 9 și 12 este dedusă din căile de cod
+Defect → mecanism, verificat în cod
+Fiecare rând numește mecanismele care adresează clasa și fișierul exact în care trăiește mecanismul. Coloana de status este <b>calculată</b>: fiecare fișier de dovezi trebuie să existe și să conțină wire-ul sau funcția numită, altfel rândul este marcat parțial/în așteptare în loc să pretindă o remediere care nu este acolo.
+clasă de defecțiune
+mecanism
+fișier de date principal
+status
+dovezi
+D1 — regăsirea pe cuvinte-cheie câștigă în fața semanticii
+Politică de saliență a regăsirii: rutare cu definiția pe primul loc, porți, filtre, praguri de scor
+prezent <code>knowledge/rules/retrieval/salience.sop</code><br>prezent <code>knowledge/rules/retrieval/salience.sop</code><br>prezent <code>src/knowledge/catalog.mjs</code>
+D2 — răspunsul este în afara temei / despre turnul anterior
+Coerența țintei + constrângeri fără referent (`require_target_coherence`, `no_answer_without_referent`) și proveniența referentului în `turn.entity`
+prezent <code>knowledge/rules/discourse/constraints.sop</code><br>prezent <code>knowledge/rules/discourse/constraints.sop</code><br>prezent <code>src/rewriters/transforms.mjs</code>
+D3 — turnuri sociale răspunse cu un fapt din setul de date
+`social_intents_never_use_findings` + porți de regăsire `salience.rule` pe intenții sociale + modele de confirmare caldă
+prezent <code>knowledge/rules/discourse/constraints.sop</code><br>prezent <code>worlds/discourse-patterns.sop</code><br>prezent <code>src/knowledge/catalog.mjs</code>
+D4 — asistentul răspunde la o instrucțiune de transformare pe care nu o poate face
+`instruct_transform` marchează `arg.supported=false`; `decline_unsupported_instruction` răspunde cu un refuz onest
+prezent <code>knowledge/rules/intent/patterns.sop</code><br>prezent <code>knowledge/rules/discourse/constraints.sop</code><br>prezent <code>worlds/discourse-patterns.sop</code>
+D5 — un pasaj repetat sau o deschidere repetată
+lipsă <code>knowledge/rules/discourse/constraints.sop</code><br>prezent <code>knowledge/rules/discourse/constraints.sop</code><br>prezent <code>src/rewriters/transforms.mjs</code>
+D6 — o entitate inventată răspunsă cu un fapt plauzibil
+Cale onestă de abținere (`solve.honest_unknown`), regula de replanificare `replan_unknown_entity` și statusul UNKNOWN al verificatorului de dovezi
+prezent <code>worlds/ops.sop</code><br>prezent <code>knowledge/rules/decision-table/tables.sop</code><br>prezent <code>src/core/proof-checker.mjs</code>
+D7 — un răspuns sec cu un singur fapt
+Replanificare `replan_anti_boredom` + `explore.serendipity` + preferința `min_rich_findings`
+prezent <code>knowledge/rules/decision-table/tables.sop</code><br>prezent <code>worlds/ops.sop</code><br>prezent <code>knowledge/preferences/style.sop</code>
+D8 — răspunsul a pierdut miza turnului (nicio confirmare a unei afirmații din memorie)
+prezent <code>knowledge/rules/decision-table/tables.sop</code><br>prezent <code>worlds/ops.sop</code><br>prezent <code>worlds/discourse-patterns.sop</code>
+D9 — vocea setului de date se infiltrează în vocea proprie a agentului
+Cue-urile de penalizare `dataset_voice` și filtrele de saliență pentru cue-urile de răspuns
+prezent <code>knowledge/rules/eval/metrics-coherence.sop</code><br>prezent <code>knowledge/rules/retrieval/salience.sop</code>
+D10 — o întrebare de continuare redeschide regăsirea în loc să confirme
+Intenția `epistemic_check` + op-ul `memory.confirm_last` + constrângerea `confirm_last_claim`
+prezent <code>knowledge/rules/intent/patterns.sop</code><br>prezent <code>worlds/ops.sop</code><br>prezent <code>knowledge/rules/discourse/constraints.sop</code>
+D11 — repetare cuvânt cu cuvânt între turnuri (linia de bază anti-repetare)
+`no_repeat_source_wire` cu excepțiile `unless=final_answer`/`unless=reask_reformat`, astfel încât o re-întrebare legitimă își primește totuși răspunsul
+lipsă <code>knowledge/rules/discourse/constraints.sop</code><br>prezent <code>src/rewriters/transforms.mjs</code>
+D12 — un token opac răspuns cu un fapt fără legătură
+prezent <code>knowledge/rules/discourse/constraints.sop</code><br>prezent <code>worlds/discourse-patterns.sop</code><br>prezent <code>knowledge/preferences/style.sop</code>
+Încă deschis
+Catalogul complet cu 12 clase, împreună cu turnurile din transcript, se află în documentul de calitate; până când acesta apare, maparea de mai sus este subsetul verificabil automat.
+Cele două metrici fără LLM (fluență, coerență) punctează și aplică porți, dar nu sunt încă conectate în `eval/run-eval.mjs` — vezi <a href="roadmap.html">foaia de parcurs</a> (M4).
+Extragerea de reguli/preferințe din seturile de date (M5) ar automatiza ceea ce este încă scris de mână în `knowledge/rules/**`.
+Cum se citește această listă
+Fiecare element este marcat cu un status verificat de această buildare: <b>aterizat</b> (artefactul este în arbore), <b>parțial</b> (o parte din el este acolo), <b>planificat</b> (există doar nota de design). Nimic de aici nu este o promisiune; este coada de lucru.
+element
+dovezi prezente în arbore
+P1 — schemă de rafinare a planului (stil HTN)
+lipsă <code>schemas/w.s2a.constraint.schema.sop</code><br>prezent <code>.tasks/agy-plan-refinement.md</code>
+P2 — instrumente de cerere (corectare / rescriere / schiță / extragere)
+prezent <code>knowledge/knowledge/requests/</code><br>prezent <code>schemas/w.s2a.requests.schema.sop</code>
+P3 — seturi de date de cerere
+prezent <code>tools/fetch-request-datasets.mjs</code><br>prezent <code>knowledge/knowledge/requests/</code>
+M3 — saliență semantică + preîncărcare (setul de lucru al atenției)
+prezent <code>src/vsa/index.mjs</code><br>prezent <code>tools/build-vsa-index.py</code>
+M4 — metrici integrate în raportul de evaluare
+prezent <code>eval/metrics/fluency.mjs</code><br>prezent <code>eval/metrics/coherence.mjs</code><br>prezent <code>eval/run-eval.mjs</code>
+M5 — buclă de extragere de reguli/preferințe
+prezent <code>.tasks/agy-no-llm-metrics.md</code>
+Faza B — migrări de strategie
+prezent <code>knowledge/rules/guided-synthesis/rules.sop</code><br>prezent <code>knowledge/rules/episodic-qud/rules.sop</code><br>prezent <code>worlds/ops.sop</code>
+pack:kb — artefact de cunoaștere sqlite preconstruit
+lipsă <code>tools/pack-sqlite.mjs</code><br>prezent <code>src/storage/sqlite-store.mjs</code>
+Setul de lucru al atenției (preîncărcare)
+prezent <code>.tasks/deepseek-pack-kb.md</code>
+Recoltă de teste
+prezent <code>test/</code>
+O schemă pentru planuri intermediare de nivel înalt, rafinate pas cu pas până când fiecare pas este executabil, cu constrângeri/preferințe globale pe care cererea curentă le poate suprascrie. Astăzi `plan.goal` / `plan.step` / `plan.rewrite` și bucla tabelului de decizie exprimă deja rafinarea planului; ceea ce lipsește este stratul declarativ de constrângeri (wire-uri `constraint.policy`) și schema care îl validează. Design: `docs/design/plan-refinement-agy.md` (încă nu în acest arbore) și `.tasks/agy-plan-refinement.md`.
+Intenții de verb de cerere și instrumentele simbolice din spatele lor: corectare bazată pe reguli, rescriere pe șablon, extragere și schițare, fiecare cu un contract `op.decl`. Jumătatea de DATE a aterizat deja: `knowledge/knowledge/requests/` conține 2134 wire-uri `k.request.example` (summarize, rewrite, extract, outline, qa_context) și schema de cerere există. Instrumentele și intențiile lor sunt pasul următor.
+Un eșantion mic, verificat din punct de vedere al licenței, din sarcinile `allenai/natural-instructions` pentru fiecare tip de cerere, adus de `tools/fetch-request-datasets.mjs` (manifestul `.cache/datasets/natural-instructions/` listează exact ce sarcini au fost trase). Calea de import refolosește `import-chat-knowledge.mjs` cu aceleași reguli de sărire și convenții de antet ca la Dolly/TruthfulQA.
+Adaugă saliență semantică (nu doar lexicală) în regăsire: vectori VSA per wire/entitate construiți offline, un index cosinus top-k și o regulă de saliență pe partea de regăsire care combină potrivirile de tokeni cu similaritatea. Substratul VSA există (`src/vsa/`, `tools/build-vsa-index.py`, folosit de metrica de coerență); conectarea lui în catalog și într-o preîncărcare deterministă a setului de lucru per turn este încă deschisă. Schiță de design: `.tasks/agy-no-llm-metrics.md`, `.tasks/deepseek-pack-kb.md` partea 3.
+Arată scorurile de fluență și coerență lângă totalurile automate — per turn verificat în `response.md`, agregate per caz/strategie în `last-run.md` și în `/eval` chiar și când nu a rulat niciun judecător LLM. Scorarii și wire-urile lor de politică există; `eval/run-eval.mjs` nu le apelează încă.
+Analizează seturile de date, propune wire-uri de reguli/preferințe (candidați agent.pref, discourse.constraint, intent.pattern), validează-le automat cu metricile și cu cazurile de evaluare și promovează doar ce trece — fără LLM în buclă. Întrebări de design în `.tasks/agy-no-llm-metrics.md`.
+Termină migrarea la un singur instrument de răspuns: externalizează fișierele de reguli guided-synthesis și episodic-qud (ambele sunt azi simple substituenți cu comentarii), apoi șterge aliasul din Faza A `discourse.compose_and_realize`. Op-ul `chat.reply` și verificarea de paritate a op.decl sunt deja în loc.
+Compilează întregul arbore de cunoaștere într-un singur fișier sqlite pre-indexat pentru pornirea instantanee a demo-ului, cu o verificare de prospețime față de mtime-urile fișierelor `.sop` primare și o cădere pe calea leneșă când pachetul este învechit. `.sop` rămâne forma primară auditabilă; pachetul este un artefact de build ignorat de git. Specificație: `.tasks/deepseek-pack-kb.md`.
+Critica proprietarului la adresa încărcării pur leneșe, consemnată onest: încărcarea reactivă cuvânt cu cuvânt este superficială (eșuează la parafrază, la întrebări cu mai mulți pași și la contextul tematic). Direcția este un set activ mărginit și determinist per turn, construit ÎNAINTE ca strategia să ruleze: focus/teme de sesiune, ținte de intenție din `turn.intent`, extindere de graf la un hop din entitățile active, FTS ca soluție de rezervă pentru parafrază.
+Continuă să transformi defectele găsite în teste de regresie (`test/*.test.mjs`): tipurile oracol, garanția de citare, stratul de intenție, instrumentul de chat, infra de evaluare, metricile și exportul SKW au toate câte unul.
+Documentele de design
+document
+în acest arbore?
+Documentele de design sunt scrise de alți lucrători din acest repo. Această pagină pretinde doar ce conține efectiv arborele la momentul generării; regenerează când apar.
+wiki-ul sop-to-action
+Fiecare concept, schemă, tip de wire, strategie, colecție de reguli și instrument — generat din repository.
+Hubul wiki
+ce este aceasta, statistici în timp real
+Concepte & faze
+cum călătorește un turn
+Scheme & tipuri de wire
+fiecare slot, fiecare enum
+Arborele de cunoaștere
+shard-uri, numărători, export SKW
+Preferințe
+straturile agent.pref
+Toate strategiile
+5 motoare, ce diferă
+-
+pipeline + reguli
+-
+-
+-
+-
+Instrumente & op-uri
+registrul de op + CLI
+Taxonomia intențiilor
+modele + fraze cue
+Discurs & stil
+mișcări, constrângeri
+Evaluare
+cazuri, verificări automate, metrici
+Clase de defecțiune
+defect → mecanism
+Foaie de parcurs
+muncă planificată, onest
+hubul wiki
+Cum călătorește un mesaj: CLI → spell bridge → soplang-nlu → Circuit → bind → interpret → plan → solve → replan → compose → chat.reply → host commit.
+Fiecare fișier de schemă, fiecare tip de wire și fiecare cheie de slot al schemelor închise SOP Lang, cu toate valorile de enum și toate limitele.
+Cele cinci motoare interschimbabile și colecția de reguli de care este condus fiecare.
+Strategia: decision-table
+Tabele de decizie recursive cu wildcard peste caracteristicile blackboard-ului — motorul care parcurge bind → interpret → plan → solve → replan → compose.
+Strategia: beam-kernel
+Activare de graf în două etape, coborâre beam SSA peste ramuri declarative, verificarea constrângerilor și selecție stratificată a preferințelor.
+Strategia: horn-regression
+Închidere Horn pozitivă verificată de un verificator de dovezi independent, plus regresie de scop peste obligațiile comunicative.
+Strategia: guided-synthesis
+Strategia combinată: QUD/utilitate mai întâi, activare de graf + închidere Horn verificată prin dovezi, sinteză de candidați pe mai multe ramuri.
+Strategia: episodic-qud
+Învățare în sesiune de fapte și reguli, înțelegerea lecturii de paragrafe și stare explicită Question-Under-Discussion.
+Registrul de 31 de op-uri pe faze, plus suprafața gazdă: comenzi slash, flaguri, scripturi npm și scripturi de instrumente.
+Fiecare intent.pattern (40) și fiecare frază cue (332) care îl declanșează.
+Fiecare discourse.pattern (41) și fiecare discourse.constraint (16) care modelează un răspuns.
+Unde trăiește fiecare buton de stil, ce înseamnă și în ce ordine câștigă straturile.
+Cele 78 de shard-uri `.sop`, numărătorile lor, anteturile lor, încărcarea leneșă și exportul SKW.
+Cazuri de chat bazate pe fișiere, cu verificări automate stricte fără LLM, un judecător opțional, o evaluare structurală de intenție și două metrici fără LLM.
+Ce a mers greșit în transcripturile reale și ce mecanism aterizat adresează fiecare clasă — verificat în fișiere.
+Lista onestă de viitor, cu statusul fiecărui artefact verificat la momentul buildului.
+Corectează payload-ul turnului prin pipeline-ul de reguli din date (ortografie -> gramatică -> stil)
+Etapa 1 de corectură: spațiere, greșeli frecvente de tastare și pronumele „i”
+Etapa 2 de corectură: acordul articolului și perechi de omofone/expresii
+Etapa 3 de corectură: majuscula de la începutul propoziției și punctuația finală
+Rezumat extractiv al payload-ului turnului (ordonat după saliență, cu ordinea din sursă păstrată)
+Rescriere a registrului payload-ului turnului, pe bază de șabloane
+Structurează payload-ul turnului în linii numerotate sau cu marcatori, păstrând aspectul
+Păstrează propozițiile din payload care aduc dovezi pentru tipul de extragere cerut
+Alias al lui text.extract pentru regula de rafinare care îl numește
+cărei faze a turnului îi aparține (`bind`, `interpret`, `plan`, `solve`, `replan`, `compose`, `realize`)
+op-uri din registru fără un `op.decl`
+nume `op.decl` fără op în registru
+Valori implicite din cod: `--strategy guided-synthesis`, `--storage sqlite` (CLI-ul), `--spell hybrid`, `--nlu spacy`, `--seed 101`.

@@ -10,17 +10,21 @@
 <header class="topbar">
   <button id="navtoggle" aria-label="Open navigation" aria-controls="sidebar">&#9776;</button>
   <span class="crumb">Preferences</span>
+  <span class="lang" aria-label="Language"><span class="on">EN</span><a href="ro/preferences.html" data-lang="ro">RO</a></span>
 </header>
 <div id="backdrop"></div>
 <div class="layout">
   <aside id="sidebar">
     <div class="brand">sop-to-action wiki <small>generated from the repo data</small></div>
     <nav><div class="group">Overview</div><a class="item" href="index.html">Wiki hub<small>what this is, live stats</small></a><a class="item" href="pipeline.html">Concepts &amp; phases<small>how one turn travels</small></a><div class="group">Data &amp; schemas</div><a class="item" href="schemas.html">Schemas &amp; wire types<small>every slot, every enum</small></a><a class="item" href="knowledge.html">Knowledge tree<small>shards, counts, SKW export</small></a><a class="item active" href="preferences.html">Preferences<small>agent.pref layers</small></a><div class="group">Strategies</div><a class="item" href="strategies.html">All strategies<small>5 engines, what differs</small></a><a class="item" href="strategy-decision-table.html">decision-table<small>pipeline + rules</small></a><a class="item" href="strategy-beam-kernel.html">beam-kernel<small>pipeline + rules</small></a><a class="item" href="strategy-horn-regression.html">horn-regression<small>pipeline + rules</small></a><a class="item" href="strategy-guided-synthesis.html">guided-synthesis<small>pipeline + rules</small></a><a class="item" href="strategy-episodic-qud.html">episodic-qud<small>pipeline + rules</small></a><div class="group">Interfaces</div><a class="item" href="tools.html">Tools &amp; ops<small>op registry + CLI</small></a><a class="item" href="intents.html">Intent taxonomy<small>patterns + cue phrases</small></a><a class="item" href="discourse.html">Discourse &amp; style<small>moves, constraints</small></a><div class="group">Quality</div><a class="item" href="eval.html">Evaluation<small>cases, auto-checks, metrics</small></a><a class="item" href="quality.html">Failure classes<small>defect → mechanism</small></a><a class="item" href="roadmap.html">Roadmap<small>planned work, honestly</small></a></nav>
+    <div class="docsback"><a href="../index.html">All documentation</a></div>
+    <div class="langrow"><span class="lang" aria-label="Language"><span class="on">EN</span><a href="ro/preferences.html" data-lang="ro">RO</a></span></div>
   </aside>
   <main>
     <article>
       <h1>Preferences</h1>
       <p class="lead">Where every style knob lives, what it means, and in which order the layers win.</p>
+      
 <h2>Three layers, one object</h2>
 <p>Every op receives the same <code>ctx.prefs</code> — an <code>EffectivePrefs</code> instance built per turn. It answers <code>get</code>/<code>getAll</code>/<code>getBool</code>/<code>getNumber</code>/<code>all</code> with session values first and the global store second, and never needs to know which layer a value came from.</p>
 <div class="tw"><table><thead><tr><th>layer</th><th>where it lives</th><th>how it is written</th></tr></thead><tbody><tr><td>request</td><td>the current turn / the API call</td><td><b>not implemented</b> — <code>effectivePrefs(globalStore, session)</code> merges only two layers today; a per-request override is on the <a href="roadmap.html">roadmap</a></td></tr><tr><td>session</td><td><code>session.prefs</code> (in memory)</td><td>written by <code>applyStatePrefIntents</code> from <code>state_pref</code> intents after every turn — e.g. "keep it short" sets <code>max_sentences=2</code></td></tr><tr><td>global</td><td><code>knowledge/preferences/*.sop</code> (<code>agent.pref</code> wires)</td><td>loaded and strictly validated by <code>PreferenceStore</code> at synthesizer construction; exposed as <code>catalog.prefs</code></td></tr><tr><td>defaults</td><td>the code (<code>resolveReplyStyle</code>, per-op fallbacks)</td><td>used when no layer defines the key</td></tr></tbody></table></div>
@@ -45,10 +49,7 @@
 <p><code>applyStatePrefIntents</code> (host side) copies <code>arg.pref</code>/<code>arg.val</code> into <code>session.prefs</code> for the rest of the session; the <code>chat.reply</code> op itself stays pure and never writes session state.</p>
 <p class="src">source: <code>knowledge/rules/intent/patterns.sop</code>, <code>src/knowledge/preferences.mjs</code></p>
       <footer>
-        Generated at 2026-12-01T14:09:37.338Z — run <code>npm run wiki:build</code> (or <code>node tools/build-wiki.mjs</code>) to refresh.
-        Every table on this page is read from the repository at build time; regenerate after changing
-        <code>schemas/</code>, <code>worlds/</code>, <code>knowledge/</code> or <code>eval/</code>.
-        Back to the <a href="index.html">wiki hub</a>.
+        Generated at 2026-12-01T15:02:53.040Z — run <code>npm run wiki:build</code> (or <code>node tools/build-wiki.mjs</code>) to refresh. Every table on this page is read from the repository at build time; regenerate after changing <code>schemas/</code>, <code>worlds/</code>, <code>knowledge/</code> or <code>eval/</code>. Back to the <a href="index.html">wiki hub</a>.
       </footer>
     </article>
   </main>
@@ -64,6 +65,16 @@
   };
   if (b) b.addEventListener('click', function () { toggle(!s.classList.contains('open')); });
   if (k) k.addEventListener('click', function () { toggle(false); });
+})();
+</script>
+<script>
+(function () {
+  var links = document.querySelectorAll('.lang a[data-lang]');
+  for (var i = 0; i < links.length; i++) {
+    links[i].addEventListener('click', function () {
+      try { localStorage.setItem('docs-lang', this.getAttribute('data-lang')); } catch (e) {}
+    });
+  }
 })();
 </script>
 </body>
