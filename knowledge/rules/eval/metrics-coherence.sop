@@ -1,0 +1,47 @@
+# Coherence / weirdness policy as DATA (schema: schemas/w.s2a.eval-metrics.schema.sop).
+#
+# Read by eval/metrics/coherence.mjs; no threshold in the scorer, only here. The metric answers
+# one question: does the reply's semantic content touch the turn's context (user words, intent
+# targets, QUD topic, the intent frame, the retrieved knowledge text)? A reply can be perfectly
+# fluent and still be "weird" because it talks about something else.
+#
+# Derived from the failure classes in docs/quality/failure-analysis-2026-12-01.md:
+#   D1 (keyword retrieval wins over semantics)  -> low cos / high intrusion on a myth shard
+#   D9 (dataset voice leakage)                  -> the dataset_voice cue penalty below
+
+# --- the coherence metric policy --------------------------------------------
+# alien_cos   cos below which the reply is 'alien' to the context (score 0)
+# coh_full_cos  cos at which the reply is fully coherent (score 10); linear in between
+# weird_coh_max normalized coherence below which a turn is flagged WEIRD
+#               (0.40 == 4.0 on the 0..10 scale)
+# intrusion_cap / intrusion_floor
+#             a reply content token 'intrudes' when its own cosine against the context vector is
+#             below intrusion_floor (or when the token is not in the corpus at all); INTRUSION is
+#             flagged when the share of intruding tokens exceeds intrusion_cap
+# short_reply_floor / short_reply_min_coh / short_reply_intrusion_scale
+#             replies with at most short_reply_floor content tokens are honest one-liners
+#             ("No.", "2 — Mars has 2 moons."): their coherence is lifted to short_reply_min_coh
+#             and their intrusion share is damped, so brevity is never punished
+# w_*         superposition weights of the five context sources
+# source_token_cap
+#             the first N content tokens of each context source are used (bounded work, keeps a
+#             long retrieved paragraph from drowning out the user's own words)
+@coh.policy eval.metric_policy name=coherence kind=coherence weight=0.5 param.alien_cos=0.18 param.coh_full_cos=0.62 param.weird_coh_max=0.40 param.intrusion_cap=0.55 param.intrusion_floor=0.10 param.short_reply_floor=8 param.short_reply_min_coh=8.0 param.short_reply_intrusion_scale=0.5 param.w_user=1.0 param.w_targets=1.5 param.w_qud=1.0 param.w_frame=0.8 param.w_findings=0.8 param.source_token_cap=40 param.coh_decimals=1
+
+# --- intent frames: what a reply to that q_kind typically relates to ---------
+# Definition questions must be satisfied by definition vocabulary, not by a myth shard that
+# happens to contain the head noun (failure classes D1, turns 2/3 of the transcript).
+@coh.frame.ask_def eval.intent_frame q_kind=ask_def frame=definition frame=means frame=defined frame=describe frame=class frame=category frame=kind frame=type frame=example frame=instance frame=function frame=used frame=gloss frame=sense frame=word frame=refers
+
+@coh.frame.ask_prop eval.intent_frame q_kind=ask_prop frame=fact frame=reason frame=because frame=cause frame=effect frame=usually frame=generally frame=known frame=evidence frame=true frame=false
+
+@coh.frame.yes_no eval.intent_frame q_kind=yes_no frame=yes frame=no frame=possible frame=impossible frame=able frame=unable frame=correct frame=wrong frame=indeed frame=actually
+
+@coh.frame.ask_how eval.intent_frame q_kind=ask_how frame=steps frame=process frame=first frame=next frame=then frame=finally frame=method frame=instructions
+
+@coh.frame.verify_prop eval.intent_frame q_kind=verify_prop frame=claim frame=evidence frame=proof frame=correct frame=myth frame=misconception frame=believe frame=actually frame=false
+
+# --- dataset-voice penalty cues (failure class D9) --------------------------
+# First-person human text emitted as the agent's own voice: "my son's favorite game",
+# "we often walk", "I can walk to the park". A cue hit sets the VOICE flag.
+@coh.penalty.dataset_voice eval.penalty name=dataset_voice kind=voice weight=1.0 scope=turn cue="my son" cue="my daughter" cue="my kids" cue="my husband" cue="my wife" cue="my mother" cue="my father" cue="my family" cue="in my family" cue="we often" cue="we usually" cue="i can walk" cue="my favorite game" cue="i remember when" cue="back in my day" cue="when i was a kid"

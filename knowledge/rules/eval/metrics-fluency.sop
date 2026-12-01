@@ -1,0 +1,39 @@
+# Fluency metric policy (DATA — schema: schemas/w.s2a.eval-metrics.schema.sop).
+#
+# Read by eval/metrics/fluency.mjs (`loadFluencyPolicy`, SchemaValidator-strict). NO threshold in
+# this file may be duplicated in JS: the scorer has no fallback constants of its own besides
+# "null when absent". Calibrated against build/fluency-lm.sqlite (mkn3-v1, 25k vocab, 73k
+# sentences, held-out ppl ~192) over a 12-sentence natural set vs a 10-sentence word-salad set:
+# natural replies land at ~8.0 flu, word-salad at ~5.0, and short honest answers are floored at 8.
+#
+# eval.fluency_policy
+#   name / order / vocab_size  identity of the LM this policy was calibrated against (sanity
+#                              check against lm_meta.model / order / vocab_cap)
+#   param.*                    mapping constants. The perplexity anchors are RATIOS of the LM's own
+#                              corpus self-perplexity (`lm_meta.train_ppl`), so retraining the LM
+#                              rescales them automatically; an absolute ppl_ok/ppl_high/
+#                              short_ppl_max wins instead if a policy ever needs one.
+#     ppl_ok_ratio    perplexity (x train_ppl) that maps to a perfect 10
+#     ppl_scale       flu points lost per e-fold of perplexity above the anchor
+#     ppl_high_ratio  perplexity (x train_ppl) above which HIGH-PPL is flagged
+#     short_cutoff    replies with <= this many tokens use the short-reply dialogue LM
+#     short_floor     minimum flu for a short reply that is not surprising (an honest "No.")
+#     short_ppl_max_ratio  surprising-short threshold: above it the short floor is withheld
+#     len_z_max       length z-score above which OVER-LEN is flagged
+#     len_penalty     flu points lost per z-score unit above len_z_max
+#     rare_fold_count token types with fewer corpus occurrences are scored as <unk>: a single
+#                     rare proper noun must not decide a sentence's fluency
+#
+# eval.penalty (fluency-specific only; dataset-voice cues belong to the coherence worker)
+#   repeated_clause  the same 5-token n-gram appearing twice in one reply (REPEAT)
+#   double_space     a double space inside the reply (HYGIENE)
+#   odd_punctuation  doubled punctuation "!!" / "??" / ",," / ";;" (HYGIENE)
+
+@fpol.mkn3 eval.fluency_policy name=mkn3-v1 order=3 vocab_size=25000
+  param.ppl_ok_ratio=3.5 param.ppl_scale=3.6 param.ppl_high_ratio=10
+  param.short_cutoff=6 param.short_floor=8.0 param.short_ppl_max_ratio=20
+  param.len_z_max=2.5 param.len_penalty=0.4 param.rare_fold_count=50
+
+@pen.flu.repeated_clause eval.penalty name=repeated_clause kind=structure weight=1.2 window=5
+@pen.flu.double_space eval.penalty name=double_space kind=surface weight=0.6 cue="  "
+@pen.flu.odd_punctuation eval.penalty name=odd_punctuation kind=surface weight=0.4 cue="!!" cue="??" cue=",," cue=";;"

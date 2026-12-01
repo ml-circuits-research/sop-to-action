@@ -1,0 +1,10 @@
+# TINY VSA fixture corpus — conversational answer/question vocabulary (no first-person human voice:
+# that is what the VOICE cue penalty of knowledge/rules/eval/metrics-coherence.sop detects).
+
+@fx.dlg.question core.word name=question gloss="A question asks about a topic; the answer usually repeats the topic or a word of the question."
+@fx.dlg.answer core.word name=answer text="An answer should be short, correct and about the question that the person asked; an answer that is about another topic is incoherent."
+@fx.dlg.person core.word name=person gloss="A person is a human being; a person sees, hears, believes and remembers things."
+@fx.dlg.common core.word name=common text="A common belief is a belief that many people share; a common misconception is a belief that is usual but false."
+@fx.dlg.misconception core.word name=misconception gloss="A misconception is a belief that is false; a misconception is not evidence about the world."
+@fx.dlg.happens core.word name=happens text="To say what happens is to describe an event in time; the answer describes what happens when the event occurs."
+@fx.dlg.claim.myth core.word name=myth gloss="A myth is a traditional story or a false belief; a myth is not a proof and not a measurement."
