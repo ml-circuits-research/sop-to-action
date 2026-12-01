@@ -744,8 +744,13 @@ export async function runEval({
   log(`[eval] wrote ${pretty(lastRunMdPath)}`);
 
   const tasksDir = join(evalDir, 'judge', 'tasks');
-  rmSync(tasksDir, { recursive: true, force: true }); // clear stale tasks first
   mkdirSync(tasksDir, { recursive: true });
+  // Wipe only the task files this run will regenerate (case.strategy per nlu), so a
+  // single-strategy run never deletes other strategies' judge tasks.
+  const regenerated = new Set(cases.flatMap(cs => strategyList.map(s => `${cs.name}.${s}.md`)));
+  for (const f of existsSync(tasksDir) ? readdirSync(tasksDir) : []) {
+    if (f.endsWith('.md') && regenerated.has(f)) rmSync(join(tasksDir, f), { force: true });
+  }
   let taskCount = 0;
   for (const nluName of run.nlu) {
     for (const cs of cases) {

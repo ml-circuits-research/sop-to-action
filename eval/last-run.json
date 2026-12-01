@@ -1,5 +1,5 @@
 {
-  "runAt": "2026-12-01T14:34:13.452Z",
+  "runAt": "2026-12-01T15:46:34.118Z",
   "seed": 101,
   "nlu": [
     "spacy"
@@ -102,9 +102,9 @@
               }
             ]
           },
-          "naturalness": null,
-          "correctness": null,
-          "judgeNote": ""
+          "naturalness": 5,
+          "correctness": 7,
+          "judgeNote": "Turns 3-4 are clean and answer-first, but turn 1 is a stock acknowledgement and turn 2 answers \"I also like penguins\" with an unrelated fact dump plus the same verbatim \"Want to stay with X or switch to something else?\" closer, and its grammar is off (\"penguin eats\")."
         }
       }
     }

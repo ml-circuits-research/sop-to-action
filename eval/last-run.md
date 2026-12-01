@@ -1,16 +1,16 @@
 # Eval last run
 
-Run: 2026-12-01T14:34:13.452Z | seed 101 | nlu: spacy | strategies: decision-table | cases: smoke
+Run: 2026-12-01T15:46:34.118Z | seed 101 | nlu: spacy | strategies: decision-table | cases: smoke
 
 ## Results — nlu: spacy
 
 | Case | decision-table |
 | --- | --- |
-| smoke | auto 2/2 · nat* 7.6 (f6.8 · c8.5 · weird 0/4) · nat — · corr — |
+| smoke | auto 2/2 · nat* 7.6 (f6.8 · c8.5 · weird 0/4) · nat 5 · corr 7 |
 
 Per-strategy averages (nlu: spacy):
 
-- decision-table: naturalness — · correctness — (0/1 judged) · nat* 7.6 (flu 6.8 · coh 8.5 · rep 0% · weird 0/4)
+- decision-table: naturalness 5 · correctness 7 (1/1 judged) · nat* 7.6 (flu 6.8 · coh 8.5 · rep 0% · weird 0/4)
 
 ## Legend
 

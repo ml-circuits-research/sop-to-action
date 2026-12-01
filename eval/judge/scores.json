@@ -1,0 +1,9 @@
+{
+  "smoke": {
+    "decision-table": {
+      "naturalness": 5,
+      "correctness": 7,
+      "note": "Turns 3-4 are clean and answer-first, but turn 1 is a stock acknowledgement and turn 2 answers \"I also like penguins\" with an unrelated fact dump plus the same verbatim \"Want to stay with X or switch to something else?\" closer, and its grammar is off (\"penguin eats\")."
+    }
+  }
+}
