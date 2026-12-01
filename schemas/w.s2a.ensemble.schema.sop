@@ -1,0 +1,54 @@
+# Closed SOP Lang v1.1 schema for the ensemble strategy's DATA (local to sop-to-action).
+#
+# The ensemble strategy composes no text and holds no member list in JavaScript: `ensemble.member`
+# wires (knowledge/rules/ensemble/members.sop) say WHICH strategies run and in which priority
+# order, and `ensemble.policy` wires (knowledge/rules/ensemble/policy.sop) say how the candidate
+# replies are scored, how a strict turn is recognised and how ties break.
+#
+# RECURSION GUARD: `strategy` is an enum of the five member strategies. `ensemble` is not in it, so
+# a `members.sop` that tried to run the ensemble inside itself is rejected by the schema
+# (`kind: domain`) instead of looping at run time.
+#
+# Both types are CLOSED: every knob the strategy reads is declared here, so a typo in a policy key
+# surfaces as a validation violation rather than as a silent JavaScript default.
+@w.s2a.ensemble core.module name=w.s2a.ensemble version=1 exports=ensemble.member exports=ensemble.policy
+
+# --- ensemble.member --------------------------------------------------------
+# strategy  the member strategy this wire enrols (the wire's identity; the five engines only)
+# priority  higher wins when two candidates are otherwise equal (the declarative tie-break)
+# enabled   false keeps a member documented but out of the run (default true)
+# note      free-form note for the supervisor, never read by the picker
+@ensemble.member core.type of=ensemble.member closed=true
+@em.strategy core.slot of=ensemble.member key=strategy id=true required=true present=true kind=atom enum=decision-table enum=beam-kernel enum=horn-regression enum=guided-synthesis enum=episodic-qud
+@em.priority core.slot of=ensemble.member key=priority kind=integer min=0 max=1000 default=50
+@em.enabled core.slot of=ensemble.member key=enabled kind=boolean default=true
+@em.note core.slot of=ensemble.member key=note kind=string
+
+# --- ensemble.policy --------------------------------------------------------
+# One wire per selection rule. `kind` is the policy FAMILY (closed vocabulary); every threshold,
+# weight, bonus and reason code the strategy applies comes from `param.*` of that same wire.
+# Precedence (fixed in the strategy, configured here): strict, short, scoring, priority, tie_break.
+#
+#   kind=scoring    the composite score: param.weight.<metric> and param.penalty.<flag>
+#   kind=strict     active on a "final answer" turn (when.cue): a candidate COMPLIES when it says
+#                   at most param.max_sentences sentences and its FIRST sentence has at most
+#                   param.max_first_words words; compliant candidates get param.reward, the others
+#                   param.penalty
+#   kind=short      active on an "answer short" turn (when.cue): a candidate COMPLIES when it stays
+#                   within param.max_sentences / param.max_words; every candidate is additionally
+#                   scaled by param.word_weight * word_count (the shortest compliant one wins)
+#   kind=priority   the last-resort criterion: the `ensemble.member` priority order
+#   kind=tie_break  the seeded last resort, so an exact tie is still deterministic per seed
+#
+# name      the wire's identity (also the label the strategy reports in its trace)
+# kind      which selection rule this wire configures
+# when.cue  cue VALUES (bound `lex.cue` value, e.g. the final-answer cue) that activate the rule;
+#           no when.cue = always active
+# reason    the short reason code the picker reports when THIS rule decided the winner
+# param.*   every knob of the rule, numeric or string (prefix-many, so a new knob is data only)
+@ensemble.policy core.type of=ensemble.policy closed=true
+@epl.name core.slot of=ensemble.policy key=name id=true required=true present=true kind=atom
+@epl.kind core.slot of=ensemble.policy key=kind required=true present=true kind=atom enum=scoring enum=strict enum=short enum=priority enum=tie_break
+@epl.when.cue core.slot of=ensemble.policy key=when.cue many=true kind=atom
+@epl.reason core.slot of=ensemble.policy key=reason kind=atom
+@epl.param core.slot of=ensemble.policy key=param prefix=true many=true kind=number kind=string kind=atom

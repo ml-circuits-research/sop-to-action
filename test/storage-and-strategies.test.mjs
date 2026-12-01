@@ -222,7 +222,7 @@ test('Live setStrategy aliases, compareTurn, and demo-chat CLI strategy shortcut
     assert.equal(synth.setStrategy('3'), 'horn-regression');
     assert.equal(synth.setStrategy('episodic'), 'episodic-qud');
     const cmp = await synth.compareTurn('Who invented the printing press?', { sessionSnapshot: sess.getMemory() });
-    assert.equal(cmp.results.length, 5);
+    assert.equal(cmp.results.length, AVAILABLE_STRATEGIES.length);
     for (const r of cmp.results) {
       assert.equal(r.valid, true);
       assert.match(r.reply, /Gutenberg/i);
@@ -244,7 +244,7 @@ test('Live setStrategy aliases, compareTurn, and demo-chat CLI strategy shortcut
   assert.match(cliOut, /Strategy switched to: horn-regression/);
   assert.match(cliOut, /Strategy switched to: guided-synthesis/);
   assert.match(cliOut, /Strategy switched to: episodic-qud/);
-  assert.match(cliOut, /Compare 5 strategies on: "Who invented the printing press\?"/);
+  assert.match(cliOut, new RegExp(`Compare ${AVAILABLE_STRATEGIES.length} strategies on: "Who invented the printing press\\?"`));
 });
 
 test('Default synthesizer uses guided-synthesis and solves real-chat practical, mechanism, math, unit, and TruthfulQA prompts', async () => {

@@ -1,0 +1,24 @@
+<a href="strategy-ensemble.html">ensemble</a> — <span class="muted">rulează toate cinci, alege unul</span>
+<b>Selecția prin ensemble.</b> Strategia `ensemble` le rulează pe toate cinci pe o singură formalizare, scorează candidații cu metricile no-LLM și îl returnează pe cel mai bun, după o politică ce este date (`knowledge/rules/ensemble/`).
+<span class="muted">Rulează fiecare motor membru pe O SINGURĂ formalizare și returnează cel mai bun candidat: un selector, nu un planificator.</span>
+Strategia `ensemble` este un al șaselea tip de intrare, diferit: nu compune text și nu planifică nicio mutare. Formalizează turul o singură dată, rulează fiecare membru din `knowledge/rules/ensemble/members.sop` pe același circuit, scorează candidații cu metricile no-LLM și returnează învingătorul verbatim. Este strategia implicită a CLI-ului demo; cele cinci motoare rămân selectabile cu `--strategy <name>`. Vezi pagina strategy-ensemble pentru membri și politica lui.
+Fără planificare proprie: ramifică formalizarea unică pentru fiecare membru (5 membri, în ordinea `priority`) și scorează fiecare candidat
+wire-urile `ensemble.policy` active: conformitate strictă → concizie → naturalness compus (metricile eval) → prioritatea membrului → tie seeded
+Host-ul formalizează turul O SINGURĂ DATĂ (`soplang-nlu`) și predă circuitul strategiei — niciun membru nu re-parsează.
+Pentru fiecare `ensemble.member` activat, în ordinea `priority`: ramifică formalizarea, dă membrului propriul loc în sesiune și rulează `run(circuit, ctx)` al acelui motor.
+Candidatul este textul `chat.reply` al membrului însuși — ensemble-ul nu compune nimic.
+Scorează fiecare candidat cu metricile no-LLM din `eval/metrics/index.mjs` (fluență, coerență, weird, repeat) — exact numerele pe care le raportează evaluarea.
+Clasifică candidații după wire-urile `ensemble.policy` active: conformitate strictă, conformitate de concizie, naturalness compus, `priority` al membrului, tie seeded.
+Strategia nu ține nicio listă de membri. Adăugarea, dezactivarea sau reprioritizarea unui motor este o modificare a acestui fișier, iar schema (`schemas/w.s2a.ensemble.schema.sop`) îl validează la încărcare. Slotul `strategy` este un enum al celor cinci motoare care exclude deliberat `ensemble`, deci un wire de auto-apartenență este o violare de schemă, nu o buclă la rulare.
+ensemble.policy — politica de selecție, ca date
+CLI-ul demo raportează ce este ensemble-ul: câți candidați au rulat, care a câștigat, codul de motiv al wire-ului de politică ce a separat efectiv învingătorul de următorul clasat și timpul total al ensemble-ului. `/thinking` afișează fiecare candidat cu timpul și scorul compus propriu, cu `*` pe învingător.
+Rulează cele cinci motoare pe O SINGURĂ formalizare, scorează candidații cu metricile no-LLM și îl returnează pe cel mai bun după o politică ce trăiește în date.
+Strategie: ensemble
+ensemble.member — apartenența, ca date
+Linia 💭
+strategie membră
+activat
+notă
+activ când
+cod de motiv
+parametri

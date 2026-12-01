@@ -16,7 +16,7 @@ Date & scheme
 <a href="knowledge.html">Arborele de cunoaștere</a> — <span class="muted">shard-uri, numărători, export SKW</span>
 <a href="preferences.html">Preferințe</a> — <span class="muted">straturi agent.pref</span>
 Strategii
-<a href="strategies.html">Toate strategiile</a> — <span class="muted">5 motoare, ce diferă</span>
+<a href="strategies.html">Toate strategiile</a> — <span class="muted">5 motoare + selectorul ensemble</span>
 <a href="strategy-decision-table.html">decision-table</a> — <span class="muted">pipeline + reguli</span>
 <a href="strategy-beam-kernel.html">beam-kernel</a> — <span class="muted">pipeline + reguli</span>
 <a href="strategy-horn-regression.html">horn-regression</a> — <span class="muted">pipeline + reguli</span>

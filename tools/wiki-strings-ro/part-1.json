@@ -17,7 +17,7 @@
 "<a href=\"knowledge.html\">Knowledge tree</a> — <span class=\"muted\">shards, counts, SKW export</span>",
 "<a href=\"preferences.html\">Preferences</a> — <span class=\"muted\">agent.pref layers</span>",
 "Strategies",
-"<a href=\"strategies.html\">All strategies</a> — <span class=\"muted\">5 engines, what differs</span>",
+"<a href=\"strategies.html\">All strategies</a> — <span class=\"muted\">5 engines + the ensemble picker</span>",
 "<a href=\"strategy-decision-table.html\">decision-table</a> — <span class=\"muted\">pipeline + rules</span>",
 "<a href=\"strategy-beam-kernel.html\">beam-kernel</a> — <span class=\"muted\">pipeline + rules</span>",
 "<a href=\"strategy-horn-regression.html\">horn-regression</a> — <span class=\"muted\">pipeline + rules</span>",

@@ -39,7 +39,7 @@ Fiecare tip de wire declarat oriunde în `schemas/`, cu legătură către tabelu
 tip de wire
 fișier de schemă
 sloturi
-Cinci motoare, un singur pipeline
+Cinci motoare, un pipeline, un selector
 Toate cele cinci strategii împart același front end (puntea de spell, `soplang-nlu`, tabla neagră Circuit, `lex.bind`, `interpret.*`) și aceeași politică de răspuns; ceea ce diferă este modul în care raționează, planifică și selectează textul. Oricare dintre ele poate fi schimbată în timpul rulării fără a pierde memoria sesiunii (`setStrategy`, comanda CLI `/st`).
 strategie
 sursă

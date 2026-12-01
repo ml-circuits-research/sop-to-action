@@ -371,6 +371,21 @@ function loadHorn() {
   return { path: rel(path), rules: wires.filter((w) => w.type === 'horn.rule') };
 }
 
+/** The ensemble's DATA: knowledge/rules/ensemble/{members,policy}.sop. */
+function loadEnsemble() {
+  const readFile = (name) => {
+    const path = join(RULES_DIR, 'ensemble', `${name}.sop`);
+    if (!existsSync(path)) return { path: rel(path), exists: false, wires: [] };
+    return { path: rel(path), exists: true, wires: readSop(path) };
+  };
+  const members = readFile('members');
+  const policy = readFile('policy');
+  return {
+    members: { ...members, entries: members.wires.filter((w) => w.type === 'ensemble.member') },
+    policy: { ...policy, entries: policy.wires.filter((w) => w.type === 'ensemble.policy') },
+  };
+}
+
 /** A rule file that is currently a comment-only placeholder. */
 function loadPlaceholderRules(strategy) {
   const path = join(RULES_DIR, strategy, 'rules.sop');
@@ -876,7 +891,8 @@ function pageRegistry() {
     {
       group: 'Strategies',
       items: [
-        { file: 'strategies.html', title: 'All strategies', sub: '5 engines, what differs' },
+        { file: 'strategies.html', title: 'All strategies', sub: '5 engines + the ensemble picker' },
+        { file: 'strategy-ensemble.html', title: 'ensemble', sub: 'runs all five, picks one' },
         ...STRATEGIES.map((name) => ({
           file: `strategy-${name}.html`,
           title: name,
@@ -1018,6 +1034,7 @@ function pageIndex(ctx) {
       '<b>Closed schemas.</b> Every wire type and every slot key is declared in `schemas/*.sop` and validated strictly; a typo in the data fails loudly at startup, not silently at run time.',
       '<b>One op registry.</b> `src/rewriters/index.mjs` maps op names to functions; `knowledge/tools/ops.sop` declares each op as an `op.decl` wire, and startup parity fails if the two diverge.',
       '<b>Interchangeable strategies.</b> Five engines share the same ops, the same grounding path and the same reply policy; only the reasoning/planning differs.',
+      '<b>Ensemble selection.</b> The `ensemble` strategy runs all five on one formalization, scores the candidates with the no-LLM metrics and returns the best one, per a policy that is data (`knowledge/rules/ensemble/`).',
       '<b>Intent layer.</b> `turn.intent` wires are produced from data (`knowledge/rules/intent/patterns.sop`) — no phrase list in code.',
       '<b>Reply policy as data.</b> `knowledge/rules/discourse/constraints.sop` decides what a reply may contain (coherence, anti-repeat, social acknowledgements, fallbacks).',
       '<b>Measured, no LLM in the loop.</b> File-based eval cases with strict auto-checks, plus a fluency LM and a VSA coherence metric.',
@@ -1387,16 +1404,28 @@ function pageStrategies(ctx) {
     ];
   });
 
+  const ensembleRow = [
+    strategyLink('ensemble'),
+    c('src/strategies/ensemble.mjs'),
+    '<span class="muted">Runs every member engine on ONE formalization and returns the best candidate: a picker, not a planner.</span>',
+    esc(`${ctx.ensemble.members.entries.length} members / ${ctx.ensemble.policy.entries.length} policy wires`),
+  ];
+
   const body = [
-    h2('Five engines, one pipeline'),
-    p(`All five strategies share the same front end (spell bridge, ` + '`soplang-nlu`, the Circuit blackboard, `lex.bind`, '
+    h2('Five engines, one pipeline, one picker'),
+    p('All five strategies share the same front end (spell bridge, `soplang-nlu`, the Circuit blackboard, `lex.bind`, '
       + '`interpret.*`) and the same reply policy; what differs is how they reason, plan and select text. Any of them can be'
       + ' switched at run time without losing session memory (`setStrategy`, the CLI `/st` command).'),
-    table(['strategy', 'source', 'one-line self-description (from its class comment)', 'rule data'], rows),
+    table(['strategy', 'source', 'one-line self-description (from its class comment)', 'rule data'], [ensembleRow, ...rows]),
+    p('The `ensemble` strategy is a sixth, different kind of entry: it composes no text and plans no move.'
+      + ' It formalizes the turn once, runs every member of `knowledge/rules/ensemble/members.sop` on that same circuit, scores the'
+      + ' candidates with the no-LLM metrics and returns the winner verbatim. It is the demo CLI default; the five engines stay'
+      + ' selectable with `--strategy <name>`. See the strategy-ensemble page for its members and its policy.'),,
     src(['src/index.mjs', 'src/strategies/*.mjs', 'knowledge/rules/**']),
 
     h2('What is actually different'),
     table(['strategy', 'planning', 'selection', 'rule file'], [
+      [strategyLink('ensemble'), `No planning of its own: it forks the one formalization per member (${ctx.ensemble.members.entries.length} members, in \`priority\` order) and scores every candidate`, 'the active `ensemble.policy` wires: strict compliance → brevity → composite naturalness (eval metrics) → member priority → seeded tie', c(ctx.ensemble.policy.path)],
       [strategyLink('decision-table'), `Recursive wildcard decision table: ${ctx.dt.groups.length} groups / ${ctx.dt.rules.length} rules over the feature vector, max 14 waves`, 'group `policy` (`first_match` / `all_matches` / `weighted_random`) + rule `priority`', c('knowledge/rules/decision-table/tables.sop')],
       [strategyLink('beam-kernel'), 'Two-stage graph activation (`fanoutCap`) then SSA beam lowering over `beam.rule` branches', 'ConstraintVerifier invariants + stratified LexicographicSelector (`session > user > policy > default`)', c('knowledge/rules/beam-kernel/refinements.sop')],
       [strategyLink('horn-regression'), 'Positive Horn closure + Goal Regression over communicative obligations `G+` with forbidden invariants', 'proof-checked derivations only (`ENTAILED` / `DIRECT` / `UNKNOWN`)', c('knowledge/rules/horn-regression/rules.sop')],
@@ -1417,7 +1446,78 @@ function pageStrategies(ctx) {
   return {
     file: 'strategies.html',
     title: 'Strategies',
-    subtitle: 'The five interchangeable engines, and the rule collection each one is driven by.',
+    subtitle: 'The five interchangeable engines, the ensemble that runs them all, and the rule collection each one is driven by.',
+    body,
+  };
+}
+
+function pageEnsemble(ctx) {
+  const { members, policy } = ctx.ensemble;
+  const { doc, path } = strategyDoc('ensemble');
+  const paramRows = (wire) => Object.keys(wire.attrs || {})
+    .filter((key) => key.startsWith('param.'))
+    .sort()
+    .map((key) => [c(key.slice('param.'.length)), esc(attrValues(wire, key).join(' '))]);
+
+  const body = [
+    h2('What it is'),
+    doc ? ul(doc.lines.map((line) => esc(line))) : p('No class comment found.'),
+    src([path]),
+
+    h2('How a turn runs'),
+    ol([
+      'The host formalizes the turn ONCE (`soplang-nlu`) and hands the circuit to the strategy — no member re-parses.',
+      'For every enabled `ensemble.member`, in `priority` order: fork the formalization, give the member its own session seat, and run that engine\'s `run(circuit, ctx)`.',
+      'The candidate is the member\'s own `chat.reply` text — the ensemble composes nothing itself.',
+      'Score every candidate with the no-LLM metrics of `eval/metrics/index.mjs` (fluency, coherence, weird, repeat) — the same numbers the eval reports.',
+      'Rank the candidates by the active `ensemble.policy` wires: strict compliance, brevity compliance, composite naturalness, member `priority`, seeded tie.',
+      'Return the winner\'s circuit verbatim and make its session seat the live session; the losers\' learnings are discarded.',
+    ]),
+    src([path, 'src/strategies/common-reply.mjs', 'eval/metrics/index.mjs']),
+
+    h2('ensemble.member — the membership, as data'),
+    p('The strategy holds no member list. Adding, disabling or re-prioritising an engine is an edit of this file, and the schema'
+      + ' (`schemas/w.s2a.ensemble.schema.sop`) validates it on load. The `strategy` slot is an enum of the five engines that'
+      + ' deliberately excludes `ensemble`, so a self-membership wire is a schema violation instead of a run-time loop.'),
+    table(['wire id', 'member strategy', 'priority', 'enabled', 'note'],
+      members.entries.map((w) => [
+        c(w.id),
+        strategyLink(attrFirst(w, 'strategy')),
+        esc(attrFirst(w, 'priority')),
+        esc(yesNo(attrFirst(w, 'enabled'))),
+        `<span class="muted">${esc(attrFirst(w, 'note') || '')}</span>`,
+      ])),
+    src([members.path]),
+
+    h2('ensemble.policy — the selection policy, as data'),
+    p('One wire per rule family; `kind` is the closed vocabulary of the family and every threshold, weight, bonus and reason'
+      + ' code lives in that wire\'s `param.*` slots. `when.cue` names the bound cue values that activate the rule. The'
+      + ' precedence is fixed in the strategy in this order — compliance outranks naturalness, so a turn that constrains the'
+      + ' shape of the answer cannot be outvoted by a prettier padded reply.'),
+    table(['wire', 'kind', 'active when', 'reason code', 'parameters'],
+      policy.entries.map((w) => [
+        c(attrFirst(w, 'name')),
+        c(attrFirst(w, 'kind')),
+        attrValues(w, 'when.cue').length
+          ? codeList(attrValues(w, 'when.cue'))
+          : '<span class="muted">always</span>',
+        c(attrFirst(w, 'reason') || '—'),
+        paramRows(w).map(([key, value]) => `${key}=${value}`).join(' ') || '<span class="muted">—</span>',
+      ])),
+    src([policy.path]),
+
+    h2('The 💭 line'),
+    p('The demo CLI reports what the ensemble is: how many candidates ran, which one won, the reason code of the policy wire'
+      + ' that actually separated the winner from the runner-up, and the end-to-end ensemble time.'
+      + ' `/thinking` prints every candidate with its own time and composite score, with a `*` on the winner.'),
+    pre('💭 ... · members 5 · pick beam-kernel (strict) · 212ms'),
+    src(['demo-chat/cli.mjs']),
+  ].join('\n');
+
+  return {
+    file: 'strategy-ensemble.html',
+    title: 'Strategy: ensemble',
+    subtitle: 'Runs the five engines on ONE formalization, scores the candidates with the no-LLM metrics, and returns the best one per a policy that lives in data.',
     body,
   };
 }
@@ -2807,6 +2907,7 @@ export async function buildWiki({ outDir = OUT_DIR, alsoIndex = true } = {}) {
     dt: loadDecisionTable(),
     beam: loadBeam(),
     horn: loadHorn(),
+    ensemble: loadEnsemble(),
     placeholders: {
       'guided-synthesis': loadPlaceholderRules('guided-synthesis'),
       'episodic-qud': loadPlaceholderRules('episodic-qud'),
@@ -2841,6 +2942,7 @@ export async function buildWiki({ outDir = OUT_DIR, alsoIndex = true } = {}) {
     pagePipeline(ctx),
     pageSchemas(ctx),
     pageStrategies(ctx),
+    pageEnsemble(ctx),
     pageDecisionTable(ctx),
     pageBeamKernel(ctx),
     pageHornRegression(ctx),

@@ -137,7 +137,6 @@ shard-uri, numărători, export SKW
 Preferințe
 straturile agent.pref
 Toate strategiile
-5 motoare, ce diferă
 -
 pipeline + reguli
 -
@@ -159,7 +158,7 @@ muncă planificată, onest
 hubul wiki
 Cum călătorește un mesaj: CLI → spell bridge → soplang-nlu → Circuit → bind → interpret → plan → solve → replan → compose → chat.reply → host commit.
 Fiecare fișier de schemă, fiecare tip de wire și fiecare cheie de slot al schemelor închise SOP Lang, cu toate valorile de enum și toate limitele.
-Cele cinci motoare interschimbabile și colecția de reguli de care este condus fiecare.
+Cele cinci motoare interschimbabile, ensemble-ul care le rulează pe toate și colecția de reguli care conduce fiecare.
 Strategia: decision-table
 Tabele de decizie recursive cu wildcard peste caracteristicile blackboard-ului — motorul care parcurge bind → interpret → plan → solve → replan → compose.
 Strategia: beam-kernel

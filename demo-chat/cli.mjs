@@ -14,7 +14,7 @@ function parseArgs(argv) {
   const opts = {
     spell: 'hybrid',
     nlu: 'spacy',
-    strategy: 'guided-synthesis',
+    strategy: 'ensemble',
     storage: 'sqlite',
     seed: 101,
     trace: false,
@@ -25,7 +25,7 @@ function parseArgs(argv) {
     const a = argv[i];
     if (a === '--spell' || a === '-s') opts.spell = argv[++i] ?? 'hybrid';
     else if (a === '--nlu') opts.nlu = argv[++i] ?? 'spacy';
-    else if (a === '--strategy' || a === '--st') opts.strategy = argv[++i] ?? 'guided-synthesis';
+    else if (a === '--strategy' || a === '--st') opts.strategy = argv[++i] ?? 'ensemble';
     else if (a === '--storage') opts.storage = argv[++i] ?? 'memory';
     else if (a === '--seed') opts.seed = Number(argv[++i] ?? 101);
     else if (a === '--trace' || a === '-t') opts.trace = true;
@@ -43,9 +43,21 @@ function parseArgs(argv) {
   return opts;
 }
 
+const STRATEGY_SHORTCUT_LABEL = {
+  'ensemble': '/6 /ens',
+  'decision-table': '/1 /dt',
+  'beam-kernel': '/2 /beam',
+  'horn-regression': '/3 /horn',
+  'guided-synthesis': '/4 /guided',
+  'episodic-qud': '/5 /episodic',
+};
+
 function formatStrategyList(active) {
   return AVAILABLE_STRATEGIES
-    .map((name, i) => `  ${name === active ? '*' : ' '} ${i + 1}. ${name}`)
+    .map((name) => {
+      const label = STRATEGY_SHORTCUT_LABEL[name];
+      return `  ${name === active ? '*' : ' '} ${name}${label ? ` (${label})` : ''}`;
+    })
     .join('\n');
 }
 
@@ -53,9 +65,10 @@ function formatHelp(spellBridge) {
   return [
     'Comenzi CLI:',
     '  /help                     — afișează comenzile disponibile',
-    '  /st | /strategy [nume|1-5]— listează sau schimbă instant strategia (dt, beam, horn, guided, episodic)',
-    '  /dt /beam /horn /guided /episodic — scurtături directe (merg și /1 /2 /3 /4 /5, /qud)',
-    '  /compare [text]           — compară toate cele 5 strategii pe text (sau pe ultima ta replică)',
+    '  /st | /strategy [nume|1-6]— listează sau schimbă instant strategia (dt, beam, horn, guided, episodic, ensemble)',
+    '  /dt /beam /horn /guided /episodic /ens — scurtături directe (merg și /1 /2 /3 /4 /5 /6, /qud)',
+    '  /compare [text]           — compară toate cele 6 strategii pe text (sau pe ultima ta replică)',
+    '  ensemble (implicit)       — rulează toate cele 5 strategii pe aceeași formalizare și alege răspunsul cel mai bun după metricele no-LLM',
     `  /storage [memory|sqlite]  — afișează sau schimbă strategia de stocare (.sop pur)`,
     '  /nlu [spacy|rvss|brainvss|hmm-rules]— afișează sau schimbă parserul soplang-nlu',
     `  /spell [strategie]        — afișează/schimbă spellchecker (${spellBridge.availableStrategies().join(', ')})`,
@@ -139,7 +152,13 @@ function formatThinkingLine(turnRes, spellRes, schemaCheck) {
   parts.push(`src: ${shards.length ? shards.join(', ') : 'session'}`);
   if (!schemaCheck.ok) parts.push(`schema-err:${schemaCheck.violations.length}`);
   const synthMs = Math.max(0, turnRes.ms - (turnRes.nlu?.ms || 0)).toFixed(1);
-  parts.push(`${synthMs}ms`);
+  const ensemble = turnRes.meta?.ensemble;
+  if (ensemble?.pick) {
+    // The ensemble reports what it is: how many candidates ran, which one won and why.
+    parts.push(`members ${ensemble.members.length} · pick ${ensemble.pick.strategy} (${ensemble.pick.reason}) · ${ensemble.ms}ms`);
+  } else {
+    parts.push(`${synthMs}ms`);
+  }
 
   const line = `  💭 ${parts.join(' · ')}`;
   return output.isTTY ? `\x1b[90m${line}\x1b[0m` : line;
@@ -158,6 +177,15 @@ function printTrace(turnRes) {
   const rewrites = turnRes.circuit.byType('plan.rewrite');
   if (rewrites.length) {
     console.log(`Rewrites: ${rewrites.map((r) => `${attrFirst(r, 'reason')} -> +${attrFirst(r, 'new_cap')}`).join('; ')}`);
+  }
+  const ensemble = turnRes.meta?.ensemble;
+  if (ensemble) {
+    console.log(`Candidates (${ensemble.members.length}, ${ensemble.membersMs}ms + ${ensemble.scoreMs}ms scoring):`);
+    for (const candidate of ensemble.members) {
+      const mark = candidate.strategy === ensemble.pick?.strategy ? '*' : ' ';
+      console.log(`${mark} [${candidate.strategy}] ${candidate.ms}ms q=${candidate.quality == null ? '—' : Number(candidate.quality).toFixed(2)}`
+        + `${candidate.error ? ` error=${candidate.error}` : ''}: ${candidate.text}`);
+    }
   }
   const findings = turnRes.circuit.byType('solve.finding');
   console.log('Findings:');
@@ -199,6 +227,8 @@ const SHORTCUT_STRATEGIES = new Map([
   ['/3', 'horn-regression'],
   ['/4', 'guided-synthesis'],
   ['/5', 'episodic-qud'],
+  ['/6', 'ensemble'],
+  ['/ens', 'ensemble'],
 ]);
 
 async function handleLine(rawLine) {
@@ -414,7 +444,7 @@ try {
     const isInteractive = Boolean(input.isTTY);
     if (isInteractive) {
       console.log(`sop-to-action Demo Chat | strategy=${synth.strategy} | storage=${synth.storage} | spell=${spellBridge.getStrategy()} | nlu=${synth.nluEngine} | seed=${currentSeed}`);
-      console.log('Comenzi rapide strategie: /dt /beam /horn /guided | /st [1-4] | /compare [text] | /thinking | /help | /quit\n');
+      console.log('Comenzi rapide strategie: /ens /dt /beam /horn /guided | /st [1-6] | /compare [text] | /thinking | /help | /quit\n');
     }
     const rl = createInterface({ input, output, terminal: isInteractive });
     if (isInteractive) {

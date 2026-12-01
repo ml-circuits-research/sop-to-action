@@ -17,6 +17,7 @@ import { loadIntentPatterns } from './rewriters/intent.mjs';
 import { commitTurnToSession, loadDiscourseConstraints } from './rewriters/transforms.mjs';
 import { BeamKernelStrategy } from './strategies/beam-kernel.mjs';
 import { DecisionTableEngine } from './strategies/decision-table.mjs';
+import { EnsembleStrategy } from './strategies/ensemble.mjs';
 import { EpisodicQudStrategy } from './strategies/episodic-qud.mjs';
 import { GuidedSynthesisStrategy } from './strategies/guided-synthesis.mjs';
 import { HornRegressionStrategy } from './strategies/horn-regression.mjs';
@@ -28,7 +29,9 @@ const SCHEMA_FILE = (name) => fileURLToPath(new URL(`../schemas/${name}`, import
 export const OPS_FILE = KNOWLEDGE_FILE('tools/ops.sop');
 const SYNTAX_SCHEMA_FILE = fileURLToPath(new URL('../../soplang-nlu/schemas/syntax/schema.sop', import.meta.url));
 
-export const AVAILABLE_STRATEGIES = ['decision-table', 'beam-kernel', 'horn-regression', 'guided-synthesis', 'episodic-qud'];
+// `ensemble` is first because it is the demo CLI's default: it runs the five member engines on one
+// formalization and picks a winner with the policy in knowledge/rules/ensemble/policy.sop.
+export const AVAILABLE_STRATEGIES = ['ensemble', 'decision-table', 'beam-kernel', 'horn-regression', 'guided-synthesis', 'episodic-qud'];
 export const AVAILABLE_STORAGES = ['memory', 'sqlite'];
 
 /**
@@ -86,6 +89,9 @@ function loadIntentPatternsWithMined() {
 }
 
 const STRATEGY_ALIASES = new Map([
+  ['6', 'ensemble'],
+  ['ens', 'ensemble'],
+  ['ensemble', 'ensemble'],
   ['1', 'decision-table'],
   ['dt', 'decision-table'],
   ['decision', 'decision-table'],
@@ -115,7 +121,7 @@ export function resolveStrategyName(input) {
   const key = String(input ?? '').trim().toLowerCase();
   const canonical = STRATEGY_ALIASES.get(key);
   if (!canonical) {
-    throw new Error(`Unknown strategy "${input}". Choose one of: ${AVAILABLE_STRATEGIES.join(', ')} (or 1..5 / dt / beam / horn / guided / episodic)`);
+    throw new Error(`Unknown strategy "${input}". Choose one of: ${AVAILABLE_STRATEGIES.join(', ')} (or 1..6 / dt / beam / horn / guided / episodic / ensemble)`);
   }
   return canonical;
 }
@@ -167,7 +173,10 @@ export function assertOpDeclarations(opts = {}) {
   return result;
 }
 
-function createStrategyEngine(strategy) {
+function createStrategyEngine(strategy, { engineFor = null } = {}) {
+  // The ensemble is a composition, not a sixth planner: it receives the host's engine factory so it
+  // can run the members of knowledge/rules/ensemble/members.sop without a member list of its own.
+  if (strategy === 'ensemble') return new EnsembleStrategy({ engineFor });
   if (strategy === 'decision-table') return new DecisionTableEngine([RULE_FILE('decision-table/tables.sop')]);
   if (strategy === 'beam-kernel') return new BeamKernelStrategy();
   if (strategy === 'horn-regression') return new HornRegressionStrategy();
@@ -217,7 +226,7 @@ export async function createSynthesizer({
   let currentStrategy = resolveStrategyName(strategy);
   const engineCache = new Map();
   const getOrBuildEngine = (name) => {
-    if (!engineCache.has(name)) engineCache.set(name, createStrategyEngine(name));
+    if (!engineCache.has(name)) engineCache.set(name, createStrategyEngine(name, { engineFor: getOrBuildEngine }));
     return engineCache.get(name);
   };
 
@@ -245,6 +254,7 @@ export async function createSynthesizer({
     SCHEMA_FILE('w.s2a.intent.schema.sop'),
     SCHEMA_FILE('w.s2a.salience.schema.sop'),
     SCHEMA_FILE('w.s2a.discourse.schema.sop'),
+    SCHEMA_FILE('w.s2a.ensemble.schema.sop'),
     ...(existsSync(SYNTAX_SCHEMA_FILE) ? [SYNTAX_SCHEMA_FILE] : []),
   ].filter((p) => existsSync(p));
   const schemaValidator = new SchemaValidator(schemaFiles);

@@ -1,0 +1,20 @@
+# The ensemble's MEMBERS, as data (schema: schemas/w.s2a.ensemble.schema.sop).
+#
+# `src/strategies/ensemble.mjs` holds no member list: it reads this file, runs every enabled
+# `ensemble.member` on the SAME turn formalization (the circuit `soplang-nlu` produced for the
+# turn, parsed ONCE by the host), and hands the candidates to the selection policy in
+# knowledge/rules/ensemble/policy.sop.
+#
+# priority  the declarative tie-break: when the policy's own criteria cannot separate two
+#           candidates, the higher priority wins. `guided-synthesis` is the widest composition of
+#           the shared ops, so it is the default winner of an exact tie; `decision-table` is the
+#           narrowest rule-driven path and yields to every other engine.
+# enabled   a member can be documented here and switched off without touching JavaScript.
+#
+# The schema's `strategy` enum lists the five engines and deliberately NOT `ensemble`, so a
+# self-membership wire is rejected at load time (the recursion guard).
+@em.guided ensemble.member strategy=guided-synthesis priority=80 enabled=true note="QUD/utility first, then graph activation + proof-checked Horn closure + multi-branch synthesis."
+@em.beam ensemble.member strategy=beam-kernel priority=70 enabled=true note="Two-stage activation + SSA beam over beam.rule move plans."
+@em.episodic ensemble.member strategy=episodic-qud priority=60 enabled=true note="In-session learning and QUD state, delegating encyclopedic turns to guided-synthesis."
+@em.horn ensemble.member strategy=horn-regression priority=50 enabled=true note="Proof-checked Horn closure + goal regression over communicative obligations."
+@em.dt ensemble.member strategy=decision-table priority=40 enabled=true note="Recursive wildcard decision table over the feature vector (fewest text shaping steps)."

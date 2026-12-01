@@ -40,7 +40,7 @@
 "wire type",
 "schema file",
 "slots",
-"Five engines, one pipeline",
+"Five engines, one pipeline, one picker",
 "All five strategies share the same front end (spell bridge, `soplang-nlu`, the Circuit blackboard, `lex.bind`, `interpret.*`) and the same reply policy; what differs is how they reason, plan and select text. Any of them can be switched at run time without losing session memory (`setStrategy`, the CLI `/st` command).",
 "strategy",
 "source",
