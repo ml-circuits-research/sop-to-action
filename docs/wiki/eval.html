@@ -56,13 +56,13 @@ Focus: greeting, name &amp; preference memory, penguin knowledge, Mars moons
 <p>Two failure modes are distinguished: <code>[FAIL]</code> (the answer is not there) and <code>[FAIL: near-miss]</code> (the answer IS in the first sentence but the reply ran longer — the model knew and only failed to stop). The runner writes only the first sentence of each checked reply into <code>response.md</code>, tagged with its verdict; full transcripts live in the judge tasks.</p>
 <p class="src">source: <code>eval/README.md</code>, <code>eval/run-eval.mjs</code></p>
 <h2>The last run</h2>
-<p><code>2026-12-01T10:01:40.840Z</code> · seed 101 · nlu spacy · strategies decision-table, guided-synthesis · cases smoke</p>
-<div class="tw"><table><thead><tr><th>nlu</th><th>case</th><th>strategy</th><th>auto</th><th>naturalness</th><th>correctness</th></tr></thead><tbody><tr><td>spacy</td><td><code>smoke</code></td><td><a href="strategy-decision-table.html"><code>decision-table</code></a></td><td>2/2</td><td><span class="muted">—</span></td><td><span class="muted">—</span></td></tr><tr><td>spacy</td><td><code>smoke</code></td><td><a href="strategy-guided-synthesis.html"><code>guided-synthesis</code></a></td><td>2/2</td><td><span class="muted">—</span></td><td><span class="muted">—</span></td></tr></tbody></table></div>
+<p><code>2026-12-01T14:08:50.361Z</code> · seed 101 · nlu spacy · strategies decision-table · cases smoke</p>
+<div class="tw"><table><thead><tr><th>nlu</th><th>case</th><th>strategy</th><th>auto</th><th>naturalness</th><th>correctness</th></tr></thead><tbody><tr><td>spacy</td><td><code>smoke</code></td><td><a href="strategy-decision-table.html"><code>decision-table</code></a></td><td>2/2</td><td><span class="muted">—</span></td><td><span class="muted">—</span></td></tr></tbody></table></div>
 <p>Machine-readable: <code>eval/last-run.json</code>; human-readable: <code>eval/last-run.md</code>.</p>
 <p class="src">source: <code>eval/last-run.json</code></p>
 <h2>The judge flow</h2>
 <ol><li>The runner writes one task file per (case, strategy) under <code>eval/judge/tasks/</code> — the only artifacts that carry the full transcript.</li><li>An external LLM judge reads those tasks and writes <code>eval/judge/scores.json</code> (naturalness and correctness, 1-10).</li><li><code>npm run eval:judge:apply</code> merges the scores into <code>eval/last-run.json</code>/<code>last-run.md</code> next to the auto tallies (<code>nat</code>/<code>corr</code> columns; <code>—</code> means not judged).</li><li><code>/eval</code> in the demo chat prints the last run from <code>eval/last-run.json</code> without re-running anything.</li></ol>
-<p>Judge tasks currently on disk (2): <code>smoke.decision-table.md</code>, <code>smoke.guided-synthesis.md</code>. No <code>scores.json</code> yet.</p>
+<p>Judge tasks currently on disk (1): <code>smoke.decision-table.md</code>. No <code>scores.json</code> yet.</p>
 <p class="src">source: <code>eval/judge/tasks/</code>, <code>eval/apply-judge-scores.mjs</code>, <code>demo-chat/cli.mjs</code></p>
 <h2>The intent eval</h2>
 <p>A second, structural eval asserts the <code>turn.intent</code> wires underneath the replies: golden groups of utterances with the kind and <code>arg.*</code> payload each one must produce. An unexpected non-<code>smalltalk</code> kind fails the turn just like a missing one — a spurious intent is a defect too.</p>
@@ -91,7 +91,7 @@ node tools/build-ngram-lm.py …   # build the fluency LM (offline, python)
 node tools/build-vsa-index.py …  # build the VSA index (offline, python)</code></pre>
 <p class="src">source: <code>package.json</code>, <code>demo-chat/cli.mjs</code></p>
       <footer>
-        Generated at 2026-12-01T13:01:24.516Z — run <code>npm run wiki:build</code> (or <code>node tools/build-wiki.mjs</code>) to refresh.
+        Generated at 2026-12-01T14:09:37.338Z — run <code>npm run wiki:build</code> (or <code>node tools/build-wiki.mjs</code>) to refresh.
         Every table on this page is read from the repository at build time; regenerate after changing
         <code>schemas/</code>, <code>worlds/</code>, <code>knowledge/</code> or <code>eval/</code>.
         Back to the <a href="index.html">wiki hub</a>.
