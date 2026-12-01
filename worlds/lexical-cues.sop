@@ -2,7 +2,7 @@
 # complementing sop-knowledge-worlds/*/shards/words.sop (SOP Lang v1.1).
 
 # --- Conversational, meta & reasoning intents ---
-@s2a.w.summarize core.word text=summarize text=summarise text=summary text=recap means=s2a.intent.summarize core.source="s2a-local 1"
+@s2a.w.summarize core.word text=summarize text=summarise text=summary text=recap text="what are we discussing" text="what are we talking" text="what were we discussing" text="what did we talk about" text="discussing about" text="talking about" means=s2a.intent.summarize core.source="s2a-local 1"
 @s2a.w.compose core.word text=compose text=reflection text="short essay" text="connect those ideas" text="tie those together" means=s2a.intent.compose core.source="s2a-local 1"
 @s2a.w.whatif core.word text="what if" text=suppose means=s2a.intent.what_if core.source="s2a-local 1"
 @s2a.w.common core.word text=common means=s2a.intent.compare_shared_strong core.source="s2a-local 1"
@@ -14,6 +14,7 @@
 @s2a.w.ask_tips core.word text=tips text=advice text="ways to" text="best way" text=habits means=s2a.intent.ask_tips core.source="s2a-local 1"
 @s2a.w.elaborate core.word text="tell me more" text=elaborate text="go on" text="more details" text="explain further" means=s2a.intent.elaborate core.source="s2a-local 1"
 @s2a.w.self_bot core.word text="who are you" text="what are you" text="what can you do" means=s2a.intent.self_bot core.source="s2a-local 1"
+@s2a.w.self_user core.word text="who am i" text="what is my name" text="do you know my name" means=s2a.intent.self_user core.source="s2a-local 1"
 @s2a.w.thanks core.word text=thanks text="thank you" means=s2a.intent.thanks core.source="s2a-local 1"
 @s2a.w.what core.word text="what is" text="what are" text="who is" text="who was" text="tell me about" means=s2a.intent.ask_def core.source="s2a-local 1"
 @s2a.w.tell core.word text=tell text=describe text=explain means=s2a.intent.imperative_def core.source="s2a-local 1"

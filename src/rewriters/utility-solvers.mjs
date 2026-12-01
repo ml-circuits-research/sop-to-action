@@ -150,6 +150,69 @@ function formatNumberClean(n) {
   return Number(n.toFixed(4)).toString();
 }
 
+const SMALL_NUM_WORDS = new Map([
+  ['zero', 0], ['one', 1], ['two', 2], ['three', 3], ['four', 4],
+  ['five', 5], ['six', 6], ['seven', 7], ['eight', 8], ['nine', 9],
+  ['ten', 10], ['eleven', 11], ['twelve', 12], ['thirteen', 13], ['fourteen', 14],
+  ['fifteen', 15], ['sixteen', 16], ['seventeen', 17], ['eighteen', 18], ['nineteen', 19],
+]);
+
+const TENS_NUM_WORDS = new Map([
+  ['twenty', 20], ['thirty', 30], ['forty', 40], ['fifty', 50],
+  ['sixty', 60], ['seventy', 70], ['eighty', 80], ['ninety', 90],
+]);
+
+function parseHyphenNumberWord(tok) {
+  if (SMALL_NUM_WORDS.has(tok)) return SMALL_NUM_WORDS.get(tok);
+  if (TENS_NUM_WORDS.has(tok)) return TENS_NUM_WORDS.get(tok);
+  const dash = tok.indexOf('-');
+  if (dash > 0) {
+    const a = tok.slice(0, dash);
+    const b = tok.slice(dash + 1);
+    if (TENS_NUM_WORDS.has(a) && SMALL_NUM_WORDS.has(b) && SMALL_NUM_WORDS.get(b) < 10) {
+      return TENS_NUM_WORDS.get(a) + SMALL_NUM_WORDS.get(b);
+    }
+  }
+  return null;
+}
+
+function replaceNumberWordsInExpr(rawExpr) {
+  const words = rawExpr.split(' ').filter(Boolean);
+  const out = [];
+  let i = 0;
+  while (i < words.length) {
+    const w = words[i].toLowerCase();
+    const base = parseHyphenNumberWord(w);
+    if (base !== null) {
+      let total = base;
+      if (TENS_NUM_WORDS.has(w) && i + 1 < words.length) {
+        const nextSmall = SMALL_NUM_WORDS.get(words[i + 1].toLowerCase());
+        if (nextSmall !== undefined && nextSmall < 10) {
+          total += nextSmall;
+          i += 1;
+        }
+      }
+      if (i + 1 < words.length && words[i + 1].toLowerCase() === 'hundred') {
+        total *= 100;
+        i += 1;
+        if (i + 1 < words.length) {
+          const rem = parseHyphenNumberWord(words[i + 1].toLowerCase());
+          if (rem !== null) {
+            total += rem;
+            i += 1;
+          }
+        }
+      }
+      out.push(String(total));
+      i += 1;
+      continue;
+    }
+    out.push(words[i]);
+    i += 1;
+  }
+  return out.join(' ');
+}
+
 export function trySolveMath(text) {
   const s = String(text ?? '').trim();
   if (!s) return null;
@@ -178,11 +241,25 @@ export function trySolveMath(text) {
     }
   }
 
-  // Extract candidate arithmetic substring from "What is 25 * 14 + 3?"
-  let expr = s.replaceAll('?', '').trim();
-  for (const prefix of ['what is ', 'calculate ', 'compute ', 'evaluate ', 'how much is ', 'solve ']) {
-    if (expr.toLowerCase().startsWith(prefix)) expr = expr.slice(prefix.length).trim();
+  // Extract candidate arithmetic substring from "What is 25 * 14 + 3?" or "i asked six plus six"
+  let expr = s.replaceAll('?', '').replaceAll(',', ' ').trim();
+  const MATH_PREFIXES = [
+    'what is ', "what's ", 'how much is ', 'hoe much is ', 'how many is ',
+    'calculate ', 'compute ', 'evaluate ', 'solve ', 'i asked ', 'i said ', 'ok ', 'and ',
+  ];
+  let stripped = true;
+  while (stripped) {
+    stripped = false;
+    const eLow = expr.toLowerCase();
+    for (const prefix of MATH_PREFIXES) {
+      if (eLow.startsWith(prefix)) {
+        expr = expr.slice(prefix.length).trim();
+        stripped = true;
+        break;
+      }
+    }
   }
+
   expr = expr
     .replaceAll(' plus ', ' + ')
     .replaceAll(' minus ', ' - ')
@@ -190,7 +267,8 @@ export function trySolveMath(text) {
     .replaceAll(' multiplied by ', ' * ')
     .replaceAll(' divided by ', ' / ');
 
-  // Require at least one operator and two numeric digits
+  if (![' + ', ' - ', ' * ', ' / ', '+', '*', '/', '^'].some((op) => expr.includes(op))) return null;
+  expr = replaceNumberWordsInExpr(expr);
   if (!['+', '-', '*', '/', '^'].some((op) => expr.includes(op))) return null;
   const tokens = tokenizeMathExpr(expr);
   if (!tokens || tokens.filter((t) => t.t === 'num').length < 2) return null;
@@ -511,18 +589,123 @@ export function opUtilitySolve({ circuit, ctx, wave }) {
     return { summary: 'solved unit conversion' };
   }
 
-  // B. Meta-conversational intents (self_bot, thanks, elaborate)
+  // B. Meta-conversational intents (self_bot, self_user, second-person social/critique, thanks, elaborate)
   if (qKind === 'self_bot') {
     addUtilityFinding(circuit, added, {
       kind: 'direct_fact',
       entity: 'assistant',
       attr: 'identity',
-      text: 'I am sop-to-action, a symbolic reasoning and dialogue system grounded purely in SOP Lang circuits — no neural LLM in the loop. I can answer general-culture, science, history, geography, and myth-busting questions, give practical tips, remember facts from our chat, solve exact arithmetic or unit conversions, and tell you honestly when something is unknown',
+      text: 'I am sop-to-action, a symbolic reasoning and dialogue system grounded purely in SOP Lang circuits — no neural LLM in the loop. I can answer general-culture, science, history, geography, and myth-busting questions, give practical tips, remember facts from our chat, solve exact arithmetic or unit conversions, teachable rules, and tell you honestly when something is unknown',
       sourceShard: 'session.self',
       interest: 7.0,
     }, wave);
     circuit.applyPatch({ add: added }, { viaOp: 'utility.solve', wave });
     return { summary: 'answered bot identity' };
+  }
+
+  if (qKind === 'self_user') {
+    const likes = session.memory?.likes || [];
+    const userMsg = session.userName
+      ? `You are ${session.userName}${likes.length ? `, and you mentioned enjoying ${likes.join(', ')}` : ''}`
+      : `You haven't told me your name yet${likes.length ? `, though you mentioned enjoying ${likes.join(', ')}` : ' — say "I am <your name>" or "My name is <your name>" and I will remember it'}`;
+    addUtilityFinding(circuit, added, {
+      kind: 'direct_fact',
+      entity: session.userName || 'user',
+      attr: 'user_identity',
+      val: userMsg,
+      text: userMsg,
+      sourceShard: 'session.self',
+      interest: 7.0,
+    }, wave);
+    circuit.applyPatch({ add: added }, { viaOp: 'utility.solve', wave });
+    return { summary: 'answered user identity' };
+  }
+
+  // Second-person ("you") social/critique & "Do you know <Entity>?" turns driven by syntax.clause
+  const youClause = circuit.byType('syntax.clause').find((cl) => {
+    const subjW = circuit.get(attrFirst(cl, 'subject'));
+    return subjW && attrFirst(subjW, 'head', '').toLowerCase() === 'you';
+  });
+  if (youClause) {
+    const yVerb = lemmatizeVerb(attrFirst(youClause, 'verb', '').toLowerCase());
+    const yModTokens = cleanWords;
+
+    const CRITIQUE_WORDS = new Set(['stupid', 'dumb', 'useless', 'broken', 'random', 'weird', 'nonsense', 'bad', 'terrible']);
+    const hitCrit = yModTokens.find((t) => CRITIQUE_WORDS.has(t));
+    if (hitCrit) {
+      const critReply = hitCrit === 'random'
+        ? "Fair point — I shouldn't drop unprompted trivia on simple greetings. Ask me a direct factual question, math, logic, or teach me a rule right here and I'll stay focused"
+        : "Fair critique — I'm a symbolic SOP Lang engine, not a giant neural LLM, so casual phrasing can still trip me up. Ask me a clear factual question, arithmetic, a logic puzzle, or teach me a rule";
+      addUtilityFinding(circuit, added, {
+        kind: 'direct_fact',
+        entity: 'assistant',
+        attr: 'critique_ack',
+        val: critReply,
+        text: critReply,
+        sourceShard: 'session.meta',
+        interest: 7.2,
+      }, wave);
+      circuit.applyPatch({ add: added }, { viaOp: 'utility.solve', wave });
+      return { summary: `acknowledged critique (${hitCrit})` };
+    }
+
+    if ((yVerb === 'like' || yVerb === 'love') && yModTokens.some((t) => t === 'me' || t === 'us')) {
+      const msg = `I don't have human feelings since I run on symbolic SOP circuits, but I genuinely appreciate chatting with you${session.userName ? `, ${session.userName}` : ''}`;
+      addUtilityFinding(circuit, added, {
+        kind: 'direct_fact',
+        entity: 'assistant',
+        attr: 'social',
+        val: msg,
+        text: msg,
+        sourceShard: 'session.meta',
+        interest: 7.0,
+      }, wave);
+      circuit.applyPatch({ add: added }, { viaOp: 'utility.solve', wave });
+      return { summary: 'answered social rapport question' };
+    }
+
+    if (yVerb === 'be' && yModTokens.includes('how') && yModTokens.length <= 5) {
+      const msg = `My symbolic SOP circuits are running smoothly${session.userName ? `, ${session.userName}` : ''}! What topic, math, or question would you like to tackle?`;
+      addUtilityFinding(circuit, added, {
+        kind: 'direct_fact',
+        entity: 'assistant',
+        attr: 'status',
+        val: msg,
+        text: msg,
+        sourceShard: 'session.meta',
+        interest: 7.0,
+      }, wave);
+      circuit.applyPatch({ add: added }, { viaOp: 'utility.solve', wave });
+      return { summary: 'answered status greeting' };
+    }
+
+    if (yVerb === 'know') {
+      const knownTe = circuit.byType('turn.entity').find((e) => attrFirst(e, 'known') === 'true');
+      if (knownTe) {
+        const ent = catalog.lookup(attrFirst(knownTe, 'name'));
+        if (ent) {
+          const isAClass = catalog.getAttr(ent, 'is_a')[0];
+          const freshDetail = ['detail_fact', 'lead_fact', 'about', 'gloss']
+            .map((k) => catalog.getAttr(ent, k)[0])
+            .find((v) => v && isFreshSentence(v));
+          const summaryBit = freshDetail
+            ? ` — ${stripDot(freshDetail)}`
+            : (isAClass ? ` (classified as a ${isAClass})` : '');
+          const msg = `Yes, ${ent.displayName} is in my knowledge graph${summaryBit}. What would you like to ask about ${ent.displayName}?`;
+          addUtilityFinding(circuit, added, {
+            kind: 'direct_fact',
+            entity: ent.displayName,
+            attr: 'epistemic_confirm',
+            val: msg,
+            text: msg,
+            sourceShard: [...ent.shards][0] || 'k.words',
+            interest: 7.1,
+          }, wave);
+          circuit.applyPatch({ add: added }, { viaOp: 'utility.solve', wave });
+          return { summary: `confirmed knowing ${ent.displayName}` };
+        }
+      }
+    }
   }
 
   if (qKind === 'thanks') {

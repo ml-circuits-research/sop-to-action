@@ -6,13 +6,15 @@ function cleanWord(w) {
 }
 
 function isUpperStart(str) {
-  const code = String(str ?? '').charCodeAt(0);
-  return code >= 65 && code <= 90;
+  const ch = String(str ?? '').trim().charAt(0);
+  if (!ch) return false;
+  return ch !== ch.toLowerCase() && ch === ch.toUpperCase();
 }
 
 function isTokenChar(ch) {
   const c = ch.charCodeAt(0);
-  return (c >= 97 && c <= 122) || (c >= 48 && c <= 57) || ch === '_' || ch === '-';
+  if ((c >= 97 && c <= 122) || (c >= 48 && c <= 57) || ch === '_' || ch === '-') return true;
+  return ch.toLowerCase() !== ch.toUpperCase();
 }
 
 /** Extract normalized lowercase tokens from any syntax string without regexes. */
@@ -291,6 +293,7 @@ export function opLexBind({ circuit, ctx, wave }) {
     const toks = [...attrValues(n, 'dependent'), attrFirst(n, 'head', '')].flatMap((w) => tokenizePlain(w));
     emitCuesForTokens(toks, null);
   }
+  emitCuesForTokens(tokenizePlain(ctx.text), null);
 
   const anaphorWords = new Set();
   const cueEntitySkipWords = new Set();
@@ -305,17 +308,38 @@ export function opLexBind({ circuit, ctx, wave }) {
     }
   }
 
-  // Register entities from nominals, skipping user-name predicates captured by self+be
+  // Register entities from nominals, skipping user-name predicates ("my name is X" / "I am X") and dummy tag-question "it" ("isn't it?")
   const skipUserNames = new Set();
+  const skipDummyItIds = new Set();
+  const hasYouSubjectClause = clauses.some((cl) => nominalPhraseInfo(circuit, circuit.get(attrFirst(cl, 'subject'))).heads.some((h) => h.toLowerCase() === 'you'));
   for (const c of clauses) {
-    const subj = nominalPhraseInfo(circuit, circuit.get(attrFirst(c, 'subject')));
+    const subjId = attrFirst(c, 'subject', '').replace('$', '');
+    const subj = nominalPhraseInfo(circuit, circuit.get(subjId));
     const subjLower = subj.heads.map((h) => h.toLowerCase());
     const depsLower = subj.dependents.map((d) => d.toLowerCase());
     const verb = lemmatizeVerb(attrFirst(c, 'verb', ''));
-    if (attrFirst(c, 'form') === 'declarative' && depsLower.includes('my') && subjLower.includes('name') && verb === 'be') {
-      for (const compId of attrValues(c, 'complement')) {
-        for (const h of nominalPhraseInfo(circuit, circuit.get(compId)).heads) {
-          skipUserNames.add(h.toLowerCase());
+    const hasNeg = attrValues(c, 'negation').length > 0;
+    const compIds = attrValues(c, 'complement');
+    if (subjLower.includes('it') && verb === 'be' && ((hasNeg && !compIds.length) || hasYouSubjectClause)) {
+      if (subjId) skipDummyItIds.add(subjId);
+    }
+    if (attrFirst(c, 'form') === 'declarative' && verb === 'be') {
+      if (depsLower.includes('my') && subjLower.includes('name')) {
+        for (const compId of compIds) {
+          for (const h of nominalPhraseInfo(circuit, circuit.get(compId)).heads) {
+            skipUserNames.add(h.toLowerCase());
+          }
+        }
+      } else if (subjLower.includes('i')) {
+        for (const compId of compIds) {
+          for (const h of nominalPhraseInfo(circuit, circuit.get(compId)).heads) {
+            if (isUpperStart(h) && h !== 'I') {
+              const existing = catalog.lookup(h.toLowerCase());
+              if (!existing || existing.types.has('k.people.person')) {
+                skipUserNames.add(h.toLowerCase());
+              }
+            }
+          }
         }
       }
     }
@@ -387,6 +411,7 @@ export function opLexBind({ circuit, ctx, wave }) {
   };
 
   for (const n of nominals) {
+    if (skipDummyItIds.has(n.id)) continue;
     const head = cleanWord(attrFirst(n, 'head', ''));
     if (!head || skipUserNames.has(head.toLowerCase())) continue;
     const deps = attrValues(n, 'dependent');
@@ -481,6 +506,21 @@ export function opInterpretEmitClaims({ circuit, ctx, wave }) {
           }, { kind: 'atom', key: 'atom', val: 'atom' }));
         }
       }
+    } else if (subjLower.includes('i') && verb === 'be') {
+      for (const ci of compInfos) {
+        for (const h of ci.heads) {
+          if (isUpperStart(h) && h !== 'I') {
+            const existing = catalog.lookup(h.toLowerCase());
+            if (!existing || existing.types.has('k.people.person')) {
+              added.push(circuit.makeWire(circuit.nextId('tc'), 'turn.claim', {
+                kind: 'user_name',
+                key: 'name',
+                val: h,
+              }, { kind: 'atom', key: 'atom', val: 'atom' }));
+            }
+          }
+        }
+      }
     } else if (likeClaimTokens.has(verb)) {
       for (const ci of compInfos) {
         for (const p of ci.phrases) {
@@ -562,6 +602,8 @@ export function opInterpretResolveClauses({ circuit, ctx, wave }) {
 
       if (hasCue(lexCues, 'intent', 'self_bot')) {
         questions.push({ kind: 'self_bot', attr: 'identity', val: '', clause: c.id });
+      } else if (hasCue(lexCues, 'intent', 'self_user')) {
+        questions.push({ kind: 'self_user', attr: 'user_identity', val: '', clause: c.id });
       } else if (hasCue(cCues, 'intent', 'ask_tips') || hasCue(lexCues, 'intent', 'ask_tips')) {
         questions.push({ kind: 'ask_tips', attr: 'tips', val: '', clause: c.id });
       } else if (hasShared) {

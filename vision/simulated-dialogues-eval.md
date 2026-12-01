@@ -1,6 +1,6 @@
 # Evaluare Discuții Simulate — Prototip `sop-to-action` (`casual-chat`)
 
-> Generat automat la 2026-11-30T21:27:32.909Z prin execuție reală end-to-end cu `soplang-nlu` (**`spacy`** / `en_core_web_trf`), `sop-knowledge-worlds` și motorul propriu `decision-table` (grupuri + wildcards + rescriere recursivă de circuite).
+> Generat automat la 2026-12-01T07:53:10.945Z prin execuție reală end-to-end cu `soplang-nlu` (**`spacy`** / `en_core_web_trf`), `sop-knowledge-worlds` și motorul propriu `decision-table` (grupuri + wildcards + rescriere recursivă de circuite).
 
 ## 1. Sumar Executiv & Metrici Cantitative
 
@@ -12,7 +12,7 @@
 | Validitate sintactică round-trip a răspunsurilor (`soplang-nlu`) | **21/21 (100.0%)** | Răspunsurile generate de bot sunt validate sintactic ca engleză naturală |
 | Valuri medii de rescriere recursivă / tură | **8.38** | Buclă `assimilate → plan → solve → replan → compose` |
 | Replanificări declanșate (`plan.rewrite`) | **13** (61.9% din ture) | Pivotări la excepții, îmbogățire anti-plictiseală, punți de memorie și refuz onest |
-| Latență mediană NLU (`spacy`) / Sinteză (`decision-table`) | **142.8 ms / 4.3 ms** | Nucleul simbolic `decision-table` + `sop-knowledge-worlds` rulează în câteva milisecunde |
+| Latență mediană NLU (`spacy`) / Sinteză (`decision-table`) | **104.5 ms / 4.6 ms** | Nucleul simbolic `decision-table` + `sop-knowledge-worlds` rulează în câteva milisecunde |
 
 ### Tabelul de Decizie Compilat (`worlds/decision-tables.sop`)
 
@@ -52,7 +52,7 @@
 
 - **Turn 1 — User:** Hi, my name is Ana and I love penguins and astronomy!
   - **Bot:** Love that, Ana — penguin and astronomy give us plenty of cool threads to explore. Fun detail: on Venus, thick clouds of acid cover it and reflect the sunlight. One surprising thing here is that penguin eats fish, krill and squid. Would you like to dig deeper into astronomy?
-  - *Trace:* 10 valuri (84.0 ms sinteză, 198.6 ms spaCy) · pași: `1:memory.consolidate[done] → 1:utility.solve[done] → 2:explore.serendipity[done] → 3:solve.open_chat[done] → 5:memory.bridge[done]` · **replan:** `memory_serendipity_bridge -> memory.bridge` · roundtrip=OK · status=PASS
+  - *Trace:* 10 valuri (58.2 ms sinteză, 164.2 ms spaCy) · pași: `1:memory.consolidate[done] → 1:utility.solve[done] → 2:explore.serendipity[done] → 3:solve.open_chat[done] → 5:memory.bridge[done]` · **replan:** `memory_serendipity_bridge -> memory.bridge` · roundtrip=OK · status=PASS
 
   <details>
   <summary>Sub capotă — Circuit <code>syntax</code>, planificare, rescriere și proveniență fapte (Turn 1)</summary>
@@ -71,7 +71,7 @@
   ```
 
   **2. Valuri Decision-Table (`dt.group` / `dt.rule` → `op`):**
-  - Val 1 [`bind` / `g_bind` → `bind_syntax_and_lexicon`]: `lex.bind` (bound 6 lex.cues, 2 entities); `memory.recall_context` (loaded 0 memory wires)
+  - Val 1 [`bind` / `g_bind` → `bind_syntax_and_lexicon`]: `lex.bind` (bound 8 lex.cues, 2 entities); `memory.recall_context` (loaded 0 memory wires)
   - Val 2 [`interpret` / `g_interpret` → `interpret_claims, interpret_clauses`]: `interpret.emit_claims` (emitted 3 user claims); `interpret.resolve_clauses` (questions=[open_remark:general]); `interpret.mark_assimilated` (assimilated=true)
   - Val 3 [`plan` / `g_plan` → `plan_remember_user, plan_utility_solve, plan_open_serendipity`]: `plan.emit_step` (emit memory.consolidate (order=1)); `plan.emit_step` (emit utility.solve (order=1)); `plan.emit_step` (emit explore.serendipity (order=2)); `plan.emit_step` (emit solve.open_chat (order=3)); `plan.finalize_initial` (goal=open_remark with 4 steps)
   - Val 4 [`solve` / `g_solve` → `dispatch_pending_step`]: `plan.execute_next_step` (memory.consolidate -> consolidated 3 user claims)
@@ -92,7 +92,7 @@
 
 - **Turn 2 — User:** Wait, can penguins fly, or why do they have wings?
   - **Bot:** A penguin's wings work like stiff flippers for fast underwater swimming rather than flying in air. No — even though penguin is a bird, penguin cannot fly (penguin can swim). Speaking of that, penguin is a short-legged flightless birds of cold southern especially Antarctic regions having webbed feet and wings modified as flippers.
-  - *Trace:* 11 valuri (39.8 ms sinteză, 139.6 ms spaCy) · pași: `1:utility.solve[done] → 2:solve.abduce[done] → 2:solve.deduce[done] → 4:explore.serendipity[done] → 5:memory.bridge[done]` · **replan:** `exception_discovered -> explore.serendipity; memory_serendipity_bridge -> memory.bridge` · roundtrip=OK · status=PASS
+  - *Trace:* 11 valuri (43.3 ms sinteză, 118.4 ms spaCy) · pași: `1:utility.solve[done] → 2:solve.abduce[done] → 2:solve.deduce[done] → 4:explore.serendipity[done] → 5:memory.bridge[done]` · **replan:** `exception_discovered -> explore.serendipity; memory_serendipity_bridge -> memory.bridge` · roundtrip=OK · status=PASS
 
   <details>
   <summary>Sub capotă — Circuit <code>syntax</code>, planificare, rescriere și proveniență fapte (Turn 2)</summary>
@@ -108,7 +108,7 @@
   ```
 
   **2. Valuri Decision-Table (`dt.group` / `dt.rule` → `op`):**
-  - Val 1 [`bind` / `g_bind` → `bind_syntax_and_lexicon`]: `lex.bind` (bound 5 lex.cues, 2 entities); `memory.recall_context` (loaded 8 memory wires)
+  - Val 1 [`bind` / `g_bind` → `bind_syntax_and_lexicon`]: `lex.bind` (bound 6 lex.cues, 2 entities); `memory.recall_context` (loaded 8 memory wires)
   - Val 2 [`interpret` / `g_interpret` → `interpret_clauses`]: `interpret.resolve_clauses` (questions=[verify_ability:can, why:parts]); `interpret.mark_assimilated` (assimilated=true)
   - Val 3 [`plan` / `g_plan` → `plan_utility_solve, plan_abduce, plan_deduce`]: `plan.emit_step` (emit utility.solve (order=1)); `plan.emit_step` (emit solve.abduce (order=2)); `plan.emit_step` (emit solve.deduce (order=2)); `plan.finalize_initial` (goal=verify_ability with 3 steps)
   - Val 4 [`solve` / `g_solve` → `dispatch_pending_step`]: `plan.execute_next_step` (utility.solve -> no utility match)
@@ -130,10 +130,10 @@
 
 - **Turn 3 — User:** What do dolphins and penguins have in common?
   - **Bot:** Both eat squid and fish; both Dolphin and penguin can swim; both live in sea and water. Penguin has more legs than Dolphin: 2 legs vs. 0; Dolphin is a mammal while penguin is a bird.
-  - *Trace:* 8 valuri (18.9 ms sinteză, 159.4 ms spaCy) · pași: `1:utility.solve[done] → 2:solve.compare[done] → 3:memory.bridge[done]` · **replan:** `memory_serendipity_bridge -> memory.bridge` · roundtrip=OK · status=PASS
+  - *Trace:* 8 valuri (18.7 ms sinteză, 70.9 ms spaCy) · pași: `1:utility.solve[done] → 2:solve.compare[done] → 3:memory.bridge[done]` · **replan:** `memory_serendipity_bridge -> memory.bridge` · roundtrip=OK · status=PASS
 - **Turn 4 — User:** I love thinking about ice.
   - **Bot:** What makes this especially interesting is that ice is a water frozen in the solid state. And since you're into astronomy, there's a neat connection: comets in space are actually lumps of ice and dust that grow a bright tail near the Sun. Would you like to dig deeper into ice?
-  - *Trace:* 9 valuri (12.1 ms sinteză, 190.0 ms spaCy) · pași: `1:utility.solve[done] → 2:explore.serendipity[done] → 3:solve.open_chat[done] → 4:memory.bridge[done]` · **replan:** `memory_serendipity_bridge -> memory.bridge` · roundtrip=OK · status=PASS
+  - *Trace:* 9 valuri (9.5 ms sinteză, 90.7 ms spaCy) · pași: `1:utility.solve[done] → 2:explore.serendipity[done] → 3:solve.open_chat[done] → 4:memory.bridge[done]` · **replan:** `memory_serendipity_bridge -> memory.bridge` · roundtrip=OK · status=PASS
 
   <details>
   <summary>Sub capotă — Circuit <code>syntax</code>, planificare, rescriere și proveniență fapte (Turn 4)</summary>
@@ -147,7 +147,7 @@
   ```
 
   **2. Valuri Decision-Table (`dt.group` / `dt.rule` → `op`):**
-  - Val 1 [`bind` / `g_bind` → `bind_syntax_and_lexicon`]: `lex.bind` (bound 3 lex.cues, 1 entities); `memory.recall_context` (loaded 11 memory wires)
+  - Val 1 [`bind` / `g_bind` → `bind_syntax_and_lexicon`]: `lex.bind` (bound 4 lex.cues, 1 entities); `memory.recall_context` (loaded 11 memory wires)
   - Val 2 [`interpret` / `g_interpret` → `interpret_claims, interpret_clauses`]: `interpret.emit_claims` (emitted 0 user claims); `interpret.resolve_clauses` (questions=[open_remark:general]); `interpret.mark_assimilated` (assimilated=true)
   - Val 3 [`plan` / `g_plan` → `plan_utility_solve, plan_open_serendipity`]: `plan.emit_step` (emit utility.solve (order=1)); `plan.emit_step` (emit explore.serendipity (order=2)); `plan.emit_step` (emit solve.open_chat (order=3)); `plan.finalize_initial` (goal=open_remark with 3 steps)
   - Val 4 [`solve` / `g_solve` → `dispatch_pending_step`]: `plan.execute_next_step` (utility.solve -> no utility match)
@@ -169,10 +169,10 @@
 
 - **Turn 1 — User:** Why is Mars red?
   - **Bot:** On Mars, its soil is full of iron that has rusted. Speaking of that, Mars has no rings.
-  - *Trace:* 9 valuri (3.2 ms sinteză, 55.1 ms spaCy) · pași: `1:utility.solve[done] → 2:solve.abduce[done] → 3:explore.serendipity[done]` · **replan:** `enrich_dry_answer -> explore.serendipity` · roundtrip=OK · status=PASS
+  - *Trace:* 9 valuri (3.1 ms sinteză, 95.7 ms spaCy) · pași: `1:utility.solve[done] → 2:solve.abduce[done] → 3:explore.serendipity[done]` · **replan:** `enrich_dry_answer -> explore.serendipity` · roundtrip=OK · status=PASS
 - **Turn 2 — User:** Tell me about Venus.
   - **Bot:** On Venus, thick clouds of acid cover it and reflect the sunlight. Venus is the second nearest planet to the sun; it is peculiar in that its rotation is slow and retrograde (in the opposite sense of the Earth and all other planets except Uranus); it is visible from Earth as an early `morning star' or an `evening star'. A single day on Venus lasts about 5,830 hours (roughly 243 Earth days) — longer than its 225-day year. Makes you wonder what else connects to Venus, doesn't it?
-  - *Trace:* 7 valuri (2.6 ms sinteză, 163.4 ms spaCy) · pași: `1:utility.solve[done] → 3:query.solve[done]` · roundtrip=OK · status=PASS
+  - *Trace:* 7 valuri (4.6 ms sinteză, 51.1 ms spaCy) · pași: `1:utility.solve[done] → 3:query.solve[done]` · roundtrip=OK · status=PASS
 
   <details>
   <summary>Sub capotă — Circuit <code>syntax</code>, planificare, rescriere și proveniență fapte (Turn 2)</summary>
@@ -186,7 +186,7 @@
   ```
 
   **2. Valuri Decision-Table (`dt.group` / `dt.rule` → `op`):**
-  - Val 1 [`bind` / `g_bind` → `bind_syntax_and_lexicon`]: `lex.bind` (bound 2 lex.cues, 1 entities); `memory.recall_context` (loaded 2 memory wires)
+  - Val 1 [`bind` / `g_bind` → `bind_syntax_and_lexicon`]: `lex.bind` (bound 4 lex.cues, 1 entities); `memory.recall_context` (loaded 2 memory wires)
   - Val 2 [`interpret` / `g_interpret` → `interpret_clauses`]: `interpret.resolve_clauses` (questions=[ask_def:about]); `interpret.mark_assimilated` (assimilated=true)
   - Val 3 [`plan` / `g_plan` → `plan_utility_solve, plan_query_solve`]: `plan.emit_step` (emit utility.solve (order=1)); `plan.emit_step` (emit query.solve (order=3)); `plan.finalize_initial` (goal=ask_def with 2 steps)
   - Val 4 [`solve` / `g_solve` → `dispatch_pending_step`]: `plan.execute_next_step` (utility.solve -> no utility match)
@@ -202,10 +202,10 @@
 
 - **Turn 3 — User:** How does Jupiter compare to Earth?
   - **Bot:** Jupiter is wider than Earth (roughly 11.0x): 140,000 km across vs. 12,700. Fun detail: Jupiter is a Jovian planet. Would you like to dig deeper into Earth?
-  - *Trace:* 9 valuri (2.0 ms sinteză, 135.4 ms spaCy) · pași: `1:utility.solve[done] → 2:solve.compare[done] → 3:explore.serendipity[done]` · **replan:** `enrich_dry_answer -> explore.serendipity` · roundtrip=OK · status=PASS
+  - *Trace:* 9 valuri (2.0 ms sinteză, 107.9 ms spaCy) · pași: `1:utility.solve[done] → 2:solve.compare[done] → 3:explore.serendipity[done]` · **replan:** `enrich_dry_answer -> explore.serendipity` · roundtrip=OK · status=PASS
 - **Turn 4 — User:** What if Earth had rings like Saturn?
   - **Bot:** Normally Earth has no rings and just 1 moon, unlike Saturn (which has rings and about 270 moons). In that what-if scenario, Earth would have a bright ring system circling its equator like Saturn, changing how sunlight illuminates its sky.
-  - *Trace:* 7 valuri (6.4 ms sinteză, 117.4 ms spaCy) · pași: `1:utility.solve[done] → 2:solve.hypothetical[done]` · roundtrip=OK · status=PASS
+  - *Trace:* 7 valuri (7.8 ms sinteză, 85.9 ms spaCy) · pași: `1:utility.solve[done] → 2:solve.hypothetical[done]` · roundtrip=OK · status=PASS
 
   <details>
   <summary>Sub capotă — Circuit <code>syntax</code>, planificare, rescriere și proveniență fapte (Turn 4)</summary>
@@ -223,7 +223,7 @@
   ```
 
   **2. Valuri Decision-Table (`dt.group` / `dt.rule` → `op`):**
-  - Val 1 [`bind` / `g_bind` → `bind_syntax_and_lexicon`]: `lex.bind` (bound 4 lex.cues, 2 entities); `memory.recall_context` (loaded 6 memory wires)
+  - Val 1 [`bind` / `g_bind` → `bind_syntax_and_lexicon`]: `lex.bind` (bound 6 lex.cues, 2 entities); `memory.recall_context` (loaded 6 memory wires)
   - Val 2 [`interpret` / `g_interpret` → `interpret_whatif`]: `interpret.emit_question` (emit question what_if:rings); `interpret.mark_assimilated` (assimilated=true)
   - Val 3 [`plan` / `g_plan` → `plan_utility_solve, plan_whatif`]: `plan.emit_step` (emit utility.solve (order=1)); `plan.emit_step` (emit solve.hypothetical (order=2)); `plan.finalize_initial` (goal=what_if with 2 steps)
   - Val 4 [`solve` / `g_solve` → `dispatch_pending_step`]: `plan.execute_next_step` (utility.solve -> no utility match)
@@ -242,7 +242,7 @@
 
 - **Turn 1 — User:** I've been drinking way too much coffee today.
   - **Bot:** Fun detail: Coffee is used for drinking. One surprising thing here is that Coffee is a beverage consisting of an infusion of ground coffee beans. Would you like to dig deeper into Coffee?
-  - *Trace:* 8 valuri (10.0 ms sinteză, 178.1 ms spaCy) · pași: `1:utility.solve[done] → 2:explore.serendipity[done] → 3:solve.open_chat[done]` · roundtrip=OK · status=PASS
+  - *Trace:* 8 valuri (11.4 ms sinteză, 153.2 ms spaCy) · pași: `1:utility.solve[done] → 2:explore.serendipity[done] → 3:solve.open_chat[done]` · roundtrip=OK · status=PASS
 
   <details>
   <summary>Sub capotă — Circuit <code>syntax</code>, planificare, rescriere și proveniență fapte (Turn 1)</summary>
@@ -271,10 +271,10 @@
 
 - **Turn 2 — User:** Honestly I just need a break somewhere in Europe with neighbours to explore.
   - **Bot:** One surprising thing here is that Greece has a sea coastline. Fun detail: Europe is a continent. Makes you wonder what else connects to Europe, doesn't it?
-  - *Trace:* 8 valuri (9.1 ms sinteză, 112.7 ms spaCy) · pași: `1:utility.solve[done] → 2:explore.serendipity[done] → 3:solve.open_chat[done]` · roundtrip=OK · status=PASS
+  - *Trace:* 8 valuri (8.2 ms sinteză, 134.7 ms spaCy) · pași: `1:utility.solve[done] → 2:explore.serendipity[done] → 3:solve.open_chat[done]` · roundtrip=OK · status=PASS
 - **Turn 3 — User:** Playing a few minor chords on my guitar always helps me unwind.
   - **Bot:** A minor shares the exact same notes as C major and naturally pairs chords like Am, Bdim, C, Dm. Fun detail: Am is a minor chord. Curious if you'd like to explore guitar next?
-  - *Trace:* 8 valuri (16.2 ms sinteză, 168.3 ms spaCy) · pași: `1:utility.solve[done] → 2:explore.serendipity[done] → 3:solve.open_chat[done]` · roundtrip=OK · status=PASS
+  - *Trace:* 8 valuri (18.1 ms sinteză, 86.4 ms spaCy) · pași: `1:utility.solve[done] → 2:explore.serendipity[done] → 3:solve.open_chat[done]` · roundtrip=OK · status=PASS
 
   <details>
   <summary>Sub capotă — Circuit <code>syntax</code>, planificare, rescriere și proveniență fapte (Turn 3)</summary>
@@ -293,7 +293,7 @@
   ```
 
   **2. Valuri Decision-Table (`dt.group` / `dt.rule` → `op`):**
-  - Val 1 [`bind` / `g_bind` → `bind_syntax_and_lexicon`]: `lex.bind` (bound 7 lex.cues, 1 entities); `memory.recall_context` (loaded 4 memory wires)
+  - Val 1 [`bind` / `g_bind` → `bind_syntax_and_lexicon`]: `lex.bind` (bound 8 lex.cues, 1 entities); `memory.recall_context` (loaded 4 memory wires)
   - Val 2 [`interpret` / `g_interpret` → `interpret_claims, interpret_clauses`]: `interpret.emit_claims` (emitted 0 user claims); `interpret.resolve_clauses` (questions=[open_remark:music]); `interpret.mark_assimilated` (assimilated=true)
   - Val 3 [`plan` / `g_plan` → `plan_utility_solve, plan_open_serendipity`]: `plan.emit_step` (emit utility.solve (order=1)); `plan.emit_step` (emit explore.serendipity (order=2)); `plan.emit_step` (emit solve.open_chat (order=3)); `plan.finalize_initial` (goal=open_remark with 3 steps)
   - Val 4 [`solve` / `g_solve` → `dispatch_pending_step`]: `plan.execute_next_step` (utility.solve -> no utility match)
@@ -314,10 +314,10 @@
 
 - **Turn 1 — User:** Which countries border Romania?
   - **Bot:** Romania borders Bulgaria, Hungary, Moldova, Serbia and Ukraine. One surprising thing here is that Romania is a republic in southeastern Europe with a short coastline on the Black Sea.
-  - *Trace:* 9 valuri (4.3 ms sinteză, 138.8 ms spaCy) · pași: `1:utility.solve[done] → 3:query.solve[done] → 3:explore.serendipity[done]` · **replan:** `enrich_dry_answer -> explore.serendipity` · roundtrip=OK · status=PASS
+  - *Trace:* 9 valuri (10.9 ms sinteză, 140.6 ms spaCy) · pași: `1:utility.solve[done] → 3:query.solve[done] → 3:explore.serendipity[done]` · **replan:** `enrich_dry_answer -> explore.serendipity` · roundtrip=OK · status=PASS
 - **Turn 2 — User:** Which of those neighbours are landlocked?
   - **Bot:** Among Romania's neighbours, Hungary, Moldova and Serbia are landlocked (while Bulgaria and Ukraine open onto the sea). Fun detail: the capital of Romania is Bucharest.
-  - *Trace:* 9 valuri (3.7 ms sinteză, 63.2 ms spaCy) · pași: `1:utility.solve[done] → 3:query.solve[done] → 3:explore.serendipity[done]` · **replan:** `enrich_dry_answer -> explore.serendipity` · roundtrip=OK · status=PASS
+  - *Trace:* 9 valuri (3.9 ms sinteză, 103.9 ms spaCy) · pași: `1:utility.solve[done] → 3:query.solve[done] → 3:explore.serendipity[done]` · **replan:** `enrich_dry_answer -> explore.serendipity` · roundtrip=OK · status=PASS
 
   <details>
   <summary>Sub capotă — Circuit <code>syntax</code>, planificare, rescriere și proveniență fapte (Turn 2)</summary>
@@ -331,7 +331,7 @@
   ```
 
   **2. Valuri Decision-Table (`dt.group` / `dt.rule` → `op`):**
-  - Val 1 [`bind` / `g_bind` → `bind_syntax_and_lexicon`]: `lex.bind` (bound 7 lex.cues, 1 entities); `memory.recall_context` (loaded 2 memory wires)
+  - Val 1 [`bind` / `g_bind` → `bind_syntax_and_lexicon`]: `lex.bind` (bound 8 lex.cues, 1 entities); `memory.recall_context` (loaded 2 memory wires)
   - Val 2 [`interpret` / `g_interpret` → `interpret_clauses`]: `interpret.resolve_clauses` (questions=[ask_constraint:landlocked]); `interpret.mark_assimilated` (assimilated=true)
   - Val 3 [`plan` / `g_plan` → `plan_utility_solve, plan_query_solve`]: `plan.emit_step` (emit utility.solve (order=1)); `plan.emit_step` (emit query.solve (order=3)); `plan.finalize_initial` (goal=ask_constraint with 2 steps)
   - Val 4 [`solve` / `g_solve` → `dispatch_pending_step`]: `plan.execute_next_step` (utility.solve -> no utility match)
@@ -349,23 +349,23 @@
 
 - **Turn 3 — User:** How does Romania compare to Japan?
   - **Bot:** Japan is more populous than Romania (roughly 6.5x): 126,264,931 people vs. 19,356,544; Japan is larger by area than Romania: 377,930 km² vs. 238,391. What makes this especially interesting is that the official language of Japan is Japanese.
-  - *Trace:* 9 valuri (3.2 ms sinteză, 156.0 ms spaCy) · pași: `1:utility.solve[done] → 2:solve.compare[done] → 3:explore.serendipity[done]` · **replan:** `enrich_dry_answer -> explore.serendipity` · roundtrip=OK · status=PASS
+  - *Trace:* 9 valuri (1.6 ms sinteză, 49.4 ms spaCy) · pași: `1:utility.solve[done] → 2:solve.compare[done] → 3:explore.serendipity[done]` · **replan:** `enrich_dry_answer -> explore.serendipity` · roundtrip=OK · status=PASS
 
 ### D5 — Sinteză Simbolică (Rezumare) & Compunere Logică pe Memorie
 *Obiectiv:* Parcurge animale nocturne și concepte de lumină, apoi cere rezumarea conversației (transform.summarize) și o compunere logică structurată (transform.compose).
 
 - **Turn 1 — User:** Hi, I enjoy studying stars and music.
   - **Bot:** Hi! Great to chat with you. Yes, all stars are stars (a common misconception is "No, not all stars are stars"). One surprising thing here is that guitar is commonly used by musician. Makes you wonder what else connects to music, doesn't it?
-  - *Trace:* 8 valuri (5.6 ms sinteză, 171.0 ms spaCy) · pași: `1:utility.solve[done] → 2:explore.serendipity[done] → 3:solve.open_chat[done]` · roundtrip=OK · status=PASS
+  - *Trace:* 8 valuri (4.3 ms sinteză, 106.8 ms spaCy) · pași: `1:utility.solve[done] → 2:explore.serendipity[done] → 3:solve.open_chat[done]` · roundtrip=OK · status=PASS
 - **Turn 2 — User:** What is a firefly?
   - **Bot:** Firefly is a tropical American click beetle having bright luminous spots. A baby firefly is called a larva. Fireflies produce cold light in their abdomens to signal in the dark.
-  - *Trace:* 7 valuri (1.7 ms sinteză, 74.7 ms spaCy) · pași: `1:utility.solve[done] → 3:query.solve[done]` · roundtrip=OK · status=PASS
+  - *Trace:* 7 valuri (1.1 ms sinteză, 97.8 ms spaCy) · pași: `1:utility.solve[done] → 3:query.solve[done]` · roundtrip=OK · status=PASS
 - **Turn 3 — User:** What do owls eat?
   - **Bot:** Owl eats mice and insects. One surprising thing here is that a baby owl is called a owlet.
-  - *Trace:* 9 valuri (3.7 ms sinteză, 142.8 ms spaCy) · pași: `1:utility.solve[done] → 3:query.solve[done] → 3:explore.serendipity[done]` · **replan:** `enrich_dry_answer -> explore.serendipity` · roundtrip=OK · status=PASS
+  - *Trace:* 9 valuri (4.1 ms sinteză, 83.1 ms spaCy) · pași: `1:utility.solve[done] → 3:query.solve[done] → 3:explore.serendipity[done]` · **replan:** `enrich_dry_answer -> explore.serendipity` · roundtrip=OK · status=PASS
 - **Turn 4 — User:** Can you summarize what we have talked about so far?
   - **Bot:** We explored star, music, firefly, owl — key takeaways so far: guitar is commonly used by musician; fireflies produce cold light in their abdomens to signal in the dark; firefly is a tropical American click beetle having bright luminous spots.
-  - *Trace:* 7 valuri (4.5 ms sinteză, 174.0 ms spaCy) · pași: `1:utility.solve[done] → 2:transform.summarize[done]` · roundtrip=OK · status=PASS
+  - *Trace:* 7 valuri (1.4 ms sinteză, 104.5 ms spaCy) · pași: `1:utility.solve[done] → 2:transform.summarize[done]` · roundtrip=OK · status=PASS
 
   <details>
   <summary>Sub capotă — Circuit <code>syntax</code>, planificare, rescriere și proveniență fapte (Turn 4)</summary>
@@ -382,7 +382,7 @@
   ```
 
   **2. Valuri Decision-Table (`dt.group` / `dt.rule` → `op`):**
-  - Val 1 [`bind` / `g_bind` → `bind_syntax_and_lexicon`]: `lex.bind` (bound 1 lex.cues, 0 entities); `memory.recall_context` (loaded 7 memory wires)
+  - Val 1 [`bind` / `g_bind` → `bind_syntax_and_lexicon`]: `lex.bind` (bound 2 lex.cues, 0 entities); `memory.recall_context` (loaded 7 memory wires)
   - Val 2 [`interpret` / `g_interpret` → `interpret_summarize`]: `interpret.emit_question` (emit question summarize:dialogue); `interpret.mark_assimilated` (assimilated=true)
   - Val 3 [`plan` / `g_plan` → `plan_utility_solve, plan_summarize`]: `plan.emit_step` (emit utility.solve (order=1)); `plan.emit_step` (emit transform.summarize (order=2)); `plan.finalize_initial` (goal=summarize with 2 steps)
   - Val 4 [`solve` / `g_solve` → `dispatch_pending_step`]: `plan.execute_next_step` (utility.solve -> no utility match)
@@ -396,7 +396,7 @@
 
 - **Turn 5 — User:** Compose a short reflection connecting those ideas.
   - **Bot:** Looking across star, music, firefly, owl, a clear pattern emerges around how things adapt to darkness and signal across space. On one hand, fireflies produce cold light in their abdomens to signal in the dark; on the other, yes, all stars are stars (a common misconception is "No, not all stars are stars"). Put together, each one solves the same challenge differently: finding structure where visibility is low.
-  - *Trace:* 7 valuri (1.4 ms sinteză, 102.1 ms spaCy) · pași: `1:utility.solve[done] → 2:transform.compose[done]` · roundtrip=OK · status=PASS
+  - *Trace:* 7 valuri (1.4 ms sinteză, 150.7 ms spaCy) · pași: `1:utility.solve[done] → 2:transform.compose[done]` · roundtrip=OK · status=PASS
 
   <details>
   <summary>Sub capotă — Circuit <code>syntax</code>, planificare, rescriere și proveniență fapte (Turn 5)</summary>
@@ -411,7 +411,7 @@
   ```
 
   **2. Valuri Decision-Table (`dt.group` / `dt.rule` → `op`):**
-  - Val 1 [`bind` / `g_bind` → `bind_syntax_and_lexicon`]: `lex.bind` (bound 5 lex.cues, 1 entities); `memory.recall_context` (loaded 7 memory wires)
+  - Val 1 [`bind` / `g_bind` → `bind_syntax_and_lexicon`]: `lex.bind` (bound 6 lex.cues, 1 entities); `memory.recall_context` (loaded 7 memory wires)
   - Val 2 [`interpret` / `g_interpret` → `interpret_compose`]: `interpret.emit_question` (emit question compose:reflection); `interpret.mark_assimilated` (assimilated=true)
   - Val 3 [`plan` / `g_plan` → `plan_utility_solve, plan_compose`]: `plan.emit_step` (emit utility.solve (order=1)); `plan.emit_step` (emit transform.compose (order=2)); `plan.finalize_initial` (goal=compose with 2 steps)
   - Val 4 [`solve` / `g_solve` → `dispatch_pending_step`]: `plan.execute_next_step` (utility.solve -> no utility match)
@@ -429,7 +429,7 @@
 
 - **Turn 1 — User:** What do zorgblats eat on Mars?
   - **Bot:** I don't have any verified knowledge about "zorgblats" in my circuits. To be honest, my knowledge circuits don't record what Mars eats. On Mars, its soil is full of iron that has rusted.
-  - *Trace:* 8 valuri (3.5 ms sinteză, 149.3 ms spaCy) · pași: `1:utility.solve[done] → 3:query.solve[done] → 3:solve.honest_unknown[done]` · **replan:** `unknown_entity -> solve.honest_unknown` · roundtrip=OK · status=PASS
+  - *Trace:* 8 valuri (1.3 ms sinteză, 106.5 ms spaCy) · pași: `1:utility.solve[done] → 3:query.solve[done] → 3:solve.honest_unknown[done]` · **replan:** `unknown_entity -> solve.honest_unknown` · roundtrip=OK · status=PASS
 
   <details>
   <summary>Sub capotă — Circuit <code>syntax</code>, planificare, rescriere și proveniență fapte (Turn 1)</summary>
@@ -444,7 +444,7 @@
   ```
 
   **2. Valuri Decision-Table (`dt.group` / `dt.rule` → `op`):**
-  - Val 1 [`bind` / `g_bind` → `bind_syntax_and_lexicon`]: `lex.bind` (bound 2 lex.cues, 2 entities); `memory.recall_context` (loaded 0 memory wires)
+  - Val 1 [`bind` / `g_bind` → `bind_syntax_and_lexicon`]: `lex.bind` (bound 4 lex.cues, 2 entities); `memory.recall_context` (loaded 0 memory wires)
   - Val 2 [`interpret` / `g_interpret` → `interpret_clauses`]: `interpret.resolve_clauses` (questions=[ask_prop:eats]); `interpret.mark_assimilated` (assimilated=true)
   - Val 3 [`plan` / `g_plan` → `plan_utility_solve, plan_query_solve`]: `plan.emit_step` (emit utility.solve (order=1)); `plan.emit_step` (emit query.solve (order=3)); `plan.finalize_initial` (goal=ask_prop with 2 steps)
   - Val 4 [`solve` / `g_solve` → `dispatch_pending_step`]: `plan.execute_next_step` (utility.solve -> no utility match)
@@ -461,7 +461,7 @@
 
 - **Turn 2 — User:** What is the melting point of a guitar?
   - **Bot:** To be honest, my knowledge circuits don't record the melting point of guitar. Speaking of that, guitar has fingerboard, bridge, peg and sounding board. What makes this especially interesting is that guitar has a medium weight. Curious if you'd like to explore guitar next?
-  - *Trace:* 9 valuri (1.4 ms sinteză, 112.7 ms spaCy) · pași: `1:utility.solve[done] → 3:query.solve[done] → 3:explore.serendipity[done]` · **replan:** `missing_attribute_pivot -> explore.serendipity` · roundtrip=OK · status=PASS
+  - *Trace:* 9 valuri (6.9 ms sinteză, 147.7 ms spaCy) · pași: `1:utility.solve[done] → 3:query.solve[done] → 3:explore.serendipity[done]` · **replan:** `missing_attribute_pivot -> explore.serendipity` · roundtrip=OK · status=PASS
 
   <details>
   <summary>Sub capotă — Circuit <code>syntax</code>, planificare, rescriere și proveniență fapte (Turn 2)</summary>
@@ -476,7 +476,7 @@
   ```
 
   **2. Valuri Decision-Table (`dt.group` / `dt.rule` → `op`):**
-  - Val 1 [`bind` / `g_bind` → `bind_syntax_and_lexicon`]: `lex.bind` (bound 3 lex.cues, 1 entities); `memory.recall_context` (loaded 1 memory wires)
+  - Val 1 [`bind` / `g_bind` → `bind_syntax_and_lexicon`]: `lex.bind` (bound 4 lex.cues, 1 entities); `memory.recall_context` (loaded 1 memory wires)
   - Val 2 [`interpret` / `g_interpret` → `interpret_clauses`]: `interpret.resolve_clauses` (questions=[ask_prop:melting_point]); `interpret.mark_assimilated` (assimilated=true)
   - Val 3 [`plan` / `g_plan` → `plan_utility_solve, plan_query_solve`]: `plan.emit_step` (emit utility.solve (order=1)); `plan.emit_step` (emit query.solve (order=3)); `plan.finalize_initial` (goal=ask_prop with 2 steps)
   - Val 4 [`solve` / `g_solve` → `dispatch_pending_step`]: `plan.execute_next_step` (utility.solve -> no utility match)

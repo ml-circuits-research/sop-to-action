@@ -21,10 +21,14 @@ export function opTransformSummarize({ circuit, ctx, wave }) {
     summaryParts.push(`key takeaways so far: ${compact.join('; ')}`);
   }
 
+  const defaultMsg = session.userName
+    ? `so far we've just been getting acquainted, ${session.userName} (${history.length} turn${history.length === 1 ? '' : 's'}) — ask about any topic, math, or logic puzzle to explore`
+    : `so far we've just been getting acquainted (${history.length} turn${history.length === 1 ? '' : 's'}) — pick a topic, calculation, or logic puzzle and we'll dive in`;
+
   added.push(circuit.makeWire(circuit.nextId('sf'), 'solve.finding', {
     kind: 'summary',
     entity: topics[0] || 'conversation',
-    text: summaryParts.join(' — ') || 'we just started our conversation',
+    text: summaryParts.join(' — ') || defaultMsg,
     source_shard: 'session.history',
     interest: '4.50',
   }, { kind: 'atom', entity: 'atom', text: 'string', source_shard: 'string', interest: 'atom' }));

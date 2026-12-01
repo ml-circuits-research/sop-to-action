@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createSpellBridge } from '../demo-chat/spell-bridge.mjs';
 import { createSynthesizer } from '../src/index.mjs';
 
 test('Live episodic teaching, proof-checked rule chaining, and multi-sentence reading comprehension (episodic-qud & guided-synthesis)', async () => {
@@ -77,6 +78,73 @@ test('QUD conversational state (possessive anaphora, ordinal follow-up, sense re
     const mercRepair = await s.turn('No, I meant the chemical element.');
     assert.match(mercRepair.reply, /Mercury \(element\)|Hg|chemical element/i);
   } finally {
+    await synth.close();
+  }
+});
+
+test('Natural CLI dialogue handles greetings, user identity with Unicode (Sînică), second-person social/critique & word-number math', async () => {
+  const spell = await createSpellBridge({ strategy: 'hybrid' });
+  const synth = await createSynthesizer({ strategy: 'guided-synthesis', storage: 'memory', seed: 101 });
+  try {
+    const s = synth.createSession();
+    const ask = async (raw) => {
+      const sp = await spell.check(raw);
+      return s.turn(sp.cleanText);
+    };
+
+    const g1 = await ask('Hello!');
+    assert.doesNotMatch(g1.reply, /Mona Lisa|Opera/i);
+
+    const g2 = await ask('Hello!');
+    assert.doesNotMatch(g2.reply, /Mona Lisa|Opera/i);
+    assert.notEqual(g1.reply, g2.reply);
+
+    const rand = await ask('Hmm, you just say random things?');
+    assert.match(rand.reply, /Fair point|unprompted/i);
+
+    const whoBot = await ask('WHo are you?');
+    assert.match(whoBot.reply, /sop-to-action/i);
+
+    const god1 = await ask('WHat is God?');
+    assert.match(god1.reply, /supernatural being|ruler of the universe/i);
+
+    const god2 = await ask('Ok, do you know God?');
+    assert.match(god2.reply, /Yes, God is in my knowledge graph/i);
+
+    const likeMe = await ask('Ok, but do you like me?');
+    assert.match(likeMe.reply, /appreciate chatting|human feelings/i);
+
+    const whoUnknown = await ask('Who am i ?');
+    assert.match(whoUnknown.reply, /haven't told me your name/i);
+
+    const intro = await ask('I am Sînică, nice to meet you!');
+    assert.equal(s.session.userName, 'Sînică');
+    assert.match(intro.reply, /Nice to meet you, Sînică/i);
+    assert.doesNotMatch(intro.reply, /don't have any verified knowledge/i);
+
+    const whoKnown = await ask('Who am i ?');
+    assert.match(whoKnown.reply, /You are Sînică/i);
+
+    const summ = await ask('what are we discussing about?');
+    assert.doesNotMatch(summ.reply, /don't have verified facts/i);
+
+    const crit1 = await ask("ok, you are kind of stupid, isn't it ?");
+    assert.match(crit1.reply, /Fair critique|symbolic SOP Lang engine/i);
+    assert.doesNotMatch(crit1.reply, /Don Quixote/i);
+
+    const math1 = await ask('Hoe much is one plus one ?');
+    assert.match(math1.reply, /1 \+ 1 equals 2\b/);
+
+    const math2 = await ask('i asked one plus one');
+    assert.match(math2.reply, /1 \+ 1 equals 2\b/);
+
+    const math3 = await ask('i asked six plus six');
+    assert.match(math3.reply, /6 \+ 6 equals 12\b/);
+
+    const crit2 = await ask('are you stupid?');
+    assert.match(crit2.reply, /Fair critique|symbolic SOP Lang engine/i);
+  } finally {
+    await spell.close();
     await synth.close();
   }
 });

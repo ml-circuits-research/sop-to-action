@@ -201,11 +201,11 @@ export class GuidedSynthesisStrategy {
       }
     }
 
-    // Check contextual exploration pick for open remarks (strictly skip delivered/stub fragments)
+    // Only pick unprompted cultural lead when user explicitly opened a topic (never on bare "Hello!" or name introductions)
     const deliveredSet = new Set(session.deliveredSentences || []);
     let openCultureLead = null;
-    if (!primary.length && !unknowns.length) {
-      const pool = [...subgraph.primaryEntities, ...subgraph.neighborEntities, ...catalog.queryEntities((e) => e.types.has('k.culture.item')).slice(0, 20)];
+    if (!primary.length && !unknowns.length && qKind === 'open_remark' && subgraph.primaryEntities.length > 0) {
+      const pool = [...subgraph.primaryEntities, ...subgraph.neighborEntities];
       const richPool = pool.filter((e) => {
         const f = catalog.getAttr(e, 'lead_fact')[0] || catalog.getAttr(e, 'about')[0] || catalog.getAttr(e, 'colour_why')[0];
         return f && stripDot(f).split(' ').length >= 5 && !deliveredSet.has(stripDot(f).toLowerCase());
@@ -285,7 +285,7 @@ export class GuidedSynthesisStrategy {
       });
     } else if (primary.length) {
       const hasException = primary.some((f) => attrFirst(f, 'kind') === 'class_exception');
-      const isUtilityOrPractical = primary.some((f) => ['utility:math', 'utility:units', 'utility:logic', 'utility:episodic', 'session.self', 'session.meta', 'k.wsd.sense', 'k.kinds+k.animals'].includes(attrFirst(f, 'source_shard')) || attrFirst(f, 'source_shard', '').startsWith('practical/') || attrFirst(f, 'source_shard', '').startsWith('local:wsd'));
+      const isUtilityOrPractical = primary.some((f) => ['utility:math', 'utility:units', 'utility:logic', 'utility:episodic', 'session.self', 'session.meta', 'k.wsd.sense', 'k.kinds+k.animals'].includes(attrFirst(f, 'source_shard')) || attrFirst(f, 'source_shard', '').startsWith('practical/') || attrFirst(f, 'source_shard', '').startsWith('local:wsd') || ['epistemic_confirm', 'user_identity', 'critique_ack', 'social', 'status'].includes(attrFirst(f, 'attr')));
       const pTexts = primary.slice(0, 2).map((f) => attrFirst(f, 'text'));
 
       if (isUtilityOrPractical) {
@@ -343,12 +343,21 @@ export class GuidedSynthesisStrategy {
         usedList: [...remembered],
       });
     } else {
-      // Open-ended remark / casual greeting / preference disclosure
+      // Open-ended remark / casual greeting / preference or name disclosure
       const openParts = [...ackClauses];
       if (qKind === 'greet' && !openParts.length && !openCultureLead) {
-        openParts.push(session.userName
-          ? `Hey ${session.userName}! Good to chat — what topic are we diving into next?`
-          : "Hi there! What are you curious about today — science, history, philosophy, or music?");
+        const greetings = session.userName
+          ? [
+            `Hey ${session.userName}! Good to chat — what topic are we diving into next?`,
+            `Hi again, ${session.userName}! Ask me a question, math/logic problem, or teach me a rule anytime.`,
+            `Hello ${session.userName}! Ready whenever you are — what's on your mind?`,
+          ]
+          : [
+            "Hi! Good to see you — what would you like to ask, calculate, or discuss today?",
+            "Hello again! You can ask about science, history, math, logic puzzles, or even teach me new rules right here.",
+            "Hey there! Pick any question or topic and we'll jump right in.",
+          ];
+        openParts.push(greetings[(session.history?.length || 0) % greetings.length]);
       } else {
         if (openCultureLead) {
           openParts.push(openCultureLead.f1);
@@ -356,14 +365,18 @@ export class GuidedSynthesisStrategy {
         }
         if (hornBridge) openParts.push(hornBridge.text);
         if (memoryLink && !openParts.some((p) => p.includes(memoryLink.entity))) openParts.push(memoryLink.text);
-        if (openParts.length < 2 && session.focus?.[0]) {
-          openParts.push(`We could also connect that to ${session.focus[0]} if you'd like`);
+        if (openParts.length === 1 && ackClauses.length && !openCultureLead) {
+          openParts.push("What would you like to explore, calculate, or talk about today?");
+        } else if (!openParts.length) {
+          openParts.push(session.focus?.[0]
+            ? `I'm listening — want to continue exploring ${session.focus[0]} or switch to a new question, math, or logic puzzle?`
+            : "I'm listening — ask me a question, give me a math/logic puzzle, or teach me something new!");
         }
       }
       makeCandidate('open_cultural_weave', openParts, {
         priorityTier: 2,
         usedList: [...remembered],
-        allowRepeatPrimary: false,
+        allowRepeatPrimary: qKind === 'greet',
       });
     }
 

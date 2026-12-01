@@ -9,6 +9,24 @@ const DEFAULT_WORLDS_DIR = fileURLToPath(new URL('../worlds', import.meta.url));
  * Never leaks raw typos downstream: `cleanText` is the sole text passed to NLU & synthesis.
  */
 const UNIT_ABBREV_RE = /(\b\d+(?:[.,]\d+)?)\s+(km|cm|mm|kg|mg|ml|lb|lbs|oz|ft)\b/gi;
+const HOE_HOW_RE = /\b(Hoe)\s+(much|many|old|far|long|big|fast|tall|often|is|are|do|does|did|can|could|would)\b/gi;
+
+function preNormalizeShiftAndTypos(raw) {
+  let out = raw.replace(HOE_HOW_RE, (m, h, next) => `${h[0] === 'H' ? 'How' : 'how'} ${next}`);
+  out = out.replace(/\b([A-Z])([A-Z])([a-z]{1,})\b/g, (_, a, b, rest) => `${a}${b.toLowerCase()}${rest}`);
+  return out;
+}
+
+function extractUnicodeProperTokens(str) {
+  const out = [];
+  for (const tok of str.split(/\s+/)) {
+    const clean = tok.replace(/^[,.;:!?()"']+|[,.;:!?()"']+$/g, '');
+    if (clean && /[^\x00-\x7F]/.test(clean) && clean[0] !== clean[0].toLowerCase()) {
+      out.push(clean);
+    }
+  }
+  return out;
+}
 
 export async function createSpellBridge({
   strategy = 'hybrid',
@@ -79,11 +97,27 @@ export async function createSpellBridge({
         ms: 0,
       };
     }
-    const res = await checker.check(raw, { topK: 2 });
-    // Restore exact unit abbreviations after numbers (e.g. "100 km") if spellchecker short-word heuristic altered them
+    const preClean = preNormalizeShiftAndTypos(raw);
+    const protectedUnicode = extractUnicodeProperTokens(preClean);
+    const res = await checker.check(preClean, { topK: 2 });
+    // Restore exact unit abbreviations after numbers (e.g. "100 km") and Unicode proper names ("Sînică", "Brâncuși")
     let cleanText = res.cleanText;
+    for (const uName of protectedUnicode) {
+      if (!cleanText.includes(uName)) {
+        const plainAscii = uName.normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
+        const words = preClean.split(/\s+/);
+        const idx = words.findIndex((w) => w.includes(uName));
+        const outWords = cleanText.split(/\s+/);
+        if (idx !== -1 && idx < outWords.length) {
+          outWords[idx] = words[idx];
+          cleanText = outWords.join(' ');
+        } else if (plainAscii && cleanText.toLowerCase().includes(plainAscii.toLowerCase())) {
+          cleanText = cleanText.replace(new RegExp(plainAscii, 'i'), uName);
+        }
+      }
+    }
     const rawUnits = [];
-    raw.replace(UNIT_ABBREV_RE, (m, num, u) => { rawUnits.push({ num, u }); return m; });
+    preClean.replace(UNIT_ABBREV_RE, (m, num, u) => { rawUnits.push({ num, u }); return m; });
     if (rawUnits.length) {
       let ui = 0;
       cleanText = cleanText.replace(/(\b\d+(?:[.,]\d+)?)\s+([a-zA-Z]{2,4})\b/g, (m, num, u) => {
