@@ -13,7 +13,7 @@ import { DEFAULT_PREFS_DIR, PreferenceStore } from '../src/knowledge/preferences
 const p = (rel) => fileURLToPath(new URL(`../${rel}`, import.meta.url));
 
 const STRATEGY_RULE_FILES = {
-  'decision-table': ['tables.sop', 33],
+  'decision-table': ['tables.sop', 38],
   'beam-kernel': ['refinements.sop', 18],
   'horn-regression': ['rules.sop', 8],
   'guided-synthesis': ['rules.sop', 0],

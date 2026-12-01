@@ -24,6 +24,8 @@ const KINDS = [
   'state_rule', 'state_pref', 'add_knowledge', 'ask_question',
   'instruct', 'correct', 'greet', 'smalltalk',
   'praise', 'thanks', 'critique', 'epistemic_check', 'command',
+  // request kinds: the turn hands the system a payload and the answer is an artifact
+  'proofread', 'summarize', 'rewrite', 'outline', 'extract',
 ];
 
 // --- hand-built circuit fixtures (no NLU, no synthesizer) ---------------------

@@ -56,6 +56,21 @@
 # --- COMPOSE / REALIZE ------------------------------------------------------
 @op.transform.summarize op.decl name=transform.summarize phase=compose pure=true reads=solve.finding writes=solve.finding summary="Symbolic compression of the dialogue history"
 @op.transform.compose op.decl name=transform.compose phase=compose pure=true reads=solve.finding writes=solve.finding summary="Logical micro-composition across the facts on the circuit"
+
+# --- REQUEST-TYPE TEXT TOOLS -------------------------------------------------
+# Extractive / rule-driven text tools (src/rewriters/text-tools.mjs). Every correction, register
+# pattern and extraction type they apply is DATA in knowledge/rules/plan/text-corrections.sop, and
+# every output is a `solve.finding` artifact whose kind is realized verbatim by chat.reply under
+# the `output_discipline=verbatim_artifact` constraint (knowledge/rules/plan/refinement.sop).
+@op.text.proofread op.decl name=text.proofread phase=solve pure=true reads=lex.cue reads=solve.finding writes=solve.finding summary="Proofreads the turn payload through the data rule pipeline (spell -> grammar -> style)"
+@op.text.spell_check op.decl name=text.spell_check phase=solve pure=true reads=lex.cue reads=solve.finding writes=solve.finding summary="Proofread stage 1: spacing, common typos and the pronoun i"
+@op.text.grammar_check op.decl name=text.grammar_check phase=solve pure=true reads=lex.cue reads=solve.finding writes=solve.finding summary="Proofread stage 2: article agreement and homophone/phrasal pairs"
+@op.text.lm_rank_edits op.decl name=text.lm_rank_edits phase=solve pure=true reads=lex.cue reads=solve.finding writes=solve.finding summary="Proofread stage 3: sentence capitalisation and final punctuation"
+@op.text.summarize op.decl name=text.summarize phase=solve pure=true reads=turn.intent reads=solve.finding writes=solve.finding summary="Extractive summary of the turn payload (salience-ranked, source order kept)"
+@op.text.rewrite op.decl name=text.rewrite phase=solve pure=true reads=turn.intent reads=solve.finding writes=solve.finding summary="Template-driven register rewrite of the turn payload"
+@op.text.outline op.decl name=text.outline phase=solve pure=true reads=turn.intent reads=solve.finding writes=solve.finding summary="Structures the turn payload into numbered or bulleted lines, layout preserved"
+@op.text.extract op.decl name=text.extract phase=solve pure=true reads=turn.intent reads=solve.finding writes=solve.finding summary="Keeps the payload sentences that carry evidence for the requested extraction type"
+@op.text.extract_items op.decl name=text.extract_items phase=solve pure=true reads=turn.intent reads=solve.finding writes=solve.finding summary="Alias of text.extract for the refinement rule that names it"
 # PHASE-A: the single reply op. Pure: it plans/realizes moves and writes wires only;
 # the host (src/index.mjs commitTurnToSession) owns all turn-level session writes.
 @op.chat.reply op.decl name=chat.reply phase=realize pure=true reads=solve.finding reads=discourse.move reads=lex.cue writes=discourse.move writes=chat.reply summary="The one common chat tool: plan discourse moves and realize the reply1 wire"

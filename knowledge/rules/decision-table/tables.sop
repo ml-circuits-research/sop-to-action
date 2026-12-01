@@ -29,20 +29,38 @@
 # ==============================================================================
 # PHASE 2: PLAN (explicit plan.goal + plan.step generation)
 # ==============================================================================
-@g.plan dt.group name=g_plan phase=plan policy=all_matches priority=90 f.assimilated=true f.has_plan=false post_op=plan.finalize_initial
+@g.plan dt.group name=g_plan phase=plan policy=all_matches priority=90 f.assimilated=true f.has_plan=false post_op=plan.finalize_initial post_op=plan.resolve_constraints
 
 # Memory capture whenever the user shares personal info, likes, or claims
 @r.plan.remember dt.rule group=g_plan name=plan_remember_user priority=95 f.has_user_claim=true op=plan.emit_step arg.cap=memory.consolidate arg.order=1
+
+# ==============================================================================
+# REQUEST-TYPE TOOLS (proofread / summarize / rewrite / outline / extract)
+# A request turn hands the system a payload to transform; the answer is an ARTIFACT realized
+# verbatim, not a conversational answer. The ops are extractive/rule-driven only
+# (src/rewriters/text-tools.mjs + knowledge/rules/plan/text-corrections.sop) — nothing is
+# generated. `chat.reply` then reads the `output_discipline`/`preserve_layout` constraints that
+# the `plan.resolve_constraints` post-op resolved for these request intents.
+# ==============================================================================
+@r.plan.proofread dt.rule group=g_plan name=plan_text_proofread priority=97 f.intent=proofread op=plan.emit_step arg.cap=text.proofread arg.order=1
+@r.plan.summarize_request dt.rule group=g_plan name=plan_text_summarize priority=97 f.intent=summarize op=plan.emit_step arg.cap=text.summarize arg.order=1
+@r.plan.rewrite dt.rule group=g_plan name=plan_text_rewrite priority=97 f.intent=rewrite op=plan.emit_step arg.cap=text.rewrite arg.order=1
+@r.plan.outline dt.rule group=g_plan name=plan_text_outline priority=97 f.intent=outline op=plan.emit_step arg.cap=text.outline arg.order=1
+@r.plan.extract dt.rule group=g_plan name=plan_text_extract priority=97 f.intent=extract op=plan.emit_step arg.cap=text.extract arg.order=1
 
 # Epistemic follow-up ("really?", "are you sure?") -> confirm the previous grounded finding BEFORE
 # any retrieval runs, so the turn never turns into a fresh (and unrelated) fact.
 @r.plan.confirm_last dt.rule group=g_plan name=plan_confirm_last priority=96 f.intent=epistemic_check op=plan.emit_step arg.cap=memory.confirm_last arg.order=1
 
 # Utility, Logic, Syllogism & Practical solver (priority=94 so exact logic/math/puzzles run before generic lookup)
-@r.plan.utility dt.rule group=g_plan name=plan_utility_solve priority=94 f.q_kind=* op=plan.emit_step arg.cap=utility.solve arg.order=1
+# The request-type tools own their turn: a payload request is not a knowledge question, so the
+# exact-utility branch stands down when the turn carries a request intent.
+@r.plan.utility dt.rule group=g_plan name=plan_utility_solve priority=94 f.q_kind=* not.intent=proofread not.intent=summarize not.intent=rewrite not.intent=outline not.intent=extract op=plan.emit_step arg.cap=utility.solve arg.order=1
 
 # Symbolic compression (summarize conversation/context)
-@r.plan.summarize dt.rule group=g_plan name=plan_summarize priority=92 f.q_kind=summarize op=plan.emit_step arg.cap=transform.summarize arg.order=2
+# `not.intent=summarize`: "summarize this <paragraph>" is a payload request (text.summarize), not a
+# summary of the conversation (transform.summarize).
+@r.plan.summarize dt.rule group=g_plan name=plan_summarize priority=92 f.q_kind=summarize not.intent=summarize op=plan.emit_step arg.cap=transform.summarize arg.order=2
 
 # Symbolic expansion / logical micro-composition
 @r.plan.compose dt.rule group=g_plan name=plan_compose priority=92 f.q_kind=compose op=plan.emit_step arg.cap=transform.compose arg.order=2

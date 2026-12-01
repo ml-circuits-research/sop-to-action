@@ -364,7 +364,7 @@ test('refinement stops honestly: no matching rule and an exhausted budget both b
   assert.match(attrFirst(deepStep, 'reason', ''), /max_depth_reached/);
 });
 
-test('a request kind whose tools are not built yet blocks instead of emitting prose', () => {
+test('a request kind refines into the registered text tools, never into prose', () => {
   const circuit = new Circuit();
   const intent = addIntent(circuit, { kind: 'proofread' });
   const step = addStep(circuit, { cap: 'task.proofread', serves_intent: `$${intent.id}` });
@@ -376,15 +376,15 @@ test('a request kind whose tools are not built yet blocks instead of emitting pr
     .map((cap) => stepsWithCap(circuit, cap)[0]);
   for (const child of chain) {
     assert.equal(attrFirst(child, 'level'), 'primitive');
-    assert.equal(attrFirst(child, 'status'), 'identified', 'an unregistered op is not executable');
-    assert.equal(rewriters[attrFirst(child, 'cap')], undefined);
+    assert.equal(attrFirst(child, 'status'), 'executable', 'every proofread primitive names a registered op');
+    assert.equal(typeof rewriters[attrFirst(child, 'cap')], 'function');
   }
   assert.deepEqual(chain.map((s) => attrFirst(s, 'order')), ['1', '2', '3']);
 
-  const blocked = opPlanRefineNext({ circuit, ctx, wave: 3 });
-  assert.equal(blocked.refined, false, 'the first unregistered primitive has no rule');
-  assert.equal(attrFirst(chain[0], 'status'), 'blocked');
-  assert.equal(attrFirst(circuit.get('pg1'), 'status'), 'solving', 'the other two primitives are still open');
+  const again = opPlanRefineNext({ circuit, ctx, wave: 3 });
+  assert.equal(again.refined, false, 'the chain is fully refined: no step left to expand');
+  for (const child of chain) assert.equal(attrFirst(child, 'status'), 'executable');
+  assert.equal(attrFirst(circuit.get('pg1'), 'status'), 'solving', 'the plan is ready to solve');
 });
 
 // =============================================================================

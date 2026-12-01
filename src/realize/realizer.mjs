@@ -147,6 +147,10 @@ export class DiscourseRealizer {
     const usedPatterns = new Set();
     const tone = prefs?.tone || null;
     const finalDiscipline = discipline === 'final';
+    // A verbatim artifact reply (or any reply whose resolved constraint asks for the source
+    // layout) is realized line by line: no capitalization, no added period, newlines kept.
+    const preserveLayout = Boolean(prefs?.preserveLayout)
+      || prefs?.outputDiscipline === 'verbatim_artifact';
     const ordered = [...moveWires].sort((a, b) => Number(attrFirst(a, 'order', 0)) - Number(attrFirst(b, 'order', 0)));
 
     const pick = (move, conditions = []) => {
@@ -161,7 +165,14 @@ export class DiscourseRealizer {
         if (pattern) uses.push({ move: mw.id, moveName: move, pattern: pattern.id });
       };
 
-      if (move === 'greet') {
+      if (move === 'emit_artifact') {
+        // The artifact a request tool published IS the reply: every line verbatim (an outline or
+        // an extraction is one wire per line, ordered by the move), no pattern, no rewriting.
+        for (const f of findings) {
+          const t = attrFirst(f, 'text', '');
+          if (String(t ?? '').trim()) sentences.push(String(t).trim());
+        }
+      } else if (move === 'greet') {
         const hasName = Boolean(session.userName);
         const pattern = pick('greet', hasName ? ['has_name'] : ['no_name']);
         record(pattern);
@@ -266,10 +277,14 @@ export class DiscourseRealizer {
 
     let kept = sentences.filter(Boolean);
     if (finalDiscipline && kept.length > 2) kept = kept.slice(0, 2);
-    if (Number.isFinite(maxSentences) && maxSentences > 0 && kept.length > maxSentences) {
+    // An artifact owns its own length (the tool applied the resolved budget), and truncating a
+    // laid-out reply by sentence would cut the lines apart.
+    if (!preserveLayout && Number.isFinite(maxSentences) && maxSentences > 0 && kept.length > maxSentences) {
       kept = kept.slice(0, maxSentences);
     }
-    const text = kept.join(' ').split(' ').filter(Boolean).join(' ').trim();
+    const text = preserveLayout
+      ? kept.join('\n').trim()
+      : kept.join(' ').split(' ').filter(Boolean).join(' ').trim();
     return { text, sentences: kept, uses };
   }
 }

@@ -71,6 +71,18 @@ function formatHelp(spellBridge) {
   ].join('\n');
 }
 
+/** True when no slot of the run carries a judge score yet (judge tasks were never applied). */
+function hasJudgeScores(run) {
+  for (const nluName of run.nlu || []) {
+    for (const caseId of run.cases || []) {
+      for (const strategy of run.strategies || []) {
+        if (Number.isFinite(run.results?.[nluName]?.[caseId]?.[strategy]?.naturalness)) return true;
+      }
+    }
+  }
+  return false;
+}
+
 function formatEvalReport(run) {
   const lines = [];
   lines.push(`Ultima rulare de evaluare: ${run.runAt} | seed ${run.seed}`);
@@ -83,8 +95,12 @@ function formatEvalReport(run) {
     lines.push(`Medii per strategie (nlu: ${nluName}):`);
     lines.push(...buildAverageLines(run, nluName));
   }
+  if (!hasJudgeScores(run)) {
+    lines.push('');
+    lines.push('add judge scores via eval/judge/ to compare (nat*/corr sunt încă „—”).');
+  }
   lines.push('');
-  lines.push('Legendă: auto x/y = verificări exacte trecute (fără LLM) · nat N / corr N = scoruri 1-10 de la judge · — = nejudecat încă.');
+  lines.push('Legendă: auto x/y = verificări exacte trecute (fără LLM) · nat* N (f/c) = naturalness fără LLM (f = fluență medie, c = coerență medie) · weird = replici semnalate ca incoerente · nat N / corr N = scoruri 1-10 de la judge · — = nejudecat încă.');
   return lines;
 }
 

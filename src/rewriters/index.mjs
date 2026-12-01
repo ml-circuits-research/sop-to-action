@@ -30,6 +30,17 @@ import {
   opSolveOpenChat,
 } from './solvers.mjs';
 import {
+  opTextExtract,
+  opTextExtractItems,
+  opTextGrammarCheck,
+  opTextLmRankEdits,
+  opTextOutline,
+  opTextProofread,
+  opTextRewrite,
+  opTextSpellCheck,
+  opTextSummarize,
+} from './text-tools.mjs';
+import {
   opChatReply,
   opMemoryConfirmLast,
   opTransformCompose,
@@ -67,6 +78,17 @@ export function createRewriterRegistry() {
     'explore.serendipity': opExploreSerendipity,
     'transform.summarize': opTransformSummarize,
     'transform.compose': opTransformCompose,
+    // Request-type text tools: extractive / rule-driven only (zero free generation). Every rule
+    // they apply is data in knowledge/rules/plan/text-corrections.sop.
+    'text.proofread': opTextProofread,
+    'text.spell_check': opTextSpellCheck,
+    'text.grammar_check': opTextGrammarCheck,
+    'text.lm_rank_edits': opTextLmRankEdits,
+    'text.summarize': opTextSummarize,
+    'text.rewrite': opTextRewrite,
+    'text.outline': opTextOutline,
+    'text.extract': opTextExtract,
+    'text.extract_items': opTextExtractItems,
     'memory.confirm_last': opMemoryConfirmLast,
     'chat.reply': opChatReply,
     'discourse.compose_and_realize': opChatReply, // PHASE-A alias: same function; deleted in Phase B

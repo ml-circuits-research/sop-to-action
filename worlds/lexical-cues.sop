@@ -60,6 +60,23 @@
 @s2a.w.command_reset core.word text="forget everything" text="reset the conversation" text="clear your memory" text="start over" means=s2a.intent.command_reset core.source="s2a-local 1"
 
 
+# --- Request-type text tools: proofread / summarize / rewrite / outline / extract ------------
+# A request turn hands the system a PAYLOAD to operate on ("Proofread this: ...", "Rewrite this
+# formally: ..."). The phrases below are the request HEADERS: they bind to lex.cue wires whose
+# `value` is the request intent those patterns in knowledge/rules/intent/patterns.sop emit, and the
+# same values are listed in knowledge/rules/plan/text-corrections.sop as text.request_cue so
+# `resolvePayload` (src/rewriters/text-tools.mjs) can strip the header off a payload that has no
+# colon. Phrases stay <= 4 words (catalog.maxLexicalNgram) and carry no apostrophes (tokenizer).
+@s2a.w.request_proofread core.word text=proofread text="proofread this" text="proof read" text="correct this" text="correct the grammar" text="fix the grammar" text="fix my grammar" text="check the grammar" text="grammar check" text="spell check" text="fix my spelling" text="fix this sentence" text="correct my writing" text="check my writing" text=typos means=s2a.intent.request_proofread core.source="s2a-local 1"
+@s2a.w.request_summarize core.word text="summarize this" text="summarise this" text="sum up this" text="sum it up" text="summarize the following" text="summarise the following" text="summarize the text" text="summary of this" text="give me a summary" text="shorten this" text=tldr means=s2a.intent.request_summarize core.source="s2a-local 1"
+@s2a.w.request_rewrite core.word text="rewrite this" text="rewrite formally" text="rewrite this formally" text="make it formal" text="make this formal" text="more formal" text="formal version" text="formal tone" text=polish text="polish this" text="polish it" text=formalize means=s2a.intent.request_rewrite core.source="s2a-local 1"
+@s2a.w.request_rewrite_casual core.word text="make it casual" text="make this casual" text="more casual" text="casual version" text="rewrite casually" text="less formal" text=casualize means=s2a.intent.request_rewrite_casual core.source="s2a-local 1"
+@s2a.w.request_outline core.word text="outline this" text="outline it" text="make an outline" text="give me an outline" text="turn this into bullets" text="bullet points" text="as bullets" text="numbered list" text="as a numbered list" text="outline the following" means=s2a.intent.request_outline core.source="s2a-local 1"
+@s2a.w.request_extract core.word text="extract the" text="extract this" text="extract from" text="extract the key facts" text="key facts" text="pull out the key facts" means=s2a.intent.request_extract core.source="s2a-local 1"
+@s2a.w.request_extract_dates core.word text="extract the dates" text="extract dates" text="pull out the dates" text="find the dates" means=s2a.intent.request_extract_dates core.source="s2a-local 1"
+@s2a.w.request_extract_names core.word text="extract the names" text="extract names" text="pull out the names" text="find the names" means=s2a.intent.request_extract_names core.source="s2a-local 1"
+@s2a.w.request_extract_numbers core.word text="extract the numbers" text="extract numbers" text="pull out the numbers" text="extract the figures" means=s2a.intent.request_extract_numbers core.source="s2a-local 1"
+
 # --- Self-disclosure claims & pronominal roles ---
 @s2a.w.like core.word text=love text=like text=enjoy text=prefer means=s2a.claim.user_like core.source="s2a-local 1"
 @s2a.w.self core.word text=i text=my means=s2a.role.self core.source="s2a-local 1"

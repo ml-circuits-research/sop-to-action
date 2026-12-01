@@ -12,6 +12,7 @@ import { STOP_WORDS } from '../knowledge/lemmatize.mjs';
 import { resolvedConstraints } from '../knowledge/preferences.mjs';
 import { splitSentencesClean } from '../nlu/reader.mjs';
 import { lowerLeadUnlessProper } from '../realize/realizer.mjs';
+import { ARTIFACT_KINDS, TEXT_TRACE_KINDS } from './text-tools.mjs';
 
 /**
  * Symbolic summarization (compression), logical micro-composition (expansion),
@@ -155,9 +156,61 @@ function clauseKey(sentence) {
  * non-empty text is a primary answer fact — no closed whitelist of "answerable" kinds.
  */
 const ROLE_KINDS = new Set(['remembered', 'unknown_entity', 'missing_attribute', 'serendipity', 'memory_bridge', 'bridge_fact']);
+/** Proofreading/rewrite traces are provenance for the artifact, not answer prose. */
+for (const kind of TEXT_TRACE_KINDS) ROLE_KINDS.add(kind);
 
 /** Meta question kinds that must not end with a conversational follow-up. */
 const META_QUESTION_KINDS = new Set(['summarize', 'compose', 'what_if']);
+
+/**
+ * The artifact finding ids of a request turn, in the order a verbatim reply prefers them. Several
+ * wires of ONE kind are the lines of one artifact (an outline, an extraction): the tool writes the
+ * line number into `val`, so sorting by it keeps the source order.
+ */
+const ARTIFACT_PRIORITY = [
+  'proofread_result',
+  'rewrite_result',
+  'summary_result',
+  'outline_result',
+  'extracted_item',
+  'formatted_output',
+];
+
+export function primaryArtifactIds(circuit) {
+  const artifacts = circuit.activeByType('solve.finding')
+    .filter((f) => ARTIFACT_KINDS.has(attrFirst(f, 'kind', '')) && findingText(f));
+  if (!artifacts.length) return [];
+  for (const kind of ARTIFACT_PRIORITY) {
+    const group = artifacts.filter((f) => attrFirst(f, 'kind') === kind);
+    if (!group.length) continue;
+    return [...group]
+      .sort((a, b) => Number(attrFirst(a, 'val', 0)) - Number(attrFirst(b, 'val', 0)))
+      .map((f) => f.id);
+  }
+  return artifacts.map((f) => f.id);
+}
+
+/**
+ * The intent kinds that hand the system a payload (the request-verb kinds of the closed kind
+ * vocabulary in schemas/w.s2a.intent.schema.sop). Their answer is the artifact their tool
+ * published, never prose about it.
+ */
+export const REQUEST_INTENT_KINDS = new Set(['proofread', 'summarize', 'rewrite', 'outline', 'extract']);
+
+/**
+ * Does this turn answer with an artifact instead of prose? The resolved `output_discipline`
+ * (verbatim_artifact) and the `preserve_layout` constraint say so — and so does the turn itself: a
+ * request intent whose tool published an artifact is answered by that artifact even where the
+ * request kind carries no discipline policy (bridge until every request kind has one in
+ * knowledge/rules/plan/refinement.sop).
+ */
+export function verbatimArtifactReply(style, circuit = null) {
+  if (style?.outputDiscipline === 'verbatim_artifact' || Boolean(style?.preserveLayout)) return true;
+  if (!circuit) return false;
+  const requested = circuit.byType('turn.intent')
+    .some((w) => REQUEST_INTENT_KINDS.has(attrFirst(w, 'kind', '')));
+  return requested && primaryArtifactIds(circuit).length > 0;
+}
 
 function prefValues(prefs, key) {
   return prefs?.getAll ? prefs.getAll(key) : [];
@@ -503,6 +556,18 @@ export function guardClauses({ sentences = [], constraints, session = {}, exempt
 export function planDiscourseMoves({ circuit, session = {}, style, finalAnswer = false, excludeIds = null, nothingResolved = false, allRepeatBlocked = false }) {
   const excluded = excludeIds || new Set();
   const findings = circuit.activeByType('solve.finding').filter((f) => !excluded.has(f.id));
+
+  // output_discipline=verbatim_artifact: the reply IS the artifact the request tool published —
+  // one move, its own findings, no greeting/serendipity/bridge/follow-up and no answer wrapper.
+  // The artifact is exempt from the target-coherence filter by construction (it is the answer to
+  // a payload request, not a retrieved fact about the turn's entities), so this branch reads the
+  // active findings directly instead of the filtered set. `preserve_layout` (outline/extract)
+  // asks for the same thing: a laid-out artifact must not be re-flowed into prose sentences.
+  if (verbatimArtifactReply(style, circuit)) {
+    const artifactIds = primaryArtifactIds(circuit);
+    if (artifactIds.length) return [{ move: 'emit_artifact', refIds: artifactIds }];
+  }
+
   const question = circuit.byType('turn.question')[0];
   const qKind = attrFirst(question, 'kind', 'open_remark');
   const withText = (kinds) => findings.filter((f) => kinds.includes(attrFirst(f, 'kind')) && findingText(f));
@@ -700,10 +765,14 @@ export function opChatReply({ circuit, ctx, wave }) {
   // ---- 1. Pre-realization finding filter -------------------------------------
   const filter = filterFindings({ circuit, constraints, turn, exemptions, session, repeatPolicy });
 
+  // A verbatim artifact turn answers with the artifact and nothing else: no intent-driven
+  // acknowledgement/confirmation/decline move may be prepended to it.
+  const verbatimArtifact = verbatimArtifactReply(style, circuit) && primaryArtifactIds(circuit).length > 0;
+
   // ---- 2. Intent-driven moves (acknowledge / confirm / decline) ---------------
   const plannedByPolicy = [];
   const protectedTexts = new Set();
-  for (const rule of constraints) {
+  for (const rule of (verbatimArtifact ? [] : constraints)) {
     if (rule.onHit !== 'emit_move' || !rule.emitMove) continue;
     if (!constraintApplies(rule, { intents, exemptions })) continue;
     if (rule.emitKind && rule.emitKind === 'social_ack' && ackPolicy === 'minimal') continue;
@@ -787,7 +856,7 @@ export function opChatReply({ circuit, ctx, wave }) {
     discipline: finalAnswer ? 'final' : 'normal',
     // A verbatim artifact request owns its own length (the resolved constraint), so the
     // final-answer 2-sentence discipline does not truncate it.
-    maxSentences: finalAnswer && style.outputDiscipline !== 'verbatim_artifact' ? 2 : style.maxSentences,
+    maxSentences: finalAnswer && !verbatimArtifact ? 2 : style.maxSentences,
   });
 
   if (planned) {
@@ -806,7 +875,11 @@ export function opChatReply({ circuit, ctx, wave }) {
     protectedTexts,
   });
 
-  let replyText = guard.kept.join(' ').replace(/\s+/g, ' ').trim();
+  // A laid-out reply (outline/extract lines, a verbatim artifact) is joined line by line; the
+  // whitespace flattening below would otherwise collapse the newlines the layout carries.
+  let replyText = verbatimArtifact
+    ? guard.kept.map((s) => String(s).trim()).filter(Boolean).join('\n')
+    : guard.kept.join(' ').replace(/\s+/g, ' ').trim();
 
   // ---- 5. Fallback moves: nothing left to say ---------------------------------
   if (!replyText && !finalAnswer) {
@@ -907,17 +980,34 @@ export function commitTurnToSession(session, circuit, { text = '', replyText = n
     const val = attrFirst(f, 'val', '');
     const fText = attrFirst(f, 'text', '');
     const kind = attrFirst(f, 'kind', '');
-    if (entity && attr && val) {
+    // An artifact (a proofread/outline/summary line) is not a knowledge triple: its attr/val are
+    // line markers and rule ids, so it never enters session.said.
+    const isArtifact = ARTIFACT_KINDS.has(kind) || TEXT_TRACE_KINDS.has(kind);
+    if (!isArtifact && entity && attr && val) {
       const key = `${entity}|${attr}|${val}`;
       if (!saidKeys.has(key)) {
         saidKeys.add(key);
         session.said.push({ entity, key: attr, val });
       }
     }
-    if (fText && !['remembered', 'unknown_entity', 'missing_attribute', 'summary', 'composition'].includes(kind)) {
+    if (fText && !isArtifact
+      && !['remembered', 'unknown_entity', 'missing_attribute', 'summary', 'composition'].includes(kind)) {
       deliveredFacts.push({ entity, attr, text: fText, sourceShard: attrFirst(f, 'source_shard', '') });
     }
   }
+
+  // The artifact this turn delivered, so a follow-up ("now make it more formal") can resolve its
+  // payload from it: `extract_payload`/`resolvePayload` read session.lastArtifact.
+  const artifactIds = primaryArtifactIds(circuit);
+  const artifactLines = artifactIds.map((id) => attrFirst(circuit.get(id), 'text', '')).filter(Boolean);
+  const lastArtifact = artifactLines.length
+    ? {
+      text: artifactLines.join('\n'),
+      kind: attrFirst(circuit.get(artifactIds[0]), 'kind', ''),
+      sourceShard: attrFirst(circuit.get(artifactIds[0]), 'source_shard', ''),
+    }
+    : null;
+  if (lastArtifact) session.lastArtifact = lastArtifact;
 
   const entities = [...new Set(circuit.byType('turn.entity')
     .filter((e) => attrFirst(e, 'known') === 'true')
@@ -964,10 +1054,12 @@ export function commitTurnToSession(session, circuit, { text = '', replyText = n
     }
     last.facts = facts;
     last.entities = [...new Set([...(last.entities || []), ...entities])];
+    if (lastArtifact) last.lastArtifact = lastArtifact;
     return last;
   }
 
   const entry = { userText: text, replyText: reply, entities, facts: deliveredFacts };
+  if (lastArtifact) entry.lastArtifact = lastArtifact;
   session.history.push(entry);
   return entry;
 }
