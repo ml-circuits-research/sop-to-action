@@ -1,11 +1,15 @@
 {
-  "runAt": "2026-12-01T09:06:49.627Z",
+  "runAt": "2026-12-01T09:19:02.001Z",
   "seed": 101,
   "nlu": [
     "spacy"
   ],
   "strategies": [
-    "decision-table"
+    "decision-table",
+    "beam-kernel",
+    "horn-regression",
+    "guided-synthesis",
+    "episodic-qud"
   ],
   "cases": [
     "smoke"
@@ -15,22 +19,113 @@
       "smoke": {
         "decision-table": {
           "auto": {
-            "passed": 0,
+            "passed": 2,
             "total": 2,
             "checks": [
               {
                 "turn": 3,
                 "expected": "no",
-                "actual": "No — even though penguin is a bird, penguin cannot fly (penguin can swim). A penguin's wings work like stiff flippers for fast underwater swimming rather than flying in air. Speaking of that, penguin eats fish, krill and squid.",
+                "actual": "No — even though penguin is a bird, penguin cannot fly (penguin can swim).",
+                "ok": true
+              },
+              {
+                "turn": 4,
+                "expected": "2",
+                "actual": "2 — Mars has 2 moons.",
+                "ok": true
+              }
+            ]
+          },
+          "naturalness": null,
+          "correctness": null,
+          "judgeNote": ""
+        },
+        "beam-kernel": {
+          "auto": {
+            "passed": 2,
+            "total": 2,
+            "checks": [
+              {
+                "turn": 3,
+                "expected": "no",
+                "actual": "No — even though penguin is a bird, penguin cannot fly (penguin can swim). A penguin's wings work like stiff flippers for fast underwater swimming rather than flying in air.",
+                "ok": true
+              },
+              {
+                "turn": 4,
+                "expected": "2",
+                "actual": "Mars has 2 moons. Its soil is full of iron that has rusted.",
+                "ok": true
+              }
+            ]
+          },
+          "naturalness": null,
+          "correctness": null,
+          "judgeNote": ""
+        },
+        "horn-regression": {
+          "auto": {
+            "passed": 1,
+            "total": 2,
+            "checks": [
+              {
+                "turn": 3,
+                "expected": "no",
+                "actual": "No — even though penguin is a bird, penguin cannot fly (penguin can swim). A penguin's wings work like stiff flippers for fast underwater swimming rather than flying in air. Verified link (biological_exception): penguin is classified as a bird yet cannot fly.",
                 "ok": false,
                 "near": true
               },
               {
                 "turn": 4,
                 "expected": "2",
-                "actual": "Mars has 2 moons. Fun detail: Mars belongs to the rocky planets. Would you like to dig deeper into Mars?",
-                "ok": false,
-                "near": true
+                "actual": "Mars has 2 moons.",
+                "ok": true
+              }
+            ]
+          },
+          "naturalness": null,
+          "correctness": null,
+          "judgeNote": ""
+        },
+        "guided-synthesis": {
+          "auto": {
+            "passed": 2,
+            "total": 2,
+            "checks": [
+              {
+                "turn": 3,
+                "expected": "no",
+                "actual": "No — even though penguin is a bird, penguin cannot fly (penguin can swim). A penguin's wings work like stiff flippers for fast underwater swimming rather than flying in air.",
+                "ok": true
+              },
+              {
+                "turn": 4,
+                "expected": "2",
+                "actual": "Mars has 2 moons. Its soil is full of iron that has rusted.",
+                "ok": true
+              }
+            ]
+          },
+          "naturalness": null,
+          "correctness": null,
+          "judgeNote": ""
+        },
+        "episodic-qud": {
+          "auto": {
+            "passed": 2,
+            "total": 2,
+            "checks": [
+              {
+                "turn": 3,
+                "expected": "no",
+                "actual": "No — even though penguin is a bird, penguin cannot fly (penguin can swim). A penguin's wings work like stiff flippers for fast underwater swimming rather than flying in air.",
+                "ok": true
+              },
+              {
+                "turn": 4,
+                "expected": "2",
+                "actual": "Mars has 2 moons. Its soil is full of iron that has rusted.",
+                "ok": true
               }
             ]
           },

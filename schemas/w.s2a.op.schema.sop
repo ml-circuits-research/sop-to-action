@@ -1,0 +1,14 @@
+# Closed SOP Lang v1.1 schema for the sop-to-action op catalog (local to sop-to-action).
+# One `op.decl` wire per registry op in src/rewriters/index.mjs (worlds/ops.sop is the catalog).
+# Startup parity (src/index.mjs assertOpDeclarations) requires the declared names to equal the
+# registry keys and exactly one op to declare writes=chat.reply.
+@w.s2a.op core.module name=w.s2a.op version=1 exports=op.decl
+
+@op.decl core.type of=op.decl closed=true
+@op.decl.name core.slot of=op.decl key=name id=true required=true present=true kind=atom
+@op.decl.phase core.slot of=op.decl key=phase enum=bind enum=interpret enum=plan enum=solve enum=replan enum=compose enum=realize required=true present=true
+@op.decl.pure core.slot of=op.decl key=pure required=true present=true kind=boolean
+@op.decl.reads core.slot of=op.decl key=reads many=true kind=atom
+@op.decl.writes core.slot of=op.decl key=writes many=true kind=atom
+@op.decl.arg core.slot of=op.decl key=arg prefix=true many=true kind=atom kind=string
+@op.decl.summary core.slot of=op.decl key=summary required=true present=true kind=string

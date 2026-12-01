@@ -24,6 +24,9 @@
 @discourse.constraint.description core.slot of=discourse.constraint key=description kind=string
 
 @pref.weight core.type of=pref.weight closed=true
+# DEPRECATED: pref.weight is superseded by agent.pref (schemas/w.s2a.pref.schema.sop).
+# knowledge/rules/beam-kernel/refinements.sop still emits pref.weight wires; Phase B migrates
+# them to agent.pref and retires this type. Do not add new pref.weight consumers.
 @pref.weight.name core.slot of=pref.weight key=name id=true required=true present=true kind=atom
 @pref.weight.layer core.slot of=pref.weight key=layer required=true present=true enum=session enum=user enum=policy enum=default
 @pref.weight.metric core.slot of=pref.weight key=metric required=true present=true kind=atom

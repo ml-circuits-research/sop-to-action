@@ -1,14 +1,15 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { Circuit } from './core/circuit.mjs';
 import { createRng } from './core/rng.mjs';
 import { SchemaValidator } from './core/schema-validator.mjs';
-import { attrFirst } from './core/sop.mjs';
+import { attrFirst, attrValues, parseSop } from './core/sop.mjs';
 import { KnowledgeCatalog } from './knowledge/catalog.mjs';
 import { createNluReader, splitSentencesClean } from './nlu/reader.mjs';
 import { DiscourseRealizer } from './realize/realizer.mjs';
 import { updateQudFromReply } from './rewriters/episodic-qud.mjs';
 import { createRewriterRegistry } from './rewriters/index.mjs';
+import { commitTurnToSession } from './rewriters/transforms.mjs';
 import { BeamKernelStrategy } from './strategies/beam-kernel.mjs';
 import { DecisionTableEngine } from './strategies/decision-table.mjs';
 import { EpisodicQudStrategy } from './strategies/episodic-qud.mjs';
@@ -18,6 +19,8 @@ import { HornRegressionStrategy } from './strategies/horn-regression.mjs';
 const WORLD_FILE = (name) => fileURLToPath(new URL(`../worlds/${name}`, import.meta.url));
 const RULE_FILE = (name) => fileURLToPath(new URL(`../knowledge/rules/${name}`, import.meta.url));
 const SCHEMA_FILE = (name) => fileURLToPath(new URL(`../schemas/${name}`, import.meta.url));
+
+export const OPS_FILE = fileURLToPath(new URL('../worlds/ops.sop', import.meta.url));
 const SYNTAX_SCHEMA_FILE = fileURLToPath(new URL('../../soplang-nlu/schemas/syntax/schema.sop', import.meta.url));
 
 export const AVAILABLE_STRATEGIES = ['decision-table', 'beam-kernel', 'horn-regression', 'guided-synthesis', 'episodic-qud'];
@@ -56,6 +59,53 @@ export function resolveStrategyName(input) {
     throw new Error(`Unknown strategy "${input}". Choose one of: ${AVAILABLE_STRATEGIES.join(', ')} (or 1..5 / dt / beam / horn / guided / episodic)`);
   }
   return canonical;
+}
+
+/**
+ * Startup parity between the declarative op catalog (worlds/ops.sop) and the JS registry:
+ * the declared names must equal the registry keys, and exactly one op may declare writes=chat.reply.
+ */
+export function checkOpDeclarations({ registry, opsFile = OPS_FILE } = {}) {
+  const declared = new Set();
+  const replyWriters = [];
+  const wires = existsSync(opsFile) ? parseSop(readFileSync(opsFile, 'utf8')) : [];
+  for (const w of wires) {
+    if (w.type !== 'op.decl') continue;
+    const name = attrFirst(w, 'name');
+    if (!name) continue;
+    declared.add(name);
+    if (attrValues(w, 'writes').includes('chat.reply')) replyWriters.push(name);
+  }
+
+  const registryNames = new Set(Object.keys(registry || {}));
+  const missingDeclarations = [...registryNames].filter((n) => !declared.has(n)).sort();
+  const missingOps = [...declared].filter((n) => !registryNames.has(n)).sort();
+
+  const problems = [];
+  if (missingDeclarations.length) {
+    problems.push(`registry ops without an op.decl in worlds/ops.sop: ${missingDeclarations.join(', ')}`);
+  }
+  if (missingOps.length) {
+    problems.push(`op.decl names without a registry op: ${missingOps.join(', ')}`);
+  }
+  if (replyWriters.length !== 1) {
+    problems.push(`expected exactly one op declaring writes=chat.reply, found ${replyWriters.length}${replyWriters.length ? ` (${replyWriters.join(', ')})` : ''}`);
+  }
+
+  return {
+    ok: problems.length === 0,
+    message: problems.length ? `op.decl parity check failed: ${problems.join('; ')}` : '',
+    declared: [...declared].sort(),
+    missingDeclarations,
+    missingOps,
+    replyWriters,
+  };
+}
+
+export function assertOpDeclarations(opts = {}) {
+  const result = checkOpDeclarations(opts);
+  if (!result.ok) throw new Error(result.message);
+  return result;
 }
 
 function createStrategyEngine(strategy) {
@@ -105,6 +155,7 @@ export async function createSynthesizer({
   const dtEngine = getOrBuildEngine('decision-table');
   const realizer = new DiscourseRealizer([WORLD_FILE('discourse-patterns.sop')]);
   const rewriters = createRewriterRegistry();
+  assertOpDeclarations({ registry: rewriters, opsFile: OPS_FILE });
 
   const schemaFiles = [
     SCHEMA_FILE('w.s2a.dt.schema.sop'),
@@ -115,6 +166,7 @@ export async function createSynthesizer({
     SCHEMA_FILE('w.s2a.wsd.schema.sop'),
     SCHEMA_FILE('w.s2a.kernel.schema.sop'),
     SCHEMA_FILE('w.s2a.pref.schema.sop'),
+    SCHEMA_FILE('w.s2a.op.schema.sop'),
     ...(existsSync(SYNTAX_SCHEMA_FILE) ? [SYNTAX_SCHEMA_FILE] : []),
   ].filter((p) => existsSync(p));
   const schemaValidator = new SchemaValidator(schemaFiles);
@@ -181,6 +233,7 @@ export async function createSynthesizer({
       const runRes = await activeEngine.run(circuit, {
         text,
         catalog,
+        prefs: catalog.prefs,
         session,
         rng: turnRng,
         realizer,
@@ -193,6 +246,8 @@ export async function createSynthesizer({
       const replyWire = circuit.get('reply1');
       const reply = replyWire ? attrFirst(replyWire, 'text', '') : '';
       updateQudFromReply(session, reply);
+      // The host owns turn-level session writes: the chat.reply op itself stays pure.
+      commitTurnToSession(session, circuit, { text, replyText: reply });
 
       return {
         text,
@@ -233,6 +288,7 @@ export async function createSynthesizer({
       const res = await eng.run(circuit, {
         text,
         catalog,
+        prefs: catalog.prefs,
         session: isoSession,
         rng: createRng(compareSeed),
         realizer,

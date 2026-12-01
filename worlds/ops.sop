@@ -1,0 +1,48 @@
+# Op catalog for sop-to-action (SOP Lang v1.1, schema: schemas/w.s2a.op.schema.sop).
+# One op.decl wire per registry op in src/rewriters/index.mjs — the JS registry is the glue,
+# this file is the declarative catalog. Startup parity (assertOpDeclarations) fails loudly if
+# the declared names diverge from the registry keys, or if the reply op is not uniquely declared.
+#
+# `pure=true` means: the op only reads the circuit (plus read-only catalog/preference lookups)
+# and writes wires. `pure=false` means it touches session state, the memory/sqlite store, or the
+# NLU. `writes=` names the wire types the op emits, `reads=` the types it inspects.
+
+# --- BIND -------------------------------------------------------------------
+@op.lex.bind op.decl name=lex.bind phase=bind pure=false reads=core.word reads=syntax.clause reads=turn.meta writes=lex.cue writes=turn.entity summary="Binds core.word cues to lex.cue wires and registers turn entities from syntax"
+
+# --- INTERPRET --------------------------------------------------------------
+@op.interpret.emit_claims op.decl name=interpret.emit_claims phase=interpret pure=true reads=lex.cue reads=turn.entity writes=turn.claim summary="Emits turn.claim wires for self-disclosures (name, likes)"
+@op.interpret.emit_question op.decl name=interpret.emit_question phase=interpret pure=true reads=lex.cue writes=turn.question arg.kind=atom arg.attr=atom summary="Emits a turn.question wire from a lexical intent"
+@op.interpret.resolve_clauses op.decl name=interpret.resolve_clauses phase=interpret pure=true reads=syntax.clause reads=lex.cue writes=turn.question writes=turn.entity summary="Derives the turn question kind from clauses, cues and entities"
+@op.interpret.mark_assimilated op.decl name=interpret.mark_assimilated phase=interpret pure=true reads=turn.meta writes=turn.meta summary="Marks the turn as assimilated so planning may start"
+@op.memory.consolidate op.decl name=memory.consolidate phase=interpret pure=false reads=turn.claim writes=mem.fact writes=mem.said summary="Persists user name/likes claims into session memory"
+
+# --- PLAN -------------------------------------------------------------------
+@op.plan.emit_step op.decl name=plan.emit_step phase=plan pure=true reads=plan.step writes=plan.step arg.cap=atom arg.order=atom summary="Appends one plan.step for a capability"
+@op.plan.finalize_initial op.decl name=plan.finalize_initial phase=plan pure=true reads=plan.step reads=turn.question writes=plan.goal summary="Creates the plan.goal and its ordered step refs"
+@op.plan.mark_replan_done op.decl name=plan.mark_replan_done phase=replan pure=true reads=turn.meta writes=turn.meta summary="Closes the replan phase"
+@op.meta.replan op.decl name=meta.replan phase=replan pure=true reads=plan.step reads=plan.rewrite writes=plan.rewrite writes=plan.step writes=turn.meta arg.reason=atom arg.cap=atom summary="Records a plan.rewrite and queues the compensating capability"
+
+# --- SOLVE ------------------------------------------------------------------
+@op.memory.recall_context op.decl name=memory.recall_context phase=bind pure=false reads=mem.fact writes=turn.entity summary="Recalls long-term memory (name, likes) into the turn context"
+@op.memory.bridge op.decl name=memory.bridge phase=solve pure=false reads=mem.fact writes=solve.finding summary="Bridges a fresh topic to a remembered interest"
+@op.plan.execute_next_step op.decl name=plan.execute_next_step phase=solve pure=false reads=plan.step writes=plan.step writes=solve.finding summary="Dispatches the next pending plan.step capability onto the Blackboard"
+@op.query.solve op.decl name=query.solve phase=solve pure=false reads=turn.question writes=solve.finding summary="Relational/attribute lookup over the knowledge graph"
+@op.utility.solve op.decl name=utility.solve phase=solve pure=false reads=turn.question reads=turn.entity writes=solve.finding summary="Utility layer: math, units, logic, social pragmatics, practical QA"
+@op.solve.deduce op.decl name=solve.deduce phase=solve pure=false reads=turn.question writes=solve.finding summary="Class-based deduction with honest class exceptions"
+@op.solve.abduce op.decl name=solve.abduce phase=solve pure=true reads=turn.question writes=solve.finding summary="Causal explanation by abduction over grounded facts"
+@op.solve.compare op.decl name=solve.compare phase=solve pure=true reads=turn.question writes=solve.finding summary="Shared traits, contrasts and scale comparisons"
+@op.solve.hypothetical op.decl name=solve.hypothetical phase=solve pure=true reads=turn.question writes=solve.finding writes=hypo.state summary="Counterfactual projection on a forked circuit"
+@op.solve.open_chat op.decl name=solve.open_chat phase=solve pure=true reads=solve.finding writes=solve.finding summary="Social/open-chat acknowledgement grounded in the turn"
+@op.solve.honest_unknown op.decl name=solve.honest_unknown phase=solve pure=true reads=turn.entity writes=solve.finding summary="Honest abstention for unknown or missing knowledge"
+@op.explore.serendipity op.decl name=explore.serendipity phase=solve pure=false reads=solve.finding writes=solve.finding summary="Pulls non-repeated adjacent facts to avoid a dry answer"
+
+# --- COMPOSE / REALIZE ------------------------------------------------------
+@op.transform.summarize op.decl name=transform.summarize phase=compose pure=true reads=solve.finding writes=solve.finding summary="Symbolic compression of the dialogue history"
+@op.transform.compose op.decl name=transform.compose phase=compose pure=true reads=solve.finding writes=solve.finding summary="Logical micro-composition across the facts on the circuit"
+# PHASE-A: the single reply op. Pure: it plans/realizes moves and writes wires only;
+# the host (src/index.mjs commitTurnToSession) owns all turn-level session writes.
+@op.chat.reply op.decl name=chat.reply phase=realize pure=true reads=solve.finding reads=discourse.move reads=lex.cue writes=discourse.move writes=chat.reply summary="The one common chat tool: plan discourse moves and realize the reply1 wire"
+# PHASE-A deprecated alias of chat.reply (same implementation; deleted in Phase B together
+# with the registry alias). It intentionally does NOT declare writes=chat.reply.
+@op.discourse.compose_and_realize op.decl name=discourse.compose_and_realize phase=realize pure=true reads=solve.finding reads=lex.cue writes=discourse.move summary="PHASE-A deprecated alias of chat.reply (same function; removed in Phase B)"

@@ -1,21 +1,34 @@
-# Discourse realization patterns for sop-to-action (SOP Lang v1.1).
+# Discourse realization patterns for sop-to-action (SOP Lang v1.1, schema: schemas/w.s2a.casual.schema.sop).
 # Multiple variants per move allow seeded anti-repetition across turns and experiments.
+#   tone=  warm|curious|neutral  — preferred variant for the `tone` agent preference.
+#   when=  condition slot the realizer must satisfy to use the variant
+#          (has_name, name_and_likes, epistemic_hedge, topic_available, token_only).
+# Text templates fill the slots handed to them by the chat.reply op; a move without a
+# matching pattern falls back to the move's own finding text (never dropped).
 
-@d.greet.1 discourse.pattern move=greet weight=2 text="Hi {user_prefix}! Great to chat with you."
-@d.greet.2 discourse.pattern move=greet weight=1 text="Hello {user_prefix}! Always happy to explore a topic together."
+@d.greet.1 discourse.pattern move=greet weight=2 tone=warm when=no_name text="Hi! Great to chat with you."
+@d.greet.2 discourse.pattern move=greet weight=2 tone=warm when=has_name text="Hi {user_prefix}! Great to chat with you."
+@d.greet.3 discourse.pattern move=greet weight=1 tone=curious text="Hello {user_prefix}! Always glad to follow a topic where it leads."
 
-@d.remember.1 discourse.pattern move=ack_remember weight=2 text="Nice to meet you{user_comma} — I'll keep in mind that you love {likes_list}."
-@d.remember.2 discourse.pattern move=ack_remember weight=2 text="Got it{user_comma} — I'll remember your interest in {likes_list}."
-@d.remember.3 discourse.pattern move=ack_remember weight=1 text="Love that{user_comma} — {likes_list} give us plenty of cool threads to explore."
+@d.remember.name discourse.pattern move=ack_remember weight=3 tone=warm when=has_name text="Nice to meet you, {user_name}!"
+@d.remember.1 discourse.pattern move=ack_remember weight=2 tone=warm when=name_and_likes text="Nice to meet you{user_comma} — I'll keep in mind that you love {likes_list}."
+@d.remember.2 discourse.pattern move=ack_remember weight=2 tone=neutral when=name_and_likes text="Got it{user_comma} — I'll remember your interest in {likes_list}."
+@d.remember.3 discourse.pattern move=ack_remember weight=1 tone=curious when=name_and_likes text="Love that{user_comma} — {likes_list} give us plenty of threads to pull."
 
-@d.serendipity.1 discourse.pattern move=serendipity_hook weight=2 text="Fun detail: {fact}."
-@d.serendipity.2 discourse.pattern move=serendipity_hook weight=2 text="Speaking of that, {fact}."
-@d.serendipity.3 discourse.pattern move=serendipity_hook weight=2 text="One surprising thing here is that {fact}."
-@d.serendipity.4 discourse.pattern move=serendipity_hook weight=1 text="What makes this especially interesting is that {fact}."
+@d.serendipity.1 discourse.pattern move=serendipity_hook weight=2 tone=curious text="{fact}"
+@d.serendipity.2 discourse.pattern move=serendipity_hook weight=2 tone=neutral text="A related detail is that {fact}."
+@d.serendipity.3 discourse.pattern move=serendipity_hook weight=1 tone=warm text="On the same thread, {fact}."
 
-@d.bridge.1 discourse.pattern move=memory_bridge weight=2 text="And since you're into {memory_topic}, there's a neat connection: {fact}."
-@d.bridge.2 discourse.pattern move=memory_bridge weight=2 text="Tying this back to {memory_topic} that you enjoy: {fact}."
+@d.bridge.1 discourse.pattern move=memory_bridge weight=2 tone=warm text="And since you're into {memory_topic}, there's a neat connection: {fact}."
+@d.bridge.2 discourse.pattern move=memory_bridge weight=2 tone=curious text="Tying this back to {memory_topic} that you enjoy: {fact}."
 
-@d.followup.1 discourse.pattern move=followup weight=2 text="Would you like to dig deeper into {topic}?"
-@d.followup.2 discourse.pattern move=followup weight=2 text="Curious if you'd like to explore {topic} next?"
-@d.followup.3 discourse.pattern move=followup weight=1 text="Makes you wonder what else connects to {topic}, doesn't it?"
+@d.followup.1 discourse.pattern move=followup weight=2 tone=curious text="What should we take on next?"
+@d.followup.2 discourse.pattern move=followup weight=2 tone=warm when=topic_available text="Want to stay with {topic} or switch to something else?"
+@d.followup.3 discourse.pattern move=followup weight=1 tone=neutral text="Anything else you'd like to poke at?"
+
+@d.partial.1 discourse.pattern move=partial_missing weight=2 tone=neutral when=epistemic_hedge text="To be honest, {text}."
+
+@d.answer.1 discourse.pattern move=answer_token weight=2 tone=neutral text="{answer} — {clause}."
+@d.answer.2 discourse.pattern move=answer_token weight=1 tone=neutral when=token_only text="{answer}."
+
+@d.final.unknown.1 discourse.pattern move=final_unknown weight=2 tone=neutral text="I don't have a verified answer to that one."

@@ -20,6 +20,11 @@
 @s2a.w.tell core.word text=tell text=describe text=explain means=s2a.intent.imperative_def core.source="s2a-local 1"
 @s2a.w.greet core.word text=hi text=hello text=hey means=s2a.intent.greet core.source="s2a-local 1"
 
+# --- Final-answer discipline cues (user asks for a bare answer token) ---
+# Binds to lex.cue kind=intent value=final_answer through the generic core.word path;
+# chat.reply then answers token-first with no flavor sentences and no follow-up question.
+@s2a.w.final_answer core.word text="answer with a single word" text="answer with one word" text="answer with just the number" text="just the number" text="only the number" text="yes or no" text="a single word" text="one word" means=s2a.intent.final_answer core.source="s2a-local 1"
+
 # --- Self-disclosure claims & pronominal roles ---
 @s2a.w.like core.word text=love text=like text=enjoy text=prefer means=s2a.claim.user_like core.source="s2a-local 1"
 @s2a.w.self core.word text=i text=my means=s2a.role.self core.source="s2a-local 1"

@@ -86,4 +86,4 @@
 # PHASE 5: COMPOSE & REALIZE (discourse planning & surface realization)
 # ==============================================================================
 @g.compose dt.group name=g_compose phase=compose policy=first_match priority=60 f.replan_done=true f.plan_status=solving
-@r.compose.build dt.rule group=g_compose name=compose_discourse_circuit priority=60 f.plan_status=solving op=discourse.compose_and_realize
+@r.compose.build dt.rule group=g_compose name=compose_discourse_circuit priority=60 f.plan_status=solving op=chat.reply

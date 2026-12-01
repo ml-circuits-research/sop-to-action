@@ -26,7 +26,7 @@ import {
   opSolveOpenChat,
 } from './solvers.mjs';
 import {
-  opDiscourseComposeAndRealize,
+  opChatReply,
   opTransformCompose,
   opTransformSummarize,
 } from './transforms.mjs';
@@ -58,6 +58,7 @@ export function createRewriterRegistry() {
     'explore.serendipity': opExploreSerendipity,
     'transform.summarize': opTransformSummarize,
     'transform.compose': opTransformCompose,
-    'discourse.compose_and_realize': opDiscourseComposeAndRealize,
+    'chat.reply': opChatReply,
+    'discourse.compose_and_realize': opChatReply, // PHASE-A alias: same function; deleted in Phase B
   };
 }

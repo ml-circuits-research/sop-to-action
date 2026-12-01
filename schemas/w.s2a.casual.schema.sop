@@ -1,13 +1,6 @@
-# Closed SOP Lang v1.1 schema for casual-chat topics, preferences, bridges, and discourse patterns (local to sop-to-action).
-@w.s2a.casual core.module name=w.s2a.casual version=1 exports=agent.pref exports=topic.bridge exports=bridge.rule exports=discourse.pattern exports=topic.seed exports=bridge.assoc exports=bridge.insight
-
-@agent.pref core.type of=agent.pref closed=true
-@agent.pref.tone core.slot of=agent.pref key=tone kind=atom
-@agent.pref.max_sentences core.slot of=agent.pref key=max_sentences kind=integer min=1 max=10
-@agent.pref.prefer_contrasts core.slot of=agent.pref key=prefer_contrasts kind=boolean
-@agent.pref.prefer_memory_bridges core.slot of=agent.pref key=prefer_memory_bridges kind=boolean
-@agent.pref.avoid_dry_lists core.slot of=agent.pref key=avoid_dry_lists kind=boolean
-@agent.pref.min_rich_findings core.slot of=agent.pref key=min_rich_findings kind=integer min=1
+# Closed SOP Lang v1.1 schema for casual-chat topics, bridges, and discourse patterns (local to sop-to-action).
+# agent.pref lives ONLY in schemas/w.s2a.pref.schema.sop (single definition; loaded by PreferenceStore).
+@w.s2a.casual core.module name=w.s2a.casual version=1 exports=topic.bridge exports=bridge.rule exports=discourse.pattern exports=topic.seed exports=bridge.assoc exports=bridge.insight
 
 @topic.bridge core.type of=topic.bridge closed=true
 @topic.bridge.word core.slot of=topic.bridge key=word id=true required=true present=true kind=atom kind=string
@@ -22,6 +15,8 @@
 @discourse.pattern.move core.slot of=discourse.pattern key=move required=true present=true kind=atom
 @discourse.pattern.weight core.slot of=discourse.pattern key=weight kind=number min=0 default=1
 @discourse.pattern.text core.slot of=discourse.pattern key=text required=true present=true kind=string
+@discourse.pattern.tone core.slot of=discourse.pattern key=tone enum=warm enum=curious enum=neutral
+@discourse.pattern.when core.slot of=discourse.pattern key=when enum=has_name enum=no_name enum=name_and_likes enum=epistemic_hedge enum=topic_available enum=token_only
 
 @topic.seed core.type of=topic.seed closed=true
 @topic.seed.trigger core.slot of=topic.seed key=trigger required=true present=true many=true kind=atom kind=string

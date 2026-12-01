@@ -86,6 +86,8 @@
 @discourse.move.move core.slot of=discourse.move key=move required=true present=true kind=atom
 @discourse.move.topic core.slot of=discourse.move key=topic kind=atom kind=string
 @discourse.move.finding core.slot of=discourse.move key=finding many=true kind=ref type=solve.finding
+@discourse.move.pattern core.slot of=discourse.move key=pattern kind=atom kind=string
 
 @chat.reply core.type of=chat.reply closed=true
 @chat.reply.text core.slot of=chat.reply key=text required=true present=true kind=string
+@chat.reply.moves core.slot of=chat.reply key=moves many=true kind=ref type=discourse.move

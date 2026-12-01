@@ -37,98 +37,239 @@ function formatList(items) {
   return `${arr.slice(0, -1).join(', ')} and ${arr.at(-1)}`;
 }
 
+/** Plain whitespace token count of the first word, without regexes. */
+function firstWord(s) {
+  const t = stripTrailingDot(String(s ?? '').trim());
+  if (!t) return '';
+  const sp = t.indexOf(' ');
+  return sp < 0 ? t : t.slice(0, sp);
+}
+
 /**
- * Discourse realizer combining SOP Lang discourse.pattern wires with natural English smoothing.
+ * The crisp answer token carried by a solve.finding, or '' when it has none.
+ * Reads the wire's own attributes (verdict for yes/no questions, a short val for
+ * counts/names) so no English phrasing is baked into the code.
+ */
+export function answerTokenFor(finding) {
+  if (!finding) return '';
+  const verdict = String(attrFirst(finding, 'verdict', '')).trim();
+  if (verdict) return capFirst(verdict);
+  const val = String(attrFirst(finding, 'val', '')).trim();
+  if (val && !val.includes(' ') && val.length <= 16) return capFirst(val);
+  return '';
+}
+
+/**
+ * Discourse realizer: turns discourse.move wires into English using the discourse.pattern
+ * data wires (weights, `tone`, `when` conditions) instead of a fixed per-move JS switch
+ * of hardcoded strings. Unknown moves fall back to their own finding/move text.
  */
 export class DiscourseRealizer {
   constructor(patternFiles = []) {
-    this.patterns = new Map(); // move -> [{ weight, text }]
+    this.patterns = new Map(); // move -> [{ id, weight, text, tone, when }]
     for (const file of patternFiles) {
       const wires = parseSop(readFileSync(file, 'utf8'));
       for (const w of wires) {
         if (w.type !== 'discourse.pattern') continue;
         const move = attrFirst(w, 'move');
-        const weight = Number(attrFirst(w, 'weight', 1));
-        const text = attrFirst(w, 'text', '');
+        const entry = {
+          id: w.id,
+          weight: Number(attrFirst(w, 'weight', 1)),
+          text: attrFirst(w, 'text', ''),
+          tone: attrFirst(w, 'tone', null),
+          when: attrFirst(w, 'when', null),
+        };
         if (!this.patterns.has(move)) this.patterns.set(move, []);
-        this.patterns.get(move).push({ weight, text });
+        this.patterns.get(move).push(entry);
       }
     }
   }
 
-  _pickPattern(move, rng, used = null) {
+  /** 0 = preferred tone, 1 = neutral/unspecified, 2 = other tone. */
+  _toneTier(pattern, tone) {
+    if (!tone) return 1;
+    if (pattern.tone === tone) return 0;
+    if (!pattern.tone || pattern.tone === 'neutral') return 1;
+    return 2;
+  }
+
+  /**
+   * Pick a pattern for `move`. `conditions` lists the satisfied condition names in decreasing
+   * specificity, so `when=name_and_likes` wins over `when=has_name` when both hold.
+   */
+  _pickPattern(move, { rng = null, used = null, conditions = [], tone = null } = {}) {
     const list = this.patterns.get(move);
     if (!list?.length) return null;
-    const fresh = used ? list.filter((x) => !used.has(x.text)) : list;
-    const pool = fresh.length ? fresh : list;
-    const chosen = rng.pickWeighted(pool, (x) => x.weight)?.text || null;
-    if (chosen && used) used.add(chosen);
+
+    const tiered = [];
+    for (const p of list) {
+      if (p.when) {
+        const idx = conditions.indexOf(p.when);
+        if (idx < 0) continue;
+        tiered.push({ p, cond: idx });
+      } else {
+        tiered.push({ p, cond: conditions.length });
+      }
+    }
+    if (!tiered.length) return null;
+
+    const bestCond = Math.min(...tiered.map((t) => t.cond));
+    let pool = tiered.filter((t) => t.cond === bestCond).map((t) => t.p);
+
+    if (used) {
+      const fresh = pool.filter((p) => !used.has(p.id));
+      if (fresh.length) pool = fresh;
+    }
+    const bestTone = Math.min(...pool.map((p) => this._toneTier(p, tone)));
+    pool = pool.filter((p) => this._toneTier(p, tone) === bestTone);
+
+    const chosen = (rng ? rng.pickWeighted(pool, (p) => p.weight) : null) || pool[0];
+    if (chosen && used) used.add(chosen.id);
     return chosen;
   }
 
-  realize({ circuit, moveWires, session, rng, catalog = null }) {
+  _fill(template, slots) {
+    let out = template;
+    for (const [key, val] of Object.entries(slots)) {
+      out = out.replaceAll(`{${key}}`, String(val ?? ''));
+    }
+    return out.replaceAll(' !', '!');
+  }
+
+  /**
+   * Realize the ordered discourse.move wires into one reply text.
+   * Returns { text, sentences, uses } where `uses` records the discourse.pattern id picked
+   * for each move (provenance written back by the chat.reply op).
+   */
+  realize({ circuit, moveWires, session, rng, catalog = null, prefs = null, discipline = 'normal', maxSentences = null }) {
     const sentences = [];
+    const uses = [];
     const usedPatterns = new Set();
+    const tone = prefs?.tone || null;
+    const finalDiscipline = discipline === 'final';
     const ordered = [...moveWires].sort((a, b) => Number(attrFirst(a, 'order', 0)) - Number(attrFirst(b, 'order', 0)));
+
+    const pick = (move, conditions = []) => {
+      const p = this._pickPattern(move, { rng, used: usedPatterns, conditions, tone });
+      return p;
+    };
 
     for (const mw of ordered) {
       const move = attrFirst(mw, 'move');
       const findings = attrValues(mw, 'finding').map((id) => circuit.get(id)).filter(Boolean);
+      const record = (pattern) => {
+        if (pattern) uses.push({ move: mw.id, moveName: move, pattern: pattern.id });
+      };
 
       if (move === 'greet') {
-        const tpl = this._pickPattern('greet', rng) || 'Hi! Great to chat with you.';
-        const userPrefix = session.userName ? ` ${session.userName}` : '';
-        sentences.push(endSentence(tpl.replace('{user_prefix}', userPrefix).replaceAll(' !', '!')));
+        const hasName = Boolean(session.userName);
+        const pattern = pick('greet', hasName ? ['has_name'] : ['no_name']);
+        record(pattern);
+        const tpl = pattern?.text || 'Hi! Great to chat with you.';
+        sentences.push(endSentence(this._fill(tpl, { user_prefix: hasName ? ` ${session.userName}` : '' })));
       } else if (move === 'ack_remember') {
         const nameF = findings.find((f) => attrFirst(f, 'attr') === 'name');
         const likeFs = findings.filter((f) => attrFirst(f, 'attr') === 'likes');
         const userName = nameF ? attrFirst(nameF, 'val') : session.userName;
-        const likes = likeFs.map((f) => attrFirst(f, 'val'));
-        if (likes.length) {
-          const tpl = this._pickPattern('ack_remember', rng) || 'Nice to meet you{user_comma} — I will remember {likes_list}.';
-          const filled = tpl
-            .replace('{user_comma}', userName ? `, ${userName}` : '')
-            .replace('{likes_list}', formatList(likes));
-          sentences.push(endSentence(filled));
-        } else if (userName) {
-          sentences.push(`Nice to meet you, ${userName}!`);
+        const likes = likeFs.map((f) => attrFirst(f, 'val')).filter(Boolean);
+        const conditions = likes.length
+          ? (userName ? ['name_and_likes', 'has_name'] : ['name_and_likes'])
+          : (userName ? ['has_name'] : []);
+        const pattern = pick('ack_remember', conditions);
+        record(pattern);
+        if (pattern && likes.length) {
+          sentences.push(endSentence(this._fill(pattern.text, {
+            user_comma: userName ? `, ${userName}` : '',
+            user_name: userName || '',
+            likes_list: formatList(likes),
+          })));
+        } else if (pattern && userName) {
+          sentences.push(endSentence(this._fill(pattern.text, { user_name: userName })));
         }
       } else if (move === 'honest_unknown') {
-        const texts = findings.map((f) => attrFirst(f, 'text'));
-        sentences.push(endSentence(capFirst(texts.join('; '))));
+        const texts = findings.map((f) => attrFirst(f, 'text')).filter(Boolean);
+        if (texts.length) sentences.push(endSentence(capFirst(texts.join('; '))));
       } else if (move === 'partial_missing') {
-        const texts = findings.map((f) => attrFirst(f, 'text'));
-        sentences.push(endSentence(`To be honest, ${texts.join(' and ')}`));
+        const texts = findings.map((f) => attrFirst(f, 'text')).filter(Boolean);
+        const pattern = pick('partial_missing', ['epistemic_hedge']);
+        record(pattern);
+        if (texts.length) {
+          sentences.push(endSentence(this._fill(pattern?.text || 'To be honest, {text}.', { text: texts.join(' and ') })));
+        }
       } else if (move === 'answer_primary') {
-        const grouped = findings.map((f) => capFirst(attrFirst(f, 'text'))).filter(Boolean);
-        for (const g of grouped) sentences.push(endSentence(g));
+        const withText = findings.filter((f) => String(attrFirst(f, 'text', '')).trim());
+        if (finalDiscipline) {
+          const first = withText[0];
+          if (!first) {
+            const pattern = pick('final_unknown', ['epistemic_hedge']);
+            record(pattern);
+            sentences.push(endSentence(pattern?.text || "I don't have a verified answer to that one."));
+          } else {
+            const text = capFirst(stripTrailingDot(attrFirst(first, 'text')));
+            const token = answerTokenFor(first);
+            const leads = token && firstWord(text).toLowerCase() === token.toLowerCase();
+            if (!token || leads) {
+              sentences.push(endSentence(text));
+            } else {
+              const clause = lowerLeadUnlessProper(text, catalog);
+              const pattern = pick('answer_token', clause ? [] : ['token_only']);
+              record(pattern);
+              sentences.push(endSentence(this._fill(pattern?.text || '{answer} — {clause}.', { answer: token, clause })));
+            }
+          }
+        } else {
+          for (const f of withText) sentences.push(endSentence(capFirst(attrFirst(f, 'text'))));
+        }
       } else if (move === 'answer_bridge') {
         for (const f of findings) {
-          sentences.push(endSentence(capFirst(attrFirst(f, 'text'))));
+          const t = attrFirst(f, 'text', '');
+          if (t) sentences.push(endSentence(capFirst(t)));
         }
       } else if (move === 'serendipity_hook') {
         for (const f of findings) {
           const factText = attrFirst(f, 'text', '');
-          const tpl = this._pickPattern('serendipity_hook', rng, usedPatterns) || 'Speaking of that, {fact}.';
+          if (!factText) continue;
+          const pattern = pick('serendipity_hook');
+          record(pattern);
           const normalizedFact = lowerLeadUnlessProper(factText, catalog);
-          sentences.push(endSentence(tpl.replace('{fact}', normalizedFact)));
+          sentences.push(endSentence(capFirst(this._fill(pattern?.text || '{fact}', { fact: normalizedFact }))));
         }
       } else if (move === 'memory_bridge') {
         const f = findings[0];
         if (f) {
-          const tpl = this._pickPattern('memory_bridge', rng) || 'Since you like {memory_topic}, {fact}.';
-          const filled = tpl
-            .replace('{memory_topic}', attrFirst(f, 'other', 'that'))
-            .replace('{fact}', stripTrailingDot(attrFirst(f, 'text', '')));
+          const pattern = pick('memory_bridge');
+          record(pattern);
+          const filled = this._fill(pattern?.text || 'Since you like {memory_topic}, {fact}.', {
+            memory_topic: attrFirst(f, 'other', 'that'),
+            fact: stripTrailingDot(attrFirst(f, 'text', '')),
+          });
           sentences.push(endSentence(filled));
         }
       } else if (move === 'followup') {
+        if (finalDiscipline) continue;
         const topic = attrFirst(mw, 'topic', '');
-        const tpl = this._pickPattern('followup', rng) || 'Would you like to explore {topic} next?';
-        sentences.push(tpl.replace('{topic}', topic));
+        const pattern = pick('followup', topic ? ['topic_available'] : []);
+        record(pattern);
+        sentences.push(endSentence(this._fill(pattern?.text || 'What should we take on next?', { topic })));
+      } else if (move === 'final_unknown') {
+        const pattern = pick('final_unknown', ['epistemic_hedge']);
+        record(pattern);
+        sentences.push(endSentence(pattern?.text || "I don't have a verified answer to that one."));
+      } else {
+        // Generic fallback: realize the move's findings (or its own text slot) instead of dropping it.
+        const texts = findings.map((f) => attrFirst(f, 'text', '')).filter(Boolean);
+        const own = attrFirst(mw, 'text', '');
+        const raw = texts.length ? texts.join('; ') : own;
+        if (raw) sentences.push(endSentence(capFirst(raw)));
       }
     }
 
-    return sentences.filter(Boolean).join(' ').split(' ').filter(Boolean).join(' ').trim();
+    let kept = sentences.filter(Boolean);
+    if (finalDiscipline && kept.length > 2) kept = kept.slice(0, 2);
+    if (Number.isFinite(maxSentences) && maxSentences > 0 && kept.length > maxSentences) {
+      kept = kept.slice(0, maxSentences);
+    }
+    const text = kept.join(' ').split(' ').filter(Boolean).join(' ').trim();
+    return { text, sentences: kept, uses };
   }
 }
