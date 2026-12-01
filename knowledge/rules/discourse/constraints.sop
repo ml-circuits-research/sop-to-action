@@ -67,5 +67,5 @@
 #    question instead of dumping an unrelated fact. A resolved-but-unknown entity keeps the
 #    honest abstention path (kind=unknown_entity), which is not touched by this clause.
 # ==============================================================================
-@dc.clarify discourse.constraint name=clarify_when_nothing_resolved action=fallback scope=reply when_empty=true emit_move=clarify priority=99
+@dc.clarify discourse.constraint name=clarify_when_nothing_resolved action=fallback scope=reply when_empty=true emit_move=clarify unless_intent=greet priority=99
 @dc.already_covered discourse.constraint name=already_covered_when_all_repeated action=fallback scope=reply when_empty=true emit_move=already_covered priority=98

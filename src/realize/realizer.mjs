@@ -30,6 +30,18 @@ export function lowerLeadUnlessProper(s, catalog = null) {
   return t.charAt(0).toLowerCase() + t.slice(1);
 }
 
+/** Move attributes the realizer owns; every other attribute of a move wire is a template slot. */
+const RESERVED_MOVE_ATTRS = new Set(['order', 'move', 'finding', 'pattern']);
+
+/**
+ * True when a finding's text is already final prose: its `source_wire` names the discourse.pattern
+ * that realized it (policy moves, `memory.confirm_last`, `episodic.teach`). Such a finding is
+ * emitted verbatim instead of being fed through a pattern again.
+ */
+function isPreRealized(finding) {
+  return String(attrFirst(finding, 'source_wire', '')).startsWith('discourse:');
+}
+
 function formatList(items) {
   const arr = items.filter(Boolean);
   if (!arr.length) return '';
@@ -94,6 +106,14 @@ export class DiscourseRealizer {
   }
 
   /**
+   * Public data-pattern lookup for strategies that compose their own candidate text:
+   * the SAME pattern store realize() renders from (knowledge/rules/discourse/patterns.sop).
+   */
+  patternFor(move, { conditions = [], tone = null, rng = null, used = null } = {}) {
+    return this._pickPattern(move, { conditions, tone, rng, used });
+  }
+
+  /**
    * Pick a pattern for `move`. `conditions` lists the satisfied condition names in decreasing
    * specificity, so `when=name_and_likes` wins over `when=has_name` when both hold.
    */
@@ -126,6 +146,30 @@ export class DiscourseRealizer {
     const chosen = (rng ? rng.pickWeighted(pool, (p) => p.weight) : null) || pool[0];
     if (chosen && used) used.add(chosen.id);
     return chosen;
+  }
+
+  /**
+   * The slot values a data-only move offers its pattern template: the move wire's own attributes
+   * (except the ones the realizer owns) overlaid by the attributes of the findings it references.
+   * `fact`/`text` are the finding texts, so a pattern can write `{fact}` without knowing which
+   * strategy produced the wire.
+   */
+  _slots(moveWire, findings) {
+    const slots = {};
+    for (const key of Object.keys(moveWire.attrs || {})) {
+      if (RESERVED_MOVE_ATTRS.has(key)) continue;
+      slots[key] = attrFirst(moveWire, key, '');
+    }
+    for (const f of findings) {
+      for (const key of Object.keys(f.attrs || {})) {
+        if (key === 'text' || slots[key] !== undefined) continue;
+        slots[key] = attrFirst(f, key, '');
+      }
+    }
+    const texts = findings.map((f) => attrFirst(f, 'text', '')).filter(Boolean);
+    if (texts.length && slots.fact === undefined) slots.fact = texts[0];
+    if (texts.length && slots.text === undefined) slots.text = texts.join('; ');
+    return slots;
   }
 
   _fill(template, slots) {
@@ -267,11 +311,32 @@ export class DiscourseRealizer {
         record(pattern);
         sentences.push(endSentence(pattern?.text || "I don't have a verified answer to that one."));
       } else {
-        // Generic fallback: realize the move's findings (or its own text slot) instead of dropping it.
-        const texts = findings.map((f) => attrFirst(f, 'text', '')).filter(Boolean);
-        const own = attrFirst(mw, 'text', '');
-        const raw = texts.length ? texts.join('; ') : own;
-        if (raw) sentences.push(endSentence(capFirst(raw)));
+        // Generic, data-only realization: any move that has a discourse.pattern is rendered from
+        // its template, slots filled from the move wire and the findings it references. A move
+        // without a pattern falls back to its findings' (or its own) text, never dropped.
+        //
+        // A finding whose `source_wire` already names a discourse.pattern was realized by that
+        // pattern before it reached the circuit (a policy move, `memory.confirm_last`). Its text is
+        // final prose, so it is emitted verbatim: filling the template again would prepend the
+        // pattern twice ("Yes — Yes — …").
+        const rawFindings = findings.filter((f) => !isPreRealized(f));
+        for (const f of findings.filter(isPreRealized)) {
+          const t = attrFirst(f, 'text', '');
+          if (String(t).trim()) sentences.push(endSentence(capFirst(t)));
+        }
+        if (rawFindings.length || !findings.length) {
+          const pattern = pick(move, []);
+          if (pattern) {
+            record(pattern);
+            const slots = this._slots(mw, rawFindings);
+            sentences.push(endSentence(capFirst(this._fill(pattern.text, slots))));
+          } else {
+            const texts = rawFindings.map((f) => attrFirst(f, 'text', '')).filter(Boolean);
+            const own = attrFirst(mw, 'text', '');
+            const raw = texts.length ? texts.join('; ') : own;
+            if (raw) sentences.push(endSentence(capFirst(raw)));
+          }
+        }
       }
     }
 

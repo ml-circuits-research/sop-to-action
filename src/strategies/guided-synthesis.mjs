@@ -128,6 +128,12 @@ export class GuidedSynthesisStrategy {
       hornRes = runHornClosure(subgraph.allEntities, [this.hornFile], verifyProofTree);
     }
 
+    // Social intents key on the turn's intent KIND, not on the question attr: a bare greet
+    // carries turn.question kind=greet attr=general, so greet branches must check the kind.
+    const turnKind = attrFirst(base.byType('turn.question')[0], 'kind', '')
+      || attrFirst(base.byType('turn.intent')[0], 'kind', '');
+    const isGreetTurn = qKind === 'greet' || turnKind === 'greet';
+
     const findings = base.byType('solve.finding');
     const remembered = findings.filter((f) => attrFirst(f, 'kind') === 'remembered');
     const unknowns = findings.filter((f) => attrFirst(f, 'kind') === 'unknown_entity');
@@ -177,7 +183,7 @@ export class GuidedSynthesisStrategy {
           break;
         }
       }
-      if (!bridgeSentence && (qKind === 'open_remark' || qKind === 'greet' || qKind === 'compose')) {
+      if (!bridgeSentence && (qKind === 'open_remark' || isGreetTurn || qKind === 'compose')) {
         const lf = catalog.getAttr(likeEnt, 'causal_fact')[0] || catalog.getAttr(likeEnt, 'lead_fact')[0] || catalog.getAttr(likeEnt, 'about')[0];
         if (lf && !saidKeys.has(`${likeEnt.displayName}|memory_link|${lf}`)) {
           bridgeSentence = `Thinking about ${likeEnt.displayName} too — ${lf.charAt(0).toLowerCase() + stripDot(lf).slice(1)}`;
@@ -333,7 +339,7 @@ export class GuidedSynthesisStrategy {
         usedList: [...remembered, ...missing],
         rewriteReason: 'missing_attribute_pivot',
       });
-    } else if (!['open_remark', 'greet'].includes(qKind)) {
+    } else if (!(qKind === 'open_remark' || isGreetTurn)) {
       // Calibrated abstention: never dump unrelated culture leads (e.g. "The Iliad") on an unanswered concrete question
       makeCandidate('honest_unanswered_question', [
         ...ackClauses,
@@ -345,19 +351,14 @@ export class GuidedSynthesisStrategy {
     } else {
       // Open-ended remark / casual greeting / preference or name disclosure
       const openParts = [...ackClauses];
-      if (qKind === 'greet' && !openParts.length && !openCultureLead) {
-        const greetings = session.userName
-          ? [
-            `Hey ${session.userName}! Good to chat — what topic are we diving into next?`,
-            `Hi again, ${session.userName}! Ask me a question, math/logic problem, or teach me a rule anytime.`,
-            `Hello ${session.userName}! Ready whenever you are — what's on your mind?`,
-          ]
-          : [
-            "Hi! Good to see you — what would you like to ask, calculate, or discuss today?",
-            "Hello again! You can ask about science, history, math, logic puzzles, or even teach me new rules right here.",
-            "Hey there! Pick any question or topic and we'll jump right in.",
-          ];
-        openParts.push(greetings[(session.history?.length || 0) % greetings.length]);
+      if (isGreetTurn && !openParts.length && !openCultureLead) {
+        // Bare greeting: the text comes from the DATA patterns (@d.greet.* in
+        // knowledge/rules/discourse/patterns.sop) through the realizer's store — the same
+        // source decision-table renders from. Only the last-resort fallback lives in code.
+        const hasName = Boolean(session.userName);
+        const pat = ctx?.realizer?.patternFor('greet', { conditions: hasName ? ['has_name'] : ['no_name'] });
+        const tpl = pat?.text || 'Hi! Great to chat with you.';
+        openParts.push(tpl.replace('{user_prefix}', hasName ? ` ${session.userName}` : ''));
       } else {
         if (openCultureLead) {
           openParts.push(openCultureLead.f1);
@@ -376,7 +377,7 @@ export class GuidedSynthesisStrategy {
       makeCandidate('open_cultural_weave', openParts, {
         priorityTier: 2,
         usedList: [...remembered],
-        allowRepeatPrimary: qKind === 'greet',
+        allowRepeatPrimary: isGreetTurn,
       });
     }
 
@@ -389,9 +390,14 @@ export class GuidedSynthesisStrategy {
     candidates.sort((a, b) => {
       const score = (c) => {
         const sSession = (unknowns.length && c.replyText.includes("don't have") ? 10 : 0) + c.priorityTier;
+        // A bare greeting (nothing remembered to ack, nothing to weave) must be answered with
+        // the greeting pattern, not a clarify/woven branch — prefer the open candidate there.
+        const bareGreet = isGreetTurn && !ackClauses.length;
         const sUser = isNarrowFactQuery
           ? (c.sentCount <= 2 ? 20 : 12)
-          : (c.modeName === 'horn_linked_branch' || c.modeName === 'deep_woven_branch' ? 20 : 10);
+          : bareGreet
+            ? (c.modeName === 'open_cultural_weave' ? 20 : 10)
+            : (c.modeName === 'horn_linked_branch' || c.modeName === 'deep_woven_branch' ? 20 : 10);
         const lead = leadSignature(c.replyText);
         const sPolicy = (recentLeads.has(lead) ? -15 : 15) + (c.sentCount <= 3 ? 10 : -5);
         const sDefault = 20 - Math.abs(c.sentCount - (isNarrowFactQuery ? 2 : 3)) * 3;
