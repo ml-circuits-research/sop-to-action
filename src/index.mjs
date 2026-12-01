@@ -20,11 +20,11 @@ import { EpisodicQudStrategy } from './strategies/episodic-qud.mjs';
 import { GuidedSynthesisStrategy } from './strategies/guided-synthesis.mjs';
 import { HornRegressionStrategy } from './strategies/horn-regression.mjs';
 
-const WORLD_FILE = (name) => fileURLToPath(new URL(`../worlds/${name}`, import.meta.url));
+const KNOWLEDGE_FILE = (name) => fileURLToPath(new URL(`../knowledge/${name}`, import.meta.url));
 const RULE_FILE = (name) => fileURLToPath(new URL(`../knowledge/rules/${name}`, import.meta.url));
 const SCHEMA_FILE = (name) => fileURLToPath(new URL(`../schemas/${name}`, import.meta.url));
 
-export const OPS_FILE = fileURLToPath(new URL('../worlds/ops.sop', import.meta.url));
+export const OPS_FILE = KNOWLEDGE_FILE('tools/ops.sop');
 const SYNTAX_SCHEMA_FILE = fileURLToPath(new URL('../../soplang-nlu/schemas/syntax/schema.sop', import.meta.url));
 
 export const AVAILABLE_STRATEGIES = ['decision-table', 'beam-kernel', 'horn-regression', 'guided-synthesis', 'episodic-qud'];
@@ -66,7 +66,7 @@ export function resolveStrategyName(input) {
 }
 
 /**
- * Startup parity between the declarative op catalog (worlds/ops.sop) and the JS registry:
+ * Startup parity between the declarative op catalog (knowledge/tools/ops.sop) and the JS registry:
  * the declared names must equal the registry keys, and exactly one op may declare writes=chat.reply.
  */
 export function checkOpDeclarations({ registry, opsFile = OPS_FILE } = {}) {
@@ -87,7 +87,7 @@ export function checkOpDeclarations({ registry, opsFile = OPS_FILE } = {}) {
 
   const problems = [];
   if (missingDeclarations.length) {
-    problems.push(`registry ops without an op.decl in worlds/ops.sop: ${missingDeclarations.join(', ')}`);
+    problems.push(`registry ops without an op.decl in knowledge/tools/ops.sop: ${missingDeclarations.join(', ')}`);
   }
   if (missingOps.length) {
     problems.push(`op.decl names without a registry op: ${missingOps.join(', ')}`);
@@ -145,7 +145,11 @@ export async function createSynthesizer({
     knowledgeDir,
     cultureDir,
     practicalDir,
-    localWorlds: [WORLD_FILE('topics-and-preferences.sop'), WORLD_FILE('lexical-cues.sop'), WORLD_FILE('wsd-senses.sop')],
+    localWorlds: [
+      KNOWLEDGE_FILE('knowledge/bridges/topics.sop'),
+      KNOWLEDGE_FILE('knowledge/lexicon/cues.sop'),
+      KNOWLEDGE_FILE('knowledge/lexicon/wsd-senses.sop'),
+    ],
   });
   // Optional semantic index (build/vsa.sqlite from tools/build-vsa-index.py). Absent by default:
   // the fusion/veto weights and the working-set prefetch stay inert until a host opts in.
@@ -162,7 +166,7 @@ export async function createSynthesizer({
 
   let strategyEngine = getOrBuildEngine(currentStrategy);
   const dtEngine = getOrBuildEngine('decision-table');
-  const realizer = new DiscourseRealizer([WORLD_FILE('discourse-patterns.sop')]);
+  const realizer = new DiscourseRealizer([RULE_FILE('discourse/patterns.sop')]);
   const rewriters = createRewriterRegistry();
   assertOpDeclarations({ registry: rewriters, opsFile: OPS_FILE });
   // Intent detection data (knowledge/rules/intent/patterns.sop), parsed once per synthesizer.

@@ -42,11 +42,11 @@ export const UI = {
   footer: {
     en: 'Generated at {at} — run <code>npm run wiki:build</code> (or <code>node tools/build-wiki.mjs</code>)'
       + ' to refresh. Every table on this page is read from the repository at build time; regenerate'
-      + ' after changing <code>schemas/</code>, <code>worlds/</code>, <code>knowledge/</code> or'
+      + ' after changing <code>schemas/</code>, <code>knowledge/</code> or'
       + ' <code>eval/</code>. Back to the {hub}.',
     ro: 'Generat la {at} — rulează <code>npm run wiki:build</code> (sau <code>node tools/build-wiki.mjs</code>)'
       + ' pentru a regenera. Fiecare tabel din pagină este citit din repository la build; regenerează'
-      + ' după ce schimbi <code>schemas/</code>, <code>worlds/</code>, <code>knowledge/</code> sau'
+      + ' după ce schimbi <code>schemas/</code>, <code>knowledge/</code> sau'
       + ' <code>eval/</code>. Înapoi la {hub}.',
   },
   identifiersNote: {

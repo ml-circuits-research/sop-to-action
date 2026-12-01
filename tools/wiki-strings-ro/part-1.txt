@@ -1,7 +1,7 @@
 Ce este acest sistem
 `sop-to-action` este un motor de chat simbolic: un turn al utilizatorului devine un <b>circuit SOP Lang v1.1</b> pe o tablă neagră, circuitul este rescris de un registru de op, o strategie planifică și rezolvă turnul, iar un realizator scrie răspunsul. Tot ce decide <i>ce</i> se întâmplă — scheme, reguli, cue-uri, tipare de discurs, constrângeri, preferințe, cunoaștere — este date în fișiere `.sop`; JavaScript-ul este liantul. De aceea acest wiki poate fi generat: faptele sunt fișiere.
 <b>Scheme închise.</b> Fiecare tip de wire și fiecare cheie de slot este declarat în `schemas/*.sop` și validat strict; o greșeală de tastare în date eșuează zgomotos la pornire, nu silențios în timpul execuției.
-<b>Un singur registru de op.</b> `src/rewriters/index.mjs` asociază nume de op cu funcții; `worlds/ops.sop` declară fiecare op ca un wire `op.decl`, iar verificarea de paritate de la pornire eșuează dacă cele două diverg.
+<b>Un singur registru de op.</b> `src/rewriters/index.mjs` asociază nume de op cu funcții; `knowledge/tools/ops.sop` declară fiecare op ca un wire `op.decl`, iar verificarea de paritate de la pornire eșuează dacă cele două diverg.
 <b>Strategii interschimbabile.</b> Cinci motoare împart aceleași op-uri, aceeași cale de fundamentare și aceeași politică de răspuns; doar raționamentul/planificarea diferă.
 <b>Strat de intenție.</b> Wire-urile `turn.intent` sunt produse din date (`knowledge/rules/intent/patterns.sop`) — nicio listă de fraze în cod.
 <b>Politica de răspuns ca date.</b> `knowledge/rules/discourse/constraints.sop` decide ce poate conține un răspuns (coerență, anti-repetiție, confirmări sociale, replieri).
@@ -39,7 +39,7 @@ Tipuri de wire (scheme)
 Chei de slot (scheme)
 fiecare cheie, enum și limită documentate
 Op-uri din registru
-câte un wire `op.decl` fiecare în `worlds/ops.sop`
+câte un wire `op.decl` fiecare în `knowledge/tools/ops.sop`
 Grupuri / reguli din tabelul de decizie
 Tipare de intenție
 Fraze cue
@@ -56,7 +56,7 @@ Număr
 <a href="knowledge.html">Arborele de cunoaștere complet</a> — shard-uri pe domenii, anteturi, încărcare leneșă, export SKW.
 Cum se regenerează
 Rulați <code>node tools/build-wiki.mjs</code> (sau <code>npm run wiki:build</code> odată ce scriptul există în <code>package.json</code>). Rescrie întregul director.
-Construirea citește `schemas/`, `worlds/`, `knowledge/`, `eval/`, `demo-chat/cli.mjs` și `package.json`; importă parserul real (`src/core/sop.mjs`) și inventarul real (`tools/wire-inventory.mjs`) în loc să le reimplementeze.
+Construirea citește `schemas/`, `knowledge/`, `eval/`, `demo-chat/cli.mjs` și `package.json`; importă parserul real (`src/core/sop.mjs`) și inventarul real (`tools/wire-inventory.mjs`) în loc să le reimplementeze.
 Se încheie cu o <b>verificare de legături</b>: fiecare `href` intern și fiecare `#anchor` trebuie să se rezolve în interiorul directorului generat, altfel construirea eșuează.
 Singurul moment de timp este în subsolul paginii (<code>generated at &lt;ISO&gt;</code>); conținutul este determinist.
 Wiki-ul reflectă arborele de lucru din care a fost generat. Fișierele pe care un alt lucrător le editează încă apar în starea în care se află la momentul construirii — regenerați pentru a reîmprospăta.
@@ -220,7 +220,7 @@ o referință către un alt wire
 o variabilă (folosită de dialectele de potrivire/reguli)
 comentariu `#`
 de la `#` până la sfârșitul liniei; `#` din interiorul unei valori este păstrat
-Un wire real, citit din `worlds/ops.sop`, și decodarea lui:
+Un wire real, citit din `knowledge/tools/ops.sop`, și decodarea lui:
 Parte
 Citire
 id de wire

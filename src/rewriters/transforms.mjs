@@ -408,7 +408,7 @@ export function renderPolicyMove({ realizer, move, rng = null, slots = {}, condi
 
 /**
  * Realize one intent-driven move (`emit_move` in the constraint data): renders the pattern from
- * worlds/discourse-patterns.sop and publishes a `solve.finding` carrying its text, so EVERY
+ * knowledge/rules/discourse/patterns.sop and publishes a `solve.finding` carrying its text, so EVERY
  * realization path (this op or a strategy's own candidate branches) can say it.
  */
 export function emitPolicyFinding({ circuit, wave, rule, realizer, session = {}, rng = null, tone = null, slotValues = {}, conditions = [] }) {
@@ -737,7 +737,7 @@ export function opChatReply({ circuit, ctx, wave }) {
   const constraints = ctx.discoursePolicy || loadDiscourseConstraints();
   const tone = style.tone;
 
-  // Final-answer discipline arrives as data: a lex.cue bound from worlds/lexical-cues.sop.
+  // Final-answer discipline arrives as data: a lex.cue bound from knowledge/knowledge/lexicon/cues.sop.
   const finalAnswer = circuit.byType('lex.cue')
     .some((w) => attrFirst(w, 'kind') === 'intent' && attrFirst(w, 'value') === 'final_answer');
 

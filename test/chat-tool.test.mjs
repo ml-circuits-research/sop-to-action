@@ -25,7 +25,7 @@ import {
 } from '../src/index.mjs';
 
 const p = (rel) => fileURLToPath(new URL(`../${rel}`, import.meta.url));
-const PATTERN_FILES = [p('worlds/discourse-patterns.sop')];
+const PATTERN_FILES = [p('knowledge/rules/discourse/patterns.sop')];
 const TABLES_FILE = p('knowledge/rules/decision-table/tables.sop');
 
 function newRealizer() {
@@ -246,7 +246,7 @@ test('final-answer discipline: a bound final_answer cue yields a token-first sho
   assert.doesNotMatch(unknownText, /\?/, unknownText);
 });
 
-test('final-answer cue flows from worlds/lexical-cues.sop through the decision table (end-to-end turn)', async () => {
+test('final-answer cue flows from knowledge/knowledge/lexicon/cues.sop through the decision table (end-to-end turn)', async () => {
   const synth = await createSynthesizer({ strategy: 'decision-table', storage: 'memory', seed: 101 });
   try {
     const s = synth.createSession();
@@ -260,7 +260,7 @@ test('final-answer cue flows from worlds/lexical-cues.sop through the decision t
   }
 });
 
-test('every op referenced by the decision table exists in the registry and in worlds/ops.sop', () => {
+test('every op referenced by the decision table exists in the registry and in knowledge/tools/ops.sop', () => {
   const registry = createRewriterRegistry();
   const declared = new Set(parseSop(readFileSync(OPS_FILE, 'utf8'))
     .filter((w) => w.type === 'op.decl')
@@ -278,7 +278,7 @@ test('every op referenced by the decision table exists in the registry and in wo
   assert.ok(referenced.has('chat.reply'), 'the decision table terminates in the common chat tool');
   for (const op of referenced) {
     assert.ok(typeof registry[op] === 'function', `registry has ${op}`);
-    assert.ok(declared.has(op), `worlds/ops.sop declares ${op}`);
+    assert.ok(declared.has(op), `knowledge/tools/ops.sop declares ${op}`);
   }
 });
 
@@ -300,7 +300,7 @@ test('the op catalog validates against the closed w.s2a.op schema and passes the
   assert.equal(missingDecl.ok, false);
   assert.equal(
     missingDecl.message,
-    'op.decl parity check failed: registry ops without an op.decl in worlds/ops.sop: test.missing_op',
+    'op.decl parity check failed: registry ops without an op.decl in knowledge/tools/ops.sop: test.missing_op',
   );
   assert.throws(() => assertOpDeclarations({ registry: { ...registry, 'test.missing_op': () => ({}) } }),
     /test\.missing_op/);

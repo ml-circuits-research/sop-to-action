@@ -7,7 +7,7 @@
  *
  * Nothing here is hand-maintained prose about the system: every schema slot, every decision-table
  * rule, every op, every intent pattern, every discourse pattern/constraint, every preference key
- * and every knowledge shard count is read from the files themselves (schemas/*.sop, worlds/*.sop,
+ * and every knowledge shard count is read from the files themselves (schemas/*.sop,
  * knowledge/**, eval/**, package.json) through `src/core/sop.mjs`. Regenerating after a data change
  * is the whole maintenance story: `npm run wiki:build`.
  *
@@ -31,7 +31,11 @@ const INDEX_HTML = join(REPO_ROOT, 'docs', 'index.html');
 const GENERATED_AT = new Date().toISOString();
 
 const SCHEMA_DIR = join(REPO_ROOT, 'schemas');
-const WORLDS_DIR = join(REPO_ROOT, 'worlds');
+const OPS_FILE = join(REPO_ROOT, 'knowledge', 'tools', 'ops.sop');
+const CUES_FILE = join(REPO_ROOT, 'knowledge', 'knowledge', 'lexicon', 'cues.sop');
+const WSD_SENSES_FILE = join(REPO_ROOT, 'knowledge', 'knowledge', 'lexicon', 'wsd-senses.sop');
+const TOPIC_BRIDGES_FILE = join(REPO_ROOT, 'knowledge', 'knowledge', 'bridges', 'topics.sop');
+const DISCOURSE_PATTERNS_FILE = join(REPO_ROOT, 'knowledge', 'rules', 'discourse', 'patterns.sop');
 const RULES_DIR = join(REPO_ROOT, 'knowledge', 'rules');
 const PREFS_DIR = join(REPO_ROOT, 'knowledge', 'preferences');
 const STRATEGY_DIR = join(REPO_ROOT, 'src', 'strategies');
@@ -256,9 +260,9 @@ function loadSchemas() {
   });
 }
 
-/** The op registry catalog: worlds/ops.sop (one op.decl wire per op). */
+/** The op registry catalog: knowledge/tools/ops.sop (one op.decl wire per op). */
 function loadOps() {
-  const wires = readSop(join(WORLDS_DIR, 'ops.sop'));
+  const wires = readSop(OPS_FILE);
   return wires
     .filter((w) => w.type === 'op.decl')
     .map((w) => {
@@ -408,9 +412,9 @@ function loadIntentPatterns() {
   };
 }
 
-/** Cue phrases: worlds/lexical-cues.sop, grouped by the feature their `means=` names. */
+/** Cue phrases: knowledge/knowledge/lexicon/cues.sop, grouped by the feature their `means=` names. */
 function loadCues() {
-  const path = join(WORLDS_DIR, 'lexical-cues.sop');
+  const path = CUES_FILE;
   const wires = readSop(path).filter((w) => w.type === 'core.word');
   const byMeans = new Map();
   const aliases = [];
@@ -432,9 +436,9 @@ function loadCues() {
   return { path: rel(path), groups: [...byMeans.values()], aliases, wireCount: wires.length };
 }
 
-/** Discourse realization patterns: worlds/discourse-patterns.sop. */
+/** Discourse realization patterns: knowledge/rules/discourse/patterns.sop. */
 function loadDiscoursePatterns() {
-  const path = join(WORLDS_DIR, 'discourse-patterns.sop');
+  const path = DISCOURSE_PATTERNS_FILE;
   const wires = readSop(path);
   return {
     path: rel(path),
@@ -508,9 +512,10 @@ function loadSalience() {
   };
 }
 
-/** The runtime `worlds/` files: what ships with the engine (as opposed to managed knowledge). */
+/** The engine's own data files (op catalog, cue lexicon, WSD senses, topic bridges, discourse patterns). */
 function loadWorlds() {
-  return listFiles(WORLDS_DIR).map((absPath) => {
+  return [OPS_FILE, CUES_FILE, WSD_SENSES_FILE, TOPIC_BRIDGES_FILE, DISCOURSE_PATTERNS_FILE]
+    .filter((absPath) => existsSync(absPath)).map((absPath) => {
     const counts = countSopText(readText(absPath));
     return {
       file: basename(absPath),
@@ -687,7 +692,6 @@ function probeDocs() {
     evalReadme: 'eval/README.md',
     evalIntentReadme: 'eval/intent/README.md',
     demoReadme: 'demo-chat/README.md',
-    worldsReadme: 'worlds/README.md',
     proposal: 'vision/proposal.md',
   };
   const out = {};
@@ -991,11 +995,11 @@ function pageIndex(ctx) {
   const stats = [
     ['Wire types (schemas)', n(typeCount), `across ${n(schemas.length)} schema files`],
     ['Slot keys (schemas)', n(slotCount), 'every key, enum and bound documented'],
-    ['Registry ops', n(ops.length), 'one `op.decl` wire each in `worlds/ops.sop`'],
+    ['Registry ops', n(ops.length), 'one `op.decl` wire each in `knowledge/tools/ops.sop`'],
     ['Decision-table groups / rules', `${n(dt.groups.length)} / ${n(dt.rules.length)}`, '`knowledge/rules/decision-table/tables.sop`'],
     ['Intent patterns', n(ctx.intents.patterns.length), '`knowledge/rules/intent/patterns.sop`'],
-    ['Cue phrases', n(ctx.cues.groups.reduce((a, g) => a + g.phrases.length, 0)), '`worlds/lexical-cues.sop`'],
-    ['Discourse patterns', n(ctx.discourse.patterns.length), '`worlds/discourse-patterns.sop`'],
+    ['Cue phrases', n(ctx.cues.groups.reduce((a, g) => a + g.phrases.length, 0)), '`knowledge/knowledge/lexicon/cues.sop`'],
+    ['Discourse patterns', n(ctx.discourse.patterns.length), '`knowledge/rules/discourse/patterns.sop`'],
     ['Discourse constraints', n(ctx.constraints.constraints.length), '`knowledge/rules/discourse/constraints.sop`'],
     ['Knowledge wires', n(total.wires), `${n(total.files)} `.concat('`.sop` files, ', n(total.lines), ' lines')],
     ['Chat eval cases', `${curated} curated + ${draft} draft`, '`eval/cases/`, `eval/cases-draft/`'],
@@ -1011,7 +1015,7 @@ function pageIndex(ctx) {
       + ' knowledge — is data in `.sop` files; the JavaScript is glue. That is why this wiki can be generated: the facts are files.'),
     ul([
       '<b>Closed schemas.</b> Every wire type and every slot key is declared in `schemas/*.sop` and validated strictly; a typo in the data fails loudly at startup, not silently at run time.',
-      '<b>One op registry.</b> `src/rewriters/index.mjs` maps op names to functions; `worlds/ops.sop` declares each op as an `op.decl` wire, and startup parity fails if the two diverge.',
+      '<b>One op registry.</b> `src/rewriters/index.mjs` maps op names to functions; `knowledge/tools/ops.sop` declares each op as an `op.decl` wire, and startup parity fails if the two diverge.',
       '<b>Interchangeable strategies.</b> Five engines share the same ops, the same grounding path and the same reply policy; only the reasoning/planning differs.',
       '<b>Intent layer.</b> `turn.intent` wires are produced from data (`knowledge/rules/intent/patterns.sop`) — no phrase list in code.',
       '<b>Reply policy as data.</b> `knowledge/rules/discourse/constraints.sop` decides what a reply may contain (coherence, anti-repeat, social acknowledgements, fallbacks).',
@@ -1029,7 +1033,7 @@ function pageIndex(ctx) {
 
     h2('Live statistics (computed at build time)'),
     table(['Measure', 'Value', 'Where it comes from'], stats.map((r) => [esc(r[0]), r[1], r[2]])),
-    src(['schemas/*.sop', 'worlds/ops.sop', 'knowledge/**', 'eval/**', 'tools/wire-inventory.mjs']),
+    src(['schemas/*.sop', 'knowledge/tools/ops.sop', 'knowledge/**', 'eval/**', 'tools/wire-inventory.mjs']),
 
     h2('The knowledge corpus at a glance'),
     p(`The knowledge tree holds <b>${n(total.wires)}</b> wires in <b>${n(total.files)}</b> files (<b>${n(total.lines)}</b> lines).`
@@ -1042,7 +1046,7 @@ function pageIndex(ctx) {
     h2('How to regenerate'),
     ol([
       `Run ${c('node tools/build-wiki.mjs')} (or ${c('npm run wiki:build')} once the script exists in ${c('package.json')}). It rewrites this whole directory.`,
-      'The build reads `schemas/`, `worlds/`, `knowledge/`, `eval/`, `demo-chat/cli.mjs` and `package.json`; it imports the real parser (`src/core/sop.mjs`) and the real inventory (`tools/wire-inventory.mjs`) instead of re-implementing them.',
+      'The build reads `schemas/`, `knowledge/`, `eval/`, `demo-chat/cli.mjs` and `package.json`; it imports the real parser (`src/core/sop.mjs`) and the real inventory (`tools/wire-inventory.mjs`) instead of re-implementing them.',
       'It ends with a <b>link check</b>: every internal `href` and every `#anchor` must resolve inside the generated directory, otherwise the build fails.',
       `The only timestamp is in the page footer (${c('generated at <ISO>')}); the content is deterministic.`,
     ]),
@@ -1147,7 +1151,7 @@ function pagePipeline(ctx) {
       (phaseGroups.get(phase) || []).length
         ? p(`Decision-table groups in this phase: ${(phaseGroups.get(phase) || []).map((g) => `${c(g.name)} (policy ${c(g.policy)}, priority ${g.priority})`).join(', ')} — see ${wiki('strategy-decision-table.html', 'the decision-table strategy')} for the full rule decode.`)
         : '',
-      src(['worlds/ops.sop', 'src/rewriters/index.mjs', 'knowledge/rules/decision-table/tables.sop']),
+      src(['knowledge/tools/ops.sop', 'src/rewriters/index.mjs', 'knowledge/rules/decision-table/tables.sop']),
     ].join('\n')),
 
     h2('Who runs which op'),
@@ -1245,7 +1249,7 @@ function schemaEnforcers(ctx) {
 function pageSchemas(ctx) {
   const { schemas } = ctx;
   const enforcers = schemaEnforcers(ctx);
-  const exampleWire = readText(join(WORLDS_DIR, 'ops.sop'))
+  const exampleWire = readText(OPS_FILE)
     .split('\n')
     .find((line) => line.startsWith('@op.chat.reply'));
 
@@ -1265,7 +1269,7 @@ function pageSchemas(ctx) {
       ['`?var`', 'a variable (used by matching/rule dialects)', c('?topic')],
       ['`#` comment', 'from `#` to the end of the line; `#` inside a value is preserved', c('# --- BIND ---')],
     ]),
-    p('A real wire, read from `worlds/ops.sop`, and its decode:'),
+    p('A real wire, read from `knowledge/tools/ops.sop`, and its decode:'),
     pre(exampleWire),
     table(['Part', 'Reading'], (() => {
       const tokens = String(exampleWire).split(/\s+/);
@@ -1489,7 +1493,7 @@ function pageDecisionTable(ctx) {
       const op = ops.find((o) => o.name === name);
       return [opLink(name), esc(op ? op.phase : '—'), esc(op ? op.pure : '—'), codeList(op ? op.writes : [])];
     })),
-    src(['worlds/ops.sop']),
+    src(['knowledge/tools/ops.sop']),
 
     h2('The trace you see in the CLI'),
     p('`/trace` and `/thinking` in the demo chat print the wave records: the phase, the group that matched, the rules that'
@@ -1683,7 +1687,7 @@ function pageTools(ctx) {
 
   const body = [
     h2('The op registry'),
-    p(`The registry (${c('src/rewriters/index.mjs')}) maps ${registryList.length || '?'} op names to functions; ${c('worlds/ops.sop')} declares `
+    p(`The registry (${c('src/rewriters/index.mjs')}) maps ${registryList.length || '?'} op names to functions; ${c('knowledge/tools/ops.sop')} declares `
       + `each of them as an <code>op.decl</code> wire (${ops.length} declared). Startup parity (<code>assertOpDeclarations</code>) fails if the two `
       + 'diverge, and it also enforces that exactly one op declares `writes=chat.reply` — the Phase A invariant that says there is a single '
       + 'reply tool.'),
@@ -1694,7 +1698,7 @@ function pageTools(ctx) {
         ['ops declaring `writes=chat.reply`', ops.filter((op) => op.writes.includes('chat.reply')).map((op) => c(op.name)).join(' ') || pill('none', 'pending')],
       ])
       : note(`Could not import the live registry in this environment (${esc(registry && registry.error ? registry.error : 'unknown error')}); the declared catalog is shown below.`),
-    src(['worlds/ops.sop', 'src/rewriters/index.mjs', 'src/index.mjs']),
+    src(['knowledge/tools/ops.sop', 'src/rewriters/index.mjs', 'src/index.mjs']),
 
     h2('How to read an op'),
     table(['op.decl key', 'meaning'], [
@@ -1706,7 +1710,7 @@ function pageTools(ctx) {
       [c('arg.*'), 'arguments the op accepts — the same payload a decision-table rule passes as `arg.*`'],
       [c('summary'), 'one-line contract'],
     ]),
-    src(['worlds/ops.sop']),
+    src(['knowledge/tools/ops.sop']),
 
     ...phases.map((phase) => [
       h2(`Phase: ${phase}`, `phase-ops-${phase}`),
@@ -1723,7 +1727,7 @@ function pageTools(ctx) {
           esc(op.summary),
         ]),
       ),
-      src(['worlds/ops.sop']),
+      src(['knowledge/tools/ops.sop']),
     ].join('\n')),
 
     h2('The CLI: slash commands'),
@@ -2164,7 +2168,7 @@ function pageKnowledge(ctx) {
     ])),
     src(['knowledge/knowledge/**']),
 
-    h2('The runtime `worlds/` (glue, not managed knowledge)'),
+    h2('The engine data files (glue, not managed knowledge shards)'),
     table(['file', 'lines', 'wires', 'wire types'], ctx.worlds.map((world) => [
       c(world.path),
       n(world.lines),
@@ -2175,7 +2179,7 @@ function pageKnowledge(ctx) {
       + '(' + wiki('intents.html', 'the intent page') + '), the discourse patterns (' + wiki('discourse.html', 'Discourse & style') + '), the '
       + 'topic/preference bridges, the WSD senses (contextual word-sense disambiguation: a word plus its context cues picks the right '
       + 'sense) and the op catalog (`ops.sop`, documented in ' + wiki('tools.html', 'Tools & ops') + ').'),
-    src(['worlds/README.md', ...ctx.worlds.map((world) => world.path)]),
+    src(ctx.worlds.map((world) => world.path)),
 
     h2('Retrieval salience policy'),
     p('`knowledge/rules/retrieval/salience.sop` is the retrieval policy as data: one `salience.rule` wire per clause, applied '
@@ -2241,9 +2245,6 @@ function pageKnowledge(ctx) {
         + 'described above.')
       : '',
     src(['tools/export-to-skw.mjs', 'src/storage/sop-discovery.mjs', 'src/ingest/skw-header.mjs']),
-    docs && docs.worldsReadme.exists
-      ? p('`worlds/README.md` documents the split between runtime glue (`worlds/`) and managed data (`knowledge/`).')
-      : '',
   ].join('\n');
 
   return {
@@ -2431,13 +2432,13 @@ function pageQuality(ctx) {
     ]],
     ['D3 — social turns answered with a dataset fact', '`social_intents_never_use_findings` + `salience.rule` retrieval gates on social intents + warm acknowledgement patterns', 'knowledge/rules/discourse/constraints.sop', 'social_intents_never_use_findings', [
       ['social_intents_never_use_findings', 'knowledge/rules/discourse/constraints.sop'],
-      ['ack_praise', 'worlds/discourse-patterns.sop'],
+      ['ack_praise', 'knowledge/rules/discourse/patterns.sop'],
       ['allowsRetrieval', 'src/knowledge/catalog.mjs'],
     ]],
     ['D4 — the assistant answers a transformation instruction it cannot do', '`instruct_transform` marks `arg.supported=false`; `decline_unsupported_instruction` answers with an honest decline', 'knowledge/rules/intent/patterns.sop', 'arg.supported=false', [
       ['instruct_transform', 'knowledge/rules/intent/patterns.sop'],
       ['decline_unsupported_instruction', 'knowledge/rules/discourse/constraints.sop'],
-      ['move=decline', 'worlds/discourse-patterns.sop'],
+      ['move=decline', 'knowledge/rules/discourse/patterns.sop'],
     ]],
     ['D5 — a repeated passage or a repeated opener', 'Anti-repeat family (`no_repeat_source_wire`, `no_repeat_entity_attr_val`, `no_repeat_clause`, `no_repeat_near_clause`) + `rotate_pattern` / `rotate_opener`', 'knowledge/rules/discourse/constraints.sop', 'no_repeat_near_clause', [
       ['no_repeat_source_wire', 'knowledge/rules/discourse/constraints.sop'],
@@ -2445,19 +2446,19 @@ function pageQuality(ctx) {
       ['guardClauses', 'src/rewriters/transforms.mjs'],
     ]],
     ['D6 — an invented entity answered with a plausible fact', 'Honest abstention path (`solve.honest_unknown`), replan rule `replan_unknown_entity`, and the proof-checker\'s UNKNOWN status', 'knowledge/rules/decision-table/tables.sop', 'replan_unknown_entity', [
-      ['solve.honest_unknown', 'worlds/ops.sop'],
+      ['solve.honest_unknown', 'knowledge/tools/ops.sop'],
       ['replan_unknown_entity', 'knowledge/rules/decision-table/tables.sop'],
       ['UNKNOWN', 'src/core/proof-checker.mjs'],
     ]],
     ['D7 — a dry one-fact answer', 'Replan `replan_anti_boredom` + `explore.serendipity` + the `min_rich_findings` preference', 'knowledge/rules/decision-table/tables.sop', 'replan_anti_boredom', [
       ['replan_anti_boredom', 'knowledge/rules/decision-table/tables.sop'],
-      ['explore.serendipity', 'worlds/ops.sop'],
+      ['explore.serendipity', 'knowledge/tools/ops.sop'],
       ['min_rich_findings', 'knowledge/preferences/style.sop'],
     ]],
     ['D8 — the answer lost the point of the turn (no acknowledgement of a memory claim)', '`plan_remember_user` + `memory.consolidate` + the `ack_remember` move', 'knowledge/rules/decision-table/tables.sop', 'plan_remember_user', [
       ['plan_remember_user', 'knowledge/rules/decision-table/tables.sop'],
-      ['memory.consolidate', 'worlds/ops.sop'],
-      ['ack_remember', 'worlds/discourse-patterns.sop'],
+      ['memory.consolidate', 'knowledge/tools/ops.sop'],
+      ['ack_remember', 'knowledge/rules/discourse/patterns.sop'],
     ]],
     ['D9 — dataset voice leaks into the agent\'s own voice', 'The `dataset_voice` penalty cues and the answer-cue salience filters', 'knowledge/rules/eval/metrics-coherence.sop', 'dataset_voice', [
       ['dataset_voice', 'knowledge/rules/eval/metrics-coherence.sop'],
@@ -2465,7 +2466,7 @@ function pageQuality(ctx) {
     ]],
     ['D10 — a follow-up question re-opens retrieval instead of confirming', 'The `epistemic_check` intent + `memory.confirm_last` op + `confirm_last_claim` constraint', 'knowledge/rules/intent/patterns.sop', 'epistemic_check', [
       ['epistemic_check', 'knowledge/rules/intent/patterns.sop'],
-      ['memory.confirm_last', 'worlds/ops.sop'],
+      ['memory.confirm_last', 'knowledge/tools/ops.sop'],
       ['confirm_last_claim', 'knowledge/rules/discourse/constraints.sop'],
     ]],
     ['D11 — verbatim repetition across turns (the anti-repeat baseline)', '`no_repeat_source_wire` with `unless=final_answer`/`unless=reask_reformat` exemptions, so a legitimate re-ask still gets its answer', 'knowledge/rules/discourse/constraints.sop', 'no_repeat_source_wire', [
@@ -2474,7 +2475,7 @@ function pageQuality(ctx) {
     ]],
     ['D12 — an opaque token answered with an unrelated fact', '`clarify_when_nothing_resolved` fallback + the `clarify` move + `pref.clarifications=eager`', 'knowledge/rules/discourse/constraints.sop', 'clarify_when_nothing_resolved', [
       ['clarify_when_nothing_resolved', 'knowledge/rules/discourse/constraints.sop'],
-      ['move=clarify', 'worlds/discourse-patterns.sop'],
+      ['move=clarify', 'knowledge/rules/discourse/patterns.sop'],
       ['pref.clarifications', 'knowledge/preferences/style.sop'],
     ]],
   ];
@@ -2601,7 +2602,7 @@ function pageRoadmap(ctx) {
       body: 'Finish the migration to one reply tool: externalize the guided-synthesis and episodic-qud rule files (both are comment-only '
         + 'placeholders today), then delete the Phase A alias `discourse.compose_and_realize`. The `chat.reply` op and the op.decl '
         + 'parity check are already in place.',
-      evidence: ['knowledge/rules/guided-synthesis/rules.sop', 'knowledge/rules/episodic-qud/rules.sop', 'worlds/ops.sop'],
+      evidence: ['knowledge/rules/guided-synthesis/rules.sop', 'knowledge/rules/episodic-qud/rules.sop', 'knowledge/tools/ops.sop'],
     },
     {
       title: 'pack:kb — pre-built sqlite knowledge artifact',

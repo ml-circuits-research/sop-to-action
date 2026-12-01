@@ -30,7 +30,7 @@ import {
  */
 
 const p = (rel) => fileURLToPath(new URL(`../${rel}`, import.meta.url));
-const PATTERN_FILES = [p('worlds/discourse-patterns.sop')];
+const PATTERN_FILES = [p('knowledge/rules/discourse/patterns.sop')];
 const SALIENCE_FILE = p('knowledge/rules/retrieval/salience.sop');
 
 // ---------------------------------------------------------------------------

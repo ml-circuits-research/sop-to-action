@@ -180,7 +180,7 @@ natural-instructions (2 versiuni)
 -
 -
 -
-`worlds/` din runtime (clei, nu cunoaștere administrată)
+Fișierele de date ale motorului (clei, nu shard-uri de cunoaștere administrată)
 Aceste fișiere sunt încărcate direct de `src/index.mjs` la construirea synthesizer-ului: indiciile lexicale (<a href="intents.html">pagina de intenții</a>), pattern-urile de discurs (<a href="discourse.html">Discurs & stil</a>), punțile de subiect/preferință, sensurile WSD (dezambiguizarea contextuală a sensului cuvântului: un cuvânt plus indiciile sale de context aleg sensul corect) și catalogul de op-uri (`ops.sop`, documentat în <a href="tools.html">Unelte & op-uri</a>).
 Politica de saliență la regăsire
 `knowledge/rules/retrieval/salience.sop` este politica de regăsire ca date: un wire `salience.rule` per clauză, aplicat generic de `SaliencePolicy` din `src/knowledge/catalog.mjs`. Patru familii: <b>prefer</b> (o familie de surse/atribute este clasată mai sus decât alta pentru aceste tipuri de întrebări), <b>gate</b> (precondiție de eligibilitate, inclusiv "nu regăsi deloc pe un turn social"), <b>filter</b> (filtru de calitate a datelor peste textul răspunsului candidat) și <b>floor</b> (scorul de care un candidat are nevoie ca să fie utilizabil ca răspuns principal).

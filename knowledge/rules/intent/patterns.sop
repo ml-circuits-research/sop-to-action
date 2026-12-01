@@ -2,7 +2,7 @@
 #
 # One `intent.pattern` wire per cue/shape family. The `interpret.intent` op (src/rewriters/intent.mjs)
 # evaluates these conditions GENERICALLY — there is no per-kind JS logic and no phrase list in code:
-# the phrases themselves live in worlds/lexical-cues.sop as core.word cues and reach the engine as
+# the phrases themselves live in knowledge/knowledge/lexicon/cues.sop as core.word cues and reach the engine as
 # bound `lex.cue` wires.
 #
 # CONDITION VOCABULARY (the whole grammar; see the schema file for the slot declarations):
@@ -130,7 +130,7 @@
 # ==============================================================================
 # social acts — praise, thanks, critique
 # A compliment, a thank-you and a complaint are not knowledge questions: they are answered by a
-# warm acknowledgement from worlds/discourse-patterns.sop and never by a dataset finding
+# warm acknowledgement from knowledge/rules/discourse/patterns.sop and never by a dataset finding
 # (discourse.constraint social_intents_never_use_findings). arg.target_scope=meta_self tells
 # every strategy that the only referents are the assistant and the user.
 # ==============================================================================

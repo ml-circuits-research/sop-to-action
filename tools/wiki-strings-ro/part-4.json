@@ -181,7 +181,7 @@
 "natural-instructions task176_break_decompose_questions",
 "natural-instructions task380_boolq_yes_no_question",
 "natural-instructions task589_amazonfood_summary_text_generation",
-"The runtime `worlds/` (glue, not managed knowledge)",
+"The engine data files (glue, not managed knowledge shards)",
 "These files are loaded directly by `src/index.mjs` at synthesizer construction: the lexical cues (<a href=\"intents.html\">the intent page</a>), the discourse patterns (<a href=\"discourse.html\">Discourse & style</a>), the topic/preference bridges, the WSD senses (contextual word-sense disambiguation: a word plus its context cues picks the right sense) and the op catalog (`ops.sop`, documented in <a href=\"tools.html\">Tools & ops</a>).",
 "Retrieval salience policy",
 "`knowledge/rules/retrieval/salience.sop` is the retrieval policy as data: one `salience.rule` wire per clause, applied generically by `SaliencePolicy` in `src/knowledge/catalog.mjs`. Four families: <b>prefer</b> (a source/attribute family outranks another for these question kinds), <b>gate</b> (eligibility precondition, including \"do not retrieve at all on a social turn\"), <b>filter</b> (data-quality filter over the candidate answer text) and <b>floor</b> (the score a candidate needs to be usable as a primary answer).",

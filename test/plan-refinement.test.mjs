@@ -121,7 +121,7 @@ test('knowledge/rules/plan/refinement.sop validates against the closed blackboar
   }
 });
 
-test('both plan refinement ops are declared in worlds/ops.sop (registry parity holds)', () => {
+test('both plan refinement ops are declared in knowledge/tools/ops.sop (registry parity holds)', () => {
   const check = checkOpDeclarations({ registry: rewriters });
   assert.equal(check.ok, true, check.message);
   assert.ok(check.declared.includes('plan.resolve_constraints'));

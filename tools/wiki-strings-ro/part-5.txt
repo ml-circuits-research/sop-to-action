@@ -1,9 +1,9 @@
 F3 — Coerența temei: proveniența focusului, decăderea și &quot;răspunde doar despre acest turn&quot; (elimină D3)
 **Unde:** `knowledge/rules/coherence/rules.sop` + `schemas/w.s2a.coherence.schema.sop`; `session.focus` primește `focus.provenance`. ```sop @coh.only_turn coherence.rule name=answer_only_current_targets allow.primary_from=turn.entity[known=true] allow.primary_from=session.focus[provenance=user,age&lt;=1] deny.primary_from=s
 F4 — Intențiile sociale ca date: laudă, mulțumiri, critică, scuză, conversație lejeră (elimină D4)
-**Unde:** `knowledge/rules/intent/patterns.sop` (modele), `worlds/lexical-cues.sop` (lexicon de cue), `worlds/discourse-patterns.sop` (variante de realizare). ```sop @ip.social.praise intent.pattern name=praise_cue kind=praise when.cue=social_praise arg.style=warm_ack priority=88 @ip.social.critique intent.pattern name=
+**Unde:** `knowledge/rules/intent/patterns.sop` (modele), `knowledge/knowledge/lexicon/cues.sop` (lexicon de cue), `knowledge/rules/discourse/patterns.sop` (variante de realizare). ```sop @ip.social.praise intent.pattern name=praise_cue kind=praise when.cue=social_praise arg.style=warm_ack priority=88 @ip.social.critique intent.pattern name=
 F5 — Intenții de instrucțiune și de comandă (elimină D5)
-**Unde:** `knowledge/rules/intent/patterns.sop`, `worlds/lexical-cues.sop`, intrări noi de `op.decl` în `worlds/ops.sop` + `schemas/w.s2a.op.schema.sop` (`instruct.transform`, `command.session`). ```sop @ip.instruct.after_each intent.pattern name=instruct_after_each kind=instruct when.cue=instruct_after_each arg.style=tr
+**Unde:** `knowledge/rules/intent/patterns.sop`, `knowledge/knowledge/lexicon/cues.sop`, intrări noi de `op.decl` în `knowledge/tools/ops.sop` + `schemas/w.s2a.op.schema.sop` (`instruct.transform`, `command.session`). ```sop @ip.instruct.after_each intent.pattern name=instruct_after_each kind=instruct when.cue=instruct_after_each arg.style=tr
 F6 — Evaluarea afirmației în loc de regăsire pe temă (elimină D7)
 -
 F7 — Corectare ortografică cu o gardă în aval (elimină D8)
@@ -17,7 +17,7 @@ F10 — Continuări discursive / epistemice (elimină D6)
 F11 — Abținere cu referent (atenuează D10, D11)
 `honest_unanswered_question` ar trebui să numească ceea ce nu poate răspunde: &quot;{topic} — nu am o intrare verificată pentru asta în circuitele mele. Învață-mă, sau întreabă altceva.&quot; Adaugă slotul `topic` la mișcarea existentă și cere `topic=last turn target` (sau omite dacă nu există). Textul de azi este clișeu fără temă, ceea ce este jumătate din
 F12 — Scoate politica rămasă din JS (abordează D12)
-`CRITIQUE_WORDS`, saluturile, șirurile de critică/status/self, lista de atribute `isNarrowFactQuery`, pragurile `dedupCandidateClauses`, pragul `0.48` pentru remarci deschise: toate sunt politică pe care utilizatorul crede că o poate schimba vorbind cu botul. Fiecare își are locul în `knowledge/rules/**` sau `worlds/*.sop`, cu JS-ul redus la &quot;citește
+`CRITIQUE_WORDS`, saluturile, șirurile de critică/status/self, lista de atribute `isNarrowFactQuery`, pragurile `dedupCandidateClauses`, pragul `0.48` pentru remarci deschise: toate sunt politică pe care utilizatorul crede că o poate schimba vorbind cu botul. Fiecare își are locul în `knowledge/rules/**` sau `knowledge/knowledge/**`, cu JS-ul redus la &quot;citește
 4. Cazuri noi de evaluare
 Formatul urmează `eval/README.md` (`## Turns` cu linii `N:`; verificările automate sunt tokeni de un singur cuvânt din prima propoziție; ≤ 2 propoziții). Toate cele șase se termină cu răspunsuri verificabile de un singur cuvânt și fiecare este construit astfel încât răspunsul *corect* să fie de neatins pentru ramura greșită *actuală*.
 Cazul `repeat-compliment` — D2, D4, D11
@@ -57,31 +57,31 @@ Coerența țintei + constrângeri fără referent (`require_target_coherence`, `
 prezent <code>knowledge/rules/discourse/constraints.sop</code><br>prezent <code>knowledge/rules/discourse/constraints.sop</code><br>prezent <code>src/rewriters/transforms.mjs</code>
 D3 — turnuri sociale răspunse cu un fapt din setul de date
 `social_intents_never_use_findings` + porți de regăsire `salience.rule` pe intenții sociale + modele de confirmare caldă
-prezent <code>knowledge/rules/discourse/constraints.sop</code><br>prezent <code>worlds/discourse-patterns.sop</code><br>prezent <code>src/knowledge/catalog.mjs</code>
+prezent <code>knowledge/rules/discourse/constraints.sop</code><br>prezent <code>knowledge/rules/discourse/patterns.sop</code><br>prezent <code>src/knowledge/catalog.mjs</code>
 D4 — asistentul răspunde la o instrucțiune de transformare pe care nu o poate face
 `instruct_transform` marchează `arg.supported=false`; `decline_unsupported_instruction` răspunde cu un refuz onest
-prezent <code>knowledge/rules/intent/patterns.sop</code><br>prezent <code>knowledge/rules/discourse/constraints.sop</code><br>prezent <code>worlds/discourse-patterns.sop</code>
+prezent <code>knowledge/rules/intent/patterns.sop</code><br>prezent <code>knowledge/rules/discourse/constraints.sop</code><br>prezent <code>knowledge/rules/discourse/patterns.sop</code>
 D5 — un pasaj repetat sau o deschidere repetată
 lipsă <code>knowledge/rules/discourse/constraints.sop</code><br>prezent <code>knowledge/rules/discourse/constraints.sop</code><br>prezent <code>src/rewriters/transforms.mjs</code>
 D6 — o entitate inventată răspunsă cu un fapt plauzibil
 Cale onestă de abținere (`solve.honest_unknown`), regula de replanificare `replan_unknown_entity` și statusul UNKNOWN al verificatorului de dovezi
-prezent <code>worlds/ops.sop</code><br>prezent <code>knowledge/rules/decision-table/tables.sop</code><br>prezent <code>src/core/proof-checker.mjs</code>
+prezent <code>knowledge/tools/ops.sop</code><br>prezent <code>knowledge/rules/decision-table/tables.sop</code><br>prezent <code>src/core/proof-checker.mjs</code>
 D7 — un răspuns sec cu un singur fapt
 Replanificare `replan_anti_boredom` + `explore.serendipity` + preferința `min_rich_findings`
-prezent <code>knowledge/rules/decision-table/tables.sop</code><br>prezent <code>worlds/ops.sop</code><br>prezent <code>knowledge/preferences/style.sop</code>
+prezent <code>knowledge/rules/decision-table/tables.sop</code><br>prezent <code>knowledge/tools/ops.sop</code><br>prezent <code>knowledge/preferences/style.sop</code>
 D8 — răspunsul a pierdut miza turnului (nicio confirmare a unei afirmații din memorie)
-prezent <code>knowledge/rules/decision-table/tables.sop</code><br>prezent <code>worlds/ops.sop</code><br>prezent <code>worlds/discourse-patterns.sop</code>
+prezent <code>knowledge/rules/decision-table/tables.sop</code><br>prezent <code>knowledge/tools/ops.sop</code><br>prezent <code>knowledge/rules/discourse/patterns.sop</code>
 D9 — vocea setului de date se infiltrează în vocea proprie a agentului
 Cue-urile de penalizare `dataset_voice` și filtrele de saliență pentru cue-urile de răspuns
 prezent <code>knowledge/rules/eval/metrics-coherence.sop</code><br>prezent <code>knowledge/rules/retrieval/salience.sop</code>
 D10 — o întrebare de continuare redeschide regăsirea în loc să confirme
 Intenția `epistemic_check` + op-ul `memory.confirm_last` + constrângerea `confirm_last_claim`
-prezent <code>knowledge/rules/intent/patterns.sop</code><br>prezent <code>worlds/ops.sop</code><br>prezent <code>knowledge/rules/discourse/constraints.sop</code>
+prezent <code>knowledge/rules/intent/patterns.sop</code><br>prezent <code>knowledge/tools/ops.sop</code><br>prezent <code>knowledge/rules/discourse/constraints.sop</code>
 D11 — repetare cuvânt cu cuvânt între turnuri (linia de bază anti-repetare)
 `no_repeat_source_wire` cu excepțiile `unless=final_answer`/`unless=reask_reformat`, astfel încât o re-întrebare legitimă își primește totuși răspunsul
 lipsă <code>knowledge/rules/discourse/constraints.sop</code><br>prezent <code>src/rewriters/transforms.mjs</code>
 D12 — un token opac răspuns cu un fapt fără legătură
-prezent <code>knowledge/rules/discourse/constraints.sop</code><br>prezent <code>worlds/discourse-patterns.sop</code><br>prezent <code>knowledge/preferences/style.sop</code>
+prezent <code>knowledge/rules/discourse/constraints.sop</code><br>prezent <code>knowledge/rules/discourse/patterns.sop</code><br>prezent <code>knowledge/preferences/style.sop</code>
 Încă deschis
 Catalogul complet cu 12 clase, împreună cu turnurile din transcript, se află în documentul de calitate; până când acesta apare, maparea de mai sus este subsetul verificabil automat.
 Cele două metrici fără LLM (fluență, coerență) punctează și aplică porți, dar nu sunt încă conectate în `eval/run-eval.mjs` — vezi <a href="roadmap.html">foaia de parcurs</a> (M4).
@@ -103,7 +103,7 @@ prezent <code>eval/metrics/fluency.mjs</code><br>prezent <code>eval/metrics/cohe
 M5 — buclă de extragere de reguli/preferințe
 prezent <code>.tasks/agy-no-llm-metrics.md</code>
 Faza B — migrări de strategie
-prezent <code>knowledge/rules/guided-synthesis/rules.sop</code><br>prezent <code>knowledge/rules/episodic-qud/rules.sop</code><br>prezent <code>worlds/ops.sop</code>
+prezent <code>knowledge/rules/guided-synthesis/rules.sop</code><br>prezent <code>knowledge/rules/episodic-qud/rules.sop</code><br>prezent <code>knowledge/tools/ops.sop</code>
 pack:kb — artefact de cunoaștere sqlite preconstruit
 lipsă <code>tools/pack-sqlite.mjs</code><br>prezent <code>src/storage/sqlite-store.mjs</code>
 Setul de lucru al atenției (preîncărcare)

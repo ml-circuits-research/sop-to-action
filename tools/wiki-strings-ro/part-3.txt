@@ -7,7 +7,7 @@ Dacă turnul este enciclopedic sau de cultură generală, deleagă către Guided
 Scrie wire-ul reply1 și înregistrează turnul.
 <b>knowledge/rules/episodic-qud/rules.sop</b> este un substituent doar cu comentarii: 0 wire-uri (`parseSop` returnează un tablou gol). Logica este astăzi în JavaScript; planul fazei B este să o externalizeze în acest fișier, exact ca celelalte trei strategii.
 Registrul de op
-Registrul (<code>src/rewriters/index.mjs</code>) mapează 0 nume de op la funcții; <code>worlds/ops.sop</code> declară fiecare dintre ele ca un wire <code>op.decl</code> (0 declarate). Paritatea la pornire (<code>assertOpDeclarations</code>) eșuează dacă cele două diverg, și impune de asemenea ca exact un op să declare `writes=chat.reply` — invariantul fazei A care spune că există un singur instrument de răspuns.
+Registrul (<code>src/rewriters/index.mjs</code>) mapează 0 nume de op la funcții; <code>knowledge/tools/ops.sop</code> declară fiecare dintre ele ca un wire <code>op.decl</code> (0 declarate). Paritatea la pornire (<code>assertOpDeclarations</code>) eșuează dacă cele două diverg, și impune de asemenea ca exact un op să declare `writes=chat.reply` — invariantul fazei A care spune că există un singur instrument de răspuns.
 Cum se citește un op
 cheia op.decl
 cheia din registru (totodată valoarea `op=` folosită de o regulă din tabelul de decizie)
@@ -63,7 +63,7 @@ scop (propriul antet)
 tools/wiki-strings.mjs — cele două tabele de șiruri ale wiki-ului generat, și căutarea folosită de
 Inventar de wire-uri doar în citire al fișierelor principale de cunoaștere `.sop`.
 Ce este stratul de intenție
-`interpret.intent` (<code>src/rewriters/intent.mjs</code>) evaluează generic <code>knowledge/rules/intent/patterns.sop</code>: fiecare wire `intent.pattern` este un set de condiții peste wire-urile `lex.cue` legate, formele `syntax.*` și vectorul de caracteristici, iar fiecare pattern care se potrivește emite propriul wire `turn.intent`. Nu există JavaScript per tip și nicio listă de expresii în cod — expresiile sunt cue-uri `core.word` în <code>worlds/lexical-cues.sop</code>.
+`interpret.intent` (<code>src/rewriters/intent.mjs</code>) evaluează generic <code>knowledge/rules/intent/patterns.sop</code>: fiecare wire `intent.pattern` este un set de condiții peste wire-urile `lex.cue` legate, formele `syntax.*` și vectorul de caracteristici, iar fiecare pattern care se potrivește emite propriul wire `turn.intent`. Nu există JavaScript per tip și nicio listă de expresii în cod — expresiile sunt cue-uri `core.word` în <code>knowledge/knowledge/lexicon/cues.sop</code>.
 Turnurile cu mai multe intenții sunt cazul normal: "Can penguins fly? Answer with one word." produce `ask_question` + `instruct`.
 `priority` mai mare câștigă atunci când două pattern-uri emit aceeași pereche `(kind, target)`, așa că o regulă de rafinare poate înlocui una grosieră.
 Payload-urile `%` sunt rezolvate de motor: `%text` (turn brut), `%first_entity`, `%primary_entity`, `%clause_slot`, `%q_kind`.
@@ -130,7 +130,7 @@ payload
 -
 -
 Expresiile cue care le declanșează
-Toate cele 332 de expresii cue din <code>worlds/lexical-cues.sop</code>, grupate după caracteristica pe care o numește `means=`. Motorul compară o condiție `when.cue=<value>` cu `value` al unui wire `lex.cue` legat și cu `token`-ul expresiei potrivite, așa că o expresie de aici este literalmente ceea ce trebuie să tasteze un utilizator.
+Toate cele 332 de expresii cue din <code>knowledge/knowledge/lexicon/cues.sop</code>, grupate după caracteristica pe care o numește `means=`. Motorul compară o condiție `when.cue=<value>` cu `value` al unui wire `lex.cue` legat și cu `token`-ul expresiei potrivite, așa că o expresie de aici este literalmente ceea ce trebuie să tasteze un utilizator.
 expresii
 -
 -
@@ -205,7 +205,7 @@ regulă din tabelul de decizie
 condiții de intenție
 acțiuni
 Două fișiere de date decid forma unui răspuns
-<code>worlds/discourse-patterns.sop</code> — șabloanele de suprafață: un wire <code>discourse.pattern</code> pentru fiecare variantă (move, ton, condiție), cu o pondere astfel încât o variantă să poată fi preferată.
+<code>knowledge/rules/discourse/patterns.sop</code> — șabloanele de suprafață: un wire <code>discourse.pattern</code> pentru fiecare variantă (move, ton, condiție), cu o pondere astfel încât o variantă să poată fi preferată.
 <code>knowledge/rules/discourse/constraints.sop</code> — politica: un wire <code>discourse.constraint</code> pentru fiecare regulă despre ce poate conține un răspuns, în cinci familii (coerență, social/meta, anti-repetare, emiterea de move-uri, fallback).
 Motorul care le aplică este generic (<code>src/rewriters/transforms.mjs</code>): un filtru de finding-uri înainte de realizare, emiterea de move-uri condusă de intenție, planificarea move-urilor peste pattern-uri și o verificare de clauze după realizare. Deoarece fiecare strategie împărtășește această cale, o clauză de aici se aplică tuturor celor cinci.
 discourse.pattern — fiecare variantă

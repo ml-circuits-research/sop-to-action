@@ -63,7 +63,7 @@
 # A plan node. `level` says how far the node was refined:
 #   goal      — the whole request (only the plan.goal carries it)
 #   subgoal   — a named intermediate task (`task.summarize`, `task.summarize_core`, ...)
-#   primitive — executable: `cap` names an op from the registry (worlds/ops.sop), so `cap` IS the
+#   primitive — executable: `cap` names an op from the registry (knowledge/tools/ops.sop), so `cap` IS the
 #               step's `op` (one name, no duplicate slot)
 # `status` lifecycle: identified -> refining -> (children) | executable -> done, with `blocked`
 # for an honest dead end and the legacy values the pre-refinement planner still emits

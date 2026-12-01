@@ -40,7 +40,7 @@ test('DecisionTableEngine loads knowledge/rules/decision-table/tables.sop and ex
 
 test('KnowledgeCatalog lazily resolves penguin, Mars, Romania, and Venus from sop-knowledge-worlds', () => {
   const cat = new KnowledgeCatalog({
-    localWorlds: [fileURLToPath(new URL('../worlds/topics-and-preferences.sop', import.meta.url))],
+    localWorlds: [fileURLToPath(new URL('../knowledge/knowledge/bridges/topics.sop', import.meta.url))],
   });
   const penguin = cat.lookup('penguins');
   assert.ok(penguin);
@@ -104,7 +104,7 @@ test('Closed SOP schemas validate worlds, reject bad keys/joins, and validate li
     syntaxSchemaPath,
   ]);
 
-  for (const worldFile of ['knowledge/rules/decision-table/tables.sop', 'worlds/topics-and-preferences.sop', 'worlds/discourse-patterns.sop', 'worlds/lexical-cues.sop']) {
+  for (const worldFile of ['knowledge/rules/decision-table/tables.sop', 'knowledge/knowledge/bridges/topics.sop', 'knowledge/rules/discourse/patterns.sop', 'knowledge/knowledge/lexicon/cues.sop']) {
     const res = validator.validate(parseSop(readFileSync(p(worldFile), 'utf8')), { strictUnknownTypes: true });
     assert.equal(res.ok, true, `${worldFile} violations: ${JSON.stringify(res.violations)}`);
   }
@@ -124,7 +124,7 @@ test('Closed SOP schemas validate worlds, reject bad keys/joins, and validate li
   const slr = w.load(readFileSync(syntaxSchemaPath, 'utf8'));
   assert.equal(slr.ok, true, `syntax schema sopworld violations: ${JSON.stringify(slr.violations)}`);
 
-  for (const wf of ['knowledge/rules/decision-table/tables.sop', 'worlds/topics-and-preferences.sop', 'worlds/discourse-patterns.sop', 'worlds/lexical-cues.sop']) {
+  for (const wf of ['knowledge/rules/decision-table/tables.sop', 'knowledge/knowledge/bridges/topics.sop', 'knowledge/rules/discourse/patterns.sop', 'knowledge/knowledge/lexicon/cues.sop']) {
     const tr = w.tell(readFileSync(p(wf), 'utf8'));
     assert.equal(tr.ok, true, `${wf} sopworld violations: ${JSON.stringify(tr.violations)}`);
   }

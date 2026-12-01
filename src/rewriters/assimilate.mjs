@@ -237,7 +237,7 @@ function resolveEntityCandidate(rawWord, catalog, session, anaphorWords, { isPro
 
 /**
  * Step 1 (g_bind -> lex.bind): bind syntax.* wires against core.word lexical wires
- * from sop-knowledge-worlds + worlds/lexical-cues.sop into lex.cue & turn.entity Blackboard wires.
+ * from sop-knowledge-worlds + knowledge/knowledge/lexicon/cues.sop into lex.cue & turn.entity wires.
  * Zero regular expressions.
  */
 export function opLexBind({ circuit, ctx, wave }) {

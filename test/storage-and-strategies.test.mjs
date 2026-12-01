@@ -21,7 +21,7 @@ test('Pure .sop KnowledgeCatalog has zero .json vocab and MemoryStore matches SQ
   try {
     const mem = new KnowledgeCatalog({
       storage: 'memory',
-      localWorlds: [p('worlds/topics-and-preferences.sop'), p('worlds/lexical-cues.sop')],
+      localWorlds: [p('knowledge/knowledge/bridges/topics.sop'), p('knowledge/knowledge/lexicon/cues.sop')],
     });
     assert.equal(mem.vocab, undefined, 'KnowledgeCatalog must not load vocab.json');
     assert.equal(mem.storeStats.backend, 'memory');
@@ -29,7 +29,7 @@ test('Pure .sop KnowledgeCatalog has zero .json vocab and MemoryStore matches SQ
     const sqCold = new KnowledgeCatalog({
       storage: 'sqlite',
       sqlitePath,
-      localWorlds: [p('worlds/topics-and-preferences.sop'), p('worlds/lexical-cues.sop')],
+      localWorlds: [p('knowledge/knowledge/bridges/topics.sop'), p('knowledge/knowledge/lexicon/cues.sop')],
     });
     assert.equal(sqCold.storeStats.backend, 'sqlite');
     assert.ok(sqCold.storeStats.filesSynced > 500);
@@ -49,7 +49,7 @@ test('Pure .sop KnowledgeCatalog has zero .json vocab and MemoryStore matches SQ
     const sqWarm = new KnowledgeCatalog({
       storage: 'sqlite',
       sqlitePath,
-      localWorlds: [p('worlds/topics-and-preferences.sop'), p('worlds/lexical-cues.sop')],
+      localWorlds: [p('knowledge/knowledge/bridges/topics.sop'), p('knowledge/knowledge/lexicon/cues.sop')],
     });
     assert.equal(sqWarm.storeStats.filesSynced, 0);
     assert.ok(sqWarm.storeStats.filesReused > 500);
@@ -132,7 +132,7 @@ test('Culture, kernel, and WSD closed SOP schemas validate all new .sop worlds c
     p('schemas/w.s2a.kernel.schema.sop'),
     p('schemas/w.s2a.wsd.schema.sop'),
   ]);
-  for (const wf of ['knowledge/rules/beam-kernel/refinements.sop', 'knowledge/rules/horn-regression/rules.sop', 'worlds/wsd-senses.sop']) {
+  for (const wf of ['knowledge/rules/beam-kernel/refinements.sop', 'knowledge/rules/horn-regression/rules.sop', 'knowledge/knowledge/lexicon/wsd-senses.sop']) {
     const res = v.validate(parseSop(readFileSync(p(wf), 'utf8')), { strictUnknownTypes: true });
     assert.equal(res.ok, true, `${wf}: ${JSON.stringify(res.violations)}`);
   }

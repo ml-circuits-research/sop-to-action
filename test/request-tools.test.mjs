@@ -23,7 +23,7 @@ import {
 
 const p = (rel) => fileURLToPath(new URL(`../${rel}`, import.meta.url));
 const rewriters = createRewriterRegistry();
-const realizer = new DiscourseRealizer([p('worlds/discourse-patterns.sop')]);
+const realizer = new DiscourseRealizer([p('knowledge/rules/discourse/patterns.sop')]);
 const data = loadTextData();
 
 function addIntent(circuit, kind, args = {}) {
