@@ -144,7 +144,12 @@ function esc(s) {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 function inline(s) {
+  /* Whitelist de taguri HTML inline sigure din md (br, sub, sup, strong...) —
+     le protejăm înainte de escape ca să se randeze, nu să apară ca text. */
+  const keep = [];
+  s = s.replace(/<(\/?)(br|sub|sup|b|i|em|strong|code|kbd|small|details|summary)\b[^>]*>/gi, m => '\u0001' + (keep.push(m) - 1) + '\u0001');
   s = esc(s);
+  s = s.replace(/\u0001(\d+)\u0001/g, (_, ix) => keep[+ix]);
   s = s.replace(/`([^`]+)`/g, (m, c) => '<code>' + c + '</code>');
   s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
@@ -230,11 +235,13 @@ async function loadHome() {
 }
 
 async function loadPage(page) {
+  if (/\.html$/i.test(page)) { location.href = page; return; } // pagini standalone (wiki) — navigare reală, nu randare md
   docEl.innerHTML = '<div class="spinner">Se încarcă <code>' + esc(page) + '</code>…</div>';
   try {
     const res = await fetch(page);
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const text = await res.text();
+    if (/^\s*(<!DOCTYPE|<html\b)/i.test(text)) throw new Error('serverul a returnat HTML (404?), nu fișierul markdown cerut');
     docEl.innerHTML = renderMd(text);
     document.title = page.split('/').pop().replace(/\.md$/, '') + ' — sop-to-action docs';
     window.scrollTo(0, 0);
