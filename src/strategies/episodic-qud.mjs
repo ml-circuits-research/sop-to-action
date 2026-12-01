@@ -1,8 +1,13 @@
 import { attrFirst } from '../core/sop.mjs';
-import { processEpisodicAndQud, tryResolveQudTurn } from '../rewriters/episodic-qud.mjs';
-import { opUtilitySolve } from '../rewriters/utility-solvers.mjs';
 import { GuidedSynthesisStrategy } from './guided-synthesis.mjs';
-import { capFirst, endSentence, groundCircuit, recordSessionTurn } from './shared-grounding.mjs';
+import { emitMoveWires, realizeReply, replyText } from './common-reply.mjs';
+import { groundCircuit, recordSessionTurn } from './shared-grounding.mjs';
+
+/** The episodic/QUD findings this turn produced (`utility:episodic` provenance). */
+function episodicFindings(circuit) {
+  return circuit.activeByType('solve.finding')
+    .filter((f) => String(attrFirst(f, 'source_shard', '')).startsWith('utility:episodic'));
+}
 
 /**
  * Strategy 5: `episodic-qud` (Live In-Session Learning + Paragraph Reading Comprehension + QUD State).
@@ -10,6 +15,10 @@ import { capFirst, endSentence, groundCircuit, recordSessionTurn } from './share
  *   into episodic session state verified by `proof-checker.mjs`.
  * - Tracks Question Under Discussion (`session.qud`: result sets, ordinal follow-ups, conversational WSD repair).
  * - Delegates encyclopedic / general-culture chat seamlessly to `GuidedSynthesisStrategy`.
+ *
+ * The strategy owns no text: the QUD/teaching capability (`episodic.qud` + `episodic.teach`), the
+ * exact solvers (`utility.solve`) and the reply (`chat.reply`) are all registry ops, and the only
+ * thing this class decides is their order and the move plan it hands to the common realizer.
  */
 export class EpisodicQudStrategy {
   constructor() {
@@ -22,69 +31,49 @@ export class EpisodicQudStrategy {
     const base = initialCircuit.fork();
     groundCircuit(base, ctx);
 
-    const earlyQud = tryResolveQudTurn({ text, circuit: base, ctx });
-    let epiRes = earlyQud
-      ? { handled: true, mode: earlyQud.kind, findings: [earlyQud], verification: { verifiedCount: 0 } }
-      : { handled: false, mode: null, findings: [], verification: { verifiedCount: 0 } };
-
-    if (!epiRes.handled) {
-      opUtilitySolve({ circuit: base, ctx, wave: 3 });
+    // 1. A QUD follow-up ("the second one", an anaphor, a WSD repair) is answered from session
+    //    state; only an unresolved turn goes on to the exact solvers and to episodic teaching.
+    const qud = await ctx.rewriters['episodic.qud']({ circuit: base, args: {}, ctx, wave: 3 });
+    let branch = episodicFindings(base).map((f) => attrFirst(f, 'kind', ''))[0] || null;
+    if (!branch) {
+      await ctx.rewriters['utility.solve']({ circuit: base, args: {}, ctx, wave: 3 });
       const solvedUtility = base.byType('solve.finding').some((f) => attrFirst(f, 'kind') === 'direct_fact');
       if (!solvedUtility) {
-        epiRes = await processEpisodicAndQud({ text, circuit: base, ctx });
+        await ctx.rewriters['episodic.teach']({ circuit: base, args: {}, ctx, wave: 3 });
+        branch = episodicFindings(base).map((f) => attrFirst(f, 'kind', ''))[0] || null;
       }
     }
-    if (epiRes.handled && epiRes.findings.length) {
-      const findingWires = epiRes.findings.map((f) => base.makeWire(base.nextId('sf'), 'solve.finding', {
-        kind: f.kind || 'direct_fact',
-        entity: f.entity || undefined,
-        attr: f.attr || undefined,
-        val: f.val !== undefined ? String(f.val) : undefined,
-        text: f.text,
-        source_shard: f.sourceShard || 'utility:episodic',
-        interest: '6.50',
-      }, {
-        kind: 'atom',
-        entity: 'atom',
-        attr: 'atom',
-        val: 'string',
-        text: 'string',
-        source_shard: 'string',
-        interest: 'atom',
-      }));
 
-      const replyText = endSentence(capFirst(epiRes.findings[0].text));
+    if (branch) {
       const stepW = base.makeWire(base.nextId('ps'), 'plan.step', {
-        cap: 'episodic.qud',
+        cap: 'episodic.teach',
         order: '1',
         status: 'done',
-        by_rule: epiRes.mode || 'episodic_qud',
+        by_rule: branch,
       }, { cap: 'atom', order: 'integer', status: 'atom', by_rule: 'atom' });
       const goalW = base.makeWire('goal1', 'plan.goal', {
-        mode: epiRes.mode || 'episodic_qud',
+        mode: branch,
         status: 'ready',
         steps: `$${stepW.id}`,
       }, { mode: 'atom', status: 'atom', steps: 'ref' });
-      const moveW = base.makeWire('dm1', 'discourse.move', {
-        order: '1',
-        move: 'answer_primary',
-        finding: findingWires.map((w) => `$${w.id}`),
-      }, { order: 'integer', move: 'atom', finding: 'ref' });
-      const replyW = base.makeWire('reply1', 'chat.reply', { text: replyText }, { text: 'string' });
+      base.applyPatch({ add: [stepW, goalW] }, { viaOp: 'episodic.teach', wave: 3 });
 
-      base.applyPatch({ add: [...findingWires, stepW, goalW, moveW, replyW] }, { viaOp: 'episodic.qud', wave: 3 });
-      recordSessionTurn(session, text, replyText, base, findingWires);
+      // The episodic answer states itself; the shared planner picks it up as the primary fact.
+      emitMoveWires(base, [{ move: 'answer_primary', role: 'primary' }], { wave: 4, viaOp: 'episodic.teach' });
+      await realizeReply(base, ctx, 4);
+      recordSessionTurn(session, text, replyText(base), base, episodicFindings(base));
+      base.recordTrace({ wave: 4, phase: 'episodic', branch, op: 'chat.reply' });
 
       return {
         circuit: base,
         waves: 4,
         meta: {
           strategy: 'episodic-qud',
-          branch: epiRes.mode || 'episodic_qud',
-          qKind: attrFirst(base.byType('turn.question')[0], 'kind', epiRes.mode || 'episodic_qud'),
-          qudMode: epiRes.mode,
+          branch,
+          qKind: attrFirst(base.byType('turn.question')[0], 'kind', branch),
+          qudMode: qud?.summary || null,
           entities: [...new Set(base.byType('turn.entity').map((e) => attrFirst(e, 'name')).filter(Boolean))],
-          entailedCount: epiRes.verification?.verifiedCount || 0,
+          entailedCount: 0,
           episodicFacts: session.episodic?.facts?.length || 0,
           episodicRules: session.episodic?.rules?.length || 0,
         },

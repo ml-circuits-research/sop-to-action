@@ -18,6 +18,11 @@
 @s2a.w.thanks core.word text=thanks text="thank you" means=s2a.intent.thanks core.source="s2a-local 1"
 @s2a.w.what core.word text="what is" text="what are" text="who is" text="who was" text="tell me about" means=s2a.intent.ask_def core.source="s2a-local 1"
 @s2a.w.tell core.word text=tell text=describe text=explain means=s2a.intent.imperative_def core.source="s2a-local 1"
+# An enumerative imperative ("Name five cities in the state of Texas", "List three mammals") asks for
+# content, so it is an information request like "tell me about X" — not chatter the fallback intent
+# would otherwise label smalltalk and answer with a clarifying question. It keeps its own value so a
+# personal-fact statement that merely contains the word ("My name is Eliza") stays add_knowledge.
+@s2a.w.enumerate core.word text=name text=list text=enumerate means=s2a.intent.enumerate core.source="s2a-local 1"
 @s2a.w.greet core.word text=hi text=hello text=hey means=s2a.intent.greet core.source="s2a-local 1"
 
 # --- Final-answer discipline cues (user asks for a bare answer token) ---
@@ -37,7 +42,7 @@
 @s2a.w.correction core.word text="i meant" text="no i meant" text="i mean" text="actually i meant" text="correction" text="not the" text="i was wrong" text="let me correct" text="sorry i meant" text="thats not what i meant" means=s2a.intent.correction core.source="s2a-local 1"
 @s2a.w.instruct_sentence core.word text="in one sentence" text="in a sentence" text="one sentence" text="single sentence" means=s2a.intent.instruct_sentence core.source="s2a-local 1"
 @s2a.w.instruct_list core.word text="as a list" text="in a list" text="as bullets" text="as bullet points" text="list them" means=s2a.intent.instruct_list core.source="s2a-local 1"
-@s2a.w.greet2 core.word text="good morning" text="good afternoon" text="good evening" text=hiya means=s2a.intent.greet core.source="s2a-local 1"
+@s2a.w.greet2 core.word text="good morning" text="good afternoon" text="good evening" text=hiya text=greetings text=greeting text=howdy text=salutations means=s2a.intent.greet core.source="s2a-local 1"
 
 # --- Social acts: praise, thanks, critique ------------------------------------------------------
 # These were a hardcoded JS word set before (the 2026-12-01 analysis, D4/D12); the phrases live

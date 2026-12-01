@@ -5,7 +5,7 @@ import {
   opInterpretResolveClauses,
   opLexBind,
 } from './assimilate.mjs';
-import { opInterpretIntent } from './intent.mjs';
+import { opIntentDispatch, opInterpretIntent } from './intent.mjs';
 import { opSolveDefinition } from '../strategies/shared-grounding.mjs';
 import {
   opMetaReplan,
@@ -46,6 +46,14 @@ import {
   opTransformCompose,
   opTransformSummarize,
 } from './transforms.mjs';
+import {
+  opBeamRefine,
+  opEpisodicQud,
+  opEpisodicTeach,
+  opHornClosure,
+  opHornGoalRegression,
+  opSolveAbstain,
+} from './capabilities.mjs';
 import { opUtilitySolve } from './utility-solvers.mjs';
 
 export function createRewriterRegistry() {
@@ -56,6 +64,7 @@ export function createRewriterRegistry() {
     'interpret.resolve_clauses': opInterpretResolveClauses,
     'interpret.mark_assimilated': opInterpretMarkAssimilated,
     'interpret.intent': opInterpretIntent,
+    'intent.dispatch': opIntentDispatch,
     'memory.recall_context': opMemoryRecallContext,
     'memory.consolidate': opMemoryConsolidate,
     'memory.bridge': opMemoryBridge,
@@ -90,7 +99,13 @@ export function createRewriterRegistry() {
     'text.extract': opTextExtract,
     'text.extract_items': opTextExtractItems,
     'memory.confirm_last': opMemoryConfirmLast,
+    // Strategy CAPABILITIES as reusable tools (they publish data wires; chat.reply says the text).
+    'episodic.qud': opEpisodicQud,
+    'episodic.teach': opEpisodicTeach,
+    'horn.closure': opHornClosure,
+    'horn.goal_regression': opHornGoalRegression,
+    'beam.refine': opBeamRefine,
+    'solve.abstain': opSolveAbstain,
     'chat.reply': opChatReply,
-    'discourse.compose_and_realize': opChatReply, // PHASE-A alias: same function; deleted in Phase B
   };
 }

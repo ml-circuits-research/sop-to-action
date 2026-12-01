@@ -1,6 +1,13 @@
-# Closed SOP Lang v1.1 schema for multi-branch Beam Refinement rules, Horn rules, constraints, and stratified preferences.
+# Closed SOP Lang v1.1 schema for the TOOL-EXPORT data of the two reasoning capabilities:
+#   knowledge/rules/beam-kernel/refinements.sop  — what the `beam.refine` tool consumes
+#                                                  (beam.rule branches + discourse.constraint invariants)
+#   knowledge/rules/horn-regression/rules.sop    — what the `horn.closure` tool consumes
+#                                                  (horn.rule premises)
+# The two files are data exports, so nothing in them configures a strategy: a strategy picks which
+# export it loads, and the stratified weights its selector reads are ordinary `agent.pref` wires
+# (schemas/w.s2a.pref.schema.sop, `pref.stratum.<layer>`), not a kernel-only type.
 # Notice: zero `strategy` configuration wires appear inside `.sop` worlds (host configures strategies cleanly).
-@w.s2a.kernel core.module name=w.s2a.kernel version=1 exports=beam.rule exports=horn.rule exports=discourse.constraint exports=pref.weight
+@w.s2a.kernel core.module name=w.s2a.kernel version=1 exports=beam.rule exports=horn.rule exports=discourse.constraint
 
 @beam.rule core.type of=beam.rule closed=true
 @beam.rule.name core.slot of=beam.rule key=name id=true required=true present=true kind=atom
@@ -22,12 +29,3 @@
 @discourse.constraint.name core.slot of=discourse.constraint key=name id=true required=true present=true kind=atom
 @discourse.constraint.rule_kind core.slot of=discourse.constraint key=rule_kind required=true present=true enum=forbid_ungrounded enum=forbid_repeat enum=require_lowering enum=forbid_cliche enum=concise_direct
 @discourse.constraint.description core.slot of=discourse.constraint key=description kind=string
-
-@pref.weight core.type of=pref.weight closed=true
-# DEPRECATED: pref.weight is superseded by agent.pref (schemas/w.s2a.pref.schema.sop).
-# knowledge/rules/beam-kernel/refinements.sop still emits pref.weight wires; Phase B migrates
-# them to agent.pref and retires this type. Do not add new pref.weight consumers.
-@pref.weight.name core.slot of=pref.weight key=name id=true required=true present=true kind=atom
-@pref.weight.layer core.slot of=pref.weight key=layer required=true present=true enum=session enum=user enum=policy enum=default
-@pref.weight.metric core.slot of=pref.weight key=metric required=true present=true kind=atom
-@pref.weight.weight core.slot of=pref.weight key=weight required=true present=true kind=integer

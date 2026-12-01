@@ -229,3 +229,36 @@ export function opInterpretIntent({ circuit, ctx = {}, wave, patterns = null }) 
   });
   return { summary: `intents=[${labels.join(', ') || 'none'}]`, intents: added };
 }
+
+/**
+ * op `intent.dispatch` — run the tool a request intent names.
+ *
+ * A request-type turn declares its capability in the intent payload (`arg.cap`, set by
+ * knowledge/rules/intent/patterns.sop), so the dispatch is DATA: no strategy has to know that
+ * "proofread this" means `text.proofread`. The decision table routes the same caps through its
+ * plan; this op gives every other strategy the identical answer.
+ *
+ * Idempotent per tool: an intent whose artifact is already on the circuit is skipped, so a
+ * strategy may call this op even when its own pipeline (or a retry wave) already dispatched it.
+ */
+export function opIntentDispatch({ circuit, ctx = {}, wave }) {
+  const dispatched = [];
+  const alreadyPublished = (cap) => circuit.byType('solve.finding')
+    .some((f) => attrFirst(f, 'source_shard', '') === cap);
+  for (const intent of circuit.byType('turn.intent')) {
+    const cap = attrFirst(intent, 'arg.cap', '');
+    const op = cap ? ctx.rewriters?.[cap] : null;
+    if (!op || alreadyPublished(cap)) continue;
+    const args = {};
+    for (const key of Object.keys(intent.attrs || {})) {
+      if (!key.startsWith('arg.') || key === 'arg.cap') continue;
+      args[key.slice(4)] = attrFirst(intent, key, '');
+    }
+    op({ circuit, args, ctx, wave });
+    dispatched.push(cap);
+  }
+  return {
+    summary: dispatched.length ? `dispatched ${dispatched.join(', ')}` : 'no request tool to dispatch',
+    dispatched,
+  };
+}

@@ -688,6 +688,7 @@ function probeDocs() {
     chatTool: 'docs/design/agy-chattool-design-review.md',
     noLlmMetrics: 'docs/design/no-llm-metrics-agy.md',
     attention: 'docs/design/attention.md',
+    phaseB: 'docs/design/phase-b-common-reply.md',
     docsIndex: 'docs/index.html',
     evalReadme: 'eval/README.md',
     evalIntentReadme: 'eval/intent/README.md',
@@ -2652,6 +2653,7 @@ function pageRoadmap(ctx) {
       [c('docs/design/vsa-metrics.md'), docs.vsaMetrics.exists ? pill('present', 'ok') : pill('not yet', 'pending')],
       [c('docs/design/fluency-metrics.md'), docs.fluencyMetrics.exists ? pill('present', 'ok') : pill('not yet', 'pending')],
       [c('docs/design/attention.md'), docs.attention ? (docs.attention.exists ? pill('present', 'ok') : pill('not yet', 'pending')) : pill('not yet', 'pending')],
+      [c('docs/design/phase-b-common-reply.md'), docs.phaseB.exists ? pill('present', 'ok') : pill('not yet', 'pending')],
       [c('docs/quality/failure-analysis-2026-12-01.md'), docs.failureAnalysis.exists ? pill('present', 'ok') : pill('not yet', 'pending')],
     ]),
     p('The design docs are authored by other workers in this repo. This page only claims what the tree actually contains at '

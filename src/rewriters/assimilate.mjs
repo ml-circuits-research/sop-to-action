@@ -636,7 +636,7 @@ export function opInterpretResolveClauses({ circuit, ctx, wave }) {
       questions.push({ kind: 'thanks', attr: 'polite', val: '', clause: c.id });
     } else if (hasCue(cCues, 'intent', 'ask_tips') || hasCue(lexCues, 'intent', 'ask_tips')) {
       questions.push({ kind: 'ask_tips', attr: 'tips', val: '', clause: c.id });
-    } else if (form === 'imperative' && (hasCue(cCues, 'intent', 'imperative_def') || hasCue(cCues, 'intent', 'compare_diff'))) {
+    } else if (form === 'imperative' && (hasCue(cCues, 'intent', 'imperative_def') || hasCue(cCues, 'intent', 'enumerate') || hasCue(cCues, 'intent', 'compare_diff'))) {
       if (hasCue(cCues, 'intent', 'compare_diff')) {
         questions.push({ kind: 'compare_diff', attr: clauseSlot || 'general', val: '', clause: c.id });
       } else {

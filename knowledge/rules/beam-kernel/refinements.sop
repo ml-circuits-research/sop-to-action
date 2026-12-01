@@ -1,15 +1,23 @@
 # Purely declarative multi-branch discourse & reasoning lowering rules + hard invariants + stratified preferences.
 # Used by BeamKernel & GuidedSynthesis strategies (zero strategy selection wires inside .sop).
+#
+# This file is TOOL-EXPORT DATA: it is the `beam.refine` capability's rule export (see
+# schemas/w.s2a.kernel.schema.sop, which is the schema of both tool-export files — this one and
+# knowledge/rules/horn-regression/rules.sop).
+#
+# `moves=` is a discourse MOVE PLAN in the shared vocabulary (knowledge/rules/discourse/patterns.sop
+# names the same moves). The role each move renders comes from the common realizer's move→role
+# table, so a rule names no wire id and no sentence: the text of every branch is a discourse.pattern.
 
 # --- Multi-branch discourse lowerings for goal lowering (refines abstract turn.question / goal.respond) ---
-@b.def.deep beam.rule name=def_causal_context q_kind=ask_def q_kind=ask_prop q_kind=why style=causal_deep moves=direct_identity moves=causal_mechanism moves=related_link max_sentences=3 layer=policy weight=30
-@b.def.concise beam.rule name=def_concise q_kind=ask_def q_kind=ask_prop q_kind=verify_ability q_kind=verify_prop style=terse_factual moves=direct_identity moves=key_detail max_sentences=2 layer=default weight=20
-@b.def.compare beam.rule name=compare_structured q_kind=compare_diff q_kind=compare_shared q_kind=compare_scale style=comparative_bridge moves=shared_ground moves=contrast_points moves=horn_lineage max_sentences=3 layer=policy weight=35
-@b.def.whatif beam.rule name=whatif_fork q_kind=what_if style=hypothetical_fork moves=baseline_fact moves=counterfactual_projection max_sentences=3 layer=policy weight=35
-@b.def.explain beam.rule name=explain_why q_kind=why q_kind=ask_constraint style=causal_deep moves=causal_mechanism moves=supporting_evidence max_sentences=3 layer=policy weight=35
-@b.def.open_deep beam.rule name=open_exploratory q_kind=open_remark q_kind=greet style=exploratory_weaver moves=ack_memory moves=memory_association moves=cultural_insight max_sentences=3 layer=policy weight=25
-@b.def.open_crisp beam.rule name=open_terse q_kind=open_remark q_kind=greet style=terse_conversational moves=ack_memory moves=cultural_insight max_sentences=2 layer=default weight=18
-@b.def.synth beam.rule name=meta_synthesis q_kind=summarize q_kind=compose style=coherent_synthesis moves=thread_summary moves=pattern_synthesis max_sentences=4 layer=policy weight=40
+@b.def.deep beam.rule name=def_causal_context q_kind=ask_def q_kind=ask_prop q_kind=why style=causal_deep moves=ack_remember moves=honest_unknown moves=partial_missing moves=answer_primary moves=graph_neighbor moves=cite_entailment max_sentences=3 layer=policy weight=30
+@b.def.concise beam.rule name=def_concise q_kind=ask_def q_kind=ask_prop q_kind=verify_ability q_kind=verify_prop style=terse_factual moves=ack_remember moves=honest_unknown moves=partial_missing moves=answer_primary max_sentences=2 layer=default weight=20
+@b.def.compare beam.rule name=compare_structured q_kind=compare_diff q_kind=compare_shared q_kind=compare_scale style=comparative_bridge moves=ack_remember moves=answer_primary moves=cite_entailment moves=graph_neighbor max_sentences=3 layer=policy weight=35
+@b.def.whatif beam.rule name=whatif_fork q_kind=what_if style=hypothetical_fork moves=answer_primary moves=graph_neighbor moves=followup max_sentences=3 layer=policy weight=35
+@b.def.explain beam.rule name=explain_why q_kind=why q_kind=ask_constraint style=causal_deep moves=ack_remember moves=honest_unknown moves=partial_missing moves=answer_primary moves=graph_neighbor moves=cite_entailment max_sentences=3 layer=policy weight=35
+@b.def.open_deep beam.rule name=open_exploratory q_kind=open_remark q_kind=greet style=exploratory_weaver moves=ack_remember moves=honest_unknown moves=answer_primary moves=memory_bridge moves=serendipity_hook moves=followup max_sentences=3 layer=policy weight=25
+@b.def.open_crisp beam.rule name=open_terse q_kind=open_remark q_kind=greet style=terse_conversational moves=ack_remember moves=honest_unknown moves=answer_primary max_sentences=2 layer=default weight=18
+@b.def.synth beam.rule name=meta_synthesis q_kind=summarize q_kind=compose style=coherent_synthesis moves=ack_remember moves=answer_primary moves=cite_entailment moves=serendipity_hook max_sentences=4 layer=policy weight=40
 
 # --- Declarative hard invariants enforced by ConstraintVerifier ---
 @c.lowering discourse.constraint name=require_lowering rule_kind=require_lowering description="Every abstract turn.question must be refined into a grounded discourse move or honest UNKNOWN."
@@ -18,9 +26,12 @@
 @c.cliche discourse.constraint name=forbid_cliche rule_kind=forbid_cliche description="Penalize or reject repetitive boilerplate openings and mechanical per-turn filler questions."
 @c.concise discourse.constraint name=concise_direct rule_kind=concise_direct description="Keep factual answers crisp without padding unrelated trivia unless organically connected."
 
-# --- Stratified Lexicographic Preferences (session > user > policy > default) ---
-@p.session.mem pref.weight name=pref_session_memory layer=session metric=memory_coherence weight=100
-@p.session.unk pref.weight name=pref_session_honesty layer=session metric=epistemic_honesty weight=100
-@p.user.depth pref.weight name=pref_user_causal_depth layer=user metric=causal_or_horn_insight weight=60
-@p.policy.var pref.weight name=pref_policy_variety layer=policy metric=anti_cliche_variety weight=40
-@p.default.pars pref.weight name=pref_default_parsimony layer=default metric=negative_redundancy weight=20
+# --- Stratified Lexicographic Preferences (session > user > policy > default) -------------------
+# Ordinary `agent.pref` wires (schemas/w.s2a.pref.schema.sop), one per stratum: `pref.stratum.<layer>`
+# is the weight that scales the layer during selection and `pref.stratum.<layer>.metric` names what
+# the stratum is meant to protect. A host overrides a stratum from knowledge/preferences/ without
+# editing rule data (later wires win per key).
+@p.session.mem agent.pref pref.stratum.session=100 pref.stratum.session.metric=memory_coherence pref.stratum.session.metric=epistemic_honesty
+@p.user.depth agent.pref pref.stratum.user=60 pref.stratum.user.metric=causal_or_horn_insight
+@p.policy.var agent.pref pref.stratum.policy=40 pref.stratum.policy.metric=anti_cliche_variety
+@p.default.pars agent.pref pref.stratum.default=20 pref.stratum.default.metric=negative_redundancy

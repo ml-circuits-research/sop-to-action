@@ -16,3 +16,16 @@
 # acknowledgments warm   = social turns (praise/thanks/critique) get a warm, varied ack;
 #                 concise = one short neutral line; minimal = no acknowledgement text at all
 @pref.naturalness agent.pref pref.repeat=never pref.digressions=on_topic pref.clarifications=eager pref.acknowledgments=warm
+
+# A pattern the realizer just used is avoided for the next `rotate_patterns` turns, so two
+# consecutive greetings (or two consecutive citations) never come out in the same wording.
+@pref.rotation agent.pref pref.rotate_patterns=6
+
+# --- Tolerance stance (the system's spirit) ---------------------------------------------------
+# answer_first   a turn whose intent resolved something (greet, thanks, praise, critique, social,
+#                a meta question about the agent) is ANSWERED by that intent's move. It is never
+#                answered with a clarify/abstain line: a resolved turn is not an unresolved one.
+# clarify_when   nothing_resolved = the only state that earns a clarifying question (asked once).
+# abstain_when   instructed = say "I don't know" only where the user asked for a final/certain
+#                answer, not as a way to close a conversational turn.
+@pref.tolerance agent.pref pref.answer_first=true pref.clarify_when=nothing_resolved pref.abstain_when=instructed

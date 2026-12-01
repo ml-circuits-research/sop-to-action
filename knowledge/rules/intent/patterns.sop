@@ -86,6 +86,9 @@
 @ip.question.how intent.pattern name=question_how kind=ask_question when.cue=how_works arg.q_kind=how_works priority=74
 @ip.question.def intent.pattern name=question_def kind=ask_question when.cue=ask_def arg.q_kind=ask_def priority=73
 @ip.question.tell intent.pattern name=question_tell kind=ask_question when.cue=imperative_def arg.q_kind=ask_def priority=72
+# An enumerative imperative ("Name five cities in the state of Texas") asks for content about what it
+# names. `not.cue=knowledge_add` keeps a personal-fact statement ("My name is Eliza") out of it.
+@ip.question.enumerate intent.pattern name=question_enumerate kind=ask_question when.cue=enumerate not.cue=knowledge_add arg.q_kind=ask_def priority=72
 @ip.question.compare intent.pattern name=question_compare kind=ask_question when.cue=compare_diff arg.q_kind=compare_diff priority=72
 @ip.question.which intent.pattern name=question_which kind=ask_question when.cue=which arg.q_kind=ask_prop priority=71
 @ip.question.tips intent.pattern name=question_tips kind=ask_question when.cue=ask_tips arg.q_kind=ask_tips priority=71
@@ -154,22 +157,23 @@
 # request — the request-type text tools (proofread / summarize / rewrite / outline / extract)
 # A request turn carries a PAYLOAD to operate on, and its answer is an ARTIFACT realized verbatim
 # (constraint.policy key=output_discipline val=verbatim_artifact in knowledge/rules/plan/refinement.sop).
-# These patterns only say WHAT the user asks for; the tool chain is routed by
-# knowledge/rules/decision-table/tables.sop and the ops themselves live in
+# These patterns say WHAT the user asks for AND which tool executes it: `arg.cap` names the
+# registry op (intent.dispatch runs it, so every strategy answers a request the same way — the
+# decision table routes its own plan through the same caps). The ops live in
 # src/rewriters/text-tools.mjs (extractive/rule-driven, zero free generation).
 # arg.register  formal|casual  — the direction of a rewrite (data pairs in text-corrections.sop)
 # arg.format    numbered|bullets — how an outline is presented
 # arg.extract   items|dates|names|numbers — the extraction type the tool looks for
 # ==============================================================================
-@ip.request.proofread intent.pattern name=request_proofread kind=proofread when.cue=request_proofread arg.register=as_written priority=93
-@ip.request.summarize intent.pattern name=request_summarize kind=summarize when.cue=request_summarize priority=93
-@ip.request.rewrite intent.pattern name=request_rewrite kind=rewrite when.cue=request_rewrite arg.register=formal priority=93
-@ip.request.rewrite_casual intent.pattern name=request_rewrite_casual kind=rewrite when.cue=request_rewrite_casual arg.register=casual priority=93
-@ip.request.outline intent.pattern name=request_outline kind=outline when.cue=request_outline arg.format=numbered priority=93
-@ip.request.extract intent.pattern name=request_extract kind=extract when.cue=request_extract arg.extract=items priority=91
-@ip.request.extract_dates intent.pattern name=request_extract_dates kind=extract when.cue=request_extract_dates arg.extract=dates priority=92
-@ip.request.extract_names intent.pattern name=request_extract_names kind=extract when.cue=request_extract_names arg.extract=names priority=92
-@ip.request.extract_numbers intent.pattern name=request_extract_numbers kind=extract when.cue=request_extract_numbers arg.extract=numbers priority=92
+@ip.request.proofread intent.pattern name=request_proofread kind=proofread when.cue=request_proofread arg.register=as_written arg.cap=text.proofread priority=93
+@ip.request.summarize intent.pattern name=request_summarize kind=summarize when.cue=request_summarize arg.cap=text.summarize priority=93
+@ip.request.rewrite intent.pattern name=request_rewrite kind=rewrite when.cue=request_rewrite arg.register=formal arg.cap=text.rewrite priority=93
+@ip.request.rewrite_casual intent.pattern name=request_rewrite_casual kind=rewrite when.cue=request_rewrite_casual arg.register=casual arg.cap=text.rewrite priority=93
+@ip.request.outline intent.pattern name=request_outline kind=outline when.cue=request_outline arg.format=numbered arg.cap=text.outline priority=93
+@ip.request.extract intent.pattern name=request_extract kind=extract when.cue=request_extract arg.extract=items arg.cap=text.extract priority=91
+@ip.request.extract_dates intent.pattern name=request_extract_dates kind=extract when.cue=request_extract_dates arg.extract=dates arg.cap=text.extract priority=92
+@ip.request.extract_names intent.pattern name=request_extract_names kind=extract when.cue=request_extract_names arg.extract=names arg.cap=text.extract priority=92
+@ip.request.extract_numbers intent.pattern name=request_extract_numbers kind=extract when.cue=request_extract_numbers arg.extract=numbers arg.cap=text.extract priority=92
 
 # ==============================================================================
 # greet

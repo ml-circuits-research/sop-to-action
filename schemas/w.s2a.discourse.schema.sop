@@ -32,6 +32,9 @@
 # emit_move   the discourse.pattern move realized when the constraint fires
 # emit_kind   the solve.finding kind a scope=finding emit_move publishes (an acknowledgement, a
 #             confirmation, a decline — the finding kinds a social/meta turn IS allowed to carry)
+# answers_turn  the intent's own move IS the reply to this turn, so no capability op may claim the
+#             turn's content (the tolerance stance, pref.answer_first): a praise/thanks/critique is
+#             an acknowledgement, not a fact to record or a statement to compile
 @w.s2a.discourse core.module name=w.s2a.discourse version=1 exports=discourse.constraint
 
 @discourse.constraint core.type of=discourse.constraint closed=true
@@ -50,4 +53,5 @@
 @discourse.constraint.when_empty core.slot of=discourse.constraint key=when_empty kind=boolean
 @discourse.constraint.emit_move core.slot of=discourse.constraint key=emit_move kind=atom
 @discourse.constraint.emit_kind core.slot of=discourse.constraint key=emit_kind kind=atom
+@discourse.constraint.answers_turn core.slot of=discourse.constraint key=answers_turn kind=boolean
 @discourse.constraint.priority core.slot of=discourse.constraint key=priority kind=integer min=0 max=1000 default=50

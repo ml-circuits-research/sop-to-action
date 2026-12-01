@@ -74,6 +74,17 @@
 # PHASE-A: the single reply op. Pure: it plans/realizes moves and writes wires only;
 # the host (src/index.mjs commitTurnToSession) owns all turn-level session writes.
 @op.chat.reply op.decl name=chat.reply phase=realize pure=true reads=solve.finding reads=discourse.move reads=lex.cue writes=discourse.move writes=chat.reply summary="The one common chat tool: plan discourse moves and realize the reply1 wire"
-# PHASE-A deprecated alias of chat.reply (same implementation; deleted in Phase B together
-# with the registry alias). It intentionally does NOT declare writes=chat.reply.
-@op.discourse.compose_and_realize op.decl name=discourse.compose_and_realize phase=realize pure=true reads=solve.finding reads=lex.cue writes=discourse.move summary="PHASE-A deprecated alias of chat.reply (same function; removed in Phase B)"
+# --- STRATEGY CAPABILITIES (reusable tools) ---------------------------------
+# A capability is a tool, not a strategy's private code: any strategy — or any decision-table
+# rule — may invoke it. Both publish `solve.finding` data wires only; the text is always realized
+# by chat.reply (discourse.pattern data + agent.pref preferences).
+@op.episodic.qud op.decl name=episodic.qud phase=solve pure=true reads=turn.question reads=turn.entity reads=plan.step writes=solve.finding summary="Resolves a Question-Under-Discussion follow-up (ordinal, anaphor, WSD repair) from the session state"
+@op.episodic.teach op.decl name=episodic.teach phase=solve pure=false reads=turn.question reads=turn.entity writes=solve.finding summary="Compiles the turn's episodic content (taught rules, stated facts, paragraph claims) into verified session state and findings"
+@op.horn.closure op.decl name=horn.closure phase=solve pure=true reads=solve.finding reads=turn.entity writes=solve.finding summary="Positive Horn closure over knowledge/rules/horn-regression/rules.sop; every derivation proof-checked and published as an entailed_link finding (args turnOnly/skipSaid narrow the set to the turn's entities and to what was not delivered yet)"
+@op.horn.goal_regression op.decl name=horn.goal_regression phase=plan pure=true reads=solve.finding reads=plan.goal writes=plan.step writes=plan.goal summary="Goal Regression over the communicative obligations the turn's findings imply: one plan.step per obligation (cap horn.<obligation>), plus the turn's plan.goal; publishes no text"
+@op.beam.refine op.decl name=beam.refine phase=solve pure=true reads=solve.finding reads=turn.entity writes=solve.finding summary="Refines the activated subgraph into one undelivered graph_neighbor insight and one memory_bridge back to a remembered interest (args subgraph/fanoutCap/neighbor/bridge); publishes no text"
+@op.solve.abstain op.decl name=solve.abstain phase=solve pure=false reads=solve.finding writes=solve.finding summary="Publishes the honest abstention of a resolved turn that has nothing verified to say, from the discourse.pattern data (move=honest_abstain)"
+# A request-type turn (proofread / summarize / rewrite / outline / extract) names its tool in the
+# intent payload (arg.cap in knowledge/rules/intent/patterns.sop). This op runs that tool, so every
+# strategy answers requests with the same artifact instead of only the decision table doing it.
+@op.intent.dispatch op.decl name=intent.dispatch phase=solve pure=true reads=turn.intent writes=solve.finding summary="Runs the request-type text tool each turn.intent names in its arg.cap payload and publishes the artifact it produces"

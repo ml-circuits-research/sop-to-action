@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Circuit } from './core/circuit.mjs';
 import { createRng } from './core/rng.mjs';
@@ -13,7 +14,7 @@ import { DiscourseRealizer } from './realize/realizer.mjs';
 import { updateQudFromReply } from './rewriters/episodic-qud.mjs';
 import { createRewriterRegistry } from './rewriters/index.mjs';
 import { loadIntentPatterns } from './rewriters/intent.mjs';
-import { commitTurnToSession } from './rewriters/transforms.mjs';
+import { commitTurnToSession, loadDiscourseConstraints } from './rewriters/transforms.mjs';
 import { BeamKernelStrategy } from './strategies/beam-kernel.mjs';
 import { DecisionTableEngine } from './strategies/decision-table.mjs';
 import { EpisodicQudStrategy } from './strategies/episodic-qud.mjs';
@@ -29,6 +30,60 @@ const SYNTAX_SCHEMA_FILE = fileURLToPath(new URL('../../soplang-nlu/schemas/synt
 
 export const AVAILABLE_STRATEGIES = ['decision-table', 'beam-kernel', 'horn-regression', 'guided-synthesis', 'episodic-qud'];
 export const AVAILABLE_STORAGES = ['memory', 'sqlite'];
+
+/**
+ * Append-only mined overlays (`knowledge/rules/<family>/mined.sop`).
+ *
+ * `tools/validate-candidates.mjs` promotes a candidate wire into exactly these files, and never
+ * into a hand-authored one. Each is loaded AFTER its hand-authored base file, so promotion needs
+ * no code change and no new branch per rule family: the base data stays authoritative, the mined
+ * file only appends. Absent files are a no-op, so a checkout with nothing promoted is unchanged.
+ *
+ * Family -> live file -> wire types it may contain:
+ *   discourse   knowledge/rules/discourse/mined.sop   discourse.constraint
+ *   retrieval   knowledge/rules/retrieval/mined.sop   salience.rule
+ *   intent      knowledge/rules/intent/mined.sop      intent.pattern + core.word cues
+ *   preferences knowledge/preferences/mined.sop       agent.pref (PreferenceStore loads the dir)
+ */
+export const MINED_RULE_FILES = {
+  discourse: RULE_FILE('discourse/mined.sop'),
+  retrieval: RULE_FILE('retrieval/mined.sop'),
+  intent: RULE_FILE('intent/mined.sop'),
+  preferences: KNOWLEDGE_FILE('preferences/mined.sop'),
+};
+
+/**
+ * The mined overlay paths this process reads. `SOP_MINED_DIR` redirects them to a staging
+ * directory so `tools/validate-candidates.mjs` can measure a candidate batch WITHOUT writing to
+ * the live append-only files (a failed batch must never leak into `knowledge/`). Unset — the
+ * normal case — the live paths above are used.
+ */
+export function minedRuleFiles() {
+  const dir = process.env.SOP_MINED_DIR;
+  if (!dir) return MINED_RULE_FILES;
+  return {
+    discourse: join(dir, 'discourse.sop'),
+    retrieval: join(dir, 'retrieval.sop'),
+    intent: join(dir, 'intent.sop'),
+    preferences: join(dir, 'preferences.sop'),
+  };
+}
+
+/** Hand-authored discourse constraints + the mined appendix (identical data when nothing is promoted). */
+function loadDiscoursePolicy() {
+  const base = loadDiscourseConstraints();
+  const mined = minedRuleFiles().discourse;
+  if (!existsSync(mined)) return base;
+  return [...base, ...loadDiscourseConstraints({ filePath: mined })];
+}
+
+/** Hand-authored intent patterns + the mined appendix (the interpreter sorts by priority itself). */
+function loadIntentPatternsWithMined() {
+  const base = loadIntentPatterns();
+  const mined = minedRuleFiles().intent;
+  if (!existsSync(mined)) return base;
+  return [...base, ...loadIntentPatterns({ filePath: mined })];
+}
 
 const STRATEGY_ALIASES = new Map([
   ['1', 'decision-table'],
@@ -150,6 +205,8 @@ export async function createSynthesizer({
       KNOWLEDGE_FILE('knowledge/lexicon/cues.sop'),
       KNOWLEDGE_FILE('knowledge/lexicon/wsd-senses.sop'),
     ],
+    // The promoted salience appendix (empty until tools/validate-candidates.mjs promotes a wire).
+    extraSalienceFiles: [minedRuleFiles().retrieval],
   });
   // Optional semantic index (build/vsa.sqlite from tools/build-vsa-index.py). Absent by default:
   // the fusion/veto weights and the working-set prefetch stay inert until a host opts in.
@@ -169,8 +226,10 @@ export async function createSynthesizer({
   const realizer = new DiscourseRealizer([RULE_FILE('discourse/patterns.sop')]);
   const rewriters = createRewriterRegistry();
   assertOpDeclarations({ registry: rewriters, opsFile: OPS_FILE });
-  // Intent detection data (knowledge/rules/intent/patterns.sop), parsed once per synthesizer.
-  const intentPatterns = loadIntentPatterns();
+  // Intent detection data (knowledge/rules/intent/patterns.sop + its mined appendix), parsed once
+  // per synthesizer. The discourse policy (base + mined appendix) is resolved the same way.
+  const intentPatterns = loadIntentPatternsWithMined();
+  const discoursePolicy = loadDiscoursePolicy();
 
   const schemaFiles = [
     SCHEMA_FILE('w.s2a.dt.schema.sop'),
@@ -260,6 +319,7 @@ export async function createSynthesizer({
         rng: turnRng,
         realizer,
         rewriters,
+        discoursePolicy,
         discourse,
         nluReader: reader,
       };
@@ -335,6 +395,7 @@ export async function createSynthesizer({
         rng: createRng(compareSeed),
         realizer,
         rewriters,
+        discoursePolicy,
       };
       const res = await eng.run(circuit, cmpCtx);
       if (res?.circuit) circuit = res.circuit;

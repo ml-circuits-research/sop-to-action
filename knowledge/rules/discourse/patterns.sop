@@ -30,6 +30,19 @@
 
 @d.partial.1 discourse.pattern move=partial_missing weight=2 tone=neutral when=epistemic_hedge text="To be honest, {text}."
 
+# --- Honest abstention on a concrete question with no answer material ----------------------
+# `solve.abstain` publishes this text as an `unknown_entity` finding, so the reply op says it
+# through the usual honest moves. It is the LAST resort of a resolved question: it never
+# replaces an answer the circuits have.
+@d.abstain.1 discourse.pattern move=honest_abstain weight=3 tone=neutral text="I don't have verified facts in my SOP circuits to answer that accurately yet — you can teach me the rules or facts directly in chat, or try another question"
+@d.abstain.2 discourse.pattern move=honest_abstain weight=2 tone=warm text="That one isn't in my circuits yet. Teach me the rule or the fact in chat and I'll use it from then on"
+
+# --- Anchoring a partial answer on what IS verified ---------------------------------------
+# After an honest unknown (or a missing slot) the reply can still stand on the one fact it could
+# confirm; the strategy plans this move only when such a fact exists.
+@d.anchor.1 discourse.pattern move=confirm_anchor weight=2 tone=neutral text="What I can confirm from my circuits is that {fact}"
+@d.anchor.2 discourse.pattern move=confirm_anchor weight=2 tone=warm text="The part I can stand behind is this: {fact}"
+
 @d.answer.1 discourse.pattern move=answer_token weight=2 tone=neutral text="{answer} — {clause}."
 @d.answer.2 discourse.pattern move=answer_token weight=1 tone=neutral when=token_only text="{answer}."
 

@@ -11,6 +11,7 @@ import {
   turnIntents,
 } from '../rewriters/transforms.mjs';
 import { intentTargetScope } from '../features/extract.mjs';
+import { lowerLeadUnlessProper } from '../realize/realizer.mjs';
 import { lemmatizeNoun } from '../knowledge/lemmatize.mjs';
 import { ensureWorkingSet } from '../knowledge/semantic-prefetch.mjs';
 import {
@@ -374,37 +375,40 @@ export function solvePrimaryFindings(circuit, ctx) {
   // polite decline of an instruction this system cannot execute, and the confirmation of the
   // previous grounded claim on an epistemic follow-up (discourse.constraint emit_move rules).
   const emitIntentFindings = () => {
+    const session = ctx.session || {};
+    const tone = ctx.prefs?.get ? ctx.prefs.get('tone', null) : null;
     for (const rule of constraints) {
       if (rule.onHit !== 'emit_move' || !rule.emitMove) continue;
       if (!constraintApplies(rule, { intents, exemptions })) continue;
       if (policyMoveEmitted(circuit, rule)) continue;
-      if (rule.emitMove === 'epistemic_confirm') {
-        const fact = lastGroundedFact(ctx.session || {}, { text: ctx.text || '' });
-        const existing = circuit.byType('solve.finding').find((f) => attrFirst(f, 'kind') === 'confirmation');
-        if (existing) continue;
-        const text = fact ? `Yes — ${stripDot(fact.text).charAt(0).toLowerCase() + stripDot(fact.text).slice(1)}` : null;
-        circuit.applyPatch({
-          add: [circuit.makeWire(circuit.nextId('sf'), 'solve.finding', {
-            kind: 'confirmation',
-            entity: fact?.entity || 'assistant',
-            attr: 'epistemic_confirm',
-            text: text || 'I have not stated a grounded fact you could check yet — ask me something and I will tell you what I can stand behind',
-            source_shard: 'session.confirmation',
-            source_wire: 'discourse:confirmation',
-          }, {
-            kind: 'atom', entity: 'atom', attr: 'atom', text: 'string', source_shard: 'string', source_wire: 'atom',
-          })],
-        }, { viaOp: 'discourse.confirm', wave: 3 });
-        continue;
-      }
+      // A confirmation restates the previous grounded claim; when there is none the pattern data
+      // answers with its honest `no_claim` variant instead of inventing a "Yes".
+      const fact = rule.emitMove === 'epistemic_confirm'
+        ? lastGroundedFact(session, { text: ctx.text || '' })
+        : null;
+      if (rule.emitMove === 'epistemic_confirm' && !fact
+        && circuit.byType('solve.finding').some((f) => attrFirst(f, 'kind') === 'confirmation')) continue;
       const finding = emitPolicyFinding({
         circuit,
         wave: 3,
         rule,
         realizer: ctx.realizer || null,
-        session: ctx.session || {},
+        session,
         rng: ctx.rng || null,
-        tone: ctx.prefs?.get ? ctx.prefs.get('tone', null) : null,
+        tone,
+        // The pattern templates fill these slots; the conditions choose the variant
+        // (`has_name` / `no_name` greets, `no_claim` confirmation, `topic_available` clarify).
+        slotValues: {
+          fact: fact ? lowerLeadUnlessProper(fact.text, ctx.catalog) : '',
+          user_name: session.userName || '',
+          user_comma: session.userName ? `, ${session.userName}` : '',
+          user_prefix: session.userName ? ` ${session.userName}` : '',
+        },
+        conditions: rule.emitMove === 'greet'
+          ? (session.userName ? ['has_name'] : ['no_name'])
+          : rule.emitMove === 'epistemic_confirm'
+            ? (fact ? [] : ['no_claim'])
+            : (rule.emitMove === 'clarify' && session.focus?.length ? ['topic_available'] : []),
       });
       if (finding) circuit.applyPatch({ add: [finding] }, { viaOp: 'discourse.move', wave: 3 });
     }
@@ -614,13 +618,16 @@ function addClarifyFinding(circuit, ctx, token) {
       tone: ctx.prefs?.get ? ctx.prefs.get('tone', null) : null,
     })
     : null;
+  // The clarifying question is discourse data (`@d.clarify.*` in patterns.sop), never a sentence
+  // composed here: with no clarify pattern there is nothing to say, so no finding is published.
+  if (!rendered) return;
   circuit.applyPatch({
     add: [circuit.makeWire(circuit.nextId('sf'), 'solve.finding', {
       kind: 'clarify',
       entity: unresolved,
-      text: rendered?.text || `I didn't catch what "${unresolved}" refers to — could you name the topic or rephrase it?`,
+      text: rendered.text,
       source_shard: 'discourse:clarify',
-      source_wire: rendered?.patternId ? `discourse:${rendered.patternId}` : 'discourse:clarify',
+      source_wire: `discourse:${rendered.patternId}`,
     }, {
       kind: 'atom', entity: 'atom', text: 'string', source_shard: 'string', source_wire: 'atom',
     })],

@@ -78,7 +78,8 @@ export function answerTokenFor(finding) {
  */
 export class DiscourseRealizer {
   constructor(patternFiles = []) {
-    this.patterns = new Map(); // move -> [{ id, weight, text, tone, when }]
+    this.patterns = new Map(); // move -> [{ id, move, weight, text, tone, when }]
+    this.byId = new Map(); // pattern id -> entry
     for (const file of patternFiles) {
       const wires = parseSop(readFileSync(file, 'utf8'));
       for (const w of wires) {
@@ -86,6 +87,7 @@ export class DiscourseRealizer {
         const move = attrFirst(w, 'move');
         const entry = {
           id: w.id,
+          move,
           weight: Number(attrFirst(w, 'weight', 1)),
           text: attrFirst(w, 'text', ''),
           tone: attrFirst(w, 'tone', null),
@@ -93,8 +95,20 @@ export class DiscourseRealizer {
         };
         if (!this.patterns.has(move)) this.patterns.set(move, []);
         this.patterns.get(move).push(entry);
+        this.byId.set(entry.id, entry);
       }
     }
+  }
+
+  /**
+   * The pattern a move wire already pinned (`pattern=d.greet.4`), when it exists and belongs to the
+   * move. A caller that rendered the text before writing the wire (an intent-driven policy move, a
+   * capability op) pins its choice here so realization reproduces exactly the text it published.
+   */
+  pinnedPattern(moveWire, move) {
+    const id = attrFirst(moveWire, 'pattern', '');
+    const entry = id ? this.byId.get(id) : null;
+    return entry && entry.move === move ? entry : null;
   }
 
   /** 0 = preferred tone, 1 = neutral/unspecified, 2 = other tone. */
@@ -139,6 +153,20 @@ export class DiscourseRealizer {
     if (used) {
       const fresh = pool.filter((p) => !used.has(p.id));
       if (fresh.length) pool = fresh;
+      else if (used.size) {
+        // Every variant is inside the rotation window: rotate by recency instead of picking at
+        // random, so the wording used longest ago comes back first (`used` keeps insertion order —
+        // oldest first, so the LOWEST rank is the least recently used). Consecutive turns then
+        // differ even when the store is small.
+        const order = [...used];
+        const rank = (p) => {
+          const idx = order.indexOf(p.id);
+          return idx < 0 ? -1 : idx;
+        };
+        const oldest = Math.min(...pool.filter((p) => rank(p) >= 0).map(rank));
+        const candidates = pool.filter((p) => rank(p) === oldest);
+        if (candidates.length) pool = candidates;
+      }
     }
     const bestTone = Math.min(...pool.map((p) => this._toneTier(p, tone)));
     pool = pool.filter((p) => this._toneTier(p, tone) === bestTone);
@@ -185,10 +213,13 @@ export class DiscourseRealizer {
    * Returns { text, sentences, uses } where `uses` records the discourse.pattern id picked
    * for each move (provenance written back by the chat.reply op).
    */
-  realize({ circuit, moveWires, session, rng, catalog = null, prefs = null, discipline = 'normal', maxSentences = null }) {
+  realize({ circuit, moveWires, session, rng, catalog = null, prefs = null, discipline = 'normal', maxSentences = null, recentPatterns = null }) {
     const sentences = [];
     const uses = [];
-    const usedPatterns = new Set();
+    // Pattern rotation: the patterns the last turns already used are tried last, so two
+    // consecutive greetings (or citations) never come out in the same wording. The window is
+    // preference data (`pref.rotate_patterns`), passed in by the caller that reads the session.
+    const usedPatterns = new Set(recentPatterns || []);
     const tone = prefs?.tone || null;
     const finalDiscipline = discipline === 'final';
     // A verbatim artifact reply (or any reply whose resolved constraint asks for the source
@@ -197,7 +228,13 @@ export class DiscourseRealizer {
       || prefs?.outputDiscipline === 'verbatim_artifact';
     const ordered = [...moveWires].sort((a, b) => Number(attrFirst(a, 'order', 0)) - Number(attrFirst(b, 'order', 0)));
 
-    const pick = (move, conditions = []) => {
+    const pick = (move, conditions = [], moveWire = null) => {
+      // A move that arrives with its pattern already chosen (an intent-driven policy move, a
+      // capability op) is realized with THAT template: the text published to the circuit and the
+      // text realized from it must be the same string, and the recorded provenance must be the
+      // pattern that actually produced it.
+      const pinned = moveWire ? this.pinnedPattern(moveWire, move) : null;
+      if (pinned) return pinned;
       const p = this._pickPattern(move, { rng, used: usedPatterns, conditions, tone });
       return p;
     };
@@ -218,7 +255,7 @@ export class DiscourseRealizer {
         }
       } else if (move === 'greet') {
         const hasName = Boolean(session.userName);
-        const pattern = pick('greet', hasName ? ['has_name'] : ['no_name']);
+        const pattern = pick('greet', hasName ? ['has_name'] : ['no_name'], mw);
         record(pattern);
         const tpl = pattern?.text || 'Hi! Great to chat with you.';
         sentences.push(endSentence(this._fill(tpl, { user_prefix: hasName ? ` ${session.userName}` : '' })));
@@ -230,7 +267,7 @@ export class DiscourseRealizer {
         const conditions = likes.length
           ? (userName ? ['name_and_likes', 'has_name'] : ['name_and_likes'])
           : (userName ? ['has_name'] : []);
-        const pattern = pick('ack_remember', conditions);
+        const pattern = pick('ack_remember', conditions, mw);
         record(pattern);
         if (pattern && likes.length) {
           sentences.push(endSentence(this._fill(pattern.text, {
@@ -246,7 +283,7 @@ export class DiscourseRealizer {
         if (texts.length) sentences.push(endSentence(capFirst(texts.join('; '))));
       } else if (move === 'partial_missing') {
         const texts = findings.map((f) => attrFirst(f, 'text')).filter(Boolean);
-        const pattern = pick('partial_missing', ['epistemic_hedge']);
+        const pattern = pick('partial_missing', ['epistemic_hedge'], mw);
         record(pattern);
         if (texts.length) {
           sentences.push(endSentence(this._fill(pattern?.text || 'To be honest, {text}.', { text: texts.join(' and ') })));
@@ -256,7 +293,7 @@ export class DiscourseRealizer {
         if (finalDiscipline) {
           const first = withText[0];
           if (!first) {
-            const pattern = pick('final_unknown', ['epistemic_hedge']);
+            const pattern = pick('final_unknown', ['epistemic_hedge'], mw);
             record(pattern);
             sentences.push(endSentence(pattern?.text || "I don't have a verified answer to that one."));
           } else {
@@ -267,7 +304,7 @@ export class DiscourseRealizer {
               sentences.push(endSentence(text));
             } else {
               const clause = lowerLeadUnlessProper(text, catalog);
-              const pattern = pick('answer_token', clause ? [] : ['token_only']);
+              const pattern = pick('answer_token', clause ? [] : ['token_only'], mw);
               record(pattern);
               sentences.push(endSentence(this._fill(pattern?.text || '{answer} — {clause}.', { answer: token, clause })));
             }
@@ -284,7 +321,7 @@ export class DiscourseRealizer {
         for (const f of findings) {
           const factText = attrFirst(f, 'text', '');
           if (!factText) continue;
-          const pattern = pick('serendipity_hook');
+          const pattern = pick('serendipity_hook', [], mw);
           record(pattern);
           const normalizedFact = lowerLeadUnlessProper(factText, catalog);
           sentences.push(endSentence(capFirst(this._fill(pattern?.text || '{fact}', { fact: normalizedFact }))));
@@ -292,7 +329,7 @@ export class DiscourseRealizer {
       } else if (move === 'memory_bridge') {
         const f = findings[0];
         if (f) {
-          const pattern = pick('memory_bridge');
+          const pattern = pick('memory_bridge', [], mw);
           record(pattern);
           const filled = this._fill(pattern?.text || 'Since you like {memory_topic}, {fact}.', {
             memory_topic: attrFirst(f, 'other', 'that'),
@@ -303,11 +340,11 @@ export class DiscourseRealizer {
       } else if (move === 'followup') {
         if (finalDiscipline) continue;
         const topic = attrFirst(mw, 'topic', '');
-        const pattern = pick('followup', topic ? ['topic_available'] : []);
+        const pattern = pick('followup', topic ? ['topic_available'] : [], mw);
         record(pattern);
         sentences.push(endSentence(this._fill(pattern?.text || 'What should we take on next?', { topic })));
       } else if (move === 'final_unknown') {
-        const pattern = pick('final_unknown', ['epistemic_hedge']);
+        const pattern = pick('final_unknown', ['epistemic_hedge'], mw);
         record(pattern);
         sentences.push(endSentence(pattern?.text || "I don't have a verified answer to that one."));
       } else {
@@ -325,7 +362,7 @@ export class DiscourseRealizer {
           if (String(t).trim()) sentences.push(endSentence(capFirst(t)));
         }
         if (rawFindings.length || !findings.length) {
-          const pattern = pick(move, []);
+          const pattern = pick(move, [], mw);
           if (pattern) {
             record(pattern);
             const slots = this._slots(mw, rawFindings);

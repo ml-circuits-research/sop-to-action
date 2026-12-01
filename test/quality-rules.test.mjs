@@ -418,7 +418,9 @@ test('the discourse constraint data declares the vocabulary the engine consumes'
     assert.ok(!social.allowKind.includes(kind), `${kind} is never a finding kind`);
   }
   const repeat = byName.get('no_repeat_entity_attr_val');
-  assert.deepEqual([...repeat.unless], ['final_answer', 'reask_reformat']);
+  // `computed_answer`: a value derived from the turn (arithmetic, a unit conversion) is re-stated
+  // when the user re-asks it, so the anti-repeat clause stands down for it.
+  assert.deepEqual([...repeat.unless], ['final_answer', 'reask_reformat', 'computed_answer']);
 
   // The preference data behind repeat=never / acknowledgments=warm is in the style file.
   const style = parseSop(readFileSync(p('knowledge/preferences/style.sop'), 'utf8'));

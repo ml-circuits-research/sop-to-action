@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { verifyProofTree } from '../src/core/proof-checker.mjs';
 import { SchemaValidator } from '../src/core/schema-validator.mjs';
-import { parseSop } from '../src/core/sop.mjs';
+import { attrFirst, parseSop } from '../src/core/sop.mjs';
 import { AVAILABLE_STRATEGIES, createSynthesizer, resolveStrategyName } from '../src/index.mjs';
 import { KnowledgeCatalog } from '../src/knowledge/catalog.mjs';
 import { createNluReader } from '../src/nlu/reader.mjs';
@@ -130,6 +130,7 @@ test('Culture, kernel, and WSD closed SOP schemas validate all new .sop worlds c
   const v = new SchemaValidator([
     p('schemas/w.s2a.culture.schema.sop'),
     p('schemas/w.s2a.kernel.schema.sop'),
+    p('schemas/w.s2a.pref.schema.sop'),
     p('schemas/w.s2a.wsd.schema.sop'),
   ]);
   for (const wf of ['knowledge/rules/beam-kernel/refinements.sop', 'knowledge/rules/horn-regression/rules.sop', 'knowledge/knowledge/lexicon/wsd-senses.sop']) {
@@ -165,6 +166,38 @@ test('All 5 host-configured symbolic strategies share NLU & pure .sop KB cleanly
     }
   } finally {
     await reader.close();
+  }
+});
+
+const PAYLOAD = 'The Moon is the only natural satellite of Earth. '
+  + 'It orbits at an average distance of 384400 kilometres. '
+  + 'Its surface is covered with craters and dark plains.';
+
+test('A request turn answers with its tool artifact on all 5 strategies (one common path)', async () => {
+  const synth = await createSynthesizer({ strategy: 'guided-synthesis', storage: 'memory', seed: 101 });
+  try {
+    for (const turn of [`outline this: ${PAYLOAD}`, `summarize this: ${PAYLOAD}`]) {
+      const cmp = await synth.compareTurn(turn);
+      const replies = new Set(cmp.results.map((r) => r.reply));
+      assert.equal(replies.size, 1, `strategies disagree on "${turn.slice(0, 12)}…": `
+        + cmp.results.map((r) => `${r.strategy}=${JSON.stringify(r.reply)}`).join(' · '));
+      const [reply] = [...replies];
+      assert.ok(reply.length > 20, reply);
+      assert.doesNotMatch(reply, /could you rephrase|don't have any verified knowledge/i, reply);
+    }
+
+    // The reply is the dispatched artifact, carried by the one `emit_artifact` move — the
+    // strategy's own woven plan yields to the tool output on every strategy.
+    for (const st of AVAILABLE_STRATEGIES) {
+      synth.setStrategy(st);
+      const s = synth.createSession();
+      const res = await s.turn(`outline this: ${PAYLOAD}`);
+      const moves = res.circuit.activeByType('discourse.move').map((w) => attrFirst(w, 'move', ''));
+      assert.deepEqual(moves, ['emit_artifact'], `${st} planned ${JSON.stringify(moves)}`);
+      assert.equal(synth.validateCircuit(res.circuit).ok, true, st);
+    }
+  } finally {
+    await synth.close();
   }
 });
 

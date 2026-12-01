@@ -62,6 +62,7 @@ export function loadDiscourseConstraints({ filePath = DISCOURSE_CONSTRAINTS_FILE
       whenEmpty: attrFirst(w, 'when_empty') === 'true',
       emitMove: attrFirst(w, 'emit_move', null),
       emitKind: attrFirst(w, 'emit_kind', null),
+      answersTurn: attrFirst(w, 'answers_turn') === 'true',
       priority: Number(attrFirst(w, 'priority', 50)),
     }));
   }
@@ -98,6 +99,20 @@ export function constraintApplies(rule, { intents, exemptions = new Set() }) {
   return true;
 }
 
+/**
+ * Does this turn's own intent answer it? `answers_turn=true` in
+ * knowledge/rules/discourse/constraints.sop marks the turns that one intent-driven move answers and
+ * nothing else (a praise, a thanks, a critique). A capability op must not claim such a turn's
+ * content — "well done, that was helpful" is an acknowledgement, not a fact to record (the
+ * tolerance stance, `pref.answer_first` in knowledge/preferences/style.sop).
+ */
+export function intentAnswersTurn({ circuit, constraints = null }) {
+  const policy = constraints || loadDiscourseConstraints();
+  const intents = turnIntents(circuit);
+  return policy.some((rule) => rule.answersTurn && Boolean(rule.emitMove)
+    && constraintApplies(rule, { intents }));
+}
+
 /** Session-wide record of what a turn delivered (see commitTurnToSession). */
 function deliveredLog(session) {
   if (Array.isArray(session?.deliveredLog) && session.deliveredLog.length) return session.deliveredLog;
@@ -118,16 +133,28 @@ function recentClauses(session, window = 0) {
   return out;
 }
 
-/** discourse.pattern ids used within the last `window` turns (0 = the whole session). */
+/**
+ * discourse.pattern ids used within the last `window` turns (0 = the whole session), ordered by
+ * LAST use: the least recently used id comes first. Pattern rotation reads the order when the pool
+ * is spent (every variant is inside the window), so the ranking has to be recency of the last use —
+ * a pattern used on turn 1 and again on turn 4 is the newest user, not the oldest.
+ */
 export function recentPatternIds(session, window = 6) {
   const log = deliveredLog(session);
   const newest = log.reduce((acc, e) => Math.max(acc, Number(e.turn) || 0), 0);
-  const out = new Set();
-  for (const entry of log) {
+  const seen = new Set();
+  const lastUseDesc = [];
+  for (let i = log.length - 1; i >= 0; i -= 1) {
+    const entry = log[i];
     if (window > 0 && (Number(entry.turn) || 0) < newest - window + 1) continue;
-    for (const p of entry.patterns || []) out.add(String(p));
+    for (const p of entry.patterns || []) {
+      const id = String(p);
+      if (seen.has(id)) continue;
+      seen.add(id);
+      lastUseDesc.push(id);
+    }
   }
-  return out;
+  return new Set(lastUseDesc.reverse());
 }
 
 function tokensOf(text) {
@@ -155,7 +182,25 @@ function clauseKey(sentence) {
  * Finding kinds consumed by their own dedicated discourse move. Everything else with a
  * non-empty text is a primary answer fact — no closed whitelist of "answerable" kinds.
  */
-const ROLE_KINDS = new Set(['remembered', 'unknown_entity', 'missing_attribute', 'serendipity', 'memory_bridge', 'bridge_fact']);
+const ROLE_KINDS = new Set([
+  'remembered',
+  'unknown_entity',
+  'missing_attribute',
+  'serendipity',
+  'memory_bridge',
+  'bridge_fact',
+  // The capability ops publish material that a discourse move of its own carries: a proof-checked
+  // entailment, an activated graph neighbour, a memory-bridge anchor, and the moves the constraint
+  // data emits itself. None of them is an answer fact.
+  'entailed_link',
+  'graph_neighbor',
+  'anchor',
+  'clarify',
+  'confirmation',
+  'social_ack',
+  'decline',
+  'decline_command',
+]);
 /** Proofreading/rewrite traces are provenance for the artifact, not answer prose. */
 for (const kind of TEXT_TRACE_KINDS) ROLE_KINDS.add(kind);
 
@@ -272,6 +317,11 @@ export function resolveReplyStyle(prefs, circuit = null) {
     outputDiscipline: discipline || 'normal',
     preserveLayout: resolvedBool('preserve_layout', false),
     noiseKinds: new Set(prefValues(prefs, 'pref.noise_kinds')),
+    // `pref.rotate_patterns=<turns>`: how many recent turns of pattern provenance the realizer
+    // avoids re-using (0 disables rotation). `pref.answer_first` is the tolerance stance: an
+    // intent that resolved something always has an answer move, so clarify is never its reply.
+    rotationWindow: resolvedNumber('pref.rotate_patterns', prefNumber(prefs, 'pref.rotate_patterns', 0)),
+    answerFirst: resolvedBool('pref.answer_first', prefBool(prefs, 'pref.answer_first', true)),
   };
 }
 
@@ -279,10 +329,33 @@ function findingText(f) {
   return String(attrFirst(f, 'text', '')).trim();
 }
 
-/** Findings whose answer is exact utility output (arithmetic, units) — never off-topic. */
+/**
+ * A finding COMPUTED from the turn itself (arithmetic, units, a taught rule, a self/meta lookup, a
+ * word-sense resolution) instead of retrieved from the catalog. This is what the `computed_answer`
+ * exemption names: the value the circuits derived, which is the turn's own answer by construction.
+ */
+function isComputedFinding(f) {
+  const shard = attrFirst(f, 'source_shard', '');
+  return shard.startsWith('utility:')
+    || shard === 'session.self'
+    || shard === 'session.meta'
+    || shard.startsWith('local:wsd');
+}
+
+/**
+ * Findings that ARE the turn's own answer rather than a catalog fact about some entity: the
+ * computed ones above plus the practical-guide answer retrieved for this very question. None of
+ * them can be a digression, so they are exempt from the target-coherence filter.
+ *
+ * Note the asymmetry: only the COMPUTED ones are exempt from the social-intent filter
+ * (`social_intents_never_use_findings unless=computed_answer`), because a praise/thanks/critique
+ * turn is answered by its own acknowledgement no matter which catalog fact was retrieved alongside
+ * it — but a turn a capability op answered from its own content ("Every server in red-zone
+ * requires 2FA." → the teaching acknowledgement) is answered, not treated as chatter.
+ */
 function isUtilityFinding(f) {
   const shard = attrFirst(f, 'source_shard', '');
-  return shard.startsWith('utility:') || shard === 'session.self' || shard === 'session.meta';
+  return isComputedFinding(f) || shard.startsWith('practical/');
 }
 
 /**
@@ -339,6 +412,40 @@ export function turnTargets({ circuit, session = {}, text = '', catalog = null }
   return { targets: set, scopes, resolvedEntities, hasIntents: intents.wires.length > 0, intents, nothingResolved };
 }
 
+/**
+ * The `unless=` exemptions the turn grants, read generically off the wires. Every reader of the
+ * discourse.constraint data (the reply op, the shared grounding path that emits the intent-driven
+ * findings) computes them here, so a clause can never apply on one path and stand down on another.
+ *
+ *   final_answer          the user asked for a bare token (\"Answer with one word\"), so the answer
+ *                         must be emitted even though it restates an earlier passage;
+ *   reask_reformat        the same question came back shorter/reformatted — answering it again is
+ *                         correct, not a repetition;
+ *   supported_instruction an instruction this system CAN execute (never a decline);
+ *   utility_exact         the answer is exact utility output (arithmetic, units, a composition),
+ *                         which is never off-topic;
+ *   computed_answer       the turn's answer was DERIVED from its own content (a taught rule, a word
+ *                         sense, a self/meta lookup), so the social-intent filter must not treat the
+ *                         turn as chatter;
+ *   no_targets            the turn declared no referent, so a referent-coherence clause cannot
+ *                         discriminate and stands down.
+ */
+export function turnExemptions({ circuit, intents }) {
+  const set = new Set();
+  if (circuit.byType('lex.cue').some((w) => attrFirst(w, 'kind') === 'intent' && attrFirst(w, 'value') === 'final_answer')) {
+    set.add('final_answer');
+    set.add('reask_reformat');
+  }
+  if (intents.kinds.includes('instruct')) set.add('reask_reformat');
+  if (intents.wires.some((w) => attrFirst(w, 'kind') === 'instruct' && attrFirst(w, 'arg.supported') !== 'false')) {
+    set.add('supported_instruction');
+  }
+  const findings = circuit.byType('solve.finding');
+  if (findings.some((f) => isUtilityFinding(f))) set.add('utility_exact');
+  if (findings.some((f) => isComputedFinding(f))) set.add('computed_answer');
+  return set;
+}
+
 /** Does any content word of the turn name a catalog entity? (the "referent present" signal) */
 function textNamesKnownEntity(text, catalog = null) {
   if (!catalog?.lookup) return true;
@@ -376,7 +483,12 @@ export function filterFindings({ circuit, constraints, turn, exemptions = new Se
       let applies = true;
       if (rule.matchBy === 'entity_in_targets') {
         const entity = String(attrFirst(f, 'entity', '')).trim().toLowerCase();
-        applies = !isUtilityFinding(f) && Boolean(entity) && !turn.targets.has(entity);
+        // A fact whose subject NAMES a turn referent is coherent even when its subject is a phrase
+        // (a question row retrieved for this very question). Only a fact about something else is a
+        // digression.
+        const namesTarget = Boolean(entity) && (turn.targets.has(entity)
+          || [...turn.targets].some((t) => t.length > 2 && entity.includes(t)));
+        applies = !isUtilityFinding(f) && Boolean(entity) && !namesTarget;
       } else if (rule.matchBy === 'nothing_resolved') {
         applies = Boolean(turn.nothingResolved) && !isUtilityFinding(f);
       } else if (rule.matchBy === 'source_wire') {
@@ -737,30 +849,22 @@ export function opChatReply({ circuit, ctx, wave }) {
   const constraints = ctx.discoursePolicy || loadDiscourseConstraints();
   const tone = style.tone;
 
+  // Request-type turns (proofread / summarize / rewrite / outline / extract) dispatch their tool
+  // here, so EVERY strategy answers them the same way: the intent names the capability in its
+  // `arg.cap` payload (knowledge/rules/intent/patterns.sop) and the tool publishes the artifact,
+  // which the move plan below then answers with instead of prose. The dispatch is idempotent per
+  // tool, so a strategy or decision-table plan that already ran it is a no-op.
+  ctx.rewriters?.['intent.dispatch']?.({ circuit, args: {}, ctx, wave });
+
   // Final-answer discipline arrives as data: a lex.cue bound from knowledge/knowledge/lexicon/cues.sop.
   const finalAnswer = circuit.byType('lex.cue')
     .some((w) => attrFirst(w, 'kind') === 'intent' && attrFirst(w, 'value') === 'final_answer');
 
   const intents = turnIntents(circuit);
-  const exemptions = new Set();
-  if (finalAnswer) {
-    exemptions.add('final_answer');
-    exemptions.add('reask_reformat');
-  }
-  if (intents.kinds.includes('instruct')) exemptions.add('reask_reformat');
-  if (intents.wires.some((w) => attrFirst(w, 'kind') === 'instruct' && attrFirst(w, 'arg.supported') !== 'false')) {
-    exemptions.add('supported_instruction');
-  }
+  const exemptions = turnExemptions({ circuit, intents });
 
   const turn = turnTargets({ circuit, session, text: ctx.text || '', catalog: ctx.catalog });
-  // Turn-level exemptions the `unless=` clauses name (the data decides which one each rule wants):
-  // `no_targets` — the turn declared no referent at all, so a rule that filters by referent cannot
-  // discriminate and must stand down (a strategy that answered without writing turn.intent wires
-  // keeps its answer; the clarify fallback below covers the genuinely unresolved turn).
-  // `utility_exact` — the answer is exact utility output (arithmetic, units, a composition), which
-  // is never off-topic. `no_quota` — nothing was retrieved for this turn.
   if (turn.targets.size === 0) exemptions.add('no_targets');
-  if (circuit.byType('solve.finding').some((f) => isUtilityFinding(f))) exemptions.add('utility_exact');
 
   // ---- 1. Pre-realization finding filter -------------------------------------
   const filter = filterFindings({ circuit, constraints, turn, exemptions, session, repeatPolicy });
@@ -776,7 +880,21 @@ export function opChatReply({ circuit, ctx, wave }) {
     if (rule.onHit !== 'emit_move' || !rule.emitMove) continue;
     if (!constraintApplies(rule, { intents, exemptions })) continue;
     if (rule.emitKind && rule.emitKind === 'social_ack' && ackPolicy === 'minimal') continue;
-    if (policyMoveEmitted(circuit, rule)) continue;
+    if (policyMoveEmitted(circuit, rule)) {
+      // The shared grounding path already published this move as a finding (before the strategy
+      // planned anything). It is still this op's move: adopt it into the plan so the generic
+      // planner never says it a second time, and mark its text protected against the guard.
+      const already = circuit.byType('solve.finding')
+        .find((f) => attrFirst(f, 'attr', '') === rule.emitMove && attrFirst(f, 'source_shard', '') === 'discourse:policy');
+      if (!already) continue;
+      protectedTexts.add(clauseKey(findingText(already)));
+      plannedByPolicy.push({
+        move: rule.emitMove,
+        refIds: [already.id],
+        patternId: attrFirst(already, 'source_wire', '').replace('discourse:', '') || null,
+      });
+      continue;
+    }
     const fact = rule.emitMove === 'epistemic_confirm'
       ? lastGroundedFact(session, { text: ctx.text || '' })
       : null;
@@ -793,10 +911,14 @@ export function opChatReply({ circuit, ctx, wave }) {
       slotValues: {
         fact: fact ? lowerLeadUnlessProper(fact.text, ctx.catalog) : '',
         user_name: session.userName || '',
+        user_comma: session.userName ? `, ${session.userName}` : '',
+        user_prefix: session.userName ? ` ${session.userName}` : '',
       },
-      conditions: rule.emitMove === 'epistemic_confirm'
-        ? (fact ? [] : ['no_claim'])
-        : (rule.emitMove === 'clarify' && session.focus?.length ? ['topic_available'] : []),
+      conditions: rule.emitMove === 'greet'
+        ? (session.userName ? ['has_name'] : ['no_name'])
+        : rule.emitMove === 'epistemic_confirm'
+          ? (fact ? [] : ['no_claim'])
+          : (rule.emitMove === 'clarify' && session.focus?.length ? ['topic_available'] : []),
     });
     if (!finding) continue;
     circuit.applyPatch({ add: [finding] }, { viaOp: 'chat.reply', wave });
@@ -809,7 +931,29 @@ export function opChatReply({ circuit, ctx, wave }) {
   }
 
   // ---- 3. Discourse moves: intent-driven ones first, then the planned answer ---
-  const existingMoves = circuit.activeByType('discourse.move');
+  // A strategy may have planned its own moves. The declarative constraints still apply to them: a
+  // move whose material the filter dropped (a social turn, a digression) is retracted, and a plan
+  // left without material is no plan at all — this op then plans the turn itself.
+  const strategyMoves = circuit.activeByType('discourse.move');
+  if (process.env.PB_DEBUG) console.error('[PB] strategyMoves', strategyMoves.map((m) => `${m.id}:${attrFirst(m,'move','')}:${JSON.stringify(attrValues(m,'finding'))}`), 'dropped', [...filter.dropped.entries()].map(([i,r])=>`${i}<-${r.name}`));
+  const survives = (m) => {
+    const ids = attrValues(m, 'finding');
+    return !ids.length || ids.some((id) => !filter.dropped.has(id));
+  };
+  // A request turn whose tool published an artifact IS that artifact: a move plan the strategy
+  // built for the turn (a woven answer about the payload's entities, a teaching acknowledgement)
+  // is not the answer, so it is retracted here and the artifact move is planned below. This is a
+  // wire test (request intent + published artifact), never a strategy-name test.
+  const artifactAnswers = verbatimArtifact && primaryArtifactIds(circuit).length > 0;
+  // Only a move that still carries material is a planned move; a surviving move with no findings
+  // (a closing question, a greeting) rides along with it and is dropped with it.
+  const existingMoves = artifactAnswers
+    ? []
+    : strategyMoves.filter((m) => survives(m) && attrValues(m, 'finding').length);
+  const unusedMoves = strategyMoves.filter((m) => !existingMoves.includes(m));
+  if (unusedMoves.length) {
+    circuit.applyPatch({ retract: unusedMoves.map((m) => m.id) }, { viaOp: 'chat.reply', wave });
+  }
   let moveWires = existingMoves;
   let planned = false;
 
@@ -825,15 +969,20 @@ export function opChatReply({ circuit, ctx, wave }) {
     });
     const allMoves = [
       ...plannedByPolicy.map((m) => ({ ...m, order: 0 })),
-      ...plannedMoves.map((m) => ({
-        move: m.move,
-        topic: m.topic,
-        refIds: m.refIds,
-        // Provenance flows from the finding a strategy published: a policy move already realized
-        // a discourse.pattern, so the planned move carries that id (rotation sees it next turn).
-        patternId: m.refIds.map((id) => attrFirst(circuit.get(id), 'source_wire', ''))
-          .find((sw) => String(sw).startsWith('discourse:'))?.replace('discourse:', '') || undefined,
-      })),
+      // A move the constraint data already emitted (a greeting, an acknowledgement) is never
+      // planned a second time by the generic planner.
+      ...plannedMoves
+        .filter((m) => !plannedByPolicy.some((p) => p.move === m.move))
+        .map((m) => ({
+          move: m.move,
+          topic: m.topic,
+          refIds: m.refIds,
+          // Provenance flows from the finding a strategy published: a policy move already
+          // realized a discourse.pattern, so the planned move carries that id (rotation sees it
+          // next turn).
+          patternId: m.refIds.map((id) => attrFirst(circuit.get(id), 'source_wire', ''))
+            .find((sw) => String(sw).startsWith('discourse:'))?.replace('discourse:', '') || undefined,
+        })),
     ];
     moveWires = allMoves.map((m, idx) => circuit.makeWire(circuit.nextId('dm'), 'discourse.move', {
       order: String(idx + 1),
@@ -844,6 +993,25 @@ export function opChatReply({ circuit, ctx, wave }) {
     }, { order: 'atom', move: 'atom', topic: 'atom', pattern: 'atom', finding: 'ref' }));
     circuit.applyPatch({ add: moveWires }, { viaOp: 'chat.reply', wave });
     planned = true;
+  } else if (plannedByPolicy.length) {
+    // A strategy planned its own moves. The intent-driven acknowledgements are still this op's
+    // business (the discourse.constraint data decided them), so they lead the plan and the
+    // strategy's own moves are renumbered after them. A move the policy already emitted (a
+    // greeting, say) is not said twice: the strategy's copy is retracted.
+    const shadowed = existingMoves.filter((m) => plannedByPolicy.some((p) => p.move === attrFirst(m, 'move', '')));
+    if (shadowed.length) circuit.applyPatch({ retract: shadowed.map((m) => m.id) }, { viaOp: 'chat.reply', wave });
+    const keptMoves = existingMoves.filter((m) => !shadowed.includes(m));
+    const policyWires = plannedByPolicy.map((m, idx) => circuit.makeWire(circuit.nextId('dm'), 'discourse.move', {
+      order: String(idx + 1),
+      move: m.move,
+      pattern: m.patternId || undefined,
+      finding: m.refIds.map((id) => `$${id}`),
+    }, { order: 'atom', move: 'atom', pattern: 'atom', finding: 'ref' }));
+    for (const m of keptMoves) {
+      circuit.rewriteWire(m.id, { order: String(Number(attrFirst(m, 'order', 1)) + policyWires.length) }, { replace: false, wave });
+    }
+    circuit.applyPatch({ add: policyWires }, { viaOp: 'chat.reply', wave });
+    moveWires = [...policyWires, ...keptMoves];
   }
 
   const realized = realizer.realize({
@@ -857,6 +1025,7 @@ export function opChatReply({ circuit, ctx, wave }) {
     // A verbatim artifact request owns its own length (the resolved constraint), so the
     // final-answer 2-sentence discipline does not truncate it.
     maxSentences: finalAnswer && !verbatimArtifact ? 2 : style.maxSentences,
+    recentPatterns: style.rotationWindow > 0 ? recentPatternIds(session, style.rotationWindow) : null,
   });
 
   if (planned) {
@@ -875,6 +1044,7 @@ export function opChatReply({ circuit, ctx, wave }) {
     protectedTexts,
   });
 
+  if (process.env.PB_DEBUG) console.error('[PB] realized', JSON.stringify(realized.sentences), 'kept', JSON.stringify(guard.kept), 'dropped', guard.droppedCount);
   // A laid-out reply (outline/extract lines, a verbatim artifact) is joined line by line; the
   // whitespace flattening below would otherwise collapse the newlines the layout carries.
   let replyText = verbatimArtifact

@@ -18,7 +18,7 @@
 #    T_turn is derived from turn.intent targets/target_scope plus the turn's explicit entities
 #    (and, on meta turns, the previous turn's grounded entity so a confirmation can name it).
 # ==============================================================================
-@dc.coherence discourse.constraint name=require_target_coherence action=deny scope=finding match_by=entity_in_targets on_hit=drop unless=utility_exact unless=no_targets priority=95
+@dc.coherence discourse.constraint name=require_target_coherence action=deny scope=finding match_by=entity_in_targets on_hit=drop unless=utility_exact unless=no_targets allow_kind=remembered priority=95
 
 # Nothing resolved is its own case: the turn named no referent at all, so any retrieved answer is a
 # digression (the "clishee" failure). The moves that ARE the answer on such a turn — a clarifying
@@ -28,9 +28,16 @@
 # ==============================================================================
 # 2. Social and meta intents are never satisfied by a knowledge finding. The allow_kind list
 #    names the finding kinds that ARE the answer on such a turn (an acknowledgement, a
-#    confirmation, an honest unknown) — everything retrieved from the catalog is dropped.
+#    confirmation, an honest unknown, and a `remembered` detail the user just told us — "I am
+#    Sînică, nice to meet you" is answered by acknowledging the name, not by a dataset fact) —
+#    everything retrieved from the catalog is dropped.
 # ==============================================================================
-@dc.social.no_finding discourse.constraint name=social_intents_never_use_findings action=deny scope=finding when_intent=praise when_intent=thanks when_intent=critique when_intent=epistemic_check when_intent=command when_intent=smalltalk allow_kind=social_ack allow_kind=confirmation allow_kind=unknown_entity allow_kind=clarify allow_kind=decline on_hit=drop priority=94
+# `unless=computed_answer` keeps the answer-first stance (see the tolerance policy in
+# knowledge/preferences/style.sop): a turn that a capability op DERIVED from its own content (a
+# taught rule, a word sense, arithmetic) is answered, not treated as chatter — "Every server in
+# red-zone requires 2FA." classifies as smalltalk by shape, yet the teaching acknowledgement is
+# exactly what the user asked for. A RETRIEVED catalog fact is still dropped on a social turn.
+@dc.social.no_finding discourse.constraint name=social_intents_never_use_findings action=deny scope=finding when_intent=praise when_intent=thanks when_intent=critique when_intent=epistemic_check when_intent=command when_intent=smalltalk allow_kind=social_ack allow_kind=confirmation allow_kind=unknown_entity allow_kind=clarify allow_kind=decline allow_kind=remembered unless=computed_answer on_hit=drop priority=94
 
 # ==============================================================================
 # 3. Anti-repeat (D2/D11). Verbatim passages, near-duplicate clauses and repeated openers are
@@ -43,9 +50,13 @@
 # that mentioned penguin flight feathers). The passed `unless=` exemptions cannot express "this
 # entity, different fact". Repetition is therefore denied at the fact and clause level below,
 # which is precise: the same entity|attr|value, the same clause, or a near-duplicate of it.
-@dc.repeat.fact discourse.constraint name=no_repeat_entity_attr_val action=deny scope=finding match_by=entity_attr_val window=0 on_hit=vary_or_drop unless=final_answer unless=reask_reformat priority=89
-@dc.repeat.clause discourse.constraint name=no_repeat_clause action=deny scope=move_text match_by=clause_hash window=0 on_hit=drop_or_vary unless=final_answer unless=reask_reformat priority=88
-@dc.repeat.near discourse.constraint name=no_repeat_near_clause action=deny scope=move_text match_by=token_jaccard window=12 threshold=0.82 on_hit=drop_or_vary unless=final_answer unless=reask_reformat priority=86
+# `unless=computed_answer`: a value the circuits DERIVED from the turn (arithmetic, a unit
+# conversion, a self/meta lookup) is not a catalog passage that repetition cheapens — when the user
+# asks the same computation again ("i asked one plus one"), the same number is the answer, so the
+# anti-repeat clauses stand down for it.
+@dc.repeat.fact discourse.constraint name=no_repeat_entity_attr_val action=deny scope=finding match_by=entity_attr_val window=0 on_hit=vary_or_drop unless=final_answer unless=reask_reformat unless=computed_answer priority=89
+@dc.repeat.clause discourse.constraint name=no_repeat_clause action=deny scope=move_text match_by=clause_hash window=0 on_hit=drop_or_vary unless=final_answer unless=reask_reformat unless=computed_answer priority=88
+@dc.repeat.near discourse.constraint name=no_repeat_near_clause action=deny scope=move_text match_by=token_jaccard window=12 threshold=0.82 on_hit=drop_or_vary unless=final_answer unless=reask_reformat unless=computed_answer priority=86
 @dc.repeat.pattern discourse.constraint name=rotate_pattern action=prefer scope=pattern match_by=pattern_id window=6 on_hit=rotate_pattern priority=70
 @dc.repeat.opener discourse.constraint name=rotate_opener action=prefer scope=opener match_by=lead_2gram window=4 on_hit=rotate_pattern priority=60
 
@@ -55,9 +66,21 @@
 #    `scope=finding` moves are also emitted by the shared grounding path (so strategies that do
 #    not plan discourse still get them); `scope=reply` moves are planned by chat.reply.
 # ==============================================================================
-@dc.praise.ack discourse.constraint name=ack_praise action=prefer scope=reply when_intent=praise on_hit=emit_move emit_move=ack_praise emit_kind=social_ack priority=85
-@dc.thanks.ack discourse.constraint name=ack_thanks action=prefer scope=reply when_intent=thanks on_hit=emit_move emit_move=ack_thanks emit_kind=social_ack priority=85
-@dc.critique.ack discourse.constraint name=ack_critique action=prefer scope=reply when_intent=critique on_hit=emit_move emit_move=ack_critique emit_kind=social_ack priority=85
+# `unless=computed_answer`: when a capability op already DERIVED the acknowledgement from the
+# turn's own content (the second-person critique/rapport answer of utility.solve, a self/meta
+# lookup), that answer IS the acknowledgement — a second, generic one would repeat it.
+# `answers_turn=true`: these three turns are answered by their acknowledgement and by nothing else,
+# so a capability op that compiles the turn's content (`episodic.teach`) stands down instead of
+# recording it — "well done, that was helpful" is a praise, not a fact to store. A greet carries no
+# such mark: "Hi! Do penguins fly?" greets first and then answers its own material.
+@dc.praise.ack discourse.constraint name=ack_praise action=prefer scope=reply when_intent=praise unless=computed_answer on_hit=emit_move emit_move=ack_praise emit_kind=social_ack answers_turn=true priority=85
+@dc.thanks.ack discourse.constraint name=ack_thanks action=prefer scope=reply when_intent=thanks unless=computed_answer on_hit=emit_move emit_move=ack_thanks emit_kind=social_ack answers_turn=true priority=85
+@dc.critique.ack discourse.constraint name=ack_critique action=prefer scope=reply when_intent=critique unless=computed_answer on_hit=emit_move emit_move=ack_critique emit_kind=social_ack answers_turn=true priority=85
+# A greeting is answered by greeting, from the @d.greet.* patterns, for every strategy: the move
+# is emitted here (data) instead of being composed by whichever strategy happens to run, and the
+# realizer rotates over the patterns already used so consecutive greets differ in wording. A greet
+# that carries content greets first and then says its own material.
+@dc.greet.open discourse.constraint name=answer_greet action=prefer scope=reply when_intent=greet on_hit=emit_move emit_move=greet emit_kind=social_ack priority=86
 @dc.epistemic.confirm discourse.constraint name=confirm_last_claim action=prefer scope=finding when_intent=epistemic_check on_hit=emit_move emit_move=epistemic_confirm emit_kind=confirmation priority=87
 @dc.decline.instruction discourse.constraint name=decline_unsupported_instruction action=deny scope=finding when_intent=instruct when_intent_arg=arg.supported=false unless_intent=ask_question on_hit=emit_move emit_move=decline emit_kind=decline priority=88
 @dc.command.decline discourse.constraint name=decline_session_command action=deny scope=finding when_intent=command on_hit=emit_move emit_move=decline_command emit_kind=decline priority=88

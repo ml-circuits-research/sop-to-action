@@ -292,7 +292,8 @@ test('the op catalog validates against the closed w.s2a.op schema and passes the
   assert.equal(pass.ok, true, pass.message);
   assert.deepEqual(pass.replyWriters, ['chat.reply']);
   assert.equal(pass.declared.includes('chat.reply'), true);
-  assert.equal(pass.declared.includes('discourse.compose_and_realize'), true, 'PHASE-A alias is still declared');
+  assert.equal(pass.declared.includes('discourse.compose_and_realize'), false,
+    'the Phase A alias is gone: chat.reply is the one reply op');
   assertOpDeclarations({ registry });
 
   // Fail case 1: a registry op without a declaration.
