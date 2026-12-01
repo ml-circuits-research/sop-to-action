@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { verifyProofTree } from '../core/proof-checker.mjs';
 import { attrFirst } from '../core/sop.mjs';
 import { processEpisodicAndQud, tryResolveQudTurn } from '../rewriters/episodic-qud.mjs';
+import { opExploreSerendipity } from '../rewriters/solvers.mjs';
 import { opUtilitySolve } from '../rewriters/utility-solvers.mjs';
 import {
   activateTwoStageSubgraph,
@@ -129,10 +130,12 @@ export class GuidedSynthesisStrategy {
     }
 
     // Social intents key on the turn's intent KIND, not on the question attr: a bare greet
-    // carries turn.question kind=greet attr=general, so greet branches must check the kind.
-    const turnKind = attrFirst(base.byType('turn.question')[0], 'kind', '')
-      || attrFirst(base.byType('turn.intent')[0], 'kind', '');
-    const isGreetTurn = qKind === 'greet' || turnKind === 'greet';
+    // carries turn.question kind=greet attr=general; a CONTENT greet ("Hello, I just saw a
+    // penguin") carries turn.question kind=open_remark but turn.intent kind=greet with the
+    // named thing as its target — the intent is authoritative for social moves.
+    const turnKind = attrFirst(base.byType('turn.question')[0], 'kind', '');
+    const intentKind = attrFirst(base.byType('turn.intent')[0], 'kind', '');
+    const isGreetTurn = qKind === 'greet' || turnKind === 'greet' || intentKind === 'greet';
 
     const findings = base.byType('solve.finding');
     const remembered = findings.filter((f) => attrFirst(f, 'kind') === 'remembered');
@@ -360,11 +363,35 @@ export class GuidedSynthesisStrategy {
         // strategy composes the reply itself, so the realizer never records the id in the
         // session; rotating by turn index keeps consecutive greets different without rng.
         const greetPool = (ctx?.realizer?.patterns?.get('greet') || [])
-          .filter((p) => (p.when || 'no_name') === (hasName ? 'has_name' : 'no_name'));
-        const pat = greetPool.length ? greetPool[(session.history?.length || 0) % greetPool.length] : null;
-        const tpl = pat?.text || 'Hi! Great to chat with you.';
+          .filter((p) => p.when === (hasName ? 'has_name' : 'no_name'));
+        const greetFallbackPool = (ctx?.realizer?.patterns?.get('greet') || []).filter((p) => !p.when);
+        const greetPat = greetPool.length ? greetPool[(session.history?.length || 0) % greetPool.length]
+          : (greetFallbackPool.length ? greetFallbackPool[(session.history?.length || 0) % greetFallbackPool.length] : null);
+        const tpl = greetPat?.text || 'Hi! Great to chat with you.';
         openParts.push(tpl.replace('{user_prefix}', hasName ? ` ${session.userName}` : ''));
+        // Compose beyond the pattern: a greet that names something ("Hello, I just saw a
+        // penguin") latches onto it, and a greet mid-conversation continues the current
+        // topic — explore.serendipity picks the interest-weighted, non-repeated fact and
+        // the serendipity_hook data pattern wraps it. A bare greet on a fresh session stays
+        // a clean greet (a random fact there is the 'clishee' failure class, not a feature).
+        opExploreSerendipity({ circuit: base, ctx, wave: 4 });
+        const ser = base.byType('solve.finding').filter((f) => attrFirst(f, 'kind') === 'serendipity');
+        if (ser.length) {
+          const hookPool = ctx?.realizer?.patterns?.get('serendipity_hook') || [];
+          const hook = hookPool.length ? hookPool[(session.history?.length || 0) % hookPool.length] : null;
+          const factText = attrFirst(ser[0], 'text', '');
+          openParts.push((hook?.text || '{fact}').replace('{fact}', factText));
+        }
       } else {
+        // A greet that carries content ("Hello, I just saw a penguin") still GREETS first:
+        // the pattern leads, the contextual lead facts follow.
+        if (isGreetTurn && !openParts.length) {
+          const hasName2 = Boolean(session.userName);
+          const pool2 = (ctx?.realizer?.patterns?.get('greet') || [])
+            .filter((p) => p.when === (hasName2 ? 'has_name' : 'no_name'));
+          const gp2 = pool2.length ? pool2[(session.history?.length || 0) % pool2.length] : null;
+          openParts.push((gp2?.text || 'Hi! Great to chat with you.').replace('{user_prefix}', hasName2 ? ` ${session.userName}` : ''));
+        }
         if (openCultureLead) {
           openParts.push(openCultureLead.f1);
           if (openCultureLead.f2) openParts.push(openCultureLead.f2);
