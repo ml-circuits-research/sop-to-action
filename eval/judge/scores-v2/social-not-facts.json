@@ -1,0 +1,27 @@
+{
+  "decision-table": {
+    "naturalness": 5,
+    "correctness": 5,
+    "note": "Turns 2-6 take the praise, the 'quite useful' line (clarify fallback at turn 3), the criticism and the thanks without pasting a single fact, which is the case's win, but turn 6 stitches two realizations together, turn 7 glosses 'last' as 'the temporal end' and turn 8 defines 'reply' instead of answering yes or no."
+  },
+  "beam-kernel": {
+    "naturalness": 5,
+    "correctness": 5,
+    "note": "Same clean social run at turns 2-5 and the correct 13 at turn 10, but turn 6 concatenates 'Thanks \u2014 glad that landed.' with 'Fair \u2014 that answer missed your question', and turn 8 pastes two definitions onto the self-report question."
+  },
+  "horn-regression": {
+    "naturalness": 4,
+    "correctness": 4,
+    "note": "The one slot that pastes a dataset fact onto a self-report turn \u2014 'Cat is classified as a mammal yet cannot fly \u2014 the rules verify that one' at turn 7 (D9) \u2014 on top of the same doubled realization at turn 6 and the 'reply' definition at turn 8."
+  },
+  "guided-synthesis": {
+    "naturalness": 5,
+    "correctness": 4,
+    "note": "Social turns 2-5 are warm and fact-free with a well-varied 'Appreciated. I'll keep the answers grounded and short.', but turn 6 still bolts on the complaint line, turn 8 prefaces a definition with 'What I can confirm from my circuits\u2026', and turn 9 echoes the user's question verbatim (D11) instead of classifying."
+  },
+  "episodic-qud": {
+    "naturalness": 5,
+    "correctness": 4,
+    "note": "Byte-identical to guided-synthesis: fact-free praise and thanks through turn 5, a doubled turn 6, the 'What I can confirm\u2026' definition at turn 8, the verbatim echo at turn 9, and the correct 13 at turn 10."
+  }
+}

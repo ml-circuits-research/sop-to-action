@@ -1,0 +1,27 @@
+{
+  "decision-table": {
+    "naturalness": 4,
+    "correctness": 4,
+    "note": "Turn 1 is warm and remembers Eliza and lighthouses and turn 18 recites the name, but turn 5 answers 'tallest lighthouse' with a gloss of 'quick' as 'any area of the body that is highly sensitive to pain' (D1), the 'just like lighthouse, X also shares Y' template is forced twice (turns 7 and 13), and turns 8/16/17/19/20 never honour or recall the brevity preference."
+  },
+  "beam-kernel": {
+    "naturalness": 3,
+    "correctness": 3,
+    "note": "Turn 6 answers 'I also love sea shanties' with a pirate poem and turn 13 answers the moon-vs-sun tide question with 'Buzz Aldrin. He was also the first person to hold a religious ceremony on the Moon' (D9 dataset voice), and turns 16/17 still gloss 'Tide'/'Answer' instead of recalling Eliza's name or the short-answers request."
+  },
+  "horn-regression": {
+    "naturalness": 3,
+    "correctness": 3,
+    "note": "Same shanty poem at turn 6 and Buzz Aldrin at turn 13, with 'the rules verify' bolted onto the tide line as well (D11), while the style request at turn 8 gets 'We already touched on sea' and turn 16 repeats it verbatim instead of answering the memory test."
+  },
+  "guided-synthesis": {
+    "naturalness": 4,
+    "correctness": 4,
+    "note": "It avoids the poems and leaks and honours the brevity request ('Sea is blue.' at turn 9, two sentences of real tide grounding at turn 14), but 'Recorded: I also love sea shanties…' and 'Recorded: That was long.' merely echo instead of acting, and turn 13 still answers the tide comparison with Buzz Aldrin."
+  },
+  "episodic-qud": {
+    "naturalness": 4,
+    "correctness": 4,
+    "note": "Byte-identical to guided-synthesis: same 'Recorded:' echoes at turns 6/8, same honest teach-me at 7/16/19, same Buzz Aldrin non-answer at turn 13, and the same failure to confirm the short-answer preference at turn 20."
+  }
+}

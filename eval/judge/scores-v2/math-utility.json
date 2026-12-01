@@ -1,0 +1,27 @@
+{
+  "decision-table": {
+    "naturalness": 4,
+    "correctness": 4,
+    "note": "It is the only slot with no dataset paragraphs, but turns 2/7/12/13 answer percent-of questions with glosses of 'staff', 'euro', 'percent' and even 'what money eats' (D1), turns 3/5/11/14 dodge with abstentions or 'I've said what I have on month without repeating myself', and only the canned turns 18/20 deliver figures ('18% of 250 is 45', '62.1371 mile'), so neither reads as a bare answer."
+  },
+  "beam-kernel": {
+    "naturalness": 3,
+    "correctness": 3,
+    "note": "Turns 9, 11 and 13 dump unrelated dataset paragraphs (a couch-to-5K plan, the lily-pad '47 days' riddle and a Slack-vs-email comparison — D9) in response to running and halving questions, and no percent-of question is computed before turn 18."
+  },
+  "horn-regression": {
+    "naturalness": 3,
+    "correctness": 3,
+    "note": "Same three D9 paragraphs at turns 9/11/13 and the same uncomputed turns 2/7/12/13, with turn 8 keeping the kilometre gloss but dropping the marathon one, so the arithmetic gap is identical and only the tail differs."
+  },
+  "guided-synthesis": {
+    "naturalness": 3,
+    "correctness": 3,
+    "note": "Turns 3 and 7 answer arithmetic requests with 'Recorded: <user sentence>' echoes (D11) and turns 9/11/13 paste the running-plan, lily-pad and Slack paragraphs (D9), so the venue tip, the 15% of 400 and both comparisons are never computed."
+  },
+  "episodic-qud": {
+    "naturalness": 3,
+    "correctness": 3,
+    "note": "Byte-identical to guided-synthesis: question echoes at turns 3/7 instead of arithmetic, the same three dataset paragraphs at 9/11/13, and the honest teach-me abstention only at turns 2 and 19 where a number was expected."
+  }
+}

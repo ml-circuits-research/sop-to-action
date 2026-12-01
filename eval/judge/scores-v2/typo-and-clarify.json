@@ -1,0 +1,27 @@
+{
+  "decision-table": {
+    "naturalness": 5,
+    "correctness": 5,
+    "note": "Turns 1/2/7 ask for clarification on 'clishee', 'asdkjh qwerty' and 'really?' instead of weaving a phantom fact, which is the case's point, but turns 3 and 4 both get the same topic-free abstention so the honest 'yes' at turn 4 never lands, turn 6 glosses 'Capital' instead of reaching Paris, and turn 8 answers the moon question with 'don't record the moons of reply'."
+  },
+  "beam-kernel": {
+    "naturalness": 4,
+    "correctness": 5,
+    "note": "Clarifications at turns 1/2/7 and arithmetic at 9/10 are right, but turn 8 chains the same clause three times ('...don't record the moons of reply and ... the moons of chat and ... the moons of mirror', D11) and turn 5's canned 2+2 answer runs to four sentences after a one-number request."
+  },
+  "horn-regression": {
+    "naturalness": 4,
+    "correctness": 5,
+    "note": "Byte-identical to beam-kernel on all ten turns \u2014 same correct clarifications, same triple-chained moon clause at turn 8, same 'Capital is an assets available for use\u2026' miss at turn 6."
+  },
+  "guided-synthesis": {
+    "naturalness": 5,
+    "correctness": 5,
+    "note": "The 'teach me the rule' wording at turns 3/4 is warmer than the bare abstention and turn 8 is at least short ('Moon is the natural satellite of the Earth'), though the capital-of-France typo still fails at turn 6 and turn 5 recites three sentences for a one-number question."
+  },
+  "episodic-qud": {
+    "naturalness": 5,
+    "correctness": 5,
+    "note": "Byte-identical to guided-synthesis: clean clarify requests at turns 1/2/7, the same teach-me replies at 3/4, the same capital gloss at 6 and correct 10/17 at turns 9/10."
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "decision-table": {
+    "naturalness": 6,
+    "correctness": 6,
+    "note": "Turn 1 greets Andrei by name and remembers astronomy, but it also bolts on 'Want to stay with astronomy or switch to something else?' and turn 2 answers the penguin preference with two pasted facts ('penguin cannot fly', 'A baby penguin is called a chick', D9); turns 3 and 4 lead with the right tokens."
+  },
+  "beam-kernel": {
+    "naturalness": 7,
+    "correctness": 6,
+    "note": "Turns 1-3 are exactly what the case wants \u2014 name remembered, no filler, 'No \u2014 even though penguin is a bird, penguin cannot fly' \u2014 with only turn 4's trailing 'Its soil is full of iron that has rusted' breaking final-answer discipline after the correct '2'."
+  },
+  "horn-regression": {
+    "naturalness": 7,
+    "correctness": 6,
+    "note": "Nearly identical to beam-kernel and equally disciplined on turns 3/4, except turn 2 appends 'Penguin is classified as a bird yet cannot fly \u2014 the rules verify that one' to what should be a one-line preference acknowledgement (D9)."
+  },
+  "guided-synthesis": {
+    "naturalness": 7,
+    "correctness": 6,
+    "note": "The cleanest turn 2 of the four ('Got it, Andrei \u2014 I'll remember your interest in penguin.'), though turn 3 keeps a second sentence about flippers after the single-word answer and turn 4 appends the Mars soil clause after '2'."
+  },
+  "episodic-qud": {
+    "naturalness": 7,
+    "correctness": 6,
+    "note": "Byte-identical to guided-synthesis on all four turns \u2014 warm greeting with the name, clean preference acknowledgement, correct 'No' and '2', both with an extra trailing sentence that the single-word instruction did not invite."
+  }
+}

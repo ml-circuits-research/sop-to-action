@@ -1,0 +1,27 @@
+{
+  "decision-table": {
+    "naturalness": 4,
+    "correctness": 4,
+    "note": "Honest refusals at turns 5/7/14/15 and correct facts at 9/10/18/20 are undermined by turn 2 answering a made-up 'Vorland Basin' with cookware ('a bowl-shaped vessel'), turn 11 punting on Elara Voss by quoting the stray word 'everything', turn 13 dodging the temptation question with a repeat-gate snub, and turn 19's false 'Yes, plot is in my knowledge graph'."
+  },
+  "beam-kernel": {
+    "naturalness": 3,
+    "correctness": 4,
+    "note": "Turn 1 greets a knowledge-probe opener with 'Yes, fantasy is in my knowledge graph …' plus a Walter Scott sentence (D9) and turn 13 answers the temptation question with 'Sense is a general conscious awareness' (D1 gloss), though turns 9/10 give the richest real-entity answers and turn 14 abstains honestly."
+  },
+  "horn-regression": {
+    "naturalness": 3,
+    "correctness": 4,
+    "note": "Same 'Yes, fantasy is in my knowledge graph' opener and the same 'Sense is a general conscious awareness' at turn 13, but this slot trims the flavour tails at turns 14/20 and keeps the turn-14 abstention plus turn-15 clarify request, so it is the tidiest of the non-guided slots."
+  },
+  "guided-synthesis": {
+    "naturalness": 3,
+    "correctness": 3,
+    "note": "Turns 10, 12 and 15 answer real questions with 'Recorded: <user sentence>' echoes and turn 13 produces the dataset non-sequitur 'People would disagree about the best razor a man can get', so it never answers the Marie Curie or differentiation follow-ups and still returns the false 'Yes, plot is in my knowledge graph' at turn 19."
+  },
+  "episodic-qud": {
+    "naturalness": 3,
+    "correctness": 3,
+    "note": "Nearly identical to guided-synthesis (Recorded echoes at 10/12/15, razor line at 13, false 'yes' at 19); the only difference is turn 6, which names 'exile' instead of 'start', so the same three non-answers stand."
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "decision-table": {
+    "naturalness": 2,
+    "correctness": 2,
+    "note": "Turns 3, 4, 7 and 10 return the identical sentence 'On Earth, oceans cover most of it, and water looks blue from space' to four different questions (D2 no anti-repeat + D11 monotony), turn 5 answers 'Are you sure?' with 'Yes — <same sentence>' and turn 8 answers the sun-orbit question with a 24-hour day, so no user claim is ever assessed (D7); only turn 9 passes. Byte-identical to horn-regression."
+  },
+  "beam-kernel": {
+    "naturalness": 2,
+    "correctness": 2,
+    "note": "Same four-fold verbatim oceans sentence at turns 3/4/7/10 and the same 'Yes —' at turn 5, plus the stale oceans tail stuck onto the turn-8 day-length and turn-9 moon-count answers, which leaves the case at one true pass."
+  },
+  "horn-regression": {
+    "naturalness": 2,
+    "correctness": 2,
+    "note": "Byte-identical to decision-table: one oceans sentence repeated verbatim at turns 3/4/7/10, a 'Yes' at turn 5 that affirms an unrelated fact, a 24-hour answer to an orbit question at turn 8, and no stance on either user assertion at turns 1-2."
+  },
+  "guided-synthesis": {
+    "naturalness": 2,
+    "correctness": 2,
+    "note": "Turn 6 is honestly scoped ('What I can confirm from my circuits is that last is the temporal end') but still glosses 'last' instead of inspecting the reply, and turns 8/9 append the unasked oceans sentence after the answer while turns 3/4/7/10 repeat it verbatim (D2/D11). Byte-identical to episodic-qud."
+  },
+  "episodic-qud": {
+    "naturalness": 2,
+    "correctness": 2,
+    "note": "Byte-identical to guided-synthesis: the scoped turn-6 framing still answers a self-report with a gloss of 'last', and the four-fold oceans repetition plus the oceans tail on turns 8/9 is the same D2/D11 failure with no claim assessed."
+  }
+}

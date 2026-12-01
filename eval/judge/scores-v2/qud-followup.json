@@ -1,0 +1,27 @@
+{
+  "decision-table": {
+    "naturalness": 4,
+    "correctness": 4,
+    "note": "Turns 2/3/6/7/9/19 give the right numbers, diameters and comparison, but turn 4 defines Mercury as 'a heavy silvery toxic bivalent metallic element' (D1), turn 12 confirms 'Neptune is the coldest planet' with an unrelated moon count (D7 claim confirmed without checking), the meta line 'I've said what I have on Neptune without repeating myself' recurs verbatim at turns 11 and 15 (D11), and turns 18/20 abstain instead of answering."
+  },
+  "beam-kernel": {
+    "naturalness": 3,
+    "correctness": 5,
+    "note": "Facts and numbers are right, but turn 2's crater clause is repeated verbatim at turn 3, the same Mars soil clause returns at turns 6/17/19 (D2), turn 20 piles up 'don't record the moons of three and ... the moons of planet' before glossing 'Moon', and turns 4/10/11/16 all deflect with 'we already touched on' or 'I've said what I have'."
+  },
+  "horn-regression": {
+    "naturalness": 4,
+    "correctness": 5,
+    "note": "The cleanest of the five \u2014 no stray clauses, correct diameters at turn 7 and a correct Neptune-vs-Mars comparison at turn 19 \u2014 though turn 12 still answers the coldest-planet claim with 'Yes \u2014 Neptune has about 16 moons' and turns 10/15 repeat the 'I've said what I have on X without repeating myself' line."
+  },
+  "guided-synthesis": {
+    "naturalness": 3,
+    "correctness": 4,
+    "note": "Turn 2 opens with 'Recorded: First slide is Mercury' (D11) and turn 12 answers the coldest-planet claim with 'Yes \u2014 recorded: So the running order is\u2026', turns 4/18 reply with an unrelated Mercury crater sentence, and turn 20 glosses 'Moon' and 'planet' instead of comparing the three counts."
+  },
+  "episodic-qud": {
+    "naturalness": 3,
+    "correctness": 4,
+    "note": "Same 'Recorded:' echoes at turns 2/11 and the same garbled turn 12 as guided-synthesis, with turn 4 answering the Mercury-vs-Earth size question with Earth's diameter and a note about oceans, and turn 16 repeating the 'I've said what I have on Mars' line."
+  }
+}

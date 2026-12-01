@@ -1,0 +1,27 @@
+{
+  "decision-table": {
+    "naturalness": 3,
+    "correctness": 4,
+    "note": "Turn 1 greets a new user by announcing 'Mara is a Hindu god of death' and turn 2 answers 'I love penguins' with two pasted penguin definitions (D9/D1), and the praise run at turns 3-6 still repeats 'Thanks \u2014 glad that landed.' verbatim at turns 4 and 6 (D2), while turns 8/9 answer the self-report questions with the glosses 'Does \u2014 the dimension of conversation is does' and 'Reply is a statement\u2026'."
+  },
+  "beam-kernel": {
+    "naturalness": 4,
+    "correctness": 4,
+    "note": "No dataset shards are pasted onto the greeting or the praise turns, but 'Thanks \u2014 glad that landed.' still appears verbatim at turns 4 and 6 (D2), turn 3 bolts 'Want to stay with penguin' onto a compliment, and turns 8/9 fall back on the 'does' gloss and a definition of 'reply' instead of reporting on their own behaviour."
+  },
+  "horn-regression": {
+    "naturalness": 4,
+    "correctness": 4,
+    "note": "The praise run rotates except for 'Kind of you to say so. What should we dig into next?' twice at turns 4 and 6 (D2), and turn 2 pastes 'Penguin is classified as a bird yet cannot fly \u2014 the rules verify that one' onto the user's preference statement (D9)."
+  },
+  "guided-synthesis": {
+    "naturalness": 5,
+    "correctness": 4,
+    "note": "Best social behaviour here \u2014 turns 1-2 are short and warm with nothing pasted, the four compliments get four distinct acknowledgements, and turn 11 still computes 9 \u2014 but turn 8 dodges the self-report with 'the dimension of conversation is does' and turn 9 defines 'Reply' instead of answering yes or no."
+  },
+  "episodic-qud": {
+    "naturalness": 5,
+    "correctness": 4,
+    "note": "Byte-identical to guided-synthesis: clean warm rotation across turns 3-6, a deflect at turn 7, the same 'does' gloss at turn 8 and 'Reply is a statement\u2026' at turn 9, and the correct 9 at turn 11."
+  }
+}
