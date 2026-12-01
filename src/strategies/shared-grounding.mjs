@@ -526,7 +526,9 @@ export function solvePrimaryFindings(circuit, ctx) {
 
   // Nothing left to say: the turn's content words name nothing in the catalog. That is a
   // clarification turn, not a licence to answer about some other topic (the "clishee" failure).
-  if (!circuit.byType('solve.finding').length && clarifyPreferred(ctx)) {
+  // Tolerance gate: a turn whose intent carries a target (a greet, a thanks) is understood —
+  // it gets its intent move, never the last-resort clarify.
+  if (!circuit.byType('solve.finding').length && clarifyPreferred(ctx) && !hasReferent(ctx, circuit)) {
     addClarifyFinding(circuit, ctx, unresolvedContentToken(ctx.text, ctx.catalog));
   }
   return qKind;
@@ -544,7 +546,15 @@ function clarifyPreferred(ctx) {
  */
 function hasReferent(ctx, circuit) {
   if (circuit.byType('turn.entity').some((e) => attrFirst(e, 'known') === 'true')) return true;
-  if (turnIntents(circuit).wires.some((w) => attrValues(w, 'target').length)) return true;
+  // The intent's target can sit on the bare `target` slot or on the copied `arg.target`;
+  // a scoping `arg.target_scope` (anaphor_focus/session_focus/meta_self) also names what the
+  // turn is about — e.g. a bare greet targets meta_self, so the turn IS understood and the
+  // clarify path must not fire on it (tolerance: an intent with a target is a referent).
+  const SCOPED = new Set(['anaphor_focus', 'session_focus', 'meta_self']);
+  if (turnIntents(circuit).wires.some((w) =>
+    attrValues(w, 'target').length
+    || attrValues(w, 'arg.target').length
+    || attrValues(w, 'arg.target_scope').some((s) => SCOPED.has(String(s))))) return true;
   if (!ctx.catalog?.lookup) return true;
   for (const raw of String(ctx.text ?? '').split(/\s+/)) {
     const word = raw.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '').toLowerCase();
