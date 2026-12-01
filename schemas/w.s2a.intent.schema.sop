@@ -1,0 +1,61 @@
+# Closed SOP Lang v1.1 schema for the generic intent layer (local to sop-to-action).
+#
+# `turn.intent` is the standardized wire every strategy reads: ONE wire per intent the user's
+# turn contains (a turn can carry several, e.g. a question + a formatting instruction).
+# `intent.pattern` is the detection DATA shape: knowledge/rules/intent/patterns.sop holds one
+# pattern per cue/shape family and the `interpret.intent` op matches those patterns generically
+# against the bound `lex.cue` wires, the `syntax.*` shapes and the extracted feature map.
+@w.s2a.intent core.module name=w.s2a.intent version=1 exports=turn.intent exports=intent.pattern
+
+# --- turn.intent ------------------------------------------------------------
+# kind      what the user is doing (closed vocabulary, the wire's identity)
+# target    the entity/topic the intent is about (optional, MANY: "compare Mars and Venus"
+#           emits target=Mars target=Venus, so a turn can carry a set of targets)
+# target_scope  where the turn's referents may come from (closed vocabulary, default
+#           explicit_only). Strategies and the discourse constraints derive the allowed target
+#           set T_turn from it: meta_self = assistant/user only (no world retrieval), none = no
+#           referent at all (a clarification turn), session_focus/anaphor_focus = continue a
+#           prior turn's entity. Patterns.sop carries the same value as the payload alias
+#           `arg.target_scope` because the intent engine copies pattern `arg.*` generically;
+#           readers use `intentTargetScope()` (src/features/extract.mjs) for both spellings.
+# polarity  pos|neg when the turn states something in the negative (optional)
+# arg.*     the generic payload; key names are per kind and documented in patterns.sop
+#           (arg.pref/arg.val for preferences, arg.rule for rules, arg.fact for knowledge,
+#            arg.style/arg.supported for instructions, arg.q_kind for questions)
+# source    the syntax/lexical wire id the intent was derived from (kind=atom)
+@turn.intent core.type of=turn.intent closed=true
+@turn.intent.kind core.slot of=turn.intent key=kind id=false required=true present=true kind=atom enum=state_rule enum=state_pref enum=add_knowledge enum=ask_question enum=instruct enum=correct enum=greet enum=smalltalk enum=praise enum=thanks enum=critique enum=epistemic_check enum=command
+@turn.intent.target core.slot of=turn.intent key=target kind=atom many=true
+@turn.intent.target_scope core.slot of=turn.intent key=target_scope kind=atom enum=explicit_only enum=anaphor_focus enum=session_focus enum=meta_self enum=none default=explicit_only
+@turn.intent.polarity core.slot of=turn.intent key=polarity kind=atom enum=pos enum=neg
+@turn.intent.arg core.slot of=turn.intent key=arg prefix=true many=true kind=atom kind=string kind=boolean kind=number
+@turn.intent.source core.slot of=turn.intent key=source kind=atom
+
+# --- intent.pattern (detection data) ---------------------------------------
+# name      unique pattern id (the pattern's wire name)
+# kind      the turn.intent kind this pattern emits
+# when.cue  a bound lex.cue must exist whose value OR whose matched phrase token equals the
+#           condition (several when.cue entries must ALL match)
+# when.syntax the syntax shape must be present: a clause form (interrogative/declarative/
+#           imperative/fragment) or a syntax wire type suffix (e.g. conditional_clause)
+# when.feature a `key=value` pair over the extracted feature map; `*` means "present and not
+#           none", e.g. when.feature=q_kind=* or when.feature=has_self_cue=true
+# not.*     mirrored exclusions for the three condition families
+# arg.*     payload copied verbatim onto the emitted turn.intent; values of the form %name are
+#           resolved by the engine (%text, %first_entity, %primary_entity, %clause_slot, %q_kind)
+# priority  higher wins when two patterns emit the same (kind, target)
+# fallback  true = only evaluated when no non-fallback pattern matched (the smalltalk catch-all)
+@intent.pattern core.type of=intent.pattern closed=true
+@intent.pattern.name core.slot of=intent.pattern key=name id=true required=true present=true kind=atom
+@intent.pattern.kind core.slot of=intent.pattern key=kind required=true present=true kind=atom enum=state_rule enum=state_pref enum=add_knowledge enum=ask_question enum=instruct enum=correct enum=greet enum=smalltalk enum=praise enum=thanks enum=critique enum=epistemic_check enum=command
+@intent.pattern.when.cue core.slot of=intent.pattern key=when.cue many=true kind=atom kind=string
+@intent.pattern.when.syntax core.slot of=intent.pattern key=when.syntax many=true kind=atom
+@intent.pattern.when.feature core.slot of=intent.pattern key=when.feature many=true kind=atom kind=string
+@intent.pattern.not.cue core.slot of=intent.pattern key=not.cue many=true kind=atom kind=string
+@intent.pattern.not.syntax core.slot of=intent.pattern key=not.syntax many=true kind=atom
+@intent.pattern.not.feature core.slot of=intent.pattern key=not.feature many=true kind=atom kind=string
+@intent.pattern.arg core.slot of=intent.pattern key=arg prefix=true many=true kind=atom kind=string kind=boolean kind=number
+@intent.pattern.target core.slot of=intent.pattern key=target kind=atom
+@intent.pattern.polarity core.slot of=intent.pattern key=polarity kind=atom enum=pos enum=neg
+@intent.pattern.priority core.slot of=intent.pattern key=priority kind=integer min=0 max=1000 default=50
+@intent.pattern.fallback core.slot of=intent.pattern key=fallback kind=boolean default=false

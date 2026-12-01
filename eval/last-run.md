@@ -1,20 +1,17 @@
 # Eval last run
 
-Run: 2026-12-01T09:19:02.001Z | seed 101 | nlu: spacy | strategies: decision-table, beam-kernel, horn-regression, guided-synthesis, episodic-qud | cases: smoke
+Run: 2026-12-01T10:01:40.840Z | seed 101 | nlu: spacy | strategies: decision-table, guided-synthesis | cases: smoke
 
 ## Results — nlu: spacy
 
-| Case | decision-table | beam-kernel | horn-regression | guided-synthesis | episodic-qud |
-| --- | --- | --- | --- | --- | --- |
-| smoke | auto 2/2 · nat — · corr — | auto 2/2 · nat — · corr — | auto 1/2 · nat — · corr — | auto 2/2 · nat — · corr — | auto 2/2 · nat — · corr — |
+| Case | decision-table | guided-synthesis |
+| --- | --- | --- |
+| smoke | auto 2/2 · nat — · corr — | auto 2/2 · nat — · corr — |
 
 Per-strategy averages (nlu: spacy):
 
 - decision-table: naturalness — · correctness — (0/1 judged)
-- beam-kernel: naturalness — · correctness — (0/1 judged)
-- horn-regression: naturalness — · correctness — (0/1 judged)
 - guided-synthesis: naturalness — · correctness — (0/1 judged)
-- episodic-qud: naturalness — · correctness — (0/1 judged)
 
 ## Legend
 

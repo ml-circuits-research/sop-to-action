@@ -5,6 +5,8 @@ import {
   opInterpretResolveClauses,
   opLexBind,
 } from './assimilate.mjs';
+import { opInterpretIntent } from './intent.mjs';
+import { opSolveDefinition } from '../strategies/shared-grounding.mjs';
 import {
   opMetaReplan,
   opPlanEmitStep,
@@ -27,6 +29,7 @@ import {
 } from './solvers.mjs';
 import {
   opChatReply,
+  opMemoryConfirmLast,
   opTransformCompose,
   opTransformSummarize,
 } from './transforms.mjs';
@@ -39,6 +42,7 @@ export function createRewriterRegistry() {
     'interpret.emit_question': opInterpretEmitQuestion,
     'interpret.resolve_clauses': opInterpretResolveClauses,
     'interpret.mark_assimilated': opInterpretMarkAssimilated,
+    'interpret.intent': opInterpretIntent,
     'memory.recall_context': opMemoryRecallContext,
     'memory.consolidate': opMemoryConsolidate,
     'memory.bridge': opMemoryBridge,
@@ -49,6 +53,7 @@ export function createRewriterRegistry() {
     'meta.replan': opMetaReplan,
     'query.solve': opQuerySolve,
     'utility.solve': opUtilitySolve,
+    'solve.definition': opSolveDefinition,
     'solve.deduce': opSolveDeduce,
     'solve.abduce': opSolveAbduce,
     'solve.compare': opSolveCompare,
@@ -58,6 +63,7 @@ export function createRewriterRegistry() {
     'explore.serendipity': opExploreSerendipity,
     'transform.summarize': opTransformSummarize,
     'transform.compose': opTransformCompose,
+    'memory.confirm_last': opMemoryConfirmLast,
     'chat.reply': opChatReply,
     'discourse.compose_and_realize': opChatReply, // PHASE-A alias: same function; deleted in Phase B
   };

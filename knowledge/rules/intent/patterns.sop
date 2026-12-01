@@ -1,0 +1,165 @@
+# Intent detection DATA for sop-to-action (SOP Lang v1.1, schema: schemas/w.s2a.intent.schema.sop).
+#
+# One `intent.pattern` wire per cue/shape family. The `interpret.intent` op (src/rewriters/intent.mjs)
+# evaluates these conditions GENERICALLY — there is no per-kind JS logic and no phrase list in code:
+# the phrases themselves live in worlds/lexical-cues.sop as core.word cues and reach the engine as
+# bound `lex.cue` wires.
+#
+# CONDITION VOCABULARY (the whole grammar; see the schema file for the slot declarations):
+#   when.cue=<value|phrase>   a bound lex.cue must exist whose `value` equals the condition or whose
+#                             matched phrase `token` equals it. Several when.cue entries must ALL match.
+#                             Values come from `means=s2a.intent.<value>` cues (also `s2a.claim.*`).
+#   when.syntax=<shape>       a syntax shape must be present: a clause form (interrogative,
+#                             declarative, imperative, fragment) or a syntax wire type suffix such as
+#                             conditional_clause (matched as `syntax.conditional_clause`).
+#   when.feature=<key>=<val>  a condition over src/features/extract.mjs; `*` means "present and not
+#                             none" (e.g. q_kind=* is "some turn.question kind other than none").
+#   not.cue / not.syntax / not.feature   the same three families as exclusions.
+#   arg.<key>=<value>         payload copied onto the emitted turn.intent. A value of the form %name
+#                             is resolved by the engine: %text (raw turn text), %first_entity,
+#                             %primary_entity, %clause_slot (first slot cue value), %q_kind (the
+#                             first resolved turn.question kind that is not social/placeholder).
+#   target=<%entity|literal>  the entity the intent is about (optional).
+#   priority=<n>              higher wins when two patterns emit the same (kind, target).
+#   fallback=true             evaluated only when no non-fallback pattern matched (smalltalk).
+#
+# Multi-intent turns: every matching pattern emits its own turn.intent, so "Can penguins fly?
+# Answer with one word." yields ask_question + instruct.
+#
+# PAYLOAD KEYS BY KIND:
+#   state_pref     arg.pref=<preference key> arg.val=<value>
+#   state_rule     arg.rule=<rule text>
+#   add_knowledge  arg.fact=<fact text>
+#   ask_question   arg.q_kind=<turn.question kind, when one exists>
+#   instruct       arg.style=<word_only|one_sentence|bullets|transform> arg.supported=<true|false>
+#                  (supported=false marks a meta-instruction this system cannot execute: the
+#                  discourse constraints answer it with an honest decline, never a fact lookup)
+#   correct        arg.note=<correction text>
+#   greet          (no payload)
+#   smalltalk      (no payload)
+#   praise         arg.style=warm_ack        (a compliment: answered, not facted)
+#   thanks         arg.style=warm_ack        (a thank-you)
+#   critique       arg.style=honest_ack      (a complaint: acknowledged honestly)
+#   epistemic_check arg.style=confirm_last   ("really?", "are you sure?" -> confirm the last
+#                  grounded finding, or say honestly that there is none)
+#   command        arg.op=<session_persist|session_reset>   (session housekeeping)
+#   any kind may carry arg.target_scope=<explicit_only|anaphor_focus|session_focus|meta_self|none>
+#   to declare where its referents may come from (the structural turn.intent slot of the same
+#   name exists too; readers accept both spellings).
+
+# ==============================================================================
+# state_pref — "be brief from now on", "no more questions"
+# ==============================================================================
+@ip.pref.brevity intent.pattern name=pref_brevity kind=state_pref when.cue=pref_brevity arg.pref=max_sentences arg.val=2 priority=80
+@ip.pref.detail intent.pattern name=pref_detail kind=state_pref when.cue=pref_detail arg.pref=max_sentences arg.val=6 priority=80
+@ip.pref.no_followups intent.pattern name=pref_no_followups kind=state_pref when.cue=pref_no_followups arg.pref=pref.followups arg.val=false priority=80
+# "from now on" reinforces a brevity/detail preference; both patterns emit the same (kind, args)
+# signature, so the engine keeps a single state_pref wire.
+@ip.pref.brevity_forward intent.pattern name=pref_brevity_forward kind=state_pref when.cue=pref_from_now when.cue=pref_brevity arg.pref=max_sentences arg.val=2 priority=85
+@ip.pref.detail_forward intent.pattern name=pref_detail_forward kind=state_pref when.cue=pref_from_now when.cue=pref_detail arg.pref=max_sentences arg.val=6 priority=85
+# A bare "from now on" still marks the turn as a preference statement; the key is implied by the
+# conversational context, so only the kind is emitted.
+@ip.pref.forward intent.pattern name=pref_forward kind=state_pref when.cue=pref_from_now priority=45
+
+# ==============================================================================
+# state_rule — "remember that ...", "whenever X, Y", "if X then Y"
+# ==============================================================================
+# `not.cue=what_if`: "what if ..." is a hypothetical question, not a standing rule, even though it
+# contains the bare "if" rule marker.
+@ip.rule.remember intent.pattern name=rule_remember kind=state_rule when.cue=rule_marker not.cue=what_if not.syntax=interrogative target=%first_entity arg.rule=%text priority=80
+# Rule-shape detection when soplang-nlu exposes a conditional wire type; the cue path above is the
+# pragmatic fallback when it does not.
+@ip.rule.conditional intent.pattern name=rule_conditional kind=state_rule when.syntax=conditional_clause not.cue=what_if not.syntax=interrogative target=%first_entity arg.rule=%text priority=78
+
+# ==============================================================================
+# add_knowledge — "did you know ...", "my name is ...", "I love jazz"
+# ==============================================================================
+@ip.knowledge.add intent.pattern name=knowledge_add kind=add_knowledge when.cue=knowledge_add target=%first_entity arg.fact=%text priority=80
+# Likes/preferences about the world ("I love jazz", "I like penguins") reuse the existing
+# s2a.claim.user_like cue, so memory.consolidate and the intent layer agree on the same evidence.
+@ip.knowledge.like intent.pattern name=knowledge_like kind=add_knowledge when.cue=user_like target=%primary_entity arg.fact=%text priority=82
+
+# ==============================================================================
+# ask_question — interrogative shape or a question cue (q_kinds stay untouched in the DT)
+# ==============================================================================
+@ip.question.why intent.pattern name=question_why kind=ask_question when.cue=why arg.q_kind=why priority=74
+@ip.question.how intent.pattern name=question_how kind=ask_question when.cue=how_works arg.q_kind=how_works priority=74
+@ip.question.def intent.pattern name=question_def kind=ask_question when.cue=ask_def arg.q_kind=ask_def priority=73
+@ip.question.tell intent.pattern name=question_tell kind=ask_question when.cue=imperative_def arg.q_kind=ask_def priority=72
+@ip.question.compare intent.pattern name=question_compare kind=ask_question when.cue=compare_diff arg.q_kind=compare_diff priority=72
+@ip.question.which intent.pattern name=question_which kind=ask_question when.cue=which arg.q_kind=ask_prop priority=71
+@ip.question.tips intent.pattern name=question_tips kind=ask_question when.cue=ask_tips arg.q_kind=ask_tips priority=71
+@ip.question.self_bot intent.pattern name=question_self_bot kind=ask_question when.cue=self_bot arg.q_kind=self_bot arg.target_scope=meta_self priority=76
+@ip.question.self_user intent.pattern name=question_self_user kind=ask_question when.cue=self_user arg.q_kind=self_user arg.target_scope=meta_self priority=76
+@ip.question.summarize intent.pattern name=question_summarize kind=ask_question when.cue=summarize arg.q_kind=summarize arg.target_scope=session_focus priority=76
+@ip.question.compose intent.pattern name=question_compose kind=ask_question when.cue=compose arg.q_kind=compose arg.target_scope=session_focus priority=76
+@ip.question.whatif intent.pattern name=question_whatif kind=ask_question when.cue=what_if arg.q_kind=what_if arg.target_scope=session_focus priority=76
+@ip.question.elaborate intent.pattern name=question_elaborate kind=ask_question when.cue=elaborate arg.q_kind=elaborate arg.target_scope=session_focus priority=70
+# The bare interrogative shape is the weakest question signal: "Did you know that ...?" is a
+# knowledge add phrased as a question, so an explicit knowledge_add cue wins over the shape, and an
+# epistemic follow-up ("are you sure?", "really?") is not a knowledge question at all — its
+# `epistemic_*` cues already carry the intent, so the shape must not add a second ask_question that
+# would re-open retrieval (salience.rule social_turns_do_not_retrieve exempts ask_question).
+@ip.question.interrogative intent.pattern name=question_interrogative kind=ask_question when.syntax=interrogative not.cue=knowledge_add not.cue=epistemic_phrase not.cue=epistemic_check not.cue=social_critique priority=66
+# Late refinement: the resolved turn.question wires (computed by interpret.resolve_clauses) are the
+# authoritative question signal once they exist. Every turn gets a `turn.question` wire, so the
+# social/non-question kinds (open_remark = "no formulated question", greet, thanks) are excluded —
+# those are exactly the shapes the smalltalk fallback below is meant to catch. `arg.q_kind=%q_kind`
+# copies the resolved question kind so this weak refinement still carries the payload.
+@ip.question.feature intent.pattern name=question_feature kind=ask_question when.feature=q_kind=* not.feature=q_kind=open_remark not.feature=q_kind=greet not.feature=q_kind=thanks not.cue=knowledge_add arg.q_kind=%q_kind priority=60
+
+# ==============================================================================
+# instruct — final-answer discipline and format instructions
+# ==============================================================================
+@ip.instruct.word_only intent.pattern name=instruct_word_only kind=instruct when.cue=final_answer arg.style=word_only priority=90
+@ip.instruct.sentence intent.pattern name=instruct_sentence kind=instruct when.cue=instruct_sentence arg.style=one_sentence priority=88
+@ip.instruct.list intent.pattern name=instruct_list kind=instruct when.cue=instruct_list arg.style=bullets priority=88
+# A meta-instruction outside the answer-style set ("say pi after each word", "spell it
+# backwards", "in pig latin") is still an instruction, but this system cannot execute it:
+# arg.supported=false makes the discourse constraints answer it with an honest decline instead
+# of turning the quoted span into a knowledge lookup (the 2026-12-01 "Magic Mirror" failure).
+# `not.cue=final_answer` keeps a mixed turn on the answer-discipline path.
+@ip.instruct.transform intent.pattern name=instruct_transform kind=instruct when.cue=instruct_transform not.cue=final_answer arg.style=transform arg.supported=false priority=92
+
+# ==============================================================================
+# command — session commands ("save your history", "forget everything")
+# ==============================================================================
+@ip.command.save intent.pattern name=command_save kind=command when.cue=command_save arg.op=session_persist priority=90
+@ip.command.reset intent.pattern name=command_reset kind=command when.cue=command_reset arg.op=session_reset priority=90
+
+# ==============================================================================
+# social acts — praise, thanks, critique
+# A compliment, a thank-you and a complaint are not knowledge questions: they are answered by a
+# warm acknowledgement from worlds/discourse-patterns.sop and never by a dataset finding
+# (discourse.constraint social_intents_never_use_findings). arg.target_scope=meta_self tells
+# every strategy that the only referents are the assistant and the user.
+# ==============================================================================
+@ip.social.praise intent.pattern name=praise_cue kind=praise when.cue=social_praise not.cue=final_answer arg.style=warm_ack arg.target_scope=meta_self priority=89
+@ip.social.critique intent.pattern name=critique_cue kind=critique when.cue=social_critique not.cue=final_answer arg.style=honest_ack arg.target_scope=meta_self priority=89
+@ip.social.thanks intent.pattern name=thanks_cue kind=thanks when.cue=thanks arg.style=warm_ack arg.target_scope=meta_self priority=88
+
+# ==============================================================================
+# epistemic_check — "really?", "are you sure?": confirm the previous grounded claim
+# The bare challenge words only count on a short turn; the explicit phrases always do.
+# ==============================================================================
+@ip.epistemic.phrase intent.pattern name=epistemic_phrase kind=epistemic_check when.cue=epistemic_phrase arg.style=confirm_last arg.target_scope=session_focus priority=87
+@ip.epistemic.bare intent.pattern name=epistemic_bare kind=epistemic_check when.cue=epistemic_check when.feature=short_turn=true arg.style=confirm_last arg.target_scope=session_focus priority=86
+
+# ==============================================================================
+# correct — "no, I meant the bird crane"
+# ==============================================================================
+@ip.correct.repair intent.pattern name=correct_repair kind=correct when.cue=correction target=%first_entity arg.note=%text priority=85
+
+# ==============================================================================
+# greet
+# ==============================================================================
+@ip.greet.cue intent.pattern name=greet_cue kind=greet when.cue=greet target=%first_entity arg.target_scope=meta_self priority=75
+@ip.greet.feature intent.pattern name=greet_feature kind=greet when.feature=q_kind=greet arg.target_scope=meta_self priority=70
+
+# ==============================================================================
+# smalltalk — the fallback: an open remark that matches no specialized pattern.
+# CONVENTION (also documented in eval/intent/README.md): a general-world statement such as
+# "The sun is hot." is smalltalk, NOT add_knowledge; knowledge adds require an explicit cue
+# ("did you know", "my name is", "I live in", "I love ...") or a self-disclosure claim.
+# ==============================================================================
+@ip.smalltalk.fallback intent.pattern name=smalltalk_fallback kind=smalltalk fallback=true arg.target_scope=none priority=10

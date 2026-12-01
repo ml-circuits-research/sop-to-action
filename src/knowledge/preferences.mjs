@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SchemaValidator } from '../core/schema-validator.mjs';
-import { attrValues, parseSop } from '../core/sop.mjs';
+import { attrFirst, attrValues, parseSop } from '../core/sop.mjs';
 
 export const DEFAULT_PREFS_DIR = fileURLToPath(
   new URL('../../knowledge/preferences', import.meta.url),
@@ -101,4 +101,79 @@ export class PreferenceStore {
     for (const [k, vals] of this.values.entries()) out[k] = [...vals];
     return out;
   }
+}
+
+const asPrefList = (v) => (Array.isArray(v) ? v : [v]).map(String);
+
+/**
+ * Effective preferences for one session: the global `agent.pref` store overlaid by the plain
+ * `session.prefs` object that the intent layer writes when the user states a preference
+ * ("keep it short" -> max_sentences=2). Session values always win over global values.
+ * Implements the same small API as PreferenceStore so every consumer stays generic.
+ */
+export class EffectivePrefs {
+  constructor(globalStore = null, session = null) {
+    this.global = globalStore;
+    this.sessionPrefs = (session && session.prefs) || {};
+  }
+
+  has(key) {
+    return Object.prototype.hasOwnProperty.call(this.sessionPrefs, key);
+  }
+
+  get(key, fallback = undefined) {
+    if (this.has(key)) return asPrefList(this.sessionPrefs[key])[0];
+    return this.global?.get ? this.global.get(key, fallback) : fallback;
+  }
+
+  getAll(key) {
+    if (this.has(key)) return asPrefList(this.sessionPrefs[key]);
+    return this.global?.getAll ? this.global.getAll(key) : [];
+  }
+
+  getBool(key, fallback = false) {
+    const v = this.get(key);
+    if (v === 'true') return true;
+    if (v === 'false') return false;
+    return fallback;
+  }
+
+  getNumber(key, fallback = undefined) {
+    const v = this.get(key);
+    if (v === undefined || v === null) return fallback;
+    const n = Number(v);
+    return Number.isFinite(n) ? n : fallback;
+  }
+
+  all() {
+    const out = this.global?.all ? this.global.all() : {};
+    for (const [k, v] of Object.entries(this.sessionPrefs)) out[k] = asPrefList(v);
+    return out;
+  }
+}
+
+/** Global preference store overlaid by `session.prefs` — the one preference path every op sees. */
+export function effectivePrefs(globalStore, session = null) {
+  return new EffectivePrefs(globalStore, session);
+}
+
+/**
+ * Host-side turn commit for stated preferences: every `turn.intent` of kind state_pref carries
+ * its payload as arg.pref/arg.val, which is merged into `session.prefs` (later turns win).
+ * Pure with respect to the circuit; returns the keys it changed.
+ */
+export function applyStatePrefIntents(session, circuit) {
+  if (!session || !circuit) return [];
+  const changed = [];
+  for (const intent of circuit.byType('turn.intent')) {
+    if (attrFirst(intent, 'kind') !== 'state_pref') continue;
+    const key = attrFirst(intent, 'arg.pref');
+    const val = attrFirst(intent, 'arg.val');
+    if (!key || val === undefined) continue;
+    session.prefs = session.prefs || {};
+    if (String(session.prefs[key]) === String(val)) continue;
+    session.prefs[key] = val;
+    changed.push(key);
+  }
+  return changed;
 }

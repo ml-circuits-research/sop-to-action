@@ -1,0 +1,231 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { SchemaValidator } from '../core/schema-validator.mjs';
+import { attrFirst, attrValues, parseSop } from '../core/sop.mjs';
+import { extractFeatures } from '../features/extract.mjs';
+
+export const INTENT_PATTERNS_FILE = fileURLToPath(
+  new URL('../../knowledge/rules/intent/patterns.sop', import.meta.url),
+);
+const INTENT_SCHEMA_FILE = fileURLToPath(
+  new URL('../../schemas/w.s2a.intent.schema.sop', import.meta.url),
+);
+
+// `turn.question` kinds that mark "no formulated question": every turn gets a question wire, but
+// these three only say the turn was social. They are what the smalltalk fallback is meant to catch.
+const SOCIAL_Q_KINDS = new Set(['none', 'open_remark', 'greet', 'thanks']);
+
+/**
+ * Parse the intent detection data (knowledge/rules/intent/patterns.sop) into plain descriptors.
+ * Strictly schema-validated against schemas/w.s2a.intent.schema.sop so a typo in the data fails
+ * loudly at startup instead of silently detecting nothing.
+ */
+export function loadIntentPatterns({ filePath = INTENT_PATTERNS_FILE, schemaFiles = null } = {}) {
+  if (!existsSync(filePath)) return [];
+  const wires = parseSop(readFileSync(filePath, 'utf8'));
+  const patterns = wires.filter((w) => w.type === 'intent.pattern');
+  const schemas = schemaFiles || (existsSync(INTENT_SCHEMA_FILE) ? [INTENT_SCHEMA_FILE] : []);
+  if (schemas.length && patterns.length) {
+    const check = new SchemaValidator(schemas).validate(patterns);
+    if (!check.ok) {
+      throw new Error(`Invalid intent.pattern data in ${filePath}: ${JSON.stringify(check.violations.slice(0, 5))}`);
+    }
+  }
+  return patterns.map((w) => ({
+    id: w.id,
+    name: attrFirst(w, 'name'),
+    kind: attrFirst(w, 'kind'),
+    whenCue: attrValues(w, 'when.cue').map(String),
+    whenSyntax: attrValues(w, 'when.syntax').map(String),
+    whenFeature: attrValues(w, 'when.feature').map(String),
+    notCue: attrValues(w, 'not.cue').map(String),
+    notSyntax: attrValues(w, 'not.syntax').map(String),
+    notFeature: attrValues(w, 'not.feature').map(String),
+    args: Object.fromEntries(
+      Object.keys(w.attrs || {})
+        .filter((k) => k.startsWith('arg.'))
+        .map((k) => [k, attrValues(w, k)[0]]),
+    ),
+    target: attrFirst(w, 'target', null),
+    polarity: attrFirst(w, 'polarity', null),
+    priority: Number(attrFirst(w, 'priority', 50)),
+    fallback: attrFirst(w, 'fallback') === 'true',
+  }));
+}
+
+function cueIndex(circuit) {
+  return circuit.byType('lex.cue').map((w) => ({
+    id: w.id,
+    kind: attrFirst(w, 'kind', ''),
+    value: attrFirst(w, 'value', '').toLowerCase(),
+    token: attrFirst(w, 'token', '').toLowerCase(),
+  }));
+}
+
+function syntaxIndex(circuit) {
+  return {
+    forms: new Set(circuit.byType('syntax.clause').map((c) => attrFirst(c, 'form', '')).filter(Boolean)),
+    types: new Set(circuit.wires.map((w) => w.type)),
+  };
+}
+
+function matchCue(cues, cond) {
+  const c = String(cond).toLowerCase();
+  return cues.find((x) => x.value === c || x.token === c) || null;
+}
+
+function matchSyntax(syntax, cond) {
+  const c = String(cond);
+  return syntax.forms.has(c) || syntax.types.has(c) || syntax.types.has(`syntax.${c}`);
+}
+
+function featureValues(features, key) {
+  if (!features || !(key in features)) return null;
+  const raw = features[key];
+  return (Array.isArray(raw) ? raw : [raw]).map(String);
+}
+
+function matchFeature(features, cond) {
+  const eq = String(cond).indexOf('=');
+  if (eq <= 0) return false;
+  const key = String(cond).slice(0, eq);
+  const expected = String(cond).slice(eq + 1);
+  const vals = featureValues(features, key);
+  if (!vals) return false;
+  if (expected === '*') return vals.some((v) => v !== 'none' && v !== 'false' && v !== '');
+  return vals.includes(expected);
+}
+
+function knownEntities(circuit) {
+  return circuit.byType('turn.entity').filter((e) => attrFirst(e, 'known') === 'true');
+}
+
+/** Resolve the `%name` payload placeholders documented in knowledge/rules/intent/patterns.sop. */
+export function resolveIntentValue(value, { circuit, text = '' } = {}) {
+  if (typeof value !== 'string' || !value.startsWith('%')) return value;
+  const ents = knownEntities(circuit);
+  if (value === '%text') return String(text ?? '').trim();
+  if (value === '%first_entity') return attrFirst(ents[0], 'name', '') || null;
+  if (value === '%primary_entity') {
+    const primary = ents.find((e) => attrFirst(e, 'role') === 'primary_target') || ents[0];
+    return attrFirst(primary, 'name', '') || null;
+  }
+  if (value === '%clause_slot') {
+    const slot = circuit.byType('lex.cue').find((w) => attrFirst(w, 'kind') === 'slot');
+    return slot ? attrFirst(slot, 'value', '') : null;
+  }
+  if (value === '%q_kind') {
+    // The first resolved question kind that actually asks something (the social/placeholder kinds
+    // open_remark/greet/thanks are not questions).
+    const kinds = circuit.byType('turn.question').map((q) => attrFirst(q, 'kind', ''));
+    return kinds.find((k) => k && !SOCIAL_Q_KINDS.has(k)) || null;
+  }
+  return null;
+}
+
+/**
+ * Match every pattern against the turn (bound cues, syntax shapes, extracted features) and return
+ * the winner descriptors, highest priority first, deduplicated by (kind, target).
+ * `fallback` patterns participate only when nothing else matched — no per-kind logic anywhere.
+ */
+export function matchIntentPatterns({ circuit, ctx = {}, patterns = [], features = null } = {}) {
+  const feats = features || extractFeatures(circuit, ctx.session || {});
+  const cues = cueIndex(circuit);
+  const syntax = syntaxIndex(circuit);
+
+  // Returns `null` when the pattern's conditions do not hold, otherwise the trigger descriptor.
+  // Patterns whose conditions are pure syntax/feature (no when.cue) have no trigger wire id, so the
+  // result must not be inferred from the cue hit: `triggerId` stays null and the match still counts.
+  const evaluate = (pattern) => {
+    const cueHits = [];
+    for (const cond of pattern.whenCue) {
+      const hit = matchCue(cues, cond);
+      if (!hit) return null;
+      cueHits.push(hit);
+    }
+    for (const cond of pattern.whenSyntax) {
+      if (!matchSyntax(syntax, cond)) return null;
+    }
+    for (const cond of pattern.whenFeature) {
+      if (!matchFeature(feats, cond)) return null;
+    }
+    for (const cond of pattern.notCue) {
+      if (matchCue(cues, cond)) return null;
+    }
+    for (const cond of pattern.notSyntax) {
+      if (matchSyntax(syntax, cond)) return null;
+    }
+    for (const cond of pattern.notFeature) {
+      if (matchFeature(feats, cond)) return null;
+    }
+    return { triggerId: cueHits[0]?.id || null };
+  };
+
+  const ordered = [...patterns].sort((a, b) => b.priority - a.priority);
+  const matched = [];
+  for (const pattern of ordered) {
+    if (pattern.fallback) continue;
+    const hit = evaluate(pattern);
+    if (hit) matched.push({ pattern, triggerId: hit.triggerId });
+  }
+  if (!matched.length) {
+    for (const pattern of ordered) {
+      if (!pattern.fallback) continue;
+      const hit = evaluate(pattern);
+      if (hit) matched.push({ pattern, triggerId: hit.triggerId });
+    }
+  }
+
+  const winners = [];
+  const seen = new Set();
+  for (const { pattern, triggerId } of matched) {
+    const target = resolveIntentValue(pattern.target, { circuit, text: ctx.text });
+    const key = `${pattern.kind}|${target || ''}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    winners.push({ pattern, triggerId, target });
+  }
+  return winners;
+}
+
+/**
+ * op `interpret.intent` — the generic intent interpreter.
+ * Emits one `turn.intent` wire per matched pattern, in priority order, replacing any intents a
+ * previous wave derived from the same circuit (the wires are always derived, never authored).
+ * Zero per-kind logic: everything comes from knowledge/rules/intent/patterns.sop.
+ */
+export function opInterpretIntent({ circuit, ctx = {}, wave, patterns = null }) {
+  const loaded = patterns || ctx.intentPatterns || loadIntentPatterns();
+  const features = extractFeatures(circuit, ctx.session || {});
+  const winners = matchIntentPatterns({ circuit, ctx, patterns: loaded, features });
+
+  const prior = circuit.byType('turn.intent').map((w) => w.id);
+  if (prior.length) circuit.applyPatch({ retract: prior }, { viaOp: 'interpret.intent', wave });
+
+  const added = [];
+  for (const { pattern, triggerId, target } of winners) {
+    const polarity = pattern.polarity
+      || (features.has_negation === 'true' ? 'neg' : undefined);
+    const attrs = {
+      kind: pattern.kind,
+      target: target || undefined,
+      polarity,
+      source: triggerId || undefined,
+    };
+    for (const [key, raw] of Object.entries(pattern.args)) {
+      const value = resolveIntentValue(raw, { circuit, text: ctx.text });
+      if (value === null || value === undefined || value === '') continue;
+      attrs[key] = value;
+    }
+    added.push(circuit.makeWire(circuit.nextId('ti'), 'turn.intent', attrs));
+  }
+
+  if (added.length || prior.length) {
+    circuit.applyPatch({ add: added }, { viaOp: 'interpret.intent', wave });
+  }
+  const labels = added.map((w) => {
+    const pref = attrFirst(w, 'arg.pref');
+    return pref ? `${attrFirst(w, 'kind')}:${pref}` : attrFirst(w, 'kind');
+  });
+  return { summary: `intents=[${labels.join(', ') || 'none'}]`, intents: added };
+}

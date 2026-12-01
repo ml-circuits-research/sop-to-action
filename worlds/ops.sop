@@ -15,6 +15,9 @@
 @op.interpret.emit_question op.decl name=interpret.emit_question phase=interpret pure=true reads=lex.cue writes=turn.question arg.kind=atom arg.attr=atom summary="Emits a turn.question wire from a lexical intent"
 @op.interpret.resolve_clauses op.decl name=interpret.resolve_clauses phase=interpret pure=true reads=syntax.clause reads=lex.cue writes=turn.question writes=turn.entity summary="Derives the turn question kind from clauses, cues and entities"
 @op.interpret.mark_assimilated op.decl name=interpret.mark_assimilated phase=interpret pure=true reads=turn.meta writes=turn.meta summary="Marks the turn as assimilated so planning may start"
+# The generic intent layer: matches knowledge/rules/intent/patterns.sop against the bound cues,
+# the syntax shapes and the extracted features, and emits standardized turn.intent wires.
+@op.interpret.intent op.decl name=interpret.intent phase=interpret pure=true reads=syntax.clause reads=lex.cue reads=turn.question reads=turn.entity writes=turn.intent summary="Derives turn.intent wires generically from the intent pattern data"
 @op.memory.consolidate op.decl name=memory.consolidate phase=interpret pure=false reads=turn.claim writes=mem.fact writes=mem.said summary="Persists user name/likes claims into session memory"
 
 # --- PLAN -------------------------------------------------------------------
@@ -23,10 +26,15 @@
 @op.plan.mark_replan_done op.decl name=plan.mark_replan_done phase=replan pure=true reads=turn.meta writes=turn.meta summary="Closes the replan phase"
 @op.meta.replan op.decl name=meta.replan phase=replan pure=true reads=plan.step reads=plan.rewrite writes=plan.rewrite writes=plan.step writes=turn.meta arg.reason=atom arg.cap=atom summary="Records a plan.rewrite and queues the compensating capability"
 
+# `memory.confirm_last`: an epistemic follow-up ("are you sure?") confirms the previous turn's
+# grounded finding, or says honestly that there is no grounded claim on the table. Never a fact.
+@op.memory.confirm_last op.decl name=memory.confirm_last phase=solve pure=false reads=turn.intent reads=solve.finding writes=solve.finding summary="Confirms the previous turn's grounded finding for an epistemic follow-up intent"
+
 # --- SOLVE ------------------------------------------------------------------
 @op.memory.recall_context op.decl name=memory.recall_context phase=bind pure=false reads=mem.fact writes=turn.entity summary="Recalls long-term memory (name, likes) into the turn context"
 @op.memory.bridge op.decl name=memory.bridge phase=solve pure=false reads=mem.fact writes=solve.finding summary="Bridges a fresh topic to a remembered interest"
 @op.plan.execute_next_step op.decl name=plan.execute_next_step phase=solve pure=false reads=plan.step writes=plan.step writes=solve.finding summary="Dispatches the next pending plan.step capability onto the Blackboard"
+@op.solve.definition op.decl name=solve.definition phase=solve pure=false reads=turn.question reads=turn.entity writes=turn.entity writes=solve.finding summary="Answers a definition question from the salience-preferred definition families before dataset QA"
 @op.query.solve op.decl name=query.solve phase=solve pure=false reads=turn.question writes=solve.finding summary="Relational/attribute lookup over the knowledge graph"
 @op.utility.solve op.decl name=utility.solve phase=solve pure=false reads=turn.question reads=turn.entity writes=solve.finding summary="Utility layer: math, units, logic, social pragmatics, practical QA"
 @op.solve.deduce op.decl name=solve.deduce phase=solve pure=false reads=turn.question writes=solve.finding summary="Class-based deduction with honest class exceptions"

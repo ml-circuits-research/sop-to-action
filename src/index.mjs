@@ -5,10 +5,12 @@ import { createRng } from './core/rng.mjs';
 import { SchemaValidator } from './core/schema-validator.mjs';
 import { attrFirst, attrValues, parseSop } from './core/sop.mjs';
 import { KnowledgeCatalog } from './knowledge/catalog.mjs';
+import { applyStatePrefIntents, effectivePrefs } from './knowledge/preferences.mjs';
 import { createNluReader, splitSentencesClean } from './nlu/reader.mjs';
 import { DiscourseRealizer } from './realize/realizer.mjs';
 import { updateQudFromReply } from './rewriters/episodic-qud.mjs';
 import { createRewriterRegistry } from './rewriters/index.mjs';
+import { loadIntentPatterns } from './rewriters/intent.mjs';
 import { commitTurnToSession } from './rewriters/transforms.mjs';
 import { BeamKernelStrategy } from './strategies/beam-kernel.mjs';
 import { DecisionTableEngine } from './strategies/decision-table.mjs';
@@ -156,6 +158,8 @@ export async function createSynthesizer({
   const realizer = new DiscourseRealizer([WORLD_FILE('discourse-patterns.sop')]);
   const rewriters = createRewriterRegistry();
   assertOpDeclarations({ registry: rewriters, opsFile: OPS_FILE });
+  // Intent detection data (knowledge/rules/intent/patterns.sop), parsed once per synthesizer.
+  const intentPatterns = loadIntentPatterns();
 
   const schemaFiles = [
     SCHEMA_FILE('w.s2a.dt.schema.sop'),
@@ -163,10 +167,14 @@ export async function createSynthesizer({
     SCHEMA_FILE('w.s2a.casual.schema.sop'),
     SCHEMA_FILE('w.s2a.culture.schema.sop'),
     SCHEMA_FILE('w.s2a.practical.schema.sop'),
+    SCHEMA_FILE('w.s2a.requests.schema.sop'),
     SCHEMA_FILE('w.s2a.wsd.schema.sop'),
     SCHEMA_FILE('w.s2a.kernel.schema.sop'),
     SCHEMA_FILE('w.s2a.pref.schema.sop'),
     SCHEMA_FILE('w.s2a.op.schema.sop'),
+    SCHEMA_FILE('w.s2a.intent.schema.sop'),
+    SCHEMA_FILE('w.s2a.salience.schema.sop'),
+    SCHEMA_FILE('w.s2a.discourse.schema.sop'),
     ...(existsSync(SYNTAX_SCHEMA_FILE) ? [SYNTAX_SCHEMA_FILE] : []),
   ].filter((p) => existsSync(p));
   const schemaValidator = new SchemaValidator(schemaFiles);
@@ -230,19 +238,32 @@ export async function createSynthesizer({
       let circuit = Circuit.fromSop(nluRes.sop, { viaOp: 'soplang-nlu', wave: 0 });
       const turnRng = turnSeed !== null ? createRng(turnSeed) : rng;
 
-      const runRes = await activeEngine.run(circuit, {
+      // One ctx for the whole turn: every op (and every strategy) sees the same effective
+      // preferences (global agent.pref store overlaid by this session's stated preferences).
+      const turnCtx = {
         text,
         catalog,
-        prefs: catalog.prefs,
+        prefs: effectivePrefs(catalog.prefs, session),
+        intentPatterns,
         session,
         rng: turnRng,
         realizer,
         rewriters,
         discourse,
         nluReader: reader,
-      });
+      };
+
+      const runRes = await activeEngine.run(circuit, turnCtx);
 
       if (runRes?.circuit) circuit = runRes.circuit;
+
+      // The intent layer runs in the shared pipeline for EVERY strategy: the op is pure and reads
+      // the bound cues/syntax/features, so re-running it after the strategy's own grounding simply
+      // refreshes the standardized turn.intent wires (question kinds are resolved by then).
+      await rewriters['interpret.intent']({ circuit, args: {}, ctx: turnCtx, wave: 0 });
+      // Host-owned commit of stated preferences: state_pref payloads change the prefs of the next turns.
+      applyStatePrefIntents(session, circuit);
+
       const replyWire = circuit.get('reply1');
       const reply = replyWire ? attrFirst(replyWire, 'text', '') : '';
       updateQudFromReply(session, reply);
@@ -285,16 +306,19 @@ export async function createSynthesizer({
         : { userName: null, focus: [], said: [], usedOpeners: [], history: [], memory: { likes: [], facts: [] } };
       let circuit = Circuit.fromSop(nluRes.sop, { viaOp: 'soplang-nlu', wave: 0 });
       const eng = getOrBuildEngine(st);
-      const res = await eng.run(circuit, {
+      const cmpCtx = {
         text,
         catalog,
-        prefs: catalog.prefs,
+        prefs: effectivePrefs(catalog.prefs, isoSession),
+        intentPatterns,
         session: isoSession,
         rng: createRng(compareSeed),
         realizer,
         rewriters,
-      });
+      };
+      const res = await eng.run(circuit, cmpCtx);
       if (res?.circuit) circuit = res.circuit;
+      await rewriters['interpret.intent']({ circuit, args: {}, ctx: cmpCtx, wave: 0 });
       const replyWire = circuit.get('reply1');
       const reply = replyWire ? attrFirst(replyWire, 'text', '') : '';
       const valid = schemaValidator.validate(circuit, { strictUnknownTypes: true }).ok;

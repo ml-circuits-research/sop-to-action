@@ -1,5 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { SchemaValidator } from '../core/schema-validator.mjs';
 import { attrFirst, attrValues, parseSop } from '../core/sop.mjs';
 import {
   DEFAULT_CULTURE_DIR,
@@ -13,6 +15,158 @@ import { MemoryStore } from '../storage/memory-store.mjs';
 import { SQLiteStore } from '../storage/sqlite-store.mjs';
 import { lemmatizeNoun, STOP_WORDS } from './lemmatize.mjs';
 import { DEFAULT_PREFS_DIR, PreferenceStore } from './preferences.mjs';
+
+export const DEFAULT_SALIENCE_FILE = fileURLToPath(
+  new URL('../../knowledge/rules/retrieval/salience.sop', import.meta.url),
+);
+const DEFAULT_SALIENCE_SCHEMA = fileURLToPath(
+  new URL('../../schemas/w.s2a.salience.schema.sop', import.meta.url),
+);
+
+/**
+ * Retrieval salience policy — the `salience.rule` wires of knowledge/rules/retrieval/salience.sop,
+ * schema-validated and indexed by question kind. Everything the ranker needs to know about
+ * preference order, eligibility gates, answer-text filters and score floors comes from here; the
+ * catalog and the strategies only *apply* it, they never encode a topic or a phrase.
+ */
+export class SaliencePolicy {
+  constructor({ rules = [] } = {}) {
+    this.rules = [...rules].sort((a, b) => b.priority - a.priority);
+  }
+
+  static load({ filePath = DEFAULT_SALIENCE_FILE, schemaFiles = null } = {}) {
+    if (!existsSync(filePath)) return new SaliencePolicy();
+    const wires = parseSop(readFileSync(filePath, 'utf8')).filter((w) => w.type === 'salience.rule');
+    const schemas = schemaFiles || (existsSync(DEFAULT_SALIENCE_SCHEMA) ? [DEFAULT_SALIENCE_SCHEMA] : []);
+    if (schemas.length && wires.length) {
+      const check = new SchemaValidator(schemas).validate(wires);
+      if (!check.ok) {
+        throw new Error(`Invalid salience.rule data in ${filePath}: ${JSON.stringify(check.violations.slice(0, 5))}`);
+      }
+    }
+    return new SaliencePolicy({
+      rules: wires.map((w) => ({
+        id: w.id,
+        name: attrFirst(w, 'name', ''),
+        kind: attrFirst(w, 'kind', ''),
+        qKinds: attrValues(w, 'q_kind').map(String),
+        whenIntent: attrValues(w, 'when_intent').map(String),
+        unlessIntent: attrValues(w, 'unless_intent').map(String),
+        sources: attrValues(w, 'source').map(String),
+        before: attrValues(w, 'before').map(String),
+        categories: attrValues(w, 'category').map(String),
+        answerCues: attrValues(w, 'answer_cue').map((s) => String(s).toLowerCase()),
+        minMatchedContentTokens: attrFirst(w, 'min_matched_content_tokens') !== undefined
+          ? Number(attrFirst(w, 'min_matched_content_tokens'))
+          : null,
+        minScore: attrFirst(w, 'min_score') !== undefined ? Number(attrFirst(w, 'min_score')) : null,
+        allowMyth: attrFirst(w, 'allow_myth') === 'true' ? true : (attrFirst(w, 'allow_myth') === 'false' ? false : null),
+        allowSingle: attrFirst(w, 'allow_single', null),
+        allowRetrieval: attrFirst(w, 'allow_retrieval') === 'false' ? false : null,
+        onViolation: attrFirst(w, 'on_violation', 'drop'),
+        priority: Number(attrFirst(w, 'priority', 50)),
+      })),
+    });
+  }
+
+  /** Rules of a family that apply to this question kind (an empty q_kind list means "any"). */
+  forKind(kind, qKind) {
+    return this.rules.filter((r) => r.kind === kind && (!r.qKinds.length || (qKind && r.qKinds.includes(qKind))));
+  }
+
+  _firstValue(kind, qKind, key, fallback = null) {
+    for (const rule of this.forKind(kind, qKind)) {
+      if (rule[key] !== null && rule[key] !== undefined) return rule[key];
+    }
+    return fallback;
+  }
+
+  /** Is practical/entity retrieval allowed at all for a turn carrying these intent kinds? */
+  allowsRetrieval(intents = []) {
+    const kinds = new Set(intents);
+    for (const rule of this.rules) {
+      if (rule.allowRetrieval !== false) continue;
+      if (!rule.whenIntent.some((k) => kinds.has(k))) continue;
+      if (rule.unlessIntent.some((k) => kinds.has(k))) continue;
+      return false;
+    }
+    return true;
+  }
+
+  /** Which intent kinds make a retrieval-free turn still emit a spoken move (from the constraints). */
+  minMatchedContentTokens(qKind) {
+    return this._firstValue('gate', qKind, 'minMatchedContentTokens', 1);
+  }
+
+  minScore(qKind) {
+    return this._firstValue('gate', qKind, 'minScore', this._firstValue('floor', qKind, 'minScore', 0));
+  }
+
+  scoreFloor(qKind) {
+    return this._firstValue('floor', qKind, 'minScore', 0);
+  }
+
+  allowSingle(qKind) {
+    return this._firstValue('gate', qKind, 'allowSingle', 'never');
+  }
+
+  allowsMyth(qKind) {
+    return this._firstValue('gate', qKind, 'allowMyth', qKind ? false : true);
+  }
+
+  /**
+   * What to do with a row that carries a `myth` note when the question kind may not use it:
+   * `drop` (the row is ineligible) or `demote` (the row may answer, its misconception note is
+   * withheld). `demote` is why a legitimate question about a misconception still gets its answer
+   * while a definition never ends in "(a common misconception is …)".
+   */
+  mythOnViolation(qKind) {
+    for (const rule of this.forKind('gate', qKind)) {
+      if (rule.allowMyth !== false || rule.onViolation === 'drop') continue;
+      return rule.onViolation;
+    }
+    return 'drop';
+  }
+
+  /** Minimum confidence a rewritten (spell_inferred) referent needs before it may anchor an answer. */
+  minEntityConfidence() {
+    for (const rule of this.rules) {
+      if (rule.name === 'min_entity_confidence' && rule.minScore !== null) return rule.minScore;
+    }
+    return 0.7;
+  }
+
+  /** Deniable answer-text cues (first-person dataset voice, benchmark abstentions). */
+  artifactCues() {
+    return this.forKind('filter', null).flatMap((r) => r.answerCues);
+  }
+
+  /** True when a dataset answer carries a cue that marks it as a benchmark artifact, not knowledge. */
+  isArtifactAnswer(text) {
+    const low = String(text ?? '').toLowerCase();
+    if (!low) return false;
+    return this.artifactCues().some((cue) => low.includes(cue));
+  }
+
+  /**
+   * Definition-first source preferences for a question kind: an ordered list of
+   * `{ world, attrs }` pairs derived from the `source="<world>:<attr>,<attr>"` data rows.
+   */
+  definitionSources(qKind) {
+    const out = [];
+    for (const rule of this.forKind('prefer', qKind)) {
+      for (const spec of rule.sources) {
+        const idx = spec.indexOf(':');
+        if (idx <= 0) continue;
+        const world = spec.slice(0, idx);
+        const attrs = spec.slice(idx + 1).split(',').map((s) => s.trim()).filter(Boolean);
+        if (attrs.length) out.push({ world, attrs });
+      }
+    }
+    return out;
+  }
+}
+
 
 function isUpperInitial(str) {
   const code = String(str ?? '').charCodeAt(0);
@@ -103,6 +257,7 @@ export class KnowledgeCatalog {
     prefsDir = process.env.SOP_PREFS_DIR || DEFAULT_PREFS_DIR,
     domainsRoot = process.env.SOP_DOMAINS_ROOT || DEFAULT_DOMAINS_ROOT,
     localWorlds = [],
+    salienceFile = DEFAULT_SALIENCE_FILE,
   } = {}) {
     this.knowledgeDir = resolve(knowledgeDir);
     this.cultureDir = resolve(cultureDir);
@@ -146,6 +301,7 @@ export class KnowledgeCatalog {
     this.maxLexicalNgram = 1;
     this.prefs = new PreferenceStore({ dir: prefsDir });
     this.agentPrefs = this.prefs.all();
+    this.salience = SaliencePolicy.load({ filePath: salienceFile });
     this.customBridges = [];
     this.topicSeeds = [];
     this.bridgeAssocs = [];
@@ -206,9 +362,18 @@ export class KnowledgeCatalog {
 
   /**
    * Pure IDF-weighted symbolic matcher against `k.practical.qa` items (everyday guides, Dolly-15k, TruthfulQA).
-   * Requires strong keyword overlap so unrelated unseen questions abstain cleanly instead of misfiring.
+   *
+   * Every eligibility decision comes from the salience policy data (`this.salience`):
+   *   - `min_matched_content_tokens` distinct content STEMS after lemmatization ("interesting" and
+   *     "interest" count once) unless the policy allows a single-token hit for that family;
+   *   - `min_score` floor, so a weak lexical brush cannot answer a definition question;
+   *   - `allow_myth` — a row carrying a documented misconception answers only claim checks;
+   *   - `answer_cue` filters, which drop benchmark artifacts and first-person dataset voice.
+   * `qKind` (a `turn.question` kind) selects the per-kind rules; callers that pass none get the
+   * kind-independent gates only.
    */
-  matchPracticalQa({ tokens = [], qType = 'general', limit = 3 } = {}) {
+  matchPracticalQa({ tokens = [], qType = 'general', limit = 3, qKind = null } = {}) {
+    const POLICY = this.salience;
     const Q_STOP = new Set([
       'what', 'who', 'why', 'how', 'when', 'where', 'which', 'the', 'and', 'for', 'are', 'was',
       'were', 'does', 'did', 'can', 'could', 'would', 'should', 'have', 'has', 'had', 'with',
@@ -218,8 +383,13 @@ export class KnowledgeCatalog {
     if (!uniqTokens.length || !this.practicalQas.length) return [];
     const contentTokens = uniqTokens.filter((t) => !Q_STOP.has(t));
 
+    const minStems = Math.max(1, POLICY.minMatchedContentTokens(qKind) || 1);
+    const minScore = POLICY.minScore(qKind) || 0;
+    const allowSingle = POLICY.allowSingle(qKind);
+    const allowMyth = POLICY.allowsMyth(qKind);
+
     const scores = new Map();
-    const matchedCounts = new Map();
+    const matchedTokens = new Map();
     const minDfMap = new Map();
 
     for (const tok of uniqTokens) {
@@ -230,7 +400,8 @@ export class KnowledgeCatalog {
       const idf = 1 / Math.log(2 + df);
       for (const idx of bucket) {
         scores.set(idx, (scores.get(idx) || 0) + idf);
-        matchedCounts.set(idx, (matchedCounts.get(idx) || 0) + 1);
+        if (!matchedTokens.has(idx)) matchedTokens.set(idx, []);
+        matchedTokens.get(idx).push(tok);
         const curMin = minDfMap.get(idx) ?? Infinity;
         if (df < curMin) minDfMap.set(idx, df);
       }
@@ -239,12 +410,25 @@ export class KnowledgeCatalog {
     const candidates = [];
     for (const [idx, baseScore] of scores.entries()) {
       const qa = this.practicalQas[idx];
-      const matched = matchedCounts.get(idx) || 0;
+      const hits = matchedTokens.get(idx) || [];
+      const matched = hits.length;
+      // Distinct content stems: "interesting"/"interest"/"interesting?" never inflate the count.
+      const matchedStems = new Set(hits.filter((t) => !Q_STOP.has(t)).map((t) => lemmatizeNoun(t)));
+      const stemCount = matchedStems.size || matched;
       const minDf = minDfMap.get(idx) ?? 999;
       const isGuide = qa.shardId?.includes('everyday-guides') || qa.shardId?.includes('challenges');
-      const allowSingle = (isGuide && matched === 1 && minDf <= 20)
-        || (matched === 1 && contentTokens.length <= 1 && minDf <= 6 && qa.qtype === qType);
-      if (matched < 2 && !allowSingle) continue;
+      const singleAllowed = (allowSingle === 'guide' && isGuide && matched === 1 && minDf <= 20)
+        || (allowSingle === 'qtype_match' && matched === 1 && contentTokens.length <= 1 && minDf <= 6 && qa.qtype === qType);
+      if (stemCount < minStems && !singleAllowed) continue;
+
+      // A documented misconception answers only a claim check: elsewhere the policy decides
+      // whether the row is dropped or merely loses its misconception note (`on_violation`).
+      let myth = qa.myth;
+      if (qa.myth && !allowMyth) {
+        if (POLICY.mythOnViolation(qKind) === 'drop') continue;
+        myth = '';
+      }
+      if (POLICY.isArtifactAnswer(`${qa.answer} ${qa.detail}`)) continue;
 
       const coverage = matched / Math.max(2, Math.min(qa.keywords.length, uniqTokens.length));
       const qOverlap = matched / Math.max(1, uniqTokens.length);
@@ -255,11 +439,40 @@ export class KnowledgeCatalog {
       if (qa.category === 'howto' && (qType === 'tips' || qType === 'how')) total += 0.45;
       if (isGuide) total += 0.35;
       if (qa.category === 'truthful') total += 0.2;
-      candidates.push({ ...qa, score: total, matchedCount: matched });
+      if (total < minScore) continue;
+      candidates.push({
+        ...qa,
+        myth,
+        mythWithheld: Boolean(qa.myth && !myth),
+        score: total,
+        matchedCount: matched,
+        matchedStems: stemCount,
+      });
     }
 
     candidates.sort((a, b) => b.score - a.score);
     return candidates.slice(0, limit);
+  }
+
+  /**
+   * Definition-first retrieval for a question kind: walks the `salience.rule kind=prefer` source
+   * specs in preference order and returns the first `{ entity, attr, val }` a known entity carries.
+   * The world family in the spec filters on the entity's shard prefixes, so the same data works
+   * for any newly added knowledge world.
+   */
+  definitionFor(ent, qKind) {
+    if (!ent) return null;
+    for (const { world, attrs } of this.salience.definitionSources(qKind)) {
+      const worldPrefix = `${world}/`;
+      const inWorld = [...ent.shards].some((s) => s === world || s.startsWith(worldPrefix))
+        || [...ent.types].some((t) => t === world || t.startsWith(`${world}.`));
+      if (!inWorld) continue;
+      for (const attr of attrs) {
+        const val = this.getAttr(ent, attr)[0];
+        if (val && String(val).trim()) return { entity: ent.displayName, attr, val: String(val).trim() };
+      }
+    }
+    return null;
   }
 
   _registerEntityAlias(alias, canonical) {

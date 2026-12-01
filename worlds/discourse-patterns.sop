@@ -2,7 +2,7 @@
 # Multiple variants per move allow seeded anti-repetition across turns and experiments.
 #   tone=  warm|curious|neutral  — preferred variant for the `tone` agent preference.
 #   when=  condition slot the realizer must satisfy to use the variant
-#          (has_name, name_and_likes, epistemic_hedge, topic_available, token_only).
+#          (has_name, name_and_likes, epistemic_hedge, topic_available, token_only, no_claim).
 # Text templates fill the slots handed to them by the chat.reply op; a move without a
 # matching pattern falls back to the move's own finding text (never dropped).
 
@@ -32,3 +32,43 @@
 @d.answer.2 discourse.pattern move=answer_token weight=1 tone=neutral when=token_only text="{answer}."
 
 @d.final.unknown.1 discourse.pattern move=final_unknown weight=2 tone=neutral text="I don't have a verified answer to that one."
+
+# --- Social acknowledgements (praise / thanks / critique) ---------------------------------
+# Several variants per move so a repeated compliment never produces the same sentence twice:
+# the reply op rotates over the ids already used in the session (discourse.constraint
+# rotate_pattern) and picks by weight.
+@d.praise.1 discourse.pattern move=ack_praise weight=3 tone=warm text="Thanks — glad that landed"
+@d.praise.2 discourse.pattern move=ack_praise weight=2 tone=curious text="Kind of you to say so. What should we dig into next?"
+@d.praise.3 discourse.pattern move=ack_praise weight=2 tone=neutral text="Noted, and thank you — I'll try to keep it that way"
+@d.praise.4 discourse.pattern move=ack_praise weight=1 tone=warm text="Appreciated. I'll keep the answers grounded and short"
+
+@d.thanks.1 discourse.pattern move=ack_thanks weight=3 tone=warm text="You're welcome"
+@d.thanks.2 discourse.pattern move=ack_thanks weight=2 tone=warm text="Any time — ask away whenever you need something"
+@d.thanks.3 discourse.pattern move=ack_thanks weight=2 tone=curious text="Glad it helped. What else should we look at?"
+
+@d.critique.1 discourse.pattern move=ack_critique weight=3 tone=neutral text="Fair — that answer missed your question. Ask it again and I'll stay on your subject"
+@d.critique.2 discourse.pattern move=ack_critique weight=2 tone=warm text="You're right to push back. I'd rather say I don't know than answer about something else"
+@d.critique.3 discourse.pattern move=ack_critique weight=1 tone=neutral text="That's a fair complaint — I'm a symbolic engine over a small catalog, so I will miss sometimes"
+
+# --- Epistemic follow-ups ------------------------------------------------------------------
+# The confirmation restates the previous grounded finding in one line; when there is no earlier
+# grounded claim the honest short unknown is used instead (never an unrelated fact).
+@d.confirm.1 discourse.pattern move=epistemic_confirm weight=3 tone=neutral text="Yes — {fact}"
+@d.confirm.2 discourse.pattern move=epistemic_confirm weight=2 tone=warm text="That's what my circuits say: {fact}"
+@d.confirm.unknown.1 discourse.pattern move=epistemic_confirm weight=2 tone=neutral when=no_claim text="I haven't stated a grounded fact you could check yet — ask me something and I'll tell you exactly what I can stand behind"
+
+# --- Honest declines for instructions this system cannot execute ---------------------------
+@d.decline.1 discourse.pattern move=decline weight=3 tone=neutral text="I can't do that transformation — I answer questions over my SOP circuits rather than editing your text. Ask me about a topic, a calculation, or a logic puzzle instead"
+@d.decline.2 discourse.pattern move=decline weight=2 tone=warm text="That's not something I can execute yet. I'm better at questions: ask about a topic, do arithmetic, or teach me a rule"
+@d.decline.command.1 discourse.pattern move=decline_command weight=3 tone=neutral text="I can't persist the transcript to disk — this conversation lives only in the current session"
+@d.decline.command.2 discourse.pattern move=decline_command weight=2 tone=warm text="There's no save command in my circuits; the session history stays in memory until we close it"
+
+# --- Clarification: nothing in the turn resolved to something I know -----------------------
+@d.clarify.1 discourse.pattern move=clarify weight=3 tone=warm text="I didn't catch what \"{raw_token}\" refers to — could you name the topic or rephrase it?"
+@d.clarify.2 discourse.pattern move=clarify weight=2 tone=neutral text="I'm not sure what you meant — could you rephrase that or name the topic you'd like to look into?"
+@d.clarify.3 discourse.pattern move=clarify weight=2 tone=warm when=topic_available text="I'm not sure how that connects to {topic} — are you asking about it, or making a point?"
+
+# --- Already covered: everything we could say was already said -----------------------------
+@d.covered.1 discourse.pattern move=already_covered weight=3 tone=neutral text="We already touched on {topic} — want a different angle, or a new question?"
+@d.covered.2 discourse.pattern move=already_covered weight=2 tone=warm text="I've said what I have on {topic} without repeating myself. Ask about something else and I'll dig in"
+

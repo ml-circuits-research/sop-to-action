@@ -3,3 +3,16 @@
 # and points back at this one. Loaded by src/knowledge/preferences.mjs (PreferenceStore) and
 # exposed as catalog.prefs / synth.prefs.
 @pref.style agent.pref tone=curious_and_warm max_sentences=4 prefer_contrasts=true prefer_memory_bridges=true avoid_dry_lists=true min_rich_findings=2
+
+# --- Naturalness knobs (consumed generically by chat.reply + the shared grounding path) --------
+# repeat          never  = never re-emit a delivered passage (vary a secondary detail instead)
+#                 vary   = prefer an unused detail, then re-emit as a last resort
+#                 allow  = disable the anti-repeat deny rules, keep pattern rotation only
+# digressions     on_topic = answers come from this turn's intent targets (+ explicit session
+#                 focus); agent-written focus only serves anaphora ("tell me more")
+#                 open     = the older behaviour: adjacent facts and unsolicited culture leads
+# clarifications  eager  = a low-confidence or nothing-resolved turn gets a SHORT clarifying
+#                 question instead of a random fact; minimal = abstain instead
+# acknowledgments warm   = social turns (praise/thanks/critique) get a warm, varied ack;
+#                 concise = one short neutral line; minimal = no acknowledgement text at all
+@pref.naturalness agent.pref pref.repeat=never pref.digressions=on_topic pref.clarifications=eager pref.acknowledgments=warm

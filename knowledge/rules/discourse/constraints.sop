@@ -1,0 +1,71 @@
+# Shared discourse constraints — the declarative policy over what a reply may contain
+# (SOP Lang v1.1, schema: schemas/w.s2a.discourse.schema.sop).
+#
+# Every strategy terminates in the same reply op (`chat.reply`), and the shared grounding path
+# reads the same file, so a clause here applies to all of them at once. The engine is generic
+# (src/rewriters/transforms.mjs): pre-realization finding filter, allowed-target coherence,
+# post-realization clause guard, pattern rotation, and the fallback moves (clarify, decline,
+# already-covered).
+#
+# Two exemptions make the guards safe on legitimate re-asks:
+#   unless=final_answer   the user asked for a bare token ("Answer with one word") — the answer
+#                         must be emitted even though it restates an earlier passage;
+#   unless=reask_reformat the same question came back in a shorter/other format; answering it
+#                         again is the correct behaviour, not a repetition.
+
+# ==============================================================================
+# 1. Coherence: an answer must be about THIS turn's referents.
+#    T_turn is derived from turn.intent targets/target_scope plus the turn's explicit entities
+#    (and, on meta turns, the previous turn's grounded entity so a confirmation can name it).
+# ==============================================================================
+@dc.coherence discourse.constraint name=require_target_coherence action=deny scope=finding match_by=entity_in_targets on_hit=drop unless=utility_exact unless=no_targets priority=95
+
+# Nothing resolved is its own case: the turn named no referent at all, so any retrieved answer is a
+# digression (the "clishee" failure). The moves that ARE the answer on such a turn — a clarifying
+# question, an honest unknown, an acknowledgement, a decline, a confirmation — are allowed.
+@dc.no_referent discourse.constraint name=no_answer_without_referent action=deny scope=finding match_by=nothing_resolved on_hit=drop allow_kind=clarify allow_kind=unknown_entity allow_kind=confirmation allow_kind=social_ack allow_kind=decline allow_kind=remembered priority=93
+
+# ==============================================================================
+# 2. Social and meta intents are never satisfied by a knowledge finding. The allow_kind list
+#    names the finding kinds that ARE the answer on such a turn (an acknowledgement, a
+#    confirmation, an honest unknown) — everything retrieved from the catalog is dropped.
+# ==============================================================================
+@dc.social.no_finding discourse.constraint name=social_intents_never_use_findings action=deny scope=finding when_intent=praise when_intent=thanks when_intent=critique when_intent=epistemic_check when_intent=command when_intent=smalltalk allow_kind=social_ack allow_kind=confirmation allow_kind=unknown_entity allow_kind=clarify allow_kind=decline on_hit=drop priority=94
+
+# ==============================================================================
+# 3. Anti-repeat (D2/D11). Verbatim passages, near-duplicate clauses and repeated openers are
+#    rejected instead of re-emitted; the reply varies a secondary detail or says the topic is
+#    already covered.
+# ==============================================================================
+# NOTE (deliberate): there is no `match_by=source_wire` deny row here. In this codebase a solver
+# reuses the ENTITY wire (k.animals.animal.penguin) as the provenance of every fact it emits, so a
+# source-wire deny blocks a fact that was never said ("Can penguins fly?" right after a greeting
+# that mentioned penguin flight feathers). The passed `unless=` exemptions cannot express "this
+# entity, different fact". Repetition is therefore denied at the fact and clause level below,
+# which is precise: the same entity|attr|value, the same clause, or a near-duplicate of it.
+@dc.repeat.fact discourse.constraint name=no_repeat_entity_attr_val action=deny scope=finding match_by=entity_attr_val window=0 on_hit=vary_or_drop unless=final_answer unless=reask_reformat priority=89
+@dc.repeat.clause discourse.constraint name=no_repeat_clause action=deny scope=move_text match_by=clause_hash window=0 on_hit=drop_or_vary unless=final_answer unless=reask_reformat priority=88
+@dc.repeat.near discourse.constraint name=no_repeat_near_clause action=deny scope=move_text match_by=token_jaccard window=12 threshold=0.82 on_hit=drop_or_vary unless=final_answer unless=reask_reformat priority=86
+@dc.repeat.pattern discourse.constraint name=rotate_pattern action=prefer scope=pattern match_by=pattern_id window=6 on_hit=rotate_pattern priority=70
+@dc.repeat.opener discourse.constraint name=rotate_opener action=prefer scope=opener match_by=lead_2gram window=4 on_hit=rotate_pattern priority=60
+
+# ==============================================================================
+# 4. Move emission from intents: an acknowledgement for a social turn, a confirmation for an
+#    epistemic follow-up, a polite decline for an instruction the system cannot execute.
+#    `scope=finding` moves are also emitted by the shared grounding path (so strategies that do
+#    not plan discourse still get them); `scope=reply` moves are planned by chat.reply.
+# ==============================================================================
+@dc.praise.ack discourse.constraint name=ack_praise action=prefer scope=reply when_intent=praise on_hit=emit_move emit_move=ack_praise emit_kind=social_ack priority=85
+@dc.thanks.ack discourse.constraint name=ack_thanks action=prefer scope=reply when_intent=thanks on_hit=emit_move emit_move=ack_thanks emit_kind=social_ack priority=85
+@dc.critique.ack discourse.constraint name=ack_critique action=prefer scope=reply when_intent=critique on_hit=emit_move emit_move=ack_critique emit_kind=social_ack priority=85
+@dc.epistemic.confirm discourse.constraint name=confirm_last_claim action=prefer scope=finding when_intent=epistemic_check on_hit=emit_move emit_move=epistemic_confirm emit_kind=confirmation priority=87
+@dc.decline.instruction discourse.constraint name=decline_unsupported_instruction action=deny scope=finding when_intent=instruct when_intent_arg=arg.supported=false unless_intent=ask_question on_hit=emit_move emit_move=decline emit_kind=decline priority=88
+@dc.command.decline discourse.constraint name=decline_session_command action=deny scope=finding when_intent=command on_hit=emit_move emit_move=decline_command emit_kind=decline priority=88
+
+# ==============================================================================
+# 5. Fallback: nothing resolved (an opaque token, a fragment, a typo) asks a short clarifying
+#    question instead of dumping an unrelated fact. A resolved-but-unknown entity keeps the
+#    honest abstention path (kind=unknown_entity), which is not touched by this clause.
+# ==============================================================================
+@dc.clarify discourse.constraint name=clarify_when_nothing_resolved action=fallback scope=reply when_empty=true emit_move=clarify priority=99
+@dc.already_covered discourse.constraint name=already_covered_when_all_repeated action=fallback scope=reply when_empty=true emit_move=already_covered priority=98

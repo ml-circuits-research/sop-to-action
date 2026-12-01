@@ -1,10 +1,56 @@
-import { attrFirst } from '../core/sop.mjs';
+import { attrFirst, attrValues } from '../core/sop.mjs';
+
+/**
+ * The declared `target_scope` of one turn.intent wire. Patterns carry it as the payload alias
+ * `arg.target_scope` (the intent engine copies pattern `arg.*` generically); producers that
+ * write the structural slot directly are honoured too.
+ */
+export function intentTargetScope(wire) {
+  return attrFirst(wire, 'target_scope', null) || attrFirst(wire, 'arg.target_scope', null) || 'explicit_only';
+}
+
+/** Every `target` a turn.intent wire declares (the slot is many=true). */
+export function intentTargets(wire) {
+  return attrValues(wire, 'target').map(String).filter(Boolean);
+}
+
+const ORIGIN_BY_FOCUS = 'qud_ref';
+
+/**
+ * Where a `turn.entity` referent came from. Producers may declare `origin`/`confidence` on the
+ * wire (a spell bridge that rewrites the user's token must declare origin=spell_inferred with
+ * confidence < 0.7); when they do not, the origin is derived generically: a name/surface that
+ * literally appears in the turn text is explicit, an entity that only continues an earlier turn
+ * is a bound reference, and anything else came from a rewrite of the user's token.
+ */
+export function entityOrigin(wire, text = '') {
+  const declared = attrFirst(wire, 'origin', null);
+  if (declared) return declared;
+  if (attrFirst(wire, 'from_focus') === 'true') return ORIGIN_BY_FOCUS;
+  const low = String(text ?? '').toLowerCase();
+  const name = String(attrFirst(wire, 'name', '') || '').toLowerCase();
+  const surface = String(attrFirst(wire, 'surface', '') || '').toLowerCase();
+  if (!low) return 'explicit';
+  if (name && low.includes(name)) return 'explicit';
+  if (surface && low.includes(surface)) return 'explicit';
+  return 'spell_inferred';
+}
+
+/** The confidence of a `turn.entity` referent: declared, else 1.0 explicit / 0.4 rewritten. */
+export function entityConfidence(wire, text = '') {
+  const declared = attrFirst(wire, 'confidence', null);
+  if (declared !== null && declared !== undefined && declared !== '') {
+    const n = Number(declared);
+    if (Number.isFinite(n)) return n;
+  }
+  return entityOrigin(wire, text) === 'explicit' ? 1 : 0.4;
+}
 
 /**
  * Extract symbolic feature map from the current Blackboard circuit for Decision-Table matching.
  * Reads lex.cue, turn.*, plan.*, and solve.* wires cleanly with zero regexes.
  */
-export function extractFeatures(circuit, session = {}) {
+export function extractFeatures(circuit, session = {}, { text = '' } = {}) {
   const clauses = circuit.byType('syntax.clause');
   const lexCues = circuit.byType('lex.cue');
   const questions = circuit.byType('turn.question');
@@ -39,6 +85,28 @@ export function extractFeatures(circuit, session = {}) {
 
   const memoryLikes = (session.memory?.likes || []).length;
 
+  // The generic intent layer: every strategy can match on the standardized turn.intent wires
+  // (f.intent=<kind>) and on the preference payloads they carry (f.intent_pref_<key>=<value>).
+  const intents = circuit.byType('turn.intent');
+  const intentKinds = [...new Set(intents.map((w) => attrFirst(w, 'kind')).filter(Boolean))];
+  const intentPrefFeatures = {};
+  for (const ti of intents) {
+    if (attrFirst(ti, 'kind') !== 'state_pref') continue;
+    const key = attrFirst(ti, 'arg.pref');
+    const val = attrFirst(ti, 'arg.val');
+    if (!key) continue;
+    intentPrefFeatures[`intent_pref_${key.replaceAll('.', '_').replaceAll('-', '_')}`] = val;
+  }
+  const hasNegation = clauses.some((c) => attrValues(c, 'negation').length > 0);
+
+  // Referent provenance & scope (see entityOrigin/intentTargetScope above). `short_turn` is the
+  // generic "this is a fragment" signal the intent patterns use for bare challenge words
+  // ("Really?") that must not claim a longer factual question.
+  const origins = [...new Set(entities.map((e) => entityOrigin(e, text)))];
+  const confidences = entities.map((e) => entityConfidence(e, text));
+  const scopes = [...new Set(intents.map((w) => intentTargetScope(w)))];
+  const turnWords = String(text ?? '').trim().split(/\s+/).filter(Boolean).length;
+
   return {
     bound: attrFirst(metaState, 'bound', 'false'),
     assimilated: attrFirst(metaState, 'assimilated', 'false'),
@@ -60,5 +128,14 @@ export function extractFeatures(circuit, session = {}) {
     has_serendipity: hasSerendipity ? 'true' : 'false',
     has_memory_likes: memoryLikes > 0 ? 'true' : 'false',
     checked_memory_bridge: checkedMemoryBridge ? 'true' : 'false',
+    intent: intentKinds.length ? intentKinds : ['none'],
+    has_negation: hasNegation ? 'true' : 'false',
+    target_scope: scopes.length ? scopes : ['explicit_only'],
+    entity_origin: origins.length ? origins : ['none'],
+    min_entity_confidence: confidences.length ? Math.min(...confidences) : 1,
+    has_spell_inferred: origins.includes('spell_inferred') ? 'true' : 'false',
+    turn_words: turnWords,
+    short_turn: turnWords > 0 && turnWords <= 5 ? 'true' : 'false',
+    ...intentPrefFeatures,
   };
 }

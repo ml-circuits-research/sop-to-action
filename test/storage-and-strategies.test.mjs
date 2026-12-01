@@ -74,7 +74,7 @@ test('SQLiteStore auto-resyncs cleanly when a primary .sop file changes or is de
   writeFileSync(sopFile, '@c1 k.culture.item name=SampleItem domain=history lead_fact="Initial summary." year="1900"\n', 'utf8');
 
   try {
-    const s1 = new SQLiteStore({ dbPath, knowledgeDir: kDir, cultureDir, practicalDir });
+    const s1 = new SQLiteStore({ dbPath, knowledgeDir: kDir, cultureDir, practicalDir, domainsRoot: tmp });
     const st1 = s1.open();
     assert.equal(st1.filesSynced, 1);
     const r1 = st1.revision;
@@ -82,7 +82,7 @@ test('SQLiteStore auto-resyncs cleanly when a primary .sop file changes or is de
 
     // Update .sop content cleanly -> must detect SHA/size change and bump revision
     writeFileSync(sopFile, '@c1 k.culture.item name=SampleItem domain=history lead_fact="Updated general culture summary with causal note." year="1901"\n', 'utf8');
-    const s2 = new SQLiteStore({ dbPath, knowledgeDir: kDir, cultureDir, practicalDir });
+    const s2 = new SQLiteStore({ dbPath, knowledgeDir: kDir, cultureDir, practicalDir, domainsRoot: tmp });
     const st2 = s2.open();
     assert.equal(st2.filesSynced, 1);
     assert.ok(st2.revision > r1);

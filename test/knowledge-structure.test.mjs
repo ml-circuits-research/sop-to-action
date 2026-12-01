@@ -7,13 +7,13 @@ import { fileURLToPath } from 'node:url';
 import { SchemaValidator } from '../src/core/schema-validator.mjs';
 import { parseSop } from '../src/core/sop.mjs';
 import { discoverWorldPrefixes } from '../src/knowledge/catalog.mjs';
-import { DEFAULT_DOMAINS_ROOT, discoverDomains } from '../src/storage/sop-discovery.mjs';
+import { DEFAULT_DOMAINS_ROOT, discoverDomains, discoverSopSources } from '../src/storage/sop-discovery.mjs';
 import { DEFAULT_PREFS_DIR, PreferenceStore } from '../src/knowledge/preferences.mjs';
 
 const p = (rel) => fileURLToPath(new URL(`../${rel}`, import.meta.url));
 
 const STRATEGY_RULE_FILES = {
-  'decision-table': ['tables.sop', 30],
+  'decision-table': ['tables.sop', 33],
   'beam-kernel': ['refinements.sop', 18],
   'horn-regression': ['rules.sop', 8],
   'guided-synthesis': ['rules.sop', 0],
@@ -34,6 +34,10 @@ test('PreferenceStore loads knowledge/preferences/style.sop with typed getters',
     'avoid_dry_lists',
     'max_sentences',
     'min_rich_findings',
+    'pref.acknowledgments',
+    'pref.clarifications',
+    'pref.digressions',
+    'pref.repeat',
     'prefer_contrasts',
     'prefer_memory_bridges',
     'tone',
@@ -84,6 +88,18 @@ test('discoverDomains finds culture, practical, and any fixture domain dropped u
     }
     writeFileSync(join(fixtureRoot, 'not-a-domain.sop'), '@w2 k.fact.dummy name=file\n');
     assert.deepEqual(discoverDomains(fixtureRoot), ['logistics', 'weather']);
+
+    // local domains are walked recursively: nested source/category folders are shard namespaces
+    mkdirSync(join(fixtureRoot, 'weather', 'sample-source', 'sample-category'), { recursive: true });
+    writeFileSync(join(fixtureRoot, 'weather', 'sample-source', 'sample-category', '0001.sop'), '@w3 k.fact.dummy name=nested\n');
+    mkdirSync(join(fixtureRoot, 'weather', '.hidden'), { recursive: true });
+    writeFileSync(join(fixtureRoot, 'weather', '.hidden', 'skip.sop'), '@w4 k.fact.dummy name=hidden\n');
+    const discovered = discoverSopSources({ domainsRoot: fixtureRoot, knowledgeDir: join(fixtureRoot, 'no-skw-worlds') });
+    const weather = discovered.filter((f) => f.relPath.startsWith('weather/')).map((f) => [f.relPath, f.shardId]);
+    assert.deepEqual(weather, [
+      ['weather/notes.sop', 'weather/notes'],
+      ['weather/sample-source/sample-category/0001.sop', 'weather/sample-source/sample-category/0001'],
+    ]);
   } finally {
     rmSync(fixtureRoot, { recursive: true, force: true });
   }

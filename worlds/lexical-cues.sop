@@ -14,7 +14,7 @@
 @s2a.w.ask_tips core.word text=tips text=advice text="ways to" text="best way" text=habits means=s2a.intent.ask_tips core.source="s2a-local 1"
 @s2a.w.elaborate core.word text="tell me more" text=elaborate text="go on" text="more details" text="explain further" means=s2a.intent.elaborate core.source="s2a-local 1"
 @s2a.w.self_bot core.word text="who are you" text="what are you" text="what can you do" means=s2a.intent.self_bot core.source="s2a-local 1"
-@s2a.w.self_user core.word text="who am i" text="what is my name" text="do you know my name" means=s2a.intent.self_user core.source="s2a-local 1"
+@s2a.w.self_user core.word text="who am i" text="what is my name" text="do you know my name" text="know my name" means=s2a.intent.self_user core.source="s2a-local 1"
 @s2a.w.thanks core.word text=thanks text="thank you" means=s2a.intent.thanks core.source="s2a-local 1"
 @s2a.w.what core.word text="what is" text="what are" text="who is" text="who was" text="tell me about" means=s2a.intent.ask_def core.source="s2a-local 1"
 @s2a.w.tell core.word text=tell text=describe text=explain means=s2a.intent.imperative_def core.source="s2a-local 1"
@@ -24,6 +24,41 @@
 # Binds to lex.cue kind=intent value=final_answer through the generic core.word path;
 # chat.reply then answers token-first with no flavor sentences and no follow-up question.
 @s2a.w.final_answer core.word text="answer with a single word" text="answer with one word" text="answer with just the number" text="just the number" text="only the number" text="yes or no" text="a single word" text="one word" means=s2a.intent.final_answer core.source="s2a-local 1"
+
+# --- Generic intent-layer cues (consumed by interpret.intent via knowledge/rules/intent/patterns.sop) ---
+# Each `means=s2a.intent.<value>` binds to a lex.cue wire whose `value` is the token the intent
+# patterns refer to in their `when.cue=` conditions. Cue phrases are data, never JS strings.
+@s2a.w.pref_brevity core.word text="keep it short" text="keep your answers short" text="keep your answer short" text="keep answers short" text="be brief" text="shorter answers" text="answer briefly" text="be concise" text="keep it concise" text="brief answers" text="keep it brief" text="short answers" means=s2a.intent.pref_brevity core.source="s2a-local 1"
+@s2a.w.pref_detail core.word text="more detail" text="more details" text="more detailed" text="in more detail" text="longer answers" text="more depth" text="answer in more detail" means=s2a.intent.pref_detail core.source="s2a-local 1"
+@s2a.w.pref_no_followups core.word text="no more questions" text="stop asking" text="stop asking questions" text="no follow up questions" text="no follow-up questions" text="no questions" text="dont ask questions" text="do not ask questions" means=s2a.intent.pref_no_followups core.source="s2a-local 1"
+@s2a.w.pref_from_now core.word text="from now on" text="from now onwards" text="going forward" means=s2a.intent.pref_from_now core.source="s2a-local 1"
+@s2a.w.rule_marker core.word text="remember that" text="rule:" text="rule" text="whenever" text="as a rule" text="note that" text="if" means=s2a.intent.rule_marker core.source="s2a-local 1"
+@s2a.w.knowledge_add core.word text="did you know" text="my name is" text="i live in" text="i am from" text="my sister" text="my brother" text="my mother" text="my father" text="my friend" text="my wife" text="my husband" text="i work at" means=s2a.intent.knowledge_add core.source="s2a-local 1"
+@s2a.w.correction core.word text="i meant" text="no i meant" text="i mean" text="actually i meant" text="correction" text="not the" text="i was wrong" text="let me correct" text="sorry i meant" text="thats not what i meant" means=s2a.intent.correction core.source="s2a-local 1"
+@s2a.w.instruct_sentence core.word text="in one sentence" text="in a sentence" text="one sentence" text="single sentence" means=s2a.intent.instruct_sentence core.source="s2a-local 1"
+@s2a.w.instruct_list core.word text="as a list" text="in a list" text="as bullets" text="as bullet points" text="list them" means=s2a.intent.instruct_list core.source="s2a-local 1"
+@s2a.w.greet2 core.word text="good morning" text="good afternoon" text="good evening" text=hiya means=s2a.intent.greet core.source="s2a-local 1"
+
+# --- Social acts: praise, thanks, critique ------------------------------------------------------
+# These were a hardcoded JS word set before (the 2026-12-01 analysis, D4/D12); the phrases live
+# here as data and knowledge/rules/intent/patterns.sop turns them into social intents.
+@s2a.w.praise core.word text="good bot" text="well done" text="nice job" text="great job" text="good job" text="you are good" text="you're good" text="you are great" text="you're great" text="you are clever" text="you're clever" text="you are smart" text="you're smart" text="not that stupid" text="impressive" text="you are helpful" text="you're helpful" text="you are useful" text="you're useful" text="you are amazing" text="you're amazing" text="i like you" means=s2a.intent.social_praise core.source="s2a-local 1"
+@s2a.w.critique core.word text=stupid text=dumb text=useless text="not useful" text=unhelpful text="not helpful" text=broken text=nonsense text=terrible text=awful text="not that useful" text=usefull text=answear means=s2a.intent.social_critique core.source="s2a-local 1"
+# "thanks" already has its own cue above (s2a.intent.thanks) — the intent layer reuses it.
+@s2a.w.thanks_more core.word text="thanks a lot" text="thank you so much" text="many thanks" text="much appreciated" means=s2a.intent.thanks core.source="s2a-local 1"
+
+# --- Epistemic follow-ups: the user questions the previous assertion ---------------------------
+# Bare challenge words only count on a short turn ("Really?"); the unambiguous phrases work
+# anywhere. knowledge/rules/intent/patterns.sop carries that distinction as conditions.
+@s2a.w.epistemic core.word text=really text=seriously text="for real" text="no way" means=s2a.intent.epistemic_check core.source="s2a-local 1"
+@s2a.w.epistemic_phrase core.word text="are you sure" text="you sure" text="is that so" text="are you certain" text="are you serious" text="is that true" text="you are sure" means=s2a.intent.epistemic_phrase core.source="s2a-local 1"
+
+# --- Meta-instructions the system cannot execute (route to an honest decline) -------------------
+@s2a.w.instruct_transform core.word text="after each word" text="after every word" text="after each line" text="say pi after" text=backwards text="in reverse" text="letter by letter" text="one letter at a time" text="in pig latin" text="in rhyme" means=s2a.intent.instruct_transform core.source="s2a-local 1"
+# Session commands.
+@s2a.w.command_save core.word text="save your history" text="save history" text="save the history" text="save this chat" text="save our chat" text="save your memory" text="remember this conversation" means=s2a.intent.command_save core.source="s2a-local 1"
+@s2a.w.command_reset core.word text="forget everything" text="reset the conversation" text="clear your memory" text="start over" means=s2a.intent.command_reset core.source="s2a-local 1"
+
 
 # --- Self-disclosure claims & pronominal roles ---
 @s2a.w.like core.word text=love text=like text=enjoy text=prefer means=s2a.claim.user_like core.source="s2a-local 1"

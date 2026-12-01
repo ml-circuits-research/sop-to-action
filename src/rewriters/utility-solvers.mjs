@@ -386,6 +386,15 @@ export function opUtilitySolve({ circuit, ctx, wave }) {
   const qKind = attrFirst(q, 'kind', 'open_remark');
   const qAttr = attrFirst(q, 'attr', '');
 
+  // A purely social, session-command or epistemic turn carries no knowledge question: the salience
+  // policy's `allow_retrieval=false` rules mean NO retrieval layer may answer it, so the utility
+  // layer stands down too (it is the first solver most strategies call, before the shared
+  // grounding path gets a chance). Data, not a phrase list: when_intent/unless_intent rules.
+  const intentKinds = [...new Set(circuit.byType('turn.intent').map((w) => attrFirst(w, 'kind')).filter(Boolean))];
+  if (catalog?.salience?.allowsRetrieval && !catalog.salience.allowsRetrieval(intentKinds)) {
+    return { summary: 'retrieval skipped for a non-knowledge turn' };
+  }
+
   // 0. Symbolic Logic, Syllogisms, Transitive Ordering, Propositional Fallacies & Riddles
   const logicAns = trySolveLogicAndPuzzles(text, session);
   if (logicAns) {

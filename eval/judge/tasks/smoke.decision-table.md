@@ -1,6 +1,6 @@
 # Judge task — case "smoke" · strategy "decision-table" · nlu "spacy"
 
-Run: 2026-12-01T09:19:02.001Z | seed 101
+Run: 2026-12-01T10:01:40.840Z | seed 101
 
 You are an LLM judge for the sop-to-action symbolic chat system. Read the transcript below and score the assistant on two 1-10 scales:
 

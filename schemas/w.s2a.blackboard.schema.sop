@@ -14,6 +14,14 @@
 @lex.cue.means core.slot of=lex.cue key=means kind=atom kind=string
 @lex.cue.clause core.slot of=lex.cue key=clause kind=ref
 
+# `turn.entity` provenance: `origin` says where the referent came from (closed vocabulary) and
+# `confidence` carries the producer's own certainty. Producers that rewrite the user's tokens
+# (e.g. the spell bridge correcting "clishee") must declare origin=spell_inferred with a
+# confidence below 0.7; the discourse constraints then treat such an entity as unresolved
+# unless it is corroborated, and the turn falls to the clarification move instead of answering
+# about a previous turn's topic. Readers that must cope with older wires use
+# `entityOrigin()`/`entityConfidence()` (src/features/extract.mjs), which derive the same
+# information from the turn text when the slots are absent.
 @turn.entity core.type of=turn.entity closed=true
 @turn.entity.name core.slot of=turn.entity key=name required=true present=true kind=atom kind=string
 @turn.entity.surface core.slot of=turn.entity key=surface kind=string
@@ -21,6 +29,8 @@
 @turn.entity.from_focus core.slot of=turn.entity key=from_focus kind=boolean
 @turn.entity.proper_unknown core.slot of=turn.entity key=proper_unknown kind=boolean
 @turn.entity.role core.slot of=turn.entity key=role kind=atom
+@turn.entity.origin core.slot of=turn.entity key=origin kind=atom enum=explicit enum=anaphor enum=qud_ref enum=spell_inferred default=explicit
+@turn.entity.confidence core.slot of=turn.entity key=confidence kind=number min=0 max=1 default=1
 
 @turn.claim core.type of=turn.claim closed=true
 @turn.claim.kind core.slot of=turn.claim key=kind required=true present=true enum=user_name enum=user_like

@@ -8,11 +8,19 @@
 # ==============================================================================
 # PHASE 1: BIND & INTERPRET (syntax + core.word -> lex.cue, turn.claim, turn.question)
 # ==============================================================================
-@g.bind dt.group name=g_bind phase=bind policy=first_match priority=105 f.bound=false
+# The generic intent layer runs as the bind phase's post-op (op.decl: interpret.intent): once the
+# lex.cue wires exist, knowledge/rules/intent/patterns.sop is matched generically and the
+# standardized turn.intent wires are on the circuit BEFORE any planning rule sees them.
+@g.bind dt.group name=g_bind phase=bind policy=first_match priority=105 f.bound=false post_op=interpret.intent
 @r.bind.run dt.rule group=g_bind name=bind_syntax_and_lexicon priority=105 f.bound=false op=lex.bind op=memory.recall_context
 
 @g.interpret dt.group name=g_interpret phase=interpret policy=all_matches priority=100 f.bound=true f.assimilated=false post_op=interpret.mark_assimilated
 @r.int.claims dt.rule group=g_interpret name=interpret_claims priority=95 f.has_self_cue=true op=interpret.emit_claims
+# INTENT-CONDITIONED (generic intent layer): a knowledge-add intent clarifies what the clean
+# feature rule only approximates — a turn that adds a fact about the user ("my sister …",
+# "did you know …") routes to the same claim extraction path. `not.has_self_cue` keeps exactly one
+# of the two rules firing per turn.
+@r.int.knowledge dt.rule group=g_interpret name=interpret_add_knowledge priority=94 f.intent=add_knowledge not.has_self_cue=true op=interpret.emit_claims
 @r.int.summarize dt.rule group=g_interpret name=interpret_summarize priority=92 f.lex_intent=summarize op=interpret.emit_question arg.kind=summarize arg.attr=dialogue
 @r.int.compose dt.rule group=g_interpret name=interpret_compose priority=92 f.lex_intent=compose op=interpret.emit_question arg.kind=compose arg.attr=reflection
 @r.int.whatif dt.rule group=g_interpret name=interpret_whatif priority=91 f.lex_intent=what_if op=interpret.emit_question arg.kind=what_if
@@ -25,6 +33,10 @@
 
 # Memory capture whenever the user shares personal info, likes, or claims
 @r.plan.remember dt.rule group=g_plan name=plan_remember_user priority=95 f.has_user_claim=true op=plan.emit_step arg.cap=memory.consolidate arg.order=1
+
+# Epistemic follow-up ("really?", "are you sure?") -> confirm the previous grounded finding BEFORE
+# any retrieval runs, so the turn never turns into a fresh (and unrelated) fact.
+@r.plan.confirm_last dt.rule group=g_plan name=plan_confirm_last priority=96 f.intent=epistemic_check op=plan.emit_step arg.cap=memory.confirm_last arg.order=1
 
 # Utility, Logic, Syllogism & Practical solver (priority=94 so exact logic/math/puzzles run before generic lookup)
 @r.plan.utility dt.rule group=g_plan name=plan_utility_solve priority=94 f.q_kind=* op=plan.emit_step arg.cap=utility.solve arg.order=1
@@ -49,6 +61,12 @@
 
 # Direct relational / attribute / constraint queries ("who borders Romania, which landlocked?")
 @r.plan.query dt.rule group=g_plan name=plan_query_solve priority=82 f.q_kind=ask_prop f.q_kind=ask_def f.q_kind=ask_count f.q_kind=ask_constraint op=plan.emit_step arg.cap=query.solve arg.order=3
+
+# Definition-first routing (salience.rule kind=prefer): for a definition question whose head word
+# never became a turn.entity ("what is a moon?"), the grounded definition answers and a dataset
+# answer retrieved for the same turn is demoted. Runs AFTER the attribute lookup (order=4) so a
+# real attribute answer ("what is the capital of Romania?" -> Bucharest) always wins.
+@r.plan.definition dt.rule group=g_plan name=plan_definition_first priority=81 f.q_kind=ask_def f.q_kind=ask_prop op=plan.emit_step arg.cap=solve.definition arg.order=4
 
 # Wildcard fallback: open-ended casual remarks, greetings without narrow query, undecided intent
 @r.plan.open dt.rule group=g_plan name=plan_open_serendipity priority=60 f.q_kind=none f.q_kind=open_remark f.q_kind=greet f.clause_form=* op=plan.emit_step arg.cap=explore.serendipity arg.order=2 op=plan.emit_step arg.cap=solve.open_chat arg.order=3

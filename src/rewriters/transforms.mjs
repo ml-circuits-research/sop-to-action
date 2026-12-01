@@ -1,4 +1,14 @@
-import { attrFirst, attrValues } from '../core/sop.mjs';
+import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { SchemaValidator } from '../core/schema-validator.mjs';
+import { attrFirst, attrValues, parseSop } from '../core/sop.mjs';
+import {
+  entityConfidence,
+  entityOrigin,
+  intentTargetScope,
+  intentTargets,
+} from '../features/extract.mjs';
+import { STOP_WORDS } from '../knowledge/lemmatize.mjs';
 import { splitSentencesClean } from '../nlu/reader.mjs';
 import { lowerLeadUnlessProper } from '../realize/realizer.mjs';
 
@@ -6,6 +16,138 @@ import { lowerLeadUnlessProper } from '../realize/realizer.mjs';
  * Symbolic summarization (compression), logical micro-composition (expansion),
  * and the common chat tool (opChatReply) over Blackboard findings + session memory.
  */
+
+export const DISCOURSE_CONSTRAINTS_FILE = fileURLToPath(
+  new URL('../../knowledge/rules/discourse/constraints.sop', import.meta.url),
+);
+const DISCOURSE_SCHEMA_FILE = fileURLToPath(
+  new URL('../../schemas/w.s2a.discourse.schema.sop', import.meta.url),
+);
+
+/**
+ * Parse the shared discourse policy (knowledge/rules/discourse/constraints.sop) into plain
+ * descriptors, schema-validated against schemas/w.s2a.discourse.schema.sop so a typo in the data
+ * fails loudly instead of silently disabling a rule. Cached per file path: the policy is static.
+ */
+const discourseCache = new Map();
+
+export function loadDiscourseConstraints({ filePath = DISCOURSE_CONSTRAINTS_FILE, schemaFiles = null } = {}) {
+  if (discourseCache.has(filePath)) return discourseCache.get(filePath);
+  let rules = [];
+  if (existsSync(filePath)) {
+    const wires = parseSop(readFileSync(filePath, 'utf8')).filter((w) => w.type === 'discourse.constraint');
+    const schemas = schemaFiles || (existsSync(DISCOURSE_SCHEMA_FILE) ? [DISCOURSE_SCHEMA_FILE] : []);
+    if (schemas.length && wires.length) {
+      const check = new SchemaValidator(schemas).validate(wires);
+      if (!check.ok) {
+        throw new Error(`Invalid discourse.constraint data in ${filePath}: ${JSON.stringify(check.violations.slice(0, 5))}`);
+      }
+    }
+    rules = wires.map((w) => ({
+      id: w.id,
+      name: attrFirst(w, 'name', ''),
+      action: attrFirst(w, 'action', 'deny'),
+      scope: attrFirst(w, 'scope', 'finding'),
+      matchBy: attrFirst(w, 'match_by', null),
+      window: attrFirst(w, 'window') !== undefined ? Number(attrFirst(w, 'window', 0)) : null,
+      threshold: attrFirst(w, 'threshold') !== undefined ? Number(attrFirst(w, 'threshold')) : null,
+      onHit: attrFirst(w, 'on_hit', 'drop'),
+      unless: attrValues(w, 'unless').map(String),
+      whenIntent: attrValues(w, 'when_intent').map(String),
+      unlessIntent: attrValues(w, 'unless_intent').map(String),
+      whenIntentArg: attrValues(w, 'when_intent_arg').map(String),
+      allowKind: attrValues(w, 'allow_kind').map(String),
+      whenEmpty: attrFirst(w, 'when_empty') === 'true',
+      emitMove: attrFirst(w, 'emit_move', null),
+      emitKind: attrFirst(w, 'emit_kind', null),
+      priority: Number(attrFirst(w, 'priority', 50)),
+    }));
+  }
+  const policy = rules.sort((a, b) => b.priority - a.priority);
+  discourseCache.set(filePath, policy);
+  return policy;
+}
+
+/** The intent kinds a circuit's `turn.intent` wires declare, plus the wires themselves. */
+export function turnIntents(circuit) {
+  const wires = circuit.byType('turn.intent');
+  return { wires, kinds: [...new Set(wires.map((w) => attrFirst(w, 'kind')).filter(Boolean))] };
+}
+
+function intentArgHolds(wires, spec) {
+  const eq = String(spec).indexOf('=');
+  if (eq <= 0) return false;
+  const key = String(spec).slice(0, eq);
+  const val = String(spec).slice(eq + 1);
+  return wires.some((w) => attrValues(w, key).map(String).includes(val));
+}
+
+/**
+ * Does a policy clause apply to this turn? `when_intent`/`unless_intent` gate on the intent kinds,
+ * `when_intent_arg` on a payload of one of those intents, and `unless` on the turn's exemptions
+ * (final_answer, reask_reformat, …).
+ */
+export function constraintApplies(rule, { intents, exemptions = new Set() }) {
+  const kinds = new Set(intents.kinds);
+  if (rule.whenIntent.length && !rule.whenIntent.some((k) => kinds.has(k))) return false;
+  if (rule.unlessIntent.some((k) => kinds.has(k))) return false;
+  if (rule.whenIntentArg.length && !rule.whenIntentArg.some((spec) => intentArgHolds(intents.wires, spec))) return false;
+  if (rule.unless.some((ex) => exemptions.has(ex))) return false;
+  return true;
+}
+
+/** Session-wide record of what a turn delivered (see commitTurnToSession). */
+function deliveredLog(session) {
+  if (Array.isArray(session?.deliveredLog) && session.deliveredLog.length) return session.deliveredLog;
+  const sentences = session?.deliveredSentences || [];
+  return sentences.length ? [{ turn: 0, sentences, patterns: [], sources: [] }] : [];
+}
+
+/** Clause texts delivered within `window` turns (window 0 = the whole session). */
+function recentClauses(session, window = 0) {
+  const log = deliveredLog(session);
+  const newest = log.reduce((acc, e) => Math.max(acc, Number(e.turn) || 0), 0);
+  const from = window > 0 ? newest - window + 1 : 0;
+  const out = [];
+  for (const entry of log) {
+    if (window > 0 && (Number(entry.turn) || 0) < from) continue;
+    for (const s of entry.sentences || []) out.push(String(s));
+  }
+  return out;
+}
+
+/** discourse.pattern ids used within the last `window` turns (0 = the whole session). */
+export function recentPatternIds(session, window = 6) {
+  const log = deliveredLog(session);
+  const newest = log.reduce((acc, e) => Math.max(acc, Number(e.turn) || 0), 0);
+  const out = new Set();
+  for (const entry of log) {
+    if (window > 0 && (Number(entry.turn) || 0) < newest - window + 1) continue;
+    for (const p of entry.patterns || []) out.add(String(p));
+  }
+  return out;
+}
+
+function tokensOf(text) {
+  return new Set(String(text ?? '')
+    .toLowerCase()
+    .split(/\s+/)
+    .map((t) => t.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ''))
+    .filter(Boolean));
+}
+
+function jaccard(a, b) {
+  if (!a.size || !b.size) return 0;
+  let shared = 0;
+  for (const t of a) if (b.has(t)) shared += 1;
+  return shared / (a.size + b.size - shared);
+}
+
+/** Normalized clause text used for the clause_hash comparison. */
+function clauseKey(sentence) {
+  const s = String(sentence ?? '').trim().toLowerCase();
+  return s.endsWith('.') || s.endsWith('!') || s.endsWith('?') ? s.slice(0, -1).trim() : s;
+}
 
 /**
  * Finding kinds consumed by their own dedicated discourse move. Everything else with a
@@ -53,12 +195,283 @@ function findingText(f) {
   return String(attrFirst(f, 'text', '')).trim();
 }
 
+/** Findings whose answer is exact utility output (arithmetic, units) — never off-topic. */
+function isUtilityFinding(f) {
+  const shard = attrFirst(f, 'source_shard', '');
+  return shard.startsWith('utility:') || shard === 'session.self' || shard === 'session.meta';
+}
+
+/**
+ * The allowed target set T_turn of the turn, derived generically (see
+ * schemas/w.s2a.intent.schema.sop): the intent-declared targets, the turn's resolvable entities,
+ * prior focus only where an intent asks to continue it, and assistant/user for meta turns (plus
+ * the last grounded turn's entity, so an epistemic confirmation can name the claim it confirms).
+ * A referent produced by a token rewrite (spell_inferred) is only usable above the policy's
+ * confidence floor.
+ */
+export function turnTargets({ circuit, session = {}, text = '', catalog = null }) {
+  const intents = turnIntents(circuit);
+  const minConf = catalog?.salience?.minEntityConfidence ? catalog.salience.minEntityConfidence() : 0.7;
+  const targets = [];
+  const scopes = new Set();
+
+  const lastGroundedEntities = () => {
+    const history = (session.history || []).filter((h) => h.userText !== text);
+    for (let i = history.length - 1; i >= 0; i--) {
+      const ents = history[i].entities || [];
+      if (ents.length) return ents;
+    }
+    return [];
+  };
+
+  for (const w of intents.wires) {
+    const scope = intentTargetScope(w);
+    scopes.add(scope);
+    for (const t of intentTargets(w)) targets.push(t);
+    if (scope === 'session_focus' || scope === 'anaphor_focus') {
+      const focus = session.pinnedFocus || session.focus?.[0];
+      if (focus) targets.push(focus);
+    }
+    if (scope === 'meta_self') {
+      targets.push('assistant', 'user');
+      for (const e of lastGroundedEntities()) targets.push(e);
+    }
+  }
+
+  let resolvedEntities = 0;
+  for (const e of circuit.byType('turn.entity')) {
+    if (attrFirst(e, 'known') === 'false') continue;
+    if (entityOrigin(e, text) === 'spell_inferred' && entityConfidence(e, text) < minConf) continue;
+    const name = attrFirst(e, 'name', '');
+    if (!name) continue;
+    resolvedEntities += 1;
+    targets.push(name);
+  }
+
+  const set = new Set(targets.map((t) => String(t).trim().toLowerCase()).filter(Boolean));
+  // Nothing resolved: no intent target, no known entity and no content word that names a catalog
+  // entity. The clarify constraint is about exactly this state.
+  const nothingResolved = set.size === 0 && !textNamesKnownEntity(text, catalog);
+  return { targets: set, scopes, resolvedEntities, hasIntents: intents.wires.length > 0, intents, nothingResolved };
+}
+
+/** Does any content word of the turn name a catalog entity? (the "referent present" signal) */
+function textNamesKnownEntity(text, catalog = null) {
+  if (!catalog?.lookup) return true;
+  for (const raw of String(text ?? '').split(/\s+/)) {
+    const word = raw.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '').toLowerCase();
+    if (word.length < 4 || STOP_WORDS.has(word)) continue;
+    if (catalog.lookup(word)) return true;
+  }
+  return false;
+}
+
+/**
+ * Pre-realization finding filter: applies every `action=deny scope=finding` clause that matches
+ * the turn (social/meta intents, target coherence, already-delivered provenance or fact values)
+ * and returns the surviving finding ids. `repeat=allow` disables the anti-repeat deny rules and
+ * keeps only the `action=prefer` rotation ones.
+ */
+export function filterFindings({ circuit, constraints, turn, exemptions = new Set(), session = {}, repeatPolicy = 'vary' }) {
+  const findings = circuit.byType('solve.finding');
+  const dropped = new Map();
+  const drop = (id, rule) => { if (!dropped.has(id)) dropped.set(id, rule); };
+  const deliveredSources = new Set((session.deliveredSources || []).map(String));
+  const saidKeys = new Set((session.said || []).map((s) => `${s.entity}|${s.key}|${s.val}`));
+
+  for (const rule of constraints) {
+    if (rule.action !== 'deny' || rule.scope !== 'finding') continue;
+    if (!constraintApplies(rule, { intents: turn.intents, exemptions })) continue;
+    if (repeatPolicy === 'allow' && (rule.matchBy === 'source_wire' || rule.matchBy === 'entity_attr_val')) continue;
+
+    for (const f of findings) {
+      const kind = attrFirst(f, 'kind', '');
+      // Does the rule's own condition hold for this finding? A rule without `match_by` denies the
+      // whole scope (a social/meta turn, an unsupported instruction), so its condition is the
+      // turn-level one already checked above by constraintApplies.
+      let applies = true;
+      if (rule.matchBy === 'entity_in_targets') {
+        const entity = String(attrFirst(f, 'entity', '')).trim().toLowerCase();
+        applies = !isUtilityFinding(f) && Boolean(entity) && !turn.targets.has(entity);
+      } else if (rule.matchBy === 'nothing_resolved') {
+        applies = Boolean(turn.nothingResolved) && !isUtilityFinding(f);
+      } else if (rule.matchBy === 'source_wire') {
+        const src = String(attrFirst(f, 'source_wire', '')).trim();
+        applies = Boolean(src) && deliveredSources.has(src);
+      } else if (rule.matchBy === 'entity_attr_val') {
+        const key = `${attrFirst(f, 'entity', '')}|${attrFirst(f, 'attr', '')}|${attrFirst(f, 'val', '')}`;
+        applies = Boolean(attrFirst(f, 'attr', '')) && saidKeys.has(key);
+      }
+      if (!applies) continue;
+      if (rule.allowKind.length && rule.allowKind.includes(kind)) continue;
+      drop(f.id, rule);
+    }
+  }
+
+  const kept = new Set(findings.filter((f) => !dropped.has(f.id)).map((f) => f.id));
+  const repeatDrops = [...dropped.values()].filter((r) => r.matchBy === 'source_wire' || r.matchBy === 'entity_attr_val' || r.matchBy === 'clause_hash').length;
+  return { kept, dropped, repeatBlocked: repeatDrops > 0 && kept.size === 0 };
+}
+
+/** Render one discourse.pattern move from the data, rotating over the ids already used. */
+export function renderPolicyMove({ realizer, move, rng = null, slots = {}, conditions = [], used = new Set(), tone = null }) {
+  if (!realizer?.patterns?.has(move)) return null;
+  const entry = realizer._pickPattern(move, { rng, used, conditions, tone });
+  if (!entry) return null;
+  const text = String(realizer._fill(entry.text, slots)).trim();
+  return text ? { text, patternId: entry.id } : null;
+}
+
+/**
+ * Realize one intent-driven move (`emit_move` in the constraint data): renders the pattern from
+ * worlds/discourse-patterns.sop and publishes a `solve.finding` carrying its text, so EVERY
+ * realization path (this op or a strategy's own candidate branches) can say it.
+ */
+export function emitPolicyFinding({ circuit, wave, rule, realizer, session = {}, rng = null, tone = null, slotValues = {}, conditions = [] }) {
+  const used = recentPatternIds(session, 6);
+  const rendered = renderPolicyMove({
+    realizer,
+    move: rule.emitMove,
+    rng,
+    slots: slotValues,
+    conditions,
+    used,
+    tone,
+  });
+  if (!rendered) return null;
+  // `source_wire` carries the realized discourse.pattern id, so the pattern the session already
+  // used is recorded by commitTurnToSession and the rotation constraint sees it on the next turn.
+  // The move name (`attr`) identifies the policy clause: each clause has a unique emit_move.
+  return circuit.makeWire(circuit.nextId('sf'), 'solve.finding', {
+    kind: rule.emitKind || 'social_ack',
+    entity: 'assistant',
+    attr: rule.emitMove,
+    text: rendered.text,
+    source_shard: 'discourse:policy',
+    source_wire: `discourse:${rendered.patternId}`,
+  }, {
+    kind: 'atom',
+    entity: 'atom',
+    attr: 'atom',
+    text: 'string',
+    source_shard: 'string',
+    source_wire: 'atom',
+  });
+}
+
+/** Has this policy move already been published on the circuit (by this op or by a strategy)? */
+export function policyMoveEmitted(circuit, rule) {
+  return circuit.byType('solve.finding').some((f) => attrFirst(f, 'attr', '') === rule.emitMove
+    && attrFirst(f, 'source_shard', '') === 'discourse:policy');
+}
+
+/**
+ * The previous turn's grounded finding, used by an epistemic follow-up ("are you sure?").
+ * Returns null when the session has no grounded claim to stand behind.
+ */
+export function lastGroundedFact(session = {}, { text = '' } = {}) {
+  const history = (session.history || []).filter((h) => h.userText !== text);
+  for (let i = history.length - 1; i >= 0; i--) {
+    const facts = (history[i].facts || []).filter((f) => f.text
+      && f.sourceShard !== 'session.history'
+      && !String(f.sourceShard || '').startsWith('discourse:')
+      && !String(f.sourceShard || '').startsWith('session.confirmation'));
+    if (facts.length) return facts[0];
+  }
+  return null;
+}
+
+/** `memory.confirm_last` — confirm (or honestly deny) the previous turn's grounded finding. */
+export function opMemoryConfirmLast({ circuit, ctx, wave }) {
+  const { session = {}, realizer = null, rng = null } = ctx;
+  const fact = lastGroundedFact(session, { text: ctx.text || '' });
+  const used = recentPatternIds(session, 6);
+  const rendered = renderPolicyMove({
+    realizer,
+    move: 'epistemic_confirm',
+    rng,
+    slots: { fact: fact ? lowerLeadUnlessProper(fact.text, ctx.catalog) : '' },
+    conditions: fact ? [] : ['no_claim'],
+    used,
+    tone: ctx.prefs?.get ? ctx.prefs.get('tone', null) : null,
+  });
+  const text = rendered?.text
+    || (fact ? `Yes — ${lowerLeadUnlessProper(fact.text, ctx.catalog)}` : 'I have not stated a grounded fact you could check yet');
+  circuit.applyPatch({
+    add: [circuit.makeWire(circuit.nextId('sf'), 'solve.finding', {
+      kind: 'confirmation',
+      entity: fact?.entity || 'assistant',
+      attr: fact?.attr || 'confirmation',
+      text,
+      source_shard: 'session.confirmation',
+      source_wire: rendered?.patternId ? `discourse:${rendered.patternId}` : 'discourse:confirm',
+    }, {
+      kind: 'atom',
+      entity: 'atom',
+      attr: 'atom',
+      text: 'string',
+      source_shard: 'string',
+      source_wire: 'atom',
+    })],
+  }, { viaOp: 'memory.confirm_last', wave });
+  return { summary: fact ? `confirmed ${fact.entity || 'last claim'}` : 'no grounded claim to confirm' };
+}
+
+/**
+ * Post-realization clause guard: drops realized sentences whose clause hash or token overlap
+ * matches a clause delivered within the constraint's window. Sentences that ARE the intent's
+ * answer (an acknowledgement, a confirmation, an honest unknown) are never dropped.
+ */
+export function guardClauses({ sentences = [], constraints, session = {}, exemptions = new Set(), repeatPolicy = 'vary', protectedTexts = new Set() }) {
+  const rules = constraints.filter((r) => r.action === 'deny' && r.scope === 'move_text'
+    && constraintApplies(r, { intents: { kinds: [], wires: [] }, exemptions })
+    && !(repeatPolicy === 'allow' && (r.matchBy === 'clause_hash' || r.matchBy === 'token_jaccard')));
+
+  const dropped = [];
+  const kept = [];
+  const keptKeys = new Set();
+  for (const sentence of sentences) {
+    const key = clauseKey(sentence);
+    if (!key) continue;
+    // The same clause twice in one reply is a repetition even when the session has nothing on it
+    // (two moves realizing the same policy text): the guard covers the reply, not just history.
+    if (keptKeys.has(key)) {
+      dropped.push({ sentence, rule: { matchBy: 'clause_hash', scope: 'move_text', name: 'no_repeat_in_reply' } });
+      continue;
+    }
+    if (protectedTexts.has(key)) {
+      keptKeys.add(key);
+      kept.push(sentence);
+      continue;
+    }
+    let hit = null;
+    for (const rule of rules) {
+      const recent = recentClauses(session, rule.window ?? 0);
+      if (rule.matchBy === 'clause_hash') {
+        if (recent.some((s) => clauseKey(s) === key)) { hit = rule; break; }
+      } else if (rule.matchBy === 'token_jaccard') {
+        const tokens = tokensOf(key);
+        const threshold = rule.threshold ?? 0.82;
+        if (recent.some((s) => jaccard(tokens, tokensOf(s)) >= threshold)) { hit = rule; break; }
+      }
+    }
+    if (hit) dropped.push({ sentence, rule: hit });
+    else {
+      keptKeys.add(key);
+      kept.push(sentence);
+    }
+  }
+  return { kept, dropped, droppedCount: dropped.length };
+}
+
+
 /**
  * Plan discourse moves from the active findings on the circuit.
  * Pure: reads wires + session focus, returns move descriptors, writes nothing.
  */
-export function planDiscourseMoves({ circuit, session = {}, style, finalAnswer = false }) {
-  const findings = circuit.activeByType('solve.finding');
+export function planDiscourseMoves({ circuit, session = {}, style, finalAnswer = false, excludeIds = null, nothingResolved = false, allRepeatBlocked = false }) {
+  const excluded = excludeIds || new Set();
+  const findings = circuit.activeByType('solve.finding').filter((f) => !excluded.has(f.id));
   const question = circuit.byType('turn.question')[0];
   const qKind = attrFirst(question, 'kind', 'open_remark');
   const withText = (kinds) => findings.filter((f) => kinds.includes(attrFirst(f, 'kind')) && findingText(f));
@@ -118,9 +531,11 @@ export function planDiscourseMoves({ circuit, session = {}, style, finalAnswer =
   }
 
   // A follow-up is asked only where the intent warrants it: never after a factual answer,
-  // never on meta turns, and only when the preference allows it.
+  // never on meta turns, never on a turn whose referent never resolved (that is the clarify move's
+  // job, not a topic nudge), and only when the preference allows it.
   const focusTopic = session.focus?.[0];
-  if (style.followups && focusTopic && !META_QUESTION_KINDS.has(qKind) && !chosenPrimary.length && !unknowns.length) {
+  if (style.followups && focusTopic && !nothingResolved && !allRepeatBlocked
+    && !META_QUESTION_KINDS.has(qKind) && !chosenPrimary.length && !unknowns.length) {
     moves.push({ move: 'followup', topic: focusTopic, refIds: [] });
   }
   return moves;
@@ -208,30 +623,125 @@ export function opTransformCompose({ circuit, ctx, wave }) {
  * through the discourse.pattern data + agent.pref preferences, and writes the `reply1` wire plus
  * its provenance (`pattern=` per move, `moves=` on the reply). Turn-level session state is owned
  * by the host through `commitTurnToSession`.
+ *
+ * The declarative pipeline (knowledge/rules/discourse/constraints.sop) runs here for EVERY
+ * strategy: pre-realization finding filter (social/meta intents, target coherence, already
+ * delivered facts), intent-driven moves (acknowledgement, confirmation, decline), realization
+ * through the pattern data with rotation over the pattern ids already used, a post-realization
+ * clause guard against verbatim/near-verbatim repeats, and the fallback moves when nothing
+ * survives (already-covered, or a short clarifying question).
  */
 export function opChatReply({ circuit, ctx, wave }) {
   const { realizer, session, rng } = ctx;
   const prefs = ctx.prefs || ctx.catalog?.prefs || null;
   const style = resolveReplyStyle(prefs);
+  const repeatPolicy = String(prefString(prefs, 'pref.repeat', 'vary'));
+  const ackPolicy = String(prefString(prefs, 'pref.acknowledgments', 'warm'));
+  const clarifyPolicy = String(prefString(prefs, 'pref.clarifications', 'eager'));
+  const constraints = ctx.discoursePolicy || loadDiscourseConstraints();
+  const tone = style.tone;
 
   // Final-answer discipline arrives as data: a lex.cue bound from worlds/lexical-cues.sop.
   const finalAnswer = circuit.byType('lex.cue')
     .some((w) => attrFirst(w, 'kind') === 'intent' && attrFirst(w, 'value') === 'final_answer');
 
-  // Input mode A: the circuit already carries discourse moves — realize exactly those.
+  const intents = turnIntents(circuit);
+  const exemptions = new Set();
+  if (finalAnswer) {
+    exemptions.add('final_answer');
+    exemptions.add('reask_reformat');
+  }
+  if (intents.kinds.includes('instruct')) exemptions.add('reask_reformat');
+  if (intents.wires.some((w) => attrFirst(w, 'kind') === 'instruct' && attrFirst(w, 'arg.supported') !== 'false')) {
+    exemptions.add('supported_instruction');
+  }
+
+  const turn = turnTargets({ circuit, session, text: ctx.text || '', catalog: ctx.catalog });
+  // Turn-level exemptions the `unless=` clauses name (the data decides which one each rule wants):
+  // `no_targets` — the turn declared no referent at all, so a rule that filters by referent cannot
+  // discriminate and must stand down (a strategy that answered without writing turn.intent wires
+  // keeps its answer; the clarify fallback below covers the genuinely unresolved turn).
+  // `utility_exact` — the answer is exact utility output (arithmetic, units, a composition), which
+  // is never off-topic. `no_quota` — nothing was retrieved for this turn.
+  if (turn.targets.size === 0) exemptions.add('no_targets');
+  if (circuit.byType('solve.finding').some((f) => isUtilityFinding(f))) exemptions.add('utility_exact');
+
+  // ---- 1. Pre-realization finding filter -------------------------------------
+  const filter = filterFindings({ circuit, constraints, turn, exemptions, session, repeatPolicy });
+
+  // ---- 2. Intent-driven moves (acknowledge / confirm / decline) ---------------
+  const plannedByPolicy = [];
+  const protectedTexts = new Set();
+  for (const rule of constraints) {
+    if (rule.onHit !== 'emit_move' || !rule.emitMove) continue;
+    if (!constraintApplies(rule, { intents, exemptions })) continue;
+    if (rule.emitKind && rule.emitKind === 'social_ack' && ackPolicy === 'minimal') continue;
+    if (policyMoveEmitted(circuit, rule)) continue;
+    const fact = rule.emitMove === 'epistemic_confirm'
+      ? lastGroundedFact(session, { text: ctx.text || '' })
+      : null;
+    if (rule.emitMove === 'epistemic_confirm' && !fact
+      && circuit.byType('solve.finding').some((f) => attrFirst(f, 'kind') === 'confirmation')) continue;
+    const finding = emitPolicyFinding({
+      circuit,
+      wave,
+      rule,
+      realizer,
+      session,
+      rng,
+      tone: ackPolicy === 'concise' ? 'neutral' : tone,
+      slotValues: {
+        fact: fact ? lowerLeadUnlessProper(fact.text, ctx.catalog) : '',
+        user_name: session.userName || '',
+      },
+      conditions: rule.emitMove === 'epistemic_confirm'
+        ? (fact ? [] : ['no_claim'])
+        : (rule.emitMove === 'clarify' && session.focus?.length ? ['topic_available'] : []),
+    });
+    if (!finding) continue;
+    circuit.applyPatch({ add: [finding] }, { viaOp: 'chat.reply', wave });
+    protectedTexts.add(clauseKey(findingText(finding)));
+    plannedByPolicy.push({
+      move: rule.emitMove,
+      refIds: [finding.id],
+      patternId: attrFirst(finding, 'source_wire', '').replace('discourse:', '') || null,
+    });
+  }
+
+  // ---- 3. Discourse moves: intent-driven ones first, then the planned answer ---
   const existingMoves = circuit.activeByType('discourse.move');
   let moveWires = existingMoves;
   let planned = false;
 
   if (!moveWires.length) {
-    // Input mode B: plan the moves from the active findings + preferences.
-    const moves = planDiscourseMoves({ circuit, session, style, finalAnswer });
-    moveWires = moves.map((m, idx) => circuit.makeWire(circuit.nextId('dm'), 'discourse.move', {
+    const plannedMoves = planDiscourseMoves({
+      circuit,
+      session,
+      style,
+      finalAnswer,
+      excludeIds: new Set([...filter.dropped.keys()]),
+      nothingResolved: turn.nothingResolved,
+      allRepeatBlocked: filter.repeatBlocked,
+    });
+    const allMoves = [
+      ...plannedByPolicy.map((m) => ({ ...m, order: 0 })),
+      ...plannedMoves.map((m) => ({
+        move: m.move,
+        topic: m.topic,
+        refIds: m.refIds,
+        // Provenance flows from the finding a strategy published: a policy move already realized
+        // a discourse.pattern, so the planned move carries that id (rotation sees it next turn).
+        patternId: m.refIds.map((id) => attrFirst(circuit.get(id), 'source_wire', ''))
+          .find((sw) => String(sw).startsWith('discourse:'))?.replace('discourse:', '') || undefined,
+      })),
+    ];
+    moveWires = allMoves.map((m, idx) => circuit.makeWire(circuit.nextId('dm'), 'discourse.move', {
       order: String(idx + 1),
       move: m.move,
       topic: m.topic || undefined,
+      pattern: m.patternId || undefined,
       finding: m.refIds.map((id) => `$${id}`),
-    }, { order: 'atom', move: 'atom', topic: 'atom', finding: 'ref' }));
+    }, { order: 'atom', move: 'atom', topic: 'atom', pattern: 'atom', finding: 'ref' }));
     circuit.applyPatch({ add: moveWires }, { viaOp: 'chat.reply', wave });
     planned = true;
   }
@@ -253,8 +763,50 @@ export function opChatReply({ circuit, ctx, wave }) {
     }
   }
 
+  // ---- 4. Post-realization clause guard --------------------------------------
+  const guard = guardClauses({
+    sentences: realized.sentences,
+    constraints,
+    session,
+    exemptions,
+    repeatPolicy,
+    protectedTexts,
+  });
+
+  let replyText = guard.kept.join(' ').replace(/\s+/g, ' ').trim();
+
+  // ---- 5. Fallback moves: nothing left to say ---------------------------------
+  if (!replyText && !finalAnswer) {
+    // A turn whose referent never resolved asks a short clarifying question (the constraint data
+    // named `clarify` for exactly this state); everything else that ran dry has already been said.
+    const fallbackMove = turn.nothingResolved && clarifyPolicy !== 'minimal'
+      ? 'clarify'
+      : ((guard.droppedCount || filter.repeatBlocked) ? 'already_covered'
+        : (clarifyPolicy !== 'minimal' ? 'clarify' : null));
+    if (fallbackMove) {
+      const used = recentPatternIds(session, 6);
+      const slots = {
+        topic: session.focus?.[0] || [...turn.targets].find((t) => t !== 'assistant' && t !== 'user') || 'that',
+        raw_token: firstUnresolvedToken(ctx.text || '', ctx.catalog),
+      };
+      const conditions = (fallbackMove === 'clarify' && !turn.nothingResolved
+        && (session.focus?.length || turn.targets.size)) ? ['topic_available'] : [];
+      const rendered = renderPolicyMove({ realizer, move: fallbackMove, rng, slots, conditions, used, tone });
+      if (rendered) {
+        const wire = circuit.makeWire(circuit.nextId('dm'), 'discourse.move', {
+          order: '1',
+          move: fallbackMove,
+          pattern: rendered.patternId,
+        }, { order: 'atom', move: 'atom', pattern: 'atom' });
+        circuit.applyPatch({ add: [wire] }, { viaOp: 'chat.reply', wave });
+        moveWires = [...moveWires, wire];
+        replyText = rendered.text;
+      }
+    }
+  }
+
   const replyWire = circuit.makeWire('reply1', 'chat.reply', {
-    text: realized.text,
+    text: replyText,
     moves: moveWires.map((w) => `$${w.id}`),
   }, { text: 'string', moves: 'ref' });
   circuit.addWire(replyWire, { viaOp: 'chat.reply', wave });
@@ -262,7 +814,23 @@ export function opChatReply({ circuit, ctx, wave }) {
   const goal = circuit.byType('plan.goal')[0];
   if (goal) circuit.rewriteWire(goal.id, { status: ['ready'] }, { replace: false, wave });
 
-  return { summary: `realized ${moveWires.length} discourse moves` };
+  return {
+    summary: `realized ${moveWires.length} discourse moves (dropped ${filter.dropped.size} findings, ${guard.droppedCount} repeated clauses)`,
+  };
+}
+
+/** First content token of the turn that resolves to nothing in the catalog — the clarify anchor. */
+function firstUnresolvedToken(text, catalog = null) {
+  const words = String(text ?? '').split(/\s+/)
+    .map((w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ''))
+    .filter(Boolean);
+  for (const word of words) {
+    const low = word.toLowerCase();
+    if (STOP_WORDS.has(low) || low.length < 3) continue;
+    if (catalog && catalog.lookup && catalog.lookup(low)) continue;
+    return word;
+  }
+  return words[0] || 'that';
 }
 
 /**
@@ -321,6 +889,34 @@ export function commitTurnToSession(session, circuit, { text = '', replyText = n
   const entities = [...new Set(circuit.byType('turn.entity')
     .filter((e) => attrFirst(e, 'known') === 'true')
     .map((e) => attrFirst(e, 'name')))];
+
+  // What this turn delivered, for the declarative anti-repeat constraints: the clause texts, the
+  // discourse.pattern ids (pattern rotation) and the provenance wires (source_wire deny rule).
+  // A strategy that composes its own reply (guided-synthesis, beam-kernel, …) writes the finding
+  // text into the reply without a move↔finding ref, so a finding whose text IS one of the delivered
+  // sentences counts as delivered too — that is what makes rotation work on every strategy.
+  const deliveredTexts = new Set(turnSentences.map((s) => clauseKey(s)));
+  const wasDelivered = (f) => {
+    if (referenced.has(f.id)) return true;
+    const t = attrFirst(f, 'text', '');
+    if (!t) return false;
+    if (deliveredTexts.has(clauseKey(t))) return true;
+    return splitSentencesClean(t).some((s) => deliveredTexts.has(clauseKey(s)));
+  };
+  const deliveredFindings = circuit.byType('solve.finding').filter(wasDelivered);
+  session.deliveredLog = session.deliveredLog || [];
+  const turnIndex = session.history.length + 1;
+  const deliveredEntry = {
+    turn: turnIndex,
+    sentences: turnSentences,
+    patterns: [...new Set([
+      ...moveWires.map((m) => attrFirst(m, 'pattern', '')),
+      ...deliveredFindings.map((f) => String(attrFirst(f, 'source_wire', '')).replace('discourse:', '')),
+    ].filter((p) => p && p.startsWith('d.')))],
+    sources: [...new Set(deliveredFindings.map((f) => attrFirst(f, 'source_wire', '')).filter(Boolean))],
+  };
+  session.deliveredLog = session.deliveredLog.filter((e) => e.turn !== turnIndex).concat([deliveredEntry]).slice(-40);
+  session.deliveredSources = [...new Set([...(session.deliveredSources || []), ...deliveredEntry.sources])].slice(-200);
 
   const last = session.history[session.history.length - 1];
   if (last && last.userText === text) {
