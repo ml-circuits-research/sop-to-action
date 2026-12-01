@@ -1,0 +1,15 @@
+# Canonical sha256 of REJECTED mined candidates (eval/mining/lib/wires.mjs canonicalHash).
+# A candidate whose hash is listed here must never be re-proposed: a WIRE-SPECIFIC gate already
+# answered the question. Batch-level gate failures are deliberately NOT recorded here.
+# tools/validate-candidates.mjs reads this set during gate 1 and refuses to re-stage those wires.
+2c957bb3e93e8bfad45ecbce5e4dbe66620df23a1d8c0d1c7f5bc2e2630d2871  # dc.mined.deny.smalltalk (gate4_quality)
+e02e92a4de5acd05a423aa9e0c8c2f575ecf336e7696e2f7a6fbc1a90194f07e  # sal.mined.abstain.have_no_comment (gate4_quality)
+1c7cdc666875dfb23e83aa406bbe6e6f988a40400ca8126f35d208351d6f3fec  # sal.mined.voice.i_felt (gate4_quality)
+73a23d8a3d1da56cb6e7b5ba90b179b98557e47cfbe4d29581d5a8ef1e8f81a7  # sal.mined.voice.i_hope (gate4_quality)
+2b334d831450baa25073ca28cefd299b21a5009a186e03ad1cae7db502668c8d  # sal.mined.voice.i_hope_you (gate4_quality)
+8f4dca487c2a489a5f37a6120efe497283715fa986e45ae40d55cb16cc4edcdf  # sal.mined.voice.i_never (gate4_quality)
+0a32e00b1a2b42204a064b1569e69c1006726437af8855559eb87b05c0e6c971  # sal.mined.voice.i_would_recommend (gate4_quality)
+c4ed043d103f0971b127c6fba492f714f6da6802d8903a25ce4dee299a623998  # sal.mined.voice.in_summary (gate4_quality)
+5e0692fd1b4d8e9914c5efee6ec45c61ffddad8373bd5d457ef136c6798b0420  # sal.mined.voice.in_your_body (gate4_quality)
+f755e444002c9deda6de4e0c49362e27fb9734bcc196941b3e6a2a57a92c6076  # sal.mined.voice.when_considering (gate4_quality)
+043b9106d6997a44eeeefdb0e6dc81b99807b00fb82d651655cb66b089c15ccc  # sal.mined.gate.ask_prop (gate4_quality)

@@ -1,0 +1,5 @@
+# Mined candidate wires — run m5-loop-1 (staged, NOT active).
+# 1 candidate(s) in this file; provenance in manifest.sop; decision in decision.md after validation.
+# Each wire is a candidate for knowledge/rules/<family>/mined.sop — it becomes live only if
+# tools/validate-candidates.mjs passes it through all six gates.
+@sal.mined.gate.ask_prop salience.rule name=mined_gate_ask_prop kind=gate q_kind=ask_prop min_matched_content_tokens=3 on_violation=drop priority=86

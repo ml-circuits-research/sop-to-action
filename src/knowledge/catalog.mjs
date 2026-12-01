@@ -43,14 +43,16 @@ export class SaliencePolicy {
     this.rules = [...rules].sort((a, b) => b.priority - a.priority);
   }
 
-  static load({ filePath = DEFAULT_SALIENCE_FILE, schemaFiles = null } = {}) {
-    if (!existsSync(filePath)) return new SaliencePolicy();
-    const wires = parseSop(readFileSync(filePath, 'utf8')).filter((w) => w.type === 'salience.rule');
+  static load({ filePath = DEFAULT_SALIENCE_FILE, extraFiles = [], schemaFiles = null } = {}) {
+    const files = [filePath, ...extraFiles].filter((f) => existsSync(f));
+    if (!files.length) return new SaliencePolicy();
+    const wires = files
+      .flatMap((f) => parseSop(readFileSync(f, 'utf8')).filter((w) => w.type === 'salience.rule'));
     const schemas = schemaFiles || (existsSync(DEFAULT_SALIENCE_SCHEMA) ? [DEFAULT_SALIENCE_SCHEMA] : []);
     if (schemas.length && wires.length) {
       const check = new SchemaValidator(schemas).validate(wires);
       if (!check.ok) {
-        throw new Error(`Invalid salience.rule data in ${filePath}: ${JSON.stringify(check.violations.slice(0, 5))}`);
+        throw new Error(`Invalid salience.rule data in ${files.join(', ')}: ${JSON.stringify(check.violations.slice(0, 5))}`);
       }
     }
     return new SaliencePolicy({
@@ -312,6 +314,7 @@ export class KnowledgeCatalog {
     domainsRoot = process.env.SOP_DOMAINS_ROOT || DEFAULT_DOMAINS_ROOT,
     localWorlds = [],
     salienceFile = DEFAULT_SALIENCE_FILE,
+    extraSalienceFiles = [],
   } = {}) {
     this.knowledgeDir = resolve(knowledgeDir);
     this.cultureDir = resolve(cultureDir);
@@ -358,7 +361,7 @@ export class KnowledgeCatalog {
     this.vsa = null;
     this.prefs = new PreferenceStore({ dir: prefsDir });
     this.agentPrefs = this.prefs.all();
-    this.salience = SaliencePolicy.load({ filePath: salienceFile });
+    this.salience = SaliencePolicy.load({ filePath: salienceFile, extraFiles: extraSalienceFiles });
     this.customBridges = [];
     this.topicSeeds = [];
     this.bridgeAssocs = [];
