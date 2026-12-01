@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>sop-to-action — documentație</title>
+<style>
+  :root {
+    --bg: #0f1115; --panel: #171a21; --panel2: #1d212b; --text: #d7dce5; --muted: #8b93a5;
+    --accent: #7aa2f7; --accent2: #9ece6a; --border: #2a2f3c; --code-bg: #12151c;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); }
+  body { font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* Layout */
+  .app { display: flex; min-height: 100vh; }
+  aside {
+    width: 290px; flex: 0 0 290px; background: var(--panel); border-right: 1px solid var(--border);
+    padding: 14px; position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  }
+  main { flex: 1; min-width: 0; padding: 22px 26px 80px; }
+  .wrap { max-width: 860px; margin: 0 auto; }
+
+  /* Top bar (mobile) */
+  header.topbar {
+    display: none; position: sticky; top: 0; z-index: 20; background: var(--panel);
+    border-bottom: 1px solid var(--border); padding: 10px 14px; align-items: center; gap: 10px;
+  }
+  header.topbar button {
+    background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 14px; font-size: 15px; cursor: pointer;
+  }
+  header.topbar .crumb { font-size: 14px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* Nav */
+  .brand { font-weight: 700; font-size: 17px; margin: 6px 4px 14px; }
+  .brand small { display: block; color: var(--muted); font-weight: 400; font-size: 12.5px; }
+  .group { margin: 14px 0 4px; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 0 8px; }
+  nav a.item {
+    display: block; padding: 8px 10px; margin: 2px 0; border-radius: 8px; color: var(--text);
+    font-size: 14.5px; line-height: 1.35; border: 1px solid transparent;
+  }
+  nav a.item:hover { background: var(--panel2); text-decoration: none; }
+  nav a.item.active { background: var(--panel2); border-color: var(--border); color: var(--accent); }
+  nav a.item small { display: block; color: var(--muted); font-size: 12px; margin-top: 1px; }
+  .home-links { padding: 4px 8px 0; }
+  .foot { margin-top: 22px; padding: 10px 8px 0; border-top: 1px solid var(--border); color: var(--muted); font-size: 12px; }
+
+  /* Markdown rendering */
+  .doc h1, .doc h2, .doc h3, .doc h4 { line-height: 1.25; margin: 1.35em 0 .45em; color: #e8ecf4; }
+  .doc h1 { font-size: 1.55em; border-bottom: 1px solid var(--border); padding-bottom: .3em; }
+  .doc h2 { font-size: 1.28em; }
+  .doc h3 { font-size: 1.12em; color: var(--accent2); }
+  .doc h4 { font-size: 1em; color: var(--muted); }
+  .doc p, .doc li { overflow-wrap: break-word; }
+  .doc code {
+    font-family: var(--mono); font-size: .86em; background: var(--code-bg);
+    border: 1px solid var(--border); border-radius: 5px; padding: .1em .35em;
+  }
+  .doc pre {
+    background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px;
+    padding: 13px 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 1em 0;
+  }
+  .doc pre code { background: none; border: none; padding: 0; font-size: .84em; line-height: 1.5; }
+  .doc blockquote { border-left: 3px solid var(--accent); margin: 1em 0; padding: .1em 14px; color: var(--muted); background: var(--panel); border-radius: 0 8px 8px 0; }
+  .doc table { border-collapse: collapse; width: 100%; margin: 1em 0; display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .doc th, .doc td { border: 1px solid var(--border); padding: 7px 10px; text-align: left; font-size: 14px; }
+  .doc th { background: var(--panel2); }
+  .doc tr:nth-child(even) td { background: var(--panel); }
+  .doc img { max-width: 100%; }
+  .doc hr { border: none; border-top: 1px solid var(--border); margin: 1.6em 0; }
+  .doc ul, .doc ol { padding-left: 1.5em; }
+  .doc li { margin: .3em 0; }
+
+  .placeholder { color: var(--muted); }
+  .spinner { color: var(--muted); padding: 30px 0; }
+
+  @media (max-width: 880px) {
+    aside { position: fixed; left: 0; top: 0; z-index: 30; transform: translateX(-100%); transition: transform .22s ease; box-shadow: 0 0 40px rgba(0,0,0,.5); }
+    aside.open { transform: none; }
+    header.topbar { display: flex; }
+    main { padding: 14px 14px 70px; }
+    .backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 25; display: none; }
+    .backdrop.show { display: block; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <button id="menuBtn" aria-label="Meniu">☰</button>
+    <span class="crumb" id="crumb">sop-to-action</span>
+  </header>
+  <div class="backdrop" id="backdrop"></div>
+
+  <aside id="sidebar">
+    <div class="brand">sop-to-action <small>documentație live · SOP Lang</small></div>
+    <nav id="nav"></nav>
+    <div class="foot">
+      Sursa: <code>docs/</code> în repo.<br>
+      Pagini: GitHub Pages · randare client, zero dependențe.
+    </div>
+  </aside>
+
+  <main><div class="wrap"><article class="doc" id="doc">
+    <div class="spinner">Se încarcă…</div>
+  </article></div></main>
+</div>
+
+<script>
+/* ===== Manifestul navigației — întreținut manual; viewer-ul randează orice .md din lista de mai jos ===== */
+const MANIFEST = [
+  { group: 'Start', items: [
+    { id: 'home', title: 'Acasă', sub: 'cuprins general', page: 'design/_home.md' },
+  ]},
+  { group: 'Arhitectură & design', items: [
+    { id: 'chattool', title: 'Toolul comun de chat', sub: 'chat.reply, puritate, op.decl', page: 'design/agy-chattool-design-review.md' },
+    { id: 'intent',  title: 'Stratul de intenții', sub: 'turn.intent, gramatică condiții', page: 'design/intent-layer.md' },
+    { id: 'planref',  title: 'Rafinarea planului & tooluri de cereri', sub: 'constraint.policy, HTN', page: 'design/plan-refinement-agy.md' },
+  ]},
+  { group: 'Metrici fără LLM', items: [
+    { id: 'metrics',  title: 'Consult metrici no-LLM', sub: 'fluency + coherence + mining', page: 'design/no-llm-metrics-agy.md' },
+    { id: 'vsa',      title: 'Spațiul semantic VSA', sub: 'coerență & weirdness', page: 'design/vsa-metrics.md' },
+    { id: 'fluency',  title: 'Fluența (LM trigram)', sub: 'KN sqlite + scorer', page: 'design/fluency-metrics.md' },
+  ]},
+  { group: 'Calitate', items: [
+    { id: 'failures', title: 'Analiza defecțiunilor', sub: '12 clase, transcript real', page: 'quality/failure-analysis-2026-12-01.md' },
+    { id: 'natural',  title: 'Generalizarea naturalității', sub: 'consult agy', page: 'quality/naturalness-generalization-agy.md' },
+  ]},
+  { group: 'Eval', items: [
+    { id: 'eval',     title: 'Ghidul de evaluare', sub: 'cazuri, auto-checks, judge', page: '../eval/README.md' },
+  ]},
+];
+
+/* ===== Mini markdown renderer (safe: escape -> transform) ===== */
+function esc(s) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function inline(s) {
+  s = esc(s);
+  s = s.replace(/`([^`]+)`/g, (m, c) => '<code>' + c + '</code>');
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+  s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>');
+  return s;
+}
+function renderMd(src) {
+  const lines = src.replace(/\r\n?/g, '\n').split('\n');
+  let out = [], i = 0, para = [];
+  const flush = () => { if (para.length) { out.push('<p>' + inline(para.join(' ')) + '</p>'); para = []; } };
+  while (i < lines.length) {
+    const L = lines[i];
+    if (/^```/.test(L)) {
+      flush();
+      const lang = L.slice(3).trim();
+      const buf = [];
+      i++;
+      while (i < lines.length && !/^```/.test(lines[i])) { buf.push(lines[i]); i++; }
+      i++;
+      out.push('<pre><code' + (lang ? ' data-lang="' + esc(lang) + '"' : '') + '>' + esc(buf.join('\n')) + '</code></pre>');
+      continue;
+    }
+    if (/^\s*$/.test(L)) { flush(); i++; continue; }
+    const h = L.match(/^(#{1,6})\s+(.*)$/);
+    if (h) { flush(); out.push('<h' + Math.min(h[1].length + 1, 4) + '>' + inline(h[2]) + '</h' + Math.min(h[1].length + 1, 4) + '>'); i++; continue; }
+    if (/^\s*([-*+]|\d+\.)\s+/.test(L)) {
+      flush();
+      const ordered = /^\s*\d+\./.test(L);
+      const items = [];
+      while (i < lines.length && /^\s*([-*+]|\d+\.)\s+/.test(lines[i])) {
+        items.push(lines[i].replace(/^\s*([-*+]|\d+\.)\s+/, ''));
+        i++;
+      }
+      out.push('<' + (ordered ? 'ol' : 'ul') + '>' + items.map(t => '<li>' + inline(t) + '</li>').join('') + '</' + (ordered ? 'ol' : 'ul') + '>');
+      continue;
+    }
+    if (/^\s*\|/.test(L) && i + 1 < lines.length && /^\s*\|?[\s:|-]+\|?\s*$/.test(lines[i + 1])) {
+      flush();
+      const head = L.split('|').map(c => c.trim()).filter(c => c !== '');
+      i += 2;
+      const rows = [];
+      while (i < lines.length && /^\s*\|/.test(lines[i])) {
+        rows.push(lines[i].split('|').map(c => c.trim()).filter((c, ix, arr) => !(ix === 0 && c === '') && !(ix === arr.length - 1 && c === '')));
+        i++;
+      }
+      out.push('<table><thead><tr>' + head.map(c => '<th>' + inline(c) + '</th>').join('') + '</tr></thead><tbody>' +
+        rows.map(r => '<tr>' + r.map(c => '<td>' + inline(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table>');
+      continue;
+    }
+    if (/^>\s?/.test(L)) { flush(); const q = []; while (i < lines.length && /^>\s?/.test(lines[i])) { q.push(lines[i].replace(/^>\s?/, '')); i++; } out.push('<blockquote>' + inline(q.join(' ')) + '</blockquote>'); continue; }
+    if (/^\s*(---|\*\*\*|___)\s*$/.test(L)) { flush(); out.push('<hr>'); i++; continue; }
+    para.push(L); i++;
+  }
+  flush();
+  return out.join('\n');
+}
+
+/* ===== Router: #/design/foo.md ===== */
+const nav = document.getElementById('nav');
+const docEl = document.getElementById('doc');
+const crumb = document.getElementById('crumb');
+const sidebar = document.getElementById('sidebar');
+const backdrop = document.getElementById('backdrop');
+
+MANIFEST.forEach(g => {
+  const h = document.createElement('div'); h.className = 'group'; h.textContent = g.group; nav.appendChild(h);
+  g.items.forEach(it => {
+    const a = document.createElement('a');
+    a.className = 'item'; a.href = '#/' + it.page; a.dataset.id = it.id;
+    a.innerHTML = esc(it.title) + (it.sub ? '<small>' + esc(it.sub) + '</small>' : '');
+    a.onclick = () => { sidebar.classList.remove('open'); backdrop.classList.remove('show'); };
+    nav.appendChild(a);
+  });
+});
+
+async function loadHome() {
+  const items = MANIFEST.flatMap(g => g.items.map(it => ({ g: g.group, ...it })));
+  const toc = ['<h1>sop-to-action — documentație</h1>',
+    '<p>Simbolic LLM peste fire <strong>SOP Lang</strong>: cunoaștere, reguli, preferințe și intenții — totul fișiere .sop validate de scheme închise; codul doar gluetează toolurile. Alege o pagină din meniu (butonul ☰ pe telefon).</p>']
+    .concat(MANIFEST.map(g => '<h2>' + esc(g.group) + '</h2><ul>' + g.items.map(it =>
+      '<li><a href="#/' + it.page + '">' + esc(it.title) + '</a> — <span style="color:var(--muted)">' + esc(it.sub || '') + '</span></li>').join('') + '</ul>')).join('\n');
+  docEl.innerHTML = renderMd(toc);
+}
+
+async function loadPage(page) {
+  docEl.innerHTML = '<div class="spinner">Se încarcă <code>' + esc(page) + '</code>…</div>';
+  try {
+    const res = await fetch(page);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const text = await res.text();
+    docEl.innerHTML = renderMd(text);
+    document.title = page.split('/').pop().replace(/\.md$/, '') + ' — sop-to-action docs';
+    window.scrollTo(0, 0);
+  } catch (e) {
+    docEl.innerHTML = '<h1>Nu am putut încărca pagina</h1><p class="placeholder">Eroare: ' + esc(String(e)) + '</p>' +
+      '<p class="placeholder">Pagina: <code>' + esc(page) + '</code>. Verifică că fișierul există în <code>docs/</code> și că Pages e activat pe branch-ul potrivit.</p>';
+  }
+}
+
+function setActive(page) {
+  document.querySelectorAll('nav a.item').forEach(a => a.classList.toggle('active', '#' + a.getAttribute('href').slice(1) === '#' + page));
+}
+
+function route() {
+  const h = location.hash.replace(/^#\//, '');
+  crumb.textContent = 'sop-to-action' + (h ? ' / ' + h.split('/').pop() : '');
+  if (!h) { loadHome(); setActive(''); return; }
+  setActive(h);
+  loadPage(h);
+}
+window.addEventListener('hashchange', route);
+
+document.getElementById('menuBtn').onclick = () => { sidebar.classList.add('open'); backdrop.classList.add('show'); };
+backdrop.onclick = () => { sidebar.classList.remove('open'); backdrop.classList.remove('show'); };
+route();
+</script>
+</body>
+</html>
