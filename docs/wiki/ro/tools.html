@@ -8,9 +8,12 @@
 </head>
 <body>
 <header class="topbar">
-  <button id="navtoggle" aria-label="Deschide navigarea" aria-controls="sidebar">&#9776;</button>
+  <button id="navtoggle" aria-label="Deschide navigarea" aria-controls="sidebar" aria-expanded="false">
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>
+  </button>
   <span class="crumb">Instrumente &amp; op-uri</span>
   <span class="lang" aria-label="Limba"><a href="../tools.html" data-lang="en">EN</a><span class="on">RO</span></span>
+  <a class="backlink" href="../../index.html">&#8592; Toată documentația</a>
 </header>
 <div id="backdrop"></div>
 <div class="layout">
@@ -71,7 +74,7 @@
 <div class="tw"><table><thead><tr><th>script</th><th>scop (propriul antet)</th></tr></thead><tbody><tr><td><code>build-ngram-lm.py</code></td><td><span class="muted">—</span></td></tr><tr><td><code>build-vsa-index.py</code></td><td><span class="muted">—</span></td></tr><tr><td><code>build-wiki.mjs</code></td><td><span class="muted">—</span></td></tr><tr><td><code>calibrate-metrics.mjs</code></td><td><span class="muted">—</span></td></tr><tr><td><code>check-docs-links.mjs</code></td><td><span class="muted">—</span></td></tr><tr><td><code>export-to-skw.mjs</code></td><td><span class="muted">—</span></td></tr><tr><td><code>fetch-request-datasets.mjs</code></td><td><span class="muted">—</span></td></tr><tr><td><code>peek-vsa.mjs</code></td><td><span class="muted">—</span></td></tr><tr><td><code>wiki-strings.mjs</code></td><td>tools/wiki-strings.mjs — cele două tabele de șiruri ale wiki-ului generat, și căutarea folosită de</td></tr><tr><td><code>wire-inventory.mjs</code></td><td>Inventar de wire-uri doar în citire al fișierelor principale de cunoaștere <code>.sop</code>.</td></tr></tbody></table></div>
 <p class="src">sursă: <code>tools/build-ngram-lm.py</code>, <code>tools/build-vsa-index.py</code>, <code>tools/build-wiki.mjs</code>, <code>tools/calibrate-metrics.mjs</code>, <code>tools/check-docs-links.mjs</code>, <code>tools/export-to-skw.mjs</code>, <code>tools/fetch-request-datasets.mjs</code>, <code>tools/peek-vsa.mjs</code>, <code>tools/wiki-strings.mjs</code>, <code>tools/wire-inventory.mjs</code></p>
       <footer>
-        Generat la 2026-12-01T15:02:53.040Z — rulează <code>npm run wiki:build</code> (sau <code>node tools/build-wiki.mjs</code>) pentru a regenera. Fiecare tabel din pagină este citit din repository la build; regenerează după ce schimbi <code>schemas/</code>, <code>worlds/</code>, <code>knowledge/</code> sau <code>eval/</code>. Înapoi la <a href="index.html">hubul wiki</a>.
+        Generat la 2026-12-01T15:14:06.075Z — rulează <code>npm run wiki:build</code> (sau <code>node tools/build-wiki.mjs</code>) pentru a regenera. Fiecare tabel din pagină este citit din repository la build; regenerează după ce schimbi <code>schemas/</code>, <code>worlds/</code>, <code>knowledge/</code> sau <code>eval/</code>. Înapoi la <a href="index.html">hubul wiki</a>.
       </footer>
     </article>
   </main>
@@ -84,9 +87,11 @@
   var toggle = function (on) {
     s.classList.toggle('open', on);
     k.classList.toggle('show', on);
+    if (b) b.setAttribute('aria-expanded', on ? 'true' : 'false');
   };
   if (b) b.addEventListener('click', function () { toggle(!s.classList.contains('open')); });
   if (k) k.addEventListener('click', function () { toggle(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') toggle(false); });
 })();
 </script>
 <script>

@@ -740,13 +740,17 @@ pre code { background: none; border: none; padding: 0; font-size: .84em; line-he
   border-radius: 8px; padding: 7px 12px; font-size: 16px; line-height: 1; cursor: pointer; }
 .topbar .crumb { font-size: 14px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* --- off-canvas sidebar (mobile) --- */
-aside { position: fixed; inset: 0 auto 0 0; width: 86%; max-width: 320px; z-index: 40;
+/* --- off-canvas sidebar (mobile-first: display:none by default = bulletproof) --- */
+aside { display: none; position: fixed; top: 0; bottom: 0; left: 0; right: auto;
+  width: 86%; max-width: 320px; z-index: 40;
   background: var(--panel); border-right: 1px solid var(--border); padding: 14px 12px 40px;
-  overflow-y: auto; transform: translateX(-102%); transition: transform .18s ease; }
-aside.open { transform: none; }
-#backdrop { position: fixed; inset: 0; background: #000a; z-index: 35; display: none; }
+  overflow-y: auto; box-shadow: 0 0 40px rgba(0,0,0,.55); }
+aside.open { display: block; }
+#backdrop { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: #000a; z-index: 35; display: none; }
 #backdrop.show { display: block; }
+.backlink { display: inline-flex; align-items: center; gap: 4px; margin: 2px 6px 12px; font-size: 13px;
+  color: var(--accent); text-decoration: none; }
+.backlink:hover { text-decoration: underline; }
 .brand { font-weight: 700; font-size: 16px; margin: 2px 6px 12px; }
 .brand small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; }
 .group { margin: 14px 0 4px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 0 9px; }
@@ -806,7 +810,7 @@ footer { max-width: 940px; margin: 40px auto 0; padding-top: 14px; border-top: 1
 @media (min-width: 1080px) {
   .topbar { display: none; }
   .layout { display: flex; align-items: flex-start; }
-  aside { position: sticky; top: 0; transform: none; width: 300px; flex: 0 0 300px; height: 100vh;
+  aside { display: block; position: sticky; top: 0; transform: none; width: 300px; flex: 0 0 300px; height: 100vh;
     max-width: none; border-right: 1px solid var(--border); padding-top: 18px; }
   #backdrop { display: none !important; }
   main { flex: 1; min-width: 0; padding: 26px 30px 80px; }
@@ -823,9 +827,11 @@ const NAV_SCRIPT = `<script>
   var toggle = function (on) {
     s.classList.toggle('open', on);
     k.classList.toggle('show', on);
+    if (b) b.setAttribute('aria-expanded', on ? 'true' : 'false');
   };
   if (b) b.addEventListener('click', function () { toggle(!s.classList.contains('open')); });
   if (k) k.addEventListener('click', function () { toggle(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') toggle(false); });
 })();
 </script>`;
 
@@ -916,9 +922,12 @@ function shell({ registry, active, title, subtitle, body }) {
 </head>
 <body>
 <header class="topbar">
-  <button id="navtoggle" aria-label="${esc(ui('navAria'))}" aria-controls="sidebar">&#9776;</button>
+  <button id="navtoggle" aria-label="${esc(ui('navAria'))}" aria-controls="sidebar" aria-expanded="false">
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>
+  </button>
   <span class="crumb">${esc(title)}</span>
   <span class="lang" aria-label="${esc(ui('langSwitchAria'))}">${langPill}</span>
+  <a class="backlink" href="${esc(root)}index.html">&#8592; ${esc(ui('allDocs'))}</a>
 </header>
 <div id="backdrop"></div>
 <div class="layout">

@@ -8,9 +8,12 @@
 </head>
 <body>
 <header class="topbar">
-  <button id="navtoggle" aria-label="Deschide navigarea" aria-controls="sidebar">&#9776;</button>
+  <button id="navtoggle" aria-label="Deschide navigarea" aria-controls="sidebar" aria-expanded="false">
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>
+  </button>
   <span class="crumb">wiki-ul sop-to-action</span>
   <span class="lang" aria-label="Limba"><a href="../index.html" data-lang="en">EN</a><span class="on">RO</span></span>
+  <a class="backlink" href="../../index.html">&#8592; Toată documentația</a>
 </header>
 <div id="backdrop"></div>
 <div class="layout">
@@ -53,7 +56,7 @@
 <ol><li>Rulați <code>node tools/build-wiki.mjs</code> (sau <code>npm run wiki:build</code> odată ce scriptul există în <code>package.json</code>). Rescrie întregul director.</li><li>Construirea citește <code>schemas/</code>, <code>worlds/</code>, <code>knowledge/</code>, <code>eval/</code>, <code>demo-chat/cli.mjs</code> și <code>package.json</code>; importă parserul real (<code>src/core/sop.mjs</code>) și inventarul real (<code>tools/wire-inventory.mjs</code>) în loc să le reimplementeze.</li><li>Se încheie cu o <b>verificare de legături</b>: fiecare <code>href</code> intern și fiecare <code>#anchor</code> trebuie să se rezolve în interiorul directorului generat, altfel construirea eșuează.</li><li>Singurul moment de timp este în subsolul paginii (<code>generated at &lt;ISO&gt;</code>); conținutul este determinist.</li></ol>
 <div class="note">Wiki-ul reflectă arborele de lucru din care a fost generat. Fișierele pe care un alt lucrător le editează încă apar în starea în care se află la momentul construirii — regenerați pentru a reîmprospăta.</div>
       <footer>
-        Generat la 2026-12-01T15:02:53.040Z — rulează <code>npm run wiki:build</code> (sau <code>node tools/build-wiki.mjs</code>) pentru a regenera. Fiecare tabel din pagină este citit din repository la build; regenerează după ce schimbi <code>schemas/</code>, <code>worlds/</code>, <code>knowledge/</code> sau <code>eval/</code>. Înapoi la <a href="index.html">hubul wiki</a>.
+        Generat la 2026-12-01T15:14:06.075Z — rulează <code>npm run wiki:build</code> (sau <code>node tools/build-wiki.mjs</code>) pentru a regenera. Fiecare tabel din pagină este citit din repository la build; regenerează după ce schimbi <code>schemas/</code>, <code>worlds/</code>, <code>knowledge/</code> sau <code>eval/</code>. Înapoi la <a href="index.html">hubul wiki</a>.
       </footer>
     </article>
   </main>
@@ -66,9 +69,11 @@
   var toggle = function (on) {
     s.classList.toggle('open', on);
     k.classList.toggle('show', on);
+    if (b) b.setAttribute('aria-expanded', on ? 'true' : 'false');
   };
   if (b) b.addEventListener('click', function () { toggle(!s.classList.contains('open')); });
   if (k) k.addEventListener('click', function () { toggle(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') toggle(false); });
 })();
 </script>
 <script>

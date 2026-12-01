@@ -8,9 +8,12 @@
 </head>
 <body>
 <header class="topbar">
-  <button id="navtoggle" aria-label="Deschide navigarea" aria-controls="sidebar">&#9776;</button>
+  <button id="navtoggle" aria-label="Deschide navigarea" aria-controls="sidebar" aria-expanded="false">
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>
+  </button>
   <span class="crumb">Clase de defecțiune</span>
   <span class="lang" aria-label="Limba"><a href="../quality.html" data-lang="en">EN</a><span class="on">RO</span></span>
+  <a class="backlink" href="../../index.html">&#8592; Toată documentația</a>
 </header>
 <div id="backdrop"></div>
 <div class="layout">
@@ -37,7 +40,7 @@
 &lt;ul&gt;&lt;li&gt;Catalogul complet cu 12 clase, împreună cu turnurile din transcript, se află în documentul de calitate; până când acesta apare, maparea de mai sus este subsetul verificabil automat.&lt;/li&gt;&lt;li&gt;Cele două metrici fără LLM (fluență, coerență) punctează și aplică porți, dar nu sunt încă conectate în </code>eval/run-eval.mjs<code> — vezi &lt;a href="roadmap.html"&gt;foaia de parcurs&lt;/a&gt; (M4).&lt;/li&gt;&lt;li&gt;Extragerea de reguli/preferințe din seturile de date (M5) ar automatiza ceea ce este încă scris de mână în </code>knowledge/rules/**`.</li></ul>
 <p class="src">sursă: <code>eval/run-eval.mjs</code>, <code>knowledge/rules/eval/</code></p>
       <footer>
-        Generat la 2026-12-01T15:02:53.040Z — rulează <code>npm run wiki:build</code> (sau <code>node tools/build-wiki.mjs</code>) pentru a regenera. Fiecare tabel din pagină este citit din repository la build; regenerează după ce schimbi <code>schemas/</code>, <code>worlds/</code>, <code>knowledge/</code> sau <code>eval/</code>. Înapoi la <a href="index.html">hubul wiki</a>.
+        Generat la 2026-12-01T15:14:06.075Z — rulează <code>npm run wiki:build</code> (sau <code>node tools/build-wiki.mjs</code>) pentru a regenera. Fiecare tabel din pagină este citit din repository la build; regenerează după ce schimbi <code>schemas/</code>, <code>worlds/</code>, <code>knowledge/</code> sau <code>eval/</code>. Înapoi la <a href="index.html">hubul wiki</a>.
       </footer>
     </article>
   </main>
@@ -50,9 +53,11 @@
   var toggle = function (on) {
     s.classList.toggle('open', on);
     k.classList.toggle('show', on);
+    if (b) b.setAttribute('aria-expanded', on ? 'true' : 'false');
   };
   if (b) b.addEventListener('click', function () { toggle(!s.classList.contains('open')); });
   if (k) k.addEventListener('click', function () { toggle(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') toggle(false); });
 })();
 </script>
 <script>

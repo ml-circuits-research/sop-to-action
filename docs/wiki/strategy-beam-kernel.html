@@ -8,9 +8,12 @@
 </head>
 <body>
 <header class="topbar">
-  <button id="navtoggle" aria-label="Open navigation" aria-controls="sidebar">&#9776;</button>
+  <button id="navtoggle" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>
+  </button>
   <span class="crumb">Strategy: beam-kernel</span>
   <span class="lang" aria-label="Language"><span class="on">EN</span><a href="ro/strategy-beam-kernel.html" data-lang="ro">RO</a></span>
+  <a class="backlink" href="../index.html">&#8592; All documentation</a>
 </header>
 <div id="backdrop"></div>
 <div class="layout">
@@ -48,7 +51,7 @@
 <div class="tw"><table><thead><tr><th>key</th><th>value(s)</th></tr></thead><tbody><tr><td><code>name</code></td><td>def_causal_context</td></tr><tr><td><code>q_kind</code></td><td>ask_def<br>ask_prop<br>why</td></tr><tr><td><code>style</code></td><td>causal_deep</td></tr><tr><td><code>moves</code></td><td>direct_identity<br>causal_mechanism<br>related_link</td></tr><tr><td><code>max_sentences</code></td><td>3</td></tr><tr><td><code>layer</code></td><td>policy</td></tr><tr><td><code>weight</code></td><td>30</td></tr></tbody></table></div>
 <p class="src">source: <code>knowledge/rules/beam-kernel/refinements.sop</code></p>
       <footer>
-        Generated at 2026-12-01T15:02:53.040Z — run <code>npm run wiki:build</code> (or <code>node tools/build-wiki.mjs</code>) to refresh. Every table on this page is read from the repository at build time; regenerate after changing <code>schemas/</code>, <code>worlds/</code>, <code>knowledge/</code> or <code>eval/</code>. Back to the <a href="index.html">wiki hub</a>.
+        Generated at 2026-12-01T15:14:06.075Z — run <code>npm run wiki:build</code> (or <code>node tools/build-wiki.mjs</code>) to refresh. Every table on this page is read from the repository at build time; regenerate after changing <code>schemas/</code>, <code>worlds/</code>, <code>knowledge/</code> or <code>eval/</code>. Back to the <a href="index.html">wiki hub</a>.
       </footer>
     </article>
   </main>
@@ -61,9 +64,11 @@
   var toggle = function (on) {
     s.classList.toggle('open', on);
     k.classList.toggle('show', on);
+    if (b) b.setAttribute('aria-expanded', on ? 'true' : 'false');
   };
   if (b) b.addEventListener('click', function () { toggle(!s.classList.contains('open')); });
   if (k) k.addEventListener('click', function () { toggle(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') toggle(false); });
 })();
 </script>
 <script>

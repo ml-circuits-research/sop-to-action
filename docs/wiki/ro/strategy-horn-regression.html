@@ -8,9 +8,12 @@
 </head>
 <body>
 <header class="topbar">
-  <button id="navtoggle" aria-label="Deschide navigarea" aria-controls="sidebar">&#9776;</button>
+  <button id="navtoggle" aria-label="Deschide navigarea" aria-controls="sidebar" aria-expanded="false">
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>
+  </button>
   <span class="crumb">Strategia: horn-regression</span>
   <span class="lang" aria-label="Limba"><a href="../strategy-horn-regression.html" data-lang="en">EN</a><span class="on">RO</span></span>
+  <a class="backlink" href="../../index.html">&#8592; Toată documentația</a>
 </header>
 <div id="backdrop"></div>
 <div class="layout">
@@ -43,7 +46,7 @@
 <div class="tw"><table><thead><tr><th>obligație</th><th>emise când</th><th>clauza pe care o produce</th></tr></thead><tbody><tr><td><code>ack_claim</code></td><td>există finding-uri reținute</td><td>o confirmare care numește utilizatorul / preferințele reținute</td></tr><tr><td><code>declare_unknown</code></td><td>există un finding de entitate necunoscută</td><td>declarația UNKNOWN onestă cu <code>(epistemic status: UNKNOWN …)</code></td></tr><tr><td><code>declare_missing_slot</code></td><td>există un finding de atribut lipsă</td><td><code>Open-world check: …</code></td></tr><tr><td><code>deliver_direct_answer</code></td><td>există finding-uri primare (valide)</td><td>primele două texte de finding fundamentate</td></tr><tr><td><code>emit_verified_entailment</code></td><td>derivările Horn ating entitățile acestui turn</td><td><code>Verified link (&lt;ruleId&gt;): …</code></td></tr><tr><td><code>anchor_open_discussion</code></td><td>nimic din cele de mai sus nu s-a declanșat</td><td>o salutare sau un fapt principal ancorat</td></tr></tbody></table></div>
 <p class="src">sursă: <code>src/strategies/horn-regression.mjs</code></p>
       <footer>
-        Generat la 2026-12-01T15:02:53.040Z — rulează <code>npm run wiki:build</code> (sau <code>node tools/build-wiki.mjs</code>) pentru a regenera. Fiecare tabel din pagină este citit din repository la build; regenerează după ce schimbi <code>schemas/</code>, <code>worlds/</code>, <code>knowledge/</code> sau <code>eval/</code>. Înapoi la <a href="index.html">hubul wiki</a>.
+        Generat la 2026-12-01T15:14:06.075Z — rulează <code>npm run wiki:build</code> (sau <code>node tools/build-wiki.mjs</code>) pentru a regenera. Fiecare tabel din pagină este citit din repository la build; regenerează după ce schimbi <code>schemas/</code>, <code>worlds/</code>, <code>knowledge/</code> sau <code>eval/</code>. Înapoi la <a href="index.html">hubul wiki</a>.
       </footer>
     </article>
   </main>
@@ -56,9 +59,11 @@
   var toggle = function (on) {
     s.classList.toggle('open', on);
     k.classList.toggle('show', on);
+    if (b) b.setAttribute('aria-expanded', on ? 'true' : 'false');
   };
   if (b) b.addEventListener('click', function () { toggle(!s.classList.contains('open')); });
   if (k) k.addEventListener('click', function () { toggle(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') toggle(false); });
 })();
 </script>
 <script>
