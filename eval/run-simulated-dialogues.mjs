@@ -119,7 +119,7 @@ async function main() {
     md.push(`| Replanificări declanșate (` + '`plan.rewrite`' + `) | **${totalRewrites}** (${((100 * totalRewrites) / totalTurns).toFixed(1)}% din ture) | Pivotări la excepții, îmbogățire anti-plictiseală, punți de memorie și refuz onest |`);
     md.push(`| Latență mediană NLU (` + '`spacy`' + `) / Sinteză (` + '`decision-table`' + `) | **${median(nluTimes).toFixed(1)} ms / ${median(synthTimes).toFixed(1)} ms** | Nucleul simbolic \`decision-table\` + \`sop-knowledge-worlds\` rulează în câteva milisecunde |`);
     md.push('');
-    md.push('### Tabelul de Decizie Compilat (`worlds/decision-tables.sop`)');
+    md.push('### Tabelul de Decizie Compilat (`knowledge/rules/decision-table/tables.sop`)');
     md.push('');
     md.push(synth.dtEngine.exportMarkdownTable());
     md.push('');

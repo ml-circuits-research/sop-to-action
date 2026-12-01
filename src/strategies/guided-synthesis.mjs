@@ -15,7 +15,7 @@ import {
   stripDot,
 } from './shared-grounding.mjs';
 
-const HORN_FILE = fileURLToPath(new URL('../../worlds/horn-rules.sop', import.meta.url));
+const HORN_FILE = fileURLToPath(new URL('../../knowledge/rules/horn-regression/rules.sop', import.meta.url));
 
 function normalizeSentence(raw) {
   return endSentence(capFirst(String(raw ?? '').trim()));

@@ -1,0 +1,5 @@
+# Agent conversational style preferences (SOP Lang v1.1, schema: schemas/w.s2a.pref.schema.sop).
+# Moved here from worlds/topics-and-preferences.sop — that file keeps the runtime topic bridges
+# and points back at this one. Loaded by src/knowledge/preferences.mjs (PreferenceStore) and
+# exposed as catalog.prefs / synth.prefs.
+@pref.style agent.pref tone=curious_and_warm max_sentences=4 prefer_contrasts=true prefer_memory_bridges=true avoid_dry_lists=true min_rich_findings=2

@@ -1,10 +1,18 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { attrFirst, attrValues, parseSop } from '../core/sop.mjs';
-import { DEFAULT_CULTURE_DIR, DEFAULT_KNOWLEDGE_DIR, DEFAULT_PRACTICAL_DIR } from '../storage/sop-discovery.mjs';
+import {
+  DEFAULT_CULTURE_DIR,
+  DEFAULT_DOMAINS_ROOT,
+  DEFAULT_KNOWLEDGE_DIR,
+  DEFAULT_PRACTICAL_DIR,
+  discoverDomains,
+  discoverSkwWorlds,
+} from '../storage/sop-discovery.mjs';
 import { MemoryStore } from '../storage/memory-store.mjs';
 import { SQLiteStore } from '../storage/sqlite-store.mjs';
 import { lemmatizeNoun, STOP_WORDS } from './lemmatize.mjs';
+import { DEFAULT_PREFS_DIR, PreferenceStore } from './preferences.mjs';
 
 function isUpperInitial(str) {
   const code = String(str ?? '').charCodeAt(0);
@@ -31,26 +39,22 @@ const GENERIC_SINGLE_CUES = new Set([
   'people', 'thing', 'world', 'type', 'kind', 'long', 'high', 'when', 'where',
 ]);
 
-const ALLOWED_WORLD_PREFIXES = [
-  'k.animals/',
-  'k.space/',
-  'k.geo/',
-  'k.food/',
-  'k.music/',
-  'k.people/',
-  'k.attributes/',
-  'k.parts/',
-  'k.scenes/',
-  'k.commonsense/',
-  'k.colours/',
-  'k.shapes/',
-  'k.feelings/',
-  'k.actions/',
-  'k.kinds/',
-  'k.words/',
-  'culture/',
-  'practical/',
-];
+/**
+ * Allowed semantic-shard prefixes, discovered from the live data layout instead of a hardcoded
+ * list: every published `k.*` world of the sop-knowledge-worlds catalog (`index.json` via
+ * `discoverSkwWorlds`) plus every local knowledge domain under `knowledge/knowledge/`
+ * (`culture/`, `practical/`, ... via `discoverDomains`). Dropping in a new SKW world or a new
+ * local domain folder therefore requires ZERO code changes.
+ */
+export function discoverWorldPrefixes({
+  knowledgeDir = DEFAULT_KNOWLEDGE_DIR,
+  domainsRoot = DEFAULT_DOMAINS_ROOT,
+} = {}) {
+  const prefixes = new Set();
+  for (const world of discoverSkwWorlds(knowledgeDir)) prefixes.add(`${world}/`);
+  for (const domain of discoverDomains(domainsRoot)) prefixes.add(`${domain}/`);
+  return [...prefixes].sort();
+}
 
 const IGNORED_SHARDS = new Set([
   'k.animals/shards/words',
@@ -96,11 +100,18 @@ export class KnowledgeCatalog {
     knowledgeDir = process.env.SOP_KNOWLEDGE_DIR || DEFAULT_KNOWLEDGE_DIR,
     cultureDir = process.env.SOP_CULTURE_DIR || DEFAULT_CULTURE_DIR,
     practicalDir = process.env.SOP_PRACTICAL_DIR || DEFAULT_PRACTICAL_DIR,
+    prefsDir = process.env.SOP_PREFS_DIR || DEFAULT_PREFS_DIR,
+    domainsRoot = process.env.SOP_DOMAINS_ROOT || DEFAULT_DOMAINS_ROOT,
     localWorlds = [],
   } = {}) {
     this.knowledgeDir = resolve(knowledgeDir);
     this.cultureDir = resolve(cultureDir);
     this.practicalDir = resolve(practicalDir);
+    this.domainsRoot = resolve(domainsRoot);
+    this.worldPrefixes = discoverWorldPrefixes({
+      knowledgeDir: this.knowledgeDir,
+      domainsRoot: this.domainsRoot,
+    });
     this.storageName = storage;
 
     if (store) {
@@ -133,7 +144,8 @@ export class KnowledgeCatalog {
     this.entityAliases = new Map();
     this.lexicalMap = new Map();
     this.maxLexicalNgram = 1;
-    this.agentPrefs = {};
+    this.prefs = new PreferenceStore({ dir: prefsDir });
+    this.agentPrefs = this.prefs.all();
     this.customBridges = [];
     this.topicSeeds = [];
     this.bridgeAssocs = [];
@@ -366,9 +378,7 @@ export class KnowledgeCatalog {
         for (const s of shards) this.topicBridges.get(word).add(s);
       }
     } else if (w.type === 'agent.pref') {
-      for (const [k] of Object.entries(w.attrs)) {
-        this.agentPrefs[k] = attrValues(w, k);
-      }
+      this._ingestPrefWire(w);
     } else if (w.type === 'bridge.rule') {
       this.customBridges.push(w);
     } else if (w.type === 'topic.seed') {
@@ -382,6 +392,21 @@ export class KnowledgeCatalog {
     } else if (!w.type.startsWith('core.') && !w.type.startsWith('dt.') && !w.type.startsWith('w.chat.')) {
       this._ingestFactWire(w, shardLabel);
     }
+  }
+
+  /**
+   * Strictly validate a runtime `agent.pref` wire against `schemas/w.s2a.pref.schema.sop`
+   * (closed type, so unknown non-`pref.` keys are rejected) and index it in the preference store.
+   * `this.agentPrefs` mirrors `prefs.all()` for backwards compatibility.
+   */
+  _ingestPrefWire(w) {
+    const check = this.prefs.validator?.validate([w], { strictUnknownTypes: true });
+    if (check && !check.ok) {
+      throw new Error(`Invalid agent.pref wire @${w.id}: ${JSON.stringify(check.violations.slice(0, 5))}`);
+    }
+    this.prefs.ingestWire(w);
+    this.agentPrefs = this.prefs.all();
+    return true;
   }
 
   _ingestWsdWire(w, shardLabel) {
@@ -490,7 +515,7 @@ export class KnowledgeCatalog {
     if (IGNORED_SHARDS.has(shardId)) return false;
     if (shardId.includes('/shards/frequency-') || shardId.includes('/shards/given-names-')) return false;
     if (shardId.startsWith('k.attributes/shards/same-') || shardId.startsWith('k.attributes/shards/drawn-')) return false;
-    return ALLOWED_WORLD_PREFIXES.some((p) => shardId.startsWith(p));
+    return this.worldPrefixes.some((p) => shardId.startsWith(p));
   }
 
   loadShard(shardId) {

@@ -8,13 +8,73 @@ export const DEFAULT_KNOWLEDGE_DIR = fileURLToPath(
   new URL('../../../sop-knowledge-worlds/docs/worlds', import.meta.url),
 );
 
+/** Root of the managed local knowledge domains (`knowledge/knowledge/<domain>/`). */
+export const DEFAULT_DOMAINS_ROOT = fileURLToPath(
+  new URL('../../knowledge/knowledge', import.meta.url),
+);
+
 export const DEFAULT_CULTURE_DIR = fileURLToPath(
-  new URL('../../worlds/culture', import.meta.url),
+  new URL('../../knowledge/knowledge/culture', import.meta.url),
 );
 
 export const DEFAULT_PRACTICAL_DIR = fileURLToPath(
-  new URL('../../worlds/practical', import.meta.url),
+  new URL('../../knowledge/knowledge/practical', import.meta.url),
 );
+
+/** Repository root (stable base for `local/...` relPath keys of explicit local world files). */
+const REPO_ROOT = fileURLToPath(new URL('../..', import.meta.url));
+
+/**
+ * Generic domain discovery: list the knowledge domain subdirectories of `root`
+ * (e.g. `culture`, `practical`, or any new `knowledge/knowledge/<newdomain>/` folder).
+ * Any domain folder dropped under the root is picked up automatically — zero code changes.
+ */
+export function discoverDomains(root = DEFAULT_DOMAINS_ROOT) {
+  const abs = resolve(root);
+  if (!existsSync(abs)) return [];
+  return readdirSync(abs, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort();
+}
+
+const skwWorldsCache = new Map();
+
+function discoverSkwWorldDirs(knowledgeDir) {
+  const root = resolve(knowledgeDir);
+  if (!existsSync(root)) return [];
+  return readdirSync(root, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && entry.name.startsWith('k.'))
+    .map((entry) => entry.name)
+    .sort();
+}
+
+/**
+ * Discover the published `k.*` worlds of the sop-knowledge-worlds catalog from its
+ * `index.json` (authoritative list of every published world; falls back to listing
+ * the `k.*` world directories when the catalog file is unavailable).
+ * Adding a new SKW world requires zero code changes here.
+ */
+export function discoverSkwWorlds(knowledgeDir = DEFAULT_KNOWLEDGE_DIR) {
+  const dir = resolve(knowledgeDir);
+  if (skwWorldsCache.has(dir)) return [...skwWorldsCache.get(dir)];
+  let worlds = null;
+  try {
+    const indexPath = join(dir, 'index.json');
+    if (existsSync(indexPath)) {
+      const catalog = JSON.parse(readFileSync(indexPath, 'utf8'));
+      const ids = (catalog.worlds || [])
+        .map((w) => w?.id)
+        .filter((id) => typeof id === 'string' && id.startsWith('k.'));
+      if (ids.length) worlds = [...new Set(ids)].sort();
+    }
+  } catch {
+    worlds = null;
+  }
+  if (!worlds) worlds = discoverSkwWorldDirs(dir);
+  skwWorldsCache.set(dir, worlds);
+  return [...worlds];
+}
 
 export const CONVERSATIONAL_WORLDS = [
   'k.animals',
@@ -78,12 +138,17 @@ function addLocalDirShards(files, dirPath, relPrefix, shardPrefix, worldName) {
 
 /**
  * Discover all primary `.sop` knowledge & lexical files (ZERO JSON files read).
+ * Local knowledge domains are discovered generically via `discoverDomains(domainsRoot)`
+ * (`knowledge/knowledge/<domain>/` — any new domain folder is picked up automatically);
+ * explicit `cultureDir`/`practicalDir` options override their domain's folder while
+ * keeping the stable `culture/...` / `practical/...` relPath & shardId prefixes.
  * Returns [{ relPath, absPath, shardId, role, world, size, mtimeMs }].
  */
 export function discoverSopSources({
   knowledgeDir = DEFAULT_KNOWLEDGE_DIR,
-  cultureDir = DEFAULT_CULTURE_DIR,
-  practicalDir = DEFAULT_PRACTICAL_DIR,
+  domainsRoot = DEFAULT_DOMAINS_ROOT,
+  cultureDir,
+  practicalDir,
   localWorlds = [],
 } = {}) {
   const files = [];
@@ -117,15 +182,26 @@ export function discoverSopSources({
     }
   }
 
-  addLocalDirShards(files, cultureDir, 'culture', 'culture', 'k.culture');
-  addLocalDirShards(files, practicalDir, 'practical', 'practical', 'k.practical');
+  // Generic local knowledge domains: any folder under domainsRoot is a domain.
+  // Explicit cultureDir/practicalDir options override their domain folder (stable prefixes kept).
+  const domainOverrides = { culture: cultureDir, practical: practicalDir };
+  const domains = discoverDomains(domainsRoot);
+  for (const domain of domains) {
+    const dir = domainOverrides[domain] || join(resolve(domainsRoot), domain);
+    addLocalDirShards(files, dir, domain, domain, `k.${domain}`);
+  }
+  for (const [domain, dir] of Object.entries(domainOverrides)) {
+    if (dir && !domains.includes(domain)) {
+      addLocalDirShards(files, dir, domain, domain, `k.${domain}`);
+    }
+  }
 
   for (const lw of localWorlds) {
     const absPath = resolve(lw);
     if (!existsSync(absPath)) continue;
     const st = statSync(absPath);
     if (!st.isFile()) continue;
-    const rel = relative(resolve(DEFAULT_CULTURE_DIR, '..', '..'), absPath).replace(/\\/g, '/');
+    const rel = relative(REPO_ROOT, absPath).replace(/\\/g, '/');
     files.push({
       relPath: `local/${rel}`,
       absPath,

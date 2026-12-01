@@ -1,7 +1,6 @@
-# Local sop-to-action knowledge bridges, topic maps, and conversational preferences (SOP Lang v1.1).
-
-# --- Conversational style & anti-boredom preferences ---
-@pref.style agent.pref tone=curious_and_warm max_sentences=4 prefer_contrasts=true prefer_memory_bridges=true avoid_dry_lists=true min_rich_findings=2
+# Local sop-to-action runtime bridges and topic maps (SOP Lang v1.1).
+# Conversational style & anti-boredom preferences moved to knowledge/preferences/style.sop
+# (loaded by the PreferenceStore in src/knowledge/preferences.mjs).
 
 # --- Topic-to-world shard bridges (lazy expansion for abstract topics) ---
 @tb.astronomy topic.bridge word=astronomy shard="k.space/shards/solar-system" shard="k.space/shards/kinds"

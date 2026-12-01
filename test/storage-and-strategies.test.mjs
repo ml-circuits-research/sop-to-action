@@ -132,11 +132,11 @@ test('Culture, kernel, and WSD closed SOP schemas validate all new .sop worlds c
     p('schemas/w.s2a.kernel.schema.sop'),
     p('schemas/w.s2a.wsd.schema.sop'),
   ]);
-  for (const wf of ['worlds/beam-refinements.sop', 'worlds/horn-rules.sop', 'worlds/wsd-senses.sop']) {
+  for (const wf of ['knowledge/rules/beam-kernel/refinements.sop', 'knowledge/rules/horn-regression/rules.sop', 'worlds/wsd-senses.sop']) {
     const res = v.validate(parseSop(readFileSync(p(wf), 'utf8')), { strictUnknownTypes: true });
     assert.equal(res.ok, true, `${wf}: ${JSON.stringify(res.violations)}`);
   }
-  const historyWires = parseSop(readFileSync(p('worlds/culture/history.sop'), 'utf8')).filter((w) => w.type === 'k.culture.item');
+  const historyWires = parseSop(readFileSync(p('knowledge/knowledge/culture/history.sop'), 'utf8')).filter((w) => w.type === 'k.culture.item');
   const cRes = v.validate(historyWires, { strictUnknownTypes: true });
   assert.equal(cRes.ok, true, JSON.stringify(cRes.violations));
 });
@@ -216,7 +216,7 @@ test('Live setStrategy aliases, compareTurn, and demo-chat CLI strategy shortcut
 
 test('Default synthesizer uses guided-synthesis and solves real-chat practical, mechanism, math, unit, and TruthfulQA prompts', async () => {
   const v = new SchemaValidator([p('schemas/w.s2a.practical.schema.sop')]);
-  const guidesRes = v.validate(parseSop(readFileSync(p('worlds/practical/everyday-guides.sop'), 'utf8')), { strictUnknownTypes: true });
+  const guidesRes = v.validate(parseSop(readFileSync(p('knowledge/knowledge/practical/everyday-guides.sop'), 'utf8')), { strictUnknownTypes: true });
   assert.equal(guidesRes.ok, true, JSON.stringify(guidesRes.violations));
 
   const synth = await createSynthesizer({ seed: 101 });

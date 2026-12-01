@@ -1,4 +1,4 @@
-# Closed SOP Lang v1.1 schema for real-chat practical QA & myth-busting worlds (worlds/practical/*.sop).
+# Closed SOP Lang v1.1 schema for real-chat practical QA & myth-busting worlds (knowledge/knowledge/practical/*.sop).
 @w.s2a.practical core.module name=w.s2a.practical version=1 exports=k.practical.qa
 
 @k.practical.qa core.type of=k.practical.qa closed=true

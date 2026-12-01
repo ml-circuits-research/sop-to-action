@@ -14,12 +14,12 @@ import {
   stripDot,
 } from './shared-grounding.mjs';
 
-const HORN_FILE = fileURLToPath(new URL('../../worlds/horn-rules.sop', import.meta.url));
+const HORN_FILE = fileURLToPath(new URL('../../knowledge/rules/horn-regression/rules.sop', import.meta.url));
 const KERNEL_SCHEMA = fileURLToPath(new URL('../../schemas/w.s2a.kernel.schema.sop', import.meta.url));
 
 /**
  * Strategy 3: `horn-regression` (adapted from SOP_Lang_v2 / soplab).
- * Executes positive Horn rule closure over `worlds/horn-rules.sop`, verifies every derivation
+ * Executes positive Horn rule closure over `knowledge/rules/horn-regression/rules.sop`, verifies every derivation
  * through the independent `proof-checker.mjs` (`ENTAILED` / `DIRECT` / `UNKNOWN`), and runs
  * Goal-Regression planning over communicative obligations `G+` with propagated `forbidden` invariants.
  */

@@ -8,7 +8,7 @@ import { parseSop, attrFirst, attrValues } from '../src/core/sop.mjs';
 
 const REPORT_PATH = fileURLToPath(new URL('../vision/real-chat-eval.md', import.meta.url));
 const DOLLY_CACHE = fileURLToPath(new URL('../.cache/datasets/databricks-dolly-15k.jsonl', import.meta.url));
-const PRACTICAL_DIR = fileURLToPath(new URL('../worlds/practical', import.meta.url));
+const PRACTICAL_DIR = fileURLToPath(new URL('../knowledge/knowledge/practical', import.meta.url));
 
 function escapeMd(s) {
   return String(s ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ');

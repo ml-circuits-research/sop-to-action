@@ -1,0 +1,14 @@
+# Closed SOP Lang v1.1 schema for agent conversational preferences (local to sop-to-action).
+# Loaded by src/knowledge/preferences.mjs (PreferenceStore) for every file in knowledge/preferences/.
+# Known style keys are named slots; future preference keys validate through the extensible
+# `pref.` prefix slot without schema edits (e.g. pref.humor=light pref.topics=science).
+@w.s2a.pref core.module name=w.s2a.pref version=1 exports=agent.pref
+
+@agent.pref core.type of=agent.pref closed=true
+@agent.pref.tone core.slot of=agent.pref key=tone kind=atom
+@agent.pref.max_sentences core.slot of=agent.pref key=max_sentences kind=integer min=1
+@agent.pref.prefer_contrasts core.slot of=agent.pref key=prefer_contrasts kind=boolean
+@agent.pref.prefer_memory_bridges core.slot of=agent.pref key=prefer_memory_bridges kind=boolean
+@agent.pref.avoid_dry_lists core.slot of=agent.pref key=avoid_dry_lists kind=boolean
+@agent.pref.min_rich_findings core.slot of=agent.pref key=min_rich_findings kind=integer min=0
+@agent.pref.ext core.slot of=agent.pref key=pref. prefix=true many=true kind=atom kind=string kind=boolean kind=number

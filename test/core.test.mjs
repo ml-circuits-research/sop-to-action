@@ -28,8 +28,8 @@ test('SOP Lang v1.1 parser handles # inside atoms, quoted escapes, refs, vars, a
   assert.equal(parseSop(formatSop(wires)).length, 2);
 });
 
-test('DecisionTableEngine loads worlds/decision-tables.sop and exports Markdown table', () => {
-  const dtPath = fileURLToPath(new URL('../worlds/decision-tables.sop', import.meta.url));
+test('DecisionTableEngine loads knowledge/rules/decision-table/tables.sop and exports Markdown table', () => {
+  const dtPath = fileURLToPath(new URL('../knowledge/rules/decision-table/tables.sop', import.meta.url));
   const engine = new DecisionTableEngine([dtPath]);
   assert.ok(engine.groups.length >= 5);
   assert.ok(engine.rules.length >= 12);
@@ -104,7 +104,7 @@ test('Closed SOP schemas validate worlds, reject bad keys/joins, and validate li
     syntaxSchemaPath,
   ]);
 
-  for (const worldFile of ['worlds/decision-tables.sop', 'worlds/topics-and-preferences.sop', 'worlds/discourse-patterns.sop', 'worlds/lexical-cues.sop']) {
+  for (const worldFile of ['knowledge/rules/decision-table/tables.sop', 'worlds/topics-and-preferences.sop', 'worlds/discourse-patterns.sop', 'worlds/lexical-cues.sop']) {
     const res = validator.validate(parseSop(readFileSync(p(worldFile), 'utf8')), { strictUnknownTypes: true });
     assert.equal(res.ok, true, `${worldFile} violations: ${JSON.stringify(res.violations)}`);
   }
@@ -124,7 +124,7 @@ test('Closed SOP schemas validate worlds, reject bad keys/joins, and validate li
   const slr = w.load(readFileSync(syntaxSchemaPath, 'utf8'));
   assert.equal(slr.ok, true, `syntax schema sopworld violations: ${JSON.stringify(slr.violations)}`);
 
-  for (const wf of ['worlds/decision-tables.sop', 'worlds/topics-and-preferences.sop', 'worlds/discourse-patterns.sop', 'worlds/lexical-cues.sop']) {
+  for (const wf of ['knowledge/rules/decision-table/tables.sop', 'worlds/topics-and-preferences.sop', 'worlds/discourse-patterns.sop', 'worlds/lexical-cues.sop']) {
     const tr = w.tell(readFileSync(p(wf), 'utf8'));
     assert.equal(tr.ok, true, `${wf} sopworld violations: ${JSON.stringify(tr.violations)}`);
   }

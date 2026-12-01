@@ -10,8 +10,12 @@ Symbolic LLM prototype (`casual-chat` Action Synthesizer): translates `soplang-n
 
 ## Structure
 
-- `schemas/` — Closed SOP Lang v1.1 schemas (`w.s2a.dt.schema.sop`, `w.s2a.blackboard.schema.sop`, `w.s2a.casual.schema.sop`).
-- `worlds/` — Topic/preference bridges, wildcard decision tables (`dt.group`, `dt.rule`), and discourse patterns.
+- `schemas/` — Closed SOP Lang v1.1 schemas: `w.s2a.dt.schema.sop`, `w.s2a.blackboard.schema.sop`, `w.s2a.casual.schema.sop`, `w.s2a.culture.schema.sop`, `w.s2a.practical.schema.sop`, `w.s2a.wsd.schema.sop`, `w.s2a.kernel.schema.sop`, and `w.s2a.pref.schema.sop` (`agent.pref` preferences).
+- `worlds/` — Runtime dialogue data: topic/preference bridges, discourse patterns, lexical cues, and WSD senses.
+- `knowledge/` — Primary `.sop` knowledge, split by role:
+  - `knowledge/preferences/` — `agent.pref` conversational style preferences (`style.sop`), loaded by `PreferenceStore` (`src/knowledge/preferences.mjs`) and exposed as `catalog.prefs` / `synth.prefs`.
+  - `knowledge/rules/` — Rule worlds per strategy: `decision-table/tables.sop`, `beam-kernel/refinements.sop`, `horn-regression/rules.sop`, plus `guided-synthesis/` and `episodic-qud/` placeholders.
+  - `knowledge/knowledge/` — Local knowledge domains discovered generically (`culture/`, `practical/`, plus any new `<domain>/` folder): general-culture items and practical QA/how-to cards.
 - `demo-chat/` — Interactive CLI (`cli.mjs` + `spell-bridge.mjs`) integrating `symbolic-spell` before NLU & synthesis.
 - `src/core/` — Standalone SOP Lang v1.1 parser/serializer, closed schema validator (`SchemaValidator`), `Circuit` Blackboard with provenance, and seeded PRNG.
 - `src/knowledge/` — Lazy `KnowledgeCatalog` over `sop-knowledge-worlds/docs/worlds/vocab.json` + English lemmatizer.

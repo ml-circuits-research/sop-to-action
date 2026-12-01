@@ -16,6 +16,7 @@ import { GuidedSynthesisStrategy } from './strategies/guided-synthesis.mjs';
 import { HornRegressionStrategy } from './strategies/horn-regression.mjs';
 
 const WORLD_FILE = (name) => fileURLToPath(new URL(`../worlds/${name}`, import.meta.url));
+const RULE_FILE = (name) => fileURLToPath(new URL(`../knowledge/rules/${name}`, import.meta.url));
 const SCHEMA_FILE = (name) => fileURLToPath(new URL(`../schemas/${name}`, import.meta.url));
 const SYNTAX_SCHEMA_FILE = fileURLToPath(new URL('../../soplang-nlu/schemas/syntax/schema.sop', import.meta.url));
 
@@ -58,7 +59,7 @@ export function resolveStrategyName(input) {
 }
 
 function createStrategyEngine(strategy) {
-  if (strategy === 'decision-table') return new DecisionTableEngine([WORLD_FILE('decision-tables.sop')]);
+  if (strategy === 'decision-table') return new DecisionTableEngine([RULE_FILE('decision-table/tables.sop')]);
   if (strategy === 'beam-kernel') return new BeamKernelStrategy();
   if (strategy === 'horn-regression') return new HornRegressionStrategy();
   if (strategy === 'guided-synthesis') return new GuidedSynthesisStrategy();
@@ -113,6 +114,7 @@ export async function createSynthesizer({
     SCHEMA_FILE('w.s2a.practical.schema.sop'),
     SCHEMA_FILE('w.s2a.wsd.schema.sop'),
     SCHEMA_FILE('w.s2a.kernel.schema.sop'),
+    SCHEMA_FILE('w.s2a.pref.schema.sop'),
     ...(existsSync(SYNTAX_SCHEMA_FILE) ? [SYNTAX_SCHEMA_FILE] : []),
   ].filter((p) => existsSync(p));
   const schemaValidator = new SchemaValidator(schemaFiles);
@@ -266,6 +268,7 @@ export async function createSynthesizer({
       return reader.name;
     },
     catalog,
+    prefs: catalog.prefs,
     dtEngine,
     schemaValidator,
     createSession,

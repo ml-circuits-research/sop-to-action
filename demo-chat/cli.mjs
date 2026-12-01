@@ -59,7 +59,7 @@ function formatHelp(spellBridge) {
     '  /trace                    — pornește/oprește trace-ul detaliat (syntax, plan, fapte)',
     '  /circuit                  — afișează ultimul circuit Blackboard SOP Lang v1.1 + schema check',
     '  /memory                   — afișează memoria sesiunii (nume, like-uri, focus, istoric)',
-    '  /table                    — afișează tabelul de decizie din worlds/decision-tables.sop',
+    '  /table                    — afișează tabelul de decizie din knowledge/rules/decision-table/tables.sop',
     '  /seed <n> | /reset        — schimbă seed-ul sau resetează sesiunea',
     '  /quit sau /exit           — închide chat-ul',
   ].join('\n');

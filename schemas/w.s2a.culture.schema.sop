@@ -1,4 +1,4 @@
-# Closed SOP Lang v1.1 schema for imported general-culture worlds (worlds/culture/*.sop).
+# Closed SOP Lang v1.1 schema for imported general-culture worlds (knowledge/knowledge/culture/*.sop).
 @w.s2a.culture core.module name=w.s2a.culture version=1 exports=k.culture.item
 
 @k.culture.item core.type of=k.culture.item closed=true

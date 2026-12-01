@@ -280,7 +280,7 @@ async function main() {
   const md = [];
   md.push('# Evaluare Comparativă: Stocare (`memory` vs. `sqlite`) & 4 Strategii Simbolice pe 10 Discuții Realiste');
   md.push('');
-  md.push(`> Generat automat la ${new Date().toISOString()} folosind **strict date primare \`.sop\`** (0 vocabulare \`.json\`), \`soplang-nlu\` (\`spacy\`), \`worlds/culture/*.sop\` (\`158\` teme de cultură generală compilate determinist din Wikipedia + Wikidata) și \`sop-knowledge-worlds\`.`);
+  md.push(`> Generat automat la ${new Date().toISOString()} folosind **strict date primare \`.sop\`** (0 vocabulare \`.json\`), \`soplang-nlu\` (\`spacy\`), \`knowledge/knowledge/culture/*.sop\` (\`158\` teme de cultură generală compilate determinist din Wikipedia + Wikidata) și \`sop-knowledge-worlds\`.`);
   md.push('');
   md.push('## 1. Benchmark Stocare Pură `.sop`: `memory` vs. `sqlite` (auto-sincronizat SHA-256)');
   md.push('');

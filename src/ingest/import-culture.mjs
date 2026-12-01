@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { SchemaValidator } from '../core/schema-validator.mjs';
 import { formatSop, writeVal } from '../core/sop.mjs';
 
-const CULTURE_DIR = fileURLToPath(new URL('../../worlds/culture', import.meta.url));
+const CULTURE_DIR = fileURLToPath(new URL('../../knowledge/knowledge/culture', import.meta.url));
 const CULTURE_SCHEMA = fileURLToPath(new URL('../../schemas/w.s2a.culture.schema.sop', import.meta.url));
 const USER_AGENT = 'sop-to-action/0.2 (https://github.com/ml-circuits-research/sop-to-action)';
 

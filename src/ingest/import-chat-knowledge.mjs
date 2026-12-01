@@ -6,7 +6,7 @@ import { SchemaValidator } from '../core/schema-validator.mjs';
 import { formatSop, writeVal } from '../core/sop.mjs';
 import { lemmatizeNoun, lemmatizeVerb, STOP_WORDS, WH_WORDS } from '../knowledge/lemmatize.mjs';
 
-const PRACTICAL_DIR = fileURLToPath(new URL('../../worlds/practical', import.meta.url));
+const PRACTICAL_DIR = fileURLToPath(new URL('../../knowledge/knowledge/practical', import.meta.url));
 const CACHE_DATASET_DIR = fileURLToPath(new URL('../../.cache/datasets', import.meta.url));
 const PRACTICAL_SCHEMA = fileURLToPath(new URL('../../schemas/w.s2a.practical.schema.sop', import.meta.url));
 

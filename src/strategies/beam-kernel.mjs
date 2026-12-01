@@ -12,7 +12,7 @@ import {
   stripDot,
 } from './shared-grounding.mjs';
 
-const BEAM_FILE = fileURLToPath(new URL('../../worlds/beam-refinements.sop', import.meta.url));
+const BEAM_FILE = fileURLToPath(new URL('../../knowledge/rules/beam-kernel/refinements.sop', import.meta.url));
 const KERNEL_SCHEMA = fileURLToPath(new URL('../../schemas/w.s2a.kernel.schema.sop', import.meta.url));
 
 const CLICHE_OPENERS = new Set(['speaking of that,', 'here is a neat angle:', 'to connect a few dots:']);
@@ -105,7 +105,7 @@ function buildBeamCandidateText(style, ctxBundle) {
 /**
  * Strategy 2: `beam-kernel` (adapted from sop-kernel-v0.3).
  * Uses Two-Stage Graph Spreading Activation (`fanoutCap`), SSA immutable `Circuit.withOverlay`
- * + `contentHash` Beam Search over `worlds/beam-refinements.sop`, `ConstraintVerifier` with
+ * + `contentHash` Beam Search over `knowledge/rules/beam-kernel/refinements.sop`, `ConstraintVerifier` with
  * Lowering Completeness Guard, and stratified `LexicographicSelector` (`session > user > policy > default`).
  */
 export class BeamKernelStrategy {

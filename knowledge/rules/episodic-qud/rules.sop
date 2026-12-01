@@ -1,0 +1,8 @@
+# Episodic-QUD strategy rules (SOP Lang v1.1) — placeholder for future externalization.
+#
+# This strategy currently keeps its logic in JavaScript (src/strategies/episodic-qud.mjs plus
+# src/rewriters/episodic-qud.mjs, backed by src/strategies/shared-grounding.mjs): episodic
+# fact/rule learning and question-under-discussion (QUD) tracking are implemented as code.
+# Its rules will be externalized into this file later.
+#
+# This file intentionally contains zero wires (parseSop yields []).
