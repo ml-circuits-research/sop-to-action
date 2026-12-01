@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Strategy: beam-kernel — sop-to-action wiki</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="navtoggle" aria-label="Open navigation" aria-controls="sidebar">&#9776;</button>
+  <span class="crumb">Strategy: beam-kernel</span>
+</header>
+<div id="backdrop"></div>
+<div class="layout">
+  <aside id="sidebar">
+    <div class="brand">sop-to-action wiki <small>generated from the repo data</small></div>
+    <nav><div class="group">Overview</div><a class="item" href="index.html">Wiki hub<small>what this is, live stats</small></a><a class="item" href="pipeline.html">Concepts &amp; phases<small>how one turn travels</small></a><div class="group">Data &amp; schemas</div><a class="item" href="schemas.html">Schemas &amp; wire types<small>every slot, every enum</small></a><a class="item" href="knowledge.html">Knowledge tree<small>shards, counts, SKW export</small></a><a class="item" href="preferences.html">Preferences<small>agent.pref layers</small></a><div class="group">Strategies</div><a class="item" href="strategies.html">All strategies<small>5 engines, what differs</small></a><a class="item" href="strategy-decision-table.html">decision-table<small>pipeline + rules</small></a><a class="item active" href="strategy-beam-kernel.html">beam-kernel<small>pipeline + rules</small></a><a class="item" href="strategy-horn-regression.html">horn-regression<small>pipeline + rules</small></a><a class="item" href="strategy-guided-synthesis.html">guided-synthesis<small>pipeline + rules</small></a><a class="item" href="strategy-episodic-qud.html">episodic-qud<small>pipeline + rules</small></a><div class="group">Interfaces</div><a class="item" href="tools.html">Tools &amp; ops<small>op registry + CLI</small></a><a class="item" href="intents.html">Intent taxonomy<small>patterns + cue phrases</small></a><a class="item" href="discourse.html">Discourse &amp; style<small>moves, constraints</small></a><div class="group">Quality</div><a class="item" href="eval.html">Evaluation<small>cases, auto-checks, metrics</small></a><a class="item" href="quality.html">Failure classes<small>defect → mechanism</small></a><a class="item" href="roadmap.html">Roadmap<small>planned work, honestly</small></a></nav>
+  </aside>
+  <main>
+    <article>
+      <h1>Strategy: beam-kernel</h1>
+      <p class="lead">Two-stage graph activation, SSA beam lowering over declarative branches, constraint verification and stratified preference selection.</p>
+<h2>What it is</h2>
+<ul><li>Strategy 2: <code>beam-kernel</code> (adapted from sop-kernel-v0.3).</li><li>Uses Two-Stage Graph Spreading Activation (<code>fanoutCap</code>), SSA immutable <code>Circuit.withOverlay</code></li><li>+ <code>contentHash</code> Beam Search over <code>knowledge/rules/beam-kernel/refinements.sop</code>, <code>ConstraintVerifier</code> with</li><li>Lowering Completeness Guard, and stratified <code>LexicographicSelector</code> (<code>session &gt; user &gt; policy &gt; default</code>).</li></ul>
+<p class="src">source: <code>src/strategies/beam-kernel.mjs</code></p>
+<h2>How a turn runs</h2>
+<ol><li><code>groundCircuit</code> (shared) binds cues, claims, question kind and intents; <code>activateTwoStageSubgraph</code> spreads activation from the turn entities with hub protection (<code>fanoutCap=28</code>).</li><li><code>solvePrimaryFindings</code> (shared) produces the <code>solve.finding</code> set and the question kind <code>qKind</code>, applying the discourse constraints.</li><li>An abstract <code>plan.goal</code> (<code>goal_main</code>) is emitted with <code>status=solving</code> so the Lowering Completeness Guard has something to check.</li><li>The <code>beam.rule</code>s whose <code>q_kind</code> matches <code>qKind</code> (falling back to <code>open_remark</code>) become beam branches, capped at <code>beamWidth=8</code>; each branch builds a candidate text and an SSA overlay via <code>Circuit.withOverlay</code> — duplicate <code>contentHash</code> values are dropped.</li><li>The ConstraintVerifier enforces the invariants (<code>discourse.constraint</code> in the same file) plus the engine-level checks: every <code>plan.goal</code> must be <code>ready</code>, cliché openers are rejected, an unknown entity must be declared honestly.</li><li>The stratified LexicographicSelector scores survivors on <code>[session, user, policy, default]</code> (the <code>pref.weight</code> layers) and the winner's overlay becomes the circuit.</li></ol>
+<p class="src">source: <code>src/strategies/beam-kernel.mjs</code>, <code>src/strategies/shared-grounding.mjs</code></p>
+<h2>beam.rule — every branch</h2>
+<div class="tw"><table><thead><tr><th>rule id</th><th>name</th><th>q_kind</th><th>style</th><th>moves</th><th>max_sentences</th><th>layer</th><th>weight</th></tr></thead><tbody><tr><td><code>b.def.deep</code></td><td><code>def_causal_context</code></td><td><code>ask_def</code> <code>ask_prop</code> <code>why</code></td><td><code>causal_deep</code></td><td><code>direct_identity</code> <code>causal_mechanism</code> <code>related_link</code></td><td>3</td><td><span class="pill">policy</span></td><td>30</td></tr><tr><td><code>b.def.concise</code></td><td><code>def_concise</code></td><td><code>ask_def</code> <code>ask_prop</code> <code>verify_ability</code> <code>verify_prop</code></td><td><code>terse_factual</code></td><td><code>direct_identity</code> <code>key_detail</code></td><td>2</td><td><span class="pill">default</span></td><td>20</td></tr><tr><td><code>b.def.compare</code></td><td><code>compare_structured</code></td><td><code>compare_diff</code> <code>compare_shared</code> <code>compare_scale</code></td><td><code>comparative_bridge</code></td><td><code>shared_ground</code> <code>contrast_points</code> <code>horn_lineage</code></td><td>3</td><td><span class="pill">policy</span></td><td>35</td></tr><tr><td><code>b.def.whatif</code></td><td><code>whatif_fork</code></td><td><code>what_if</code></td><td><code>hypothetical_fork</code></td><td><code>baseline_fact</code> <code>counterfactual_projection</code></td><td>3</td><td><span class="pill">policy</span></td><td>35</td></tr><tr><td><code>b.def.explain</code></td><td><code>explain_why</code></td><td><code>why</code> <code>ask_constraint</code></td><td><code>causal_deep</code></td><td><code>causal_mechanism</code> <code>supporting_evidence</code></td><td>3</td><td><span class="pill">policy</span></td><td>35</td></tr><tr><td><code>b.def.open_deep</code></td><td><code>open_exploratory</code></td><td><code>open_remark</code> <code>greet</code></td><td><code>exploratory_weaver</code></td><td><code>ack_memory</code> <code>memory_association</code> <code>cultural_insight</code></td><td>3</td><td><span class="pill">policy</span></td><td>25</td></tr><tr><td><code>b.def.open_crisp</code></td><td><code>open_terse</code></td><td><code>open_remark</code> <code>greet</code></td><td><code>terse_conversational</code></td><td><code>ack_memory</code> <code>cultural_insight</code></td><td>2</td><td><span class="pill">default</span></td><td>18</td></tr><tr><td><code>b.def.synth</code></td><td><code>meta_synthesis</code></td><td><code>summarize</code> <code>compose</code></td><td><code>coherent_synthesis</code></td><td><code>thread_summary</code> <code>pattern_synthesis</code></td><td>4</td><td><span class="pill">policy</span></td><td>40</td></tr></tbody></table></div>
+<p class="src">source: <code>knowledge/rules/beam-kernel/refinements.sop</code></p>
+<h2>discourse.constraint — the hard invariants (kernel dialect)</h2>
+<p>Here <code>discourse.constraint</code> is used with <code>rule_kind=</code> (the kernel's invariant checklist), not with the reply-policy keys of <code>knowledge/rules/discourse/constraints.sop</code> — see <a href="discourse.html">Discourse & style</a> for the other dialect.</p>
+<div class="tw"><table><thead><tr><th>constraint</th><th>rule_kind</th><th>description</th></tr></thead><tbody><tr><td><code>require_lowering</code></td><td><code>require_lowering</code></td><td>Every abstract turn.question must be refined into a grounded discourse move or honest UNKNOWN.</td></tr><tr><td><code>forbid_ungrounded</code></td><td><code>forbid_ungrounded</code></td><td>Never fabricate attributes for unknown entities or missing attributes.</td></tr><tr><td><code>forbid_repeat</code></td><td><code>forbid_repeat</code></td><td>Do not repeat facts already delivered earlier in the current session.</td></tr><tr><td><code>forbid_cliche</code></td><td><code>forbid_cliche</code></td><td>Penalize or reject repetitive boilerplate openings and mechanical per-turn filler questions.</td></tr><tr><td><code>concise_direct</code></td><td><code>concise_direct</code></td><td>Keep factual answers crisp without padding unrelated trivia unless organically connected.</td></tr></tbody></table></div>
+<p class="src">source: <code>knowledge/rules/beam-kernel/refinements.sop</code></p>
+<h2>pref.weight — stratified preferences</h2>
+<div class="tw"><table><thead><tr><th>preference</th><th>layer</th><th>metric</th><th>weight</th></tr></thead><tbody><tr><td><code>pref_session_memory</code></td><td><span class="pill">session</span></td><td><code>memory_coherence</code></td><td>100</td></tr><tr><td><code>pref_session_honesty</code></td><td><span class="pill">session</span></td><td><code>epistemic_honesty</code></td><td>100</td></tr><tr><td><code>pref_user_causal_depth</code></td><td><span class="pill">user</span></td><td><code>causal_or_horn_insight</code></td><td>60</td></tr><tr><td><code>pref_policy_variety</code></td><td><span class="pill">policy</span></td><td><code>anti_cliche_variety</code></td><td>40</td></tr><tr><td><code>pref_default_parsimony</code></td><td><span class="pill">default</span></td><td><code>negative_redundancy</code></td><td>20</td></tr></tbody></table></div>
+<p>The layers are ordered session > user > policy > default: a session-level preference can never be outvoted by a policy-level one, which is what keeps the assistant honest ("declare UNKNOWN") even when a more fluent candidate exists.</p>
+<p class="src">source: <code>knowledge/rules/beam-kernel/refinements.sop</code></p>
+<h2>A whole wire, decoded</h2>
+<p>The first <code>beam.rule</code> of the file, key by key:</p>
+<pre><code>@b.def.deep beam.rule name=def_causal_context q_kind=ask_def q_kind=ask_prop q_kind=why style=causal_deep moves=direct_identity moves=causal_mechanism moves=related_link max_sentences=3 layer=policy weight=30</code></pre>
+<div class="tw"><table><thead><tr><th>key</th><th>value(s)</th></tr></thead><tbody><tr><td><code>name</code></td><td>def_causal_context</td></tr><tr><td><code>q_kind</code></td><td>ask_def<br>ask_prop<br>why</td></tr><tr><td><code>style</code></td><td>causal_deep</td></tr><tr><td><code>moves</code></td><td>direct_identity<br>causal_mechanism<br>related_link</td></tr><tr><td><code>max_sentences</code></td><td>3</td></tr><tr><td><code>layer</code></td><td>policy</td></tr><tr><td><code>weight</code></td><td>30</td></tr></tbody></table></div>
+<p class="src">source: <code>knowledge/rules/beam-kernel/refinements.sop</code></p>
+      <footer>
+        Generated at 2026-12-01T12:38:59.813Z — run <code>npm run wiki:build</code> (or <code>node tools/build-wiki.mjs</code>) to refresh.
+        Every table on this page is read from the repository at build time; regenerate after changing
+        <code>schemas/</code>, <code>worlds/</code>, <code>knowledge/</code> or <code>eval/</code>.
+        Back to the <a href="index.html">wiki hub</a>.
+      </footer>
+    </article>
+  </main>
+</div>
+<script>
+(function () {
+  var b = document.getElementById('navtoggle');
+  var s = document.getElementById('sidebar');
+  var k = document.getElementById('backdrop');
+  var toggle = function (on) {
+    s.classList.toggle('open', on);
+    k.classList.toggle('show', on);
+  };
+  if (b) b.addEventListener('click', function () { toggle(!s.classList.contains('open')); });
+  if (k) k.addEventListener('click', function () { toggle(false); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Preferences — sop-to-action wiki</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="navtoggle" aria-label="Open navigation" aria-controls="sidebar">&#9776;</button>
+  <span class="crumb">Preferences</span>
+</header>
+<div id="backdrop"></div>
+<div class="layout">
+  <aside id="sidebar">
+    <div class="brand">sop-to-action wiki <small>generated from the repo data</small></div>
+    <nav><div class="group">Overview</div><a class="item" href="index.html">Wiki hub<small>what this is, live stats</small></a><a class="item" href="pipeline.html">Concepts &amp; phases<small>how one turn travels</small></a><div class="group">Data &amp; schemas</div><a class="item" href="schemas.html">Schemas &amp; wire types<small>every slot, every enum</small></a><a class="item" href="knowledge.html">Knowledge tree<small>shards, counts, SKW export</small></a><a class="item active" href="preferences.html">Preferences<small>agent.pref layers</small></a><div class="group">Strategies</div><a class="item" href="strategies.html">All strategies<small>5 engines, what differs</small></a><a class="item" href="strategy-decision-table.html">decision-table<small>pipeline + rules</small></a><a class="item" href="strategy-beam-kernel.html">beam-kernel<small>pipeline + rules</small></a><a class="item" href="strategy-horn-regression.html">horn-regression<small>pipeline + rules</small></a><a class="item" href="strategy-guided-synthesis.html">guided-synthesis<small>pipeline + rules</small></a><a class="item" href="strategy-episodic-qud.html">episodic-qud<small>pipeline + rules</small></a><div class="group">Interfaces</div><a class="item" href="tools.html">Tools &amp; ops<small>op registry + CLI</small></a><a class="item" href="intents.html">Intent taxonomy<small>patterns + cue phrases</small></a><a class="item" href="discourse.html">Discourse &amp; style<small>moves, constraints</small></a><div class="group">Quality</div><a class="item" href="eval.html">Evaluation<small>cases, auto-checks, metrics</small></a><a class="item" href="quality.html">Failure classes<small>defect → mechanism</small></a><a class="item" href="roadmap.html">Roadmap<small>planned work, honestly</small></a></nav>
+  </aside>
+  <main>
+    <article>
+      <h1>Preferences</h1>
+      <p class="lead">Where every style knob lives, what it means, and in which order the layers win.</p>
+<h2>Three layers, one object</h2>
+<p>Every op receives the same <code>ctx.prefs</code> — an <code>EffectivePrefs</code> instance built per turn. It answers <code>get</code>/<code>getAll</code>/<code>getBool</code>/<code>getNumber</code>/<code>all</code> with session values first and the global store second, and never needs to know which layer a value came from.</p>
+<div class="tw"><table><thead><tr><th>layer</th><th>where it lives</th><th>how it is written</th></tr></thead><tbody><tr><td>request</td><td>the current turn / the API call</td><td><b>not implemented</b> — <code>effectivePrefs(globalStore, session)</code> merges only two layers today; a per-request override is on the <a href="roadmap.html">roadmap</a></td></tr><tr><td>session</td><td><code>session.prefs</code> (in memory)</td><td>written by <code>applyStatePrefIntents</code> from <code>state_pref</code> intents after every turn — e.g. "keep it short" sets <code>max_sentences=2</code></td></tr><tr><td>global</td><td><code>knowledge/preferences/*.sop</code> (<code>agent.pref</code> wires)</td><td>loaded and strictly validated by <code>PreferenceStore</code> at synthesizer construction; exposed as <code>catalog.prefs</code></td></tr><tr><td>defaults</td><td>the code (<code>resolveReplyStyle</code>, per-op fallbacks)</td><td>used when no layer defines the key</td></tr></tbody></table></div>
+<p class="src">source: <code>src/knowledge/preferences.mjs</code>, <code>knowledge/preferences/style.sop</code>, <code>src/index.mjs</code></p>
+<h2>Resolution order</h2>
+<ol><li>A <code>state_pref</code> intent of this session (for example <code>arg.pref=max_sentences arg.val=2</code>) — <code>EffectivePrefs.get</code> checks <code>session.prefs</code> first and returns it.</li><li>The global <code>agent.pref</code> store (<code>knowledge/preferences/*.sop</code>), the second lookup.</li><li>The code default of the consumer (<code>resolveReplyStyle</code> defaults: <code>max_sentences=4</code>, <code>prefer_contrasts=true</code>, <code>prefer_memory_bridges=true</code>, <code>pref.followups=true</code>).</li></ol>
+<p>Because the session layer wins, a user statement can tighten or relax the house style but can never be overridden by it.</p>
+<p class="src">source: <code>src/knowledge/preferences.mjs</code>, <code>src/rewriters/transforms.mjs</code></p>
+<h2>The global <code>agent.pref</code> wires</h2>
+<h3>knowledge/preferences/style.sop</h3>
+<div class="tw"><table><thead><tr><th>wire id</th><th>key</th><th>value</th></tr></thead><tbody><tr><td><code>pref.style</code></td><td><code>tone</code></td><td><code>curious_and_warm</code></td></tr><tr><td><span class="muted">↳</span></td><td><code>max_sentences</code></td><td><code>4</code></td></tr><tr><td><span class="muted">↳</span></td><td><code>prefer_contrasts</code></td><td><code>true</code></td></tr><tr><td><span class="muted">↳</span></td><td><code>prefer_memory_bridges</code></td><td><code>true</code></td></tr><tr><td><span class="muted">↳</span></td><td><code>avoid_dry_lists</code></td><td><code>true</code></td></tr><tr><td><span class="muted">↳</span></td><td><code>min_rich_findings</code></td><td><code>2</code></td></tr><tr><td><code>pref.naturalness</code></td><td><code>pref.repeat</code></td><td><code>never</code></td></tr><tr><td><span class="muted">↳</span></td><td><code>pref.digressions</code></td><td><code>on_topic</code></td></tr><tr><td><span class="muted">↳</span></td><td><code>pref.clarifications</code></td><td><code>eager</code></td></tr><tr><td><span class="muted">↳</span></td><td><code>pref.acknowledgments</code></td><td><code>warm</code></td></tr></tbody></table></div>
+<p>Two wires, both <code>agent.pref</code>: <code>pref.style</code> (length, tone and weave knobs) and <code>pref.naturalness</code> (the <code>pref.*</code> naturalness switches the reply path reads). Their meaning is documented next to them in the file itself.</p>
+<p class="src">source: <code>knowledge/preferences/style.sop</code></p>
+<h2>The schema that keeps them honest</h2>
+<p><code>agent.pref</code> is a closed type with named slots for the known keys and a <code>pref.</code> prefix slot for future ones, so a new preference key validates without a schema edit (<code>prefix=true many=true</code>).</p>
+<div class="tw"><table><thead><tr><th>slot key</th><th>types</th><th>flags</th></tr></thead><tbody><tr><td><code>tone</code></td><td><code>atom</code></td><td><span class="muted">—</span></td></tr><tr><td><code>max_sentences</code></td><td><code>integer</code></td><td>min=1</td></tr><tr><td><code>prefer_contrasts</code></td><td><code>boolean</code></td><td><span class="muted">—</span></td></tr><tr><td><code>prefer_memory_bridges</code></td><td><code>boolean</code></td><td><span class="muted">—</span></td></tr><tr><td><code>avoid_dry_lists</code></td><td><code>boolean</code></td><td><span class="muted">—</span></td></tr><tr><td><code>min_rich_findings</code></td><td><code>integer</code></td><td>min=0</td></tr><tr><td><code>pref.</code></td><td><code>atom</code> <code>string</code> <code>boolean</code> <code>number</code></td><td><span class="pill">prefix</span> <span class="pill">many</span></td></tr></tbody></table></div>
+<p>Full slot documentation: <a href="schemas.html#type-agent.pref">agent.pref in the schema page</a>.</p>
+<p class="src">source: <code>schemas/w.s2a.pref.schema.sop</code></p>
+<h2>How a preference gets stated</h2>
+<p>The intent layer recognises the statements; the host merges them. Only these 6 patterns emit <code>state_pref</code> today:</p>
+<div class="tw"><table><thead><tr><th>pattern</th><th>cue value</th><th>payload</th></tr></thead><tbody><tr><td><code>pref_brevity_forward</code></td><td>pref_from_now, pref_brevity</td><td><code>arg.pref</code>=max_sentences <code>arg.val</code>=2</td></tr><tr><td><code>pref_detail_forward</code></td><td>pref_from_now, pref_detail</td><td><code>arg.pref</code>=max_sentences <code>arg.val</code>=6</td></tr><tr><td><code>pref_brevity</code></td><td>pref_brevity</td><td><code>arg.pref</code>=max_sentences <code>arg.val</code>=2</td></tr><tr><td><code>pref_detail</code></td><td>pref_detail</td><td><code>arg.pref</code>=max_sentences <code>arg.val</code>=6</td></tr><tr><td><code>pref_no_followups</code></td><td>pref_no_followups</td><td><code>arg.pref</code>=pref.followups <code>arg.val</code>=false</td></tr><tr><td><code>pref_forward</code></td><td>pref_from_now</td><td><span class="muted">—</span></td></tr></tbody></table></div>
+<p><code>applyStatePrefIntents</code> (host side) copies <code>arg.pref</code>/<code>arg.val</code> into <code>session.prefs</code> for the rest of the session; the <code>chat.reply</code> op itself stays pure and never writes session state.</p>
+<p class="src">source: <code>knowledge/rules/intent/patterns.sop</code>, <code>src/knowledge/preferences.mjs</code></p>
+      <footer>
+        Generated at 2026-12-01T12:38:59.813Z — run <code>npm run wiki:build</code> (or <code>node tools/build-wiki.mjs</code>) to refresh.
+        Every table on this page is read from the repository at build time; regenerate after changing
+        <code>schemas/</code>, <code>worlds/</code>, <code>knowledge/</code> or <code>eval/</code>.
+        Back to the <a href="index.html">wiki hub</a>.
+      </footer>
+    </article>
+  </main>
+</div>
+<script>
+(function () {
+  var b = document.getElementById('navtoggle');
+  var s = document.getElementById('sidebar');
+  var k = document.getElementById('backdrop');
+  var toggle = function (on) {
+    s.classList.toggle('open', on);
+    k.classList.toggle('show', on);
+  };
+  if (b) b.addEventListener('click', function () { toggle(!s.classList.contains('open')); });
+  if (k) k.addEventListener('click', function () { toggle(false); });
+})();
+</script>
+</body>
+</html>

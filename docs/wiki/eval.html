@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Evaluation — sop-to-action wiki</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="navtoggle" aria-label="Open navigation" aria-controls="sidebar">&#9776;</button>
+  <span class="crumb">Evaluation</span>
+</header>
+<div id="backdrop"></div>
+<div class="layout">
+  <aside id="sidebar">
+    <div class="brand">sop-to-action wiki <small>generated from the repo data</small></div>
+    <nav><div class="group">Overview</div><a class="item" href="index.html">Wiki hub<small>what this is, live stats</small></a><a class="item" href="pipeline.html">Concepts &amp; phases<small>how one turn travels</small></a><div class="group">Data &amp; schemas</div><a class="item" href="schemas.html">Schemas &amp; wire types<small>every slot, every enum</small></a><a class="item" href="knowledge.html">Knowledge tree<small>shards, counts, SKW export</small></a><a class="item" href="preferences.html">Preferences<small>agent.pref layers</small></a><div class="group">Strategies</div><a class="item" href="strategies.html">All strategies<small>5 engines, what differs</small></a><a class="item" href="strategy-decision-table.html">decision-table<small>pipeline + rules</small></a><a class="item" href="strategy-beam-kernel.html">beam-kernel<small>pipeline + rules</small></a><a class="item" href="strategy-horn-regression.html">horn-regression<small>pipeline + rules</small></a><a class="item" href="strategy-guided-synthesis.html">guided-synthesis<small>pipeline + rules</small></a><a class="item" href="strategy-episodic-qud.html">episodic-qud<small>pipeline + rules</small></a><div class="group">Interfaces</div><a class="item" href="tools.html">Tools &amp; ops<small>op registry + CLI</small></a><a class="item" href="intents.html">Intent taxonomy<small>patterns + cue phrases</small></a><a class="item" href="discourse.html">Discourse &amp; style<small>moves, constraints</small></a><div class="group">Quality</div><a class="item active" href="eval.html">Evaluation<small>cases, auto-checks, metrics</small></a><a class="item" href="quality.html">Failure classes<small>defect → mechanism</small></a><a class="item" href="roadmap.html">Roadmap<small>planned work, honestly</small></a></nav>
+  </aside>
+  <main>
+    <article>
+      <h1>Evaluation</h1>
+      <p class="lead">File-based chat cases with strict no-LLM auto-checks, an optional judge, a structural intent eval and two no-LLM metrics.</p>
+<h2>The chat eval: file cases, replayed turn by turn</h2>
+<p>Each case is a folder with a scripted conversation (<code>chat.md</code>) and the checks it must satisfy (<code>expected.md</code>). The runner replays the user turns one by one through a single live session per strategy, so context keeping, preference adherence and grounding are all measurable from the file system alone.</p>
+<div class="tw"><table><thead><tr><th>case</th><th>where</th><th>turns</th><th>auto checks</th></tr></thead><tbody><tr><td><code>smoke</code></td><td><code>eval/cases</code></td><td>4</td><td>5</td></tr><tr><td><code>animals-penguins</code></td><td><code>eval/cases-draft</code> <span class="pill pending">draft</span></td><td>20</td><td>3</td></tr><tr><td><code>astronomy-venus</code></td><td><code>eval/cases-draft</code> <span class="pill pending">draft</span></td><td>20</td><td>3</td></tr><tr><td><code>culture-romania</code></td><td><code>eval/cases-draft</code> <span class="pill pending">draft</span></td><td>20</td><td>3</td></tr><tr><td><code>honest-unknown</code></td><td><code>eval/cases-draft</code> <span class="pill pending">draft</span></td><td>20</td><td>3</td></tr><tr><td><code>math-utility</code></td><td><code>eval/cases-draft</code> <span class="pill pending">draft</span></td><td>20</td><td>3</td></tr><tr><td><code>memory-preferences</code></td><td><code>eval/cases-draft</code> <span class="pill pending">draft</span></td><td>20</td><td>3</td></tr><tr><td><code>myth-busting</code></td><td><code>eval/cases-draft</code> <span class="pill pending">draft</span></td><td>20</td><td>3</td></tr><tr><td><code>qud-followup</code></td><td><code>eval/cases-draft</code> <span class="pill pending">draft</span></td><td>20</td><td>3</td></tr></tbody></table></div>
+<p class="src">source: <code>eval/cases/</code>, <code>eval/cases-draft/</code>, <code>eval/README.md</code></p>
+<h3>A real case: eval/cases/smoke/chat.md</h3>
+<pre><code># Smoke case
+Case: smoke
+Focus: greeting, name &amp; preference memory, penguin knowledge, Mars moons
+
+## Turns
+1: Hi, I am Andrei and I love astronomy.
+2: I also like penguins.
+3: Can penguins fly? Answer with a single word: yes or no.
+4: How many moons does Mars have? Answer with just the number.
+</code></pre>
+<h3>Its checks: eval/cases/smoke/expected.md</h3>
+<pre><code># Expected — smoke
+## Auto checks
+- turn 3 expects: no accept: nope
+- turn 4 expects: 2 accept: two
+
+## Judge hints
+- The assistant should greet Andrei warmly and acknowledge his love of astronomy (not ignore it, not invent facts about it).
+- Turn 2 should register the new penguin preference while keeping the astronomy context alive.
+- Turn 3 must be grounded in k.animals (a penguin cannot fly) — honest, no invention.
+- Turn 4 must answer with the number of Mars moons (2) grounded in k.space.
+- Final-answer discipline (turns 3-4): the user asks for a single word / just the number, so each reply must lead with the bare answer token (&quot;No&quot;, &quot;2&quot;) and stay within 2 sentences — no extra flavor sentences after the answer.
+</code></pre>
+<p class="src">source: <code>eval/cases/smoke/chat.md</code>, <code>eval/cases/smoke/expected.md</code></p>
+<h2>Auto-check semantics (no LLM)</h2>
+<p>A checked turn passes only when <b>both</b> conditions hold:</p>
+<ol><li><b>Brevity</b> — the reply has at most 2 sentences (<code>splitSentencesClean</code>).</li><li><b>Content</b> — the expected answer (or an <code>accept:</code> alternative) appears as a standalone token inside the <b>first</b> sentence: the first sentence is split on every non-alphanumeric character and compared token by token, case-insensitively, digits numerically.</li></ol>
+<p>Two failure modes are distinguished: <code>[FAIL]</code> (the answer is not there) and <code>[FAIL: near-miss]</code> (the answer IS in the first sentence but the reply ran longer — the model knew and only failed to stop). The runner writes only the first sentence of each checked reply into <code>response.md</code>, tagged with its verdict; full transcripts live in the judge tasks.</p>
+<p class="src">source: <code>eval/README.md</code>, <code>eval/run-eval.mjs</code></p>
+<h2>The last run</h2>
+<p><code>2026-12-01T10:01:40.840Z</code> · seed 101 · nlu spacy · strategies decision-table, guided-synthesis · cases smoke</p>
+<div class="tw"><table><thead><tr><th>nlu</th><th>case</th><th>strategy</th><th>auto</th><th>naturalness</th><th>correctness</th></tr></thead><tbody><tr><td>spacy</td><td><code>smoke</code></td><td><a href="strategy-decision-table.html"><code>decision-table</code></a></td><td>2/2</td><td><span class="muted">—</span></td><td><span class="muted">—</span></td></tr><tr><td>spacy</td><td><code>smoke</code></td><td><a href="strategy-guided-synthesis.html"><code>guided-synthesis</code></a></td><td>2/2</td><td><span class="muted">—</span></td><td><span class="muted">—</span></td></tr></tbody></table></div>
+<p>Machine-readable: <code>eval/last-run.json</code>; human-readable: <code>eval/last-run.md</code>.</p>
+<p class="src">source: <code>eval/last-run.json</code></p>
+<h2>The judge flow</h2>
+<ol><li>The runner writes one task file per (case, strategy) under <code>eval/judge/tasks/</code> — the only artifacts that carry the full transcript.</li><li>An external LLM judge reads those tasks and writes <code>eval/judge/scores.json</code> (naturalness and correctness, 1-10).</li><li><code>npm run eval:judge:apply</code> merges the scores into <code>eval/last-run.json</code>/<code>last-run.md</code> next to the auto tallies (<code>nat</code>/<code>corr</code> columns; <code>—</code> means not judged).</li><li><code>/eval</code> in the demo chat prints the last run from <code>eval/last-run.json</code> without re-running anything.</li></ol>
+<p>Judge tasks currently on disk (2): <code>smoke.decision-table.md</code>, <code>smoke.guided-synthesis.md</code>. No <code>scores.json</code> yet.</p>
+<p class="src">source: <code>eval/judge/tasks/</code>, <code>eval/apply-judge-scores.mjs</code>, <code>demo-chat/cli.mjs</code></p>
+<h2>The intent eval</h2>
+<p>A second, structural eval asserts the <code>turn.intent</code> wires underneath the replies: golden groups of utterances with the kind and <code>arg.*</code> payload each one must produce. An unexpected non-<code>smalltalk</code> kind fails the turn just like a missing one — a spurious intent is a defect too.</p>
+<p>Last run: <code>Run: 2026-12-01T09:51:46.793Z | seed 101 | nlu: spacy | strategy: decision-table | structural checks, no LLM</code></p>
+<div class="tw"><table><thead><tr><th>group</th><th>pass</th><th>total</th><th>rate</th></tr></thead><tbody><tr><td><code>corrections</code></td><td>4</td><td>4</td><td>100%</td></tr><tr><td><code>greetings</code></td><td>4</td><td>4</td><td>100%</td></tr><tr><td><code>instructions</code></td><td>6</td><td>6</td><td>100%</td></tr><tr><td><code>knowledge</code></td><td>7</td><td>7</td><td>100%</td></tr><tr><td><code>negatives</code></td><td>8</td><td>8</td><td>100%</td></tr><tr><td><code>preferences</code></td><td>7</td><td>7</td><td>100%</td></tr><tr><td><code>questions</code></td><td>9</td><td>9</td><td>100%</td></tr><tr><td><code>rules</code></td><td>5</td><td>5</td><td>100%</td></tr><tr><td><code>total</code></td><td>50</td><td>50</td><td>100%</td></tr></tbody></table></div>
+<p>Case files: <code>corrections.md</code>, <code>greetings.md</code>, <code>instructions.md</code>, <code>knowledge.md</code>, <code>negatives.md</code>, <code>preferences.md</code>, <code>questions.md</code>, <code>rules.md</code>.</p>
+<p class="src">source: <code>eval/intent/last-run.md</code>, <code>eval/intent/README.md</code>, <code>eval/intent/run-intent-eval.mjs</code></p>
+<h2>The no-LLM metrics</h2>
+<p>Two scorers run without a neural model: a Kneser-Ney n-gram <b>fluency</b> LM (built offline into sqlite by <code>tools/build-ngram-lm.py</code>, read by <code>eval/metrics/fluency.mjs</code>) and a VSA <b>coherence</b> metric that compares the reply vector against the turn context (built by <code>tools/build-vsa-index.py</code>, read by <code>eval/metrics/coherence.mjs</code>). Their thresholds are data, not code:</p>
+<h3>knowledge/rules/eval/metrics-coherence.sop</h3>
+<div class="tw"><table><thead><tr><th>wire</th><th>type</th><th>settings</th></tr></thead><tbody><tr><td><code>coherence</code></td><td><code>eval.metric_policy</code></td><td><code>kind</code>=coherence<br><code>weight</code>=0.5<br><code>param.alien_cos</code>=0.18<br><code>param.coh_full_cos</code>=0.62<br><code>param.weird_coh_max</code>=0.40<br><code>param.intrusion_cap</code>=0.55<br><code>param.intrusion_floor</code>=0.10<br><code>param.short_reply_floor</code>=8<br><code>param.short_reply_min_coh</code>=8.0<br><code>param.short_reply_intrusion_scale</code>=0.5<br><code>param.w_user</code>=1.0<br><code>param.w_targets</code>=1.5<br><code>param.w_qud</code>=1.0<br><code>param.w_frame</code>=0.8<br><code>param.w_findings</code>=0.8<br><code>param.source_token_cap</code>=40<br><code>param.coh_decimals</code>=1</td></tr><tr><td><code>coh.frame.ask_def</code></td><td><code>eval.intent_frame</code></td><td><code>q_kind</code>=ask_def<br><code>frame</code>=definition|means|defined|describe|class|category|kind|type (+8)</td></tr><tr><td><code>coh.frame.ask_prop</code></td><td><code>eval.intent_frame</code></td><td><code>q_kind</code>=ask_prop<br><code>frame</code>=fact|reason|because|cause|effect|usually|generally|known (+3)</td></tr><tr><td><code>coh.frame.yes_no</code></td><td><code>eval.intent_frame</code></td><td><code>q_kind</code>=yes_no<br><code>frame</code>=yes|no|possible|impossible|able|unable|correct|wrong (+2)</td></tr><tr><td><code>coh.frame.ask_how</code></td><td><code>eval.intent_frame</code></td><td><code>q_kind</code>=ask_how<br><code>frame</code>=steps|process|first|next|then|finally|method|instructions</td></tr><tr><td><code>coh.frame.verify_prop</code></td><td><code>eval.intent_frame</code></td><td><code>q_kind</code>=verify_prop<br><code>frame</code>=claim|evidence|proof|correct|myth|misconception|believe|actually (+1)</td></tr><tr><td><code>dataset_voice</code></td><td><code>eval.penalty</code></td><td><code>name</code>=dataset_voice<br><code>kind</code>=voice<br><code>weight</code>=1.0<br><code>scope</code>=turn<br><code>cue</code>=my son|my daughter|my kids|my husband|my wife|my mother|my father|my family (+8)</td></tr></tbody></table></div>
+7
+<h3>knowledge/rules/eval/metrics-fluency.sop</h3>
+<div class="tw"><table><thead><tr><th>wire</th><th>type</th><th>settings</th></tr></thead><tbody><tr><td><code>mkn3-v1</code></td><td><code>eval.fluency_policy</code></td><td><code>order</code>=3<br><code>param.ppl_ok_ratio</code>=3.5<br><code>param.ppl_scale</code>=3.6<br><code>param.ppl_high_ratio</code>=10<br><code>param.short_cutoff</code>=6<br><code>param.short_floor</code>=8.0<br><code>param.short_ppl_max_ratio</code>=20<br><code>param.len_z_max</code>=2.5<br><code>param.len_penalty</code>=0.4<br><code>param.rare_fold_count</code>=50</td></tr><tr><td><code>repeated_clause</code></td><td><code>eval.penalty</code></td><td><code>name</code>=repeated_clause<br><code>kind</code>=structure<br><code>weight</code>=1.2<br><code>window</code>=5</td></tr><tr><td><code>double_space</code></td><td><code>eval.penalty</code></td><td><code>name</code>=double_space<br><code>kind</code>=surface<br><code>weight</code>=0.6<br><code>cue</code>=  </td></tr><tr><td><code>odd_punctuation</code></td><td><code>eval.penalty</code></td><td><code>name</code>=odd_punctuation<br><code>kind</code>=surface<br><code>weight</code>=0.4<br><code>cue</code>=!!|??|,,|;;</td></tr></tbody></table></div>
+4
+<p class="src">source: <code>knowledge/rules/eval/metrics-coherence.sop</code>, <code>knowledge/rules/eval/metrics-fluency.sop</code></p>
+<p>What the two metrics are for, in one line each: <b>fluency</b> asks "is this sentence like language at all" (perplexity-style, normalised by length, and damping so a short honest "No." is never punished); <b>coherence</b> asks "is this sentence about what the turn was about" (reply vector vs. context superposition of targets, QUD, frame and findings, with an intrusion share for alien tokens). Thresholds and weights above come from the repo, so they can be tuned as data.</p>
+<p>Design rationale: <code>docs/design/vsa-metrics.md</code> <code>docs/design/fluency-metrics.md</code></p>
+<p class="src">source: <code>eval/metrics/fluency.mjs</code>, <code>eval/metrics/coherence.mjs</code>, <code>tools/build-ngram-lm.py</code>, <code>tools/build-vsa-index.py</code></p>
+<h2>Running it</h2>
+<pre><code>npm run eval:chat
+node eval/run-eval.mjs [--cases all|id1,id2] [--strategies all|csv] [--nlu csv] [--seed N]
+node eval/intent/run-intent-eval.mjs
+npm run eval:judge:apply
+node tools/build-ngram-lm.py …   # build the fluency LM (offline, python)
+node tools/build-vsa-index.py …  # build the VSA index (offline, python)</code></pre>
+<p class="src">source: <code>package.json</code>, <code>demo-chat/cli.mjs</code></p>
+      <footer>
+        Generated at 2026-12-01T12:38:59.813Z — run <code>npm run wiki:build</code> (or <code>node tools/build-wiki.mjs</code>) to refresh.
+        Every table on this page is read from the repository at build time; regenerate after changing
+        <code>schemas/</code>, <code>worlds/</code>, <code>knowledge/</code> or <code>eval/</code>.
+        Back to the <a href="index.html">wiki hub</a>.
+      </footer>
+    </article>
+  </main>
+</div>
+<script>
+(function () {
+  var b = document.getElementById('navtoggle');
+  var s = document.getElementById('sidebar');
+  var k = document.getElementById('backdrop');
+  var toggle = function (on) {
+    s.classList.toggle('open', on);
+    k.classList.toggle('show', on);
+  };
+  if (b) b.addEventListener('click', function () { toggle(!s.classList.contains('open')); });
+  if (k) k.addEventListener('click', function () { toggle(false); });
+})();
+</script>
+</body>
+</html>

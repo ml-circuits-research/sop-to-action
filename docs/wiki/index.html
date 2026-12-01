@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>sop-to-action wiki — sop-to-action wiki</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="navtoggle" aria-label="Open navigation" aria-controls="sidebar">&#9776;</button>
+  <span class="crumb">sop-to-action wiki</span>
+</header>
+<div id="backdrop"></div>
+<div class="layout">
+  <aside id="sidebar">
+    <div class="brand">sop-to-action wiki <small>generated from the repo data</small></div>
+    <nav><div class="group">Overview</div><a class="item active" href="index.html">Wiki hub<small>what this is, live stats</small></a><a class="item" href="pipeline.html">Concepts &amp; phases<small>how one turn travels</small></a><div class="group">Data &amp; schemas</div><a class="item" href="schemas.html">Schemas &amp; wire types<small>every slot, every enum</small></a><a class="item" href="knowledge.html">Knowledge tree<small>shards, counts, SKW export</small></a><a class="item" href="preferences.html">Preferences<small>agent.pref layers</small></a><div class="group">Strategies</div><a class="item" href="strategies.html">All strategies<small>5 engines, what differs</small></a><a class="item" href="strategy-decision-table.html">decision-table<small>pipeline + rules</small></a><a class="item" href="strategy-beam-kernel.html">beam-kernel<small>pipeline + rules</small></a><a class="item" href="strategy-horn-regression.html">horn-regression<small>pipeline + rules</small></a><a class="item" href="strategy-guided-synthesis.html">guided-synthesis<small>pipeline + rules</small></a><a class="item" href="strategy-episodic-qud.html">episodic-qud<small>pipeline + rules</small></a><div class="group">Interfaces</div><a class="item" href="tools.html">Tools &amp; ops<small>op registry + CLI</small></a><a class="item" href="intents.html">Intent taxonomy<small>patterns + cue phrases</small></a><a class="item" href="discourse.html">Discourse &amp; style<small>moves, constraints</small></a><div class="group">Quality</div><a class="item" href="eval.html">Evaluation<small>cases, auto-checks, metrics</small></a><a class="item" href="quality.html">Failure classes<small>defect → mechanism</small></a><a class="item" href="roadmap.html">Roadmap<small>planned work, honestly</small></a></nav>
+  </aside>
+  <main>
+    <article>
+      <h1>sop-to-action wiki</h1>
+      <p class="lead">Every concept, schema, wire type, strategy, rule collection and tool — generated from the repository.</p>
+<h2>What this system is</h2>
+<p><code>sop-to-action</code> is a symbolic chat engine: a user turn becomes a <b>SOP Lang v1.1 circuit</b> on a blackboard, the circuit is rewritten by a registry of ops, a strategy plans and solves the turn, and a realizer writes the reply. Everything that decides <i>what</i> happens — schemas, rules, cues, discourse patterns, constraints, preferences, knowledge — is data in <code>.sop</code> files; the JavaScript is glue. That is why this wiki can be generated: the facts are files.</p>
+<ul><li><b>Closed schemas.</b> Every wire type and every slot key is declared in <code>schemas/*.sop</code> and validated strictly; a typo in the data fails loudly at startup, not silently at run time.</li><li><b>One op registry.</b> <code>src/rewriters/index.mjs</code> maps op names to functions; <code>worlds/ops.sop</code> declares each op as an <code>op.decl</code> wire, and startup parity fails if the two diverge.</li><li><b>Interchangeable strategies.</b> Five engines share the same ops, the same grounding path and the same reply policy; only the reasoning/planning differs.</li><li><b>Intent layer.</b> <code>turn.intent</code> wires are produced from data (<code>knowledge/rules/intent/patterns.sop</code>) — no phrase list in code.</li><li><b>Reply policy as data.</b> <code>knowledge/rules/discourse/constraints.sop</code> decides what a reply may contain (coherence, anti-repeat, social acknowledgements, fallbacks).</li><li><b>Measured, no LLM in the loop.</b> File-based eval cases with strict auto-checks, plus a fluency LM and a VSA coherence metric.</li><li><b>Honest by construction.</b> Absence is a wire (<code>kind=unknown_entity</code>), never an invented sentence.</li></ul>
+<p class="src">source: <code>README.md</code>, <code>vision/proposal.md</code></p>
+<h2>The wiki, by section</h2>
+<h3>Overview</h3>
+<ul><li><a href="index.html">Wiki hub</a> — <span class="muted">what this is, live stats</span></li><li><a href="pipeline.html">Concepts &amp; phases</a> — <span class="muted">how one turn travels</span></li></ul>
+<h3>Data & schemas</h3>
+<ul><li><a href="schemas.html">Schemas &amp; wire types</a> — <span class="muted">every slot, every enum</span></li><li><a href="knowledge.html">Knowledge tree</a> — <span class="muted">shards, counts, SKW export</span></li><li><a href="preferences.html">Preferences</a> — <span class="muted">agent.pref layers</span></li></ul>
+<h3>Strategies</h3>
+<ul><li><a href="strategies.html">All strategies</a> — <span class="muted">5 engines, what differs</span></li><li><a href="strategy-decision-table.html">decision-table</a> — <span class="muted">pipeline + rules</span></li><li><a href="strategy-beam-kernel.html">beam-kernel</a> — <span class="muted">pipeline + rules</span></li><li><a href="strategy-horn-regression.html">horn-regression</a> — <span class="muted">pipeline + rules</span></li><li><a href="strategy-guided-synthesis.html">guided-synthesis</a> — <span class="muted">pipeline + rules</span></li><li><a href="strategy-episodic-qud.html">episodic-qud</a> — <span class="muted">pipeline + rules</span></li></ul>
+<h3>Interfaces</h3>
+<ul><li><a href="tools.html">Tools &amp; ops</a> — <span class="muted">op registry + CLI</span></li><li><a href="intents.html">Intent taxonomy</a> — <span class="muted">patterns + cue phrases</span></li><li><a href="discourse.html">Discourse &amp; style</a> — <span class="muted">moves, constraints</span></li></ul>
+<h3>Quality</h3>
+<ul><li><a href="eval.html">Evaluation</a> — <span class="muted">cases, auto-checks, metrics</span></li><li><a href="quality.html">Failure classes</a> — <span class="muted">defect → mechanism</span></li><li><a href="roadmap.html">Roadmap</a> — <span class="muted">planned work, honestly</span></li></ul>
+<p class="src">source: <code>tools/build-wiki.mjs (pageRegistry)</code></p>
+<h2>Live statistics (computed at build time)</h2>
+<div class="tw"><table><thead><tr><th>Measure</th><th>Value</th><th>Where it comes from</th></tr></thead><tbody><tr><td>Wire types (schemas)</td><td>41</td><td>across 14 schema files</td></tr><tr><td>Slot keys (schemas)</td><td>257</td><td>every key, enum and bound documented</td></tr><tr><td>Registry ops</td><td>29</td><td>one <code>op.decl</code> wire each in <code>worlds/ops.sop</code></td></tr><tr><td>Decision-table groups / rules</td><td>6 / 27</td><td><code>knowledge/rules/decision-table/tables.sop</code></td></tr><tr><td>Intent patterns</td><td>40</td><td><code>knowledge/rules/intent/patterns.sop</code></td></tr><tr><td>Cue phrases</td><td>332</td><td><code>worlds/lexical-cues.sop</code></td></tr><tr><td>Discourse patterns</td><td>41</td><td><code>worlds/discourse-patterns.sop</code></td></tr><tr><td>Discourse constraints</td><td>16</td><td><code>knowledge/rules/discourse/constraints.sop</code></td></tr><tr><td>Knowledge wires</td><td>10,400</td><td>77 <code>.sop</code> files, 11,358 lines</td></tr><tr><td>Chat eval cases</td><td>1 curated + 8 draft</td><td><code>eval/cases/</code>, <code>eval/cases-draft/</code></td></tr><tr><td>Intent eval</td><td>50/50 (100%)</td><td><code>eval/intent/last-run.md</code></td></tr><tr><td>Strategies</td><td>5</td><td><code>decision-table</code>, <code>beam-kernel</code>, <code>horn-regression</code>, <code>guided-synthesis</code>, <code>episodic-qud</code></td></tr></tbody></table></div>
+<p class="src">source: <code>schemas/*.sop</code>, <code>worlds/ops.sop</code>, <code>knowledge/**</code>, <code>eval/**</code>, <code>tools/wire-inventory.mjs</code></p>
+<h2>The knowledge corpus at a glance</h2>
+<p>The knowledge tree holds <b>10,400</b> wires in <b>77</b> files (<b>11,358</b> lines). The largest single file is <b>909</b> lines — the <code>&lt;1000-line</code> sharding rule holds (average 148 lines/file).</p>
+<div class="tw"><table><thead><tr><th>Wire type</th><th>Count</th></tr></thead><tbody><tr><td><code>k.practical.qa</code></td><td>4,322</td></tr><tr><td><code>k.practical.ctx_qa</code></td><td>3,233</td></tr><tr><td><code>k.request.example</code></td><td>2,134</td></tr><tr><td><code>k.culture.item</code></td><td>317</td></tr><tr><td><code>core.word</code></td><td>254</td></tr><tr><td><code>intent.pattern</code></td><td>40</td></tr><tr><td><code>dt.rule</code></td><td>27</td></tr><tr><td><code>discourse.constraint</code></td><td>21</td></tr><tr><td><code>salience.rule</code></td><td>12</td></tr><tr><td><code>beam.rule</code></td><td>8</td></tr><tr><td><code>horn.rule</code></td><td>8</td></tr><tr><td><code>dt.group</code></td><td>6</td></tr><tr><td><code>pref.weight</code></td><td>5</td></tr><tr><td><code>eval.intent_frame</code></td><td>5</td></tr><tr><td><code>eval.penalty</code></td><td>4</td></tr><tr><td><code>agent.pref</code></td><td>2</td></tr><tr><td><code>eval.metric_policy</code></td><td>1</td></tr><tr><td><code>eval.fluency_policy</code></td><td>1</td></tr></tbody></table></div>
+<p><a href="knowledge.html">Full knowledge tree</a> — per-domain shards, headers, lazy loading, SKW export.</p>
+<p class="src">source: <code>node tools/wire-inventory.mjs</code></p>
+<h2>How to regenerate</h2>
+<ol><li>Run <code>node tools/build-wiki.mjs</code> (or <code>npm run wiki:build</code> once the script exists in <code>package.json</code>). It rewrites this whole directory.</li><li>The build reads <code>schemas/</code>, <code>worlds/</code>, <code>knowledge/</code>, <code>eval/</code>, <code>demo-chat/cli.mjs</code> and <code>package.json</code>; it imports the real parser (<code>src/core/sop.mjs</code>) and the real inventory (<code>tools/wire-inventory.mjs</code>) instead of re-implementing them.</li><li>It ends with a <b>link check</b>: every internal <code>href</code> and every <code>#anchor</code> must resolve inside the generated directory, otherwise the build fails.</li><li>The only timestamp is in the page footer (<code>generated at &lt;ISO&gt;</code>); the content is deterministic.</li></ol>
+<div class="note">The wiki reflects the working tree it was generated from. Files another worker is still editing show up in whatever state they are in at build time — regenerate to refresh.</div>
+      <footer>
+        Generated at 2026-12-01T12:38:59.813Z — run <code>npm run wiki:build</code> (or <code>node tools/build-wiki.mjs</code>) to refresh.
+        Every table on this page is read from the repository at build time; regenerate after changing
+        <code>schemas/</code>, <code>worlds/</code>, <code>knowledge/</code> or <code>eval/</code>.
+        Back to the <a href="index.html">wiki hub</a>.
+      </footer>
+    </article>
+  </main>
+</div>
+<script>
+(function () {
+  var b = document.getElementById('navtoggle');
+  var s = document.getElementById('sidebar');
+  var k = document.getElementById('backdrop');
+  var toggle = function (on) {
+    s.classList.toggle('open', on);
+    k.classList.toggle('show', on);
+  };
+  if (b) b.addEventListener('click', function () { toggle(!s.classList.contains('open')); });
+  if (k) k.addEventListener('click', function () { toggle(false); });
+})();
+</script>
+</body>
+</html>

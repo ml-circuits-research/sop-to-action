@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Strategy: episodic-qud — sop-to-action wiki</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="navtoggle" aria-label="Open navigation" aria-controls="sidebar">&#9776;</button>
+  <span class="crumb">Strategy: episodic-qud</span>
+</header>
+<div id="backdrop"></div>
+<div class="layout">
+  <aside id="sidebar">
+    <div class="brand">sop-to-action wiki <small>generated from the repo data</small></div>
+    <nav><div class="group">Overview</div><a class="item" href="index.html">Wiki hub<small>what this is, live stats</small></a><a class="item" href="pipeline.html">Concepts &amp; phases<small>how one turn travels</small></a><div class="group">Data &amp; schemas</div><a class="item" href="schemas.html">Schemas &amp; wire types<small>every slot, every enum</small></a><a class="item" href="knowledge.html">Knowledge tree<small>shards, counts, SKW export</small></a><a class="item" href="preferences.html">Preferences<small>agent.pref layers</small></a><div class="group">Strategies</div><a class="item" href="strategies.html">All strategies<small>5 engines, what differs</small></a><a class="item" href="strategy-decision-table.html">decision-table<small>pipeline + rules</small></a><a class="item" href="strategy-beam-kernel.html">beam-kernel<small>pipeline + rules</small></a><a class="item" href="strategy-horn-regression.html">horn-regression<small>pipeline + rules</small></a><a class="item" href="strategy-guided-synthesis.html">guided-synthesis<small>pipeline + rules</small></a><a class="item active" href="strategy-episodic-qud.html">episodic-qud<small>pipeline + rules</small></a><div class="group">Interfaces</div><a class="item" href="tools.html">Tools &amp; ops<small>op registry + CLI</small></a><a class="item" href="intents.html">Intent taxonomy<small>patterns + cue phrases</small></a><a class="item" href="discourse.html">Discourse &amp; style<small>moves, constraints</small></a><div class="group">Quality</div><a class="item" href="eval.html">Evaluation<small>cases, auto-checks, metrics</small></a><a class="item" href="quality.html">Failure classes<small>defect → mechanism</small></a><a class="item" href="roadmap.html">Roadmap<small>planned work, honestly</small></a></nav>
+  </aside>
+  <main>
+    <article>
+      <h1>Strategy: episodic-qud</h1>
+      <p class="lead">In-session learning of facts and rules, paragraph reading comprehension, and explicit Question-Under-Discussion state.</p>
+<h2>What it is</h2>
+<ul><li>Strategy 5: <code>episodic-qud</code> (Live In-Session Learning + Paragraph Reading Comprehension + QUD State).</li><li>- Compiles multi-sentence paragraphs and user-taught rules directly from <code>soplang-nlu</code> <code>syntax.*</code> wires</li><li>  into episodic session state verified by <code>proof-checker.mjs</code>.</li><li>- Tracks Question Under Discussion (<code>session.qud</code>: result sets, ordinal follow-ups, conversational WSD repair).</li><li>- Delegates encyclopedic / general-culture chat seamlessly to <code>GuidedSynthesisStrategy</code>.</li></ul>
+<p class="src">source: <code>src/strategies/episodic-qud.mjs</code></p>
+<h2>How a turn runs</h2>
+<ol><li>groundCircuit (shared).</li><li>tryResolveQudTurn — resolve an ordinal/result-set follow-up or a conversational WSD repair from session.qud.</li><li>opUtilitySolve — exact utility answers win before anything is learned from the turn.</li><li>processEpisodicAndQud — compile multi-sentence paragraphs and user-taught conditionals from syntax.* wires into episodic session state, each fact verified by proof-checker.mjs.</li><li>If the turn is encyclopedic or general-culture, delegate to GuidedSynthesisStrategy (same ops, same reply policy).</li><li>Write the reply1 wire and record the turn.</li></ol>
+<p class="src">source: <code>src/strategies/episodic-qud.mjs</code>, <code>src/strategies/shared-grounding.mjs</code></p>
+<h2>Its rule file</h2>
+<div class="note"><b>knowledge/rules/episodic-qud/rules.sop</b> is a comment-only placeholder: 0 wires (<code>parseSop</code> yields an empty array). The logic is JavaScript today; the Phase B plan is to externalize it into this file, exactly like the other three strategies.</div>
+<pre><code>Episodic-QUD strategy rules (SOP Lang v1.1) — placeholder for future externalization.
+
+This strategy currently keeps its logic in JavaScript (src/strategies/episodic-qud.mjs plus
+src/rewriters/episodic-qud.mjs, backed by src/strategies/shared-grounding.mjs): episodic
+fact/rule learning and question-under-discussion (QUD) tracking are implemented as code.
+Its rules will be externalized into this file later.
+
+This file intentionally contains zero wires (parseSop yields []).</code></pre>
+<p><code>session.episodic</code> (rules, facts, derived) and <code>session.qud</code> are the state this strategy owns; the CLI shows them with <code>/facts</code> and the QUD mode in the <code>/thinking</code> line. The rule file is a comment-only placeholder until Phase B.</p>
+<p class="src">source: <code>knowledge/rules/episodic-qud/rules.sop</code></p>
+      <footer>
+        Generated at 2026-12-01T12:38:59.813Z — run <code>npm run wiki:build</code> (or <code>node tools/build-wiki.mjs</code>) to refresh.
+        Every table on this page is read from the repository at build time; regenerate after changing
+        <code>schemas/</code>, <code>worlds/</code>, <code>knowledge/</code> or <code>eval/</code>.
+        Back to the <a href="index.html">wiki hub</a>.
+      </footer>
+    </article>
+  </main>
+</div>
+<script>
+(function () {
+  var b = document.getElementById('navtoggle');
+  var s = document.getElementById('sidebar');
+  var k = document.getElementById('backdrop');
+  var toggle = function (on) {
+    s.classList.toggle('open', on);
+    k.classList.toggle('show', on);
+  };
+  if (b) b.addEventListener('click', function () { toggle(!s.classList.contains('open')); });
+  if (k) k.addEventListener('click', function () { toggle(false); });
+})();
+</script>
+</body>
+</html>

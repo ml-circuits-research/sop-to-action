@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Strategy: horn-regression — sop-to-action wiki</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="navtoggle" aria-label="Open navigation" aria-controls="sidebar">&#9776;</button>
+  <span class="crumb">Strategy: horn-regression</span>
+</header>
+<div id="backdrop"></div>
+<div class="layout">
+  <aside id="sidebar">
+    <div class="brand">sop-to-action wiki <small>generated from the repo data</small></div>
+    <nav><div class="group">Overview</div><a class="item" href="index.html">Wiki hub<small>what this is, live stats</small></a><a class="item" href="pipeline.html">Concepts &amp; phases<small>how one turn travels</small></a><div class="group">Data &amp; schemas</div><a class="item" href="schemas.html">Schemas &amp; wire types<small>every slot, every enum</small></a><a class="item" href="knowledge.html">Knowledge tree<small>shards, counts, SKW export</small></a><a class="item" href="preferences.html">Preferences<small>agent.pref layers</small></a><div class="group">Strategies</div><a class="item" href="strategies.html">All strategies<small>5 engines, what differs</small></a><a class="item" href="strategy-decision-table.html">decision-table<small>pipeline + rules</small></a><a class="item" href="strategy-beam-kernel.html">beam-kernel<small>pipeline + rules</small></a><a class="item active" href="strategy-horn-regression.html">horn-regression<small>pipeline + rules</small></a><a class="item" href="strategy-guided-synthesis.html">guided-synthesis<small>pipeline + rules</small></a><a class="item" href="strategy-episodic-qud.html">episodic-qud<small>pipeline + rules</small></a><div class="group">Interfaces</div><a class="item" href="tools.html">Tools &amp; ops<small>op registry + CLI</small></a><a class="item" href="intents.html">Intent taxonomy<small>patterns + cue phrases</small></a><a class="item" href="discourse.html">Discourse &amp; style<small>moves, constraints</small></a><div class="group">Quality</div><a class="item" href="eval.html">Evaluation<small>cases, auto-checks, metrics</small></a><a class="item" href="quality.html">Failure classes<small>defect → mechanism</small></a><a class="item" href="roadmap.html">Roadmap<small>planned work, honestly</small></a></nav>
+  </aside>
+  <main>
+    <article>
+      <h1>Strategy: horn-regression</h1>
+      <p class="lead">Positive Horn closure checked by an independent proof checker, plus Goal Regression over communicative obligations.</p>
+<h2>What it is</h2>
+<ul><li>Strategy 3: <code>horn-regression</code> (adapted from SOP_Lang_v2 / soplab).</li><li>Executes positive Horn rule closure over <code>knowledge/rules/horn-regression/rules.sop</code>, verifies every derivation</li><li>through the independent <code>proof-checker.mjs</code> (<code>ENTAILED</code> / <code>DIRECT</code> / <code>UNKNOWN</code>), and runs</li><li>Goal-Regression planning over communicative obligations <code>G+</code> with propagated <code>forbidden</code> invariants.</li></ul>
+<p class="src">source: <code>src/strategies/horn-regression.mjs</code></p>
+<h2>How a turn runs</h2>
+<ol><li><code>groundCircuit</code> + <code>activateTwoStageSubgraph</code> + <code>solvePrimaryFindings</code> — the same shared grounding as every other strategy.</li><li><code>runHornClosure(entities, [rulesFile], verifyProofTree)</code> derives every positive Horn consequence over the activated entities and verifies each derivation independently.</li><li>Communicative obligations <code>G+</code> are derived from the findings: <code>ack_claim</code>, <code>declare_unknown</code>, <code>declare_missing_slot</code>, <code>deliver_direct_answer</code>, <code>emit_verified_entailment</code>, <code>anchor_open_discussion</code>.</li><li>Goal Regression walks the obligations in order; <code>forbidden</code> invariants (<code>no_ungrounded_speculation</code>, <code>no_filler_when_unknown</code>) propagate and block a clause.</li><li>Only derivations that mention an entity of THIS turn are cited, and delivered texts are excluded — a verified fact that is irrelevant to the turn is not emitted.</li><li>The reply is the joined clauses, with the epistemic tags of the clauses that survived; an empty obligation set falls back to an explicit UNKNOWN sentence.</li></ol>
+<p class="src">source: <code>src/strategies/horn-regression.mjs</code>, <code>src/strategies/shared-grounding.mjs</code></p>
+<h2>horn.rule — every inference rule</h2>
+<div class="tw"><table><thead><tr><th>rule id</th><th>name</th><th>head (conclusion)</th><th>body (premises)</th><th>priority</th><th>description</th></tr></thead><tbody><tr><td><code>h.landlocked</code></td><td><code>landlocked_neighbour</code></td><td><code>landlocked_neighbour</code></td><td><code>neighbour</code> <code>landlocked</code></td><td>95</td><td>If country X borders Y and Y has landlocked=true, then Y is a landlocked neighbour of X.</td></tr><tr><td><code>h.era_pair</code></td><td><code>contemporary_movement</code></td><td><code>contemporary_movement</code></td><td><code>era</code> <code>era</code></td><td>85</td><td>If X and Y belong to the same historical or artistic era/movement E, they form a cultural pairing in E.</td></tr><tr><td><code>h.field_pair</code></td><td><code>common_discipline</code></td><td><code>common_discipline</code></td><td><code>field</code> <code>field</code></td><td>80</td><td>If X and Y share discipline/field F, insights bridge across F.</td></tr><tr><td><code>h.creator_work</code></td><td><code>creator_lineage</code></td><td><code>creator_lineage</code></td><td><code>creator</code> <code>field</code></td><td>90</td><td>If item X was created/discovered by C and creator C works in field F, entail creator_lineage(X, C, F).</td></tr><tr><td><code>h.work_to_creator</code></td><td><code>work_attribution</code></td><td><code>work_attribution</code></td><td><code>notable_work</code> <code>creator</code></td><td>88</td><td>Cross-link notable_work W of creator C back to C&#39;s era or field.</td></tr><tr><td><code>h.influence</code></td><td><code>intellectual_lineage</code></td><td><code>intellectual_lineage</code></td><td><code>influenced_by</code> <code>field</code></td><td>86</td><td>If X was influenced by M and M shaped field F, entail intellectual_lineage(X, M, F).</td></tr><tr><td><code>h.causal_arc</code></td><td><code>causal_arc</code></td><td><code>causal_arc</code></td><td><code>cause</code> <code>effect</code></td><td>92</td><td>If X has documented cause C and effect E, entail complete causal_arc(X, C, E).</td></tr><tr><td><code>h.class_exc</code></td><td><code>biological_exception</code></td><td><code>biological_exception</code></td><td><code>class</code> <code>cannot</code></td><td>94</td><td>If entity X is classified as C yet cannot perform action A, entail non-monotonic exception highlight.</td></tr></tbody></table></div>
+<p class="src">source: <code>knowledge/rules/horn-regression/rules.sop</code></p>
+<h2>How the proof checker verifies a derivation</h2>
+<p><code>verifyProofTree</code> (<code>src/core/proof-checker.mjs</code>) is an independent verifier — it does not trust the closure that produced the derivation. Each conclusion node must carry premises, and every premise must be either:</p>
+<ul><li><code>kind=ground</code> — the signature <code>entity|attr|val</code> must exist in the set of ground attributes read from the catalog; a missing ground premise rejects the derivation (<code>missing_ground_premise</code>).</li><li><code>kind=derived</code> — the referenced node is verified recursively; a node already on the recursion stack is a cycle (<code>cycle_at:&lt;id&gt;</code>) and is rejected.</li></ul>
+<p>Statuses: <b>DIRECT</b> (a single ground attribute on a known entity), <b>ENTAILED</b> (a multi-hop derivation whose premises all check out), <b>UNKNOWN</b> (open-world absence — never fabricated), <b>REJECTED</b> (broken or cyclic). Only <code>ENTAILED</code>/<code>DIRECT</code> clauses are allowed into the reply, and the tag travels into the trace metadata as <code>proofVerification.epistemicTags</code>.</p>
+<p class="src">source: <code>src/core/proof-checker.mjs</code>, <code>src/strategies/horn-regression.mjs</code></p>
+<h2>The obligations, in code</h2>
+<div class="tw"><table><thead><tr><th>obligation</th><th>emitted when</th><th>clause it produces</th></tr></thead><tbody><tr><td><code>ack_claim</code></td><td>remembered findings exist</td><td>an acknowledgement naming the user / the remembered likes</td></tr><tr><td><code>declare_unknown</code></td><td>an unknown entity finding exists</td><td>the honest UNKNOWN declaration with <code>(epistemic status: UNKNOWN …)</code></td></tr><tr><td><code>declare_missing_slot</code></td><td>a missing attribute finding exists</td><td><code>Open-world check: …</code></td></tr><tr><td><code>deliver_direct_answer</code></td><td>primary (valid) findings exist</td><td>the first two grounded finding texts</td></tr><tr><td><code>emit_verified_entailment</code></td><td>Horn derivations touch this turn's entities</td><td><code>Verified link (&lt;ruleId&gt;): …</code></td></tr><tr><td><code>anchor_open_discussion</code></td><td>nothing above fired</td><td>a greeting or an anchored lead fact</td></tr></tbody></table></div>
+<p class="src">source: <code>src/strategies/horn-regression.mjs</code></p>
+      <footer>
+        Generated at 2026-12-01T12:38:59.813Z — run <code>npm run wiki:build</code> (or <code>node tools/build-wiki.mjs</code>) to refresh.
+        Every table on this page is read from the repository at build time; regenerate after changing
+        <code>schemas/</code>, <code>worlds/</code>, <code>knowledge/</code> or <code>eval/</code>.
+        Back to the <a href="index.html">wiki hub</a>.
+      </footer>
+    </article>
+  </main>
+</div>
+<script>
+(function () {
+  var b = document.getElementById('navtoggle');
+  var s = document.getElementById('sidebar');
+  var k = document.getElementById('backdrop');
+  var toggle = function (on) {
+    s.classList.toggle('open', on);
+    k.classList.toggle('show', on);
+  };
+  if (b) b.addEventListener('click', function () { toggle(!s.classList.contains('open')); });
+  if (k) k.addEventListener('click', function () { toggle(false); });
+})();
+</script>
+</body>
+</html>

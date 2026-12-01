@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Strategies — sop-to-action wiki</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="navtoggle" aria-label="Open navigation" aria-controls="sidebar">&#9776;</button>
+  <span class="crumb">Strategies</span>
+</header>
+<div id="backdrop"></div>
+<div class="layout">
+  <aside id="sidebar">
+    <div class="brand">sop-to-action wiki <small>generated from the repo data</small></div>
+    <nav><div class="group">Overview</div><a class="item" href="index.html">Wiki hub<small>what this is, live stats</small></a><a class="item" href="pipeline.html">Concepts &amp; phases<small>how one turn travels</small></a><div class="group">Data &amp; schemas</div><a class="item" href="schemas.html">Schemas &amp; wire types<small>every slot, every enum</small></a><a class="item" href="knowledge.html">Knowledge tree<small>shards, counts, SKW export</small></a><a class="item" href="preferences.html">Preferences<small>agent.pref layers</small></a><div class="group">Strategies</div><a class="item active" href="strategies.html">All strategies<small>5 engines, what differs</small></a><a class="item" href="strategy-decision-table.html">decision-table<small>pipeline + rules</small></a><a class="item" href="strategy-beam-kernel.html">beam-kernel<small>pipeline + rules</small></a><a class="item" href="strategy-horn-regression.html">horn-regression<small>pipeline + rules</small></a><a class="item" href="strategy-guided-synthesis.html">guided-synthesis<small>pipeline + rules</small></a><a class="item" href="strategy-episodic-qud.html">episodic-qud<small>pipeline + rules</small></a><div class="group">Interfaces</div><a class="item" href="tools.html">Tools &amp; ops<small>op registry + CLI</small></a><a class="item" href="intents.html">Intent taxonomy<small>patterns + cue phrases</small></a><a class="item" href="discourse.html">Discourse &amp; style<small>moves, constraints</small></a><div class="group">Quality</div><a class="item" href="eval.html">Evaluation<small>cases, auto-checks, metrics</small></a><a class="item" href="quality.html">Failure classes<small>defect → mechanism</small></a><a class="item" href="roadmap.html">Roadmap<small>planned work, honestly</small></a></nav>
+  </aside>
+  <main>
+    <article>
+      <h1>Strategies</h1>
+      <p class="lead">The five interchangeable engines, and the rule collection each one is driven by.</p>
+<h2>Five engines, one pipeline</h2>
+<p>All five strategies share the same front end (spell bridge, <code>soplang-nlu</code>, the Circuit blackboard, <code>lex.bind</code>, <code>interpret.*</code>) and the same reply policy; what differs is how they reason, plan and select text. Any of them can be switched at run time without losing session memory (<code>setStrategy</code>, the CLI <code>/st</code> command).</p>
+<div class="tw"><table><thead><tr><th>strategy</th><th>source</th><th>one-line self-description (from its class comment)</th><th>rule data</th></tr></thead><tbody><tr><td><a href="strategy-decision-table.html"><code>decision-table</code></a></td><td><code>src/strategies/decision-table.mjs</code></td><td><span class="muted">Wildcard &amp; Group Decision-Table engine parsed from SOP Lang v1.1 wires (<code>dt.group</code> + <code>dt.rule</code>).</span></td><td>6 groups / 27 rules</td></tr><tr><td><a href="strategy-beam-kernel.html"><code>beam-kernel</code></a></td><td><code>src/strategies/beam-kernel.mjs</code></td><td><span class="muted">Strategy 2: <code>beam-kernel</code> (adapted from sop-kernel-v0.3).</span></td><td>8 beam.rule / 5 invariants / 5 pref.weight</td></tr><tr><td><a href="strategy-horn-regression.html"><code>horn-regression</code></a></td><td><code>src/strategies/horn-regression.mjs</code></td><td><span class="muted">Strategy 3: <code>horn-regression</code> (adapted from SOP_Lang_v2 / soplab).</span></td><td>8 horn.rule</td></tr><tr><td><a href="strategy-guided-synthesis.html"><code>guided-synthesis</code></a></td><td><code>src/strategies/guided-synthesis.mjs</code></td><td><span class="muted">Strategy 4: <code>guided-synthesis</code> (Combined Symbolic Strategy).</span></td><td>0 wires (placeholder)</td></tr><tr><td><a href="strategy-episodic-qud.html"><code>episodic-qud</code></a></td><td><code>src/strategies/episodic-qud.mjs</code></td><td><span class="muted">Strategy 5: <code>episodic-qud</code> (Live In-Session Learning + Paragraph Reading Comprehension + QUD State).</span></td><td>0 wires (placeholder)</td></tr></tbody></table></div>
+<p class="src">source: <code>src/index.mjs</code>, <code>src/strategies/*.mjs</code>, <code>knowledge/rules/**</code></p>
+<h2>What is actually different</h2>
+<div class="tw"><table><thead><tr><th>strategy</th><th>planning</th><th>selection</th><th>rule file</th></tr></thead><tbody><tr><td><a href="strategy-decision-table.html"><code>decision-table</code></a></td><td>Recursive wildcard decision table: 6 groups / 27 rules over the feature vector, max 14 waves</td><td>group <code>policy</code> (<code>first_match</code> / <code>all_matches</code> / <code>weighted_random</code>) + rule <code>priority</code></td><td><code>knowledge/rules/decision-table/tables.sop</code></td></tr><tr><td><a href="strategy-beam-kernel.html"><code>beam-kernel</code></a></td><td>Two-stage graph activation (<code>fanoutCap</code>) then SSA beam lowering over <code>beam.rule</code> branches</td><td>ConstraintVerifier invariants + stratified LexicographicSelector (<code>session &gt; user &gt; policy &gt; default</code>)</td><td><code>knowledge/rules/beam-kernel/refinements.sop</code></td></tr><tr><td><a href="strategy-horn-regression.html"><code>horn-regression</code></a></td><td>Positive Horn closure + Goal Regression over communicative obligations <code>G+</code> with forbidden invariants</td><td>proof-checked derivations only (<code>ENTAILED</code> / <code>DIRECT</code> / <code>UNKNOWN</code>)</td><td><code>knowledge/rules/horn-regression/rules.sop</code></td></tr><tr><td><a href="strategy-guided-synthesis.html"><code>guided-synthesis</code></a></td><td>QUD/utility first, then graph activation + Horn closure, then multi-branch candidate plans</td><td>candidate dedup by <code>contentHash</code> + constraint validation + clause dedup against delivered sentences</td><td><code>knowledge/rules/guided-synthesis/rules.sop</code> (placeholder — logic in JS)</td></tr><tr><td><a href="strategy-episodic-qud.html"><code>episodic-qud</code></a></td><td>Episodic learning (facts/rules taught in-session) and QUD state first, then delegation to guided-synthesis</td><td>QUD resolution / proof-checked episodic facts</td><td><code>knowledge/rules/episodic-qud/rules.sop</code> (placeholder — logic in JS)</td></tr></tbody></table></div>
+<p class="src">source: <code>src/strategies/*.mjs</code></p>
+<h2>The shared grounding path</h2>
+<p><code>src/strategies/shared-grounding.mjs</code> is the piece that makes the comparison fair: <code>groundCircuit</code> runs <code>lex.bind</code>, <code>memory.recall_context</code>, <code>interpret.emit_claims</code>, the question resolution and <code>interpret.intent</code> identically for every strategy, so a difference between two replies is a difference in reasoning, not in parsing. The same module applies <code>knowledge/rules/discourse/constraints.sop</code> inside <code>solvePrimaryFindings</code>, which is why social turns, declines and confirmations behave the same in all of them.</p>
+<p class="src">source: <code>src/strategies/shared-grounding.mjs</code></p>
+      <footer>
+        Generated at 2026-12-01T12:38:59.813Z — run <code>npm run wiki:build</code> (or <code>node tools/build-wiki.mjs</code>) to refresh.
+        Every table on this page is read from the repository at build time; regenerate after changing
+        <code>schemas/</code>, <code>worlds/</code>, <code>knowledge/</code> or <code>eval/</code>.
+        Back to the <a href="index.html">wiki hub</a>.
+      </footer>
+    </article>
+  </main>
+</div>
+<script>
+(function () {
+  var b = document.getElementById('navtoggle');
+  var s = document.getElementById('sidebar');
+  var k = document.getElementById('backdrop');
+  var toggle = function (on) {
+    s.classList.toggle('open', on);
+    k.classList.toggle('show', on);
+  };
+  if (b) b.addEventListener('click', function () { toggle(!s.classList.contains('open')); });
+  if (k) k.addEventListener('click', function () { toggle(false); });
+})();
+</script>
+</body>
+</html>
