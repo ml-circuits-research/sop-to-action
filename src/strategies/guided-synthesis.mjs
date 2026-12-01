@@ -356,7 +356,12 @@ export class GuidedSynthesisStrategy {
         // knowledge/rules/discourse/patterns.sop) through the realizer's store — the same
         // source decision-table renders from. Only the last-resort fallback lives in code.
         const hasName = Boolean(session.userName);
-        const pat = ctx?.realizer?.patternFor('greet', { conditions: hasName ? ['has_name'] : ['no_name'] });
+        // Deterministic rotation over the data patterns' pool for this condition — the
+        // strategy composes the reply itself, so the realizer never records the id in the
+        // session; rotating by turn index keeps consecutive greets different without rng.
+        const greetPool = (ctx?.realizer?.patterns?.get('greet') || [])
+          .filter((p) => (p.when || 'no_name') === (hasName ? 'has_name' : 'no_name'));
+        const pat = greetPool.length ? greetPool[(session.history?.length || 0) % greetPool.length] : null;
         const tpl = pat?.text || 'Hi! Great to chat with you.';
         openParts.push(tpl.replace('{user_prefix}', hasName ? ` ${session.userName}` : ''));
       } else {
