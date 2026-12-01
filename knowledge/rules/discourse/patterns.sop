@@ -9,6 +9,8 @@
 @d.greet.1 discourse.pattern move=greet weight=2 tone=warm when=no_name text="Hi! Great to chat with you."
 @d.greet.2 discourse.pattern move=greet weight=2 tone=warm when=has_name text="Hi {user_prefix}! Great to chat with you."
 @d.greet.3 discourse.pattern move=greet weight=1 tone=curious text="Hello {user_prefix}! Always glad to follow a topic where it leads."
+@d.greet.4 discourse.pattern move=greet weight=2 tone=warm when=no_name text="Hey! Good to have you here — pick any question, fact, or puzzle and we'll dig in."
+@d.greet.5 discourse.pattern move=greet weight=2 tone=curious when=no_name text="Hello! Ask me anything you like — science, history, math, or teach me a rule."
 
 @d.remember.name discourse.pattern move=ack_remember weight=3 tone=warm when=has_name text="Nice to meet you, {user_name}!"
 @d.remember.1 discourse.pattern move=ack_remember weight=2 tone=warm when=name_and_likes text="Nice to meet you{user_comma} — I'll keep in mind that you love {likes_list}."
@@ -32,6 +34,14 @@
 @d.answer.2 discourse.pattern move=answer_token weight=1 tone=neutral when=token_only text="{answer}."
 
 @d.final.unknown.1 discourse.pattern move=final_unknown weight=2 tone=neutral text="I don't have a verified answer to that one."
+
+# --- Proof-checked entailments --------------------------------------------------------------
+# `cite_entailment` carries a derivation whose premise chain the proof checker accepted (the
+# horn.closure tool publishes it as an `entailed_link` finding). The fact leads the sentence, so
+# the realizer's capitalisation applies to it; the variant only says how confident to sound.
+@d.entail.1 discourse.pattern move=cite_entailment weight=2 tone=neutral text="{fact} — the rules verify that one"
+@d.entail.2 discourse.pattern move=cite_entailment weight=2 tone=warm text="{fact}, and that one comes out of my rules fully verified"
+@d.entail.3 discourse.pattern move=cite_entailment weight=1 tone=curious text="{fact}. Coming from a checked rule, that one is worth keeping"
 
 # --- Social acknowledgements (praise / thanks / critique) ---------------------------------
 # Several variants per move so a repeated compliment never produces the same sentence twice:
