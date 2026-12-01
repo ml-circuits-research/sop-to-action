@@ -73,3 +73,19 @@
 #    corroborated before it can anchor an answer.
 # ==============================================================================
 @sal.entity_confidence salience.rule name=min_entity_confidence kind=gate min_score=0.7 priority=78
+
+# ==============================================================================
+# 8. VSA semantic fusion (kind=fusion): the semantic cosine of the turn's attention vector against
+#    a candidate joins the lexical score; a semantic floor vetoes the noisy lexical hit and a lower
+#    admit floor rescues the paraphrase that shares almost no word with the question. The same wire
+#    bounds the per-turn working-set prefetch (src/knowledge/semantic-prefetch.mjs), so attention is
+#    loaded BEFORE a strategy runs instead of discovered lazily during it.
+#
+#    w_vsa_cos=0.0 is deliberate: without an index — or before the weights below have been
+#    validated on the eval set — retrieval behaves exactly as if this section did not exist.
+# ==============================================================================
+#                                     blend  veto  admit | prefetch: k, floor, lsh pool, hub cap
+@sal.vsa.fusion salience.rule name=vsa_semantic_fusion kind=fusion w_vsa_cos=0.0 vsa_min_cos=0.14 vsa_paraphrase_admit_cos=0.42 prefetch_top_k=24 prefetch_min_cos=0.30 prefetch_lsh_limit=120 prefetch_hub_fanout=28 priority=60
+# A documented misconception is never *semantically admitted*: a paraphrase rescue is exactly the
+# path that lets an unrelated myth row in on meaning alone (no lexical evidence required).
+@sal.vsa.myth_isolation salience.rule name=myth_not_semantically_admitted kind=fusion q_kind=ask_def vsa_exclude_slots=myth priority=62

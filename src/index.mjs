@@ -6,6 +6,8 @@ import { SchemaValidator } from './core/schema-validator.mjs';
 import { attrFirst, attrValues, parseSop } from './core/sop.mjs';
 import { KnowledgeCatalog } from './knowledge/catalog.mjs';
 import { applyStatePrefIntents, effectivePrefs } from './knowledge/preferences.mjs';
+import { ensureWorkingSet } from './knowledge/semantic-prefetch.mjs';
+import { VsaIndex } from './vsa/index.mjs';
 import { createNluReader, splitSentencesClean } from './nlu/reader.mjs';
 import { DiscourseRealizer } from './realize/realizer.mjs';
 import { updateQudFromReply } from './rewriters/episodic-qud.mjs';
@@ -135,6 +137,7 @@ export async function createSynthesizer({
   seed = 101,
   externalSop = '',
   nluReader = null,
+  vsaIndexPath = process.env.SOP_VSA_INDEX || null,
 } = {}) {
   const catalog = new KnowledgeCatalog({
     storage,
@@ -144,6 +147,10 @@ export async function createSynthesizer({
     practicalDir,
     localWorlds: [WORLD_FILE('topics-and-preferences.sop'), WORLD_FILE('lexical-cues.sop'), WORLD_FILE('wsd-senses.sop')],
   });
+  // Optional semantic index (build/vsa.sqlite from tools/build-vsa-index.py). Absent by default:
+  // the fusion/veto weights and the working-set prefetch stay inert until a host opts in.
+  const vsa = vsaIndexPath ? VsaIndex.open(vsaIndexPath) : null;
+  if (vsa) catalog.attachVsaIndex(vsa);
   if (externalSop) catalog.loadExternalSopText(externalSop, 'external:init');
 
   let currentStrategy = resolveStrategyName(strategy);
@@ -253,6 +260,14 @@ export async function createSynthesizer({
         nluReader: reader,
       };
 
+      // Bounded working-set prefetch (docs/design/attention.md): with a semantic index the intent
+      // layer runs before the strategy so the turn's working set can be loaded into the catalog
+      // FIRST. Without an index both calls are no-ops and the turn is byte-identical to before.
+      if (catalog.vsa) {
+        await rewriters['interpret.intent']({ circuit, args: {}, ctx: turnCtx, wave: 0 });
+      }
+      ensureWorkingSet(circuit, turnCtx);
+
       const runRes = await activeEngine.run(circuit, turnCtx);
 
       if (runRes?.circuit) circuit = runRes.circuit;
@@ -280,6 +295,7 @@ export async function createSynthesizer({
         waves: runRes?.waves ?? 0,
         features: runRes?.features ?? null,
         meta: runRes?.meta ?? null,
+        workingSet: turnCtx.workingSet ?? null,
         ms: performance.now() - t0,
       };
     }
@@ -357,6 +373,7 @@ export async function createSynthesizer({
     validateReplySyntax: (replyText) => reader.parse(replyText),
     async close() {
       catalog.close();
+      if (vsa) vsa.close();
       if (ownReader) await reader.close();
     },
   };

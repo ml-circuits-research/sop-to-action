@@ -15,6 +15,15 @@ import { MemoryStore } from '../storage/memory-store.mjs';
 import { SQLiteStore } from '../storage/sqlite-store.mjs';
 import { lemmatizeNoun, STOP_WORDS } from './lemmatize.mjs';
 import { DEFAULT_PREFS_DIR, PreferenceStore } from './preferences.mjs';
+import { contentTokens, cosineInt8, isStopWord } from '../vsa/hdc.mjs';
+
+/** Numeric slot value of a policy wire, or null when the wire does not carry it. */
+function numberOrNull(wire, key) {
+  const raw = attrFirst(wire, key);
+  if (raw === undefined || raw === null || String(raw).trim() === '') return null;
+  const num = Number(raw);
+  return Number.isFinite(num) ? num : null;
+}
 
 export const DEFAULT_SALIENCE_FILE = fileURLToPath(
   new URL('../../knowledge/rules/retrieval/salience.sop', import.meta.url),
@@ -65,6 +74,16 @@ export class SaliencePolicy {
         allowRetrieval: attrFirst(w, 'allow_retrieval') === 'false' ? false : null,
         onViolation: attrFirst(w, 'on_violation', 'drop'),
         priority: Number(attrFirst(w, 'priority', 50)),
+        wVsaCos: numberOrNull(w, 'w_vsa_cos'),
+        vsaMinCos: numberOrNull(w, 'vsa_min_cos'),
+        vsaParaphraseAdmitCos: numberOrNull(w, 'vsa_paraphrase_admit_cos'),
+        vsaExcludeSlots: attrFirst(w, 'vsa_exclude_slots') !== undefined
+          ? String(attrFirst(w, 'vsa_exclude_slots'))
+          : null,
+        prefetchTopK: numberOrNull(w, 'prefetch_top_k'),
+        prefetchMinCos: numberOrNull(w, 'prefetch_min_cos'),
+        prefetchLshLimit: numberOrNull(w, 'prefetch_lsh_limit'),
+        prefetchHubFanout: numberOrNull(w, 'prefetch_hub_fanout'),
       })),
     });
   }
@@ -163,6 +182,41 @@ export class SaliencePolicy {
         if (attrs.length) out.push({ world, attrs });
       }
     }
+    return out;
+  }
+
+  /**
+   * The VSA semantic-fusion parameters for a question kind, assembled from the `kind=fusion` rows
+   * (the first non-null value wins in priority order, so a kind-scoped row may override any single
+   * knob of the generic row). These defaults are the "no fusion" baseline: they exist only so a
+   * deployment that ships without the fusion wires keeps today's behaviour, never to encode a
+   * tuned threshold in code — every tuned number lives in knowledge/rules/retrieval/salience.sop.
+   */
+  vsaFusion(qKind) {
+    const out = {
+      wVsaCos: 0,
+      minCos: 0.14,
+      paraphraseAdmitCos: 0.42,
+      excludeSlots: [],
+      prefetchTopK: 24,
+      prefetchMinCos: 0.3,
+      prefetchLshLimit: 120,
+      prefetchHubFanout: 28,
+    };
+    const pick = (key, fallback) => this._firstValue('fusion', qKind, key, fallback);
+    out.wVsaCos = pick('wVsaCos', out.wVsaCos);
+    out.minCos = pick('minCos', out.minCos);
+    out.paraphraseAdmitCos = pick('paraphraseAdmitCos', out.paraphraseAdmitCos);
+    out.prefetchTopK = pick('prefetchTopK', out.prefetchTopK);
+    out.prefetchMinCos = pick('prefetchMinCos', out.prefetchMinCos);
+    out.prefetchLshLimit = pick('prefetchLshLimit', out.prefetchLshLimit);
+    out.prefetchHubFanout = pick('prefetchHubFanout', out.prefetchHubFanout);
+    // `vsa_exclude_slots` is ONE slot holding a comma list (myth,claim) — data, not code.
+    const slots = this._firstValue('fusion', qKind, 'vsaExcludeSlots', '');
+    out.excludeSlots = String(slots || '')
+      .split(',')
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean);
     return out;
   }
 }
@@ -299,6 +353,9 @@ export class KnowledgeCatalog {
     this.entityAliases = new Map();
     this.lexicalMap = new Map();
     this.maxLexicalNgram = 1;
+    // Optional semantic index (src/vsa/index.mjs). Absent => every fusion path is a no-op and
+    // retrieval behaves exactly as it did before M3.
+    this.vsa = null;
     this.prefs = new PreferenceStore({ dir: prefsDir });
     this.agentPrefs = this.prefs.all();
     this.salience = SaliencePolicy.load({ filePath: salienceFile });
@@ -334,6 +391,51 @@ export class KnowledgeCatalog {
     for (const rec of this.store.getByType('k.practical.qa')) {
       this._ingestPracticalWire(rec.wire, rec.shardId);
     }
+  }
+
+  /**
+   * Attach the optional VSA index (`src/vsa/index.mjs`). An absent index is stored as null so every
+   * caller has one test — `catalog.vsa` — instead of probing the file system.
+   */
+  attachVsaIndex(vsa) {
+    this.vsa = vsa && !vsa.absent ? vsa : null;
+    return this.vsa;
+  }
+
+  /**
+   * The turn's attention vector: the superposition of its content stems in the VSA space.
+   * Returns null without an index, so "metric unavailable" never degrades into "cosine 0".
+   */
+  vsaQueryVector(tokens = []) {
+    const vsa = this.vsa;
+    if (!vsa || vsa.absent) return null;
+    const stems = [...new Set(tokens.map((t) => String(t ?? '').trim().toLowerCase()))]
+      .filter((t) => t.length >= 2 && !isStopWord(t));
+    if (!stems.length) return null;
+    return vsa.encodeTokens(stems);
+  }
+
+  /**
+   * A candidate's vector: its own indexed wire vector when the index knows the wire, otherwise the
+   * superposition of its question/answer/keyword text (learned token vectors, basis as fallback).
+   */
+  vsaCandidateVector(candidate) {
+    const vsa = this.vsa;
+    if (!vsa || vsa.absent || !candidate) return null;
+    const direct = candidate.wireId ? vsa.wireVectorById(candidate.wireId) : null;
+    if (direct) return direct;
+    const text = [candidate.question, candidate.answer, candidate.detail, (candidate.keywords || []).join(' ')]
+      .filter(Boolean)
+      .join(' ');
+    return vsa.encodeTokens(contentTokens(text));
+  }
+
+  /** Cosine between the turn's attention vector and one candidate (null when unavailable). */
+  vsaCandidateCosine(queryVector, candidate) {
+    if (!queryVector) return null;
+    const vec = this.vsaCandidateVector(candidate);
+    if (!vec) return null;
+    return cosineInt8(queryVector, vec);
   }
 
   _ingestPracticalWire(w, shardId) {
@@ -381,12 +483,16 @@ export class KnowledgeCatalog {
     ]);
     const uniqTokens = [...new Set(tokens.map((t) => String(t).trim().toLowerCase()).filter((t) => t.length >= 3))];
     if (!uniqTokens.length || !this.practicalQas.length) return [];
-    const contentTokens = uniqTokens.filter((t) => !Q_STOP.has(t));
+    const contentQuery = uniqTokens.filter((t) => !Q_STOP.has(t));
 
     const minStems = Math.max(1, POLICY.minMatchedContentTokens(qKind) || 1);
     const minScore = POLICY.minScore(qKind) || 0;
     const allowSingle = POLICY.allowSingle(qKind);
     const allowMyth = POLICY.allowsMyth(qKind);
+    // VSA semantic fusion (kind=fusion policy data). Everything below is inert — byte-identical
+    // to the lexical-only ranker — when no index is attached or the policy keeps w_vsa_cos=0.
+    const fusion = POLICY.vsaFusion(qKind);
+    const queryVector = fusion.wVsaCos > 0 ? this.vsaQueryVector(uniqTokens) : null;
 
     const scores = new Map();
     const matchedTokens = new Map();
@@ -418,8 +524,32 @@ export class KnowledgeCatalog {
       const minDf = minDfMap.get(idx) ?? 999;
       const isGuide = qa.shardId?.includes('everyday-guides') || qa.shardId?.includes('challenges');
       const singleAllowed = (allowSingle === 'guide' && isGuide && matched === 1 && minDf <= 20)
-        || (allowSingle === 'qtype_match' && matched === 1 && contentTokens.length <= 1 && minDf <= 6 && qa.qtype === qType);
-      if (stemCount < minStems && !singleAllowed) continue;
+        || (allowSingle === 'qtype_match' && matched === 1 && contentQuery.length <= 1 && minDf <= 6 && qa.qtype === qType);
+      const coverage = matched / Math.max(2, Math.min(qa.keywords.length, uniqTokens.length));
+      const qOverlap = matched / Math.max(1, uniqTokens.length);
+      const lexicalShort = stemCount < minStems && !singleAllowed;
+      const lexicalWeak = coverage < 0.25 && qOverlap < 0.34;
+
+      // Semantic fusion: the cosine of the turn's attention vector against this candidate decides
+      // whether a weak lexical brush survives (veto) and whether a paraphrase is admitted at all.
+      // The thresholds are the `kind=fusion` policy rows; no number below is a tuned constant.
+      const cos = queryVector ? this.vsaCandidateCosine(queryVector, qa) : null;
+      if (cos !== null) {
+        const slotBlocked = fusion.excludeSlots.some((slot) => String(qa[slot] ?? '').trim());
+        if (lexicalShort) {
+          // Paraphrase rescue: almost no shared word, but the meaning is close enough to admit.
+          if (slotBlocked || cos < fusion.paraphraseAdmitCos) continue;
+        } else if (lexicalWeak) {
+          // A weak lexical brush only survives on semantic support.
+          if (cos < fusion.minCos) continue;
+        } else if (cos < fusion.minCos) {
+          // A strong lexical hit that is semantically alien (the werewolf-for-"moon" class).
+          continue;
+        }
+      } else {
+        if (lexicalShort) continue;
+        if (lexicalWeak) continue;
+      }
 
       // A documented misconception answers only a claim check: elsewhere the policy decides
       // whether the row is dropped or merely loses its misconception note (`on_violation`).
@@ -430,11 +560,8 @@ export class KnowledgeCatalog {
       }
       if (POLICY.isArtifactAnswer(`${qa.answer} ${qa.detail}`)) continue;
 
-      const coverage = matched / Math.max(2, Math.min(qa.keywords.length, uniqTokens.length));
-      const qOverlap = matched / Math.max(1, uniqTokens.length);
-      if (coverage < 0.25 && qOverlap < 0.34) continue;
-
       let total = baseScore * (1 + coverage);
+      if (cos !== null) total += fusion.wVsaCos * cos;
       if (qa.qtype === qType) total += 0.35;
       if (qa.category === 'howto' && (qType === 'tips' || qType === 'how')) total += 0.45;
       if (isGuide) total += 0.35;
@@ -447,6 +574,7 @@ export class KnowledgeCatalog {
         score: total,
         matchedCount: matched,
         matchedStems: stemCount,
+        vsaCos: cos === null ? null : Math.round(cos * 1000) / 1000,
       });
     }
 

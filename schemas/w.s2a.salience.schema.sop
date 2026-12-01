@@ -11,11 +11,14 @@
 #           min_score, allow_myth, allow_single, allow_retrieval, when_intent/unless_intent)
 #   filter  data-quality filter over candidate answer text (answer_cue = deny cue tokens)
 #   floor   the score a candidate needs to be usable as a primary answer at all
+#   fusion  VSA semantic fusion parameters: the weight of the semantic cosine in the candidate
+#           score blend, the semantic veto floor, the paraphrase-admit floor, the slots that may
+#           never be semantically admitted, and the bounded working-set prefetch bounds
 @w.s2a.salience core.module name=w.s2a.salience version=1 exports=salience.rule
 
 @salience.rule core.type of=salience.rule closed=true
 @salience.rule.name core.slot of=salience.rule key=name id=true required=true present=true kind=atom
-@salience.rule.kind core.slot of=salience.rule key=kind required=true present=true kind=atom enum=prefer enum=gate enum=filter enum=floor
+@salience.rule.kind core.slot of=salience.rule key=kind required=true present=true kind=atom enum=prefer enum=gate enum=filter enum=floor enum=fusion
 @salience.rule.q_kind core.slot of=salience.rule key=q_kind many=true kind=atom
 @salience.rule.when_intent core.slot of=salience.rule key=when_intent many=true kind=atom
 @salience.rule.unless_intent core.slot of=salience.rule key=unless_intent many=true kind=atom
@@ -34,3 +37,17 @@
 @salience.rule.allow_retrieval core.slot of=salience.rule key=allow_retrieval kind=boolean
 @salience.rule.on_violation core.slot of=salience.rule key=on_violation kind=atom enum=drop enum=abstain enum=demote
 @salience.rule.priority core.slot of=salience.rule key=priority kind=integer min=0 max=1000 default=50
+# --- fusion (kind=fusion) -------------------------------------------------------------------
+# weight of the semantic cosine in the candidate score blend; 0.0 keeps retrieval exactly as if
+# no VSA index existed (the safest default until an index is built AND the weights are validated)
+@salience.rule.w_vsa_cos core.slot of=salience.rule key=w_vsa_cos kind=number min=0
+# a candidate whose context-cosine is below this floor is not usable as an answer
+@salience.rule.vsa_min_cos core.slot of=salience.rule key=vsa_min_cos kind=number min=-1 max=1
+# a candidate with a poor lexical match is ADMITTED when its cosine reaches this floor (paraphrase)
+@salience.rule.vsa_paraphrase_admit_cos core.slot of=salience.rule key=vsa_paraphrase_admit_cos kind=number min=-1 max=1
+# comma list of answer slots that may never be semantically admitted (e.g. "myth,claim")
+@salience.rule.vsa_exclude_slots core.slot of=salience.rule key=vsa_exclude_slots kind=string kind=atom
+@salience.rule.prefetch_top_k core.slot of=salience.rule key=prefetch_top_k kind=integer min=0
+@salience.rule.prefetch_min_cos core.slot of=salience.rule key=prefetch_min_cos kind=number min=-1 max=1
+@salience.rule.prefetch_lsh_limit core.slot of=salience.rule key=prefetch_lsh_limit kind=integer min=0
+@salience.rule.prefetch_hub_fanout core.slot of=salience.rule key=prefetch_hub_fanout kind=integer min=0

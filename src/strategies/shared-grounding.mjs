@@ -12,6 +12,7 @@ import {
 } from '../rewriters/transforms.mjs';
 import { intentTargetScope } from '../features/extract.mjs';
 import { lemmatizeNoun } from '../knowledge/lemmatize.mjs';
+import { ensureWorkingSet } from '../knowledge/semantic-prefetch.mjs';
 import {
   opInterpretEmitClaims,
   opInterpretEmitQuestion,
@@ -59,6 +60,11 @@ export function groundCircuit(circuit, ctx) {
   // strategy needs the standardized turn.intent wires to gate retrieval (social/meta turns), to
   // resolve target scope (focus isolation) and to pick the acknowledgement/confirmation moves.
   opInterpretIntent({ circuit, ctx, wave: 2 });
+  // Working-set prefetch (docs/design/attention.md): with a VSA index attached, the turn's bounded
+  // semantic working set is loaded into the catalog HERE — after the intent targets exist and
+  // before any solver runs — so a paraphrase can reach a shard no keyword of the turn names.
+  // Without an index this is a no-op (see src/knowledge/semantic-prefetch.mjs).
+  ensureWorkingSet(circuit, ctx);
   return circuit;
 }
 
