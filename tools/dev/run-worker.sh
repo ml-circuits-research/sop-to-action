@@ -8,6 +8,7 @@
 set -u
 TASK_FILE="${1:?usage: run-worker.sh .tasks/<name>.md [max-attempts]}"
 MAX_ATTEMPTS="${2:-6}"
+MAX_TURNS="${3:-40}"
 WORKDIR="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$WORKDIR"
 
@@ -18,7 +19,7 @@ attempt=1
 while [ "$attempt" -le "$MAX_ATTEMPTS" ]; do
   echo "[run-worker] attempt $attempt/$MAX_ATTEMPTS for $TASK_FILE (progress: $PROGRESS_FILE)"
   vibe -p "Your full task is in ${TASK_FILE} — read it first, then execute it exactly. IMPORTANT: if ${PROGRESS_FILE} exists, read it FIRST — a previous run may have been interrupted; verify the current state of the files/tree against it, then resume from the first unfinished step instead of redoing completed work. As you complete each step, update ${PROGRESS_FILE} with a checklist of steps marked done/pending so an interrupted run can resume. Do not git commit; the supervisor commits." \
-    --model deepseek-v4-1-flash-1017 --auto-approve --max-turns 40 --output text \
+    --model deepseek-v4-1-flash-1017 --auto-approve --max-turns "$MAX_TURNS" --output text \
     --workdir "$WORKDIR" 2>&1 | tail -80
   rc=${PIPESTATUS[0]}
   if [ "$rc" -eq 0 ]; then
