@@ -1,6 +1,6 @@
 # Judge task — case "smoke" · strategy "decision-table" · nlu "spacy"
 
-Run: 2026-12-01T10:01:40.840Z | seed 101
+Run: 2026-12-01T14:34:13.452Z | seed 101
 
 You are an LLM judge for the sop-to-action symbolic chat system. Read the transcript below and score the assistant on two 1-10 scales:
 
@@ -43,9 +43,9 @@ greeting, name & preference memory, penguin knowledge, Mars moons
 ## Transcript
 
 - 1 user: Hi, I am Andrei and I love astronomy.
-- 1 assistant: Got it, Andrei — I'll remember your interest in astronomy. A related detail is that comet is a (astronomy) a relatively small extraterrestrial body consisting of a frozen mass that travels around the sun in a highly elliptical orbit. A single day on Venus lasts about 5,830 hours (roughly 243 Earth days) — longer than its 225-day year. Want to stay with astronomy or switch to something else?
+- 1 assistant: Got it, Andrei — I'll remember your interest in astronomy. Want to stay with astronomy or switch to something else?
 - 2 user: I also like penguins.
-- 2 assistant: Got it, Andrei — I'll remember your interest in penguin. A related detail is that a group of penguins is called a colony. Penguin is a short-legged flightless birds of cold southern especially Antarctic regions having webbed feet and wings modified as flippers. Want to stay with penguin or switch to something else?
+- 2 assistant: A related detail is that penguin eats fish, krill and squid. On the same thread, penguin cannot fly. Want to stay with penguin or switch to something else?
 - 3 user: Can penguins fly? Answer with a single word: yes or no.
 - 3 assistant: No — even though penguin is a bird, penguin cannot fly (penguin can swim).
 - 4 user: How many moons does Mars have? Answer with just the number.

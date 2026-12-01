@@ -25,6 +25,14 @@
  * The LLM judge is optional: it scores naturalness/correctness 1-10 per case per
  * strategy into eval/judge/scores.json, merged later by eval/apply-judge-scores.mjs.
  *
+ * The no-LLM metrics are NOT optional: every assistant turn is scored by
+ * eval/metrics/ (fluency LM + coherence/weirdness) and each result slot carries a
+ * `metrics` object (per-turn records + per-case aggregates: fluency, coherence,
+ * natAuto, repeatRate, weirdTurns). natAuto is the `nat*` proxy rendered in
+ * eval/last-run.md and `/eval`, so naturalness is trackable without an LLM judge;
+ * tools/calibrate-metrics.mjs relates it to judge scores when they exist. response.md
+ * stays strictly the answers.
+ *
  * Zero npm dependencies (node stdlib only). No hardcoded world/knowledge paths —
  * everything goes through src/index.mjs (createSynthesizer, AVAILABLE_STRATEGIES)
  * and src/nlu/reader.mjs (createNluReader, splitSentencesClean).
@@ -34,6 +42,7 @@ import { join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { AVAILABLE_STRATEGIES, createSynthesizer } from '../src/index.mjs';
 import { createNluReader, splitSentencesClean } from '../src/nlu/reader.mjs';
+import { createMetricScorer } from './metrics/index.mjs';
 
 export const EVAL_DIR = fileURLToPath(new URL('.', import.meta.url));
 const REPO_ROOT = join(EVAL_DIR, '..');
@@ -300,11 +309,35 @@ export function formatScoreValue(v) {
   return Number.isInteger(v) ? String(v) : v.toFixed(1);
 }
 
-/** One report cell: "auto x/y · nat N · corr N" (— when not judged yet). */
+function formatRate(rate) {
+  if (!Number.isFinite(rate)) return '—';
+  return `${Math.round(rate * 100)}%`;
+}
+
+/**
+ * The `nat* (f/c · weird w/t)` cell fragment for one case: the no-LLM naturalness proxy with its
+ * two family means and the count of weird turns. Returns '' when the result has no metrics
+ * (legacy last-run.json), so every report stays backward-compatible.
+ */
+export function formatMetricsFragment(metrics) {
+  if (!metrics) return '';
+  const nat = formatScoreValue(metrics.natAuto);
+  if (nat === '—' && !Number.isFinite(metrics.fluency) && !Number.isFinite(metrics.coherence)) return '';
+  const parts = [
+    `f${formatScoreValue(metrics.fluency)}`,
+    `c${formatScoreValue(metrics.coherence)}`,
+    `weird ${metrics.weirdTurns ?? 0}/${metrics.totalTurns ?? 0}`,
+  ];
+  return `nat* ${nat} (${parts.join(' · ')})`;
+}
+
+/** One report cell: "auto x/y · nat* N (f.. c.. weird w/t) · nat N · corr N" (— when not judged). */
 export function formatScoreCell(result) {
   if (!result) return '—';
   const auto = result.auto ? `${result.auto.passed}/${result.auto.total}` : '0/0';
-  return `auto ${auto} · nat ${formatScoreValue(result.naturalness)} · corr ${formatScoreValue(result.correctness)}`;
+  const natStar = formatMetricsFragment(result.metrics);
+  const judge = `nat ${formatScoreValue(result.naturalness)} · corr ${formatScoreValue(result.correctness)}`;
+  return `auto ${auto}${natStar ? ` · ${natStar}` : ''} · ${judge}`;
 }
 
 /** Mean naturalness/correctness per strategy over the judged cases of one NLU. */
@@ -315,10 +348,26 @@ export function computeStrategyAverages(run, nluName) {
   return (run?.strategies || []).map((strategy) => {
     const nats = [];
     const corrs = [];
+    const fluencies = [];
+    const coherences = [];
+    const natsAuto = [];
+    let weirdTurns = 0;
+    let repeatCount = 0;
+    let totalTurns = 0;
+    let metricCases = 0;
     for (const caseId of caseIds) {
       const r = slot[caseId]?.[strategy];
-      if (r && Number.isFinite(r.naturalness)) nats.push(r.naturalness);
-      if (r && Number.isFinite(r.correctness)) corrs.push(r.correctness);
+      if (!r) continue;
+      if (Number.isFinite(r.naturalness)) nats.push(r.naturalness);
+      if (Number.isFinite(r.correctness)) corrs.push(r.correctness);
+      if (!r.metrics) continue;
+      metricCases += 1;
+      if (Number.isFinite(r.metrics.fluency)) fluencies.push(r.metrics.fluency);
+      if (Number.isFinite(r.metrics.coherence)) coherences.push(r.metrics.coherence);
+      if (Number.isFinite(r.metrics.natAuto)) natsAuto.push(r.metrics.natAuto);
+      weirdTurns += r.metrics.weirdTurns ?? 0;
+      repeatCount += r.metrics.repeatCount ?? 0;
+      totalTurns += r.metrics.totalTurns ?? 0;
     }
     return {
       strategy,
@@ -326,8 +375,26 @@ export function computeStrategyAverages(run, nluName) {
       correctness: mean(corrs),
       judged: nats.length,
       total: caseIds.length,
+      metrics: metricCases
+        ? {
+            cases: metricCases,
+            fluency: mean(fluencies),
+            coherence: mean(coherences),
+            natAuto: mean(natsAuto),
+            weirdTurns,
+            repeatCount,
+            totalTurns,
+            repeatRate: totalTurns ? repeatCount / totalTurns : null,
+          }
+        : null,
     };
   });
+}
+
+/** `nat* N (flu A · coh B · rep R% · weird w/t)` — the per-strategy metric average fragment. */
+export function formatMetricsAverage(metrics) {
+  if (!metrics) return '';
+  return `nat* ${formatScoreValue(metrics.natAuto)} (flu ${formatScoreValue(metrics.fluency)} · coh ${formatScoreValue(metrics.coherence)} · rep ${formatRate(metrics.repeatRate)} · weird ${metrics.weirdTurns}/${metrics.totalTurns})`;
 }
 
 export function buildResultsTableLines(run, nluName) {
@@ -344,8 +411,11 @@ export function buildResultsTableLines(run, nluName) {
 }
 
 export function buildAverageLines(run, nluName) {
-  return computeStrategyAverages(run, nluName).map((avg) =>
-    `- ${avg.strategy}: naturalness ${formatScoreValue(avg.naturalness)} · correctness ${formatScoreValue(avg.correctness)} (${avg.judged}/${avg.total} judged)`);
+  return computeStrategyAverages(run, nluName).map((avg) => {
+    const natStar = formatMetricsAverage(avg.metrics);
+    const judge = `naturalness ${formatScoreValue(avg.naturalness)} · correctness ${formatScoreValue(avg.correctness)} (${avg.judged}/${avg.total} judged)`;
+    return `- ${avg.strategy}: ${judge}${natStar ? ` · ${natStar}` : ''}`;
+  });
 }
 
 /** Human-readable eval/last-run.md: metadata, results table, averages, legend. */
@@ -368,6 +438,7 @@ export function buildLastRunMd(run) {
   lines.push('## Legend');
   lines.push('');
   lines.push('- `auto x/y` — exact single-word answer checks passed out of total (automatic, no LLM).');
+  lines.push('- `nat* N (f.. c.. weird w/t)` — no-LLM naturalness proxy 0-10 for the case: `f` = mean sentence fluency (LM perplexity + hygiene), `c` = mean coherence (VSA relatedness to the turn context), `weird w/t` = replies flagged WEIRD out of assistant turns.');
   lines.push('- `nat` — naturalness 1-10 (LLM judge): conversational flow, non-repetition, natural phrasing, respect for stated style preferences.');
   lines.push('- `corr` — correctness 1-10 (LLM judge): factual grounding, honest abstention instead of invention, respect for context, final-answer discipline.');
   lines.push('- `—` — not judged yet.');
@@ -563,58 +634,80 @@ export async function runEval({
   const run = { runAt, seed, nlu: [], strategies: [...strategyList], cases: [...caseIdList], results: {} };
   const transcripts = {}; // nlu -> case -> strategy -> [{ n, user, assistant }]
 
-  for (const nluReq of nluList) {
-    const reader = await createNluReader({ strategy: nluReq });
-    const nluName = reader.name;
-    if (run.results[nluName]) {
-      log(`[eval] nlu "${nluName}" already run — skipping duplicate request "${nluReq}"`);
-      await reader.close();
-      continue;
-    }
-    run.nlu.push(nluName);
-    run.results[nluName] = {};
-    transcripts[nluName] = {};
-    log(`[eval] NLU "${nluReq}" loaded as "${nluName}" — replaying ${cases.length} case(s) × ${strategyList.length} strategy(ies)`);
-    try {
-      for (const cs of cases) {
-        transcripts[nluName][cs.id] = {};
-        run.results[nluName][cs.id] = {};
-        for (const strategy of strategyList) {
-          const t0 = Date.now();
-          const synth = await createSynthesizer({ strategy, nluReader: reader, seed });
-          try {
-            const session = synth.createSession();
-            const replyByTurn = new Map();
-            const transcript = [];
-            for (const turn of cs.chat.turns) {
-              const res = await session.turn(turn.text);
-              replyByTurn.set(turn.n, res.reply);
-              transcript.push({ n: turn.n, user: turn.text, assistant: res.reply });
+  // ONE scorer for the whole run: it loads the fluency LM and the VSA index once (the expensive
+  // parts) and scores every assistant turn. See eval/metrics/index.mjs for the nat* contract.
+  const metricScorer = createMetricScorer();
+  log(`[eval] metrics: fluency ${metricScorer.available.fluency ? 'on' : 'off (no build/fluency-lm.sqlite)'} · coherence ${metricScorer.available.coherence ? 'on' : 'off (no build/vsa.sqlite)'} · nat* weights f=${metricScorer.natPolicy.weights.fluency} c=${metricScorer.natPolicy.weights.coherence}`);
+
+  try {
+    for (const nluReq of nluList) {
+      const reader = await createNluReader({ strategy: nluReq });
+      const nluName = reader.name;
+      if (run.results[nluName]) {
+        log(`[eval] nlu "${nluName}" already run — skipping duplicate request "${nluReq}"`);
+        await reader.close();
+        continue;
+      }
+      run.nlu.push(nluName);
+      run.results[nluName] = {};
+      transcripts[nluName] = {};
+      log(`[eval] NLU "${nluReq}" loaded as "${nluName}" — replaying ${cases.length} case(s) × ${strategyList.length} strategy(ies)`);
+      try {
+        for (const cs of cases) {
+          transcripts[nluName][cs.id] = {};
+          run.results[nluName][cs.id] = {};
+          for (const strategy of strategyList) {
+            const t0 = Date.now();
+            const synth = await createSynthesizer({ strategy, nluReader: reader, seed });
+            try {
+              const session = synth.createSession();
+              const replyByTurn = new Map();
+              const transcript = [];
+              const turnMetrics = [];
+              const priorReplies = [];
+              for (const turn of cs.chat.turns) {
+                const res = await session.turn(turn.text);
+                replyByTurn.set(turn.n, res.reply);
+                transcript.push({ n: turn.n, user: turn.text, assistant: res.reply });
+                turnMetrics.push(metricScorer.scoreTurn({
+                  turn: turn.n,
+                  userText: turn.text,
+                  replyText: res.reply,
+                  circuit: res.circuit,
+                  session: session.session,
+                  priorReplies,
+                }));
+                priorReplies.push(res.reply);
+              }
+              const checks = cs.expected.checks.map((ch) => {
+                const actual = replyByTurn.has(ch.turn) ? replyByTurn.get(ch.turn) : '';
+                const verdict = checkFinalAnswer(actual, ch);
+                const record = { turn: ch.turn, expected: ch.expected, actual, ok: verdict.ok };
+                if (verdict.near) record.near = true;
+                return record;
+              });
+              const passed = checks.filter((c) => c.ok).length;
+              const metrics = metricScorer.summarize(turnMetrics);
+              run.results[nluName][cs.id][strategy] = {
+                auto: { passed, total: checks.length, checks },
+                metrics,
+                naturalness: null,
+                correctness: null,
+                judgeNote: '',
+              };
+              transcripts[nluName][cs.id][strategy] = transcript;
+              log(`[eval] nlu=${nluName} case=${cs.id} strategy=${strategy}: ${cs.chat.turns.length} turns in ${Date.now() - t0}ms — auto ${passed}/${checks.length} — ${formatMetricsAverage(metrics)}`);
+            } finally {
+              await synth.close();
             }
-            const checks = cs.expected.checks.map((ch) => {
-              const actual = replyByTurn.has(ch.turn) ? replyByTurn.get(ch.turn) : '';
-              const verdict = checkFinalAnswer(actual, ch);
-              const record = { turn: ch.turn, expected: ch.expected, actual, ok: verdict.ok };
-              if (verdict.near) record.near = true;
-              return record;
-            });
-            const passed = checks.filter((c) => c.ok).length;
-            run.results[nluName][cs.id][strategy] = {
-              auto: { passed, total: checks.length, checks },
-              naturalness: null,
-              correctness: null,
-              judgeNote: '',
-            };
-            transcripts[nluName][cs.id][strategy] = transcript;
-            log(`[eval] nlu=${nluName} case=${cs.id} strategy=${strategy}: ${cs.chat.turns.length} turns in ${Date.now() - t0}ms — auto ${passed}/${checks.length}`);
-          } finally {
-            await synth.close();
           }
         }
+      } finally {
+        await reader.close();
       }
-    } finally {
-      await reader.close();
     }
+  } finally {
+    metricScorer.close();
   }
 
   // ---- write outputs ----

@@ -26,6 +26,10 @@
 # source_token_cap
 #             the first N content tokens of each context source are used (bounded work, keeps a
 #             long retrieved paragraph from drowning out the user's own words)
+# weight      this family's share in nat*, the no-LLM naturalness proxy reported per case and per
+#             strategy by eval/run-eval.mjs and /eval (the fluency family declares its own share in
+#             knowledge/rules/eval/metrics-fluency.sop). WEIRD turns are additionally *counted*
+#             (weirdTurns), not penalized twice: a weird reply already scores a low coh here.
 @coh.policy eval.metric_policy name=coherence kind=coherence weight=0.5 param.alien_cos=0.18 param.coh_full_cos=0.62 param.weird_coh_max=0.40 param.intrusion_cap=0.55 param.intrusion_floor=0.10 param.short_reply_floor=8 param.short_reply_min_coh=8.0 param.short_reply_intrusion_scale=0.5 param.w_user=1.0 param.w_targets=1.5 param.w_qud=1.0 param.w_frame=0.8 param.w_findings=0.8 param.source_token_cap=40 param.coh_decimals=1
 
 # --- intent frames: what a reply to that q_kind typically relates to ---------

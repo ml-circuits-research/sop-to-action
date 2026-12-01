@@ -12,6 +12,7 @@
     "eval:realchat": "node eval/eval-real-chat.mjs",
     "eval:chat": "node eval/run-eval.mjs",
     "eval:judge:apply": "node eval/apply-judge-scores.mjs",
+    "eval:calibrate": "node tools/calibrate-metrics.mjs",
     "ingest:culture": "node src/ingest/import-culture.mjs",
     "ingest:chat": "node src/ingest/import-chat-knowledge.mjs",
     "chat": "node demo-chat/cli.mjs"

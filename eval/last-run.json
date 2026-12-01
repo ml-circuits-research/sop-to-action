@@ -1,12 +1,11 @@
 {
-  "runAt": "2026-12-01T10:01:40.840Z",
+  "runAt": "2026-12-01T14:34:13.452Z",
   "seed": 101,
   "nlu": [
     "spacy"
   ],
   "strategies": [
-    "decision-table",
-    "guided-synthesis"
+    "decision-table"
   ],
   "cases": [
     "smoke"
@@ -33,26 +32,73 @@
               }
             ]
           },
-          "naturalness": null,
-          "correctness": null,
-          "judgeNote": ""
-        },
-        "guided-synthesis": {
-          "auto": {
-            "passed": 2,
-            "total": 2,
-            "checks": [
+          "metrics": {
+            "fluency": 6.76,
+            "coherence": 8.53,
+            "natAuto": 7.64,
+            "repeatRate": 0,
+            "repeatCount": 0,
+            "weirdTurns": 0,
+            "totalTurns": 4,
+            "lmModel": "mkn3-v1",
+            "vsaModel": "ri256-v1",
+            "turns": [
+              {
+                "turn": 1,
+                "flu": 6.433,
+                "coh": 5.6,
+                "natAuto": 6.02,
+                "ppl": 114.15,
+                "lenZ": 0.338,
+                "intrusion": 0.9,
+                "weird": false,
+                "repeat": false,
+                "flags": [
+                  "INTRUSION"
+                ]
+              },
+              {
+                "turn": 2,
+                "flu": 7.306,
+                "coh": 10,
+                "natAuto": 8.65,
+                "ppl": 89.55,
+                "lenZ": -0.582,
+                "intrusion": 0.692,
+                "weird": false,
+                "repeat": false,
+                "flags": [
+                  "INTRUSION"
+                ]
+              },
               {
                 "turn": 3,
-                "expected": "no",
-                "actual": "No — even though penguin is a bird, penguin cannot fly (penguin can swim). A penguin's wings work like stiff flippers for fast underwater swimming rather than flying in air.",
-                "ok": true
+                "flu": 5.298,
+                "coh": 10,
+                "natAuto": 7.65,
+                "ppl": 156.44,
+                "lenZ": 0.878,
+                "intrusion": 0.125,
+                "weird": false,
+                "repeat": false,
+                "flags": [
+                  "HIGH-PPL",
+                  "SHORT-OK"
+                ]
               },
               {
                 "turn": 4,
-                "expected": "2",
-                "actual": "Mars has 2 moons. Its soil is full of iron that has rusted.",
-                "ok": true
+                "flu": 8,
+                "coh": 8.5,
+                "natAuto": 8.25,
+                "ppl": 101.92,
+                "lenZ": -1.66,
+                "intrusion": 0.167,
+                "weird": false,
+                "repeat": false,
+                "flags": [
+                  "SHORT-OK"
+                ]
               }
             ]
           },
