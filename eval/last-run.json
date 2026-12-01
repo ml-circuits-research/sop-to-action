@@ -1,0 +1,44 @@
+{
+  "runAt": "2026-12-01T09:06:49.627Z",
+  "seed": 101,
+  "nlu": [
+    "spacy"
+  ],
+  "strategies": [
+    "decision-table"
+  ],
+  "cases": [
+    "smoke"
+  ],
+  "results": {
+    "spacy": {
+      "smoke": {
+        "decision-table": {
+          "auto": {
+            "passed": 0,
+            "total": 2,
+            "checks": [
+              {
+                "turn": 3,
+                "expected": "no",
+                "actual": "No — even though penguin is a bird, penguin cannot fly (penguin can swim). A penguin's wings work like stiff flippers for fast underwater swimming rather than flying in air. Speaking of that, penguin eats fish, krill and squid.",
+                "ok": false,
+                "near": true
+              },
+              {
+                "turn": 4,
+                "expected": "2",
+                "actual": "Mars has 2 moons. Fun detail: Mars belongs to the rocky planets. Would you like to dig deeper into Mars?",
+                "ok": false,
+                "near": true
+              }
+            ]
+          },
+          "naturalness": null,
+          "correctness": null,
+          "judgeNote": ""
+        }
+      }
+    }
+  }
+}

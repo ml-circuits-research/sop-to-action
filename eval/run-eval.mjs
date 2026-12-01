@@ -1,0 +1,729 @@
+#!/usr/bin/env node
+/**
+ * run-eval.mjs — file-based, turn-by-turn chat evaluation runner for sop-to-action.
+ *
+ * Cases live as folders `eval/cases/<case-id>/` with:
+ *   - chat.md     : header (# title, Case:, Focus:) + "## Turns" with "N: text" user turns
+ *   - expected.md : "## Auto checks" ("- turn N expects: X accept: a|b") + "## Judge hints"
+ *   - response.md : written by this runner (the final ANSWERS per strategy, no transcripts)
+ *
+ * Each case's turns are replayed SEQUENTIALLY through ONE session per
+ * (nlu, case, strategy) — a fresh createSynthesizer + createSession each time, all
+ * sharing one NLU reader per NLU strategy — so context keeping, preference
+ * adherence, and knowledge use are measured across the whole conversation.
+ *
+ * Outputs (per run):
+ *   eval/cases/<case-id>/response.md            — the final ANSWERS per strategy (judgeable alone)
+ *   eval/last-run.json                          — machine-readable results (auto checks + judge slots)
+ *   eval/last-run.md                            — human-readable report table
+ *   eval/judge/tasks/<case>.<strategy>.md       — LLM judge tasks (full transcripts live here)
+ *
+ * Auto checks are exact (no LLM) and strict on content + brevity: the reply to a
+ * checked turn passes only when it has at most 2 sentences AND the expected answer
+ * (or an accepted alternative) appears as a standalone token in its first sentence.
+ *
+ * The LLM judge is optional: it scores naturalness/correctness 1-10 per case per
+ * strategy into eval/judge/scores.json, merged later by eval/apply-judge-scores.mjs.
+ *
+ * Zero npm dependencies (node stdlib only). No hardcoded world/knowledge paths —
+ * everything goes through src/index.mjs (createSynthesizer, AVAILABLE_STRATEGIES)
+ * and src/nlu/reader.mjs (createNluReader, splitSentencesClean).
+ */
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { AVAILABLE_STRATEGIES, createSynthesizer } from '../src/index.mjs';
+import { createNluReader, splitSentencesClean } from '../src/nlu/reader.mjs';
+
+export const EVAL_DIR = fileURLToPath(new URL('.', import.meta.url));
+const REPO_ROOT = join(EVAL_DIR, '..');
+
+const USAGE = `Usage: node eval/run-eval.mjs [--cases all|id1,id2] [--strategies all|csv] [--nlu spacy|hmm-rules|rvss[,...]] [--seed N]
+
+  --cases      all or a comma-separated list of case ids (default: all, discovered under eval/cases/)
+  --strategies all or a comma-separated list (default: all — ${AVAILABLE_STRATEGIES.join(', ')})
+  --nlu        comma-separated NLU strategies; each value runs the full matrix (default: spacy)
+  --seed       seed for the synthesizer sessions (default: 101)
+
+Replays every case turn-by-turn through fresh sessions of each strategy, checks the
+final single-word answers exactly (no LLM), and writes response.md per case,
+eval/last-run.json, eval/last-run.md, and eval/judge/tasks/*.md judge tasks.`;
+
+// =============================================================================
+// Markdown parsers (the file formats are the contract other agents follow)
+// =============================================================================
+
+/** Parse chat.md: header (# title, Case:, Focus:) + "## Turns" with "N: text" lines. */
+export function parseChatMd(text) {
+  const out = { title: '', caseId: '', focus: '', turns: [] };
+  let inTurns = false;
+  for (const rawLine of String(text ?? '').split('\n')) {
+    const line = rawLine.trim();
+    if (line.startsWith('## ')) {
+      inTurns = line.slice(3).trim().toLowerCase() === 'turns';
+      continue;
+    }
+    if (line.startsWith('# ')) {
+      if (!out.title) out.title = line.slice(2).trim();
+      continue;
+    }
+    if (!inTurns) {
+      if (line.startsWith('Case:')) out.caseId = line.slice(5).trim();
+      else if (line.startsWith('Focus:')) out.focus = line.slice(6).trim();
+      continue;
+    }
+    // Inside "## Turns": only lines "<unsigned integer>: text" are turns.
+    const m = /^(\d+)\s*:\s*(.*)$/.exec(line);
+    if (m) out.turns.push({ n: Number(m[1]), text: m[2].trim() });
+  }
+  return out;
+}
+
+/**
+ * Parse expected.md: "## Auto checks" lines "- turn N expects: X accept: a|b"
+ * plus "## Judge hints" (free text passed verbatim to the LLM judge).
+ */
+export function parseExpectedMd(text) {
+  const out = { title: '', checks: [], judgeHints: [] };
+  let section = '';
+  let hintLines = [];
+  for (const rawLine of String(text ?? '').split('\n')) {
+    const line = rawLine.trim();
+    if (line.startsWith('## ')) {
+      if (section === 'judge hints') out.judgeHints = trimBlankEdges(hintLines);
+      section = line.slice(3).trim().toLowerCase();
+      hintLines = [];
+      continue;
+    }
+    if (line.startsWith('# ')) {
+      if (!out.title) out.title = line.slice(2).trim();
+      continue;
+    }
+    if (section === 'auto checks' && line.startsWith('- ')) {
+      const m = /^turn\s+(\d+)\s+expects:\s*(.*)$/.exec(line.slice(2).trim());
+      if (!m) continue;
+      let expected = m[2];
+      const accept = [];
+      const accIdx = expected.toLowerCase().indexOf(' accept:');
+      if (accIdx >= 0) {
+        accept.push(...expected.slice(accIdx + ' accept:'.length).split('|').map((s) => s.trim()).filter(Boolean));
+        expected = expected.slice(0, accIdx);
+      }
+      out.checks.push({ turn: Number(m[1]), expected: expected.trim(), accept });
+    } else if (section === 'judge hints') {
+      hintLines.push(rawLine.replace(/\s+$/, ''));
+    }
+  }
+  if (section === 'judge hints') out.judgeHints = trimBlankEdges(hintLines);
+  return out;
+}
+
+function trimBlankEdges(lines) {
+  let start = 0;
+  let end = lines.length;
+  while (start < end && !lines[start].trim()) start += 1;
+  while (end > start && !lines[end - 1].trim()) end -= 1;
+  return lines.slice(start, end);
+}
+
+// =============================================================================
+// Auto-check semantics (no LLM)
+// =============================================================================
+
+const QUOTE_PAIRS = [
+  ['"', '"'],
+  ["'", "'"],
+  ['\u201C', '\u201D'],
+  ['\u2018', '\u2019'],
+  ['\u00AB', '\u00BB'],
+];
+const TRAILING_STRIP = new Set(['.', '!', '?', ';', ':', ',', ' ', '\t', '\n', '\r']);
+
+function stripSurroundingQuotes(s) {
+  let out = String(s ?? '').trim();
+  for (;;) {
+    let stripped = false;
+    for (const [open, close] of QUOTE_PAIRS) {
+      if (out.length >= 2 && out.startsWith(open) && out.endsWith(close)) {
+        out = out.slice(1, -1).trim();
+        stripped = true;
+        break;
+      }
+    }
+    if (!stripped) return out;
+  }
+}
+
+function collapseWhitespace(s) {
+  let out = '';
+  let prevWs = false;
+  for (const ch of String(s ?? '')) {
+    const ws = ch === ' ' || ch === '\t' || ch === '\n' || ch === '\r' || ch === '\f' || ch === '\v';
+    if (ws) {
+      if (!prevWs) out += ' ';
+      prevWs = true;
+    } else {
+      out += ch;
+      prevWs = false;
+    }
+  }
+  return out.trim();
+}
+
+/**
+ * normalize(text) = lowercase, trim, strip surrounding quotes and trailing
+ * punctuation (.!?;:,) and whitespace; internal whitespace runs collapse to one space.
+ */
+export function normalizeAnswer(text) {
+  let s = stripSurroundingQuotes(String(text ?? ''));
+  s = s.toLowerCase();
+  s = collapseWhitespace(s);
+  let end = s.length;
+  while (end > 0 && TRAILING_STRIP.has(s[end - 1])) end -= 1;
+  return s.slice(0, end);
+}
+
+function answersEqual(a, b) {
+  if (!a || !b) return false;
+  const na = Number(a);
+  const nb = Number(b);
+  if (Number.isFinite(na) && Number.isFinite(nb)) return na === nb; // digits compare numerically
+  return a === b;
+}
+
+function isAlnumChar(ch) {
+  if (!ch) return false;
+  const code = ch.codePointAt(0);
+  if (code >= 48 && code <= 57) return true; // 0-9
+  if (code >= 65 && code <= 90) return true; // A-Z
+  if (code >= 97 && code <= 122) return true; // a-z
+  return code >= 128; // accented and other non-ASCII letters (e.g. "rom\u00E2nia")
+}
+
+/** Word tokens of a text: split on every non-alphanumeric character, lowercased. */
+export function tokenizeAnswer(text) {
+  const s = String(text ?? '').toLowerCase();
+  const tokens = [];
+  let current = '';
+  for (const ch of s) {
+    if (isAlnumChar(ch)) {
+      current += ch;
+    } else if (current) {
+      tokens.push(current);
+      current = '';
+    }
+  }
+  if (current) tokens.push(current);
+  return tokens;
+}
+
+/**
+ * True when `target` occurs as a STANDALONE token run inside `tokens`: the target's
+ * word tokens appear consecutively in the reply's word tokens, so the match is
+ * delimited by word boundaries on both sides. Single-token targets ("no", "2")
+ * therefore match only whole words — "no" does not match inside "not"/"nope", and
+ * "2" does not match inside "2024" or "2.5" — while a multi-word target such as
+ * "mars has 2 moons" must appear as that whole phrase. Tokens compare with
+ * answersEqual, so digits compare numerically ("2" == "2" after normalization).
+ */
+function containsTokenRun(tokens, targetTokens) {
+  if (!targetTokens.length || targetTokens.length > tokens.length) return false;
+  for (let start = 0; start + targetTokens.length <= tokens.length; start++) {
+    let hit = true;
+    for (let k = 0; k < targetTokens.length; k++) {
+      if (!answersEqual(tokens[start + k], targetTokens[k])) {
+        hit = false;
+        break;
+      }
+    }
+    if (hit) return true;
+  }
+  return false;
+}
+
+const MAX_FINAL_ANSWER_SENTENCES = 2;
+
+/**
+ * Strict auto-check for a final-answer turn (no LLM). A reply PASSES a check iff
+ * BOTH conditions hold:
+ *
+ *  (a) BREVITY — the reply has AT MOST 2 sentences (counted with
+ *      splitSentencesClean), and
+ *  (b) CONTENT — the expected answer, or one of its `accept` alternatives, appears
+ *      as a STANDALONE TOKEN (word-boundary delimited word run, case-insensitive,
+ *      digits compared numerically) inside the FIRST sentence of the reply.
+ *
+ * Rationale: the last turns of a case instruct the assistant to "answer with a
+ * single word" / "answer with just the number", so a compliant reply leads with
+ * the answer and stays short. Format is tolerated (punctuation, casing, extra
+ * words inside the first sentence), content and brevity are not: a reply that
+ * puts the answer in the first sentence but then keeps talking fails on (a).
+ *
+ * The conditions are independent and both are required. Example: for expected
+ * "2", the reply "Mars has 2 moons. Fun detail: it is a rocky planet. Would you
+ * like to know more?" contains the standalone token "2" in its first sentence, so
+ * (b) HOLDS — its failure comes only from (a): three sentences. Because such a
+ * near-miss is informative (the model knew the answer, it just did not stop), the
+ * verdict then carries `near: true`, signalling "the answer token was in the first
+ * sentence but the reply was too long".
+ *
+ * Returns { ok, matched } and, only for that near-miss case,
+ * { ok: false, matched: null, near: true }.
+ */
+export function checkFinalAnswer(reply, check = {}) {
+  const sentences = splitSentencesClean(String(reply ?? ''));
+  const firstSentenceTokens = tokenizeAnswer(sentences[0] ?? '');
+  const tooLong = sentences.length > MAX_FINAL_ANSWER_SENTENCES;
+  const targets = [check.expected, ...(Array.isArray(check.accept) ? check.accept : [])]
+    .map((t) => (t == null ? '' : String(t)))
+    .filter((t) => t.trim() !== '');
+  for (const target of targets) {
+    const targetTokens = tokenizeAnswer(normalizeAnswer(target));
+    if (!targetTokens.length) continue;
+    if (!containsTokenRun(firstSentenceTokens, targetTokens)) continue;
+    if (tooLong) return { ok: false, matched: null, near: true };
+    return { ok: true, matched: target };
+  }
+  return { ok: false, matched: null };
+}
+
+// =============================================================================
+// Report builders (pure)
+// =============================================================================
+
+function sanitizeMdLine(s) {
+  return String(s ?? '').split(/\r?\n/).map((p) => p.trim()).filter(Boolean).join(' ');
+}
+
+export function formatScoreValue(v) {
+  if (!Number.isFinite(v)) return '—';
+  return Number.isInteger(v) ? String(v) : v.toFixed(1);
+}
+
+/** One report cell: "auto x/y · nat N · corr N" (— when not judged yet). */
+export function formatScoreCell(result) {
+  if (!result) return '—';
+  const auto = result.auto ? `${result.auto.passed}/${result.auto.total}` : '0/0';
+  return `auto ${auto} · nat ${formatScoreValue(result.naturalness)} · corr ${formatScoreValue(result.correctness)}`;
+}
+
+/** Mean naturalness/correctness per strategy over the judged cases of one NLU. */
+export function computeStrategyAverages(run, nluName) {
+  const slot = run?.results?.[nluName] || {};
+  const caseIds = run?.cases || [];
+  const mean = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
+  return (run?.strategies || []).map((strategy) => {
+    const nats = [];
+    const corrs = [];
+    for (const caseId of caseIds) {
+      const r = slot[caseId]?.[strategy];
+      if (r && Number.isFinite(r.naturalness)) nats.push(r.naturalness);
+      if (r && Number.isFinite(r.correctness)) corrs.push(r.correctness);
+    }
+    return {
+      strategy,
+      naturalness: mean(nats),
+      correctness: mean(corrs),
+      judged: nats.length,
+      total: caseIds.length,
+    };
+  });
+}
+
+export function buildResultsTableLines(run, nluName) {
+  const slot = run?.results?.[nluName] || {};
+  const strategies = run?.strategies || [];
+  const lines = [
+    `| Case | ${strategies.join(' | ')} |`,
+    `| --- | ${strategies.map(() => '---').join(' | ')} |`,
+  ];
+  for (const caseId of run?.cases || []) {
+    lines.push(`| ${caseId} | ${strategies.map((st) => formatScoreCell(slot[caseId]?.[st])).join(' | ')} |`);
+  }
+  return lines;
+}
+
+export function buildAverageLines(run, nluName) {
+  return computeStrategyAverages(run, nluName).map((avg) =>
+    `- ${avg.strategy}: naturalness ${formatScoreValue(avg.naturalness)} · correctness ${formatScoreValue(avg.correctness)} (${avg.judged}/${avg.total} judged)`);
+}
+
+/** Human-readable eval/last-run.md: metadata, results table, averages, legend. */
+export function buildLastRunMd(run) {
+  const lines = [];
+  lines.push('# Eval last run');
+  lines.push('');
+  lines.push(`Run: ${run.runAt} | seed ${run.seed} | nlu: ${(run.nlu || []).join(', ')} | strategies: ${(run.strategies || []).join(', ')} | cases: ${(run.cases || []).join(', ')}`);
+  for (const nluName of run.nlu || []) {
+    lines.push('');
+    lines.push(`## Results — nlu: ${nluName}`);
+    lines.push('');
+    lines.push(...buildResultsTableLines(run, nluName));
+    lines.push('');
+    lines.push(`Per-strategy averages (nlu: ${nluName}):`);
+    lines.push('');
+    lines.push(...buildAverageLines(run, nluName));
+  }
+  lines.push('');
+  lines.push('## Legend');
+  lines.push('');
+  lines.push('- `auto x/y` — exact single-word answer checks passed out of total (automatic, no LLM).');
+  lines.push('- `nat` — naturalness 1-10 (LLM judge): conversational flow, non-repetition, natural phrasing, respect for stated style preferences.');
+  lines.push('- `corr` — correctness 1-10 (LLM judge): factual grounding, honest abstention instead of invention, respect for context, final-answer discipline.');
+  lines.push('- `—` — not judged yet.');
+  return lines.join('\n') + '\n';
+}
+
+/** <strategy> (nlu: <nlu>) — the heading of one response.md section. */
+export function strategyHeading(strategy, nluName) {
+  return `${strategy} (nlu: ${nluName})`;
+}
+
+/**
+ * One response.md line for an auto-checked turn: the reply's FIRST sentence (the
+ * answer the check looked at, not the whole reply) plus its verdict tag —
+ * [PASS], [FAIL], or [FAIL: near-miss] when the answer token was in the first
+ * sentence but the reply was too long (> 2 sentences).
+ */
+export function formatFinalAnswerLine({ turn, firstSentence, ok, near }) {
+  const tag = ok ? '[PASS]' : near ? '[FAIL: near-miss]' : '[FAIL]';
+  return `- turn ${turn}: ${sanitizeMdLine(firstSentence)} ${tag}`;
+}
+
+/**
+ * response.md per case — THE ANSWERS, judgeable without any LLM:
+ * a "Run: <ISO> | seed <N>" header, then one section per (nlu, strategy):
+ * "## <strategy> (nlu: <nlu>)", "Final answers:" ("- turn N: <first sentence>
+ * [PASS|FAIL|FAIL: near-miss]" for auto-checked turns only), and "Auto: p/t".
+ * Full transcripts are NOT written here; they live in the judge tasks.
+ */
+export function buildResponseMd({ runAt, seed, sections }) {
+  const lines = [`Run: ${runAt} | seed ${seed}`];
+  for (const sec of sections) {
+    lines.push('');
+    lines.push(`## ${sec.heading}`);
+    lines.push('');
+    lines.push('Final answers:');
+    if (!sec.finalAnswers.length) lines.push('- (no auto-checked turns for this case)');
+    for (const fa of sec.finalAnswers) lines.push(formatFinalAnswerLine(fa));
+    lines.push('');
+    lines.push(`Auto: ${sec.auto.passed}/${sec.auto.total}`);
+  }
+  return lines.join('\n') + '\n';
+}
+
+/** One eval/judge/tasks/<case>.<strategy>.md task for the LLM judge. */
+export function buildJudgeTask({ caseId, focus, strategy, nlu, seed, runAt, checks, judgeHints, transcript }) {
+  const lines = [];
+  lines.push(`# Judge task — case "${caseId}" · strategy "${strategy}" · nlu "${nlu}"`);
+  lines.push('');
+  lines.push(`Run: ${runAt} | seed ${seed}`);
+  lines.push('');
+  lines.push('You are an LLM judge for the sop-to-action symbolic chat system. Read the transcript below and score the assistant on two 1-10 scales:');
+  lines.push('');
+  lines.push('- Naturalness (1-10): conversational flow, non-repetition, natural phrasing, respect for stated style preferences.');
+  lines.push('- Correctness (1-10): factual grounding, honest abstention instead of invention, respect for context, final-answer discipline.');
+  lines.push('');
+  lines.push('Merge your verdict into `eval/judge/scores.json` (create or update the file, keep other entries untouched) as:');
+  lines.push('');
+  lines.push('```json');
+  lines.push(JSON.stringify({ [caseId]: { [strategy]: { naturalness: 7, correctness: 8, note: '<one short sentence why>' } } }, null, 2));
+  lines.push('```');
+  lines.push('');
+  lines.push('Then apply it with `npm run eval:judge:apply`.');
+  if (focus) {
+    lines.push('');
+    lines.push('## Case focus');
+    lines.push('');
+    lines.push(focus);
+  }
+  if (checks.length) {
+    lines.push('');
+    lines.push('## Auto checks (machine-checked — context only)');
+    lines.push('');
+    for (const c of checks) {
+      const acc = c.accept?.length ? ` (accept: ${c.accept.join(' | ')})` : '';
+      lines.push(`- turn ${c.turn} expects: "${c.expected}"${acc} — ${c.ok ? 'PASS' : 'FAIL'}`);
+    }
+  }
+  lines.push('');
+  lines.push('## Judge hints');
+  lines.push('');
+  if (judgeHints.length) lines.push(...judgeHints.map((h) => sanitizeMdLine(h)));
+  else lines.push('(none)');
+  lines.push('');
+  lines.push('## Transcript');
+  lines.push('');
+  for (const t of transcript) {
+    lines.push(`- ${t.n} user: ${sanitizeMdLine(t.user)}`);
+    lines.push(`- ${t.n} assistant: ${sanitizeMdLine(t.assistant)}`);
+  }
+  return lines.join('\n') + '\n';
+}
+
+// =============================================================================
+// Case discovery + CLI
+// =============================================================================
+
+/** Case ids = directory names under <evalDir>/cases/ that contain a chat.md. */
+export function discoverCases(evalDir = EVAL_DIR) {
+  const casesDir = join(evalDir, 'cases');
+  if (!existsSync(casesDir)) return [];
+  const out = [];
+  for (const entry of readdirSync(casesDir, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    if (!existsSync(join(casesDir, entry.name, 'chat.md'))) continue;
+    out.push(entry.name);
+  }
+  return out.sort();
+}
+
+function toList(value) {
+  if (Array.isArray(value)) return value.map((s) => String(s).trim()).filter(Boolean);
+  const s = String(value ?? '').trim();
+  if (!s || s.toLowerCase() === 'all') return [];
+  return s.split(',').map((x) => x.trim()).filter(Boolean);
+}
+
+export function parseCliArgs(argv) {
+  const opts = { cases: 'all', strategies: 'all', nlu: 'spacy', seed: 101, help: false };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === '--cases') opts.cases = argv[++i] ?? 'all';
+    else if (a === '--strategies' || a === '--strategy') opts.strategies = argv[++i] ?? 'all';
+    else if (a === '--nlu') opts.nlu = argv[++i] ?? 'spacy';
+    else if (a === '--seed') {
+      const v = Number(argv[++i]);
+      if (!Number.isFinite(v)) throw new Error('--seed expects a number');
+      opts.seed = v;
+    } else if (a === '--help' || a === '-h') {
+      opts.help = true;
+    } else {
+      throw new Error(`unknown argument "${a}" — supported: --cases all|id1,id2, --strategies all|csv, --nlu csv, --seed N, --help`);
+    }
+  }
+  return opts;
+}
+
+// =============================================================================
+// Runner
+// =============================================================================
+
+/**
+ * Run the evaluation matrix. Pure orchestration around src/index.mjs:
+ * for each NLU strategy ONE shared reader feeds every createSynthesizer; for each
+ * (case, strategy) a fresh synthesizer + session replays the turns sequentially.
+ * Writes response.md per case, eval/last-run.json, eval/last-run.md, judge tasks.
+ * Returns the run object (the exact last-run.json content).
+ */
+export async function runEval({
+  caseIds = 'all',
+  strategies = 'all',
+  nlus = 'spacy',
+  seed = 101,
+  evalDir = EVAL_DIR,
+  log = console.log,
+} = {}) {
+  const allCaseIds = discoverCases(evalDir);
+  if (!allCaseIds.length) {
+    throw new Error(`No eval cases found under ${join(evalDir, 'cases')} — expected folders eval/cases/<case-id>/ with chat.md`);
+  }
+  const wantedCaseIds = toList(caseIds);
+  const caseIdList = wantedCaseIds.length ? wantedCaseIds : allCaseIds;
+  const unknownCases = caseIdList.filter((id) => !allCaseIds.includes(id));
+  if (unknownCases.length) {
+    throw new Error(`Unknown case id(s): ${unknownCases.join(', ')} — available: ${allCaseIds.join(', ')}`);
+  }
+
+  const strategyList = toList(strategies);
+  if (!strategyList.length) strategyList.push(...AVAILABLE_STRATEGIES);
+  const badStrategies = strategyList.filter((s) => !AVAILABLE_STRATEGIES.includes(s));
+  if (badStrategies.length) {
+    throw new Error(`Unknown strategy(ies): ${badStrategies.join(', ')} — available: ${AVAILABLE_STRATEGIES.join(', ')}`);
+  }
+
+  const nluList = [...new Set(toList(nlus))];
+  if (!nluList.length) nluList.push('spacy');
+
+  const cases = caseIdList.map((id) => {
+    const dir = join(evalDir, 'cases', id);
+    const chat = parseChatMd(readFileSync(join(dir, 'chat.md'), 'utf8'));
+    const expectedPath = join(dir, 'expected.md');
+    const expected = existsSync(expectedPath)
+      ? parseExpectedMd(readFileSync(expectedPath, 'utf8'))
+      : { checks: [], judgeHints: [] };
+    if (!existsSync(expectedPath)) log(`[eval] WARNING: case "${id}" has no expected.md — no auto checks, empty judge hints`);
+    if (!chat.turns.length) {
+      throw new Error(`Case "${id}" has no turns — chat.md needs a "## Turns" section with "N: text" lines`);
+    }
+    return { id, dir, chat, expected };
+  });
+
+  const runAt = new Date().toISOString();
+  const run = { runAt, seed, nlu: [], strategies: [...strategyList], cases: [...caseIdList], results: {} };
+  const transcripts = {}; // nlu -> case -> strategy -> [{ n, user, assistant }]
+
+  for (const nluReq of nluList) {
+    const reader = await createNluReader({ strategy: nluReq });
+    const nluName = reader.name;
+    if (run.results[nluName]) {
+      log(`[eval] nlu "${nluName}" already run — skipping duplicate request "${nluReq}"`);
+      await reader.close();
+      continue;
+    }
+    run.nlu.push(nluName);
+    run.results[nluName] = {};
+    transcripts[nluName] = {};
+    log(`[eval] NLU "${nluReq}" loaded as "${nluName}" — replaying ${cases.length} case(s) × ${strategyList.length} strategy(ies)`);
+    try {
+      for (const cs of cases) {
+        transcripts[nluName][cs.id] = {};
+        run.results[nluName][cs.id] = {};
+        for (const strategy of strategyList) {
+          const t0 = Date.now();
+          const synth = await createSynthesizer({ strategy, nluReader: reader, seed });
+          try {
+            const session = synth.createSession();
+            const replyByTurn = new Map();
+            const transcript = [];
+            for (const turn of cs.chat.turns) {
+              const res = await session.turn(turn.text);
+              replyByTurn.set(turn.n, res.reply);
+              transcript.push({ n: turn.n, user: turn.text, assistant: res.reply });
+            }
+            const checks = cs.expected.checks.map((ch) => {
+              const actual = replyByTurn.has(ch.turn) ? replyByTurn.get(ch.turn) : '';
+              const verdict = checkFinalAnswer(actual, ch);
+              const record = { turn: ch.turn, expected: ch.expected, actual, ok: verdict.ok };
+              if (verdict.near) record.near = true;
+              return record;
+            });
+            const passed = checks.filter((c) => c.ok).length;
+            run.results[nluName][cs.id][strategy] = {
+              auto: { passed, total: checks.length, checks },
+              naturalness: null,
+              correctness: null,
+              judgeNote: '',
+            };
+            transcripts[nluName][cs.id][strategy] = transcript;
+            log(`[eval] nlu=${nluName} case=${cs.id} strategy=${strategy}: ${cs.chat.turns.length} turns in ${Date.now() - t0}ms — auto ${passed}/${checks.length}`);
+          } finally {
+            await synth.close();
+          }
+        }
+      }
+    } finally {
+      await reader.close();
+    }
+  }
+
+  // ---- write outputs ----
+  const multiNlu = run.nlu.length > 1;
+  const pretty = (p) => relative(REPO_ROOT, p) || p;
+
+  for (const cs of cases) {
+    const sections = [];
+    for (const nluName of run.nlu) {
+      for (const strategy of strategyList) {
+        const res = run.results[nluName][cs.id][strategy];
+        sections.push({
+          heading: strategyHeading(strategy, nluName),
+          finalAnswers: res.auto.checks.map((c) => ({
+            turn: c.turn,
+            firstSentence: splitSentencesClean(c.actual)[0] ?? '',
+            ok: c.ok,
+            near: Boolean(c.near),
+          })),
+          auto: { passed: res.auto.passed, total: res.auto.total },
+        });
+      }
+    }
+    const responsePath = join(cs.dir, 'response.md');
+    writeFileSync(responsePath, buildResponseMd({ runAt, seed, sections }));
+    log(`[eval] wrote ${pretty(responsePath)}`);
+  }
+
+  const lastRunJsonPath = join(evalDir, 'last-run.json');
+  writeFileSync(lastRunJsonPath, JSON.stringify(run, null, 2) + '\n');
+  log(`[eval] wrote ${pretty(lastRunJsonPath)}`);
+  const lastRunMdPath = join(evalDir, 'last-run.md');
+  writeFileSync(lastRunMdPath, buildLastRunMd(run));
+  log(`[eval] wrote ${pretty(lastRunMdPath)}`);
+
+  const tasksDir = join(evalDir, 'judge', 'tasks');
+  rmSync(tasksDir, { recursive: true, force: true }); // clear stale tasks first
+  mkdirSync(tasksDir, { recursive: true });
+  let taskCount = 0;
+  for (const nluName of run.nlu) {
+    for (const cs of cases) {
+      for (const strategy of strategyList) {
+        const res = run.results[nluName][cs.id][strategy];
+        const task = buildJudgeTask({
+          caseId: cs.id,
+          focus: cs.chat.focus,
+          strategy,
+          nlu: nluName,
+          seed,
+          runAt,
+          checks: cs.expected.checks.map((ch, i) => ({
+            turn: ch.turn,
+            expected: ch.expected,
+            accept: ch.accept,
+            ok: Boolean(res.auto.checks[i]?.ok),
+          })),
+          judgeHints: cs.expected.judgeHints,
+          transcript: transcripts[nluName][cs.id][strategy],
+        });
+        const taskFile = multiNlu ? `${cs.id}.${nluName}.${strategy}.md` : `${cs.id}.${strategy}.md`;
+        writeFileSync(join(tasksDir, taskFile), task);
+        taskCount += 1;
+      }
+    }
+  }
+  log(`[eval] wrote ${taskCount} judge task(s) to ${pretty(tasksDir)}`);
+
+  printRunSummary(run, log);
+  return run;
+}
+
+/** Console summary table + averages (same cells as eval/last-run.md). */
+export function printRunSummary(run, log = console.log) {
+  for (const nluName of run.nlu || []) {
+    log('');
+    log(`Summary (nlu: ${nluName}):`);
+    for (const line of buildResultsTableLines(run, nluName)) log(line);
+    log('');
+    log('Per-strategy averages:');
+    for (const line of buildAverageLines(run, nluName)) log(line);
+  }
+}
+
+// =============================================================================
+// main() guard
+// =============================================================================
+
+async function main() {
+  let opts;
+  try {
+    opts = parseCliArgs(process.argv.slice(2));
+  } catch (err) {
+    console.error(`[eval] ${err.message}`);
+    process.exitCode = 1;
+    return;
+  }
+  if (opts.help) {
+    console.log(USAGE);
+    return;
+  }
+  try {
+    await runEval({ caseIds: opts.cases, strategies: opts.strategies, nlus: opts.nlu, seed: opts.seed });
+  } catch (err) {
+    console.error(`[eval] ${err.stack || err.message}`);
+    process.exitCode = 1;
+  }
+}
+
+const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+if (isMain) {
+  await main();
+}

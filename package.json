@@ -10,6 +10,8 @@
     "eval:dialogues": "node eval/run-simulated-dialogues.mjs",
     "eval:compare": "node eval/compare-strategies.mjs",
     "eval:realchat": "node eval/eval-real-chat.mjs",
+    "eval:chat": "node eval/run-eval.mjs",
+    "eval:judge:apply": "node eval/apply-judge-scores.mjs",
     "ingest:culture": "node src/ingest/import-culture.mjs",
     "ingest:chat": "node src/ingest/import-chat-knowledge.mjs",
     "chat": "node demo-chat/cli.mjs"

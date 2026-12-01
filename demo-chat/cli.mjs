@@ -1,9 +1,14 @@
 #!/usr/bin/env node
 import { createInterface } from 'node:readline/promises';
+import { existsSync, readFileSync } from 'node:fs';
 import { stdin as input, stdout as output } from 'node:process';
+import { fileURLToPath } from 'node:url';
 import { attrFirst } from '../src/core/sop.mjs';
 import { AVAILABLE_STORAGES, AVAILABLE_STRATEGIES, createSynthesizer } from '../src/index.mjs';
+import { buildAverageLines, buildResultsTableLines } from '../eval/run-eval.mjs';
 import { createSpellBridge } from './spell-bridge.mjs';
+
+const EVAL_LAST_RUN_PATH = fileURLToPath(new URL('../eval/last-run.json', import.meta.url));
 
 function parseArgs(argv) {
   const opts = {
@@ -60,9 +65,27 @@ function formatHelp(spellBridge) {
     '  /circuit                  — afișează ultimul circuit Blackboard SOP Lang v1.1 + schema check',
     '  /memory                   — afișează memoria sesiunii (nume, like-uri, focus, istoric)',
     '  /table                    — afișează tabelul de decizie din knowledge/rules/decision-table/tables.sop',
+    '  /eval                     — afișează ultima rulare de evaluare (scoruri 1-10 pe caz și strategie)',
     '  /seed <n> | /reset        — schimbă seed-ul sau resetează sesiunea',
     '  /quit sau /exit           — închide chat-ul',
   ].join('\n');
+}
+
+function formatEvalReport(run) {
+  const lines = [];
+  lines.push(`Ultima rulare de evaluare: ${run.runAt} | seed ${run.seed}`);
+  lines.push(`NLU: ${(run.nlu || []).join(', ')} | strategii: ${(run.strategies || []).join(', ')} | cazuri: ${(run.cases || []).join(', ')}`);
+  for (const nluName of run.nlu || []) {
+    lines.push('');
+    lines.push(`Rezultate (nlu: ${nluName}):`);
+    lines.push(...buildResultsTableLines(run, nluName));
+    lines.push('');
+    lines.push(`Medii per strategie (nlu: ${nluName}):`);
+    lines.push(...buildAverageLines(run, nluName));
+  }
+  lines.push('');
+  lines.push('Legendă: auto x/y = verificări exacte trecute (fără LLM) · nat N / corr N = scoruri 1-10 de la judge · — = nejudecat încă.');
+  return lines;
 }
 
 function formatThinkingLine(turnRes, spellRes, schemaCheck) {
@@ -290,6 +313,21 @@ async function handleLine(rawLine) {
     }
     if (cmd === '/table') {
       console.log(synth.dtEngine.exportMarkdownTable());
+      return true;
+    }
+    if (cmd === '/eval') {
+      if (!existsSync(EVAL_LAST_RUN_PATH)) {
+        console.log('Nicio rulare de eval — rulează mai întâi `npm run eval:chat`.');
+        return true;
+      }
+      let lastRun;
+      try {
+        lastRun = JSON.parse(readFileSync(EVAL_LAST_RUN_PATH, 'utf8'));
+      } catch (err) {
+        console.log(`Nu pot citi eval/last-run.json: ${err.message}`);
+        return true;
+      }
+      for (const line of formatEvalReport(lastRun)) console.log(line);
       return true;
     }
     if (cmd === '/circuit') {
