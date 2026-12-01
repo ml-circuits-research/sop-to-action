@@ -21,9 +21,17 @@
 @op.memory.consolidate op.decl name=memory.consolidate phase=interpret pure=false reads=turn.claim writes=mem.fact writes=mem.said summary="Persists user name/likes claims into session memory"
 
 # --- PLAN -------------------------------------------------------------------
-@op.plan.emit_step op.decl name=plan.emit_step phase=plan pure=true reads=plan.step writes=plan.step arg.cap=atom arg.order=atom summary="Appends one plan.step for a capability"
+@op.plan.emit_step op.decl name=plan.emit_step phase=plan pure=true reads=plan.step writes=plan.step arg.cap=atom arg.order=atom arg.level=atom arg.status=atom arg.serves_intent=atom summary="Appends one plan.step for a capability (or a refinable subgoal: arg.level=subgoal arg.status=identified)"
 @op.plan.finalize_initial op.decl name=plan.finalize_initial phase=plan pure=true reads=plan.step reads=turn.question writes=plan.goal summary="Creates the plan.goal and its ordered step refs"
 @op.plan.mark_replan_done op.decl name=plan.mark_replan_done phase=replan pure=true reads=turn.meta writes=turn.meta summary="Closes the replan phase"
+# The constraint resolver: the ONE precedence implementation (default < global < session < task
+# < request; a task policy with beats_session=false sits below the session). It reads the
+# constraint.policy data + the global store + session prefs + the turn-scoped turn.intent payloads
+# and writes constraint.resolved wires on the circuit.
+@op.plan.resolve_constraints op.decl name=plan.resolve_constraints phase=plan pure=true reads=turn.intent reads=constraint.policy reads=constraint.resolved writes=constraint.resolved writes=plan.goal summary="Resolves default/global/task/session/request constraints into constraint.resolved wires"
+# HTN refinement: applies the refine.rule data to the shallowest non-executable step and emits its
+# children (subgoals or executable primitives) with a plan.refinement provenance wire.
+@op.plan.refine_next op.decl name=plan.refine_next phase=plan pure=true reads=plan.step reads=plan.goal reads=refine.rule writes=plan.step writes=plan.refinement writes=plan.goal summary="Refines one non-executable plan.step into sub-steps from the refine.rule data"
 @op.meta.replan op.decl name=meta.replan phase=replan pure=true reads=plan.step reads=plan.rewrite writes=plan.rewrite writes=plan.step writes=turn.meta arg.reason=atom arg.cap=atom summary="Records a plan.rewrite and queues the compensating capability"
 
 # `memory.confirm_last`: an epistemic follow-up ("are you sure?") confirms the previous turn's

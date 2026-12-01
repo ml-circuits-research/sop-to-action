@@ -9,6 +9,7 @@ import {
   intentTargets,
 } from '../features/extract.mjs';
 import { STOP_WORDS } from '../knowledge/lemmatize.mjs';
+import { resolvedConstraints } from '../knowledge/preferences.mjs';
 import { splitSentencesClean } from '../nlu/reader.mjs';
 import { lowerLeadUnlessProper } from '../realize/realizer.mjs';
 
@@ -178,15 +179,45 @@ function prefString(prefs, key, fallback) {
 /**
  * The one generic preference path every strategy gets for free: the agent.pref wires loaded by
  * PreferenceStore decide reply length, hook policy, tone and follow-up behaviour.
+ *
+ * The turn's `constraint.resolved` wires (written by plan.resolve_constraints) are read first and
+ * win over the prefs layer for the keys they carry, so a request-level override ("summarize in 3
+ * sentences", "ignore brevity for this", a proofread's verbatim discipline) reaches `chat.reply`
+ * without touching a single preference store. `circuit` is optional: callers that only have a
+ * preference object keep the previous behaviour unchanged.
  */
-export function resolveReplyStyle(prefs) {
+export function resolveReplyStyle(prefs, circuit = null) {
+  const resolved = resolvedConstraints(circuit);
+  const resolvedString = (key, fallback) => {
+    const c = resolved.get(key);
+    if (!c || c.mode === 'disabled') return fallback;
+    return String(c.val);
+  };
+  const resolvedNumber = (key, fallback) => {
+    const raw = resolvedString(key, undefined);
+    if (raw === undefined) return fallback;
+    const n = Number(raw);
+    return Number.isFinite(n) ? n : fallback;
+  };
+  const resolvedBool = (key, fallback) => {
+    const raw = resolvedString(key, undefined);
+    if (raw === 'true') return true;
+    if (raw === 'false') return false;
+    return fallback;
+  };
+  const discipline = resolvedString('output_discipline', null);
   return {
-    maxSentences: prefNumber(prefs, 'max_sentences', 4),
-    avoidDryLists: prefBool(prefs, 'avoid_dry_lists', false),
-    preferContrasts: prefBool(prefs, 'prefer_contrasts', true),
-    preferMemoryBridges: prefBool(prefs, 'prefer_memory_bridges', true),
-    followups: prefBool(prefs, 'pref.followups', true),
-    tone: prefString(prefs, 'tone', null),
+    maxSentences: resolvedNumber('max_sentences', prefNumber(prefs, 'max_sentences', 4)),
+    avoidDryLists: resolvedBool('avoid_dry_lists', prefBool(prefs, 'avoid_dry_lists', false)),
+    preferContrasts: resolvedBool('prefer_contrasts', prefBool(prefs, 'prefer_contrasts', true)),
+    preferMemoryBridges: resolvedBool('prefer_memory_bridges', prefBool(prefs, 'prefer_memory_bridges', true)),
+    followups: resolvedBool('pref.followups', prefBool(prefs, 'pref.followups', true)),
+    tone: resolvedString('tone', prefString(prefs, 'tone', null)),
+    // final_token = the existing single-word/yes-no discipline; verbatim_artifact = the reply IS
+    // the artifact (proofread/summarize/rewrite/outline: no greeting, no bridge, no follow-up);
+    // normal = conversational.
+    outputDiscipline: discipline || 'normal',
+    preserveLayout: resolvedBool('preserve_layout', false),
     noiseKinds: new Set(prefValues(prefs, 'pref.noise_kinds')),
   };
 }
@@ -634,7 +665,7 @@ export function opTransformCompose({ circuit, ctx, wave }) {
 export function opChatReply({ circuit, ctx, wave }) {
   const { realizer, session, rng } = ctx;
   const prefs = ctx.prefs || ctx.catalog?.prefs || null;
-  const style = resolveReplyStyle(prefs);
+  const style = resolveReplyStyle(prefs, circuit);
   const repeatPolicy = String(prefString(prefs, 'pref.repeat', 'vary'));
   const ackPolicy = String(prefString(prefs, 'pref.acknowledgments', 'warm'));
   const clarifyPolicy = String(prefString(prefs, 'pref.clarifications', 'eager'));
@@ -754,7 +785,9 @@ export function opChatReply({ circuit, ctx, wave }) {
     catalog: ctx.catalog,
     prefs: style,
     discipline: finalAnswer ? 'final' : 'normal',
-    maxSentences: finalAnswer ? 2 : style.maxSentences,
+    // A verbatim artifact request owns its own length (the resolved constraint), so the
+    // final-answer 2-sentence discipline does not truncate it.
+    maxSentences: finalAnswer && style.outputDiscipline !== 'verbatim_artifact' ? 2 : style.maxSentences,
   });
 
   if (planned) {

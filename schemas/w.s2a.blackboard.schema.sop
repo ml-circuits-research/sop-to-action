@@ -1,5 +1,5 @@
 # Closed SOP Lang v1.1 schema for the sop-to-action Blackboard wires (local to sop-to-action).
-@w.s2a.blackboard core.module name=w.s2a.blackboard version=1 exports=turn.meta exports=lex.cue exports=turn.entity exports=turn.claim exports=turn.question exports=plan.goal exports=plan.step exports=plan.rewrite exports=solve.finding exports=hypo.state exports=mem.fact exports=mem.said exports=discourse.move exports=chat.reply
+@w.s2a.blackboard core.module name=w.s2a.blackboard version=1 exports=turn.meta exports=lex.cue exports=turn.entity exports=turn.claim exports=turn.question exports=plan.goal exports=plan.step exports=plan.rewrite exports=plan.refinement exports=constraint.policy exports=constraint.resolved exports=refine.rule exports=solve.finding exports=hypo.state exports=mem.fact exports=mem.said exports=discourse.move exports=chat.reply
 
 @turn.meta core.type of=turn.meta closed=true
 @turn.meta.bound core.slot of=turn.meta key=bound kind=boolean
@@ -44,18 +44,58 @@
 @turn.question.val core.slot of=turn.question key=val kind=atom kind=string kind=boolean
 @turn.question.clause core.slot of=turn.question key=clause kind=ref
 
+# `plan.goal` is the root of the hierarchical plan. `mode` names the request/question the plan
+# serves; `level` is always `goal` (kept as a slot so every plan wire carries the same level
+# vocabulary); `intents` are the turn.intent wires the goal was opened for; `constraints` are the
+# `constraint.resolved` refs every step inherits; `refine_budget` / `max_depth` bound the
+# refinement loop (see src/rewriters/planner.mjs). `status=blocked` is the honest end state when
+# no refinement rule matches a non-executable step.
 @plan.goal core.type of=plan.goal closed=true
 @plan.goal.mode core.slot of=plan.goal key=mode required=true present=true kind=atom
-@plan.goal.status core.slot of=plan.goal key=status required=true present=true enum=solving enum=ready enum=failed
+@plan.goal.level core.slot of=plan.goal key=level enum=goal default=goal
+@plan.goal.status core.slot of=plan.goal key=status required=true present=true enum=solving enum=ready enum=failed enum=blocked
 @plan.goal.steps core.slot of=plan.goal key=steps many=true kind=ref type=plan.step
+@plan.goal.intents core.slot of=plan.goal key=intents many=true kind=ref type=turn.intent
+@plan.goal.constraints core.slot of=plan.goal key=constraints many=true kind=ref type=constraint.resolved
+@plan.goal.refine_budget core.slot of=plan.goal key=refine_budget kind=integer min=0
+@plan.goal.max_depth core.slot of=plan.goal key=max_depth kind=integer min=0
 
+# A plan node. `level` says how far the node was refined:
+#   goal      — the whole request (only the plan.goal carries it)
+#   subgoal   — a named intermediate task (`task.summarize`, `task.summarize_core`, ...)
+#   primitive — executable: `cap` names an op from the registry (worlds/ops.sop), so `cap` IS the
+#               step's `op` (one name, no duplicate slot)
+# `status` lifecycle: identified -> refining -> (children) | executable -> done, with `blocked`
+# for an honest dead end and the legacy values the pre-refinement planner still emits
+# (`pending` = a queued executable step, plus `superseded`/`cancelled`/`failed`).
+# `serves_intent` is the request the step exists for, `constraints` the resolved constraint refs
+# it inherits from its parent, `by_rule`/`via_refinement` the provenance of the refinement,
+# `inputs`/`outputs` the wire refs the step consumes and publishes.
 @plan.step core.type of=plan.step closed=true
 @plan.step.cap core.slot of=plan.step key=cap required=true present=true kind=atom
 @plan.step.order core.slot of=plan.step key=order required=true present=true kind=integer min=1
-@plan.step.status core.slot of=plan.step key=status required=true present=true enum=pending enum=done enum=superseded enum=cancelled enum=failed
+@plan.step.level core.slot of=plan.step key=level enum=goal enum=subgoal enum=primitive
+@plan.step.status core.slot of=plan.step key=status required=true present=true enum=identified enum=refining enum=executable enum=pending enum=done enum=blocked enum=superseded enum=cancelled enum=failed
+@plan.step.serves_intent core.slot of=plan.step key=serves_intent kind=ref type=turn.intent
+@plan.step.constraints core.slot of=plan.step key=constraints many=true kind=ref type=constraint.resolved
+@plan.step.parent core.slot of=plan.step key=parent kind=ref type=plan.step
+@plan.step.children core.slot of=plan.step key=children many=true kind=ref type=plan.step
+@plan.step.depth core.slot of=plan.step key=depth kind=integer min=0
+@plan.step.inputs core.slot of=plan.step key=inputs many=true kind=ref
+@plan.step.outputs core.slot of=plan.step key=outputs many=true kind=ref
+@plan.step.via_refinement core.slot of=plan.step key=via_refinement kind=ref type=plan.refinement
 @plan.step.by_rule core.slot of=plan.step key=by_rule kind=atom
 @plan.step.via_rewrite core.slot of=plan.step key=via_rewrite kind=ref type=plan.rewrite
 @plan.step.reason core.slot of=plan.step key=reason kind=string
+
+# Provenance of one refinement wave: which rule replaced `parent_step` with `children`. `method`
+# is the rule's declared strategy name (extractive_prose, vsa_rank_and_compress, ...).
+@plan.refinement core.type of=plan.refinement closed=true
+@plan.refinement.parent_step core.slot of=plan.refinement key=parent_step required=true present=true kind=ref type=plan.step
+@plan.refinement.by_rule core.slot of=plan.refinement key=by_rule required=true present=true kind=atom
+@plan.refinement.method core.slot of=plan.refinement key=method kind=atom
+@plan.refinement.children core.slot of=plan.refinement key=children many=true kind=ref type=plan.step
+@plan.refinement.wave core.slot of=plan.refinement key=wave kind=integer min=0
 
 @plan.rewrite core.type of=plan.rewrite closed=true
 @plan.rewrite.reason core.slot of=plan.rewrite key=reason required=true present=true kind=atom
@@ -101,3 +141,66 @@
 @chat.reply core.type of=chat.reply closed=true
 @chat.reply.text core.slot of=chat.reply key=text required=true present=true kind=string
 @chat.reply.moves core.slot of=chat.reply key=moves many=true kind=ref type=discourse.move
+
+# --- constraint policy data + resolved constraints -------------------------------------------
+# `constraint.policy` is DATA (knowledge/rules/plan/refinement.sop): one policy says "for this
+# request kind, this preference key has this value, at this strength".
+#   for_intent     request intents the policy applies to (empty = every turn)
+#   key/val        the preference key and the value the policy wants
+#   mode           enforce | prefer | relaxed | disabled
+#                  relaxed = "ignore this cap for the turn": the resolver reverts the key to its
+#                  unconstrained ceiling and records mode=relaxed overrode=<layer it displaced>
+#   beats_session  true = the policy sits ABOVE session prefs (a task default the user's session
+#                  preference cannot silently weaken); false = it sits below session prefs
+#   priority       winner among policies that set the same key in the same layer
+@constraint.policy core.type of=constraint.policy closed=true
+@constraint.policy.name core.slot of=constraint.policy key=name id=true required=true present=true kind=atom
+@constraint.policy.for_intent core.slot of=constraint.policy key=for_intent many=true kind=atom
+@constraint.policy.key core.slot of=constraint.policy key=key required=true present=true kind=atom
+@constraint.policy.val core.slot of=constraint.policy key=val required=true present=true kind=atom kind=string kind=boolean kind=number
+@constraint.policy.mode core.slot of=constraint.policy key=mode enum=enforce enum=prefer enum=relaxed enum=disabled default=prefer
+@constraint.policy.beats_session core.slot of=constraint.policy key=beats_session kind=boolean default=false
+@constraint.policy.priority core.slot of=constraint.policy key=priority kind=integer min=0 max=1000 default=50
+
+# `constraint.resolved` is the RUNTIME wire `plan.resolve_constraints` writes on the circuit: the
+# winner for one key after merging default < global < task(beats_session=false) < session <
+# task(beats_session=true) < request(turn-scoped intent). `source_layer` names the layer that won,
+# `overrode` the layer whose value it displaced, `via_policy`/`via_intent` the data/intent it came
+# from. Every op reads these through EffectivePrefs (src/knowledge/preferences.mjs), so precedence
+# is implemented once.
+@constraint.resolved core.type of=constraint.resolved closed=true
+@constraint.resolved.key core.slot of=constraint.resolved key=key required=true present=true kind=atom
+@constraint.resolved.val core.slot of=constraint.resolved key=val required=true present=true kind=atom kind=string kind=boolean kind=number
+@constraint.resolved.source_layer core.slot of=constraint.resolved key=source_layer required=true present=true kind=atom enum=default enum=global enum=task enum=session enum=request enum=step
+@constraint.resolved.mode core.slot of=constraint.resolved key=mode kind=atom enum=enforce enum=prefer enum=relaxed enum=disabled
+@constraint.resolved.overrode core.slot of=constraint.resolved key=overrode kind=atom enum=default enum=global enum=task enum=session enum=request
+@constraint.resolved.via_policy core.slot of=constraint.resolved key=via_policy kind=atom
+@constraint.resolved.via_intent core.slot of=constraint.resolved key=via_intent kind=ref type=turn.intent
+@constraint.resolved.priority core.slot of=constraint.resolved key=priority kind=integer min=0 max=1000
+
+# `refine.rule` is DATA (knowledge/rules/plan/refinement.sop): how a non-executable step refines
+# into sub-steps. The engine (src/rewriters/planner.mjs, op plan.refine_next) matches the
+# conditions against the step + refine features and emits the `emit.*` children in one wave.
+#   for_cap      the step cap the rule rewrites; a trailing `*` matches a cap prefix
+#   for_intent   the request intent kind the step serves (f.intent on the step's serves_intent)
+#   for_level    the step level the rule accepts (subgoal by default)
+#   f./not./min./max.  refine features of the turn (see planner.mjs refineFeatures:
+#                payload_sentences, depth, children, refine_budget, finding_count, ...)
+#   emit.cap/emit.level/emit.order   the children to emit, aligned by position
+#                (emit.level=primitive + a cap that exists in the op registry = executable)
+#   arg.*        arguments broadcast to every emitted child (aligned by position when the count
+#                matches the number of emits)
+@refine.rule core.type of=refine.rule closed=true
+@refine.rule.name core.slot of=refine.rule key=name id=true required=true present=true kind=atom
+@refine.rule.method core.slot of=refine.rule key=method kind=atom
+@refine.rule.for_cap core.slot of=refine.rule key=for_cap many=true kind=atom
+@refine.rule.for_intent core.slot of=refine.rule key=for_intent many=true kind=atom
+@refine.rule.for_level core.slot of=refine.rule key=for_level many=true kind=atom enum=goal enum=subgoal
+@refine.rule.f core.slot of=refine.rule key=f. prefix=true many=true kind=atom kind=string kind=boolean kind=number
+@refine.rule.not core.slot of=refine.rule key=not. prefix=true many=true kind=atom kind=string kind=boolean kind=number
+@refine.rule.min core.slot of=refine.rule key=min. prefix=true kind=number
+@refine.rule.max core.slot of=refine.rule key=max. prefix=true kind=number
+@refine.rule.emit.cap core.slot of=refine.rule key=emit.cap many=true kind=atom
+@refine.rule.emit.level core.slot of=refine.rule key=emit.level many=true kind=atom enum=subgoal enum=primitive
+@refine.rule.emit.order core.slot of=refine.rule key=emit.order many=true kind=atom
+@refine.rule.arg core.slot of=refine.rule key=arg. prefix=true many=true kind=atom kind=string kind=boolean kind=number

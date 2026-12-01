@@ -13,6 +13,8 @@ import {
   opPlanExecuteNextStep,
   opPlanFinalizeInitial,
   opPlanMarkReplanDone,
+  opPlanRefineNext,
+  opPlanResolveConstraints,
 } from './planner.mjs';
 import {
   opExploreSerendipity,
@@ -49,6 +51,8 @@ export function createRewriterRegistry() {
     'plan.emit_step': opPlanEmitStep,
     'plan.finalize_initial': opPlanFinalizeInitial,
     'plan.execute_next_step': opPlanExecuteNextStep,
+    'plan.resolve_constraints': opPlanResolveConstraints,
+    'plan.refine_next': opPlanRefineNext,
     'plan.mark_replan_done': opPlanMarkReplanDone,
     'meta.replan': opMetaReplan,
     'query.solve': opQuerySolve,

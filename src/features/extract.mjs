@@ -67,6 +67,15 @@ export function extractFeatures(circuit, session = {}, { text = '' } = {}) {
   const knownEntities = entities.filter((e) => attrFirst(e, 'known') === 'true');
   const unknownEntities = entities.filter((e) => attrFirst(e, 'known') !== 'true' && attrFirst(e, 'proper_unknown') === 'true');
 
+  // Hierarchical plan refinement (schemas/w.s2a.blackboard.schema.sop, plan.step.level/status):
+  // a rule group can gate on "there is still a non-executable step to refine" (`min.refinable_steps=1`)
+  // and on the levels the plan currently has, without any per-step logic in the engine.
+  const openSteps = steps.filter((s) => ['identified', 'refining'].includes(attrFirst(s, 'status', '')));
+  const refinableSteps = openSteps.filter((s) => attrValues(s, 'children').length === 0).length;
+  const executableSteps = steps.filter((s) => attrFirst(s, 'status') === 'executable').length;
+  const blockedSteps = steps.filter((s) => attrFirst(s, 'status') === 'blocked').length;
+  const planLevels = [...new Set([steps, goals].flat().map((s) => attrFirst(s, 'level')).filter(Boolean))];
+
   const qKinds = [...new Set(questions.map((q) => attrFirst(q, 'kind')).filter(Boolean))];
   const lexIntents = [...new Set(lexCues.filter((w) => attrFirst(w, 'kind') === 'intent').map((w) => attrFirst(w, 'value')).filter(Boolean))];
   const hasSelfCue = lexCues.some((w) => attrFirst(w, 'kind') === 'self');
@@ -122,6 +131,11 @@ export function extractFeatures(circuit, session = {}, { text = '' } = {}) {
     entity_known: knownEntities.length > 0 ? 'true' : 'false',
     has_unknown_entity: unknownEntities.length > 0 ? 'true' : 'false',
     pending_steps: pendingSteps,
+    identified_steps: openSteps.length,
+    refinable_steps: refinableSteps,
+    executable_steps: executableSteps,
+    blocked_steps: blockedSteps,
+    plan_levels: planLevels.length ? planLevels : ['none'],
     finding_count: validFindings.length,
     found_exception: foundException ? 'true' : 'false',
     query_empty: queryEmpty ? 'true' : 'false',
