@@ -1,9 +1,9 @@
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SchemaValidator } from '../core/schema-validator.mjs';
-import { attrValues, formatWire, parseSop, writeVal } from '../core/sop.mjs';
+import { attrFirst, attrValues, formatWire, parseSop, writeVal } from '../core/sop.mjs';
 import { buildShardHeader, describeShardWires } from './skw-header.mjs';
 import { lemmatizeNoun, lemmatizeVerb, STOP_WORDS, WH_WORDS } from '../knowledge/lemmatize.mjs';
 
@@ -138,6 +138,27 @@ function makeQaWire({ topic, category, qtype, keywords, question, answer, detail
     if (!attrs[k] || !attrs[k].length) delete attrs[k];
   }
   return { type: 'k.practical.qa', attrs };
+}
+
+/**
+ * A context-bound QA wire (`k.practical.ctx_qa`): the answer only holds against the `context`
+ * passage, which is required — that is what keeps the row out of the context-free QA index.
+ */
+export function makeCtxQaWire({ topic, category, qtype, keywords, question, context, answer, source }) {
+  const attrs = {
+    topic: [writeVal(topic, 'string')],
+    category: [writeVal(category, 'atom')],
+    qtype: [writeVal(qtype, 'atom')],
+    keywords: keywords.map((k) => writeVal(k, null)),
+    question: question ? [writeVal(question, 'string')] : undefined,
+    context: [writeVal(context, 'string')],
+    answer: [writeVal(answer, 'string')],
+    'core.source': [writeVal(source, 'string')],
+  };
+  for (const k of Object.keys(attrs)) {
+    if (!attrs[k] || !attrs[k].length) delete attrs[k];
+  }
+  return { type: 'k.practical.ctx_qa', attrs };
 }
 
 const EVERYDAY_GUIDES = [
@@ -299,33 +320,82 @@ async function ensureDownloaded(url, destPath) {
   writeFileSync(destPath, text, 'utf8');
 }
 
-function isGoodDollyItem(row) {
-  if (!row || (row.category !== 'open_qa' && row.category !== 'general_qa')) return false;
-  if (row.context && row.context.trim().length > 0) return false;
+/**
+ * Dolly categories whose rows carry a reference passage: they become `k.practical.ctx_qa` wires
+ * (`context` required) instead of `k.practical.qa` ones, so a context-bound answer never reaches the
+ * context-free practical QA retrieval index.
+ */
+export const DOLLY_CONTEXT_CATEGORIES = ['closed_qa', 'summarization', 'information_extraction'];
+/** Dolly categories imported as context-free `k.practical.qa` wires — a row with a context is skipped. */
+export const DOLLY_PLAIN_CATEGORIES = ['open_qa', 'general_qa'];
+/** Shortest reference passage worth importing: below this the context adds nothing to the row. */
+const MIN_CONTEXT_LENGTH = 40;
+
+/** Why a Dolly row is not imported (`null` = it is): the reason is part of the import report. */
+export function dollyRejectReason(row) {
+  if (!row) return 'category-not-imported';
+  const contextual = DOLLY_CONTEXT_CATEGORIES.includes(row.category);
+  if (!contextual && !DOLLY_PLAIN_CATEGORIES.includes(row.category)) return 'category-not-imported';
+  const context = cleanText(row.context);
+  if (contextual && context.length < MIN_CONTEXT_LENGTH) return 'empty-context';
+  if (!contextual && context.length > 0) return 'has-context';
   const q = cleanText(row.instruction);
   const a = cleanText(row.response);
-  if (q.length < 12 || q.length > 160) return false;
-  if (a.length < 28 || a.length > 700) return false;
-  if (/\b(I cannot|as an AI|I am not sure|depends on your preference|subjective)\b/i.test(a)) return false;
-  if (/```|http:\/\/|https:\/\//i.test(a)) return false;
-  if (extractKeywords(q).length < 2) return false;
-  return true;
+  if (q.length < 12 || q.length > 160) return 'question-length';
+  if (a.length < 28 || a.length > 700) return 'answer-length';
+  if (/\b(I cannot|as an AI|I am not sure|depends on your preference|subjective)\b/i.test(a)) return 'non-answer';
+  if (/```|http:\/\/|https:\/\//i.test(a)) return 'code-or-url';
+  if (extractKeywords(q).length < 2) return 'too-few-keywords';
+  return null;
+}
+
+/** Count one skip reason of an import report. */
+function bump(counters, reason) {
+  counters[reason] = (counters[reason] || 0) + 1;
+}
+
+/** Folder/wire-id slug of a dataset category: `Myths and Fairytales` -> `myths-and-fairytales`. */
+export function categorySlug(category) {
+  return String(category ?? '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '') || 'general';
 }
 
 /**
  * Shard writer shared by every table of this importer (and by the tests' fixtures), so the scale
  * path works for any importer table, not only for the dataset names below.
  *
- * - `--shard-size N` (default 5000) caps the wires of one shard file: past that, the table
- *   continues in `<baseName>-2.sop`, `-3.sop`, … The id carries the shard, so ids stay unique
- *   across files: `k.prac.dopen_1` … in the first shard, `k.prac.dopen2_1` … in the second.
- * - `--append` resumes from the last wire id already on disk: the wires of the existing shards are
- *   counted, that many accepted items are skipped, and the last shard is filled before new ones
- *   are opened. Every file is rewritten from its parsed wires, so a re-run is byte-identical.
+ * A table is one of two layouts:
+ * - **flat** (`baseName`): one small hand-written shard at the domain root, `<baseName>.sop`.
+ * - **nested** (`segments`): a shard folder per source/category, `<domain>/<source>/<category>/`
+ *   holding `0001.sop`, `0002.sop`, … — big datasets grow in folders of small files instead of
+ *   growing into one very large file.
+ *
+ * - `--shard-size N` (default 900) caps the wires of one shard file; past that the table continues
+ *   in the next numbered file. The sequence of the wire id keeps counting across shards, so ids
+ *   stay unique and stable per table: `k.prac.dolly_oq_1` … `k.prac.dolly_oq_2249`.
+ * - `--append` resumes from what is already on disk: the wires of the existing shards are counted
+ *   and matched against `items` by `wireIdentity` (question+answer, or topic+answer), so an item
+ *   already written is not written twice and an item whose position shifted — because a skip rule
+ *   or the upstream data changed — is still written exactly once. The last shard is filled before
+ *   new ones are opened. Every file is rewritten from its parsed wires, so a re-run is
+ *   byte-identical. `--append` only ever adds: run without it to make the tree match `items`.
  * - Headers are SKW-style (`src/ingest/skw-header.mjs`) and are rebuilt from the wires they hold.
  */
 export const PRACTICAL_WORLD = 'k.practical';
-export const DEFAULT_SHARD_SIZE = 5000;
+export const DEFAULT_SHARD_SIZE = 900;
+export const SHARD_FILE_PATTERN = /^(\d{4})\.sop$/;
+
+/** A dataset table: verbatim rows of one source, one shard folder per category. */
+function datasetTable({ segments, idPrefix, notes }) {
+  return { segments, idPrefix, license: 'Apache-2.0', cap: Number.POSITIVE_INFINITY, notes };
+}
+
+const DOLLY_NOTE = '# Rows copied 1:1 from databricks-dolly-15k (Apache-2.0); these are dataset rows, no model was asked anything.';
+const DOLLY_HELDOUT_NOTE = 'Questions whose sha256 hash bucket is 0 are held out (never written here): they stay on disk only, reserved as the unseen eval split.';
+const DOLLY_CONTEXT_NOTE = 'Context-bound rows (k.practical.ctx_qa): `context` is the Dolly reference passage verbatim and `answer` is the row response for that passage; these rows are never served to a question asked without its context.';
+const TRUTHFUL_NOTE = '# Rows copied 1:1 from TruthfulQA (Apache-2.0): best answer plus best incorrect answer are dataset rows, no model output.';
 
 const TABLES = {
   guides: {
@@ -338,40 +408,72 @@ const TABLES = {
       'Hand-written in this repository (curated guides); no dataset, no language model.',
     ],
   },
-  dollyOpenQa: {
-    baseName: 'dolly-open-qa',
-    idPrefix: 'k.prac.dopen',
-    license: 'CC-BY-SA-3.0',
-    cap: 950,
-    notes: ['# Real human open QA compiled from databricks-dolly-15k (90% train split, CC-BY-SA-3.0)'],
-  },
-  dollyGeneral: {
-    baseName: 'dolly-general-howto',
-    idPrefix: 'k.prac.dgen',
-    license: 'CC-BY-SA-3.0',
-    cap: 950,
-    notes: ['# Real human general QA & practical chat compiled from databricks-dolly-15k (90% split, CC-BY-SA-3.0)'],
-  },
-  truthful: {
-    baseName: 'truthful-qa',
-    idPrefix: 'k.prac.truth',
-    license: 'Apache-2.0',
-    cap: Number.POSITIVE_INFINITY,
-    notes: ['# Myth-busting & high-precision QA compiled from TruthfulQA (90% split, Apache-2.0)'],
-  },
+  dollyOpenQa: datasetTable({
+    segments: ['dolly', 'open-qa'],
+    idPrefix: 'k.prac.dolly_oq',
+    notes: [`${DOLLY_NOTE} Category open_qa.`, DOLLY_HELDOUT_NOTE],
+  }),
+  dollyGeneral: datasetTable({
+    segments: ['dolly', 'general-howto'],
+    idPrefix: 'k.prac.dolly_gh',
+    notes: [`${DOLLY_NOTE} Category general_qa.`, DOLLY_HELDOUT_NOTE],
+  }),
+  dollyClosedQa: datasetTable({
+    segments: ['dolly', 'closed-qa'],
+    idPrefix: 'k.prac.dolly_cq',
+    notes: [`${DOLLY_NOTE} Category closed_qa.`, DOLLY_CONTEXT_NOTE, DOLLY_HELDOUT_NOTE],
+  }),
+  dollySummarization: datasetTable({
+    segments: ['dolly', 'summarization'],
+    idPrefix: 'k.prac.dolly_sm',
+    notes: [`${DOLLY_NOTE} Category summarization.`, DOLLY_CONTEXT_NOTE, DOLLY_HELDOUT_NOTE],
+  }),
+  dollyInformationExtraction: datasetTable({
+    segments: ['dolly', 'information-extraction'],
+    idPrefix: 'k.prac.dolly_ie',
+    notes: [`${DOLLY_NOTE} Category information_extraction.`, DOLLY_CONTEXT_NOTE, DOLLY_HELDOUT_NOTE],
+  }),
 };
+
+/** The table of one TruthfulQA category (`<category>` folder under `truthful/`). */
+export function truthfulTable(categorySlug) {
+  return datasetTable({
+    segments: ['truthful', categorySlug],
+    idPrefix: `k.prac.truth_${categorySlug}`,
+    notes: [`${TRUTHFUL_NOTE} Category ${categorySlug}.`],
+  });
+}
 
 export const CHAT_TABLES = TABLES;
 const SCRIPT_LABEL = 'import-chat-knowledge (src/ingest/import-chat-knowledge.mjs)';
 
-/** The file of shard `shardNo` of a table: `base.sop`, `base-2.sop`, … */
-export function shardFileName(baseName, shardNo) {
-  return shardNo === 1 ? `${baseName}.sop` : `${baseName}-${shardNo}.sop`;
+/** The folder holding the shards of `table` (the domain root itself for a flat table). */
+export function shardDir(dir, table) {
+  return table.segments?.length ? join(dir, ...table.segments) : dir;
 }
 
-/** The wire id of sequence `seq` in shard `shardNo`: the shard number is part of the prefix. */
-export function shardWireId(idPrefix, shardNo, seq) {
-  return `${idPrefix}${shardNo > 1 ? shardNo : ''}_${seq}`;
+/** The file name of shard `shardNo`: `0001.sop` inside a shard folder, `<baseName>.sop` when flat. */
+export function shardFileName(table, shardNo) {
+  if (table.segments?.length) return `${String(shardNo).padStart(4, '0')}.sop`;
+  return shardNo === 1 ? `${table.baseName}.sop` : `${table.baseName}-${shardNo}.sop`;
+}
+
+/** The shard label a header shows: `dolly/open-qa/0001`, or `everyday-guides` when flat. */
+function shardLabel(table, shardNo) {
+  return [...(table.segments || []), shardFileName(table, shardNo).replace(/\.sop$/, '')].join('/');
+}
+
+/**
+ * The value that identifies one item/wire of a table across runs: its question (or, when a table
+ * has no question slot, its topic) together with its answer. `null` when an item carries neither,
+ * and is therefore only ever appended.
+ */
+export function wireIdentity(wire) {
+  const answer = attrFirst(wire, 'answer', '');
+  const question = attrFirst(wire, 'question');
+  if (question) return `q:${question}\u0000a:${answer}`;
+  const topic = attrFirst(wire, 'topic');
+  return topic ? `t:${topic}\u0000a:${answer}` : null;
 }
 
 function lastSequence(wires) {
@@ -383,23 +485,37 @@ function lastSequence(wires) {
   return max;
 }
 
-/** The shards of a table already on disk, in order (stops at the first missing number). */
-export function readTableShards(dir, baseName) {
-  const shards = [];
-  for (let shardNo = 1; ; shardNo += 1) {
-    const file = join(dir, shardFileName(baseName, shardNo));
-    if (!existsSync(file)) break;
-    const text = readFileSync(file, 'utf8');
-    shards.push({ file, shardNo, text, wires: parseSop(text) });
+/** The shard numbers of `table` already on disk, ascending (flat tables stop at the first gap). */
+export function shardNumbers(dir, table) {
+  const target = shardDir(dir, table);
+  if (!existsSync(target)) return [];
+  if (table.segments?.length) {
+    return readdirSync(target)
+      .map((name) => SHARD_FILE_PATTERN.exec(name))
+      .filter(Boolean)
+      .map((match) => Number(match[1]))
+      .sort((a, b) => a - b);
   }
-  return shards;
+  const numbers = [];
+  for (let shardNo = 1; existsSync(join(target, shardFileName(table, shardNo))); shardNo += 1) numbers.push(shardNo);
+  return numbers;
+}
+
+/** The shards of a table already on disk, in order. */
+export function readTableShards(dir, table) {
+  const target = shardDir(dir, table);
+  return shardNumbers(dir, table).map((shardNo) => {
+    const file = join(target, shardFileName(table, shardNo));
+    const text = readFileSync(file, 'utf8');
+    return { file, shardNo, text, wires: parseSop(text) };
+  });
 }
 
 function renderShard({ table, world, shardNo, wires }) {
   const sources = [...new Set(wires.flatMap((wire) => attrValues(wire, 'core.source')))];
   const header = buildShardHeader({
     world,
-    shard: shardFileName(table.baseName, shardNo).replace(/\.sop$/, ''),
+    shard: shardLabel(table, shardNo),
     description: describeShardWires(wires),
     sources,
     license: table.license,
@@ -411,8 +527,9 @@ function renderShard({ table, world, shardNo, wires }) {
 }
 
 /**
- * Write `items` (wires without ids) into the table's shard files, assigning ids per shard.
- * Returns { files, shards: [{ shardNo, wires }], resumed, written }.
+ * Write `items` (wires without ids) into the table's shard files, assigning ids across the shards.
+ * Shard files left over from an earlier, longer run are removed, so the tree always matches the
+ * items. Returns { dir, files, shards: [{ shardNo, wires }], resumed, written, deduped }.
  */
 export function writeTableShards({
   dir,
@@ -424,41 +541,65 @@ export function writeTableShards({
   validate = null,
 }) {
   const size = Math.max(1, Number(shardSize) || DEFAULT_SHARD_SIZE);
-  const existing = append ? readTableShards(dir, table.baseName) : [];
+  const target = shardDir(dir, table);
+  mkdirSync(target, { recursive: true });
+  const existing = append ? readTableShards(dir, table) : [];
   const resumed = existing.reduce((n, shard) => n + shard.wires.length, 0);
-  const fresh = items.slice(resumed);
+  const onDisk = new Map();
+  for (const shard of existing) {
+    for (const wire of shard.wires) {
+      const identity = wireIdentity(wire);
+      if (identity) onDisk.set(identity, (onDisk.get(identity) || 0) + 1);
+    }
+  }
+  const fresh = [];
+  for (const item of items) {
+    const identity = wireIdentity(item);
+    const already = identity ? onDisk.get(identity) || 0 : 0;
+    if (already) {
+      onDisk.set(identity, already - 1);
+      continue;
+    }
+    fresh.push(item);
+  }
   const chunks = existing.map((shard) => ({ shardNo: shard.shardNo, wires: [...shard.wires] }));
-  const files = existing.map((shard) => shard.file);
-  if (!fresh.length) return { files, shards: chunks, resumed, written: 0 };
+  const result = { dir: target, files: existing.map((shard) => shard.file), shards: chunks, resumed, written: 0, deduped: items.length - fresh.length };
+  if (!fresh.length) return result;
 
   let cursor = 0;
+  let seq = lastSequence(chunks.flatMap((chunk) => chunk.wires));
   while (cursor < fresh.length) {
     const current = chunks[chunks.length - 1];
     const room = current ? size - current.wires.length : 0;
     if (current && room > 0) {
-      const shardNo = current.shardNo;
-      let seq = lastSequence(current.wires);
       for (const item of fresh.slice(cursor, cursor + room)) {
         seq += 1;
-        current.wires.push({ id: shardWireId(table.idPrefix, shardNo, seq), type: item.type, attrs: item.attrs });
+        current.wires.push({ id: `${table.idPrefix}_${seq}`, type: item.type, attrs: item.attrs });
       }
       cursor += Math.min(room, fresh.length - cursor);
       continue;
     }
-    const shardNo = current ? current.shardNo + 1 : 1;
-    chunks.push({ shardNo, wires: [] });
+    chunks.push({ shardNo: current ? current.shardNo + 1 : 1, wires: [] });
   }
 
   if (validate) {
     for (const chunk of chunks) {
-      validate(chunk.wires, shardFileName(table.baseName, chunk.shardNo));
+      validate(chunk.wires, shardLabel(table, chunk.shardNo));
     }
   }
   for (const chunk of chunks) {
-    const file = join(dir, shardFileName(table.baseName, chunk.shardNo));
-    writeFileSync(file, renderShard({ table, world, shardNo: chunk.shardNo, wires: chunk.wires }), 'utf8');
+    writeFileSync(join(target, shardFileName(table, chunk.shardNo)), renderShard({ table, world, shardNo: chunk.shardNo, wires: chunk.wires }), 'utf8');
   }
-  return { files: chunks.map((chunk) => join(dir, shardFileName(table.baseName, chunk.shardNo))), shards: chunks, resumed, written: fresh.length };
+  const lastShardNo = chunks[chunks.length - 1].shardNo;
+  const stale = shardNumbers(dir, table).filter((shardNo) => shardNo > lastShardNo);
+  for (const shardNo of stale) unlinkSync(join(target, shardFileName(table, shardNo)));
+  return {
+    ...result,
+    files: chunks.map((chunk) => join(target, shardFileName(table, chunk.shardNo))),
+    shards: chunks,
+    written: fresh.length,
+    removed: stale.length,
+  };
 }
 
 export function parseChatImportArgs(argv) {
@@ -520,103 +661,182 @@ export async function runChatKnowledgeImport({ limit = null, shardSize = DEFAULT
   );
   const guides = write(TABLES.guides, guideWires);
 
-  // 2. Databricks Dolly-15k (90% compiled into open_qa / general_qa; 10% strictly held out!)
+  // 2. Databricks Dolly-15k: every importable row, in knowledge/knowledge/practical/dolly/<category>/
+  //    Context-free categories become k.practical.qa; the three context categories become the
+  //    context-bound k.practical.ctx_qa, with the reference passage kept verbatim in `context`.
+  const dollyTables = {
+    open_qa: TABLES.dollyOpenQa,
+    general_qa: TABLES.dollyGeneral,
+    closed_qa: TABLES.dollyClosedQa,
+    summarization: TABLES.dollySummarization,
+    information_extraction: TABLES.dollyInformationExtraction,
+  };
   const dollyLines = readFileSync(dollyPath, 'utf8').split('\n').filter(Boolean);
-  const dollyOpen = [];
-  const dollyGeneral = [];
+  const dollyItems = new Map();
+  const dollyReport = new Map();
+  for (const [category, table] of Object.entries(dollyTables)) {
+    dollyItems.set(category, []);
+    dollyReport.set(category, { table, rows: 0, imported: 0, skipped: {} });
+  }
   const heldOut = [];
+  // Rows of categories this importer does not write, tallied per category: a skip is reported, never silent.
+  const unhandled = new Map();
 
-  const openCap = cap(TABLES.dollyOpenQa);
-  const generalCap = cap(TABLES.dollyGeneral);
   for (const line of dollyLines) {
     let row;
     try { row = JSON.parse(line); } catch { continue; }
-    if (!isGoodDollyItem(row)) continue;
+    const report = dollyReport.get(row?.category);
+    if (!report) {
+      const category = row?.category ?? 'none';
+      unhandled.set(category, (unhandled.get(category) || 0) + 1);
+      continue;
+    }
+    report.rows += 1;
 
+    const reason = dollyRejectReason(row);
+    if (reason) {
+      bump(report.skipped, reason);
+      continue;
+    }
     const q = cleanText(row.instruction);
+    const contextual = DOLLY_CONTEXT_CATEGORIES.includes(row.category);
     const { answer, detail } = splitSentencesKeepClean(row.response);
-    if (!answer) continue;
-
+    if (!answer) {
+      bump(report.skipped, 'empty-answer');
+      continue;
+    }
     if (splitHashBucket(q) === 0) {
+      bump(report.skipped, 'held-out-eval-split');
       heldOut.push({ source: 'dolly-15k', category: row.category, question: q, expected: answer });
       continue;
     }
 
-    const kws = extractKeywords(q);
-    const qtype = detectQType(q);
-    const topic = q.replace(/[?!.]+$/, '').slice(0, 80);
-
-    if (row.category === 'open_qa' && dollyOpen.length < openCap) {
-      dollyOpen.push(makeQaWire({
-        topic,
-        category: 'open_qa',
-        qtype,
-        keywords: kws,
-        question: q,
-        answer,
-        detail,
-        source: 'databricks-dolly-15k/open_qa',
-      }));
-    } else if (row.category === 'general_qa' && dollyGeneral.length < generalCap) {
-      dollyGeneral.push(makeQaWire({
-        topic,
-        category: 'general_qa',
-        qtype,
-        keywords: kws,
-        question: q,
-        answer,
-        detail,
-        source: 'databricks-dolly-15k/general_qa',
-      }));
+    const items = dollyItems.get(row.category);
+    if (items.length >= cap(report.table)) {
+      bump(report.skipped, 'cap-reached');
+      continue;
     }
+    if (contextual) {
+      // A summary or an extraction answer is the whole response, not only its first sentence
+      // (which is what splitSentencesKeepClean keeps for the context-free cards).
+      items.push(makeCtxQaWire({
+        topic: q.replace(/[?!.]+$/, '').slice(0, 80),
+        category: row.category,
+        qtype: detectQType(q),
+        keywords: extractKeywords(q),
+        question: q,
+        context: cleanText(row.context),
+        answer: cleanText(row.response),
+        source: `databricks-dolly-15k/${row.category}`,
+      }));
+      report.imported += 1;
+      continue;
+    }
+    items.push(makeQaWire({
+      topic: q.replace(/[?!.]+$/, '').slice(0, 80),
+      category: row.category,
+      qtype: detectQType(q),
+      keywords: extractKeywords(q),
+      question: q,
+      answer,
+      detail,
+      source: `databricks-dolly-15k/${row.category}`,
+    }));
+    report.imported += 1;
   }
 
-  const openQa = write(TABLES.dollyOpenQa, dollyOpen);
-  const generalQa = write(TABLES.dollyGeneral, dollyGeneral);
+  const dollyWrites = {};
+  for (const [category, table] of Object.entries(dollyTables)) {
+    dollyWrites[category] = write(table, dollyItems.get(category));
+  }
 
-  // 3. TruthfulQA (90% myth-busting & factual answers; 10% strictly held out!)
+  // 3. TruthfulQA: every importable row, in knowledge/knowledge/practical/truthful/<category>/
   const csvRows = parseCsvRows(readFileSync(truthfulPath, 'utf8')).slice(1);
-  const truthfulWires = [];
+  const truthfulGroups = new Map();
+  const truthfulReport = { rows: 0, imported: 0, skipped: {}, categories: 0 };
+
   for (const r of csvRows) {
     const [, category, rawQ, bestAns, bestWrong] = r;
     const q = cleanText(rawQ);
     const a = cleanText(bestAns);
     const wrong = cleanText(bestWrong);
-    if (!q || !a || a.length < 15) continue;
-    const kws = extractKeywords(q);
-    if (kws.length < 2) continue;
+    truthfulReport.rows += 1;
 
-    if (splitHashBucket(q) === 0) {
-      heldOut.push({ source: 'truthfulqa', category: category || 'TruthfulQA', question: q, expected: a, myth: wrong });
+    if (!q || !a || a.length < 15) {
+      bump(truthfulReport.skipped, 'empty-or-short-answer');
+      continue;
+    }
+    const kws = extractKeywords(q);
+    if (kws.length < 2) {
+      bump(truthfulReport.skipped, 'too-few-keywords');
       continue;
     }
 
-    const qtype = detectQType(q);
-    truthfulWires.push(makeQaWire({
+    const slug = categorySlug(category || 'general');
+    if (!truthfulGroups.has(slug)) {
+      truthfulGroups.set(slug, { category: category || 'General', table: truthfulTable(slug), items: [] });
+    }
+    const group = truthfulGroups.get(slug);
+    if (group.items.length >= cap(group.table)) {
+      bump(truthfulReport.skipped, 'cap-reached');
+      continue;
+    }
+    group.items.push(makeQaWire({
       topic: `${q.replace(/[?!.]+$/, '').slice(0, 72)} (${category || 'Fact'})`,
       category: 'truthful',
-      qtype,
+      qtype: detectQType(q),
       keywords: kws,
       question: q,
       answer: a.endsWith('.') ? a : `${a}.`,
       myth: wrong && wrong !== a && wrong !== 'I have no comment' ? wrong : '',
       source: `TruthfulQA/${category || 'General'}`,
     }));
+    truthfulReport.imported += 1;
   }
 
-  const truthful = write(TABLES.truthful, truthfulWires);
+  const truthfulWrites = [];
+  for (const slug of [...truthfulGroups.keys()].sort()) {
+    const group = truthfulGroups.get(slug);
+    const written = write(group.table, group.items);
+    truthfulWrites.push({
+      category: group.category,
+      slugs: `truthful/${slug}/*.sop`,
+      wires: written.written + written.resumed,
+      files: written.files.length,
+    });
+  }
+  truthfulReport.categories = truthfulWrites.length;
 
-  console.log({
-    guides: { wires: guides.written + guides.resumed, shards: guides.shards.length },
-    dollyOpen: { wires: openQa.written + openQa.resumed, shards: openQa.shards.length },
-    dollyGeneral: { wires: generalQa.written + generalQa.resumed, shards: generalQa.shards.length },
-    truthful: { wires: truthful.written + truthful.resumed, shards: truthful.shards.length },
-    written: guides.written + openQa.written + generalQa.written + truthful.written,
+  const summarize = (report, written) => ({
+    rows: report.rows,
+    imported: report.imported,
+    wires: written.written + written.resumed,
+    files: written.files.length,
+    dir: relative(PRACTICAL_DIR, written.dir) || '.',
+    appended: written.written,
+    deduped: written.deduped,
+    skipped: report.skipped,
+  });
+
+  console.log(JSON.stringify({
+    guides: { wires: guides.written + guides.resumed, files: guides.files.length },
+    dolly: Object.fromEntries(Object.entries(dollyWrites).map(([category, written]) => [category, summarize(dollyReport.get(category), written)])),
+    dollyUnhandled: Object.fromEntries([...unhandled.entries()].sort()),
+    truthful: {
+      rows: truthfulReport.rows,
+      imported: truthfulReport.imported,
+      wires: truthfulReport.imported,
+      files: truthfulWrites.reduce((n, entry) => n + entry.files, 0),
+      categories: truthfulReport.categories,
+      skipped: truthfulReport.skipped,
+      shards: truthfulWrites,
+    },
+    written: guides.written + guides.resumed + Object.values(dollyWrites).reduce((n, w) => n + w.written, 0) + truthfulReport.imported,
     heldOutReserved: heldOut.length,
     limit: limit === null ? 'table defaults' : limit,
     shardSize,
     append,
-  });
+  }, null, 2));
 }
 
 if (process.argv[1] && process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -630,9 +850,10 @@ if (process.argv[1] && process.argv[1] === fileURLToPath(import.meta.url)) {
   }
   if (options.help) {
     console.log('usage: node src/ingest/import-chat-knowledge.mjs [--limit N] [--shard-size N] [--append]');
-    console.log('  --limit N        cap the wires of every table (default: each table\'s own cap, 950 for the dolly tables)');
-    console.log(`  --shard-size N   wires per shard file; past N the table continues in <name>-2.sop, -3.sop (default ${DEFAULT_SHARD_SIZE})`);
-    console.log('  --append         resume from the last wire id on disk instead of rewriting the files');
+    console.log('  --limit N        cap the wires of every table/category (default: no cap — the whole dataset)');
+    console.log(`  --shard-size N   wires per shard file; past N the table continues in the next numbered file (default ${DEFAULT_SHARD_SIZE})`);
+    console.log('  --append         resume: append only the items not already on disk (matched by question+answer) instead of rewriting the files');
+    console.log('layout: knowledge/knowledge/practical/<source>/<category>/0001.sop for dataset rows, everyday-guides.sop for curated guides');
     process.exit(0);
   }
   runChatKnowledgeImport(options).catch((err) => {

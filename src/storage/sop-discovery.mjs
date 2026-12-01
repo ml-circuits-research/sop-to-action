@@ -116,30 +116,47 @@ export function shouldIncludeShardFile(worldName, fileName) {
   return true;
 }
 
+/**
+ * Walk one local domain folder recursively, collecting every `.sop` file (dot-directories are
+ * skipped). The folder tree is the shard namespace: a file at `<domain>/dolly/open-qa/0001.sop`
+ * gets shardId `<domain>/dolly/open-qa/0001`, so shards may be grouped in nested folders per
+ * source/category without any code change here.
+ */
 function addLocalDirShards(files, dirPath, relPrefix, shardPrefix, worldName) {
   if (!dirPath || !existsSync(resolve(dirPath))) return;
-  const root = resolve(dirPath);
-  for (const fname of readdirSync(root).sort()) {
-    if (!fname.endsWith('.sop')) continue;
-    const absPath = join(root, fname);
-    const st = statSync(absPath);
-    if (!st.isFile()) continue;
-    files.push({
-      relPath: `${relPrefix}/${fname}`,
-      absPath,
-      shardId: `${shardPrefix}/${fname.slice(0, -4)}`,
-      role: 'fact',
-      world: worldName,
-      size: st.size,
-      mtimeMs: st.mtimeMs,
-    });
-  }
+  const walk = (current, relDir) => {
+    const entries = readdirSync(current, { withFileTypes: true })
+      .filter((entry) => !entry.name.startsWith('.'))
+      .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+    for (const entry of entries) {
+      const absPath = join(current, entry.name);
+      if (entry.isDirectory()) {
+        walk(absPath, relDir ? `${relDir}/${entry.name}` : entry.name);
+        continue;
+      }
+      if (!entry.name.endsWith('.sop')) continue;
+      const st = statSync(absPath);
+      if (!st.isFile()) continue;
+      const relPath = relDir ? `${relDir}/${entry.name}` : entry.name;
+      files.push({
+        relPath: `${relPrefix}/${relPath}`,
+        absPath,
+        shardId: `${shardPrefix}/${relPath.slice(0, -4)}`,
+        role: 'fact',
+        world: worldName,
+        size: st.size,
+        mtimeMs: st.mtimeMs,
+      });
+    }
+  };
+  walk(resolve(dirPath), '');
 }
 
 /**
  * Discover all primary `.sop` knowledge & lexical files (ZERO JSON files read).
  * Local knowledge domains are discovered generically via `discoverDomains(domainsRoot)`
- * (`knowledge/knowledge/<domain>/` — any new domain folder is picked up automatically);
+ * (`knowledge/knowledge/<domain>/` — any new domain folder is picked up automatically), and
+ * every domain is walked recursively, so shards may live in nested source/category folders;
  * explicit `cultureDir`/`practicalDir` options override their domain's folder while
  * keeping the stable `culture/...` / `practical/...` relPath & shardId prefixes.
  * Returns [{ relPath, absPath, shardId, role, world, size, mtimeMs }].

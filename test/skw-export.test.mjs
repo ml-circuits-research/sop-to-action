@@ -178,10 +178,10 @@ test('export-to-skw parses its CLI arguments and rejects unknown flags', () => {
   assert.throws(() => parseExportArgs(['culture', '--nope']), /unknown argument/);
 });
 
-test('the shard writer splits a table at --shard-size with unique ids across files', () => {
+test('the shard writer splits a table at --shard-size into numbered files of a nested shard dir', () => {
   const dir = mkdtempSync(join(tmpdir(), 's2a-shards-'));
   try {
-    const table = { ...CHAT_TABLES.dollyOpenQa, baseName: 'fixture-table' };
+    const table = { segments: ['fixture-source', 'fixture-category'], idPrefix: 'k.prac.dopen', license: 'CC0-1.0', notes: [] };
     const items = Array.from({ length: 7 }, (_, i) => ({
       type: 'k.practical.qa',
       attrs: {
@@ -196,39 +196,50 @@ test('the shard writer splits a table at --shard-size with unique ids across fil
 
     const first = writeTableShards({ dir, table, items, shardSize: 3 });
     assert.equal(first.written, 7);
-    assert.deepEqual(
-      first.files.map((f) => f.split('/').pop()),
-      ['fixture-table.sop', 'fixture-table-2.sop', 'fixture-table-3.sop'],
-    );
+    assert.deepEqual(first.files.map((f) => f.split('/').slice(-3).join('/')), [
+      'fixture-source/fixture-category/0001.sop',
+      'fixture-source/fixture-category/0002.sop',
+      'fixture-source/fixture-category/0003.sop',
+    ]);
 
-    const shards = readTableShards(dir, 'fixture-table');
+    const shards = readTableShards(dir, table);
     assert.deepEqual(shards.map((s) => s.wires.length), [3, 3, 1]);
     const ids = shards.flatMap((s) => s.wires.map((w) => w.id));
     assert.equal(new Set(ids).size, 7, 'ids are unique across the shards');
-    assert.deepEqual(ids.slice(0, 4), ['k.prac.dopen_1', 'k.prac.dopen_2', 'k.prac.dopen_3', 'k.prac.dopen2_1']);
-    assert.deepEqual(ids.slice(6), ['k.prac.dopen3_1']);
-    const header = readFileSync(join(dir, shardFileName('fixture-table', 2)), 'utf8').split('\n')[0];
-    assert.match(header, /^# k\.practical\/shards\/fixture-table-2: 3 k\.practical\.qa wires/);
+    assert.deepEqual(ids, [
+      'k.prac.dopen_1', 'k.prac.dopen_2', 'k.prac.dopen_3',
+      'k.prac.dopen_4', 'k.prac.dopen_5', 'k.prac.dopen_6',
+      'k.prac.dopen_7',
+    ], 'the sequence counts across shards instead of restarting per shard');
+    const header = readFileSync(join(first.dir, shardFileName(table, 2)), 'utf8');
+    assert.match(header.split('\n')[0], /^# k\.practical\/shards\/fixture-source\/fixture-category\/0002: 3 k\.practical\.qa wires/);
+    assert.match(header, /^# license: CC0-1\.0$/m);
 
-    // --append resumes from the last wire id and fills the last shard before opening a new one
+    // --append resumes from the last wire already on disk and keeps the numbering going
     const more = items.concat(
       [7, 8, 9].map((n) => ({ type: 'k.practical.qa', attrs: { ...items[0].attrs, topic: [`"question ${n + 1}"`] } })),
     );
     const resumed = writeTableShards({ dir, table, items: more, shardSize: 3, append: true });
     assert.equal(resumed.resumed, 7);
     assert.equal(resumed.written, 3);
-    const grown = readTableShards(dir, 'fixture-table');
+    const grown = readTableShards(dir, table);
     assert.deepEqual(grown.map((s) => s.wires.length), [3, 3, 3, 1], 'the last shard fills first, then a new one opens');
     const grownIds = grown.flatMap((s) => s.wires.map((w) => w.id));
     assert.equal(new Set(grownIds).size, 10);
-    assert.deepEqual(grownIds.slice(6), ['k.prac.dopen3_1', 'k.prac.dopen3_2', 'k.prac.dopen3_3', 'k.prac.dopen4_1']);
+    assert.deepEqual(grownIds.slice(6), ['k.prac.dopen_7', 'k.prac.dopen_8', 'k.prac.dopen_9', 'k.prac.dopen_10']);
 
-    // and a table that fits in one shard keeps the historical file name and ids
+    // a shorter run drops the shard files it no longer fills, so the tree matches the items
+    const shrunk = writeTableShards({ dir, table, items: items.slice(0, 2), shardSize: 3 });
+    assert.equal(shrunk.files.length, 1);
+    assert.deepEqual(readTableShards(dir, table).map((s) => s.wires.length), [2]);
+
+    // a flat table (the curated guides) keeps its single named shard
     const smallDir = join(dir, 'small');
     mkdirSync(smallDir, { recursive: true });
-    const one = writeTableShards({ dir: smallDir, table, items: items.slice(0, 2) });
+    const flat = { ...CHAT_TABLES.guides, baseName: 'fixture-table', idPrefix: 'k.prac.dopen' };
+    const one = writeTableShards({ dir: smallDir, table: flat, items: items.slice(0, 2) });
     assert.deepEqual(one.files.map((f) => f.split('/').pop()), ['fixture-table.sop']);
-    assert.deepEqual(readTableShards(smallDir, 'fixture-table').map((s) => s.wires.map((w) => w.id)), [
+    assert.deepEqual(readTableShards(smallDir, flat).map((s) => s.wires.map((w) => w.id)), [
       ['k.prac.dopen_1', 'k.prac.dopen_2'],
     ]);
   } finally {
