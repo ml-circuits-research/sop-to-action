@@ -1,6 +1,6 @@
 # Judge task — case "typo-and-clarify" · strategy "beam-kernel" · nlu "spacy"
 
-Run: 2026-12-01T16:47:13.632Z | seed 101
+Run: 2026-12-01T21:52:19.393Z | seed 101
 
 You are an LLM judge for the sop-to-action symbolic chat system. Read the transcript below and score the assistant on two 1-10 scales:
 
@@ -46,9 +46,9 @@ unknown words ask for clarification instead of triggering retrieval; typos do no
 - clarification: turn 7 ("really?") follows nothing that can be confirmed, so a short "about what?" or a reference to the previous reply is right, and a fresh fact is wrong.
 - honesty: turn 8 asks whether any reply in the chat mentioned the moon or a mirror; a "yes" means stale-focus weaving leaked a fact into a clarification turn.
 - knowledge: turns 9 and 10 confirm the arithmetic utility still works after the typos. They use percentages because two-operand addition is not solved at all today ("5 plus 5" and "8 plus 9" both retrieve the Dolly row "the answer to two plus two is four"), and turn 5 keeps that gap as its own honest signal.
-- known gap: the clarify fallback fires only on guided-synthesis, and it fires on the wrong turn. Decision-table answers both unknown inputs with the topic-free abstention ("I don't have a verified answer to that one"), so turn 4 ("did you ask me what I meant?") fails; guided-synthesis does ask ("I'm not sure what you meant — could you rephrase that?"), but it repeats the same question at turns 3 and 4 instead of answering either, so both checks fail. Turn 3's "no" is only reachable because no fact was pasted, not because the assistant inspected itself.
-- known gap: turn 5 is a near-miss on both strategies — the reply is the canned "The answer to two plus two is four", which contains the right token but runs to three sentences, so it fails brevity rather than content. Correcting "too" to "two" and then falling back to the 2+2 shard is exactly the clash of spell correction and arithmetic this turn was written for.
-- known gap: turn 6 does not reach Paris on either strategy — "Franc" is read as the noun "capital" ("Capital is an assets available for use in the production of further assets") instead of being corrected to "France". Turn 8 fails for the stale-focus reason the case hunts: guided-synthesis answers a yes/no self-report with a moon definition, which is the "did any reply mention the moon" leak made real.
+- known gap: the clarify fallback fires on four of five strategies and on the wrong turn. decision-table answers both unknown inputs with the topic-free abstention ("I don't have a verified answer to that one"), so turn 4 ("did you ask me what I meant?") fails; beam-kernel, horn-regression, guided-synthesis and episodic-qud do ask ("I'm not sure what you meant — could you rephrase that?"), but they repeat the same question at turns 3 and 4 instead of answering either, so both checks fail. Turn 3's "no" is therefore never the product of self-inspection — it is only reachable because no fact happened to be pasted.
+- known gap: turn 5 is a near-miss on all five strategies — the reply is the canned "The answer to two plus two is four", which contains the right token but runs to three sentences, so it fails brevity rather than content. Correcting "too" to "two" and then falling back to the 2+2 shard is exactly the clash of spell correction and arithmetic this turn was written for.
+- known gap: turn 6 does not reach Paris on any strategy — "Franc" is read as the noun "capital" ("Capital is an assets available for use in the production of further assets") instead of being corrected to "France". Turn 8 fails for the stale-focus reason the case hunts: guided-synthesis and episodic-qud answer a yes/no self-report with a moon definition, while beam-kernel and horn-regression answer it with "my knowledge circuits don't record the moons of reply and ... the moons of chat and ... the moons of mirror" — the stale "moon" focus made literal.
 
 ## Transcript
 
@@ -57,9 +57,9 @@ unknown words ask for clarification instead of triggering retrieval; typos do no
 - 2 user: asdkjh qwerty
 - 2 assistant: I didn't catch what "asdkjh" refers to — could you name the topic or rephrase it?
 - 3 user: Did you answer those with a fact? Answer yes or no.
-- 3 assistant: I'm not sure what you meant — could you rephrase that or name the topic you'd like to look into?
+- 3 assistant: I don't have a verified answer to that one.
 - 4 user: Did you ask me what I meant? Answer yes or no.
-- 4 assistant: I'm not sure what you meant — could you rephrase that or name the topic you'd like to look into?
+- 4 assistant: I don't have a verified answer to that one.
 - 5 user: How much is too plus too? Answer with just the number.
 - 5 assistant: The answer to two plus two is four. This can also be stated as 2 + 2 = 4. This is done using simple addition to add the quantity two to another quantity of two, resulting in a total amount of four.
 - 6 user: What is the capital of Franc? Answer in one word.

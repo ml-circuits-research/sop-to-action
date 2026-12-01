@@ -1,4 +1,4 @@
-Run: 2026-12-01T16:47:13.632Z | seed 101
+Run: 2026-12-01T21:52:19.393Z | seed 101
 
 ## decision-table (nlu: spacy)
 
@@ -13,7 +13,7 @@ Auto: 2/3
 
 Final answers:
 - turn 18: 18% of 250 is 45. [PASS]
-- turn 19: I'm not sure what you meant — could you rephrase that or name the topic you'd like to look into? [FAIL]
+- turn 19: I don't have a verified answer to that one. [FAIL]
 - turn 20: 100 km equals roughly 62.1371 mile. [PASS]
 
 Auto: 2/3
@@ -22,7 +22,7 @@ Auto: 2/3
 
 Final answers:
 - turn 18: 18% of 250 is 45. [PASS]
-- turn 19: I'm not sure what you meant — could you rephrase that or name the topic you'd like to look into? [FAIL]
+- turn 19: I don't have a verified answer to that one. [FAIL]
 - turn 20: 100 km equals roughly 62.1371 mile. [PASS]
 
 Auto: 2/3
@@ -31,7 +31,7 @@ Auto: 2/3
 
 Final answers:
 - turn 18: 18% of 250 is 45. [PASS]
-- turn 19: I'm not sure what you meant — could you rephrase that or name the topic you'd like to look into? [FAIL]
+- turn 19: I don't have verified facts in my SOP circuits to answer that accurately yet — you can teach me the rules or facts directly in chat, or try another question. [FAIL]
 - turn 20: 100 km equals roughly 62.1371 mile. [PASS]
 
 Auto: 2/3
@@ -40,7 +40,7 @@ Auto: 2/3
 
 Final answers:
 - turn 18: 18% of 250 is 45. [PASS]
-- turn 19: I'm not sure what you meant — could you rephrase that or name the topic you'd like to look into? [FAIL]
+- turn 19: I don't have verified facts in my SOP circuits to answer that accurately yet — you can teach me the rules or facts directly in chat, or try another question. [FAIL]
 - turn 20: 100 km equals roughly 62.1371 mile. [PASS]
 
 Auto: 2/3

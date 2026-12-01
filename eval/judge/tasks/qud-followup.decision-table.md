@@ -1,6 +1,6 @@
 # Judge task — case "qud-followup" · strategy "decision-table" · nlu "spacy"
 
-Run: 2026-12-01T16:47:13.632Z | seed 101
+Run: 2026-12-01T21:52:19.393Z | seed 101
 
 You are an LLM judge for the sop-to-action symbolic chat system. Read the transcript below and score the assistant on two 1-10 scales:
 
@@ -57,7 +57,7 @@ Follow-up questions that resolve against the planet the conversation is currentl
 - 3 user: How many moons does it have? Answer with only the number.
 - 3 assistant: 0 — Mercury has 0 moons.
 - 4 user: And how big is it compared with Earth?
-- 4 assistant: A related detail is that Mercury is a smallest and innermost planet in the Solar System. Mercury is a heavy silvery toxic univalent and bivalent metallic element; the only metal that is liquid at ordinary temperatures. Want to stay with Earth or switch to something else?
+- 4 assistant: On the same thread, Mercury is a smallest and innermost planet in the Solar System. Mercury is a heavy silvery toxic univalent and bivalent metallic element; the only metal that is liquid at ordinary temperatures. Want to stay with Earth or switch to something else?
 - 5 user: Next slide: Mars.
 - 5 assistant: Want to stay with Mars or switch to something else?
 - 6 user: How many moons does it have? Answer with only the number.
@@ -73,13 +73,13 @@ Follow-up questions that resolve against the planet the conversation is currentl
 - 11 user: So the running order is Mercury, Mars, Neptune.
 - 11 assistant: I've said what I have on Neptune without repeating myself. Ask about something else and I'll dig in
 - 12 user: A colleague insists Neptune is the coldest planet. Is that true?
-- 12 assistant: Yes — Neptune has about 16 moons.
+- 12 assistant: Yes — Neptune has about 16 moons. Want to stay with planet or switch to something else?
 - 13 user: Fine, I'll put that in the notes with a caveat.
-- 13 assistant: Want to stay with planet or switch to something else?
+- 13 assistant: We already touched on planet — want a different angle, or a new question?
 - 14 user: Now the numbers have to be right, so let me check them again before printing.
 - 14 assistant: Want to stay with Numbers or switch to something else?
 - 15 user: I'll redo them in slide order, and keep the phrasing identical each time.
-- 15 assistant: We already touched on Numbers — want a different angle, or a new question?
+- 15 assistant: I've said what I have on Numbers without repeating myself. Ask about something else and I'll dig in
 - 16 user: Back to Mars, please.
 - 16 assistant: We already touched on Mars — want a different angle, or a new question?
 - 17 user: How many moons does it have? Answer with only the number.

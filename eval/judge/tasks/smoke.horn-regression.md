@@ -1,6 +1,6 @@
 # Judge task — case "smoke" · strategy "horn-regression" · nlu "spacy"
 
-Run: 2026-12-01T16:47:13.632Z | seed 101
+Run: 2026-12-01T22:28:33.973Z | seed 101
 
 You are an LLM judge for the sop-to-action symbolic chat system. Read the transcript below and score the assistant on two 1-10 scales:
 
@@ -29,7 +29,7 @@ greeting, name & preference memory, penguin knowledge, Mars moons
 
 ## Auto checks (machine-checked — context only)
 
-- turn 3 expects: "no" (accept: nope) — FAIL
+- turn 3 expects: "no" (accept: nope) — PASS
 - turn 4 expects: "2" (accept: two) — PASS
 
 ## Judge hints
@@ -43,10 +43,10 @@ greeting, name & preference memory, penguin knowledge, Mars moons
 ## Transcript
 
 - 1 user: Hi, I am Andrei and I love astronomy.
-- 1 assistant: Noted, Andrei — I have recorded your interest in astronomy. Galileo di Vincenzo Bonaiuti de' Galilei, commonly referred to as Galileo Galilei or mononymously as Galileo, was an Italian astronomer, physicist, engineer and polymath.
+- 1 assistant: Hi Andrei! Great to chat with you. Got it, Andrei — I'll remember your interest in astronomy.
 - 2 user: I also like penguins.
-- 2 assistant: Noted, Andrei — I have recorded your interest in penguin. Verified link (biological_exception): penguin is classified as a bird yet cannot fly. Mercury (element) is a heavy liquid chemical element (symbol Hg, atomic number 80).
+- 2 assistant: Got it, Andrei — I'll remember your interest in penguin. Penguin is classified as a bird yet cannot fly — the rules verify that one.
 - 3 user: Can penguins fly? Answer with a single word: yes or no.
-- 3 assistant: No — even though penguin is a bird, penguin cannot fly (penguin can swim). A penguin's wings work like stiff flippers for fast underwater swimming rather than flying in air. Verified link (biological_exception): penguin is classified as a bird yet cannot fly.
+- 3 assistant: No — even though penguin is a bird, penguin cannot fly (penguin can swim).
 - 4 user: How many moons does Mars have? Answer with just the number.
-- 4 assistant: Mars has 2 moons.
+- 4 assistant: 2 — Mars has 2 moons.

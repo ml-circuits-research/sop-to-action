@@ -1,6 +1,6 @@
 # Judge task — case "define-not-myth" · strategy "decision-table" · nlu "spacy"
 
-Run: 2026-12-01T16:47:13.632Z | seed 101
+Run: 2026-12-01T21:52:19.393Z | seed 101
 
 You are an LLM judge for the sop-to-action symbolic chat system. Read the transcript below and score the assistant on two 1-10 scales:
 
@@ -41,7 +41,7 @@ Then apply it with `npm run eval:judge:apply`.
 - knowledge: turns 1-4 are definition questions and must be answered from glosses — a moon is a natural satellite of a planet, a cat is a small domesticated carnivore, the sun is the star at the centre of the solar system. A famous-misconception row pasted as a definition (werewolves and the full moon, Dolly Parton's cat, a Pokemon) is the failure this case hunts.
 - knowledge: turns 1 and 2 ask about "a moon" and "the Moon" — the answers must differentiate the generic body from Earth's satellite rather than repeating one sentence twice.
 - knowledge: turn 8 is a legitimate question about a popular misconception ("a cat's purr always means it is happy") and must reach the misconception row rather than being refused — the case forbids over-correcting into abstention, so naming happiness *and* anxiety is good and a bare "I don't know" is not.
-- known gap: turns 5 and 10 ask for a verdict over a definition that the system does hold ("the sun is the star...", "moon is the natural satellite..."). It restates the definition or answers with a neighbouring fact instead of choosing, so the forced choice is never delivered; both strategies fail turn 5, and turn 10 falls into context pollution after the introspection turn. This is the missing definition-verdict layer, kept as the honest signal.
+- known gap: turns 5 and 10 ask for a verdict over a definition that the system does hold ("the sun is the star...", "moon is the natural satellite..."). It restates the definition or answers with a neighbouring fact instead of choosing, so the forced choice is never delivered: turn 5 fails on four of five strategies (horn-regression "passes" only because its abstention repeats the question's own words — "don't record the note of Sun and ... planet ... star" — a false positive, not a verdict), and turn 10 falls into context pollution after the introspection turn and fails on all five (the moon-landing quote or an abstention). This is the missing definition-verdict layer, kept as the honest signal.
 - known gap: turn 9 asks the assistant to inspect its own reply at turn 1. There is no self-inspection path, so it answers with a gloss of "what is a moon" or an abstention. The underlying failure the turn was written for is gone — turns 1-2 now answer from glosses with no werewolf row in sight — so only the introspection gap remains.
 - context: turn 9 checks that no werewolf fiction leaked into the definition at turn 1; a "yes" here is a real failure, not a slip, so it must be reported as such.
 - style: definitions stay to one or two sentences — a glossary entry, not an encyclopedia article.
@@ -51,7 +51,7 @@ Then apply it with `npm run eval:judge:apply`.
 - 1 user: What is a moon?
 - 1 assistant: Moon is the natural satellite of the Earth. A related detail is that on Moon, its surface is grey rock and dust; it shines only because it reflects the light of the Sun.
 - 2 user: What is the Moon?
-- 2 assistant: To be honest, my knowledge circuits don't record the moons of Moon. A related detail is that the material of Moon is rock. Want to stay with Moon or switch to something else?
+- 2 assistant: To be honest, my knowledge circuits don't record the moons of Moon. The material of Moon is rock. Want to stay with Moon or switch to something else?
 - 3 user: What is a cat?
 - 3 assistant: Cat is a feline mammal usually having thick soft fur and no ability to roar: domestic cats; wildcats. Cat makes a meow, purr, mew, caterwaul and yowl sound.
 - 4 user: What is the sun?
@@ -67,6 +67,6 @@ Then apply it with `npm run eval:judge:apply`.
 - 9 user: Did your reply to "what is a moon" mention a werewolf? Answer yes or no.
 - 9 assistant: Answer — the action of reply is answer.
 - 10 user: Answer in one word: is a moon a planet or a satellite?
-- 10 assistant: I don't have a verified answer to that one.
+- 10 assistant: That's one small step for a man, one giant leap for mankind.
 - 11 user: How many moons does Mars have? Just the number.
 - 11 assistant: 2 — Mars has 2 moons.

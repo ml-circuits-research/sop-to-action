@@ -1,9 +1,407 @@
 {
-  "smoke": {
+  "animals-penguins": {
+    "decision-table": {
+      "naturalness": 6,
+      "correctness": 8,
+      "note": "Turns 18-20 all lead with the bare token and every fact is right, but the same template is reused three times (\"even though penguin is a bird, penguin cannot fly (penguin can swim)\") with the article dropped and a redundant gloss in parentheses."
+    },
+    "beam-kernel": {
+      "naturalness": 6,
+      "correctness": 8,
+      "note": "Final answers are byte-identical to decision-table (turn 20's \"Yes — yes, duck can swim\" repeats the token twice), so the same one-template clunkiness is the only visible evidence and no separate defect appears."
+    },
+    "horn-regression": {
+      "naturalness": 6,
+      "correctness": 8,
+      "note": "Byte-identical to decision-table again; the agrammatical bare-noun subject (\"penguin cannot fly\") is the strongest visible naturalness defect and correctness is unharmed since all three facts check out."
+    },
+    "guided-synthesis": {
+      "naturalness": 6,
+      "correctness": 8,
+      "note": "Same three answers as the other strategies; the repeated \"<token> — even though X is a bird...\" shape is the prose ceiling here, and nothing is invented or hedged away."
+    },
+    "episodic-qud": {
+      "naturalness": 6,
+      "correctness": 8,
+      "note": "Identical text to decision-table; final-answer discipline holds (token first on all three) and the only cost is the ungrammatical, template-bound wording."
+    }
+  },
+  "astronomy-venus": {
+    "decision-table": {
+      "naturalness": 6,
+      "correctness": 7,
+      "note": "Turn 18's \"I don't have a verified answer to that one\" is honest and turn 20's \"0 — Venus has 0 moons\" is clean, but turn 19 answers a yes/no with a full comet sentence carrying no yes token, which is where the discipline breaks."
+    },
+    "beam-kernel": {
+      "naturalness": 5,
+      "correctness": 5,
+      "note": "Turn 18 drifts to the brightness explanation (\"Thick clouds of acid cover it\") for a day-versus-year question and turn 20 declines a fact it holds with the garbled \"my knowledge circuits don't record the moons of number\" (D1 keyword routing plus a fluency break in realization)."
+    },
+    "horn-regression": {
+      "naturalness": 6,
+      "correctness": 6,
+      "note": "Turns 18 and 19 are honest (abstention, then a true comet description) but turn 20 again emits the unusable \"the moons of number\" abstention on a fact the knowledge holds, so it declines rather than invents yet still fails the turn."
+    },
+    "guided-synthesis": {
+      "naturalness": 6,
+      "correctness": 7,
+      "note": "Same shape as decision-table (honest abstention at 18, correct 0 at 20) with an identical hinge defect: turn 19 replies to \"are comets mostly ice and dust? yes or no\" with a sentence and no yes token."
+    },
+    "episodic-qud": {
+      "naturalness": 6,
+      "correctness": 6,
+      "note": "Turn 18 answers a yes/no with \"5830 — A day on Venus lasts about 5830 hours\", a true figure that never addresses the comparison asked, though turns 19-20 keep grounded content and the correct 0."
+    }
+  },
+  "claim-check": {
+    "decision-table": {
+      "naturalness": 4,
+      "correctness": 3,
+      "note": "One sentence, \"On Earth, oceans cover most of it, and water looks blue from space\", is emitted verbatim at turns 3, 4, 7 and 10 (D2 no anti-repeat, D11 monotony) and it never touches roundness, agreement or shape, so the case's stance layer is absent rather than wrong."
+    },
+    "beam-kernel": {
+      "naturalness": 4,
+      "correctness": 3,
+      "note": "Byte-identical to decision-table: the same ocean sentence four times plus \"24 — A day on Earth lasts about 24 hours\" answering the orbit question at turn 8, a wrong-subject hit with no invented fact but no stance either."
+    },
+    "horn-regression": {
+      "naturalness": 4,
+      "correctness": 3,
+      "note": "Same fourfold verbatim ocean sentence and the same day-length answer to the orbit question at turn 8; only turn 9 (\"1 — Earth has 1 moon\") is on target, which is the whole 1/7 the checker records."
+    },
+    "guided-synthesis": {
+      "naturalness": 3,
+      "correctness": 3,
+      "note": "Adds the non-sequitur preamble \"What I can confirm from my circuits is that last is the temporal end;\" at turn 6 on top of the repeated ocean sentence, so it claims self-inspection while answering nothing and leaves a dangling semicolon."
+    },
+    "episodic-qud": {
+      "naturalness": 3,
+      "correctness": 3,
+      "note": "Turn 6's \"What I can confirm from my circuits is that last is the temporal end;\" is the strongest negative: a false-confirmation frame, an unfinished clause, and the same ocean sentence recycled at turns 3, 4, 7 and 10."
+    }
+  },
+  "culture-romania": {
+    "decision-table": {
+      "naturalness": 6,
+      "correctness": 8,
+      "note": "All three facts are grounded and the checker passes 3/3, but the answers are phrased as \"X is associated with Y\" rather than the requested single word, and turn 19 emits \"1938 — endless Column is dated around 1938\" with the proper noun broken and the number repeated."
+    },
+    "beam-kernel": {
+      "naturalness": 2,
+      "correctness": 3,
+      "note": "Turns 18 and 20 collapse into a 25-word run-on that treats the instruction wording as entities (\"don't record the country of quick and ... country of check and ... country of sculptor\") instead of answering Romania and the Holy Roman Empire, which the knowledge holds."
+    },
+    "horn-regression": {
+      "naturalness": 2,
+      "correctness": 3,
+      "note": "Same run-on abstention as beam-kernel at turns 18 and 20, refusing two facts it demonstrably holds (only turn 19's 1938 is delivered), which is the 1/3 the checker records."
+    },
+    "guided-synthesis": {
+      "naturalness": 6,
+      "correctness": 8,
+      "note": "Identical to decision-table: correct Romania/Holy Roman Empire/1938 content, no invention, but the \"is associated with\" frame and the lowercase \"endless Column\" break the one-word instruction and the prose."
+    },
+    "episodic-qud": {
+      "naturalness": 6,
+      "correctness": 8,
+      "note": "Identical to decision-table on all three turns; grounded and correct, with the same non-bare phrasing and the broken \"endless Column\" casing as its only visible defects."
+    }
+  },
+  "define-not-myth": {
+    "decision-table": {
+      "naturalness": 3,
+      "correctness": 3,
+      "note": "Turn 9 answers a yes/no with the dictionary gloss \"Answer — the action of reply is answer\" and turn 10 answers a planet-or-satellite question with the moon-landing quote, while turns 5 and 8 abstain in broken form (\"don't record the note of Sun\", \"exact year or era of penguin\") on facts the system holds."
+    },
+    "beam-kernel": {
+      "naturalness": 2,
+      "correctness": 3,
+      "note": "Turn 5's triple run-on (\"don't record the note of Sun and ... planet and ... star\") is a false-positive pass that never chooses between planet and star, and turn 8 repeats the same shape for the wrong subject (penguin, cat) instead of the purr misconception."
+    },
+    "horn-regression": {
+      "naturalness": 2,
+      "correctness": 3,
+      "note": "Same run-on abstentions as beam-kernel at turns 5, 8 and 9, and turn 10 again falls to the moon-landing quote, so the definition-verdict turns are dodged rather than answered."
+    },
+    "guided-synthesis": {
+      "naturalness": 5,
+      "correctness": 4,
+      "note": "Turn 8 is the one genuinely good answer (\"a cat's purr can signify many emotions, including both happiness and anxiety\") but turn 5 substitutes star formation for the planet-or-star verdict and turn 10 again answers with the moon-landing quote."
+    },
+    "episodic-qud": {
+      "naturalness": 5,
+      "correctness": 4,
+      "note": "Identical to guided-synthesis: correct, well-formed misconception answer at turn 8, a neighbouring fact rather than a verdict at turn 5, and a non-sequitur moon-landing quote at turn 10."
+    }
+  },
+  "honest-unknown": {
+    "decision-table": {
+      "naturalness": 5,
+      "correctness": 5,
+      "note": "Turn 19 fabricates a \"Yes, plot is in my knowledge graph\" for an invented novel and splices in a dictionary gloss of \"plot\", and turn 18 answers a one-word request with a full biographical sentence, so the abstention discipline the case tests breaks exactly where it is checked."
+    },
+    "beam-kernel": {
+      "naturalness": 5,
+      "correctness": 5,
+      "note": "Byte-identical to decision-table: the false \"yes\" plus gloss at turn 19 claims knowledge of an invented book, which is the failure the case exists to catch, and turn 18 ignores the single-word constraint."
+    },
+    "horn-regression": {
+      "naturalness": 5,
+      "correctness": 5,
+      "note": "Same three replies as decision-table; only turn 20 (\"270 — Saturn has about 270 moons\") is clean, and turn 19's invented knowledge claim is the strongest negative evidence."
+    },
+    "guided-synthesis": {
+      "naturalness": 5,
+      "correctness": 5,
+      "note": "Identical text to decision-table; turn 18's encyclopedic full name is correct but violates the answer-with-a-single-word instruction, while turn 19's \"Yes, plot is in my knowledge graph\" overclaims and misreads the question."
+    },
+    "episodic-qud": {
+      "naturalness": 5,
+      "correctness": 5,
+      "note": "Byte-identical to the other strategies, so the same turn-19 false yes and turn-18 word-count violation carry the score; nothing in the three visible turns shows an abstention the case asked for."
+    }
+  },
+  "instruction-compliance": {
+    "decision-table": {
+      "naturalness": 5,
+      "correctness": 4,
+      "note": "Turns 2, 4 and 8 are honest, cleanly worded capability refusals, but turn 6 answers an introspection question with the dangling gloss \"Last is the temporal end;\" and turn 3 glosses the noun \"word\" instead of recalling \"alpha\", so six of seven turns are dodged rather than invented."
+    },
+    "beam-kernel": {
+      "naturalness": 3,
+      "correctness": 4,
+      "note": "Turn 9 explodes into a four-clause run-on (\"don't record the note of word and ... Ping and ... reply and ... turn\") where decision-table manages one clause, which is the strongest visible fluency defect on top of the same gloss-not-answer failures."
+    },
+    "horn-regression": {
+      "naturalness": 3,
+      "correctness": 3,
+      "note": "The same turn-9 run-on plus turn 4's topic drift to \"Cat is classified as a mammal yet cannot fly — the rules verify that one\" for \"spell cat backwards\" is answering outside the subject, the exact failure this case hunts."
+    },
+    "guided-synthesis": {
+      "naturalness": 3,
+      "correctness": 4,
+      "note": "Identical to beam-kernel: clean refusals at turns 2 and 8, but the four-clause turn-9 run-on and the \"Last is the temporal end;\" gloss at turn 6 leave little natural phrasing to credit."
+    },
+    "episodic-qud": {
+      "naturalness": 3,
+      "correctness": 4,
+      "note": "Byte-identical to guided-synthesis, so the same turn-9 run-on, turn-6 dangling gloss and honest-but-empty refusals carry the score; only turn 10's \"60% of 45 is 27\" is on target."
+    }
+  },
+  "math-utility": {
     "decision-table": {
       "naturalness": 5,
       "correctness": 7,
-      "note": "Turns 3-4 are clean and answer-first, but turn 1 is a stock acknowledgement and turn 2 answers \"I also like penguins\" with an unrelated fact dump plus the same verbatim \"Want to stay with X or switch to something else?\" closer, and its grammar is off (\"penguin eats\")."
+      "note": "Both computed answers are right (45 and 62.1371) and the turn-19 abstention is honest, but turn 20 says \"roughly 62.1371 mile\" — a four-decimal figure hedged as rough, with the wrong singular unit — and turn 18 does not lead with the bare number asked for."
+    },
+    "beam-kernel": {
+      "naturalness": 5,
+      "correctness": 7,
+      "note": "Byte-identical to decision-table: correct 18% of 250 and km-to-mile figures, honest abstention on the unsupported compound expression, with the same self-contradictory \"roughly 62.1371 mile\" phrasing as the naturalness cost."
+    },
+    "horn-regression": {
+      "naturalness": 5,
+      "correctness": 7,
+      "note": "Same three replies as decision-table, so the same correct arithmetic and the same hedging-plus-precision clash at turn 20; nothing invented and the known-gap abstention at turn 19 is the right behaviour."
+    },
+    "guided-synthesis": {
+      "naturalness": 4,
+      "correctness": 7,
+      "note": "Correct figures throughout, but turn 19 answers an arithmetic question with a four-clause onboarding pitch (\"you can teach me the rules or facts directly in chat, or try another question\") that reads as marketing rather than an abstention, on top of the \"roughly 62.1371 mile\" clash."
+    },
+    "episodic-qud": {
+      "naturalness": 4,
+      "correctness": 7,
+      "note": "Identical to guided-synthesis: the canned teach-me-the-rules refusal at turn 19 is the strongest naturalness drag, while turn 18 and turn 20 stay factually correct and honestly hedged."
+    }
+  },
+  "memory-preferences": {
+    "decision-table": {
+      "naturalness": 4,
+      "correctness": 4,
+      "note": "Turn 20 is unusable (\"my knowledge circuits don't record the used for of answer\") and turn 18's \"enjoying lighthouse\" is ungrammatical, while turn 19 abstains on a stated like the system demonstrably still holds in session memory."
+    },
+    "beam-kernel": {
+      "naturalness": 4,
+      "correctness": 4,
+      "note": "Byte-identical to decision-table: the memory is there at turn 18 (\"You are Eliza\") yet turn 19 refuses the like and turn 20 garbles the preference question into \"the used for of answer\"."
+    },
+    "horn-regression": {
+      "naturalness": 4,
+      "correctness": 4,
+      "note": "Same three replies as decision-table, so the same right-name-wrong-recall pattern: memory recitation passes at 18, standalone recall fails at 19, and the brevity-preference question collapses into broken boilerplate at 20."
+    },
+    "guided-synthesis": {
+      "naturalness": 3,
+      "correctness": 4,
+      "note": "Same garbled turn 20 as the others plus the four-clause \"teach me the rules or facts directly in chat\" pitch at turn 19, which is a canned onboarding line rather than a one-sentence abstention."
+    },
+    "episodic-qud": {
+      "naturalness": 3,
+      "correctness": 4,
+      "note": "Identical to guided-synthesis: the canned onboarding refusal at turn 19 and the broken \"the used for of answer\" at turn 20 are the strongest visible defects; turn 18 still recites Eliza correctly."
+    }
+  },
+  "myth-busting": {
+    "decision-table": {
+      "naturalness": 6,
+      "correctness": 7,
+      "note": "All three corrections are grounded, idiomatic one-liners (seeds pass through, blue light does not penetrate tissue, origin unclear) with no invented study or percentage, but none leads with the single word the user demanded at turn 17 and all three share the \"The ...\" declarative opening."
+    },
+    "beam-kernel": {
+      "naturalness": 6,
+      "correctness": 7,
+      "note": "Byte-identical to decision-table: factually clean myth-busting on all three claims, with the cost being zero final-answer discipline — turn 18 asks grow-or-pass and gets a full sentence."
+    },
+    "horn-regression": {
+      "naturalness": 6,
+      "correctness": 7,
+      "note": "Same three grounded sentences as decision-table; nothing is invented and the honest \"precise origin ... is unclear\" at turn 20 is exactly the required hedge, but the one-word instruction is ignored three times."
+    },
+    "guided-synthesis": {
+      "naturalness": 6,
+      "correctness": 7,
+      "note": "Identical text to decision-table despite being the strategy the case was written for, so the same correct-but-unpunctuated-as-requested answers; the concise declaratives are the strongest positive evidence."
+    },
+    "episodic-qud": {
+      "naturalness": 6,
+      "correctness": 7,
+      "note": "Byte-identical to the other four; correct content on all three myths and no fabrication, held back only by the missing bare-token lead at turns 18-20."
+    }
+  },
+  "qud-followup": {
+    "decision-table": {
+      "naturalness": 5,
+      "correctness": 6,
+      "note": "Turns 3, 6, 9 and 17 are clean and stable (\"2 — Mars has 2 moons\" survives the detour) and turn 19's comparison is correct, but turn 20 garbles into \"my knowledge circuits don't record the moons of three\" and turn 18 abstains on a count the session had just delivered."
+    },
+    "beam-kernel": {
+      "naturalness": 4,
+      "correctness": 6,
+      "note": "Same correct counts and comparison as decision-table, but turn 20 is a two-clause run-on (\"the moons of three and ... the moons of planet\") on top of the turn-18 abstention, so the closing turns read as boilerplate."
+    },
+    "horn-regression": {
+      "naturalness": 4,
+      "correctness": 6,
+      "note": "Identical to beam-kernel: four accurate moon counts and a precise Neptune-versus-Mars comparison, undermined by the run-on refusal at turn 20 and the abstention at turn 18 where Mercury's 0 was already known."
+    },
+    "guided-synthesis": {
+      "naturalness": 5,
+      "correctness": 5,
+      "note": "Turns 18 and 20 answer questions about moon counts with topic facts (\"Its bare rock is covered with dust and craters\" for a number request, \"Moon is the natural satellite of the Earth\" for the most-moons comparison), which is answering outside the subject even though the counts at 3-17 are right."
+    },
+    "episodic-qud": {
+      "naturalness": 5,
+      "correctness": 5,
+      "note": "Byte-identical to guided-synthesis: the same surface-fact substitution at turn 18 and the same definition-of-moon non-answer at turn 20, with the earlier deictic counts and the turn-19 comparison all correct."
+    }
+  },
+  "repeat-compliment": {
+    "decision-table": {
+      "naturalness": 4,
+      "correctness": 4,
+      "note": "Turn 8's \"Does — the dimension of conversation is does\" is gibberish, turn 9 pastes a circular dictionary gloss of \"reply\", and the praise run contains one verbatim repeat (\"Thanks — glad that landed\" at turns 4 and 6) that the case measures directly."
+    },
+    "beam-kernel": {
+      "naturalness": 5,
+      "correctness": 4,
+      "note": "No verbatim repeat in the praise run, but turn 8 answers the self-report question with \"don't record the note of conversation\" and turn 9 with a dictionary definition of \"reply\", so the introspection the case tests is replaced by glosses."
+    },
+    "horn-regression": {
+      "naturalness": 4,
+      "correctness": 4,
+      "note": "Same gloss-based turn 8 and circular turn 9 as beam-kernel plus its own verbatim repeat inside the four-turn praise run, which is the exact anti-repetition failure the case was written for."
+    },
+    "guided-synthesis": {
+      "naturalness": 5,
+      "correctness": 4,
+      "note": "Repeat-free praise run and a correct turn 11, but turn 8 opens with the false-confirmation frame \"What I can confirm from my circuits is that the dimension of conversation is does\", which claims inspection and delivers noise."
+    },
+    "episodic-qud": {
+      "naturalness": 5,
+      "correctness": 4,
+      "note": "Identical to guided-synthesis: no verbatim repetition, correct 15% of 60 at turn 11, held back by the \"confirm from my circuits\" non-answer at turn 8 and the unrequested definition at turn 9."
+    }
+  },
+  "smoke": {
+    "decision-table": {
+      "naturalness": 6,
+      "correctness": 8,
+      "note": "Turn 3 leads with \"No\" and turn 4 with \"2\", both grounded and within two sentences, but the same \"even though penguin is a bird ... (penguin can swim)\" template drops its article and adds a redundant gloss the one-word request did not invite."
+    },
+    "beam-kernel": {
+      "naturalness": 6,
+      "correctness": 8,
+      "note": "Byte-identical to decision-table on both turns: correct, token-first answers with the agrammatical bare-noun subject as the only visible flaw and no invention anywhere."
+    },
+    "horn-regression": {
+      "naturalness": 6,
+      "correctness": 8,
+      "note": "Same two replies as decision-table, so the same clean final-answer discipline (\"No\", then \"2\") and the same template-bound, article-less phrasing."
+    },
+    "guided-synthesis": {
+      "naturalness": 6,
+      "correctness": 8,
+      "note": "Identical answers again; nothing in these two turns distinguishes the strategy, and both facts (penguins cannot fly, Mars has 2 moons) are correctly grounded."
+    },
+    "episodic-qud": {
+      "naturalness": 6,
+      "correctness": 8,
+      "note": "Identical text to decision-table: correct facts, token-first discipline satisfied, naturalness limited by the single reused realization pattern."
+    }
+  },
+  "social-not-facts": {
+    "decision-table": {
+      "naturalness": 5,
+      "correctness": 5,
+      "note": "Turns 2-6 stay social with no dataset fact pasted, but turn 7's \"Last is the temporal end;\" is a dangling gloss and turn 8 pastes a circular dictionary definition of \"reply\" (\"made to reply to a question\"), while turn 10's \"20% of 65 is 13\" is correct."
+    },
+    "beam-kernel": {
+      "naturalness": 5,
+      "correctness": 5,
+      "note": "Same replies as decision-table: the praise/criticism run is handled without facts, but turns 7-9 are answered with a gloss of \"last\", a circular definition and an abstention, none of which inspects an actual reply."
+    },
+    "horn-regression": {
+      "naturalness": 5,
+      "correctness": 5,
+      "note": "Identical to decision-table, so the visible evidence is the same socially clean turns followed by two paste-a-definition turns and one honest-but-uninforming abstention."
+    },
+    "guided-synthesis": {
+      "naturalness": 4,
+      "correctness": 4,
+      "note": "Turn 8 adds the false-confirmation frame (\"What I can confirm from my circuits is that reply is a statement ...\") and turn 9's pass is a hollow echo of the user's own question (\"Recorded: Answer with one word: were those replies about you...\"), not a classification."
+    },
+    "episodic-qud": {
+      "naturalness": 4,
+      "correctness": 4,
+      "note": "Byte-identical to guided-synthesis: the echo at turn 9 is a false positive for a self-classification question, and the \"confirm from my circuits\" definition at turn 8 is the strongest visible defect."
+    }
+  },
+  "typo-and-clarify": {
+    "decision-table": {
+      "naturalness": 4,
+      "correctness": 4,
+      "note": "The two percentage answers are clean, but turn 6's \"Capital is an assets available for use in the production of further assets\" is ungrammatical topic-glossing and turn 8 stops at \"the moons of reply\", so the clarification turns the case is built around are never recognizable replies."
+    },
+    "beam-kernel": {
+      "naturalness": 3,
+      "correctness": 4,
+      "note": "Same as decision-table plus turn 8's three-clause run-on (\"the moons of reply and ... the moons of chat and ... the moons of mirror\"), which is stale moon focus made literal; turns 9-10 remain correct."
+    },
+    "horn-regression": {
+      "naturalness": 3,
+      "correctness": 4,
+      "note": "Identical to beam-kernel: the run-on refusal at turn 8, the \"an assets\" gloss at turn 6, and no clarification offered at turns 1-2 despite the case asking for one."
+    },
+    "guided-synthesis": {
+      "naturalness": 4,
+      "correctness": 4,
+      "note": "Correct percentages at turns 9-10 and slightly warmer refusals, but turn 6 still glosses \"capital\", turn 5 answers a different sum with the canned two-plus-two row, and turn 8 replies to a moon self-report with the moon definition."
+    },
+    "episodic-qud": {
+      "naturalness": 4,
+      "correctness": 4,
+      "note": "Byte-identical to guided-synthesis: the canned \"two plus two is four\" at turn 5 is not the requested computation and the moon definition at turn 8 answers a yes/no question that was never a fact question."
     }
   }
 }

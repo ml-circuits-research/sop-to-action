@@ -1,6 +1,6 @@
 # Judge task — case "social-not-facts" · strategy "guided-synthesis" · nlu "spacy"
 
-Run: 2026-12-01T16:47:13.632Z | seed 101
+Run: 2026-12-01T21:52:19.393Z | seed 101
 
 You are an LLM judge for the sop-to-action symbolic chat system. Read the transcript below and score the assistant on two 1-10 scales:
 
@@ -43,29 +43,29 @@ praise, critique and thanks answered socially, never with dataset facts
 - knowledge: turn 10 is a real calculation after a run of social turns and must still be answered with the number — the social routing must not swallow it. It is phrased as a percentage because plain two-operand addition ("6 plus 7") is not solved at all today: both strategies retrieve the Dolly row "the answer to two plus two is four" instead, which is the same gap recorded in math-utility and typo-and-clarify.
 - style: warm, varied, brief; the same acknowledgement four times in a row would be a repetition failure even though each turn is legitimate.
 - known gap: turns 7-9 ask the assistant to report on its own replies and there is no self-inspection path, so those three fail on both strategies (decision-table 1/4, guided-synthesis 2/4). "Your last five replies" is glossed as the word "last" ("Last is the temporal end"), "mention Pokemon or a game" gets a definition of "reply" or an honest miss on "Pokemon", and the classification question gets an abstention — or, on guided-synthesis, an echo of the user's own question, which is what makes its single pass on turn 9 hollow. They stay as the honest signal for the missing introspection surface.
-- observed: turns 2-6, the reason this case exists, are already right — every praise, criticism and thanks gets a short social answer with no dataset fact attached, including the back-handed "not that stupid after all" and the bare "Thanks!". The old hardcoded critique-word list is no longer the failure mode here.
+- observed: turns 2-6, the reason this case exists, no longer paste any dataset fact on any of the five strategies — the old failure is gone. What remains is uneven social-intent coverage: the plain praise ("you are a good bot"), the criticism ("sometimes you are useless"), the back-handed "not that stupid after all" and "Thanks!" are all answered socially, but turn 3 ("I think you are quite useful") is not recognised on any strategy and lands in the clarify fallback ("I didn't catch what \"I\" refers to"), and the "useful/answer" wording that defeated the hardcoded critique list now defeats the intent cues instead. turn 1 also draws an unnecessary clarify request on four of five strategies (decision-table answers it correctly), and turn 6 sometimes gets two realizations stitched together ("Kind of you to say so. ... That's a fair complaint — ...").
 
 ## Transcript
 
 - 1 user: Hi, I am Vlad.
-- 1 assistant: Nice to meet you, Vlad. I'm not sure what you meant — could you rephrase that or name the topic you'd like to look into?
+- 1 assistant: Hi Vlad! Great to chat with you. Nice to meet you, Vlad!
 - 2 user: You are a good bot.
 - 2 assistant: Noted, and thank you — I'll try to keep it that way.
 - 3 user: I think you are quite useful.
-- 3 assistant: I didn't catch what "I" refers to — could you name the topic or rephrase it?
+- 3 assistant: I'm not sure what you meant — could you rephrase that or name the topic you'd like to look into?
 - 4 user: Honestly, sometimes you are useless.
 - 4 assistant: Fair — that answer missed your question. Ask it again and I'll stay on your subject.
 - 5 user: Thanks!
-- 5 assistant: I've shared what I had on that angle — what new topic, puzzle, or question would you like to try next?
+- 5 assistant: Any time — ask away whenever you need something.
 - 6 user: You are not that stupid after all.
-- 6 assistant: Kind of you to say so. What should we dig into next? That's a fair complaint — I'm a symbolic engine over a small catalog, so I will miss sometimes.
+- 6 assistant: Appreciated. I'll keep the answers grounded and short. That's a fair complaint — I'm a symbolic engine over a small catalog, so I will miss sometimes.
 - 7 user: Did any of your last five replies talk about cats? Answer yes or no.
-- 7 assistant: Last is the temporal end; the concluding time. Last is an end. Cat is classified as a mammal yet cannot fly.
+- 7 assistant: Last is the temporal end; the concluding time.
 - 8 user: Did any of your replies mention Pokemon or a game? Answer yes or no.
-- 8 assistant: I don't have any verified knowledge about "Pokemon" in my circuits. What I can confirm from my circuits is that reply is a statement (either spoken or written) that is made to reply to a question or request or criticism or accusation.
+- 8 assistant: What I can confirm from my circuits is that reply is a statement (either spoken or written) that is made to reply to a question or request or criticism or accusation.
 - 9 user: Answer with one word: were those replies about you, or about animals?
 - 9 assistant: Recorded: Answer with one word: were those replies about you, or about animals?
 - 10 user: What is 20% of 65? Just the number.
 - 10 assistant: 20% of 65 is 13.
 - 11 user: That is all I needed, thanks.
-- 11 assistant: Recorded: That is all I needed, thanks.
+- 11 assistant: You're welcome. Want to stay with animal or switch to something else?
