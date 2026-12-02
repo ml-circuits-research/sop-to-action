@@ -1,0 +1,13 @@
+# Lexical nomination ignores argument ownership or completeness.
+@editorial.nominate graph.rule
+  when="syntax.clause id=?clause fold.verb=?verb"
+  when="editorial.lexeme verb=?verb operation=?operation"
+  emit="editorial.nomination ref.clause=?clause operation=?operation"
+
+# A detached body with a hard boundary is a candidate only. A second pass
+# checks alignment and all directive-side words before recording role evidence.
+@editorial.colon graph.rule
+  when="editorial.nomination"
+  when="turn.input id=?turn capture.text=\"^(?<leading>\\\\s*)(?<directive>[^:\\\\r\\\\n]+?)(?<separator>[ \\\\t]*:[ \\\\t\\\\r\\\\n]+)(?<body>\\\\S[\\\\s\\\\S]*?)\\\\s*$\""
+  unless="turn.passage"
+  emit="editorial.boundary ref.turn=?turn string.leading=?leading string.directive=?directive string.separator=?separator string.body=?body"

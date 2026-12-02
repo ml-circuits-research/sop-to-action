@@ -1,0 +1,7 @@
+@editorial.rewrite editorial.lexeme verb="rewrite" operation=rewrite
+@editorial.rephrase editorial.lexeme verb="rephrase" operation=rewrite
+@editorial.edit editorial.lexeme verb="edit" operation=rewrite
+@editorial.polish editorial.lexeme verb="polish" operation=rewrite
+@editorial.proofread editorial.lexeme verb="proofread" operation=proofread
+@editorial.correct editorial.lexeme verb="correct" operation=proofread
+@editorial.fix editorial.lexeme verb="fix" operation=proofread

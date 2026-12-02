@@ -1,0 +1,65 @@
+# The directive verb must have a same-turn, prefix-aligned lexical span.
+@editorial.imperative graph.rule
+  when="editorial.window id=?window turn=?turn"
+  when="editorial.nomination clause=?clause operation=?operation"
+  when="syntax.clause id=?clause form=imperative count.auxiliary=0 count.subject=0 count.negation=0 count.ellipsis=0 fold.verb=?verb"
+  when="editorial.header_word window=?window source=?clause field=verb fold.text=?verb"
+  unless="syntax.clause id=?clause different.fold.discourse=please"
+  unless="editorial.header_word window=?window source=?other field=verb different.source=?clause"
+  unless="syntax.relation to=?clause"
+  emit="editorial.scope ref.window=?window ref.clause=?clause operation=?operation"
+
+@editorial.modal graph.rule
+  when="editorial.window id=?window turn=?turn"
+  when="editorial.nomination clause=?clause operation=?operation"
+  when="syntax.clause id=?clause form=interrogative count.subject=1 subject=?listener count.auxiliary=1 inside.fold.auxiliary=\"can could would\" count.negation=0 count.ellipsis=0 fold.verb=?verb"
+  when="syntax.nominal id=?listener fold.head=you count.dependent=0"
+  when="editorial.header_word window=?window source=?listener field=head fold.text=you"
+  when="editorial.header_word window=?window source=?clause field=verb fold.text=?verb"
+  unless="syntax.clause id=?clause different.fold.discourse=please"
+  unless="editorial.header_word window=?window source=?other field=verb different.source=?clause"
+  unless="syntax.relation to=?clause"
+  emit="editorial.scope ref.window=?window ref.clause=?clause ref.listener=?listener operation=?operation"
+
+# A directive-level bare rewrite records editorial intent only.
+@editorial.rewrite graph.rule stage=1
+  when="editorial.scope window=?window clause=?clause operation=rewrite all.listener=?listeners"
+  when="syntax.clause id=?clause count.modifier=0"
+  collect="ground.edit_passage_nominal as=?passage_nominals project=nominal"
+  unless="editorial.header_word window=?window different.source=?clause outside.source=?listeners outside.source=?passage_nominals"
+  emit="editorial.roles ref.window=?window ref.clause=?clause operation=rewrite"
+
+@editorial.proofread graph.rule stage=1
+  when="editorial.scope window=?window clause=?clause operation=proofread all.listener=?listeners"
+  when="syntax.clause id=?clause fold.verb=proofread count.modifier=0"
+  collect="ground.edit_passage_nominal as=?passage_nominals project=nominal"
+  unless="editorial.header_word window=?window different.source=?clause outside.source=?listeners outside.source=?passage_nominals"
+  emit="editorial.roles ref.window=?window ref.clause=?clause operation=proofread"
+
+@editorial.correct_grammar graph.rule stage=1
+  when="editorial.scope window=?window clause=?clause operation=proofread all.listener=?listeners"
+  when="syntax.clause id=?clause count.modifier=0 count.complement=1 complement=?criterion"
+  when="syntax.nominal id=?criterion fold.head=grammar range.count.dependent=\"0 1\""
+  when="editorial.header_word window=?window source=?criterion field=head fold.text=grammar"
+  unless="syntax.nominal id=?criterion different.fold.dependent=the"
+  unless="editorial.header_word window=?window different.source=?clause different.source=?criterion outside.source=?listeners"
+  emit="editorial.roles ref.window=?window ref.clause=?clause operation=proofread"
+
+# An installed register role needs exact lexical ownership on the directive.
+@editorial.register graph.rule stage=1
+  when="editorial.scope window=?window clause=?clause operation=rewrite all.listener=?listeners"
+  when="ground.edit_register_modifier clause=?clause requirement=?method form=adverb"
+  when="syntax.clause id=?clause count.modifier=1"
+  when="editorial.header_word window=?window source=?clause field=modifier"
+  collect="ground.edit_passage_nominal as=?passage_nominals project=nominal"
+  unless="editorial.header_word window=?window different.source=?clause outside.source=?listeners outside.source=?passage_nominals"
+  emit="editorial.roles ref.window=?window ref.clause=?clause operation=style_rewrite requirement=?method"
+
+# A supported role pair earns executable credit only if installed refinement
+# actually selected a real method on the same independently admitted source.
+@editorial.executable graph.rule stage=2
+  when="editorial.roles id=?roles window=?window clause=?clause operation=style_rewrite requirement=?method"
+  when="editorial.window id=?window passage=?passage"
+  when="plan.edit_goal id=?goal source=?clause passage=?passage requirement=?method"
+  when="plan.edit_step id=?step goal=?goal passage=?passage"
+  emit="editorial.executable ref.roles=?roles ref.goal=?goal ref.step=?step"
