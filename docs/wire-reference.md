@@ -688,6 +688,7 @@ A refinement binding a verified act, its object and its optional addressee to a 
 | `object` | 1 | string |
 | `audience` | 0–1 | string |
 | `audience_role` | 0–1 | plan.document_role |
+| `register_source` | 0–1 | plan.document_register |
 | `layout` | 1 | cnl.document_act_layout |
 
 ### `cnl.document_act_layout`
@@ -701,6 +702,39 @@ A document layout licensed to realize a specific act in a particular format.
 | `addressed` | 1 | boolean |
 | `template` | 1 | cnl.template |
 | `act` | 1 | request |
+| `register` | 0–1 | atom |
+
+### `plan.register_policy`
+
+Licenses a rendering register for specified tone words, document formats and a communicative act. The installed policy maps “formal” and “professional” request emails and letters to the formal register.
+
+| Attribute | Cardinality | Type or values |
+| --- | --- | --- |
+| `tone` | 1+ | string |
+| `format` | 1+ | atom |
+| `act` | 1 | atom |
+| `register` | 1 | atom |
+
+### `plan.document_register`
+
+Binds one tone role and one matching policy to the document act whose layout will use the register.
+
+| Attribute | Cardinality | Type or values |
+| --- | --- | --- |
+| `action` | 1 | plan.document_act |
+| `role` | 1 | plan.document_role |
+| `policy` | 1 | plan.register_policy |
+| `register` | 1 | atom |
+
+### `plan.document_layout_register`
+
+Internal layout selector for a ready act. A standard layout has no register selection. A registered layout carries the selection and its required register.
+
+| Attribute | Cardinality | Type or values |
+| --- | --- | --- |
+| `ready` | 1 | plan.document_act_ready |
+| `selection` | 0–1 | plan.document_register |
+| `register` | 0–1 | atom |
 
 ### `plan.document_goal`
 

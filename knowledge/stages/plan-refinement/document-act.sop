@@ -1,16 +1,30 @@
-@document.act_body_only graph.rule
+@document.default_register graph.rule
+  when="plan.document_act_ready id=?ready goal=?goal"
+  unless="plan.document_role goal=?goal role=tone"
+  emit="plan.document_layout_register ref.ready=?ready"
+
+@document.explicit_register graph.rule
+  when="plan.document_act_ready id=?ready goal=?goal action=?action"
+  when="plan.document_register id=?selection action=?action role=?role register=?register"
+  when="plan.document_role id=?role goal=?goal role=tone"
+  unless="plan.document_role goal=?goal role=tone different.id=?role"
+  unless="plan.document_register action=?action different.id=?selection"
+  emit="plan.document_layout_register ref.ready=?ready ref.selection=?selection register=?register"
+
+@document.act_body_only graph.rule stage=1
   when="plan.document_goal id=?goal format=?format"
   unless="plan.document_goal different.id=?goal"
   when="plan.document_act_ready id=?ready goal=?goal action=?action format=?format count.audience=0"
   unless="plan.document_act_ready goal=?goal different.id=?ready"
   when="plan.document_act id=?action goal=?goal act=?act object=?object matches.object=\"^.*[\\\\p{L}\\\\p{N}](?![\\\\s\\\\S])\""
   unless="plan.document_act goal=?goal different.id=?action"
-  unless="plan.document_role goal=?goal inside.role=\"audience content tone\""
+  unless="plan.document_role goal=?goal inside.role=\"audience content\""
   unless="plan.document_ready goal=?goal"
   unless="plan.document_hole goal=?goal"
-  when="cnl.document_act_layout id=?layout format=?format act=?act addressed=false"
-  unless="cnl.document_act_layout format=?format act=?act addressed=false different.id=?layout"
-  emit="plan.document_act_step ref.ready=?ready string.object=?object ref.layout=?layout"
+  when="plan.document_layout_register ready=?ready all.register=?register all.selection=?proof"
+  when="cnl.document_act_layout id=?layout all.register=?register format=?format act=?act addressed=false"
+  unless="cnl.document_act_layout all.register=?register format=?format act=?act addressed=false different.id=?layout"
+  emit="plan.document_act_step ref.ready=?ready string.object=?object ref.layout=?layout refs.register_source=?proof"
 
 @document.act_addressed graph.rule stage=2
   when="plan.document_goal id=?goal format=?format"
@@ -22,9 +36,10 @@
   when="plan.document_role id=?audience_role goal=?goal role=audience value=?audience matches.value=\"^[^\\\\r\\\\n]*\\\\S[^\\\\r\\\\n]*(?![\\\\s\\\\S])\""
   unless="plan.document_role goal=?goal role=audience different.id=?audience_role"
   when="plan.document_address role=?audience_role mode=?address"
-  unless="plan.document_role goal=?goal inside.role=\"content tone\""
+  unless="plan.document_role goal=?goal role=content"
   unless="plan.document_ready goal=?goal"
   unless="plan.document_hole goal=?goal"
-  when="cnl.document_act_layout id=?layout format=?format act=?act addressed=true address=?address"
-  unless="cnl.document_act_layout format=?format act=?act addressed=true address=?address different.id=?layout"
-  emit="plan.document_act_step ref.ready=?ready string.object=?object string.audience=?audience ref.audience_role=?audience_role ref.layout=?layout"
+  when="plan.document_layout_register ready=?ready all.register=?register all.selection=?proof"
+  when="cnl.document_act_layout id=?layout all.register=?register format=?format act=?act addressed=true address=?address"
+  unless="cnl.document_act_layout all.register=?register format=?format act=?act addressed=true address=?address different.id=?layout"
+  emit="plan.document_act_step ref.ready=?ready string.object=?object string.audience=?audience ref.audience_role=?audience_role ref.layout=?layout refs.register_source=?proof"

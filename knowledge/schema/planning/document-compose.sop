@@ -29,3 +29,23 @@
 @plan.document_address core.type of=plan.document_address closed=true
 @plan.document_address.role core.slot of=plan.document_address key=role kind=ref type=plan.document_role required=true
 @plan.document_address.mode core.slot of=plan.document_address key=mode enum=recipient enum=salutation required=true
+
+@plan.register_policy core.type of=plan.register_policy closed=true
+@plan.register_policy.tone core.slot of=plan.register_policy key=tone kind=string many=true required=true
+@plan.register_policy.format core.slot of=plan.register_policy key=format kind=atom many=true required=true
+@plan.register_policy.act core.slot of=plan.register_policy key=act kind=atom required=true
+@plan.register_policy.register core.slot of=plan.register_policy key=register kind=atom required=true
+
+@plan.document_register core.type of=plan.document_register closed=true
+@plan.document_register.action core.slot of=plan.document_register key=action kind=ref type=plan.document_act required=true
+@plan.document_register.role core.slot of=plan.document_register key=role kind=ref type=plan.document_role required=true
+@plan.document_register.policy core.slot of=plan.document_register key=policy kind=ref type=plan.register_policy required=true
+@plan.document_register.register core.slot of=plan.document_register key=register kind=atom required=true
+
+@plan.document_layout_register core.type of=plan.document_layout_register closed=true
+@plan.document_layout_register.ready core.slot of=plan.document_layout_register key=ready kind=ref type=plan.document_act_ready required=true
+@plan.document_layout_register.selection core.slot of=plan.document_layout_register key=selection kind=ref type=plan.document_register
+@plan.document_layout_register.register core.slot of=plan.document_layout_register key=register kind=atom
+
+@cnl.document_act_layout.register core.slot of=cnl.document_act_layout key=register kind=atom
+@plan.document_act_step.register_source core.slot of=plan.document_act_step key=register_source kind=ref type=plan.document_register

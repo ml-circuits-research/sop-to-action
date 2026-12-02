@@ -68,6 +68,8 @@
   when="syntax.relation id=?relation to=?target different.to=?artifact count.marker=1 fold.marker=in count.negation=0"
   when="graph.value_class id=document.tones all.member=?tones"
   when="syntax.nominal id=?target inside.fold.head=\"tone register style\" range.count.dependent=\"1 2\" inside.last.dependent=?tones last.dependent=?tone"
+  when="graph.value_class id=document.articles all.member=?articles"
+  unless="syntax.nominal id=?target count.dependent=2 outside.first.dependent=?articles"
   unless="syntax.relation id=?relation different.from=?clause different.from=?artifact"
   unless="syntax.relation from=?target"
   emit="plan.document_role ref.goal=?goal role=tone string.value=?tone ref.evidence=?relation ref.target=?target"
@@ -93,6 +95,7 @@
 
 @document.unsupported_tone graph.rule stage=3
   when="plan.document_role id=?role goal=?goal role=tone"
+  unless="plan.document_register role=?role"
   emit="plan.document_hole ref.goal=?goal reason=unsupported_tone ref.evidence=?role"
 
 @document.unverified_purpose graph.rule stage=3
@@ -136,7 +139,6 @@
 @document.artifact_hole graph.rule stage=3
   when="plan.document_goal id=?goal artifact=?artifact"
   unless="ground.document_single_artifact artifact=?artifact"
-  unless="plan.document_role goal=?goal role=tone evidence=?artifact"
   emit="plan.document_hole ref.goal=?goal reason=unbound_scope ref.evidence=?artifact"
 
 @document.other_clause graph.rule stage=3

@@ -70,6 +70,8 @@
   internal_type=ground.claim_polarity internal_type=ground.claim_subject internal_type=ground.claim_body internal_type=ground.claim_question
   output_type=plan.claim_assertion output_type=plan.claim_pair
 
+  rule_world=syntax-to-plan/document-register.sop context_world=preferences/defaults/document-register.sop
+  input_type=plan.register_policy output_type=plan.document_register
   rule_world=syntax-to-plan/document.sop context_world=preferences/defaults/document-grounding.sop
   internal_type=ground.document_scope internal_type=ground.document_single_artifact
   output_type=plan.document_goal output_type=plan.document_role output_type=plan.document_hole output_type=plan.document_ready
@@ -113,6 +115,7 @@
   rule_world=plan-refinement/document-compose.sop context_world=cnl/document-layouts.sop
   input_type=plan.document_goal input_type=plan.document_role input_type=plan.document_ready input_type=plan.document_hole input_type=turn.passage
   input_type=cnl.document_layout input_type=cnl.template internal_type=plan.document_evidence output_type=plan.document_step
+  input_type=plan.document_register internal_type=plan.document_layout_register
   rule_world=plan-refinement/document-act.sop context_world=cnl/document-act-layouts.sop
   input_type=plan.document_act input_type=plan.document_act_ready input_type=cnl.document_act_layout output_type=plan.document_act_step
 

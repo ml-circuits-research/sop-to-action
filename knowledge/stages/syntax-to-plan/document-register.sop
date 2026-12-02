@@ -1,0 +1,18 @@
+# A register license is specific to the selected act and document format.
+@document.requested_register graph.rule stage=2
+  when="plan.document_act id=?action goal=?goal act=?act"
+  when="plan.document_goal id=?goal format=?format"
+  when="plan.document_role id=?role goal=?goal role=tone value=?tone"
+  when="plan.register_policy id=?policy tone=?tone act=?act format=?format register=?register"
+  unless="plan.document_role goal=?goal role=tone different.id=?role"
+  unless="plan.register_policy tone=?tone act=?act format=?format different.id=?policy"
+  emit="plan.document_register ref.action=?action ref.role=?role ref.policy=?policy register=?register"
+
+# Only the identified tone and an optional determiner may modify this artifact.
+@document.toned_artifact graph.rule stage=2
+  when="plan.document_role goal=?goal role=tone value=?tone evidence=?artifact"
+  when="plan.document_goal id=?goal artifact=?artifact"
+  when="graph.value_class id=document.articles all.member=?articles"
+  when="syntax.nominal id=?artifact last.dependent=?tone range.count.dependent=\"1 2\""
+  unless="syntax.nominal id=?artifact count.dependent=2 outside.first.dependent=?articles"
+  emit="ground.document_single_artifact ref.artifact=?artifact"

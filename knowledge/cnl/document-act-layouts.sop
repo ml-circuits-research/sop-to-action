@@ -13,3 +13,13 @@
 @document.request.note.addressed cnl.document_act_layout act=request format=note addressed=true address=recipient template=$document.request.short.to
 @document.request.message.body cnl.document_act_layout act=request format=message addressed=false template=$document.request.short.body
 @document.request.message.addressed cnl.document_act_layout act=request format=message addressed=true address=recipient template=$document.request.short.to
+
+@document.formal.request.body cnl.template scope=document_act_layout status=composed pattern="I am writing to request {object}. Thank you for considering my request."
+@document.formal.request.to cnl.template scope=document_act_layout status=composed pattern="To: {audience}\n\nI am writing to request {object}. Thank you for considering my request."
+@document.formal.request.dear cnl.template scope=document_act_layout status=composed pattern="Dear {audience},\n\nI am writing to request {object}. Thank you for considering my request."
+
+@document.formal.email cnl.document_act_layout register=formal act=request format=email addressed=false template=$document.formal.request.body
+@document.formal.email.to cnl.document_act_layout register=formal act=request format=email addressed=true address=recipient template=$document.formal.request.to
+@document.formal.letter cnl.document_act_layout register=formal act=request format=letter addressed=false template=$document.formal.request.body
+@document.formal.letter.to cnl.document_act_layout register=formal act=request format=letter addressed=true address=recipient template=$document.formal.request.to
+@document.formal.letter.dear cnl.document_act_layout register=formal act=request format=letter addressed=true address=salutation template=$document.formal.request.dear
