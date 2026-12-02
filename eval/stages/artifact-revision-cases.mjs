@@ -81,6 +81,26 @@ export const artifactRevisionCases = [
     withoutDefaults: ['revision.policy'],
   },
   test(planning, 'sentence-count-is-retained', [...alreadySelected, format, relation], [goal('exact', 1)]),
+  test(planning, 'wrong-form-operation-blocks-default-revision', alreadySelected.map((wire) =>
+    wire === form ? form.replace('operation=shorten', 'operation=expand') : wire),
+  [outcome('artifact_constraint_unsupported')]),
+  test(planning, 'wrong-form-verb-blocks-explicit-count', [
+    ...alreadySelected.map((wire) => wire === form ? form.replace('verb="shorten"', 'verb="summarize"') : wire),
+    format, relation,
+  ], [outcome('artifact_constraint_unsupported')]),
+  test(planning, 'wrong-form-modifier-blocks-explicit-count', [
+    ...alreadySelected.map((wire) => wire === clause() ? clause('Make') + ' modifier="shorter"'
+      : wire === form ? form.replace('verb="shorten"', 'verb="make" modifier="briefer"') : wire),
+    format, relation,
+  ], [outcome('artifact_constraint_unsupported')]),
+  test(planning, 'matching-comparative-form-allows-explicit-count', [
+    ...alreadySelected.map((wire) => wire === clause() ? clause('Make') + ' modifier="Shorter"'
+      : wire === form ? form.replace('verb="shorten"', 'verb="make" modifier="shorter"') : wire),
+    format, relation,
+  ], [goal('exact', 1)]),
+  test(planning, 'form-cannot-license-an-ungoverned-object', alreadySelected.map((wire) =>
+    wire === clause() ? clause().replace(' complement=$object', '') : wire),
+  [outcome('artifact_constraint_unsupported')]),
   test(planning, 'extra-obligation-blocks-extraction', [
     ...alreadySelected, format, relation, '@otherRelation syntax.relation from=$directive to=$extra marker="with"',
     '@extra syntax.nominal head="rhymes"',

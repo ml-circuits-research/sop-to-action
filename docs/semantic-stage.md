@@ -86,14 +86,15 @@ The program loads typed default wires from `preference_world` and `context_world
 
 Lexical spans, phrase evidence, and plan wires belong to one turn. A trace address such as `turn.input.span.2` can recur on a later turn with a different meaning. Within a session, an exported `session.artifact` records the producing turn and the original reply and evidence addresses. It appears in the next turn at a qualified carry address. The pair of producing turn and original local address identifies the original evidence in that session.
 
-The next turn in this replay was “Shorten it to one sentence.” These wires show its request, target, reference, and extract goal. The candidate and mention are omitted. Every revision request requires a `form` reference to the policy that matched its lexical pattern. This turn matched the simple verb “Shorten”. A comparative such as “make it larger” must match both the verb and the modifier.
+The next turn in this replay was “Shorten it to one sentence.” These wires show its request, target, reference, and extract goal. The candidate and mention are omitted. Every revision request requires a `form` reference to the policy that matched its lexical pattern. This turn matched the simple verb “Shorten”. A comparative such as “make it larger” must match both the verb and the modifier. Before grounding either a default or explicit limit, the planner checks the form against the requested operation, verb, and modifier, and verifies that the source clause governs the stated object. [Revision binding fields](wire-reference.md#planartifact_revision_binding)
 
 ```sop
 @revision.form.shorten sem.artifact_revision_form verb="shorten" operation=shorten
 @gr.ff2274a1a372125e0b8a294a sem.artifact_request source=$shorten object=$it form=$revision.form.shorten operation=shorten
 @gr.04531094c9707b928f21df4b sem.artifact_target request=$gr.ff2274a1a372125e0b8a294a span=$turn.input.span.2 mention=$gr.c7583565bf767448d17f88b5
 @gr.9408901d862802c75b00a3b5 sem.artifact_reference target=$gr.04531094c9707b928f21df4b candidate=$gr.f0047f360b84bca920331419 artifact=$carry.1.gr.578574390c48f7122443b910
-@gr.114bddb3b7f03c7801a848f1 plan.extract_goal source=$shorten passage=$carry.1.gr.578574390c48f7122443b910 reference=$gr.9408901d862802c75b00a3b5 strict_reduction=true mode=exact limit=1
+@gr.9d80e478bf09da8a3be0e50d plan.artifact_revision_binding reference=$gr.9408901d862802c75b00a3b5 target=$gr.04531094c9707b928f21df4b source=$shorten object=$it artifact=$carry.1.gr.578574390c48f7122443b910 operation=shorten
+@gr.63f80c3a3e89353ccbf2824b plan.extract_goal source=$shorten passage=$carry.1.gr.578574390c48f7122443b910 reference=$gr.9408901d862802c75b00a3b5 strict_reduction=true mode=exact limit=1
 @carry.1.gr.578574390c48f7122443b910 session.artifact kind=email text="To: Mira\n\nI am writing to request a copy of the invoice. Thank you for considering my request." turn=1 reply_id="gr.153289d7767379ed281f4d25.reply" evidence_id="gr.b6feb172461773e6f0c382e2.result"
 ```
 

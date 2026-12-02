@@ -654,6 +654,19 @@ Grounding joins an explicit summary directive to an admitted passage. Refinement
 | --- | --- | --- | --- |
 | `default_limit` | 1 | integer 1–99 | Default target sentence budget for a shortening request. |
 
+### `plan.artifact_revision_binding`
+
+Internal proof that the selected artifact request has a matching lexical form and a single governed object. The same binding licenses both default and explicit revision limits.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `reference` | 1 | `sem.artifact_reference` | Selected artifact reference. |
+| `target` | 1 | `sem.artifact_target` | Target of the selected reference. |
+| `source` | 1 | `syntax.clause` | Clause that matched the revision form. |
+| `object` | 1 | `syntax.nominal` | Single complement governed by the clause. |
+| `artifact` | 1 | `session.artifact` | Carried text selected for revision. |
+| `operation` | 1 | enum | Direction of change verified against the lexical form. |
+
 ### `plan.artifact_revision_limit`
 
 | Attribute | Cardinality | Type | Meaning |

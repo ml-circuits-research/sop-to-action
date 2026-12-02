@@ -1,3 +1,11 @@
+@plan.artifact_revision_binding core.type of=plan.artifact_revision_binding closed=true
+@plan.artifact_revision_binding.reference core.slot of=plan.artifact_revision_binding key=reference kind=ref type=sem.artifact_reference required=true
+@plan.artifact_revision_binding.target core.slot of=plan.artifact_revision_binding key=target kind=ref type=sem.artifact_target required=true
+@plan.artifact_revision_binding.source core.slot of=plan.artifact_revision_binding key=source kind=ref type=syntax.clause required=true
+@plan.artifact_revision_binding.object core.slot of=plan.artifact_revision_binding key=object kind=ref type=syntax.nominal required=true
+@plan.artifact_revision_binding.artifact core.slot of=plan.artifact_revision_binding key=artifact kind=ref type=session.artifact required=true
+@plan.artifact_revision_binding.operation core.slot of=plan.artifact_revision_binding key=operation enum=shorten enum=expand required=true
+
 @plan.artifact_revision_limit core.type of=plan.artifact_revision_limit closed=true
 @plan.artifact_revision_limit.reference core.slot of=plan.artifact_revision_limit key=reference kind=ref type=sem.artifact_reference required=true
 @plan.artifact_revision_limit.token core.slot of=plan.artifact_revision_limit key=token kind=string required=true
