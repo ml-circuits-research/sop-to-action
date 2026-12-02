@@ -10,23 +10,44 @@ const knowledge = fileURLToPath(new URL('../../knowledge/', import.meta.url));
 const externalSyntax = fileURLToPath(new URL('../../../soplang-nlu/schemas/syntax/schema.sop', import.meta.url));
 const { values } = parseArgs({ options: { db: { type: 'string' }, distinct: { type: 'boolean' } } });
 const declarations = path => parseSop(readFileSync(path, 'utf8'));
-const typeCount = path => new Set(declarations(path).filter(w => w.type === 'core.type').map(w => attrFirst(w, 'of'))).size;
+const declaredTypes = path => declarations(path).filter(wire => wire.type === 'core.type')
+  .map(wire => attrFirst(wire, 'of'));
+
+const schemaPaths = readdirSync(resolve(knowledge, 'schema'), { recursive: true, withFileTypes: true })
+  .filter(entry => entry.isFile() && entry.name.endsWith('.sop'))
+  .map(entry => resolve(entry.parentPath, entry.name)).sort();
 const schemas = {};
-for (const entry of readdirSync(resolve(knowledge, 'schema'), { recursive: true, withFileTypes: true })) {
-  if (!entry.isFile() || !entry.name.endsWith('.sop')) continue;
-  const path = resolve(entry.parentPath, entry.name);
-  schemas[relative(knowledge, path)] = typeCount(path);
+const localTypes = new Set();
+for (const path of schemaPaths) {
+  const types = new Set(declaredTypes(path));
+  schemas[relative(knowledge, path)] = types.size;
+  for (const type of types) localTypes.add(type);
 }
+
 const stages = parseWireStages(readFileSync(resolve(knowledge, 'stages/program.sop'), 'utf8'));
+const worlds = new Map();
+const readWorld = path => {
+  if (!worlds.has(path)) worlds.set(path, declarations(path));
+  return worlds.get(path);
+};
 const interpreters = {};
+const defaultWorlds = new Set();
 for (const stage of stages.values()) {
-  const rows = [...stage.ruleWorlds, ...stage.bindingWorlds].flatMap(path => declarations(resolve(knowledge, 'stages', path)));
+  const programPaths = new Set([...stage.ruleWorlds, ...stage.bindingWorlds]
+    .map(path => resolve(knowledge, 'stages', path)));
+  const preferencePath = resolve(knowledge, 'preferences', stage.preferenceWorld);
+  const defaultPaths = new Set([preferencePath, ...stage.contextWorlds.map(path => resolve(knowledge, path))]);
+  const programWires = [...programPaths].flatMap(readWorld);
+  const defaults = [...defaultPaths].flatMap(readWorld).filter(wire => wire.type !== 'wire.stage_preference');
   interpreters[stage.name] = {
-    rules: rows.filter(w => w.type === 'graph.rule').length,
-    bindings: rows.filter(w => w.type === 'exec.binding').length,
-    defaultWires: declarations(resolve(knowledge, 'preferences', stage.preferenceWorld)).length,
+    rules: programWires.filter(wire => wire.type === 'graph.rule').length,
+    bindings: programWires.filter(wire => wire.type === 'exec.binding').length,
+    defaultWires: defaults.length,
+    budgetWires: readWorld(preferencePath).filter(wire => wire.type === 'wire.stage_preference').length,
   };
+  for (const path of defaultPaths) defaultWorlds.add(path);
 }
+const templates = [...defaultWorlds].flatMap(readWorld).filter(wire => wire.type === 'cnl.template').length;
 const portable = resolve(knowledge, 'data/browser.sqlite');
 const path = values.db ?? (existsSync(portable) ? portable : resolve(knowledge,'data/knowledge.sqlite'));
 const db = new DatabaseSync(path, { readOnly: true });
@@ -34,9 +55,8 @@ try {
   const sources = db.prepare('SELECT source, records, sop_sha256 FROM sources ORDER BY source').all();
   const info = {
     records: sources.reduce((count, row) => count + row.records, 0),
-    sources, localSchemaFiles: Object.keys(schemas).length, localTypes: Object.values(schemas).reduce((a, b) => a + b, 0),
-    schemas, externalSyntaxTypes: typeCount(externalSyntax), stages: interpreters,
-    templates: declarations(resolve(knowledge, 'cnl/answers.sop')).filter(w => w.type === 'cnl.template').length,
+    sources, localSchemaFiles: Object.keys(schemas).length, localTypes: localTypes.size,
+    schemas, externalSyntaxTypes: new Set(declaredTypes(externalSyntax)).size, stages: interpreters, templates,
   };
   info.database = path;
   if (db.prepare("SELECT 1 FROM sqlite_schema WHERE name='graph_sources'").get()) {
