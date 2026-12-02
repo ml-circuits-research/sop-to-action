@@ -3,9 +3,9 @@ const descriptions = {
   admission: 'English input and syntax from the external reader',
   syntax_to_plan: 'Bind the question to a typed goal',
   plan_refinement: 'Choose a method and refine the goal into steps',
-  plan_to_tool: 'Bind the step to a tool invocation',
-  tool_execution: 'Execute the lookup and attach its source records',
-  result_to_reply: 'Select the controlled-language template',
+  plan_to_tool: 'Bind plan steps to tool invocations',
+  tool_execution: 'Execute ready lookups and attach their source records',
+  result_to_reply: 'Join the requested results and select a controlled-language template',
   realization: 'Render the final reply',
 };
 

@@ -1,5 +1,6 @@
 @cnl.template core.type of=cnl.template closed=true
 @cnl.template.status core.slot of=cnl.template key=status kind=atom required=true
+@cnl.template.scope core.slot of=cnl.template key=scope kind=atom
 @cnl.template.pattern core.slot of=cnl.template key=pattern kind=string required=true
 @cnl.render core.type of=cnl.render closed=true
 @cnl.render.input core.slot of=cnl.render key=input kind=ref many=true required=true
@@ -8,3 +9,22 @@
 @chat.reply.result core.slot of=chat.reply key=result kind=atom required=true
 @chat.reply.source core.slot of=chat.reply key=source kind=ref required=true
 @chat.reply.template core.slot of=chat.reply key=template kind=ref type=cnl.template required=true
+
+@cnl.result_wording core.type of=cnl.result_wording closed=true
+@cnl.result_wording.status core.slot of=cnl.result_wording key=status kind=atom enum=missing enum=ambiguous enum=unavailable required=true
+@cnl.result_wording.text core.slot of=cnl.result_wording key=text kind=string required=true
+@cnl.result_phrase core.type of=cnl.result_phrase closed=true
+@cnl.result_phrase.result core.slot of=cnl.result_phrase key=result kind=ref type=tool.result required=true
+@cnl.result_phrase.value core.slot of=cnl.result_phrase key=value kind=string required=true
+@cnl.comparison_status core.type of=cnl.comparison_status closed=true
+@cnl.comparison_status.status core.slot of=cnl.comparison_status key=status kind=atom enum=found enum=incomplete required=true
+@cnl.comparison_status.pair core.slot of=cnl.comparison_status key=pair kind=ref type=plan.pair required=true
+@cnl.comparison_status.left_result core.slot of=cnl.comparison_status key=left_result kind=ref type=tool.result required=true
+@cnl.comparison_status.right_result core.slot of=cnl.comparison_status key=right_result kind=ref type=tool.result required=true
+@cnl.comparison core.type of=cnl.comparison extends=cnl.comparison_status closed=true
+@cnl.comparison.left_label core.slot of=cnl.comparison key=left_label kind=string required=true
+@cnl.comparison.left_value core.slot of=cnl.comparison key=left_value kind=string required=true
+@cnl.comparison.left_status core.slot of=cnl.comparison key=left_status kind=atom required=true
+@cnl.comparison.right_label core.slot of=cnl.comparison key=right_label kind=string required=true
+@cnl.comparison.right_value core.slot of=cnl.comparison key=right_value kind=string required=true
+@cnl.comparison.right_status core.slot of=cnl.comparison key=right_status kind=atom required=true

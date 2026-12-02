@@ -2,3 +2,6 @@
 @lex.what ground.lexeme word="what" relation=description
 @lex.who ground.lexeme word="who" relation=description
 @lex.where ground.lexeme word="where" relation=coordinates
+# Bare comparisons request descriptions for juxtaposition.
+@lex.compare.and ground.pair_lexeme verb="compare" form=coordination join="and" relation=description
+@lex.compare.with ground.pair_lexeme verb="compare" form=marker join="with" relation=description

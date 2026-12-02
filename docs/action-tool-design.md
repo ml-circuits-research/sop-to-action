@@ -1,6 +1,6 @@
 # Request and action design
 
-Olivaw’s live chat maps admitted English to bounded description or coordinate lookups and renders a controlled reply. The catalog and circuits here are proposals checked by a standalone static validator. [Live chat stages](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/program.sop) · [Runtime architecture](architecture.md)
+Olivaw’s live chat maps admitted English to bounded description or coordinate lookups and renders a controlled reply. A bare comparison can join the two requested descriptions. Criterion-specific graph traversal and aggregation remain design targets. The catalog and circuits here are proposals checked by a standalone static validator. [Live chat stages](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/program.sop) · [Runtime architecture](architecture.md)
 
 A request identifies a goal, its inputs, constraints, and the outcome to verify. One turn can contain several goals. “Use the same sources, add a table, and send the draft” requires resolving sources, revising the draft, formatting it, and authorizing any external delivery.
 

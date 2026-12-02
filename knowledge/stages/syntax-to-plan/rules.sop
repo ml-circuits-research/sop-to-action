@@ -1,3 +1,35 @@
 # Join the interrogative and referent to an admitted relation. Each goal retains the source clause.
 @ground.subject graph.rule when="syntax.clause id=?clause form=interrogative matches.verb=\"^(is|are|was|were)$\" count.negation=0 count.modifier=0 count.complement=1 subject=?subject complement=?object" when="syntax.nominal id=?subject fold.head=?word" when="ground.lexeme word=?word relation=?relation" when="syntax.nominal id=?object head=?head all.dependent=?prefix" unless="syntax.clause different.id=?clause" unless="syntax.relation" unless="syntax.coordination" emit="plan.goal ref.source=?clause relation=?relation words.label=?prefix words.label=?head"
 @ground.complement graph.rule when="syntax.clause id=?clause form=interrogative matches.verb=\"^(is|are|was|were)$\" count.negation=0 count.modifier=0 count.complement=1 subject=?object complement=?subject" when="syntax.nominal id=?subject fold.head=?word" when="ground.lexeme word=?word relation=?relation" when="syntax.nominal id=?object head=?head all.dependent=?prefix" unless="syntax.clause different.id=?clause" unless="syntax.relation" unless="syntax.coordination" emit="plan.goal ref.source=?clause relation=?relation words.label=?prefix words.label=?head"
+
+# Ground a bare imperative containing exactly two nominal operands in source order.
+# Some reader alternatives fold an extra operand or negation into nominal text.
+@ground.pair_coordination graph.rule
+  when="syntax.clause id=?clause form=imperative fold.verb=?verb count.auxiliary=0 count.negation=0 count.subject=0 count.modifier=0 count.ellipsis=0 count.complement=1 complement=?coordination"
+  when="syntax.coordination id=?coordination count.conjunction=1 fold.conjunction=?join count.conjunct=2 first.conjunct=?left last.conjunct=?right different.last.conjunct=?left"
+  when="ground.pair_lexeme verb=?verb form=coordination join=?join relation=?relation"
+  when="syntax.nominal id=?left head=?left_head all.dependent=?left_prefix"
+  when="syntax.nominal id=?right head=?right_head all.dependent=?right_prefix"
+  unless="syntax.clause different.id=?clause"
+  unless="syntax.coordination different.id=?coordination"
+  unless="syntax.relation"
+  unless="syntax.nominal different.id=?left different.id=?right"
+  unless="syntax.nominal matches.head=\"[;,]|\\\\b(and|or|nor|but|with|without|not|never|versus|vs|by)\\\\b\""
+  unless="syntax.nominal matches.dependent=\"[;,]|\\\\b(and|or|nor|but|with|without|not|never|versus|vs|by)\\\\b\""
+  emit="plan.goal ref.source=?clause relation=?relation words.label=?left_prefix words.label=?left_head words.right_label=?right_prefix words.right_label=?right_head"
+
+# A marked second operand may attach to the clause or the first operand.
+@ground.pair_marker graph.rule
+  when="syntax.clause id=?clause form=imperative fold.verb=?verb count.auxiliary=0 count.negation=0 count.subject=0 count.modifier=0 count.ellipsis=0 count.complement=1 complement=?left"
+  when="syntax.relation id=?attachment count.marker=1 fold.marker=?join count.negation=0 to=?right different.to=?left"
+  when="ground.pair_lexeme verb=?verb form=marker join=?join relation=?relation"
+  when="syntax.nominal id=?left head=?left_head all.dependent=?left_prefix"
+  when="syntax.nominal id=?right head=?right_head all.dependent=?right_prefix"
+  unless="syntax.clause different.id=?clause"
+  unless="syntax.coordination"
+  unless="syntax.relation different.id=?attachment"
+  unless="syntax.relation id=?attachment different.from=?clause different.from=?left"
+  unless="syntax.nominal different.id=?left different.id=?right"
+  unless="syntax.nominal matches.head=\"[;,]|\\\\b(and|or|nor|but|with|without|not|never|versus|vs|by)\\\\b\""
+  unless="syntax.nominal matches.dependent=\"[;,]|\\\\b(and|or|nor|but|with|without|not|never|versus|vs|by)\\\\b\""
+  emit="plan.goal ref.source=?clause relation=?relation words.label=?left_prefix words.label=?left_head words.right_label=?right_prefix words.right_label=?right_head"

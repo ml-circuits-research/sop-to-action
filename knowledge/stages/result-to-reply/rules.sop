@@ -1,2 +1,37 @@
-@reply.result graph.rule when="tool.result id=?result status=?status" when="cnl.template id=?template status=?status" emit="cnl.render ref.input=?result ref.input=?template"
-@reply.unsupported graph.rule when="turn.input id=?turn" when="cnl.template id=?template status=unsupported" unless="tool.result" emit="cnl.render ref.input=?turn ref.input=?template"
+@reply.result graph.rule when="tool.result id=?result status=?status" when="cnl.template id=?template status=?status count.scope=0" unless="plan.pair" emit="cnl.render ref.input=?result ref.input=?template"
+@reply.unsupported graph.rule when="turn.input id=?turn" when="cnl.template id=?template status=unsupported count.scope=0" unless="tool.result" unless="plan.pair" emit="cnl.render ref.input=?turn ref.input=?template"
+
+# Keep each operand's wording independent of the other result's status.
+@reply.operand_value graph.rule
+  when="plan.pair"
+  when="tool.result id=?result status=found value=?value"
+  emit="cnl.result_phrase ref.result=?result string.value=?value"
+
+@reply.operand_status graph.rule
+  when="plan.pair"
+  when="tool.result id=?result status=?status"
+  when="cnl.result_wording status=?status text=?text"
+  emit="cnl.result_phrase ref.result=?result string.value=?text"
+
+@reply.comparison_found graph.rule
+  when="plan.pair id=?pair left=?left right=?right different.right=?left"
+  when="tool.result id=?left_result step=?left status=found"
+  when="tool.result id=?right_result step=?right status=found"
+  emit="cnl.comparison_status ref.pair=?pair ref.left_result=?left_result ref.right_result=?right_result status=found"
+
+@reply.comparison_incomplete graph.rule stage=1
+  when="plan.pair id=?pair left=?left right=?right different.right=?left"
+  when="tool.result id=?left_result step=?left"
+  when="tool.result id=?right_result step=?right"
+  unless="cnl.comparison_status pair=?pair left_result=?left_result right_result=?right_result status=found"
+  emit="cnl.comparison_status ref.pair=?pair ref.left_result=?left_result ref.right_result=?right_result status=incomplete"
+
+@reply.comparison graph.rule stage=2
+  when="cnl.comparison_status pair=?pair left_result=?left_result right_result=?right_result status=?status"
+  when="tool.result id=?left_result label=?left_label status=?left_status"
+  when="tool.result id=?right_result label=?right_label status=?right_status"
+  when="cnl.result_phrase result=?left_result value=?left_value"
+  when="cnl.result_phrase result=?right_result value=?right_value"
+  when="cnl.template id=?template scope=comparison status=?status"
+  emit="cnl.comparison as=?answer ref.pair=?pair ref.left_result=?left_result ref.right_result=?right_result status=?status string.left_label=?left_label string.left_value=?left_value left_status=?left_status string.right_label=?right_label string.right_value=?right_value right_status=?right_status"
+  emit="cnl.render ref.input=?answer ref.input=?template"

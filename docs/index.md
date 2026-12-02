@@ -4,7 +4,7 @@ title: Olivaw
 
 # Olivaw
 
-Olivaw turns a supported English question into a circuit of typed SOP Lang wires. Today you can follow one complete capability from question to answer: an indexed fact lookup with source evidence. Each intermediate circuit gives you a place to check the compiler before judging the dialogue.
+Olivaw turns a supported English question into a circuit of typed SOP Lang wires. Two complete paths are available. A factual question can retrieve one sourced value. A bare comparison can retrieve two descriptions independently and join the results in the requested order. Each intermediate circuit gives you a place to check the compiler before judging the dialogue.
 
 Use the [wire reference](wire-reference.md) alongside the trace. It lists every production wire type, its fields, cardinality, reference targets and the interpreter that uses it. The final section identifies the proposed action vocabulary.
 
@@ -19,6 +19,6 @@ Use the [wire reference](wire-reference.md) alongside the trace. It lists every 
 
 ## Implementation order
 
-First verify a goal and its selected method. Change an applicability condition and verify the method reference changes predictably. Next, lower a goal with two operands into a connected fragment, execute its branches against known records, and check the join with the operands swapped and with one record missing. Only then evaluate the complete interaction on held-out turns. This sequence makes a wrong interpretation, a wrong plan, a missing fact and a wrong rendering independently observable.
+First verify a goal and its selected method. Change an applicability condition and verify the method reference changes predictably. The paired-lookup tests now lower a goal with two operands into a connected fragment, reverse the operands, remove one fact and check the English reply. The next capability is to ground an explicit comparison criterion, retrieve compatible typed values and compute the requested relation. Its boundary tests should cover units, ties and missing evidence before measuring held-out conversations. This sequence makes a wrong interpretation, a wrong plan, a missing fact and a wrong rendering independently observable.
 
 The current gaps are tracked in the [open review](https://github.com/ml-circuits-research/sop-to-action/blob/main/asta_review.md).

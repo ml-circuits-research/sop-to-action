@@ -9,16 +9,16 @@ A `wire.stage` declares the readable and writable types, stage dependencies, rul
 The live refinement stage reads a single `plan.goal` and visible `plan.method` declarations. This production rule selects a unique lookup method scoped to the goal's relation.
 
 ```sop
-@refine.scoped_lookup graph.rule when="plan.goal id=?goal label=?label relation=?relation" when="plan.method id=?method operation=lookup relation=?relation limit=?limit" unless="plan.goal different.id=?goal" unless="plan.method operation=lookup relation=?relation different.id=?method" emit="plan.step ref.goal=?goal ref.method=?method operation=lookup string.label=?label relation=?relation limit=?limit"
+@refine.scoped_lookup graph.rule when="plan.goal id=?goal relation=?relation" when="plan.method id=?method operation=lookup relation=?relation" unless="plan.goal different.id=?goal" unless="plan.method operation=lookup relation=?relation different.id=?method" emit="plan.selection ref.goal=?goal ref.method=?method"
 ```
 
-The two positive patterns bind the goal and a method with the same relation. The negative patterns exclude another goal or another matching lookup method. A companion rule selects a unique unscoped fallback when there is no scoped match. Conflicts in the winning tier emit no step. Wire order never breaks a tie. The delivered default is an unscoped lookup with limit 8. Both rules emit references to the goal and selected method. Lowering binds the step to a `tool.lookup`, which the native indexed lookup executes. [Live refinement rules](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/plan-refinement/rules.sop) · [Stage defaults](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/preferences/defaults/plan-refinement.sop) · [Method selection tests](https://github.com/ml-circuits-research/sop-to-action/blob/main/test/method-selection.test.mjs)
+The two positive patterns bind the goal and a method with the same relation. The negative patterns exclude another goal or another matching lookup method. A companion rule selects a unique unscoped fallback when there is no scoped match. Conflicts in the winning tier emit no step. Wire order never breaks a tie. The delivered default is an unscoped lookup with limit 8. Both selection rules emit an internal `plan.selection` with the goal and method references. A separate expansion rule uses that choice to produce one step for a single label or two steps and a join for a paired goal. Lowering emits a `tool.lookup` per step. [Live refinement rules](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/plan-refinement/rules.sop) · [Stage defaults](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/preferences/defaults/plan-refinement.sop) · [Method selection tests](https://github.com/ml-circuits-research/sop-to-action/blob/main/test/method-selection.test.mjs)
 
 The stage executor supports an optional policy that receives blockage diagnostics and can emit recovery work within the repair budget. In the executor test, a declared policy supplies a missing input and the blocked node then completes. The installed chat stages use the lookup path above. [Declared policy test](https://github.com/ml-circuits-research/sop-to-action/blob/main/test/wire-executor.test.mjs#L99) · [Installed stages](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/program.sop)
 
 ## Planned method selection and repair
 
-Current selection has two tiers and one executable operation. Multi-input plans, user and session preference precedence, typed explanations of ties, and trying another method after a blocker are further work. The following contract guides those extensions. [Target circuits](action-tool-design.md)
+Current selection has two tiers and one executable operation. Comparison by an explicit criterion, user and session preference precedence, typed explanations of ties, and trying another method after a blocker are further work. The following contract guides those extensions. [Target circuits](action-tool-design.md)
 
 | Part of the contract | Required meaning |
 | --- | --- |
@@ -32,12 +32,12 @@ Use the existing `graph.rule` representation for deterministic structural rewrit
 
 ## A comparison across the boundaries
 
-1. Syntax admission and grounding bind two referents and the requested comparison criterion. An omitted criterion can remain an open slot.
-2. Refinement reads the effective criterion, selects an eligible comparison method and creates two evidence subgoals. Both branches inherit the same criterion, units and source constraints.
-3. Lowering binds each branch to available retrieval operations. A join action reads both result references. Comparison and rendering depend on the joined result. Independent retrievals can execute in the same wave.
-4. The result circuit carries the evidence or blocker for each operand. A missing result must remain distinguishable from a measured zero. A renderer can then explain the available evidence or ask for the missing criterion.
+1. For “Compare Saturn and Jupiter”, BrainVSS supplies an imperative, a coordination, and two nominals. Grounding matches a declared pair lexeme, binds the two labels in source order, and requests descriptions. A marked second operand, as in “Compare Jupiter with Saturn”, has a separate syntax shape.
+2. Method selection runs once for the goal. The expansion emits two independently identified lookup steps and one `plan.pair` referencing those steps in order. Distinct roles are preserved even when both labels are identical.
+3. Lowering emits an invocation per step. Both reads can execute in the same wave. If they publish the same source record, identical observations share a canonical wire. Conflicting content for the same identity interrupts the wave.
+4. The reply rules join results by the step references in the pair. A `cnl.comparison` carries both results and their statuses through realization. Two found branches yield a found answer. A missing, ambiguous or unavailable branch yields an incomplete answer with wording for each side. Reversing the operands reverses the presented order.
 
-The existing comparison fixture is a proposed target for the lowering boundary. Its structural check verifies connectivity and bindings. A translation test must additionally generate that structure from a goal and context. [Comparison fixture](action-tools/graph-comparison.sop)
+An explicit criterion such as mass needs a grounded property, compatible typed values and an operation that computes the requested relation. The example below the design guide uses graph retrieval and aggregates. The live comparison currently juxtaposes indexed descriptions. [Static graph comparison design](action-tools/graph-comparison.sop) · [Executable comparison tests](https://github.com/ml-circuits-research/sop-to-action/blob/main/test/pair-trace.test.mjs)
 
 ## Acceptance for a transformation
 

@@ -76,7 +76,7 @@ Parallel syntactic wires joined by conjunctions.
 
 ## Planning
 
-The active program grounds supported interrogatives, refines a single goal into a lookup step, and lowers the step to an invocation. [Planning schema](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/schema/planning/plan.sop) · [Worked trace](architecture.md)
+The active program grounds supported interrogatives and bare pair imperatives. Refinement selects a method for the goal, then emits one lookup step or two ordered steps with a join. Lowering emits one invocation per step. [Planning schema](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/schema/planning/plan.sop) · [Worked trace](architecture.md)
 
 ### `ground.lexeme`
 
@@ -87,6 +87,17 @@ A stage default giving a question word its lookup relation. Installed examples m
 | `word` | 1 | string | Matchable question word. |
 | `relation` | 1 | atom | Lookup relation. |
 
+### `ground.pair_lexeme`
+
+Declares a binary imperative as a request for two lookups of the same relation. Grounding checks the syntax shape and preserves source order.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `verb` | 1 | string | Normalized imperative verb. |
+| `form` | 1 | atom | Coordination or marked relation. |
+| `join` | 1 | string | Normalized joining word for that form. |
+| `relation` | 1 | atom | Relation requested for each operand. |
+
 ### `plan.goal`
 
 Grounded request for a relation and label, attributed to the originating clause.
@@ -96,6 +107,7 @@ Grounded request for a relation and label, attributed to the originating clause.
 | `source` | 1 | ref to `syntax.clause` | Clause used to ground the request. |
 | `relation` | 1 | atom | Requested lookup relation. |
 | `label` | 1 | string | Label formed from the nominal's dependents and head. |
+| `right_label` | 0–1 | string | When present, the second lookup label. The first operand is in `label`. |
 
 ### `plan.method`
 
@@ -106,6 +118,25 @@ A reusable method declaration. The active refinement rules select `lookup` for a
 | `operation` | 1 | atom | Operation offered by the method. The active rules select `lookup`. |
 | `limit` | 1 | integer 1–99 | Maximum retained lookup evidence records. |
 | `relation` | 0–1 | atom | Relation scope for method eligibility. Omit for the fallback tier. |
+
+### `plan.selection`
+
+Internal evidence for the unique method selection. Both unary and binary expansion consume the same choice as a premise.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `goal` | 1 | ref to `plan.goal` | Goal to expand. |
+| `method` | 1 | ref to `plan.method` | Winning declared method. |
+
+### `plan.pair`
+
+Declares an ordered join across two lookups. Plan identity, including the distinction between two identical labels, is preserved through step references.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `goal` | 1 | ref to `plan.goal` | Originating goal. |
+| `left` | 1 | ref to `plan.step` | Step for the first operand. |
+| `right` | 1 | ref to `plan.step` | Step for the second operand. |
 
 ### `plan.step`
 
@@ -184,6 +215,52 @@ Lookup outcome. The tool reads up to `limit + 1` rows to detect overflow. It ret
 | `relation` | 1 | atom | Requested relation. |
 | `evidence` | 0+ | ref to `kb.record` | Matching source evidence retained by the invocation. |
 
+### `cnl.result_wording`
+
+A declarative phrase for a branch that did not produce a single value.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `status` | 1 | atom | Missing, ambiguous or unavailable result. |
+| `text` | 1 | string | English wording for that result. |
+
+### `cnl.result_phrase`
+
+Internal wording projected from one lookup result.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `result` | 1 | ref to `tool.result` | Originating result. |
+| `value` | 1 | string | Value or status wording. |
+
+### `cnl.comparison_status`
+
+Internal join of the two results named by the plan, classified before wording is selected. The public comparison inherits these four fields.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `pair` | 1 | ref to `plan.pair` | Originating join. |
+| `left_result` | 1 | ref to `tool.result` | Result of the first step. |
+| `right_result` | 1 | ref to `tool.result` | Result of the second step. |
+| `status` | 1 | atom | Found if both operands were found, incomplete otherwise. |
+
+### `cnl.comparison`
+
+Joined answer, carrying the ordered values and their sources through realization.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `pair` | 1 | ref to `plan.pair` | Requested join. |
+| `status` | 1 | atom | Aggregate outcome, found or incomplete. |
+| `left_result` | 1 | ref to `tool.result` | Lookup outcome and provenance for this operand. |
+| `left_label` | 1 | string | Lookup label. |
+| `left_value` | 1 | string | Description or status wording. |
+| `left_status` | 1 | atom | Original lookup outcome. |
+| `right_result` | 1 | ref to `tool.result` | Lookup outcome and provenance for this operand. |
+| `right_label` | 1 | string | Lookup label. |
+| `right_value` | 1 | string | Description or status wording. |
+| `right_status` | 1 | atom | Original lookup outcome. |
+
 ### `cnl.template`
 
 Controlled natural language template matched by status. The installed set includes a template for each lookup status and an `unsupported` template for turns without a result.
@@ -191,6 +268,7 @@ Controlled natural language template matched by status. The installed set includ
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
 | `status` | 1 | atom | Outcome handled by the template. |
+| `scope` | 0–1 | atom | `comparison` selects a template for a joined pair. Unary templates omit scope. |
 | `pattern` | 1 | string | Rendered text with optional `{field}` placeholders. Each placeholder reads one value from the source wire. |
 
 ### `cnl.render`
@@ -199,7 +277,7 @@ Activation for controlled natural language realization. The active rules pass tw
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
-| `input` | 1+ | ref | In the active program, a `tool.result` or `turn.input`, plus a `cnl.template`. |
+| `input` | 1+ | ref | In the active program, a `tool.result`, `cnl.comparison` or `turn.input`, plus a `cnl.template`. |
 
 ### `chat.reply`
 
@@ -209,7 +287,7 @@ Delivered text and its immediate provenance. A successful turn produces one repl
 | --- | --- | --- | --- |
 | `text` | 1 | string | Rendered reply. |
 | `result` | 1 | atom | Outcome copied from the template's `status`. |
-| `source` | 1 | ref | In the active program, a `tool.result` or `turn.input`. |
+| `source` | 1 | ref | In the active program, a `tool.result`, `cnl.comparison` or `turn.input`. |
 | `template` | 1 | ref to `cnl.template` | Template used for rendering. |
 
 ## Stage program and execution evidence

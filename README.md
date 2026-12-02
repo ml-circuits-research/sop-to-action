@@ -2,7 +2,7 @@
 
 Olivaw is an English-language symbolic lookup assistant. Its wire runtime translates admitted syntax into a plan, executes an indexed knowledge lookup, and renders the result using SOP controlled natural language. The reply circuit retains the plan, lookup outcome, and source records.
 
-The implemented path handles structured description and coordinate lookups when the reader produces a supported syntax graph and the normalized label matches an indexed record. The runtime distinguishes a missing match, multiple candidate values, an unavailable index, and an unsupported request. General dialogue, document editing, arithmetic, and open-ended generation are outside the current feature set.
+Bare comparison requests can now compile to two independent lookups and one sourced, ordered reply. The single-lookup path handles structured description and coordinate lookups when the reader produces a supported syntax graph and the normalized label matches an indexed record. The runtime distinguishes a missing match, multiple candidate values, an unavailable index, and an unsupported request. General dialogue, document editing, arithmetic, and open-ended generation are outside the current feature set.
 
 [Start with the documentation](docs/index.md) for the knowledge installation, a worked circuit trace, transformation rules, proposed actions and evaluation.
 

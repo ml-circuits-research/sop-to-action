@@ -30,7 +30,8 @@ test('wire reference covers the production schema types and slot cardinalities',
   }
 
   assert.deepEqual([...documented.keys()].sort(), [...validator.types.keys()].sort());
-  for (const [name, schema] of validator.types) {
+  for (const name of validator.types.keys()) {
+    const schema = validator._resolveTypeSpec(name);
     const expected = new Map(schema.exactSlots);
     for (const slot of schema.prefixSlots) expected.set(slot.key, slot);
     const actual = documented.get(name);

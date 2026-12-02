@@ -47,7 +47,14 @@ function assertStep(outcome, method, limit) {
   assert.deepEqual(['operation', 'relation', 'label', 'limit'].map((slot) => attrFirst(step, slot)),
     ['lookup', 'location', 'Sample Site', limit]);
   const evidence = outcome.waves.flatMap((wave) => wave.firings.flatMap((firing) => firing.evidence ?? []));
-  assert.deepEqual(evidence.map((firing) => firing.witnesses), [['goal', method]]);
+  assert.equal(evidence.length, 2);
+  const [selection, expansion] = evidence;
+  assert.equal(selection.rule, method === defaultMethod.id ? 'refine.lookup' : 'refine.scoped_lookup');
+  assert.deepEqual(selection.witnesses, ['goal', method]);
+  const [chosen] = selection.produced;
+  assert.equal(chosen.type, 'plan.selection');
+  assert.equal(expansion.rule, 'refine.step');
+  assert.deepEqual(expansion.witnesses, [chosen.id, 'goal', method]);
 }
 
 test('a unique applicable scoped lookup takes precedence over unscoped lookups regardless of input order', () => {
