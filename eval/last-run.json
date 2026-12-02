@@ -5249,9 +5249,9 @@
               }
             ]
           },
-          "naturalness": null,
-          "correctness": null,
-          "judgeNote": ""
+          "naturalness": 8,
+          "correctness": 9,
+          "judgeNote": "The replies follow the turn-specific directions and proofread the sentence correctly (turns 2–4). Turn 1 answers correctly, but the parenthetical repeats the fact in awkward wording (\"penguin cannot fly (penguin can swim)\")."
         },
         "decision-table": {
           "auto": {
@@ -6138,9 +6138,9 @@
               }
             ]
           },
-          "naturalness": null,
-          "correctness": null,
-          "judgeNote": ""
+          "naturalness": 8,
+          "correctness": 9,
+          "judgeNote": "The later one-word instruction replaces the number-only preference, and the one-time normal-answer request is honored (turns 3–6); the facts are correct. Turn 5 is somewhat repetitive and stilted (\"ostrich is a bird, ostrich cannot fly\"). The acknowledgement turns are natural, and turn 8 correctly gives Mars's two moons."
         },
         "decision-table": {
           "auto": {
@@ -7398,9 +7398,9 @@
               }
             ]
           },
-          "naturalness": null,
-          "correctness": null,
-          "judgeNote": ""
+          "naturalness": 7,
+          "correctness": 8,
+          "judgeNote": "Turn 1 correctly follows the one-word instruction limited to that question. Turn 2 correctly answers that spiders have eight legs, but adds an unsolicited climbing detail and phrases it awkwardly (\"spider can climb\"), making the reply less natural."
         },
         "decision-table": {
           "auto": {
