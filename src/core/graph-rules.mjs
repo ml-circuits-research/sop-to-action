@@ -3,16 +3,23 @@ import { readFileSync } from 'node:fs';
 import { ExecutionLimit } from './wave-executor.mjs';
 import { parseSop, tokenizeSop, readVal, writeVal, attrFirst, attrValues } from './sop.mjs';
 
-const inputOperators = new Set(['matches', 'capture', 'different', 'adjacent', 'outside', 'inside', 'before', 'range']);
+const inputOperators = new Set(['matches', 'capture', 'different', 'adjacent', 'outside', 'inside', 'before', 'range', 'less']);
 
 function integer(value) {
   return typeof value === 'string' && /^-?\d+$/u.test(value) ? BigInt(value) : null;
 }
 
+function orderedInteger(value) {
+  return typeof value === 'string' && value.length <= 128 + Number(value.startsWith('-')) ? integer(value) : null;
+}
+
+// Store projection cardinality without changing the values used by other selectors.
+const nonscalarBindings = new WeakMap();
+
 // Each selector is one SOP node declaration without its id. Variables join
 // decoded atom/string/ref values. The selector's id slot addresses the node id.
 // all.slot and rest.slot bind ordered values, adjacent.slot joins neighboring values,
-// before.slot compares a scalar with a bound value in lexical order,
+// before.slot compares lexically. less.slot compares exact integer scalars,
 // inside.slot matches a member of a bound list or literal set, outside.slot excludes
 // members of a bound list, and range.slot checks inclusive integer bounds.
 // next.slot reads an integer successor.
@@ -35,6 +42,9 @@ function selector(text, output = false) {
       throw new Error(`Adjacent selector requires two variables: ${text}`);
     }
     if (operator === 'before' && value.kind !== 'var') throw new Error(`Before selector requires a bound variable: ${text}`);
+    if (operator === 'less' && (value.kind !== 'var' || !value.v)) {
+      throw new Error(`Less selector requires a bound variable: ${text}`);
+    }
     if (operator === 'outside' && value.kind !== 'var') throw new Error(`Outside selector requires a list variable: ${text}`);
     let members;
     if (operator === 'inside' && value.kind !== 'var') {
@@ -127,9 +137,13 @@ function sameValue(left, right) {
     : left === right;
 }
 
-function bind(binding, variable, actual) {
-  if (!binding.has(variable)) return new Map(binding).set(variable, actual);
-  return sameValue(binding.get(variable), actual) ? binding : null;
+function bind(binding, variable, actual, scalar = true) {
+  if (binding.has(variable)) return sameValue(binding.get(variable), actual) ? binding : null;
+  const extended = new Map(binding).set(variable, actual);
+  const nonscalar = nonscalarBindings.get(binding);
+  if (!scalar) nonscalarBindings.set(extended, new Set(nonscalar).add(variable));
+  else if (nonscalar) nonscalarBindings.set(extended, nonscalar);
+  return extended;
 }
 
 function equal(text, literal) {
@@ -150,6 +164,12 @@ function* onFact(fact, fields, binding, index = 0) {
   const values = !dynamic ? fieldValues(fact, slot)
     : typeof attribute !== 'string' ? []
     : dynamic[1] ? [String(attrValues(fact, attribute).length)] : attrValues(fact, attribute);
+  if (operator === 'less') {
+    const left = values.length === 1 ? orderedInteger(values[0]) : null;
+    const right = nonscalarBindings.get(binding)?.has(value.v) ? null : orderedInteger(binding.get(value.v));
+    if (left !== null && right !== null && left < right) yield* onFact(fact, fields, binding, index + 1);
+    return;
+  }
   if (operator === 'adjacent') {
     for (let position = 1; position < values.length; position++) {
       const first = bind(binding, pair[0].v, values[position - 1]);
@@ -168,7 +188,7 @@ function* onFact(fact, fields, binding, index = 0) {
       let matched = binding;
       for (const [name, captured] of Object.entries(groups)) {
         if (captured === undefined) continue;
-        matched = bind(matched, name, captured);
+        matched = bind(matched, name, captured, values.length === 1);
         if (!matched) break;
       }
       if (matched) yield* onFact(fact, fields, matched, index + 1);
@@ -193,7 +213,7 @@ function* onFact(fact, fields, binding, index = 0) {
         yield* onFact(fact, fields, binding, index + 1);
       }
     } else {
-      const extended = variable ? bind(binding, value.v, actual) : equal(actual, value.v) && binding;
+      const extended = variable ? bind(binding, value.v, actual, values.length === 1) : equal(actual, value.v) && binding;
       if (extended) yield* onFact(fact, fields, extended, index + 1);
     }
   }

@@ -83,6 +83,50 @@ test('invalid comparator declarations and invalid field projections fail before 
   assert.doesNotThrow(() => preflightGraphRules(rule(['fixture.value range.count.value="0 2"']), stage, { schemaValidator }));
   assert.throws(() => preflightGraphRules(rule(['fixture.value inside.all.value="a b"']), stage, { schemaValidator }),
     /requires a scalar field projection/u);
+  assert.throws(() => preflightGraphRules(rule(['fixture.value less.all.value=?bound']), stage, { schemaValidator }),
+    /requires a scalar field projection/u);
   assert.throws(() => preflightGraphRules(rule(['fixture.value range.count.unknown="0 2"']), stage, { schemaValidator }),
     /absent from the closed schema/u);
+});
+
+test('less compares exact integer projections and preserves lexical before', () => {
+  const source = [
+    '@limit fixture.limit value=9007199254740993',
+    '@big fixture.value value=9007199254740992',
+    '@same fixture.value value=9007199254740993',
+    '@bigger fixture.value value=9007199254740994',
+    '@negative fixture.value value=-11',
+    '@small fixture.value value=2',
+  ].join('\n');
+  const select = (operator) => rule([
+    'fixture.limit value=?limit', `fixture.value id=?value ${operator}.value=?limit`,
+  ]);
+  assert.deepEqual(values(run(source, select('less'))), ['big', 'negative', 'small']);
+  const shortSource = source.replace('fixture.limit value=9007199254740993', 'fixture.limit value=10');
+  assert.deepEqual(values(run(shortSource, select('less'))), ['negative', 'small']);
+  assert.deepEqual(values(run(shortSource, select('before'))), ['negative']);
+});
+
+test('less fails closed for ambiguous, missing, noninteger and oversized operands', () => {
+  const left = [
+    '@scalar fixture.value value=2',
+    '@many fixture.value value=1 value="2"',
+    '@empty fixture.value value=""',
+    '@absent fixture.value',
+    '@decimal fixture.value value=1.2',
+    '@exponent fixture.value value=1e2',
+    '@oversize fixture.value value=-' + '1'.repeat(129),
+  ].join('\n');
+  const compare = (right = 'value', projection = 'value') => rule([
+    `fixture.limit ${right}=?limit`, `fixture.value id=?value less.${projection}=?limit`,
+  ]);
+  assert.deepEqual(values(run('@limit fixture.limit value=10\n' + left, compare())), ['scalar']);
+  for (const flags of ['', ' value=3 value="10"', ' value=3.1', ' value=1e2', ' value=' + '1'.repeat(129)]) {
+    assert.deepEqual(values(run('@limit fixture.limit' + flags + '\n' + left, compare())), []);
+  }
+  const latest = '@limit fixture.limit value=3 value=10\n' + left;
+  assert.deepEqual(values(run(latest, compare('all.value'))), []);
+  assert.deepEqual(values(run(latest, compare('last.value', 'last.value'))), ['scalar', 'many']);
+  assert.deepEqual(values(run(latest, rule(['fixture.value id=?value less.value=?unbound']))), []);
+  assert.throws(() => rule(['fixture.value less.value=2']), /requires a bound variable/u);
 });
