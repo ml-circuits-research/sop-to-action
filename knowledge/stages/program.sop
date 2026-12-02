@@ -83,6 +83,8 @@
   rule_world=syntax-to-plan/factual-paragraph.sop internal_type=ground.paragraph_scope internal_type=ground.paragraph_subject output_type=ground.closed_paragraph
   rule_world=syntax-to-plan/bounded-description.sop internal_type=ground.description_artifact_subject output_type=plan.description_subject
 
+  rule_world=syntax-to-plan/edit-concision.sop context_world=preferences/defaults/edit-concision.sop
+  internal_type=ground.concision_request internal_type=ground.concision_modifier
   rule_world=syntax-to-plan/edit-source.sop internal_type=ground.edit_request internal_type=ground.edit_passage_nominal
   context_world=preferences/defaults/edit-source.sop input_type=ground.edit_register
   internal_type=ground.edit_target internal_type=ground.edit_register_modifier

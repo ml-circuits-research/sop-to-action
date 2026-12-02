@@ -169,6 +169,11 @@ function variants(original, replacement, { casing, equivalent }) {
   return variants;
 }
 
+function sentenceStarts(text) {
+  const segments = new Intl.Segmenter('en', { granularity: 'sentence' }).segment(text);
+  return new Set([...segments].map(({ segment, index }) => index + segment.length - segment.trimStart().length));
+}
+
 function evaluate({ text, config, rules, byId }) {
   if (!config) return { status: 'invalid' };
   if (text.length > config.maxChars || rules.length > maxRules) return { status: 'limit' };
@@ -178,11 +183,15 @@ function evaluate({ text, config, rules, byId }) {
 
   const comparable = canonical(text, config.equivalent);
   let candidates = 0;
+  let starts;
   const selected = new Map();
   for (const id of [...rules].sort()) {
     const rule = byId.get(id);
     const original = attrFirst(rule, 'from');
     const replacement = attrFirst(rule, 'to');
+    const position = attrFirst(rule, 'position');
+    if (position !== undefined && position !== 'sentence_start') return { status: 'invalid' };
+    if (position === 'sentence_start') starts ??= sentenceStarts(text);
     if (rule?.type !== 'tool.edit_rule' || !original || typeof replacement !== 'string'
         || original === replacement || !original.isWellFormed() || !replacement.isWellFormed()
         || lineBreak.test(original) || lineBreak.test(replacement)) return { status: 'invalid' };
@@ -191,6 +200,7 @@ function evaluate({ text, config, rules, byId }) {
       for (let start = comparable.indexOf(needle); start >= 0; start = comparable.indexOf(needle, start + 1)) {
         const end = start + needle.length;
         if (config.boundary === 'word' && (!surface.boundaries[start] || !surface.boundaries[end])) continue;
+        if (position === 'sentence_start' && !starts.has(start)) continue;
         if (surface.protectedUnits[start] !== surface.protectedUnits[end]) continue;
         const matched = text.slice(start, end);
         candidates += 1;

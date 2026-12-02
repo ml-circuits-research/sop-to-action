@@ -1,0 +1,7 @@
+@ground.concision_request core.type of=ground.concision_request closed=true
+@ground.concision_request.source core.slot of=ground.concision_request key=source kind=ref type=syntax.clause required=true
+@ground.concision_request.passage core.slot of=ground.concision_request key=passage kind=ref type=turn.passage required=true
+@ground.concision_request.listener core.slot of=ground.concision_request key=listener kind=ref type=syntax.nominal many=true
+
+@ground.concision_modifier core.type of=ground.concision_modifier closed=true
+@ground.concision_modifier.clause core.slot of=ground.concision_modifier key=clause kind=ref type=syntax.clause required=true

@@ -71,3 +71,14 @@
 @edit.rule.wanna tool.edit_rule family=formal_wording from="wanna" to="want to"
 @edit.rule.a_heads_up tool.edit_rule family=formal_wording from="a heads-up" to="advance notice"
 @edit.rule.let_you_know tool.edit_rule family=formal_wording from="to let you know" to="to inform you"
+
+# Whole-word substitutions only. Each specified replacement is shorter.
+@edit.concision plan.edit_method requirement=concision family=concision policy=$edit.prose claim=partial_edit
+@edit.concision.purpose tool.edit_rule family=concision from="in order to" to="to" position=sentence_start
+@edit.concision.reason tool.edit_rule family=concision from="due to the fact that" to="because"
+@edit.concision.reason_owing tool.edit_rule family=concision from="owing to the fact that" to="because"
+@edit.concision.concession tool.edit_rule family=concision from="despite the fact that" to="although"
+@edit.concision.present tool.edit_rule family=concision from="at the present time" to="now"
+@edit.concision.later tool.edit_rule family=concision from="until a later time" to="until later"
+@edit.concision.daily tool.edit_rule family=concision from="on a daily basis" to="daily"
+@edit.concision.topic tool.edit_rule family=concision from="with regard to" to="regarding"

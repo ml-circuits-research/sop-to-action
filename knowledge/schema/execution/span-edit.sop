@@ -15,6 +15,7 @@
 @tool.edit_rule.family core.slot of=tool.edit_rule key=family kind=atom required=true
 @tool.edit_rule.from core.slot of=tool.edit_rule key=from kind=string required=true
 @tool.edit_rule.to core.slot of=tool.edit_rule key=to kind=string required=true
+@tool.edit_rule.position core.slot of=tool.edit_rule key=position enum=sentence_start
 
 @tool.edit_scan core.type of=tool.edit_scan closed=true
 @tool.edit_scan.input core.slot of=tool.edit_scan key=input kind=ref many=true required=true

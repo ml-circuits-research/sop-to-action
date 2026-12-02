@@ -1,0 +1,4 @@
+@edit.concision_directives graph.value_class member="make" member="rewrite" member="rephrase" member="revise" member="edit" member="polish"
+@edit.concision_properties graph.value_class member="concise" member="concisely"
+@edit.concision_positive_degree graph.value_class member="more"
+@edit.concision_deictics graph.value_class member="this"

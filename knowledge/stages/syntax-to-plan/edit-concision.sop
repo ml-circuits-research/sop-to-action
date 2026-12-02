@@ -1,0 +1,81 @@
+# A supplied passage is admitted independently. The lexical witness covers
+# the complete directive, including words the request frame may reject.
+@concision.request graph.rule
+  when="ground.edit_request source=?source passage=?passage verb=?verb all.listener=?listeners"
+  when="graph.value_class id=edit.concision_directives member=?verb"
+  when="turn.passage id=?passage turn=?turn"
+  when="turn.lexical_span turn=?turn source=?source field=verb occurrence=1"
+  emit="ground.concision_request ref.source=?source ref.passage=?passage refs.listener=?listeners"
+
+@concision.positive_modifier graph.rule
+  when="syntax.clause id=?clause range.count.modifier=\"1 2\" last.modifier=?word"
+  when="graph.value_class id=edit.concision_properties member=?word"
+  when="graph.value_class id=edit.concision_positive_degree all.member=?degrees"
+  unless="syntax.clause id=?clause count.modifier=2 outside.first.modifier=?degrees"
+  emit="ground.concision_modifier ref.clause=?clause"
+
+@concision.modifier_graph graph.rule stage=1
+  when="ground.concision_request source=?source passage=?passage all.listener=?listeners"
+  when="syntax.clause id=?source count.complement=1 complement=?target"
+  when="ground.edit_passage_nominal nominal=?target"
+  when="ground.concision_modifier clause=?source"
+  unless="syntax.clause different.id=?source"
+  unless="syntax.nominal outside.id=?listeners different.id=?target"
+  unless="syntax.relation"
+  emit="plan.edit_goal ref.source=?source ref.passage=?passage requirement=concision"
+
+# A deictic-plus-degree can occupy one nominal in the reader's graph.
+# Recover the explicit grade only when adjacent aligned words prove it.
+@concision.deictic_comparative graph.rule stage=1
+  when="ground.concision_request source=?source passage=?passage all.listener=?listeners"
+  when="turn.passage id=?passage turn=?turn"
+  when="syntax.clause id=?source count.complement=1 complement=?target count.modifier=1 fold.modifier=?word"
+  when="syntax.nominal id=?target fold.head=?degree count.dependent=1 fold.dependent=?deictic"
+  when="graph.value_class id=edit.concision_properties member=?word"
+  when="graph.value_class id=edit.concision_positive_degree member=?degree"
+  when="graph.value_class id=edit.concision_deictics member=?deictic"
+  when="turn.lexical_span turn=?turn source=?target field=dependent occurrence=1 fold.text=?deictic next.last=?degree_first"
+  when="turn.lexical_span turn=?turn source=?target field=head occurrence=1 fold.text=?degree first=?degree_first next.last=?property_first"
+  when="turn.lexical_span turn=?turn source=?source field=modifier occurrence=1 fold.text=?word first=?property_first"
+  unless="syntax.clause different.id=?source"
+  unless="syntax.nominal outside.id=?listeners different.id=?target"
+  unless="syntax.relation"
+  emit="plan.edit_goal ref.source=?source ref.passage=?passage requirement=concision"
+
+@concision.deictic_property graph.rule stage=1
+  when="ground.concision_request source=?source passage=?passage all.listener=?listeners"
+  when="turn.passage id=?passage turn=?turn"
+  when="syntax.clause id=?source count.complement=1 complement=?target count.modifier=0"
+  when="syntax.nominal id=?target fold.head=?word count.dependent=1 fold.dependent=?deictic"
+  when="graph.value_class id=edit.concision_properties member=?word"
+  when="graph.value_class id=edit.concision_deictics member=?deictic"
+  when="turn.lexical_span turn=?turn source=?target field=dependent occurrence=1 fold.text=?deictic next.last=?property_first"
+  when="turn.lexical_span turn=?turn source=?target field=head occurrence=1 fold.text=?word first=?property_first"
+  unless="syntax.clause different.id=?source"
+  unless="syntax.nominal outside.id=?listeners different.id=?target"
+  unless="syntax.relation"
+  emit="plan.edit_goal ref.source=?source ref.passage=?passage requirement=concision"
+
+@concision.result_clause graph.rule stage=1
+  when="ground.concision_request source=?source passage=?passage all.listener=?listeners"
+  when="syntax.clause id=?source count.complement=1 complement=?target count.modifier=0"
+  when="ground.edit_passage_nominal nominal=?target"
+  when="syntax.relation id=?link from=?source to=?effect different.to=?source count.marker=1 fold.marker=to count.attachment=0 count.negation=0"
+  when="graph.value_class id=edit.register_result_verbs all.member=?verbs"
+  when="syntax.clause id=?effect form=nonfinite inside.fold.verb=?verbs count.subject=0 count.complement=0 count.auxiliary=0 count.negation=0 count.discourse=0 count.ellipsis=0"
+  when="ground.concision_modifier clause=?effect"
+  unless="syntax.clause different.id=?source different.id=?effect"
+  unless="syntax.relation different.id=?link"
+  unless="syntax.nominal outside.id=?listeners different.id=?target"
+  emit="plan.edit_goal ref.source=?source ref.passage=?passage requirement=concision"
+
+@concision.named_goal graph.rule stage=1
+  when="ground.concision_request source=?source passage=?passage all.listener=?listeners"
+  when="syntax.clause id=?source count.complement=1 complement=?target count.modifier=0"
+  when="ground.edit_passage_nominal nominal=?target"
+  when="syntax.relation id=?link from=?source to=?purpose different.to=?target count.marker=1 fold.marker=for count.attachment=0 count.negation=0"
+  when="syntax.nominal id=?purpose fold.head=concision count.dependent=0"
+  unless="syntax.clause different.id=?source"
+  unless="syntax.relation different.id=?link"
+  unless="syntax.nominal outside.id=?listeners different.id=?target different.id=?purpose"
+  emit="plan.edit_goal ref.source=?source ref.passage=?passage requirement=concision"
