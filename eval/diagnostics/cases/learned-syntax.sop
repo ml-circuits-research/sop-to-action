@@ -1,0 +1,19 @@
+# Complete English turns are re-read by the public session. These annotations supply
+# expected effects and a small typed signature, not manually reconstructed parser facts.
+@boundary experiment.boundary stage=syntax_to_request
+@learned.syntax induction.task rule=learned.arrange_as_outline
+@clause induction.input role=clause type=syntax.clause field=id field=verb field=form field=complement field=count.negation guard=verb guard=form guard=count.negation
+@object induction.input role=object type=syntax.nominal field=id field=head guard=head
+@action induction.output role=effect type=wire.action field=name field=source
+@target experiment.target name=outline source_role=clause
+@s1 experiment.case split=train label=positive prompt="Arrange this: Ada found a clock. Ben found a map." status=answered expected="1. Ada found a clock.\n2. Ben found a map." action=outline format=numbered
+@s2 experiment.case split=train label=positive prompt="Arrange this: Uma brought bread. Nora brought tea." status=answered expected="1. Uma brought bread.\n2. Nora brought tea." action=outline format=numbered
+@s3 experiment.case split=train label=negative prompt="Paint this: Ada found a clock." status=unsupported
+@s4 experiment.case split=train label=negative prompt="I arrange this: Ada found a clock." status=unsupported
+@s5 experiment.case split=train label=negative prompt="Do not arrange this: Ada found a clock." status=unsupported
+@s6 experiment.case split=train label=negative prompt="Arrange the chairs: Ada found a clock." status=unsupported
+@s7 experiment.case split=heldout label=positive prompt="Arrange this: Imani traced a fern. Louis traced a rose." status=answered expected="1. Imani traced a fern.\n2. Louis traced a rose." action=outline format=numbered
+@s8 experiment.case split=heldout label=positive prompt="Arrange this: Berta opened the gate. Lina rang the bell." status=answered expected="1. Berta opened the gate.\n2. Lina rang the bell." action=outline format=numbered
+@s9 experiment.case split=heldout label=negative prompt="Do not arrange this: Imani traced a fern." status=unsupported
+@s10 experiment.case split=heldout label=negative prompt="Arrange the vase: Imani traced a fern." status=unsupported
+@s11 experiment.case split=heldout label=negative prompt="Outline this: Lina moved a stool. Berta moved a bench." status=answered expected="1. Lina moved a stool.\n2. Berta moved a bench." action=outline format=numbered

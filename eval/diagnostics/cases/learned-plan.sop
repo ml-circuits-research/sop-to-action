@@ -1,0 +1,20 @@
+# The profile is explicit committed session input, not a preferred default or an
+# interpretation of the English request. bullets_required denotes a mandatory format.
+@boundary experiment.boundary stage=request_to_plan profile_role=profile
+@learned.plan induction.task rule=learned.outline_profile_requirement
+@request induction.input role=request type=wire.request field=id field=action guard=action
+@profile induction.input role=profile type=wire.state_selected field=key field=value guard=key guard=value
+@requirement induction.output role=effect type=wire.provider_requirement field=operation field=attribute field=value
+@target experiment.target operation_role=request attribute=arg.format value=bullets
+@p1 experiment.case split=train label=positive prompt="Outline this: Rina found a key. Tom opened the gate." profile_key=outline_contract profile_value=bullets_required status=answered expected="- Rina found a key.\n- Tom opened the gate." action=outline format=bullets
+@p2 experiment.case split=train label=positive prompt="Outline this: Gia planted roses. Owen planted mint." profile_key=outline_contract profile_value=bullets_required status=answered expected="- Gia planted roses.\n- Owen planted mint." action=outline format=bullets
+@p3 experiment.case split=train label=negative prompt="Outline this: Gia planted roses." profile_key=outline_contract profile_value=none status=ambiguous_request action=outline
+@p4 experiment.case split=train label=negative prompt="Outline this: Gia planted roses." profile_key=other_contract profile_value=bullets_required status=ambiguous_request action=outline
+@p5 experiment.case split=train label=negative prompt="Proofread this: i planted roses." profile_key=outline_contract profile_value=bullets_required status=answered expected="I planted roses." action=proofread
+@p6 experiment.case split=heldout label=positive prompt="Outline this: Miro counted oaks. Etta tagged elms." profile_key=outline_contract profile_value=bullets_required status=answered expected="- Miro counted oaks.\n- Etta tagged elms." action=outline format=bullets
+@p7 experiment.case split=heldout label=positive prompt="Outline this: Eve moved the kettle. Ivan set out cups." profile_key=outline_contract profile_value=bullets_required status=answered expected="- Eve moved the kettle.\n- Ivan set out cups." action=outline format=bullets
+@p8 experiment.case split=heldout label=negative prompt="Outline this: Etta tagged elms." status=ambiguous_request action=outline
+@p9 experiment.case split=heldout label=negative prompt="Outline this: Etta tagged elms." profile_key=transport_contract profile_value=bullets_required status=ambiguous_request action=outline
+@p10 experiment.case split=heldout label=negative prompt="Proofread this: i tagged elms." profile_key=outline_contract profile_value=bullets_required status=answered expected="I tagged elms." action=proofread
+@service.experiment_bullets wire.service action=outline kind=outline cap=text.outline artifact_kind=outline_result requires=outline_text arg.format=bullets
+@combined experiment.control prompt="Arrange this: Alma opened the library. Noor counted the books." profile_key=outline_contract profile_value=bullets_required status=answered expected="- Alma opened the library.\n- Noor counted the books." action=outline format=bullets

@@ -1,0 +1,23 @@
+@experiment.boundary core.type of=experiment.boundary closed=true
+@experiment.boundary.stage core.slot of=experiment.boundary key=stage kind=atom enum=syntax_to_request enum=request_to_plan required=true
+@experiment.boundary.profile_role core.slot of=experiment.boundary key=profile_role kind=atom
+
+@experiment.target core.type of=experiment.target closed=true
+@experiment.target.name core.slot of=experiment.target key=name kind=atom
+@experiment.target.source_role core.slot of=experiment.target key=source_role kind=atom
+@experiment.target.operation_role core.slot of=experiment.target key=operation_role kind=atom
+@experiment.target.attribute core.slot of=experiment.target key=attribute kind=atom
+@experiment.target.value core.slot of=experiment.target key=value kind=atom
+
+@experiment.control core.type of=experiment.control closed=true
+@experiment.control.prompt core.slot of=experiment.control key=prompt kind=string required=true
+@experiment.control.status core.slot of=experiment.control key=status kind=atom enum=answered enum=unsupported enum=ambiguous_request required=true
+@experiment.control.expected core.slot of=experiment.control key=expected kind=string
+@experiment.control.profile_key core.slot of=experiment.control key=profile_key kind=atom
+@experiment.control.profile_value core.slot of=experiment.control key=profile_value kind=atom
+@experiment.control.action core.slot of=experiment.control key=action kind=atom
+@experiment.control.format core.slot of=experiment.control key=format kind=atom
+
+@experiment.case core.type of=experiment.case extends=experiment.control closed=true
+@experiment.case.split core.slot of=experiment.case key=split kind=atom enum=train enum=heldout required=true
+@experiment.case.label core.slot of=experiment.case key=label kind=atom enum=positive enum=negative required=true
