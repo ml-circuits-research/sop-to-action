@@ -1,0 +1,17 @@
+[
+  {"id":"comparison-object-pronoun","turns":[{"user":"Compare it and Saturn.","expect":"unresolved"}]},
+  {"id":"comparison-person-pronoun","turns":[{"user":"Compare her with Ada Lovelace.","expect":"unresolved"}]},
+  {"id":"comparison-deictic","turns":[{"user":"Compare this and Jupiter.","expect":"unresolved"}]},
+  {"id":"comparison-criterion-pronoun","turns":[{"user":"Compare them and Mount Fuji by country.","expect":"unresolved"}]},
+  {"id":"property-possessive","turns":[{"user":"What is its capital?","expect":"unresolved"}]},
+  {"id":"property-object-pronoun","turns":[{"user":"What is the birthplace of her?","expect":"unresolved"}]},
+  {"id":"property-deictic-owner","turns":[{"user":"What is the currency of this?","expect":"unresolved"}]},
+  {"id":"property-plural-owner","turns":[{"user":"What is the author of those?","expect":"unresolved"}]},
+  {"id":"named-comparison","turns":[{"user":"Compare Saturn and Jupiter.","expect":"compare","labels":["Saturn","Jupiter"],"evidence":["saturn","jupiter"]}]},
+  {"id":"multiword-comparison","turns":[{"user":"Compare Now You See Me and Solaris.","expect":"compare","labels":["Now You See Me","Solaris"],"evidence":["now_you_see_me","solaris"]}]},
+  {"id":"pronoun-like-title","turns":[{"user":"What is This Is Us?","expect":"description","labels":["This Is Us"],"evidence":["this_is_us"]}]},
+  {"id":"pronoun-token-title","turns":[{"user":"What is Her?","expect":"description","labels":["Her"],"evidence":["her_title"]}]},
+  {"id":"named-property","turns":[{"user":"What is the country of Mount Fuji?","expect":"property","labels":["Mount Fuji"],"evidence":["fuji_country"]}]},
+  {"id":"focus-named-transition","turns":[{"user":"What is the capital of Iceland?","expect":"property","labels":["Iceland"],"evidence":["iceland_capital"]},{"user":"And Portugal?","expect":"property","labels":["Portugal"],"evidence":["portugal_capital"]}]},
+  {"id":"focus-does-not-bind-unrelated-pronoun","turns":[{"user":"What is the capital of Canada?","expect":"property","labels":["Canada"],"evidence":["canada_capital"]},{"user":"Compare it and Jupiter.","expect":"unresolved"}]}
+]

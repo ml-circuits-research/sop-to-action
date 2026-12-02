@@ -33,6 +33,7 @@
   when="syntax.nominal id=?property count.dependent=1 fold.dependent=the"
   when="syntax.relation id=?edge from=?property count.marker=1 fold.marker=of count.negation=0 to=?entity outside.to=?participants different.to=?property"
   when="syntax.nominal id=?entity head=?head all.dependent=?prefix"
+  unless="ground.context_needed nominal=?entity"
   unless="syntax.clause different.id=?clause"
   unless="syntax.relation different.id=?edge"
   unless="syntax.nominal outside.id=?participants different.id=?property different.id=?entity"

@@ -1,0 +1,8 @@
+# Keep exact lexical case. An entity named "US" is distinct from "us".
+@nominal.context_pronouns graph.value_class
+  member="I" member="i" member="me" member="you" member="he" member="him" member="she" member="her"
+  member="it" member="we" member="us" member="they" member="them"
+  member="mine" member="yours" member="his" member="hers" member="ours" member="theirs"
+  member="myself" member="yourself" member="yourselves" member="himself" member="herself" member="itself"
+  member="ourselves" member="themselves"
+@nominal.demonstratives graph.value_class member="this" member="that" member="these" member="those"

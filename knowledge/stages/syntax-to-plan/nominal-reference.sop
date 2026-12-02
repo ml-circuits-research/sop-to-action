@@ -1,0 +1,17 @@
+# Mark a contextual nominal before downstream rules choose the referent.
+# A mark describes an unresolved grammatical form and never supplies an entity.
+@nominal.context_pronoun graph.rule
+  when="graph.value_class id=nominal.context_pronouns all.member=?pronouns"
+  when="syntax.nominal id=?nominal count.dependent=0 inside.head=?pronouns"
+  emit="ground.context_needed ref.nominal=?nominal"
+
+@nominal.leading_demonstrative graph.rule
+  when="graph.value_class id=nominal.demonstratives all.member=?demonstratives"
+  when="syntax.nominal id=?nominal inside.first.dependent=?demonstratives"
+  emit="ground.context_needed ref.nominal=?nominal"
+
+# Some reader alternatives retain a determiner and its noun in the head.
+@nominal.fused_demonstrative graph.rule
+  when="syntax.nominal id=?nominal count.dependent=0 capture.head=\"^(?<leading>\\\\p{L}+)(?:\\\\s+\\\\S|$)\""
+  when="graph.value_class id=nominal.demonstratives member=?leading"
+  emit="ground.context_needed ref.nominal=?nominal"

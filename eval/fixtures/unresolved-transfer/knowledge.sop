@@ -1,0 +1,19 @@
+@saturn kb.record label="Saturn" relation=description source=fixture source_id="saturn" value="Saturn has an extensive ring system."
+@jupiter kb.record label="Jupiter" relation=description source=fixture source_id="jupiter" value="Jupiter is the largest planet in the Solar System."
+@now_you_see_me kb.record label="Now You See Me" relation=description source=fixture source_id="now_you_see_me" value="Now You See Me is a film about illusionists."
+@solaris kb.record label="Solaris" relation=description source=fixture source_id="solaris" value="Solaris is a science fiction film."
+@this_is_us kb.record label="This Is Us" relation=description source=fixture source_id="this_is_us" value="This Is Us is a television drama."
+@her_title kb.record label="Her" relation=description source=fixture source_id="her_title" value="Her is a film directed by Spike Jonze."
+@it_title kb.record label="It" relation=description source=fixture source_id="it_title" value="It is a title used by a horror novel."
+@fuji_country kb.edge subject="http://www.wikidata.org/entity/Q39231" predicate="http://www.wikidata.org/prop/direct/P17" object="http://www.wikidata.org/entity/Q17" source=fixture source_id="fuji_country"
+@iceland_capital kb.edge subject="http://www.wikidata.org/entity/Q189" predicate="http://www.wikidata.org/prop/direct/P36" object="http://www.wikidata.org/entity/Q1764" source=fixture source_id="iceland_capital"
+@portugal_capital kb.edge subject="http://www.wikidata.org/entity/Q45" predicate="http://www.wikidata.org/prop/direct/P36" object="http://www.wikidata.org/entity/Q597" source=fixture source_id="portugal_capital"
+@canada_capital kb.edge subject="http://www.wikidata.org/entity/Q16" predicate="http://www.wikidata.org/prop/direct/P36" object="http://www.wikidata.org/entity/Q1930" source=fixture source_id="canada_capital"
+@fuji kb.label term="http://www.wikidata.org/entity/Q39231" text="Mount Fuji" source=fixture source_id="fuji" preferred=true
+@japan kb.label term="http://www.wikidata.org/entity/Q17" text="Japan" source=fixture source_id="japan" preferred=true
+@iceland kb.label term="http://www.wikidata.org/entity/Q189" text="Iceland" source=fixture source_id="iceland" preferred=true
+@reykjavik kb.label term="http://www.wikidata.org/entity/Q1764" text="Reykjavík" source=fixture source_id="reykjavik" preferred=true
+@portugal kb.label term="http://www.wikidata.org/entity/Q45" text="Portugal" source=fixture source_id="portugal" preferred=true
+@lisbon kb.label term="http://www.wikidata.org/entity/Q597" text="Lisbon" source=fixture source_id="lisbon" preferred=true
+@canada kb.label term="http://www.wikidata.org/entity/Q16" text="Canada" source=fixture source_id="canada" preferred=true
+@ottawa kb.label term="http://www.wikidata.org/entity/Q1930" text="Ottawa" source=fixture source_id="ottawa" preferred=true

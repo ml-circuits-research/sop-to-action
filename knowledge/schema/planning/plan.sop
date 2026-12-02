@@ -82,3 +82,6 @@
 @ground.followup_subject.source core.slot of=ground.followup_subject key=source kind=ref type=syntax.clause required=true
 @ground.followup_subject.target core.slot of=ground.followup_subject key=target kind=ref type=syntax.nominal required=true
 @ground.followup_subject.label core.slot of=ground.followup_subject key=label kind=string required=true
+
+@ground.context_needed core.type of=ground.context_needed closed=true
+@ground.context_needed.nominal core.slot of=ground.context_needed key=nominal kind=ref type=syntax.nominal required=true

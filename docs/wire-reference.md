@@ -168,6 +168,14 @@ A declarative binding from a syntactic property phrase to a planning relation.
 | `question` | 1+ | string | Question words that license this property frame. |
 | `relation` | 1 | atom | Canonical relation used to select a graph method. |
 
+### `ground.context_needed`
+
+An internal grounding witness marks a bare context-dependent pronoun or a nominal starting with a declared demonstrative. The comparison compiler checks its two operands and the property compiler checks the owner. A marked listener or recipient does not invalidate an explicitly named owner. The marker supplies no resolved entity and expires with the turn. The current lexical classes retain case to distinguish forms such as “us” and “US”. [Marker rules](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/syntax-to-plan/nominal-reference.sop)
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `nominal` | 1 | ref to `syntax.nominal` | Specific source nominal that needs a referent before an exact lookup. |
+
 ### `ground.property_roles`
 
 | Attribute | Cardinality | Type | Meaning |
