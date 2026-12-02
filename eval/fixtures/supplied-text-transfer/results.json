@@ -1,0 +1,711 @@
+{
+  "baseline": "91b7b70",
+  "candidate": "ef3936b",
+  "refresh": {
+    "refreshed": 0,
+    "reused": 22
+  },
+  "before": {
+    "goldDigest": "7242d4bfcb10a87e0d3c0b37a2f7b0f9b1a5077ef5ca4fca99badb522d030602",
+    "parseDigest": "041c698648c97726d9f725b37e7f5bfd59d1bb428cbfa517197b4857ec806cd2",
+    "counts": {
+      "authored/shorten": {
+        "total": 4,
+        "unscored": 0,
+        "complete": 0,
+        "content": 0
+      },
+      "authored/summary": {
+        "total": 4,
+        "unscored": 0,
+        "complete": 1,
+        "content": 1
+      },
+      "authored/edit": {
+        "total": 4,
+        "unscored": 0,
+        "complete": 0,
+        "content": 0
+      },
+      "authored/control": {
+        "total": 6,
+        "unscored": 0,
+        "complete": 6,
+        "content": 0
+      },
+      "natural/shorten": {
+        "total": 1,
+        "unscored": 1,
+        "complete": 0,
+        "content": 0
+      },
+      "natural/edit": {
+        "total": 1,
+        "unscored": 0,
+        "complete": 0,
+        "content": 0
+      },
+      "natural/summary": {
+        "total": 1,
+        "unscored": 0,
+        "complete": 0,
+        "content": 0
+      },
+      "natural/control": {
+        "total": 1,
+        "unscored": 0,
+        "complete": 1,
+        "content": 0
+      }
+    },
+    "results": [
+      {
+        "id": "authored-compress-reservoir",
+        "origin": "authored",
+        "family": "shorten",
+        "status": "unsupported",
+        "reader": "ok",
+        "admitted": false,
+        "planned": false,
+        "receiptBacked": false,
+        "exactScope": false,
+        "contentPass": false,
+        "complete": false
+      },
+      {
+        "id": "authored-concise-shelter",
+        "origin": "authored",
+        "family": "shorten",
+        "status": "unsupported",
+        "reader": "ok",
+        "admitted": true,
+        "planned": false,
+        "receiptBacked": false,
+        "exactScope": false,
+        "contentPass": false,
+        "complete": false
+      },
+      {
+        "id": "authored-condense-route",
+        "origin": "authored",
+        "family": "shorten",
+        "status": "unsupported",
+        "reader": "ok",
+        "admitted": false,
+        "planned": false,
+        "receiptBacked": false,
+        "exactScope": false,
+        "contentPass": false,
+        "complete": false
+      },
+      {
+        "id": "authored-brief-storage",
+        "origin": "authored",
+        "family": "shorten",
+        "status": "unsupported",
+        "reader": "ok",
+        "admitted": false,
+        "planned": false,
+        "receiptBacked": false,
+        "exactScope": false,
+        "contentPass": false,
+        "complete": false
+      },
+      {
+        "id": "authored-pump-order",
+        "origin": "authored",
+        "family": "summary",
+        "status": "unsupported",
+        "reader": "ok",
+        "admitted": true,
+        "planned": false,
+        "receiptBacked": false,
+        "exactScope": false,
+        "contentPass": false,
+        "complete": false
+      },
+      {
+        "id": "authored-ferry-summary",
+        "origin": "authored",
+        "family": "summary",
+        "status": "unsupported",
+        "reader": "ok",
+        "admitted": true,
+        "planned": false,
+        "receiptBacked": false,
+        "exactScope": false,
+        "contentPass": false,
+        "complete": false
+      },
+      {
+        "id": "authored-storage-summary",
+        "origin": "authored",
+        "family": "summary",
+        "status": "unsupported",
+        "reader": "ok",
+        "admitted": false,
+        "planned": false,
+        "receiptBacked": false,
+        "exactScope": false,
+        "contentPass": false,
+        "complete": false
+      },
+      {
+        "id": "authored-all-critical-facts",
+        "origin": "authored",
+        "family": "summary",
+        "status": "extract_found",
+        "reader": "ok",
+        "admitted": true,
+        "planned": true,
+        "receiptBacked": true,
+        "exactScope": true,
+        "contentPass": true,
+        "complete": true
+      },
+      {
+        "id": "authored-formal-polite",
+        "origin": "authored",
+        "family": "edit",
+        "status": "edit_unchanged",
+        "reader": "ok",
+        "admitted": true,
+        "planned": true,
+        "receiptBacked": false,
+        "exactScope": true,
+        "contentPass": false,
+        "complete": false
+      },
+      {
+        "id": "authored-formal-quantity",
+        "origin": "authored",
+        "family": "edit",
+        "status": "edit_unchanged",
+        "reader": "ok",
+        "admitted": true,
+        "planned": true,
+        "receiptBacked": false,
+        "exactScope": true,
+        "contentPass": false,
+        "complete": false
+      },
+      {
+        "id": "authored-bullet-procedure",
+        "origin": "authored",
+        "family": "edit",
+        "status": "unsupported",
+        "reader": "ok",
+        "admitted": false,
+        "planned": false,
+        "receiptBacked": false,
+        "exactScope": false,
+        "contentPass": false,
+        "complete": false
+      },
+      {
+        "id": "authored-remove-numbering",
+        "origin": "authored",
+        "family": "edit",
+        "status": "unsupported",
+        "reader": "ok",
+        "admitted": false,
+        "planned": false,
+        "receiptBacked": false,
+        "exactScope": false,
+        "contentPass": false,
+        "complete": false
+      },
+      {
+        "id": "authored-negated-edit",
+        "origin": "authored",
+        "family": "control",
+        "status": "unsupported",
+        "reader": "ok",
+        "routed": false,
+        "complete": true
+      },
+      {
+        "id": "authored-quoted-directive",
+        "origin": "authored",
+        "family": "control",
+        "status": "unsupported",
+        "reader": "ok",
+        "routed": false,
+        "complete": true
+      },
+      {
+        "id": "authored-no-source",
+        "origin": "authored",
+        "family": "control",
+        "status": "unsupported",
+        "reader": "ok",
+        "routed": false,
+        "complete": true
+      },
+      {
+        "id": "authored-composition",
+        "origin": "authored",
+        "family": "control",
+        "status": "unsupported",
+        "reader": "ok",
+        "routed": false,
+        "complete": true
+      },
+      {
+        "id": "authored-causal-not-summary",
+        "origin": "authored",
+        "family": "control",
+        "status": "unsupported",
+        "reader": "ok",
+        "routed": false,
+        "complete": true
+      },
+      {
+        "id": "authored-ambiguous-reference",
+        "origin": "authored",
+        "family": "control",
+        "status": "unsupported",
+        "reader": "ok",
+        "routed": false,
+        "complete": true
+      },
+      {
+        "id": "wildchat-457b3f5a7098b7aa68b4e0b235b72298-1802535/turn-1",
+        "origin": "natural",
+        "family": "shorten",
+        "status": "unsupported",
+        "reader": "error",
+        "complete": null
+      },
+      {
+        "id": "wildchat-8637cc2f04b559eee8fcf493311732a2-633965/turn-1",
+        "origin": "natural",
+        "family": "edit",
+        "status": "unsupported",
+        "reader": "ok",
+        "admitted": false,
+        "planned": false,
+        "receiptBacked": false,
+        "exactScope": false,
+        "contentPass": false,
+        "complete": false
+      },
+      {
+        "id": "wildchat-8995681c7b3ed9f6aa2c4a20b68aab54-1517554/turn-1",
+        "origin": "natural",
+        "family": "summary",
+        "status": "unsupported",
+        "reader": "ok",
+        "admitted": true,
+        "planned": false,
+        "receiptBacked": false,
+        "exactScope": false,
+        "contentPass": false,
+        "complete": false
+      },
+      {
+        "id": "wildchat-d8e563c2208846cde1228bba5be83039-131046/turn-1",
+        "origin": "natural",
+        "family": "control",
+        "status": "unsupported",
+        "reader": "ok",
+        "routed": false,
+        "complete": true
+      }
+    ]
+  },
+  "after": {
+    "goldDigest": "7242d4bfcb10a87e0d3c0b37a2f7b0f9b1a5077ef5ca4fca99badb522d030602",
+    "parseDigest": "041c698648c97726d9f725b37e7f5bfd59d1bb428cbfa517197b4857ec806cd2",
+    "counts": {
+      "authored/shorten": {
+        "total": 4,
+        "unscored": 0,
+        "complete": 0,
+        "content": 0
+      },
+      "authored/summary": {
+        "total": 4,
+        "unscored": 0,
+        "complete": 1,
+        "content": 1
+      },
+      "authored/edit": {
+        "total": 4,
+        "unscored": 0,
+        "complete": 0,
+        "content": 0
+      },
+      "authored/control": {
+        "total": 6,
+        "unscored": 0,
+        "complete": 6,
+        "content": 0
+      },
+      "natural/shorten": {
+        "total": 1,
+        "unscored": 1,
+        "complete": 0,
+        "content": 0
+      },
+      "natural/edit": {
+        "total": 1,
+        "unscored": 0,
+        "complete": 0,
+        "content": 0
+      },
+      "natural/summary": {
+        "total": 1,
+        "unscored": 0,
+        "complete": 0,
+        "content": 0
+      },
+      "natural/control": {
+        "total": 1,
+        "unscored": 0,
+        "complete": 1,
+        "content": 0
+      }
+    },
+    "results": [
+      {
+        "id": "authored-compress-reservoir",
+        "origin": "authored",
+        "family": "shorten",
+        "status": "unsupported",
+        "reader": "ok",
+        "admitted": false,
+        "planned": false,
+        "receiptBacked": false,
+        "exactScope": false,
+        "contentPass": false,
+        "complete": false
+      },
+      {
+        "id": "authored-concise-shelter",
+        "origin": "authored",
+        "family": "shorten",
+        "status": "unsupported",
+        "reader": "ok",
+        "admitted": true,
+        "planned": false,
+        "receiptBacked": false,
+        "exactScope": false,
+        "contentPass": false,
+        "complete": false
+      },
+      {
+        "id": "authored-condense-route",
+        "origin": "authored",
+        "family": "shorten",
+        "status": "unsupported",
+        "reader": "ok",
+        "admitted": false,
+        "planned": false,
+        "receiptBacked": false,
+        "exactScope": false,
+        "contentPass": false,
+        "complete": false
+      },
+      {
+        "id": "authored-brief-storage",
+        "origin": "authored",
+        "family": "shorten",
+        "status": "unsupported",
+        "reader": "ok",
+        "admitted": false,
+        "planned": false,
+        "receiptBacked": false,
+        "exactScope": false,
+        "contentPass": false,
+        "complete": false
+      },
+      {
+        "id": "authored-pump-order",
+        "origin": "authored",
+        "family": "summary",
+        "status": "unsupported",
+        "reader": "ok",
+        "admitted": true,
+        "planned": false,
+        "receiptBacked": false,
+        "exactScope": false,
+        "contentPass": false,
+        "complete": false
+      },
+      {
+        "id": "authored-ferry-summary",
+        "origin": "authored",
+        "family": "summary",
+        "status": "unsupported",
+        "reader": "ok",
+        "admitted": true,
+        "planned": false,
+        "receiptBacked": false,
+        "exactScope": false,
+        "contentPass": false,
+        "complete": false
+      },
+      {
+        "id": "authored-storage-summary",
+        "origin": "authored",
+        "family": "summary",
+        "status": "unsupported",
+        "reader": "ok",
+        "admitted": false,
+        "planned": false,
+        "receiptBacked": false,
+        "exactScope": false,
+        "contentPass": false,
+        "complete": false
+      },
+      {
+        "id": "authored-all-critical-facts",
+        "origin": "authored",
+        "family": "summary",
+        "status": "extract_found",
+        "reader": "ok",
+        "admitted": true,
+        "planned": true,
+        "receiptBacked": true,
+        "exactScope": true,
+        "contentPass": true,
+        "complete": true
+      },
+      {
+        "id": "authored-formal-polite",
+        "origin": "authored",
+        "family": "edit",
+        "status": "edit_unchanged",
+        "reader": "ok",
+        "admitted": true,
+        "planned": true,
+        "receiptBacked": false,
+        "exactScope": true,
+        "contentPass": false,
+        "complete": false
+      },
+      {
+        "id": "authored-formal-quantity",
+        "origin": "authored",
+        "family": "edit",
+        "status": "edit_unchanged",
+        "reader": "ok",
+        "admitted": true,
+        "planned": true,
+        "receiptBacked": false,
+        "exactScope": true,
+        "contentPass": false,
+        "complete": false
+      },
+      {
+        "id": "authored-bullet-procedure",
+        "origin": "authored",
+        "family": "edit",
+        "status": "unsupported",
+        "reader": "ok",
+        "admitted": false,
+        "planned": false,
+        "receiptBacked": false,
+        "exactScope": false,
+        "contentPass": false,
+        "complete": false
+      },
+      {
+        "id": "authored-remove-numbering",
+        "origin": "authored",
+        "family": "edit",
+        "status": "unsupported",
+        "reader": "ok",
+        "admitted": false,
+        "planned": false,
+        "receiptBacked": false,
+        "exactScope": false,
+        "contentPass": false,
+        "complete": false
+      },
+      {
+        "id": "authored-negated-edit",
+        "origin": "authored",
+        "family": "control",
+        "status": "unsupported",
+        "reader": "ok",
+        "routed": false,
+        "complete": true
+      },
+      {
+        "id": "authored-quoted-directive",
+        "origin": "authored",
+        "family": "control",
+        "status": "unsupported",
+        "reader": "ok",
+        "routed": false,
+        "complete": true
+      },
+      {
+        "id": "authored-no-source",
+        "origin": "authored",
+        "family": "control",
+        "status": "unsupported",
+        "reader": "ok",
+        "routed": false,
+        "complete": true
+      },
+      {
+        "id": "authored-composition",
+        "origin": "authored",
+        "family": "control",
+        "status": "unsupported",
+        "reader": "ok",
+        "routed": false,
+        "complete": true
+      },
+      {
+        "id": "authored-causal-not-summary",
+        "origin": "authored",
+        "family": "control",
+        "status": "unsupported",
+        "reader": "ok",
+        "routed": false,
+        "complete": true
+      },
+      {
+        "id": "authored-ambiguous-reference",
+        "origin": "authored",
+        "family": "control",
+        "status": "unsupported",
+        "reader": "ok",
+        "routed": false,
+        "complete": true
+      },
+      {
+        "id": "wildchat-457b3f5a7098b7aa68b4e0b235b72298-1802535/turn-1",
+        "origin": "natural",
+        "family": "shorten",
+        "status": "unsupported",
+        "reader": "error",
+        "complete": null
+      },
+      {
+        "id": "wildchat-8637cc2f04b559eee8fcf493311732a2-633965/turn-1",
+        "origin": "natural",
+        "family": "edit",
+        "status": "unsupported",
+        "reader": "ok",
+        "admitted": false,
+        "planned": false,
+        "receiptBacked": false,
+        "exactScope": false,
+        "contentPass": false,
+        "complete": false
+      },
+      {
+        "id": "wildchat-8995681c7b3ed9f6aa2c4a20b68aab54-1517554/turn-1",
+        "origin": "natural",
+        "family": "summary",
+        "status": "unsupported",
+        "reader": "ok",
+        "admitted": true,
+        "planned": false,
+        "receiptBacked": false,
+        "exactScope": false,
+        "contentPass": false,
+        "complete": false
+      },
+      {
+        "id": "wildchat-d8e563c2208846cde1228bba5be83039-131046/turn-1",
+        "origin": "natural",
+        "family": "control",
+        "status": "unsupported",
+        "reader": "ok",
+        "routed": false,
+        "complete": true
+      }
+    ]
+  },
+  "ranking": {
+    "goldDigest": "7242d4bfcb10a87e0d3c0b37a2f7b0f9b1a5077ef5ca4fca99badb522d030602",
+    "total": 5,
+    "scorable": 4,
+    "unscored": 1,
+    "counts": {
+      "installed": 2,
+      "sourceOrder": 2,
+      "textRank": 2
+    },
+    "results": [
+      {
+        "id": "authored-pump-order",
+        "limit": 1,
+        "attainable": true,
+        "installed": {
+          "status": "extract_found",
+          "correct": false
+        },
+        "sourceOrder": {
+          "status": "extract_found",
+          "correct": false
+        },
+        "textRank": {
+          "status": "extract_found",
+          "correct": false
+        }
+      },
+      {
+        "id": "authored-ferry-summary",
+        "limit": 2,
+        "attainable": true,
+        "installed": {
+          "status": "extract_found",
+          "correct": false
+        },
+        "sourceOrder": {
+          "status": "extract_found",
+          "correct": false
+        },
+        "textRank": {
+          "status": "extract_found",
+          "correct": false
+        }
+      },
+      {
+        "id": "authored-storage-summary",
+        "limit": 1,
+        "attainable": true,
+        "installed": {
+          "status": "extract_found",
+          "correct": true
+        },
+        "sourceOrder": {
+          "status": "extract_found",
+          "correct": true
+        },
+        "textRank": {
+          "status": "extract_found",
+          "correct": true
+        }
+      },
+      {
+        "id": "authored-all-critical-facts",
+        "limit": 2,
+        "attainable": true,
+        "installed": {
+          "status": "extract_found",
+          "correct": true
+        },
+        "sourceOrder": {
+          "status": "extract_found",
+          "correct": true
+        },
+        "textRank": {
+          "status": "extract_found",
+          "correct": true
+        }
+      },
+      {
+        "id": "wildchat-8995681c7b3ed9f6aa2c4a20b68aab54-1517554/turn-1",
+        "unscored": "no explicit sentence budget"
+      }
+    ]
+  }
+}
