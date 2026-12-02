@@ -10,6 +10,21 @@ import { createSpellBridge } from './spell-bridge.mjs';
 
 const EVAL_LAST_RUN_PATH = fileURLToPath(new URL('../eval/last-run.json', import.meta.url));
 
+// ── Chat palette ──────────────────────────────────────────────────────────
+// Colors only when stdout is a TTY and NO_COLOR is unset. Blue = the human's
+// prompt, gray = the engine's thinking line, bright bold white = the reply,
+// yellow = system messages.
+const USE_COLORS = output.isTTY && !process.env.NO_COLOR;
+const C = {
+  user: '\x1b[34m',      // blue — the human's prompt
+  think: '\x1b[90m',      // gray — understanding / plan / execution line
+  answer: '\x1b[1;97m',   // bright white, bold — the bot's reply
+  system: '\x1b[33m',     // yellow — system messages
+  reset: '\x1b[0m',
+};
+const paint = (code, s) => (USE_COLORS ? `${code}${s}${C.reset}` : String(s));
+const sys = (s = '') => console.log(paint(C.system, s));
+
 function parseArgs(argv) {
   const opts = {
     spell: 'hybrid',
@@ -31,7 +46,7 @@ function parseArgs(argv) {
     else if (a === '--trace' || a === '-t') opts.trace = true;
     else if (a === '--once') opts.once = argv[++i] ?? '';
     else if (a === '--help' || a === '-h') {
-      console.log(
+      sys(
         `Usage: node demo-chat/cli.mjs [--strategy ${AVAILABLE_STRATEGIES.join('|')}] [--storage ${AVAILABLE_STORAGES.join('|')}] [--spell hybrid|world-symspell|naive|off] [--nlu spacy|rvss|brainvss|hmm-rules] [--seed N] [--trace] [--once "<text>"]`,
       );
       process.exit(0);
@@ -165,34 +180,34 @@ function formatThinkingLine(turnRes, spellRes, schemaCheck) {
 }
 
 function printTrace(turnRes) {
-  console.log('--- Trace ---');
+  sys('--- Trace ---');
   const syntaxWires = turnRes.circuit.byTypePrefix('syntax');
-  console.log(`NLU (${syntaxWires.length} syntax wires):`);
+  sys(`NLU (${syntaxWires.length} syntax wires):`);
   for (const w of syntaxWires) {
     const attrs = Object.entries(w.attrs).map(([k, vs]) => `${k}=${vs.join(',')}`).join(' ');
-    console.log(`  @${w.id} ${w.type} ${attrs}`);
+    sys(`  @${w.id} ${w.type} ${attrs}`);
   }
   const steps = turnRes.circuit.byType('plan.step');
-  console.log(`Plan steps: ${steps.map((s) => `${attrFirst(s, 'order')}:${attrFirst(s, 'cap')}[${attrFirst(s, 'status')}]`).join(' -> ') || 'none'}`);
+  sys(`Plan steps: ${steps.map((s) => `${attrFirst(s, 'order')}:${attrFirst(s, 'cap')}[${attrFirst(s, 'status')}]`).join(' -> ') || 'none'}`);
   const rewrites = turnRes.circuit.byType('plan.rewrite');
   if (rewrites.length) {
-    console.log(`Rewrites: ${rewrites.map((r) => `${attrFirst(r, 'reason')} -> +${attrFirst(r, 'new_cap')}`).join('; ')}`);
+    sys(`Rewrites: ${rewrites.map((r) => `${attrFirst(r, 'reason')} -> +${attrFirst(r, 'new_cap')}`).join('; ')}`);
   }
   const ensemble = turnRes.meta?.ensemble;
   if (ensemble) {
-    console.log(`Candidates (${ensemble.members.length}, ${ensemble.membersMs}ms + ${ensemble.scoreMs}ms scoring):`);
+    sys(`Candidates (${ensemble.members.length}, ${ensemble.membersMs}ms + ${ensemble.scoreMs}ms scoring):`);
     for (const candidate of ensemble.members) {
       const mark = candidate.strategy === ensemble.pick?.strategy ? '*' : ' ';
-      console.log(`${mark} [${candidate.strategy}] ${candidate.ms}ms q=${candidate.quality == null ? '—' : Number(candidate.quality).toFixed(2)}`
+      sys(`${mark} [${candidate.strategy}] ${candidate.ms}ms q=${candidate.quality == null ? '—' : Number(candidate.quality).toFixed(2)}`
         + `${candidate.error ? ` error=${candidate.error}` : ''}: ${candidate.text}`);
     }
   }
   const findings = turnRes.circuit.byType('solve.finding');
-  console.log('Findings:');
+  sys('Findings:');
   for (const f of findings) {
-    console.log(`  - [${attrFirst(f, 'kind')}] (${attrFirst(f, 'entity', '-')}) [${attrFirst(f, 'source_shard')}] ${attrFirst(f, 'text')}`);
+    sys(`  - [${attrFirst(f, 'kind')}] (${attrFirst(f, 'entity', '-')}) [${attrFirst(f, 'source_shard')}] ${attrFirst(f, 'text')}`);
   }
-  console.log('-------------');
+  sys('-------------');
 }
 
 const opts = parseArgs(process.argv.slice(2));
@@ -212,7 +227,7 @@ let lastResult = null;
 let lastCleanInput = '';
 
 function promptLabel() {
-  return `You [${synth.strategy}|${synth.storage}]> `;
+  return paint(C.user, `You [${synth.strategy}|${synth.storage}]> `);
 }
 
 const SHORTCUT_STRATEGIES = new Map([
@@ -241,25 +256,25 @@ async function handleLine(rawLine) {
 
     if (cmd === '/quit' || cmd === '/exit') return false;
     if (cmd === '/help') {
-      console.log(formatHelp(spellBridge));
+      sys(formatHelp(spellBridge));
       return true;
     }
 
     if (SHORTCUT_STRATEGIES.has(cmd)) {
       const next = synth.setStrategy(SHORTCUT_STRATEGIES.get(cmd));
-      console.log(`Strategy switched to: ${next} (session memory preserved)`);
+      sys(`Strategy switched to: ${next} (session memory preserved)`);
       return true;
     }
 
     if (cmd === '/strategy' || cmd === '/strategies' || cmd === '/st') {
       if (!args.length) {
-        console.log(`Active strategy: ${synth.strategy} (storage=${synth.storage}, nlu=${synth.nluEngine}, spell=${spellBridge.getStrategy()})\n${formatStrategyList(synth.strategy)}`);
+        sys(`Active strategy: ${synth.strategy} (storage=${synth.storage}, nlu=${synth.nluEngine}, spell=${spellBridge.getStrategy()})\n${formatStrategyList(synth.strategy)}`);
       } else {
         try {
           const next = synth.setStrategy(args[0]);
-          console.log(`Strategy switched to: ${next} (session memory preserved)`);
+          sys(`Strategy switched to: ${next} (session memory preserved)`);
         } catch (err) {
-          console.log(`Error: ${err.message}`);
+          sys(`Error: ${err.message}`);
         }
       }
       return true;
@@ -268,33 +283,33 @@ async function handleLine(rawLine) {
     if (cmd === '/compare' || cmd === '/cmp') {
       const targetText = args.length ? args.join(' ') : lastCleanInput;
       if (!targetText) {
-        console.log('Usage: /compare <text> (sau trimite întâi o replică și apoi scrie /compare)');
+        sys('Usage: /compare <text> (sau trimite întâi o replică și apoi scrie /compare)');
         return true;
       }
       const spellRes = args.length ? await spellBridge.check(targetText) : { changed: false, cleanText: targetText };
       if (spellRes.changed) {
-        for (const line of spellBridge.formatReport(spellRes)) console.log(line);
+        for (const line of spellBridge.formatReport(spellRes)) sys(line);
       }
       const cmp = await synth.compareTurn(spellRes.cleanText, {
         sessionSnapshot: chat.getMemory(),
         compareSeed: currentSeed,
       });
-      console.log(`--- Compare ${AVAILABLE_STRATEGIES.length} strategies on: "${cmp.text}" ---`);
+      sys(`--- Compare ${AVAILABLE_STRATEGIES.length} strategies on: "${cmp.text}" ---`);
       for (const r of cmp.results) {
         const mark = r.strategy === synth.strategy ? '*' : ' ';
-        console.log(`${mark} [${r.strategy}] (${r.ms.toFixed(1)}ms, schema=${r.valid ? 'ok' : 'err'}): ${r.reply}`);
+        sys(`${mark} [${r.strategy}] (${r.ms.toFixed(1)}ms, schema=${r.valid ? 'ok' : 'err'}): ${r.reply}`);
       }
-      console.log('---------------------------------------------');
+      sys('---------------------------------------------');
       return true;
     }
 
     if (cmd === '/storage') {
       if (!args.length) {
-        console.log(`Active storage: ${synth.storage} (${JSON.stringify(synth.storeStats)})`);
+        sys(`Active storage: ${synth.storage} (${JSON.stringify(synth.storeStats)})`);
       } else {
         const nextStorage = args[0].toLowerCase();
         if (!AVAILABLE_STORAGES.includes(nextStorage)) {
-          console.log(`Unknown storage "${nextStorage}". Choose one of: ${AVAILABLE_STORAGES.join(', ')}`);
+          sys(`Unknown storage "${nextStorage}". Choose one of: ${AVAILABLE_STORAGES.join(', ')}`);
           return true;
         }
         const savedMem = chat.getMemory();
@@ -308,20 +323,20 @@ async function handleLine(rawLine) {
           seed: currentSeed,
         });
         chat = synth.createSession({ sessionSeed: currentSeed, initialSession: savedMem });
-        console.log(`Storage switched to: ${synth.storage} (${synth.storeStats.wireCount} wires, ${synth.storeStats.filesSynced ?? synth.storeStats.filesRead} .sop files, open=${(synth.storeStats.syncMs ?? synth.storeStats.parseMs ?? 0).toFixed(1)}ms)`);
+        sys(`Storage switched to: ${synth.storage} (${synth.storeStats.wireCount} wires, ${synth.storeStats.filesSynced ?? synth.storeStats.filesRead} .sop files, open=${(synth.storeStats.syncMs ?? synth.storeStats.parseMs ?? 0).toFixed(1)}ms)`);
       }
       return true;
     }
 
     if (cmd === '/nlu') {
       if (!args.length) {
-        console.log(`Active NLU strategy: ${synth.nluEngine} (available: spacy, rvss, brainvss, hmm-rules)`);
+        sys(`Active NLU strategy: ${synth.nluEngine} (available: spacy, rvss, brainvss, hmm-rules)`);
       } else {
         try {
           const next = await synth.setNluStrategy(args[0]);
-          console.log(`NLU strategy switched to: ${next}`);
+          sys(`NLU strategy switched to: ${next}`);
         } catch (err) {
-          console.log(`Error: ${err.message}`);
+          sys(`Error: ${err.message}`);
         }
       }
       return true;
@@ -329,73 +344,73 @@ async function handleLine(rawLine) {
 
     if (cmd === '/thinking') {
       showThinking = !showThinking;
-      console.log(`Thinking display: ${showThinking ? 'ON' : 'OFF'}`);
+      sys(`Thinking display: ${showThinking ? 'ON' : 'OFF'}`);
       return true;
     }
     if (cmd === '/trace') {
       traceMode = !traceMode;
-      console.log(`Trace mode: ${traceMode ? 'ON' : 'OFF'}`);
+      sys(`Trace mode: ${traceMode ? 'ON' : 'OFF'}`);
       return true;
     }
     if (cmd === '/memory') {
-      console.log(JSON.stringify(chat.getMemory(), null, 2));
+      sys(JSON.stringify(chat.getMemory(), null, 2));
       return true;
     }
     if (cmd === '/facts') {
       const mem = chat.getMemory();
       const ep = mem.episodic || { rules: [], facts: [], derived: [] };
       const qud = mem.qud || { lastResultSet: [], forcedSenses: {} };
-      console.log(`Episodic rules (${ep.rules?.length || 0}):`, (ep.rules || []).map((r) => r.rawText));
-      console.log(`Episodic facts (${ep.facts?.length || 0}):`, (ep.facts || []).map((f) => f.rawText));
-      console.log(`Derived (${ep.derived?.length || 0}):`, (ep.derived || []).map((d) => `${d.subj} ${d.verb} ${d.obj}`));
-      console.log(`QUD state:`, JSON.stringify(qud));
+      sys(`Episodic rules (${ep.rules?.length || 0}):`, (ep.rules || []).map((r) => r.rawText));
+      sys(`Episodic facts (${ep.facts?.length || 0}):`, (ep.facts || []).map((f) => f.rawText));
+      sys(`Derived (${ep.derived?.length || 0}):`, (ep.derived || []).map((d) => `${d.subj} ${d.verb} ${d.obj}`));
+      sys(`QUD state:`, JSON.stringify(qud));
       return true;
     }
     if (cmd === '/forget') {
       chat.session.episodic = { facts: [], rules: [], derived: [], entityOrder: [], lastFocus: null };
       chat.session.qud = { lastResultSet: [], lastPolysemous: null, forcedSenses: {} };
-      console.log('Cleared episodic rules/facts and QUD disambiguation overrides.');
+      sys('Cleared episodic rules/facts and QUD disambiguation overrides.');
       return true;
     }
     if (cmd === '/table') {
-      console.log(synth.dtEngine.exportMarkdownTable());
+      sys(synth.dtEngine.exportMarkdownTable());
       return true;
     }
     if (cmd === '/eval') {
       if (!existsSync(EVAL_LAST_RUN_PATH)) {
-        console.log('Nicio rulare de eval — rulează mai întâi `npm run eval:chat`.');
+        sys('Nicio rulare de eval — rulează mai întâi `npm run eval:chat`.');
         return true;
       }
       let lastRun;
       try {
         lastRun = JSON.parse(readFileSync(EVAL_LAST_RUN_PATH, 'utf8'));
       } catch (err) {
-        console.log(`Nu pot citi eval/last-run.json: ${err.message}`);
+        sys(`Nu pot citi eval/last-run.json: ${err.message}`);
         return true;
       }
-      for (const line of formatEvalReport(lastRun)) console.log(line);
+      for (const line of formatEvalReport(lastRun)) sys(line);
       return true;
     }
     if (cmd === '/circuit') {
       if (!lastResult) {
-        console.log('Nicio tură rulată încă.');
+        sys('Nicio tură rulată încă.');
       } else {
         const schemaCheck = synth.validateCircuit(lastResult.circuit);
-        console.log(`Schema check: ok=${schemaCheck.ok}, violations=${schemaCheck.violations.length}`);
-        if (!schemaCheck.ok) console.log(JSON.stringify(schemaCheck.violations, null, 2));
-        console.log(lastResult.circuit.toSop());
+        sys(`Schema check: ok=${schemaCheck.ok}, violations=${schemaCheck.violations.length}`);
+        if (!schemaCheck.ok) sys(JSON.stringify(schemaCheck.violations, null, 2));
+        sys(lastResult.circuit.toSop());
       }
       return true;
     }
     if (cmd === '/spell') {
       if (!args.length) {
-        console.log(`Active spell strategy: ${spellBridge.getStrategy()} (available: ${spellBridge.availableStrategies().join(', ')})`);
+        sys(`Active spell strategy: ${spellBridge.getStrategy()} (available: ${spellBridge.availableStrategies().join(', ')})`);
       } else {
         try {
           const next = await spellBridge.setStrategy(args[0]);
-          console.log(`Spell strategy switched to: ${next}`);
+          sys(`Spell strategy switched to: ${next}`);
         } catch (err) {
-          console.log(`Error: ${err.message}`);
+          sys(`Error: ${err.message}`);
         }
       }
       return true;
@@ -403,12 +418,12 @@ async function handleLine(rawLine) {
     if (cmd === '/seed') {
       const n = Number(args[0]);
       if (!Number.isFinite(n)) {
-        console.log(`Current seed: ${currentSeed}. Usage: /seed <number>`);
+        sys(`Current seed: ${currentSeed}. Usage: /seed <number>`);
       } else {
         currentSeed = n;
         chat = synth.createSession({ sessionSeed: currentSeed });
         lastResult = null;
-        console.log(`Session reset with seed=${currentSeed}`);
+        sys(`Session reset with seed=${currentSeed}`);
       }
       return true;
     }
@@ -416,10 +431,10 @@ async function handleLine(rawLine) {
       chat = synth.createSession({ sessionSeed: currentSeed });
       lastResult = null;
       lastCleanInput = '';
-      console.log('Session reset.');
+      sys('Session reset.');
       return true;
     }
-    console.log(`Comandă necunoscută: ${cmd}. Scrie /help pentru listă.`);
+    sys(`Comandă necunoscută: ${cmd}. Scrie /help pentru listă.`);
     return true;
   }
 
@@ -431,8 +446,8 @@ async function handleLine(rawLine) {
   lastResult = turnRes;
   const schemaCheck = synth.validateCircuit(turnRes.circuit);
 
-  if (showThinking) console.log(formatThinkingLine(turnRes, spellRes, schemaCheck));
-  console.log(`Bot: ${turnRes.reply}\n`);
+  if (showThinking) console.log(paint(C.think, formatThinkingLine(turnRes, spellRes, schemaCheck)));
+  console.log(paint(C.answer, `Bot: ${turnRes.reply}`) + '\n');
   if (traceMode) printTrace(turnRes);
   return true;
 }
@@ -443,8 +458,8 @@ try {
   } else {
     const isInteractive = Boolean(input.isTTY);
     if (isInteractive) {
-      console.log(`sop-to-action Demo Chat | strategy=${synth.strategy} | storage=${synth.storage} | spell=${spellBridge.getStrategy()} | nlu=${synth.nluEngine} | seed=${currentSeed}`);
-      console.log('Comenzi rapide strategie: /ens /dt /beam /horn /guided | /st [1-6] | /compare [text] | /thinking | /help | /quit\n');
+      sys(`sop-to-action Demo Chat | strategy=${synth.strategy} | storage=${synth.storage} | spell=${spellBridge.getStrategy()} | nlu=${synth.nluEngine} | seed=${currentSeed}`);
+      sys('Comenzi rapide strategie: /ens /dt /beam /horn /guided | /st [1-6] | /compare [text] | /thinking | /help | /quit\n');
     }
     const rl = createInterface({ input, output, terminal: isInteractive });
     if (isInteractive) {
