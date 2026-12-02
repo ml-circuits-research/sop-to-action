@@ -14,7 +14,7 @@ Olivaw is an English-language symbolic chat assistant named after R. Daneel Oliv
 
 ## Architecture & Vision
 
-- [Architecture review, knowledge inventory and measured chat quality](asta_review.md)
+- [Open issues and the checks required to close them](asta_review.md)
 - Architecture & design document: [vision/proposal.md](vision/proposal.md)
 - Live simulated dialogues evaluation (`spacy` + `sop-knowledge-worlds` + `decision-table`): [vision/simulated-dialogues-eval.md](vision/simulated-dialogues-eval.md)
 - Interactive CLI demo (`symbolic-spell` + `soplang-nlu` + `sop-to-action`): [demo-chat/README.md](demo-chat/README.md)
