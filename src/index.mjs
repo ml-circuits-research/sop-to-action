@@ -8,7 +8,7 @@ import { SchemaValidator } from './core/schema-validator.mjs';
 import { attrFirst, attrValues, parseSop } from './core/sop.mjs';
 import { commitWireTurn, materializeSessionInputs } from './core/session-artifacts.mjs';
 import { KnowledgeCatalog } from './knowledge/catalog.mjs';
-import { applyStatePrefIntents, effectivePrefs } from './knowledge/preferences.mjs';
+import { applyStatePrefIntents, effectivePrefs, PreferenceStore } from './knowledge/preferences.mjs';
 import { ensureWorkingSet } from './knowledge/semantic-prefetch.mjs';
 import { VsaIndex } from './vsa/index.mjs';
 import { createNluReader, splitSentencesClean } from './nlu/reader.mjs';
@@ -303,7 +303,7 @@ function createStrategyEngine(strategy, { engineFor = null } = {}) {
 /**
  * Create a sop-to-action Symbolic LLM session/synthesizer.
  * Host-configured `strategy` and `storage` ('memory' | 'sqlite') over 100% pure `.sop` primary files.
- * Supports zero-latency live switching via `setStrategy(nameOrAlias)` without losing session memory.
+ * Supports live switching via `setStrategy(nameOrAlias)` without losing session memory.
  */
 export async function createSynthesizer({
   strategy = DEFAULT_STRATEGY,
@@ -320,27 +320,43 @@ export async function createSynthesizer({
   factContext = undefined,
   vsaIndexPath = process.env.SOP_VSA_INDEX || null,
 } = {}) {
-  const catalog = new KnowledgeCatalog({
-    storage,
-    sqlitePath,
-    knowledgeDir,
-    cultureDir,
-    practicalDir,
-    localWorlds: [
-      KNOWLEDGE_FILE('knowledge/bridges/topics.sop'),
-      KNOWLEDGE_FILE('knowledge/lexicon/cues.sop'),
-      KNOWLEDGE_FILE('knowledge/lexicon/wsd-senses.sop'),
-    ],
-    // The promoted salience appendix (empty until tools/validate-candidates.mjs promotes a wire).
-    extraSalienceFiles: [minedRuleFiles().retrieval],
-  });
-  // Optional semantic index (build/vsa.sqlite from tools/build-vsa-index.py). Absent by default:
-  // the fusion/veto weights and the working-set prefetch stay inert until a host opts in.
-  const vsa = vsaIndexPath ? VsaIndex.open(vsaIndexPath) : null;
-  if (vsa) catalog.attachVsaIndex(vsa);
-  if (externalSop) catalog.loadExternalSopText(externalSop, 'external:init');
-
   let currentStrategy = resolveStrategyName(strategy);
+  let resources;
+  let preferences;
+  let closing;
+  // CLI presentation can read global preferences without opening the legacy store.
+  const getPrefs = () => preferences ??= new PreferenceStore({ dir: process.env.SOP_PREFS_DIR || undefined });
+  const getCatalog = () => {
+    if (resources) return resources.catalog;
+    if (closing) throw new Error('Synthesizer is closed');
+    const catalog = new KnowledgeCatalog({
+      storage, sqlitePath, knowledgeDir, cultureDir, practicalDir,
+      preferenceStore: preferences,
+      localWorlds: [
+        KNOWLEDGE_FILE('knowledge/bridges/topics.sop'),
+        KNOWLEDGE_FILE('knowledge/lexicon/cues.sop'),
+        KNOWLEDGE_FILE('knowledge/lexicon/wsd-senses.sop'),
+      ],
+      extraSalienceFiles: [minedRuleFiles().retrieval],
+    });
+    let vsa;
+    try {
+      // Semantic fusion and prefetch only belong to the historical catalog path.
+      vsa = vsaIndexPath ? VsaIndex.open(vsaIndexPath) : null;
+      if (vsa) catalog.attachVsaIndex(vsa);
+      if (externalSop) catalog.loadExternalSopText(externalSop, 'external:init');
+    } catch (error) {
+      try { catalog.close(); } finally { vsa?.close(); }
+      throw error;
+    }
+    resources = { catalog, vsa };
+    preferences = catalog.prefs;
+    return catalog;
+  };
+  const closeLegacyResources = () => {
+    try { resources?.catalog.close(); } finally { resources?.vsa?.close(); }
+  };
+  if (currentStrategy !== DEFAULT_STRATEGY) getCatalog();
   const engineCache = new Map();
   const getOrBuildEngine = (name) => {
     if (!engineCache.has(name)) engineCache.set(name, createStrategyEngine(name, { engineFor: getOrBuildEngine }));
@@ -386,7 +402,13 @@ export async function createSynthesizer({
   const schemaValidator = new SchemaValidator(schemaFiles);
 
   const ownReader = !nluReader;
-  let reader = nluReader || await createNluReader({ strategy: nluStrategy });
+  let reader;
+  try {
+    reader = nluReader || await createNluReader({ strategy: nluStrategy });
+  } catch (error) {
+    closeLegacyResources();
+    throw error;
+  }
 
   // How many capability expansions one turn may spend on the shared circuit. The goal's own
   // `refine_budget` (default 8, schemas/w.s2a.blackboard.schema.sop) decrements per expansion and
@@ -437,7 +459,7 @@ export async function createSynthesizer({
   async function isPreferenceSentence(sentence) {
     if (!sentence.sop) return false;
     const probe = Circuit.fromSop(sentence.sop);
-    const ctx = { text: sentence.text, catalog, session: {}, intentPatterns: getLegacyRuntime().intentPatterns };
+    const ctx = { text: sentence.text, catalog: getCatalog(), session: {}, intentPatterns: getLegacyRuntime().intentPatterns };
     await getLegacyRuntime().rewriters['lex.bind']({ circuit: probe, ctx, wave: 0, args: {} });
     await getLegacyRuntime().rewriters['interpret.intent']({ circuit: probe, ctx, wave: 0, args: {} });
     const intents = probe.byType('turn.intent');
@@ -497,6 +519,7 @@ export async function createSynthesizer({
           ms: performance.now() - t0,
         };
       }
+      const catalog = getCatalog();
       const { rewriters, realizer, intentPatterns, discoursePolicy } = getLegacyRuntime();
       const activeEngine = getOrBuildEngine(activeName);
 
@@ -616,6 +639,7 @@ export async function createSynthesizer({
 
   /** Compare the six reference engines without mutating the live session. */
   async function compareTurn(text, { sessionSnapshot = null, compareSeed = seed } = {}) {
+    const catalog = getCatalog();
     const { rewriters, realizer, intentPatterns, discoursePolicy } = getLegacyRuntime();
     const { nlu: nluRes, discourse } = await readTurn(text);
     const out = [];
@@ -667,12 +691,13 @@ export async function createSynthesizer({
     getStrategy: () => currentStrategy,
     setStrategy(nameOrAlias) {
       const next = resolveStrategyName(nameOrAlias);
+      if (next !== DEFAULT_STRATEGY) getCatalog();
       currentStrategy = next;
       return next;
     },
     availableStrategies: () => [...AVAILABLE_STRATEGIES],
     storage,
-    storeStats: catalog.storeStats,
+    get storeStats() { return getCatalog().storeStats; },
     get nluEngine() { return reader.name; },
     async setNluStrategy(nextNlu) {
       if (!ownReader) throw new Error('Cannot switch shared NLU reader');
@@ -681,18 +706,19 @@ export async function createSynthesizer({
       reader = fresh;
       return reader.name;
     },
-    catalog,
-    prefs: catalog.prefs,
+    get catalog() { return getCatalog(); },
+    get prefs() { return getPrefs(); },
     get dtEngine() { return getOrBuildEngine('decision-table'); },
     schemaValidator,
     createSession,
     compareTurn,
     validateCircuit: (circuit) => schemaValidator.validate(circuit, { strictUnknownTypes: true }),
     validateReplySyntax: (replyText) => reader.parse(replyText),
-    async close() {
-      catalog.close();
-      if (vsa) vsa.close();
-      if (ownReader) await reader.close();
+    close() {
+      closing ??= (async () => {
+        try { closeLegacyResources(); } finally { if (ownReader) await reader.close(); }
+      })();
+      return closing;
     },
   };
 }

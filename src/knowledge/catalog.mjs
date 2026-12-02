@@ -346,6 +346,7 @@ export class KnowledgeCatalog {
     cultureDir = process.env.SOP_CULTURE_DIR || DEFAULT_CULTURE_DIR,
     practicalDir = process.env.SOP_PRACTICAL_DIR || DEFAULT_PRACTICAL_DIR,
     prefsDir = process.env.SOP_PREFS_DIR || DEFAULT_PREFS_DIR,
+    preferenceStore = null,
     domainsRoot = process.env.SOP_DOMAINS_ROOT || DEFAULT_DOMAINS_ROOT,
     localWorlds = [],
     salienceFile = DEFAULT_SALIENCE_FILE,
@@ -394,7 +395,7 @@ export class KnowledgeCatalog {
     // Optional semantic index (src/vsa/index.mjs). Absent => every fusion path is a no-op and
     // retrieval behaves exactly as it did before M3.
     this.vsa = null;
-    this.prefs = new PreferenceStore({ dir: prefsDir });
+    this.prefs = preferenceStore ?? new PreferenceStore({ dir: prefsDir });
     this.agentPrefs = this.prefs.all();
     this.salience = SaliencePolicy.load({ filePath: salienceFile, extraFiles: extraSalienceFiles });
     this.customBridges = [];

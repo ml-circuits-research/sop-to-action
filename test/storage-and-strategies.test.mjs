@@ -15,6 +15,30 @@ import { SQLiteStore } from '../src/storage/sqlite-store.mjs';
 
 const p = (rel) => fileURLToPath(new URL(`../${rel}`, import.meta.url));
 
+test('public wire turns bypass an unusable legacy SQLite path until callers request the catalog', async () => {
+  const options = { storage: 'sqlite', sqlitePath: p('knowledge') };
+  const databaseError = { code: 'ERR_SQLITE_ERROR' };
+  for (const nluStrategy of ['hmm-rules', 'spacy']) {
+    const synth = await createSynthesizer({ ...options, nluStrategy });
+    try {
+      assert.equal(synth.prefs.get('pref.bot_name', 'Bot').length > 0, true);
+      const chat = synth.createSession();
+      const turn = await chat.turn('What is Petra?');
+      assert.equal(turn.meta.status, 'answered');
+      assert.equal(attrFirst(turn.circuit.byType('fact.result')[0], 'original'), 'k.cul.petra');
+
+      assert.throws(() => synth.catalog, databaseError);
+      assert.throws(() => synth.setStrategy('legacy'), databaseError);
+      assert.equal(synth.strategy, 'wire');
+      await assert.rejects(chat.turn('What is Petra?', { strategyOverride: 'legacy' }), databaseError);
+      assert.equal((await chat.turn('What is Petra?')).reply, turn.reply);
+    } finally {
+      await synth.close();
+    }
+  }
+  await assert.rejects(createSynthesizer({ ...options, strategy: 'legacy' }), databaseError);
+});
+
 test('Pure .sop KnowledgeCatalog has zero .json vocab and MemoryStore matches SQLiteStore identically', () => {
   const tmp = mkdtempSync(join(tmpdir(), 's2a-sqlite-'));
   const sqlitePath = join(tmp, 'store.sqlite');
