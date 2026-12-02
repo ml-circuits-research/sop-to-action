@@ -139,7 +139,7 @@ function preferenceCueIndex(cues, patterns, text) {
   const index = (surface) => {
     let offset = 0;
     const hits = [];
-    for (const [segment, clause] of surface.split(/[.!?;\n]/u).entries()) {
+    for (const [segment, clause] of surface.split(/[.!?;\n]|,\s*but\b/iu).entries()) {
       const normalized = ` ${tokenizePlain(clause).join(' ')} `;
       for (const cue of cues) {
         if (!cue.token) continue;

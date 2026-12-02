@@ -205,6 +205,7 @@ test('format declarations resolve by scope and speech order while preserving oth
   for (const [value, token] of [
     ['one_word', 'in one word'], ['number_only', 'just the number'], ['answer_normal', 'answer normally'],
     ['pref_from_now', 'from now on'], ['pref_this_turn', 'for this question'],
+    ['pref_this_turn', 'just this once'],
   ]) addCue(circuit, { value, token });
   runIntentOp(circuit, {
     session,
@@ -224,6 +225,17 @@ test('format declarations resolve by scope and speech order while preserving oth
   assert.equal(effectivePrefs(null, session, circuit).get('pref.answer_format'), 'normal');
   applyStatePrefIntents(session, circuit);
   assert.deepEqual(session.prefs, { 'pref.answer_format': 'normal', 'pref.followups': 'false' });
+
+  runIntentOp(circuit, {
+    session,
+    text: 'From now on, answer in one word, but just this once answer normally: Can penguins fly?',
+  });
+  opPlanResolveConstraints({ circuit, ctx: { session }, wave: 0 });
+  const contrasted = effectivePrefs(null, session, circuit);
+  assert.equal(contrasted.get('pref.answer_format'), 'normal');
+  assert.equal(contrasted.constraint('pref.answer_format').sourceLayer, 'request');
+  applyStatePrefIntents(session, circuit);
+  assert.deepEqual(session.prefs, { 'pref.answer_format': 'one_word', 'pref.followups': 'false' });
 });
 
 test('a temporary brevity instruction uses the request layer and expires', () => {
@@ -236,6 +248,23 @@ test('a temporary brevity instruction uses the request layer and expires', () =>
   assert.equal(effectivePrefs(null, session, circuit).getNumber('max_sentences'), 2);
   assert.deepEqual(applyStatePrefIntents(session, circuit), []);
   assert.equal(effectivePrefs(null, session).getNumber('max_sentences'), 6);
+});
+
+test('explicitly allowing follow-ups replaces an earlier opt-out and retains other keys', () => {
+  const session = { prefs: { 'pref.followups': 'false', max_sentences: '2' } };
+  const circuit = new Circuit();
+  addCue(circuit, { value: 'pref_allow_followups', token: 'follow-up questions are welcome' });
+  addCue(circuit, { value: 'pref_this_turn', token: 'for this reply' });
+
+  runIntentOp(circuit, { text: 'For this reply, follow-up questions are welcome.', session });
+  opPlanResolveConstraints({ circuit, ctx: { session }, wave: 0 });
+  assert.equal(effectivePrefs(null, session, circuit).getBool('pref.followups'), true);
+  assert.deepEqual(applyStatePrefIntents(session, circuit), []);
+  assert.equal(effectivePrefs(null, session).getBool('pref.followups'), false);
+
+  runIntentOp(circuit, { text: 'Follow-up questions are welcome.', session });
+  assert.deepEqual(applyStatePrefIntents(session, circuit), ['pref.followups']);
+  assert.deepEqual(session.prefs, { 'pref.followups': 'true', max_sentences: '2' });
 });
 
 test('quoted phrases, explicit text payloads and broad final-answer cues do not set formats', () => {

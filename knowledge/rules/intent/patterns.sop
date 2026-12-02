@@ -56,6 +56,8 @@
 @ip.pref_detail_turn intent.pattern name=pref_detail_turn kind=state_pref when.cue=pref_detail arg.pref=max_sentences arg.val=6 arg.scope=turn priority=85 when.local_cue=pref_this_turn
 @ip.pref_no_followups intent.pattern name=pref_no_followups kind=state_pref when.cue=pref_no_followups arg.pref=pref.followups arg.val=false arg.scope=session not.local_cue=pref_this_turn priority=80
 @ip.pref_no_followups_turn intent.pattern name=pref_no_followups_turn kind=state_pref when.cue=pref_no_followups arg.pref=pref.followups arg.val=false arg.scope=turn priority=85 when.local_cue=pref_this_turn
+@ip.pref_allow_followups intent.pattern name=pref_allow_followups kind=state_pref when.cue=pref_allow_followups arg.pref=pref.followups arg.val=true arg.scope=session not.local_cue=pref_this_turn priority=80
+@ip.pref_allow_followups_turn intent.pattern name=pref_allow_followups_turn kind=state_pref when.cue=pref_allow_followups arg.pref=pref.followups arg.val=true arg.scope=turn priority=85 when.local_cue=pref_this_turn
 
 # Answer-format instructions default to this turn. A standing marker scopes the same key to the session.
 @ip.one_word_standing intent.pattern name=one_word_standing kind=state_pref when.cue=one_word arg.pref=pref.answer_format arg.val=one_word arg.scope=session priority=98 when.local_cue=pref_from_now not.local_cue=pref_this_turn
