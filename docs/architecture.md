@@ -188,6 +188,8 @@ The installed method covers a narrow same-turn English grammar. It cannot establ
 
 ## Resolve a reference before planning
 
+The stage guide traces one complete argument into a tool result and the following turn. [Semantic evidence and planning](semantic-stage.md)
+
 The first interpreter, `syntax_to_semantics`, reads the original syntactic circuit, attested word positions and discourse context. It publishes mentions and possible antecedents. The existing `syntax_to_plan` interpreter then reads both the original syntax and any semantic evidence. Tasks with no reference can continue with an empty semantic output. A planner must still prove the requested operation, its arguments and any additional obligations before it calls a tool.
 
 The reader schema leaves pronoun resolution to downstream interpreters. Its validator assigns lexical slots to occurrences of words. The adapter preserves those placements as `turn.lexical_span` wires with source references, word ordinals and original UTF-16 offsets. “The box” can occur twice with different positions. Wire IDs and execution order do not provide those positions. The current bridge obtains spans only for a fully validated original directive of at most 16,000 UTF-16 units and 512 tokenizer words. A mismatch with the original wording leaves positional evidence unavailable.
