@@ -76,6 +76,10 @@ Track three families independently. The table specifies the denominator so a low
 
 The fast regression set contains known bugs and their controls. WildChat provides rotating 1% or 10% samples of short real user conversations. WildBench provides independent English prompts and terminal-turn criteria. Forced replay can refer to an earlier original assistant answer Olivaw never gave. Report those cases as context-dependent. Independently track answer validation coverage, the pass rate among scored requirements and the number of turns with no measurable requirement. Keep these corpora out of retrieval and runtime policy. Use paired seeds for comparisons and an unseen seed to assess transfer. [Sampling and limitations](../../eval/external/README.md) · [WildChat baseline](../../eval/external/wildchat-1m.last-run.md) · [WildBench baseline](../../eval/external/wildbench-100.last-run.md)
 
+## Current evidence
+
+The [follow-up implementation report](circuit-execution-generality.md) records the ordered-plan compiler, declarative reply publication, pinned source expansion and independent coverage controls.
+
 ## Technology choice
 
 Use the existing SOP parser, serializer and schema validator as the boundary. A small in-process Node.js reference executor is the initial choice. It fits the existing tool adapters, can expose real patches in the CLI, and keeps deterministic tests and debugging local. Use SQLite for indexed observations, catalogs or persistence where needed. Query results that influence execution re-enter the circuit as attributable data.
