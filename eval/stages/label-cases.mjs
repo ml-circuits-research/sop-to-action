@@ -1,3 +1,5 @@
+import { qualifiedReading } from './description-cases.mjs';
+
 const wire = (...lines) => lines.flat().join('\n');
 const quote = JSON.stringify;
 const labelCases = [];
@@ -45,11 +47,14 @@ example('syntax_to_plan', 'article-label-grounding', 'definition-wrapper-cannot-
     '@wrapper syntax.nominal head="definition" dependent="a"', '@target syntax.nominal dependent="water" head="cycle"',
     '@subject syntax.relation marker="of" from=$wrapper to=$target'),
   definition('water cycle'));
+const qualifiedText = 'Describe the origin of tides.';
+const qualifiedSyntax = wire('@question syntax.clause form=imperative verb="Describe" complement=$target',
+  '@target syntax.nominal dependent="the" head="origin"', '@qualifier syntax.nominal head="tides"',
+  '@qualification syntax.relation marker="of" from=$target to=$qualifier');
 example('syntax_to_plan', 'article-label-grounding', 'qualified-description-keeps-complete-label',
-  wire(turn('Describe the origin of tides.'), '@question syntax.clause form=imperative verb="Describe" complement=$target',
-    '@target syntax.nominal dependent="the" head="origin"', '@qualifier syntax.nominal head="tides"',
-    '@qualification syntax.relation marker="of" from=$target to=$qualifier'),
-  goalFor('the origin of tides'));
+  wire(turn(qualifiedText), qualifiedReading(qualifiedText, qualifiedSyntax, { label: 'the origin of tides',
+    governor: 'question', role: 'complement', nominals: ['target', 'qualifier'], relations: ['qualification'] })),
+  goalFor('the origin of tides') + ' topic_phrase=$fixture.topic');
 
 for (const [article, head, form] of [['a', 'moon', 'interrogative'], ['an', 'atom', 'imperative']]) {
   const text = (form === 'interrogative' ? 'What is ' : 'Describe ') + article + ' ' + head;

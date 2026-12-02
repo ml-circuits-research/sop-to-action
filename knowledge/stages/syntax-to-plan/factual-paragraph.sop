@@ -1,0 +1,65 @@
+# The governed object must denote exactly one plain paragraph. A sole topic
+# edge may attach to the object or the directive. The latter does not claim
+# that an ambiguous edge has been resolved globally.
+@paragraph.scope graph.rule stage=2
+  when="ground.request_ports source=?clause object=?object operation=factual_paragraph all.participant=?participants count.relation=0"
+  when="syntax.nominal id=?object fold.head=paragraph count.dependent=1 inside.fold.dependent=\"a one\""
+  when="syntax.relation id=?edge to=?target different.to=?object outside.to=?participants count.marker=1 inside.fold.marker=\"about on of\" count.negation=0"
+  when="syntax.nominal id=?target"
+  unless="syntax.relation id=?edge different.from=?clause different.from=?object"
+  unless="syntax.relation to=?clause"
+  unless="syntax.clause different.id=?clause"
+  unless="syntax.coordination"
+  unless="turn.passage"
+  emit="ground.paragraph_scope ref.source=?clause ref.object=?object ref.target=?target ref.edge=?edge refs.participant=?participants"
+
+@paragraph.explicit_subject graph.rule stage=2
+  when="ground.paragraph_scope id=?scope target=?target edge=?edge"
+  when="turn.input id=?turn"
+  when="sem.nominal_phrase id=?phrase turn=?turn root=?target governor=?edge role=relation_target text=?text all.nominal=?nominals all.relation=?relations"
+  emit="ground.paragraph_subject ref.scope=?scope ref.phrase=?phrase string.text=?text refs.nominal=?nominals refs.relation=?relations"
+
+@paragraph.tentative_subject graph.rule stage=2
+  when="ground.paragraph_scope id=?scope source=?clause target=?target edge=?edge"
+  when="syntax.relation id=?edge from=?clause attachment=ambiguous"
+  when="turn.input id=?turn"
+  when="sem.tentative_nominal_phrase id=?phrase turn=?turn root=?target governor=?edge role=relation_target text=?text all.nominal=?nominals all.relation=?relations"
+  emit="ground.paragraph_subject ref.scope=?scope ref.phrase=?phrase string.text=?text refs.nominal=?nominals refs.relation=?relations"
+
+# Account for every syntax wire. A location candidate stays pending until
+# its entire instance-of evidence is verified.
+@paragraph.closed graph.rule stage=3
+  when="ground.paragraph_scope id=?scope source=?clause object=?object target=?target edge=?edge all.participant=?participants"
+  when="ground.paragraph_subject id=?subject scope=?scope phrase=?phrase text=?text all.nominal=?nominals all.relation=?relations"
+  unless="ground.paragraph_subject scope=?scope different.id=?subject"
+  unless="ground.paragraph_scope different.id=?scope"
+  unless="syntax.nominal different.id=?object outside.id=?participants outside.id=?nominals"
+  unless="syntax.relation different.id=?edge outside.id=?relations"
+  when="graph.value_class id=paragraph.topic_markers all.member=?markers"
+  unless="syntax.relation inside.id=?relations outside.fold.marker=?markers"
+  unless="ground.paragraph_subject id=?subject matches.text=\"[;,!?]|\\\\b(and|or|nor|versus|not|never|without|except|each|every|either|both|with|include|including|using|exactly|my|your|our|mine|ours|yours|this|that|these|those|them|it|you|me|here|there)\\\\b\""
+  emit="ground.closed_paragraph ref.subject=?subject"
+
+@paragraph.place_demand graph.rule stage=3
+  when="ground.closed_paragraph subject=?subject"
+  when="ground.paragraph_subject id=?subject phrase=?phrase all.relation=?relations"
+  when="syntax.relation id=?place inside.id=?relations fold.marker=in"
+  unless="syntax.relation inside.id=?relations different.id=?place fold.marker=in"
+  emit="ground.place_demand ref.phrase=?phrase"
+
+@paragraph.plan graph.rule stage=3
+  when="ground.closed_paragraph subject=?subject"
+  when="ground.paragraph_subject id=?subject scope=?scope phrase=?phrase text=?text all.relation=?relations"
+  when="ground.paragraph_scope id=?scope source=?clause object=?object target=?target"
+  unless="syntax.relation inside.id=?relations fold.marker=in"
+  emit="plan.artifact_goal as=?goal ref.source=?clause ref.object=?object artifact=paragraph"
+  emit="plan.description_subject ref.goal=?goal ref.source=?target ref.phrase=?phrase string.label=?text"
+  emit="plan.output_bound ref.goal=?goal ref.source=?object unit=paragraph min=1 max=1"
+
+# An initial determiner can license the same exact-before-alternative lookup
+# used for bounded descriptions. The qualifier stays inside either title.
+@paragraph.determiner_title graph.rule stage=4
+  when="plan.artifact_goal id=?goal artifact=paragraph"
+  when="plan.description_subject goal=?goal source=?subject capture.label=\"^(?<article>the) (?<alternative>.+)$\""
+  when="syntax.nominal id=?subject first.dependent=?article"
+  emit="plan.label_alternative ref.goal=?goal ref.nominal=?subject string.article=the string.label=?alternative"

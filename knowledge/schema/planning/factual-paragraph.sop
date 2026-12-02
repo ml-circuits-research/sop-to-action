@@ -1,0 +1,16 @@
+@ground.paragraph_scope core.type of=ground.paragraph_scope closed=true
+@ground.paragraph_scope.source core.slot of=ground.paragraph_scope key=source kind=ref type=syntax.clause required=true
+@ground.paragraph_scope.object core.slot of=ground.paragraph_scope key=object kind=ref type=syntax.nominal required=true
+@ground.paragraph_scope.target core.slot of=ground.paragraph_scope key=target kind=ref type=syntax.nominal required=true
+@ground.paragraph_scope.edge core.slot of=ground.paragraph_scope key=edge kind=ref type=syntax.relation required=true
+@ground.paragraph_scope.participant core.slot of=ground.paragraph_scope key=participant kind=ref type=syntax.nominal many=true
+
+@ground.paragraph_subject core.type of=ground.paragraph_subject closed=true
+@ground.paragraph_subject.scope core.slot of=ground.paragraph_subject key=scope kind=ref type=ground.paragraph_scope required=true
+@ground.paragraph_subject.phrase core.slot of=ground.paragraph_subject key=phrase kind=ref type=sem.nominal_phrase type=sem.tentative_nominal_phrase required=true
+@ground.paragraph_subject.text core.slot of=ground.paragraph_subject key=text kind=string required=true
+@ground.paragraph_subject.nominal core.slot of=ground.paragraph_subject key=nominal kind=ref type=syntax.nominal many=true required=true
+@ground.paragraph_subject.relation core.slot of=ground.paragraph_subject key=relation kind=ref type=syntax.relation many=true
+
+@ground.closed_paragraph core.type of=ground.closed_paragraph closed=true
+@ground.closed_paragraph.subject core.slot of=ground.closed_paragraph key=subject kind=ref type=ground.paragraph_subject required=true

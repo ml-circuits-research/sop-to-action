@@ -58,7 +58,7 @@ The session export rules join the public reply to its producer in the completed 
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
-| `kind` | 1 | enum | Story, description, definition, summary, edited text, email, letter, note, message, announcement or post. |
+| `kind` | 1 | enum | Story, description, paragraph, definition, summary, edited text, email, letter, note, message, announcement or post. |
 | `text` | 1 | string | Exact reply delivered to the user. |
 | `turn` | 1 | positive integer | Producing turn number in this session. |
 | `reply_id` | 1 | string | Address of the producing public reply. |
@@ -209,6 +209,24 @@ An exactly aligned nominal constituent and the evidence for its lexical span. A 
 | `start` | 1 | integer | Inclusive UTF-16 offset. |
 | `end` | 1 | integer | Exclusive UTF-16 offset. |
 | `text` | 1 | string | Exact substring at those offsets. |
+
+### `sem.tentative_nominal_phrase`
+
+Extends `sem.nominal_phrase` with the same fields. Its one incoming relation carries an ambiguous attachment. The body, its exact span and its inner qualifiers are verified. A consuming frame must establish that the recorded relation and role belong to its request before using the body.
+
+| Attribute | Cardinality | Type or values | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | turn.input | Original source turn. |
+| `root` | 1 | syntax.nominal | Head nominal of the verified body. |
+| `governor` | 1 | syntax.relation | Sole incoming relation with an unresolved attachment. |
+| `role` | 1 | relation_target | Candidate role of the body on the incoming relation. |
+| `policy` | 1 | sem.nominal_phrase_policy | Policy used to verify the body. |
+| `nominal` | 1+ | syntax.nominal | Root followed by its owned descendants. |
+| `relation` | 0+ | syntax.relation | Verified inner qualifiers. |
+| `span` | 1+ | turn.lexical_span | Aligned words in source order. |
+| `start` | 1 | integer | Inclusive UTF-16 offset. |
+| `end` | 1 | integer | Exclusive UTF-16 offset. |
+| `text` | 1 | string | Exact source substring. |
 
 ### `sem.terminal_constituent_query`
 
@@ -378,6 +396,7 @@ Binds argument positions before the selected frame checks any required object he
 | --- | --- | --- | --- |
 | `source` | 1 | ref to `syntax.clause` | Standalone clause owning the request. |
 | `frame` | 1 | `object`, `about`, `recipient_about` | Applicable frame after scope and ambiguity checks. |
+| `listener` | 0–1 | ref to `syntax.nominal` | Licensed addressee of a modal directive. |
 
 ### `ground.description_wrapper`
 
@@ -418,6 +437,20 @@ A configurable style policy translates `brief` and `short` on a description wrap
 | `relation` | 0+ | refs to `syntax.relation` | Attachments already explained by the frame. |
 | `predicate` | 1 | atom | Requested lookup relation. |
 | `wrapper` | 0–1 | ref to `syntax.nominal` | Object naming the requested informational artifact. |
+| `governor` | 1 | ref to `syntax.clause` or `syntax.relation` | Argument owner established by the request frame. |
+| `role` | 1 | complement, relation_target | Grammatical position of the lookup topic. |
+
+### `ground.description_phrase`
+
+Candidate qualified topic whose turn, root, governor and role match the grounded request.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `target` | 1 | ref to `ground.description_target` | Request that licenses the topic role. |
+| `phrase` | 1 | ref to `sem.nominal_phrase` or `sem.tentative_nominal_phrase` | Aligned constituent that supplies the full label. |
+| `nominal` | 1+ | refs to `syntax.nominal` | Root topic and its descendants in source order. |
+| `relation` | 1+ | refs to `syntax.relation` | Owned inner qualifier edges verified by the assembler. |
+| `text` | 1 | string | Exact topic substring. |
 
 ### `ground.description_label`
 
@@ -427,6 +460,19 @@ A label assembled after accounting for the nominals and relations in the request
 | --- | --- | --- | --- |
 | `target` | 1 | ref to `ground.description_target` | Grounded request, referent and requested lookup predicate. |
 | `text` | 1 | string | Label assembled in source order. |
+| `phrase` | 0–1 | ref to `sem.nominal_phrase` or `sem.tentative_nominal_phrase` | Qualified source constituent after policy and scope checks. |
+| `place_edge` | 0+ | refs to `syntax.relation` | Retained `in` edges that require geographic proof before lookup. |
+
+### `ground.description_place_request`
+
+Complete description candidate forwarded to refinement with one unresolved geographic qualifier.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `source` | 1 | ref to `syntax.clause` | Owning request. |
+| `phrase` | 1 | ref to `sem.nominal_phrase` or `sem.tentative_nominal_phrase` | Exact topic including its geographic candidate. |
+| `edge` | 1 | ref to `syntax.relation` | Owned `in` qualifier requiring independent geographic evidence. |
+| `label` | 1 | string | Full source label retained for lookup after verification. |
 
 ### `sem.definition_question_policy`
 
@@ -464,6 +510,18 @@ Internal witness used by the definition rules in `syntax_to_plan`.
 | `article` | 1 | `a`, `an`, `the` | Determines which alternate lookup has appropriate semantics. |
 | `label` | 1 | string | Conservatively recovered, article-free target spelling. |
 
+### `plan.lexical_alternative`
+
+A dictionary lookup may consider an attested form of the requested noun. The original goal, spelling and constituency remain available for verification.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `goal` | 1 | `plan.goal` | Original lexical definition request. |
+| `phrase` | 1 | `sem.nominal_phrase` | Complete bare term supplied by the user. |
+| `path` | 1 | `ground.path_result` | Result of the declared lexical graph query. |
+| `edge` | 1 | `kb.edge` | Attributed noun-form relation from the exact source form to the candidate lemma. |
+| `label` | 1 | string | Candidate dictionary headword. |
+
 ### `plan.label_choice`
 
 | Attribute | Cardinality | Type | Meaning |
@@ -482,6 +540,8 @@ Grounded request for a relation and label, attributed to the originating clause.
 | `relation` | 1 | atom | Requested lookup relation. |
 | `label` | 1 | string | Label formed from the nominal or its exact source constituent. |
 | `definition` | 0–1 | ref to `sem.definition_question` | Evidence linking a lexical-definition question to its governed term. |
+| `topic_phrase` | 0–1 | ref to `sem.nominal_phrase` or `sem.tentative_nominal_phrase` | Aligned source of the complete qualified lookup topic. |
+| `topic_place` | 0–1 | ref to `ground.place_qualified` | Geographic proof for the exact `in` qualifier of that topic. |
 | `property_source` | 0–1 | ref to `syntax.relation`, `session.focus` or `sem.reference` | Current relation, inherited property or resolved owner of the requested property. |
 | `property_nominal` | 0–1 | ref to `syntax.nominal` | Current property noun used with a resolved owner. |
 | `context` | 0–1 | ref to `session.focus` | Previous frame that supplied the missing relation. |
@@ -498,18 +558,6 @@ A reusable method declaration. An explicit categorical criterion requires a uniq
 | `limit` | 1 | integer 1–99 | Maximum retained lookup evidence records. |
 | `relation` | 0–1 | atom | Relation scope for method eligibility. Omit for the fallback tier. |
 | `predicate` | 0–1 | string | Full IRI of the outgoing graph predicate. |
-### `plan.lexical_alternative`
-
-A dictionary lookup may consider an attested form of the requested noun. The original goal, spelling and constituency remain available for verification.
-
-| Attribute | Cardinality | Type | Meaning |
-| --- | --- | --- | --- |
-| `goal` | 1 | `plan.goal` | Original lexical definition request. |
-| `phrase` | 1 | `sem.nominal_phrase` | Complete bare term supplied by the user. |
-| `path` | 1 | `ground.path_result` | Result of the declared lexical graph query. |
-| `edge` | 1 | `kb.edge` | Attributed noun-form relation from the exact source form to the candidate lemma. |
-| `label` | 1 | string | Candidate dictionary headword. |
-
 | `subject_namespace` | 0–1 | string | Namespace in which the graph subject must resolve uniquely. |
 
 ### `plan.method_candidate`
@@ -582,7 +630,7 @@ A bound operation ready to lower into a typed invocation. Method and goal refere
 
 ## Named article summaries
 
-A bounded extract from the opening paragraph, attributed to a source record. An edition profile identifies whether the record contains article text or only the opening paragraph. A source-qualified miss can use an explicitly declared alternate edition.
+A bounded opening excerpt, attributed to a source record. An edition profile identifies whether the record contains article text or an opening extract derived from the first nonempty physical line. A source-qualified miss can use an explicitly declared alternate edition.
 
 ### `ground.article_edition`
 
@@ -641,7 +689,7 @@ A bounded extract from the opening paragraph, attributed to a source record. An 
 | `relation` | 1 | atom | Required text relation. |
 | `url_prefix` | 1 | string | Required article URL prefix. |
 | `name` | 1 | string | Edition attribution. |
-| `coverage` | 1 | enum | Article text or opening paragraph. |
+| `coverage` | 1 | enum | Article text or opening extract. |
 
 ### `plan.article_edition`
 
@@ -1622,13 +1670,62 @@ A syntactically owned quantity before numeral resolution. A compound uses the ar
 | `nominal` | 0–1 | ref to `syntax.nominal` | Measure nominal consumed by that constraint. |
 | `relation` | 0–1 | ref to `syntax.relation` | Consumed measure relation. |
 
+### `ground.paragraph_scope`
+
+The closed request frame for one factual paragraph.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `source` | 1 | ref to `syntax.clause` | Governing directive. |
+| `object` | 1 | ref to `syntax.nominal` | Plain singular paragraph object. |
+| `target` | 1 | ref to `syntax.nominal` | Root of the requested topic. |
+| `edge` | 1 | ref to `syntax.relation` | Topic attachment within this request frame. |
+| `participant` | 0+ | ref to `syntax.nominal` | Already accounted for request participants. |
+
+### `ground.paragraph_subject`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `scope` | 1 | ref to `ground.paragraph_scope` | Frame whose topic is under verification. |
+| `phrase` | 1 | ref to `sem.nominal_phrase` or `sem.tentative_nominal_phrase` | Grounded body and ownership evidence. |
+| `text` | 1 | string | Original topic text. |
+| `nominal` | 1+ | ref to `syntax.nominal` | Nominals accounted for by the topic. |
+| `relation` | 0+ | ref to `syntax.relation` | Qualifying relations accounted for by the topic. |
+
+### `ground.closed_paragraph`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `subject` | 1 | ref to `ground.paragraph_subject` | Topic for which the whole request syntax is accounted for. A place qualifier can still await graph evidence. |
+
+### `ground.place_demand`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `phrase` | 1 | ref to `sem.nominal_phrase` or `sem.tentative_nominal_phrase` | Topic from an eligible request that needs a geographic role check. |
+
+### `ground.place_scope`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `phrase` | 1 | ref to `sem.nominal_phrase` or `sem.tentative_nominal_phrase` | Full topic whose qualifier is being checked. |
+| `edge` | 1 | ref to `syntax.relation` | Unique, explicitly owned location-candidate edge. |
+| `argument` | 1 | ref to `sem.nominal_phrase` | Independently aligned argument whose complete label is resolved in the graph. |
+
+### `ground.place_qualified`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `scope` | 1 | ref to `ground.place_scope` | Syntax and phrase aligned to the geographic evidence. |
+| `result` | 1 | ref to `ground.path_result` | Bounded instance-of result for one resolved entity with only compatible class edges. |
+
 ### `plan.output_bound`
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
 | `goal` | 1 | ref to `plan.artifact_goal` | Goal whose output is constrained. |
 | `source` | 1 | ref to `syntax.nominal` | Source evidence for the requirement. |
-| `unit` | 1 | enum | The installed unit is `sentence`. |
+| `unit` | 1 | enum | Sentence or paragraph. A single-paragraph request uses `min=1 max=1`. |
 | `min` | 1 | integer 1–99 | Minimum number of units. |
 | `max` | 1 | integer 1–99 | Maximum number of units. Exact requests use the same value in both bounds. |
 | `policy` | 0–1 | ref to `ground.description_length` | Policy that derives a sentence interval from a style modifier on the source nominal. |
@@ -1641,6 +1738,8 @@ The referent of a requested factual artifact. A verified title lookup can use th
 | --- | --- | --- | --- |
 | `goal` | 1 | ref to `plan.artifact_goal` | Artifact goal. |
 | `source` | 1 | ref to `syntax.nominal` | Source record or syntax evidence, as specified by the reference target. |
+| `phrase` | 0–1 | ref to `sem.nominal_phrase` or `sem.tentative_nominal_phrase` | Full aligned subject of a bounded factual artifact, including verified qualifiers. |
+| `place` | 0–1 | ref to `ground.place_qualified` | Independent geographic-role proof if the full topic contains an owned location qualifier. |
 | `label` | 1 | string | Full requested label. |
 
 ### `ground.description_artifact_subject`
@@ -1983,6 +2082,7 @@ Declares an ordered relation path over the knowledge store. A request must resol
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
+| `root_scope` | 0–1 | `namespace`, `prefix` | Match the exact namespace (default) or any complete identifier under the declared prefix before limiting root candidates. |
 | `subject_namespace` | 1 | string | Namespace of the starting identifier. |
 | `step` | 1+ | ref to `graph.path_step` | Ordered hops. The interpreter supports at most eight. |
 | `hop_limit` | 1 | integer 1–99 | Maximum edges returned per subject before filtering. |
@@ -2041,7 +2141,6 @@ Declares an ordered relation path over the knowledge store. A request must resol
 | `requires` | 0+ | atom | Facts that must hold for this action to apply. |
 | `adds` | 0+ | atom | Facts asserted by the action. |
 | `removes` | 0+ | atom | Facts retracted by the action. |
-| `root_scope` | 0–1 | `namespace`, `prefix` | Match the exact namespace (default) or any complete identifier under the declared prefix before limiting root candidates. |
 
 ### `state.search_policy`
 

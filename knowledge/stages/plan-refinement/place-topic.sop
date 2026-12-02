@@ -1,0 +1,15 @@
+# A multiple-root result has no edges. A unique-root result can have several
+# class edges, but every class and every source in the complete set must pass.
+@place.qualified graph.rule
+  when="ground.place_scope id=?scope"
+  when="ground.path_probe id=?probe request=?scope policy=place.instance_query"
+  when="ground.path_result id=?result probe=?probe inside.status=\"path_found path_ambiguous\" evidence=?anchor all.evidence=?edges"
+  when="graph.path_step id=place.instance_edge predicate=?predicate"
+  when="graph.value_class id=place.compatible_instance all.member=?classes"
+  when="kb.edge id=?anchor subject=?entity predicate=?predicate source=wikidata5m"
+  unless="ground.path_result probe=?probe different.id=?result"
+  unless="kb.edge inside.id=?edges different.subject=?entity"
+  unless="kb.edge inside.id=?edges different.predicate=?predicate"
+  unless="kb.edge inside.id=?edges different.source=wikidata5m"
+  unless="kb.edge inside.id=?edges outside.object=?classes"
+  emit="ground.place_qualified ref.scope=?scope ref.result=?result"

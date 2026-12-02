@@ -95,4 +95,4 @@
   unless="syntax.nominal id=?term inside.fold.dependent=\"a an the\""
   unless="syntax.relation"
   unless="turn.passage"
-  emit="ground.description_target ref.source=?source ref.target=?term predicate=?predicate ref.nominal=?term refs.nominal=?participants"
+  emit="ground.description_target ref.source=?source ref.target=?term ref.governor=?source role=complement predicate=?predicate ref.nominal=?term refs.nominal=?participants"

@@ -1,0 +1,11 @@
+@place.instance_query graph.path_policy subject_namespace="http://www.wikidata.org/entity/" hop_limit=24 query_limit=1 evidence_limit=24 step=$place.instance_edge
+@place.instance_edge graph.path_step predicate="http://www.wikidata.org/prop/direct/P31"
+
+# Sovereign state, country, UN member state, EU member state.
+@place.compatible_instance graph.value_class
+  member="http://www.wikidata.org/entity/Q3624078" member="http://www.wikidata.org/entity/Q6256"
+  member="http://www.wikidata.org/entity/Q160016" member="http://www.wikidata.org/entity/Q185441"
+  member="http://www.wikidata.org/entity/Q515" member="http://www.wikidata.org/entity/Q5119"
+  member="http://www.wikidata.org/entity/Q3957" member="http://www.wikidata.org/entity/Q532"
+  member="http://www.wikidata.org/entity/Q486972" member="http://www.wikidata.org/entity/Q82794"
+  member="http://www.wikidata.org/entity/Q23442"

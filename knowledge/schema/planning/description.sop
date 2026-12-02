@@ -5,6 +5,7 @@
 @ground.description_scope core.type of=ground.description_scope closed=true
 @ground.description_scope.source core.slot of=ground.description_scope key=source kind=ref type=syntax.clause required=true
 @ground.description_scope.frame core.slot of=ground.description_scope key=frame enum=object enum=about enum=recipient_about required=true
+@ground.description_scope.listener core.slot of=ground.description_scope key=listener kind=ref type=syntax.nominal
 
 @ground.information_relation core.type of=ground.information_relation closed=true
 @ground.information_relation.intent core.slot of=ground.information_relation key=intent enum=description enum=definition required=true
@@ -27,7 +28,24 @@
 @ground.description_target.relation core.slot of=ground.description_target key=relation kind=ref type=syntax.relation many=true
 @ground.description_target.predicate core.slot of=ground.description_target key=predicate kind=atom required=true
 @ground.description_target.wrapper core.slot of=ground.description_target key=wrapper kind=ref type=syntax.nominal
+@ground.description_target.governor core.slot of=ground.description_target key=governor kind=ref type=syntax.clause type=syntax.relation required=true
+@ground.description_target.role core.slot of=ground.description_target key=role enum=complement enum=relation_target required=true
+
+@ground.description_phrase core.type of=ground.description_phrase closed=true
+@ground.description_phrase.target core.slot of=ground.description_phrase key=target kind=ref type=ground.description_target required=true
+@ground.description_phrase.phrase core.slot of=ground.description_phrase key=phrase kind=ref type=sem.nominal_phrase type=sem.tentative_nominal_phrase required=true
+@ground.description_phrase.nominal core.slot of=ground.description_phrase key=nominal kind=ref type=syntax.nominal many=true required=true
+@ground.description_phrase.relation core.slot of=ground.description_phrase key=relation kind=ref type=syntax.relation many=true required=true
+@ground.description_phrase.text core.slot of=ground.description_phrase key=text kind=string required=true
 
 @ground.description_label core.type of=ground.description_label closed=true
 @ground.description_label.target core.slot of=ground.description_label key=target kind=ref type=ground.description_target required=true
 @ground.description_label.text core.slot of=ground.description_label key=text kind=string required=true
+@ground.description_label.phrase core.slot of=ground.description_label key=phrase kind=ref type=sem.nominal_phrase type=sem.tentative_nominal_phrase
+@ground.description_label.place_edge core.slot of=ground.description_label key=place_edge kind=ref type=syntax.relation many=true
+
+@ground.description_place_request core.type of=ground.description_place_request closed=true
+@ground.description_place_request.source core.slot of=ground.description_place_request key=source kind=ref type=syntax.clause required=true
+@ground.description_place_request.phrase core.slot of=ground.description_place_request key=phrase kind=ref type=sem.nominal_phrase type=sem.tentative_nominal_phrase required=true
+@ground.description_place_request.edge core.slot of=ground.description_place_request key=edge kind=ref type=syntax.relation required=true
+@ground.description_place_request.label core.slot of=ground.description_place_request key=label kind=string required=true

@@ -27,6 +27,9 @@ test('an explicit descriptive imperative retrieves the complete qualified label 
   const [result] = turn.circuit.byType('tool.result');
   assert.equal(attrFirst(goal, 'source'), 'clause');
   assert.equal(attrFirst(goal, 'label'), 'the origins of the Silk Road');
+  const phrase = turn.circuit.get(attrFirst(goal, 'topic_phrase'));
+  assert.equal(phrase.type, 'sem.tentative_nominal_phrase');
+  assert.equal(attrFirst(phrase, 'governor'), 'about');
   assert.deepEqual(attrValues(result, 'evidence'), ['exact']);
   assert.equal(turn.reply, 'Trade routes developed across several regions.');
 
@@ -131,4 +134,121 @@ test('nominal information scope preserves unsupported modifiers, supplemental wo
   });
   assert.equal(missing.meta.status, 'missing');
   assert.deepEqual(missing.circuit.byType('session.artifact'), []);
+});
+
+test('nested topic qualifiers preserve the source phrase across directives and bounded requests', async (t) => {
+  const body = [
+    '@topic syntax.nominal dependent="the" head="instruments"',
+    '@outer_of syntax.relation marker="of" from=$topic to=$voyages',
+    '@voyages syntax.nominal dependent="the" head="voyages"',
+    '@of syntax.relation marker="of" from=$voyages to=$explorer',
+    '@explorer syntax.nominal dependent="Zheng" head="He"',
+  ].join('\n');
+  const label = 'the instruments of the  voyages of Zheng He';
+  const value = 'The voyages used navigational instruments. Compasses helped sailors maintain their direction.';
+  const scopedControls = [
+    ['in', 'German', 'head="German"'],
+    ['for', 'children', 'head="children"'],
+    ['in', 'three sentences', 'dependent="three" head="sentences"'],
+    ['from', 'Reuters', 'head="Reuters"'],
+    ['from', 'China', 'head="China"'],
+  ];
+  const facts = parseSop([
+    '@complete kb.record label=' + JSON.stringify(label) + ' relation=description value=' + JSON.stringify(value)
+      + ' source=fixture source_id="fixture:complete"',
+    '@short kb.record label="the instruments" relation=description value="Unrelated catalog entry." source=fixture source_id="fixture:short"',
+    ...scopedControls.map(([marker, text], index) =>
+      '@decoy.' + index + ' kb.record label=' + JSON.stringify(label + ' ' + marker + ' ' + text)
+      + ' relation=description value="Unsupported instruction folded into a title." source=fixture source_id="fixture:decoy"'),
+  ].join('\n'));
+  const synth = await createSynthesizer({ storage: 'memory', records: facts, nluReader: { name: 'description-fixture' } });
+  t.after(() => synth.close());
+  const imperative = '@clause syntax.clause form=imperative verb="Describe" complement=$topic';
+  const modal = [
+    '@clause syntax.clause form=interrogative auxiliary="Could" verb="describe" subject=$listener complement=$topic',
+    '@listener syntax.nominal head="you"',
+  ].join('\n');
+  const wrapper = [
+    '@clause syntax.clause form=imperative verb="Provide" complement=$artifact',
+    '@artifact syntax.nominal dependent="a" dependent="brief" head="description"',
+    '@link syntax.relation marker="of" from=$artifact to=$topic',
+  ].join('\n');
+  for (const [opening, syntax, punct, goalType, field] of [
+    ['Describe', imperative, '.', 'plan.goal', 'topic_phrase'],
+    ['Could you describe', modal, '?', 'plan.goal', 'topic_phrase'],
+    ['Provide a brief description of', wrapper, '.', 'plan.description_subject', 'phrase'],
+  ]) {
+    const text = opening + ' ' + label + punct;
+    const turn = await synth.createSession().turn(text, { syntaxSopOverride: syntax + '\n' + body });
+    const [goal] = turn.circuit.byType(goalType);
+    assert.equal(turn.reply, value, text);
+    assert.equal(attrFirst(goal, 'label'), label);
+    const phrase = turn.circuit.get(attrFirst(goal, field));
+    const offsets = [Number(attrFirst(phrase, 'start')), Number(attrFirst(phrase, 'end'))];
+    assert.equal(text.slice(...offsets), label);
+    assert.deepEqual(attrValues(phrase, 'relation'), ['outer_of', 'of']);
+  }
+  for (const [marker, extra, nominal] of scopedControls) {
+    const text = 'Describe ' + label + ' ' + marker + ' ' + extra + '.';
+    const syntax = [imperative, body, '@extra syntax.nominal ' + nominal,
+      '@obligation syntax.relation marker=' + JSON.stringify(marker) + ' from=$topic to=$extra'].join('\n');
+    const turn = await synth.createSession().turn(text, { syntaxSopOverride: syntax });
+    assert.equal(turn.meta.status, 'unsupported', text);
+    assert.deepEqual(turn.circuit.byType('tool.lookup'), [], text);
+  }
+  for (const [text, syntax] of [
+    ['Describe ' + label + ' in German.', imperative + '\n' + body],
+    ['Describe ' + label + '.', imperative + '\n' + body.replace('@outer_of syntax.relation marker="of"', '@outer_of syntax.relation attachment=ambiguous marker="of"')],
+    ['Describe ' + label.replace('Zheng He', 'it') + '.', imperative + '\n' + body.replace('dependent="Zheng" head="He"', 'head="it"')],
+  ]) {
+    const turn = await synth.createSession().turn(text, { syntaxSopOverride: syntax });
+    assert.equal(turn.meta.status, 'unsupported', text);
+    assert.deepEqual(turn.circuit.byType('tool.lookup'), [], text);
+  }
+});
+
+test('an in-qualifier needs graph evidence for its exact geographic argument', async (t) => {
+  const namespace = 'http://www.wikidata.org/entity/';
+  const france = namespace + 'Q142';
+  const german = namespace + 'Q188';
+  const predicate = ' predicate="http://www.wikidata.org/prop/direct/P31"';
+  const edge = (id, entity, category) => '@' + id + ' kb.edge subject=' + JSON.stringify(entity) + predicate
+    + ' object=' + JSON.stringify(namespace + category) + ' source=wikidata5m source_id="fixture:' + id + '"';
+  const label = 'the history of canals in ';
+  const facts = parseSop([
+    '@place kb.record label="' + label + 'France" relation=description value="French canals once carried people and goods." source=fixture source_id="fixture:france"',
+    '@language kb.record label="' + label + 'German" relation=description value="This does not provide a German-language answer." source=fixture source_id="fixture:german"',
+  ].join('\n'));
+  const synth = await createSynthesizer({
+    storage: 'memory', records: facts, nluReader: { name: 'description-fixture' },
+    aliases: [[france, 'France', true], [german, 'German', true]],
+    edges: parseSop([edge('country', france, 'Q6256'), edge('language', german, 'Q34770')].join('\n')),
+  });
+  t.after(() => synth.close());
+  const request = (name) => [
+    '@clause syntax.clause form=imperative verb="Describe" complement=$topic',
+    '@topic syntax.nominal dependent="the" head="history"',
+    '@of syntax.relation marker="of" from=$topic to=$canals',
+    '@canals syntax.nominal head="canals"',
+    '@in syntax.relation marker="in" from=$canals to=$location',
+    '@location syntax.nominal head=' + JSON.stringify(name),
+  ].join('\n');
+  const valid = await synth.createSession().turn('Describe ' + label + 'France.', { syntaxSopOverride: request('France') });
+  const [goal] = valid.circuit.byType('plan.goal');
+  assert.equal(valid.reply, 'French canals once carried people and goods.');
+  assert.equal(attrFirst(goal, 'label'), label + 'France');
+  const place = valid.circuit.get(attrFirst(goal, 'topic_place'));
+  const scope = valid.circuit.get(attrFirst(place, 'scope'));
+  assert.equal(attrFirst(scope, 'edge'), 'in');
+  assert.equal(attrFirst(scope, 'phrase'), attrFirst(goal, 'topic_phrase'));
+  const argument = valid.circuit.get(attrFirst(scope, 'argument'));
+  assert.equal(attrFirst(argument, 'text'), 'France');
+  const result = valid.circuit.get(attrFirst(place, 'result'));
+  assert.deepEqual(attrValues(result, 'evidence'), ['country']);
+
+  const invalid = await synth.createSession().turn('Describe ' + label + 'German.', { syntaxSopOverride: request('German') });
+  assert.ok(invalid.circuit.byType('ground.path_result').some(wire => attrValues(wire, 'evidence').includes('language')));
+  assert.deepEqual(invalid.circuit.byType('ground.place_qualified'), []);
+  assert.deepEqual(invalid.circuit.byType('tool.lookup'), []);
+  assert.equal(invalid.meta.status, 'unsupported');
 });

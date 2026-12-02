@@ -8,6 +8,9 @@
 @description.wrapper_definition ground.description_wrapper head="definition" head="meaning" marker="of" intent=definition
 @description.length_brief ground.description_length word="brief" min=1 max=2
 @description.length_short ground.description_length word="short" min=1 max=2
+@description.qualifier_markers graph.value_class member="of"
+
+@description.request_topic ground.request_form verb="describe" verb="talk" layout=object operation=describe_topic
 
 # Keep the governed nominal at the object's argument port.
 @description.request_wrapper_supply ground.request_form verb="give" verb="provide" layout=object operation=informational_wrapper object="description" object="definition" object="meaning"

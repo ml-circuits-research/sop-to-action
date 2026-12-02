@@ -71,12 +71,16 @@ export function selectSourceExcerpt(inputs, node) {
   const policy = byId.get(attrFirst(node, 'policy'));
   let status = 'excerpt_invalid';
   let chosen = [];
+  const unit = attrFirst(request, 'unit');
+  const paragraph = unit === 'paragraph' && int(request, 'min') === 1 && int(request, 'max') === 1
+    && attrFirst(policy, 'scope') === 'first_paragraph';
   if (record?.type === 'kb.record' && byId.get(lookup)?.type === 'tool.result'
-      && policy?.type === 'cnl.excerpt_policy' && attrFirst(request, 'unit') === 'sentence') {
+      && policy?.type === 'cnl.excerpt_policy' && (unit === 'sentence' || paragraph)) {
     const field = attrFirst(policy, 'field');
     const raw = typeof field === 'string' && Object.hasOwn(record.attrs, field) ? record.attrs[field] : [];
     const value = raw.length === 1 && readVal(raw[0]);
-    if (value?.kind === 'string') ({ status, chosen = [] } = selectSourceSentences(value.v, int(request, 'min'), int(request, 'max'), policy));
+    const maximum = paragraph ? int(policy, 'max_limit') : int(request, 'max');
+    if (value?.kind === 'string') ({ status, chosen = [] } = selectSourceSentences(value.v, int(request, 'min'), maximum, policy));
   }
 
   const circuit = new Circuit();

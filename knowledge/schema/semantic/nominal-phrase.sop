@@ -11,6 +11,8 @@
 @sem.nominal_phrase.end core.slot of=sem.nominal_phrase key=end kind=integer min=1 required=true
 @sem.nominal_phrase.text core.slot of=sem.nominal_phrase key=text kind=string required=true
 
+@sem.tentative_nominal_phrase core.type of=sem.tentative_nominal_phrase extends=sem.nominal_phrase closed=true
+
 @sem.nominal_phrase_policy core.type of=sem.nominal_phrase_policy closed=true
 @sem.nominal_phrase_policy.marker core.slot of=sem.nominal_phrase_policy key=marker kind=string many=true required=true
 @sem.nominal_phrase_policy.gap core.slot of=sem.nominal_phrase_policy key=gap kind=string required=true

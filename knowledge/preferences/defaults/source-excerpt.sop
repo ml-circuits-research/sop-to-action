@@ -1,1 +1,2 @@
 @excerpt.leading cnl.excerpt_policy method=first_distinct field=value max_chars=16000 max_sentences=160 max_limit=99
+@excerpt.leading_paragraph cnl.excerpt_policy method=first_distinct field=value scope=first_paragraph max_chars=16000 max_sentences=160 max_limit=3

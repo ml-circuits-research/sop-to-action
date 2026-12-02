@@ -9,13 +9,13 @@ import { compileWireProgram } from '../src/runtime/program.mjs';
 const { validator, program: [{ stage, registry, defaults, limits }] } =
   compileWireProgram(null, 'syntax_to_semantics');
 
-function phrases(text, syntax, mutateSpans = (spans) => spans) {
+function phrases(text, syntax, mutateSpans = (spans) => spans, type = 'sem.nominal_phrase') {
   const turn = new Circuit().makeWire('turn.input', 'turn.input', { text }, { text: 'string' });
   const spans = mutateSpans(lexicalSpans(turn.id, text, syntax));
   const result = executeWireStage([...parseSop(syntax), turn, ...spans, ...defaults], stage, registry, {
     ...limits, schemas: new Map([['syntax', validator], ['semantics', validator]]),
   });
-  return new Map(result.outputs.filter(({ type }) => type === 'sem.nominal_phrase')
+  return new Map(result.outputs.filter((wire) => wire.type === type)
     .map(wire => [attrFirst(wire, 'root'), wire]));
 }
 
@@ -54,6 +54,11 @@ test('predicate attachments remain outside nominal phrases and ambiguous owners 
   assert.deepEqual(attrValues(evidence.get('z'), 'relation'), []);
   const ambiguous = clauseAttachment.replace('marker="of"', 'marker="of" attachment=ambiguous');
   assert.equal(phrases(text, ambiguous).has('b'), false);
+  const candidate = phrases(text, ambiguous, undefined, 'sem.tentative_nominal_phrase').get('b');
+  assert.equal(attrFirst(candidate, 'governor'), 'z_of');
+  assert.equal(attrFirst(candidate, 'role'), 'relation_target');
+  assert.equal(attrFirst(candidate, 'text'), 'the receipt for\t January');
+  assert.deepEqual(attrValues(candidate, 'relation'), ['a_for']);
 });
 
 test('incomplete, discontiguous, competing and coordinated graphs supply no containing constituent', () => {

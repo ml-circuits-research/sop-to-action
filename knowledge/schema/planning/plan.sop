@@ -15,6 +15,8 @@
 @plan.goal.relation core.slot of=plan.goal key=relation kind=atom required=true
 @plan.goal.label core.slot of=plan.goal key=label kind=string required=true
 @plan.goal.definition core.slot of=plan.goal key=definition kind=ref type=sem.definition_question
+@plan.goal.topic_phrase core.slot of=plan.goal key=topic_phrase kind=ref type=sem.nominal_phrase type=sem.tentative_nominal_phrase
+@plan.goal.topic_place core.slot of=plan.goal key=topic_place kind=ref type=ground.place_qualified
 @plan.goal.right_label core.slot of=plan.goal key=right_label kind=string
 @plan.goal.criterion core.slot of=plan.goal key=criterion kind=atom
 @plan.method core.type of=plan.method closed=true

@@ -1,0 +1,25 @@
+# A consumer has already accounted for the rest of the request. Admit one
+# explicitly owned, source-aligned and unqualified in-argument.
+@place.owned graph.rule stage=5
+  when="ground.place_demand phrase=?phrase"
+  when="sem.nominal_phrase id=?phrase turn=?turn all.relation=?relations"
+  when="syntax.relation id=?edge inside.id=?relations to=?destination count.marker=1 fold.marker=in count.negation=0 count.attachment=0"
+  when="sem.nominal_phrase id=?argument turn=?turn root=?destination governor=?edge role=relation_target count.nominal=1 count.relation=0"
+  unless="syntax.relation inside.id=?relations different.id=?edge fold.marker=in"
+  unless="sem.nominal_phrase turn=?turn root=?destination governor=?edge different.id=?argument"
+  emit="ground.place_scope ref.phrase=?phrase ref.edge=?edge ref.argument=?argument"
+
+@place.owned_inside_tentative_phrase graph.rule stage=5
+  when="ground.place_demand phrase=?phrase"
+  when="sem.tentative_nominal_phrase id=?phrase turn=?turn all.relation=?relations"
+  when="syntax.relation id=?edge inside.id=?relations to=?destination count.marker=1 fold.marker=in count.negation=0 count.attachment=0"
+  when="sem.nominal_phrase id=?argument turn=?turn root=?destination governor=?edge role=relation_target count.nominal=1 count.relation=0"
+  unless="syntax.relation inside.id=?relations different.id=?edge fold.marker=in"
+  unless="sem.nominal_phrase turn=?turn root=?destination governor=?edge different.id=?argument"
+  emit="ground.place_scope ref.phrase=?phrase ref.edge=?edge ref.argument=?argument"
+
+@place.probe graph.rule stage=5
+  when="ground.place_scope id=?scope argument=?argument"
+  when="sem.nominal_phrase id=?argument text=?label"
+  when="graph.path_policy id=place.instance_query id=?policy all.step=?steps"
+  emit="ground.path_probe ref.request=?scope ref.policy=?policy string.label=?label ref.input=?policy refs.input=?steps"

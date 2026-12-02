@@ -1,0 +1,10 @@
+# A deferred description enters ordinary method selection only with typed
+# place evidence for its exact phrase and qualifier edge.
+@refine.description_with_place graph.rule
+  when="ground.description_place_request id=?request source=?source phrase=?phrase edge=?edge label=?label"
+  when="ground.place_scope id=?scope phrase=?phrase edge=?edge"
+  when="ground.place_qualified id=?qualification scope=?scope"
+  unless="ground.description_place_request source=?source different.id=?request"
+  unless="ground.place_qualified scope=?scope different.id=?qualification"
+  unless="ground.place_scope phrase=?phrase edge=?edge different.id=?scope"
+  emit="plan.goal ref.source=?source relation=description string.label=?label ref.topic_phrase=?phrase ref.topic_place=?qualification"

@@ -72,7 +72,9 @@ function findConstituents(nominals, clauses, relations, spans, badGaps, markers)
     cache.set(root, null);
     const nominal = nominals.get(root);
     const incoming = owners.get(root);
-    if (!nominal || incoming?.length !== 1 || attrFirst(incoming[0].governor, 'attachment')) return null;
+    if (!nominal || incoming?.length !== 1) return null;
+    const attachment = attrFirst(incoming[0].governor, 'attachment');
+    if (attachment && attachment !== 'ambiguous') return null;
     const base = alignedParts(nominal, ['head', 'dependent'], spans.get(root), badGaps);
     if (!base) return null;
     const children = [];
@@ -92,7 +94,7 @@ function findConstituents(nominals, clauses, relations, spans, badGaps, markers)
       last = child.last;
     }
     if (badGaps[base.first] !== badGaps[last]) return null;
-    const result = { root, owner: incoming[0], base, first: base.first, last, children };
+    const result = { root, owner: incoming[0], tentative: attachment === 'ambiguous', base, first: base.first, last, children };
     cache.set(root, result);
     return result;
   }
@@ -134,12 +136,16 @@ export function assembleNominalPhrases(inputs, query) {
   const relations = inputs.filter(wire => wire.type === 'syntax.relation');
   const markers = new Set(attrValues(policy, 'marker').map(marker => marker.toLowerCase()));
   const circuit = new Circuit();
-  const add = findConstituents(nominals, clauses, relations, spans, badGaps, markers).map((constituent, i) => {
+  let phrases = 0, tentativePhrases = 0;
+  const add = findConstituents(nominals, clauses, relations, spans, badGaps, markers).map((constituent) => {
     const nominal = [], relation = [], span = [];
     collectEvidence(constituent, nominal, relation, span);
     const start = words[constituent.first].start;
     const end = words[constituent.last].end;
-    return circuit.makeWire(query.id + '.phrase.' + (i + 1), 'sem.nominal_phrase', {
+    const [suffix, type] = constituent.tentative
+      ? ['.tentative.' + ++tentativePhrases, 'sem.tentative_nominal_phrase']
+      : ['.phrase.' + ++phrases, 'sem.nominal_phrase'];
+    return circuit.makeWire(query.id + suffix, type, {
       turn: turn.id, root: constituent.root, governor: constituent.owner.governor.id,
       role: constituent.owner.role, policy: policy.id, nominal, relation, span, start, end, text: text.slice(start, end),
     }, { turn: 'ref', root: 'ref', governor: 'ref', policy: 'ref', nominal: 'ref', relation: 'ref', span: 'ref', text: 'string' });

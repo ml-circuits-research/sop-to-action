@@ -1,3 +1,6 @@
+import { attrFirst, formatSop } from '../../src/core/sop.mjs';
+import { lexicalSpans } from '../../src/nlu/lexical-spans.mjs';
+
 const quote = JSON.stringify;
 const circuit = (...lines) => lines.flat().join('\n');
 const descriptionCases = [];
@@ -88,13 +91,58 @@ const qualified = circuit(
   nominal('qualifier', 'steam', 'engines'),
   attachment('qualification', 'of', 'subject', 'qualifier'),
 );
+export function qualifiedReading(text, syntax, { label, governor, role, nominals, relations }) {
+  const spans = lexicalSpans('turn', text, syntax);
+  const sources = new Set([...nominals, ...relations]);
+  const parts = spans.filter(span => sources.has(attrFirst(span, 'source')))
+    .sort((a, b) => Number(attrFirst(a, 'first')) - Number(attrFirst(b, 'first')));
+  const refs = (key, ids) => ids.map(id => ' ' + key + '=$' + id).join('');
+  return circuit(syntax, formatSop(spans),
+    '@fixture.topic_policy sem.nominal_phrase_policy marker="of" marker="from" gap=" "',
+    '@fixture.topic sem.nominal_phrase turn=$turn root=$' + nominals[0] + ' governor=$' + governor + ' role=' + role
+      + ' policy=$fixture.topic_policy' + refs('nominal', nominals) + refs('relation', relations) + refs('span', parts.map(({ id }) => id))
+      + ' start=' + attrFirst(parts[0], 'start') + ' end=' + attrFirst(parts.at(-1), 'end') + ' text=' + quote(label));
+}
+const qualifiedText = 'Describe the history of steam engines.';
 example('description-qualifications', 'nominal-owned-qualification',
-  'Describe the history of steam engines.', qualified, description('the history of steam engines'));
+  qualifiedText, qualifiedReading(qualifiedText, qualified, { label: 'the history of steam engines',
+    governor: 'request', role: 'complement', nominals: ['subject', 'qualifier'], relations: ['qualification'] }),
+  description('the history of steam engines') + ' topic_phrase=$fixture.topic');
+const aboutQualificationText = 'Tell me about the origins of the Silk Road.';
+const aboutQualification = circuit(about('Tell', ['the', 'origins'], 'me'), nominal('qualifier', 'the', 'Silk', 'Road'),
+  attachment('qualification', 'of', 'subject', 'qualifier'));
+const aboutQualifiedReading = qualifiedReading(aboutQualificationText, aboutQualification, { label: 'the origins of the Silk Road',
+  governor: 'about', role: 'relation_target', nominals: ['subject', 'qualifier'], relations: ['qualification'] });
 example('description-qualifications', 'about-and-one-nominal-qualification',
-  'Tell me about the origins of the Silk Road.',
-  circuit(about('Tell', ['the', 'origins'], 'me'), nominal('qualifier', 'the', 'Silk', 'Road'),
-    attachment('qualification', 'of', 'subject', 'qualifier')),
-  description('the origins of the Silk Road'));
+  aboutQualificationText, aboutQualifiedReading,
+  description('the origins of the Silk Road') + ' topic_phrase=$fixture.topic');
+example('description-qualifications', 'wrong-governor-cannot-license-body',
+  aboutQualificationText, aboutQualifiedReading.replace('governor=$about role=relation_target', 'governor=$request role=complement'));
+example('description-qualifications', 'unaccounted-constituent-cannot-use-surface-sequence',
+  aboutQualificationText, aboutQualification);
+
+const nestedText = 'Could you describe the instruments of voyages of Zheng He?';
+const nested = circuit(
+  '@request syntax.clause form=interrogative verb="describe" auxiliary="Could" subject=$actor complement=$subject',
+  nominal('actor', 'you'), nominal('subject', 'the', 'instruments'), nominal('voyages', 'voyages'), nominal('explorer', 'Zheng', 'He'),
+  attachment('outer_of', 'of', 'subject', 'voyages'), attachment('of', 'of', 'voyages', 'explorer'));
+example('description-qualifications', 'modal-with-owned-nested-of-phrases',
+  nestedText, qualifiedReading(nestedText, nested, { label: 'the instruments of voyages of Zheng He',
+    governor: 'request', role: 'complement', nominals: ['subject', 'voyages', 'explorer'], relations: ['outer_of', 'of'] }),
+  description('the instruments of voyages of Zheng He') + ' topic_phrase=$fixture.topic');
+
+const extraLanguageText = 'Describe the history of steam engines in German.';
+const extraLanguage = circuit(qualified, nominal('language', 'German'), attachment('in', 'in', 'subject', 'language'));
+example('description-qualifications', 'nominal-language-edge-is-not-a-topic',
+  extraLanguageText, qualifiedReading(extraLanguageText, extraLanguage, { label: 'the history of steam engines in German',
+    governor: 'request', role: 'complement', nominals: ['subject', 'qualifier', 'language'], relations: ['qualification', 'in'] }),
+  '@pending ground.description_place_request source=$request phrase=$fixture.topic edge=$in label="the history of steam engines in German"');
+
+const fromText = 'Describe the history of steam engines from Reuters.';
+const fromSyntax = circuit(qualified, nominal('publisher', 'Reuters'), attachment('from', 'from', 'subject', 'publisher'));
+example('description-qualifications', 'reserves-from-with-an-aligned-constituent',
+  fromText, qualifiedReading(fromText, fromSyntax, { label: 'the history of steam engines from Reuters',
+    governor: 'request', role: 'complement', nominals: ['subject', 'qualifier', 'publisher'], relations: ['qualification', 'from'] }));
 example('description-qualifications', 'exact-format-obligation',
   'Describe photosynthesis in two sentences.',
   circuit(direct('Describe', 'photosynthesis'), nominal('format', 'two', 'sentences'),

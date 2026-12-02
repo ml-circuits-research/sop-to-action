@@ -5,31 +5,43 @@
   unless="ground.description_lexeme verb=?verb different.frame=?frame"
   when="ground.request_text"
   unless="syntax.clause different.id=?source"
+  unless="syntax.clause id=?source different.discourse=please"
   unless="syntax.coordination"
   unless="syntax.relation to=?source"
+  unless="turn.passage"
   emit="ground.description_scope ref.source=?source frame=?frame"
+
+# Reuse the modal directive proof, including the independently licensed listener.
+@description.modal_scope graph.rule stage=1
+  when="ground.request_head source=?source verb=?verb participant=?listener"
+  when="ground.description_lexeme verb=?verb frame=?frame"
+  unless="ground.description_lexeme verb=?verb different.frame=?frame"
+  unless="syntax.clause different.id=?source"
+  unless="syntax.relation to=?source"
+  unless="turn.passage"
+  emit="ground.description_scope ref.source=?source frame=?frame ref.listener=?listener"
 
 # Each frame records the nominal and relation evidence it consumes.
 @description.object graph.rule stage=1
-  when="ground.description_scope source=?source frame=object"
+  when="ground.description_scope source=?source frame=object all.listener=?listeners"
   when="syntax.clause id=?source count.complement=1 complement=?target"
-  when="syntax.nominal id=?target"
-  emit="ground.description_target ref.source=?source ref.target=?target predicate=description ref.nominal=?target"
+  when="syntax.nominal id=?target outside.id=?listeners"
+  emit="ground.description_target ref.source=?source ref.target=?target ref.governor=?source role=complement predicate=description ref.nominal=?target refs.nominal=?listeners"
 
 @description.about graph.rule stage=1
-  when="ground.description_scope source=?source frame=about"
+  when="ground.description_scope source=?source frame=about all.listener=?listeners"
   when="syntax.clause id=?source count.complement=0"
   when="syntax.relation id=?about from=?source to=?target count.marker=1 fold.marker=about count.negation=0"
-  when="syntax.nominal id=?target"
-  emit="ground.description_target ref.source=?source ref.target=?target predicate=description ref.nominal=?target ref.relation=?about"
+  when="syntax.nominal id=?target outside.id=?listeners"
+  emit="ground.description_target ref.source=?source ref.target=?target ref.governor=?about role=relation_target predicate=description ref.nominal=?target refs.nominal=?listeners ref.relation=?about"
 
 @description.recipient_about graph.rule stage=1
-  when="ground.description_scope source=?source frame=recipient_about"
+  when="ground.description_scope source=?source frame=recipient_about all.listener=?listeners"
   when="syntax.clause id=?source count.complement=1 complement=?recipient"
   when="syntax.nominal id=?recipient fold.head=me count.dependent=0"
   when="syntax.relation id=?about from=?source to=?target different.to=?recipient count.marker=1 fold.marker=about count.negation=0"
-  when="syntax.nominal id=?target"
-  emit="ground.description_target ref.source=?source ref.target=?target predicate=description ref.nominal=?target ref.nominal=?recipient ref.relation=?about"
+  when="syntax.nominal id=?target outside.id=?listeners"
+  emit="ground.description_target ref.source=?source ref.target=?target ref.governor=?about role=relation_target predicate=description ref.nominal=?target ref.nominal=?recipient refs.nominal=?listeners ref.relation=?about"
 
 # Bind the topic under the governed artifact noun. Only the selected nominal
 # kind licenses a lookup relation, and the wrapper and participants stay in scope.
@@ -44,10 +56,9 @@
   unless="syntax.relation to=?source"
   unless="turn.passage"
   unless="ground.information_relation intent=?intent different.predicate=?predicate"
-  emit="ground.description_target ref.source=?source ref.target=?target predicate=?predicate ref.wrapper=?wrapper ref.nominal=?target ref.nominal=?wrapper refs.nominal=?participants refs.relation=?relations ref.relation=?topic"
+  emit="ground.description_target ref.source=?source ref.target=?target ref.governor=?topic role=relation_target predicate=?predicate ref.wrapper=?wrapper ref.nominal=?target ref.nominal=?wrapper refs.nominal=?participants refs.relation=?relations ref.relation=?topic"
 
-# Extra material is outside the supported frame. One unambiguous nominal
-# of-phrase can qualify the entity and is retained verbatim in word order.
+# A bare request accounts for every nominal and relation through its frame.
 @description.label graph.rule stage=2
   when="ground.description_target id=?request target=?target all.nominal=?nominals all.relation=?relations"
   when="syntax.nominal id=?target head=?head matches.head=\"\\\\S\" all.dependent=?prefix"
@@ -57,40 +68,81 @@
   unless="syntax.relation outside.id=?relations"
   emit="ground.description_label ref.target=?request words.text=?prefix words.text=?head"
 
+# The grammatical argument port supplies the owner and role independently of the
+# constituent. Only an about frame can license an otherwise tentative outer edge.
+@description.qualified_phrase graph.rule stage=2
+  when="ground.description_target id=?request target=?target governor=?governor role=?role"
+  when="turn.input id=?turn"
+  when="sem.nominal_phrase id=?phrase turn=?turn root=?target governor=?governor role=?role first.nominal=?target all.nominal=?nominals first.relation=?qualifier all.relation=?relations text=?text"
+  emit="ground.description_phrase ref.target=?request ref.phrase=?phrase refs.nominal=?nominals refs.relation=?relations string.text=?text"
+
+@description.tentative_about_phrase graph.rule stage=2
+  when="ground.description_target id=?request source=?source target=?target governor=?governor role=relation_target count.wrapper=0"
+  when="ground.description_scope source=?source inside.frame=\"about recipient_about\""
+  when="syntax.relation id=?governor from=?source to=?target fold.marker=about attachment=ambiguous"
+  when="turn.input id=?turn"
+  when="sem.tentative_nominal_phrase id=?phrase turn=?turn root=?target governor=?governor role=relation_target first.nominal=?target all.nominal=?nominals first.relation=?qualifier all.relation=?relations text=?text"
+  emit="ground.description_phrase ref.target=?request ref.phrase=?phrase refs.nominal=?nominals refs.relation=?relations string.text=?text"
+
+# A verified body exhausts the rest of the syntax. An in-edge is provisionally
+# retained for place verification before any lookup on that label is permitted.
 @description.qualified_label graph.rule stage=2
-  when="ground.description_target id=?request target=?target all.nominal=?nominals all.relation=?relations"
-  when="syntax.nominal id=?target head=?head matches.head=\"\\\\S\" all.dependent=?prefix"
-  unless="syntax.nominal id=?target matches.head=\"[;,!?]|\\\\b(and|or|nor|versus|vs|unlike|compared|not|never|without|except|each|every|either|both|my|your|our|mine|ours|yours|this|that|these|those|them|it|you|me|here|there)\\\\b\""
-  unless="syntax.nominal id=?target matches.dependent=\"[;,!?]|\\\\b(and|or|nor|versus|vs|unlike|compared|not|never|without|except|each|every|either|both|my|your|our|mine|ours|yours|this|that|these|those|them|it|you|me|here|there)\\\\b\""
-  when="syntax.relation id=?relation outside.id=?relations from=?target to=?qualifier outside.to=?nominals count.marker=1 marker=?marker fold.marker=of count.negation=0 count.attachment=0"
-  when="syntax.nominal id=?qualifier head=?qualifier_head matches.head=\"\\\\S\" all.dependent=?qualifier_prefix"
-  unless="syntax.nominal id=?qualifier matches.head=\"[;,!?]|\\\\b(and|or|nor|versus|vs|unlike|compared|not|never|without|except|each|every|either|both|my|your|our|mine|ours|yours|this|that|these|those|them|it|you|me|here|there)\\\\b\""
-  unless="syntax.nominal id=?qualifier matches.dependent=\"[;,!?]|\\\\b(and|or|nor|versus|vs|unlike|compared|not|never|without|except|each|every|either|both|my|your|our|mine|ours|yours|this|that|these|those|them|it|you|me|here|there)\\\\b\""
-  unless="syntax.nominal outside.id=?nominals different.id=?qualifier"
-  unless="syntax.relation outside.id=?relations different.id=?relation"
-  emit="ground.description_label ref.target=?request words.text=?prefix words.text=?head words.text=?marker words.text=?qualifier_prefix words.text=?qualifier_head"
+  when="ground.description_target id=?request target=?target all.nominal=?frame_nominals all.relation=?frame_relations"
+  when="ground.description_phrase id=?binding target=?request phrase=?phrase all.nominal=?nominals rest.nominal=?qualifiers all.relation=?relations text=?text"
+  when="graph.value_class id=description.qualifier_markers all.member=?markers"
+  collect="syntax.relation inside.id=?relations fold.marker=in as=?place_edges"
+  unless="ground.description_phrase target=?request different.id=?binding"
+  unless="syntax.nominal outside.id=?frame_nominals outside.id=?nominals"
+  unless="syntax.relation outside.id=?frame_relations outside.id=?relations"
+  unless="syntax.relation inside.from=?nominals outside.id=?relations"
+  unless="syntax.relation inside.id=?relations outside.from=?nominals"
+  unless="syntax.relation inside.id=?relations outside.to=?qualifiers"
+  unless="syntax.relation inside.id=?relations different.count.marker=1"
+  unless="syntax.relation inside.id=?relations outside.fold.marker=?markers different.fold.marker=in"
+  unless="syntax.relation inside.id=?relations different.count.attachment=0"
+  unless="syntax.relation inside.id=?relations different.count.negation=0"
+  unless="ground.context_needed inside.nominal=?nominals"
+  unless="sem.mention inside.nominal=?nominals"
+  unless="syntax.nominal inside.id=?nominals matches.head=\"[;,!?]|\\\\b(and|or|nor|versus|vs|unlike|compared|not|never|without|except|each|every|either|both|my|your|our|mine|ours|yours|this|that|these|those|them|it|you|me|here|there)\\\\b\""
+  unless="syntax.nominal inside.id=?nominals matches.dependent=\"[;,!?]|\\\\b(and|or|nor|versus|vs|unlike|compared|not|never|without|except|each|every|either|both|my|your|our|mine|ours|yours|this|that|these|those|them|it|you|me|here|there)\\\\b\""
+  emit="ground.description_label ref.target=?request string.text=?text ref.phrase=?phrase refs.place_edge=?place_edges"
 
 @description.direct_lookup graph.rule stage=2
-  when="ground.description_label target=?request text=?text"
+  when="ground.description_label target=?request text=?text all.phrase=?phrases count.place_edge=0"
   when="ground.description_target id=?request source=?source predicate=?predicate count.wrapper=0"
-  emit="plan.goal ref.source=?source relation=?predicate string.label=?text"
+  emit="plan.goal ref.source=?source relation=?predicate string.label=?text refs.topic_phrase=?phrases"
 
 @description.nominal_lookup graph.rule stage=2
-  when="ground.description_label target=?request text=?text"
+  when="ground.description_label target=?request text=?text all.phrase=?phrases count.place_edge=0"
   when="ground.description_target id=?request source=?source predicate=?predicate wrapper=?wrapper"
   when="graph.value_class id=description.wrapper_articles all.member=?articles"
   when="syntax.nominal id=?wrapper count.dependent=1 inside.fold.dependent=?articles"
-  emit="plan.goal ref.source=?source relation=?predicate string.label=?text"
+  emit="plan.goal ref.source=?source relation=?predicate string.label=?text refs.topic_phrase=?phrases"
 
 # Qualitative brevity sets a local extraction policy. A hard format or an
 # unrecognized modifier cannot pass the scope and exact-dependent guards.
 @description.brief_lookup graph.rule stage=2
-  when="ground.description_label target=?request text=?text"
+  when="ground.description_label target=?request text=?text all.phrase=?phrases count.place_edge=0"
   when="ground.description_target id=?request source=?source target=?subject predicate=description wrapper=?wrapper"
   when="graph.value_class id=description.wrapper_articles all.member=?articles"
   when="syntax.nominal id=?wrapper count.dependent=2 inside.first.dependent=?articles fold.dependent=?word"
   when="ground.description_length id=?policy word=?word min=?min max=?max"
   unless="ground.description_length word=?word different.id=?policy"
   emit="plan.artifact_goal as=?goal ref.source=?source ref.object=?wrapper artifact=description"
-  emit="plan.description_subject ref.goal=?goal ref.source=?subject string.label=?text"
+  emit="plan.description_subject ref.goal=?goal ref.source=?subject string.label=?text refs.phrase=?phrases"
   emit="plan.output_bound ref.goal=?goal ref.source=?wrapper unit=sentence min=?min max=?max ref.policy=?policy"
+
+# Leave geographic requests pending until the shared place proof has run.
+@description.direct_place_request graph.rule stage=2
+  when="ground.description_label target=?request text=?text phrase=?phrase count.place_edge=1 place_edge=?edge"
+  when="ground.description_target id=?request source=?source predicate=description count.wrapper=0"
+  emit="ground.description_place_request ref.source=?source ref.phrase=?phrase ref.edge=?edge string.label=?text"
+  emit="ground.place_demand ref.phrase=?phrase"
+
+@description.nominal_place_request graph.rule stage=2
+  when="ground.description_label target=?request text=?text phrase=?phrase count.place_edge=1 place_edge=?edge"
+  when="ground.description_target id=?request source=?source predicate=description wrapper=?wrapper"
+  when="graph.value_class id=description.wrapper_articles all.member=?articles"
+  when="syntax.nominal id=?wrapper count.dependent=1 inside.fold.dependent=?articles"
+  emit="ground.description_place_request ref.source=?source ref.phrase=?phrase ref.edge=?edge string.label=?text"
+  emit="ground.place_demand ref.phrase=?phrase"

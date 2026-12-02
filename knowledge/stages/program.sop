@@ -5,7 +5,7 @@
   rule_world=syntax-to-semantics/artifact-reference.sop input_type=session.artifact
   rule_world=syntax-to-semantics/nominal-phrase.sop binding_world=syntax-to-semantics/nominal-phrase-bindings.sop
   context_world=preferences/defaults/nominal-phrase.sop input_type=sem.nominal_phrase_policy
-  internal_type=sem.nominal_phrase_query output_type=sem.nominal_phrase
+  internal_type=sem.nominal_phrase_query output_type=sem.nominal_phrase output_type=sem.tentative_nominal_phrase
   context_world=preferences/defaults/artifact-revision-forms.sop input_type=sem.artifact_revision_form
   input_type=sem.artifact_name internal_type=sem.artifact_request internal_type=sem.artifact_name output_type=sem.artifact_target
   output_type=sem.artifact_candidate output_type=sem.artifact_reference
@@ -20,6 +20,7 @@
   rule_world=syntax-to-plan/rules.sop rule_world=syntax-to-plan/property.sop
   rule_world=syntax-to-plan/lexical-definition.sop context_world=preferences/defaults/lexical-definition.sop
   input_type=sem.definition_question_policy internal_type=sem.definition_question
+  input_type=sem.tentative_nominal_phrase
   rule_world=syntax-to-plan/nominal-reference.sop context_world=preferences/defaults/nominal-reference.sop
   rule_world=syntax-to-plan/semantic-reference.sop
   rule_world=syntax-to-plan/artifact-revision.sop
@@ -47,8 +48,9 @@
   output_type=plan.goal output_type=plan.arithmetic_goal output_type=plan.arithmetic_node
   output_type=plan.sequence_goal output_type=plan.text_goal
   internal_type=ground.artifact_request internal_type=ground.artifact_quantity internal_type=ground.artifact_attachment
-  internal_type=ground.description_scope internal_type=ground.description_target
+  internal_type=ground.description_scope internal_type=ground.description_target internal_type=ground.description_phrase
   input_type=ground.description_wrapper input_type=ground.description_length input_type=ground.information_relation internal_type=ground.description_label
+  output_type=ground.description_place_request
   output_type=plan.artifact_goal output_type=plan.label_alternative
   rule_world=syntax-to-plan/article-summary.sop context_world=preferences/defaults/article-editions.sop
   binding_world=syntax-to-plan/terminal-constituent-bindings.sop
@@ -65,13 +67,16 @@
   input_type=ground.story_trait input_type=ground.story_role input_type=ground.story_default output_type=plan.actor_binding
 
   rule_world=syntax-to-plan/role-evidence.sop binding_world=syntax-to-plan/role-evidence-bindings.sop
-  context_world=preferences/defaults/graph-path.sop input_type=graph.path_policy input_type=graph.path_step
   rule_world=syntax-to-plan/noun-form.sop
+  context_world=preferences/defaults/graph-path.sop input_type=graph.path_policy input_type=graph.path_step
   internal_type=ground.path_probe output_type=ground.path_result output_type=kb.edge
 
   rule_world=syntax-to-plan/output-bound.sop internal_type=ground.output_measure internal_type=ground.output_count
   internal_type=ground.artifact_scope internal_type=ground.output_format internal_type=ground.output_suffix output_type=plan.output_bound
 
+  rule_world=syntax-to-plan/place-topic.sop context_world=preferences/defaults/place-topic.sop
+  internal_type=ground.place_demand output_type=ground.place_scope
+  rule_world=syntax-to-plan/factual-paragraph.sop internal_type=ground.paragraph_scope internal_type=ground.paragraph_subject output_type=ground.closed_paragraph
   rule_world=syntax-to-plan/bounded-description.sop internal_type=ground.description_artifact_subject output_type=plan.description_subject
 
   rule_world=syntax-to-plan/edit-source.sop internal_type=ground.edit_request internal_type=ground.edit_passage_nominal
@@ -100,6 +105,7 @@
   output_type=plan.article_summary output_type=plan.article_title_unverified
   rule_world=plan-refinement/sequence.sop rule_world=plan-refinement/text-transform.sop
   rule_world=plan-refinement/label-alternative.sop
+  rule_world=plan-refinement/description-place.sop input_type=ground.description_place_request internal_type=plan.goal
   preference_world=defaults/plan-refinement.sop
   input_type=plan.goal input_type=plan.method input_type=plan.arithmetic_goal input_type=plan.sequence_goal
   input_type=plan.text_goal input_type=plan.method_preference input_type=plan.label_alternative
@@ -118,9 +124,14 @@
 
   rule_world=plan-refinement/role-evidence.sop context_world=preferences/defaults/path-roles.sop
   input_type=ground.path_probe input_type=ground.path_result input_type=syntax.nominal input_type=ground.context_needed
+  rule_world=plan-refinement/noun-form.sop input_type=kb.edge input_type=sem.nominal_phrase internal_type=plan.lexical_alternative
   input_type=ground.path_role output_type=plan.actor_binding
 
-  rule_world=plan-refinement/noun-form.sop input_type=kb.edge input_type=sem.nominal_phrase internal_type=plan.lexical_alternative
+  rule_world=plan-refinement/place-topic.sop
+  input_type=ground.place_scope input_type=kb.edge input_type=graph.path_step input_type=graph.value_class output_type=ground.place_qualified
+  rule_world=plan-refinement/place-paragraph.sop
+  input_type=ground.closed_paragraph input_type=ground.paragraph_subject input_type=ground.paragraph_scope input_type=syntax.relation
+  output_type=plan.artifact_goal output_type=plan.description_subject output_type=plan.output_bound output_type=plan.label_alternative
   rule_world=plan-refinement/bounded-description.sop input_type=plan.output_bound input_type=plan.description_subject
 
   rule_world=plan-refinement/edit.sop context_world=preferences/defaults/edit.sop
@@ -221,7 +232,7 @@
   rule_world=result-to-reply/unplanned-bound.sop context_world=cnl/unplanned-bound.sop
   input_type=plan.artifact_goal output_type=cnl.unplanned_bound
 
-  rule_world=result-to-reply/source-excerpt.sop binding_world=result-to-reply/excerpt-binding.sop
+  rule_world=result-to-reply/source-excerpt.sop rule_world=result-to-reply/factual-paragraph.sop binding_world=result-to-reply/excerpt-binding.sop
   context_world=preferences/defaults/source-excerpt.sop context_world=cnl/source-excerpt.sop
   input_type=kb.record input_type=plan.description_subject input_type=cnl.excerpt_policy
   input_type=plan.label_alternative internal_type=cnl.source_owner internal_type=cnl.bound_source internal_type=cnl.source_excerpt output_type=cnl.source_span output_type=cnl.excerpt_result

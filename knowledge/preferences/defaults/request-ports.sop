@@ -3,3 +3,5 @@
 @request.modals graph.value_class member="can" member="could" member="would"
 @request.recipients graph.value_class member="me" member="us"
 @request.definition.object ground.request_form verb="define" layout=object operation=term_definition
+@request.paragraph ground.request_form verb="write" verb="create" verb="draft" object="paragraph" layout=object operation=factual_paragraph
+@paragraph.topic_markers graph.value_class member="of" member="in"

@@ -8,5 +8,5 @@
 @revision.form.make_larger sem.artifact_revision_form verb="make" modifier="larger" operation=expand
 
 # Established noun forms can identify a missing artifact or refer to any public text.
-@artifact.names.exact sem.artifact_name match=exact name=story name=description name=definition name=summary
+@artifact.names.exact sem.artifact_name match=exact name=story name=description name=paragraph name=definition name=summary
 @artifact.names.generic sem.artifact_name match=any name=reply name=answer name=text

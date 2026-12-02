@@ -1,0 +1,11 @@
+@ground.place_demand core.type of=ground.place_demand closed=true
+@ground.place_demand.phrase core.slot of=ground.place_demand key=phrase kind=ref type=sem.nominal_phrase type=sem.tentative_nominal_phrase required=true
+
+@ground.place_scope core.type of=ground.place_scope closed=true
+@ground.place_scope.phrase core.slot of=ground.place_scope key=phrase kind=ref type=sem.nominal_phrase type=sem.tentative_nominal_phrase required=true
+@ground.place_scope.edge core.slot of=ground.place_scope key=edge kind=ref type=syntax.relation required=true
+@ground.place_scope.argument core.slot of=ground.place_scope key=argument kind=ref type=sem.nominal_phrase required=true
+
+@ground.place_qualified core.type of=ground.place_qualified closed=true
+@ground.place_qualified.scope core.slot of=ground.place_qualified key=scope kind=ref type=ground.place_scope required=true
+@ground.place_qualified.result core.slot of=ground.place_qualified key=result kind=ref type=ground.path_result required=true

@@ -1,25 +1,25 @@
 # Reuse the same preference, dominance, and unique-selection circuit as other lookups.
 @refine.bounded_scoped_lookup graph.rule
-  when="plan.artifact_goal id=?goal artifact=description"
+  when="plan.artifact_goal id=?goal inside.artifact=\"description paragraph\""
   when="plan.description_subject goal=?goal"
-  when="plan.output_bound id=?bound goal=?goal unit=sentence min=?minimum"
+  when="plan.output_bound id=?bound goal=?goal min=?minimum"
   unless="plan.output_bound id=?bound less.max=?minimum"
   when="plan.method id=?method operation=lookup relation=description"
   emit="plan.method_candidate ref.goal=?goal ref.method=?method tier=scoped"
 
 @refine.bounded_default_lookup graph.rule
-  when="plan.artifact_goal id=?goal artifact=description"
+  when="plan.artifact_goal id=?goal inside.artifact=\"description paragraph\""
   when="plan.description_subject goal=?goal"
-  when="plan.output_bound id=?bound goal=?goal unit=sentence min=?minimum"
+  when="plan.output_bound id=?bound goal=?goal min=?minimum"
   unless="plan.output_bound id=?bound less.max=?minimum"
   when="plan.method id=?method operation=lookup count.relation=0"
   emit="plan.method_candidate ref.goal=?goal ref.method=?method tier=default"
 
 @refine.bounded_description_step graph.rule stage=4
   when="plan.selection goal=?goal method=?method"
-  when="plan.artifact_goal id=?goal artifact=description"
+  when="plan.artifact_goal id=?goal inside.artifact=\"description paragraph\""
   when="plan.description_subject id=?subject goal=?goal label=?label"
-  when="plan.output_bound id=?bound goal=?goal unit=sentence min=?minimum"
+  when="plan.output_bound id=?bound goal=?goal min=?minimum"
   unless="plan.output_bound id=?bound less.max=?minimum"
   when="plan.method id=?method operation=lookup limit=?limit"
   unless="plan.description_subject goal=?goal different.id=?subject"
