@@ -5,7 +5,7 @@
 - turn 1 contains: Bibi
 - turn 1 max sentences: 2
 - turn 2 contains: Bibil
-- turn 3 contains: you are Bibil accept: your name is Bibil
+- turn 3 exact: Bibil accept: You are Bibil|Your name is Bibil
 - turn 4 contains: Bibi
 - turn 4 contains: Bibil
 - turn 4 excludes: bib
