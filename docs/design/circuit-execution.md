@@ -44,6 +44,20 @@ A counterexample at runtime `c057712` isolates the choice problem. Capture the a
 
 ## Learning from an observed failure
 
+### Choosing work across conversations
+
+Use the public conversation population to find a loss of capability before choosing an example to inspect. In the saved 341-turn WildChat sample, 338 unsupported turns have only `wire.reply.fallback` in the lineage of the planning stage's published outputs. Two turns reach a missing-knowledge outcome and one delivers a finding. In the fixed 340-turn suite the same fallback accounts for all 314 unsupported turns. An unsupported reply establishes where execution ended. Classifying the cause requires examining which request, artifact and knowledge reached that boundary. [External evidence](../../eval/external/wire/wildchat-1m.last-run.md) · [Fixed results](../../eval/wire/last-run.md)
+
+Keep three acceptance measures distinct when choosing an architectural change.
+
+1. **Extensibility.** Freeze the interpreter and translation rules. Add a previously unseen vocabulary entry, service or refinement method as typed SOP data. Verify that its wire participates in the trace and that removing it removes the capability.
+2. **Transfer.** Freeze the authored knowledge. Vary the conversation, domain terms, source artifact and way the task is requested. Check the resulting operation, its bound inputs and the delivered artifact. Include forms where execution would violate a constraint.
+3. **Chat coverage.** Compare complete saved conversations with the same reader, seeds and inputs. Report the number of delivered task results alongside content checks. Rerun on another sample before attributing a broad improvement to the change.
+
+The architectural priority at this boundary is to let the same graph rules join a conversation with installed, typed domain knowledge. In syntax interpretation this knowledge can associate lexical roles with operations. In refinement it can describe an effect, its applicability and its ordered subtasks. Each admitted record needs a stable identity and version so a frozen replay can explain or challenge the choice. The frequency of multiple syntax proposals measures one opportunity to improve this process. It cannot identify which missing capabilities are responsible for fallback.
+
+### Localizing and repairing a failure
+
 The working unit is an English turn, the admitted circuit, the stage programs and the expected observable result. Name the earliest boundary where the expected typed relationship is missing, wrong or unjustified. A grammatical alternative can still carry enough evidence for correct execution. A final wrong answer alone does not isolate the faulty boundary. Hold the earlier input, world revision and configuration constant when comparing interventions.
 
 | Evidence from the replay | Change to try | What verifies it |
