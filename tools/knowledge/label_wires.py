@@ -18,12 +18,15 @@ def convert(path):
         try:
             with gzip.open(path, "rt", encoding="utf8") as incoming, gzip.GzipFile(filename="", fileobj=temp, mode="wb", mtime=0, compresslevel=2) as out:
                 for entry in incoming:
-                    iri, label = json.loads(entry)
+                    iri, label, *rank = json.loads(entry)
+                    if rank and (len(rank) != 1 or not isinstance(rank[0], bool) or source != "wikidata_english"):
+                        raise ValueError("Invalid preferred label flag")
+                    flag = " preferred=true" if rank == [True] else ""
                     if not iri.strip() or not label.strip():
                         raise ValueError("Empty alias field")
                     key = hashlib.sha256((iri + "\0" + label).encode()).hexdigest()
                     term, text = (json.dumps(value, ensure_ascii=False) for value in (iri, label))
-                    line = f'@{source}.label.{key} kb.label term={term} text={text} source={source} source_id={term}\n'
+                    line = f'@{source}.label.{key} kb.label term={term} text={text} source={source} source_id={term}{flag}\n'
                     out.write(line.encode())
             temp.close()
             os.replace(temp.name, dest)

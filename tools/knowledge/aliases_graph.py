@@ -101,7 +101,7 @@ def export(rows, path):
                 while batch := rows.fetchmany(8192):
                     for item, value, priority in batch:
                         iri = (DIRECT_PROPERTY if item.startswith("P") else ENTITY) + item
-                        destination.write((json.dumps([iri, value], ensure_ascii=False) + "\n").encode("utf-8"))
+                        destination.write((json.dumps([iri, value, priority == 0], ensure_ascii=False) + "\n").encode("utf-8"))
                         ids.add(item)
                         if priority == 0:
                             preferred.add(item)

@@ -60,10 +60,12 @@ export async function buildBrowser({ path, inputs, articles, maxBytes = GIB, sou
       CREATE TABLE term(id INTEGER PRIMARY KEY,ns INTEGER NOT NULL,tail TEXT NOT NULL,UNIQUE(ns,tail));
       CREATE TABLE graph_sources(id INTEGER PRIMARY KEY,source TEXT NOT NULL UNIQUE,prefix TEXT NOT NULL,release TEXT NOT NULL,edges INTEGER,sha256 TEXT);
       CREATE TABLE edge(s INTEGER NOT NULL,p INTEGER NOT NULL,o INTEGER NOT NULL,src INTEGER NOT NULL,k TEXT NOT NULL,ev TEXT NOT NULL, UNIQUE(src,k));
+      CREATE TABLE preferred_label(term INTEGER PRIMARY KEY,display TEXT NOT NULL);
       CREATE TABLE alias(label TEXT NOT NULL,term INTEGER NOT NULL,display TEXT NOT NULL,origin TEXT NOT NULL,PRIMARY KEY(label,term)) WITHOUT ROWID;
       CREATE TABLE label_sources(source TEXT PRIMARY KEY,release TEXT NOT NULL,rows INTEGER NOT NULL,sha256 TEXT NOT NULL);`);
     const intern = terms(db);
     const put = db.prepare('INSERT INTO edge VALUES (?,?,?,?,?,?)');
+    const putPreferred = db.prepare('INSERT INTO preferred_label VALUES (?,?)');
     const putAlias = db.prepare('INSERT OR IGNORE INTO alias VALUES (?,?,?,?)');
     const lookup = db.prepare('SELECT t.id FROM term t JOIN namespace n ON n.id=t.ns WHERE n.uri=? AND t.tail=?');
     const putSource = db.prepare('INSERT INTO graph_sources(source,prefix,release) VALUES (?,?,?)');
@@ -83,6 +85,7 @@ export async function buildBrowser({ path, inputs, articles, maxBytes = GIB, sou
         const term = lookup.get(...splitTerm(iri));
         if (!term) throw new Error('Unbound label '+iri);
         putAlias.run(normalizeLabel(label),term.id,label,origin);
+        if (attrFirst(w,'preferred') === 'true') putPreferred.run(term.id,label);
         rows++;
       });
       return {rows,sha256:hash.digest('hex')};

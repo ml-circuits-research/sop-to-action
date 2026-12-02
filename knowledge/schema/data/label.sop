@@ -4,3 +4,4 @@
 @kb.label.text core.slot of=kb.label key=text kind=string required=true
 @kb.label.source core.slot of=kb.label key=source kind=atom required=true
 @kb.label.source_id core.slot of=kb.label key=source_id kind=string required=true
+@kb.label.preferred core.slot of=kb.label key=preferred kind=boolean

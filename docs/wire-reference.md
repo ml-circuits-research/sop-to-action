@@ -189,6 +189,7 @@ An English name or alias used to build the graph's normalized label index.
 | `text` | 1 | string | Display name or alias. |
 | `source` | 1 | atom | Label release key. |
 | `source_id` | 1 | string | Source identifier. The portable builder requires the term IRI here. |
+| `preferred` | 0–1 | boolean | The label release identifies this English name as preferred for display. |
 
 ## Invocation, result, and rendering
 

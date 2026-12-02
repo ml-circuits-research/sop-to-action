@@ -1,5 +1,5 @@
 {
-  "bytes": 852459520,
+  "bytes": 862101504,
   "maxBytes": 1073741824,
   "records": {
     "simplewiki": 241787
@@ -34,7 +34,8 @@
   "additionalLabelStreams": {
     "wikidata_english": {
       "rows": 671923,
-      "sop_sha256": "d61d484360c69723a4932c4e3f8d5e58b111dd7284107565da80fc12c9eb0a2d"
+      "sop_sha256": "2c4a044e6084c6559f60d27349d8c2e890483d571beff4be53f1b8ca1a39638a"
     }
-  }
+  },
+  "preferredDisplayLabels": 361513
 }

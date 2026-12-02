@@ -42,6 +42,9 @@ try {
   if (db.prepare("SELECT 1 FROM sqlite_schema WHERE name='graph_sources'").get()) {
     info.graphSources = db.prepare('SELECT source,edges,sha256 FROM graph_sources ORDER BY source').all();
     info.graphEdges = info.graphSources.reduce((n, row) => n + row.edges, 0);
+    if (db.prepare("SELECT 1 FROM sqlite_schema WHERE name='preferred_label'").get()) {
+      info.preferredDisplayLabels = db.prepare('SELECT COUNT(*) AS n FROM preferred_label').get().n;
+    }
     info.indexedLabelPairs = db.prepare('SELECT COUNT(*) AS n FROM alias').get().n;
   }
   info.assertions = info.records + (info.graphEdges ?? 0);
