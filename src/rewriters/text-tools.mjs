@@ -21,13 +21,16 @@ export const TEXT_DATA_FILE = fileURLToPath(
   new URL('../../knowledge/rules/plan/text-corrections.sop', import.meta.url),
 );
 
-/** Finding kinds that carry a realized artifact (the reply IS these lines, verbatim). */
+export const EMPTY_EXTRACTION_KIND = 'extraction_empty';
+
+/** Finding kinds that carry an artifact reply, including a successful empty extraction. */
 export const ARTIFACT_KINDS = new Set([
   'proofread_result',
   'summary_result',
   'rewrite_result',
   'outline_result',
   'extracted_item',
+  EMPTY_EXTRACTION_KIND,
   'formatted_output',
 ]);
 
@@ -788,14 +791,25 @@ export function opTextOutline({ circuit, ctx, wave }) {
 export function opTextExtract({ circuit, ctx, wave }) {
   const data = loadTextData();
   const payload = resolvePayload({ circuit, ctx, data });
-  if (!payload.text) return { summary: 'no payload to extract from' };
+  const blankPayload = payload.source === 'artifact' && String(ctx.text ?? '').trimEnd().endsWith(':');
+  if (!payload.text || blankPayload) return { summary: 'no payload to extract from' };
   const intent = circuit.byType('turn.intent').find((w) => attrFirst(w, 'kind') === 'extract');
   const wanted = attrFirst(intent, 'arg.extract', 'items');
   const type = data.extractTypes.find((t) => t.name === wanted)
     || data.extractTypes.find((t) => t.name === 'items');
   const sentences = splitSentencesClean(payload.text).map((s) => s.trim()).filter(Boolean);
   const matches = sentences.filter((s) => extractMatches(s, type));
-  if (!matches.length) return { summary: `no ${wanted} found in the payload` };
+  if (!matches.length) {
+    const finding = findingWire(circuit, {
+      kind: EMPTY_EXTRACTION_KIND,
+      text: `No ${type.name} found in the supplied text.`,
+      sourceShard: 'text.extract',
+      attr: type.name,
+      val: '0',
+    });
+    publishArtifact({ circuit, wave, viaOp: 'text.extract', findings: [finding] });
+    return { summary: `no ${type.name} found in the payload` };
+  }
   const findings = matches.map((s, i) => findingWire(circuit, {
     kind: 'extracted_item',
     text: s,

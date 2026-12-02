@@ -12,7 +12,7 @@ import { STOP_WORDS } from '../knowledge/lemmatize.mjs';
 import { resolvedConstraints } from '../knowledge/preferences.mjs';
 import { splitSentencesClean } from '../nlu/reader.mjs';
 import { lowerLeadUnlessProper, numericAnswerToken } from '../realize/realizer.mjs';
-import { ARTIFACT_KINDS, TEXT_TRACE_KINDS } from './text-tools.mjs';
+import { ARTIFACT_KINDS, EMPTY_EXTRACTION_KIND, TEXT_TRACE_KINDS } from './text-tools.mjs';
 
 /**
  * Symbolic summarization (compression), logical micro-composition (expansion),
@@ -229,6 +229,7 @@ const ARTIFACT_PRIORITY = [
   'summary_result',
   'outline_result',
   'extracted_item',
+  EMPTY_EXTRACTION_KIND,
   'formatted_output',
 ];
 
@@ -783,17 +784,18 @@ function numberOnlyMove(circuit, turn, dropped) {
   const unresolvedTarget = circuit.byType('turn.entity').some((wire) =>
     attrFirst(wire, 'known') === 'false' && attrFirst(wire, 'proper_unknown') === 'true');
   const matches = new Map();
-  if (questions.length === 1 && turn.targets.size === 1 && !unresolvedTarget) {
-    for (const finding of circuit.activeByType('solve.finding')) {
-      if (dropped.has(finding.id) || attrFirst(finding, 'answer_to') !== questions[0].id) continue;
-      if (!turn.targets.has(attrFirst(finding, 'entity', '').toLowerCase())) continue;
-      const token = numericAnswerToken(finding);
-      if (token) matches.set(token, finding.id);
-    }
+  const questionIds = new Set(questions.map((wire) => wire.id));
+  for (const finding of circuit.activeByType('solve.finding')) {
+    if (dropped.has(finding.id) || !questionIds.has(attrFirst(finding, 'answer_to'))) continue;
+    if (!turn.targets.has(attrFirst(finding, 'entity', '').toLowerCase())) continue;
+    const token = numericAnswerToken(finding);
+    if (token) matches.set(token, finding.id);
   }
-  return matches.size === 1
-    ? { move: 'answer_number', refIds: [...matches.values()] }
-    : { move: 'final_unknown', refIds: [] };
+  if (matches.size === 0) return null;
+  if (matches.size > 1 || questions.length !== 1 || turn.targets.size !== 1 || unresolvedTarget) {
+    return { move: 'final_unknown', refIds: [] };
+  }
+  return { move: 'answer_number', refIds: [...matches.values()] };
 }
 
 export function opTransformSummarize({ circuit, ctx, wave }) {
@@ -921,11 +923,18 @@ export function opChatReply({ circuit, ctx, wave }) {
   // A verbatim artifact turn answers with the artifact and nothing else: no intent-driven
   // acknowledgement/confirmation/decline move may be prepended to it.
   const verbatimArtifact = verbatimArtifactReply(style, circuit) && primaryArtifactIds(circuit).length > 0;
+  const numericMove = numberOnly && !verbatimArtifact ? numberOnlyMove(circuit, turn, filter.dropped) : null;
 
   // ---- 2. Intent-driven moves (acknowledge / confirm / decline) ---------------
   const plannedByPolicy = [];
   const protectedTexts = new Set();
-  for (const rule of (verbatimArtifact || numberOnly ? [] : constraints)) {
+  if (verbatimArtifact) {
+    for (const id of primaryArtifactIds(circuit)) {
+      const finding = circuit.get(id);
+      if (attrFirst(finding, 'kind') === EMPTY_EXTRACTION_KIND) protectedTexts.add(clauseKey(findingText(finding)));
+    }
+  }
+  for (const rule of (verbatimArtifact || numericMove ? [] : constraints)) {
     if (rule.onHit !== 'emit_move' || !rule.emitMove) continue;
     if (!constraintApplies(rule, { intents, exemptions })) continue;
     if (rule.emitKind && rule.emitKind === 'social_ack' && ackPolicy === 'minimal') continue;
@@ -997,8 +1006,7 @@ export function opChatReply({ circuit, ctx, wave }) {
   const artifactAnswers = verbatimArtifact && primaryArtifactIds(circuit).length > 0;
   // Only a move that still carries material is a planned move; a surviving move with no findings
   // (a closing question, a greeting) rides along with it and is dropped with it.
-  const numericReply = numberOnly && !artifactAnswers;
-  const existingMoves = artifactAnswers || numericReply
+  const existingMoves = artifactAnswers || numericMove
     ? []
     : strategyMoves.filter((m) => survives(m) && attrValues(m, 'finding').length);
   const unusedMoves = strategyMoves.filter((m) => !existingMoves.includes(m));
@@ -1009,7 +1017,7 @@ export function opChatReply({ circuit, ctx, wave }) {
   let planned = false;
 
   if (!moveWires.length) {
-    const plannedMoves = numericReply ? [numberOnlyMove(circuit, turn, filter.dropped)] : planDiscourseMoves({
+    const plannedMoves = numericMove ? [numericMove] : planDiscourseMoves({
       circuit,
       session,
       style,
@@ -1224,7 +1232,8 @@ export function commitTurnToSession(session, circuit, { text = '', replyText = n
 
   // The artifact this turn delivered, so a follow-up ("now make it more formal") can resolve its
   // payload from it: `extract_payload`/`resolvePayload` read session.lastArtifact.
-  const artifactIds = primaryArtifactIds(circuit);
+  const artifactIds = primaryArtifactIds(circuit)
+    .filter((id) => attrFirst(circuit.get(id), 'kind') !== EMPTY_EXTRACTION_KIND);
   const artifactLines = artifactIds.map((id) => attrFirst(circuit.get(id), 'text', '')).filter(Boolean);
   const lastArtifact = artifactLines.length
     ? {

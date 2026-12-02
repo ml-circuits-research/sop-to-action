@@ -73,7 +73,8 @@ export function answerTokenFor(finding) {
 
 export function numericAnswerToken(finding) {
   const value = String(attrFirst(finding, 'val', '')).trim();
-  return /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?$/i.test(value) ? value : '';
+  if (!value || !Number.isFinite(Number(value))) return '';
+  return [...value].every((char) => (char >= '0' && char <= '9') || '+-.eE'.includes(char)) ? value : '';
 }
 
 /**

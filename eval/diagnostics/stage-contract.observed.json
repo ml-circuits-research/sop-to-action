@@ -64,13 +64,13 @@
         "goal": "pass",
         "capability lowering": "pass",
         "tool result": "pass",
-        "reply": "mismatch"
+        "reply": "pass"
       },
-      "firstMismatch": "reply",
+      "firstMismatch": null,
       "observed": {
         "intents": "@ti10 turn.intent kind=extract source=lc2 arg.extract=dates",
-        "goalAndSteps": "@ps11 plan.step cap=text.extract order=1 level=primitive status=done depth=0 serves_intent=$ti10 requires=extract_text requires=transform_text by_rule=capability_match:extract_text+transform_text\n@pg1 plan.goal mode=extract kind=transform_text artifact=verbatim_artifact topic=\"workshop\" level=goal status=ready steps=$ps11 intents=$ti10 refine_budget=7 max_depth=4 constraints=$cr12 constraints=$cr13 constraints=$cr14 constraints=$cr15 constraints=$cr16 constraints=$cr17 constraints=$cr18 constraints=$cr19 constraints=$cr20 constraints=$cr21 constraints=$cr22 constraints=$cr23 constraints=$cr24 constraints=$cr25 constraints=$cr26 constraints=$cr27 constraints=$cr28\n@ps31 plan.step cap=explore.serendipity order=2 status=done via_rewrite=$rw30",
-        "findings": "@sf32 solve.finding kind=serendipity entity=workshop attr=time val=\"morning, afternoon\" text=\"workshop is typically associated with morning and afternoon\" source_shard=\"k.scenes/shards/scenes-indoors\" source_wire=k.scenes.scene.workshop interest=1.50\n@sf33 solve.finding kind=serendipity entity=date attr=gloss val=\"the specified day of the month\" text=\"date is the specified day of the month\" source_shard=\"k.words/shards/da\" source_wire=k.words.date.noun.1 interest=6.75",
+        "goalAndSteps": "@ps11 plan.step cap=text.extract order=1 level=primitive status=done depth=0 serves_intent=$ti10 requires=extract_text requires=transform_text by_rule=capability_match:extract_text+transform_text\n@pg1 plan.goal mode=extract kind=transform_text artifact=verbatim_artifact topic=\"workshop\" level=goal status=ready steps=$ps11 intents=$ti10 refine_budget=7 max_depth=4 constraints=$cr12 constraints=$cr13 constraints=$cr14 constraints=$cr15 constraints=$cr16 constraints=$cr17 constraints=$cr18 constraints=$cr19 constraints=$cr20 constraints=$cr21 constraints=$cr22 constraints=$cr23 constraints=$cr24 constraints=$cr25 constraints=$cr26 constraints=$cr27 constraints=$cr28\n@ps32 plan.step cap=explore.serendipity order=2 status=done via_rewrite=$rw31",
+        "findings": "@sf30 solve.finding kind=extraction_empty entity=payload attr=dates val=\"0\" text=\"No dates found in the supplied text.\" source_shard=\"text.extract\"\n@sf33 solve.finding kind=serendipity entity=workshop attr=time val=\"morning, afternoon\" text=\"workshop is typically associated with morning and afternoon\" source_shard=\"k.scenes/shards/scenes-indoors\" source_wire=k.scenes.scene.workshop interest=1.50\n@sf34 solve.finding kind=serendipity entity=date attr=gloss val=\"the specified day of the month\" text=\"date is the specified day of the month\" source_shard=\"k.words/shards/da\" source_wire=k.words.date.noun.1 interest=6.75",
         "toolTrace": [
           {
             "op": "interpret.resolve_clauses",
@@ -86,7 +86,7 @@
           },
           {
             "op": "meta.replan",
-            "summary": "replan(missing_attribute_pivot) -> +explore.serendipity"
+            "summary": "replan(enrich_dry_answer) -> +explore.serendipity"
           },
           {
             "op": "plan.execute_next_step",
@@ -98,10 +98,10 @@
           },
           {
             "op": "chat.reply",
-            "summary": "realized 2 discourse moves (dropped 0 findings, 0 repeated clauses)"
+            "summary": "realized 1 discourse moves (dropped 1 findings, 0 repeated clauses)"
           }
         ],
-        "reply": "A related detail is that workshop is typically associated with morning and afternoon. Date is the specified day of the month. Want to stay with lunch or switch to something else?"
+        "reply": "No dates found in the supplied text."
       }
     }
   ]

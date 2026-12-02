@@ -256,6 +256,11 @@ test('number-only requests render the shared grounded value across strategies', 
       assert.ok(res.circuit.byType('lex.cue').some((c) => attrFirst(c, 'value') === 'number_only'), strategyOverride);
       assert.equal(res.reply, '8', strategyOverride);
     }
+    const session = synth.createSession();
+    const math = await session.turn('What is 20% of 250? Only the number.');
+    assert.match(math.reply, /\bis 50\b/);
+    const units = await session.turn('What is 100 kilometres in miles? Only the number.');
+    assert.match(units.reply, /\b62\.1371\b/);
   } finally {
     await synth.close();
   }
@@ -275,7 +280,7 @@ test('number-only rendering selects the grounded scalar and drops strategy moves
     return attrFirst(circuit.get('reply1'), 'text', '');
   };
   assert.equal(run(`${base}\n${exact}`), '0');
-  assert.match(run(base), /don't have a verified answer/);
+  assert.notEqual(run(base), '1982', 'the legacy path never upgrades an unrelated value to a bare scalar');
   assert.match(run(`${base}\n${exact}\n${conflicting}`), /don't have a verified answer/);
 });
 

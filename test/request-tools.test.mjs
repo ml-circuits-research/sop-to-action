@@ -7,6 +7,7 @@ import { attrFirst, attrValues } from '../src/core/sop.mjs';
 import { splitSentencesClean } from '../src/nlu/reader.mjs';
 import { DiscourseRealizer } from '../src/realize/realizer.mjs';
 import { createRewriterRegistry } from '../src/rewriters/index.mjs';
+import { AVAILABLE_STRATEGIES, createSynthesizer } from '../src/index.mjs';
 import { commitTurnToSession, opChatReply } from '../src/rewriters/transforms.mjs';
 import {
   ARTIFACT_KINDS,
@@ -238,6 +239,46 @@ test('extract keeps only the payload sentences that carry the requested evidence
   });
   assert.equal(reply, 'The launch was in March 2021.\nWe met Ana in May.');
   assert.equal(findingsOf(circuit, 'extracted_item').length, 2);
+});
+
+test('an empty extraction is reported again when requested and cannot replace the last reusable artifact', async () => {
+  const session = freshSession();
+  const first = await runTurn({
+    kind: 'extract', text: 'Extract the numbers: We need 12 seats.', caps: ['text.extract'],
+    intentArgs: { 'arg.extract': 'numbers' }, session,
+  });
+  commitTurnToSession(session, first.circuit, { text: first.text });
+  for (const text of ['Extract the numbers: We need more seats.', 'Extract the numbers: The doors are open.']) {
+    const result = await runTurn({ kind: 'extract', text, caps: ['text.extract'], intentArgs: { 'arg.extract': 'numbers' }, session });
+    assert.equal(result.reply, 'No numbers found in the supplied text.');
+    assert.equal(findingsOf(result.circuit, 'extracted_item').length, 0);
+    const [empty] = findingsOf(result.circuit, 'extraction_empty');
+    assert.equal(attrFirst(empty, 'val'), '0');
+    assert.equal(attrFirst(empty, 'attr'), 'numbers');
+    commitTurnToSession(session, result.circuit, { text });
+    assert.equal(session.lastArtifact.text, 'We need 12 seats.');
+    assert.equal(session.history.at(-1).facts.length, 0);
+  }
+  const missing = await runTurn({
+    kind: 'extract', text: 'Extract the numbers:', caps: ['text.extract'],
+    intentArgs: { 'arg.extract': 'numbers' }, session,
+  });
+  assert.equal(findingsOf(missing.circuit, 'extraction_empty').length, 0);
+  assert.equal(findingsOf(missing.circuit, 'extracted_item').length, 0);
+});
+
+test('strategies answer an empty extraction without unrelated facts', async () => {
+  const synth = await createSynthesizer({ nluReader: {} });
+  const syntaxSopOverride = '@c1 syntax.clause form=imperative verb="Extract" complement=$n1\n@n1 syntax.nominal dependent="the" head="dates"';
+  try {
+    for (const strategyOverride of AVAILABLE_STRATEGIES) {
+      const result = await synth.createSession().turn('Extract the dates: The workshop starts after lunch.', { syntaxSopOverride, strategyOverride });
+      assert.equal(result.reply, 'No dates found in the supplied text.', strategyOverride);
+      assert.equal(findingsOf(result.circuit, 'extraction_empty').length, 1, strategyOverride);
+    }
+  } finally {
+    await synth.close();
+  }
 });
 
 // =============================================================================
