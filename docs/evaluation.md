@@ -140,3 +140,13 @@ The 1% stratified sample with seed `general-transfer-01` contains 200 of the 20,
 | Conversation | 36 | 0 | 0 |
 
 Live, rescored and paired reports now include `stageProgress` for the whole sample and each corpus category. For each stage, `through` counts turns that completed every stage so far with a nonempty output. `firstStop` reports the first empty output, interruption or missing observation. Later fallback text can be perfectly well-formed after an empty planning stage. It cannot advance that turn's count. A populated circuit still needs role, reference and semantic assertions. In particular, the two lookup results above contained no answer. The reader status and the stage signal are separate observations. Diagnosing a reader error versus a missing grounding rule requires inspection of the admitted syntax. New reports record stage order. Older reports use the currently installed order when rescored.
+
+Use the structural profile to distinguish absent grammar from empty grounding. It verifies the snapshot checksum, reader and ordered turn identity against the saved report and prints only aggregates.
+
+```sh
+node eval/diagnostics/syntax-coverage.mjs build/eval/wildchat-report.json build/eval/wildchat-syntax.json
+```
+
+In the reserved sample, 327 turns had a successful parse and empty grounding, two produced a grounding output, and three had reader errors. The largest successfully parsed group with no grounding had one imperative clause, a relation, and no coordination (29 turns). The next group combined imperative, declarative and nonfinite clauses with a relation and coordination (26 turns). A shared shape identifies a place to examine role bindings. It does not establish that the requests ask for the same operation.
+
+The optional practice-question checks apply to recognized affirmative numeric multiple-choice requests. They distinguish item count and choice structure from correctness. For supported decimal and factor questions, the evaluator recomputes the key and checks whether the displayed working contains a relevant, valid equation. Ambiguous or unsupported explanations stay unscored. These checks run inside the deterministic evaluator and never authorize a chat capability. [Checker and limits](https://github.com/ml-circuits-research/sop-to-action/blob/main/eval/external/practice-checks.mjs)
