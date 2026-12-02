@@ -15,6 +15,8 @@ The SOP schemas define fields, cardinality, and reference targets. The stage dec
 | A binding to the previous factual topic | The owner of a supported property lookup | The requested property still needs its own evidence and lookup result. |
 | A binding to the preceding delivered artifact | The source of a revision | An unsupported revision or unsatisfied length constraint can still block delivery. |
 
+In the chat CLI, `/debug` shows the last completed turn. Under the semantic and planning outputs, the compact trace follows the semantic references and prints the supporting wires, including internal candidate sets, lexical spans and policy rows. Shared evidence is printed once. `/debug full` includes the stage inputs.
+
 ## Required evidence and unresolved inputs
 
 | Wire asserting a decision | Mandatory context | How a missing or inconsistent value surfaces |
@@ -30,7 +32,7 @@ Three checks have different responsibilities. The closed schema checks presence,
 
 ## Bind a lexical question
 
-In “What does kinetic energy mean?”, the lexical question policy assigns the interrogative complement to “What” and selects the subject as the definition target. The lexical alignment pass connects the question word, auxiliary and predicate to their exact source spans. The nominal assembly in `syntax_to_semantics` produces the subject constituent. Within `syntax_to_plan`, the first rule pass verifies that those parts account for the whole question and licenses the internal `sem.definition_question` wire. The next pass lowers a unique license into a `kind_definition` goal and keeps the surface constituent as its lookup label. The goal retains the evidence reference. [Question policy](../knowledge/preferences/defaults/lexical-definition.sop) · [Grounding rules](../knowledge/stages/syntax-to-plan/lexical-definition.sop)
+In “What does kinetic energy mean?”, the lexical question policy assigns the interrogative complement to “What” and selects the subject as the definition target. The lexical alignment pass connects the question word, auxiliary and predicate to their exact source spans. The nominal assembly in `syntax_to_semantics` produces the subject constituent. Within `syntax_to_plan`, the first rule pass verifies that those parts account for the whole question and licenses the internal `sem.definition_question` wire. The next pass lowers a unique license into a `kind_definition` goal and keeps the surface constituent as its lookup label. The goal retains the evidence reference. [Question policy](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/preferences/defaults/lexical-definition.sop) · [Grounding rules](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/syntax-to-plan/lexical-definition.sop)
 
 ## Trace a qualified request
 
