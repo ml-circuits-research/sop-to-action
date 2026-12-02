@@ -1,0 +1,86 @@
+# Both independent tool activations must have produced their own related
+# result before we judge which one supplied the observed reply.
+@legality.probe_observed graph.rule
+  when="legality.target activation=?activation"
+  when="tool.lookup id=?activation input=?step"
+  when="plan.step id=?step label=?label relation=?relation fold.label=?folded"
+  when="tool.result id=?result step=?step label=?label relation=?relation all.evidence=?evidence"
+  when="exec.receipt activation=?activation operation=tool.lookup scope=tool_execution writes=?result"
+  unless="tool.result step=?step different.id=?result"
+  unless="tool.result id=?result status=found count.evidence=0"
+  unless="kb.record inside.id=?evidence different.fold.label=?folded"
+  unless="kb.record inside.id=?evidence different.relation=?relation"
+  unless="kb.edge inside.id=?evidence"
+  emit="legality.probed ref.step=?step ref.result=?result"
+
+@legality.exact_retains_priority graph.rule stage=1
+  when="legality.alternative choice=?choice exact=?exact fallback=?fallback"
+  when="legality.probed step=?exact result=?result"
+  when="legality.probed step=?fallback"
+  when="tool.result id=?result inside.status=\"found ambiguous unavailable\""
+  emit="legality.selected ref.choice=?choice ref.result=?result"
+
+@legality.bounded_on_miss graph.rule stage=1
+  when="legality.alternative choice=?choice exact=?exact fallback=?fallback count.bound=1"
+  when="legality.probed step=?exact result=?literal"
+  when="tool.result id=?literal status=missing"
+  when="legality.probed step=?fallback result=?result"
+  emit="legality.selected ref.choice=?choice ref.result=?result"
+
+@legality.unbounded_on_miss graph.rule stage=1
+  when="legality.alternative choice=?choice exact=?exact fallback=?fallback count.bound=0"
+  when="legality.probed step=?exact result=?literal"
+  when="tool.result id=?literal status=missing"
+  when="legality.probed step=?fallback result=?result"
+  when="tool.result id=?result status=found count.evidence=1"
+  emit="legality.selected ref.choice=?choice ref.result=?result"
+
+@legality.unbounded_kind_alternatives graph.rule stage=1
+  when="legality.alternative choice=?choice exact=?exact fallback=?fallback count.bound=0"
+  when="legality.probed step=?exact result=?literal"
+  when="tool.result id=?literal status=missing"
+  when="legality.probed step=?fallback result=?result"
+  when="tool.result id=?result relation=kind_definition inside.status=\"found ambiguous\""
+  emit="legality.selected ref.choice=?choice ref.result=?result"
+
+@legality.unbounded_no_usable_alternate graph.rule stage=1
+  when="legality.alternative choice=?choice exact=?exact fallback=?fallback count.bound=0"
+  when="legality.probed step=?exact result=?literal"
+  when="tool.result id=?literal status=missing"
+  when="legality.probed step=?fallback result=?other"
+  unless="tool.result id=?other status=found count.evidence=1"
+  unless="tool.result id=?other relation=kind_definition inside.status=\"found ambiguous\""
+  emit="legality.selected ref.choice=?choice ref.result=?literal"
+
+@legality.direct_consumer graph.rule stage=2
+  when="legality.selected choice=?choice result=?result"
+  when="legality.observed_render render=?render"
+  when="cnl.render id=?render input=?result input=?template count.input=2"
+  when="cnl.template id=?template status=?status"
+  when="legality.observed_reply reply=?reply"
+  when="chat.reply id=?reply source=?result template=?template result=?status"
+  when="exec.receipt activation=?render operation=cnl.render scope=realization writes=?reply"
+  unless="legality.selected choice=?choice different.result=?result"
+  unless="legality.observed_render different.render=?render"
+  unless="legality.observed_reply different.reply=?reply"
+  emit="legality.consumed ref.choice=?choice"
+
+@legality.excerpt_consumer graph.rule stage=2
+  when="legality.selected choice=?choice result=?result"
+  when="legality.alternative choice=?choice bound=?bound"
+  when="cnl.excerpt_result id=?excerpt lookup=?result bound=?bound status=?status"
+  when="legality.observed_render render=?render"
+  when="cnl.render id=?render input=?excerpt input=?template count.input=2"
+  when="cnl.template id=?template status=?status"
+  when="legality.observed_reply reply=?reply"
+  when="chat.reply id=?reply source=?excerpt template=?template result=?status"
+  when="exec.receipt activation=?render operation=cnl.render scope=realization writes=?reply"
+  unless="legality.selected choice=?choice different.result=?result"
+  unless="legality.observed_render different.render=?render"
+  unless="legality.observed_reply different.reply=?reply"
+  emit="legality.consumed ref.choice=?choice"
+
+@legality.consumer_unproved graph.rule stage=3
+  when="legality.alternative choice=?choice"
+  unless="legality.consumed choice=?choice"
+  emit="legality.violation kind=unproved_consumer ref.witness=?choice"

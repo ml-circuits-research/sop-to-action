@@ -63,3 +63,29 @@ The nine verified lowerings produced one found result and eight source misses. N
 The six outside-contract turns used dual exact/alternative lookups. There were three definite-title choices, one indefinite noun-kind choice, and two lexical choices. Their exact probes all missed. Two alternates found a source and four missed. The unchanged checker reported violations on all six of these turns because it has no rule for a label-changing alternate. Those raw rejections show a limitation of the experimental contract. They are excluded from the in-contract counts and do not establish errors in the production replies. Across all 15 lookup turns, the production schema accepted all observed lowerings. The 21 invocation results comprised three finds and 18 misses.
 
 This shadow check has no independent verdicts for every conversation. It measures where the fixed rules apply and how they behave on those observed lowerings. Source retrieval success, answer quality, and legality on unsupported forms remain separate.
+
+## Ordered alternatives
+
+The optional alternative experiment keeps the original verifier and its measurements reproducible. It adds a separate SOP legality world for the six observed label-alternative plans and a second SOP check for the observed consumer. It runs offline and makes no changes to production.
+
+```sh
+node eval/fixtures/lowering-legality/alternative-shadow.mjs --pack knowledge/data/browser.sqlite
+node --test eval/fixtures/lowering-legality/run.test.mjs eval/fixtures/lowering-legality/alternative-shadow.test.mjs
+```
+
+The lowering check joins the exact and alternate steps to their shared goal, method, and limit. It checks the exact label, the declared alternate label and relation, and the scoped article or lexical proof that owns the alternate. Bounded descriptions must preserve the same subject and bound across both steps. The consumer check joins each invocation to its own tool result and receipt. It then checks which result the observed render and reply used, including a bounded excerpt when one is present.
+
+Exact-first refers to reply selection. Production lowers both lookup invocations independently. In every observed pair both lookups ran in the same tool-execution wave. Selection then gives a non-missing literal result priority. After a miss, an unbounded request can select a usable alternate. The bounded branch can select the alternate and report its missing status. The constructed control shows why these are separate properties. Both records exist, both lookups run in wave 1, and the literal record supplies the reply. A counterexample that instead renders the alternate remains schema-valid and fails the consumer check.
+
+### Measurements
+
+The SQLite and syntax snapshots are the same as in the original shadow check. Of the 69 original turns, six produced a label-alternative pair, nine produced other lookup lowerings, and 54 had no observed lookup lowering. The original legality check accepted none of the six pairs. The expanded check verified all six lowerings and all six observed consumers. All six literal probes missed. Two alternates found a record and four missed. The both-found case is a constructed control with its own source records and is excluded from the natural denominator.
+
+| Mutation boundary | Cases | Accepted by schema | Accepted by expanded verifier |
+| --- | ---: | ---: | ---: |
+| Lowering | 24 | 24 | 0 |
+| Selection | 16 | 16 | 0 |
+
+Lowering mutations swap the precedence ports, drop the alternate invocation, change the alternate operand, or cross the nominal or lexical evidence. Consumer mutations redirect the reply to the other probe, detach its lookup receipt, or replace a literal miss with a literal-unavailable status while leaving the alternate in the reply. These mutation verdicts are declared independently of the checker.
+
+The reusable invariants are ownership, one target per source, ordered alternatives, and receipt-backed consumption. The rules for which article or lexical proof licenses a label change, and for which result statuses permit fallback, mirror the existing Olivaw policy. The experiment checks conformance to that declared policy and detects the measured wiring errors. It is not an independent semantic oracle for equivalence between labels, source correctness, or reply quality. It does not establish coverage on unobserved conversations or on other lowering families.

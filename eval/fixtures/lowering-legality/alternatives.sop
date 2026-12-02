@@ -1,0 +1,89 @@
+# The literal and alternate use two distinct steps from one lookup method.
+# A grammatical article must be owned by the named goal's clause.
+@legality.article_direct_object graph.rule
+  when="plan.label_alternative id=?alternative goal=?goal nominal=?noun article=?article"
+  when="plan.goal id=?goal source=?clause"
+  when="syntax.nominal id=?noun first.dependent=?article"
+  when="syntax.clause id=?clause complement=?noun"
+  emit="legality.direct_article ref.alternative=?alternative"
+
+@legality.article_direct_subject graph.rule
+  when="plan.label_alternative id=?alternative goal=?goal nominal=?noun article=?article"
+  when="plan.goal id=?goal source=?clause"
+  when="syntax.nominal id=?noun first.dependent=?article"
+  when="syntax.clause id=?clause subject=?noun"
+  emit="legality.direct_article ref.alternative=?alternative"
+
+@legality.article_attached_topic graph.rule
+  when="plan.label_alternative id=?alternative goal=?goal nominal=?noun article=?article"
+  when="plan.goal id=?goal source=?clause"
+  when="syntax.nominal id=?noun first.dependent=?article"
+  when="syntax.relation from=?clause to=?noun count.negation=0"
+  emit="legality.direct_article ref.alternative=?alternative"
+
+@legality.article_same_relation graph.rule
+  when="plan.label_choice id=?choice alternative=?alternative exact=?exact fallback=?fallback different.fallback=?exact identity=?identity"
+  when="plan.label_alternative id=?alternative goal=?goal label=?short article=the"
+  when="legality.direct_article alternative=?alternative"
+  when="plan.article_license alternative=?alternative identity=?identity"
+  when="graph.label_identity_result id=?identity query=?query inside.status=\"same unobserved unavailable\""
+  when="graph.label_identity_query id=?query literal=?long alternate=?short"
+  when="plan.goal id=?goal label=?long relation=?relation count.right_label=0"
+  when="plan.step id=?exact operation=lookup goal=?goal label=?long relation=?relation method=?method limit=?limit count.bound=0"
+  when="plan.step id=?fallback operation=lookup goal=?goal label=?short relation=?relation method=?method limit=?limit count.bound=0"
+  emit="legality.alternative ref.choice=?choice ref.exact=?exact ref.fallback=?fallback"
+
+@legality.article_kind_relation graph.rule
+  when="plan.label_choice id=?choice alternative=?alternative exact=?exact fallback=?fallback different.fallback=?exact count.identity=0"
+  when="plan.label_alternative id=?alternative goal=?goal label=?short inside.article=\"a an\""
+  when="legality.direct_article alternative=?alternative"
+  when="plan.goal id=?goal label=?long inside.relation=\"description kind_definition\" relation=?relation count.right_label=0"
+  when="plan.step id=?exact operation=lookup goal=?goal label=?long relation=?relation method=?method limit=?limit count.bound=0"
+  when="plan.step id=?fallback operation=lookup goal=?goal label=?short relation=kind_definition method=?method limit=?limit count.bound=0"
+  when="plan.method id=?method operation=lookup count.relation=0"
+  emit="legality.alternative ref.choice=?choice ref.exact=?exact ref.fallback=?fallback"
+
+@legality.article_bounded graph.rule
+  when="plan.label_choice id=?choice alternative=?alternative exact=?exact fallback=?fallback different.fallback=?exact identity=?identity"
+  when="plan.label_alternative id=?alternative goal=?goal nominal=?noun label=?short article=the"
+  when="syntax.nominal id=?noun first.dependent=the"
+  when="plan.article_license alternative=?alternative identity=?identity"
+  when="graph.label_identity_result id=?identity query=?query inside.status=\"same unobserved unavailable\""
+  when="graph.label_identity_query id=?query literal=?long alternate=?short"
+  when="plan.artifact_goal id=?goal inside.artifact=\"description paragraph\""
+  when="plan.description_subject id=?subject goal=?goal source=?noun label=?long"
+  when="plan.output_bound id=?bound goal=?goal inside.unit=\"sentence paragraph\" min=?min"
+  unless="plan.output_bound id=?bound less.max=?min"
+  when="plan.step id=?exact operation=lookup goal=?goal label=?long relation=description subject=?subject bound=?bound method=?method limit=?limit"
+  when="plan.step id=?fallback operation=lookup goal=?goal label=?short relation=description subject=?subject bound=?bound method=?method limit=?limit"
+  emit="legality.alternative ref.choice=?choice ref.exact=?exact ref.fallback=?fallback ref.bound=?bound"
+
+@legality.lexical_form graph.rule
+  when="plan.label_choice id=?choice alternative=?alternative exact=?exact fallback=?fallback different.fallback=?exact count.identity=0"
+  when="plan.lexical_alternative id=?alternative goal=?goal phrase=?phrase path=?path edge=?edge label=?short"
+  when="plan.goal id=?goal label=?long source=?clause relation=kind_definition count.right_label=0"
+  when="sem.nominal_phrase id=?phrase governor=?clause text=?long root=?noun"
+  when="syntax.nominal id=?noun head=?long count.dependent=0"
+  when="ground.path_probe id=?probe request=?goal policy=lexical.noun_form label=?long"
+  when="ground.path_result id=?path probe=?probe status=path_found terminal=?terminal evidence=?edge count.evidence=1"
+  when="kb.edge id=?edge source=conceptnet57 predicate=\"https://api.conceptnet.io/r/FormOf\" object=?terminal capture.subject=\"^https://api[.]conceptnet[.]io/c/en/(?<long>[a-z]+)/n$\" capture.object=\"^https://api[.]conceptnet[.]io/c/en/(?<short>[a-z]+)$\""
+  when="plan.step id=?exact operation=lookup goal=?goal label=?long relation=kind_definition method=?method limit=?limit count.bound=0"
+  when="plan.step id=?fallback operation=lookup goal=?goal label=?short relation=kind_definition method=?method limit=?limit count.bound=0"
+  emit="legality.alternative ref.choice=?choice ref.exact=?exact ref.fallback=?fallback"
+
+@legality.ordered_exact graph.rule
+  when="legality.alternative choice=?choice exact=?step"
+  unless="plan.label_choice different.id=?choice exact=?step"
+  unless="plan.label_choice fallback=?step"
+  emit="legality.owned ref.step=?step"
+
+@legality.ordered_fallback graph.rule
+  when="legality.alternative choice=?choice fallback=?step"
+  unless="plan.label_choice different.id=?choice fallback=?step"
+  unless="plan.label_choice exact=?step"
+  emit="legality.owned ref.step=?step"
+
+@legality.alt_unproved graph.rule stage=2
+  when="plan.label_choice id=?choice"
+  unless="legality.alternative choice=?choice"
+  emit="legality.violation kind=unproved_alternative ref.witness=?choice"

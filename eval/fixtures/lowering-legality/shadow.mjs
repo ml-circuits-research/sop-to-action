@@ -1,21 +1,9 @@
-import { existsSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { attrFirst, parseSop } from '../../../src/core/sop.mjs';
-import { createSynthesizer } from '../../../src/runtime/program.mjs';
-import { loadSyntaxSnapshot, replaySyntaxReader } from '../../external/syntax-snapshot.mjs';
-import { seed, select } from '../information-transfer/select.mjs';
 import { compileLegalityCheck } from './run.mjs';
+import { replayInformationPanel } from './replay.mjs';
 
 const { values } = parseArgs({ options: { pack: { type: 'string' } } });
-const pack = values.pack ? resolve(values.pack) : fileURLToPath(new URL('../../../knowledge/data/browser.sqlite', import.meta.url));
-if (!existsSync(pack)) throw new Error('Install the SQLite browser pack or pass --pack');
-const snapshot = loadSyntaxSnapshot(new URL('../information-transfer/brainvss.json', import.meta.url));
-const { rows, manifestDigest } = select();
-const reader = replaySyntaxReader(snapshot, rows, {
-  pool: 'wildchat-1m', manifestDigest, percent: 100, sampleSeed: seed, nlu: 'brainvss',
-});
 const lookupKinds = new Set(['tool.lookup', 'tool.graph_lookup']);
 const lookupOperations = new Set(['lookup', 'graph_lookup']);
 const check = compileLegalityCheck();
@@ -64,17 +52,7 @@ function inspect(turn, id, family) {
   };
 }
 
-const app = await createSynthesizer({ nluReader: reader, sqlitePath: pack });
-const outcomes = [];
-try {
-  for (const { id, family, turns: [prompt] } of rows) {
-    const turn = await app.createSession().turn(prompt, { captureStages: true });
-    outcomes.push(inspect(turn, id, family));
-  }
-  reader.finish();
-} finally {
-  await app.close();
-}
+const { outcomes, pack, snapshot } = await replayInformationPanel(inspect, values.pack);
 const checked = outcomes.filter(row => row.fixedCheck !== null);
 const probes = outcomes.flatMap(row => row.probes);
 const pairs = outcomes.flatMap(row => row.pairs);
@@ -82,7 +60,7 @@ const counts = (keys, items, selectKey) => Object.fromEntries(keys.map(key => [
   key, items.filter(item => selectKey(item) === key).length,
 ]));
 console.log(JSON.stringify({
-  snapshot: snapshot.parseDigest, pack, turns: outcomes.length,
+  snapshot, pack, turns: outcomes.length,
   verdicts: counts(['verified', 'rejected', 'out_of_scope', 'unobserved'], outcomes, row => row.verdict),
   outOfScope: counts(['dual_label_alternative', 'other_activation'], outcomes, row => row.outOfScope),
   fixedCheck: {

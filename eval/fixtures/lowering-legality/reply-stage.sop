@@ -1,0 +1,9 @@
+@stage.legality wire.stage
+  name=lookup_legality_reply interface=graph_rewrite entry=exec.graph root=true
+  input_schema=candidate output_schema=verdict
+  rule_world=alternative-reply.sop preference_world=experiment.sop
+  input_type=legality.alternative input_type=legality.target input_type=legality.observed_render input_type=legality.observed_reply
+  input_type=plan.step input_type=tool.lookup input_type=tool.result input_type=kb.record input_type=kb.edge input_type=exec.receipt
+  input_type=cnl.render input_type=cnl.template input_type=cnl.excerpt_result input_type=chat.reply
+  internal_type=legality.probed internal_type=legality.selected internal_type=legality.consumed
+  output_type=legality.violation

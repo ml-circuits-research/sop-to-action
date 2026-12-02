@@ -1,0 +1,15 @@
+@stage.legality wire.stage
+  name=lookup_legality_alt interface=graph_rewrite entry=exec.graph root=true
+  input_schema=candidate output_schema=verdict
+  rule_world=lookup.sop rule_world=alternatives.sop preference_world=experiment.sop
+  input_type=legality.source input_type=legality.target
+  input_type=plan.step input_type=plan.method input_type=plan.goal input_type=plan.pair
+  input_type=plan.artifact_goal input_type=plan.description_subject input_type=plan.output_bound
+  input_type=tool.lookup input_type=tool.graph_lookup
+  input_type=plan.label_choice input_type=plan.label_alternative input_type=plan.lexical_alternative input_type=plan.article_license
+  input_type=graph.label_identity_result input_type=graph.label_identity_query
+  input_type=syntax.clause input_type=syntax.nominal input_type=syntax.relation
+  input_type=sem.nominal_phrase input_type=ground.path_probe input_type=ground.path_result input_type=kb.edge
+  internal_type=legality.method internal_type=legality.owned internal_type=legality.pair internal_type=legality.invocation
+  internal_type=legality.alternative internal_type=legality.direct_article
+  output_type=legality.violation

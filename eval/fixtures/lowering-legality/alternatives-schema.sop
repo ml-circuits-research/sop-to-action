@@ -1,0 +1,23 @@
+@legality.alternative core.type of=legality.alternative closed=true
+@legality.alternative.choice core.slot of=legality.alternative key=choice kind=ref type=plan.label_choice required=true
+@legality.alternative.exact core.slot of=legality.alternative key=exact kind=ref type=plan.step required=true
+@legality.alternative.fallback core.slot of=legality.alternative key=fallback kind=ref type=plan.step required=true
+@legality.alternative.bound core.slot of=legality.alternative key=bound kind=ref type=plan.output_bound
+@legality.violation.choice_type core.slot of=legality.violation key=witness kind=ref type=legality.source type=legality.target type=plan.label_choice required=true
+@legality.violation.alternative_kinds core.slot of=legality.violation key=kind enum=unproved_target enum=missing_activation enum=multiple_activations enum=unproved_alternative enum=unproved_consumer required=true
+
+@legality.observed_render core.type of=legality.observed_render closed=true
+@legality.observed_render.render core.slot of=legality.observed_render key=render kind=ref type=cnl.render required=true
+@legality.observed_reply core.type of=legality.observed_reply closed=true
+@legality.observed_reply.reply core.slot of=legality.observed_reply key=reply kind=ref type=chat.reply required=true
+@legality.probed core.type of=legality.probed closed=true
+@legality.probed.step core.slot of=legality.probed key=step kind=ref type=plan.step required=true
+@legality.probed.result core.slot of=legality.probed key=result kind=ref type=tool.result required=true
+@legality.selected core.type of=legality.selected closed=true
+@legality.selected.choice core.slot of=legality.selected key=choice kind=ref type=plan.label_choice required=true
+@legality.selected.result core.slot of=legality.selected key=result kind=ref type=tool.result required=true
+@legality.consumed core.type of=legality.consumed closed=true
+@legality.consumed.choice core.slot of=legality.consumed key=choice kind=ref type=plan.label_choice required=true
+
+@legality.direct_article core.type of=legality.direct_article closed=true
+@legality.direct_article.alternative core.slot of=legality.direct_article key=alternative kind=ref type=plan.label_alternative required=true

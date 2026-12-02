@@ -57,7 +57,7 @@ function benchmarkRow(example, originals, check) {
   return { ...example, ...check(source, targets) };
 }
 
-function checkLegality(source, targets, validator, production, stage, registry, schemas) {
+function checkLegality(source, targets, validator, production, stage, registry, schemas, alternatives) {
   const baseline = targets.every(wire => production.outputTypes.has(wire.type))
     && validator.validate([...source, ...targets], { strictUnknownTypes: true }).ok;
   if (!baseline) return { baseline, legality: false, ruleViolations: [] };
@@ -73,7 +73,8 @@ function checkLegality(source, targets, validator, production, stage, registry, 
   const ruleViolations = checked.outputs.map(wire => ({
     kind: attrFirst(wire, 'kind'), witness: attrFirst(wire, 'witness'),
   }));
-  return { baseline, legality: ruleViolations.length === 0, ruleViolations };
+  return { baseline, legality: ruleViolations.length === 0, ruleViolations,
+    ...(alternatives && { bundles: checked.wires.filter(wire => wire.type === 'legality.alternative') }) };
 }
 
 function summarize(rows, criterion) {
@@ -84,15 +85,16 @@ function summarize(rows, criterion) {
   };
 }
 
-export function compileLegalityCheck() {
+export function compileLegalityCheck({ alternatives = false } = {}) {
   const { validator, program: [{ stage: production }] } = compileWireProgram(null, 'plan_to_tool');
   validator.loadSchemaText(read('schema.sop'));
-  const [stage] = parseWireStages(read('stage.sop')).values();
-  const rules = parseGraphRules(read('lookup.sop'));
+  if (alternatives) validator.loadSchemaText(read('alternatives-schema.sop'));
+  const [stage] = parseWireStages(read(alternatives ? 'alternatives-stage.sop' : 'stage.sop')).values();
+  const rules = parseGraphRules(read('lookup.sop') + (alternatives ? '\n' + read('alternatives.sop') : ''));
   preflightGraphRules(rules, stage, { schemaValidator: validator, world: 'lookup.sop' });
   const registry = new Map([['exec.graph', graphRulePrimitive(rules, { maxFirings: 128 })]]);
   const schemas = new Map([[stage.inputSchema, validator], [stage.outputSchema, validator]]);
-  return (source, targets) => checkLegality(source, targets, validator, production, stage, registry, schemas);
+  return (source, targets) => checkLegality(source, targets, validator, production, stage, registry, schemas, alternatives);
 }
 
 export function runLegalityExperiment() {
