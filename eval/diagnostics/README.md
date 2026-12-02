@@ -1,0 +1,17 @@
+# Parser differential replay
+
+Run from the repository root.
+
+```sh
+node eval/diagnostics/parser-differential.mjs
+node eval/diagnostics/parser-differential.mjs --json
+node eval/diagnostics/parser-differential.mjs --fresh
+```
+
+The default replays six frozen syntax inputs offline. Each pair uses the same English text, a fresh session, decision-table strategy, memory catalog, and seed 101. The HMM output is the observed parser input. The spaCy output is the reference for these three cases, with explicit assertions for the expected auxiliary, subject, and action. The archive records the upstream revision and reference model in the script. Replay uses the checked-out downstream code and knowledge.
+
+The assertions check the question kind and semantic action alongside a narrow answer check for the requested fact. The elephant case shows a changed core answer. Both penguin-flight replies contain the correct negative fact, although the HMM route produces irrelevant definitions. The penguin-swimming case is a control with the same answer and route.
+
+`--json` adds syntax roles, question and intent fields, entities, plan steps and rewrites, findings with source wire IDs, and the decision-table operation trace. These observations can guide follow-up investigations. The experiment varies syntax input only. Independent attribution to knowledge, planning, strategy, or tools remains unknown.
+
+`--fresh` also runs the currently installed HMM and spaCy parsers against the same inputs. It reports whether their SOP circuits match the archive, changed, or are unavailable. Changed parses are replayed through the same pipeline. The archived assertions still govern the command's exit status.

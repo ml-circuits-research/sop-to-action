@@ -1,0 +1,2 @@
+@c1 syntax.clause form=interrogative verb="Can" complement=$n1
+@n1 syntax.nominal dependent="penguins" head="fly"

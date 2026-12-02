@@ -1,0 +1,2 @@
+@c1 syntax.clause form=interrogative auxiliary="Can" verb="swim" subject=$n1
+@n1 syntax.nominal head="penguins"
