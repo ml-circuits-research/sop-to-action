@@ -16,6 +16,14 @@ Olivaw needs to answer two different questions about a rewrite. Which entity, op
 
 The priority reflects the current bottleneck. On the 1,021-turn mixed replay, 967 turns produced no plan, including 801 with semantic outputs. Ranking plans has little value on a turn that has yet to produce a grounded candidate. [Measured stage boundaries](evaluation.md#current-context-and-delivery-measurements)
 
+## First implementation priority at the planning boundary
+
+The fresh 347-turn WildChat sample independently reproduced the same failure mode. Of the 343 turns with no grounding output, 282 had semantic wires. A nominal phrase such as a document title gives a planner something to refer to, but leaves open what the speaker wants done and which text the operation should consume. Two further turns produced document goals and stopped at refinement. The distinction matters when choosing which established method to implement. [Fresh sample and timing](evaluation.md#fresh-1-wildchat-replay)
+
+**Frame semantics** offers a test at the earlier boundary. A frame describes an event or relation by its participant roles. Berkeley FrameNet records how lexical units evoke frames and how their elements are expressed in annotated sentences. For an editing request, the application needs to identify the requested change, its source text or a previously delivered artifact, and any conditions the response must retain. Those application roles and executable capabilities require their own SOP declarations. A FrameNet annotation alone does not grant permission to call a tool. [Berkeley FrameNet data and annotation](https://berkeleyfn.framenetbr.ufjf.br/framenet_data)
+
+Evaluate three decisions separately. Did the input evoke an editing frame? Can each necessary role be traced to the right occurrence, artifact or context? Can an installed method discharge every required role and constraint? A search hit on an edit verb is a candidate for the first decision. Replacing a quoted source with the text of the instruction is a failure of the second. An exact request for an unavailable transformation can pass both and remain unresolved at the third. This distinction also applies to comparing two entities or answering a question from a supplied passage.
+
 ## DisCoCirc and entity continuity
 
 Coecke's DisCoCirc extends the compositional treatment of sentences to text. A wire can carry the changing state of a discourse entity, and a sentence can update several entities and their relations. A diagram can express continued reference after an antecedent has been chosen. Inferring that antecedent from ambiguous text is a separate empirical problem. The model admits different interpretations of the states, including vector-valued ones. [Bob Coecke, *The Mathematics of Text Structure*](https://arxiv.org/abs/1904.03478) · [*Distilling Text into Circuits*](https://arxiv.org/abs/2301.10595)

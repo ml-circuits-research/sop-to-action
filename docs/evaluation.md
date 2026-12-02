@@ -33,7 +33,7 @@ Seed `witnessed-context-03` selected 200 of the 20,000 English conversations, co
 | Produced semantic wires before the empty grounding stage | 282 of 343 |
 | Completed every required stage | 2 of 347 |
 | Public outcome `unsupported` / `missing` / `document_unavailable` | 343 / 2 / 2 |
-| Repeated the preceding reply within the conversation | 144 |
+| Repeated a previous reply within the same conversation | 144 |
 
 Both complete paths ended in a source miss. The automatic abstention signal fired on all 347 replies. No turn had a scored content or format check, so this sample supplies no graded correctness percentage. It does show zero found results and how often an available syntax circuit fails to become an executable request. Among the 282 nonempty semantic outputs before grounding stopped, 197 included a mention and its resolution state, 172 a nominal phrase, 54 a reference site and 12 a tentative nominal phrase. Types can co-occur.
 
