@@ -1,0 +1,8 @@
+@claims.select_method graph.rule
+  when="plan.claim_pair id=?pair turn=?turn first=?first second=?second different.second=?first reading=?reading"
+  when="plan.claim_assertion id=?first turn=?turn ordinal=1 source=?source"
+  when="plan.claim_assertion id=?second turn=?turn ordinal=2 different.source=?source"
+  when="plan.claim_method id=?method reading=?reading subject_field=?subject predicate_field=?predicate different.predicate_field=?subject different.polarity_field=?subject different.polarity_field=?predicate"
+  unless="plan.claim_pair different.id=?pair"
+  unless="plan.claim_method reading=?reading different.id=?method"
+  emit="plan.claim_step ref.pair=?pair ref.method=?method ref.first=?first ref.second=?second"

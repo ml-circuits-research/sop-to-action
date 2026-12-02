@@ -1,0 +1,12 @@
+@tool.field_compare core.type of=tool.field_compare closed=true
+@tool.field_compare.input core.slot of=tool.field_compare key=input kind=ref many=true required=true
+@tool.field_compare.left core.slot of=tool.field_compare key=left kind=ref required=true
+@tool.field_compare.right core.slot of=tool.field_compare key=right kind=ref required=true
+@tool.field_compare.field core.slot of=tool.field_compare key=field kind=atom required=true
+
+@tool.field_comparison core.type of=tool.field_comparison closed=true
+@tool.field_comparison.activation core.slot of=tool.field_comparison key=activation kind=ref type=tool.field_compare required=true
+@tool.field_comparison.left core.slot of=tool.field_comparison key=left kind=ref required=true
+@tool.field_comparison.right core.slot of=tool.field_comparison key=right kind=ref required=true
+@tool.field_comparison.field core.slot of=tool.field_comparison key=field kind=atom required=true
+@tool.field_comparison.status core.slot of=tool.field_comparison key=status enum=equal enum=different enum=unavailable required=true

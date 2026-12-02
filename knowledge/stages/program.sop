@@ -47,6 +47,10 @@
   internal_type=ground.edit_target internal_type=ground.edit_register_modifier
   internal_type=ground.edit_contractions_nominal internal_type=ground.edit_register_nominal output_type=plan.edit_goal
 
+  rule_world=syntax-to-plan/claims.sop
+  internal_type=ground.claim_polarity internal_type=ground.claim_subject internal_type=ground.claim_body internal_type=ground.claim_question
+  output_type=plan.claim_assertion output_type=plan.claim_pair
+
 @refine wire.stage
   name=plan_refinement entry=exec.graph interface=graph_rewrite after=syntax_to_plan
   input_schema=goal output_schema=plan
@@ -77,6 +81,9 @@
   rule_world=plan-refinement/edit.sop context_world=preferences/defaults/edit.sop
   input_type=plan.edit_goal input_type=plan.edit_method input_type=tool.edit_rule input_type=tool.edit_policy output_type=plan.edit_step
 
+  rule_world=plan-refinement/claims.sop context_world=preferences/defaults/claim-method.sop
+  input_type=plan.claim_pair input_type=plan.claim_assertion input_type=plan.claim_method output_type=plan.claim_step
+
 @lower wire.stage
   name=plan_to_tool entry=exec.graph interface=graph_rewrite after=plan_refinement
   input_schema=plan output_schema=invocation
@@ -93,6 +100,8 @@
   rule_world=plan-to-tool/state-space.sop input_type=plan.state_plan input_type=state.problem input_type=state.action output_type=tool.state_execute
 
   rule_world=plan-to-tool/edit.sop input_type=plan.edit_step output_type=tool.edit_scan
+
+  rule_world=plan-to-tool/claims.sop input_type=plan.claim_pair input_type=plan.claim_step input_type=plan.claim_method output_type=tool.field_compare
 
 @call wire.stage
   name=tool_execution interface=native after=plan_to_tool
@@ -112,6 +121,8 @@
   rule_world=tool-execution/state-space.sop input_type=tool.state_execute output_type=tool.state_result
 
   rule_world=tool-execution/edit.sop input_type=tool.edit_scan internal_type=tool.edit_apply output_type=tool.edit_span output_type=tool.edit_result
+
+  rule_world=tool-execution/field-compare.sop input_type=tool.field_compare input_type=plan.claim_assertion output_type=tool.field_comparison
 
 @select wire.stage
   name=result_to_reply entry=exec.graph interface=graph_rewrite after=tool_execution
@@ -149,6 +160,10 @@
   rule_world=result-to-reply/edit.sop context_world=cnl/edit.sop
   input_type=plan.edit_step input_type=tool.edit_result input_type=cnl.edit_outcome
 
+  rule_world=result-to-reply/claims.sop context_world=cnl/claims.sop
+  input_type=plan.claim_pair input_type=plan.claim_assertion input_type=plan.claim_step input_type=plan.claim_method
+  input_type=tool.field_compare input_type=tool.field_comparison input_type=cnl.claim_decision output_type=cnl.claim_assessment
+
 @speak wire.stage
   name=realization entry=exec.graph interface=graph_rewrite after=result_to_reply
   input_schema=message output_schema=reply
@@ -160,3 +175,5 @@
   require_output="chat.reply nonempty.text=true"
   binding_world=realization/composition.sop input_type=cnl.compose
   binding_world=realization/bounded-composition.sop input_type=cnl.bounded_compose
+
+  input_type=cnl.claim_assessment

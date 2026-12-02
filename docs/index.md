@@ -12,6 +12,8 @@ For supplied-passage editing, the trace records which rule licenses each replace
 
 A singular property question can also select a named graph relation and render its evidence in controlled English. Follow “What is the capital of Portugal?” from syntax through the Wikidata edge to the three template fields. [Worked CNL example](architecture.md#from-a-capital-question-to-controlled-english)
 
+For two simple assertions, the trace can show the subject, predicate and polarity comparisons behind a conditional contradiction finding. [Worked claim comparison](architecture.md#check-two-assertions-for-direct-opposition)
+
 Use the [wire reference](wire-reference.md) alongside the trace. It lists every production wire type, its fields, cardinality, reference targets and the interpreter that uses it. The final section identifies the proposed action vocabulary.
 
 | Step | What to inspect | How to check it |

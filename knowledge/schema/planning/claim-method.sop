@@ -1,0 +1,11 @@
+@plan.claim_method core.type of=plan.claim_method closed=true
+@plan.claim_method.reading core.slot of=plan.claim_method key=reading enum=shared_scope required=true
+@plan.claim_method.subject_field core.slot of=plan.claim_method key=subject_field kind=atom required=true
+@plan.claim_method.predicate_field core.slot of=plan.claim_method key=predicate_field kind=atom required=true
+@plan.claim_method.polarity_field core.slot of=plan.claim_method key=polarity_field kind=atom required=true
+
+@plan.claim_step core.type of=plan.claim_step closed=true
+@plan.claim_step.pair core.slot of=plan.claim_step key=pair kind=ref type=plan.claim_pair required=true
+@plan.claim_step.method core.slot of=plan.claim_step key=method kind=ref type=plan.claim_method required=true
+@plan.claim_step.first core.slot of=plan.claim_step key=first kind=ref type=plan.claim_assertion required=true
+@plan.claim_step.second core.slot of=plan.claim_step key=second kind=ref type=plan.claim_assertion required=true

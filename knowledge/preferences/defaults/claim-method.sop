@@ -1,0 +1,1 @@
+@claims.same_scope plan.claim_method reading=shared_scope subject_field=subject_key predicate_field=predicate_key polarity_field=polarity

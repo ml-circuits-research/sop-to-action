@@ -659,6 +659,152 @@ An internal ownership witness shared by ordinary and named artifact topics. An e
 | `marker` | 1 | enum | Licensed relation marker (`about`, `on`, `in`, or `of`). |
 | `ownership` | 1 | `explicit`, `sole_object` | Explicit ownership or a single eligible object with an ambiguous clause attachment. |
 
+### `ground.claim_polarity`
+
+Interprets an unnegated clause or one explicit `not` token.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `clause` | 1 | ref to `syntax.clause` | Clause carrying the polarity. |
+| `word` | 1 | string | Original negation spelling, or an empty string for positive polarity. |
+| `polarity` | 1 | `positive`, `negative` | Parsed sign of the assertion. |
+
+### `ground.claim_subject`
+
+Recognizes a definite subject consisting of `the` and one nominal head.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `nominal` | 1 | ref to `syntax.nominal` | Parsed subject. |
+| `surface` | 1 | string | Reconstructed phrase in its source spelling. |
+| `key` | 1 | string | Lowercase `the` followed by the case-preserving head. |
+
+### `ground.claim_body`
+
+Reconstructs a candidate assertion with a definite subject, singular present copula, and one class predicate introduced by `a` or `an`.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `clause` | 1 | ref to `syntax.clause` | Candidate assertion clause. |
+| `subject` | 1 | ref to `syntax.nominal` | Parsed subject. |
+| `predicate` | 1 | ref to `syntax.nominal` | Parsed class predicate. |
+| `subject_key` | 1 | string | Definite subject label for comparison. |
+| `predicate_key` | 1 | string | Case-preserving predicate head. |
+| `body` | 1 | string | Reconstructed assertion body for source matching. |
+| `polarity` | 1 | `positive`, `negative` | Parsed sign. |
+
+### `ground.claim_question`
+
+Reconstructs an explicit question about whether these statements or claims contradict.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `clause` | 1 | ref to `syntax.clause` | Question clause. |
+| `subject` | 1 | ref to `syntax.nominal` | Nominal referring to the compared assertions. |
+| `reciprocal` | 0–1 | ref to `syntax.nominal` | Optional `each other` complement. |
+| `body` | 1 | string | Reconstructed question body for source matching. |
+
+### `plan.claim_assertion`
+
+Grounding requires exactly two period-terminated assertions and a question. Each complete body must match its reconstruction from the reader's roles. Quoted, reported, conditional, or independently scoped assertions and unmatched text cause abstention.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Original turn. |
+| `source` | 1 | ref to `syntax.clause` | Clause whose reconstruction matched the original body. |
+| `subject` | 1 | ref to `syntax.nominal` | Parsed subject. |
+| `predicate` | 1 | ref to `syntax.nominal` | Parsed class predicate. |
+| `ordinal` | 1 | integer 1–2 | Position in the source before the question. |
+| `body` | 1 | string | Verbatim assertion body before the terminating period. |
+| `subject_key` | 1 | string | Definite subject label with normalized determiner. |
+| `predicate_key` | 1 | string | Case-preserving predicate head. |
+| `polarity` | 1 | `positive`, `negative` | Whether the assertion affirms or denies its class predicate. |
+
+### `plan.claim_pair`
+
+Records the conditional interpretation for testing direct textual opposition. Shared scope assumes matching subject labels refer to the same subject at the same time.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Same-turn source of both assertions and question. |
+| `request` | 1 | ref to `syntax.clause` | Explicit contradiction question. |
+| `first` | 1 | ref to `plan.claim_assertion` | First assertion in source order. |
+| `second` | 1 | ref to `plan.claim_assertion` | Second assertion in source order. |
+| `reading` | 1 | `shared_scope` | Conditional reading that assumes a shared referent and time for matching subjects. |
+
+### `plan.claim_method`
+
+Names the three scalar fields to compare for the selected reading.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `reading` | 1 | `shared_scope` | Reading for which the method applies. |
+| `subject_field` | 1 | atom | Subject field. The installed method uses `subject_key`. |
+| `predicate_field` | 1 | atom | Class predicate field. The installed method uses `predicate_key`. |
+| `polarity_field` | 1 | atom | Polarity field. The installed method uses `polarity`. |
+
+### `plan.claim_step`
+
+Refinement requires a unique pair and method for its reading and two distinct, same-turn assertions in source order.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `pair` | 1 | ref to `plan.claim_pair` | Grounded comparison request. |
+| `method` | 1 | ref to `plan.claim_method` | Selected comparison method. |
+| `first` | 1 | ref to `plan.claim_assertion` | Left operand fixed by the pair. |
+| `second` | 1 | ref to `plan.claim_assertion` | Right operand fixed by the pair. |
+
+### `tool.field_compare`
+
+Compares one declared scalar field on two wires of the same type. Claim lowering creates separate activations for the subject, predicate, and polarity.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `input` | 1+ | ref | Explicit operand dependencies, each listed once. |
+| `left` | 1 | ref | First operand. |
+| `right` | 1 | ref | Second operand. |
+| `field` | 1 | atom | Name of the slot to compare. |
+
+### `tool.field_comparison`
+
+Comparison uses exact decoded values of the same token kind. Missing, repeated, undeclared, or incompatible values yield `unavailable`.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `activation` | 1 | ref to `tool.field_compare` | Operation that produced this result. |
+| `left` | 1 | ref | First operand named by the activation. |
+| `right` | 1 | ref | Second operand named by the activation. |
+| `field` | 1 | atom | Compared slot. |
+| `status` | 1 | `equal`, `different`, `unavailable` | Scalar comparison result. |
+
+### `cnl.claim_decision`
+
+Maps the three comparison statuses to a reply template.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `subject` | 1+ | `equal`, `different`, `unavailable` | Admitted subject results. |
+| `predicate` | 1+ | `equal`, `different`, `unavailable` | Admitted predicate results. |
+| `polarity` | 1+ | `equal`, `different`, `unavailable` | Admitted polarity results. |
+| `template` | 1 | ref to `cnl.template` | Wording for the matching combination. |
+
+### `cnl.claim_assessment`
+
+Retains the comparison evidence and original assertion bodies. Opposition requires equal subject and predicate fields with opposite polarities under the shared reading. An inconclusive result leaves open whether a broader interpretation establishes opposition.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `step` | 1 | ref to `plan.claim_step` | Step whose comparison results support this assessment. |
+| `pair` | 1 | ref to `plan.claim_pair` | Grounded request being answered. |
+| `first` | 1 | ref to `plan.claim_assertion` | First assertion in source order. |
+| `second` | 1 | ref to `plan.claim_assertion` | Second assertion in source order. |
+| `subject_test` | 1 | ref to `tool.field_comparison` | Subject comparison evidence. |
+| `predicate_test` | 1 | ref to `tool.field_comparison` | Predicate comparison evidence. |
+| `polarity_test` | 1 | ref to `tool.field_comparison` | Polarity comparison evidence. |
+| `first_body` | 1 | string | Verbatim first assertion body. |
+| `second_body` | 1 | string | Verbatim second assertion body. |
+| `status` | 1 | `claim_opposition`, `claim_agreement`, `claim_inconclusive` | Textual assessment under the admitted reading. |
+
 ### `ground.output_suffix`
 
 Preserves the lexical boundary of a numeric reply instruction. A separate syntax witness is required to select the arithmetic presentation.
@@ -1581,6 +1727,7 @@ Connects an activation type to a native primitive. The type must be a declared i
 | `tool_execution` | `tool.arithmetic` | `arithmetic` |
 | `tool_execution` | `tool.sequence` | `sequence_math` |
 | `tool_execution` | `tool.text_transform` | `text_transform` |
+| `tool_execution` | `tool.field_compare` | `field_compare` |
 | `tool_execution` | `tool.edit_scan` | `edit_scan` |
 | `tool_execution` | `tool.edit_apply` | `edit_apply` |
 | `tool_execution` | `tool.segment_extract` | `segment_extract` |

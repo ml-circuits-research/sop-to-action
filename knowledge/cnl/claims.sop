@@ -1,0 +1,8 @@
+@claims.opposed cnl.template scope=claims status=claim_opposition pattern="If both statements refer to the same subject at the same time, they contradict each other. The first says “{first_body}” and the second says “{second_body}”."
+@claims.agree cnl.template scope=claims status=claim_agreement pattern="Under the same reading, the statements agree. The first says “{first_body}” and the second says “{second_body}”."
+@claims.unknown cnl.template scope=claims status=claim_inconclusive pattern="I could not establish a direct contradiction between “{first_body}” and “{second_body}”."
+@claims.opposition cnl.claim_decision subject=equal predicate=equal polarity=different template=$claims.opposed
+@claims.agreement cnl.claim_decision subject=equal predicate=equal polarity=equal template=$claims.agree
+@claims.unknown_sign cnl.claim_decision subject=equal predicate=equal polarity=unavailable template=$claims.unknown
+@claims.unknown_predicate cnl.claim_decision subject=equal predicate=different predicate=unavailable polarity=equal polarity=different polarity=unavailable template=$claims.unknown
+@claims.unknown_subject cnl.claim_decision subject=different subject=unavailable predicate=equal predicate=different predicate=unavailable polarity=equal polarity=different polarity=unavailable template=$claims.unknown

@@ -1,0 +1,42 @@
+@ground.claim_polarity core.type of=ground.claim_polarity closed=true
+@ground.claim_polarity.clause core.slot of=ground.claim_polarity key=clause kind=ref type=syntax.clause required=true
+@ground.claim_polarity.word core.slot of=ground.claim_polarity key=word kind=string required=true
+@ground.claim_polarity.polarity core.slot of=ground.claim_polarity key=polarity enum=positive enum=negative required=true
+
+@ground.claim_subject core.type of=ground.claim_subject closed=true
+@ground.claim_subject.nominal core.slot of=ground.claim_subject key=nominal kind=ref type=syntax.nominal required=true
+@ground.claim_subject.surface core.slot of=ground.claim_subject key=surface kind=string required=true
+@ground.claim_subject.key core.slot of=ground.claim_subject key=key kind=string required=true
+
+@ground.claim_body core.type of=ground.claim_body closed=true
+@ground.claim_body.clause core.slot of=ground.claim_body key=clause kind=ref type=syntax.clause required=true
+@ground.claim_body.subject core.slot of=ground.claim_body key=subject kind=ref type=syntax.nominal required=true
+@ground.claim_body.predicate core.slot of=ground.claim_body key=predicate kind=ref type=syntax.nominal required=true
+@ground.claim_body.subject_key core.slot of=ground.claim_body key=subject_key kind=string required=true
+@ground.claim_body.predicate_key core.slot of=ground.claim_body key=predicate_key kind=string required=true
+@ground.claim_body.body core.slot of=ground.claim_body key=body kind=string required=true
+@ground.claim_body.polarity core.slot of=ground.claim_body key=polarity enum=positive enum=negative required=true
+
+@ground.claim_question core.type of=ground.claim_question closed=true
+@ground.claim_question.clause core.slot of=ground.claim_question key=clause kind=ref type=syntax.clause required=true
+@ground.claim_question.subject core.slot of=ground.claim_question key=subject kind=ref type=syntax.nominal required=true
+@ground.claim_question.reciprocal core.slot of=ground.claim_question key=reciprocal kind=ref type=syntax.nominal
+@ground.claim_question.body core.slot of=ground.claim_question key=body kind=string required=true
+
+@plan.claim_assertion core.type of=plan.claim_assertion closed=true
+@plan.claim_assertion.turn core.slot of=plan.claim_assertion key=turn kind=ref type=turn.input required=true
+@plan.claim_assertion.source core.slot of=plan.claim_assertion key=source kind=ref type=syntax.clause required=true
+@plan.claim_assertion.subject core.slot of=plan.claim_assertion key=subject kind=ref type=syntax.nominal required=true
+@plan.claim_assertion.predicate core.slot of=plan.claim_assertion key=predicate kind=ref type=syntax.nominal required=true
+@plan.claim_assertion.ordinal core.slot of=plan.claim_assertion key=ordinal kind=integer min=1 max=2 required=true
+@plan.claim_assertion.body core.slot of=plan.claim_assertion key=body kind=string required=true
+@plan.claim_assertion.subject_key core.slot of=plan.claim_assertion key=subject_key kind=string required=true
+@plan.claim_assertion.predicate_key core.slot of=plan.claim_assertion key=predicate_key kind=string required=true
+@plan.claim_assertion.polarity core.slot of=plan.claim_assertion key=polarity enum=positive enum=negative required=true
+
+@plan.claim_pair core.type of=plan.claim_pair closed=true
+@plan.claim_pair.turn core.slot of=plan.claim_pair key=turn kind=ref type=turn.input required=true
+@plan.claim_pair.request core.slot of=plan.claim_pair key=request kind=ref type=syntax.clause required=true
+@plan.claim_pair.first core.slot of=plan.claim_pair key=first kind=ref type=plan.claim_assertion required=true
+@plan.claim_pair.second core.slot of=plan.claim_pair key=second kind=ref type=plan.claim_assertion required=true
+@plan.claim_pair.reading core.slot of=plan.claim_pair key=reading enum=shared_scope required=true

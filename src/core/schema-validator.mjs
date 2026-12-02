@@ -126,6 +126,11 @@ export class SchemaValidator {
     return !spec?.closed || key.startsWith('core.') || Boolean(this._findSlot(spec, key));
   }
 
+  declaresSlot(typeName, key) {
+    const spec = this._resolveTypeSpec(typeName);
+    return Boolean(spec && this._findSlot(spec, key));
+  }
+
   /** Whether a statically named field is declared to hold references. */
   declaresRefSlot(typeName, key) {
     const spec = this._resolveTypeSpec(typeName);

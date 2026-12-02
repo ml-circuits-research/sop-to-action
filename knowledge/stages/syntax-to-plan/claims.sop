@@ -1,0 +1,60 @@
+# Evidence must include raw source matching the complete reconstructed clauses.
+@claims.positive graph.rule
+  when="syntax.clause id=?clause count.negation=0"
+  emit="ground.claim_polarity ref.clause=?clause polarity=positive string.word=\"\""
+
+@claims.negative graph.rule
+  when="syntax.clause id=?clause count.negation=1 fold.negation=not negation=?word"
+  emit="ground.claim_polarity ref.clause=?clause polarity=negative string.word=?word"
+
+@claims.definite_subject graph.rule
+  when="syntax.nominal id=?nominal count.dependent=1 fold.dependent=the dependent=?article matches.head=\"^\\\\p{L}+$\" head=?label"
+  emit="ground.claim_subject ref.nominal=?nominal words.surface=?article words.surface=?label words.key=the words.key=?label"
+
+@claims.nominal_predicate graph.rule stage=1
+  when="syntax.clause id=?clause form=declarative fold.verb=is verb=?copula count.subject=1 subject=?subject count.complement=1 complement=?predicate different.complement=?subject count.discourse=0 count.modifier=0 count.auxiliary=0 count.ellipsis=0"
+  when="ground.claim_subject nominal=?subject surface=?surface key=?subject_key"
+  when="syntax.nominal id=?predicate count.dependent=1 inside.fold.dependent=\"a an\" dependent=?article matches.head=\"^\\\\p{L}+$\" head=?label"
+  when="ground.claim_polarity clause=?clause word=?word polarity=?polarity"
+  emit="ground.claim_body ref.clause=?clause ref.subject=?subject ref.predicate=?predicate words.body=?surface words.body=?copula words.body=?word words.body=?article words.body=?label string.subject_key=?subject_key string.predicate_key=?label polarity=?polarity"
+
+@claims.verb_question graph.rule
+  when="syntax.clause id=?clause form=interrogative count.auxiliary=1 fold.auxiliary=do auxiliary=?auxiliary fold.verb=contradict verb=?verb count.subject=1 subject=?subject count.complement=0 count.negation=0 count.modifier=0 count.discourse=0 count.ellipsis=0"
+  when="syntax.nominal id=?subject count.dependent=1 fold.dependent=these dependent=?determiner inside.fold.head=\"statements claims\" head=?label"
+  emit="ground.claim_question ref.clause=?clause ref.subject=?subject words.body=?auxiliary words.body=?determiner words.body=?label words.body=?verb"
+
+@claims.reciprocal_question graph.rule
+  when="syntax.clause id=?clause form=interrogative count.auxiliary=1 fold.auxiliary=do auxiliary=?auxiliary fold.verb=contradict verb=?verb count.subject=1 subject=?subject count.complement=1 complement=?reciprocal different.complement=?subject count.negation=0 count.modifier=0 count.discourse=0 count.ellipsis=0"
+  when="syntax.nominal id=?subject count.dependent=1 fold.dependent=these dependent=?determiner inside.fold.head=\"statements claims\" head=?label"
+  when="syntax.nominal id=?reciprocal count.dependent=1 fold.dependent=each dependent=?each fold.head=other head=?other"
+  emit="ground.claim_question ref.clause=?clause ref.subject=?subject ref.reciprocal=?reciprocal words.body=?auxiliary words.body=?determiner words.body=?label words.body=?verb words.body=?each words.body=?other"
+
+@claims.adjective_question graph.rule
+  when="syntax.clause id=?clause form=interrogative count.auxiliary=0 fold.verb=are verb=?copula count.subject=1 subject=?subject count.complement=0 count.negation=0 count.modifier=1 fold.modifier=contradictory modifier=?adjective count.discourse=0 count.ellipsis=0"
+  when="syntax.nominal id=?subject count.dependent=1 fold.dependent=these dependent=?determiner inside.fold.head=\"statements claims\" head=?label"
+  emit="ground.claim_question ref.clause=?clause ref.subject=?subject words.body=?copula words.body=?determiner words.body=?label words.body=?adjective"
+
+@claims.copula_question graph.rule
+  when="syntax.clause id=?clause form=interrogative count.auxiliary=1 fold.auxiliary=are auxiliary=?copula fold.verb=contradictory verb=?adjective count.subject=1 subject=?subject count.complement=0 count.negation=0 count.modifier=0 count.discourse=0 count.ellipsis=0"
+  when="syntax.nominal id=?subject count.dependent=1 fold.dependent=these dependent=?determiner inside.fold.head=\"statements claims\" head=?label"
+  emit="ground.claim_question ref.clause=?clause ref.subject=?subject words.body=?copula words.body=?determiner words.body=?label words.body=?adjective"
+
+# Punctuation delimits the three surface bodies. Graph roles must account
+# for every character inside them before the propositions gain authority.
+@claims.closed_pair graph.rule stage=2
+  when="turn.input id=?turn capture.text=\"^[ \\t]*(?<first_body>[^.!?\\r\\n]{1,160})\\\\.[ \\t\\r\\n]+(?<second_body>[^.!?\\r\\n]{1,160})\\\\.[ \\t\\r\\n]+(?<question_body>[^.!?\\r\\n]{1,160})\\\\?[ \\t\\r\\n]*$\""
+  when="ground.claim_body clause=?first subject=?first_subject predicate=?first_predicate body=?first_body subject_key=?first_subject_key predicate_key=?first_predicate_key polarity=?first_polarity"
+  when="ground.claim_body clause=?second different.clause=?first subject=?second_subject predicate=?second_predicate body=?second_body different.body=?first_body subject_key=?second_subject_key predicate_key=?second_predicate_key polarity=?second_polarity"
+  when="ground.claim_question clause=?question different.clause=?first different.clause=?second subject=?question_subject all.reciprocal=?reciprocal body=?question_body"
+  unless="turn.input different.id=?turn"
+  unless="turn.passage"
+  unless="syntax.relation"
+  unless="syntax.coordination"
+  unless="syntax.clause different.id=?first different.id=?second different.id=?question"
+  unless="syntax.nominal different.id=?first_subject different.id=?first_predicate different.id=?second_subject different.id=?second_predicate different.id=?question_subject outside.id=?reciprocal"
+  unless="ground.claim_body body=?first_body different.clause=?first"
+  unless="ground.claim_body body=?second_body different.clause=?second"
+  unless="ground.claim_question body=?question_body different.clause=?question"
+  emit="plan.claim_assertion as=?left ref.turn=?turn ref.source=?first ref.subject=?first_subject ref.predicate=?first_predicate ordinal=1 string.body=?first_body string.subject_key=?first_subject_key string.predicate_key=?first_predicate_key polarity=?first_polarity"
+  emit="plan.claim_assertion as=?right ref.turn=?turn ref.source=?second ref.subject=?second_subject ref.predicate=?second_predicate ordinal=2 string.body=?second_body string.subject_key=?second_subject_key string.predicate_key=?second_predicate_key polarity=?second_polarity"
+  emit="plan.claim_pair ref.turn=?turn ref.request=?question ref.first=?left ref.second=?right reading=shared_scope"

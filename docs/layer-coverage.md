@@ -4,11 +4,11 @@ Generated from the production wire program and the deterministic intermediate fi
 
 | Layer | Interface | Passing fixtures | Families | Graph rules | Native bindings | Observed declarations | Unmeasured declarations |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `syntax_to_plan` | `graph_rewrite` | 500/500 | 50 | 139 | 2 | 139 | 2 |
-| `plan_refinement` | `graph_rewrite` | 173/173 | 30 | 30 | 1 | 31 | 0 |
-| `plan_to_tool` | `graph_rewrite` | 49/49 | 14 | 12 | 0 | 12 | 0 |
-| `tool_execution` | `native` | 132/132 | 23 | 0 | 11 | 11 | 0 |
-| `result_to_reply` | `graph_rewrite` | 148/148 | 27 | 43 | 1 | 44 | 0 |
+| `syntax_to_plan` | `graph_rewrite` | 524/524 | 51 | 148 | 2 | 148 | 2 |
+| `plan_refinement` | `graph_rewrite` | 178/178 | 31 | 31 | 1 | 32 | 0 |
+| `plan_to_tool` | `graph_rewrite` | 52/52 | 15 | 13 | 0 | 13 | 0 |
+| `tool_execution` | `native` | 143/143 | 24 | 0 | 12 | 12 | 0 |
+| `result_to_reply` | `graph_rewrite` | 158/158 | 28 | 44 | 1 | 45 | 0 |
 | `realization` | `graph_rewrite` | 103/103 | 21 | 1 | 3 | 4 | 0 |
 
 ## Reading the matrix
@@ -32,8 +32,8 @@ Grounds supported clauses, bounded computations, text transformations, and forma
 | Signature | Declared semantic wire types |
 | --- | --- |
 | Input `syntax` | `graph.path_policy`, `graph.path_step`, `graph.value_class`, `ground.artifact_word`, `ground.criterion`, `ground.description_lexeme`, `ground.edit_register`, `ground.expression_grammar`, `ground.extract_number`, `ground.lexeme`, `ground.pair_lexeme`, `ground.property`, `ground.request_form`, `ground.sequence_request`, `ground.sequence_start`, `ground.sequence_verb`, `ground.story_default`, `ground.story_role`, `ground.story_trait`, `nlu.source_envelope`, `session.focus`, `syntax.clause`, `syntax.coordination`, `syntax.nominal`, `syntax.relation`, `turn.input`, `turn.passage` |
-| Internal | `ground.artifact_attachment`, `ground.artifact_quantity`, `ground.artifact_request`, `ground.artifact_scope`, `ground.context_needed`, `ground.description_artifact_subject`, `ground.description_scope`, `ground.description_target`, `ground.edit_contractions_nominal`, `ground.edit_passage_nominal`, `ground.edit_register_modifier`, `ground.edit_register_nominal`, `ground.edit_request`, `ground.edit_target`, `ground.expression`, `ground.extract_limit`, `ground.extract_request`, `ground.followup_subject`, `ground.nominal_name`, `ground.outer_clause`, `ground.output_count`, `ground.output_format`, `ground.output_measure`, `ground.output_suffix`, `ground.path_probe`, `ground.property_roles`, `ground.property_target`, `ground.request_head`, `ground.request_ports`, `ground.request_shape`, `ground.request_text`, `ground.text_candidate` |
-| Output `goal` | `ground.path_result`, `kb.edge`, `plan.actor_binding`, `plan.arithmetic_goal`, `plan.arithmetic_node`, `plan.artifact_goal`, `plan.description_subject`, `plan.edit_goal`, `plan.extract_goal`, `plan.goal`, `plan.label_alternative`, `plan.output_bound`, `plan.sequence_goal`, `plan.text_goal` |
+| Internal | `ground.artifact_attachment`, `ground.artifact_quantity`, `ground.artifact_request`, `ground.artifact_scope`, `ground.claim_body`, `ground.claim_polarity`, `ground.claim_question`, `ground.claim_subject`, `ground.context_needed`, `ground.description_artifact_subject`, `ground.description_scope`, `ground.description_target`, `ground.edit_contractions_nominal`, `ground.edit_passage_nominal`, `ground.edit_register_modifier`, `ground.edit_register_nominal`, `ground.edit_request`, `ground.edit_target`, `ground.expression`, `ground.extract_limit`, `ground.extract_request`, `ground.followup_subject`, `ground.nominal_name`, `ground.outer_clause`, `ground.output_count`, `ground.output_format`, `ground.output_measure`, `ground.output_suffix`, `ground.path_probe`, `ground.property_roles`, `ground.property_target`, `ground.request_head`, `ground.request_ports`, `ground.request_shape`, `ground.request_text`, `ground.text_candidate` |
+| Output `goal` | `ground.path_result`, `kb.edge`, `plan.actor_binding`, `plan.arithmetic_goal`, `plan.arithmetic_node`, `plan.artifact_goal`, `plan.claim_assertion`, `plan.claim_pair`, `plan.description_subject`, `plan.edit_goal`, `plan.extract_goal`, `plan.goal`, `plan.label_alternative`, `plan.output_bound`, `plan.sequence_goal`, `plan.text_goal` |
 | Consumable | — |
 
 Default worlds `preferences/defaults/syntax-to-plan.sop`, `preferences/defaults/nominal-reference.sop`, `preferences/defaults/request-ports.sop`, `preferences/defaults/arithmetic-grounding.sop`, `preferences/defaults/sequence-grounding.sop`, `preferences/defaults/artifact.sop`, `preferences/defaults/description-grounding.sop`, `stages/admission/source-envelope.sop`, `preferences/defaults/extract-source.sop`, `preferences/defaults/fiction.sop`, `preferences/defaults/graph-path.sop`, `preferences/defaults/edit-source.sop`. Default wire types `graph.path_policy`, `graph.path_step`, `graph.value_class`, `ground.artifact_word`, `ground.criterion`, `ground.description_lexeme`, `ground.edit_register`, `ground.expression_grammar`, `ground.extract_number`, `ground.lexeme`, `ground.pair_lexeme`, `ground.property`, `ground.request_form`, `ground.sequence_request`, `ground.sequence_start`, `ground.sequence_verb`, `ground.story_default`, `ground.story_role`, `ground.story_trait`, `nlu.source_envelope`.
@@ -52,9 +52,9 @@ Default worlds `preferences/defaults/syntax-to-plan.sop`, `preferences/defaults/
 | `property.bind_object` | `stages/syntax-to-plan/property.sop` | 2 | `ground.property`, `ground.request_ports`, `syntax.nominal` | `ground.property`, `ground.request_ports` | `ground.property_target` | `all`, `different`, `emit`, `equal`, `fold`, `join`, `ref`, `refs`, `unless` | 10 | 10 | 0 | 10 |
 | `property.goal` | `stages/syntax-to-plan/property.sop` | 3 | `ground.property_target`, `syntax.nominal`, `syntax.relation` | `ground.context_needed`, `syntax.clause`, `syntax.coordination`, `syntax.nominal`, `syntax.relation` | `plan.goal` | `all`, `count`, `different`, `emit`, `equal`, `fold`, `join`, `outside`, `ref`, `unless`, `words` | 9 | 9 | 9 | 0 |
 | `nominal.context_pronoun` | `stages/syntax-to-plan/nominal-reference.sop` | 0 | `graph.value_class`, `syntax.nominal` | — | `ground.context_needed` | `all`, `count`, `emit`, `equal`, `inside`, `join`, `ref` | 32 | 38 | 0 | 38 |
-| `nominal.leading_context_determiner` | `stages/syntax-to-plan/nominal-reference.sop` | 0 | `graph.value_class`, `syntax.nominal` | — | `ground.context_needed` | `all`, `emit`, `equal`, `first`, `inside`, `join`, `ref` | 49 | 49 | 0 | 49 |
+| `nominal.leading_context_determiner` | `stages/syntax-to-plan/nominal-reference.sop` | 0 | `graph.value_class`, `syntax.nominal` | — | `ground.context_needed` | `all`, `emit`, `equal`, `first`, `inside`, `join`, `ref` | 73 | 73 | 0 | 73 |
 | `nominal.fused_context_determiner` | `stages/syntax-to-plan/nominal-reference.sop` | 0 | `graph.value_class`, `syntax.nominal` | — | `ground.context_needed` | `capture`, `count`, `emit`, `equal`, `inside`, `join`, `ref` | 9 | 9 | 0 | 9 |
-| `request.unquoted` | `stages/syntax-to-plan/request-ports.sop` | 0 | `turn.input` | `turn.input` | `ground.request_text` | `emit`, `equal`, `matches`, `ref`, `unless` | 265 | 265 | 265 | 0 |
+| `request.unquoted` | `stages/syntax-to-plan/request-ports.sop` | 0 | `turn.input` | `turn.input` | `ground.request_text` | `emit`, `equal`, `matches`, `ref`, `unless` | 287 | 287 | 287 | 0 |
 | `request.single_clause` | `stages/syntax-to-plan/request-ports.sop` | 0 | `syntax.clause` | `syntax.clause` | `ground.outer_clause` | `different`, `emit`, `equal`, `ref`, `unless` | 452 | 452 | 452 | 0 |
 | `request.named_nominal` | `stages/syntax-to-plan/request-ports.sop` | 0 | `syntax.clause`, `syntax.nominal`, `syntax.relation` | — | `ground.nominal_name` | `count`, `different`, `emit`, `equal`, `fold`, `inside`, `join`, `ref` | 8 | 8 | 8 | 0 |
 | `request.clause_with_name` | `stages/syntax-to-plan/request-ports.sop` | 0 | `ground.nominal_name`, `syntax.clause` | `syntax.clause` | `ground.outer_clause` | `different`, `emit`, `equal`, `join`, `ref`, `unless` | 8 | 8 | 8 | 0 |
@@ -179,6 +179,15 @@ Default worlds `preferences/defaults/syntax-to-plan.sop`, `preferences/defaults/
 | `edit.register_revision_result` | `stages/syntax-to-plan/edit-source.sop` | 2 | `graph.value_class`, `ground.edit_register_modifier`, `ground.edit_request`, `ground.edit_target`, `syntax.clause`, `syntax.relation` | `syntax.clause`, `syntax.nominal`, `syntax.relation` | `plan.edit_goal` | `all`, `count`, `different`, `emit`, `equal`, `fold`, `inside`, `join`, `outside`, `ref`, `unless` | 2 | 2 | 0 | 2 |
 | `edit.register_revision_make` | `stages/syntax-to-plan/edit-source.sop` | 2 | `ground.edit_register_modifier`, `ground.edit_request`, `ground.edit_target`, `syntax.clause`, `syntax.nominal`, `syntax.relation` | `syntax.clause`, `syntax.nominal`, `syntax.relation` | `plan.edit_goal` | `all`, `count`, `different`, `emit`, `equal`, `fold`, `join`, `outside`, `ref`, `unless` | 1 | 1 | 1 | 0 |
 | `edit.register_revision_make_sound` | `stages/syntax-to-plan/edit-source.sop` | 2 | `ground.edit_register_modifier`, `ground.edit_request`, `ground.edit_target`, `syntax.clause`, `syntax.nominal`, `syntax.relation` | `syntax.clause`, `syntax.nominal`, `syntax.relation` | `plan.edit_goal` | `all`, `count`, `different`, `emit`, `equal`, `fold`, `inside`, `join`, `outside`, `ref`, `unless` | 1 | 1 | 1 | 0 |
+| `claims.positive` | `stages/syntax-to-plan/claims.sop` | 0 | `syntax.clause` | — | `ground.claim_polarity` | `count`, `emit`, `equal`, `ref`, `string` | 503 | 578 | 578 | 0 |
+| `claims.negative` | `stages/syntax-to-plan/claims.sop` | 0 | `syntax.clause` | — | `ground.claim_polarity` | `count`, `emit`, `equal`, `fold`, `ref`, `string` | 44 | 44 | 44 | 0 |
+| `claims.definite_subject` | `stages/syntax-to-plan/claims.sop` | 0 | `syntax.nominal` | — | `ground.claim_subject` | `count`, `emit`, `equal`, `fold`, `matches`, `ref`, `words` | 66 | 87 | 87 | 0 |
+| `claims.verb_question` | `stages/syntax-to-plan/claims.sop` | 0 | `syntax.clause`, `syntax.nominal` | — | `ground.claim_question` | `count`, `emit`, `equal`, `fold`, `inside`, `join`, `ref`, `words` | 21 | 21 | 21 | 0 |
+| `claims.reciprocal_question` | `stages/syntax-to-plan/claims.sop` | 0 | `syntax.clause`, `syntax.nominal` | — | `ground.claim_question` | `count`, `different`, `emit`, `equal`, `fold`, `inside`, `join`, `ref`, `words` | 1 | 1 | 1 | 0 |
+| `claims.adjective_question` | `stages/syntax-to-plan/claims.sop` | 0 | `syntax.clause`, `syntax.nominal` | — | `ground.claim_question` | `count`, `emit`, `equal`, `fold`, `inside`, `join`, `ref`, `words` | 1 | 1 | 1 | 0 |
+| `claims.copula_question` | `stages/syntax-to-plan/claims.sop` | 0 | `syntax.clause`, `syntax.nominal` | — | `ground.claim_question` | `count`, `emit`, `equal`, `fold`, `inside`, `join`, `ref`, `words` | 1 | 1 | 1 | 0 |
+| `claims.nominal_predicate` | `stages/syntax-to-plan/claims.sop` | 1 | `ground.claim_polarity`, `ground.claim_subject`, `syntax.clause`, `syntax.nominal` | — | `ground.claim_body` | `count`, `different`, `emit`, `equal`, `fold`, `inside`, `join`, `matches`, `ref`, `string`, `words` | 21 | 42 | 42 | 0 |
+| `claims.closed_pair` | `stages/syntax-to-plan/claims.sop` | 2 | `ground.claim_body`, `ground.claim_question`, `turn.input` | `ground.claim_body`, `ground.claim_question`, `syntax.clause`, `syntax.coordination`, `syntax.nominal`, `syntax.relation`, `turn.input`, `turn.passage` | `plan.claim_assertion`, `plan.claim_pair` | `all`, `capture`, `different`, `emit`, `equal`, `join`, `outside`, `ref`, `string`, `unless` | 8 | 8 | 8 | 0 |
 
 | Binding | Source within knowledge | Native primitive | Activation type | Observed writes | Cases | Firings | Direct | Default |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -187,56 +196,57 @@ Default worlds `preferences/defaults/syntax-to-plan.sop`, `preferences/defaults/
 
 | Fixture family | Passing cases | Empty output | Absent fields | Negative status | Interrupted | Observed declarations |
 | --- | --- | --- | --- | --- | --- | --- |
-| `additional-syntax-relation` | 8/8 | 8 | 0 | 0 | 0 | `request.single_clause` |
-| `arithmetic-admission` | 9/9 | 8 | 0 | 0 | 0 | `ground.subject`, `request.unquoted`, `request.single_clause`, `ground.arithmetic_question`, `ground.reserve_unattached_arithmetic_format`, `output.surface_bare_number_fragment`, `output.bare_number_fragment`, `expression.parse` |
-| `arithmetic-structure` | 7/7 | 0 | 0 | 0 | 0 | `ground.subject`, `request.unquoted`, `request.single_clause`, `ground.arithmetic_question`, `ground.arithmetic_number_only`, `ground.arithmetic_number_only_attachment`, `ground.arithmetic_imperative`, `ground.arithmetic_fragment`, `ground.reserve_arithmetic_clause`, `output.surface_bare_number_fragment`, `output.surface_bare_number_command`, `output.surface_bare_number_explicit`, `output.bare_number_fragment`, `output.bare_number_imperative`, `output.bare_number_explicit_attachment`, `expression.parse` |
-| `article-label-grounding` | 10/10 | 0 | 0 | 0 | 0 | `ground.subject`, `ground.complement`, `request.unquoted`, `request.single_clause`, `request.imperative`, `description.scope`, `description.object`, `description.definition`, `description.label`, `description.qualified_label`, `ground.description_article`, `ground.imperative_description_article` |
-| `artifact-output-bound` | 25/25 | 16 | 0 | 0 | 0 | `nominal.context_pronoun`, `request.unquoted`, `request.single_clause`, `request.named_nominal`, `request.clause_with_name`, `request.imperative`, `request.single_object`, `request.recipient_object`, `request.open_port`, `request.typed_port`, `artifact.request`, `artifact.quantity_word`, `artifact.attachment_explicit`, `artifact.attachment_sole_object`, `artifact.goal`, `artifact.goal_with_topic`, `description.scope`, `fiction.request`, `fiction.named_goal`, `fiction.default_actor`, `fiction.subject_actor`, `fiction.named_actor`, `output.singular_relation`, `output.plural_relation`, `output.compound`, `output.word_count`, `output.compound_word_count`, `output.one`, `output.many`, `output.compound_quantity`, `output.scope_relation`, `output.scope_compound`, `output.scope_default`, `output.bound` |
-| `artifact-quantity` | 8/8 | 6 | 1 | 0 | 0 | `request.unquoted`, `request.single_clause`, `request.imperative`, `request.single_object`, `request.typed_port`, `artifact.request`, `artifact.quantity_bare`, `artifact.goal`, `artifact.attach_count`, `fiction.request`, `fiction.brief`, `fiction.brief_size`, `fiction.default_actor`, `output.scope_default` |
-| `artifact-scope` | 9/9 | 9 | 0 | 0 | 0 | `request.unquoted`, `request.single_clause`, `request.imperative`, `request.single_object`, `request.typed_port`, `artifact.request`, `artifact.quantity_word`, `artifact.attachment_explicit`, `fiction.request`, `output.scope_default` |
-| `artifact-shared-grammar` | 6/6 | 0 | 2 | 0 | 0 | `request.unquoted`, `request.single_clause`, `request.imperative`, `request.single_object`, `request.typed_port`, `artifact.request`, `artifact.quantity_word`, `artifact.quantity_digits`, `artifact.quantity_one`, `artifact.attachment_explicit`, `artifact.attachment_sole_object`, `artifact.goal`, `artifact.goal_with_topic`, `artifact.attach_count`, `fiction.request`, `output.scope_default` |
-| `bounded-description` | 21/21 | 12 | 0 | 0 | 0 | `nominal.context_pronoun`, `nominal.leading_context_determiner`, `nominal.fused_context_determiner`, `request.unquoted`, `request.single_clause`, `request.imperative`, `request.single_object`, `artifact.request`, `artifact.quantity_bare`, `artifact.quantity_word`, `artifact.attachment_explicit`, `artifact.attachment_sole_object`, `description.scope`, `description.object`, `output.plural_relation`, `output.compound`, `output.word_count`, `output.compound_word_count`, `output.many`, `output.compound_quantity`, `output.scope_relation`, `output.scope_compound`, `output.scope_default`, `output.bound`, `artifact.direct_description_request`, `artifact.wrapped_description_subject`, `artifact.direct_description_subject`, `artifact.bounded_description`, `artifact.bounded_description_article` |
-| `coordinates-interrogative-case-fold` | 8/8 | 0 | 0 | 0 | 0 | `ground.subject`, `request.single_clause` |
-| `coordination` | 8/8 | 8 | 0 | 0 | 0 | `request.single_clause` |
-| `criterion-pair` | 2/2 | 0 | 0 | 0 | 0 | `ground.pair_coordination_criterion`, `ground.pair_marker_criterion`, `request.single_clause` |
-| `declarative` | 8/8 | 8 | 0 | 0 | 0 | `request.single_clause` |
-| `description-boundaries` | 13/13 | 10 | 0 | 0 | 0 | `ground.pair_coordination`, `nominal.context_pronoun`, `nominal.leading_context_determiner`, `request.unquoted`, `request.single_clause`, `request.imperative`, `request.single_object`, `request.open_port`, `request.typed_port`, `artifact.request`, `artifact.quantity_word`, `artifact.attachment_explicit`, `artifact.goal_with_topic`, `description.scope`, `description.object`, `description.recipient_about`, `fiction.request`, `role.probe`, `output.scope_default`, `role.knowledge_path` |
-| `description-frames` | 7/7 | 0 | 0 | 0 | 0 | `nominal.context_pronoun`, `request.unquoted`, `request.single_clause`, `request.imperative`, `request.single_object`, `description.scope`, `description.object`, `description.about`, `description.recipient_about`, `description.definition`, `description.label`, `ground.imperative_description_article` |
-| `description-qualifications` | 5/5 | 2 | 0 | 0 | 0 | `nominal.context_pronoun`, `request.unquoted`, `request.single_clause`, `request.imperative`, `request.single_object`, `artifact.quantity_bare`, `artifact.attachment_explicit`, `description.scope`, `description.object`, `description.recipient_about`, `description.qualified_label`, `output.plural_relation`, `output.word_count`, `output.scope_relation`, `output.bound`, `artifact.direct_description_request`, `artifact.direct_description_subject`, `artifact.bounded_description` |
-| `direct-description` | 8/8 | 0 | 0 | 0 | 0 | `ground.subject`, `request.single_clause` |
-| `directed-description-ports` | 3/3 | 2 | 0 | 0 | 0 | `nominal.context_pronoun`, `request.unquoted`, `request.single_clause`, `request.modal`, `request.single_object`, `request.open_port`, `request.term_definition`, `description.label` |
-| `directed-property-ports` | 14/14 | 9 | 0 | 0 | 0 | `property.bind_object`, `property.goal`, `nominal.context_pronoun`, `request.unquoted`, `request.single_clause`, `request.imperative`, `request.modal`, `request.single_object`, `request.recipient_object`, `request.open_port`, `description.scope` |
-| `explicit-lexicon-extension` | 8/8 | 0 | 0 | 0 | 0 | `ground.subject`, `request.single_clause` |
-| `extract-source-and-budget` | 6/6 | 2 | 0 | 0 | 0 | `nominal.leading_context_determiner`, `request.unquoted`, `request.single_clause`, `extract.request`, `extract.default_budget`, `extract.exact`, `extract.explicit_exact`, `extract.maximum`, `extract.word_limit`, `extract.digit_limit`, `edit.passage_nominal` |
-| `fiction-grounding` | 15/15 | 5 | 4 | 0 | 0 | `nominal.context_pronoun`, `request.unquoted`, `request.single_clause`, `request.named_nominal`, `request.clause_with_name`, `request.imperative`, `request.single_object`, `request.recipient_object`, `request.open_port`, `request.typed_port`, `artifact.quantity_bare`, `artifact.quantity_word`, `artifact.attachment_explicit`, `artifact.attachment_sole_object`, `artifact.goal`, `artifact.goal_with_topic`, `artifact.attach_count`, `description.scope`, `fiction.request`, `fiction.brief`, `fiction.named_goal`, `fiction.brief_size`, `fiction.subject_actor`, `fiction.named_actor`, `fiction.named_trait`, `output.scope_default` |
-| `followup-reference` | 5/5 | 3 | 0 | 0 | 0 | `request.unquoted`, `request.single_clause`, `followup.and`, `followup.what_about`, `followup.bind`, `followup.property_source` |
-| `imperative` | 8/8 | 8 | 0 | 0 | 0 | `request.single_clause` |
-| `lexical-path` | 5/5 | 0 | 0 | 0 | 0 | `request.unquoted`, `request.single_clause`, `request.imperative`, `request.single_object`, `request.typed_port`, `artifact.quantity_bare`, `artifact.quantity_word`, `artifact.attachment_explicit`, `artifact.goal_with_topic`, `fiction.request`, `fiction.subject_actor`, `role.probe`, `output.scope_default`, `role.knowledge_path` |
-| `missing-complement` | 8/8 | 8 | 0 | 0 | 0 | `request.single_clause` |
-| `missing-subject` | 8/8 | 8 | 0 | 0 | 0 | `request.single_clause` |
-| `modifier` | 8/8 | 8 | 0 | 0 | 0 | `request.single_clause` |
-| `multiple-clauses` | 8/8 | 8 | 0 | 0 | 0 | — |
-| `multiple-complements` | 8/8 | 8 | 0 | 0 | 0 | `request.single_clause` |
-| `negation` | 8/8 | 8 | 0 | 0 | 0 | `request.single_clause` |
-| `nominal-reference` | 24/24 | 14 | 0 | 0 | 0 | `ground.subject`, `ground.complement`, `ground.pair_coordination`, `ground.pair_marker`, `property.complement`, `property.bind_question`, `property.bind_object`, `property.goal`, `nominal.context_pronoun`, `nominal.leading_context_determiner`, `nominal.fused_context_determiner`, `request.unquoted`, `request.single_clause`, `request.modal`, `request.recipient_object`, `request.open_port` |
-| `pair-coordination` | 8/8 | 0 | 0 | 0 | 0 | `ground.pair_coordination`, `request.single_clause` |
-| `pair-explicit-criterion` | 8/8 | 8 | 0 | 0 | 0 | `request.single_clause` |
-| `pair-negation` | 8/8 | 8 | 0 | 0 | 0 | `request.single_clause` |
-| `pair-other-conjunction` | 8/8 | 8 | 0 | 0 | 0 | `request.single_clause` |
-| `pair-other-marker` | 8/8 | 8 | 0 | 0 | 0 | `request.single_clause` |
-| `pair-other-verb` | 8/8 | 8 | 0 | 0 | 0 | `request.single_clause` |
-| `pair-third-operand` | 8/8 | 8 | 0 | 0 | 0 | `request.single_clause` |
-| `pair-with-marker` | 8/8 | 0 | 0 | 0 | 0 | `ground.pair_marker`, `request.single_clause` |
-| `person-interrogative` | 8/8 | 0 | 0 | 0 | 0 | `ground.subject`, `request.single_clause` |
-| `reversed-subject-and-complement` | 8/8 | 0 | 0 | 0 | 0 | `ground.complement`, `request.single_clause` |
-| `sequence-shape` | 11/11 | 5 | 0 | 0 | 0 | `request.unquoted`, `request.single_clause`, `ground.arithmetic_imperative`, `sequence.rate_fragment`, `sequence.percentage_fragment`, `sequence.rate_imperative`, `sequence.percentage_imperative`, `sequence.indexed_projection`, `sequence.projection_imperative`, `expression.parse` |
-| `single-property-ownership` | 7/7 | 5 | 0 | 0 | 0 | `property.subject`, `property.complement`, `property.bind_question`, `property.goal`, `request.single_clause` |
-| `supplied-edit` | 61/61 | 35 | 0 | 0 | 0 | `nominal.context_pronoun`, `nominal.leading_context_determiner`, `nominal.fused_context_determiner`, `request.unquoted`, `request.single_clause`, `edit.request`, `edit.modal_request`, `edit.deictic_nominal`, `edit.passage_nominal`, `edit.bare_passage_nominal`, `edit.contractions_nominal`, `edit.all_contractions_nominal`, `edit.register_modifier_value`, `edit.register_nominal`, `edit.comparative_register_nominal`, `edit.expand_direct`, `edit.expand_in_passage`, `edit.expand_by_rewriting`, `edit.revision_target`, `edit.implicit_revision_target`, `edit.register_modifier`, `edit.register_sound`, `edit.register_style`, `edit.register_adverb`, `edit.register_revision_result`, `edit.register_revision_make`, `edit.register_revision_make_sound` |
-| `text-source-boundaries` | 18/18 | 5 | 0 | 0 | 0 | `request.unquoted`, `request.single_clause`, `text.repeat_quoted`, `text.say_quoted`, `text.repeat_delimited`, `text.reverse_quoted`, `text.reverse_fragment_head`, `text.reverse_fragment_dependent`, `text.reverse_delimited`, `text.spell_quoted`, `text.spell_word`, `text.spell_fragment`, `text.count_quoted`, `text.insert_delimited`, `text.insert_quoted`, `text.admit_unary`, `text.admit_binary` |
-| `unattached-nominal-and-wire-order` | 8/8 | 0 | 0 | 0 | 0 | `ground.subject`, `request.single_clause` |
-| `undeclared-criterion` | 1/1 | 1 | 0 | 0 | 0 | `request.single_clause` |
-| `unsupported-interrogative` | 8/8 | 8 | 0 | 0 | 0 | `request.single_clause` |
-| `unsupported-verb` | 8/8 | 8 | 0 | 0 | 0 | `request.single_clause` |
+| `additional-syntax-relation` | 8/8 | 8 | 0 | 0 | 0 | `request.single_clause`, `claims.positive` |
+| `arithmetic-admission` | 9/9 | 8 | 0 | 0 | 0 | `ground.subject`, `request.unquoted`, `request.single_clause`, `ground.arithmetic_question`, `ground.reserve_unattached_arithmetic_format`, `output.surface_bare_number_fragment`, `output.bare_number_fragment`, `claims.positive`, `claims.negative`, `expression.parse` |
+| `arithmetic-structure` | 7/7 | 0 | 0 | 0 | 0 | `ground.subject`, `request.unquoted`, `request.single_clause`, `ground.arithmetic_question`, `ground.arithmetic_number_only`, `ground.arithmetic_number_only_attachment`, `ground.arithmetic_imperative`, `ground.arithmetic_fragment`, `ground.reserve_arithmetic_clause`, `output.surface_bare_number_fragment`, `output.surface_bare_number_command`, `output.surface_bare_number_explicit`, `output.bare_number_fragment`, `output.bare_number_imperative`, `output.bare_number_explicit_attachment`, `claims.positive`, `expression.parse` |
+| `article-label-grounding` | 10/10 | 0 | 0 | 0 | 0 | `ground.subject`, `ground.complement`, `request.unquoted`, `request.single_clause`, `request.imperative`, `description.scope`, `description.object`, `description.definition`, `description.label`, `description.qualified_label`, `ground.description_article`, `ground.imperative_description_article`, `claims.positive`, `claims.definite_subject` |
+| `artifact-output-bound` | 25/25 | 16 | 0 | 0 | 0 | `nominal.context_pronoun`, `request.unquoted`, `request.single_clause`, `request.named_nominal`, `request.clause_with_name`, `request.imperative`, `request.single_object`, `request.recipient_object`, `request.open_port`, `request.typed_port`, `artifact.request`, `artifact.quantity_word`, `artifact.attachment_explicit`, `artifact.attachment_sole_object`, `artifact.goal`, `artifact.goal_with_topic`, `description.scope`, `fiction.request`, `fiction.named_goal`, `fiction.default_actor`, `fiction.subject_actor`, `fiction.named_actor`, `output.singular_relation`, `output.plural_relation`, `output.compound`, `output.word_count`, `output.compound_word_count`, `output.one`, `output.many`, `output.compound_quantity`, `output.scope_relation`, `output.scope_compound`, `output.scope_default`, `output.bound`, `claims.positive` |
+| `artifact-quantity` | 8/8 | 6 | 1 | 0 | 0 | `request.unquoted`, `request.single_clause`, `request.imperative`, `request.single_object`, `request.typed_port`, `artifact.request`, `artifact.quantity_bare`, `artifact.goal`, `artifact.attach_count`, `fiction.request`, `fiction.brief`, `fiction.brief_size`, `fiction.default_actor`, `output.scope_default`, `claims.positive` |
+| `artifact-scope` | 9/9 | 9 | 0 | 0 | 0 | `request.unquoted`, `request.single_clause`, `request.imperative`, `request.single_object`, `request.typed_port`, `artifact.request`, `artifact.quantity_word`, `artifact.attachment_explicit`, `fiction.request`, `output.scope_default`, `claims.positive`, `claims.negative`, `claims.definite_subject` |
+| `artifact-shared-grammar` | 6/6 | 0 | 2 | 0 | 0 | `request.unquoted`, `request.single_clause`, `request.imperative`, `request.single_object`, `request.typed_port`, `artifact.request`, `artifact.quantity_word`, `artifact.quantity_digits`, `artifact.quantity_one`, `artifact.attachment_explicit`, `artifact.attachment_sole_object`, `artifact.goal`, `artifact.goal_with_topic`, `artifact.attach_count`, `fiction.request`, `output.scope_default`, `claims.positive`, `claims.definite_subject` |
+| `bounded-description` | 21/21 | 12 | 0 | 0 | 0 | `nominal.context_pronoun`, `nominal.leading_context_determiner`, `nominal.fused_context_determiner`, `request.unquoted`, `request.single_clause`, `request.imperative`, `request.single_object`, `artifact.request`, `artifact.quantity_bare`, `artifact.quantity_word`, `artifact.attachment_explicit`, `artifact.attachment_sole_object`, `description.scope`, `description.object`, `output.plural_relation`, `output.compound`, `output.word_count`, `output.compound_word_count`, `output.many`, `output.compound_quantity`, `output.scope_relation`, `output.scope_compound`, `output.scope_default`, `output.bound`, `artifact.direct_description_request`, `artifact.wrapped_description_subject`, `artifact.direct_description_subject`, `artifact.bounded_description`, `artifact.bounded_description_article`, `claims.positive`, `claims.definite_subject` |
+| `coordinates-interrogative-case-fold` | 8/8 | 0 | 0 | 0 | 0 | `ground.subject`, `request.single_clause`, `claims.positive` |
+| `coordination` | 8/8 | 8 | 0 | 0 | 0 | `request.single_clause`, `claims.positive` |
+| `criterion-pair` | 2/2 | 0 | 0 | 0 | 0 | `ground.pair_coordination_criterion`, `ground.pair_marker_criterion`, `request.single_clause`, `claims.positive` |
+| `declarative` | 8/8 | 8 | 0 | 0 | 0 | `request.single_clause`, `claims.positive` |
+| `description-boundaries` | 13/13 | 10 | 0 | 0 | 0 | `ground.pair_coordination`, `nominal.context_pronoun`, `nominal.leading_context_determiner`, `request.unquoted`, `request.single_clause`, `request.imperative`, `request.single_object`, `request.open_port`, `request.typed_port`, `artifact.request`, `artifact.quantity_word`, `artifact.attachment_explicit`, `artifact.goal_with_topic`, `description.scope`, `description.object`, `description.recipient_about`, `fiction.request`, `role.probe`, `output.scope_default`, `claims.positive`, `claims.negative`, `claims.definite_subject`, `role.knowledge_path` |
+| `description-frames` | 7/7 | 0 | 0 | 0 | 0 | `nominal.context_pronoun`, `request.unquoted`, `request.single_clause`, `request.imperative`, `request.single_object`, `description.scope`, `description.object`, `description.about`, `description.recipient_about`, `description.definition`, `description.label`, `ground.imperative_description_article`, `claims.positive`, `claims.definite_subject` |
+| `description-qualifications` | 5/5 | 2 | 0 | 0 | 0 | `nominal.context_pronoun`, `request.unquoted`, `request.single_clause`, `request.imperative`, `request.single_object`, `artifact.quantity_bare`, `artifact.attachment_explicit`, `description.scope`, `description.object`, `description.recipient_about`, `description.qualified_label`, `output.plural_relation`, `output.word_count`, `output.scope_relation`, `output.bound`, `artifact.direct_description_request`, `artifact.direct_description_subject`, `artifact.bounded_description`, `claims.positive`, `claims.definite_subject` |
+| `direct-description` | 8/8 | 0 | 0 | 0 | 0 | `ground.subject`, `request.single_clause`, `claims.positive` |
+| `directed-description-ports` | 3/3 | 2 | 0 | 0 | 0 | `nominal.context_pronoun`, `request.unquoted`, `request.single_clause`, `request.modal`, `request.single_object`, `request.open_port`, `request.term_definition`, `description.label`, `claims.positive` |
+| `directed-property-ports` | 14/14 | 9 | 0 | 0 | 0 | `property.bind_object`, `property.goal`, `nominal.context_pronoun`, `request.unquoted`, `request.single_clause`, `request.imperative`, `request.modal`, `request.single_object`, `request.recipient_object`, `request.open_port`, `description.scope`, `claims.positive`, `claims.negative`, `claims.definite_subject` |
+| `explicit-lexicon-extension` | 8/8 | 0 | 0 | 0 | 0 | `ground.subject`, `request.single_clause`, `claims.positive` |
+| `extract-source-and-budget` | 6/6 | 2 | 0 | 0 | 0 | `nominal.leading_context_determiner`, `request.unquoted`, `request.single_clause`, `extract.request`, `extract.default_budget`, `extract.exact`, `extract.explicit_exact`, `extract.maximum`, `extract.word_limit`, `extract.digit_limit`, `edit.passage_nominal`, `claims.positive` |
+| `fiction-grounding` | 15/15 | 5 | 4 | 0 | 0 | `nominal.context_pronoun`, `request.unquoted`, `request.single_clause`, `request.named_nominal`, `request.clause_with_name`, `request.imperative`, `request.single_object`, `request.recipient_object`, `request.open_port`, `request.typed_port`, `artifact.quantity_bare`, `artifact.quantity_word`, `artifact.attachment_explicit`, `artifact.attachment_sole_object`, `artifact.goal`, `artifact.goal_with_topic`, `artifact.attach_count`, `description.scope`, `fiction.request`, `fiction.brief`, `fiction.named_goal`, `fiction.brief_size`, `fiction.subject_actor`, `fiction.named_actor`, `fiction.named_trait`, `output.scope_default`, `claims.positive` |
+| `followup-reference` | 5/5 | 3 | 0 | 0 | 0 | `request.unquoted`, `request.single_clause`, `followup.and`, `followup.what_about`, `followup.bind`, `followup.property_source`, `claims.positive` |
+| `imperative` | 8/8 | 8 | 0 | 0 | 0 | `request.single_clause`, `claims.positive` |
+| `lexical-path` | 5/5 | 0 | 0 | 0 | 0 | `request.unquoted`, `request.single_clause`, `request.imperative`, `request.single_object`, `request.typed_port`, `artifact.quantity_bare`, `artifact.quantity_word`, `artifact.attachment_explicit`, `artifact.goal_with_topic`, `fiction.request`, `fiction.subject_actor`, `role.probe`, `output.scope_default`, `claims.positive`, `claims.definite_subject`, `role.knowledge_path` |
+| `missing-complement` | 8/8 | 8 | 0 | 0 | 0 | `request.single_clause`, `claims.positive` |
+| `missing-subject` | 8/8 | 8 | 0 | 0 | 0 | `request.single_clause`, `claims.positive` |
+| `modifier` | 8/8 | 8 | 0 | 0 | 0 | `request.single_clause`, `claims.positive` |
+| `multiple-clauses` | 8/8 | 8 | 0 | 0 | 0 | `claims.positive` |
+| `multiple-complements` | 8/8 | 8 | 0 | 0 | 0 | `request.single_clause`, `claims.positive` |
+| `negation` | 8/8 | 8 | 0 | 0 | 0 | `request.single_clause`, `claims.negative` |
+| `nominal-reference` | 24/24 | 14 | 0 | 0 | 0 | `ground.subject`, `ground.complement`, `ground.pair_coordination`, `ground.pair_marker`, `property.complement`, `property.bind_question`, `property.bind_object`, `property.goal`, `nominal.context_pronoun`, `nominal.leading_context_determiner`, `nominal.fused_context_determiner`, `request.unquoted`, `request.single_clause`, `request.modal`, `request.recipient_object`, `request.open_port`, `claims.positive`, `claims.definite_subject` |
+| `pair-coordination` | 8/8 | 0 | 0 | 0 | 0 | `ground.pair_coordination`, `request.single_clause`, `claims.positive` |
+| `pair-explicit-criterion` | 8/8 | 8 | 0 | 0 | 0 | `request.single_clause`, `claims.positive` |
+| `pair-negation` | 8/8 | 8 | 0 | 0 | 0 | `request.single_clause`, `claims.negative` |
+| `pair-other-conjunction` | 8/8 | 8 | 0 | 0 | 0 | `request.single_clause`, `claims.positive` |
+| `pair-other-marker` | 8/8 | 8 | 0 | 0 | 0 | `request.single_clause`, `claims.positive` |
+| `pair-other-verb` | 8/8 | 8 | 0 | 0 | 0 | `request.single_clause`, `claims.positive` |
+| `pair-third-operand` | 8/8 | 8 | 0 | 0 | 0 | `request.single_clause`, `claims.positive` |
+| `pair-with-marker` | 8/8 | 0 | 0 | 0 | 0 | `ground.pair_marker`, `request.single_clause`, `claims.positive` |
+| `person-interrogative` | 8/8 | 0 | 0 | 0 | 0 | `ground.subject`, `request.single_clause`, `claims.positive` |
+| `reversed-subject-and-complement` | 8/8 | 0 | 0 | 0 | 0 | `ground.complement`, `request.single_clause`, `claims.positive` |
+| `sequence-shape` | 11/11 | 5 | 0 | 0 | 0 | `request.unquoted`, `request.single_clause`, `ground.arithmetic_imperative`, `sequence.rate_fragment`, `sequence.percentage_fragment`, `sequence.rate_imperative`, `sequence.percentage_imperative`, `sequence.indexed_projection`, `sequence.projection_imperative`, `claims.positive`, `claims.definite_subject`, `expression.parse` |
+| `single-property-ownership` | 7/7 | 5 | 0 | 0 | 0 | `property.subject`, `property.complement`, `property.bind_question`, `property.goal`, `request.single_clause`, `claims.positive`, `claims.definite_subject` |
+| `source-claim` | 24/24 | 16 | 0 | 0 | 0 | `nominal.leading_context_determiner`, `request.unquoted`, `claims.positive`, `claims.negative`, `claims.definite_subject`, `claims.verb_question`, `claims.reciprocal_question`, `claims.adjective_question`, `claims.copula_question`, `claims.nominal_predicate`, `claims.closed_pair` |
+| `supplied-edit` | 61/61 | 35 | 0 | 0 | 0 | `nominal.context_pronoun`, `nominal.leading_context_determiner`, `nominal.fused_context_determiner`, `request.unquoted`, `request.single_clause`, `edit.request`, `edit.modal_request`, `edit.deictic_nominal`, `edit.passage_nominal`, `edit.bare_passage_nominal`, `edit.contractions_nominal`, `edit.all_contractions_nominal`, `edit.register_modifier_value`, `edit.register_nominal`, `edit.comparative_register_nominal`, `edit.expand_direct`, `edit.expand_in_passage`, `edit.expand_by_rewriting`, `edit.revision_target`, `edit.implicit_revision_target`, `edit.register_modifier`, `edit.register_sound`, `edit.register_style`, `edit.register_adverb`, `edit.register_revision_result`, `edit.register_revision_make`, `edit.register_revision_make_sound`, `claims.positive`, `claims.negative`, `claims.definite_subject` |
+| `text-source-boundaries` | 18/18 | 5 | 0 | 0 | 0 | `request.unquoted`, `request.single_clause`, `text.repeat_quoted`, `text.say_quoted`, `text.repeat_delimited`, `text.reverse_quoted`, `text.reverse_fragment_head`, `text.reverse_fragment_dependent`, `text.reverse_delimited`, `text.spell_quoted`, `text.spell_word`, `text.spell_fragment`, `text.count_quoted`, `text.insert_delimited`, `text.insert_quoted`, `text.admit_unary`, `text.admit_binary`, `claims.positive` |
+| `unattached-nominal-and-wire-order` | 8/8 | 0 | 0 | 0 | 0 | `ground.subject`, `request.single_clause`, `claims.positive` |
+| `undeclared-criterion` | 1/1 | 1 | 0 | 0 | 0 | `request.single_clause`, `claims.positive` |
+| `unsupported-interrogative` | 8/8 | 8 | 0 | 0 | 0 | `request.single_clause`, `claims.positive` |
+| `unsupported-verb` | 8/8 | 8 | 0 | 0 | 0 | `request.single_clause`, `claims.positive` |
 
 ## `plan_refinement`
 
@@ -244,12 +254,12 @@ Chooses methods and retains ordered bindings or selectors. The fixture families 
 
 | Signature | Declared semantic wire types |
 | --- | --- |
-| Input `goal` | `ground.context_needed`, `ground.path_probe`, `ground.path_result`, `ground.path_role`, `plan.actor_binding`, `plan.arithmetic_goal`, `plan.artifact_goal`, `plan.description_subject`, `plan.edit_goal`, `plan.edit_method`, `plan.extract_goal`, `plan.extract_method`, `plan.goal`, `plan.label_alternative`, `plan.method`, `plan.method_preference`, `plan.output_bound`, `plan.sequence_goal`, `plan.text_goal`, `state.action`, `state.problem`, `state.search_policy`, `syntax.nominal`, `tool.edit_policy`, `tool.edit_rule` |
+| Input `goal` | `ground.context_needed`, `ground.path_probe`, `ground.path_result`, `ground.path_role`, `plan.actor_binding`, `plan.arithmetic_goal`, `plan.artifact_goal`, `plan.claim_assertion`, `plan.claim_method`, `plan.claim_pair`, `plan.description_subject`, `plan.edit_goal`, `plan.edit_method`, `plan.extract_goal`, `plan.extract_method`, `plan.goal`, `plan.label_alternative`, `plan.method`, `plan.method_preference`, `plan.output_bound`, `plan.sequence_goal`, `plan.text_goal`, `state.action`, `state.problem`, `state.search_policy`, `syntax.nominal`, `tool.edit_policy`, `tool.edit_rule` |
 | Internal | `plan.method_candidate`, `plan.method_dominance`, `plan.method_survivor`, `plan.selection`, `plan.state_search` |
-| Output `plan` | `plan.actor_binding`, `plan.arithmetic_step`, `plan.edit_step`, `plan.extract_step`, `plan.label_choice`, `plan.pair`, `plan.sequence`, `plan.state_plan`, `plan.state_step`, `plan.step`, `plan.text_step` |
+| Output `plan` | `plan.actor_binding`, `plan.arithmetic_step`, `plan.claim_step`, `plan.edit_step`, `plan.extract_step`, `plan.label_choice`, `plan.pair`, `plan.sequence`, `plan.state_plan`, `plan.state_step`, `plan.step`, `plan.text_step` |
 | Consumable | — |
 
-Default worlds `preferences/defaults/plan-refinement.sop`, `preferences/defaults/extract.sop`, `preferences/defaults/state-space.sop`, `preferences/defaults/story-world.sop`, `preferences/defaults/path-roles.sop`, `preferences/defaults/edit.sop`. Default wire types `ground.path_role`, `plan.edit_method`, `plan.extract_method`, `plan.method`, `plan.method_preference`, `state.action`, `state.problem`, `state.search_policy`, `tool.edit_policy`, `tool.edit_rule`.
+Default worlds `preferences/defaults/plan-refinement.sop`, `preferences/defaults/extract.sop`, `preferences/defaults/state-space.sop`, `preferences/defaults/story-world.sop`, `preferences/defaults/path-roles.sop`, `preferences/defaults/edit.sop`, `preferences/defaults/claim-method.sop`. Default wire types `ground.path_role`, `plan.claim_method`, `plan.edit_method`, `plan.extract_method`, `plan.method`, `plan.method_preference`, `state.action`, `state.problem`, `state.search_policy`, `tool.edit_policy`, `tool.edit_rule`.
 
 | Graph rule | Source within knowledge | Stratum | Reads | Negative guards | Writes | Operators | Cases | Firings | Direct | Default |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -283,6 +293,7 @@ Default worlds `preferences/defaults/plan-refinement.sop`, `preferences/defaults
 | `refine.bounded_description_step` | `stages/plan-refinement/bounded-description.sop` | 4 | `plan.artifact_goal`, `plan.description_subject`, `plan.method`, `plan.output_bound`, `plan.selection` | `plan.description_subject`, `plan.output_bound` | `plan.step` | `different`, `emit`, `equal`, `join`, `ref`, `string`, `unless` | 4 | 4 | 1 | 3 |
 | `refine.bounded_description_article` | `stages/plan-refinement/bounded-description.sop` | 5 | `plan.description_subject`, `plan.label_alternative`, `plan.step` | `plan.label_alternative` | `plan.label_choice`, `plan.step` | `different`, `emit`, `equal`, `join`, `ref`, `string`, `unless` | 1 | 1 | 1 | 0 |
 | `edit.select_method` | `stages/plan-refinement/edit.sop` | 0 | `plan.edit_goal`, `plan.edit_method`, `tool.edit_policy`, `tool.edit_rule` | `plan.edit_goal`, `plan.edit_method` | `plan.edit_step` | `all`, `collect`, `different`, `emit`, `equal`, `inside`, `join`, `ref`, `refs`, `unless` | 3 | 3 | 0 | 3 |
+| `claims.select_method` | `stages/plan-refinement/claims.sop` | 0 | `plan.claim_assertion`, `plan.claim_method`, `plan.claim_pair` | `plan.claim_method`, `plan.claim_pair` | `plan.claim_step` | `different`, `emit`, `equal`, `join`, `ref`, `unless` | 1 | 1 | 0 | 1 |
 
 | Binding | Source within knowledge | Native primitive | Activation type | Observed writes | Cases | Firings | Direct | Default |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -293,6 +304,7 @@ Default worlds `preferences/defaults/plan-refinement.sop`, `preferences/defaults
 | `arithmetic-root-binding` | 1/1 | 0 | 0 | 0 | 0 | `refine.arithmetic` |
 | `article-label-refinement` | 2/2 | 0 | 0 | 0 | 0 | `refine.lookup`, `refine.survives`, `refine.select`, `refine.step`, `refine.description_article` |
 | `bounded-description` | 8/8 | 4 | 0 | 0 | 0 | `refine.dominates`, `refine.survives`, `refine.select`, `refine.bounded_scoped_lookup`, `refine.bounded_default_lookup`, `refine.bounded_description_step`, `refine.bounded_description_article` |
+| `claim-pipeline` | 5/5 | 4 | 0 | 0 | 0 | `claims.select_method` |
 | `criterion-pair` | 2/2 | 0 | 0 | 0 | 0 | `refine.graph_lookup`, `refine.survives`, `refine.select`, `refine.graph_pair` |
 | `criterion-without-graph-method` | 1/1 | 1 | 0 | 0 | 0 | — |
 | `duplicate-meaning-distinct-goals` | 8/8 | 8 | 0 | 0 | 0 | `refine.lookup`, `refine.survives` |
@@ -327,9 +339,9 @@ Lowers selected plans to typed invocations and operand references. Fixtures exer
 
 | Signature | Declared semantic wire types |
 | --- | --- |
-| Input `plan` | `plan.arithmetic_node`, `plan.arithmetic_step`, `plan.edit_step`, `plan.extract_step`, `plan.sequence`, `plan.state_plan`, `plan.step`, `plan.text_step`, `state.action`, `state.problem`, `turn.input` |
+| Input `plan` | `plan.arithmetic_node`, `plan.arithmetic_step`, `plan.claim_method`, `plan.claim_pair`, `plan.claim_step`, `plan.edit_step`, `plan.extract_step`, `plan.sequence`, `plan.state_plan`, `plan.step`, `plan.text_step`, `state.action`, `state.problem`, `turn.input` |
 | Internal | `plan.arithmetic_mapping` |
-| Output `invocation` | `tool.arithmetic`, `tool.arithmetic_value`, `tool.edit_scan`, `tool.graph_lookup`, `tool.lookup`, `tool.segment_extract`, `tool.sequence`, `tool.state_execute`, `tool.text_transform` |
+| Output `invocation` | `tool.arithmetic`, `tool.arithmetic_value`, `tool.edit_scan`, `tool.field_compare`, `tool.graph_lookup`, `tool.lookup`, `tool.segment_extract`, `tool.sequence`, `tool.state_execute`, `tool.text_transform` |
 | Consumable | — |
 
 Default worlds `preferences/defaults/plan-to-tool.sop`. Default wire types —.
@@ -348,11 +360,13 @@ Default worlds `preferences/defaults/plan-to-tool.sop`. Default wire types —.
 | `extract.lower` | `stages/plan-to-tool/extract.sop` | 0 | `plan.extract_step` | — | `tool.segment_extract` | `emit`, `equal`, `ref` | 1 | 1 | 1 | 0 |
 | `state.lower` | `stages/plan-to-tool/state-space.sop` | 0 | `plan.state_plan`, `state.action`, `state.problem` | — | `tool.state_execute` | `all`, `collect`, `emit`, `equal`, `join`, `ref`, `refs` | 1 | 1 | 1 | 0 |
 | `edit.lower` | `stages/plan-to-tool/edit.sop` | 0 | `plan.edit_step` | — | `tool.edit_scan` | `all`, `emit`, `equal`, `ref`, `refs` | 1 | 1 | 1 | 0 |
+| `claims.compare_ports` | `stages/plan-to-tool/claims.sop` | 0 | `plan.claim_method`, `plan.claim_pair`, `plan.claim_step` | — | `tool.field_compare` | `different`, `emit`, `equal`, `join`, `ref` | 1 | 1 | 1 | 0 |
 
 | Fixture family | Passing cases | Empty output | Absent fields | Negative status | Interrupted | Observed declarations |
 | --- | --- | --- | --- | --- | --- | --- |
 | `arithmetic-dependency-lowering` | 1/1 | 0 | 0 | 0 | 0 | `lower.arithmetic_address`, `lower.arithmetic_root_address`, `lower.arithmetic_literal`, `lower.arithmetic_operation`, `lower.arithmetic_root` |
 | `bounded-description` | 1/1 | 0 | 0 | 0 | 0 | `lower.lookup` |
+| `claim-pipeline` | 3/3 | 2 | 0 | 0 | 0 | `claims.compare_ports` |
 | `criterion-pair` | 1/1 | 0 | 0 | 0 | 0 | `lower.graph_lookup` |
 | `empty-step-set` | 1/1 | 1 | 0 | 0 | 0 | — |
 | `extract-source-routing` | 1/1 | 0 | 0 | 0 | 0 | `extract.lower` |
@@ -372,9 +386,9 @@ Exercises local operations with controlled records, edges, literals, or strings.
 
 | Signature | Declared semantic wire types |
 | --- | --- |
-| Input `invocation` | `tool.arithmetic`, `tool.arithmetic_value`, `tool.edit_scan`, `tool.graph_lookup`, `tool.lookup`, `tool.segment_extract`, `tool.sequence`, `tool.state_execute`, `tool.text_transform`, `turn.input` |
+| Input `invocation` | `plan.claim_assertion`, `tool.arithmetic`, `tool.arithmetic_value`, `tool.edit_scan`, `tool.field_compare`, `tool.graph_lookup`, `tool.lookup`, `tool.segment_extract`, `tool.sequence`, `tool.state_execute`, `tool.text_transform`, `turn.input` |
 | Internal | `tool.edit_apply`, `tool.join_extract`, `tool.select_extract` |
-| Output `result` | `kb.edge`, `kb.record`, `tool.arithmetic_value`, `tool.edit_result`, `tool.edit_span`, `tool.extract_result`, `tool.extract_score`, `tool.extract_selection`, `tool.result`, `tool.sequence_result`, `tool.source_sentence`, `tool.state_result`, `tool.text_result` |
+| Output `result` | `kb.edge`, `kb.record`, `tool.arithmetic_value`, `tool.edit_result`, `tool.edit_span`, `tool.extract_result`, `tool.extract_score`, `tool.extract_selection`, `tool.field_comparison`, `tool.result`, `tool.sequence_result`, `tool.source_sentence`, `tool.state_result`, `tool.text_result` |
 | Consumable | — |
 
 Default worlds `preferences/defaults/tool-execution.sop`. Default wire types —.
@@ -392,6 +406,7 @@ Default worlds `preferences/defaults/tool-execution.sop`. Default wire types —
 | `state.verify` | `stages/tool-execution/state-space.sop` | `execute_state_plan` | `tool.state_execute` | `tool.state_result` | 3 | 3 | 3 | 0 |
 | `edit.scan` | `stages/tool-execution/edit.sop` | `edit_scan` | `tool.edit_scan` | `tool.edit_apply`, `tool.edit_span` | 16 | 16 | 16 | 0 |
 | `edit.apply` | `stages/tool-execution/edit.sop` | `edit_apply` | `tool.edit_apply` | `tool.edit_result` | 20 | 20 | 20 | 0 |
+| `field.compare` | `stages/tool-execution/field-compare.sop` | `field_compare` | `tool.field_compare` | `tool.field_comparison` | 11 | 11 | 11 | 0 |
 
 | Fixture family | Passing cases | Empty output | Absent fields | Negative status | Interrupted | Observed declarations |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -403,6 +418,7 @@ Default worlds `preferences/defaults/tool-execution.sop`. Default wire types —
 | `empty-lookup-set` | 1/1 | 1 | 0 | 0 | 0 | — |
 | `extract-salience` | 3/3 | 0 | 0 | 0 | 0 | `extract.segment`, `extract.select`, `extract.join` |
 | `extract-source-losslessness` | 4/4 | 0 | 3 | 3 | 0 | `extract.segment`, `extract.select`, `extract.join` |
+| `field-comparison` | 11/11 | 0 | 0 | 7 | 0 | `field.compare` |
 | `indefinite-kind-probe` | 1/1 | 0 | 0 | 1 | 0 | `storage.query` |
 | `limit-truncates-identical-values` | 8/8 | 0 | 8 | 8 | 0 | `storage.query` |
 | `limit-upper-bound` | 8/8 | 0 | 0 | 0 | 0 | `storage.query` |
@@ -425,22 +441,22 @@ Selects reply shapes, comparisons, and typed statuses from result wires. Fixture
 
 | Signature | Declared semantic wire types |
 | --- | --- |
-| Input `result` | `cnl.edit_outcome`, `cnl.excerpt_policy`, `cnl.fragment_template`, `cnl.result_wording`, `cnl.sentence_policy`, `cnl.template`, `kb.record`, `plan.actor_binding`, `plan.artifact_goal`, `plan.description_subject`, `plan.edit_step`, `plan.goal`, `plan.label_alternative`, `plan.label_choice`, `plan.output_bound`, `plan.pair`, `plan.state_step`, `plan.step`, `session.focus`, `state.action`, `state.problem`, `syntax.nominal`, `syntax.relation`, `tool.arithmetic_value`, `tool.edit_result`, `tool.extract_result`, `tool.result`, `tool.sequence_result`, `tool.state_result`, `tool.text_result`, `turn.context`, `turn.input` |
+| Input `result` | `cnl.claim_decision`, `cnl.edit_outcome`, `cnl.excerpt_policy`, `cnl.fragment_template`, `cnl.result_wording`, `cnl.sentence_policy`, `cnl.template`, `kb.record`, `plan.actor_binding`, `plan.artifact_goal`, `plan.claim_assertion`, `plan.claim_method`, `plan.claim_pair`, `plan.claim_step`, `plan.description_subject`, `plan.edit_step`, `plan.goal`, `plan.label_alternative`, `plan.label_choice`, `plan.output_bound`, `plan.pair`, `plan.state_step`, `plan.step`, `session.focus`, `state.action`, `state.problem`, `syntax.nominal`, `syntax.relation`, `tool.arithmetic_value`, `tool.edit_result`, `tool.extract_result`, `tool.field_compare`, `tool.field_comparison`, `tool.result`, `tool.sequence_result`, `tool.state_result`, `tool.text_result`, `turn.context`, `turn.input` |
 | Internal | `cnl.bound_source`, `cnl.comparison_status`, `cnl.fragment`, `cnl.result_phrase`, `cnl.source_excerpt`, `cnl.source_owner` |
-| Output `message` | `cnl.bounded_compose`, `cnl.comparison`, `cnl.compose`, `cnl.excerpt_result`, `cnl.property_statement`, `cnl.render`, `cnl.source_span`, `cnl.unplanned_bound`, `session.focus` |
+| Output `message` | `cnl.bounded_compose`, `cnl.claim_assessment`, `cnl.comparison`, `cnl.compose`, `cnl.excerpt_result`, `cnl.property_statement`, `cnl.render`, `cnl.source_span`, `cnl.unplanned_bound`, `session.focus` |
 | Consumable | — |
 
-Default worlds `preferences/defaults/result-to-reply.sop`, `cnl/answers.sop`, `cnl/arithmetic.sop`, `cnl/sequence.sop`, `cnl/text-transform.sop`, `cnl/extract.sop`, `cnl/story.sop`, `cnl/bounded-story.sop`, `cnl/unplanned-bound.sop`, `preferences/defaults/source-excerpt.sop`, `cnl/source-excerpt.sop`, `cnl/edit.sop`. Default wire types `cnl.edit_outcome`, `cnl.excerpt_policy`, `cnl.fragment_template`, `cnl.result_wording`, `cnl.sentence_policy`, `cnl.template`.
+Default worlds `preferences/defaults/result-to-reply.sop`, `cnl/answers.sop`, `cnl/arithmetic.sop`, `cnl/sequence.sop`, `cnl/text-transform.sop`, `cnl/extract.sop`, `cnl/story.sop`, `cnl/bounded-story.sop`, `cnl/unplanned-bound.sop`, `preferences/defaults/source-excerpt.sop`, `cnl/source-excerpt.sop`, `cnl/edit.sop`, `cnl/claims.sop`. Default wire types `cnl.claim_decision`, `cnl.edit_outcome`, `cnl.excerpt_policy`, `cnl.fragment_template`, `cnl.result_wording`, `cnl.sentence_policy`, `cnl.template`.
 
 | Graph rule | Source within knowledge | Stratum | Reads | Negative guards | Writes | Operators | Cases | Firings | Direct | Default |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `reply.unsupported` | `stages/result-to-reply/rules.sop` | 0 | `cnl.template`, `turn.input` | `plan.label_choice`, `plan.pair`, `tool.arithmetic_value`, `tool.edit_result`, `tool.extract_result`, `tool.result`, `tool.sequence_result`, `tool.state_result`, `tool.text_result` | `cnl.render` | `count`, `emit`, `equal`, `join`, `ref`, `unless` | 11 | 11 | 0 | 11 |
 | `reply.operand_value` | `stages/result-to-reply/rules.sop` | 0 | `plan.pair`, `tool.result` | — | `cnl.result_phrase` | `emit`, `equal`, `join`, `ref`, `string` | 35 | 45 | 45 | 0 |
 | `reply.operand_status` | `stages/result-to-reply/rules.sop` | 0 | `cnl.result_wording`, `plan.pair`, `tool.result` | — | `cnl.result_phrase` | `emit`, `equal`, `join`, `ref`, `string` | 33 | 41 | 0 | 41 |
 | `reply.comparison_found` | `stages/result-to-reply/rules.sop` | 0 | `plan.pair`, `tool.result` | — | `cnl.comparison_status` | `count`, `different`, `emit`, `equal`, `join`, `ref` | 8 | 8 | 8 | 0 |
 | `reply.criterion_same` | `stages/result-to-reply/rules.sop` | 0 | `plan.pair`, `tool.result` | — | `cnl.comparison_status` | `count`, `different`, `emit`, `equal`, `join`, `ref` | 1 | 1 | 1 | 0 |
 | `reply.criterion_different` | `stages/result-to-reply/rules.sop` | 0 | `plan.pair`, `tool.result` | — | `cnl.comparison_status` | `count`, `different`, `emit`, `equal`, `join`, `ref` | 1 | 1 | 1 | 0 |
 | `reply.result` | `stages/result-to-reply/rules.sop` | 1 | `cnl.template`, `tool.result` | `cnl.property_statement`, `plan.label_choice`, `plan.pair`, `plan.step`, `tool.arithmetic_value`, `tool.edit_result`, `tool.extract_result`, `tool.sequence_result`, `tool.state_result`, `tool.text_result` | `cnl.render` | `count`, `different`, `emit`, `equal`, `join`, `ref`, `unless` | 50 | 58 | 8 | 50 |
+| `reply.unsupported` | `stages/result-to-reply/rules.sop` | 1 | `cnl.template`, `turn.input` | `cnl.claim_assessment`, `plan.label_choice`, `plan.pair`, `tool.arithmetic_value`, `tool.edit_result`, `tool.extract_result`, `tool.result`, `tool.sequence_result`, `tool.state_result`, `tool.text_result` | `cnl.render` | `count`, `emit`, `equal`, `join`, `ref`, `unless` | 15 | 15 | 0 | 15 |
 | `reply.comparison_incomplete` | `stages/result-to-reply/rules.sop` | 1 | `plan.pair`, `tool.result` | `cnl.comparison_status` | `cnl.comparison_status` | `count`, `different`, `emit`, `equal`, `join`, `ref`, `unless` | 24 | 24 | 24 | 0 |
 | `reply.criterion_incomplete` | `stages/result-to-reply/rules.sop` | 1 | `plan.pair`, `tool.result` | `cnl.comparison_status` | `cnl.comparison_status` | `different`, `emit`, `equal`, `join`, `ref`, `unless` | 1 | 1 | 1 | 0 |
 | `reply.comparison` | `stages/result-to-reply/rules.sop` | 2 | `cnl.comparison_status`, `cnl.result_phrase`, `cnl.template`, `tool.result` | — | `cnl.comparison`, `cnl.render` | `count`, `emit`, `equal`, `join`, `ref`, `string` | 32 | 32 | 0 | 32 |
@@ -477,6 +493,7 @@ Default worlds `preferences/defaults/result-to-reply.sop`, `cnl/answers.sop`, `c
 | `excerpt.unverified` | `stages/result-to-reply/source-excerpt.sop` | 2 | `cnl.bound_source`, `cnl.template`, `tool.result` | `cnl.source_excerpt` | `cnl.render` | `emit`, `equal`, `join`, `ref`, `unless` | 3 | 3 | 0 | 3 |
 | `edit.reply_success` | `stages/result-to-reply/edit.sop` | 0 | `cnl.edit_outcome`, `plan.edit_step`, `tool.edit_result` | — | `cnl.render` | `emit`, `equal`, `join`, `ref` | 1 | 1 | 0 | 1 |
 | `edit.reply_common` | `stages/result-to-reply/edit.sop` | 0 | `cnl.edit_outcome`, `tool.edit_result` | — | `cnl.render` | `count`, `emit`, `equal`, `join`, `ref` | 1 | 1 | 0 | 1 |
+| `claims.assess` | `stages/result-to-reply/claims.sop` | 0 | `cnl.claim_decision`, `cnl.template`, `plan.claim_assertion`, `plan.claim_method`, `plan.claim_pair`, `plan.claim_step`, `tool.field_compare`, `tool.field_comparison` | `tool.field_comparison` | `cnl.claim_assessment`, `cnl.render` | `count`, `different`, `emit`, `equal`, `join`, `ref`, `string`, `unless` | 5 | 5 | 0 | 5 |
 
 | Binding | Source within knowledge | Native primitive | Activation type | Observed writes | Cases | Firings | Direct | Default |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -486,6 +503,7 @@ Default worlds `preferences/defaults/result-to-reply.sop`, `cnl/answers.sop`, `c
 | --- | --- | --- | --- | --- | --- | --- |
 | `arithmetic-template-selection` | 1/1 | 0 | 0 | 0 | 0 | `reply.arithmetic` |
 | `article-result-selection` | 6/6 | 0 | 0 | 0 | 0 | `reply.article_exact`, `reply.article_found`, `reply.article_missing` |
+| `claim-pipeline` | 10/10 | 1 | 0 | 0 | 0 | `reply.unsupported`, `claims.assess` |
 | `criterion-graph-outcome` | 3/3 | 0 | 0 | 1 | 0 | `reply.operand_value`, `reply.operand_status`, `reply.criterion_same`, `reply.criterion_different`, `reply.criterion_incomplete`, `reply.criterion_comparison` |
 | `delivered-factual-focus` | 4/4 | 0 | 0 | 0 | 0 | `reply.result`, `focus.description`, `focus.property`, `property.statement`, `property.context_statement`, `property.render` |
 | `empty-result-and-turn-set` | 1/1 | 1 | 0 | 0 | 0 | — |
@@ -518,7 +536,7 @@ Renders controlled templates from typed data. These fixtures measure exact surfa
 
 | Signature | Declared semantic wire types |
 | --- | --- |
-| Input `message` | `cnl.bounded_compose`, `cnl.compose`, `cnl.excerpt_result`, `cnl.render`, `cnl.template` |
+| Input `message` | `cnl.bounded_compose`, `cnl.claim_assessment`, `cnl.compose`, `cnl.excerpt_result`, `cnl.render`, `cnl.template` |
 | Internal | `cnl.render` |
 | Output `reply` | `chat.reply` |
 | Consumable | — |

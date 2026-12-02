@@ -1,0 +1,17 @@
+@cnl.claim_decision core.type of=cnl.claim_decision closed=true
+@cnl.claim_decision.subject core.slot of=cnl.claim_decision key=subject enum=equal enum=different enum=unavailable required=true many=true
+@cnl.claim_decision.predicate core.slot of=cnl.claim_decision key=predicate enum=equal enum=different enum=unavailable required=true many=true
+@cnl.claim_decision.polarity core.slot of=cnl.claim_decision key=polarity enum=equal enum=different enum=unavailable required=true many=true
+@cnl.claim_decision.template core.slot of=cnl.claim_decision key=template kind=ref type=cnl.template required=true
+
+@cnl.claim_assessment core.type of=cnl.claim_assessment closed=true
+@cnl.claim_assessment.step core.slot of=cnl.claim_assessment key=step kind=ref type=plan.claim_step required=true
+@cnl.claim_assessment.pair core.slot of=cnl.claim_assessment key=pair kind=ref type=plan.claim_pair required=true
+@cnl.claim_assessment.first core.slot of=cnl.claim_assessment key=first kind=ref type=plan.claim_assertion required=true
+@cnl.claim_assessment.second core.slot of=cnl.claim_assessment key=second kind=ref type=plan.claim_assertion required=true
+@cnl.claim_assessment.subject_test core.slot of=cnl.claim_assessment key=subject_test kind=ref type=tool.field_comparison required=true
+@cnl.claim_assessment.predicate_test core.slot of=cnl.claim_assessment key=predicate_test kind=ref type=tool.field_comparison required=true
+@cnl.claim_assessment.polarity_test core.slot of=cnl.claim_assessment key=polarity_test kind=ref type=tool.field_comparison required=true
+@cnl.claim_assessment.first_body core.slot of=cnl.claim_assessment key=first_body kind=string required=true
+@cnl.claim_assessment.second_body core.slot of=cnl.claim_assessment key=second_body kind=string required=true
+@cnl.claim_assessment.status core.slot of=cnl.claim_assessment key=status enum=claim_opposition enum=claim_agreement enum=claim_inconclusive required=true

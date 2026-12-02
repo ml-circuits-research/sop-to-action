@@ -1,0 +1,7 @@
+@claims.compare_ports graph.rule
+  when="plan.claim_step pair=?pair method=?method first=?first second=?second different.second=?first"
+  when="plan.claim_pair id=?pair first=?first second=?second reading=?reading"
+  when="plan.claim_method id=?method reading=?reading subject_field=?subject predicate_field=?predicate polarity_field=?polarity"
+  emit="tool.field_compare field=?subject ref.left=?first ref.right=?second ref.input=?first ref.input=?second"
+  emit="tool.field_compare field=?predicate ref.left=?first ref.right=?second ref.input=?first ref.input=?second"
+  emit="tool.field_compare field=?polarity ref.left=?first ref.right=?second ref.input=?first ref.input=?second"
