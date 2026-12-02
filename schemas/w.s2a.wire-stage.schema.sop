@@ -1,0 +1,43 @@
+@w.s2a.wire.stage core.module name=w.s2a.wire.stage version=1 exports=wire.stage exports=wire.diagnostic exports=exec.graph
+
+@wire.stage core.type of=wire.stage closed=true
+@wire.stage.name core.slot of=wire.stage key=name kind=atom required=true
+@wire.stage.entry core.slot of=wire.stage key=entry kind=atom
+@wire.stage.input_schema core.slot of=wire.stage key=input_schema kind=atom required=true
+@wire.stage.output_schema core.slot of=wire.stage key=output_schema kind=atom required=true
+@wire.stage.rule_world core.slot of=wire.stage key=rule_world kind=atom required=true
+@wire.stage.interface core.slot of=wire.stage key=interface kind=atom required=true
+@wire.stage.input_type core.slot of=wire.stage key=input_type kind=atom many=true
+@wire.stage.output_type core.slot of=wire.stage key=output_type kind=atom many=true
+@wire.stage.policy core.slot of=wire.stage key=policy kind=atom
+@wire.stage.policy_world core.slot of=wire.stage key=policy_world kind=atom
+@wire.stage.policy_input core.slot of=wire.stage key=policy_input kind=atom many=true
+
+@wire.diagnostic core.type of=wire.diagnostic closed=true
+@wire.diagnostic.stage core.slot of=wire.diagnostic key=stage kind=atom required=true
+@wire.diagnostic.status core.slot of=wire.diagnostic key=status kind=atom enum=unresolved required=true
+@wire.diagnostic.node core.slot of=wire.diagnostic key=node kind=ref required=true
+@wire.diagnostic.expected core.slot of=wire.diagnostic key=expected kind=atom required=true
+
+@exec.graph core.type of=exec.graph closed=true
+@exec.graph.stage core.slot of=exec.graph key=stage kind=atom required=true
+@exec.graph.rule_world core.slot of=exec.graph key=rule_world kind=atom required=true
+@exec.graph.interface core.slot of=exec.graph key=interface kind=atom
+@exec.graph.input core.slot of=exec.graph key=input kind=ref many=true
+@exec.graph.output core.slot of=exec.graph key=output kind=ref many=true
+
+@exec.receipt core.type of=exec.receipt closed=true
+@exec.receipt.activation core.slot of=exec.receipt key=activation kind=atom required=true
+@exec.receipt.operation core.slot of=exec.receipt key=operation kind=atom required=true
+
+@wire.stage.root core.slot of=wire.stage key=root kind=boolean
+@wire.stage.after core.slot of=wire.stage key=after kind=atom many=true
+@wire.stage.internal_type core.slot of=wire.stage key=internal_type kind=atom many=true
+@wire.stage.consume_type core.slot of=wire.stage key=consume_type kind=atom many=true
+@wire.stage.require_output core.slot of=wire.stage key=require_output kind=string many=true
+@wire.stage.require_on_input core.slot of=wire.stage key=require_on_input kind=string many=true
+@wire.stage.require_on_output core.slot of=wire.stage key=require_on_output kind=string many=true
+
+@exec.receipt.writes core.slot of=exec.receipt key=writes kind=atom many=true
+
+@exec.receipt.scope core.slot of=exec.receipt key=scope kind=atom

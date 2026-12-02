@@ -123,10 +123,10 @@ export class SchemaValidator {
   }
 
   /** Validate an array of parsed SOP wires (or a Circuit instance via `circuit.wires`). */
-  validate(wiresOrCircuit, { strictUnknownTypes = false } = {}) {
+  validate(wiresOrCircuit, { strictUnknownTypes = false, referenceWires = [] } = {}) {
     const wires = Array.isArray(wiresOrCircuit) ? wiresOrCircuit : (wiresOrCircuit?.wires || []);
     const violations = [];
-    const byId = new Map(wires.map((w) => [w.id, w]));
+    const byId = new Map([...referenceWires, ...wires].map((w) => [w.id, w]));
 
     for (const w of wires) {
       if (w.type.startsWith('core.')) continue;
