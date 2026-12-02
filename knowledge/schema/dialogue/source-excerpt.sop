@@ -1,0 +1,27 @@
+@cnl.excerpt_policy core.type of=cnl.excerpt_policy closed=true
+@cnl.excerpt_policy.method core.slot of=cnl.excerpt_policy key=method enum=first_distinct required=true
+@cnl.excerpt_policy.field core.slot of=cnl.excerpt_policy key=field kind=atom required=true
+@cnl.excerpt_policy.max_chars core.slot of=cnl.excerpt_policy key=max_chars kind=integer min=1 max=50000 required=true
+@cnl.excerpt_policy.max_sentences core.slot of=cnl.excerpt_policy key=max_sentences kind=integer min=1 max=256 required=true
+@cnl.excerpt_policy.max_limit core.slot of=cnl.excerpt_policy key=max_limit kind=integer min=1 max=99 required=true
+
+@cnl.source_excerpt core.type of=cnl.source_excerpt closed=true
+@cnl.source_excerpt.input core.slot of=cnl.source_excerpt key=input kind=ref many=true required=true
+@cnl.source_excerpt.lookup core.slot of=cnl.source_excerpt key=lookup kind=ref type=tool.result required=true
+@cnl.source_excerpt.source core.slot of=cnl.source_excerpt key=source kind=ref type=kb.record required=true
+@cnl.source_excerpt.bound core.slot of=cnl.source_excerpt key=bound kind=ref required=true
+@cnl.source_excerpt.policy core.slot of=cnl.source_excerpt key=policy kind=ref type=cnl.excerpt_policy required=true
+
+@cnl.source_span core.type of=cnl.source_span closed=true
+@cnl.source_span.source core.slot of=cnl.source_span key=source kind=ref type=kb.record required=true
+@cnl.source_span.start core.slot of=cnl.source_span key=start kind=integer min=0 required=true
+@cnl.source_span.end core.slot of=cnl.source_span key=end kind=integer min=1 required=true
+@cnl.source_span.text core.slot of=cnl.source_span key=text kind=string required=true
+
+@cnl.excerpt_result core.type of=cnl.excerpt_result closed=true
+@cnl.excerpt_result.lookup core.slot of=cnl.excerpt_result key=lookup kind=ref type=tool.result required=true
+@cnl.excerpt_result.source core.slot of=cnl.excerpt_result key=source kind=ref type=kb.record required=true
+@cnl.excerpt_result.bound core.slot of=cnl.excerpt_result key=bound kind=ref required=true
+@cnl.excerpt_result.span core.slot of=cnl.excerpt_result key=span kind=ref type=cnl.source_span many=true
+@cnl.excerpt_result.text core.slot of=cnl.excerpt_result key=text kind=string
+@cnl.excerpt_result.status core.slot of=cnl.excerpt_result key=status enum=excerpt_found enum=excerpt_short enum=excerpt_invalid enum=excerpt_limit required=true

@@ -1,0 +1,75 @@
+import { Circuit } from '../core/circuit.mjs';
+import { attrFirst, readVal } from '../core/sop.mjs';
+import { segmentTextSpans } from './extract.mjs';
+
+const int = (wire, key) => Number(attrFirst(wire, key));
+const validLimit = (value, max) => Number.isSafeInteger(value) && value >= 1 && value <= max;
+const complete = /[.!?]["'”’»)\]}]*$/u;
+
+function select(text, limit, policy) {
+  const maxChars = int(policy, 'max_chars');
+  const maxSentences = int(policy, 'max_sentences');
+  const maxLimit = int(policy, 'max_limit');
+  if (typeof text !== 'string' || !validLimit(limit, 99)
+      || !validLimit(maxChars, 50000) || !validLimit(maxSentences, 256)
+      || !validLimit(maxLimit, 99) || attrFirst(policy, 'method') !== 'first_distinct') {
+    return { status: 'excerpt_invalid' };
+  }
+  if (limit > maxLimit || text.length > maxChars) return { status: 'excerpt_limit' };
+  if (/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/u.test(text)) return { status: 'excerpt_invalid' };
+  const segmented = segmentTextSpans(text, { maxChars, maxSentences });
+  if (segmented.status === 'extract_limit') return { status: 'excerpt_limit' };
+  if (segmented.status === 'extract_empty') return { status: 'excerpt_short' };
+  if (segmented.status !== 'ready') return { status: 'excerpt_invalid' };
+
+  const { spans } = segmented;
+  const seen = new Set();
+  const chosen = [];
+  for (const [index, span] of spans.entries()) {
+    if (!complete.test(span.text)) {
+      // A trailing clip supplies no usable sentence. A leading or medial
+      // fragment may qualify nearby material, so decline the whole excerpt.
+      if (index === spans.length - 1) break;
+      return { status: 'excerpt_invalid' };
+    }
+    if (!/[\p{L}\p{N}]/u.test(span.text)) return { status: 'excerpt_invalid' };
+    if (seen.has(span.text)) continue;
+    seen.add(span.text);
+    if (chosen.length < limit) chosen.push(span);
+  }
+  if (chosen.length !== limit) return { status: 'excerpt_short' };
+  const combined = segmentTextSpans(chosen.map((span) => span.text).join(' '), { maxChars, maxSentences });
+  if (combined.spans?.length !== limit || combined.spans.some((span, index) => span.text !== chosen[index].text)) {
+    return { status: 'excerpt_invalid' };
+  }
+  return { status: 'excerpt_found', chosen };
+}
+
+export function selectSourceExcerpt(inputs, node) {
+  const lookup = attrFirst(node, 'lookup');
+  const source = attrFirst(node, 'source');
+  const bound = attrFirst(node, 'bound');
+  const byId = new Map(inputs.map((wire) => [wire.id, wire]));
+  const record = byId.get(source);
+  const request = byId.get(bound);
+  const policy = byId.get(attrFirst(node, 'policy'));
+  let status = 'excerpt_invalid';
+  let chosen = [];
+  if (record?.type === 'kb.record' && byId.get(lookup)?.type === 'tool.result'
+      && policy?.type === 'cnl.excerpt_policy' && attrFirst(request, 'unit') === 'sentence'
+      && int(request, 'min') === int(request, 'max')) {
+    const field = attrFirst(policy, 'field');
+    const raw = typeof field === 'string' && Object.hasOwn(record.attrs, field) ? record.attrs[field] : [];
+    const value = raw.length === 1 && readVal(raw[0]);
+    if (value?.kind === 'string') ({ status, chosen = [] } = select(value.v, int(request, 'min'), policy));
+  }
+
+  const circuit = new Circuit();
+  const spans = chosen.map((span, index) => circuit.makeWire(node.id + '.span.' + (index + 1), 'cnl.source_span',
+    { source, ...span }, { source: 'ref', text: 'string' }));
+  const result = circuit.makeWire(node.id + '.result', 'cnl.excerpt_result', {
+    lookup, source, bound, status, span: spans.map(({ id }) => id),
+    text: chosen.length ? chosen.map((span) => span.text).join(' ') : undefined,
+  }, { lookup: 'ref', source: 'ref', bound: 'ref', span: 'ref', text: 'string' });
+  return { add: [...spans, result] };
+}

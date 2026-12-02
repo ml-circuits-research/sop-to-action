@@ -1,0 +1,1 @@
+@cnl.select_source_excerpt exec.binding type=cnl.source_excerpt primitive=select_source_excerpt

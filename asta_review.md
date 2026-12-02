@@ -1,5 +1,7 @@
 # Open issues
 
+- Exact-length factual descriptions currently copy the leading complete, distinct sentences from one verified source. They preserve offsets and can also preserve defects in the source text. The installed Iceland lead contains an empty pronunciation parenthesis. Multi-source synthesis, a relevance-sensitive factual method, and repairing import artifacts at their source remain open. [Scope and evaluation](docs/evaluation.md#source-backed-output-with-a-sentence-count)
+
 - Fiction can realize a short causal sequence for a grounded protagonist. Its three authored settings limit plot diversity. On 64 independently sampled WildChat story requests no story reached execution. The evaluation now distinguishes a recognized artifact goal, a verified event sequence, and an English delivery. Exact positive sentence counts now have a grounded contract and verified CNL composition. Open issues include length ranges, page counts, plot obligations, audience and transfer beyond the declared story worlds. [Fiction measurements](docs/evaluation/fiction.md)
 
 - Simple article-bearing descriptions now retain the exact title, with a separate definite-label or indefinite noun-kind probe when the grounding supports it. Multiple noun senses can still yield a generic clarification. The reply does not enumerate the senses or use prior dialogue to select one. Mixed-case, quoted and qualified subjects need a stronger grounding contract before broadening label alternatives.

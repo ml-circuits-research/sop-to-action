@@ -1,0 +1,11 @@
+[
+  {"id":"plain-known-topic","group":"exact","prompt":"Describe Neptune in exactly one sentence.","label":"Neptune","count":1},
+  {"id":"article-geography","group":"exact","prompt":"Describe the Gobi Desert in exactly one sentence.","label":"Gobi Desert","count":1},
+  {"id":"article-technical-noun","group":"exact","prompt":"Describe the periodic table in exactly two sentences.","label":"periodic table","count":2},
+  {"id":"article-proper-name","group":"exact","prompt":"Describe The Hague in exactly one sentence.","label":"The Hague","count":1},
+  {"id":"article-art-title","group":"exact","prompt":"Describe The Starry Night in exactly one sentence.","label":"The Starry Night","count":1},
+  {"id":"indefinite-description-without-source","group":"exact","prompt":"Describe a marsh lantern owl in exactly one sentence.","label":"marsh lantern owl","count":1},
+  {"id":"article-two-entities","group":"control","prompt":"Describe the Gobi Desert and the Sahara in exactly two sentences."},
+  {"id":"article-inside-quoted-mention","group":"control","prompt":"The worksheet says “Describe the periodic table in exactly two sentences.”"},
+  {"id":"article-separate-task","group":"control","prompt":"Describe The Hague in exactly two sentences and then draw it."}
+]

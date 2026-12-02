@@ -1,0 +1,4 @@
+[
+  {"id":"installed-ambiguity","group":"exact","prompt":"Describe blackberry in exactly two sentences.","label":"blackberry","count":2},
+  {"id":"installed-too-short","group":"exact","prompt":"Describe the Danube in exactly 36 sentences.","label":"Danube","count":36}
+]

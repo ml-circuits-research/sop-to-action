@@ -62,6 +62,10 @@ example('named-role-with-owned-clause-bound', 'Write a story in four sentences a
 example('named-role-with-compound-bound', 'Write a 4-sentence story about a hero named Mira.',
   join(request(), nominal('artifact', 'story', ['a', '4', 'sentence']), about, namedFrames),
   join(goal('story', 'a hero', true), bind(4, 'artifact'), namedMira));
+example('singular-digit-keeps-the-output-count', 'Create an outline about shorebirds in 1 sentence.',
+  join(request('Create'), nominal('artifact', 'outline', ['an']), about, nominal('topic', 'shorebirds'),
+    count('request', true), nominal('quantity', 'sentence', ['1'])),
+  join(goal('outline', 'shorebirds'), bind(1)));
 example('one-sentence-without-topic', 'Write a story in one sentence.',
   join(request(), nominal('artifact', 'story', ['a']), count('request', true), nominal('quantity', 'sentence', ['one'])),
   join(goal('story'), bind(1), actor('traveller', 'The traveler')));

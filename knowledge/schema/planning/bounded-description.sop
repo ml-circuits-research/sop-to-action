@@ -1,0 +1,8 @@
+@plan.description_subject core.type of=plan.description_subject closed=true
+@plan.description_subject.goal core.slot of=plan.description_subject key=goal kind=ref type=plan.artifact_goal required=true
+@plan.description_subject.source core.slot of=plan.description_subject key=source kind=ref type=syntax.nominal required=true
+@plan.description_subject.label core.slot of=plan.description_subject key=label kind=string required=true
+
+@ground.description_artifact_subject core.type of=ground.description_artifact_subject closed=true
+@ground.description_artifact_subject.request core.slot of=ground.description_artifact_subject key=request kind=ref type=ground.artifact_request required=true
+@ground.description_artifact_subject.source core.slot of=ground.description_artifact_subject key=source kind=ref type=syntax.nominal required=true

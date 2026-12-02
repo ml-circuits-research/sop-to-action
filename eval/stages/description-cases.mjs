@@ -72,10 +72,15 @@ example('description-qualifications', 'about-and-one-nominal-qualification',
   circuit(about('Tell', ['the', 'origins'], 'me'), nominal('qualifier', 'the', 'Silk', 'Road'),
     attachment('qualification', 'of', 'subject', 'qualifier')),
   description('the origins of the Silk Road'));
-example('description-qualifications', 'reject-format-obligation',
+example('description-qualifications', 'exact-format-obligation',
   'Describe photosynthesis in two sentences.',
   circuit(direct('Describe', 'photosynthesis'), nominal('format', 'two', 'sentences'),
-    attachment('format.link', 'in', 'subject', 'format')));
+    attachment('format.link', 'in', 'subject', 'format')),
+  circuit(
+    '@goal plan.artifact_goal source=$request object=$subject artifact=description',
+    '@bound plan.output_bound goal=$goal source=$format unit=sentence min=2 max=2',
+    '@binding plan.description_subject goal=$goal source=$subject label="photosynthesis"',
+  ));
 example('description-qualifications', 'reject-uncertain-location-attachment',
   'Describe coral bleaching in shallow waters.',
   circuit(direct('Describe', 'coral', 'bleaching'), nominal('location', 'shallow', 'waters'),

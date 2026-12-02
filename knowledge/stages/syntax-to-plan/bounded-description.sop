@@ -1,0 +1,44 @@
+# The ordinary direct-description frame can also request a bounded artifact.
+@artifact.direct_description_request graph.rule stage=1
+  when="ground.description_scope source=?source frame=object"
+  when="ground.description_target source=?source target=?subject"
+  when="syntax.relation to=?quantity fold.marker=in"
+  when="syntax.nominal id=?quantity inside.fold.head=\"sentence sentences\""
+  emit="ground.artifact_request ref.source=?source ref.object=?subject artifact=description"
+
+# Record the wrapper's explicitly owned subject separately from the sentence bound.
+@artifact.wrapped_description_subject graph.rule stage=2
+  when="ground.artifact_request id=?request source=?source object=?object artifact=description count.participant=0"
+  when="ground.artifact_quantity object=?object amount=unspecified"
+  when="ground.artifact_scope request=?request bound=?bound all.nominal=?bounded_nominals all.relation=?bounded_relations"
+  when="ground.artifact_attachment request=?request relation=?relation topic=?subject outside.topic=?bounded_nominals ownership=explicit inside.marker=\"of about\""
+  when="syntax.relation id=?relation from=?object"
+  unless="ground.description_scope source=?source"
+  unless="syntax.nominal different.id=?object different.id=?subject outside.id=?bounded_nominals"
+  unless="syntax.relation different.id=?relation outside.id=?bounded_relations"
+  emit="ground.description_artifact_subject ref.request=?request ref.source=?subject"
+
+@artifact.direct_description_subject graph.rule stage=2
+  when="ground.artifact_request id=?request source=?source object=?subject artifact=description count.participant=0"
+  when="ground.description_scope source=?source frame=object"
+  when="ground.description_target source=?source target=?subject"
+  when="ground.artifact_scope request=?request bound=?bound nominal=?quantity relation=?relation"
+  unless="syntax.nominal different.id=?subject different.id=?quantity"
+  unless="syntax.relation different.id=?relation"
+  emit="ground.description_artifact_subject ref.request=?request ref.source=?subject"
+
+@artifact.bounded_description graph.rule stage=2
+  when="ground.artifact_request id=?request source=?source object=?object artifact=description"
+  when="ground.description_artifact_subject request=?request source=?subject"
+  when="syntax.nominal id=?subject head=?head matches.head=\"\\\\S\" all.dependent=?prefix"
+  unless="ground.context_needed nominal=?subject"
+  unless="syntax.nominal id=?subject matches.head=\"[;,!?]|\\\\b(and|or|nor|versus|vs|unlike|compared|not|never|without|except|each|every|either|both)\\\\b\""
+  unless="syntax.nominal id=?subject matches.dependent=\"[;,!?]|\\\\b(and|or|nor|versus|vs|unlike|compared|not|never|without|except|each|every|either|both)\\\\b\""
+  emit="plan.artifact_goal as=?goal ref.source=?source ref.object=?object artifact=description"
+  emit="plan.description_subject ref.goal=?goal ref.source=?subject words.label=?prefix words.label=?head"
+
+# A subject determiner can supply a second title candidate without changing the literal label.
+@artifact.bounded_description_article graph.rule stage=3
+  when="plan.description_subject goal=?goal source=?subject capture.label=\"^(?<article>the) (?<alternative>\\\\p{L}+(?:[ -]\\\\p{L}+)*)$\""
+  when="syntax.nominal id=?subject first.dependent=the first.dependent=?article"
+  emit="plan.label_alternative ref.goal=?goal ref.nominal=?subject string.article=the string.label=?alternative"

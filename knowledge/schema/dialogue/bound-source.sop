@@ -1,0 +1,7 @@
+@cnl.bound_source core.type of=cnl.bound_source closed=true
+@cnl.bound_source.lookup core.slot of=cnl.bound_source key=lookup kind=ref type=tool.result required=true
+@cnl.bound_source.bound core.slot of=cnl.bound_source key=bound kind=ref type=plan.output_bound required=true
+
+@cnl.source_owner core.type of=cnl.source_owner closed=true
+@cnl.source_owner.step core.slot of=cnl.source_owner key=step kind=ref type=plan.step required=true
+@cnl.source_owner.subject core.slot of=cnl.source_owner key=subject kind=ref type=plan.description_subject required=true

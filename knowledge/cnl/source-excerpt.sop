@@ -1,0 +1,4 @@
+@excerpt.found cnl.template scope=excerpt status=excerpt_found pattern="{text}"
+@excerpt.short cnl.template scope=excerpt status=excerpt_short pattern="The source has too few complete, distinct sentences for the requested length."
+@excerpt.invalid cnl.template scope=excerpt status=excerpt_invalid pattern="I could not verify the source text for this description."
+@excerpt.limit cnl.template scope=excerpt status=excerpt_limit pattern="The source or requested length exceeds the limits of this reading method."

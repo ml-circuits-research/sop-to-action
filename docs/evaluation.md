@@ -252,3 +252,14 @@ The remaining possessive case informed a second change. The shared marker now co
 ## Short fiction
 
 The [short fiction evaluation](evaluation/fiction.md) reports the authored transfer, the independent 64-conversation WildChat story sample, and the four broad frozen regressions. It distinguishes grounded goals, verified plans, delivered stories, and observable prose quality.
+
+## Source-backed output with a sentence count
+
+The exact sentence bound now applies to a factual-description method in the same pipeline as the fictional event method. For factual delivery the independent checker opens the same pinned SQLite pack, verifies the selected record and its lookup, checks exact source offsets and ordered text, and counts sentences independently using ICU.
+
+| Panel | Exact requests | Baseline verified deliveries | Candidate verified deliveries | Candidate grounded bounds |
+| --- | ---: | ---: | ---: | ---: |
+| Original factual panel | 12 | 0 | 2 | 8 |
+| Fresh article and title panel | 6 | 0 | 5 | 6 |
+
+The first candidate delivered zero on the original panel. After that panel exposed a title-resolution problem, it became regression evidence. The correction reuses literal-title-first selection with a source-backed alternative after an exact miss. The second panel was frozen before that change was verified. Its sixth request correctly reported missing evidence. Across the two panels no runtime errors or false activations occurred on the fourteen controls. Both the pinned 15-turn natural bounded-writing sample and the 1,021 mixed replays retained their earlier outcomes. An exact source copy can still be stylistically poor, outdated or irrelevant to the requested aspect. These checks grade evidence fidelity, binding and length. [Fixtures, scoring rules and replays](https://github.com/ml-circuits-research/sop-to-action/tree/main/eval/fixtures/factual-output)

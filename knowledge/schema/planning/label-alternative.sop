@@ -1,5 +1,5 @@
 @plan.label_alternative core.type of=plan.label_alternative closed=true
-@plan.label_alternative.goal core.slot of=plan.label_alternative key=goal kind=ref type=plan.goal required=true
+@plan.label_alternative.goal core.slot of=plan.label_alternative key=goal kind=ref type=plan.goal type=plan.artifact_goal required=true
 @plan.label_alternative.nominal core.slot of=plan.label_alternative key=nominal kind=ref type=syntax.nominal required=true
 @plan.label_alternative.article core.slot of=plan.label_alternative key=article kind=string enum=a enum=an enum=the required=true
 @plan.label_alternative.label core.slot of=plan.label_alternative key=label kind=string required=true

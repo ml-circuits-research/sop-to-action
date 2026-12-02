@@ -40,7 +40,7 @@
   emit="ground.artifact_quantity ref.object=?object amount=1"
 
 @artifact.goal graph.rule stage=2
-  when="ground.artifact_request id=?request source=?source object=?object artifact=?artifact all.participant=?participants"
+  when="ground.artifact_request id=?request source=?source object=?object artifact=?artifact different.artifact=description all.participant=?participants"
   when="ground.artifact_quantity object=?object"
   when="ground.artifact_scope request=?request all.nominal=?bounded_nominals all.relation=?bounded_relations"
   unless="syntax.nominal outside.id=?participants different.id=?object outside.id=?bounded_nominals"
@@ -51,7 +51,7 @@
 # A topic is distinct from both the artifact and the request participants.
 @artifact.attachment_explicit graph.rule stage=1
   when="ground.artifact_request id=?request source=?source object=?object all.participant=?participants"
-  when="syntax.relation id=?relation to=?topic different.to=?object outside.to=?participants count.marker=1 inside.fold.marker=\"about on in\" fold.marker=?marker count.negation=0 count.attachment=0"
+  when="syntax.relation id=?relation to=?topic different.to=?object outside.to=?participants count.marker=1 inside.fold.marker=\"about on in of\" fold.marker=?marker count.negation=0 count.attachment=0"
   when="syntax.nominal id=?topic"
   unless="syntax.relation id=?relation different.from=?source different.from=?object"
   emit="ground.artifact_attachment ref.request=?request ref.relation=?relation ref.topic=?topic marker=?marker ownership=explicit"
@@ -66,7 +66,7 @@
   emit="ground.artifact_attachment ref.request=?request ref.relation=?relation ref.topic=?topic marker=?marker ownership=sole_object"
 
 @artifact.goal_with_topic graph.rule stage=2
-  when="ground.artifact_request id=?request source=?source object=?object artifact=?artifact all.participant=?participants"
+  when="ground.artifact_request id=?request source=?source object=?object artifact=?artifact different.artifact=description all.participant=?participants"
   when="ground.artifact_quantity object=?object"
   when="ground.artifact_attachment request=?request relation=?relation topic=?topic inside.marker=\"about on\""
   when="ground.artifact_scope request=?request all.nominal=?bounded_nominals all.relation=?bounded_relations"

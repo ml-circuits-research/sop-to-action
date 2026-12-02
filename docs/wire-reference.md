@@ -288,7 +288,7 @@ Binds argument positions before the selected frame checks any required object he
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
-| `goal` | 1 | ref to `plan.goal` | Original description goal with its full label. |
+| `goal` | 1 | ref to `plan.goal` or `plan.artifact_goal` | Original description request. The literal label remains on the ordinary goal or the bounded subject. |
 | `nominal` | 1 | ref to `syntax.nominal` | Grammatical target bearing the article. |
 | `article` | 1 | `a`, `an`, `the` | Determines which alternate lookup has appropriate semantics. |
 | `label` | 1 | string | Conservatively recovered, article-free target spelling. |
@@ -331,7 +331,7 @@ A reusable method declaration. An explicit categorical criterion requires a uniq
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
-| `goal` | 1 | ref to `plan.goal` or `plan.extract_goal` | Goal for which the method is eligible. |
+| `goal` | 1 | ref to `plan.goal`, `plan.extract_goal`, or `plan.artifact_goal` | Goal for which the method is eligible. |
 | `method` | 1 | ref to `plan.method` or `plan.extract_method` | The declaration that met the applicability conditions. |
 | `tier` | 1 | `scoped`, `default` | Comparison tier assigned by the applicability rule. |
 
@@ -346,7 +346,7 @@ A reusable method declaration. An explicit categorical criterion requires a uniq
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
-| `goal` | 1 | ref to `plan.goal` or `plan.extract_goal` | Shared owner of the two candidates. |
+| `goal` | 1 | ref to `plan.goal`, `plan.extract_goal`, or `plan.artifact_goal` | Shared owner of the two candidates. |
 | `preferred` | 1 | ref to `plan.method_candidate` | Candidate on the higher side of the preference. |
 | `over` | 1 | ref to `plan.method_candidate` | Candidate eliminated by this comparison. |
 | `preference` | 1 | ref to `plan.method_preference` | Policy wire licensing this comparison. |
@@ -355,7 +355,7 @@ A reusable method declaration. An explicit categorical criterion requires a uniq
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
-| `goal` | 1 | ref to `plan.goal` or `plan.extract_goal` | Goal whose candidates were compared. |
+| `goal` | 1 | ref to `plan.goal`, `plan.extract_goal`, or `plan.artifact_goal` | Goal whose candidates were compared. |
 | `candidate` | 1 | ref to `plan.method_candidate` | Eligible method with no incoming dominance result. |
 
 ### `plan.selection`
@@ -364,7 +364,7 @@ Internal evidence for the unique method selection. Lookup and extraction expansi
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
-| `goal` | 1 | ref to `plan.goal` or `plan.extract_goal` | Goal to expand. |
+| `goal` | 1 | ref to `plan.goal`, `plan.extract_goal`, or `plan.artifact_goal` | Goal to expand. |
 | `method` | 1 | ref to `plan.method` or `plan.extract_method` | Winning declared method. |
 
 ### `plan.pair`
@@ -384,12 +384,14 @@ A bound operation ready to lower into a typed invocation. Method and goal refere
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
-| `goal` | 1 | ref to `plan.goal` | Grounded goal being implemented. |
+| `goal` | 1 | ref to `plan.goal` or `plan.artifact_goal` | Grounded goal being implemented. |
 | `method` | 1 | ref to `plan.method` | Selected method. |
 | `operation` | 1 | atom | Operation to lower. Lowering supports `lookup` and `graph_lookup`. |
 | `label` | 1 | string | Label passed to lookup. |
 | `relation` | 1 | atom | Relation passed to lookup. |
 | `limit` | 1 | integer 1–99 | Evidence bound copied from the selected method. |
+| `bound` | 0–1 | ref to `plan.output_bound` | Exact sentence obligation on a bounded description lookup. |
+| `subject` | 0–1 | ref to `plan.description_subject` | Grounded nominal and literal label shared by any exact and fallback probes. |
 | `predicate` | 0–1 | string | Full IRI of the outgoing graph predicate. |
 | `subject_namespace` | 0–1 | string | Namespace in which the graph subject must resolve uniquely. |
 
@@ -652,7 +654,7 @@ An internal ownership witness shared by ordinary and named artifact topics. An e
 | `request` | 1 | ref to `ground.artifact_request` | Admitted request that owns the topic. |
 | `relation` | 1 | ref to `syntax.relation` | Owned relation whose marker is tested by each consumer. |
 | `topic` | 1 | ref to `syntax.nominal` | Bound topic nominal. |
-| `marker` | 1 | enum | Licensed relation marker (`about`, `on` or `in`). |
+| `marker` | 1 | enum | Licensed relation marker (`about`, `on`, `in`, or `of`). |
 | `ownership` | 1 | `explicit`, `sole_object` | Explicit ownership or a single eligible object with an ambiguous clause attachment. |
 
 ### `ground.output_measure`
@@ -694,6 +696,91 @@ A syntactically owned quantity before numeral resolution. A compound uses the ar
 | `unit` | 1 | enum | The installed unit is `sentence`. |
 | `min` | 1 | integer 1–99 | Minimum number of units. |
 | `max` | 1 | integer 1–99 | Maximum number of units. The installed grammar sets both bounds to the same value for an exact request. |
+
+### `plan.description_subject`
+
+The referent of a requested factual artifact. A verified title lookup can use these bindings.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `goal` | 1 | ref to `plan.artifact_goal` | Artifact goal. |
+| `source` | 1 | ref to `syntax.nominal` | Source record or syntax evidence, as specified by the reference target. |
+| `label` | 1 | string | Full requested label. |
+
+### `ground.description_artifact_subject`
+
+Syntax evidence connecting an artifact request to its separately licensed subject.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `request` | 1 | ref to `ground.artifact_request` | Original grounded request. |
+| `source` | 1 | ref to `syntax.nominal` | Source record or syntax evidence, as specified by the reference target. |
+
+### `cnl.bound_source`
+
+The selected bounded lookup. Its result remains visible when the index is missing, ambiguous, or unavailable.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `lookup` | 1 | ref to `tool.result` | Selected lookup result. |
+| `bound` | 1 | ref to `plan.output_bound` | Output requirement supplied by the request. |
+
+### `cnl.source_owner`
+
+Evidence connecting a literal or licensed article-alternative lookup step to the subject of the request.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `step` | 1 | ref to `plan.step` | Selected lookup step. |
+| `subject` | 1 | ref to `plan.description_subject` | Bound subject. |
+
+### `cnl.excerpt_policy`
+
+Declares the source field, selection order and resource limits for copying sentences.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `method` | 1 | enum (`first_distinct`) | Selection method. |
+| `field` | 1 | atom | Scalar text field on the source wire. |
+| `max_chars` | 1 | integer 1–50000 | Maximum length in UTF-16 code units. |
+| `max_sentences` | 1 | integer 1–256 | Maximum source segments to inspect. |
+| `max_limit` | 1 | integer 1–99 | Maximum requested output count. |
+
+### `cnl.source_excerpt`
+
+Activation for selecting complete source sentences after a successful lookup.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `input` | 1+ | ref | Runtime input dependencies. |
+| `lookup` | 1 | ref to `tool.result` | Selected lookup result. |
+| `source` | 1 | ref to `kb.record` | Source record or syntax evidence, as specified by the reference target. |
+| `bound` | 1 | ref | Output requirement supplied by the request. |
+| `policy` | 1 | ref to `cnl.excerpt_policy` | Installed excerpt policy. |
+
+### `cnl.source_span`
+
+A verbatim source sentence with offsets into the original record field. Offsets use half-open UTF-16 intervals.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `source` | 1 | ref to `kb.record` | Source record or syntax evidence, as specified by the reference target. |
+| `start` | 1 | integer ≥0 | Offset of the first code unit. |
+| `end` | 1 | integer ≥1 | Offset immediately after the last code unit. |
+| `text` | 1 | string | Verbatim text, or the ordered selected sentences joined by one space. |
+
+### `cnl.excerpt_result`
+
+Auditable outcome of source selection. Successful results carry the text and the selected span references in reading order.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `lookup` | 1 | ref to `tool.result` | Selected lookup result. |
+| `source` | 1 | ref to `kb.record` | Source record or syntax evidence, as specified by the reference target. |
+| `bound` | 1 | ref | Output requirement supplied by the request. |
+| `span` | 0+ | ref to `cnl.source_span` | Selected source spans in order. |
+| `text` | 0–1 | string | Verbatim text, or the ordered selected sentences joined by one space. |
+| `status` | 1 | enum (`excerpt_found`, `excerpt_short`, `excerpt_invalid`, `excerpt_limit`) | Typed outcome of selection. |
 
 ### `cnl.sentence_policy`
 
@@ -1308,6 +1395,7 @@ Connects an activation type to a native primitive. The type must be a declared i
 | `tool_execution` | `tool.state_execute` | `execute_state_plan` |
 | `realization` | `cnl.render` | `render_template` |
 | `realization` | `cnl.compose` | `compose_text` |
+| `result_to_reply` | `cnl.source_excerpt` | `select_source_excerpt` |
 | `realization` | `cnl.bounded_compose` | `compose_bounded` |
 
 ### `exec.receipt`

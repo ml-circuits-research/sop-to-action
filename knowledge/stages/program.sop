@@ -40,6 +40,8 @@
   rule_world=syntax-to-plan/output-bound.sop internal_type=ground.output_measure internal_type=ground.output_count
   internal_type=ground.artifact_scope output_type=plan.output_bound
 
+  rule_world=syntax-to-plan/bounded-description.sop internal_type=ground.description_artifact_subject output_type=plan.description_subject
+
 @refine wire.stage
   name=plan_refinement entry=exec.graph interface=graph_rewrite after=syntax_to_plan
   input_schema=goal output_schema=plan
@@ -64,6 +66,8 @@
   rule_world=plan-refinement/role-evidence.sop context_world=preferences/defaults/path-roles.sop
   input_type=ground.path_probe input_type=ground.path_result input_type=syntax.nominal input_type=ground.context_needed
   input_type=ground.path_role output_type=plan.actor_binding
+
+  rule_world=plan-refinement/bounded-description.sop input_type=plan.output_bound input_type=plan.description_subject
 
 @lower wire.stage
   name=plan_to_tool entry=exec.graph interface=graph_rewrite after=plan_refinement
@@ -125,13 +129,19 @@
   rule_world=result-to-reply/unplanned-bound.sop context_world=cnl/unplanned-bound.sop
   input_type=plan.artifact_goal output_type=cnl.unplanned_bound
 
+  rule_world=result-to-reply/source-excerpt.sop binding_world=result-to-reply/excerpt-binding.sop
+  context_world=preferences/defaults/source-excerpt.sop context_world=cnl/source-excerpt.sop
+  input_type=kb.record input_type=plan.description_subject input_type=cnl.excerpt_policy
+  input_type=plan.label_alternative internal_type=cnl.source_owner internal_type=cnl.bound_source internal_type=cnl.source_excerpt output_type=cnl.source_span output_type=cnl.excerpt_result
+
 @speak wire.stage
-  name=realization interface=native after=result_to_reply
+  name=realization entry=exec.graph interface=graph_rewrite after=result_to_reply
   input_schema=message output_schema=reply
-  rule_world=realization/tools.sop
+  rule_world=realization/source-excerpt.sop binding_world=realization/tools.sop
+  input_type=cnl.excerpt_result input_type=cnl.template internal_type=cnl.render
   preference_world=defaults/realization.sop
   input_type=cnl.render
   output_type=chat.reply
   require_output="chat.reply nonempty.text=true"
-  rule_world=realization/composition.sop input_type=cnl.compose
-  rule_world=realization/bounded-composition.sop input_type=cnl.bounded_compose
+  binding_world=realization/composition.sop input_type=cnl.compose
+  binding_world=realization/bounded-composition.sop input_type=cnl.bounded_compose

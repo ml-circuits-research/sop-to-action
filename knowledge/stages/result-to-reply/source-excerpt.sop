@@ -1,0 +1,61 @@
+# For a literal title, consult an alternative only after a definite miss.
+@excerpt.reserve graph.rule
+  when="tool.result id=?lookup step=?step"
+  when="plan.step id=?step bound=?bound"
+  unless="plan.label_choice exact=?step"
+  unless="plan.label_choice fallback=?step"
+  emit="cnl.bound_source ref.lookup=?lookup ref.bound=?bound"
+
+@excerpt.exact_title graph.rule
+  when="plan.label_choice exact=?step"
+  when="plan.step id=?step bound=?bound"
+  when="tool.result id=?lookup step=?step different.status=missing"
+  emit="cnl.bound_source ref.lookup=?lookup ref.bound=?bound"
+
+@excerpt.alternate_title graph.rule
+  when="plan.label_choice exact=?exact fallback=?step"
+  when="plan.step id=?exact goal=?goal bound=?bound"
+  when="tool.result step=?exact status=missing"
+  when="plan.step id=?step goal=?goal bound=?bound"
+  when="tool.result id=?lookup step=?step"
+  emit="cnl.bound_source ref.lookup=?lookup ref.bound=?bound"
+
+@excerpt.literal_owner graph.rule
+  when="plan.step id=?step goal=?goal subject=?subject label=?label bound=?bound"
+  when="plan.description_subject id=?subject goal=?goal label=?label"
+  emit="cnl.source_owner ref.step=?step ref.subject=?subject"
+
+@excerpt.alternative_owner graph.rule
+  when="plan.label_choice exact=?exact fallback=?step alternative=?alternative"
+  when="plan.step id=?exact goal=?goal subject=?subject bound=?bound label=?literal"
+  when="plan.step id=?step goal=?goal subject=?subject bound=?bound label=?label"
+  when="plan.description_subject id=?subject goal=?goal source=?nominal label=?literal"
+  when="plan.label_alternative id=?alternative goal=?goal nominal=?nominal article=the label=?label"
+  emit="cnl.source_owner ref.step=?step ref.subject=?subject"
+
+@excerpt.lookup_status graph.rule stage=1
+  when="cnl.bound_source lookup=?lookup"
+  when="tool.result id=?lookup status=?status inside.status=\"missing ambiguous unavailable\""
+  when="cnl.template id=?template status=?status count.scope=0"
+  emit="cnl.render ref.input=?lookup ref.input=?template"
+
+@excerpt.select graph.rule stage=1
+  when="cnl.bound_source lookup=?lookup bound=?bound"
+  when="tool.result id=?lookup step=?step status=found count.evidence=1 evidence=?source relation=?relation label=?label fold.label=?key value=?text"
+  when="kb.record id=?source relation=?relation fold.label=?key value=?text"
+  when="plan.step id=?step goal=?goal subject=?subject bound=?bound relation=?relation label=?label operation=lookup"
+  when="cnl.source_owner step=?step subject=?subject"
+  when="plan.artifact_goal id=?goal artifact=description"
+  when="plan.output_bound id=?bound goal=?goal unit=sentence min=?count max=?count"
+  unless="plan.output_bound goal=?goal different.id=?bound"
+  unless="plan.description_subject goal=?goal different.id=?subject"
+  when="cnl.excerpt_policy id=?policy id=excerpt.leading"
+  emit="cnl.source_excerpt ref.lookup=?lookup ref.source=?source ref.bound=?bound ref.policy=?policy ref.input=?lookup ref.input=?source ref.input=?bound ref.input=?policy"
+
+# A bounded step that did not establish one eligible source cannot use the full value.
+@excerpt.unverified graph.rule stage=2
+  when="cnl.bound_source lookup=?lookup"
+  when="tool.result id=?lookup status=found"
+  unless="cnl.source_excerpt lookup=?lookup"
+  when="cnl.template id=?template scope=excerpt status=excerpt_invalid"
+  emit="cnl.render ref.input=?lookup ref.input=?template"

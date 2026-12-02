@@ -2,12 +2,14 @@
 # ambiguity and store unavailability both require retaining the original result.
 @reply.article_exact graph.rule
   when="plan.label_choice exact=?exact"
+  unless="plan.step id=?exact different.count.bound=0"
   when="tool.result id=?result step=?exact status=?status different.status=missing"
   when="cnl.template id=?template status=?status count.scope=0"
   emit="cnl.render ref.input=?result ref.input=?template"
 
 @reply.article_found graph.rule
   when="plan.label_choice exact=?exact fallback=?fallback"
+  unless="plan.step id=?exact different.count.bound=0"
   when="tool.result step=?exact status=missing"
   when="tool.result id=?result step=?fallback status=found count.evidence=1"
   when="cnl.template id=?template status=found count.scope=0"
@@ -17,6 +19,7 @@
 # carry distinct source identities. A kind assertion requires one evidence row.
 @reply.article_kind_ambiguous graph.rule
   when="plan.label_choice exact=?exact fallback=?fallback"
+  unless="plan.step id=?exact different.count.bound=0"
   when="tool.result step=?exact status=missing"
   when="tool.result id=?result step=?fallback relation=kind_definition matches.status=\"^(found|ambiguous)$\""
   unless="tool.result id=?result status=found count.evidence=1"
@@ -25,6 +28,7 @@
 
 @reply.article_missing graph.rule
   when="plan.label_choice exact=?exact fallback=?fallback"
+  unless="plan.step id=?exact different.count.bound=0"
   when="tool.result id=?result step=?exact status=missing"
   unless="tool.result step=?fallback status=found count.evidence=1"
   unless="tool.result step=?fallback relation=kind_definition matches.status=\"^(found|ambiguous)$\""

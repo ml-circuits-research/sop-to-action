@@ -16,7 +16,7 @@
 @ground.artifact_attachment core.type of=ground.artifact_attachment closed=true
 @ground.artifact_attachment.request core.slot of=ground.artifact_attachment key=request kind=ref type=ground.artifact_request required=true
 @ground.artifact_attachment.relation core.slot of=ground.artifact_attachment key=relation kind=ref type=syntax.relation required=true
-@ground.artifact_attachment.marker core.slot of=ground.artifact_attachment key=marker enum=about enum=on enum=in required=true
+@ground.artifact_attachment.marker core.slot of=ground.artifact_attachment key=marker enum=about enum=on enum=in enum=of required=true
 @ground.artifact_attachment.topic core.slot of=ground.artifact_attachment key=topic kind=ref type=syntax.nominal required=true
 @ground.artifact_attachment.ownership core.slot of=ground.artifact_attachment key=ownership enum=explicit enum=sole_object required=true
 

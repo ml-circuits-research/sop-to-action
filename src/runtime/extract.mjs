@@ -21,14 +21,15 @@ function methodBounds(method) {
   return bounds;
 }
 
-function segment(text, limit, method) {
-  if (typeof text !== 'string' || !method || !Number.isSafeInteger(limit) || limit < 1) return { status: 'extract_invalid' };
-  if (text.length > method.maxChars || limit > method.maxLimit) return { status: 'extract_limit' };
+/** Segment a text into exact UTF-16 source spans, permitting whitespace between spans. */
+export function segmentTextSpans(text, { maxChars, maxSentences }) {
+  if (typeof text !== 'string') return { status: 'extract_invalid' };
+  if (text.length > maxChars) return { status: 'extract_limit' };
   const units = splitSentencesClean(text, {
     sentenceBreaks: '.!?', unspacedBreaks: '', closingCharacters: "\"'”’»)]}",
   });
   if (!units.length) return { status: 'extract_empty' };
-  if (units.length > method.maxSentences) return { status: 'extract_limit' };
+  if (units.length > maxSentences) return { status: 'extract_limit' };
   let cursor = 0;
   const spans = [];
   for (const textOfSpan of units) {
@@ -39,6 +40,12 @@ function segment(text, limit, method) {
   }
   if (text.slice(cursor).trim()) return { status: 'extract_invalid' };
   return { status: 'ready', spans };
+}
+
+function segment(text, limit, method) {
+  if (typeof text !== 'string' || !method || !Number.isSafeInteger(limit) || limit < 1) return { status: 'extract_invalid' };
+  if (limit > method.maxLimit) return { status: 'extract_limit' };
+  return segmentTextSpans(text, method);
 }
 
 export function segmentExtract(inputs, node) {

@@ -1,0 +1,4 @@
+@excerpt.render graph.rule
+  when="cnl.excerpt_result id=?result status=?status"
+  when="cnl.template id=?template scope=excerpt status=?status"
+  emit="cnl.render ref.input=?result ref.input=?template"

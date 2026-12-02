@@ -5,6 +5,7 @@
 @artifact.verb.make ground.artifact_word role=verb word="make" value=create
 @artifact.verb.prepare ground.artifact_word role=verb word="prepare" value=create
 @artifact.verb.write ground.artifact_word role=verb word="write" value=create
+@artifact.object.description ground.artifact_word role=object word="description" value=description number=singular
 @artifact.object.list ground.artifact_word role=object word="list" value=list number=singular
 @artifact.object.lists ground.artifact_word role=object word="lists" value=list number=plural
 @artifact.object.outline ground.artifact_word role=object word="outline" value=outline number=singular

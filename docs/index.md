@@ -25,6 +25,8 @@ The [layer coverage inventory](layer-coverage.md) lists every installed rule and
 
 A short fiction request can now select a character through a declared role or a graph property, search a world of actions, replay their effects and render verified events. [Worked story](architecture.md#from-a-fiction-request-to-an-event-sequence) · [Measured limits on real requests](evaluation/fiction.md)
 
+A sentence budget can also constrain a description drawn verbatim from an indexed record. [Worked factual example](architecture.md#reusing-the-bound-for-a-factual-description) · [Independent evaluation](evaluation.md#source-backed-output-with-a-sentence-count)
+
 ## Implementation order
 
 First verify a goal and its selected method. Change an applicability condition and verify the method reference changes predictably. The paired-lookup tests now lower a goal with two operands into a connected fragment, reverse the operands, remove one fact and check the English reply. Categorical criteria now route to a graph method that compares canonical object identifiers. Ordered quantities still require typed numeric values and unit semantics. Its boundary tests should cover units, ties and missing evidence before measuring held-out conversations. This sequence makes a wrong interpretation, a wrong plan, a missing fact and a wrong rendering independently observable.
