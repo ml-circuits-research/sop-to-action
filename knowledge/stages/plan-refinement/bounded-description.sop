@@ -2,14 +2,16 @@
 @refine.bounded_scoped_lookup graph.rule
   when="plan.artifact_goal id=?goal artifact=description"
   when="plan.description_subject goal=?goal"
-  when="plan.output_bound goal=?goal unit=sentence min=?count max=?count"
+  when="plan.output_bound id=?bound goal=?goal unit=sentence min=?minimum"
+  unless="plan.output_bound id=?bound less.max=?minimum"
   when="plan.method id=?method operation=lookup relation=description"
   emit="plan.method_candidate ref.goal=?goal ref.method=?method tier=scoped"
 
 @refine.bounded_default_lookup graph.rule
   when="plan.artifact_goal id=?goal artifact=description"
   when="plan.description_subject goal=?goal"
-  when="plan.output_bound goal=?goal unit=sentence min=?count max=?count"
+  when="plan.output_bound id=?bound goal=?goal unit=sentence min=?minimum"
+  unless="plan.output_bound id=?bound less.max=?minimum"
   when="plan.method id=?method operation=lookup count.relation=0"
   emit="plan.method_candidate ref.goal=?goal ref.method=?method tier=default"
 
@@ -17,7 +19,8 @@
   when="plan.selection goal=?goal method=?method"
   when="plan.artifact_goal id=?goal artifact=description"
   when="plan.description_subject id=?subject goal=?goal label=?label"
-  when="plan.output_bound id=?bound goal=?goal unit=sentence min=?count max=?count"
+  when="plan.output_bound id=?bound goal=?goal unit=sentence min=?minimum"
+  unless="plan.output_bound id=?bound less.max=?minimum"
   when="plan.method id=?method operation=lookup limit=?limit"
   unless="plan.description_subject goal=?goal different.id=?subject"
   unless="plan.output_bound goal=?goal different.id=?bound"

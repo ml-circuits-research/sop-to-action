@@ -59,7 +59,7 @@ test('field policies and caps are explicit and malformed range or source fields 
     [{ maxSentences: 1 }, 'excerpt_limit'],
     [{ maxLimit: 1 }, 'excerpt_limit'],
     [{ limit: 100 }, 'excerpt_invalid'],
-    [{ bound: 3 }, 'excerpt_invalid'],
+    [{ bound: 1 }, 'excerpt_invalid'],
     [{ field: 'missing' }, 'excerpt_invalid'],
     [{ extra: 'value="A second field value."' }, 'excerpt_invalid'],
     [{ encoded: '$other' }, 'excerpt_invalid'],
@@ -74,4 +74,18 @@ test('field policies and caps are explicit and malformed range or source fields 
       assert.equal(attrFirst(result, 'text'), undefined);
     }
   }
+});
+
+test('a sentence interval uses available distinct complete spans within source and method limits', () => {
+  const input = 'First report. First report. Second report. Third report.';
+  for (const [options, output] of [
+    [{ limit: 1, bound: 2 }, 'First report. Second report.'],
+    [{ limit: 1, bound: 4 }, 'First report. Second report. Third report.'],
+    [{ limit: 1, bound: 4, maxLimit: 1 }, 'First report.'],
+  ]) {
+    const { result, spans } = excerpt(input, options);
+    assert.equal(attrFirst(result, 'text'), output);
+    assert.equal(spans.length, output.split('.').length - 1);
+  }
+  assert.equal(attrFirst(excerpt(input, { limit: 4, bound: 5 }).result, 'status'), 'excerpt_short');
 });

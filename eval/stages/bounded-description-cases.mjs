@@ -141,6 +141,12 @@ const lookup = (method = 'method.lookup', limit = 8) =>
 fixture('plan_refinement', 'single-sourced-lookup', [
   origin, subject('Saturn'), exact(2),
 ], lookup());
+fixture('plan_refinement', 'inclusive-sentence-range', [
+  origin, subject('Saturn'), exact(2).replace('min=2', 'min=1'),
+], lookup());
+fixture('plan_refinement', 'reversed-sentence-range', [
+  origin, subject('Saturn'), exact(2).replace('min=2', 'min=3'),
+]);
 fixture('plan_refinement', 'scoped-method-wins', [
   origin, subject('Saturn'), exact(2),
   '@method.scoped plan.method operation=lookup relation=description limit=4',

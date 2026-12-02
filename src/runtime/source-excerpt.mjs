@@ -6,22 +6,23 @@ const int = (wire, key) => Number(attrFirst(wire, key));
 const validLimit = (value, max) => Number.isSafeInteger(value) && value >= 1 && value <= max;
 const complete = /[.!?]["'”’»)\]}]*$/u;
 
-function select(text, limit, policy) {
+export function selectSourceSentences(text, minimum, maximum, policy) {
   const maxChars = int(policy, 'max_chars');
   const maxSentences = int(policy, 'max_sentences');
   const maxLimit = int(policy, 'max_limit');
-  if (typeof text !== 'string' || !validLimit(limit, 99)
+  if (typeof text !== 'string' || !validLimit(minimum, 99) || !validLimit(maximum, 99) || maximum < minimum
       || !validLimit(maxChars, 50000) || !validLimit(maxSentences, 256)
       || !validLimit(maxLimit, 99) || attrFirst(policy, 'method') !== 'first_distinct') {
     return { status: 'excerpt_invalid' };
   }
-  if (limit > maxLimit || text.length > maxChars) return { status: 'excerpt_limit' };
+  if (minimum > maxLimit || text.length > maxChars) return { status: 'excerpt_limit' };
   if (/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/u.test(text)) return { status: 'excerpt_invalid' };
   const segmented = segmentTextSpans(text, { maxChars, maxSentences });
   if (segmented.status === 'extract_limit') return { status: 'excerpt_limit' };
   if (segmented.status === 'extract_empty') return { status: 'excerpt_short' };
   if (segmented.status !== 'ready') return { status: 'excerpt_invalid' };
 
+  const limit = Math.min(maximum, maxLimit);
   const { spans } = segmented;
   const seen = new Set();
   const chosen = [];
@@ -37,9 +38,9 @@ function select(text, limit, policy) {
     seen.add(span.text);
     if (chosen.length < limit) chosen.push(span);
   }
-  if (chosen.length !== limit) return { status: 'excerpt_short' };
+  if (chosen.length < minimum) return { status: 'excerpt_short' };
   const combined = segmentTextSpans(chosen.map((span) => span.text).join(' '), { maxChars, maxSentences });
-  if (combined.spans?.length !== limit || combined.spans.some((span, index) => span.text !== chosen[index].text)) {
+  if (combined.spans?.length !== chosen.length || combined.spans.some((span, index) => span.text !== chosen[index].text)) {
     return { status: 'excerpt_invalid' };
   }
   return { status: 'excerpt_found', chosen };
@@ -56,12 +57,11 @@ export function selectSourceExcerpt(inputs, node) {
   let status = 'excerpt_invalid';
   let chosen = [];
   if (record?.type === 'kb.record' && byId.get(lookup)?.type === 'tool.result'
-      && policy?.type === 'cnl.excerpt_policy' && attrFirst(request, 'unit') === 'sentence'
-      && int(request, 'min') === int(request, 'max')) {
+      && policy?.type === 'cnl.excerpt_policy' && attrFirst(request, 'unit') === 'sentence') {
     const field = attrFirst(policy, 'field');
     const raw = typeof field === 'string' && Object.hasOwn(record.attrs, field) ? record.attrs[field] : [];
     const value = raw.length === 1 && readVal(raw[0]);
-    if (value?.kind === 'string') ({ status, chosen = [] } = select(value.v, int(request, 'min'), policy));
+    if (value?.kind === 'string') ({ status, chosen = [] } = selectSourceSentences(value.v, int(request, 'min'), int(request, 'max'), policy));
   }
 
   const circuit = new Circuit();
