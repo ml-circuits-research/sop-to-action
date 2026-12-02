@@ -43,6 +43,37 @@ test('advisory semantics reports empty and interrupted observations separately',
   assert.equal(report.all.complete, 2);
 });
 
+test('first-stop predecessors count each emitted type once and preserve inventory availability', () => {
+  const order = ['syntax_to_semantics', 'syntax_to_plan', 'realization'];
+  const semantic = (outputCount, outputTypes) => ({
+    name: order[0], status: 'quiescent', outputCount, ...(outputTypes !== undefined && { outputTypes }),
+  });
+  const stop = { name: order[1], status: 'quiescent', outputCount: 0, outputTypes: [] };
+  const report = stageProgress([{ category: 'fixture', transcript: [
+    { stages: [semantic(3, ['sem.topic', 'sem.topic', 'sem.role']), stop] },
+    { stages: [semantic(1, ['sem.topic']), stop] },
+    { stages: [semantic(0, []), stop] },
+    { stages: [semantic(0), stop] },
+    { stages: [semantic(1, []), stop] },
+    { stages: [semantic(0, ['sem.topic']), stop] },
+    { stages: [semantic(1, ['sem.topic', 2]), stop] },
+    { stages: [semantic(1, ['sem.topic', 'sem.role']), stop] },
+    { stages: [{ name: order[0], status: 'blocked', outputCount: 0 }] },
+  ] }], order);
+  const preceding = {
+    'syntax_to_plan/empty': {
+      stage: 'syntax_to_semantics', nonempty: 2, empty: 1, unobserved: 5, noPredecessor: 0,
+      types: { 'sem.topic': 2, 'sem.role': 1 },
+    },
+    'syntax_to_semantics/blocked': {
+      stage: null, nonempty: 0, empty: 0, unobserved: 0, noPredecessor: 1, types: {},
+    },
+  };
+  assert.deepEqual(report.all.firstStop, { 'syntax_to_plan/empty': 8, 'syntax_to_semantics/blocked': 1 });
+  assert.deepEqual(report.all.firstStopPredecessor, preceding);
+  assert.deepEqual(report.byCategory.fixture.firstStopPredecessor, preceding);
+});
+
 test('old reports retain their recorded stage evidence without a synthetic advisory boundary', () => {
   const legacy = ['syntax_to_plan', 'plan_refinement', 'plan_to_tool', 'tool_execution', 'result_to_reply', 'realization'];
   const stages = legacy.map((name) => ({ name, status: 'quiescent', outputCount: 1 }));
@@ -53,6 +84,9 @@ test('old reports retain their recorded stage evidence without a synthetic advis
   assert.equal(report.all.complete, 1);
   assert.equal(report.all.advisory, undefined);
   assert.deepEqual(report.all.firstStop, { 'plan_to_tool/unobserved': 1 });
+  assert.deepEqual(report.all.firstStopPredecessor['plan_to_tool/unobserved'], {
+    stage: 'plan_refinement', nonempty: 0, empty: 0, unobserved: 1, noPredecessor: 0, types: {},
+  });
   const missing = [{ transcript: [{ stages: [] }] }];
   assert.deepEqual(stageProgress(missing, recordedStageOrder({ results: missing })).all.firstStop,
     { 'stages/unobserved': 1 });

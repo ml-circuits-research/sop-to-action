@@ -205,7 +205,7 @@ export function createWireSession({ validator, program, reader }) {
   let number = 1;
   let queue = Promise.resolve();
 
-  async function runTurn(text, captureStages, syntaxSopOverride) {
+  async function runTurn(text, { captureStages, captureOutputTypes, syntaxSopOverride }) {
     const parsed = syntaxSopOverride === undefined ? await reader.parse(text) : { sop: syntaxSopOverride };
     const syntax = parseSop(parsed.sop || '');
     if (syntax.some((wire) => !wire.type.startsWith('syntax.'))) throw new Error('Non-syntax input from reader');
@@ -236,6 +236,7 @@ export function createWireSession({ validator, program, reader }) {
       traces.push({ name: stage.name, status: execution.status, program: fingerprint, world: stage.ruleWorld,
         worlds: [...stage.ruleWorlds, ...stage.bindingWorlds], preferences: stage.preferenceWorld,
         interface: stage.interfaceName, outputCount: execution.outputs.length,
+        ...(captureOutputTypes && { outputTypes: [...new Set(execution.outputs.map(({ type }) => type))].sort() }),
         ...(captureStages && { input: formatSop(execution.initial), output: formatSop(execution.outputs), waves: execution.waves }) });
       if (execution.status !== 'quiescent') throw new Error(`Interrupted stage ${stage.name}: ${execution.status}`);
       if (stage.carryTypes.size) {
@@ -261,8 +262,8 @@ export function createWireSession({ validator, program, reader }) {
   }
 
   return {
-    turn(text, { captureStages = false, syntaxSopOverride } = {}) {
-      const result = queue.then(() => runTurn(text, captureStages, syntaxSopOverride));
+    turn(text, { captureStages = false, captureOutputTypes = false, syntaxSopOverride } = {}) {
+      const result = queue.then(() => runTurn(text, { captureStages, captureOutputTypes, syntaxSopOverride }));
       queue = result.then(() => undefined, () => undefined);
       return result;
     },

@@ -28,7 +28,7 @@ function turnErrorIds(result) {
 
 async function executeTurn(session, user) {
   try {
-    return await session.turn(user);
+    return await session.turn(user, { captureOutputTypes: true });
   } catch (error) {
     const kind = typeof error?.code === 'string' ? error.code : error?.name ?? 'Error';
     return { meta: { status: 'error', errorIds: [`turn_exception:${kind}`] } };
@@ -113,8 +113,9 @@ export async function runExternal(options = {}) {
           n, user, assistant, checks, signals,
           outcome: result.meta?.status ?? 'unreported',
           nlu: { status: result.meta?.nluStatus ?? 'unreported', candidates: candidateCount(result.meta?.candidates) },
-          stages: (result.stages ?? []).map(({ name, status, outputCount }) => ({
+          stages: (result.stages ?? []).map(({ name, status, outputCount, outputTypes }) => ({
             name, status: status ?? 'unreported', outputCount: outputCount ?? null,
+            ...(Array.isArray(outputTypes) && { outputTypes }),
           })),
           errorIds: turnErrorIds(result),
         });

@@ -19,6 +19,7 @@ function bucket(stageOrder) {
   const observedAdvisories = stageOrder.filter(name => advisory.has(name));
   return {
     turns: 0, through: Object.fromEntries(stageOrder.map(name => [name, 0])), firstStop: {}, complete: 0,
+    firstStopPredecessor: {},
     ...(observedAdvisories.length && { advisory: Object.fromEntries(observedAdvisories.map(name => [
       name, { nonempty: 0, empty: 0, unobserved: 0, interrupted: {} },
     ])) }),
@@ -38,11 +39,38 @@ function boundary(stage, name) {
   return stage.outputCount === 0 ? 'empty' : 'nonempty';
 }
 
-function observe(bucket, through, stop) {
+function precedingOutput(stages, order, stopIndex) {
+  const name = order[stopIndex - 1];
+  if (!name) return { name: null, state: 'noPredecessor' };
+  const stage = stages?.[stopIndex - 1];
+  if (stage?.name !== name || !Array.isArray(stage.outputTypes)
+      || !Number.isSafeInteger(stage.outputCount) || stage.outputCount < 0) {
+    return { name, state: 'unobserved' };
+  }
+  const types = new Set();
+  for (const type of stage.outputTypes) {
+    if (typeof type !== 'string' || !type.trim()) return { name, state: 'unobserved' };
+    types.add(type);
+  }
+  if (types.size > stage.outputCount || (types.size === 0 && stage.outputCount > 0)) {
+    return { name, state: 'unobserved' };
+  }
+  return { name, state: types.size ? 'nonempty' : 'empty', types };
+}
+
+function observe(bucket, through, stop, preceding) {
   bucket.turns++;
   for (const name of through) bucket.through[name]++;
-  if (stop) bucket.firstStop[stop] = (bucket.firstStop[stop] ?? 0) + 1;
-  else bucket.complete++;
+  if (!stop) {
+    bucket.complete++;
+    return;
+  }
+  bucket.firstStop[stop] = (bucket.firstStop[stop] ?? 0) + 1;
+  const counts = bucket.firstStopPredecessor[stop] ??= {
+    stage: preceding.name, nonempty: 0, empty: 0, unobserved: 0, noPredecessor: 0, types: {},
+  };
+  counts[preceding.state]++;
+  for (const type of preceding.types ?? []) counts.types[type] = (counts.types[type] ?? 0) + 1;
 }
 
 // Advisory emptiness permits planning to continue. Required empty stages stop
@@ -56,6 +84,7 @@ export function stageProgress(results, stageOrder = installedStageOrder) {
     for (const turn of transcript) {
       const through = [];
       let stop = stageOrder.length ? undefined : 'stages/unobserved';
+      let stopIndex = 0;
       const categoryBucket = byCategory.get(category);
       for (const [index, name] of advisories) {
         const observation = boundary(turn.stages?.[index], name);
@@ -67,11 +96,13 @@ export function stageProgress(results, stageOrder = installedStageOrder) {
         if (observation === 'nonempty') through.push(name);
         else if (!(advisory.has(name) && observation === 'empty')) {
           stop = name + '/' + observation;
+          stopIndex = index;
           break;
         }
       }
-      observe(all, through, stop);
-      observe(categoryBucket, through, stop);
+      const preceding = stop && precedingOutput(turn.stages, stageOrder, stopIndex);
+      observe(all, through, stop, preceding);
+      observe(categoryBucket, through, stop, preceding);
     }
   }
   return { stageOrder, all, byCategory: Object.fromEntries(byCategory) };

@@ -114,6 +114,7 @@ test('a generated unknown multi-word label is planned and reported as missing', 
   const label = ['Unlisted', 'Willow', 'Station'].join(' ');
   const turn = await session.turn(`What is ${label}?`);
   assert.equal(turn.meta.status, 'missing');
+  assert.ok(turn.stages.every(stage => !Object.hasOwn(stage, 'outputTypes')));
   const result = single(turn.circuit.wires, 'tool.result');
   assert.equal(attrFirst(result, 'label'), label);
   assert.deepEqual(attrValues(result, 'evidence'), []);
@@ -122,8 +123,12 @@ test('a generated unknown multi-word label is planned and reported as missing', 
 
 test('conflicting values retain both source records and request clarification', async (t) => {
   const session = await openSession(t);
-  const turn = await session.turn('What is Birch Station?');
+  const turn = await session.turn('What is Birch Station?', { captureOutputTypes: true });
   assert.equal(turn.meta.status, 'ambiguous');
+  const execution = turn.stages.find(({ name }) => name === 'tool_execution');
+  assert.equal(execution.outputCount, 3);
+  assert.deepEqual(execution.outputTypes, ['kb.record', 'tool.result']);
+  assert.ok(turn.stages.every(stage => !Object.hasOwn(stage, 'output')));
   const result = single(turn.circuit.wires, 'tool.result');
   assert.deepEqual(attrValues(result, 'evidence'), ['record.birch.one', 'record.birch.two']);
   assert.deepEqual(attrValues(result, 'value'), []);

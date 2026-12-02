@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -45,11 +45,17 @@ test('recorded syntax replays the same public evaluation without loading a reade
 
   const { syntaxMode: replayMode, ...replayed } = await runExternal({
     replaySyntax: path,
+    reportPath: path + '.report',
     createSynthesizer: makeSynthesizer,
     createSyntaxReader: () => assert.fail('Replay must not initialize a live reader'),
   });
   assert.equal(replayMode, 'replay');
   assert.deepEqual(replayed, recorded);
+  const saved = JSON.parse(await readFile(path + '.report', 'utf8'));
+  const stages = saved.results.flatMap(({ transcript }) => transcript.flatMap(turn => turn.stages));
+  assert.ok(stages.length && stages.every(stage => Array.isArray(stage.outputTypes)));
+  assert.ok(stages.some(stage => stage.outputTypes.length === 0));
+  assert.ok(stages.some(stage => stage.outputTypes.includes('chat.reply')));
 
   await assert.rejects(runExternal({ replaySyntax: path, nlu: 'brainvss' }), /nlu mismatch/u);
 });
