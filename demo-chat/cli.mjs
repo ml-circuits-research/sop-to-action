@@ -18,7 +18,7 @@ if (values.help) {
   try {
     const session = runtime.createSession();
     let previous;
-    const debug = () => console.log(formatDebug(previous, { color: stdout.isTTY && !('NO_COLOR' in process.env) }));
+    const debug = (full = false) => console.log(formatDebug(previous, { full, color: stdout.isTTY && !('NO_COLOR' in process.env) }));
     const submit = async text => {
       previous = await session.turn(text, { captureStages: true });
       console.log('Olivaw: ' + previous.reply);
@@ -35,7 +35,7 @@ if (values.help) {
         for await (const input of rl) {
           const text = input.trim();
           if (text === '/quit' || text === '/exit') break;
-          if (text === '/debug') debug();
+          if (text === '/debug' || text === '/debug full') debug(text === '/debug full');
           else if (text) {
             try { await submit(text); } catch (error) { console.error(error.message); }
           }
