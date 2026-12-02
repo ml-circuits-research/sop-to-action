@@ -1,6 +1,15 @@
 @document.call graph.rule
   when="plan.document_step id=?step layout=?layout"
   unless="plan.document_step different.id=?step"
+  unless="plan.document_act_step"
   when="cnl.document_layout id=?layout template=?template"
   when="cnl.template id=?template scope=document_layout status=literal"
+  emit="tool.template_render ref.source=?step ref.template=?template ref.input=?step ref.input=?template"
+
+@document.call_act graph.rule
+  when="plan.document_act_step id=?step layout=?layout"
+  unless="plan.document_act_step different.id=?step"
+  unless="plan.document_step"
+  when="cnl.document_act_layout id=?layout template=?template"
+  when="cnl.template id=?template scope=document_act_layout status=composed"
   emit="tool.template_render ref.source=?step ref.template=?template ref.input=?step ref.input=?template"

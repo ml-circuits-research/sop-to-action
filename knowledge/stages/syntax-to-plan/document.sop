@@ -82,11 +82,13 @@
   collect="plan.document_role goal=?goal project=evidence as=?evidence"
   collect="plan.document_role goal=?goal project=target as=?targets"
   collect="plan.document_role goal=?goal project=predicate as=?predicates"
-  emit="ground.document_scope ref.goal=?goal refs.evidence=?evidence refs.target=?targets refs.predicate=?predicates"
+  collect="plan.document_act goal=?goal project=object_relation as=?objects"
+  emit="ground.document_scope ref.goal=?goal refs.evidence=?evidence refs.target=?targets refs.predicate=?predicates refs.object_relation=?objects"
 
 @document.missing_content graph.rule stage=3
   when="plan.document_goal id=?goal"
   unless="plan.document_role goal=?goal role=content"
+  unless="plan.document_act goal=?goal"
   emit="plan.document_hole ref.goal=?goal reason=missing_content"
 
 @document.unsupported_tone graph.rule stage=3
@@ -94,7 +96,8 @@
   emit="plan.document_hole ref.goal=?goal reason=unsupported_tone ref.evidence=?role"
 
 @document.unverified_purpose graph.rule stage=3
-  when="plan.document_role id=?role goal=?goal role=purpose"
+  when="plan.document_role id=?role goal=?goal role=purpose evidence=?evidence"
+  unless="plan.document_act goal=?goal evidence=?evidence"
   emit="plan.document_hole ref.goal=?goal reason=unverified_purpose ref.evidence=?role"
 
 @document.ambiguous_audience graph.rule stage=3
@@ -150,8 +153,8 @@
   emit="plan.document_hole ref.goal=?goal reason=unbound_scope ref.evidence=?other"
 
 @document.other_relation graph.rule stage=3
-  when="ground.document_scope goal=?goal all.evidence=?evidence"
-  when="syntax.relation id=?other outside.id=?evidence"
+  when="ground.document_scope goal=?goal all.evidence=?evidence all.object_relation=?objects"
+  when="syntax.relation id=?other outside.id=?evidence outside.id=?objects"
   emit="plan.document_hole ref.goal=?goal reason=unbound_scope ref.evidence=?other"
 
 @document.coordinated_scope graph.rule stage=3

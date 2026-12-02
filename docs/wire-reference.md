@@ -619,6 +619,77 @@ Grounding joins an explicit summary directive to an admitted passage. Refinement
 | `target` | 1 | `sem.artifact_target` | Revision target that could not be executed. |
 | `status` | 1 | enum | Missing or ambiguous artifact, unsupported expansion or unsupported constraint. |
 
+### `ground.document_act_frame`
+
+A declared verb form, grammatical attachment and object port that license a communicative act.
+
+| Attribute | Cardinality | Type or values |
+| --- | --- | --- |
+| `verb` | 1 | string |
+| `attachment` | 1 | infinitival, participial |
+| `object_port` | 1 | direct, prepositional |
+| `object_marker` | 0–1 | string |
+| `act` | 1 | request |
+
+### `ground.document_act_head`
+
+Matches a source predicate and its governing edge to one declared lexical frame.
+
+| Attribute | Cardinality | Type or values |
+| --- | --- | --- |
+| `goal` | 1 | plan.document_goal |
+| `predicate` | 1 | syntax.clause |
+| `evidence` | 1 | syntax.relation |
+| `frame` | 1 | ground.document_act_frame |
+
+### `plan.document_act`
+
+The communication act and its requested object, linked to the original predicate, nominal and governing syntax.
+
+| Attribute | Cardinality | Type or values |
+| --- | --- | --- |
+| `goal` | 1 | plan.document_goal |
+| `act` | 1 | request |
+| `object` | 1 | string |
+| `predicate` | 1 | syntax.clause |
+| `evidence` | 1 | syntax.relation |
+| `object_source` | 1 | syntax.nominal |
+| `object_relation` | 0–1 | syntax.relation |
+
+### `plan.document_act_ready`
+
+An executable document goal with one proved act and its optional addressee.
+
+| Attribute | Cardinality | Type or values |
+| --- | --- | --- |
+| `goal` | 1 | plan.document_goal |
+| `action` | 1 | plan.document_act |
+| `format` | 1 | email, letter, note, message |
+| `audience` | 0–1 | string |
+
+### `plan.document_act_step`
+
+A refinement binding a verified act, its object and its optional addressee to a concrete layout.
+
+| Attribute | Cardinality | Type or values |
+| --- | --- | --- |
+| `ready` | 1 | plan.document_act_ready |
+| `object` | 1 | string |
+| `audience` | 0–1 | string |
+| `audience_role` | 0–1 | plan.document_role |
+| `layout` | 1 | cnl.document_act_layout |
+
+### `cnl.document_act_layout`
+
+A document layout licensed to realize a specific act in a particular format.
+
+| Attribute | Cardinality | Type or values |
+| --- | --- | --- |
+| `format` | 1 | email, letter, note, message, announcement, post |
+| `addressed` | 1 | boolean |
+| `template` | 1 | cnl.template |
+| `act` | 1 | request |
+
 ### `plan.document_goal`
 
 A request to draft a document. Its format can be recognized before the requested content is known.
@@ -653,6 +724,7 @@ Groups the source nodes accounted for by a goal so additional obligations can bl
 | `evidence` | 0+ | syntax.nominal, syntax.relation, turn.passage |
 | `target` | 0+ | syntax.nominal |
 | `predicate` | 0+ | syntax.clause |
+| `object_relation` | 0+ | syntax.relation |
 
 ### `ground.document_single_artifact`
 
@@ -669,7 +741,7 @@ An unresolved requirement. A goal with a hole cannot license a completed draft.
 | Attribute | Cardinality | Type or values |
 | --- | --- | --- |
 | `goal` | 1 | plan.document_goal |
-| `reason` | 1 | missing_content, unbound_scope, ambiguous_audience, unsupported_tone, unverified_purpose |
+| `reason` | 1 | missing_content, unbound_scope, ambiguous_audience, unsupported_tone, unverified_purpose, unsupported_act_format |
 | `evidence` | 0–1 | syntax.clause, syntax.nominal, syntax.relation, syntax.coordination, plan.document_role |
 
 ### `plan.document_ready`

@@ -14,3 +14,13 @@
 @plan.document_evidence core.type of=plan.document_evidence closed=true
 @plan.document_evidence.ready core.slot of=plan.document_evidence key=ready kind=ref type=plan.document_ready required=true
 @plan.document_evidence.passage core.slot of=plan.document_evidence key=passage kind=ref type=turn.passage required=true
+
+@plan.document_act_step core.type of=plan.document_act_step closed=true
+@plan.document_act_step.ready core.slot of=plan.document_act_step key=ready kind=ref type=plan.document_act_ready required=true
+@plan.document_act_step.object core.slot of=plan.document_act_step key=object kind=string required=true
+@plan.document_act_step.audience core.slot of=plan.document_act_step key=audience kind=string
+@plan.document_act_step.audience_role core.slot of=plan.document_act_step key=audience_role kind=ref type=plan.document_role
+@plan.document_act_step.layout core.slot of=plan.document_act_step key=layout kind=ref type=cnl.document_act_layout required=true
+
+@cnl.document_act_layout core.type of=cnl.document_act_layout extends=cnl.document_layout closed=true
+@cnl.document_act_layout.act core.slot of=cnl.document_act_layout key=act enum=request required=true

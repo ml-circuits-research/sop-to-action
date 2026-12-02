@@ -51,7 +51,7 @@ const BULLET_ITEM = /^[-*+•]\s+\S/u;
 const NUMBERED_ITEM = /^(\d{1,2})[.)]\s+\S/u;
 const abstentionOutcomes = new Set([
   'missing', 'unavailable', 'unsupported', 'artifact_missing', 'artifact_ambiguous',
-  'artifact_expand_unsupported', 'artifact_constraint_unsupported', 'extract_not_shorter',
+  'artifact_expand_unsupported', 'artifact_constraint_unsupported', 'extract_not_shorter', 'document_unavailable',
 ]);
 const ABSTENTION = /^(?:(?:sorry|i'm sorry)[,.!]\s*)?(?:i (?:do not|don't) (?:know|have (?:any )?(?:verified|reliable) (?:information|knowledge|evidence))\b|i (?:can't|cannot|couldn't) (?:verify|confirm|find)\b|i(?:'m| am) (?:not sure|uncertain)\b)/iu;
 

@@ -1,0 +1,29 @@
+@ground.document_act_frame core.type of=ground.document_act_frame closed=true
+@ground.document_act_frame.verb core.slot of=ground.document_act_frame key=verb kind=string required=true
+@ground.document_act_frame.attachment core.slot of=ground.document_act_frame key=attachment enum=infinitival enum=participial required=true
+@ground.document_act_frame.object_port core.slot of=ground.document_act_frame key=object_port enum=direct enum=prepositional required=true
+@ground.document_act_frame.object_marker core.slot of=ground.document_act_frame key=object_marker kind=string
+@ground.document_act_frame.act core.slot of=ground.document_act_frame key=act enum=request required=true
+
+@ground.document_act_head core.type of=ground.document_act_head closed=true
+@ground.document_act_head.goal core.slot of=ground.document_act_head key=goal kind=ref type=plan.document_goal required=true
+@ground.document_act_head.predicate core.slot of=ground.document_act_head key=predicate kind=ref type=syntax.clause required=true
+@ground.document_act_head.evidence core.slot of=ground.document_act_head key=evidence kind=ref type=syntax.relation required=true
+
+@ground.document_act_head.frame core.slot of=ground.document_act_head key=frame kind=ref type=ground.document_act_frame required=true
+
+@plan.document_act core.type of=plan.document_act closed=true
+@plan.document_act.goal core.slot of=plan.document_act key=goal kind=ref type=plan.document_goal required=true
+@plan.document_act.act core.slot of=plan.document_act key=act enum=request required=true
+@plan.document_act.object core.slot of=plan.document_act key=object kind=string required=true
+@plan.document_act.predicate core.slot of=plan.document_act key=predicate kind=ref type=syntax.clause required=true
+@plan.document_act.evidence core.slot of=plan.document_act key=evidence kind=ref type=syntax.relation required=true
+@plan.document_act.object_source core.slot of=plan.document_act key=object_source kind=ref type=syntax.nominal required=true
+@plan.document_act.object_relation core.slot of=plan.document_act key=object_relation kind=ref type=syntax.relation
+
+
+@plan.document_act_ready core.type of=plan.document_act_ready closed=true
+@plan.document_act_ready.goal core.slot of=plan.document_act_ready key=goal kind=ref type=plan.document_goal required=true
+@plan.document_act_ready.action core.slot of=plan.document_act_ready key=action kind=ref type=plan.document_act required=true
+@plan.document_act_ready.format core.slot of=plan.document_act_ready key=format enum=email enum=letter enum=note enum=message required=true
+@plan.document_act_ready.audience core.slot of=plan.document_act_ready key=audience kind=string

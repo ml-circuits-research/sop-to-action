@@ -20,9 +20,11 @@
 
 @ground.document_scope.predicate core.slot of=ground.document_scope key=predicate kind=ref type=syntax.clause many=true
 
+@ground.document_scope.object_relation core.slot of=ground.document_scope key=object_relation kind=ref type=syntax.relation many=true
+
 @plan.document_hole core.type of=plan.document_hole closed=true
 @plan.document_hole.goal core.slot of=plan.document_hole key=goal kind=ref type=plan.document_goal required=true
-@plan.document_hole.reason core.slot of=plan.document_hole key=reason enum=missing_content enum=unbound_scope enum=ambiguous_audience enum=unsupported_tone enum=unverified_purpose required=true
+@plan.document_hole.reason core.slot of=plan.document_hole key=reason enum=missing_content enum=unbound_scope enum=ambiguous_audience enum=unsupported_tone enum=unverified_purpose enum=unsupported_act_format required=true
 @plan.document_hole.evidence core.slot of=plan.document_hole key=evidence kind=ref type=syntax.clause type=syntax.nominal type=syntax.relation type=syntax.coordination type=plan.document_role
 
 @plan.document_ready core.type of=plan.document_ready closed=true

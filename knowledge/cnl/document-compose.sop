@@ -1,2 +1,3 @@
 @document.reply.literal cnl.template scope=document status=document_literal pattern="{value}"
-@document.reply.unavailable cnl.template scope=document status=document_unavailable pattern="I could not draft this {format} from the supplied instructions. I can format explicitly supplied body text and an optional addressee."
+@document.reply.composed cnl.template scope=document status=document_composed pattern="{value}"
+@document.reply.unavailable cnl.template scope=document status=document_unavailable pattern="I could not draft this {format} from the supplied instructions. I can format exact body text or draft a supported request when its object is stated explicitly."

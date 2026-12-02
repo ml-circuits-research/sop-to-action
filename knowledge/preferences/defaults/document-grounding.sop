@@ -5,3 +5,10 @@
 @document.articles graph.value_class member="a" member="an" member="one"
 @document.unresolved_audiences graph.value_class member="him" member="her" member="them" member="it" member="me" member="us" member="you"
 @document.purposes graph.value_class member="thank" member="invite" member="inform" member="notify" member="remind" member="ask" member="welcome" member="congratulate" member="apologize" member="confirm" member="announce"
+@document.act_formats graph.value_class member="email" member="letter" member="note" member="message"
+@document.unresolved_objects graph.value_class member="this" member="that" member="these" member="those" member="it" member="them" member="him" member="her" member="you"
+
+@document.frame.ask ground.document_act_frame verb="ask" attachment=infinitival act=request object_port=prepositional object_marker="for"
+@document.frame.asking ground.document_act_frame verb="asking" attachment=participial act=request object_port=prepositional object_marker="for"
+@document.frame.request ground.document_act_frame verb="request" attachment=infinitival act=request object_port=direct
+@document.frame.requesting ground.document_act_frame verb="requesting" attachment=participial act=request object_port=direct

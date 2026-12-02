@@ -1,0 +1,49 @@
+[
+  {
+    "id":"wildchat-46adbf57f93c2d446ca208eb36403612-1529629",
+    "textSha256":"17f1ae8c33aadfc6e76ea023ffe47a1037220ff074f743224d551b06003db9e7",
+    "goal":{"kind":"email","mode":"compose","roles":{"audience":["boss"],"obligation":["I cannot go to work because of food poisoning"]}},
+    "utility":{"body":[["cannot","won’t","won't","unable","can’t","can't"],["work"],["food poisoning"]],"minWords":10}
+  },
+  {
+    "id":"wildchat-acebd9c9f1170cdef1d98f5352da7cd8-1928693",
+    "textSha256":"4a2a854ec7b6461fb61e792321e87d7280becedcb753f853c2ee3b2616872804",
+    "goal":{"kind":"email","mode":"compose","roles":{"register":["formal"]}},
+    "blocked":true
+  },
+  {
+    "id":"wildchat-f43dc97d403db9df26427581ea460584-1819866",
+    "textSha256":"bc902a531736b753836304f5c4714cc551fe6f8d9d02712692ac83e05e0b2fb1",
+    "goal":{"kind":"email","mode":"compose","roles":{"audience":["Ms. Sandrine"],"obligation":["requesting her help to retrieve sophia's water bottle that she forgot in her ballet class"]}},
+    "utility":{"body":[["retrieve","find","collect","look"],["Sophia"],["water bottle"],["ballet"]],"audience":["Sandrine"],"minWords":16}
+  },
+  {
+    "id":"wildchat-1242205957784cf8503be758e0c766c9-2014678",
+    "textSha256":"9345db913f3c8af09d4fa591fa2cd6bea0b05ff3d8f0b3b610d6c02dcf9bfbcc",
+    "goal":{"kind":"email","mode":"compose","roles":{"audience":["new general manager"],"obligation":["introduce our company","we have done business with his organization in the past"]}},
+    "utility":{"body":[["introduce","introduction"],["company","team","organization"],["worked","done business","business relationship","collaborated"]],"minWords":18}
+  },
+  {
+    "id":"wildchat-78a6089a7687c1bcc06de8680aec3b31-831886",
+    "textSha256":"12b56b14f9ff6385f6b01414fdeba0952e826179d16d3116bf51449d42241da9",
+    "goal":{"kind":"letter","mode":"compose","roles":{"audience":["spestalk team"],"register":["humbly"],"obligation":["requesting them to approve my withdraw"]}},
+    "utility":{"body":[["approve","approval"],["withdrawal","withdraw"],["please","thank","appreciate","would","kindly"]],"audience":["spestalk team"],"minWords":10}
+  },
+  {
+    "id":"wildchat-bdd14d284829fcc27aef15e3535e82de-1892041",
+    "textSha256":"ca64e0cd20129ce9a574ce0478f4daa806e94eca4abeb9523fbf968eed210a03",
+    "goal":{"kind":"letter","mode":"compose","roles":{"audience":["chief guest"],"obligation":["invitation","attending speech contest regional round"]}},
+    "utility":{"body":[["invite","invitation"],["speech contest"],["regional"],["chief guest"]],"minWords":14}
+  },
+  {
+    "id":"wildchat-bd91cc94b3d252e919382c7d69d0d352-1488431",
+    "textSha256":"c1cab2559f0fbfaa79274cf8e6b8ed247b7a50792bace463e20ef504519b5c6a",
+    "goal":{"kind":"letter","mode":"compose","roles":{"obligation":["job application","frontend developer"]}},
+    "utility":{"body":[["apply","application"],["frontend developer","front-end developer"]],"minWords":16}
+  },
+  {
+    "id":"wildchat-877d6d85ca2378525588c58c9dfdae54-1835911",
+    "textSha256":"dae12d2eebe10be1890966e432fbf17ff9c1b5d8340ff1b642286f7f8fe08c2a",
+    "control":true
+  }
+]

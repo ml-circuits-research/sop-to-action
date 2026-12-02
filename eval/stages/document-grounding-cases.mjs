@@ -1,7 +1,7 @@
 const body = 'The equipment arrives on Tuesday.\r\n  Keep the access road clear.';
 const header = 'Write an email to Aleks';
 const sourceMarker = 'using this text';
-const prefix = `${header} ${sourceMarker}: `;
+const prefix = (directive) => `${directive} ${sourceMarker}: `;
 const quote = JSON.stringify;
 const circuit = (...wires) => wires.join('\n');
 const turn = (text) => '@turn turn.input text=' + quote(text);
@@ -12,9 +12,13 @@ const audience = circuit(
   '@to syntax.relation marker="to" from=$document to=$recipient',
   '@recipient syntax.nominal head="Aleks"',
 );
-const passage = '@body turn.passage turn=$turn boundary="nlu.envelope.document"'
-  + ` directive_end=${header.length} marker_start=${header.length + 1} marker_end=${prefix.length - 2}`
-  + ` start=${prefix.length} end=${prefix.length + body.length} text=${quote(body)}`;
+const withPassage = (directive) => {
+  const start = prefix(directive).length;
+  const passage = '@body turn.passage turn=$turn boundary="nlu.envelope.document"'
+    + ` directive_end=${directive.length} marker_start=${directive.length + 1} marker_end=${start - 2}`
+    + ` start=${start} end=${start + body.length} text=${quote(body)}`;
+  return circuit(turn(prefix(directive) + body), passage);
+};
 const goal = (format) => `@goal plan.document_goal request=$turn clause=$write artifact=$document format=${format}`;
 const audienceRole = '@audience plan.document_role goal=$goal role=audience value="Aleks" evidence=$to target=$recipient';
 const contentRole = '@content plan.document_role goal=$goal role=content evidence=$body value=' + quote(body);
@@ -24,8 +28,18 @@ const fixture = (id, input, expected) => ({
   id: `syntax_to_plan/document-grounding/${id}`, stage: 'syntax_to_plan', family: 'document-grounding', input, expected,
 });
 
+const asking = (verb, link) => circuit(
+  link,
+  '@ask syntax.clause form=nonfinite verb=' + quote(verb),
+  '@for syntax.relation marker="for" from=$ask to=$requested',
+  '@requested syntax.nominal head="replacement" dependent="a"',
+);
+const act = '@act plan.document_act goal=$goal act=request object="a replacement" predicate=$ask evidence=$purpose object_source=$requested';
+const actRole = '@act-role plan.document_role goal=$goal role=purpose evidence=$purpose target=$requested predicate=$ask value="request a replacement"';
+const actReady = '@act-ready plan.document_act_ready goal=$goal action=$act format=email audience="Aleks"';
+
 export const documentGroundingCases = [
-  fixture('supplied-email', circuit(turn(prefix + body), request(), document('email', 'an'), audience, passage),
+  fixture('supplied-email', circuit(withPassage(header), request(), document('email', 'an'), audience),
     circuit(goal('email'), audienceRole, contentRole,
       '@ready plan.document_ready goal=$goal format=email audience="Aleks" content_role=$content content=' + quote(body))),
   fixture('requested-tone', circuit(turn('Write a professional email to Aleks.'), request(), document('email', 'a', 'professional'), audience),
@@ -46,12 +60,43 @@ export const documentGroundingCases = [
   ), circuit(goal('letter'), '@purpose plan.document_role goal=$goal role=purpose value="to welcome the delegates" evidence=$to-purpose target=$target predicate=$welcome',
     hole('missing', 'missing_content'), hole('purpose-hole', 'unverified_purpose', 'purpose'))),
   fixture('additional-action', circuit(
-    turn('Write an email to Aleks and send it ' + sourceMarker + ': ' + body), request(), document('email', 'an'), audience,
-    passage.replaceAll(/(directive_end|marker_start|marker_end|start|end)=(\d+)/gu, (_, key, offset) => key + '=' + (+offset + ' and send it'.length)),
+    withPassage(header + ' and send it'), request(), document('email', 'an'), audience,
     '@group syntax.coordination conjunct=$write conjunct=$send conjunction="and"',
     '@send syntax.clause form=imperative verb="send" complement=$it',
     '@it syntax.nominal head="it"',
   ), circuit(goal('email'), audienceRole, contentRole,
     hole('extra-clause', 'unbound_scope', 'send'), hole('extra-object', 'unbound_scope', 'it'), hole('coordination', 'unbound_scope', 'group'))),
+  fixture('participial-request', circuit(
+    turn('Write an email to Aleks asking for a replacement.'), request(), document('email', 'an'), audience,
+    asking('asking', '@purpose syntax.relation from=$document to=$ask'),
+  ), circuit(goal('email'), audienceRole, act + ' object_relation=$for', actRole, actReady)),
+  {
+    ...fixture('request-without-lexical-frame', circuit(
+      turn('Write an email to Aleks asking for a replacement.'), request(), document('email', 'an'), audience,
+      asking('asking', '@purpose syntax.relation from=$document to=$ask'),
+    ), circuit(goal('email'), audienceRole, hole('missing', 'missing_content'),
+      hole('extra-clause', 'unbound_scope', 'ask'), hole('extra-object', 'unbound_scope', 'requested'),
+      hole('extra-link', 'unbound_scope', 'purpose'), hole('extra-for', 'unbound_scope', 'for'))),
+    withoutDefaults: ['document.frame.asking'],
+  },
+  fixture('infinitival-request', circuit(
+    turn('Write an email to Aleks to request a replacement.'), request(), document('email', 'an'), audience,
+    '@purpose syntax.relation marker="to" from=$write to=$ask',
+    '@ask syntax.clause form=nonfinite verb="request" complement=$requested',
+    '@requested syntax.nominal head="replacement" dependent="a"',
+  ), circuit(goal('email'), audienceRole, act, actRole, actReady)),
+  fixture('act-with-unbound-scope', circuit(
+    turn('Write an email to Aleks asking for a replacement and send it.'), request(), document('email', 'an'), audience,
+    asking('asking', '@purpose syntax.relation from=$document to=$ask'),
+    '@group syntax.coordination conjunct=$write conjunct=$send conjunction="and"',
+    '@send syntax.clause form=imperative verb="send" complement=$it',
+    '@it syntax.nominal head="it"',
+  ), circuit(goal('email'), audienceRole, act + ' object_relation=$for', actRole,
+    hole('extra-clause', 'unbound_scope', 'send'), hole('extra-object', 'unbound_scope', 'it'), hole('coordination', 'unbound_scope', 'group'))),
+  fixture('distinct-content-and-act', circuit(
+    withPassage(header + ' asking for a replacement'), request(), document('email', 'an'), audience,
+    asking('asking', '@purpose syntax.relation from=$document to=$ask'),
+  ), circuit(goal('email'), audienceRole, contentRole, act + ' object_relation=$for', actRole,
+    hole('unverified-act', 'unverified_purpose', 'purpose'))),
   fixture('quoted-directive', circuit(turn('“Write an email to Aleks.”'), request(), document('email', 'an'), audience), ''),
 ];

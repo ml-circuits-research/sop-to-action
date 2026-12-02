@@ -73,6 +73,8 @@
   rule_world=syntax-to-plan/document.sop context_world=preferences/defaults/document-grounding.sop
   internal_type=ground.document_scope internal_type=ground.document_single_artifact
   output_type=plan.document_goal output_type=plan.document_role output_type=plan.document_hole output_type=plan.document_ready
+  rule_world=syntax-to-plan/document-act.sop input_type=ground.document_act_frame internal_type=ground.document_act_head
+  output_type=plan.document_act output_type=plan.document_act_ready
 
 @refine wire.stage
   name=plan_refinement entry=exec.graph interface=graph_rewrite after=syntax_to_plan
@@ -110,6 +112,8 @@
   rule_world=plan-refinement/document-compose.sop context_world=cnl/document-layouts.sop
   input_type=plan.document_goal input_type=plan.document_role input_type=plan.document_ready input_type=plan.document_hole input_type=turn.passage
   input_type=cnl.document_layout input_type=cnl.template internal_type=plan.document_evidence output_type=plan.document_step
+  rule_world=plan-refinement/document-act.sop context_world=cnl/document-act-layouts.sop
+  input_type=plan.document_act input_type=plan.document_act_ready input_type=cnl.document_act_layout output_type=plan.document_act_step
 
 @lower wire.stage
   name=plan_to_tool entry=exec.graph interface=graph_rewrite after=plan_refinement
@@ -132,6 +136,7 @@
 
   rule_world=plan-to-tool/document-compose.sop
   input_type=plan.document_step input_type=cnl.document_layout input_type=cnl.template output_type=tool.template_render
+  input_type=plan.document_act_step input_type=cnl.document_act_layout
 
 @call wire.stage
   name=tool_execution interface=native after=plan_to_tool
@@ -201,7 +206,7 @@
   input_type=tool.field_compare input_type=tool.field_comparison input_type=cnl.claim_decision output_type=cnl.claim_assessment
 
   rule_world=result-to-reply/document-compose.sop context_world=cnl/document-compose.sop
-  input_type=plan.document_goal input_type=plan.document_step input_type=tool.template_render input_type=tool.template_result
+  input_type=plan.document_goal input_type=plan.document_step input_type=plan.document_act_step input_type=tool.template_render input_type=tool.template_result
 
 @speak wire.stage
   name=realization entry=exec.graph interface=graph_rewrite after=result_to_reply
@@ -229,4 +234,5 @@
   input_type=tool.edit_result input_type=plan.edit_step
   rule_world=session-export/document-compose.sop
   input_type=plan.document_ready input_type=plan.document_step input_type=tool.template_render input_type=tool.template_result
+  input_type=plan.document_act_ready input_type=plan.document_act_step
   output_type=session.artifact carry_type=session.artifact

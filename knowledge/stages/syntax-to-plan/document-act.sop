@@ -1,0 +1,79 @@
+# Only a positive, directly attached nonfinite request predicate can license
+# forming new text. The selected frame must own its grammatical object.
+@document.act_infinitive graph.rule stage=1
+  when="plan.document_goal id=?goal clause=?clause artifact=?artifact"
+  when="syntax.relation id=?link to=?action count.marker=1 fold.marker=to count.negation=0"
+  when="ground.document_act_frame id=?frame attachment=infinitival verb=?verb"
+  when="syntax.clause id=?action form=nonfinite fold.verb=?verb count.subject=0 count.auxiliary=0 count.negation=0 count.modifier=0 count.discourse=0 count.ellipsis=0"
+  unless="syntax.relation id=?link different.from=?clause different.from=?artifact"
+  unless="syntax.relation to=?action different.id=?link"
+  unless="syntax.coordination conjunct=?action"
+  emit="ground.document_act_head ref.goal=?goal ref.predicate=?action ref.evidence=?link ref.frame=?frame"
+
+@document.act_participle graph.rule stage=1
+  when="plan.document_goal id=?goal artifact=?artifact"
+  when="syntax.relation id=?link from=?artifact to=?action count.marker=0 count.negation=0 count.attachment=0"
+  when="ground.document_act_frame id=?frame attachment=participial verb=?verb"
+  when="syntax.clause id=?action form=nonfinite fold.verb=?verb count.subject=0 count.auxiliary=0 count.negation=0 count.modifier=0 count.discourse=0 count.ellipsis=0"
+  unless="syntax.relation to=?action different.id=?link"
+  unless="syntax.coordination conjunct=?action"
+  emit="ground.document_act_head ref.goal=?goal ref.predicate=?action ref.evidence=?link ref.frame=?frame"
+
+@document.act_prepositional_object graph.rule stage=1
+  when="ground.document_act_head goal=?goal predicate=?action evidence=?link frame=?frame"
+  when="ground.document_act_frame id=?frame act=?act object_port=prepositional object_marker=?marker"
+  when="syntax.clause id=?action count.complement=0"
+  when="syntax.relation id=?object_link from=?action to=?object count.marker=1 fold.marker=?marker count.negation=0"
+  when="syntax.nominal id=?object head=?head all.dependent=?prefix"
+  when="graph.value_class id=document.unresolved_objects all.member=?unresolved"
+  unless="syntax.nominal id=?object inside.fold.head=?unresolved"
+  unless="syntax.relation from=?object"
+  unless="syntax.relation from=?action different.id=?object_link"
+  emit="plan.document_act ref.goal=?goal act=?act words.object=?prefix words.object=?head ref.predicate=?action ref.evidence=?link ref.object_source=?object ref.object_relation=?object_link"
+
+@document.act_direct_object graph.rule stage=1
+  when="ground.document_act_head goal=?goal predicate=?action evidence=?link frame=?frame"
+  when="ground.document_act_frame id=?frame act=?act object_port=direct count.object_marker=0"
+  when="syntax.clause id=?action count.complement=1 complement=?object"
+  when="syntax.nominal id=?object head=?head all.dependent=?prefix"
+  when="graph.value_class id=document.unresolved_objects all.member=?unresolved"
+  unless="syntax.nominal id=?object inside.fold.head=?unresolved"
+  unless="syntax.relation from=?object"
+  unless="syntax.relation from=?action"
+  emit="plan.document_act ref.goal=?goal act=?act words.object=?prefix words.object=?head ref.predicate=?action ref.evidence=?link ref.object_source=?object"
+
+@document.act_purpose_role graph.rule stage=1
+  when="plan.document_act goal=?goal act=?act object=?object predicate=?action evidence=?evidence object_source=?target"
+  emit="plan.document_role ref.goal=?goal role=purpose words.value=?act words.value=?object ref.evidence=?evidence ref.target=?target ref.predicate=?action"
+
+@document.act_source_conflict graph.rule stage=3
+  when="plan.document_act goal=?goal evidence=?evidence"
+  when="plan.document_role goal=?goal role=content"
+  emit="plan.document_hole ref.goal=?goal reason=unverified_purpose ref.evidence=?evidence"
+
+@document.act_unsupported_format graph.rule stage=3
+  when="plan.document_act goal=?goal evidence=?evidence"
+  when="graph.value_class id=document.act_formats all.member=?formats"
+  when="plan.document_goal id=?goal outside.format=?formats"
+  emit="plan.document_hole ref.goal=?goal reason=unsupported_act_format ref.evidence=?evidence"
+
+@document.act_ambiguity graph.rule stage=3
+  when="plan.document_act id=?action goal=?goal evidence=?evidence"
+  when="plan.document_act goal=?goal different.id=?action"
+  emit="plan.document_hole ref.goal=?goal reason=unbound_scope ref.evidence=?evidence"
+
+@document.act_ready_for_audience graph.rule stage=4
+  when="plan.document_goal id=?goal format=?format"
+  when="plan.document_act id=?action goal=?goal"
+  when="plan.document_role goal=?goal role=audience value=?audience"
+  unless="plan.document_goal different.id=?goal"
+  unless="plan.document_hole goal=?goal"
+  emit="plan.document_act_ready ref.goal=?goal ref.action=?action format=?format string.audience=?audience"
+
+@document.act_ready_without_audience graph.rule stage=4
+  when="plan.document_goal id=?goal format=?format"
+  when="plan.document_act id=?action goal=?goal"
+  unless="plan.document_goal different.id=?goal"
+  unless="plan.document_role goal=?goal role=audience"
+  unless="plan.document_hole goal=?goal"
+  emit="plan.document_act_ready ref.goal=?goal ref.action=?action format=?format"

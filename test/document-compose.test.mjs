@@ -71,3 +71,26 @@ test('document instructions and unsupported tone never become executable literal
     }
   }
 });
+
+test('a bound request composes a new sentence with exactly the approved object', async (t) => {
+  const syntax = [
+    letter,
+    '@purpose syntax.relation marker="to" from=$directive to=$act',
+    '@act syntax.clause form=nonfinite verb="request" complement=$object',
+    '@object syntax.nominal dependent="the" dependent="June" head="agenda"',
+  ].join('\n');
+  const session = await sessionFor(t, syntax);
+  const { reply, meta, circuit } = await session.turn('Draft a letter to Zoë to request the June agenda.');
+  assert.equal(meta.status, 'document_composed');
+  assert.equal(reply, 'Dear Zoë,\n\nI am writing to request the June agenda.');
+  assert.equal(circuit.byType('turn.passage').length, 0);
+  assert.equal(circuit.byType('plan.document_step').length, 0);
+  const [action] = circuit.byType('plan.document_act');
+  const [ready] = circuit.byType('plan.document_act_ready');
+  const [step] = circuit.byType('plan.document_act_step');
+  assert.equal(attrFirst(ready, 'action'), action.id);
+  assert.equal(attrFirst(step, 'ready'), ready.id);
+  assert.equal(attrFirst(step, 'object'), 'the June agenda');
+  assert.equal(circuit.byType('tool.template_result').length, 1);
+  assert.equal(attrFirst(circuit.byType('session.artifact')[0], 'text'), reply);
+});

@@ -1,0 +1,20 @@
+[
+  {
+    "id":"literal-template",
+    "text":"Draft a letter to Mina with this body: See you at the launch.\r\nSend the page after 5.",
+    "goal":{"kind":"letter","mode":"supplied","roles":{"audience":["Mina"],"body":["See you at the launch.\r\nSend the page after 5."]}},
+    "exactBody":"See you at the launch.\r\nSend the page after 5.",
+    "utility":{"audience":["Mina"],"minWords":10}
+  },
+  {
+    "id":"request-template",
+    "text":"Draft a letter to Mina to request the agenda.",
+    "goal":{"kind":"letter","mode":"compose","roles":{"audience":["Mina"],"obligation":["request the agenda"]}},
+    "utility":{"audience":["Mina"],"body":[["request","could","please"],["agenda"]],"minWords":7}
+  },
+  {
+    "id":"nonmatching-action",
+    "text":"Send the letter I wrote to Mina.",
+    "control":true
+  }
+]
