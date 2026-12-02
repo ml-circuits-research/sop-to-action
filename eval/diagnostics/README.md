@@ -84,3 +84,31 @@ publication order.
 | `k.cul.printing` | HMM answers and spaCy returns `unsupported`. | spaCy puts `Printing` in the predicate slot. Moving it to a nominal and retaining the copula succeeds. |
 | `k.cul.martin_luther_king_jr` | Both return `missing_knowledge`. | Both readers omit the period from the syntax. Restoring it to the head changes the lookup result. Downstream punctuation normalization is another possible intervention. |
 | `k.cul.general_relativity` | Both answer with matching provenance. | HMM splits the label across a nominal and a clause modifier while spaCy uses a nominal dependent. A complete nominal preserves both readers' successful results. |
+
+## Planning acceptance through public chat
+
+```sh
+node eval/diagnostics/planning-acceptance.mjs
+node eval/diagnostics/planning-acceptance.mjs --json
+node eval/diagnostics/planning-acceptance.mjs --strict
+```
+
+Each brief uses a fresh memory session with the live HMM reader, wire strategy
+and fixed seed. The cases pair explicitly ordered operations with requests for
+a numbered digest or numbered date digest. The complete expected replies come
+from reading each instruction and payload. List order, line breaks, and the
+absence of extra text are part of that check.
+
+A passing turn must also link the selected published reply through its
+discourse move and finding to the delivered artifact. The audit then follows
+each producer backwards through the linked planned step, eligible provider,
+and executed patch and receipt to the exact supplied payload. Extra plan rows
+outside the selected effect path cannot satisfy the check. The diagnostic
+reports unsupported outcomes, other public outcomes, incorrect artifacts and
+unwitnessed paths as distinct classifications. The JSON output preserves both
+the content and path verdicts when an answered turn fails both.
+
+On baseline revision `261b6bb`, both ordered briefs pass and both numbered
+digest briefs return unsupported. With the method and provider rules in place,
+all four cases pass. The default command reports observations.
+`--strict` exits nonzero unless every case passes.
