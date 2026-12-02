@@ -1,0 +1,98 @@
+{
+  "reader": "brainvss",
+  "model": "v8b-ka-c4-slim",
+  "nluRevision": "6caec66f835d110e8403505daf290fbdcdc3958c",
+  "modelSha256": "db2133ffe9afc9bb7177a5b1d075569edc7388a98cf3890e0fc747d97e05b0a6",
+  "options": {
+    "readings": 3,
+    "delta": 1,
+    "beam": 8,
+    "device": "cpu"
+  },
+  "fixed": {
+    "archive": "eval/wire/last-run.json",
+    "cases": 27,
+    "turns": 340,
+    "corpusDigest": "351c8d41a4e34fa5cae485a113ee6560e584cec998fcb89c0bc4fb9fec41f8ba",
+    "readerCalls": 340,
+    "uniqueValidatedCircuitCounts": {
+      "0": 0,
+      "1": 193,
+      "2": 84,
+      "3": 63
+    },
+    "turnsWithAlternatives": 147,
+    "casesWithAlternatives": 23,
+    "proposalStatusCounts": {
+      "ok": 340
+    },
+    "publicTurnErrors": 0,
+    "headersDifferentFromFullTurn": 41,
+    "normalizedHeadersChanged": 0,
+    "duplicateCandidateSops": 0
+  },
+  "wildchat": {
+    "archive": "eval/external/wire/wildchat-1m.last-run.json.gz",
+    "cases": 200,
+    "turns": 341,
+    "corpusDigest": "00e39ac94c43e22d7e8f02c58c82dd04d5f362c5549f25db0740cd6cb3fa5005",
+    "readerCalls": 341,
+    "uniqueValidatedCircuitCounts": {
+      "0": 4,
+      "1": 115,
+      "2": 64,
+      "3": 158
+    },
+    "turnsWithAlternatives": 222,
+    "casesWithAlternatives": 150,
+    "proposalStatusCounts": {
+      "ok": 337,
+      "error": 4
+    },
+    "publicTurnErrors": 0,
+    "headersDifferentFromFullTurn": 34,
+    "normalizedHeadersChanged": 0,
+    "duplicateCandidateSops": 0,
+    "sampleSeed": "d143ec0ff2fd2d18",
+    "poolSize": 20000,
+    "failedCalls": [
+      {
+        "case": "wildchat-1a8e81642989d7b688929eddcbc36c4d-1590811",
+        "turn": 1,
+        "emptyHeader": false,
+        "error": "invalid circuit: repeated-key"
+      },
+      {
+        "case": "wildchat-5f2faab1cce7c519cdbe817d1a75c3ad-1651473",
+        "turn": 1,
+        "emptyHeader": true,
+        "error": "Expected a nonempty text string."
+      },
+      {
+        "case": "wildchat-5f2faab1cce7c519cdbe817d1a75c3ad-1651473",
+        "turn": 4,
+        "emptyHeader": true,
+        "error": "Expected a nonempty text string."
+      },
+      {
+        "case": "wildchat-044e51b1f3c8e514ba46de95cd0f4b0e-1256596",
+        "turn": 1,
+        "emptyHeader": false,
+        "error": "invalid circuit: coordination-needs-two-conjuncts"
+      }
+    ]
+  },
+  "upstreamOfficial": {
+    "archive": "v8bkac4nb-outputs.jsonl",
+    "benchmark": "2026-11-30-official-1",
+    "archiveSha256": "1f53029bb9a131dc89d2489dacdf28b5a037500fc460ed14e0ade169af97be7f",
+    "messages": 1600,
+    "distinctCircuitCounts": {
+      "0": 2,
+      "1": 1158,
+      "2": 279,
+      "3": 161
+    },
+    "messagesWithAlternatives": 440
+  }
+}

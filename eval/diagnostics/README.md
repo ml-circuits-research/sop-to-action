@@ -29,6 +29,19 @@ This offline probe replays a date extraction request with one explicit date and 
 
 The default command prints a fresh JSON report. `--strict` exits nonzero on any mismatch.
 
+## How often BrainVSS offers alternate syntax circuits
+
+The [recorded counts](brainvss-frequency.observed.json) cover the fixed English conversations, one seeded 1% WildChat sample, and the upstream official decode. Each denominator includes every submitted user message, including messages with zero readings. The two chat measurements replay user turns through Wire's public lexical admission with spelling off. An instruction followed by a colon can supply a separate text artifact. BrainVSS reads the instruction header in that case. The official benchmark counts readings of the full messages in the upstream archive.
+
+```sh
+node eval/diagnostics/brainvss-frequency.mjs
+node eval/diagnostics/brainvss-frequency.mjs --archive eval/external/wire/wildchat-1m.last-run.json.gz
+```
+
+Both commands use the real CPU reader with up to three proposals, beam width eight and a score window of one nat. The report counts distinct validated SOP strings per call and records repeated proposals, missing calls and errors separately. Add `--include-turns` for individual case IDs, turn numbers, headers and counts. The archive supplies user text and conversation order. Its historical reader name identifies the source transcript. The rerun uses BrainVSS.
+
+In the fixed Bibi conversation, the introduction and identity question together have two readings. Both carry the name and the question. The second adds a coordination wire between the clauses. The later request “make it larger” has one reading. These counts measure opportunities for interpretation selection. Measuring the benefit requires replaying alternatives against an independent expectation for the resulting plan or answer.
+
 ## Explicit reply format in saved conversations
 
 Run `node eval/diagnostics/reply-format.mjs` for counts by strategy, or add `--json` for the case, turn and actual reply of every violation. It reads the saved English transcripts offline. The denominator includes only turns with an explicit “Answer with/in one word”, “Answer with a single word”, “Answer with only/just the number” or “Just the number” instruction in a separate clause. Standing preferences and numbers mentioned in passing are outside the measure.
