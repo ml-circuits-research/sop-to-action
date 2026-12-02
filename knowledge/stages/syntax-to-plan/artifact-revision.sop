@@ -1,0 +1,60 @@
+# Read only the artifact selected by the semantic stage.
+@revision.shorten graph.rule
+  when="sem.artifact_reference id=?reference target=?target artifact=?artifact"
+  when="sem.artifact_target id=?target request=?request"
+  when="sem.artifact_request id=?request source=?source object=?object operation=shorten"
+  when="plan.artifact_revision_policy id=?policy default_limit=?limit"
+  unless="plan.artifact_revision_policy different.id=?policy"
+  unless="syntax.nominal different.id=?object"
+  unless="syntax.relation"
+  emit="plan.extract_goal ref.source=?source ref.passage=?artifact ref.reference=?reference strict_reduction=true mode=max limit=?limit"
+
+@revision.sentence_limit graph.rule
+  when="sem.artifact_reference id=?reference target=?target"
+  when="sem.artifact_target id=?target request=?request"
+  when="sem.artifact_request id=?request source=?source object=?object operation=shorten"
+  when="syntax.relation id=?link from=?source to=?count different.to=?object count.marker=1 inside.fold.marker=\"in to\" count.negation=0 count.attachment=0"
+  when="syntax.nominal id=?count matches.head=\"^sentences?$\" range.count.dependent=\"1 2\" last.dependent=?token"
+  unless="syntax.nominal id=?count count.dependent=2 different.first.dependent=exactly"
+  unless="syntax.relation different.id=?link"
+  unless="syntax.nominal different.id=?object different.id=?count"
+  emit="plan.artifact_revision_limit ref.reference=?reference string.token=?token"
+
+@revision.word_limit graph.rule stage=1
+  when="plan.artifact_revision_limit reference=?reference fold.token=?word"
+  when="sem.artifact_reference id=?reference artifact=?artifact target=?target"
+  when="sem.artifact_target id=?target request=?request"
+  when="sem.artifact_request id=?request source=?source"
+  when="ground.extract_number word=?word value=?value"
+  emit="plan.extract_goal ref.source=?source ref.passage=?artifact ref.reference=?reference strict_reduction=true mode=exact limit=?value"
+
+@revision.digit_limit graph.rule stage=1
+  when="plan.artifact_revision_limit reference=?reference capture.token=\"^(?<value>[1-9][0-9]?)$\""
+  when="sem.artifact_reference id=?reference artifact=?artifact target=?target"
+  when="sem.artifact_target id=?target request=?request"
+  when="sem.artifact_request id=?request source=?source"
+  emit="plan.extract_goal ref.source=?source ref.passage=?artifact ref.reference=?reference strict_reduction=true mode=exact limit=?value"
+
+@revision.missing graph.rule stage=2
+  when="sem.artifact_target id=?target"
+  unless="sem.artifact_candidate target=?target"
+  emit="plan.artifact_revision_outcome ref.target=?target status=artifact_missing"
+
+@revision.ambiguous graph.rule stage=2
+  when="sem.artifact_candidate id=?candidate target=?target"
+  when="sem.artifact_candidate target=?target different.id=?candidate"
+  unless="sem.artifact_reference target=?target"
+  emit="plan.artifact_revision_outcome ref.target=?target status=artifact_ambiguous"
+
+@revision.expansion graph.rule stage=2
+  when="sem.artifact_reference target=?target"
+  when="sem.artifact_target id=?target request=?request"
+  when="sem.artifact_request id=?request operation=expand"
+  emit="plan.artifact_revision_outcome ref.target=?target status=artifact_expand_unsupported"
+
+@revision.unsupported_constraint graph.rule stage=2
+  when="sem.artifact_reference id=?reference target=?target"
+  when="sem.artifact_target id=?target request=?request"
+  when="sem.artifact_request id=?request operation=shorten"
+  unless="plan.extract_goal reference=?reference"
+  emit="plan.artifact_revision_outcome ref.target=?target status=artifact_constraint_unsupported"

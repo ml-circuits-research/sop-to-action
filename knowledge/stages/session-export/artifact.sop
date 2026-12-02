@@ -1,0 +1,53 @@
+# Evidence addresses are qualified by the producing turn. The prior circuit
+# stays available in its trace while the exported artifact is self-contained.
+@session.export_story graph.rule
+  when="turn.context number=?turn"
+  when="chat.reply id=?reply source=?evidence template=?template result=state_found text=?text"
+  when="cnl.template id=?template inside.scope=\"story story_role\" status=state_found"
+  when="tool.state_result id=?evidence status=state_found binding=?binding different.count.step=0"
+  when="plan.actor_binding id=?binding goal=?goal"
+  when="plan.artifact_goal id=?goal artifact=story"
+  emit="session.artifact kind=story string.text=?text turn=?turn string.reply_id=?reply string.evidence_id=?evidence"
+
+@session.export_bounded_description graph.rule
+  when="turn.context number=?turn"
+  when="chat.reply id=?reply source=?evidence template=?template result=excerpt_found text=?text"
+  when="cnl.template id=?template scope=excerpt status=excerpt_found"
+  when="cnl.excerpt_result id=?evidence status=excerpt_found bound=?bound different.count.span=0 text=?text"
+  when="plan.output_bound id=?bound goal=?goal"
+  when="plan.artifact_goal id=?goal artifact=description"
+  emit="session.artifact kind=description string.text=?text turn=?turn string.reply_id=?reply string.evidence_id=?evidence"
+
+@session.export_description graph.rule
+  when="turn.context number=?turn"
+  when="chat.reply id=?reply source=?evidence template=?template result=found text=?text"
+  when="cnl.template id=?template count.scope=0 status=found"
+  when="tool.result id=?evidence step=?step status=found relation=description evidence=?record fold.label=?label value=?text"
+  when="plan.step id=?step operation=lookup relation=description fold.label=?label"
+  when="kb.record id=?record relation=description fold.label=?label value=?text"
+  emit="session.artifact kind=description string.text=?text turn=?turn string.reply_id=?reply string.evidence_id=?evidence"
+
+@session.export_summary graph.rule
+  when="turn.context number=?turn"
+  when="chat.reply id=?reply source=?evidence template=?template result=extract_found text=?text"
+  when="cnl.template id=?template scope=extract status=extract_found"
+  when="tool.extract_result id=?evidence status=extract_found selection=?selection value=?text"
+  when="tool.extract_selection id=?selection status=extract_found inside.mode=\"max exact\" different.count.span=0"
+  emit="session.artifact kind=summary string.text=?text turn=?turn string.reply_id=?reply string.evidence_id=?evidence"
+
+@session.export_edited_text graph.rule
+  when="turn.context number=?turn"
+  when="chat.reply id=?reply source=?evidence template=?template result=edit_changed text=?text"
+  when="cnl.template id=?template scope=edit status=edit_changed"
+  when="tool.edit_result id=?evidence status=changed plan=?plan different.count.span=0 text=?text"
+  when="plan.edit_step id=?plan claim=literal_edit"
+  emit="session.artifact kind=edited_text string.text=?text turn=?turn string.reply_id=?reply string.evidence_id=?evidence"
+
+@session.export_revision graph.rule
+  when="turn.context number=?turn"
+  when="chat.reply id=?reply source=?evidence template=?template result=extract_found text=?text"
+  when="cnl.template id=?template scope=artifact_revision status=extract_found"
+  when="tool.extract_result id=?evidence status=extract_found selection=?selection value=?text"
+  when="tool.extract_selection id=?selection status=extract_found strict_reduction=true inside.mode=\"max exact\" passage=?artifact different.count.span=0"
+  when="session.artifact id=?artifact kind=?kind"
+  emit="session.artifact kind=?kind string.text=?text turn=?turn string.reply_id=?reply string.evidence_id=?evidence"

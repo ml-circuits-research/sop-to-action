@@ -11,7 +11,8 @@
 
 @plan.extract_step core.type of=plan.extract_step closed=true
 @plan.extract_step.goal core.slot of=plan.extract_step key=goal kind=ref type=plan.extract_goal required=true
-@plan.extract_step.passage core.slot of=plan.extract_step key=passage kind=ref type=turn.passage required=true
+@plan.extract_step.passage core.slot of=plan.extract_step key=passage kind=ref type=turn.passage type=session.artifact required=true
 @plan.extract_step.method core.slot of=plan.extract_step key=method kind=ref type=plan.extract_method required=true
+@plan.extract_step.strict_reduction core.slot of=plan.extract_step key=strict_reduction kind=boolean
 @plan.extract_step.mode core.slot of=plan.extract_step key=mode enum=max enum=exact required=true
 @plan.extract_step.limit core.slot of=plan.extract_step key=limit kind=integer min=1 required=true

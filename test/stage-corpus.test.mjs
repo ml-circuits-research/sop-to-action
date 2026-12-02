@@ -13,6 +13,7 @@ test('the deterministic corpus passes at every production wire boundary', () => 
     'plan_to_tool',
     'realization',
     'result_to_reply',
+    'session_export',
     'syntax_to_plan',
     'syntax_to_semantics',
     'tool_execution',

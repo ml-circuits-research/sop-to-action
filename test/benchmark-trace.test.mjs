@@ -51,6 +51,7 @@ function inspect(turn, status, template) {
     ['tool_execution', 'quiescent'],
     ['result_to_reply', 'quiescent'],
     ['realization', 'quiescent'],
+    ['session_export', 'quiescent'],
   ]);
   const {
     syntax_to_plan: goals, plan_refinement: steps, plan_to_tool: calls,

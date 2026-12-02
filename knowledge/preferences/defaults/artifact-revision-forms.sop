@@ -1,0 +1,8 @@
+@revision.form.shorten sem.artifact_revision_form verb="shorten" operation=shorten
+@revision.form.summarize sem.artifact_revision_form verb="summarize" operation=shorten
+@revision.form.summarise sem.artifact_revision_form verb="summarise" operation=shorten
+@revision.form.expand sem.artifact_revision_form verb="expand" operation=expand
+@revision.form.make_shorter sem.artifact_revision_form verb="make" modifier="shorter" operation=shorten
+@revision.form.make_briefer sem.artifact_revision_form verb="make" modifier="briefer" operation=shorten
+@revision.form.make_longer sem.artifact_revision_form verb="make" modifier="longer" operation=expand
+@revision.form.make_larger sem.artifact_revision_form verb="make" modifier="larger" operation=expand

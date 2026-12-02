@@ -42,5 +42,6 @@ test('a grounded artifact request carries no downstream execution or realization
   assert.equal(attrFirst(goal, 'artifact'), 'outline');
   assert.equal(result.stages.find(({ name }) => name === 'plan_refinement').outputCount, 0);
   assert.equal(result.stages.find(({ name }) => name === 'tool_execution').outputCount, 0);
+  assert.deepEqual(result.circuit.byType('session.artifact'), []);
   assert.equal(result.meta.status, 'unsupported');
 });

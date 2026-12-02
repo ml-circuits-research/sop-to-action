@@ -1,4 +1,6 @@
 @extract.reply graph.rule
-  when="tool.extract_result id=?result status=?status"
+  when="tool.extract_result id=?result status=?status selection=?selection"
+  when="tool.extract_selection id=?selection passage=?passage"
+  when="turn.passage id=?passage"
   when="cnl.template id=?template scope=extract status=?status"
   emit="cnl.render ref.input=?result ref.input=?template"

@@ -49,6 +49,10 @@ const INTEGER_ANSWER = /^([+−-]?(?:\d{1,19}|\d{1,3}(?:,\d{3}){1,6}))(?:\.0+)?[
 const WORD = /[\p{L}\p{N}]+(?:[-'’][\p{L}\p{N}]+)*/gu;
 const BULLET_ITEM = /^[-*+•]\s+\S/u;
 const NUMBERED_ITEM = /^(\d{1,2})[.)]\s+\S/u;
+const abstentionOutcomes = new Set([
+  'missing', 'unavailable', 'unsupported', 'artifact_missing', 'artifact_ambiguous',
+  'artifact_expand_unsupported', 'artifact_constraint_unsupported', 'extract_not_shorter',
+]);
 const ABSTENTION = /^(?:(?:sorry|i'm sorry)[,.!]\s*)?(?:i (?:do not|don't) (?:know|have (?:any )?(?:verified|reliable) (?:information|knowledge|evidence))\b|i (?:can't|cannot|couldn't) (?:verify|confirm|find)\b|i(?:'m| am) (?:not sure|uncertain)\b)/iu;
 
 function countMeets(actual, bound, countText) {
@@ -210,7 +214,7 @@ function signalsFor(user, reply, outcome, history) {
   if (earlierPolarity && currentPolarity && earlierPolarity !== currentPolarity && previous?.user?.trim() === user) {
     signals.push('opposite_direct_answers');
   }
-  if (ABSTENTION.test(reply) || ['missing', 'unavailable', 'unsupported'].includes(outcome)) {
+  if (ABSTENTION.test(reply) || abstentionOutcomes.has(outcome)) {
     signals.push('abstention');
   }
   return signals;

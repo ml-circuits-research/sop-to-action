@@ -112,6 +112,12 @@ test('grades exact arithmetic independently from strict formatting or the system
   ]);
 });
 
+test('counts a typed revision refusal as an abstention independently of wording', () => {
+  const prompt = 'Make it larger.';
+  assert.deepEqual(run(prompt, 'I found the previous text.', { outcome: 'artifact_expand_unsupported' }).signals, ['abstention']);
+  assert.deepEqual(run(prompt, 'The story continues.', { outcome: 'extract_found' }).signals, []);
+});
+
 test('labels repetition, abstention, and opposing direct replies as observations', () => {
   const question = 'Can penguins fly?';
   assert.deepEqual(run(question, 'Yes.', { history: [{ user: question, reply: 'No.' }] }), {

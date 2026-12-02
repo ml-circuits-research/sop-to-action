@@ -22,7 +22,7 @@ const signature = { writes: new Set([
 function run(text, { mode = 'max', limit = 2, method = installedMethod } = {}) {
   const circuit = new Circuit();
   const passage = circuit.makeWire('passage', 'turn.passage', { text }, { text: 'string' });
-  const step = circuit.makeWire('step', 'plan.extract_step', { mode, limit });
+  const step = circuit.makeWire('step', 'plan.extract_step', { mode, limit, passage: passage.id }, { passage: 'ref' });
   const segment = circuit.makeWire('segment', 'tool.segment_extract', {
     input: [step.id, passage.id, method.id],
   }, { input: 'ref' });
@@ -119,6 +119,37 @@ test('assembly refuses a sentence that disagrees with the source or selected ord
   }
 });
 
+test('extraction binds the named source regardless of the order of competing inputs', () => {
+  const [supplied, delivered, step, activation] = parseSop(`
+@supplied turn.passage text="An unrelated passage."
+@delivered session.artifact text="The previous answer."
+@step plan.extract_step passage=$delivered mode=max limit=1
+@segment tool.segment_extract
+`);
+  const [span, select] = segmentExtract([supplied, step, installedMethod, delivered], activation).add;
+  assert.equal(attrFirst(span, 'passage'), delivered.id);
+  assert.equal(attrFirst(span, 'text'), 'The previous answer.');
+  const [, selection, join] = selectExtract([supplied, step, installedMethod, delivered, span], select).add;
+  assert.equal(attrFirst(selection, 'passage'), delivered.id);
+  assert.equal(attrFirst(selection, 'status'), 'extract_found');
+  const [result] = joinExtract([supplied, selection, installedMethod, delivered, span], join).add;
+  assert.equal(attrFirst(result, 'value'), 'The previous answer.');
+
+  const badSegmentation = segmentExtract([supplied, step, installedMethod], activation).add;
+  assert.equal(badSegmentation.length, 1);
+  const [badSelect] = badSegmentation;
+  assert.equal(badSelect.type, 'tool.select_extract');
+  assert.equal(attrFirst(badSelect, 'status'), 'extract_invalid');
+  const [badSelection, badJoin] = selectExtract([supplied, step, installedMethod], select).add;
+  assert.equal(attrFirst(badSelection, 'passage'), delivered.id);
+  assert.equal(attrFirst(badSelection, 'status'), 'extract_invalid');
+  for (const [selected, invocation] of [[selection, join], [badSelection, badJoin]]) {
+    const [invalid] = joinExtract([supplied, selected, installedMethod], invocation).add;
+    assert.equal(attrFirst(invalid, 'status'), 'extract_invalid');
+    assert.equal(attrFirst(invalid, 'value'), undefined);
+  }
+});
+
 test('quotation closers, paragraphs, and physical list lines retain exact original offsets', () => {
   const expected = [
     '“Did it sprout?” asked the botanist.',
@@ -167,10 +198,14 @@ test('installed stages realize selected excerpts and refuse unavailable exact bu
       assert.equal(attrFirst(selection, 'limit'), String(count));
       if (status === 'extract_found') {
         assert.equal(result.reply, keyOne + ' ' + keyTwo);
+        const [artifact] = circuit.byType('session.artifact');
+        assert.deepEqual(['kind', 'text', 'turn', 'reply_id', 'evidence_id'].map(key => attrFirst(artifact, key)),
+          ['summary', result.reply, '1', reply.id, extraction.id]);
       } else {
         assert.equal(attrFirst(extraction, 'value'), undefined);
         assert.deepEqual(attrValues(selection, 'span'), []);
         assert.equal(result.reply.includes(body), false);
+        assert.deepEqual(circuit.byType('session.artifact'), []);
       }
     } finally {
       await synth.close();

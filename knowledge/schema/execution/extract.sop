@@ -1,14 +1,14 @@
 @tool.segment_extract core.type of=tool.segment_extract closed=true
-@tool.segment_extract.input core.slot of=tool.segment_extract key=input kind=ref type=plan.extract_step type=turn.passage type=plan.extract_method many=true required=true
+@tool.segment_extract.input core.slot of=tool.segment_extract key=input kind=ref type=plan.extract_step type=turn.passage type=session.artifact type=plan.extract_method many=true required=true
 
 @tool.source_sentence core.type of=tool.source_sentence closed=true
-@tool.source_sentence.passage core.slot of=tool.source_sentence key=passage kind=ref type=turn.passage required=true
+@tool.source_sentence.passage core.slot of=tool.source_sentence key=passage kind=ref type=turn.passage type=session.artifact required=true
 @tool.source_sentence.start core.slot of=tool.source_sentence key=start kind=integer min=0 required=true
 @tool.source_sentence.end core.slot of=tool.source_sentence key=end kind=integer min=1 required=true
 @tool.source_sentence.text core.slot of=tool.source_sentence key=text kind=string required=true
 
 @tool.select_extract core.type of=tool.select_extract closed=true
-@tool.select_extract.input core.slot of=tool.select_extract key=input kind=ref type=plan.extract_step type=plan.extract_method type=turn.passage type=tool.source_sentence many=true required=true
+@tool.select_extract.input core.slot of=tool.select_extract key=input kind=ref type=plan.extract_step type=plan.extract_method type=turn.passage type=session.artifact type=tool.source_sentence many=true required=true
 @tool.select_extract.invocation core.slot of=tool.select_extract key=invocation kind=ref type=tool.segment_extract required=true
 @tool.select_extract.status core.slot of=tool.select_extract key=status enum=ready enum=extract_empty enum=extract_limit enum=extract_invalid required=true
 
@@ -19,17 +19,18 @@
 
 @tool.extract_selection core.type of=tool.extract_selection closed=true
 @tool.extract_selection.invocation core.slot of=tool.extract_selection key=invocation kind=ref type=tool.select_extract required=true
-@tool.extract_selection.passage core.slot of=tool.extract_selection key=passage kind=ref type=turn.passage required=true
-@tool.extract_selection.status core.slot of=tool.extract_selection key=status enum=extract_found enum=extract_short enum=extract_empty enum=extract_limit enum=extract_invalid required=true
+@tool.extract_selection.passage core.slot of=tool.extract_selection key=passage kind=ref type=turn.passage type=session.artifact required=true
+@tool.extract_selection.status core.slot of=tool.extract_selection key=status enum=extract_found enum=extract_short enum=extract_not_shorter enum=extract_empty enum=extract_limit enum=extract_invalid required=true
+@tool.extract_selection.strict_reduction core.slot of=tool.extract_selection key=strict_reduction kind=boolean
 @tool.extract_selection.mode core.slot of=tool.extract_selection key=mode enum=max enum=exact required=true
 @tool.extract_selection.limit core.slot of=tool.extract_selection key=limit kind=integer min=1 required=true
 @tool.extract_selection.score core.slot of=tool.extract_selection key=score kind=ref type=tool.extract_score many=true
 @tool.extract_selection.span core.slot of=tool.extract_selection key=span kind=ref type=tool.source_sentence many=true
 
 @tool.join_extract core.type of=tool.join_extract closed=true
-@tool.join_extract.input core.slot of=tool.join_extract key=input kind=ref type=tool.extract_selection type=plan.extract_method type=turn.passage type=tool.source_sentence many=true required=true
+@tool.join_extract.input core.slot of=tool.join_extract key=input kind=ref type=tool.extract_selection type=plan.extract_method type=turn.passage type=session.artifact type=tool.source_sentence many=true required=true
 
 @tool.extract_result core.type of=tool.extract_result closed=true
 @tool.extract_result.selection core.slot of=tool.extract_result key=selection kind=ref type=tool.extract_selection required=true
-@tool.extract_result.status core.slot of=tool.extract_result key=status enum=extract_found enum=extract_short enum=extract_empty enum=extract_limit enum=extract_invalid required=true
+@tool.extract_result.status core.slot of=tool.extract_result key=status enum=extract_found enum=extract_short enum=extract_not_shorter enum=extract_empty enum=extract_limit enum=extract_invalid required=true
 @tool.extract_result.value core.slot of=tool.extract_result key=value kind=string

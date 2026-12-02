@@ -1,0 +1,10 @@
+@plan.artifact_revision_limit core.type of=plan.artifact_revision_limit closed=true
+@plan.artifact_revision_limit.reference core.slot of=plan.artifact_revision_limit key=reference kind=ref type=sem.artifact_reference required=true
+@plan.artifact_revision_limit.token core.slot of=plan.artifact_revision_limit key=token kind=string required=true
+
+@plan.artifact_revision_outcome core.type of=plan.artifact_revision_outcome closed=true
+@plan.artifact_revision_outcome.target core.slot of=plan.artifact_revision_outcome key=target kind=ref type=sem.artifact_target required=true
+@plan.artifact_revision_outcome.status core.slot of=plan.artifact_revision_outcome key=status enum=artifact_missing enum=artifact_ambiguous enum=artifact_expand_unsupported enum=artifact_constraint_unsupported required=true
+
+@plan.artifact_revision_policy core.type of=plan.artifact_revision_policy closed=true
+@plan.artifact_revision_policy.default_limit core.slot of=plan.artifact_revision_policy key=default_limit kind=integer min=1 max=99 required=true

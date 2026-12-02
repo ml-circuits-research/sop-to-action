@@ -1,0 +1,1 @@
+@budget.session_export wire.stage_preference stage=session_export max_waves=8 max_firings=16

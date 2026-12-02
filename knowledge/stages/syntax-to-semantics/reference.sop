@@ -38,6 +38,7 @@
   when="session.focus id=?focus kind=description relation=description entity=?entity next.turn=?current result_id=?result"
   unless="session.focus id=?focus matches.entity=\"^\\\\s*$\""
   unless="session.focus id=?focus matches.result_id=\"^\\\\s*$\""
+  unless="sem.artifact_target mention=?mention"
   unless="turn.input different.id=?turn"
   unless="turn.input matches.text=\"[\\\"“”«»„\\\\x60]|(?<![\\\\p{L}\\\\p{N}])['‘’]|['‘’](?![\\\\p{L}\\\\p{N}])\""
   unless="turn.passage"

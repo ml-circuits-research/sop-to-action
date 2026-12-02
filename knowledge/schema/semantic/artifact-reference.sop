@@ -1,0 +1,24 @@
+@sem.artifact_revision_form core.type of=sem.artifact_revision_form closed=true
+@sem.artifact_revision_form.verb core.slot of=sem.artifact_revision_form key=verb kind=string required=true
+@sem.artifact_revision_form.modifier core.slot of=sem.artifact_revision_form key=modifier kind=string
+@sem.artifact_revision_form.operation core.slot of=sem.artifact_revision_form key=operation enum=shorten enum=expand required=true
+
+@sem.artifact_request core.type of=sem.artifact_request closed=true
+@sem.artifact_request.source core.slot of=sem.artifact_request key=source kind=ref type=syntax.clause required=true
+@sem.artifact_request.object core.slot of=sem.artifact_request key=object kind=ref type=syntax.nominal required=true
+@sem.artifact_request.operation core.slot of=sem.artifact_request key=operation enum=shorten enum=expand required=true
+
+@sem.artifact_target core.type of=sem.artifact_target closed=true
+@sem.artifact_target.request core.slot of=sem.artifact_target key=request kind=ref type=sem.artifact_request required=true
+@sem.artifact_target.span core.slot of=sem.artifact_target key=span kind=ref type=turn.lexical_span required=true
+@sem.artifact_target.mention core.slot of=sem.artifact_target key=mention kind=ref type=sem.mention
+@sem.artifact_target.kind core.slot of=sem.artifact_target key=kind enum=story enum=description enum=summary enum=reply enum=answer enum=text
+
+@sem.artifact_candidate core.type of=sem.artifact_candidate closed=true
+@sem.artifact_candidate.target core.slot of=sem.artifact_candidate key=target kind=ref type=sem.artifact_target required=true
+@sem.artifact_candidate.artifact core.slot of=sem.artifact_candidate key=artifact kind=ref type=session.artifact required=true
+
+@sem.artifact_reference core.type of=sem.artifact_reference closed=true
+@sem.artifact_reference.target core.slot of=sem.artifact_reference key=target kind=ref type=sem.artifact_target required=true
+@sem.artifact_reference.candidate core.slot of=sem.artifact_reference key=candidate kind=ref type=sem.artifact_candidate required=true
+@sem.artifact_reference.artifact core.slot of=sem.artifact_reference key=artifact kind=ref type=session.artifact required=true

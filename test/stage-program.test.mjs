@@ -57,6 +57,7 @@ test('public wire stages preserve exact bindings from syntax through the CNL rep
     ['tool_execution', 'quiescent'],
     ['result_to_reply', 'quiescent'],
     ['realization', 'quiescent'],
+    ['session_export', 'quiescent'],
   ]);
   const output = Object.fromEntries(turn.stages.map(({ name, output }) => [name, parseSop(output)]));
 
@@ -86,6 +87,17 @@ test('public wire stages preserve exact bindings from syntax through the CNL rep
     [result.id, 'template.value', 'found']);
   assert.equal(attrFirst(reply, 'text'), attrFirst(evidence, 'value'));
   assert.equal(turn.reply, 'A research station on an island.');
+
+  const artifact = single(output.session_export, 'session.artifact');
+  assert.deepEqual(['kind', 'text', 'turn', 'reply_id', 'evidence_id'].map(key => attrFirst(artifact, key)),
+    ['description', turn.reply, '1', reply.id, result.id]);
+  const unsupported = await session.turn('Summarize', { captureStages: true });
+  const previous = single(parseSop(unsupported.stages[0].input), 'session.artifact');
+  assert.equal(previous.id, 'carry.1.' + artifact.id);
+  assert.deepEqual(previous.attrs, artifact.attrs);
+  assert.equal(unsupported.stages.find(({ name }) => name === 'session_export').outputCount, 0);
+  const subsequent = await session.turn('Summarize', { captureStages: true });
+  assert.equal(parseSop(subsequent.stages[0].input).some(({ type }) => type === 'session.artifact'), false);
 });
 
 test('an unsupported imperative produces an explicit reply without executing a lookup', async (t) => {

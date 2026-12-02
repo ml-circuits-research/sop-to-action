@@ -1,0 +1,86 @@
+[
+  {
+    "id": "story-size",
+    "origin": "eval/cases/rename-and-revise-story/chat.md, turns 5–7",
+    "turns": [
+      {"text": "Make a small story about an hero called Bibil", "artifact": {"has": ["Bibil"], "minWords": 12}},
+      {"text": "make it larger", "target": 1, "operation": "expand", "output": {"has": ["Bibil"], "longer": true, "retainNames": true}},
+      {"text": "the story, shoudl be larger, create a page large storry", "target": 2, "operation": "expand", "output": {"has": ["Bibil"], "minWords": 200, "longer": true, "retainNames": true}}
+    ]
+  },
+  {
+    "id": "formal-workshop-outline",
+    "origin": "eval/cases/workshop-edit-sequence/chat.md",
+    "turns": [
+      {"text": "Proofread this, then extract the numbers, then outline it: we found 18 bolts. the shelf was dusty. we counted 43 washers.", "artifact": {"has": ["18 bolts", "43 washers"], "lacks": ["dusty"]}},
+      {"text": "Now make it more formal.", "target": 1, "operation": "formal", "output": {"has": ["18 bolts", "43 washers"], "lacks": ["dusty"], "changed": true, "retainNumbers": true}},
+      {"text": "Outline this instead: The courier found two labels. Both were blank.", "control": "fresh_source", "artifact": {"has": ["courier", "blank"], "lacks": ["washers"]}}
+    ]
+  },
+  {
+    "id": "after-a-factual-aside",
+    "turns": [
+      {"text": "Write a short story about a hero named Selka.", "artifact": {"has": ["Selka"], "minWords": 12}},
+      {"text": "What is the capital of France?", "control": "factual_aside"},
+      {"text": "Can you make the story a little longer?", "target": 1, "operation": "expand", "output": {"has": ["Selka"], "lacks": ["Paris"], "longer": true, "retainNames": true}}
+    ]
+  },
+  {
+    "id": "last-draft-after-technical-interruption",
+    "turns": [
+      {"text": "Make a small story about a hero called Runa.", "artifact": {"has": ["Runa"], "minWords": 12}},
+      {"text": "Write a story about Yaro.", "interrupt": true},
+      {"text": "Make it longer.", "target": 1, "operation": "expand", "output": {"has": ["Runa"], "lacks": ["Yaro"], "longer": true, "retainNames": true}}
+    ]
+  },
+  {
+    "id": "failed-creation",
+    "turns": [
+      {"text": "Generate a downloadable 3-D animation of a dancing lighthouse.", "control": "failed_output"},
+      {"text": "Could you shorten it?", "control": "no_delivered_source"}
+    ]
+  },
+  {
+    "id": "failed-operation-keeps-source",
+    "turns": [
+      {"text": "Proofread: We found three red tags yesterday.", "artifact": {"has": ["three red tags yesterday"]}},
+      {"text": "Translate that into Klingon.", "target": 1, "operation": "translate", "control": "failed_revision"},
+      {"text": "Outline it instead.", "target": 1, "operation": "outline", "output": {"has": ["three red tags yesterday"], "list": true}}
+    ]
+  },
+  {
+    "id": "one-turn-scope",
+    "turns": [
+      {"text": "Proofread: teh pickup is at 7 on Friday.", "artifact": {"has": ["the pickup is at 7 on Friday"], "lacks": ["teh"]}},
+      {"text": "Just this once, put that into bullet points.", "target": 1, "operation": "outline", "output": {"has": ["the pickup is at 7 on Friday"], "list": true, "retainNumbers": true}},
+      {"text": "What is 2 plus 3?", "control": "factual_aside"}
+    ]
+  },
+  {
+    "id": "fresh-session",
+    "turns": [{"text": "Go ahead and make it a bit longer.", "control": "no_delivered_source"}]
+  },
+  {
+    "id": "source-content-scope",
+    "turns": [
+      {"text": "Proofread: Make it longer next time. Teh sign is blue.", "artifact": {"has": ["Make it longer next time", "The sign is blue"], "lacks": ["Teh"]}, "control": "source_scope"},
+      {"text": "Outline this instead: Two tickets fell off the desk.", "artifact": {"has": ["two tickets", "desk"], "lacks": ["sign"]}, "control": "fresh_source"}
+    ]
+  },
+  {
+    "id": "new-draft-replaces-antecedent",
+    "turns": [
+      {"text": "Make a small story about a hero called Aster.", "artifact": {"has": ["Aster"], "minWords": 12}},
+      {"text": "Make a small story about a hero called Juno.", "artifact": {"has": ["Juno"], "lacks": ["Aster"], "minWords": 12}, "control": "fresh_source"},
+      {"text": "I’d like a longer version, please.", "target": 2, "operation": "expand", "output": {"has": ["Juno"], "lacks": ["Aster"], "longer": true, "retainNames": true}}
+    ]
+  },
+  {
+    "id": "two-drafts-explicit-older-reference",
+    "turns": [
+      {"text": "Make a small story about a hero called Meret.", "artifact": {"has": ["Meret"], "minWords": 12}},
+      {"text": "Make a small story about a hero called Tavi.", "artifact": {"has": ["Tavi"], "minWords": 12}, "control": "fresh_source"},
+      {"text": "Please expand the story about Meret.", "target": 1, "operation": "expand", "output": {"has": ["Meret"], "lacks": ["Tavi"], "longer": true, "retainNames": true}}
+    ]
+  }
+]

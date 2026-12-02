@@ -10,6 +10,7 @@ const descriptions = {
   tool_execution: 'Execute ready tools and publish typed results',
   result_to_reply: 'Join the requested results and select a controlled-language template',
   realization: 'Render the final reply',
+  session_export: 'Keep the delivered text and its evidence for the next turn',
 };
 
 function referringEvidence(circuit) {
@@ -22,6 +23,12 @@ function referringEvidence(circuit) {
     for (const slot of ['antecedent_span', 'focus']) {
       for (const id of attrValues(candidate, slot)) ids.add(id);
     }
+  }
+  for (const target of circuit.byType('sem.artifact_target')) {
+    for (const span of attrValues(target, 'span')) ids.add(span);
+  }
+  for (const candidate of circuit.byType('sem.artifact_candidate')) {
+    for (const artifact of attrValues(candidate, 'artifact')) ids.add(artifact);
   }
   const wires = [...ids].map(id => circuit.get(id)).filter(Boolean);
   return wires.length ? '\nSource and discourse evidence\n' + formatSop(wires) : '';

@@ -1,4 +1,5 @@
 import { semanticReferenceCases } from './semantic-reference-cases.mjs';
+import { artifactRevisionCases } from './artifact-revision-cases.mjs';
 import { claimPipelineCases } from './claim-pipeline-cases.mjs';
 import { claimCases } from './claim-cases.mjs';
 import { fieldCompareCases } from './field-compare-cases.mjs';
@@ -851,4 +852,4 @@ family(shorthand.realize, 'criterion-graph-outcome', (profile) => {
   };
 }, graphProfiles);
 
-export const cases = [...examples, ...computationCases, ...transferCases, ...artifactCases, ...propertyCases, ...nominalReferenceCases, ...descriptionCases, ...labelCases, ...focusCases, ...extractCases, ...stateSpaceCases, ...storyRealizationCases, ...graphPathCases, ...fictionGroundingCases, ...unplannedBoundCases, ...outputBoundCases, ...boundedDescriptionCases, ...sourceExcerptCases, ...spanEditCases, ...editSourceCases, ...editPipelineCases, ...fieldCompareCases, ...claimCases, ...claimPipelineCases, ...semanticReferenceCases];
+export const cases = [...examples, ...computationCases, ...transferCases, ...artifactCases, ...propertyCases, ...nominalReferenceCases, ...descriptionCases, ...labelCases, ...focusCases, ...extractCases, ...stateSpaceCases, ...storyRealizationCases, ...graphPathCases, ...fictionGroundingCases, ...unplannedBoundCases, ...outputBoundCases, ...boundedDescriptionCases, ...sourceExcerptCases, ...spanEditCases, ...editSourceCases, ...editPipelineCases, ...fieldCompareCases, ...claimCases, ...claimPipelineCases, ...semanticReferenceCases, ...artifactRevisionCases];

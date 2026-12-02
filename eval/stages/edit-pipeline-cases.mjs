@@ -38,4 +38,11 @@ export const editPipelineCases = [
   fixture('result_to_reply', 'explicit-ambiguity-has-no-success-message',
     wires(seeded, '@result tool.edit_result plan=$step passage=$passage status=ambiguous'),
     '@render cnl.render input=$result input=$edit.ambiguous'),
+  fixture('session_export', 'literal-edit-retains-exact-public-text',
+    wires(seeded, '@turn.context turn.context number=2',
+      '@span tool.edit_span passage=$passage rule=$lexeme start=0 end=3 original="one" replacement="two"',
+      '@result tool.edit_result plan=$step passage=$passage status=changed span=$span text="two example."',
+      '@template cnl.template scope=edit status=edit_changed pattern="{text}"',
+      '@reply chat.reply source=$result template=$template result=edit_changed text="two example."'),
+    '@artifact session.artifact kind=edited_text text="two example." turn=2 reply_id="reply" evidence_id="result"'),
 ];

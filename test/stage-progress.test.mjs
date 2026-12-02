@@ -58,6 +58,15 @@ test('old reports retain their recorded stage evidence without a synthetic advis
     { 'stages/unobserved': 1 });
 });
 
+test('a delivered reply reaches structural completion when the session has no artifact to carry', () => {
+  const order = ['realization', 'session_export'];
+  const stages = order.map((name, index) => ({ name, status: 'quiescent', outputCount: 1 - index }));
+  const report = stageProgress([{ transcript: [{ stages }] }], order);
+  assert.equal(report.all.complete, 1);
+  assert.deepEqual(report.all.firstStop, {});
+  assert.equal(report.all.advisory.session_export.empty, 1);
+});
+
 test('rescoring and comparison preserve distinct recorded orders', () => {
   const beforeOrder = ['syntax_to_plan', 'realization'];
   const afterOrder = ['syntax_to_semantics', ...beforeOrder];

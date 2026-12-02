@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
+import { stageProgress } from '../../external/stage-progress.mjs';
 import { digest, readPool, sampleCases } from '../../external/sample.mjs';
 import { recordingSyntaxReader, replaySyntaxReader, loadSyntaxSnapshot } from '../../external/syntax-snapshot.mjs';
 import { createNluReader } from '../../../src/nlu/reader.mjs';
@@ -14,8 +15,8 @@ const { values } = parseArgs({ options: {
 } });
 const seed = 'contextual-artifact-revision-01';
 const snapshot = resolve(root, '.cache/artifact-revision/natural.syntax.json');
-const shorten = /\b(?:shorten|condense|summari[sz]e|abridge)\s+(?:it|this|that|the (?:above|previous|last)\b)|\b(?:make|keep)\s+(?:it|this|that)\s+(?:(?:a (?:little|bit)|much|even)\s+)?(?:shorter|more concise|briefer)\b/iu;
-const expand = /\b(?:expand|extend|lengthen|elaborate on)\s+(?:it|this|that|the (?:above|previous|last)\b)|\bmake\s+(?:it|this|that)\s+(?:(?:a (?:little|bit)|much|even)\s+)?(?:longer|larger|more detailed)\b/iu;
+const shorten = /\b(?:shorten|condense|summari[sz]e|abridge)\s+(?:it|this|that|the (?:above|previous|last))\b|\b(?:make|keep)\s+(?:it|this|that)\s+(?:(?:a (?:little|bit)|much|even)\s+)?(?:shorter|more concise|briefer)\b/iu;
+const expand = /\b(?:expand|extend|lengthen|elaborate on)\s+(?:it|this|that|the (?:above|previous|last))\b|\bmake\s+(?:it|this|that)\s+(?:(?:a (?:little|bit)|much|even)\s+)?(?:longer|larger|more detailed)\b/iu;
 const { cases, manifestDigest } = readPool('wildchat-1m');
 const excludedSeeds = ['general-transfer-01', 'conversation-transfer-02'];
 const excluded = new Set(excludedSeeds.flatMap(s => sampleCases(cases, 1, s).map(row => row.id)));
@@ -110,13 +111,18 @@ if (values.select) {
           current = await session.turn(text);
         }
       }
-      const result = directions[row.direction] ??= { turns: 0, priorReplyStatus: {}, exportedPriorReplies: 0,
+      const result = directions[row.direction] ??= { turns: 0, priorReplyStatus: {}, priorReaderStatus: {}, priorFirstStop: {}, exportedPriorReplies: 0,
         carriedMatchingArtifacts: 0, selectedCarriedArtifacts: 0, verifiedStrictlyShorterExtracts: 0, alignedDeicticOccurrences: 0, finalReplyStatus: {} };
       result.turns++;
       for (const [bucket, turn] of [[result.priorReplyStatus, earlier], [result.finalReplyStatus, current]]) {
         const status = turn.meta.status;
         bucket[status] = (bucket[status] ?? 0) + 1;
       }
+      const readerStatus = earlier.meta.nluStatus;
+      result.priorReaderStatus[readerStatus] = (result.priorReaderStatus[readerStatus] ?? 0) + 1;
+      const progress = stageProgress([{ transcript: [{ stages: earlier.stages }] }], earlier.stages.map(stage => stage.name));
+      const boundary = Object.keys(progress.all.firstStop)[0] ?? 'completed';
+      result.priorFirstStop[boundary] = (result.priorFirstStop[boundary] ?? 0) + 1;
       const previousNumber = Number(attrFirst(earlier.circuit.byType('turn.context')[0], 'number'));
       const delivered = earlier.circuit.byType('session.artifact').filter(w => Number(attrFirst(w, 'turn')) === previousNumber
         && attrFirst(w, 'text') === earlier.reply);

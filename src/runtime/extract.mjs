@@ -4,6 +4,8 @@ import { splitSentencesClean } from '../nlu/reader.mjs';
 
 const words = new Intl.Segmenter('en', { granularity: 'word' });
 const firstType = (wires, type) => wires.find((wire) => wire.type === type);
+const boundPassage = (wires, source) => wires.find(({ id, type }) =>
+  id === source && (type === 'turn.passage' || type === 'session.artifact'));
 const int = (wire, slot) => Number(attrFirst(wire, slot));
 const normalize = (value) => value.normalize('NFKC').toLowerCase().replace(/\s+/gu, ' ').trim();
 
@@ -51,13 +53,14 @@ function segment(text, limit, method) {
 export function segmentExtract(inputs, node) {
   const step = firstType(inputs, 'plan.extract_step');
   const method = firstType(inputs, 'plan.extract_method');
-  const passage = firstType(inputs, 'turn.passage');
+  const passage = boundPassage(inputs, attrFirst(step, 'passage'));
   const circuit = new Circuit();
   const { status, spans = [] } = segment(attrFirst(passage, 'text'), int(step, 'limit'), methodBounds(method));
   const sentences = spans.map((span, index) => circuit.makeWire(node.id + '.sentence.' + (index + 1),
     'tool.source_sentence', { ...span, passage: passage.id }, { text: 'string', passage: 'ref' }));
   const select = circuit.makeWire(node.id + '.select', 'tool.select_extract', {
-    input: [step.id, method.id, passage.id, ...sentences.map(({ id }) => id)], invocation: node.id, status,
+    input: [step.id, method.id, ...(passage ? [passage.id] : []), ...sentences.map(({ id }) => id)],
+    invocation: node.id, status,
   }, { input: 'ref', invocation: 'ref' });
   return { add: [...sentences, select] };
 }
@@ -107,12 +110,14 @@ function rank(sentences, method, bounds) {
 export function selectExtract(inputs, node) {
   const step = firstType(inputs, 'plan.extract_step');
   const method = firstType(inputs, 'plan.extract_method');
-  const passage = firstType(inputs, 'turn.passage');
+  const passageId = attrFirst(step, 'passage');
+  const passage = boundPassage(inputs, passageId);
   const sentences = inputs.filter(({ type }) => type === 'tool.source_sentence');
   const circuit = new Circuit();
   const limit = int(step, 'limit');
   const mode = attrFirst(step, 'mode');
-  let status = attrFirst(node, 'status');
+  const strictReduction = attrFirst(step, 'strict_reduction');
+  let status = passage ? attrFirst(node, 'status') : 'extract_invalid';
   let scores = [];
   let selected = [];
   if (status === 'ready') {
@@ -133,16 +138,20 @@ export function selectExtract(inputs, node) {
       if (mode === 'exact' && selected.length < limit) {
         status = 'extract_short';
         selected = [];
+      } else if (strictReduction === 'true' && selected.length >= sentences.length) {
+        status = 'extract_not_shorter';
+        selected = [];
       } else {
         status = 'extract_found';
       }
     }
   }
   const selection = circuit.makeWire(node.id + '.selection', 'tool.extract_selection', {
-    invocation: node.id, passage: passage.id, mode, limit, status, span: selected, score: scores.map(({ id }) => id),
+    invocation: node.id, passage: passageId, mode, limit, status, strict_reduction: strictReduction,
+    span: selected, score: scores.map(({ id }) => id),
   }, { invocation: 'ref', passage: 'ref', span: 'ref', score: 'ref' });
   const join = circuit.makeWire(node.id + '.join', 'tool.join_extract', {
-    input: [selection.id, method.id, passage.id, ...selected],
+    input: [selection.id, method.id, ...(passage ? [passage.id] : []), ...selected],
   }, { input: 'ref' });
   return { add: [...scores, selection, join] };
 }
@@ -150,22 +159,27 @@ export function selectExtract(inputs, node) {
 export function joinExtract(inputs, node) {
   const selection = firstType(inputs, 'tool.extract_selection');
   const method = firstType(inputs, 'plan.extract_method');
-  const passage = firstType(inputs, 'turn.passage');
+  const passage = boundPassage(inputs, attrFirst(selection, 'passage'));
   const sentences = inputs.filter(({ type }) => type === 'tool.source_sentence');
   const separator = attrFirst(method, 'separator');
-  let status = attrFirst(selection, 'status');
+  let status = passage ? attrFirst(selection, 'status') : 'extract_invalid';
   let value;
   if (status === 'extract_found') {
     const selected = attrValues(selection, 'span');
     const limit = int(selection, 'limit');
     const validBudget = Number.isSafeInteger(limit) && sentences.length <= limit
       && (attrFirst(selection, 'mode') === 'max' || sentences.length === limit);
-    const validOrder = attrFirst(selection, 'passage') === passage.id && sentences.length === selected.length && sentences.length > 0
+    const validOrder = sentences.length === selected.length && sentences.length > 0
       && selected.every((id, index) => id === sentences[index].id);
     if (!validBudget || !validOrder || !coherentSpans(sentences, passage) || typeof separator !== 'string' || !separator.length || separator.trim()) {
       status = 'extract_invalid';
     } else {
-      value = sentences.map((sentence) => attrFirst(sentence, 'text')).join(separator);
+      const excerpt = sentences.map((sentence) => attrFirst(sentence, 'text')).join(separator);
+      if (attrFirst(selection, 'strict_reduction') === 'true' && excerpt.length >= attrFirst(passage, 'text').length) {
+        status = 'extract_not_shorter';
+      } else {
+        value = excerpt;
+      }
     }
   }
   return { add: [new Circuit().makeWire(node.id + '.result', 'tool.extract_result', {

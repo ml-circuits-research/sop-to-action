@@ -115,6 +115,14 @@ example('tool_execution', 'extract-source-losslessness', 'quotation-and-physical
     selection('extract_found', 'exact', 3, ['qscore', 'cscore', 'iscore'], ['quote', 'checked', 'item']),
     result('extract_found', [quoted, checked, '- Root inspection'].join(' '))));
 
+// A strict reduction is a plan constraint even for a user-supplied passage.
+const single = 'The nest stayed dry.';
+example('tool_execution', 'extract-source-losslessness', 'strict-reduction-rejects-unchanged-source',
+  runtime(single, 'max', 1).replace('plan.extract_step goal=', 'plan.extract_step strict_reduction=true goal='),
+  wire(span('one', single, 0), score('first', 'one', 4),
+    selection('extract_not_shorter', 'max', 1, ['first']) + ' strict_reduction=true', result('extract_not_shorter')),
+  { absent: { result: ['value'] } });
+
 const selector = '@call.select tool.select_extract invocation=$call status=extract_limit input=$step input=$method.extract input=$passage';
 example('result_to_reply', 'extract-rendering', 'oversized-budget-refusal-template',
   wire(runtime(passage, 'exact', 9), selector, selection('extract_limit', 'exact', 9), result('extract_limit')),

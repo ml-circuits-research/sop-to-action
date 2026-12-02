@@ -22,6 +22,7 @@ const layerScope = {
   tool_execution: 'Exercises local operations with controlled records, edges, literals, or strings. Binding firings measure use of a native primitive. They do not enumerate its internal branches or establish open-world data coverage.',
   result_to_reply: 'Selects reply shapes, comparisons, and typed statuses from result wires. Fixtures cover declared joins and fallback cases. General claim synthesis and coverage of all combinations of partial evidence need separate evaluation.',
   realization: 'Renders controlled templates from typed data. These fixtures measure exact surface output for their bindings. Free-form composition, multilingual quality, and usability need separate evaluation.',
+  session_export: 'Exports the public text and producing evidence of eligible artifacts for the next turn. An empty export is valid when the reply provides no eligible artifact.',
 };
 
 const failureStatuses = new Set([

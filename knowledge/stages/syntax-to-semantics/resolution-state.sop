@@ -23,10 +23,12 @@
   when="sem.mention id=?mention form=?form"
   when="sem.reference_form id=?form resolution=description_focus"
   unless="sem.reference_candidate mention=?mention"
+  unless="sem.artifact_target mention=?mention"
   emit="sem.resolution_state ref.mention=?mention status=no_candidate"
 
 @sem.state_unassessed graph.rule stage=8
   when="sem.mention id=?mention form=?form"
   when="sem.reference_form id=?form resolution=unresolved"
   unless="sem.reference_candidate mention=?mention"
+  unless="sem.artifact_target mention=?mention"
   emit="sem.resolution_state ref.mention=?mention status=unassessed"

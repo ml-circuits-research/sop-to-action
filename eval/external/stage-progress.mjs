@@ -2,7 +2,7 @@ import { loadWireStages } from '../../src/core/wire-stages.mjs';
 
 export const installedStageOrder = [...loadWireStages(new URL('../../knowledge/stages/program.sop', import.meta.url)).keys()];
 
-const advisory = 'syntax_to_semantics';
+const advisory = new Set(['syntax_to_semantics', 'session_export']);
 
 export function recordedStageOrder(run) {
   if (Array.isArray(run.stageOrder) && run.stageOrder.length) return run.stageOrder;
@@ -16,15 +16,17 @@ export function recordedStageOrder(run) {
 }
 
 function bucket(stageOrder) {
+  const observedAdvisories = stageOrder.filter(name => advisory.has(name));
   return {
     turns: 0, through: Object.fromEntries(stageOrder.map(name => [name, 0])), firstStop: {}, complete: 0,
-    ...(stageOrder.includes(advisory) && { advisory: { [advisory]: { nonempty: 0, empty: 0, unobserved: 0, interrupted: {} } } }),
+    ...(observedAdvisories.length && { advisory: Object.fromEntries(observedAdvisories.map(name => [
+      name, { nonempty: 0, empty: 0, unobserved: 0, interrupted: {} },
+    ])) }),
   };
 }
 
-function observeAdvisory(bucket, stage) {
-  const counts = bucket.advisory?.[advisory];
-  if (!counts) return;
+function observeAdvisory(bucket, name, stage) {
+  const counts = bucket.advisory[name];
   if (stage === 'empty' || stage === 'nonempty' || stage === 'unobserved') counts[stage]++;
   else counts.interrupted[stage] = (counts.interrupted[stage] ?? 0) + 1;
 }
@@ -47,7 +49,7 @@ function observe(bucket, through, stop) {
 // progress even if the unsupported reply later renders successfully.
 export function stageProgress(results, stageOrder = installedStageOrder) {
   const all = bucket(stageOrder);
-  const advisoryIndex = stageOrder.indexOf(advisory);
+  const advisories = [...stageOrder.entries()].filter(([, name]) => advisory.has(name));
   const byCategory = new Map();
   for (const { category = 'unclassified', transcript } of results) {
     if (!byCategory.has(category)) byCategory.set(category, bucket(stageOrder));
@@ -55,15 +57,15 @@ export function stageProgress(results, stageOrder = installedStageOrder) {
       const through = [];
       let stop = stageOrder.length ? undefined : 'stages/unobserved';
       const categoryBucket = byCategory.get(category);
-      if (advisoryIndex >= 0) {
-        const observation = boundary(turn.stages?.[advisoryIndex], advisory);
-        observeAdvisory(all, observation);
-        observeAdvisory(categoryBucket, observation);
+      for (const [index, name] of advisories) {
+        const observation = boundary(turn.stages?.[index], name);
+        observeAdvisory(all, name, observation);
+        observeAdvisory(categoryBucket, name, observation);
       }
       for (const [index, name] of stageOrder.entries()) {
         const observation = boundary(turn.stages?.[index], name);
         if (observation === 'nonempty') through.push(name);
-        else if (!(name === advisory && observation === 'empty')) {
+        else if (!(advisory.has(name) && observation === 'empty')) {
           stop = name + '/' + observation;
           break;
         }

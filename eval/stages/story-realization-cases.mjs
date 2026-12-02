@@ -42,14 +42,16 @@ const fragments = wires(
   '@wording.one cnl.fragment_template event=locate_cub pattern="{actor} found {entity}."',
   '@wording.two cnl.fragment_template event=guide_cub_out pattern="{actor} led {entity} out."',
 );
-example('realization', 'ordered-fragments-share-parent-and-keep-role', wires(
+const storyInputs = wires(
   frame(' role="a hero"'), fragments,
   '@outer cnl.template scope=story_role status=state_found pattern="{actor} was {role}. {content}"',
   '@compose cnl.compose group=$result template=$outer part=$part.one part=$part.two separator=" "'
     + ' field.actor="Mira" field.role="a hero" input=$result input=$outer input=$part.one input=$part.two'
     + ' input=$fragment.two input=$fragment.one input=$wording.two input=$wording.one',
-), '@reply chat.reply source=$result template=$outer result=state_found '
-  + 'text="Mira was a hero. Mira found the fox cub. Mira led the fox cub out."');
+);
+const storyText = 'Mira was a hero. Mira found the fox cub. Mira led the fox cub out.';
+const storyReply = '@reply chat.reply source=$result template=$outer result=state_found text="' + storyText + '"';
+example('realization', 'ordered-fragments-share-parent-and-keep-role', storyInputs, storyReply);
 
 const exact = (count, id = 'bound') =>
   '@' + id + ' plan.output_bound goal=$goal source=$noun unit=sentence min=' + count + ' max=' + count;
@@ -73,7 +75,14 @@ const style = wires(
 );
 example('realization', 'bound-preserves-ordered-contents', wires(frame(), exact(2), fragments, style),
   '@reply chat.reply source=$result template=$success result=state_found text="Mira found the fox cub. Mira led the fox cub out."');
-example('realization', 'no-padding-for-unattainable-minimum', wires(frame(), exact(3), fragments, style),
-  '@reply chat.reply source=$result template=$failed result=count_infeasible text="The number of sentences cannot be met."');
+const refusalInputs = wires(frame(), exact(3), fragments, style);
+const refusalReply = '@reply chat.reply source=$result template=$failed result=count_infeasible text="The number of sentences cannot be met."';
+example('realization', 'no-padding-for-unattainable-minimum', refusalInputs, refusalReply);
+
+example('session_export', 'delivered-story-retains-public-text-and-evidence',
+  wires(storyInputs, storyReply, '@turn turn.context number=3'),
+  '@artifact session.artifact kind=story text="' + storyText + '" turn=3 reply_id="reply" evidence_id="result"');
+example('session_export', 'count-refusal-is-not-a-delivered-story',
+  wires(refusalInputs, refusalReply, '@turn turn.context number=3'), '');
 
 export { storyRealizationCases };

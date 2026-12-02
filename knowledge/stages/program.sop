@@ -2,6 +2,10 @@
   name=syntax_to_semantics entry=exec.graph interface=graph_rewrite root=true
   input_schema=syntax output_schema=semantics
   rule_world=syntax-to-semantics/reference.sop rule_world=syntax-to-semantics/resolution-state.sop
+  rule_world=syntax-to-semantics/artifact-reference.sop input_type=session.artifact
+  context_world=preferences/defaults/artifact-revision-forms.sop input_type=sem.artifact_revision_form
+  internal_type=sem.artifact_request output_type=sem.artifact_target
+  output_type=sem.artifact_candidate output_type=sem.artifact_reference
   preference_world=defaults/syntax-to-semantics.sop context_world=preferences/defaults/semantic-reference.sop
   input_type=syntax.nominal input_type=syntax.clause input_type=syntax.relation input_type=syntax.coordination
   input_type=turn.input input_type=turn.context input_type=turn.passage input_type=turn.lexical_span input_type=session.focus input_type=graph.value_class input_type=sem.reference_form
@@ -13,6 +17,10 @@
   rule_world=syntax-to-plan/rules.sop rule_world=syntax-to-plan/property.sop
   rule_world=syntax-to-plan/nominal-reference.sop context_world=preferences/defaults/nominal-reference.sop
   rule_world=syntax-to-plan/semantic-reference.sop
+  rule_world=syntax-to-plan/artifact-revision.sop
+  context_world=preferences/defaults/artifact-revision-policy.sop input_type=plan.artifact_revision_policy
+  input_type=sem.artifact_request input_type=sem.artifact_target input_type=sem.artifact_candidate input_type=sem.artifact_reference
+  internal_type=plan.artifact_revision_limit output_type=plan.artifact_revision_outcome
   input_type=sem.mention input_type=sem.reference_candidate input_type=sem.reference
   internal_type=ground.context_needed
   rule_world=syntax-to-plan/request-ports.sop context_world=preferences/defaults/request-ports.sop
@@ -155,6 +163,8 @@
   carry_type=session.focus output_type=session.focus
   output_type=cnl.property_statement output_type=cnl.comparison output_type=cnl.render
   rule_world=result-to-reply/extract.sop context_world=cnl/extract.sop input_type=tool.extract_result
+  rule_world=result-to-reply/artifact-revision.sop context_world=cnl/artifact-revision.sop
+  input_type=tool.extract_selection input_type=session.artifact input_type=turn.passage input_type=plan.artifact_revision_outcome
 
   rule_world=result-to-reply/story.sop context_world=cnl/story.sop
   input_type=tool.state_result input_type=plan.actor_binding input_type=plan.state_step input_type=state.action input_type=state.problem input_type=cnl.fragment_template
@@ -190,3 +200,15 @@
   binding_world=realization/bounded-composition.sop input_type=cnl.bounded_compose
 
   input_type=cnl.claim_assessment
+
+@session-export wire.stage
+  name=session_export entry=exec.graph interface=graph_rewrite after=realization
+  input_schema=reply output_schema=session
+  rule_world=session-export/artifact.sop preference_world=defaults/session-export.sop
+  input_type=turn.context input_type=chat.reply input_type=cnl.template input_type=session.artifact
+  input_type=tool.state_result input_type=plan.actor_binding input_type=plan.artifact_goal
+  input_type=cnl.excerpt_result input_type=plan.output_bound
+  input_type=tool.result input_type=plan.step input_type=kb.record
+  input_type=tool.extract_result input_type=tool.extract_selection
+  input_type=tool.edit_result input_type=plan.edit_step
+  output_type=session.artifact carry_type=session.artifact

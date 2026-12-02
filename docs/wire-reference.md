@@ -6,7 +6,7 @@ Cardinality is per wire. `1` means required once, `0–1` optional once, `1+` re
 
 ## Reader input and upstream syntax
 
-The reader adapter applies local normalization settings before selecting a syntax candidate from the sibling `soplang-nlu` reader. The reader emits the four upstream wire types below. They describe grammar within one message. The planner supplies grounding and meaning. The upstream schema admits all four types and several clause forms. Each lookup frame declares its accepted clause forms and attachments. Simple copular descriptions admit no relation, while explicit property questions and about-topic descriptions bind a specific relation. A valid reader circuit can therefore yield an unsupported reply. Original text stays in `turn.input`; reader metadata and captured syntax help locate the boundary where interpretation changed. [Reader adapter](https://github.com/ml-circuits-research/sop-to-action/blob/main/src/nlu/reader.mjs) · [Upstream syntax schema](https://github.com/ml-circuits-research/soplang-nlu/blob/main/schemas/syntax/schema.sop)
+The reader adapter applies local normalization settings before selecting a syntax candidate from the sibling `soplang-nlu` reader. The reader emits the four upstream wire types below. They describe grammar within one message. The semantic interpreter links supported references to contextual evidence, and the planner grounds requested operations. The upstream schema admits all four types and several clause forms. Each lookup frame declares its accepted clause forms and attachments. Simple copular descriptions admit no relation, while explicit property questions and about-topic descriptions bind a specific relation. A valid reader circuit can therefore yield an unsupported reply. Original text stays in `turn.input`; reader metadata and captured syntax help locate the boundary where interpretation changed. [Reader adapter](https://github.com/ml-circuits-research/sop-to-action/blob/main/src/nlu/reader.mjs) · [Upstream syntax schema](https://github.com/ml-circuits-research/soplang-nlu/blob/main/schemas/syntax/schema.sop)
 
 The adapter takes the first nonempty candidate that passes its reader-result filter. The production runtime checks the selected circuit against the syntax schema before the planning stages. A live BrainVSS read of “What is Saturn?” produced a copular clause with `Saturn` as its grammatical subject and `What` as its complement. The grounding world handles the question word in either role. For “Summarize this passage:” followed by a supplied passage, the adapter sends only the directive to the reader. The extraction rules then join its syntax to the verified passage.
 
@@ -39,6 +39,18 @@ Declares how the reader separates an opted-in directive from a supplied passage.
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
 | `number` | 1 | integer ≥1 | Position of the current turn in this session. Successful delivery commits the number. |
+
+### `session.artifact`
+
+The session export rules join the public reply to its producer in the completed turn. The circuit for the following turn receives a copy with a turn-qualified address. The pair of producing turn and local address identifies evidence in the original trace.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `kind` | 1 | enum | Story, description, summary or edited text. |
+| `text` | 1 | string | Exact reply delivered to the user. |
+| `turn` | 1 | positive integer | Producing turn number in this session. |
+| `reply_id` | 1 | string | Address of the producing public reply. |
+| `evidence_id` | 1 | string | Address of the result that supports that reply. |
 
 ### `session.focus`
 
@@ -584,12 +596,34 @@ Grounding joins an explicit summary directive to an admitted passage. Refinement
 | `word` | 1 | string | Recognized number word. |
 | `value` | 1 | integer 1–99 | Count represented by the word. |
 
+### `plan.artifact_revision_policy`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `default_limit` | 1 | integer 1–99 | Default target sentence budget for a shortening request. |
+
+### `plan.artifact_revision_limit`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `reference` | 1 | `sem.artifact_reference` | Selected artifact the limit applies to. |
+| `token` | 1 | string | Source count awaiting interpretation. |
+
+### `plan.artifact_revision_outcome`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `target` | 1 | `sem.artifact_target` | Revision target that could not be executed. |
+| `status` | 1 | enum | Missing or ambiguous artifact, unsupported expansion or unsupported constraint. |
+
 ### `plan.extract_goal`
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
 | `source` | 1 | ref to `syntax.clause` | Grammatical evidence for the request. |
-| `passage` | 1 | ref to `turn.passage` | Source to summarize. |
+| `passage` | 1 | ref to `turn.passage` or `session.artifact` | Text on which the extraction operates. |
+| `reference` | 0–1 | `sem.artifact_reference` | Prior delivery selected for a revision request. |
+| `strict_reduction` | 0–1 | boolean | Require a proper subset of source sentences and a shorter public text. |
 | `mode` | 1 | `max`, `exact` | Whether the count is a maximum or an exact requirement. |
 | `limit` | 0–1 | integer 1–99 | Explicit sentence count. An omitted maximum uses the selected method's default. |
 
@@ -614,8 +648,9 @@ Declares extraction bounds, ranking preferences, and the sentence separator. The
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
 | `goal` | 1 | ref to `plan.extract_goal` | Grounded extraction request. |
-| `passage` | 1 | ref to `turn.passage` | Passage bound to this step. |
+| `passage` | 1 | ref to `turn.passage` or `session.artifact` | Passage bound to this step. |
 | `method` | 1 | ref to `plan.extract_method` | Selected bounded extraction method. |
+| `strict_reduction` | 0–1 | boolean | Require a proper subset of source sentences and a shorter public text. |
 | `mode` | 1 | `max`, `exact` | Requested count semantics. |
 | `limit` | 1 | integer ≥1 | Explicit or default sentence count checked by the tool. |
 
@@ -682,6 +717,48 @@ Connects one referring expression to its attested occurrence in the user turn.
 | `form` | 1 | `sem.reference_form` | Reference-form declaration licensing this surface and role. |
 | `role` | 1 | `referent`, `possessor`, `deictic` | Use as a referent, possessor or demonstrative. |
 | `token` | 1 | `string` | Exact surface spelling of the referring form. |
+
+### `sem.artifact_revision_form`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `verb` | 1 | string | Verb governing the revision target. |
+| `modifier` | 0–1 | string | Comparative accompanying the verb, when required. |
+| `operation` | 1 | enum | Canonical direction of the requested revision. |
+
+### `sem.artifact_request`
+
+Identifies an operation on a previous textual delivery. Its object still needs a referent.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `source` | 1 | `syntax.clause` | Clause licensing the revision request. |
+| `object` | 1 | `syntax.nominal` | Grammatical target of the operation. |
+| `operation` | 1 | enum | Requested direction of change, shorten or expand. |
+
+### `sem.artifact_target`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `request` | 1 | `sem.artifact_request` | Request that needs an object. |
+| `span` | 1 | `turn.lexical_span` | Source words identifying the target. |
+| `mention` | 0–1 | `sem.mention` | Aligned pronoun supplying the target. |
+| `kind` | 0–1 | enum | Textual kind expressed by a nominal such as “story”. |
+
+### `sem.artifact_candidate`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `target` | 1 | `sem.artifact_target` | Source-bound target. |
+| `artifact` | 1 | `session.artifact` | Previously delivered text compatible with the request. |
+
+### `sem.artifact_reference`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `target` | 1 | `sem.artifact_target` | Source-bound target. |
+| `candidate` | 1 | `sem.artifact_candidate` | Candidate that justified the choice. |
+| `artifact` | 1 | `session.artifact` | Selected prior delivery, including its exact text. |
 
 ### `sem.reference_site`
 
@@ -1569,15 +1646,15 @@ Checks configured bounds and records verbatim sentence spans before scheduling s
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
-| `input` | 1+ | ref to `plan.extract_step`, `turn.passage`, or `plan.extract_method` | Step, passage, and method in that order. |
+| `input` | 1+ | ref to `plan.extract_step`, `turn.passage`, `session.artifact`, or `plan.extract_method` | Step, passage, and method in that order. |
 
 ### `tool.source_sentence`
 
-One verbatim source unit. These UTF-16 offsets are relative to `turn.passage.text`.
+One verbatim source unit. Its UTF-16 offsets refer to the exact text of the selected passage or session artifact.
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
-| `passage` | 1 | ref to `turn.passage` | Source holding the unit. |
+| `passage` | 1 | ref to `turn.passage` or `session.artifact` | Source holding the unit. |
 | `start` | 1 | integer ≥0 | Inclusive start of the span. |
 | `end` | 1 | integer ≥1 | Exclusive end of the span. |
 | `text` | 1 | string | Exact source text within the span. |
@@ -1586,7 +1663,7 @@ One verbatim source unit. These UTF-16 offsets are relative to `turn.passage.tex
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
-| `input` | 1+ | ref to `plan.extract_step`, `plan.extract_method`, `turn.passage`, or `tool.source_sentence` | Step, method, and passage, followed by any segmented source sentences in order. |
+| `input` | 1+ | ref to `plan.extract_step`, `plan.extract_method`, `turn.passage`, `session.artifact`, or `tool.source_sentence` | Step, method, and passage, followed by any segmented source sentences in order. |
 | `invocation` | 1 | ref to `tool.segment_extract` | Segmenter that supplied the input spans and status. |
 | `status` | 1 | `ready`, `extract_empty`, `extract_limit`, `extract_invalid` | Segmentation outcome. Selection ranks spans only when ready. |
 
@@ -1603,8 +1680,9 @@ One verbatim source unit. These UTF-16 offsets are relative to `turn.passage.tex
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
 | `invocation` | 1 | ref to `tool.select_extract` | Selection activation. |
-| `passage` | 1 | ref to `turn.passage` | Source owning the selected spans. |
-| `status` | 1 | `extract_found`, `extract_short`, `extract_empty`, `extract_limit`, `extract_invalid` | Selection outcome. `extract_short` indicates too few distinct candidates for the requested exact count. |
+| `passage` | 1 | ref to `turn.passage` or `session.artifact` | Source owning the selected spans. |
+| `status` | 1 | `extract_found`, `extract_short`, `extract_not_shorter`, `extract_empty`, `extract_limit`, `extract_invalid` | Selection outcome. `extract_short` indicates too few distinct candidates for the requested exact count. |
+| `strict_reduction` | 0–1 | boolean | Require a proper subset of source sentences and a shorter public text. |
 | `mode` | 1 | `max`, `exact` | Count semantics used for selection. |
 | `limit` | 1 | integer ≥1 | Sentence count or upper bound applied. |
 | `score` | 0+ | ref to `tool.extract_score` | Ranking and duplicate evidence for source candidates. |
@@ -1616,14 +1694,14 @@ Verifies the selected spans against the passage and joins their verbatim text.
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
-| `input` | 1+ | ref to `tool.extract_selection`, `plan.extract_method`, `turn.passage`, or `tool.source_sentence` | Selection, method, and passage, followed by any selected spans in source order. |
+| `input` | 1+ | ref to `tool.extract_selection`, `plan.extract_method`, `turn.passage`, `session.artifact`, or `tool.source_sentence` | Selection, method, and passage, followed by any selected spans in source order. |
 
 ### `tool.extract_result`
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
 | `selection` | 1 | ref to `tool.extract_selection` | Selection behind the result. |
-| `status` | 1 | `extract_found`, `extract_short`, `extract_empty`, `extract_limit`, `extract_invalid` | Final outcome after checking and joining the selected spans. |
+| `status` | 1 | `extract_found`, `extract_short`, `extract_not_shorter`, `extract_empty`, `extract_limit`, `extract_invalid` | Final outcome after checking and joining the selected spans. |
 | `value` | 0–1 | string | Joined verbatim sentences on success. |
 
 ### `cnl.result_wording`

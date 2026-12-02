@@ -48,7 +48,7 @@ async function run({ rome = romeEdge, italyLabel = 'Italy', reverse = false } = 
 const fields = (wire, keys) => keys.map((key) => attrFirst(wire, key));
 
 function inspect(turn, outcome) {
-  assert.deepEqual(turn.stages.map(({ status }) => status), Array(7).fill('quiescent'));
+  assert.deepEqual(turn.stages.map(({ status }) => status), Array(8).fill('quiescent'));
   const { circuit } = turn;
   function one(type) {
     const wires = circuit.byType(type);

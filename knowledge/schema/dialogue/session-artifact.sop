@@ -1,0 +1,6 @@
+@session.artifact core.type of=session.artifact closed=true
+@session.artifact.kind core.slot of=session.artifact key=kind enum=story enum=description enum=summary enum=edited_text required=true
+@session.artifact.text core.slot of=session.artifact key=text kind=string required=true
+@session.artifact.turn core.slot of=session.artifact key=turn kind=integer min=1 required=true
+@session.artifact.reply_id core.slot of=session.artifact key=reply_id kind=string required=true
+@session.artifact.evidence_id core.slot of=session.artifact key=evidence_id kind=string required=true

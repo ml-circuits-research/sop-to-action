@@ -54,6 +54,7 @@ function inspect(turn, leftLabel, rightLabel) {
   assert.deepEqual(turn.stages.map(({ name, status }) => [name, status]), [
     ['syntax_to_semantics', 'quiescent'], ['syntax_to_plan', 'quiescent'], ['plan_refinement', 'quiescent'], ['plan_to_tool', 'quiescent'],
     ['tool_execution', 'quiescent'], ['result_to_reply', 'quiescent'], ['realization', 'quiescent'],
+    ['session_export', 'quiescent'],
   ]);
   const {
     syntax_to_plan: goals, plan_refinement: plans, plan_to_tool: calls,

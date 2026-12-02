@@ -1,0 +1,11 @@
+@revision.extracted_reply graph.rule
+  when="tool.extract_result id=?result selection=?selection status=?status"
+  when="tool.extract_selection id=?selection passage=?passage strict_reduction=true"
+  when="session.artifact id=?passage"
+  when="cnl.template id=?template scope=artifact_revision status=?status"
+  emit="cnl.render ref.input=?result ref.input=?template"
+
+@revision.outcome_reply graph.rule
+  when="plan.artifact_revision_outcome id=?outcome status=?status"
+  when="cnl.template id=?template scope=artifact_revision status=?status"
+  emit="cnl.render ref.input=?outcome ref.input=?template"

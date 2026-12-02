@@ -16,3 +16,14 @@ Both replays use the same frozen BrainVSS syntax and portable SQLite pack. The f
 The counters check the public reply, carry address, producing turn, selected reference and exact ordered source slices of a strictly shorter delivery. A deictic occurrence measures only a word aligned to the input. Style, preservation of meaning and user satisfaction remain unscored. Use `--runtime PATH` to replay a different checkout with the same source and index.
 
 On baseline `07cad07` the previous answer in all 30 original prefixes was unsupported. The substituted story was delivered in all 30 cases. Neither replay selected or revised an artifact.
+
+| Context and direction | Follow-ups | Prior text carried exactly | Prior text selected | Verified shorter extract |
+| --- | ---: | ---: | ---: | ---: |
+| Original, shorten | 24 | 0 | 0 | 0 |
+| Original, expand | 6 | 0 | 0 | 0 |
+| Substituted story, shorten | 24 | 24 | 10 | 9 |
+| Substituted story, expand | 6 | 6 | 2 | 0 |
+
+On original prefixes, BrainVSS accepted a proposal on all 30 producer requests. Each produced zero planning outputs. Ten shortening requests and two expansion requests now report a missing artifact. In the controlled story replay, one selected shortening had an unsupported constraint. Both selected expansion requests reported the unavailable method.
+
+A one-time reading classified the original producer requests by primary purpose: 12 constrained writing requests, eight requests to transform existing text, seven requests for explanation or synthesis, two requests for technical guidance and one request for song lyrics. Three of the eight transformations supplied their text inline and five depended on earlier context. These categories guide work on the producer. They are judgments about demand, separate from the deterministic scores above.

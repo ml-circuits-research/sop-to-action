@@ -16,6 +16,8 @@
 
 @plan.extract_goal core.type of=plan.extract_goal closed=true
 @plan.extract_goal.source core.slot of=plan.extract_goal key=source kind=ref type=syntax.clause required=true
-@plan.extract_goal.passage core.slot of=plan.extract_goal key=passage kind=ref type=turn.passage required=true
+@plan.extract_goal.passage core.slot of=plan.extract_goal key=passage kind=ref type=turn.passage type=session.artifact required=true
+@plan.extract_goal.strict_reduction core.slot of=plan.extract_goal key=strict_reduction kind=boolean
 @plan.extract_goal.mode core.slot of=plan.extract_goal key=mode enum=max enum=exact required=true
 @plan.extract_goal.limit core.slot of=plan.extract_goal key=limit kind=integer min=1 max=99
+@plan.extract_goal.reference core.slot of=plan.extract_goal key=reference kind=ref type=sem.artifact_reference

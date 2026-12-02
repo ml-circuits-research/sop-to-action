@@ -1,0 +1,48 @@
+[
+  {
+    "id": "story-to-two-sentences",
+    "turns": [
+      {"text":"Make a small story about a hero called Elin.", "artifact":{"has":["Elin"],"minWords":12}},
+      {"text":"Shorten the story to two sentences.", "target":1,"operation":"extract","mode":"exact","limit":2,"output":{"sentenceCount":2,"orderedExtract":true,"shorter":true}}
+    ]
+  },
+  {
+    "id": "story-plain-shortening",
+    "turns": [
+      {"text":"Write a short story about a hero named Abena.", "artifact":{"has":["Abena"],"minWords":12}},
+      {"text":"Can you make it shorter?", "target":1,"operation":"extract","limit":1,"output":{"sentenceCount":1,"orderedExtract":true,"shorter":true}}
+    ]
+  },
+  {
+    "id": "story-after-unrelated-lookup",
+    "turns": [
+      {"text":"Make a small story about a hero called Ida.", "artifact":{"has":["Ida"],"minWords":12}},
+      {"text":"What is 17 plus 9?", "control":"factual_aside"},
+      {"text":"Give me a shorter version of the story.", "target":1,"operation":"extract","limit":1,"output":{"sentenceCount":1,"orderedExtract":true,"shorter":true}}
+    ]
+  },
+  {
+    "id": "description-extract",
+    "origin":"eval/fixtures/description-transfer/cases.json, geography-direct-description",
+    "turns": [
+      {"text":"Describe Lake Titicaca.", "artifact":{"has":["Titicaca"],"minWords":6}},
+      {"text":"Put the description in one sentence.", "target":1,"operation":"extract","mode":"exact","limit":1,"output":{"sentenceCount":1,"orderedExtract":true}}
+    ]
+  },
+  {
+    "id": "description-or-story-before-it",
+    "turns": [
+      {"text":"Make a small story about a hero called Emre.", "artifact":{"has":["Emre"],"minWords":12}},
+      {"text":"Describe the Moon.", "artifact":{"has":["Moon"],"minWords":6}, "control":"fresh_source"},
+      {"text":"Shorten the story.", "target":1,"operation":"extract","limit":1,"output":{"sentenceCount":1,"orderedExtract":true,"shorter":true}}
+    ]
+  },
+  {
+    "id": "failed-expansion-before-shortening",
+    "turns": [
+      {"text":"Make a small story about a hero called Marta.", "artifact":{"has":["Marta"],"minWords":12}},
+      {"text":"Make it longer, please.", "target":1,"operation":"expand","output":{"longer":true,"retainNames":true}},
+      {"text":"On second thought, shorten the story.", "target":1,"operation":"extract","limit":1,"output":{"sentenceCount":1,"orderedExtract":true,"shorter":true}}
+    ]
+  }
+]

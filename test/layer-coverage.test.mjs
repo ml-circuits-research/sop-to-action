@@ -20,6 +20,7 @@ const layer = (name) => report.layers.find(candidate => candidate.name === name)
 test('layer inventory lists production declarations even where fixtures supply no firing', () => {
   assert.deepEqual(report.layers.map(({ name }) => name), [
     'syntax_to_semantics', 'syntax_to_plan', 'plan_refinement', 'plan_to_tool', 'tool_execution', 'result_to_reply', 'realization',
+    'session_export',
   ]);
   for (const stage of report.layers) {
     assert.ok(stage.declarations.length > 0);

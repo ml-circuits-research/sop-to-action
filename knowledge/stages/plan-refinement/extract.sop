@@ -22,3 +22,8 @@
   when="plan.selection goal=?goal method=?method"
   when="plan.extract_method id=?method default_limit=?limit"
   emit="plan.extract_step ref.goal=?goal ref.passage=?passage ref.method=?method mode=?mode limit=?limit"
+
+@extract.reduction_constraint graph.rule stage=5
+  when="plan.extract_goal id=?goal strict_reduction=true"
+  when="plan.extract_step id=?step goal=?goal count.strict_reduction=0"
+  update="plan.extract_step at=?step strict_reduction=true"
