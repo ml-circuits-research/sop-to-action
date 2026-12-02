@@ -1,8 +1,6 @@
 # sop-to-action — Acasă
 
-Simbolic LLM peste fire **SOP Lang**: cunoaștere, reguli, preferințe și intenții —
-totul fișiere `.sop` validate de scheme închise; codul doar gluetează toolurile.
-Fără hardcodări, fără logică particulară per strategie; totul generic, refolosibil.
+Motorul implicit `wire` execută fire în ordine topologică. Regulile SOP leagă sintaxa de planuri și planurile de tooluri, iar rezultatele ajung în răspunsuri CNL. Ansamblul anterior poate fi selectat explicit pentru comparație. Documentele de referință în engleză descriu contractul și acoperirea măsurată. [Decizia de arhitectură](../../design/circuit-execution.md) · [Prima iterație](../../design/circuit-execution-iteration-1.md)
 
 ## Ce e aici
 

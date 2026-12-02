@@ -1,8 +1,6 @@
 # sop-to-action — Home
 
-A symbolic LLM over **SOP Lang** wires: knowledge, rules, preferences and intents —
-all of them `.sop` files validated by closed schemas; the code only glues the tools together.
-No hardcoded behaviour, no per-strategy special-casing; everything generic and reusable.
+Olivaw's default `wire` engine translates admitted syntax into requests, plans, typed tool invocations, CNL and session deltas. The legacy engines retain host-side policies that remain outside this execution model. The current decision, supported paths, measured coverage and remaining work are recorded in the [architecture plan](circuit-execution.md) and [first iteration report](circuit-execution-iteration-1.md).
 
 ## What is here
 
@@ -14,13 +12,9 @@ No hardcoded behaviour, no per-strategy special-casing; everything generic and r
 | **Quality** | Failure analysis on a real transcript (12 classes), naturalness generalization |
 | **Eval** | File-based cases, strict auto-checks, optional LLM judge |
 
-## The project rules, in short
+## Runtime and project boundaries
 
-1. **SOP Lang wires + closed schemas** — every wire type has a schema in `schemas/`; nothing enters the circuit without one.
-2. **Preferences = the RL substitute** — `knowledge/preferences/` global + session layer + request layer, with precedence `request > session > global > defaults`.
-3. **Per-strategy rules** live in `knowledge/rules/<strategy>/` — shared ones in `knowledge/rules/discourse|retrieval|intent|eval/`.
-4. **Knowledge at scale** in `knowledge/<domain>/` (`.sop` wires, files under 1000 lines), exported to `sop-knowledge-worlds` with honest headers (source/licence).
-5. **The code is only glue** — it translates generic wires into particular technologies; strategies have no separate tool schemas, they all use the shared `chat.reply` op.
+The formalizer supplies syntax. Source worlds supply attributable facts. Project-owned SOP programs bind roles, produce plans and choose tools. The default engine executes those invocations in dependency order. Its CNL replies can communicate missing knowledge, ambiguity and unsupported tasks. The historical strategies have separate implementation and evaluation coverage. [Decision](circuit-execution.md) · [Current coverage](circuit-execution-iteration-1.md)
 
 ## Where to run things
 

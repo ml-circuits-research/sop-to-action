@@ -1,6 +1,6 @@
 # Olivaw circuit execution and migration plan
 
-This is the architecture decision for the refactor. It governs the default conversational runtime, its interpreters and its evaluation. The initial comparison point is runtime commit `59fa968`, with published evaluation evidence at `3735521`. Existing ensemble scores describe that implementation. Record each verified change of runtime below or in a linked iteration report, with its code revision, tests and limitations.
+This is the architecture decision for the refactor. It governs the default conversational runtime, its interpreters and its evaluation. The initial comparison point is runtime commit `59fa968`, with published evaluation evidence at `3735521`. Existing ensemble scores describe that implementation. The [first iteration report](circuit-execution-iteration-1.md) records the published default engine and its transfer results. Record each verified change of runtime below or in a linked iteration report, with its code revision, tests and limitations.
 
 ## Execution contract
 

@@ -1,14 +1,18 @@
 # sop-to-action
 
-Olivaw is an English-language symbolic chat assistant named after R. Daneel Olivaw. It uses SOP Lang circuits to answer questions, transform supplied text and compose short passages from available knowledge. Its identity is [data](knowledge/preferences/identity.sop). In the CLI, the ensemble runs five reasoning strategies and selects a candidate. Library callers can also choose a single strategy.
+Olivaw is an English-language symbolic assistant named after R. Daneel Olivaw. Its default `wire` engine executes schema-directed SOP circuits. The first release handles a small set of supplied-text transformations, ordered pairs of transformations, and lookups in a pinned geography world. A reply can explicitly report an unsupported request, ambiguity, or missing knowledge. Broader historical capabilities remain available through the explicit `/legacy` comparison mode. [Verified capabilities and limits](docs/design/circuit-execution-iteration-1.md) · [Default engine eval](eval/wire/last-run.md)
 
 ## Follow one request
 
-1. The [reader](src/nlu/reader.mjs) takes the first candidate emitted by the sibling `soplang-nlu` checkout. It preserves the upstream `syntax.*` wires. The host also supplies sentence-level parses for multi-sentence inputs.
-2. Binding adds entities and lexical cues. The [intent patterns](knowledge/rules/intent/patterns.sop) produce `turn.intent` wires. For supported request kinds the [goal maps](knowledge/rules/plan/goal-maps.sop) and [templates](knowledge/rules/plan/templates.sop) emit a goal and ordered steps. The shared planner resolves required capability tags against [declared operations](knowledge/tools/ops.sop) before candidate strategies run. Some intents explicitly delegate planning to the strategy.
-3. Candidate strategies work on circuit forks. The request dispatcher runs the named tool, which publishes a finding. The reply layer realizes the selected answer. In the CLI, `/debug` starts with the last chat input as typed, then gives a route through the selected phases and the operations they invoked, followed by the recorded SOP wire changes. Use `/debug short` for only the route. A minus marks a removed declaration and a plus marks an added one. Slash commands such as strategy switches leave the recorded turn available. `/reset` and `/seed <n>` clear it. Phase colors are enabled on terminals and can be disabled with `--no-color` or `NO_COLOR=1`. Use `/debug full` for the recorded circuits on the selected path, `/debug list` to find a stage, `/debug <number>` for its complete SOP, `/debug all` for every ensemble member, and `/circuit` for the final circuit and schema check. [Planning design](docs/design/m8-plan-first.md) · [English search with sources](docs/design/search.md)
+1. Start with `npm run chat`. Try `What is Petra?` for an attributed fact or `Summarize this, then outline it: Nine swifts arrived. A storm passed. Two swifts stayed.` for a two-step transformation.
+2. Use `/debug short` to see the last submitted message, schema boundaries, applied rules and actual tool executions. Plain `/debug` adds the changes to the circuit. `/debug full` shows snapshots, and `/circuit` shows the final graph and schema check. `/reset` and `/seed <n>` clear the stored trace.
+3. The selected rule binds each invocation to its input artifact and output address. The scheduler runs ready wires and publishes checked patches in waves. The realizer emits `chat.reply`, then a separate SOP stage selects the next-turn state to persist. `/wire` selects this engine explicitly. `/legacy` selects the old ensemble for comparison. [Stage declarations](knowledge/rules/wire/stages.sop) · [Topological scheduler](src/core/wave-executor.mjs) · [CLI guide](demo-chat/README.md)
 
-## How chat preferences work
+## Preference coverage
+
+The wire engine demonstrates a supplied factual-answer format preference and explicit artifact carryover. The broader preference behavior described below belongs to the legacy comparison engine. [Remaining migration gates](docs/design/circuit-execution.md)
+
+### Legacy preference resolution
 
 “From now on, answer in one word” sets a session preference. “For this question, answer normally” takes precedence for a single response. A later standing instruction replaces the earlier value for that key. Other keys, such as permission to ask follow-up questions, retain their values. On a request to edit supplied text, the tool returns the edited document. Instructions inside that document belong to its content. The winning values and their sources appear in `constraint.resolved` wires, available through `/circuit`. [Preference layers](docs/wiki/preferences.html) · [Test conversation](eval/cases/chat-preference-in-edit/chat.md)
 

@@ -6,7 +6,9 @@ Keep an item here while its failure is reproducible or its acceptance test is mi
 
 The historical chat runtime can select policies in JavaScript and resolve artifact inputs from mutable session state. Track closure by execution path, causal replay and migration coverage in the [circuit execution decision](docs/design/circuit-execution.md). A known transcript passing its response checks closes only that behavioral regression.
 
-## Chat and reasoning
+The default engine now exposes its causal trace. On the published external WildChat sample it delivered one task result across 347 turns. Expand coverage by adding general schema translations and reusable capabilities, then verify transfer on a fresh seed. Report separately the outcome when a program executed successfully but left the requested edit unchanged. [Wire sample](eval/external/wire/wildchat-1m.last-run.md) · [First iteration](docs/design/circuit-execution-iteration-1.md)
+
+## Legacy chat and reasoning
 
 | Open issue | Evidence | Close when |
 |---|---|---|
