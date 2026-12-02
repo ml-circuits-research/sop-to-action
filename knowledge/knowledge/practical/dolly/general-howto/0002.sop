@@ -1,9 +1,9 @@
 # k.practical/shards/dolly/general-howto/0002: 395 k.practical.qa wires (topic, category, qtype, keywords, question, answer, …)
 # sources: databricks-dolly-15k/general_qa
-# license: Apache-2.0
+# license: CC-BY-SA-3.0
 # script: import-chat-knowledge (src/ingest/import-chat-knowledge.mjs)
-# named=model on every fact wire (LLM/dataset-written): none — values are imported verbatim from the sources above
-# Rows copied 1:1 from databricks-dolly-15k (Apache-2.0); these are dataset rows, no model was asked anything. Category general_qa.
+# named=model on every fact wire (LLM/dataset-written): none — dataset text adapted by script
+# Adapted from Databricks Dolly-15k by Databricks, Inc. (https://huggingface.co/datasets/databricks/databricks-dolly-15k), CC-BY-SA-3.0 (https://creativecommons.org/licenses/by-sa/3.0/); rows selected, text normalized, some responses split or shortened. Category general_qa.
 # Questions whose sha256 hash bucket is 0 are held out (never written here): they stay on disk only, reserved as the unseen eval split.
 
 @k.prac.dolly_gh_901 k.practical.qa topic="What would you consider when preparing a Dj set" category=general_qa qtype=what keywords=consider keywords=preparing keywords=prepar keywords=set question="What would you consider when preparing a Dj set?" answer="There are many aspects to consider." detail="Initially having an understanding of the audience and setting, can help in thinking about energy levels (BPMs), and duration. It is also helpful to plan the direction of the DJ set, ramping from slow BPMs to high ones, perhaps peaking mid-set or just a different series of peaks along the way. Track selection is key. Having a pre-defined." core.source="databricks-dolly-15k/general_qa"

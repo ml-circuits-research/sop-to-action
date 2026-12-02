@@ -123,7 +123,7 @@ exemplu (primul shard care o are)
 wikidata+culture-alias, wikipedia+wikidata (37 de versiuni)
 -
 named=model pe fiecare wire de fapt (scris de LLM/dataset): niciunul — valorile sunt importate verbatim din sursele de mai sus
-<b>Proveniență onestă:</b> un shard spune `named=model on every fact wire (LLM/dataset-written): none` doar când rândurile au fost copiate verbatim dintr-un set de date — ceea ce este adevărat pentru shard-urile Dolly, TruthfulQA și natural-instructions. O linie de licență numește licența reală a sursei (CC-BY-SA-4.0 pentru rezumatele Wikipedia, Apache-2.0 pentru Dolly).
+<b>Proveniență:</b> scriptul de import selectează și formatează rândurile Dolly și TruthfulQA fără a folosi un model. Fiecare shard consemnează licența sursei. Dolly folosește CC-BY-SA-3.0, TruthfulQA folosește Apache-2.0, iar rezumatele Wikipedia folosesc CC-BY-SA-4.0.
 Fiecare fișier de shard
 fișier
 surse

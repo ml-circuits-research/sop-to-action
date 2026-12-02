@@ -2255,9 +2255,8 @@ function pageKnowledge(ctx) {
         const value = pick ? (label === 'named' ? pick.named : pick[label]) : null;
         return [c(label), value ? esc(value) : '<span class="muted">not present in any shard yet</span>'];
       })),
-    p('<b>Honest provenance:</b> a shard says `named=model on every fact wire (LLM/dataset-written): none` only when the rows were '
-      + 'copied verbatim from a dataset — which is true for the Dolly, TruthfulQA and natural-instructions shards. A license line '
-      + 'names the real license of the source (CC-BY-SA-4.0 for the Wikipedia summaries, Apache-2.0 for Dolly).'),
+    p('<b>Provenance:</b> Dolly and TruthfulQA rows are selected and formatted by the import script without using a model. '
+      + 'Each shard records its source license. Dolly is CC-BY-SA-3.0, TruthfulQA is Apache-2.0, and the Wikipedia summaries are CC-BY-SA-4.0.'),
     src(knowledge.shards.slice(0, 3).map((shard) => shard.path).concat(['src/ingest/skw-header.mjs'])),
 
     h2('Every shard file'),

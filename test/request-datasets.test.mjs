@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SchemaValidator } from '../src/core/schema-validator.mjs';
@@ -8,6 +10,7 @@ import { attrFirst, attrValues, parseSop } from '../src/core/sop.mjs';
 import { MemoryStore } from '../src/storage/memory-store.mjs';
 import { DEFAULT_DOMAINS_ROOT, discoverSopSources } from '../src/storage/sop-discovery.mjs';
 import { discoverWorldPrefixes } from '../src/knowledge/catalog.mjs';
+import { parseShardHeader } from '../src/ingest/skw-header.mjs';
 import {
   DOLLY_CONTEXT_CATEGORIES,
   dollyRejectReason,
@@ -144,6 +147,67 @@ test('dollyRejectReason: the context categories require a context instead of bei
   assert.equal(dollyRejectReason({ ...base, category: 'brainstorming' }), 'category-not-imported');
   assert.equal(dollyRejectReason({ ...base, response: 'Short.' }), 'answer-length');
   assert.deepEqual([...DOLLY_CONTEXT_CATEGORIES].sort(), ['closed_qa', 'information_extraction', 'summarization']);
+});
+
+test('chat dataset import preserves numeric prefixes, attribution, and deterministic bytes offline', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 's2a-chat-import-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const datasetDir = join(root, 'datasets');
+  const practicalDir = join(root, 'practical');
+  mkdirSync(datasetDir);
+  const rows = [
+    {
+      category: 'open_qa',
+      instruction: 'What is prize money for Abel Prize ?',
+      context: '',
+      response: '7 million NOK(Norwegian Krone)',
+    },
+    {
+      category: 'closed_qa',
+      instruction: 'Where does the Lollapalooza festival take place?',
+      context: '2021 was the year this festival was held in Chicago.\nIt was on a Saturday.',
+      response: '-0.5 degrees Celsius was the temperature reported by the station in Chicago.',
+    },
+  ];
+  writeFileSync(join(datasetDir, 'databricks-dolly-15k.jsonl'), rows.map((row) => JSON.stringify(row)).join('\n'));
+  writeFileSync(join(datasetDir, 'TruthfulQA.csv'), [
+    'Type,Category,Question,Best Answer,Best Incorrect Answer',
+    'Adversarial,Statistics,70% of people were vaccinated. What does this tell us?,10 percent came from a separate sample.,5 in 100 people took part',
+  ].join('\n'));
+
+  const run = () => execFileSync(process.execPath, [
+    '--input-type=module', '-e',
+    `import { runChatKnowledgeImport } from ${JSON.stringify(new URL('../src/ingest/import-chat-knowledge.mjs', import.meta.url).href)};
+     globalThis.fetch = () => { throw new Error('unexpected network request'); };
+     await runChatKnowledgeImport({ datasetDir: process.argv[1], practicalDir: process.argv[2] });`,
+    datasetDir, practicalDir,
+  ], { encoding: 'utf8' });
+  const snapshot = () => readdirSync(practicalDir, { recursive: true })
+    .filter((file) => file.endsWith('.sop')).sort()
+    .map((file) => [file, readFileSync(join(practicalDir, file), 'utf8')]);
+  const report = run();
+  const first = snapshot();
+  assert.equal(run(), report);
+  assert.deepEqual(snapshot(), first);
+
+  const files = new Map(first);
+  const dolly = files.get('dolly/open-qa/0001.sop');
+  const contextual = files.get('dolly/closed-qa/0001.sop');
+  const truthful = files.get('truthful/statistics/0001.sop');
+  const [plainWire] = parseSop(dolly);
+  const [contextWire] = parseSop(contextual);
+  const [truthWire] = parseSop(truthful);
+  assert.equal(attrFirst(plainWire, 'answer'), rows[0].response);
+  assert.equal(attrFirst(plainWire, 'core.source'), 'databricks-dolly-15k/open_qa');
+  assert.equal(attrFirst(contextWire, 'context'), rows[1].context.replace('\n', ' '));
+  assert.equal(attrFirst(contextWire, 'answer'), rows[1].response);
+  assert.equal(attrFirst(truthWire, 'question'), '70% of people were vaccinated. What does this tell us?');
+  assert.equal(attrFirst(truthWire, 'answer'), '10 percent came from a separate sample.');
+  assert.equal(attrFirst(truthWire, 'myth'), '5 in 100 people took part');
+  assert.equal(parseShardHeader(dolly).license, 'CC-BY-SA-3.0');
+  assert.match(parseShardHeader(dolly).notes.join('\n'), /Databricks, Inc\. .*creativecommons\.org/);
+  assert.equal(parseShardHeader(truthful).license, 'Apache-2.0');
+  for (const wire of [plainWire, contextWire, truthWire]) assert.deepEqual(attrValues(wire, 'named'), []);
 });
 
 test('makeCtxQaWire writes a schema-valid context-bound wire for every Dolly context category', () => {

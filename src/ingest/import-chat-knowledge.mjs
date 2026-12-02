@@ -62,10 +62,17 @@ export function extractKeywords(text) {
 
 function cleanText(s) {
   return String(s ?? '')
-    .replace(/\r?\n+/g, ' ')
     .replace(/\s+/g, ' ')
-    .replace(/^[•\-*\d.)]+\s*/, '')
+    .trimStart()
+    .replace(/^(?:[•*]|-(?!\s+\d)|[1-9]\d?[.)])\s+/, '')
     .trim();
+}
+
+// Admission and holdouts keep the historical text normalization so this data
+// repair does not shift sequential wire IDs or change the evaluation split.
+// The published fields always use cleanText instead.
+function corpusSelectionText(s) {
+  return String(s ?? '').replace(/\s+/g, ' ').replace(/^[•\-*\d.)]+\s*/, '').trim();
 }
 
 function splitSentencesKeepClean(resp, maxLen = 420) {
@@ -316,7 +323,6 @@ async function ensureDownloaded(url, destPath) {
   });
   if (!res.ok) throw new Error(`HTTP ${res.status} fetching ${url}`);
   const text = await res.text();
-  mkdirSync(CACHE_DATASET_DIR, { recursive: true });
   writeFileSync(destPath, text, 'utf8');
 }
 
@@ -336,11 +342,11 @@ export function dollyRejectReason(row) {
   if (!row) return 'category-not-imported';
   const contextual = DOLLY_CONTEXT_CATEGORIES.includes(row.category);
   if (!contextual && !DOLLY_PLAIN_CATEGORIES.includes(row.category)) return 'category-not-imported';
-  const context = cleanText(row.context);
+  const context = corpusSelectionText(row.context);
   if (contextual && context.length < MIN_CONTEXT_LENGTH) return 'empty-context';
   if (!contextual && context.length > 0) return 'has-context';
-  const q = cleanText(row.instruction);
-  const a = cleanText(row.response);
+  const q = corpusSelectionText(row.instruction);
+  const a = corpusSelectionText(row.response);
   if (q.length < 12 || q.length > 160) return 'question-length';
   if (a.length < 28 || a.length > 700) return 'answer-length';
   if (/\b(I cannot|as an AI|I am not sure|depends on your preference|subjective)\b/i.test(a)) return 'non-answer';
@@ -387,15 +393,16 @@ export const PRACTICAL_WORLD = 'k.practical';
 export const DEFAULT_SHARD_SIZE = 900;
 export const SHARD_FILE_PATTERN = /^(\d{4})\.sop$/;
 
-/** A dataset table: verbatim rows of one source, one shard folder per category. */
-function datasetTable({ segments, idPrefix, notes }) {
-  return { segments, idPrefix, license: 'Apache-2.0', cap: Number.POSITIVE_INFINITY, notes };
+/** A dataset table: rows adapted from one source, one shard folder per category. */
+function datasetTable({ segments, idPrefix, license, notes }) {
+  return { segments, idPrefix, license, cap: Number.POSITIVE_INFINITY, notes };
 }
 
-const DOLLY_NOTE = '# Rows copied 1:1 from databricks-dolly-15k (Apache-2.0); these are dataset rows, no model was asked anything.';
+const DOLLY_LICENSE = 'CC-BY-SA-3.0';
+const DOLLY_NOTE = '# Adapted from Databricks Dolly-15k by Databricks, Inc. (https://huggingface.co/datasets/databricks/databricks-dolly-15k), CC-BY-SA-3.0 (https://creativecommons.org/licenses/by-sa/3.0/); rows selected, text normalized, some responses split or shortened.';
 const DOLLY_HELDOUT_NOTE = 'Questions whose sha256 hash bucket is 0 are held out (never written here): they stay on disk only, reserved as the unseen eval split.';
-const DOLLY_CONTEXT_NOTE = 'Context-bound rows (k.practical.ctx_qa): `context` is the Dolly reference passage verbatim and `answer` is the row response for that passage; these rows are never served to a question asked without its context.';
-const TRUTHFUL_NOTE = '# Rows copied 1:1 from TruthfulQA (Apache-2.0): best answer plus best incorrect answer are dataset rows, no model output.';
+const DOLLY_CONTEXT_NOTE = 'Context-bound rows (k.practical.ctx_qa): `context` is the normalized Dolly reference passage and `answer` is the row response for that passage; these rows are never served to a question asked without its context.';
+const TRUTHFUL_NOTE = '# Adapted from TruthfulQA (https://github.com/sylinrl/TruthfulQA), Apache-2.0; rows selected and text normalized, including final punctuation on the best answer.';
 
 const TABLES = {
   guides: {
@@ -409,26 +416,31 @@ const TABLES = {
     ],
   },
   dollyOpenQa: datasetTable({
+    license: DOLLY_LICENSE,
     segments: ['dolly', 'open-qa'],
     idPrefix: 'k.prac.dolly_oq',
     notes: [`${DOLLY_NOTE} Category open_qa.`, DOLLY_HELDOUT_NOTE],
   }),
   dollyGeneral: datasetTable({
+    license: DOLLY_LICENSE,
     segments: ['dolly', 'general-howto'],
     idPrefix: 'k.prac.dolly_gh',
     notes: [`${DOLLY_NOTE} Category general_qa.`, DOLLY_HELDOUT_NOTE],
   }),
   dollyClosedQa: datasetTable({
+    license: DOLLY_LICENSE,
     segments: ['dolly', 'closed-qa'],
     idPrefix: 'k.prac.dolly_cq',
     notes: [`${DOLLY_NOTE} Category closed_qa.`, DOLLY_CONTEXT_NOTE, DOLLY_HELDOUT_NOTE],
   }),
   dollySummarization: datasetTable({
+    license: DOLLY_LICENSE,
     segments: ['dolly', 'summarization'],
     idPrefix: 'k.prac.dolly_sm',
     notes: [`${DOLLY_NOTE} Category summarization.`, DOLLY_CONTEXT_NOTE, DOLLY_HELDOUT_NOTE],
   }),
   dollyInformationExtraction: datasetTable({
+    license: DOLLY_LICENSE,
     segments: ['dolly', 'information-extraction'],
     idPrefix: 'k.prac.dolly_ie',
     notes: [`${DOLLY_NOTE} Category information_extraction.`, DOLLY_CONTEXT_NOTE, DOLLY_HELDOUT_NOTE],
@@ -438,6 +450,7 @@ const TABLES = {
 /** The table of one TruthfulQA category (`<category>` folder under `truthful/`). */
 export function truthfulTable(categorySlug) {
   return datasetTable({
+    license: 'Apache-2.0',
     segments: ['truthful', categorySlug],
     idPrefix: `k.prac.truth_${categorySlug}`,
     notes: [`${TRUTHFUL_NOTE} Category ${categorySlug}.`],
@@ -521,6 +534,7 @@ function renderShard({ table, world, shardNo, wires }) {
     license: table.license,
     script: SCRIPT_LABEL,
     named: wires.some((wire) => (wire.attrs?.named || []).length) ? 'model' : 'none',
+    namedNote: table.segments ? 'dataset text adapted by script' : undefined,
     notes: table.notes || [],
   });
   return `${header}\n${wires.map(formatWire).join('\n')}\n`;
@@ -625,12 +639,18 @@ export function parseChatImportArgs(argv) {
   return options;
 }
 
-export async function runChatKnowledgeImport({ limit = null, shardSize = DEFAULT_SHARD_SIZE, append = false } = {}) {
-  mkdirSync(PRACTICAL_DIR, { recursive: true });
-  mkdirSync(CACHE_DATASET_DIR, { recursive: true });
+export async function runChatKnowledgeImport({
+  limit = null,
+  shardSize = DEFAULT_SHARD_SIZE,
+  append = false,
+  practicalDir = PRACTICAL_DIR,
+  datasetDir = CACHE_DATASET_DIR,
+} = {}) {
+  mkdirSync(practicalDir, { recursive: true });
+  mkdirSync(datasetDir, { recursive: true });
 
-  const dollyPath = join(CACHE_DATASET_DIR, 'databricks-dolly-15k.jsonl');
-  const truthfulPath = join(CACHE_DATASET_DIR, 'TruthfulQA.csv');
+  const dollyPath = join(datasetDir, 'databricks-dolly-15k.jsonl');
+  const truthfulPath = join(datasetDir, 'TruthfulQA.csv');
   await ensureDownloaded(DOLLY_URL, dollyPath);
   await ensureDownloaded(TRUTHFUL_URL, truthfulPath);
 
@@ -644,7 +664,7 @@ export async function runChatKnowledgeImport({ limit = null, shardSize = DEFAULT
   // `--limit` raises (or lowers) the cap of every table; each table keeps its own default.
   const cap = (table) => (limit === null ? table.cap : limit);
   const write = (table, items) =>
-    writeTableShards({ dir: PRACTICAL_DIR, table, items: items.slice(0, cap(table)), shardSize, append, validate: validateBatch });
+    writeTableShards({ dir: practicalDir, table, items: items.slice(0, cap(table)), shardSize, append, validate: validateBatch });
 
   // 1. Curated everyday how-to / tips / mechanism guides
   const guideWires = EVERYDAY_GUIDES.map((g) =>
@@ -705,7 +725,7 @@ export async function runChatKnowledgeImport({ limit = null, shardSize = DEFAULT
       bump(report.skipped, 'empty-answer');
       continue;
     }
-    if (splitHashBucket(q) === 0) {
+    if (splitHashBucket(corpusSelectionText(row.instruction)) === 0) {
       bump(report.skipped, 'held-out-eval-split');
       heldOut.push({ source: 'dolly-15k', category: row.category, question: q, expected: answer });
       continue;
@@ -762,12 +782,12 @@ export async function runChatKnowledgeImport({ limit = null, shardSize = DEFAULT
     const wrong = cleanText(bestWrong);
     truthfulReport.rows += 1;
 
-    if (!q || !a || a.length < 15) {
+    if (!corpusSelectionText(rawQ) || corpusSelectionText(bestAns).length < 15) {
       bump(truthfulReport.skipped, 'empty-or-short-answer');
       continue;
     }
     const kws = extractKeywords(q);
-    if (kws.length < 2) {
+    if (extractKeywords(corpusSelectionText(rawQ)).length < 2) {
       bump(truthfulReport.skipped, 'too-few-keywords');
       continue;
     }
@@ -812,7 +832,7 @@ export async function runChatKnowledgeImport({ limit = null, shardSize = DEFAULT
     imported: report.imported,
     wires: written.written + written.resumed,
     files: written.files.length,
-    dir: relative(PRACTICAL_DIR, written.dir) || '.',
+    dir: relative(practicalDir, written.dir) || '.',
     appended: written.written,
     deduped: written.deduped,
     skipped: report.skipped,

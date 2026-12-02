@@ -51,18 +51,18 @@ export function summarizeSources(values) {
   return parts.join(', ');
 }
 
-function namedLine(named) {
+function namedLine(named, namedNote) {
   if (named === 'model') return `${NAMED_PREFIX} on every fact wire (LLM/dataset-written): every fact wire carries named=model`;
-  return `${NAMED_PREFIX} on every fact wire (LLM/dataset-written): none — values are imported verbatim from the sources above`;
+  return `${NAMED_PREFIX} on every fact wire (LLM/dataset-written): none — ${namedNote || 'values are imported verbatim from the sources above'}`;
 }
 
 /** Build the header block (a string ending in a newline; the caller adds the blank line). */
-export function buildShardHeader({ world, shard, description, sources, license, script, named = 'none', notes = [] }) {
+export function buildShardHeader({ world, shard, description, sources, license, script, named = 'none', namedNote, notes = [] }) {
   const lines = [`# ${world}/shards/${shard}: ${String(description || shard).replace(/\s+/g, ' ').trim()}`];
   lines.push(`${SOURCES_PREFIX} ${Array.isArray(sources) ? summarizeSources(sources) : String(sources || 'unknown')}`);
   lines.push(`${LICENSE_PREFIX} ${license || 'CC0-1.0'}`);
   lines.push(`${SCRIPT_PREFIX} ${script || 'tools/export-to-skw.mjs'}`);
-  lines.push(namedLine(named));
+  lines.push(namedLine(named, namedNote));
   for (const note of notes || []) {
     const text = String(note).trim();
     if (!text) continue;
