@@ -1,5 +1,7 @@
 import { attrFirst, attrValues } from '../core/sop.mjs';
+import { isStandaloneFact } from '../knowledge/standalone-fact.mjs';
 import { splitSentencesClean } from '../nlu/reader.mjs';
+import { loadOpCapabilities } from './planner.mjs';
 import { formatAttrFactText } from './solvers.mjs';
 import { recentPatternIds, renderPolicyMove } from './transforms.mjs';
 
@@ -18,7 +20,7 @@ import { recentPatternIds, renderPolicyMove } from './transforms.mjs';
 /** The attribute prefix a comparison finding carries (`solve.compare` names it that way). */
 const COMPARE_ATTR_PREFIX = 'compare';
 
-const ROLE_ATTR = { kind: 'atom', entity: 'atom', other: 'atom', attr: 'atom', val: 'string', verdict: 'atom', text: 'string', topic: 'string', facts: 'string', domains: 'string', count: 'string', nearest: 'string', source_shard: 'string', source_wire: 'atom', interest: 'atom' };
+const ROLE_ATTR = { answer_to: 'ref', kind: 'atom', entity: 'atom', other: 'atom', attr: 'atom', val: 'string', verdict: 'atom', text: 'string', topic: 'string', facts: 'string', domains: 'string', count: 'string', nearest: 'string', source_shard: 'string', source_wire: 'atom', source_op: 'atom', interest: 'atom' };
 
 function addFinding(circuit, wave, viaOp, attrs) {
   const plain = {};
@@ -59,14 +61,6 @@ function capabilityIntent(circuit, stepWire = null) {
 function namedSurfaces(circuit) {
   return circuit.byType('turn.entity')
     .map((w) => attrFirst(w, 'surface', '') || attrFirst(w, 'name', ''))
-    .filter(Boolean);
-}
-
-/** Cue values of one kind on the turn ("what genre did the request name?"). */
-function cueValues(circuit, kind) {
-  return circuit.byType('lex.cue')
-    .filter((w) => attrFirst(w, 'kind', '') === kind)
-    .map((w) => attrFirst(w, 'value', ''))
     .filter(Boolean);
 }
 
@@ -159,33 +153,29 @@ function needsSpace(sep, clause) {
 }
 
 /**
- * `text.compose` — answer a creative request with what the catalog holds.
- *
- * The scope is honest and deliberately small: a SHORT piece assembled from the facts the catalog
- * records about the requested topic, in order, or — when the catalog holds too little to weave
- * anything — the capability line that says so. Never a topic menu: the request is always answered
- * with what is understood. An ability question ("can you write stories?") is the same capability,
- * answered yes/no with a clause that states the real limit.
+ * `text.compose` — compose from the roles the narrative intent bound. A bare
+ * catalog topic can supply a grounded account, while an explicitly fictional
+ * premise supplies a protagonist and a sequence of invented events.
  */
 export function opTextCompose({ circuit, ctx, wave, args = {}, stepWire = null }) {
-  const { catalog, session = {} } = ctx;
+  const { catalog } = ctx;
   const intent = capabilityIntent(circuit, stepWire);
-  const genres = cueValues(circuit, 'intent').filter((v) => v.startsWith('genre_'));
   const style = args.style || attrFirst(intent, 'arg.style', '');
-  // The topic of "a story about X" is the HEAD of the phrase the turn names, and the head is its
-  // last named entity ("Roman emperors" is about emperors, not about Roman). A single named entity
-  // is the topic itself; with none, the session focus is what the request is about.
-  const surfaces = namedSurfaces(circuit);
-  const named = surfaces.length > 1 ? surfaces[surfaces.length - 1] : surfaces[0] || '';
-  const target = attrFirst(intent, 'target', '') || named || session.focus?.[0] || '';
-  const topic = target || (session.focus?.length ? session.focus[0] : '');
+  const mode = attrFirst(intent, 'arg.mode', '');
+  const topic = attrFirst(intent, 'target', '');
 
   if (style === 'ability') {
+    const genreClauses = new Set(circuit.byType('lex.cue')
+      .filter((cue) => attrFirst(cue, 'value') === 'genre_story')
+      .map((cue) => attrFirst(cue, 'clause')));
+    const question = circuit.activeByType('turn.question').find((wire) =>
+      attrFirst(wire, 'kind') === 'verify_ability' && genreClauses.has(attrFirst(wire, 'clause')));
     const rendered = render(circuit, ctx, 'compose_ability', { topic }, topic ? ['topic_available'] : []);
     addFinding(circuit, wave, 'text.compose', {
       kind: 'compose_ability',
+      answer_to: question ? `$${question.id}` : undefined,
       entity: 'assistant',
-      attr: genres[0] || 'compose',
+      attr: 'compose',
       verdict: 'yes',
       topic,
       text: rendered?.text || '',
@@ -196,7 +186,7 @@ export function opTextCompose({ circuit, ctx, wave, args = {}, stepWire = null }
     return { summary: 'answered the composition ability question', composed: false };
   }
 
-  const ent = topic ? catalog.lookup(topic) : null;
+  const ent = topic && mode !== 'fiction' ? catalog.lookup(topic) : null;
   const clauses = ent ? narrativeClauses(catalog, ent) : [];
   if (clauses.length >= 2) {
     const facts = joinClauses(ctx, clauses);
@@ -216,6 +206,36 @@ export function opTextCompose({ circuit, ctx, wave, args = {}, stepWire = null }
     return { summary: `composed ${clauses.length} clauses about ${shown}`, composed: true };
   }
 
+  if (mode !== 'grounded') {
+    const cast = attrFirst(intent, 'arg.cast', '');
+    const name = attrFirst(intent, 'arg.name', '');
+    const actor = cast && name ? `${cast} named ${name}` : cast || name;
+    const conditions = [];
+    if (attrFirst(intent, 'arg.audience') === 'children') conditions.push('child_audience');
+    if (attrFirst(intent, 'arg.trait') === 'kind') conditions.push('kind_character');
+
+    const protagonist = actor || render(circuit, ctx, 'story_protagonist')?.text;
+    const arc = render(circuit, ctx, 'story_arc', {}, conditions);
+    if (protagonist && arc) {
+      const slots = { actor: protagonist, lead: name || 'They' };
+      const opening = render(circuit, ctx, 'story_opening', slots, conditions);
+      const beats = ['story_problem', 'story_action', 'story_outcome']
+        .map((move) => render(circuit, ctx, move, slots, [arc.text]));
+      if (opening && beats.every(Boolean)) {
+        addFinding(circuit, wave, 'text.compose', {
+          kind: 'narrative_result',
+          entity: topic,
+          topic,
+          text: [opening, ...beats].map((beat) => beat.text).join(' '),
+          source_shard: 'utility:text.compose',
+          source_wire: `discourse:${arc.patternId}`,
+          interest: '6.40',
+        });
+        return { summary: 'composed a fictional narrative', composed: true };
+      }
+    }
+  }
+
   const rendered = render(circuit, ctx, 'compose_thin', { topic: topic || '' });
   addFinding(circuit, wave, 'text.compose', {
     kind: 'compose_thin',
@@ -227,7 +247,7 @@ export function opTextCompose({ circuit, ctx, wave, args = {}, stepWire = null }
     source_wire: rendered?.patternId ? `discourse:${rendered.patternId}` : 'discourse:compose_thin',
     interest: '5.90',
   });
-  return { summary: 'knowledge too thin for a narrative; answered with the capability line', composed: false };
+  return { summary: 'composition could not produce a supported narrative', composed: false };
 }
 
 /**
@@ -346,4 +366,72 @@ export function opSessionSetTopic({ circuit, ctx, wave, stepWire = null }) {
     interest: '5.70',
   });
   return { summary: `no topic named ${requested || '(none)'}`, switched: false };
+}
+
+function addRequestFinding(circuit, wave, op, attrs) {
+  return addFinding(circuit, wave, op, {
+    kind: 'request_answer',
+    source_shard: `utility:${op}`,
+    source_op: op,
+    interest: '7.10',
+    ...attrs,
+  });
+}
+
+function answerFromPattern(circuit, ctx, wave, op, move, slots = {}) {
+  const rendered = render(circuit, ctx, move, slots);
+  if (rendered) {
+    addRequestFinding(circuit, wave, op, {
+      entity: 'assistant',
+      attr: move,
+      text: rendered.text,
+      source_wire: `discourse:${rendered.patternId}`,
+    });
+  }
+  return { summary: move };
+}
+
+export function opSessionCapabilities({ circuit, ctx, wave }) {
+  const labels = (ctx.opCapabilities || loadOpCapabilities()).ops
+    .filter((op) => op.userLabel && typeof ctx.rewriters?.[op.name] === 'function')
+    .map((op) => op.userLabel);
+  const capabilities = new Intl.ListFormat('en', { style: 'long', type: 'conjunction' })
+    .format([...new Set(labels)]);
+  return answerFromPattern(circuit, ctx, wave, 'session.capabilities',
+    capabilities ? 'available_capabilities' : 'available_capabilities_empty', { capabilities });
+}
+
+export function opKnowledgeRandomFact({ circuit, ctx, wave }) {
+  const { catalog, rng, session = {} } = ctx;
+  // Lead facts introduce their subject, so the sampled sentence can stand on its own.
+  const key = 'lead_fact';
+  const facts = catalog.queryEntities((entity) => entity.types.has('k.culture.item'))
+    .flatMap((entity) => (entity.attrs.get(key) || [])
+      .filter((entry) => entry.shard && entry.wireId && isStandaloneFact(entry.val))
+      .map((entry) => ({ entity, entry })));
+  if (!facts.length) {
+    return answerFromPattern(circuit, ctx, wave, 'knowledge.random_fact', 'random_fact_empty');
+  }
+  const said = new Set((session.said || []).map((fact) => `${fact.entity}|${fact.key}|${fact.val}`));
+  const fresh = facts.filter(({ entity, entry }) => !said.has(`${entity.displayName}|${key}|${entry.val}`));
+  const pool = fresh.length ? fresh : facts;
+  const { entity, entry } = pool[rng.int(pool.length)];
+  addRequestFinding(circuit, wave, 'knowledge.random_fact', {
+    entity: entity.displayName,
+    attr: key,
+    val: entry.val,
+    text: formatAttrFactText(entity, key, entry.val, catalog, [entry]).replace(/\s+/g, ' '),
+    source_shard: entry.shard,
+    source_wire: entry.wireId,
+  });
+  return { summary: `sampled ${entry.wireId}` };
+}
+
+export function opSessionRecallRequest({ circuit, ctx, wave }) {
+  const lastTurn = ctx.session?.history?.at(-1);
+  const previous = lastTurn?.userText;
+  const narrative = lastTurn?.narrative;
+  const subject = narrative?.name || narrative?.topic || narrative?.cast;
+  const move = !previous ? 'recall_request_empty' : subject ? 'recall_narrative_request' : 'recall_request';
+  return answerFromPattern(circuit, ctx, wave, 'session.recall_request', move, { previous, subject });
 }

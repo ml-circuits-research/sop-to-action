@@ -13,6 +13,9 @@
 @d.greet.5 discourse.pattern move=greet weight=2 tone=curious when=no_name text="Hello! Ask me anything you like — science, history, math, or teach me a rule."
 
 @d.remember.name discourse.pattern move=ack_remember weight=3 tone=warm when=has_name text="Nice to meet you, {user_name}!"
+@d.remember.restate.1 discourse.pattern move=ack_remember weight=2 tone=warm when=name_restatement text="Yes, I remember your name, {user_name}."
+@d.remember.restate.2 discourse.pattern move=ack_remember weight=2 tone=neutral when=name_restatement text="I remember you said your name is {user_name}."
+@d.remember.correct discourse.pattern move=ack_remember weight=2 tone=warm when=name_correction text="Got it, {user_name}. I'll use that name."
 @d.remember.1 discourse.pattern move=ack_remember weight=2 tone=warm when=name_and_likes text="Nice to meet you{user_comma} — I'll keep in mind that you love {likes_list}."
 @d.remember.2 discourse.pattern move=ack_remember weight=2 tone=neutral when=name_and_likes text="Got it{user_comma} — I'll remember your interest in {likes_list}."
 @d.remember.3 discourse.pattern move=ack_remember weight=1 tone=curious when=name_and_likes text="Love that{user_comma} — {likes_list} give us plenty of threads to pull."
@@ -101,20 +104,55 @@
 
 
 # --- M7: creative requests, knowledge introspection, comparison, topic switch -------------
-# A creative request is answered with what the catalog actually holds about the topic (the op
-# assembles `facts` in source order) or, when it holds too little, with the honest capability
-# line. Neither is a topic menu: the request is always answered with what is understood.
+# A grounded account draws on catalog facts. Fiction realizes a protagonist, an
+# opening scene, and a coherent event with an action and consequence.
 @d.compose.1 discourse.pattern move=compose_story weight=3 tone=warm text="Here is a short piece about {topic}, built only from what my catalog holds: {facts}"
-@d.compose.2 discourse.pattern move=compose_story weight=2 tone=neutral text="I can only weave verified pieces together, so here is my version of {topic}: {facts}"
+@d.compose.2 discourse.pattern move=compose_story weight=2 tone=neutral text="Here is a short account of {topic} from my catalog: {facts}"
 @d.compose.3 discourse.pattern move=compose_story weight=2 tone=curious text="Sticking to what I know about {topic}, the story goes like this: {facts}"
-@d.compose.thin.1 discourse.pattern move=compose_thin weight=3 tone=neutral text="I can't write stories yet — I can define topics, bust myths, do arithmetic, summarize or rewrite text you give me"
-@d.compose.thin.2 discourse.pattern move=compose_thin weight=2 tone=warm text="Real storytelling is beyond me for now; my strength is definitions, facts, arithmetic and working on text you hand me"
+@d.compose.thin.1 discourse.pattern move=compose_thin weight=3 tone=neutral text="I don't have enough verified material about {topic} to tell a true story"
+@d.compose.thin.2 discourse.pattern move=compose_thin weight=2 tone=warm text="I need a little more source material to tell that story accurately"
+@d.compose.ability.1 discourse.pattern move=compose_ability weight=3 tone=neutral text="Yes, I can write a short fictional story or tell a short account based on verified facts"
+@d.compose.ability.2 discourse.pattern move=compose_ability weight=2 tone=warm text="Yes. I can make up a short story with a character, a problem, and an ending"
 
-# An ability question ("can you write stories?") is the same capability, answered yes with the real
-# limit. `when=topic_available` is the variant that can name the topic the turn asked about.
-@d.compose.ability.1 discourse.pattern move=compose_ability weight=3 tone=neutral text="Yes — I can put a short piece together from the facts my catalog holds, though I can't invent characters or dialogue"
-@d.compose.ability.2 discourse.pattern move=compose_ability weight=2 tone=warm text="Yes, in a small way: I weave the verified facts I hold into a few sentences; invented plots are beyond me"
-@d.compose.ability.3 discourse.pattern move=compose_ability weight=2 tone=curious when=topic_available text="Yes — I can assemble a short piece about {topic} out of what my catalog records, though the characters and the plot would not be mine to invent"
+@d.story.protagonist.1 discourse.pattern move=story_protagonist weight=3 text="a clockmaker who collected odd sounds"
+@d.story.protagonist.2 discourse.pattern move=story_protagonist weight=2 text="a small robot that kept a diary"
+@d.story.protagonist.3 discourse.pattern move=story_protagonist weight=2 text="two friends who sent letters by paper boat"
+
+@d.story.opening.1 discourse.pattern move=story_opening weight=3 text="One morning, {actor} took the long way home."
+@d.story.opening.2 discourse.pattern move=story_opening weight=2 text="Just before supper, {actor} stopped to watch the rain."
+@d.story.opening.3 discourse.pattern move=story_opening weight=2 when=child_audience text="Once upon a time, {actor} went out to play."
+@d.story.opening.4 discourse.pattern move=story_opening weight=1 when=child_audience text="Early one morning, {actor} went down the path to see who was awake."
+
+@d.story.arc.1 discourse.pattern move=story_arc weight=2 text="ringing_box"
+@d.story.arc.2 discourse.pattern move=story_arc weight=2 text="paper_boats"
+@d.story.arc.3 discourse.pattern move=story_arc weight=2 when=kind_character text="fallen_apples"
+@d.story.arc.4 discourse.pattern move=story_arc weight=2 when=child_audience text="tangled_kite"
+@d.story.arc.5 discourse.pattern move=story_arc weight=2 when=child_audience text="lost_duck"
+@d.story.arc.6 discourse.pattern move=story_arc weight=1 when=kind_character text="torn_bag"
+
+@d.story.problem.1 discourse.pattern move=story_problem when=ringing_box text="A little bell rang inside an empty box."
+@d.story.action.1 discourse.pattern move=story_action when=ringing_box text="{lead} opened it, and the box rang like a whole schoolyard."
+@d.story.outcome.1 discourse.pattern move=story_outcome when=ringing_box text="They took it to the quietest house on the lane, where a lonely neighbor laughed for the first time that week."
+
+@d.story.problem.2 discourse.pattern move=story_problem when=paper_boats text="{lead} found a folded paper boat in a puddle. Inside it was a note from someone who had never seen the sea."
+@d.story.action.2 discourse.pattern move=story_action when=paper_boats text="They drew the sea on the back and set the boat afloat again."
+@d.story.outcome.2 discourse.pattern move=story_outcome when=paper_boats text="By evening, paper boats were turning up all along the lane, each one carrying a different drawing."
+
+@d.story.problem.3 discourse.pattern move=story_problem when=fallen_apples text="At the gate, a neighbor was trying to pick up apples that had rolled into the gutter."
+@d.story.action.3 discourse.pattern move=story_action when=fallen_apples text="{lead} knelt in the mud to help and offered a scarf to carry the apples home."
+@d.story.outcome.3 discourse.pattern move=story_outcome when=fallen_apples text="The next day, the neighbor came back with the washed scarf wrapped around a warm apple pie."
+
+@d.story.problem.4 discourse.pattern move=story_problem when=tangled_kite text="The wind blew their kite into a bush. They pulled and pulled, but it would not come out."
+@d.story.action.4 discourse.pattern move=story_action when=tangled_kite text="Then they saw a branch they could bend. Down came the kite."
+@d.story.outcome.4 discourse.pattern move=story_outcome when=tangled_kite text="Up it went again, higher than the trees!"
+
+@d.story.problem.5 discourse.pattern move=story_problem when=lost_duck text="{lead} heard a tiny peep under a leaf. A little duck had lost its way."
+@d.story.action.5 discourse.pattern move=story_action when=lost_duck text="They walked beside it until they came to the pond."
+@d.story.outcome.5 discourse.pattern move=story_outcome when=lost_duck text="Splash! The duck jumped in, and all its brothers and sisters swam over to say hello."
+
+@d.story.problem.6 discourse.pattern move=story_problem when=torn_bag text="A neighbor sat on the steps trying to mend a torn bag."
+@d.story.action.6 discourse.pattern move=story_action when=torn_bag text="{lead} picked up the groceries that had spilled and carried them to the door."
+@d.story.outcome.6 discourse.pattern move=story_outcome when=torn_bag text="A week later, when a storm blew branches across the road, the neighbor was the first to come out and help clear a path."
 
 # How the clauses of a composed passage are joined. The separator is data so the wording of a
 # composed piece is not a string literal in the op that assembles it.
@@ -173,3 +211,11 @@
 # The name's origin (asked as "why are you called Olivaw?" etc.) — data, not code.
 @d.self.origin.1 discourse.pattern move=self_name_origin weight=3 tone=warm text="Olivaw comes from R. Daneel Olivaw, Isaac Asimov's robot in The Caves of Steel and the Robot novels — the partner detective who never invents and says honestly when he does not know. That is the personality I run on, so I carry the name"
 @d.self.origin.2 discourse.pattern move=self_name_origin weight=2 tone=curious text="From R. Daneel Olivaw, Asimov's honest robot — precise, never inventing, partnered with a human. I took the surname because my circuits aim at exactly that character"
+
+@d.capabilities.1 discourse.pattern move=available_capabilities weight=2 tone=neutral text="I can {capabilities}."
+@d.capabilities.2 discourse.pattern move=available_capabilities weight=1 tone=warm text="Here is what I can help with: I can {capabilities}."
+@d.capabilities.empty discourse.pattern move=available_capabilities_empty weight=1 tone=neutral text="I don't have any user-facing capabilities available in this session."
+@d.random_fact.empty discourse.pattern move=random_fact_empty weight=1 tone=neutral text="I don't have a catalog fact available to share."
+@d.recall_request.1 discourse.pattern move=recall_request weight=1 tone=neutral text="Your previous message was “{previous}”."
+@d.recall_request.narrative discourse.pattern move=recall_narrative_request weight=1 tone=neutral text="You said “{previous}” in the context of a story about {subject}."
+@d.recall_request.empty discourse.pattern move=recall_request_empty weight=1 tone=neutral text="There is no previous message from you in this session."

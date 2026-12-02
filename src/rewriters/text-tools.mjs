@@ -32,6 +32,7 @@ export const ARTIFACT_KINDS = new Set([
   'extracted_item',
   EMPTY_EXTRACTION_KIND,
   'formatted_output',
+  'narrative_result',
 ]);
 
 /** Trace kinds: one wire per applied rule, never realized as prose. */

@@ -125,10 +125,9 @@
 @s2a.w.units core.word text=km text=cm text=mm text=kg text=mg text=ml text=lb text=lbs text=oz text=ft text=mph text=celsius text=fahrenheit text=kelvin means=s2a.unit.abbrev core.source="s2a-local 1"
 
 # --- M7 conversational request cues (data only; the intent patterns own the behaviour) ---
-# Creative requests: the verb cue plus one genre cue. A request is the verb + an imperative clause
-# ("write a story"); the ability question is the same cues under an interrogative clause
-# ("can you write stories?") and the text.compose op answers it with the honest capability line.
-@s2a.w.request_compose core.word text=write text="write me" text="write a" text="can you write" text=compose text=make text="make me" text="tell me a" text="give me a" text="can you make" means=s2a.intent.request_compose core.source="s2a-local 1"
+# Narrative requests have a story complement or an explicit invention verb.
+@s2a.w.request_compose core.word text=write text="write me" text="write a" text="can you write" text=compose text=make text="make me" text="tell me a" text="give me a" text="can you make" text=tell text=give means=s2a.intent.request_compose core.source="s2a-local 1"
+@s2a.w.request_invent core.word text=invent text="make up" means=s2a.intent.request_invent core.source="s2a-local 1"
 @s2a.w.genre_story core.word text=story text=stories text=tale text=tales means=s2a.intent.genre_story core.source="s2a-local 1"
 @s2a.w.genre_poem core.word text=poem text=poems text=poetry text=verse means=s2a.intent.genre_poem core.source="s2a-local 1"
 @s2a.w.genre_joke core.word text=joke text=jokes means=s2a.intent.genre_joke core.source="s2a-local 1"
@@ -154,3 +153,9 @@
 # the query solver's.
 @s2a.w.rel_before core.word text=before text=prior text="earlier than" means=s2a.relation.before core.source="s2a-local 1"
 @s2a.w.rel_after core.word text=after text="later than" text="more recent than" means=s2a.relation.after core.source="s2a-local 1"
+
+# Questions about executable abilities, random facts, and the previous turn.
+@s2a.w.ask_capabilities core.word text="what can you do" text="what you can do" text="what can you really do" text="what you can really do" text="what you cna" text="what are your capabilities" text="what can you help me with" text="list your capabilities" means=s2a.intent.ask_capabilities core.source="s2a-local 1"
+@s2a.w.random_fact core.word text="random fact" text="surprise me with a fact" means=s2a.intent.random_fact core.source="s2a-local 1"
+@s2a.w.random_fact_polite core.word text="can you" text="could you" text="would you" text="may i have" means=s2a.intent.random_fact_polite core.source="s2a-local 1"
+@s2a.w.recall_request core.word text="what did i just ask" text="what did i just asked" text="what did i ask you" text="what was my last request" text="repeat my last request" text="what was my previous question" means=s2a.intent.recall_request core.source="s2a-local 1"

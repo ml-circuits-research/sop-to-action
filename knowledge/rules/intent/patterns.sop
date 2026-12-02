@@ -18,7 +18,8 @@
 #   arg.<key>=<value>         payload copied onto the emitted turn.intent. A value of the form %name
 #                             is resolved by the engine: %text (raw turn text), %first_entity,
 #                             %primary_entity, %clause_slot (first slot cue value), %q_kind (the
-#                             first resolved turn.question kind that is not social/placeholder).
+#                             first resolved turn.question kind that is not social/placeholder),
+#                             or %feature.<name> for a feature value.
 #   target=<%entity|literal>  the entity the intent is about (optional).
 #   priority=<n>              higher wins when two patterns emit the same (kind, target).
 #   fallback=true             evaluated only when no non-fallback pattern matched (smalltalk).
@@ -205,12 +206,9 @@
 # ==============================================================================
 # M7 conversational requests — answer what is understood, never a topic menu.
 # The kind is all this file says; the goal map row for it names the template and the goal
-# artifact, and `intent.dispatch` runs whatever the expanded skeleton step names. The GENRE a
-# creative request asks for is read from the bound genre_* cue values by the op (data), not baked
-# into the pattern.
-# ==============================================================================
-@ip.creative.request intent.pattern name=creative_request kind=creative when.cue=request_compose when.syntax=imperative target=%primary_entity priority=94
-@ip.creative.ability intent.pattern name=creative_ability kind=creative when.cue=request_compose when.syntax=interrogative target=%primary_entity arg.style=ability priority=94
+# artifact, and `intent.dispatch` runs whatever the expanded skeleton step names.
+# Narrative roles come from the syntax of the requested artifact.
+@ip.creative.narrative intent.pattern name=creative_narrative kind=creative when.feature=narrative_style=* target=%feature.narrative_topic arg.style=%feature.narrative_style arg.mode=%feature.narrative_mode arg.cast=%feature.narrative_cast arg.name=%feature.narrative_name arg.trait=%feature.narrative_trait arg.audience=%feature.narrative_audience priority=94
 @ip.introspect intent.pattern name=introspect kind=introspect when.cue=introspect arg.target_scope=meta_self priority=94
 @ip.switch intent.pattern name=switch_topic kind=switch_topic when.cue=switch_topic priority=93
 @ip.superlative intent.pattern name=superlative kind=superlative when.cue=superlative when.feature=entity_known=true arg.target_scope=explicit_only priority=92
@@ -221,3 +219,8 @@
 
 @ip.internet.search intent.pattern name=search_internet kind=search when.prefix="search the internet for" when.prefix="search the web for" when.prefix="search online for" when.prefix="search for" arg.query=%suffix priority=120
 @ip.wikipedia.search intent.pattern name=search_wikipedia kind=search when.prefix="search wikipedia for" arg.query=%suffix arg.provider=wikipedia priority=121
+
+@ip.ask_capabilities intent.pattern name=ask_capabilities kind=ask_capabilities when.cue=ask_capabilities not.cue=request_compose arg.target_scope=meta_self priority=95
+@ip.random_fact intent.pattern name=random_fact kind=random_fact when.cue=random_fact when.syntax=imperative priority=95
+@ip.random_fact_question intent.pattern name=random_fact_question kind=random_fact when.cue=random_fact when.cue=random_fact_polite when.syntax=interrogative priority=95
+@ip.recall_request intent.pattern name=recall_request kind=recall_request when.cue=recall_request arg.target_scope=session_focus priority=96

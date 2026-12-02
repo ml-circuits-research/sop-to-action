@@ -90,3 +90,20 @@ test('culture import distinguishes missing titles from route errors and refuses 
   assert.deepEqual(parseSop(snapshot()[0]).map((wire) => wire.id), ['k.cul.renaissance']);
   assert.equal(snapshot()[1], before[1]);
 });
+
+test('culture import leaves disambiguation headings and dependent sentences out of lead facts', async (t) => {
+  const { outputDir, snapshot } = fixture(t);
+  const extracts = {
+    Phenomenology: 'Phenomenology may refer to:',
+    Cinema: 'Cinema may refer to movie theater or film.',
+    Community: 'These settled communities built permanent structures.',
+    Navigation: 'Navigation allows sailors to establish their location.',
+  };
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    const title = url.split('/').at(-1);
+    return Response.json({ title, extract: extracts[title] });
+  });
+  await runCultureImport({ outputDir, catalog: { history: Object.keys(extracts) } });
+  const withLead = parseSop(snapshot()[0]).filter((wire) => wire.attrs.lead_fact);
+  assert.deepEqual(withLead.map((wire) => wire.id), ['k.cul.navigation']);
+});

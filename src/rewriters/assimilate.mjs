@@ -1,5 +1,7 @@
 import { attrFirst, attrValues } from '../core/sop.mjs';
+import { Circuit } from '../core/circuit.mjs';
 import { lemmatizeNoun, lemmatizeVerb, NON_ENTITY_NOUNS, PRONOUNS, STOP_WORDS, WH_WORDS } from '../knowledge/lemmatize.mjs';
+import { maskQuotedSelfReferences, nameParts } from '../nlu/reader.mjs';
 
 function cleanWord(w) {
   return String(w ?? '').trim();
@@ -85,6 +87,71 @@ function nominalPhraseInfo(circuit, wire) {
     rawWords: [...deps, head].filter(Boolean),
     nodeIds: [wire.id],
   };
+}
+
+const NAME_PARTICLES = new Set(['al', 'bin', 'da', 'de', 'del', 'della', 'der', 'di', 'dos', 'du', 'la', 'le', 'van', 'von']);
+
+function isFirstPersonSubject(circuit, clause) {
+  const subject = circuit.get(attrFirst(clause, 'subject'));
+  return subject?.type === 'syntax.nominal' && attrFirst(subject, 'head', '').toLowerCase() === 'i';
+}
+
+function isAssertedNameClause(circuit, clause, ancestors = []) {
+  if (attrFirst(clause, 'form') !== 'declarative' || attrValues(clause, 'negation').length
+      || ancestors.includes(clause.id)) return false;
+  return circuit.byType('syntax.relation').filter((r) => attrFirst(r, 'to') === clause.id).every((r) => {
+    if (attrFirst(r, 'marker', '').toLowerCase() !== 'that') return false;
+    const source = attrFirst(r, 'from');
+    // The two parsers can attach a reported clause to the speech verb or to its object.
+    const governor = circuit.byType('syntax.clause').find((c) =>
+      c.id === source || attrValues(c, 'complement').includes(source));
+    return governor && isFirstPersonSubject(circuit, governor)
+      && ['say', 'tell'].includes(lemmatizeVerb(attrFirst(governor, 'verb')))
+      && isAssertedNameClause(circuit, governor, [...ancestors, clause.id]);
+  });
+}
+
+function namePredicate(circuit, clause, catalog) {
+  if (lemmatizeVerb(attrFirst(clause, 'verb')) !== 'be' || !isAssertedNameClause(circuit, clause)) return null;
+  const subject = circuit.get(attrFirst(clause, 'subject'));
+  const explicit = subject?.type === 'syntax.nominal' && attrFirst(subject, 'head', '').toLowerCase() === 'name'
+    && attrValues(subject, 'dependent').some((d) => d.toLowerCase() === 'my');
+  if (!explicit && !isFirstPersonSubject(circuit, clause)) return null;
+  const complements = attrValues(clause, 'complement');
+  const nominal = circuit.get(complements[0]);
+  if (complements.length !== 1 || nominal?.type !== 'syntax.nominal') return null;
+  const head = attrFirst(nominal, 'head', '');
+  const name = [...attrValues(nominal, 'dependent'), head].join(' ').trim();
+  const parts = nameParts(name);
+  if (!parts.length || parts.some((part) => {
+    const lower = part.toLowerCase();
+    return PRONOUNS.has(lower) || (STOP_WORDS.has(lower) && !NAME_PARTICLES.has(lower));
+  })) return null;
+  if (explicit) return { name, nominal };
+  if (!isUpperStart(parts[0]) || !isUpperStart(parts.at(-1))
+      || parts.some((part) => !isUpperStart(part) && !NAME_PARTICLES.has(part))) return null;
+  const existing = catalog.lookup(name.toLowerCase());
+  return !existing || existing.types.has('k.people.person') ? { name, nominal } : null;
+}
+
+function sentencesForNameClaims(circuit, { text, discourse }) {
+  const source = String(text ?? '');
+  const unquoted = maskQuotedSelfReferences(source);
+  if (!discourse) return [{ circuit, text: source, unquoted }];
+  let offset = 0;
+  const sentences = [];
+  for (const sentence of discourse.sentences) {
+    const start = source.indexOf(sentence.text, offset);
+    const end = start + sentence.text.length;
+    offset = end;
+    if (!sentence.sop) continue;
+    sentences.push({
+      circuit: Circuit.fromSop(sentence.sop),
+      text: sentence.text,
+      unquoted: unquoted.slice(start, end),
+    });
+  }
+  return sentences;
 }
 
 function collectClauseOrderedTokens(circuit, clauseWire) {
@@ -349,33 +416,14 @@ export function opLexBind({ circuit, ctx, wave }) {
     const subjId = attrFirst(c, 'subject', '').replace('$', '');
     const subj = nominalPhraseInfo(circuit, circuit.get(subjId));
     const subjLower = subj.heads.map((h) => h.toLowerCase());
-    const depsLower = subj.dependents.map((d) => d.toLowerCase());
     const verb = lemmatizeVerb(attrFirst(c, 'verb', ''));
     const hasNeg = attrValues(c, 'negation').length > 0;
     const compIds = attrValues(c, 'complement');
     if (subjLower.includes('it') && verb === 'be' && ((hasNeg && !compIds.length) || hasYouSubjectClause)) {
       if (subjId) skipDummyItIds.add(subjId);
     }
-    if (attrFirst(c, 'form') === 'declarative' && verb === 'be') {
-      if (depsLower.includes('my') && subjLower.includes('name')) {
-        for (const compId of compIds) {
-          for (const h of nominalPhraseInfo(circuit, circuit.get(compId)).heads) {
-            skipUserNames.add(h.toLowerCase());
-          }
-        }
-      } else if (subjLower.includes('i')) {
-        for (const compId of compIds) {
-          for (const h of nominalPhraseInfo(circuit, circuit.get(compId)).heads) {
-            if (isUpperStart(h) && h !== 'I') {
-              const existing = catalog.lookup(h.toLowerCase());
-              if (!existing || existing.types.has('k.people.person')) {
-                skipUserNames.add(h.toLowerCase());
-              }
-            }
-          }
-        }
-      }
-    }
+    const predicate = namePredicate(circuit, c, catalog);
+    if (predicate) skipUserNames.add(predicate.nominal.id);
   }
 
   const contextTokens = [...collectCircuitTokens(circuit), ...tokenizePlain(ctx.text)];
@@ -446,7 +494,7 @@ export function opLexBind({ circuit, ctx, wave }) {
   for (const n of nominals) {
     if (skipDummyItIds.has(n.id)) continue;
     const head = cleanWord(attrFirst(n, 'head', ''));
-    if (!head || skipUserNames.has(head.toLowerCase())) continue;
+    if (!head || skipUserNames.has(n.id)) continue;
     const deps = attrValues(n, 'dependent');
     const depsLower = deps.map((d) => d.toLowerCase());
     const nonStopDeps = deps.filter((d) => !STOP_WORDS.has(d.toLowerCase()) && !WH_WORDS.has(d.toLowerCase()));
@@ -506,8 +554,8 @@ export function opLexBind({ circuit, ctx, wave }) {
 }
 
 /**
- * Step 2a (g_interpret -> interpret.emit_claims): extract user_name & user_like claims
- * purely from declarative syntax.clause + lex.cue(claim) wires.
+ * Step 2a (g_interpret -> interpret.emit_claims): extract name assertions from all
+ * sentence parses and like assertions from the primary syntax and its lexical cues.
  */
 export function opInterpretEmitClaims({ circuit, ctx, wave }) {
   const { catalog } = ctx;
@@ -519,6 +567,24 @@ export function opInterpretEmitClaims({ circuit, ctx, wave }) {
   );
 
   const added = [];
+  let reportedName = null;
+  for (const sentence of sentencesForNameClaims(circuit, ctx)) {
+    for (const clause of sentence.circuit.byType('syntax.clause')) {
+      const predicate = namePredicate(sentence.circuit, clause, catalog);
+      if (!predicate) continue;
+      const { name } = predicate;
+      if (sentence.text !== sentence.unquoted && !sentence.unquoted.replace(/\s+/g, ' ').includes(name)) continue;
+      reportedName = name;
+    }
+  }
+  if (reportedName) {
+    added.push(circuit.makeWire(circuit.nextId('tc'), 'turn.claim', {
+      kind: 'user_name',
+      key: 'name',
+      val: reportedName,
+    }, { kind: 'atom', key: 'atom', val: 'string' }));
+  }
+
   for (const c of clauses) {
     if (attrFirst(c, 'form') !== 'declarative') continue;
     const verb = lemmatizeVerb(attrFirst(c, 'verb', ''));
@@ -529,32 +595,7 @@ export function opInterpretEmitClaims({ circuit, ctx, wave }) {
     if (!isFirstPerson) continue;
 
     const compInfos = attrValues(c, 'complement').map((id) => nominalPhraseInfo(circuit, circuit.get(id)));
-    if (subjLower.includes('name') && verb === 'be') {
-      for (const ci of compInfos) {
-        for (const h of ci.heads) {
-          added.push(circuit.makeWire(circuit.nextId('tc'), 'turn.claim', {
-            kind: 'user_name',
-            key: 'name',
-            val: h,
-          }, { kind: 'atom', key: 'atom', val: 'atom' }));
-        }
-      }
-    } else if (subjLower.includes('i') && verb === 'be') {
-      for (const ci of compInfos) {
-        for (const h of ci.heads) {
-          if (isUpperStart(h) && h !== 'I') {
-            const existing = catalog.lookup(h.toLowerCase());
-            if (!existing || existing.types.has('k.people.person')) {
-              added.push(circuit.makeWire(circuit.nextId('tc'), 'turn.claim', {
-                kind: 'user_name',
-                key: 'name',
-                val: h,
-              }, { kind: 'atom', key: 'atom', val: 'atom' }));
-            }
-          }
-        }
-      }
-    } else if (likeClaimTokens.has(verb)) {
+    if (likeClaimTokens.has(verb)) {
       for (const ci of compInfos) {
         for (const p of ci.phrases) {
           const ent = catalog.lookup(p) || catalog.lookup(lemmatizeNoun(p));

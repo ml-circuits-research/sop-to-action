@@ -44,3 +44,7 @@
 @pt.translate plan.template name=translate_task level=subgoal order=1 requires=translate_text unsatisfiable="no op in knowledge/tools/ops.sop provides translate_text yet"
 
 @pt.search plan.template name=search_task level=subgoal order=1 requires=search_internet
+
+@pt.ask_capabilities plan.template name=ask_capabilities_task level=subgoal order=1 requires=list_capabilities
+@pt.random_fact plan.template name=random_fact_task level=subgoal order=1 requires=sample_fact
+@pt.recall_request plan.template name=recall_request_task level=subgoal order=1 requires=recall_request

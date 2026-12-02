@@ -10,6 +10,9 @@ import { opInternetSearch } from './internet-search.mjs';
 import {
   opCompareExplain,
   opKnowledgeIntrospect,
+  opKnowledgeRandomFact,
+  opSessionCapabilities,
+  opSessionRecallRequest,
   opSessionSetTopic,
   opTextCompose,
 } from './conversational.mjs';
@@ -112,6 +115,9 @@ export function createRewriterRegistry() {
     // strategy answers them the same way.
     'text.compose': opTextCompose,
     'knowledge.introspect': opKnowledgeIntrospect,
+    'knowledge.random_fact': opKnowledgeRandomFact,
+    'session.capabilities': opSessionCapabilities,
+    'session.recall_request': opSessionRecallRequest,
     'compare.explain': opCompareExplain,
     'session.set_topic': opSessionSetTopic,
     'internet.search': opInternetSearch,

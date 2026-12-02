@@ -11,6 +11,20 @@ function isDigitChar(ch) {
   return c >= 48 && c <= 57;
 }
 
+export function nameParts(phrase) {
+  const parts = phrase.split(/\s+/);
+  return parts.every((part) => /^\p{L}[\p{L}\p{M}'’-]*$/u.test(part)) ? parts : [];
+}
+
+export function maskQuotedSelfReferences(text) {
+  // Retain quoted name values and keep offsets stable across sentence boundaries.
+  return text.replace(
+    /"[^"]*"|“[^”]*”|‘(?:[^’]|(?<=\p{L})’(?=\p{L}))*’|(?<![\p{L}\p{N}])'(?:[^']|(?<=\p{L})'(?=\p{L}))*'(?![\p{L}\p{N}])/gu,
+    (quote) => /(?<![\p{L}\p{N}])(?:i|my)(?![\p{L}\p{N}])/iu.test(quote)
+      ? ' '.repeat(quote.length) : quote,
+  );
+}
+
 /**
  * Pure character-loop multi-sentence splitter (zero regexes) preserving decimals (1.10)
  * and common abbreviations (Dr., Mr., U.S., Inc.) for dynamic paragraph/discourse parsing.
@@ -87,7 +101,10 @@ export async function createNluReader({ strategy = 'spacy' } = {}) {
     name: actualName,
     async parse(text) {
       const t0 = performance.now();
-      const res = await reader.propose(text);
+      // spaCy can detach the subject from the curly first-person contraction in a subclause.
+      // Preserve apostrophes in names such as O’Connell and keep the submitted text in the result.
+      const input = String(text ?? '').replace(/(?<![\p{L}\p{N}])(i)’(m)(?![\p{L}\p{N}])/giu, "$1'$2");
+      const res = await reader.propose(input);
       const ms = performance.now() - t0;
       const sop = res.candidates?.[0]?.sop || null;
       return {

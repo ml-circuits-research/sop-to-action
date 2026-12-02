@@ -59,7 +59,8 @@
 # when the answer resembles an earlier sentence — refusing a new question is a worse failure than
 # repeating a clause. The exemption is computed by turnExemptions (ask_* intents and the
 # question-shaped request kinds), so the gate keeps its protection for open remarks.
-@dc.repeat.fact discourse.constraint name=no_repeat_entity_attr_val action=deny scope=finding match_by=entity_attr_val window=0 on_hit=vary_or_drop unless=final_answer unless=reask_reformat unless=computed_answer unless=question_intent priority=89
+# A remembered finding acknowledges a fresh user assertion, even when the value is familiar.
+@dc.repeat.fact discourse.constraint name=no_repeat_entity_attr_val action=deny scope=finding match_by=entity_attr_val window=0 on_hit=vary_or_drop unless=final_answer unless=reask_reformat unless=computed_answer unless=question_intent allow_kind=remembered priority=89
 @dc.repeat.clause discourse.constraint name=no_repeat_clause action=deny scope=move_text match_by=clause_hash window=0 on_hit=drop_or_vary unless=final_answer unless=reask_reformat unless=computed_answer unless=question_intent priority=88
 @dc.repeat.near discourse.constraint name=no_repeat_near_clause action=deny scope=move_text match_by=token_jaccard window=12 threshold=0.82 on_hit=drop_or_vary unless=final_answer unless=reask_reformat unless=computed_answer unless=question_intent priority=86
 @dc.repeat.pattern discourse.constraint name=rotate_pattern action=prefer scope=pattern match_by=pattern_id window=6 on_hit=rotate_pattern priority=70

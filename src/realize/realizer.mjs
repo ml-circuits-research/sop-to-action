@@ -244,6 +244,7 @@ export class DiscourseRealizer {
    */
   realize({ circuit, moveWires, session, rng, catalog = null, prefs = null, discipline = 'normal', maxSentences = null, recentPatterns = null }) {
     const sentences = [];
+    const protectedSentences = [];
     const uses = [];
     // Pattern rotation: the patterns the last turns already used are tried last, so two
     // consecutive greetings (or citations) never come out in the same wording. The window is
@@ -302,6 +303,13 @@ export class DiscourseRealizer {
         const conditions = likes.length
           ? (userName ? ['name_and_likes', 'has_name'] : ['name_and_likes'])
           : (userName ? ['has_name'] : []);
+        const previousName = nameF && circuit.byType('mem.fact')
+          .find((fact) => attrFirst(fact, 'key') === 'user_name');
+        const previousValue = attrFirst(previousName, 'val', '');
+        if (previousValue && userName && !likes.length) {
+          conditions.unshift(previousValue.normalize().toLowerCase() === userName.normalize().toLowerCase()
+            ? 'name_restatement' : 'name_correction');
+        }
         const pattern = pick('ack_remember', conditions, mw);
         record(pattern);
         if (pattern && likes.length) {
@@ -311,7 +319,9 @@ export class DiscourseRealizer {
             likes_list: formatList(likes),
           })));
         } else if (pattern && userName) {
-          sentences.push(endSentence(this._fill(pattern.text, { user_name: userName })));
+          const acknowledgement = endSentence(this._fill(pattern.text, { user_name: userName }));
+          sentences.push(acknowledgement);
+          if (nameF) protectedSentences.push(acknowledgement);
         }
       } else if (move === 'honest_unknown') {
         const texts = findings.map((f) => attrFirst(f, 'text')).filter(Boolean);
@@ -422,6 +432,6 @@ export class DiscourseRealizer {
     const text = preserveLayout
       ? kept.join('\n').trim()
       : kept.join(' ').split(' ').filter(Boolean).join(' ').trim();
-    return { text, sentences: kept, uses };
+    return { text, sentences: kept, uses, protectedSentences };
   }
 }

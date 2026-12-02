@@ -226,6 +226,7 @@ export function loadOpCapabilities({ opsFile = OPS_CATALOG_FILE } = {}) {
       provides: attrValues(w, 'provides').map(String),
       priority: Number(attrFirst(w, 'priority', 50)),
       summary: attrFirst(w, 'summary', ''),
+      userLabel: attrFirst(w, 'user_label', ''),
     });
   }
   const data = { ops, file: opsFile };

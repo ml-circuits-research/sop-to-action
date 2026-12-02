@@ -1,4 +1,5 @@
 import { attrFirst, attrValues } from '../core/sop.mjs';
+import { readNarrativeRequest } from '../nlu/narrative-request.mjs';
 
 /**
  * The declared `target_scope` of one turn.intent wire. Patterns carry it as the payload alias
@@ -156,6 +157,7 @@ export function extractFeatures(circuit, session = {}, { text = '' } = {}) {
     has_spell_inferred: origins.includes('spell_inferred') ? 'true' : 'false',
     turn_words: turnWords,
     short_turn: turnWords > 0 && turnWords <= 5 ? 'true' : 'false',
+    ...readNarrativeRequest(circuit, session),
     ...intentPrefFeatures,
   };
 }

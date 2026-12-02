@@ -33,6 +33,7 @@ const KINDS = [
   // conversational request kinds: answer what is understood (creative, introspection, ranking,
   // comparison, an explicit topic switch)
   'creative', 'introspect', 'superlative', 'compare', 'switch_topic',
+  'ask_capabilities', 'random_fact', 'recall_request',
   // the assistant answering about its own state ("who do you miss?")
   'self_report',
   'search',

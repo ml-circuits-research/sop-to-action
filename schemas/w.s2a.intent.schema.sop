@@ -28,8 +28,8 @@
 #            arg.style/arg.supported for instructions, arg.q_kind for questions)
 # source    the syntax/lexical wire id the intent was derived from (kind=atom)
 @turn.intent core.type of=turn.intent closed=true
-@turn.intent.kind core.slot of=turn.intent key=kind id=false required=true present=true kind=atom enum=state_rule enum=state_pref enum=add_knowledge enum=ask_question enum=instruct enum=correct enum=greet enum=smalltalk enum=praise enum=thanks enum=critique enum=epistemic_check enum=command enum=proofread enum=summarize enum=rewrite enum=outline enum=extract enum=compose enum=translate enum=creative enum=introspect enum=superlative enum=compare enum=switch_topic enum=self_report enum=search
-@turn.intent.target core.slot of=turn.intent key=target kind=atom many=true
+@turn.intent.kind core.slot of=turn.intent key=kind id=false required=true present=true kind=atom enum=state_rule enum=state_pref enum=add_knowledge enum=ask_question enum=instruct enum=correct enum=greet enum=smalltalk enum=praise enum=thanks enum=critique enum=epistemic_check enum=command enum=proofread enum=summarize enum=rewrite enum=outline enum=extract enum=compose enum=translate enum=creative enum=introspect enum=superlative enum=compare enum=switch_topic enum=self_report enum=search enum=ask_capabilities enum=random_fact enum=recall_request
+@turn.intent.target core.slot of=turn.intent key=target kind=atom kind=string many=true
 @turn.intent.target_scope core.slot of=turn.intent key=target_scope kind=atom enum=explicit_only enum=anaphor_focus enum=session_focus enum=meta_self enum=none default=explicit_only
 @turn.intent.polarity core.slot of=turn.intent key=polarity kind=atom enum=pos enum=neg
 @turn.intent.arg core.slot of=turn.intent key=arg prefix=true many=true kind=atom kind=string kind=boolean kind=number
@@ -48,14 +48,14 @@
 #           none", e.g. when.feature=q_kind=* or when.feature=has_self_cue=true
 # not.*     mirrored exclusions for the three condition families
 # arg.*     payload copied verbatim onto the emitted turn.intent; values of the form %name are
-#           resolved by the engine (%text, %first_entity, %primary_entity, %clause_slot, %q_kind)
+#           resolved by the engine (%text, %first_entity, %primary_entity, %clause_slot, %q_kind, %feature.<name>)
 # priority  higher wins when two patterns emit the same (kind, target)
 # fallback  true = only evaluated when no non-fallback pattern matched (the smalltalk catch-all)
 # payload   true = this request may carry input text after a colon
 # directive true = require cue evidence outside quotations and explicit text payloads
 @intent.pattern core.type of=intent.pattern closed=true
 @intent.pattern.name core.slot of=intent.pattern key=name id=true required=true present=true kind=atom
-@intent.pattern.kind core.slot of=intent.pattern key=kind required=true present=true kind=atom enum=state_rule enum=state_pref enum=add_knowledge enum=ask_question enum=instruct enum=correct enum=greet enum=smalltalk enum=praise enum=thanks enum=critique enum=epistemic_check enum=command enum=proofread enum=summarize enum=rewrite enum=outline enum=extract enum=compose enum=translate enum=creative enum=introspect enum=superlative enum=compare enum=switch_topic enum=self_report enum=search
+@intent.pattern.kind core.slot of=intent.pattern key=kind required=true present=true kind=atom enum=state_rule enum=state_pref enum=add_knowledge enum=ask_question enum=instruct enum=correct enum=greet enum=smalltalk enum=praise enum=thanks enum=critique enum=epistemic_check enum=command enum=proofread enum=summarize enum=rewrite enum=outline enum=extract enum=compose enum=translate enum=creative enum=introspect enum=superlative enum=compare enum=switch_topic enum=self_report enum=search enum=ask_capabilities enum=random_fact enum=recall_request
 @intent.pattern.when.cue core.slot of=intent.pattern key=when.cue many=true kind=atom kind=string
 @intent.pattern.when.syntax core.slot of=intent.pattern key=when.syntax many=true kind=atom
 @intent.pattern.when.feature core.slot of=intent.pattern key=when.feature many=true kind=atom kind=string

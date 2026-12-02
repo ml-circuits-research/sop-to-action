@@ -207,14 +207,15 @@ const ROLE_KINDS = new Set([
 for (const kind of TEXT_TRACE_KINDS) ROLE_KINDS.add(kind);
 
 /**
- * Capability ops (text.compose, knowledge.introspect, compare.explain, session.set_topic) publish
- * the answer they assembled from data as one finding whose source shard is the op itself. That
- * finding IS the turn's answer, so no plain fact retrieved for the same turn is spoken beside it.
+ * A capability op can publish the answer itself. Its source_op identifies the executing op when
+ * source_shard must identify a separate evidence source, or utility: marks the existing replies
+ * whose source is the computation. A generic fact should not be spoken beside that answer.
  */
 const CAPABILITY_SHARD_PREFIX = 'utility:';
 
 export function isCapabilityFinding(f) {
-  return String(attrFirst(f, 'source_shard', '')).startsWith(CAPABILITY_SHARD_PREFIX);
+  return Boolean(attrFirst(f, 'source_op'))
+    || String(attrFirst(f, 'source_shard', '')).startsWith(CAPABILITY_SHARD_PREFIX);
 }
 
 /** Meta question kinds that must not end with a conversational follow-up. */
@@ -233,6 +234,7 @@ const ARTIFACT_PRIORITY = [
   'extracted_item',
   EMPTY_EXTRACTION_KIND,
   'formatted_output',
+  'narrative_result',
 ];
 
 export function primaryArtifactIds(circuit) {
@@ -250,11 +252,9 @@ export function primaryArtifactIds(circuit) {
 }
 
 /**
- * The intent kinds that hand the system a payload (the request-verb kinds of the closed kind
- * vocabulary in schemas/w.s2a.intent.schema.sop). Their answer is the artifact their tool
- * published, never prose about it.
+ * The intent kinds whose tool can publish a standalone artifact.
  */
-export const REQUEST_INTENT_KINDS = new Set(['proofread', 'summarize', 'rewrite', 'outline', 'extract']);
+export const REQUEST_INTENT_KINDS = new Set(['proofread', 'summarize', 'rewrite', 'outline', 'extract', 'creative']);
 
 /**
  * Does this turn answer with an artifact instead of prose? The resolved `output_discipline`
@@ -372,7 +372,7 @@ function isComputedFinding(f) {
  */
 function isUtilityFinding(f) {
   const shard = attrFirst(f, 'source_shard', '');
-  return isComputedFinding(f) || shard.startsWith('practical/');
+  return isComputedFinding(f) || Boolean(attrFirst(f, 'source_op')) || shard.startsWith('practical/');
 }
 
 /**
@@ -712,6 +712,9 @@ export function planDiscourseMoves({ circuit, session = {}, style, finalAnswer =
   const withText = (kinds) => findings.filter((f) => kinds.includes(attrFirst(f, 'kind')) && findingText(f));
 
   const remembered = withText(['remembered']);
+  const nameOnly = remembered.length > 0
+    && remembered.every((finding) => attrFirst(finding, 'attr') === 'name')
+    && ['greet', 'open_remark'].includes(qKind);
   const unknowns = withText(['unknown_entity']);
   const missing = withText(['missing_attribute']);
   const serendipity = withText(['serendipity']);
@@ -758,7 +761,7 @@ export function planDiscourseMoves({ circuit, session = {}, style, finalAnswer =
   // Hooks: at most one next to a real answer, two for a purely social turn. avoid_dry_lists drops
   // hooks that only re-state an attribute the answer already covered. A capability answer is
   // complete on its own, so an unrelated fact hung on it would only be noise.
-  if (serendipity.length && !capabilityAnswered) {
+  if (serendipity.length && !capabilityAnswered && !nameOnly) {
     const answeredAttrs = new Set(chosenPrimary.map((f) => attrFirst(f, 'attr', '')).filter(Boolean));
     const bridgeEntities = new Set(bridges.map((b) => String(attrFirst(b, 'entity', '')).toLowerCase()));
     let pool = serendipity.filter((s) => !bridgeEntities.has(String(attrFirst(s, 'entity', '')).toLowerCase()));
@@ -802,8 +805,10 @@ function bareAnswerMove(circuit, turn, dropped, format) {
   const askedValue = attrFirst(question, 'val', '').toLowerCase();
   const findingEntity = (finding) => attrFirst(finding, 'entity', '').toLowerCase();
   const answers = findings.filter((finding) => {
-    if (!question || !turn.targets.has(findingEntity(finding)) || (numberOnly && attrFirst(finding, 'verdict'))) return false;
-    if (attrFirst(finding, 'answer_to') === question.id) return true;
+    if (!question || (numberOnly && attrFirst(finding, 'verdict'))) return false;
+    const matchesTarget = turn.targets.has(findingEntity(finding));
+    if (attrFirst(finding, 'answer_to') === question.id && (matchesTarget || !turn.targets.size)) return true;
+    if (!matchesTarget) return false;
     if (numberOnly) return false;
     if (['verify_ability', 'verify_prop'].includes(questionKind)
       && ['yes', 'no'].includes(attrFirst(finding, 'verdict'))) {
@@ -1057,7 +1062,19 @@ export function opChatReply({ circuit, ctx, wave }) {
   // Only a move that still carries material is a planned move; a surviving move with no findings
   // (a closing question, a greeting) rides along with it and is dropped with it.
   const standaloneReply = Boolean(standaloneReplyRule && plannedByPolicy.length);
-  const existingMoves = artifactAnswers || bareMove || standaloneReply
+  // A selected request op supplies the answer to its plan step. Keep its provenance independent
+  // of the evidence shard, and let the shared reply prefer it over a strategy's generic moves.
+  const goalSteps = new Set(attrValues(circuit.byType('plan.goal')[0], 'steps'));
+  const plannedCaps = new Set(circuit.byType('plan.step')
+    .filter((step) => goalSteps.has(step.id) && attrFirst(step, 'status') === 'done')
+    .map((step) => attrFirst(step, 'cap', '')));
+  const requestAnswerIds = circuit.activeByType('solve.finding')
+    .filter((finding) => filter.kept.has(finding.id)
+      && attrFirst(finding, 'source_op')
+      && plannedCaps.has(attrFirst(finding, 'source_op')))
+    .map((finding) => finding.id);
+  const requestMove = requestAnswerIds.length ? { move: 'answer_primary', refIds: requestAnswerIds } : null;
+  const existingMoves = artifactAnswers || bareMove || standaloneReply || requestMove
     ? []
     : strategyMoves.filter((m) => survives(m) && attrValues(m, 'finding').length);
   const unusedMoves = strategyMoves.filter((m) => !existingMoves.includes(m));
@@ -1068,7 +1085,7 @@ export function opChatReply({ circuit, ctx, wave }) {
   let planned = false;
 
   if (!moveWires.length) {
-    const plannedMoves = standaloneReply ? [] : bareMove ? [bareMove] : planDiscourseMoves({
+    const plannedMoves = standaloneReply ? [] : bareMove ? [bareMove] : requestMove ? [requestMove] : planDiscourseMoves({
       circuit,
       session,
       style,
@@ -1145,6 +1162,7 @@ export function opChatReply({ circuit, ctx, wave }) {
   }
 
   // ---- 4. Post-realization clause guard --------------------------------------
+  for (const sentence of realized.protectedSentences || []) protectedTexts.add(clauseKey(sentence));
   const guard = guardClauses({
     sentences: realized.sentences,
     constraints,
@@ -1327,6 +1345,22 @@ export function commitTurnToSession(session, circuit, { text = '', replyText = n
   session.deliveredLog = session.deliveredLog.filter((e) => e.turn !== turnIndex).concat([deliveredEntry]).slice(-40);
   session.deliveredSources = [...new Set([...(session.deliveredSources || []), ...deliveredEntry.sources])].slice(-200);
 
+  // Remember the request's bound cast even when a grounded story lacked source
+  // material, so a request to invent something can retain the same subject.
+  const narrativeGoal = circuit.byType('plan.goal')
+    .find((wire) => attrFirst(wire, 'kind') === 'compose_narrative');
+  const narrativeIntent = circuit.get(attrFirst(narrativeGoal, 'intents'));
+  const cast = attrFirst(narrativeIntent, 'arg.cast', '');
+  const narrative = cast && attrFirst(narrativeIntent, 'arg.style') === 'request'
+    ? {
+      topic: attrFirst(narrativeIntent, 'target', ''),
+      cast,
+      name: attrFirst(narrativeIntent, 'arg.name', ''),
+      trait: attrFirst(narrativeIntent, 'arg.trait', ''),
+      audience: attrFirst(narrativeIntent, 'arg.audience', ''),
+    }
+    : null;
+
   const last = session.history[session.history.length - 1];
   if (last && last.userText === text) {
     // This turn is already recorded (a strategy committed it) — merge instead of double-appending.
@@ -1341,11 +1375,13 @@ export function commitTurnToSession(session, circuit, { text = '', replyText = n
     last.facts = facts;
     last.entities = [...new Set([...(last.entities || []), ...entities])];
     if (lastArtifact) last.lastArtifact = lastArtifact;
+    if (narrative) last.narrative = narrative;
     return last;
   }
 
   const entry = { userText: text, replyText: reply, entities, facts: deliveredFacts };
   if (lastArtifact) entry.lastArtifact = lastArtifact;
+  if (narrative) entry.narrative = narrative;
   session.history.push(entry);
   return entry;
 }

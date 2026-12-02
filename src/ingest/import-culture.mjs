@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SchemaValidator } from '../core/schema-validator.mjs';
 import { attrValues, formatSop, writeVal } from '../core/sop.mjs';
+import { isStandaloneFact } from '../knowledge/standalone-fact.mjs';
 import { buildShardHeader, describeShardWires } from './skw-header.mjs';
 
 const CULTURE_DIR = fileURLToPath(new URL('../../knowledge/knowledge/culture', import.meta.url));
@@ -373,14 +374,14 @@ export async function runCultureImport({ outputDir = CULTURE_DIR, catalog = CULT
       const qid = wiki.wikibase_item || '';
       const wd = wdPrimary[qid] || {};
       const desc = wd.descriptions?.en?.value || wiki.description || '';
-      const { lead, detail, causal } = extractSentenceFacts(wiki.extract);
+      const { lead, detail, causal } = wiki.type === 'disambiguation' ? {} : extractSentenceFacts(wiki.extract);
 
       const attrs = {
         name: [canonicalName],
         domain: [domain],
         qid: qid ? [qid] : [],
         summary: desc ? [desc] : [],
-        lead_fact: lead ? [lead] : [],
+        lead_fact: isStandaloneFact(lead) ? [lead] : [],
         detail_fact: detail && detail !== causal ? [detail] : [],
         causal_fact: causal ? [causal] : [],
       };

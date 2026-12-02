@@ -20,5 +20,6 @@
 # when requires ⊆ provides (exact set inclusion, never similarity), so the expansion is
 # deterministic. `summary` stays the human-facing sentence; the tags are the machine-facing ones.
 # `priority` breaks ties between two ops providing the same tags (higher wins, deterministic).
-@op.decl.provides core.slot of=op.decl key=provides many=true kind=atom enum=answer_question enum=retrieve_fact enum=compose_narrative enum=transform_text enum=proofread_text enum=summarize_text enum=rewrite_text enum=outline_text enum=extract_text enum=translate_text enum=introspect_catalog enum=compare_entities enum=set_topic enum=confirm_claim enum=acknowledge enum=abstain enum=remember enum=compute enum=reason enum=read_turn enum=plan_step enum=mark_state enum=search_internet
+@op.decl.provides core.slot of=op.decl key=provides many=true kind=atom enum=answer_question enum=retrieve_fact enum=compose_narrative enum=transform_text enum=proofread_text enum=summarize_text enum=rewrite_text enum=outline_text enum=extract_text enum=translate_text enum=introspect_catalog enum=compare_entities enum=set_topic enum=confirm_claim enum=acknowledge enum=abstain enum=remember enum=compute enum=reason enum=read_turn enum=plan_step enum=mark_state enum=search_internet enum=list_capabilities enum=sample_fact enum=recall_request
 @op.decl.priority core.slot of=op.decl key=priority kind=integer min=0 max=1000 default=50
+@op.decl.user_label core.slot of=op.decl key=user_label kind=string

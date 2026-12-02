@@ -34,6 +34,9 @@
 @gm.introspect goal.map name=goal_introspect for_intent=introspect kind=introspect_catalog artifact=answer template=introspect_task label="enumerate my topics" priority=88
 @gm.compare goal.map name=goal_compare for_intent=compare kind=compare_entities artifact=answer template=compare_task label="compare two topics" priority=88
 @gm.switch goal.map name=goal_switch for_intent=switch_topic kind=set_topic artifact=acknowledgement template=switch_task label="switch the topic" priority=86
+@gm.ask_capabilities goal.map name=goal_ask_capabilities for_intent=ask_capabilities kind=answer_question artifact=answer template=ask_capabilities_task label="list available capabilities" priority=94
+@gm.random_fact goal.map name=goal_random_fact for_intent=random_fact kind=answer_question artifact=answer template=random_fact_task label="tell a random fact" priority=94
+@gm.recall_request goal.map name=goal_recall_request for_intent=recall_request kind=answer_question artifact=answer template=recall_request_task label="recall the previous request" priority=94
 
 # --- kinds another layer owns (explicitly, so the parity check can be total) --
 @gm.ask goal.map name=goal_ask_question for_intent=ask_question unsupported="the decision table plans fact questions (query.solve, solve.definition, utility.solve, ...)"

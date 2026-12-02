@@ -107,9 +107,10 @@ function knownEntities(circuit) {
 }
 
 /** Resolve the `%name` payload placeholders documented in knowledge/rules/intent/patterns.sop. */
-export function resolveIntentValue(value, { circuit, text = '', suffix = null } = {}) {
+export function resolveIntentValue(value, { circuit, text = '', suffix = null, features = null } = {}) {
   if (typeof value !== 'string' || !value.startsWith('%')) return value;
   const ents = knownEntities(circuit);
+  if (value.startsWith('%feature.')) return features?.[value.slice(9)] ?? null;
   if (value === '%text') return String(text ?? '').trim();
   if (value === '%suffix') return suffix;
   if (value === '%first_entity') return attrFirst(ents[0], 'name', '') || null;
@@ -246,7 +247,7 @@ export function matchIntentPatterns({ circuit, ctx = {}, patterns = [], features
 
   const winners = new Map();
   for (const { pattern, triggerId, position, suffix } of matched) {
-    const target = resolveIntentValue(pattern.target, { circuit, text: ctx.text });
+    const target = resolveIntentValue(pattern.target, { circuit, text: ctx.text, features: feats });
     const preference = pattern.args['arg.pref'];
     const key = preference
       ? `pref|${preference}|${pattern.args['arg.scope'] || 'session'}`
@@ -314,12 +315,13 @@ export function opInterpretIntent({ circuit, ctx = {}, wave, patterns = null }) 
       source: triggerId || undefined,
     };
     for (const [key, raw] of Object.entries(pattern.args)) {
-      const value = resolveIntentValue(raw, { circuit, text: ctx.text, suffix });
+      const value = resolveIntentValue(raw, { circuit, text: ctx.text, suffix, features });
       if (value === null || value === undefined || value === '') continue;
       attrs[key] = value;
     }
     const id = reusable.get(intentIdentity(attrs)) || circuit.nextId('ti');
-    added.push(circuit.makeWire(id, 'turn.intent', attrs));
+    const targetRole = String(target || '').includes(' ') ? { target: 'string' } : {};
+    added.push(circuit.makeWire(id, 'turn.intent', attrs, targetRole));
   }
 
   if (added.length || prior.length) {
@@ -357,7 +359,7 @@ export function opIntentDispatch({ circuit, ctx = {}, wave }) {
   const alreadyPublished = (cap) => circuit.byType('solve.finding')
     .some((f) => {
       const shard = attrFirst(f, 'source_shard', '');
-      return shard === cap || shard === `utility:${cap}`;
+      return shard === cap || shard === `utility:${cap}` || attrFirst(f, 'source_op') === cap;
     });
   const goal = circuit.byType('plan.goal')[0];
   const goalSteps = new Set(attrValues(goal, 'steps').map((id) => String(id).replace(/^\$/, '')));
