@@ -1,0 +1,9 @@
+Run: 2026-12-02T12:38:50.080Z | seed 101
+
+## wire (nlu: spacy)
+
+Final answers:
+- turn 1 (exact: no): I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet. [FAIL]
+- turn 2 (contains: a spider has eight legs): I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet. [FAIL]
+
+Auto: 0/2

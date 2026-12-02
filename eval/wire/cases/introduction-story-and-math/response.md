@@ -1,0 +1,41 @@
+Run: 2026-12-02T12:38:50.080Z | seed 101
+
+## wire (nlu: spacy)
+
+Final answers:
+- turn 1 (contains: Olivaw): I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet. [FAIL]
+- turn 1 (contains: Juh): I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet. [FAIL]
+- turn 2 (contains: you are Juh): I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet. [FAIL]
+- turn 3 (contains: you are Juh): I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet. [FAIL]
+- turn 4 (contains: Juh): I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet. [FAIL]
+- turn 4 (contains: I remember): I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet. [FAIL]
+- turn 5 (contains: Juh): I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet. [FAIL]
+- turn 5 (contains: I remember): I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet. [FAIL]
+- turn 6 (contains: you are Juh): I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet. [FAIL]
+- turn 7 (contains: Juh): I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet. [FAIL]
+- turn 7 (min sentences: 2): I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet. [PASS]
+- turn 7 (finding kind: narrative_result): I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet. [FAIL]
+- turn 7 (excludes: southeastern France): I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet. [PASS]
+- turn 8 (contains: Juh): I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet. [FAIL]
+- turn 8 (min sentences: 2): I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet. [PASS]
+- turn 8 (finding kind: narrative_result): I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet. [FAIL]
+- turn 8 (excludes: rephrase): I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet. [PASS]
+- turn 9 (contains: invent something): I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet. [FAIL]
+- turn 9 (contains: story): I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet. [FAIL]
+- turn 9 (contains: Juh): I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet. [FAIL]
+- turn 9 (excludes: I refused): I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet. [PASS]
+- turn 10 (contains: rabbits): I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet. [FAIL]
+- turn 10 (min sentences: 2): I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet. [PASS]
+- turn 10 (finding kind: narrative_result): I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet. [FAIL]
+- turn 11 (contains: arithmetic): I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet. [FAIL]
+- turn 12 (contains: arithmetic): I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet. [FAIL]
+- turn 13 (source shard: culture/): I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet. [FAIL]
+- turn 13 (excludes: may refer to): I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet. [PASS]
+- turn 14 (contains: 7.3891): I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet. [FAIL]
+- turn 15 (contains: 10005): I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet. [FAIL]
+- turn 16 (contains: 3): I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet. [FAIL]
+- turn 17 (contains: 1004): I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet. [FAIL]
+- turn 19 (contains: 1 2 4 8 16 32 64): I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet. [FAIL]
+- turn 19 (excludes: 128): I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet. [PASS]
+
+Auto: 8/34

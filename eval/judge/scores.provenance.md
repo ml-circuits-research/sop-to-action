@@ -1,4 +1,8 @@
-# Luna reviews of Olivaw's default chat
+# Luna reviews of Olivaw chat engines
+
+## First topological engine
+
+One GPT-6 Luna judge reviewed the two conversation-only tickets from the 200-conversation WildChat replay of runtime `f251555`. Selection used one seeded control and one proxy disagreement. The judge saw neither source IDs nor metrics. Scores for naturalness/correctness were 2/1 and 3/1. Both users requested work the assistant did not complete. These judgments describe the two tickets. The earlier reviews below describe the ensemble reference. [Scores, sampling reasons and input digest](wire-first-iteration.json) · [External run](../external/wire/wildchat-1m.last-run.md)
 
 ## Live dialogue with Juh
 
