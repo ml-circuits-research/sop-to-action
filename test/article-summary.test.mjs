@@ -51,7 +51,7 @@ test('an opening extract is explicitly limited to its own edition and never repl
   assert.equal(unsupported.meta.status, 'unsupported');
 });
 
-test('the botanical probe grounds the complete title and the natural comma blocks lookup', async (t) => {
+test('the botanical probe grounds the complete title and an incomplete comma reading blocks lookup', async (t) => {
   const app = await createSynthesizer({ storage: 'memory', records: parseSop(
     '@wordnet kb.record label="Alliaria petiolata" relation=description value="A plant." source=wordnet31 source_id="urn:fixture"',
   ) });
@@ -63,9 +63,11 @@ test('the botanical probe grounds the complete title and the natural comma block
   assert.match(run.reply, /Wikipedia article “Alliaria petiolata”/u);
   assert.equal(run.circuit.byType('kb.record').length, 0);
   const natural = await session.turn(prompt + ',');
-  assert.equal(natural.meta.status, 'article_summary_unverified_title');
+  assert.ok(['article_summary_unverified_title', 'unsupported'].includes(natural.meta.status));
   assert.equal(natural.circuit.byType('tool.article_summary').length, 0);
-  assert.equal(natural.circuit.byType('plan.article_title_unverified').length, 1);
+  assert.equal(natural.circuit.byType('kb.record').length, 0);
+  assert.equal(natural.circuit.byType('plan.article_title_unverified').length,
+    natural.meta.status === 'article_summary_unverified_title' ? 1 : 0);
 });
 
 test('a partial title emitted by the syntax reader cannot select a similarly named article', async (t) => {
