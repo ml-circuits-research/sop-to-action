@@ -1,0 +1,2 @@
+@formats.standard graph.value_class member="brief" member="synopsis"
+@formats.extended graph.value_class member="brief" member="synopsis" member="article"

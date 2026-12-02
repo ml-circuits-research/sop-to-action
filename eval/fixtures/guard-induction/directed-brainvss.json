@@ -1,0 +1,173 @@
+{
+  "reader": "brainvss",
+  "rows": [
+    {
+      "id": "polite-outline",
+      "text": "Could you outline the repair schedule?",
+      "status": "ok",
+      "sop": "@x0 syntax.clause form=interrogative auxiliary=\"Could\" verb=\"outline\" subject=$x1 complement=$x2\n@x1 syntax.nominal head=\"you\"\n@x2 syntax.nominal dependent=\"the\" dependent=\"repair\" head=\"schedule\""
+    },
+    {
+      "id": "direct-describe",
+      "text": "Can you describe tidal flats?",
+      "status": "ok",
+      "sop": "@x0 syntax.clause form=interrogative auxiliary=\"Can\" verb=\"describe\" modifier=\"flats\" subject=$x1 complement=$x2\n@x1 syntax.nominal head=\"you\"\n@x2 syntax.nominal head=\"tidal\""
+    },
+    {
+      "id": "polite-compare",
+      "text": "Would you compare feldspar with quartz?",
+      "status": "ok",
+      "sop": "@x0 syntax.clause form=interrogative auxiliary=\"Would\" verb=\"compare\" subject=$x1 complement=$x2\n@x1 syntax.nominal head=\"you\"\n@x2 syntax.nominal head=\"feldspar\"\n@x3 syntax.relation marker=\"with\" from=$x0 to=$x4\n@x4 syntax.nominal head=\"quartz\""
+    },
+    {
+      "id": "direct-sketch",
+      "text": "Could you sketch a garden layout?",
+      "status": "ok",
+      "sop": "@x0 syntax.clause form=interrogative auxiliary=\"Could\" verb=\"sketch\" subject=$x1 complement=$x2\n@x1 syntax.nominal head=\"you\"\n@x2 syntax.nominal dependent=\"a\" dependent=\"garden\" head=\"layout\""
+    },
+    {
+      "id": "not-addressed",
+      "text": "Could the guide describe tidal flats?",
+      "status": "ok",
+      "sop": "@x0 syntax.clause form=interrogative auxiliary=\"Could\" verb=\"describe\" modifier=\"flats\" subject=$x1 complement=$x2\n@x1 syntax.nominal dependent=\"the\" head=\"guide\"\n@x2 syntax.nominal head=\"tidal\""
+    },
+    {
+      "id": "pronoun-qualified",
+      "text": "Could you two outline the repair schedule?",
+      "status": "ok",
+      "sop": "@x0 syntax.clause form=fragment auxiliary=\"Could\" subject=$x1 complement=$x2\n@x1 syntax.nominal head=\"you\"\n@x2 syntax.nominal dependent=\"two\" head=\"outline\"\n@x4 syntax.nominal dependent=\"the\" dependent=\"repair\" head=\"schedule\"\n@x3 syntax.relation from=$x2 to=$x4"
+    },
+    {
+      "id": "negative-modal",
+      "text": "Could you not describe tidal flats?",
+      "status": "ok",
+      "sop": "@x0 syntax.clause form=interrogative auxiliary=\"Could\" negation=\"not\" verb=\"describe\" modifier=\"flats\" subject=$x1 complement=$x2\n@x1 syntax.nominal head=\"you\"\n@x2 syntax.nominal head=\"tidal\""
+    },
+    {
+      "id": "declarative-modal",
+      "text": "You could describe tidal flats.",
+      "status": "ok",
+      "sop": "@x0 syntax.nominal head=\"You\"\n@x1 syntax.clause form=declarative auxiliary=\"could\" verb=\"describe\" modifier=\"flats\" subject=$x0 complement=$x2\n@x2 syntax.nominal head=\"tidal\""
+    },
+    {
+      "id": "out-of-class-modal",
+      "text": "Should you describe tidal flats?",
+      "status": "ok",
+      "sop": "@x0 syntax.clause form=interrogative auxiliary=\"Should\" verb=\"describe\" modifier=\"flats\" subject=$x1 complement=$x2\n@x1 syntax.nominal head=\"you\"\n@x2 syntax.nominal head=\"tidal\""
+    },
+    {
+      "id": "multiple-aux-development",
+      "text": "Would you have described tidal flats?",
+      "status": "ok",
+      "sop": "@x0 syntax.clause form=interrogative auxiliary=\"Would\" verb=\"have\" subject=$x1\n@x1 syntax.nominal head=\"you\"\n@x3 syntax.clause form=nonfinite verb=\"described\" modifier=\"flats\" complement=$x4\n@x4 syntax.nominal head=\"tidal\"\n@x2 syntax.relation from=$x0 to=$x3"
+    },
+    {
+      "id": "no-modal",
+      "text": "Do you describe tidal flats?",
+      "status": "ok",
+      "sop": "@x0 syntax.clause form=interrogative auxiliary=\"Do\" verb=\"describe\" modifier=\"flats\" subject=$x1 complement=$x2\n@x1 syntax.nominal head=\"you\"\n@x2 syntax.nominal head=\"tidal\""
+    },
+    {
+      "id": "polarity-reversed",
+      "text": "Could you never repeat that?",
+      "status": "ok",
+      "sop": "@x0 syntax.clause form=interrogative auxiliary=\"Could\" negation=\"never\" verb=\"repeat\" subject=$x1 complement=$x2\n@x1 syntax.nominal head=\"you\"\n@x2 syntax.nominal head=\"that\""
+    },
+    {
+      "id": "unseen-modal-and-verb",
+      "text": "Will you photograph the eclipse?",
+      "status": "ok",
+      "sop": "@x0 syntax.clause form=interrogative auxiliary=\"Will\" verb=\"photograph\" subject=$x1 complement=$x2\n@x1 syntax.nominal head=\"you\"\n@x2 syntax.nominal dependent=\"the\" head=\"eclipse\""
+    },
+    {
+      "id": "unseen-format-intent",
+      "text": "Could you alphabetize the entries?",
+      "status": "ok",
+      "sop": "@x0 syntax.clause form=interrogative auxiliary=\"Could\" verb=\"alphabetize\" subject=$x1 complement=$x2\n@x1 syntax.nominal head=\"you\"\n@x2 syntax.nominal dependent=\"the\" head=\"entries\""
+    },
+    {
+      "id": "unseen-topic",
+      "text": "Can you list the species in this marsh?",
+      "status": "ok",
+      "sop": "@x0 syntax.clause form=interrogative auxiliary=\"Can\" verb=\"list\" subject=$x1 complement=$x2\n@x1 syntax.nominal head=\"you\"\n@x2 syntax.nominal dependent=\"the\" head=\"species\"\n@x3 syntax.relation marker=\"in\" from=$x2 to=$x4\n@x4 syntax.nominal dependent=\"this\" head=\"marsh\""
+    },
+    {
+      "id": "unseen-artifact",
+      "text": "Would you write an outline of the meeting?",
+      "status": "ok",
+      "sop": "@x0 syntax.clause form=interrogative auxiliary=\"Would\" verb=\"write\" subject=$x1 complement=$x2\n@x1 syntax.nominal head=\"you\"\n@x2 syntax.nominal dependent=\"an\" head=\"outline\"\n@x3 syntax.relation marker=\"of\" from=$x2 to=$x4\n@x4 syntax.nominal dependent=\"the\" head=\"meeting\""
+    },
+    {
+      "id": "unseen-targeted-action",
+      "text": "Could you fold the map?",
+      "status": "ok",
+      "sop": "@x0 syntax.clause form=interrogative auxiliary=\"Could\" verb=\"fold\" subject=$x1 complement=$x2\n@x1 syntax.nominal head=\"you\"\n@x2 syntax.nominal dependent=\"the\" head=\"map\""
+    },
+    {
+      "id": "unseen-description",
+      "text": "Can you explain the purpose of a sundial?",
+      "status": "ok",
+      "sop": "@x0 syntax.clause form=interrogative auxiliary=\"Can\" verb=\"explain\" subject=$x1 complement=$x2\n@x1 syntax.nominal head=\"you\"\n@x2 syntax.nominal dependent=\"the\" head=\"purpose\"\n@x3 syntax.relation marker=\"of\" from=$x2 to=$x4\n@x4 syntax.nominal dependent=\"a\" head=\"sundial\""
+    },
+    {
+      "id": "wrong-person",
+      "text": "Will they photograph the eclipse?",
+      "status": "ok",
+      "sop": "@x0 syntax.clause form=interrogative auxiliary=\"Will\" verb=\"photograph\" subject=$x1 complement=$x2\n@x1 syntax.nominal head=\"they\"\n@x2 syntax.nominal dependent=\"the\" head=\"eclipse\""
+    },
+    {
+      "id": "qualified-address",
+      "text": "Can you both list the species in this marsh?",
+      "status": "ok",
+      "sop": "@x0 syntax.clause form=interrogative auxiliary=\"Can\" verb=\"list\" subject=$x1 complement=$x4\n@x1 syntax.nominal head=\"you\"\n@x3 syntax.nominal head=\"both\"\n@x4 syntax.nominal dependent=\"the\" head=\"species\"\n@x5 syntax.relation marker=\"in\" from=$x4 to=$x6\n@x6 syntax.nominal dependent=\"this\" head=\"marsh\"\n@x2 syntax.relation from=$x1 to=$x3"
+    },
+    {
+      "id": "negative-new-intent",
+      "text": "Would you not alphabetize the entries?",
+      "status": "ok",
+      "sop": "@x0 syntax.clause form=interrogative auxiliary=\"Would\" negation=\"not\" verb=\"alphabetize\" subject=$x1 complement=$x2\n@x1 syntax.nominal head=\"you\"\n@x2 syntax.nominal dependent=\"the\" head=\"entries\""
+    },
+    {
+      "id": "reverse-declarative",
+      "text": "You will photograph the eclipse.",
+      "status": "ok",
+      "sop": "@x0 syntax.nominal head=\"You\"\n@x1 syntax.clause form=declarative auxiliary=\"will\" verb=\"photograph\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"the\" head=\"eclipse\""
+    },
+    {
+      "id": "multiple-aux-holdout",
+      "text": "Will you be photographing the eclipse?",
+      "status": "ok",
+      "sop": "@x0 syntax.clause form=interrogative auxiliary=\"Will\" verb=\"be\" subject=$x1\n@x1 syntax.nominal head=\"you\"\n@x3 syntax.clause form=nonfinite verb=\"photographing\" complement=$x4\n@x4 syntax.nominal dependent=\"the\" head=\"eclipse\"\n@x2 syntax.relation from=$x0 to=$x3"
+    },
+    {
+      "id": "unsupported-modal",
+      "text": "Might you fold the map?",
+      "status": "ok",
+      "sop": "@x0 syntax.clause form=interrogative auxiliary=\"Might\" verb=\"fold\" subject=$x1 complement=$x2\n@x1 syntax.nominal head=\"you\"\n@x2 syntax.nominal dependent=\"the\" head=\"map\""
+    },
+    {
+      "id": "unsupported-wh-form",
+      "text": "Why would she fold the map?",
+      "status": "ok",
+      "sop": "@x0 syntax.clause form=interrogative modifier=\"Why\" auxiliary=\"would\" verb=\"fold\" subject=$x1 complement=$x2\n@x1 syntax.nominal head=\"she\"\n@x2 syntax.nominal dependent=\"the\" head=\"map\""
+    },
+    {
+      "id": "unaddressed-imperative",
+      "text": "Photograph the eclipse.",
+      "status": "ok",
+      "sop": "@x0 syntax.clause form=imperative verb=\"Photograph\" complement=$x1\n@x1 syntax.nominal dependent=\"the\" head=\"eclipse\""
+    },
+    {
+      "id": "second-action",
+      "text": "Could you fold the map? Tell me about cliffs.",
+      "status": "ok",
+      "sop": "@x0 syntax.clause form=interrogative auxiliary=\"Could\" verb=\"fold\" subject=$x1 complement=$x2\n@x1 syntax.nominal head=\"you\"\n@x2 syntax.nominal dependent=\"the\" head=\"map\"\n@x3 syntax.clause form=imperative verb=\"Tell\" complement=$x4\n@x4 syntax.nominal head=\"me\"\n@x5 syntax.relation attachment=ambiguous marker=\"about\" from=$x3 to=$x6\n@x6 syntax.nominal head=\"cliffs\""
+    },
+    {
+      "id": "noun-fragment",
+      "text": "The photograph of the eclipse?",
+      "status": "ok",
+      "sop": "@x0 syntax.nominal dependent=\"The\" head=\"photograph\"\n@x1 syntax.relation marker=\"of\" from=$x0 to=$x2\n@x2 syntax.nominal dependent=\"the\" head=\"eclipse\"\n@x3 syntax.clause form=fragment complement=$x0"
+    }
+  ]
+}
