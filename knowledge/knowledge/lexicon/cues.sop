@@ -158,4 +158,4 @@
 @s2a.w.ask_capabilities core.word text="what can you do" text="what you can do" text="what can you really do" text="what you can really do" text="what you cna" text="what are your capabilities" text="what can you help me with" text="list your capabilities" means=s2a.intent.ask_capabilities core.source="s2a-local 1"
 @s2a.w.random_fact core.word text="random fact" text="surprise me with a fact" means=s2a.intent.random_fact core.source="s2a-local 1"
 @s2a.w.random_fact_polite core.word text="can you" text="could you" text="would you" text="may i have" means=s2a.intent.random_fact_polite core.source="s2a-local 1"
-@s2a.w.recall_request core.word text="what did i just ask" text="what did i just asked" text="what did i ask you" text="what was my last request" text="repeat my last request" text="what was my previous question" means=s2a.intent.recall_request core.source="s2a-local 1"
+@s2a.w.recall_request core.word text="what did i just ask" text="what did i just asked" text="what was my last request" text="repeat my last request" text="what was my previous question" means=s2a.intent.recall_request core.source="s2a-local 1"

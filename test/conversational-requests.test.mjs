@@ -26,7 +26,7 @@ test('Chat strategies execute capability, sample and recall requests through the
         assert.match(empty.reply, /no previous message/);
         const original = 'What is six times seven?';
         await chat.turn(original);
-        const recall = await chat.turn('What did I ask you to do and you refused?');
+        const recall = await chat.turn('What did I just ask you to do and you refused?');
         requestFinding(recall, 'recall_request', 'session.recall_request');
         assert.equal(recall.reply, `Your previous message was “${original}”.`);
 
@@ -104,4 +104,19 @@ test('Random facts exclude source headings and dependent fragments before sampli
   };
   opKnowledgeRandomFact({ circuit, ctx, wave: 0 });
   assert.equal(attrFirst(circuit.byType('solve.finding')[0], 'source_wire'), 'sundials');
+});
+
+test('A question about a standing reply instruction does not trigger immediate request recall', async () => {
+  const synth = await createSynthesizer({ strategy: 'ensemble', nluStrategy: 'hmm-rules', storage: 'memory', seed: 101 });
+  try {
+    const chat = synth.createSession();
+    await chat.turn('Keep your answers short from now on.');
+    await chat.turn('What color is grass?');
+    const result = await chat.turn('And what did I ask you to change about your answers?');
+    assert.ok(!result.circuit.byType('turn.intent').some((wire) => attrFirst(wire, 'kind') === 'recall_request'));
+    assert.ok(!result.circuit.byType('plan.step').some((wire) => attrFirst(wire, 'cap') === 'session.recall_request'));
+    assert.doesNotMatch(result.reply, /What color is grass\?/);
+  } finally {
+    await synth.close();
+  }
 });
