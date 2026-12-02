@@ -13,6 +13,15 @@
     "sha256": "376bef43548543ad0900f9b7a4fbeadece9a607fa62aedbcf383fa49c9194dc2",
     "license": "CC BY 4.0",
     "attribution": "GeoNames geographical database",
-    "terms": "https://www.geonames.org/export/"
+    "terms": "https://www.geonames.org/export/",
+    "archive": "snapshots/geonames-us-20261202.zip"
+  },
+  "wordnet31": {
+    "url": "https://raw.githubusercontent.com/nltk/nltk_data/550b6625bcef1f2abff2ff770a5a0d272c9c6b2a/packages/corpora/wordnet31.zip",
+    "snapshot": "Princeton WordNet 3.1",
+    "sha256": "2a9e7da7d0c17ad875e4171a4d28ae17ab6969c7d67f1cf0f59d65c66d0fdd37",
+    "license": "Princeton WordNet license (included with the source archive)",
+    "attribution": "Princeton University, WordNet",
+    "terms": "https://wordnet.princeton.edu/license-and-commercial-use"
   }
 }

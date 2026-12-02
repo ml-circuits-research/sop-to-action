@@ -20,6 +20,11 @@ def digest(path):
 
 
 def fetch(source, release, cache):
+    if "archive" in release:
+        archive = ROOT / "knowledge/sources" / release["archive"]
+        if digest(archive) != release["sha256"]:
+            raise ValueError(f"Corrupt source snapshot: {archive}")
+        return archive
     dest = cache / release["sha256"]
     if dest.exists() and digest(dest) == release["sha256"]:
         return dest

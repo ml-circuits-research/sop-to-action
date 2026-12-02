@@ -1,5 +1,5 @@
 {
-  "total": 9116099,
+  "total": 10270086,
   "sources": {
     "geonames_us": {
       "records": 8874312,
@@ -8,6 +8,10 @@
     "simplewiki": {
       "records": 241787,
       "sop_sha256": "27f3bb65b1b79f1008f95fad01529399f848bbc8cbaff5e0ee506f8c0b89c1e7"
+    },
+    "wordnet31": {
+      "records": 1153987,
+      "sop_sha256": "41d82fb79caba78eaed0458cf7390e4dc7ca72c7c1113f0105493acb9b60a1ee"
     }
   }
 }
