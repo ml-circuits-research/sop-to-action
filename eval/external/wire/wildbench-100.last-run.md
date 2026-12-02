@@ -2,7 +2,7 @@
 
 Pool wildbench-100 · 100/100 conversations · 160 user turns · spacy · wire · spell off
 
-Sample seed `ff0419964f46b060` · chat seed 101 · 2026-12-02T13:17:10.829Z. Replay with `node eval/external/run.mjs --pool wildbench-100 --percent 100 --sample-seed ff0419964f46b060 --seed 101 --strategy wire --nlu spacy`.
+Sample seed `ff0419964f46b060` · chat seed 101 · 2026-12-02T13:45:06.993Z. Replay with `node eval/external/run.mjs --pool wildbench-100 --percent 100 --sample-seed ff0419964f46b060 --seed 101 --strategy wire --nlu spacy`.
 
 Measured at least one explicit requirement in **0/160 turns**. The other turns have no verifiable requirement in the local checker. The corpus has no general correctness score.
 
@@ -37,7 +37,7 @@ Task results delivered on 0/160 measured wire turns. Delivery requires an answer
 | Stage | Runs | Inputs ready | Outputs attributed | Patch replay equal | Transfers | Receipts | Observations | Stalled | Stage status |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | lexical_admission | 160 | 160/160 | 160/160 | 160/160 | 350 | 160 | 0 | 0 | quiescent 160 |
-| syntax_to_request | 160 | 160/160 | 160/160 | 160/160 | 2101 | 160 | 0 | 0 | quiescent 160 |
+| syntax_to_request | 160 | 160/160 | 160/160 | 160/160 | 2139 | 160 | 0 | 0 | quiescent 160 |
 | request_to_plan | 160 | 160/160 | 160/160 | 160/160 | 0 | 160 | 0 | 0 | quiescent 160 |
 | plan_to_invocation | 160 | 160/160 | 160/160 | 160/160 | 0 | 160 | 0 | 0 | quiescent 160 |
 | invocation_to_result | 160 | n/a | n/a | 160/160 | n/a | n/a | 0 | 0 | quiescent 160 |

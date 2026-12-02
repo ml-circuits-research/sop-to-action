@@ -1,4 +1,4 @@
-Run: 2026-12-02T13:17:10.792Z | seed 101
+Run: 2026-12-02T13:45:06.947Z | seed 101
 
 ## wire (nlu: spacy)
 
@@ -6,7 +6,7 @@ Final answers:
 - turn 1 (contains: Bibi): Bibi [PASS]
 - turn 1 (max sentences: 2): Bibi [PASS]
 - turn 2 (contains: Bibil): I saved that for this session. [FAIL]
-- turn 3 (contains: you are Bibil): I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet. [FAIL]
+- turn 3 (exact: Bibil): Bibil [PASS]
 - turn 4 (contains: Bibi): I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet. [FAIL]
 - turn 4 (contains: Bibil): I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet. [FAIL]
 - turn 4 (excludes: bib): I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet. [PASS]
@@ -29,4 +29,4 @@ Final answers:
 - turn 11 (contains: Nero): I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet. [FAIL]
 - turn 11 (excludes: want a different angle): I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet. [PASS]
 
-Auto: 5/25
+Auto: 6/25

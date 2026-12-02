@@ -1,0 +1,779 @@
+{
+  "syntax": {
+    "stage": "syntax_to_request",
+    "learned": {
+      "stage": "syntax_to_request",
+      "rule": "learned.arrange_as_outline",
+      "type": "wire.action"
+    },
+    "sop": "@learned.arrange_as_outline graph.rule when=\"syntax.clause id=?v1 verb=\\\"Arrange\\\" form=imperative complement=?v4 count.negation=0\" when=\"syntax.nominal id=?v4 head=\\\"this\\\"\" emit=\"wire.action name=outline ref.source=?v1\"",
+    "samples": {
+      "trainingPositive": 2,
+      "trainingNegative": 4,
+      "heldoutPositive": 2,
+      "heldoutNegative": 3
+    },
+    "candidatesEvaluated": 16,
+    "trainingFits": 1,
+    "cases": [
+      {
+        "id": "s1",
+        "split": "train",
+        "label": "positive",
+        "prompt": "Arrange this: Ada found a clock. Ben found a map.",
+        "baseline": {
+          "status": "unsupported",
+          "reply": "I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet.",
+          "firstFailure": "syntax_to_request",
+          "artifact": "unsupported",
+          "writes": [],
+          "selectedService": null,
+          "jobs": 0
+        },
+        "candidate": {
+          "status": "answered",
+          "reply": "1. Ada found a clock.\n2. Ben found a map.",
+          "firstFailure": null,
+          "artifact": "pass",
+          "writes": [
+            {
+              "wire": "gr.75cd7f9f41d1bc2069550f61",
+              "witnesses": [
+                "c1",
+                "n1"
+              ],
+              "downstreamRules": [
+                "wire.request.current"
+              ]
+            }
+          ],
+          "selectedService": "service.outline",
+          "jobs": 1
+        },
+        "frozenReplayEqual": true,
+        "programChanged": true,
+        "schemaValid": true
+      },
+      {
+        "id": "s2",
+        "split": "train",
+        "label": "positive",
+        "prompt": "Arrange this: Uma brought bread. Nora brought tea.",
+        "baseline": {
+          "status": "unsupported",
+          "reply": "I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet.",
+          "firstFailure": "syntax_to_request",
+          "artifact": "unsupported",
+          "writes": [],
+          "selectedService": null,
+          "jobs": 0
+        },
+        "candidate": {
+          "status": "answered",
+          "reply": "1. Uma brought bread.\n2. Nora brought tea.",
+          "firstFailure": null,
+          "artifact": "pass",
+          "writes": [
+            {
+              "wire": "gr.75cd7f9f41d1bc2069550f61",
+              "witnesses": [
+                "c1",
+                "n1"
+              ],
+              "downstreamRules": [
+                "wire.request.current"
+              ]
+            }
+          ],
+          "selectedService": "service.outline",
+          "jobs": 1
+        },
+        "frozenReplayEqual": true,
+        "programChanged": true,
+        "schemaValid": true
+      },
+      {
+        "id": "s3",
+        "split": "train",
+        "label": "negative",
+        "prompt": "Paint this: Ada found a clock.",
+        "baseline": {
+          "status": "unsupported",
+          "reply": "I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet.",
+          "firstFailure": null,
+          "artifact": null,
+          "writes": [],
+          "selectedService": null,
+          "jobs": 0
+        },
+        "candidate": {
+          "status": "unsupported",
+          "reply": "I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet.",
+          "firstFailure": null,
+          "artifact": null,
+          "writes": [],
+          "selectedService": null,
+          "jobs": 0
+        },
+        "frozenReplayEqual": true,
+        "programChanged": true,
+        "schemaValid": true
+      },
+      {
+        "id": "s4",
+        "split": "train",
+        "label": "negative",
+        "prompt": "I arrange this: Ada found a clock.",
+        "baseline": {
+          "status": "unsupported",
+          "reply": "I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet.",
+          "firstFailure": null,
+          "artifact": null,
+          "writes": [],
+          "selectedService": null,
+          "jobs": 0
+        },
+        "candidate": {
+          "status": "unsupported",
+          "reply": "I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet.",
+          "firstFailure": null,
+          "artifact": null,
+          "writes": [],
+          "selectedService": null,
+          "jobs": 0
+        },
+        "frozenReplayEqual": true,
+        "programChanged": true,
+        "schemaValid": true
+      },
+      {
+        "id": "s5",
+        "split": "train",
+        "label": "negative",
+        "prompt": "Do not arrange this: Ada found a clock.",
+        "baseline": {
+          "status": "unsupported",
+          "reply": "I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet.",
+          "firstFailure": null,
+          "artifact": null,
+          "writes": [],
+          "selectedService": null,
+          "jobs": 0
+        },
+        "candidate": {
+          "status": "unsupported",
+          "reply": "I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet.",
+          "firstFailure": null,
+          "artifact": null,
+          "writes": [],
+          "selectedService": null,
+          "jobs": 0
+        },
+        "frozenReplayEqual": true,
+        "programChanged": true,
+        "schemaValid": true
+      },
+      {
+        "id": "s6",
+        "split": "train",
+        "label": "negative",
+        "prompt": "Arrange the chairs: Ada found a clock.",
+        "baseline": {
+          "status": "unsupported",
+          "reply": "I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet.",
+          "firstFailure": null,
+          "artifact": null,
+          "writes": [],
+          "selectedService": null,
+          "jobs": 0
+        },
+        "candidate": {
+          "status": "unsupported",
+          "reply": "I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet.",
+          "firstFailure": null,
+          "artifact": null,
+          "writes": [],
+          "selectedService": null,
+          "jobs": 0
+        },
+        "frozenReplayEqual": true,
+        "programChanged": true,
+        "schemaValid": true
+      },
+      {
+        "id": "s7",
+        "split": "heldout",
+        "label": "positive",
+        "prompt": "Arrange this: Imani traced a fern. Louis traced a rose.",
+        "baseline": {
+          "status": "unsupported",
+          "reply": "I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet.",
+          "firstFailure": "syntax_to_request",
+          "artifact": "unsupported",
+          "writes": [],
+          "selectedService": null,
+          "jobs": 0
+        },
+        "candidate": {
+          "status": "answered",
+          "reply": "1. Imani traced a fern.\n2. Louis traced a rose.",
+          "firstFailure": null,
+          "artifact": "pass",
+          "writes": [
+            {
+              "wire": "gr.75cd7f9f41d1bc2069550f61",
+              "witnesses": [
+                "c1",
+                "n1"
+              ],
+              "downstreamRules": [
+                "wire.request.current"
+              ]
+            }
+          ],
+          "selectedService": "service.outline",
+          "jobs": 1
+        },
+        "frozenReplayEqual": true,
+        "programChanged": true,
+        "schemaValid": true
+      },
+      {
+        "id": "s8",
+        "split": "heldout",
+        "label": "positive",
+        "prompt": "Arrange this: Berta opened the gate. Lina rang the bell.",
+        "baseline": {
+          "status": "unsupported",
+          "reply": "I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet.",
+          "firstFailure": "syntax_to_request",
+          "artifact": "unsupported",
+          "writes": [],
+          "selectedService": null,
+          "jobs": 0
+        },
+        "candidate": {
+          "status": "answered",
+          "reply": "1. Berta opened the gate.\n2. Lina rang the bell.",
+          "firstFailure": null,
+          "artifact": "pass",
+          "writes": [
+            {
+              "wire": "gr.75cd7f9f41d1bc2069550f61",
+              "witnesses": [
+                "c1",
+                "n1"
+              ],
+              "downstreamRules": [
+                "wire.request.current"
+              ]
+            }
+          ],
+          "selectedService": "service.outline",
+          "jobs": 1
+        },
+        "frozenReplayEqual": true,
+        "programChanged": true,
+        "schemaValid": true
+      },
+      {
+        "id": "s9",
+        "split": "heldout",
+        "label": "negative",
+        "prompt": "Do not arrange this: Imani traced a fern.",
+        "baseline": {
+          "status": "unsupported",
+          "reply": "I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet.",
+          "firstFailure": null,
+          "artifact": null,
+          "writes": [],
+          "selectedService": null,
+          "jobs": 0
+        },
+        "candidate": {
+          "status": "unsupported",
+          "reply": "I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet.",
+          "firstFailure": null,
+          "artifact": null,
+          "writes": [],
+          "selectedService": null,
+          "jobs": 0
+        },
+        "frozenReplayEqual": true,
+        "programChanged": true,
+        "schemaValid": true
+      },
+      {
+        "id": "s10",
+        "split": "heldout",
+        "label": "negative",
+        "prompt": "Arrange the vase: Imani traced a fern.",
+        "baseline": {
+          "status": "unsupported",
+          "reply": "I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet.",
+          "firstFailure": null,
+          "artifact": null,
+          "writes": [],
+          "selectedService": null,
+          "jobs": 0
+        },
+        "candidate": {
+          "status": "unsupported",
+          "reply": "I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet.",
+          "firstFailure": null,
+          "artifact": null,
+          "writes": [],
+          "selectedService": null,
+          "jobs": 0
+        },
+        "frozenReplayEqual": true,
+        "programChanged": true,
+        "schemaValid": true
+      },
+      {
+        "id": "s11",
+        "split": "heldout",
+        "label": "negative",
+        "prompt": "Outline this: Lina moved a stool. Berta moved a bench.",
+        "baseline": {
+          "status": "answered",
+          "reply": "1. Lina moved a stool.\n2. Berta moved a bench.",
+          "firstFailure": null,
+          "artifact": "pass",
+          "writes": [],
+          "selectedService": "service.outline",
+          "jobs": 1
+        },
+        "candidate": {
+          "status": "answered",
+          "reply": "1. Lina moved a stool.\n2. Berta moved a bench.",
+          "firstFailure": null,
+          "artifact": "pass",
+          "writes": [],
+          "selectedService": "service.outline",
+          "jobs": 1
+        },
+        "frozenReplayEqual": true,
+        "programChanged": true,
+        "schemaValid": true
+      }
+    ],
+    "heldout": {
+      "total": 5,
+      "baselinePass": 3,
+      "candidatePass": 5
+    }
+  },
+  "plan": {
+    "stage": "request_to_plan",
+    "learned": {
+      "stage": "request_to_plan",
+      "rule": "learned.outline_profile_requirement",
+      "type": "wire.provider_requirement"
+    },
+    "sop": "@learned.outline_profile_requirement graph.rule when=\"wire.request id=?v1 action=outline\" when=\"wire.state_selected key=outline_contract value=\\\"bullets_required\\\"\" emit=\"wire.provider_requirement ref.operation=?v1 attribute=arg.format value=bullets\"",
+    "samples": {
+      "trainingPositive": 2,
+      "trainingNegative": 3,
+      "heldoutPositive": 2,
+      "heldoutNegative": 3
+    },
+    "candidatesEvaluated": 8,
+    "trainingFits": 1,
+    "cases": [
+      {
+        "id": "p1",
+        "split": "train",
+        "label": "positive",
+        "prompt": "Outline this: Rina found a key. Tom opened the gate.",
+        "baseline": {
+          "status": "ambiguous_request",
+          "reply": "More than one tool meets the requirements. Which option should I use?",
+          "firstFailure": "request_to_plan",
+          "artifact": "other-outcome",
+          "writes": [],
+          "selectedService": null,
+          "jobs": 0
+        },
+        "candidate": {
+          "status": "answered",
+          "reply": "- Rina found a key.\n- Tom opened the gate.",
+          "firstFailure": null,
+          "artifact": "pass",
+          "writes": [
+            {
+              "wire": "gr.3e0cdf81f6d72866f90130d6",
+              "witnesses": [
+                "gr.2ab2a30ef233e0bd0939238e",
+                "gr.3e63f365fd01144bd1264f5e"
+              ],
+              "downstreamRules": [
+                "wire.provider.reject"
+              ]
+            }
+          ],
+          "selectedService": "service.experiment_bullets",
+          "jobs": 1
+        },
+        "frozenReplayEqual": true,
+        "programChanged": true,
+        "schemaValid": true
+      },
+      {
+        "id": "p2",
+        "split": "train",
+        "label": "positive",
+        "prompt": "Outline this: Gia planted roses. Owen planted mint.",
+        "baseline": {
+          "status": "ambiguous_request",
+          "reply": "More than one tool meets the requirements. Which option should I use?",
+          "firstFailure": "request_to_plan",
+          "artifact": "other-outcome",
+          "writes": [],
+          "selectedService": null,
+          "jobs": 0
+        },
+        "candidate": {
+          "status": "answered",
+          "reply": "- Gia planted roses.\n- Owen planted mint.",
+          "firstFailure": null,
+          "artifact": "pass",
+          "writes": [
+            {
+              "wire": "gr.3e0cdf81f6d72866f90130d6",
+              "witnesses": [
+                "gr.2ab2a30ef233e0bd0939238e",
+                "gr.3e63f365fd01144bd1264f5e"
+              ],
+              "downstreamRules": [
+                "wire.provider.reject"
+              ]
+            }
+          ],
+          "selectedService": "service.experiment_bullets",
+          "jobs": 1
+        },
+        "frozenReplayEqual": true,
+        "programChanged": true,
+        "schemaValid": true
+      },
+      {
+        "id": "p3",
+        "split": "train",
+        "label": "negative",
+        "prompt": "Outline this: Gia planted roses.",
+        "baseline": {
+          "status": "ambiguous_request",
+          "reply": "More than one tool meets the requirements. Which option should I use?",
+          "firstFailure": null,
+          "artifact": null,
+          "writes": [],
+          "selectedService": null,
+          "jobs": 0
+        },
+        "candidate": {
+          "status": "ambiguous_request",
+          "reply": "More than one tool meets the requirements. Which option should I use?",
+          "firstFailure": null,
+          "artifact": null,
+          "writes": [],
+          "selectedService": null,
+          "jobs": 0
+        },
+        "frozenReplayEqual": true,
+        "programChanged": true,
+        "schemaValid": true
+      },
+      {
+        "id": "p4",
+        "split": "train",
+        "label": "negative",
+        "prompt": "Outline this: Gia planted roses.",
+        "baseline": {
+          "status": "ambiguous_request",
+          "reply": "More than one tool meets the requirements. Which option should I use?",
+          "firstFailure": null,
+          "artifact": null,
+          "writes": [],
+          "selectedService": null,
+          "jobs": 0
+        },
+        "candidate": {
+          "status": "ambiguous_request",
+          "reply": "More than one tool meets the requirements. Which option should I use?",
+          "firstFailure": null,
+          "artifact": null,
+          "writes": [],
+          "selectedService": null,
+          "jobs": 0
+        },
+        "frozenReplayEqual": true,
+        "programChanged": true,
+        "schemaValid": true
+      },
+      {
+        "id": "p5",
+        "split": "train",
+        "label": "negative",
+        "prompt": "Proofread this: i planted roses.",
+        "baseline": {
+          "status": "answered",
+          "reply": "I planted roses.",
+          "firstFailure": null,
+          "artifact": "pass",
+          "writes": [],
+          "selectedService": "service.proofread",
+          "jobs": 1
+        },
+        "candidate": {
+          "status": "answered",
+          "reply": "I planted roses.",
+          "firstFailure": null,
+          "artifact": "pass",
+          "writes": [],
+          "selectedService": "service.proofread",
+          "jobs": 1
+        },
+        "frozenReplayEqual": true,
+        "programChanged": true,
+        "schemaValid": true
+      },
+      {
+        "id": "p6",
+        "split": "heldout",
+        "label": "positive",
+        "prompt": "Outline this: Miro counted oaks. Etta tagged elms.",
+        "baseline": {
+          "status": "ambiguous_request",
+          "reply": "More than one tool meets the requirements. Which option should I use?",
+          "firstFailure": "request_to_plan",
+          "artifact": "other-outcome",
+          "writes": [],
+          "selectedService": null,
+          "jobs": 0
+        },
+        "candidate": {
+          "status": "answered",
+          "reply": "- Miro counted oaks.\n- Etta tagged elms.",
+          "firstFailure": null,
+          "artifact": "pass",
+          "writes": [
+            {
+              "wire": "gr.3e0cdf81f6d72866f90130d6",
+              "witnesses": [
+                "gr.2ab2a30ef233e0bd0939238e",
+                "gr.3e63f365fd01144bd1264f5e"
+              ],
+              "downstreamRules": [
+                "wire.provider.reject"
+              ]
+            }
+          ],
+          "selectedService": "service.experiment_bullets",
+          "jobs": 1
+        },
+        "frozenReplayEqual": true,
+        "programChanged": true,
+        "schemaValid": true
+      },
+      {
+        "id": "p7",
+        "split": "heldout",
+        "label": "positive",
+        "prompt": "Outline this: Eve moved the kettle. Ivan set out cups.",
+        "baseline": {
+          "status": "ambiguous_request",
+          "reply": "More than one tool meets the requirements. Which option should I use?",
+          "firstFailure": "request_to_plan",
+          "artifact": "other-outcome",
+          "writes": [],
+          "selectedService": null,
+          "jobs": 0
+        },
+        "candidate": {
+          "status": "answered",
+          "reply": "- Eve moved the kettle.\n- Ivan set out cups.",
+          "firstFailure": null,
+          "artifact": "pass",
+          "writes": [
+            {
+              "wire": "gr.3e0cdf81f6d72866f90130d6",
+              "witnesses": [
+                "gr.2ab2a30ef233e0bd0939238e",
+                "gr.3e63f365fd01144bd1264f5e"
+              ],
+              "downstreamRules": [
+                "wire.provider.reject"
+              ]
+            }
+          ],
+          "selectedService": "service.experiment_bullets",
+          "jobs": 1
+        },
+        "frozenReplayEqual": true,
+        "programChanged": true,
+        "schemaValid": true
+      },
+      {
+        "id": "p8",
+        "split": "heldout",
+        "label": "negative",
+        "prompt": "Outline this: Etta tagged elms.",
+        "baseline": {
+          "status": "ambiguous_request",
+          "reply": "More than one tool meets the requirements. Which option should I use?",
+          "firstFailure": null,
+          "artifact": null,
+          "writes": [],
+          "selectedService": null,
+          "jobs": 0
+        },
+        "candidate": {
+          "status": "ambiguous_request",
+          "reply": "More than one tool meets the requirements. Which option should I use?",
+          "firstFailure": null,
+          "artifact": null,
+          "writes": [],
+          "selectedService": null,
+          "jobs": 0
+        },
+        "frozenReplayEqual": true,
+        "programChanged": true,
+        "schemaValid": true
+      },
+      {
+        "id": "p9",
+        "split": "heldout",
+        "label": "negative",
+        "prompt": "Outline this: Etta tagged elms.",
+        "baseline": {
+          "status": "ambiguous_request",
+          "reply": "More than one tool meets the requirements. Which option should I use?",
+          "firstFailure": null,
+          "artifact": null,
+          "writes": [],
+          "selectedService": null,
+          "jobs": 0
+        },
+        "candidate": {
+          "status": "ambiguous_request",
+          "reply": "More than one tool meets the requirements. Which option should I use?",
+          "firstFailure": null,
+          "artifact": null,
+          "writes": [],
+          "selectedService": null,
+          "jobs": 0
+        },
+        "frozenReplayEqual": true,
+        "programChanged": true,
+        "schemaValid": true
+      },
+      {
+        "id": "p10",
+        "split": "heldout",
+        "label": "negative",
+        "prompt": "Proofread this: i tagged elms.",
+        "baseline": {
+          "status": "answered",
+          "reply": "I tagged elms.",
+          "firstFailure": null,
+          "artifact": "pass",
+          "writes": [],
+          "selectedService": "service.proofread",
+          "jobs": 1
+        },
+        "candidate": {
+          "status": "answered",
+          "reply": "I tagged elms.",
+          "firstFailure": null,
+          "artifact": "pass",
+          "writes": [],
+          "selectedService": "service.proofread",
+          "jobs": 1
+        },
+        "frozenReplayEqual": true,
+        "programChanged": true,
+        "schemaValid": true
+      }
+    ],
+    "heldout": {
+      "total": 5,
+      "baselinePass": 3,
+      "candidatePass": 5
+    }
+  },
+  "combined": [
+    {
+      "label": "baseline",
+      "status": "unsupported",
+      "reply": "I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet.",
+      "firstFailure": "syntax_to_request",
+      "artifact": "unsupported",
+      "writes": [],
+      "selectedService": null,
+      "jobs": 0
+    },
+    {
+      "label": "syntax-only",
+      "status": "ambiguous_request",
+      "reply": "More than one tool meets the requirements. Which option should I use?",
+      "firstFailure": "request_to_plan",
+      "artifact": "other-outcome",
+      "writes": [
+        {
+          "wire": "gr.75cd7f9f41d1bc2069550f61",
+          "witnesses": [
+            "c1",
+            "n1"
+          ],
+          "downstreamRules": [
+            "wire.request.current"
+          ]
+        }
+      ],
+      "selectedService": null,
+      "jobs": 0
+    },
+    {
+      "label": "plan-only",
+      "status": "unsupported",
+      "reply": "I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet.",
+      "firstFailure": "syntax_to_request",
+      "artifact": "unsupported",
+      "writes": [],
+      "selectedService": null,
+      "jobs": 0
+    },
+    {
+      "label": "both",
+      "status": "answered",
+      "reply": "- Alma opened the library.\n- Noor counted the books.",
+      "firstFailure": null,
+      "artifact": "pass",
+      "writes": [
+        {
+          "wire": "gr.75cd7f9f41d1bc2069550f61",
+          "witnesses": [
+            "c1",
+            "n1"
+          ],
+          "downstreamRules": [
+            "wire.request.current"
+          ]
+        },
+        {
+          "wire": "gr.3e0cdf81f6d72866f90130d6",
+          "witnesses": [
+            "gr.2ab2a30ef233e0bd0939238e",
+            "gr.3e63f365fd01144bd1264f5e"
+          ],
+          "downstreamRules": [
+            "wire.provider.reject"
+          ]
+        }
+      ],
+      "selectedService": "service.experiment_bullets",
+      "jobs": 1
+    }
+  ]
+}

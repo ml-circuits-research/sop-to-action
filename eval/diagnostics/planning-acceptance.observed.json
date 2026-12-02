@@ -1,0 +1,170 @@
+[
+  {
+    "id": "ordered-copyedit-outline",
+    "prompt": "Proofread this, then outline it: i can't carry the lantern. we waited by the door.",
+    "expected": "1. I can't carry the lantern.\n2. We waited by the door.",
+    "reply": "1. I can't carry the lantern.\n2. We waited by the door.",
+    "status": "answered",
+    "classification": "pass",
+    "artifactMatches": true,
+    "path": {
+      "ok": true,
+      "reply": "reply1",
+      "goal": "gr.594a46c10e441513182f7fa5",
+      "input": "stage.lexical_admission.entry.payload",
+      "effects": [
+        {
+          "requirement": "proofread_text",
+          "capabilities": [
+            "proofread_text"
+          ],
+          "step": "gr.eaf5b75fa49726926f3a546e",
+          "service": "service.proofread",
+          "invocation": "gr.f3f63d75f61ea5318eb4d95b",
+          "artifact": "gr.914e78f4a90c93f103bd3050"
+        },
+        {
+          "requirement": "outline_text",
+          "capabilities": [
+            "outline_text"
+          ],
+          "step": "gr.57903daf3987395927f3e086",
+          "service": "service.outline",
+          "invocation": "gr.7d42361614e794bd33e71938",
+          "artifact": "gr.bda5b732aaae1867ad9d5ff3"
+        }
+      ]
+    }
+  },
+  {
+    "id": "ordered-date-extraction-outline",
+    "prompt": "Extract the dates, then outline it: Booking opens on February 8, 2031. The hall is upstairs. Tickets close on March 12, 2031.",
+    "expected": "1. Booking opens on February 8, 2031.\n2. Tickets close on March 12, 2031.",
+    "reply": "1. Booking opens on February 8, 2031.\n2. Tickets close on March 12, 2031.",
+    "status": "answered",
+    "classification": "pass",
+    "artifactMatches": true,
+    "path": {
+      "ok": true,
+      "reply": "reply1",
+      "goal": "gr.6455a279e7faa7ccbceeb4b9",
+      "input": "stage.lexical_admission.entry.payload",
+      "effects": [
+        {
+          "requirement": "extract_text",
+          "capabilities": [
+            "extract_text"
+          ],
+          "step": "gr.1c521e89e8826cf56929412b",
+          "service": "service.extract_dates",
+          "invocation": "gr.4fe0838f39fd0c928dae4395",
+          "artifact": "gr.3ea9e2438b0506b99531648b"
+        },
+        {
+          "requirement": "outline_text",
+          "capabilities": [
+            "outline_text"
+          ],
+          "step": "gr.762b8a98269a40bd2a092fd9",
+          "service": "service.outline",
+          "invocation": "gr.bac4801e8610c974c7069ecf",
+          "artifact": "gr.5376468fadf9ab1cb9a09590"
+        }
+      ]
+    }
+  },
+  {
+    "id": "goal-numbered-digest",
+    "prompt": "Give me a numbered digest of this note: Intake moved to Room C. The print desk has spare paper.",
+    "expected": "1. Intake moved to Room C.\n2. The print desk has spare paper.",
+    "reply": "1. Intake moved to Room C.\n2. The print desk has spare paper.",
+    "status": "answered",
+    "classification": "pass",
+    "artifactMatches": true,
+    "path": {
+      "ok": true,
+      "reply": "reply1",
+      "goal": "gr.2aecb1dd72582aab8d600c99",
+      "input": "stage.lexical_admission.entry.payload",
+      "effects": [
+        {
+          "requirement": null,
+          "capabilities": [
+            "proofread_text"
+          ],
+          "step": "gr.d54b0511a6cd978b8a9e0f92",
+          "service": "service.proofread",
+          "invocation": "gr.526c9d4a7d2aa2f50a7767a5",
+          "artifact": "gr.cd3159649e3547e74d49366e"
+        },
+        {
+          "requirement": "summarize_text",
+          "capabilities": [
+            "summarize_text"
+          ],
+          "step": "gr.ca50faa134fcdb0825e52bf4",
+          "service": "service.summarize",
+          "invocation": "gr.0b2a2b8f4a75be6ee2c13aed",
+          "artifact": "gr.5d8db6821fd55533d5a4bb14"
+        },
+        {
+          "requirement": "outline_text",
+          "capabilities": [
+            "outline_text"
+          ],
+          "step": "gr.73c361e49a0eb66273c8b0ef",
+          "service": "service.outline",
+          "invocation": "gr.2b84c3e33d7f7a1de335976c",
+          "artifact": "gr.b59663e2f6662766df704c82"
+        }
+      ]
+    }
+  },
+  {
+    "id": "goal-numbered-date-digest",
+    "prompt": "I need a numbered digest of this note, with only the entries that mention dates: Booking opens on February 8, 2031. The hall is upstairs. Tickets close on March 12, 2031.",
+    "expected": "1. Booking opens on February 8, 2031.\n2. Tickets close on March 12, 2031.",
+    "reply": "1. Booking opens on February 8, 2031.\n2. Tickets close on March 12, 2031.",
+    "status": "answered",
+    "classification": "pass",
+    "artifactMatches": true,
+    "path": {
+      "ok": true,
+      "reply": "reply1",
+      "goal": "gr.3e752c1e8a592ef34ca9f822",
+      "input": "stage.lexical_admission.entry.payload",
+      "effects": [
+        {
+          "requirement": null,
+          "capabilities": [
+            "proofread_text"
+          ],
+          "step": "gr.14d8b30010921415eb32f8c4",
+          "service": "service.proofread",
+          "invocation": "gr.6cc240f14f52675bc3ae7bfb",
+          "artifact": "gr.c85affed36b01d719d19af45"
+        },
+        {
+          "requirement": "extract_text",
+          "capabilities": [
+            "extract_text"
+          ],
+          "step": "gr.0ce39c1ceb7863e985981cc3",
+          "service": "service.extract_dates",
+          "invocation": "gr.2234924e94a9b8f46c50b0c7",
+          "artifact": "gr.d30a6387adb9fed62ce5ba92"
+        },
+        {
+          "requirement": "outline_text",
+          "capabilities": [
+            "outline_text"
+          ],
+          "step": "gr.aff1845605f6977662749eca",
+          "service": "service.outline",
+          "invocation": "gr.4f8e64c24d2589b7129d76a8",
+          "artifact": "gr.074bdde61cf61f67fddace9c"
+        }
+      ]
+    }
+  }
+]

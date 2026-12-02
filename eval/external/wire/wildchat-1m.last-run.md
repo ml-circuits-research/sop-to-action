@@ -2,7 +2,7 @@
 
 Pool wildchat-1m · 200/20000 conversations · 341 user turns · spacy · wire · spell off
 
-Sample seed `d143ec0ff2fd2d18` · chat seed 101 · 2026-12-02T13:17:10.889Z. Replay with `node eval/external/run.mjs --pool wildchat-1m --percent 1 --sample-seed d143ec0ff2fd2d18 --seed 101 --strategy wire --nlu spacy`.
+Sample seed `d143ec0ff2fd2d18` · chat seed 101 · 2026-12-02T13:45:07.049Z. Replay with `node eval/external/run.mjs --pool wildchat-1m --percent 1 --sample-seed d143ec0ff2fd2d18 --seed 101 --strategy wire --nlu spacy`.
 
 Measured at least one explicit requirement in **1/341 turns**. The other turns have no verifiable requirement in the local checker. The corpus has no general correctness score.
 
@@ -37,8 +37,8 @@ Task results delivered on 1/341 measured wire turns. Delivery requires an answer
 | Stage | Runs | Inputs ready | Outputs attributed | Patch replay equal | Transfers | Receipts | Observations | Stalled | Stage status |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | lexical_admission | 341 | 341/341 | 341/341 | 341/341 | 750 | 341 | 0 | 0 | quiescent 341 |
-| syntax_to_request | 341 | 341/341 | 341/341 | 341/341 | 3624 | 341 | 0 | 0 | quiescent 341 |
-| request_to_plan | 341 | 341/341 | 341/341 | 341/341 | 42 | 341 | 0 | 0 | quiescent 341 |
+| syntax_to_request | 341 | 341/341 | 341/341 | 341/341 | 3714 | 341 | 0 | 0 | quiescent 341 |
+| request_to_plan | 341 | 341/341 | 341/341 | 341/341 | 55 | 341 | 0 | 0 | quiescent 341 |
 | plan_to_invocation | 341 | 341/341 | 341/341 | 341/341 | 40 | 341 | 0 | 0 | quiescent 341 |
 | invocation_to_result | 341 | 3/3 | 3/3 | 341/341 | 35 | 5 | 0 | 0 | quiescent 341 |
 | result_to_reply | 341 | 341/341 | 341/341 | 341/341 | 1062 | 341 | 0 | 0 | quiescent 341 |
