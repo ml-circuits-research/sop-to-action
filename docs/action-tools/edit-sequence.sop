@@ -1,0 +1,59 @@
+# Design fixture. Planned artifacts describe ports and carry no computed values.
+@plan design.plan goal="Extract the ordered inventory numbers and render a short outline." returns=$reply
+
+@text design.artifact kind=text_document origin=user literal="we found 18 bolts. the shelf was dusty. we counted 43 washers."
+@style design.artifact kind=format_constraint origin=installed literal="Preserve supplied details and normalize sentence case."
+@numberRule design.artifact kind=filter_spec origin=installed literal="Select numeric tokens using the declared English quantity grammar."
+@catalog design.artifact kind=catalog origin=installed literal="Local revisioned template catalog."
+@pick design.artifact kind=artifact_query origin=fixture literal="Select the inventory-list template."
+
+@normalized design.artifact kind=text_document origin=planned
+@tokens design.artifact kind=token_sequence origin=planned
+@spans design.artifact kind=sequence origin=planned
+@numbers design.artifact kind=sequence origin=planned
+@projected design.artifact kind=table origin=planned
+@loaded design.artifact kind=template origin=planned
+@loadStatus design.artifact kind=outcome origin=planned
+@outlined design.artifact kind=text_document origin=planned
+@renderStatus design.artifact kind=outcome origin=planned
+@reply design.artifact kind=presentation origin=planned
+
+@normalize design.action operation=$text.normalize
+@normalize.input.text.1 design.bind action=$normalize port=$text.normalize.input.text artifact=$text position=1
+@normalize.input.format.1 design.bind action=$normalize port=$text.normalize.input.format artifact=$style position=1
+@normalize.output.document.1 design.bind action=$normalize port=$text.normalize.output.document artifact=$normalized position=1
+
+@split design.action operation=$text.split
+@split.input.text.1 design.bind action=$split port=$text.split.input.text artifact=$normalized position=1
+@split.output.tokens.1 design.bind action=$split port=$text.split.output.tokens artifact=$tokens position=1
+
+@match design.action operation=$text.match
+@match.input.tokens.1 design.bind action=$match port=$text.match.input.tokens artifact=$tokens position=1
+@match.input.rule.1 design.bind action=$match port=$text.match.input.rule artifact=$numberRule position=1
+@match.output.spans.1 design.bind action=$match port=$text.match.output.spans artifact=$spans position=1
+
+@select design.action operation=$sequence.select
+@select.input.sequence.1 design.bind action=$select port=$sequence.select.input.sequence artifact=$spans position=1
+@select.input.filter.1 design.bind action=$select port=$sequence.select.input.filter artifact=$numberRule position=1
+@select.output.selection.1 design.bind action=$select port=$sequence.select.output.selection artifact=$numbers position=1
+
+@format design.action operation=$sequence.to_table
+@format.input.sequence.1 design.bind action=$format port=$sequence.to_table.input.sequence artifact=$numbers position=1
+@format.output.table.1 design.bind action=$format port=$sequence.to_table.output.table artifact=$projected position=1
+
+@template design.action operation=$template.load
+@template.input.catalog.1 design.bind action=$template port=$template.load.input.catalog artifact=$catalog position=1
+@template.input.selector.1 design.bind action=$template port=$template.load.input.selector artifact=$pick position=1
+@template.output.template.1 design.bind action=$template port=$template.load.output.template artifact=$loaded position=1
+@template.output.outcome.1 design.bind action=$template port=$template.load.output.outcome artifact=$loadStatus position=1
+
+@render design.action operation=$template.render
+@render.input.template.1 design.bind action=$render port=$template.render.input.template artifact=$loaded position=1
+@render.input.values.1 design.bind action=$render port=$template.render.input.values artifact=$projected position=1
+@render.output.text.1 design.bind action=$render port=$template.render.output.text artifact=$outlined position=1
+@render.output.outcome.1 design.bind action=$render port=$template.render.output.outcome artifact=$renderStatus position=1
+
+@publish design.action operation=$reply.present
+@publish.input.document.1 design.bind action=$publish port=$reply.present.input.document artifact=$outlined position=1
+@publish.input.status.1 design.bind action=$publish port=$reply.present.input.status artifact=$renderStatus position=1
+@publish.output.reply.1 design.bind action=$publish port=$reply.present.output.reply artifact=$reply position=1

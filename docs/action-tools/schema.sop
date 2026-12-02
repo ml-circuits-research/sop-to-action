@@ -1,0 +1,46 @@
+# Design schema only. The production runtime does not load this module.
+@schema.design core.module name=action_design version=1 exports=design.plan exports=design.action
+
+@design.operation core.type of=design.operation closed=true
+@design.operation.name core.slot of=design.operation key=name kind=atom required=true
+@design.operation.effect core.slot of=design.operation key=effect enum=pure enum=local_read enum=state_proposal enum=external_read enum=external_write required=true
+@design.operation.ports core.slot of=design.operation key=ports kind=ref type=design.port many=true required=true
+
+@design.port core.type of=design.port closed=true
+@design.port.name core.slot of=design.port key=name kind=atom required=true
+@design.port.direction core.slot of=design.port key=direction enum=input enum=output required=true
+@design.port.kind core.slot of=design.port key=kind enum=text_document enum=token_sequence enum=sequence enum=template enum=catalog enum=table enum=join_spec enum=graph_ref enum=entity_set enum=graph_query enum=edge_set enum=rank_spec enum=filter_spec enum=aggregate_spec enum=comparison_spec enum=expression enum=logic_result enum=evidence_set enum=claim_set enum=outline enum=composition_spec enum=revision_spec enum=explanation_spec enum=preference_patch enum=format_constraint enum=conversation_state enum=artifact_query enum=artifact_candidates enum=alternative_set enum=tool_registry enum=endpoint enum=effect_request enum=effect_receipt enum=finding enum=outcome enum=presentation required=true
+@design.port.cardinality core.slot of=design.port key=cardinality enum=one enum=optional enum=many required=true
+
+@design.artifact core.type of=design.artifact closed=true
+@design.artifact.kind core.slot of=design.artifact key=kind enum=text_document enum=token_sequence enum=sequence enum=template enum=catalog enum=table enum=join_spec enum=graph_ref enum=entity_set enum=graph_query enum=edge_set enum=rank_spec enum=filter_spec enum=aggregate_spec enum=comparison_spec enum=expression enum=logic_result enum=evidence_set enum=claim_set enum=outline enum=composition_spec enum=revision_spec enum=explanation_spec enum=preference_patch enum=format_constraint enum=conversation_state enum=artifact_query enum=artifact_candidates enum=alternative_set enum=tool_registry enum=endpoint enum=effect_request enum=effect_receipt enum=finding enum=outcome enum=presentation required=true
+@design.artifact.origin core.slot of=design.artifact key=origin enum=user enum=fixture enum=installed enum=planned required=true
+@design.artifact.literal core.slot of=design.artifact key=literal kind=string
+@design.artifact.locator core.slot of=design.artifact key=locator kind=string
+
+@design.action core.type of=design.action closed=true
+@design.action.operation core.slot of=design.action key=operation kind=ref type=design.operation required=true
+@design.action.max_items core.slot of=design.action key=max_items kind=integer min=1 max=10000
+@design.action.max_depth core.slot of=design.action key=max_depth kind=integer min=1 max=8
+@design.action.timeout_ms core.slot of=design.action key=timeout_ms kind=integer min=1 max=60000
+@design.action.permit core.slot of=design.action key=permit kind=ref type=design.permit
+
+@design.bind core.type of=design.bind closed=true
+@design.bind.action core.slot of=design.bind key=action kind=ref type=design.action required=true
+@design.bind.port core.slot of=design.bind key=port kind=ref type=design.port required=true
+@design.bind.artifact core.slot of=design.bind key=artifact kind=ref type=design.artifact required=true
+@design.bind.position core.slot of=design.bind key=position kind=integer min=1 max=10000 required=true
+
+@design.permit core.type of=design.permit closed=true
+@design.permit.action core.slot of=design.permit key=action kind=ref type=design.action required=true
+@design.permit.effect core.slot of=design.permit key=effect enum=external_read enum=external_write required=true
+@design.permit.origin core.slot of=design.permit key=origin kind=string required=true
+@design.permit.method core.slot of=design.permit key=method enum=GET enum=POST required=true
+@design.permit.max_bytes core.slot of=design.permit key=max_bytes kind=integer min=1 max=10485760 required=true
+@design.permit.expires_after_turn core.slot of=design.permit key=expires_after_turn kind=integer min=1 required=true
+@design.permit.authorization core.slot of=design.permit key=authorization kind=string required=true
+@design.permit.idempotency_key core.slot of=design.permit key=idempotency_key kind=string
+
+@design.plan core.type of=design.plan closed=true
+@design.plan.goal core.slot of=design.plan key=goal kind=string required=true
+@design.plan.returns core.slot of=design.plan key=returns kind=ref type=design.artifact many=true required=true

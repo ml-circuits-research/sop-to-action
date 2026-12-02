@@ -1,0 +1,34 @@
+# Design fixture. Planned artifacts describe ports and carry no computed values.
+@plan design.plan goal="Produce a checked bounded deduction and a reader-specific explanation." returns=$reply
+
+@goal design.artifact kind=expression origin=user literal="Prove q from printed finite assumptions p and p implies q."
+@facts design.artifact kind=evidence_set origin=fixture literal="Two typed propositional assumptions."
+@explanationSpec design.artifact kind=explanation_spec origin=user literal="Show premises and each applied rule."
+
+@deduction design.artifact kind=logic_result origin=planned
+@proof design.artifact kind=evidence_set origin=planned
+@proofStatus design.artifact kind=outcome origin=planned
+@explanation design.artifact kind=text_document origin=planned
+@grounding design.artifact kind=evidence_set origin=planned
+@explainStatus design.artifact kind=outcome origin=planned
+@reply design.artifact kind=presentation origin=planned
+
+@prove design.action operation=$logic.prove max_items=128 max_depth=4 timeout_ms=100
+@prove.input.proposition.1 design.bind action=$prove port=$logic.prove.input.proposition artifact=$goal position=1
+@prove.input.assumptions.1 design.bind action=$prove port=$logic.prove.input.assumptions artifact=$facts position=1
+@prove.output.result.1 design.bind action=$prove port=$logic.prove.output.result artifact=$deduction position=1
+@prove.output.evidence.1 design.bind action=$prove port=$logic.prove.output.evidence artifact=$proof position=1
+@prove.output.outcome.1 design.bind action=$prove port=$logic.prove.output.outcome artifact=$proofStatus position=1
+
+@explain design.action operation=$synthesis.explain
+@explain.input.reasoning.1 design.bind action=$explain port=$synthesis.explain.input.reasoning artifact=$deduction position=1
+@explain.input.spec.1 design.bind action=$explain port=$synthesis.explain.input.spec artifact=$explanationSpec position=1
+@explain.output.explanation.1 design.bind action=$explain port=$synthesis.explain.output.explanation artifact=$explanation position=1
+@explain.output.evidence.1 design.bind action=$explain port=$synthesis.explain.output.evidence artifact=$grounding position=1
+@explain.output.outcome.1 design.bind action=$explain port=$synthesis.explain.output.outcome artifact=$explainStatus position=1
+
+@publish design.action operation=$reply.present
+@publish.input.document.1 design.bind action=$publish port=$reply.present.input.document artifact=$explanation position=1
+@publish.input.status.1 design.bind action=$publish port=$reply.present.input.status artifact=$explainStatus position=1
+@publish.input.evidence.1 design.bind action=$publish port=$reply.present.input.evidence artifact=$grounding position=1
+@publish.output.reply.1 design.bind action=$publish port=$reply.present.output.reply artifact=$reply position=1
