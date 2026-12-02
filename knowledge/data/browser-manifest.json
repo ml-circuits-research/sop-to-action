@@ -1,8 +1,10 @@
 {
-  "bytes": 912826368,
+  "bytes": 939008000,
   "maxBytes": 1073741824,
+  "sqliteSha256": "0760fbdbc39253695882629f2335bbea3c224691d8f2afb908f284b08258d811",
   "records": {
     "simplewiki": 241787,
+    "enwiki": 3708,
     "wordnet31": 103409
   },
   "edges": {
@@ -17,7 +19,7 @@
     "disease_ontology": 75834
   },
   "edgeTotal": 3167813,
-  "recordsTotal": 345196,
+  "recordsTotal": 348904,
   "indexedLabelPairs": 1731459,
   "termCount": 1573585,
   "distinctPredicates": 763,
@@ -30,7 +32,8 @@
   "preferredDisplayLabels": 361513,
   "recordSourceDigest": {
     "simplewiki": "27f3bb65b1b79f1008f95fad01529399f848bbc8cbaff5e0ee506f8c0b89c1e7",
-    "wordnet31": "897e784cd0ad7733c8310695fd7e0bd167171ad1b3d5ae2dd86fda47fd02f142"
+    "wordnet31": "897e784cd0ad7733c8310695fd7e0bd167171ad1b3d5ae2dd86fda47fd02f142",
+    "enwiki": "8bdaae8a531ea8e01700b5b20299c8da2f71b6bfa31e68a09177924f634f50a3"
   },
   "edgeSourceDigest": {
     "schemaorg_ontology": "70583bf6165b732464bc3eb4b528cdedfde2072c362380d54a67fee63da59e32",
@@ -42,5 +45,16 @@
     "conceptnet57": "793c2e8fe852e3f50c6856ef65848e95413ea383b633d9b0843d688c8a4437f8",
     "wikidata5m": "523e37015143a4903df6cc5159fa668a9aca6d16449ca97784cb7af0d4e1fa8d",
     "disease_ontology": "4fc1a741f83d89b71a351294eda0e3a4d63df4c52183d89a30f44e2e1fbc8a1e"
+  },
+  "englishWikipediaSample": {
+    "shard": "20231101.en/train-00000-of-00041.parquet",
+    "rawSha256": "382e7f6f09e488b24793a7f7cfc659879d5a22da2cf2efec6491665f0c019677",
+    "rawBytes": 420296449,
+    "seed": "sop-to-action-enwiki-shard-00-v1",
+    "minArticleUtf16Units": 200,
+    "maxArticleUtf16Units": 16000,
+    "textByteBudget": 12582912,
+    "articleTextBytes": 12581523,
+    "sopGzipSha256": "95b6fd4ad5f7b22c5ee8b476d87870e0229aa9ecad5d8b7b23f78d72ac362535"
   }
 }

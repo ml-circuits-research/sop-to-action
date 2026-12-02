@@ -7,6 +7,16 @@
     "attribution": "Simple English Wikipedia contributors. Each record links to its source article and contributor history.",
     "terms": "https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use"
   },
+  "enwiki": {
+    "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/b04c8d1ceb2f5cd4588862100d08de323dccfbaa/20231101.en/train-00000-of-00041.parquet",
+    "snapshot": "2023-11-01",
+    "sha256": "382e7f6f09e488b24793a7f7cfc659879d5a22da2cf2efec6491665f0c019677",
+    "license": "CC BY-SA 3.0 and GFDL (dataset release metadata; some text may be CC BY-SA only)",
+    "attribution": "English Wikipedia contributors. Each record preserves the article URL and Wikipedia page ID from the release.",
+    "license_metadata": "https://huggingface.co/datasets/wikimedia/wikipedia/blob/b04c8d1ceb2f5cd4588862100d08de323dccfbaa/README.md#licensing-information",
+    "terms": "https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use",
+    "browser_only": true
+  },
   "geonames_us": {
     "url": "https://download.geonames.org/export/dump/US.zip",
     "snapshot": "2026-12-02",

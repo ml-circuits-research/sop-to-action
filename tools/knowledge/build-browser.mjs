@@ -45,13 +45,17 @@ function terms(db) {
   };
 }
 
-export async function buildBrowser({ path, inputs, articles, definitions, maxBytes = GIB, sources = Object.keys(catalog) }) {
+export async function buildBrowser({ path, inputs, articles, englishArticles, definitions, maxBytes = GIB, sources = Object.keys(catalog) }) {
   const tmp = path + '.part-' + randomUUID();
   mkdirSync(dirname(path), { recursive: true });
   let db;
   try {
-    const records = await buildPack(tmp, [articles, ...(definitions ? [definitions] : [])]);
+    const records = await buildPack(tmp, [articles, ...[englishArticles, definitions].filter(Boolean)]);
     db = new DatabaseSync(tmp);
+    if (englishArticles) {
+      const { count } = db.prepare("SELECT count(*) AS count FROM records WHERE relation='article_text' AND id GLOB 'enwiki.*'").get();
+      if (!count || count !== records.enwiki) throw new Error('Expected only English Wikipedia article text');
+    }
     if (definitions) {
       const { count } = db.prepare("SELECT count(*) AS count FROM records WHERE relation='kind_definition' AND id GLOB 'wordnet31.*'").get();
       if (!count || count !== records.wordnet31) throw new Error('Expected only projected WordNet kind definitions');
@@ -143,6 +147,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const inputs = join(data, 'browser-inputs');
   console.log(JSON.stringify(await buildBrowser({
     path: join(data, 'browser.sqlite'), inputs, articles: join(data, 'simplewiki.sop.gz'),
+    englishArticles: join(data, 'enwiki.sop.gz'),
     definitions: join(inputs, 'wordnet31.kind-definitions.sop.gz'),
   }), null, 2));
 }

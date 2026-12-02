@@ -51,6 +51,8 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     shards = []
     for name, release in RELEASES.items():
+        if release.get("browser_only"):
+            continue
         raw = fetch(name, release, args.cache)
         shard = args.out / f"{name}.sop.gz"
         subprocess.run([sys.executable, ROOT / "tools/knowledge/convert.py", name, raw, shard], check=True)

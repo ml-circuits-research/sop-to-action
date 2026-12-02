@@ -1,6 +1,6 @@
 # Local knowledge packs
 
-Olivaw uses the portable SQLite pack by default when installed. The portable pack contains Simple English Wikipedia article leads, a bounded subset of WordNet noun definitions, and a graph of linked entities, lexical senses, commonsense assertions, and ontology axioms. The optional source-oriented pack includes US GeoNames and broader flat WordNet records for exact-label lookup. Both databases open read-only.
+Olivaw uses the portable SQLite pack by default when installed. The portable pack contains Simple English Wikipedia article leads, a bounded sample of full article text from English Wikipedia, a bounded subset of WordNet noun definitions, and a graph of linked entities, lexical senses, commonsense assertions, and ontology axioms. The optional source-oriented pack includes US GeoNames and broader flat WordNet records for exact-label lookup. Both databases open read-only.
 
 ## Install and verify the portable pack
 
@@ -22,7 +22,7 @@ The first build needs network access for the pinned dependencies and source rele
 
 The statistics command reads the installed stage program. Per-stage `rules` and `bindings` count declarations in distinct rule and binding files. `defaultWires` counts facts from the stage’s preference and context files. `budgetWires` counts the separate execution budgets from the preference file. The global `templates` count covers whole-reply templates and `fragmentTemplates` counts the reusable event fragments. Both count each default file once across stages. `localTypes` counts unique declared type names across the standard local schema files. Database totals count flat records and graph edges as `assertions`, plus indexed label pairs as `totalWires`.
 
-The measured release occupies 912,826,368 bytes (871 MiB) and contains 241,787 article leads, 103,409 WordNet noun-sense definitions across 78,615 indexed spellings, 3,167,813 typed edges across 763 predicates, and 1,731,459 indexed label–term pairs. Compare the installed counts and digests with the [portable release manifest](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/data/browser-manifest.json).
+The measured release occupies 939,008,000 bytes (896 MiB) within the 1 GiB cap. It contains 241,787 article leads, 3,708 English Wikipedia full-text records, 103,409 WordNet noun-sense definitions across 78,615 indexed spellings, 3,167,813 typed edges across 763 predicates, and 1,731,459 indexed label–term pairs. Compare the installed counts and digests with the [portable release manifest](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/data/browser-manifest.json).
 
 The label importer retains the source’s preferred-name flag on the validated `kb.label` wire. The portable index has 361,513 preferred English display names keyed by term. This is an index of existing labels, so its entries do not add new assertions to the wire count. A graph comparison joins and compares term identifiers. The renderer uses an indexed preferred name, an unambiguous alias, or the term identifier if the pack supplies neither. Older packs remain readable.
 
@@ -71,9 +71,12 @@ node tools/knowledge/build-browser.mjs
 node tools/knowledge/build.mjs knowledge/data/knowledge.sqlite knowledge/data/simplewiki.sop.gz knowledge/data/geonames_us.sop.gz knowledge/data/wordnet31.sop.gz
 ```
 
-The first command uses the article stream in `knowledge/data/simplewiki.sop.gz` and the WordNet definition, graph, and label streams in `knowledge/data/browser-inputs/`. If the graph inputs are already present, regenerate just the definition stream from the cached WordNet archive before rebuilding.
+The first command uses `knowledge/data/simplewiki.sop.gz`, `knowledge/data/enwiki.sop.gz`, and the WordNet definition, graph, and label streams in `knowledge/data/browser-inputs/`. If the existing graph inputs are already present, regenerate the English Wikipedia sample and the WordNet definition stream from the cached archives before rebuilding.
 
 ```sh
+python3 tools/knowledge/convert.py enwiki \
+  .cache/knowledge-inputs/382e7f6f09e488b24793a7f7cfc659879d5a22da2cf2efec6491665f0c019677 \
+  knowledge/data/enwiki.sop.gz
 python3 tools/knowledge/convert.py wordnet31 \
   .cache/knowledge-inputs/2a9e7da7d0c17ad875e4171a4d28ae17ab6969c7d67f1cf0f59d65c66d0fdd37 \
   knowledge/data/browser-inputs/wordnet31.kind-definitions.sop.gz --kind-definitions
@@ -86,6 +89,7 @@ The source-oriented build requires all three of its fact-pack streams. Generated
 | Source | Portable projection |
 | --- | --- |
 | Simple English Wikipedia | One opening paragraph per eligible article, with a median of 33 whitespace-separated words in this release. Titles can include lists and disambiguation pages. |
+| English Wikipedia | 3,708 complete text fields as supplied by the cleaned-text dataset, using the `article_text` relation. Each record preserves the page ID, title, and exact article URL from the pinned shard. |
 | Wikidata5M | Direct entity-to-entity statements. Selection ranks anchors by incoming edges across the full release, caps outgoing neighbors per property, and retains a connected component under an edge budget. Each retained edge cites its source CSV row. The projection omits qualifiers, statement ranks, and literal values. |
 | Wikidata English terms | Exact-ID join of preferred English names and a bounded selection of aliases from pinned CC0 Parquet files. Label wires carry the term IRI, text, and release key. Labels and statements have different snapshot dates. |
 | ConceptNet | English-to-English assertions. Stable sampling spends less space on high-volume relations and keeps rare relations. Evidence identifies the original row, assertion, dataset, and license. Each assertion represents a claim from its source. |
@@ -97,9 +101,15 @@ Before selection, Wikidata5M supplied 20,624,575 candidate edges and ConceptNet 
 
 The `kind_definition` projection retains WordNet noun synsets that have an ordinary noun hypernym and no outgoing instance-of pointer. A synset may still be the class of named instances. Each selected lemma must already be lowercase in the release. The importer replaces underscores with spaces, keeps the source gloss, and cites the same release-specific sense identifier as the graph, including the noun offset and lemma position. The projection is a lexical retrieval filter. Its name carries no guarantee that an entry represents an ontology class or that a query has a unique sense. Distinct glosses for one spelling remain available as separate evidence.
 
+The English Wikipedia sample uses the first of 41 shards from the pinned 2023-11-01 dataset. The converter validates numeric page IDs and canonical URLs, then accepts complete text fields of 200 to 16,000 UTF-16 units with no disallowed control characters. It orders eligible pages by SHA-256 of the fixed sample seed, a NUL separator, and the page ID, and takes the longest prefix within a 12 MiB UTF-8 text budget. The released sample contains 12,581,523 text bytes. The single-shard selection, length filter, and byte budget limit title coverage and favor shorter articles. The sample is independent of request and evaluation topics. The release lists CC BY-SA 3.0 and GFDL, with some text available under CC BY-SA only. Preserve article URLs and the release's attribution and license metadata when redistributing. [Pinned dataset card and licensing](https://huggingface.co/datasets/wikimedia/wikipedia/blob/b04c8d1ceb2f5cd4588862100d08de323dccfbaa/README.md#licensing-information)
+
+For supported named-article requests, chat delivers a sourced excerpt from the opening paragraph. In the measured sample, 3,416 of 3,708 records yielded one or two complete sentences under this policy.
+
 ## Lookup limits and measured coverage
 
 Record lookup matches labels after case, Unicode, and whitespace normalization and parses only the selected records. Multiple senses and shared place names can yield multiple values, each with its own source identifier. The graph CLI bounds alias candidates and neighbor counts, caps output at each hop, and allows up to four hops. It uses a composite index for predicate filters. Chat handles admitted description and coordinate lookups against available records. Chat also executes bounded one-hop graph lookups for declared comparison criteria. It keeps ambiguous names unresolved and returns source edges for traversed properties. Longer paths and clarification across turns are open work. [CLI guide](https://github.com/ml-circuits-research/sop-to-action/blob/main/demo-chat/README.md) · [Action design](action-tool-design.md)
+
+Unscoped record lookup is a raw view across relations. Pass `description`, `kind_definition`, or `article_text` to select a relation. Ordinary factual chat lookups carry their explicit relation through execution.
 
 Run the fixed retrieval audit against the portable pack:
 

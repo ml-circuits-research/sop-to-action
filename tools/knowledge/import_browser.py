@@ -22,9 +22,9 @@ def main():
         cached = CACHE / release["sha256"]
         if not cached.exists():
             os.link(raw, cached)
-    wiki = source_import.RELEASES["simplewiki"]
-    raw = source_import.fetch("simplewiki", wiki, CACHE)
-    subprocess.run([sys.executable, TOOLS / "convert.py", "simplewiki", raw, DATA / "simplewiki.sop.gz"], check=True)
+    for source in ("simplewiki", "enwiki"):
+        raw = source_import.fetch(source, source_import.RELEASES[source], CACHE)
+        subprocess.run([sys.executable, TOOLS / "convert.py", source, raw, DATA / f"{source}.sop.gz"], check=True)
     wordnet = source_import.fetch("wordnet31", source_import.RELEASES["wordnet31"], CACHE)
     subprocess.run([sys.executable, TOOLS / "convert.py", "wordnet31", wordnet,
                     DATA / "browser-inputs/wordnet31.kind-definitions.sop.gz", "--kind-definitions"], check=True)

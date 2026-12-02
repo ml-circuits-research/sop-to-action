@@ -10,6 +10,7 @@ import re
 import tempfile
 import zipfile
 
+from wikipedia_en import wikipedia_en
 from wordnet import kind_definitions, wordnet
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -55,7 +56,12 @@ def main():
         digest = hashlib.file_digest(f, "sha256").hexdigest()
     if digest != SOURCES[args.source]["sha256"]:
         raise SystemExit(f"Input does not match the reviewed {args.source} release: {digest}")
-    adapters = {"simplewiki": wikipedia, "geonames_us": lambda path: places(path, "US.txt"), "wordnet31": wordnet}
+    adapters = {
+        "simplewiki": wikipedia,
+        "enwiki": wikipedia_en,
+        "geonames_us": lambda path: places(path, "US.txt"),
+        "wordnet31": wordnet,
+    }
     rows = (kind_definitions if args.kind_definitions else adapters[args.source])(args.input)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     temp = tempfile.NamedTemporaryFile(dir=args.output.parent, delete=False)

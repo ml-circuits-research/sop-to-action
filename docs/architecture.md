@@ -156,7 +156,7 @@ The proposed tool result would expose the query reference, candidate wire ID, en
 
 ### SQLite footprint and first comparison
 
-The installed pack has 345,196 descriptive records and a 1 GiB release budget with 153.5 MiB remaining. A 384-dimensional English sentence encoder would require the following raw vector payload if indexed once per descriptive record. These estimates exclude row keys, SQLite pages, search structures and the encoder download. [Portable manifest](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/data/browser-manifest.json) · [Example encoder and dimensions](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2)
+The installed pack has 345,196 descriptions and definitions, plus 3,708 complete English Wikipedia texts. Its 1 GiB release budget has 128.5 MiB remaining. A 384-dimensional English sentence encoder would require the following raw vector payload if indexed once per descriptive record. These estimates exclude row keys, SQLite pages, search structures and the encoder download. [Portable manifest](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/data/browser-manifest.json) · [Example encoder and dimensions](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2)
 
 | Representation | Bytes per record | Raw total |
 | --- | ---: | ---: |
