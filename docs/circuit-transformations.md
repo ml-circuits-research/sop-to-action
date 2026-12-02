@@ -6,19 +6,19 @@ A translation method is SOP knowledge describing how to replace an obligation in
 
 A `wire.stage` declares the readable and writable types, stage dependencies, rule world and default preferences. A `graph.rule` joins typed patterns through shared variables in `when`, checks `unless` against the visible circuit, and emits, updates or consumes wires. Multiple `emit` fields can construct one fragment. An `as=?name` binding assigns a generated wire ID that a later output can reference, for example with `ref.input=?name`. The interpreter records the rule, matched wire IDs and changes. Rule firings and scheduler waves have separate budgets. [Stage declarations](../knowledge/stages/program.sop) · [Rule schema](../knowledge/schema/execution/rule.sop) · [Executable fragment and replay tests](../test/wire-executor.test.mjs)
 
-The live refinement stage reads `plan.goal` and `plan.method` and emits a `plan.step`. Its rule is:
+The live refinement stage reads a single `plan.goal` and visible `plan.method` declarations. This production rule selects a unique lookup method scoped to the goal's relation.
 
 ```sop
-@refine.lookup graph.rule when="plan.goal id=?goal label=?label relation=?relation" when="plan.method id=?method operation=?operation limit=?limit" unless="plan.goal different.id=?goal" unless="plan.method different.id=?method" emit="plan.step ref.goal=?goal ref.method=?method operation=?operation string.label=?label relation=?relation limit=?limit"
+@refine.scoped_lookup graph.rule when="plan.goal id=?goal label=?label relation=?relation" when="plan.method id=?method operation=lookup relation=?relation limit=?limit" unless="plan.goal different.id=?goal" unless="plan.method operation=lookup relation=?relation different.id=?method" emit="plan.step ref.goal=?goal ref.method=?method operation=lookup string.label=?label relation=?relation limit=?limit"
 ```
 
-The two `when` clauses bind the goal's label and relation and the method's operation and limit. Each `unless` rejects the match if another wire of that type has a different ID. The emitted step points to both originals using `ref.goal` and `ref.method`. The default method sets `operation=lookup` and `limit=8`. Lowering emits a `tool.lookup`, and the native `indexed_lookup` primitive runs it in the next stage. [Live refinement rule](../knowledge/stages/plan-refinement/rules.sop) · [Stage defaults](../knowledge/preferences/defaults/plan-refinement.sop) · [Lowering rules](../knowledge/stages/plan-to-tool/rules.sop) · [Native execution](../src/runtime/program.mjs)
+The two positive patterns bind the goal and a method with the same relation. The negative patterns exclude another goal or another matching lookup method. A companion rule selects a unique unscoped fallback when there is no scoped match. Conflicts in the winning tier emit no step. Wire order never breaks a tie. The delivered default is an unscoped lookup with limit 8. Both rules emit references to the goal and selected method. Lowering binds the step to a `tool.lookup`, which the native indexed lookup executes. [Live refinement rules](../knowledge/stages/plan-refinement/rules.sop) · [Stage defaults](../knowledge/preferences/defaults/plan-refinement.sop) · [Method selection tests](../test/method-selection.test.mjs)
 
 The stage executor supports an optional policy that receives blockage diagnostics and can emit recovery work within the repair budget. In the executor test, a declared policy supplies a missing input and the blocked node then completes. The installed chat stages use the lookup path above. [Declared policy test](../test/wire-executor.test.mjs#L99) · [Installed stages](../knowledge/stages/program.sop)
 
 ## Planned method selection and repair
 
-The following contract describes how to extend refinement to compare eligible methods and recover from blockers by changing methods. Today a second visible method prevents the refinement rule from firing. The action tool design supplies candidate operation contracts and example target circuits for a future compiler. [Target circuits](action-tool-design.md)
+Current selection has two tiers and one executable operation. Multi-input plans, user and session preference precedence, typed explanations of ties, and trying another method after a blocker are further work. The following contract guides those extensions. [Target circuits](action-tool-design.md)
 
 | Part of the contract | Required meaning |
 | --- | --- |

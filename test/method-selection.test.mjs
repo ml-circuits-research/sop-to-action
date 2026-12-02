@@ -1,0 +1,78 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { preflightGraphRules } from '../src/core/graph-rule-preflight.mjs';
+import { graphRulePrimitive, parseGraphRules } from '../src/core/graph-rules.mjs';
+import { SchemaValidator } from '../src/core/schema-validator.mjs';
+import { attrFirst, parseSop } from '../src/core/sop.mjs';
+import { executeWireStage, parseWireStages } from '../src/core/wire-stages.mjs';
+
+const knowledge = new URL('../knowledge/', import.meta.url);
+const read = (file) => readFileSync(new URL(file, knowledge), 'utf8');
+const stage = parseWireStages(read('stages/program.sop')).get('plan_refinement');
+const rules = parseGraphRules(read(`stages/${stage.ruleWorld}`));
+const validator = new SchemaValidator([
+  fileURLToPath(new URL('schema/planning/plan.sop', knowledge)),
+  fileURLToPath(new URL('../../soplang-nlu/schemas/syntax/schema.sop', import.meta.url)),
+]);
+const schemas = new Map([[stage.inputSchema, validator], [stage.outputSchema, validator]]);
+const registry = new Map([[stage.entry, graphRulePrimitive(rules)]]);
+preflightGraphRules(rules, stage, { schemaValidator: validator, world: stage.ruleWorld });
+
+const defaultMethod = parseSop(read(`preferences/${stage.preferenceWorld}`))
+  .find((wire) => wire.type === 'plan.method');
+const goal = parseSop([
+  '@clause syntax.clause form=interrogative verb="is"',
+  '@goal plan.goal source=$clause relation=location label="Sample Site"',
+].join('\n'));
+const preferred = '@method.location plan.method operation=lookup limit=2 relation=location';
+const unrelated = '@method.description plan.method operation=lookup limit=4 relation=description';
+const otherOperation = '@method.inspect plan.method operation=inspect limit=1 relation=location';
+const competingDefault = '@method.generic plan.method operation=lookup limit=3';
+const competingPreferred = '@method.location.alternative plan.method operation=lookup limit=3 relation=location';
+
+function refine(alternatives, { fallback = true, reverse = false } = {}) {
+  const methods = [...(fallback ? [defaultMethod] : []), ...parseSop(alternatives.join('\n'))];
+  return executeWireStage([...goal, ...(reverse ? methods.reverse() : methods)], stage, registry, { schemas });
+}
+
+function assertStep(outcome, method, limit) {
+  assert.equal(outcome.status, 'quiescent');
+  assert.equal(outcome.outputs.length, 1);
+  const [step] = outcome.outputs;
+  assert.equal(step.type, 'plan.step');
+  assert.deepEqual(step.attrs.goal, ['$goal']);
+  assert.deepEqual(step.attrs.method, [`$${method}`]);
+  assert.deepEqual(['operation', 'relation', 'label', 'limit'].map((slot) => attrFirst(step, slot)),
+    ['lookup', 'location', 'Sample Site', limit]);
+  const evidence = outcome.waves.flatMap((wave) => wave.firings.flatMap((firing) => firing.evidence ?? []));
+  assert.deepEqual(evidence.map((firing) => firing.witnesses), [['goal', method]]);
+}
+
+test('a unique applicable scoped lookup takes precedence over unscoped lookups regardless of input order', () => {
+  const alternatives = [unrelated, competingDefault, otherOperation, preferred];
+  for (const reverse of [false, true]) {
+    assertStep(refine(alternatives, { reverse }), 'method.location', '2');
+  }
+});
+
+test('the existing default lookup is used when no scoped lookup applies', () => {
+  assertStep(refine([unrelated, otherOperation]), defaultMethod.id, '8');
+});
+
+test('competing eligible methods abstain without falling through to a lower tier', () => {
+  for (const alternatives of [[preferred, competingPreferred], [competingDefault, unrelated]]) {
+    for (const reverse of [false, true]) {
+      const outcome = refine(alternatives, { reverse });
+      assert.equal(outcome.status, 'quiescent');
+      assert.deepEqual(outcome.outputs, []);
+    }
+  }
+});
+
+test('no eligible method leaves the goal without a lookup step', () => {
+  const outcome = refine([unrelated, otherOperation], { fallback: false });
+  assert.equal(outcome.status, 'quiescent');
+  assert.deepEqual(outcome.outputs, []);
+});
