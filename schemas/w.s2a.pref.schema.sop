@@ -11,4 +11,5 @@
 @agent.pref.prefer_memory_bridges core.slot of=agent.pref key=prefer_memory_bridges kind=boolean
 @agent.pref.avoid_dry_lists core.slot of=agent.pref key=avoid_dry_lists kind=boolean
 @agent.pref.min_rich_findings core.slot of=agent.pref key=min_rich_findings kind=integer min=0
+@agent.pref.answer_format core.slot of=agent.pref key=pref.answer_format kind=atom enum=one_word enum=number_only enum=normal
 @agent.pref.ext core.slot of=agent.pref key=pref. prefix=true many=true kind=atom kind=string kind=boolean kind=number

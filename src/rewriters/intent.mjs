@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { SchemaValidator } from '../core/schema-validator.mjs';
 import { attrFirst, attrValues, parseSop } from '../core/sop.mjs';
 import { extractFeatures } from '../features/extract.mjs';
+import { tokenizePlain } from './assimilate.mjs';
 
 export const INTENT_PATTERNS_FILE = fileURLToPath(
   new URL('../../knowledge/rules/intent/patterns.sop', import.meta.url),
@@ -36,10 +37,12 @@ export function loadIntentPatterns({ filePath = INTENT_PATTERNS_FILE, schemaFile
     name: attrFirst(w, 'name'),
     kind: attrFirst(w, 'kind'),
     whenCue: attrValues(w, 'when.cue').map(String),
+    whenLocalCue: attrValues(w, 'when.local_cue').map(String),
     whenPrefix: attrValues(w, 'when.prefix').map(String),
     whenSyntax: attrValues(w, 'when.syntax').map(String),
     whenFeature: attrValues(w, 'when.feature').map(String),
     notCue: attrValues(w, 'not.cue').map(String),
+    notLocalCue: attrValues(w, 'not.local_cue').map(String),
     notSyntax: attrValues(w, 'not.syntax').map(String),
     notFeature: attrValues(w, 'not.feature').map(String),
     args: Object.fromEntries(
@@ -51,6 +54,8 @@ export function loadIntentPatterns({ filePath = INTENT_PATTERNS_FILE, schemaFile
     polarity: attrFirst(w, 'polarity', null),
     priority: Number(attrFirst(w, 'priority', 50)),
     fallback: attrFirst(w, 'fallback') === 'true',
+    payload: attrFirst(w, 'payload') === 'true',
+    directive: attrFirst(w, 'directive') === 'true',
   }));
 }
 
@@ -70,9 +75,9 @@ function syntaxIndex(circuit) {
   };
 }
 
-function matchCue(cues, cond) {
+function cueMatches(cue, cond) {
   const c = String(cond).toLowerCase();
-  return cues.find((x) => x.value === c || x.token === c) || null;
+  return cue.value === c || cue.token === c;
 }
 
 function matchSyntax(syntax, cond) {
@@ -125,21 +130,53 @@ export function resolveIntentValue(value, { circuit, text = '', suffix = null } 
   return null;
 }
 
+// Quoted language and the body of an explicit text request are input data. Use the raw surface
+// order of the remaining cue phrases because the syntax and nominal binders may reorder them.
+function preferenceCueIndex(cues, patterns, text) {
+  if (!text.trim()) return cues.map((cue) => ({ ...cue, position: -1, segment: 0 }));
+  const unquoted = text.replace(/"[^"]*"|“[^”]*”|‘[^’]*’|(?<![\p{L}\p{N}])'[^']*'(?![\p{L}\p{N}])/gu, ' ');
+
+  const index = (surface) => {
+    let offset = 0;
+    const hits = [];
+    for (const [segment, clause] of surface.split(/[.!?;\n]/u).entries()) {
+      const normalized = ` ${tokenizePlain(clause).join(' ')} `;
+      for (const cue of cues) {
+        if (!cue.token) continue;
+        const start = normalized.lastIndexOf(` ${cue.token} `);
+        if (start >= 0) hits.push({ ...cue, segment, position: offset + start + cue.token.length });
+      }
+      offset += normalized.length;
+    }
+    return hits.sort((a, b) => b.position - a.position);
+  };
+  const payloadPatterns = patterns.filter((pattern) => pattern.payload);
+  for (let colon = unquoted.indexOf(':'); colon >= 0; colon = unquoted.indexOf(':', colon + 1)) {
+    const headerCues = index(unquoted.slice(0, colon));
+    if (payloadPatterns.some((pattern) => pattern.whenCue.length
+      && pattern.whenCue.every((cond) => headerCues.some((cue) => cueMatches(cue, cond))))) return headerCues;
+  }
+  return index(unquoted);
+}
+
 /**
- * Match every pattern against the turn (bound cues, syntax shapes, extracted features) and return
- * the winner descriptors, highest priority first, deduplicated by (kind, target).
- * `fallback` patterns participate only when nothing else matched — no per-kind logic anywhere.
+ * Match patterns against bound cues, syntax shapes and extracted features. Preferences deduplicate
+ * by key and scope and favor the latest matching cue. Other intents deduplicate by (kind, target).
+ * `fallback` patterns participate only when nothing else matched.
  */
 export function matchIntentPatterns({ circuit, ctx = {}, patterns = [], features = null } = {}) {
   const feats = features || extractFeatures(circuit, ctx.session || {});
   const cues = cueIndex(circuit);
   const syntax = syntaxIndex(circuit);
+  const preferenceCues = preferenceCueIndex(cues, patterns, String(ctx.text ?? ''));
 
   // Returns `null` when the pattern's conditions do not hold, otherwise the trigger descriptor.
   // Patterns whose conditions are pure syntax/feature (no when.cue) have no trigger wire id, so the
   // result must not be inferred from the cue hit: `triggerId` stays null and the match still counts.
   const evaluate = (pattern) => {
     let suffix = null;
+    const directive = pattern.args['arg.pref'] || pattern.directive;
+    const eligibleCues = directive ? preferenceCues : cues;
     if (pattern.whenPrefix?.length) {
       const text = String(ctx.text ?? '').trim();
       const lower = text.toLowerCase();
@@ -153,8 +190,14 @@ export function matchIntentPatterns({ circuit, ctx = {}, patterns = [], features
       if (!suffix) return null;
     }
     const cueHits = [];
-    for (const cond of pattern.whenCue) {
-      const hit = matchCue(cues, cond);
+    const localConditionsHold = (cue) => {
+      const localMatch = (cond) => eligibleCues.some((other) => (
+        other.segment === cue.segment && cueMatches(other, cond)
+      ));
+      return (pattern.whenLocalCue || []).every(localMatch) && !(pattern.notLocalCue || []).some(localMatch);
+    };
+    for (const [index, cond] of pattern.whenCue.entries()) {
+      const hit = eligibleCues.find((cue) => cueMatches(cue, cond) && (index > 0 || localConditionsHold(cue)));
       if (!hit) return null;
       cueHits.push(hit);
     }
@@ -165,7 +208,7 @@ export function matchIntentPatterns({ circuit, ctx = {}, patterns = [], features
       if (!matchFeature(feats, cond)) return null;
     }
     for (const cond of pattern.notCue) {
-      if (matchCue(cues, cond)) return null;
+      if (eligibleCues.some((cue) => cueMatches(cue, cond))) return null;
     }
     for (const cond of pattern.notSyntax) {
       if (matchSyntax(syntax, cond)) return null;
@@ -173,7 +216,11 @@ export function matchIntentPatterns({ circuit, ctx = {}, patterns = [], features
     for (const cond of pattern.notFeature) {
       if (matchFeature(feats, cond)) return null;
     }
-    return { triggerId: cueHits[0]?.id || null, suffix };
+    return {
+      triggerId: cueHits[0]?.id || null,
+      position: cueHits[0]?.position ?? -1,
+      suffix,
+    };
   };
 
   const ordered = [...patterns].sort((a, b) => b.priority - a.priority);
@@ -197,16 +244,20 @@ export function matchIntentPatterns({ circuit, ctx = {}, patterns = [], features
     }
   }
 
-  const winners = [];
-  const seen = new Set();
-  for (const { pattern, triggerId, suffix } of matched) {
+  const winners = new Map();
+  for (const { pattern, triggerId, position, suffix } of matched) {
     const target = resolveIntentValue(pattern.target, { circuit, text: ctx.text });
-    const key = `${pattern.kind}|${target || ''}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    winners.push({ pattern, triggerId, target, suffix });
+    const preference = pattern.args['arg.pref'];
+    const key = preference
+      ? `pref|${preference}|${pattern.args['arg.scope'] || 'session'}`
+      : `${pattern.kind}|${target || ''}`;
+    const prior = winners.get(key);
+    if (prior && (!preference || prior.position >= position)) continue;
+    winners.set(key, { pattern, triggerId, target, suffix, position });
   }
-  return winners;
+  return [...winners.values()]
+    .sort((a, b) => b.pattern.priority - a.pattern.priority)
+    .map(({ pattern, triggerId, target, suffix }) => ({ pattern, triggerId, target, suffix }));
 }
 
 /**

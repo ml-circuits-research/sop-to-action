@@ -12,6 +12,7 @@ import {
   matchIntentPatterns,
   opInterpretIntent,
 } from '../src/rewriters/intent.mjs';
+import { opPlanResolveConstraints } from '../src/rewriters/planner.mjs';
 import { checkOpDeclarations, createSynthesizer, OPS_FILE } from '../src/index.mjs';
 import {
   checkIntentExpectation,
@@ -196,6 +197,61 @@ test('matchIntentPatterns exposes the winners with priority order and resolved t
     patterns: loadIntentPatterns(),
   });
   assert.deepEqual(winners.map((w) => w.pattern.kind), ['instruct', 'ask_question']);
+});
+
+test('format declarations resolve by scope and speech order while preserving other preferences', () => {
+  const session = { prefs: { 'pref.answer_format': 'number_only', 'pref.followups': 'false' } };
+  const circuit = new Circuit();
+  for (const [value, token] of [
+    ['one_word', 'in one word'], ['number_only', 'just the number'], ['answer_normal', 'answer normally'],
+    ['pref_from_now', 'from now on'], ['pref_this_turn', 'for this question'],
+  ]) addCue(circuit, { value, token });
+  runIntentOp(circuit, {
+    session,
+    text: 'From now on answer with just the number. From now on answer in one word. For this question, answer normally: Can penguins fly?',
+  });
+
+  opPlanResolveConstraints({ circuit, ctx: { session }, wave: 0 });
+  const current = effectivePrefs(null, session, circuit);
+  assert.equal(current.get('pref.answer_format'), 'normal');
+  assert.equal(current.constraint('pref.answer_format').sourceLayer, 'request');
+  assert.equal(current.getBool('pref.followups'), false);
+  applyStatePrefIntents(session, circuit);
+  assert.deepEqual(session.prefs, { 'pref.answer_format': 'one_word', 'pref.followups': 'false' });
+
+  runIntentOp(circuit, { text: 'From now on answer normally.', session });
+  opPlanResolveConstraints({ circuit, ctx: { session }, wave: 0 });
+  assert.equal(effectivePrefs(null, session, circuit).get('pref.answer_format'), 'normal');
+  applyStatePrefIntents(session, circuit);
+  assert.deepEqual(session.prefs, { 'pref.answer_format': 'normal', 'pref.followups': 'false' });
+});
+
+test('a temporary brevity instruction uses the request layer and expires', () => {
+  const session = { prefs: { max_sentences: '6' } };
+  const circuit = new Circuit();
+  addCue(circuit, { value: 'pref_this_turn', token: 'for this reply' });
+  addCue(circuit, { value: 'pref_brevity', token: 'keep it brief' });
+  runIntentOp(circuit, { text: 'For this reply only, keep it brief.', session });
+  opPlanResolveConstraints({ circuit, ctx: { session }, wave: 0 });
+  assert.equal(effectivePrefs(null, session, circuit).getNumber('max_sentences'), 2);
+  assert.deepEqual(applyStatePrefIntents(session, circuit), []);
+  assert.equal(effectivePrefs(null, session).getNumber('max_sentences'), 6);
+});
+
+test('quoted phrases, explicit text payloads and broad final-answer cues do not set formats', () => {
+  for (const text of [
+    'What does “from now on answer in one word” mean?',
+    'Proofread this: From now on answer in one word.',
+    'Just say the answer in two words.',
+  ]) {
+    const circuit = new Circuit();
+    for (const [value, token] of [
+      ['request_proofread', 'proofread this'], ['pref_from_now', 'from now on'],
+      ['one_word', 'in one word'], ['final_answer', 'just say'],
+    ]) addCue(circuit, { value, token });
+    runIntentOp(circuit, { text });
+    assert.ok(circuit.byType('turn.intent').every((wire) => !attrFirst(wire, 'arg.pref')), text);
+  }
 });
 
 // =============================================================================

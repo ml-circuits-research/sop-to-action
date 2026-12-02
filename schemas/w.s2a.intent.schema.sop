@@ -40,6 +40,8 @@
 # kind      the turn.intent kind this pattern emits
 # when.cue  a bound lex.cue must exist whose value OR whose matched phrase token equals the
 #           condition (several when.cue entries must ALL match)
+# when.local_cue / not.local_cue test for companion cues in the same surface clause as the first
+#           when.cue. They scope a directive without applying it to neighboring clauses.
 # when.syntax the syntax shape must be present: a clause form (interrogative/declarative/
 #           imperative/fragment) or a syntax wire type suffix (e.g. conditional_clause)
 # when.feature a `key=value` pair over the extracted feature map; `*` means "present and not
@@ -49,6 +51,8 @@
 #           resolved by the engine (%text, %first_entity, %primary_entity, %clause_slot, %q_kind)
 # priority  higher wins when two patterns emit the same (kind, target)
 # fallback  true = only evaluated when no non-fallback pattern matched (the smalltalk catch-all)
+# payload   true = this request may carry input text after a colon
+# directive true = require cue evidence outside quotations and explicit text payloads
 @intent.pattern core.type of=intent.pattern closed=true
 @intent.pattern.name core.slot of=intent.pattern key=name id=true required=true present=true kind=atom
 @intent.pattern.kind core.slot of=intent.pattern key=kind required=true present=true kind=atom enum=state_rule enum=state_pref enum=add_knowledge enum=ask_question enum=instruct enum=correct enum=greet enum=smalltalk enum=praise enum=thanks enum=critique enum=epistemic_check enum=command enum=proofread enum=summarize enum=rewrite enum=outline enum=extract enum=compose enum=translate enum=creative enum=introspect enum=superlative enum=compare enum=switch_topic enum=self_report enum=search
@@ -64,3 +68,7 @@
 @intent.pattern.priority core.slot of=intent.pattern key=priority kind=integer min=0 max=1000 default=50
 @intent.pattern.fallback core.slot of=intent.pattern key=fallback kind=boolean default=false
 @intent.pattern.when.prefix core.slot of=intent.pattern key=when.prefix many=true kind=string
+@intent.pattern.payload core.slot of=intent.pattern key=payload kind=boolean default=false
+@intent.pattern.when.local_cue core.slot of=intent.pattern key=when.local_cue many=true kind=atom kind=string
+@intent.pattern.not.local_cue core.slot of=intent.pattern key=not.local_cue many=true kind=atom kind=string
+@intent.pattern.directive core.slot of=intent.pattern key=directive kind=boolean default=false

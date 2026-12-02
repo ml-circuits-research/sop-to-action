@@ -742,7 +742,7 @@ export function refineFeatures(circuit, ctx, step, { refineBudget = DEFAULT_REFI
  * (default < global < task(beats_session=false) < session < task(beats_session=true) < request).
  *
  * Reads the `constraint.policy` data (knowledge/rules/plan/refinement.sop), the global
- * `agent.pref` store, the session prefs and the turn-scoped `turn.intent` payloads, then writes
+ * `agent.pref` store, the session prefs and the scoped `turn.intent` payloads, then writes
  * one `constraint.resolved` wire per key with its provenance (`source_layer`, `overrode`,
  * `via_policy`/`via_intent`). `mode=relaxed` does not set a cap: it reverts the key to its
  * unconstrained ceiling and records which layer's cap it displaced. Every consumer (EffectivePrefs,
@@ -790,16 +790,17 @@ export function opPlanResolveConstraints({ circuit, ctx = {}, wave, args = {} })
 
   for (const ti of intentWires) {
     const key = attrFirst(ti, 'arg.pref');
-    if (!key) continue;
-    if (attrFirst(ti, 'arg.scope') !== 'turn') continue;
+    const scope = attrFirst(ti, 'arg.scope');
+    if (!key || (scope !== 'turn' && scope !== 'session')) continue;
+    const layer = scope === 'turn' ? 'request' : 'session';
     const action = attrFirst(ti, 'arg.action', 'set');
     const relaxed = action === 'relax';
     push(key, {
-      rank: LAYER_RANK.request,
-      layer: 'request',
+      rank: LAYER_RANK[layer],
+      layer,
       val: attrFirst(ti, 'arg.val'),
       mode: relaxed ? 'relaxed' : attrFirst(ti, 'arg.mode', 'enforce'),
-      priority: LAYER_RANK.request,
+      priority: LAYER_RANK[layer],
       viaIntent: ti.id,
     });
   }

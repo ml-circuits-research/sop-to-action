@@ -50,16 +50,17 @@
 # ==============================================================================
 # state_pref — "be brief from now on", "no more questions"
 # ==============================================================================
-@ip.pref.brevity intent.pattern name=pref_brevity kind=state_pref when.cue=pref_brevity arg.pref=max_sentences arg.val=2 priority=80
-@ip.pref.detail intent.pattern name=pref_detail kind=state_pref when.cue=pref_detail arg.pref=max_sentences arg.val=6 priority=80
-@ip.pref.no_followups intent.pattern name=pref_no_followups kind=state_pref when.cue=pref_no_followups arg.pref=pref.followups arg.val=false priority=80
-# "from now on" reinforces a brevity/detail preference; both patterns emit the same (kind, args)
-# signature, so the engine keeps a single state_pref wire.
-@ip.pref.brevity_forward intent.pattern name=pref_brevity_forward kind=state_pref when.cue=pref_from_now when.cue=pref_brevity arg.pref=max_sentences arg.val=2 priority=85
-@ip.pref.detail_forward intent.pattern name=pref_detail_forward kind=state_pref when.cue=pref_from_now when.cue=pref_detail arg.pref=max_sentences arg.val=6 priority=85
-# A bare "from now on" still marks the turn as a preference statement; the key is implied by the
-# conversational context, so only the kind is emitted.
-@ip.pref.forward intent.pattern name=pref_forward kind=state_pref when.cue=pref_from_now priority=45
+@ip.pref_brevity intent.pattern name=pref_brevity kind=state_pref when.cue=pref_brevity arg.pref=max_sentences arg.val=2 arg.scope=session not.local_cue=pref_this_turn priority=80
+@ip.pref_brevity_turn intent.pattern name=pref_brevity_turn kind=state_pref when.cue=pref_brevity arg.pref=max_sentences arg.val=2 arg.scope=turn priority=85 when.local_cue=pref_this_turn
+@ip.pref_detail intent.pattern name=pref_detail kind=state_pref when.cue=pref_detail arg.pref=max_sentences arg.val=6 arg.scope=session not.local_cue=pref_this_turn priority=80
+@ip.pref_detail_turn intent.pattern name=pref_detail_turn kind=state_pref when.cue=pref_detail arg.pref=max_sentences arg.val=6 arg.scope=turn priority=85 when.local_cue=pref_this_turn
+@ip.pref_no_followups intent.pattern name=pref_no_followups kind=state_pref when.cue=pref_no_followups arg.pref=pref.followups arg.val=false arg.scope=session not.local_cue=pref_this_turn priority=80
+@ip.pref_no_followups_turn intent.pattern name=pref_no_followups_turn kind=state_pref when.cue=pref_no_followups arg.pref=pref.followups arg.val=false arg.scope=turn priority=85 when.local_cue=pref_this_turn
+
+# Answer-format instructions default to this turn. A standing marker scopes the same key to the session.
+@ip.one_word_standing intent.pattern name=one_word_standing kind=state_pref when.cue=one_word arg.pref=pref.answer_format arg.val=one_word arg.scope=session priority=98 when.local_cue=pref_from_now not.local_cue=pref_this_turn
+@ip.number_only_standing intent.pattern name=number_only_standing kind=state_pref when.cue=number_only arg.pref=pref.answer_format arg.val=number_only arg.scope=session priority=99 when.local_cue=pref_from_now not.local_cue=pref_this_turn
+@ip.answer_normal_standing intent.pattern name=answer_normal_standing kind=state_pref when.cue=answer_normal arg.pref=pref.answer_format arg.val=normal arg.scope=session priority=98 when.local_cue=pref_from_now not.local_cue=pref_this_turn
 
 # ==============================================================================
 # state_rule — "remember that ...", "whenever X, Y", "if X then Y"
@@ -115,7 +116,10 @@
 # ==============================================================================
 # instruct — final-answer discipline and format instructions
 # ==============================================================================
-@ip.instruct.word_only intent.pattern name=instruct_word_only kind=instruct when.cue=final_answer arg.style=word_only priority=90
+@ip.instruct.word_only intent.pattern name=instruct_word_only kind=instruct when.cue=final_answer directive=true not.cue=one_word not.cue=number_only arg.style=word_only priority=90
+@ip.instruct.one_word intent.pattern name=instruct_one_word kind=instruct when.cue=one_word arg.pref=pref.answer_format arg.val=one_word arg.scope=turn not.local_cue=pref_from_now priority=92 arg.style=word_only
+@ip.instruct.number_only intent.pattern name=instruct_number_only kind=instruct when.cue=number_only arg.pref=pref.answer_format arg.val=number_only arg.scope=turn not.local_cue=pref_from_now priority=93 arg.style=word_only
+@ip.instruct.answer_normal intent.pattern name=instruct_answer_normal kind=instruct when.cue=answer_normal arg.pref=pref.answer_format arg.val=normal arg.scope=turn not.local_cue=pref_from_now priority=92 arg.style=normal
 @ip.instruct.sentence intent.pattern name=instruct_sentence kind=instruct when.cue=instruct_sentence arg.style=one_sentence priority=88
 @ip.instruct.list intent.pattern name=instruct_list kind=instruct when.cue=instruct_list arg.style=bullets priority=88
 # A meta-instruction outside the answer-style set ("say pi after each word", "spell it
@@ -166,21 +170,21 @@
 # arg.format    numbered|bullets — how an outline is presented
 # arg.extract   items|dates|names|numbers — the extraction type the tool looks for
 # ==============================================================================
-@ip.request.proofread intent.pattern name=request_proofread kind=proofread when.cue=request_proofread arg.register=as_written priority=93
-@ip.request.summarize intent.pattern name=request_summarize kind=summarize when.cue=request_summarize priority=93
-@ip.request.rewrite intent.pattern name=request_rewrite kind=rewrite when.cue=request_rewrite arg.register=formal priority=93
-@ip.request.rewrite_casual intent.pattern name=request_rewrite_casual kind=rewrite when.cue=request_rewrite_casual arg.register=casual priority=93
-@ip.request.outline intent.pattern name=request_outline kind=outline when.cue=request_outline arg.format=numbered priority=93
-@ip.request.extract intent.pattern name=request_extract kind=extract when.cue=request_extract arg.extract=items priority=91
-@ip.request.extract_dates intent.pattern name=request_extract_dates kind=extract when.cue=request_extract_dates arg.extract=dates priority=92
-@ip.request.extract_names intent.pattern name=request_extract_names kind=extract when.cue=request_extract_names arg.extract=names priority=92
-@ip.request.extract_numbers intent.pattern name=request_extract_numbers kind=extract when.cue=request_extract_numbers arg.extract=numbers priority=92
+@ip.request.proofread intent.pattern name=request_proofread kind=proofread when.cue=request_proofread arg.register=as_written payload=true priority=93
+@ip.request.summarize intent.pattern name=request_summarize kind=summarize when.cue=request_summarize payload=true priority=93
+@ip.request.rewrite intent.pattern name=request_rewrite kind=rewrite when.cue=request_rewrite arg.register=formal payload=true priority=93
+@ip.request.rewrite_casual intent.pattern name=request_rewrite_casual kind=rewrite when.cue=request_rewrite_casual arg.register=casual payload=true priority=93
+@ip.request.outline intent.pattern name=request_outline kind=outline when.cue=request_outline arg.format=numbered payload=true priority=93
+@ip.request.extract intent.pattern name=request_extract kind=extract when.cue=request_extract arg.extract=items payload=true priority=91
+@ip.request.extract_dates intent.pattern name=request_extract_dates kind=extract when.cue=request_extract_dates arg.extract=dates payload=true priority=92
+@ip.request.extract_names intent.pattern name=request_extract_names kind=extract when.cue=request_extract_names arg.extract=names payload=true priority=92
+@ip.request.extract_numbers intent.pattern name=request_extract_numbers kind=extract when.cue=request_extract_numbers arg.extract=numbers payload=true priority=92
 # translate — "translate this into French: ...". The kind exists in the turn.intent schema
 # (schemas/w.s2a.intent.schema.sop) and NO op in the catalog provides `translate_text`, which is
 # exactly what the goal layer reports: knowledge/rules/plan/goal-maps.sop maps the kind onto the
 # `translate_task` skeleton, that skeleton declares `unsatisfiable=`, `plan.refine_next` finds no
 # satisfying op and writes the `plan.gap` wire the user hears.
-@ip.request.translate intent.pattern name=request_translate kind=translate when.cue=request_translate priority=93
+@ip.request.translate intent.pattern name=request_translate kind=translate when.cue=request_translate payload=true priority=93
 
 # ==============================================================================
 # greet
