@@ -1,0 +1,7 @@
+# Exact source spellings keep names such as US outside the first-person class.
+@sem.forms.1 sem.reference_form field=head role=referent resolution=description_focus token="it" token="It"
+@sem.forms.2 sem.reference_form field=head role=referent resolution=unresolved token="i" token="I" token="me" token="Me" token="you" token="You" token="he" token="He" token="him" token="Him" token="she" token="She" token="her" token="Her" token="we" token="We" token="us" token="Us" token="they" token="They" token="them" token="Them"
+@sem.forms.3 sem.reference_form field=head role=deictic resolution=unresolved token="this" token="This" token="that" token="That" token="these" token="These" token="those" token="Those"
+@sem.forms.4 sem.reference_form field=dependent role=possessor resolution=description_focus token="its" token="Its"
+@sem.forms.5 sem.reference_form field=dependent role=possessor resolution=unresolved token="my" token="My" token="your" token="Your" token="his" token="His" token="her" token="Her" token="our" token="Our" token="their" token="Their"
+@sem.forms.6 sem.reference_form field=dependent role=deictic resolution=unresolved token="this" token="This" token="that" token="That" token="these" token="These" token="those" token="Those"

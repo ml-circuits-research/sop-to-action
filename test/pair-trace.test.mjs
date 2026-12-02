@@ -52,10 +52,13 @@ function one(wires, type) {
 
 function inspect(turn, leftLabel, rightLabel) {
   assert.deepEqual(turn.stages.map(({ name, status }) => [name, status]), [
-    ['syntax_to_plan', 'quiescent'], ['plan_refinement', 'quiescent'], ['plan_to_tool', 'quiescent'],
+    ['syntax_to_semantics', 'quiescent'], ['syntax_to_plan', 'quiescent'], ['plan_refinement', 'quiescent'], ['plan_to_tool', 'quiescent'],
     ['tool_execution', 'quiescent'], ['result_to_reply', 'quiescent'], ['realization', 'quiescent'],
   ]);
-  const [goals, plans, calls, results, selections, replies] = turn.stages.map(({ output }) => parseSop(output));
+  const {
+    syntax_to_plan: goals, plan_refinement: plans, plan_to_tool: calls,
+    tool_execution: results, result_to_reply: selections, realization: replies,
+  } = Object.fromEntries(turn.stages.map(({ name, output }) => [name, parseSop(output)]));
   const goal = one(goals, 'plan.goal');
   assert.deepEqual(['source', 'label', 'right_label', 'relation'].map((key) => attrFirst(goal, key)),
     ['x0', leftLabel, rightLabel, 'description']);
@@ -64,7 +67,7 @@ function inspect(turn, leftLabel, rightLabel) {
   assert.equal(steps.length, 2);
   assert.equal(attrFirst(pair, 'goal'), goal.id);
   assert.notEqual(attrFirst(pair, 'left'), attrFirst(pair, 'right'));
-  const refinements = turn.stages[1].waves.flatMap(({ firings }) => firings.flatMap(({ evidence }) => evidence ?? []));
+  const refinements = turn.stages.find(({ name }) => name === 'plan_refinement').waves.flatMap(({ firings }) => firings.flatMap(({ evidence }) => evidence ?? []));
   assert.ok(refinements.some(({ produced }) => [pair, ...steps].every(({ id }) => produced.some((wire) => wire.id === id))));
   assert.equal(ofType(calls, 'tool.lookup').length, 2);
   assert.equal(ofType(results, 'tool.result').length, 2);
@@ -154,7 +157,7 @@ test('comparison with the same entity preserves two independently bound roles', 
   const roles = inspect(same, 'Saturn', 'Saturn');
   assert.deepEqual(roles.left, { status: 'found', value: saturn, provenance: [['fixture', 'pair:fixture.saturn']] });
   assert.deepEqual(roles.right, roles.left);
-  const results = parseSop(same.stages[3].output);
+  const results = parseSop(same.stages.find(({ name }) => name === 'tool_execution').output);
   const evidence = one(results, 'kb.record');
   assert.equal(evidence.id, 'fixture.saturn');
   assert.deepEqual(ofType(results, 'tool.result').map((wire) => attrValues(wire, 'evidence')), [[evidence.id], [evidence.id]]);

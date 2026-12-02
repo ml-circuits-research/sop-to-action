@@ -65,7 +65,8 @@
 @ground.property_roles.source core.slot of=ground.property_roles key=source kind=ref type=syntax.clause required=true
 @ground.property_roles.question core.slot of=ground.property_roles key=question kind=ref type=syntax.nominal required=true
 @ground.property_roles.property core.slot of=ground.property_roles key=property kind=ref type=syntax.nominal required=true
-@plan.goal.property_source core.slot of=plan.goal key=property_source kind=ref type=syntax.relation type=session.focus
+@plan.goal.property_source core.slot of=plan.goal key=property_source kind=ref type=syntax.relation type=session.focus type=sem.reference
+@plan.goal.property_nominal core.slot of=plan.goal key=property_nominal kind=ref type=syntax.nominal
 
 @turn.context core.type of=turn.context closed=true
 @turn.context.number core.slot of=turn.context key=number kind=integer min=1 required=true

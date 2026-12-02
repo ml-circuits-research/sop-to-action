@@ -1,0 +1,410 @@
+[
+  {
+    "id": "supplied-summary",
+    "turns": [
+      "Summarize this passage: The bee returns at dusk. It sleeps outside."
+    ],
+    "referring": {
+      "turn": 0,
+      "start": 10,
+      "end": 22,
+      "text": "this passage"
+    },
+    "expected": "bound",
+    "targets": [
+      {
+        "kind": "text",
+        "mention": {
+          "turn": 0,
+          "start": 24,
+          "end": 67,
+          "text": "The bee returns at dusk. It sleeps outside."
+        }
+      }
+    ]
+  },
+  {
+    "id": "supplied-edit",
+    "turns": [
+      "Expand contractions in this text:\nWe can't wait. They aren't here."
+    ],
+    "referring": {
+      "turn": 0,
+      "start": 23,
+      "end": 32,
+      "text": "this text"
+    },
+    "expected": "bound",
+    "targets": [
+      {
+        "kind": "text",
+        "mention": {
+          "turn": 0,
+          "start": 34,
+          "end": 66,
+          "text": "We can't wait. They aren't here."
+        }
+      }
+    ]
+  },
+  {
+    "id": "postposed-text-pointer",
+    "turns": [
+      "The draft reads “The south door closes at six.” Could you shorten that sentence?"
+    ],
+    "referring": {
+      "turn": 0,
+      "start": 66,
+      "end": 79,
+      "text": "that sentence"
+    },
+    "expected": "bound",
+    "targets": [
+      {
+        "kind": "text",
+        "mention": {
+          "turn": 0,
+          "start": 17,
+          "end": 46,
+          "text": "The south door closes at six."
+        }
+      }
+    ]
+  },
+  {
+    "id": "ordinal-same-turn",
+    "turns": [
+      "First draft: The train ran late. Second draft: The train arrived after dusk. Rewrite the second one."
+    ],
+    "referring": {
+      "turn": 0,
+      "start": 85,
+      "end": 99,
+      "text": "the second one"
+    },
+    "expected": "bound",
+    "targets": [
+      {
+        "kind": "text",
+        "mention": {
+          "turn": 0,
+          "start": 47,
+          "end": 76,
+          "text": "The train arrived after dusk."
+        }
+      }
+    ]
+  },
+  {
+    "id": "competing-same-turn",
+    "turns": [
+      "Option A reads “By the lake.” Option B reads “Beyond the lake.” Revise it."
+    ],
+    "referring": {
+      "turn": 0,
+      "start": 71,
+      "end": 73,
+      "text": "it"
+    },
+    "expected": "ambiguous",
+    "targets": [
+      {
+        "kind": "text",
+        "mention": {
+          "turn": 0,
+          "start": 16,
+          "end": 28,
+          "text": "By the lake."
+        }
+      },
+      {
+        "kind": "text",
+        "mention": {
+          "turn": 0,
+          "start": 46,
+          "end": 62,
+          "text": "Beyond the lake."
+        }
+      }
+    ]
+  },
+  {
+    "id": "cross-turn-text",
+    "turns": [
+      "Draft: The garden closes at dusk despite the market.",
+      "Please shorten the draft."
+    ],
+    "referring": {
+      "turn": 1,
+      "start": 15,
+      "end": 24,
+      "text": "the draft"
+    },
+    "expected": "bound",
+    "targets": [
+      {
+        "kind": "text",
+        "mention": {
+          "turn": 0,
+          "start": 7,
+          "end": 52,
+          "text": "The garden closes at dusk despite the market."
+        }
+      }
+    ]
+  },
+  {
+    "id": "cross-turn-contested",
+    "turns": [
+      "Two versions: “Bring a coat.” and “Bring a jacket.”",
+      "Please make it more formal."
+    ],
+    "referring": {
+      "turn": 1,
+      "start": 12,
+      "end": 14,
+      "text": "it"
+    },
+    "expected": "ambiguous",
+    "targets": [
+      {
+        "kind": "text",
+        "mention": {
+          "turn": 0,
+          "start": 15,
+          "end": 28,
+          "text": "Bring a coat."
+        }
+      },
+      {
+        "kind": "text",
+        "mention": {
+          "turn": 0,
+          "start": 35,
+          "end": 50,
+          "text": "Bring a jacket."
+        }
+      }
+    ]
+  },
+  {
+    "id": "cross-turn-ordinal",
+    "turns": [
+      "First note: Rain is likely. Second note: Roads may flood.",
+      "Expand the second note."
+    ],
+    "referring": {
+      "turn": 1,
+      "start": 7,
+      "end": 22,
+      "text": "the second note"
+    },
+    "expected": "bound",
+    "targets": [
+      {
+        "kind": "text",
+        "mention": {
+          "turn": 0,
+          "start": 41,
+          "end": 57,
+          "text": "Roads may flood."
+        }
+      }
+    ]
+  },
+  {
+    "id": "generated-story-title",
+    "turns": [
+      "Write a story about rabbits.",
+      "Could you give it a title?"
+    ],
+    "referring": {
+      "turn": 1,
+      "start": 15,
+      "end": 17,
+      "text": "it"
+    },
+    "expected": "bound",
+    "targets": [
+      {
+        "kind": "artifact",
+        "artifact": "rabbit-story"
+      }
+    ],
+    "artifacts": [
+      {
+        "id": "rabbit-story",
+        "turn": 0,
+        "kind": "story",
+        "anchor": {
+          "turn": 0,
+          "start": 6,
+          "end": 27,
+          "text": "a story about rabbits"
+        }
+      }
+    ]
+  },
+  {
+    "id": "generated-story-revision",
+    "turns": [
+      "Write a story about a traveler.",
+      "Please shorten that story."
+    ],
+    "referring": {
+      "turn": 1,
+      "start": 15,
+      "end": 25,
+      "text": "that story"
+    },
+    "expected": "bound",
+    "targets": [
+      {
+        "kind": "artifact",
+        "artifact": "traveler-story"
+      }
+    ],
+    "artifacts": [
+      {
+        "id": "traveler-story",
+        "turn": 0,
+        "kind": "story",
+        "anchor": {
+          "turn": 0,
+          "start": 6,
+          "end": 30,
+          "text": "a story about a traveler"
+        }
+      }
+    ]
+  },
+  {
+    "id": "no-prior-text",
+    "turns": [
+      "Could you shorten it?"
+    ],
+    "referring": {
+      "turn": 0,
+      "start": 18,
+      "end": 20,
+      "text": "it"
+    },
+    "expected": "unknown"
+  },
+  {
+    "id": "preference-is-not-a-draft",
+    "turns": [
+      "I prefer concise replies.",
+      "Could you shorten it?"
+    ],
+    "referring": {
+      "turn": 1,
+      "start": 18,
+      "end": 20,
+      "text": "it"
+    },
+    "expected": "unknown"
+  },
+  {
+    "id": "explicit-preference-target",
+    "turns": [
+      "I prefer short, informal replies.",
+      "Please use that preference in future replies."
+    ],
+    "referring": {
+      "turn": 1,
+      "start": 11,
+      "end": 26,
+      "text": "that preference"
+    },
+    "expected": "bound",
+    "targets": [
+      {
+        "kind": "preference",
+        "mention": {
+          "turn": 0,
+          "start": 9,
+          "end": 32,
+          "text": "short, informal replies"
+        }
+      }
+    ]
+  },
+  {
+    "id": "text-distinct-from-preference",
+    "turns": [
+      "I prefer an informal tone. My draft reads “We will arrive at noon.”",
+      "Please shorten that draft."
+    ],
+    "referring": {
+      "turn": 1,
+      "start": 15,
+      "end": 25,
+      "text": "that draft"
+    },
+    "expected": "bound",
+    "targets": [
+      {
+        "kind": "text",
+        "mention": {
+          "turn": 0,
+          "start": 43,
+          "end": 66,
+          "text": "We will arrive at noon."
+        }
+      }
+    ]
+  },
+  {
+    "id": "weather-dummy",
+    "turns": [
+      "It is raining outside."
+    ],
+    "referring": {
+      "turn": 0,
+      "start": 0,
+      "end": 2,
+      "text": "It"
+    },
+    "expected": "nonreferential"
+  },
+  {
+    "id": "extraposed-dummy",
+    "turns": [
+      "It is important that the door stays closed."
+    ],
+    "referring": {
+      "turn": 0,
+      "start": 0,
+      "end": 2,
+      "text": "It"
+    },
+    "expected": "nonreferential"
+  },
+  {
+    "id": "quoted-mention",
+    "turns": [
+      "The word “it” has two letters."
+    ],
+    "referring": {
+      "turn": 0,
+      "start": 10,
+      "end": 12,
+      "text": "it"
+    },
+    "expected": "nonreferential"
+  },
+  {
+    "id": "unknown-artifact-label",
+    "turns": [
+      "Could you revise my previous outline?"
+    ],
+    "referring": {
+      "turn": 0,
+      "start": 17,
+      "end": 36,
+      "text": "my previous outline"
+    },
+    "expected": "unknown"
+  }
+]

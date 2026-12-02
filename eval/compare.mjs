@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { rescoreResults } from './rescore.mjs';
+import { recordedStageOrder } from './external/stage-progress.mjs';
 import { tally } from './external/run.mjs';
 
 function verdicts(checks) {
@@ -44,7 +45,7 @@ export function compareRuns(before, after) {
     }
   }
   return { pool: before.pool, manifestDigest: before.manifestDigest, sampleSeed: before.sampleSeed, percent: before.percent,
-    conversations: oldCases.length, before: tally(oldCases, before.stageOrder), after: tally(newCases, after.stageOrder), transitions, changed };
+    conversations: oldCases.length, before: tally(oldCases, recordedStageOrder(before)), after: tally(newCases, recordedStageOrder(after)), transitions, changed };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

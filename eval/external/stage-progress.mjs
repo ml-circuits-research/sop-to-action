@@ -2,8 +2,38 @@ import { loadWireStages } from '../../src/core/wire-stages.mjs';
 
 export const installedStageOrder = [...loadWireStages(new URL('../../knowledge/stages/program.sop', import.meta.url)).keys()];
 
+const advisory = 'syntax_to_semantics';
+
+export function recordedStageOrder(run) {
+  if (Array.isArray(run.stageOrder) && run.stageOrder.length) return run.stageOrder;
+  let longest = [];
+  for (const { transcript } of run.results) {
+    for (const { stages } of transcript) {
+      if (stages?.length > longest.length) longest = stages.map(({ name }) => name);
+    }
+  }
+  return longest;
+}
+
 function bucket(stageOrder) {
-  return { turns: 0, through: Object.fromEntries(stageOrder.map(name => [name, 0])), firstStop: {}, complete: 0 };
+  return {
+    turns: 0, through: Object.fromEntries(stageOrder.map(name => [name, 0])), firstStop: {}, complete: 0,
+    ...(stageOrder.includes(advisory) && { advisory: { [advisory]: { nonempty: 0, empty: 0, unobserved: 0, interrupted: {} } } }),
+  };
+}
+
+function observeAdvisory(bucket, stage) {
+  const counts = bucket.advisory?.[advisory];
+  if (!counts) return;
+  if (stage === 'empty' || stage === 'nonempty' || stage === 'unobserved') counts[stage]++;
+  else counts.interrupted[stage] = (counts.interrupted[stage] ?? 0) + 1;
+}
+
+function boundary(stage, name) {
+  if (stage?.name !== name || !stage?.status || stage.status === 'unreported') return 'unobserved';
+  if (stage.status !== 'quiescent') return stage.status;
+  if (!Number.isSafeInteger(stage.outputCount) || stage.outputCount < 0) return 'unobserved';
+  return stage.outputCount === 0 ? 'empty' : 'nonempty';
 }
 
 function observe(bucket, through, stop) {
@@ -13,27 +43,33 @@ function observe(bucket, through, stop) {
   else bucket.complete++;
 }
 
-// "Through" counts a continuous prefix of completed stages with observable output.
-// The unsupported reply can still render successfully after an empty planning stage.
+// Advisory emptiness permits planning to continue. Required empty stages stop
+// progress even if the unsupported reply later renders successfully.
 export function stageProgress(results, stageOrder = installedStageOrder) {
   const all = bucket(stageOrder);
+  const advisoryIndex = stageOrder.indexOf(advisory);
   const byCategory = new Map();
   for (const { category = 'unclassified', transcript } of results) {
     if (!byCategory.has(category)) byCategory.set(category, bucket(stageOrder));
     for (const turn of transcript) {
       const through = [];
-      let stop;
+      let stop = stageOrder.length ? undefined : 'stages/unobserved';
+      const categoryBucket = byCategory.get(category);
+      if (advisoryIndex >= 0) {
+        const observation = boundary(turn.stages?.[advisoryIndex], advisory);
+        observeAdvisory(all, observation);
+        observeAdvisory(categoryBucket, observation);
+      }
       for (const [index, name] of stageOrder.entries()) {
-        const stage = turn.stages?.[index];
-        if (stage?.name !== name || !stage.status || stage.status === 'unreported') stop = name + '/unobserved';
-        else if (stage.status !== 'quiescent') stop = name + '/' + stage.status;
-        else if (!Number.isSafeInteger(stage.outputCount) || stage.outputCount < 0) stop = name + '/unobserved';
-        else if (stage.outputCount === 0) stop = name + '/empty';
-        if (stop) break;
-        through.push(name);
+        const observation = boundary(turn.stages?.[index], name);
+        if (observation === 'nonempty') through.push(name);
+        else if (!(name === advisory && observation === 'empty')) {
+          stop = name + '/' + observation;
+          break;
+        }
       }
       observe(all, through, stop);
-      observe(byCategory.get(category), through, stop);
+      observe(categoryBucket, through, stop);
     }
   }
   return { stageOrder, all, byCategory: Object.fromEntries(byCategory) };

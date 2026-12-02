@@ -19,7 +19,7 @@ const layer = (name) => report.layers.find(candidate => candidate.name === name)
 
 test('layer inventory lists production declarations even where fixtures supply no firing', () => {
   assert.deepEqual(report.layers.map(({ name }) => name), [
-    'syntax_to_plan', 'plan_refinement', 'plan_to_tool', 'tool_execution', 'result_to_reply', 'realization',
+    'syntax_to_semantics', 'syntax_to_plan', 'plan_refinement', 'plan_to_tool', 'tool_execution', 'result_to_reply', 'realization',
   ]);
   for (const stage of report.layers) {
     assert.ok(stage.declarations.length > 0);
@@ -60,7 +60,7 @@ test('coverage counts validated negative assertions and actual native firings se
 test('failed fixtures do not contribute activation observations', () => {
   const original = selected[0];
   const report = buildLayerCoverage([{ ...original, expected: '' }]);
-  const syntax = report.layers[0];
+  const syntax = report.layers.find(({ name }) => name === 'syntax_to_plan');
   assert.equal(syntax.failures.length, 1);
   assert.equal(syntax.families[original.family].passing, 0);
   assert.equal(syntax.families[original.family].expectsEmpty, 0);

@@ -90,7 +90,10 @@ function inspect(gold, turn, history, position) {
   const result = { expectedStatus: status, actualStatus: turn.meta.status, reader: turn.meta.nluStatus,
     mode: gold.from ? 'continuation' : label ? 'explicit' : 'control' };
   if (turn.meta.nluStatus !== 'ok') return { ...result, matched: null };
-  const [groundingStage, refineStage, invokeStage, workStage, replyStage, speakStage] = turn.stages;
+  const stages = new Map(turn.stages.map((stage) => [stage.name, stage]));
+  const [groundingStage, refineStage, invokeStage, workStage, replyStage, speakStage] = [
+    'syntax_to_plan', 'plan_refinement', 'plan_to_tool', 'tool_execution', 'result_to_reply', 'realization',
+  ].map((name) => stages.get(name));
   const wiresOf = (stage, type) => parseSop(stage.output).filter((wire) => wire.type === type);
   const goals = wiresOf(groundingStage, 'plan.goal');
   const steps = wiresOf(refineStage, 'plan.step');

@@ -1,0 +1,32 @@
+# Outcomes report evidence available to the interpreter for this mention.
+@sem.collect_candidates graph.rule stage=7
+  when="sem.mention id=?mention"
+  collect="sem.reference_candidate mention=?mention as=?candidates"
+  emit="sem.candidate_set ref.mention=?mention refs.candidate=?candidates"
+
+@sem.state_bound graph.rule stage=8
+  when="sem.reference id=?reference mention=?mention candidate=?candidate"
+  emit="sem.resolution_state ref.mention=?mention ref.reference=?reference ref.candidate=?candidate status=bound"
+
+@sem.state_competing graph.rule stage=8
+  when="sem.candidate_set mention=?mention range.count.candidate=\"2 2147483647\" all.candidate=?candidates"
+  unless="sem.reference mention=?mention"
+  emit="sem.resolution_state ref.mention=?mention refs.candidate=?candidates status=ambiguous"
+
+@sem.state_candidate_only graph.rule stage=8
+  when="sem.reference_candidate id=?candidate mention=?mention"
+  unless="sem.reference_candidate different.id=?candidate mention=?mention"
+  unless="sem.reference mention=?mention"
+  emit="sem.resolution_state ref.mention=?mention ref.candidate=?candidate status=candidate_only"
+
+@sem.state_no_candidate graph.rule stage=8
+  when="sem.mention id=?mention form=?form"
+  when="sem.reference_form id=?form resolution=description_focus"
+  unless="sem.reference_candidate mention=?mention"
+  emit="sem.resolution_state ref.mention=?mention status=no_candidate"
+
+@sem.state_unassessed graph.rule stage=8
+  when="sem.mention id=?mention form=?form"
+  when="sem.reference_form id=?form resolution=unresolved"
+  unless="sem.reference_candidate mention=?mention"
+  emit="sem.resolution_state ref.mention=?mention status=unassessed"

@@ -1,3 +1,4 @@
+import { lexicalSpans } from '../nlu/lexical-spans.mjs';
 import { compareFields } from './field-compare.mjs';
 import { scanEdits, applyEdits } from './span-edit.mjs';
 import { selectSourceExcerpt } from './source-excerpt.mjs';
@@ -27,7 +28,7 @@ const knowledge = new URL('../../knowledge/', import.meta.url);
 const read = (path) => readFileSync(new URL(path, knowledge), 'utf8');
 const file = (path) => fileURLToPath(new URL(path, knowledge));
 const syntaxSchema = fileURLToPath(new URL('../../../soplang-nlu/schemas/syntax/schema.sop', import.meta.url));
-const schemaFiles = ['syntax/normalization', 'syntax/source-envelope', 'data/record', 'data/edge', 'data/label', 'planning/plan', 'planning/fiction', 'planning/edit-source', 'planning/edit-method', 'dialogue/edit', 'execution/span-edit', 'execution/field-compare', 'planning/claims', 'planning/claim-method', 'dialogue/claims', 'planning/output-bound', 'planning/bounded-description', 'dialogue/source-excerpt', 'dialogue/bound-source', 'dialogue/unplanned-bound', 'dialogue/bounded-composition', 'planning/graph-path', 'planning/state-space', 'dialogue/composition', 'planning/request-ports', 'planning/label-alternative', 'planning/arithmetic', 'planning/sequence', 'planning/text-transform', 'planning/artifact', 'planning/description', 'planning/extract-source', 'planning/extract', 'execution/extract', 'execution/arithmetic', 'execution/stage', 'execution/rule', 'execution/tools', 'dialogue/realization'];
+const schemaFiles = ['syntax/normalization', 'syntax/lexical-span', 'semantic/reference', 'semantic/resolution-state', 'syntax/source-envelope', 'data/record', 'data/edge', 'data/label', 'planning/plan', 'planning/fiction', 'planning/edit-source', 'planning/edit-method', 'dialogue/edit', 'execution/span-edit', 'execution/field-compare', 'planning/claims', 'planning/claim-method', 'dialogue/claims', 'planning/output-bound', 'planning/bounded-description', 'dialogue/source-excerpt', 'dialogue/bound-source', 'dialogue/unplanned-bound', 'dialogue/bounded-composition', 'planning/graph-path', 'planning/state-space', 'dialogue/composition', 'planning/request-ports', 'planning/label-alternative', 'planning/arithmetic', 'planning/sequence', 'planning/text-transform', 'planning/artifact', 'planning/description', 'planning/extract-source', 'planning/extract', 'execution/extract', 'execution/arithmetic', 'execution/stage', 'execution/rule', 'execution/tools', 'dialogue/realization'];
 
 function validate(validator, wires, referenceWires = []) {
   const check = validator.validate(wires, { strictUnknownTypes: true, referenceWires });
@@ -197,6 +198,8 @@ export function createWireSession({ validator, program, reader }) {
         start: admitted.passageStart, end: admitted.passageEnd, text: text.slice(admitted.passageStart, admitted.passageEnd),
       }, { turn: 'ref', boundary: 'string', text: 'string' }));
     }
+    const directive = parsed.admission ? text.slice(0, parsed.admission.directiveEnd) : text;
+    wires.push(...lexicalSpans(input.id, directive, parsed.sop));
     if (new Set(wires.map(({ id }) => id)).size !== wires.length) throw new Error('Duplicate turn input address');
     const exports = new Map();
     const traces = [];

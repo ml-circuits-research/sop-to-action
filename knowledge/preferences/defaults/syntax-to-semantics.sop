@@ -1,0 +1,1 @@
+@budget.syntax_to_semantics wire.stage_preference stage=syntax_to_semantics max_waves=32 max_firings=128

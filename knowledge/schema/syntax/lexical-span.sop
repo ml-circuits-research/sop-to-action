@@ -1,0 +1,10 @@
+@turn.lexical_span core.type of=turn.lexical_span closed=true
+@turn.lexical_span.turn core.slot of=turn.lexical_span key=turn kind=ref type=turn.input required=true
+@turn.lexical_span.source core.slot of=turn.lexical_span key=source kind=ref type=syntax.nominal type=syntax.clause type=syntax.relation type=syntax.coordination required=true
+@turn.lexical_span.field core.slot of=turn.lexical_span key=field kind=atom required=true
+@turn.lexical_span.occurrence core.slot of=turn.lexical_span key=occurrence kind=integer min=1 required=true
+@turn.lexical_span.first core.slot of=turn.lexical_span key=first kind=integer min=0 required=true
+@turn.lexical_span.last core.slot of=turn.lexical_span key=last kind=integer min=0 required=true
+@turn.lexical_span.start core.slot of=turn.lexical_span key=start kind=integer min=0 required=true
+@turn.lexical_span.end core.slot of=turn.lexical_span key=end kind=integer min=1 required=true
+@turn.lexical_span.text core.slot of=turn.lexical_span key=text kind=string required=true

@@ -51,37 +51,37 @@ test('public wire stages preserve exact bindings from syntax through the CNL rep
   const session = await openSession(t);
   const turn = await session.turn('What is ALDER Station?', { captureStages: true });
   assert.deepEqual(turn.stages.map(({ name, status }) => [name, status]), [
-    ['syntax_to_plan', 'quiescent'],
+    ['syntax_to_semantics', 'quiescent'], ['syntax_to_plan', 'quiescent'],
     ['plan_refinement', 'quiescent'],
     ['plan_to_tool', 'quiescent'],
     ['tool_execution', 'quiescent'],
     ['result_to_reply', 'quiescent'],
     ['realization', 'quiescent'],
   ]);
-  const output = turn.stages.map(({ output: sop }) => parseSop(sop));
+  const output = Object.fromEntries(turn.stages.map(({ name, output }) => [name, parseSop(output)]));
 
-  const goal = single(output[0], 'plan.goal');
+  const goal = single(output.syntax_to_plan, 'plan.goal');
   assert.deepEqual([attrFirst(goal, 'source'), attrFirst(goal, 'label'), attrFirst(goal, 'relation')],
     ['clause', 'ALDER Station', 'description']);
 
-  const step = single(output[1], 'plan.step');
+  const step = single(output.plan_refinement, 'plan.step');
   assert.deepEqual([attrFirst(step, 'goal'), attrFirst(step, 'operation'), attrFirst(step, 'label')],
     [goal.id, 'lookup', 'ALDER Station']);
 
-  const lookup = single(output[2], 'tool.lookup');
+  const lookup = single(output.plan_to_tool, 'tool.lookup');
   assert.equal(attrFirst(lookup, 'input'), step.id);
 
-  const result = single(output[3], 'tool.result');
-  const evidence = single(output[3], 'kb.record');
+  const result = single(output.tool_execution, 'tool.result');
+  const evidence = single(output.tool_execution, 'kb.record');
   assert.deepEqual([attrFirst(result, 'status'), attrFirst(result, 'step'), attrFirst(result, 'evidence')],
     ['found', step.id, evidence.id]);
   assert.deepEqual([evidence.id, attrFirst(evidence, 'source'), attrFirst(evidence, 'source_id')],
     ['record.alder', 'fixture', 'fixture:alder']);
 
-  const render = single(output[4], 'cnl.render');
+  const render = single(output.result_to_reply, 'cnl.render');
   assert.deepEqual(attrValues(render, 'input'), [result.id, 'template.value']);
 
-  const reply = single(output[5], 'chat.reply');
+  const reply = single(output.realization, 'chat.reply');
   assert.deepEqual([attrFirst(reply, 'source'), attrFirst(reply, 'template'), attrFirst(reply, 'result')],
     [result.id, 'template.value', 'found']);
   assert.equal(attrFirst(reply, 'text'), attrFirst(evidence, 'value'));

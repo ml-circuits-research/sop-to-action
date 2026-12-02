@@ -1,0 +1,447 @@
+{
+  "facts": [
+    {
+      "id": "uruguay-description",
+      "label": "Uruguay",
+      "relation": "description",
+      "value": "Uruguay lies on the southeastern coast of South America."
+    },
+    {
+      "id": "uruguay-capital",
+      "label": "Uruguay",
+      "relation": "capital",
+      "value": "Montevideo"
+    },
+    {
+      "id": "uruguay-currency",
+      "label": "Uruguay",
+      "relation": "currency",
+      "value": "Uruguayan peso"
+    },
+    {
+      "id": "paraguay-description",
+      "label": "Paraguay",
+      "relation": "description",
+      "value": "Paraguay is a landlocked country in South America."
+    },
+    {
+      "id": "paraguay-capital",
+      "label": "Paraguay",
+      "relation": "capital",
+      "value": "Asunción"
+    },
+    {
+      "id": "paraguay-currency",
+      "label": "Paraguay",
+      "relation": "currency",
+      "value": "Paraguayan guaraní"
+    },
+    {
+      "id": "new-zealand-description",
+      "label": "New Zealand",
+      "relation": "description",
+      "value": "New Zealand is an island country in the southwestern Pacific."
+    },
+    {
+      "id": "new-zealand-capital",
+      "label": "New Zealand",
+      "relation": "capital",
+      "value": "Wellington"
+    },
+    {
+      "id": "new-zealand-currency",
+      "label": "New Zealand",
+      "relation": "currency",
+      "value": "New Zealand dollar"
+    },
+    {
+      "id": "estonia-description",
+      "label": "Estonia",
+      "relation": "description",
+      "value": "Estonia is a Baltic country in northern Europe."
+    },
+    {
+      "id": "estonia-capital",
+      "label": "Estonia",
+      "relation": "capital",
+      "value": "Tallinn"
+    },
+    {
+      "id": "estonia-currency",
+      "label": "Estonia",
+      "relation": "currency",
+      "value": "Euro"
+    },
+    {
+      "id": "slovenia-description",
+      "label": "Slovenia",
+      "relation": "description",
+      "value": "Slovenia is a country in Central Europe."
+    },
+    {
+      "id": "slovenia-capital",
+      "label": "Slovenia",
+      "relation": "capital",
+      "value": "Ljubljana"
+    },
+    {
+      "id": "slovenia-currency",
+      "label": "Slovenia",
+      "relation": "currency",
+      "value": "Euro"
+    },
+    {
+      "id": "iceland-description",
+      "label": "Iceland",
+      "relation": "description",
+      "value": "Iceland is an island country in the North Atlantic."
+    },
+    {
+      "id": "iceland-capital",
+      "label": "Iceland",
+      "relation": "capital",
+      "value": "Reykjavík"
+    },
+    {
+      "id": "iceland-currency",
+      "label": "Iceland",
+      "relation": "currency",
+      "value": "Icelandic króna"
+    },
+    {
+      "id": "bolivia-description",
+      "label": "Bolivia",
+      "relation": "description",
+      "value": "Bolivia is a landlocked country in South America."
+    },
+    {
+      "id": "bolivia-capital",
+      "label": "Bolivia",
+      "relation": "capital",
+      "value": "Sucre"
+    },
+    {
+      "id": "bolivia-currency",
+      "label": "Bolivia",
+      "relation": "currency",
+      "value": "Boliviano"
+    }
+  ],
+  "rows": [
+    {
+      "id": "possessive-capital",
+      "turns": [
+        "Describe Uruguay.",
+        "What is its capital?"
+      ],
+      "referring": {
+        "turn": 1,
+        "start": 8,
+        "end": 11,
+        "text": "its"
+      },
+      "expected": "bound",
+      "targets": [
+        {
+          "kind": "text",
+          "mention": {
+            "turn": 0,
+            "start": 9,
+            "end": 16,
+            "text": "Uruguay"
+          }
+        }
+      ],
+      "lookup": "uruguay-capital"
+    },
+    {
+      "id": "multiword-currency",
+      "turns": [
+        "Tell me about New Zealand.",
+        "What is its currency?"
+      ],
+      "referring": {
+        "turn": 1,
+        "start": 8,
+        "end": 11,
+        "text": "its"
+      },
+      "expected": "bound",
+      "targets": [
+        {
+          "kind": "text",
+          "mention": {
+            "turn": 0,
+            "start": 14,
+            "end": 25,
+            "text": "New Zealand"
+          }
+        }
+      ],
+      "lookup": "new-zealand-currency"
+    },
+    {
+      "id": "prepositional-property",
+      "turns": [
+        "Describe Estonia.",
+        "What is the capital of it?"
+      ],
+      "referring": {
+        "turn": 1,
+        "start": 23,
+        "end": 25,
+        "text": "it"
+      },
+      "expected": "bound",
+      "targets": [
+        {
+          "kind": "text",
+          "mention": {
+            "turn": 0,
+            "start": 9,
+            "end": 16,
+            "text": "Estonia"
+          }
+        }
+      ],
+      "lookup": "estonia-capital"
+    },
+    {
+      "id": "updated-country",
+      "turns": [
+        "Describe Uruguay.",
+        "Tell me about Slovenia.",
+        "What is its capital?"
+      ],
+      "referring": {
+        "turn": 2,
+        "start": 8,
+        "end": 11,
+        "text": "its"
+      },
+      "expected": "bound",
+      "targets": [
+        {
+          "kind": "text",
+          "mention": {
+            "turn": 1,
+            "start": 14,
+            "end": 22,
+            "text": "Slovenia"
+          }
+        }
+      ],
+      "lookup": "slovenia-capital"
+    },
+    {
+      "id": "property-verb",
+      "turns": [
+        "Describe Iceland.",
+        "What currency does it use?"
+      ],
+      "referring": {
+        "turn": 1,
+        "start": 19,
+        "end": 21,
+        "text": "it"
+      },
+      "expected": "bound",
+      "targets": [
+        {
+          "kind": "text",
+          "mention": {
+            "turn": 0,
+            "start": 9,
+            "end": 16,
+            "text": "Iceland"
+          }
+        }
+      ],
+      "lookup": "iceland-currency"
+    },
+    {
+      "id": "imperative-property",
+      "turns": [
+        "Describe Bolivia.",
+        "Name its capital."
+      ],
+      "referring": {
+        "turn": 1,
+        "start": 5,
+        "end": 8,
+        "text": "its"
+      },
+      "expected": "bound",
+      "targets": [
+        {
+          "kind": "text",
+          "mention": {
+            "turn": 0,
+            "start": 9,
+            "end": 16,
+            "text": "Bolivia"
+          }
+        }
+      ],
+      "lookup": "bolivia-capital"
+    },
+    {
+      "id": "same-turn-two-countries",
+      "turns": [
+        "Uruguay and Paraguay are countries. What is its capital?"
+      ],
+      "referring": {
+        "turn": 0,
+        "start": 44,
+        "end": 47,
+        "text": "its"
+      },
+      "expected": "ambiguous",
+      "targets": [
+        {
+          "kind": "text",
+          "mention": {
+            "turn": 0,
+            "start": 0,
+            "end": 7,
+            "text": "Uruguay"
+          }
+        },
+        {
+          "kind": "text",
+          "mention": {
+            "turn": 0,
+            "start": 12,
+            "end": 20,
+            "text": "Paraguay"
+          }
+        }
+      ]
+    },
+    {
+      "id": "prior-comparison",
+      "turns": [
+        "Compare Estonia and Slovenia.",
+        "What is its currency?"
+      ],
+      "referring": {
+        "turn": 1,
+        "start": 8,
+        "end": 11,
+        "text": "its"
+      },
+      "expected": "ambiguous",
+      "targets": [
+        {
+          "kind": "text",
+          "mention": {
+            "turn": 0,
+            "start": 8,
+            "end": 15,
+            "text": "Estonia"
+          }
+        },
+        {
+          "kind": "text",
+          "mention": {
+            "turn": 0,
+            "start": 20,
+            "end": 28,
+            "text": "Slovenia"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-context",
+      "turns": [
+        "What is its capital?"
+      ],
+      "referring": {
+        "turn": 0,
+        "start": 8,
+        "end": 11,
+        "text": "its"
+      },
+      "expected": "unknown"
+    },
+    {
+      "id": "intervening-topic-reset",
+      "turns": [
+        "Describe Iceland.",
+        "Tell me a joke.",
+        "What is its currency?"
+      ],
+      "referring": {
+        "turn": 2,
+        "start": 8,
+        "end": 11,
+        "text": "its"
+      },
+      "expected": "unknown"
+    },
+    {
+      "id": "quoted-reference",
+      "turns": [
+        "Describe Uruguay.",
+        "The word “its” has three letters."
+      ],
+      "referring": {
+        "turn": 1,
+        "start": 10,
+        "end": 13,
+        "text": "its"
+      },
+      "expected": "nonreferential"
+    },
+    {
+      "id": "quoted-request",
+      "turns": [
+        "Describe Estonia.",
+        "My worksheet says “What is its capital?”"
+      ],
+      "referring": {
+        "turn": 1,
+        "start": 27,
+        "end": 30,
+        "text": "its"
+      },
+      "expected": "nonreferential"
+    },
+    {
+      "id": "prior-property-salience",
+      "turns": [
+        "Describe Iceland.",
+        "What is its capital?",
+        "What is its population?"
+      ],
+      "referring": {
+        "turn": 2,
+        "start": 8,
+        "end": 11,
+        "text": "its"
+      },
+      "expected": "ambiguous",
+      "targets": [
+        {
+          "kind": "text",
+          "mention": {
+            "turn": 0,
+            "start": 9,
+            "end": 16,
+            "text": "Iceland"
+          }
+        },
+        {
+          "kind": "text",
+          "mention": {
+            "turn": 1,
+            "start": 12,
+            "end": 19,
+            "text": "capital"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -15,6 +15,7 @@ const digest = (value) => createHash('sha256').update(JSON.stringify(value)).dig
 const unique = (items) => [...new Set(items)].sort();
 
 const layerScope = {
+  syntax_to_semantics: 'Projects typed mention and reference evidence before planning. Structural examples measure supported shapes, explicit ambiguity and refusal to invent antecedents. Empty advisory output can still permit other planning methods.',
   syntax_to_plan: 'Grounds supported clauses, bounded computations, text transformations, and formal request constraints. Fixtures seed syntax, so reader recall, ambiguity, and general discourse grounding need separate evaluation.',
   plan_refinement: 'Chooses methods and retains ordered bindings or selectors. The fixture families measure declared refinements and their controls. Open-ended goal decomposition and conversational carry-over need separate evaluation.',
   plan_to_tool: 'Lowers selected plans to typed invocations and operand references. Fixtures exercise finite graphs. Provider selection across external capabilities and general dependency recovery need separate evaluation.',

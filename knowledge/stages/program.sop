@@ -1,8 +1,19 @@
+@semantics wire.stage
+  name=syntax_to_semantics entry=exec.graph interface=graph_rewrite root=true
+  input_schema=syntax output_schema=semantics
+  rule_world=syntax-to-semantics/reference.sop rule_world=syntax-to-semantics/resolution-state.sop
+  preference_world=defaults/syntax-to-semantics.sop context_world=preferences/defaults/semantic-reference.sop
+  input_type=syntax.nominal input_type=syntax.clause input_type=syntax.relation input_type=syntax.coordination
+  input_type=turn.input input_type=turn.context input_type=turn.passage input_type=turn.lexical_span input_type=session.focus input_type=graph.value_class input_type=sem.reference_form
+  internal_type=sem.reference_site output_type=sem.mention output_type=sem.reference_candidate output_type=sem.reference internal_type=sem.candidate_set output_type=sem.resolution_state
+
 @syntax wire.stage
-  name=syntax_to_plan entry=exec.graph interface=graph_rewrite root=true
-  input_schema=syntax output_schema=goal
+  name=syntax_to_plan entry=exec.graph interface=graph_rewrite after=syntax_to_semantics
+  input_schema=semantics output_schema=goal
   rule_world=syntax-to-plan/rules.sop rule_world=syntax-to-plan/property.sop
   rule_world=syntax-to-plan/nominal-reference.sop context_world=preferences/defaults/nominal-reference.sop
+  rule_world=syntax-to-plan/semantic-reference.sop
+  input_type=sem.mention input_type=sem.reference_candidate input_type=sem.reference
   internal_type=ground.context_needed
   rule_world=syntax-to-plan/request-ports.sop context_world=preferences/defaults/request-ports.sop
   input_type=ground.request_form internal_type=ground.request_text internal_type=ground.request_head internal_type=ground.request_ports internal_type=ground.property_target
@@ -131,6 +142,8 @@
   rule_world=result-to-reply/sequence.sop rule_world=result-to-reply/text-transform.sop
   rule_world=result-to-reply/focus.sop
   rule_world=result-to-reply/label-alternative.sop rule_world=result-to-reply/property.sop
+  rule_world=result-to-reply/semantic-reference.sop
+  input_type=sem.reference_candidate input_type=sem.reference
   preference_world=defaults/result-to-reply.sop context_world=cnl/answers.sop context_world=cnl/arithmetic.sop
   context_world=cnl/sequence.sop context_world=cnl/text-transform.sop
   input_type=tool.result input_type=plan.pair input_type=cnl.result_wording input_type=turn.input

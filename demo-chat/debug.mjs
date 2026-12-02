@@ -1,6 +1,7 @@
-const colors = [109, 110, 144, 108, 139, 146, 152];
+const colors = [109, 151, 110, 144, 108, 139, 146, 152];
 const descriptions = {
   admission: 'English input and syntax from the external reader',
+  syntax_to_semantics: 'Locate referring expressions and test their possible antecedents',
   syntax_to_plan: 'Ground the requested operation and its inputs',
   plan_refinement: 'Choose a method and refine the goal into steps',
   plan_to_tool: 'Compile bound plan steps into tool activations',

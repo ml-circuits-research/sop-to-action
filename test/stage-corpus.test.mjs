@@ -14,6 +14,7 @@ test('the deterministic corpus passes at every production wire boundary', () => 
     'realization',
     'result_to_reply',
     'syntax_to_plan',
+    'syntax_to_semantics',
     'tool_execution',
   ]);
   assert.deepEqual(runStageCorpus(), report);

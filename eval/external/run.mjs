@@ -46,7 +46,7 @@ export function tally(results, stageOrder = installedStageOrder) {
       count(summary.outcomes, turn.outcome);
       count(summary.nluStatuses, turn.nlu.status);
       summary.nluCandidates += turn.nlu.candidates ?? 0;
-      for (const { name, status, outputCount } of turn.stages) {
+      for (const { name, status, outputCount } of turn.stages ?? []) {
         const stage = summary.stages[name] ??= { activations: 0, outputs: 0, statuses: {} };
         stage.activations++;
         stage.outputs += outputCount ?? 0;

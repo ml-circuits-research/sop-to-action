@@ -1,0 +1,32 @@
+@sem.reference_form core.type of=sem.reference_form closed=true
+@sem.reference_form.token core.slot of=sem.reference_form key=token kind=string many=true required=true
+@sem.reference_form.field core.slot of=sem.reference_form key=field enum=head enum=dependent required=true
+@sem.reference_form.role core.slot of=sem.reference_form key=role enum=referent enum=possessor enum=deictic required=true
+@sem.reference_form.resolution core.slot of=sem.reference_form key=resolution enum=description_focus enum=unresolved required=true
+
+@sem.mention core.type of=sem.mention closed=true
+@sem.mention.nominal core.slot of=sem.mention key=nominal kind=ref type=syntax.nominal required=true
+@sem.mention.span core.slot of=sem.mention key=span kind=ref type=turn.lexical_span required=true
+@sem.mention.form core.slot of=sem.mention key=form kind=ref type=sem.reference_form required=true
+@sem.mention.role core.slot of=sem.mention key=role enum=referent enum=possessor enum=deictic required=true
+@sem.mention.token core.slot of=sem.mention key=token kind=string required=true
+
+@sem.reference_site core.type of=sem.reference_site closed=true
+@sem.reference_site.mention core.slot of=sem.reference_site key=mention kind=ref type=sem.mention required=true
+@sem.reference_site.governor core.slot of=sem.reference_site key=governor kind=ref type=syntax.clause type=syntax.relation required=true
+@sem.reference_site.binding core.slot of=sem.reference_site key=binding enum=possessive_role enum=prepositional_object required=true
+
+@sem.reference_candidate core.type of=sem.reference_candidate closed=true
+@sem.reference_candidate.mention core.slot of=sem.reference_candidate key=mention kind=ref type=sem.mention required=true
+@sem.reference_candidate.span core.slot of=sem.reference_candidate key=span kind=ref type=turn.lexical_span required=true
+@sem.reference_candidate.focus core.slot of=sem.reference_candidate key=focus kind=ref type=session.focus required=true
+@sem.reference_candidate.entity core.slot of=sem.reference_candidate key=entity kind=string required=true
+@sem.reference_candidate.origin core.slot of=sem.reference_candidate key=origin enum=previous_description required=true
+
+@sem.reference core.type of=sem.reference closed=true
+@sem.reference.candidate core.slot of=sem.reference key=candidate kind=ref type=sem.reference_candidate required=true
+@sem.reference.mention core.slot of=sem.reference key=mention kind=ref type=sem.mention required=true
+@sem.reference.governor core.slot of=sem.reference key=governor kind=ref type=syntax.clause type=syntax.relation required=true
+@sem.reference.binding core.slot of=sem.reference key=binding enum=possessive_role enum=prepositional_object required=true
+@sem.reference.focus core.slot of=sem.reference key=focus kind=ref type=session.focus required=true
+@sem.reference.entity core.slot of=sem.reference key=entity kind=string required=true

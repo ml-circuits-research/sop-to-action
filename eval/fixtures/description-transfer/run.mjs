@@ -86,7 +86,10 @@ export function inspect(testCase, turn) {
   const result = { id, family, expected: label ? 'lookup' : 'no_lookup', reader: turn.meta.nluStatus,
     status: turn.meta.status, outcomes };
   if (turn.meta.nluStatus !== 'ok') return { ...result, matched: null, checks: null };
-  const [grounding, refinement, lowering, execution, selectionStage, realization] = turn.stages.map(({ output }) => parseSop(output));
+  const stages = new Map(turn.stages.map(({ name, output }) => [name, parseSop(output)]));
+  const [grounding, refinement, lowering, execution, selectionStage, realization] = [
+    'syntax_to_plan', 'plan_refinement', 'plan_to_tool', 'tool_execution', 'result_to_reply', 'realization',
+  ].map((name) => stages.get(name));
   const goals = grounding.filter(({ type }) => type === 'plan.goal');
   const steps = refinement.filter(({ type }) => type === 'plan.step');
   const calls = lowering.filter(({ type }) => type === 'tool.lookup' || type === 'tool.graph_lookup');

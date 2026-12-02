@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { checkFixedTurn, readFixedPool } from './fixed.mjs';
 import { evaluateExternalTurn } from './external/indicators.mjs';
+import { recordedStageOrder } from './external/stage-progress.mjs';
 import { tally } from './external/run.mjs';
 
 export function rescoreResults(run) {
@@ -25,7 +26,7 @@ export function rescoreResults(run) {
 }
 
 export function rescore(run) {
-  return tally(rescoreResults(run), run.stageOrder);
+  return tally(rescoreResults(run), recordedStageOrder(run));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

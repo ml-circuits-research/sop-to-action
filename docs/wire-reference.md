@@ -312,7 +312,8 @@ Grounded request for a relation and label, attributed to the originating clause.
 | `source` | 1 | ref to `syntax.clause` | Clause used to ground the request. |
 | `relation` | 1 | atom | Requested lookup relation. |
 | `label` | 1 | string | Label formed from the nominal's dependents and head. |
-| `property_source` | 0–1 | ref to `syntax.relation` or `session.focus` | Syntactic property relation, or inherited property on an explicit continuation. |
+| `property_source` | 0–1 | ref to `syntax.relation`, `session.focus` or `sem.reference` | Current relation, inherited property or resolved owner of the requested property. |
+| `property_nominal` | 0–1 | ref to `syntax.nominal` | Current property noun used with a resolved owner. |
 | `context` | 0–1 | ref to `session.focus` | Previous frame that supplied the missing relation. |
 | `right_label` | 0–1 | string | When present, the second lookup label. The first operand is in `label`. |
 | `criterion` | 0–1 | atom | Explicit categorical comparison property, when requested. |
@@ -658,6 +659,100 @@ An internal ownership witness shared by ordinary and named artifact topics. An e
 | `topic` | 1 | ref to `syntax.nominal` | Bound topic nominal. |
 | `marker` | 1 | enum | Licensed relation marker (`about`, `on`, `in`, or `of`). |
 | `ownership` | 1 | `explicit`, `sole_object` | Explicit ownership or a single eligible object with an ambiguous clause attachment. |
+
+### `sem.reference_form`
+
+Declares which English surface forms can introduce a referring mention.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `token` | 1+ | `string` | Exact surface spelling of the referring form. |
+| `field` | 1 | `head`, `dependent` | Upstream nominal slot containing the token. |
+| `role` | 1 | `referent`, `possessor`, `deictic` | Use as a referent, possessor or demonstrative. |
+| `resolution` | 1 | `description_focus`, `unresolved` | Installed candidate-generation policy for this form. |
+
+### `sem.mention`
+
+Connects one referring expression to its attested occurrence in the user turn.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `nominal` | 1 | `syntax.nominal` | Upstream nominal that contains this occurrence. |
+| `span` | 1 | `turn.lexical_span` | Verified source-word occurrence. |
+| `form` | 1 | `sem.reference_form` | Reference-form declaration licensing this surface and role. |
+| `role` | 1 | `referent`, `possessor`, `deictic` | Use as a referent, possessor or demonstrative. |
+| `token` | 1 | `string` | Exact surface spelling of the referring form. |
+
+### `sem.reference_site`
+
+Records a grammatical role that can support commitment.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `mention` | 1 | `sem.mention` | Source-bound occurrence under consideration. |
+| `governor` | 1 | `syntax.clause`, `syntax.relation` | Syntactic governor providing role evidence. |
+| `binding` | 1 | `possessive_role`, `prepositional_object` | Grammatical role demonstrated by the syntax. |
+
+### `sem.reference_candidate`
+
+A possible antecedent. A candidate can remain unselected.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `mention` | 1 | `sem.mention` | Source-bound occurrence under consideration. |
+| `span` | 1 | `turn.lexical_span` | Verified source-word occurrence. |
+| `focus` | 1 | `session.focus` | Carried, sourced discourse focus. |
+| `entity` | 1 | `string` | Label of the proposed or selected referent. |
+| `origin` | 1 | `previous_description` | Source of this antecedent hypothesis. |
+
+### `sem.reference`
+
+A committed reading with a single antecedent candidate and supporting grammatical role.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `candidate` | 1 | `sem.reference_candidate` | Proposed antecedent evidence. |
+| `mention` | 1 | `sem.mention` | Source-bound occurrence under consideration. |
+| `governor` | 1 | `syntax.clause`, `syntax.relation` | Syntactic governor providing role evidence. |
+| `binding` | 1 | `possessive_role`, `prepositional_object` | Grammatical role demonstrated by the syntax. |
+| `focus` | 1 | `session.focus` | Carried, sourced discourse focus. |
+| `entity` | 1 | `string` | Label of the proposed or selected referent. |
+
+### `sem.candidate_set`
+
+Collects all candidates for one mention before the interpreter classifies ambiguity.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `mention` | 1 | `sem.mention` | Source-bound occurrence under consideration. |
+| `candidate` | 0+ | `sem.reference_candidate` | Proposed antecedent evidence. |
+
+### `sem.resolution_state`
+
+Reports whether this interpreter bound a referent, retained candidates, or had no applicable evidence.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `mention` | 1 | `sem.mention` | Source-bound occurrence under consideration. |
+| `status` | 1 | `bound`, `ambiguous`, `candidate_only`, `no_candidate`, `unassessed` | Interpreter decision for this mention. |
+| `candidate` | 0+ | `sem.reference_candidate` | Proposed antecedent evidence. |
+| `reference` | 0–1 | `sem.reference` | Selected reference when one was committed. |
+
+### `turn.lexical_span`
+
+The reader validator assigns the words of each quoted syntax field to their occurrences in the directive. A placement supplies source evidence to the semantic interpreter. Punctuation between the first and last word is retained in the source slice.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | reference | Original user turn. |
+| `source` | 1 | reference | Upstream clause, nominal, relation or coordination owning the field. |
+| `field` | 1 | atom | Lexical slot in that syntax wire. |
+| `occurrence` | 1 | integer | One-based occurrence of this field on this wire. |
+| `first` | 1 | integer | Zero-based index of the first word in the upstream tokenizer. |
+| `last` | 1 | integer | Inclusive index of the last word. |
+| `start` | 1 | integer | Starting UTF-16 offset in the turn. |
+| `end` | 1 | integer | Exclusive UTF-16 offset. |
+| `text` | 1 | string | Original text between the offsets. |
 
 ### `ground.claim_polarity`
 
