@@ -103,7 +103,7 @@ test('Natural CLI dialogue handles greetings, user identity with Unicode (Sînic
     assert.match(rand.reply, /Fair point|unprompted/i);
 
     const whoBot = await ask('WHo are you?');
-    assert.match(whoBot.reply, /sop-to-action/i);
+    assert.match(whoBot.reply, /Olivaw/i); // identity lives in knowledge (patterns.sop), name in preferences/identity.sop
 
     const god1 = await ask('WHat is God?');
     assert.match(god1.reply, /supernatural being|ruler of the universe/i);

@@ -14,7 +14,8 @@
 @s2a.w.ask_tips core.word text=tips text=advice text="ways to" text="best way" text=habits means=s2a.intent.ask_tips core.source="s2a-local 1"
 @s2a.w.elaborate core.word text="tell me more" text=elaborate text="go on" text="more details" text="explain further" means=s2a.intent.elaborate core.source="s2a-local 1"
 @s2a.w.self_bot core.word text="who are you" text="what are you" text="what can you do" means=s2a.intent.self_bot core.source="s2a-local 1"
-@s2a.w.self_user core.word text="who am i" text="what is my name" text="do you know my name" text="know my name" means=s2a.intent.self_user core.source="s2a-local 1"
+@s2a.w.self_user core.word text="who am i" text="what is my name" text="do you know my name" text="know my name" text="me my name" means=s2a.intent.self_user core.source="s2a-local 1"
+@s2a.w.name_origin core.word text="named you" text="your name come" text="name mean" text="why the name" text="who is olivaw" text="who was olivaw" text="who is daneel" text="where does your" means=s2a.intent.name_origin core.source="s2a-local 1"
 @s2a.w.thanks core.word text=thanks text="thank you" means=s2a.intent.thanks core.source="s2a-local 1"
 @s2a.w.what core.word text="what is" text="what are" text="who is" text="who was" text="tell me about" means=s2a.intent.ask_def core.source="s2a-local 1"
 @s2a.w.tell core.word text=tell text=describe text=explain means=s2a.intent.imperative_def core.source="s2a-local 1"
@@ -22,7 +23,7 @@
 # content, so it is an information request like "tell me about X" — not chatter the fallback intent
 # would otherwise label smalltalk and answer with a clarifying question. It keeps its own value so a
 # personal-fact statement that merely contains the word ("My name is Eliza") stays add_knowledge.
-@s2a.w.enumerate core.word text=name text=list text=enumerate means=s2a.intent.enumerate core.source="s2a-local 1"
+@s2a.w.enumerate core.word text="list the" text="name ten" text="name 10" text="name all" text=enumerate means=s2a.intent.enumerate core.source="s2a-local 1"
 @s2a.w.greet core.word text=hi text=hello text=hey means=s2a.intent.greet core.source="s2a-local 1"
 
 # --- Final-answer discipline cues (user asks for a bare answer token) ---
@@ -81,6 +82,10 @@
 @s2a.w.request_extract_dates core.word text="extract the dates" text="extract dates" text="pull out the dates" text="find the dates" means=s2a.intent.request_extract_dates core.source="s2a-local 1"
 @s2a.w.request_extract_names core.word text="extract the names" text="extract names" text="pull out the names" text="find the names" means=s2a.intent.request_extract_names core.source="s2a-local 1"
 @s2a.w.request_extract_numbers core.word text="extract the numbers" text="extract numbers" text="pull out the numbers" text="extract the figures" means=s2a.intent.request_extract_numbers core.source="s2a-local 1"
+# Translation is the request shape the op catalog has NO capability for yet. The cue and the intent
+# pattern are the whole detection story (docs/design/m8-plan-first.md, gate DATA-ONLY-DIFF); what
+# answers the turn is the goal layer's honest gap, derived from the catalog scan, not this data.
+@s2a.w.request_translate core.word text="translate this" text="translate it" text="translate into" text="translate to" text="translate the" text="can you translate" text="say this in" text="how do you say" means=s2a.intent.request_translate core.source="s2a-local 1"
 
 # --- Self-disclosure claims & pronominal roles ---
 @s2a.w.like core.word text=love text=like text=enjoy text=prefer means=s2a.claim.user_like core.source="s2a-local 1"

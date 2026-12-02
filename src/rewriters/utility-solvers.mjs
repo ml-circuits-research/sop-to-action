@@ -1,6 +1,7 @@
 import { attrFirst } from '../core/sop.mjs';
 import { lemmatizeNoun, lemmatizeVerb, STOP_WORDS, WH_WORDS } from '../knowledge/lemmatize.mjs';
 import { trySolveLogicAndPuzzles } from './logic-solvers.mjs';
+import { recentPatternIds, renderPolicyMove } from './transforms.mjs';
 
 function stripDot(s) {
   const t = String(s ?? '').trim();
@@ -383,7 +384,16 @@ export function opUtilitySolve({ circuit, ctx, wave }) {
   const { text, catalog, session } = ctx;
   const added = [];
   const q = circuit.byType('turn.question')[0];
-  const qKind = attrFirst(q, 'kind', 'open_remark');
+  // Meta-self questions (about the bot or the user: self_bot, name_origin, self_user) are
+  // where the NLU's generic question classifier is blind; the cue-bound intent pattern is the
+  // authoritative reading there (the failure-cases "question-kind divergence" class, scoped to
+  // target_scope=meta_self so ordinary questions keep the NLU's own classification).
+  const metaSelfQKind = circuit
+    .byType('turn.intent')
+    .filter((w) => attrFirst(w, 'arg.target_scope', '') === 'meta_self')
+    .map((w) => attrFirst(w, 'arg.q_kind', ''))
+    .filter(Boolean)[0] || '';
+  const qKind = metaSelfQKind || attrFirst(q, 'kind', 'open_remark');
   const qAttr = attrFirst(q, 'attr', '');
 
   // A purely social, session-command or epistemic turn carries no knowledge question: the salience
@@ -599,17 +609,34 @@ export function opUtilitySolve({ circuit, ctx, wave }) {
   }
 
   // B. Meta-conversational intents (self_bot, self_user, second-person social/critique, thanks, elaborate)
-  if (qKind === 'self_bot') {
+  // Self-family answers (identity, name origin): the WORDING lives in
+  // knowledge/rules/discourse/patterns.sop (moves self_identity / self_name_origin),
+  // the NAME in knowledge/preferences/identity.sop — no English template in code.
+  if (qKind === 'self_bot' || qKind === 'name_origin') {
+    const move = qKind === 'name_origin' ? 'self_name_origin' : 'self_identity';
+    const rendered = renderPolicyMove({
+      realizer: ctx.realizer || null,
+      move,
+      rng: ctx.rng || null,
+      slots: {},
+      conditions: [],
+      used: recentPatternIds(ctx.session || {}, 6),
+      tone: ctx.prefs?.get ? ctx.prefs.get('tone', null) : null,
+    });
+    const botName = ctx.prefs?.get ? ctx.prefs.get('pref.bot_name', 'the assistant') : 'the assistant';
+    const fallback = qKind === 'name_origin'
+      ? `${botName} carries the name of R. Daneel Olivaw, Asimov's honest robot`
+      : `I am ${botName}, a symbolic reasoning system over SOP Lang circuits`;
     addUtilityFinding(circuit, added, {
       kind: 'direct_fact',
       entity: 'assistant',
-      attr: 'identity',
-      text: 'I am sop-to-action, a symbolic reasoning and dialogue system grounded purely in SOP Lang circuits — no neural LLM in the loop. I can answer general-culture, science, history, geography, and myth-busting questions, give practical tips, remember facts from our chat, solve exact arithmetic or unit conversions, teachable rules, and tell you honestly when something is unknown',
-      sourceShard: 'session.self',
+      attr: qKind === 'name_origin' ? 'name_origin' : 'identity',
+      text: rendered?.text || fallback,
+      sourceShard: rendered?.patternId ? `discourse:${rendered.patternId}` : 'session.self',
       interest: 7.0,
     }, wave);
     circuit.applyPatch({ add: added }, { viaOp: 'utility.solve', wave });
-    return { summary: 'answered bot identity' };
+    return { summary: qKind === 'name_origin' ? 'answered the name origin' : 'answered bot identity' };
   }
 
   if (qKind === 'self_user') {

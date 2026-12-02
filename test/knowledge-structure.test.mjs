@@ -13,7 +13,7 @@ import { DEFAULT_PREFS_DIR, PreferenceStore } from '../src/knowledge/preferences
 const p = (rel) => fileURLToPath(new URL(`../${rel}`, import.meta.url));
 
 const STRATEGY_RULE_FILES = {
-  'decision-table': ['tables.sop', 38],
+  'decision-table': ['tables.sop', 35],
   'beam-kernel': ['refinements.sop', 17],
   'horn-regression': ['rules.sop', 8],
   'guided-synthesis': ['rules.sop', 0],
@@ -37,9 +37,11 @@ test('PreferenceStore loads knowledge/preferences/style.sop with typed getters',
     'pref.abstain_when',
     'pref.acknowledgments',
     'pref.answer_first',
+    'pref.bot_name',
     'pref.clarifications',
     'pref.clarify_when',
     'pref.digressions',
+    'pref.full_name',
     'pref.repeat',
     'pref.rotate_patterns',
     'prefer_contrasts',

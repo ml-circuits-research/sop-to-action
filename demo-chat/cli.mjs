@@ -89,6 +89,7 @@ function formatHelp(spellBridge) {
     `  /spell [strategie]        — afișează/schimbă spellchecker (${spellBridge.availableStrategies().join(', ')})`,
     '  /facts | /forget          — afișează sau șterge regulile/faptele învățate episodic + corecțiile WSD',
     '  /thinking                 — pornește/oprește linia gri de gândire (💭)',
+  '  /debug                    — circuitul pe etape: formalizare → plan → tool-uri → candidați → alegere',
     '  /trace                    — pornește/oprește trace-ul detaliat (syntax, plan, fapte)',
     '  /circuit                  — afișează ultimul circuit Blackboard SOP Lang v1.1 + schema check',
     '  /memory                   — afișează memoria sesiunii (nume, like-uri, focus, istoric)',
@@ -130,6 +131,88 @@ function formatEvalReport(run) {
   lines.push('');
   lines.push('Legendă: auto x/y = verificări exacte trecute (fără LLM) · nat* N (f/c) = naturalness fără LLM (f = fluență medie, c = coerență medie) · weird = replici semnalate ca incoerente · nat N / corr N = scoruri 1-10 de la judge · — = nejudecat încă.');
   return lines;
+}
+
+/**
+ * /debug — the turn's circuits per stage: what the NLU formalized, how the request
+ * became a goal + plan steps matched to tools (op names), what each ensemble member
+ * produced with its quality score, and which one was picked and why. Gray like the
+ * thinking line: diagnostic detail, not conversation.
+ */
+function formatDebug(turnRes) {
+  const c = turnRes.circuit;
+  const L = [];
+  const short = (s, n = 100) => {
+    s = String(s || '');
+    return s.length > n ? `${s.slice(0, n)}…` : s;
+  };
+  const f = (w, k, d = '') => attrFirst(w, k, d);
+
+  L.push('── formalization (ce a înțeles NLU) ──');
+  const intents = c.byType('turn.intent');
+  if (!intents.length) L.push('  (niciun fir de intent)');
+  for (const w of intents) {
+    const parts = [`kind=${f(w, 'kind')}`];
+    for (const k of ['name', 'target', 'target_scope']) {
+      const v = f(w, k);
+      if (v) parts.push(`${k}=${short(v, 42)}`);
+    }
+    for (const k of ['q_kind', 'cap', 'style', 'genre', 'instruction']) {
+      const v = f(w, `arg.${k}`);
+      if (v) parts.push(`${k}=${short(v, 42)}`);
+    }
+    L.push(`  intent ${parts.join(' ')}`);
+  }
+  const ents = c.byType('turn.entity');
+  if (ents.length) {
+    L.push(`  entities: ${ents.map((w) => f(w, 'surface', f(w, 'name')) + (f(w, 'known') === 'false' ? '?' : '')).join(', ')}`);
+  }
+  for (const w of c.byType('turn.question')) {
+    L.push(`  question kind=${f(w, 'kind')} focus=${short(f(w, 'focus'), 42)}`);
+  }
+
+  L.push('── plan (goal → pași → tool-uri) ──');
+  const goals = c.byType('plan.goal');
+  if (!goals.length) L.push('  (niciun fir de goal)');
+  for (const w of goals) {
+    L.push(`  goal kind=${f(w, 'kind', f(w, 'mode'))} topic=${short(f(w, 'topic'), 42)} artifact=${f(w, 'artifact', '—')} status=${f(w, 'status')}`);
+  }
+  for (const w of c.byType('plan.step')) {
+    const req = f(w, 'requires');
+    L.push(`  step #${f(w, 'order', '?')} cap=${f(w, 'cap')}${req ? ` requires=${req}` : ''} → ${f(w, 'status')}${f(w, 'reason') ? ` (${short(f(w, 'reason'), 48)})` : ''}`);
+  }
+  for (const w of c.byType('plan.gap')) {
+    L.push(`  GAP capability=${f(w, 'capability')} requires=${f(w, 'requires')} nearest=${short(f(w, 'nearest'), 56)}`);
+  }
+  for (const w of c.byType('plan.rewrite')) {
+    const r = f(w, 'reason');
+    if (r) L.push(`  replan: ${short(r, 70)}`);
+  }
+
+  const ens = turnRes.meta?.ensemble;
+  if (ens?.members?.length) {
+    L.push(`── candidați (${ens.members.length} membri, ${ens.membersMs}ms + ${ens.scoreMs}ms scorare) ──`);
+    for (const m of ens.members) {
+      const ok = m.complies === null || m.complies === undefined ? '' : (m.complies ? ' ·blocked-ok' : ' ·blocked-fail');
+      const q = m.quality === null || m.quality === undefined ? '—' : String(Number(m.quality.toFixed(2)));
+      L.push(`  ${m.strategy} [${m.ms}ms · quality ${q}${ok}] ${short(m.error ? `EROARE: ${m.error}` : m.text, 92)}`);
+    }
+    if (ens.pick) L.push(`  pick → ${ens.pick.strategy} (${ens.pick.reason})`);
+    if (ens.plan?.state) L.push(`  plan: ${ens.plan.state}${ens.plan.gaps?.length ? ` · gaps: ${ens.plan.gaps.join(', ')}` : ''}`);
+  }
+
+  const findings = c.byType('solve.finding');
+  if (findings.length) {
+    L.push(`── findings (${findings.length}) ──`);
+    for (const w of findings.slice(0, 6)) {
+      L.push(`  [${f(w, 'kind', 'fact')}] (${f(w, 'entity', '-')}) [${f(w, 'source_shard', '-')}] ${short(f(w, 'text'), 86)}`);
+    }
+    if (findings.length > 6) L.push(`  … +${findings.length - 6} în plus`);
+  }
+
+  L.push('── reply ──');
+  L.push(`  ${short(turnRes.reply, 140)}`);
+  return L;
 }
 
 function formatThinkingLine(turnRes, spellRes, schemaCheck) {
@@ -228,6 +311,11 @@ let lastCleanInput = '';
 
 function promptLabel() {
   return paint(C.user, `You [${synth.strategy}|${synth.storage}]> `);
+}
+
+/** The bot's name is DATA: knowledge/preferences/identity.sop (pref.bot_name). */
+function botName() {
+  return synth.prefs?.get('pref.bot_name', 'Bot') || 'Bot';
 }
 
 const SHORTCUT_STRATEGIES = new Map([
@@ -347,6 +435,15 @@ async function handleLine(rawLine) {
       sys(`Thinking display: ${showThinking ? 'ON' : 'OFF'}`);
       return true;
     }
+    if (cmd === '/debug') {
+      if (!lastResult) {
+        sys('Nicio tură rulată încă.');
+      } else {
+        for (const line of formatDebug(lastResult)) console.log(paint(C.think, line));
+        console.log('');
+      }
+      return true;
+    }
     if (cmd === '/trace') {
       traceMode = !traceMode;
       sys(`Trace mode: ${traceMode ? 'ON' : 'OFF'}`);
@@ -447,7 +544,7 @@ async function handleLine(rawLine) {
   const schemaCheck = synth.validateCircuit(turnRes.circuit);
 
   if (showThinking) console.log(paint(C.think, formatThinkingLine(turnRes, spellRes, schemaCheck)));
-  console.log(paint(C.answer, `Bot: ${turnRes.reply}`) + '\n');
+  console.log(paint(C.answer, `${botName()}: ${turnRes.reply}`) + '\n');
   if (traceMode) printTrace(turnRes);
   return true;
 }
