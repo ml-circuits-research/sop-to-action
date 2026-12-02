@@ -1,6 +1,6 @@
 # sop-to-action
 
-Olivaw is an English-language symbolic assistant named after R. Daneel Olivaw. Its default `wire` engine executes schema-directed SOP circuits. It can chain supported text transformations using explicit artifact references and answer definition questions from eight pinned culture shards. A reply can explicitly report an unsupported request, ambiguity, or missing knowledge. Broader historical capabilities remain available through the explicit `/legacy` comparison mode. [Verified capabilities and limits](docs/design/circuit-execution-iteration-1.md) · [Default engine eval](eval/wire/last-run.md)
+Olivaw is an English-language symbolic assistant named after R. Daneel Olivaw. Its default `wire` engine executes schema-directed SOP circuits. It can chain supported text transformations, refine a desired result such as a numbered digest into tool steps, and answer definition questions from eight pinned culture shards. A reply can explicitly report an unsupported request, ambiguity, or missing knowledge. Broader historical capabilities remain available through the explicit `/legacy` comparison mode. [Verified capabilities and limits](docs/design/circuit-execution-iteration-1.md) · [Default engine eval](eval/wire/last-run.md)
 
 ## Follow one request
 
