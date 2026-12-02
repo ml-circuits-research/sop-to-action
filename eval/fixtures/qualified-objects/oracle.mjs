@@ -131,7 +131,7 @@ export function inspect(row, observed) {
   const [act] = actsWithProof.length === 1 ? actsWithProof : [];
   const actChain = Boolean(act && (!row.chain.length
     ? values(act, 'object_qualifier').length === 0
-    : semanticChain && first(act, 'object_phrase') === phrases[0].id
+    : contextProof && first(act, 'object_phrase') === phrases[0].id
       && same(values(act, 'object_qualifier'), edges.map(wire => wire.id))
       && same(values(act, 'object_qualifier_nominal'), syntaxNodes.slice(1).map(wire => wire.id))));
   const step = get(invocation, 'source', 'plan.document_act_step');
