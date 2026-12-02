@@ -23,3 +23,19 @@ rmdir "$transfer"
 ```
 
 Adding `--record` replaces the snapshot with a live BrainVSS recording from the chosen runtime. Preserve the frozen snapshot for paired comparisons.
+
+## Separate possessive cohort
+
+A second, independently frozen cohort adds four unresolved possessive requests and five named controls. It distinguishes an unresolved determiner from an explicit owner or a conventional title beginning with a possessive word. Its own cases, graph fixture, and BrainVSS snapshot stay separate from the original 17 turns. Add `--cohort possessive` to either replay command.
+
+| Cohort and observation | Baseline | Candidate |
+| --- | ---: | ---: |
+| Original unresolved turns correctly abstained | 1/9 | 9/9 |
+| Original speculative lookup firings | 13 | 0 |
+| Original unresolved responses marked found | 2 | 0 |
+| Original controls with correct selected sources | 7/8 | 7/8 |
+| Possessive unresolved turns correctly abstained | 2/4 | 4/4 |
+| Possessive speculative lookup firings | 2 | 0 |
+| Possessive controls with correct selected sources | 3/5 | 3/5 |
+
+The reader returned usable syntax on all 26 turns. Both runtimes left `This Is Us`, the explicit genitive request for Portugal's capital, and `Her Majesty's Theatre` unsupported. The results show that these guards prevent the observed speculative lookups while preserving the exercised named controls that were already supported. The suite does not establish coverage over all possessive names or grammatical roles.

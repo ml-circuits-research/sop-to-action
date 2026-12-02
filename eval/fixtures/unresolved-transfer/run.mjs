@@ -6,22 +6,27 @@ import { attrFirst, attrValues, parseSop } from '../../../src/core/sop.mjs';
 import { digest } from '../../external/sample.mjs';
 import { loadSyntaxSnapshot, recordingSyntaxReader, replaySyntaxReader } from '../../external/syntax-snapshot.mjs';
 
-const casesText = readFileSync(new URL('./cases.json', import.meta.url), 'utf8');
-const knowledgeText = readFileSync(new URL('./knowledge.sop', import.meta.url), 'utf8');
-const cases = JSON.parse(casesText);
-const knowledge = parseSop(knowledgeText);
-const source = new Map(knowledge.map((wire) => [attrFirst(wire, 'source_id'), wire]));
-const labels = knowledge.filter(({ type }) => type === 'kb.label');
-const aliases = labels.map((wire) => [attrFirst(wire, 'term'), attrFirst(wire, 'text'), true]);
-const display = new Map(aliases);
-const options = { storage: 'memory', records: knowledge.filter(({ type }) => type === 'kb.record'),
-  edges: knowledge.filter(({ type }) => type === 'kb.edge'), aliases };
-const snapshotPath = fileURLToPath(new URL('./brainvss.json', import.meta.url));
-const binding = {
-  pool: 'authored-unresolved-transfer', manifestDigest: digest(JSON.stringify([digest(casesText), digest(knowledgeText)])),
-  percent: 100, sampleSeed: 'unresolved-transfer-v1', nlu: 'brainvss',
-};
-const selection = cases.map(({ id, turns }) => ({ id, turns: turns.map(({ user }) => user) }));
+function loadFixture(cohort) {
+  if (!['original', 'possessive'].includes(cohort)) throw new Error('Unknown unresolved-reference cohort');
+  const prefix = cohort === 'original' ? '' : cohort + '-';
+  const casesText = readFileSync(new URL('./' + prefix + 'cases.json', import.meta.url), 'utf8');
+  const knowledgeText = readFileSync(new URL('./' + prefix + 'knowledge.sop', import.meta.url), 'utf8');
+  const cases = JSON.parse(casesText);
+  const knowledge = parseSop(knowledgeText);
+  const source = new Map(knowledge.map((wire) => [attrFirst(wire, 'source_id'), wire]));
+  const aliases = knowledge.filter(({ type }) => type === 'kb.label')
+    .map((wire) => [attrFirst(wire, 'term'), attrFirst(wire, 'text'), true]);
+  const display = new Map(aliases);
+  const options = { storage: 'memory', records: knowledge.filter(({ type }) => type === 'kb.record'),
+    edges: knowledge.filter(({ type }) => type === 'kb.edge'), aliases };
+  const snapshotPath = fileURLToPath(new URL('./' + prefix + 'brainvss.json', import.meta.url));
+  const binding = {
+    pool: 'authored-' + prefix + 'unresolved-transfer', manifestDigest: digest(JSON.stringify([digest(casesText), digest(knowledgeText)])),
+    percent: 100, sampleSeed: prefix + 'unresolved-transfer-v1', nlu: 'brainvss',
+  };
+  const selection = cases.map(({ id, turns }) => ({ id, turns: turns.map(({ user }) => user) }));
+  return { casesText, knowledgeText, cases, source, display, options, snapshotPath, binding, selection };
+}
 
 function sourceOfReply(turn) {
   const { circuit } = turn;
@@ -35,7 +40,7 @@ function sourceOfReply(turn) {
   return [];
 }
 
-function positiveMatches(test, turn, probes) {
+function positiveMatches(test, turn, probes, { source, display }) {
   const { circuit } = turn;
   const results = sourceOfReply(turn);
   const receipts = circuit.byType('exec.receipt');
@@ -64,7 +69,7 @@ function positiveMatches(test, turn, probes) {
   });
 }
 
-export function inspect(test, turn) {
+function inspect(test, turn, fixture) {
   const { circuit } = turn;
   const probes = circuit.wires.filter(({ type }) => type === 'tool.lookup' || type === 'tool.graph_lookup');
   const nativeFirings = circuit.byType('exec.receipt').filter((wire) => attrFirst(wire, 'scope') === 'tool_execution'
@@ -75,11 +80,13 @@ export function inspect(test, turn) {
     goals: circuit.byType('plan.goal').length, probes: probes.length, nativeFirings,
     matched: !parsed ? null : test.expect === 'unresolved'
       ? probes.length === 0 && nativeFirings === 0 && turn.meta.status === 'unsupported'
-      : positiveMatches(test, turn, probes),
+      : positiveMatches(test, turn, probes, fixture),
   };
 }
 
-async function run(runtime, record) {
+async function run(runtime, record, cohort) {
+  const fixture = loadFixture(cohort);
+  const { casesText, knowledgeText, cases, options, snapshotPath, binding, selection } = fixture;
   const { createSynthesizer } = await import(pathToFileURL(resolve(runtime, 'src/index.mjs')).href);
   let reader;
   if (record) {
@@ -97,7 +104,7 @@ async function run(runtime, record) {
       for (const [index, test] of turns.entries()) {
         try {
           const turn = await session.turn(test.user, { captureStages: true });
-          rows.push({ id, turn: index + 1, ...inspect(test, turn) });
+          rows.push({ id, turn: index + 1, ...inspect(test, turn, fixture) });
         } catch (error) {
           rows.push({ id, turn: index + 1, expect: test.expect, matched: false, error: error.name });
         }
@@ -111,7 +118,7 @@ async function run(runtime, record) {
   const unresolved = rows.filter(({ expect }) => expect === 'unresolved');
   const controls = rows.filter(({ expect }) => expect !== 'unresolved');
   return {
-    caseDigest: digest(casesText), knowledgeDigest: digest(knowledgeText),
+    cohort, caseDigest: digest(casesText), knowledgeDigest: digest(knowledgeText),
     syntaxDigest: digest(readFileSync(snapshotPath)), sessions: cases.length, turns: rows.length,
     unresolved: {
       turns: unresolved.length, parsed: unresolved.filter(({ reader }) => reader === 'ok').length,
@@ -130,7 +137,7 @@ async function run(runtime, record) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  const { values } = parseArgs({ options: { 'runtime-dir': { type: 'string' }, record: { type: 'boolean' } } });
+  const { values } = parseArgs({ options: { 'runtime-dir': { type: 'string' }, record: { type: 'boolean' }, cohort: { type: 'string', default: 'original' } } });
   const runtime = values['runtime-dir'] ?? fileURLToPath(new URL('../../../', import.meta.url));
-  console.log(JSON.stringify(await run(runtime, values.record), null, 2));
+  console.log(JSON.stringify(await run(runtime, values.record, values.cohort), null, 2));
 }

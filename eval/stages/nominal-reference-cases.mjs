@@ -49,6 +49,17 @@ const directed = (owner) => circuit(
 );
 const propertyGoal = (label) => '@goal plan.goal source=$clause relation=capital property_source=$of label=' + quote(label);
 
+function unary(entity, { question = 'What', swapped = false } = {}) {
+  return circuit(
+    '@clause syntax.clause form=interrogative verb="is" '
+      + (swapped ? 'subject=$query complement=$entity' : 'subject=$entity complement=$query'),
+    nominal('query', question),
+    nominal('entity', ...entity),
+  );
+}
+
+const unaryGoal = (label) => '@goal plan.goal source=$clause relation=description label=' + quote(label);
+
 export const nominalReferenceCases = [
   example('right-demonstrative-operand',
     circuit(turn('Compare Portugal and that one.'), pair(['Portugal'], ['one', 'that']))),
@@ -83,4 +94,26 @@ export const nominalReferenceCases = [
     circuit(turn('Could you tell us the capital of Portugal?'), directed(['Portugal'])), propertyGoal('Portugal')),
   example('only-property-owner-is-guarded',
     circuit(turn('Could you tell us the capital of it?'), directed(['it']))),
+  example('unary-subject-with-possessive-determiner',
+    circuit(turn('What is its climate?'), unary(['climate', 'its']))),
+  example('unary-complement-with-possessive-determiner',
+    circuit(turn('What is their official language?'), unary(['language', 'their', 'official'], { swapped: true }))),
+  example('unary-fused-possessive-nominal',
+    circuit(turn('Who is our representative?'), unary(['our representative'], { question: 'Who' }))),
+  example('unary-bare-possessive-pronoun',
+    circuit(turn('What is yours?'), unary(['yours']))),
+  example('property-owner-with-personal-possessive',
+    circuit(turn('Could you tell us the capital of your country?'), directed(['country', 'your']))),
+  example('comparison-with-fused-possessive',
+    circuit(turn('Compare my neighborhood with Lisbon.'), pair(['my neighborhood'], ['Lisbon'], { marked: true }))),
+  example('unary-name-begins-with-caseful-possessive-word',
+    circuit(turn('What is My Fair Lady?'), unary(['Lady', 'My', 'Fair'])), unaryGoal('My Fair Lady')),
+  example('unary-exact-capitalized-token-remains-a-name',
+    circuit(turn('What is Her?'), unary(['Her'], { swapped: true })), unaryGoal('Her')),
+  example('unary-incidental-possessive-word',
+    circuit(turn('What is The our Dialect?'), unary(['Dialect', 'The', 'our'])), unaryGoal('The our Dialect')),
+  example('unary-letter-remains-a-literal-label',
+    circuit(turn('What is I?'), unary(['I'])), unaryGoal('I')),
+  example('unary-acronym-remains-a-name',
+    circuit(turn('What is ITS?'), unary(['ITS'])), unaryGoal('ITS')),
 ];

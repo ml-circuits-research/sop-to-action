@@ -170,7 +170,7 @@ A declarative binding from a syntactic property phrase to a planning relation.
 
 ### `ground.context_needed`
 
-An internal grounding witness marks a bare context-dependent pronoun or a nominal starting with a declared demonstrative. The comparison compiler checks its two operands and the property compiler checks the owner. A marked listener or recipient does not invalidate an explicitly named owner. The marker supplies no resolved entity and expires with the turn. The current lexical classes retain case to distinguish forms such as “us” and “US”. [Marker rules](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/syntax-to-plan/nominal-reference.sop)
+An internal grounding witness marks a bare context-dependent pronoun or a nominal starting with a declared demonstrative or personal possessive determiner. The comparison compiler checks its two operands, the property compiler checks the owner, and a copular lookup checks its selected entity. A marked listener or recipient does not invalidate an explicitly named owner. The marker supplies no resolved entity and expires with the turn. The current lexical classes retain case to distinguish forms such as “us” and “US”. [Marker rules](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/syntax-to-plan/nominal-reference.sop)
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |

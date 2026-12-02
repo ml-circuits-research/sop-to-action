@@ -1,0 +1,9 @@
+@majesty_theatre kb.record label="Her Majesty's Theatre" relation=description source=fixture source_id="majesty_theatre" value="Her Majesty's Theatre is a West End theatre in London."
+@their_finest kb.record label="Their Finest" relation=description source=fixture source_id="their_finest" value="Their Finest is a film directed by Lone Scherfig."
+@our_town kb.record label="Our Town" relation=description source=fixture source_id="our_town" value="Our Town is a play by Thornton Wilder."
+@portugal_capital kb.edge subject="http://www.wikidata.org/entity/Q45" predicate="http://www.wikidata.org/prop/direct/P36" object="http://www.wikidata.org/entity/Q597" source=fixture source_id="portugal_capital"
+@japan_currency kb.edge subject="http://www.wikidata.org/entity/Q17" predicate="http://www.wikidata.org/prop/direct/P38" object="http://www.wikidata.org/entity/Q8146" source=fixture source_id="japan_currency"
+@portugal kb.label term="http://www.wikidata.org/entity/Q45" text="Portugal" source=fixture source_id="portugal" preferred=true
+@lisbon kb.label term="http://www.wikidata.org/entity/Q597" text="Lisbon" source=fixture source_id="lisbon" preferred=true
+@japan kb.label term="http://www.wikidata.org/entity/Q17" text="Japan" source=fixture source_id="japan" preferred=true
+@yen kb.label term="http://www.wikidata.org/entity/Q8146" text="Japanese yen" source=fixture source_id="yen" preferred=true

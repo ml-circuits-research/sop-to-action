@@ -1,0 +1,11 @@
+[
+  {"id":"unresolved-her-birthplace","turns":[{"user":"What is her birthplace?","expect":"unresolved"}]},
+  {"id":"unresolved-their-currency","turns":[{"user":"What is their currency?","expect":"unresolved"}]},
+  {"id":"unresolved-our-country","turns":[{"user":"What is our country?","expect":"unresolved"}]},
+  {"id":"unresolved-my-location","turns":[{"user":"Where is my hometown?","expect":"unresolved"}]},
+  {"id":"explicit-genitive-owner","turns":[{"user":"What is Portugal's capital?","expect":"property","labels":["Portugal"],"evidence":["portugal_capital"]}]},
+  {"id":"explicit-relation-owner","turns":[{"user":"What is the currency of Japan?","expect":"property","labels":["Japan"],"evidence":["japan_currency"]}]},
+  {"id":"possessive-name-theatre","turns":[{"user":"What is Her Majesty's Theatre?","expect":"description","labels":["Her Majesty's Theatre"],"evidence":["majesty_theatre"]}]},
+  {"id":"possessive-title-film","turns":[{"user":"What is Their Finest?","expect":"description","labels":["Their Finest"],"evidence":["their_finest"]}]},
+  {"id":"possessive-title-play","turns":[{"user":"What is Our Town?","expect":"description","labels":["Our Town"],"evidence":["our_town"]}]}
+]

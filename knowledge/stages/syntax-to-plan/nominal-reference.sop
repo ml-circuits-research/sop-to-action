@@ -5,13 +5,13 @@
   when="syntax.nominal id=?nominal count.dependent=0 inside.head=?pronouns"
   emit="ground.context_needed ref.nominal=?nominal"
 
-@nominal.leading_demonstrative graph.rule
-  when="graph.value_class id=nominal.demonstratives all.member=?demonstratives"
-  when="syntax.nominal id=?nominal inside.first.dependent=?demonstratives"
+@nominal.leading_context_determiner graph.rule
+  when="graph.value_class inside.id=\"nominal.demonstratives nominal.possessives\" all.member=?determiners"
+  when="syntax.nominal id=?nominal inside.first.dependent=?determiners"
   emit="ground.context_needed ref.nominal=?nominal"
 
 # Some reader alternatives retain a determiner and its noun in the head.
-@nominal.fused_demonstrative graph.rule
+@nominal.fused_context_determiner graph.rule
   when="syntax.nominal id=?nominal count.dependent=0 capture.head=\"^(?<leading>\\\\p{L}+)(?:\\\\s+\\\\S|$)\""
-  when="graph.value_class id=nominal.demonstratives member=?leading"
+  when="graph.value_class inside.id=\"nominal.demonstratives nominal.possessives\" member=?leading"
   emit="ground.context_needed ref.nominal=?nominal"
