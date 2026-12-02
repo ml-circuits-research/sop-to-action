@@ -34,3 +34,30 @@ The default command prints a fresh JSON report. `--strict` exits nonzero on any 
 Run `node eval/diagnostics/reply-format.mjs` for counts by strategy, or add `--json` for the case, turn and actual reply of every violation. It reads the saved English transcripts offline. The denominator includes only turns with an explicit “Answer with/in one word”, “Answer with a single word”, “Answer with only/just the number” or “Just the number” instruction in a separate clause. Standing preferences and numbers mentioned in passing are outside the measure.
 
 A single word may have an apostrophe, a hyphen or terminal punctuation. A single numeric response may have a sign, decimal part, grouped thousands and a final period. This measures the shape of the entire reply. An incorrect number can satisfy the format, and a correct fact followed by unwanted commentary can fail it. Read this alongside the independent content checks. Historical reports without transcripts disclose missing coverage.
+
+## Pinned world coverage
+
+`world-coverage.mjs` probes whether public wire chat can retrieve the named
+entries present in its pinned culture catalog. It reads and checks the source
+shards independently, groups case-normalized names across shards, and samples
+distinct keys with a seeded ordering. Each key gets a fresh session and a
+single prompt of the form “What is NAME?” or, for biographies, “Who is NAME?”
+
+```sh
+node eval/diagnostics/world-coverage.mjs --seed 7 --per-shard 3
+node eval/diagnostics/world-coverage.mjs --reader spacy --all --json
+```
+
+The default runs both HMM and spaCy. Repeat `--reader` to select readers.
+`--all` visits every distinct key with a catalog value. Use `--example-limit`
+to cap the number of failure examples per reader. `--json` emits the same
+counters as structured data with shard pins. The diagnostic writes no files.
+
+Delivery checks the typed reply status and exact catalog value for a unique
+answer. Conflicting catalog values require a typed ambiguity response. Evidence
+checks the original wire, shard, revision and value of every matching catalog
+record, along with the source carried by the selected reply. Order and shape
+check that a single factual path connects its query, result, publication and
+reply in that execution order. A case can fail multiple checks. Exceptions are
+counted separately as unscored. Reader totals count each key once and shard
+totals count shared keys in every contributing shard.
