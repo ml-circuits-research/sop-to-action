@@ -16,7 +16,7 @@ const EVAL_LAST_RUN_PATH = fileURLToPath(new URL('../eval/last-run.json', import
 // Colors only when stdout is a TTY and NO_COLOR is unset. Blue = the human's
 // prompt, gray = the engine's thinking line, bright bold white = the reply,
 // yellow = system messages.
-const USE_COLORS = output.isTTY && !process.env.NO_COLOR;
+const USE_COLORS = output.isTTY && !Object.hasOwn(process.env, 'NO_COLOR') && !process.argv.includes('--no-color');
 const C = {
   user: '\x1b[34m',      // blue — the human's prompt
   think: '\x1b[90m',      // gray — understanding / plan / execution line
@@ -46,10 +46,11 @@ function parseArgs(argv) {
     else if (a === '--storage') opts.storage = argv[++i] ?? 'memory';
     else if (a === '--seed') opts.seed = Number(argv[++i] ?? 101);
     else if (a === '--trace' || a === '-t') opts.trace = true;
+    else if (a === '--no-color') continue;
     else if (a === '--once') opts.once = argv[++i] ?? '';
     else if (a === '--help' || a === '-h') {
       sys(
-        `Usage: node demo-chat/cli.mjs [--strategy ${AVAILABLE_STRATEGIES.join('|')}] [--storage ${AVAILABLE_STORAGES.join('|')}] [--spell hybrid|world-symspell|naive|off] [--nlu spacy|rvss|brainvss|hmm-rules] [--seed N] [--trace] [--once "<text>"]`,
+        `Usage: node demo-chat/cli.mjs [--strategy ${AVAILABLE_STRATEGIES.join('|')}] [--storage ${AVAILABLE_STORAGES.join('|')}] [--spell hybrid|world-symspell|naive|off] [--nlu spacy|rvss|brainvss|hmm-rules] [--seed N] [--trace] [--no-color] [--once "<text>"]`,
       );
       process.exit(0);
     } else {
@@ -90,8 +91,9 @@ function formatHelp(spellBridge) {
     `  /spell [strategy]              Show or change spell checking (${spellBridge.availableStrategies().join(', ')})`,
     '  /facts | /forget               Show or clear learned facts, rules and sense corrections',
     '  /thinking | /trace             Toggle the short summary or the detailed trace',
-    '  /debug                         Show SOP circuits from input through tool execution and reply',
-    '  /debug list | all | <number> | <strategy>   Inspect stage names, all branches or one circuit',
+    '  /debug                         Show the selected route and its SOP wire changes',
+    '  /debug short                   Show the selected route and invoked tools only',
+    '  /debug full | list | all | <number> | <strategy>   Inspect full circuits or other branches',
     '  /circuit                       Show the last SOP circuit and schema check',
     '  /memory | /table               Show session memory or the decision table',
     '  /eval                          Show the latest saved evaluation',
@@ -211,6 +213,7 @@ let showThinking = true;
 let chat = synth.createSession({ sessionSeed: currentSeed });
 let lastResult = null;
 let lastCleanInput = '';
+let lastChatInput;
 
 function promptLabel() {
   return paint(C.user, `You [${synth.strategy}|${synth.storage}]> `);
@@ -343,7 +346,9 @@ async function handleLine(rawLine) {
       if (!lastResult) {
         sys('Send a message first.');
       } else {
-        for (const line of formatDebug(lastResult, args.join(' '))) console.log(paint(C.think, line));
+        for (const line of formatDebug(lastResult, args.join(' '), { rawInput: lastChatInput, color: USE_COLORS })) {
+          console.log(line);
+        }
         console.log('');
       }
       return true;
@@ -424,6 +429,8 @@ async function handleLine(rawLine) {
         currentSeed = n;
         chat = synth.createSession({ sessionSeed: currentSeed });
         lastResult = null;
+        lastCleanInput = '';
+        lastChatInput = undefined;
         sys(`Session reset with seed=${currentSeed}`);
       }
       return true;
@@ -432,6 +439,7 @@ async function handleLine(rawLine) {
       chat = synth.createSession({ sessionSeed: currentSeed });
       lastResult = null;
       lastCleanInput = '';
+      lastChatInput = undefined;
       sys('Session reset.');
       return true;
     }
@@ -445,6 +453,7 @@ async function handleLine(rawLine) {
   lastCleanInput = spellRes.cleanText;
   const turnRes = await chat.turn(spellRes.cleanText, { captureStages: true });
   lastResult = turnRes;
+  lastChatInput = rawLine;
   const schemaCheck = synth.validateCircuit(turnRes.circuit);
 
   if (showThinking) console.log(paint(C.think, formatThinkingLine(turnRes, spellRes, schemaCheck)));
