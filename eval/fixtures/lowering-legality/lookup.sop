@@ -1,0 +1,105 @@
+# A target-specific eligibility proof names the exact method parameters.
+@legality.indexed_method graph.rule
+  when="legality.source step=?step"
+  when="plan.step id=?step method=?method operation=lookup relation=?relation limit=?limit count.predicate=0 count.subject_namespace=0"
+  when="plan.method id=?method operation=lookup limit=?limit"
+  unless="plan.method id=?method different.relation=?relation"
+  emit="legality.method ref.step=?step"
+
+@legality.graph_method graph.rule
+  when="legality.source step=?step"
+  when="plan.step id=?step method=?method operation=graph_lookup relation=?relation limit=?limit predicate=?predicate subject_namespace=?namespace"
+  when="plan.method id=?method operation=graph_lookup relation=?relation limit=?limit predicate=?predicate subject_namespace=?namespace"
+  emit="legality.method ref.step=?step"
+
+# Check the direct operand or exactly the declared side of a pair.
+@legality.direct_lookup graph.rule
+  when="legality.source step=?step"
+  when="plan.step id=?step goal=?goal label=?label relation=?relation count.bound=0 count.subject=0 operation=lookup"
+  when="plan.goal id=?goal label=?label relation=?relation count.right_label=0 count.property_source=0"
+  emit="legality.owned ref.step=?step"
+
+@legality.direct_property graph.rule
+  when="legality.source step=?step"
+  when="plan.step id=?step goal=?goal label=?label relation=?relation count.bound=0 count.subject=0 operation=graph_lookup"
+  when="plan.goal id=?goal label=?label relation=?relation count.right_label=0 count.property_source=1"
+  emit="legality.owned ref.step=?step"
+
+@legality.indexed_pair graph.rule
+  when="plan.goal id=?goal count.criterion=0"
+  when="plan.pair id=?pair goal=?goal count.criterion=0"
+  emit="legality.pair ref.witness=?pair operation=lookup"
+
+@legality.graph_pair graph.rule
+  when="plan.goal id=?goal relation=?criterion criterion=?criterion"
+  when="plan.pair id=?pair goal=?goal criterion=?criterion"
+  emit="legality.pair ref.witness=?pair operation=graph_lookup"
+
+@legality.pair_left graph.rule
+  when="legality.source step=?step"
+  when="plan.step id=?step goal=?goal label=?label relation=?relation count.bound=0 count.subject=0 operation=?operation method=?method"
+  when="plan.goal id=?goal label=?label right_label=?right_label relation=?relation"
+  when="plan.pair id=?pair goal=?goal left=?step right=?right different.right=?step"
+  when="legality.pair witness=?pair operation=?operation"
+  when="legality.source step=?right"
+  when="plan.step id=?right goal=?goal label=?right_label relation=?relation operation=?operation method=?method"
+  unless="plan.pair goal=?goal different.id=?pair"
+  emit="legality.owned ref.step=?step"
+
+@legality.pair_right graph.rule
+  when="legality.source step=?step"
+  when="plan.step id=?step goal=?goal label=?right_label relation=?relation count.bound=0 count.subject=0 operation=?operation method=?method"
+  when="plan.goal id=?goal label=?label right_label=?right_label relation=?relation"
+  when="plan.pair id=?pair goal=?goal right=?step left=?left different.left=?step"
+  when="legality.pair witness=?pair operation=?operation"
+  when="legality.source step=?left"
+  when="plan.step id=?left goal=?goal label=?label relation=?relation operation=?operation method=?method"
+  unless="plan.pair goal=?goal different.id=?pair"
+  emit="legality.owned ref.step=?step"
+
+@legality.bounded_lookup graph.rule
+  when="legality.source step=?step"
+  when="plan.step id=?step goal=?goal subject=?subject bound=?bound label=?label relation=description operation=lookup"
+  when="plan.artifact_goal id=?goal artifact=description"
+  when="plan.description_subject id=?subject goal=?goal label=?label"
+  when="plan.output_bound id=?bound goal=?goal unit=sentence min=?minimum"
+  unless="plan.output_bound id=?bound less.max=?minimum"
+  unless="plan.description_subject goal=?goal different.id=?subject"
+  unless="plan.output_bound goal=?goal different.id=?bound"
+  emit="legality.owned ref.step=?step"
+
+# An invocation is in the candidate target projection only when the boundary
+# adapter marks it. Previous-stage wires can support a proof without becoming
+# candidate outputs.
+@legality.indexed_activation graph.rule stage=1
+  when="legality.target id=?target activation=?activation"
+  when="tool.lookup id=?activation input=?step"
+  when="plan.step id=?step operation=lookup"
+  when="legality.method step=?step"
+  when="legality.owned step=?step"
+  emit="legality.invocation ref.target=?target ref.step=?step"
+
+@legality.graph_activation graph.rule stage=1
+  when="legality.target id=?target activation=?activation"
+  when="tool.graph_lookup id=?activation input=?step"
+  when="plan.step id=?step operation=graph_lookup"
+  when="legality.method step=?step"
+  when="legality.owned step=?step"
+  emit="legality.invocation ref.target=?target ref.step=?step"
+
+@legality.unproved_target graph.rule stage=2
+  when="legality.target id=?target"
+  unless="legality.invocation target=?target"
+  emit="legality.violation kind=unproved_target ref.witness=?target"
+
+@legality.missing_activation graph.rule stage=2
+  when="legality.source id=?source step=?step"
+  when="plan.step id=?step inside.operation=\"lookup graph_lookup\""
+  unless="legality.invocation step=?step"
+  emit="legality.violation kind=missing_activation ref.witness=?source"
+
+@legality.multiple_activations graph.rule stage=2
+  when="legality.source id=?source step=?step"
+  when="legality.invocation target=?first step=?step"
+  when="legality.invocation different.target=?first step=?step"
+  emit="legality.violation kind=multiple_activations ref.witness=?source"

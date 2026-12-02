@@ -1,0 +1,23 @@
+@legality.source core.type of=legality.source closed=true
+@legality.source.step core.slot of=legality.source key=step kind=ref type=plan.step required=true
+
+@legality.target core.type of=legality.target closed=true
+@legality.target.activation core.slot of=legality.target key=activation kind=ref required=true
+
+@legality.method core.type of=legality.method closed=true
+@legality.method.step core.slot of=legality.method key=step kind=ref type=plan.step required=true
+
+@legality.owned core.type of=legality.owned closed=true
+@legality.owned.step core.slot of=legality.owned key=step kind=ref type=plan.step required=true
+
+@legality.invocation core.type of=legality.invocation closed=true
+@legality.invocation.target core.slot of=legality.invocation key=target kind=ref type=legality.target required=true
+@legality.invocation.step core.slot of=legality.invocation key=step kind=ref type=plan.step required=true
+
+@legality.violation core.type of=legality.violation closed=true
+@legality.violation.kind core.slot of=legality.violation key=kind enum=unproved_target enum=missing_activation enum=multiple_activations required=true
+@legality.violation.witness core.slot of=legality.violation key=witness kind=ref type=legality.source type=legality.target required=true
+
+@legality.pair core.type of=legality.pair closed=true
+@legality.pair.witness core.slot of=legality.pair key=witness kind=ref type=plan.pair required=true
+@legality.pair.operation core.slot of=legality.pair key=operation enum=lookup enum=graph_lookup required=true
