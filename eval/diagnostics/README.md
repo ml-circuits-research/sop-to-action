@@ -28,3 +28,9 @@ This offline probe replays a date extraction request with one explicit date and 
 [Stored observations](stage-contract.observed.json) include the actual intent, goal, step and finding wires, the operation summaries, and the reply. Both cases pass through the final reply. In the date-absent case, the extractor publishes a zero-count `extraction_empty` result and the reply states that there are no dates. The earlier implementation emitted no result for that input, and the reply filled the gap with unrelated facts. When an output fails its contract, the report identifies the first mismatching boundary. Establishing the cause within that boundary requires a separate intervention. The source-evidence control covers the supplied payload.
 
 The default command prints a fresh JSON report. `--strict` exits nonzero on any mismatch.
+
+## Explicit reply format in saved conversations
+
+Run `node eval/diagnostics/reply-format.mjs` for counts by strategy, or add `--json` for the case, turn and actual reply of every violation. It reads the saved English transcripts offline. The denominator includes only turns with an explicit “Answer with/in one word”, “Answer with a single word”, “Answer with only/just the number” or “Just the number” instruction in a separate clause. Standing preferences and numbers mentioned in passing are outside the measure.
+
+A single word may have an apostrophe, a hyphen or terminal punctuation. A single numeric response may have a sign, decimal part, grouped thousands and a final period. This measures the shape of the entire reply. An incorrect number can satisfy the format, and a correct fact followed by unwanted commentary can fail it. Read this alongside the independent content checks. Historical reports without transcripts disclose missing coverage.
