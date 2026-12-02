@@ -11,6 +11,7 @@ import {
   activateTwoStageSubgraph,
   groundCircuit,
   solvePrimaryFindings,
+  synthesizedGoal,
 } from './shared-grounding.mjs';
 
 const HORN_FILE = fileURLToPath(new URL('../../knowledge/rules/horn-regression/rules.sop', import.meta.url));
@@ -225,8 +226,13 @@ export class GuidedSynthesisStrategy {
       // A branch is only lowered when a move actually carries material: a plan left with nothing
       // but a closing question would answer the user with small talk.
       if (!moveWires.some((w) => attrValues(w, 'finding').length)) continue;
-      const readyGoal = base.makeWire('pg1', 'plan.goal', { mode: qKind, status: 'ready' }, { mode: 'atom', status: 'atom' });
-      const overlay = [...moveWires, readyGoal];
+      // The branch's own goal wire is emitted only on a turn the goal layer stood down on: when the
+      // shared plan exists its goal carries the verdict (`blocked` included), and a second one
+      // written here would overwrite the mode and status the ensemble judges candidates on.
+      const overlay = [...moveWires];
+      if (!synthesizedGoal(base)) {
+        overlay.push(base.makeWire('pg1', 'plan.goal', { mode: qKind, status: 'ready' }, { mode: 'atom', status: 'atom' }));
+      }
       if (plan.reason) {
         overlay.push(base.makeWire(base.nextId('rw'), 'plan.rewrite', {
           reason: plan.reason,

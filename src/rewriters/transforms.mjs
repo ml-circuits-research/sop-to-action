@@ -1116,8 +1116,13 @@ export function opChatReply({ circuit, ctx, wave }) {
   }, { text: 'string', moves: 'ref' });
   circuit.addWire(replyWire, { viaOp: 'chat.reply', wave });
 
+  // The turn is answered, so the goal is no longer being solved — unless the plan layer already
+  // declared it `blocked` (no op provides what a step requires): that verdict is the reason the
+  // answer is a capability gap, and overwriting it here would erase the finding.
   const goal = circuit.byType('plan.goal')[0];
-  if (goal) circuit.rewriteWire(goal.id, { status: ['ready'] }, { replace: false, wave });
+  if (goal && attrFirst(goal, 'status') !== 'blocked') {
+    circuit.rewriteWire(goal.id, { status: ['ready'] }, { replace: false, wave });
+  }
 
   return {
     summary: `realized ${moveWires.length} discourse moves (dropped ${filter.dropped.size} findings, ${guard.droppedCount} repeated clauses)`,

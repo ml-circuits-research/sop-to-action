@@ -189,18 +189,47 @@ export function matchIntentPatterns({ circuit, ctx = {}, patterns = [], features
 }
 
 /**
+ * A `turn.intent` wire's stable identity across re-derivation: the kind, the trigger cue and the
+ * target (plus any payload it carries). Two passes that derive the same intent produce the same
+ * key, so the wire keeps its id and the wires referring to it stay resolvable.
+ */
+function intentIdentity(attrs = {}) {
+  const one = (key) => {
+    const raw = attrs[key];
+    if (raw === undefined || raw === null) return '';
+    const first = Array.isArray(raw) ? raw[0] : raw;
+    return Array.isArray(raw) ? String(attrValues({ attrs }, key)[0] ?? '') : String(first);
+  };
+  const payload = Object.keys(attrs)
+    .filter((k) => !['kind', 'target', 'source', 'polarity'].includes(k))
+    .sort()
+    .map((k) => `${k}=${one(k)}`);
+  return [one('kind'), one('target'), one('source'), ...payload].join('|');
+}
+
+/**
  * op `interpret.intent` — the generic intent interpreter.
  * Emits one `turn.intent` wire per matched pattern, in priority order, replacing any intents a
  * previous wave derived from the same circuit (the wires are always derived, never authored).
  * Zero per-kind logic: everything comes from knowledge/rules/intent/patterns.sop.
+ *
+ * The refresh is ID-STABLE: an intent the new pass derives again (same kind, trigger and target)
+ * keeps the wire id it already had, so `plan.goal.intents` / `plan.step.serves_intent` references
+ * written earlier in the turn still resolve after the host refreshes the intents post-strategy.
  */
 export function opInterpretIntent({ circuit, ctx = {}, wave, patterns = null }) {
   const loaded = patterns || ctx.intentPatterns || loadIntentPatterns();
   const features = extractFeatures(circuit, ctx.session || {});
   const winners = matchIntentPatterns({ circuit, ctx, patterns: loaded, features });
 
-  const prior = circuit.byType('turn.intent').map((w) => w.id);
+  const priorWires = circuit.byType('turn.intent');
+  const prior = priorWires.map((w) => w.id);
   if (prior.length) circuit.applyPatch({ retract: prior }, { viaOp: 'interpret.intent', wave });
+  const reusable = new Map();
+  for (const w of priorWires) {
+    const key = intentIdentity(w.attrs);
+    if (!reusable.has(key)) reusable.set(key, w.id);
+  }
 
   const added = [];
   for (const { pattern, triggerId, target } of winners) {
@@ -217,7 +246,8 @@ export function opInterpretIntent({ circuit, ctx = {}, wave, patterns = null }) 
       if (value === null || value === undefined || value === '') continue;
       attrs[key] = value;
     }
-    added.push(circuit.makeWire(circuit.nextId('ti'), 'turn.intent', attrs));
+    const id = reusable.get(intentIdentity(attrs)) || circuit.nextId('ti');
+    added.push(circuit.makeWire(id, 'turn.intent', attrs));
   }
 
   if (added.length || prior.length) {
@@ -231,12 +261,18 @@ export function opInterpretIntent({ circuit, ctx = {}, wave, patterns = null }) 
 }
 
 /**
- * op `intent.dispatch` — run the tool a request intent names.
+ * op `intent.dispatch` — run the tools the turn's PLAN names, and nothing else.
  *
- * A request-type turn declares its capability in the intent payload (`arg.cap`, set by
- * knowledge/rules/intent/patterns.sop), so the dispatch is DATA: no strategy has to know that
- * "proofread this" means `text.proofread`. The decision table routes the same caps through its
- * plan; this op gives every other strategy the identical answer.
+ * The plan is the only place a route is chosen (docs/design/m8-plan-first.md, phase C): a request
+ * initializes a goal, the goal emits a capability-tagged skeleton, the skeleton expands against the
+ * op catalog and each expanded step carries the NAME of the op that provides it. This op executes
+ * those steps, so no strategy has to know that "proofread this" means `text.proofread` and no
+ * detection data has to name a tool. Intent kinds map to plans in
+ * knowledge/rules/plan/goal-maps.sop; they never name ops themselves.
+ *
+ * A step whose `cap` names no registry op is not dispatched: it is either still unexpanded (a
+ * strategy's own refine loop owns it) or blocked, and a blocked step's finding is the honest gap a
+ * later wave already published.
  *
  * Idempotent per tool: an intent whose artifact is already on the circuit is skipped, so a
  * strategy may call this op even when its own pipeline (or a retry wave) already dispatched it.
@@ -251,20 +287,27 @@ export function opIntentDispatch({ circuit, ctx = {}, wave }) {
       const shard = attrFirst(f, 'source_shard', '');
       return shard === cap || shard === `utility:${cap}`;
     });
-  for (const intent of circuit.byType('turn.intent')) {
-    const cap = attrFirst(intent, 'arg.cap', '');
+  const goal = circuit.byType('plan.goal')[0];
+  const goalSteps = new Set(attrValues(goal, 'steps').map((id) => String(id).replace(/^\$/, '')));
+  const steps = circuit.byType('plan.step')
+    .filter((s) => !goal || goalSteps.has(s.id))
+    .filter((s) => ['identified', 'executable', 'pending'].includes(attrFirst(s, 'status', 'pending')))
+    .sort((a, b) => Number(attrFirst(a, 'order', 99)) - Number(attrFirst(b, 'order', 99)));
+  for (const step of steps) {
+    const cap = attrFirst(step, 'cap', '');
     const op = cap ? ctx.rewriters?.[cap] : null;
     if (!op || alreadyPublished(cap)) continue;
     const args = {};
-    for (const key of Object.keys(intent.attrs || {})) {
-      if (!key.startsWith('arg.') || key === 'arg.cap') continue;
-      args[key.slice(4)] = attrFirst(intent, key, '');
+    for (const key of Object.keys(step.attrs || {})) {
+      if (!key.startsWith('arg.')) continue;
+      args[key.slice(4)] = attrFirst(step, key, '');
     }
-    op({ circuit, args, ctx, wave });
+    op({ circuit, args, ctx, wave, stepWire: step });
+    circuit.rewriteWire(step.id, { status: ['done'] }, { replace: false, wave });
     dispatched.push(cap);
   }
   return {
-    summary: dispatched.length ? `dispatched ${dispatched.join(', ')}` : 'no request tool to dispatch',
+    summary: dispatched.length ? `dispatched ${dispatched.join(', ')}` : 'no planned tool to dispatch',
     dispatched,
   };
 }

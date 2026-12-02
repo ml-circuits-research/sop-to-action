@@ -27,8 +27,16 @@
 # --- ensemble.policy --------------------------------------------------------
 # One wire per selection rule. `kind` is the policy FAMILY (closed vocabulary); every threshold,
 # weight, bonus and reason code the strategy applies comes from `param.*` of that same wire.
-# Precedence (fixed in the strategy, configured here): strict, short, scoring, priority, tie_break.
+# Precedence (fixed in the strategy, configured here): blocked, strict, short, scoring, priority,
+# tie_break.
 #
+#   kind=blocked    active when the turn's PLAN is blocked (when.plan): the plan layer found no op
+#                   providing a step's capability, so the honest answer NAMES what was asked and
+#                   enumerates what is covered instead. A candidate COMPLIES when its reply realizes
+#                   that enumeration — it mentions the missing capability and at least
+#                   param.min_items of the gap wire's own `alternatives`. A blocked candidate is
+#                   judged on COMPLIANCE, not naturalness: a fluent dodge must never outrank a
+#                   correct disclosure
 #   kind=scoring    the composite score: param.weight.<metric> and param.penalty.<flag>
 #   kind=strict     active on a "final answer" turn (when.cue): a candidate COMPLIES when it says
 #                   at most param.max_sentences sentences and its FIRST sentence has at most
@@ -44,11 +52,14 @@
 # kind      which selection rule this wire configures
 # when.cue  cue VALUES (bound `lex.cue` value, e.g. the final-answer cue) that activate the rule;
 #           no when.cue = always active
+# when.plan the PLAN states (goal status of the shared plan: blocked | ready) that activate the
+#           rule; no when.plan = active whatever the plan's state
 # reason    the short reason code the picker reports when THIS rule decided the winner
 # param.*   every knob of the rule, numeric or string (prefix-many, so a new knob is data only)
 @ensemble.policy core.type of=ensemble.policy closed=true
 @epl.name core.slot of=ensemble.policy key=name id=true required=true present=true kind=atom
-@epl.kind core.slot of=ensemble.policy key=kind required=true present=true kind=atom enum=scoring enum=strict enum=short enum=priority enum=tie_break
+@epl.kind core.slot of=ensemble.policy key=kind required=true present=true kind=atom enum=scoring enum=strict enum=short enum=blocked enum=priority enum=tie_break
 @epl.when.cue core.slot of=ensemble.policy key=when.cue many=true kind=atom
+@epl.when.plan core.slot of=ensemble.policy key=when.plan many=true kind=atom enum=blocked enum=ready
 @epl.reason core.slot of=ensemble.policy key=reason kind=atom
 @epl.param core.slot of=ensemble.policy key=param prefix=true many=true kind=number kind=string kind=atom

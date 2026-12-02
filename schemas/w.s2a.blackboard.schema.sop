@@ -1,11 +1,16 @@
 # Closed SOP Lang v1.1 schema for the sop-to-action Blackboard wires (local to sop-to-action).
-@w.s2a.blackboard core.module name=w.s2a.blackboard version=1 exports=turn.meta exports=lex.cue exports=turn.entity exports=turn.claim exports=turn.question exports=plan.goal exports=plan.step exports=plan.rewrite exports=plan.refinement exports=constraint.policy exports=constraint.resolved exports=refine.rule exports=solve.finding exports=hypo.state exports=mem.fact exports=mem.said exports=discourse.move exports=chat.reply
+@w.s2a.blackboard core.module name=w.s2a.blackboard version=1 exports=turn.meta exports=lex.cue exports=turn.entity exports=turn.claim exports=turn.question exports=plan.goal exports=plan.step exports=plan.rewrite exports=plan.refinement exports=plan.gap exports=goal.map exports=plan.template exports=constraint.policy exports=constraint.resolved exports=refine.rule exports=solve.finding exports=hypo.state exports=mem.fact exports=mem.said exports=discourse.move exports=chat.reply
 
 @turn.meta core.type of=turn.meta closed=true
 @turn.meta.bound core.slot of=turn.meta key=bound kind=boolean
 @turn.meta.assimilated core.slot of=turn.meta key=assimilated kind=boolean
 @turn.meta.replan_done core.slot of=turn.meta key=replan_done kind=boolean
 @turn.meta.memory_bridge_checked core.slot of=turn.meta key=memory_bridge_checked kind=boolean
+# `goal_done` is the goal layer's one-shot latch: `goal.synthesize` sets it on EVERY turn it reads
+# — including the turns whose intent kind a `goal.map` row explicitly hands to another layer
+# (`unsupported=<reason>`). Without it the g_goal group would re-match its own no-op forever, and a
+# kind the goal layer stands down on would starve the question planner's waves.
+@turn.meta.goal_done core.slot of=turn.meta key=goal_done kind=boolean
 
 @lex.cue core.type of=lex.cue closed=true
 @lex.cue.kind core.slot of=lex.cue key=kind required=true present=true enum=intent enum=slot enum=claim enum=self enum=anaphor enum=relation
@@ -52,6 +57,9 @@
 # no refinement rule matches a non-executable step.
 @plan.goal core.type of=plan.goal closed=true
 @plan.goal.mode core.slot of=plan.goal key=mode required=true present=true kind=atom
+@plan.goal.kind core.slot of=plan.goal key=kind kind=atom enum=transform_text enum=compose_narrative enum=translate_text enum=answer_question enum=introspect_catalog enum=compare_entities enum=set_topic enum=confirm_claim enum=acknowledge enum=remember
+@plan.goal.topic core.slot of=plan.goal key=topic kind=atom kind=string
+@plan.goal.artifact core.slot of=plan.goal key=artifact kind=atom enum=verbatim_artifact enum=narrative enum=answer enum=acknowledgement enum=none
 @plan.goal.level core.slot of=plan.goal key=level enum=goal default=goal
 @plan.goal.status core.slot of=plan.goal key=status required=true present=true enum=solving enum=ready enum=failed enum=blocked
 @plan.goal.steps core.slot of=plan.goal key=steps many=true kind=ref type=plan.step
@@ -59,6 +67,46 @@
 @plan.goal.constraints core.slot of=plan.goal key=constraints many=true kind=ref type=constraint.resolved
 @plan.goal.refine_budget core.slot of=plan.goal key=refine_budget kind=integer min=0
 @plan.goal.max_depth core.slot of=plan.goal key=max_depth kind=integer min=0
+
+# --- the two DATA types the goal layer reads (knowledge/rules/plan/goal-maps.sop, templates.sop) --
+#
+# `goal.map` is the MANY-TO-FEW mapping from turn.intent kinds onto a goal (the owner's "goal
+# synthesis"): proofread|summarize|rewrite|outline|extract all open ONE `transform_text` goal and
+# ONE skeleton template; the per-kind detail lives in `requires` (which capability the skeleton
+# needs) and in the `constraint.policy` data keyed on the same intent kind.
+#   for_intent   the turn.intent kinds this row answers (several kinds may share one row)
+#   kind/artifact  the plan.goal slots the row opens
+#   template     the plan.template name whose steps become the goal skeleton
+#   requires     extra capability tags the skeleton needs (added to every template step)
+#   label        the human-facing name of the capability, used by the honest-gap realization
+#   unsupported  "this row does NOT open a goal; <reason> owns the turn instead". Parity data:
+#                every intent kind that can appear on a turn either has a mapping row or such a
+#                declaration, and both are checked loudly at startup.
+@goal.map core.type of=goal.map closed=true
+@goal.map.name core.slot of=goal.map key=name id=true required=true present=true kind=atom
+@goal.map.for_intent core.slot of=goal.map key=for_intent many=true kind=atom
+@goal.map.kind core.slot of=goal.map key=kind kind=atom enum=transform_text enum=compose_narrative enum=translate_text enum=answer_question enum=introspect_catalog enum=compare_entities enum=set_topic enum=confirm_claim enum=acknowledge enum=remember
+@goal.map.artifact core.slot of=goal.map key=artifact kind=atom enum=verbatim_artifact enum=narrative enum=answer enum=acknowledgement enum=none
+@goal.map.template core.slot of=goal.map key=template kind=atom
+@goal.map.requires core.slot of=goal.map key=requires many=true kind=atom enum=answer_question enum=retrieve_fact enum=compose_narrative enum=transform_text enum=proofread_text enum=summarize_text enum=rewrite_text enum=outline_text enum=extract_text enum=translate_text enum=introspect_catalog enum=compare_entities enum=set_topic enum=confirm_claim enum=acknowledge enum=abstain enum=remember enum=compute enum=reason enum=read_turn enum=plan_step enum=mark_state
+@goal.map.label core.slot of=goal.map key=label kind=string kind=atom
+@goal.map.unsupported core.slot of=goal.map key=unsupported kind=string kind=atom
+@goal.map.priority core.slot of=goal.map key=priority kind=integer min=0 max=1000 default=50
+
+# `plan.template` is a NAMED skeleton: a linear chain of steps, each one a set of required
+# capability tags. `level`/`order`/`requires` align by position (a step needing several tags
+# writes them `a+b`). E.g. `level=subgoal order=1 requires=transform_text`.
+#   unsatisfiable  the honest-capability declaration: "no op provides what this template asks
+#                  for, and that is deliberate". The startup parity check accepts a `requires`
+#                  tag no op provides ONLY when the template (or the goal.map row that uses it)
+#                  carries this declaration. It is data, not a runtime branch: the turn still
+#                  runs and still reports the gap, with the nearest ops the registry scan finds.
+@plan.template core.type of=plan.template closed=true
+@plan.template.name core.slot of=plan.template key=name id=true required=true present=true kind=atom
+@plan.template.level core.slot of=plan.template key=level many=true kind=atom enum=subgoal enum=primitive
+@plan.template.order core.slot of=plan.template key=order many=true kind=integer min=1
+@plan.template.requires core.slot of=plan.template key=requires many=true kind=atom enum=answer_question enum=retrieve_fact enum=compose_narrative enum=transform_text enum=proofread_text enum=summarize_text enum=rewrite_text enum=outline_text enum=extract_text enum=translate_text enum=introspect_catalog enum=compare_entities enum=set_topic enum=confirm_claim enum=acknowledge enum=abstain enum=remember enum=compute enum=reason enum=read_turn enum=plan_step enum=mark_state
+@plan.template.unsatisfiable core.slot of=plan.template key=unsatisfiable kind=string kind=atom
 
 # A plan node. `level` says how far the node was refined:
 #   goal      — the whole request (only the plan.goal carries it)
@@ -87,6 +135,13 @@
 @plan.step.by_rule core.slot of=plan.step key=by_rule kind=atom
 @plan.step.via_rewrite core.slot of=plan.step key=via_rewrite kind=ref type=plan.rewrite
 @plan.step.reason core.slot of=plan.step key=reason kind=string
+# `requires` is what the step NEEDS, in the same CLOSED capability vocabulary the ops declare in
+# `op.decl.provides` (schemas/w.s2a.op.schema.sop). A step that carries `requires` is expanded by
+# SEARCH, not by switch: `plan.refine_next` picks the op whose `provides` contain every required
+# tag (exact set inclusion, never similarity), highest `op.decl.priority` first, and writes that
+# op's NAME onto `cap`. No satisfying op = the step is `blocked` and a `plan.gap` wire cites the
+# nearest ops by tag.
+@plan.step.requires core.slot of=plan.step key=requires many=true kind=atom enum=answer_question enum=retrieve_fact enum=compose_narrative enum=transform_text enum=proofread_text enum=summarize_text enum=rewrite_text enum=outline_text enum=extract_text enum=translate_text enum=introspect_catalog enum=compare_entities enum=set_topic enum=confirm_claim enum=acknowledge enum=abstain enum=remember enum=compute enum=reason enum=read_turn enum=plan_step enum=mark_state
 
 # Provenance of one refinement wave: which rule replaced `parent_step` with `children`. `method`
 # is the rule's declared strategy name (extractive_prose, vsa_rank_and_compress, ...).
@@ -96,6 +151,27 @@
 @plan.refinement.method core.slot of=plan.refinement key=method kind=atom
 @plan.refinement.children core.slot of=plan.refinement key=children many=true kind=ref type=plan.step
 @plan.refinement.wave core.slot of=plan.refinement key=wave kind=integer min=0
+
+# `plan.gap` is the HONEST CAPABILITY wire: written when a step's `requires` tags find no op in the
+# catalog (a deterministic registry scan, never a similarity guess). `requires` is what was asked
+# for, `nearest` the ops the scan found closest by tag overlap (op names, provenance), `capability`
+# the human-facing form of the requirement (the goal.map row's `label`) and `pattern` the
+# discourse.pattern id the gap sentence was realized from — the wording is data, and the slots fed
+# to it (`capability`, `alternatives`) come from the scan, so adding a tagged op changes the answer
+# with no code and no pattern edit. `alternatives` is also written on the wire, so the ensemble can
+# judge a blocked candidate on whether its reply realizes the enumeration (policy.sop, kind=blocked).
+@plan.gap core.type of=plan.gap closed=true
+@plan.gap.goal core.slot of=plan.gap key=goal kind=ref type=plan.goal
+@plan.gap.step core.slot of=plan.gap key=step kind=ref type=plan.step
+@plan.gap.requires core.slot of=plan.gap key=requires many=true kind=atom enum=answer_question enum=retrieve_fact enum=compose_narrative enum=transform_text enum=proofread_text enum=summarize_text enum=rewrite_text enum=outline_text enum=extract_text enum=translate_text enum=introspect_catalog enum=compare_entities enum=set_topic enum=confirm_claim enum=acknowledge enum=abstain enum=remember enum=compute enum=reason enum=read_turn enum=plan_step enum=mark_state
+@plan.gap.capability core.slot of=plan.gap key=capability kind=string kind=atom
+@plan.gap.nearest core.slot of=plan.gap key=nearest many=true kind=atom
+# The enumeration itself: the capability words the gap sentence names as covered instead of the
+# missing one (derived by the same registry scan as `nearest`). Persisted because the answer's
+# COMPLIANCE is judged on it — a blocked turn's picker checks that the reply realizes this list.
+@plan.gap.alternatives core.slot of=plan.gap key=alternatives many=true kind=atom
+@plan.gap.reason core.slot of=plan.gap key=reason kind=atom
+@plan.gap.pattern core.slot of=plan.gap key=pattern kind=atom kind=string
 
 @plan.rewrite core.type of=plan.rewrite closed=true
 @plan.rewrite.reason core.slot of=plan.rewrite key=reason required=true present=true kind=atom

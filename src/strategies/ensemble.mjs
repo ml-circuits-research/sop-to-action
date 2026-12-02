@@ -71,6 +71,7 @@ export function loadPolicies(file = POLICY_FILE, schemaFile = ENSEMBLE_SCHEMA) {
       name: attrFirst(wire, 'name', wire.id),
       kind: attrFirst(wire, 'kind'),
       whenCue: attrValues(wire, 'when.cue'),
+      whenPlan: attrValues(wire, 'when.plan'),
       reason: attrFirst(wire, 'reason', null),
       params: paramSlots(wire),
     });
@@ -78,10 +79,71 @@ export function loadPolicies(file = POLICY_FILE, schemaFile = ENSEMBLE_SCHEMA) {
   return policies;
 }
 
-/** The policies that apply to this turn: those with no `when.cue`, plus those whose cue fired. */
-export function activePolicies(policies, cueValues) {
-  return policies.filter((policy) => !policy.whenCue.length
-    || policy.whenCue.some((cue) => cueValues.has(cue)));
+/**
+ * The policies that apply to this turn: those with no activation slot, plus those whose `when.cue`
+ * fired or whose `when.plan` matches the state of the shared plan (`blocked` / `ready`).
+ */
+export function activePolicies(policies, cueValues, planState = null) {
+  return policies.filter((policy) => {
+    const cueOk = !policy.whenCue.length || policy.whenCue.some((cue) => cueValues.has(cue));
+    const planOk = !policy.whenPlan?.length || (planState !== null && policy.whenPlan.includes(planState));
+    return cueOk && planOk;
+  });
+}
+
+/**
+ * The state of the turn's plan, read from the SHARED circuit before any member forked from it —
+ * the plan is computed once (src/index.mjs planTurnShared), so its verdict is the turn's verdict,
+ * never a per-candidate judgement. `blocked` when the goal layer marked the goal blocked or
+ * published a `plan.gap`; `ready` when the goal layer planned a satisfiable goal; null when no
+ * goal layer ran for this turn.
+ */
+export function planStateOf(circuit) {
+  if (!circuit) return null;
+  const gaps = planGapsOf(circuit);
+  const goals = circuit.activeByType ? circuit.activeByType('plan.goal') : circuit.byType('plan.goal');
+  if (gaps.length) return 'blocked';
+  if (goals.some((goal) => attrFirst(goal, 'status', '') === 'blocked')) return 'blocked';
+  return goals.length ? 'ready' : null;
+}
+
+/** The gap wires of the plan, with the enumeration each one obliges a reply to realize. */
+export function planGapsOf(circuit) {
+  if (!circuit) return [];
+  const wires = circuit.activeByType ? circuit.activeByType('plan.gap') : circuit.byType('plan.gap');
+  return wires.map((wire) => ({
+    requires: attrValues(wire, 'requires'),
+    capability: attrFirst(wire, 'capability', ''),
+    alternatives: attrValues(wire, 'alternatives'),
+    nearest: attrValues(wire, 'nearest'),
+  }));
+}
+
+/** The word set of a reply, case-folded: the exact test the enumeration compliance uses. */
+function wordSet(text) {
+  return new Set(String(text ?? '').toLowerCase().match(/[\p{L}\p{N}]+/gu) || []);
+}
+
+/** How many of the gap's own `alternatives` this reply names, case-folded word by word. */
+function enumeratedCount(words, gap) {
+  return new Set(gap.alternatives
+    .flatMap((alternative) => String(alternative).toLowerCase().match(/[\p{L}\p{N}]+/gu) || [])
+    .filter((word) => words.has(word))).size;
+}
+
+/**
+ * Does the reply realize the plan's gap? Every gap obliges the same thing: name the capability the
+ * plan found no op for, and enumerate at least `minItems` of the `alternatives` the registry scan
+ * derived. Exact word containment over the gap wire's OWN data — no similarity, no guess.
+ */
+function realizesGaps(text, gaps, minItems) {
+  if (!gaps.length) return false;
+  const words = wordSet(text);
+  return gaps.every((gap) => {
+    const capability = String(gap.capability || '').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+    const names = !capability.length || capability.every((word) => words.has(word));
+    return names && enumeratedCount(words, gap) >= Math.max(1, minItems);
+  });
 }
 
 /** The `lex.cue` values the shared grounding bound for the turn (the policy activation signal). */
@@ -124,19 +186,23 @@ function compareDesc(a, b) {
  *
  * A candidate is `{ strategy, priority, text, metrics }` where `metrics` is the eval metric record
  * (`flu`, `coh`, `weird`, `repeat`) or null. The criteria are the ACTIVE policy wires, in the order
- * the docs of `policy.sop` state: strict compliance, brevity compliance, composite score, member
- * priority, seeded tie. Every threshold and every reason code comes from the policy data.
+ * the docs of `policy.sop` state: blocked-plan disclosure, strict compliance, brevity compliance,
+ * composite score, member priority, seeded tie. Every threshold and every reason code comes from
+ * the policy data.
  *
  * Compliance outranks naturalness on purpose: when the turn constrains the shape of the answer
  * ("answer with a single word"), a reply that obeys the constraint must win even if a padded reply
- * scores better on fluency/coherence. Without that order the constraint would only be a nudge.
+ * scores better on fluency/coherence. The same order governs a BLOCKED plan (`planGaps`): the
+ * candidate that discloses the missing capability and realizes the enumeration wins, so the picker
+ * can never reward the best-written dodge. Without that order the constraint would only be a nudge.
  *
  * Returns `{ winner, ranking, reason }`; `reason` is the code of the criterion that actually
  * separated the winner from the runner-up (the code the 💭 line reports).
  */
-export function rankCandidates({ candidates = [], policies = [], tieRng = null } = {}) {
+export function rankCandidates({ candidates = [], policies = [], tieRng = null, planGaps = [] } = {}) {
   const scoring = policies.find((p) => p.kind === 'scoring') || null;
   const strict = policies.find((p) => p.kind === 'strict') || null;
+  const blocked = policies.find((p) => p.kind === 'blocked') || null;
   const short = policies.find((p) => p.kind === 'short') || null;
   const priorityPolicy = policies.find((p) => p.kind === 'priority') || null;
   const tiePolicy = policies.find((p) => p.kind === 'tie_break') || null;
@@ -196,12 +262,24 @@ export function rankCandidates({ candidates = [], policies = [], tieRng = null }
         - number(params.word_weight, 0) * words;
     }
 
+    // Blocked-plan compliance: does this candidate realize the enumeration the plan published?
+    // Judged on the gap wire's own data, so it is as deterministic as the strict test.
+    let blockedScore = null;
+    let blockedOk = null;
+    if (blocked) {
+      const params = blocked.params;
+      blockedOk = realizesGaps(candidate.text, planGaps, number(params.min_items, 1)) ? 1 : 0;
+      blockedScore = blockedOk ? number(params.reward, 0) : -number(params.penalty, 0);
+    }
+
     return {
       ...candidate,
       sentenceCount: sentences.length,
       wordCount: words,
       firstSentenceWords: firstWords,
       quality,
+      blockedScore,
+      blockedOk,
       strictScore,
       strictOk,
       shortScore,
@@ -211,6 +289,7 @@ export function rankCandidates({ candidates = [], policies = [], tieRng = null }
   });
 
   const criteria = [
+    { key: 'blockedScore', reason: reasonOf(blocked) },
     { key: 'strictScore', reason: reasonOf(strict) },
     { key: 'shortScore', reason: reasonOf(short) },
     { key: 'quality', reason: reasonOf(scoring) },
@@ -236,7 +315,8 @@ export function rankCandidates({ candidates = [], policies = [], tieRng = null }
       }
     }
   }
-  const fallbackReason = reasonOf(scoring) || reasonOf(priorityPolicy) || reasonOf(strict) || null;
+  const fallbackReason = reasonOf(blocked) || reasonOf(scoring) || reasonOf(priorityPolicy)
+    || reasonOf(strict) || null;
 
   return { winner: ranking[0] || null, ranking, reason: decisive || fallbackReason };
 }
@@ -290,6 +370,11 @@ export class EnsembleStrategy {
 
     const members = this.members.filter((member) => member.enabled && member.strategy !== this.name);
     const candidates = [];
+    // The PLAN was computed once, on this circuit, before the members forked (src/index.mjs
+    // planTurnShared). Read its verdict here — never per candidate — so the compliance criterion
+    // judges every member against the SAME plan: did this reply realize the gap the plan published?
+    const planGaps = planGapsOf(initialCircuit);
+    const planState = planStateOf(initialCircuit);
 
     // --- 1. Every member, sequentially, on the ONE shared formalization ---------------------
     for (const member of members) {
@@ -355,11 +440,11 @@ export class EnsembleStrategy {
 
     // --- 3. The policy decides (cues from the grounded formalization, rules from the data) ---
     const cueValues = turnCueValues(candidates.map((candidate) => candidate.circuit));
-    const policies = activePolicies(this.policies, cueValues);
+    const policies = activePolicies(this.policies, cueValues, planState);
     const tieRng = createRng(ctx.rng.int(0x7fffffff));
     const withText = candidates.filter((candidate) => candidate.circuit && String(candidate.text).trim());
     const pool = withText.length ? withText : candidates.filter((candidate) => candidate.circuit);
-    const { winner, ranking, reason } = rankCandidates({ candidates: pool, policies, tieRng });
+    const { winner, ranking, reason } = rankCandidates({ candidates: pool, policies, tieRng, planGaps });
 
     const ms = performance.now() - started;
     const ensembleMeta = {
@@ -370,12 +455,14 @@ export class EnsembleStrategy {
         text: candidate.text,
         metrics: candidate.metrics,
         quality: ranking.find((entry) => entry.strategy === candidate.strategy)?.quality ?? null,
+        complies: ranking.find((entry) => entry.strategy === candidate.strategy)?.blockedOk ?? null,
         error: candidate.error,
       })),
       membersMs: Number(membersMs.toFixed(1)),
       scoreMs: Number(scoreMs.toFixed(1)),
       ms: Number(ms.toFixed(1)),
       activePolicies: policies.map((policy) => policy.name),
+      plan: { state: planState, gaps: planGaps.map((gap) => gap.capability) },
       pick: winner
         ? { strategy: winner.strategy, reason, quality: winner.quality, sentences: winner.sentenceCount }
         : null,

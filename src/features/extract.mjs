@@ -60,6 +60,7 @@ export function extractFeatures(circuit, session = {}, { text = '' } = {}) {
   const steps = circuit.byType('plan.step');
   const findings = circuit.byType('solve.finding');
   const rewrites = circuit.byType('plan.rewrite');
+  const replies = circuit.byType('chat.reply');
   const metaState = circuit.byType('turn.meta')[0];
 
   const primaryGoal = goals[0] || null;
@@ -122,6 +123,11 @@ export function extractFeatures(circuit, session = {}, { text = '' } = {}) {
     has_plan: goals.length > 0 ? 'true' : 'false',
     plan_status: primaryGoal ? attrFirst(primaryGoal, 'status', 'solving') : 'none',
     replan_done: attrFirst(metaState, 'replan_done', 'false'),
+    goal_done: attrFirst(metaState, 'goal_done', 'false'),
+    // The circuit is already answered. A `ready` plan breaks the rewriting loop on its own; a
+    // `blocked` plan keeps that verdict (the gap IS the answer), so the loop needs this structural
+    // signal to stop composing the same reply wave after wave.
+    has_reply: replies.length > 0 ? 'true' : 'false',
     lex_intent: lexIntents.length ? lexIntents : ['none'],
     has_self_cue: hasSelfCue ? 'true' : 'false',
     clause_form: clauseForms.length ? clauseForms : ['fragment'],

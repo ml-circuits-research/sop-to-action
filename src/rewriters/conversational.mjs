@@ -1,4 +1,4 @@
-import { attrFirst } from '../core/sop.mjs';
+import { attrFirst, attrValues } from '../core/sop.mjs';
 import { splitSentencesClean } from '../nlu/reader.mjs';
 import { formatAttrFactText } from './solvers.mjs';
 import { recentPatternIds, renderPolicyMove } from './transforms.mjs';
@@ -11,7 +11,8 @@ import { recentPatternIds, renderPolicyMove } from './transforms.mjs';
  * and, when the sentence is not a plain fact, realizes it through `discourse.pattern` data via
  * `renderPolicyMove`, so the wording lives in knowledge/rules/discourse/patterns.sop and rotating
  * patterns / tone preferences apply like every other move. No strategy knows these ops exist: the
- * intent data names them in `arg.cap` and `intent.dispatch` runs them inside the common chat path.
+ * goal layer expands a skeleton step onto one of them (knowledge/rules/plan/goal-maps.sop) and
+ * `intent.dispatch` runs it inside the common chat path.
  */
 
 /** The attribute prefix a comparison finding carries (`solve.compare` names it that way). */
@@ -30,9 +31,24 @@ function addFinding(circuit, wave, viaOp, attrs) {
   return wire;
 }
 
-/** The intent that asked for this capability (the `arg.cap` payload the dispatch followed). */
-function capabilityIntent(circuit, cap) {
-  return circuit.byType('turn.intent').find((w) => attrFirst(w, 'arg.cap', '') === cap) || null;
+/**
+ * The turn.intent that asked for the step an op is executing.
+ *
+ * Read from the PLAN, never from the detection data: the step carries `serves_intent` (set by
+ * `goal.synthesize` from knowledge/rules/plan/goal-maps.sop), so an op asks the plan who asked for
+ * it. A caller with no step (a hand-built fixture circuit) falls back to the primary goal's own
+ * `intents` list, then to the turn's first intent. Intent patterns therefore never name a
+ * capability — the goal map is the only place a route is chosen.
+ */
+function capabilityIntent(circuit, stepWire = null) {
+  const ref = stepWire ? attrFirst(stepWire, 'serves_intent', '') : '';
+  if (ref) {
+    const wire = circuit.get(String(ref).replace(/^\$/, ''));
+    if (wire) return wire;
+  }
+  const ids = attrValues(circuit.byType('plan.goal')[0], 'intents').map((id) => String(id).replace(/^\$/, ''));
+  const intents = circuit.byType('turn.intent');
+  return intents.find((w) => ids.includes(w.id)) || intents[0] || null;
 }
 
 /**
@@ -151,9 +167,9 @@ function needsSpace(sep, clause) {
  * with what is understood. An ability question ("can you write stories?") is the same capability,
  * answered yes/no with a clause that states the real limit.
  */
-export function opTextCompose({ circuit, ctx, wave, args = {} }) {
+export function opTextCompose({ circuit, ctx, wave, args = {}, stepWire = null }) {
   const { catalog, session = {} } = ctx;
-  const intent = capabilityIntent(circuit, 'text.compose');
+  const intent = capabilityIntent(circuit, stepWire);
   const genres = cueValues(circuit, 'intent').filter((v) => v.startsWith('genre_'));
   const style = args.style || attrFirst(intent, 'arg.style', '');
   // The topic of "a story about X" is the HEAD of the phrase the turn names, and the head is its
@@ -249,7 +265,7 @@ export function opKnowledgeIntrospect({ circuit, ctx, wave }) {
  * topic, or two the catalog cannot set against each other — gets the honest capability line. What
  * it must never do is invent an attribute the comparison was not about.
  */
-export function opCompareExplain({ circuit, ctx, wave }) {
+export function opCompareExplain({ circuit, ctx, wave, stepWire = null }) {
   const { catalog, session = {} } = ctx;
   // The comparison verb lives in the finding's `attr` (the solver names the comparison there), so
   // this is a prefix test on data the circuit already carries — no vocabulary of its own.
@@ -266,7 +282,7 @@ export function opCompareExplain({ circuit, ctx, wave }) {
     return { summary: `compared ${known[0]} and ${known[1]}`, compared: true };
   }
 
-  const intent = capabilityIntent(circuit, 'compare.explain');
+  const intent = capabilityIntent(circuit, stepWire);
   const topic = attrFirst(intent, 'target', '') || known[0] || session.focus?.[0] || '';
   const rendered = render(circuit, ctx, 'compare_thin', { topic });
   addFinding(circuit, wave, 'compare.explain', {
@@ -289,9 +305,9 @@ export function opCompareExplain({ circuit, ctx, wave }) {
  * honestly, naming the nearest topic the catalog does hold when one is close enough to be useful.
  * The turn is always answered: an unrecognized command is exactly the dodge this op removes.
  */
-export function opSessionSetTopic({ circuit, ctx, wave }) {
+export function opSessionSetTopic({ circuit, ctx, wave, stepWire = null }) {
   const { catalog, session = {} } = ctx;
-  const intent = capabilityIntent(circuit, 'session.set_topic');
+  const intent = capabilityIntent(circuit, stepWire);
   const surfaces = namedSurfaces(circuit);
   // The switch names its topic as ONE phrase ("switch to superbot"), so a multi-word name is tried
   // as a phrase first. Only a turn that names a single entity ("switch to Nero") falls back to that

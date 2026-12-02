@@ -14,6 +14,7 @@ import {
 } from './conversational.mjs';
 import { opSolveDefinition } from '../strategies/shared-grounding.mjs';
 import {
+  opGoalSynthesize,
   opMetaReplan,
   opPlanEmitStep,
   opPlanExecuteNextStep,
@@ -74,6 +75,7 @@ export function createRewriterRegistry() {
     'memory.recall_context': opMemoryRecallContext,
     'memory.consolidate': opMemoryConsolidate,
     'memory.bridge': opMemoryBridge,
+    'goal.synthesize': opGoalSynthesize,
     'plan.emit_step': opPlanEmitStep,
     'plan.finalize_initial': opPlanFinalizeInitial,
     'plan.execute_next_step': opPlanExecuteNextStep,

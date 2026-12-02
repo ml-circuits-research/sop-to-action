@@ -3,12 +3,28 @@ import { fileURLToPath } from 'node:url';
 import { SchemaValidator } from '../core/schema-validator.mjs';
 import { attrFirst, attrValues, parseSop } from '../core/sop.mjs';
 import { splitSentencesClean } from '../nlu/reader.mjs';
+import { renderPolicyMove, recentPatternIds } from './transforms.mjs';
 
 export const REFINEMENT_RULES_FILE = fileURLToPath(
   new URL('../../knowledge/rules/plan/refinement.sop', import.meta.url),
 );
+export const GOAL_MAPS_FILE = fileURLToPath(
+  new URL('../../knowledge/rules/plan/goal-maps.sop', import.meta.url),
+);
+export const PLAN_TEMPLATES_FILE = fileURLToPath(
+  new URL('../../knowledge/rules/plan/templates.sop', import.meta.url),
+);
+export const OPS_CATALOG_FILE = fileURLToPath(
+  new URL('../../knowledge/tools/ops.sop', import.meta.url),
+);
 const BLACKBOARD_SCHEMA_FILE = fileURLToPath(
   new URL('../../schemas/w.s2a.blackboard.schema.sop', import.meta.url),
+);
+export const OP_SCHEMA_FILE = fileURLToPath(
+  new URL('../../schemas/w.s2a.op.schema.sop', import.meta.url),
+);
+export const INTENT_SCHEMA_FILE = fileURLToPath(
+  new URL('../../schemas/w.s2a.intent.schema.sop', import.meta.url),
 );
 
 /**
@@ -56,6 +72,17 @@ export function opPlanEmitStep({ circuit, args, wave, ruleName }) {
 
 export function opPlanFinalizeInitial({ circuit, wave }) {
   const steps = circuit.byType('plan.step');
+  // The goal layer (op `goal.synthesize`) already opened the goal for a turn it owns: this op then
+  // only COMPLETES it with the steps the plan wave emitted. The mode derivation below is the
+  // fallback for the turns another layer plans (see knowledge/rules/plan/goal-maps.sop).
+  const existing = circuit.byType('plan.goal')[0];
+  if (existing) {
+    if (steps.length) {
+      circuit.rewriteWire(existing.id, { steps: steps.map((s) => `$${s.id}`) }, { replace: false, wave });
+    }
+    return { summary: `goal=${attrFirst(existing, 'mode', '?')} with ${steps.length} steps` };
+  }
+
   const q = circuit.byType('turn.question')[0];
   const mode = q ? attrFirst(q, 'kind', 'open_remark') : 'open_remark';
 
@@ -77,19 +104,19 @@ export async function opPlanExecuteNextStep({ circuit, ctx, wave }) {
     .filter((s) => ['pending', 'executable'].includes(attrFirst(s, 'status')))
     .sort((a, b) => Number(attrFirst(a, 'order', 99)) - Number(attrFirst(b, 'order', 99)));
 
-  if (!pending.length) return { summary: 'no pending steps' };
+  if (!pending.length) return { summary: 'no pending steps', executed: false };
 
   const step = pending[0];
   const cap = attrFirst(step, 'cap');
   const fn = ctx.rewriters[cap];
   if (!fn) {
     circuit.rewriteWire(step.id, { status: ['failed'], reason: [`"missing_cap_${cap}"`] }, { replace: false, wave });
-    return { summary: `failed missing cap ${cap}` };
+    return { summary: `failed missing cap ${cap}`, executed: false };
   }
 
   const res = await fn({ circuit, args: {}, ctx, wave, stepWire: step });
   circuit.rewriteWire(step.id, { status: ['done'] }, { replace: false, wave });
-  return { summary: `${cap} -> ${res?.summary || 'done'}` };
+  return { summary: `${cap} -> ${res?.summary || 'done'}`, executed: true, cap };
 }
 
 export function opMetaReplan({ circuit, args, wave, ruleName }) {
@@ -150,6 +177,394 @@ export function opPlanMarkReplanDone({ circuit, wave }) {
     circuit.rewriteWire(metaWire.id, { replan_done: ['true'] }, { replace: false, wave });
   }
   return { summary: 'replan_done=true' };
+}
+
+// =============================================================================
+// GOAL SYNTHESIS: the goal layer's data (goal-maps + templates) and the ONE
+// op that turns a turn.intent into a goal + its capability-tagged skeleton
+// (docs/design/m8-plan-first.md, knowledge/rules/plan/goal-maps.sop)
+// =============================================================================
+
+const goalDataCache = new Map();
+const opCatalogCache = new Map();
+
+/** The `enum=` values of one schema slot — the CLOSED vocabulary, read from the schema itself. */
+function slotEnum(file, { type, key }) {
+  if (!existsSync(file)) return [];
+  const wire = parseSop(readFileSync(file, 'utf8'))
+    .find((w) => w.type === type && attrFirst(w, 'key') === key && attrValues(w, 'enum').length);
+  return wire ? attrValues(wire, 'enum').map(String) : [];
+}
+
+/** The closed capability-tag vocabulary (`op.decl.provides`, schemas/w.s2a.op.schema.sop). */
+export function capabilityVocabulary({ schemaFile = OP_SCHEMA_FILE } = {}) {
+  return slotEnum(schemaFile, { type: 'core.slot', key: 'provides' });
+}
+
+/** The closed intent-kind vocabulary (`turn.intent.kind`, schemas/w.s2a.intent.schema.sop). */
+export function intentKindVocabulary({ schemaFile = INTENT_SCHEMA_FILE } = {}) {
+  return slotEnum(schemaFile, { type: 'core.slot', key: 'kind' });
+}
+
+/**
+ * Parse the op catalog (knowledge/tools/ops.sop) into what the plan layer searches: each op's
+ * NAME, its `provides` capability tags, its `priority` (the deterministic tie-break) and its
+ * human-facing `summary`. Declaration order is kept, so two ops of equal priority are still
+ * resolved the same way on every run.
+ */
+export function loadOpCapabilities({ opsFile = OPS_CATALOG_FILE } = {}) {
+  if (opCatalogCache.has(opsFile)) return opCatalogCache.get(opsFile);
+  const wires = existsSync(opsFile) ? parseSop(readFileSync(opsFile, 'utf8')) : [];
+  const ops = [];
+  for (const w of wires) {
+    if (w.type !== 'op.decl') continue;
+    const name = attrFirst(w, 'name');
+    if (!name) continue;
+    ops.push({
+      name,
+      index: ops.length,
+      provides: attrValues(w, 'provides').map(String),
+      priority: Number(attrFirst(w, 'priority', 50)),
+      summary: attrFirst(w, 'summary', ''),
+    });
+  }
+  const data = { ops, file: opsFile };
+  opCatalogCache.set(opsFile, data);
+  return data;
+}
+
+/** Parse a template step's requirement list: several tags for one step are written `a+b`. */
+const stepRequires = (raw) => String(raw ?? '').split('+').map((t) => t.trim()).filter(Boolean);
+
+/**
+ * Parse the goal-layer data: knowledge/rules/plan/goal-maps.sop (goal.map rows) and
+ * knowledge/rules/plan/templates.sop (plan.template skeletons). Both are strictly schema-validated
+ * against the blackboard schema, so a typo in a slot name, a misspelled capability tag or an
+ * unknown intent kind fails loudly at load time instead of quietly opening no goal.
+ */
+export function loadGoalData({ mapsFile = GOAL_MAPS_FILE, templatesFile = PLAN_TEMPLATES_FILE, schemaFiles = null, cache = true } = {}) {
+  const cacheKey = `${mapsFile}|${templatesFile}`;
+  if (cache && goalDataCache.has(cacheKey)) return goalDataCache.get(cacheKey);
+  const read = (file) => (existsSync(file) ? parseSop(readFileSync(file, 'utf8')) : []);
+  const mapWires = read(mapsFile).filter((w) => w.type === 'goal.map');
+  const templateWires = read(templatesFile).filter((w) => w.type === 'plan.template');
+  const schemas = schemaFiles || (existsSync(BLACKBOARD_SCHEMA_FILE) ? [BLACKBOARD_SCHEMA_FILE] : []);
+  if (schemas.length && mapWires.length + templateWires.length) {
+    const check = new SchemaValidator(schemas).validate([...mapWires, ...templateWires], { strictUnknownTypes: true });
+    if (!check.ok) {
+      throw new Error(`Invalid plan goal data: ${JSON.stringify(check.violations.slice(0, 5))}`);
+    }
+  }
+
+  const templates = templateWires.map((w) => {
+    const levels = attrValues(w, 'level').map(String);
+    const orders = attrValues(w, 'order').map(String);
+    const requires = attrValues(w, 'requires').map(String);
+    const steps = requires.map((raw, i) => ({
+      order: Number(orders[i] ?? orders[0] ?? i + 1),
+      level: levels[i] || levels[0] || 'subgoal',
+      requires: stepRequires(raw),
+    }));
+    return {
+      id: w.id,
+      name: attrFirst(w, 'name'),
+      unsatisfiable: attrFirst(w, 'unsatisfiable', null),
+      steps,
+    };
+  });
+  const maps = mapWires.map((w) => ({
+    id: w.id,
+    name: attrFirst(w, 'name'),
+    forIntent: attrValues(w, 'for_intent').map(String),
+    kind: attrFirst(w, 'kind', null),
+    artifact: attrFirst(w, 'artifact', null),
+    template: attrFirst(w, 'template', null),
+    requires: attrValues(w, 'requires').map(String),
+    label: attrFirst(w, 'label', null),
+    unsupported: attrFirst(w, 'unsupported', null),
+    priority: Number(attrFirst(w, 'priority', 50)),
+  }));
+  const data = { maps, templates };
+  if (cache) goalDataCache.set(cacheKey, data);
+  return data;
+}
+
+/** The goal.map row that owns a turn: highest priority row whose kind one of the turn's intents has. */
+export function selectGoalRow(maps, intents) {
+  const ordered = [...maps].sort((a, b) => (b.priority - a.priority) || a.name.localeCompare(b.name));
+  for (const row of ordered) {
+    for (const intent of intents) {
+      const kind = attrFirst(intent, 'kind');
+      if (kind && row.forIntent.includes(kind)) return { row, intent };
+    }
+  }
+  return null;
+}
+
+/** Tags for one skeleton step: the template's requirement plus the goal row's own requirement. */
+const skeletonRequires = (step, row) => [...new Set([...step.requires, ...row.requires])].sort();
+
+/** The goal layer's one-shot latch: the g_goal group must not re-read the same turn. */
+function markGoalDone(circuit, wave) {
+  const metaWire = circuit.byType('turn.meta')[0];
+  if (!metaWire) return;
+  circuit.rewriteWire(metaWire.id, { goal_done: ['true'] }, { replace: false, viaOp: 'goal.synthesize', wave });
+}
+
+/**
+ * op `goal.synthesize` — a request initializes a GOAL, and the goal emits a PLAN SKELETON.
+ *
+ * Reads the goal.map data (knowledge/rules/plan/goal-maps.sop) and the template data
+ * (knowledge/rules/plan/templates.sop): the row that owns the turn's intent kind says which goal
+ * kind/artifact to open and which skeleton to emit; each skeleton step carries the CAPABILITY TAGS
+ * it requires (`plan.step.requires`) and NO op name — the ops are found by search in
+ * `plan.refine_next`, so an op joins the plan by declaring what it provides.
+ *
+ * A row may declare `unsupported=<reason>`: the goal layer then stands down loudly (another layer
+ * owns that kind) instead of silently planning nothing. Idempotent: a goal the host already
+ * synthesized on the shared circuit is left untouched, and `turn.meta.goal_done` latches the one
+ * read of the turn so the group cannot re-match itself.
+ */
+export function opGoalSynthesize({ circuit, ctx = {}, wave, args = {} }) {
+  const data = args.goalData || ctx.goalData || loadGoalData();
+  markGoalDone(circuit, wave);
+  const existing = circuit.byType('plan.goal')[0];
+  if (existing && attrFirst(existing, 'kind')) {
+    return { summary: 'goal already synthesized', synthesized: false };
+  }
+
+  const chosen = selectGoalRow(data.maps, circuit.byType('turn.intent'));
+  if (!chosen) return { summary: 'no goal map for this turn', synthesized: false };
+  const { row, intent } = chosen;
+  if (row.unsupported) {
+    return { summary: `goal layer stands down (${attrFirst(intent, 'kind')}): ${row.unsupported}`, synthesized: false };
+  }
+
+  const template = data.templates.find((t) => t.name === row.template);
+  if (!template) {
+    throw new Error(`goal map "${row.name}" names unknown plan template "${row.template}" (knowledge/rules/plan/templates.sop)`);
+  }
+
+  const steps = template.steps.map((step, idx) => circuit.makeWire(circuit.nextId('ps'), 'plan.step', {
+    cap: `goal.${row.kind}`,
+    order: String(step.order || idx + 1),
+    level: step.level,
+    status: 'identified',
+    depth: '0',
+    serves_intent: `$${intent.id}`,
+    requires: skeletonRequires(step, row),
+    by_rule: `goal_map:${row.name}`,
+  }, {
+    cap: 'atom',
+    order: 'atom',
+    level: 'atom',
+    status: 'atom',
+    depth: 'atom',
+    serves_intent: 'ref',
+    requires: 'atom',
+    by_rule: 'atom',
+  }));
+
+  const known = circuit.byType('turn.entity').filter((e) => attrFirst(e, 'known') === 'true');
+  const topic = attrFirst(intent, 'target', '') || attrFirst(known[0], 'name', '');
+
+  const goalWire = circuit.makeWire('pg1', 'plan.goal', {
+    mode: attrFirst(intent, 'kind', 'request'),
+    kind: row.kind,
+    artifact: row.artifact,
+    topic,
+    level: 'goal',
+    status: 'solving',
+    steps: steps.map((s) => `$${s.id}`),
+    intents: [`$${intent.id}`],
+  }, {
+    mode: 'atom',
+    kind: 'atom',
+    artifact: 'atom',
+    topic: 'string',
+    level: 'atom',
+    status: 'atom',
+    steps: 'ref',
+    intents: 'ref',
+  });
+
+  circuit.applyPatch({ add: [...steps, goalWire] }, { viaOp: 'goal.synthesize', wave });
+  return {
+    summary: `goal=${row.kind} (${steps.length} skeleton steps: ${steps.map((s) => attrValues(s, 'requires').join('+')).join(', ')})`,
+    synthesized: true,
+    goal: { kind: row.kind, mode: attrFirst(intent, 'kind', ''), topic, label: row.label },
+    steps: steps.map((s) => ({ id: s.id, requires: attrValues(s, 'requires').map(String) })),
+  };
+}
+
+/** The ops whose `provides` contain EVERY required tag: exact set inclusion, never similarity. */
+export function matchOpsByTags(requires, ops) {
+  const need = [...new Set(requires.map(String))].sort();
+  if (!need.length) return [];
+  return ops
+    .filter((op) => need.every((tag) => op.provides.includes(tag)))
+    .sort((a, b) => (b.priority - a.priority) || (a.index - b.index));
+}
+
+/** The tag's words: `proofread_text` -> "proofread", `compose_narrative` -> "compose narrative". */
+function capabilityWords(tag) {
+  const parts = String(tag).split('_').filter(Boolean);
+  if (parts.length > 1 && parts[parts.length - 1] === 'text') parts.pop();
+  return parts.join(' ');
+}
+
+/**
+ * The ops NEAREST to a requirement the catalog cannot satisfy, found by the one deterministic
+ * measure the closed vocabulary allows: how many of the tag's own words an op's tags share
+ * (`translate_text` shares "text" with every `*_text` capability). No similarity scoring, no
+ * embeddings — a count over the declared vocabulary, tie-broken by declaration order.
+ */
+export function nearestOpsByTags(requires, ops, limit = 3) {
+  const want = new Set(requires.flatMap((tag) => String(tag).split('_').filter(Boolean)));
+  const scored = ops
+    .map((op) => ({
+      op,
+      score: op.provides.reduce((sum, tag) => {
+        const words = String(tag).split('_').filter(Boolean);
+        return sum + words.filter((w) => want.has(w)).length;
+      }, 0),
+    }))
+    .filter((entry) => entry.score > 0 && entry.op.provides.length)
+    .sort((a, b) => (b.score - a.score) || (a.op.index - b.op.index));
+  return scored.slice(0, limit).map((entry) => entry.op);
+}
+
+/**
+ * The honest gap: publish the `plan.gap` wire (what was required, which ops the registry scan
+ * found nearest) and realize the sentence through the `capability_gap` discourse.pattern with the
+ * scan's own slots. The wording is data; the slots are derived, so adding a tagged op changes the
+ * answer without touching the pattern.
+ */
+function publishCapabilityGap({ circuit, ctx, wave, goal, step, requires, label }) {
+  const ops = (ctx.opCapabilities || loadOpCapabilities()).ops;
+  const nearest = nearestOpsByTags(requires, ops);
+  const nearestNames = nearest.map((op) => op.name);
+  const alternatives = [...new Set(nearest.flatMap((op) => op.provides.map(capabilityWords)))]
+    .filter((word) => word && !requires.map(capabilityWords).includes(word))
+    .slice(0, 3);
+  const capability = label || requires.map(capabilityWords).join(' and ');
+
+  const gapWire = circuit.makeWire(circuit.nextId('gp'), 'plan.gap', {
+    goal: goal ? `$${goal.id}` : undefined,
+    step: `$${step.id}`,
+    requires,
+    capability,
+    nearest: nearestNames,
+    alternatives,
+    reason: 'no_op_provides_requires',
+  }, {
+    goal: 'ref',
+    step: 'ref',
+    requires: 'atom',
+    capability: 'string',
+    nearest: 'atom',
+    alternatives: 'atom',
+    reason: 'atom',
+  });
+
+  const rendered = renderPolicyMove({
+    realizer: ctx.realizer || null,
+    move: 'capability_gap',
+    rng: ctx.rng || null,
+    slots: { capability, alternatives: alternatives.join(', '), nearest: nearestNames.join(', ') },
+    conditions: alternatives.length ? ['nearest'] : [],
+    used: recentPatternIds(ctx.session || {}, 6),
+    tone: ctx.prefs?.get ? ctx.prefs.get('tone', null) : null,
+  });
+  // The sentence itself comes from knowledge/rules/discourse/patterns.sop. The derived fallback
+  // only covers a caller that holds no pattern store (a bare test circuit); it states the same two
+  // facts the slots carry, never a canned apology.
+  const text = rendered?.text || `${capability}: no tool in my catalog provides that capability`;
+  if (rendered?.patternId) circuit.rewriteWire(gapWire.id, { pattern: [rendered.patternId] }, { replace: false, wave });
+
+  const finding = circuit.makeWire(circuit.nextId('sf'), 'solve.finding', {
+    kind: 'capability_gap',
+    entity: 'assistant',
+    attr: 'capability_gap',
+    text,
+    source_shard: 'utility:plan.refine_next',
+    source_wire: `discourse:${rendered?.patternId || 'capability_gap'}`,
+    topic: capability,
+  }, {
+    kind: 'atom',
+    entity: 'atom',
+    attr: 'atom',
+    text: 'string',
+    source_shard: 'string',
+    source_wire: 'atom',
+    topic: 'string',
+  });
+
+  circuit.applyPatch({ add: [gapWire, finding] }, { viaOp: 'plan.refine_next', wave });
+  return { gap: gapWire, nearest: nearestNames, alternatives, text };
+}
+
+/**
+ * The human-facing capability label of the goal map row that emitted this step — read from the
+ * DATA (knowledge/rules/plan/goal-maps.sop) through the step's provenance, never a fixed sentence.
+ * A step another planner emitted carries no goal-map provenance and gets no label.
+ */
+function goalRowLabel(step) {
+  const prefix = 'goal_map:';
+  const provenance = String(attrFirst(step, 'by_rule', ''));
+  if (!provenance.startsWith(prefix)) return null;
+  const row = loadGoalData().maps.find((map) => map.name === provenance.slice(prefix.length));
+  return row?.label || null;
+}
+
+/**
+ * Expand one capability-tagged step, or report the gap honestly.
+ *
+ * The good branch is a search: `matchOpsByTags` returns the ops whose `provides` contain EVERY
+ * required tag, highest declared priority first, and the winner's NAME becomes the step's `cap`
+ * (execution is then a plain map lookup — the expansion is never re-derived at run time). The
+ * other branch is the honest gap: no op provides what the step needs, so the step is blocked, a
+ * `plan.gap` wire records what was required and which ops the catalog scan found nearest, and the
+ * sentence the user hears is realized from the `capability_gap` discourse.pattern with slots fed
+ * by that scan. Adding an op with the missing tag makes the gap disappear — data only.
+ */
+function expandByCapability({ circuit, ctx, wave, goal, step, requires, refineBudget }) {
+  const ops = (ctx.opCapabilities || loadOpCapabilities()).ops;
+  const [found] = matchOpsByTags(requires, ops);
+  if (found) {
+    circuit.rewriteWire(step.id, {
+      cap: [found.name],
+      level: ['primitive'],
+      status: ['pending'],
+      by_rule: [`capability_match:${requires.join('+')}`],
+    }, { replace: false, wave });
+    if (goal) circuit.rewriteWire(goal.id, { refine_budget: [String(refineBudget - 1)] }, { replace: false, wave });
+    return {
+      summary: `expand ${requires.join('+')} -> ${found.name}`,
+      refined: true,
+      op: found.name,
+      requires,
+    };
+  }
+
+  const gap = publishCapabilityGap({
+    circuit,
+    ctx,
+    wave,
+    goal,
+    step,
+    requires,
+    label: goalRowLabel(step),
+  });
+  blockStep(circuit, step, `no_op_provides_${requires.join('+')}`, wave);
+  if (goal) circuit.rewriteWire(goal.id, { refine_budget: [String(refineBudget - 1)] }, { replace: false, wave });
+  return {
+    summary: `blocked ${requires.join('+')}: no op provides it (nearest: ${gap.nearest.join(', ')})`,
+    refined: false,
+    gap: true,
+    requires,
+    nearest: gap.nearest,
+  };
 }
 
 // =============================================================================
@@ -539,6 +954,18 @@ export function opPlanRefineNext({ circuit, ctx = {}, wave, args = {} }) {
     blockStep(circuit, step, 'max_depth_reached', wave);
     markGoalStatus(circuit, wave);
     return { summary: `blocked ${cap}: max_depth_reached`, refined: false };
+  }
+
+  // CAPABILITY EXPANSION (docs/design/m8-plan-first.md): a skeleton step carries the capability
+  // TAGS it needs instead of an op name, and expansion is a search over the op catalog, never a
+  // switch. Exact set inclusion (`requires` ⊆ `provides`), highest `op.decl.priority` first — so
+  // the same plan always expands to the same op. The chosen op's NAME is written onto `cap`; the
+  // execution below stays a plain map lookup by that name.
+  const requires = attrValues(step, 'requires').map(String);
+  if (requires.length) {
+    const expanded = expandByCapability({ circuit, ctx, wave, goal, step, requires, refineBudget });
+    markGoalStatus(circuit, wave);
+    return expanded;
   }
 
   const features = refineFeatures(circuit, ctx, step, { refineBudget, maxDepth });

@@ -6,95 +6,104 @@
 # `pure=true` means: the op only reads the circuit (plus read-only catalog/preference lookups)
 # and writes wires. `pure=false` means it touches session state, the memory/sqlite store, or the
 # NLU. `writes=` names the wire types the op emits, `reads=` the types it inspects.
+#
+# `provides=` is the op's capability tag(s) from the CLOSED vocabulary declared in the op schema.
+# The plan layer SEARCHES this catalog (goal -> skeleton step `requires` -> the ops whose
+# `provides` contain every required tag) instead of switching on op names, so an op joins a plan
+# by declaring its tags. `priority=` breaks ties deterministically (higher wins).
 
 # --- BIND -------------------------------------------------------------------
-@op.lex.bind op.decl name=lex.bind phase=bind pure=false reads=core.word reads=syntax.clause reads=turn.meta writes=lex.cue writes=turn.entity summary="Binds core.word cues to lex.cue wires and registers turn entities from syntax"
+@op.lex.bind op.decl name=lex.bind phase=bind pure=false reads=core.word reads=syntax.clause reads=turn.meta writes=lex.cue writes=turn.entity provides=read_turn summary="Binds core.word cues to lex.cue wires and registers turn entities from syntax"
 
 # --- INTERPRET --------------------------------------------------------------
-@op.interpret.emit_claims op.decl name=interpret.emit_claims phase=interpret pure=true reads=lex.cue reads=turn.entity writes=turn.claim summary="Emits turn.claim wires for self-disclosures (name, likes)"
-@op.interpret.emit_question op.decl name=interpret.emit_question phase=interpret pure=true reads=lex.cue writes=turn.question arg.kind=atom arg.attr=atom summary="Emits a turn.question wire from a lexical intent"
-@op.interpret.resolve_clauses op.decl name=interpret.resolve_clauses phase=interpret pure=true reads=syntax.clause reads=lex.cue writes=turn.question writes=turn.entity summary="Derives the turn question kind from clauses, cues and entities"
-@op.interpret.mark_assimilated op.decl name=interpret.mark_assimilated phase=interpret pure=true reads=turn.meta writes=turn.meta summary="Marks the turn as assimilated so planning may start"
+@op.interpret.emit_claims op.decl name=interpret.emit_claims phase=interpret pure=true reads=lex.cue reads=turn.entity writes=turn.claim provides=read_turn summary="Emits turn.claim wires for self-disclosures (name, likes)"
+@op.interpret.emit_question op.decl name=interpret.emit_question phase=interpret pure=true reads=lex.cue writes=turn.question provides=read_turn arg.kind=atom arg.attr=atom summary="Emits a turn.question wire from a lexical intent"
+@op.interpret.resolve_clauses op.decl name=interpret.resolve_clauses phase=interpret pure=true reads=syntax.clause reads=lex.cue writes=turn.question writes=turn.entity provides=read_turn summary="Derives the turn question kind from clauses, cues and entities"
+@op.interpret.mark_assimilated op.decl name=interpret.mark_assimilated phase=interpret pure=true reads=turn.meta writes=turn.meta provides=mark_state summary="Marks the turn as assimilated so planning may start"
 # The generic intent layer: matches knowledge/rules/intent/patterns.sop against the bound cues,
 # the syntax shapes and the extracted features, and emits standardized turn.intent wires.
-@op.interpret.intent op.decl name=interpret.intent phase=interpret pure=true reads=syntax.clause reads=lex.cue reads=turn.question reads=turn.entity writes=turn.intent summary="Derives turn.intent wires generically from the intent pattern data"
-@op.memory.consolidate op.decl name=memory.consolidate phase=interpret pure=false reads=turn.claim writes=mem.fact writes=mem.said summary="Persists user name/likes claims into session memory"
+@op.interpret.intent op.decl name=interpret.intent phase=interpret pure=true reads=syntax.clause reads=lex.cue reads=turn.question reads=turn.entity writes=turn.intent provides=read_turn summary="Derives turn.intent wires generically from the intent pattern data"
+@op.memory.consolidate op.decl name=memory.consolidate phase=interpret pure=false reads=turn.claim writes=mem.fact writes=mem.said provides=remember summary="Persists user name/likes claims into session memory"
 
 # --- PLAN -------------------------------------------------------------------
-@op.plan.emit_step op.decl name=plan.emit_step phase=plan pure=true reads=plan.step writes=plan.step arg.cap=atom arg.order=atom arg.level=atom arg.status=atom arg.serves_intent=atom summary="Appends one plan.step for a capability (or a refinable subgoal: arg.level=subgoal arg.status=identified)"
-@op.plan.finalize_initial op.decl name=plan.finalize_initial phase=plan pure=true reads=plan.step reads=turn.question writes=plan.goal summary="Creates the plan.goal and its ordered step refs"
-@op.plan.mark_replan_done op.decl name=plan.mark_replan_done phase=replan pure=true reads=turn.meta writes=turn.meta summary="Closes the replan phase"
+@op.plan.emit_step op.decl name=plan.emit_step phase=plan pure=true reads=plan.step writes=plan.step provides=plan_step arg.cap=atom arg.order=atom arg.level=atom arg.status=atom arg.serves_intent=atom summary="Appends one plan.step for a capability (or a refinable subgoal: arg.level=subgoal arg.status=identified)"
+# `goal.synthesize` reads knowledge/rules/plan/goal-maps.sop and opens the goal + its skeleton
+# (plan.step wires carrying `requires` capability tags) for the request shapes the goal layer owns.
+@op.goal.synthesize op.decl name=goal.synthesize phase=plan pure=true reads=turn.intent reads=goal.map reads=plan.template writes=plan.goal writes=plan.step provides=plan_step summary="Synthesizes the plan.goal and its skeleton steps from the goal-maps data (many intent kinds fold onto few goal kinds)"
+@op.plan.finalize_initial op.decl name=plan.finalize_initial phase=plan pure=true reads=plan.step reads=turn.question writes=plan.goal provides=plan_step summary="Creates (or completes) the plan.goal and its ordered step refs"
+@op.plan.mark_replan_done op.decl name=plan.mark_replan_done phase=replan pure=true reads=turn.meta writes=turn.meta provides=mark_state summary="Closes the replan phase"
 # The constraint resolver: the ONE precedence implementation (default < global < session < task
 # < request; a task policy with beats_session=false sits below the session). It reads the
 # constraint.policy data + the global store + session prefs + the turn-scoped turn.intent payloads
 # and writes constraint.resolved wires on the circuit.
-@op.plan.resolve_constraints op.decl name=plan.resolve_constraints phase=plan pure=true reads=turn.intent reads=constraint.policy reads=constraint.resolved writes=constraint.resolved writes=plan.goal summary="Resolves default/global/task/session/request constraints into constraint.resolved wires"
+@op.plan.resolve_constraints op.decl name=plan.resolve_constraints phase=plan pure=true reads=turn.intent reads=constraint.policy reads=constraint.resolved writes=constraint.resolved writes=plan.goal provides=mark_state summary="Resolves default/global/task/session/request constraints into constraint.resolved wires"
 # HTN refinement: applies the refine.rule data to the shallowest non-executable step and emits its
-# children (subgoals or executable primitives) with a plan.refinement provenance wire.
-@op.plan.refine_next op.decl name=plan.refine_next phase=plan pure=true reads=plan.step reads=plan.goal reads=refine.rule writes=plan.step writes=plan.refinement writes=plan.goal summary="Refines one non-executable plan.step into sub-steps from the refine.rule data"
-@op.meta.replan op.decl name=meta.replan phase=replan pure=true reads=plan.step reads=plan.rewrite writes=plan.rewrite writes=plan.step writes=turn.meta arg.reason=atom arg.cap=atom summary="Records a plan.rewrite and queues the compensating capability"
+# children (subgoals or executable primitives) with a plan.refinement provenance wire. A step that
+# carries `requires` tags is expanded instead: the op whose `provides` satisfy them is searched in
+# the catalog (exact inclusion) and ITS NAME becomes the step's cap; no satisfying op = honest gap.
+@op.plan.refine_next op.decl name=plan.refine_next phase=plan pure=true reads=plan.step reads=plan.goal reads=refine.rule writes=plan.step writes=plan.refinement writes=plan.goal writes=plan.gap provides=plan_step summary="Refines one non-executable plan.step: by capability-tag search first, else by the refine.rule data"
+@op.meta.replan op.decl name=meta.replan phase=replan pure=true reads=plan.step reads=plan.rewrite writes=plan.rewrite writes=plan.step writes=turn.meta provides=plan_step arg.reason=atom arg.cap=atom summary="Records a plan.rewrite and queues the compensating capability"
 
 # `memory.confirm_last`: an epistemic follow-up ("are you sure?") confirms the previous turn's
 # grounded finding, or says honestly that there is no grounded claim on the table. Never a fact.
-@op.memory.confirm_last op.decl name=memory.confirm_last phase=solve pure=false reads=turn.intent reads=solve.finding writes=solve.finding summary="Confirms the previous turn's grounded finding for an epistemic follow-up intent"
+@op.memory.confirm_last op.decl name=memory.confirm_last phase=solve pure=false reads=turn.intent reads=solve.finding writes=solve.finding provides=confirm_claim summary="Confirms the previous turn's grounded finding for an epistemic follow-up intent"
 
 # --- SOLVE ------------------------------------------------------------------
-@op.memory.recall_context op.decl name=memory.recall_context phase=bind pure=false reads=mem.fact writes=turn.entity summary="Recalls long-term memory (name, likes) into the turn context"
-@op.memory.bridge op.decl name=memory.bridge phase=solve pure=false reads=mem.fact writes=solve.finding summary="Bridges a fresh topic to a remembered interest"
-@op.plan.execute_next_step op.decl name=plan.execute_next_step phase=solve pure=false reads=plan.step writes=plan.step writes=solve.finding summary="Dispatches the next pending plan.step capability onto the Blackboard"
-@op.solve.definition op.decl name=solve.definition phase=solve pure=false reads=turn.question reads=turn.entity writes=turn.entity writes=solve.finding summary="Answers a definition question from the salience-preferred definition families before dataset QA"
-@op.query.solve op.decl name=query.solve phase=solve pure=false reads=turn.question writes=solve.finding summary="Relational/attribute lookup over the knowledge graph"
-@op.utility.solve op.decl name=utility.solve phase=solve pure=false reads=turn.question reads=turn.entity writes=solve.finding summary="Utility layer: math, units, logic, social pragmatics, practical QA"
-@op.solve.deduce op.decl name=solve.deduce phase=solve pure=false reads=turn.question writes=solve.finding summary="Class-based deduction with honest class exceptions"
-@op.solve.abduce op.decl name=solve.abduce phase=solve pure=true reads=turn.question writes=solve.finding summary="Causal explanation by abduction over grounded facts"
-@op.solve.compare op.decl name=solve.compare phase=solve pure=true reads=turn.question writes=solve.finding summary="Shared traits, contrasts and scale comparisons"
-@op.solve.hypothetical op.decl name=solve.hypothetical phase=solve pure=true reads=turn.question writes=solve.finding writes=hypo.state summary="Counterfactual projection on a forked circuit"
-@op.solve.open_chat op.decl name=solve.open_chat phase=solve pure=true reads=solve.finding writes=solve.finding summary="Social/open-chat acknowledgement grounded in the turn"
-@op.solve.honest_unknown op.decl name=solve.honest_unknown phase=solve pure=true reads=turn.entity writes=solve.finding summary="Honest abstention for unknown or missing knowledge"
-@op.explore.serendipity op.decl name=explore.serendipity phase=solve pure=false reads=solve.finding writes=solve.finding summary="Pulls non-repeated adjacent facts to avoid a dry answer"
+@op.memory.recall_context op.decl name=memory.recall_context phase=bind pure=false reads=mem.fact writes=turn.entity provides=retrieve_fact summary="Recalls long-term memory (name, likes) into the turn context"
+@op.memory.bridge op.decl name=memory.bridge phase=solve pure=false reads=mem.fact writes=solve.finding provides=answer_question provides=acknowledge summary="Bridges a fresh topic to a remembered interest"
+@op.plan.execute_next_step op.decl name=plan.execute_next_step phase=solve pure=false reads=plan.step writes=plan.step writes=solve.finding provides=plan_step summary="Dispatches the next runnable plan.step capability onto the Blackboard"
+@op.solve.definition op.decl name=solve.definition phase=solve pure=false reads=turn.question reads=turn.entity writes=turn.entity writes=solve.finding provides=answer_question provides=retrieve_fact summary="Answers a definition question from the salience-preferred definition families before dataset QA"
+@op.query.solve op.decl name=query.solve phase=solve pure=false reads=turn.question writes=solve.finding provides=answer_question provides=retrieve_fact summary="Relational/attribute lookup over the knowledge graph"
+@op.utility.solve op.decl name=utility.solve phase=solve pure=false reads=turn.question reads=turn.entity writes=solve.finding provides=answer_question provides=compute provides=reason summary="Utility layer: math, units, logic, social pragmatics, practical QA"
+@op.solve.deduce op.decl name=solve.deduce phase=solve pure=false reads=turn.question writes=solve.finding provides=answer_question provides=reason summary="Class-based deduction with honest class exceptions"
+@op.solve.abduce op.decl name=solve.abduce phase=solve pure=true reads=turn.question writes=solve.finding provides=answer_question provides=reason summary="Causal explanation by abduction over grounded facts"
+@op.solve.compare op.decl name=solve.compare phase=solve pure=true reads=turn.question writes=solve.finding provides=answer_question provides=compare_entities summary="Shared traits, contrasts and scale comparisons"
+@op.solve.hypothetical op.decl name=solve.hypothetical phase=solve pure=true reads=turn.question writes=solve.finding writes=hypo.state provides=answer_question provides=reason summary="Counterfactual projection on a forked circuit"
+@op.solve.open_chat op.decl name=solve.open_chat phase=solve pure=true reads=solve.finding writes=solve.finding provides=acknowledge summary="Social/open-chat acknowledgement grounded in the turn"
+@op.solve.honest_unknown op.decl name=solve.honest_unknown phase=solve pure=true reads=turn.entity writes=solve.finding provides=abstain summary="Honest abstention for unknown or missing knowledge"
+@op.explore.serendipity op.decl name=explore.serendipity phase=solve pure=false reads=solve.finding writes=solve.finding provides=retrieve_fact summary="Pulls non-repeated adjacent facts to avoid a dry answer"
 
 # --- COMPOSE / REALIZE ------------------------------------------------------
-@op.transform.summarize op.decl name=transform.summarize phase=compose pure=true reads=solve.finding writes=solve.finding summary="Symbolic compression of the dialogue history"
-@op.transform.compose op.decl name=transform.compose phase=compose pure=true reads=solve.finding writes=solve.finding summary="Logical micro-composition across the facts on the circuit"
+@op.transform.summarize op.decl name=transform.summarize phase=compose pure=true reads=solve.finding writes=solve.finding provides=transform_text provides=summarize_text priority=60 summary="Symbolic compression of the dialogue history"
+@op.transform.compose op.decl name=transform.compose phase=compose pure=true reads=solve.finding writes=solve.finding provides=compose_narrative priority=40 summary="Logical micro-composition across the facts on the circuit"
 
 # --- REQUEST-TYPE TEXT TOOLS -------------------------------------------------
 # Extractive / rule-driven text tools (src/rewriters/text-tools.mjs). Every correction, register
 # pattern and extraction type they apply is DATA in knowledge/rules/plan/text-corrections.sop, and
 # every output is a `solve.finding` artifact whose kind is realized verbatim by chat.reply under
 # the `output_discipline=verbatim_artifact` constraint (knowledge/rules/plan/refinement.sop).
-@op.text.proofread op.decl name=text.proofread phase=solve pure=true reads=lex.cue reads=solve.finding writes=solve.finding summary="Proofreads the turn payload through the data rule pipeline (spell -> grammar -> style)"
-@op.text.spell_check op.decl name=text.spell_check phase=solve pure=true reads=lex.cue reads=solve.finding writes=solve.finding summary="Proofread stage 1: spacing, common typos and the pronoun i"
-@op.text.grammar_check op.decl name=text.grammar_check phase=solve pure=true reads=lex.cue reads=solve.finding writes=solve.finding summary="Proofread stage 2: article agreement and homophone/phrasal pairs"
-@op.text.lm_rank_edits op.decl name=text.lm_rank_edits phase=solve pure=true reads=lex.cue reads=solve.finding writes=solve.finding summary="Proofread stage 3: sentence capitalisation and final punctuation"
-@op.text.summarize op.decl name=text.summarize phase=solve pure=true reads=turn.intent reads=solve.finding writes=solve.finding summary="Extractive summary of the turn payload (salience-ranked, source order kept)"
-@op.text.rewrite op.decl name=text.rewrite phase=solve pure=true reads=turn.intent reads=solve.finding writes=solve.finding summary="Template-driven register rewrite of the turn payload"
-@op.text.outline op.decl name=text.outline phase=solve pure=true reads=turn.intent reads=solve.finding writes=solve.finding summary="Structures the turn payload into numbered or bulleted lines, layout preserved"
-@op.text.extract op.decl name=text.extract phase=solve pure=true reads=turn.intent reads=solve.finding writes=solve.finding summary="Keeps the payload sentences that carry evidence for the requested extraction type"
-@op.text.extract_items op.decl name=text.extract_items phase=solve pure=true reads=turn.intent reads=solve.finding writes=solve.finding summary="Alias of text.extract for the refinement rule that names it"
+@op.text.proofread op.decl name=text.proofread phase=solve pure=true reads=lex.cue reads=solve.finding writes=solve.finding provides=transform_text provides=proofread_text priority=70 summary="Proofreads the turn payload through the data rule pipeline (spell -> grammar -> style)"
+@op.text.spell_check op.decl name=text.spell_check phase=solve pure=true reads=lex.cue reads=solve.finding writes=solve.finding provides=transform_text provides=proofread_text priority=52 summary="Proofread stage 1: spacing, common typos and the pronoun i"
+@op.text.grammar_check op.decl name=text.grammar_check phase=solve pure=true reads=lex.cue reads=solve.finding writes=solve.finding provides=transform_text provides=proofread_text priority=54 summary="Proofread stage 2: article agreement and homophone/phrasal pairs"
+@op.text.lm_rank_edits op.decl name=text.lm_rank_edits phase=solve pure=true reads=lex.cue reads=solve.finding writes=solve.finding provides=transform_text provides=proofread_text priority=56 summary="Proofread stage 3: sentence capitalisation and final punctuation"
+@op.text.summarize op.decl name=text.summarize phase=solve pure=true reads=turn.intent reads=solve.finding writes=solve.finding provides=transform_text provides=summarize_text priority=70 summary="Extractive summary of the turn payload (salience-ranked, source order kept)"
+@op.text.rewrite op.decl name=text.rewrite phase=solve pure=true reads=turn.intent reads=solve.finding writes=solve.finding provides=transform_text provides=rewrite_text priority=70 summary="Template-driven register rewrite of the turn payload"
+@op.text.outline op.decl name=text.outline phase=solve pure=true reads=turn.intent reads=solve.finding writes=solve.finding provides=transform_text provides=outline_text priority=70 summary="Structures the turn payload into numbered or bulleted lines, layout preserved"
+@op.text.extract op.decl name=text.extract phase=solve pure=true reads=turn.intent reads=solve.finding writes=solve.finding provides=transform_text provides=extract_text priority=70 summary="Keeps the payload sentences that carry evidence for the requested extraction type"
+@op.text.extract_items op.decl name=text.extract_items phase=solve pure=true reads=turn.intent reads=solve.finding writes=solve.finding provides=transform_text provides=extract_text priority=60 summary="Alias of text.extract for the refinement rule that names it"
 # PHASE-A: the single reply op. Pure: it plans/realizes moves and writes wires only;
 # the host (src/index.mjs commitTurnToSession) owns all turn-level session writes.
-@op.chat.reply op.decl name=chat.reply phase=realize pure=true reads=solve.finding reads=discourse.move reads=lex.cue writes=discourse.move writes=chat.reply summary="The one common chat tool: plan discourse moves and realize the reply1 wire"
+@op.chat.reply op.decl name=chat.reply phase=realize pure=true reads=solve.finding reads=discourse.move reads=lex.cue writes=discourse.move writes=chat.reply provides=acknowledge priority=80 summary="The one common chat tool: plan discourse moves and realize the reply1 wire"
 # --- STRATEGY CAPABILITIES (reusable tools) ---------------------------------
 # A capability is a tool, not a strategy's private code: any strategy — or any decision-table
 # rule — may invoke it. Both publish `solve.finding` data wires only; the text is always realized
 # by chat.reply (discourse.pattern data + agent.pref preferences).
-@op.episodic.qud op.decl name=episodic.qud phase=solve pure=true reads=turn.question reads=turn.entity reads=plan.step writes=solve.finding summary="Resolves a Question-Under-Discussion follow-up (ordinal, anaphor, WSD repair) from the session state"
-@op.episodic.teach op.decl name=episodic.teach phase=solve pure=false reads=turn.question reads=turn.entity writes=solve.finding summary="Compiles the turn's episodic content (taught rules, stated facts, paragraph claims) into verified session state and findings"
-@op.horn.closure op.decl name=horn.closure phase=solve pure=true reads=solve.finding reads=turn.entity writes=solve.finding summary="Positive Horn closure over knowledge/rules/horn-regression/rules.sop; every derivation proof-checked and published as an entailed_link finding (args turnOnly/skipSaid narrow the set to the turn's entities and to what was not delivered yet)"
-@op.horn.goal_regression op.decl name=horn.goal_regression phase=plan pure=true reads=solve.finding reads=plan.goal writes=plan.step writes=plan.goal summary="Goal Regression over the communicative obligations the turn's findings imply: one plan.step per obligation (cap horn.<obligation>), plus the turn's plan.goal; publishes no text"
-@op.beam.refine op.decl name=beam.refine phase=solve pure=true reads=solve.finding reads=turn.entity writes=solve.finding summary="Refines the activated subgraph into one undelivered graph_neighbor insight and one memory_bridge back to a remembered interest (args subgraph/fanoutCap/neighbor/bridge); publishes no text"
-@op.solve.abstain op.decl name=solve.abstain phase=solve pure=false reads=solve.finding writes=solve.finding summary="Publishes the honest abstention of a resolved turn that has nothing verified to say, from the discourse.pattern data (move=honest_abstain)"
-# A request-type turn (proofread / summarize / rewrite / outline / extract) names its tool in the
-# intent payload (arg.cap in knowledge/rules/intent/patterns.sop). This op runs that tool, so every
-# strategy answers requests with the same artifact instead of only the decision table doing it.
-@op.intent.dispatch op.decl name=intent.dispatch phase=solve pure=true reads=turn.intent writes=solve.finding summary="Runs the request-type text tool each turn.intent names in its arg.cap payload and publishes the artifact it produces"
+@op.episodic.qud op.decl name=episodic.qud phase=solve pure=true reads=turn.question reads=turn.entity reads=plan.step writes=solve.finding provides=answer_question summary="Resolves a Question-Under-Discussion follow-up (ordinal, anaphor, WSD repair) from the session state"
+@op.episodic.teach op.decl name=episodic.teach phase=solve pure=false reads=turn.question reads=turn.entity writes=solve.finding provides=remember summary="Compiles the turn's episodic content (taught rules, stated facts, paragraph claims) into verified session state and findings"
+@op.horn.closure op.decl name=horn.closure phase=solve pure=true reads=solve.finding reads=turn.entity writes=solve.finding provides=answer_question provides=reason summary="Positive Horn closure over knowledge/rules/horn-regression/rules.sop; every derivation proof-checked and published as an entailed_link finding (args turnOnly/skipSaid narrow the set to the turn's entities and to what was not delivered yet)"
+@op.horn.goal_regression op.decl name=horn.goal_regression phase=plan pure=true reads=solve.finding reads=plan.goal writes=plan.step writes=plan.goal provides=plan_step summary="Goal Regression over the communicative obligations the turn's findings imply: one plan.step per obligation (cap horn.<obligation>), plus the turn's plan.goal; publishes no text"
+@op.beam.refine op.decl name=beam.refine phase=solve pure=true reads=solve.finding reads=turn.entity writes=solve.finding provides=answer_question provides=retrieve_fact summary="Refines the activated subgraph into one undelivered graph_neighbor insight and one memory_bridge back to a remembered interest (args subgraph/fanoutCap/neighbor/bridge); publishes no text"
+@op.solve.abstain op.decl name=solve.abstain phase=solve pure=false reads=solve.finding writes=solve.finding provides=abstain summary="Publishes the honest abstention of a resolved turn that has nothing verified to say, from the discourse.pattern data (move=honest_abstain)"
+# A request-type turn used to name its tool in the intent payload (arg.cap). The plan layer owns
+# that routing now; the op stays declared until the last call site is removed (phase C).
+@op.intent.dispatch op.decl name=intent.dispatch phase=solve pure=true reads=turn.intent writes=solve.finding provides=plan_step summary="Runs the request-type text tool a turn.intent names in its arg.cap payload and publishes the artifact it produces"
 
-# --- M7 CONVERSATIONAL COMPETENCE (answer what is understood) -------------------------------
-# Request intents name these caps in knowledge/rules/intent/patterns.sop and chat.reply dispatches
-# them through intent.dispatch, so every strategy answers creative requests, introspection,
-# comparison and topic switches identically. Each op publishes `solve.finding` data only; the
-# sentences come from knowledge/rules/discourse/patterns.sop.
-@op.text.compose op.decl name=text.compose phase=solve pure=true reads=turn.intent reads=lex.cue reads=solve.finding writes=solve.finding summary="Assembles a short grounded narrative for a creative request from the facts the circuit holds about the topic, or publishes the honest capability answer when the knowledge is too thin"
-@op.knowledge.introspect op.decl name=knowledge.introspect phase=solve pure=false reads=turn.intent writes=solve.finding summary="Enumerates the subject domains the knowledge catalog actually holds (its own domain scan) and publishes the answer"
-@op.compare.explain op.decl name=compare.explain phase=solve pure=true reads=turn.intent reads=turn.entity reads=solve.finding writes=solve.finding summary="Compares two known entities on the attributes both carry, or publishes the honest capability answer for a comparison the catalog cannot ground"
-@op.session.set_topic op.decl name=session.set_topic phase=solve pure=false reads=turn.intent reads=turn.entity writes=solve.finding summary="Applies an explicit topic switch to the session focus and acknowledges it, naming the nearest known topic when the requested one is unknown"
+# --- CONVERSATIONAL COMPETENCE (answer what is understood) -------------------
+# The intent data names these capabilities in the goal-maps/plan templates; the plan layer searches
+# them by tag, so every strategy answers creative requests, introspection, comparison and topic
+# switches identically. Each op publishes `solve.finding` data only; the sentences come from
+# knowledge/rules/discourse/patterns.sop.
+@op.text.compose op.decl name=text.compose phase=solve pure=true reads=turn.intent reads=lex.cue reads=solve.finding writes=solve.finding provides=compose_narrative priority=60 summary="Assembles a short grounded narrative for a creative request from the facts the circuit holds about the topic, or publishes the honest capability answer when the knowledge is too thin"
+@op.knowledge.introspect op.decl name=knowledge.introspect phase=solve pure=false reads=turn.intent writes=solve.finding provides=introspect_catalog priority=70 summary="Enumerates the subject domains the knowledge catalog actually holds (its own domain scan) and publishes the answer"
+@op.compare.explain op.decl name=compare.explain phase=solve pure=true reads=turn.intent reads=turn.entity reads=solve.finding writes=solve.finding provides=compare_entities priority=70 summary="Compares two known entities on the attributes both carry, or publishes the honest capability answer for a comparison the catalog cannot ground"
+@op.session.set_topic op.decl name=session.set_topic phase=solve pure=false reads=turn.intent reads=turn.entity writes=solve.finding provides=set_topic priority=70 summary="Applies an explicit topic switch to the session focus and acknowledges it, naming the nearest known topic when the requested one is unknown"

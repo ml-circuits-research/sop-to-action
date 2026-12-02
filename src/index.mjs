@@ -14,7 +14,18 @@ import { DiscourseRealizer } from './realize/realizer.mjs';
 import { updateQudFromReply } from './rewriters/episodic-qud.mjs';
 import { createRewriterRegistry } from './rewriters/index.mjs';
 import { loadIntentPatterns } from './rewriters/intent.mjs';
+import {
+  GOAL_MAPS_FILE,
+  OP_SCHEMA_FILE as PLAN_OP_SCHEMA_FILE,
+  PLAN_TEMPLATES_FILE,
+  INTENT_SCHEMA_FILE,
+  capabilityVocabulary,
+  intentKindVocabulary,
+  loadGoalData,
+  loadOpCapabilities,
+} from './rewriters/planner.mjs';
 import { commitTurnToSession, loadDiscourseConstraints } from './rewriters/transforms.mjs';
+import { bindCircuit } from './strategies/shared-grounding.mjs';
 import { BeamKernelStrategy } from './strategies/beam-kernel.mjs';
 import { DecisionTableEngine } from './strategies/decision-table.mjs';
 import { EnsembleStrategy } from './strategies/ensemble.mjs';
@@ -173,6 +184,104 @@ export function assertOpDeclarations(opts = {}) {
   return result;
 }
 
+/**
+ * Startup parity for the PLAN layer (docs/design/m8-plan-first.md): the capability data the goal
+ * layer searches must be total, so a missing tag or an unprovided requirement fails LOUD here
+ * instead of silently opening no goal or blocking a step for no declared reason.
+ *
+ *   b1  every op in the catalog declares at least one `provides` tag, and every tag is inside the
+ *       closed vocabulary of schemas/w.s2a.op.schema.sop (the vocabulary `requires` is drawn from);
+ *   b2  every capability tag a plan map or a skeleton template requires is provided by some op, OR
+ *       the template that asks for it declares `unsatisfiable=<reason>` — that declaration is the
+ *       honest-capability data the gap answer is built from;
+ *   b3  every intent kind the intent schema can emit has a `goal.map` row (`for_intent=`), and every
+ *       row names a template that exists and an intent kind the schema allows — one routing table,
+ *       no silently unplanned kind.
+ */
+export function checkPlanCapabilities({
+  opsFile = OPS_FILE,
+  mapsFile = GOAL_MAPS_FILE,
+  templatesFile = PLAN_TEMPLATES_FILE,
+  opSchemaFile = PLAN_OP_SCHEMA_FILE,
+  intentSchemaFile = INTENT_SCHEMA_FILE,
+  goalData = null,
+  capabilities = null,
+} = {}) {
+  const vocabulary = new Set(capabilities?.vocabulary
+    || capabilityVocabulary({ schemaFile: opSchemaFile }));
+  const ops = capabilities?.ops || loadOpCapabilities({ opsFile }).ops;
+  const data = goalData || loadGoalData({ mapsFile, templatesFile });
+  const intentKinds = intentKindVocabulary({ schemaFile: intentSchemaFile });
+  const problems = [];
+
+  const untagged = ops.filter((op) => !op.provides.length).map((op) => op.name).sort();
+  if (untagged.length) {
+    problems.push(`ops without any provides capability tag in knowledge/tools/ops.sop: ${untagged.join(', ')}`);
+  }
+  const outsideVocabulary = [...new Set(ops.flatMap((op) => op.provides))]
+    .filter((tag) => !vocabulary.has(tag)).sort();
+  if (outsideVocabulary.length) {
+    problems.push(`capability tags outside the closed vocabulary (schemas/w.s2a.op.schema.sop): ${outsideVocabulary.join(', ')}`);
+  }
+
+  const provided = new Set(ops.flatMap((op) => op.provides));
+  const templateByName = new Map(data.templates.map((t) => [t.name, t]));
+  const unprovided = [];
+  for (const template of data.templates) {
+    for (const step of template.steps) {
+      for (const tag of step.requires) {
+        if (provided.has(tag) || template.unsatisfiable) continue;
+        unprovided.push(`${template.name} requires ${tag} (no op provides it; declare unsatisfiable=<reason> on the template)`);
+      }
+    }
+  }
+  for (const map of data.maps) {
+    const template = map.template ? templateByName.get(map.template) : null;
+    if (map.template && !template && !map.unsupported) {
+      unprovided.push(`goal map ${map.name} names unknown plan template ${map.template}`);
+    }
+    for (const tag of map.requires) {
+      if (provided.has(tag) || template?.unsatisfiable) continue;
+      unprovided.push(`goal map ${map.name} requires ${tag} (no op provides it; declare unsatisfiable=<reason> on its template)`);
+    }
+  }
+  if (unprovided.length) problems.push(...unprovided.sort());
+
+  const mapped = new Set(data.maps.flatMap((map) => map.forIntent));
+  const unmapped = intentKinds.filter((kind) => !mapped.has(kind)).sort();
+  if (unmapped.length) {
+    problems.push(`intent kinds without a goal.map row in knowledge/rules/plan/goal-maps.sop: ${unmapped.join(', ')}`);
+  }
+  const unknownKinds = data.maps
+    .flatMap((map) => map.forIntent.filter((kind) => !intentKinds.includes(kind)).map((kind) => `${kind} (${map.name})`))
+    .sort();
+  if (unknownKinds.length) {
+    problems.push(`goal.map rows naming intent kinds the schema does not allow: ${unknownKinds.join(', ')}`);
+  }
+  const noOwner = data.maps.filter((map) => !map.unsupported
+    && (!map.template || !map.kind)).map((map) => map.name).sort();
+  if (noOwner.length) {
+    problems.push(`goal.map rows that neither open a goal (kind+template) nor declare unsupported=<reason>: ${noOwner.join(', ')}`);
+  }
+
+  return {
+    ok: problems.length === 0,
+    message: problems.length ? `plan capability parity check failed: ${problems.join('; ')}` : '',
+    ops: ops.map((op) => op.name).sort(),
+    vocabulary: [...vocabulary].sort(),
+    intentKinds: [...intentKinds].sort(),
+    unmapped,
+    untagged,
+    unprovided: unprovided.sort(),
+  };
+}
+
+export function assertPlanCapabilities(opts = {}) {
+  const result = checkPlanCapabilities(opts);
+  if (!result.ok) throw new Error(result.message);
+  return result;
+}
+
 function createStrategyEngine(strategy, { engineFor = null } = {}) {
   // The ensemble is a composition, not a sixth planner: it receives the host's engine factory so it
   // can run the members of knowledge/rules/ensemble/members.sop without a member list of its own.
@@ -235,6 +344,7 @@ export async function createSynthesizer({
   const realizer = new DiscourseRealizer([RULE_FILE('discourse/patterns.sop')]);
   const rewriters = createRewriterRegistry();
   assertOpDeclarations({ registry: rewriters, opsFile: OPS_FILE });
+  assertPlanCapabilities();
   // Intent detection data (knowledge/rules/intent/patterns.sop + its mined appendix), parsed once
   // per synthesizer. The discourse policy (base + mined appendix) is resolved the same way.
   const intentPatterns = loadIntentPatternsWithMined();
@@ -261,6 +371,49 @@ export async function createSynthesizer({
 
   const ownReader = !nluReader;
   let reader = nluReader || await createNluReader({ strategy: nluStrategy });
+
+  // How many capability expansions one turn may spend on the shared circuit. The goal's own
+  // `refine_budget` (default 8, schemas/w.s2a.blackboard.schema.sop) decrements per expansion and
+  // blocks the next step when it reaches 0, so this is only the loop's safety net.
+  const SHARED_EXPANSION_WAVES = 8;
+
+  /**
+   * The turn's PLAN, computed ONCE on the shared circuit before any strategy forks from it
+   * (docs/design/m8-plan-first.md, phase C): derive the intents, let the goal layer open the goal
+   * and emit its capability-tagged skeleton (knowledge/rules/plan/goal-maps.sop +
+   * templates.sop), then expand each skeleton step against the op catalog
+   * (`op.decl.provides`) until nothing refinable is left. Members never re-plan over it: they
+   * inherit the goal, the steps and the resolved op names, and `chat.reply` executes them through
+   * the one shared dispatch.
+   *
+   * Returns null when the goal layer stood down for the turn (its intent kind is owned by another
+   * layer, or the turn carries no request intent at all) — in that case the strategy plans the
+   * turn exactly as before.
+   */
+  const planTurnShared = async (circuit, ctx) => {
+    const wave = 0;
+    // Bind FIRST: the goal layer is keyed on the turn's intent kinds, and the intent wires are
+    // derived from the bound `lex.cue` wires. Binding here (not inside the strategy) is what makes
+    // the plan exist before any strategy forks from the shared circuit; `bindCircuit` latches on
+    // `turn.meta.bound`, so the strategy's own bind phase and the decision table's `g_bind` group
+    // then see the SAME circuit instead of binding it twice.
+    bindCircuit(circuit, ctx, wave);
+    await rewriters['interpret.intent']({ circuit, args: {}, ctx, wave });
+    const synthesized = await rewriters['goal.synthesize']({ circuit, args: {}, ctx, wave });
+    if (!synthesized?.synthesized) return null;
+    let expanded = 0;
+    for (let i = 0; i < SHARED_EXPANSION_WAVES; i += 1) {
+      const res = await rewriters['plan.refine_next']({ circuit, args: {}, ctx, wave });
+      // A gap is progress too: the step is now blocked and the next step may still expand.
+      if (!res?.refined && !res?.gap) break;
+      expanded += 1;
+    }
+    // A request turn's answer SHAPE is part of its plan (output_discipline=verbatim_artifact,
+    // preserve_layout, max_sentences — knowledge/rules/plan/refinement.sop keyed on the same intent
+    // kinds), so the constraint policy resolves here, once, with the plan it belongs to.
+    await rewriters['plan.resolve_constraints']({ circuit, args: {}, ctx, wave });
+    return { goal: synthesized.goal, steps: synthesized.steps, expanded };
+  };
 
   const createSession = ({ sessionSeed = seed, initialSession = null } = {}) => {
     const session = initialSession
@@ -336,11 +489,16 @@ export async function createSynthesizer({
 
       // Bounded working-set prefetch (docs/design/attention.md): with a semantic index the intent
       // layer runs before the strategy so the turn's working set can be loaded into the catalog
-      // FIRST. Without an index both calls are no-ops and the turn is byte-identical to before.
-      if (catalog.vsa) {
-        await rewriters['interpret.intent']({ circuit, args: {}, ctx: turnCtx, wave: 0 });
-      }
+      // FIRST.
       ensureWorkingSet(circuit, turnCtx);
+
+      // THE PLAN, ONCE (docs/design/m8-plan-first.md): a request initializes a goal, the goal emits
+      // a capability-tagged skeleton and the skeleton expands against the op catalog — all on the
+      // SHARED circuit, before any strategy forks from it. Strategies then consume the same plan
+      // instead of re-planning over it, and a strategy that never learned the goal layer (any of
+      // them) still answers a request, because the expansion wrote the op names onto the steps and
+      // `chat.reply` runs them through the same `intent.dispatch` it always used.
+      await planTurnShared(circuit, turnCtx);
 
       const runRes = await activeEngine.run(circuit, turnCtx);
 
@@ -407,6 +565,9 @@ export async function createSynthesizer({
         rewriters,
         discoursePolicy,
       };
+      // The same PLAN-FIRST step a live turn takes, on this comparison's isolated circuit: a
+      // comparison must isolate reasoning over the SAME plan, not whether the request was planned.
+      await planTurnShared(circuit, cmpCtx);
       const res = await eng.run(circuit, cmpCtx);
       if (res?.circuit) circuit = res.circuit;
       await rewriters['interpret.intent']({ circuit, args: {}, ctx: cmpCtx, wave: 0 });

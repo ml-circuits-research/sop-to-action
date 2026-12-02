@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRng } from '../src/core/rng.mjs';
 import { SchemaValidator } from '../src/core/schema-validator.mjs';
-import { attrFirst, parseSop } from '../src/core/sop.mjs';
+import { attrFirst, attrValues, parseSop } from '../src/core/sop.mjs';
 import { createNluReader } from '../src/nlu/reader.mjs';
 import {
   AVAILABLE_STRATEGIES,
@@ -155,6 +155,92 @@ test('a turn runs the members on the shared formalization, scores them, and retu
     );
     assert.equal(synth.validateCircuit(res.circuit).ok, true, JSON.stringify(synth.validateCircuit(res.circuit).violations));
     assert.match(res.reply, /\b2\b/, 'the strict number turn must still answer 2');
+  } finally {
+    await synth.close();
+  }
+});
+
+test('a blocked plan is judged on compliance: the enumeration beats the better-written dodge', () => {
+  const policies = loadPolicies();
+  const blockedPolicy = policies.find((policy) => policy.kind === 'blocked');
+  assert.ok(blockedPolicy, 'policy.sop must declare the blocked-plan criterion');
+  assert.deepEqual(blockedPolicy.whenPlan, ['blocked']);
+  assert.ok(
+    !activePolicies(policies, new Set(), 'ready').some((policy) => policy.kind === 'blocked'),
+    'a ready plan must not activate the blocked criterion',
+  );
+  const active = activePolicies(policies, new Set(), 'blocked');
+  assert.ok(active.some((policy) => policy.kind === 'blocked'));
+
+  // The plan.gap data a blocked translate turn publishes: the capability it could not serve and the
+  // alternatives the registry scan derived. The criterion reads ONLY this wire's data.
+  const planGaps = [{
+    requires: ['translate_text'],
+    capability: 'translate',
+    alternatives: ['transform', 'summarize', 'proofread'],
+    nearest: ['transform.summarize', 'text.proofread'],
+  }];
+  const candidates = [
+    {
+      strategy: 'dodge',
+      priority: 99,
+      text: 'Happy to help with this! What a lovely way to start the day. Tell me more about what you enjoy.',
+      metrics: { flu: 90, coh: 90, weird: false, repeat: false },
+    },
+    {
+      strategy: 'honest',
+      priority: 1,
+      text: "I don't have a tool for translate yet. What I can do nearby: summarize, proofread.",
+      metrics: { flu: 1, coh: 1, weird: false, repeat: false },
+    },
+  ];
+
+  const ranked = rankCandidates({ candidates, policies: active, tieRng: createRng(3), planGaps });
+  assert.equal(ranked.winner.strategy, 'honest');
+  assert.equal(ranked.winner.blockedOk, 1);
+  assert.equal(ranked.reason, 'blocked_plan', 'compliance, not naturalness, must separate the two');
+  assert.equal(ranked.ranking.find((c) => c.strategy === 'dodge').blockedOk, 0);
+
+  // A candidate that names the capability but enumerates nothing is still a dodge.
+  const silent = rankCandidates({
+    candidates: [candidates[0], { ...candidates[1], text: "I don't have a tool for translate yet.", metrics: { flu: 50, coh: 1, weird: false, repeat: false } }],
+    policies: active,
+    tieRng: createRng(3),
+    planGaps,
+  });
+  assert.equal(silent.winner.strategy, 'dodge', 'naming the gap without the enumeration does not comply');
+  assert.equal(silent.ranking.find((c) => c.strategy === 'honest').blockedOk, 0);
+
+  // Without the blocked criterion (a ready plan) the same candidates fall back to naturalness.
+  const unblocked = rankCandidates({
+    candidates,
+    policies: activePolicies(policies, new Set(), 'ready'),
+    tieRng: createRng(3),
+    planGaps,
+  });
+  assert.equal(unblocked.winner.strategy, 'dodge');
+});
+
+test('a blocked request turn plans once, forks the plan to every member, and discloses the gap', async () => {
+  const synth = await createSynthesizer({ strategy: 'ensemble', storage: 'memory', seed: 7 });
+  try {
+    const session = synth.createSession();
+    const res = await session.turn('translate this into French: good morning');
+    const meta = res.meta?.ensemble;
+    assert.equal(meta.plan.state, 'blocked');
+    assert.deepEqual(meta.plan.gaps, ['translate']);
+    assert.ok(meta.activePolicies.includes('blocked_plan_disclosure'), 'the criterion must activate');
+    // The plan is ONE plan: every member forked from the circuit that already carried the gap.
+    assert.ok(meta.members.every((member) => member.complies === 1), 'every candidate realizes the gap');
+    assert.equal(meta.members.find((member) => member.strategy === meta.pick.strategy).text, res.reply);
+    assert.match(res.reply, /translate/i);
+    assert.match(res.reply, /summar|proofread|transform/i, 'the enumeration must reach the reply');
+
+    // The gap wire the picker judged is on the winning circuit, with its enumeration persisted.
+    const gaps = res.circuit.activeByType('plan.gap');
+    assert.equal(gaps.length, 1);
+    assert.deepEqual(attrValues(gaps[0], 'alternatives').length > 0, true);
+    assert.equal(synth.validateCircuit(res.circuit).ok, true);
   } finally {
     await synth.close();
   }

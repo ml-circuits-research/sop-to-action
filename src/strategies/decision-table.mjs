@@ -105,7 +105,10 @@ export class DecisionTableEngine {
 
   /** Run recursive circuit rewriting loop over the Blackboard. */
   async run(circuit, ctx) {
-    const maxWaves = ctx.maxWaves ?? 14;
+    // 24 waves, not 14 (docs/design/m8-plan-first.md): a request turn spends waves on goal
+    // synthesis + one expansion per capability-tagged step before the question planner's waves.
+    // The budget is per-turn and the loop still exits on `plan_status=ready` or no matching group.
+    const maxWaves = ctx.maxWaves ?? 24;
     let waves = 0;
 
     while (waves < maxWaves) {

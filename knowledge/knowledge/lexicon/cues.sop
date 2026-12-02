@@ -23,7 +23,7 @@
 # content, so it is an information request like "tell me about X" — not chatter the fallback intent
 # would otherwise label smalltalk and answer with a clarifying question. It keeps its own value so a
 # personal-fact statement that merely contains the word ("My name is Eliza") stays add_knowledge.
-@s2a.w.enumerate core.word text="list the" text="name ten" text="name 10" text="name all" text=enumerate means=s2a.intent.enumerate core.source="s2a-local 1"
+@s2a.w.enumerate core.word text=name text=list text=enumerate text="list the" text="name ten" text="name 10" text="name all" means=s2a.intent.enumerate core.source="s2a-local 1"
 @s2a.w.greet core.word text=hi text=hello text=hey means=s2a.intent.greet core.source="s2a-local 1"
 
 # --- Final-answer discipline cues (user asks for a bare answer token) ---

@@ -36,12 +36,38 @@ import { opTransformCompose, opTransformSummarize } from '../rewriters/transform
 import { extractQueryKeywords, opUtilitySolve } from '../rewriters/utility-solvers.mjs';
 
 /**
+ * The BIND phase of a turn: syntax/cues -> `lex.cue` + `turn.entity`, plus the session's remembered
+ * context. It runs ONCE per turn on the shared circuit (the host calls it before planning — see
+ * src/index.mjs planTurnShared), and it is idempotent because every later caller — this module's
+ * `groundCircuit` or the decision table's `g_bind` group — has to see the SAME bound circuit rather
+ * than a second copy of its cues.
+ */
+export function bindCircuit(circuit, ctx, wave = 1) {
+  const meta = circuit.byType('turn.meta')[0];
+  if (meta && attrFirst(meta, 'bound') === 'true') return circuit;
+  opLexBind({ circuit, args: {}, ctx, wave });
+  opMemoryRecallContext({ circuit, args: {}, ctx, wave });
+  return circuit;
+}
+
+/**
+ * The goal the goal layer opened for this turn: a `plan.goal` carrying `kind`, emitted by
+ * `goal.synthesize` from knowledge/rules/plan/goal-maps.sop on the shared circuit before any
+ * strategy forked (src/index.mjs planTurnShared). When one exists the PLAN IS THE TURN'S — a
+ * strategy must neither emit a second goal nor rewrite this one's mode/status, because its verdict
+ * (`blocked` included) is what the answer is judged on. A strategy planning a turn the goal layer
+ * stood down on (a question, a social act) finds no such goal and plans it as it always did.
+ */
+export function synthesizedGoal(circuit) {
+  return circuit.byType('plan.goal').find((g) => attrFirst(g, 'kind')) || null;
+}
+
+/**
  * Uniform turn-level NLU grounding (zero regexes) shared by all symbolic strategies
  * so strategy comparisons isolate reasoning/planning/selection rather than parsing differences.
  */
 export function groundCircuit(circuit, ctx) {
-  opLexBind({ circuit, args: {}, ctx, wave: 1 });
-  opMemoryRecallContext({ circuit, args: {}, ctx, wave: 1 });
+  bindCircuit(circuit, ctx, 1);
   opInterpretEmitClaims({ circuit, args: {}, ctx, wave: 1 });
 
   const lexCues = circuit.byType('lex.cue');
@@ -61,10 +87,9 @@ export function groundCircuit(circuit, ctx) {
   // strategy needs the standardized turn.intent wires to gate retrieval (social/meta turns), to
   // resolve target scope (focus isolation) and to pick the acknowledgement/confirmation moves.
   opInterpretIntent({ circuit, ctx, wave: 2 });
-  // A request intent names the capability that answers it (`arg.cap`), so the dispatch belongs to
-  // grounding: every strategy then plans from the SAME published answer instead of one strategy
-  // discovering it late inside chat.reply and the others abstaining. Idempotent per tool, so the
-  // dispatch chat.reply also performs is a no-op.
+  // Run the tools the turn's PLAN names — and nothing else: the goal layer already expanded the
+  // capability-tagged skeleton into concrete op names (src/index.mjs planTurnShared), so this is the
+  // one dispatch every strategy shares. Idempotent per tool, so a later `chat.reply` is a no-op.
   opIntentDispatch({ circuit, ctx, wave: 2 });
   // Working-set prefetch (docs/design/attention.md): with a VSA index attached, the turn's bounded
   // semantic working set is loaded into the catalog HERE — after the intent targets exist and

@@ -6,6 +6,11 @@
 #
 # The criteria, in the order the picker applies them (compliance outranks naturalness, so a turn
 # that constrains the shape of the answer cannot be outvoted by a prettier padded reply):
+#   0. kind=blocked   the turn's PLAN is blocked (the plan layer found no op providing a step's
+#                     capability): prefer the candidate that DISCLOSES it — names the missing
+#                     capability and realizes the enumeration of what the catalog covers instead,
+#                     from the `plan.gap` wire's own `alternatives`. Compliance, not naturalness:
+#                     the best-written dodge must never win a blocked turn.
 #   1. kind=strict    a "final answer" turn (a bound `final_answer` cue): prefer the candidate that
 #                     actually complies with the constraint — one short sentence, bare token first
 #   2. kind=short     an "answer short" turn (a bound `pref_brevity` cue): prefer the compliant and
@@ -27,6 +32,13 @@
 #                  free, every further one subtracts `penalty.sentence`, so two candidates of equal
 #                  measured naturalness resolve towards the crisper reply
 @ep.scoring ensemble.policy name=naturalness kind=scoring reason=quality param.weight.fluency=0.45 param.weight.coherence=0.35 param.penalty.weird=2.5 param.penalty.repeat=1.5 param.free_sentences=2 param.penalty.sentence=0.9
+
+# --- 0. blocked plan disclosure ---------------------------------------------
+# Active when the shared plan is blocked (a `plan.goal` with status=blocked and/or a `plan.gap`
+# wire). A candidate COMPLIES when it says the missing capability AND at least param.min_items of
+# the gap's `alternatives` (exact words, from the registry scan) — the honest answer the plan
+# already realized. Compliant candidates get param.reward, the rest param.penalty.
+@ep.blocked ensemble.policy name=blocked_plan_disclosure kind=blocked when.plan=blocked reason=blocked_plan param.reward=8 param.penalty=8 param.min_items=1
 
 # --- 1. final-answer discipline ---------------------------------------------
 # Active when the turn bound the `final_answer` cue ("Answer with a single word: yes or no",

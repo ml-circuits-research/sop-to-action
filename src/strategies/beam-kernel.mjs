@@ -13,6 +13,7 @@ import {
   activateTwoStageSubgraph,
   groundCircuit,
   solvePrimaryFindings,
+  synthesizedGoal,
 } from './shared-grounding.mjs';
 
 const BEAM_FILE = fileURLToPath(new URL('../../knowledge/rules/beam-kernel/refinements.sop', import.meta.url));
@@ -117,11 +118,18 @@ export class BeamKernelStrategy {
     const subgraph = activateTwoStageSubgraph(base, catalog, session, { fanoutCap: this.fanoutCap });
     const qKind = solvePrimaryFindings(base, ctx);
 
+    // The goal layer planned this turn on the shared circuit (src/index.mjs planTurnShared); its
+    // goal is the turn's plan, so the kernel neither emits an abstract goal of its own nor writes a
+    // `ready` one over it — that would hand the ensemble a second, contradictory verdict.
+    const sharedPlan = synthesizedGoal(base);
+
     // Emit the abstract goal wire to enforce the Lowering Completeness Guard.
-    base.addWire(base.makeWire('goal_main', 'plan.goal', { mode: qKind, status: 'solving' }, { mode: 'atom', status: 'atom' }), {
-      viaOp: 'beam.emit_goal',
-      wave: 4,
-    });
+    if (!sharedPlan) {
+      base.addWire(base.makeWire('goal_main', 'plan.goal', { mode: qKind, status: 'solving' }, { mode: 'atom', status: 'atom' }), {
+        viaOp: 'beam.emit_goal',
+        wave: 4,
+      });
+    }
 
     // The refinement capability publishes the insight data the branches can use (data only).
     const refine = ctx.rewriters['beam.refine']({
@@ -156,10 +164,13 @@ export class BeamKernelStrategy {
       // A branch is only lowered when a move actually carries material this turn: a plan left with
       // nothing but a closing question would answer the user with small talk.
       if (!moveWires.some((w) => attrValues(w, 'finding').length)) continue;
-      const readyGoal = base.makeWire('pg1', 'plan.goal', { mode: qKind, status: 'ready' }, { mode: 'atom', status: 'atom' });
+      const overlay = [...moveWires];
+      if (!sharedPlan) {
+        overlay.push(base.makeWire('pg1', 'plan.goal', { mode: qKind, status: 'ready' }, { mode: 'atom', status: 'atom' }));
+      }
 
       const candCircuit = base.withOverlay(
-        [...moveWires, readyGoal],
+        overlay,
         ['goal_main'],
         { wave: 5, phase: 'beam_lower', rule: rule.name, style: rule.style, skippedHubs: subgraph.skippedHubs },
         { viaOp: 'beam.lower', wave: 5 },
@@ -192,7 +203,11 @@ export class BeamKernelStrategy {
     //   forbid_repeat    no move re-delivers a fact the session already said
     //   concise_direct   the branch stays within its declared sentence budget
     const verified = candidates.filter((cand) => {
-      if (cand.circuit.activeByType('plan.goal').some((g) => attrFirst(g, 'status') !== 'ready')) return false;
+      // require_lowering: on a turn the kernel planned itself, the abstract goal must have been
+      // lowered into `ready`. On a turn the goal layer planned, the shared goal IS the lowering and
+      // its own verdict (a blocked plan included) is the ensemble's to judge, not to overwrite.
+      if (!sharedPlan
+        && cand.circuit.activeByType('plan.goal').some((g) => attrFirst(g, 'status') !== 'ready')) return false;
       const roles = new Set(cand.moveWires.map((w) => roleForMove(attrFirst(w, 'move'))));
       if (unknowns.length && !roles.has('unknown')) return false;
       if (missing.length && !roles.has('missing')) return false;

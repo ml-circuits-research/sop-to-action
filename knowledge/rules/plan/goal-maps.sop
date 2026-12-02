@@ -1,0 +1,54 @@
+# Goal synthesis as DATA (schema: schemas/w.s2a.blackboard.schema.sop, type goal.map).
+#
+# ONE row per turn.intent kind the intent layer can emit (schemas/w.s2a.intent.schema.sop). The row
+# says what the goal layer does with that kind, and the file is the ONLY place an intent kind is
+# turned into a plan:
+#
+#   a mapped row      opens a plan.goal (kind/artifact) and emits the skeleton template's steps,
+#                     adding the row's own `requires` tags to every step. The step's tags are then
+#                     matched against op.decl.provides — no op name is written here.
+#   unsupported=<why> the goal layer stands down: <why> owns the turn instead (the decision table's
+#                     rules, the discourse constraints). Loud, never a silent fallthrough.
+#
+# EVERY kind is listed: a kind added to the intent schema without a row here fails the startup
+# parity check (src/index.mjs assertPlanCapabilities) instead of quietly losing its route.
+#
+# The many-to-few shape the owner asked for: proofread|summarize|rewrite|outline|extract all open
+# the ONE `transform_text` goal with the ONE `transform_text_task` skeleton; what distinguishes them
+# is the capability they require (proofread_text, ...) plus the constraint.policy data keyed on the
+# same intent kind (output_discipline=verbatim_artifact, preserve_layout, max_sentences, ...).
+
+# --- text work on the user's payload ----------------------------------------
+@gm.proofread goal.map name=goal_proofread for_intent=proofread kind=transform_text artifact=verbatim_artifact template=transform_text_task requires=proofread_text label=proofread priority=90
+@gm.summarize goal.map name=goal_summarize for_intent=summarize kind=transform_text artifact=verbatim_artifact template=transform_text_task requires=summarize_text label=summarize priority=90
+@gm.rewrite goal.map name=goal_rewrite for_intent=rewrite kind=transform_text artifact=verbatim_artifact template=transform_text_task requires=rewrite_text label=rewrite priority=90
+@gm.outline goal.map name=goal_outline for_intent=outline kind=transform_text artifact=verbatim_artifact template=transform_text_task requires=outline_text label=outline priority=90
+@gm.extract goal.map name=goal_extract for_intent=extract kind=transform_text artifact=verbatim_artifact template=transform_text_task requires=extract_text label=extract priority=90
+
+# Translation: a request shape the catalog has no capability for. The template declares it
+# unsatisfiable (knowledge/rules/plan/templates.sop); the turn still runs and reports the gap.
+@gm.translate goal.map name=goal_translate for_intent=translate kind=translate_text artifact=verbatim_artifact template=translate_task requires=translate_text label=translate priority=88
+
+# --- the other things the goal layer answers itself -------------------------
+@gm.compose goal.map name=goal_compose for_intent=creative kind=compose_narrative artifact=narrative template=compose_task label="write a story" priority=88
+@gm.introspect goal.map name=goal_introspect for_intent=introspect kind=introspect_catalog artifact=answer template=introspect_task label="enumerate my topics" priority=88
+@gm.compare goal.map name=goal_compare for_intent=compare kind=compare_entities artifact=answer template=compare_task label="compare two topics" priority=88
+@gm.switch goal.map name=goal_switch for_intent=switch_topic kind=set_topic artifact=acknowledgement template=switch_task label="switch the topic" priority=86
+
+# --- kinds another layer owns (explicitly, so the parity check can be total) --
+@gm.ask goal.map name=goal_ask_question for_intent=ask_question unsupported="the decision table plans fact questions (query.solve, solve.definition, utility.solve, ...)"
+@gm.instruct goal.map name=goal_instruct for_intent=instruct unsupported="the discourse constraints answer instructions (answer discipline, honest decline for unsupported ones)"
+@gm.state_pref goal.map name=goal_state_pref for_intent=state_pref unsupported="a stated preference is committed to the session by the host (applyStatePrefIntents), not planned"
+@gm.state_rule goal.map name=goal_state_rule for_intent=state_rule unsupported="a taught rule is committed to the session by the host, not planned"
+@gm.add_knowledge goal.map name=goal_add_knowledge for_intent=add_knowledge unsupported="knowledge adds are recorded by memory.consolidate and the episodic teaching path"
+@gm.correct goal.map name=goal_correct for_intent=correct unsupported="a correction repairs the session referents before planning (the decision table sees the repaired turn)"
+@gm.greet goal.map name=goal_greet for_intent=greet unsupported="social acts are answered by discourse.constraint moves (greet)"
+@gm.smalltalk goal.map name=goal_smalltalk for_intent=smalltalk unsupported="social acts are answered by discourse.constraint moves (acknowledge/clarify)"
+@gm.praise goal.map name=goal_praise for_intent=praise unsupported="social acts are answered by discourse.constraint moves (warm acknowledgement)"
+@gm.thanks goal.map name=goal_thanks for_intent=thanks unsupported="social acts are answered by discourse.constraint moves (warm acknowledgement)"
+@gm.critique goal.map name=goal_critique for_intent=critique unsupported="social acts are answered by discourse.constraint moves (honest acknowledgement)"
+@gm.self_report goal.map name=goal_self_report for_intent=self_report unsupported="a self-report is answered by the discourse.pattern data (self_feeling_honest)"
+@gm.superlative goal.map name=goal_superlative for_intent=superlative unsupported="ranking requests are answered by the discourse.pattern data (superlative_honest)"
+@gm.epistemic goal.map name=goal_epistemic_check for_intent=epistemic_check unsupported="an epistemic follow-up re-uses the previous grounded finding (memory.confirm_last) via the decision table"
+@gm.command goal.map name=goal_command for_intent=command unsupported="session commands are answered by discourse.constraint moves (decline_command)"
+@gm.compose_kind goal.map name=goal_compose_conversation for_intent=compose unsupported="a conversation summary is a question kind the decision table plans (transform.summarize)"

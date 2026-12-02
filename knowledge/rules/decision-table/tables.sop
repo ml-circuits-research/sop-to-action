@@ -27,40 +27,32 @@
 @r.int.clauses dt.rule group=g_interpret name=interpret_clauses priority=80 not.lex_intent=summarize not.lex_intent=compose not.lex_intent=what_if op=interpret.resolve_clauses
 
 # ==============================================================================
-# PHASE 2: PLAN (explicit plan.goal + plan.step generation)
+# PHASE 2: PLAN (explicit plan.goal + plan.step generation for the question planner)
 # ==============================================================================
+# A REQUEST never reaches this phase: the host computes the turn's plan ONCE, on the shared circuit,
+# before any strategy runs (src/index.mjs planTurnShared) — `goal.synthesize` opens the goal from
+# knowledge/rules/plan/goal-maps.sop and `plan.refine_next` expands its capability-tagged skeleton
+# against the op catalog. There is therefore no goal-synthesis rule here and no request rule below:
+# the goal map is the ONLY place an intent kind becomes a plan, and a tool name never appears in
+# this table. `f.has_plan=false` is what is left of that decision: a turn the goal layer opened has
+# a goal, so these rules simply do not see it, and a turn it stands down on (a question, a social
+# act) is planned here exactly as before.
 @g.plan dt.group name=g_plan phase=plan policy=all_matches priority=90 f.assimilated=true f.has_plan=false post_op=plan.finalize_initial post_op=plan.resolve_constraints
 
 # Memory capture whenever the user shares personal info, likes, or claims
 @r.plan.remember dt.rule group=g_plan name=plan_remember_user priority=95 f.has_user_claim=true op=plan.emit_step arg.cap=memory.consolidate arg.order=1
-
-# ==============================================================================
-# REQUEST-TYPE TOOLS (proofread / summarize / rewrite / outline / extract)
-# A request turn hands the system a payload to transform; the answer is an ARTIFACT realized
-# verbatim, not a conversational answer. The ops are extractive/rule-driven only
-# (src/rewriters/text-tools.mjs + knowledge/rules/plan/text-corrections.sop) — nothing is
-# generated. `chat.reply` then reads the `output_discipline`/`preserve_layout` constraints that
-# the `plan.resolve_constraints` post-op resolved for these request intents.
-# ==============================================================================
-@r.plan.proofread dt.rule group=g_plan name=plan_text_proofread priority=97 f.intent=proofread op=plan.emit_step arg.cap=text.proofread arg.order=1
-@r.plan.summarize_request dt.rule group=g_plan name=plan_text_summarize priority=97 f.intent=summarize op=plan.emit_step arg.cap=text.summarize arg.order=1
-@r.plan.rewrite dt.rule group=g_plan name=plan_text_rewrite priority=97 f.intent=rewrite op=plan.emit_step arg.cap=text.rewrite arg.order=1
-@r.plan.outline dt.rule group=g_plan name=plan_text_outline priority=97 f.intent=outline op=plan.emit_step arg.cap=text.outline arg.order=1
-@r.plan.extract dt.rule group=g_plan name=plan_text_extract priority=97 f.intent=extract op=plan.emit_step arg.cap=text.extract arg.order=1
 
 # Epistemic follow-up ("really?", "are you sure?") -> confirm the previous grounded finding BEFORE
 # any retrieval runs, so the turn never turns into a fresh (and unrelated) fact.
 @r.plan.confirm_last dt.rule group=g_plan name=plan_confirm_last priority=96 f.intent=epistemic_check op=plan.emit_step arg.cap=memory.confirm_last arg.order=1
 
 # Utility, Logic, Syllogism & Practical solver (priority=94 so exact logic/math/puzzles run before generic lookup)
-# The request-type tools own their turn: a payload request is not a knowledge question, so the
-# exact-utility branch stands down when the turn carries a request intent.
-@r.plan.utility dt.rule group=g_plan name=plan_utility_solve priority=94 f.q_kind=* not.intent=proofread not.intent=summarize not.intent=rewrite not.intent=outline not.intent=extract op=plan.emit_step arg.cap=utility.solve arg.order=1
+# A payload request is not a knowledge question, but it never arrives here either: the goal layer
+# already opened a goal for it, so `f.has_plan=false` keeps this rule out of that turn.
+@r.plan.utility dt.rule group=g_plan name=plan_utility_solve priority=94 f.q_kind=* op=plan.emit_step arg.cap=utility.solve arg.order=1
 
 # Symbolic compression (summarize conversation/context)
-# `not.intent=summarize`: "summarize this <paragraph>" is a payload request (text.summarize), not a
-# summary of the conversation (transform.summarize).
-@r.plan.summarize dt.rule group=g_plan name=plan_summarize priority=92 f.q_kind=summarize not.intent=summarize op=plan.emit_step arg.cap=transform.summarize arg.order=2
+@r.plan.summarize dt.rule group=g_plan name=plan_summarize priority=92 f.q_kind=summarize op=plan.emit_step arg.cap=transform.summarize arg.order=2
 
 # Symbolic expansion / logical micro-composition
 @r.plan.compose dt.rule group=g_plan name=plan_compose priority=92 f.q_kind=compose op=plan.emit_step arg.cap=transform.compose arg.order=2
@@ -90,6 +82,18 @@
 @r.plan.open dt.rule group=g_plan name=plan_open_serendipity priority=60 f.q_kind=none f.q_kind=open_remark f.q_kind=greet f.clause_form=* op=plan.emit_step arg.cap=explore.serendipity arg.order=2 op=plan.emit_step arg.cap=solve.open_chat arg.order=3
 
 # ==============================================================================
+# PHASE 2c: REFINE (capability-tagged skeleton step -> the op that provides it)
+# ==============================================================================
+# The P1 engine goes live here: `plan.refine_next` expands ONE refinable step per wave. A step that
+# carries `requires` tags is expanded by SEARCH over the op catalog (`op.decl.provides`) — exact
+# inclusion, highest op priority first — and the winning op's name is written onto the step, which
+# g_solve then executes like any queued step. A step with no satisfying op is blocked with a
+# `plan.gap` wire (the honest capability answer), and a step without tags is refined by the
+# `refine.rule` data exactly as before. `min.refinable_steps=1` ends the loop by itself.
+@g.refine dt.group name=g_refine phase=plan policy=first_match priority=85 f.assimilated=true f.plan_status=solving min.refinable_steps=1
+@r.refine.next dt.rule group=g_refine name=refine_next_step priority=85 min.refinable_steps=1 op=plan.refine_next
+
+# ==============================================================================
 # PHASE 3: SOLVE (dispatch pending plan.step capabilities onto the Blackboard)
 # ==============================================================================
 @g.solve dt.group name=g_solve phase=solve policy=first_match priority=80 min.pending_steps=1
@@ -100,20 +104,26 @@
 # ==============================================================================
 @g.replan dt.group name=g_replan phase=replan policy=first_match priority=70 f.assimilated=true max.pending_steps=0 f.replan_done=false
 
+# A BLOCKED plan is answered by its own gap finding (see g_compose below), so the pivots stand down
+# for it: `not.plan_status=blocked` on every rule that adds a step. Without that guard the honest
+# gap was answered next to a serendipity pivot, and the greeting that pivot realizes led the reply
+# ("Hey! Good to have you here — … I don't have a tool for translate yet — …"). The gap is the
+# answer; nothing is pivoted on top of a capability the system already declared it lacks.
+
 # Replan 1: Unknown/invented entity -> switch strictly to honest_unknown + safe context anchor
-@r.replan.unknown dt.rule group=g_replan name=replan_unknown_entity priority=96 f.has_unknown_entity=true f.query_empty=true op=meta.replan arg.reason=unknown_entity arg.cap=solve.honest_unknown
+@r.replan.unknown dt.rule group=g_replan name=replan_unknown_entity priority=96 f.has_unknown_entity=true f.query_empty=true not.plan_status=blocked op=meta.replan arg.reason=unknown_entity arg.cap=solve.honest_unknown
 
 # Replan 2: Known entity but missing specific asked attribute -> partial abstention + serendipitous pivot
-@r.replan.partial dt.rule group=g_replan name=replan_partial_missing priority=92 f.entity_known=true f.query_empty=true not.q_kind=none not.has_serendipity=true op=meta.replan arg.reason=missing_attribute_pivot arg.cap=explore.serendipity
+@r.replan.partial dt.rule group=g_replan name=replan_partial_missing priority=92 f.entity_known=true f.query_empty=true not.q_kind=none not.plan_status=blocked not.has_serendipity=true op=meta.replan arg.reason=missing_attribute_pivot arg.cap=explore.serendipity
 
 # Replan 3: Class exception discovered (cannot=fly vs bird) -> upgrade plan to contrast + compensatory trait
-@r.replan.exception dt.rule group=g_replan name=replan_class_exception priority=90 f.found_exception=true not.has_serendipity=true op=meta.replan arg.reason=exception_discovered arg.cap=explore.serendipity
+@r.replan.exception dt.rule group=g_replan name=replan_class_exception priority=90 f.found_exception=true not.plan_status=blocked not.has_serendipity=true op=meta.replan arg.reason=exception_discovered arg.cap=explore.serendipity
 
 # Replan 4: Anti-boredom enrichment — known entity but too brief (< 2 findings) or memory bridge available
-@r.replan.enrich dt.rule group=g_replan name=replan_anti_boredom priority=75 f.entity_known=true max.finding_count=1 not.q_kind=summarize not.q_kind=compose not.has_serendipity=true op=meta.replan arg.reason=enrich_dry_answer arg.cap=explore.serendipity
+@r.replan.enrich dt.rule group=g_replan name=replan_anti_boredom priority=75 f.entity_known=true max.finding_count=1 not.q_kind=summarize not.q_kind=compose not.plan_status=blocked not.has_serendipity=true op=meta.replan arg.reason=enrich_dry_answer arg.cap=explore.serendipity
 
 # Replan 5: Check cross-domain bridge with long-term memory (e.g. ice -> comets for astronomy fan)
-@r.replan.memory_bridge dt.rule group=g_replan name=replan_memory_bridge priority=70 f.has_memory_likes=true not.checked_memory_bridge=true not.q_kind=summarize not.q_kind=compose op=meta.replan arg.reason=memory_serendipity_bridge arg.cap=memory.bridge
+@r.replan.memory_bridge dt.rule group=g_replan name=replan_memory_bridge priority=70 f.has_memory_likes=true not.checked_memory_bridge=true not.q_kind=summarize not.q_kind=compose not.plan_status=blocked op=meta.replan arg.reason=memory_serendipity_bridge arg.cap=memory.bridge
 
 # Replan done fallback
 @r.replan.done dt.rule group=g_replan name=replan_mark_done priority=10 f.replan_done=false op=plan.mark_replan_done
@@ -121,5 +131,9 @@
 # ==============================================================================
 # PHASE 5: COMPOSE & REALIZE (discourse planning & surface realization)
 # ==============================================================================
-@g.compose dt.group name=g_compose phase=compose policy=first_match priority=60 f.replan_done=true f.plan_status=solving
-@r.compose.build dt.rule group=g_compose name=compose_discourse_circuit priority=60 f.plan_status=solving op=chat.reply
+# A blocked plan is still answered: the honest-gap finding a blocked step published IS the reply
+# material, so `chat.reply` runs for it too (and never a serendipity fallback in its place).
+# `not.has_reply` keeps that one-shot: a blocked goal never turns `ready`, so without the guard the
+# group re-matches until maxWaves (19 identical compose waves on the translate turn).
+@g.compose dt.group name=g_compose phase=compose policy=first_match priority=60 f.replan_done=true f.plan_status=solving f.plan_status=blocked not.has_reply=true
+@r.compose.build dt.rule group=g_compose name=compose_discourse_circuit priority=60 f.plan_status=solving f.plan_status=blocked not.has_reply=true op=chat.reply

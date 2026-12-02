@@ -26,6 +26,9 @@ const KINDS = [
   'praise', 'thanks', 'critique', 'epistemic_check', 'command',
   // request kinds: the turn hands the system a payload and the answer is an artifact
   'proofread', 'summarize', 'rewrite', 'outline', 'extract',
+  // the request shape the op catalog has no capability for (docs/design/m8-plan-first.md): its
+  // pattern exists, its goal map exists, and what answers it is the derived `plan.gap`
+  'translate',
   // conversational request kinds: answer what is understood (creative, introspection, ranking,
   // comparison, an explicit topic switch)
   'creative', 'introspect', 'superlative', 'compare', 'switch_topic',

@@ -70,3 +70,18 @@ instead of a Roman-emperor narrative. The eval case story-request turn 3 codifie
 current behavior (expected token "Roman"). The proper fix is M8's goal layer resolving
 the requested TOPIC ("Roman emperors" as a concept, head-resolved) before expansion —
 not another cue.
+
+## Owner live session #2 (ensemble + sqlite, 2026-12-02 night) — open-domain request gaps
+
+| input | got | class | plan |
+| --- | --- | --- | --- |
+| `make me a story about the role of sun in ancient history` | "I can't write stories yet" despite rich Sun content | topic-resolution (multi-word) | M8 goal.topic + stage metrics |
+| `do logaritm in base 2 from 16` | menu dodge ("stay with base...") | solver coverage: log_n | math solver op + data pattern |
+| `make the average of numbers between 2 an 18` | unrelated statistics fact, no computation | solver coverage: range-average | math solver op + data pattern |
+| `hello! i am Jhon. Who are you?` then `tell me my name?` | name never captured; "my name" -> menu dodge | session memory capture must be intent-independent | assimilator hook on "I am X" |
+| `what di you knkw about Ticino?` | global domain enumeration instead of Ticino facts (Ticino IS in k.geo/europe) | intent confusion: specific-entity ask beats global introspect | data precedence rule |
+| `make me some tea` | composed but clauses repeat the same fact twice | assembly style: dedupe clauses, narrative connectors | compose clause policy |
+
+Observations: domain enumeration count is unstable across sessions (13 vs 14 vs 21) — investigate
+storage-dependent catalog scan. Menu dodge STILL leaks on unresolved ask_prop (needs the same
+never-answer-a-direct-question-with-a-menu rule as M7 item 3, generalized to asks).
