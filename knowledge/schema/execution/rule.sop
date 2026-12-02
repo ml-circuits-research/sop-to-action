@@ -2,6 +2,7 @@
 @graph.rule.stage core.slot of=graph.rule key=stage kind=integer min=0
 @graph.rule.when core.slot of=graph.rule key=when kind=string required=true many=true
 @graph.rule.unless core.slot of=graph.rule key=unless kind=string many=true
+@graph.rule.collect core.slot of=graph.rule key=collect kind=string many=true
 @graph.rule.emit core.slot of=graph.rule key=emit kind=string many=true
 @graph.rule.update core.slot of=graph.rule key=update kind=string many=true
 @graph.rule.consume core.slot of=graph.rule key=consume kind=var many=true

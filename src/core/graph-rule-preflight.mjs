@@ -17,10 +17,10 @@ export function preflightGraphRules(rules, stage, { schemaValidator, world } = {
   const writes = new Set([...stage.outputTypes, ...stage.internalTypes]);
   const observable = new Set([...stage.inputTypes, ...writes]);
   for (const rule of rules) {
-    for (const position of ['when', 'unless', 'emit', 'update']) {
-      const reading = position === 'when' || position === 'unless';
+    for (const position of ['when', 'unless', 'collect', 'emit', 'update']) {
+      const reading = ['when', 'unless', 'collect'].includes(position);
       const admitted = reading ? observable : writes;
-      for (const [index, { type, fields }] of rule[position].entries()) {
+      for (const [index, { type, fields }] of (rule[position] ?? []).entries()) {
         const where = `${position}[${index + 1}]`;
         const fail = (location, contract) => {
           const source = world && !world.startsWith('overlay:') ? ` (world ${world})` : '';

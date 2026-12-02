@@ -33,6 +33,15 @@ function selector(text, output = false) {
   return { type: wire.type, fields };
 }
 
+function collection(text) {
+  const { type, fields } = selector(text);
+  const targets = fields.filter(({ slot }) => slot === 'as');
+  if (targets.length !== 1 || targets[0].operator !== 'equal' || targets[0].value.kind !== 'var') {
+    throw new Error(`A collection requires one as=?variable: ${text}`);
+  }
+  return { type, fields: fields.filter(field => field !== targets[0]), target: targets[0].value.v };
+}
+
 export function loadGraphRules(file) {
   return parseGraphRules(readFileSync(file, 'utf8'));
 }
@@ -44,10 +53,11 @@ export function parseGraphRules(text) {
     const stage = Number(attrFirst(wire, 'stage', 0));
     const when = attrValues(wire, 'when').map((value) => selector(value));
     const unless = attrValues(wire, 'unless').map((value) => selector(value));
+    const collect = attrValues(wire, 'collect').map(collection);
     const emit = attrValues(wire, 'emit').map((value) => selector(value, true));
     const update = attrValues(wire, 'update').map((value) => selector(value, true));
     const consume = (wire.attrs.consume || []).map(readVal);
-    const attrs = new Set(['stage', 'when', 'unless', 'emit', 'update', 'consume']);
+    const attrs = new Set(['stage', 'when', 'unless', 'collect', 'emit', 'update', 'consume']);
     if (Object.keys(wire.attrs).some((key) => !attrs.has(key))
       || !Number.isSafeInteger(stage) || stage < 0 || !when.length || (!emit.length && !update.length && !consume.length)
       || [...emit, ...update].some(({ fields }) => fields.filter(({ slot }) => slot === 'as' || slot === 'at').length > 1)
@@ -55,7 +65,7 @@ export function parseGraphRules(text) {
       || consume.some(({ kind }) => kind !== 'var')) {
       throw new Error(`Invalid graph rule: ${wire.id}`);
     }
-    rules.push({ id: wire.id, stage, when, unless, emit, update, consume: consume.map(({ v }) => v) });
+    rules.push({ id: wire.id, stage, when, unless, collect, emit, update, consume: consume.map(({ v }) => v) });
   }
   return rules.sort((a, b) => a.stage - b.stage);
 }
@@ -238,8 +248,35 @@ function typeIndex(active) {
   return index;
 }
 
+// Collections read one complete stratum. A subsequent stratum can aggregate
+// facts emitted by an earlier one, independent of declaration or firing order.
+function collectWitnesses(patterns, earlier, active, binding, witnesses) {
+  for (const { type, fields, target } of patterns) {
+    if (binding.has(target)) throw new Error(`Reused collection variable ?${target}`);
+    for (const field of fields) {
+      const variables = field.pair ?? [field.value];
+      for (const value of variables) {
+        if (value.kind === 'var' && !binding.has(value.v)) throw new Error(`Unbound collection filter ?${value.v}`);
+      }
+    }
+    const ids = [];
+    for (const wire of earlier.get(type) ?? []) {
+      if (onFact(wire, fields, binding).next().done) continue;
+      if (active.get(wire.id) !== wire) return false;
+      ids.push(wire.id);
+    }
+    ids.sort();
+    binding.set(target, ids);
+    for (const id of ids) witnesses.push(id);
+  }
+  return true;
+}
+
 function activate(rule, index, earlier, active, fired) {
-  for (const { binding, witnesses } of join(index, rule.when, new Map())) {
+  for (const match of join(index, rule.when, new Map())) {
+    const binding = rule.collect?.length ? new Map(match.binding) : match.binding;
+    const witnesses = [...match.witnesses];
+    if (!collectWitnesses(rule.collect ?? [], earlier, active, binding, witnesses)) continue;
     if (rule.unless.some((guard) => !join(earlier, [guard], binding).next().done)) continue;
     const key = JSON.stringify([...binding].sort(([a], [b]) => a.localeCompare(b)));
     if (fired.has(key)) continue;
@@ -331,7 +368,7 @@ export function replayGraphFirings(input, firings) {
 // Its rule firings are provenance for an atomic patch into the next wave.
 export function graphRulePrimitive(rules, options) {
   return {
-    reads: new Set(rules.flatMap((rule) => [...rule.when, ...rule.unless].map((selector) => selector.type))),
+    reads: new Set(rules.flatMap((rule) => [...rule.when, ...rule.unless, ...(rule.collect ?? [])].map((selector) => selector.type))),
     execute(input) {
       const { wires, firings } = runGraphProgram(input, rules, options);
       const previous = new Map(input.map((wire) => [wire.id, wire]));
