@@ -59,7 +59,6 @@ export function parseWireStages(text) {
     const inputSchema = attrFirst(wire, 'input_schema');
     const outputSchema = attrFirst(wire, 'output_schema');
     const ruleWorld = attrFirst(wire, 'rule_world');
-    const companionRuleWorlds = attrValues(wire, 'companion_rule_world');
     const interfaceName = attrFirst(wire, 'interface');
     const inputTypes = new Set(attrValues(wire, 'input_type'));
     const outputTypes = new Set(attrValues(wire, 'output_type'));
@@ -80,7 +79,7 @@ export function parseWireStages(text) {
       || requirements.some(({ alternatives }) => alternatives.some(({ type }) => !outputTypes.has(type)))) {
       throw new Error(`Invalid wire stage ${wire.id}`);
     }
-    stages.set(name, { name, entry, inputSchema, outputSchema, ruleWorld, companionRuleWorlds, interfaceName,
+    stages.set(name, { name, entry, inputSchema, outputSchema, ruleWorld, interfaceName,
       inputTypes, outputTypes, internalTypes, consumeTypes, after, root, requirements, policy, policyWorld, policyInputs,
       preferenceWorld: attrFirst(wire, 'preference_world'), contextWorlds: attrValues(wire, 'context_world') });
   }
