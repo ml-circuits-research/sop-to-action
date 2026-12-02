@@ -51,3 +51,9 @@ The end-to-end probe uses the first 24 records in the deterministic shard order 
 The punctuation-free probe for *Alliaria petiolata* grounds the complete title and returns a source miss because the installed sample contains no article with that title. The original WildChat request ends with a comma after `petiolata`. The unmatched comma leaves its title unverified in syntax-to-plan, so no article invocation is formed.
 
 Replaying the 30 original WildChat producer turns with `node eval/fixtures/artifact-revision/natural.mjs` yielded 25 generic unsupported replies, three document-unavailable replies, one retrieval miss on another request, and one unverified article title. All 30 had accepted reader syntax. The botanical case's first failed witness is in syntax-to-plan. The stage progress summary reports `plan_to_tool/empty` because refinement published a diagnostic and no executable plan. No producer exported an artifact.
+
+## Single factual paragraphs
+
+The paragraph route uses the same description index and source-span verifier as bounded descriptions. It requires an aligned topic with all qualifiers accounted for, an exact one-paragraph bound, and one eligible description record. It can retain up to three distinct complete sentences from the record's opening paragraph. A delivered paragraph is available as the preceding artifact to revision requests.
+
+The religion-of-Nicaragua request grounds its full topic and exact one-paragraph bound. The controlled evidence run delivers a sourced paragraph, and the installed browser pack returns an exact-topic miss. The healthcare-in-Nicaragua request remains unplanned because the route has no independent evidence for classifying an attached `in` phrase as part of the topic. An unresolved `in` phrase can impose a language or sentence-count requirement. The long-paragraph request remains outside the plain single-paragraph method.

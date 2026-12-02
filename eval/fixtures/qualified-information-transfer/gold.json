@@ -1,0 +1,274 @@
+{
+  "manifestDigest": "2b77a1fd46529fd126d773f7c690b56d867bf0b0cc49db1b06bb419de8441acf",
+  "cases": [
+    {
+      "id": "wildchat-69cf6f0cf7b457a6fcf79f46f4d7470c-1755531",
+      "group": "paragraph",
+      "promptDigest": "9887fd0a49138eba8f94e58af0de283d765a6abec7c7af8de83639446d2019c2",
+      "track": "extended",
+      "label": "what makes a business successful",
+      "surface": "what makes a business successful",
+      "requirements": [
+        "one paragraph",
+        "explain causes of success"
+      ],
+      "fact": null,
+      "relation": "description"
+    },
+    {
+      "id": "wildchat-179a1b339abe4d00f1800553f48dca42-1832700",
+      "group": "paragraph",
+      "promptDigest": "b11a9985eedb96b29e5113e30bfc303bf02aa19293d765c42b62bb1d10ce2952",
+      "track": "extended",
+      "label": "the role of zoos in scientific research",
+      "surface": "how zoos play a role in scientific research",
+      "requirements": [
+        "one paragraph",
+        "animal behaviour findings"
+      ],
+      "fact": null,
+      "relation": "description"
+    },
+    {
+      "id": "wildchat-b9a63931c616d7dc4b3f5dfd06b31780-2043540",
+      "group": "paragraph",
+      "promptDigest": "856c45b6ac5bbc721009b42856c8ef22c2bb0af81e1230ea9cfee878730d340a",
+      "track": "extended",
+      "label": "power dynamics and challenges in the novel Kindred",
+      "surface": "power dynamics and challenges in the novel Kindred",
+      "requirements": [
+        "one paragraph",
+        "include a quote"
+      ],
+      "fact": null,
+      "relation": "description"
+    },
+    {
+      "id": "wildchat-1a531a0379e102cd3c82c85549154ea0-2435356",
+      "group": "paragraph",
+      "promptDigest": "9864518e2b92f68240763d705c755271a9d1c2fdc6620fa79d856ae0566d1487",
+      "track": "extended",
+      "label": "slang terms for marijuana",
+      "surface": "5 slang terms for marijuana",
+      "requirements": [
+        "one paragraph",
+        "five slang terms"
+      ],
+      "fact": null,
+      "relation": "description"
+    },
+    {
+      "id": "wildchat-6a821007458d1c8e0fba0646b3752543-403020",
+      "group": "paragraph",
+      "promptDigest": "dfdaa2ff29e00f556caa537a67f04086d84f22e4bc546bafb999d922a8722cfa",
+      "control": "fictional personal narrative"
+    },
+    {
+      "id": "wildchat-5f79d7686abc7ca02de354247f7c8793-2232771",
+      "group": "paragraph",
+      "promptDigest": "6135adeb9c88f83fcf424285d8c4e00e617611ec1ad328876e178aab8fa1097a",
+      "track": "extended",
+      "label": "importance of construction",
+      "surface": "the importance of construction",
+      "requirements": [
+        "one paragraph",
+        "explain significance"
+      ],
+      "fact": null,
+      "relation": "description"
+    },
+    {
+      "id": "wildchat-e755a420a50f1a5abbdb6e475661b3e0-1069223",
+      "group": "paragraph",
+      "promptDigest": "ae1073cbafebd3c8294a9ec4ecd10ce2097fcf79aae3683df2b9990910aa004a",
+      "control": "procedure"
+    },
+    {
+      "id": "wildchat-996dcc31a8276c6b228dbbf4514297e8-1559739",
+      "group": "paragraph",
+      "promptDigest": "bde9f77321c9e1b86852e30ca948f6db11c9ef732a4309e49a42477c9804340c",
+      "control": "unavailable personal account"
+    },
+    {
+      "id": "wildchat-3d136bff8b91f2a5d9309c4ea08198c1-1461277",
+      "group": "paragraph",
+      "promptDigest": "09d1a2a8dd414d5b4ad598a17d38930d8bacafa1777ca517f39c3c418f399245",
+      "track": "extended",
+      "label": "effect of internal medicine on personality",
+      "surface": "how internal medicine affect your personality",
+      "requirements": [
+        "one paragraph",
+        "effect on personality"
+      ],
+      "fact": null,
+      "relation": "description"
+    },
+    {
+      "id": "wildchat-c814848fc8dfdb73614f06d44c46523f-2075384",
+      "group": "paragraph",
+      "promptDigest": "d240e37283c5e651bc67484a170f771ee3a8945ee181e301cbdf4b364272cafb",
+      "track": "extended",
+      "label": "Ashton Cofer’s use of design thinking",
+      "surface": "how ashton cofer used design thinking to solve his problem",
+      "requirements": [
+        "three paragraphs",
+        "connect method to outcome"
+      ],
+      "fact": null,
+      "relation": "description"
+    },
+    {
+      "id": "wildchat-679c599a68c209ddcfb8a7ee186214e7-979052",
+      "group": "paragraph",
+      "promptDigest": "0c80e9ea1a56855fd2fb2e6477635cfd3f185892b2166ce2ee033302ddff96af",
+      "track": "extended",
+      "label": "brands creating tech programs for women",
+      "surface": "brands creating tech programs for women",
+      "requirements": [
+        "one paragraph",
+        "identify programs"
+      ],
+      "fact": null,
+      "relation": "description"
+    },
+    {
+      "id": "wildchat-b1fe6d2fb244d6d502058135d9307e6a-1779818",
+      "group": "paragraph",
+      "promptDigest": "eaa5b2e983fdb4b6ba0cd70ead6c38c685985dda4be00021b3166ced4f370320",
+      "track": "paragraph",
+      "label": "NBA",
+      "surface": "the NBA",
+      "requirements": [
+        "one paragraph"
+      ],
+      "fact": "The NBA is a professional basketball league in North America. Its teams compete in a regular season followed by playoffs. The playoffs decide the league champion.",
+      "relation": "description"
+    },
+    {
+      "id": "wildchat-2319bef1eefa3a78b4f48cf628bce0eb-1489491",
+      "group": "qualified",
+      "promptDigest": "94c524920162813d9627b8714f03db7e9733d90f9da18aa5b34a1eb7cccd30fc",
+      "track": "extended",
+      "label": "performance management and development in CIPD courses",
+      "surface": "performance management & developmnet in CIPD courses",
+      "requirements": [
+        "summarize course content"
+      ],
+      "fact": null,
+      "relation": "description"
+    },
+    {
+      "id": "wildchat-86561547d5204db0d445a47ac350073d-447001",
+      "group": "qualified",
+      "promptDigest": "c4a055a6f04f9661765b15fb295499cd1e79b215a9f47f300b890c9839677229",
+      "track": "lookup",
+      "label": "sessional papers in ceylon",
+      "surface": "sessional papers in ceylon",
+      "requirements": [],
+      "fact": "Ceylon’s sessional papers were official documents presented to the legislature during a legislative session. They included reports and other government material.",
+      "relation": "description"
+    },
+    {
+      "id": "wildchat-99494a85e2645bf959dc8b7842c10a7b-1744433",
+      "group": "qualified",
+      "promptDigest": "2776958d3653031586df42da594eb1c1bf12bd3fe4172acc1e179de3df37fd1c",
+      "track": "extended",
+      "label": "causes and effects of the problem of ageing population",
+      "surface": "the causes and effects of the problem of ageing population",
+      "requirements": [
+        "explain causes",
+        "explain effects"
+      ],
+      "fact": null,
+      "relation": "description"
+    },
+    {
+      "id": "wildchat-1bc78d544dc5343fc9734036aa10e60a-1563745",
+      "group": "qualified",
+      "promptDigest": "8f975ba456a8029fac3ac486b7a931275f624003e84ae9d5c7a1bb2fdfb61e5e",
+      "track": "lookup",
+      "label": "Cuniform character for \"5\"",
+      "surface": "the Cuniform character for \"5\"",
+      "requirements": [],
+      "fact": "In the standard sexagesimal cuneiform numeral system, five is represented by five unit wedges.",
+      "relation": "description"
+    },
+    {
+      "id": "wildchat-1db6121f7f6d48379b20df918bfb529b-591143",
+      "group": "qualified",
+      "promptDigest": "a9a14307d6608acea9c4f90a3828a7083ddd5b13759d44a7f8fa56b342c89420",
+      "control": "write survey questions"
+    },
+    {
+      "id": "wildchat-cfcc4e7d22f639ecc4aa3394ca3032a8-1259049",
+      "group": "qualified",
+      "promptDigest": "a97486cf3dcd99c3c326a8694dc94523d13247ac9649ecce263b8dd3d5829377",
+      "track": "extended",
+      "label": "plot of the Folk of the Air series written by Holly Black",
+      "surface": "the plot of the Folk of the Air series written by Holly Black",
+      "requirements": [
+        "summarize plot",
+        "retain author and series"
+      ],
+      "fact": null,
+      "relation": "description"
+    },
+    {
+      "id": "wildchat-2b91ef42561a0620481ea424470c1831-2023487",
+      "group": "qualified",
+      "promptDigest": "ba2cc6aa06540538e6c51cbc31dd439ca8111e616524a19e35e74cee87effdd0",
+      "control": "image prompt and line limit"
+    },
+    {
+      "id": "wildchat-3c1519143e12c4750b05bea3057e99cf-1803485",
+      "group": "qualified",
+      "promptDigest": "b8cd3fad600383bfcb8d507bef6272a87007767655512475683870ea9384587e",
+      "control": "appearance prompt for a fictional character"
+    },
+    {
+      "id": "wildchat-9bd4dabcdd9d5cc3e6a401e8e8896015-784220",
+      "group": "qualified",
+      "promptDigest": "dc8551edffd444c1e6590574664a1de2ea538ad142c57173fa12bed8a65f5937",
+      "track": "extended",
+      "label": "difference between RECIST and iRECIST in cancer evaluation",
+      "surface": "the difference between RECIST and iRECIST in cancer evaluation",
+      "requirements": [
+        "compare both criteria",
+        "medical evaluation context"
+      ],
+      "fact": null,
+      "relation": "description"
+    },
+    {
+      "id": "wildchat-390c2c631844dbbcc698982b59398fcf-311047",
+      "group": "qualified",
+      "promptDigest": "541b896945c0ab5457f5dd8a65e27c2212dfaedc7e845d8a7ba7324aab1b6481",
+      "track": "extended",
+      "label": "bluetooth",
+      "surface": "bluetooth",
+      "requirements": [
+        "bullet points",
+        "presentation audience"
+      ],
+      "fact": null,
+      "relation": "description"
+    },
+    {
+      "id": "wildchat-3a95d0e629318375137834d7ef1b9e24-1472429",
+      "group": "qualified",
+      "promptDigest": "4a00fec37cda95fc99ea25ddc7e7a3a5f89bc426e7d3bb8e015fd846493febe3",
+      "track": "lookup",
+      "label": "potentially hazardous foods",
+      "surface": "potentially hazardous foods",
+      "requirements": [],
+      "fact": "Potentially hazardous foods are foods that require time and temperature control to limit pathogen growth or toxin formation.",
+      "relation": "kind_definition"
+    },
+    {
+      "id": "wildchat-effd5e8267874ef9538d0a43b2c22235-1560133",
+      "group": "qualified",
+      "promptDigest": "948717ce3578600c91474040cfa65e50b8ed9b359252fe54f6a9c8bb6d28d5a5",
+      "control": "subjective travel recommendations"
+    }
+  ]
+}

@@ -14,6 +14,7 @@ const snapshotPath = fileURLToPath(new URL('./brainvss.json', import.meta.url));
 const { values } = parseArgs({ options: {
   runtime: { type: 'string', default: root },
   pack: { type: 'string' },
+  'include-replies': { type: 'boolean' },
 } });
 if (values.pack && !existsSync(resolve(values.pack))) throw new Error('Knowledge pack not found: ' + values.pack);
 
@@ -222,7 +223,9 @@ const results = [];
 try {
   for (const [i, { turns: [prompt] }] of rows.entries()) {
     const turn = await app.createSession().turn(prompt);
-    results.push(inspect(gold.cases[i], turn, snapshot.parses[i]));
+    const result = inspect(gold.cases[i], turn, snapshot.parses[i]);
+    if (values['include-replies']) result.dialogue = { prompt, reply: turn.reply };
+    results.push(result);
   }
   reader.finish();
 } finally { await app.close(); }
