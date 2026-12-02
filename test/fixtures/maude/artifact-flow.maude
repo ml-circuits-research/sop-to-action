@@ -1,0 +1,53 @@
+mod ARTIFACT-FLOW is
+  protecting QID .
+  protecting STRING .
+
+  sorts Wire Store Status .
+  subsort Wire < Store .
+  op empty : -> Store [ctor] .
+  op __ : Store Store -> Store [ctor assoc comm id: empty] .
+  ops waiting bound done : -> Status [ctor] .
+  op intent : Qid Qid -> Wire [ctor] .
+  --- step(id, intent, capability, predecessor?, output, status)
+  op step : Qid Qid Qid Qid Qid Status -> Wire [ctor] .
+  --- artifact(id, target, source step or prior, text)
+  op artifact : Qid Qid Qid String -> Wire [ctor] .
+  op input : Qid Qid -> Wire [ctor] .
+  op derivedFrom : Qid Qid -> Wire [ctor] .
+
+  vars I T S P C PC PP O PO A SOURCE : Qid .
+  var X : String .
+  rl [bind-prior] :
+    intent(I, T) step(S, I, C, 'none, O, waiting) artifact(A, T, 'prior, X)
+    => intent(I, T) step(S, I, C, 'none, O, bound) artifact(A, T, 'prior, X) input(S, A) .
+  rl [bind-output] :
+    intent(I, T) step(S, I, C, P, O, waiting) step(P, I, PC, PP, PO, done) artifact(PO, T, P, X)
+    => intent(I, T) step(S, I, C, P, O, bound) step(P, I, PC, PP, PO, done) artifact(PO, T, P, X) input(S, PO) .
+  rl [run-step] :
+    step(S, I, C, P, O, bound) input(S, A) artifact(A, T, SOURCE, X)
+    => step(S, I, C, P, O, done) input(S, A) artifact(A, T, SOURCE, X) artifact(O, T, S, X) derivedFrom(O, A) .
+
+  ops queued wrongTarget : -> Store .
+  eq queued = intent('request, 'pine)
+    step('a, 'request, 'identity, 'none, 'outputA, waiting)
+    step('b, 'request, 'identity, 'none, 'outputB, waiting)
+    step('c, 'request, 'identity, 'a, 'outputC, waiting)
+    artifact('inputA, 'pine, 'prior, "pine text")
+    artifact('decoy, 'ash, 'prior, "decoy text") .
+  eq wrongTarget = intent('request, 'pine)
+    step('a, 'request, 'identity, 'none, 'outputA, waiting)
+    artifact('decoy, 'ash, 'prior, "decoy text") .
+endm
+
+rewrite queued .
+--- Both independent first-completion orders must be reachable.
+search [1] queued =>+ step('a, 'request, 'identity, 'none, 'outputA, done)
+                     step('b, 'request, 'identity, 'none, 'outputB, waiting) REST:Store .
+search [1] queued =>+ step('a, 'request, 'identity, 'none, 'outputA, waiting)
+                     step('b, 'request, 'identity, 'none, 'outputB, done) REST:Store .
+--- Enumerate terminal stores globally, then query observable forbidden cases.
+search queued =>! FINAL:Store .
+search queued =>* input(S:Qid, 'decoy) REST:Store .
+search queued =>* derivedFrom('outputC, 'inputA) REST:Store .
+search wrongTarget =>* input(S:Qid, A:Qid) REST:Store .
+quit

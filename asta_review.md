@@ -2,6 +2,10 @@
 
 Keep an item here while its failure is reproducible or its acceptance test is missing. Remove it once the fix passes that test through the normal chat or import path. The evidence for closed issues stays in regression tests, eval transcripts and Git history.
 
+## Circuit execution
+
+The historical chat runtime can select policies in JavaScript and resolve artifact inputs from mutable session state. Track closure by execution path, causal replay and migration coverage in the [circuit execution decision](docs/design/circuit-execution.md). A known transcript passing its response checks closes only that behavioral regression.
+
 ## Chat and reasoning
 
 | Open issue | Evidence | Close when |

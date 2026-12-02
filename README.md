@@ -14,6 +14,8 @@ Olivaw is an English-language symbolic chat assistant named after R. Daneel Oliv
 
 ## Architecture & Vision
 
+The [circuit execution decision and migration plan](docs/design/circuit-execution.md) defines the target runtime, schema interpreters, environment policies, CNL delivery, evaluation and acceptance gates. Published ensemble scores refer to the comparison runtime.
+
 - [Open issues and the checks required to close them](asta_review.md)
 - Architecture & design document: [vision/proposal.md](vision/proposal.md)
 - Live simulated dialogues evaluation (`spacy` + `sop-knowledge-worlds` + `decision-table`): [vision/simulated-dialogues-eval.md](vision/simulated-dialogues-eval.md)
