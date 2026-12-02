@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { tally } from '../eval/external/run.mjs';
 import { compareRuns } from '../eval/compare.mjs';
 
 const before = {
@@ -19,4 +20,14 @@ test('paired evaluation recomputes both verdicts against identical user turns', 
   after.results[0].transcript[0].user += ' More.';
   assert.throws(() => compareRuns(before, after), /Mismatched turn/);
   assert.throws(() => compareRuns(before, { ...before, sampleSeed: 'other' }), /sampleSeed/);
+});
+
+test('a passing marker on a missing result remains attributable to that outcome', () => {
+  const common = { nlu: { status: 'ok' }, stages: [], signals: [], errorIds: [] };
+  const transcript = ['found', 'missing', 'unsupported'].map((outcome, i) => ({
+    ...common, outcome, checks: [{ name: 'fixed_expects', ok: i < 2 }],
+  }));
+  const summary = tally([{ transcript }]);
+  assert.deepEqual(summary.checks.fixed_expects, { passed: 2, failed: 1, unscored: 0 });
+  assert.deepEqual(summary.passedChecksByOutcome.fixed_expects, { found: 1, missing: 1 });
 });

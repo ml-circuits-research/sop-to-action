@@ -38,7 +38,7 @@ async function executeTurn(session, user) {
 export function tally(results, stageOrder = installedStageOrder) {
   const summary = {
     turns: 0, measuredTurns: 0, outcomes: {}, nluStatuses: {}, nluCandidates: 0,
-    stages: {}, checks: {}, signals: {}, errorIds: {},
+    stages: {}, checks: {}, passedChecksByOutcome: {}, signals: {}, errorIds: {},
   };
   for (const { transcript } of results) {
     for (const turn of transcript) {
@@ -56,6 +56,7 @@ export function tally(results, stageOrder = installedStageOrder) {
       for (const { name, ok } of turn.checks) {
         const check = summary.checks[name] ??= { passed: 0, failed: 0, unscored: 0 };
         check[ok === null ? 'unscored' : ok ? 'passed' : 'failed']++;
+        if (ok === true) count(summary.passedChecksByOutcome[name] ??= {}, turn.outcome ?? 'unreported');
       }
       for (const signal of new Set(turn.signals)) count(summary.signals, signal);
       for (const id of turn.errorIds) count(summary.errorIds, id);
