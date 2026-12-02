@@ -402,6 +402,10 @@ export async function createSynthesizer({
     bindCircuit(circuit, ctx, wave);
     await rewriters['interpret.intent']({ circuit, args: {}, ctx, wave });
     const synthesized = await rewriters['goal.synthesize']({ circuit, args: {}, ctx, wave });
+    // Even a conversational turn without a task goal can carry new instructions. All strategy
+    // forks and tools must see the same winning values that are recorded on the shared circuit.
+    await rewriters['plan.resolve_constraints']({ circuit, args: {}, ctx, wave });
+    ctx.prefs = effectivePrefs(ctx.catalog.prefs, ctx.session, circuit);
     if (!synthesized?.synthesized) return null;
     let expanded = 0;
     for (let i = 0; i < SHARED_EXPANSION_WAVES; i += 1) {
@@ -410,10 +414,6 @@ export async function createSynthesizer({
       if (!res?.refined && !res?.gap) break;
       expanded += 1;
     }
-    // A request turn's answer SHAPE is part of its plan (output_discipline=verbatim_artifact,
-    // preserve_layout, max_sentences — knowledge/rules/plan/refinement.sop keyed on the same intent
-    // kinds), so the constraint policy resolves here, once, with the plan it belongs to.
-    await rewriters['plan.resolve_constraints']({ circuit, args: {}, ctx, wave });
     await captureInternetSearch({ circuit, search: ctx.internetSearch, wave });
     return { goal: synthesized.goal, steps: synthesized.steps, expanded };
   };
