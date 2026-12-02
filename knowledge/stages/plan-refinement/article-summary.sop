@@ -1,0 +1,10 @@
+@article.verified_title graph.rule stage=4
+  when="ground.article_title clause=?clause selection=?topic query=?query edition=?edition"
+  when="sem.terminal_constituent_query id=?query text=?title"
+  when="sem.terminal_constituent_check id=?check query=?query status=matched"
+  emit="plan.article_summary ref.clause=?clause ref.selection=?topic ref.title_check=?check edition=?edition string.label=?title"
+
+@article.unverified_title graph.rule stage=4
+  when="ground.article_title query=?query"
+  when="sem.terminal_constituent_check id=?check query=?query status=unverified"
+  emit="plan.article_title_unverified ref.check=?check"

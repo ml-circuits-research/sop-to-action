@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { attrFirst, parseSop } from '../src/core/sop.mjs';
-import { createSynthesizer } from '../src/runtime/program.mjs';
+import { executeWireStage } from '../src/core/wire-stages.mjs';
+import { compileWireProgram, createSynthesizer } from '../src/runtime/program.mjs';
 
 const topic = 'Cedar Island';
 const request = (publication) => `Write a summary of the ${publication} article about ${topic}`;
@@ -50,15 +51,21 @@ test('an opening paragraph is explicitly limited to its own edition and never re
   assert.equal(unsupported.meta.status, 'unsupported');
 });
 
-test('the natural botanical request retains its complete title and produces a source-specific miss', async (t) => {
+test('the botanical probe grounds the complete title and the natural comma blocks lookup', async (t) => {
   const app = await createSynthesizer({ storage: 'memory', records: parseSop(
     '@wordnet kb.record label="Alliaria petiolata" relation=description value="A plant." source=wordnet31 source_id="urn:fixture"',
   ) });
   t.after(() => app.close());
-  const run = await app.createSession().turn('Write a summary on Wikipedia article about Alliaria petiolata');
+  const session = app.createSession();
+  const prompt = 'Write a summary on Wikipedia article about Alliaria petiolata';
+  const run = await session.turn(prompt);
   assert.equal(run.meta.status, 'article_summary_missing');
   assert.match(run.reply, /Wikipedia article “Alliaria petiolata”/u);
   assert.equal(run.circuit.byType('kb.record').length, 0);
+  const natural = await session.turn(prompt + ',');
+  assert.equal(natural.meta.status, 'article_summary_unverified_title');
+  assert.equal(natural.circuit.byType('tool.article_summary').length, 0);
+  assert.equal(natural.circuit.byType('plan.article_title_unverified').length, 1);
 });
 
 test('a partial title emitted by the syntax reader cannot select a similarly named article', async (t) => {
@@ -80,7 +87,35 @@ test('a partial title emitted by the syntax reader cannot select a similarly nam
   ]) {
     const run = await session.turn('Write a summary on Wikipedia article about Cedar Island' + suffix, { syntaxSopOverride });
     assert.equal(run.meta.status, status, suffix);
+    assert.equal(run.circuit.byType('tool.article_summary').length, 0);
     assert.equal(run.circuit.byType('kb.record').length, 0);
     assert.equal(run.circuit.byType('cnl.source_span').length, 0);
+  }
+});
+
+test('lowering requires a matched title witness for the same text, source turn and selection', () => {
+  const { validator, program: [{ stage, registry, defaults, limits }] } = compileWireProgram(null, 'plan_to_tool');
+  const schemas = new Map([[stage.inputSchema, validator], [stage.outputSchema, validator]]);
+  const source = [
+    '@turn turn.input text="For Cedar Island"',
+    '@other turn.input text="For Cedar Island"',
+    '@ask syntax.clause form=imperative verb="Write"',
+    '@nominal syntax.nominal head="Island"',
+    '@selected syntax.relation from=$ask to=$nominal marker="For"',
+    '@crossed syntax.relation from=$ask to=$nominal marker="For"',
+    '@boundary turn.lexical_span turn=$turn source=$selected field=marker occurrence=1 first=0 last=0 start=0 end=3 text="For"',
+    '@proposal sem.terminal_constituent_query input=$turn input=$boundary turn=$turn boundary=$boundary text="Cedar Island"',
+    '@verified sem.terminal_constituent_check query=$proposal status=matched',
+    '@goal plan.article_summary clause=$ask selection=$selected title_check=$verified edition=wikipedia label="Cedar Island"',
+  ].join('\n');
+  const run = text => executeWireStage([...parseSop(text), ...defaults], stage, registry, { schemas, ...limits }).outputs;
+  assert.deepEqual(run(source).map(({ type }) => type), ['tool.article_summary']);
+  for (const [from, to] of [
+    ['status=matched', 'status=unverified'],
+    ['selection=$selected', 'selection=$crossed'],
+    ['turn=$turn source=$selected', 'turn=$other source=$selected'],
+    ['label="Cedar Island"', 'label="Cedar"'],
+  ]) {
+    assert.deepEqual(run(source.replace(from, to)), [], to);
   }
 });

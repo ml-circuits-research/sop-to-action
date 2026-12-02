@@ -1,0 +1,1 @@
+@terminal.check exec.binding type=sem.terminal_constituent_query primitive=check_terminal_constituent

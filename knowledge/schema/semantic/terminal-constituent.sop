@@ -1,0 +1,9 @@
+@sem.terminal_constituent_query core.type of=sem.terminal_constituent_query closed=true
+@sem.terminal_constituent_query.input core.slot of=sem.terminal_constituent_query key=input kind=ref type=turn.input type=turn.lexical_span many=true required=true
+@sem.terminal_constituent_query.turn core.slot of=sem.terminal_constituent_query key=turn kind=ref type=turn.input required=true
+@sem.terminal_constituent_query.boundary core.slot of=sem.terminal_constituent_query key=boundary kind=ref type=turn.lexical_span required=true
+@sem.terminal_constituent_query.text core.slot of=sem.terminal_constituent_query key=text kind=string required=true
+
+@sem.terminal_constituent_check core.type of=sem.terminal_constituent_check closed=true
+@sem.terminal_constituent_check.query core.slot of=sem.terminal_constituent_check key=query kind=ref type=sem.terminal_constituent_query required=true
+@sem.terminal_constituent_check.status core.slot of=sem.terminal_constituent_check key=status enum=matched enum=unverified required=true

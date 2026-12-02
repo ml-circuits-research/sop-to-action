@@ -1,3 +1,4 @@
+import { checkTerminalConstituent } from './terminal-constituent.mjs';
 import { summarizeNamedArticle } from './article-summary.mjs';
 import { assembleNominalPhrases } from './nominal-phrase.mjs';
 import { lexicalSpans } from '../nlu/lexical-spans.mjs';
@@ -30,7 +31,7 @@ const knowledge = new URL('../../knowledge/', import.meta.url);
 const read = (path) => readFileSync(new URL(path, knowledge), 'utf8');
 const file = (path) => fileURLToPath(new URL(path, knowledge));
 const syntaxSchema = fileURLToPath(new URL('../../../soplang-nlu/schemas/syntax/schema.sop', import.meta.url));
-const schemaFiles = ['syntax/normalization', 'syntax/lexical-span', 'semantic/reference', 'semantic/artifact-reference', 'semantic/resolution-state', 'semantic/nominal-phrase', 'semantic/lexical-definition', 'syntax/source-envelope', 'data/record', 'data/edge', 'data/label', 'planning/plan', 'planning/fiction', 'planning/edit-source', 'planning/document-grounding', 'planning/document-act', 'planning/document-compose', 'planning/edit-method', 'dialogue/edit', 'execution/span-edit', 'execution/field-compare', 'planning/claims', 'planning/claim-method', 'dialogue/claims', 'planning/output-bound', 'planning/bounded-description', 'dialogue/source-excerpt', 'dialogue/bound-source', 'dialogue/unplanned-bound', 'dialogue/bounded-composition', 'planning/graph-path', 'planning/state-space', 'dialogue/composition', 'planning/request-ports', 'planning/label-alternative', 'planning/arithmetic', 'planning/sequence', 'planning/text-transform', 'planning/artifact', 'planning/artifact-revision', 'planning/description', 'planning/extract-source', 'planning/extract', 'planning/article-summary', 'execution/extract', 'execution/arithmetic', 'execution/stage', 'execution/rule', 'execution/tools', 'dialogue/realization', 'dialogue/session-artifact'];
+const schemaFiles = ['syntax/normalization', 'syntax/lexical-span', 'semantic/reference', 'semantic/artifact-reference', 'semantic/resolution-state', 'semantic/nominal-phrase', 'semantic/terminal-constituent', 'semantic/lexical-definition', 'syntax/source-envelope', 'data/record', 'data/edge', 'data/label', 'planning/plan', 'planning/fiction', 'planning/edit-source', 'planning/document-grounding', 'planning/document-act', 'planning/document-compose', 'planning/edit-method', 'dialogue/edit', 'execution/span-edit', 'execution/field-compare', 'planning/claims', 'planning/claim-method', 'dialogue/claims', 'planning/output-bound', 'planning/bounded-description', 'dialogue/source-excerpt', 'dialogue/bound-source', 'dialogue/unplanned-bound', 'dialogue/bounded-composition', 'planning/graph-path', 'planning/state-space', 'dialogue/composition', 'planning/request-ports', 'planning/label-alternative', 'planning/arithmetic', 'planning/sequence', 'planning/text-transform', 'planning/artifact', 'planning/artifact-revision', 'planning/description', 'planning/extract-source', 'planning/extract', 'planning/article-summary', 'execution/extract', 'execution/arithmetic', 'execution/stage', 'execution/rule', 'execution/tools', 'dialogue/realization', 'dialogue/session-artifact'];
 
 function validate(validator, wires, referenceWires = []) {
   const check = validator.validate(wires, { strictUnknownTypes: true, referenceWires });
@@ -140,6 +141,7 @@ function compile(validator, store, stageName) {
       ['segment_extract', segmentExtract],
       ['select_extract', selectExtract],
       ['join_extract', joinExtract],
+      ['check_terminal_constituent', checkTerminalConstituent],
       ['article_summary', (inputs, node) => summarizeNamedArticle(store, inputs, node)],
       ['indexed_lookup', (inputs, node) => lookup(store, inputs, node)],
       ['graph_lookup', (inputs, node) => graphLookup(store, inputs, node)],

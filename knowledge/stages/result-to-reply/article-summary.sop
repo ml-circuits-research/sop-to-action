@@ -2,3 +2,9 @@
   when="tool.article_summary_result id=?result status=?status"
   when="cnl.template id=?template scope=article_summary status=?status"
   emit="cnl.render ref.input=?result ref.input=?template"
+
+
+@article.render_unverified_title graph.rule
+  when="plan.article_title_unverified id=?result"
+  when="cnl.template id=?template scope=article_summary status=article_summary_unverified_title"
+  emit="cnl.render ref.input=?result ref.input=?template"

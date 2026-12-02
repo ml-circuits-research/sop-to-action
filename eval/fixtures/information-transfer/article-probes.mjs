@@ -47,6 +47,8 @@ try {
     const turn = await app.createSession().turn('Write a summary on Wikipedia article about ' + label);
     const goal = turn.circuit.byType('plan.article_summary')[0];
     const outcome = turn.meta.status;
+    const unverified = turn.circuit.byType('plan.article_title_unverified')[0];
+    const query = turn.circuit.get(attrFirst(turn.circuit.get(attrFirst(unverified, 'check')), 'query'));
     const spans = turn.circuit.byType('cnl.source_span');
     const sourceMatches = spans.every(span => attrFirst(span, 'source') === record.id);
     const exactOffsets = verifySpans(record, spans.map(span => ({
@@ -57,14 +59,16 @@ try {
     if (outcome === 'article_summary_lead' && (!spans.length || !sourceMatches || !exactOffsets)) audit.offsetErrors++;
     const firstFailure = outcome === 'article_summary_lead' ? null
       : turn.meta.nluStatus !== 'ok' ? 'admission'
-        : !goal ? 'syntax_to_plan'
-          : outcome === 'article_summary_unverified_title' ? 'title_alignment'
-            : 'retrieval_or_excerpt';
-    audit.turns.push({ label, outcome, firstFailure, groundedTitle: attrFirst(goal, 'label') ?? null, spans: spans.length });
+        : unverified ? 'syntax_to_plan:title_alignment'
+          : !goal ? 'syntax_to_plan' : 'retrieval_or_excerpt';
+    audit.turns.push({ label, outcome, firstFailure, groundedTitle: attrFirst(goal, 'label') ?? null, proposedTitle: attrFirst(query, 'text') ?? null, spans: spans.length });
     increment(audit.outcomes, outcome);
   }
-  const target = await app.createSession().turn('Write a summary on Wikipedia article about Alliaria petiolata');
-  audit.alliaria = { outcome: target.meta.status, groundedTitle: attrFirst(target.circuit.byType('plan.article_summary')[0], 'label') };
+  for (const [key, suffix] of [['alliariaProbe', ''], ['alliariaNatural', ',']]) {
+    const target = await app.createSession().turn('Write a summary on Wikipedia article about Alliaria petiolata' + suffix);
+    audit[key] = { outcome: target.meta.status, groundedTitle: attrFirst(target.circuit.byType('plan.article_summary')[0], 'label'),
+      articleInvocation: target.circuit.byType('tool.article_summary').length };
+  }
 } finally {
   await app.close();
 }

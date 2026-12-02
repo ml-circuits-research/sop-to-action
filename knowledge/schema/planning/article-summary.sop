@@ -5,8 +5,7 @@
 @plan.article_summary core.type of=plan.article_summary closed=true
 @plan.article_summary.clause core.slot of=plan.article_summary key=clause kind=ref type=syntax.clause required=true
 @plan.article_summary.selection core.slot of=plan.article_summary key=selection kind=ref type=syntax.relation required=true
-@plan.article_summary.turn core.slot of=plan.article_summary key=turn kind=ref type=turn.input required=true
-@plan.article_summary.title_marker core.slot of=plan.article_summary key=title_marker kind=ref type=turn.lexical_span required=true
+@plan.article_summary.title_check core.slot of=plan.article_summary key=title_check kind=ref type=sem.terminal_constituent_check required=true
 @plan.article_summary.edition core.slot of=plan.article_summary key=edition kind=atom required=true
 @plan.article_summary.label core.slot of=plan.article_summary key=label kind=string required=true
 
@@ -51,3 +50,13 @@
 @ground.article_publication_name core.type of=ground.article_publication_name closed=true
 @ground.article_publication_name.publication core.slot of=ground.article_publication_name key=publication kind=ref type=syntax.nominal required=true
 @ground.article_publication_name.name core.slot of=ground.article_publication_name key=name kind=string required=true
+
+
+@ground.article_title core.type of=ground.article_title closed=true
+@ground.article_title.clause core.slot of=ground.article_title key=clause kind=ref type=syntax.clause required=true
+@ground.article_title.selection core.slot of=ground.article_title key=selection kind=ref type=syntax.relation required=true
+@ground.article_title.query core.slot of=ground.article_title key=query kind=ref type=sem.terminal_constituent_query required=true
+@ground.article_title.edition core.slot of=ground.article_title key=edition kind=atom required=true
+
+@plan.article_title_unverified core.type of=plan.article_title_unverified closed=true
+@plan.article_title_unverified.check core.slot of=plan.article_title_unverified key=check kind=ref type=sem.terminal_constituent_check required=true

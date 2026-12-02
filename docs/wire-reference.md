@@ -210,6 +210,24 @@ An exactly aligned nominal constituent and the evidence for its lexical span. A 
 | `end` | 1 | integer | Exclusive UTF-16 offset. |
 | `text` | 1 | string | Exact substring at those offsets. |
 
+### `sem.terminal_constituent_query`
+
+The same-turn lexical span marks the start boundary of a proposed terminal constituent. The native check compares the complete original tail with the independently grounded text.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `input` | 1+ | ref to `turn.input` or `turn.lexical_span` | Execution inputs for checking the boundary and suffix. |
+| `turn` | 1 | ref to `turn.input` | Original source text. |
+| `boundary` | 1 | ref to `turn.lexical_span` | Aligned occurrence immediately before the proposed text. |
+| `text` | 1 | string | Expected complete terminal constituent. |
+
+### `sem.terminal_constituent_check`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `query` | 1 | ref to `sem.terminal_constituent_query` | Boundary and constituent proposal tested. |
+| `status` | 1 | enum | Matched or unverified. |
+
 ## Planning
 
 The active program grounds supported interrogatives, directed singular requests, and paired imperatives with optional explicit criteria. For lookup, refinement selects a method and emits one step or two ordered steps with a join. Arithmetic, sequence, and text transformation use their own typed goals and steps within the same stage program. Lowering emits typed invocations. [Planning schema](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/schema/planning/plan.sop) · [Worked trace](architecture.md)
@@ -369,7 +387,16 @@ A nominal artifact head and its licensed topic marker determine the informationa
 | --- | --- | --- | --- |
 | `head` | 1+ | strings | Folded artifact heads, such as `description` or `definition`. |
 | `marker` | 1+ | strings | Folded relation markers licensed to bind the topic. |
-| `predicate` | 1 | atom | Requested lookup relation. |
+| `intent` | 1 | description, definition | Intent supplied by the nominal artifact head. |
+
+### `ground.information_relation`
+
+Lookup policy shared by nominal wrappers, direct definition requests and meaning questions.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `intent` | 1 | description, definition | Syntactically licensed informational intent. |
+| `predicate` | 1 | atom | Exact relation used to retrieve evidence for that intent. |
 
 ### `ground.description_length`
 
@@ -389,16 +416,7 @@ A configurable style policy translates `brief` and `short` on a description wrap
 | `target` | 1 | ref to `syntax.nominal` | Nominal supplying the lookup label. |
 | `nominal` | 1+ | refs to `syntax.nominal` | Nominal arguments the frame has accounted for. |
 | `relation` | 0+ | refs to `syntax.relation` | Attachments already explained by the frame. |
-| `intent` | 1 | description, definition | Intent supplied by the nominal artifact head. |
-
-### `ground.information_relation`
-
-Lookup policy shared by nominal wrappers, direct definition requests and meaning questions.
-
-| Attribute | Cardinality | Type | Meaning |
-| --- | --- | --- | --- |
-| `intent` | 1 | description, definition | Syntactically licensed informational intent. |
-| `predicate` | 1 | atom | Exact relation used to retrieve evidence for that intent. |
+| `predicate` | 1 | atom | Requested lookup relation. |
 | `wrapper` | 0–1 | ref to `syntax.nominal` | Object naming the requested informational artifact. |
 
 ### `ground.description_label`
@@ -578,14 +596,28 @@ A bounded extract from the opening paragraph, attributed to a source record. An 
 | `link` | 1 | ref to `syntax.relation` | Source attachment. |
 | `edition` | 1 | atom | Requested source edition. |
 
+### `ground.article_title`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `clause` | 1 | ref to `syntax.clause` | Summary directive. |
+| `selection` | 1 | ref to `syntax.relation` | Clause or nominal attachment selecting the title. |
+| `query` | 1 | ref to `sem.terminal_constituent_query` | Check that the grounded title consumes the source tail. |
+| `edition` | 1 | atom | Requested source edition. |
+
+### `plan.article_title_unverified`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `check` | 1 | ref to `sem.terminal_constituent_check` | Unsuccessful title alignment. No article lookup is formed. |
+
 ### `plan.article_summary`
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
 | `clause` | 1 | ref to `syntax.clause` | Summary directive. |
 | `selection` | 1 | ref to `syntax.relation` | Attachment selecting an article title. |
-| `turn` | 1 | ref to `turn.input` | Original directive used to check the complete title. |
-| `title_marker` | 1 | ref to `turn.lexical_span` | Aligned article-title attachment marker. |
+| `title_check` | 1 | ref to `sem.terminal_constituent_check` | Matched source-tail check for this selection and title. |
 | `edition` | 1 | atom | Requested source edition. |
 | `label` | 1 | string | Article title for exact lookup. |
 
@@ -612,7 +644,7 @@ A bounded extract from the opening paragraph, attributed to a source record. An 
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
-| `input` | 1+ | ref | Goal, original turn, aligned title marker, edition, source profiles, and extract policy. |
+| `input` | 1+ | ref | Goal, edition, source profiles, and extract policy. |
 | `goal` | 1 | ref to `plan.article_summary` | Request to execute. |
 | `edition` | 1 | ref to `plan.article_edition` | Lookup and fallback policy. |
 | `policy` | 1 | ref to `cnl.excerpt_policy` | Configured source-span selector. |

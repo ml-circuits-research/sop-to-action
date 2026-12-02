@@ -1,6 +1,5 @@
 import { Circuit } from '../core/circuit.mjs';
 import { attrFirst } from '../core/sop.mjs';
-import { normalizeLabel } from '../knowledge-pack/label.mjs';
 import { selectSourceSentences } from './source-excerpt.mjs';
 
 function selectArticle(store, label, profiles) {
@@ -21,21 +20,6 @@ function selectArticle(store, label, profiles) {
   return { status: 'missing' };
 }
 
-function verifiesTitle(goal, turn, marker) {
-  const text = attrFirst(turn, 'text');
-  const start = Number(attrFirst(marker, 'start'));
-  const end = Number(attrFirst(marker, 'end'));
-  if (turn?.type !== 'turn.input' || typeof text !== 'string' || marker?.type !== 'turn.lexical_span'
-      || attrFirst(marker, 'turn') !== turn.id || attrFirst(marker, 'source') !== attrFirst(goal, 'selection')
-      || attrFirst(marker, 'field') !== 'marker' || attrFirst(marker, 'occurrence') !== '1'
-      || !Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || end <= start || end > text.length
-      || text.slice(start, end) !== attrFirst(marker, 'text') || normalizeLabel(text.slice(start, end)) !== 'about') {
-    return false;
-  }
-  const tail = text.slice(end);
-  return /^\s+\S/u.test(tail) && normalizeLabel(tail) === normalizeLabel(attrFirst(goal, 'label'));
-}
-
 export function summarizeNamedArticle(store, inputs, node) {
   const byId = new Map(inputs.map((wire) => [wire.id, wire]));
   const goal = byId.get(attrFirst(node, 'goal'));
@@ -46,11 +30,9 @@ export function summarizeNamedArticle(store, inputs, node) {
   const label = attrFirst(goal, 'label');
   const requested = attrFirst(edition, 'name');
   let status = 'unavailable';
-  const titleVerified = verifiesTitle(goal, byId.get(attrFirst(goal, 'turn')), byId.get(attrFirst(goal, 'title_marker')));
   let selected = {};
   let chosen = [];
-  if (!titleVerified) status = 'unverified_title';
-  else if (store) {
+  if (store) {
     selected = selectArticle(store, label, alternative ? [preferred, alternative] : [preferred]);
     status = selected.status;
     if (selected.record) {

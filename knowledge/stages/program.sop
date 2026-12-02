@@ -51,7 +51,10 @@
   input_type=ground.description_wrapper input_type=ground.description_length input_type=ground.information_relation internal_type=ground.description_label
   output_type=plan.artifact_goal output_type=plan.label_alternative
   rule_world=syntax-to-plan/article-summary.sop context_world=preferences/defaults/article-editions.sop
-  input_type=ground.article_edition internal_type=ground.article_selection internal_type=ground.article_publication_name output_type=plan.article_summary
+  binding_world=syntax-to-plan/terminal-constituent-bindings.sop
+  internal_type=sem.terminal_constituent_query output_type=sem.terminal_constituent_check
+  output_type=ground.article_title
+  input_type=ground.article_edition internal_type=ground.article_selection internal_type=ground.article_publication_name
   rule_world=syntax-to-plan/extract-source.sop
   context_world=stages/admission/source-envelope.sop context_world=preferences/defaults/extract-source.sop
   input_type=turn.passage input_type=nlu.source_envelope input_type=nlu.marker_slot input_type=ground.extract_number
@@ -91,6 +94,9 @@
   name=plan_refinement entry=exec.graph interface=graph_rewrite after=syntax_to_plan
   input_schema=goal output_schema=plan
   rule_world=plan-refinement/rules.sop rule_world=plan-refinement/arithmetic.sop
+  rule_world=plan-refinement/article-summary.sop
+  input_type=ground.article_title input_type=sem.terminal_constituent_check input_type=sem.terminal_constituent_query
+  output_type=plan.article_summary output_type=plan.article_title_unverified
   rule_world=plan-refinement/sequence.sop rule_world=plan-refinement/text-transform.sop
   rule_world=plan-refinement/label-alternative.sop
   preference_world=defaults/plan-refinement.sop
@@ -141,7 +147,8 @@
   output_type=tool.lookup output_type=tool.graph_lookup output_type=tool.arithmetic
   output_type=tool.arithmetic_value output_type=tool.sequence output_type=tool.text_transform
   rule_world=plan-to-tool/article-summary.sop context_world=preferences/defaults/article-sources.sop
-  input_type=plan.article_summary input_type=plan.article_source input_type=plan.article_edition input_type=cnl.excerpt_policy output_type=tool.article_summary
+  input_type=plan.article_summary input_type=sem.terminal_constituent_check input_type=sem.terminal_constituent_query
+  input_type=turn.lexical_span input_type=plan.article_source input_type=plan.article_edition input_type=cnl.excerpt_policy output_type=tool.article_summary
   rule_world=plan-to-tool/extract.sop input_type=plan.extract_step output_type=tool.segment_extract
 
   rule_world=plan-to-tool/state-space.sop input_type=plan.state_plan input_type=state.problem input_type=state.action output_type=tool.state_execute
@@ -198,7 +205,7 @@
   internal_type=cnl.result_phrase internal_type=cnl.comparison_status
   carry_type=session.focus output_type=session.focus
   output_type=cnl.property_statement output_type=cnl.comparison output_type=cnl.render
-  rule_world=result-to-reply/article-summary.sop context_world=cnl/article-summary.sop input_type=tool.article_summary_result
+  rule_world=result-to-reply/article-summary.sop context_world=cnl/article-summary.sop input_type=tool.article_summary_result input_type=plan.article_title_unverified
   rule_world=result-to-reply/extract.sop context_world=cnl/extract.sop input_type=tool.extract_result
   rule_world=result-to-reply/artifact-revision.sop context_world=cnl/artifact-revision.sop
   input_type=tool.extract_selection input_type=session.artifact input_type=turn.passage input_type=plan.artifact_revision_outcome

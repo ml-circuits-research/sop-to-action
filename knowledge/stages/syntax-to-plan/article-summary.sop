@@ -26,4 +26,5 @@
   unless="syntax.relation id=?topic different.from=?publication different.from=?summary different.from=?clause"
   unless="syntax.relation different.id=?publication_link different.id=?topic"
   unless="syntax.nominal different.id=?publication different.id=?summary different.id=?title"
-  emit="plan.article_summary ref.clause=?clause ref.selection=?topic ref.turn=?turn ref.title_marker=?marker edition=?edition words.label=?prefix words.label=?head"
+  emit="sem.terminal_constituent_query as=?query ref.turn=?turn ref.boundary=?marker ref.input=?turn ref.input=?marker words.text=?prefix words.text=?head"
+  emit="ground.article_title ref.clause=?clause ref.selection=?topic ref.query=?query edition=?edition"
