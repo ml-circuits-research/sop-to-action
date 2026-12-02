@@ -22,6 +22,11 @@ test('ordinary chat carries resolved session preferences to the strategy and kee
     assert.equal(after.get('pref.followups')?.val, 'false');
     assert.equal(chat.getMemory().prefs['pref.followups'], 'false');
 
+    await chat.turn('You can ask follow-up questions again.');
+    const enabled = await chat.turn('Can ducks swim?');
+    assert.equal(resolvedConstraints(enabled.circuit).get('pref.followups')?.val, 'true');
+    assert.equal(resolvedConstraints(enabled.circuit).get('max_sentences')?.val, '6');
+
     const fresh = await synth.createSession().turn('Can ducks swim?');
     assert.equal(resolvedConstraints(fresh.circuit).get('max_sentences')?.sourceLayer, 'global');
     assert.notEqual(resolvedConstraints(fresh.circuit).get('pref.followups')?.val, 'false');

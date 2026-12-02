@@ -672,7 +672,7 @@ export class KnowledgeCatalog {
     const clean = String(phrase ?? '').trim().toLowerCase();
     if (!clean) return;
     const wc = clean.split(' ').length;
-    if (wc > this.maxLexicalNgram) this.maxLexicalNgram = Math.min(4, wc);
+    this.maxLexicalNgram = Math.max(this.maxLexicalNgram, wc);
     if (!this.lexicalMap.has(clean)) this.lexicalMap.set(clean, []);
     const bucket = this.lexicalMap.get(clean);
     if (!bucket.some((x) => x.kind === entry.kind && x.value === entry.value)) {
