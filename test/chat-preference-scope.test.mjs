@@ -52,3 +52,46 @@ test('a leading preference sentence leaves the following question available to e
     await synth.close();
   }
 });
+
+test('every strategy can answer a direct request for a remembered name with one word', async () => {
+  const synth = await createSynthesizer({ strategy: 'ensemble', seed: 101 });
+  try {
+    const chat = synth.createSession();
+    await chat.turn('Hi, I am Eliza, and I love lighthouses.');
+    const sessionSnapshot = chat.getMemory();
+    const compare = async (text, memory = sessionSnapshot) =>
+      (await synth.compareTurn(text, { sessionSnapshot: memory })).results;
+    const nameQuestion = 'What is my name? Answer with a single word.';
+
+    for (const prompt of [nameQuestion, 'Tell me my name in one word.']) {
+      for (const { strategy, reply, valid } of await compare(prompt)) {
+        assert.equal(reply, 'Eliza', strategy);
+        assert.equal(valid, true, strategy);
+      }
+    }
+
+    for (const prompt of [
+      'What is my name?',
+      'Who am I? Answer with a single word.',
+    ]) {
+      for (const { strategy, reply } of await compare(prompt)) {
+        assert.match(reply, /^You are Eliza,.*lighthouse/i, strategy);
+      }
+    }
+
+    for (const { strategy, reply } of await compare('Do you know my name? Answer with one word: yes or no.')) {
+      assert.doesNotMatch(reply, /^Eliza[.!]?$/i, strategy);
+    }
+    for (const { strategy, reply } of await compare('What do I love? Answer with a single word.')) {
+      assert.doesNotMatch(reply, /\bEliza\b/, strategy);
+    }
+    for (const { strategy, reply } of await compare(nameQuestion, synth.createSession().getMemory())) {
+      assert.match(reply, /haven't told me your name/i, strategy);
+    }
+    for (const { strategy, reply } of await compare(nameQuestion, { ...sessionSnapshot, userName: 'Maria Silva' })) {
+      assert.match(reply, /^You are Maria Silva\b/, strategy);
+    }
+  } finally {
+    await synth.close();
+  }
+});

@@ -15,6 +15,8 @@
 @s2a.w.elaborate core.word text="tell me more" text=elaborate text="go on" text="more details" text="explain further" means=s2a.intent.elaborate core.source="s2a-local 1"
 @s2a.w.self_bot core.word text="who are you" text="what are you" text="what can you do" means=s2a.intent.self_bot core.source="s2a-local 1"
 @s2a.w.self_user core.word text="who am i" text="what is my name" text="do you know my name" text="know my name" text="me my name" means=s2a.intent.self_user core.source="s2a-local 1"
+# These requests ask for the name value within the broader self_user intent.
+@s2a.w.self_user_name core.word text="what is my name" text="me my name" means=s2a.intent.self_user_name core.source="s2a-local 1"
 @s2a.w.name_origin core.word text="named you" text="your name come" text="name mean" text="why the name" text="who is olivaw" text="who was olivaw" text="who is daneel" text="where does your" means=s2a.intent.name_origin core.source="s2a-local 1"
 @s2a.w.thanks core.word text=thanks text="thank you" means=s2a.intent.thanks core.source="s2a-local 1"
 @s2a.w.what core.word text="what is" text="what are" text="who is" text="who was" text="tell me about" means=s2a.intent.ask_def core.source="s2a-local 1"

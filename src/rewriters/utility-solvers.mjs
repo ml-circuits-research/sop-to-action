@@ -15,6 +15,7 @@ function addUtilityFinding(circuit, added, data, wave) {
     entity: data.entity || undefined,
     attr: data.attr || undefined,
     val: data.val !== undefined ? String(data.val) : undefined,
+    answer_to: data.answerTo ? `$${data.answerTo}` : undefined,
     text: data.text,
     source_shard: data.sourceShard || 'utility',
     source_wire: data.sourceWire || undefined,
@@ -24,6 +25,7 @@ function addUtilityFinding(circuit, added, data, wave) {
     entity: 'atom',
     attr: 'atom',
     val: 'string',
+    answer_to: 'ref',
     text: 'string',
     source_shard: 'string',
     source_wire: 'atom',
@@ -657,14 +659,19 @@ export function opUtilitySolve({ circuit, ctx, wave }) {
 
   if (qKind === 'self_user') {
     const likes = session.memory?.likes || [];
+    // The self_user cue also covers broad identity and name verification questions.
+    const asksForName = circuit.byType('lex.cue').some((cue) =>
+      attrFirst(cue, 'kind') === 'intent' && attrFirst(cue, 'value') === 'self_user_name');
+    const nameAnswer = asksForName ? session.userName : null;
     const userMsg = session.userName
       ? `You are ${session.userName}${likes.length ? `, and you mentioned enjoying ${likes.join(', ')}` : ''}`
       : `You haven't told me your name yet${likes.length ? `, though you mentioned enjoying ${likes.join(', ')}` : ' — say "I am <your name>" or "My name is <your name>" and I will remember it'}`;
     addUtilityFinding(circuit, added, {
       kind: 'direct_fact',
-      entity: session.userName || 'user',
+      entity: 'user',
       attr: 'user_identity',
-      val: userMsg,
+      val: nameAnswer || userMsg,
+      answerTo: nameAnswer ? q?.id : undefined,
       text: userMsg,
       sourceShard: 'session.self',
       interest: 7.0,
