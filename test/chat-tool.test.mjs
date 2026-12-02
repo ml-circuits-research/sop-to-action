@@ -18,7 +18,7 @@ import {
   resolveReplyStyle,
 } from '../src/rewriters/transforms.mjs';
 import {
-  AVAILABLE_STRATEGIES,
+  LEGACY_STRATEGIES,
   assertOpDeclarations,
   checkOpDeclarations,
   createSynthesizer,
@@ -250,7 +250,7 @@ test('final-answer discipline: a bound final_answer cue yields a token-first sho
 test('number-only requests render the shared grounded value across strategies', async () => {
   const synth = await createSynthesizer({ strategy: 'decision-table', storage: 'memory', seed: 101 });
   try {
-    for (const strategyOverride of AVAILABLE_STRATEGIES) {
+    for (const strategyOverride of LEGACY_STRATEGIES) {
       const s = synth.createSession();
       const res = await s.turn('How many legs does a spider have? Answer with just the number.', { strategyOverride });
       assert.ok(res.circuit.byType('lex.cue').some((c) => attrFirst(c, 'value') === 'number_only'), strategyOverride);

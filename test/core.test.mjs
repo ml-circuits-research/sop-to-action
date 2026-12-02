@@ -129,7 +129,7 @@ test('Closed SOP schemas validate worlds, reject bad keys/joins, and validate li
     assert.equal(tr.ok, true, `${wf} sopworld violations: ${JSON.stringify(tr.violations)}`);
   }
 
-  const synth = await createSynthesizer({ nluStrategy: 'spacy', seed: 11 });
+  const synth = await createSynthesizer({ strategy: 'guided-synthesis', nluStrategy: 'spacy', seed: 11 });
   try {
     const s = synth.createSession();
     const t = await s.turn('What if Earth had rings like Saturn?');
@@ -144,7 +144,7 @@ test('Closed SOP schemas validate worlds, reject bad keys/joins, and validate li
 
 test('demo-chat spell-bridge fixes noisy typos before feeding cleanText to soplang-nlu and synthesizer', async () => {
   const spell = await createSpellBridge({ strategy: 'hybrid' });
-  const synth = await createSynthesizer({ nluStrategy: 'spacy', seed: 101 });
+  const synth = await createSynthesizer({ strategy: 'guided-synthesis', nluStrategy: 'spacy', seed: 101 });
   try {
     const raw = 'cna pengiuns fly or wyh do tehy have wnigs?';
     const sr = await spell.check(raw);
@@ -180,7 +180,7 @@ test('Lexical binding uses core.word wires (lex.cue) and g_interpret with zero r
     }
   }
 
-  const synth = await createSynthesizer({ nluStrategy: 'spacy', seed: 101 });
+  const synth = await createSynthesizer({ strategy: 'guided-synthesis', nluStrategy: 'spacy', seed: 101 });
   try {
     const s = synth.createSession();
     const res = await s.turn('Which countries border Romania?');
@@ -194,7 +194,7 @@ test('Lexical binding uses core.word wires (lex.cue) and g_interpret with zero r
 });
 
 test('Ontological ask_def queries resolve country aliases (USA) without river collision and use k.words definitions', async () => {
-  const synth = await createSynthesizer({ nluStrategy: 'spacy', seed: 101 });
+  const synth = await createSynthesizer({ strategy: 'guided-synthesis', nluStrategy: 'spacy', seed: 101 });
   try {
     const s = synth.createSession();
 

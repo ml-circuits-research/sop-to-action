@@ -21,6 +21,7 @@
 # Work on the user's payload: the base requirement is "transform this text", the requesting intent
 # narrows it (a two-tag requirement only an op that declares BOTH satisfies).
 @pt.transform_text plan.template name=transform_text_task level=subgoal order=1 requires=transform_text
+@pt.summarize_outline plan.template name=summarize_outline_task level=subgoal level=subgoal order=1 order=2 requires=summarize_text requires=outline_text input_source=turn input_source=previous
 
 # Weave a short piece from what the catalog holds.
 @pt.compose plan.template name=compose_task level=subgoal order=1 requires=compose_narrative

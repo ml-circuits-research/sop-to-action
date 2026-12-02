@@ -16,23 +16,23 @@
 #                        doubled           collapse an immediately repeated word ("the the")
 #                        double_space      collapse runs of spaces
 #                        space_before_punct remove the space before , . ; : ! ?
-#                        lowercase_i       a standalone "i" becomes "I"
+#                        exact_token       replace a case-sensitive token
 #                        sentence_capital  every sentence starts with a capital
 #                        sentence_period   the last sentence ends with . ! ?
-#                        a_an              "a"/"an" agree with the next word (except= opt-outs)
+#                        context_form      select one form from the following token class
 #                        phrasal detectors need no `from`; phrasal rules carry no `detect`.
 #
 #   text.rewrite_pattern one register rewrite pair. `register` is formal|casual|neutral; the op
 #                        rewrites in the requested direction only (no free generation).
 #
-#   text.extract_type    one extraction target. `detect` is sentence|digits|year|month|capital;
+#   text.extract_type    one extraction target. `detect` is sentence|digits|digit_width|token_member|initial_uppercase;
 #                        `word` lists the lexical evidence a detector needs (month names).
 #
 #   text.request_cue     the intent-cue values that are request *headers* in front of a payload
 #                        ("Proofread this: ..."), so `text.extract_payload` can strip the header
 #                        from a turn that has no colon. Data, not code.
 
-@w.s2a.text core.module name=w.s2a.text version=1 exports=text.correction exports=text.rewrite_pattern exports=text.extract_type exports=text.request_cue
+@w.s2a.text core.module name=w.s2a.text version=1 exports=text.correction exports=text.rewrite_pattern exports=text.extract_type exports=text.request_cue exports=text.layout
 
 # ==============================================================================
 # SCHEMA (closed)
@@ -40,10 +40,14 @@
 @text.correction core.type of=text.correction closed=true
 @text.correction.rule core.slot of=text.correction key=rule id=true required=true present=true kind=atom
 @text.correction.stage core.slot of=text.correction key=stage required=true present=true kind=atom enum=spell enum=grammar enum=style
-@text.correction.detect core.slot of=text.correction key=detect kind=atom enum=phrase enum=doubled enum=double_space enum=space_before_punct enum=lowercase_i enum=sentence_capital enum=sentence_period enum=a_an
+@text.correction.detect core.slot of=text.correction key=detect kind=atom enum=phrase enum=doubled enum=double_space enum=space_before_punct enum=exact_token enum=sentence_capital enum=sentence_period enum=context_form
 @text.correction.from core.slot of=text.correction key=from kind=atom kind=string
 @text.correction.to core.slot of=text.correction key=to kind=atom kind=string
 @text.correction.except core.slot of=text.correction key=except many=true kind=atom
+@text.correction.form core.slot of=text.correction key=form many=true kind=string kind=atom
+@text.correction.starts_with core.slot of=text.correction key=starts_with many=true kind=string kind=atom
+@text.correction.min_next core.slot of=text.correction key=min_next kind=integer min=1
+@text.correction.marker core.slot of=text.correction key=marker many=true kind=string
 @text.correction.note core.slot of=text.correction key=note kind=string kind=atom
 
 @text.rewrite_pattern core.type of=text.rewrite_pattern closed=true
@@ -54,8 +58,22 @@
 
 @text.extract_type core.type of=text.extract_type closed=true
 @text.extract_type.name core.slot of=text.extract_type key=name id=true required=true present=true kind=atom
-@text.extract_type.detect core.slot of=text.extract_type key=detect required=true present=true kind=atom enum=sentence enum=digits enum=year enum=month enum=capital
+@text.extract_type.detect core.slot of=text.extract_type key=detect required=true present=true kind=atom enum=sentence enum=digits enum=digit_width enum=token_member enum=initial_uppercase
 @text.extract_type.word core.slot of=text.extract_type key=word many=true kind=atom
+
+@text.extract_type.empty core.slot of=text.extract_type key=empty kind=string required=true
+@text.extract_type.width core.slot of=text.extract_type key=width kind=integer min=1
+@text.extract_type.default core.slot of=text.extract_type key=default kind=boolean
+
+@text.layout core.type of=text.layout closed=true
+@text.layout.abbreviation core.slot of=text.layout key=abbreviation many=true kind=string
+@text.layout.sentence_break core.slot of=text.layout key=sentence_break many=true kind=string required=true
+@text.layout.decimal_break core.slot of=text.layout key=decimal_break kind=string
+@text.layout.unspaced_break core.slot of=text.layout key=unspaced_break many=true kind=string
+@text.layout.bullet core.slot of=text.layout key=bullet many=true kind=string required=true
+@text.layout.number_marker core.slot of=text.layout key=number_marker many=true kind=string required=true
+@text.layout.number_template core.slot of=text.layout key=number_template kind=string required=true
+@text.layout.bullet_template core.slot of=text.layout key=bullet_template kind=string required=true
 
 @text.request_cue core.type of=text.request_cue closed=true
 @text.request_cue.value core.slot of=text.request_cue key=value id=true required=true present=true kind=atom
@@ -64,8 +82,8 @@
 # 1. SPELL / SPACING (stage=spell)
 # ==============================================================================
 @pr.double_space     text.correction rule=double_space stage=spell detect=double_space note="collapse a run of spaces"
-@pr.space_before_punct text.correction rule=space_before_punct stage=spell detect=space_before_punct note="no space before , . ; : ! ?"
-@pr.lowercase_i      text.correction rule=lowercase_i stage=spell detect=lowercase_i note="the pronoun i is always capital"
+@pr.space_before_punct text.correction rule=space_before_punct stage=spell detect=space_before_punct marker="," marker="." marker=";" marker=":" marker="!" marker="?" note="no space before , . ; : ! ?"
+@pr.lowercase_i      text.correction rule=lowercase_i stage=spell detect=exact_token from=i to=I note="the pronoun i is always capital"
 @pr.doubled_word     text.correction rule=doubled_word stage=spell detect=doubled note="an immediately repeated word collapses"
 @pr.teh             text.correction rule=teh stage=spell from=teh to=the
 @pr.recieve         text.correction rule=recieve stage=spell from=recieve to=receive
@@ -83,11 +101,11 @@
 # ==============================================================================
 # 2. GRAMMAR (stage=grammar)
 # ==============================================================================
-@pr.sentence_capital text.correction rule=sentence_capital stage=style detect=sentence_capital note="a sentence starts with a capital"
-@pr.sentence_period  text.correction rule=sentence_period stage=style detect=sentence_period note="a sentence ends with . ! ?"
+@pr.sentence_capital text.correction rule=sentence_capital stage=style detect=sentence_capital marker="." marker="!" marker="?" marker="\n" note="a sentence starts with a capital"
+@pr.sentence_period  text.correction rule=sentence_period stage=style detect=sentence_period to="." marker="." marker="!" marker="?" marker=":" marker=";" marker="," marker="\"" marker="'" marker=")" marker="]" note="ensure a terminal marker"
 # a/an agreement. `except` holds the words whose spelling starts with a vowel but whose sound does
 # not ("a university", "a one-off") and the silent-h words ("an hour", "an honest").
-@pr.article_aan      text.correction rule=article_aan stage=grammar detect=a_an except=university except=unique except=unit except=user except=union except=european except=one except=useful except=hour except=honest except=honor
+@pr.article_aan      text.correction rule=article_aan stage=grammar detect=context_form form=a form=an min_next=2 starts_with=a starts_with=e starts_with=i starts_with=o starts_with=u except=university except=unique except=unit except=user except=union except=european except=one except=useful except=hour except=honest except=honor
 @pr.your_welcome     text.correction rule=your_welcome stage=grammar from="your welcome" to="you're welcome"
 @pr.should_of        text.correction rule=should_of stage=grammar from="should of" to="should have"
 @pr.could_of         text.correction rule=could_of stage=grammar from="could of" to="could have"
@@ -123,11 +141,11 @@
 # ==============================================================================
 # 4. EXTRACTION TYPES
 # ==============================================================================
-@ex.items   text.extract_type name=items detect=sentence
-@ex.numbers text.extract_type name=numbers detect=digits
-@ex.years   text.extract_type name=years detect=year
-@ex.names   text.extract_type name=names detect=capital
-@ex.dates   text.extract_type name=dates detect=month word=january word=february word=march word=april word=may word=june word=july word=august word=september word=october word=november word=december
+@ex.items   text.extract_type name=items detect=sentence default=true empty="No {type} found in the supplied text."
+@ex.numbers text.extract_type name=numbers detect=digits empty="No {type} found in the supplied text."
+@ex.years   text.extract_type name=years detect=digit_width width=4 empty="No {type} found in the supplied text."
+@ex.names   text.extract_type name=names detect=initial_uppercase empty="No {type} found in the supplied text."
+@ex.dates   text.extract_type name=dates detect=token_member word=january word=february word=march word=april word=may word=june word=july word=august word=september word=october word=november word=december empty="No {type} found in the supplied text."
 
 # ==============================================================================
 # 5. REQUEST HEADERS (the cue values that introduce a payload)
@@ -141,3 +159,6 @@
 @tq.extract_dates text.request_cue value=request_extract_dates
 @tq.extract_names text.request_cue value=request_extract_names
 @tq.extract_numbers text.request_cue value=request_extract_numbers
+
+# Layout used by the text tool payload interpreter.
+@layout.default text.layout sentence_break="." sentence_break="!" sentence_break="?" sentence_break=";" decimal_break="." unspaced_break=";" abbreviation="dr." abbreviation="mr." abbreviation="ms." abbreviation="mrs." abbreviation="prof." abbreviation="st." abbreviation="jr." abbreviation="sr." abbreviation="inc." abbreviation="vs." abbreviation="u.s." abbreviation="u.k." abbreviation="e.g." abbreviation="i.e." abbreviation="etc." bullet="- " bullet="* " bullet="• " number_marker="." number_marker=")" number_template="{index}. {item}" bullet_template="- {item}"

@@ -285,6 +285,15 @@
 @d.self.who.1 discourse.pattern move=self_identity weight=3 tone=warm text="I am Olivaw — a symbolic reasoning and dialogue system grounded purely in SOP Lang circuits, no neural LLM in the loop. I can answer general-culture, science, history, geography and myth-busting questions, give practical tips, remember facts from our chat, solve exact arithmetic or unit conversions, teachable rules, and tell you honestly when something is unknown"
 @d.self.who.2 discourse.pattern move=self_identity weight=2 tone=curious text="Olivaw speaking — circuits, not neurons: general culture, science, history, geography, myths, practical tips, arithmetic and unit conversions, and honest abstention whenever I do not know. What shall we look into?"
 
+# User identity uses names supplied in this session.
+@d.user.identity.prior discourse.pattern move=user_identity when=prior_name text="You introduced yourself as {former_name}, then told me your name was {name}. You can change it again by telling me your name"
+@d.user.identity.introduced_likes discourse.pattern move=user_identity when=introduced_with_likes text="You just told me your name is {name}, and you mentioned enjoying {likes}"
+@d.user.identity.introduced discourse.pattern move=user_identity when=introduced text="You just told me your name is {name}"
+@d.user.identity.current_likes discourse.pattern move=user_identity when=current_with_likes text="You are {name}, and you mentioned enjoying {likes}"
+@d.user.identity.current discourse.pattern move=user_identity when=current text="You are {name}"
+@d.user.identity.unnamed_likes discourse.pattern move=user_identity when=unnamed_with_likes text="You haven't told me your name yet, though you mentioned enjoying {likes}"
+@d.user.identity.unnamed discourse.pattern move=user_identity text="You haven't told me your name yet. Tell me your name and I will remember it"
+
 # The name's origin (asked as "why are you called Olivaw?" etc.) — data, not code.
 @d.self.origin.1 discourse.pattern move=self_name_origin weight=3 tone=warm text="Olivaw comes from R. Daneel Olivaw, Isaac Asimov's robot in The Caves of Steel and the Robot novels — the partner detective who never invents and says honestly when he does not know. That is the personality I run on, so I carry the name"
 @d.self.origin.2 discourse.pattern move=self_name_origin weight=2 tone=curious text="From R. Daneel Olivaw, Asimov's honest robot — precise, never inventing, partnered with a human. I took the surname because my circuits aim at exactly that character"
@@ -296,8 +305,11 @@
 @d.recall_request.1 discourse.pattern move=recall_request weight=1 tone=neutral text="Your previous message was “{previous}”."
 @d.recall_request.narrative discourse.pattern move=recall_narrative_request weight=1 tone=neutral text="You said “{previous}” in the context of a story about {subject}."
 @d.recall_request.empty discourse.pattern move=recall_request_empty weight=1 tone=neutral text="There is no previous message from you in this session."
+@d.recall_request.describe_narrative discourse.pattern move=describe_narrative_task weight=1 tone=neutral text="write a {size}story{subject}"
+@d.recall_request.describe_summary discourse.pattern move=describe_summary_task weight=1 tone=neutral text="summarize the material you gave me"
+@d.recall_request.understand_prior_task discourse.pattern move=understand_prior_task weight=1 tone=neutral text="Yes. You asked me to {action}."
+@d.recall_request.reiterate_prior_task discourse.pattern move=reiterate_prior_task weight=1 tone=neutral text="You asked me to {action}.\n\n{artifact}"
+@d.recall_request.evidence_gap discourse.pattern move=reiterate_task_evidence_gap weight=1 tone=neutral text="You asked me to {action}. I did not have enough verified material to complete that request."
+@d.recall_request.missed discourse.pattern move=reiterate_task_missed weight=1 tone=neutral text="You asked me to {action}. I missed that request."
 
-@d.recall_request.understand_narrative discourse.pattern move=understand_narrative_request weight=1 tone=neutral text="Yes. You asked me to write a {size}story{subject}."
-@d.recall_request.reiterate_narrative discourse.pattern move=reiterate_narrative_request weight=1 tone=neutral text="You asked me to write a {size}story{subject}.\n\n{story}"
-@d.recall_request.reiterate_narrative_gap discourse.pattern move=reiterate_narrative_gap weight=1 tone=neutral text="You asked me to write a {size}story{subject}. I did not have enough verified material to write the account you asked for."
-@d.recall_request.reiterate_narrative_missed discourse.pattern move=reiterate_narrative_missed weight=1 tone=neutral text="You asked me to write a {size}story{subject}. I missed that request."
+@d.recall_request.clarify discourse.pattern move=clarify_prior_task weight=1 tone=neutral text="Are you referring to the request to {action}?"

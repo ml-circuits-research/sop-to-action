@@ -29,7 +29,9 @@ export function maskQuotedSelfReferences(text) {
  * Pure character-loop multi-sentence splitter (zero regexes) preserving decimals (1.10)
  * and common abbreviations (Dr., Mr., U.S., Inc.) for dynamic paragraph/discourse parsing.
  */
-export function splitSentencesClean(text) {
+export function splitSentencesClean(text, {
+  abbreviations = ABBREVS, sentenceBreaks = '.!?;', decimalBreak = '.', unspacedBreaks = ';',
+} = {}) {
   const s = String(text ?? '').trim();
   if (!s) return [];
   const out = [];
@@ -43,16 +45,16 @@ export function splitSentencesClean(text) {
       start = i + 1;
       continue;
     }
-    if (ch === '.' || ch === '!' || ch === '?' || ch === ';') {
-      if (ch === '.' && isDigitChar(s[i - 1]) && isDigitChar(s[i + 1])) continue;
-      if (ch === '.') {
+    if (sentenceBreaks.includes(ch)) {
+      if (ch === decimalBreak && isDigitChar(s[i - 1]) && isDigitChar(s[i + 1])) continue;
+      if (abbreviations.size) {
         let j = i - 1;
         while (j >= start && s[j] !== ' ' && s[j] !== '\t') j--;
         const lastWord = s.slice(j + 1, i + 1).toLowerCase();
-        if (ABBREVS.has(lastWord)) continue;
+        if (abbreviations.has(lastWord)) continue;
       }
       const nextCh = s[i + 1];
-      if (!nextCh || nextCh === ' ' || nextCh === '\n' || nextCh === '\t' || ch === ';') {
+      if (!nextCh || nextCh === ' ' || nextCh === '\n' || nextCh === '\t' || unspacedBreaks.includes(ch)) {
         const piece = s.slice(start, i + 1).trim();
         if (piece) out.push(piece);
         start = i + 1;

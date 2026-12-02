@@ -1,6 +1,6 @@
 # English conversations from independent sources
 
-The regular chat evaluation keeps the hand-checked regression cases, then runs the ensemble on a fresh stratified **1% sample of 20,000 WildChat conversations**. A targeted regression command only runs the requested cases. Use the external command for another sample size, seed, or strategy.
+The regular chat evaluation runs the public wire engine on the hand-checked regression cases and a fresh stratified **1% sample of 20,000 WildChat conversations**. An unfiltered `--strategies all` run uses the same sample seed for the wire and ensemble comparison. A targeted regression command runs the requested cases. Use the external command for another sample size, seed, or strategy.
 
 ```sh
 npm run eval:chat

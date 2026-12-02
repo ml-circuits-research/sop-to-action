@@ -1,5 +1,5 @@
 # Closed SOP Lang v1.1 schema for the sop-to-action Blackboard wires (local to sop-to-action).
-@w.s2a.blackboard core.module name=w.s2a.blackboard version=1 exports=turn.meta exports=lex.cue exports=turn.entity exports=turn.claim exports=turn.question exports=plan.goal exports=plan.step exports=plan.rewrite exports=plan.refinement exports=plan.gap exports=goal.map exports=plan.template exports=constraint.policy exports=constraint.resolved exports=refine.rule exports=solve.finding exports=hypo.state exports=mem.fact exports=mem.said exports=discourse.move exports=chat.reply
+@w.s2a.blackboard core.module name=w.s2a.blackboard version=1 exports=turn.meta exports=lex.cue exports=turn.entity exports=turn.claim exports=turn.question exports=plan.goal exports=plan.step exports=plan.rewrite exports=plan.refinement exports=plan.gap exports=goal.map exports=plan.template exports=constraint.policy exports=constraint.resolved exports=refine.rule exports=solve.finding exports=hypo.state exports=mem.fact exports=mem.said exports=mem.task exports=text.artifact exports=discourse.move exports=chat.reply
 
 @turn.meta core.type of=turn.meta closed=true
 @turn.meta.bound core.slot of=turn.meta key=bound kind=boolean
@@ -91,6 +91,7 @@
 @goal.map.requires core.slot of=goal.map key=requires many=true kind=atom enum=answer_question enum=retrieve_fact enum=compose_narrative enum=transform_text enum=proofread_text enum=summarize_text enum=rewrite_text enum=outline_text enum=extract_text enum=translate_text enum=introspect_catalog enum=compare_entities enum=set_topic enum=confirm_claim enum=acknowledge enum=abstain enum=remember enum=compute enum=reason enum=read_turn enum=plan_step enum=mark_state enum=search_internet enum=list_capabilities enum=sample_fact enum=recall_request
 @goal.map.label core.slot of=goal.map key=label kind=string kind=atom
 @goal.map.unsupported core.slot of=goal.map key=unsupported kind=string kind=atom
+@goal.map.when.arg core.slot of=goal.map key=when.arg. prefix=true many=true kind=atom kind=string kind=boolean kind=number
 @goal.map.priority core.slot of=goal.map key=priority kind=integer min=0 max=1000 default=50
 
 # `plan.template` is a NAMED skeleton: a linear chain of steps, each one a set of required
@@ -106,6 +107,7 @@
 @plan.template.level core.slot of=plan.template key=level many=true kind=atom enum=subgoal enum=primitive
 @plan.template.order core.slot of=plan.template key=order many=true kind=integer min=1
 @plan.template.requires core.slot of=plan.template key=requires many=true kind=atom enum=answer_question enum=retrieve_fact enum=compose_narrative enum=transform_text enum=proofread_text enum=summarize_text enum=rewrite_text enum=outline_text enum=extract_text enum=translate_text enum=introspect_catalog enum=compare_entities enum=set_topic enum=confirm_claim enum=acknowledge enum=abstain enum=remember enum=compute enum=reason enum=read_turn enum=plan_step enum=mark_state enum=search_internet enum=list_capabilities enum=sample_fact enum=recall_request
+@plan.template.input_source core.slot of=plan.template key=input_source many=true kind=atom enum=auto enum=turn enum=prior enum=previous
 @plan.template.unsatisfiable core.slot of=plan.template key=unsatisfiable kind=string kind=atom
 
 # A plan node. `level` says how far the node was refined:
@@ -123,12 +125,15 @@
 @plan.step.cap core.slot of=plan.step key=cap required=true present=true kind=atom
 @plan.step.order core.slot of=plan.step key=order required=true present=true kind=integer min=1
 @plan.step.level core.slot of=plan.step key=level enum=goal enum=subgoal enum=primitive
-@plan.step.status core.slot of=plan.step key=status required=true present=true enum=identified enum=refining enum=executable enum=pending enum=done enum=blocked enum=superseded enum=cancelled enum=failed
+@plan.step.status core.slot of=plan.step key=status required=true present=true enum=identified enum=refining enum=executable enum=pending enum=running enum=done enum=blocked enum=superseded enum=cancelled enum=failed
 @plan.step.serves_intent core.slot of=plan.step key=serves_intent kind=ref type=turn.intent
 @plan.step.constraints core.slot of=plan.step key=constraints many=true kind=ref type=constraint.resolved
 @plan.step.parent core.slot of=plan.step key=parent kind=ref type=plan.step
 @plan.step.children core.slot of=plan.step key=children many=true kind=ref type=plan.step
 @plan.step.depth core.slot of=plan.step key=depth kind=integer min=0
+@plan.step.input_source core.slot of=plan.step key=input_source kind=atom enum=auto enum=turn enum=prior enum=previous
+@plan.step.input_step core.slot of=plan.step key=input_step kind=ref type=plan.step
+@plan.step.arg core.slot of=plan.step key=arg. prefix=true many=true kind=atom kind=string kind=boolean kind=number
 @plan.step.inputs core.slot of=plan.step key=inputs many=true kind=ref
 @plan.step.outputs core.slot of=plan.step key=outputs many=true kind=ref
 @plan.step.via_refinement core.slot of=plan.step key=via_refinement kind=ref type=plan.refinement
@@ -196,6 +201,7 @@
 @solve.finding.domains core.slot of=solve.finding key=domains kind=string
 @solve.finding.count core.slot of=solve.finding key=count kind=string
 @solve.finding.nearest core.slot of=solve.finding key=nearest kind=string
+@solve.finding.artifact core.slot of=solve.finding key=artifact kind=ref type=text.artifact
 @solve.finding.arc core.slot of=solve.finding key=arc kind=string
 @solve.finding.opening core.slot of=solve.finding key=opening kind=string
 @solve.finding.protagonist core.slot of=solve.finding key=protagonist kind=string
@@ -216,6 +222,30 @@
 @mem.said.entity core.slot of=mem.said key=entity required=true present=true kind=atom kind=string
 @mem.said.key core.slot of=mem.said key=key required=true present=true kind=atom kind=string
 @mem.said.val core.slot of=mem.said key=val required=true present=true kind=string kind=atom
+
+# Cross-turn provenance names the source turn and its local wire IDs; these are not live refs.
+@text.artifact core.type of=text.artifact closed=true
+@text.artifact.kind core.slot of=text.artifact key=kind required=true present=true kind=atom
+@text.artifact.text core.slot of=text.artifact key=text required=true present=true kind=string
+@text.artifact.origin core.slot of=text.artifact key=origin kind=atom enum=turn enum=prior enum=step
+@text.artifact.source_shard core.slot of=text.artifact key=source_shard kind=string kind=atom
+@text.artifact.source_wire core.slot of=text.artifact key=source_wire kind=atom
+@text.artifact.source_turn core.slot of=text.artifact key=source_turn kind=integer min=1
+@text.artifact.source_goal core.slot of=text.artifact key=source_goal kind=atom
+@text.artifact.status core.slot of=text.artifact key=status kind=atom enum=ready enum=delivered
+@text.artifact.response_status core.slot of=text.artifact key=response_status kind=atom enum=answered enum=missing_knowledge enum=ambiguous_knowledge
+@text.artifact.reusable core.slot of=text.artifact key=reusable kind=boolean
+
+@mem.task core.type of=mem.task closed=true
+@mem.task.kind core.slot of=mem.task key=kind required=true present=true kind=atom
+@mem.task.intent core.slot of=mem.task key=intent kind=atom
+@mem.task.target core.slot of=mem.task key=target kind=string kind=atom
+@mem.task.request core.slot of=mem.task key=request kind=string
+@mem.task.source_turn core.slot of=mem.task key=source_turn required=true present=true kind=integer min=1
+@mem.task.source_goal core.slot of=mem.task key=source_goal kind=atom
+@mem.task.status core.slot of=mem.task key=status required=true present=true kind=atom enum=delivered enum=blocked enum=failed enum=undelivered
+@mem.task.immediate core.slot of=mem.task key=immediate kind=boolean
+@mem.task.artifact core.slot of=mem.task key=artifact kind=ref type=text.artifact
 
 @discourse.move core.type of=discourse.move closed=true
 @discourse.move.order core.slot of=discourse.move key=order required=true present=true kind=integer min=1
@@ -301,3 +331,5 @@
 @search.result.title core.slot of=search.result key=title kind=string required=true
 @search.result.url core.slot of=search.result key=url kind=string required=true
 @search.result.snippet core.slot of=search.result key=snippet kind=string
+
+@chat.reply.result core.slot of=chat.reply key=result kind=atom enum=answered enum=unsupported enum=ambiguous_request enum=missing_knowledge enum=ambiguous_knowledge

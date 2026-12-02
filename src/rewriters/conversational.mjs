@@ -153,6 +153,14 @@ function needsSpace(sep, clause) {
   return code >= 0x00c0 && code <= 0x024f; // accented Latin letters
 }
 
+const startsCapitalized = (value) => {
+  const first = Array.from(value)[0];
+  return Boolean(first && first === first.toUpperCase() && first !== first.toLowerCase());
+};
+
+const isCastName = (value) => startsCapitalized(value) && Array.from(value).every((char) =>
+  char === ' ' || char === '-' || char === "'" || char.toUpperCase() !== char.toLowerCase());
+
 const WORDS_PER_STORY_PAGE = 250;
 const STORY_BEATS = [
   ['story_setup'],
@@ -265,13 +273,13 @@ export function opTextCompose({ circuit, ctx, wave, args = {}, stepWire = null }
     if (attrFirst(intent, 'arg.trait') === 'kind') conditions.push('kind_character');
 
     const protagonist = priorProtagonist || actor || render(circuit, ctx, 'story_protagonist')?.text;
-    const heroicCast = /\b(?:hero|heroine)\b/i.test(cast);
+    const heroicCast = attrFirst(intent, 'arg.heroic') === 'true';
     const arcConditions = heroicCast ? ['heroic_cast', ...conditions]
       : targetWords > 275 ? ['adventure', ...conditions] : conditions;
     const arc = priorArc ? { text: priorArc }
       : render(circuit, ctx, 'story_arc', {}, arcConditions);
     if (protagonist && arc) {
-      const lead = name || (/^\p{Lu}[\p{L}' -]+$/u.test(cast) ? cast : 'They');
+      const lead = name || (isCastName(cast) ? cast : 'They');
       const slots = { actor: protagonist, lead };
       const opening = priorOpening || render(circuit, ctx, 'story_opening', slots, conditions)?.text;
       const paragraphs = STORY_BEATS.map((moves) => moves.flatMap((move) => {
@@ -280,7 +288,7 @@ export function opTextCompose({ circuit, ctx, wave, args = {}, stepWire = null }
       }));
       if (opening && paragraphs.flat().filter((beat) => beat.core).length === CORE_STORY_MOVES.size) {
         paragraphs[0].unshift({ text: opening, core: true });
-        const frame = ent && (name || /^[\p{Lu}]/u.test(cast)) ? render(circuit, ctx, 'story_fiction_frame')?.text : '';
+        const frame = ent && (name || startsCapitalized(cast)) ? render(circuit, ctx, 'story_fiction_frame')?.text : '';
         const budget = targetWords ? Math.max(1, targetWords - wordCount(frame)) : 0;
         const sized = sizeStory(paragraphs, budget);
         let text = targetWords >= 150 ? sized.join('\n\n') : sized.join(' ');
@@ -499,27 +507,49 @@ export function opKnowledgeRandomFact({ circuit, ctx, wave }) {
   return { summary: `sampled ${entry.wireId}` };
 }
 
+function recallableTask(lastTurn, earlierTurn) {
+  const narrative = lastTurn?.narrative;
+  if (!narrative) {
+    if (lastTurn?.task?.kind !== 'summarize') return null;
+    return {
+      description: 'describe_summary_task',
+      text: lastTurn.task.delivered ? lastTurn.lastArtifact?.text : '',
+      artifact: 'summary_result',
+    };
+  }
+
+  const pages = Number(narrative.pages);
+  const words = Number(narrative.words);
+  let size = '';
+  if (pages > 0) size = `${pages === 1 ? 'one' : pages}-page `;
+  else if (narrative.style === 'revision' && words > earlierTurn?.narrative?.wordCount) size = 'longer ';
+  else if (words > 0) size = `${words}-word `;
+  const subject = narrative.name || narrative.topic || narrative.cast;
+  return {
+    description: 'describe_narrative_task',
+    slots: { size, subject: subject ? ` about ${subject}` : '' },
+    text: ['narrative_result', 'compose_story'].includes(narrative.outcome) ? narrative.deliveredText || lastTurn.replyText : '',
+    artifact: 'narrative_result',
+    gap: narrative.outcome === 'compose_thin' ? 'reiterate_task_evidence_gap' : '',
+  };
+}
+
 export function opSessionRecallRequest({ circuit, ctx, wave, stepWire = null }) {
-  const lastTurn = ctx.session?.history?.at(-1);
+  const history = ctx.session?.history || [];
+  const lastTurn = history.at(-1);
   const previous = lastTurn?.userText;
   const narrative = lastTurn?.narrative;
   const subject = narrative?.name || narrative?.topic || narrative?.cast;
   const repair = attrFirst(capabilityIntent(circuit, stepWire), 'arg.repair', '');
-  if (repair && narrative) {
-    const pages = Number(narrative.pages);
-    const subjectPhrase = subject ? ` about ${subject}` : '';
-    const story = ['narrative_result', 'compose_story'].includes(narrative.outcome)
-      ? lastTurn.replyText : '';
-    const words = Number(narrative.words);
-    let size = '';
-    if (pages > 0) size = `${pages === 1 ? 'one' : pages}-page `;
-    else if (narrative.style === 'revision' && words > ctx.session.history.at(-2)?.narrative?.wordCount) size = 'longer ';
-    else if (words > 0) size = `${words}-word `;
-    const move = repair === 'understanding' ? 'understand_narrative_request'
-      : story ? 'reiterate_narrative_request'
-        : narrative.outcome === 'compose_thin' ? 'reiterate_narrative_gap' : 'reiterate_narrative_missed';
+  const task = repair && recallableTask(lastTurn, history.at(-2));
+  if (task) {
+    const action = render(circuit, ctx, task.description, task.slots)?.text;
+    const repeat = repair === 'reiterate' && task.text;
+    const move = repair === 'understanding' ? 'understand_prior_task'
+      : repair === 'clarify' ? 'clarify_prior_task'
+        : repeat ? 'reiterate_prior_task' : task.gap || 'reiterate_task_missed';
     return answerFromPattern(circuit, ctx, wave, 'session.recall_request', move,
-      { size, subject: subjectPhrase, story }, move === 'reiterate_narrative_request' ? 'narrative_result' : undefined);
+      { action, artifact: task.text }, repeat ? task.artifact : undefined);
   }
   const move = !previous ? 'recall_request_empty' : subject ? 'recall_narrative_request' : 'recall_request';
   return answerFromPattern(circuit, ctx, wave, 'session.recall_request', move, { previous, subject });

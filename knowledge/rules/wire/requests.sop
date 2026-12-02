@@ -1,0 +1,21 @@
+# Classify individual actions from their own syntax roles. Composition joins action facts by clause.
+@wire.action.proofread graph.rule when="syntax.clause id=?clause form=imperative matches.verb=\"^(proofread|copyedit)$\" count.negation=0" emit="wire.action name=proofread ref.source=?clause"
+@wire.action.summarize graph.rule when="syntax.clause id=?clause form=imperative matches.verb=\"^summari[sz]e$\" count.negation=0" emit="wire.action name=summarize ref.source=?clause"
+@wire.action.formal graph.rule when="syntax.clause id=?clause form=imperative matches.verb=\"^(write|rewrite|make)$\" matches.modifier=\"^formal(?:ly)?$\" count.negation=0" emit="wire.action name=formalize ref.source=?clause"
+@wire.action.casual graph.rule when="syntax.clause id=?clause form=imperative matches.verb=\"^(write|rewrite|make)$\" matches.modifier=\"^casual(?:ly)?$\" count.negation=0" emit="wire.action name=casualize ref.source=?clause"
+@wire.action.outline graph.rule when="syntax.clause id=?clause form=imperative verb=outline count.negation=0" emit="wire.action name=outline ref.source=?clause"
+@wire.action.extract_numbers graph.rule when="syntax.clause id=?clause form=imperative verb=extract complement=?target count.negation=0" when="syntax.nominal id=?target matches.head=\"^numbers?$\"" emit="wire.action name=extract_numbers ref.source=?clause"
+@wire.action.extract_dates graph.rule when="syntax.clause id=?clause form=imperative verb=extract complement=?target count.negation=0" when="syntax.nominal id=?target matches.head=\"^dates?$\"" emit="wire.action name=extract_dates ref.source=?clause"
+
+@wire.reference.artifact graph.rule when="syntax.clause id=?clause complement=?object" when="syntax.nominal id=?object matches.head=\"^(it|that|this|summary|result|output)$\"" emit="wire.anaphor ref.source=?clause"
+@wire.order.then graph.rule when="syntax.coordination conjunction=then first.conjunct=?first last.conjunct=?second count.conjunct=2" emit="wire.ordered ref.first=?first ref.second=?second"
+@wire.order.adverb graph.rule when="syntax.coordination first.conjunct=?first last.conjunct=?second count.conjunct=2" when="syntax.clause id=?second modifier=then" emit="wire.ordered ref.first=?first ref.second=?second"
+
+@wire.ambiguity.actions graph.rule when="wire.action name=?left source=?clause" when="wire.action name=?right source=?clause different.name=?left" emit="wire.ambiguity reason=actions"
+@wire.ambiguity.current_artifacts graph.rule when="wire.action" when="text.artifact id=?first origin=turn" when="text.artifact different.id=?first origin=turn" emit="wire.ambiguity reason=artifacts"
+@wire.ambiguity.prior_artifacts graph.rule stage=1 when="wire.anaphor" when="text.artifact id=?first origin=prior" when="text.artifact different.id=?first origin=prior" unless="text.artifact origin=turn" emit="wire.ambiguity reason=artifacts"
+
+@wire.request.current graph.rule stage=2 when="wire.action name=?action source=?clause" when="text.artifact id=?artifact origin=turn" unless="syntax.clause different.id=?clause" unless="wire.ambiguity" emit="wire.request action=?action ref.source=?clause ref.artifact=?artifact"
+@wire.request.prior graph.rule stage=2 when="wire.action name=?action source=?clause" when="wire.anaphor source=?clause" when="text.artifact id=?artifact origin=prior" unless="text.artifact origin=turn" unless="syntax.clause different.id=?clause" unless="wire.ambiguity" emit="wire.request action=?action ref.source=?clause ref.artifact=?artifact"
+
+@wire.request.ordered_pair graph.rule stage=2 when="wire.ordered first=?first second=?second" when="wire.action name=?left source=?first" when="wire.action name=?right source=?second" when="wire.anaphor source=?second" when="text.artifact id=?artifact origin=turn" unless="syntax.clause different.id=?first different.id=?second" unless="wire.action source=?first different.name=?left" unless="wire.action source=?second different.name=?right" unless="wire.ambiguity" emit="wire.pipeline first_action=?left second_action=?right ref.first=?first ref.second=?second ref.artifact=?artifact"

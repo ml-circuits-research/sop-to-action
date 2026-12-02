@@ -11,8 +11,7 @@ const hasFreshModifier = (words) => words.some((word) => FRESH_MODIFIERS.has(wor
 const SMALL_NUMBERS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
   'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
 const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
-const EXPANSION_WORDS = new Set(['larger', 'longer', 'bigger', 'expand', 'lengthen', 'extend']);
-const CONTRACTION_WORDS = new Set(['shorter', 'smaller', 'shorten', 'condense']);
+const LENGTH_RELATIONS = new Map([['narrative_expand', 2], ['narrative_contract', 0.65]]);
 const REVISION_REFERENTS = new Set(['it', 'this', 'that']);
 const NARRATIVE_OUTCOMES = new Set(['narrative_result', 'compose_story', 'compose_thin']);
 const DETERMINERS = new Set(['a', 'an', 'the', 'some', 'my', 'your', 'our', 'their']);
@@ -81,6 +80,7 @@ function revisionFeatures(previous, { words, pages, direction }) {
     narrative_cast: previous.cast,
     narrative_name: previous.name,
     narrative_trait: previous.trait,
+    narrative_heroic: previous.heroic,
     narrative_audience: previous.audience,
     narrative_arc: previous.arc,
     narrative_opening: previous.opening,
@@ -114,8 +114,14 @@ export function readNarrativeRequest(circuit, { history = [] } = {}) {
     const attached = relations.filter((r) => [clause.id, story?.id].includes(attrFirst(r, 'from')));
     const role = (marker) => circuit.get(attrFirst(attached.find((r) => attrFirst(r, 'marker') === marker), 'to'));
     const modifiers = attrValues(clause, 'modifier').flatMap((word) => word.toLowerCase().split(/\s+/));
-    const direction = [verb, ...modifiers].some((word) => EXPANSION_WORDS.has(word)) ? 2
-      : [verb, ...modifiers].some((word) => CONTRACTION_WORDS.has(word)) ? 0.65 : 0;
+    const editRelation = clauseCues.find((cue) => attrFirst(cue, 'kind') === 'relation'
+      && attrFirst(cue, 'token', '') === verb
+      && (LENGTH_RELATIONS.has(attrFirst(cue, 'value')) || attrFirst(cue, 'value') === 'narrative_revise'));
+    const modifierRelation = clauseCues.find((cue) => attrFirst(cue, 'kind') === 'relation'
+      && modifiers.includes(attrFirst(cue, 'token', ''))
+      && LENGTH_RELATIONS.has(attrFirst(cue, 'value')));
+    const direction = LENGTH_RELATIONS.get(attrFirst(editRelation, 'value'))
+      || LENGTH_RELATIONS.get(attrFirst(modifierRelation, 'value')) || 0;
     const referent = objects.some((w) => REVISION_REFERENTS.has(head(w).toLowerCase()));
     const comparative = attached.some((r) => attrFirst(r, 'marker') === 'than');
     const length = readLength([
@@ -131,8 +137,7 @@ export function readNarrativeRequest(circuit, { history = [] } = {}) {
       && !dependents(story).some((word) => FACT_MODIFIERS.has(word.toLowerCase()) || FICTION_MODIFIERS.has(word.toLowerCase()))
       && (story || referent)
       && (length.pages || length.words || direction)
-      && (expressedDesire || localCue('request_compose') || EXPANSION_WORDS.has(verb) || CONTRACTION_WORDS.has(verb)
-        || ['revise', 'rewrite'].includes(verb))) {
+      && (expressedDesire || localCue('request_compose') || editRelation)) {
       return revisionFeatures(latestNarrative, { ...length, direction });
     }
 
@@ -186,6 +191,8 @@ export function readNarrativeRequest(circuit, { history = [] } = {}) {
       narrative_topic: topic || previous?.topic || '',
       narrative_cast: description || previous?.cast || '',
       narrative_name: name || previous?.name || '',
+      narrative_heroic: previous?.heroic || (cues.some((cue) => attrFirst(cue, 'value') === 'heroic_role'
+        && attrFirst(cue, 'token') === head(apposition || cast).toLowerCase()) ? 'true' : ''),
       narrative_trait: previous?.trait || (dependents(cast).some((word) => KIND_TRAITS.has(word.toLowerCase())) ? 'kind' : ''),
       narrative_audience: children ? 'children' : nominalSurface(circuit, audience) || previous?.audience || '',
     };

@@ -6,6 +6,7 @@ import { createTurnTrace } from './core/turn-trace.mjs';
 import { createRng } from './core/rng.mjs';
 import { SchemaValidator } from './core/schema-validator.mjs';
 import { attrFirst, attrValues, parseSop } from './core/sop.mjs';
+import { commitWireTurn, materializeSessionInputs } from './core/session-artifacts.mjs';
 import { KnowledgeCatalog } from './knowledge/catalog.mjs';
 import { applyStatePrefIntents, effectivePrefs } from './knowledge/preferences.mjs';
 import { ensureWorkingSet } from './knowledge/semantic-prefetch.mjs';
@@ -34,6 +35,7 @@ import { EnsembleStrategy } from './strategies/ensemble.mjs';
 import { EpisodicQudStrategy } from './strategies/episodic-qud.mjs';
 import { GuidedSynthesisStrategy } from './strategies/guided-synthesis.mjs';
 import { HornRegressionStrategy } from './strategies/horn-regression.mjs';
+import { admitWireTurn, runWireTurn } from './strategies/wire.mjs';
 
 const KNOWLEDGE_FILE = (name) => fileURLToPath(new URL(`../knowledge/${name}`, import.meta.url));
 const RULE_FILE = (name) => fileURLToPath(new URL(`../knowledge/rules/${name}`, import.meta.url));
@@ -42,9 +44,9 @@ const SCHEMA_FILE = (name) => fileURLToPath(new URL(`../schemas/${name}`, import
 export const OPS_FILE = KNOWLEDGE_FILE('tools/ops.sop');
 const SYNTAX_SCHEMA_FILE = fileURLToPath(new URL('../../soplang-nlu/schemas/syntax/schema.sop', import.meta.url));
 
-// `ensemble` is first because it is the demo CLI's default: it runs the five member engines on one
-// formalization and picks a winner with the policy in knowledge/rules/ensemble/policy.sop.
-export const AVAILABLE_STRATEGIES = ['ensemble', 'decision-table', 'beam-kernel', 'horn-regression', 'guided-synthesis', 'episodic-qud'];
+export const DEFAULT_STRATEGY = 'wire';
+export const LEGACY_STRATEGIES = ['ensemble', 'decision-table', 'beam-kernel', 'horn-regression', 'guided-synthesis', 'episodic-qud'];
+export const AVAILABLE_STRATEGIES = [DEFAULT_STRATEGY, ...LEGACY_STRATEGIES];
 export const AVAILABLE_STORAGES = ['memory', 'sqlite'];
 
 /**
@@ -102,6 +104,8 @@ function loadIntentPatternsWithMined() {
 }
 
 const STRATEGY_ALIASES = new Map([
+  ['wire', DEFAULT_STRATEGY],
+  ['legacy', 'ensemble'],
   ['6', 'ensemble'],
   ['ens', 'ensemble'],
   ['ensemble', 'ensemble'],
@@ -302,7 +306,7 @@ function createStrategyEngine(strategy, { engineFor = null } = {}) {
  * Supports zero-latency live switching via `setStrategy(nameOrAlias)` without losing session memory.
  */
 export async function createSynthesizer({
-  strategy = 'guided-synthesis',
+  strategy = DEFAULT_STRATEGY,
   storage = 'memory',
   sqlitePath,
   nluStrategy = 'spacy',
@@ -313,6 +317,7 @@ export async function createSynthesizer({
   externalSop = '',
   nluReader = null,
   internetSearch = null,
+  factContext = undefined,
   vsaIndexPath = process.env.SOP_VSA_INDEX || null,
 } = {}) {
   const catalog = new KnowledgeCatalog({
@@ -342,16 +347,21 @@ export async function createSynthesizer({
     return engineCache.get(name);
   };
 
-  let strategyEngine = getOrBuildEngine(currentStrategy);
-  const dtEngine = getOrBuildEngine('decision-table');
-  const realizer = new DiscourseRealizer([RULE_FILE('discourse/patterns.sop')]);
-  const rewriters = createRewriterRegistry();
-  assertOpDeclarations({ registry: rewriters, opsFile: OPS_FILE });
-  assertPlanCapabilities();
-  // Intent detection data (knowledge/rules/intent/patterns.sop + its mined appendix), parsed once
-  // per synthesizer. The discourse policy (base + mined appendix) is resolved the same way.
-  const intentPatterns = loadIntentPatternsWithMined();
-  const discoursePolicy = loadDiscoursePolicy();
+  let legacyRuntime;
+  const getLegacyRuntime = () => {
+    if (!legacyRuntime) {
+      const rewriters = createRewriterRegistry();
+      assertOpDeclarations({ registry: rewriters, opsFile: OPS_FILE });
+      assertPlanCapabilities();
+      legacyRuntime = {
+        rewriters,
+        realizer: new DiscourseRealizer([RULE_FILE('discourse/patterns.sop')]),
+        intentPatterns: loadIntentPatternsWithMined(),
+        discoursePolicy: loadDiscoursePolicy(),
+      };
+    }
+    return legacyRuntime;
+  };
 
   const schemaFiles = [
     SCHEMA_FILE('w.s2a.dt.schema.sop'),
@@ -368,6 +378,9 @@ export async function createSynthesizer({
     SCHEMA_FILE('w.s2a.salience.schema.sop'),
     SCHEMA_FILE('w.s2a.discourse.schema.sop'),
     SCHEMA_FILE('w.s2a.ensemble.schema.sop'),
+    SCHEMA_FILE('w.s2a.wire.schema.sop'),
+    SCHEMA_FILE('w.s2a.wire-stage.schema.sop'),
+    SCHEMA_FILE('w.s2a.fact-wire.schema.sop'),
     ...(existsSync(SYNTAX_SCHEMA_FILE) ? [SYNTAX_SCHEMA_FILE] : []),
   ].filter((p) => existsSync(p));
   const schemaValidator = new SchemaValidator(schemaFiles);
@@ -395,6 +408,7 @@ export async function createSynthesizer({
    */
   const planTurnShared = async (circuit, ctx) => {
     const wave = 0;
+    materializeSessionInputs({ circuit, ctx, wave });
     // Bind FIRST: the goal layer is keyed on the turn's intent kinds, and the intent wires are
     // derived from the bound `lex.cue` wires. Binding here (not inside the strategy) is what makes
     // the plan exist before any strategy forks from the shared circuit; `bindCircuit` latches on
@@ -423,9 +437,9 @@ export async function createSynthesizer({
   async function isPreferenceSentence(sentence) {
     if (!sentence.sop) return false;
     const probe = Circuit.fromSop(sentence.sop);
-    const ctx = { text: sentence.text, catalog, session: {}, intentPatterns };
-    await rewriters['lex.bind']({ circuit: probe, ctx, wave: 0, args: {} });
-    await rewriters['interpret.intent']({ circuit: probe, ctx, wave: 0, args: {} });
+    const ctx = { text: sentence.text, catalog, session: {}, intentPatterns: getLegacyRuntime().intentPatterns };
+    await getLegacyRuntime().rewriters['lex.bind']({ circuit: probe, ctx, wave: 0, args: {} });
+    await getLegacyRuntime().rewriters['interpret.intent']({ circuit: probe, ctx, wave: 0, args: {} });
     const intents = probe.byType('turn.intent');
     return intents.length > 0 && intents.every((intent) => attrFirst(intent, 'arg.pref'));
   }
@@ -464,9 +478,26 @@ export async function createSynthesizer({
       };
     const rng = createRng(sessionSeed);
 
-    async function turn(text, { turnSeed = null, syntaxSopOverride = null, strategyOverride = null, captureStages = false } = {}) {
+    async function executeTurn(text, { turnSeed = null, syntaxSopOverride = null, strategyOverride = null, captureStages = false } = {}) {
       const t0 = performance.now();
       const activeName = strategyOverride ? resolveStrategyName(strategyOverride) : currentStrategy;
+      if (activeName === DEFAULT_STRATEGY) {
+        const trace = captureStages ? createTurnTrace({}) : null;
+        const admitted = await admitWireTurn({ text, reader, syntaxSopOverride, session, trace, schemaValidator, factContext });
+        trace?.record('NLU input to the planner', 'wire', admitted.nlu.sop || '');
+        trace?.capture('Admitted syntax and artifact input', 'wire', admitted.circuit);
+        const run = runWireTurn(admitted.circuit, { trace, schemaValidator, admission: admitted.stage });
+        const reply = attrFirst(run.circuit.get('reply1'), 'text', '');
+        commitWireTurn(session, run.circuit);
+        trace?.capture('selected final circuit', 'output', run.circuit);
+        return {
+          text, strategy: activeName, storage, nlu: admitted.nlu, reply, circuit: run.circuit, waves: run.waves,
+          meta: { engine: DEFAULT_STRATEGY, status: run.status, wireStages: run.stages },
+          ...(trace && { stages: trace.frames }),
+          ms: performance.now() - t0,
+        };
+      }
+      const { rewriters, realizer, intentPatterns, discoursePolicy } = getLegacyRuntime();
       const activeEngine = getOrBuildEngine(activeName);
 
       const { nlu: nluRes, discourse } = syntaxSopOverride
@@ -559,11 +590,21 @@ export async function createSynthesizer({
         circuit,
         waves: runRes?.waves ?? 0,
         features: runRes?.features ?? null,
-        meta: runRes?.meta ?? null,
+        meta: { ...runRes?.meta, engine: 'legacy', reference: true },
         workingSet: turnCtx.workingSet ?? null,
         ...(trace && { stages: trace.frames }),
         ms: performance.now() - t0,
       };
+    }
+
+    // A turn reads one committed session revision and publishes the next.
+    // Readers in other sessions have their own queues.
+    let queued = Promise.resolve();
+    function turn(text, options = {}) {
+      const strategyOverride = options.strategyOverride || currentStrategy;
+      const result = queued.then(() => executeTurn(text, { ...options, strategyOverride }));
+      queued = result.then(() => undefined, () => undefined);
+      return result;
     }
 
     return {
@@ -573,8 +614,9 @@ export async function createSynthesizer({
     };
   };
 
-  /** Parse once and compare all 4 symbolic strategies side-by-side without mutating the live session. */
+  /** Compare the six reference engines without mutating the live session. */
   async function compareTurn(text, { sessionSnapshot = null, compareSeed = seed } = {}) {
+    const { rewriters, realizer, intentPatterns, discoursePolicy } = getLegacyRuntime();
     const { nlu: nluRes, discourse } = await readTurn(text);
     const out = [];
     let searchResponse;
@@ -582,7 +624,7 @@ export async function createSynthesizer({
       searchResponse ??= Promise.resolve().then(() => internetSearch(input));
       return searchResponse;
     });
-    for (const st of AVAILABLE_STRATEGIES) {
+    for (const st of LEGACY_STRATEGIES) {
       const t0 = performance.now();
       if (!nluRes.sop) {
         out.push({ strategy: st, reply: '(NLU parse failed)', ms: 0, valid: false });
@@ -617,7 +659,7 @@ export async function createSynthesizer({
       const valid = schemaValidator.validate(circuit, { strictUnknownTypes: true }).ok;
       out.push({ strategy: st, reply, ms: performance.now() - t0, valid });
     }
-    return { text, nlu: nluRes, results: out };
+    return { text, nlu: nluRes, results: out, reference: true };
   }
 
   return {
@@ -626,7 +668,6 @@ export async function createSynthesizer({
     setStrategy(nameOrAlias) {
       const next = resolveStrategyName(nameOrAlias);
       currentStrategy = next;
-      strategyEngine = getOrBuildEngine(next);
       return next;
     },
     availableStrategies: () => [...AVAILABLE_STRATEGIES],
@@ -642,7 +683,7 @@ export async function createSynthesizer({
     },
     catalog,
     prefs: catalog.prefs,
-    dtEngine,
+    get dtEngine() { return getOrBuildEngine('decision-table'); },
     schemaValidator,
     createSession,
     compareTurn,

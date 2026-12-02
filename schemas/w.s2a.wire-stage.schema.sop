@@ -41,3 +41,5 @@
 @exec.receipt.writes core.slot of=exec.receipt key=writes kind=atom many=true
 
 @exec.receipt.scope core.slot of=exec.receipt key=scope kind=atom
+
+@wire.stage.companion_rule_world core.slot of=wire.stage key=companion_rule_world kind=atom many=true

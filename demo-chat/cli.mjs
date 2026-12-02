@@ -5,13 +5,16 @@ import { stdin as input, stdout as output } from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { sessionNames } from '../src/core/session-identity.mjs';
 import { attrFirst } from '../src/core/sop.mjs';
-import { AVAILABLE_STORAGES, AVAILABLE_STRATEGIES, createSynthesizer } from '../src/index.mjs';
+import { AVAILABLE_STORAGES, AVAILABLE_STRATEGIES, DEFAULT_STRATEGY, LEGACY_STRATEGIES, createSynthesizer } from '../src/index.mjs';
 import { createInternetSearch } from '../src/rewriters/internet-search.mjs';
 import { buildAverageLines, buildResultsTableLines } from '../eval/run-eval.mjs';
 import { formatDebug } from './debug.mjs';
 import { createSpellBridge } from './spell-bridge.mjs';
 
-const EVAL_LAST_RUN_PATH = fileURLToPath(new URL('../eval/last-run.json', import.meta.url));
+const EVAL_REPORTS = {
+  wire: { path: '../eval/wire/last-run.json', label: 'Current wire evaluation' },
+  legacy: { path: '../eval/last-run.json', label: 'Historical legacy evaluation' },
+};
 
 // ── Chat palette ──────────────────────────────────────────────────────────
 // Colors only when stdout is a TTY and NO_COLOR is unset. Blue = the human's
@@ -30,9 +33,9 @@ const sys = (s = '', ...details) => console.log(paint(C.system, s), ...details);
 
 function parseArgs(argv) {
   const opts = {
-    spell: 'hybrid',
+    spell: null,
     nlu: 'spacy',
-    strategy: 'ensemble',
+    strategy: DEFAULT_STRATEGY,
     storage: 'sqlite',
     seed: 101,
     trace: false,
@@ -43,7 +46,7 @@ function parseArgs(argv) {
     const a = argv[i];
     if (a === '--spell' || a === '-s') opts.spell = argv[++i] ?? 'hybrid';
     else if (a === '--nlu') opts.nlu = argv[++i] ?? 'spacy';
-    else if (a === '--strategy' || a === '--st') opts.strategy = argv[++i] ?? 'ensemble';
+    else if (a === '--strategy' || a === '--st') opts.strategy = argv[++i] ?? DEFAULT_STRATEGY;
     else if (a === '--storage') opts.storage = argv[++i] ?? 'memory';
     else if (a === '--seed') opts.seed = Number(argv[++i] ?? 101);
     else if (a === '--trace' || a === '-t') opts.trace = true;
@@ -63,6 +66,7 @@ function parseArgs(argv) {
 }
 
 const STRATEGY_SHORTCUT_LABEL = {
+  wire: '/wire',
   'ensemble': '/6 /ens',
   'decision-table': '/1 /dt',
   'beam-kernel': '/2 /beam',
@@ -75,7 +79,7 @@ function formatStrategyList(active) {
   return AVAILABLE_STRATEGIES
     .map((name) => {
       const label = STRATEGY_SHORTCUT_LABEL[name];
-      return `  ${name === active ? '*' : ' '} ${name}${label ? ` (${label})` : ''}`;
+      return `  ${name === active ? '*' : ' '} ${name}${LEGACY_STRATEGIES.includes(name) ? ' [legacy reference]' : ''}${label ? ` (${label})` : ''}`;
     })
     .join('\n');
 }
@@ -84,7 +88,8 @@ function formatHelp(spellBridge) {
   return [
     'Chat commands',
     '  /help                          Show these commands',
-    '  /st [name|1-6]                 List or switch reasoning strategies',
+    '  /st [name|1-6]                 List or switch engines (wire or legacy reference)',
+    '  /wire | /legacy               Select the wire engine or legacy ensemble reference',
     '  /dt /beam /horn /guided /episodic /ens    Switch strategy by name',
     '  /compare [text]                Compare strategies on this or the last message',
     '  /storage [memory|sqlite]       Show or change knowledge storage',
@@ -97,7 +102,7 @@ function formatHelp(spellBridge) {
     '  /debug full | list | all | <number> | <strategy>   Inspect full circuits or other branches',
     '  /circuit                       Show the last SOP circuit and schema check',
     '  /memory | /table               Show session memory or the decision table',
-    '  /eval                          Show the latest saved evaluation',
+    '  /eval [wire|legacy]            Show saved evaluation for this engine or an explicit mode',
     '  /seed <n> | /reset             Start a fresh session',
     '  /quit | /exit                  Close the chat',
   ].join('\n');
@@ -144,6 +149,8 @@ function formatThinkingLine(turnRes, spellRes, schemaCheck) {
   if (spellRes.changed) parts.push(`spell: "${spellRes.rawText.trim()}" -> "${spellRes.cleanText.trim()}"`);
   parts.push(`understood: ${qDesc}`);
   if (ents.length) parts.push(`focus: ${ents.join(', ')}`);
+  if (turnRes.meta?.engine === 'wire') parts.push(`wire: ${turnRes.meta.status}, ${turnRes.waves} waves`);
+  if (turnRes.meta?.reference) parts.push('legacy reference');
   if (turnRes.meta?.branch) parts.push(`mode: ${turnRes.meta.branch}`);
   if (turnRes.meta?.qudMode) parts.push(`qud: ${turnRes.meta.qudMode}`);
   if (turnRes.meta?.episodicRules || turnRes.meta?.episodicFacts) {
@@ -198,7 +205,8 @@ function printTrace(turnRes) {
 }
 
 const opts = parseArgs(process.argv.slice(2));
-const spellBridge = await createSpellBridge({ strategy: opts.spell });
+const spellBridge = await createSpellBridge({ strategy: opts.spell || 'hybrid' });
+let explicitSpell = Boolean(opts.spell);
 const internetSearch = createInternetSearch({ braveApiKey: process.env.BRAVE_SEARCH_API_KEY });
 let synth = await createSynthesizer({
   strategy: opts.strategy,
@@ -216,6 +224,10 @@ let lastResult = null;
 let lastCleanInput = '';
 let lastChatInput;
 
+function spellStatus() {
+  return explicitSpell || synth.strategy !== DEFAULT_STRATEGY ? spellBridge.getStrategy() : 'off';
+}
+
 function promptLabel() {
   return paint(C.user, `You [${synth.strategy}|${synth.storage}]> `);
 }
@@ -226,6 +238,8 @@ function botName() {
 }
 
 const SHORTCUT_STRATEGIES = new Map([
+  ['/wire', 'wire'],
+  ['/legacy', 'ensemble'],
   ['/dt', 'decision-table'],
   ['/beam', 'beam-kernel'],
   ['/horn', 'horn-regression'],
@@ -263,7 +277,7 @@ async function handleLine(rawLine) {
 
     if (cmd === '/strategy' || cmd === '/strategies' || cmd === '/st') {
       if (!args.length) {
-        sys(`Active strategy: ${synth.strategy} (storage=${synth.storage}, nlu=${synth.nluEngine}, spell=${spellBridge.getStrategy()})\n${formatStrategyList(synth.strategy)}`);
+        sys(`Active strategy: ${synth.strategy} (storage=${synth.storage}, nlu=${synth.nluEngine}, spell=${spellStatus()})\n${formatStrategyList(synth.strategy)}`);
       } else {
         try {
           const next = synth.setStrategy(args[0]);
@@ -291,7 +305,7 @@ async function handleLine(rawLine) {
         sessionSnapshot: chat.getMemory(),
         compareSeed: currentSeed,
       });
-      sys(`--- Compare ${AVAILABLE_STRATEGIES.length} strategies on: "${cmp.text}" ---`);
+      sys(`--- Compare ${LEGACY_STRATEGIES.length} legacy reference strategies on: "${cmp.text}" ---`);
       for (const r of cmp.results) {
         const mark = r.strategy === synth.strategy ? '*' : ' ';
         sys(`${mark} [${r.strategy}] (${r.ms.toFixed(1)}ms, schema=${r.valid ? 'ok' : 'err'}): ${r.reply}`);
@@ -386,18 +400,28 @@ async function handleLine(rawLine) {
       return true;
     }
     if (cmd === '/eval') {
-      if (!existsSync(EVAL_LAST_RUN_PATH)) {
-        sys('No saved evaluation. Run `npm run eval:chat` first.');
+      const mode = args[0] ?? (synth.strategy === DEFAULT_STRATEGY ? 'wire' : 'legacy');
+      if (mode !== 'wire' && mode !== 'legacy') {
+        sys('Usage: /eval [wire|legacy]');
+        return true;
+      }
+      const { path, label } = EVAL_REPORTS[mode];
+      const reportPath = fileURLToPath(new URL(path, import.meta.url));
+      if (!existsSync(reportPath)) {
+        const command = mode === 'legacy' ? 'npm run eval:chat -- --strategies legacy-all --no-external' : 'npm run eval:chat';
+        sys(`No saved ${mode} evaluation. Run ${command} first.`);
         return true;
       }
       let lastRun;
       try {
-        lastRun = JSON.parse(readFileSync(EVAL_LAST_RUN_PATH, 'utf8'));
+        lastRun = JSON.parse(readFileSync(reportPath, 'utf8'));
       } catch (err) {
-        sys(`Could not read eval/last-run.json: ${err.message}`);
+        sys(`Could not read the ${mode} evaluation: ${err.message}`);
         return true;
       }
-      for (const line of formatEvalReport(lastRun)) sys(line);
+      sys(label);
+      const selected = (lastRun.strategies || []).filter((strategy) => (strategy === 'wire') === (mode === 'wire'));
+      for (const line of formatEvalReport({ ...lastRun, strategies: selected })) sys(line);
       return true;
     }
     if (cmd === '/circuit') {
@@ -413,10 +437,11 @@ async function handleLine(rawLine) {
     }
     if (cmd === '/spell') {
       if (!args.length) {
-        sys(`Active spell strategy: ${spellBridge.getStrategy()} (available: ${spellBridge.availableStrategies().join(', ')})`);
+        sys(`Active spell strategy: ${spellStatus()} (available: ${spellBridge.availableStrategies().join(', ')})`);
       } else {
         try {
           const next = await spellBridge.setStrategy(args[0]);
+          explicitSpell = true;
           sys(`Spell strategy switched to: ${next}`);
         } catch (err) {
           sys(`Error: ${err.message}`);
@@ -450,9 +475,10 @@ async function handleLine(rawLine) {
     return true;
   }
 
-  const spellRes = await spellBridge.check(rawLine, { names: sessionNames(chat.session) });
+  const useSpell = explicitSpell || synth.strategy !== DEFAULT_STRATEGY;
+  const spellRes = useSpell ? await spellBridge.check(rawLine, { names: sessionNames(chat.session) })
+    : { cleanText: rawLine, changed: false, corrections: [] };
 
-  // Strictly feed only the spellchecked cleanText into soplang-nlu & sop-to-action
   lastCleanInput = spellRes.cleanText;
   const turnRes = await chat.turn(spellRes.cleanText, { captureStages: true });
   lastResult = turnRes;
@@ -471,8 +497,8 @@ try {
   } else {
     const isInteractive = Boolean(input.isTTY);
     if (isInteractive) {
-      sys(`sop-to-action Demo Chat | strategy=${synth.strategy} | storage=${synth.storage} | spell=${spellBridge.getStrategy()} | nlu=${synth.nluEngine} | seed=${currentSeed}`);
-      sys('Strategy shortcuts: /ens /dt /beam /horn /guided | /st [1-6] | /compare [text] | /thinking | /help | /quit\n');
+      sys(`sop-to-action Demo Chat | strategy=${synth.strategy} | storage=${synth.storage} | spell=${spellStatus()} | nlu=${synth.nluEngine} | seed=${currentSeed}`);
+      sys('Strategy shortcuts: /wire /legacy /ens /dt /beam /horn /guided | /st [1-6] | /compare [text] | /thinking | /help | /quit\n');
     }
     const rl = createInterface({ input, output, terminal: isInteractive });
     if (isInteractive) {

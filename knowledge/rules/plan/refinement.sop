@@ -39,7 +39,7 @@
 # Outline / Extract: structured lists are the point of the task, even when the global style says
 # avoid_dry_lists=true, and the layout of the source must survive realization.
 @cp.out.lists  constraint.policy name=outline_allow_lists for_intent=outline for_intent=extract key=avoid_dry_lists val=false mode=enforce beats_session=true priority=88
-@cp.out.story_recall constraint.policy name=story_recall_preserve_layout for_intent=recall_request key=preserve_layout val=true mode=enforce beats_session=true priority=88
+@cp.out.task_recall constraint.policy name=task_recall_preserve_layout for_intent=recall_request key=preserve_layout val=true mode=enforce beats_session=true priority=88
 @cp.out.layout constraint.policy name=outline_preserve_layout for_intent=outline for_intent=extract key=preserve_layout val=true mode=enforce beats_session=true priority=88
 @cp.out.maxs   constraint.policy name=outline_budget for_intent=outline key=max_sentences val=12 mode=prefer beats_session=true priority=85
 

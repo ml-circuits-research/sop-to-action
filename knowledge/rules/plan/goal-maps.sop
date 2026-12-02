@@ -22,6 +22,7 @@
 @gm.proofread goal.map name=goal_proofread for_intent=proofread kind=transform_text artifact=verbatim_artifact template=transform_text_task requires=proofread_text label=proofread priority=90
 @gm.summarize goal.map name=goal_summarize for_intent=summarize kind=transform_text artifact=verbatim_artifact template=transform_text_task requires=summarize_text label=summarize priority=90
 @gm.rewrite goal.map name=goal_rewrite for_intent=rewrite kind=transform_text artifact=verbatim_artifact template=transform_text_task requires=rewrite_text label=rewrite priority=90
+@gm.outline.pipeline goal.map name=goal_outline_pipeline for_intent=outline when.arg.pipeline=summarize_outline kind=transform_text artifact=verbatim_artifact template=summarize_outline_task label="summarize and outline" priority=102
 @gm.outline goal.map name=goal_outline for_intent=outline kind=transform_text artifact=verbatim_artifact template=transform_text_task requires=outline_text label=outline priority=90
 @gm.extract goal.map name=goal_extract for_intent=extract kind=transform_text artifact=verbatim_artifact template=transform_text_task requires=extract_text label=extract priority=90
 

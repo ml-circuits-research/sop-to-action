@@ -1,0 +1,2 @@
+# A delimiter at top level starts a payload only when followed by whitespace.
+@boundary.input wire.boundary delimiter=":" quote_open="\"" quote_close="\"" quote_open="'" quote_close="'" quote_open="“" quote_close="”" quote_open="‘" quote_close="’" escape="\\" require_space=true

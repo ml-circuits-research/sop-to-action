@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { attrFirst } from '../src/core/sop.mjs';
-import { AVAILABLE_STRATEGIES, createSynthesizer } from '../src/index.mjs';
+import { LEGACY_STRATEGIES, createSynthesizer } from '../src/index.mjs';
 import { trySolveMath } from '../src/rewriters/utility-solvers.mjs';
 
 const calculations = [
@@ -45,7 +45,7 @@ test('The arithmetic solver declines invalid operands, overflow and unrelated pr
 });
 
 test('Chat strategies select the arithmetic finding ahead of generic language interpretations', async (t) => {
-  for (const strategy of AVAILABLE_STRATEGIES) {
+  for (const strategy of LEGACY_STRATEGIES) {
     await t.test(strategy, async () => {
       const synth = await createSynthesizer({ strategy, nluStrategy: 'hmm-rules', storage: 'memory', seed: 101 });
       try {

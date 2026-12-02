@@ -72,3 +72,10 @@
 @intent.pattern.when.local_cue core.slot of=intent.pattern key=when.local_cue many=true kind=atom kind=string
 @intent.pattern.not.local_cue core.slot of=intent.pattern key=not.local_cue many=true kind=atom kind=string
 @intent.pattern.directive core.slot of=intent.pattern key=directive kind=boolean default=false
+
+# A compiled request recognized by syntax graph rules before intent arbitration.
+@task.request core.type of=task.request closed=true
+@task.request.name core.slot of=task.request key=name kind=atom required=true
+@task.request.value core.slot of=task.request key=value kind=atom required=true
+@task.request.source core.slot of=task.request key=source kind=atom required=true
+@task.request.rule core.slot of=task.request key=rule kind=atom required=true

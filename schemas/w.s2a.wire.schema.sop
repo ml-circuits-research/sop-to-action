@@ -1,0 +1,87 @@
+@w.s2a.wire core.module name=w.s2a.wire version=1 exports=wire.turn exports=wire.service exports=wire.request exports=wire.ambiguity exports=wire.action exports=wire.anaphor exports=wire.pipeline exports=wire.ordered exports=wire.slot exports=wire.job exports=wire.answer exports=wire.transform exports=wire.reply exports=wire.raw exports=wire.boundary exports=wire.header exports=wire.segment exports=wire.text_rules exports=wire.session_delta
+
+@wire.session_delta core.type of=wire.session_delta closed=true
+@wire.session_delta.kind core.slot of=wire.session_delta key=kind kind=atom enum=turn enum=artifact enum=task required=true
+@wire.session_delta.reply core.slot of=wire.session_delta key=reply kind=ref type=chat.reply required=true
+@wire.session_delta.raw core.slot of=wire.session_delta key=raw kind=ref type=wire.raw
+@wire.session_delta.artifact core.slot of=wire.session_delta key=artifact kind=ref type=text.artifact
+@wire.session_delta.task core.slot of=wire.session_delta key=task kind=ref type=plan.goal
+@wire.session_delta.intent core.slot of=wire.session_delta key=intent kind=ref type=turn.intent
+@wire.session_delta.status core.slot of=wire.session_delta key=status kind=atom enum=delivered enum=blocked enum=failed enum=undelivered
+
+@wire.turn core.type of=wire.turn closed=true
+
+@wire.service core.type of=wire.service closed=true
+@wire.service.action core.slot of=wire.service key=action kind=atom required=true
+@wire.service.kind core.slot of=wire.service key=kind kind=atom required=true
+@wire.service.cap core.slot of=wire.service key=cap kind=atom required=true
+@wire.service.requires core.slot of=wire.service key=requires kind=atom required=true
+@wire.service.arg core.slot of=wire.service key=arg. prefix=true kind=atom kind=string kind=number
+
+@wire.request core.type of=wire.request closed=true
+@wire.request.action core.slot of=wire.request key=action kind=atom required=true
+@wire.request.source core.slot of=wire.request key=source kind=ref type=syntax.clause required=true
+@wire.request.artifact core.slot of=wire.request key=artifact kind=ref type=text.artifact required=true
+
+@wire.ambiguity core.type of=wire.ambiguity closed=true
+@wire.ambiguity.reason core.slot of=wire.ambiguity key=reason kind=atom enum=actions enum=artifacts required=true
+
+@wire.action core.type of=wire.action closed=true
+@wire.action.name core.slot of=wire.action key=name kind=atom required=true
+@wire.action.source core.slot of=wire.action key=source kind=ref type=syntax.clause required=true
+@wire.anaphor core.type of=wire.anaphor closed=true
+@wire.anaphor.source core.slot of=wire.anaphor key=source kind=ref type=syntax.clause required=true
+@wire.pipeline core.type of=wire.pipeline closed=true
+@wire.pipeline.first_action core.slot of=wire.pipeline key=first_action kind=atom required=true
+@wire.pipeline.second_action core.slot of=wire.pipeline key=second_action kind=atom required=true
+@wire.pipeline.first core.slot of=wire.pipeline key=first kind=ref type=syntax.clause required=true
+@wire.pipeline.second core.slot of=wire.pipeline key=second kind=ref type=syntax.clause required=true
+@wire.pipeline.artifact core.slot of=wire.pipeline key=artifact kind=ref type=text.artifact required=true
+
+@wire.ordered core.type of=wire.ordered closed=true
+@wire.ordered.first core.slot of=wire.ordered key=first kind=ref type=syntax.clause required=true
+@wire.ordered.second core.slot of=wire.ordered key=second kind=ref type=syntax.clause required=true
+
+@wire.slot core.type of=wire.slot closed=true
+
+@wire.job core.type of=wire.job closed=true
+@wire.job.step core.slot of=wire.job key=step kind=ref type=plan.step required=true
+@wire.job.service core.slot of=wire.job key=service kind=ref type=wire.service required=true
+
+@wire.answer core.type of=wire.answer closed=true
+@wire.answer.goal core.slot of=wire.answer key=goal kind=ref type=plan.goal
+@wire.answer.artifact core.slot of=wire.answer key=artifact kind=ref
+@wire.answer.move core.slot of=wire.answer key=move kind=atom required=true
+@wire.answer.result core.slot of=wire.answer key=result kind=atom enum=answered enum=unsupported enum=ambiguous_request required=true
+@wire.answer.text core.slot of=wire.answer key=text kind=string
+
+@wire.transform core.type of=wire.transform closed=true
+@wire.transform.input core.slot of=wire.transform key=input kind=ref many=true required=true
+@wire.transform.output core.slot of=wire.transform key=output kind=ref required=true
+
+@wire.reply core.type of=wire.reply closed=true
+@wire.reply.input core.slot of=wire.reply key=input kind=ref many=true
+@wire.reply.output core.slot of=wire.reply key=output kind=ref required=true
+@wire.reply.move core.slot of=wire.reply key=move kind=atom required=true
+@wire.reply.text core.slot of=wire.reply key=text kind=string
+@wire.reply.result core.slot of=wire.reply key=result kind=atom enum=answered enum=unsupported enum=ambiguous_request required=true
+
+@wire.raw core.type of=wire.raw closed=true
+@wire.raw.text core.slot of=wire.raw key=text kind=string required=true
+@wire.boundary core.type of=wire.boundary closed=true
+@wire.boundary.delimiter core.slot of=wire.boundary key=delimiter kind=string required=true
+@wire.boundary.quote_open core.slot of=wire.boundary key=quote_open kind=string many=true
+@wire.boundary.quote_close core.slot of=wire.boundary key=quote_close kind=string many=true
+@wire.boundary.escape core.slot of=wire.boundary key=escape kind=string
+@wire.boundary.require_space core.slot of=wire.boundary key=require_space kind=boolean
+@wire.header core.type of=wire.header closed=true
+@wire.header.text core.slot of=wire.header key=text kind=string required=true
+@wire.segment core.type of=wire.segment closed=true
+@wire.segment.input core.slot of=wire.segment key=input kind=ref many=true
+@wire.segment.stage core.slot of=wire.segment key=stage kind=atom
+@wire.segment.rule_world core.slot of=wire.segment key=rule_world kind=atom
+@wire.segment.interface core.slot of=wire.segment key=interface kind=atom
+
+@wire.text_rules core.type of=wire.text_rules closed=true
+@wire.text_rules.sop core.slot of=wire.text_rules key=sop kind=string required=true
+@wire.text_rules.sha256 core.slot of=wire.text_rules key=sha256 kind=atom required=true

@@ -9,7 +9,7 @@ import { SchemaValidator } from '../src/core/schema-validator.mjs';
 import { attrFirst, attrValues, parseSop } from '../src/core/sop.mjs';
 import { createNluReader } from '../src/nlu/reader.mjs';
 import {
-  AVAILABLE_STRATEGIES,
+  LEGACY_STRATEGIES,
   createSynthesizer,
   resolveStrategyName,
 } from '../src/index.mjs';
@@ -57,7 +57,7 @@ test('ensemble.member wires are the membership: data decides who runs, in which 
   }
   assert.equal(resolveStrategyName('ens'), 'ensemble');
   assert.equal(resolveStrategyName('6'), 'ensemble');
-  assert.equal(AVAILABLE_STRATEGIES[0], 'ensemble');
+  assert.equal(LEGACY_STRATEGIES[0], 'ensemble');
 });
 
 test('the ensemble schema rejects a member that names the ensemble itself (recursion guard)', () => {

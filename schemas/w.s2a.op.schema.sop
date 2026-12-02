@@ -14,6 +14,7 @@
 @op.decl.reads core.slot of=op.decl key=reads many=true kind=atom
 @op.decl.writes core.slot of=op.decl key=writes many=true kind=atom
 @op.decl.arg core.slot of=op.decl key=arg prefix=true many=true kind=atom kind=string
+@op.decl.artifact_kind core.slot of=op.decl key=artifact_kind many=true kind=atom
 @op.decl.summary core.slot of=op.decl key=summary required=true present=true kind=string
 # `provides` is the op's capability, in the CLOSED tag vocabulary below — the vocabulary the plan
 # layer searches (search, not switch). A plan step's `requires` tags are satisfied by an op only

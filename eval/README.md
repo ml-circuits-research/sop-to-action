@@ -168,13 +168,13 @@ last-sentence matching any more).
 
 ```
 npm run eval:chat
-node eval/run-eval.mjs [--cases all|id1,id2] [--strategies all|csv] [--nlu csv] [--seed N] [--no-write] [--judge-tasks]
+node eval/run-eval.mjs [--cases all|id1,id2] [--strategies default|all|legacy-all|csv] [--nlu csv] [--seed N] [--no-write] [--judge-tasks]
 ```
 
 - `--cases all|id1,id2` — which cases to replay (default `all`, discovered under
   `eval/cases/`).
-- `--strategies all|csv` — which synthesis strategies to run (default `all`:
-  decision-table, beam-kernel, horn-regression, guided-synthesis, episodic-qud).
+- `--strategies default|all|legacy-all|csv` selects the public `wire` engine,
+  all available engines, the six historical reference engines, or an explicit list.
 - `--nlu csv` — NLU strategy/strategies (default `spacy`); multiple values run the
   full matrix, one shared NLU reader per value.
 - `--seed N` — seed for the synthesizer sessions (default `101`).
@@ -309,3 +309,38 @@ replays the smoke case through the live NLU and is opt-in because it is slow:
 ```
 RUN_EVAL_E2E=1 node --test test/eval-infra.test.mjs
 ```
+
+### Wire prototype evaluation
+
+An unfiltered run evaluates the same `wire` engine as the public chat on the
+fixed cases and a 1% WildChat sample. Wire admits raw input directly, while the
+historical CLI path uses the hybrid spell bridge. Use `--strategies legacy-all`
+for the historical matrix or `--strategies all` for a combined fixed matrix
+and a wire/ensemble comparison on the same external sample. The fixed wire
+reports go to `eval/wire/` and the external wire reports go to
+`eval/external/wire/`. Reference comparison reports are kept separately.
+Both runners accept `--report-dir DIR` for a separate publication directory.
+`/eval wire` and `/eval legacy` select the corresponding saved report in chat.
+
+```bash
+npm run eval:chat -- --sample-seed ff0419964f46b060
+npm run eval:chat -- --strategy wire --no-external
+```
+
+For each stage, the reports count passing audits over applicable audits for
+input readiness, output attribution, and patch replay equality. They also
+count observed stalls and typed input-to-result links. Selected-reply
+lineage records stage handoffs. A separate behavior table separates checks on
+answered and unsupported turns and counts task results delivered with
+spoken evidence. Patch replay checks the recorded transitions
+against the final store. It does not independently re-run native tools.
+A structurally valid unsupported reply remains an unsupported reply.
+
+Add `--blind-review 1` or `--blind-review 2` to prepare a small external
+review queue when explicit checks are sparse. The first transcript is
+selected by a saved-seed hash. An optional second prioritizes a higher
+naturalness proxy despite unsupported behavior or a failed format or content
+check. The review file contains the
+user/assistant turns with anonymous labels. The run data retains the case
+mapping and selection reason. The runner neither performs nor requires a
+judge review, and the selected cases cannot support a corpus-wide estimate.

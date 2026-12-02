@@ -148,6 +148,12 @@ test('narrative length revisions preserve the story and leave ordinary compariso
     assert.equal(attrFirst(findByKind(larger, 'turn.intent', 'creative'), 'arg.style'), 'revision');
     assert.ok(session.history.at(-1).narrative.wordCount > original.wordCount);
 
+    const trimmed = await turn('Trim it.');
+    assert.equal(attrFirst(findByKind(trimmed, 'turn.intent', 'creative'), 'arg.style'), 'revision');
+    assert.ok(trimmed.circuit.byType('lex.cue').some((cue) =>
+      attrFirst(cue, 'means') === 's2a.relation.narrative_contract' && attrFirst(cue, 'token') === 'trim'));
+    assert.ok(session.history.at(-1).narrative.wordCount < attrFirst(findByKind(larger, 'turn.intent', 'creative'), 'arg.words'));
+
     const page = await turn('the story, should be larger, create a page large story');
     const revised = session.history.at(-1).narrative;
     assert.equal(revised.pages, '1');

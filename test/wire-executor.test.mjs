@@ -201,3 +201,40 @@ test('Serialized partial and complete circuits retain activation receipts across
   const extended = executeWaves([...complete.wires, ...extra], new Map([...registry, ['exec.extra', { execute: () => ({}) }]]));
   assert.deepEqual(extended.waves.flatMap(({ firings }) => firings.map(({ id }) => id)), ['new']);
 });
+
+test('A spawned fork and join retains its order under shuffled declaration and value intervention', () => {
+  const seed = parseSop(`
+@join exec.join input=$left.result input=$right.result output=$answer
+@start exec.graph input=$source
+@source seed.pair left=A right=B
+`);
+  const program = parseGraphRules(`
+@fork.left graph.rule when="seed.pair left=?value" emit="seed.item as=?value_wire value=?value" emit="exec.copy ref.input=?value_wire output=$left.result"
+@fork.right graph.rule when="seed.pair right=?value" emit="seed.item as=?value_wire value=?value" emit="exec.copy ref.input=?value_wire output=$right.result"
+`);
+  const registry = new Map([
+    ['exec.graph', graphRulePrimitive(program)],
+    ['exec.copy', { execute([input], node) {
+      assert.ok(Object.isFrozen(input.attrs.value));
+      return { add: [{ id: attrFirst(node, 'output'), type: 'result.item', attrs: { value: [...input.attrs.value] } }] };
+    } }],
+    ['exec.join', { execute(inputs, node) {
+      const text = inputs.map((wire) => attrFirst(wire, 'value')).join(' and ');
+      return { add: [{ id: attrFirst(node, 'output'), type: 'result.answer', attrs: { text: [writeVal(text, 'string')] } }] };
+    } }],
+  ]);
+  const answer = (run) => attrFirst(run.wires.find(({ id }) => id === 'answer'), 'text');
+  const run = executeWaves(seed, registry);
+  const shuffled = executeWaves(seed.slice().reverse(), registry);
+  assert.deepEqual(run.waves, shuffled.waves);
+  assert.equal(answer(run), 'A and B');
+  assert.deepEqual(run.waves.map(({ firings }) => firings.map(({ type }) => type)),
+    [['exec.graph'], ['exec.copy', 'exec.copy'], ['exec.join']]);
+  const changed = seed.map((wire) => wire.id === 'source' ? { ...wire, attrs: { ...wire.attrs, left: ['C'] } } : wire);
+  assert.equal(answer(executeWaves(changed, registry)), 'C and B');
+  const withoutRight = seed.map((wire) => wire.id === 'source' ? { ...wire, attrs: { left: ['A'] } } : wire);
+  const blocked = executeWaves(withoutRight, registry);
+  assert.equal(blocked.status, 'blocked');
+  assert.equal(answer(blocked), undefined);
+  assert.deepEqual(blocked.diagnostics.unresolved, [{ node: 'join', input: 'right.result' }]);
+});

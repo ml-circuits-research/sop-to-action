@@ -128,6 +128,11 @@
 # Narrative requests have a story complement or an explicit invention verb.
 @s2a.w.request_compose core.word text=write text="write me" text="write a" text="can you write" text=compose text=create text=make text="make me" text="tell me a" text="give me a" text="can you make" text=tell text=give means=s2a.intent.request_compose core.source="s2a-local 1"
 @s2a.w.request_invent core.word text=invent text="make up" means=s2a.intent.request_invent core.source="s2a-local 1"
+# Relative artifact length is a relation. The narrative reader checks where it binds in a clause.
+@s2a.w.narrative_expand core.word text=larger text=longer text=bigger text=expand text=lengthen text=extend text=enlarge means=s2a.relation.narrative_expand core.source="s2a-local 1"
+@s2a.w.narrative_contract core.word text=shorter text=smaller text=shorten text=condense text=trim means=s2a.relation.narrative_contract core.source="s2a-local 1"
+@s2a.w.narrative_revise core.word text=revise text=rewrite means=s2a.relation.narrative_revise core.source="s2a-local 1"
+@s2a.w.heroic_role core.word text=hero text=heroine means=s2a.relation.heroic_role core.source="s2a-local 1"
 @s2a.w.genre_story core.word text=story text=stories text=tale text=tales means=s2a.intent.genre_story core.source="s2a-local 1"
 @s2a.w.genre_poem core.word text=poem text=poems text=poetry text=verse means=s2a.intent.genre_poem core.source="s2a-local 1"
 @s2a.w.genre_joke core.word text=joke text=jokes means=s2a.intent.genre_joke core.source="s2a-local 1"

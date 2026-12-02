@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { SchemaValidator } from '../core/schema-validator.mjs';
+import { captureDeliveredArtifact, captureTaskOutcome, nextSessionTurnNumber, replyFindingIds, requestGoal } from '../core/session-artifacts.mjs';
 import { attrFirst, attrValues, parseSop } from '../core/sop.mjs';
 import {
   entityConfidence,
@@ -237,9 +238,9 @@ const ARTIFACT_PRIORITY = [
   'narrative_result',
 ];
 
-export function primaryArtifactIds(circuit) {
+export function primaryArtifactIds(circuit, allowed = null) {
   const artifacts = circuit.activeByType('solve.finding')
-    .filter((f) => ARTIFACT_KINDS.has(attrFirst(f, 'kind', '')) && findingText(f));
+    .filter((f) => (!allowed || allowed.has(f.id)) && ARTIFACT_KINDS.has(attrFirst(f, 'kind', '')) && findingText(f));
   if (!artifacts.length) return [];
   for (const kind of ARTIFACT_PRIORITY) {
     const group = artifacts.filter((f) => attrFirst(f, 'kind') === kind);
@@ -1247,11 +1248,12 @@ function firstUnresolvedToken(text, catalog = null) {
   return words[0] || 'that';
 }
 
+const committedTurns = new WeakMap();
+
 /**
  * Host-owned turn commit: the one place that writes turn-level session state.
  * Reads the winning circuit's `reply1` wire plus its active `discourse.move` wires, and is
- * idempotent — re-committing the same turn replaces/merges that turn's entries instead of
- * appending them a second time (strategies that already committed keep their richer facts).
+ * idempotent per circuit. Consecutive turns with identical text still have distinct provenance.
  */
 export function commitTurnToSession(session, circuit, { text = '', replyText = null } = {}) {
   if (!session || !circuit) return null;
@@ -1264,6 +1266,12 @@ export function commitTurnToSession(session, circuit, { text = '', replyText = n
   session.deliveredSentences = session.deliveredSentences || [];
   session.usedOpeners = session.usedOpeners || [];
   session.history = session.history || [];
+  const bySession = committedTurns.get(circuit) || new WeakMap();
+  committedTurns.set(circuit, bySession);
+  const priorCommit = bySession.get(session);
+  const turnIndex = priorCommit ?? nextSessionTurnNumber(session);
+  const previousEntry = priorCommit ? session.history.find((entry) => entry.sourceTurn === priorCommit) : null;
+  if (priorCommit && !previousEntry) return null;
 
   // Anti-repeat: replace this turn's delivered sentences rather than appending blindly.
   const turnSentences = splitSentencesClean(reply).map((s) => {
@@ -1290,7 +1298,8 @@ export function commitTurnToSession(session, circuit, { text = '', replyText = n
     const kind = attrFirst(f, 'kind', '');
     // An artifact (a proofread/outline/summary line) is not a knowledge triple: its attr/val are
     // line markers and rule ids, so it never enters session.said.
-    const isArtifact = ARTIFACT_KINDS.has(kind) || TEXT_TRACE_KINDS.has(kind);
+    const isArtifact = ARTIFACT_KINDS.has(kind) || TEXT_TRACE_KINDS.has(kind)
+      || circuit.get(attrFirst(f, 'artifact'))?.type === 'text.artifact';
     if (!isArtifact && entity && attr && val) {
       const key = `${entity}|${attr}|${val}`;
       if (!saidKeys.has(key)) {
@@ -1306,17 +1315,13 @@ export function commitTurnToSession(session, circuit, { text = '', replyText = n
 
   // The artifact this turn delivered, so a follow-up ("now make it more formal") can resolve its
   // payload from it: `extract_payload`/`resolvePayload` read session.lastArtifact.
-  const artifactIds = primaryArtifactIds(circuit)
+  const goal = requestGoal(circuit);
+  const replyRefs = new Set(replyFindingIds(circuit));
+  const artifactIds = primaryArtifactIds(circuit, attrValues(replyWire, 'moves').length ? replyRefs : null)
     .filter((id) => attrFirst(circuit.get(id), 'kind') !== EMPTY_EXTRACTION_KIND);
-  const artifactLines = artifactIds.map((id) => attrFirst(circuit.get(id), 'text', '')).filter(Boolean);
-  const lastArtifact = artifactLines.length
-    ? {
-      text: artifactLines.join('\n'),
-      kind: attrFirst(circuit.get(artifactIds[0]), 'kind', ''),
-      sourceShard: attrFirst(circuit.get(artifactIds[0]), 'source_shard', ''),
-    }
-    : null;
-  if (lastArtifact) session.lastArtifact = lastArtifact;
+  const lastArtifact = captureDeliveredArtifact({ circuit, reply, goal, turn: turnIndex, legacyIds: artifactIds });
+  if (lastArtifact && (session.lastArtifact?.sourceTurn ?? 0) <= turnIndex) session.lastArtifact = lastArtifact;
+  const taskOutcome = captureTaskOutcome({ circuit, goal, reply, request: text, turn: turnIndex, artifact: lastArtifact });
 
   const entities = [...new Set(circuit.byType('turn.entity')
     .filter((e) => attrFirst(e, 'known') === 'true')
@@ -1339,7 +1344,6 @@ export function commitTurnToSession(session, circuit, { text = '', replyText = n
   const userIdentity = circuit.byType('turn.claim').some((claim) => attrFirst(claim, 'kind') === 'user_name')
     || deliveredFindings.some((finding) => attrFirst(finding, 'attr') === 'user_identity');
   session.deliveredLog = session.deliveredLog || [];
-  const turnIndex = session.history.length + 1;
   const deliveredEntry = {
     turn: turnIndex,
     sentences: turnSentences,
@@ -1367,6 +1371,7 @@ export function commitTurnToSession(session, circuit, { text = '', replyText = n
       cast,
       name: attrFirst(narrativeIntent, 'arg.name', ''),
       trait: attrFirst(narrativeIntent, 'arg.trait', ''),
+      heroic: attrFirst(narrativeIntent, 'arg.heroic', ''),
       audience: attrFirst(narrativeIntent, 'arg.audience', ''),
       style: attrFirst(narrativeIntent, 'arg.style'),
       mode: outcome === 'narrative_result' ? 'fiction' : outcome === 'compose_story'
@@ -1376,14 +1381,20 @@ export function commitTurnToSession(session, circuit, { text = '', replyText = n
       arc: attrFirst(narrativeFinding, 'arc', ''),
       opening: attrFirst(narrativeFinding, 'opening', ''),
       protagonist: attrFirst(narrativeFinding, 'protagonist', ''),
+      deliveredText: attrFirst(narrativeFinding, 'text', ''),
       wordCount: wordTokens(attrFirst(narrativeFinding, 'text', '')).length,
       outcome,
     }
     : null;
 
-  const last = session.history[session.history.length - 1];
-  if (last && last.userText === text) {
-    // This turn is already recorded (a strategy committed it) — merge instead of double-appending.
+  const primaryIntent = circuit.get(attrFirst(circuit.byType('plan.goal')[0], 'intents'));
+  const task = attrFirst(primaryIntent, 'kind') === 'summarize'
+    ? { kind: 'summarize', delivered: deliveredFindings.some((finding) => attrFirst(finding, 'kind') === 'summary_result') }
+    : null;
+
+  const last = previousEntry;
+  if (last) {
+    // A repeated commit of the same circuit merges that turn's evidence.
     if (reply) last.replyText = reply;
     const facts = last.facts || [];
     const seen = new Set(facts.map((f) => `${f.entity}|${f.attr}|${f.text}`));
@@ -1397,13 +1408,19 @@ export function commitTurnToSession(session, circuit, { text = '', replyText = n
     if (lastArtifact) last.lastArtifact = lastArtifact;
     if (userIdentity) last.userIdentity = true;
     if (narrative) last.narrative = narrative;
+    if (task) last.task = task;
+    if (taskOutcome) last.taskOutcome = taskOutcome;
     return last;
   }
 
-  const entry = { userText: text, replyText: reply, entities, facts: deliveredFacts };
+  const entry = { userText: text, replyText: reply, sourceTurn: turnIndex, entities, facts: deliveredFacts };
   if (userIdentity) entry.userIdentity = true;
   if (lastArtifact) entry.lastArtifact = lastArtifact;
   if (narrative) entry.narrative = narrative;
+  if (task) entry.task = task;
+  if (taskOutcome) entry.taskOutcome = taskOutcome;
+  bySession.set(session, turnIndex);
+  session.turnCount = turnIndex;
   session.history.push(entry);
   return entry;
 }

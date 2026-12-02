@@ -77,7 +77,7 @@ test('Brave web search passes only the query and reports provider errors honestl
 });
 
 test('an explicit search without a configured provider makes an offline response', async () => {
-  const synth = await createSynthesizer({ nluReader: reader });
+  const synth = await createSynthesizer({ strategy: 'guided-synthesis', nluReader: reader });
   try {
     const result = await synth.createSession().turn('Search for Apollo 11');
     assert.equal(result.reply, 'Internet search is unavailable for this turn.');

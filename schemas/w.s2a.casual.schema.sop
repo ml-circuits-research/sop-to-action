@@ -16,7 +16,7 @@
 @discourse.pattern.weight core.slot of=discourse.pattern key=weight kind=number min=0 default=1
 @discourse.pattern.text core.slot of=discourse.pattern key=text required=true present=true kind=string
 @discourse.pattern.tone core.slot of=discourse.pattern key=tone enum=warm enum=curious enum=neutral
-@discourse.pattern.when core.slot of=discourse.pattern key=when enum=has_name enum=no_name enum=name_and_likes enum=epistemic_hedge enum=topic_available enum=token_only enum=no_claim enum=nearest enum=child_audience enum=kind_character enum=ringing_box enum=paper_boats enum=fallen_apples enum=tangled_kite enum=lost_duck enum=torn_bag enum=name_restatement enum=name_correction
+@discourse.pattern.when core.slot of=discourse.pattern key=when enum=has_name enum=no_name enum=name_and_likes enum=epistemic_hedge enum=topic_available enum=token_only enum=no_claim enum=nearest enum=child_audience enum=kind_character enum=ringing_box enum=paper_boats enum=fallen_apples enum=tangled_kite enum=lost_duck enum=torn_bag enum=name_restatement enum=name_correction enum=heroic_cast enum=adventure enum=flooded_bridge enum=silent_market enum=prior_name enum=introduced_with_likes enum=introduced enum=current_with_likes enum=current enum=unnamed_with_likes
 
 @topic.seed core.type of=topic.seed closed=true
 @topic.seed.trigger core.slot of=topic.seed key=trigger required=true present=true many=true kind=atom kind=string

@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { SchemaValidator } from '../core/schema-validator.mjs';
-import { attrFirst, attrValues, parseSop } from '../core/sop.mjs';
+import { attrFirst, attrValues, formatSop, parseSop } from '../core/sop.mjs';
 import { STOP_WORDS } from '../knowledge/lemmatize.mjs';
 import { resolvedConstraints } from '../knowledge/preferences.mjs';
 import { splitSentencesClean } from '../nlu/reader.mjs';
@@ -57,17 +57,60 @@ export function loadTextData({ filePath = TEXT_DATA_FILE, cache = true } = {}) {
     return empty;
   }
   const wires = parseSop(readFileSync(filePath, 'utf8'));
+  const data = compileTextData(wires);
+  if (cache) dataCache.set(filePath, data);
+  return data;
+}
+
+export const TEXT_RULE_TYPES = new Set([
+  'core.module', 'core.type', 'core.slot',
+  'text.correction', 'text.rewrite_pattern', 'text.extract_type', 'text.request_cue', 'text.layout',
+]);
+
+/** Compile rules from a captured SOP snapshot supplied by an interpreter. */
+export function compileTextData(wires) {
+  const validator = new SchemaValidator();
+  validator.loadSchemaText(formatSop(wires.filter((wire) => wire.type.startsWith('core.'))));
+  const checked = validator.validate(wires, { strictUnknownTypes: true });
+  if (!checked.ok) throw new Error(`Invalid text-tool rule snapshot: ${JSON.stringify(checked.violations.slice(0, 5))}`);
+  const layouts = wires.filter((wire) => wire.type === 'text.layout');
+  if (layouts.length !== 1) throw new Error('Expected one text layout in rule snapshot');
+  const [layout] = layouts;
   const corrections = wires.filter((w) => w.type === 'text.correction');
-  const rewrites = wires.filter((w) => w.type === 'text.rewrite_pattern');
   const extractTypes = wires.filter((w) => w.type === 'text.extract_type');
-  const cues = wires.filter((w) => w.type === 'text.request_cue');
-  if (corrections.length + rewrites.length + extractTypes.length + cues.length) {
-    const check = new SchemaValidator([filePath]).validate(wires, { strictUnknownTypes: true });
-    if (!check.ok) {
-      throw new Error(`Invalid text-tool rule data in ${filePath}: ${JSON.stringify(check.violations.slice(0, 5))}`);
+  for (const wire of corrections) {
+    const detector = attrFirst(wire, 'detect', 'phrase');
+    const forms = attrValues(wire, 'form');
+    const tokenRule = detector === 'phrase' || detector === 'exact_token';
+    if ((tokenRule && (!attrFirst(wire, 'from') || attrFirst(wire, 'to') === undefined))
+      || (detector === 'context_form' && (new Set(forms).size !== 2 || forms.length !== 2
+        || !attrValues(wire, 'starts_with').length))
+      || (detector === 'sentence_period' && !attrFirst(wire, 'to'))) {
+      throw new Error(`Incomplete text correction ${wire.id}`);
     }
   }
-  const data = {
+  const defaults = extractTypes.filter((wire) => attrFirst(wire, 'default') === 'true');
+  if (defaults.length !== 1) throw new Error('Expected one default extraction type in rule snapshot');
+  for (const wire of extractTypes) {
+    if (attrFirst(wire, 'detect') === 'digit_width' && !attrFirst(wire, 'width')) {
+      throw new Error(`Missing token width in ${wire.id}`);
+    }
+  }
+
+  const rewrites = wires.filter((w) => w.type === 'text.rewrite_pattern');
+  const cues = wires.filter((w) => w.type === 'text.request_cue');
+  return {
+    layout: {
+      abbreviations: new Set(attrValues(layout, 'abbreviation').map((value) => String(value).toLowerCase())),
+      sentenceBreaks: attrValues(layout, 'sentence_break'),
+      decimalBreak: attrFirst(layout, 'decimal_break', ''),
+      unspacedBreaks: attrValues(layout, 'unspaced_break'),
+      bullets: attrValues(layout, 'bullet'),
+      numberMarkers: attrValues(layout, 'number_marker'),
+      numberTemplate: attrFirst(layout, 'number_template'),
+      bulletTemplate: attrFirst(layout, 'bullet_template'),
+    },
+    defaultExtraction: attrFirst(defaults[0], 'name'),
     corrections: corrections.map((w) => ({
       rule: attrFirst(w, 'rule'),
       stage: attrFirst(w, 'stage', 'spell'),
@@ -75,6 +118,10 @@ export function loadTextData({ filePath = TEXT_DATA_FILE, cache = true } = {}) {
       from: attrFirst(w, 'from', ''),
       to: attrFirst(w, 'to', ''),
       except: attrValues(w, 'except').map((v) => String(v).toLowerCase()),
+      forms: attrValues(w, 'form').map((v) => String(v).toLowerCase()),
+      startsWith: attrValues(w, 'starts_with').map((v) => String(v).toLowerCase()),
+      markers: attrValues(w, 'marker'),
+      minNext: Number(attrFirst(w, 'min_next', 1)),
     })),
     rewrites: rewrites.map((w) => ({
       name: attrFirst(w, 'name'),
@@ -86,11 +133,12 @@ export function loadTextData({ filePath = TEXT_DATA_FILE, cache = true } = {}) {
       name: attrFirst(w, 'name'),
       detect: attrFirst(w, 'detect', 'sentence'),
       words: attrValues(w, 'word').map((v) => String(v).toLowerCase()),
+      width: Number(attrFirst(w, 'width', 0)),
+      empty: attrFirst(w, 'empty'),
     })),
     requestCues: new Set(cues.map((w) => String(attrFirst(w, 'value')))),
   };
-  if (cache) dataCache.set(filePath, data);
-  return data;
+
 }
 
 // =============================================================================
@@ -128,24 +176,20 @@ export function wordTokens(text) {
   return out;
 }
 
-const VOWELS = new Set(['a', 'e', 'i', 'o', 'u']);
-
-const BULLET_MARKERS = ['- ', '* ', '• '];
-
-function startsWithBullet(line) {
+function startsWithBullet(line, layout) {
   const s = String(line ?? '').trimStart();
-  for (const m of BULLET_MARKERS) if (s.startsWith(m)) return true;
+  for (const m of layout.bullets) if (s.startsWith(m)) return true;
   return false;
 }
 
 /** `1. `, `2) `, `- `: a line that already carries a list marker. */
-function hasListMarker(line) {
+function hasListMarker(line, layout) {
   const s = String(line ?? '').trimStart();
-  if (startsWithBullet(s)) return true;
+  if (startsWithBullet(s, layout)) return true;
   let i = 0;
   while (i < s.length && isDigitChar(s[i])) i += 1;
   if (i === 0) return false;
-  return s[i] === '.' || s[i] === ')';
+  return layout.numberMarkers.includes(s[i]);
 }
 
 /** Uppercase the FIRST character of `ch` and leave the rest alone ("do not" -> "Do not"). */
@@ -211,9 +255,9 @@ function collapseDoubleSpaces(text) {
   return { text: out, count };
 }
 
-function stripSpaceBeforePunctuation(text) {
+function stripSpaceBeforePunctuation(text, markers) {
   const s = String(text ?? '');
-  const punct = new Set([',', '.', ';', ':', '!', '?']);
+  const punct = new Set(markers);
   let out = '';
   let count = 0;
   for (let i = 0; i < s.length; i++) {
@@ -257,15 +301,15 @@ function collapseDoubledWords(text) {
   return { text: out, count };
 }
 
-function capitalizeLowercaseI(text) {
+function replaceExactToken(text, from, to) {
   const s = String(text ?? '');
   const tokens = wordTokens(s);
   let out = '';
   let cursor = 0;
   let count = 0;
   for (const tok of tokens) {
-    if (tok.t !== 'i') continue;
-    out += s.slice(cursor, tok.start) + 'I';
+    if (tok.t !== from) continue;
+    out += s.slice(cursor, tok.start) + to;
     cursor = tok.end;
     count += 1;
   }
@@ -274,25 +318,25 @@ function capitalizeLowercaseI(text) {
 }
 
 /** Drop a leading list marker (`- `, `* `, `• `, `1. `, `2) `) so a re-outlined item is not doubled. */
-function stripListMarker(line) {
+function stripListMarker(line, layout) {
   const s = String(line ?? '').trim();
-  if (!hasListMarker(s)) return s;
-  for (const m of BULLET_MARKERS) if (s.startsWith(m)) return s.slice(m.length).trim();
+  if (!hasListMarker(s, layout)) return s;
+  for (const m of layout.bullets) if (s.startsWith(m)) return s.slice(m.length).trim();
   let i = 0;
   while (i < s.length && isDigitChar(s[i])) i += 1;
   let j = i;
-  while (j < s.length && (s[j] === '.' || s[j] === ')')) j += 1;
+  while (j < s.length && layout.numberMarkers.includes(s[j])) j += 1;
   return s.slice(j).trim();
 }
 
-function capitalizeSentenceStarts(text) {
+function capitalizeSentenceStarts(text, markers) {
   const s = String(text ?? '');
   let out = '';
   let needCap = true;
   let count = 0;
   for (let i = 0; i < s.length; i++) {
     const ch = s[i];
-    if (ch === '.' || ch === '!' || ch === '?' || ch === '\n') {
+    if (markers.includes(ch)) {
       needCap = true;
       out += ch;
       continue;
@@ -315,27 +359,25 @@ function capitalizeSentenceStarts(text) {
   return { text: out, count };
 }
 
-function ensureFinalPeriod(text) {
+function ensureTerminalMarker(text, markers, terminal) {
   const s = String(text ?? '').trim();
   if (!s) return { text: s, count: 0 };
-  const last = s.at(-1);
-  if ('.!?:;,"\')]'.includes(last)) return { text: s, count: 0 };
-  return { text: `${s}.`, count: 1 };
+  if (markers.some((marker) => s.endsWith(marker))) return { text: s, count: 0 };
+  return { text: `${s}${terminal}`, count: 1 };
 }
 
-function fixArticleAgreement(text, except = []) {
+function selectContextForm(text, { forms, startsWith, except, minNext }) {
   const s = String(text ?? '');
   const tokens = wordTokens(s);
   const skip = new Set(except);
   const edits = [];
   for (let i = 0; i + 1 < tokens.length; i++) {
     const low = tokens[i].t.toLowerCase();
-    if (low !== 'a' && low !== 'an') continue;
+    if (!forms.includes(low)) continue;
     const next = tokens[i + 1].t.toLowerCase();
-    if (next.length < 2) continue;
-    const vowelSpelling = VOWELS.has(next.charAt(0));
-    const vowelSound = skip.has(next) ? !vowelSpelling : vowelSpelling;
-    const want = vowelSound ? 'an' : 'a';
+    if (next.length < minNext) continue;
+    const prefixMatches = startsWith.some((prefix) => next.startsWith(prefix));
+    const want = forms[Number(prefixMatches !== skip.has(next))];
     if (want === low) continue;
     edits.push({ start: tokens[i].start, end: tokens[i].end, to: want });
   }
@@ -356,11 +398,11 @@ export function applyCorrectionRule(text, rule) {
   if (detect === 'phrase') return replacePhrase(text, rule.from, rule.to);
   if (detect === 'doubled') return collapseDoubledWords(text);
   if (detect === 'double_space') return collapseDoubleSpaces(text);
-  if (detect === 'space_before_punct') return stripSpaceBeforePunctuation(text);
-  if (detect === 'lowercase_i') return capitalizeLowercaseI(text);
-  if (detect === 'sentence_capital') return capitalizeSentenceStarts(text);
-  if (detect === 'sentence_period') return ensureFinalPeriod(text);
-  if (detect === 'a_an') return fixArticleAgreement(text, rule.except);
+  if (detect === 'space_before_punct') return stripSpaceBeforePunctuation(text, rule.markers);
+  if (detect === 'exact_token') return replaceExactToken(text, rule.from, rule.to);
+  if (detect === 'sentence_capital') return capitalizeSentenceStarts(text, rule.markers);
+  if (detect === 'sentence_period') return ensureTerminalMarker(text, rule.markers, rule.to);
+  if (detect === 'context_form') return selectContextForm(text, rule);
   return { text, count: 0 };
 }
 
@@ -404,12 +446,12 @@ export function extractMatches(sentence, type) {
   if (type.detect === 'sentence') return s.trim().length > 0;
   const tokens = wordTokens(s);
   if (type.detect === 'digits') return tokens.some((t) => isDigitChar(t.t.charAt(0)));
-  if (type.detect === 'year') return tokens.some((t) => t.t.length === 4 && isDigitChar(t.t.charAt(0)));
-  if (type.detect === 'month') {
+  if (type.detect === 'digit_width') return tokens.some((t) => t.t.length === type.width && isDigitChar(t.t.charAt(0)));
+  if (type.detect === 'token_member') {
     const words = new Set(type.words);
     return tokens.some((t) => words.has(t.t.toLowerCase()));
   }
-  if (type.detect === 'capital') {
+  if (type.detect === 'initial_uppercase') {
     return tokens.some((t, i) => {
       const head = t.t.charAt(0);
       if (head !== head.toUpperCase() || head === head.toLowerCase()) return false;
@@ -427,6 +469,11 @@ function anaphoric(text) {
   const words = new Set(wordTokens(text).map((t) => t.t.toLowerCase()));
   for (const w of ['that', 'it', 'this', 'those', 'these', 'them']) if (words.has(w)) return true;
   return false;
+}
+
+export function allowsImplicitPriorArtifact(text) {
+  const raw = String(text ?? '').trim();
+  return !raw.endsWith(':') && (anaphoric(raw) || wordTokens(raw).length <= 8);
 }
 
 function lastArtifactOf(session) {
@@ -472,28 +519,36 @@ function stripRequestHeader(text, circuit, data) {
   return rest;
 }
 
-/**
- * The text a request tool operates on: the payload after the instruction header, the rest of a
- * multi-sentence input, or the previous turn's artifact for an anaphoric follow-up
- * ("Now make it formal"). Deterministic; never invents text.
- */
-export function resolvePayload({ circuit, ctx, data = null }) {
-  const rules = data || loadTextData();
+// A claimed binding is authoritative, even when a reference is invalid or contains no text.
+export function readBoundPayload(circuit, stepWire) {
+  const refs = attrValues(stepWire, 'inputs');
+  if (!refs.length) return attrFirst(stepWire, 'input_source') ? { text: '', source: 'bound' } : null;
+  const artifacts = refs.map((ref) => circuit.get(ref));
+  if (artifacts.some((artifact) => artifact?.type !== 'text.artifact')) return { text: '', source: 'bound' };
+  return { text: artifacts.map((artifact) => attrFirst(artifact, 'text', '')).join('\n'), source: 'bound' };
+}
+
+/** Interpret legacy raw inputs only at the boundary or when a caller has supplied no plan. */
+export function resolvePayload({ circuit, ctx, data = null, stepWire = null, scope = 'auto' }) {
+  const bound = readBoundPayload(circuit, stepWire);
+  if (bound) return bound;
   const raw = String(ctx?.text ?? '').trim();
-  const colon = raw.indexOf(':');
-  if (colon > 0) {
-    const payload = raw.slice(colon + 1).trim();
-    if (payload) return { text: payload, source: 'payload' };
+  if (scope !== 'prior') {
+    const colon = raw.indexOf(':');
+    if (colon > 0) {
+      const payload = raw.slice(colon + 1).trim();
+      if (payload) return { text: payload, source: 'payload' };
+    }
+    const stripped = stripRequestHeader(raw, circuit, data || loadTextData());
+    if (stripped) return { text: stripped, source: 'payload' };
+    const sentences = ctx?.discourse?.sentences || [];
+    if (sentences.length > 1) {
+      const rest = sentences.slice(1).map((s) => s.text).join(' ').trim();
+      if (rest) return { text: rest, source: 'payload' };
+    }
   }
-  const stripped = stripRequestHeader(raw, circuit, rules);
-  if (stripped) return { text: stripped, source: 'payload' };
-  const sentences = ctx?.discourse?.sentences || [];
-  if (sentences.length > 1) {
-    const rest = sentences.slice(1).map((s) => s.text).join(' ').trim();
-    if (rest) return { text: rest, source: 'payload' };
-  }
-  const artifact = lastArtifactOf(ctx?.session);
-  if (artifact && (anaphoric(raw) || wordTokens(raw).length <= 8)) {
+  const artifact = scope === 'turn' ? null : lastArtifactOf(ctx?.session);
+  if (artifact && allowsImplicitPriorArtifact(raw)) {
     return { text: artifact.text, source: 'artifact' };
   }
   return { text: '', source: 'none' };
@@ -514,9 +569,11 @@ export function requestedCount(text) {
 }
 
 /** Resolved `max_sentences` for this turn: explicit request > resolved constraint > prefs. */
-export function resolveMaxSentences(circuit, ctx, payloadText = '') {
-  const asked = requestedCount(ctx?.text || '');
-  if (asked) return Math.min(asked, 12);
+export function resolveMaxSentences(circuit, ctx, payloadText = '', stepWire = null) {
+  const intent = circuit.get(attrFirst(stepWire, 'serves_intent'));
+  const asked = Number(attrFirst(stepWire, 'arg.max_sentences', attrFirst(intent, 'arg.max_sentences', '0')))
+    || (!readBoundPayload(circuit, stepWire) ? requestedCount(ctx?.text || '') : 0);
+  if (asked > 0) return Math.min(asked, 12);
   const resolved = resolvedConstraints(circuit).get('max_sentences');
   if (resolved && resolved.mode !== 'disabled') {
     const n = Number(resolved.val);
@@ -532,9 +589,9 @@ export function resolveMaxSentences(circuit, ctx, payloadText = '') {
 // Salience ranking (VSA centroid when the index exists, tf otherwise)
 // =============================================================================
 
-function contentTokens(text) {
+function contentTokens(text, stopWords) {
   return wordTokens(text).map((t) => t.t.toLowerCase())
-    .filter((w) => w.length > 2 && !STOP_WORDS.has(w));
+    .filter((w) => w.length > 2 && !stopWords.has(w));
 }
 
 /**
@@ -543,8 +600,8 @@ function contentTokens(text) {
  * document centroid; without it the score is the tf-weighted share of content words. Both are
  * extractive — nothing is generated.
  */
-export function rankSentenceIndices(sentences, { catalog = null } = {}) {
-  const words = sentences.map((s) => contentTokens(s));
+export function rankSentenceIndices(sentences, { catalog = null, stopWords = STOP_WORDS } = {}) {
+  const words = sentences.map((s) => contentTokens(s, stopWords));
   const freq = new Map();
   for (const list of words) {
     for (const w of list) freq.set(w, (freq.get(w) || 0) + 1);
@@ -574,10 +631,17 @@ export function rankSentenceIndices(sentences, { catalog = null } = {}) {
 }
 
 /** Join realized lines: keep one sentence per line when the source was a list. */
-function joinPreservingLayout(lines) {
+function fillTextTemplate(template, slots) {
+  return template.replace(/\{([\w.]+)\}/gu, (_, name) => {
+    if (!Object.hasOwn(slots, name)) throw new Error(`Unknown text template slot ${name}`);
+    return slots[name];
+  });
+}
+
+function joinPreservingLayout(lines, layout) {
   const arr = lines.filter(Boolean);
   if (!arr.length) return '';
-  const listed = arr.filter((l) => hasListMarker(l)).length;
+  const listed = arr.filter((l) => hasListMarker(l, layout)).length;
   return (listed > 0 ? arr : [arr.join(' ')]).join('\n');
 }
 
@@ -626,9 +690,9 @@ function publishArtifact({ circuit, wave, viaOp, findings }) {
  * Writes ONE `proofread_result` artifact plus one `proofread_edit` trace wire per applied rule
  * (attr=<rule id>), so every edit is justifiable by its data rule.
  */
-export function opTextProofread({ circuit, ctx, wave }) {
-  const data = loadTextData();
-  const payload = resolvePayload({ circuit, ctx, data });
+export function opTextProofread({ circuit, ctx, wave, stepWire, textData = null }) {
+  const data = textData ?? loadTextData();
+  const payload = resolvePayload({ circuit, ctx, data, stepWire });
   if (!payload.text) return { summary: 'no payload to proofread' };
   const { text, edits } = proofreadText(payload.text, data);
   const findings = [findingWire(circuit, {
@@ -651,12 +715,11 @@ export function opTextProofread({ circuit, ctx, wave }) {
 }
 
 /** One proofreading stage over the current payload (or the artifact the previous stage wrote). */
-function proofreadStage({ circuit, ctx, wave, viaOp, stage }) {
+function proofreadStage({ circuit, ctx, wave, viaOp, stage, stepWire }) {
   const data = loadTextData();
-  const prior = circuit.byType('solve.finding').find((f) => attrFirst(f, 'kind') === 'proofread_result');
-  const payload = prior && prior.text
-    ? { text: attrFirst(prior, 'text', ''), source: 'artifact' }
-    : resolvePayload({ circuit, ctx, data });
+  const prior = !stepWire && circuit.byType('solve.finding').find((f) => attrFirst(f, 'kind') === 'proofread_result');
+  const payload = prior ? { text: attrFirst(prior, 'text', ''), source: 'artifact' }
+    : resolvePayload({ circuit, ctx, data, stepWire });
   if (!payload.text) return { summary: `no payload for ${stage}` };
   const { text, edits } = proofreadText(payload.text, data, { stages: [stage] });
   const findings = [findingWire(circuit, {
@@ -698,10 +761,11 @@ export function opTextLmRankEdits(args) {
  * index exists, tf otherwise), keep the top N in source order, preserve the source layout
  * (bullets stay bullets). N = explicit "in N sentences" request > resolved max_sentences > prefs.
  */
-export function opTextSummarize({ circuit, ctx, wave }) {
-  const payload = resolvePayload({ circuit, ctx });
+export function opTextSummarize({ circuit, ctx, wave, stepWire, args = {}, textData = null }) {
+  const data = textData ?? loadTextData();
+  const payload = resolvePayload({ circuit, ctx, data, stepWire });
   if (!payload.text) return { summary: 'no payload to summarize' };
-  const sentences = splitSentencesClean(payload.text);
+  const sentences = splitSentencesClean(payload.text, data.layout);
   if (sentences.length <= 1) {
     const findings = [findingWire(circuit, {
       kind: 'summary_result',
@@ -713,11 +777,12 @@ export function opTextSummarize({ circuit, ctx, wave }) {
     publishArtifact({ circuit, wave, viaOp: 'text.summarize', findings });
     return { summary: 'payload is one sentence: returned verbatim' };
   }
-  const maxSentences = resolveMaxSentences(circuit, ctx, payload.text);
-  const ranked = rankSentenceIndices(sentences, { catalog: ctx.catalog });
+  const maxSentences = Number(args.max_sentences) || resolveMaxSentences(circuit, ctx, payload.text, stepWire);
+  const stopWords = args.stop_words === undefined ? (textData ? new Set() : undefined) : new Set(wordTokens(args.stop_words).map(({ t }) => t));
+  const ranked = rankSentenceIndices(sentences, { catalog: ctx.catalog, stopWords });
   const keep = ranked.slice(0, Math.max(1, Math.min(maxSentences, sentences.length))).sort((a, b) => a - b);
   const lines = keep.map((i) => sentences[i]);
-  const text = joinPreservingLayout(lines);
+  const text = joinPreservingLayout(lines, data.layout);
   const findings = [findingWire(circuit, {
     kind: 'summary_result',
     text,
@@ -733,12 +798,13 @@ export function opTextSummarize({ circuit, ctx, wave }) {
  * `text.rewrite` — template/pattern-driven register rewrite (knowledge/rules/plan/text-corrections.sop
  * `text.rewrite_pattern`). No free generation: only the declared pairs change.
  */
-export function opTextRewrite({ circuit, ctx, wave }) {
-  const data = loadTextData();
-  const payload = resolvePayload({ circuit, ctx, data });
+export function opTextRewrite({ circuit, ctx, wave, stepWire, args = {}, textData = null }) {
+  const data = textData ?? loadTextData();
+  const payload = resolvePayload({ circuit, ctx, data, stepWire });
   if (!payload.text) return { summary: 'no payload to rewrite' };
-  const intent = circuit.byType('turn.intent').find((w) => attrFirst(w, 'kind') === 'rewrite');
-  const register = attrFirst(intent, 'arg.register', 'formal');
+  const intent = stepWire ? circuit.get(attrFirst(stepWire, 'serves_intent'))
+    : circuit.byType('turn.intent').find((w) => attrFirst(w, 'kind') === 'rewrite');
+  const register = args.register || attrFirst(stepWire, 'arg.register', attrFirst(intent, 'arg.register', 'formal'));
   const { text, applied } = rewriteRegister(payload.text, data, register);
   const findings = [findingWire(circuit, {
     kind: 'rewrite_result',
@@ -768,15 +834,17 @@ function wantsBullets(circuit) {
 }
 
 /** `text.outline` — structure the payload into numbered (or bulleted) lines, layout preserved. */
-export function opTextOutline({ circuit, ctx, wave }) {
-  const payload = resolvePayload({ circuit, ctx });
+export function opTextOutline({ circuit, ctx, wave, stepWire, args = {}, textData = null }) {
+  const data = textData ?? loadTextData();
+  const payload = resolvePayload({ circuit, ctx, data, stepWire });
   if (!payload.text) return { summary: 'no payload to outline' };
-  const items = splitSentencesClean(payload.text).map((s) => s.trim()).filter(Boolean);
+  const items = splitSentencesClean(payload.text, data.layout).map((s) => s.trim()).filter(Boolean);
   if (!items.length) return { summary: 'no items to outline' };
-  const bullets = wantsBullets(circuit);
+  const bullets = args.format === undefined ? wantsBullets(circuit) : args.format === 'bullets';
   const findings = items.map((item, i) => findingWire(circuit, {
     kind: 'outline_result',
-    text: bullets ? `- ${stripListMarker(item)}` : `${i + 1}. ${item}`,
+    text: fillTextTemplate(bullets ? data.layout.bulletTemplate : data.layout.numberTemplate,
+      { item: bullets ? stripListMarker(item, data.layout) : item, index: i + 1 }),
     sourceShard: 'text.outline',
     attr: bullets ? 'bullets' : 'numbered',
     val: String(i + 1),
@@ -789,21 +857,21 @@ export function opTextOutline({ circuit, ctx, wave }) {
  * `text.extract` — keep the payload sentences that carry evidence for the requested type
  * (dates / numbers / names / years / items) using only the data detectors.
  */
-export function opTextExtract({ circuit, ctx, wave }) {
-  const data = loadTextData();
-  const payload = resolvePayload({ circuit, ctx, data });
-  const blankPayload = payload.source === 'artifact' && String(ctx.text ?? '').trimEnd().endsWith(':');
-  if (!payload.text || blankPayload) return { summary: 'no payload to extract from' };
-  const intent = circuit.byType('turn.intent').find((w) => attrFirst(w, 'kind') === 'extract');
-  const wanted = attrFirst(intent, 'arg.extract', 'items');
+export function opTextExtract({ circuit, ctx, wave, stepWire, args = {}, textData = null }) {
+  const data = textData ?? loadTextData();
+  const payload = resolvePayload({ circuit, ctx, data, stepWire });
+  if (!payload.text) return { summary: 'no payload to extract from' };
+  const intent = stepWire ? circuit.get(attrFirst(stepWire, 'serves_intent'))
+    : circuit.byType('turn.intent').find((w) => attrFirst(w, 'kind') === 'extract');
+  const wanted = args.extract || attrFirst(stepWire, 'arg.extract', attrFirst(intent, 'arg.extract', data.defaultExtraction));
   const type = data.extractTypes.find((t) => t.name === wanted)
-    || data.extractTypes.find((t) => t.name === 'items');
-  const sentences = splitSentencesClean(payload.text).map((s) => s.trim()).filter(Boolean);
+    || data.extractTypes.find((t) => t.name === data.defaultExtraction);
+  const sentences = splitSentencesClean(payload.text, data.layout).map((s) => s.trim()).filter(Boolean);
   const matches = sentences.filter((s) => extractMatches(s, type));
   if (!matches.length) {
     const finding = findingWire(circuit, {
       kind: EMPTY_EXTRACTION_KIND,
-      text: `No ${type.name} found in the supplied text.`,
+      text: fillTextTemplate(type.empty, { type: type.name }),
       sourceShard: 'text.extract',
       attr: type.name,
       val: '0',

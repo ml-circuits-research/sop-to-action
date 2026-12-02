@@ -1,16 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { Circuit } from '../src/core/circuit.mjs';
 import { createRng } from '../src/core/rng.mjs';
-import { attrFirst, attrValues } from '../src/core/sop.mjs';
+import { attrFirst, attrValues, parseSop, writeVal } from '../src/core/sop.mjs';
 import { splitSentencesClean } from '../src/nlu/reader.mjs';
 import { DiscourseRealizer } from '../src/realize/realizer.mjs';
 import { createRewriterRegistry } from '../src/rewriters/index.mjs';
-import { AVAILABLE_STRATEGIES, createSynthesizer } from '../src/index.mjs';
+import { LEGACY_STRATEGIES, createSynthesizer } from '../src/index.mjs';
 import { commitTurnToSession, opChatReply } from '../src/rewriters/transforms.mjs';
 import {
   ARTIFACT_KINDS,
+  TEXT_RULE_TYPES,
+  compileTextData,
+  opTextExtract,
+  opTextOutline,
   loadTextData,
   proofreadText,
   rewriteRegister,
@@ -80,6 +85,35 @@ const MOON = 'The Moon is the only natural satellite of Earth. '
 // =============================================================================
 // 1. Data inventory (every correction is justifiable by its rule id)
 // =============================================================================
+
+test('a verified text-rule snapshot supplies lexical forms, layout, and empty-result wording', () => {
+  const source = parseSop(readFileSync(p('knowledge/rules/plan/text-corrections.sop'), 'utf8'))
+    .filter((wire) => TEXT_RULE_TYPES.has(wire.type));
+  const withSlots = (wire, slots) => ({ ...wire, attrs: { ...wire.attrs, ...slots } });
+  const changes = new Map([
+    ['pr.lowercase_i', { from: ['ii'], to: ['Q'] }],
+    ['pr.article_aan', { form: ['lo', 'lox'], starts_with: ['y'], except: [] }],
+    ['ex.numbers', { empty: [writeVal('No observation exists for {type}.', 'string')] }],
+    ['layout.default', { abbreviation: [writeVal('capt.', 'string')], number_template: [writeVal('[{index}] {item}', 'string')] }],
+  ]);
+  const snapshot = compileTextData(source.map((wire) => changes.has(wire.id) ? withSlots(wire, changes.get(wire.id)) : wire));
+  assert.equal(proofreadText('ii saw lo yellow markers', snapshot).text, 'Q saw lox yellow markers.');
+  assert.equal(proofreadText('i saw a animal', snapshot).text, 'I saw a animal.');
+
+  const runBound = (input, operation, args) => {
+    const circuit = new Circuit();
+    circuit.addWire(circuit.makeWire('payload', 'text.artifact', { text: input }, { text: 'string' }));
+    const stepWire = circuit.makeWire('step', 'plan.step', { inputs: 'payload' }, { inputs: 'ref' });
+    operation({ circuit, ctx: {}, wave: 1, stepWire, args, textData: snapshot });
+    return circuit.byType('solve.finding').map((wire) => attrFirst(wire, 'text')).join('\n');
+  };
+  assert.equal(runBound('The tank is empty.', opTextExtract, { extract: 'numbers' }), 'No observation exists for numbers.');
+  assert.equal(runBound('Capt. Nova arrived. The gate opened.', opTextOutline, { format: 'numbered' }),
+    '[1] Capt. Nova arrived.\n[2] The gate opened.');
+
+  assert.throws(() => compileTextData(source.map((wire) => wire.id === 'ex.numbers'
+    ? withSlots(wire, { undeclared: ['bad'] }) : wire)), /Invalid text-tool rule snapshot/);
+});
 
 test('the correction/rewrite/extract rule data is valid, unique and generic', () => {
   const ids = data.corrections.map((r) => r.rule);
@@ -271,7 +305,7 @@ test('strategies answer an empty extraction without unrelated facts', async () =
   const synth = await createSynthesizer({ nluReader: {} });
   const syntaxSopOverride = '@c1 syntax.clause form=imperative verb="Extract" complement=$n1\n@n1 syntax.nominal dependent="the" head="dates"';
   try {
-    for (const strategyOverride of AVAILABLE_STRATEGIES) {
+    for (const strategyOverride of LEGACY_STRATEGIES) {
       const result = await synth.createSession().turn('Extract the dates: The workshop starts after lunch.', { syntaxSopOverride, strategyOverride });
       assert.equal(result.reply, 'No dates found in the supplied text.', strategyOverride);
       assert.equal(findingsOf(result.circuit, 'extraction_empty').length, 1, strategyOverride);
@@ -358,7 +392,7 @@ test('the same input produces byte-identical output twice', async () => {
 
 test('e2e: a real "Proofread this:" turn answers with the artifact only', { skip: process.env.SOP_E2E !== '1' }, async () => {
   const { createSynthesizer } = await import('../src/index.mjs');
-  const synth = await createSynthesizer({ seed: 101 });
+  const synth = await createSynthesizer({ strategy: 'guided-synthesis', seed: 101 });
   try {
     const session = synth.createSession({ sessionSeed: 101 });
     const res = await session.turn('Proofread this: i has two cats and they dont like the rain');

@@ -1,9 +1,12 @@
+import { requestedCount } from './text-tools.mjs';
+import { executePlannedStep } from './artifact-flow.mjs';
+import { loadOpCapabilities } from './planner.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { SchemaValidator } from '../core/schema-validator.mjs';
 import { attrFirst, attrValues, parseSop } from '../core/sop.mjs';
 import { extractFeatures } from '../features/extract.mjs';
-import { readNarrativeRecovery } from '../nlu/narrative-recovery.mjs';
+import { requestGraphFeatures, rewriteRequestGraph } from '../nlu/request-graph.mjs';
 import { tokenizePlain } from './assimilate.mjs';
 
 export const INTENT_PATTERNS_FILE = fileURLToPath(
@@ -164,7 +167,7 @@ function preferenceCueIndex(cues, patterns, text) {
 function extractIntentFeatures(circuit, ctx) {
   return {
     ...extractFeatures(circuit, ctx.session || {}),
-    ...readNarrativeRecovery(ctx.text, ctx.session?.history),
+    ...requestGraphFeatures(circuit),
   };
 }
 
@@ -299,8 +302,13 @@ function intentIdentity(attrs = {}) {
  * written earlier in the turn still resolve after the host refreshes the intents post-strategy.
  */
 export function opInterpretIntent({ circuit, ctx = {}, wave, patterns = null }) {
+  rewriteRequestGraph(circuit, ctx, wave);
   const loaded = patterns || ctx.intentPatterns || loadIntentPatterns();
   const features = extractIntentFeatures(circuit, ctx);
+  const text = String(ctx.text ?? '');
+  const colon = text.indexOf(':');
+  const header = colon < 0 ? text : text.slice(0, colon);
+  features.requested_text_count = requestedCount(header) || '';
   const winners = matchIntentPatterns({ circuit, ctx, patterns: loaded, features });
 
   const priorWires = circuit.byType('turn.intent');
@@ -356,37 +364,39 @@ export function opInterpretIntent({ circuit, ctx = {}, wave, patterns = null }) 
  * strategy's own refine loop owns it) or blocked, and a blocked step's finding is the honest gap a
  * later wave already published.
  *
- * Idempotent per tool: an intent whose artifact is already on the circuit is skipped, so a
- * strategy may call this op even when its own pipeline (or a retry wave) already dispatched it.
- * A tool records its output as `source_shard` under its own name; the computed-answer tools name
- * it `utility/<cap>` so the discourse exemptions can recognize a derived answer, and both
- * spellings count as published here.
+ * Each step runs once by identity. Consecutive steps may use the same capability on
+ * different inputs.
  */
 export function opIntentDispatch({ circuit, ctx = {}, wave }) {
   const dispatched = [];
-  const alreadyPublished = (cap) => circuit.byType('solve.finding')
-    .some((f) => {
-      const shard = attrFirst(f, 'source_shard', '');
-      return shard === cap || shard === `utility:${cap}` || attrFirst(f, 'source_op') === cap;
-    });
+  const ops = (ctx.opCapabilities || loadOpCapabilities()).ops;
   const goal = circuit.byType('plan.goal')[0];
   const goalSteps = new Set(attrValues(goal, 'steps').map((id) => String(id).replace(/^\$/, '')));
   const steps = circuit.byType('plan.step')
-    .filter((s) => !goal || goalSteps.has(s.id))
+    .filter((s) => {
+      let current = s;
+      const visited = new Set();
+      while (goal && current && !visited.has(current.id)) {
+        if (goalSteps.has(current.id)) return true;
+        visited.add(current.id);
+        current = circuit.get(attrFirst(current, 'parent'));
+      }
+      return !goal;
+    })
     .filter((s) => ['identified', 'executable', 'pending'].includes(attrFirst(s, 'status', 'pending')))
     .sort((a, b) => Number(attrFirst(a, 'order', 99)) - Number(attrFirst(b, 'order', 99)));
-  for (const step of steps) {
-    const cap = attrFirst(step, 'cap', '');
-    const op = cap ? ctx.rewriters?.[cap] : null;
-    if (!op || alreadyPublished(cap)) continue;
-    const args = {};
-    for (const key of Object.keys(step.attrs || {})) {
-      if (!key.startsWith('arg.')) continue;
-      args[key.slice(4)] = attrFirst(step, key, '');
+  let pending = steps;
+  while (pending.length) {
+    const waiting = [];
+    for (const step of pending) {
+      const cap = attrFirst(step, 'cap');
+      const declaration = ops.find((decl) => decl.name === cap);
+      const result = executePlannedStep({ circuit, ctx, wave, step, declaration });
+      if (result.executed) dispatched.push(cap);
+      else if (result.waiting) waiting.push(step);
     }
-    op({ circuit, args, ctx, wave, stepWire: step });
-    circuit.rewriteWire(step.id, { status: ['done'] }, { replace: false, wave });
-    dispatched.push(cap);
+    if (waiting.length === pending.length) break;
+    pending = waiting;
   }
   return {
     summary: dispatched.length ? `dispatched ${dispatched.join(', ')}` : 'no planned tool to dispatch',

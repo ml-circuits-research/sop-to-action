@@ -1,0 +1,4 @@
+@landmarks fact.projection world="knowledge/knowledge/culture/geography-landmarks.sop" revision=f55bc038b06c3821cd97fb564347722149688da6d5906b8572dad31b6ce7fa64 source_type=k.culture.item key_slot=name value_slot=lead_fact
+@cnl.definition fact.templates format=value found="{value}" missing="I have no fact about {key} in this source." ambiguous="This source gives more than one description for {key}." found_status=answered missing_status=missing_knowledge ambiguous_status=ambiguous_knowledge
+@cnl.sentence fact.templates format=sentence found="The catalog records the following description for {key}. {value}" missing="I have no fact about {key} in this source." ambiguous="This source gives more than one description for {key}." found_status=answered missing_status=missing_knowledge ambiguous_status=ambiguous_knowledge
+@pref.fact_default fact.preference format=value

@@ -91,6 +91,9 @@ const ROUTE_LABELS = {
 
 function phaseGroup(stage) {
   if (stage.startsWith('NLU ')) return 'reader';
+  if (stage.startsWith('syntax_to_request')) return 'intent';
+  if (/^(request_to_plan|plan_to_invocation) /.test(stage)) return 'planning';
+  if (stage.startsWith('result_to_reply')) return 'reply';
   if (stage === 'bound syntax and memory' || stage.includes(' lex.bind')) return 'binding';
   if (stage.includes(' interpret.')) return 'intent';
   if (stage.includes(' goal.') || stage.includes(' plan.') || stage.includes(' meta.replan')) return 'planning';
@@ -124,6 +127,8 @@ function formatRoute(groups, color) {
 }
 
 function phaseComment(stage, scope, reader) {
+  if (scope === 'wire' && stage.includes(' wave ')) return 'Source: patch recorded by the wire scheduler.';
+  if (scope === 'wire' && / (?:input|output) \(/.test(stage)) return 'Source: typed stage boundary.';
   if (stage === 'NLU input to the planner') {
     return `Source: ${reader ? `${reader} reader` : 'language reader'}. These syntax wires are passed to planning.`;
   }
@@ -216,7 +221,23 @@ export function formatDebug(result, selector = '', { rawInput = result.text ?? r
     const route = selectedRoute(selected);
     const lines = [...intro, ensemble?.pick
       ? `Selected strategy: ${winner} (from the ensemble).` : `Strategy: ${winner}.`];
-    if (selector === 'short' || route.size > 1) lines.push('', 'Route through this turn', ...formatRoute(route, color));
+    if (result.meta?.wireStages) {
+      lines.push('', `Wire execution: ${result.meta.status}`, 'Route through this turn');
+      for (const stage of result.meta.wireStages) {
+        lines.push(`- ${stage.name} [${stage.inputSchema} → ${stage.outputSchema}] (${[stage.ruleWorld, ...stage.companionRuleWorlds || []].join(', ')})`);
+        if (stage.program) lines.push(`  Program SHA-256: ${stage.program.fingerprint}`);
+        for (const wave of stage.waves) {
+          const invocations = wave.firings.map((firing) => {
+            const rules = Array.isArray(firing.evidence) ? firing.evidence.map((entry) => entry.rule).join(', ') : '';
+            return `@${firing.id} ${firing.type}${rules ? ` {${rules}}` : ''}`;
+          });
+          lines.push(`  Wave ${wave.number}: ${invocations.join('; ') || 'observed unresolved dependencies'}`);
+        }
+        if (stage.status !== 'quiescent') lines.push(`  Status: ${stage.status}`);
+      }
+    } else if (selector === 'short' || route.size > 1) {
+      lines.push('', 'Route through this turn', ...formatRoute(route, color));
+    }
     if (!selector) {
       lines.push('', ...formatSelectedPath(selected, winner, { reader: result.nlu?.engine, color }));
     }

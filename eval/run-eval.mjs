@@ -37,33 +37,38 @@
  * and src/nlu/reader.mjs (createNluReader, splitSentencesClean).
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
 import { join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { AVAILABLE_STRATEGIES, createSynthesizer } from '../src/index.mjs';
+import { AVAILABLE_STRATEGIES, DEFAULT_STRATEGY, LEGACY_STRATEGIES, createSynthesizer, resolveStrategyName } from '../src/index.mjs';
 import { createNluReader, splitSentencesClean } from '../src/nlu/reader.mjs';
 import { attrFirst, attrValues } from '../src/core/sop.mjs';
 import { sessionNames } from '../src/core/session-identity.mjs';
 import { createSpellBridge } from '../demo-chat/spell-bridge.mjs';
 import { createMetricScorer } from './metrics/index.mjs';
+import { summarizeWireProof, turnWireProof, wireProofLines } from './metrics/wire-proof.mjs';
 
 export const EVAL_DIR = fileURLToPath(new URL('.', import.meta.url));
 const REPO_ROOT = join(EVAL_DIR, '..');
 
-const USAGE = `Usage: node eval/run-eval.mjs [--cases all|id1,id2] [--strategies all|csv] [--nlu spacy|hmm-rules|rvss[,...]] [--seed N] [--no-write] [--judge-tasks]
+const USAGE = `Usage: node eval/run-eval.mjs [--cases all|id1,id2] [--strategies default|all|legacy-all|csv] [--nlu spacy|hmm-rules|rvss[,...]] [--seed N] [--no-write] [--judge-tasks]
 
   --cases      all or a comma-separated list of case ids (default: all, discovered under eval/cases/)
-  --strategies all or a comma-separated list (default: all — ${AVAILABLE_STRATEGIES.join(', ')})
+  --strategies public default (${DEFAULT_STRATEGY}), all engines, legacy-all, or an explicit list
   --nlu        comma-separated NLU strategies; each value runs the full matrix (default: spacy)
-  --external-percent N   percentage of WildChat sampled alongside the full default matrix (default: 1)
+  --external-percent N   percentage of WildChat sampled alongside an unfiltered default run (default: 1)
   --sample-seed TEXT     reproduce a specific external sample (default: random)
+  --blind-review 0|1|2  optionally write a small blind review queue for the public default engine
   --no-external          run only the fixed regression matrix
+  --report-dir DIR      write reports separately from the source cases (wire default: eval/wire)
   --seed       seed for the synthesizer sessions (default: 101)
   --no-write   print results without updating response, report, or judge task files
   --judge-tasks also write optional LLM judge tasks
 
 Replays every case turn-by-turn through fresh sessions of each strategy, checks
-answers without an LLM, and writes response.md per case,
-eval/last-run.json, and eval/last-run.md.`;
+answers without an LLM, and writes reports under eval/wire for runs using wire.
+Legacy-only runs keep their existing paths. An unfiltered all-engine run pairs
+wire and ensemble on the same WildChat sample.`;
 
 // =============================================================================
 // Markdown parsers (the file formats are the contract other agents follow)
@@ -656,14 +661,18 @@ function toList(value) {
 }
 
 export function parseCliArgs(argv) {
-  const opts = { cases: 'all', strategies: 'all', nlu: 'spacy', seed: 101, help: false };
+  const opts = { cases: 'all', strategies: 'default', nlu: 'spacy', seed: 101, help: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--cases') opts.cases = argv[++i] ?? 'all';
-    else if (a === '--strategies' || a === '--strategy') opts.strategies = argv[++i] ?? 'all';
+    else if (a === '--strategies' || a === '--strategy') opts.strategies = argv[++i] ?? 'default';
     else if (a === '--nlu') opts.nlu = argv[++i] ?? 'spacy';
     else if (a === '--no-write') opts.writeArtifacts = false;
     else if (a === '--judge-tasks') opts.judgeTasks = true;
+    else if (a === '--report-dir') {
+      opts.reportDir = argv[++i];
+      if (!opts.reportDir || opts.reportDir.startsWith('--')) throw new Error('--report-dir needs a directory');
+    }
     else if (a === '--no-external') opts.external = false;
     else if (a === '--sample-seed') {
       opts.sampleSeed = argv[++i];
@@ -671,6 +680,10 @@ export function parseCliArgs(argv) {
     } else if (a === '--external-percent') {
       opts.externalPercent = Number(argv[++i]);
       if (!(opts.externalPercent > 0 && opts.externalPercent <= 100)) throw new Error('--external-percent must be in (0, 100]');
+    } else if (a === '--blind-review') {
+      const budget = argv[++i];
+      if (!/^[012]$/.test(budget ?? '')) throw new Error('--blind-review expects 0, 1 or 2');
+      opts.blindReview = Number(budget);
     }
     else if (a === '--seed') {
       const v = Number(argv[++i]);
@@ -683,6 +696,20 @@ export function parseCliArgs(argv) {
     }
   }
   return opts;
+}
+
+export function evalStrategies(selection = 'default') {
+  if (selection === 'default') return [DEFAULT_STRATEGY];
+  if (selection === 'legacy-all') return [...LEGACY_STRATEGIES];
+  const requested = toList(selection);
+  return requested.length ? [...new Set(requested.map(resolveStrategyName))] : [...AVAILABLE_STRATEGIES];
+}
+
+export function automaticExternalStrategies(opts) {
+  if (opts.external === false || opts.cases !== 'all' || opts.nlu !== 'spacy') return [];
+  if (opts.strategies === 'default') return [DEFAULT_STRATEGY];
+  if (opts.strategies === 'all') return [...new Set([DEFAULT_STRATEGY, 'ensemble'])];
+  return [];
 }
 
 // =============================================================================
@@ -715,12 +742,13 @@ export function memoizeEvalReader(reader) {
  */
 export async function runEval({
   caseIds = 'all',
-  strategies = 'all',
+  strategies = 'default',
   nlus = 'spacy',
   seed = 101,
   evalDir = EVAL_DIR,
   writeArtifacts = true,
   judgeTasks = false,
+  reportDir = null,
   log = console.log,
 } = {}) {
   const allCaseIds = discoverCases(evalDir);
@@ -734,12 +762,8 @@ export async function runEval({
     throw new Error(`Unknown case id(s): ${unknownCases.join(', ')} — available: ${allCaseIds.join(', ')}`);
   }
 
-  const strategyList = toList(strategies);
-  if (!strategyList.length) strategyList.push(...AVAILABLE_STRATEGIES);
-  const badStrategies = strategyList.filter((s) => !AVAILABLE_STRATEGIES.includes(s));
-  if (badStrategies.length) {
-    throw new Error(`Unknown strategy(ies): ${badStrategies.join(', ')} — available: ${AVAILABLE_STRATEGIES.join(', ')}`);
-  }
+  const strategyList = evalStrategies(strategies);
+  const outputDir = reportDir ?? (strategyList.includes('wire') ? join(evalDir, 'wire') : evalDir);
 
   const nluList = [...new Set(toList(nlus))];
   if (!nluList.length) nluList.push('spacy');
@@ -756,7 +780,9 @@ export async function runEval({
   log(`[eval] metrics: fluency ${metricScorer.available.fluency ? 'on' : 'off (no build/fluency-lm.sqlite)'} · coherence ${metricScorer.available.coherence ? 'on' : 'off (no build/vsa.sqlite)'} · nat* weights f=${metricScorer.natPolicy.weights.fluency} c=${metricScorer.natPolicy.weights.coherence}`);
 
   try {
-    if (cases.some((cs) => cs.chat.input === 'cli')) spelling = await createSpellBridge({ strategy: 'hybrid' });
+    if (cases.some((cs) => cs.chat.input === 'cli') && strategyList.some((strategy) => strategy !== 'wire')) {
+      spelling = await createSpellBridge({ strategy: 'hybrid' });
+    }
     for (const nluReq of nluList) {
       const reader = memoizeEvalReader(await createNluReader({ strategy: nluReq }));
       const nluName = reader.name;
@@ -782,12 +808,14 @@ export async function runEval({
               const turnMetrics = [];
               const priorReplies = [];
               for (const turn of cs.chat.turns) {
-                const cleanText = cs.chat.input === 'cli'
+                const cleanText = cs.chat.input === 'cli' && strategy !== 'wire'
                   ? (await spelling.check(turn.text, { names: sessionNames(session.session) })).cleanText
                   : turn.text;
                 const res = await session.turn(cleanText);
                 replyByTurn.set(turn.n, res.reply);
                 const record = { n: turn.n, user: turn.text, assistant: res.reply };
+                const wireProof = turnWireProof(res);
+                if (wireProof) record.wireProof = wireProof;
                 if (cs.chat.input === 'cli') {
                   if (cleanText !== turn.text) record.cleanText = cleanText;
                 }
@@ -808,12 +836,19 @@ export async function runEval({
                 priorReplies.push(res.reply);
               }
               const auto = scoreReplyChecks(cs.expected.checks, replyByTurn, evidenceByTurn);
+              for (const record of transcript) {
+                if (!record.wireProof) continue;
+                record.wireChecks = auto.checks.filter(({ turn }) => turn === record.n).map(({ ok, mode }) => ({ ok, mode: mode ?? null }));
+              }
               const metrics = metricScorer.summarize(turnMetrics);
+              const wireProof = summarizeWireProof(transcript);
               run.results[nluName][cs.id][strategy] = {
                 auto,
                 ...(cs.chat.input && { input: cs.chat.input }),
+                ...(cs.chat.input === 'cli' && { spelling: strategy === 'wire' ? 'off' : 'hybrid' }),
                 transcript,
                 metrics,
+                ...(wireProof && { wireProof }),
                 naturalness: null,
                 correctness: null,
                 judgeNote: '',
@@ -839,12 +874,16 @@ export async function runEval({
     await spelling?.close();
   }
 
+  const wireSummary = summarizeWireProof(Object.values(run.results).flatMap((byCase) =>
+    Object.values(byCase).flatMap((byStrategy) => Object.values(byStrategy).flatMap(({ transcript }) => transcript))));
+  if (wireSummary) run.wireProof = wireSummary;
   if (!writeArtifacts) {
     printRunSummary(run, log);
     return run;
   }
 
   // ---- write outputs ----
+  mkdirSync(outputDir, { recursive: true });
   const multiNlu = run.nlu.length > 1;
   const pretty = (p) => relative(REPO_ROOT, p) || p;
 
@@ -867,19 +906,21 @@ export async function runEval({
         });
       }
     }
-    const responsePath = join(cs.dir, 'response.md');
+    const responseDir = outputDir === evalDir ? cs.dir : join(outputDir, 'cases', cs.id);
+    mkdirSync(responseDir, { recursive: true });
+    const responsePath = join(responseDir, 'response.md');
     writeFileSync(responsePath, buildResponseMd({ runAt, seed, sections }));
     log(`[eval] wrote ${pretty(responsePath)}`);
   }
 
-  const lastRunJsonPath = join(evalDir, 'last-run.json');
+  const lastRunJsonPath = join(outputDir, 'last-run.json');
   writeFileSync(lastRunJsonPath, JSON.stringify(run, null, 2) + '\n');
   log(`[eval] wrote ${pretty(lastRunJsonPath)}`);
-  const lastRunMdPath = join(evalDir, 'last-run.md');
-  writeFileSync(lastRunMdPath, buildLastRunMd(run));
+  const lastRunMdPath = join(outputDir, 'last-run.md');
+  writeFileSync(lastRunMdPath, buildLastRunMd(run) + wireProofLines(wireSummary).join('\n') + (wireSummary ? '\n' : ''));
   log(`[eval] wrote ${pretty(lastRunMdPath)}`);
 
-  if (judgeTasks) writeJudgeTasks({ evalDir, run, cases, multiNlu, pretty, log });
+  if (judgeTasks) writeJudgeTasks({ evalDir: outputDir, run, cases, multiNlu, pretty, log });
   printRunSummary(run, log);
   return run;
 }
@@ -943,11 +984,19 @@ async function main() {
       caseIds: opts.cases, strategies: opts.strategies, nlus: opts.nlu, seed: opts.seed,
       writeArtifacts: opts.writeArtifacts,
       judgeTasks: opts.judgeTasks,
+      reportDir: opts.reportDir,
     });
-    if (opts.external !== false && opts.cases === 'all' && opts.strategies === 'all' && opts.nlu === 'spacy') {
+    const externalStrategies = automaticExternalStrategies(opts);
+    if (externalStrategies.length) {
       const { runExternal } = await import('./external/run.mjs');
-      await runExternal({ percent: opts.externalPercent, sampleSeed: opts.sampleSeed,
-        seed: opts.seed, writeArtifacts: opts.writeArtifacts });
+      const sampleSeed = opts.sampleSeed ?? randomBytes(8).toString('hex');
+      for (const strategy of externalStrategies) {
+        const directory = opts.reportDir ? join(opts.reportDir, 'external', strategy)
+          : strategy === DEFAULT_STRATEGY ? undefined : join(EVAL_DIR, 'external', 'comparison', strategy);
+        await runExternal({ strategy, directory, percent: opts.externalPercent, sampleSeed,
+          blindReview: strategy === DEFAULT_STRATEGY ? opts.blindReview : 0,
+          seed: opts.seed, writeArtifacts: opts.writeArtifacts });
+      }
     }
   } catch (err) {
     console.error(`[eval] ${err.stack || err.message}`);

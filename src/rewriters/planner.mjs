@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { SchemaValidator } from '../core/schema-validator.mjs';
 import { attrFirst, attrValues, parseSop } from '../core/sop.mjs';
+import { executePlannedStep } from './artifact-flow.mjs';
 import { splitSentencesClean } from '../nlu/reader.mjs';
 import { renderPolicyMove, recentPatternIds } from './transforms.mjs';
 
@@ -40,7 +41,9 @@ export function opPlanEmitStep({ circuit, args, wave, ruleName }) {
   const order = Number(args.order ?? 1);
   if (!cap) return { summary: 'no cap' };
 
-  const existing = circuit.byType('plan.step').some((s) => attrFirst(s, 'cap') === cap && attrFirst(s, 'status') !== 'cancelled');
+  const existing = circuit.byType('plan.step').some((s) => attrFirst(s, 'cap') === cap
+    && Number(attrFirst(s, 'order')) === order && attrFirst(s, 'parent') === args.parent
+    && attrFirst(s, 'status') !== 'cancelled');
   if (existing) return { summary: `step ${cap} already present` };
 
   const rawServes = args.serves_intent ? String(args.serves_intent) : null;
@@ -53,6 +56,8 @@ export function opPlanEmitStep({ circuit, args, wave, ruleName }) {
     level: args.level,
     depth: args.depth,
     parent: args.parent,
+    input_source: args.input_source,
+    input_step: args.input_step,
     serves_intent: servesIntent ? `$${servesIntent}` : undefined,
     by_rule: ruleName,
   }, {
@@ -62,6 +67,8 @@ export function opPlanEmitStep({ circuit, args, wave, ruleName }) {
     level: 'atom',
     depth: 'atom',
     parent: 'ref',
+    input_source: 'atom',
+    input_step: 'ref',
     serves_intent: 'ref',
     by_rule: 'atom',
   });
@@ -106,17 +113,18 @@ export async function opPlanExecuteNextStep({ circuit, ctx, wave }) {
 
   if (!pending.length) return { summary: 'no pending steps', executed: false };
 
-  const step = pending[0];
-  const cap = attrFirst(step, 'cap');
-  const fn = ctx.rewriters[cap];
-  if (!fn) {
-    circuit.rewriteWire(step.id, { status: ['failed'], reason: [`"missing_cap_${cap}"`] }, { replace: false, wave });
-    return { summary: `failed missing cap ${cap}`, executed: false };
+  const ops = (ctx.opCapabilities || loadOpCapabilities()).ops;
+  for (const step of pending) {
+    const cap = attrFirst(step, 'cap');
+    if (!ctx.rewriters?.[cap]) {
+      circuit.rewriteWire(step.id, { status: ['failed'], reason: [`"missing_cap_${cap}"`] }, { replace: false, wave });
+      return { summary: `failed missing cap ${cap}`, executed: false };
+    }
+    const declaration = ops.find((decl) => decl.name === cap);
+    const result = await executePlannedStep({ circuit, ctx, wave, step, declaration });
+    if (!result.waiting) return result;
   }
-
-  const res = await fn({ circuit, args: {}, ctx, wave, stepWire: step });
-  circuit.rewriteWire(step.id, { status: ['done'] }, { replace: false, wave });
-  return { summary: `${cap} -> ${res?.summary || 'done'}`, executed: true, cap };
+  return { summary: 'no step has its required artifact yet', executed: false };
 }
 
 export function opMetaReplan({ circuit, args, wave, ruleName }) {
@@ -224,6 +232,8 @@ export function loadOpCapabilities({ opsFile = OPS_CATALOG_FILE } = {}) {
       name,
       index: ops.length,
       provides: attrValues(w, 'provides').map(String),
+      reads: attrValues(w, 'reads').map(String),
+      artifactKinds: attrValues(w, 'artifact_kind').map(String),
       priority: Number(attrFirst(w, 'priority', 50)),
       summary: attrFirst(w, 'summary', ''),
       userLabel: attrFirst(w, 'user_label', ''),
@@ -261,10 +271,12 @@ export function loadGoalData({ mapsFile = GOAL_MAPS_FILE, templatesFile = PLAN_T
     const levels = attrValues(w, 'level').map(String);
     const orders = attrValues(w, 'order').map(String);
     const requires = attrValues(w, 'requires').map(String);
+    const sources = attrValues(w, 'input_source');
     const steps = requires.map((raw, i) => ({
       order: Number(orders[i] ?? orders[0] ?? i + 1),
       level: levels[i] || levels[0] || 'subgoal',
       requires: stepRequires(raw),
+      inputSource: sources[i] || sources[0],
     }));
     return {
       id: w.id,
@@ -277,6 +289,8 @@ export function loadGoalData({ mapsFile = GOAL_MAPS_FILE, templatesFile = PLAN_T
     id: w.id,
     name: attrFirst(w, 'name'),
     forIntent: attrValues(w, 'for_intent').map(String),
+    whenArgs: Object.fromEntries(Object.keys(w.attrs).filter((key) => key.startsWith('when.arg.'))
+      .map((key) => [key.slice(5), attrValues(w, key)])),
     kind: attrFirst(w, 'kind', null),
     artifact: attrFirst(w, 'artifact', null),
     template: attrFirst(w, 'template', null),
@@ -296,7 +310,9 @@ export function selectGoalRow(maps, intents) {
   for (const row of ordered) {
     for (const intent of intents) {
       const kind = attrFirst(intent, 'kind');
-      if (kind && row.forIntent.includes(kind)) return { row, intent };
+      const argsMatch = Object.entries(row.whenArgs || {}).every(([key, expected]) =>
+        attrValues(intent, key).some((value) => expected.includes(value)));
+      if (kind && row.forIntent.includes(kind) && argsMatch) return { row, intent };
     }
   }
   return null;
@@ -352,6 +368,7 @@ export function opGoalSynthesize({ circuit, ctx = {}, wave, args = {} }) {
     level: step.level,
     status: 'identified',
     depth: '0',
+    input_source: step.inputSource,
     serves_intent: `$${intent.id}`,
     requires: skeletonRequires(step, row),
     by_rule: `goal_map:${row.name}`,
@@ -361,6 +378,7 @@ export function opGoalSynthesize({ circuit, ctx = {}, wave, args = {} }) {
     level: 'atom',
     status: 'atom',
     depth: 'atom',
+    input_source: 'atom',
     serves_intent: 'ref',
     requires: 'atom',
     by_rule: 'atom',
@@ -1007,6 +1025,8 @@ export function opPlanRefineNext({ circuit, ctx = {}, wave, args = {} }) {
       status: isExecutable(emit.cap, childLevel, rewriters) ? 'executable' : 'identified',
       depth: String(parentDepth + 1),
       parent: `$${step.id}`,
+      input_source: argsForChild['arg.input_source'] || attrFirst(step, 'input_source'),
+      input_step: attrFirst(step, 'input_step') ? `$${attrFirst(step, 'input_step')}` : undefined,
       serves_intent: servesIntent ? `$${servesIntent}` : undefined,
       constraints: inheritedConstraints.length ? inheritedConstraints : undefined,
       by_rule: rule.name,
@@ -1019,6 +1039,8 @@ export function opPlanRefineNext({ circuit, ctx = {}, wave, args = {} }) {
       status: 'atom',
       depth: 'atom',
       parent: 'ref',
+      input_source: 'atom',
+      input_step: 'ref',
       serves_intent: 'ref',
       constraints: 'ref',
       by_rule: 'atom',

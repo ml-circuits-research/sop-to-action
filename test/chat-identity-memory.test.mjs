@@ -77,6 +77,8 @@ test('CLI spelling and identity clarification use the current and former names f
     const objection = await turn('No bibi?');
     assert.equal(objection.text, 'No bibi?');
     assert.match(objection.reply, /introduced yourself as Bibi, then.*Bibil/);
+    assert.ok(objection.circuit.byType('solve.finding').some((finding) =>
+      attrFirst(finding, 'source_wire') === 'discourse:d.user.identity.prior'));
     assert.equal(objection.circuit.byType('turn.claim').length, 0);
     assert.deepEqual(sessionNames(chat.session), ['Bibil', 'Bibi']);
 

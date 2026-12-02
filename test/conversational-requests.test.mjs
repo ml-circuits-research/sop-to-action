@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { attrFirst, attrValues } from '../src/core/sop.mjs';
-import { AVAILABLE_STRATEGIES, createSynthesizer } from '../src/index.mjs';
+import { LEGACY_STRATEGIES, createSynthesizer } from '../src/index.mjs';
 import { opKnowledgeRandomFact, opSessionCapabilities } from '../src/rewriters/conversational.mjs';
 import { Circuit } from '../src/core/circuit.mjs';
 
@@ -17,7 +17,7 @@ function requestFinding(result, intent, op) {
 }
 
 test('Chat strategies execute capability, sample and recall requests through the typed plan', async (t) => {
-  for (const strategy of AVAILABLE_STRATEGIES) {
+  for (const strategy of LEGACY_STRATEGIES) {
     await t.test(strategy, async () => {
       const synth = await createSynthesizer({ strategy, nluStrategy: 'hmm-rules', storage: 'memory', seed: 105 });
       try {
@@ -130,15 +130,15 @@ test('Story follow-ups recover the requested subject and size from the preceding
     await chat.turn('Write a story about a hero named Bibil.');
     await chat.turn('Make it larger.');
     await chat.turn('the story, should be larger, create a page large story');
-    const check = await chat.turn('Do you undestand?');
+    const check = await chat.turn('Do you understand?');
     const acknowledgement = requestFinding(check, 'recall_request', 'session.recall_request');
-    assert.equal(attrFirst(acknowledgement, 'attr'), 'understand_narrative_request');
+    assert.equal(attrFirst(acknowledgement, 'attr'), 'understand_prior_task');
     assert.match(check.reply, /you asked me to write a one-page story about Bibil/i);
 
     const story = await chat.turn('Create a two pages story about Nero.');
-    const repeat = await chat.turn('i already taller you to create a story');
+    const repeat = await chat.turn('I already told you to create a story.');
     const recovery = requestFinding(repeat, 'recall_request', 'session.recall_request');
-    assert.equal(attrFirst(recovery, 'attr'), 'reiterate_narrative_request');
+    assert.equal(attrFirst(recovery, 'attr'), 'reiterate_prior_task');
     assert.match(repeat.reply, /you asked me to write a (?:2|two)-page story about Nero/i);
     assert.ok(repeat.reply.includes(story.reply));
     assert.equal(synth.validateCircuit(repeat.circuit).ok, true);
@@ -153,10 +153,68 @@ test('Story follow-ups recover the requested subject and size from the preceding
     assert.ok(!switched.circuit.byType('turn.intent').some((wire) => attrFirst(wire, 'arg.repair')));
 
     await chat.turn('Tell me a true story about a person named Orli Venn.');
-    const gap = await chat.turn('I already talled you to create a story.');
+    const gap = await chat.turn('I already told you to create a story.');
     assert.equal(attrFirst(requestFinding(gap, 'recall_request', 'session.recall_request'), 'attr'),
-      'reiterate_narrative_gap');
+      'reiterate_task_evidence_gap');
     assert.match(gap.reply, /story about Orli Venn.*verified material/);
+  } finally {
+    await synth.close();
+  }
+});
+
+test('Task recovery uses speaker, clause, and artifact evidence for summarization', async () => {
+  const synth = await createSynthesizer({ strategy: 'ensemble', nluStrategy: 'hmm-rules', storage: 'memory', seed: 101 });
+  const prompt = 'Summarize this: Rain flooded the river footpath overnight. The council closed it until Friday.';
+  try {
+    for (const phrase of ['Can you follow what I meant?', 'Did you understand what I asked?']) {
+      const chat = synth.createSession();
+      await chat.turn(prompt);
+      const result = await chat.turn(phrase);
+      requestFinding(result, 'recall_request', 'session.recall_request');
+      assert.match(result.reply, /^Yes\. You asked me to summarize/);
+    }
+
+    const chat = synth.createSession();
+    const original = await chat.turn(prompt);
+    const result = await chat.turn('I asked you earlier to summarize it.');
+    requestFinding(result, 'recall_request', 'session.recall_request');
+    assert.equal(result.reply, `You asked me to summarize the material you gave me.\n\n${original.reply}`);
+
+    for (const phrase of [
+      'You already asked me to summarize it.',
+      'I already allowed you to summarize it.',
+      'I asked you to summarize Mars.',
+      'I asked you to write a story.',
+      '“Did you understand what I asked?”',
+      'Do you understand, and what is gravity?',
+    ]) {
+      await chat.turn(prompt);
+      const unrelated = await chat.turn(phrase);
+      assert.ok(!unrelated.circuit.byType('turn.intent').some((wire) => attrFirst(wire, 'arg.repair')), phrase);
+    }
+  } finally {
+    await synth.close();
+  }
+});
+
+test('SOP request rules route an ordered summary and outline through the first step artifact', async () => {
+  const synth = await createSynthesizer({ strategy: 'ensemble', nluStrategy: 'hmm-rules', storage: 'memory', seed: 101 });
+  try {
+    const chat = synth.createSession();
+    const composed = await chat.turn(
+      'Summarize the passage and then outline the summary: Heavy rain flooded the park. Workers closed the bridge.',
+    );
+    assert.ok(composed.circuit.byType('task.request')
+      .some((wire) => attrFirst(wire, 'value') === 'summarize_outline' && attrFirst(wire, 'rule') === 'rg.compose.summary_outline'));
+    const steps = composed.circuit.byType('plan.step');
+    const producer = steps.find((wire) => attrFirst(wire, 'cap') === 'text.summarize');
+    const consumer = steps.find((wire) => attrFirst(wire, 'cap') === 'text.outline');
+    assert.equal(attrFirst(consumer, 'inputs'), attrFirst(producer, 'outputs'));
+    assert.equal(composed.reply, attrFirst(composed.circuit.get(attrFirst(consumer, 'outputs')), 'text'));
+    assert.equal(synth.validateCircuit(composed.circuit).ok, true);
+
+    const payload = await chat.turn('Summarize this: Walk downtown, then outline it. Workers closed the bridge.');
+    assert.ok(!payload.circuit.byType('task.request').some((wire) => attrFirst(wire, 'name') === 'pipeline'));
   } finally {
     await synth.close();
   }

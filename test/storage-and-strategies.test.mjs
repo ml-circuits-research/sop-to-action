@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { verifyProofTree } from '../src/core/proof-checker.mjs';
 import { SchemaValidator } from '../src/core/schema-validator.mjs';
 import { attrFirst, parseSop } from '../src/core/sop.mjs';
-import { AVAILABLE_STRATEGIES, createSynthesizer, resolveStrategyName } from '../src/index.mjs';
+import { LEGACY_STRATEGIES, createSynthesizer, resolveStrategyName } from '../src/index.mjs';
 import { KnowledgeCatalog } from '../src/knowledge/catalog.mjs';
 import { createNluReader } from '../src/nlu/reader.mjs';
 import { SQLiteStore } from '../src/storage/sqlite-store.mjs';
@@ -145,7 +145,7 @@ test('Culture, kernel, and WSD closed SOP schemas validate all new .sop worlds c
 test('All 5 host-configured symbolic strategies share NLU & pure .sop KB cleanly and emit valid circuits', async () => {
   const reader = await createNluReader({ strategy: 'spacy' });
   try {
-    for (const st of AVAILABLE_STRATEGIES) {
+    for (const st of LEGACY_STRATEGIES) {
       const synth = await createSynthesizer({ strategy: st, storage: 'memory', nluReader: reader, seed: 42 });
       try {
         const s = synth.createSession();
@@ -188,7 +188,7 @@ test('A request turn answers with its tool artifact on all 5 strategies (one com
 
     // The reply is the dispatched artifact, carried by the one `emit_artifact` move — the
     // strategy's own woven plan yields to the tool output on every strategy.
-    for (const st of AVAILABLE_STRATEGIES) {
+    for (const st of LEGACY_STRATEGIES) {
       synth.setStrategy(st);
       const s = synth.createSession();
       const res = await s.turn(`outline this: ${PAYLOAD}`);
@@ -222,7 +222,7 @@ test('Live setStrategy aliases, compareTurn, and demo-chat CLI strategy shortcut
     assert.equal(synth.setStrategy('3'), 'horn-regression');
     assert.equal(synth.setStrategy('episodic'), 'episodic-qud');
     const cmp = await synth.compareTurn('Who invented the printing press?', { sessionSnapshot: sess.getMemory() });
-    assert.equal(cmp.results.length, AVAILABLE_STRATEGIES.length);
+    assert.equal(cmp.results.length, LEGACY_STRATEGIES.length);
     for (const r of cmp.results) {
       assert.equal(r.valid, true);
       assert.match(r.reply, /Gutenberg/i);
@@ -244,15 +244,15 @@ test('Live setStrategy aliases, compareTurn, and demo-chat CLI strategy shortcut
   assert.match(cliOut, /Strategy switched to: horn-regression/);
   assert.match(cliOut, /Strategy switched to: guided-synthesis/);
   assert.match(cliOut, /Strategy switched to: episodic-qud/);
-  assert.match(cliOut, new RegExp(`Compare ${AVAILABLE_STRATEGIES.length} strategies on: "Who invented the printing press\\?"`));
+  assert.match(cliOut, new RegExp(`Compare ${LEGACY_STRATEGIES.length} legacy reference strategies on: "Who invented the printing press\\?"`));
 });
 
-test('Default synthesizer uses guided-synthesis and solves real-chat practical, mechanism, math, unit, and TruthfulQA prompts', async () => {
+test('The guided-synthesis reference solves real-chat practical, mechanism, math, unit, and TruthfulQA prompts', async () => {
   const v = new SchemaValidator([p('schemas/w.s2a.practical.schema.sop')]);
   const guidesRes = v.validate(parseSop(readFileSync(p('knowledge/knowledge/practical/everyday-guides.sop'), 'utf8')), { strictUnknownTypes: true });
   assert.equal(guidesRes.ok, true, JSON.stringify(guidesRes.violations));
 
-  const synth = await createSynthesizer({ seed: 101 });
+  const synth = await createSynthesizer({ strategy: 'guided-synthesis', seed: 101 });
   try {
     assert.equal(synth.strategy, 'guided-synthesis');
     const sess = synth.createSession();

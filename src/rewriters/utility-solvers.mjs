@@ -665,20 +665,29 @@ export function opUtilitySolve({ circuit, ctx, wave }) {
     const nameAnswer = asksForName ? session.userName : null;
     const questionedName = questionedUserName(text, session);
     const namedThisTurn = circuit.byType('turn.claim').some((claim) => attrFirst(claim, 'kind') === 'user_name');
-    const recalledIdentity = session.userName
-      ? `${namedThisTurn ? 'You just told me your name is' : 'You are'} ${session.userName}${likes.length ? `, and you mentioned enjoying ${likes.join(', ')}` : ''}`
-      : `You haven't told me your name yet${likes.length ? `, though you mentioned enjoying ${likes.join(', ')}` : ' — say "I am <your name>" or "My name is <your name>" and I will remember it'}`;
-    const userMsg = questionedName && questionedName !== session.userName
-      ? `You first introduced yourself as ${questionedName}, then told me your name was ${session.userName}. You can change it again by telling me your name`
-      : recalledIdentity;
+    const priorName = questionedName && questionedName !== session.userName;
+    const state = priorName ? 'prior_name'
+      : !session.userName ? 'unnamed' : namedThisTurn ? 'introduced' : 'current';
+    const conditions = likes.length && !priorName ? [`${state}_with_likes`, state] : [state];
+    const rendered = renderPolicyMove({
+      realizer: ctx.realizer || null,
+      move: 'user_identity',
+      rng: ctx.rng || null,
+      slots: { name: session.userName, former_name: questionedName, likes: likes.join(', ') },
+      conditions,
+      used: recentPatternIds(session, 6),
+      tone: ctx.prefs?.get ? ctx.prefs.get('tone', null) : null,
+    });
+    if (!rendered) return { summary: 'user identity pattern unavailable' };
     addUtilityFinding(circuit, added, {
       kind: 'direct_fact',
       entity: 'user',
       attr: 'user_identity',
-      val: nameAnswer || userMsg,
+      val: nameAnswer || rendered.text,
       answerTo: nameAnswer ? q?.id : undefined,
-      text: userMsg,
+      text: rendered.text,
       sourceShard: 'session.self',
+      sourceWire: `discourse:${rendered.patternId}`,
       interest: 7.0,
     }, wave);
     circuit.applyPatch({ add: added }, { viaOp: 'utility.solve', wave });
