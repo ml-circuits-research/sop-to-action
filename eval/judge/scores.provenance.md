@@ -1,5 +1,9 @@
 # Luna reviews of Olivaw's default chat
 
+## Live dialogue with Juh
+
+One GPT-6 Luna judge read the 19 English user and assistant messages from the SQLite ensemble CLI replay, with spaCy and seed 101. Each message matched the corresponding published evaluation turn. Luna rated naturalness 6/10 and correctness 7/10. It flagged the repeated opening, stiff self-description and incomplete response to the user’s claim about a refusal. This rating applies to one conversation. All six strategies also have deterministic checks for the actual spoken artifact, its subject and factual provenance. [Judge scores](live-dialogue.json) · [Conversation](../cases/introduction-story-and-math/response.md)
+
 ## Preference update, three conversations
 
 One GPT-6 Luna judge read the three new English ensemble transcripts for the 2026-12-02T10:28:35.845Z run, spaCy, seed 101. The judge saw user and assistant messages only and used the same two anchored scales as the earlier review. All three input transcripts were matched in full against the published run. Mean naturalness was **7.67/10** and mean correctness was **8.67/10**. The judge identified awkward phrasing in the longer replies and an unsolicited climbing fact after the spider answer. The target set contains only preference exercises. The other 20 cases and five individual strategies did not receive a new subjective rating. [Turn-specific notes](scores.json) · [Scored run](https://github.com/ml-circuits-research/sop-to-action/blob/bd8f000/eval/last-run.md)

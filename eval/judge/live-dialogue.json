@@ -1,0 +1,12 @@
+{
+  "spacy": {
+    "introduction-story-and-math": {
+      "ensemble": {
+        "runAt": "2026-12-02T11:33:35.413Z",
+        "naturalness": 6,
+        "correctness": 7,
+        "note": "Luna found the two stories coherent and the arithmetic and powers correct. The introduction and repeated name replies feel mechanical (turns 1\u20136). The second story repeats the setup, and the recall reply leaves the presumed refusal unaddressed (turns 8\u20139). The natural exponential is a plausible interpretation of turn 14."
+      }
+    }
+  }
+}
