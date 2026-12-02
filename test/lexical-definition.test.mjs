@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import test from 'node:test';
+import { gzipSync } from 'node:zlib';
 import { attrFirst, attrValues, parseSop } from '../src/core/sop.mjs';
 import { createSynthesizer } from '../src/index.mjs';
+import { buildPack } from '../tools/knowledge/build.mjs';
 
 const definition = 'the percentage rate of change in the price level';
 const records = parseSop([
@@ -61,5 +66,46 @@ test('meaning questions need aligned clause words and the complete, unqualified 
     assert.equal(turn.meta.status, 'unsupported', text);
     assert.deepEqual(turn.circuit.byType('sem.definition_question'), [], text);
     assert.deepEqual(turn.circuit.byType('tool.lookup'), [], text);
+  }
+});
+
+test('direct definition and description requests keep their distinct relations in memory and SQLite', async (t) => {
+  const rows = [
+    '@gloss kb.record label="osmosis" relation=kind_definition value="diffusion through a semipermeable membrane" source=wordnet31 source_id="fixture:gloss"',
+    '@article kb.record label="osmosis" relation=description value="Experiments often use osmosis." source=simplewiki source_id="fixture:article"',
+    '@article.only kb.record label="diffusion" relation=description value="A classroom demonstration used diffusion." source=simplewiki source_id="fixture:article-only"',
+  ];
+  const dir = mkdtempSync(join(tmpdir(), 'sop-definition-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const lexicalShard = join(dir, 'lexical.sop.gz');
+  const descriptionShard = join(dir, 'descriptions.sop.gz');
+  const path = join(dir, 'records.sqlite');
+  writeFileSync(lexicalShard, gzipSync(rows[0]));
+  writeFileSync(descriptionShard, gzipSync(rows.slice(1).join('\n')));
+  await buildPack(path, [lexicalShard, descriptionShard]);
+
+  for (const store of [{ storage: 'memory', records: parseSop(rows.join('\n')) }, { storage: 'sqlite', sqlitePath: path }]) {
+    await t.test(store.storage, async (subtest) => {
+      const synth = await createSynthesizer({ ...store, nluReader: { name: 'definition-fixture' } });
+      subtest.after(() => synth.close());
+      const modal = '@request syntax.clause form=interrogative auxiliary="could" verb="define" subject=$listener complement=$term\n@listener syntax.nominal head="you"';
+      for (const [text, clause, term, relation, evidence] of [
+        ['Could you define osmosis?', modal, 'osmosis', 'kind_definition', 'gloss'],
+        ['Define osmosis.', '@request syntax.clause form=imperative verb="Define" complement=$term', 'osmosis', 'kind_definition', 'gloss'],
+        ['Describe osmosis.', '@request syntax.clause form=imperative verb="Describe" complement=$term', 'osmosis', 'description', 'article'],
+        ['Could you define diffusion?', modal, 'diffusion', 'kind_definition', null],
+        ['“Could you define osmosis?”', modal, 'osmosis', null, null],
+        ['You could define osmosis.', modal.replace('form=interrogative', 'form=declarative'), 'osmosis', null, null],
+      ]) {
+        const syntaxSopOverride = clause + '\n@term syntax.nominal head=' + JSON.stringify(term);
+        const turn = await synth.createSession().turn(text, { syntaxSopOverride });
+        assert.equal(turn.meta.status, relation ? evidence ? 'found' : 'missing' : 'unsupported', text);
+        const [lookup] = turn.circuit.byType('tool.result');
+        assert.equal(attrFirst(lookup, 'relation'), relation ?? undefined, text);
+        assert.deepEqual(attrValues(lookup, 'evidence'), evidence ? [evidence] : [], text);
+        if (evidence === 'gloss') assert.equal(turn.reply, 'diffusion through a semipermeable membrane', text);
+        if (evidence === 'article') assert.equal(turn.reply, 'Experiments often use osmosis.', text);
+      }
+    });
   }
 });

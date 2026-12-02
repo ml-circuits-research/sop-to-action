@@ -6,10 +6,14 @@
 @ground.description_scope.source core.slot of=ground.description_scope key=source kind=ref type=syntax.clause required=true
 @ground.description_scope.frame core.slot of=ground.description_scope key=frame enum=object enum=about enum=recipient_about required=true
 
+@ground.information_relation core.type of=ground.information_relation closed=true
+@ground.information_relation.intent core.slot of=ground.information_relation key=intent enum=description enum=definition required=true
+@ground.information_relation.predicate core.slot of=ground.information_relation key=predicate kind=atom required=true
+
 @ground.description_wrapper core.type of=ground.description_wrapper closed=true
 @ground.description_wrapper.head core.slot of=ground.description_wrapper key=head kind=string many=true required=true
 @ground.description_wrapper.marker core.slot of=ground.description_wrapper key=marker kind=string many=true required=true
-@ground.description_wrapper.predicate core.slot of=ground.description_wrapper key=predicate kind=atom required=true
+@ground.description_wrapper.intent core.slot of=ground.description_wrapper key=intent enum=description enum=definition required=true
 
 @ground.description_length core.type of=ground.description_length closed=true
 @ground.description_length.word core.slot of=ground.description_length key=word kind=string required=true

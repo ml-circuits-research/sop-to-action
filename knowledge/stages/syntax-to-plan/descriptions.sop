@@ -35,13 +35,15 @@
 # kind licenses a lookup relation, and the wrapper and participants stay in scope.
 @description.nominal_wrapper graph.rule stage=1
   when="ground.request_ports source=?source object=?wrapper operation=informational_wrapper all.participant=?participants all.relation=?relations"
-  when="ground.description_wrapper all.head=?heads all.marker=?markers predicate=?predicate"
+  when="ground.description_wrapper all.head=?heads all.marker=?markers intent=?intent"
+  when="ground.information_relation intent=?intent predicate=?predicate"
   when="syntax.nominal id=?wrapper inside.fold.head=?heads"
   when="syntax.relation id=?topic from=?wrapper to=?target outside.to=?participants different.to=?wrapper count.marker=1 inside.fold.marker=?markers count.negation=0 count.attachment=0"
   when="syntax.nominal id=?target"
   unless="syntax.clause different.id=?source"
   unless="syntax.relation to=?source"
   unless="turn.passage"
+  unless="ground.information_relation intent=?intent different.predicate=?predicate"
   emit="ground.description_target ref.source=?source ref.target=?target predicate=?predicate ref.wrapper=?wrapper ref.nominal=?target ref.nominal=?wrapper refs.nominal=?participants refs.relation=?relations ref.relation=?topic"
 
 # Extra material is outside the supported frame. One unambiguous nominal

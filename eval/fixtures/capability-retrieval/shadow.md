@@ -2,6 +2,8 @@
 
 The same 49 retrieval prompts and scores were reused. The independent argument file covers all 28 requests with explicitly supplied roles. It was frozen before recording BrainVSS or inspecting production results. Its expectations include exact labels and graph predicates, ordered arithmetic operands, sequence indices and source spans, supplied passages, and literal inputs. The 21 remaining cases test the absence of a complete single-operation request.
 
+The argument oracle now expects `kind_definition` for “Define neap tide.” The original report used `description` for that relation. The prompt, ranking category and recorded syntax are unchanged.
+
 The public synthesizer at `03b279a` ran each prompt in a new session on the portable SQLite pack. The runner checks the executed native calls against the expected operation and arguments. The answer count uses independent expected values for factual properties, arithmetic, sequences and literal transformations where a verified result was delivered. Description, comparison and summary content stays unscored in this panel.
 
 ```sh

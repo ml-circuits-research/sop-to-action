@@ -86,9 +86,13 @@
 # compositional requests require their own evidence before binding the tool.
 @request.term_definition graph.rule stage=2
   when="ground.request_ports source=?source object=?term operation=term_definition all.participant=?participants"
+  when="ground.information_relation intent=definition predicate=?predicate"
   when="syntax.nominal id=?term"
   when="turn.input"
+  unless="ground.information_relation intent=definition different.predicate=?predicate"
   unless="ground.request_ports source=?source different.operation=term_definition"
+  unless="ground.context_needed nominal=?term"
   unless="syntax.nominal id=?term inside.fold.dependent=\"a an the\""
   unless="syntax.relation"
-  emit="ground.description_target ref.source=?source ref.target=?term predicate=description ref.nominal=?term refs.nominal=?participants"
+  unless="turn.passage"
+  emit="ground.description_target ref.source=?source ref.target=?term predicate=?predicate ref.nominal=?term refs.nominal=?participants"

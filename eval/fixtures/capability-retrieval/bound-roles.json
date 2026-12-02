@@ -1,5 +1,5 @@
 {
-  "definition-neap-tide":{"labels":["neap tide"],"relation":"description"},
+  "definition-neap-tide":{"labels":["neap tide"],"relation":"kind_definition"},
   "description-loom":{"labels":["a Jacquard loom","Jacquard loom"],"relation":"description"},
   "about-cassowary":{"labels":["cassowaries"],"relation":"description"},
   "identity-teaching":{"labels":["Mary McLeod Bethune"],"relation":"description"},

@@ -24,5 +24,7 @@
 @definition.question_goal graph.rule stage=2
   when="sem.definition_question id=?definition turn=?turn clause=?clause target=?target phrase=?phrase"
   when="sem.nominal_phrase id=?phrase turn=?turn root=?target governor=?clause text=?term"
+  when="ground.information_relation intent=definition predicate=?predicate"
   unless="sem.definition_question turn=?turn different.id=?definition"
-  emit="plan.goal ref.source=?clause relation=kind_definition string.label=?term ref.definition=?definition"
+  unless="ground.information_relation intent=definition different.predicate=?predicate"
+  emit="plan.goal ref.source=?clause relation=?predicate string.label=?term ref.definition=?definition"

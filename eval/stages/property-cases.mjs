@@ -98,11 +98,11 @@ for (const [name, options, expected] of [
 }
 
 for (const [name, term, fields, expected] of [
-  ['modal-term', 'osmosis', '', '@goal plan.goal source=$clause relation=description label="osmosis"'],
+  ['modal-term', 'osmosis', '', '@goal plan.goal source=$clause relation=kind_definition label="osmosis"'],
   ['missing-referent', 'it', '', ''],
   ['creation-with-indefinite', 'variable', ' dependent="a"', ''],
 ]) {
-  const input = ['@turn turn.input text="A request addressed to the assistant."',
+  const input = ['@turn turn.input text=' + JSON.stringify('Could you define ' + (fields ? 'a ' : '') + term + '?'),
     '@clause syntax.clause form=interrogative auxiliary="could" verb="define" subject=$actor complement=$term',
     '@actor syntax.nominal head="you"', '@term syntax.nominal head=' + JSON.stringify(term) + fields].join('\n');
   propertyCases.push(example('syntax_to_plan', 'directed-description-ports', name, input, expected));

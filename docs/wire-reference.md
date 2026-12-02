@@ -363,7 +363,7 @@ Binds argument positions before the selected frame checks any required object he
 
 ### `ground.description_wrapper`
 
-A nominal artifact head and its licensed topic relation determine which predicate the lookup requests.
+A nominal artifact head and its licensed topic marker determine the informational intent.
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
@@ -389,7 +389,16 @@ A configurable style policy translates `brief` and `short` on a description wrap
 | `target` | 1 | ref to `syntax.nominal` | Nominal supplying the lookup label. |
 | `nominal` | 1+ | refs to `syntax.nominal` | Nominal arguments the frame has accounted for. |
 | `relation` | 0+ | refs to `syntax.relation` | Attachments already explained by the frame. |
-| `predicate` | 1 | atom | Requested lookup relation. |
+| `intent` | 1 | description, definition | Intent supplied by the nominal artifact head. |
+
+### `ground.information_relation`
+
+Lookup policy shared by nominal wrappers, direct definition requests and meaning questions.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `intent` | 1 | description, definition | Syntactically licensed informational intent. |
+| `predicate` | 1 | atom | Exact relation used to retrieve evidence for that intent. |
 | `wrapper` | 0–1 | ref to `syntax.nominal` | Object naming the requested informational artifact. |
 
 ### `ground.description_label`
