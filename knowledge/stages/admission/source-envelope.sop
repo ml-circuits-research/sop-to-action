@@ -7,10 +7,10 @@
   address="do not" address="please do not"
 
 # Direct extract verbs retain their previous delimiter-required behavior.
-@nlu.envelope.extract nlu.source_envelope purpose=extract verb="summarize" verb="summarise"
+@nlu.envelope.extract nlu.source_envelope purpose=extract directive_role=affirmative_operation verb="summarize" verb="summarise"
   prefix="please" layout_policy=$nlu.layout.passage max_header=256
 
-@nlu.envelope.edit nlu.source_envelope purpose=edit verb="expand" verb="rewrite" verb="rephrase" verb="revise" verb="edit" verb="polish" verb="make"
+@nlu.envelope.edit nlu.source_envelope purpose=edit directive_role=affirmative_operation verb="expand" verb="rewrite" verb="rephrase" verb="revise" verb="edit" verb="polish" verb="make"
   prefix="please" layout_policy=$nlu.layout.passage max_header=256 activation=separator
 
 # The marker slots identify material to place in the document.

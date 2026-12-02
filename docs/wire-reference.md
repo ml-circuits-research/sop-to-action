@@ -26,16 +26,28 @@ Declares how the reader separates an opted-in directive from a supplied passage.
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
-| `purpose` | 1 | atom | Consumer of the envelope. Installed values are `extract` and `edit`. |
+| `purpose` | 1 | atom | Consumer of the envelope. Installed values are `extract`, `edit`, and `document`. |
+| `directive_role` | 0–1 | `affirmative_operation` | Allows the shared rules to attest an affirmative imperative or second-person modal instruction over the bounded passage. Edit and extract opt in. A layout alone determines source boundaries. |
 | `verb` | 1+ | string | Lowercase opening verb that opts into this boundary. |
 | `prefix` | 0+ | string | Lowercase phrase of one to four words permitted before the verb, such as `please` or `could you`. |
 | `marker_slot` | 0+ | ref to `nlu.marker_slot` | Ordered word slots defining the source marker. |
 | `quote_pair` | 0+ | string | Opening and closing characters for an optional whole-body quotation. |
 | `legacy_marker` | 0+ | string | Former marker spellings eligible for exact revalidation of a historical raw-span capture. |
-| `separator` | 1 | string | Boundary punctuation followed by one space, tab, LF, or CRLF. Subsequent whitespace remains in the passage. |
+| `separator` | 0–1 | string | Inline punctuation delimiter. Specify it when the envelope has no referenced layout policy. |
 | `layout` | 0+ | `line`, `question_line` | Optional layout delimiters. The first LF or CRLF can separate the header from the source. `question_line` also permits a terminal question mark before that line break and omits it from the parsed header. Subsequent line breaks stay in the source. |
+| `layout_policy` | 0–1 | ref to `nlu.source_layout` | Shared delimiter and address policy. An envelope using it omits both inline `separator` and `layout`. |
 | `activation` | 0–1 | `separator` | Reserve the configured opening only when punctuation or a configured layout delimiter is present. An omitted value reserves the opening even when a delimiter is missing. |
 | `max_header` | 1 | integer 1–1,024 | Longest directive before the separator, in UTF-16 code units. |
+
+### `nlu.source_layout`
+
+Shared admission policy for editing and extractive summarization. Layout establishes which substring to parse as the directive and which to preserve as source data.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `separator` | 1 | string | Punctuation followed by one space, tab, LF, or CRLF. Later whitespace remains in the passage. |
+| `form` | 0+ | `line`, `question_line` | Optional LF or CRLF separation. The question form omits the terminal question mark and any following horizontal whitespace from the parsed directive. |
+| `address` | 0+ | string | Lowercase opening phrase allowed before an envelope verb when a delimiter is present. The phrase remains in the parsed directive. |
 
 ### `nlu.marker_slot`
 
@@ -211,6 +223,48 @@ An exactly aligned nominal constituent and the evidence for its lexical span. A 
 | `start` | 1 | integer | Inclusive UTF-16 offset. |
 | `end` | 1 | integer | Exclusive UTF-16 offset. |
 | `text` | 1 | string | Exact substring at those offsets. |
+
+### `sem.supplied_directive`
+
+Records the outer directive and its source ownership when the envelope declares the affirmative operation role. Semantic matching is independent of the envelope’s purpose value. Planning requires a consumer for that purpose and checks the operation’s target and constraints.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Current turn that supplied both directive and passage. |
+| `passage` | 1 | ref to `turn.passage` | Exact passage admitted from that turn. |
+| `envelope` | 1 | ref to `nlu.source_envelope` | Declaration that owns the passage boundary and licenses the opening verb. |
+| `clause` | 1 | ref to `syntax.clause` | Outer clause that directs the operation. |
+| `form` | 1 | `imperative`, `modal` | Verified imperative or second-person modal request. |
+| `verb` | 1 | string | Lowercase directive verb licensed by the envelope. |
+| `verb_span` | 1 | ref to `turn.lexical_span` | Aligned opening verb in the directive. |
+| `listener` | 0–1 | ref to `syntax.nominal` | Bare second-person subject. Required by the modal rule and absent from the imperative. |
+| `listener_span` | 0–1 | ref to `turn.lexical_span` | Modal listener's aligned head. |
+| `modal_span` | 0–1 | ref to `turn.lexical_span` | Aligned modal auxiliary preceding the listener. |
+
+### `sem.supplied_directive_shape`
+
+Temporary role tuple computed by the shared SOP matcher. The semantic stage publishes the tuple as `sem.supplied_directive`. The planning stage independently computes it again and checks it against the published tuple.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Current turn that supplied both directive and passage. |
+| `passage` | 1 | ref to `turn.passage` | Exact passage admitted from that turn. |
+| `envelope` | 1 | ref to `nlu.source_envelope` | Declaration that owns the passage boundary and licenses the opening verb. |
+| `clause` | 1 | ref to `syntax.clause` | Outer clause that directs the operation. |
+| `form` | 1 | `imperative`, `modal` | Verified imperative or second-person modal request. |
+| `verb` | 1 | string | Lowercase directive verb licensed by the envelope. |
+| `verb_span` | 1 | ref to `turn.lexical_span` | Aligned opening verb in the directive. |
+| `listener` | 0–1 | ref to `syntax.nominal` | Bare second-person subject. Required by the modal rule and absent from the imperative. |
+| `listener_span` | 0–1 | ref to `turn.lexical_span` | Modal listener's aligned head. |
+| `modal_span` | 0–1 | ref to `turn.lexical_span` | Aligned modal auxiliary preceding the listener. |
+
+### `ground.supplied_directive`
+
+Planning proof that the one published tuple agrees field for field with the rechecked directive shape.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `evidence` | 1 | ref to `sem.supplied_directive` | Verified tuple that edit and extract grounding may use. |
 
 ### `sem.tentative_nominal_phrase`
 
@@ -946,6 +1000,7 @@ Grounding joins an explicit summary directive to an admitted passage. Refinement
 | `source` | 1 | ref to `syntax.clause` | Standalone summary directive. |
 | `passage` | 1 | ref to `turn.passage` | Supplied passage identified by the envelope. |
 | `object` | 1 | ref to `syntax.nominal` | Directive object referring to the supplied source. |
+| `listener` | 0–1 | ref to `syntax.nominal` | Bare second-person subject verified for a modal request. Budget rules exclude this nominal from their source and count checks. |
 
 ### `ground.extract_limit`
 
@@ -1897,7 +1952,7 @@ Auditable outcome of source selection. Successful results carry the text and the
 
 ## Editing a supplied passage
 
-The reader parses the header of an admitted editing envelope and retains the source passage with its original offsets. The grounding rules recognize instructions to expand contractions, as well as requests for a formal or professional register. A formal or professional request can receive a labeled partial edit. The current method changes supported expressions and preserves text outside the verified replacement spans. Extra requirements such as an email format or increased concision prevent grounding. [Grounding rules](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/syntax-to-plan/edit-source.sop) · [Method declarations](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/preferences/defaults/edit.sop)
+The reader parses the header of an admitted editing envelope and retains the source passage with its original offsets. The grounding rules recognize contraction expansion, formal or professional register, and concision. Register and concision methods report partial edits. They replace supported expressions and preserve text outside the verified spans. Extra obligations, such as an email format or a word count, must also be grounded for the request to proceed. [Grounding rules](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/syntax-to-plan/edit-source.sop) · [Method declarations](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/preferences/defaults/edit.sop)
 
 ### `ground.edit_request`
 
@@ -1952,13 +2007,29 @@ Binds the source object of a revision verb. An omitted object can refer to the s
 | `form` | 1 | `adjective`, `adverb` | Form licensed by the English register declaration. |
 | `requirement` | 1 | `formal_register`, `professional_register` | Requested register that later rules bind to the passage. |
 
+### `ground.concision_request`
+
+An eligible source-bound editing request with an aligned verb. The concision rules still require an explicit supported target and concision form.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `source` | 1 | ref to `syntax.clause` | Owning directive clause. |
+| `passage` | 1 | ref to `turn.passage` | Admitted source for the edit. |
+| `listener` | 0+ | ref to `syntax.nominal` | Listener references carried from the verified directive. The installed rules admit one bare listener for a modal request. |
+
+### `ground.concision_modifier`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `clause` | 1 | ref to `syntax.clause` | Clause bearing a licensed concision adjective or adverb, optionally with positive comparative degree. |
+
 ### `plan.edit_goal`
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
 | `source` | 1 | ref to `syntax.clause` | Clause expressing the editing requirement. |
 | `passage` | 1 | ref to `turn.passage` | Source to which the requirement applies. |
-| `requirement` | 1 | `expand_contractions`, `formal_register`, `professional_register` | Requested operation or register. |
+| `requirement` | 1 | `expand_contractions`, `formal_register`, `professional_register`, `concision` | Requested operation or register. |
 
 ### `plan.edit_method`
 
@@ -2015,6 +2086,7 @@ Opaque mode requires a delimiter pair. It recognizes properly nested pairs and r
 | `family` | 1 | atom | Rule group selected during planning. |
 | `from` | 1 | string | Nonempty literal source phrase. |
 | `to` | 1 | string | Replacement phrase. An empty string deletes the matched span. |
+| `position` | 0–1 | `sentence_start` | Requires the match to begin at the first non-whitespace code unit of an English sentence segment. The scanner and applicator both enforce this position. |
 
 The scanner accepts at most 128 rule references. Source and replacement phrases can each contain at most 512 UTF-16 code units and must preserve line boundaries. Both fields are single-line strings and must differ. Identical edits at one source span collapse to one proof. Different replacements at the same span or any intersecting edits produce `ambiguous` with no edits.
 

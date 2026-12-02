@@ -3,7 +3,7 @@
 @sem.supplied_imperative graph.rule
   when="turn.input id=?turn"
   when="turn.passage id=?passage turn=?turn boundary=?envelope next.directive_end=?header_bound"
-  when="nlu.source_envelope id=?envelope inside.purpose=\"edit extract\" verb=?verb"
+  when="nlu.source_envelope id=?envelope directive_role=affirmative_operation verb=?verb"
   when="syntax.clause id=?clause form=imperative count.verb=1 fold.verb=?verb count.auxiliary=0 count.negation=0 count.subject=0 count.ellipsis=0"
   when="turn.lexical_span id=?span turn=?turn source=?clause field=verb occurrence=1 fold.text=?verb less.end=?header_bound"
   unless="turn.input different.id=?turn"
@@ -17,7 +17,7 @@
 @sem.supplied_modal graph.rule
   when="turn.input id=?turn"
   when="turn.passage id=?passage turn=?turn boundary=?envelope next.directive_end=?header_bound"
-  when="nlu.source_envelope id=?envelope inside.purpose=\"edit extract\" verb=?verb"
+  when="nlu.source_envelope id=?envelope directive_role=affirmative_operation verb=?verb"
   when="graph.value_class id=supplied_directive.request_modals all.member=?modals"
   when="syntax.clause id=?clause form=interrogative count.verb=1 fold.verb=?verb count.auxiliary=1 auxiliary=?modal inside.fold.auxiliary=?modals count.negation=0 count.subject=1 subject=?listener count.ellipsis=0"
   when="syntax.nominal id=?listener count.head=1 head=?head fold.head=you count.dependent=0"

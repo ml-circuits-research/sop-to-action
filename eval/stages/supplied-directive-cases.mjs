@@ -38,7 +38,7 @@ export function suppliedPlanningEvidence(header, syntax, clause, purpose) {
   const { spans, witness, verb } = alignedEvidence(header, syntax, clause, boundary);
   if (!witness) return [];
   return [
-    '@' + boundary + ' nlu.source_envelope purpose=' + purpose + ' verb=' + quote(verb)
+    '@' + boundary + ' nlu.source_envelope purpose=' + purpose + ' directive_role=affirmative_operation verb=' + quote(verb)
       + ' separator=":" max_header=256',
     ...(witness.includes(' form=modal ') ? [modals] : []),
     formatSop(spans),
@@ -114,5 +114,32 @@ editCase('planning-edit-crossed-listener-span', editSyntax,
   patchWitness(edit, witness => witness.replace(/listener_span=\$\S+/u,
     'listener_span=$' + lexicalSpans('turn', editHeader, editSyntax.join('\n')).find(wire =>
       attrFirst(wire, 'source') === 'object' && attrFirst(wire, 'field') === 'head').id)));
+
+// Change the consumer label and verb together. Eligibility belongs to the
+// declared role, while planning still needs a consumer for that purpose.
+const syntheticBoundary = 'nlu.envelope.annotation';
+const syntheticPolicy = '@' + syntheticBoundary + ' nlu.source_envelope purpose=annotate verb="annotate"'
+  + ' layout_policy=$nlu.layout.passage max_header=256';
+const admissionLayout = parseSop(readFileSync(new URL('../../knowledge/stages/admission/source-envelope.sop', import.meta.url), 'utf8'))
+  .filter(wire => wire.id === 'nlu.layout.passage');
+for (const [form, directive, grammar] of [
+  ['imperative', 'Annotate this passage', [
+    '@clause syntax.clause form=imperative verb="Annotate" complement=$object', syntax[2],
+  ]],
+  ['modal', 'Could you annotate this passage', syntax.map(row => row.replace('"summarize"', '"annotate"'))],
+]) {
+  const context = makeContext(directive).map(row => row.replace('nlu.envelope.extract', syntheticBoundary));
+  const { spans, witness } = alignedEvidence(directive, grammar, 'clause', syntheticBoundary);
+  const optedIn = syntheticPolicy + ' directive_role=affirmative_operation';
+  check('unfamiliar-purpose-with-role-' + form, [...context, optedIn], grammar, spans, witness);
+  check('same-layout-without-role-' + form, [...context, syntheticPolicy], grammar, spans);
+  cases.push({
+    id: 'syntax_to_plan/supplied-directive/unfamiliar-purpose-without-consumer-' + form,
+    stage: 'syntax_to_plan', family: 'supplied-directive',
+    input: [...context, optedIn, formatSop(admissionLayout), ...grammar, formatSop(spans), witness,
+      ...(form === 'modal' ? [modals] : [])].join('\n'),
+    expected: '',
+  });
+}
 
 export { cases as suppliedDirectiveCases };
