@@ -13,7 +13,7 @@
   unless="plan.output_bound goal=?goal unit=sentence"
   when="cnl.template id=?template scope=story status=state_found"
   collect="cnl.fragment group=?result as=?fragments"
-  collect="cnl.fragment_template as=?templates"
+  collect="cnl.fragment group=?result project=template as=?templates"
   emit="cnl.compose ref.group=?result ref.template=?template refs.part=?parts ref.input=?result ref.input=?template refs.input=?parts refs.input=?fragments refs.input=?templates string.separator=\" \""
 
 @story.compose_named_role graph.rule stage=1
@@ -22,7 +22,7 @@
   unless="plan.output_bound goal=?goal unit=sentence"
   when="cnl.template id=?template scope=story_role status=state_found"
   collect="cnl.fragment group=?result as=?fragments"
-  collect="cnl.fragment_template as=?templates"
+  collect="cnl.fragment group=?result project=template as=?templates"
   emit="cnl.compose ref.group=?result ref.template=?template refs.part=?parts ref.input=?result ref.input=?template refs.input=?parts refs.input=?fragments refs.input=?templates string.separator=\" \" string.field.actor=?actor string.field.role=?role"
 
 @story.refusal graph.rule

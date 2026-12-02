@@ -1348,7 +1348,7 @@ An ordered set of typed selectors with a consequent. Rule declarations live in t
 | --- | --- | --- | --- |
 | `stage` | 0–1 | integer ≥0 | Rule stratum within one interpreter invocation. Defaults to zero. |
 | `when` | 1+ | string | Positive selectors joined by shared variables. |
-| `collect` | 0+ | string | Collect matching wire IDs from the start of this rule stratum into an `as=?variable` list. Filters use values already bound in the match. IDs are sorted, empty groups are allowed, and each collected wire is a firing witness. |
+| `collect` | 0+ | string | Collect matching wire IDs from the start of this rule stratum into an `as=?variable` list. Filters use values already bound in the match. For `project=slot`, the slot must be declared with kind `ref`. The list then contains distinct decoded references from that slot on matching wires. Collections are sorted and can be empty. Matching source wires are firing witnesses. Projection alone confers no authority to update or consume the referenced targets. |
 | `unless` | 0+ | string | Independent negative guards. Any matching guard blocks the current binding. |
 | `emit` | 0+ | string | New wire declarations, or full replacements when addressed with `at`. |
 | `update` | 0+ | string | Attribute merge into a matched wire. Requires `at` and preserves its type. |

@@ -20,7 +20,7 @@ export function preflightGraphRules(rules, stage, { schemaValidator, world } = {
     for (const position of ['when', 'unless', 'collect', 'emit', 'update']) {
       const reading = ['when', 'unless', 'collect'].includes(position);
       const admitted = reading ? observable : writes;
-      for (const [index, { type, fields }] of (rule[position] ?? []).entries()) {
+      for (const [index, { type, fields, project }] of (rule[position] ?? []).entries()) {
         const where = `${position}[${index + 1}]`;
         const fail = (location, contract) => {
           const source = world && !world.startsWith('overlay:') ? ` (world ${world})` : '';
@@ -33,6 +33,9 @@ export function preflightGraphRules(rules, stage, { schemaValidator, world } = {
         }
         if (!schemaValidator) continue;
         if (!schemaValidator.types.has(type)) fail(where, `type ${type} has no SOP schema`);
+        if (project && !schemaValidator.declaresRefSlot(type, project)) {
+          fail(`${where}.project`, `field ${project} must be a declared reference slot on ${type}`);
+        }
         for (const { slot, operator } of fields) {
           if (reading && ['inside', 'range'].includes(operator) && /^(?:all|rest)\./u.test(slot)) {
             fail(`${where}.${slot}`, `${operator} requires a scalar field projection`);

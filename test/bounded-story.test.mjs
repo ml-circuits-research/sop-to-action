@@ -14,7 +14,7 @@ const templates = parseSop(read('cnl/story.sop') + '\n' + read('cnl/bounded-stor
 const rules = parseGraphRules(read('stages/result-to-reply/story.sop') + '\n'
   + read('stages/result-to-reply/bounded-story.sop'));
 
-function fixture(count, { second, actor = 'Mira', role = 'a hero', domain = 'named_character' } = {}) {
+function fixture(count, { second, actor = 'Mira', role = 'a hero', domain = 'named_character', catalog = templates } = {}) {
   const problem = world.find((wire) => wire.type === 'state.problem' && attrFirst(wire, 'domain') === domain);
   const actions = world.filter((wire) => wire.type === 'state.action' && attrFirst(wire, 'domain') === domain);
   const [goal, policy, binding, ...bounds] = parseSop([
@@ -30,7 +30,7 @@ function fixture(count, { second, actor = 'Mira', role = 'a hero', domain = 'nam
   const plan = add.find(({ type }) => type === 'plan.state_plan');
   const steps = add.filter(({ type }) => type === 'plan.state_step');
   const [result] = executeStatePlan([plan, problem, binding, ...steps, ...actions], { id: 'execute' }).add;
-  const { wires } = runGraphProgram([goal, problem, binding, ...bounds, ...actions, ...steps, result, ...templates], rules);
+  const { wires } = runGraphProgram([goal, problem, binding, ...bounds, ...actions, ...steps, result, ...catalog], rules);
   const activations = wires.filter(({ type }) => type === 'cnl.bounded_compose');
   const byId = new Map(wires.map((wire) => [wire.id, wire]));
   const [node] = activations;
@@ -110,4 +110,26 @@ test('the generic CNL port also assembles ordered report fragments with differen
   assert.equal(attrFirst(reply, 'source'), 'report');
   assert.equal(attrFirst(reply, 'text'),
     'Audit for Pier 4; the west gauge registered 18 mm. The east gauge registered 30 mm.');
+});
+
+
+test('catalog additions and removals outside selected fragments leave both story activations identical', () => {
+  const [extra] = parseSop('@extension cnl.fragment_template event=alternate pattern="An alternative event occurred."');
+  for (const count of [undefined, 3]) {
+    const expected = count ? 'cnl.bounded_compose' : 'cnl.compose';
+    const base = fixture(count).wires;
+    const fragments = base.filter(({ type }) => type === 'cnl.fragment');
+    const used = new Set(fragments.map((wire) => attrFirst(wire, 'template')));
+    const baseActivation = base.find(({ type }) => type === expected);
+    const dependencies = attrValues(baseActivation, 'input');
+    assert.ok(used.size > 1);
+    assert.deepEqual(dependencies.filter((id) => templates.some((wire) => wire.id === id
+      && wire.type === 'cnl.fragment_template')).sort(), [...used].sort());
+    const withoutUnused = templates.filter((wire) => wire.type !== 'cnl.fragment_template' || used.has(wire.id));
+    assert.ok(withoutUnused.length < templates.length);
+    for (const catalog of [withoutUnused, [...templates, extra]]) {
+      const result = fixture(count, { catalog }).wires.find(({ type }) => type === expected);
+      assert.deepEqual(result, baseActivation);
+    }
+  }
 });

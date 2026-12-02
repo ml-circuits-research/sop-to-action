@@ -11,7 +11,7 @@
   unless="cnl.template scope=bounded_story status=count_infeasible different.id=?failure"
   unless="cnl.template scope=story status=state_invalid different.id=?invalid"
   collect="cnl.fragment group=?result as=?fragments"
-  collect="cnl.fragment_template as=?templates"
+  collect="cnl.fragment group=?result project=template as=?templates"
   emit="cnl.bounded_compose ref.group=?result ref.bound=?bound refs.part=?parts ref.policy=?policy ref.template=?answer ref.failure=?failure ref.invalid=?invalid ref.input=?result ref.input=?bound refs.input=?parts ref.input=?policy ref.input=?answer ref.input=?failure ref.input=?invalid refs.input=?fragments refs.input=?templates"
 
 @story.compose_exact_named_role graph.rule stage=1
@@ -28,7 +28,7 @@
   unless="cnl.template scope=story status=state_invalid different.id=?invalid"
   when="cnl.template id=?intro id=bounded.story_intro"
   collect="cnl.fragment group=?result as=?fragments"
-  collect="cnl.fragment_template as=?templates"
+  collect="cnl.fragment group=?result project=template as=?templates"
   emit="cnl.bounded_compose ref.group=?result ref.bound=?bound refs.part=?parts ref.policy=?policy ref.template=?answer ref.intro=?intro string.field.actor=?actor string.field.role=?role ref.failure=?failure ref.invalid=?invalid ref.input=?result ref.input=?bound refs.input=?parts ref.input=?policy ref.input=?answer ref.input=?intro ref.input=?failure ref.input=?invalid refs.input=?fragments refs.input=?templates"
 
 @story.conflicting_sentence_bounds graph.rule

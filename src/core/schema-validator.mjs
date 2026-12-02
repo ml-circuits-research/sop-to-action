@@ -126,6 +126,13 @@ export class SchemaValidator {
     return !spec?.closed || key.startsWith('core.') || Boolean(this._findSlot(spec, key));
   }
 
+  /** Whether a statically named field is declared to hold references. */
+  declaresRefSlot(typeName, key) {
+    const spec = this._resolveTypeSpec(typeName);
+    const slot = spec && this._findSlot(spec, key);
+    return slot?.kinds.length === 1 && slot.kinds[0] === 'ref';
+  }
+
   _typeMatches(actualType, expectedTypes) {
     if (!expectedTypes.length) return true;
     const chainNames = new Set(this._collectHierarchy(actualType).map((t) => t.name));

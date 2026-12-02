@@ -62,7 +62,16 @@ function collection(text) {
   if (targets.length !== 1 || targets[0].operator !== 'equal' || targets[0].value.kind !== 'var') {
     throw new Error(`A collection requires one as=?variable: ${text}`);
   }
-  return { type, fields: fields.filter(field => field !== targets[0]), target: targets[0].value.v };
+  const projections = fields.filter(({ slot }) => slot === 'project');
+  const [projection] = projections;
+  if (projections.length > 1 || (projection && (projection.operator !== 'equal'
+      || projection.value.kind !== 'atom' || !/^[A-Za-z_][\w-]*(?:\.[\w][\w-]*)*$/u.test(projection.value.v)))) {
+    throw new Error(`A collection project must name one literal reference field: ${text}`);
+  }
+  return {
+    type, fields: fields.filter((field) => field !== targets[0] && field !== projection),
+    target: targets[0].value.v, project: projection?.value.v,
+  };
 }
 
 export function loadGraphRules(file) {
@@ -282,7 +291,7 @@ function typeIndex(active) {
 // Collections read one complete stratum. A subsequent stratum can aggregate
 // facts emitted by an earlier one, independent of declaration or firing order.
 function collectWitnesses(patterns, earlier, active, binding, witnesses) {
-  for (const { type, fields, target } of patterns) {
+  for (const { type, fields, target, project } of patterns) {
     if (binding.has(target)) throw new Error(`Reused collection variable ?${target}`);
     for (const field of fields) {
       const variables = field.pair ?? [field.value];
@@ -297,7 +306,19 @@ function collectWitnesses(patterns, earlier, active, binding, witnesses) {
       ids.push(wire.id);
     }
     ids.sort();
-    binding.set(target, ids);
+    const values = project ? new Set() : null;
+    if (values) {
+      for (const id of ids) {
+        const attrs = active.get(id).attrs;
+        if (!Object.hasOwn(attrs, project)) continue;
+        for (const raw of attrs[project]) {
+          const { kind, v } = readVal(raw);
+          if (kind !== 'ref' || !v) throw new Error(`Collection project ${type}.${project} requires reference values`);
+          values.add(v);
+        }
+      }
+    }
+    binding.set(target, values ? [...values].sort() : ids);
     for (const id of ids) witnesses.push(id);
   }
   return true;
