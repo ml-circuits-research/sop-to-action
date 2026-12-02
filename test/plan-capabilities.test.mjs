@@ -7,6 +7,8 @@ import { fileURLToPath } from 'node:url';
 import { Circuit } from '../src/core/circuit.mjs';
 import { createRng } from '../src/core/rng.mjs';
 import { attrFirst, attrValues } from '../src/core/sop.mjs';
+import { KnowledgeCatalog } from '../src/knowledge/catalog.mjs';
+import { DiscourseRealizer } from '../src/realize/realizer.mjs';
 import { createRewriterRegistry } from '../src/rewriters/index.mjs';
 import {
   loadGoalData,
@@ -14,6 +16,7 @@ import {
   opGoalSynthesize,
   opPlanRefineNext,
 } from '../src/rewriters/planner.mjs';
+import { EpisodicQudStrategy } from '../src/strategies/episodic-qud.mjs';
 import { assertPlanCapabilities, checkPlanCapabilities } from '../src/index.mjs';
 
 const p = (rel) => fileURLToPath(new URL(`../${rel}`, import.meta.url));
@@ -169,4 +172,38 @@ test('the enumeration a blocked plan publishes is the words the reply will name'
   assert.ok(alternatives.includes('summarize'), JSON.stringify(alternatives));
   assert.ok(alternatives.includes('proofread'), JSON.stringify(alternatives));
   assert.ok(!alternatives.includes('translate'), 'the missing capability is not offered as an alternative');
+});
+
+test('episodic fallback executes a shared request plan once', async () => {
+  const circuit = Circuit.fromSop(`@tm1 turn.meta bound=true assimilated=true
+@lc1 lex.cue kind=intent value=request_proofread token=proofread means=proofread
+@ti1 turn.intent kind=proofread source=$lc1`);
+  const catalog = new KnowledgeCatalog();
+  try {
+    const ctx = {
+      ...planCtx(loadOpCapabilities()),
+      text: 'Proofread this: i am here',
+      session: { focus: [], history: [], said: [], memory: { likes: [], facts: [] } },
+      catalog,
+      realizer: new DiscourseRealizer([p('knowledge/rules/discourse/patterns.sop')]),
+    };
+    const proofread = ctx.rewriters['text.proofread'];
+    let executions = 0;
+    ctx.rewriters['text.proofread'] = (input) => {
+      executions += 1;
+      return proofread(input);
+    };
+    opGoalSynthesize({ circuit, ctx, wave: 0 });
+    opPlanRefineNext({ circuit, ctx, wave: 0 });
+
+    const result = await new EpisodicQudStrategy().run(circuit, ctx);
+
+    assert.equal(executions, 1);
+    assert.equal(result.meta.strategy, 'episodic-qud');
+    assert.deepEqual(result.circuit.byType('plan.goal').map((goal) => goal.id), ['pg1']);
+    assert.equal(attrFirst(result.circuit.byType('plan.step')[0], 'status'), 'done');
+    assert.match(attrFirst(result.circuit.get('reply1'), 'text'), /I am here\./);
+  } finally {
+    catalog.close();
+  }
 });

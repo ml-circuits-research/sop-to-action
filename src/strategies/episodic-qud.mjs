@@ -1,7 +1,7 @@
 import { attrFirst } from '../core/sop.mjs';
 import { GuidedSynthesisStrategy } from './guided-synthesis.mjs';
 import { emitMoveWires, realizeReply, replyText } from './common-reply.mjs';
-import { groundCircuit, recordSessionTurn } from './shared-grounding.mjs';
+import { groundCircuit, recordSessionTurn, synthesizedGoal } from './shared-grounding.mjs';
 
 /** The episodic/QUD findings this turn produced (`utility:episodic` provenance). */
 function episodicFindings(circuit) {
@@ -27,6 +27,24 @@ export class EpisodicQudStrategy {
   }
 
   async run(initialCircuit, ctx) {
+    const { session } = ctx;
+    // Grounding dispatches the shared plan. Let the guided path ground a planned request once.
+    const episodic = synthesizedGoal(initialCircuit) ? null : await this.#runEpisodic(initialCircuit, ctx);
+    if (episodic) return episodic;
+
+    const res = await this.guided.run(initialCircuit, ctx);
+    return {
+      ...res,
+      meta: {
+        ...(res.meta || {}),
+        strategy: 'episodic-qud',
+        episodicFacts: session.episodic?.facts?.length || 0,
+        episodicRules: session.episodic?.rules?.length || 0,
+      },
+    };
+  }
+
+  async #runEpisodic(initialCircuit, ctx) {
     const { text, session } = ctx;
     const base = initialCircuit.fork();
     groundCircuit(base, ctx);
@@ -80,15 +98,6 @@ export class EpisodicQudStrategy {
       };
     }
 
-    const res = await this.guided.run(initialCircuit, ctx);
-    return {
-      ...res,
-      meta: {
-        ...(res.meta || {}),
-        strategy: 'episodic-qud',
-        episodicFacts: session.episodic?.facts?.length || 0,
-        episodicRules: session.episodic?.rules?.length || 0,
-      },
-    };
+    return null;
   }
 }
