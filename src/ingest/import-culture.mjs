@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SchemaValidator } from '../core/schema-validator.mjs';
@@ -8,6 +8,8 @@ import { buildShardHeader, describeShardWires } from './skw-header.mjs';
 const CULTURE_DIR = fileURLToPath(new URL('../../knowledge/knowledge/culture', import.meta.url));
 const CULTURE_SCHEMA = fileURLToPath(new URL('../../schemas/w.s2a.culture.schema.sop', import.meta.url));
 const USER_AGENT = 'sop-to-action/0.2 (https://github.com/ml-circuits-research/sop-to-action)';
+const WIKI_NOT_FOUND = 'https://mediawiki.org/wiki/HyperSwitch/errors/not_found';
+const FETCH_ATTEMPTS = 3;
 
 export const CULTURE_CATALOG = {
   history: [
@@ -177,21 +179,33 @@ function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
 }
 
-async function fetchJsonWithRetry(url, retries = 3) {
-  for (let attempt = 1; attempt <= retries; attempt++) {
+async function fetchJsonWithRetry(url, { allowMissingPage = false, validate }) {
+  for (let attempt = 1; ; attempt++) {
+    let status;
     try {
       const res = await fetch(url, {
         headers: { 'User-Agent': USER_AGENT, Accept: 'application/json' },
+        signal: AbortSignal.timeout(15_000),
       });
-      if (res.ok) return await res.json();
-      if (res.status === 404) return null;
-      if (attempt < retries) await sleep(350 * attempt);
+      status = res.status;
+      if (!res.ok && !(status === 404 && allowMissingPage)) throw new Error(`HTTP ${status}`);
+      const data = await res.json();
+      if (status === 404 && allowMissingPage) {
+        // Wikipedia has returned both RESTBase problem details and this shorter
+        // JSON shape for a missing title. A route-level or HTML 404 is an error.
+        if (data?.type === WIKI_NOT_FOUND || (data?.status === 404 && data?.type === 'Internal error')) return null;
+        throw new Error('HTTP 404 without a recognized missing-page response');
+      }
+      validate(data);
+      return data;
     } catch (err) {
-      if (attempt === retries) throw err;
+      const permanent = status >= 400 && status < 500 && status !== 408 && status !== 429;
+      if (permanent || attempt === FETCH_ATTEMPTS) {
+        throw new Error(`Could not fetch ${url} after ${attempt} attempt(s): ${err.message}`, { cause: err });
+      }
       await sleep(350 * attempt);
     }
   }
-  return null;
 }
 
 function asciiFold(s) {
@@ -253,18 +267,28 @@ function parseWikidataYear(claims) {
 async function fetchWikiBatch(titles, concurrency = 8) {
   const results = new Map();
   let idx = 0;
+  let failure;
   async function worker() {
-    while (idx < titles.length) {
+    while (!failure && idx < titles.length) {
       const title = titles[idx++];
       const url = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, '_'))}`;
-      const data = await fetchJsonWithRetry(url);
-      if (data && data.type !== 'https://mediawiki.org/wiki/HyperSwitch/errors/not_found') {
-        results.set(title, data);
-      }
+      const data = await fetchJsonWithRetry(url, {
+        allowMissingPage: true,
+        validate(summary) {
+          if (summary?.error || typeof summary?.title !== 'string' || typeof summary?.extract !== 'string') {
+            throw new Error('Invalid Wikipedia summary');
+          }
+        },
+      }).catch((error) => {
+        failure ??= error;
+        return null;
+      });
+      if (data) results.set(title, data);
       await sleep(35);
     }
   }
   await Promise.all(Array.from({ length: concurrency }, () => worker()));
+  if (failure) throw failure;
   return results;
 }
 
@@ -274,8 +298,16 @@ async function fetchWikidataEntities(qids, props = 'labels|descriptions|aliases|
   for (let i = 0; i < qids.length; i += chunkSize) {
     const chunk = qids.slice(i, i + chunkSize);
     const url = `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${chunk.join('|')}&props=${encodeURIComponent(props)}&languages=en&format=json`;
-    const json = await fetchJsonWithRetry(url);
-    if (json?.entities) Object.assign(entities, json.entities);
+    const json = await fetchJsonWithRetry(url, {
+      validate(data) {
+        const complete = chunk.every((qid) => typeof data?.entities?.[qid]?.id === 'string');
+        if (data?.error || data?.success !== 1 || !complete) {
+          const code = data?.error?.code;
+          throw new Error(code ? `Wikidata API error: ${code}` : 'Incomplete Wikidata entity response');
+        }
+      },
+    });
+    Object.assign(entities, json.entities);
     await sleep(80);
   }
   return entities;
@@ -292,17 +324,17 @@ function makeWireObj(id, type, attrsMap) {
   return { id, type, attrs };
 }
 
-export async function runCultureImport({ outputDir = CULTURE_DIR } = {}) {
-  mkdirSync(outputDir, { recursive: true });
+export async function runCultureImport({ outputDir = CULTURE_DIR, catalog = CULTURE_CATALOG } = {}) {
   const t0 = performance.now();
 
   const entries = [];
-  for (const [domain, titles] of Object.entries(CULTURE_CATALOG)) {
+  for (const [domain, titles] of Object.entries(catalog)) {
     for (const title of titles) entries.push({ domain, title });
   }
 
-  console.log(`Fetching Wikipedia summaries for ${entries.length} topics across ${Object.keys(CULTURE_CATALOG).length} domains...`);
+  console.log(`Fetching Wikipedia summaries for ${entries.length} topics across ${Object.keys(catalog).length} domains...`);
   const wikiMap = await fetchWikiBatch(entries.map((e) => e.title), 8);
+  if (entries.length && !wikiMap.size) throw new Error('Wikipedia returned no summaries for the culture catalog');
 
   const qids = [...new Set([...wikiMap.values()].map((d) => d.wikibase_item).filter(Boolean))];
   console.log(`Fetching Wikidata claims/descriptions for ${qids.length} Q-IDs...`);
@@ -327,8 +359,9 @@ export async function runCultureImport({ outputDir = CULTURE_DIR } = {}) {
   const domainCounts = {};
   let totalItems = 0;
   let totalAliases = 0;
+  const shards = [];
 
-  for (const [domain, titles] of Object.entries(CULTURE_CATALOG)) {
+  for (const [domain, titles] of Object.entries(catalog)) {
     const wires = [];
     const seenAliases = new Set();
 
@@ -411,6 +444,9 @@ export async function runCultureImport({ outputDir = CULTURE_DIR } = {}) {
     }
 
     const outPath = join(outputDir, `${domain}.sop`);
+    if (titles.length && !wires.length && existsSync(outPath)) {
+      throw new Error(`Wikipedia returned no summaries for existing culture shard ${domain}`);
+    }
     const header = buildShardHeader({
       world: 'k.culture',
       shard: domain,
@@ -424,9 +460,12 @@ export async function runCultureImport({ outputDir = CULTURE_DIR } = {}) {
         'Wikidata values are CC0-1.0; the Wikipedia REST summaries are CC-BY-SA-4.0 and govern this file.',
       ],
     });
-    writeFileSync(outPath, `${header}\n${formatSop(wires)}\n`, 'utf8');
+    shards.push([outPath, `${header}\n${formatSop(wires)}\n`]);
     domainCounts[domain] = wires.filter((w) => w.type === 'k.culture.item').length;
   }
+
+  mkdirSync(outputDir, { recursive: true });
+  for (const [outPath, text] of shards) writeFileSync(outPath, text, 'utf8');
 
   const elapsedSec = ((performance.now() - t0) / 1000).toFixed(2);
   console.log(`Done in ${elapsedSec}s: ${totalItems} k.culture.item wires + ${totalAliases} alias forms written to ${outputDir}`);
