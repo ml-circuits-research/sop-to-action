@@ -1,5 +1,6 @@
 @nlu.source_envelope core.type of=nlu.source_envelope closed=true
 @nlu.source_envelope.purpose core.slot of=nlu.source_envelope key=purpose kind=atom required=true
+@nlu.source_envelope.family core.slot of=nlu.source_envelope key=family kind=atom
 @nlu.source_envelope.directive_role core.slot of=nlu.source_envelope key=directive_role enum=affirmative_operation
 @nlu.source_envelope.verb core.slot of=nlu.source_envelope key=verb kind=string many=true required=true
 @nlu.source_envelope.prefix core.slot of=nlu.source_envelope key=prefix kind=string many=true
