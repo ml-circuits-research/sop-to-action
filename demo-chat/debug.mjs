@@ -1,4 +1,5 @@
-import { formatWire, parseSop } from '../src/core/sop.mjs';
+import { createHash } from 'node:crypto';
+import { attrFirst, formatWire, parseSop } from '../src/core/sop.mjs';
 
 const PHASE_LABELS = new Map([
   ['NLU input to the planner', 'Read the input'],
@@ -155,21 +156,43 @@ function phaseName(stage) {
   return boundary === 'before' ? `Prepare to ${action[0].toLowerCase()}${action.slice(1)}` : action;
 }
 
+const LARGE_WORLD_BYTES = 1024;
+const WORLD_FIELDS = new Map([['fact.snapshot', 'rows'], ['wire.text_rules', 'sop']]);
+
 function wireSnapshot(sop) {
-  return new Map(parseSop(sop).map((wire) => [wire.id, formatWire(wire)]));
+  return new Map(parseSop(sop).map((wire) => [wire.id, { wire, exact: formatWire(wire) }]));
 }
 
-function wireChanges(previous, next) {
-  const removed = [...previous].filter(([id, wire]) => next.get(id) !== wire);
-  const added = [...next].filter(([id, wire]) => previous.get(id) !== wire);
+function formatChange(sign, { wire, exact }, snapshot, summarizeWorlds) {
+  const field = summarizeWorlds && WORLD_FIELDS.get(wire.type);
+  const payload = field ? attrFirst(wire, field, '') : '';
+  const bytes = Buffer.byteLength(payload, 'utf8');
+  if (!field || bytes < LARGE_WORLD_BYTES) return `${sign} ${exact}`;
+
+  const projectionId = attrFirst(wire, 'projection');
+  const source = wire.type === 'fact.snapshot'
+    ? attrFirst(snapshot.get(projectionId)?.wire, 'world', `@${projectionId}`)
+    : 'knowledge/rules/plan/text-corrections.sop';
+  const revision = attrFirst(wire, 'revision');
+  const digest = createHash('sha256').update(payload, 'utf8').digest('hex');
+  const count = payload.split('\n').filter(Boolean).length;
+  return `# ${sign} @${wire.id} ${wire.type} (immutable input) source=${JSON.stringify(source)}`
+    + ` | ${field} SHA-256=${digest} | ${bytes} UTF-8 bytes | ${count} embedded wires`
+    + (revision ? ` | source SHA-256=${revision}` : '');
+}
+
+function wireChanges(previous, next, summarizeWorlds) {
+  const removed = [...previous].filter(([id, entry]) => next.get(id)?.exact !== entry.exact);
+  const added = [...next].filter(([id, entry]) => previous.get(id)?.exact !== entry.exact);
   return [
-    ...removed.map(([, wire]) => `- ${wire}`),
-    ...added.map(([, wire]) => `+ ${wire}`),
+    ...removed.map(([, entry]) => formatChange('-', entry, previous, summarizeWorlds)),
+    ...added.map(([, entry]) => formatChange('+', entry, next, summarizeWorlds)),
   ];
 }
 
-function formatSelectedPath(stages, winner, { reader, color }) {
+function formatSelectedPath(stages, winner, { reader, color, summarizeWorlds }) {
   const lines = ['# SOP wire changes (+ added, - removed). Use /debug full for complete circuits.'];
+  if (summarizeWorlds) lines.push('# Large immutable input worlds are summarized. Use /debug full or /debug list and /debug <number> to expand.');
   let previous = new Map();
   let lastSop = '';
   let lastHeading = '';
@@ -189,7 +212,7 @@ function formatSelectedPath(stages, winner, { reader, color }) {
       lines.push('', heading, '# The recorded SOP at this boundary could not be read as wires.');
       continue;
     }
-    const changes = wireChanges(previous, next);
+    const changes = wireChanges(previous, next, summarizeWorlds);
     if (changes.length || (boundary && stage !== 'member output')) {
       const paint = (line) => tint(line, phaseGroup(stage), color);
       if (heading !== lastHeading) lines.push('', paint(heading), paint(`# ${phaseComment(stage, scope, reader)}`));
@@ -239,7 +262,7 @@ export function formatDebug(result, selector = '', { rawInput = result.text ?? r
       lines.push('', 'Route through this turn', ...formatRoute(route, color));
     }
     if (!selector) {
-      lines.push('', ...formatSelectedPath(selected, winner, { reader: result.nlu?.engine, color }));
+      lines.push('', ...formatSelectedPath(selected, winner, { reader: result.nlu?.engine, color, summarizeWorlds: result.meta?.engine === 'wire' }));
     }
     return lines;
   }

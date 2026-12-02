@@ -127,3 +127,38 @@ test('a single recorded phase only needs a route list in short mode', () => {
   assert.ok(!formatDebug(result).includes('Route through this turn'));
   assert.equal(formatDebug(result, 'short').filter(line => line === '- Read the input').length, 1);
 });
+
+test('wire debug summarizes only large input worlds and keeps exact snapshots available', async () => {
+  const synth = await createSynthesizer({ nluStrategy: 'hmm-rules' });
+  try {
+    const result = await synth.createSession().turn('What is Petra?', { captureStages: true });
+    const plain = formatDebug(result).join('\n');
+    assert.match(plain, /Large immutable input worlds are summarized.*\/debug full/);
+    assert.match(plain, /# \+ @landmarks\.snapshot fact\.snapshot .*source="[^"]+geography-landmarks\.sop" \| rows SHA-256=[0-9a-f]{64} \| \d+ UTF-8 bytes \| 36 embedded wires \| source SHA-256=[0-9a-f]{64}/);
+    assert.match(plain, /# \+ @turn\.text_rules wire\.text_rules .*source="knowledge\/rules\/plan\/text-corrections\.sop" \| sop SHA-256=[0-9a-f]{64} \| \d+ UTF-8 bytes \| \d+ embedded wires/);
+    assert.doesNotMatch(plain, /\b(?:fact\.snapshot .*rows="|wire\.text_rules sop=")/);
+    for (const type of ['plan.step', 'fact.query', 'fact.result', 'chat.reply']) {
+      assert.ok(plain.split('\n').some((line) => line.startsWith('+ @') && line.includes(` ${type} `)), type);
+    }
+    assert.match(plain, /original="k\.cul\.petra"/);
+
+    const full = formatDebug(result, 'full');
+    const admitted = result.stages.find((frame) => frame.stage === 'Admitted syntax and artifact input');
+    assert.ok(full.includes(admitted.sop.trimEnd()));
+    const final = result.stages.at(-1);
+    assert.ok(full.includes(final.sop.trimEnd()));
+    assert.equal(formatDebug(result, String(result.stages.length)).at(-1), final.sop.trimEnd());
+  } finally {
+    await synth.close();
+  }
+
+  const raw = '@payload text.artifact kind=provided_text origin=turn text="' + 'long user text '.repeat(120) + '"';
+  const smallWorld = '@small wire.text_rules sop="short input" sha256=example';
+  const body = formatDebug({
+    strategy: 'wire',
+    meta: { engine: 'wire' },
+    stages: [{ scope: 'wire', stage: 'Admitted syntax and artifact input', sop: [raw, smallWorld].join('\n') }],
+  });
+  assert.ok(body.includes(`+ ${raw}`));
+  assert.ok(body.includes(`+ ${smallWorld}`));
+});
