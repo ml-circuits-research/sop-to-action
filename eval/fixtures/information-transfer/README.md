@@ -62,8 +62,31 @@ A location check requires one aligned, unqualified argument on an explicitly own
 
 On the installed pack, the same policy delivered sourced paragraphs for “Write a paragraph on time in Portugal” and “Write a paragraph about the Catholic Church in Portugal.” Use `npm run chat -- --once 'Write a paragraph on time in Portugal' --debug` to inspect the place proof, exact-topic retrieval, and separate output spans. “Write a paragraph about healthcare in Paris” stopped before description lookup because several distinct graph entities matched Paris.
 
+## Source-linked fidelity and content markers
+
+The runner reports two diagnostics alongside the original full-delivery score. `sourceLinked` verifies that the public reply is linked through the actual invocation and realization receipts to matching source text or a verified extract. For a noun-form fallback, it also verifies the grounded term, exact miss, ConceptNet mapping and WordNet record. For a definite-article fallback, it verifies the original aligned determiner and full subject, the exact miss and the separate title lookup that delivered the reply. `markerAgreement` counts source-linked replies that also contain every frozen content marker. The strict installed-pack score retains its original content, format and scope checks.
+
+On the 18 bounded requests, the rerun compared revision `92b059e` and the current runtime against the same historical SQLite pack, then replayed the current runtime with the updated pack.
+
+| Metric | Baseline, historical pack | Current, historical pack | Current, updated pack |
+| --- | ---: | ---: | ---: |
+| Exact topic grounded | 7 | 11 | 11 |
+| Source-linked reply | 1 | 3 | 3 |
+| Marker agreement on a source-linked reply | 0 | 0 | 0 |
+| Strict installed-pack delivery | 0 | 0 | 0 |
+
+The inventory reply is source-linked in all three runs. The current runtime also verifies the noun mapping and WordNet gloss for “pronouns” and the definite-article title fallback for the Incredible String Band. The band reply reproduces the stored description verbatim. The two current packs return the same text, a short description of the band's period and popularity. Neither the band description nor the pronoun gloss satisfies all frozen content markers.
+
+The historical SQLite SHA-256 is `0760fbdbc39253695882629f2335bbea3c224691d8f2afb908f284b08258d811`. The updated SQLite SHA-256 is `1057a0ca6977596c7ec8beb1b4371013d23b79540a7708f0d105a27cad096d84`. Place the baseline checkout beside a compatible `soplang-nlu` checkout, then run the same frozen-syntax evaluator from the current repository:
+
+```sh
+node eval/fixtures/information-transfer/run.mjs --runtime /path/to/92b059e/sop-to-action --pack /path/to/historical-browser.sqlite
+node eval/fixtures/information-transfer/run.mjs --pack /path/to/historical-browser.sqlite
+node eval/fixtures/information-transfer/run.mjs --pack knowledge/data/browser.sqlite
+```
+
 ## Optional public-reply review
 
-The saved Luna review covers all three bounded original requests with a found result in either the baseline or candidate run on the 939,008,000-byte pack. The judge saw five distinct prompt/reply pairs without runtime identities, traces or annotations. The inventory answer scored 3/3 in both runs. The pronoun definition improved from 0 to 3. The band description improved from 0 to 1 because its installed source ended mid-sentence. This is a selected three-case diagnostic. It does not estimate overall conversation quality. The strict installed-pack content-marker score remains a separate series.
+The saved Luna review covers all three bounded original requests with a found result in either the baseline or candidate run on the 939,008,000-byte pack. The judge saw five distinct prompt/reply pairs without runtime identities, traces or annotations. The inventory answer scored 3/3 in both runs. The pronoun definition improved from 0 to 3. The band description improved from 0 to 1. The public reply gives a short description of the band's era and popularity. This is a selected three-case diagnostic. It does not estimate overall conversation quality. The strict installed-pack content-marker score remains a separate series.
 
 The optional run is recorded in [the blind review](optional-quality-audit.json). To reproduce a transcript hash, use the runner's `--include-replies` option and hash the UTF-8 prompt, one NUL byte, then the UTF-8 reply. The normal evaluator never contacts a model.

@@ -49,5 +49,13 @@
         "reason": "Relevant opening description, but it cuts off mid-sentence and gives little information."
       }
     }
-  ]
+  ],
+  "rejudged_after_source_rebuild": {
+    "selection": "The one previously judged prompt whose visible reply changed after the Simple English lead was rebuilt. The judge saw only that prompt, reply and the original rubric.",
+    "pack_sha256": "1057a0ca6977596c7ec8beb1b4371013d23b79540a7708f0d105a27cad096d84",
+    "case": "wildchat-5afc7d2a3c18872615be8fe7fb9c2957-1850904",
+    "transcript_sha256": "a973dddf7eaab20131ec84f2b78cc29d2f46083be6af7a84519c226fd2b04e68",
+    "score": 1,
+    "reason": "Partially relevant, but too vague to meaningfully tell the user about the band."
+  }
 }

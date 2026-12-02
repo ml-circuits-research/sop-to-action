@@ -7,6 +7,7 @@ import { attrFirst, attrValues } from '../../../src/core/sop.mjs';
 import { normalizeLabel } from '../../../src/knowledge-pack/label.mjs';
 import { digest } from '../../external/sample.mjs';
 import { loadSyntaxSnapshot, replaySyntaxReader } from '../../external/syntax-snapshot.mjs';
+import { inspectArticleDelivery, inspectLexicalDelivery, witnessedLookupResult, witnessedRealization } from '../lexical-forms/evidence.mjs';
 import { seed, select } from './select.mjs';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
@@ -135,7 +136,7 @@ function outputBoundAttached(requirement, bounds, circuit, owner) {
   }
 }
 
-function inspect(row, turn, parse) {
+function inspect(row, turn, parse, prompt) {
   const { id, family, label, request, requirements, markers, fact, control } = row;
   const { circuit, reply, meta } = turn;
   const readerTruncated = parse.admission?.boundary === 'truncated' || /truncat|too.long/iu.test(parse.status);
@@ -193,9 +194,18 @@ function inspect(row, turn, parse) {
   const lexicalChecks = markers.length > 0 && markers.every(marker => contains(reply, marker));
   const fixtureEvidence = evidence.length > 0 && evidence.every(record =>
     attrFirst(record, 'source') === 'information-transfer' && attrFirst(record, 'source_id') === record.id);
-  const governedAnswer = Boolean(sourced && governedReply && verifiedExcerpt && resultStatus === 'found' && provenanceText === reply
-    && evidence.every(record => attrFirst(record, 'value') === attrFirst(result, 'value'))
-    && (values.pack ? lexicalChecks : fixtureEvidence && fact === attrFirst(result, 'value')));
+  const literalDelivery = Boolean(sourced && governedReply && verifiedExcerpt && resultStatus === 'found' && provenanceText === reply
+    && evidence.every(record => attrFirst(record, 'value') === attrFirst(result, 'value')));
+  const governedAnswer = literalDelivery && (values.pack ? lexicalChecks : fixtureEvidence && fact === attrFirst(result, 'value'));
+  const lexical = request === 'definition' && exactTarget && !literalDelivery
+    ? inspectLexicalDelivery(circuit, reply, label, undefined, prompt) : null;
+  const articleMapping = request !== 'artifact' && exactTarget && !literalDelivery
+    && inspectArticleDelivery(circuit, reply, label, prompt);
+  // These diagnostics retain a correctly sourced reply even when a strict
+  // content marker is absent. The existing full-delivery series stays separate.
+  const sourceLinked = (literalDelivery && witnessedLookupResult(circuit, result) && witnessedRealization(circuit, chat, reply))
+    || Boolean(lexical?.verified) || articleMapping;
+  const markerAgreement = sourceLinked && lexicalChecks;
   const track = request === 'clarify' ? 'ambiguity'
     : fact && Object.values(checkedRequirements).every(value => value !== null) ? 'bounded' : 'extended';
   const mustClarify = request === 'clarify' && !values.pack && Boolean(ambiguous[normalizeLabel(label)]);
@@ -207,6 +217,7 @@ function inspect(row, turn, parse) {
       : null;
 
   return { ...base, track, label, exactTarget, routed, observedTargets,
+    sourceLinked, markerAgreement, lexicalMapping: Boolean(lexical?.verified), articleMapping,
     artifactKinds: artifacts.map(wire => attrFirst(wire, 'artifact')),
     checkedRequirements: governedAnswer ? checkedRequirements : Object.fromEntries(requirements.map(text => [text, null])),
     attachedRequirements, observedRequirements, governedAnswer, resultStatus, delivered,
@@ -223,7 +234,7 @@ const results = [];
 try {
   for (const [i, { turns: [prompt] }] of rows.entries()) {
     const turn = await app.createSession().turn(prompt);
-    const result = inspect(gold.cases[i], turn, snapshot.parses[i]);
+    const result = inspect(gold.cases[i], turn, snapshot.parses[i], prompt);
     if (values['include-replies']) result.dialogue = { prompt, reply: turn.reply };
     results.push(result);
   }
@@ -233,9 +244,11 @@ try {
 const groups = {};
 for (const result of results) {
   const group = groups[result.track] ??= {
-    turns: 0, exactTarget: 0, scored: 0, delivered: 0, routed: 0, unscoredReader: 0, statuses: {},
+    turns: 0, exactTarget: 0, sourceLinked: 0, markerAgreement: 0, scored: 0, delivered: 0, routed: 0, unscoredReader: 0, statuses: {},
   };
   group.turns++;
+  group.sourceLinked += Number(Boolean(result.sourceLinked));
+  group.markerAgreement += Number(Boolean(result.markerAgreement));
   group.exactTarget += Number(Boolean(result.exactTarget));
   group.routed += Number(result.routed);
   group.unscoredReader += Number(Boolean(result.unscored));

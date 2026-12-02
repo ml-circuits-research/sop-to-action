@@ -2,7 +2,29 @@
 
 Start with the smallest boundary for which you know the expected result. A completed scheduler wave tells you what executed. A test of the bound role, returned value or evidence tells you whether it satisfied the request.
 
+## Current context and delivery measurements
+
+The two-turn factual reference panel has 13 authored cases, including six positive antecedents. Five of the six bound the expected entity and four also produced the verified property value. With the same scorer and recorded syntax, explicit current-turn bindings verified in **0 → 5** cases. The earlier runtime already passed the five antecedent checks and the four answer checks. The new metric verifies the turn, input span, site, license, candidate set, decision and numbered context together. On the separate 18-case general discourse panel both versions scored zero verified factual bindings. [Capital trace](semantic-stage.md#how-its-reaches-a-capital-lookup) · [Factual panel and reproduction](https://github.com/ml-circuits-research/sop-to-action/tree/main/eval/fixtures/discourse-reference)
+
+| Independent measurement | At `92b059e` | This iteration |
+| --- | ---: | ---: |
+| Verified glosses on 100 seeded WordNet noun exceptions, live BrainVSS and installed knowledge | 2 | 10 |
+| Intended bounded topic in a plan on 69 WildChat turns, controlled evidence | 7/18 | 10/18 |
+| Verified bounded deliveries on the same controlled records | 6/18 | 9/18 |
+| Intended bounded topic in a plan, installed knowledge | 7/18 | 11/18 |
+| Installed replies with independently verified source, lookup and realization | 1/18 | 3/18 |
+| Installed strict answer score on the same bounded cases | 0/18 | 0/18 |
+| Complete single-paragraph deliveries on a further disjoint panel of 24 turns, controlled evidence | 0/1 | 1/1 |
+| Complete bounded qualified lookups on that same panel | 0/3 | 0/3 |
+| Turns completing required stages across 437 conversations | 43/1,021 | 43/1,021 |
+
+All four mixed replay cohorts retained the same public replies and outcomes. Of the 978 incomplete turns, 967 first stopped at grounding and 11 at refinement. A completed path can include a source miss. Each row above has its own denominator and oracle. Controlled records isolate the effect of compilation from installed knowledge coverage. The noun experiment uses labels from WordNet's exception list and graph evidence from ConceptNet. The broad replay uses saved syntax and includes two 1% samples from the 20,000-conversation WildChat pool. [Lexical benchmark](https://github.com/ml-circuits-research/sop-to-action/tree/main/eval/fixtures/lexical-forms) · [Original information requests](https://github.com/ml-circuits-research/sop-to-action/tree/main/eval/fixtures/information-transfer) · [Disjoint qualified requests](https://github.com/ml-circuits-research/sop-to-action/tree/main/eval/fixtures/qualified-information-transfer)
+
+A blind, optional Luna check gave the definition of *pronouns* 0/3 before the change and 3/3 afterwards. A source-backed band description scored 1/3. Rebuilding its source removed a truncated tail, but the new reply still scored 1/3 for lack of detail. Only that changed reply was rejudged. A database citation, a frozen content marker and public usefulness measure different properties. [Recorded rubric, selection and hashes](https://github.com/ml-circuits-research/sop-to-action/blob/main/eval/fixtures/information-transfer/optional-quality-audit.json)
+
 ## Context witnesses on independent requests
+
+The figures in this section describe the earlier release at `92b059e`.
 
 The nominal-information panel freezes 69 original English WildChat turns and their BrainVSS outputs. The sample covers five wording families and excludes two previously used random seeds. It is a diagnostic sample. The broader paired replay below measures how much the change affects ordinary traffic. Both runs are deterministic and use no LLM judge. [Panel, annotations and replay commands](https://github.com/ml-circuits-research/sop-to-action/tree/main/eval/fixtures/information-transfer)
 
