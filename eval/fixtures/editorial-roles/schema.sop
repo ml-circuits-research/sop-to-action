@@ -1,0 +1,47 @@
+@editorial.lexeme core.type of=editorial.lexeme closed=true
+@editorial.lexeme.verb core.slot of=editorial.lexeme key=verb kind=string required=true
+@editorial.lexeme.operation core.slot of=editorial.lexeme key=operation enum=rewrite enum=proofread enum=style_rewrite required=true
+
+@editorial.nomination core.type of=editorial.nomination closed=true
+@editorial.nomination.clause core.slot of=editorial.nomination key=clause kind=ref type=syntax.clause required=true
+@editorial.nomination.operation core.slot of=editorial.nomination key=operation enum=rewrite enum=proofread enum=style_rewrite required=true
+
+@editorial.boundary core.type of=editorial.boundary closed=true
+@editorial.boundary.turn core.slot of=editorial.boundary key=turn kind=ref type=turn.input required=true
+@editorial.boundary.leading core.slot of=editorial.boundary key=leading kind=string required=true
+@editorial.boundary.directive core.slot of=editorial.boundary key=directive kind=string required=true
+@editorial.boundary.separator core.slot of=editorial.boundary key=separator kind=string required=true
+@editorial.boundary.body core.slot of=editorial.boundary key=body kind=string required=true
+
+@editorial.window core.type of=editorial.window closed=true
+@editorial.window.turn core.slot of=editorial.window key=turn kind=ref type=turn.input required=true
+@editorial.window.evidence core.slot of=editorial.window key=evidence kind=ref type=turn.passage type=editorial.boundary required=true
+@editorial.window.passage core.slot of=editorial.window key=passage kind=ref type=turn.passage
+@editorial.window.header_start core.slot of=editorial.window key=header_start kind=integer min=0 required=true
+@editorial.window.header_end core.slot of=editorial.window key=header_end kind=integer min=0 required=true
+@editorial.window.source_start core.slot of=editorial.window key=source_start kind=integer min=0 required=true
+@editorial.window.source_end core.slot of=editorial.window key=source_end kind=integer min=0 required=true
+
+@editorial.header_word core.type of=editorial.header_word closed=true
+@editorial.header_word.window core.slot of=editorial.header_word key=window kind=ref type=editorial.window required=true
+@editorial.header_word.span core.slot of=editorial.header_word key=span kind=ref type=turn.lexical_span required=true
+@editorial.header_word.source core.slot of=editorial.header_word key=source kind=ref type=syntax.clause type=syntax.nominal type=syntax.relation type=syntax.coordination required=true
+@editorial.header_word.field core.slot of=editorial.header_word key=field kind=atom required=true
+@editorial.header_word.text core.slot of=editorial.header_word key=text kind=string required=true
+
+@editorial.scope core.type of=editorial.scope closed=true
+@editorial.scope.window core.slot of=editorial.scope key=window kind=ref type=editorial.window required=true
+@editorial.scope.clause core.slot of=editorial.scope key=clause kind=ref type=syntax.clause required=true
+@editorial.scope.listener core.slot of=editorial.scope key=listener kind=ref type=syntax.nominal
+@editorial.scope.operation core.slot of=editorial.scope key=operation enum=rewrite enum=proofread enum=style_rewrite required=true
+
+@editorial.roles core.type of=editorial.roles closed=true
+@editorial.roles.window core.slot of=editorial.roles key=window kind=ref type=editorial.window required=true
+@editorial.roles.clause core.slot of=editorial.roles key=clause kind=ref type=syntax.clause required=true
+@editorial.roles.operation core.slot of=editorial.roles key=operation enum=rewrite enum=proofread enum=style_rewrite required=true
+@editorial.roles.requirement core.slot of=editorial.roles key=requirement enum=formal_register enum=professional_register
+
+@editorial.executable core.type of=editorial.executable closed=true
+@editorial.executable.roles core.slot of=editorial.executable key=roles kind=ref type=editorial.roles required=true
+@editorial.executable.goal core.slot of=editorial.executable key=goal kind=ref type=plan.edit_goal required=true
+@editorial.executable.step core.slot of=editorial.executable key=step kind=ref type=plan.edit_step required=true

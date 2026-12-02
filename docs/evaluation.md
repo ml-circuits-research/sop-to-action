@@ -37,6 +37,8 @@ Seed `witnessed-context-03` selected 200 of the 20,000 English conversations, co
 
 Both complete paths ended in a source miss. The automatic abstention signal fired on all 347 replies. No turn had a scored content or format check, so this sample supplies no graded correctness percentage. It does show zero found results and how often an available syntax circuit fails to become an executable request. Among the 282 nonempty semantic outputs before grounding stopped, 197 included a mention and its resolution state, 172 a nominal phrase, 54 a reference site and 12 a tentative nominal phrase. Types can co-occur.
 
+A separate 24-conversation editorial panel tests this boundary with exact source spans. It measures request nomination, correct binding of the source and transformation, and actual refinement to a tool step as separate outcomes. [Frame-role experiment and results](working-theories.md#first-implementation-priority-at-the-planning-boundary)
+
 The live run took 34 minutes 12 seconds on this machine. Replaying the saved syntax through the current runtime took 21 seconds, including execution and reporting. The baseline replay ran concurrently and took 22 seconds. The recorded parse digest was `6fd80ef2917b2652f34fef4e3f853ca5a6852b4a95bb7151ac71401000628104`. Run these commands from the repository root with the installed SQLite pack and BrainVSS reader:
 
 ```sh
