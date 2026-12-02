@@ -1,4 +1,4 @@
-@w.s2a.wire.stage core.module name=w.s2a.wire.stage version=1 exports=wire.stage exports=wire.diagnostic exports=exec.graph
+@w.s2a.wire.stage core.module name=w.s2a.wire.stage version=1 exports=wire.stage exports=wire.diagnostic exports=exec.graph exports=exec.environment exports=wire.interruption exports=wire.interruption_report
 
 @wire.stage core.type of=wire.stage closed=true
 @wire.stage.name core.slot of=wire.stage key=name kind=atom required=true
@@ -43,3 +43,19 @@
 @exec.receipt.scope core.slot of=exec.receipt key=scope kind=atom
 
 @wire.stage.companion_rule_world core.slot of=wire.stage key=companion_rule_world kind=atom many=true
+
+@exec.environment core.type of=exec.environment closed=true
+@exec.environment.stage core.slot of=exec.environment key=stage kind=atom required=true
+@exec.environment.rule_world core.slot of=exec.environment key=rule_world kind=atom required=true
+@exec.environment.interface core.slot of=exec.environment key=interface kind=atom required=true
+@exec.environment.input core.slot of=exec.environment key=input kind=ref many=true
+
+@wire.interruption core.type of=wire.interruption closed=true
+@wire.interruption.stage core.slot of=wire.interruption key=stage kind=atom required=true
+@wire.interruption.status core.slot of=wire.interruption key=status kind=atom enum=blocked enum=cycle enum=limit enum=conflict enum=contract required=true
+@wire.interruption.pending core.slot of=wire.interruption key=pending kind=string many=true
+@wire.interruption.diagnostics core.slot of=wire.interruption key=diagnostics kind=string required=true
+
+@wire.interruption_report core.type of=wire.interruption_report closed=true
+@wire.interruption_report.interruption core.slot of=wire.interruption_report key=interruption kind=ref type=wire.interruption required=true
+@wire.interruption_report.reply core.slot of=wire.interruption_report key=reply kind=ref type=chat.reply required=true

@@ -1,0 +1,10 @@
+# Only an unfilled reply slot can be populated by an interruption report.
+@environment.limit graph.rule stage=0 when="wire.interruption status=limit" when="wire.slot id=reply1" emit="discourse.move as=?move order=1 move=execution_interruption" emit="chat.reply at=reply1 result=limit ref.moves=?move text=\"I reached the execution limit before completing this request.\""
+@environment.blocked graph.rule stage=0 when="wire.interruption status=blocked" when="wire.slot id=reply1" emit="discourse.move as=?move order=1 move=execution_interruption" emit="chat.reply at=reply1 result=blocked ref.moves=?move text=\"A required input was unavailable, so I could not complete this request.\""
+@environment.cycle graph.rule stage=0 when="wire.interruption status=cycle" when="wire.slot id=reply1" emit="discourse.move as=?move order=1 move=execution_interruption" emit="chat.reply at=reply1 result=cycle ref.moves=?move text=\"Some steps depend on each other in a loop, so I could not complete this request.\""
+@environment.conflict graph.rule stage=0 when="wire.interruption status=conflict" when="wire.slot id=reply1" emit="discourse.move as=?move order=1 move=execution_interruption" emit="chat.reply at=reply1 result=conflict ref.moves=?move text=\"Competing steps tried to write the same result, so I could not complete this request.\""
+@environment.contract graph.rule stage=0 when="wire.interruption status=contract" when="wire.slot id=reply1" emit="discourse.move as=?move order=1 move=execution_interruption" emit="chat.reply at=reply1 result=contract ref.moves=?move text=\"A required result was not produced, so I could not complete this request.\""
+
+# Record the visible reply, including an answer published before a later interruption.
+@environment.report graph.rule stage=1 when="wire.interruption id=?interruption" when="chat.reply id=reply1" emit="wire.interruption_report ref.interruption=?interruption reply=$reply1"
+@environment.history graph.rule stage=1 when="wire.interruption" when="chat.reply id=reply1" when="wire.raw id=?raw" unless="wire.session_delta kind=turn" emit="wire.session_delta kind=turn reply=$reply1 ref.raw=?raw"

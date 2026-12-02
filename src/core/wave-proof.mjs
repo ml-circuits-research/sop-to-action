@@ -1,4 +1,4 @@
-import { attrValues, readVal } from './sop.mjs';
+import { attrFirst, attrValues, readVal } from './sop.mjs';
 import { replayWaves } from './wave-executor.mjs';
 
 function normalizedWire(wire) {
@@ -21,8 +21,8 @@ function version(wire, key, writer = null, parents = [], rule = null) {
   return { key, wire, writer, parents: new Set(parents), rule, dangling: [] };
 }
 
-function graphEvidence({ firing, inputs, writer, report, derived }) {
-  if (firing.type !== 'exec.graph') return null;
+function graphEvidence({ firing, node, inputs, writer, report, derived }) {
+  if (firing.type !== 'exec.graph' && attrFirst(node, 'interface') !== 'graph_rewrite') return null;
   if (!Array.isArray(firing.evidence)) {
     report('graph_evidence_missing');
     return null;
@@ -157,7 +157,7 @@ export function auditWaveExecution({ input, execution = null, error = null, repl
         if (issue === 'graph_witness_unavailable') inputProblems += 1;
         problems.push({ issue, wave: wave.number, node: firing.id, ...(wire && { wire }) });
       };
-      const graph = graphEvidence({ firing, inputs: inputs.filter(Boolean), writer, report, derived });
+      const graph = graphEvidence({ firing, node, inputs: inputs.filter(Boolean), writer, report, derived });
       if (firing.receipt) {
         const wire = firing.receipt;
         next.set(wire.id, version(wire, `${writer}/receipt`, writer));
@@ -215,6 +215,9 @@ export function auditWaveExecution({ input, execution = null, error = null, repl
       pending: [...pending], unresolved: diagnostics.unresolved, cycles: diagnostics.cycles,
       noProgress: pending.length > 0 && (status === 'blocked' || status === 'cycle'),
       waveLimit: status === 'limit',
+      ...(diagnostics.bound && { bound: diagnostics.bound }),
+      ...(diagnostics.conflict && { conflict: diagnostics.conflict }),
+      ...(diagnostics.requirement && { requirement: diagnostics.requirement }),
       problems,
     },
   };

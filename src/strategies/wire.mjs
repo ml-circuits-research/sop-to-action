@@ -104,9 +104,9 @@ function stageProgram(stage, declarations, sources = []) {
   return fingerprintWireProgram({ worlds: [...declarations, ...sources], semanticVersion });
 }
 
-let programs;
-function loadPrograms() {
-  if (programs) return programs;
+const programs = new Map();
+function loadPrograms(declarationFile = 'stages.sop') {
+  if (programs.has(declarationFile)) return programs.get(declarationFile);
   const interfaces = new Map([
     ['graph_rewrite', ({ entry }, worlds) => new Map([
       [entry, graphRulePrimitive(worlds.flatMap(([, source]) => parseGraphRules(source)))],
@@ -116,9 +116,9 @@ function loadPrograms() {
       return new Map([['wire.transform', { execute: transform }], ...factWireSemantics]);
     }],
   ]);
-  const declarationSop = readFileSync(new URL('stages.sop', WORLD), 'utf8');
-  const declarations = [['stages.sop', declarationSop]];
-  programs = [...parseWireStages(declarationSop).values()].map((stage) => {
+  const declarationSop = readFileSync(new URL(declarationFile, WORLD), 'utf8');
+  const declarations = [[declarationFile, declarationSop]];
+  const loaded = [...parseWireStages(declarationSop).values()].map((stage) => {
     const bind = interfaces.get(stage.interfaceName);
     if (!bind) throw new Error(`Unsupported stage interface ${stage.interfaceName}`);
     const worlds = stage.entry ? [stage.ruleWorld, ...stage.companionRuleWorlds].map((path) =>
@@ -126,14 +126,15 @@ function loadPrograms() {
     const program = stageProgram(stage, declarations, worlds);
     return { stage, registry: bind(stage, worlds), program };
   });
-  return programs;
+  programs.set(declarationFile, loaded);
+  return loaded;
 }
 
 function executeStage(wires, { stage, registry, program }, { trace, schemaValidator, expectedProgram }) {
   const { name, inputSchema, outputSchema, ruleWorld, companionRuleWorlds } = stage;
   if (expectedProgram && program.fingerprint !== expectedProgram) throw new Error(`Wire program changed for stage ${name}`);
   const schemas = schemaValidator ? new Map([[inputSchema, schemaValidator], [outputSchema, schemaValidator]]) : undefined;
-  const result = executeWireStage(wires, stage, registry, { schemas });
+  const result = executeWireStage(wires, stage, registry, { schemas, captureInterruptions: true });
   const { initial } = result;
   trace?.record(`${name} input (${inputSchema})`, 'wire', formatSop(initial));
   if (trace) {
@@ -157,6 +158,7 @@ function executeStage(wires, { stage, registry, program }, { trace, schemaValida
 export async function admitWireTurn({ text, reader, syntaxSopOverride, session, trace, schemaValidator, factContext }) {
   const circuit = new Circuit();
   circuit.addWire(circuit.makeWire('turn.raw', 'wire.raw', { text: String(text ?? '') }, { text: 'string' }));
+  circuit.addWire(circuit.makeWire('reply1', 'wire.slot'));
   const admissionSop = readFileSync(new URL('admission.sop', WORLD), 'utf8');
   const stage = parseWireStages(admissionSop).get('lexical_admission');
   if (stage.interfaceName !== 'delimited_text' || stage.entry !== 'wire.segment') {
@@ -168,13 +170,15 @@ export async function admitWireTurn({ text, reader, syntaxSopOverride, session, 
   const program = stageProgram(stage, [['admission.sop', admissionSop]], [[stage.ruleWorld, boundarySop]]);
   const lexical = executeStage(circuit.wires, { stage, registry, program }, { trace, schemaValidator });
   const admitted = new Circuit(lexical.wires);
+  if (lexical.status !== 'quiescent') {
+    return { circuit: admitted, nlu: { text, valid: false, sop: '' }, stage: lexical.evidence };
+  }
   const header = attrFirst(admitted.byType('wire.header')[0], 'text', '');
   const nlu = syntaxSopOverride !== null && syntaxSopOverride !== undefined
     ? { engine: 'override', text, sop: syntaxSopOverride, valid: Boolean(syntaxSopOverride), ms: 0 }
     : { ...await reader.parse(header), text };
   for (const wire of parseSop(nlu.sop || '')) admitted.addWire(wire);
   admitted.addWire(admitted.makeWire('turn.input', 'wire.turn'));
-  admitted.addWire(admitted.makeWire('reply1', 'wire.slot'));
   materializePriorArtifact({
     circuit: admitted, ctx: { session: { lastArtifact: session?.lastArtifact } }, wave: 0,
   });
@@ -187,22 +191,46 @@ export async function admitWireTurn({ text, reader, syntaxSopOverride, session, 
   return { circuit: admitted, nlu, stage: lexical.evidence };
 }
 
+function reportInterruption(wires, interruption, stages, { trace, schemaValidator, expectedPrograms }) {
+  const observation = {
+    id: `interruption.${interruption.name}`, type: 'wire.interruption', attrs: {
+      stage: [writeVal(interruption.name)], status: [writeVal(interruption.status)],
+      ...(interruption.pending.length && { pending: interruption.pending.map((id) => writeVal(id, 'string')) }),
+      diagnostics: [writeVal(JSON.stringify(interruption.diagnostics), 'string')],
+    },
+  };
+  trace?.record('Environment observed an interruption', 'wire', formatSop([observation]));
+  let observed = [...wires, observation];
+  for (const program of loadPrograms('environment-stages.sop')) {
+    const result = executeStage(observed, program, {
+      trace, schemaValidator, expectedProgram: expectedPrograms[program.stage.name],
+    });
+    stages.push(result.evidence);
+    observed = result.wires;
+    if (result.status !== 'quiescent') break;
+  }
+  return observed;
+}
+
 export function runWireTurn(circuit, { trace = null, schemaValidator = null, admission = null, fromStage = null, expectedPrograms = {} } = {}) {
   let wires = circuit.wires;
   const stages = admission ? [admission] : [];
   const all = loadPrograms();
   const start = fromStage === null ? 0 : all.findIndex(({ stage }) => stage.name === fromStage);
   if (start < 0) throw new Error(`Unknown wire stage ${fromStage}`);
-  for (const program of all.slice(start)) {
+  let interrupted = admission && admission.status !== 'quiescent' ? admission : null;
+  for (const program of interrupted ? [] : all.slice(start)) {
     const expectedProgram = expectedPrograms[program.stage.name];
     const result = executeStage(wires, program, { trace, schemaValidator, expectedProgram });
     wires = result.wires;
     stages.push(result.evidence);
-    if (result.status !== 'quiescent') break;
+    if (result.status !== 'quiescent') {
+      interrupted = result.evidence;
+      break;
+    }
   }
+  if (interrupted) wires = reportInterruption(wires, interrupted, stages, { trace, schemaValidator, expectedPrograms });
   const result = new Circuit(wires);
-  const executionStatus = stages.at(-1)?.status;
-  const status = executionStatus !== 'quiescent' ? executionStatus
-    : attrFirst(result.get('reply1'), 'result', 'blocked');
+  const status = interrupted?.status ?? attrFirst(result.get('reply1'), 'result', 'blocked');
   return { circuit: result, status, stages, waves: stages.reduce((count, stage) => count + stage.waves.length, 0) };
 }

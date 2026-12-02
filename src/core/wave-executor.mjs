@@ -9,6 +9,14 @@ export class WaveConflict extends Error {
   }
 }
 
+export class ExecutionLimit extends Error {
+  constructor(message, bound) {
+    super(message);
+    this.name = 'ExecutionLimit';
+    this.bound = bound;
+  }
+}
+
 const ordered = (values) => [...values].sort((a, b) => a < b ? -1 : a > b ? 1 : 0);
 
 function inventory(wires) {
@@ -245,7 +253,7 @@ function observeBlockage(state, { name, type, ruleWorld, inputs = [] }, attempt)
   }];
 }
 
-export function executeWaves(input, registry, { maxWaves = 100, maxFirings = 10_000, policy, maxRepairs = 1, scope, signature } = {}) {
+export function executeWaves(input, registry, { maxWaves = 100, maxFirings = 10_000, policy, maxRepairs = 1, scope, signature, captureInterruptions = false } = {}) {
   if ([maxWaves, maxFirings, maxRepairs].some((value) => !Number.isSafeInteger(value) || value < 0)) {
     throw new TypeError('Expected nonnegative integer execution bounds');
   }
@@ -255,35 +263,47 @@ export function executeWaves(input, registry, { maxWaves = 100, maxFirings = 10_
   let attempts = [...active.values()].filter((wire) => policy && wire.type === policy.type
     && wire.id.startsWith(`environment.${policy.name}.`) && wire.id.endsWith('.policy')).length;
   let fired = 0;
-  while (true) {
-    const graph = dependencyGraph(active, registry, done);
-    if (!graph.size) {
-      return { status: 'quiescent', wires: [...active.values()], waves, pending: [],
-        diagnostics: { unresolved: [], cycles: [] } };
+  try {
+    while (true) {
+      const graph = dependencyGraph(active, registry, done);
+      if (!graph.size) {
+        return { status: 'quiescent', wires: [...active.values()], waves, pending: [],
+          diagnostics: { unresolved: [], cycles: [] } };
+      }
+      const frontier = ordered(graph.keys()).filter((id) => {
+        const { predecessors, missing } = graph.get(id);
+        return !predecessors.size && !missing.length;
+      });
+      if (!frontier.length) {
+        const state = blockedState(graph);
+        const canObserve = policy && state.status === 'blocked' && attempts < maxRepairs && waves.length < maxWaves;
+        if (!canObserve) return { ...state, wires: [...active.values()], waves };
+        const observations = observeBlockage(state, policy, ++attempts);
+        const observation = { number: waves.length + 1, observations, firings: [] };
+        applyWave(active, done, observation);
+        waves.push(observation);
+        continue;
+      }
+      if (waves.length >= maxWaves || fired + frontier.length > maxFirings) {
+        return { status: 'limit', wires: [...active.values()], waves, pending: ordered(graph.keys()),
+          diagnostics: { unresolved: [], cycles: [], bound: waves.length >= maxWaves ? 'waves' : 'firings' } };
+      }
+      const wave = { number: waves.length + 1, ...(scope && { scope }),
+        firings: frontier.map((id) => step(active.get(id), active, registry, scope)) };
+      applyWave(active, done, wave, new Set(graph.keys()), signature);
+      fired += wave.firings.length;
+      waves.push(wave);
     }
-    const frontier = ordered(graph.keys()).filter((id) => {
-      const { predecessors, missing } = graph.get(id);
-      return !predecessors.size && !missing.length;
-    });
-    if (!frontier.length) {
-      const state = blockedState(graph);
-      const canObserve = policy && state.status === 'blocked' && attempts < maxRepairs && waves.length < maxWaves;
-      if (!canObserve) return { ...state, wires: [...active.values()], waves };
-      const observations = observeBlockage(state, policy, ++attempts);
-      const observation = { number: waves.length + 1, observations, firings: [] };
-      applyWave(active, done, observation);
-      waves.push(observation);
-      continue;
-    }
-    if (waves.length >= maxWaves || fired + frontier.length > maxFirings) {
-      return { status: 'limit', wires: [...active.values()], waves, pending: ordered(graph.keys()),
-        diagnostics: { unresolved: [], cycles: [] } };
-    }
-    const wave = { number: waves.length + 1, ...(scope && { scope }),
-      firings: frontier.map((id) => step(active.get(id), active, registry, scope)) };
-    applyWave(active, done, wave, new Set(graph.keys()), signature);
-    fired += wave.firings.length;
-    waves.push(wave);
+  } catch (error) {
+    if (!captureInterruptions || !(error instanceof WaveConflict || error instanceof ExecutionLimit)) throw error;
+    const conflict = error instanceof WaveConflict;
+    return {
+      status: conflict ? 'conflict' : 'limit', wires: [...active.values()], waves,
+      pending: ordered([...active.values()].filter(({ id, type }) => registry.has(type) && !done.has(id)).map(({ id }) => id)),
+      diagnostics: { unresolved: [], cycles: [], ...(conflict
+        ? { conflict: { target: error.wire, writers: error.writers } }
+        : { bound: error.bound }) },
+    };
   }
 }
 

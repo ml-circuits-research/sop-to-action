@@ -332,4 +332,4 @@
 @search.result.url core.slot of=search.result key=url kind=string required=true
 @search.result.snippet core.slot of=search.result key=snippet kind=string
 
-@chat.reply.result core.slot of=chat.reply key=result kind=atom enum=answered enum=unsupported enum=ambiguous_request enum=missing_knowledge enum=ambiguous_knowledge
+@chat.reply.result core.slot of=chat.reply key=result kind=atom enum=answered enum=unsupported enum=ambiguous_request enum=missing_knowledge enum=ambiguous_knowledge enum=blocked enum=cycle enum=limit enum=conflict enum=contract

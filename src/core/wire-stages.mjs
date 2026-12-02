@@ -96,7 +96,7 @@ function matches(wire, pattern) {
   });
 }
 
-export function executeWireStage(input, stage, registry, { maxWaves, maxFirings, maxRepairs, schemas = new Map(), entryInputs } = {}) {
+export function executeWireStage(input, stage, registry, { maxWaves, maxFirings, maxRepairs, schemas = new Map(), entryInputs, captureInterruptions } = {}) {
   if ((stage.entry && !registry.has(stage.entry)) || (stage.policy && !registry.has(stage.policy))) {
     throw new Error(`Unregistered semantics for stage ${stage.name}`);
   }
@@ -123,7 +123,7 @@ export function executeWireStage(input, stage, registry, { maxWaves, maxFirings,
   if (inputCheck && !inputCheck.ok) throw new Error(`Invalid input to stage ${stage.name}`);
   const initial = stage.entry && !existing ? [...input, entry] : [...input];
   const outcome = executeWaves(initial, registry, {
-    maxWaves, maxFirings, maxRepairs, scope: stage.name,
+    maxWaves, maxFirings, maxRepairs, captureInterruptions, scope: stage.name,
     signature: { writes: new Set([...stage.outputTypes, ...stage.internalTypes]), consumes: stage.consumeTypes },
     policy: stage.policy && { name: stage.name, type: stage.policy, inputs: stage.policyInputs, ruleWorld: stage.policyWorld || stage.ruleWorld },
   });
@@ -139,6 +139,10 @@ export function executeWireStage(input, stage, registry, { maxWaves, maxFirings,
       const facts = location === 'input' ? selected : outputs;
       if (guard && !facts.some((wire) => matches(wire, guard))) continue;
       if (!outputs.some((wire) => alternatives.some((pattern) => matches(wire, pattern)))) {
+        if (captureInterruptions) return {
+          ...outcome, status: 'contract', stage: stage.name, initial, outputs,
+          diagnostics: { ...outcome.diagnostics, requirement: text },
+        };
         throw new Error(`Missing stage evidence in ${stage.name}: ${text}`);
       }
     }
