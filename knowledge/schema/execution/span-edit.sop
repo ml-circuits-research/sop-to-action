@@ -8,6 +8,7 @@
 @tool.edit_policy.word_joiner core.slot of=tool.edit_policy key=word_joiner kind=string many=true
 @tool.edit_policy.quote_open core.slot of=tool.edit_policy key=quote_open kind=string many=true
 @tool.edit_policy.quote_close core.slot of=tool.edit_policy key=quote_close kind=string many=true
+@tool.edit_policy.protect core.slot of=tool.edit_policy key=protect enum=url enum=email many=true
 @tool.edit_policy.escape core.slot of=tool.edit_policy key=escape kind=string
 
 @tool.edit_rule core.type of=tool.edit_rule closed=true

@@ -1,5 +1,5 @@
 # Each method declares which literal rule families may edit the passage.
-@edit.prose tool.edit_policy boundary=word quotes=opaque case=initial equivalent="’'" max_chars=16000 max_candidates=128
+@edit.prose tool.edit_policy boundary=word quotes=opaque case=initial equivalent="’'" max_chars=16000 max_candidates=128 protect=url protect=email
   word_joiner="'" word_joiner="’" quote_open="\"" quote_close="\"" quote_open="“" quote_close="”"
   quote_open="'" quote_close="'" quote_open="‘" quote_close="’" quote_open="`" quote_close="`"
 @edit.expansion plan.edit_method requirement=expand_contractions family=contraction policy=$edit.prose claim=literal_edit

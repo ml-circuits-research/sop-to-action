@@ -114,3 +114,35 @@ fixture('escape-keeps-inner-delimiters-opaque', {
   status: 'changed', output: escapedQuote.replace('We’re', 'We are'),
   spans: [[escapedQuote.indexOf('We’re'), 'We’re', 'We are', 0]],
 });
+
+const protectedPolicy = policy + ' protect=url protect=email';
+const addressRules = [['FYI', 'for your information'], ['ASAP', 'as soon as possible'], ["I'm", 'I am']];
+const addressSource = "Email FYI+tag@Example.ORG and visit (HTTPS://Example.org/term_(ASAP)), ASAP. I'm available.";
+fixture('protected-addresses-preserve-adjacent-prose', {
+  text: addressSource, config: protectedPolicy, pairs: addressRules, status: 'changed',
+  output: 'Email FYI+tag@Example.ORG and visit (HTTPS://Example.org/term_(ASAP)), as soon as possible. I am available.',
+  spans: [[addressSource.lastIndexOf('ASAP'), 'ASAP', 'as soon as possible', 1],
+    [addressSource.indexOf("I'm"), "I'm", 'I am', 2]],
+});
+const nestedAddress = "“‘https://example.org/ASAP’ and FYI,” she wrote. <www.Example.org/ASAP> FYI.";
+fixture('address-protection-composes-with-nested-quotations', {
+  text: nestedAddress, config: protectedPolicy, pairs: addressRules, status: 'changed',
+  output: '“‘https://example.org/ASAP’ and FYI,” she wrote. <www.Example.org/ASAP> for your information.',
+  spans: [[nestedAddress.lastIndexOf('FYI'), 'FYI', 'for your information', 0]],
+});
+const forgedAddress = 'FYI@example.org, FYI.';
+fixture('forged-apply-span-inside-address-is-rejected', {
+  text: forgedAddress, config: protectedPolicy, pairs: addressRules,
+  proof: { status: 'ready', spans: [[0, 'FYI', 'for your information', 0]] },
+  status: 'invalid', absentText: true,
+});
+fixture('address-protection-is-opt-in', {
+  text: 'FYI@example.org', pairs: addressRules, status: 'changed',
+  output: 'for your information@example.org', spans: [[0, 'FYI', 'for your information', 0]],
+});
+const lowerAddresses = "Send asap@host.example; see https://host.example/?key=asap#anchor. (I'm ready.)";
+fixture('lowercase-address-query-and-fragment-stay-verbatim', {
+  text: lowerAddresses, config: protectedPolicy, pairs: [['asap', 'as soon as possible'], ["I'm", 'I am']],
+  status: 'changed', output: 'Send asap@host.example; see https://host.example/?key=asap#anchor. (I am ready.)',
+  spans: [[lowerAddresses.indexOf("I'm"), "I'm", 'I am', 1]],
+});

@@ -8,6 +8,42 @@ const maxRules = 128;
 const maxPhrase = 512;
 const outputLimit = 100000;
 
+// These recognizers mark address-shaped spans. They never resolve an address.
+const protectedPatterns = new Map([
+  ['email', /(?<![\p{L}\p{N}._%+\-])[a-z0-9_][a-z0-9.!#$%&'*+/=?^_`{|}~\-]{0,63}@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+(?![\p{L}\p{N}-])/giu],
+  ['url', /(?<![\p{L}\p{N}._+\-])(?:[a-z][a-z0-9+.-]{0,31}:\/\/|www\.)[a-z0-9]/giu],
+]);
+const urlStop = /[\s<>\[\]{}"“”‘«»„`]/u;
+const urlTrailing = /[.,!?;:]/u;
+
+function urlEnd(text, start) {
+  let depth = 0;
+  let end = start;
+  for (let index = start; index < text.length; index++) {
+    const char = text[index];
+    if (urlStop.test(char) || ((char === "'" || char === '’') && !/[a-z0-9/%]/iu.test(text[index + 1] ?? ''))) break;
+    if (char === '(') depth++;
+    if (char === ')') {
+      if (depth === 0) break;
+      depth--;
+    }
+    if (!urlTrailing.test(char)) end = index + 1;
+  }
+  return end;
+}
+
+function protectedAddresses(text, classes) {
+  const mask = new Uint8Array(text.length);
+  for (const kind of classes) {
+    const pattern = new RegExp(protectedPatterns.get(kind));
+    for (let match = pattern.exec(text); match; match = pattern.exec(text)) {
+      if (kind === 'url') pattern.lastIndex = urlEnd(text, pattern.lastIndex);
+      mask.fill(1, match.index, pattern.lastIndex);
+    }
+  }
+  return mask;
+}
+
 function oneCharacter(value) {
   return typeof value === 'string' && [...value].length === 1 && !/[\p{L}\p{M}\p{N}\s]/u.test(value);
 }
@@ -21,6 +57,7 @@ function boundedPolicy(wire) {
   const open = attrValues(wire, 'quote_open');
   const close = attrValues(wire, 'quote_close');
   const escape = attrFirst(wire, 'escape');
+  const protectedClasses = new Set(attrValues(wire, 'protect'));
   const casing = attrFirst(wire, 'case', 'exact');
   const pairs = attrValues(wire, 'equivalent');
   const equivalent = new Map();
@@ -41,13 +78,15 @@ function boundedPolicy(wire) {
       || open.length !== close.length || open.length > 16 || new Set(open).size !== open.length
       || ![...open, ...close].every(oneCharacter)
       || (quotes === 'opaque' ? !open.length : open.length > 0 || escape !== undefined)
-      || (escape !== undefined && !oneCharacter(escape))) return null;
+      || (escape !== undefined && !oneCharacter(escape))
+      || [...protectedClasses].some((kind) => !protectedPatterns.has(kind))) return null;
   return { boundary, casing, equivalent, maxChars, maxCandidates, joiners, quotePairs: new Map(open.map((key, index) => [key, close[index]])),
-    closers: new Set(close), escape };
+    closers: new Set(close), escape, protectedClasses };
 }
 
 function tokens(text, policy) {
   const chars = [...text];
+  const addresses = policy.protectedClasses.size ? protectedAddresses(text, policy.protectedClasses) : null;
   const boundaries = new Uint8Array(text.length + 1);
   const protectedUnits = new Uint32Array(text.length + 1);
   let previousWord = false;
@@ -61,10 +100,11 @@ function tokens(text, policy) {
     if (!previousWord || !isWord) boundaries[position] = 1;
     previousWord = isWord;
 
-    let opaque = closing.length > 0;
-    if (!escaped && !innerJoin && char === closing.at(-1)) {
+    const address = addresses?.[position] === 1;
+    let opaque = address || closing.length > 0;
+    if (!address && !escaped && !innerJoin && char === closing.at(-1)) {
       closing.pop();
-    } else if (!escaped && !trailingJoin) {
+    } else if (!address && !escaped && !trailingJoin) {
       if (policy.quotePairs.has(char)) {
         closing.push(policy.quotePairs.get(char));
         opaque = true;
@@ -72,7 +112,7 @@ function tokens(text, policy) {
         return null;
       }
     }
-    escaped = !escaped && char === policy.escape;
+    escaped = !address && !escaped && char === policy.escape;
     for (let index = 0; index < char.length; index++) {
       protectedUnits[position + 1] = protectedUnits[position] + Number(opaque);
       position += 1;

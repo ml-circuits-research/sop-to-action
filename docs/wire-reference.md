@@ -862,7 +862,7 @@ The reader parses the header of an admitted editing envelope and retains the sou
 
 ### `tool.edit_policy`
 
-Controls proof of local replacements on the captured passage. Phrase matches compare exact text by default. Optional equivalence pairs compare alternative characters without changing either the source or its offsets. The scan records the exact original slice even when a variant licensed the match. An initial-case variant capitalizes just the initial character of the phrase and replacement when the rule begins lowercase, contains another lowercase character, and both case conversions preserve UTF-16 width. [Execution schema](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/schema/execution/span-edit.sop) · [Span-edit primitive](https://github.com/ml-circuits-research/sop-to-action/blob/main/src/runtime/span-edit.mjs)
+Controls proof of local replacements on the captured passage. Phrase matches compare exact text by default. Optional equivalence pairs compare alternative characters without changing either the source or its offsets. The scan records the exact original slice even when a variant licensed the match. Address protection covers ordinary ASCII email addresses and URLs with a scheme or a `www.` prefix. Address and quotation protection both exclude intersecting edits, and apply recomputes both. An initial-case variant capitalizes just the initial character of the phrase and replacement when the rule begins lowercase, contains another lowercase character, and both case conversions preserve UTF-16 width. [Execution schema](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/schema/execution/span-edit.sop) · [Span-edit primitive](https://github.com/ml-circuits-research/sop-to-action/blob/main/src/runtime/span-edit.mjs)
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
@@ -875,6 +875,7 @@ Controls proof of local replacements on the captured passage. Phrase matches com
 | `word_joiner` | 0+ | string | Single-character punctuation that continues a word, such as an internal or possessive apostrophe. |
 | `quote_open` | 0+ | string | Single-character opening delimiter in opaque mode. |
 | `quote_close` | 0+ | string | Matching single-character closing delimiter, paired by position with `quote_open`. |
+| `protect` | 0+ | `url`, `email` | Address span classes to preserve verbatim. |
 | `escape` | 0–1 | string | Single character that escapes the next character for quote parsing in opaque mode. |
 
 Opaque mode requires a delimiter pair. It recognizes properly nested pairs and refuses unbalanced delimiters. A configured joiner embedded in a word is excluded from quote recognition, and trailing joiners do not open quotes. Policies can declare up to 16 of each of equivalence pairs, quote pairs, and word joiners.

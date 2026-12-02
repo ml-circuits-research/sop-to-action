@@ -7,7 +7,7 @@ Generated from the production wire program and the deterministic intermediate fi
 | `syntax_to_plan` | `graph_rewrite` | 464/464 | 50 | 123 | 2 | 124 | 1 |
 | `plan_refinement` | `graph_rewrite` | 173/173 | 30 | 30 | 1 | 31 | 0 |
 | `plan_to_tool` | `graph_rewrite` | 49/49 | 14 | 12 | 0 | 12 | 0 |
-| `tool_execution` | `native` | 127/127 | 23 | 0 | 11 | 11 | 0 |
+| `tool_execution` | `native` | 132/132 | 23 | 0 | 11 | 11 | 0 |
 | `result_to_reply` | `graph_rewrite` | 148/148 | 27 | 43 | 1 | 44 | 0 |
 | `realization` | `graph_rewrite` | 103/103 | 21 | 1 | 3 | 4 | 0 |
 
@@ -374,8 +374,8 @@ Default worlds `preferences/defaults/tool-execution.sop`. Default wire types —
 | `extract.select` | `stages/tool-execution/extract.sop` | `select_extract` | `tool.select_extract` | `tool.extract_score`, `tool.extract_selection`, `tool.join_extract` | 7 | 7 | 7 | 0 |
 | `extract.join` | `stages/tool-execution/extract.sop` | `join_extract` | `tool.join_extract` | `tool.extract_result` | 7 | 7 | 7 | 0 |
 | `state.verify` | `stages/tool-execution/state-space.sop` | `execute_state_plan` | `tool.state_execute` | `tool.state_result` | 3 | 3 | 3 | 0 |
-| `edit.scan` | `stages/tool-execution/edit.sop` | `edit_scan` | `tool.edit_scan` | `tool.edit_apply`, `tool.edit_span` | 12 | 12 | 12 | 0 |
-| `edit.apply` | `stages/tool-execution/edit.sop` | `edit_apply` | `tool.edit_apply` | `tool.edit_result` | 15 | 15 | 15 | 0 |
+| `edit.scan` | `stages/tool-execution/edit.sop` | `edit_scan` | `tool.edit_scan` | `tool.edit_apply`, `tool.edit_span` | 16 | 16 | 16 | 0 |
+| `edit.apply` | `stages/tool-execution/edit.sop` | `edit_apply` | `tool.edit_apply` | `tool.edit_result` | 20 | 20 | 20 | 0 |
 
 | Fixture family | Passing cases | Empty output | Absent fields | Negative status | Interrupted | Observed declarations |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -398,7 +398,7 @@ Default worlds `preferences/defaults/tool-execution.sop`. Default wire types —
 | `same-label-other-relation` | 8/8 | 0 | 0 | 0 | 0 | `storage.query` |
 | `sequence-native-observations` | 2/2 | 0 | 1 | 1 | 0 | `sequence.execute` |
 | `sequence-native-projection` | 2/2 | 0 | 1 | 1 | 0 | `sequence.execute` |
-| `span-edit` | 15/15 | 0 | 10 | 10 | 0 | `edit.scan`, `edit.apply` |
+| `span-edit` | 20/20 | 0 | 11 | 11 | 0 | `edit.scan`, `edit.apply` |
 | `state-space` | 3/3 | 0 | 2 | 0 | 0 | `state.verify` |
 | `text-transform-native` | 1/1 | 0 | 0 | 0 | 0 | `text.transform` |
 | `unavailable-index` | 8/8 | 0 | 8 | 8 | 0 | `storage.query` |
