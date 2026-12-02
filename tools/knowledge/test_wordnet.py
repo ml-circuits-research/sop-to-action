@@ -5,10 +5,38 @@ import tempfile
 import unittest
 import zipfile
 
-from wordnet import wordnet
+from wordnet import kind_definitions, wordnet
 
 
 class WordNetTest(unittest.TestCase):
+    def test_kind_definitions_keep_only_eligible_noun_lemmas_and_preserve_senses(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "wordnet31.zip"
+            with zipfile.ZipFile(path, "w") as archive:
+                archive.writestr(
+                    "wordnet31/data.noun",
+                    "00001740 05 n 03 House_Cat 0 house_cat 0 cat 0 002 "
+                    "@ 00002098 n 0000 ~i 00002500 n 0000 | a feline; \"a cat\"\n"
+                    "00001800 06 n 01 cat 1 001 @ 00002098 n 0000 | a mechanical device\n"
+                    "00001900 05 n 01 domestic_cat 0 001 @ 00001740 n 0101 | a lexical pointer only\n"
+                    "00002098 05 n 01 feline 0 000 | an unrooted fixture noun\n"
+                    "00002500 05 n 01 lower_case_name 0 002 "
+                    "@i 00001740 n 0000 @ 00002098 n 0000 | a named instance\n",
+                )
+                archive.writestr("wordnet31/data.verb",
+                                 "00001740 05 v 01 cat 0 001 @ 00002098 v 0000 00 | a verb\n")
+            rows = list(kind_definitions(path))
+            self.assertEqual(rows, list(kind_definitions(path)))
+
+        self.assertEqual(rows, [
+            ("00001740002", "house cat", "kind_definition", 'a feline; "a cat"',
+             "urn:wordnet:3.1:sense:n:00001740:2:house%20cat"),
+            ("00001740003", "cat", "kind_definition", 'a feline; "a cat"',
+             "urn:wordnet:3.1:sense:n:00001740:3:cat"),
+            ("00001800001", "cat", "kind_definition", "a mechanical device",
+             "urn:wordnet:3.1:sense:n:00001800:1:cat"),
+        ])
+
     def test_semantic_and_lexical_pointers(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "wordnet31.zip"

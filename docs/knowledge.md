@@ -1,6 +1,6 @@
 # Local knowledge packs
 
-Olivaw uses the portable SQLite pack by default when installed. The portable pack contains Simple English Wikipedia article leads and a graph of linked entities, lexical senses, commonsense assertions, and ontology axioms. The optional source-oriented pack adds US GeoNames and flat WordNet records for exact-label lookup. Both databases open read-only.
+Olivaw uses the portable SQLite pack by default when installed. The portable pack contains Simple English Wikipedia article leads, a bounded subset of WordNet noun definitions, and a graph of linked entities, lexical senses, commonsense assertions, and ontology axioms. The optional source-oriented pack includes US GeoNames and broader flat WordNet records for exact-label lookup. Both databases open read-only.
 
 ## Install and verify the portable pack
 
@@ -13,6 +13,7 @@ python -m pip install -r tools/knowledge/requirements.txt
 npm run knowledge:browser
 npm run knowledge:stats
 npm run knowledge:lookup -- Saturn description
+npm run knowledge:lookup -- "kinetic energy" kind_definition
 npm run knowledge:graph -- jazz --limit 6
 npm run chat -- --once "What is Saturn?"
 ```
@@ -21,7 +22,7 @@ The first build needs network access for the pinned dependencies and source rele
 
 The statistics command reads the installed stage program. Per-stage `rules` and `bindings` count declarations in distinct rule and binding files. `defaultWires` counts facts from the stage’s preference and context files. `budgetWires` counts the separate execution budgets from the preference file. The global `templates` count includes templates from every distinct default file, even if more than one stage uses that file. `localTypes` counts unique declared type names across the standard local schema files. Database totals count flat records and graph edges as `assertions`, plus indexed label pairs as `totalWires`.
 
-The measured release occupies 862,101,504 bytes (822 MiB) and contains 241,787 article leads, 3,167,813 typed edges across 763 predicates, and 1,731,459 indexed label–term pairs. Compare the installed counts and digests with the [portable release manifest](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/data/browser-manifest.json).
+The measured release occupies 912,826,368 bytes (871 MiB) and contains 241,787 article leads, 103,409 WordNet noun-sense definitions across 78,615 indexed spellings, 3,167,813 typed edges across 763 predicates, and 1,731,459 indexed label–term pairs. Compare the installed counts and digests with the [portable release manifest](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/data/browser-manifest.json).
 
 The label importer retains the source’s preferred-name flag on the validated `kb.label` wire. The portable index has 361,513 preferred English display names keyed by term. This is an index of existing labels, so its entries do not add new assertions to the wire count. A graph comparison joins and compares term identifiers. The renderer uses an indexed preferred name, an unambiguous alias, or the term identifier if the pack supplies neither. Older packs remain readable.
 
@@ -70,7 +71,15 @@ node tools/knowledge/build-browser.mjs
 node tools/knowledge/build.mjs knowledge/data/knowledge.sqlite knowledge/data/simplewiki.sop.gz knowledge/data/geonames_us.sop.gz knowledge/data/wordnet31.sop.gz
 ```
 
-The first command uses the article stream in `knowledge/data/simplewiki.sop.gz` and the graph and label streams in `knowledge/data/browser-inputs/`. The second requires all three fact-pack streams. Generated streams and databases are local build products. The index builders validate the SOP declarations and check SQLite integrity before atomically replacing the installed file. The portable build interns identifiers, indexes outgoing and incoming edges, and enforces a 1 GiB limit on the uncompressed database including indexes. Re-run the lookup and statistics commands after rebuilding to verify the result.
+The first command uses the article stream in `knowledge/data/simplewiki.sop.gz` and the WordNet definition, graph, and label streams in `knowledge/data/browser-inputs/`. If the graph inputs are already present, regenerate just the definition stream from the cached WordNet archive before rebuilding.
+
+```sh
+python3 tools/knowledge/convert.py wordnet31 \
+  .cache/knowledge-inputs/2a9e7da7d0c17ad875e4171a4d28ae17ab6969c7d67f1cf0f59d65c66d0fdd37 \
+  knowledge/data/browser-inputs/wordnet31.kind-definitions.sop.gz --kind-definitions
+```
+
+The source-oriented build requires all three of its fact-pack streams. Generated streams and databases are local build products. The index builders validate the SOP declarations and check SQLite integrity before atomically replacing the installed file. The portable build interns identifiers, indexes outgoing and incoming edges, and enforces a 1 GiB limit on the uncompressed database including indexes. Re-run the lookup and statistics commands after rebuilding to verify the result.
 
 ## Portable sources and attribution
 
@@ -80,11 +89,13 @@ The first command uses the article stream in `knowledge/data/simplewiki.sop.gz` 
 | Wikidata5M | Direct entity-to-entity statements. Selection ranks anchors by incoming edges across the full release, caps outgoing neighbors per property, and retains a connected component under an edge budget. Each retained edge cites its source CSV row. The projection omits qualifiers, statement ranks, and literal values. |
 | Wikidata English terms | Exact-ID join of preferred English names and a bounded selection of aliases from pinned CC0 Parquet files. Label wires carry the term IRI, text, and release key. Labels and statements have different snapshot dates. |
 | ConceptNet | English-to-English assertions. Stable sampling spends less space on high-volume relations and keeps rare relations. Evidence identifies the original row, assertion, dataset, and license. Each assertion represents a claim from its source. |
-| WordNet 3.1 | Lemma-to-sense, sense-to-synset, lexical-domain, and lexical or semantic pointer edges. Release-scoped URNs preserve distinct senses. |
+| WordNet 3.1 | Lemma-to-sense, sense-to-synset, lexical-domain, and lexical or semantic pointer edges, plus a separately indexed `kind_definition` record for each eligible noun sense and lemma. Release-scoped URNs preserve distinct senses. |
 | Schema.org, RDF, RDFS, OWL, SKOS | Published URI-to-URI assertions, including subclass and property relationships. The catalog records the literal and blank-node triples outside this projection. |
 | Human Disease Ontology | Disease classes, names, synonyms, cross-references, and supported OWL structures. The adapter preserves the semantics of restrictions. Wikidata P699 cross-references come from an attributed snapshot. |
 
 Before selection, Wikidata5M supplied 20,624,575 candidate edges and ConceptNet supplied 3,423,004 English assertions. The index retained 1,497,027 and 672,365 respectively. Source attribution and licenses travel with the graph index. Preserve the source notices and applicable attribution and share-alike terms when redistributing a generated pack. [Graph sources](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/sources/graphs.json) · [English label sources](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/sources/label-releases.json) · [Description sources](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/sources/releases.json) · [ConceptNet credits](https://github.com/commonsense/conceptnet5/blob/master/DATA-CREDITS.md) · [Wikidata5M distribution](https://networks.skewed.de/net/wikidata5m) · [WordNet redistribution notice](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/sources/wordnet31.LICENSE)
+
+The `kind_definition` projection retains WordNet noun synsets that have an ordinary noun hypernym and no outgoing instance-of pointer. A synset may still be the class of named instances. Each selected lemma must already be lowercase in the release. The importer replaces underscores with spaces, keeps the source gloss, and cites the same release-specific sense identifier as the graph, including the noun offset and lemma position. The projection is a lexical retrieval filter. Its name carries no guarantee that an entry represents an ontology class or that a query has a unique sense. Distinct glosses for one spelling remain available as separate evidence.
 
 ## Lookup limits and measured coverage
 

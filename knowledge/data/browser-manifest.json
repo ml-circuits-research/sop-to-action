@@ -1,8 +1,9 @@
 {
-  "bytes": 862101504,
+  "bytes": 912826368,
   "maxBytes": 1073741824,
   "records": {
-    "simplewiki": 241787
+    "simplewiki": 241787,
+    "wordnet31": 103409
   },
   "edges": {
     "schemaorg_ontology": 11482,
@@ -16,10 +17,21 @@
     "disease_ontology": 75834
   },
   "edgeTotal": 3167813,
-  "recordsTotal": 241787,
+  "recordsTotal": 345196,
   "indexedLabelPairs": 1731459,
   "termCount": 1573585,
   "distinctPredicates": 763,
+  "additionalLabelStreams": {
+    "wikidata_english": {
+      "rows": 671923,
+      "sop_sha256": "2c4a044e6084c6559f60d27349d8c2e890483d571beff4be53f1b8ca1a39638a"
+    }
+  },
+  "preferredDisplayLabels": 361513,
+  "recordSourceDigest": {
+    "simplewiki": "27f3bb65b1b79f1008f95fad01529399f848bbc8cbaff5e0ee506f8c0b89c1e7",
+    "wordnet31": "897e784cd0ad7733c8310695fd7e0bd167171ad1b3d5ae2dd86fda47fd02f142"
+  },
   "edgeSourceDigest": {
     "schemaorg_ontology": "70583bf6165b732464bc3eb4b528cdedfde2072c362380d54a67fee63da59e32",
     "w3c_rdf": "cf82113672b4d30f788cb9d268420f22e54b75815fef526e5896d94dd55f73d8",
@@ -30,12 +42,5 @@
     "conceptnet57": "793c2e8fe852e3f50c6856ef65848e95413ea383b633d9b0843d688c8a4437f8",
     "wikidata5m": "523e37015143a4903df6cc5159fa668a9aca6d16449ca97784cb7af0d4e1fa8d",
     "disease_ontology": "4fc1a741f83d89b71a351294eda0e3a4d63df4c52183d89a30f44e2e1fbc8a1e"
-  },
-  "additionalLabelStreams": {
-    "wikidata_english": {
-      "rows": 671923,
-      "sop_sha256": "2c4a044e6084c6559f60d27349d8c2e890483d571beff4be53f1b8ca1a39638a"
-    }
-  },
-  "preferredDisplayLabels": 361513
+  }
 }

@@ -3,7 +3,7 @@
 from urllib.parse import quote
 import zipfile
 
-from wordnet import FILES, RELATIONS, synset_records
+from wordnet import FILES, RELATIONS, sense_iri, synset_records
 
 
 PREFIX = "urn:wordnet:3.1"
@@ -17,10 +17,6 @@ def lemma_iri(term):
 
 def _synset_iri(pos, offset):
     return f"{PREFIX}:{pos}:{offset}"
-
-
-def _sense_iri(pos, offset, number, term):
-    return f"{PREFIX}:sense:{pos}:{offset}:{number}:{quote(term, safe='')}"
 
 
 def predicate_iri(name):
@@ -45,7 +41,7 @@ def edges(path):
             domain = lexnames[lexical_file]
             yield f"{key_prefix}00000", synset, predicate_iri("lexical_domain"), f"{PREFIX}:lexname:{domain}", synset
             for number, term in enumerate(terms, 1):
-                sense = _sense_iri(pos, offset, number, term)
+                sense = sense_iri(pos, offset, number, term)
                 yield f"{key_prefix}01{number:03d}", lemma_iri(term), predicate_iri("has_sense"), sense, synset
                 yield f"{key_prefix}02{number:03d}", sense, predicate_iri("in_synset"), synset, synset
             seen = set()
@@ -59,8 +55,8 @@ def edges(path):
                 subject = synset
                 object_iri = _synset_iri(target_pos, target_offset)
                 if source_word:
-                    subject = _sense_iri(pos, offset, source_word, terms[source_word - 1])
-                    object_iri = _sense_iri(target_pos, target_offset, target_word, target_terms[target_word - 1])
+                    subject = sense_iri(pos, offset, source_word, terms[source_word - 1])
+                    object_iri = sense_iri(target_pos, target_offset, target_word, target_terms[target_word - 1])
                 relation = "derived_from_adjective" if symbol == "\\" and pos == "r" else RELATIONS[symbol]
                 triple = subject, predicate_iri(relation), object_iri
                 if triple not in seen:

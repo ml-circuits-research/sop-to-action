@@ -10,7 +10,7 @@ import re
 import tempfile
 import zipfile
 
-from wordnet import wordnet
+from wordnet import kind_definitions, wordnet
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCES = json.loads((ROOT / "knowledge/sources/releases.json").read_text())
@@ -46,13 +46,17 @@ def main():
     parser.add_argument("source", choices=SOURCES)
     parser.add_argument("input", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--kind-definitions", action="store_true",
+                        help="project lower-case noun definitions from WordNet")
     args = parser.parse_args()
+    if args.kind_definitions and args.source != "wordnet31":
+        parser.error("--kind-definitions requires wordnet31")
     with args.input.open("rb") as f:
         digest = hashlib.file_digest(f, "sha256").hexdigest()
     if digest != SOURCES[args.source]["sha256"]:
         raise SystemExit(f"Input does not match the reviewed {args.source} release: {digest}")
     adapters = {"simplewiki": wikipedia, "geonames_us": lambda path: places(path, "US.txt"), "wordnet31": wordnet}
-    rows = adapters[args.source](args.input)
+    rows = (kind_definitions if args.kind_definitions else adapters[args.source])(args.input)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     temp = tempfile.NamedTemporaryFile(dir=args.output.parent, delete=False)
     try:

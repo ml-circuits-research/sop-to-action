@@ -2,6 +2,7 @@
 
 import io
 import re
+from urllib.parse import quote
 import zipfile
 
 
@@ -36,8 +37,9 @@ RELATIONS = {
 }
 
 
-def synset_records(archive):
-    for pos, extension in FILES.items():
+def synset_records(archive, positions=FILES):
+    for pos in positions:
+        extension = FILES[pos]
         with archive.open(f"wordnet31/data.{extension}") as raw:
             for line in io.TextIOWrapper(raw, encoding="ascii"):
                 if line.startswith(" "):
@@ -65,6 +67,24 @@ def synset_records(archive):
 def synsets(archive):
     for key, terms, gloss, pointers, _ in synset_records(archive):
         yield key, terms, gloss, pointers
+
+
+def sense_iri(pos, offset, number, term):
+    return f"urn:wordnet:3.1:sense:{pos}:{offset}:{number}:{quote(term, safe='')}"
+
+
+def kind_definitions(path):
+    """Project lower-case noun lemmas whose synset has an ordinary noun hypernym."""
+    with zipfile.ZipFile(path) as archive:
+        for (pos, offset), terms, gloss, pointers, _ in synset_records(archive, ("n",)):
+            if any(symbol == "@i" for symbol, *_ in pointers):
+                continue
+            if not any(symbol == "@" and target_pos == "n" and endpoints == "0000"
+                       for symbol, _, target_pos, endpoints in pointers):
+                continue
+            for number, term in enumerate(terms, 1):
+                if term.islower():
+                    yield f"{offset}{number:03d}", term, "kind_definition", gloss, sense_iri(pos, offset, number, term)
 
 
 def wordnet(path):

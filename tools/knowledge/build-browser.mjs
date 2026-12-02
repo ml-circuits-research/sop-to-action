@@ -45,15 +45,19 @@ function terms(db) {
   };
 }
 
-export async function buildBrowser({ path, inputs, articles, maxBytes = GIB, sources = Object.keys(catalog) }) {
+export async function buildBrowser({ path, inputs, articles, definitions, maxBytes = GIB, sources = Object.keys(catalog) }) {
   const tmp = path + '.part-' + randomUUID();
   mkdirSync(dirname(path), { recursive: true });
   let db;
   try {
-    const records = await buildPack(tmp, [articles]);
+    const records = await buildPack(tmp, [articles, ...(definitions ? [definitions] : [])]);
     db = new DatabaseSync(tmp);
+    if (definitions) {
+      const { count } = db.prepare("SELECT count(*) AS count FROM records WHERE relation='kind_definition' AND id GLOB 'wordnet31.*'").get();
+      if (!count || count !== records.wordnet31) throw new Error('Expected only projected WordNet kind definitions');
+    }
     const page = db.prepare('PRAGMA page_size').get().page_size;
-    if (!Number.isSafeInteger(maxBytes) || maxBytes < statSync(tmp).size) throw new Error('Article pack exceeds byte budget');
+    if (!Number.isSafeInteger(maxBytes) || maxBytes < statSync(tmp).size) throw new Error('Record pack exceeds byte budget');
     db.exec('PRAGMA max_page_count=' + Math.floor(maxBytes / page));
     db.exec(`PRAGMA journal_mode=OFF; PRAGMA synchronous=OFF; PRAGMA temp_store=FILE; BEGIN;
       CREATE TABLE namespace(id INTEGER PRIMARY KEY,uri TEXT NOT NULL UNIQUE);
@@ -136,5 +140,9 @@ export async function buildBrowser({ path, inputs, articles, maxBytes = GIB, sou
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const data = join(knowledge,'data');
-  console.log(JSON.stringify(await buildBrowser({path:join(data,'browser.sqlite'),inputs:join(data,'browser-inputs'),articles:join(data,'simplewiki.sop.gz')}),null,2));
+  const inputs = join(data, 'browser-inputs');
+  console.log(JSON.stringify(await buildBrowser({
+    path: join(data, 'browser.sqlite'), inputs, articles: join(data, 'simplewiki.sop.gz'),
+    definitions: join(inputs, 'wordnet31.kind-definitions.sop.gz'),
+  }), null, 2));
 }
