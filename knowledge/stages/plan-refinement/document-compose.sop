@@ -20,11 +20,12 @@
   unless="cnl.document_layout format=?format addressed=false different.id=?layout"
   emit="plan.document_step ref.ready=?ready ref.passage=?passage string.content=?body ref.layout=?layout"
 
-@document.addressed graph.rule stage=1
+@document.addressed graph.rule stage=2
   when="plan.document_evidence ready=?ready passage=?passage"
   when="plan.document_ready id=?ready goal=?goal format=?format content=?body audience=?audience"
   when="plan.document_role id=?audience_role goal=?goal role=audience value=?audience matches.value=\"^[^\\\\r\\\\n]*\\\\S[^\\\\r\\\\n]*(?![\\\\s\\\\S])\""
   unless="plan.document_role goal=?goal role=audience different.id=?audience_role"
-  when="cnl.document_layout id=?layout format=?format addressed=true"
-  unless="cnl.document_layout format=?format addressed=true different.id=?layout"
+  when="plan.document_address role=?audience_role mode=?address"
+  when="cnl.document_layout id=?layout format=?format addressed=true address=?address"
+  unless="cnl.document_layout format=?format addressed=true address=?address different.id=?layout"
   emit="plan.document_step ref.ready=?ready ref.passage=?passage string.content=?body string.audience=?audience ref.audience_role=?audience_role ref.layout=?layout"

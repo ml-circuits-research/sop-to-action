@@ -5,10 +5,11 @@
 @document.request.short.to cnl.template scope=document_act_layout status=composed pattern="To: {audience}\n\nI would like to request {object}."
 
 @document.request.email.body cnl.document_act_layout act=request format=email addressed=false template=$document.request.correspondence.body
-@document.request.email.addressed cnl.document_act_layout act=request format=email addressed=true template=$document.request.correspondence.to
+@document.request.email.addressed cnl.document_act_layout act=request format=email addressed=true address=recipient template=$document.request.correspondence.to
 @document.request.letter.body cnl.document_act_layout act=request format=letter addressed=false template=$document.request.correspondence.body
-@document.request.letter.addressed cnl.document_act_layout act=request format=letter addressed=true template=$document.request.correspondence.dear
+@document.request.letter.addressed cnl.document_act_layout act=request format=letter addressed=true address=salutation template=$document.request.correspondence.dear
+@document.request.letter.recipient cnl.document_act_layout act=request format=letter addressed=true address=recipient template=$document.request.correspondence.to
 @document.request.note.body cnl.document_act_layout act=request format=note addressed=false template=$document.request.short.body
-@document.request.note.addressed cnl.document_act_layout act=request format=note addressed=true template=$document.request.short.to
+@document.request.note.addressed cnl.document_act_layout act=request format=note addressed=true address=recipient template=$document.request.short.to
 @document.request.message.body cnl.document_act_layout act=request format=message addressed=false template=$document.request.short.body
-@document.request.message.addressed cnl.document_act_layout act=request format=message addressed=true template=$document.request.short.to
+@document.request.message.addressed cnl.document_act_layout act=request format=message addressed=true address=recipient template=$document.request.short.to

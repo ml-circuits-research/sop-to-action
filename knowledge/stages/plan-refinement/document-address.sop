@@ -1,0 +1,12 @@
+# Syntax does not type names explicitly. A bare title-case token in the
+# recipient position licenses a salutation without changing its spelling.
+@document.salutation graph.rule
+  when="plan.document_goal id=?goal format=letter"
+  when="plan.document_role id=?role goal=?goal role=audience value=?name target=?target"
+  when="syntax.nominal id=?target count.dependent=0 head=?name matches.head=\"^[\\\\p{Lu}\\\\p{Lt}][\\\\p{Ll}\\\\p{M}]+(?![\\\\s\\\\S])\""
+  emit="plan.document_address ref.role=?role mode=salutation"
+
+@document.recipient_header graph.rule stage=1
+  when="plan.document_role id=?role role=audience"
+  unless="plan.document_address role=?role mode=salutation"
+  emit="plan.document_address ref.role=?role mode=recipient"

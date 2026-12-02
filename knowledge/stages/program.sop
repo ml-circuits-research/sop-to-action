@@ -109,6 +109,7 @@
   rule_world=plan-refinement/claims.sop context_world=preferences/defaults/claim-method.sop
   input_type=plan.claim_pair input_type=plan.claim_assertion input_type=plan.claim_method output_type=plan.claim_step
 
+  rule_world=plan-refinement/document-address.sop internal_type=plan.document_address
   rule_world=plan-refinement/document-compose.sop context_world=cnl/document-layouts.sop
   input_type=plan.document_goal input_type=plan.document_role input_type=plan.document_ready input_type=plan.document_hole input_type=turn.passage
   input_type=cnl.document_layout input_type=cnl.template internal_type=plan.document_evidence output_type=plan.document_step

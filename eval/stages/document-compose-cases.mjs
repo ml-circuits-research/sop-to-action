@@ -26,7 +26,7 @@ const literalContext = [
 const literalStep = '@step plan.document_step ready=$ready passage=$passage content=' + quote(body)
   + ' audience="Mira" audience_role=$audience layout=$document.letter.addressed';
 const literalTemplate = '@document.layout.letter cnl.template scope=document_layout status=literal pattern="Dear {audience},\\n\\n{content}"';
-const literalLayout = '@document.letter.addressed cnl.document_layout format=letter addressed=true template=$document.layout.letter';
+const literalLayout = '@document.letter.addressed cnl.document_layout format=letter addressed=true address=salutation template=$document.layout.letter';
 
 const actContext = [
   ...head,
@@ -41,7 +41,7 @@ const actStep = '@step plan.document_act_step ready=$ready object="the agenda" a
   + ' audience_role=$audience layout=$document.request.letter.addressed';
 const actTemplate = '@document.request.correspondence.dear cnl.template scope=document_act_layout status=composed'
   + ' pattern="Dear {audience},\\n\\nI am writing to request {object}."';
-const actLayout = '@document.request.letter.addressed cnl.document_act_layout act=request format=letter addressed=true'
+const actLayout = '@document.request.letter.addressed cnl.document_act_layout act=request format=letter addressed=true address=salutation'
   + ' template=$document.request.correspondence.dear';
 
 export const documentComposeCases = [];
@@ -80,3 +80,23 @@ for (const scenario of [
 }
 example('result_to_reply', 'goal-without-execution', [...head, '@turn turn.input text=' + quote(directive + '.')],
   '@render cnl.render input=$goal input=$document.reply.unavailable');
+
+function descriptiveRecipient(wires, determiner, noun) {
+  const recipient = determiner + ' ' + noun;
+  const offsetDifference = recipient.length - 'Mira'.length;
+  return wires.map((wire) => {
+    if (wire.startsWith('@turn ')) return wire.replace('to Mira', 'to ' + recipient);
+    if (wire.startsWith('@passage ')) {
+      return wire.replaceAll(/(directive_end|marker_start|marker_end|start|end)=(\d+)/gu,
+        (_, key, offset) => key + '=' + (Number(offset) + offsetDifference));
+    }
+    return wire.replace('head="Mira"', `dependent="${determiner}" head="${noun}"`).replaceAll('"Mira"', quote(recipient));
+  });
+}
+
+example('plan_refinement', 'literal-definite-recipient',
+  descriptiveRecipient(literalContext, 'the', 'registrar'),
+  ...descriptiveRecipient([literalStep.replace('letter.addressed', 'letter.recipient')], 'the', 'registrar'));
+example('plan_refinement', 'composed-possessive-recipient',
+  descriptiveRecipient(actContext, 'my', 'manager'),
+  ...descriptiveRecipient([actStep.replace('letter.addressed', 'letter.recipient')], 'my', 'manager'));

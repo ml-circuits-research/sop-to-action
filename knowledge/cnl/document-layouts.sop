@@ -4,14 +4,15 @@
 @document.layout.for cnl.template scope=document_layout status=literal pattern="For: {audience}\n\n{content}"
 
 @document.email.body cnl.document_layout format=email addressed=false template=$document.layout.body
-@document.email.addressed cnl.document_layout format=email addressed=true template=$document.layout.to
+@document.email.addressed cnl.document_layout format=email addressed=true address=recipient template=$document.layout.to
 @document.letter.body cnl.document_layout format=letter addressed=false template=$document.layout.body
-@document.letter.addressed cnl.document_layout format=letter addressed=true template=$document.layout.letter
+@document.letter.addressed cnl.document_layout format=letter addressed=true address=salutation template=$document.layout.letter
+@document.letter.recipient cnl.document_layout format=letter addressed=true address=recipient template=$document.layout.to
 @document.note.body cnl.document_layout format=note addressed=false template=$document.layout.body
-@document.note.addressed cnl.document_layout format=note addressed=true template=$document.layout.to
+@document.note.addressed cnl.document_layout format=note addressed=true address=recipient template=$document.layout.to
 @document.message.body cnl.document_layout format=message addressed=false template=$document.layout.body
-@document.message.addressed cnl.document_layout format=message addressed=true template=$document.layout.to
+@document.message.addressed cnl.document_layout format=message addressed=true address=recipient template=$document.layout.to
 @document.announcement.body cnl.document_layout format=announcement addressed=false template=$document.layout.body
-@document.announcement.addressed cnl.document_layout format=announcement addressed=true template=$document.layout.for
+@document.announcement.addressed cnl.document_layout format=announcement addressed=true address=recipient template=$document.layout.for
 @document.post.body cnl.document_layout format=post addressed=false template=$document.layout.body
-@document.post.addressed cnl.document_layout format=post addressed=true template=$document.layout.for
+@document.post.addressed cnl.document_layout format=post addressed=true address=recipient template=$document.layout.for

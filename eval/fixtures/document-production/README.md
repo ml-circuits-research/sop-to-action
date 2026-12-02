@@ -57,7 +57,9 @@ Each cell gives the document candidate `2e878ee` → quotation extension.
 | Grounded roles | 13/21 → 15/21 | 6/14 → 8/14 | 3/16 → 3/16 | 22/51 → 26/51 | 6/8 → 4/8 |
 | Exact source admission | 0/2 → 2/2 | 0/2 → 2/2 | — | 0/4 → 4/4 | 1/3 → 2/3 |
 | Admitted source bound to the goal and isolated | 0/2 → 2/2 | 0/2 → 2/2 | — | 0/4 → 4/4 | 1/3 → 2/3 |
-| Verified delivery, exact visible body and supplied-body utility | 0/2 → 1/2 | 0/2 → 2/2 | — | 0/4 → 3/4 | 0/3 → 1/3 |
+| Verified supplied-body delivery | 0/2 → 1/2 | 0/2 → 2/2 | — | 0/4 → 3/4 | 0/3 → 1/3 |
+| Exact visible supplied body | 0/2 → 1/2 | 0/2 → 2/2 | — | 0/4 → 3/4 | 0/3 → 1/3 |
+| Visible utility, supplied body | 0/2 → 1/2 | 0/2 → 2/2 | — | 0/4 → 3/4 | 0/3 → 1/3 |
 | Original composition utility | 0/4 → 0/4 | 0/3 → 0/3 | 0/6 → 0/6 | 0/13 → 0/13 | — |
 | Malformed-body opacity | — | — | — | — | 0/2 → 2/2 |
 | Unresolved requests with a typed hole | 2/2 → 2/2 | 1/1 → 1/1 | 0/1 → 0/1 | 3/4 → 3/4 | 3/3 → 1/3 |

@@ -94,3 +94,47 @@ test('a bound request composes a new sentence with exactly the approved object',
   assert.equal(circuit.byType('tool.template_result').length, 1);
   assert.equal(attrFirst(circuit.byType('session.artifact')[0], 'text'), reply);
 });
+
+test('descriptive letter recipients retain their complete phrase in a neutral header', async (t) => {
+  const body = 'The date is 5 May.\r\nKeep {audience} verbatim.';
+  const descriptions = [
+    { determiner: 'the', noun: 'registrar' },
+    { determiner: 'my', noun: 'manager' },
+  ];
+  for (const { determiner, noun } of descriptions) {
+    const recipient = determiner + ' ' + noun;
+    const addressed = letter.replace('head="Zoë"', `dependent="${determiner}" head="${noun}"`);
+    const cases = [
+      {
+        syntax: addressed,
+        text: `Draft a letter to ${recipient} with this body: ${body}`,
+        content: body,
+        status: 'document_literal',
+        stepType: 'plan.document_step',
+        layout: 'document.letter.recipient',
+      },
+      {
+        syntax: [
+          addressed,
+          '@purpose syntax.relation marker="to" from=$directive to=$act',
+          '@act syntax.clause form=nonfinite verb="request" complement=$object',
+          '@object syntax.nominal dependent="a" head="transcript"',
+        ].join('\n'),
+        text: `Draft a letter to ${recipient} to request a transcript.`,
+        content: 'I am writing to request a transcript.',
+        status: 'document_composed',
+        stepType: 'plan.document_act_step',
+        layout: 'document.request.letter.recipient',
+      },
+    ];
+    for (const example of cases) {
+      const session = await sessionFor(t, example.syntax);
+      const { reply, meta, circuit } = await session.turn(example.text);
+      assert.equal(meta.status, example.status);
+      assert.equal(reply, 'To: ' + recipient + '\n\n' + example.content);
+      const [step] = circuit.byType(example.stepType);
+      assert.equal(attrFirst(step, 'audience'), recipient);
+      assert.equal(attrFirst(step, 'layout'), example.layout);
+    }
+  }
+});

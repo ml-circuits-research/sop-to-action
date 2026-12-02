@@ -6,7 +6,7 @@ Generated from the production wire program and the deterministic intermediate fi
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `syntax_to_semantics` | `graph_rewrite` | 37/37 | 2 | 24 | 0 | 24 | 0 |
 | `syntax_to_plan` | `graph_rewrite` | 547/547 | 54 | 193 | 2 | 180 | 15 |
-| `plan_refinement` | `graph_rewrite` | 182/182 | 32 | 37 | 1 | 35 | 3 |
+| `plan_refinement` | `graph_rewrite` | 184/184 | 32 | 39 | 1 | 37 | 3 |
 | `plan_to_tool` | `graph_rewrite` | 56/56 | 16 | 15 | 0 | 15 | 0 |
 | `tool_execution` | `native` | 146/146 | 25 | 0 | 13 | 13 | 0 |
 | `result_to_reply` | `graph_rewrite` | 162/162 | 30 | 50 | 1 | 49 | 2 |
@@ -350,7 +350,7 @@ Chooses methods and retains ordered bindings or selectors. The fixture families 
 | Signature | Declared semantic wire types |
 | --- | --- |
 | Input `goal` | `cnl.document_act_layout`, `cnl.document_layout`, `cnl.template`, `ground.context_needed`, `ground.path_probe`, `ground.path_result`, `ground.path_role`, `plan.actor_binding`, `plan.arithmetic_goal`, `plan.artifact_goal`, `plan.claim_assertion`, `plan.claim_method`, `plan.claim_pair`, `plan.description_subject`, `plan.document_act`, `plan.document_act_ready`, `plan.document_goal`, `plan.document_hole`, `plan.document_ready`, `plan.document_role`, `plan.edit_goal`, `plan.edit_method`, `plan.extract_goal`, `plan.extract_method`, `plan.goal`, `plan.label_alternative`, `plan.method`, `plan.method_preference`, `plan.output_bound`, `plan.sequence_goal`, `plan.text_goal`, `state.action`, `state.problem`, `state.search_policy`, `syntax.nominal`, `tool.edit_policy`, `tool.edit_rule`, `turn.passage` |
-| Internal | `plan.document_evidence`, `plan.method_candidate`, `plan.method_dominance`, `plan.method_survivor`, `plan.selection`, `plan.state_search` |
+| Internal | `plan.document_address`, `plan.document_evidence`, `plan.method_candidate`, `plan.method_dominance`, `plan.method_survivor`, `plan.selection`, `plan.state_search` |
 | Output `plan` | `plan.actor_binding`, `plan.arithmetic_step`, `plan.claim_step`, `plan.document_act_step`, `plan.document_step`, `plan.edit_step`, `plan.extract_step`, `plan.label_choice`, `plan.pair`, `plan.sequence`, `plan.state_plan`, `plan.state_step`, `plan.step`, `plan.text_step` |
 | Consumable | — |
 
@@ -390,11 +390,13 @@ Default worlds `preferences/defaults/plan-refinement.sop`, `preferences/defaults
 | `refine.bounded_description_article` | `stages/plan-refinement/bounded-description.sop` | 5 | `plan.description_subject`, `plan.label_alternative`, `plan.step` | `plan.label_alternative` | `plan.label_choice`, `plan.step` | `different`, `emit`, `equal`, `join`, `ref`, `string`, `unless` | 1 | 1 | 1 | 0 |
 | `edit.select_method` | `stages/plan-refinement/edit.sop` | 0 | `plan.edit_goal`, `plan.edit_method`, `tool.edit_policy`, `tool.edit_rule` | `plan.edit_goal`, `plan.edit_method` | `plan.edit_step` | `all`, `collect`, `different`, `emit`, `equal`, `inside`, `join`, `ref`, `refs`, `unless` | 3 | 3 | 0 | 3 |
 | `claims.select_method` | `stages/plan-refinement/claims.sop` | 0 | `plan.claim_assertion`, `plan.claim_method`, `plan.claim_pair` | `plan.claim_method`, `plan.claim_pair` | `plan.claim_step` | `different`, `emit`, `equal`, `join`, `ref`, `unless` | 1 | 1 | 0 | 1 |
-| `document.literal_evidence` | `stages/plan-refinement/document-compose.sop` | 0 | `plan.document_goal`, `plan.document_ready`, `plan.document_role`, `turn.passage` | `plan.document_goal`, `plan.document_hole`, `plan.document_ready`, `plan.document_role`, `turn.passage` | `plan.document_evidence` | `different`, `emit`, `equal`, `inside`, `join`, `matches`, `ref`, `unless` | 1 | 1 | 1 | 0 |
+| `document.salutation` | `stages/plan-refinement/document-address.sop` | 0 | `plan.document_goal`, `plan.document_role`, `syntax.nominal` | — | `plan.document_address` | `count`, `emit`, `equal`, `join`, `matches`, `ref` | 4 | 4 | 4 | 0 |
+| `document.recipient_header` | `stages/plan-refinement/document-address.sop` | 1 | `plan.document_role` | `plan.document_address` | `plan.document_address` | `emit`, `equal`, `ref`, `unless` | 2 | 2 | 2 | 0 |
+| `document.literal_evidence` | `stages/plan-refinement/document-compose.sop` | 0 | `plan.document_goal`, `plan.document_ready`, `plan.document_role`, `turn.passage` | `plan.document_goal`, `plan.document_hole`, `plan.document_ready`, `plan.document_role`, `turn.passage` | `plan.document_evidence` | `different`, `emit`, `equal`, `inside`, `join`, `matches`, `ref`, `unless` | 2 | 2 | 2 | 0 |
 | `document.body_only` | `stages/plan-refinement/document-compose.sop` | 1 | `cnl.document_layout`, `plan.document_evidence`, `plan.document_ready` | `cnl.document_layout`, `plan.document_role` | `plan.document_step` | `count`, `different`, `emit`, `equal`, `join`, `ref`, `string`, `unless` | 0 | 0 | 0 | 0 |
-| `document.addressed` | `stages/plan-refinement/document-compose.sop` | 1 | `cnl.document_layout`, `plan.document_evidence`, `plan.document_ready`, `plan.document_role` | `cnl.document_layout`, `plan.document_role` | `plan.document_step` | `different`, `emit`, `equal`, `join`, `matches`, `ref`, `string`, `unless` | 1 | 1 | 0 | 1 |
+| `document.addressed` | `stages/plan-refinement/document-compose.sop` | 2 | `cnl.document_layout`, `plan.document_address`, `plan.document_evidence`, `plan.document_ready`, `plan.document_role` | `cnl.document_layout`, `plan.document_role` | `plan.document_step` | `different`, `emit`, `equal`, `join`, `matches`, `ref`, `string`, `unless` | 2 | 2 | 0 | 2 |
 | `document.act_body_only` | `stages/plan-refinement/document-act.sop` | 0 | `cnl.document_act_layout`, `plan.document_act`, `plan.document_act_ready`, `plan.document_goal` | `cnl.document_act_layout`, `plan.document_act`, `plan.document_act_ready`, `plan.document_goal`, `plan.document_hole`, `plan.document_ready`, `plan.document_role` | `plan.document_act_step` | `count`, `different`, `emit`, `equal`, `inside`, `join`, `matches`, `ref`, `string`, `unless` | 0 | 0 | 0 | 0 |
-| `document.act_addressed` | `stages/plan-refinement/document-act.sop` | 0 | `cnl.document_act_layout`, `plan.document_act`, `plan.document_act_ready`, `plan.document_goal`, `plan.document_role` | `cnl.document_act_layout`, `plan.document_act`, `plan.document_act_ready`, `plan.document_goal`, `plan.document_hole`, `plan.document_ready`, `plan.document_role` | `plan.document_act_step` | `different`, `emit`, `equal`, `inside`, `join`, `matches`, `ref`, `string`, `unless` | 1 | 1 | 0 | 1 |
+| `document.act_addressed` | `stages/plan-refinement/document-act.sop` | 2 | `cnl.document_act_layout`, `plan.document_act`, `plan.document_act_ready`, `plan.document_address`, `plan.document_goal`, `plan.document_role` | `cnl.document_act_layout`, `plan.document_act`, `plan.document_act_ready`, `plan.document_goal`, `plan.document_hole`, `plan.document_ready`, `plan.document_role` | `plan.document_act_step` | `different`, `emit`, `equal`, `inside`, `join`, `matches`, `ref`, `string`, `unless` | 2 | 2 | 0 | 2 |
 
 | Binding | Source within knowledge | Native primitive | Activation type | Observed writes | Cases | Firings | Direct | Default |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -408,7 +410,7 @@ Default worlds `preferences/defaults/plan-refinement.sop`, `preferences/defaults
 | `claim-pipeline` | 5/5 | 4 | 0 | 0 | 0 | `claims.select_method` |
 | `criterion-pair` | 2/2 | 0 | 0 | 0 | 0 | `refine.graph_lookup`, `refine.survives`, `refine.select`, `refine.graph_pair` |
 | `criterion-without-graph-method` | 1/1 | 1 | 0 | 0 | 0 | — |
-| `document-compose` | 4/4 | 2 | 0 | 0 | 0 | `document.literal_evidence`, `document.addressed`, `document.act_addressed` |
+| `document-compose` | 6/6 | 2 | 0 | 0 | 0 | `document.salutation`, `document.recipient_header`, `document.literal_evidence`, `document.addressed`, `document.act_addressed` |
 | `duplicate-meaning-distinct-goals` | 8/8 | 8 | 0 | 0 | 0 | `refine.lookup`, `refine.survives` |
 | `empty-goal-set` | 1/1 | 1 | 0 | 0 | 0 | — |
 | `extract-method-selection` | 4/4 | 1 | 0 | 0 | 0 | `refine.dominates`, `refine.survives`, `refine.select`, `extract.scoped_method`, `extract.default_method`, `extract.explicit_budget`, `extract.default_budget` |

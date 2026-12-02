@@ -697,6 +697,7 @@ A document layout licensed to realize a specific act in a particular format.
 | Attribute | Cardinality | Type or values |
 | --- | --- | --- |
 | `format` | 1 | email, letter, note, message, announcement, post |
+| `address` | 0–1 | recipient, salutation |
 | `addressed` | 1 | boolean |
 | `template` | 1 | cnl.template |
 | `act` | 1 | request |
@@ -767,6 +768,15 @@ A draft with an explicitly supplied body and resolved supported constraints.
 | `content` | 1 | string |
 | `content_role` | 1 | plan.document_role |
 
+### `plan.document_address`
+
+Classifies a verified audience phrase before selecting an addressed layout. A descriptive phrase can be retained unchanged in a recipient header.
+
+| Attribute | Cardinality | Type |
+| --- | --- | --- |
+| `role` | 1 | plan.document_role |
+| `mode` | 1 | recipient, salutation |
+
 ### `plan.document_step`
 
 A selected layout, its supported input values and their provenance.
@@ -796,6 +806,7 @@ Associates a document format and recipient requirement with a CNL template.
 | Attribute | Cardinality | Type or values |
 | --- | --- | --- |
 | `format` | 1 | email, letter, note, message, announcement, post |
+| `address` | 0–1 | recipient, salutation |
 | `addressed` | 1 | boolean |
 | `template` | 1 | cnl.template |
 
