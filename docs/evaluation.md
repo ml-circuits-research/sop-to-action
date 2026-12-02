@@ -337,7 +337,7 @@ The first candidate delivered zero on the original panel. After that panel expos
 
 ## Supplied-passage wording edits
 
-The authored checker separates exact contraction expansion, a source-preserving change, and satisfaction of independent register and content criteria. The candidate delivered 5 of 9 exact expansions. On six register requests it made three verified partial edits. One of the six also met the independent criteria. None of the three concision requests succeeded. There were zero false edit activations on 13 controls. These denominators refer to distinct scoring questions.
+The authored checker separates exact contraction expansion, a source-preserving change, and satisfaction of independent register and content criteria. The candidate delivered 5 of 9 exact expansions. On six register requests it made three verified partial edits. One of the six also met the independent criteria. None of the three concision requests succeeded in that release. The later protected-span method delivered a verified change on one. [Subsequent stage and chat measurements](supplied-text.md) There were zero false edit activations on 13 controls. These denominators refer to distinct scoring questions.
 
 The topic-independent natural sample contains 23 WildChat conversations from outside the two reserved seeds. All 23 selected requests remained unsupported in both versions. Fourteen first failed to bind a passage and the other nine failed to form an editing goal. The four broader replay panels retained the same replies on all 1,021 turns. The current improvement applies to bounded requests in the authored panel. [Fixtures, oracle and reproduction](https://github.com/ml-circuits-research/sop-to-action/tree/main/eval/fixtures/register-edit)
 

@@ -4,6 +4,8 @@ title: Semantic evidence and planning
 
 # Semantic evidence and planning
 
+For an instruction followed by its source, `sem.supplied_directive` carries the turn, passage, declared envelope, owning clause, grammatical form, verb and aligned verb occurrence. The modal form additionally binds the listener, its lexical occurrence and the modal auxiliary's occurrence. The semantic producer checks these fields together. Only the directive enters the reader. The planner separately checks the requested edit or summary, its target and constraints. [Schema, counterexamples and live chat trace](supplied-text.md)
+
 `syntax_to_semantics` adds evidence to the current turn. `syntax_to_plan` can read that evidence alongside the original syntax. A `sem.nominal_phrase` establishes which words and edges form a nominal constituent. A `sem.reference_candidate` records a possible antecedent. A `sem.reference` or `sem.artifact_reference` records a binding under its own grammar. The planner still has to establish the requested operation, its arguments, and its scope. A task whose rules require only syntax can proceed with an empty semantic output.
 
 The SOP schemas define fields, cardinality, and reference targets. The stage declaration specifies which wire types each interpreter can read, write internally, and publish. Graph rules specify the conditions under which one type of evidence can support another. A type-valid candidate can remain uncommitted, for example when several earlier participants could be the antecedent. [Stage declarations](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/program.sop) · [Wire reference](wire-reference.md) · [Layer coverage](layer-coverage.md#syntax_to_semantics)
