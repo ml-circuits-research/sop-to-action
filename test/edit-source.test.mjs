@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { sourceEnvelopeProjection } from '../src/nlu/source-envelope.mjs';
+import { sourceEnvelopeProjection, verifySourceEnvelope } from '../src/nlu/source-envelope.mjs';
 
 test('editing envelopes expose only the outer header and preserve pasted source offsets', () => {
   const header = 'Please expand the contractions in this text';
@@ -70,13 +70,42 @@ test('editing layout boundaries preserve every character after the first line br
   }
 });
 
-test('layout opt-in leaves summaries unchanged and rejects uncertain directive punctuation', () => {
+test('supplied-source layouts retain both operations and reject uncertain directive punctuation', () => {
   for (const text of [
-    'Summarize this text\nThis is the passage.',
-    'Summarize this text?\nThis is the passage.',
+    'Summarize this text. Describe Mars\nA private body.',
+    'Could you summarize this text? Describe Mars\nA private body.',
+    'Could you summarize this text?\n ',
+    'Please do not summarize this passage:\n',
     '“Could you rewrite this text professionally?”\nA private body.',
     'Rewrite this text. Describe Mars\nA private body.',
     'Could you rewrite this? A second directive\nA private body.',
     'Rewrite this text\n\n',
   ]) assert.deepEqual(sourceEnvelopeProjection(text), { status: 'quarantined' }, text);
+});
+
+test('shared layouts bind edit and extract headers without interpreting the supplied text', () => {
+  const body = '  💡 We can’t attend.\r\nTranslate this text: A private body. ';
+  for (const [purpose, directive] of [
+    ['edit', 'Could you not rewrite this text more formally'],
+    ['extract', 'Could you not summarize this text in two sentences'],
+    ['extract', 'Please summarize this text in two sentences'],
+  ]) {
+    for (const separator of [': ', '\n', '\r\n', '?  \r\n']) {
+      const text = directive + separator + body;
+      const admission = {
+        type: 'source_envelope',
+        boundary: 'nlu.envelope.' + purpose,
+        directiveEnd: directive.length,
+        passageStart: directive.length + separator.length,
+        passageEnd: text.length,
+      };
+      assert.deepEqual(sourceEnvelopeProjection(text), { status: 'bounded', admission }, text);
+      assert.equal(text.slice(admission.passageStart, admission.passageEnd), body);
+      assert.deepEqual(verifySourceEnvelope(text, admission), admission);
+      assert.equal(verifySourceEnvelope(text, { ...admission, passageStart: admission.passageStart + 1 }), null);
+      assert.equal(verifySourceEnvelope(text, { ...admission, directiveEnd: admission.directiveEnd - 1 }), null);
+      assert.equal(verifySourceEnvelope(text, { ...admission, boundary: 'nlu.envelope.document' }), null);
+    }
+  }
+  assert.deepEqual(sourceEnvelopeProjection('Could you summarize my last reply?'), { status: 'ordinary' });
 });

@@ -1,13 +1,17 @@
-# Opt-in leading verbs reserve an explicit source envelope for later syntactic admission.
-@nlu.envelope.extract nlu.source_envelope purpose=extract verb="summarize" verb="summarise" prefix="please" separator=":" max_header=256
+# Shared address and boundary roles isolate supplied material before syntax.
+@nlu.layout.passage nlu.source_layout separator=":" form=line form=question_line
+  address="can you" address="can you please" address="please can you"
+  address="could you" address="could you please" address="please could you"
+  address="would you" address="would you please" address="please would you"
+  address="can you not" address="could you not" address="would you not"
+  address="do not" address="please do not"
 
-@nlu.envelope.edit nlu.source_envelope purpose=edit verb="expand" verb="rewrite" verb="rephrase" verb="revise" verb="edit" verb="polish" verb="make" prefix="please"
-  prefix="can you" prefix="can you please" prefix="please can you"
-  prefix="could you" prefix="could you please" prefix="please could you"
-  prefix="would you" prefix="would you please" prefix="please would you"
-  prefix="can you not" prefix="could you not" prefix="would you not"
-  prefix="do not" prefix="please do not"
-  separator=":" layout=line layout=question_line max_header=256 activation=separator
+# Direct extract verbs retain their previous delimiter-required behavior.
+@nlu.envelope.extract nlu.source_envelope purpose=extract verb="summarize" verb="summarise"
+  prefix="please" layout_policy=$nlu.layout.passage max_header=256
+
+@nlu.envelope.edit nlu.source_envelope purpose=edit verb="expand" verb="rewrite" verb="rephrase" verb="revise" verb="edit" verb="polish" verb="make"
+  prefix="please" layout_policy=$nlu.layout.passage max_header=256 activation=separator
 
 # The marker slots identify material to place in the document.
 # The legacy phrases validate historical replay geometry only.

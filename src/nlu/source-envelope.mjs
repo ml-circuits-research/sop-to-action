@@ -55,14 +55,23 @@ function loadBoundaries() {
     }
     return [wire.id, { tokens, optional: attrFirst(wire, 'optional') === 'true' }];
   }));
-  const rules = wires.filter(({ type }) => type !== 'nlu.marker_slot').map((wire) => {
-    if (wire.type !== 'nlu.source_envelope') throw new Error('Invalid source envelope type: ' + wire.type);
+  const layoutsById = new Map(wires.filter(({ type }) => type === 'nlu.source_layout').map(wire => [wire.id, wire]));
+  const rules = wires.filter(({ type }) => type === 'nlu.source_envelope').map((wire) => {
+    const layoutId = attrFirst(wire, 'layout_policy');
+    const layoutPolicy = layoutsById.get(layoutId);
+    const inlineSeparator = attrFirst(wire, 'separator');
+    const inlineLayouts = attrValues(wire, 'layout');
+    if (layoutId && (!layoutPolicy || inlineSeparator || inlineLayouts.length)) {
+      throw new Error('Conflicting source envelope layout: ' + wire.id);
+    }
     const verbs = attrValues(wire, 'verb');
     const prefixes = attrValues(wire, 'prefix');
-    const separator = attrFirst(wire, 'separator');
+    const separator = layoutPolicy ? attrFirst(layoutPolicy, 'separator') : inlineSeparator;
+    const layouts = layoutPolicy ? attrValues(layoutPolicy, 'form') : inlineLayouts;
+    const addresses = layoutPolicy ? attrValues(layoutPolicy, 'address') : [];
     const legacyMarkers = attrValues(wire, 'legacy_marker');
     if (!verbs.length || !verbs.every((word) => lexicalWord.test(word) && word === word.toLowerCase())
-      || ![...prefixes, ...legacyMarkers].every((phrase) => prefixPhrase.test(phrase) && phrase === phrase.toLowerCase())
+      || ![...prefixes, ...addresses, ...legacyMarkers].every((phrase) => prefixPhrase.test(phrase) && phrase === phrase.toLowerCase())
       || !separator || /[\p{L}\p{N}\s]/u.test(separator)) {
       throw new Error('Invalid source envelope boundary: ' + wire.id);
     }
@@ -71,9 +80,11 @@ function loadBoundaries() {
       : null;
     return { id: wire.id, marker: loadMarker(wire, slotsById), quotes: loadQuotes(wire), legacyMarker,
       verbs: new Set(verbs), prefixes: prefixes.map((phrase) => phrase.split(' ')),
-      separator, layouts: new Set(attrValues(wire, 'layout')), activation: attrFirst(wire, 'activation'), maxHeader: Number(attrFirst(wire, 'max_header')) };
+      addresses: addresses.map(phrase => phrase.split(' ')), separator, layouts: new Set(layouts),
+      activation: attrFirst(wire, 'activation'), maxHeader: Number(attrFirst(wire, 'max_header')) };
   });
-  return { rules, prefixLimit: Math.max(0, ...rules.flatMap(({ prefixes }) => prefixes.map((prefix) => prefix.length))) };
+  return { rules, prefixLimit: Math.max(0, ...rules.flatMap(({ prefixes, addresses }) =>
+    [...prefixes, ...addresses].map(prefix => prefix.length))) };
 }
 
 function projectBoundary(text, { separator, layouts, quotes }) {
@@ -160,11 +171,12 @@ function projectEnvelope(value, recorded) {
     words.push(word[1].toLowerCase());
   }
   const matching = rules.flatMap((rule) => {
-    const { verbs, prefixes, activation } = rule;
-    if (!verbs.has(words[0]) && !prefixes.some((prefix) => verbs.has(words[prefix.length])
-      && prefix.every((word, index) => word === words[index]))) return [];
+    const { verbs, prefixes, addresses, activation } = rule;
+    const matchesPrefix = prefix => verbs.has(words[prefix.length]) && prefix.every((word, index) => word === words[index]);
+    const direct = verbs.has(words[0]) || prefixes.some(matchesPrefix);
+    if (!direct && !addresses.some(matchesPrefix)) return [];
     const boundary = projectBoundary(text, rule);
-    if (activation === 'separator' && !boundary) return [];
+    if ((!direct || activation === 'separator') && !boundary) return [];
     const marker = boundary && rule.marker?.exec(text.slice(0, boundary.directiveEnd));
     if (rule.marker && !marker) return [];
     return [{ rule, boundary, marker }];
