@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
-import { attrFirst } from '../../../src/core/sop.mjs';
+import { attrFirst, attrValues } from '../../../src/core/sop.mjs';
 import { digest } from '../../external/sample.mjs';
 import { loadSyntaxSnapshot, recordingSyntaxReader, replaySyntaxReader } from '../../external/syntax-snapshot.mjs';
 import { fixtureStore, inspectSemantic, validateFacts } from './factual-evidence.mjs';
@@ -48,8 +48,7 @@ function passageAttachment(row, turn) {
   return matches ? 'same_turn_source_verified' : 'different_source';
 }
 
-function producedArtifact(row, turns) {
-  const [artifact] = row.artifacts ?? [];
+function producedArtifact(row, turns, artifact = row.artifacts?.[0]) {
   if (!artifact) return null;
   const turn = turns[artifact.turn];
   if (!turn) return false;
@@ -61,10 +60,76 @@ function producedArtifact(row, turns) {
     && plan?.type === 'plan.state_plan' && goal?.type === 'plan.artifact_goal' && attrFirst(goal, 'artifact') === artifact.kind;
 }
 
-function inspectBaseline(row, turns) {
+function attestsSpan(circuit, text, span, fields) {
+  const input = circuit.get('turn.input');
+  if (attrFirst(input, 'text') !== text) return false;
+  const attested = fields.flatMap(([owner, field]) => attrValues(owner, field).map((value, index) => {
+    const matches = circuit.byType('turn.lexical_span').filter(wire =>
+      attrFirst(wire, 'turn') === input.id && attrFirst(wire, 'source') === owner.id
+      && attrFirst(wire, 'field') === field && attrFirst(wire, 'occurrence') === String(index + 1)
+      && attrFirst(wire, 'text') === value);
+    return matches.length === 1 ? matches[0] : undefined;
+  }));
+  if (!attested.length || attested.includes(undefined) || text.slice(span.start, span.end) !== span.text) return false;
+  let end = span.start;
+  for (const [index, wire] of attested.entries()) {
+    const start = Number(attrFirst(wire, 'start'));
+    const next = Number(attrFirst(wire, 'end'));
+    if (start < end || next <= start || (index === 0 && start !== span.start)
+      || /\S/u.test(text.slice(end, start)) || text.slice(start, next) !== attrFirst(wire, 'text')) return false;
+    end = next;
+  }
+  return end === span.end;
+}
+
+function artifactLink(row, turns) {
+  const [gold] = row.targets ?? [];
+  if (row.expected !== 'bound' || gold?.kind !== 'artifact') return null;
+  const expected = row.artifacts.find(({ id }) => id === gold.artifact);
+  const prior = turns[expected.turn];
+  const current = turns[row.referring.turn];
+  if (!prior || !current || !producedArtifact(row, turns, expected)) return false;
+  const source = delivered(prior);
+  const reply = prior.circuit.byType('chat.reply')[0];
+  if (attrFirst(reply, 'text') !== prior.reply || attrFirst(reply, 'result') !== 'state_found' || !prior.reply) return false;
+  const goal = linked(prior.circuit, linked(prior.circuit, source, 'plan'), 'goal');
+  const clause = linked(prior.circuit, goal, 'source');
+  const object = linked(prior.circuit, goal, 'object');
+  const topic = linked(prior.circuit, goal, 'topic_source');
+  const relation = prior.circuit.byType('syntax.relation').find(wire =>
+    attrFirst(wire, 'from') === object?.id && attrFirst(wire, 'to') === topic?.id);
+  if (clause?.type !== 'syntax.clause' || object?.type !== 'syntax.nominal' || topic?.type !== 'syntax.nominal'
+    || !attrValues(clause, 'complement').includes(object.id) || !relation
+    || !attestsSpan(prior.circuit, row.turns[expected.turn], expected.anchor,
+      [[object, 'dependent'], [object, 'head'], [relation, 'marker'], [topic, 'dependent'], [topic, 'head']])) return false;
+
+  const { circuit } = current;
+  const references = circuit.byType('sem.artifact_reference');
+  if (references.length !== 1) return false;
+  const [reference] = references;
+  const target = linked(circuit, reference, 'target');
+  const candidate = linked(circuit, reference, 'candidate');
+  const artifact = linked(circuit, reference, 'artifact');
+  const request = linked(circuit, target, 'request');
+  const nominal = linked(circuit, request, 'object');
+  const governor = linked(circuit, request, 'source');
+  const span = linked(circuit, target, 'span');
+  return artifact?.type === 'session.artifact' && attrFirst(artifact, 'kind') === expected.kind
+    && attrFirst(artifact, 'turn') === String(expected.turn + 1)
+    && attrFirst(artifact, 'reply_id') === reply.id && attrFirst(artifact, 'evidence_id') === source.id
+    && attrFirst(artifact, 'text') === prior.reply
+    && candidate?.type === 'sem.artifact_candidate' && target?.type === 'sem.artifact_target'
+    && attrFirst(candidate, 'target') === target.id && attrFirst(candidate, 'artifact') === artifact.id
+    && request?.type === 'sem.artifact_request' && nominal?.type === 'syntax.nominal'
+    && governor?.type === 'syntax.clause' && attrValues(governor, 'complement').includes(nominal.id)
+    && span?.type === 'turn.lexical_span' && attrFirst(span, 'source') === nominal.id
+    && attrFirst(span, 'turn') === 'turn.input' && attrFirst(span, 'field') === 'head'
+    && attrFirst(span, 'occurrence') === '1' && attrFirst(span, 'text') === attrFirst(nominal, 'head')
+    && attestsSpan(circuit, row.turns[row.referring.turn], row.referring, [[nominal, 'dependent'], [nominal, 'head']]);
+}
+
+function inspectObservations(row, turns) {
   const response = turns[row.referring.turn];
-  // These production traces can attest selected input spans or a delivered
-  // artifact, but neither exposes a referring-span-to-antecedent decision.
   return {
     expected: row.expected,
     localCandidates: response?.circuit.byType('sem.reference_candidate')
@@ -72,6 +137,7 @@ function inspectBaseline(row, turns) {
     status: response?.meta.status ?? 'runtime_error', nlu: response?.meta.nluStatus ?? 'unreported',
     passageAttachment: response ? passageAttachment(row, response) : null,
     priorArtifactDelivered: producedArtifact(row, turns),
+    artifactLinkVerified: artifactLink(row, turns),
   };
 }
 
@@ -94,7 +160,7 @@ if (values.record) {
       const session = app.createSession();
       const turns = [];
       for (const text of row.turns) turns.push(await session.turn(text));
-      results.push({ id: row.id, ...inspectBaseline(row, turns), ...inspectSemantic(row, turns, facts, lookup.get(row.lookup)) });
+      results.push({ id: row.id, ...inspectObservations(row, turns), ...inspectSemantic(row, turns, facts, lookup.get(row.lookup)) });
     }
     reader.finish();
   } finally {
@@ -118,6 +184,8 @@ if (values.record) {
       localCandidates: results.reduce((total, row) => total + row.localCandidates, 0),
       sourceAttachmentsVerified: results.filter(row => row.passageAttachment === 'same_turn_source_verified').length,
       priorArtifactsDelivered: results.filter(row => row.priorArtifactDelivered).length,
+      artifactLinksVerified: results.filter(row => row.artifactLinkVerified === true).length,
+      artifactLinksScored: results.filter(row => row.artifactLinkVerified !== null).length,
     },
     results,
   }, null, 2));

@@ -33,7 +33,7 @@ A separate 13-dialogue panel supplies controlled description records and capital
 
 One positive had an eligible candidate without a proven role. Another bound the referent, but the imperative property request reached no selected lookup. The factual candidate reported five `bound`, one `candidate_only`, six `no_candidate`, and one `unassessed` state. Empty abstention fell from 13 to one. Neither `no_candidate` nor `unassessed` establishes that a reference is semantically unknown or nonreferential.
 
-On the original 18-dialogue panel, the candidate observed seven exact referring mentions and verified zero reference bindings. The two source attachments and two delivered prior story artifacts remained observable. The panels measure authored cases only.
+On the original 18-dialogue panel, the factual-focus auditor observed seven exact referring mentions and verified zero bindings. The two source attachments and two delivered prior story artifacts remained observable. A separate artifact-link check scored the two prior-story targets. It verified 0/2 on `a970065` and `07cad07`, and 1/2 with artifact revision enabled. “Please shorten that story” selected the delivered traveler story, with the determiner and head attested at the full referring interval. The title request remained unsupported. The check follows the selected artifact to the earlier public reply, evidence, and producing request. The panels measure authored cases only.
 
 ```sh
 node eval/fixtures/discourse-reference/validate.mjs
@@ -45,6 +45,7 @@ mkdir -p .cache
 baseline=$(mktemp -d .cache/discourse-reference.XXXXXX)
 mkdir "$baseline/sop-to-action"
 git archive a970065 | tar -x -C "$baseline/sop-to-action"
+ln -s "$(realpath ../soplang-nlu)" "$baseline/soplang-nlu"
 node eval/fixtures/discourse-reference/run.mjs --runtime "$baseline/sop-to-action"
 node eval/fixtures/discourse-reference/run.mjs --factual --runtime "$baseline/sop-to-action"
 ```
