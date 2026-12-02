@@ -1,6 +1,28 @@
-# Read only the artifact selected by the semantic stage.
-@revision.verify_request graph.rule
-  when="sem.artifact_reference id=?reference target=?target artifact=?artifact"
+# Establish whether the selector actually licenses this occurrence.
+@revision.pronominal_target graph.rule
+  when="sem.artifact_target id=?target request=?request span=?span selector=?mention match=any count.kind=0"
+  when="sem.artifact_request id=?request object=?object turn=?turn"
+  when="turn.lexical_span id=?span source=?object turn=?turn field=head occurrence=1 text=?token"
+  when="sem.mention id=?mention nominal=?object span=?span token=?token inside.role=\"referent deictic\""
+  emit="plan.artifact_target_proof ref.target=?target"
+
+@revision.named_target graph.rule
+  when="sem.artifact_target id=?target request=?request span=?span selector=?name kind=?kind match=?mode"
+  when="sem.artifact_request id=?request object=?object turn=?turn"
+  when="turn.lexical_span id=?span source=?object turn=?turn field=head occurrence=1 fold.text=?kind"
+  when="sem.artifact_name id=?name name=?kind match=?mode"
+  unless="sem.artifact_name name=?kind different.match=?mode"
+  emit="plan.artifact_target_proof ref.target=?target"
+
+# Check consistency across the evidence chain before authorizing a revision.
+@revision.verify_request graph.rule stage=1
+  when="plan.artifact_target_proof target=?target"
+  when="sem.artifact_reference id=?reference target=?target candidate=?candidate artifact=?artifact"
+  when="sem.artifact_candidate id=?candidate target=?target artifact=?artifact"
+  unless="sem.artifact_candidate target=?target different.id=?candidate"
+  when="turn.context number=?current"
+  when="session.artifact id=?artifact next.turn=?current kind=?kind matches.text=\"\\\\S\" matches.reply_id=\"\\\\S\" matches.evidence_id=\"\\\\S\""
+  unless="sem.artifact_target id=?target match=exact different.kind=?kind"
   when="sem.artifact_target id=?target request=?request"
   when="sem.artifact_request id=?request source=?source object=?object form=?form operation=?operation"
   when="sem.artifact_revision_form id=?form operation=?operation verb=?verb count.modifier=?modifier_count all.modifier=?modifiers"
@@ -8,7 +30,7 @@
   unless="syntax.clause id=?source outside.fold.modifier=?modifiers"
   emit="plan.artifact_revision_binding ref.reference=?reference ref.target=?target ref.source=?source ref.object=?object ref.artifact=?artifact operation=?operation"
 
-@revision.shorten graph.rule stage=1
+@revision.shorten graph.rule stage=2
   when="plan.artifact_revision_binding reference=?reference artifact=?artifact source=?source object=?object operation=shorten"
   when="plan.artifact_revision_policy id=?policy default_limit=?limit"
   unless="plan.artifact_revision_policy different.id=?policy"
@@ -16,7 +38,7 @@
   unless="syntax.relation"
   emit="plan.extract_goal ref.source=?source ref.passage=?artifact ref.reference=?reference strict_reduction=true mode=max limit=?limit"
 
-@revision.sentence_limit graph.rule stage=1
+@revision.sentence_limit graph.rule stage=2
   when="plan.artifact_revision_binding reference=?reference source=?source object=?object operation=shorten"
   when="syntax.relation id=?link from=?source to=?count different.to=?object count.marker=1 inside.fold.marker=\"in to\" count.negation=0 count.attachment=0"
   when="syntax.nominal id=?count matches.head=\"^sentences?$\" range.count.dependent=\"1 2\" last.dependent=?token"
@@ -25,33 +47,33 @@
   unless="syntax.nominal different.id=?object different.id=?count"
   emit="plan.artifact_revision_limit ref.reference=?reference string.token=?token"
 
-@revision.word_limit graph.rule stage=2
+@revision.word_limit graph.rule stage=3
   when="plan.artifact_revision_limit reference=?reference fold.token=?word"
   when="plan.artifact_revision_binding reference=?reference artifact=?artifact source=?source operation=shorten"
   when="ground.extract_number word=?word value=?value"
   emit="plan.extract_goal ref.source=?source ref.passage=?artifact ref.reference=?reference strict_reduction=true mode=exact limit=?value"
 
-@revision.digit_limit graph.rule stage=2
+@revision.digit_limit graph.rule stage=3
   when="plan.artifact_revision_limit reference=?reference capture.token=\"^(?<value>[1-9][0-9]?)$\""
   when="plan.artifact_revision_binding reference=?reference artifact=?artifact source=?source operation=shorten"
   emit="plan.extract_goal ref.source=?source ref.passage=?artifact ref.reference=?reference strict_reduction=true mode=exact limit=?value"
 
-@revision.missing graph.rule stage=2
+@revision.missing graph.rule stage=3
   when="sem.artifact_target id=?target"
   unless="sem.artifact_candidate target=?target"
   emit="plan.artifact_revision_outcome ref.target=?target status=artifact_missing"
 
-@revision.ambiguous graph.rule stage=2
+@revision.ambiguous graph.rule stage=3
   when="sem.artifact_candidate id=?candidate target=?target"
   when="sem.artifact_candidate target=?target different.id=?candidate"
   unless="sem.artifact_reference target=?target"
   emit="plan.artifact_revision_outcome ref.target=?target status=artifact_ambiguous"
 
-@revision.expansion graph.rule stage=2
+@revision.expansion graph.rule stage=3
   when="plan.artifact_revision_binding target=?target operation=expand"
   emit="plan.artifact_revision_outcome ref.target=?target status=artifact_expand_unsupported"
 
-@revision.unsupported_constraint graph.rule stage=3
+@revision.unsupported_constraint graph.rule stage=4
   when="sem.artifact_reference id=?reference target=?target"
   unless="plan.artifact_revision_binding reference=?reference operation=expand"
   unless="plan.extract_goal reference=?reference"

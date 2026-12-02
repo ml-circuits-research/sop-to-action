@@ -672,6 +672,14 @@ Grounding joins an explicit summary directive to an admitted passage. Refinement
 | --- | --- | --- | --- |
 | `default_limit` | 1 | integer 1–99 | Default target sentence budget for a shortening request. |
 
+### `plan.artifact_target_proof`
+
+The planning-stage join verifies that the selector, turn, object and lexical span describe the same occurrence. Plans consume the proof alongside the chosen artifact candidate.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `target` | 1 | `sem.artifact_target` | Target whose lexical selection was verified. |
+
 ### `plan.artifact_revision_binding`
 
 Internal proof that the selected artifact request has a matching lexical form and a single governed object. The same binding licenses both default and explicit revision limits.
@@ -1083,6 +1091,7 @@ Identifies an operation on a previous textual delivery. Its object still needs a
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
+| `turn` | 1 | `turn.input` | Input containing the directive and its target span. |
 | `source` | 1 | `syntax.clause` | Clause licensing the revision request. |
 | `object` | 1 | `syntax.nominal` | Grammatical target of the operation. |
 | `form` | 1 | `sem.artifact_revision_form` | Lexical policy that matched the clause verb and any required comparative. |
@@ -1103,7 +1112,7 @@ An English head word eligible to refer to a delivered artifact. Default rows cov
 | --- | --- | --- | --- |
 | `request` | 1 | `sem.artifact_request` | Request that needs an object. |
 | `span` | 1 | `turn.lexical_span` | Source words identifying the target. |
-| `mention` | 0–1 | `sem.mention` | Aligned pronoun supplying the target. |
+| `selector` | 1 | `sem.mention` or `sem.artifact_name` | Aligned pronominal use or the vocabulary wire licensing this exact surface name and match mode. |
 | `match` | 1 | exact, any | An exact target must agree with the carried kind. Pronouns and declared generic nouns allow any eligible textual artifact. |
 | `kind` | 0–1 | atom | Surface noun licensed by a named form. |
 

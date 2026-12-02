@@ -23,6 +23,7 @@
   rule_world=syntax-to-plan/artifact-revision.sop
   context_world=preferences/defaults/artifact-revision-policy.sop input_type=plan.artifact_revision_policy
   input_type=sem.artifact_revision_form input_type=sem.artifact_request input_type=sem.artifact_target input_type=sem.artifact_candidate input_type=sem.artifact_reference
+  input_type=turn.lexical_span input_type=turn.context input_type=session.artifact input_type=sem.artifact_name internal_type=plan.artifact_target_proof
   internal_type=plan.artifact_revision_binding internal_type=plan.artifact_revision_limit output_type=plan.artifact_revision_outcome
   input_type=sem.mention input_type=sem.reference_site input_type=sem.reference_candidate input_type=sem.reference
   internal_type=ground.context_needed

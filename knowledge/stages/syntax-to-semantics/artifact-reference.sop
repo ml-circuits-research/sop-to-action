@@ -3,21 +3,23 @@
   when="sem.artifact_revision_form id=?form verb=?verb count.modifier=?count all.modifier=?modifiers operation=?operation"
   when="syntax.clause id=?source form=imperative fold.verb=?verb count.auxiliary=0 count.negation=0 count.subject=0 count.modifier=?count count.ellipsis=0 count.complement=1 complement=?object"
   unless="syntax.clause id=?source outside.fold.modifier=?modifiers"
-  when="turn.input matches.text=\"\\\\S\""
+  when="turn.input id=?turn matches.text=\"\\\\S\""
   unless="turn.input matches.text=\"[\\\"“”«»„\\\\x60]|(?<![\\\\p{L}\\\\p{N}])['‘’]|['‘’](?![\\\\p{L}\\\\p{N}])\""
   unless="syntax.clause id=?source different.fold.discourse=please"
+  unless="turn.input different.id=?turn"
   unless="syntax.clause different.id=?source"
   unless="syntax.coordination"
   unless="syntax.relation to=?source"
   unless="syntax.relation from=?object"
   unless="turn.passage"
-  emit="sem.artifact_request ref.source=?source ref.object=?object ref.form=?form operation=?operation"
+  emit="sem.artifact_request ref.turn=?turn ref.source=?source ref.object=?object ref.form=?form operation=?operation"
 
 @artifact.pronominal_target graph.rule stage=1
-  when="sem.artifact_request id=?request object=?object"
+  when="sem.artifact_request id=?request object=?object turn=?turn"
   when="syntax.nominal id=?object count.dependent=0 inside.fold.head=\"it this that\""
   when="sem.mention id=?mention nominal=?object span=?span"
-  emit="sem.artifact_target ref.request=?request ref.span=?span ref.mention=?mention match=any"
+  when="turn.lexical_span id=?span source=?object turn=?turn"
+  emit="sem.artifact_target ref.request=?request ref.span=?span ref.selector=?mention match=any"
 
 # A delivered type can introduce its own exact name. A stale delivery cannot
 # add a name to the current turn. Generic nouns are declared separately.
@@ -29,15 +31,15 @@
   emit="sem.artifact_name name=?name match=exact"
 
 @artifact.definite_target graph.rule stage=1
-  when="sem.artifact_request id=?request object=?object"
+  when="sem.artifact_request id=?request object=?object turn=?turn"
   when="turn.input id=?turn"
   when="syntax.nominal id=?object head=?head fold.head=?kind range.count.dependent=\"1 2\" matches.first.dependent=\"^(the|this|that|your)$\""
-  when="sem.artifact_name name=?kind match=?match"
+  when="sem.artifact_name id=?name name=?kind match=?match"
   unless="sem.artifact_name name=?kind different.match=?match"
   when="turn.lexical_span id=?span turn=?turn source=?object field=head occurrence=1 text=?head"
   unless="turn.lexical_span turn=?turn source=?object field=head occurrence=1 different.id=?span"
   unless="syntax.nominal id=?object count.dependent=2 matches.last.dependent=\"^(?!(?:previous|last)$).*$\""
-  emit="sem.artifact_target ref.request=?request ref.span=?span kind=?kind match=?match"
+  emit="sem.artifact_target ref.request=?request ref.span=?span ref.selector=?name kind=?kind match=?match"
 
 @artifact.candidate graph.rule stage=2
   when="sem.artifact_target id=?target"

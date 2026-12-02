@@ -71,7 +71,8 @@ test('artifact revision requests retain their matching lexical form as required 
     '@revise syntax.clause form=imperative verb="Shorten" complement=$object',
     '@object syntax.nominal head="it"',
     '@form sem.artifact_revision_form verb="shorten" operation=shorten',
-    '@request sem.artifact_request source=$revise object=$object operation=shorten',
+    '@input turn.input text="Shorten it."',
+    '@request sem.artifact_request turn=$input source=$revise object=$object operation=shorten',
   ].join('\n');
   const validation = (form) => synthesizer.schemaValidator.validate(parseSop(source + form), { strictUnknownTypes: true });
   assert.equal(validation(' form=$form').ok, true);
@@ -91,4 +92,29 @@ test('protected session units require an explicit budget while ordinary artifact
   assert.equal(validate(protectedArtifact + ' budget=sentence').ok, true);
   assert.ok(validate(protectedArtifact).violations.some(({ id, key, kind }) =>
     id === 'unit' && key === 'budget' && kind === 'open-key'));
+});
+
+test('revision targets require a typed selector and requests require their source turn', () => {
+  const { validator } = compileWireProgram(null, 'syntax_to_semantics');
+  const wires = [
+    '@input turn.input text="Shorten the story."',
+    '@directive syntax.clause form=imperative verb="Shorten" complement=$object',
+    '@object syntax.nominal head="story" dependent="the"',
+    '@word turn.lexical_span turn=$input source=$object field=head occurrence=1 first=2 last=2 start=12 end=17 text="story"',
+    '@form sem.artifact_revision_form verb="shorten" operation=shorten',
+    '@name sem.artifact_name name=story match=exact',
+    '@request sem.artifact_request turn=$input form=$form source=$directive object=$object operation=shorten',
+    '@target sem.artifact_target request=$request span=$word selector=$name kind=story match=exact',
+  ].join('\n');
+  const validate = source => validator.validate(parseSop(source), { strictUnknownTypes: true });
+  assert.equal(validate(wires).ok, true);
+  for (const [before, after, id, key, reason] of [
+    ['request turn=$input', 'request', 'request', 'turn', 'open-key'],
+    [' selector=$name', '', 'target', 'selector', 'open-key'],
+    [' selector=$name', ' selector=$object', 'target', 'selector', 'domain'],
+    [' selector=$name', ' selector=$absent', 'target', 'selector', 'dangling-ref'],
+  ]) {
+    assert.ok(validate(wires.replace(before, after)).violations.some(violation =>
+      violation.id === id && violation.key === key && violation.kind === reason));
+  }
 });

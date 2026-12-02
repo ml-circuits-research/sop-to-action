@@ -16,3 +16,6 @@
 
 @plan.artifact_revision_policy core.type of=plan.artifact_revision_policy closed=true
 @plan.artifact_revision_policy.default_limit core.slot of=plan.artifact_revision_policy key=default_limit kind=integer min=1 max=99 required=true
+
+@plan.artifact_target_proof core.type of=plan.artifact_target_proof closed=true
+@plan.artifact_target_proof.target core.slot of=plan.artifact_target_proof key=target kind=ref type=sem.artifact_target required=true
