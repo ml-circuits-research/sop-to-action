@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util';
 import { readVal, writeVal, attrFirst } from './sop.mjs';
 
 export class WaveConflict extends Error {
@@ -226,7 +227,35 @@ function normalizedPatch(result) {
   };
 }
 
-function step(node, active, registry, scope) {
+// Observations have source-owned IDs. Two independent reads may return the same
+// immutable fact. Materialize it once while retaining each consumer's reference.
+function publishObservations(firings, active) {
+  const publications = new Map();
+  const exclusive = new Map();
+  for (const { id, patch } of firings) {
+    for (const target of [...patch.add, ...patch.rewrite].map((wire) => wire.id).concat(patch.retract)) {
+      exclusive.set(target, id);
+    }
+  }
+  for (const firing of firings) {
+    const added = [];
+    for (const fact of firing.observations) {
+      const prior = publications.get(fact.id);
+      const existing = prior?.fact ?? active.get(fact.id);
+      if (exclusive.has(fact.id) || (existing && !isDeepStrictEqual(existing, fact))) {
+        const owner = exclusive.get(fact.id) ?? prior?.writer ?? fact.id;
+        throw new WaveConflict(`Inconsistent publication of ${fact.id}`,
+          { wire: fact.id, writers: ordered([owner, firing.id]) });
+      }
+      if (!existing) added.push(fact);
+      publications.set(fact.id, { fact, writer: firing.id });
+    }
+    firing.patch.add.unshift(...added);
+    delete firing.observations;
+  }
+}
+
+function step(node, active, registry) {
   const inputs = refs(node, 'input');
   const source = Object.freeze(inputs.map((id) => snapshot(active.get(id))));
   const result = registry.get(node.type).execute(source, snapshot(node));
@@ -234,7 +263,7 @@ function step(node, active, registry, scope) {
     throw new Error(`Wire ${node.id} must return a synchronous patch`);
   }
   const patch = normalizedPatch(result);
-  return { id: node.id, type: node.type, inputs, patch, receipt: completion(node, patch, scope), ...(result.evidence && { evidence: result.evidence }) };
+  return { id: node.id, type: node.type, inputs, patch, observations: (result.publish ?? []).map(snapshot), ...(result.evidence && { evidence: result.evidence }) };
 }
 
 function observeBlockage(state, { name, type, ruleWorld, inputs = [] }, attempt) {
@@ -289,7 +318,9 @@ export function executeWaves(input, registry, { maxWaves = 100, maxFirings = 10_
           diagnostics: { unresolved: [], cycles: [], bound: waves.length >= maxWaves ? 'waves' : 'firings' } };
       }
       const wave = { number: waves.length + 1, ...(scope && { scope }),
-        firings: frontier.map((id) => step(active.get(id), active, registry, scope)) };
+        firings: frontier.map((id) => step(active.get(id), active, registry)) };
+      publishObservations(wave.firings, active);
+      for (const firing of wave.firings) firing.receipt = completion(active.get(firing.id), firing.patch, scope);
       applyWave(active, done, wave, new Set(graph.keys()), signature);
       fired += wave.firings.length;
       waves.push(wave);

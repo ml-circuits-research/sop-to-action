@@ -33,7 +33,7 @@ function lookup(store, inputs, node) {
     step: step.id, status, label, relation, evidence: evidence.map((w) => w.id),
     value: status === 'found' ? attrFirst(rows[0], 'value') : undefined,
   }, { step: 'ref', evidence: 'ref', label: 'string', value: 'string' });
-  return { add: [...evidence, result] };
+  return { publish: evidence, add: [result] };
 }
 
 function render(inputs, node) {
