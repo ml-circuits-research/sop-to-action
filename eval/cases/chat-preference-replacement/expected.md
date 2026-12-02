@@ -2,10 +2,13 @@
 
 ## Auto checks
 
+- turn 1 exact: Got it accept: Understood|Noted
 - turn 2 exact: 8
+- turn 3 exact: Got it accept: Understood|Noted
 - turn 4 exact: no
 - turn 5 contains: ostrich cannot fly accept: ostriches cannot fly|ostriches can't fly|ostriches are flightless
 - turn 6 exact: yes
+- turn 7 exact: Got it accept: Understood|Noted
 - turn 8 contains: Mars has two moons accept: Mars has 2 moons
 
 ## Judge hints

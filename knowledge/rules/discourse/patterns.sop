@@ -69,6 +69,10 @@
 @d.thanks.2 discourse.pattern move=ack_thanks weight=2 tone=warm text="Any time — ask away whenever you need something"
 @d.thanks.3 discourse.pattern move=ack_thanks weight=2 tone=curious text="Glad it helped. What else should we look at?"
 
+@d.preference.1 discourse.pattern move=ack_preference weight=2 tone=neutral text="Got it."
+@d.preference.2 discourse.pattern move=ack_preference weight=2 tone=warm text="Understood."
+@d.preference.3 discourse.pattern move=ack_preference weight=1 tone=neutral text="Noted."
+
 @d.critique.1 discourse.pattern move=ack_critique weight=3 tone=neutral text="Fair — that answer missed your question. Ask it again and I'll stay on your subject"
 @d.critique.2 discourse.pattern move=ack_critique weight=2 tone=warm text="You're right to push back. I'd rather say I don't know than answer about something else"
 @d.critique.3 discourse.pattern move=ack_critique weight=1 tone=neutral text="That's a fair complaint — I'm a symbolic engine over a small catalog, so I will miss sometimes"

@@ -81,6 +81,7 @@
 @dc.praise.ack discourse.constraint name=ack_praise action=prefer scope=reply when_intent=praise unless=computed_answer on_hit=emit_move emit_move=ack_praise emit_kind=social_ack answers_turn=true priority=85
 @dc.thanks.ack discourse.constraint name=ack_thanks action=prefer scope=reply when_intent=thanks unless=computed_answer on_hit=emit_move emit_move=ack_thanks emit_kind=social_ack answers_turn=true priority=85
 @dc.critique.ack discourse.constraint name=ack_critique action=prefer scope=reply when_intent=critique unless=computed_answer on_hit=emit_move emit_move=ack_critique emit_kind=social_ack answers_turn=true priority=85
+@dc.preference.ack discourse.constraint name=ack_preference action=prefer scope=reply when_intent=state_pref only_intent=state_pref when_intent_arg=arg.scope=session on_hit=emit_move emit_move=ack_preference emit_kind=social_ack answers_turn=true priority=85
 # A greeting is answered by greeting, from the @d.greet.* patterns, for every strategy: the move
 # is emitted here (data) instead of being composed by whichever strategy happens to run, and the
 # realizer rotates over the patterns already used so consecutive greets differ in wording. A greet

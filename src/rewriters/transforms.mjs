@@ -57,6 +57,7 @@ export function loadDiscourseConstraints({ filePath = DISCOURSE_CONSTRAINTS_FILE
       unless: attrValues(w, 'unless').map(String),
       whenIntent: attrValues(w, 'when_intent').map(String),
       unlessIntent: attrValues(w, 'unless_intent').map(String),
+      onlyIntent: attrValues(w, 'only_intent').map(String),
       whenIntentArg: attrValues(w, 'when_intent_arg').map(String),
       allowKind: attrValues(w, 'allow_kind').map(String),
       whenEmpty: attrFirst(w, 'when_empty') === 'true',
@@ -94,6 +95,7 @@ export function constraintApplies(rule, { intents, exemptions = new Set() }) {
   const kinds = new Set(intents.kinds);
   if (rule.whenIntent.length && !rule.whenIntent.some((k) => kinds.has(k))) return false;
   if (rule.unlessIntent.some((k) => kinds.has(k))) return false;
+  if (rule.onlyIntent?.length && [...kinds].some((k) => !rule.onlyIntent.includes(k))) return false;
   if (rule.whenIntentArg.length && !rule.whenIntentArg.some((spec) => intentArgHolds(intents.wires, spec))) return false;
   if (rule.unless.some((ex) => exemptions.has(ex))) return false;
   return true;
@@ -963,11 +965,13 @@ export function opChatReply({ circuit, ctx, wave }) {
 
   // ---- 1. Pre-realization finding filter -------------------------------------
   const filter = filterFindings({ circuit, constraints, turn, exemptions, session, repeatPolicy });
+  const standaloneReplyRule = constraints.find((rule) => rule.onlyIntent.length && rule.answersTurn
+    && rule.onHit === 'emit_move' && constraintApplies(rule, { intents, exemptions }));
 
   // A verbatim artifact turn answers with the artifact and nothing else: no intent-driven
   // acknowledgement/confirmation/decline move may be prepended to it.
   const verbatimArtifact = verbatimArtifactReply(style, circuit) && primaryArtifactIds(circuit).length > 0;
-  const bareMove = strictFormat && finalAnswer && !verbatimArtifact
+  const bareMove = strictFormat && finalAnswer && !verbatimArtifact && !standaloneReplyRule
     ? bareAnswerMove(circuit, turn, filter.dropped, format) : null;
 
   // ---- 2. Intent-driven moves (acknowledge / confirm / decline) ---------------
@@ -980,6 +984,7 @@ export function opChatReply({ circuit, ctx, wave }) {
     }
   }
   for (const rule of (verbatimArtifact || bareMove ? [] : constraints)) {
+    if (standaloneReplyRule && rule !== standaloneReplyRule) continue;
     if (rule.onHit !== 'emit_move' || !rule.emitMove) continue;
     if (!constraintApplies(rule, { intents, exemptions })) continue;
     if (rule.emitKind && rule.emitKind === 'social_ack' && ackPolicy === 'minimal') continue;
@@ -1051,7 +1056,8 @@ export function opChatReply({ circuit, ctx, wave }) {
   const artifactAnswers = verbatimArtifact && primaryArtifactIds(circuit).length > 0;
   // Only a move that still carries material is a planned move; a surviving move with no findings
   // (a closing question, a greeting) rides along with it and is dropped with it.
-  const existingMoves = artifactAnswers || bareMove
+  const standaloneReply = Boolean(standaloneReplyRule && plannedByPolicy.length);
+  const existingMoves = artifactAnswers || bareMove || standaloneReply
     ? []
     : strategyMoves.filter((m) => survives(m) && attrValues(m, 'finding').length);
   const unusedMoves = strategyMoves.filter((m) => !existingMoves.includes(m));
@@ -1062,7 +1068,7 @@ export function opChatReply({ circuit, ctx, wave }) {
   let planned = false;
 
   if (!moveWires.length) {
-    const plannedMoves = bareMove ? [bareMove] : planDiscourseMoves({
+    const plannedMoves = standaloneReply ? [] : bareMove ? [bareMove] : planDiscourseMoves({
       circuit,
       session,
       style,

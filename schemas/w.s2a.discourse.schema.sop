@@ -26,6 +26,7 @@
 # on_hit      drop | drop_or_vary | vary_or_drop | rotate_pattern | clarify | emit_move
 # unless      exemptions evaluated on the turn (final_answer, reask_reformat, supported_instruction)
 # when_intent / unless_intent   intent kinds the constraint applies to / never applies to
+# only_intent                  an allowlist for every intent kind in the turn
 # when_intent_arg              `arg.<key>=<value>` payload the intent must carry
 # allow_kind  finding kinds that survive a scope=finding deny (the moves that ARE the answer)
 # when_empty  the constraint fires only when no other move produced text
@@ -48,6 +49,7 @@
 @discourse.constraint.unless core.slot of=discourse.constraint key=unless many=true kind=atom
 @discourse.constraint.when_intent core.slot of=discourse.constraint key=when_intent many=true kind=atom
 @discourse.constraint.unless_intent core.slot of=discourse.constraint key=unless_intent many=true kind=atom
+@discourse.constraint.only_intent core.slot of=discourse.constraint key=only_intent many=true kind=atom
 @discourse.constraint.when_intent_arg core.slot of=discourse.constraint key=when_intent_arg many=true kind=string kind=atom
 @discourse.constraint.allow_kind core.slot of=discourse.constraint key=allow_kind many=true kind=atom
 @discourse.constraint.when_empty core.slot of=discourse.constraint key=when_empty kind=boolean
