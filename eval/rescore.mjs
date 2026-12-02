@@ -4,7 +4,7 @@ import { checkFixedTurn, readFixedPool } from './fixed.mjs';
 import { evaluateExternalTurn } from './external/indicators.mjs';
 import { tally } from './external/run.mjs';
 
-export function rescore(run) {
+export function rescoreResults(run) {
   let cases;
   if (run.pool === 'fixed') {
     const fixed = readFixedPool();
@@ -21,7 +21,11 @@ export function rescore(run) {
     }
     return { id, transcript: scored };
   });
-  return tally(results);
+  return results;
+}
+
+export function rescore(run) {
+  return tally(rescoreResults(run));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

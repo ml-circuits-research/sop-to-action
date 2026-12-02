@@ -1,3 +1,4 @@
+import { sequenceChecks } from './sequence-checks.mjs';
 import { attrFirst } from '../../src/core/sop.mjs';
 import { splitSentencesClean } from '../../src/nlu/reader.mjs';
 import { checkReplyFormat } from '../diagnostics/reply-format.mjs';
@@ -231,6 +232,7 @@ export function evaluateExternalTurn({ user, reply, circuit = null, outcome, his
     arithmeticCheck(prompt, delivered), letterCountCheck(prompt, delivered)]) {
     if (check) checks.push(check);
   }
+  checks.push(...sequenceChecks(user, delivered, outcome));
   const replyWire = circuit?.byType('chat.reply').find(wire => attrFirst(wire, 'text')?.trim() === delivered);
   return { checks, signals: signalsFor(prompt, delivered, outcome ?? attrFirst(replyWire, 'result'), history) };
 }
