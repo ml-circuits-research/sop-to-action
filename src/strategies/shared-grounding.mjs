@@ -96,6 +96,7 @@ export function groundCircuit(circuit, ctx) {
   // before any solver runs — so a paraphrase can reach a shard no keyword of the turn names.
   // Without an index this is a no-op (see src/knowledge/semantic-prefetch.mjs).
   ensureWorkingSet(circuit, ctx);
+  ctx.trace?.capture('grounded reasoning circuit', ctx.traceScope, circuit);
   return circuit;
 }
 

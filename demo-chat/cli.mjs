@@ -7,6 +7,7 @@ import { attrFirst } from '../src/core/sop.mjs';
 import { AVAILABLE_STORAGES, AVAILABLE_STRATEGIES, createSynthesizer } from '../src/index.mjs';
 import { createInternetSearch } from '../src/rewriters/internet-search.mjs';
 import { buildAverageLines, buildResultsTableLines } from '../eval/run-eval.mjs';
+import { formatDebug } from './debug.mjs';
 import { createSpellBridge } from './spell-bridge.mjs';
 
 const EVAL_LAST_RUN_PATH = fileURLToPath(new URL('../eval/last-run.json', import.meta.url));
@@ -89,7 +90,8 @@ function formatHelp(spellBridge) {
     `  /spell [strategy]              Show or change spell checking (${spellBridge.availableStrategies().join(', ')})`,
     '  /facts | /forget               Show or clear learned facts, rules and sense corrections',
     '  /thinking | /trace             Toggle the short summary or the detailed trace',
-    '  /debug                         Inspect intents, plan steps, findings and candidate replies',
+    '  /debug                         Show SOP circuits from input through tool execution and reply',
+    '  /debug list | all | <number> | <strategy>   Inspect stage names, all branches or one circuit',
     '  /circuit                       Show the last SOP circuit and schema check',
     '  /memory | /table               Show session memory or the decision table',
     '  /eval                          Show the latest saved evaluation',
@@ -112,88 +114,6 @@ function formatEvalReport(run) {
   }
   lines.push('Auto counts passed checks. nat* estimates naturalness from fluency and coherence. nat and corr are optional external scores. A dash means unavailable.');
   return lines;
-}
-
-/**
- * /debug — the turn's circuits per stage: what the NLU formalized, how the request
- * became a goal + plan steps matched to tools (op names), what each ensemble member
- * produced with its quality score, and which one was picked and why. Gray like the
- * thinking line: diagnostic detail, not conversation.
- */
-function formatDebug(turnRes) {
-  const c = turnRes.circuit;
-  const L = [];
-  const short = (s, n = 100) => {
-    s = String(s || '');
-    return s.length > n ? `${s.slice(0, n)}…` : s;
-  };
-  const f = (w, k, d = '') => attrFirst(w, k, d);
-
-  L.push('── interpreted intents and entities ──');
-  const intents = c.byType('turn.intent');
-  if (!intents.length) L.push('  (no intent wires)');
-  for (const w of intents) {
-    const parts = [`kind=${f(w, 'kind')}`];
-    for (const k of ['name', 'target', 'target_scope']) {
-      const v = f(w, k);
-      if (v) parts.push(`${k}=${short(v, 42)}`);
-    }
-    for (const k of ['q_kind', 'cap', 'style', 'genre', 'instruction']) {
-      const v = f(w, `arg.${k}`);
-      if (v) parts.push(`${k}=${short(v, 42)}`);
-    }
-    L.push(`  intent ${parts.join(' ')}`);
-  }
-  const ents = c.byType('turn.entity');
-  if (ents.length) {
-    L.push(`  entities: ${ents.map((w) => f(w, 'surface', f(w, 'name')) + (f(w, 'known') === 'false' ? '?' : '')).join(', ')}`);
-  }
-  for (const w of c.byType('turn.question')) {
-    L.push(`  question kind=${f(w, 'kind')} focus=${short(f(w, 'focus'), 42)}`);
-  }
-
-  L.push('── plan (goal → steps → tools) ──');
-  const goals = c.byType('plan.goal');
-  if (!goals.length) L.push('  (no goal wires)');
-  for (const w of goals) {
-    L.push(`  goal kind=${f(w, 'kind', f(w, 'mode'))} topic=${short(f(w, 'topic'), 42)} artifact=${f(w, 'artifact', '—')} status=${f(w, 'status')}`);
-  }
-  for (const w of c.byType('plan.step')) {
-    const req = f(w, 'requires');
-    L.push(`  step #${f(w, 'order', '?')} cap=${f(w, 'cap')}${req ? ` requires=${req}` : ''} → ${f(w, 'status')}${f(w, 'reason') ? ` (${short(f(w, 'reason'), 48)})` : ''}`);
-  }
-  for (const w of c.byType('plan.gap')) {
-    L.push(`  GAP capability=${f(w, 'capability')} requires=${f(w, 'requires')} nearest=${short(f(w, 'nearest'), 56)}`);
-  }
-  for (const w of c.byType('plan.rewrite')) {
-    const r = f(w, 'reason');
-    if (r) L.push(`  replan: ${short(r, 70)}`);
-  }
-
-  const ens = turnRes.meta?.ensemble;
-  if (ens?.members?.length) {
-    L.push(`── candidates (${ens.members.length} members, ${ens.membersMs}ms + ${ens.scoreMs}ms scoring) ──`);
-    for (const m of ens.members) {
-      const ok = m.complies === null || m.complies === undefined ? '' : (m.complies ? ' ·blocked-ok' : ' ·blocked-fail');
-      const q = m.quality === null || m.quality === undefined ? '—' : String(Number(m.quality.toFixed(2)));
-      L.push(`  ${m.strategy} [${m.ms}ms · quality ${q}${ok}] ${short(m.error ? `ERROR: ${m.error}` : m.text, 92)}`);
-    }
-    if (ens.pick) L.push(`  pick → ${ens.pick.strategy} (${ens.pick.reason})`);
-    if (ens.plan?.state) L.push(`  plan: ${ens.plan.state}${ens.plan.gaps?.length ? ` · gaps: ${ens.plan.gaps.join(', ')}` : ''}`);
-  }
-
-  const findings = c.byType('solve.finding');
-  if (findings.length) {
-    L.push(`── findings (${findings.length}) ──`);
-    for (const w of findings.slice(0, 6)) {
-      L.push(`  [${f(w, 'kind', 'fact')}] (${f(w, 'entity', '-')}) [${f(w, 'source_shard', '-')}] ${short(f(w, 'text'), 86)}`);
-    }
-    if (findings.length > 6) L.push(`  … +${findings.length - 6} more`);
-  }
-
-  L.push('── reply ──');
-  L.push(`  ${short(turnRes.reply, 140)}`);
-  return L;
 }
 
 function formatThinkingLine(turnRes, spellRes, schemaCheck) {
@@ -423,7 +343,7 @@ async function handleLine(rawLine) {
       if (!lastResult) {
         sys('Send a message first.');
       } else {
-        for (const line of formatDebug(lastResult)) console.log(paint(C.think, line));
+        for (const line of formatDebug(lastResult, args.join(' '))) console.log(paint(C.think, line));
         console.log('');
       }
       return true;
@@ -523,7 +443,7 @@ async function handleLine(rawLine) {
 
   // Strictly feed only the spellchecked cleanText into soplang-nlu & sop-to-action
   lastCleanInput = spellRes.cleanText;
-  const turnRes = await chat.turn(spellRes.cleanText);
+  const turnRes = await chat.turn(spellRes.cleanText, { captureStages: true });
   lastResult = turnRes;
   const schemaCheck = synth.validateCircuit(turnRes.circuit);
 

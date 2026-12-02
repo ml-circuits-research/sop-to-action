@@ -381,10 +381,11 @@ export class EnsembleStrategy {
       // Each member gets its own seat: a clone of the session, so the candidates are independent
       // and only the winner's learnings are committed to the live session below.
       const seat = structuredClone(ctx.session);
-      const memberCtx = { ...ctx, session: seat, rng: createRng(ctx.rng.int(0x7fffffff)) };
+      const memberCtx = { ...ctx, traceScope: member.strategy, session: seat, rng: createRng(ctx.rng.int(0x7fffffff)) };
       // Each member gets its own fork of the ONE formalization: a member may rewrite the circuit in
       // place (the decision table does), and its copy must never reach another candidate.
       const memberInput = initialCircuit.fork();
+      ctx.trace?.capture('strategy input', member.strategy, memberInput);
       const memberStart = performance.now();
       let result = null;
       let error = null;
@@ -394,6 +395,7 @@ export class EnsembleStrategy {
         error = err?.message || String(err);
       }
       const circuit = result?.circuit || memberInput;
+      ctx.trace?.capture(error ? 'member failed' : 'member output', member.strategy, circuit);
       candidates.push({
         strategy: member.strategy,
         priority: member.priority,

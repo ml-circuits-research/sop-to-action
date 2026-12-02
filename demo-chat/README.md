@@ -42,5 +42,5 @@ Opțiuni CLI:
 - `/storage [memory|sqlite]` — afișează statisticile store-ului sau comută stocarea păstrând memoria sesiunii
 - `/nlu [spacy|rvss|brainvss|hmm-rules]` — afișează sau schimbă parserul `soplang-nlu`
 - `/spell [strategie]` — afișează sau schimbă strategia de spellcheck
-- `/debug` — afișează intențiile, pașii planului, operațiile și rezultatul selectat.
+- `/debug` — afișează circuitele SOP Lang capturate în ultima tură, de la sintaxă și legare până la plan, apelurile toolurilor și răspunsul selectat. `/debug list` enumeră etapele tuturor strategiilor, `/debug <număr>` arată circuitul integral al unei etape, iar `/debug all` include toate ramurile. `/debug beam-kernel`, de exemplu, afișează doar ramura corespunzătoare.
 - `/trace`, `/circuit`, `/memory`, `/table`, `/seed <n>`, `/reset`, `/help`, `/quit`

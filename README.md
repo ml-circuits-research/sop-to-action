@@ -6,7 +6,7 @@ Olivaw is an English-language symbolic chat assistant named after R. Daneel Oliv
 
 1. The [reader](src/nlu/reader.mjs) takes the first candidate emitted by the sibling `soplang-nlu` checkout. It preserves the upstream `syntax.*` wires. The host also supplies sentence-level parses for multi-sentence inputs.
 2. Binding adds entities and lexical cues. The [intent patterns](knowledge/rules/intent/patterns.sop) produce `turn.intent` wires. For supported request kinds the [goal maps](knowledge/rules/plan/goal-maps.sop) and [templates](knowledge/rules/plan/templates.sop) emit a goal and ordered steps. The shared planner resolves required capability tags against [declared operations](knowledge/tools/ops.sop) before candidate strategies run. Some intents explicitly delegate planning to the strategy.
-3. Candidate strategies work on circuit forks. The request dispatcher runs the named tool, which publishes a finding. The reply layer realizes the selected answer. Use `/debug` for the stages or `/circuit` for the SOP data. [Planning design](docs/design/m8-plan-first.md) · [English search with sources](docs/design/search.md)
+3. Candidate strategies work on circuit forks. The request dispatcher runs the named tool, which publishes a finding. The reply layer realizes the selected answer. In the CLI, `/debug` prints the recorded SOP circuits on the selected path. Use `/debug list` to find a stage, `/debug <number>` for its complete SOP, `/debug all` for every ensemble member and `/circuit` for the final circuit and schema check. [Planning design](docs/design/m8-plan-first.md) · [English search with sources](docs/design/search.md)
 
 ## How chat preferences work
 

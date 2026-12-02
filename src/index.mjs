@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Circuit } from './core/circuit.mjs';
+import { createTurnTrace } from './core/turn-trace.mjs';
 import { createRng } from './core/rng.mjs';
 import { SchemaValidator } from './core/schema-validator.mjs';
 import { attrFirst, attrValues, parseSop } from './core/sop.mjs';
@@ -400,16 +401,17 @@ export async function createSynthesizer({
     // `turn.meta.bound`, so the strategy's own bind phase and the decision table's `g_bind` group
     // then see the SAME circuit instead of binding it twice.
     bindCircuit(circuit, ctx, wave);
-    await rewriters['interpret.intent']({ circuit, args: {}, ctx, wave });
-    const synthesized = await rewriters['goal.synthesize']({ circuit, args: {}, ctx, wave });
+    ctx.trace?.capture('bound syntax and memory', 'shared', circuit);
+    await ctx.rewriters['interpret.intent']({ circuit, args: {}, ctx, wave });
+    const synthesized = await ctx.rewriters['goal.synthesize']({ circuit, args: {}, ctx, wave });
     // Even a conversational turn without a task goal can carry new instructions. All strategy
     // forks and tools must see the same winning values that are recorded on the shared circuit.
-    await rewriters['plan.resolve_constraints']({ circuit, args: {}, ctx, wave });
+    await ctx.rewriters['plan.resolve_constraints']({ circuit, args: {}, ctx, wave });
     ctx.prefs = effectivePrefs(ctx.catalog.prefs, ctx.session, circuit);
     if (!synthesized?.synthesized) return null;
     let expanded = 0;
     for (let i = 0; i < SHARED_EXPANSION_WAVES; i += 1) {
-      const res = await rewriters['plan.refine_next']({ circuit, args: {}, ctx, wave });
+      const res = await ctx.rewriters['plan.refine_next']({ circuit, args: {}, ctx, wave });
       // A gap is progress too: the step is now blocked and the next step may still expand.
       if (!res?.refined && !res?.gap) break;
       expanded += 1;
@@ -462,7 +464,7 @@ export async function createSynthesizer({
       };
     const rng = createRng(sessionSeed);
 
-    async function turn(text, { turnSeed = null, syntaxSopOverride = null, strategyOverride = null } = {}) {
+    async function turn(text, { turnSeed = null, syntaxSopOverride = null, strategyOverride = null, captureStages = false } = {}) {
       const t0 = performance.now();
       const activeName = strategyOverride ? resolveStrategyName(strategyOverride) : currentStrategy;
       const activeEngine = getOrBuildEngine(activeName);
@@ -470,6 +472,14 @@ export async function createSynthesizer({
       const { nlu: nluRes, discourse } = syntaxSopOverride
         ? { nlu: { engine: 'override', text, sop: syntaxSopOverride, valid: true, ms: 0 }, discourse: null }
         : await readTurn(text);
+
+      const trace = captureStages ? createTurnTrace(rewriters) : null;
+      if (trace) {
+        for (const [i, sentence] of (discourse?.sentences || []).entries()) {
+          trace.record(`NLU sentence ${i + 1}: ${sentence.text}`, 'shared', sentence.sop || '');
+        }
+        trace.record('NLU input to the planner', 'shared', nluRes.sop || '');
+      }
 
       if (!nluRes.sop) {
         return {
@@ -479,6 +489,7 @@ export async function createSynthesizer({
           nlu: nluRes,
           reply: "I couldn't parse that sentence cleanly — could you rephrase it?",
           circuit: new Circuit(),
+          ...(trace && { stages: trace.frames }),
           waves: 0,
           ms: performance.now() - t0,
         };
@@ -497,7 +508,9 @@ export async function createSynthesizer({
         session,
         rng: turnRng,
         realizer,
-        rewriters,
+        rewriters: trace?.operations ?? rewriters,
+        trace,
+        traceScope: 'shared',
         discoursePolicy,
         discourse,
         nluReader: reader,
@@ -517,6 +530,8 @@ export async function createSynthesizer({
       // `chat.reply` runs them through the same `intent.dispatch` it always used.
       await planTurnShared(circuit, turnCtx);
 
+      turnCtx.traceScope = activeName;
+      trace?.capture('strategy input', activeName, circuit);
       const runRes = await activeEngine.run(circuit, turnCtx);
 
       if (runRes?.circuit) circuit = runRes.circuit;
@@ -533,6 +548,7 @@ export async function createSynthesizer({
       updateQudFromReply(session, reply);
       // The host owns turn-level session writes: the chat.reply op itself stays pure.
       commitTurnToSession(session, circuit, { text, replyText: reply });
+      trace?.capture('selected final circuit', 'output', circuit);
 
       return {
         text,
@@ -545,6 +561,7 @@ export async function createSynthesizer({
         features: runRes?.features ?? null,
         meta: runRes?.meta ?? null,
         workingSet: turnCtx.workingSet ?? null,
+        ...(trace && { stages: trace.frames }),
         ms: performance.now() - t0,
       };
     }
