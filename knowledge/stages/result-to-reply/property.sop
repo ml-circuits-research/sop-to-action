@@ -1,9 +1,18 @@
 @property.statement graph.rule
   when="tool.result id=?result step=?step status=found label=?entity value=?value evidence=?evidence"
   when="plan.step id=?step goal=?goal operation=graph_lookup"
-  when="plan.goal id=?goal property_source=?relation count.right_label=0"
+  when="plan.goal id=?goal property_source=?relation count.context=0 count.right_label=0"
   when="syntax.relation id=?relation from=?noun"
   when="syntax.nominal id=?noun fold.head=?attribute"
+  emit="cnl.property_statement ref.result=?result string.attribute=?attribute string.entity=?entity string.value=?value"
+
+# A contextual property lookup names the attribute from the admitted focus
+# while the result still supplies the new entity and its current evidence.
+@property.context_statement graph.rule
+  when="tool.result id=?result step=?step status=found label=?entity value=?value evidence=?evidence"
+  when="plan.step id=?step goal=?goal operation=graph_lookup relation=?relation"
+  when="plan.goal id=?goal relation=?relation context=?focus property_source=?focus count.right_label=0"
+  when="session.focus id=?focus kind=property relation=?relation attribute=?attribute"
   emit="cnl.property_statement ref.result=?result string.attribute=?attribute string.entity=?entity string.value=?value"
 
 @property.render graph.rule stage=1

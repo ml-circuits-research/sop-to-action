@@ -4,11 +4,11 @@ Generated from the production wire program and the deterministic intermediate fi
 
 | Layer | Interface | Passing fixtures | Families | Graph rules | Native bindings | Observed declarations | Unmeasured declarations |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `syntax_to_plan` | `graph_rewrite` | 310/310 | 40 | 52 | 1 | 53 | 0 |
+| `syntax_to_plan` | `graph_rewrite` | 315/315 | 41 | 56 | 1 | 57 | 0 |
 | `plan_refinement` | `graph_rewrite` | 141/141 | 25 | 18 | 0 | 18 | 0 |
 | `plan_to_tool` | `graph_rewrite` | 45/45 | 10 | 9 | 0 | 9 | 0 |
 | `tool_execution` | `native` | 102/102 | 19 | 0 | 5 | 5 | 0 |
-| `result_to_reply` | `graph_rewrite` | 121/121 | 21 | 20 | 0 | 20 | 0 |
+| `result_to_reply` | `graph_rewrite` | 125/125 | 22 | 23 | 0 | 23 | 0 |
 | `realization` | `native` | 96/96 | 17 | 0 | 1 | 1 | 0 |
 
 ## Reading the matrix
@@ -31,8 +31,8 @@ Grounds supported clauses, bounded computations, text transformations, and forma
 
 | Signature | Declared semantic wire types |
 | --- | --- |
-| Input `syntax` | `ground.artifact_word`, `ground.criterion`, `ground.description_lexeme`, `ground.expression_grammar`, `ground.lexeme`, `ground.pair_lexeme`, `ground.property`, `ground.sequence_request`, `ground.sequence_start`, `ground.sequence_verb`, `syntax.clause`, `syntax.coordination`, `syntax.nominal`, `syntax.relation`, `turn.input` |
-| Internal | `ground.artifact_quantity`, `ground.artifact_request`, `ground.description_scope`, `ground.description_target`, `ground.expression`, `ground.property_roles`, `ground.text_candidate` |
+| Input `syntax` | `ground.artifact_word`, `ground.criterion`, `ground.description_lexeme`, `ground.expression_grammar`, `ground.lexeme`, `ground.pair_lexeme`, `ground.property`, `ground.sequence_request`, `ground.sequence_start`, `ground.sequence_verb`, `session.focus`, `syntax.clause`, `syntax.coordination`, `syntax.nominal`, `syntax.relation`, `turn.input` |
+| Internal | `ground.artifact_quantity`, `ground.artifact_request`, `ground.description_scope`, `ground.description_target`, `ground.expression`, `ground.followup_subject`, `ground.property_roles`, `ground.text_candidate` |
 | Output `goal` | `plan.arithmetic_goal`, `plan.arithmetic_node`, `plan.artifact_goal`, `plan.goal`, `plan.label_alternative`, `plan.sequence_goal`, `plan.text_goal` |
 | Consumable | — |
 
@@ -75,6 +75,10 @@ Default worlds `preferences/defaults/syntax-to-plan.sop`, `preferences/defaults/
 | `text.insert_quoted` | `stages/syntax-to-plan/text-transform.sop` | 0 | `syntax.clause`, `syntax.nominal`, `syntax.relation`, `turn.input` | `syntax.clause` | `ground.text_candidate` | `capture`, `count`, `different`, `emit`, `equal`, `fold`, `join`, `ref`, `string`, `unless` | 1 | 1 | 1 | 0 |
 | `text.admit_unary` | `stages/syntax-to-plan/text-transform.sop` | 1 | `ground.text_candidate` | `ground.text_candidate` | `plan.text_goal` | `count`, `different`, `emit`, `equal`, `ref`, `string`, `unless` | 10 | 10 | 10 | 0 |
 | `text.admit_binary` | `stages/syntax-to-plan/text-transform.sop` | 1 | `ground.text_candidate` | `ground.text_candidate` | `plan.text_goal` | `different`, `emit`, `equal`, `ref`, `string`, `unless` | 3 | 3 | 3 | 0 |
+| `followup.and` | `stages/syntax-to-plan/followup.sop` | 0 | `syntax.clause`, `syntax.nominal` | `syntax.clause`, `syntax.coordination`, `syntax.nominal`, `syntax.relation` | `ground.followup_subject` | `all`, `count`, `different`, `emit`, `equal`, `fold`, `join`, `ref`, `unless`, `words` | 3 | 3 | 3 | 0 |
+| `followup.what_about` | `stages/syntax-to-plan/followup.sop` | 0 | `syntax.clause`, `syntax.nominal`, `syntax.relation` | `syntax.clause`, `syntax.coordination`, `syntax.nominal`, `syntax.relation` | `ground.followup_subject` | `all`, `count`, `different`, `emit`, `equal`, `fold`, `join`, `ref`, `unless`, `words` | 2 | 2 | 2 | 0 |
+| `followup.bind` | `stages/syntax-to-plan/followup.sop` | 1 | `ground.followup_subject`, `session.focus`, `syntax.nominal`, `turn.input` | `ground.followup_subject`, `session.focus`, `turn.input` | `plan.goal` | `count`, `different`, `emit`, `equal`, `fold`, `join`, `matches`, `ref`, `string`, `unless` | 2 | 2 | 2 | 0 |
+| `followup.property_source` | `stages/syntax-to-plan/followup.sop` | 2 | `plan.goal`, `session.focus` | — | `plan.goal` | `count`, `equal`, `join`, `ref`, `update` | 2 | 2 | 2 | 0 |
 | `artifact.request` | `stages/syntax-to-plan/artifact.sop` | 0 | `ground.artifact_word`, `syntax.clause`, `syntax.nominal`, `turn.input` | `syntax.clause`, `syntax.coordination`, `syntax.relation`, `turn.input` | `ground.artifact_request` | `count`, `different`, `emit`, `equal`, `fold`, `join`, `matches`, `ref`, `unless` | 17 | 17 | 0 | 17 |
 | `artifact.quantity_bare` | `stages/syntax-to-plan/artifact.sop` | 1 | `ground.artifact_request`, `syntax.nominal` | — | `ground.artifact_quantity` | `count`, `emit`, `equal`, `join`, `ref` | 1 | 1 | 1 | 0 |
 | `artifact.quantity_word` | `stages/syntax-to-plan/artifact.sop` | 1 | `ground.artifact_request`, `ground.artifact_word`, `syntax.nominal` | `ground.artifact_word` | `ground.artifact_quantity` | `count`, `different`, `emit`, `equal`, `fold`, `join`, `ref`, `unless` | 7 | 7 | 0 | 7 |
@@ -115,6 +119,7 @@ Default worlds `preferences/defaults/syntax-to-plan.sop`, `preferences/defaults/
 | `description-qualifications` | 5/5 | 3 | 0 | 0 | 0 | `description.scope`, `description.object`, `description.recipient_about`, `description.qualified_label` |
 | `direct-description` | 8/8 | 0 | 0 | 0 | 0 | `ground.subject` |
 | `explicit-lexicon-extension` | 8/8 | 0 | 0 | 0 | 0 | `ground.subject` |
+| `followup-reference` | 5/5 | 3 | 0 | 0 | 0 | `followup.and`, `followup.what_about`, `followup.bind`, `followup.property_source` |
 | `imperative` | 8/8 | 8 | 0 | 0 | 0 | — |
 | `missing-complement` | 8/8 | 8 | 0 | 0 | 0 | — |
 | `missing-subject` | 8/8 | 8 | 0 | 0 | 0 | — |
@@ -289,9 +294,9 @@ Selects reply shapes, comparisons, and typed statuses from result wires. Fixture
 
 | Signature | Declared semantic wire types |
 | --- | --- |
-| Input `result` | `cnl.result_wording`, `cnl.template`, `plan.goal`, `plan.label_choice`, `plan.pair`, `plan.step`, `syntax.nominal`, `syntax.relation`, `tool.arithmetic_value`, `tool.result`, `tool.sequence_result`, `tool.text_result`, `turn.input` |
+| Input `result` | `cnl.result_wording`, `cnl.template`, `plan.goal`, `plan.label_choice`, `plan.pair`, `plan.step`, `session.focus`, `syntax.nominal`, `syntax.relation`, `tool.arithmetic_value`, `tool.result`, `tool.sequence_result`, `tool.text_result`, `turn.context`, `turn.input` |
 | Internal | `cnl.comparison_status`, `cnl.result_phrase` |
-| Output `message` | `cnl.comparison`, `cnl.property_statement`, `cnl.render` |
+| Output `message` | `cnl.comparison`, `cnl.property_statement`, `cnl.render`, `session.focus` |
 | Consumable | — |
 
 Default worlds `preferences/defaults/result-to-reply.sop`, `cnl/answers.sop`, `cnl/arithmetic.sop`, `cnl/sequence.sop`, `cnl/text-transform.sop`. Default wire types `cnl.result_wording`, `cnl.template`.
@@ -304,7 +309,7 @@ Default worlds `preferences/defaults/result-to-reply.sop`, `cnl/answers.sop`, `c
 | `reply.comparison_found` | `stages/result-to-reply/rules.sop` | 0 | `plan.pair`, `tool.result` | — | `cnl.comparison_status` | `count`, `different`, `emit`, `equal`, `join`, `ref` | 8 | 8 | 8 | 0 |
 | `reply.criterion_same` | `stages/result-to-reply/rules.sop` | 0 | `plan.pair`, `tool.result` | — | `cnl.comparison_status` | `count`, `different`, `emit`, `equal`, `join`, `ref` | 1 | 1 | 1 | 0 |
 | `reply.criterion_different` | `stages/result-to-reply/rules.sop` | 0 | `plan.pair`, `tool.result` | — | `cnl.comparison_status` | `count`, `different`, `emit`, `equal`, `join`, `ref` | 1 | 1 | 1 | 0 |
-| `reply.result` | `stages/result-to-reply/rules.sop` | 1 | `cnl.template`, `tool.result` | `cnl.property_statement`, `plan.label_choice`, `plan.pair`, `tool.arithmetic_value`, `tool.sequence_result`, `tool.text_result` | `cnl.render` | `count`, `emit`, `equal`, `join`, `ref`, `unless` | 48 | 56 | 8 | 48 |
+| `reply.result` | `stages/result-to-reply/rules.sop` | 1 | `cnl.template`, `tool.result` | `cnl.property_statement`, `plan.label_choice`, `plan.pair`, `tool.arithmetic_value`, `tool.sequence_result`, `tool.text_result` | `cnl.render` | `count`, `emit`, `equal`, `join`, `ref`, `unless` | 50 | 58 | 8 | 50 |
 | `reply.comparison_incomplete` | `stages/result-to-reply/rules.sop` | 1 | `plan.pair`, `tool.result` | `cnl.comparison_status` | `cnl.comparison_status` | `count`, `different`, `emit`, `equal`, `join`, `ref`, `unless` | 24 | 24 | 24 | 0 |
 | `reply.criterion_incomplete` | `stages/result-to-reply/rules.sop` | 1 | `plan.pair`, `tool.result` | `cnl.comparison_status` | `cnl.comparison_status` | `different`, `emit`, `equal`, `join`, `ref`, `unless` | 1 | 1 | 1 | 0 |
 | `reply.comparison` | `stages/result-to-reply/rules.sop` | 2 | `cnl.comparison_status`, `cnl.result_phrase`, `cnl.template`, `tool.result` | — | `cnl.comparison`, `cnl.render` | `count`, `emit`, `equal`, `join`, `ref`, `string` | 32 | 32 | 0 | 32 |
@@ -312,18 +317,22 @@ Default worlds `preferences/defaults/result-to-reply.sop`, `cnl/answers.sop`, `c
 | `reply.arithmetic` | `stages/result-to-reply/arithmetic.sop` | 0 | `cnl.template`, `tool.arithmetic_value` | — | `cnl.render` | `emit`, `equal`, `join`, `ref` | 1 | 1 | 0 | 1 |
 | `sequence.reply` | `stages/result-to-reply/sequence.sop` | 0 | `cnl.template`, `tool.sequence_result` | — | `cnl.render` | `emit`, `equal`, `join`, `ref` | 1 | 1 | 0 | 1 |
 | `text.reply` | `stages/result-to-reply/text-transform.sop` | 0 | `cnl.template`, `tool.text_result` | — | `cnl.render` | `emit`, `equal`, `join`, `ref` | 1 | 1 | 0 | 1 |
+| `focus.description` | `stages/result-to-reply/focus.sop` | 5 | `cnl.render`, `cnl.template`, `plan.goal`, `plan.step`, `tool.result`, `turn.context` | `cnl.render` | `session.focus` | `count`, `different`, `emit`, `equal`, `first`, `join`, `last`, `string`, `unless` | 1 | 1 | 0 | 1 |
+| `focus.property` | `stages/result-to-reply/focus.sop` | 5 | `cnl.property_statement`, `cnl.render`, `cnl.template`, `tool.result`, `turn.context` | `cnl.render` | `session.focus` | `count`, `different`, `emit`, `equal`, `first`, `join`, `last`, `string`, `unless` | 1 | 1 | 0 | 1 |
 | `reply.article_exact` | `stages/result-to-reply/label-alternative.sop` | 0 | `cnl.template`, `plan.label_choice`, `tool.result` | — | `cnl.render` | `count`, `different`, `emit`, `equal`, `join`, `ref` | 3 | 3 | 0 | 3 |
 | `reply.article_found` | `stages/result-to-reply/label-alternative.sop` | 0 | `cnl.template`, `plan.label_choice`, `tool.result` | — | `cnl.render` | `count`, `emit`, `equal`, `join`, `ref` | 2 | 2 | 0 | 2 |
 | `reply.article_kind_ambiguous` | `stages/result-to-reply/label-alternative.sop` | 0 | `cnl.template`, `plan.label_choice`, `tool.result` | `tool.result` | `cnl.render` | `count`, `emit`, `equal`, `join`, `matches`, `ref`, `unless` | 2 | 2 | 0 | 2 |
 | `reply.article_missing` | `stages/result-to-reply/label-alternative.sop` | 0 | `cnl.template`, `plan.label_choice`, `tool.result` | `tool.result` | `cnl.render` | `count`, `emit`, `equal`, `join`, `matches`, `ref`, `unless` | 2 | 2 | 0 | 2 |
-| `property.statement` | `stages/result-to-reply/property.sop` | 0 | `plan.goal`, `plan.step`, `syntax.nominal`, `syntax.relation`, `tool.result` | — | `cnl.property_statement` | `count`, `emit`, `equal`, `fold`, `join`, `ref`, `string` | 1 | 1 | 1 | 0 |
-| `property.render` | `stages/result-to-reply/property.sop` | 1 | `cnl.property_statement`, `cnl.template` | — | `cnl.render` | `emit`, `equal`, `join`, `ref` | 1 | 1 | 0 | 1 |
+| `property.statement` | `stages/result-to-reply/property.sop` | 0 | `plan.goal`, `plan.step`, `syntax.nominal`, `syntax.relation`, `tool.result` | — | `cnl.property_statement` | `count`, `emit`, `equal`, `fold`, `join`, `ref`, `string` | 2 | 2 | 2 | 0 |
+| `property.context_statement` | `stages/result-to-reply/property.sop` | 0 | `plan.goal`, `plan.step`, `session.focus`, `tool.result` | — | `cnl.property_statement` | `count`, `emit`, `equal`, `join`, `ref`, `string` | 1 | 1 | 1 | 0 |
+| `property.render` | `stages/result-to-reply/property.sop` | 1 | `cnl.property_statement`, `cnl.template` | — | `cnl.render` | `emit`, `equal`, `join`, `ref` | 3 | 3 | 0 | 3 |
 
 | Fixture family | Passing cases | Empty output | Absent fields | Negative status | Interrupted | Observed declarations |
 | --- | --- | --- | --- | --- | --- | --- |
 | `arithmetic-template-selection` | 1/1 | 0 | 0 | 0 | 0 | `reply.arithmetic` |
 | `article-result-selection` | 6/6 | 0 | 0 | 0 | 0 | `reply.article_exact`, `reply.article_found`, `reply.article_missing` |
 | `criterion-graph-outcome` | 3/3 | 0 | 0 | 1 | 0 | `reply.operand_value`, `reply.operand_status`, `reply.criterion_same`, `reply.criterion_different`, `reply.criterion_incomplete`, `reply.criterion_comparison` |
+| `delivered-factual-focus` | 4/4 | 0 | 0 | 0 | 0 | `reply.result`, `focus.description`, `focus.property`, `property.statement`, `property.context_statement`, `property.render` |
 | `empty-result-and-turn-set` | 1/1 | 1 | 0 | 0 | 0 | — |
 | `explicit-additional-status-template` | 8/8 | 0 | 0 | 0 | 0 | `reply.result` |
 | `indefinite-kind-identity` | 3/3 | 0 | 0 | 0 | 0 | `reply.article_found`, `reply.article_kind_ambiguous` |

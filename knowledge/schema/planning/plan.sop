@@ -63,4 +63,22 @@
 @ground.property_roles.source core.slot of=ground.property_roles key=source kind=ref type=syntax.clause required=true
 @ground.property_roles.question core.slot of=ground.property_roles key=question kind=ref type=syntax.nominal required=true
 @ground.property_roles.property core.slot of=ground.property_roles key=property kind=ref type=syntax.nominal required=true
-@plan.goal.property_source core.slot of=plan.goal key=property_source kind=ref type=syntax.relation
+@plan.goal.property_source core.slot of=plan.goal key=property_source kind=ref type=syntax.relation type=session.focus
+
+@turn.context core.type of=turn.context closed=true
+@turn.context.number core.slot of=turn.context key=number kind=integer min=1 required=true
+
+@session.focus core.type of=session.focus closed=true
+@session.focus.turn core.slot of=session.focus key=turn kind=integer min=1 required=true
+@session.focus.kind core.slot of=session.focus key=kind enum=description enum=property required=true
+@session.focus.relation core.slot of=session.focus key=relation kind=atom required=true
+@session.focus.entity core.slot of=session.focus key=entity kind=string required=true
+@session.focus.attribute core.slot of=session.focus key=attribute kind=string
+@session.focus.result_id core.slot of=session.focus key=result_id kind=string
+
+@plan.goal.context core.slot of=plan.goal key=context kind=ref type=session.focus
+
+@ground.followup_subject core.type of=ground.followup_subject closed=true
+@ground.followup_subject.source core.slot of=ground.followup_subject key=source kind=ref type=syntax.clause required=true
+@ground.followup_subject.target core.slot of=ground.followup_subject key=target kind=ref type=syntax.nominal required=true
+@ground.followup_subject.label core.slot of=ground.followup_subject key=label kind=string required=true

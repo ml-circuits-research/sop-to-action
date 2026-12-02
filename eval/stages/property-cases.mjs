@@ -49,3 +49,15 @@ propertyCases.push(
     [context, statement, '@template.property_statement cnl.template scope=property_statement status=found pattern="The {attribute} of {entity} is {value}."', render].join('\n'),
     '@reply chat.reply text="The inventor of Gauge is Alice." result=found source=$statement template=$template.property_statement'),
 );
+
+propertyCases.push(
+  example('result_to_reply', 'delivered-factual-focus', 'property-and-producing-turn',
+    context + '\n@clock turn.context number=4',
+    [statement, render, '@focus session.focus kind=property relation=inventor entity="Gauge" attribute="inventor" turn=4 result_id="result"'].join('\n')),
+);
+
+const carriedProperty = '@previous session.focus turn=1 kind=property relation=inventor attribute="inventor" entity="Meter"';
+const continuedGoal = '@goal plan.goal source=$clause context=$previous property_source=$previous label="Gauge" relation=inventor';
+propertyCases.push(example('result_to_reply', 'delivered-factual-focus', 'render-new-value-with-prior-property',
+  [carriedProperty, '@clause syntax.clause form=fragment', continuedGoal, method, graphStep, sourceEdge, found].join('\n'),
+  statement + '\n' + render));

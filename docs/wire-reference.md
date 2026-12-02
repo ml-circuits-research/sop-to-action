@@ -20,6 +20,33 @@ One regular-expression substitution, applied in declaration order. The normalize
 | `flags` | 1 | atom | Flags passed to the regular expression. |
 | `replacement` | 1 | string | JavaScript replacement text. |
 
+### `turn.context`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `number` | 1 | integer ≥1 | Position of the current turn in this session. Successful delivery commits the number. |
+
+### `session.focus`
+
+A completed factual turn can export its request frame for use on the next turn. Arrival order is serialized within a session. The frame contains no references into the previous turn's circuit. [Session contract](architecture.md#continuing-a-factual-request)
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | integer ≥1 | Number of the turn that produced this frame. |
+| `kind` | 1 | `description`, `property` | Type of the supported prior request. |
+| `relation` | 1 | atom | Requested relation retained for the new lookup. |
+| `entity` | 1 | string | Original subject of the delivered factual answer. |
+| `attribute` | 0–1 | string | Original natural-language property noun for a property question. |
+| `result_id` | 0–1 | string | Tool-result address in the producing turn's trace. |
+
+### `ground.followup_subject`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `source` | 1 | ref to `syntax.clause` | Current fragment with a continuation marker. |
+| `target` | 1 | ref to `syntax.nominal` | New subject named in the fragment. |
+| `label` | 1 | string | Lookup label built from the new nominal. |
+
 ### `turn.input`
 
 Original user input. The unsupported-reply path points to this wire. Arithmetic, sequence, and text transformation use it to recover literal input when punctuation, signs, spacing, or casing matter.
@@ -173,7 +200,8 @@ Grounded request for a relation and label, attributed to the originating clause.
 | `source` | 1 | ref to `syntax.clause` | Clause used to ground the request. |
 | `relation` | 1 | atom | Requested lookup relation. |
 | `label` | 1 | string | Label formed from the nominal's dependents and head. |
-| `property_source` | 0–1 | ref to `syntax.relation` | Owned relation between the property noun and the queried entity in a unary graph question. |
+| `property_source` | 0–1 | ref to `syntax.relation` or `session.focus` | Syntactic property relation, or inherited property on an explicit continuation. |
+| `context` | 0–1 | ref to `session.focus` | Previous frame that supplied the missing relation. |
 | `right_label` | 0–1 | string | When present, the second lookup label. The first operand is in `label`. |
 | `criterion` | 0–1 | atom | Explicit categorical comparison property, when requested. |
 
@@ -694,6 +722,7 @@ Declares a named stage. The graph requires one root with no predecessors. Other 
 | --- | --- | --- | --- |
 | `name` | 1 | atom | Unique stage name. |
 | `entry` | 0–1 | atom | Activation wire type synthesized when the stage has an entry. Graph rewrites use `exec.graph`. |
+| `carry_type` | 0+ | atom | Declared output type exported for the next successfully delivered turn in the same session. |
 | `input_schema` | 1 | atom | Incoming boundary schema identifier. |
 | `output_schema` | 1 | atom | Outgoing boundary schema identifier. |
 | `rule_world` | 1+ | atom | Ordered SOP modules under `knowledge/stages/`, containing rules or bindings for the declared interface. |

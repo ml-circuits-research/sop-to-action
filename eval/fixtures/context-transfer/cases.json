@@ -1,0 +1,94 @@
+{
+  "facts": [
+    {"id":"portugal-capital","label":"Portugal","relation":"capital","value":"Lisbon"},
+    {"id":"greece-capital","label":"Greece","relation":"capital","value":"Athens"},
+    {"id":"norway-capital","label":"Norway","relation":"capital","value":"Oslo"},
+    {"id":"portugal-currency","label":"Portugal","relation":"currency","value":"Euro"},
+    {"id":"norway-currency","label":"Norway","relation":"currency","value":"Norwegian krone"},
+    {"id":"japan-currency","label":"Japan","relation":"currency","value":"Japanese yen"},
+    {"id":"japan-capital","label":"Japan","relation":"capital","value":"Tokyo"},
+    {"id":"frankenstein-author","label":"Frankenstein","relation":"author","value":"Mary Shelley"},
+    {"id":"beloved-author","label":"Beloved","relation":"author","value":"Toni Morrison"},
+    {"id":"kahlo-birthplace","label":"Frida Kahlo","relation":"birthplace","value":"Coyoacán"},
+    {"id":"rodin-birthplace","label":"Auguste Rodin","relation":"birthplace","value":"Paris"},
+    {"id":"lovelace-description","label":"Ada Lovelace","relation":"description","value":"Ada Lovelace wrote notes about Charles Babbage's proposed Analytical Engine."},
+    {"id":"hopper-description","label":"Grace Hopper","relation":"description","value":"Grace Hopper helped develop early computer compilers."},
+    {"id":"ceres-description","label":"Ceres","relation":"description","value":"Ceres is the largest object in the main asteroid belt."},
+    {"id":"callisto-description","label":"Callisto","relation":"description","value":"Callisto is one of Jupiter's four Galilean moons."},
+    {"id":"andes-description","label":"Andes","relation":"description","value":"The Andes form a mountain chain along western South America."},
+    {"id":"sahara-description","label":"Sahara","relation":"description","value":"The Sahara is an extensive desert in northern Africa."},
+    {"id":"portugal-description","label":"Portugal","relation":"description","value":"Portugal is a country on the Iberian Peninsula."},
+    {"id":"greece-description","label":"Greece","relation":"description","value":"Greece is a country in southeastern Europe."},
+    {"id":"hopper-birthplace","label":"Grace Hopper","relation":"birthplace","value":"New York City"},
+    {"id":"mercury-planet","label":"Mercury","relation":"description","value":"Mercury is the innermost planet in the Solar System."},
+    {"id":"mercury-element","label":"Mercury","relation":"description","value":"Mercury is the chemical element with atomic number 80."}
+  ],
+  "dialogues": [
+    {"id":"property-switch","turns":[
+      {"text":"What is the capital of Portugal?","lookup":"portugal-capital"},
+      {"text":"What about Greece?","lookup":"greece-capital","from":1},
+      {"text":"What is the currency of Japan?","lookup":"japan-currency"},
+      {"text":"What about Norway?","lookup":"norway-currency","from":3}
+    ]},
+    {"id":"unrelated-then-describe","turns":[
+      {"text":"What is Ceres?","lookup":"ceres-description"},
+      {"text":"Who was Ada Lovelace?","lookup":"lovelace-description"},
+      {"text":"And Grace Hopper?","lookup":"hopper-description","from":2},
+      {"text":"What is Callisto?","lookup":"callisto-description"}
+    ]},
+    {"id":"books","turns":[
+      {"text":"Who is the author of Frankenstein?","lookup":"frankenstein-author"},
+      {"text":"What about Beloved?","lookup":"beloved-author","from":1}
+    ]},
+    {"id":"birthplace","turns":[
+      {"text":"What is the birthplace of Frida Kahlo?","lookup":"kahlo-birthplace"},
+      {"text":"And Auguste Rodin?","lookup":"rodin-birthplace","from":1}
+    ]},
+    {"id":"new-session-no-leak","turns":[
+      {"text":"What about Greece?","status":"unsupported"},
+      {"text":"What about Grace Hopper?","status":"unsupported"},
+      {"text":"And Auguste Rodin?","status":"unsupported"}
+    ]},
+    {"id":"failed-lookups-clear","turns":[
+      {"text":"What is the currency of Portugal?","lookup":"portugal-currency"},
+      {"text":"What about Neralia?","missing":{"label":"Neralia","relation":"currency"},"from":1},
+      {"text":"What about Japan?","status":"unsupported"},
+      {"text":"What is the capital of Norway?","lookup":"norway-capital"},
+      {"text":"What is Lumenite Hollow?","missing":{"label":"Lumenite Hollow","relation":"description"}},
+      {"text":"What about Greece?","status":"unsupported"}
+    ]},
+    {"id":"unsupported-turn-clears","turns":[
+      {"text":"What is the capital of Portugal?","lookup":"portugal-capital"},
+      {"text":"Explain why some cities are warmer at night.","status":"unsupported"},
+      {"text":"What about Greece?","status":"unsupported"}
+    ]},
+    {"id":"literal-mention-clears","turns":[
+      {"text":"What is the capital of Portugal?","lookup":"portugal-capital"},
+      {"text":"Repeat \"What about Greece?\"","status":"found","reply":"What about Greece?"},
+      {"text":"What about Norway?","status":"unsupported"}
+    ]},
+    {"id":"ambiguous-follow-ups","turns":[
+      {"text":"What is the capital of Portugal?","lookup":"portugal-capital"},
+      {"text":"What about Greece and Norway?","status":"unsupported"},
+      {"text":"What about Norway?","status":"unsupported"},
+      {"text":"What are the Andes?","lookup":"andes-description"},
+      {"text":"What about it?","status":"unsupported"},
+      {"text":"What about Sahara?","status":"unsupported"}
+    ]},
+    {"id":"bare-referent-outside-contract","turns":[
+      {"text":"What is the capital of Portugal?","lookup":"portugal-capital"},
+      {"text":"Greece?","status":"unsupported"}
+    ]},
+    {"id":"qualified-follow-ups","turns":[
+      {"text":"What is the capital of Portugal?","lookup":"portugal-capital"},
+      {"text":"What about Greece in 1825?","status":"unsupported"},
+      {"text":"What is the capital of Portugal?","lookup":"portugal-capital"},
+      {"text":"What about Greece? Answer with one word.","status":"unsupported"}
+    ]},
+    {"id":"ambiguity-clears","turns":[
+      {"text":"What is Ceres?","lookup":"ceres-description"},
+      {"text":"What about Mercury?","ambiguous":["mercury-planet","mercury-element"],"from":1},
+      {"text":"What about Callisto?","status":"unsupported"}
+    ]}
+  ]
+}

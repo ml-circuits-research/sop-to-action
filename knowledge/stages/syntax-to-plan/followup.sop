@@ -1,0 +1,44 @@
+# Two explicit fragment frames identify the new nominal without guessing an
+# omitted verb, comparing the entities, or rereading the prior turn.
+@followup.and graph.rule
+  when="syntax.clause id=?source form=fragment count.verb=0 count.auxiliary=0 count.negation=0 count.subject=0 count.modifier=0 count.ellipsis=0 count.discourse=1 fold.discourse=and count.complement=1 complement=?target"
+  when="syntax.nominal id=?target head=?head all.dependent=?prefix"
+  unless="syntax.clause different.id=?source"
+  unless="syntax.nominal different.id=?target"
+  unless="syntax.coordination"
+  unless="syntax.relation"
+  emit="ground.followup_subject ref.source=?source ref.target=?target words.label=?prefix words.label=?head"
+
+@followup.what_about graph.rule
+  when="syntax.clause id=?source form=fragment count.verb=0 count.auxiliary=0 count.negation=0 count.subject=0 count.modifier=0 count.ellipsis=0 count.complement=1 complement=?question"
+  when="syntax.nominal id=?question fold.head=what count.dependent=0"
+  when="syntax.relation id=?relation from=?source to=?target different.to=?question count.marker=1 fold.marker=about count.negation=0"
+  when="syntax.nominal id=?target head=?head all.dependent=?prefix"
+  unless="syntax.clause different.id=?source"
+  unless="syntax.clause id=?source different.discourse=and"
+  unless="syntax.nominal different.id=?question different.id=?target"
+  unless="syntax.coordination"
+  unless="syntax.relation different.id=?relation"
+  emit="ground.followup_subject ref.source=?source ref.target=?target words.label=?prefix words.label=?head"
+
+# A bare common noun can be an editing instruction in the same syntax frame.
+# Case, referential boundaries and explicit question punctuation constrain
+# this rule to nominal continuations for which the reader provides evidence.
+@followup.bind graph.rule stage=1
+  when="ground.followup_subject source=?source target=?target label=?label fold.label=?folded"
+  when="syntax.nominal id=?target fold.head=?head_fold different.head=?head_fold"
+  when="session.focus id=?focus relation=?relation different.fold.entity=?folded"
+  unless="session.focus different.id=?focus"
+  unless="session.focus id=?focus kind=property count.attribute=0"
+  when="turn.input matches.text=\"\\\\?\\\\s*$\""
+  unless="turn.input matches.text=\"[\\\"“”«»„\\\\x60]|(?<![\\\\p{L}\\\\p{N}])['‘’]|['‘’](?![\\\\p{L}\\\\p{N}])\""
+  unless="ground.followup_subject source=?source target=?target matches.label=\"[;,!?]|\\\\b(?:and|or|nor|versus|vs|compared|not|never|without|except|each|every|either|both|my|your|our|their|his|her|its|this|that|these|those|one|them|it|you|me|here|there)\\\\b\""
+  unless="session.focus id=?focus kind=property matches.attribute=\"^\\\\s*$\""
+  emit="plan.goal ref.source=?source ref.context=?focus relation=?relation string.label=?label"
+
+# A property continuation has the same graph-lookup requirements as a
+# lexical property request. The prior focus carries the property noun.
+@followup.property_source graph.rule stage=2
+  when="plan.goal id=?goal context=?focus relation=?relation count.property_source=0"
+  when="session.focus id=?focus kind=property relation=?relation"
+  update="plan.goal at=?goal ref.property_source=?focus"

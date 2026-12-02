@@ -6,7 +6,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { Circuit } from '../core/circuit.mjs';
-import { parseSop, formatSop, attrFirst, attrValues } from '../core/sop.mjs';
+import { parseSop, formatSop, attrFirst, attrValues, readVal, writeVal } from '../core/sop.mjs';
 import { executeWireStage, parseWireStages } from '../core/wire-stages.mjs';
 import { graphRulePrimitive, parseGraphRules } from '../core/graph-rules.mjs';
 import { preflightGraphRules } from '../core/graph-rule-preflight.mjs';
@@ -137,6 +137,81 @@ export function compileWireProgram(store, stageName) {
   return { validator, program: compile(validator, store, stageName) };
 }
 
+function sessionFrame(exports, number, validator) {
+  if (!exports.size) return [];
+  const addresses = new Map([...exports.keys()].map((id) => [id, `carry.${number}.${id}`]));
+  const frame = [...exports.values()].map((wire) => ({
+    id: addresses.get(wire.id),
+    type: wire.type,
+    attrs: Object.fromEntries(Object.entries(wire.attrs).map(([name, values]) => [
+      name, values.map((token) => {
+        const value = readVal(token);
+        if (value.kind !== 'ref') return token;
+        if (!addresses.has(value.v)) throw new Error(`Uncarried reference ${value.v} in ${wire.id}.${name}`);
+        return writeVal(addresses.get(value.v), 'ref');
+      }),
+    ])),
+  }));
+  validate(validator, frame);
+  return frame;
+}
+
+export function createWireSession({ validator, program, reader }) {
+  let frame = [];
+  let number = 1;
+  let queue = Promise.resolve();
+
+  async function runTurn(text, captureStages, syntaxSopOverride) {
+    const parsed = syntaxSopOverride === undefined ? await reader.parse(text) : { sop: syntaxSopOverride };
+    const syntax = parseSop(parsed.sop || '');
+    if (syntax.some((wire) => !wire.type.startsWith('syntax.'))) throw new Error('Non-syntax input from reader');
+    validate(validator, syntax);
+    const initial = new Circuit();
+    const context = initial.makeWire('turn.context', 'turn.context', { number });
+    const input = initial.makeWire('turn.input', 'turn.input', { text }, { text: 'string' });
+    let wires = [...syntax, input, context, ...frame];
+    if (new Set(wires.map(({ id }) => id)).size !== wires.length) throw new Error('Duplicate turn input address');
+    const exports = new Map();
+    const traces = [];
+    for (const { stage, registry, defaults, limits, fingerprint } of program) {
+      const schemas = new Map([[stage.inputSchema, validator], [stage.outputSchema, validator]]);
+      const execution = executeWireStage([...wires, ...defaults], stage, registry, { schemas, ...limits });
+      traces.push({ name: stage.name, status: execution.status, program: fingerprint, world: stage.ruleWorld,
+        worlds: [...stage.ruleWorlds, ...stage.bindingWorlds], preferences: stage.preferenceWorld,
+        interface: stage.interfaceName, outputCount: execution.outputs.length,
+        ...(captureStages && { input: formatSop(execution.initial), output: formatSop(execution.outputs), waves: execution.waves }) });
+      if (execution.status !== 'quiescent') throw new Error(`Interrupted stage ${stage.name}: ${execution.status}`);
+      if (stage.carryTypes.size) {
+        for (const wire of execution.outputs) {
+          if (stage.carryTypes.has(wire.type)) exports.set(wire.id, wire);
+        }
+      }
+      wires = execution.wires;
+    }
+    const circuit = new Circuit(wires);
+    const replies = circuit.byType('chat.reply');
+    if (replies.length !== 1) throw new Error('Expected a single CNL reply');
+    const result = {
+      reply: attrFirst(replies[0], 'text'), circuit, stages: traces,
+      ...(captureStages && { text, syntax: formatSop(syntax) }),
+      meta: { status: attrFirst(replies[0], 'result'), reader: reader.name,
+        nluStatus: parsed.status ?? (syntax.length ? 'ok' : 'no-match'),
+        candidates: parsed.candidateCount ?? parsed.candidates?.length ?? Number(syntax.length > 0), wireStages: traces },
+    };
+    frame = sessionFrame(exports, number, validator);
+    number++;
+    return result;
+  }
+
+  return {
+    turn(text, { captureStages = false, syntaxSopOverride } = {}) {
+      const result = queue.then(() => runTurn(text, captureStages, syntaxSopOverride));
+      queue = result.then(() => undefined, () => undefined);
+      return result;
+    },
+  };
+}
+
 export async function createSynthesizer({ storage = 'sqlite', sqlitePath = existsSync(file('data/browser.sqlite')) ? file('data/browser.sqlite') : file('data/knowledge.sqlite'),
   records, edges, aliases, nluReader, nluStrategy = 'brainvss', strategy = 'wire' } = {}) {
   if (strategy !== 'wire') throw new Error(`Unknown strategy ${strategy}`);
@@ -148,33 +223,7 @@ export async function createSynthesizer({ storage = 'sqlite', sqlitePath = exist
     return {
       nluEngine: reader.name, schemaValidator: validator, strategy,
       validateCircuit: (c) => validator.validate(c, { strictUnknownTypes: true }),
-      createSession() {
-        return { async turn(text, { captureStages = false, syntaxSopOverride } = {}) {
-          const parsed = syntaxSopOverride === undefined ? await reader.parse(text) : { sop: syntaxSopOverride };
-          const syntax = parseSop(parsed.sop || '');
-          if (syntax.some((w) => !w.type.startsWith('syntax.'))) throw new Error('Non-syntax input from reader');
-          validate(validator, syntax);
-          const initial = new Circuit(syntax);
-          initial.addWire(initial.makeWire('turn.input', 'turn.input', { text }, { text: 'string' }));
-          let wires = initial.wires;
-          const traces = [];
-          for (const { stage, registry, defaults, limits, fingerprint } of program) {
-            const input = [...wires, ...defaults];
-            const schemas = new Map([[stage.inputSchema, validator], [stage.outputSchema, validator]]);
-            const execution = executeWireStage(input, stage, registry, { schemas, ...limits });
-            traces.push({ name: stage.name, status: execution.status, program: fingerprint, world: stage.ruleWorld, worlds: [...stage.ruleWorlds, ...stage.bindingWorlds], preferences: stage.preferenceWorld, interface: stage.interfaceName, outputCount: execution.outputs.length,
-              ...(captureStages && { input: formatSop(execution.initial), output: formatSop(execution.outputs), waves: execution.waves }) });
-            if (execution.status !== 'quiescent') throw new Error(`Interrupted stage ${stage.name}: ${execution.status}`);
-            wires = execution.wires;
-          }
-          const circuit = new Circuit(wires);
-          const replies = circuit.byType('chat.reply');
-          if (replies.length !== 1) throw new Error('Expected a single CNL reply');
-          return { reply: attrFirst(replies[0], 'text'), circuit, stages: traces,
-            ...(captureStages && { text, syntax: formatSop(syntax) }),
-            meta: { status: attrFirst(replies[0], 'result'), reader: reader.name, nluStatus: parsed.status ?? (syntax.length ? 'ok' : 'no-match'), candidates: parsed.candidateCount ?? parsed.candidates?.length ?? Number(syntax.length > 0), wireStages: traces } };
-        } };
-      },
+      createSession: () => createWireSession({ validator, program, reader }),
       async close() { try { if (!nluReader) await reader.close(); } finally { store?.close(); } },
     };
   } catch (error) { store?.close(); throw error; }

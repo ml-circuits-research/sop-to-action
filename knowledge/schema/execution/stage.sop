@@ -10,6 +10,7 @@
 @wire.stage.interface core.slot of=wire.stage key=interface kind=atom required=true
 @wire.stage.input_type core.slot of=wire.stage key=input_type kind=atom many=true
 @wire.stage.output_type core.slot of=wire.stage key=output_type kind=atom many=true
+@wire.stage.carry_type core.slot of=wire.stage key=carry_type kind=atom many=true
 @wire.stage.policy core.slot of=wire.stage key=policy kind=atom
 @wire.stage.policy_world core.slot of=wire.stage key=policy_world kind=atom
 @wire.stage.policy_input core.slot of=wire.stage key=policy_input kind=atom many=true

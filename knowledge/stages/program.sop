@@ -3,12 +3,12 @@
   input_schema=syntax output_schema=goal
   rule_world=syntax-to-plan/rules.sop rule_world=syntax-to-plan/property.sop rule_world=syntax-to-plan/arithmetic.sop
   rule_world=syntax-to-plan/sequence.sop rule_world=syntax-to-plan/text-transform.sop
-  rule_world=syntax-to-plan/artifact.sop rule_world=syntax-to-plan/descriptions.sop rule_world=syntax-to-plan/label-alternative.sop
+  rule_world=syntax-to-plan/followup.sop rule_world=syntax-to-plan/artifact.sop rule_world=syntax-to-plan/descriptions.sop rule_world=syntax-to-plan/label-alternative.sop
   binding_world=syntax-to-plan/expressions.sop
   preference_world=defaults/syntax-to-plan.sop context_world=preferences/defaults/arithmetic-grounding.sop
   context_world=preferences/defaults/sequence-grounding.sop context_world=preferences/defaults/artifact.sop
   input_type=syntax.nominal input_type=syntax.clause input_type=syntax.relation input_type=syntax.coordination
-  input_type=ground.property internal_type=ground.property_roles
+  internal_type=ground.followup_subject input_type=session.focus input_type=ground.property internal_type=ground.property_roles
   input_type=ground.lexeme input_type=ground.pair_lexeme input_type=ground.criterion input_type=turn.input
   input_type=ground.expression_grammar input_type=ground.sequence_request input_type=ground.sequence_start
   context_world=preferences/defaults/description-grounding.sop
@@ -62,14 +62,17 @@
   input_schema=result output_schema=message
   rule_world=result-to-reply/rules.sop rule_world=result-to-reply/arithmetic.sop
   rule_world=result-to-reply/sequence.sop rule_world=result-to-reply/text-transform.sop
+  rule_world=result-to-reply/focus.sop
   rule_world=result-to-reply/label-alternative.sop rule_world=result-to-reply/property.sop
   preference_world=defaults/result-to-reply.sop context_world=cnl/answers.sop context_world=cnl/arithmetic.sop
   context_world=cnl/sequence.sop context_world=cnl/text-transform.sop
   input_type=tool.result input_type=plan.pair input_type=cnl.result_wording input_type=turn.input
   input_type=cnl.template input_type=tool.arithmetic_value input_type=tool.sequence_result
   input_type=tool.text_result input_type=plan.label_choice
+  input_type=turn.context input_type=session.focus
   input_type=plan.step input_type=plan.goal input_type=syntax.relation input_type=syntax.nominal
   internal_type=cnl.result_phrase internal_type=cnl.comparison_status
+  carry_type=session.focus output_type=session.focus
   output_type=cnl.property_statement output_type=cnl.comparison output_type=cnl.render
 
 @speak wire.stage

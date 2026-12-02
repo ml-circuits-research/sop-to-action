@@ -64,6 +64,8 @@ export function parseWireStages(text) {
     const interfaceName = attrFirst(wire, 'interface');
     const inputTypes = new Set(attrValues(wire, 'input_type'));
     const outputTypes = new Set(attrValues(wire, 'output_type'));
+    const carries = attrValues(wire, 'carry_type');
+    const carryTypes = new Set(carries);
     const internalTypes = new Set(attrValues(wire, 'internal_type'));
     const consumeTypes = new Set(attrValues(wire, 'consume_type'));
     const after = attrValues(wire, 'after');
@@ -78,12 +80,13 @@ export function parseWireStages(text) {
     ];
     if (wire.type !== 'wire.stage' || !name || stages.has(name)
       || new Set([...ruleWorlds, ...bindingWorlds]).size !== ruleWorlds.length + bindingWorlds.length
+      || carryTypes.size !== carries.length || carries.some((type) => !outputTypes.has(type))
       || !inputSchema || !outputSchema || !ruleWorld || !interfaceName || (policyWorld && !policy)
       || requirements.some(({ alternatives }) => alternatives.some(({ type }) => !outputTypes.has(type)))) {
       throw new Error(`Invalid wire stage ${wire.id}`);
     }
     stages.set(name, { name, entry, inputSchema, outputSchema, ruleWorld, ruleWorlds, bindingWorlds, interfaceName,
-      inputTypes, outputTypes, internalTypes, consumeTypes, after, root, requirements, policy, policyWorld, policyInputs,
+      inputTypes, outputTypes, carryTypes, internalTypes, consumeTypes, after, root, requirements, policy, policyWorld, policyInputs,
       preferenceWorld: attrFirst(wire, 'preference_world'), contextWorlds: attrValues(wire, 'context_world') });
   }
   return orderStages(stages);

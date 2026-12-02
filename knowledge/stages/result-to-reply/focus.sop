@@ -1,0 +1,20 @@
+# Export only the intent demonstrated by the selected, evidence-backed message.
+# The result ID identifies its producer in the trace of this numbered turn.
+@focus.description graph.rule stage=5
+  when="turn.context number=?turn"
+  when="cnl.render id=?render count.input=2 first.input=?result last.input=?template"
+  when="cnl.template id=?template status=found count.scope=0"
+  when="tool.result id=?result status=found step=?step evidence=?evidence"
+  when="plan.step id=?step goal=?goal operation=lookup"
+  when="plan.goal id=?goal relation=description label=?entity count.right_label=0 count.property_source=0"
+  unless="cnl.render different.id=?render"
+  emit="session.focus kind=description relation=description string.entity=?entity turn=?turn string.result_id=?result"
+
+@focus.property graph.rule stage=5
+  when="turn.context number=?turn"
+  when="cnl.render id=?render count.input=2 first.input=?statement last.input=?template"
+  when="cnl.template id=?template status=found scope=property_statement"
+  when="cnl.property_statement id=?statement result=?result attribute=?attribute entity=?entity"
+  when="tool.result id=?result status=found relation=?relation evidence=?evidence"
+  unless="cnl.render different.id=?render"
+  emit="session.focus kind=property relation=?relation string.entity=?entity string.attribute=?attribute turn=?turn string.result_id=?result"
