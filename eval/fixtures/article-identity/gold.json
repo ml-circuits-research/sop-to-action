@@ -1,0 +1,547 @@
+{
+  "seed": "definite-article-wikidata-v1",
+  "allArticleLabels": 8276,
+  "all": {
+    "missing_bare": 4994,
+    "different": 291,
+    "same": 2203,
+    "ambiguous": 788
+  },
+  "exactMissSingleBareDescription": {
+    "same": 346,
+    "different": 102,
+    "ambiguous": 358,
+    "missing_bare": 83
+  },
+  "eligibleForWording": {
+    "ambiguous": 354,
+    "same": 325,
+    "missing_bare": 77,
+    "different": 100
+  },
+  "cases": [
+    {
+      "label": "the engine",
+      "group": "ambiguous",
+      "fullTerms": [
+        "Q221341"
+      ],
+      "bareTerms": [
+        "Q2622299",
+        "Q44167",
+        "Q93301"
+      ],
+      "record": "simplewiki.8382.description"
+    },
+    {
+      "label": "the royal institute of british architects",
+      "group": "ambiguous",
+      "fullTerms": [
+        "Q17549828"
+      ],
+      "bareTerms": [
+        "Q1067943",
+        "Q17549828"
+      ],
+      "record": "simplewiki.246339.description"
+    },
+    {
+      "label": "the lane",
+      "group": "ambiguous",
+      "fullTerms": [
+        "Q186425"
+      ],
+      "bareTerms": [
+        "Q1251403",
+        "Q2754726",
+        "Q733553"
+      ],
+      "record": "simplewiki.500478.description"
+    },
+    {
+      "label": "the fish",
+      "group": "ambiguous",
+      "fullTerms": [
+        "Q869427"
+      ],
+      "bareTerms": [
+        "Q152",
+        "Q317441"
+      ],
+      "record": "simplewiki.285.description"
+    },
+    {
+      "label": "the boy",
+      "group": "ambiguous",
+      "fullTerms": [
+        "Q5480"
+      ],
+      "bareTerms": [
+        "Q20967824",
+        "Q3010"
+      ],
+      "record": "simplewiki.7707.description"
+    },
+    {
+      "label": "the kiss",
+      "group": "ambiguous",
+      "fullTerms": [
+        "Q1195062",
+        "Q3220192",
+        "Q698487"
+      ],
+      "bareTerms": [
+        "Q124179",
+        "Q21500732",
+        "Q7307"
+      ],
+      "record": "simplewiki.17937.description"
+    },
+    {
+      "label": "the shark",
+      "group": "ambiguous",
+      "fullTerms": [
+        "Q381941"
+      ],
+      "bareTerms": [
+        "Q1237652",
+        "Q7372"
+      ],
+      "record": "simplewiki.9067.description"
+    },
+    {
+      "label": "the metropolitan opera",
+      "group": "ambiguous",
+      "fullTerms": [
+        "Q10583424",
+        "Q188031"
+      ],
+      "bareTerms": [],
+      "record": "simplewiki.180102.description"
+    },
+    {
+      "label": "the cold war",
+      "group": "ambiguous",
+      "fullTerms": [
+        "Q8683"
+      ],
+      "bareTerms": [
+        "Q2089457",
+        "Q4176199",
+        "Q8683"
+      ],
+      "record": "simplewiki.1949.description"
+    },
+    {
+      "label": "the kremlin",
+      "group": "ambiguous",
+      "fullTerms": [
+        "Q2060629"
+      ],
+      "bareTerms": [
+        "Q133274",
+        "Q2060629",
+        "Q263274"
+      ],
+      "record": "simplewiki.182222.description"
+    },
+    {
+      "label": "the chancellor",
+      "group": "ambiguous",
+      "fullTerms": [
+        "Q283676"
+      ],
+      "bareTerms": [
+        "Q1061649",
+        "Q373085",
+        "Q4970706",
+        "Q61061"
+      ],
+      "record": "simplewiki.12187.description"
+    },
+    {
+      "label": "the journey",
+      "group": "ambiguous",
+      "fullTerms": [
+        "Q3987765"
+      ],
+      "bareTerms": [
+        "Q464749",
+        "Q61509"
+      ],
+      "record": "simplewiki.39318.description"
+    },
+    {
+      "label": "the geographer",
+      "group": "different",
+      "fullTerms": [
+        "Q45130"
+      ],
+      "bareTerms": [
+        "Q901402"
+      ],
+      "record": "simplewiki.86358.description"
+    },
+    {
+      "label": "the computer museum",
+      "group": "different",
+      "fullTerms": [
+        "Q964035"
+      ],
+      "bareTerms": [
+        "Q1093436"
+      ],
+      "record": "simplewiki.321712.description"
+    },
+    {
+      "label": "the grammar",
+      "group": "different",
+      "fullTerms": [
+        "Q4666924"
+      ],
+      "bareTerms": [
+        "Q8091"
+      ],
+      "record": "simplewiki.299.description"
+    },
+    {
+      "label": "the snow leopard",
+      "group": "different",
+      "fullTerms": [
+        "Q3794434"
+      ],
+      "bareTerms": [
+        "Q30197"
+      ],
+      "record": "simplewiki.31200.description"
+    },
+    {
+      "label": "the jurist",
+      "group": "different",
+      "fullTerms": [
+        "Q1194663"
+      ],
+      "bareTerms": [
+        "Q185351"
+      ],
+      "record": "simplewiki.22572.description"
+    },
+    {
+      "label": "the salamander",
+      "group": "different",
+      "fullTerms": [
+        "Q334990"
+      ],
+      "bareTerms": [
+        "Q53663"
+      ],
+      "record": "simplewiki.6085.description"
+    },
+    {
+      "label": "the saxons",
+      "group": "different",
+      "fullTerms": [
+        "Q812073"
+      ],
+      "bareTerms": [
+        "Q101985"
+      ],
+      "record": "simplewiki.47637.description"
+    },
+    {
+      "label": "the louvre",
+      "group": "different",
+      "fullTerms": [
+        "Q19675"
+      ],
+      "bareTerms": [
+        "Q1461794"
+      ],
+      "record": "simplewiki.5247.description"
+    },
+    {
+      "label": "the stern",
+      "group": "different",
+      "fullTerms": [
+        "Q9251"
+      ],
+      "bareTerms": [
+        "Q158322"
+      ],
+      "record": "simplewiki.67388.description"
+    },
+    {
+      "label": "the teutonic knights",
+      "group": "different",
+      "fullTerms": [
+        "Q1214098"
+      ],
+      "bareTerms": [
+        "Q48189"
+      ],
+      "record": "simplewiki.73553.description"
+    },
+    {
+      "label": "the malle",
+      "group": "different",
+      "fullTerms": [
+        "Q465811"
+      ],
+      "bareTerms": [
+        "Q917591"
+      ],
+      "record": "simplewiki.119006.description"
+    },
+    {
+      "label": "the british invasion",
+      "group": "different",
+      "fullTerms": [
+        "Q16744717"
+      ],
+      "bareTerms": [
+        "Q211418"
+      ],
+      "record": "simplewiki.117341.description"
+    },
+    {
+      "label": "the george polk awards",
+      "group": "missing_bare",
+      "fullTerms": [
+        "Q845188"
+      ],
+      "bareTerms": [],
+      "record": "simplewiki.785979.description"
+    },
+    {
+      "label": "the olive tree",
+      "group": "missing_bare",
+      "fullTerms": [
+        "Q1134161"
+      ],
+      "bareTerms": [],
+      "record": "simplewiki.23407.description"
+    },
+    {
+      "label": "the porch",
+      "group": "missing_bare",
+      "fullTerms": [
+        "Q48235"
+      ],
+      "bareTerms": [],
+      "record": "simplewiki.934263.description"
+    },
+    {
+      "label": "the swordfish",
+      "group": "missing_bare",
+      "fullTerms": [
+        "Q8837"
+      ],
+      "bareTerms": [],
+      "record": "simplewiki.74366.description"
+    },
+    {
+      "label": "the unforgiven",
+      "group": "missing_bare",
+      "fullTerms": [
+        "Q923359"
+      ],
+      "bareTerms": [],
+      "record": "simplewiki.22668.description"
+    },
+    {
+      "label": "the fury",
+      "group": "missing_bare",
+      "fullTerms": [
+        "Q1140282"
+      ],
+      "bareTerms": [],
+      "record": "simplewiki.407336.description"
+    },
+    {
+      "label": "the river of no return",
+      "group": "missing_bare",
+      "fullTerms": [
+        "Q601853"
+      ],
+      "bareTerms": [],
+      "record": "simplewiki.805117.description"
+    },
+    {
+      "label": "the shark tank",
+      "group": "missing_bare",
+      "fullTerms": [
+        "Q261863"
+      ],
+      "bareTerms": [],
+      "record": "simplewiki.379495.description"
+    },
+    {
+      "label": "the wigwam",
+      "group": "missing_bare",
+      "fullTerms": [
+        "Q11335096"
+      ],
+      "bareTerms": [],
+      "record": "simplewiki.947219.description"
+    },
+    {
+      "label": "the boarding house",
+      "group": "missing_bare",
+      "fullTerms": [
+        "Q9304394"
+      ],
+      "bareTerms": [],
+      "record": "simplewiki.974268.description"
+    },
+    {
+      "label": "the london irish",
+      "group": "missing_bare",
+      "fullTerms": [
+        "Q1193020"
+      ],
+      "bareTerms": [],
+      "record": "simplewiki.409865.description"
+    },
+    {
+      "label": "the ruler",
+      "group": "missing_bare",
+      "fullTerms": [
+        "Q708620"
+      ],
+      "bareTerms": [],
+      "record": "simplewiki.35670.description"
+    },
+    {
+      "label": "the hooghly river",
+      "group": "same",
+      "fullTerms": [
+        "Q739687"
+      ],
+      "bareTerms": [
+        "Q739687"
+      ],
+      "record": "simplewiki.547863.description"
+    },
+    {
+      "label": "the scottish cup",
+      "group": "same",
+      "fullTerms": [
+        "Q308822"
+      ],
+      "bareTerms": [
+        "Q308822"
+      ],
+      "record": "simplewiki.121752.description"
+    },
+    {
+      "label": "the abel prize",
+      "group": "same",
+      "fullTerms": [
+        "Q188184"
+      ],
+      "bareTerms": [
+        "Q188184"
+      ],
+      "record": "simplewiki.637923.description"
+    },
+    {
+      "label": "the eiffel tower",
+      "group": "same",
+      "fullTerms": [
+        "Q243"
+      ],
+      "bareTerms": [
+        "Q243"
+      ],
+      "record": "simplewiki.5246.description"
+    },
+    {
+      "label": "the manic street preachers",
+      "group": "same",
+      "fullTerms": [
+        "Q217025"
+      ],
+      "bareTerms": [
+        "Q217025"
+      ],
+      "record": "simplewiki.246316.description"
+    },
+    {
+      "label": "the jardin des plantes",
+      "group": "same",
+      "fullTerms": [
+        "Q730948"
+      ],
+      "bareTerms": [
+        "Q730948"
+      ],
+      "record": "simplewiki.416268.description"
+    },
+    {
+      "label": "the mind",
+      "group": "same",
+      "fullTerms": [
+        "Q450"
+      ],
+      "bareTerms": [
+        "Q450"
+      ],
+      "record": "simplewiki.8568.description"
+    },
+    {
+      "label": "the black eyed peas",
+      "group": "same",
+      "fullTerms": [
+        "Q134541"
+      ],
+      "bareTerms": [
+        "Q134541"
+      ],
+      "record": "simplewiki.13796.description"
+    },
+    {
+      "label": "the naked lunch",
+      "group": "same",
+      "fullTerms": [
+        "Q379286"
+      ],
+      "bareTerms": [
+        "Q379286"
+      ],
+      "record": "simplewiki.132705.description"
+    },
+    {
+      "label": "the university of aberdeen",
+      "group": "same",
+      "fullTerms": [
+        "Q270532"
+      ],
+      "bareTerms": [
+        "Q270532"
+      ],
+      "record": "simplewiki.905510.description"
+    },
+    {
+      "label": "the fox broadcasting company",
+      "group": "same",
+      "fullTerms": [
+        "Q166419"
+      ],
+      "bareTerms": [
+        "Q166419"
+      ],
+      "record": "simplewiki.26943.description"
+    },
+    {
+      "label": "the allman brothers band",
+      "group": "same",
+      "fullTerms": [
+        "Q507327"
+      ],
+      "bareTerms": [
+        "Q507327"
+      ],
+      "record": "simplewiki.9317.description"
+    }
+  ]
+}
