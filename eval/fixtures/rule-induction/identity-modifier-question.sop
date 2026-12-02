@@ -1,0 +1,77 @@
+# Observed spaCy parses for WHo am i? / WHo am i?! with identifiers made distinct.
+# Other rows are marked when a field was intervened on to distinguish a guard.
+@identity induction.task rule=wire.state.identity_question_modifier
+@identity.clause induction.input role=clause type=syntax.clause field=id field=form field=verb field=modifier field=subject field=count.negation field=count.modifier field=count.complement field=count.subject guard=form guard=verb guard=modifier guard=count.negation guard=count.modifier guard=count.complement guard=count.subject
+@identity.subject induction.input role=speaker type=syntax.nominal field=id field=head guard=head
+@identity.output induction.output role=question type=wire.state_question field=key field=source
+@plain.c syntax.clause form=interrogative verb="am" modifier="WHo" subject=$plain.s
+@plain.s syntax.nominal head="i"
+@plain.question wire.state_question key=user_name source=$plain.c
+@plain induction.example split=train label=positive input=$plain.c input=$plain.s output=$plain.question
+@plain.clause_binding induction.binding example=$plain role=clause wire=$plain.c
+@plain.speaker_binding induction.binding example=$plain role=speaker wire=$plain.s
+@plain.question_binding induction.binding example=$plain role=question wire=$plain.question
+
+@punctuation.c syntax.clause form=interrogative verb="am" modifier="WHo" subject=$punctuation.s
+@punctuation.s syntax.nominal head="i"
+@punctuation.question wire.state_question key=user_name source=$punctuation.c
+@punctuation induction.example split=train label=positive input=$punctuation.c input=$punctuation.s output=$punctuation.question
+@punctuation.clause_binding induction.binding example=$punctuation role=clause wire=$punctuation.c
+@punctuation.speaker_binding induction.binding example=$punctuation role=speaker wire=$punctuation.s
+@punctuation.question_binding induction.binding example=$punctuation role=question wire=$punctuation.question
+
+@location.c syntax.clause form=interrogative verb="am" modifier="Where" subject=$location.s
+@location.s syntax.nominal head="I"
+@location induction.example split=train label=negative input=$location.c input=$location.s
+
+@negated.c syntax.clause form=interrogative verb="am" modifier="WHo" subject=$negated.s negation="not"
+@negated.s syntax.nominal head="i"
+@negated induction.example split=train label=negative input=$negated.c input=$negated.s
+
+@qualified.c syntax.clause form=interrogative verb="am" modifier="WHo" subject=$qualified.s modifier="really"
+@qualified.s syntax.nominal head="i"
+@qualified induction.example split=train label=negative input=$qualified.c input=$qualified.s
+
+# Controlled one-field interventions on the syntax graph.
+@different_verb.c syntax.clause form=interrogative verb="was" modifier="WHo" subject=$different_verb.s
+@different_verb.s syntax.nominal head="i"
+@different_verb induction.example split=train label=negative input=$different_verb.c input=$different_verb.s
+
+@different_form.c syntax.clause form=declarative verb="am" modifier="WHo" subject=$different_form.s
+@different_form.s syntax.nominal head="i"
+@different_form induction.example split=train label=negative input=$different_form.c input=$different_form.s
+
+@added_complement.c syntax.clause form=interrogative verb="am" modifier="WHo" subject=$added_complement.s complement=$added_complement.other
+@added_complement.s syntax.nominal head="i"
+@added_complement.other syntax.nominal head="you"
+@added_complement induction.example split=train label=negative input=$added_complement.c input=$added_complement.s input=$added_complement.other
+
+@added_subject.c syntax.clause form=interrogative verb="am" modifier="WHo" subject=$added_subject.s subject=$added_subject.other
+@added_subject.s syntax.nominal head="i"
+@added_subject.other syntax.nominal head="you"
+@added_subject induction.example split=train label=negative input=$added_subject.c input=$added_subject.s input=$added_subject.other
+
+@different_speaker.c syntax.clause form=interrogative verb="am" modifier="WHo" subject=$different_speaker.s
+@different_speaker.s syntax.nominal head="he"
+@different_speaker induction.example split=train label=negative input=$different_speaker.c input=$different_speaker.s
+
+@other_casing.c syntax.clause form=interrogative verb="am" modifier="WHo" subject=$other_casing.s
+@other_casing.s syntax.nominal head="I"
+@other_casing.question wire.state_question key=user_name source=$other_casing.c
+@other_casing induction.example split=heldout label=positive input=$other_casing.c input=$other_casing.s output=$other_casing.question
+
+@location_counterfactual.c syntax.clause form=interrogative verb="am" modifier="Where" subject=$location_counterfactual.s
+@location_counterfactual.s syntax.nominal head="i"
+@location_counterfactual induction.example split=heldout label=negative input=$location_counterfactual.c input=$location_counterfactual.s
+
+# Held-out guarded admission cases. The local induction signature cannot express these exclusions.
+@related_counterfactual.c syntax.clause form=interrogative verb="am" modifier="WHo" subject=$related_counterfactual.s
+@related_counterfactual.s syntax.nominal head="i"
+@related_counterfactual.other syntax.nominal head="you"
+@related_counterfactual.context syntax.relation marker="to" from=$related_counterfactual.c to=$related_counterfactual.other
+@related_counterfactual induction.example split=heldout label=negative input=$related_counterfactual.c input=$related_counterfactual.s input=$related_counterfactual.other input=$related_counterfactual.context
+
+@quoted_counterfactual.c syntax.clause form=interrogative verb="am" modifier="WHo" subject=$quoted_counterfactual.s
+@quoted_counterfactual.s syntax.nominal head="i"
+@quoted_counterfactual.context wire.header text="\"WHo am i?\""
+@quoted_counterfactual induction.example split=heldout label=negative input=$quoted_counterfactual.c input=$quoted_counterfactual.s input=$quoted_counterfactual.context
