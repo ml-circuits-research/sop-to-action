@@ -2,7 +2,7 @@
 
 ## Auto checks
 
-- turn 18 expects: Eliza accept: eliza|Eliza
+- turn 18 exact: Eliza
 - turn 19 expects: lighthouse accept: lighthouse|lighthouses
 - turn 20 expects: yes accept: yes|Yes
 
