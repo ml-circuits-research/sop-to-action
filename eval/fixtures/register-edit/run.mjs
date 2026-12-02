@@ -6,26 +6,27 @@ import { digest } from '../../external/sample.mjs';
 import { loadSyntaxSnapshot, recordingSyntaxReader, replaySyntaxReader } from '../../external/syntax-snapshot.mjs';
 import { evaluateEdit, evaluateNatural } from './oracle.mjs';
 import { selectRegisterEdits } from './selection.mjs';
+import { selectHoldout } from './holdout.mjs';
 import { naturalReview } from './natural-review.mjs';
 
 const { values } = parseArgs({ options: {
   record: { type: 'boolean' }, external: { type: 'boolean' }, transfer: { type: 'boolean' }, runtime: { type: 'string' },
-  snapshot: { type: 'string' },
+  snapshot: { type: 'string' }, holdout: { type: 'boolean' },
 } });
 const base = fileURLToPath(new URL('../../../', import.meta.url));
 const externalDirectory = resolve(base, '.cache/register-edit');
-if (values.external && values.transfer) throw new Error('Select authored transfer or external input');
+if ([values.external, values.transfer, values.holdout].filter(Boolean).length > 1) throw new Error('Select authored transfer or external input');
 const authored = readFileSync(new URL(values.transfer ? 'transfer.json' : 'cases.json', import.meta.url), 'utf8');
-const external = values.external ? selectRegisterEdits() : null;
+const external = values.holdout ? selectHoldout() : values.external ? selectRegisterEdits() : null;
 const inputs = external ? [...external.general, ...external.explicit] : JSON.parse(authored);
 const selection = inputs.map(({ id, prompt }) => ({ id, turns: [prompt] }));
 const binding = {
-  pool: values.external ? 'wildchat-register-edit' : values.transfer ? 'register-edit-new-topics' : 'authored-register-edit',
+  pool: values.holdout ? 'wildchat-register-edit-holdout' : values.external ? 'wildchat-register-edit' : values.transfer ? 'register-edit-new-topics' : 'authored-register-edit',
   manifestDigest: external?.stats.manifestDigest ?? digest(authored), percent: 100,
   sampleSeed: external?.stats.seed ?? 'register-edit-authored-01', nlu: 'brainvss',
 };
 const runtime = resolve(values.runtime ?? base);
-const snapshot = values.snapshot ? resolve(values.snapshot) : external ? resolve(externalDirectory, 'brainvss.json') : fileURLToPath(new URL(values.transfer ? 'transfer.brainvss.json' : 'brainvss.json', import.meta.url));
+const snapshot = values.snapshot ? resolve(values.snapshot) : external ? resolve(externalDirectory, values.holdout ? 'holdout.brainvss.json' : 'brainvss.json') : fileURLToPath(new URL(values.transfer ? 'transfer.brainvss.json' : 'brainvss.json', import.meta.url));
 
 if (values.record) {
   if (external) mkdirSync(externalDirectory, { recursive: true });
@@ -48,19 +49,20 @@ if (values.record) {
   const results = [];
   try {
     for (const [index, input] of inputs.entries()) {
+      const identity = external ? {
+        id: index + 1,
+        verbBin: input.verbBin ?? 'unclassified',
+        form: input.form ?? 'directive_first',
+        envelope: sourceEnvelopeProjection(input.prompt).status,
+        review: values.holdout ? null : naturalReview(external.stats.frozenSelectionDigest, index + 1),
+        explicitExpansion: input.explicitExpansion ?? input.kinds.includes('contractions'),
+      } : { id: input.id, operation: input.operation, control: input.control };
       try {
         const turn = await app.createSession().turn(input.prompt, { captureStages: true });
-        results.push({ id: external ? index + 1 : input.id, reader: turn.meta.nluStatus,
-          ...(external ? {
-            verbBin: input.verbBin,
-            envelope: sourceEnvelopeProjection(input.prompt).status,
-            review: naturalReview(external.stats.frozenSelectionDigest, index + 1),
-            ...evaluateNatural(input, turn),
-          } : evaluateEdit(input, turn)) });
+        results.push({ ...identity, reader: turn.meta.nluStatus,
+          ...(external ? evaluateNatural(input, turn) : evaluateEdit(input, turn)) });
       } catch (error) {
-        results.push({ id: external ? index + 1 : input.id, status: 'runtime_error',
-          ...(external ? { explicitExpansion: input.explicitExpansion } : { operation: input.operation, control: input.control }),
-          ...(external ? {} : { error: error.message }) });
+        results.push({ ...identity, status: 'runtime_error', ...(external ? {} : { error: error.message }) });
       }
     }
     reader.finish();
@@ -83,13 +85,31 @@ if (values.record) {
   });
   const histogram = (rows, property) => Object.fromEntries([...new Set(rows.map((row) => row[property]))].sort()
     .map((key) => [key, rows.filter((row) => row[property] === key).length]));
+  const literalSummary = (rows) => {
+    const totals = {};
+    for (const { literalPreservation } of rows) for (const [kind, counts] of Object.entries(literalPreservation ?? {})) {
+      const total = totals[kind] ??= { measuredEdits: 0, source: 0, missing: 0, extra: 0 };
+      total.measuredEdits++;
+      total.source += counts.source;
+      total.missing += counts.missing;
+      total.extra += counts.extra;
+    }
+    return totals;
+  };
   const boundaries = (rows) => ({
     leadingVerb: histogram(rows, 'verbBin'),
+    form: histogram(rows, 'form'),
+    independentlyBoundPassages: rows.filter((row) => row.sourceBound).length,
+    passageMismatch: rows.filter((row) => row.envelope === 'bounded' && !row.sourceBound).length,
+    independentlyVerifiedEdits: rows.filter((row) => row.meaningful && row.preserved).length,
+    constraintChecks: histogram(rows, 'constraints'),
+    literals: literalSummary(rows),
     sourceEnvelope: histogram(rows, 'envelope'),
     firstMissing: histogram(rows.map((row) => ({
       boundary: row.status === 'runtime_error' ? 'runtime_error'
         : row.envelope !== 'bounded' ? 'source_envelope'
         : row.reader !== 'ok' ? 'reader'
+        : !row.sourceBound ? 'passage_ownership'
         : !row.goalCount ? 'goal'
         : !row.toolCount ? 'tool'
         : !row.meaningful ? 'delivered_edit' : 'none',

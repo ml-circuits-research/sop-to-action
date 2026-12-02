@@ -824,6 +824,23 @@ The reader parses the header of an admitted editing envelope and retains the sou
 | `nominal` | 1 | ref to `syntax.nominal` | Attested style, tone, or register noun phrase. |
 | `requirement` | 1 | `formal_register`, `professional_register` | Register proven by the modifier. |
 
+### `ground.edit_target`
+
+Binds the source object of a revision verb. An omitted object can refer to the supplied passage when the rule has checked the directive's remaining arguments.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `source` | 1 | ref to `syntax.clause` | Clause containing the revision request. |
+| `nominal` | 0–1 | ref to `syntax.nominal` | Explicit passage noun phrase, when present. |
+
+### `ground.edit_register_modifier`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `clause` | 1 | ref to `syntax.clause` | Clause carrying the register modifier. |
+| `form` | 1 | `adjective`, `adverb` | Form licensed by the English register declaration. |
+| `requirement` | 1 | `formal_register`, `professional_register` | Requested register that later rules bind to the passage. |
+
 ### `plan.edit_goal`
 
 | Attribute | Cardinality | Type | Meaning |

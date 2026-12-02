@@ -270,6 +270,12 @@ The authored checker separates exact contraction expansion, a source-preserving 
 
 The topic-independent natural sample contains 23 WildChat conversations from outside the two reserved seeds. All 23 selected requests remained unsupported in both versions. Fourteen first failed to bind a passage and the other nine failed to form an editing goal. The four broader replay panels retained the same replies on all 1,021 turns. The current improvement applies to bounded requests in the authored panel. [Fixtures, oracle and reproduction](https://github.com/ml-circuits-research/sop-to-action/tree/main/eval/fixtures/register-edit)
 
+### Transfer after separating layout and style arguments
+
+Using `45fb294` as the baseline, the 23 development turns went from 9 to 17 independently verified passage boundaries. Two now formed and executed a partial register plan. One returned a changed passage, and the other found no supported change. On a disjoint sample of 33 natural requests, source binding rose from 9 to 10. One plan executed and found no change. Neither version delivered a changed passage on that sample. The independent literal check found that both numbers in the changed development reply were preserved. Semantic quality on the natural rows remains ungraded.
+
+On the authored suite exact expansions rose from 5/9 to 6/9. Verified partial register edits rose from 3/6 to 4/6, while the independent check for requested wording and content remained at 1/6. No control falsely activated. The 1,021 mixed benchmark replies and dispositions were unchanged. [Selection, checks and paired replays](https://github.com/ml-circuits-research/sop-to-action/tree/main/eval/fixtures/register-edit)
+
 ### Literal preservation in saved replies
 
 For a recognized, source-bound register or contraction request, the standard dialogue evaluator compares the frequency of numeric literals, HTTP(S) URLs, ordinary email addresses, simple placeholders and single-backtick code spans in the source and reply. It reports how many occurrences disappeared or appeared. The saved indicator contains counts, so rescoring requires no model or knowledge database. A directive copied inside the passage cannot trigger a separate answer-format check.

@@ -20,6 +20,15 @@
 @ground.edit_register.form core.slot of=ground.edit_register key=form enum=adjective enum=adverb required=true
 @ground.edit_register.requirement core.slot of=ground.edit_register key=requirement enum=formal_register enum=professional_register required=true
 
+@ground.edit_target core.type of=ground.edit_target closed=true
+@ground.edit_target.source core.slot of=ground.edit_target key=source kind=ref type=syntax.clause required=true
+@ground.edit_target.nominal core.slot of=ground.edit_target key=nominal kind=ref type=syntax.nominal
+
+@ground.edit_register_modifier core.type of=ground.edit_register_modifier closed=true
+@ground.edit_register_modifier.clause core.slot of=ground.edit_register_modifier key=clause kind=ref type=syntax.clause required=true
+@ground.edit_register_modifier.form core.slot of=ground.edit_register_modifier key=form enum=adjective enum=adverb required=true
+@ground.edit_register_modifier.requirement core.slot of=ground.edit_register_modifier key=requirement enum=formal_register enum=professional_register required=true
+
 @plan.edit_goal core.type of=plan.edit_goal closed=true
 @plan.edit_goal.source core.slot of=plan.edit_goal key=source kind=ref type=syntax.clause required=true
 @plan.edit_goal.passage core.slot of=plan.edit_goal key=passage kind=ref type=turn.passage required=true

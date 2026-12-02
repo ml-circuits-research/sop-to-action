@@ -1,3 +1,4 @@
+import { preservationIndicators } from '../../external/edit-preservation.mjs';
 import { attrFirst, attrValues } from '../../../src/core/sop.mjs';
 
 const normalized = (text) => text.normalize('NFC').trim().replace(/\s+/gu, ' ').toLowerCase();
@@ -36,30 +37,39 @@ function writtenBy(circuit, output, scope, operation) {
     && attrFirst(wire, 'operation') === operation && attrValues(wire, 'writes').includes(output.id)).length === 1;
 }
 
-function inspect({ source, prompt }, { circuit, reply, meta: { status } }) {
+export function ownsPassage(source, prompt, passageText, start, end, allowExteriorSpace = false) {
+  return typeof source === 'string' && typeof passageText === 'string'
+    && Number.isSafeInteger(start) && Number.isSafeInteger(end)
+    && start >= 0 && end > start && end <= prompt.length && prompt.slice(start, end) === passageText
+    && (source === passageText || (allowExteriorSpace && source.trim() === passageText.trim()));
+}
+
+function inspect({ source, prompt }, { circuit, reply, meta: { status } }, allowExteriorSpace = false) {
   const goals = circuit.byType('plan.edit_goal');
   const tools = circuit.byType('tool.edit_result');
   const replyWire = circuit.byType('chat.reply').find((wire) => attrFirst(wire, 'text') === reply);
   const result = circuit.get(attrFirst(replyWire, 'source'));
   const step = circuit.get(attrFirst(result, 'plan'));
   const goal = circuit.get(attrFirst(step, 'goal'));
-  const passage = circuit.get(attrFirst(result, 'passage'));
+  const passages = circuit.byType('turn.passage');
+  const passage = circuit.get(attrFirst(result, 'passage')) ?? (passages.length === 1 ? passages[0] : undefined);
+  const passageText = attrFirst(passage, 'text');
   const boundInput = circuit.get(attrFirst(passage, 'turn'));
   const start = Number(attrFirst(passage, 'start')), end = Number(attrFirst(passage, 'end'));
+  const sourceBound = passage?.type === 'turn.passage' && prompt === attrFirst(boundInput, 'text')
+    && ownsPassage(source, prompt, passageText, start, end, allowExteriorSpace);
   const spanIds = attrValues(result, 'span');
   const spans = spanIds.map((id) => circuit.get(id));
   const ownsSpans = spans.every((span) => span?.type === 'tool.edit_span' && attrFirst(span, 'passage') === passage?.id
     && writtenBy(circuit, span, 'tool_execution', 'tool.edit_scan'));
-  const applied = !source || !ownsSpans ? null : applySpans(source, spans.map((span) => ({
+  const applied = !sourceBound || !ownsSpans ? null : applySpans(passageText, spans.map((span) => ({
     start: Number(attrFirst(span, 'start')), end: Number(attrFirst(span, 'end')),
     original: attrFirst(span, 'original'), replacement: attrFirst(span, 'replacement'),
   })));
   const toolStatus = attrFirst(result, 'status');
   const coherent = Boolean(goals.length === 1 && tools.length === 1 && result?.type === 'tool.edit_result'
     && step?.type === 'plan.edit_step' && goal?.type === 'plan.edit_goal'
-    && passage?.type === 'turn.passage' && source === attrFirst(passage, 'text')
-    && prompt === attrFirst(boundInput, 'text') && Number.isSafeInteger(start) && Number.isSafeInteger(end)
-    && start >= 0 && end <= prompt.length && prompt.slice(start, end) === source
+    && sourceBound && attrFirst(result, 'passage') === passage.id
     && [step, goal].every((wire) => attrFirst(wire, 'passage') === passage.id)
     && circuit.get(attrFirst(goal, 'source'))?.type === 'syntax.clause'
     && new Set(spanIds).size === spanIds.length && ownsSpans
@@ -73,7 +83,7 @@ function inspect({ source, prompt }, { circuit, reply, meta: { status } }) {
   const meaningful = preserved && visible && spans.length > 0 && normalized(applied) !== normalized(source);
   return {
     status, toolStatus, requirement: attrFirst(goal, 'requirement'),
-    goalCount: goals.length, goalRequirement: attrFirst(goals[0], 'requirement'), toolCount: tools.length,
+    sourceBound: Boolean(sourceBound), goalCount: goals.length, goalRequirement: attrFirst(goals[0], 'requirement'), toolCount: tools.length,
     activation: goals.length > 0 || tools.length > 0 || status.startsWith('edit_'),
     coherent, preserved,
     meaningful, revised: meaningful ? editText : undefined,
@@ -102,6 +112,12 @@ export function evaluateEdit(test, turn) {
 
 export function evaluateNatural(input, turn) {
   // No semantic register or concision success is inferred from a span edit.
-  const { revised, ...measurements } = inspect(input, turn);
-  return { kinds: input.kinds, explicitExpansion: input.explicitExpansion, ...measurements, semanticQuality: null };
+  const { revised, ...measurements } = inspect(input, turn, true);
+  const header = input.header ?? input.prompt.trim().split(/[:\n]/u)[0];
+  const constraints = /\b(?:exactly|at most|at least|no more than|under)\s+(?:[0-9]+|one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:words?|sentences?|lines?|paragraphs?)\b/iu.test(header)
+    ? 'explicit_length_unscored' : /\b(?:without changing|do not change|keep (?:all|the same)|retain|preserve)\b/iu.test(header)
+      ? 'explicit_preservation_unscored' : 'unspecified_or_other';
+  return { kinds: input.kinds, explicitExpansion: input.explicitExpansion ?? input.kinds.includes('contractions'),
+    ...measurements, constraints, literalPreservation: revised ? preservationIndicators(input.source, revised) : null,
+    semanticQuality: null };
 }

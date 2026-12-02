@@ -146,3 +146,109 @@ example('externally-qualified-note-is-not-licensed', 'Rewrite the note from yest
 ]);
 
 export { editSourceCases };
+
+example('revision-class-with-adverb', 'Rephrase this letter professionally', [
+  clause('Rephrase', 'source', ' modifier="professionally"'),
+  nominal('source', 'letter', 'this'),
+], 'professional_register');
+example('style-on-governed-source', 'Polish the memo in a professional manner', [
+  clause('Polish', 'source'), nominal('source', 'memo', 'the'),
+  relation('in', 'in', 'source', 'style'), nominal('style', 'manner', 'a', 'professional'),
+], 'professional_register');
+example('elliptical-style-adverb', 'Rewrite more formally', [
+  clause('Rewrite', null, ' modifier="more" modifier="formally"'),
+], 'formal_register');
+example('elliptical-style-adjunct', 'Edit in more formal language', [
+  clause('Edit'), relation('in', 'in', 'directive', 'style'), nominal('style', 'language', 'more', 'formal'),
+], 'formal_register');
+example('bare-textual-complement', 'Rewrite email professionally', [
+  clause('Rewrite', 'source', ' modifier="professionally"'), nominal('source', 'email'),
+], 'professional_register');
+example('unresolved-postposed-deictic-adverb', 'Revise the following professionally', [
+  clause('Revise', 'source'), nominal('source', 'professionally', 'the', 'following'),
+]);
+example('result-purpose-nonfinite', 'Please edit this letter to be more professional', [
+  clause('edit', 'source', ' discourse="Please"'), nominal('source', 'letter', 'this'),
+  relation('to', 'to', 'directive', 'effect'),
+  '@effect syntax.clause form=nonfinite verb="be" modifier="more" modifier="professional"',
+], 'professional_register');
+example('target-bound-result-purpose', 'Revise this memo to sound formal', [
+  clause('Revise', 'source'), nominal('source', 'memo', 'this'),
+  relation('to', 'to', 'source', 'effect'),
+  '@effect syntax.clause form=nonfinite verb="sound" modifier="formal"',
+], 'formal_register');
+example('causative-purpose-with-explicit-antecedent', 'Rewrite this to make it more professional', [
+  clause('Rewrite', 'source'), nominal('source', 'this'),
+  relation('to', 'to', 'directive', 'make'),
+  '@make syntax.clause form=nonfinite verb="make" complement=$it modifier="more" modifier="professional"',
+  nominal('it', 'it'),
+], 'professional_register');
+example('nested-result-with-explicit-antecedent', 'Rewrite this to make it sound more professional', [
+  clause('Rewrite', 'source'), nominal('source', 'this'),
+  relation('to', 'to', 'directive', 'make'),
+  '@make syntax.clause form=nonfinite verb="make"',
+  relation('detail', null, 'make', 'effect'),
+  '@effect syntax.clause form=nonfinite verb="sound" subject=$it modifier="more" modifier="professional"',
+  nominal('it', 'it'),
+], 'professional_register');
+example('no-assumed-target-language', 'Rewrite in more professional English', [
+  clause('Rewrite'), relation('in', 'in', 'directive', 'style'),
+  nominal('style', 'English', 'more', 'professional'),
+]);
+example('no-dropped-intensifier', 'Rewrite this in very formal language', [
+  clause('Rewrite', 'source'), nominal('source', 'this'),
+  relation('in', 'in', 'directive', 'style'), nominal('style', 'language', 'very', 'formal'),
+]);
+example('no-extra-elliptical-audience', 'Rewrite professionally for children', [
+  clause('Rewrite', null, ' modifier="professionally"'),
+  relation('for', 'for', 'directive', 'audience'), nominal('audience', 'children'),
+]);
+example('compound-result-modifiers-are-obligations', 'Rewrite to be pithier and more professional', [
+  clause('Rewrite'), relation('to', 'to', 'directive', 'effect'),
+  '@effect syntax.clause form=nonfinite verb="be" discourse="and" modifier="pithier" modifier="more" modifier="professional"',
+]);
+example('no-unattached-source-or-nominal', 'Rewrite email professionally for interns', [
+  clause('Rewrite', 'source', ' modifier="professionally"'),
+  nominal('source', 'email'), nominal('audience', 'interns'),
+]);
+example('no-implicit-pronoun-antecedent', 'Rewrite to make it more professional', [
+  clause('Rewrite'), relation('to', 'to', 'directive', 'make'),
+  '@make syntax.clause form=nonfinite verb="make" complement=$it modifier="more" modifier="professional"',
+  nominal('it', 'it'),
+]);
+example('subject-qualifier-must-be-retained', 'Revise this confidential letter professionally', [
+  clause('Revise', 'source', ' modifier="professionally"'), nominal('source', 'letter', 'this', 'confidential'),
+]);
+example('stray-style-edge-does-not-license-implicit-source', 'Rewrite in a formal tone', [
+  clause('Rewrite'), relation('in', 'in', 'unknown', 'style'),
+  nominal('style', 'tone', 'a', 'formal'), nominal('unknown', 'page'),
+]);
+example('unresolved-degree-attached-to-deictic-adverb', 'Revise the below more formally', [
+  clause('Revise', 'source'), nominal('source', 'formally', 'the', 'below', 'more'),
+]);
+example('unresolved-packed-source-noun-adverb', 'REPHRASE THE FOLLOWING LETTER FORMALLY', [
+  clause('REPHRASE', 'source'), nominal('source', 'FORMALLY', 'THE', 'FOLLOWING', 'LETTER'),
+]);
+example('unresolved-split-deictic-adverb', 'Rephrase the below more professionally', [
+  clause('Rephrase', 'article'), nominal('article', 'the'),
+  relation('deictic', 'below', 'directive', 'adverb'), nominal('adverb', 'professionally', 'more'),
+]);
+example('unresolved-packed-style-adjunct', 'Revise in more professional tone', [
+  clause('Revise', 'style', ' modifier="in"'), nominal('style', 'tone', 'more', 'professional'),
+]);
+example('unresolved-packed-perceptual-result', 'Make this sound more formal', [
+  clause('Make', 'source', ' modifier="more" modifier="formal"'), nominal('source', 'sound', 'this'),
+]);
+example('packed-perceptual-result-is-deictic', 'Make that sound more formal', [
+  clause('Make', 'source', ' modifier="more" modifier="formal"'), nominal('source', 'sound', 'that'),
+]);
+example('packed-adverb-keeps-extra-degree', 'Revise the following very formally', [
+  clause('Revise', 'source'), nominal('source', 'formally', 'the', 'following', 'very'),
+]);
+example('split-deictic-is-not-a-time-expression', 'Rephrase the above slightly professionally', [
+  clause('Rephrase', 'article'), nominal('article', 'the'),
+  relation('deictic', 'above', 'directive', 'adverb'), nominal('adverb', 'professionally', 'slightly'),
+]);
+example('packed-result-noun-retains-format-requirement', 'Make this email sound more formal', [
+  clause('Make', 'source', ' modifier="more" modifier="formal"'), nominal('source', 'sound', 'this', 'email', 'as', 'bullet', 'points'),
+]);

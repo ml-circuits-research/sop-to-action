@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { applySpans, matchesIndependentEdit } from './oracle.mjs';
+import { applySpans, matchesIndependentEdit, ownsPassage } from './oracle.mjs';
+import { detectHoldout } from './holdout.mjs';
 import { detectRegisterEdit } from './selection.mjs';
 
 test('independently replays exact source edits and rejects overlap or stale originals', () => {
@@ -30,4 +31,24 @@ test('selection separates explicit contraction expansion from other modes and ch
   assert.equal(detectRegisterEdit('Write a new letter in a formal tone.'), null);
   assert.equal(detectRegisterEdit("Don't expand contractions: We won't start tomorrow."), null);
   assert.equal(detectRegisterEdit('The note says “Expand the contractions: We will return tomorrow.”'), null);
+});
+
+test('natural source ownership ignores only exterior whitespace and requires exact offsets', () => {
+  const prompt = 'Rewrite this formally:  We cannot attend.  ';
+  const start = prompt.indexOf('  We');
+  const passage = prompt.slice(start);
+  assert.equal(ownsPassage('We cannot attend.', prompt, passage, start, prompt.length, true), true);
+  assert.equal(ownsPassage('We cannot attend.', prompt, passage, start, prompt.length), false);
+  assert.equal(ownsPassage('We cannot attend.', prompt, passage, start + 1, prompt.length, true), false);
+  assert.equal(ownsPassage('We   cannot attend.', prompt, passage, start, prompt.length, true), false);
+});
+
+test('broader holdout admits genuine edit screening from both source orders', () => {
+  const top = detectHoldout('Could you reword this for a professional tone?\nWe should return the keys on Thursday.');
+  assert.deepEqual(top?.kinds, ['register']);
+  assert.equal(top?.form, 'directive_first');
+  const bottom = detectHoldout('We should return the keys on Thursday.\n\nPlease reword this to make it more concise.');
+  assert.deepEqual(bottom?.kinds, ['concise']);
+  assert.equal(bottom?.form, 'directive_last');
+  assert.equal(detectHoldout('Write a new memo in a professional tone.'), null);
 });

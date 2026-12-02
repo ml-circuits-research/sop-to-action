@@ -56,3 +56,36 @@ node eval/fixtures/register-edit/run.mjs --external --record --snapshot .cache/r
 node eval/fixtures/register-edit/run.mjs --external --runtime "$base/sop-to-action"
 node eval/fixtures/register-edit/run.mjs --external --snapshot .cache/register-edit/brainvss-envelope.json
 ```
+
+## Second iteration
+
+The immediate baseline is `45fb294`. The 23 lexical development conversations were already inspected at the aggregate boundary level during the first iteration. The second holdout excludes all 23 and both reserved WildChat cohorts. A broader topic-blind screen looks for an editing verb and explicit register, concision or contraction terms near a separated source, including directives after a text block. It found 50 turns in 42 conversations across 33,195 turns and 19,577 conversations. It capped the stratum sample at 32 and retained one turn per conversation, producing 32 general candidates and one contraction-wording candidate. The latter did not clearly request expansion, so it supplies no verified expansion gold. These are lexical matches and may include different or combined tasks. Selection was frozen before observing candidate replies.
+
+Natural evaluation now verifies the passage's ownership and offsets independently of goal formation or edit delivery. For natural source envelopes, exterior whitespace can differ between the selection screen and the runtime span. The runtime span must still match the untouched prompt by exact offsets. The previous oracle required the full trimmed screen text to equal the runtime substring and could report a mismatch when only exterior layout differed. The updated checker also extracts the scope of explicit length or preservation wording. It reports these constraints separately and leaves them unscored when their interpretation cannot be established independently. A nontrivial verified edit means the reply shows actual, traceable substitutions, with the rest of the exact source unchanged. It carries no inference about overall register or content quality.
+
+| Natural panel and boundary | Baseline `45fb294` | Second candidate |
+| --- | ---: | ---: |
+| Development source passages verified | 9/23 | 17/23 |
+| Development partial goals and tool runs | 0/23 | 2/23 |
+| Development nontrivial verified edits | 0/23 | 1/23 |
+| Holdout source passages verified | 9/33 | 10/33 |
+| Holdout partial goals and tool runs | 0/33 | 1/33 |
+| Holdout nontrivial verified edits | 0/33 | 0/33 |
+
+The verified development edit preserved both numeric literals, with none missing or added. The second development execution and the single holdout execution returned `edit_unchanged`. These outcomes remain separate from successful edits. On the holdout, 23 candidate turns first stopped at source admission, nine at goal formation and one at delivery of an actual edit. No natural candidate acquired a grounded exact contraction-expansion goal. The explicit-length and source-preservation phrase screen supplied no independently gradable output constraints in these cohorts. Content quality is unscored.
+
+The 31 authored regressions moved from five to six verified positive contraction edits and from three to four meaningful register partials. The number of partials meeting the independent wording and preservation checks stayed at one. Concision remained unsupported, and control false activations stayed at zero. On the four mixed suites, policy refresh reran 0, 0, 11 and 12 entries. All 1,021 delivered replies, dispositions and automated-verdict outcomes were unchanged against the first-iteration reports.
+
+To reproduce the second comparison, create an archive using `45fb294` in the commands above. Record each runtime separately so its source admission and reader are exercised together. Use `--external` for the prior 23 conversations and `--holdout` for the new 33. Keep all natural captures and reports under the ignored cache.
+
+```sh
+node eval/fixtures/register-edit/holdout.mjs
+node eval/fixtures/register-edit/run.mjs --external --record --runtime "$base/sop-to-action" --snapshot .cache/register-edit/dev.iter1.syntax.json
+node eval/fixtures/register-edit/run.mjs --external --record --snapshot .cache/register-edit/dev.iter2.syntax.json
+node eval/fixtures/register-edit/run.mjs --external --runtime "$base/sop-to-action" --snapshot .cache/register-edit/dev.iter1.syntax.json
+node eval/fixtures/register-edit/run.mjs --external --snapshot .cache/register-edit/dev.iter2.syntax.json
+node eval/fixtures/register-edit/run.mjs --holdout --record --runtime "$base/sop-to-action" --snapshot .cache/register-edit/holdout.iter1.syntax.json
+node eval/fixtures/register-edit/run.mjs --holdout --record --snapshot .cache/register-edit/holdout.iter2.syntax.json
+node eval/fixtures/register-edit/run.mjs --holdout --runtime "$base/sop-to-action" --snapshot .cache/register-edit/holdout.iter1.syntax.json
+node eval/fixtures/register-edit/run.mjs --holdout --snapshot .cache/register-edit/holdout.iter2.syntax.json
+```

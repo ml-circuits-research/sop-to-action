@@ -44,6 +44,7 @@
 
   rule_world=syntax-to-plan/edit-source.sop internal_type=ground.edit_request internal_type=ground.edit_passage_nominal
   context_world=preferences/defaults/edit-source.sop input_type=ground.edit_register
+  internal_type=ground.edit_target internal_type=ground.edit_register_modifier
   internal_type=ground.edit_contractions_nominal internal_type=ground.edit_register_nominal output_type=plan.edit_goal
 
 @refine wire.stage
