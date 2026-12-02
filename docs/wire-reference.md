@@ -401,6 +401,33 @@ A label assembled after accounting for the nominals and relations in the request
 | `target` | 1 | ref to `ground.description_target` | Grounded request, referent and requested lookup predicate. |
 | `text` | 1 | string | Label assembled in source order. |
 
+### `sem.definition_question_policy`
+
+Lexical frame for a question with a question nominal, a target nominal and a do-supported verb.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `verb` | 1 | string | Folded interrogative predicate. |
+| `auxiliary` | 1+ | strings | Folded auxiliaries licensed by the frame. |
+| `question` | 1 | string | Folded question word. |
+| `question_role` | 1 | subject, complement | Grammatical slot for the question word. |
+| `target_role` | 1 | subject, complement | Grammatical slot for the term to define. |
+
+### `sem.definition_question`
+
+Internal witness used by the definition rules in `syntax_to_plan`.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Input containing the complete question. |
+| `clause` | 1 | ref to `syntax.clause` | Clause governing the question and target roles. |
+| `target` | 1 | ref to `syntax.nominal` | Term selected by the target role. |
+| `phrase` | 1 | ref to `sem.nominal_phrase` | Source-aligned constituent at that role. |
+| `policy` | 1 | ref to `sem.definition_question_policy` | Frame that licensed the roles. |
+| `question_span` | 1 | ref to `turn.lexical_span` | Source question word. |
+| `auxiliary_span` | 1 | ref to `turn.lexical_span` | Source auxiliary. |
+| `verb_span` | 1 | ref to `turn.lexical_span` | Source interrogative predicate. |
+
 ### `plan.label_alternative`
 
 | Attribute | Cardinality | Type | Meaning |
@@ -426,7 +453,8 @@ Grounded request for a relation and label, attributed to the originating clause.
 | --- | --- | --- | --- |
 | `source` | 1 | ref to `syntax.clause` | Clause used to ground the request. |
 | `relation` | 1 | atom | Requested lookup relation. |
-| `label` | 1 | string | Label formed from the nominal's dependents and head. |
+| `label` | 1 | string | Label formed from the nominal or its exact source constituent. |
+| `definition` | 0–1 | ref to `sem.definition_question` | Evidence linking a lexical-definition question to its governed term. |
 | `property_source` | 0–1 | ref to `syntax.relation`, `session.focus` or `sem.reference` | Current relation, inherited property or resolved owner of the requested property. |
 | `property_nominal` | 0–1 | ref to `syntax.nominal` | Current property noun used with a resolved owner. |
 | `context` | 0–1 | ref to `session.focus` | Previous frame that supplied the missing relation. |

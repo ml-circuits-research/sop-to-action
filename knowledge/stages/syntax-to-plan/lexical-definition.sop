@@ -1,0 +1,28 @@
+# The question frame selects the lexical target from its declared syntactic role.
+# Complete source alignment rules out hidden clauses, qualifiers and format instructions.
+@sem.definition_question graph.rule stage=1
+  when="sem.definition_question_policy id=?policy verb=?verb all.auxiliary=?auxiliaries question=?question_word question_role=?question_role target_role=?target_role different.target_role=?question_role"
+  when="syntax.clause id=?clause form=interrogative count.subject=1 count.complement=1 count.auxiliary=1 count.verb=1 count.negation=0 count.modifier=0 count.discourse=0 count.ellipsis=0 fold.verb=?verb inside.fold.auxiliary=?auxiliaries field.var.question_role=?question field.var.target_role=?target"
+  when="syntax.nominal id=?question fold.head=?question_word count.dependent=0"
+  when="sem.nominal_phrase id=?phrase turn=?turn governor=?clause root=?target role=?target_role count.nominal=1 nominal=?target count.relation=0 first.span=?first last.span=?last start=?start end=?end text=?text"
+  when="turn.lexical_span id=?question_span turn=?turn source=?question field=head first=0 last=0 text=?question_text"
+  when="turn.lexical_span id=?auxiliary_span turn=?turn source=?clause field=auxiliary first=1 last=1 text=?auxiliary_text"
+  when="turn.lexical_span id=?first turn=?turn source=?target start=?start first=2"
+  when="turn.lexical_span id=?last turn=?turn source=?target end=?end next.last=?verb_word"
+  when="turn.lexical_span id=?verb_span turn=?turn source=?clause field=verb first=?verb_word last=?verb_word text=?verb_text"
+  when="turn.input id=?turn capture.text=\"^\\\\s*(?<question_text>\\\\S+)\\\\s+(?<auxiliary_text>\\\\S+)\\\\s+(?<text>[^\\\\r\\\\n]+?)\\\\s+(?<verb_text>[^\\\\s?!.]+)\\\\s*[?!.]?\\\\s*$\""
+  unless="turn.passage turn=?turn"
+  unless="syntax.clause different.id=?clause"
+  unless="syntax.nominal different.id=?question different.id=?target"
+  unless="syntax.coordination"
+  unless="syntax.relation"
+  unless="sem.mention nominal=?target"
+  unless="ground.context_needed nominal=?target"
+  emit="sem.definition_question ref.turn=?turn ref.clause=?clause ref.target=?target ref.phrase=?phrase ref.policy=?policy ref.question_span=?question_span ref.auxiliary_span=?auxiliary_span ref.verb_span=?verb_span"
+
+# Use the verified exact surface form as the lookup label.
+@definition.question_goal graph.rule stage=2
+  when="sem.definition_question id=?definition turn=?turn clause=?clause target=?target phrase=?phrase"
+  when="sem.nominal_phrase id=?phrase turn=?turn root=?target governor=?clause text=?term"
+  unless="sem.definition_question turn=?turn different.id=?definition"
+  emit="plan.goal ref.source=?clause relation=kind_definition string.label=?term ref.definition=?definition"

@@ -159,4 +159,25 @@ example('description-boundaries', 'creation-keeps-the-artifact-plan',
     attachment('about', 'about', 'object', 'subject')),
   '@goal plan.artifact_goal source=$request object=$object artifact=outline topic="sea ice" topic_source=$subject');
 
+const definitionQuestionText = 'What does tidal range mean?';
+const definitionQuestion = circuit(
+  '@request syntax.clause form=interrogative verb="mean" auxiliary="does" subject=$subject complement=$question',
+  '@question syntax.nominal head="What"',
+  '@subject syntax.nominal dependent="tidal" head="range"',
+  '@phrase_policy sem.nominal_phrase_policy marker="of" gap=" "',
+  '@phrase sem.nominal_phrase turn=$turn root=$subject governor=$request role=subject policy=$phrase_policy nominal=$subject span=$span.tidal span=$span.range start=10 end=21 text="tidal range"',
+  '@span.what turn.lexical_span turn=$turn source=$question field=head occurrence=1 first=0 last=0 start=0 end=4 text="What"',
+  '@span.does turn.lexical_span turn=$turn source=$request field=auxiliary occurrence=1 first=1 last=1 start=5 end=9 text="does"',
+  '@span.tidal turn.lexical_span turn=$turn source=$subject field=dependent occurrence=1 first=2 last=2 start=10 end=15 text="tidal"',
+  '@span.range turn.lexical_span turn=$turn source=$subject field=head occurrence=1 first=3 last=3 start=16 end=21 text="range"',
+  '@span.mean turn.lexical_span turn=$turn source=$request field=verb occurrence=1 first=4 last=4 start=22 end=26 text="mean"',
+);
+
+example('definition-question', 'lowers-the-evidenced-subject',
+  definitionQuestionText, definitionQuestion, definition('tidal range'));
+example('definition-question', 'rejects-misaligned-constituent',
+  definitionQuestionText, definitionQuestion.replace('first=3 last=3', 'first=3 last=2'));
+example('definition-question', 'rejects-unaccounted-trailing-format',
+  definitionQuestionText + ' Reply in eight words.', definitionQuestion);
+
 export { descriptionCases };

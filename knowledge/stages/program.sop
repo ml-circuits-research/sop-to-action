@@ -18,6 +18,8 @@
   name=syntax_to_plan entry=exec.graph interface=graph_rewrite after=syntax_to_semantics
   input_schema=semantics output_schema=goal
   rule_world=syntax-to-plan/rules.sop rule_world=syntax-to-plan/property.sop
+  rule_world=syntax-to-plan/lexical-definition.sop context_world=preferences/defaults/lexical-definition.sop
+  input_type=sem.definition_question_policy internal_type=sem.definition_question
   rule_world=syntax-to-plan/nominal-reference.sop context_world=preferences/defaults/nominal-reference.sop
   rule_world=syntax-to-plan/semantic-reference.sop
   rule_world=syntax-to-plan/artifact-revision.sop

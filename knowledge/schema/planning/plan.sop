@@ -14,6 +14,7 @@
 @plan.goal.source core.slot of=plan.goal key=source kind=ref type=syntax.clause required=true
 @plan.goal.relation core.slot of=plan.goal key=relation kind=atom required=true
 @plan.goal.label core.slot of=plan.goal key=label kind=string required=true
+@plan.goal.definition core.slot of=plan.goal key=definition kind=ref type=sem.definition_question
 @plan.goal.right_label core.slot of=plan.goal key=right_label kind=string
 @plan.goal.criterion core.slot of=plan.goal key=criterion kind=atom
 @plan.method core.type of=plan.method closed=true

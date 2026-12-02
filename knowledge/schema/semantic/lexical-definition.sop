@@ -1,0 +1,16 @@
+@sem.definition_question_policy core.type of=sem.definition_question_policy closed=true
+@sem.definition_question_policy.verb core.slot of=sem.definition_question_policy key=verb kind=string required=true
+@sem.definition_question_policy.auxiliary core.slot of=sem.definition_question_policy key=auxiliary kind=string many=true required=true
+@sem.definition_question_policy.question core.slot of=sem.definition_question_policy key=question kind=string required=true
+@sem.definition_question_policy.question_role core.slot of=sem.definition_question_policy key=question_role enum=subject enum=complement required=true
+@sem.definition_question_policy.target_role core.slot of=sem.definition_question_policy key=target_role enum=subject enum=complement required=true
+
+@sem.definition_question core.type of=sem.definition_question closed=true
+@sem.definition_question.turn core.slot of=sem.definition_question key=turn kind=ref type=turn.input required=true
+@sem.definition_question.clause core.slot of=sem.definition_question key=clause kind=ref type=syntax.clause required=true
+@sem.definition_question.target core.slot of=sem.definition_question key=target kind=ref type=syntax.nominal required=true
+@sem.definition_question.phrase core.slot of=sem.definition_question key=phrase kind=ref type=sem.nominal_phrase required=true
+@sem.definition_question.policy core.slot of=sem.definition_question key=policy kind=ref type=sem.definition_question_policy required=true
+@sem.definition_question.question_span core.slot of=sem.definition_question key=question_span kind=ref type=turn.lexical_span required=true
+@sem.definition_question.auxiliary_span core.slot of=sem.definition_question key=auxiliary_span kind=ref type=turn.lexical_span required=true
+@sem.definition_question.verb_span core.slot of=sem.definition_question key=verb_span kind=ref type=turn.lexical_span required=true
