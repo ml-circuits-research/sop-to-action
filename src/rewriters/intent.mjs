@@ -143,10 +143,13 @@ export function matchIntentPatterns({ circuit, ctx = {}, patterns = [], features
     if (pattern.whenPrefix?.length) {
       const text = String(ctx.text ?? '').trim();
       const lower = text.toLowerCase();
-      const prefix = pattern.whenPrefix.find((value) =>
-        lower.startsWith(value.toLowerCase()) && /[\s:]/.test(text[value.length] ?? ''));
+      const prefix = pattern.whenPrefix.find((value) => {
+        const next = text[value.length];
+        return lower.startsWith(value.toLowerCase()) && next && (next === ':' || !next.trim());
+      });
       if (!prefix) return null;
-      suffix = text.slice(prefix.length).replace(/^\s*:?\s*/, '');
+      suffix = text.slice(prefix.length).trimStart();
+      if (suffix.startsWith(':')) suffix = suffix.slice(1).trimStart();
       if (!suffix) return null;
     }
     const cueHits = [];
