@@ -2,6 +2,8 @@
 
 Start with the smallest boundary for which you know the expected result. A completed scheduler wave tells you what executed. A test of the bound role, returned value or evidence tells you whether it satisfied the request.
 
+The supplied-text iteration reports 1,326 isolated stage cases, a blind 22-turn panel and a paired replay of 1,368 turn executions. The held-out delivery score stayed at 1/14 reader-scorable positives. The report traces which requests lost their source, failed to form a goal or reached a tool that made no change. [Stage-by-stage results and chat verification](supplied-text.md)
+
 ## Current context and delivery measurements
 
 The two-turn factual reference panel has 13 authored cases, including six positive antecedents. Five of the six bound the expected entity and four also produced the verified property value. With the same scorer and recorded syntax, explicit current-turn bindings verified in **0 → 5** cases. The earlier runtime already passed the five antecedent checks and the four answer checks. The new metric verifies the turn, input span, site, license, candidate set, decision and numbered context together. On the separate 18-case general discourse panel both versions scored zero verified factual bindings. [Capital trace](semantic-stage.md#how-its-reaches-a-capital-lookup) · [Factual panel and reproduction](https://github.com/ml-circuits-research/sop-to-action/tree/main/eval/fixtures/discourse-reference)
