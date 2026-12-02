@@ -1,7 +1,7 @@
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { executeWireStage } from '../../src/core/wire-stages.mjs';
-import { formatSop, parseSop, readVal } from '../../src/core/sop.mjs';
+import { attrFirst, formatSop, parseSop, readVal } from '../../src/core/sop.mjs';
 import { openKnowledgeStore } from '../../src/knowledge-pack/store.mjs';
 import { compileWireProgram } from '../../src/runtime/program.mjs';
 import { cases } from './cases.mjs';
@@ -65,8 +65,16 @@ export function runStageCase(fixture) {
   let store;
   try {
     const records = parseSop(fixture.records ?? '');
+    const graph = parseSop(fixture.graph ?? '');
+    if (records.some(({ type }) => type !== 'kb.record')) throw new Error('Expected kb.record fixture data');
+    if (graph.some(({ type }) => type !== 'kb.edge' && type !== 'kb.label')) {
+      throw new Error('Expected kb.edge or kb.label fixture graph data');
+    }
     if (storage === 'memory') {
-      store = openKnowledgeStore({ storage: 'memory', records });
+      const edges = graph.filter(({ type }) => type === 'kb.edge');
+      const aliases = graph.filter(({ type }) => type === 'kb.label').map((label) =>
+        [attrFirst(label, 'term'), attrFirst(label, 'text'), attrFirst(label, 'preferred') === 'true']);
+      store = openKnowledgeStore({ storage: 'memory', records, edges, aliases });
     } else if (storage !== 'unavailable') {
       throw new Error(`Unknown fixture storage ${storage}`);
     }
@@ -74,9 +82,10 @@ export function runStageCase(fixture) {
     const compiled = program.find(({ stage }) => stage.name === name);
     if (!compiled) throw new Error(`Unknown stage ${name}`);
     const { stage, registry, defaults, limits } = compiled;
-    if (records.some(({ type }) => type !== 'kb.record')) throw new Error('Expected kb.record fixture data');
     const recordCheck = validator.validate(records, { strictUnknownTypes: true });
     if (!recordCheck.ok) throw new Error(`Invalid fixture records: ${JSON.stringify(recordCheck.violations)}`);
+    const graphCheck = validator.validate(graph, { strictUnknownTypes: true });
+    if (!graphCheck.ok) throw new Error(`Invalid fixture graph: ${JSON.stringify(graphCheck.violations)}`);
     const input = [...parseSop(fixture.input), ...defaults];
     const inputCheck = validator.validate(input, { strictUnknownTypes: true });
     if (!inputCheck.ok) throw new Error(`Invalid fixture input: ${JSON.stringify(inputCheck.violations)}`);

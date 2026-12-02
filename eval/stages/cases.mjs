@@ -241,9 +241,10 @@ function record(id, label, relation, value, source = 'fixture') {
   return `@${id} kb.record label=${quote(label)} relation=${relation} value=${quote(value)} source=${source} source_id=${quote('fixture:' + id)}`;
 }
 
-function result(id, status, label, relation, { evidence = [], value, target = 'step' } = {}) {
+function result(id, status, label, relation, { evidence = [], value, term, target = 'step' } = {}) {
   return `@${id} tool.result status=${status} step=$${target} label=${quote(label)} relation=${relation}`
-    + refs('evidence', evidence) + strings('value', value === undefined ? [] : [value]);
+    + refs('evidence', evidence) + strings('value', value === undefined ? [] : [value])
+    + strings('term', term === undefined ? [] : [term]);
 }
 
 function found(label, relation, value, evidence, ...records) {
@@ -542,8 +543,8 @@ for (const [name, options] of [
   }));
 }
 
-function pair(id, { left = 'left', right = 'right' } = {}) {
-  return `@${id} plan.pair goal=$goal left=$${left} right=$${right}`;
+function pair(id, { left = 'left', right = 'right', criterion } = {}) {
+  return `@${id} plan.pair goal=$goal left=$${left} right=$${right}` + (criterion ? ` criterion=${criterion}` : '');
 }
 
 function pairSteps(label, right, relation, options) {
@@ -652,5 +653,162 @@ family(shorthand.realize, 'pair-values-are-literal', ({ label, person, relation,
     expected: reply('expected', `${label}: ${leftValue}\n${person}: ${rightValue}`, 'incomplete', 'comparison', selected),
   };
 });
+
+// Fictional entities allow testing the graph independently of any downloaded knowledge pack.
+const namespace = 'http://www.wikidata.org/entity/';
+const property = 'http://www.wikidata.org/prop/direct/';
+const placePair = {
+  id: 'places', left: 'Alder Crossing', right: 'Birch Landing',
+  criterion: 'country', predicate: property + 'P17',
+};
+const personPair = {
+  id: 'people', left: 'Mira Vale', right: 'Julian Reed',
+  criterion: 'birthplace', predicate: property + 'P19',
+};
+
+function criterionGoal({ left, right, criterion }) {
+  return pairGoal(left, right, criterion) + ` criterion=${criterion}`;
+}
+
+function criterionSyntax({ left, right, criterion }, options) {
+  return circuit(pairSyntax(left, right, options),
+    '@qualifier syntax.relation from=$clause to=$criterion marker="by"', nominal('criterion', criterion));
+}
+
+const undeclared = { ...placePair, id: 'undeclared', criterion: 'elevation' };
+family(shorthand.syntax, 'criterion-pair', (profile) => ({
+  input: criterionSyntax(profile, profile.id === 'people' ? { marker: 'with' } : {}),
+  expected: criterionGoal(profile),
+}), [placePair, personPair]);
+family(shorthand.syntax, 'undeclared-criterion', (profile) => ({
+  input: criterionSyntax(profile), expected: '',
+}), [undeclared]);
+
+function criterionPlan(profile) {
+  return circuit(clause('clause', { form: 'imperative', verb: 'Compare' }), criterionGoal(profile));
+}
+
+function graphParameters({ predicate }) {
+  return strings('predicate', [predicate]) + strings('subject_namespace', [namespace]);
+}
+
+function graphSteps(profile) {
+  const { left, right, criterion } = profile;
+  const options = { operation: 'graph_lookup', via: `method.graph.${criterion}` };
+  return circuit(
+    step('left', left, criterion, options) + graphParameters(profile),
+    step('right', right, criterion, options) + graphParameters(profile),
+    pair('pair', { criterion }),
+  );
+}
+
+family(shorthand.refine, 'criterion-pair', (profile) => ({
+  input: criterionPlan(profile), expected: graphSteps(profile),
+}), [placePair, personPair]);
+family(shorthand.refine, 'criterion-without-graph-method', (profile) => ({
+  input: criterionPlan(profile), expected: '',
+}), [undeclared]);
+
+function graphContext(profile) {
+  return circuit(criterionPlan(profile),
+    method(`method.graph.${profile.criterion}`, 'graph_lookup', 8, profile.criterion) + graphParameters(profile),
+    graphSteps(profile));
+}
+
+function graphLookup(id, target) {
+  return `@${id} tool.graph_lookup input=$${target}`;
+}
+
+family(shorthand.lower, 'criterion-pair', (profile) => ({
+  input: graphContext(profile),
+  expected: circuit(graphLookup('expected.left', 'left'), graphLookup('expected.right', 'right')),
+}), [placePair]);
+
+const leftEntity = namespace + 'Q900000001';
+const rightEntity = namespace + 'Q900000002';
+const firstCountry = 'urn:fixture:country:first';
+const secondCountry = 'urn:fixture:country:second';
+
+function graphEdge(id, subject, predicate, object, source = 'fixture') {
+  return `@${id} kb.edge subject=${quote(subject)} predicate=${quote(predicate)} object=${quote(object)} source=${source} source_id=${quote('fixture:' + id)}`;
+}
+
+function graphLabel(id, term, text, preferred = false) {
+  return `@${id} kb.label term=${quote(term)} text=${quote(text)} source=fixture source_id=${quote('fixture:' + id)} preferred=${preferred}`;
+}
+
+const leftEdge = graphEdge('edge.left', leftEntity, placePair.predicate, firstCountry);
+const leftDuplicate = graphEdge('edge.left.archive', leftEntity, placePair.predicate, firstCountry, 'archive');
+const graphLabels = circuit(
+  graphLabel('label.left', leftEntity, placePair.left),
+  graphLabel('label.right', rightEntity, placePair.right),
+  graphLabel('label.first', firstCountry, 'Cedar Republic', true),
+  graphLabel('label.first.alias', firstCountry, 'Cedar'),
+  graphLabel('label.second', secondCountry, 'Rowan Republic', true),
+);
+const graphProfiles = [
+  { ...placePair, id: 'same', outcome: 'SAME', rightTerm: firstCountry, rightValue: 'Cedar Republic' },
+  { ...placePair, id: 'different', outcome: 'DIFFERENT', rightTerm: secondCountry, rightValue: 'Rowan Republic' },
+  { ...placePair, id: 'missing', outcome: 'INCOMPLETE', rightValue: pairMessages.missing },
+];
+
+function graphResults({ left, right, criterion, rightTerm, rightValue }) {
+  return circuit(
+    result('left.result', 'found', left, criterion, {
+      target: 'left', term: firstCountry, value: 'Cedar Republic', evidence: ['edge.left', 'edge.left.archive'],
+    }),
+    result('right.result', rightTerm ? 'found' : 'missing', right, criterion, {
+      target: 'right', term: rightTerm, value: rightTerm ? rightValue : undefined,
+      evidence: rightTerm ? ['edge.right'] : [],
+    }),
+  );
+}
+
+function graphEvidence({ predicate, rightTerm }) {
+  return circuit(leftEdge, leftDuplicate, rightTerm ? graphEdge('edge.right', rightEntity, predicate, rightTerm) : []);
+}
+
+family(shorthand.execute, 'criterion-graph-evidence', (profile) => ({
+  input: circuit(graphContext(profile), graphLookup('request.right', 'right'), graphLookup('request.left', 'left')),
+  graph: circuit(graphLabels, graphEvidence(profile), graphEdge('edge.decoy', rightEntity, property + 'P19', firstCountry)),
+  expected: circuit(graphEvidence(profile), graphResults(profile)),
+  absent: profile.rightTerm ? {} : { 'right.result': ['term', 'value', 'evidence'] },
+}), [graphProfiles[1], graphProfiles[2]]);
+
+function graphComparison(profile) {
+  const { left, right, criterion, outcome, rightTerm, rightValue } = profile;
+  return comparison('comparison', left, right, 'Cedar Republic', rightValue, rightTerm ? 'found' : 'missing')
+    + ` criterion=${criterion} outcome=${outcome}`;
+}
+
+const graphTemplate = ({ id }) => `template.criterion_comparison.${id === 'missing' ? 'incomplete' : id}`;
+const graphReplyContext = (profile) => circuit(graphContext(profile), graphEvidence(profile), graphResults(profile));
+
+family(shorthand.select, 'criterion-graph-outcome', (profile) => ({
+  input: graphReplyContext(profile),
+  expected: circuit(graphComparison(profile), render('expected', 'comparison', graphTemplate(profile))),
+}), graphProfiles);
+
+family(shorthand.realize, 'criterion-graph-outcome', (profile) => {
+  const { id, left, right, outcome, rightValue } = profile;
+  const selected = graphTemplate(profile);
+  const status = id === 'missing' ? 'incomplete' : 'found';
+  const pattern = {
+    same: 'The {criterion} is the same.\n{left_label}: {left_value}\n{right_label}: {right_value}',
+    different: 'The {criterion} is different.\n{left_label}: {left_value}\n{right_label}: {right_value}',
+    missing: 'I could not complete the {criterion} comparison.\n{left_label} ({left_status}): {left_value}\n{right_label} ({right_status}): {right_value}',
+  }[id];
+  const text = {
+    same: `The country is the same.\n${left}: Cedar Republic\n${right}: ${rightValue}`,
+    different: `The country is different.\n${left}: Cedar Republic\n${right}: ${rightValue}`,
+    missing: `I could not complete the country comparison.\n${left} (found): Cedar Republic\n${right} (missing): I have no indexed result.`,
+  }[id];
+  return {
+    input: circuit(graphReplyContext(profile), graphComparison(profile),
+      template(selected, status, pattern) + ` scope=criterion_comparison outcome=${outcome}`,
+      render('request.render', 'comparison', selected)),
+    expected: reply('expected', text, status, 'comparison', selected),
+  };
+}, graphProfiles);
 
 export const cases = examples;
