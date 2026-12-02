@@ -108,3 +108,24 @@ example('result_to_reply', 'verified-layout-result-renders-verbatim-value', wire
 example('result_to_reply', 'count-mismatch-renders-no-source-excerpt',
   wires(routed, result + 'reshape_count_mismatch'), '@render cnl.render input=$result input=$reshape.count_mismatch');
 example('result_to_reply', 'success-claim-requires-value-and-source-units', wires(routed, result + 'reshape_found'));
+
+const recap = 'Reformat the report below as two bullet points';
+const recapSyntax = [
+  bulletSyntax[0] + ' modifier="below"',
+  '@object syntax.nominal head="report" dependent="the"', ...bulletSyntax.slice(2),
+];
+example('syntax_to_plan', 'owned-selector-before-format', planning(recap, recapSyntax), plan(bullets));
+example('syntax_to_plan', 'selector-after-format-is-not-source-owned',
+  planning('Reformat the report as two bullet points below', recapSyntax));
+example('syntax_to_plan', 'source-selector-with-unconsumed-modifier',
+  planning('Reformat the report below briefly as two bullet points', [
+    recapSyntax[0] + ' modifier="briefly"', ...recapSyntax.slice(1),
+  ]));
+example('syntax_to_plan', 'format-attached-wording-preservation', planning(bulletHeader + ' with the wording unchanged', [
+  ...bulletSyntax, '@with syntax.relation from=$format to=$words marker="with"',
+  '@words syntax.nominal head="wording" dependent="the" dependent="unchanged"',
+]), plan(bullets));
+example('syntax_to_plan', 'format-attached-wording-change-is-unconsumed', planning(bulletHeader + ' with the wording changed', [
+  ...bulletSyntax, '@with syntax.relation from=$format to=$words marker="with"',
+  '@words syntax.nominal head="wording" dependent="the" dependent="changed"',
+]));

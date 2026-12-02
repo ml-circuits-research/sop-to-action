@@ -98,6 +98,17 @@ suppliedNominalCase('substituted-policy-licenses-same-edit-head', 'Rewrite this 
 suppliedNominalCase('substituted-policy-does-not-license-ordinal', 'Summarize the second briefing', summarize,
   ['@object syntax.nominal head="briefing" dependent="the" dependent="second"'], '', nounPolicy);
 
+suppliedNominalCase('postposed-selector-with-owned-budget', 'Summarize the report below in one sentence',
+  summarize + ' modifier="below"', [
+    '@object syntax.nominal head="report" dependent="the"',
+    '@quantity syntax.nominal head="sentence" dependent="one"',
+    '@limit syntax.relation from=$clause to=$quantity marker="in"',
+  ], goal('exact', 1));
+suppliedNominalCase('any-declared-noun-can-recover-a-deictic',
+  'Summarize this briefing', summarize + ' modifier="briefing"', [
+    '@object syntax.nominal head="this"',
+  ], goal(), nounPolicy);
+
 example('plan_refinement', 'extract-method-selection', 'default-budget',
   wire(source(passage), goal()), step());
 example('plan_refinement', 'extract-method-selection', 'exact-requested-budget',

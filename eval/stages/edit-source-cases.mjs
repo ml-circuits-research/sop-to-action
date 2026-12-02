@@ -255,3 +255,14 @@ example('split-deictic-is-not-a-time-expression', 'Rephrase the above slightly p
 example('packed-result-noun-retains-format-requirement', 'Make this email sound more formal', [
   clause('Make', 'source', ' modifier="more" modifier="formal"'), nominal('source', 'sound', 'this', 'email', 'as', 'bullet', 'points'),
 ]);
+
+example('postposed-selector-on-actual-source', 'Expand the contractions in the note below', [
+  clause('Expand', 'contractions', ' modifier="below"'),
+  nominal('contractions', 'contractions', 'the'), nominal('source', 'note', 'the'),
+  relation('in', 'in', 'contractions', 'source'),
+], 'expand_contractions');
+example('postposed-selector-on-nonsource-contractions', 'Expand contractions below in this paragraph', [
+  clause('Expand', 'contractions', ' modifier="below"'),
+  nominal('contractions', 'contractions'), nominal('source', 'paragraph', 'this'),
+  relation('in', 'in', 'contractions', 'source'),
+]);
