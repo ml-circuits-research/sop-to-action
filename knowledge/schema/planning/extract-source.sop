@@ -1,0 +1,21 @@
+@ground.extract_request core.type of=ground.extract_request closed=true
+@ground.extract_request.source core.slot of=ground.extract_request key=source kind=ref type=syntax.clause required=true
+@ground.extract_request.passage core.slot of=ground.extract_request key=passage kind=ref type=turn.passage required=true
+@ground.extract_request.object core.slot of=ground.extract_request key=object kind=ref type=syntax.nominal required=true
+
+@ground.extract_limit core.type of=ground.extract_limit closed=true
+@ground.extract_limit.source core.slot of=ground.extract_limit key=source kind=ref type=syntax.clause required=true
+@ground.extract_limit.passage core.slot of=ground.extract_limit key=passage kind=ref type=turn.passage required=true
+@ground.extract_limit.nominal core.slot of=ground.extract_limit key=nominal kind=ref type=syntax.nominal required=true
+@ground.extract_limit.token core.slot of=ground.extract_limit key=token kind=string required=true
+@ground.extract_limit.mode core.slot of=ground.extract_limit key=mode enum=max enum=exact required=true
+
+@ground.extract_number core.type of=ground.extract_number closed=true
+@ground.extract_number.word core.slot of=ground.extract_number key=word kind=string required=true
+@ground.extract_number.value core.slot of=ground.extract_number key=value kind=integer min=1 max=99 required=true
+
+@plan.extract_goal core.type of=plan.extract_goal closed=true
+@plan.extract_goal.source core.slot of=plan.extract_goal key=source kind=ref type=syntax.clause required=true
+@plan.extract_goal.passage core.slot of=plan.extract_goal key=passage kind=ref type=turn.passage required=true
+@plan.extract_goal.mode core.slot of=plan.extract_goal key=mode enum=max enum=exact required=true
+@plan.extract_goal.limit core.slot of=plan.extract_goal key=limit kind=integer min=1 max=99

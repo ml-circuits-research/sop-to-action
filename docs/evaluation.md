@@ -93,6 +93,15 @@ Recording runs the live reader and saves the selected SOP, NLU status and candid
 
 Replay skips reader initialization and freezes the NLU output. The current wire program, knowledge index and evaluation checks still execute. Use a live run to measure changes to the reader or its input normalization. The report labels record and replay runs.
 
+For a change limited to source-envelope admission, refresh the affected reader entries in a separate snapshot before replay.
+
+```sh
+node eval/external/refresh-envelope.mjs build/eval/old-syntax.json build/eval/refreshed-syntax.json
+npm run eval -- --replay-syntax build/eval/refreshed-syntax.json --report build/eval/refreshed-replay.json
+```
+
+The refresh verifies the corpus and ordered turns against the original snapshot. It reruns the same named reader for entries with previous source-envelope metadata or whose current boundary policy treats them as bounded or quarantined. It copies the old parse for ordinary turns. The refreshed snapshot records the prior parse digest and the counts of reused and refreshed turns. Reader model changes and ordinary input-normalization changes need a full new recording. Keep the original snapshot for a same-syntax comparison. [Selective refresh tool](https://github.com/ml-circuits-research/sop-to-action/blob/main/eval/external/refresh-envelope.mjs)
+
 Use `npm run eval:rescore -- REPORT.json` to recompute reply checks and signals on saved turns after updating the evaluation criteria. This preserves the original reader, stage and tool outcomes. An abstention counts a delivered missing, unavailable or unsupported result, or a recognizable textual abstention. An ambiguous result is reported separately.
 
 The repository includes a [BrainVSS syntax snapshot](https://github.com/ml-circuits-research/sop-to-action/blob/main/eval/snapshots/wildbench-10.brainvss.json) for ten independently authored WildBench conversations (16 turns, seed `stage-review-v1`). Try `npm run eval -- --replay-syntax eval/snapshots/wildbench-10.brainvss.json` after changing a rule. In one local measurement, recording took 140.15 seconds and replay took 0.18 seconds. Every delivered reply, stage outcome and candidate count matched. All 16 requests were unsupported in this baseline. Use rotating live samples to measure coverage beyond these saved graphs.
@@ -161,3 +170,19 @@ Portable-pack probes use independent source evidence. “What is a quasar?” fo
 ## Factual conversation continuity
 
 An independent suite predeclared 42 turns across 12 sessions and recorded BrainVSS syntax once. Against `0c40dd1`, positive continuations rose from 0/7 to 7/7. Five of these seven require a sourced fact, one requires an honest missing result, and one requires ambiguity. Explicit requests stayed at 17/18. All 17 negative controls passed both versions. No turns were unscored by the reader. Checks follow the selected subject and relation into the lookup, its evidence and the delivered message, and verify that unsuccessful or nonfactual responses clear context. The earlier explicit lookup that is still missing is included in the denominator. [Frozen conversation corpus and runner](https://github.com/ml-circuits-research/sop-to-action/tree/main/eval/fixtures/context-transfer)
+
+## Extractive summaries of supplied passages
+
+An aggregate-only audit excluded both reserved WildChat samples and examined the remaining 33,228 development turns. The heuristic counted 339 leading summary directives. Of these, 29 also had a recognized delimiter and a supplied passage with at least 48 characters and two sentence-ending marks. Three had a standalone directive line and 26 used an inline colon. These signals measure a small subset of writing and revision demand. [Development audit and criteria](https://github.com/ml-circuits-research/sop-to-action/tree/main/eval/fixtures/extractive-transfer)
+
+The independent transfer suite predeclared 21 prompts with source passages, main-fact choices, distractors and nearby controls. Both baseline rows use runtime `7e83eca`. The first uses the old reader's full-turn capture. The second uses the candidate's frozen source-envelope capture, which isolates the program change from the reader change. The same oracle scores all three rows. [Frozen snapshots, prompts and oracle](https://github.com/ml-circuits-research/sop-to-action/tree/main/eval/fixtures/extractive-transfer)
+
+| Runtime and reader input | Separate-line summaries | Inline-colon summaries | Contrast controls | Reader unscored |
+| --- | ---: | ---: | ---: | ---: |
+| Baseline with original BrainVSS capture | 0/8 | 0/3 | 10/10 | 2 |
+| Baseline with frozen source-envelope capture | 0/8 | 0/3 | 10/10 | 0 |
+| Extractive candidate with the same source-envelope capture | 1/8 | 1/3 | 10/10 | 0 |
+
+The candidate returned whole source sentences in source order, without duplicates, and met the sentence budget on all 11 positive cases. Only two selected the required main facts and omitted the authored distractors. The final run also omitted the quote containing the embedded instruction. These tests measure verifiable extraction, and the salience result limits the case for general summary quality.
+
+The candidate originally scored 9/10 controls after the exact-underfill fix. The remaining control requested more distinct sentences than the source contained. The candidate returned `extract_short` with an explanation and no extract. The evaluator now recognizes that status only for a single infeasible exact sentence count, and still requires an empty extract. Rescoring the same outputs raised the candidate control score to 10/10. Both baselines stayed at 10/10.

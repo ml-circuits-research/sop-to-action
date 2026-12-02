@@ -23,23 +23,23 @@
 @plan.method.predicate core.slot of=plan.method key=predicate kind=string
 @plan.method.subject_namespace core.slot of=plan.method key=subject_namespace kind=string
 @plan.method_candidate core.type of=plan.method_candidate closed=true
-@plan.method_candidate.goal core.slot of=plan.method_candidate key=goal kind=ref type=plan.goal required=true
-@plan.method_candidate.method core.slot of=plan.method_candidate key=method kind=ref type=plan.method required=true
+@plan.method_candidate.goal core.slot of=plan.method_candidate key=goal kind=ref type=plan.goal type=plan.extract_goal required=true
+@plan.method_candidate.method core.slot of=plan.method_candidate key=method kind=ref type=plan.method type=plan.extract_method required=true
 @plan.method_candidate.tier core.slot of=plan.method_candidate key=tier enum=scoped enum=default required=true
 @plan.method_preference core.type of=plan.method_preference closed=true
 @plan.method_preference.preferred core.slot of=plan.method_preference key=preferred enum=scoped enum=default required=true
 @plan.method_preference.over core.slot of=plan.method_preference key=over enum=scoped enum=default required=true
 @plan.method_dominance core.type of=plan.method_dominance closed=true
-@plan.method_dominance.goal core.slot of=plan.method_dominance key=goal kind=ref type=plan.goal required=true
+@plan.method_dominance.goal core.slot of=plan.method_dominance key=goal kind=ref type=plan.goal type=plan.extract_goal required=true
 @plan.method_dominance.preferred core.slot of=plan.method_dominance key=preferred kind=ref type=plan.method_candidate required=true
 @plan.method_dominance.over core.slot of=plan.method_dominance key=over kind=ref type=plan.method_candidate required=true
 @plan.method_dominance.preference core.slot of=plan.method_dominance key=preference kind=ref type=plan.method_preference required=true
 @plan.method_survivor core.type of=plan.method_survivor closed=true
-@plan.method_survivor.goal core.slot of=plan.method_survivor key=goal kind=ref type=plan.goal required=true
+@plan.method_survivor.goal core.slot of=plan.method_survivor key=goal kind=ref type=plan.goal type=plan.extract_goal required=true
 @plan.method_survivor.candidate core.slot of=plan.method_survivor key=candidate kind=ref type=plan.method_candidate required=true
 @plan.selection core.type of=plan.selection closed=true
-@plan.selection.goal core.slot of=plan.selection key=goal kind=ref type=plan.goal required=true
-@plan.selection.method core.slot of=plan.selection key=method kind=ref type=plan.method required=true
+@plan.selection.goal core.slot of=plan.selection key=goal kind=ref type=plan.goal type=plan.extract_goal required=true
+@plan.selection.method core.slot of=plan.selection key=method kind=ref type=plan.method type=plan.extract_method required=true
 @plan.step core.type of=plan.step closed=true
 @plan.step.goal core.slot of=plan.step key=goal kind=ref type=plan.goal required=true
 @plan.step.method core.slot of=plan.step key=method kind=ref type=plan.method required=true

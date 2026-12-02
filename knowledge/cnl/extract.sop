@@ -1,0 +1,5 @@
+@extract.answer cnl.template scope=extract status=extract_found pattern="{value}"
+@extract.short cnl.template scope=extract status=extract_short pattern="The passage has fewer distinct sentences than requested."
+@extract.empty cnl.template scope=extract status=extract_empty pattern="The passage contains no sentences to extract."
+@extract.limit cnl.template scope=extract status=extract_limit pattern="The passage or requested sentence count exceeds the supported extractive summary limits."
+@extract.invalid cnl.template scope=extract status=extract_invalid pattern="I could not verify the sentence spans in the supplied passage."

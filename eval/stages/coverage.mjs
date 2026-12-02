@@ -26,6 +26,7 @@ const layerScope = {
 const failureStatuses = new Set([
   'unsupported', 'missing', 'ambiguous', 'unavailable', 'incomplete', 'partial', 'invalid', 'limit',
   'division_by_zero', 'sequence_no_model', 'sequence_missing_data', 'practice_unsupported',
+  'extract_short', 'extract_invalid', 'extract_limit', 'extract_empty',
 ]);
 
 function graphDeclaration(rule, source) {

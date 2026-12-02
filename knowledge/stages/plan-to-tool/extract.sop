@@ -1,0 +1,3 @@
+@extract.lower graph.rule
+  when="plan.extract_step id=?step passage=?passage method=?method"
+  emit="tool.segment_extract ref.input=?step ref.input=?passage ref.input=?method"

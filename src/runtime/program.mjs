@@ -1,3 +1,5 @@
+import { sourceEnvelope } from '../nlu/source-envelope.mjs';
+import { segmentExtract, selectExtract, joinExtract } from './extract.mjs';
 import { executeTextTransform } from './text-transform.mjs';
 import { executeSequence } from './sequence.mjs';
 import { parseExpression } from './expression.mjs';
@@ -18,7 +20,7 @@ const knowledge = new URL('../../knowledge/', import.meta.url);
 const read = (path) => readFileSync(new URL(path, knowledge), 'utf8');
 const file = (path) => fileURLToPath(new URL(path, knowledge));
 const syntaxSchema = fileURLToPath(new URL('../../../soplang-nlu/schemas/syntax/schema.sop', import.meta.url));
-const schemaFiles = ['syntax/normalization', 'data/record', 'data/edge', 'data/label', 'planning/plan', 'planning/label-alternative', 'planning/arithmetic', 'planning/sequence', 'planning/text-transform', 'planning/artifact', 'planning/description', 'execution/arithmetic', 'execution/stage', 'execution/rule', 'execution/tools', 'dialogue/realization'];
+const schemaFiles = ['syntax/normalization', 'syntax/source-envelope', 'data/record', 'data/edge', 'data/label', 'planning/plan', 'planning/label-alternative', 'planning/arithmetic', 'planning/sequence', 'planning/text-transform', 'planning/artifact', 'planning/description', 'planning/extract-source', 'planning/extract', 'execution/extract', 'execution/arithmetic', 'execution/stage', 'execution/rule', 'execution/tools', 'dialogue/realization'];
 
 function validate(validator, wires, referenceWires = []) {
   const check = validator.validate(wires, { strictUnknownTypes: true, referenceWires });
@@ -102,6 +104,9 @@ function compile(validator, store, stageName) {
     const limits = { maxWaves: Number(attrFirst(budgets[0], 'max_waves')), maxFirings: Number(attrFirst(budgets[0], 'max_firings')) };
     const registry = new Map();
     const primitives = new Map([
+      ['segment_extract', segmentExtract],
+      ['select_extract', selectExtract],
+      ['join_extract', joinExtract],
       ['indexed_lookup', (inputs, node) => lookup(store, inputs, node)],
       ['graph_lookup', (inputs, node) => graphLookup(store, inputs, node)],
       ['render_template', render],
@@ -170,6 +175,16 @@ export function createWireSession({ validator, program, reader }) {
     const context = initial.makeWire('turn.context', 'turn.context', { number });
     const input = initial.makeWire('turn.input', 'turn.input', { text }, { text: 'string' });
     let wires = [...syntax, input, context, ...frame];
+    if (parsed.admission !== undefined) {
+      const admitted = sourceEnvelope(text);
+      if (!admitted || Object.keys(admitted).some(key => admitted[key] !== parsed.admission?.[key])) {
+        throw new Error('Recorded source envelope does not match this input and admission policy');
+      }
+      wires.push(initial.makeWire('turn.passage', 'turn.passage', {
+        turn: input.id, boundary: admitted.boundary, directive_end: admitted.directiveEnd,
+        start: admitted.passageStart, end: admitted.passageEnd, text: text.slice(admitted.passageStart, admitted.passageEnd),
+      }, { turn: 'ref', boundary: 'string', text: 'string' }));
+    }
     if (new Set(wires.map(({ id }) => id)).size !== wires.length) throw new Error('Duplicate turn input address');
     const exports = new Map();
     const traces = [];

@@ -37,6 +37,7 @@
   when="plan.method_survivor goal=?goal candidate=?candidate"
   when="plan.method_candidate id=?candidate goal=?goal method=?method"
   unless="plan.goal different.id=?goal"
+  unless="plan.method_candidate different.goal=?goal"
   unless="plan.method_survivor goal=?goal different.candidate=?candidate"
   emit="plan.selection ref.goal=?goal ref.method=?method"
 

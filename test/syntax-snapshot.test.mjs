@@ -79,3 +79,70 @@ test('a snapshot is bound to the manifest, case order and exact input texts', as
   await assert.rejects(reader.parse('Second'), /turn mismatch/u);
   assert.throws(() => reader.finish(), /processed 0 of 3 turns/u);
 });
+
+test('source envelopes replay at exact UTF-16 boundaries and a legacy parse never gains a passage', async t => {
+  const { sourceEnvelope } = await import('../src/nlu/source-envelope.mjs');
+  const text = 'Summarize the following passage:\r\n  One claim. A second claim. 🐇';
+  const selected = [{ id: 'passage', turns: [text] }];
+  const path = await snapshotPath(t);
+  const binding = { pool: 'fixed', manifestDigest: 'test', percent: 100, sampleSeed: 'envelope-test', nlu: 'brainvss' };
+  const sop = '@command syntax.clause form=imperative verb="Summarize" complement=$target\n@target syntax.nominal head="passage" dependent="the" dependent="following"';
+  const parsed = { sop, status: 'ok', candidates: [{ sop }], admission: sourceEnvelope(text) };
+  const recorder = recordingSyntaxReader({ name: 'brainvss', parse: async () => parsed }, selected);
+  await recorder.parse(text);
+  recorder.save(path, binding);
+  const snapshot = loadSyntaxSnapshot(path);
+  assert.equal(snapshot.version, 2);
+  const synth = await createSynthesizer({ storage: 'memory', nluReader: replaySyntaxReader(snapshot, selected, binding) });
+  t.after(() => synth.close());
+  const replayed = await synth.createSession().turn(text);
+  assert.equal(replayed.circuit.get('turn.passage').attrs.text[0], JSON.stringify('  One claim. A second claim. 🐇'));
+  const legacy = await synth.createSession().turn(text, { syntaxSopOverride: sop });
+  assert.equal(legacy.circuit.byType('turn.passage').length, 0);
+  assert.equal(legacy.circuit.byType('plan.extract_goal').length, 0);
+  const invalid = { ...parsed, admission: { ...parsed.admission, passageStart: parsed.admission.passageStart + 1 } };
+  const tampered = await createSynthesizer({ storage: 'memory', nluReader: { name: 'test', parse: async () => invalid } });
+  t.after(() => tampered.close());
+  await assert.rejects(tampered.createSession().turn(text), /source envelope does not match/u);
+});
+
+test('selective refresh preserves candidate counts and refreshes a previously admitted turn', async t => {
+  const { refreshEnvelope } = await import('../eval/external/refresh-envelope.mjs');
+  const { readFixedPool } = await import('../eval/fixed.mjs');
+  const { sampleCases } = await import('../eval/external/sample.mjs');
+  const { sourceEnvelopeProjection } = await import('../src/nlu/source-envelope.mjs');
+  const corpus = readFixedPool();
+  const binding = { pool: 'fixed', manifestDigest: corpus.manifestDigest,
+    percent: 10, sampleSeed: 'snapshot-test', nlu: 'hmm-rules' };
+  const sample = sampleCases(corpus.cases, binding.percent, binding.sampleSeed);
+  const turns = sample.flatMap(({ turns }) => turns);
+  assert.ok(turns.length > 1 && turns.every(text => sourceEnvelopeProjection(text).status === 'ordinary'));
+  const path = await snapshotPath(t);
+  let index = 0;
+  const recorder = recordingSyntaxReader({
+    name: 'hmm-rules',
+    async parse() {
+      const entry = { sop: syntax, status: 'ok', candidateCount: 3 };
+      if (index++ === 0) entry.admission = {
+        type: 'source_envelope', boundary: 'former.policy', directiveEnd: 1, passageStart: 2, passageEnd: turns[0].length,
+      };
+      return entry;
+    },
+  }, sample);
+  for (const text of turns) await recorder.parse(text);
+  recorder.save(path, binding);
+  const calls = [];
+  const refreshed = await refreshEnvelope(path, path + '.new', async () => ({
+    name: 'hmm-rules', async parse(text) { calls.push(text); return { sop: null, status: 'no-match', candidateCount: 0 }; },
+    async close() {},
+  }));
+  const snapshot = loadSyntaxSnapshot(path + '.new');
+  assert.deepEqual(calls, [turns[0]]);
+  assert.deepEqual(snapshot.refresh, refreshed);
+  assert.equal(refreshed.refreshed, 1);
+  assert.equal(refreshed.reused, turns.length - 1);
+  assert.equal(snapshot.version, 1);
+  assert.deepEqual(snapshot.parses[0], { sop: null, status: 'no-match', candidates: 0 });
+  assert.deepEqual(snapshot.parses.slice(1), loadSyntaxSnapshot(path).parses.slice(1));
+  await assert.rejects(refreshEnvelope(path, path), /separate output path/u);
+});

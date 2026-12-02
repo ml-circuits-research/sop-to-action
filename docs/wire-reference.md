@@ -8,7 +8,7 @@ Cardinality is per wire. `1` means required once, `0–1` optional once, `1+` re
 
 The reader adapter applies local normalization settings before selecting a syntax candidate from the sibling `soplang-nlu` reader. The reader emits the four upstream wire types below. They describe grammar within one message. The planner supplies grounding and meaning. The upstream schema admits all four types and several clause forms. Each lookup frame declares its accepted clause forms and attachments. Simple copular descriptions admit no relation, while explicit property questions and about-topic descriptions bind a specific relation. A valid reader circuit can therefore yield an unsupported reply. Original text stays in `turn.input`; reader metadata and captured syntax help locate the boundary where interpretation changed. [Reader adapter](https://github.com/ml-circuits-research/sop-to-action/blob/main/src/nlu/reader.mjs) · [Upstream syntax schema](https://github.com/ml-circuits-research/soplang-nlu/blob/main/schemas/syntax/schema.sop)
 
-The adapter takes the first nonempty candidate that passes its reader-result filter. The production runtime checks the selected circuit against the syntax schema before the planning stages. A live BrainVSS read of “What is Saturn?” produced a copular clause with `Saturn` as its grammatical subject and `What` as its complement. The grounding world handles the question word in either role. The same reader produced a schema-valid imperative for “Summarize this story.” The lookup rules handle interrogatives.
+The adapter takes the first nonempty candidate that passes its reader-result filter. The production runtime checks the selected circuit against the syntax schema before the planning stages. A live BrainVSS read of “What is Saturn?” produced a copular clause with `Saturn` as its grammatical subject and `What` as its complement. The grounding world handles the question word in either role. For “Summarize this passage:” followed by a supplied passage, the adapter sends only the directive to the reader. The extraction rules then join its syntax to the verified passage.
 
 ### `nlu.input_replacement`
 
@@ -19,6 +19,18 @@ One regular-expression substitution, applied in declaration order. The normalize
 | `pattern` | 1 | string | JavaScript regular-expression pattern. |
 | `flags` | 1 | atom | Flags passed to the regular expression. |
 | `replacement` | 1 | string | JavaScript replacement text. |
+
+### `nlu.source_envelope`
+
+Declares how the reader separates an opted-in directive from a supplied passage. A recognized directive with a malformed boundary yields no syntax. The adapter parses an admitted directive by itself and preserves admission metadata for replay. [Boundary reader](https://github.com/ml-circuits-research/sop-to-action/blob/main/src/nlu/source-envelope.mjs)
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `purpose` | 1 | atom | Consumer of the envelope. The extraction rules join on `extract`. |
+| `verb` | 1+ | string | Lowercase opening verb that opts into this boundary. |
+| `prefix` | 0+ | string | Lowercase courtesy word permitted before the opening verb. |
+| `separator` | 1 | string | Boundary punctuation followed by one space, tab, LF, or CRLF. Subsequent whitespace remains in the passage. |
+| `max_header` | 1 | integer 1–1,024 | Longest directive before the separator, in UTF-16 code units. |
 
 ### `turn.context`
 
@@ -54,6 +66,19 @@ Original user input. The unsupported-reply path points to this wire. Arithmetic,
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
 | `text` | 1 | string | User text before reader normalization. |
+
+### `turn.passage`
+
+Verified slice of the original input. Its offsets are UTF-16 indices into `turn.input.text`. The passage remains separate from directive syntax.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Full original turn. |
+| `boundary` | 1 | string | ID of the envelope declaration used by the reader. |
+| `directive_end` | 1 | integer ≥1 | Exclusive end of the directive, immediately before the separator. |
+| `start` | 1 | integer ≥1 | Inclusive passage start, after the delimiter. |
+| `end` | 1 | integer ≥1 | Exclusive passage end. |
+| `text` | 1 | string | Exact original text in the passage span. |
 
 ### `syntax.clause`
 
@@ -221,8 +246,8 @@ A reusable method declaration. An explicit categorical criterion requires a uniq
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
-| `goal` | 1 | ref to `plan.goal` | Goal for which the method is eligible. |
-| `method` | 1 | ref to `plan.method` | The declaration that met the applicability conditions. |
+| `goal` | 1 | ref to `plan.goal` or `plan.extract_goal` | Goal for which the method is eligible. |
+| `method` | 1 | ref to `plan.method` or `plan.extract_method` | The declaration that met the applicability conditions. |
 | `tier` | 1 | `scoped`, `default` | Comparison tier assigned by the applicability rule. |
 
 ### `plan.method_preference`
@@ -236,7 +261,7 @@ A reusable method declaration. An explicit categorical criterion requires a uniq
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
-| `goal` | 1 | ref to `plan.goal` | Shared owner of the two candidates. |
+| `goal` | 1 | ref to `plan.goal` or `plan.extract_goal` | Shared owner of the two candidates. |
 | `preferred` | 1 | ref to `plan.method_candidate` | Candidate on the higher side of the preference. |
 | `over` | 1 | ref to `plan.method_candidate` | Candidate eliminated by this comparison. |
 | `preference` | 1 | ref to `plan.method_preference` | Policy wire licensing this comparison. |
@@ -245,17 +270,17 @@ A reusable method declaration. An explicit categorical criterion requires a uniq
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
-| `goal` | 1 | ref to `plan.goal` | Goal whose candidates were compared. |
+| `goal` | 1 | ref to `plan.goal` or `plan.extract_goal` | Goal whose candidates were compared. |
 | `candidate` | 1 | ref to `plan.method_candidate` | Eligible method with no incoming dominance result. |
 
 ### `plan.selection`
 
-Internal evidence for the unique method selection. Both unary and binary expansion consume the same choice as a premise.
+Internal evidence for the unique method selection. Lookup and extraction expansion use this choice as a premise.
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
-| `goal` | 1 | ref to `plan.goal` | Goal to expand. |
-| `method` | 1 | ref to `plan.method` | Winning declared method. |
+| `goal` | 1 | ref to `plan.goal` or `plan.extract_goal` | Goal to expand. |
+| `method` | 1 | ref to `plan.method` or `plan.extract_method` | Winning declared method. |
 
 ### `plan.pair`
 
@@ -440,6 +465,70 @@ Inherits `plan.text_payload` and adds one reference.
 | `argument` | 0–1 | string | Literal substring to count or text to insert. Required by those two modes. |
 | `goal` | 1 | ref to `plan.text_goal` | Grounded transformation. |
 
+## Source-bound extraction planning
+
+Grounding joins an explicit summary directive to an admitted passage. Refinement uses the shared method selection rules to pick a compatible extraction method and resolve the sentence count. [Grounding rules](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/syntax-to-plan/extract-source.sop) · [Refinement rules](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/plan-refinement/extract.sop)
+
+### `ground.extract_request`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `source` | 1 | ref to `syntax.clause` | Standalone summary directive. |
+| `passage` | 1 | ref to `turn.passage` | Supplied passage identified by the envelope. |
+| `object` | 1 | ref to `syntax.nominal` | Directive object referring to the supplied source. |
+
+### `ground.extract_limit`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `source` | 1 | ref to `syntax.clause` | Directive that governs the count. |
+| `passage` | 1 | ref to `turn.passage` | Passage the count applies to. |
+| `nominal` | 1 | ref to `syntax.nominal` | Attached sentence-count phrase. |
+| `token` | 1 | string | Count word or digits taken from the phrase. |
+| `mode` | 1 | `max`, `exact` | Maximum or exact sentence count. |
+
+### `ground.extract_number`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `word` | 1 | string | Recognized number word. |
+| `value` | 1 | integer 1–99 | Count represented by the word. |
+
+### `plan.extract_goal`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `source` | 1 | ref to `syntax.clause` | Grammatical evidence for the request. |
+| `passage` | 1 | ref to `turn.passage` | Source to summarize. |
+| `mode` | 1 | `max`, `exact` | Whether the count is a maximum or an exact requirement. |
+| `limit` | 0–1 | integer 1–99 | Explicit sentence count. An omitted maximum uses the selected method's default. |
+
+### `plan.extract_method`
+
+Declares extraction bounds, ranking preferences, and the sentence separator. The ranker scores content-word recurrence across unique sentences and adds a lead bonus to the first sentence.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `mode` | 0–1 | `max`, `exact` | Scope of a mode-specific method. Omit for a default method. |
+| `default_limit` | 1 | integer 1–32 | Sentence limit when the request supplies no count. |
+| `max_limit` | 1 | integer 1–32 | Largest allowed output sentence count. |
+| `max_chars` | 1 | integer 1–50,000 | Largest allowed passage in UTF-16 code units. |
+| `max_sentences` | 1 | integer 1–256 | Largest allowed number of source sentences. |
+| `recurrence_weight` | 1 | integer 0–1,000 | Weight applied to mean content-word recurrence. |
+| `lead_bonus` | 1 | integer 0–10,000 | Score added to the first source sentence. |
+| `stop_word` | 0+ | string | Word excluded from the recurrence calculation. |
+| `separator` | 1 | string | Nonempty whitespace used to join selected sentences. |
+
+### `plan.extract_step`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `goal` | 1 | ref to `plan.extract_goal` | Grounded extraction request. |
+| `passage` | 1 | ref to `turn.passage` | Passage bound to this step. |
+| `method` | 1 | ref to `plan.extract_method` | Selected bounded extraction method. |
+| `mode` | 1 | `max`, `exact` | Requested count semantics. |
+| `limit` | 1 | integer ≥1 | Explicit or default sentence count checked by the tool. |
+
 ## Artifact requests
 
 These wires form the first-stage vocabulary for a constructive directive. A grounded goal identifies the requested artifact even when the installed planner has no method for producing it. The original grammatical object and its owning clause stay accessible by reference. [Grounding rules](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/syntax-to-plan/artifact.sop)
@@ -621,6 +710,69 @@ Activation for literal transformation. Repeat preserves the captured payload. Re
 | `status` | 1 | `found`, `invalid`, `limit` | Operation outcome. |
 | `value` | 0–1 | string | Successful transformed text or count. |
 
+### `tool.segment_extract`
+
+Checks configured bounds and records verbatim sentence spans before scheduling selection. [Extraction primitives](https://github.com/ml-circuits-research/sop-to-action/blob/main/src/runtime/extract.mjs)
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `input` | 1+ | ref to `plan.extract_step`, `turn.passage`, or `plan.extract_method` | Step, passage, and method in that order. |
+
+### `tool.source_sentence`
+
+One verbatim source unit. These UTF-16 offsets are relative to `turn.passage.text`.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `passage` | 1 | ref to `turn.passage` | Source holding the unit. |
+| `start` | 1 | integer ≥0 | Inclusive start of the span. |
+| `end` | 1 | integer ≥1 | Exclusive end of the span. |
+| `text` | 1 | string | Exact source text within the span. |
+
+### `tool.select_extract`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `input` | 1+ | ref to `plan.extract_step`, `plan.extract_method`, `turn.passage`, or `tool.source_sentence` | Step, method, and passage, followed by any segmented source sentences in order. |
+| `invocation` | 1 | ref to `tool.segment_extract` | Segmenter that supplied the input spans and status. |
+| `status` | 1 | `ready`, `extract_empty`, `extract_limit`, `extract_invalid` | Segmentation outcome. Selection ranks spans only when ready. |
+
+### `tool.extract_score`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `sentence` | 1 | ref to `tool.source_sentence` | Source candidate under consideration. |
+| `score` | 0–1 | integer ≥0 | Ranking score for a unique candidate. |
+| `duplicate_of` | 0–1 | ref to `tool.source_sentence` | Earlier source sentence with the same normalized text. Duplicate candidates have no score. |
+
+### `tool.extract_selection`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `invocation` | 1 | ref to `tool.select_extract` | Selection activation. |
+| `passage` | 1 | ref to `turn.passage` | Source owning the selected spans. |
+| `status` | 1 | `extract_found`, `extract_short`, `extract_empty`, `extract_limit`, `extract_invalid` | Selection outcome. `extract_short` indicates too few distinct candidates for the requested exact count. |
+| `mode` | 1 | `max`, `exact` | Count semantics used for selection. |
+| `limit` | 1 | integer ≥1 | Sentence count or upper bound applied. |
+| `score` | 0+ | ref to `tool.extract_score` | Ranking and duplicate evidence for source candidates. |
+| `span` | 0+ | ref to `tool.source_sentence` | Selected sentences in source order. |
+
+### `tool.join_extract`
+
+Verifies the selected spans against the passage and joins their verbatim text.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `input` | 1+ | ref to `tool.extract_selection`, `plan.extract_method`, `turn.passage`, or `tool.source_sentence` | Selection, method, and passage, followed by any selected spans in source order. |
+
+### `tool.extract_result`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `selection` | 1 | ref to `tool.extract_selection` | Selection behind the result. |
+| `status` | 1 | `extract_found`, `extract_short`, `extract_empty`, `extract_limit`, `extract_invalid` | Final outcome after checking and joining the selected spans. |
+| `value` | 0–1 | string | Joined verbatim sentences on success. |
+
 ### `cnl.result_wording`
 
 A declarative phrase for a branch that did not produce a single value.
@@ -786,6 +938,9 @@ Connects an activation type to a native primitive. The type must be a declared i
 | `tool_execution` | `tool.arithmetic` | `arithmetic` |
 | `tool_execution` | `tool.sequence` | `sequence_math` |
 | `tool_execution` | `tool.text_transform` | `text_transform` |
+| `tool_execution` | `tool.segment_extract` | `segment_extract` |
+| `tool_execution` | `tool.select_extract` | `select_extract` |
+| `tool_execution` | `tool.join_extract` | `join_extract` |
 | `realization` | `cnl.render` | `render_template` |
 
 ### `exec.receipt`

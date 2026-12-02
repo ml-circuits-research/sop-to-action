@@ -1,0 +1,2 @@
+# Opt-in leading verbs reserve an explicit source envelope for later syntactic admission.
+@nlu.envelope.extract nlu.source_envelope purpose=extract verb="summarize" verb="summarise" prefix="please" separator=":" max_header=256

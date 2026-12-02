@@ -1,0 +1,3 @@
+@extract.segment exec.binding type=tool.segment_extract primitive=segment_extract
+@extract.select exec.binding type=tool.select_extract primitive=select_extract
+@extract.join exec.binding type=tool.join_extract primitive=join_extract

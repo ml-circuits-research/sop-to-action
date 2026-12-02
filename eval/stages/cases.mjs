@@ -1,3 +1,4 @@
+import { extractCases } from './extract-cases.mjs';
 import { focusCases } from './focus-cases.mjs';
 import { labelCases } from './label-cases.mjs';
 import { propertyCases } from './property-cases.mjs';
@@ -834,4 +835,4 @@ family(shorthand.realize, 'criterion-graph-outcome', (profile) => {
   };
 }, graphProfiles);
 
-export const cases = [...examples, ...computationCases, ...transferCases, ...artifactCases, ...propertyCases, ...descriptionCases, ...labelCases, ...focusCases];
+export const cases = [...examples, ...computationCases, ...transferCases, ...artifactCases, ...propertyCases, ...descriptionCases, ...labelCases, ...focusCases, ...extractCases];

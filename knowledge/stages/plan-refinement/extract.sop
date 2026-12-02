@@ -1,0 +1,24 @@
+@extract.scoped_method graph.rule
+  when="plan.extract_goal id=?goal mode=?mode"
+  when="plan.extract_method id=?method mode=?mode"
+  unless="plan.goal"
+  unless="plan.extract_goal different.id=?goal"
+  emit="plan.method_candidate ref.goal=?goal ref.method=?method tier=scoped"
+
+@extract.default_method graph.rule
+  when="plan.extract_goal id=?goal"
+  when="plan.extract_method id=?method count.mode=0"
+  unless="plan.goal"
+  unless="plan.extract_goal different.id=?goal"
+  emit="plan.method_candidate ref.goal=?goal ref.method=?method tier=default"
+
+@extract.explicit_budget graph.rule stage=4
+  when="plan.extract_goal id=?goal passage=?passage mode=?mode limit=?limit"
+  when="plan.selection goal=?goal method=?method"
+  emit="plan.extract_step ref.goal=?goal ref.passage=?passage ref.method=?method mode=?mode limit=?limit"
+
+@extract.default_budget graph.rule stage=4
+  when="plan.extract_goal id=?goal passage=?passage mode=?mode count.limit=0"
+  when="plan.selection goal=?goal method=?method"
+  when="plan.extract_method id=?method default_limit=?limit"
+  emit="plan.extract_step ref.goal=?goal ref.passage=?passage ref.method=?method mode=?mode limit=?limit"

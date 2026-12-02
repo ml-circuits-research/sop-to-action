@@ -19,6 +19,10 @@
   internal_type=ground.artifact_request internal_type=ground.artifact_quantity
   internal_type=ground.description_scope internal_type=ground.description_target
   output_type=plan.artifact_goal output_type=plan.label_alternative
+  rule_world=syntax-to-plan/extract-source.sop
+  context_world=stages/admission/source-envelope.sop context_world=preferences/defaults/extract-source.sop
+  input_type=turn.passage input_type=nlu.source_envelope input_type=ground.extract_number
+  internal_type=ground.extract_request internal_type=ground.extract_limit output_type=plan.extract_goal
 
 @refine wire.stage
   name=plan_refinement entry=exec.graph interface=graph_rewrite after=syntax_to_plan
@@ -33,6 +37,8 @@
   internal_type=plan.selection
   output_type=plan.step output_type=plan.pair output_type=plan.arithmetic_step output_type=plan.sequence
   output_type=plan.text_step output_type=plan.label_choice
+  rule_world=plan-refinement/extract.sop context_world=preferences/defaults/extract.sop
+  input_type=plan.extract_goal input_type=plan.extract_method output_type=plan.extract_step
 
 @lower wire.stage
   name=plan_to_tool entry=exec.graph interface=graph_rewrite after=plan_refinement
@@ -45,6 +51,7 @@
   internal_type=plan.arithmetic_mapping
   output_type=tool.lookup output_type=tool.graph_lookup output_type=tool.arithmetic
   output_type=tool.arithmetic_value output_type=tool.sequence output_type=tool.text_transform
+  rule_world=plan-to-tool/extract.sop input_type=plan.extract_step output_type=tool.segment_extract
 
 @call wire.stage
   name=tool_execution interface=native after=plan_to_tool
@@ -56,6 +63,10 @@
   input_type=tool.sequence input_type=turn.input input_type=tool.text_transform
   output_type=tool.result output_type=kb.record output_type=kb.edge output_type=tool.arithmetic_value
   output_type=tool.sequence_result output_type=tool.text_result
+  rule_world=tool-execution/extract.sop input_type=tool.segment_extract
+  internal_type=tool.select_extract internal_type=tool.join_extract
+  output_type=tool.source_sentence output_type=tool.extract_score
+  output_type=tool.extract_selection output_type=tool.extract_result
 
 @select wire.stage
   name=result_to_reply entry=exec.graph interface=graph_rewrite after=tool_execution
@@ -74,6 +85,7 @@
   internal_type=cnl.result_phrase internal_type=cnl.comparison_status
   carry_type=session.focus output_type=session.focus
   output_type=cnl.property_statement output_type=cnl.comparison output_type=cnl.render
+  rule_world=result-to-reply/extract.sop context_world=cnl/extract.sop input_type=tool.extract_result
 
 @speak wire.stage
   name=realization interface=native after=result_to_reply

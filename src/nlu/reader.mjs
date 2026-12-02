@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { SchemaValidator } from '../core/schema-validator.mjs';
 import { attrFirst, parseSop } from '../core/sop.mjs';
+import { sourceEnvelopeProjection } from './source-envelope.mjs';
 
 const ABBREVS = new Set(['dr.', 'mr.', 'ms.', 'mrs.', 'prof.', 'st.', 'jr.', 'sr.', 'inc.', 'vs.', 'u.s.', 'e.g.', 'i.e.', 'etc.']);
 
@@ -15,7 +16,7 @@ function isDigitChar(ch) {
  * and common abbreviations (Dr., Mr., U.S., Inc.) for dynamic paragraph/discourse parsing.
  */
 export function splitSentencesClean(text, {
-  abbreviations = ABBREVS, sentenceBreaks = '.!?;', decimalBreak = '.', unspacedBreaks = ';',
+  abbreviations = ABBREVS, sentenceBreaks = '.!?;', decimalBreak = '.', unspacedBreaks = ';', closingCharacters = '',
 } = {}) {
   const s = String(text ?? '').trim();
   if (!s) return [];
@@ -38,11 +39,20 @@ export function splitSentencesClean(text, {
         const lastWord = s.slice(j + 1, i + 1).toLowerCase();
         if (abbreviations.has(lastWord)) continue;
       }
-      const nextCh = s[i + 1];
+      let end = i + 1;
+      while (end < s.length && closingCharacters.includes(s[end])) end++;
+      const nextCh = s[end];
+      if (end > i + 1) {
+        // A lowercase attribution or continuation stays with the quotation.
+        let nextWord = end;
+        while (s[nextWord] === ' ' || s[nextWord] === '\t') nextWord++;
+        if (s[nextWord] && s[nextWord] !== s[nextWord].toUpperCase()) continue;
+      }
       if (!nextCh || nextCh === ' ' || nextCh === '\n' || nextCh === '\t' || unspacedBreaks.includes(ch)) {
-        const piece = s.slice(start, i + 1).trim();
+        const piece = s.slice(start, end).trim();
         if (piece) out.push(piece);
-        start = i + 1;
+        start = end;
+        i = end - 1;
       }
     }
   }
@@ -163,7 +173,12 @@ export async function createNluReader({ strategy = 'brainvss' } = {}) {
     name: actualName,
     async parse(text) {
       const t0 = performance.now();
-      const input = normalizeReaderInput(text);
+      const { status: envelopeStatus, admission } = sourceEnvelopeProjection(text);
+      if (envelopeStatus === 'quarantined') {
+        return syntaxProposalResult({ status: 'no-match', candidates: [] }, { text, engine: actualName, ms: performance.now() - t0 });
+      }
+      const directive = admission ? String(text).slice(0, admission.directiveEnd) : text;
+      const input = normalizeReaderInput(directive);
       let proposal;
       try {
         proposal = await reader.propose(input.normalizedText);
@@ -173,9 +188,13 @@ export async function createNluReader({ strategy = 'brainvss' } = {}) {
           error: error instanceof Error ? error.message : String(error),
         };
       }
-      return syntaxProposalResult(proposal, { text, ...input, engine: actualName, ms: performance.now() - t0 });
+      return syntaxProposalResult(proposal, { text, ...input, ...(admission && { admission }), engine: actualName, ms: performance.now() - t0 });
     },
     async parseDiscourse(text, firstParse = null) {
+      if (sourceEnvelopeProjection(text).status !== 'ordinary') {
+        const single = await this.parse(text);
+        return { sentences: [single], ms: single.ms };
+      }
       const sents = splitSentencesClean(text);
       if (sents.length <= 1) {
         const single = firstParse || await this.parse(text);
@@ -193,7 +212,11 @@ export async function createNluReader({ strategy = 'brainvss' } = {}) {
       return { sentences: parsed, ms: performance.now() - t0 };
     },
     validateSyntax(text, sop) {
-      return nluPkg.validateSyntax(text, sop);
+      const { admission } = sourceEnvelopeProjection(text);
+      const directive = admission
+        ? normalizeReaderInput(String(text).slice(0, admission.directiveEnd)).normalizedText
+        : text;
+      return nluPkg.validateSyntax(directive, sop);
     },
     async close() {
       await reader.close();

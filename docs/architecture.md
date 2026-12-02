@@ -36,13 +36,39 @@ Run `npm run chat -- --once "What is (12+8)*3-4? Answer with only the number." -
 
 A stage may load several rule modules. A rule can also schedule a declared native primitive within that stage. The debugger shows the paths alongside the actual firings. Source spans, operands, final values and unsupported forms are independently testable. For numeric sequence questions, extrapolation beyond the supplied observations requires a stated model assumption. For literal text tasks, the action acts on a bound source string. [Wire contracts](wire-reference.md) · [Benchmark evidence](evaluation.md#computational-tasks-on-the-conversation-benchmark)
 
+## Extract a summary from a supplied passage
+
+Run this command from the repository root. The passage starts after the directive's colon and following whitespace. The in-memory store can be empty because the passage supplies the evidence.
+
+```sh
+npm run chat -- --storage memory --once "$(printf '%s\n\n%s' \
+  'Summarize this passage in two sentences:' \
+  'Boxes are stacked. River sensors record nitrate levels. The florist delivered roses. River nitrate levels fell. Paint dried.')"
+```
+
+A live BrainVSS run returned “River sensors record nitrate levels. River nitrate levels fell.”
+
+| Boundary | Evidence in the trace |
+| --- | --- |
+| Reader → syntax | The source envelope stores the unmodified passage and its UTF-16 offsets in `turn.passage`. The reader receives the directive separately. |
+| Syntax → goal | The admitted imperative and its sentence-count relation produce a `plan.extract_goal` that references the passage and requests exactly two sentences. |
+| Goal → refined plan | The shared method-selection rules choose one eligible method. The `plan.extract_step` retains the goal, passage, method, and budget. |
+| Plan → invocation | `tool.segment_extract` receives the step, passage, and method. |
+| Invocation → sourced result | Segmentation emits sentence texts with passage-relative offsets. Selection records scores for every distinct candidate, identifies repeated spans, and selects the highest-ranked distinct sentences. Assembly verifies the selected spans against the passage and joins their unchanged text in source order. |
+| Result → reply circuit | The result status selects a Controlled Natural Language (CNL) template. The success template reads the assembled extract. |
+| Reply circuit → English | One `chat.reply` references the extraction result and template. |
+
+The installed method defaults to up to two sentences and accepts explicit exact or maximum budgets up to eight. It bounds the passage at 16,000 UTF-16 code units and 160 sentence spans. An exact request exceeding the number of distinct spans returns an explanation without a partial summary. A maximum budget can return a shorter extract. Quoted sentences inside the passage remain source text. The segmenter treats physical line boundaries as possible sentence boundaries and preserves the selected text from each span.
+
+The ranking uses recurring terms, a configurable stop list, and a small lead bonus. Its scores measure lexical recurrence and position. An important fact can omit the dominant vocabulary, and a repeated but irrelevant topic can outrank it. Requests for bullets, additional writing, or summaries of an earlier reply are outside this supplied-passage path. [Wire contracts](wire-reference.md) · [Evaluation](evaluation.md)
+
 ## Who owns each part
 
 The [wire reference](wire-reference.md) lists the contract for each type in the trace, including rule guards, method declarations and template bindings.
 
-The sibling `soplang-nlu` reader produces the four upstream syntax types. This project owns the local data, plan, execution and dialogue schemas. Production loads the knowledge packs built here. The stage declarations bind each input and output contract to an interpreter and its SOP worlds. Lookup and template rendering are native operations. The remaining translation stages execute graph rules. [Schemas and ownership](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/schema/README.md) · [Stage declarations](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/program.sop) · [Stage defaults](https://github.com/ml-circuits-research/sop-to-action/tree/main/knowledge/preferences/defaults) · [CNL templates](https://github.com/ml-circuits-research/sop-to-action/tree/main/knowledge/cnl)
+The sibling `soplang-nlu` reader produces the four upstream syntax types. This project owns the local data, plan, execution and dialogue schemas. Production loads the knowledge packs built here. The stage declarations bind each input and output contract to an interpreter and its SOP worlds. Graph rules ground goals, select methods, lower typed activations and select reply templates. Native operations perform indexed retrieval, arithmetic, sequence evaluation, text transformation, passage extraction and template rendering. [Schemas and ownership](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/schema/README.md) · [Stage declarations](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/program.sop) · [Stage defaults](https://github.com/ml-circuits-research/sop-to-action/tree/main/knowledge/preferences/defaults) · [CNL templates](https://github.com/ml-circuits-research/sop-to-action/tree/main/knowledge/cnl)
 
-The Node scheduler executes ready nodes against the same circuit revision, checks their changes and commits a wave. The stage budget limits work and the proof checker can replay execution evidence. The executor supports a declared repair policy for blocked work. The installed chat plan currently performs indexed lookup. [Runtime](https://github.com/ml-circuits-research/sop-to-action/blob/main/src/runtime/program.mjs) · [Scheduler](https://github.com/ml-circuits-research/sop-to-action/blob/main/src/core/wave-executor.mjs) · [Proof checker](https://github.com/ml-circuits-research/sop-to-action/blob/main/src/core/wave-proof.mjs) · [Repair and method selection](circuit-transformations.md)
+The Node scheduler executes ready nodes against the same circuit revision, checks their changes and commits a wave. The stage budget limits work and the proof checker can replay execution evidence. The executor supports a declared repair policy for blocked work. [Runtime](https://github.com/ml-circuits-research/sop-to-action/blob/main/src/runtime/program.mjs) · [Scheduler](https://github.com/ml-circuits-research/sop-to-action/blob/main/src/core/wave-executor.mjs) · [Proof checker](https://github.com/ml-circuits-research/sop-to-action/blob/main/src/core/wave-proof.mjs) · [Repair and method selection](circuit-transformations.md)
 
 ## Find the first divergence
 
@@ -74,9 +100,11 @@ Realization delivers “The capital of Portugal is Lisbon.” The same stages an
 
 ### Template selection and composition
 
-The current program loads 25 `cnl.template` wires. Five handle general outcomes, five handle comparisons, four cover arithmetic, seven cover sequences, three cover literal text transformations, and one renders a sourced property statement. Three additional `cnl.result_wording` wires supply phrases for unsuccessful comparison operands. Eight templates have fixed text. The most detailed take seven distinct fields. Template fields are data references resolved by the message circuit and interpolated from its selected source.
+The current program loads 30 `cnl.template` wires. Five handle general outcomes, five handle comparisons, four cover arithmetic, seven cover sequences, three cover literal text transformations, five cover extractive summaries, and one renders a sourced property statement. Three additional `cnl.result_wording` wires supply phrases for unsuccessful comparison operands. Twelve templates have fixed text. The most detailed take seven distinct fields. Template fields are data references resolved by the message circuit and interpolated from its selected source.
 
-Each installed scope, status and outcome combination has one applicable template. There is no random stylistic selection, recent-template memory or nested template call. For a comparison, the reply circuit obtains each operand's status and wording, joins the two by their plan-step references, and renders the combined message once. For the capital question, it assembles one statement directly from the sourced result and the queried property. A future style choice must preserve the underlying statement and its evidence, respect explicit constraints such as “just the name”, choose exactly one admissible variant and leave a replayable decision in the trace.
+The installed templates give each applicable scope, status, and outcome one match. A second applicable template with a distinct ID would produce a second render activation, even if the two patterns contain identical text. The turn fails the single-reply check in that case. Template order does not establish a preference. The method preference rules govern plan refinement. The reply stage has no style preference ranking, recent-template memory, or nested template calls.
+
+For a comparison, the reply circuit joins each operand's status and wording by its plan-step reference and renders one message. For the capital question, it assembles one statement from the sourced result and queried property. Future style choices need to select one applicable variant, retain the underlying evidence, and record how the choice respects explicit output constraints.
 
 ## Continuing a factual request
 

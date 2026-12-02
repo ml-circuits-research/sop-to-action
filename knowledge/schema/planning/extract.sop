@@ -1,0 +1,17 @@
+@plan.extract_method core.type of=plan.extract_method closed=true
+@plan.extract_method.mode core.slot of=plan.extract_method key=mode enum=max enum=exact
+@plan.extract_method.default_limit core.slot of=plan.extract_method key=default_limit kind=integer min=1 max=32 required=true
+@plan.extract_method.max_limit core.slot of=plan.extract_method key=max_limit kind=integer min=1 max=32 required=true
+@plan.extract_method.max_chars core.slot of=plan.extract_method key=max_chars kind=integer min=1 max=50000 required=true
+@plan.extract_method.max_sentences core.slot of=plan.extract_method key=max_sentences kind=integer min=1 max=256 required=true
+@plan.extract_method.recurrence_weight core.slot of=plan.extract_method key=recurrence_weight kind=integer min=0 max=1000 required=true
+@plan.extract_method.lead_bonus core.slot of=plan.extract_method key=lead_bonus kind=integer min=0 max=10000 required=true
+@plan.extract_method.stop_word core.slot of=plan.extract_method key=stop_word kind=string many=true
+@plan.extract_method.separator core.slot of=plan.extract_method key=separator kind=string required=true
+
+@plan.extract_step core.type of=plan.extract_step closed=true
+@plan.extract_step.goal core.slot of=plan.extract_step key=goal kind=ref type=plan.extract_goal required=true
+@plan.extract_step.passage core.slot of=plan.extract_step key=passage kind=ref type=turn.passage required=true
+@plan.extract_step.method core.slot of=plan.extract_step key=method kind=ref type=plan.extract_method required=true
+@plan.extract_step.mode core.slot of=plan.extract_step key=mode enum=max enum=exact required=true
+@plan.extract_step.limit core.slot of=plan.extract_step key=limit kind=integer min=1 required=true
