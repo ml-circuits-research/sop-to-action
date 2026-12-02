@@ -235,6 +235,7 @@
 @text.artifact.source_goal core.slot of=text.artifact key=source_goal kind=atom
 @text.artifact.status core.slot of=text.artifact key=status kind=atom enum=ready enum=delivered
 @text.artifact.response_status core.slot of=text.artifact key=response_status kind=atom enum=answered enum=missing_knowledge enum=ambiguous_knowledge
+@text.artifact.continuation core.slot of=text.artifact key=continuation kind=atom enum=stop enum=allow
 @text.artifact.reusable core.slot of=text.artifact key=reusable kind=boolean
 
 @mem.task core.type of=mem.task closed=true

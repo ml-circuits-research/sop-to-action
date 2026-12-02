@@ -1,4 +1,4 @@
-@w.s2a.wire core.module name=w.s2a.wire version=1 exports=wire.turn exports=wire.service exports=wire.request exports=wire.ambiguity exports=wire.action exports=wire.anaphor exports=wire.previous_input exports=wire.pipeline exports=wire.ordered exports=wire.path exports=wire.plan_cursor exports=wire.plan_progress exports=wire.slot exports=wire.job exports=wire.answer exports=wire.transform exports=wire.reply exports=wire.raw exports=wire.boundary exports=wire.header exports=wire.segment exports=wire.text_rules exports=wire.session_delta exports=wire.state_value exports=wire.state_change exports=wire.state_authorized exports=wire.project_job exports=wire.project exports=wire.state_selected exports=wire.state_query exports=wire.state_ack exports=wire.state_conflict exports=wire.state_question exports=wire.state_style exports=wire.state_context exports=wire.state_phatic exports=wire.unhandled_clause exports=wire.provider_policy exports=wire.provider_argument exports=wire.provider_requirement exports=wire.provider_need exports=wire.provider_conflict exports=wire.provider_rejected exports=wire.provider_eligible exports=wire.provider_preferred exports=wire.provider_contender exports=wire.provider_resolution exports=wire.outcome_object exports=wire.outcome_effect exports=wire.desired_output exports=wire.method exports=wire.method_task exports=wire.method_choice exports=wire.method_frame exports=wire.method_cursor exports=wire.method_progress exports=wire.method_result exports=wire.method_failure exports=wire.format_target exports=wire.format_value exports=wire.outline_format exports=wire.outcome_simple exports=wire.outcome_digest exports=wire.outcome_local_source exports=wire.outcome_qualifier
+@w.s2a.wire core.module name=w.s2a.wire version=1 exports=wire.turn exports=wire.service exports=wire.request exports=wire.ambiguity exports=wire.action exports=wire.anaphor exports=wire.previous_input exports=wire.pipeline exports=wire.ordered exports=wire.path exports=wire.plan_cursor exports=wire.plan_progress exports=wire.slot exports=wire.job exports=wire.answer exports=wire.transform exports=wire.transform_skipped exports=wire.reply exports=wire.raw exports=wire.boundary exports=wire.header exports=wire.segment exports=wire.text_rules exports=wire.session_delta exports=wire.state_value exports=wire.state_change exports=wire.state_authorized exports=wire.project_job exports=wire.project exports=wire.state_selected exports=wire.state_query exports=wire.state_ack exports=wire.state_conflict exports=wire.state_question exports=wire.state_style exports=wire.state_context exports=wire.state_phatic exports=wire.unhandled_clause exports=wire.provider_policy exports=wire.provider_argument exports=wire.provider_requirement exports=wire.provider_need exports=wire.provider_conflict exports=wire.provider_rejected exports=wire.provider_eligible exports=wire.provider_preferred exports=wire.provider_contender exports=wire.provider_resolution exports=wire.outcome_object exports=wire.outcome_effect exports=wire.desired_output exports=wire.method exports=wire.method_task exports=wire.method_choice exports=wire.method_frame exports=wire.method_cursor exports=wire.method_progress exports=wire.method_result exports=wire.method_failure exports=wire.format_target exports=wire.format_value exports=wire.outline_format exports=wire.outcome_simple exports=wire.outcome_digest exports=wire.outcome_local_source exports=wire.outcome_qualifier
 
 @wire.session_delta core.type of=wire.session_delta closed=true
 @wire.session_delta.kind core.slot of=wire.session_delta key=kind kind=atom enum=turn enum=artifact enum=task enum=state required=true
@@ -19,6 +19,7 @@
 @wire.service.requires core.slot of=wire.service key=requires kind=atom required=true
 @wire.service.artifact_kind core.slot of=wire.service key=artifact_kind kind=atom required=true
 @wire.service.empty_artifact_kind core.slot of=wire.service key=empty_artifact_kind kind=atom
+@wire.service.empty_continuation core.slot of=wire.service key=empty_continuation kind=atom enum=stop enum=allow
 @wire.service.empty_reusable core.slot of=wire.service key=empty_reusable kind=boolean
 @wire.service.arg core.slot of=wire.service key=arg. prefix=true kind=atom kind=string kind=number
 
@@ -54,7 +55,7 @@
 @wire.plan_cursor core.type of=wire.plan_cursor closed=true
 @wire.plan_cursor.pipeline core.slot of=wire.plan_cursor key=pipeline kind=ref type=wire.pipeline required=true
 @wire.plan_cursor.operation core.slot of=wire.plan_cursor key=operation kind=ref type=wire.action required=true
-@wire.plan_cursor.input core.slot of=wire.plan_cursor key=input kind=ref type=text.artifact type=wire.slot required=true
+@wire.plan_cursor.input core.slot of=wire.plan_cursor key=input kind=ref type=text.artifact type=wire.slot type=wire.transform_skipped required=true
 @wire.plan_cursor.order core.slot of=wire.plan_cursor key=order kind=integer min=1 required=true
 @wire.plan_cursor.steps core.slot of=wire.plan_cursor key=steps kind=ref type=plan.step many=true
 @wire.plan_cursor.intents core.slot of=wire.plan_cursor key=intents kind=ref type=turn.intent many=true
@@ -62,7 +63,7 @@
 @wire.plan_progress core.type of=wire.plan_progress closed=true
 @wire.plan_progress.pipeline core.slot of=wire.plan_progress key=pipeline kind=ref type=wire.pipeline required=true
 @wire.plan_progress.operation core.slot of=wire.plan_progress key=operation kind=ref type=wire.action required=true
-@wire.plan_progress.result core.slot of=wire.plan_progress key=result kind=ref type=text.artifact type=wire.slot required=true
+@wire.plan_progress.result core.slot of=wire.plan_progress key=result kind=ref type=text.artifact type=wire.slot type=wire.transform_skipped required=true
 @wire.plan_progress.order core.slot of=wire.plan_progress key=order kind=integer min=1 required=true
 @wire.plan_progress.kind core.slot of=wire.plan_progress key=kind kind=atom required=true
 @wire.plan_progress.steps core.slot of=wire.plan_progress key=steps kind=ref type=plan.step many=true required=true
@@ -84,6 +85,10 @@
 @wire.transform core.type of=wire.transform closed=true
 @wire.transform.input core.slot of=wire.transform key=input kind=ref many=true required=true
 @wire.transform.output core.slot of=wire.transform key=output kind=ref required=true
+
+@wire.transform_skipped core.type of=wire.transform_skipped closed=true
+@wire.transform_skipped.absence core.slot of=wire.transform_skipped key=absence kind=ref type=text.artifact required=true
+@wire.transform_skipped.invocation core.slot of=wire.transform_skipped key=invocation kind=ref type=wire.transform required=true
 
 @wire.reply core.type of=wire.reply closed=true
 @wire.reply.input core.slot of=wire.reply key=input kind=ref many=true

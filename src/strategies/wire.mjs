@@ -2,8 +2,8 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { Circuit } from '../core/circuit.mjs';
 import { formatSop, attrFirst, attrValues, parseSop, writeVal } from '../core/sop.mjs';
-import { preflightGraphRules } from '../core/graph-rule-preflight.mjs';
 import { graphRulePrimitive, parseGraphRules } from '../core/graph-rules.mjs';
+import { preflightGraphRules } from '../core/graph-rule-preflight.mjs';
 import { replayWaves } from '../core/wave-executor.mjs';
 import { parseWireStages, executeWireStage } from '../core/wire-stages.mjs';
 import { auditWaveExecution } from '../core/wave-proof.mjs';
@@ -48,7 +48,17 @@ const transforms = new Map([
 const ref = (id) => writeVal(id, 'ref');
 const digest = (text) => createHash('sha256').update(text).digest('hex');
 
-function transform(inputs, node) {
+const outputSignature = (capability, kind) => JSON.stringify([capability, kind]);
+
+function continuedAbsence(input, legacyBlockedOutputs) {
+  if (input?.type === 'wire.transform_skipped') return attrFirst(input, 'absence');
+  if (input?.type !== 'text.artifact' || attrFirst(input, 'origin') !== 'step') return null;
+  const continuation = attrFirst(input, 'continuation');
+  const legacyOutput = outputSignature(attrFirst(input, 'source_shard'), attrFirst(input, 'kind'));
+  return continuation === 'stop' || (!continuation && legacyBlockedOutputs.has(legacyOutput)) ? input.id : null;
+}
+
+function transform(inputs, node, legacyBlockedOutputs) {
   const service = inputs.find((wire) => wire.type === 'wire.service');
   const step = inputs.find((wire) => wire.type === 'plan.step');
   const cap = attrFirst(step, 'cap');
@@ -56,18 +66,30 @@ function transform(inputs, node) {
   if (!op || attrFirst(service, 'cap') !== cap) throw new Error(`Unregistered transform on ${node.id}`);
   const circuit = new Circuit(inputs);
   const stepWire = circuit.get(step.id);
-  const args = Object.fromEntries(Object.keys(service.attrs)
-    .filter((key) => key.startsWith('arg.'))
-    .map((key) => [key.slice(4), attrFirst(service, key)]));
+  const output = attrFirst(node, 'output');
+  const bound = attrValues(stepWire, 'inputs').map((id) => circuit.get(id));
+  if (!bound.length || bound.some((wire) => !['text.artifact', 'wire.transform_skipped'].includes(wire?.type))) {
+    throw new Error(`Transform ${node.id} has no bound payload`);
+  }
   const knowledge = inputs.find((wire) => wire.type === 'wire.text_rules');
   const sop = attrFirst(knowledge, 'sop', '');
   if (!sop || digest(sop) !== attrFirst(knowledge, 'sha256')) throw new Error(`Invalid text-rule snapshot for ${node.id}`);
+  const absence = bound.map((wire) => continuedAbsence(wire, legacyBlockedOutputs)).find(Boolean);
+  if (absence) {
+    circuit.rewriteWire(step.id, { status: ['blocked'] }, { replace: false });
+    const skipped = circuit.makeWire(output, 'wire.transform_skipped', {
+      absence, invocation: node.id,
+    }, { absence: 'ref', invocation: 'ref' });
+    return { rewrite: [circuit.get(step.id), skipped] };
+  }
+  const args = Object.fromEntries(Object.keys(service.attrs)
+    .filter((key) => key.startsWith('arg.'))
+    .map((key) => [key.slice(4), attrFirst(service, key)]));
   const payload = readBoundPayload(circuit, stepWire)?.text;
   if (!payload) throw new Error(`Transform ${node.id} has no bound payload`);
   const { text, empty } = op(payload, compileTextData(parseSop(sop)), args);
   const kind = attrFirst(service, empty ? 'empty_artifact_kind' : 'artifact_kind');
   if (!text || !kind) throw new Error(`Transform ${node.id} published no artifact`);
-  const output = attrFirst(node, 'output');
   const artifact = circuit.makeWire(output, 'text.artifact', {
     kind,
     text,
@@ -75,8 +97,12 @@ function transform(inputs, node) {
     source_wire: node.id,
     origin: 'step',
     status: 'ready',
-    reusable: empty && service.attrs.empty_reusable ? attrFirst(service, 'empty_reusable') : undefined,
-  }, { kind: 'atom', text: 'string', reusable: 'boolean', source_shard: 'string', source_wire: 'atom', origin: 'atom', status: 'atom' });
+    reusable: empty ? attrFirst(service, 'empty_reusable') : undefined,
+    continuation: empty ? attrFirst(service, 'empty_continuation') : undefined,
+  }, {
+    kind: 'atom', text: 'string', reusable: 'boolean', continuation: 'atom',
+    source_shard: 'string', source_wire: 'atom', origin: 'atom', status: 'atom',
+  });
   circuit.rewriteWire(step.id, { status: ['done'], outputs: [ref(output)] }, { replace: false });
   return { rewrite: [circuit.get(step.id), artifact] };
 }
@@ -108,7 +134,7 @@ const EXECUTION_SOURCES = [
 ];
 
 const INTERFACE_SOURCES = new Map([
-  ['graph_rewrite', ['../core/graph-rules.mjs']],
+  ['graph_rewrite', ['../core/graph-rules.mjs', '../core/graph-rule-preflight.mjs']],
   ['artifact_transform', ['./wire.mjs', '../core/fact-wires.mjs', '../rewriters/text-tools.mjs', '../nlu/reader.mjs']],
   ['delimited_text', ['../core/segment-wire.mjs']],
 ]);
@@ -144,10 +170,16 @@ function loadPrograms(declarationFile = 'stages.sop', overlays = {}, schemaValid
       }
       return new Map([[stage.entry, graphRulePrimitive(rules)]]);
     }],
-    ['artifact_transform', ({ ruleWorld }) => {
+    ['artifact_transform', ({ ruleWorld }, worlds) => {
       if (ruleWorld !== 'native.tools') throw new Error(`Unknown tool world ${ruleWorld}`);
+      // Snapshots from before artifacts carried explicit continuation use the
+      // installed providers' declared empty output kinds.
+      const legacyBlockedOutputs = new Set(worlds.flatMap(([, source]) => parseSop(source))
+        .filter((wire) => wire.type === 'wire.service' && attrFirst(wire, 'empty_continuation') === 'stop')
+        .map((wire) => outputSignature(attrFirst(wire, 'cap'), attrFirst(wire, 'empty_artifact_kind'))));
       return new Map([
-        ['wire.transform', { execute: transform }], ['wire.project', { execute: projectField }], ...factWireSemantics,
+        ['wire.transform', { execute: (inputs, node) => transform(inputs, node, legacyBlockedOutputs) }],
+        ['wire.project', { execute: projectField }], ...factWireSemantics,
       ]);
     }],
   ]);
@@ -162,8 +194,8 @@ function loadPrograms(declarationFile = 'stages.sop', overlays = {}, schemaValid
   const loaded = [...stages.values()].map((stage) => {
     const bind = interfaces.get(stage.interfaceName);
     if (!bind) throw new Error(`Unsupported stage interface ${stage.interfaceName}`);
-    const worlds = stage.entry ? [stage.ruleWorld, ...stage.companionRuleWorlds].map((path) =>
-      [path, readFileSync(new URL(path, WORLD), 'utf8')]) : [];
+    const paths = stage.entry ? [stage.ruleWorld, ...stage.companionRuleWorlds] : stage.companionRuleWorlds;
+    const worlds = paths.map((path) => [path, readFileSync(new URL(path, WORLD), 'utf8')]);
     if (Object.hasOwn(overlays, stage.name)) worlds.push([`overlay:${stage.name}`, overlays[stage.name]]);
     const program = stageProgram(stage, declarations, worlds);
     return { stage, registry: bind(stage, worlds), program };
