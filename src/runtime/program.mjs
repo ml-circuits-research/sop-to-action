@@ -18,7 +18,7 @@ const knowledge = new URL('../../knowledge/', import.meta.url);
 const read = (path) => readFileSync(new URL(path, knowledge), 'utf8');
 const file = (path) => fileURLToPath(new URL(path, knowledge));
 const syntaxSchema = fileURLToPath(new URL('../../../soplang-nlu/schemas/syntax/schema.sop', import.meta.url));
-const schemaFiles = ['syntax/normalization', 'data/record', 'data/edge', 'data/label', 'planning/plan', 'planning/arithmetic', 'planning/sequence', 'planning/text-transform', 'planning/artifact', 'execution/arithmetic', 'execution/stage', 'execution/rule', 'execution/tools', 'dialogue/realization'];
+const schemaFiles = ['syntax/normalization', 'data/record', 'data/edge', 'data/label', 'planning/plan', 'planning/label-alternative', 'planning/arithmetic', 'planning/sequence', 'planning/text-transform', 'planning/artifact', 'planning/description', 'execution/arithmetic', 'execution/stage', 'execution/rule', 'execution/tools', 'dialogue/realization'];
 
 function validate(validator, wires, referenceWires = []) {
   const check = validator.validate(wires, { strictUnknownTypes: true, referenceWires });

@@ -54,3 +54,13 @@
 @plan.pair.left core.slot of=plan.pair key=left kind=ref type=plan.step required=true
 @plan.pair.right core.slot of=plan.pair key=right kind=ref type=plan.step required=true
 @plan.pair.criterion core.slot of=plan.pair key=criterion kind=atom
+
+@ground.property core.type of=ground.property closed=true
+@ground.property.word core.slot of=ground.property key=word kind=string required=true
+@ground.property.question core.slot of=ground.property key=question kind=string many=true required=true
+@ground.property.relation core.slot of=ground.property key=relation kind=atom required=true
+@ground.property_roles core.type of=ground.property_roles closed=true
+@ground.property_roles.source core.slot of=ground.property_roles key=source kind=ref type=syntax.clause required=true
+@ground.property_roles.question core.slot of=ground.property_roles key=question kind=ref type=syntax.nominal required=true
+@ground.property_roles.property core.slot of=ground.property_roles key=property kind=ref type=syntax.nominal required=true
+@plan.goal.property_source core.slot of=plan.goal key=property_source kind=ref type=syntax.relation

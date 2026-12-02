@@ -12,3 +12,4 @@
 @wording.operand.missing cnl.result_wording status=missing text="I have no indexed result."
 @wording.operand.ambiguous cnl.result_wording status=ambiguous text="Several indexed matches were found. Which one did you mean?"
 @wording.operand.unavailable cnl.result_wording status=unavailable text="The knowledge index is unavailable."
+@template.property_statement cnl.template scope=property_statement status=found pattern="The {attribute} of {entity} is {value}."

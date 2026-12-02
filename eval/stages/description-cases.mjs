@@ -1,0 +1,130 @@
+const quote = JSON.stringify;
+const circuit = (...lines) => lines.flat().join('\n');
+const descriptionCases = [];
+
+function example(family, name, text, syntax, expected = '') {
+  descriptionCases.push({
+    id: ['syntax_to_plan', family, name].join('/'),
+    stage: 'syntax_to_plan',
+    family,
+    input: circuit('@turn turn.input text=' + quote(text), syntax),
+    expected,
+  });
+}
+
+function clause(verb, object, fields = '') {
+  return '@request syntax.clause form=imperative verb=' + quote(verb)
+    + (object ? ' complement=$' + object : '') + fields;
+}
+
+function nominal(id, ...words) {
+  const head = words.pop();
+  return '@' + id + ' syntax.nominal head=' + quote(head) + words.map((word) => ' dependent=' + quote(word)).join('');
+}
+
+function attachment(id, marker, from, to, fields = '') {
+  return '@' + id + ' syntax.relation marker=' + quote(marker) + ' from=$' + from + ' to=$' + to + fields;
+}
+
+const description = (label) => '@goal plan.goal source=$request relation=description label=' + quote(label);
+const direct = (verb, ...words) => circuit(clause(verb, 'subject'), nominal('subject', ...words));
+const about = (verb, words, recipient) => circuit(
+  clause(verb, recipient ? 'recipient' : undefined),
+  recipient ? nominal('recipient', recipient) : [],
+  nominal('subject', ...words),
+  attachment('about', 'about', 'request', 'subject'),
+);
+const meaning = (verb, marker, noun, words) => circuit(
+  clause(verb, 'wrapper'),
+  nominal('wrapper', marker, noun),
+  nominal('subject', ...words),
+  attachment('of', 'of', 'wrapper', 'subject'),
+);
+
+example('description-frames', 'direct-nominal-geology',
+  'Describe plate tectonics.', direct('Describe', 'plate', 'tectonics'), description('plate tectonics'));
+example('description-frames', 'direct-nominal-preserves-article-and-case',
+  'Describe the Great Barrier Reef.', direct('Describe', 'the', 'Great', 'Barrier', 'Reef'), description('the Great Barrier Reef'));
+example('description-frames', 'polite-directive',
+  'Please describe rain shadows.', circuit(clause('describe', 'subject', ' discourse="Please"'),
+    nominal('subject', 'rain', 'shadows')), description('rain shadows'));
+example('description-frames', 'about-without-recipient',
+  'Talk about tidal flats.', about('Talk', ['tidal', 'flats']), description('tidal flats'));
+example('description-frames', 'about-with-recipient',
+  'Tell me about animal migration.', about('Tell', ['animal', 'migration'], 'me'), description('animal migration'));
+example('description-frames', 'explicit-definition',
+  'Give a definition of permafrost.', meaning('Give', 'a', 'definition', ['permafrost']), description('permafrost'));
+example('description-frames', 'explicit-meaning-preserves-term-article',
+  'Explain the meaning of the greenhouse effect.',
+  meaning('Explain', 'the', 'meaning', ['the', 'greenhouse', 'effect']),
+  circuit(description('the greenhouse effect'),
+    '@alt plan.label_alternative goal=$goal nominal=$subject article="the" label="greenhouse effect"'));
+
+const qualified = circuit(
+  direct('Describe', 'the', 'history'),
+  nominal('qualifier', 'steam', 'engines'),
+  attachment('qualification', 'of', 'subject', 'qualifier'),
+);
+example('description-qualifications', 'nominal-owned-qualification',
+  'Describe the history of steam engines.', qualified, description('the history of steam engines'));
+example('description-qualifications', 'about-and-one-nominal-qualification',
+  'Tell me about the origins of the Silk Road.',
+  circuit(about('Tell', ['the', 'origins'], 'me'), nominal('qualifier', 'the', 'Silk', 'Road'),
+    attachment('qualification', 'of', 'subject', 'qualifier')),
+  description('the origins of the Silk Road'));
+example('description-qualifications', 'reject-format-obligation',
+  'Describe photosynthesis in two sentences.',
+  circuit(direct('Describe', 'photosynthesis'), nominal('format', 'two', 'sentences'),
+    attachment('format.link', 'in', 'subject', 'format')));
+example('description-qualifications', 'reject-uncertain-location-attachment',
+  'Describe coral bleaching in shallow waters.',
+  circuit(direct('Describe', 'coral', 'bleaching'), nominal('location', 'shallow', 'waters'),
+    attachment('location.link', 'in', 'subject', 'location')));
+example('description-qualifications', 'reject-second-qualification',
+  'Describe the history of steam engines in Britain.',
+  circuit(qualified, nominal('where', 'Britain'), attachment('where.link', 'in', 'subject', 'where')));
+
+example('description-boundaries', 'additional-action',
+  'Describe Mars and draft a checklist.',
+  circuit(direct('Describe', 'Mars'), '@extra syntax.clause form=imperative verb="draft" complement=$object',
+    nominal('object', 'a', 'checklist'), '@both syntax.coordination conjunction="and" conjunct=$request conjunct=$extra'));
+example('description-boundaries', 'quoted-directive',
+  '“Describe a mirage.”', direct('Describe', 'a', 'mirage'));
+example('description-boundaries', 'reported-directive',
+  'She said: Describe a mirage.',
+  circuit(direct('Describe', 'a', 'mirage'), '@report syntax.clause form=declarative verb="said"',
+    '@reported syntax.relation from=$report to=$request'));
+example('description-boundaries', 'negated-directive',
+  'Do not describe nickel.',
+  circuit(clause('describe', 'subject', ' auxiliary="do" negation="not"'), nominal('subject', 'nickel')));
+example('description-boundaries', 'additional-output-modifier',
+  'Describe zinc briefly.', circuit(clause('Describe', 'subject', ' modifier="briefly"'), nominal('subject', 'zinc')));
+example('description-boundaries', 'referent-depends-on-user',
+  'Tell me about my hometown.', about('Tell', ['my', 'hometown'], 'me'));
+example('description-boundaries', 'indefinite-define-could-mean-author',
+  'Define a function.', direct('Define', 'a', 'function'));
+example('description-boundaries', 'causal-explanation',
+  'Explain the causes of volcanic eruptions.',
+  meaning('Explain', 'the', 'causes', ['volcanic', 'eruptions']));
+example('description-boundaries', 'procedural-explanation',
+  'Explain how to replace the filter.',
+  circuit(clause('Explain'), '@embedded syntax.clause form=nonfinite verb="replace" modifier="how"',
+    '@link syntax.relation from=$request to=$embedded'));
+example('description-boundaries', 'folded-comparator-is-not-a-description',
+  'Describe Python vs Ruby.', direct('Describe', 'Python vs Ruby'));
+example('description-boundaries', 'tell-a-story-is-not-tell-me-about',
+  'Tell a story about a rhino.',
+  circuit(direct('Tell', 'a', 'story'), nominal('character', 'a', 'rhino'),
+    attachment('about', 'about', 'subject', 'character')));
+example('description-boundaries', 'comparison-keeps-the-pair-plan',
+  'Compare Python and Ruby.',
+  circuit(clause('Compare', 'pair'), nominal('left', 'Python'), nominal('right', 'Ruby'),
+    '@pair syntax.coordination conjunction="and" conjunct=$left conjunct=$right'),
+  '@goal plan.goal source=$request relation=description label="Python" right_label="Ruby"');
+example('description-boundaries', 'creation-keeps-the-artifact-plan',
+  'Create an outline about sea ice.',
+  circuit(clause('Create', 'object'), nominal('object', 'an', 'outline'), nominal('subject', 'sea', 'ice'),
+    attachment('about', 'about', 'object', 'subject')),
+  '@goal plan.artifact_goal source=$request object=$object artifact=outline topic="sea ice" topic_source=$subject');
+
+export { descriptionCases };

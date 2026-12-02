@@ -1,34 +1,38 @@
 @syntax wire.stage
   name=syntax_to_plan entry=exec.graph interface=graph_rewrite root=true
   input_schema=syntax output_schema=goal
-  rule_world=syntax-to-plan/rules.sop rule_world=syntax-to-plan/arithmetic.sop
+  rule_world=syntax-to-plan/rules.sop rule_world=syntax-to-plan/property.sop rule_world=syntax-to-plan/arithmetic.sop
   rule_world=syntax-to-plan/sequence.sop rule_world=syntax-to-plan/text-transform.sop
-  rule_world=syntax-to-plan/artifact.sop
+  rule_world=syntax-to-plan/artifact.sop rule_world=syntax-to-plan/descriptions.sop rule_world=syntax-to-plan/label-alternative.sop
   binding_world=syntax-to-plan/expressions.sop
   preference_world=defaults/syntax-to-plan.sop context_world=preferences/defaults/arithmetic-grounding.sop
   context_world=preferences/defaults/sequence-grounding.sop context_world=preferences/defaults/artifact.sop
   input_type=syntax.nominal input_type=syntax.clause input_type=syntax.relation input_type=syntax.coordination
+  input_type=ground.property internal_type=ground.property_roles
   input_type=ground.lexeme input_type=ground.pair_lexeme input_type=ground.criterion input_type=turn.input
   input_type=ground.expression_grammar input_type=ground.sequence_request input_type=ground.sequence_start
-  input_type=ground.sequence_verb input_type=ground.artifact_word
+  context_world=preferences/defaults/description-grounding.sop
+  input_type=ground.sequence_verb input_type=ground.artifact_word input_type=ground.description_lexeme
   internal_type=ground.expression internal_type=ground.text_candidate
   output_type=plan.goal output_type=plan.arithmetic_goal output_type=plan.arithmetic_node
   output_type=plan.sequence_goal output_type=plan.text_goal
   internal_type=ground.artifact_request internal_type=ground.artifact_quantity
-  output_type=plan.artifact_goal
+  internal_type=ground.description_scope internal_type=ground.description_target
+  output_type=plan.artifact_goal output_type=plan.label_alternative
 
 @refine wire.stage
   name=plan_refinement entry=exec.graph interface=graph_rewrite after=syntax_to_plan
   input_schema=goal output_schema=plan
   rule_world=plan-refinement/rules.sop rule_world=plan-refinement/arithmetic.sop
   rule_world=plan-refinement/sequence.sop rule_world=plan-refinement/text-transform.sop
+  rule_world=plan-refinement/label-alternative.sop
   preference_world=defaults/plan-refinement.sop
   input_type=plan.goal input_type=plan.method input_type=plan.arithmetic_goal input_type=plan.sequence_goal
-  input_type=plan.text_goal input_type=plan.method_preference
+  input_type=plan.text_goal input_type=plan.method_preference input_type=plan.label_alternative
   internal_type=plan.method_candidate internal_type=plan.method_dominance internal_type=plan.method_survivor
   internal_type=plan.selection
   output_type=plan.step output_type=plan.pair output_type=plan.arithmetic_step output_type=plan.sequence
-  output_type=plan.text_step
+  output_type=plan.text_step output_type=plan.label_choice
 
 @lower wire.stage
   name=plan_to_tool entry=exec.graph interface=graph_rewrite after=plan_refinement
@@ -58,13 +62,15 @@
   input_schema=result output_schema=message
   rule_world=result-to-reply/rules.sop rule_world=result-to-reply/arithmetic.sop
   rule_world=result-to-reply/sequence.sop rule_world=result-to-reply/text-transform.sop
+  rule_world=result-to-reply/label-alternative.sop rule_world=result-to-reply/property.sop
   preference_world=defaults/result-to-reply.sop context_world=cnl/answers.sop context_world=cnl/arithmetic.sop
   context_world=cnl/sequence.sop context_world=cnl/text-transform.sop
   input_type=tool.result input_type=plan.pair input_type=cnl.result_wording input_type=turn.input
   input_type=cnl.template input_type=tool.arithmetic_value input_type=tool.sequence_result
-  input_type=tool.text_result
+  input_type=tool.text_result input_type=plan.label_choice
+  input_type=plan.step input_type=plan.goal input_type=syntax.relation input_type=syntax.nominal
   internal_type=cnl.result_phrase internal_type=cnl.comparison_status
-  output_type=cnl.comparison output_type=cnl.render
+  output_type=cnl.property_statement output_type=cnl.comparison output_type=cnl.render
 
 @speak wire.stage
   name=realization interface=native after=result_to_reply

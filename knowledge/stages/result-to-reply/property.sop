@@ -1,0 +1,12 @@
+@property.statement graph.rule
+  when="tool.result id=?result step=?step status=found label=?entity value=?value evidence=?evidence"
+  when="plan.step id=?step goal=?goal operation=graph_lookup"
+  when="plan.goal id=?goal property_source=?relation count.right_label=0"
+  when="syntax.relation id=?relation from=?noun"
+  when="syntax.nominal id=?noun fold.head=?attribute"
+  emit="cnl.property_statement ref.result=?result string.attribute=?attribute string.entity=?entity string.value=?value"
+
+@property.render graph.rule stage=1
+  when="cnl.property_statement id=?statement"
+  when="cnl.template id=?template scope=property_statement status=found"
+  emit="cnl.render ref.input=?statement ref.input=?template"

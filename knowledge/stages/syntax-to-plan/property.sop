@@ -1,0 +1,27 @@
+# In a copula either grammatical role may carry the query word.
+@property.subject graph.rule
+  when="syntax.clause id=?clause form=interrogative fold.verb=is count.auxiliary=0 count.negation=0 count.modifier=0 count.ellipsis=0 count.complement=1 subject=?question complement=?property"
+  when="syntax.nominal id=?question count.dependent=0 fold.head=?word"
+  when="syntax.nominal id=?property fold.head=?name"
+  when="ground.property word=?name question=?word"
+  emit="ground.property_roles ref.source=?clause ref.question=?question ref.property=?property"
+
+@property.complement graph.rule
+  when="syntax.clause id=?clause form=interrogative fold.verb=is count.auxiliary=0 count.negation=0 count.modifier=0 count.ellipsis=0 count.complement=1 subject=?property complement=?question"
+  when="syntax.nominal id=?question count.dependent=0 fold.head=?word"
+  when="syntax.nominal id=?property fold.head=?name"
+  when="ground.property word=?name question=?word"
+  emit="ground.property_roles ref.source=?clause ref.question=?question ref.property=?property"
+
+@property.goal graph.rule stage=1
+  when="ground.property_roles source=?clause question=?question property=?property"
+  when="syntax.nominal id=?question fold.head=?word"
+  when="syntax.nominal id=?property count.dependent=1 fold.dependent=the fold.head=?name"
+  when="ground.property word=?name question=?word relation=?relation"
+  when="syntax.relation id=?edge from=?property count.marker=1 fold.marker=of count.negation=0 to=?entity different.to=?question different.to=?property"
+  when="syntax.nominal id=?entity head=?head all.dependent=?prefix"
+  unless="syntax.clause different.id=?clause"
+  unless="syntax.relation different.id=?edge"
+  unless="syntax.nominal different.id=?question different.id=?property different.id=?entity"
+  unless="syntax.coordination"
+  emit="plan.goal ref.source=?clause ref.property_source=?edge relation=?relation words.label=?prefix words.label=?head"

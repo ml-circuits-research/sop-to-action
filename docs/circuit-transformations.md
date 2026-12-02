@@ -10,7 +10,7 @@ Refinement first asks which methods apply. For a lookup with a matching relation
 
 ```sop
 @refine.scoped_lookup graph.rule
-  when="plan.goal id=?goal relation=?relation count.criterion=0"
+  when="plan.goal id=?goal relation=?relation count.criterion=0 count.property_source=0"
   when="plan.method id=?method operation=lookup relation=?relation"
   emit="plan.method_candidate ref.goal=?goal ref.method=?method tier=scoped"
 ```

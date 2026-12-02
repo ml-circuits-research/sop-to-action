@@ -47,3 +47,33 @@ The Node scheduler executes ready nodes against the same circuit revision, check
 ## Find the first divergence
 
 If a question produces no goal, inspect the admitted clause, interrogative binding and syntax rules. If a step exists but lookup returns `missing`, inspect its normalized label and relation in the selected database. If multiple values or a truncated candidate set produce `ambiguous`, inspect the candidate records. An unavailable index produces `unavailable` on an otherwise planned lookup. Fallback replies can also make it to `chat.reply`. Use the expected circuit at each boundary to distinguish successful delivery from fulfilling the request. [Evaluation](evaluation.md)
+
+## From a capital question to controlled English
+
+Run `npm run chat -- --once "What is the capital of Portugal?" --debug` with the portable pack. BrainVSS supplies an interrogative clause with “What” in complement position and “capital” as subject. An `of` relation connects “capital” to “Portugal”. The property grounding rules retain the relation as evidence on the goal. Refinement selects the method that reads the capital predicate. The indexed graph returns the triple `Q45 → P36 → Q597`, and its English object label is “Lisbon”.
+
+The following abbreviated circuit uses short IDs for readability. The statement points to the sourced tool result. Its property name comes from the grammatical property noun.
+
+```sop
+@statement cnl.property_statement result=$result attribute="capital" entity="Portugal" value="Lisbon"
+@template.property_statement cnl.template scope=property_statement status=found
+  pattern="The {attribute} of {entity} is {value}."
+@render cnl.render input=$statement input=$template.property_statement
+```
+
+The installed production rule creates that final activation.
+
+```sop
+@property.render graph.rule stage=1
+  when="cnl.property_statement id=?statement"
+  when="cnl.template id=?template scope=property_statement status=found"
+  emit="cnl.render ref.input=?statement ref.input=?template"
+```
+
+Realization delivers “The capital of Portugal is Lisbon.” The same stages answer “What is the country of Mount Fuji?” with “The country of Mount Fuji is Japan.” A lookup with multiple matching entities or conflicting object values has no unique value to assert. In the installed pack “What is the capital of France?” currently triggers clarification because several entity IDs match “France”. A temporal qualifier needs its own evidence and grounding. The question “What was the capital of Portugal in 1200?” is outside the supported property frame. [Grounding](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/syntax-to-plan/property.sop) · [CNL production rules](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/result-to-reply/property.sop) · [Template](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/cnl/answers.sop)
+
+### Template selection and composition
+
+The current program loads 25 `cnl.template` wires. Five handle general outcomes, five handle comparisons, four cover arithmetic, seven cover sequences, three cover literal text transformations, and one renders a sourced property statement. Three additional `cnl.result_wording` wires supply phrases for unsuccessful comparison operands. Eight templates have fixed text. The most detailed take seven distinct fields. Template fields are data references resolved by the message circuit and interpolated from its selected source.
+
+Each installed scope, status and outcome combination has one applicable template. There is no random stylistic selection, recent-template memory or nested template call. For a comparison, the reply circuit obtains each operand's status and wording, joins the two by their plan-step references, and renders the combined message once. For the capital question, it assembles one statement directly from the sourced result and the queried property. A future style choice must preserve the underlying statement and its evidence, respect explicit constraints such as “just the name”, choose exactly one admissible variant and leave a replayable decision in the trace.

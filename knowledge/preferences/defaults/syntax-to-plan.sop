@@ -8,3 +8,9 @@
 # An explicit marker and criterion word select a relation independently of the bare pair.
 @criterion.country ground.criterion marker="by" word="country" relation=country
 @criterion.birthplace ground.criterion marker="by" word="birthplace" relation=birthplace
+# Unary property questions identify one referent and a requested outgoing relation.
+@property.country ground.property word="country" question="what" relation=country
+@property.birthplace ground.property word="birthplace" question="what" relation=birthplace
+@property.capital ground.property word="capital" question="what" relation=capital
+@property.currency ground.property word="currency" question="what" relation=currency
+@property.author ground.property word="author" question="who" relation=author

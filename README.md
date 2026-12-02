@@ -2,6 +2,8 @@
 
 Olivaw is an English-language symbolic assistant. Its wire runtime translates admitted syntax into a plan, executes its typed tool circuit, and renders the result using SOP controlled natural language. The reply circuit retains the plan, lookup outcome, and source records.
 
+A property question such as “What is the capital of Portugal?” selects a declared graph predicate, retrieves a sourced edge, and binds the result into an English statement. Supported descriptive directives use a single target or an explicit topic. For article-bearing names, the exact title has priority. A fallback for an indefinite common noun requires lexical noun-kind evidence. [Worked CNL example](docs/architecture.md#from-a-capital-question-to-controlled-english)
+
 Bare comparison requests can now compile to two independent lookups and one sourced, ordered reply. Explicit country or birthplace comparisons resolve two graph objects and compare their identifiers, retaining the source edges and any ambiguity. The single-lookup path handles structured description and coordinate lookups when the reader produces a supported syntax graph and the normalized label matches an indexed record. The runtime distinguishes a missing match, multiple candidate values, an unavailable index, and an unsupported request. The same pipeline also executes bounded exact arithmetic, operations on explicit numeric sequences, and literal text transformations. Broader document revision, dialogue memory and open-ended generation remain open.
 
 [Start with the documentation](docs/index.md) for the knowledge installation, a worked circuit trace, transformation rules, proposed actions and evaluation.

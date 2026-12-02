@@ -1,0 +1,13 @@
+@ground.description_lexeme core.type of=ground.description_lexeme closed=true
+@ground.description_lexeme.verb core.slot of=ground.description_lexeme key=verb kind=string required=true
+@ground.description_lexeme.frame core.slot of=ground.description_lexeme key=frame enum=object enum=definition enum=about enum=recipient_about required=true
+
+@ground.description_scope core.type of=ground.description_scope closed=true
+@ground.description_scope.source core.slot of=ground.description_scope key=source kind=ref type=syntax.clause required=true
+@ground.description_scope.frame core.slot of=ground.description_scope key=frame enum=object enum=definition enum=about enum=recipient_about required=true
+
+@ground.description_target core.type of=ground.description_target closed=true
+@ground.description_target.source core.slot of=ground.description_target key=source kind=ref type=syntax.clause required=true
+@ground.description_target.target core.slot of=ground.description_target key=target kind=ref type=syntax.nominal required=true
+@ground.description_target.nominal core.slot of=ground.description_target key=nominal kind=ref type=syntax.nominal many=true required=true
+@ground.description_target.relation core.slot of=ground.description_target key=relation kind=ref type=syntax.relation many=true

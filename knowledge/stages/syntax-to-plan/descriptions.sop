@@ -1,0 +1,66 @@
+# Select one standalone directive. Source punctuation is evidence of quotation.
+@description.scope graph.rule
+  when="syntax.clause id=?source form=imperative fold.verb=?verb count.auxiliary=0 count.negation=0 count.subject=0 count.modifier=0 count.ellipsis=0"
+  when="ground.description_lexeme verb=?verb frame=?frame"
+  unless="ground.description_lexeme verb=?verb different.frame=?frame"
+  when="turn.input matches.text=\"\\\\S\""
+  unless="turn.input matches.text=\"[\\\"“”«»„\\\\x60]|(?<![\\\\p{L}\\\\p{N}])['‘’]|['‘’](?![\\\\p{L}\\\\p{N}])\""
+  unless="syntax.clause different.id=?source"
+  unless="syntax.coordination"
+  unless="syntax.relation to=?source"
+  emit="ground.description_scope ref.source=?source frame=?frame"
+
+# Each frame records the nominal and relation evidence it consumes.
+@description.object graph.rule stage=1
+  when="ground.description_scope source=?source frame=object"
+  when="syntax.clause id=?source count.complement=1 complement=?target"
+  when="syntax.nominal id=?target"
+  emit="ground.description_target ref.source=?source ref.target=?target ref.nominal=?target"
+
+@description.about graph.rule stage=1
+  when="ground.description_scope source=?source frame=about"
+  when="syntax.clause id=?source count.complement=0"
+  when="syntax.relation id=?about from=?source to=?target count.marker=1 fold.marker=about count.negation=0"
+  when="syntax.nominal id=?target"
+  emit="ground.description_target ref.source=?source ref.target=?target ref.nominal=?target ref.relation=?about"
+
+@description.recipient_about graph.rule stage=1
+  when="ground.description_scope source=?source frame=recipient_about"
+  when="syntax.clause id=?source count.complement=1 complement=?recipient"
+  when="syntax.nominal id=?recipient fold.head=me count.dependent=0"
+  when="syntax.relation id=?about from=?source to=?target different.to=?recipient count.marker=1 fold.marker=about count.negation=0"
+  when="syntax.nominal id=?target"
+  emit="ground.description_target ref.source=?source ref.target=?target ref.nominal=?target ref.nominal=?recipient ref.relation=?about"
+
+# The explicit semantic wrapper distinguishes a lookup from an authoring request.
+@description.definition graph.rule stage=1
+  when="ground.description_scope source=?source frame=definition"
+  when="syntax.clause id=?source count.complement=1 complement=?wrapper"
+  when="syntax.nominal id=?wrapper count.dependent=1 matches.dependent=\"^(a|the)$\" matches.head=\"^(meaning|definition)$\""
+  when="syntax.relation id=?of from=?wrapper to=?target different.to=?wrapper count.marker=1 fold.marker=of count.negation=0"
+  when="syntax.nominal id=?target"
+  emit="ground.description_target ref.source=?source ref.target=?target ref.nominal=?target ref.nominal=?wrapper ref.relation=?of"
+
+# Extra material is outside the supported frame. One unambiguous nominal
+# of-phrase can qualify the entity and is retained verbatim in word order.
+@description.label graph.rule stage=2
+  when="ground.description_target source=?source target=?target all.nominal=?nominals all.relation=?relations"
+  when="syntax.nominal id=?target head=?head matches.head=\"\\\\S\" all.dependent=?prefix"
+  unless="syntax.nominal id=?target matches.head=\"[;,!?]|\\\\b(and|or|nor|versus|vs|unlike|compared|not|never|without|except|each|every|either|both|my|your|our|mine|ours|yours|this|that|these|those|them|it|you|me|here|there)\\\\b\""
+  unless="syntax.nominal id=?target matches.dependent=\"[;,!?]|\\\\b(and|or|nor|versus|vs|unlike|compared|not|never|without|except|each|every|either|both|my|your|our|mine|ours|yours|this|that|these|those|them|it|you|me|here|there)\\\\b\""
+  unless="syntax.nominal outside.id=?nominals"
+  unless="syntax.relation outside.id=?relations"
+  emit="plan.goal ref.source=?source relation=description words.label=?prefix words.label=?head"
+
+@description.qualified_label graph.rule stage=2
+  when="ground.description_target source=?source target=?target all.nominal=?nominals all.relation=?relations"
+  when="syntax.nominal id=?target head=?head matches.head=\"\\\\S\" all.dependent=?prefix"
+  unless="syntax.nominal id=?target matches.head=\"[;,!?]|\\\\b(and|or|nor|versus|vs|unlike|compared|not|never|without|except|each|every|either|both|my|your|our|mine|ours|yours|this|that|these|those|them|it|you|me|here|there)\\\\b\""
+  unless="syntax.nominal id=?target matches.dependent=\"[;,!?]|\\\\b(and|or|nor|versus|vs|unlike|compared|not|never|without|except|each|every|either|both|my|your|our|mine|ours|yours|this|that|these|those|them|it|you|me|here|there)\\\\b\""
+  when="syntax.relation id=?relation outside.id=?relations from=?target to=?qualifier outside.to=?nominals count.marker=1 marker=?marker fold.marker=of count.negation=0 count.attachment=0"
+  when="syntax.nominal id=?qualifier head=?qualifier_head matches.head=\"\\\\S\" all.dependent=?qualifier_prefix"
+  unless="syntax.nominal id=?qualifier matches.head=\"[;,!?]|\\\\b(and|or|nor|versus|vs|unlike|compared|not|never|without|except|each|every|either|both|my|your|our|mine|ours|yours|this|that|these|those|them|it|you|me|here|there)\\\\b\""
+  unless="syntax.nominal id=?qualifier matches.dependent=\"[;,!?]|\\\\b(and|or|nor|versus|vs|unlike|compared|not|never|without|except|each|every|either|both|my|your|our|mine|ours|yours|this|that|these|those|them|it|you|me|here|there)\\\\b\""
+  unless="syntax.nominal outside.id=?nominals different.id=?qualifier"
+  unless="syntax.relation outside.id=?relations different.id=?relation"
+  emit="plan.goal ref.source=?source relation=description words.label=?prefix words.label=?head words.label=?marker words.label=?qualifier_prefix words.label=?qualifier_head"

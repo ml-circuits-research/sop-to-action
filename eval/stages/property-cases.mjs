@@ -1,0 +1,51 @@
+// Check grammatical ownership independently of the IDs produced by a firing.
+const relation = '@of syntax.relation from=$property to=$entity marker="of"';
+function question({ who = 'What', name = 'capital', place = 'Portugal', swap = false, edge = relation } = {}) {
+  return [
+    '@q syntax.nominal head=' + JSON.stringify(who),
+    '@property syntax.nominal dependent="the" head=' + JSON.stringify(name),
+    '@entity syntax.nominal head=' + JSON.stringify(place),
+    '@clause syntax.clause form=interrogative verb="is" ' +
+      (swap ? 'subject=$q complement=$property' : 'subject=$property complement=$q'),
+    edge,
+  ].join('\n');
+}
+function goal(relation, label) {
+  return '@goal plan.goal source=$clause property_source=$of relation=' + relation + ' label=' + JSON.stringify(label);
+}
+function example(stage, family, name, input, expected) {
+  return { stage, family, id: [stage, family, name].join('/'), input, expected };
+}
+const ground = (name, input, expected) => example('syntax_to_plan', 'single-property-ownership', name, input, expected);
+const refine = (name, input, expected) => example('plan_refinement', 'single-property-method', name, input, expected);
+const custom = question({ name: 'inventor', who: 'Who', place: 'Gauge', swap: true });
+const controlledGoal = custom + '\n' + goal('inventor', 'Gauge');
+const method = '@laboratory plan.method operation=graph_lookup relation=inventor predicate="urn:test:inventor" subject_namespace="urn:instrument:" limit=3';
+
+export const propertyCases = [
+  ground('copular-complement', question(), goal('capital', 'Portugal')),
+  ground('copular-subject-and-lexicon-extension',
+    custom + '\n@word ground.property word="inventor" question="who" relation=inventor', goal('inventor', 'Gauge')),
+  ground('wrong-role-for-relation', question({ edge: relation.replace('from=$property', 'from=$clause') }), ''),
+  ground('temporal-qualifier', question() + '\n@then syntax.nominal head="1970"\n@during syntax.relation from=$clause to=$then marker="in"', ''),
+  ground('unrecognized-property', question({ name: 'population' }), ''),
+  ground('property-modifier', question().replace('dependent="the"', 'dependent="the" dependent="former"'), ''),
+  ground('wrong-question-word', question({ who: 'Who' }), ''),
+  refine('new-predicate-with-independent-namespace', controlledGoal + '\n' + method,
+    '@selected plan.step goal=$goal method=$laboratory operation=graph_lookup label="Gauge" relation=inventor limit=3 predicate="urn:test:inventor" subject_namespace="urn:instrument:"'),
+  refine('no-eligible-method', controlledGoal, ''),
+  refine('competing-predicates', [controlledGoal, method, method.replace('@laboratory', '@archive').replace('urn:test:inventor', 'urn:archive:inventor')].join('\n'), ''),
+];
+
+const graphStep = '@step plan.step goal=$goal method=$laboratory operation=graph_lookup label="Gauge" relation=inventor limit=3 predicate="urn:test:inventor" subject_namespace="urn:instrument:"';
+const sourceEdge = '@edge kb.edge subject="urn:instrument:42" predicate="urn:test:inventor" object="urn:person:7" source=fixture source_id="catalog:42"';
+const found = '@result tool.result step=$step label="Gauge" relation=inventor status=found term="urn:person:7" value="Alice" evidence=$edge';
+const statement = '@statement cnl.property_statement result=$result attribute="inventor" entity="Gauge" value="Alice"';
+const render = '@render cnl.render input=$statement input=$template.property_statement';
+const context = [controlledGoal, method, graphStep, sourceEdge, found].join('\n');
+propertyCases.push(
+  example('result_to_reply', 'single-property-statement', 'grounded-named-slots', context, statement + '\n' + render),
+  example('realization', 'single-property-statement', 'render-evidence-and-template-reference',
+    [context, statement, '@template.property_statement cnl.template scope=property_statement status=found pattern="The {attribute} of {entity} is {value}."', render].join('\n'),
+    '@reply chat.reply text="The inventor of Gauge is Alice." result=found source=$statement template=$template.property_statement'),
+);

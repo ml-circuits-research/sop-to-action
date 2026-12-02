@@ -4,3 +4,6 @@
 @method.lookup plan.method operation=lookup limit=8
 @method.graph.country plan.method operation=graph_lookup relation=country predicate="http://www.wikidata.org/prop/direct/P17" subject_namespace="http://www.wikidata.org/entity/" limit=8
 @method.graph.birthplace plan.method operation=graph_lookup relation=birthplace predicate="http://www.wikidata.org/prop/direct/P19" subject_namespace="http://www.wikidata.org/entity/" limit=8
+@method.graph.capital plan.method operation=graph_lookup relation=capital predicate="http://www.wikidata.org/prop/direct/P36" subject_namespace="http://www.wikidata.org/entity/" limit=8
+@method.graph.currency plan.method operation=graph_lookup relation=currency predicate="http://www.wikidata.org/prop/direct/P38" subject_namespace="http://www.wikidata.org/entity/" limit=8
+@method.graph.author plan.method operation=graph_lookup relation=author predicate="http://www.wikidata.org/prop/direct/P50" subject_namespace="http://www.wikidata.org/entity/" limit=8

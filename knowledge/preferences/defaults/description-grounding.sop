@@ -1,0 +1,6 @@
+@description.describe ground.description_lexeme verb="describe" frame=object
+@description.talk ground.description_lexeme verb="talk" frame=about
+@description.tell ground.description_lexeme verb="tell" frame=recipient_about
+@description.give ground.description_lexeme verb="give" frame=definition
+@description.explain ground.description_lexeme verb="explain" frame=definition
+@description.define ground.description_lexeme verb="define" frame=definition

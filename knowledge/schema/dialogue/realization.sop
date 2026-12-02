@@ -31,3 +31,9 @@
 @cnl.comparison.right_label core.slot of=cnl.comparison key=right_label kind=string required=true
 @cnl.comparison.right_value core.slot of=cnl.comparison key=right_value kind=string required=true
 @cnl.comparison.right_status core.slot of=cnl.comparison key=right_status kind=atom required=true
+
+@cnl.property_statement core.type of=cnl.property_statement closed=true
+@cnl.property_statement.result core.slot of=cnl.property_statement key=result kind=ref type=tool.result required=true
+@cnl.property_statement.attribute core.slot of=cnl.property_statement key=attribute kind=string required=true
+@cnl.property_statement.entity core.slot of=cnl.property_statement key=entity kind=string required=true
+@cnl.property_statement.value core.slot of=cnl.property_statement key=value kind=string required=true

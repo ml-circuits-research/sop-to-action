@@ -1,15 +1,20 @@
 # Record eligible methods independently of whether the goal or tier has a winner.
 @refine.scoped_lookup graph.rule
-  when="plan.goal id=?goal relation=?relation count.criterion=0"
+  when="plan.goal id=?goal relation=?relation count.criterion=0 count.property_source=0"
   when="plan.method id=?method operation=lookup relation=?relation"
   emit="plan.method_candidate ref.goal=?goal ref.method=?method tier=scoped"
 
 @refine.lookup graph.rule
-  when="plan.goal id=?goal count.criterion=0"
+  when="plan.goal id=?goal count.criterion=0 count.property_source=0"
   when="plan.method id=?method operation=lookup count.relation=0"
   emit="plan.method_candidate ref.goal=?goal ref.method=?method tier=default"
 
 # An explicit criterion admits only scoped graph methods with complete retrieval parameters.
+@refine.graph_property graph.rule
+  when="plan.goal id=?goal relation=?relation count.property_source=1 count.criterion=0 count.right_label=0"
+  when="plan.method id=?method operation=graph_lookup relation=?relation matches.predicate=\".+\" matches.subject_namespace=\".+\""
+  emit="plan.method_candidate ref.goal=?goal ref.method=?method tier=scoped"
+
 @refine.graph_lookup graph.rule
   when="plan.goal id=?goal relation=?relation criterion=?relation matches.right_label=\".+\""
   when="plan.method id=?method operation=graph_lookup relation=?relation matches.predicate=\".+\" matches.subject_namespace=\".+\""
@@ -57,3 +62,10 @@
   emit="plan.step as=?left ref.goal=?goal ref.method=?method operation=graph_lookup string.label=?left_label relation=?relation limit=?limit string.predicate=?predicate string.subject_namespace=?subject_namespace"
   emit="plan.step as=?right ref.goal=?goal ref.method=?method operation=graph_lookup string.label=?right_label relation=?relation limit=?limit string.predicate=?predicate string.subject_namespace=?subject_namespace"
   emit="plan.pair ref.goal=?goal ref.left=?left ref.right=?right criterion=?relation"
+
+
+@refine.graph_property_step graph.rule stage=4
+  when="plan.selection goal=?goal method=?method"
+  when="plan.goal id=?goal label=?label relation=?relation count.property_source=1 count.right_label=0"
+  when="plan.method id=?method operation=graph_lookup relation=?relation limit=?limit predicate=?predicate subject_namespace=?namespace"
+  emit="plan.step ref.goal=?goal ref.method=?method operation=graph_lookup string.label=?label relation=?relation limit=?limit string.predicate=?predicate string.subject_namespace=?namespace"

@@ -6,7 +6,7 @@ Cardinality is per wire. `1` means required once, `0–1` optional once, `1+` re
 
 ## Reader input and upstream syntax
 
-The reader adapter applies local normalization settings before selecting a syntax candidate from the sibling `soplang-nlu` reader. The reader emits the four upstream wire types below. They describe grammar within one message. The planner supplies grounding and meaning. The upstream schema admits all four types and several clause forms. Single lookup grounding requires one interrogative clause and rejects circuits containing a relation or coordination. A valid reader circuit can therefore yield an unsupported reply. Original text stays in `turn.input`; reader metadata and captured syntax help locate the boundary where interpretation changed. [Reader adapter](https://github.com/ml-circuits-research/sop-to-action/blob/main/src/nlu/reader.mjs) · [Upstream syntax schema](https://github.com/ml-circuits-research/soplang-nlu/blob/main/schemas/syntax/schema.sop)
+The reader adapter applies local normalization settings before selecting a syntax candidate from the sibling `soplang-nlu` reader. The reader emits the four upstream wire types below. They describe grammar within one message. The planner supplies grounding and meaning. The upstream schema admits all four types and several clause forms. Each lookup frame declares its accepted clause forms and attachments. Simple copular descriptions admit no relation, while explicit property questions and about-topic descriptions bind a specific relation. A valid reader circuit can therefore yield an unsupported reply. Original text stays in `turn.input`; reader metadata and captured syntax help locate the boundary where interpretation changed. [Reader adapter](https://github.com/ml-circuits-research/sop-to-action/blob/main/src/nlu/reader.mjs) · [Upstream syntax schema](https://github.com/ml-circuits-research/soplang-nlu/blob/main/schemas/syntax/schema.sop)
 
 The adapter takes the first nonempty candidate that passes its reader-result filter. The production runtime checks the selected circuit against the syntax schema before the planning stages. A live BrainVSS read of “What is Saturn?” produced a copular clause with `Saturn` as its grammatical subject and `What` as its complement. The grounding world handles the question word in either role. The same reader produced a schema-valid imperative for “Summarize this story.” The lookup rules handle interrogatives.
 
@@ -108,6 +108,62 @@ A declarative binding from a syntactic property phrase to a planning relation.
 | `word` | 1 | string | Head of the criterion nominal. |
 | `relation` | 1 | atom | Lookup method scope. |
 
+### `ground.property`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `word` | 1 | string | Noun naming the requested property. |
+| `question` | 1+ | string | Question words that license this property frame. |
+| `relation` | 1 | atom | Canonical relation used to select a graph method. |
+
+### `ground.property_roles`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `source` | 1 | ref to `syntax.clause` | Present-tense copular question. |
+| `question` | 1 | ref to `syntax.nominal` | Interrogative word. |
+| `property` | 1 | ref to `syntax.nominal` | Grammatical subject or complement that names the property. |
+
+### `ground.description_lexeme`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `verb` | 1 | string | Constructive or descriptive verb licensed by the frame. |
+| `frame` | 1 | `object`, `about`, `recipient_about`, `definition` | Shape of the arguments needed to request a factual description. |
+
+### `ground.description_scope`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `source` | 1 | ref to `syntax.clause` | Standalone clause owning the request. |
+| `frame` | 1 | `object`, `about`, `recipient_about`, `definition` | Applicable frame after scope and ambiguity checks. |
+
+### `ground.description_target`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `source` | 1 | ref to `syntax.clause` | Owning directive. |
+| `target` | 1 | ref to `syntax.nominal` | Nominal supplying the lookup label. |
+| `nominal` | 1+ | refs to `syntax.nominal` | Nominal arguments the frame has accounted for. |
+| `relation` | 0+ | refs to `syntax.relation` | Attachments already explained by the frame. |
+
+### `plan.label_alternative`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `goal` | 1 | ref to `plan.goal` | Original description goal with its full label. |
+| `nominal` | 1 | ref to `syntax.nominal` | Grammatical target bearing the article. |
+| `article` | 1 | `a`, `an`, `the` | Determines which alternate lookup has appropriate semantics. |
+| `label` | 1 | string | Conservatively recovered, article-free target spelling. |
+
+### `plan.label_choice`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `alternative` | 1 | ref to `plan.label_alternative` | Grounding evidence for the additional probe. |
+| `exact` | 1 | ref to `plan.step` | Original exact-label lookup, which has priority. |
+| `fallback` | 1 | ref to `plan.step` | Probe for a description after `the`, or a noun-kind sense after `a/an`. |
+
 ### `plan.goal`
 
 Grounded request for a relation and label, attributed to the originating clause.
@@ -117,6 +173,7 @@ Grounded request for a relation and label, attributed to the originating clause.
 | `source` | 1 | ref to `syntax.clause` | Clause used to ground the request. |
 | `relation` | 1 | atom | Requested lookup relation. |
 | `label` | 1 | string | Label formed from the nominal's dependents and head. |
+| `property_source` | 0–1 | ref to `syntax.relation` | Owned relation between the property noun and the queried entity in a unary graph question. |
 | `right_label` | 0–1 | string | When present, the second lookup label. The first operand is in `label`. |
 | `criterion` | 0–1 | atom | Explicit categorical comparison property, when requested. |
 
@@ -596,6 +653,15 @@ Controlled natural language template matched by status. The installed set covers
 | `scope` | 0–1 | atom | Active scopes are `comparison`, `criterion_comparison`, `arithmetic`, `sequence`, and `text_transform`. Single lookup and unsupported templates omit scope. |
 | `pattern` | 1 | string | Rendered text with optional `{field}` placeholders. Each placeholder reads one value from the source wire. |
 | `outcome` | 0–1 | atom | Selects wording for the requested graph comparison outcome. |
+
+### `cnl.property_statement`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `result` | 1 | ref to `tool.result` | Sourced graph result selected for presentation. |
+| `attribute` | 1 | string | Property noun recovered from the question. |
+| `entity` | 1 | string | Queried entity label. |
+| `value` | 1 | string | Display value of the graph object. |
 
 ### `cnl.render`
 
