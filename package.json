@@ -11,6 +11,7 @@
     "knowledge:import": "python3 tools/knowledge/import.py",
     "knowledge:lookup": "node tools/knowledge/lookup.mjs",
     "eval": "node eval/external/run.mjs",
+    "eval:stages": "node eval/stages/run.mjs",
     "eval:rescore": "node eval/rescore.mjs",
     "knowledge:stats": "node tools/knowledge/stats.mjs",
     "knowledge:browser": "python3 tools/knowledge/import_browser.py",

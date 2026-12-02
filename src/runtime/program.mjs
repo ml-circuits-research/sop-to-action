@@ -49,10 +49,12 @@ function render(inputs, node) {
   }, { text: 'string', source: 'ref', template: 'ref' })] };
 }
 
-function compile(validator, store) {
+function compile(validator, store, stageName) {
   const declaration = read('stages/program.sop');
   const stages = parseWireStages(declaration);
-  return [...stages.values()].map((stage) => {
+  if (stageName !== undefined && !stages.has(stageName)) throw new Error(`Unknown stage ${stageName}`);
+  const selected = stageName === undefined ? [...stages.values()] : [stages.get(stageName)];
+  return selected.map((stage) => {
     const source = read('stages/' + stage.ruleWorld);
     const preferences = read('preferences/' + stage.preferenceWorld);
     const context = stage.contextWorlds.map(read);
@@ -86,14 +88,18 @@ function compile(validator, store) {
   });
 }
 
+export function compileWireProgram(store, stageName) {
+  const validator = new SchemaValidator([...schemaFiles.map((name) => file('schema/' + name + '.sop')), syntaxSchema]);
+  return { validator, program: compile(validator, store, stageName) };
+}
+
 export async function createSynthesizer({ storage = 'sqlite', sqlitePath = existsSync(file('data/browser.sqlite')) ? file('data/browser.sqlite') : file('data/knowledge.sqlite'),
   records, nluReader, nluStrategy = 'brainvss', strategy = 'wire' } = {}) {
   if (strategy !== 'wire') throw new Error(`Unknown strategy ${strategy}`);
   const store = storage === 'sqlite' && !existsSync(sqlitePath) ? null : openKnowledgeStore({ storage, path: sqlitePath, records });
   let reader;
   try {
-    const validator = new SchemaValidator([...schemaFiles.map((name) => file('schema/' + name + '.sop')), syntaxSchema]);
-    const program = compile(validator, store);
+    const { validator, program } = compileWireProgram(store);
     reader = nluReader ?? await createNluReader({ strategy: nluStrategy });
     return {
       nluEngine: reader.name, schemaValidator: validator, strategy,

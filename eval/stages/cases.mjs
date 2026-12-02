@@ -1,0 +1,511 @@
+// These fixtures name the expected wires directly. The generators only substitute
+// English data and bind fixture IDs. They never run a stage to obtain an answer.
+const quote = JSON.stringify;
+const circuit = (...wires) => wires.flat().join('\n');
+const refs = (key, ids) => ids.map((id) => ` ${key}=$${id}`).join('');
+const strings = (key, values) => values.map((value) => ` ${key}=${quote(value)}`).join('');
+
+const subjects = [
+  { id: 'harbor', label: 'North Harbor', person: 'Amelia Reed', value: 'A sheltered harbor near the lighthouse.', relation: 'description' },
+  { id: 'station', label: 'Alder Research Station', person: 'Jonah Finch', value: 'A research station on an island.', relation: 'coordinates' },
+  { id: 'library', label: 'Maple Street Public Library', person: 'Nora Vale', value: 'The library opened in 1932.', relation: 'founded' },
+  { id: 'oak', label: 'Oak', person: 'Iris Okafor', value: 'An oak can grow for several centuries.', relation: 'description' },
+  { id: 'greenhouse', label: 'East-Side Greenhouse', person: 'Samira Lloyd', value: 'It grows orchids, ferns, and mosses.', relation: 'coordinates' },
+  { id: 'cafe', label: 'Café Meridian', person: 'Ada Rivera', value: 'The café serves “house blend” coffee.', relation: 'description' },
+  { id: 'museum', label: 'River History Museum', person: 'Theo Price', value: 'The sign reads "Local history" #17.', relation: 'founded' },
+  { id: 'beacon', label: 'Beacon No. 7', person: 'Avery Chen', value: 'The beacon marks the eastern channel.', relation: 'coordinates' },
+];
+
+const examples = [];
+
+function family(stage, name, build, profiles = subjects) {
+  for (const profile of profiles) {
+    examples.push({ id: `${stage}/${name}/${profile.id}`, stage, family: name, ...build(profile) });
+  }
+}
+
+function clause(id, { form = 'interrogative', verb = 'is', subject, complements = [], ...other } = {}) {
+  return `@${id} syntax.clause form=${form}${strings('verb', verb ? [verb] : [])}`
+    + refs('subject', subject ? [subject] : []) + refs('complement', complements)
+    + Object.entries(other).map(([key, values]) => strings(key, values)).join('');
+}
+
+function nominal(id, text) {
+  const parts = text.split(' ');
+  const head = parts.pop();
+  return `@${id} syntax.nominal head=${quote(head)}${strings('dependent', parts)}`;
+}
+
+function question(label, { word = 'What', reverse = false, id = 'clause', ...options } = {}) {
+  const subject = reverse ? 'entity' : 'question';
+  const object = reverse ? 'question' : 'entity';
+  return circuit(
+    clause(id, { subject, complements: [object], ...options }),
+    nominal('question', word), nominal('entity', label),
+  );
+}
+
+function goal(id, label, relation, source = 'clause') {
+  return `@${id} plan.goal source=$${source} label=${quote(label)} relation=${relation}`;
+}
+
+const shorthand = {
+  syntax: 'syntax_to_plan',
+  refine: 'plan_refinement',
+  lower: 'plan_to_tool',
+  execute: 'tool_execution',
+  select: 'result_to_reply',
+  realize: 'realization',
+};
+
+family(shorthand.syntax, 'direct-description', ({ label }) => ({
+  input: question(label),
+  expected: goal('expected', label, 'description'),
+}));
+
+family(shorthand.syntax, 'person-interrogative', ({ person }) => ({
+  input: question(person, { word: 'Who', verb: 'was' }),
+  expected: goal('expected', person, 'description'),
+}));
+
+family(shorthand.syntax, 'coordinates-interrogative-case-fold', ({ label }) => ({
+  input: question(label, { word: 'wHeRe', verb: 'are' }),
+  expected: goal('expected', label, 'coordinates'),
+}));
+
+family(shorthand.syntax, 'reversed-subject-and-complement', ({ label }) => ({
+  input: question(label, { word: 'what', reverse: true, verb: 'were', id: 'reordered.clause' }),
+  expected: goal('expected', label, 'description', 'reordered.clause'),
+}));
+
+family(shorthand.syntax, 'unattached-nominal-and-wire-order', ({ label, person }) => ({
+  input: circuit(nominal('unattached', person), question(label).split('\n').reverse()),
+  expected: goal('expected', label, 'description'),
+}));
+
+family(shorthand.syntax, 'explicit-lexicon-extension', ({ label }) => ({
+  input: circuit(question(label, { word: 'When' }), '@lex.when ground.lexeme word="when" relation=founded'),
+  expected: goal('expected', label, 'founded'),
+}));
+
+for (const [name, options] of [
+  ['negation', { negation: ['not'] }],
+  ['modifier', { modifier: ['usually'] }],
+  ['unsupported-verb', { verb: 'means' }],
+  ['unsupported-interrogative', { word: 'How' }],
+  ['declarative', { form: 'declarative' }],
+  ['imperative', { form: 'imperative', verb: 'Name' }],
+  ['missing-subject', { subject: null }],
+  ['missing-complement', { complements: [] }],
+  ['multiple-complements', { complements: ['entity', 'question'] }],
+]) {
+  family(shorthand.syntax, name, ({ label }) => ({ input: question(label, options), expected: '' }));
+}
+
+family(shorthand.syntax, 'multiple-clauses', ({ label }) => ({
+  input: circuit(question(label), clause('second', { form: 'imperative', verb: 'Wait' })),
+  expected: '',
+}));
+
+family(shorthand.syntax, 'additional-syntax-relation', ({ label }) => ({
+  input: circuit(question(label), '@attachment syntax.relation from=$clause to=$entity marker="near"'),
+  expected: '',
+}));
+
+family(shorthand.syntax, 'coordination', ({ label, person }) => ({
+  input: circuit(
+    clause('clause', { subject: 'question', complements: ['group'] }),
+    nominal('question', 'What'), nominal('entity', label), nominal('person', person),
+    '@group syntax.coordination conjunct=$entity conjunct=$person conjunction="and"',
+  ),
+  expected: '',
+}));
+
+function method(id, operation, limit, relation) {
+  const scope = relation ? ` relation=${relation}` : '';
+  return `@${id} plan.method operation=${operation} limit=${limit}${scope}`;
+}
+
+function step(id, label, relation, { source = 'goal', via = 'method.lookup', operation = 'lookup', limit = 8 } = {}) {
+  return `@${id} plan.step goal=$${source} method=$${via} operation=${operation} label=${quote(label)} relation=${relation} limit=${limit}`;
+}
+
+function plan(label, relation) {
+  return circuit(clause('clause'), goal('goal', label, relation));
+}
+
+function planningContext(label, relation) {
+  return circuit(plan(label, relation), method('method.lookup', 'lookup', 8));
+}
+
+family(shorthand.refine, 'single-goal-default-method', ({ label, relation }) => ({
+  input: plan(label, relation),
+  expected: step('expected', label, relation),
+}));
+
+family(shorthand.refine, 'renamed-goal-and-unrelated-source', ({ label, relation }) => ({
+  input: circuit(
+    goal('requested.goal', label, relation, 'main'), clause('unrelated', { form: 'fragment', verb: null }), clause('main'),
+  ),
+  expected: step('expected', label, relation, { source: 'requested.goal' }),
+}));
+
+family(shorthand.refine, 'multiple-goals', ({ label, person, relation }) => ({
+  input: circuit(plan(label, relation), goal('second.goal', person, 'description')),
+  expected: '',
+}));
+
+family(shorthand.refine, 'duplicate-meaning-distinct-goals', ({ label, relation }) => ({
+  input: circuit(plan(label, relation), goal('second.goal', label, relation)),
+  expected: '',
+}));
+
+family(shorthand.refine, 'multiple-methods', ({ label, relation }) => ({
+  input: circuit(plan(label, relation), method('method.other', 'lookup', 4)),
+  expected: '',
+}));
+
+family(shorthand.refine, 'matching-scope-overrides-default', ({ label, relation }) => ({
+  input: circuit(plan(label, relation), method('method.scoped', 'lookup', 2, relation)),
+  expected: step('expected', label, relation, { via: 'method.scoped', limit: 2 }),
+}));
+
+family(shorthand.refine, 'unmatched-scope-uses-default', ({ label, relation }) => ({
+  input: circuit(plan(label, relation), method('method.other', 'lookup', 2, 'population')),
+  expected: step('expected', label, relation),
+}));
+
+family(shorthand.refine, 'tied-matching-scopes-abstain', ({ label, relation }) => ({
+  input: circuit(plan(label, relation), method('method.first', 'lookup', 2, relation), method('method.second', 'lookup', 4, relation)),
+  expected: '',
+}));
+
+family(shorthand.refine, 'matching-scope-breaks-fallback-tie', ({ label, relation }) => ({
+  input: circuit(
+    method('method.first', 'lookup', 4), method('method.scoped', 'lookup', 2, relation), plan(label, relation),
+  ),
+  expected: step('expected', label, relation, { via: 'method.scoped', limit: 2 }),
+}));
+
+family(shorthand.refine, 'unsupported-method-operation-uses-default', ({ label, relation }) => ({
+  input: circuit(plan(label, relation), method('method.other', 'summarize', 2, relation)),
+  expected: step('expected', label, relation),
+}));
+
+family(shorthand.refine, 'empty-goal-set', () => ({ input: '', expected: '' }), [{ id: 'empty' }]);
+
+function lookup(id, target) {
+  return `@${id} tool.lookup input=$${target}`;
+}
+
+family(shorthand.lower, 'lookup-step', ({ label, relation }) => ({
+  input: circuit(planningContext(label, relation), step('step', label, relation)),
+  expected: lookup('expected', 'step'),
+}));
+
+family(shorthand.lower, 'unsupported-step-operation', ({ label, relation }) => ({
+  input: circuit(
+    plan(label, relation), method('method.other', 'summarize', 8),
+    step('step', label, relation, { via: 'method.other', operation: 'summarize' }),
+  ),
+  expected: '',
+}));
+
+family(shorthand.lower, 'multiple-lookup-steps', ({ label, person, relation }) => ({
+  input: circuit(
+    planningContext(label, relation), goal('second.goal', person, 'description'),
+    step('second.step', person, 'description', { source: 'second.goal' }), step('step', label, relation),
+  ),
+  expected: circuit(lookup('first', 'step'), lookup('second', 'second.step')),
+}));
+
+family(shorthand.lower, 'mixed-step-operations', ({ label, person, relation }) => ({
+  input: circuit(
+    planningContext(label, relation), goal('second.goal', person, 'description'), method('method.other', 'summarize', 8),
+    step('other', person, 'description', { source: 'second.goal', via: 'method.other', operation: 'summarize' }),
+    step('step', label, relation),
+  ),
+  expected: lookup('expected', 'step'),
+}));
+
+family(shorthand.lower, 'empty-step-set', () => ({ input: '', expected: '' }), [{ id: 'empty' }]);
+
+function invocation(label, relation, limit = 8) {
+  return circuit(
+    plan(label, relation), method('method.lookup', 'lookup', limit),
+    step('step', label, relation, { limit }), lookup('request', 'step'),
+  );
+}
+
+function record(id, label, relation, value, source = 'fixture') {
+  return `@${id} kb.record label=${quote(label)} relation=${relation} value=${quote(value)} source=${source} source_id=${quote('fixture:' + id)}`;
+}
+
+function result(id, status, label, relation, { evidence = [], value, target = 'step' } = {}) {
+  return `@${id} tool.result status=${status} step=$${target} label=${quote(label)} relation=${relation}`
+    + refs('evidence', evidence) + strings('value', value === undefined ? [] : [value]);
+}
+
+function found(label, relation, value, evidence, ...records) {
+  return circuit(result('expected', 'found', label, relation, { evidence, value }), records);
+}
+
+function noEvidence(status, label, relation) {
+  return {
+    expected: result('expected', status, label, relation),
+    absent: { expected: ['value', 'evidence'] },
+  };
+}
+
+family(shorthand.execute, 'one-matching-record', ({ label, relation, value }) => {
+  const row = record('record.one', label, relation, value);
+  return {
+    input: invocation(label, relation),
+    records: row,
+    expected: found(label, relation, value, ['record.one'], row),
+  };
+});
+
+family(shorthand.execute, 'normalized-label', ({ label, relation, value }) => {
+  const query = `  ${label.toUpperCase().replaceAll(' ', '  ')}  `;
+  const row = record('record.one', label.normalize('NFD'), relation, value);
+  return {
+    input: invocation(query, relation),
+    records: row,
+    expected: found(query, relation, value, ['record.one'], row),
+  };
+});
+
+family(shorthand.execute, 'same-label-other-relation', ({ label, relation, value }) => {
+  const row = record('record.match', label, relation, value);
+  return {
+    input: invocation(label, relation, 1),
+    records: circuit(record('record.decoy', label, 'population', '2,000'), row),
+    expected: found(label, relation, value, ['record.match'], row),
+  };
+});
+
+family(shorthand.execute, 'related-name-is-not-a-match', ({ label, relation, value }) => ({
+  input: invocation(label, relation),
+  records: record('record.near', `Old ${label}`, relation, value),
+  ...noEvidence('missing', label, relation),
+}));
+
+family(shorthand.execute, 'same-label-missing-relation', ({ label, relation }) => ({
+  input: invocation(label, relation),
+  records: record('record.other', label, 'population', '2,000'),
+  ...noEvidence('missing', label, relation),
+}));
+
+family(shorthand.execute, 'duplicate-value-distinct-sources', ({ label, relation, value }) => {
+  const first = record('record.a', label, relation, value);
+  const second = record('record.b', label, relation, value, 'archive');
+  return {
+    input: invocation(label, relation, 2),
+    records: circuit(second, first),
+    expected: found(label, relation, value, ['record.a', 'record.b'], first, second),
+  };
+});
+
+family(shorthand.execute, 'conflicting-values', ({ label, relation, value }) => {
+  const first = record('record.a', label, relation, value);
+  const second = record('record.b', label, relation, 'The survey was inconclusive.', 'archive');
+  return {
+    input: invocation(label, relation),
+    records: circuit(second, first),
+    expected: circuit(result('expected', 'ambiguous', label, relation, { evidence: ['record.a', 'record.b'] }), first, second),
+    absent: { expected: ['value'] },
+  };
+});
+
+family(shorthand.execute, 'limit-truncates-identical-values', ({ label, relation, value }) => {
+  const first = record('record.a', label, relation, value);
+  const second = record('record.b', label, relation, value);
+  return {
+    input: invocation(label, relation, 1),
+    records: circuit(second, first),
+    expected: circuit(result('expected', 'ambiguous', label, relation, { evidence: ['record.a'] }), first),
+    absent: { expected: ['value'] },
+  };
+});
+
+family(shorthand.execute, 'limit-upper-bound', ({ label, relation, value }) => {
+  const row = record('record.one', label, relation, value);
+  return {
+    input: invocation(label, relation, 99),
+    records: row,
+    expected: found(label, relation, value, ['record.one'], row),
+  };
+});
+
+family(shorthand.execute, 'unavailable-index', ({ label, relation }) => ({
+  input: invocation(label, relation),
+  storage: 'unavailable',
+  ...noEvidence('unavailable', label, relation),
+}));
+
+family(shorthand.execute, 'empty-lookup-set', () => ({ input: '', expected: '' }), [{ id: 'empty' }]);
+
+const replyTemplates = {
+  found: 'template.value',
+  missing: 'template.missing',
+  ambiguous: 'template.ambiguity',
+  unavailable: 'template.unavailable',
+  unsupported: 'template.unsupported',
+};
+
+function render(id, source, template) {
+  return `@${id} cnl.render input=$${source} input=$${template}`;
+}
+
+function turn(label) {
+  return `@turn turn.input text=${quote(`What is ${label}?`)}`;
+}
+
+function template(id, status, pattern) {
+  return `@${id} cnl.template status=${status} pattern=${quote(pattern)}`;
+}
+
+function resultContext(status, label, relation, value, person) {
+  switch (status) {
+    case 'found':
+      return circuit(
+        result('result', status, label, relation, { evidence: ['record.one'], value }),
+        record('record.one', label, relation, value),
+      );
+    case 'ambiguous':
+      return circuit(
+        result('result', status, label, relation, { evidence: ['record.one', 'record.two'] }),
+        record('record.one', label, relation, value),
+        record('record.two', label, relation, `A conflicting entry from ${person}.`, 'archive'),
+      );
+    default:
+      return result('result', status, label, relation);
+  }
+}
+
+for (const status of ['found', 'missing', 'ambiguous', 'unavailable']) {
+  family(shorthand.select, `select-${status}`, ({ label, relation, value, person }) => ({
+    input: circuit(turn(label), invocation(label, relation), resultContext(status, label, relation, value, person)),
+    expected: render('expected', 'result', replyTemplates[status]),
+  }));
+}
+
+family(shorthand.select, 'unsupported-with-turn', ({ label }) => ({
+  input: turn(label),
+  expected: render('expected', 'turn', replyTemplates.unsupported),
+}));
+
+family(shorthand.select, 'unknown-status-suppresses-fallback', ({ label, relation }) => ({
+  input: circuit(turn(label), invocation(label, relation), result('result', 'pending', label, relation)),
+  expected: '',
+}));
+
+family(shorthand.select, 'explicit-additional-status-template', ({ label, relation }) => ({
+  input: circuit(
+    turn(label), invocation(label, relation), result('result', 'pending', label, relation),
+    template('template.pending', 'pending', 'The index is preparing a response.'),
+  ),
+  expected: render('expected', 'result', 'template.pending'),
+}));
+
+family(shorthand.select, 'multiple-result-sources', ({ label, relation }) => ({
+  input: circuit(
+    turn(label), invocation(label, relation),
+    result('second.result', 'unavailable', label, relation), result('first.result', 'missing', label, relation),
+  ),
+  expected: circuit(
+    render('first', 'first.result', replyTemplates.missing),
+    render('second', 'second.result', replyTemplates.unavailable),
+  ),
+}));
+
+family(shorthand.select, 'empty-result-and-turn-set', () => ({ input: '', expected: '' }), [{ id: 'empty' }]);
+
+// The native realization fixture must carry the selected template and the wires
+// it references because the stage starts at cnl.render, after template selection.
+const defaultTemplates = {
+  found: '{value}',
+  missing: 'I have no indexed {relation} for {label}.',
+  ambiguous: 'I found several matches for {label}. Which one did you mean?',
+  unavailable: 'The knowledge index is unavailable.',
+  unsupported: 'I could not form a supported plan for this request.',
+};
+
+function realization(label, relation, value, person, status) {
+  const selected = replyTemplates[status];
+  const source = status === 'unsupported' ? 'turn' : 'result';
+  const context = source === 'turn' ? turn(label)
+    : circuit(invocation(label, relation), resultContext(status, label, relation, value, person));
+  return circuit(context, template(selected, status, defaultTemplates[status]), render('request.render', source, selected));
+}
+
+function reply(id, text, status, source, selected) {
+  return `@${id} chat.reply text=${quote(text)} result=${status} source=$${source} template=$${selected}`;
+}
+
+for (const [status, expectedText] of [
+  ['found', ({ value }) => value],
+  ['missing', ({ label, relation }) => `I have no indexed ${relation} for ${label}.`],
+  ['ambiguous', ({ label }) => `I found several matches for ${label}. Which one did you mean?`],
+  ['unavailable', () => 'The knowledge index is unavailable.'],
+  ['unsupported', () => 'I could not form a supported plan for this request.'],
+]) {
+  family(shorthand.realize, `render-${status}`, (profile) => {
+    const { label, relation, value, person } = profile;
+    return {
+      input: realization(label, relation, value, person, status),
+      expected: reply('expected', expectedText(profile), status, status === 'unsupported' ? 'turn' : 'result', replyTemplates[status]),
+    };
+  });
+}
+
+family(shorthand.realize, 'repeated-placeholder-and-permuted-inputs', ({ label, relation }) => ({
+  input: circuit(
+    '@request.render cnl.render input=$template.custom input=$result',
+    template('template.custom', 'missing', '[{label}] {relation} for [{label}]'),
+    result('result', 'missing', label, relation),
+    invocation(label, relation),
+  ),
+  expected: reply('expected', `[${label}] ${relation} for [${label}]`, 'missing', 'result', 'template.custom'),
+}));
+
+family(shorthand.realize, 'literal-braces-and-single-pass-substitution', ({ label, relation, value }) => {
+  const literal = `${value} {label}`;
+  return {
+    input: circuit(
+      invocation(label, relation), result('result', 'found', label, relation, { value: literal }),
+      template('template.literal', 'found', '{value} [{UNBOUND}]'),
+      render('request.render', 'result', 'template.literal'),
+    ),
+    expected: reply('expected', `${literal} [{UNBOUND}]`, 'found', 'result', 'template.literal'),
+  };
+});
+
+family(shorthand.realize, 'turn-input-placeholder', ({ label }) => ({
+  input: circuit(turn(label), template('template.turn', 'unsupported', 'Received: {text}'), render('request.render', 'turn', 'template.turn')),
+  expected: reply('expected', `Received: What is ${label}?`, 'unsupported', 'turn', 'template.turn'),
+}));
+
+family(shorthand.realize, 'multiple-render-sources', ({ label, relation }) => ({
+  input: circuit(
+    invocation(label, relation), result('result', 'missing', label, relation), turn(label),
+    template('template.custom', 'missing', 'Missing {label}.'),
+    template('template.other', 'unsupported', 'Unsupported: {text}'),
+    render('request.first', 'result', 'template.custom'), render('request.second', 'turn', 'template.other'),
+  ),
+  expected: circuit(
+    reply('first', `Missing ${label}.`, 'missing', 'result', 'template.custom'),
+    reply('second', `Unsupported: What is ${label}?`, 'unsupported', 'turn', 'template.other'),
+  ),
+}));
+
+family(shorthand.realize, 'render-with-empty-text', ({ label }) => ({
+  input: circuit(turn(label), template('template.empty', 'unsupported', ''), render('request.render', 'turn', 'template.empty')),
+  expected: reply('expected', '', 'unsupported', 'turn', 'template.empty'),
+  status: 'contract',
+}));
+
+family(shorthand.realize, 'empty-render-set', () => ({ input: '', expected: '', status: 'contract' }), [{ id: 'empty' }]);
+
+export const cases = examples;
