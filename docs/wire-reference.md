@@ -38,6 +38,7 @@ Declares how the reader separates an opted-in directive from a supplied passage.
 | `layout_policy` | 0–1 | ref to `nlu.source_layout` | Shared delimiter and address policy. An envelope using it omits both inline `separator` and `layout`. |
 | `activation` | 0–1 | `separator` | Reserve the configured opening only when punctuation or a configured layout delimiter is present. An omitted value reserves the opening even when a delimiter is missing. |
 | `max_header` | 1 | integer 1–1,024 | Longest directive before the separator, in UTF-16 code units. |
+| `family` | 0–1 | atom | Optional group of compatible operations. Edit and reshape share `transform`; each consumer independently proves its operation and constraints. |
 
 ### `nlu.source_layout`
 
@@ -265,6 +266,41 @@ Planning proof that the one published tuple agrees field for field with the rech
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
 | `evidence` | 1 | ref to `sem.supplied_directive` | Verified tuple that edit and extract grounding may use. |
+
+### `ground.supplied_owner`
+
+A classified source nominal governed directly by the verified directive or attached to its clause or object by the supported source relation.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `directive` | 1 | ref to `sem.supplied_directive` | Verified operation binding the source to its directive. |
+| `turn` | 1 | ref to `turn.input` | Current turn containing both directive and passage. |
+| `passage` | 1 | ref to `turn.passage` | Admitted passage selected by the nominal. |
+| `clause` | 1 | ref to `syntax.clause` | Governing outer clause. |
+| `nominal` | 1 | ref to `syntax.nominal` | Classified source selector. |
+| `edge` | 0–1 | ref to `syntax.relation` | Owning relation for an attached source selector. A direct object has no edge. |
+
+### `sem.supplied_selector`
+
+Recovers a source selector when the reader places a licensed source word in the clause's modifier list. The matcher requires the selector head and modifier to be adjacent in the same turn's admitted directive. Each consumer confirms that the selector belongs to its own source target.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `directive` | 1 | ref to `sem.supplied_directive` | Verified operation binding the source to its directive. |
+| `turn` | 1 | ref to `turn.input` | Current turn containing both directive and passage. |
+| `passage` | 1 | ref to `turn.passage` | Admitted passage selected by the nominal. |
+| `clause` | 1 | ref to `syntax.clause` | Governing outer clause. |
+| `nominal` | 1 | ref to `syntax.nominal` | Classified source selector. |
+| `edge` | 0–1 | ref to `syntax.relation` | Owning relation for an attached source selector. A direct object has no edge. |
+| `head_span` | 1 | ref to `turn.lexical_span` | Exact head of the source nominal. |
+| `marker_span` | 1 | ref to `turn.lexical_span` | Immediately following clause modifier licensed as part of the source selector. |
+
+### `ground.supplied_clear_clause`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `clause` | 1 | ref to `syntax.clause` | Verified directive with no unconsumed clause modifier. |
+| `selector` | 0–1 | ref to `sem.supplied_selector` | Proof that the sole clause modifier belongs to the source role, when present. |
 
 ### `sem.tentative_nominal_phrase`
 
@@ -1001,6 +1037,7 @@ Grounding joins an explicit summary directive to an admitted passage. Refinement
 | `passage` | 1 | ref to `turn.passage` | Supplied passage identified by the envelope. |
 | `object` | 1 | ref to `syntax.nominal` | Directive object referring to the supplied source. |
 | `listener` | 0–1 | ref to `syntax.nominal` | Bare second-person subject verified for a modal request. Budget rules exclude this nominal from their source and count checks. |
+| `selector` | 0–1 | ref to `sem.supplied_selector` | Aligned source selector consumed from the directive modifier when present. |
 
 ### `ground.extract_limit`
 
@@ -1011,6 +1048,7 @@ Grounding joins an explicit summary directive to an admitted passage. Refinement
 | `nominal` | 1 | ref to `syntax.nominal` | Attached sentence-count phrase. |
 | `token` | 1 | string | Count word or digits taken from the phrase. |
 | `mode` | 1 | `max`, `exact` | Maximum or exact sentence count. |
+| `selector` | 0–1 | ref to `sem.supplied_selector` | Aligned source selector consumed from the directive modifier when present. |
 
 ### `ground.extract_number`
 
@@ -1345,6 +1383,7 @@ A template component located by its exact UTF-16 offsets in the render result.
 | `strict_reduction` | 0–1 | boolean | Require a proper subset of source sentences and a shorter public text. |
 | `mode` | 1 | `max`, `exact` | Whether the count is a maximum or an exact requirement. |
 | `limit` | 0–1 | integer 1–99 | Explicit sentence count. An omitted maximum uses the selected method's default. |
+| `selector` | 0–1 | ref to `sem.supplied_selector` | Aligned source selector consumed from the directive modifier when present. |
 
 ### `plan.extract_method`
 
@@ -1966,6 +2005,7 @@ Temporary witness for a verified directive with an owned source nominal and outp
 | `format` | 1 | ref to `syntax.nominal` | Requested output layout and any stated count. |
 | `link` | 1 | ref to `syntax.relation` | Relation tying the format to the directive. |
 | `listener` | 0+ | ref to `syntax.nominal` | Verified subject carried by the modal frame. |
+| `selector` | 0–1 | ref to `sem.supplied_selector` | Aligned source selector consumed from the directive modifier when present. |
 
 ### `ground.reshape_scope`
 
@@ -1978,6 +2018,20 @@ Closed syntax scope after accounting for the source, layout, and any supported e
 | `object` | 1 | ref to `syntax.nominal` | Source object whose shape must match the method. |
 | `format` | 1 | ref to `syntax.nominal` | Owned output format. |
 | `link` | 1 | ref to `syntax.relation` | Owned format attachment. |
+| `selector` | 0–1 | ref to `sem.supplied_selector` | Aligned source selector consumed from the directive modifier when present. |
+
+### `ground.reshape_preservation`
+
+Proof that an explicit wording constraint is equivalent to keeping every source payload unchanged. Reshape scope must account for any remaining source, layout, clauses, and relations.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `clause` | 1 | ref to `syntax.clause` | Owning reshape directive. |
+| `object` | 1 | ref to `syntax.nominal` | Source object governed by the directive. |
+| `format` | 1 | ref to `syntax.nominal` | Owned output format nominal. |
+| `constraint` | 1 | ref to `syntax.relation` | Relation attaching the preservation wording to the directive or its format. |
+| `content` | 1 | ref to `syntax.nominal` | Wording or words to preserve. |
+| `action` | 0–1 | ref to `syntax.clause` | Nonfinite clause or fragment expressing preservation. |
 
 ### `ground.reshape_count`
 
@@ -1995,6 +2049,7 @@ Closed syntax scope after accounting for the source, layout, and any supported e
 | `input_unit` | 1 | `sentence`, `numbered_line` | Unit of source content to preserve. |
 | `output_layout` | 1 | `bullet_lines`, `single_paragraph` | Layout requested for those units. |
 | `count` | 0–1 | integer 1–99 | Exact bullet count when grounding bullet output. Paragraph goals use the fixed layout cardinality and omit this field, so every numbered item is retained. |
+| `selector` | 0–1 | ref to `sem.supplied_selector` | Aligned source selector consumed from the directive modifier when present. |
 
 ### `plan.reshape_method`
 
@@ -2062,6 +2117,7 @@ Classification of a complete shallow nominal under the installed source vocabula
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
 | `nominal` | 1 | ref to `syntax.nominal` | Source nominal licensed by the shared SOP policy. |
+| `numbered` | 0–1 | boolean | True when the complete nominal explicitly selects a numbered list. Ordinary prose consumers require this field to be absent. |
 
 ### `ground.edit_passage_nominal`
 
@@ -2132,6 +2188,7 @@ An eligible source-bound editing request with an aligned verb. The concision rul
 | `source` | 1 | ref to `syntax.clause` | Clause expressing the editing requirement. |
 | `passage` | 1 | ref to `turn.passage` | Source to which the requirement applies. |
 | `requirement` | 1 | `expand_contractions`, `formal_register`, `professional_register`, `concision` | Requested operation or register. |
+| `selector` | 0–1 | ref to `sem.supplied_selector` | Aligned source selector consumed from the directive modifier when present. |
 
 ### `plan.edit_method`
 

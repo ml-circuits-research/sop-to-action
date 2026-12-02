@@ -36,6 +36,8 @@ The original 22-turn supplied-text panel improved from **1/14 to 3/14** verified
 
 ## Independent transfer and remaining losses
 
+The later occurrence-bound source-selector iteration improves this same panel to **6/8** delivered positives on its existing syntax and **7/8** after selective source-envelope refresh. Both comparisons retain all five controls. A new independent cross-operation panel delivers 4/11 positives against a 1/11 baseline, with identical saved reads. The publication below records the original reshape release. [Selector integration, additional counterexamples and model provenance](supplied-text.md#what-transferred)
+
 The independent panel froze eight positives and five controls before candidate outputs were inspected. Baseline `19237c0` delivered 0/8 and the new pipeline delivered **1/8**, while controls remained **5/5**. Exact source admission increased from 1/8 to 6/8. Six of the thirteen turn projections changed, so only those turns were read again. All inputs had a usable reading. Direct replay of the old readings still scored 0/8. [Frozen gold, both syntax snapshots, results and reproduction](https://github.com/ml-circuits-research/sop-to-action/tree/main/eval/fixtures/reshape-transfer)
 
 Supplying the correct typed step, source and method directly to tool execution verified **7/8** positives and **2/2** source-shape controls from that panel. One intended prose paragraph contained a hard CRLF break. The sentence-input contract declined it. Source and result offsets were checked against the actual raw turn and reply, including retained duplicate units. The other three end-to-end controls concern request interpretation and are outside this isolated tool boundary.
