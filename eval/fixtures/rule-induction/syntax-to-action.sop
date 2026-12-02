@@ -1,0 +1,47 @@
+# Aligned examples of a proposed action for an imperative over its linked nominal.
+@induce induction.task rule=learned.polish
+@clause_role induction.input role=clause type=syntax.clause field=id field=complement field=form field=verb field=count.negation guard=form guard=verb guard=count.negation
+@object_role induction.input role=object type=syntax.nominal field=id field=head guard=head
+@result_role induction.output role=result type=wire.action field=name field=source
+
+@train1 induction.example split=train label=positive input=$clause1 input=$object1 output=$result1
+@clause1 syntax.clause form=imperative verb=polish complement=$object1
+@object1 syntax.nominal head=this
+@result1 wire.action name=formalize source=$clause1
+@train1.clause induction.binding example=$train1 role=clause wire=$clause1
+@train1.object induction.binding example=$train1 role=object wire=$object1
+@train1.result induction.binding example=$train1 role=result wire=$result1
+
+@train2 induction.example split=train label=positive input=$clause2 input=$object2 output=$result2
+@clause2 syntax.clause form=imperative verb=polish complement=$object2
+@object2 syntax.nominal head=this determiner=the
+@result2 wire.action name=formalize source=$clause2
+@train2.clause induction.binding example=$train2 role=clause wire=$clause2
+@train2.object induction.binding example=$train2 role=object wire=$object2
+@train2.result induction.binding example=$train2 role=result wire=$result2
+
+@train_wrong_verb induction.example split=train label=negative input=$clause3 input=$object3
+@clause3 syntax.clause form=imperative verb=paint complement=$object3
+@object3 syntax.nominal head=this
+
+@train_wrong_form induction.example split=train label=negative input=$clause4 input=$object4
+@clause4 syntax.clause form=declarative verb=polish complement=$object4
+@object4 syntax.nominal head=this
+
+@train_wrong_object induction.example split=train label=negative input=$clause5 input=$object5
+@clause5 syntax.clause form=imperative verb=polish complement=$object5
+@object5 syntax.nominal head=shoes
+
+@train_negated induction.example split=train label=negative input=$clause6 input=$object6
+@clause6 syntax.clause form=imperative verb=polish complement=$object6 negation=not
+@object6 syntax.nominal head=this
+
+@fresh_positive induction.example split=heldout label=positive input=$fresh_clause input=$fresh_object output=$fresh_result
+@fresh_clause syntax.clause form=imperative verb=polish complement=$fresh_object
+@fresh_object syntax.nominal head=this
+@fresh_result wire.action name=formalize source=$fresh_clause
+
+@fresh_negative induction.example split=heldout label=negative input=$fresh_wrong input=$unrelated input=$wrong_object
+@fresh_wrong syntax.clause form=imperative verb=polish complement=$wrong_object
+@wrong_object syntax.nominal head=shoes
+@unrelated syntax.nominal head=this

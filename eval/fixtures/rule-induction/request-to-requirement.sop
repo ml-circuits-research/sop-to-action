@@ -1,0 +1,36 @@
+# Attach the declared format to the exact request whose service action matches.
+@induce induction.task rule=learned.output_format
+@request_role induction.input role=request type=wire.request field=id field=action
+@service_role induction.input role=service type=wire.service field=action field=arg.format field=kind guard=kind
+@result_role induction.output role=result type=wire.provider_requirement field=operation field=attribute field=value
+
+@train1 induction.example split=train label=positive input=$request1 input=$service1 output=$result1
+@request1 wire.request action=outline
+@service1 wire.service action=outline arg.format=numbered kind=document
+@result1 wire.provider_requirement operation=$request1 attribute=arg.format value=numbered
+@train1.request induction.binding example=$train1 role=request wire=$request1
+@train1.service induction.binding example=$train1 role=service wire=$service1
+@train1.result induction.binding example=$train1 role=result wire=$result1
+
+@train2 induction.example split=train label=positive input=$request2 input=$service2 output=$result2
+@request2 wire.request action=digest
+@service2 wire.service action=digest arg.format=bullets kind=document
+@result2 wire.provider_requirement operation=$request2 attribute=arg.format value=bullets
+@train2.request induction.binding example=$train2 role=request wire=$request2
+@train2.service induction.binding example=$train2 role=service wire=$service2
+@train2.result induction.binding example=$train2 role=result wire=$result2
+
+@train_wrong_kind induction.example split=train label=negative input=$request3 input=$service3
+@request3 wire.request action=digest
+@service3 wire.service action=digest arg.format=bullets kind=audio
+
+@fresh_positive induction.example split=heldout label=positive input=$fresh_request input=$fresh_service input=$unrelated output=$fresh_result
+@fresh_request wire.request action=extract
+@fresh_service wire.service action=extract arg.format=table kind=document
+@unrelated wire.service action=outline arg.format=paragraph kind=document
+@fresh_result wire.provider_requirement operation=$fresh_request attribute=arg.format value=table
+
+@fresh_negative induction.example split=heldout label=negative input=$other_request input=$fresh_service
+@other_request wire.request action=lookup
+
+@missing_role induction.example split=heldout label=negative input=$other_request
