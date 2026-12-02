@@ -20,8 +20,9 @@ const schemas = new Map([[stage.inputSchema, validator], [stage.outputSchema, va
 const registry = new Map([[stage.entry, graphRulePrimitive(rules)]]);
 preflightGraphRules(rules, stage, { schemaValidator: validator, world: stage.ruleWorld });
 
-const defaultMethod = parseSop(read(`preferences/${stage.preferenceWorld}`))
-  .find((wire) => wire.type === 'plan.method');
+const preferences = parseSop(read(`preferences/${stage.preferenceWorld}`));
+const defaultMethod = preferences.find((wire) => wire.type === 'plan.method');
+const priority = preferences.find((wire) => wire.type === 'plan.method_preference');
 const goal = parseSop([
   '@clause syntax.clause form=interrogative verb="is"',
   '@goal plan.goal source=$clause relation=location label="Sample Site"',
@@ -34,7 +35,7 @@ const competingPreferred = '@method.location.alternative plan.method operation=l
 
 function refine(alternatives, { fallback = true, reverse = false } = {}) {
   const methods = [...(fallback ? [defaultMethod] : []), ...parseSop(alternatives.join('\n'))];
-  return executeWireStage([...goal, ...(reverse ? methods.reverse() : methods)], stage, registry, { schemas });
+  return executeWireStage([...goal, priority, ...(reverse ? methods.reverse() : methods)], stage, registry, { schemas });
 }
 
 function assertStep(outcome, method, limit) {
@@ -47,10 +48,18 @@ function assertStep(outcome, method, limit) {
   assert.deepEqual(['operation', 'relation', 'label', 'limit'].map((slot) => attrFirst(step, slot)),
     ['lookup', 'location', 'Sample Site', limit]);
   const evidence = outcome.waves.flatMap((wave) => wave.firings.flatMap((firing) => firing.evidence ?? []));
-  assert.equal(evidence.length, 2);
-  const [selection, expansion] = evidence;
-  assert.equal(selection.rule, method === defaultMethod.id ? 'refine.lookup' : 'refine.scoped_lookup');
-  assert.deepEqual(selection.witnesses, ['goal', method]);
+  const enumeration = evidence.find((firing) => firing.witnesses[0] === 'goal' && firing.witnesses[1] === method);
+  assert.equal(enumeration.rule, method === defaultMethod.id ? 'refine.lookup' : 'refine.scoped_lookup');
+  assert.equal(enumeration.stage, 0);
+  const [candidate] = enumeration.produced;
+  assert.equal(candidate.type, 'plan.method_candidate');
+  assert.equal(attrFirst(candidate, 'tier'), method === defaultMethod.id ? 'default' : 'scoped');
+  const survived = evidence.find(({ rule }) => rule === 'refine.survives');
+  assert.deepEqual(survived.witnesses, [candidate.id]);
+  const [survivor] = survived.produced;
+  const [selection, expansion] = evidence.slice(-2);
+  assert.equal(selection.rule, 'refine.select');
+  assert.deepEqual(selection.witnesses, [survivor.id, candidate.id]);
   const [chosen] = selection.produced;
   assert.equal(chosen.type, 'plan.selection');
   assert.equal(expansion.rule, 'refine.step');

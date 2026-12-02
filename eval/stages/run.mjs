@@ -86,12 +86,20 @@ export function runStageCase(fixture, { captureExecution = false } = {}) {
     if (!recordCheck.ok) throw new Error(`Invalid fixture records: ${JSON.stringify(recordCheck.violations)}`);
     const graphCheck = validator.validate(graph, { strictUnknownTypes: true });
     if (!graphCheck.ok) throw new Error(`Invalid fixture graph: ${JSON.stringify(graphCheck.violations)}`);
-    const input = [...parseSop(fixture.input), ...defaults];
+    const omitted = new Set(fixture.withoutDefaults ?? []);
+    for (const id of omitted) {
+      if (!defaults.some(wire => wire.id === id)) throw new Error(`Unknown excluded stage default: ${id}`);
+    }
+    const visibleDefaults = defaults.filter(wire => !omitted.has(wire.id));
+    const input = [...parseSop(fixture.input), ...visibleDefaults];
     const inputCheck = validator.validate(input, { strictUnknownTypes: true });
     if (!inputCheck.ok) throw new Error(`Invalid fixture input: ${JSON.stringify(inputCheck.violations)}`);
     const schemas = new Map([[stage.inputSchema, validator], [stage.outputSchema, validator]]);
     const execution = executeWireStage(input, stage, registry, { ...limits, schemas, captureInterruptions: true });
-    if (captureExecution) result.execution = execution;
+    if (captureExecution) {
+      result.execution = execution;
+      result.defaultIds = visibleDefaults.map(wire => wire.id);
+    }
     result.status = execution.status;
     result.outputCount = execution.outputs.length;
     result.waves = execution.waves.length;

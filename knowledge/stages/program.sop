@@ -24,7 +24,8 @@
   rule_world=plan-refinement/sequence.sop rule_world=plan-refinement/text-transform.sop
   preference_world=defaults/plan-refinement.sop
   input_type=plan.goal input_type=plan.method input_type=plan.arithmetic_goal input_type=plan.sequence_goal
-  input_type=plan.text_goal
+  input_type=plan.text_goal input_type=plan.method_preference
+  internal_type=plan.method_candidate internal_type=plan.method_dominance internal_type=plan.method_survivor
   internal_type=plan.selection
   output_type=plan.step output_type=plan.pair output_type=plan.arithmetic_step output_type=plan.sequence
   output_type=plan.text_step

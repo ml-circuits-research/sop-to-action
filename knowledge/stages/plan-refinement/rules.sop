@@ -1,15 +1,48 @@
-# A matching relation takes precedence over an unscoped method. Either tier needs a unique winner.
-@refine.scoped_lookup graph.rule when="plan.goal id=?goal relation=?relation count.criterion=0" when="plan.method id=?method operation=lookup relation=?relation" unless="plan.goal different.id=?goal" unless="plan.method operation=lookup relation=?relation different.id=?method" emit="plan.selection ref.goal=?goal ref.method=?method"
-@refine.lookup graph.rule when="plan.goal id=?goal relation=?relation count.criterion=0" when="plan.method id=?method operation=lookup count.relation=0" unless="plan.goal different.id=?goal" unless="plan.method operation=lookup relation=?relation" unless="plan.method operation=lookup count.relation=0 different.id=?method" emit="plan.selection ref.goal=?goal ref.method=?method"
+# Record eligible methods independently of whether the goal or tier has a winner.
+@refine.scoped_lookup graph.rule
+  when="plan.goal id=?goal relation=?relation count.criterion=0"
+  when="plan.method id=?method operation=lookup relation=?relation"
+  emit="plan.method_candidate ref.goal=?goal ref.method=?method tier=scoped"
 
-@refine.step graph.rule stage=1
+@refine.lookup graph.rule
+  when="plan.goal id=?goal count.criterion=0"
+  when="plan.method id=?method operation=lookup count.relation=0"
+  emit="plan.method_candidate ref.goal=?goal ref.method=?method tier=default"
+
+# An explicit criterion admits only scoped graph methods with complete retrieval parameters.
+@refine.graph_lookup graph.rule
+  when="plan.goal id=?goal relation=?relation criterion=?relation matches.right_label=\".+\""
+  when="plan.method id=?method operation=graph_lookup relation=?relation matches.predicate=\".+\" matches.subject_namespace=\".+\""
+  emit="plan.method_candidate ref.goal=?goal ref.method=?method tier=scoped"
+
+# Preference and competition are evaluated within one goal. Neither
+# eligibility nor existence of a preferred candidate implies a winner.
+@refine.dominates graph.rule stage=1
+  when="plan.method_preference id=?preference preferred=?preferred_tier over=?lower_tier different.over=?preferred_tier"
+  when="plan.method_candidate id=?preferred goal=?goal tier=?preferred_tier"
+  when="plan.method_candidate id=?lower goal=?goal tier=?lower_tier"
+  emit="plan.method_dominance ref.goal=?goal ref.preferred=?preferred ref.over=?lower ref.preference=?preference"
+
+@refine.survives graph.rule stage=2
+  when="plan.method_candidate id=?candidate goal=?goal"
+  unless="plan.method_dominance goal=?goal over=?candidate"
+  emit="plan.method_survivor ref.goal=?goal ref.candidate=?candidate"
+
+@refine.select graph.rule stage=3
+  when="plan.method_survivor goal=?goal candidate=?candidate"
+  when="plan.method_candidate id=?candidate goal=?goal method=?method"
+  unless="plan.goal different.id=?goal"
+  unless="plan.method_survivor goal=?goal different.candidate=?candidate"
+  emit="plan.selection ref.goal=?goal ref.method=?method"
+
+@refine.step graph.rule stage=4
   when="plan.selection goal=?goal method=?method"
   when="plan.goal id=?goal label=?label relation=?relation count.right_label=0"
   when="plan.method id=?method operation=lookup limit=?limit"
   emit="plan.step ref.goal=?goal ref.method=?method operation=lookup string.label=?label relation=?relation limit=?limit"
 
 # One winning method supplies both operands. The pair preserves their source order.
-@refine.pair graph.rule stage=1
+@refine.pair graph.rule stage=4
   when="plan.selection goal=?goal method=?method"
   when="plan.goal id=?goal label=?left_label right_label=?right_label relation=?relation"
   when="plan.method id=?method operation=lookup limit=?limit"
@@ -17,15 +50,7 @@
   emit="plan.step as=?right ref.goal=?goal ref.method=?method operation=lookup string.label=?right_label relation=?relation limit=?limit"
   emit="plan.pair ref.goal=?goal ref.left=?left ref.right=?right"
 
-# Explicit criteria require a unique scoped graph method with complete retrieval parameters.
-@refine.graph_lookup graph.rule
-  when="plan.goal id=?goal relation=?relation criterion=?relation matches.right_label=\".+\""
-  when="plan.method id=?method operation=graph_lookup relation=?relation matches.predicate=\".+\" matches.subject_namespace=\".+\""
-  unless="plan.goal different.id=?goal"
-  unless="plan.method different.id=?method operation=graph_lookup relation=?relation matches.predicate=\".+\" matches.subject_namespace=\".+\""
-  emit="plan.selection ref.goal=?goal ref.method=?method"
-
-@refine.graph_pair graph.rule stage=1
+@refine.graph_pair graph.rule stage=4
   when="plan.selection goal=?goal method=?method"
   when="plan.goal id=?goal label=?left_label right_label=?right_label relation=?relation criterion=?relation"
   when="plan.method id=?method operation=graph_lookup relation=?relation limit=?limit predicate=?predicate subject_namespace=?subject_namespace"

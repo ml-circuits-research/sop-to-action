@@ -142,6 +142,21 @@ function planningContext(label, relation) {
   return circuit(plan(label, relation), method('method.lookup', 'lookup', 8));
 }
 
+// Hold the goal and both eligible methods fixed. Change only the ordering policy.
+family(shorthand.refine, 'method-preference-intervention', ({ omit, reverse, winner }) => ({
+  withoutDefaults: omit ? ['preference.method.scoped'] : [],
+  input: circuit(plan('Cedar marsh', 'area'), method('method.area', 'lookup', 2, 'area'),
+    reverse ? '@preference.reverse plan.method_preference preferred=default over=scoped' : []),
+  expected: winner ? step('expected', 'Cedar marsh', 'area', {
+    via: winner, limit: winner === 'method.area' ? 2 : 8,
+  }) : '',
+}), [
+  { id: 'installed-preference', winner: 'method.area' },
+  { id: 'reversed-preference', omit: true, reverse: true, winner: 'method.lookup' },
+  { id: 'no-ordering', omit: true },
+  { id: 'opposing-preferences', reverse: true },
+]);
+
 family(shorthand.refine, 'single-goal-default-method', ({ label, relation }) => ({
   input: plan(label, relation),
   expected: step('expected', label, relation),

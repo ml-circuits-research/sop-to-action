@@ -132,6 +132,37 @@ A reusable method declaration. An explicit categorical criterion requires a uniq
 | `predicate` | 0–1 | string | Full IRI of the outgoing graph predicate. |
 | `subject_namespace` | 0–1 | string | Namespace in which the graph subject must resolve uniquely. |
 
+### `plan.method_candidate`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `goal` | 1 | ref to `plan.goal` | Goal for which the method is eligible. |
+| `method` | 1 | ref to `plan.method` | The declaration that met the applicability conditions. |
+| `tier` | 1 | `scoped`, `default` | Comparison tier assigned by the applicability rule. |
+
+### `plan.method_preference`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `preferred` | 1 | `scoped`, `default` | Tier that takes precedence when both tiers have eligible candidates. |
+| `over` | 1 | `scoped`, `default` | Lower tier. Self-preferences have no effect. |
+
+### `plan.method_dominance`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `goal` | 1 | ref to `plan.goal` | Shared owner of the two candidates. |
+| `preferred` | 1 | ref to `plan.method_candidate` | Candidate on the higher side of the preference. |
+| `over` | 1 | ref to `plan.method_candidate` | Candidate eliminated by this comparison. |
+| `preference` | 1 | ref to `plan.method_preference` | Policy wire licensing this comparison. |
+
+### `plan.method_survivor`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `goal` | 1 | ref to `plan.goal` | Goal whose candidates were compared. |
+| `candidate` | 1 | ref to `plan.method_candidate` | Eligible method with no incoming dominance result. |
+
 ### `plan.selection`
 
 Internal evidence for the unique method selection. Both unary and binary expansion consume the same choice as a premise.

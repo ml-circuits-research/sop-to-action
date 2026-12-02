@@ -118,7 +118,6 @@ function layerRow(compiled, fixtures) {
   if (measurements.size !== configured.length) throw new Error(`Duplicate declaration ID in ${stage.name}`);
   const bindingIds = new Map(configured.filter(({ kind }) => kind === 'native binding')
     .map(({ activationType, id }) => [activationType, id]));
-  const defaultIds = new Set(defaults.map(({ id }) => id));
   const families = new Map();
   const failures = [];
   for (const fixture of fixtures) {
@@ -130,6 +129,7 @@ function layerRow(compiled, fixtures) {
       failures.push({ case: fixture.id, error: result.error });
       continue;
     }
+    const defaultIds = new Set(result.defaultIds);
     for (const { firings } of result.execution.waves) {
       for (const firing of firings) {
         if (firing.type === stage.entry) {

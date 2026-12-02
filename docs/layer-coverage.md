@@ -5,7 +5,7 @@ Generated from the production wire program and the deterministic intermediate fi
 | Layer | Interface | Passing fixtures | Families | Graph rules | Native bindings | Observed declarations | Unmeasured declarations |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `syntax_to_plan` | `graph_rewrite` | 268/268 | 35 | 40 | 1 | 41 | 0 |
-| `plan_refinement` | `graph_rewrite` | 130/130 | 21 | 11 | 0 | 11 | 0 |
+| `plan_refinement` | `graph_rewrite` | 134/134 | 22 | 14 | 0 | 14 | 0 |
 | `plan_to_tool` | `graph_rewrite` | 45/45 | 10 | 9 | 0 | 9 | 0 |
 | `tool_execution` | `native` | 98/98 | 17 | 0 | 5 | 5 | 0 |
 | `result_to_reply` | `graph_rewrite` | 111/111 | 18 | 14 | 0 | 14 | 0 |
@@ -129,21 +129,24 @@ Chooses methods and retains ordered bindings or selectors. The fixture families 
 
 | Signature | Declared semantic wire types |
 | --- | --- |
-| Input `goal` | `plan.arithmetic_goal`, `plan.goal`, `plan.method`, `plan.sequence_goal`, `plan.text_goal` |
-| Internal | `plan.selection` |
+| Input `goal` | `plan.arithmetic_goal`, `plan.goal`, `plan.method`, `plan.method_preference`, `plan.sequence_goal`, `plan.text_goal` |
+| Internal | `plan.method_candidate`, `plan.method_dominance`, `plan.method_survivor`, `plan.selection` |
 | Output `plan` | `plan.arithmetic_step`, `plan.pair`, `plan.sequence`, `plan.step`, `plan.text_step` |
 | Consumable | — |
 
-Default worlds `preferences/defaults/plan-refinement.sop`. Default wire types `plan.method`.
+Default worlds `preferences/defaults/plan-refinement.sop`. Default wire types `plan.method`, `plan.method_preference`.
 
 | Graph rule | Source within knowledge | Stratum | Reads | Negative guards | Writes | Operators | Cases | Firings | Direct | Default |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `refine.scoped_lookup` | `stages/plan-refinement/rules.sop` | 0 | `plan.goal`, `plan.method` | `plan.goal`, `plan.method` | `plan.selection` | `count`, `different`, `emit`, `equal`, `join`, `ref`, `unless` | 24 | 24 | 24 | 0 |
-| `refine.lookup` | `stages/plan-refinement/rules.sop` | 0 | `plan.goal`, `plan.method` | `plan.goal`, `plan.method` | `plan.selection` | `count`, `different`, `emit`, `equal`, `join`, `ref`, `unless` | 48 | 48 | 0 | 48 |
-| `refine.graph_lookup` | `stages/plan-refinement/rules.sop` | 0 | `plan.goal`, `plan.method` | `plan.goal`, `plan.method` | `plan.selection` | `different`, `emit`, `equal`, `join`, `matches`, `ref`, `unless` | 2 | 2 | 0 | 2 |
-| `refine.step` | `stages/plan-refinement/rules.sop` | 1 | `plan.goal`, `plan.method`, `plan.selection` | — | `plan.step` | `count`, `emit`, `equal`, `join`, `ref`, `string` | 48 | 48 | 16 | 32 |
-| `refine.pair` | `stages/plan-refinement/rules.sop` | 1 | `plan.goal`, `plan.method`, `plan.selection` | — | `plan.pair`, `plan.step` | `emit`, `equal`, `join`, `ref`, `string` | 24 | 24 | 8 | 16 |
-| `refine.graph_pair` | `stages/plan-refinement/rules.sop` | 1 | `plan.goal`, `plan.method`, `plan.selection` | — | `plan.pair`, `plan.step` | `emit`, `equal`, `join`, `ref`, `string` | 2 | 2 | 0 | 2 |
+| `refine.scoped_lookup` | `stages/plan-refinement/rules.sop` | 0 | `plan.goal`, `plan.method` | — | `plan.method_candidate` | `count`, `emit`, `equal`, `join`, `ref` | 44 | 60 | 60 | 0 |
+| `refine.lookup` | `stages/plan-refinement/rules.sop` | 0 | `plan.goal`, `plan.method` | — | `plan.method_candidate` | `count`, `emit`, `equal`, `join`, `ref` | 124 | 164 | 16 | 148 |
+| `refine.graph_lookup` | `stages/plan-refinement/rules.sop` | 0 | `plan.goal`, `plan.method` | — | `plan.method_candidate` | `emit`, `equal`, `join`, `matches`, `ref` | 2 | 2 | 0 | 2 |
+| `refine.dominates` | `stages/plan-refinement/rules.sop` | 1 | `plan.method_candidate`, `plan.method_preference` | — | `plan.method_dominance` | `different`, `emit`, `equal`, `join`, `ref` | 43 | 68 | 2 | 66 |
+| `refine.survives` | `stages/plan-refinement/rules.sop` | 2 | `plan.method_candidate` | `plan.method_dominance` | `plan.method_survivor` | `emit`, `equal`, `ref`, `unless` | 125 | 174 | 174 | 0 |
+| `refine.select` | `stages/plan-refinement/rules.sop` | 3 | `plan.method_candidate`, `plan.method_survivor` | `plan.goal`, `plan.method_survivor` | `plan.selection` | `different`, `emit`, `equal`, `join`, `ref`, `unless` | 76 | 76 | 76 | 0 |
+| `refine.step` | `stages/plan-refinement/rules.sop` | 4 | `plan.goal`, `plan.method`, `plan.selection` | — | `plan.step` | `count`, `emit`, `equal`, `join`, `ref`, `string` | 50 | 50 | 17 | 33 |
+| `refine.pair` | `stages/plan-refinement/rules.sop` | 4 | `plan.goal`, `plan.method`, `plan.selection` | — | `plan.pair`, `plan.step` | `emit`, `equal`, `join`, `ref`, `string` | 24 | 24 | 8 | 16 |
+| `refine.graph_pair` | `stages/plan-refinement/rules.sop` | 4 | `plan.goal`, `plan.method`, `plan.selection` | — | `plan.pair`, `plan.step` | `emit`, `equal`, `join`, `ref`, `string` | 2 | 2 | 0 | 2 |
 | `refine.arithmetic` | `stages/plan-refinement/arithmetic.sop` | 0 | `plan.arithmetic_goal` | — | `plan.arithmetic_step` | `emit`, `equal`, `ref` | 1 | 1 | 1 | 0 |
 | `sequence.refine_change` | `stages/plan-refinement/sequence.sop` | 0 | `plan.sequence_goal` | `plan.goal`, `plan.sequence_goal` | `plan.sequence` | `count`, `different`, `emit`, `equal`, `ref`, `string`, `unless` | 1 | 1 | 1 | 0 |
 | `sequence.refine_projection` | `stages/plan-refinement/sequence.sop` | 0 | `plan.sequence_goal` | `plan.goal`, `plan.sequence_goal` | `plan.sequence` | `different`, `emit`, `equal`, `ref`, `string`, `unless` | 1 | 1 | 1 | 0 |
@@ -153,26 +156,27 @@ Default worlds `preferences/defaults/plan-refinement.sop`. Default wire types `p
 | Fixture family | Passing cases | Empty output | Absent fields | Negative status | Interrupted | Observed declarations |
 | --- | --- | --- | --- | --- | --- | --- |
 | `arithmetic-root-binding` | 1/1 | 0 | 0 | 0 | 0 | `refine.arithmetic` |
-| `criterion-pair` | 2/2 | 0 | 0 | 0 | 0 | `refine.graph_lookup`, `refine.graph_pair` |
+| `criterion-pair` | 2/2 | 0 | 0 | 0 | 0 | `refine.graph_lookup`, `refine.survives`, `refine.select`, `refine.graph_pair` |
 | `criterion-without-graph-method` | 1/1 | 1 | 0 | 0 | 0 | — |
-| `duplicate-meaning-distinct-goals` | 8/8 | 8 | 0 | 0 | 0 | — |
+| `duplicate-meaning-distinct-goals` | 8/8 | 8 | 0 | 0 | 0 | `refine.lookup`, `refine.survives` |
 | `empty-goal-set` | 1/1 | 1 | 0 | 0 | 0 | — |
-| `matching-scope-breaks-fallback-tie` | 8/8 | 0 | 0 | 0 | 0 | `refine.scoped_lookup`, `refine.step` |
-| `matching-scope-overrides-default` | 8/8 | 0 | 0 | 0 | 0 | `refine.scoped_lookup`, `refine.step` |
-| `multiple-goals` | 8/8 | 8 | 0 | 0 | 0 | — |
-| `multiple-methods` | 8/8 | 8 | 0 | 0 | 0 | — |
-| `pair-competing-goal` | 8/8 | 8 | 0 | 0 | 0 | — |
-| `pair-fallback` | 8/8 | 0 | 0 | 0 | 0 | `refine.lookup`, `refine.pair` |
-| `pair-same-label` | 8/8 | 0 | 0 | 0 | 0 | `refine.lookup`, `refine.pair` |
-| `pair-scoped` | 8/8 | 0 | 0 | 0 | 0 | `refine.scoped_lookup`, `refine.pair` |
-| `pair-tied-scope` | 8/8 | 8 | 0 | 0 | 0 | — |
-| `renamed-goal-and-unrelated-source` | 8/8 | 0 | 0 | 0 | 0 | `refine.lookup`, `refine.step` |
+| `matching-scope-breaks-fallback-tie` | 8/8 | 0 | 0 | 0 | 0 | `refine.scoped_lookup`, `refine.lookup`, `refine.dominates`, `refine.survives`, `refine.select`, `refine.step` |
+| `matching-scope-overrides-default` | 8/8 | 0 | 0 | 0 | 0 | `refine.scoped_lookup`, `refine.lookup`, `refine.dominates`, `refine.survives`, `refine.select`, `refine.step` |
+| `method-preference-intervention` | 4/4 | 2 | 0 | 0 | 0 | `refine.scoped_lookup`, `refine.lookup`, `refine.dominates`, `refine.survives`, `refine.select`, `refine.step` |
+| `multiple-goals` | 8/8 | 8 | 0 | 0 | 0 | `refine.lookup`, `refine.survives` |
+| `multiple-methods` | 8/8 | 8 | 0 | 0 | 0 | `refine.lookup`, `refine.survives` |
+| `pair-competing-goal` | 8/8 | 8 | 0 | 0 | 0 | `refine.lookup`, `refine.survives` |
+| `pair-fallback` | 8/8 | 0 | 0 | 0 | 0 | `refine.lookup`, `refine.survives`, `refine.select`, `refine.pair` |
+| `pair-same-label` | 8/8 | 0 | 0 | 0 | 0 | `refine.lookup`, `refine.survives`, `refine.select`, `refine.pair` |
+| `pair-scoped` | 8/8 | 0 | 0 | 0 | 0 | `refine.scoped_lookup`, `refine.lookup`, `refine.dominates`, `refine.survives`, `refine.select`, `refine.pair` |
+| `pair-tied-scope` | 8/8 | 8 | 0 | 0 | 0 | `refine.scoped_lookup`, `refine.lookup`, `refine.dominates`, `refine.survives` |
+| `renamed-goal-and-unrelated-source` | 8/8 | 0 | 0 | 0 | 0 | `refine.lookup`, `refine.survives`, `refine.select`, `refine.step` |
 | `sequence-preserves-anchor` | 3/3 | 1 | 2 | 0 | 0 | `sequence.refine_change`, `sequence.refine_projection` |
-| `single-goal-default-method` | 8/8 | 0 | 0 | 0 | 0 | `refine.lookup`, `refine.step` |
+| `single-goal-default-method` | 8/8 | 0 | 0 | 0 | 0 | `refine.lookup`, `refine.survives`, `refine.select`, `refine.step` |
 | `text-transform-refinement` | 2/2 | 0 | 1 | 0 | 0 | `text.prepare_unary`, `text.prepare_binary` |
-| `tied-matching-scopes-abstain` | 8/8 | 8 | 0 | 0 | 0 | — |
-| `unmatched-scope-uses-default` | 8/8 | 0 | 0 | 0 | 0 | `refine.lookup`, `refine.step` |
-| `unsupported-method-operation-uses-default` | 8/8 | 0 | 0 | 0 | 0 | `refine.lookup`, `refine.step` |
+| `tied-matching-scopes-abstain` | 8/8 | 8 | 0 | 0 | 0 | `refine.scoped_lookup`, `refine.lookup`, `refine.dominates`, `refine.survives` |
+| `unmatched-scope-uses-default` | 8/8 | 0 | 0 | 0 | 0 | `refine.lookup`, `refine.survives`, `refine.select`, `refine.step` |
+| `unsupported-method-operation-uses-default` | 8/8 | 0 | 0 | 0 | 0 | `refine.lookup`, `refine.survives`, `refine.select`, `refine.step` |
 
 ## `plan_to_tool`
 

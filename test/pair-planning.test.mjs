@@ -20,6 +20,9 @@ const schemas = new Map([[stage.inputSchema, validator], [stage.outputSchema, va
 const registry = new Map([[stage.entry, graphRulePrimitive(rules)]]);
 preflightGraphRules(rules, stage, { schemaValidator: validator, world: stage.ruleWorld });
 
+const priority = parseSop(read(`preferences/${stage.preferenceWorld}`))
+  .find((wire) => wire.type === 'plan.method_preference');
+
 const goal = parseSop(`
   @clause syntax.clause form=imperative verb="Compare"
   @goal plan.goal source=$clause relation=description label="Saturn" right_label="Jupiter"
@@ -31,7 +34,7 @@ const otherScoped = '@other_scoped plan.method operation=lookup relation=descrip
 const unrelated = '@unrelated plan.method operation=lookup relation=coordinates limit=1';
 
 function refine(methods) {
-  return executeWireStage([...goal, ...parseSop(methods.join('\n'))], stage, registry, { schemas });
+  return executeWireStage([...goal, priority, ...parseSop(methods.join('\n'))], stage, registry, { schemas });
 }
 
 function assertPair(outcome, method, limit) {
