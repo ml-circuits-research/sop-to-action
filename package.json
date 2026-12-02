@@ -11,7 +11,8 @@
     "knowledge:import": "python3 tools/knowledge/import.py",
     "knowledge:lookup": "node tools/knowledge/lookup.mjs",
     "eval": "node eval/external/run.mjs",
-    "eval:rescore": "node eval/rescore.mjs"
+    "eval:rescore": "node eval/rescore.mjs",
+    "knowledge:stats": "node tools/knowledge/stats.mjs"
   },
   "engines": {
     "node": ">=22.13"

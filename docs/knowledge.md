@@ -8,6 +8,8 @@ A [record](../knowledge/schema/data/record.sop) carries a display label, a relat
 | US GeoNames | One record for each available coordinate pair, country code, feature code or timezone | GeoNames feature URL |
 | Princeton WordNet 3.1 | English sense definitions, synonyms, and named lexical or semantic relations between terms | Synset part of speech and offset in the release, with the [redistribution notice](../knowledge/sources/wordnet31.LICENSE) |
 
+Run `npm run knowledge:stats` to read installed source counts and enumerate schema types, stage rules, native bindings, defaults and templates. Add `-- --distinct` to scan the index for the number of normalized labels and relation names.
+
 ## Install a pack
 
 Use Python 3.11 or newer and Node 22.13 or newer. The only Python package dependency is the Wikipedia Parquet reader. Run from the project root.
