@@ -724,10 +724,10 @@ export function memoizeEvalReader(reader) {
     async parse(text) {
       if (cache.has(text)) {
         this.cacheHits += 1;
-        return { ...cache.get(text), ms: 0 };
+        return { ...structuredClone(cache.get(text)), ms: 0 };
       }
       const result = await reader.parse(text);
-      if (result.valid) cache.set(text, { ...result });
+      if (result.valid) cache.set(text, structuredClone(result));
       return result;
     },
   };

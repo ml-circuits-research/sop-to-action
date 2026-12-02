@@ -1,0 +1,6 @@
+@w.s2a.nlu_input core.module name=w.s2a.nlu_input version=1 exports=nlu.input_replacement
+
+@nlu.input_replacement core.type of=nlu.input_replacement closed=true
+@nlu.input_replacement.pattern core.slot of=nlu.input_replacement key=pattern kind=string required=true
+@nlu.input_replacement.flags core.slot of=nlu.input_replacement key=flags kind=atom required=true
+@nlu.input_replacement.replacement core.slot of=nlu.input_replacement key=replacement kind=string required=true

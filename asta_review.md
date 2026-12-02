@@ -34,7 +34,7 @@ The new refinement machinery selects among declared methods for recognized goals
 
 ## Syntax integration
 
-The local reader takes the first syntax candidate. When the parser offers alternatives, the downstream plan has no recorded comparison or selection rationale. Close when a fixture with two valid candidates demonstrates a reproducible selection using downstream evidence, retaining the selected candidate's provenance. [NLU reader](src/nlu/reader.mjs)
+The local reader preserves the ordered syntax candidates and their validation records. Chat still plans from the first usable circuit. Contextual selection remains deferred. Close this issue when a fixture with competing readings and independent evidence for the intended task demonstrates a reproducible choice, and a rejected reading cannot change session state. [NLU reader](src/nlu/reader.mjs)
 
 ## Upstream report
 

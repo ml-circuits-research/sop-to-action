@@ -1,0 +1,3 @@
+# Repair the tokenizer's split of the first-person contraction before it reads a sentence.
+# The surrounding character checks keep apostrophes inside names and other words intact.
+@nlu.normalize.first_person_copula nlu.input_replacement pattern="(?<![\\p{L}\\p{N}])(i)’(m)(?![\\p{L}\\p{N}])" flags=giu replacement="$1'$2"

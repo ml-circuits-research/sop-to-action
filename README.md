@@ -41,7 +41,7 @@ The [circuit execution decision and migration plan](docs/design/circuit-executio
 - `demo-chat/` — Interactive CLI (`cli.mjs` + `spell-bridge.mjs`) integrating `symbolic-spell` before NLU & synthesis.
 - `src/core/` — Standalone SOP Lang v1.1 parser/serializer, closed schema validator (`SchemaValidator`), `Circuit` Blackboard with provenance, and seeded PRNG.
 - `src/knowledge/` — The catalog combines published SKW worlds and their vocabulary index with local shards. S2A owns the `k.culture.item`, `k.practical.qa`, `k.practical.ctx_qa` and `k.request.example` schemas in this repository.
-- `src/nlu/` — Adapter over `soplang-nlu` (`spacy`, `rvss`, `brainvss`, or the Node-only `hmm-rules`).
+- `src/nlu/` — Adapter over `soplang-nlu` (`spacy`, `rvss`, `brainvss`, or the Node-only `hmm-rules`). Each parse retains the ordered public syntax candidates, their source indices, the text submitted to the reader and the IDs of any SOP input-normalization rules applied. Chat admission currently uses the first usable circuit. BrainVSS can return up to three.
 - `src/features/`, `src/strategies/`, `src/rewriters/`, `src/realize/` — Feature extraction, wildcard `decision-table` loop, modular circuit-rewriting primitives, and surface realizer.
 - `eval/` — [Chat cases and deterministic checks](eval/README.md), [intent checks](eval/intent/README.md) and [paired syntax diagnostics](eval/diagnostics/README.md).
 

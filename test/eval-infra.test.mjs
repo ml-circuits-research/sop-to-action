@@ -210,7 +210,8 @@ test('eval reader shares valid parses across discourse and single turns', async 
   const reader = memoizeEvalReader({
     async parse(text) {
       calls.push(text);
-      return { sop: text === '?' ? null : 'example', valid: text !== '?', ms: 10 };
+      if (text === '?') return { sop: null, valid: false, ms: 10 };
+      return { sop: 'example', valid: true, ms: 10, candidates: [{ sop: 'example', candidateIndex: 0 }] };
     },
     async parseDiscourse() {
       return { sentences: [await this.parse('Mars.')] };
@@ -218,8 +219,9 @@ test('eval reader shares valid parses across discourse and single turns', async 
   });
   const first = await reader.parse('Mars.');
   first.sop = 'changed';
+  first.candidates[0].sop = 'changed';
   const { sentences } = await reader.parseDiscourse('Mars. Thanks!');
-  assert.deepEqual(sentences, [{ sop: 'example', valid: true, ms: 0 }]);
+  assert.deepEqual(sentences, [{ sop: 'example', valid: true, ms: 0, candidates: [{ sop: 'example', candidateIndex: 0 }] }]);
   await reader.parse('?');
   await reader.parse('?');
   assert.deepEqual(calls, ['Mars.', '?', '?']);

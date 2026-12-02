@@ -1,5 +1,7 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { SchemaValidator } from '../core/schema-validator.mjs';
+import { attrFirst, parseSop } from '../core/sop.mjs';
 
 const TRF_PYTHON = '/home/salboaie/models/sop-nlu-trf/python-trf-one';
 const TRF_MODEL = '/home/salboaie/models/sop-nlu-trf/venv/lib/python3.12/site-packages/en_core_web_trf/en_core_web_trf-3.8.0';
@@ -68,6 +70,84 @@ export function splitSentencesClean(text, {
 
 export const NLU_STRATEGIES = Object.freeze(['spacy', 'rvss', 'brainvss', 'hmm-rules']);
 
+export function compileInputReplacements(sop) {
+  const schema = fileURLToPath(new URL('../../schemas/w.s2a.nlu-input.schema.sop', import.meta.url));
+  const validator = new SchemaValidator([schema]);
+  const wires = parseSop(sop);
+  const checked = validator.validate(wires, { strictUnknownTypes: true });
+  if (!checked.ok) throw new Error(`Invalid NLU input normalization rules: ${JSON.stringify(checked.violations)}`);
+  return wires.map((wire) => ({
+    id: wire.id,
+    pattern: new RegExp(attrFirst(wire, 'pattern'), attrFirst(wire, 'flags')),
+    replacement: attrFirst(wire, 'replacement'),
+  }));
+}
+
+let inputReplacements;
+
+export function normalizeReaderInput(text) {
+  inputReplacements ??= compileInputReplacements(readFileSync(
+    new URL('../../knowledge/rules/nlu/input-normalization.sop', import.meta.url), 'utf8',
+  ));
+  let normalizedText = String(text ?? '');
+  const normalizationRuleIds = [];
+  for (const { id, pattern, replacement } of inputReplacements) {
+    const next = normalizedText.replace(pattern, replacement);
+    if (next !== normalizedText) normalizationRuleIds.push(id);
+    normalizedText = next;
+  }
+  return { normalizedText, normalizationRuleIds };
+}
+
+/** Candidate indices refer to the reader's public array before adapter filtering. */
+export function syntaxProposalResult(proposal, { text, engine, ms, ...input }) {
+  const candidates = [];
+  const malformedCandidateIndices = [];
+  const offered = proposal?.candidates;
+  if (Array.isArray(offered)) {
+    for (let candidateIndex = 0; candidateIndex < offered.length; candidateIndex++) {
+      const candidate = offered[candidateIndex];
+      if (typeof candidate?.sop !== 'string' || !candidate.sop.trim() || candidate.check?.valid === false) {
+        malformedCandidateIndices.push(candidateIndex);
+        continue;
+      }
+      candidates.push({ ...candidate, candidateIndex });
+    }
+  }
+  const analysisDiagnostics = proposal?.analysisDiagnostics;
+  const reportedStatus = proposal?.status ?? analysisDiagnostics?.status;
+  let error = proposal?.error ?? analysisDiagnostics?.error ?? null;
+  let status;
+  if (reportedStatus === 'unavailable' || proposal?.available === false) status = 'unavailable';
+  else if (reportedStatus === 'error') status = 'error';
+  else if (candidates.length) status = 'ok';
+  else if (malformedCandidateIndices.length || proposal?.rejected?.length) {
+    status = 'error';
+    error ??= 'The reader returned invalid syntax candidates.';
+  } else if (reportedStatus === 'no-match' || reportedStatus === 'no-graph'
+      || error === 'The strategy returned no circuit.' || (Array.isArray(offered) && !error)) {
+    status = 'no-match';
+  } else {
+    status = 'error';
+    error ??= 'The reader returned a malformed syntax proposal.';
+  }
+  const sop = status === 'ok' ? candidates[0].sop : null;
+  return {
+    engine: proposal?.engine ?? engine,
+    text,
+    ...input,
+    sop,
+    valid: Boolean(sop),
+    error,
+    ms,
+    status,
+    candidates,
+    malformedCandidateIndices,
+    ...(proposal?.rejected === undefined ? {} : { rejected: proposal.rejected }),
+    ...(analysisDiagnostics === undefined ? {} : { analysisDiagnostics }),
+  };
+}
+
 /**
  * Adapter for the configured soplang-nlu reader strategy.
  * Also exposes `parseDiscourse` for multi-sentence reading comprehension and `validateSyntax` for round-trip checks.
@@ -105,20 +185,17 @@ export async function createNluReader({ strategy = 'spacy' } = {}) {
     name: actualName,
     async parse(text) {
       const t0 = performance.now();
-      // spaCy can detach the subject from the curly first-person contraction in a subclause.
-      // Preserve apostrophes in names such as O’Connell and keep the submitted text in the result.
-      const input = String(text ?? '').replace(/(?<![\p{L}\p{N}])(i)’(m)(?![\p{L}\p{N}])/giu, "$1'$2");
-      const res = await reader.propose(input);
-      const ms = performance.now() - t0;
-      const sop = res.candidates?.[0]?.sop || null;
-      return {
-        engine: res.engine || actualName,
-        text,
-        sop,
-        valid: Boolean(sop),
-        error: res.error || null,
-        ms,
-      };
+      const input = normalizeReaderInput(text);
+      let proposal;
+      try {
+        proposal = await reader.propose(input.normalizedText);
+      } catch (error) {
+        proposal = {
+          status: error?.status === 'unavailable' ? 'unavailable' : 'error',
+          error: error instanceof Error ? error.message : String(error),
+        };
+      }
+      return syntaxProposalResult(proposal, { text, ...input, engine: actualName, ms: performance.now() - t0 });
     },
     async parseDiscourse(text, firstParse = null) {
       const sents = splitSentencesClean(text);
