@@ -20,6 +20,8 @@ A singular property question can also select a named graph relation and render i
 
 For two simple assertions, the trace can show the subject, predicate and polarity comparisons behind a conditional contradiction finding. [Worked claim comparison](architecture.md#check-two-assertions-for-direct-opposition)
 
+The independent WildChat information panel measures the effect of required semantic evidence with controlled facts and with the installed SQLite pack. [Results and limits](evaluation.md#context-witnesses-on-independent-requests)
+
 Before planning, the semantic stage can bind “its” to a previously described topic. Within one turn it can also preserve several possible antecedents, each with its original word position and grammatical role. [Follow a reference through the circuit](architecture.md#resolve-a-reference-before-planning)
 
 Use the [wire reference](wire-reference.md) alongside the trace. It lists every production wire type, its fields, cardinality, reference targets and the interpreter that uses it. The final section identifies the proposed action vocabulary.

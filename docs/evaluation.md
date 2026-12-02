@@ -2,6 +2,25 @@
 
 Start with the smallest boundary for which you know the expected result. A completed scheduler wave tells you what executed. A test of the bound role, returned value or evidence tells you whether it satisfied the request.
 
+## Context witnesses on independent requests
+
+The nominal-information panel freezes 69 original English WildChat turns and their BrainVSS outputs. The sample covers five wording families and excludes two previously used random seeds. It is a diagnostic sample. The broader paired replay below measures how much the change affects ordinary traffic. Both runs are deterministic and use no LLM judge. [Panel, annotations and replay commands](https://github.com/ml-circuits-research/sop-to-action/tree/main/eval/fixtures/information-transfer)
+
+| Measurement | Before the semantic and nominal grounding changes | After |
+| --- | ---: | ---: |
+| Bounded requests with the intended target in the plan | 5/18 | 7/18 |
+| Bounded requests delivered with controlled source evidence | 4/18 | 6/18 |
+| Bounded requests delivered with the installed portable pack, under the same strict scorer | 0/18 | 0/18 |
+| Controlled ambiguity responses supported by two possible meanings | 0/2 | 1/2 |
+| Extended requests with the correct complete target in the plan | 0/23 | 0/23 |
+| Adjacent-task controls incorrectly routed to a lookup | 1/23 | 1/23 |
+
+For example, “What does egodystonic mean?” now binds the term from the subject constituent. Removing or crossing the evidence for the subject prevents the semantic license. Supplying an independently annotated definition allows the reply to be verified. The installed pack lacks that definition. The marker-based installed-pack score is conservative and can miss paraphrases. Its zero also includes one found result which did not meet the delivery criteria. The 23 extended cases lack full-delivery gold. Baseline runtime `de3fad5` and the candidate used identical recorded parses on all 69 cases.
+
+On the separate 13-case factual discourse panel, the stricter oracle verified five semantic bindings. Four continued to a verified factual answer. It requires the state, the candidate set evaluated for the same mention, the source focus and the selected candidate to agree. Deleting the state or substituting an unrelated candidate now removes semantic credit. On the local-antecedent wording panel, three of five positive cases and all five empty controls had the expected candidate set. These local candidates do not authorize an action.
+
+Across the fixed pool, WildBench sample and two WildChat seeds, the paired replay covered 437 conversations and 1,021 turns. The observable replies and outcomes were unchanged. Forty-three turns traversed every required stage. That structural count includes explicit misses. Among the other 978 turns, 967 first stopped at grounding and eleven at refinement. On a separate sample of 30 natural revision requests, none of the original prefixes produced a verified artifact for revision. More precise semantic contracts improve diagnostic confidence. Broad delivery remains open.
+
 ## Choose the measurement
 
 | Input you have | What to run | What it measures |
