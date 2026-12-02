@@ -6,6 +6,8 @@ title: Olivaw
 
 Olivaw turns a supported English question into a circuit of typed SOP Lang wires. Today you can follow one complete capability from question to answer: an indexed fact lookup with source evidence. Each intermediate circuit gives you a place to check the compiler before judging the dialogue.
 
+Use the [wire reference](wire-reference.md) alongside the trace. It lists every production wire type, its fields, cardinality, reference targets and the interpreter that uses it. The final section identifies the proposed action vocabulary.
+
 | Step | What to inspect | How to check it |
 | --- | --- | --- |
 | 1. Install the knowledge | Sources, licenses, schema validation, SQLite and in-memory fixtures | Look up a record and follow an identified graph edge. [Knowledge guide](knowledge.md) |
