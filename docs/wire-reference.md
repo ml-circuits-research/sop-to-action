@@ -1963,7 +1963,17 @@ The reader parses the header of an admitted editing envelope and retains the sou
 | `listener` | 0–1 | ref to `syntax.nominal` | Bare second-person subject proven by a supported modal frame. |
 | `verb` | 1 | string | Normalized opening verb. |
 
+### `ground.supplied_nominal`
+
+Classification of a complete shallow nominal under the installed source vocabulary and determiner shapes. Both editing and extraction use this evidence. The consuming rule binds it to the actual directive and verifies all remaining arguments and relations. [Shared rules](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/syntax-to-plan/supplied-nominal.sop)
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `nominal` | 1 | ref to `syntax.nominal` | Source nominal licensed by the shared SOP policy. |
+
 ### `ground.edit_passage_nominal`
+
+Editing adapter for the shared nominal evidence.
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
