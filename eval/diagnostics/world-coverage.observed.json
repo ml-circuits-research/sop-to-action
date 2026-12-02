@@ -1,0 +1,448 @@
+{
+  "seed": "1",
+  "perShard": 3,
+  "all": true,
+  "catalogKeys": 314,
+  "selectedKeys": 314,
+  "pins": [
+    {
+      "world": "knowledge/knowledge/culture/geography-landmarks.sop",
+      "shard": "geography-landmarks",
+      "revision": "f55bc038b06c3821cd97fb564347722149688da6d5906b8572dad31b6ce7fa64"
+    },
+    {
+      "world": "knowledge/knowledge/culture/arts-literature.sop",
+      "shard": "arts-literature",
+      "revision": "1f2b448a6b780a63750007360aca20b2e80acaaa1d9db06620680516116f7771"
+    },
+    {
+      "world": "knowledge/knowledge/culture/biographies.sop",
+      "shard": "biographies",
+      "revision": "8d4fae04fd5caf2af3eba0699afd82f83d7cf2d8e4a3a24a38324d2559ceead2"
+    },
+    {
+      "world": "knowledge/knowledge/culture/history.sop",
+      "shard": "history",
+      "revision": "0383090b43a71c48eb82e5c168c025c8cd0ba32a099048cf8bcc4c5df84bfc16"
+    },
+    {
+      "world": "knowledge/knowledge/culture/inventions.sop",
+      "shard": "inventions",
+      "revision": "650da41c17be32bdcdc2d22026f4feae8e4d6e28d143525e3f0fa23bd105a755"
+    },
+    {
+      "world": "knowledge/knowledge/culture/nature-everyday.sop",
+      "shard": "nature-everyday",
+      "revision": "0a757091cbda1aaa01d09841af6341d6fd8143ee4a8ecd526b2f03c95637d81a"
+    },
+    {
+      "world": "knowledge/knowledge/culture/philosophy-society.sop",
+      "shard": "philosophy-society",
+      "revision": "956c11c5189084f07d3acf0c1160b83a668b2409bb291b6c4cf80aa3a518c931"
+    },
+    {
+      "world": "knowledge/knowledge/culture/science.sop",
+      "shard": "science",
+      "revision": "1151e2d0ca77c7f3175f5ae106fa96c634fbdad388ddd059370f082695e2421e"
+    }
+  ],
+  "readers": {
+    "hmm-rules": {
+      "total": {
+        "selected": 314,
+        "scored": 314,
+        "unscored": 0,
+        "passed": 308,
+        "statuses": {
+          "answered": 308,
+          "unsupported": 5,
+          "missing_knowledge": 1
+        },
+        "failures": {
+          "delivery": 6,
+          "evidence": 6,
+          "orderShape": 5
+        }
+      },
+      "shard": {
+        "geography-landmarks": {
+          "selected": 36,
+          "scored": 36,
+          "unscored": 0,
+          "passed": 36,
+          "statuses": {
+            "answered": 36
+          },
+          "failures": {
+            "delivery": 0,
+            "evidence": 0,
+            "orderShape": 0
+          }
+        },
+        "arts-literature": {
+          "selected": 37,
+          "scored": 37,
+          "unscored": 0,
+          "passed": 36,
+          "statuses": {
+            "answered": 36,
+            "unsupported": 1
+          },
+          "failures": {
+            "delivery": 1,
+            "evidence": 1,
+            "orderShape": 1
+          }
+        },
+        "biographies": {
+          "selected": 48,
+          "scored": 48,
+          "unscored": 0,
+          "passed": 45,
+          "statuses": {
+            "answered": 45,
+            "unsupported": 2,
+            "missing_knowledge": 1
+          },
+          "failures": {
+            "delivery": 3,
+            "evidence": 3,
+            "orderShape": 2
+          }
+        },
+        "history": {
+          "selected": 39,
+          "scored": 39,
+          "unscored": 0,
+          "passed": 38,
+          "statuses": {
+            "answered": 38,
+            "unsupported": 1
+          },
+          "failures": {
+            "delivery": 1,
+            "evidence": 1,
+            "orderShape": 1
+          }
+        },
+        "inventions": {
+          "selected": 44,
+          "scored": 44,
+          "unscored": 0,
+          "passed": 44,
+          "statuses": {
+            "answered": 44
+          },
+          "failures": {
+            "delivery": 0,
+            "evidence": 0,
+            "orderShape": 0
+          }
+        },
+        "nature-everyday": {
+          "selected": 35,
+          "scored": 35,
+          "unscored": 0,
+          "passed": 35,
+          "statuses": {
+            "answered": 35
+          },
+          "failures": {
+            "delivery": 0,
+            "evidence": 0,
+            "orderShape": 0
+          }
+        },
+        "philosophy-society": {
+          "selected": 32,
+          "scored": 32,
+          "unscored": 0,
+          "passed": 31,
+          "statuses": {
+            "answered": 31,
+            "unsupported": 1
+          },
+          "failures": {
+            "delivery": 1,
+            "evidence": 1,
+            "orderShape": 1
+          }
+        },
+        "science": {
+          "selected": 43,
+          "scored": 43,
+          "unscored": 0,
+          "passed": 43,
+          "statuses": {
+            "answered": 43
+          },
+          "failures": {
+            "delivery": 0,
+            "evidence": 0,
+            "orderShape": 0
+          }
+        }
+      },
+      "examples": [
+        {
+          "id": "biographies/k.cul.alexander_the_great",
+          "prompt": "Who is Alexander the Great?",
+          "expectedStatus": "answered",
+          "status": "unsupported",
+          "delivery": false,
+          "evidence": false,
+          "orderShape": false
+        },
+        {
+          "id": "philosophy-society/k.cul.supply_and_demand",
+          "prompt": "What is Supply and demand?",
+          "expectedStatus": "answered",
+          "status": "unsupported",
+          "delivery": false,
+          "evidence": false,
+          "orderShape": false
+        },
+        {
+          "id": "arts-literature/k.cul.crime_and_punishment",
+          "prompt": "What is Crime and Punishment?",
+          "expectedStatus": "answered",
+          "status": "unsupported",
+          "delivery": false,
+          "evidence": false,
+          "orderShape": false
+        },
+        {
+          "id": "biographies/k.cul.martin_luther_king_jr",
+          "prompt": "Who is Martin Luther King Jr.?",
+          "expectedStatus": "answered",
+          "status": "missing_knowledge",
+          "delivery": false,
+          "evidence": false,
+          "orderShape": true,
+          "queriedKey": "Martin Luther King Jr"
+        },
+        {
+          "id": "biographies/k.cul.leonardo_da_vinci",
+          "prompt": "Who is Leonardo da Vinci?",
+          "expectedStatus": "answered",
+          "status": "unsupported",
+          "delivery": false,
+          "evidence": false,
+          "orderShape": false
+        },
+        {
+          "id": "history/k.cul.world_war_i",
+          "prompt": "What is World War I?",
+          "expectedStatus": "answered",
+          "status": "unsupported",
+          "delivery": false,
+          "evidence": false,
+          "orderShape": false
+        }
+      ]
+    },
+    "spacy": {
+      "total": {
+        "selected": 314,
+        "scored": 314,
+        "unscored": 0,
+        "passed": 307,
+        "statuses": {
+          "answered": 307,
+          "unsupported": 6,
+          "missing_knowledge": 1
+        },
+        "failures": {
+          "delivery": 7,
+          "evidence": 7,
+          "orderShape": 6
+        }
+      },
+      "shard": {
+        "geography-landmarks": {
+          "selected": 36,
+          "scored": 36,
+          "unscored": 0,
+          "passed": 36,
+          "statuses": {
+            "answered": 36
+          },
+          "failures": {
+            "delivery": 0,
+            "evidence": 0,
+            "orderShape": 0
+          }
+        },
+        "arts-literature": {
+          "selected": 37,
+          "scored": 37,
+          "unscored": 0,
+          "passed": 36,
+          "statuses": {
+            "answered": 36,
+            "unsupported": 1
+          },
+          "failures": {
+            "delivery": 1,
+            "evidence": 1,
+            "orderShape": 1
+          }
+        },
+        "biographies": {
+          "selected": 48,
+          "scored": 48,
+          "unscored": 0,
+          "passed": 46,
+          "statuses": {
+            "answered": 46,
+            "unsupported": 1,
+            "missing_knowledge": 1
+          },
+          "failures": {
+            "delivery": 2,
+            "evidence": 2,
+            "orderShape": 1
+          }
+        },
+        "history": {
+          "selected": 39,
+          "scored": 39,
+          "unscored": 0,
+          "passed": 36,
+          "statuses": {
+            "unsupported": 3,
+            "answered": 36
+          },
+          "failures": {
+            "delivery": 3,
+            "evidence": 3,
+            "orderShape": 3
+          }
+        },
+        "inventions": {
+          "selected": 44,
+          "scored": 44,
+          "unscored": 0,
+          "passed": 44,
+          "statuses": {
+            "answered": 44
+          },
+          "failures": {
+            "delivery": 0,
+            "evidence": 0,
+            "orderShape": 0
+          }
+        },
+        "nature-everyday": {
+          "selected": 35,
+          "scored": 35,
+          "unscored": 0,
+          "passed": 35,
+          "statuses": {
+            "answered": 35
+          },
+          "failures": {
+            "delivery": 0,
+            "evidence": 0,
+            "orderShape": 0
+          }
+        },
+        "philosophy-society": {
+          "selected": 32,
+          "scored": 32,
+          "unscored": 0,
+          "passed": 31,
+          "statuses": {
+            "answered": 31,
+            "unsupported": 1
+          },
+          "failures": {
+            "delivery": 1,
+            "evidence": 1,
+            "orderShape": 1
+          }
+        },
+        "science": {
+          "selected": 43,
+          "scored": 43,
+          "unscored": 0,
+          "passed": 43,
+          "statuses": {
+            "answered": 43
+          },
+          "failures": {
+            "delivery": 0,
+            "evidence": 0,
+            "orderShape": 0
+          }
+        }
+      },
+      "examples": [
+        {
+          "id": "history/k.cul.printing",
+          "prompt": "What is Printing?",
+          "expectedStatus": "answered",
+          "status": "unsupported",
+          "delivery": false,
+          "evidence": false,
+          "orderShape": false
+        },
+        {
+          "id": "biographies/k.cul.alexander_the_great",
+          "prompt": "Who is Alexander the Great?",
+          "expectedStatus": "answered",
+          "status": "unsupported",
+          "delivery": false,
+          "evidence": false,
+          "orderShape": false
+        },
+        {
+          "id": "philosophy-society/k.cul.supply_and_demand",
+          "prompt": "What is Supply and demand?",
+          "expectedStatus": "answered",
+          "status": "unsupported",
+          "delivery": false,
+          "evidence": false,
+          "orderShape": false
+        },
+        {
+          "id": "arts-literature/k.cul.crime_and_punishment",
+          "prompt": "What is Crime and Punishment?",
+          "expectedStatus": "answered",
+          "status": "unsupported",
+          "delivery": false,
+          "evidence": false,
+          "orderShape": false
+        },
+        {
+          "id": "biographies/k.cul.martin_luther_king_jr",
+          "prompt": "Who is Martin Luther King Jr.?",
+          "expectedStatus": "answered",
+          "status": "missing_knowledge",
+          "delivery": false,
+          "evidence": false,
+          "orderShape": true,
+          "queriedKey": "Martin Luther King Jr"
+        },
+        {
+          "id": "history/k.cul.world_war_i",
+          "prompt": "What is World War I?",
+          "expectedStatus": "answered",
+          "status": "unsupported",
+          "delivery": false,
+          "evidence": false,
+          "orderShape": false
+        },
+        {
+          "id": "history/k.cul.apollo_11",
+          "prompt": "What is Apollo 11?",
+          "expectedStatus": "answered",
+          "status": "unsupported",
+          "delivery": false,
+          "evidence": false,
+          "orderShape": false
+        }
+      ]
+    }
+  }
+}

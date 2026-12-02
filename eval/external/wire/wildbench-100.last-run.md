@@ -2,7 +2,7 @@
 
 Pool wildbench-100 · 100/100 conversations · 160 user turns · spacy · wire · spell off
 
-Sample seed `panel-v1` · chat seed 101 · 2026-12-02T12:38:50.086Z. Replay with `node eval/external/run.mjs --pool wildbench-100 --percent 100 --sample-seed panel-v1 --seed 101 --strategy wire --nlu spacy`.
+Sample seed `ff0419964f46b060` · chat seed 101 · 2026-12-02T13:17:10.829Z. Replay with `node eval/external/run.mjs --pool wildbench-100 --percent 100 --sample-seed ff0419964f46b060 --seed 101 --strategy wire --nlu spacy`.
 
 Measured at least one explicit requirement in **0/160 turns**. The other turns have no verifiable requirement in the local checker. The corpus has no general correctness score.
 
@@ -37,11 +37,11 @@ Task results delivered on 0/160 measured wire turns. Delivery requires an answer
 | Stage | Runs | Inputs ready | Outputs attributed | Patch replay equal | Transfers | Receipts | Observations | Stalled | Stage status |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | lexical_admission | 160 | 160/160 | 160/160 | 160/160 | 350 | 160 | 0 | 0 | quiescent 160 |
-| syntax_to_request | 160 | 160/160 | 9/9 | 160/160 | 23 | 160 | 0 | 0 | quiescent 160 |
+| syntax_to_request | 160 | 160/160 | 160/160 | 160/160 | 2101 | 160 | 0 | 0 | quiescent 160 |
 | request_to_plan | 160 | 160/160 | 160/160 | 160/160 | 0 | 160 | 0 | 0 | quiescent 160 |
 | plan_to_invocation | 160 | 160/160 | 160/160 | 160/160 | 0 | 160 | 0 | 0 | quiescent 160 |
 | invocation_to_result | 160 | n/a | n/a | 160/160 | n/a | n/a | 0 | 0 | quiescent 160 |
-| result_to_reply | 160 | 160/160 | 160/160 | 160/160 | 320 | 160 | 0 | 0 | quiescent 160 |
+| result_to_reply | 160 | 160/160 | 160/160 | 160/160 | 480 | 160 | 0 | 0 | quiescent 160 |
 | reply_to_session | 160 | 160/160 | 160/160 | 160/160 | 320 | 160 | 0 | 0 | quiescent 160 |
 
 The ratios show passing checks over measured checks. The value n/a indicates no applicable observations. Transfers count recorded non-control input→result links. These measures describe execution and provenance.

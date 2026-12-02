@@ -1,0 +1,366 @@
+[
+  {
+    "prompt": "What is Crime and Punishment?",
+    "expected": [
+      {
+        "original": "k.cul.crime_and_punishment",
+        "world": "knowledge/knowledge/culture/arts-literature.sop",
+        "revision": "1f2b448a6b780a63750007360aca20b2e80acaaa1d9db06620680516116f7771"
+      }
+    ],
+    "edit": "title",
+    "interpretation": "Coordination is a plausible reading. Grouping the words as one catalog title suffices for retrieval.",
+    "observations": [
+      {
+        "reader": "hmm-rules",
+        "observed": {
+          "engine": "hmm-rules",
+          "syntax": "@q1 syntax.nominal head=\"What\"\n@c1 syntax.clause form=interrogative verb=\"is\" subject=$k1 complement=$q1\n@n1 syntax.nominal head=\"Crime\"\n@k1 syntax.coordination conjunction=\"and\" conjunct=$n1 conjunct=$n2\n@n2 syntax.nominal head=\"Punishment\"",
+          "status": "unsupported",
+          "source": [],
+          "checks": {
+            "status": "unsupported",
+            "delivery": false,
+            "evidence": false,
+            "orderShape": false
+          }
+        },
+        "replay": {
+          "engine": "override",
+          "syntax": "@q1 syntax.nominal head=\"What\"\n@c1 syntax.clause form=interrogative verb=\"is\" subject=$k1 complement=$q1\n@k1 syntax.nominal head=\"Crime and Punishment\"",
+          "status": "answered",
+          "key": "Crime and Punishment",
+          "source": [
+            {
+              "original": "k.cul.crime_and_punishment",
+              "world": "knowledge/knowledge/culture/arts-literature.sop",
+              "revision": "1f2b448a6b780a63750007360aca20b2e80acaaa1d9db06620680516116f7771"
+            }
+          ],
+          "checks": {
+            "status": "answered",
+            "delivery": true,
+            "evidence": true,
+            "orderShape": true,
+            "queriedKey": "Crime and Punishment"
+          }
+        }
+      },
+      {
+        "reader": "spacy",
+        "observed": {
+          "engine": "spacy",
+          "syntax": "@n1 syntax.nominal head=\"What\"\n@c1 syntax.clause form=interrogative verb=\"is\" complement=$n1 subject=$k1\n@n2 syntax.nominal head=\"Crime\"\n@k1 syntax.coordination conjunction=\"and\" conjunct=$n2 conjunct=$n3\n@n3 syntax.nominal head=\"Punishment\"",
+          "status": "unsupported",
+          "source": [],
+          "checks": {
+            "status": "unsupported",
+            "delivery": false,
+            "evidence": false,
+            "orderShape": false
+          }
+        },
+        "replay": {
+          "engine": "override",
+          "syntax": "@n1 syntax.nominal head=\"What\"\n@c1 syntax.clause form=interrogative verb=\"is\" complement=$n1 subject=$k1\n@k1 syntax.nominal head=\"Crime and Punishment\"",
+          "status": "answered",
+          "key": "Crime and Punishment",
+          "source": [
+            {
+              "original": "k.cul.crime_and_punishment",
+              "world": "knowledge/knowledge/culture/arts-literature.sop",
+              "revision": "1f2b448a6b780a63750007360aca20b2e80acaaa1d9db06620680516116f7771"
+            }
+          ],
+          "checks": {
+            "status": "answered",
+            "delivery": true,
+            "evidence": true,
+            "orderShape": true,
+            "queriedKey": "Crime and Punishment"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "prompt": "What is Printing?",
+    "expected": [
+      {
+        "original": "k.cul.printing",
+        "world": "knowledge/knowledge/culture/history.sop",
+        "revision": "0383090b43a71c48eb82e5c168c025c8cd0ba32a099048cf8bcc4c5df84bfc16"
+      }
+    ],
+    "edit": "gerund",
+    "interpretation": "The readers assign different grammatical roles to the same word. The nominal reading suffices for retrieval in this probe.",
+    "observations": [
+      {
+        "reader": "hmm-rules",
+        "observed": {
+          "engine": "hmm-rules",
+          "syntax": "@q1 syntax.nominal head=\"What\"\n@c1 syntax.clause form=interrogative verb=\"is\" subject=$n1 complement=$q1\n@n1 syntax.nominal head=\"Printing\"",
+          "status": "answered",
+          "key": "Printing",
+          "source": [
+            {
+              "original": "k.cul.printing",
+              "world": "knowledge/knowledge/culture/history.sop",
+              "revision": "0383090b43a71c48eb82e5c168c025c8cd0ba32a099048cf8bcc4c5df84bfc16"
+            }
+          ],
+          "checks": {
+            "status": "answered",
+            "delivery": true,
+            "evidence": true,
+            "orderShape": true,
+            "queriedKey": "Printing"
+          }
+        },
+        "replay": {
+          "engine": "override",
+          "syntax": "@q1 syntax.nominal head=\"What\"\n@c1 syntax.clause form=interrogative verb=\"is\" subject=$n1 complement=$q1\n@n1 syntax.nominal head=\"Printing\"",
+          "status": "answered",
+          "key": "Printing",
+          "source": [
+            {
+              "original": "k.cul.printing",
+              "world": "knowledge/knowledge/culture/history.sop",
+              "revision": "0383090b43a71c48eb82e5c168c025c8cd0ba32a099048cf8bcc4c5df84bfc16"
+            }
+          ],
+          "checks": {
+            "status": "answered",
+            "delivery": true,
+            "evidence": true,
+            "orderShape": true,
+            "queriedKey": "Printing"
+          }
+        }
+      },
+      {
+        "reader": "spacy",
+        "observed": {
+          "engine": "spacy",
+          "syntax": "@n1 syntax.nominal head=\"What\"\n@c1 syntax.clause form=interrogative auxiliary=\"is\" verb=\"Printing\" subject=$n1",
+          "status": "unsupported",
+          "source": [],
+          "checks": {
+            "status": "unsupported",
+            "delivery": false,
+            "evidence": false,
+            "orderShape": false
+          }
+        },
+        "replay": {
+          "engine": "override",
+          "syntax": "@n1 syntax.nominal head=\"What\"\n@c1 syntax.clause form=interrogative verb=\"is\" subject=$n1 complement=$probe.target\n@probe.target syntax.nominal head=\"Printing\"",
+          "status": "answered",
+          "key": "Printing",
+          "source": [
+            {
+              "original": "k.cul.printing",
+              "world": "knowledge/knowledge/culture/history.sop",
+              "revision": "0383090b43a71c48eb82e5c168c025c8cd0ba32a099048cf8bcc4c5df84bfc16"
+            }
+          ],
+          "checks": {
+            "status": "answered",
+            "delivery": true,
+            "evidence": true,
+            "orderShape": true,
+            "queriedKey": "Printing"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "prompt": "Who is Martin Luther King Jr.?",
+    "expected": [
+      {
+        "original": "k.cul.martin_luther_king_jr",
+        "world": "knowledge/knowledge/culture/biographies.sop",
+        "revision": "8d4fae04fd5caf2af3eba0699afd82f83d7cf2d8e4a3a24a38324d2559ceead2"
+      }
+    ],
+    "edit": "suffix",
+    "interpretation": "Both syntax outputs omit the abbreviation period. Restoring it is sufficient for exact lookup. A change to lookup normalization could also address this mismatch.",
+    "observations": [
+      {
+        "reader": "hmm-rules",
+        "observed": {
+          "engine": "hmm-rules",
+          "syntax": "@n1 syntax.nominal head=\"Who\"\n@c1 syntax.clause form=interrogative verb=\"is\" subject=$n1 complement=$n2\n@n2 syntax.nominal head=\"Martin Luther King Jr\"",
+          "status": "missing_knowledge",
+          "key": "Martin Luther King Jr",
+          "source": [],
+          "checks": {
+            "status": "missing_knowledge",
+            "delivery": false,
+            "evidence": false,
+            "orderShape": true,
+            "queriedKey": "Martin Luther King Jr"
+          }
+        },
+        "replay": {
+          "engine": "override",
+          "syntax": "@n1 syntax.nominal head=\"Who\"\n@c1 syntax.clause form=interrogative verb=\"is\" subject=$n1 complement=$n2\n@n2 syntax.nominal head=\"Martin Luther King Jr.\"",
+          "status": "answered",
+          "key": "Martin Luther King Jr.",
+          "source": [
+            {
+              "original": "k.cul.martin_luther_king_jr",
+              "world": "knowledge/knowledge/culture/biographies.sop",
+              "revision": "8d4fae04fd5caf2af3eba0699afd82f83d7cf2d8e4a3a24a38324d2559ceead2"
+            }
+          ],
+          "checks": {
+            "status": "answered",
+            "delivery": true,
+            "evidence": true,
+            "orderShape": true,
+            "queriedKey": "Martin Luther King Jr."
+          }
+        }
+      },
+      {
+        "reader": "spacy",
+        "observed": {
+          "engine": "spacy",
+          "syntax": "@n1 syntax.nominal head=\"Who\"\n@c1 syntax.clause form=interrogative verb=\"is\" complement=$n1 subject=$n2\n@n2 syntax.nominal dependent=\"Martin\" dependent=\"Luther\" dependent=\"King\" head=\"Jr\"",
+          "status": "missing_knowledge",
+          "key": "Martin Luther King Jr",
+          "source": [],
+          "checks": {
+            "status": "missing_knowledge",
+            "delivery": false,
+            "evidence": false,
+            "orderShape": true,
+            "queriedKey": "Martin Luther King Jr"
+          }
+        },
+        "replay": {
+          "engine": "override",
+          "syntax": "@n1 syntax.nominal head=\"Who\"\n@c1 syntax.clause form=interrogative verb=\"is\" complement=$n1 subject=$n2\n@n2 syntax.nominal dependent=\"Martin\" dependent=\"Luther\" dependent=\"King\" head=\"Jr.\"",
+          "status": "answered",
+          "key": "Martin Luther King Jr.",
+          "source": [
+            {
+              "original": "k.cul.martin_luther_king_jr",
+              "world": "knowledge/knowledge/culture/biographies.sop",
+              "revision": "8d4fae04fd5caf2af3eba0699afd82f83d7cf2d8e4a3a24a38324d2559ceead2"
+            }
+          ],
+          "checks": {
+            "status": "answered",
+            "delivery": true,
+            "evidence": true,
+            "orderShape": true,
+            "queriedKey": "Martin Luther King Jr."
+          }
+        }
+      }
+    ]
+  },
+  {
+    "prompt": "What is General relativity?",
+    "expected": [
+      {
+        "original": "k.cul.general_relativity",
+        "world": "knowledge/knowledge/culture/science.sop",
+        "revision": "1151e2d0ca77c7f3175f5ae106fa96c634fbdad388ddd059370f082695e2421e"
+      }
+    ],
+    "edit": "control",
+    "interpretation": "Both readers succeed with their original, different syntax representations. An explicit complete nominal preserves the answer and provenance.",
+    "observations": [
+      {
+        "reader": "hmm-rules",
+        "observed": {
+          "engine": "hmm-rules",
+          "syntax": "@q1 syntax.nominal head=\"What\"\n@c1 syntax.clause form=interrogative verb=\"is\" modifier=\"relativity\" subject=$n1 complement=$q1\n@n1 syntax.nominal head=\"General\"",
+          "status": "answered",
+          "key": "General relativity",
+          "source": [
+            {
+              "original": "k.cul.general_relativity",
+              "world": "knowledge/knowledge/culture/science.sop",
+              "revision": "1151e2d0ca77c7f3175f5ae106fa96c634fbdad388ddd059370f082695e2421e"
+            }
+          ],
+          "checks": {
+            "status": "answered",
+            "delivery": true,
+            "evidence": true,
+            "orderShape": true,
+            "queriedKey": "General relativity"
+          }
+        },
+        "replay": {
+          "engine": "override",
+          "syntax": "@q1 syntax.nominal head=\"What\"\n@c1 syntax.clause form=interrogative verb=\"is\" subject=$n1 complement=$q1\n@n1 syntax.nominal head=\"General relativity\"",
+          "status": "answered",
+          "key": "General relativity",
+          "source": [
+            {
+              "original": "k.cul.general_relativity",
+              "world": "knowledge/knowledge/culture/science.sop",
+              "revision": "1151e2d0ca77c7f3175f5ae106fa96c634fbdad388ddd059370f082695e2421e"
+            }
+          ],
+          "checks": {
+            "status": "answered",
+            "delivery": true,
+            "evidence": true,
+            "orderShape": true,
+            "queriedKey": "General relativity"
+          }
+        }
+      },
+      {
+        "reader": "spacy",
+        "observed": {
+          "engine": "spacy",
+          "syntax": "@n1 syntax.nominal head=\"What\"\n@c1 syntax.clause form=interrogative verb=\"is\" complement=$n1 subject=$n2\n@n2 syntax.nominal dependent=\"General\" head=\"relativity\"",
+          "status": "answered",
+          "key": "General relativity",
+          "source": [
+            {
+              "original": "k.cul.general_relativity",
+              "world": "knowledge/knowledge/culture/science.sop",
+              "revision": "1151e2d0ca77c7f3175f5ae106fa96c634fbdad388ddd059370f082695e2421e"
+            }
+          ],
+          "checks": {
+            "status": "answered",
+            "delivery": true,
+            "evidence": true,
+            "orderShape": true,
+            "queriedKey": "General relativity"
+          }
+        },
+        "replay": {
+          "engine": "override",
+          "syntax": "@n1 syntax.nominal head=\"What\"\n@c1 syntax.clause form=interrogative verb=\"is\" complement=$n1 subject=$n2\n@n2 syntax.nominal head=\"General relativity\"",
+          "status": "answered",
+          "key": "General relativity",
+          "source": [
+            {
+              "original": "k.cul.general_relativity",
+              "world": "knowledge/knowledge/culture/science.sop",
+              "revision": "1151e2d0ca77c7f3175f5ae106fa96c634fbdad388ddd059370f082695e2421e"
+            }
+          ],
+          "checks": {
+            "status": "answered",
+            "delivery": true,
+            "evidence": true,
+            "orderShape": true,
+            "queriedKey": "General relativity"
+          }
+        }
+      }
+    ]
+  }
+]
