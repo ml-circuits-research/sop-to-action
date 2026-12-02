@@ -10,7 +10,7 @@ Olivaw is an English-language symbolic assistant named after R. Daneel Olivaw. I
 
 ## Preference coverage
 
-The wire engine demonstrates a supplied factual-answer format preference and explicit artifact carryover. The broader preference behavior described below belongs to the legacy comparison engine. [Remaining migration gates](docs/design/circuit-execution.md)
+The wire engine can learn the preferred format for factual answers from English, use a one-turn override, and carry a delivered artifact into a later edit. For example, try `I prefer detailed answers.` followed by `What is Guernica?`. The broader preference behavior described below belongs to the legacy comparison engine. [Remaining migration gates](docs/design/circuit-execution.md)
 
 ### Legacy preference resolution
 

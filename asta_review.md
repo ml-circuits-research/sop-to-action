@@ -6,7 +6,9 @@ Keep an item here while its failure is reproducible or its acceptance test is mi
 
 The historical chat runtime can select policies in JavaScript and resolve artifact inputs from mutable session state. Track closure by execution path, causal replay and migration coverage in the [circuit execution decision](docs/design/circuit-execution.md). A known transcript passing its response checks closes only that behavioral regression.
 
-The default engine now exposes its causal trace. On the published external WildChat sample it delivered one task result across 347 turns. Expand coverage by adding general schema translations and reusable capabilities, then verify transfer on a fresh seed. Report separately the outcome when a program executed successfully but left the requested edit unchanged. [Wire sample](eval/external/wire/wildchat-1m.last-run.md) · [First iteration](docs/design/circuit-execution-iteration-1.md)
+Broad request coverage remains low. The first published wire engine delivered one task result in 347 real WildChat turns. A later build retrieved 307 of 314 named catalog keys with a correct source on spaCy while still delivering one task result on the same 347 turns. Track both populations. Close a capability gap when a newly supported user goal produces a verified artifact on independently sourced conversations and transfers to a fresh seed. An unchanged edit needs its own quality check. [Benchmark design and current evidence](docs/design/circuit-execution-generality.md) · [Latest external sample](eval/external/wire/wildchat-1m.last-run.md)
+
+Ambiguity remains in the translation of titles with conjunctions, words with several grammatical roles, and abbreviation punctuation. Paired nominal interventions change only the syntax presented to the public engine, holding raw text and the source world fixed. Score a stable resolution for each class alongside a genuine coordination, verb or distinct label that should not resolve to the same fact. [Reader interventions](eval/diagnostics/README.md)
 
 ## Legacy chat and reasoning
 
