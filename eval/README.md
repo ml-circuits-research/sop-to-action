@@ -11,8 +11,8 @@ measure:
 - **knowledge use** — are answers grounded in the sop-knowledge-worlds catalog
   (honest, no invention)?
 
-Scoring is **automatic and needs no LLM**: strict checks on the final single-word
-answers (the answer token must lead the reply and the reply must stay short).
+Scoring is **automatic and needs no LLM**. Cases can check short answers,
+required or forbidden phrases, and reply length on any turn.
 **LLM supervision is optional**: a judge scores naturalness and correctness 1-10
 per case and per strategy from generated judge tasks.
 
@@ -40,9 +40,9 @@ with the `/eval` command.
 ## Case files
 
 A case is a folder `eval/cases/<case-id>/` containing `chat.md` and `expected.md`
-(`response.md` is generated). Conversations should have ~20 user turns and **end
-with questions answerable with a single word** — yes/no, a number, or a fixed
-word/phrase — so the final answers can be checked exactly.
+(`response.md` is generated). Use enough turns to exercise the behavior under
+test. The eight-turn `classroom-moon-cards` case checks follow-up questions across
+topic switches, a factual correction, and a request for a bare number.
 
 ### `chat.md`
 
@@ -74,6 +74,15 @@ Markdown with an `## Auto checks` section and a `## Judge hints` section:
 ```
 
 - `- turn <N> expects: <answer>` — the checked answer for turn `N`.
+- `- turn <N> exact: <answer>` — compare the whole reply, allowing case,
+  whitespace, surrounding quotes and final punctuation to vary. Use an
+  alternative if a spelled-out number is also acceptable.
+- `- turn <N> contains: <phrase>` — require the phrase anywhere in the reply
+  as consecutive whole words.
+- `- turn <N> excludes: <phrase>` — require a nonempty reply with none of the
+  listed phrases. Phrase checks compare words and cannot infer meaning or negation.
+- `- turn <N> max sentences: <count>` — require a nonempty reply within the
+  sentence limit. Each line counts as one check, including several on the same turn.
 - ` accept: <alt1>|<alt2>` — optional accepted alternatives on the same line.
 - `## Judge hints` — free text passed verbatim to the LLM judge.
 
@@ -97,8 +106,8 @@ Auto: 1/2
 
 - The heading is always `## <strategy> (nlu: <nlu>)`, so runs with several NLU
   engines stay unambiguous.
-- Each line is the reply's **first sentence only** — the part the check looked at,
-  not the whole reply — followed by its verdict tag: `[PASS]`, `[FAIL]`, or
+- Legacy `expects` checks show the first sentence. New check types display the
+  criterion and whole reply. Both show a verdict tag: `[PASS]`, `[FAIL]`, or
   `[FAIL: near-miss]` (the answer token was in the first sentence but the reply ran
   longer than 2 sentences).
 - Turns that are not auto-checked are **not** listed.
@@ -106,7 +115,7 @@ Auto: 1/2
 - Full transcripts are **not** written here. They live in the judge task files
   (`eval/judge/tasks/*.md`), which are the only artifacts that carry them.
 
-## Auto-check semantics (no LLM)
+## Legacy `expects` semantics
 
 `normalize(text)` = lowercase, trim, strip surrounding quotes and trailing
 punctuation (`.!?;:,`) and whitespace; internal whitespace collapses to single
@@ -123,7 +132,8 @@ A checked turn **PASSES** when the reply, taken exactly as returned by
    compared token-by-token with the target's tokens, case-insensitively, with
    digits compared numerically. "Standalone" means word-boundary delimited, so
    expected `no` does not match `Nope` or `Not really`, and expected `2` does not
-   match `2024` or `2.5`. A multi-word target such as `mars has 2 moons` matches
+   match `2024`. Use `exact` for whole numbers since legacy tokenization splits
+   decimals at the decimal point. A multi-word target such as `mars has 2 moons` matches
    only when that whole word run appears consecutively.
 
 The two rules are independent and both are required — that is the "answer with a
@@ -145,7 +155,7 @@ last-sentence matching any more).
 
 ```
 npm run eval:chat
-node eval/run-eval.mjs [--cases all|id1,id2] [--strategies all|csv] [--nlu csv] [--seed N]
+node eval/run-eval.mjs [--cases all|id1,id2] [--strategies all|csv] [--nlu csv] [--seed N] [--no-write]
 ```
 
 - `--cases all|id1,id2` — which cases to replay (default `all`, discovered under
@@ -155,13 +165,21 @@ node eval/run-eval.mjs [--cases all|id1,id2] [--strategies all|csv] [--nlu csv] 
 - `--nlu csv` — NLU strategy/strategies (default `spacy`); multiple values run the
   full matrix, one shared NLU reader per value.
 - `--seed N` — seed for the synthesizer sessions (default `101`).
+- `--no-write` — print scores and failed answers without updating artifacts.
 
-For each NLU strategy the runner creates **one shared reader** and passes it to
-every synthesizer. For each (case, strategy) it creates a **fresh synthesizer and
+To replay a short conversation with the offline parser:
+
+```sh
+npm run eval:chat -- --cases classroom-moon-cards --strategies decision-table,guided-synthesis --nlu hmm-rules --no-write
+```
+
+For each NLU strategy the runner creates **one shared reader**, reusing successful
+parses of identical text for the duration of the run. For each (case, strategy)
+it creates a **fresh synthesizer and
 session** and replays the case's turns **sequentially** — the same session for the
 whole conversation, which is how context/preference keeping is measured. After the
-run it writes, in order: `response.md` per case, `last-run.json`, `last-run.md`,
-and the judge tasks (clearing stale tasks in `eval/judge/tasks/` first).
+run it writes `response.md` per case, `last-run.json`, `last-run.md`, and the
+judge tasks unless `--no-write` is set.
 
 The runner prints progress lines and a final summary table. Pure functions
 (`parseChatMd`, `parseExpectedMd`, `normalizeAnswer`, `tokenizeAnswer`,

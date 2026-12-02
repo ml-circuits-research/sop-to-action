@@ -18,9 +18,8 @@
  *   eval/last-run.md                            — human-readable report table
  *   eval/judge/tasks/<case>.<strategy>.md       — LLM judge tasks (full transcripts live here)
  *
- * Auto checks are exact (no LLM) and strict on content + brevity: the reply to a
- * checked turn passes only when it has at most 2 sentences AND the expected answer
- * (or an accepted alternative) appears as a standalone token in its first sentence.
+ * Auto checks run without an LLM. Legacy checks match short replies and new
+ * cases can explicitly check the whole answer, required phrases, or brevity.
  *
  * The LLM judge is optional: it scores naturalness/correctness 1-10 per case per
  * strategy into eval/judge/scores.json, merged later by eval/apply-judge-scores.mjs.
@@ -47,15 +46,16 @@ import { createMetricScorer } from './metrics/index.mjs';
 export const EVAL_DIR = fileURLToPath(new URL('.', import.meta.url));
 const REPO_ROOT = join(EVAL_DIR, '..');
 
-const USAGE = `Usage: node eval/run-eval.mjs [--cases all|id1,id2] [--strategies all|csv] [--nlu spacy|hmm-rules|rvss[,...]] [--seed N]
+const USAGE = `Usage: node eval/run-eval.mjs [--cases all|id1,id2] [--strategies all|csv] [--nlu spacy|hmm-rules|rvss[,...]] [--seed N] [--no-write]
 
   --cases      all or a comma-separated list of case ids (default: all, discovered under eval/cases/)
   --strategies all or a comma-separated list (default: all — ${AVAILABLE_STRATEGIES.join(', ')})
   --nlu        comma-separated NLU strategies; each value runs the full matrix (default: spacy)
   --seed       seed for the synthesizer sessions (default: 101)
+  --no-write   print results without updating response, report, or judge task files
 
-Replays every case turn-by-turn through fresh sessions of each strategy, checks the
-final single-word answers exactly (no LLM), and writes response.md per case,
+Replays every case turn-by-turn through fresh sessions of each strategy, checks
+answers without an LLM, and writes response.md per case,
 eval/last-run.json, eval/last-run.md, and eval/judge/tasks/*.md judge tasks.`;
 
 // =============================================================================
@@ -109,16 +109,26 @@ export function parseExpectedMd(text) {
       continue;
     }
     if (section === 'auto checks' && line.startsWith('- ')) {
-      const m = /^turn\s+(\d+)\s+expects:\s*(.*)$/.exec(line.slice(2).trim());
-      if (!m) continue;
-      let expected = m[2];
+      const m = /^turn\s+(\d+)\s+(expects|exact|contains|excludes|max sentences):\s*(.*)$/.exec(line.slice(2).trim());
+      if (!m) {
+        if (/^- turn\s/.test(line)) throw new Error(`Invalid auto check: ${line}`);
+        continue;
+      }
+      const [, turn, mode] = m;
+      let expected = m[3];
       const accept = [];
       const accIdx = expected.toLowerCase().indexOf(' accept:');
       if (accIdx >= 0) {
         accept.push(...expected.slice(accIdx + ' accept:'.length).split('|').map((s) => s.trim()).filter(Boolean));
         expected = expected.slice(0, accIdx);
       }
-      out.checks.push({ turn: Number(m[1]), expected: expected.trim(), accept });
+      expected = expected.trim();
+      if (!expected || (mode === 'max sentences' && (!/^[1-9]\d*$/.test(expected) || accept.length))) {
+        throw new Error(`Invalid auto check value: ${line}`);
+      }
+      const check = { turn: Number(turn), expected, accept };
+      if (mode !== 'expects') check.mode = mode;
+      out.checks.push(check);
     } else if (section === 'judge hints') {
       hintLines.push(rawLine.replace(/\s+$/, ''));
     }
@@ -230,8 +240,8 @@ export function tokenizeAnswer(text) {
  * True when `target` occurs as a STANDALONE token run inside `tokens`: the target's
  * word tokens appear consecutively in the reply's word tokens, so the match is
  * delimited by word boundaries on both sides. Single-token targets ("no", "2")
- * therefore match only whole words — "no" does not match inside "not"/"nope", and
- * "2" does not match inside "2024" or "2.5" — while a multi-word target such as
+ * therefore match only whole tokens — "no" does not match inside "not"/"nope", and
+ * "2" does not match inside "2024" — while a multi-word target such as
  * "mars has 2 moons" must appear as that whole phrase. Tokens compare with
  * answersEqual, so digits compare numerically ("2" == "2" after normalization).
  */
@@ -253,8 +263,8 @@ function containsTokenRun(tokens, targetTokens) {
 const MAX_FINAL_ANSWER_SENTENCES = 2;
 
 /**
- * Strict auto-check for a final-answer turn (no LLM). A reply PASSES a check iff
- * BOTH conditions hold:
+ * Apply one deterministic check. For the legacy `expects` check, a reply
+ * passes when both conditions hold:
  *
  *  (a) BREVITY — the reply has AT MOST 2 sentences (counted with
  *      splitSentencesClean), and
@@ -280,12 +290,29 @@ const MAX_FINAL_ANSWER_SENTENCES = 2;
  * { ok: false, matched: null, near: true }.
  */
 export function checkFinalAnswer(reply, check = {}) {
-  const sentences = splitSentencesClean(String(reply ?? ''));
-  const firstSentenceTokens = tokenizeAnswer(sentences[0] ?? '');
-  const tooLong = sentences.length > MAX_FINAL_ANSWER_SENTENCES;
+  const actual = String(reply ?? '');
   const targets = [check.expected, ...(Array.isArray(check.accept) ? check.accept : [])]
     .map((t) => (t == null ? '' : String(t)))
     .filter((t) => t.trim() !== '');
+  if (check.mode === 'exact') {
+    const normalized = normalizeAnswer(normalizeAnswer(actual));
+    const matched = targets.find((target) => normalized && normalized === normalizeAnswer(normalizeAnswer(target)));
+    return { ok: matched !== undefined, matched: matched ?? null };
+  }
+  if (check.mode === 'contains' || check.mode === 'excludes') {
+    const words = (text) => text.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
+    const tokens = words(actual);
+    const matched = targets.find((target) => containsTokenRun(tokens, words(target)));
+    const ok = check.mode === 'contains' ? matched !== undefined : tokens.length > 0 && matched === undefined;
+    return { ok, matched: matched ?? null };
+  }
+  const sentences = splitSentencesClean(actual);
+  if (check.mode === 'max sentences') {
+    const ok = sentences.length > 0 && sentences.length <= Number(check.expected);
+    return { ok, matched: ok ? check.expected : null };
+  }
+  const firstSentenceTokens = tokenizeAnswer(sentences[0] ?? '');
+  const tooLong = sentences.length > MAX_FINAL_ANSWER_SENTENCES;
   for (const target of targets) {
     const targetTokens = tokenizeAnswer(normalizeAnswer(target));
     if (!targetTokens.length) continue;
@@ -437,7 +464,7 @@ export function buildLastRunMd(run) {
   lines.push('');
   lines.push('## Legend');
   lines.push('');
-  lines.push('- `auto x/y` — exact single-word answer checks passed out of total (automatic, no LLM).');
+  lines.push('- `auto x/y` — deterministic answer checks passed out of total.');
   lines.push('- `nat* N (f.. c.. weird w/t)` — no-LLM naturalness proxy 0-10 for the case: `f` = mean sentence fluency (LM perplexity + hygiene), `c` = mean coherence (VSA relatedness to the turn context), `weird w/t` = replies flagged WEIRD out of assistant turns.');
   lines.push('- `nat` — naturalness 1-10 (LLM judge): conversational flow, non-repetition, natural phrasing, respect for stated style preferences.');
   lines.push('- `corr` — correctness 1-10 (LLM judge): factual grounding, honest abstention instead of invention, respect for context, final-answer discipline.');
@@ -451,21 +478,21 @@ export function strategyHeading(strategy, nluName) {
 }
 
 /**
- * One response.md line for an auto-checked turn: the reply's FIRST sentence (the
- * answer the check looked at, not the whole reply) plus its verdict tag —
+ * One response.md line for an auto-checked turn, showing the checked text and verdict —
  * [PASS], [FAIL], or [FAIL: near-miss] when the answer token was in the first
  * sentence but the reply was too long (> 2 sentences).
  */
-export function formatFinalAnswerLine({ turn, firstSentence, ok, near }) {
+export function formatFinalAnswerLine({ turn, firstSentence, mode, expected, ok, near }) {
   const tag = ok ? '[PASS]' : near ? '[FAIL: near-miss]' : '[FAIL]';
-  return `- turn ${turn}: ${sanitizeMdLine(firstSentence)} ${tag}`;
+  const criterion = mode ? ` (${mode}: ${expected})` : '';
+  return `- turn ${turn}${criterion}: ${sanitizeMdLine(firstSentence)} ${tag}`;
 }
 
 /**
  * response.md per case — THE ANSWERS, judgeable without any LLM:
  * a "Run: <ISO> | seed <N>" header, then one section per (nlu, strategy):
- * "## <strategy> (nlu: <nlu>)", "Final answers:" ("- turn N: <first sentence>
- * [PASS|FAIL|FAIL: near-miss]" for auto-checked turns only), and "Auto: p/t".
+ * "## <strategy> (nlu: <nlu>)", "Final answers:" for auto-checked turns,
+ * and "Auto: p/t".
  * Full transcripts are NOT written here; they live in the judge tasks.
  */
 export function buildResponseMd({ runAt, seed, sections }) {
@@ -514,7 +541,7 @@ export function buildJudgeTask({ caseId, focus, strategy, nlu, seed, runAt, chec
     lines.push('');
     for (const c of checks) {
       const acc = c.accept?.length ? ` (accept: ${c.accept.join(' | ')})` : '';
-      lines.push(`- turn ${c.turn} expects: "${c.expected}"${acc} — ${c.ok ? 'PASS' : 'FAIL'}`);
+      lines.push(`- turn ${c.turn} ${c.mode ?? 'expects'}: "${c.expected}"${acc} — ${c.ok ? 'PASS' : 'FAIL'}`);
     }
   }
   lines.push('');
@@ -563,6 +590,7 @@ export function parseCliArgs(argv) {
     if (a === '--cases') opts.cases = argv[++i] ?? 'all';
     else if (a === '--strategies' || a === '--strategy') opts.strategies = argv[++i] ?? 'all';
     else if (a === '--nlu') opts.nlu = argv[++i] ?? 'spacy';
+    else if (a === '--no-write') opts.writeArtifacts = false;
     else if (a === '--seed') {
       const v = Number(argv[++i]);
       if (!Number.isFinite(v)) throw new Error('--seed expects a number');
@@ -570,7 +598,7 @@ export function parseCliArgs(argv) {
     } else if (a === '--help' || a === '-h') {
       opts.help = true;
     } else {
-      throw new Error(`unknown argument "${a}" — supported: --cases all|id1,id2, --strategies all|csv, --nlu csv, --seed N, --help`);
+      throw new Error(`unknown argument "${a}" — see --help`);
     }
   }
   return opts;
@@ -579,6 +607,23 @@ export function parseCliArgs(argv) {
 // =============================================================================
 // Runner
 // =============================================================================
+
+export function memoizeEvalReader(reader) {
+  const cache = new Map();
+  return {
+    ...reader,
+    cacheHits: 0,
+    async parse(text) {
+      if (cache.has(text)) {
+        this.cacheHits += 1;
+        return { ...cache.get(text), ms: 0 };
+      }
+      const result = await reader.parse(text);
+      if (result.valid) cache.set(text, { ...result });
+      return result;
+    },
+  };
+}
 
 /**
  * Run the evaluation matrix. Pure orchestration around src/index.mjs:
@@ -593,6 +638,7 @@ export async function runEval({
   nlus = 'spacy',
   seed = 101,
   evalDir = EVAL_DIR,
+  writeArtifacts = true,
   log = console.log,
 } = {}) {
   const allCaseIds = discoverCases(evalDir);
@@ -627,6 +673,11 @@ export async function runEval({
     if (!chat.turns.length) {
       throw new Error(`Case "${id}" has no turns — chat.md needs a "## Turns" section with "N: text" lines`);
     }
+    const turnNumbers = new Set(chat.turns.map((turn) => turn.n));
+    if (turnNumbers.size !== chat.turns.length) throw new Error(`Case "${id}" has duplicate turn numbers`);
+    for (const check of expected.checks) {
+      if (!turnNumbers.has(check.turn)) throw new Error(`Case "${id}" checks missing turn ${check.turn}`);
+    }
     return { id, dir, chat, expected };
   });
 
@@ -641,7 +692,7 @@ export async function runEval({
 
   try {
     for (const nluReq of nluList) {
-      const reader = await createNluReader({ strategy: nluReq });
+      const reader = memoizeEvalReader(await createNluReader({ strategy: nluReq }));
       const nluName = reader.name;
       if (run.results[nluName]) {
         log(`[eval] nlu "${nluName}" already run — skipping duplicate request "${nluReq}"`);
@@ -683,6 +734,7 @@ export async function runEval({
                 const actual = replyByTurn.has(ch.turn) ? replyByTurn.get(ch.turn) : '';
                 const verdict = checkFinalAnswer(actual, ch);
                 const record = { turn: ch.turn, expected: ch.expected, actual, ok: verdict.ok };
+                if (ch.mode) record.mode = ch.mode;
                 if (verdict.near) record.near = true;
                 return record;
               });
@@ -697,6 +749,11 @@ export async function runEval({
               };
               transcripts[nluName][cs.id][strategy] = transcript;
               log(`[eval] nlu=${nluName} case=${cs.id} strategy=${strategy}: ${cs.chat.turns.length} turns in ${Date.now() - t0}ms — auto ${passed}/${checks.length} — ${formatMetricsAverage(metrics)}`);
+              if (!writeArtifacts) {
+                for (const check of checks.filter((c) => !c.ok)) {
+                  log(formatFinalAnswerLine({ ...check, firstSentence: check.actual }));
+                }
+              }
             } finally {
               await synth.close();
             }
@@ -705,9 +762,15 @@ export async function runEval({
       } finally {
         await reader.close();
       }
+      log(`[eval] nlu=${nluName} reused ${reader.cacheHits} parses`);
     }
   } finally {
     metricScorer.close();
+  }
+
+  if (!writeArtifacts) {
+    printRunSummary(run, log);
+    return run;
   }
 
   // ---- write outputs ----
@@ -723,7 +786,9 @@ export async function runEval({
           heading: strategyHeading(strategy, nluName),
           finalAnswers: res.auto.checks.map((c) => ({
             turn: c.turn,
-            firstSentence: splitSentencesClean(c.actual)[0] ?? '',
+            firstSentence: c.mode ? c.actual : splitSentencesClean(c.actual)[0] ?? '',
+            mode: c.mode,
+            expected: c.expected,
             ok: c.ok,
             near: Boolean(c.near),
           })),
@@ -767,6 +832,7 @@ export async function runEval({
             turn: ch.turn,
             expected: ch.expected,
             accept: ch.accept,
+            mode: ch.mode,
             ok: Boolean(res.auto.checks[i]?.ok),
           })),
           judgeHints: cs.expected.judgeHints,
@@ -814,7 +880,10 @@ async function main() {
     return;
   }
   try {
-    await runEval({ caseIds: opts.cases, strategies: opts.strategies, nlus: opts.nlu, seed: opts.seed });
+    await runEval({
+      caseIds: opts.cases, strategies: opts.strategies, nlus: opts.nlu, seed: opts.seed,
+      writeArtifacts: opts.writeArtifacts,
+    });
   } catch (err) {
     console.error(`[eval] ${err.stack || err.message}`);
     process.exitCode = 1;

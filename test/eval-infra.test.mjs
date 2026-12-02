@@ -9,8 +9,10 @@ import {
   buildResponseMd,
   checkFinalAnswer,
   formatFinalAnswerLine,
+  memoizeEvalReader,
   normalizeAnswer,
   parseChatMd,
+  parseCliArgs,
   parseExpectedMd,
   strategyHeading,
 } from '../eval/run-eval.mjs';
@@ -128,6 +130,49 @@ test('checkFinalAnswer FAILS a too-long reply and flags the near-miss when the t
 
   // The same content in 2 sentences still passes: length is the only complaint.
   assert.equal(checkFinalAnswer('Mars has 2 moons. Fun detail: it is a rocky planet.', { expected: '2' }).ok, true);
+});
+
+test('structured checks score a whole reply and compose on the same turn', () => {
+  const expected = parseExpectedMd(readFileSync(p('eval/cases/classroom-moon-cards/expected.md'), 'utf8'));
+  const [exact] = expected.checks;
+  assert.deepEqual(exact, { turn: 3, expected: '2', accept: [], mode: 'exact' });
+  assert.equal(checkFinalAnswer('“2”.', exact).ok, true);
+  for (const reply of ['Mars has 2 moons.', '2. The end.', '2.5', '2e0', '']) {
+    assert.equal(checkFinalAnswer(reply, exact).ok, false, reply);
+  }
+
+  const correction = expected.checks.filter((check) => check.turn === 6);
+  function evaluate(reply) {
+    return correction.map((check) => checkFinalAnswer(reply, check).ok);
+  }
+  assert.deepEqual(evaluate('Mars has two moons.'), [true, true, true]);
+  assert.deepEqual(evaluate('Right. Mars has 2 moons.'), [true, true, false]);
+  assert.deepEqual(evaluate('Mars has zero moons — Mars has 2 moons.'), [true, false, true]);
+  assert.deepEqual(evaluate(''), [false, false, false]);
+  assert.throws(() => parseExpectedMd('## Auto checks\n- turn 6 max sentences: many'), /Invalid auto check value/);
+  assert.throws(() => parseExpectedMd('## Auto checks\n- turn 6 max sentence: 1'), /Invalid auto check/);
+});
+
+test('eval reader shares valid parses across discourse and single turns', async () => {
+  const calls = [];
+  const reader = memoizeEvalReader({
+    async parse(text) {
+      calls.push(text);
+      return { sop: text === '?' ? null : 'example', valid: text !== '?', ms: 10 };
+    },
+    async parseDiscourse() {
+      return { sentences: [await this.parse('Mars.')] };
+    },
+  });
+  const first = await reader.parse('Mars.');
+  first.sop = 'changed';
+  const { sentences } = await reader.parseDiscourse('Mars. Thanks!');
+  assert.deepEqual(sentences, [{ sop: 'example', valid: true, ms: 0 }]);
+  await reader.parse('?');
+  await reader.parse('?');
+  assert.deepEqual(calls, ['Mars.', '?', '?']);
+  assert.equal(reader.cacheHits, 1);
+  assert.equal(parseCliArgs(['--no-write']).writeArtifacts, false);
 });
 
 test('formatFinalAnswerLine shows the first sentence plus the verdict tag', () => {
