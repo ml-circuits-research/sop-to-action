@@ -6,6 +6,8 @@ title: Olivaw
 
 Olivaw turns a supported English question into a circuit of typed SOP Lang wires. A factual question can retrieve one sourced value. A bare comparison can retrieve two descriptions independently and join the results in the requested order. An explicit categorical comparison can compare two sourced graph values by country or birthplace. Each intermediate circuit gives you a place to check the compiler before judging the dialogue.
 
+The design experiments test entity continuity across turns and preservation of obligations during lowering. [Working theories and experiments](working-theories.md)
+
 The semantic stage records which words belong together, which references can be resolved, and what survives into the next turn. One replay follows “its” from a precise source span to Uruguay and a separate capital lookup. Another follows the same object into an email and then a revision. [Semantic evidence, constraints, and context](semantic-stage.md) · [Rule compression and experiments](learning-rules.md#prioritized-compression-experiments)
 
 The same pipeline can also compile a bounded arithmetic expression into ordered operations, calculate differences or a conditional continuation for an explicit sample sequence, transform a supplied text span, and extract a sentence-bounded summary from a passage included in the request. The evaluation page shows how these methods performed on real benchmark turns. [Measured benchmark iteration](evaluation.md#computational-tasks-on-the-conversation-benchmark) · [Supplied-passage example](architecture.md#extract-a-summary-from-a-supplied-passage)
