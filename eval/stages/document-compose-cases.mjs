@@ -2,7 +2,9 @@ const quote = JSON.stringify;
 const format = 'letter';
 const body = 'Opening sentence.\r\nUse {object} verbatim.';
 const draft = 'Dear Mira,\n\n' + body;
-const request = 'Dear Mira,\n\nI am writing to request the agenda.';
+const heading = 'Dear Mira,\n\n';
+const requestSentence = 'I am writing to request the agenda.';
+const request = heading + requestSentence;
 const directive = 'Draft a letter to Mira';
 const marker = 'with this body';
 const start = directive.length + marker.length + 3;
@@ -40,7 +42,9 @@ const actContext = [
 const actStep = '@step plan.document_act_step ready=$ready object="the agenda" audience="Mira"'
   + ' audience_role=$audience layout=$document.request.letter.addressed';
 const actTemplate = '@document.request.correspondence.dear cnl.template scope=document_act_layout status=composed'
-  + ' pattern="Dear {audience},\\n\\nI am writing to request {object}."';
+  + ' pattern="{heading}{act_body}" field.act_body=object budget.act_body=sentence'
+  + ' unit.act_body="I am writing to request {object}."'
+  + ' field.heading=audience budget.heading=structural unit.heading="Dear {audience},\\n\\n"';
 const actLayout = '@document.request.letter.addressed cnl.document_act_layout act=request format=letter addressed=true address=salutation'
   + ' template=$document.request.correspondence.dear';
 
@@ -64,7 +68,19 @@ for (const scenario of [
   const { name, context, step, template, layout, templateId, reply } = scenario;
   const proof = [...context, template, layout, step];
   const tool = '@call tool.template_render source=$step template=$' + templateId + ' input=$step input=$' + templateId;
-  const result = '@result tool.template_result invocation=$call value=' + quote(reply);
+  const composed = name === 'composed';
+  const count = composed ? ' required_count=2' : '';
+  const result = '@result tool.template_result invocation=$call value=' + quote(reply) + count;
+  const unitFacts = composed ? [
+    '@call.unit.1 tool.template_unit result=$result field=audience budget=structural start=0 end=' + heading.length + ' text=' + quote(heading),
+    '@call.unit.2 tool.template_unit result=$result field=object budget=sentence start=' + heading.length + ' end=' + reply.length + ' text=' + quote(requestSentence),
+  ] : [];
+  const carried = composed ? [
+    '@address_unit session.required_unit artifact=$artifact role=audience predicate=address argument="Mira" budget=structural start=0 end='
+      + heading.length + ' text=' + quote(heading) + ' origin_id="call.unit.1" origin_turn=1',
+    '@act_unit session.required_unit artifact=$artifact role=communicative_intent predicate=request argument="the agenda" budget=sentence start='
+      + heading.length + ' end=' + reply.length + ' text=' + quote(requestSentence) + ' origin_id="call.unit.2" origin_turn=1',
+  ] : [];
   const replyTemplateId = 'document.reply.' + name;
   const replyTemplate = '@' + replyTemplateId + ' cnl.template scope=document status=document_' + name + ' pattern="{value}"';
   const render = '@render cnl.render input=$result input=$' + replyTemplateId;
@@ -72,11 +88,11 @@ for (const scenario of [
 
   example('plan_to_tool', name + '-template-inputs', proof, tool);
   example('plan_to_tool', name + '-requires-step', proof.slice(0, -1));
-  example('tool_execution', name + '-interpolation', [...proof, tool], result);
+  example('tool_execution', name + '-interpolation', [...proof, tool], result, ...unitFacts);
   example('result_to_reply', name + '-specific-result', [...proof, tool, result], render);
   example('realization', name + '-with-tool-provenance', [...proof, tool, result, replyTemplate, render], realized);
-  example('session_export', name + '-artifact', [...proof, tool, result, replyTemplate, realized, '@turn.context turn.context number=1'],
-    '@artifact session.artifact kind=letter text=' + quote(reply) + ' turn=1 reply_id="reply" evidence_id="result"');
+  example('session_export', name + '-artifact', [...proof, tool, result, ...unitFacts, replyTemplate, realized, '@turn.context turn.context number=1'],
+    '@artifact session.artifact kind=letter text=' + quote(reply) + ' turn=1 reply_id="reply" evidence_id="result"' + count, ...carried);
 }
 example('result_to_reply', 'goal-without-execution', [...head, '@turn turn.input text=' + quote(directive + '.')],
   '@render cnl.render input=$goal input=$document.reply.unavailable');

@@ -6,12 +6,12 @@ Generated from the production wire program and the deterministic intermediate fi
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `syntax_to_semantics` | `graph_rewrite` | 46/46 | 2 | 25 | 1 | 26 | 0 |
 | `syntax_to_plan` | `graph_rewrite` | 559/559 | 54 | 198 | 2 | 184 | 16 |
-| `plan_refinement` | `graph_rewrite` | 184/184 | 32 | 41 | 1 | 38 | 4 |
-| `plan_to_tool` | `graph_rewrite` | 56/56 | 16 | 15 | 0 | 15 | 0 |
-| `tool_execution` | `native` | 146/146 | 25 | 0 | 13 | 13 | 0 |
+| `plan_refinement` | `graph_rewrite` | 185/185 | 33 | 42 | 1 | 40 | 3 |
+| `plan_to_tool` | `graph_rewrite` | 57/57 | 17 | 15 | 0 | 15 | 0 |
+| `tool_execution` | `native` | 147/147 | 26 | 0 | 13 | 13 | 0 |
 | `result_to_reply` | `graph_rewrite` | 162/162 | 30 | 50 | 1 | 49 | 2 |
 | `realization` | `graph_rewrite` | 105/105 | 22 | 1 | 3 | 4 | 0 |
-| `session_export` | `graph_rewrite` | 5/5 | 3 | 8 | 0 | 4 | 4 |
+| `session_export` | `graph_rewrite` | 5/5 | 3 | 11 | 0 | 5 | 6 |
 
 ## Reading the matrix
 
@@ -359,7 +359,7 @@ Chooses methods and retains ordered bindings or selectors. The fixture families 
 
 | Signature | Declared semantic wire types |
 | --- | --- |
-| Input `goal` | `cnl.document_act_layout`, `cnl.document_layout`, `cnl.template`, `ground.context_needed`, `ground.path_probe`, `ground.path_result`, `ground.path_role`, `plan.actor_binding`, `plan.arithmetic_goal`, `plan.artifact_goal`, `plan.claim_assertion`, `plan.claim_method`, `plan.claim_pair`, `plan.description_subject`, `plan.document_act`, `plan.document_act_ready`, `plan.document_goal`, `plan.document_hole`, `plan.document_ready`, `plan.document_register`, `plan.document_role`, `plan.edit_goal`, `plan.edit_method`, `plan.extract_goal`, `plan.extract_method`, `plan.goal`, `plan.label_alternative`, `plan.method`, `plan.method_preference`, `plan.output_bound`, `plan.sequence_goal`, `plan.text_goal`, `state.action`, `state.problem`, `state.search_policy`, `syntax.nominal`, `tool.edit_policy`, `tool.edit_rule`, `turn.passage` |
+| Input `goal` | `cnl.document_act_layout`, `cnl.document_layout`, `cnl.template`, `ground.context_needed`, `ground.path_probe`, `ground.path_result`, `ground.path_role`, `plan.actor_binding`, `plan.arithmetic_goal`, `plan.artifact_goal`, `plan.claim_assertion`, `plan.claim_method`, `plan.claim_pair`, `plan.description_subject`, `plan.document_act`, `plan.document_act_ready`, `plan.document_goal`, `plan.document_hole`, `plan.document_ready`, `plan.document_register`, `plan.document_role`, `plan.edit_goal`, `plan.edit_method`, `plan.extract_goal`, `plan.extract_method`, `plan.goal`, `plan.label_alternative`, `plan.method`, `plan.method_preference`, `plan.output_bound`, `plan.sequence_goal`, `plan.text_goal`, `session.artifact`, `session.required_unit`, `state.action`, `state.problem`, `state.search_policy`, `syntax.nominal`, `tool.edit_policy`, `tool.edit_rule`, `turn.passage` |
 | Internal | `plan.document_address`, `plan.document_evidence`, `plan.document_layout_register`, `plan.method_candidate`, `plan.method_dominance`, `plan.method_survivor`, `plan.selection`, `plan.state_search` |
 | Output `plan` | `plan.actor_binding`, `plan.arithmetic_step`, `plan.claim_step`, `plan.document_act_step`, `plan.document_step`, `plan.edit_step`, `plan.extract_step`, `plan.label_choice`, `plan.pair`, `plan.sequence`, `plan.state_plan`, `plan.state_step`, `plan.step`, `plan.text_step` |
 | Consumable | — |
@@ -373,8 +373,8 @@ Default worlds `preferences/defaults/plan-refinement.sop`, `preferences/defaults
 | `refine.graph_property` | `stages/plan-refinement/rules.sop` | 0 | `plan.goal`, `plan.method` | — | `plan.method_candidate` | `count`, `emit`, `equal`, `join`, `matches`, `ref` | 2 | 3 | 3 | 0 |
 | `refine.graph_lookup` | `stages/plan-refinement/rules.sop` | 0 | `plan.goal`, `plan.method` | — | `plan.method_candidate` | `emit`, `equal`, `join`, `matches`, `ref` | 2 | 2 | 0 | 2 |
 | `refine.dominates` | `stages/plan-refinement/rules.sop` | 1 | `plan.method_candidate`, `plan.method_preference` | — | `plan.method_dominance` | `different`, `emit`, `equal`, `join`, `ref` | 47 | 73 | 2 | 71 |
-| `refine.survives` | `stages/plan-refinement/rules.sop` | 2 | `plan.method_candidate` | `plan.method_dominance` | `plan.method_survivor` | `emit`, `equal`, `ref`, `unless` | 142 | 194 | 194 | 0 |
-| `refine.select` | `stages/plan-refinement/rules.sop` | 3 | `plan.method_candidate`, `plan.method_survivor` | `plan.goal`, `plan.method_candidate`, `plan.method_survivor` | `plan.selection` | `different`, `emit`, `equal`, `join`, `ref`, `unless` | 90 | 90 | 90 | 0 |
+| `refine.survives` | `stages/plan-refinement/rules.sop` | 2 | `plan.method_candidate` | `plan.method_dominance` | `plan.method_survivor` | `emit`, `equal`, `ref`, `unless` | 143 | 195 | 195 | 0 |
+| `refine.select` | `stages/plan-refinement/rules.sop` | 3 | `plan.method_candidate`, `plan.method_survivor` | `plan.goal`, `plan.method_candidate`, `plan.method_survivor` | `plan.selection` | `different`, `emit`, `equal`, `join`, `ref`, `unless` | 91 | 91 | 91 | 0 |
 | `refine.step` | `stages/plan-refinement/rules.sop` | 4 | `plan.goal`, `plan.method`, `plan.selection` | — | `plan.step` | `count`, `emit`, `equal`, `join`, `ref`, `string` | 54 | 54 | 18 | 36 |
 | `refine.pair` | `stages/plan-refinement/rules.sop` | 4 | `plan.goal`, `plan.method`, `plan.selection` | — | `plan.pair`, `plan.step` | `emit`, `equal`, `join`, `ref`, `string` | 24 | 24 | 8 | 16 |
 | `refine.graph_pair` | `stages/plan-refinement/rules.sop` | 4 | `plan.goal`, `plan.method`, `plan.selection` | — | `plan.pair`, `plan.step` | `emit`, `equal`, `join`, `ref`, `string` | 2 | 2 | 0 | 2 |
@@ -387,10 +387,11 @@ Default worlds `preferences/defaults/plan-refinement.sop`, `preferences/defaults
 | `refine.description_article` | `stages/plan-refinement/label-alternative.sop` | 5 | `plan.goal`, `plan.label_alternative`, `plan.step` | `plan.label_alternative` | `plan.label_choice`, `plan.step` | `different`, `emit`, `equal`, `join`, `ref`, `string`, `unless` | 1 | 1 | 1 | 0 |
 | `refine.description_kind` | `stages/plan-refinement/label-alternative.sop` | 5 | `plan.goal`, `plan.label_alternative`, `plan.method`, `plan.step` | `plan.label_alternative` | `plan.label_choice`, `plan.step` | `count`, `different`, `emit`, `equal`, `join`, `matches`, `ref`, `string`, `unless` | 1 | 1 | 0 | 1 |
 | `extract.scoped_method` | `stages/plan-refinement/extract.sop` | 0 | `plan.extract_goal`, `plan.extract_method` | `plan.extract_goal`, `plan.goal` | `plan.method_candidate` | `different`, `emit`, `equal`, `join`, `ref`, `unless` | 1 | 1 | 1 | 0 |
-| `extract.default_method` | `stages/plan-refinement/extract.sop` | 0 | `plan.extract_goal`, `plan.extract_method` | `plan.extract_goal`, `plan.goal` | `plan.method_candidate` | `count`, `different`, `emit`, `equal`, `join`, `ref`, `unless` | 4 | 5 | 1 | 4 |
-| `extract.explicit_budget` | `stages/plan-refinement/extract.sop` | 4 | `plan.extract_goal`, `plan.selection` | — | `plan.extract_step` | `emit`, `equal`, `join`, `ref` | 1 | 1 | 1 | 0 |
+| `extract.default_method` | `stages/plan-refinement/extract.sop` | 0 | `plan.extract_goal`, `plan.extract_method` | `plan.extract_goal`, `plan.goal` | `plan.method_candidate` | `count`, `different`, `emit`, `equal`, `join`, `ref`, `unless` | 5 | 6 | 1 | 5 |
+| `extract.explicit_budget` | `stages/plan-refinement/extract.sop` | 4 | `plan.extract_goal`, `plan.selection` | — | `plan.extract_step` | `emit`, `equal`, `join`, `ref` | 2 | 2 | 2 | 0 |
 | `extract.default_budget` | `stages/plan-refinement/extract.sop` | 4 | `plan.extract_goal`, `plan.extract_method`, `plan.selection` | — | `plan.extract_step` | `count`, `emit`, `equal`, `join`, `ref` | 2 | 2 | 1 | 1 |
-| `extract.reduction_constraint` | `stages/plan-refinement/extract.sop` | 5 | `plan.extract_goal`, `plan.extract_step` | — | `plan.extract_step` | `count`, `equal`, `join`, `update` | 0 | 0 | 0 | 0 |
+| `extract.reduction_constraint` | `stages/plan-refinement/extract.sop` | 5 | `plan.extract_goal`, `plan.extract_step` | — | `plan.extract_step` | `count`, `equal`, `join`, `update` | 1 | 1 | 1 | 0 |
+| `extract.required_units` | `stages/plan-refinement/extract.sop` | 6 | `plan.extract_step`, `session.artifact`, `session.required_unit` | — | `plan.extract_step` | `collect`, `count`, `equal`, `join`, `refs`, `update` | 1 | 1 | 1 | 0 |
 | `state.prepare` | `stages/plan-refinement/state-space.sop` | 0 | `plan.actor_binding`, `plan.artifact_goal`, `state.action`, `state.problem`, `state.search_policy` | `plan.actor_binding`, `plan.artifact_goal`, `state.problem`, `state.search_policy` | `plan.state_search` | `collect`, `different`, `emit`, `equal`, `join`, `ref`, `refs`, `unless` | 11 | 11 | 3 | 8 |
 | `role.bind_indefinite` | `stages/plan-refinement/role-evidence.sop` | 0 | `ground.path_probe`, `ground.path_result`, `ground.path_role`, `plan.artifact_goal`, `syntax.nominal` | `ground.path_probe`, `ground.path_role`, `plan.actor_binding` | `plan.actor_binding` | `count`, `different`, `emit`, `equal`, `fold`, `inside`, `join`, `ref`, `unless`, `words` | 1 | 1 | 1 | 0 |
 | `role.bind_named` | `stages/plan-refinement/role-evidence.sop` | 0 | `ground.path_probe`, `ground.path_result`, `ground.path_role`, `plan.artifact_goal`, `syntax.nominal` | `ground.context_needed`, `ground.path_probe`, `ground.path_role`, `plan.actor_binding` | `plan.actor_binding` | `count`, `different`, `emit`, `equal`, `fold`, `inside`, `join`, `matches`, `ref`, `string`, `unless`, `words` | 1 | 1 | 1 | 0 |
@@ -426,6 +427,7 @@ Default worlds `preferences/defaults/plan-refinement.sop`, `preferences/defaults
 | `duplicate-meaning-distinct-goals` | 8/8 | 8 | 0 | 0 | 0 | `refine.lookup`, `refine.survives` |
 | `empty-goal-set` | 1/1 | 1 | 0 | 0 | 0 | — |
 | `extract-method-selection` | 4/4 | 1 | 0 | 0 | 0 | `refine.dominates`, `refine.survives`, `refine.select`, `extract.scoped_method`, `extract.default_method`, `extract.explicit_budget`, `extract.default_budget` |
+| `extract-required-content` | 1/1 | 0 | 0 | 0 | 0 | `refine.survives`, `refine.select`, `extract.default_method`, `extract.explicit_budget`, `extract.reduction_constraint`, `extract.required_units` |
 | `indefinite-kind-probe` | 2/2 | 0 | 0 | 0 | 0 | `refine.scoped_lookup`, `refine.lookup`, `refine.dominates`, `refine.survives`, `refine.select`, `refine.step`, `refine.description_kind` |
 | `lexical-path` | 4/4 | 2 | 0 | 0 | 0 | `state.prepare`, `role.bind_indefinite`, `role.bind_named`, `state.search` |
 | `matching-scope-breaks-fallback-tie` | 8/8 | 0 | 0 | 0 | 0 | `refine.scoped_lookup`, `refine.lookup`, `refine.dominates`, `refine.survives`, `refine.select`, `refine.step` |
@@ -473,7 +475,7 @@ Default worlds `preferences/defaults/plan-to-tool.sop`. Default wire types —.
 | `lower.arithmetic_root` | `stages/plan-to-tool/arithmetic.sop` | 1 | `plan.arithmetic_mapping`, `plan.arithmetic_node`, `plan.arithmetic_step` | — | `tool.arithmetic` | `emit`, `equal`, `join`, `ref` | 1 | 1 | 1 | 0 |
 | `sequence.invoke` | `stages/plan-to-tool/sequence.sop` | 0 | `plan.sequence`, `turn.input` | — | `tool.sequence` | `emit`, `equal`, `join`, `ref` | 1 | 1 | 1 | 0 |
 | `text.call` | `stages/plan-to-tool/text-transform.sop` | 0 | `plan.text_step` | — | `tool.text_transform` | `emit`, `equal`, `ref` | 1 | 1 | 1 | 0 |
-| `extract.lower` | `stages/plan-to-tool/extract.sop` | 0 | `plan.extract_step` | — | `tool.segment_extract` | `emit`, `equal`, `ref` | 1 | 1 | 1 | 0 |
+| `extract.lower` | `stages/plan-to-tool/extract.sop` | 0 | `plan.extract_step` | — | `tool.segment_extract` | `all`, `emit`, `equal`, `ref`, `refs` | 2 | 2 | 2 | 0 |
 | `state.lower` | `stages/plan-to-tool/state-space.sop` | 0 | `plan.state_plan`, `state.action`, `state.problem` | — | `tool.state_execute` | `all`, `collect`, `emit`, `equal`, `join`, `ref`, `refs` | 1 | 1 | 1 | 0 |
 | `edit.lower` | `stages/plan-to-tool/edit.sop` | 0 | `plan.edit_step` | — | `tool.edit_scan` | `all`, `emit`, `equal`, `ref`, `refs` | 1 | 1 | 1 | 0 |
 | `claims.compare_ports` | `stages/plan-to-tool/claims.sop` | 0 | `plan.claim_method`, `plan.claim_pair`, `plan.claim_step` | — | `tool.field_compare` | `different`, `emit`, `equal`, `join`, `ref` | 1 | 1 | 1 | 0 |
@@ -488,6 +490,7 @@ Default worlds `preferences/defaults/plan-to-tool.sop`. Default wire types —.
 | `criterion-pair` | 1/1 | 0 | 0 | 0 | 0 | `lower.graph_lookup` |
 | `document-compose` | 4/4 | 2 | 0 | 0 | 0 | `document.call`, `document.call_act` |
 | `empty-step-set` | 1/1 | 1 | 0 | 0 | 0 | — |
+| `extract-required-content` | 1/1 | 0 | 0 | 0 | 0 | `extract.lower` |
 | `extract-source-routing` | 1/1 | 0 | 0 | 0 | 0 | `extract.lower` |
 | `lookup-step` | 8/8 | 0 | 0 | 0 | 0 | `lower.lookup` |
 | `mixed-step-operations` | 8/8 | 0 | 0 | 0 | 0 | `lower.lookup` |
@@ -507,7 +510,7 @@ Exercises local operations with controlled records, edges, literals, or strings.
 | --- | --- |
 | Input `invocation` | `plan.claim_assertion`, `tool.arithmetic`, `tool.arithmetic_value`, `tool.edit_scan`, `tool.field_compare`, `tool.graph_lookup`, `tool.lookup`, `tool.segment_extract`, `tool.sequence`, `tool.state_execute`, `tool.template_render`, `tool.text_transform`, `turn.input` |
 | Internal | `tool.edit_apply`, `tool.join_extract`, `tool.select_extract` |
-| Output `result` | `kb.edge`, `kb.record`, `tool.arithmetic_value`, `tool.edit_result`, `tool.edit_span`, `tool.extract_result`, `tool.extract_score`, `tool.extract_selection`, `tool.field_comparison`, `tool.result`, `tool.sequence_result`, `tool.source_sentence`, `tool.state_result`, `tool.template_result`, `tool.text_result` |
+| Output `result` | `kb.edge`, `kb.record`, `tool.arithmetic_value`, `tool.edit_result`, `tool.edit_span`, `tool.extract_required_unit`, `tool.extract_result`, `tool.extract_score`, `tool.extract_selection`, `tool.field_comparison`, `tool.result`, `tool.sequence_result`, `tool.source_sentence`, `tool.state_result`, `tool.template_result`, `tool.template_unit`, `tool.text_result` |
 | Consumable | — |
 
 Default worlds `preferences/defaults/tool-execution.sop`. Default wire types —.
@@ -519,14 +522,14 @@ Default worlds `preferences/defaults/tool-execution.sop`. Default wire types —
 | `arithmetic.execute` | `stages/tool-execution/tools.sop` | `arithmetic` | `tool.arithmetic` | `tool.arithmetic_value` | 2 | 6 | 6 | 0 |
 | `sequence.execute` | `stages/tool-execution/sequence.sop` | `sequence_math` | `tool.sequence` | `tool.sequence_result` | 4 | 4 | 4 | 0 |
 | `text.transform` | `stages/tool-execution/text-transform.sop` | `text_transform` | `tool.text_transform` | `tool.text_result` | 1 | 1 | 1 | 0 |
-| `extract.segment` | `stages/tool-execution/extract.sop` | `segment_extract` | `tool.segment_extract` | `tool.select_extract`, `tool.source_sentence` | 8 | 8 | 8 | 0 |
-| `extract.select` | `stages/tool-execution/extract.sop` | `select_extract` | `tool.select_extract` | `tool.extract_score`, `tool.extract_selection`, `tool.join_extract` | 8 | 8 | 8 | 0 |
-| `extract.join` | `stages/tool-execution/extract.sop` | `join_extract` | `tool.join_extract` | `tool.extract_result` | 8 | 8 | 8 | 0 |
+| `extract.segment` | `stages/tool-execution/extract.sop` | `segment_extract` | `tool.segment_extract` | `tool.select_extract`, `tool.source_sentence` | 9 | 9 | 9 | 0 |
+| `extract.select` | `stages/tool-execution/extract.sop` | `select_extract` | `tool.select_extract` | `tool.extract_score`, `tool.extract_selection`, `tool.join_extract` | 9 | 9 | 9 | 0 |
+| `extract.join` | `stages/tool-execution/extract.sop` | `join_extract` | `tool.join_extract` | `tool.extract_required_unit`, `tool.extract_result` | 9 | 9 | 9 | 0 |
 | `state.verify` | `stages/tool-execution/state-space.sop` | `execute_state_plan` | `tool.state_execute` | `tool.state_result` | 3 | 3 | 3 | 0 |
 | `edit.scan` | `stages/tool-execution/edit.sop` | `edit_scan` | `tool.edit_scan` | `tool.edit_apply`, `tool.edit_span` | 16 | 16 | 16 | 0 |
 | `edit.apply` | `stages/tool-execution/edit.sop` | `edit_apply` | `tool.edit_apply` | `tool.edit_result` | 20 | 20 | 20 | 0 |
 | `field.compare` | `stages/tool-execution/field-compare.sop` | `field_compare` | `tool.field_compare` | `tool.field_comparison` | 11 | 11 | 11 | 0 |
-| `template.render` | `stages/tool-execution/template-render.sop` | `render_template_value` | `tool.template_render` | `tool.template_result` | 2 | 2 | 2 | 0 |
+| `template.render` | `stages/tool-execution/template-render.sop` | `render_template_value` | `tool.template_render` | `tool.template_result`, `tool.template_unit` | 2 | 2 | 2 | 0 |
 
 | Fixture family | Passing cases | Empty output | Absent fields | Negative status | Interrupted | Observed declarations |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -537,6 +540,7 @@ Default worlds `preferences/defaults/tool-execution.sop`. Default wire types —
 | `document-compose` | 2/2 | 0 | 0 | 0 | 0 | `template.render` |
 | `duplicate-value-distinct-sources` | 8/8 | 0 | 0 | 0 | 0 | `storage.query` |
 | `empty-lookup-set` | 1/1 | 1 | 0 | 0 | 0 | — |
+| `extract-required-content` | 1/1 | 0 | 0 | 0 | 0 | `extract.segment`, `extract.select`, `extract.join` |
 | `extract-salience` | 3/3 | 0 | 0 | 0 | 0 | `extract.segment`, `extract.select`, `extract.join` |
 | `extract-source-losslessness` | 5/5 | 0 | 4 | 3 | 0 | `extract.segment`, `extract.select`, `extract.join` |
 | `field-comparison` | 11/11 | 0 | 0 | 7 | 0 | `field.compare` |
@@ -713,9 +717,9 @@ Exports the public text and producing evidence of eligible artifacts for the nex
 
 | Signature | Declared semantic wire types |
 | --- | --- |
-| Input `reply` | `chat.reply`, `cnl.excerpt_result`, `cnl.template`, `kb.record`, `plan.actor_binding`, `plan.artifact_goal`, `plan.document_act_ready`, `plan.document_act_step`, `plan.document_ready`, `plan.document_step`, `plan.edit_step`, `plan.output_bound`, `plan.step`, `session.artifact`, `tool.edit_result`, `tool.extract_result`, `tool.extract_selection`, `tool.result`, `tool.state_result`, `tool.template_render`, `tool.template_result`, `turn.context` |
+| Input `reply` | `chat.reply`, `cnl.document_act_layout`, `cnl.excerpt_result`, `cnl.template`, `kb.record`, `plan.actor_binding`, `plan.artifact_goal`, `plan.document_act`, `plan.document_act_ready`, `plan.document_act_step`, `plan.document_ready`, `plan.document_role`, `plan.document_step`, `plan.edit_step`, `plan.output_bound`, `plan.step`, `session.artifact`, `session.required_unit`, `tool.edit_result`, `tool.extract_required_unit`, `tool.extract_result`, `tool.extract_selection`, `tool.result`, `tool.state_result`, `tool.template_render`, `tool.template_result`, `tool.template_unit`, `turn.context` |
 | Internal | — |
-| Output `session` | `session.artifact` |
+| Output `session` | `session.artifact`, `session.required_unit` |
 | Consumable | — |
 
 Default worlds `preferences/defaults/session-export.sop`. Default wire types —.
@@ -727,12 +731,15 @@ Default worlds `preferences/defaults/session-export.sop`. Default wire types —
 | `session.export_description` | `stages/session-export/artifact.sop` | 0 | `chat.reply`, `cnl.template`, `kb.record`, `plan.step`, `tool.result`, `turn.context` | — | `session.artifact` | `count`, `emit`, `equal`, `fold`, `join`, `string` | 0 | 0 | 0 | 0 |
 | `session.export_summary` | `stages/session-export/artifact.sop` | 0 | `chat.reply`, `cnl.template`, `tool.extract_result`, `tool.extract_selection`, `turn.context` | — | `session.artifact` | `count`, `different`, `emit`, `equal`, `inside`, `join`, `string` | 0 | 0 | 0 | 0 |
 | `session.export_edited_text` | `stages/session-export/artifact.sop` | 0 | `chat.reply`, `cnl.template`, `plan.edit_step`, `tool.edit_result`, `turn.context` | — | `session.artifact` | `count`, `different`, `emit`, `equal`, `join`, `string` | 1 | 1 | 1 | 0 |
-| `session.export_revision` | `stages/session-export/artifact.sop` | 0 | `chat.reply`, `cnl.template`, `session.artifact`, `tool.extract_result`, `tool.extract_selection`, `turn.context` | — | `session.artifact` | `count`, `different`, `emit`, `equal`, `inside`, `join`, `string` | 0 | 0 | 0 | 0 |
-| `session.export_document` | `stages/session-export/document-compose.sop` | 0 | `chat.reply`, `cnl.template`, `plan.document_ready`, `plan.document_step`, `tool.template_render`, `tool.template_result`, `turn.context` | — | `session.artifact` | `emit`, `equal`, `join`, `string` | 1 | 1 | 1 | 0 |
-| `session.export_composed_document` | `stages/session-export/document-compose.sop` | 0 | `chat.reply`, `cnl.template`, `plan.document_act_ready`, `plan.document_act_step`, `tool.template_render`, `tool.template_result`, `turn.context` | — | `session.artifact` | `emit`, `equal`, `join`, `string` | 1 | 1 | 1 | 0 |
+| `session.export_revision` | `stages/session-export/artifact.sop` | 0 | `chat.reply`, `cnl.template`, `session.artifact`, `tool.extract_result`, `tool.extract_selection`, `turn.context` | `session.required_unit` | `session.artifact` | `count`, `different`, `emit`, `equal`, `inside`, `join`, `string`, `unless` | 0 | 0 | 0 | 0 |
+| `session.export_protected_revision` | `stages/session-export/artifact.sop` | 0 | `chat.reply`, `cnl.template`, `session.artifact`, `tool.extract_result`, `tool.extract_selection`, `turn.context` | — | `session.artifact` | `count`, `different`, `emit`, `equal`, `inside`, `join`, `string` | 0 | 0 | 0 | 0 |
+| `session.export_revised_unit` | `stages/session-export/artifact.sop` | 1 | `session.artifact`, `session.required_unit`, `tool.extract_required_unit`, `tool.extract_result`, `tool.extract_selection`, `turn.context` | — | `session.required_unit` | `emit`, `equal`, `join`, `ref`, `string` | 0 | 0 | 0 | 0 |
+| `session.export_document` | `stages/session-export/document-compose.sop` | 0 | `chat.reply`, `cnl.template`, `plan.document_ready`, `plan.document_step`, `tool.template_render`, `tool.template_result`, `turn.context` | — | `session.artifact` | `count`, `emit`, `equal`, `join`, `string` | 1 | 1 | 1 | 0 |
+| `session.export_composed_document` | `stages/session-export/document-compose.sop` | 0 | `chat.reply`, `cnl.document_act_layout`, `cnl.template`, `plan.document_act`, `plan.document_act_ready`, `plan.document_act_step`, `tool.template_render`, `tool.template_result`, `tool.template_unit`, `turn.context` | `tool.template_unit` | `session.artifact`, `session.required_unit` | `different`, `emit`, `equal`, `join`, `ref`, `string`, `unless` | 1 | 1 | 1 | 0 |
+| `session.export_composed_audience` | `stages/session-export/document-compose.sop` | 1 | `cnl.document_act_layout`, `plan.document_act_ready`, `plan.document_act_step`, `plan.document_role`, `session.artifact`, `tool.template_render`, `tool.template_result`, `tool.template_unit`, `turn.context` | `tool.template_unit` | `session.required_unit` | `different`, `emit`, `equal`, `join`, `ref`, `string`, `unless` | 1 | 1 | 1 | 0 |
 
 | Fixture family | Passing cases | Empty output | Absent fields | Negative status | Interrupted | Observed declarations |
 | --- | --- | --- | --- | --- | --- | --- |
-| `document-compose` | 2/2 | 0 | 0 | 0 | 0 | `session.export_document`, `session.export_composed_document` |
+| `document-compose` | 2/2 | 0 | 0 | 0 | 0 | `session.export_document`, `session.export_composed_document`, `session.export_composed_audience` |
 | `span-edit-method` | 1/1 | 0 | 0 | 0 | 0 | `session.export_edited_text` |
 | `verified-story` | 2/2 | 1 | 0 | 0 | 0 | `session.export_story` |

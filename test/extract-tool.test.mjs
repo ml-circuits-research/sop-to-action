@@ -17,16 +17,24 @@ const registry = new Map([
 const signature = { writes: new Set([
   'tool.source_sentence', 'tool.select_extract', 'tool.extract_score', 'tool.extract_selection',
   'tool.join_extract', 'tool.extract_result',
+  'tool.extract_required_unit',
 ]), consumes: new Set() };
 
-function run(text, { mode = 'max', limit = 2, method = installedMethod } = {}) {
+function run(text, { mode = 'max', limit = 2, method = installedMethod,
+  required, requiredCount = required?.length, strictReduction } = {}) {
   const circuit = new Circuit();
-  const passage = circuit.makeWire('passage', 'turn.passage', { text }, { text: 'string' });
-  const step = circuit.makeWire('step', 'plan.extract_step', { mode, limit, passage: passage.id }, { passage: 'ref' });
+  const passage = circuit.makeWire('passage', required ? 'session.artifact' : 'turn.passage',
+    { text, required_count: requiredCount }, { text: 'string' });
+  const units = (required ?? []).map((span, index) => circuit.makeWire('required.' + index, 'session.required_unit',
+    { artifact: passage.id, ...span }, { artifact: 'ref', text: 'string' }));
+  const ids = units.map(({ id }) => id);
+  const step = circuit.makeWire('step', 'plan.extract_step',
+    { mode, limit, passage: passage.id, strict_reduction: strictReduction, required_unit: ids },
+    { passage: 'ref', required_unit: 'ref' });
   const segment = circuit.makeWire('segment', 'tool.segment_extract', {
-    input: [step.id, passage.id, method.id],
+    input: [step.id, passage.id, method.id, ...ids],
   }, { input: 'ref' });
-  const outcome = executeWaves([step, passage, method, segment], registry, {
+  const outcome = executeWaves([step, passage, method, ...units, segment], registry, {
     maxWaves: 6, maxFirings: 12, scope: 'extraction-fixture', signature,
   });
   assert.equal(outcome.status, 'quiescent');
@@ -39,6 +47,105 @@ const keyOne = 'River monitoring tracked nitrate levels each winter.';
 const keyTwo = 'River nitrate levels fell.';
 const passage = ['📦 Spare staplers fill a cupboard.', keyOne,
   'A courier delivered lamps.', keyTwo, 'A lobby was painted blue.'].join(' ');
+
+test('reserves multiple exact source ranges and projects their UTF-16 offsets onto a shorter excerpt', () => {
+  const protectedText = 'request the draft.\n\nPlease share 📎 attachments';
+  const moreText = 'Please share 📎 attachments';
+  const content = '📦 Spare staplers are stocked. We ' + protectedText + '. Other notes are filed.';
+  const required = [protectedText, moreText].map((text) => ({
+    text, start: content.indexOf(text), end: content.indexOf(text) + text.length,
+  }));
+  const circuit = run(content, { mode: 'exact', limit: 2, strictReduction: 'true', required });
+  const [result] = circuit.byType('tool.extract_result');
+  const value = attrFirst(result, 'value');
+  assert.equal(attrFirst(result, 'status'), 'extract_found');
+  assert.equal(value, 'We ' + protectedText + '.');
+  const preserved = circuit.byType('tool.extract_required_unit');
+  assert.equal(preserved.length, required.length);
+  assert.equal(attrFirst(result, 'required_count'), String(required.length));
+  for (const [index, span] of preserved.entries()) {
+    const text = attrFirst(span, 'text');
+    const start = Number(attrFirst(span, 'start'));
+    const end = Number(attrFirst(span, 'end'));
+    assert.equal(attrFirst(span, 'result'), result.id);
+    assert.equal(attrFirst(span, 'requirement'), 'required.' + index);
+    assert.equal(value.slice(start, end), required[index].text);
+    assert.equal(text, required[index].text);
+    assert.equal(start, value.indexOf(text));
+  }
+
+  const activation = circuit.byType('tool.join_extract')[0];
+  const joinInputs = attrValues(activation, 'input').map((id) => circuit.get(id));
+  const [invalid] = joinExtract(joinInputs.filter(({ id }) => id !== 'required.0'), activation).add;
+  assert.equal(attrFirst(invalid, 'status'), 'extract_required');
+  assert.equal(attrFirst(invalid, 'value'), undefined);
+});
+
+test('refuses lost, forged or over-budget required ranges without publishing partial text', () => {
+  const required = [keyOne, keyTwo].map((text) => ({
+    text, start: passage.indexOf(text), end: passage.indexOf(text) + text.length,
+  }));
+  for (const options of [
+    { limit: 1, required },
+    { requiredCount: 2, required: required.slice(0, 1) },
+    { requiredCount: 1, required: [] },
+    { required: [{ ...required[0], start: required[0].start + 1 }] },
+    { required: [{ ...required[0], artifact: 'foreign' }] },
+  ]) {
+    const circuit = run(passage, options);
+    const [result] = circuit.byType('tool.extract_result');
+    assert.equal(attrFirst(result, 'status'), 'extract_required');
+    assert.equal(attrFirst(result, 'value'), undefined);
+    assert.deepEqual(circuit.byType('tool.extract_required_unit'), []);
+  }
+});
+
+test('protects the bound occurrence when identical sentences have different source offsets', () => {
+  const repeated = 'The attachment is required.';
+  const source = repeated + ' An aside. ' + repeated;
+  const start = source.lastIndexOf(repeated);
+  const circuit = run(source, { limit: 1, strictReduction: 'true',
+    required: [{ text: repeated, start, end: start + repeated.length }] });
+  const [result] = circuit.byType('tool.extract_result');
+  assert.equal(attrFirst(result, 'value'), repeated);
+  const selection = circuit.get(attrFirst(result, 'selection'));
+  const span = circuit.get(attrFirst(selection, 'span'));
+  assert.equal(attrFirst(span, 'start'), String(start));
+});
+
+test('a required range cannot waive strict reduction when it covers the entire source', () => {
+  const text = 'Please share the attachment.';
+  const required = [{ text, start: 0, end: text.length }];
+  const circuit = run(text, { limit: 1, strictReduction: 'true', required });
+  const [result] = circuit.byType('tool.extract_result');
+  assert.equal(attrFirst(result, 'status'), 'extract_not_shorter');
+  assert.equal(attrFirst(result, 'value'), undefined);
+  assert.deepEqual(circuit.byType('tool.extract_required_unit'), []);
+});
+
+test('preserves required structure outside the exact sentence budget even when omitting adjacent prose', () => {
+  const header = 'To: Zoë 📬\r\n\r\n';
+  const action = 'Please send the attachment.';
+  const text = header + 'Here is the background.\n\n' + action + ' Thanks again.';
+  const start = text.indexOf(action);
+  const required = [
+    { budget: 'structural', text: header, start: 0, end: header.length },
+    { budget: 'sentence', text: action, start, end: start + action.length },
+  ];
+  const circuit = run(text, { mode: 'exact', limit: 1, strictReduction: 'true', required });
+  const [result] = circuit.byType('tool.extract_result');
+  assert.equal(attrFirst(result, 'status'), 'extract_found');
+  assert.equal(attrFirst(result, 'value'), header + action);
+  const [structure, sentence] = circuit.byType('tool.extract_required_unit');
+  assert.equal(attrFirst(structure, 'start'), '0');
+  assert.equal(attrFirst(structure, 'end'), String(header.length));
+  assert.equal(attrFirst(sentence, 'start'), String(header.length));
+
+  const bounded = run(text, { mode: 'max', limit: 3, strictReduction: 'true', required });
+  const [boundedResult] = bounded.byType('tool.extract_result');
+  assert.equal(attrFirst(boundedResult, 'status'), 'extract_found');
+  assert.equal(attrFirst(boundedResult, 'value'), header + 'Here is the background. ' + action);
+});
 
 test('ranks recurring terms over unrelated sentences and assembles exact nonadjacent spans in source order', () => {
   const result = run(passage);

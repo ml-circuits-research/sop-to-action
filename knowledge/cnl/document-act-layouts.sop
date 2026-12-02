@@ -1,8 +1,8 @@
-@document.request.correspondence.body cnl.template scope=document_act_layout status=composed pattern="I am writing to request {object}."
-@document.request.correspondence.to cnl.template scope=document_act_layout status=composed pattern="To: {audience}\n\nI am writing to request {object}."
-@document.request.correspondence.dear cnl.template scope=document_act_layout status=composed pattern="Dear {audience},\n\nI am writing to request {object}."
-@document.request.short.body cnl.template scope=document_act_layout status=composed pattern="I would like to request {object}."
-@document.request.short.to cnl.template scope=document_act_layout status=composed pattern="To: {audience}\n\nI would like to request {object}."
+@document.request.correspondence.body cnl.template scope=document_act_layout status=composed pattern="{act_body}" field.act_body=object budget.act_body=sentence unit.act_body="I am writing to request {object}."
+@document.request.correspondence.to cnl.template scope=document_act_layout status=composed pattern="{heading}{act_body}" field.act_body=object budget.act_body=sentence unit.act_body="I am writing to request {object}." field.heading=audience budget.heading=structural unit.heading="To: {audience}\n\n"
+@document.request.correspondence.dear cnl.template scope=document_act_layout status=composed pattern="{heading}{act_body}" field.act_body=object budget.act_body=sentence unit.act_body="I am writing to request {object}." field.heading=audience budget.heading=structural unit.heading="Dear {audience},\n\n"
+@document.request.short.body cnl.template scope=document_act_layout status=composed pattern="{act_body}" field.act_body=object budget.act_body=sentence unit.act_body="I would like to request {object}."
+@document.request.short.to cnl.template scope=document_act_layout status=composed pattern="{heading}{act_body}" field.act_body=object budget.act_body=sentence unit.act_body="I would like to request {object}." field.heading=audience budget.heading=structural unit.heading="To: {audience}\n\n"
 
 @document.request.email.body cnl.document_act_layout act=request format=email addressed=false template=$document.request.correspondence.body
 @document.request.email.addressed cnl.document_act_layout act=request format=email addressed=true address=recipient template=$document.request.correspondence.to
@@ -14,9 +14,9 @@
 @document.request.message.body cnl.document_act_layout act=request format=message addressed=false template=$document.request.short.body
 @document.request.message.addressed cnl.document_act_layout act=request format=message addressed=true address=recipient template=$document.request.short.to
 
-@document.formal.request.body cnl.template scope=document_act_layout status=composed pattern="I am writing to request {object}. Thank you for considering my request."
-@document.formal.request.to cnl.template scope=document_act_layout status=composed pattern="To: {audience}\n\nI am writing to request {object}. Thank you for considering my request."
-@document.formal.request.dear cnl.template scope=document_act_layout status=composed pattern="Dear {audience},\n\nI am writing to request {object}. Thank you for considering my request."
+@document.formal.request.body cnl.template scope=document_act_layout status=composed pattern="{act_body} Thank you for considering my request." field.act_body=object budget.act_body=sentence unit.act_body="I am writing to request {object}."
+@document.formal.request.to cnl.template scope=document_act_layout status=composed pattern="{heading}{act_body} Thank you for considering my request." field.act_body=object budget.act_body=sentence unit.act_body="I am writing to request {object}." field.heading=audience budget.heading=structural unit.heading="To: {audience}\n\n"
+@document.formal.request.dear cnl.template scope=document_act_layout status=composed pattern="{heading}{act_body} Thank you for considering my request." field.act_body=object budget.act_body=sentence unit.act_body="I am writing to request {object}." field.heading=audience budget.heading=structural unit.heading="Dear {audience},\n\n"
 
 @document.formal.email cnl.document_act_layout register=formal act=request format=email addressed=false template=$document.formal.request.body
 @document.formal.email.to cnl.document_act_layout register=formal act=request format=email addressed=true address=recipient template=$document.formal.request.to

@@ -3,6 +3,9 @@
 @cnl.template.scope core.slot of=cnl.template key=scope kind=atom
 @cnl.template.outcome core.slot of=cnl.template key=outcome kind=atom enum=SAME enum=DIFFERENT enum=INCOMPLETE
 @cnl.template.pattern core.slot of=cnl.template key=pattern kind=string required=true
+@cnl.template.unit core.slot of=cnl.template key=unit. prefix=true kind=string
+@cnl.template.field core.slot of=cnl.template key=field. prefix=true kind=atom
+@cnl.template.budget core.slot of=cnl.template key=budget. prefix=true enum=sentence enum=structural
 @cnl.render core.type of=cnl.render closed=true
 @cnl.render.input core.slot of=cnl.render key=input kind=ref many=true required=true
 @chat.reply core.type of=chat.reply closed=true

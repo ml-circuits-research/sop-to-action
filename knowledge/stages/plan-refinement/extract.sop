@@ -27,3 +27,9 @@
   when="plan.extract_goal id=?goal strict_reduction=true"
   when="plan.extract_step id=?step goal=?goal count.strict_reduction=0"
   update="plan.extract_step at=?step strict_reduction=true"
+
+@extract.required_units graph.rule stage=6
+  when="plan.extract_step id=?step passage=?passage count.required_unit=0"
+  when="session.artifact id=?passage"
+  collect="session.required_unit artifact=?passage as=?required"
+  update="plan.extract_step at=?step refs.required_unit=?required"

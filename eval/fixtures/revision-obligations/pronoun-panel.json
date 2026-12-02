@@ -1,0 +1,6 @@
+[
+  {"id":"supplied-request-after-context","revision":{"text":"Shorten it.","target":"it"}},
+  {"id":"supplied-deadline-same-sentence","revision":{"text":"Shorten it to one sentence.","target":"it","sentences":1}},
+  {"id":"supplied-separate-condition","revision":{"text":"Shorten it to one sentence.","target":"it","sentences":1}},
+  {"id":"supplied-object-mention-decoy","revision":{"text":"Shorten it.","target":"it"}}
+]

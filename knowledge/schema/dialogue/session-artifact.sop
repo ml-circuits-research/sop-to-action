@@ -4,3 +4,15 @@
 @session.artifact.turn core.slot of=session.artifact key=turn kind=integer min=1 required=true
 @session.artifact.reply_id core.slot of=session.artifact key=reply_id kind=string required=true
 @session.artifact.evidence_id core.slot of=session.artifact key=evidence_id kind=string required=true
+@session.artifact.required_count core.slot of=session.artifact key=required_count kind=integer min=1
+@session.required_unit core.type of=session.required_unit closed=true
+@session.required_unit.artifact core.slot of=session.required_unit key=artifact kind=ref type=session.artifact required=true
+@session.required_unit.role core.slot of=session.required_unit key=role kind=atom required=true
+@session.required_unit.budget core.slot of=session.required_unit key=budget enum=structural enum=sentence
+@session.required_unit.predicate core.slot of=session.required_unit key=predicate kind=atom required=true
+@session.required_unit.argument core.slot of=session.required_unit key=argument kind=string required=true
+@session.required_unit.text core.slot of=session.required_unit key=text kind=string required=true
+@session.required_unit.start core.slot of=session.required_unit key=start kind=integer min=0 required=true
+@session.required_unit.end core.slot of=session.required_unit key=end kind=integer min=1 required=true
+@session.required_unit.origin_id core.slot of=session.required_unit key=origin_id kind=string required=true
+@session.required_unit.origin_turn core.slot of=session.required_unit key=origin_turn kind=integer min=1 required=true

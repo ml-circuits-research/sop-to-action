@@ -63,6 +63,24 @@ The session export rules join the public reply to its producer in the completed 
 | `turn` | 1 | positive integer | Producing turn number in this session. |
 | `reply_id` | 1 | string | Address of the producing public reply. |
 | `evidence_id` | 1 | string | Address of the result that supports that reply. |
+| `required_count` | 0–1 | integer ≥1 | Number of carried required units for this artifact. |
+
+### `session.required_unit`
+
+An exact unit carried with an artifact and required in a successful revision. The original rendering evidence remains addressable by its producing turn and local address.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `artifact` | 1 | ref to `session.artifact` | Artifact containing the unit. |
+| `role` | 1 | atom | Semantic role of the unit. |
+| `predicate` | 1 | atom | Grounded act or relationship. |
+| `argument` | 1 | string | Exact role argument approved by the plan. |
+| `budget` | 0–1 | `sentence`, `structural` | Structural units such as an address header consume no sentences. |
+| `text` | 1 | string | Exact text of the required unit. |
+| `start` | 1 | integer ≥0 | Inclusive UTF-16 offset in the current artifact. |
+| `end` | 1 | integer ≥1 | Exclusive UTF-16 offset in the current artifact. |
+| `origin_id` | 1 | string | Address of the original render evidence. |
+| `origin_turn` | 1 | integer ≥1 | Turn where this unit was first rendered. |
 
 ### `session.focus`
 
@@ -933,6 +951,20 @@ The exact text produced by a particular template invocation.
 | --- | --- | --- |
 | `invocation` | 1 | tool.template_render |
 | `value` | 1 | string |
+| `required_count` | 0–1 | integer ≥1 |
+
+### `tool.template_unit`
+
+A template component located by its exact UTF-16 offsets in the render result.
+
+| Attribute | Cardinality | Type or values |
+| --- | --- | --- |
+| `result` | 1 | ref to `tool.template_result` |
+| `text` | 1 | string |
+| `start` | 1 | integer ≥0 |
+| `end` | 1 | integer ≥1 |
+| `field` | 1 | atom |
+| `budget` | 1 | `sentence`, `structural` |
 
 ### `plan.extract_goal`
 
@@ -971,6 +1003,7 @@ Declares extraction bounds, ranking preferences, and the sentence separator. The
 | `strict_reduction` | 0–1 | boolean | Require a proper subset of source sentences and a shorter public text. |
 | `mode` | 1 | `max`, `exact` | Requested count semantics. |
 | `limit` | 1 | integer ≥1 | Explicit or default sentence count checked by the tool. |
+| `required_unit` | 0+ | ref to `session.required_unit` | Exact ranges of the selected artifact that the extraction must preserve. |
 
 ## Artifact requests
 
@@ -1978,7 +2011,7 @@ Checks configured bounds and records verbatim sentence spans before scheduling s
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
-| `input` | 1+ | ref to `plan.extract_step`, `turn.passage`, `session.artifact`, or `plan.extract_method` | Step, passage, and method in that order. |
+| `input` | 1+ | ref to `plan.extract_step`, `turn.passage`, `session.artifact`, `plan.extract_method`, or `session.required_unit` | Step, passage, and method, followed by required units. |
 
 ### `tool.source_sentence`
 
@@ -1990,14 +2023,15 @@ One verbatim source unit. Its UTF-16 offsets refer to the exact text of the sele
 | `start` | 1 | integer ≥0 | Inclusive start of the span. |
 | `end` | 1 | integer ≥1 | Exclusive end of the span. |
 | `text` | 1 | string | Exact source text within the span. |
+| `budget` | 0–1 | `structural` | A verified structural unit preserved without counting toward the sentence budget. Sentence units omit this field. |
 
 ### `tool.select_extract`
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
-| `input` | 1+ | ref to `plan.extract_step`, `plan.extract_method`, `turn.passage`, `session.artifact`, or `tool.source_sentence` | Step, method, and passage, followed by any segmented source sentences in order. |
+| `input` | 1+ | ref to `plan.extract_step`, `plan.extract_method`, `turn.passage`, `session.artifact`, `tool.source_sentence`, or `session.required_unit` | Step, method, and passage, followed by segmented source sentences in order and any required units. |
 | `invocation` | 1 | ref to `tool.segment_extract` | Segmenter that supplied the input spans and status. |
-| `status` | 1 | `ready`, `extract_empty`, `extract_limit`, `extract_invalid` | Segmentation outcome. Selection ranks spans only when ready. |
+| `status` | 1 | `ready`, `extract_empty`, `extract_limit`, `extract_invalid`, `extract_required` | Segmentation outcome. Selection ranks spans only when ready. |
 
 ### `tool.extract_score`
 
@@ -2013,7 +2047,7 @@ One verbatim source unit. Its UTF-16 offsets refer to the exact text of the sele
 | --- | --- | --- | --- |
 | `invocation` | 1 | ref to `tool.select_extract` | Selection activation. |
 | `passage` | 1 | ref to `turn.passage` or `session.artifact` | Source owning the selected spans. |
-| `status` | 1 | `extract_found`, `extract_short`, `extract_not_shorter`, `extract_empty`, `extract_limit`, `extract_invalid` | Selection outcome. `extract_short` indicates too few distinct candidates for the requested exact count. |
+| `status` | 1 | `extract_found`, `extract_short`, `extract_not_shorter`, `extract_empty`, `extract_limit`, `extract_invalid`, `extract_required` | Selection outcome. `extract_required` indicates required ranges could not be verified or selected within the budget. |
 | `strict_reduction` | 0–1 | boolean | Require a proper subset of source sentences and a shorter public text. |
 | `mode` | 1 | `max`, `exact` | Count semantics used for selection. |
 | `limit` | 1 | integer ≥1 | Sentence count or upper bound applied. |
@@ -2026,15 +2060,28 @@ Verifies the selected spans against the passage and joins their verbatim text.
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
-| `input` | 1+ | ref to `tool.extract_selection`, `plan.extract_method`, `turn.passage`, `session.artifact`, or `tool.source_sentence` | Selection, method, and passage, followed by any selected spans in source order. |
+| `input` | 1+ | ref to `tool.extract_selection`, `plan.extract_method`, `turn.passage`, `session.artifact`, `tool.source_sentence`, `plan.extract_step`, or `session.required_unit` | Selection, method, and passage, followed by selected spans in source order. A constrained extraction also passes its plan and required units for verification. |
 
 ### `tool.extract_result`
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
 | `selection` | 1 | ref to `tool.extract_selection` | Selection behind the result. |
-| `status` | 1 | `extract_found`, `extract_short`, `extract_not_shorter`, `extract_empty`, `extract_limit`, `extract_invalid` | Final outcome after checking and joining the selected spans. |
+| `status` | 1 | `extract_found`, `extract_short`, `extract_not_shorter`, `extract_empty`, `extract_limit`, `extract_invalid`, `extract_required` | Final outcome after checking and joining the selected spans. |
 | `value` | 0–1 | string | Joined verbatim sentences on success. |
+| `required_count` | 0–1 | integer ≥1 | Number of verified required-unit ranges in the successful excerpt. |
+
+### `tool.extract_required_unit`
+
+The exact range of a required unit preserved in the excerpt.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `result` | 1 | ref to `tool.extract_result` | Successful extraction containing this range. |
+| `requirement` | 1 | ref to `session.required_unit` | Source requirement with its original coordinates. |
+| `text` | 1 | string | Required source text preserved verbatim. |
+| `start` | 1 | integer ≥0 | Inclusive UTF-16 offset in the excerpt. |
+| `end` | 1 | integer ≥1 | Exclusive UTF-16 offset in the excerpt. |
 
 ### `cnl.result_wording`
 
@@ -2096,6 +2143,9 @@ Controlled natural language template matched by status. The installed set covers
 | `scope` | 0–1 | atom | Active scopes include `comparison`, `criterion_comparison`, `property_statement`, `arithmetic`, `sequence`, `text_transform`, `extract`, `story`, and `story_role`. Single lookup and unsupported templates omit scope. |
 | `pattern` | 1 | string | Rendered text with optional `{field}` placeholders. Each placeholder reads one value from the source wire. |
 | `outcome` | 0–1 | atom | Selects wording for the requested graph comparison outcome. |
+| `unit.` | 0–1 | string | Per-slot pattern for a required component. The outer pattern contains that slot exactly once. |
+| `field.` | 0–1 | atom | Per-slot source field that the unit pattern must bind exactly once. |
+| `budget.` | 0–1 | `sentence`, `structural` | Per-slot sentence budget treatment for the rendered unit. |
 
 ### `cnl.property_statement`
 

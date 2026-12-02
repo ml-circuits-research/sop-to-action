@@ -1,0 +1,113 @@
+[
+  {
+    "id": "qualified-email-closing",
+    "draft": "Write an email to Rowan requesting the cabinet with the glass doors.",
+    "kind": "email",
+    "recipient": "Rowan",
+    "object": "the cabinet with the glass doors",
+    "rootObject": "the cabinet",
+    "nominals": ["the cabinet", "the glass doors"],
+    "markers": ["with"],
+    "revisions": [{"text":"Shorten the email.", "target":"the email"}]
+  },
+  {
+    "id": "qualified-note-closing",
+    "draft": "Write a note to Keira requesting the receipt from the repair shop.",
+    "kind": "note",
+    "recipient": "Keira",
+    "object": "the receipt from the repair shop",
+    "rootObject": "the receipt",
+    "nominals": ["the receipt", "the repair shop"],
+    "markers": ["from"],
+    "revisions": [{"text":"Shorten it.", "target":"it"}]
+  },
+  {
+    "id": "nested-letter-bounded",
+    "draft": "Draft a letter to the records office requesting a copy of the inspection report for the east depot.",
+    "kind": "letter",
+    "recipient": "the records office",
+    "object": "a copy of the inspection report for the east depot",
+    "rootObject": "a copy",
+    "nominals": ["a copy", "the inspection report", "the east depot"],
+    "markers": ["of", "for"],
+    "revisions": [{"text":"Shorten the letter to one sentence.", "target":"the letter", "sentences":1}]
+  },
+  {
+    "id": "formal-then-bounded",
+    "draft": "Write a formal email to Tamsin requesting a badge for the evening session.",
+    "kind": "email",
+    "recipient": "Tamsin",
+    "object": "a badge for the evening session",
+    "rootObject": "a badge",
+    "nominals": ["a badge", "the evening session"],
+    "markers": ["for"],
+    "formal": true,
+    "revisions": [{"text":"Make it shorter.", "target":"it", "comparative":true}, {"text":"Shorten the email to one sentence.", "target":"the email", "sentences":1}]
+  },
+  {
+    "id": "supplied-request-after-context",
+    "draft": "Draft an email to Iris with this exact body: “We met at the market last week. Please send the revised quote for the roof repairs. I appreciate your help.”",
+    "kind": "email",
+    "recipient": "Iris",
+    "body": "We met at the market last week. Please send the revised quote for the roof repairs. I appreciate your help.",
+    "object": "the revised quote for the roof repairs",
+    "rootObject": "the revised quote",
+    "revisions": [{"text":"Shorten the email.", "target":"the email"}]
+  },
+  {
+    "id": "supplied-deadline-same-sentence",
+    "draft": "Write a note to Jules with this exact body: “Please send the final menu for the awards dinner by Thursday. It was great to see you last week. Thanks for your help.”",
+    "kind": "note",
+    "recipient": "Jules",
+    "body": "Please send the final menu for the awards dinner by Thursday. It was great to see you last week. Thanks for your help.",
+    "object": "the final menu for the awards dinner",
+    "rootObject": "the final menu",
+    "qualifier": "by Thursday",
+    "revisions": [{"text":"Shorten the note to one sentence.", "target":"the note", "sentences":1}]
+  },
+  {
+    "id": "supplied-separate-condition",
+    "draft": "Draft a letter to Morgan with this exact body: “Please send the deposit receipt for the June booking. Do this only if the booking is confirmed. Thank you for looking into this.”",
+    "kind": "letter",
+    "recipient": "Morgan",
+    "body": "Please send the deposit receipt for the June booking. Do this only if the booking is confirmed. Thank you for looking into this.",
+    "object": "the deposit receipt for the June booking",
+    "rootObject": "the deposit receipt",
+    "qualifier": "only if the booking is confirmed",
+    "revisions": [{"text":"Shorten the letter to one sentence.", "target":"the letter", "sentences":1}]
+  },
+  {
+    "id": "supplied-object-mention-decoy",
+    "draft": "Write an email to Noor with this exact body: “The replacement battery for the studio recorder was discussed yesterday. Please send the replacement battery for the studio recorder. Thanks for all your help with the project.”",
+    "kind": "email",
+    "recipient": "Noor",
+    "body": "The replacement battery for the studio recorder was discussed yesterday. Please send the replacement battery for the studio recorder. Thanks for all your help with the project.",
+    "object": "the replacement battery for the studio recorder",
+    "rootObject": "the replacement battery",
+    "revisions": [{"text":"Shorten the email.", "target":"the email"}]
+  },
+  {
+    "id": "unresolved-extra-obligation",
+    "draft": "Write an email to Pilar requesting the timetable for the autumn course.",
+    "kind": "email",
+    "recipient": "Pilar",
+    "object": "the timetable for the autumn course",
+    "rootObject": "the timetable",
+    "nominals": ["the timetable", "the autumn course"],
+    "markers": ["for"],
+    "revisions": [{"text":"Shorten the email and translate it into French.", "target":"the email", "extra":"French", "control":"unsupported extra obligation"}]
+  },
+  {
+    "id": "missing-document-after-arithmetic",
+    "draft": "What is 17 plus 9?",
+    "control":"arithmetic",
+    "revisions": [{"text":"Shorten the email.", "target":"the email", "control":"missing document"}]
+  },
+  {
+    "id": "story-extract-control",
+    "draft": "Make a small story about a hero called Elin.",
+    "control":"story",
+    "kind":"story",
+    "revisions": [{"text":"Shorten the story to two sentences.", "target":"the story", "sentences":2}]
+  }
+]

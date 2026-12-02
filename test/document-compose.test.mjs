@@ -53,6 +53,8 @@ test('document rendering executes an addressed layout against the admitted verba
   assert.equal(attrFirst(artifact, 'kind'), 'letter');
   assert.equal(attrFirst(artifact, 'text'), reply);
   assert.equal(attrFirst(artifact, 'evidence_id'), executed.id);
+  assert.equal(attrFirst(artifact, 'required_count'), undefined);
+  assert.equal(circuit.byType('session.required_unit').length, 0);
 
   const next = await session.turn('Shorten it.');
   assert.equal(next.circuit.byType('sem.artifact_reference').length, 1);
@@ -190,6 +192,10 @@ test('qualified object evidence flows into the rendered document and preserved a
     const [artifact] = circuit.byType('session.artifact');
     assert.equal(attrFirst(artifact, 'text'), reply);
     assert.equal(attrFirst(artifact, 'evidence_id'), result.id);
+    const unit = circuit.byType('session.required_unit').find(wire => attrFirst(wire, 'role') === 'communicative_intent');
+    assert.equal(attrFirst(unit, 'artifact'), artifact.id);
+    assert.equal(attrFirst(unit, 'argument'), object);
+    assert.equal(attrFirst(unit, 'text'), 'I am writing to request ' + object + '.');
   }
 });
 

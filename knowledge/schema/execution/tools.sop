@@ -23,3 +23,11 @@
 @tool.template_result core.type of=tool.template_result closed=true
 @tool.template_result.invocation core.slot of=tool.template_result key=invocation kind=ref type=tool.template_render required=true
 @tool.template_result.value core.slot of=tool.template_result key=value kind=string required=true
+@tool.template_result.required_count core.slot of=tool.template_result key=required_count kind=integer min=1
+@tool.template_unit core.type of=tool.template_unit closed=true
+@tool.template_unit.result core.slot of=tool.template_unit key=result kind=ref type=tool.template_result required=true
+@tool.template_unit.text core.slot of=tool.template_unit key=text kind=string required=true
+@tool.template_unit.start core.slot of=tool.template_unit key=start kind=integer min=0 required=true
+@tool.template_unit.end core.slot of=tool.template_unit key=end kind=integer min=1 required=true
+@tool.template_unit.field core.slot of=tool.template_unit key=field kind=atom required=true
+@tool.template_unit.budget core.slot of=tool.template_unit key=budget enum=sentence enum=structural required=true

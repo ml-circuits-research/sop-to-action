@@ -49,5 +49,24 @@
   when="cnl.template id=?template scope=artifact_revision status=extract_found"
   when="tool.extract_result id=?evidence status=extract_found selection=?selection value=?text"
   when="tool.extract_selection id=?selection status=extract_found strict_reduction=true inside.mode=\"max exact\" passage=?artifact different.count.span=0"
-  when="session.artifact id=?artifact kind=?kind"
+  when="session.artifact id=?artifact kind=?kind count.required_count=0"
+  unless="session.required_unit artifact=?artifact"
   emit="session.artifact kind=?kind string.text=?text turn=?turn string.reply_id=?reply string.evidence_id=?evidence"
+
+@session.export_protected_revision graph.rule
+  when="turn.context number=?turn"
+  when="chat.reply id=?reply source=?evidence template=?template result=extract_found text=?text"
+  when="cnl.template id=?template scope=artifact_revision status=extract_found"
+  when="tool.extract_result id=?evidence status=extract_found selection=?selection value=?text required_count=?required_count"
+  when="tool.extract_selection id=?selection status=extract_found strict_reduction=true inside.mode=\"max exact\" passage=?artifact different.count.span=0"
+  when="session.artifact id=?artifact kind=?kind required_count=?required_count"
+  emit="session.artifact kind=?kind string.text=?text turn=?turn string.reply_id=?reply string.evidence_id=?evidence required_count=?required_count"
+
+@session.export_revised_unit graph.rule stage=1
+  when="turn.context number=?turn"
+  when="session.artifact id=?artifact turn=?turn evidence_id=?evidence required_count=?required_count"
+  when="tool.extract_result id=?evidence selection=?selection status=extract_found required_count=?required_count"
+  when="tool.extract_selection id=?selection passage=?prior strict_reduction=true"
+  when="session.required_unit id=?requirement artifact=?prior role=?role predicate=?predicate argument=?argument budget=?budget text=?text origin_id=?origin origin_turn=?origin_turn"
+  when="tool.extract_required_unit result=?evidence requirement=?requirement text=?text start=?start end=?end"
+  emit="session.required_unit ref.artifact=?artifact role=?role predicate=?predicate string.argument=?argument budget=?budget string.text=?text start=?start end=?end string.origin_id=?origin origin_turn=?origin_turn"

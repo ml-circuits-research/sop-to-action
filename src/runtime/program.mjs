@@ -5,7 +5,7 @@ import { scanEdits, applyEdits } from './span-edit.mjs';
 import { selectSourceExcerpt } from './source-excerpt.mjs';
 import { composeBounded } from './bounded-composition.mjs';
 import { readGraphPath } from './graph-path.mjs';
-import { composeText, interpolateCnl } from './composition.mjs';
+import { composeText, interpolateCnl, interpolateCnlValue } from './composition.mjs';
 import { searchStateSpace, executeStatePlan } from './state-space.mjs';
 import { verifySourceEnvelope } from '../nlu/source-envelope.mjs';
 import { segmentExtract, selectExtract, joinExtract } from './extract.mjs';
@@ -95,10 +95,15 @@ function renderTemplateValue(inputs, node) {
   if (template?.type !== 'cnl.template' || !source || source === template || inputs.length !== 2) {
     throw new Error('Invalid template invocation ' + node.id);
   }
-  const value = interpolateCnl(template, key => attrValues(source, key));
-  return { add: [new Circuit().makeWire(node.id + '.result', 'tool.template_result', {
-    invocation: node.id, value,
-  }, { invocation: 'ref', value: 'string' })] };
+  const { value, units = [] } = interpolateCnlValue(template, key => attrValues(source, key));
+  const circuit = new Circuit();
+  const result = circuit.makeWire(node.id + '.result', 'tool.template_result', {
+    invocation: node.id, value, required_count: units.length || undefined,
+  }, { invocation: 'ref', value: 'string' });
+  const rendered = units.map((unit, index) => circuit.makeWire(node.id + '.unit.' + (index + 1), 'tool.template_unit', {
+    result: result.id, ...unit,
+  }, { result: 'ref', text: 'string' }));
+  return { add: [result, ...rendered] };
 }
 
 function compile(validator, store, stageName) {

@@ -96,6 +96,7 @@
   output_type=plan.text_step output_type=plan.label_choice
   rule_world=plan-refinement/extract.sop context_world=preferences/defaults/extract.sop
   input_type=plan.extract_goal input_type=plan.extract_method output_type=plan.extract_step
+  input_type=session.artifact input_type=session.required_unit
 
   rule_world=plan-refinement/state-space.sop binding_world=plan-refinement/state-space-bindings.sop
   context_world=preferences/defaults/state-space.sop context_world=preferences/defaults/story-world.sop
@@ -159,6 +160,7 @@
   internal_type=tool.select_extract internal_type=tool.join_extract
   output_type=tool.source_sentence output_type=tool.extract_score
   output_type=tool.extract_selection output_type=tool.extract_result
+  output_type=tool.extract_required_unit
 
   rule_world=tool-execution/state-space.sop input_type=tool.state_execute output_type=tool.state_result
 
@@ -166,7 +168,7 @@
 
   rule_world=tool-execution/field-compare.sop input_type=tool.field_compare input_type=plan.claim_assertion output_type=tool.field_comparison
 
-  rule_world=tool-execution/template-render.sop input_type=tool.template_render output_type=tool.template_result
+  rule_world=tool-execution/template-render.sop input_type=tool.template_render output_type=tool.template_result output_type=tool.template_unit
 
 @select wire.stage
   name=result_to_reply entry=exec.graph interface=graph_rewrite after=tool_execution
@@ -242,4 +244,7 @@
   rule_world=session-export/document-compose.sop
   input_type=plan.document_ready input_type=plan.document_step input_type=tool.template_render input_type=tool.template_result
   input_type=plan.document_act_ready input_type=plan.document_act_step
+  input_type=plan.document_act input_type=plan.document_role input_type=cnl.document_act_layout input_type=tool.template_unit
+  input_type=session.required_unit input_type=tool.extract_required_unit
   output_type=session.artifact carry_type=session.artifact
+  output_type=session.required_unit carry_type=session.required_unit

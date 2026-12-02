@@ -4,6 +4,7 @@
 @artifact_revision.empty cnl.template scope=artifact_revision status=extract_empty pattern="The selected text contains no sentences to extract."
 @artifact_revision.limit cnl.template scope=artifact_revision status=extract_limit pattern="The selected text or requested sentence count exceeds the extractive revision limits."
 @artifact_revision.invalid cnl.template scope=artifact_revision status=extract_invalid pattern="I could not verify the sentence spans in the selected text."
+@artifact_revision.required cnl.template scope=artifact_revision status=extract_required pattern="I could not shorten the selected text within the requested limit while preserving the required content."
 @artifact_revision.missing cnl.template scope=artifact_revision status=artifact_missing pattern="I could not find matching text in my previous reply. Paste the text you want revised."
 @artifact_revision.ambiguous cnl.template scope=artifact_revision status=artifact_ambiguous pattern="More than one piece of text in my previous reply could match. Which one should I revise?"
 @artifact_revision.expand cnl.template scope=artifact_revision status=artifact_expand_unsupported pattern="I found the previous text. I can shorten it by selecting whole sentences, but I cannot expand it."

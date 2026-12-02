@@ -123,6 +123,45 @@ example('tool_execution', 'extract-source-losslessness', 'strict-reduction-rejec
     selection('extract_not_shorter', 'max', 1, ['first']) + ' strict_reduction=true', result('extract_not_shorter')),
   { absent: { result: ['value'] } });
 
+const header = 'To: Mira\n\n';
+const protectedAction = 'Please send the agenda.';
+const background = 'The committee met. ';
+const composed = header + background + protectedAction + ' Thanks again.';
+const actionStart = header.length + background.length;
+const artifact = '@passage session.artifact kind=email turn=1 reply_id="delivered" evidence_id="rendered"'
+  + ' required_count=2 text=' + quote(composed);
+const requirement = (id, budget, text, start) =>
+  '@' + id + ' session.required_unit artifact=$passage role=content predicate=preserve argument="example"'
+  + ' origin_id=' + quote(id) + ' origin_turn=1 budget=' + budget + ' start=' + start
+  + ' end=' + (start + text.length) + ' text=' + quote(text);
+const protectedSource = wire(artifact,
+  requirement('header', 'structural', header, 0),
+  requirement('action', 'sentence', protectedAction, actionStart),
+  '@clause syntax.clause form=imperative verb="Shorten"',
+  goal('exact', 1) + ' strict_reduction=true');
+const protectedStep = step('exact', 1) + ' strict_reduction=true required_unit=$action required_unit=$header';
+const protectedCall = call + ' input=$action input=$header';
+
+example('plan_refinement', 'extract-required-content', 'collects-requirements-from-selected-artifact',
+  protectedSource, protectedStep);
+example('plan_to_tool', 'extract-required-content', 'routes-each-requirement-to-segmentation',
+  wire(protectedSource, method, protectedStep), protectedCall);
+example('tool_execution', 'extract-required-content', 'preserves-required-structure-and-action',
+  wire(protectedSource, method, protectedStep, protectedCall),
+  wire(span('header-span', header, 0) + ' budget=structural',
+    span('background-span', background.trim(), header.length),
+    span('action-span', protectedAction, actionStart),
+    span('closing-span', 'Thanks again.', actionStart + protectedAction.length + 1),
+    score('background-score', 'background-span', 4), score('action-score', 'action-span', 0),
+    score('closing-score', 'closing-span', 0),
+    selection('extract_found', 'exact', 1, ['background-score', 'action-score', 'closing-score'],
+      ['header-span', 'action-span']) + ' strict_reduction=true',
+    result('extract_found', header + protectedAction) + ' required_count=2',
+    '@header-proof tool.extract_required_unit result=$result requirement=$header start=0 end=' + header.length
+      + ' text=' + quote(header),
+    '@action-proof tool.extract_required_unit result=$result requirement=$action start=' + header.length
+      + ' end=' + (header.length + protectedAction.length) + ' text=' + quote(protectedAction)));
+
 const selector = '@call.select tool.select_extract invocation=$call status=extract_limit input=$step input=$method.extract input=$passage';
 example('result_to_reply', 'extract-rendering', 'oversized-budget-refusal-template',
   wire(runtime(passage, 'exact', 9), selector, selection('extract_limit', 'exact', 9), result('extract_limit')),
