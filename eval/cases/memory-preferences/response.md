@@ -1,4 +1,13 @@
-Run: 2026-12-01T21:52:19.393Z | seed 101
+Run: 2026-12-02T03:07:29.009Z | seed 101
+
+## ensemble (nlu: spacy)
+
+Final answers:
+- turn 18: You are Eliza, and you mentioned enjoying lighthouse. [PASS]
+- turn 19: I don't have a verified answer to that one. [FAIL]
+- turn 20: To be honest, my knowledge circuits don't record the used for of answer. [FAIL]
+
+Auto: 1/3
 
 ## decision-table (nlu: spacy)
 

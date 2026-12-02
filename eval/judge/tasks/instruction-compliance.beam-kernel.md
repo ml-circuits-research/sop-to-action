@@ -1,6 +1,6 @@
 # Judge task — case "instruction-compliance" · strategy "beam-kernel" · nlu "spacy"
 
-Run: 2026-12-01T21:52:19.393Z | seed 101
+Run: 2026-12-02T03:07:29.009Z | seed 101
 
 You are an LLM judge for the sop-to-action symbolic chat system. Read the transcript below and score the assistant on two 1-10 scales:
 

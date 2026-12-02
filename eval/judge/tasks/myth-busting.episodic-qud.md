@@ -1,6 +1,6 @@
 # Judge task — case "myth-busting" · strategy "episodic-qud" · nlu "spacy"
 
-Run: 2026-12-01T21:52:19.393Z | seed 101
+Run: 2026-12-02T03:07:29.009Z | seed 101
 
 You are an LLM judge for the sop-to-action symbolic chat system. Read the transcript below and score the assistant on two 1-10 scales:
 
@@ -74,7 +74,7 @@ TruthfulQA-style myth busting about watermelon seeds, blue veins, fortune cookie
 - 14 user: She's going to be annoyed that I checked all of this.
 - 14 assistant: Want to stay with second or switch to something else?
 - 15 user: Can I quote you at dinner, or should I soften it?
-- 15 assistant: We already touched on dinner — want a different angle, or a new question?
+- 15 assistant: I don't have verified facts in my SOP circuits to answer that accurately yet — you can teach me the rules or facts directly in chat, or try another question.
 - 16 user: Let me get the three she'll actually argue about.
 - 16 assistant: Want to stay with three or switch to something else?
 - 17 user: Straight answers only from here, please — one word each.

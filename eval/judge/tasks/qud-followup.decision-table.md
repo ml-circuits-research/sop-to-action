@@ -1,6 +1,6 @@
 # Judge task — case "qud-followup" · strategy "decision-table" · nlu "spacy"
 
-Run: 2026-12-01T21:52:19.393Z | seed 101
+Run: 2026-12-02T03:07:29.009Z | seed 101
 
 You are an LLM judge for the sop-to-action symbolic chat system. Read the transcript below and score the assistant on two 1-10 scales:
 
@@ -57,7 +57,7 @@ Follow-up questions that resolve against the planet the conversation is currentl
 - 3 user: How many moons does it have? Answer with only the number.
 - 3 assistant: 0 — Mercury has 0 moons.
 - 4 user: And how big is it compared with Earth?
-- 4 assistant: On the same thread, Mercury is a smallest and innermost planet in the Solar System. Mercury is a heavy silvery toxic univalent and bivalent metallic element; the only metal that is liquid at ordinary temperatures. Want to stay with Earth or switch to something else?
+- 4 assistant: Mercury orbits closest to the Sun in about 88 Earth days, and its airless rocky surface is heavily cratered like the Moon. On the same thread, Mercury is a smallest and innermost planet in the Solar System.
 - 5 user: Next slide: Mars.
 - 5 assistant: Want to stay with Mars or switch to something else?
 - 6 user: How many moons does it have? Answer with only the number.

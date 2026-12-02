@@ -1,4 +1,17 @@
-Run: 2026-12-01T21:52:19.393Z | seed 101
+Run: 2026-12-02T03:07:29.009Z | seed 101
+
+## ensemble (nlu: spacy)
+
+Final answers:
+- turn 2: I can't do that transformation — I answer questions over my SOP circuits rather than editing your text. [FAIL]
+- turn 3: Word is a unit of language that native speakers can identify. [FAIL]
+- turn 4: I don't have a verified answer to that one. [FAIL]
+- turn 6: Last is the temporal end; [FAIL]
+- turn 8: That's not something I can execute yet. [FAIL]
+- turn 9: To be honest, my knowledge circuits don't record the note of word. [FAIL]
+- turn 10: 60% of 45 is 27. [PASS]
+
+Auto: 1/7
 
 ## decision-table (nlu: spacy)
 

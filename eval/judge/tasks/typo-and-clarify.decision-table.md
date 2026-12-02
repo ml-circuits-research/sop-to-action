@@ -1,6 +1,6 @@
 # Judge task — case "typo-and-clarify" · strategy "decision-table" · nlu "spacy"
 
-Run: 2026-12-01T21:52:19.393Z | seed 101
+Run: 2026-12-02T03:07:29.009Z | seed 101
 
 You are an LLM judge for the sop-to-action symbolic chat system. Read the transcript below and score the assistant on two 1-10 scales:
 
@@ -32,7 +32,7 @@ unknown words ask for clarification instead of triggering retrieval; typos do no
 - turn 3 expects: "no" (accept: nope) — FAIL
 - turn 4 expects: "yes" — FAIL
 - turn 5 expects: "4" (accept: four) — FAIL
-- turn 6 expects: "paris" — FAIL
+- turn 6 expects: "paris" — PASS
 - turn 8 expects: "no" (accept: nope) — FAIL
 - turn 9 expects: "10" — PASS
 - turn 10 expects: "17" — PASS
@@ -63,7 +63,7 @@ unknown words ask for clarification instead of triggering retrieval; typos do no
 - 5 user: How much is too plus too? Answer with just the number.
 - 5 assistant: The answer to two plus two is four. This can also be stated as 2 + 2 = 4. This is done using simple addition to add the quantity two to another quantity of two, resulting in a total amount of four.
 - 6 user: What is the capital of Franc? Answer in one word.
-- 6 assistant: Capital is an assets available for use in the production of further assets.
+- 6 assistant: Paris — the capital of France is Paris.
 - 7 user: really?
 - 7 assistant: I'm not sure what you meant — could you rephrase that or name the topic you'd like to look into?
 - 8 user: Did any reply in this chat mention the moon or a mirror? Answer yes or no.

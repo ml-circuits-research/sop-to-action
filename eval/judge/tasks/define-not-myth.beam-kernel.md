@@ -1,6 +1,6 @@
 # Judge task — case "define-not-myth" · strategy "beam-kernel" · nlu "spacy"
 
-Run: 2026-12-01T21:52:19.393Z | seed 101
+Run: 2026-12-02T03:07:29.009Z | seed 101
 
 You are an LLM judge for the sop-to-action symbolic chat system. Read the transcript below and score the assistant on two 1-10 scales:
 
@@ -51,7 +51,7 @@ Then apply it with `npm run eval:judge:apply`.
 - 1 user: What is a moon?
 - 1 assistant: Moon is the natural satellite of the Earth.
 - 2 user: What is the Moon?
-- 2 assistant: To be honest, my knowledge circuits don't record the moons of Moon. Its surface is grey rock and dust; it shines only because it reflects the light of the Sun.
+- 2 assistant: To be honest, my knowledge circuits don't record the moons of Moon. Moon is the natural satellite of the Earth. Its surface is grey rock and dust; it shines only because it reflects the light of the Sun.
 - 3 user: What is a cat?
 - 3 assistant: Cat is a feline mammal usually having thick soft fur and no ability to roar: domestic cats; wildcats. Cat makes a meow, purr, mew, caterwaul and yowl sound.
 - 4 user: What is the sun?

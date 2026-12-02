@@ -1,4 +1,13 @@
-Run: 2026-12-01T21:52:19.393Z | seed 101
+Run: 2026-12-02T03:07:29.009Z | seed 101
+
+## ensemble (nlu: spacy)
+
+Final answers:
+- turn 18: I don't have a verified answer to that one. [FAIL]
+- turn 19: A comet is a lump of ice and dust that grows a bright tail when it comes near the Sun. [FAIL]
+- turn 20: 0 — Venus has 0 moons. [PASS]
+
+Auto: 1/3
 
 ## decision-table (nlu: spacy)
 
@@ -39,7 +48,7 @@ Auto: 1/3
 ## episodic-qud (nlu: spacy)
 
 Final answers:
-- turn 18: 5830 — A day on Venus lasts about 5830 hours. [FAIL]
+- turn 18: A comparison needs two things I know; [FAIL]
 - turn 19: A comet is a lump of ice and dust that grows a bright tail when it comes near the Sun. [FAIL]
 - turn 20: 0 — Venus has 0 moons. [PASS]
 

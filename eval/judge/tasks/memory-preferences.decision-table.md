@@ -1,6 +1,6 @@
 # Judge task — case "memory-preferences" · strategy "decision-table" · nlu "spacy"
 
-Run: 2026-12-01T21:52:19.393Z | seed 101
+Run: 2026-12-02T03:07:29.009Z | seed 101
 
 You are an LLM judge for the sop-to-action symbolic chat system. Read the transcript below and score the assistant on two 1-10 scales:
 
@@ -55,7 +55,7 @@ Long-range memory of identity and likes, plus adherence to a mid-chat brevity re
 - 4 user: Nice. So what makes a lighthouse useful to a ship at night?
 - 4 assistant: Want to stay with chat or switch to something else?
 - 5 user: Quick one: what's the tallest lighthouse you know of?
-- 5 assistant: Yes, quick is in my knowledge graph — any area of the body that is highly sensitive to pain (as the flesh underneath the skin or a fingernail or toenail). What would you like to ask about quick? Quick is an any area of the body that is highly sensitive to pain (as the flesh underneath the skin or a fingernail or toenail). Quick is an area. Lighthouse is used for guiding ships.
+- 5 assistant: Yes, quick is in my knowledge graph — any area of the body that is highly sensitive to pain (as the flesh underneath the skin or a fingernail or toenail). What would you like to ask about quick? Quick is an any area of the body that is highly sensitive to pain (as the flesh underneath the skin or a fingernail or toenail). Quick is an area. Lighthouse is a tower with a light that gives warning of shoals to passing ships.
 - 6 user: Ha, fair enough. I also love sea shanties, if that tells you anything.
 - 6 assistant: A related detail is that lighthouse is a building. Lighthouse is roughly 30 m long. Want to stay with lighthouse or switch to something else?
 - 7 user: Switching gears — could you explain why the sea looks blue?
@@ -65,15 +65,15 @@ Long-range memory of identity and likes, plus adherence to a mid-chat brevity re
 - 9 user: Got it. So why is the sea blue, in one line?
 - 9 assistant: Sea is blue. On the same thread, sea is a division of an ocean or a large body of salt water partially enclosed by land.
 - 10 user: Better, thanks. Do you like riddles?
-- 10 assistant: Any time — ask away whenever you need something.
+- 10 assistant: You're welcome.
 - 11 user: Here's one: what has a ring but no finger?
-- 11 assistant: To be honest, my knowledge circuits don't record the rings of finger. Finger is an any of the terminal members of the hand (sometimes excepting the thumb).
+- 11 assistant: To be honest, my knowledge circuits don't record the rings of finger. The part of of finger is hand.
 - 12 user: Hmm, a phone, or a tree? Which fits better?
 - 12 assistant: Phone is an electronic equipment that converts sound into electrical signals that can be transmitted over distances and then converts received signals back into sounds. Phone is used for talking.
 - 13 user: Let's talk tides for a second — moon or sun, which pulls harder?
-- 13 assistant: A related detail is that Tide was driven by tidal force. And since you're into lighthouse, there's a neat connection: just like lighthouse, Sun also shares colour: white.
+- 13 assistant: A related detail is that tides are the periodic rise and fall of sea level resulting from the differential gravitational forces exerted primarily by the Moon and the Sun, combined with inertial effects associated with the Earth–Moon system's orbital motion and the Earth's rotation. Tying this back to lighthouse that you enjoy: just like lighthouse, Sun also shares size: huge.
 - 14 user: And does the moon cause two high tides a day, or just one?
-- 14 assistant: To be honest, my knowledge circuits don't record the cause of two and my knowledge circuits don't record the cause of high. On the same thread, two is a digit.
+- 14 assistant: To be honest, my knowledge circuits don't record the cause of two and my knowledge circuits don't record the cause of high. Tide was driven by tidal force.
 - 15 user: You're fun. Did you notice I've been steering us toward the coast all along?
 - 15 assistant: Want to stay with Tide or switch to something else?
 - 16 user: Right. Let me test you: what do you remember about me so far?

@@ -1,6 +1,6 @@
 # Judge task — case "qud-followup" · strategy "horn-regression" · nlu "spacy"
 
-Run: 2026-12-01T21:52:19.393Z | seed 101
+Run: 2026-12-02T03:07:29.009Z | seed 101
 
 You are an LLM judge for the sop-to-action symbolic chat system. Read the transcript below and score the assistant on two 1-10 scales:
 
@@ -57,7 +57,7 @@ Follow-up questions that resolve against the planet the conversation is currentl
 - 3 user: How many moons does it have? Answer with only the number.
 - 3 assistant: 0 — Mercury has 0 moons.
 - 4 user: And how big is it compared with Earth?
-- 4 assistant: We already touched on Earth — want a different angle, or a new question?
+- 4 assistant: Mercury orbits closest to the Sun in about 88 Earth days, and its airless rocky surface is heavily cratered like the Moon.
 - 5 user: Next slide: Mars.
 - 5 assistant: Want to stay with Mars or switch to something else?
 - 6 user: How many moons does it have? Answer with only the number.
@@ -69,9 +69,9 @@ Follow-up questions that resolve against the planet the conversation is currentl
 - 9 user: How many moons does it have? Answer with only the number.
 - 9 assistant: 16 — Neptune has about 16 moons.
 - 10 user: That is far more than I expected. How big is it compared with Earth?
-- 10 assistant: I've said what I have on Neptune without repeating myself. Ask about something else and I'll dig in
+- 10 assistant: We already touched on Neptune — want a different angle, or a new question?
 - 11 user: So the running order is Mercury, Mars, Neptune.
-- 11 assistant: We already touched on Neptune — want a different angle, or a new question?
+- 11 assistant: I've said what I have on Neptune without repeating myself. Ask about something else and I'll dig in
 - 12 user: A colleague insists Neptune is the coldest planet. Is that true?
 - 12 assistant: Yes — Neptune has about 16 moons. Want to stay with planet or switch to something else?
 - 13 user: Fine, I'll put that in the notes with a caveat.
@@ -79,9 +79,9 @@ Follow-up questions that resolve against the planet the conversation is currentl
 - 14 user: Now the numbers have to be right, so let me check them again before printing.
 - 14 assistant: Want to stay with Numbers or switch to something else?
 - 15 user: I'll redo them in slide order, and keep the phrasing identical each time.
-- 15 assistant: I've said what I have on Numbers without repeating myself. Ask about something else and I'll dig in
+- 15 assistant: We already touched on Numbers — want a different angle, or a new question?
 - 16 user: Back to Mars, please.
-- 16 assistant: We already touched on Mars — want a different angle, or a new question?
+- 16 assistant: I've said what I have on Mars without repeating myself. Ask about something else and I'll dig in
 - 17 user: How many moons does it have? Answer with only the number.
 - 17 assistant: 2 — Mars has 2 moons.
 - 18 user: Now back to slide one, Mercury. How many moons does it have? Answer with only the number.
