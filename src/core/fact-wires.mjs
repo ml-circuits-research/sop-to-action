@@ -153,6 +153,7 @@ export function loadFactContext({ projectionSop, worldText, worldTexts, format }
   const projections = facts.filter((wire) => wire.type === 'fact.projection');
   const [projection] = projections;
   const preference = facts.find((wire) => wire.type === 'fact.preference');
+  if (!projections.length && projectionSop == null && worldText == null && worldTexts == null) return facts;
   if (projections.length !== 1 || !preference) throw new Error('Fact context requires one projection and a default preference');
   const selected = format ?? attrFirst(preference, 'format');
   if (!facts.some((wire) => wire.type === 'fact.templates' && attrFirst(wire, 'format') === selected)) {
