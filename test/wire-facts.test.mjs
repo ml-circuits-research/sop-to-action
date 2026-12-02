@@ -3,12 +3,14 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
+import { Circuit } from '../src/core/circuit.mjs';
 import { factWireSemantics, loadFactContext, projectFactWorld } from '../src/core/fact-wires.mjs';
-import { graphRulePrimitive, loadGraphRules } from '../src/core/graph-rules.mjs';
+import { graphRulePrimitive, loadGraphRules, runGraphProgram } from '../src/core/graph-rules.mjs';
 import { SchemaValidator } from '../src/core/schema-validator.mjs';
 import { attrFirst, attrValues, formatSop, parseSop, writeVal } from '../src/core/sop.mjs';
 import { replayWaves } from '../src/core/wave-executor.mjs';
 import { executeWireStage, loadWireStages } from '../src/core/wire-stages.mjs';
+import { runWireTurn } from '../src/strategies/wire.mjs';
 
 const rules = new URL('../knowledge/rules/wire/factual/', import.meta.url);
 const factRules = parseSop(readFileSync(new URL('projection.sop', rules), 'utf8'));
@@ -64,6 +66,63 @@ test('Changing the admitted fact changes the answer; missing knowledge abstains'
   assert.equal(attrFirst(absent.result, 'result'), 'missing');
   assert.equal(attrFirst(absent.result, 'original'), undefined);
   assert.match(attrFirst(absent.answer, 'text'), /no fact about Atlantis/);
+});
+
+test('Previously frozen factual requests can invoke without a phrase variant', () => {
+  const input = parseSop(`
+@request fact.request projection=$view snapshot=$snapshot key="Petra"
+@job fact.job request=$request step=$step
+@step plan.step outputs=$artifact
+@format wire.state_selected key=fact_format value=value
+@templates fact.templates format=value
+`);
+  const { wires } = runGraphProgram(input, loadGraphRules(new URL('public-invoke.sop', rules)));
+  const queries = wires.filter((wire) => wire.type === 'fact.query');
+  assert.equal(queries.length, 1);
+  assert.equal(attrFirst(queries[0], 'key'), 'Petra');
+  assert.equal(attrFirst(queries[0], 'variant'), undefined);
+});
+
+test('Public wire resumes a frozen key-only fact plan with its admitted format and source', async () => {
+  const { createSynthesizer } = await import('../src/index.mjs');
+  const synth = await createSynthesizer({ nluStrategy: 'hmm-rules', storage: 'memory' });
+  try {
+    const context = loadFactContext({ format: 'sentence' });
+    const snapshot = context.find((wire) => wire.type === 'fact.snapshot');
+    const projection = attrFirst(snapshot, 'projection');
+    const frozen = Circuit.fromSop(`
+@turn.raw wire.raw text="What is Petra?"
+@q syntax.clause form=interrogative verb="is" subject=$entity complement=$wh
+@entity syntax.nominal head="Petra"
+@wh syntax.nominal head="What"
+@request fact.request source=$q projection=$${projection} snapshot=$${snapshot.id} key=Petra
+@intent turn.intent kind=ask_question source=q
+@goal plan.goal kind=answer_question mode=ask_question status=solving artifact=answer intents=$intent steps=$step
+@step plan.step cap=fact.query order=1 level=primitive status=executable requires=retrieve_fact serves_intent=$intent inputs=$${snapshot.id} outputs=$artifact
+@job fact.job request=$request step=$step
+@artifact wire.slot
+@reply1 wire.slot
+@answer wire.answer goal=$goal artifact=$artifact move=artifact result=answered
+@stage.plan_to_invocation.entry exec.graph stage=plan_to_invocation rule_world=invoke.sop interface=graph_rewrite input=$step input=$job input=$request input=$answer ${context.map(({ id }) => `input=$${id}`).join(' ')}
+${formatSop(context)}
+`);
+    const resumed = runWireTurn(frozen, { fromStage: 'plan_to_invocation', schemaValidator: synth.schemaValidator });
+    const [query] = resumed.circuit.byType('fact.query');
+    const [result] = resumed.circuit.byType('fact.result');
+    const [publish] = resumed.circuit.byType('fact.publish');
+    const value = attrFirst(parseSop(source).find(({ id }) => id === 'k.cul.petra'), 'lead_fact');
+    assert.equal(resumed.status, 'answered');
+    assert.equal(attrFirst(query, 'key'), 'Petra');
+    assert.equal(attrFirst(query, 'variant'), undefined);
+    assert.equal(attrFirst(result, 'original'), 'k.cul.petra');
+    assert.equal(attrFirst(result, 'world'), geography);
+    assert.ok(attrValues(publish, 'input').includes('cnl.sentence'));
+    assert.equal(attrFirst(resumed.circuit.get('reply1'), 'text'),
+      `The catalog records the following description for Petra. ${value}`);
+    assert.ok(resumed.stages.every(({ proof }) => proof.replayEqual));
+  } finally {
+    await synth.close();
+  }
 });
 
 test('Public default chat reads the admitted world and follows an explicit format profile', async () => {
