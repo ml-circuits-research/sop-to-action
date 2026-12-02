@@ -30,7 +30,8 @@ Declares how the reader separates an opted-in directive from a supplied passage.
 | `verb` | 1+ | string | Lowercase opening verb that opts into this boundary. |
 | `prefix` | 0+ | string | Lowercase phrase of one to four words permitted before the verb, such as `please` or `could you`. |
 | `separator` | 1 | string | Boundary punctuation followed by one space, tab, LF, or CRLF. Subsequent whitespace remains in the passage. |
-| `activation` | 0–1 | `separator` | Require the boundary punctuation somewhere in the turn before reserving the opening. An omitted value reserves the configured opening even when a delimiter is missing. |
+| `layout` | 0+ | `line`, `question_line` | Optional layout delimiters. The first LF or CRLF can separate the header from the source. `question_line` also permits a terminal question mark before that line break and omits it from the parsed header. Subsequent line breaks stay in the source. |
+| `activation` | 0–1 | `separator` | Reserve the configured opening only when punctuation or a configured layout delimiter is present. An omitted value reserves the opening even when a delimiter is missing. |
 | `max_header` | 1 | integer 1–1,024 | Longest directive before the separator, in UTF-16 code units. |
 
 ### `turn.context`

@@ -3,6 +3,7 @@
 @nlu.source_envelope.verb core.slot of=nlu.source_envelope key=verb kind=string many=true required=true
 @nlu.source_envelope.prefix core.slot of=nlu.source_envelope key=prefix kind=string many=true
 @nlu.source_envelope.separator core.slot of=nlu.source_envelope key=separator kind=string required=true
+@nlu.source_envelope.layout core.slot of=nlu.source_envelope key=layout enum=line enum=question_line many=true
 @nlu.source_envelope.activation core.slot of=nlu.source_envelope key=activation enum=separator
 @nlu.source_envelope.max_header core.slot of=nlu.source_envelope key=max_header kind=integer min=1 max=1024 required=true
 

@@ -11,6 +11,8 @@ const opener = /^[ \t\r\n"“”«»„'‘’\x60]*(\p{L}+)(?=$|[ \t\r\n,:.!?;"
 const nextOpenerWord = /,?[ \t\r\n]+(\p{L}+)(?=$|[ \t\r\n,:.!?;"“”«»„'‘’\x60])/uy;
 const uncertainHeader = /[.!?;:"“”«»„'‘’\x60\r\n]/u;
 const separatorSpace = /^(?:\r\n|[ \t\n])/u;
+const lineBreak = /\r?\n/u;
+const questionEnd = /\?[ \t]*$/u;
 let boundaryConfig;
 
 function loadBoundaries() {
@@ -28,16 +30,33 @@ function loadBoundaries() {
       throw new Error('Invalid source envelope boundary: ' + wire.id);
     }
     return { id: wire.id, verbs: new Set(verbs), prefixes: prefixes.map((phrase) => phrase.split(' ')),
-      separator, activation: attrFirst(wire, 'activation'), maxHeader: Number(attrFirst(wire, 'max_header')) };
+      separator, layouts: new Set(attrValues(wire, 'layout')), activation: attrFirst(wire, 'activation'), maxHeader: Number(attrFirst(wire, 'max_header')) };
   });
   return { rules, prefixLimit: Math.max(0, ...rules.flatMap(({ prefixes }) => prefixes.map((prefix) => prefix.length))) };
+}
+
+function projectBoundary(text, { separator, layouts }) {
+  const punctuationAt = text.indexOf(separator);
+  const firstLine = layouts.size ? lineBreak.exec(text) : null;
+  if (firstLine && (punctuationAt < 0 || firstLine.index < punctuationAt)) {
+    const question = questionEnd.exec(text.slice(0, firstLine.index));
+    const layout = question ? 'question_line' : 'line';
+    return {
+      directiveEnd: question?.index ?? firstLine.index,
+      passageStart: layouts.has(layout) ? firstLine.index + firstLine[0].length : null,
+    };
+  }
+  if (punctuationAt < 0) return null;
+  const afterSeparator = punctuationAt + separator.length;
+  const whitespace = separatorSpace.exec(text.slice(afterSeparator))?.[0];
+  return { directiveEnd: punctuationAt, passageStart: whitespace ? afterSeparator + whitespace.length : null };
 }
 
 /**
  * Project an opt-in delimiter without authorizing any request. The parser reads
  * only the directive for a valid envelope. A malformed opt-in stays opaque.
  * Offsets are UTF-16 indices into the untouched original. The delimiter
- * consumes exactly one space, tab, LF, or CRLF after its punctuation.
+ * consumes one whitespace token after punctuation, or one configured line break.
  */
 export function sourceEnvelopeProjection(value) {
   const text = String(value ?? '');
@@ -52,24 +71,23 @@ export function sourceEnvelopeProjection(value) {
     if (!word) break;
     words.push(word[1].toLowerCase());
   }
-  const matching = rules.filter(({ verbs, prefixes, activation, separator }) =>
-    (verbs.has(words[0]) || prefixes.some((prefix) => verbs.has(words[prefix.length])
-      && prefix.every((word, index) => word === words[index])))
-    && (activation !== 'separator' || text.includes(separator)));
+  const matching = rules.flatMap((rule) => {
+    const { verbs, prefixes, activation } = rule;
+    if (!verbs.has(words[0]) && !prefixes.some((prefix) => verbs.has(words[prefix.length])
+      && prefix.every((word, index) => word === words[index]))) return [];
+    const boundary = projectBoundary(text, rule);
+    return activation === 'separator' && !boundary ? [] : [{ rule, boundary }];
+  });
   if (!matching.length) return { status: 'ordinary' };
   if (matching.length !== 1) return { status: 'quarantined' };
 
-  const [rule] = matching;
-  const directiveEnd = text.indexOf(rule.separator);
-  const directive = text.slice(0, directiveEnd);
-  if (directiveEnd < 1 || directiveEnd > rule.maxHeader || uncertainHeader.test(directive)) {
+  const [{ rule, boundary }] = matching;
+  if (!boundary) return { status: 'quarantined' };
+  const { directiveEnd, passageStart } = boundary;
+  if (directiveEnd < 1 || directiveEnd > rule.maxHeader || uncertainHeader.test(text.slice(0, directiveEnd))
+    || passageStart === null || !/\S/u.test(text.slice(passageStart))) {
     return { status: 'quarantined' };
   }
-  const afterSeparator = directiveEnd + rule.separator.length;
-  const whitespace = separatorSpace.exec(text.slice(afterSeparator))?.[0];
-  if (!whitespace) return { status: 'quarantined' };
-  const passageStart = afterSeparator + whitespace.length;
-  if (!/\S/u.test(text.slice(passageStart))) return { status: 'quarantined' };
   const admission = { type: 'source_envelope', boundary: rule.id, directiveEnd, passageStart, passageEnd: text.length };
   return { status: 'bounded', admission };
 }
