@@ -4,6 +4,7 @@ import { attrFirst, parseSop } from '../../../src/core/sop.mjs';
 import { executeWireStage } from '../../../src/core/wire-stages.mjs';
 import { compileWireProgram } from '../../../src/runtime/program.mjs';
 import { assessExtract, promptFor } from './oracle.mjs';
+import { textRankRegistry } from './textrank.mjs';
 
 const cases = JSON.parse(readFileSync(new URL('./cases.json', import.meta.url), 'utf8'));
 const installed = readFileSync(new URL('../../../knowledge/preferences/defaults/extract.sop', import.meta.url), 'utf8');
@@ -13,7 +14,9 @@ const quote = JSON.stringify;
 const { validator, program: [{ stage, registry, defaults, limits }] } = compileWireProgram(null, 'tool_execution');
 const schemas = new Map([[stage.inputSchema, validator], [stage.outputSchema, validator]]);
 
-function extract(test, method, mode, limit) {
+export function runExtractTool(test, selection, mode, limit) {
+  const method = selection === 'sourceOrder' ? sourceOrder : installed;
+  const activeRegistry = selection === 'textRank' ? textRankRegistry(registry, validator) : registry;
   const prompt = promptFor(test);
   const passage = test.sentences.join(' ');
   const start = prompt.length - passage.length;
@@ -30,12 +33,15 @@ function extract(test, method, mode, limit) {
   ].join('\n'));
   const validation = validator.validate(input, { strictUnknownTypes: true });
   if (!validation.ok) throw new Error('Invalid isolated passage and budget: ' + JSON.stringify(validation.violations));
-  const execution = executeWireStage([...input, ...defaults], stage, registry, { ...limits, schemas });
+  const execution = executeWireStage([...input, ...defaults], stage, activeRegistry, { ...limits, schemas });
   const results = execution.outputs.filter(wire => wire.type === 'tool.extract_result');
   if (execution.status !== 'quiescent' || results.length !== 1) throw new Error('Unexpected extractor output for ' + test.id);
   const result = results[0];
-  const status = attrFirst(result, 'status');
-  const value = attrFirst(result, 'value');
+  return { status: attrFirst(result, 'status'), value: attrFirst(result, 'value') };
+}
+
+export function extractForRanking(test, selection, mode, limit) {
+  const { status, value } = runExtractTool(test, selection, mode, limit);
   return { status, ...assessExtract(test, value, status) };
 }
 
@@ -48,7 +54,7 @@ function summarize(rows, arm) {
   };
 }
 
-export function runRankingIsolation() {
+export function runRankingIsolation({ includeTextRank = false } = {}) {
   const positives = cases.filter(test => !test.control);
   const rows = positives.map(test => {
     const mode = test.exact === undefined ? 'max' : 'exact';
@@ -59,8 +65,9 @@ export function runRankingIsolation() {
       .map(index => test.sentences[index]).join(' ');
     return {
       id: test.id, mode, limit,
-      installed: extract(test, installed, mode, limit),
-      sourceOrder: extract(test, sourceOrder, mode, limit),
+      installed: extractForRanking(test, 'installed', mode, limit),
+      sourceOrder: extractForRanking(test, 'sourceOrder', mode, limit),
+      ...(includeTextRank ? { textRank: extractForRanking(test, 'textRank', mode, limit) } : {}),
       authoredWitness: assessExtract(test, witness, 'extract_found').matched,
     };
   });
@@ -72,13 +79,15 @@ export function runRankingIsolation() {
     positives: rows.length,
     installed: summarize(rows, 'installed'),
     sourceOrder: summarize(rows, 'sourceOrder'),
+    ...(includeTextRank ? { textRank: summarize(rows, 'textRank') } : {}),
     attainable: rows.filter(row => row.authoredWitness).length,
     controls: {
       total: skippedControls.length + 1,
       tested: {
         id: underfill.id,
-        installed: extract(underfill, installed, 'exact', 4),
-        sourceOrder: extract(underfill, sourceOrder, 'exact', 4),
+        installed: extractForRanking(underfill, 'installed', 'exact', 4),
+        sourceOrder: extractForRanking(underfill, 'sourceOrder', 'exact', 4),
+        ...(includeTextRank ? { textRank: extractForRanking(underfill, 'textRank', 'exact', 4) } : {}),
       },
       skipped: skippedControls,
     },
@@ -87,5 +96,5 @@ export function runRankingIsolation() {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  console.log(JSON.stringify(runRankingIsolation(), null, 2));
+  console.log(JSON.stringify(runRankingIsolation({ includeTextRank: process.argv.includes('--textrank') }), null, 2));
 }

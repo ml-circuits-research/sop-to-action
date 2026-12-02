@@ -149,7 +149,7 @@ function coversRequired(sentences, required, source) {
 
 // Score the mean recurrence of distinct content words across unique sentences.
 // Keep every occurrence as evidence while limiting selection to one per identity.
-function rank(sentences, method, bounds) {
+function rank(sentences, method, bounds, scoreCandidates) {
   const seen = new Map();
   const frequency = new Map();
   const stopWords = new Set(attrValues(method, 'stop_word').map(normalize));
@@ -164,17 +164,28 @@ function rank(sentences, method, bounds) {
     for (const term of terms) frequency.set(term, (frequency.get(term) ?? 0) + 1);
     return { sentence, index, terms };
   });
+  scoreCandidates(candidates.filter((candidate) => !candidate.duplicate), frequency, bounds);
+  return candidates;
+}
+
+function scoreRecurrence(candidates, frequency, bounds) {
   for (const candidate of candidates) {
-    if (candidate.duplicate) continue;
     let recurrence = 0;
     for (const term of candidate.terms) recurrence += frequency.get(term) - 1;
     candidate.score = Math.floor(recurrence * bounds.recurrenceWeight / Math.max(1, candidate.terms.size))
       + (candidate.index === 0 ? bounds.leadBonus : 0);
   }
-  return candidates;
 }
 
 export function selectExtract(inputs, node) {
+  return selectRankedExtract(inputs, node, scoreRecurrence);
+}
+
+export function extractSelector(scoreCandidates) {
+  return (inputs, node) => selectRankedExtract(inputs, node, scoreCandidates);
+}
+
+function selectRankedExtract(inputs, node, scoreCandidates) {
   const step = firstType(inputs, 'plan.extract_step');
   const method = firstType(inputs, 'plan.extract_method');
   const passageId = attrFirst(step, 'passage');
@@ -194,7 +205,7 @@ export function selectExtract(inputs, node) {
     } else if (limit > bounds.maxLimit || sentenceCount(sentences) > bounds.maxSentences) {
       status = 'extract_limit';
     } else {
-      const candidates = rank(sentences.filter((sentence) => !structural(sentence)), method, bounds);
+      const candidates = rank(sentences.filter((sentence) => !structural(sentence)), method, bounds, scoreCandidates);
       scores = candidates.map(({ sentence, score, duplicate }, i) => circuit.makeWire(node.id + '.score.' + (i + 1),
         'tool.extract_score', { sentence: sentence.id, score, duplicate_of: duplicate },
         { sentence: 'ref', duplicate_of: 'ref' }));

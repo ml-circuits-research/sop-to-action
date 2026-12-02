@@ -50,3 +50,16 @@ This offline replay runs the normal `tool_execution` stage twice for each of the
 Both methods returned `extract_short` and no text for the control that requests exactly four sentences from a two-sentence passage. The other nine controls fall outside this injected tool contract. They test source admission, operation recognition, or constraints beyond a single sentence budget, so the runner lists them as untested.
 
 A selection assembled from the authored acceptable facts passes all 11 positives. This establishes that the passages and budgets permit a strict success on every case. With both supplied directly, selection still misses required facts on nine installed-method cases. The small authored panel measures its own main-fact preferences. It gives no estimate of how often source order improves extraction on natural requests or how much reader and planner changes would improve end-to-end delivery.
+
+## Optional TextRank comparison
+
+```sh
+node eval/fixtures/extractive-transfer/ranking.mjs --textrank
+node --test eval/fixtures/extractive-transfer/textrank.test.mjs
+```
+
+The third arm uses a fixed adaptation of TextRank. It was specified before examining its output. It uses the same distinct tokens, stop-word exclusions, and unique sentence candidates as the installed method. Edges between different candidates are weighted by the number of shared terms divided by the sum of the log token-set sizes, with sizes floored at two. The walk starts uniformly, runs 100 rounds at damping 0.85, and redistributes mass from isolated sentences uniformly. Scores are rounded to billionths for integer score wires. The existing selector breaks ties by source position and emits its picks in source order. The experiment binds the scorer in a private copy of the normal stage registry. Production uses its existing recurrence scorer. [Mihalcea and Tarau, TextRank](https://aclanthology.org/W04-3252/).
+
+TextRank passed 3/11 strict positives, compared with 2/11 for installed recurrence and 3/11 for source order. It passed harbor fermentation, school internet, and supply duplicates. Source order passed the pollinator trial in place of harbor fermentation. TextRank preserved exact source membership, order, deduplication, and sentence count on all 11 runs, omitted the quoted distractor on 10/11, and abstained on the one tested underfill control. The same nine controls remain outside this isolated comparison.
+
+The graph rewards lexical connectivity. In short passages, no shared content terms can reduce ranking to source order, while a cluster of repeated details can outrank an essential fact stated once. The authored cases diagnose those selection tradeoffs in bounded English passages. Three strict successes and one different choice from the lead baseline leave substantial uncertainty about broader performance.
