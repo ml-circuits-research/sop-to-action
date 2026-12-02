@@ -1,0 +1,69 @@
+@continuity.frame core.type of=continuity.frame closed=true
+@continuity.frame.turn core.slot of=continuity.frame key=turn kind=ref type=turn.input required=true
+@continuity.frame.context core.slot of=continuity.frame key=context kind=ref type=turn.context required=true
+@continuity.frame.reply core.slot of=continuity.frame key=reply kind=ref type=chat.reply required=true
+@continuity.frame.number core.slot of=continuity.frame key=number kind=integer min=1 required=true
+
+@continuity.result_address core.type of=continuity.result_address closed=true
+@continuity.result_address.result core.slot of=continuity.result_address key=result kind=ref type=tool.result required=true
+@continuity.result_address.address core.slot of=continuity.result_address key=address kind=string required=true
+
+@continuity.body core.type of=continuity.body closed=true
+@continuity.body.turn core.slot of=continuity.body key=turn kind=ref type=turn.input required=true
+@continuity.body.root core.slot of=continuity.body key=root kind=ref type=syntax.nominal required=true
+@continuity.body.governor core.slot of=continuity.body key=governor kind=ref type=syntax.clause type=syntax.relation required=true
+@continuity.body.role core.slot of=continuity.body key=role enum=subject enum=complement enum=relation_target required=true
+@continuity.body.text core.slot of=continuity.body key=text kind=string required=true
+@continuity.body.start core.slot of=continuity.body key=start kind=integer min=0 required=true
+@continuity.body.end core.slot of=continuity.body key=end kind=integer min=1 required=true
+
+@continuity.topic core.type of=continuity.topic closed=true
+@continuity.topic.body core.slot of=continuity.topic key=body kind=ref type=continuity.body required=true
+@continuity.topic.clause core.slot of=continuity.topic key=clause kind=ref type=syntax.clause required=true
+
+@continuity.occurrence core.type of=continuity.occurrence closed=true
+@continuity.occurrence.anchor core.slot of=continuity.occurrence key=anchor kind=ref type=continuity.body type=sem.mention type=fixture.binding required=true
+@continuity.occurrence.number core.slot of=continuity.occurrence key=number kind=integer min=1 required=true
+
+@continuity.origin core.type of=continuity.origin closed=true
+@continuity.origin.occurrence core.slot of=continuity.origin key=occurrence kind=ref type=continuity.occurrence required=true
+@continuity.origin.result core.slot of=continuity.origin key=result kind=ref type=tool.result type=fixture.binding required=true
+@continuity.origin.address core.slot of=continuity.origin key=address kind=string required=true
+@continuity.origin.record core.slot of=continuity.origin key=record kind=ref type=kb.record required=true
+@continuity.origin.number core.slot of=continuity.origin key=number kind=integer min=1 required=true
+@continuity.origin.text core.slot of=continuity.origin key=text kind=string required=true
+@continuity.origin.start core.slot of=continuity.origin key=start kind=integer min=0 required=true
+@continuity.origin.end core.slot of=continuity.origin key=end kind=integer min=1 required=true
+
+@continuity.role core.type of=continuity.role closed=true
+@continuity.role.site core.slot of=continuity.role key=site kind=ref type=sem.reference_site required=true
+
+@continuity.proposal core.type of=continuity.proposal closed=true
+@continuity.proposal.earlier core.slot of=continuity.proposal key=earlier kind=ref type=continuity.occurrence required=true
+@continuity.proposal.current core.slot of=continuity.proposal key=current kind=ref type=continuity.occurrence required=true
+@continuity.proposal.candidate core.slot of=continuity.proposal key=candidate kind=ref type=sem.reference_candidate type=fixture.binding required=true
+
+@continuity.attestation core.type of=continuity.attestation closed=true
+@continuity.attestation.proposal core.slot of=continuity.attestation key=proposal kind=ref type=continuity.proposal required=true
+@continuity.attestation.evidence core.slot of=continuity.attestation key=evidence kind=ref type=sem.reference type=fixture.binding required=true
+
+@continuity.entity core.type of=continuity.entity closed=true
+@continuity.entity.origin core.slot of=continuity.entity key=origin kind=ref type=continuity.origin required=true
+@continuity.entity.provenance core.slot of=continuity.entity key=provenance kind=ref type=kb.record required=true
+
+@continuity.member core.type of=continuity.member closed=true
+@continuity.member.occurrence core.slot of=continuity.member key=occurrence kind=ref type=continuity.occurrence required=true
+@continuity.member.entity core.slot of=continuity.member key=entity kind=ref type=continuity.entity required=true
+@continuity.member.parent core.slot of=continuity.member key=parent kind=ref type=continuity.member
+@continuity.member.transition core.slot of=continuity.member key=transition kind=ref type=continuity.transition
+
+@continuity.ambiguity core.type of=continuity.ambiguity closed=true
+@continuity.ambiguity.occurrence core.slot of=continuity.ambiguity key=occurrence kind=ref type=continuity.occurrence required=true
+
+@continuity.transition core.type of=continuity.transition closed=true
+@continuity.transition.earlier core.slot of=continuity.transition key=earlier kind=ref type=continuity.occurrence required=true
+@continuity.transition.current core.slot of=continuity.transition key=current kind=ref type=continuity.occurrence required=true
+@continuity.transition.proof core.slot of=continuity.transition key=proof kind=ref type=sem.reference type=fixture.binding required=true
+
+@fixture.binding core.type of=fixture.binding closed=true
+@fixture.binding.text core.slot of=fixture.binding key=text kind=string required=true

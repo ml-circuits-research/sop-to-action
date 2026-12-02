@@ -1,0 +1,102 @@
+# A description anchor must be the actual public result of a governed topic.
+@continuity.direct_topic graph.rule
+  when="continuity.body id=?body root=?root governor=?clause role=?role inside.role=\"subject complement\""
+  when="syntax.clause id=?clause field.var.role=?root"
+  emit="continuity.topic ref.body=?body ref.clause=?clause"
+
+@continuity.about_topic graph.rule
+  when="continuity.body id=?body root=?root governor=?edge role=relation_target"
+  when="ground.description_target source=?clause target=?root governor=?edge role=relation_target"
+  when="syntax.relation id=?edge from=?clause to=?root fold.marker=about count.marker=1 count.negation=0"
+  emit="continuity.topic ref.body=?body ref.clause=?clause"
+
+@continuity.verified_origin graph.rule stage=1
+  when="continuity.frame turn=?turn context=?context number=?number reply=?reply"
+  when="turn.context id=?context number=?number"
+  when="chat.reply id=?reply source=?lookup result=found text=?value"
+  when="tool.result id=?lookup step=?step relation=description status=found label=?label value=?value count.evidence=1 evidence=?record"
+  when="tool.lookup id=?call input=?step"
+  when="exec.receipt scope=tool_execution operation=tool.lookup activation=?call writes=?lookup writes=?record"
+  when="plan.step id=?step goal=?goal operation=lookup relation=description label=?label"
+  when="plan.goal id=?goal source=?clause relation=description label=?label count.right_label=0 count.property_source=0"
+  when="kb.record id=?record label=?label relation=description value=?value source=?source source_id=?provenance"
+  when="continuity.result_address result=?lookup address=?address"
+  when="continuity.topic clause=?clause body=?body"
+  when="continuity.body id=?body turn=?turn text=?label start=?start end=?end"
+  emit="continuity.occurrence as=?occurrence ref.anchor=?body number=?number"
+  emit="continuity.origin ref.occurrence=?occurrence ref.result=?lookup string.address=?address ref.record=?record number=?number string.text=?label start=?start end=?end"
+
+@continuity.mention_occurrence graph.rule stage=1
+  when="continuity.frame turn=?turn number=?number"
+  when="sem.mention id=?mention turn=?turn nominal=?nominal span=?span form=?form role=?role token=?token"
+  when="sem.reference_form id=?form token=?token field=?field role=?role"
+  when="turn.lexical_span id=?span turn=?turn source=?nominal field=?field occurrence=1 text=?token"
+  emit="continuity.occurrence ref.anchor=?mention number=?number"
+
+@continuity.possessor_role graph.rule stage=1
+  when="sem.reference_site id=?site turn=?turn mention=?mention governor=?clause binding=possessive_role"
+  when="sem.mention id=?mention turn=?turn nominal=?nominal role=possessor"
+  when="syntax.clause id=?clause subject=?nominal"
+  emit="continuity.role ref.site=?site"
+
+@continuity.possessive_complement_role graph.rule stage=1
+  when="sem.reference_site id=?site turn=?turn mention=?mention governor=?clause binding=possessive_role"
+  when="sem.mention id=?mention turn=?turn nominal=?nominal role=possessor"
+  when="syntax.clause id=?clause complement=?nominal"
+  emit="continuity.role ref.site=?site"
+
+@continuity.prepositional_role graph.rule stage=1
+  when="sem.reference_site id=?site turn=?turn mention=?mention governor=?edge binding=prepositional_object"
+  when="sem.mention id=?mention turn=?turn nominal=?nominal role=referent"
+  when="syntax.relation id=?edge to=?nominal count.attachment=0 count.negation=0 count.marker=1"
+  emit="continuity.role ref.site=?site"
+
+# Keep observed candidates separate from commitment. A candidate must
+# rejoin its carried focus to an earlier public result with source evidence.
+@continuity.proposal graph.rule stage=2
+  when="continuity.frame turn=?turn context=?context number=?number"
+  when="turn.context id=?context number=?number"
+  when="continuity.occurrence id=?current anchor=?mention number=?number"
+  when="sem.mention id=?mention turn=?turn span=?span"
+  when="sem.resolution_state turn=?turn mention=?mention basis=?set"
+  when="sem.candidate_set id=?set turn=?turn mention=?mention span=?span candidate=?candidate"
+  when="sem.reference_candidate id=?candidate turn=?turn mention=?mention span=?span origin=previous_description evidence=?focus entity=?entity"
+  when="session.focus id=?focus kind=description relation=description entity=?entity turn=?prior next.turn=?number result_id=?address"
+  when="continuity.origin occurrence=?earlier number=?prior address=?address text=?entity"
+  emit="continuity.proposal as=?proposal ref.earlier=?earlier ref.current=?current ref.candidate=?candidate"
+
+@continuity.attest graph.rule stage=3
+  when="continuity.proposal id=?proposal current=?current candidate=?candidate"
+  when="continuity.occurrence id=?current anchor=?mention number=?number"
+  when="continuity.frame turn=?turn context=?context number=?number"
+  when="sem.resolution_state turn=?turn mention=?mention status=bound count.candidate=1 candidate=?candidate reference=?reference"
+  when="sem.reference id=?reference turn=?turn context=?context mention=?mention candidate=?candidate site=?site governor=?governor binding=?binding focus=?focus"
+  when="sem.reference_candidate id=?candidate evidence=?focus"
+  when="sem.reference_site id=?site turn=?turn mention=?mention governor=?governor binding=?binding"
+  when="continuity.role site=?site"
+  emit="continuity.attestation ref.proposal=?proposal ref.evidence=?reference"
+
+@continuity.anchor graph.rule stage=3
+  when="continuity.origin id=?origin occurrence=?start record=?record"
+  emit="continuity.entity as=?entity ref.origin=?origin ref.provenance=?record"
+  emit="continuity.member ref.occurrence=?start ref.entity=?entity"
+
+@continuity.ambiguous graph.rule stage=4
+  when="continuity.proposal current=?current earlier=?left"
+  when="continuity.proposal current=?current earlier=?right different.earlier=?left"
+  emit="continuity.ambiguity ref.occurrence=?current"
+
+@continuity.unique_edge graph.rule stage=5
+  when="continuity.proposal id=?edge earlier=?earlier current=?current"
+  when="continuity.attestation proposal=?edge evidence=?evidence"
+  when="continuity.occurrence id=?current number=?later"
+  when="continuity.occurrence id=?earlier less.number=?later"
+  unless="continuity.ambiguity occurrence=?current"
+  unless="continuity.origin occurrence=?current"
+  unless="continuity.proposal current=?current different.id=?edge"
+  emit="continuity.transition ref.earlier=?earlier ref.current=?current ref.proof=?evidence"
+
+@continuity.propagate graph.rule stage=6
+  when="continuity.transition id=?transition earlier=?earlier current=?current"
+  when="continuity.member id=?parent occurrence=?earlier entity=?entity"
+  emit="continuity.member ref.occurrence=?current ref.entity=?entity ref.parent=?parent ref.transition=?transition"

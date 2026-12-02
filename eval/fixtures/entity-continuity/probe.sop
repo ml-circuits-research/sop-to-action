@@ -1,0 +1,35 @@
+# The second account belongs to a different Alex, despite identical spelling.
+@first kb.record label="Alex" relation=description source=fixture source_id="red-team-account" value="Alex opened the ticket."
+@open.text fixture.binding text="Alex opened the ticket."
+@second kb.record label="Alex" relation=description source=fixture source_id="blue-team-account" value="Alex began the audit."
+@audit.text fixture.binding text="Alex began the audit."
+@open continuity.occurrence anchor=$open.text number=1
+@audit continuity.occurrence anchor=$audit.text number=2
+@red.origin continuity.origin occurrence=$open record=$first result=$open.text address="open.text" number=1 start=0 end=4 text="Alex"
+@blue.origin continuity.origin occurrence=$audit record=$second result=$audit.text address="audit.text" number=2 start=0 end=4 text="Alex"
+
+# Each controlled evidence wire stands for an independently supplied link.
+# The prototype is not inferring that "Their" or "She" identifies this Alex.
+@update continuity.occurrence anchor=$update.text number=3
+@close continuity.occurrence anchor=$close.text number=4
+@update.proposal continuity.proposal earlier=$open current=$update candidate=$update.evidence
+@update.evidence fixture.binding text="The ticket owner replied."
+@update.attestation continuity.attestation proposal=$update.proposal evidence=$update.evidence
+@close.proposal continuity.proposal earlier=$update current=$close candidate=$close.evidence
+@close.evidence fixture.binding text="Their team closed the ticket."
+@close.attestation continuity.attestation proposal=$close.proposal evidence=$close.evidence
+
+# Two different antecedents are left visible even when both links are supplied.
+@dispute continuity.occurrence anchor=$dispute.text number=5
+@red.proposal continuity.proposal earlier=$open current=$dispute candidate=$update.evidence
+@blue.proposal continuity.proposal earlier=$audit current=$dispute candidate=$close.evidence
+@red.attestation continuity.attestation proposal=$red.proposal evidence=$update.evidence
+@blue.attestation continuity.attestation proposal=$blue.proposal evidence=$close.evidence
+
+# A bare proposal without supplied grammatical evidence stays uncommitted.
+@unknown continuity.occurrence anchor=$unknown.text number=6
+@unlicensed.proposal continuity.proposal earlier=$audit current=$unknown candidate=$unknown.text
+@update.text fixture.binding text="The ticket owner replied."
+@close.text fixture.binding text="Their team closed the ticket."
+@dispute.text fixture.binding text="Alex disputed the report."
+@unknown.text fixture.binding text="What about her?"
