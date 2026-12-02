@@ -112,13 +112,18 @@ function collectEvidence(constituent, nominal, relation, span) {
 }
 
 export function assembleNominalPhrases(inputs, query) {
-  const turn = inputs.find(wire => wire.type === 'turn.input');
+  const turns = inputs.filter(wire => wire.type === 'turn.input');
+  const [turn] = turns;
+  if (turns.length !== 1 || turn.id !== attrFirst(query, 'turn')) return {};
   const policy = inputs.find(wire => wire.id === attrFirst(query, 'policy'));
   const lexical = inputs.filter(wire => wire.type === 'turn.lexical_span');
-  if (!turn || !policy || !lexical.length || !lexical.every(wire => attrFirst(wire, 'turn') === turn.id)) return {};
+  const anchors = lexical.filter(wire => attrFirst(wire, 'first') === '0');
+  if (policy?.type !== 'sem.nominal_phrase_policy' || anchors.length !== 1
+      || anchors[0].id !== attrFirst(query, 'anchor')
+      || !lexical.every(wire => attrFirst(wire, 'turn') === turn.id)) return {};
   const text = attrFirst(turn, 'text');
   const passages = inputs.filter(wire => wire.type === 'turn.passage');
-  if (passages.length > 1) return {};
+  if (passages.length > 1 || (passages.length && attrFirst(passages[0], 'turn') !== turn.id)) return {};
   const directiveEnd = passages.length ? Number(attrFirst(passages[0], 'directive_end')) : text.length;
   if (!Number.isSafeInteger(directiveEnd) || directiveEnd > text.length) return {};
   const words = wordsOf(text.slice(0, directiveEnd));

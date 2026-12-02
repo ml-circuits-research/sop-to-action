@@ -18,5 +18,7 @@
 @sem.nominal_phrase_policy.gap core.slot of=sem.nominal_phrase_policy key=gap kind=string required=true
 
 @sem.nominal_phrase_query core.type of=sem.nominal_phrase_query closed=true
+@sem.nominal_phrase_query.turn core.slot of=sem.nominal_phrase_query key=turn kind=ref type=turn.input required=true
+@sem.nominal_phrase_query.anchor core.slot of=sem.nominal_phrase_query key=anchor kind=ref type=turn.lexical_span required=true
 @sem.nominal_phrase_query.policy core.slot of=sem.nominal_phrase_query key=policy kind=ref type=sem.nominal_phrase_policy required=true
 @sem.nominal_phrase_query.input core.slot of=sem.nominal_phrase_query key=input kind=ref type=turn.input type=turn.passage type=turn.lexical_span type=syntax.clause type=syntax.nominal type=syntax.relation type=sem.nominal_phrase_policy many=true required=true

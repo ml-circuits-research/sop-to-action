@@ -13,4 +13,4 @@
   collect="syntax.relation as=?relations"
   collect="turn.lexical_span turn=?turn as=?spans"
   collect="turn.passage turn=?turn as=?passages"
-  emit="sem.nominal_phrase_query ref.policy=?policy ref.input=?policy ref.input=?turn refs.input=?nominals refs.input=?clauses refs.input=?relations refs.input=?spans refs.input=?passages"
+  emit="sem.nominal_phrase_query ref.turn=?turn ref.anchor=?anchor ref.policy=?policy ref.input=?policy ref.input=?turn refs.input=?nominals refs.input=?clauses refs.input=?relations refs.input=?spans refs.input=?passages"

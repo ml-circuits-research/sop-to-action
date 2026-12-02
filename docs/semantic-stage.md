@@ -25,14 +25,33 @@ Use an empty, explicitly evaluated candidate set for a search that found nothing
 
 | Wire asserting a decision | Mandatory context | How a missing or inconsistent value surfaces |
 | --- | --- | --- |
+| `sem.nominal_phrase_query` | Source turn, its unique first lexical occurrence, assembly policy and evidence inventory | A crossed anchor, a second input turn or a passage belonging to another turn prevents assembly. |
 | `sem.nominal_phrase` | Source turn, root, unique syntactic governor, occupied role, assembly policy, nominals, ordered lexical spans, offsets and exact text | Missing required fields fail schema validation. The assembler skips an unaligned or multiply owned root. A qualified act matches the same root, governor and role as its own grammatical object port. |
 | `sem.definition_question` | Source turn, governing clause, target nominal, nominal phrase, lexical question policy and spans for the question word, auxiliary and verb | Planning requires one constituent in the policy's target role, with the exact wording from the turn. An unexpected qualifier, unmatched source text or contextual nominal leaves the lookup unplanned. |
-| `sem.reference_candidate` | Mention, its lexical span, entity, origin and typed context evidence | The producer checks an adjacent-turn description focus or a governed earlier nominal with an aligned span. Resolution counts the proposals derived from those checks. |
-| `sem.reference` | Mention, selected candidate, grammatical site, its governor and binding, focus and entity | The property planner joins the site to the same mention, governor and binding and verifies the candidate's lexical context and adjacent-turn focus. |
+| `sem.reference_candidate` | Current input turn, mention, its lexical span, entity, origin and typed context evidence | The producer checks an adjacent-turn description focus or a governed earlier nominal with an aligned span. Resolution counts the proposals derived from those checks. |
+| `sem.reference` | Current input turn and numbered context frame, mention, selected candidate, grammatical site, its governor and binding, focus and entity | The property planner joins the site to the same mention, governor and binding and verifies the candidate's lexical context and adjacent-turn focus. |
 | `sem.artifact_request` | Current input turn, source clause, governed object, requested operation and matched revision form | The producer matches the clause's verb and optional modifier against that form before emitting the request. The target and a unique eligible prior delivery are still needed for execution. |
-| `sem.resolution_state` | Mention, status and the evaluated candidate set | Even an empty search has an address. The producing rules match zero, one or multiple licensed candidates on the set for that mention before declaring the outcome. Only a committed binding carries a selected reference. |
+| `sem.resolution_state` | Current input turn, mention, status and the evaluated candidate set with its referring span | Even an empty search has an address. The producing rules match zero, one or multiple licensed candidates on the set for that mention before declaring the outcome. Only a committed binding carries a selected reference. |
 
 Three checks have different responsibilities. The closed schema checks presence, cardinality, value type and the type of a referenced wire. The semantic producer discovers the value from syntax, aligned text, policy or session evidence. The consuming rule verifies the relationships needed for its own action. A schema-valid pointer to the wrong clause is a real counterexample. Both candidate origins require an `evidence` reference. The previous-turn branch links to a sourced description focus. The local branch links to a syntactic anchor and retains the earlier head-word span. The producing rules check the origin-specific relationships before licensing candidates for resolution. Empty candidate sets remain representable. Old saved semantic circuits need to be regenerated from syntax or supplied with the actual witnesses before use. [Schemas](https://github.com/ml-circuits-research/sop-to-action/tree/main/knowledge/schema/semantic) · [Mismatched site fixtures](https://github.com/ml-circuits-research/sop-to-action/blob/main/eval/stages/semantic-reference-cases.mjs)
+
+## How “its” reaches a capital lookup
+
+On the frozen two-turn fixture, “Describe Uruguay.” delivers a description and exports its source result as a focus on turn 1. In “What is its capital?” the lexical span at offsets [8, 11) belongs to the dependent of the nominal for *capital*. The mention, grammatical site, license, candidate, candidate set, resolution and selected reference all require the current input. The set also requires the referring span. The reference carries the numbered context frame. The property rule checks that the focus came from the immediately preceding turn and that precisely one candidate survived for this occurrence. The plan retains the reference through `property_source`. Montevideo comes from a separate capital edge. These are selected wires from the fixture run. [Replay and independently checked facts](https://github.com/ml-circuits-research/sop-to-action/tree/main/eval/fixtures/discourse-reference)
+
+```sop
+@turn.context turn.context number=2
+@carry.1.gr.a826f4b6ead9f9ab0411e4fe session.focus kind=description relation=description entity="Uruguay" turn=1 result_id="gr.43c6a414cf9568e0bafea904.result"
+@gr.e81db8edec4d75258d4ce168 sem.mention turn=$turn.input nominal=$x2 span=$turn.input.span.3 form=$sem.forms.4 role=possessor token="its"
+@gr.a30ae1e953da5d3778d55d79 sem.reference_site turn=$turn.input mention=$gr.e81db8edec4d75258d4ce168 governor=$x1 binding=possessive_role
+@gr.dd9c15c1abee99d403d65621 sem.reference turn=$turn.input context=$turn.context candidate=$gr.e08eb32f76ad7d2d5118ac54 site=$gr.a30ae1e953da5d3778d55d79 mention=$gr.e81db8edec4d75258d4ce168 governor=$x1 binding=possessive_role focus=$carry.1.gr.a826f4b6ead9f9ab0411e4fe entity="Uruguay"
+@gr.9253894c2180431534cfaa1f sem.candidate_set turn=$turn.input span=$turn.input.span.3 mention=$gr.e81db8edec4d75258d4ce168 candidate=$gr.e08eb32f76ad7d2d5118ac54
+@gr.29eaeea50d9b8795563f9733 sem.resolution_state turn=$turn.input mention=$gr.e81db8edec4d75258d4ce168 basis=$gr.9253894c2180431534cfaa1f reference=$gr.dd9c15c1abee99d403d65621 candidate=$gr.e08eb32f76ad7d2d5118ac54 status=bound
+@gr.3c4d2175860b429e726e78ec plan.goal source=$x1 context=$carry.1.gr.a826f4b6ead9f9ab0411e4fe property_source=$gr.dd9c15c1abee99d403d65621 property_nominal=$x2 relation=capital label="Uruguay"
+@gr.5eb22854d3736833f9acdea9.reply chat.reply text="The capital of Uruguay is Montevideo." result=found source=$gr.3d97c60f744ba82e0d515afe template=$template.property_statement
+```
+
+Removing the turn reference fails the closed schema. Pointing it to another valid turn or swapping the referring occurrence breaks the join. Neither defect should authorize a plan. On the 13-case factual replay the independent oracle verified this complete chain in five cases. Four also had a verified property answer. The 18-case broader discourse replay had no verified factual binding.
 
 ## Bind a lexical question
 

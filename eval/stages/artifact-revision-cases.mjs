@@ -29,7 +29,7 @@ function input(text, head, { dependent = [], span = true, syntax = clause() } = 
 
 const pronoun = input('Shorten it.', 'it');
 const named = input('Shorten the last story.', 'story', { dependent: ['the', 'last'] });
-const mention = '@m sem.mention nominal=$object span=$head form=$sem.forms.1 role=referent token="it"';
+const mention = '@m sem.mention turn=$turn nominal=$object span=$head form=$sem.forms.1 role=referent token="it"';
 const target = '@target sem.artifact_target span=$head';
 const candidate = '@candidate sem.artifact_candidate target=$target artifact=$story';
 const other = '@other sem.artifact_candidate target=$target artifact=$description';
@@ -53,7 +53,7 @@ export const artifactRevisionCases = [
   ], [mention, target + ' match=any selector=$m', candidate, reference]),
   test(semantics, 'unknown-comparative-does-not-select-artifact', [
     ...input('Make it red.', 'it', { syntax: clause('Make') + ' modifier="red"' }), prior,
-  ], [mention, '@status sem.resolution_state mention=$m status=no_candidate']),
+  ], [mention, '@status sem.resolution_state turn=$turn mention=$m status=no_candidate']),
   test(semantics, 'generic-pronoun-abstains-with-two-artifacts', [...pronoun, prior, competing],
     [mention, target + ' match=any selector=$m', candidate, other]),
   test(semantics, 'definite-kind-disambiguates', [...named, prior, competing],
@@ -82,7 +82,7 @@ export const artifactRevisionCases = [
     [mention, target + ' match=any selector=$m']),
   test(semantics, 'missing-lexical-evidence-prevents-target', [...input('Shorten it.', 'it', { span: false }), prior], []),
   test(semantics, 'quotation-cannot-resolve', [...input('“Shorten it.”', 'it'), prior],
-    [mention, '@status sem.resolution_state mention=$m status=no_candidate']),
+    [mention, '@status sem.resolution_state turn=$turn mention=$m status=no_candidate']),
   test(semantics, 'unrecognized-target-qualifier', [
     ...input('Shorten the old story.', 'story', { dependent: ['the', 'old'] }), prior,
   ], []),

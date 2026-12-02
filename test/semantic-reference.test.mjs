@@ -67,10 +67,10 @@ test('derived prior mentions link the governed anchor and its earlier occurrence
 test('unlicensed candidates do not bind or compete with a verified focus', () => {
   const { run } = stageFixture('possessive-role-persists');
   const fabricated = [
-    '@seed sem.mention nominal=$property span=$span form=$sem.forms.4 role=possessor token="its"',
-    '@bad sem.reference_candidate mention=$seed span=$span evidence=$focus entity="Spain" origin=previous_description',
-    '@wrong_origin sem.reference_candidate mention=$seed span=$span evidence=$focus entity="Portugal" origin=prior_mention',
-    '@stale_license sem.candidate_license mention=$seed candidate=$bad',
+    '@seed sem.mention turn=$turn nominal=$property span=$span form=$sem.forms.4 role=possessor token="its"',
+    '@bad sem.reference_candidate turn=$turn mention=$seed span=$span evidence=$focus entity="Spain" origin=previous_description',
+    '@wrong_origin sem.reference_candidate turn=$turn mention=$seed span=$span evidence=$focus entity="Portugal" origin=prior_mention',
+    '@stale_license sem.candidate_license turn=$turn mention=$seed candidate=$bad',
   ].join('\n');
   const result = run(fabricated);
   const candidate = result.outputs.find(({ type }) => type === 'sem.reference_candidate');
@@ -90,5 +90,66 @@ test('the planner rejects a candidate whose claimed origin, focus turn, or menti
       + '\n@different turn.lexical_span turn=$turn source=$question field=head occurrence=1 first=0 last=0 start=0 end=4 text="What"',
   ]) {
     assert.deepEqual(run('', mutate).outputs, []);
+  }
+});
+
+test('semantic resolution exposes the turn, lexical occurrence, and context it used', () => {
+  const { run, validator } = stageFixture('possessive-role-persists');
+  const { wires } = run();
+  const mention = wires.find(wire => wire.type === 'sem.mention');
+  const reference = wires.find(wire => wire.type === 'sem.reference');
+  const state = wires.find(wire => wire.type === 'sem.resolution_state');
+  const basis = wires.find(wire => wire.id === attrFirst(state, 'basis'));
+  assert.equal(attrFirst(reference, 'context'), 'turn.context');
+  assert.equal(attrFirst(state, 'reference'), reference.id);
+  assert.equal(attrFirst(basis, 'mention'), mention.id);
+  assert.equal(attrFirst(basis, 'span'), attrFirst(mention, 'span'));
+  for (const [type, fields] of [
+    ['sem.mention', ['turn']],
+    ['sem.reference_site', ['turn']],
+    ['sem.reference_candidate', ['turn']],
+    ['sem.candidate_license', ['turn']],
+    ['sem.candidate_set', ['turn', 'span']],
+    ['sem.resolution_state', ['turn']],
+    ['sem.reference', ['turn', 'context']],
+  ]) {
+    const wire = wires.find(item => item.type === type);
+    assert.equal(attrFirst(wire, 'turn'), 'turn');
+    for (const key of fields) {
+      const broken = structuredClone(wire);
+      delete broken.attrs[key];
+      assert.ok(validator.validate([broken], { referenceWires: wires }).violations
+        .some(violation => violation.kind === 'open-key' && violation.key === key), type + '.' + key);
+    }
+  }
+});
+
+test('well-typed crossed turn, form, context, and candidate-set references cannot authorize planning', () => {
+  const { run, validator } = stageFixture('resolved-possessor-fills-only-owner');
+  const otherOccurrence = '@other.span turn.lexical_span turn=$turn source=$question field=head occurrence=1 first=0 last=0 start=0 end=4 text="What"';
+  const wrongTurn = '@other.turn turn.input text="What was its capital?"';
+  const otherContext = '@other.context turn.context number=5';
+  const wrongForm = '@other.form sem.reference_form field=dependent role=possessor resolution=unresolved token="its"';
+  for (const [mutate, extra] of [
+    [(input) => input.replace('sem.mention turn=$turn', 'sem.mention turn=$other.turn'), wrongTurn],
+    [(input) => input.replace('sem.reference_site turn=$turn', 'sem.reference_site turn=$other.turn'), wrongTurn],
+    [(input) => input.replace('sem.reference_candidate turn=$turn', 'sem.reference_candidate turn=$other.turn'), wrongTurn],
+    [(input) => input.replace('sem.resolution_state turn=$turn', 'sem.resolution_state turn=$other.turn'), wrongTurn],
+    [(input) => input.replace('sem.candidate_set turn=$turn', 'sem.candidate_set turn=$other.turn'), wrongTurn],
+    [(input) => input.replace('context=$turn.context', 'context=$other.context'), otherContext],
+    [(input) => input.replace('form=$sem.forms.4 nominal=', 'form=$other.form nominal='), wrongForm],
+    [(input) => input.replace('span=$span candidate=$candidate', 'span=$other.span candidate=$candidate'), otherOccurrence],
+    [(input) => input.replace('basis=$basis status=bound', 'basis=$basis status=candidate_only'), ''],
+    [(input) => input + '\n@competing.state sem.resolution_state turn=$turn mention=$mention basis=$basis status=candidate_only candidate=$candidate', ''],
+    [(input) => input + '\n@alternate.basis sem.candidate_set turn=$turn mention=$mention span=$span', ''],
+    [(input) => input.replace(/^@state .+$/um, ''), ''],
+  ]) {
+    const checked = (input) => {
+      const altered = mutate(input);
+      assert.notEqual(altered, input);
+      assert.deepEqual(validator.validate(parseSop(altered + '\n' + extra)).violations, []);
+      return altered;
+    };
+    assert.deepEqual(run(extra, checked).outputs, []);
   }
 });

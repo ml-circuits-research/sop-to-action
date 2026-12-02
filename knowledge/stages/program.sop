@@ -28,7 +28,8 @@
   input_type=sem.artifact_revision_form input_type=sem.artifact_request input_type=sem.artifact_target input_type=sem.artifact_candidate input_type=sem.artifact_reference
   input_type=turn.lexical_span input_type=turn.context input_type=session.artifact input_type=sem.artifact_name internal_type=plan.artifact_target_proof
   internal_type=plan.artifact_revision_binding internal_type=plan.artifact_revision_limit output_type=plan.artifact_revision_outcome
-  input_type=sem.mention input_type=sem.reference_site input_type=sem.reference_candidate input_type=sem.reference
+  input_type=sem.reference_form input_type=sem.mention input_type=sem.reference_site input_type=sem.reference_candidate input_type=sem.reference
+  input_type=sem.candidate_set input_type=sem.resolution_state
   internal_type=ground.context_needed
   rule_world=syntax-to-plan/request-ports.sop context_world=preferences/defaults/request-ports.sop
   input_type=ground.request_form internal_type=ground.request_text internal_type=ground.request_head internal_type=ground.request_ports internal_type=ground.property_target

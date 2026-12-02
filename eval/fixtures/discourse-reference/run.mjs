@@ -171,6 +171,7 @@ if (values.record) {
     summary: {
       referenceDecisionsObserved: results.filter(row => row.referent.startsWith('bound_') || row.referent.startsWith('ambiguous_')).length,
       semanticCredit: results.filter(row => row.semanticCredit).length,
+      currentTurnBindingsVerified: results.filter(row => row.currentTurnBindingVerified).length,
       jointCredit: results.filter(row => row.jointCredit).length,
       downstreamVerified: results.filter(row => row.downstream).length,
       exactMentionsObserved: results.filter(row => row.exactMentions > 0).length,

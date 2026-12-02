@@ -35,6 +35,16 @@ test('verification follows source offsets, prior result and downstream edge', as
     const result = inspect(prior, current);
     assert.equal(result.referent, 'bound_verified');
     assert.equal(result.jointCredit, true);
+    assert.equal(result.currentTurnBindingVerified, true);
+    for (const type of ['sem.mention', 'sem.reference_site', 'sem.candidate_license', 'sem.reference_candidate',
+      'sem.reference', 'sem.candidate_set', 'sem.resolution_state']) {
+      const changed = alter(current, type, 'turn', '$other.input');
+      changed.circuit.addWire({ ...current.circuit.byType('turn.input')[0], id: 'other.input' });
+      assert.equal(inspect(prior, changed).currentTurnBindingVerified, false, type);
+      assert.equal(inspect(prior, alter(current, type, 'turn', '$invalid')).currentTurnBindingVerified, false, type);
+    }
+    assert.equal(inspect(prior, alter(current, 'turn.context', 'number', '1')).currentTurnBindingVerified, false);
+    assert.equal(inspect(prior, alter(current, 'sem.candidate_set', 'span', '$wrong')).currentTurnBindingVerified, false);
     assert.equal(inspect(prior, alter(current, 'sem.resolution_state', 'basis', '$unrelated')).semanticCredit, false);
     assert.equal(inspect(prior, alter(current, 'sem.candidate_set', 'candidate', '$unrelated')).semanticCredit, false);
     const withoutState = new Circuit(current.circuit.wires.filter(wire => wire.type !== 'sem.resolution_state'));

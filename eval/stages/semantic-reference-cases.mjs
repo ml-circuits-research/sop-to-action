@@ -16,14 +16,14 @@ function surface(text, source, field, token, index) {
   ];
 }
 
-const mention = (form, nominal, role, token) => '@mention sem.mention form=$sem.forms.' + form
+const mention = (form, nominal, role, token) => '@mention sem.mention turn=$turn form=$sem.forms.' + form
   + ' nominal=$' + nominal + ' span=$span role=' + role + ' token=' + JSON.stringify(token);
-const candidate = '@candidate sem.reference_candidate mention=$mention span=$span evidence=$focus entity="Portugal" origin=previous_description';
-const site = (governor, binding) => '@site sem.reference_site mention=$mention governor=$'
+const candidate = '@candidate sem.reference_candidate turn=$turn mention=$mention span=$span evidence=$focus entity="Portugal" origin=previous_description';
+const site = (governor, binding) => '@site sem.reference_site turn=$turn mention=$mention governor=$'
   + governor + ' binding=' + binding;
-const reference = (governor, binding) => '@ref sem.reference candidate=$candidate site=$site mention=$mention governor=$'
+const reference = (governor, binding) => '@ref sem.reference turn=$turn context=$turn.context candidate=$candidate site=$site mention=$mention governor=$'
   + governor + ' binding=' + binding + ' focus=$focus entity="Portugal"';
-const observation = (status, links = '') => '@state sem.resolution_state mention=$mention status=' + status + links;
+const observation = (status, links = '') => '@state sem.resolution_state turn=$turn mention=$mention status=' + status + links;
 const bound = observation('bound', ' candidate=$candidate reference=$ref');
 
 function fixtures(name, input, expected, point = stage) {
@@ -32,9 +32,14 @@ function fixtures(name, input, expected, point = stage) {
     '@sem.forms.1 sem.reference_form field=head role=referent resolution=description_focus token="it" token="It"',
     '@sem.forms.4 sem.reference_form field=dependent role=possessor resolution=description_focus token="its" token="Its"',
   ] : [];
+  const hasReference = point === 'syntax_to_plan' && input.some(line => line.startsWith('@ref sem.reference '));
+  const resolution = hasReference ? [
+    '@basis sem.candidate_set turn=$turn mention=$mention span=$span candidate=$candidate',
+    '@state sem.resolution_state turn=$turn mention=$mention basis=$basis status=bound candidate=$candidate reference=$ref',
+  ] : [];
   semanticReferenceCases.push({
     id: [point, family, name].join('/'), stage: point, family,
-    input: [...input, ...vocabulary].join('\n'), expected: expected.join('\n'),
+    input: [...input, ...vocabulary, ...resolution].join('\n'), expected: expected.join('\n'),
   });
 }
 
@@ -119,7 +124,7 @@ const currentClause = '@ask syntax.clause form=declarative verb="was" subject=$p
 const lid = '@property syntax.nominal head="lid" dependent="Its"';
 const its = mention(4, 'property', 'possessor', 'Its');
 const thatCandidate = (id, span, entity) => '@' + id
-  + ' sem.reference_candidate mention=$mention span=$span origin=prior_mention'
+  + ' sem.reference_candidate turn=$turn mention=$mention span=$span origin=prior_mention'
   + ' antecedent_span=$' + span + ' entity=' + JSON.stringify(entity);
 const crateCandidate = thatCandidate('local', 'first.head', 'The crate');
 

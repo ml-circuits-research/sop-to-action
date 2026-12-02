@@ -1,8 +1,11 @@
 @sem.candidate_set core.type of=sem.candidate_set closed=true
+@sem.candidate_set.turn core.slot of=sem.candidate_set key=turn kind=ref type=turn.input required=true
 @sem.candidate_set.mention core.slot of=sem.candidate_set key=mention kind=ref type=sem.mention required=true
+@sem.candidate_set.span core.slot of=sem.candidate_set key=span kind=ref type=turn.lexical_span required=true
 @sem.candidate_set.candidate core.slot of=sem.candidate_set key=candidate kind=ref type=sem.reference_candidate many=true
 
 @sem.resolution_state core.type of=sem.resolution_state closed=true
+@sem.resolution_state.turn core.slot of=sem.resolution_state key=turn kind=ref type=turn.input required=true
 @sem.resolution_state.mention core.slot of=sem.resolution_state key=mention kind=ref type=sem.mention required=true
 @sem.resolution_state.basis core.slot of=sem.resolution_state key=basis kind=ref type=sem.candidate_set required=true
 @sem.resolution_state.status core.slot of=sem.resolution_state key=status enum=bound enum=ambiguous enum=candidate_only enum=no_candidate enum=unassessed required=true

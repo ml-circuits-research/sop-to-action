@@ -16,7 +16,7 @@
   unless="syntax.nominal different.id=?question different.id=?target"
   unless="syntax.coordination"
   unless="syntax.relation"
-  unless="sem.mention nominal=?target"
+  unless="sem.mention turn=?turn nominal=?target"
   unless="ground.context_needed nominal=?target"
   emit="sem.definition_question ref.turn=?turn ref.clause=?clause ref.target=?target ref.phrase=?phrase ref.policy=?policy ref.question_span=?question_span ref.auxiliary_span=?auxiliary_span ref.verb_span=?verb_span"
 

@@ -144,6 +144,30 @@ function verifyLookup(turn, reference, fact) {
   return Boolean(checked);
 }
 
+function currentTurnBinding(row, turn, reference, state, basis, candidate) {
+  const input = strictOne(byType(turn, 'turn.input'));
+  const context = strictOne(byType(turn, 'turn.context'));
+  const mention = linked(turn, reference, 'mention');
+  const site = linked(turn, reference, 'site');
+  const license = strictOne(byType(turn, 'sem.candidate_license').filter(wire =>
+    attrFirst(wire, 'mention') === mention?.id && attrFirst(wire, 'candidate') === candidate?.id));
+  const span = linked(turn, mention, 'span');
+  const focus = linked(turn, candidate, 'evidence');
+  const governor = linked(turn, site, 'governor');
+  const binding = attrFirst(site, 'binding');
+  const nominal = attrFirst(mention, 'nominal');
+  const ownsOccurrence = binding === 'possessive_role' && governor?.type === 'syntax.clause'
+    && ['subject', 'complement'].some(key => attrValues(governor, key).includes(nominal))
+    || binding === 'prepositional_object' && governor?.type === 'syntax.relation' && attrFirst(governor, 'to') === nominal;
+  return Boolean(input && context && site?.type === 'sem.reference_site' && license && ownsOccurrence
+    && attrFirst(reference, 'context') === context.id
+    && Number(attrFirst(context, 'number')) === row.referring.turn + 1
+    && Number(attrFirst(focus, 'turn')) === row.referring.turn
+    && [mention, span, site, license, candidate, reference, basis, state].every(wire => attrFirst(wire, 'turn') === input.id)
+    && attrFirst(basis, 'span') === span.id && attrFirst(site, 'mention') === mention.id
+    && attrFirst(reference, 'governor') === governor.id && attrFirst(reference, 'binding') === binding);
+}
+
 export function inspectSemantic(row, history, facts = [], fact) {
   const turn = history[row.referring.turn];
   const mentions = byType(turn, 'sem.mention');
@@ -189,6 +213,7 @@ export function inspectSemantic(row, history, facts = [], fact) {
       : references.length ? 'bound_unverified' : stateStatus === 'ambiguous' ? 'ambiguous_unverified'
         : exactMentions.length ? 'mention_only' : 'unobservable',
     semanticCredit: goodBound || goodAmbiguous,
+    currentTurnBindingVerified: Boolean(goodBound && currentTurnBinding(row, turn, reference, state, basis, choice)),
     exactMentions: exactMentions.length,
     stateStatus,
     resolutionStates: byType(turn, 'sem.resolution_state').map(wire => attrFirst(wire, 'status')),

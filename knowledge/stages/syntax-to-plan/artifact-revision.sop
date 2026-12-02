@@ -3,7 +3,7 @@
   when="sem.artifact_target id=?target request=?request span=?span selector=?mention match=any count.kind=0"
   when="sem.artifact_request id=?request object=?object turn=?turn"
   when="turn.lexical_span id=?span source=?object turn=?turn field=head occurrence=1 text=?token"
-  when="sem.mention id=?mention nominal=?object span=?span token=?token inside.role=\"referent deictic\""
+  when="sem.mention id=?mention turn=?turn nominal=?object span=?span token=?token inside.role=\"referent deictic\""
   emit="plan.artifact_target_proof ref.target=?target"
 
 @revision.named_target graph.rule

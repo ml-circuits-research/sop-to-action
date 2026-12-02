@@ -189,6 +189,8 @@ Internal semantic-stage request to assemble source-aligned nominal phrases from 
 
 | Attribute | Cardinality | Type or values |
 | --- | --- | --- |
+| `turn` | 1 | turn.input |
+| `anchor` | 1 | turn.lexical_span at the first word of the same directive |
 | `policy` | 1 | sem.nominal_phrase_policy |
 | `input` | 1+ | turn.input, turn.passage, turn.lexical_span, syntax.clause, syntax.nominal, syntax.relation, sem.nominal_phrase_policy |
 
@@ -1315,6 +1317,7 @@ Connects one referring expression to its attested occurrence in the user turn.
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
+| `turn` | 1 | `turn.input` | Source turn containing the aligned pronoun. |
 | `nominal` | 1 | `syntax.nominal` | Upstream nominal that contains this occurrence. |
 | `span` | 1 | `turn.lexical_span` | Verified source-word occurrence. |
 | `form` | 1 | `sem.reference_form` | Reference-form declaration licensing this surface and role. |
@@ -1381,6 +1384,7 @@ Records a grammatical role that can support commitment. The semantic stage expos
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
+| `turn` | 1 | `turn.input` | Source turn whose grammar supplies the site. |
 | `mention` | 1 | `sem.mention` | Source-bound occurrence under consideration. |
 | `governor` | 1 | `syntax.clause`, `syntax.relation` | Syntactic governor providing role evidence. |
 | `binding` | 1 | `possessive_role`, `prepositional_object` | Grammatical role demonstrated by the syntax. |
@@ -1391,6 +1395,7 @@ A possible antecedent. A candidate can remain unselected.
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
+| `turn` | 1 | `turn.input` | Turn containing the mention being resolved. |
 | `mention` | 1 | `sem.mention` | Source-bound occurrence under consideration. |
 | `span` | 1 | `turn.lexical_span` | Verified source-word occurrence. |
 | `evidence` | 1 | ref to `session.focus` or `sem.antecedent_anchor` | Adjacent-turn description focus or a governed nominal in the current turn. |
@@ -1404,6 +1409,7 @@ Stage-local link emitted by the rule that checks the candidate's witness. Resolu
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
+| `turn` | 1 | `turn.input` | Source turn in which the candidate was derived. |
 | `mention` | 1 | ref to `sem.mention` | Occurrence whose candidate was licensed. |
 | `candidate` | 1 | ref to `sem.reference_candidate` | Proposal derived from matching context evidence. |
 
@@ -1427,6 +1433,8 @@ A committed reading with a single antecedent candidate and supporting grammatica
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
+| `turn` | 1 | `turn.input` | Current turn containing the selected mention. |
+| `context` | 1 | `turn.context` | Current numbered context used to verify adjacent focus. |
 | `candidate` | 1 | `sem.reference_candidate` | Proposed antecedent evidence. |
 | `site` | 1 | `sem.reference_site` | Grammatical witness for the same mention, governor, and binding. |
 | `mention` | 1 | `sem.mention` | Source-bound occurrence under consideration. |
@@ -1435,7 +1443,7 @@ A committed reading with a single antecedent candidate and supporting grammatica
 | `focus` | 1 | `session.focus` | Carried, sourced discourse focus. |
 | `entity` | 1 | `string` | Label of the proposed or selected referent. |
 
-Saved planner stage inputs containing `sem.reference` need the linked site witness to pass the current schema. Reader-only syntax snapshots regenerate semantic references and sites during replay.
+A saved planner input needs the linked site, current turn and numbered context, plus the bound resolution state and its single-candidate basis. The planner verifies that the same turn, mention, lexical occurrence and candidate occur throughout the chain. Reader-only syntax snapshots regenerate these witnesses during replay.
 
 ### `sem.candidate_set`
 
@@ -1443,6 +1451,8 @@ Collects all candidates for one mention before the interpreter classifies ambigu
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
+| `turn` | 1 | `turn.input` | Source turn of the collected mentions and candidates. |
+| `span` | 1 | `turn.lexical_span` | Same aligned occurrence carried by the mention. |
 | `mention` | 1 | `sem.mention` | Source-bound occurrence under consideration. |
 | `candidate` | 0+ | `sem.reference_candidate` | Proposed antecedent evidence. |
 
@@ -1452,6 +1462,7 @@ Reports whether this interpreter bound a referent, retained candidates, or had n
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
+| `turn` | 1 | `turn.input` | Source turn shared by the mention and its basis. |
 | `mention` | 1 | `sem.mention` | Source-bound occurrence under consideration. |
 | `basis` | 1 | `sem.candidate_set` | Collected set of licensed candidates for this mention, including the empty set. |
 | `status` | 1 | `bound`, `ambiguous`, `candidate_only`, `no_candidate`, `unassessed` | Interpreter decision for this mention. |

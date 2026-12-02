@@ -4,7 +4,8 @@
   when="syntax.nominal id=?nominal count.dependent=0 head=?token"
   when="turn.lexical_span id=?span turn=?turn source=?nominal field=head occurrence=1 text=?token"
   unless="turn.lexical_span turn=?turn source=?nominal field=head occurrence=1 different.id=?span"
-  emit="sem.mention ref.nominal=?nominal ref.span=?span ref.form=?form role=?role string.token=?token"
+  unless="turn.input different.id=?turn"
+  emit="sem.mention ref.turn=?turn ref.nominal=?nominal ref.span=?span ref.form=?form role=?role string.token=?token"
 
 @sem.leading_mention graph.rule
   when="turn.input id=?turn"
@@ -12,26 +13,27 @@
   when="syntax.nominal id=?nominal first.dependent=?token"
   when="turn.lexical_span id=?span turn=?turn source=?nominal field=dependent occurrence=1 text=?token"
   unless="turn.lexical_span turn=?turn source=?nominal field=dependent occurrence=1 different.id=?span"
-  emit="sem.mention ref.nominal=?nominal ref.span=?span ref.form=?form role=?role string.token=?token"
+  unless="turn.input different.id=?turn"
+  emit="sem.mention ref.turn=?turn ref.nominal=?nominal ref.span=?span ref.form=?form role=?role string.token=?token"
 
 # Establish syntactic use independently of factual requests.
 @sem.possessive_subject graph.rule stage=1
-  when="sem.mention id=?mention nominal=?nominal role=possessor"
+  when="sem.mention id=?mention turn=?turn nominal=?nominal role=possessor"
   when="syntax.clause id=?governor inside.form=\"declarative interrogative imperative nonfinite\" subject=?nominal"
-  emit="sem.reference_site ref.mention=?mention ref.governor=?governor binding=possessive_role"
+  emit="sem.reference_site ref.turn=?turn ref.mention=?mention ref.governor=?governor binding=possessive_role"
 
 @sem.possessive_complement graph.rule stage=1
-  when="sem.mention id=?mention nominal=?nominal role=possessor"
+  when="sem.mention id=?mention turn=?turn nominal=?nominal role=possessor"
   when="syntax.clause id=?governor inside.form=\"declarative interrogative imperative nonfinite\" complement=?nominal"
-  emit="sem.reference_site ref.mention=?mention ref.governor=?governor binding=possessive_role"
+  emit="sem.reference_site ref.turn=?turn ref.mention=?mention ref.governor=?governor binding=possessive_role"
 
 @sem.prepositional_object graph.rule stage=1
-  when="sem.mention id=?mention nominal=?nominal role=referent"
+  when="sem.mention id=?mention turn=?turn nominal=?nominal role=referent"
   when="syntax.relation id=?governor to=?nominal different.from=?nominal count.marker=1 inside.fold.marker=\"of in on by to from with about for\" count.attachment=0"
-  emit="sem.reference_site ref.mention=?mention ref.governor=?governor binding=prepositional_object"
+  emit="sem.reference_site ref.turn=?turn ref.mention=?mention ref.governor=?governor binding=prepositional_object"
 
 @sem.previous_description graph.rule stage=2
-  when="sem.mention id=?mention nominal=?nominal span=?span form=?form role=?role token=?token"
+  when="sem.mention id=?mention turn=?turn nominal=?nominal span=?span form=?form role=?role token=?token"
   when="sem.reference_form id=?form resolution=description_focus field=?field token=?token role=?role"
   when="turn.input id=?turn"
   when="turn.lexical_span id=?span turn=?turn source=?nominal field=?field occurrence=1 text=?token"
@@ -44,22 +46,28 @@
   unless="turn.input matches.text=\"[\\\"“”«»„\\\\x60]|(?<![\\\\p{L}\\\\p{N}])['‘’]|['‘’](?![\\\\p{L}\\\\p{N}])\""
   unless="turn.passage"
   unless="syntax.coordination"
-  emit="sem.reference_candidate as=?candidate ref.mention=?mention ref.span=?span origin=previous_description ref.evidence=?focus string.entity=?entity"
-  emit="sem.candidate_license ref.mention=?mention ref.candidate=?candidate"
+  emit="sem.reference_candidate as=?candidate ref.turn=?turn ref.mention=?mention ref.span=?span origin=previous_description ref.evidence=?focus string.entity=?entity"
+  emit="sem.candidate_license ref.turn=?turn ref.mention=?mention ref.candidate=?candidate"
 
 
 # Candidates without a grammatical use remain visible. Site uniqueness also
 # prevents a binding for a mention with competing attachment.
 @sem.unique_reference graph.rule stage=4
-  when="sem.candidate_license mention=?mention candidate=?candidate"
-  when="sem.reference_candidate id=?candidate mention=?mention origin=previous_description evidence=?focus entity=?entity"
-  when="sem.reference_site id=?site mention=?mention governor=?governor binding=?binding"
+  when="turn.input id=?turn"
+  when="turn.context id=?context number=?current"
+  when="sem.mention id=?mention turn=?turn span=?span"
+  when="sem.candidate_license turn=?turn mention=?mention candidate=?candidate"
+  when="sem.reference_candidate id=?candidate turn=?turn mention=?mention span=?span origin=previous_description evidence=?focus entity=?entity"
+  when="sem.reference_site id=?site turn=?turn mention=?mention governor=?governor binding=?binding"
+  when="session.focus id=?focus kind=description relation=description entity=?entity next.turn=?current"
   when="syntax.clause id=?clause"
+  unless="turn.context different.id=?context"
+  unless="turn.input different.id=?turn"
   unless="syntax.clause different.id=?clause"
-  unless="sem.candidate_license mention=?mention different.candidate=?candidate"
-  unless="sem.reference_site mention=?mention different.id=?site"
-  unless="sem.candidate_license different.mention=?mention"
-  emit="sem.reference ref.candidate=?candidate ref.site=?site ref.mention=?mention ref.governor=?governor binding=?binding ref.focus=?focus string.entity=?entity"
+  unless="sem.candidate_license turn=?turn mention=?mention different.candidate=?candidate"
+  unless="sem.reference_site turn=?turn mention=?mention different.id=?site"
+  unless="sem.candidate_license turn=?turn different.mention=?mention"
+  emit="sem.reference ref.turn=?turn ref.context=?context ref.candidate=?candidate ref.site=?site ref.mention=?mention ref.governor=?governor binding=?binding ref.focus=?focus string.entity=?entity"
 
 # Only lexically aligned, governed nominals qualify as possible antecedents.
 @sem.antecedent_subject graph.rule stage=1
@@ -97,9 +105,9 @@
 
 # Earlier token order licenses a proposal only. It never selects the winner.
 @sem.prior_mention graph.rule stage=3
-  when="sem.mention id=?mention nominal=?current span=?span form=?form role=?mention_role token=?token"
+  when="sem.mention id=?mention turn=?turn nominal=?current span=?span form=?form role=?mention_role token=?token"
   when="sem.reference_form id=?form resolution=description_focus field=?field token=?token role=?mention_role"
-  when="sem.reference_site mention=?mention"
+  when="sem.reference_site turn=?turn mention=?mention"
   when="turn.lexical_span id=?span turn=?turn source=?current field=?field occurrence=1 text=?token first=?first start=?start"
   when="turn.input id=?turn"
   when="sem.antecedent_anchor id=?anchor nominal=?antecedent different.nominal=?current"
@@ -108,7 +116,7 @@
   when="graph.value_class id=sem.closed_class_heads all.member=?closed"
   when="graph.value_class id=sem.nonassertive_scope all.member=?nonassertive"
   when="graph.value_class id=sem.report_verbs all.member=?reports"
-  unless="sem.mention nominal=?antecedent"
+  unless="sem.mention turn=?turn nominal=?antecedent"
   unless="syntax.nominal id=?antecedent inside.fold.head=?closed"
   unless="syntax.nominal id=?antecedent count.dependent=1 matches.dependent=\"^(?!(?:a|an|the)$).+$\""
   unless="turn.lexical_span turn=?turn source=?antecedent field=head occurrence=1 different.id=?prior"
@@ -119,5 +127,5 @@
   unless="syntax.relation inside.fold.marker=?nonassertive"
   unless="syntax.clause inside.fold.discourse=?nonassertive"
   unless="syntax.clause inside.fold.verb=?reports"
-  emit="sem.reference_candidate as=?candidate ref.mention=?mention ref.span=?span origin=prior_mention ref.evidence=?anchor ref.antecedent_span=?prior words.entity=?prefix words.entity=?head"
-  emit="sem.candidate_license ref.mention=?mention ref.candidate=?candidate"
+  emit="sem.reference_candidate as=?candidate ref.turn=?turn ref.mention=?mention ref.span=?span origin=prior_mention ref.evidence=?anchor ref.antecedent_span=?prior words.entity=?prefix words.entity=?head"
+  emit="sem.candidate_license ref.turn=?turn ref.mention=?mention ref.candidate=?candidate"

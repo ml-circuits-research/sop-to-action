@@ -17,7 +17,7 @@
 @artifact.pronominal_target graph.rule stage=1
   when="sem.artifact_request id=?request object=?object turn=?turn"
   when="syntax.nominal id=?object count.dependent=0 inside.fold.head=\"it this that\""
-  when="sem.mention id=?mention nominal=?object span=?span"
+  when="sem.mention id=?mention turn=?turn nominal=?object span=?span"
   when="turn.lexical_span id=?span source=?object turn=?turn"
   emit="sem.artifact_target ref.request=?request ref.span=?span ref.selector=?mention match=any"
 

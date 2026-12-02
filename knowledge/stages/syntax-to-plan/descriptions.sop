@@ -87,6 +87,7 @@
 # A verified body exhausts the rest of the syntax. An in-edge is provisionally
 # retained for place verification before any lookup on that label is permitted.
 @description.qualified_label graph.rule stage=2
+  when="turn.input id=?turn"
   when="ground.description_target id=?request target=?target all.nominal=?frame_nominals all.relation=?frame_relations"
   when="ground.description_phrase id=?binding target=?request phrase=?phrase all.nominal=?nominals rest.nominal=?qualifiers all.relation=?relations text=?text"
   when="graph.value_class id=description.qualifier_markers all.member=?markers"
@@ -102,7 +103,7 @@
   unless="syntax.relation inside.id=?relations different.count.attachment=0"
   unless="syntax.relation inside.id=?relations different.count.negation=0"
   unless="ground.context_needed inside.nominal=?nominals"
-  unless="sem.mention inside.nominal=?nominals"
+  unless="sem.mention turn=?turn inside.nominal=?nominals"
   unless="syntax.nominal inside.id=?nominals matches.head=\"[;,!?]|\\\\b(and|or|nor|versus|vs|unlike|compared|not|never|without|except|each|every|either|both|my|your|our|mine|ours|yours|this|that|these|those|them|it|you|me|here|there)\\\\b\""
   unless="syntax.nominal inside.id=?nominals matches.dependent=\"[;,!?]|\\\\b(and|or|nor|versus|vs|unlike|compared|not|never|without|except|each|every|either|both|my|your|our|mine|ours|yours|this|that|these|those|them|it|you|me|here|there)\\\\b\""
   emit="ground.description_label ref.target=?request string.text=?text ref.phrase=?phrase refs.place_edge=?place_edges"

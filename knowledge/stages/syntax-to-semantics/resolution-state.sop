@@ -1,34 +1,38 @@
 # Outcomes report evidence available to the interpreter for this mention.
 @sem.collect_candidates graph.rule stage=7
-  when="sem.mention id=?mention"
-  collect="sem.candidate_license mention=?mention project=candidate as=?candidates"
-  emit="sem.candidate_set ref.mention=?mention refs.candidate=?candidates"
+  when="turn.input id=?turn"
+  when="sem.mention id=?mention turn=?turn nominal=?nominal span=?span form=?form role=?role token=?token"
+  when="sem.reference_form id=?form field=?field token=?token role=?role"
+  when="turn.lexical_span id=?span turn=?turn source=?nominal field=?field occurrence=1 text=?token"
+  unless="turn.input different.id=?turn"
+  collect="sem.candidate_license turn=?turn mention=?mention project=candidate as=?candidates"
+  emit="sem.candidate_set ref.turn=?turn ref.span=?span ref.mention=?mention refs.candidate=?candidates"
 
 @sem.state_bound graph.rule stage=8
-  when="sem.reference id=?reference mention=?mention candidate=?candidate"
-  when="sem.candidate_set id=?basis mention=?mention count.candidate=1 candidate=?candidate"
-  emit="sem.resolution_state ref.mention=?mention ref.basis=?basis ref.reference=?reference ref.candidate=?candidate status=bound"
+  when="sem.reference id=?reference turn=?turn mention=?mention candidate=?candidate"
+  when="sem.candidate_set id=?basis turn=?turn mention=?mention count.candidate=1 candidate=?candidate"
+  emit="sem.resolution_state ref.turn=?turn ref.mention=?mention ref.basis=?basis ref.reference=?reference ref.candidate=?candidate status=bound"
 
 @sem.state_competing graph.rule stage=8
-  when="sem.candidate_set id=?basis mention=?mention range.count.candidate=\"2 2147483647\" all.candidate=?candidates"
-  unless="sem.reference mention=?mention"
-  emit="sem.resolution_state ref.mention=?mention ref.basis=?basis refs.candidate=?candidates status=ambiguous"
+  when="sem.candidate_set id=?basis turn=?turn mention=?mention range.count.candidate=\"2 2147483647\" all.candidate=?candidates"
+  unless="sem.reference turn=?turn mention=?mention"
+  emit="sem.resolution_state ref.turn=?turn ref.mention=?mention ref.basis=?basis refs.candidate=?candidates status=ambiguous"
 
 @sem.state_candidate_only graph.rule stage=8
-  when="sem.candidate_set id=?basis mention=?mention count.candidate=1 candidate=?candidate"
-  unless="sem.reference mention=?mention"
-  emit="sem.resolution_state ref.mention=?mention ref.basis=?basis ref.candidate=?candidate status=candidate_only"
+  when="sem.candidate_set id=?basis turn=?turn mention=?mention count.candidate=1 candidate=?candidate"
+  unless="sem.reference turn=?turn mention=?mention"
+  emit="sem.resolution_state ref.turn=?turn ref.mention=?mention ref.basis=?basis ref.candidate=?candidate status=candidate_only"
 
 @sem.state_no_candidate graph.rule stage=8
-  when="sem.mention id=?mention form=?form"
+  when="sem.mention id=?mention turn=?turn form=?form"
   when="sem.reference_form id=?form resolution=description_focus"
-  when="sem.candidate_set id=?basis mention=?mention count.candidate=0"
+  when="sem.candidate_set id=?basis turn=?turn mention=?mention count.candidate=0"
   unless="sem.artifact_target selector=?mention"
-  emit="sem.resolution_state ref.mention=?mention ref.basis=?basis status=no_candidate"
+  emit="sem.resolution_state ref.turn=?turn ref.mention=?mention ref.basis=?basis status=no_candidate"
 
 @sem.state_unassessed graph.rule stage=8
-  when="sem.mention id=?mention form=?form"
+  when="sem.mention id=?mention turn=?turn form=?form"
   when="sem.reference_form id=?form resolution=unresolved"
-  when="sem.candidate_set id=?basis mention=?mention count.candidate=0"
+  when="sem.candidate_set id=?basis turn=?turn mention=?mention count.candidate=0"
   unless="sem.artifact_target selector=?mention"
-  emit="sem.resolution_state ref.mention=?mention ref.basis=?basis status=unassessed"
+  emit="sem.resolution_state ref.turn=?turn ref.mention=?mention ref.basis=?basis status=unassessed"

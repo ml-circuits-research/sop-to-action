@@ -4,6 +4,7 @@ import { Circuit } from '../src/core/circuit.mjs';
 import { attrFirst, attrValues, parseSop } from '../src/core/sop.mjs';
 import { executeWireStage } from '../src/core/wire-stages.mjs';
 import { lexicalSpans } from '../src/nlu/lexical-spans.mjs';
+import { assembleNominalPhrases } from '../src/runtime/nominal-phrase.mjs';
 import { compileWireProgram } from '../src/runtime/program.mjs';
 
 const { validator, program: [{ stage, registry, defaults, limits }] } =
@@ -84,4 +85,34 @@ test('a nominal phrase requires a grammatical owner, role and assembly policy', 
     const { violations } = validator.validate([...context, incomplete]);
     assert.deepEqual(violations, [{ kind: 'open-key', id: outer.id, type: outer.type, key }]);
   }
+});
+
+test('the inventory must name the unique turn and its first lexical occurrence', () => {
+  const circuit = new Circuit();
+  const turn = circuit.makeWire('turn.input', 'turn.input', { text }, { text: 'string' });
+  const spans = lexicalSpans(turn.id, text, syntax);
+  const anchor = spans.find(wire => attrFirst(wire, 'first') === '0');
+  const other = spans.find(wire => wire.id !== anchor.id);
+  const policy = defaults.find(wire => wire.type === 'sem.nominal_phrase_policy');
+  const inputs = [turn, ...spans, ...parseSop(syntax), policy];
+  const query = circuit.makeWire('q', 'sem.nominal_phrase_query', {
+    turn: turn.id, anchor: anchor.id, input: inputs.map(wire => wire.id), policy: policy.id,
+  }, { turn: 'ref', anchor: 'ref', input: 'ref', policy: 'ref' });
+  assert.ok(assembleNominalPhrases(inputs, query).add.length);
+  for (const key of ['turn', 'anchor']) {
+    const incomplete = structuredClone(query);
+    delete incomplete.attrs[key];
+    assert.ok(validator.validate([incomplete], { referenceWires: inputs }).violations
+      .some(problem => problem.kind === 'open-key' && problem.key === key));
+    assert.deepEqual(assembleNominalPhrases(inputs, incomplete), {});
+  }
+  const wrongAnchor = structuredClone(query);
+  wrongAnchor.attrs.anchor = ['$' + other.id];
+  assert.deepEqual(assembleNominalPhrases(inputs, wrongAnchor), {});
+  const otherTurn = circuit.makeWire('other', 'turn.input', { text }, { text: 'string' });
+  assert.deepEqual(assembleNominalPhrases([...inputs, otherTurn], query), {});
+  const otherPassage = circuit.makeWire('payload', 'turn.passage', {
+    turn: otherTurn.id, directive_end: text.length,
+  }, { turn: 'ref' });
+  assert.deepEqual(assembleNominalPhrases([...inputs, otherPassage], query), {});
 });
