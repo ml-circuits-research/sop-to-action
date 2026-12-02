@@ -36,45 +36,32 @@ function addUtilityFinding(circuit, added, data, wave) {
 }
 
 // =============================================================================
-// 1. Exact Recursive-Descent Math & Percentage Evaluator (zero regex/eval)
+// 1. Recursive-Descent Math & Percentage Evaluator
 // =============================================================================
 
 function tokenizeMathExpr(raw) {
   const tokens = [];
   let i = 0;
   const s = String(raw ?? '').trim();
+  // Bound recursion and prevent excessively long prompts from becoming expressions.
+  if (s.length > 512) return null;
   while (i < s.length) {
     const ch = s[i];
-    if (ch === ' ' || ch === '\t') { i++; continue; }
+    if (ch === ' ' || ch === '\t') {
+      i++;
+      continue;
+    }
     if ('+-*/^()'.includes(ch)) {
       tokens.push({ t: 'op', v: ch });
       i++;
       continue;
     }
-    if ((ch >= '0' && ch <= '9') || ch === '.') {
-      let j = i;
-      while (j < s.length && ((s[j] >= '0' && s[j] <= '9') || s[j] === '.')) j++;
-      if (s[j] === ',') {
-        // Ignore thousands commas inside digits like 1,000
-        let k = j;
-        let digits = s.slice(i, j);
-        while (s[k] === ',' && k + 1 < s.length && s[k + 1] >= '0' && s[k + 1] <= '9') {
-          k++;
-          const st = k;
-          while (k < s.length && ((s[k] >= '0' && s[k] <= '9') || s[k] === '.')) k++;
-          digits += s.slice(st, k);
-        }
-        const num = Number(digits);
-        if (!Number.isNaN(num)) tokens.push({ t: 'num', v: num });
-        i = k;
-        continue;
-      }
-      const num = Number(s.slice(i, j));
-      if (!Number.isNaN(num)) tokens.push({ t: 'num', v: num });
-      i = j;
-      continue;
-    }
-    return null;
+    const match = /^(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?/.exec(s.slice(i));
+    if (!match) return null;
+    const value = Number(match[0].replaceAll(',', ''));
+    if (!Number.isFinite(value)) return null;
+    tokens.push({ t: 'num', v: value });
+    i += match[0].length;
   }
   return tokens;
 }
@@ -93,19 +80,21 @@ function evalMathTokens(tokens) {
       const rhs = parseTerm();
       if (rhs === null) return null;
       val = op === '+' ? val + rhs : val - rhs;
+      if (!Number.isFinite(val)) return null;
     }
     return val;
   }
 
   function parseTerm() {
-    let val = parsePow();
+    let val = parseUnary();
     if (val === null) return null;
     while (peek()?.t === 'op' && (peek().v === '*' || peek().v === '/')) {
       const op = next().v;
-      const rhs = parsePow();
+      const rhs = parseUnary();
       if (rhs === null) return null;
       if (op === '/' && rhs === 0) return null;
       val = op === '*' ? val * rhs : val / rhs;
+      if (!Number.isFinite(val)) return null;
     }
     return val;
   }
@@ -115,21 +104,26 @@ function evalMathTokens(tokens) {
     if (val === null) return null;
     if (peek()?.t === 'op' && peek().v === '^') {
       next();
-      const exp = parsePow();
+      const exp = parseUnary();
       if (exp === null) return null;
       val = Math.pow(val, exp);
+      if (!Number.isFinite(val)) return null;
     }
     return val;
+  }
+
+  function parseUnary() {
+    if (peek()?.t === 'op' && peek().v === '-') {
+      next();
+      const v = parseUnary();
+      return v === null ? null : -v;
+    }
+    return parsePow();
   }
 
   function parsePrimary() {
     const tk = peek();
     if (!tk) return null;
-    if (tk.t === 'op' && tk.v === '-') {
-      next();
-      const v = parsePrimary();
-      return v === null ? null : -v;
-    }
     if (tk.t === 'op' && tk.v === '(') {
       next();
       const v = parseExpr();
@@ -217,69 +211,73 @@ function replaceNumberWordsInExpr(rawExpr) {
   return out.join(' ');
 }
 
-function solveMath(text) {
-  const s = String(text ?? '').trim();
-  if (!s) return null;
-  const low = s.toLowerCase();
-
-  // Handle "X% of Y" cleanly
-  const pctIdx = low.indexOf('% of ');
-  if (pctIdx > 0) {
-    const before = low.slice(0, pctIdx).trim().split(' ').pop();
-    const afterRaw = low.slice(pctIdx + 5).replace('?', '').trim().split(' ')[0];
-    const pNum = Number(before);
-    const baseNum = Number(afterRaw?.replaceAll(',', ''));
-    if (Number.isFinite(pNum) && Number.isFinite(baseNum)) {
-      const ans = (pNum / 100) * baseNum;
-      return { value: utilityScalar(ans), text: `${before}% of ${formatNumberClean(baseNum)} is ${formatNumberClean(ans)}` };
-    }
-  }
-
-  // Handle "square root of X"
-  const sqrtIdx = low.indexOf('square root of ');
-  if (sqrtIdx >= 0) {
-    const numTok = low.slice(sqrtIdx + 15).replace('?', '').trim().split(' ')[0];
-    const x = Number(numTok?.replaceAll(',', ''));
-    if (Number.isFinite(x) && x >= 0) {
-      const ans = Math.sqrt(x);
-      return { value: utilityScalar(ans), text: `The square root of ${formatNumberClean(x)} is ${formatNumberClean(ans)}` };
-    }
-  }
-
-  // Extract candidate arithmetic substring from "What is 25 * 14 + 3?" or "i asked six plus six"
-  let expr = s.replaceAll('?', '').replaceAll(',', ' ').trim();
-  const MATH_PREFIXES = [
-    'what is ', "what's ", 'how much is ', 'hoe much is ', 'how many is ',
-    'calculate ', 'compute ', 'evaluate ', 'solve ', 'i asked ', 'i said ', 'ok ', 'and ',
-  ];
-  let stripped = true;
-  while (stripped) {
-    stripped = false;
-    const eLow = expr.toLowerCase();
-    for (const prefix of MATH_PREFIXES) {
-      if (eLow.startsWith(prefix)) {
-        expr = expr.slice(prefix.length).trim();
-        stripped = true;
-        break;
-      }
-    }
-  }
-
-  expr = expr
-    .replaceAll(' plus ', ' + ')
-    .replaceAll(' minus ', ' - ')
-    .replaceAll(' times ', ' * ')
-    .replaceAll(' multiplied by ', ' * ')
-    .replaceAll(' divided by ', ' / ');
-
-  if (![' + ', ' - ', ' * ', ' / ', '+', '*', '/', '^'].some((op) => expr.includes(op))) return null;
-  expr = replaceNumberWordsInExpr(expr);
-  if (!['+', '-', '*', '/', '^'].some((op) => expr.includes(op))) return null;
+function arithmeticExpression(input) {
+  const expr = input
+    .replace(/\bmultiplied by\b/g, '*')
+    .replace(/\bdivided by\b/g, '/')
+    .replace(/\bplus\b/g, '+')
+    .replace(/\bminus\b/g, '-')
+    .replace(/\btimes\b/g, '*')
+    .replace(/[a-z]+(?:-[a-z]+)?(?: [a-z]+(?:-[a-z]+)?)*/g, replaceNumberWordsInExpr);
   const tokens = tokenizeMathExpr(expr);
-  if (!tokens || tokens.filter((t) => t.t === 'num').length < 2) return null;
-  const val = evalMathTokens(tokens);
-  if (val === null) return null;
-  return { value: utilityScalar(val), text: `${expr} equals ${formatNumberClean(val)}` };
+  const value = evalMathTokens(tokens);
+  return value === null ? null : { expr, tokens, value };
+}
+
+function scalarMathAnswer(value, description) {
+  if (!Number.isFinite(value)) return null;
+  const formatted = formatNumberClean(value);
+  // Keep very small nonzero results visible where fixed decimal rounding yields zero.
+  const display = value !== 0 && formatted === '0' ? value.toPrecision(5) : formatted;
+  return { value: display.replaceAll(',', ''), text: `${description} ${display}` };
+}
+
+function solveMath(text) {
+  const expr = String(text ?? '').trim().toLowerCase()
+    .replace(/(?:[?!]+|\.)$/, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^(?:(?:what is|what's|how much (?:is|sis)|hoe much is|how many is|calculate|compute|evaluate|solve|i asked|i said|ok|and|but)\s+)+/, '');
+
+  const powers = /^(?:enumerate|list) (?:the )?powers of (.+?) (?:until|up to|through) (.+)$/.exec(expr);
+  if (powers) {
+    const base = arithmeticExpression(powers[1])?.value;
+    const limit = arithmeticExpression(powers[2])?.value;
+    if (!Number.isSafeInteger(base) || base < 2 || !Number.isSafeInteger(limit) || limit < 1) return null;
+    const values = [];
+    for (let power = 1; power <= limit; power *= base) {
+      values.push(power);
+    }
+    return {
+      value: values.join(', '),
+      text: `The powers of ${formatNumberClean(base)} up to ${formatNumberClean(limit)} are ${values.map(formatNumberClean).join(', ')}`,
+    };
+  }
+
+  const unary = /^(?:the )?(square root|expon?ential) of (.+)$/.exec(expr);
+  if (unary) {
+    const operand = arithmeticExpression(unary[2]);
+    if (!operand) return null;
+    if (unary[1] === 'square root') {
+      return scalarMathAnswer(Math.sqrt(operand.value), `The square root of ${operand.expr} is`);
+    }
+    return scalarMathAnswer(Math.exp(operand.value), `The natural exponential of ${operand.expr} is`);
+  }
+
+  const percentage = /^(.+?)\s*% of (.+)$/.exec(expr);
+  if (percentage) {
+    const percent = arithmeticExpression(percentage[1]);
+    const base = arithmeticExpression(percentage[2]);
+    if (!percent || !base) return null;
+    return scalarMathAnswer(
+      (percent.value / 100) * base.value,
+      `${percent.expr}% of ${formatNumberClean(base.value)} is`,
+    );
+  }
+
+  const result = arithmeticExpression(expr);
+  if (!result || result.tokens.filter((token) => token.t === 'num').length < 2) return null;
+  return scalarMathAnswer(result.value, `${result.expr} equals`);
 }
 
 export function trySolveMath(text) {
@@ -435,6 +433,24 @@ export function opUtilitySolve({ circuit, ctx, wave }) {
     }, wave);
     circuit.applyPatch({ add: added }, { viaOp: 'utility.solve', wave });
     return { summary: `solved logic (${logicAns.kind})` };
+  }
+
+  // A complete arithmetic expression takes priority over generic typo and word lookup.
+  const questions = splitSentencesClean(text).filter((sentence) => sentence.endsWith('?'));
+  const questionText = questions.length === 1 ? questions[0].split(':').at(-1).trim() : null;
+  const mathAns = solveMath(text) || (questionText && questionText !== text && solveMath(questionText));
+  if (mathAns) {
+    addUtilityFinding(circuit, added, {
+      kind: 'direct_fact',
+      entity: 'math',
+      attr: 'calculation',
+      val: mathAns.value,
+      text: mathAns.text,
+      sourceShard: 'utility:math',
+      interest: 7.5,
+    }, wave);
+    circuit.applyPatch({ add: added }, { viaOp: 'utility.solve', wave });
+    return { summary: 'solved arithmetic expression' };
   }
 
   // 0a. Classic CRT / lateral-thinking riddles in `challenges-and-riddles.sop` (priority before word lookup)
@@ -593,24 +609,7 @@ export function opUtilitySolve({ circuit, ctx, wave }) {
     }
   }
 
-  // A. Exact Arithmetic & Units
-  const questions = splitSentencesClean(text).filter((sentence) => sentence.endsWith('?'));
-  const questionText = questions.length === 1 ? questions[0].split(':').at(-1).trim() : null;
-  const mathAns = solveMath(text) || (questionText && questionText !== text && solveMath(questionText));
-  if (mathAns) {
-    addUtilityFinding(circuit, added, {
-      kind: 'direct_fact',
-      entity: 'math',
-      attr: 'calculation',
-      val: mathAns.value,
-      text: mathAns.text,
-      sourceShard: 'utility:math',
-      interest: 7.5,
-    }, wave);
-    circuit.applyPatch({ add: added }, { viaOp: 'utility.solve', wave });
-    return { summary: 'solved arithmetic expression' };
-  }
-
+  // A. Exact Unit Conversion
   const unitAns = solveUnitConversion(text);
   if (unitAns) {
     addUtilityFinding(circuit, added, {
