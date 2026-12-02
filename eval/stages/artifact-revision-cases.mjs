@@ -37,7 +37,7 @@ const reference = '@reference sem.artifact_reference target=$target candidate=$c
 
 const form = '@revision-form sem.artifact_revision_form verb="shorten" operation=shorten';
 const request = '@request sem.artifact_request source=$directive object=$object form=$revision-form operation=shorten';
-const alreadySelected = [pronoun, prior, form, request, target + ' request=$request', candidate, reference].flat();
+const alreadySelected = [pronoun, prior, form, request, target + ' match=any request=$request', candidate, reference].flat();
 const goal = (mode, limit) =>
   '@goal plan.extract_goal source=$directive passage=$story reference=$reference strict_reduction=true mode=' + mode + ' limit=' + limit;
 const outcome = (status) => '@outcome plan.artifact_revision_outcome target=$target status=' + status;
@@ -46,22 +46,39 @@ const relation = '@limit syntax.relation from=$directive to=$count marker="to"';
 
 export const artifactRevisionCases = [
   test(semantics, 'binds-aligned-pronoun-to-immediately-prior-artifact', [...pronoun, prior],
-    [mention, target + ' mention=$m', candidate, reference]),
+    [mention, target + ' match=any mention=$m', candidate, reference]),
   test(semantics, 'comparative-uses-revision-lexicon', [
     ...input('Make it larger.', 'it', { syntax: clause('Make') + ' modifier="larger"' }), prior,
-  ], [mention, target + ' mention=$m', candidate, reference]),
+  ], [mention, target + ' match=any mention=$m', candidate, reference]),
   test(semantics, 'unknown-comparative-does-not-select-artifact', [
     ...input('Make it red.', 'it', { syntax: clause('Make') + ' modifier="red"' }), prior,
   ], [mention, '@status sem.resolution_state mention=$m status=no_candidate']),
   test(semantics, 'generic-pronoun-abstains-with-two-artifacts', [...pronoun, prior, competing],
-    [mention, target + ' mention=$m', candidate, other]),
+    [mention, target + ' match=any mention=$m', candidate, other]),
   test(semantics, 'definite-kind-disambiguates', [...named, prior, competing],
-    [target + ' kind=story', candidate, reference]),
-  test(semantics, 'kind-mismatch-cannot-resolve', [...named, competing], [target + ' kind=story']),
+    [target + ' match=exact kind=story', candidate, reference]),
+  test(semantics, 'kind-mismatch-cannot-resolve', [...named, competing], [target + ' match=exact kind=story']),
+  ...['email', 'letter', 'announcement', 'note'].map(kind => test(semantics, 'carried-kind-' + kind,
+    [...input('Shorten the ' + kind + '.', kind, { dependent: ['the'] }), prior.replace('kind=story', 'kind=' + kind), competing],
+    [target + ' match=exact kind=' + kind, candidate, reference])),
+  test(semantics, 'generic-noun-retains-competing-kinds',
+    [...input('Shorten the reply.', 'reply', { dependent: ['the'] }), prior, competing],
+    [target + ' match=any kind=reply', candidate, other]),
+  test(semantics, 'quoted-carried-kind-is-inert',
+    [...input('“Shorten the email.”', 'email', { dependent: ['the'] }), prior.replace('kind=story', 'kind=email')], []),
+  test(semantics, 'ambiguous-name-policy-cannot-select',
+    [...input('Shorten the story.', 'story', { dependent: ['the'] }), prior,
+      '@conflict sem.artifact_name name=story match=any'], []),
+  test(semantics, 'duplicate-carried-kind-keeps-both-candidates',
+    [...input('Shorten the email.', 'email', { dependent: ['the'] }),
+      prior.replace('kind=story', 'kind=email'), competing.replace('kind=description', 'kind=email')],
+    [target + ' match=exact kind=email', candidate, other]),
+  test(semantics, 'unknown-noun-cannot-name-an-artifact',
+    [...input('Shorten the meeting.', 'meeting', { dependent: ['the'] }), prior], []),
   test(semantics, 'stale-artifact-cannot-resolve', [...pronoun, prior.replace('turn=4', 'turn=3')],
-    [mention, target + ' mention=$m']),
+    [mention, target + ' match=any mention=$m']),
   test(semantics, 'blank-provenance-cannot-resolve', [...pronoun, prior.replace('evidence_id="verified"', 'evidence_id=""')],
-    [mention, target + ' mention=$m']),
+    [mention, target + ' match=any mention=$m']),
   test(semantics, 'missing-lexical-evidence-prevents-target', [...input('Shorten it.', 'it', { span: false }), prior], []),
   test(semantics, 'quotation-cannot-resolve', [...input('“Shorten it.”', 'it'), prior],
     [mention, '@status sem.resolution_state mention=$m status=no_candidate']),
@@ -105,8 +122,8 @@ export const artifactRevisionCases = [
     ...alreadySelected, format, relation, '@otherRelation syntax.relation from=$directive to=$extra marker="with"',
     '@extra syntax.nominal head="rhymes"',
   ], [outcome('artifact_constraint_unsupported')]),
-  test(planning, 'missing-target-asks-for-text', [pronoun, form, request, target + ' request=$request'], [outcome('artifact_missing')]),
-  test(planning, 'ambiguity-blocks-extraction', [pronoun, form, request, target + ' request=$request', prior, competing, candidate, other],
+  test(planning, 'missing-target-asks-for-text', [pronoun, form, request, target + ' match=any request=$request'], [outcome('artifact_missing')]),
+  test(planning, 'ambiguity-blocks-extraction', [pronoun, form, request, target + ' match=any request=$request', prior, competing, candidate, other],
     [outcome('artifact_ambiguous')]),
   test(planning, 'expansion-is-recognized-without-extraction',
     alreadySelected.map((wire) => wire.replace('verb="Shorten"', 'verb="Expand"').replace('verb="shorten"', 'verb="expand"').replace('operation=shorten', 'operation=expand')),

@@ -1,20 +1,8 @@
 # This scope recognizes an outer imperative with a single governed object.
-@artifact.direct_revision graph.rule
-  when="syntax.clause id=?source form=imperative fold.verb=?verb count.auxiliary=0 count.negation=0 count.subject=0 count.modifier=0 count.ellipsis=0 count.complement=1 complement=?object"
-  when="sem.artifact_revision_form id=?form verb=?verb count.modifier=0 operation=?operation"
-  when="turn.input matches.text=\"\\\\S\""
-  unless="turn.input matches.text=\"[\\\"“”«»„\\\\x60]|(?<![\\\\p{L}\\\\p{N}])['‘’]|['‘’](?![\\\\p{L}\\\\p{N}])\""
-  unless="syntax.clause id=?source different.fold.discourse=please"
-  unless="syntax.clause different.id=?source"
-  unless="syntax.coordination"
-  unless="syntax.relation to=?source"
-  unless="syntax.relation from=?object"
-  unless="turn.passage"
-  emit="sem.artifact_request ref.source=?source ref.object=?object ref.form=?form operation=?operation"
-
-@artifact.comparative_revision graph.rule
-  when="syntax.clause id=?source form=imperative fold.verb=?verb count.modifier=1 fold.modifier=?modifier count.auxiliary=0 count.negation=0 count.subject=0 count.ellipsis=0 count.complement=1 complement=?object"
-  when="sem.artifact_revision_form id=?form verb=?verb modifier=?modifier operation=?operation"
+@artifact.revision graph.rule
+  when="sem.artifact_revision_form id=?form verb=?verb count.modifier=?count all.modifier=?modifiers operation=?operation"
+  when="syntax.clause id=?source form=imperative fold.verb=?verb count.auxiliary=0 count.negation=0 count.subject=0 count.modifier=?count count.ellipsis=0 count.complement=1 complement=?object"
+  unless="syntax.clause id=?source outside.fold.modifier=?modifiers"
   when="turn.input matches.text=\"\\\\S\""
   unless="turn.input matches.text=\"[\\\"“”«»„\\\\x60]|(?<![\\\\p{L}\\\\p{N}])['‘’]|['‘’](?![\\\\p{L}\\\\p{N}])\""
   unless="syntax.clause id=?source different.fold.discourse=please"
@@ -29,22 +17,34 @@
   when="sem.artifact_request id=?request object=?object"
   when="syntax.nominal id=?object count.dependent=0 inside.fold.head=\"it this that\""
   when="sem.mention id=?mention nominal=?object span=?span"
-  emit="sem.artifact_target ref.request=?request ref.span=?span ref.mention=?mention"
+  emit="sem.artifact_target ref.request=?request ref.span=?span ref.mention=?mention match=any"
+
+# A delivered type can introduce its own exact name. A stale delivery cannot
+# add a name to the current turn. Generic nouns are declared separately.
+@artifact.carried_name graph.rule
+  when="sem.artifact_request"
+  when="turn.context number=?current"
+  when="session.artifact next.turn=?current kind=?name"
+  unless="sem.artifact_name name=?name"
+  emit="sem.artifact_name name=?name match=exact"
 
 @artifact.definite_target graph.rule stage=1
   when="sem.artifact_request id=?request object=?object"
   when="turn.input id=?turn"
-  when="syntax.nominal id=?object head=?head fold.head=?kind inside.fold.head=\"story description summary reply answer text\" range.count.dependent=\"1 2\" matches.first.dependent=\"^(the|this|that|your)$\""
+  when="syntax.nominal id=?object head=?head fold.head=?kind range.count.dependent=\"1 2\" matches.first.dependent=\"^(the|this|that|your)$\""
+  when="sem.artifact_name name=?kind match=?match"
+  unless="sem.artifact_name name=?kind different.match=?match"
   when="turn.lexical_span id=?span turn=?turn source=?object field=head occurrence=1 text=?head"
   unless="turn.lexical_span turn=?turn source=?object field=head occurrence=1 different.id=?span"
   unless="syntax.nominal id=?object count.dependent=2 matches.last.dependent=\"^(?!(?:previous|last)$).*$\""
-  emit="sem.artifact_target ref.request=?request ref.span=?span kind=?kind"
+  emit="sem.artifact_target ref.request=?request ref.span=?span kind=?kind match=?match"
 
 @artifact.candidate graph.rule stage=2
   when="sem.artifact_target id=?target"
   when="turn.context number=?current"
   when="session.artifact id=?artifact kind=?kind next.turn=?current reply_id=?reply evidence_id=?evidence text=?text matches.text=\"\\\\S\" matches.reply_id=\"\\\\S\" matches.evidence_id=\"\\\\S\""
-  unless="sem.artifact_target id=?target inside.kind=\"story description summary\" different.kind=?kind"
+  unless="sem.artifact_target id=?target match=exact count.kind=0"
+  unless="sem.artifact_target id=?target match=exact different.kind=?kind"
   emit="sem.artifact_candidate ref.target=?target ref.artifact=?artifact"
 
 @artifact.unique_reference graph.rule stage=3

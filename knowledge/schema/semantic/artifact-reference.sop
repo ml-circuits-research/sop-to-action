@@ -9,11 +9,16 @@
 @sem.artifact_request.form core.slot of=sem.artifact_request key=form kind=ref type=sem.artifact_revision_form required=true
 @sem.artifact_request.operation core.slot of=sem.artifact_request key=operation enum=shorten enum=expand required=true
 
+@sem.artifact_name core.type of=sem.artifact_name closed=true
+@sem.artifact_name.name core.slot of=sem.artifact_name key=name kind=atom many=true required=true
+@sem.artifact_name.match core.slot of=sem.artifact_name key=match enum=exact enum=any required=true
+
 @sem.artifact_target core.type of=sem.artifact_target closed=true
 @sem.artifact_target.request core.slot of=sem.artifact_target key=request kind=ref type=sem.artifact_request required=true
 @sem.artifact_target.span core.slot of=sem.artifact_target key=span kind=ref type=turn.lexical_span required=true
 @sem.artifact_target.mention core.slot of=sem.artifact_target key=mention kind=ref type=sem.mention
-@sem.artifact_target.kind core.slot of=sem.artifact_target key=kind enum=story enum=description enum=summary enum=reply enum=answer enum=text
+@sem.artifact_target.match core.slot of=sem.artifact_target key=match enum=exact enum=any required=true
+@sem.artifact_target.kind core.slot of=sem.artifact_target key=kind kind=atom
 
 @sem.artifact_candidate core.type of=sem.artifact_candidate closed=true
 @sem.artifact_candidate.target core.slot of=sem.artifact_candidate key=target kind=ref type=sem.artifact_target required=true

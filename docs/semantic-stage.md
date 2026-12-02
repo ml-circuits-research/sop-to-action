@@ -102,6 +102,12 @@ The pronoun target uses the new turn’s span. The reference points across turns
 
 The runtime carries declared `session.focus` and `session.artifact` outputs into the next turn and replaces that frame on the next completed turn. A rejected or interrupted turn leaves the previous frame available. Focus supports narrow continuations such as a possessive property question about the topic of a preceding verified description. A carried artifact supports a typed revision when the reference can be resolved. A general conversation history, arbitrary earlier-artifact selection, and persistent personal preferences require additional mechanisms. [Reference trace](architecture.md#resolve-a-reference-before-planning) · [Revision trace](architecture.md#revise-a-delivered-text) · [Session export schema](wire-reference.md#sessionartifact)
 
+### Naming the delivered artifact
+
+In “Shorten the email”, the noun supplies an exact kind. A delivered email introduces its own kind into the next turn’s semantic vocabulary. The target retains the verified lexical span, requested kind and match mode. Two different emails remain two candidates. A previously delivered letter cannot satisfy a request for the email. Conventional names can identify a missing target, and generic expressions such as “the reply” can select any unique eligible text. A quoted or modified mention still has to satisfy the revision grammar.
+
+On the frozen document-revision panel, kind-aware targeting alone raised verified references from 1/9 to 6/9 with BrainVSS syntax and from 2/9 to 9/9 with controlled syntax. Both runs still scored 0/9 for revisions preserving all annotated obligations. Correct reference and useful revision have separate scores.
+
 ## Next semantic experiments, in order
 
 1. **Carry obligations across a rewrite.** The second-turn example above loses the object of the email even though it satisfies the length bound. Give the artifact a typed reference to the asserted act and its essential arguments, and let revision declare which of those it must preserve. Freeze a panel mixing removable details, required details and impossible length bounds. Measure preserved obligations, fulfilled lengths, and false claims of completion separately.

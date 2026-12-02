@@ -4,7 +4,7 @@ Generated from the production wire program and the deterministic intermediate fi
 
 | Layer | Interface | Passing fixtures | Families | Graph rules | Native bindings | Observed declarations | Unmeasured declarations |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `syntax_to_semantics` | `graph_rewrite` | 37/37 | 2 | 25 | 1 | 26 | 0 |
+| `syntax_to_semantics` | `graph_rewrite` | 46/46 | 2 | 25 | 1 | 26 | 0 |
 | `syntax_to_plan` | `graph_rewrite` | 559/559 | 54 | 198 | 2 | 184 | 16 |
 | `plan_refinement` | `graph_rewrite` | 184/184 | 32 | 41 | 1 | 38 | 4 |
 | `plan_to_tool` | `graph_rewrite` | 56/56 | 16 | 15 | 0 | 15 | 0 |
@@ -33,12 +33,12 @@ Projects typed mention and reference evidence before planning. Structural exampl
 
 | Signature | Declared semantic wire types |
 | --- | --- |
-| Input `syntax` | `graph.value_class`, `sem.artifact_revision_form`, `sem.nominal_phrase_policy`, `sem.reference_form`, `session.artifact`, `session.focus`, `syntax.clause`, `syntax.coordination`, `syntax.nominal`, `syntax.relation`, `turn.context`, `turn.input`, `turn.lexical_span`, `turn.passage` |
-| Internal | `sem.antecedent_anchor`, `sem.antecedent_scope_block`, `sem.artifact_request`, `sem.candidate_set`, `sem.nominal_phrase_query` |
+| Input `syntax` | `graph.value_class`, `sem.artifact_name`, `sem.artifact_revision_form`, `sem.nominal_phrase_policy`, `sem.reference_form`, `session.artifact`, `session.focus`, `syntax.clause`, `syntax.coordination`, `syntax.nominal`, `syntax.relation`, `turn.context`, `turn.input`, `turn.lexical_span`, `turn.passage` |
+| Internal | `sem.antecedent_anchor`, `sem.antecedent_scope_block`, `sem.artifact_name`, `sem.artifact_request`, `sem.candidate_set`, `sem.nominal_phrase_query` |
 | Output `semantics` | `sem.artifact_candidate`, `sem.artifact_reference`, `sem.artifact_target`, `sem.mention`, `sem.nominal_phrase`, `sem.reference`, `sem.reference_candidate`, `sem.reference_site`, `sem.resolution_state` |
 | Consumable | — |
 
-Default worlds `preferences/defaults/syntax-to-semantics.sop`, `preferences/defaults/nominal-phrase.sop`, `preferences/defaults/artifact-revision-forms.sop`, `preferences/defaults/semantic-reference.sop`. Default wire types `graph.value_class`, `sem.artifact_revision_form`, `sem.nominal_phrase_policy`, `sem.reference_form`.
+Default worlds `preferences/defaults/syntax-to-semantics.sop`, `preferences/defaults/nominal-phrase.sop`, `preferences/defaults/artifact-revision-forms.sop`, `preferences/defaults/semantic-reference.sop`. Default wire types `graph.value_class`, `sem.artifact_name`, `sem.artifact_revision_form`, `sem.nominal_phrase_policy`, `sem.reference_form`.
 
 | Graph rule | Source within knowledge | Stratum | Reads | Negative guards | Writes | Operators | Cases | Firings | Direct | Default |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -60,12 +60,12 @@ Default worlds `preferences/defaults/syntax-to-semantics.sop`, `preferences/defa
 | `sem.state_candidate_only` | `stages/syntax-to-semantics/resolution-state.sop` | 8 | `sem.reference_candidate` | `sem.reference`, `sem.reference_candidate` | `sem.resolution_state` | `different`, `emit`, `equal`, `ref`, `unless` | 5 | 5 | 5 | 0 |
 | `sem.state_no_candidate` | `stages/syntax-to-semantics/resolution-state.sop` | 8 | `sem.mention`, `sem.reference_form` | `sem.artifact_target`, `sem.reference_candidate` | `sem.resolution_state` | `emit`, `equal`, `join`, `ref`, `unless` | 11 | 11 | 0 | 11 |
 | `sem.state_unassessed` | `stages/syntax-to-semantics/resolution-state.sop` | 8 | `sem.mention`, `sem.reference_form` | `sem.artifact_target`, `sem.reference_candidate` | `sem.resolution_state` | `emit`, `equal`, `join`, `ref`, `unless` | 2 | 2 | 0 | 2 |
-| `artifact.direct_revision` | `stages/syntax-to-semantics/artifact-reference.sop` | 0 | `sem.artifact_revision_form`, `syntax.clause`, `turn.input` | `syntax.clause`, `syntax.coordination`, `syntax.relation`, `turn.input`, `turn.passage` | `sem.artifact_request` | `count`, `different`, `emit`, `equal`, `fold`, `join`, `matches`, `ref`, `unless` | 8 | 8 | 0 | 8 |
-| `artifact.comparative_revision` | `stages/syntax-to-semantics/artifact-reference.sop` | 0 | `sem.artifact_revision_form`, `syntax.clause`, `turn.input` | `syntax.clause`, `syntax.coordination`, `syntax.relation`, `turn.input`, `turn.passage` | `sem.artifact_request` | `count`, `different`, `emit`, `equal`, `fold`, `join`, `matches`, `ref`, `unless` | 1 | 1 | 0 | 1 |
+| `artifact.revision` | `stages/syntax-to-semantics/artifact-reference.sop` | 0 | `sem.artifact_revision_form`, `syntax.clause`, `turn.input` | `syntax.clause`, `syntax.coordination`, `syntax.relation`, `turn.input`, `turn.passage` | `sem.artifact_request` | `all`, `count`, `different`, `emit`, `equal`, `fold`, `join`, `matches`, `outside`, `ref`, `unless` | 17 | 17 | 0 | 17 |
+| `artifact.carried_name` | `stages/syntax-to-semantics/artifact-reference.sop` | 0 | `sem.artifact_request`, `session.artifact`, `turn.context` | `sem.artifact_name` | `sem.artifact_name` | `emit`, `equal`, `join`, `next`, `unless` | 5 | 5 | 5 | 0 |
 | `artifact.pronominal_target` | `stages/syntax-to-semantics/artifact-reference.sop` | 1 | `sem.artifact_request`, `sem.mention`, `syntax.nominal` | — | `sem.artifact_target` | `count`, `emit`, `equal`, `fold`, `inside`, `join`, `ref` | 5 | 5 | 5 | 0 |
-| `artifact.definite_target` | `stages/syntax-to-semantics/artifact-reference.sop` | 1 | `sem.artifact_request`, `syntax.nominal`, `turn.input`, `turn.lexical_span` | `syntax.nominal`, `turn.lexical_span` | `sem.artifact_target` | `count`, `different`, `emit`, `equal`, `first`, `fold`, `inside`, `join`, `last`, `matches`, `range`, `ref`, `unless` | 2 | 2 | 2 | 0 |
-| `artifact.candidate` | `stages/syntax-to-semantics/artifact-reference.sop` | 2 | `sem.artifact_target`, `session.artifact`, `turn.context` | `sem.artifact_target` | `sem.artifact_candidate` | `different`, `emit`, `equal`, `inside`, `join`, `matches`, `next`, `ref`, `unless` | 4 | 5 | 5 | 0 |
-| `artifact.unique_reference` | `stages/syntax-to-semantics/artifact-reference.sop` | 3 | `sem.artifact_candidate` | `sem.artifact_candidate` | `sem.artifact_reference` | `different`, `emit`, `equal`, `ref`, `unless` | 3 | 3 | 3 | 0 |
+| `artifact.definite_target` | `stages/syntax-to-semantics/artifact-reference.sop` | 1 | `sem.artifact_name`, `sem.artifact_request`, `syntax.nominal`, `turn.input`, `turn.lexical_span` | `sem.artifact_name`, `syntax.nominal`, `turn.lexical_span` | `sem.artifact_target` | `count`, `different`, `emit`, `equal`, `first`, `fold`, `join`, `last`, `matches`, `range`, `ref`, `unless` | 8 | 8 | 5 | 3 |
+| `artifact.candidate` | `stages/syntax-to-semantics/artifact-reference.sop` | 2 | `sem.artifact_target`, `session.artifact`, `turn.context` | `sem.artifact_target` | `sem.artifact_candidate` | `count`, `different`, `emit`, `equal`, `join`, `matches`, `next`, `ref`, `unless` | 10 | 13 | 13 | 0 |
+| `artifact.unique_reference` | `stages/syntax-to-semantics/artifact-reference.sop` | 3 | `sem.artifact_candidate` | `sem.artifact_candidate` | `sem.artifact_reference` | `different`, `emit`, `equal`, `ref`, `unless` | 7 | 7 | 7 | 0 |
 | `sem.nominal_phrase_inventory` | `stages/syntax-to-semantics/nominal-phrase.sop` | 0 | `sem.nominal_phrase_policy`, `syntax.clause`, `syntax.nominal`, `syntax.relation`, `turn.input`, `turn.lexical_span`, `turn.passage` | `sem.nominal_phrase_policy`, `syntax.coordination`, `turn.input`, `turn.lexical_span` | `sem.nominal_phrase_query` | `collect`, `different`, `emit`, `equal`, `join`, `ref`, `refs`, `unless` | 4 | 4 | 0 | 4 |
 
 | Binding | Source within knowledge | Native primitive | Activation type | Observed writes | Cases | Firings | Direct | Default |
@@ -74,7 +74,7 @@ Default worlds `preferences/defaults/syntax-to-semantics.sop`, `preferences/defa
 
 | Fixture family | Passing cases | Empty output | Absent fields | Negative status | Interrupted | Observed declarations |
 | --- | --- | --- | --- | --- | --- | --- |
-| `artifact-revision` | 12/12 | 3 | 0 | 0 | 0 | `sem.bare_mention`, `sem.collect_candidates`, `sem.state_no_candidate`, `artifact.direct_revision`, `artifact.comparative_revision`, `artifact.pronominal_target`, `artifact.definite_target`, `artifact.candidate`, `artifact.unique_reference` |
+| `artifact-revision` | 21/21 | 6 | 0 | 0 | 0 | `sem.bare_mention`, `sem.collect_candidates`, `sem.state_no_candidate`, `artifact.revision`, `artifact.carried_name`, `artifact.pronominal_target`, `artifact.definite_target`, `artifact.candidate`, `artifact.unique_reference` |
 | `semantic-reference` | 25/25 | 2 | 1 | 5 | 0 | `sem.bare_mention`, `sem.leading_mention`, `sem.possessive_subject`, `sem.possessive_complement`, `sem.prepositional_object`, `sem.antecedent_subject`, `sem.antecedent_object`, `sem.antecedent_embedded_scope`, `sem.previous_description`, `sem.antecedent_preposition`, `sem.prior_mention`, `sem.unique_reference`, `sem.collect_candidates`, `sem.state_bound`, `sem.state_competing`, `sem.state_candidate_only`, `sem.state_no_candidate`, `sem.state_unassessed`, `sem.nominal_phrase_inventory`, `sem.nominal_phrase_assembly` |
 
 ## `syntax_to_plan`

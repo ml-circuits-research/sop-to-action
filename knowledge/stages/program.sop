@@ -7,7 +7,7 @@
   context_world=preferences/defaults/nominal-phrase.sop input_type=sem.nominal_phrase_policy
   internal_type=sem.nominal_phrase_query output_type=sem.nominal_phrase
   context_world=preferences/defaults/artifact-revision-forms.sop input_type=sem.artifact_revision_form
-  internal_type=sem.artifact_request output_type=sem.artifact_target
+  input_type=sem.artifact_name internal_type=sem.artifact_request internal_type=sem.artifact_name output_type=sem.artifact_target
   output_type=sem.artifact_candidate output_type=sem.artifact_reference
   preference_world=defaults/syntax-to-semantics.sop context_world=preferences/defaults/semantic-reference.sop
   input_type=syntax.nominal input_type=syntax.clause input_type=syntax.relation input_type=syntax.coordination

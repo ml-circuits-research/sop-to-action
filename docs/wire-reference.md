@@ -1055,6 +1055,15 @@ Identifies an operation on a previous textual delivery. Its object still needs a
 | `form` | 1 | `sem.artifact_revision_form` | Lexical policy that matched the clause verb and any required comparative. |
 | `operation` | 1 | enum | Requested direction of change, shorten or expand. |
 
+### `sem.artifact_name`
+
+An English head word eligible to refer to a delivered artifact. Default rows cover conventional generic and specific terms. An artifact actually available from the preceding turn supplies its type as a further exact name. The same type can be reused across planning and conversation without adding a rule per document format.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `name` | 1+ | atom | Admitted nominal head or carried artifact kind. |
+| `match` | 1 | exact, any | Required kind equality or eligibility across textual deliveries. |
+
 ### `sem.artifact_target`
 
 | Attribute | Cardinality | Type | Meaning |
@@ -1062,7 +1071,8 @@ Identifies an operation on a previous textual delivery. Its object still needs a
 | `request` | 1 | `sem.artifact_request` | Request that needs an object. |
 | `span` | 1 | `turn.lexical_span` | Source words identifying the target. |
 | `mention` | 0–1 | `sem.mention` | Aligned pronoun supplying the target. |
-| `kind` | 0–1 | enum | Textual kind expressed by a nominal such as “story”. |
+| `match` | 1 | exact, any | An exact target must agree with the carried kind. Pronouns and declared generic nouns allow any eligible textual artifact. |
+| `kind` | 0–1 | atom | Surface noun licensed by a named form. |
 
 ### `sem.artifact_candidate`
 
