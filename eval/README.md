@@ -33,12 +33,13 @@ eval/
   judge/
     tasks/<case>.<strategy>.md   optional LLM judge tasks
     scores.json                  WRITTEN BY THE LLM JUDGE — 1-10 scores
-  last-run.json           WRITTEN BY THE RUNNER — results and full transcripts
-  last-run.md             WRITTEN BY THE RUNNER — human-readable report of the last run
+  wire/last-run.json      public wire results and full transcripts
+  wire/last-run.md        public wire report
+  last-run.json           historical strategy results and full transcripts
+  last-run.md             historical strategy report
 ```
 
-The last run is always kept at the eval root and is displayable from the demo chat
-with the `/eval` command.
+In the demo chat, `/eval` displays the saved report for the selected engine. Use `--report-dir DIR` to save an experiment separately.
 
 ## Case files
 
@@ -64,7 +65,7 @@ Focus: greeting, name memory, penguin knowledge
 ```
 
 Cases that reproduce a demo CLI conversation can add `Input: cli` to the
-header. The runner uses the CLI's hybrid spelling and SQLite storage. Runs keep
+header. The runner follows the selected CLI engine's input settings. Wire uses the original text. The legacy ensemble uses hybrid spelling. Runs keep
 the original user text and record `cleanText` when spelling changes it.
 
 ### `expected.md`
