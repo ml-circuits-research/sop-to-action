@@ -228,3 +228,9 @@ A 22-case independently authored panel froze the expected roles, evidence and ou
 | Negative controls without an incorrect lookup | 8/8 | 8/8 |
 
 The candidate delivered eleven sourced values, one correct missing result, and one correct ambiguity. All reader inputs were scorable. One positive used “Provide” and did not form a goal. The 32-case description panel remained at 10/19 positive and 13/13 negative matches. Frozen replays of the 340 fixed turns, the 16 WildBench development turns and both reserved WildChat samples (332 and 333 turns) produced no changed replies. The capability ranker was never used to obtain these property results.
+
+### Candidate evidence on real conversation data
+
+A blind audit of 45 English WildBench development turns found no independently scorable operation labels using the existing deterministic checkers. A separate replay examined 333 reserved WildChat turns and verified the baseline tool receipts. BM25 proposed an above-threshold candidate on 155 turns, dense retrieval on two, and hybrid on 21. None of those candidates coincided with the baseline's single fired lookup, which had returned no evidence. In this replay an unexecuted suggestion contributes zero answer credit.
+
+The offline projection can represent every observed candidate as a closed, schema-validated SOP wire referencing its catalog declaration. The wire records the request ID, rank, score, retrieval method, model identity and catalog digest. It can be inspected without storing prompt text in the candidate. All 1,029 frozen panel rankings survived this projection. [Shadow replay and SOP evidence format](https://github.com/ml-circuits-research/sop-to-action/tree/main/eval/retrieval)

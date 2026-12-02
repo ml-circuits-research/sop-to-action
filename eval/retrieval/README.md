@@ -54,3 +54,47 @@ A measured single-thread ARM64 run against 49 prompts produced the following tim
 | Hybrid end to end | 1.401 | 3.377 |
 
 Cold model and tokenizer load took 65.06 ms and batch encoding the seven catalog rows took 30.19 ms. The first prompt encode took 1.60 ms. These measurements cover the small local inventory. Ranker accuracy and abstention thresholds are evaluated separately.
+
+## Project observed candidates as SOP
+
+The experiment-only closed [schema](schema.sop) validates the catalog with the shared runtime schema validator. To project an observed request ranking into candidate evidence wires, run the following command.
+
+```sh
+node eval/retrieval/project.mjs .cache/capability-retrieval/ranks.json description-loom
+```
+
+One wire from the measured ARM64 run is shown below. The capability reference resolves against `capabilities.sop`. The wire records the original rank and score, method, package or model identity, and catalog digest. Projection emits observed ranks without applying the acceptance gate or carrying prompt text, executable operands, or authority to invoke a tool.
+
+```sop
+@candidate.description-loom.bm25.1 retrieval.candidate capability=$description request="description-loom" rank=1 method=bm25 model="sqlite-fts5-porter-unicode61@3.45.1" catalog="885773290b4ea294308760537fb39308a410493983af356a67209eac89eb7af0" score=0.7672217
+```
+
+## Public conversation shadow
+
+The existing deterministic request checks recognized none of 45 final turns from the English WildBench development pool. Selection sorted conversations by SHA-256 of the seed `capability-development-label-audit-v1` and conversation ID after excluding the ten `stage-review-v1` sessions. WildBench category metadata names broad topics, and its free-form checklists do not label this capability inventory. All 45 turns remain unscored. The audit cannot distinguish out-of-catalog turns from in-catalog turns outside the checks. [WildBench source and revision](https://huggingface.co/datasets/allenai/WildBench/tree/26c49eb39d7d5ce2099b0bbafed5a88dcce954ec)
+
+The operational shadow used all 333 user turns across 200 conversations from the reserved WildChat seed `conversation-transfer-02`. It verified zero conversation overlap with `general-transfer-01` and did not change the frozen ranking thresholds. The existing baseline report and syntax snapshot were SHA-bound to the ordered sample. Replaying the baseline checkout reproduced the recorded replies, reader metadata, and six stage counts. Two turns produced grounding output. One had a verified native lookup receipt, which returned missing with no evidence. No turn delivered a sourced answer.
+
+| Ranker | Shortlisted | Shortlisted with no grounding output | Shortlisted with no tool output | Shortlisted with a verified tool firing |
+| --- | ---: | ---: | ---: | ---: |
+| SQLite BM25 | 155 | 154 | 155 | 0 |
+| Dense | 2 | 2 | 2 | 0 |
+| Hybrid | 21 | 21 | 21 | 0 |
+
+Here a shortlist is a top candidate that passed the frozen score and margin gate. Empty planning or execution traces are observations about the baseline runtime. They do not establish whether the suggestion was semantically correct. The shadow ran no suggested action and awarded no semantic credit.
+
+After preparing the local model as above, run the audit with the existing baseline report and syntax snapshot in `build/eval/`. The shadow uses the installed portable SQLite database, an unmodified `0c40dd1` worktree under the repo-local cache, and a sibling symlink through which the baseline reads the existing NLU schema.
+
+```sh
+node eval/retrieval/shadow.mjs --audit-only
+mkdir -p .cache
+shadow=$(mktemp -d .cache/retrieval-shadow.XXXXXX)
+ln -s "$(realpath ../soplang-nlu)" "$shadow/soplang-nlu"
+git worktree add --detach "$shadow/sop-to-action" 0c40dd1
+node eval/retrieval/shadow.mjs --baseline-runtime "$shadow/sop-to-action"
+git worktree remove "$shadow/sop-to-action"
+unlink "$shadow/soplang-nlu"
+rmdir "$shadow"
+```
+
+The shadow emits aggregate counts and input hashes. It does not emit transcript text, turn-level rankings, or row IDs.

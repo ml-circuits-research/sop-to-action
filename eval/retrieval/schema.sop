@@ -1,0 +1,12 @@
+@retrieval.capability core.type of=retrieval.capability closed=true
+@retrieval.capability.title core.slot of=retrieval.capability key=title kind=string required=true
+@retrieval.capability.text core.slot of=retrieval.capability key=text kind=string required=true
+
+@retrieval.candidate core.type of=retrieval.candidate closed=true
+@retrieval.candidate.capability core.slot of=retrieval.candidate key=capability kind=ref type=retrieval.capability required=true
+@retrieval.candidate.request core.slot of=retrieval.candidate key=request kind=string required=true
+@retrieval.candidate.rank core.slot of=retrieval.candidate key=rank kind=integer min=1 required=true
+@retrieval.candidate.method core.slot of=retrieval.candidate key=method kind=atom enum=bm25 enum=dense enum=hybrid required=true
+@retrieval.candidate.model core.slot of=retrieval.candidate key=model kind=string required=true
+@retrieval.candidate.catalog core.slot of=retrieval.candidate key=catalog kind=string required=true
+@retrieval.candidate.score core.slot of=retrieval.candidate key=score kind=number min=-1 max=1 required=true
