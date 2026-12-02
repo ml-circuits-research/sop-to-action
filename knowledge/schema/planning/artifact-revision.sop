@@ -19,3 +19,6 @@
 
 @plan.artifact_target_proof core.type of=plan.artifact_target_proof closed=true
 @plan.artifact_target_proof.target core.slot of=plan.artifact_target_proof key=target kind=ref type=sem.artifact_target required=true
+
+@plan.artifact_selection_proof core.type of=plan.artifact_selection_proof closed=true
+@plan.artifact_selection_proof.reference core.slot of=plan.artifact_selection_proof key=reference kind=ref type=sem.artifact_reference required=true

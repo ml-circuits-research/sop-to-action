@@ -926,6 +926,14 @@ The planning-stage join verifies that the selector, turn, object and lexical spa
 | --- | --- | --- | --- |
 | `target` | 1 | `sem.artifact_target` | Target whose lexical selection was verified. |
 
+### `plan.artifact_selection_proof`
+
+Internal evidence that a selected artifact belongs to the current request and comes from the immediately preceding turn. A revision can report that it found prior text after this proof, even when the requested format is unsupported.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `reference` | 1 | `sem.artifact_reference` | Selection verified against the active turn, context, target and carried delivery. |
+
 ### `plan.artifact_revision_binding`
 
 Internal proof that the selected artifact request has a matching lexical form and a single governed object. The same binding licenses both default and explicit revision limits.
@@ -1367,13 +1375,19 @@ An English head word eligible to refer to a delivered artifact. Default rows cov
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
+| `turn` | 1 | `turn.input` | Current source input shared by the target request and its aligned span. |
+| `context` | 1 | `turn.context` | Numbered context that makes the previous delivery eligible. |
 | `target` | 1 | `sem.artifact_target` | Source-bound target. |
 | `artifact` | 1 | `session.artifact` | Previously delivered text compatible with the request. |
 
 ### `sem.artifact_reference`
 
+The planner verifies that the reference, candidate, target, request and span belong to one current turn. Their exact context must make the selected delivery adjacent.
+
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
+| `turn` | 1 | `turn.input` | Current source input shared with the selected candidate. |
+| `context` | 1 | `turn.context` | Same numbered context used to admit the selected candidate. |
 | `target` | 1 | `sem.artifact_target` | Source-bound target. |
 | `candidate` | 1 | `sem.artifact_candidate` | Candidate that justified the choice. |
 | `artifact` | 1 | `session.artifact` | Selected prior delivery, including its exact text. |

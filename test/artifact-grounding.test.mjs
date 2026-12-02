@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { artifactRevisionCases } from '../eval/stages/artifact-revision-cases.mjs';
 import { attrFirst, parseSop } from '../src/core/sop.mjs';
 import { executeWireStage } from '../src/core/wire-stages.mjs';
 import { createSynthesizer } from '../src/index.mjs';
@@ -116,5 +117,62 @@ test('revision targets require a typed selector and requests require their sourc
   ]) {
     assert.ok(validate(wires.replace(before, after)).violations.some(violation =>
       violation.id === id && violation.key === key && violation.kind === reason));
+  }
+});
+
+test('revision candidates and committed references share required current-context evidence', async (t) => {
+  const synthesizer = await createSynthesizer({
+    storage: 'memory', nluReader: { name: 'revision-context-fixture' },
+    records: parseSop('@source kb.record label="Saturn" relation=description value="Saturn has rings. It has many moons." source=fixture source_id="fixture:saturn"'),
+  });
+  t.after(() => synthesizer.close());
+  const session = synthesizer.createSession();
+  const previous = await session.turn('Describe Saturn.', {
+    syntaxSopOverride: '@describe syntax.clause form=imperative verb="Describe" complement=$subject\n@subject syntax.nominal head="Saturn"',
+  });
+  assert.equal(previous.meta.status, 'found');
+  const result = await session.turn('Shorten it.', {
+    syntaxSopOverride: '@shorten syntax.clause form=imperative verb="Shorten" complement=$object\n@object syntax.nominal head="it"',
+  });
+  assert.equal(result.reply, 'Saturn has rings.');
+  const { circuit } = result;
+  const [reference] = circuit.byType('sem.artifact_reference');
+  const candidate = circuit.get(attrFirst(reference, 'candidate'));
+  const target = circuit.get(attrFirst(reference, 'target'));
+  const request = circuit.get(attrFirst(target, 'request'));
+  const span = circuit.get(attrFirst(target, 'span'));
+  const context = circuit.get(attrFirst(reference, 'context'));
+  const artifact = circuit.get(attrFirst(reference, 'artifact'));
+  assert.equal(attrFirst(reference, 'turn'), 'turn.input');
+  assert.equal(attrFirst(candidate, 'turn'), attrFirst(request, 'turn'));
+  assert.equal(attrFirst(candidate, 'turn'), attrFirst(span, 'turn'));
+  assert.equal(attrFirst(candidate, 'context'), context.id);
+  assert.equal(attrFirst(candidate, 'artifact'), artifact.id);
+  assert.equal(Number(attrFirst(artifact, 'turn')) + 1, Number(attrFirst(context, 'number')));
+  assert.equal(attrFirst(artifact, 'text'), previous.reply);
+
+  for (const wire of [candidate, reference]) {
+    for (const key of ['turn', 'context']) {
+      const broken = structuredClone(wire);
+      delete broken.attrs[key];
+      assert.ok(synthesizer.schemaValidator.validate([broken], { referenceWires: circuit.wires }).violations
+        .some(violation => violation.kind === 'open-key' && violation.key === key));
+    }
+  }
+});
+
+test('well-typed crossed or expired selection evidence cannot authorize a revision plan', () => {
+  const { validator, program: [{ stage, registry, defaults, limits }] } = compileWireProgram(null, 'syntax_to_plan');
+  const schemas = new Map([[stage.inputSchema, validator], [stage.outputSchema, validator]]);
+  for (const name of [
+    'candidate-crosses-numbered-context', 'reference-crosses-numbered-context',
+    'candidate-crosses-current-turn', 'reference-crosses-current-turn',
+    'cross-turn-target-span', 'well-typed-context-no-longer-adjacent', 'selected-artifact-is-stale',
+  ]) {
+    const fixture = artifactRevisionCases.find(({ id }) => id.endsWith('/' + name));
+    const input = [...parseSop(fixture.input), ...defaults];
+    assert.ok(validator.validate(input).ok, name);
+    const result = executeWireStage(input, stage, registry, { ...limits, schemas });
+    assert.deepEqual(result.outputs, [], name);
   }
 });

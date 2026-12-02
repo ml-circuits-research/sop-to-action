@@ -14,15 +14,28 @@
   unless="sem.artifact_name name=?kind different.match=?mode"
   emit="plan.artifact_target_proof ref.target=?target"
 
-# Check consistency across the evidence chain before authorizing a revision.
-@revision.verify_request graph.rule stage=1
+# Verify the selected context before claiming that prior text was found.
+@revision.verify_selection graph.rule stage=1
   when="plan.artifact_target_proof target=?target"
-  when="sem.artifact_reference id=?reference target=?target candidate=?candidate artifact=?artifact"
-  when="sem.artifact_candidate id=?candidate target=?target artifact=?artifact"
-  unless="sem.artifact_candidate target=?target different.id=?candidate"
-  when="turn.context number=?current"
+  when="sem.artifact_reference id=?reference turn=?turn context=?context target=?target candidate=?candidate artifact=?artifact"
+  when="sem.artifact_candidate id=?candidate turn=?turn context=?context target=?target artifact=?artifact"
+  when="turn.input id=?turn"
+  when="turn.context id=?context number=?current"
+  unless="turn.input different.id=?turn"
+  unless="turn.context different.id=?context"
+  unless="sem.artifact_candidate turn=?turn context=?context target=?target different.id=?candidate"
+  unless="sem.artifact_reference turn=?turn context=?context target=?target different.id=?reference"
   when="session.artifact id=?artifact next.turn=?current kind=?kind matches.text=\"\\\\S\" matches.reply_id=\"\\\\S\" matches.evidence_id=\"\\\\S\""
   unless="sem.artifact_target id=?target match=exact different.kind=?kind"
+  when="sem.artifact_target id=?target request=?request span=?span"
+  unless="sem.artifact_target request=?request different.id=?target"
+  when="sem.artifact_request id=?request turn=?turn object=?object"
+  when="turn.lexical_span id=?span turn=?turn source=?object field=head occurrence=1"
+  emit="plan.artifact_selection_proof ref.reference=?reference"
+
+@revision.verify_request graph.rule stage=1
+  when="plan.artifact_selection_proof reference=?reference"
+  when="sem.artifact_reference id=?reference target=?target artifact=?artifact"
   when="sem.artifact_target id=?target request=?request"
   when="sem.artifact_request id=?request source=?source object=?object form=?form operation=?operation"
   when="sem.artifact_revision_form id=?form operation=?operation verb=?verb count.modifier=?modifier_count all.modifier=?modifiers"
@@ -59,13 +72,31 @@
   emit="plan.extract_goal ref.source=?source ref.passage=?artifact ref.reference=?reference strict_reduction=true mode=exact limit=?value"
 
 @revision.missing graph.rule stage=3
-  when="sem.artifact_target id=?target"
-  unless="sem.artifact_candidate target=?target"
+  when="plan.artifact_target_proof target=?target"
+  when="sem.artifact_target id=?target request=?request"
+  when="sem.artifact_request id=?request turn=?turn"
+  when="turn.input id=?turn"
+  when="turn.context id=?context"
+  unless="turn.input different.id=?turn"
+  unless="turn.context different.id=?context"
+  unless="sem.artifact_candidate turn=?turn context=?context target=?target"
+  unless="sem.artifact_reference target=?target"
   emit="plan.artifact_revision_outcome ref.target=?target status=artifact_missing"
 
 @revision.ambiguous graph.rule stage=3
-  when="sem.artifact_candidate id=?candidate target=?target"
-  when="sem.artifact_candidate target=?target different.id=?candidate"
+  when="plan.artifact_target_proof target=?target"
+  when="sem.artifact_target id=?target request=?request"
+  when="sem.artifact_request id=?request turn=?turn"
+  when="turn.input id=?turn"
+  when="turn.context id=?context number=?current"
+  when="sem.artifact_candidate id=?candidate turn=?turn context=?context target=?target artifact=?left"
+  when="sem.artifact_candidate turn=?turn context=?context target=?target different.id=?candidate artifact=?right different.artifact=?left"
+  when="session.artifact id=?left next.turn=?current kind=?left_kind matches.text=\"\\\\S\" matches.reply_id=\"\\\\S\" matches.evidence_id=\"\\\\S\""
+  when="session.artifact id=?right next.turn=?current kind=?right_kind matches.text=\"\\\\S\" matches.reply_id=\"\\\\S\" matches.evidence_id=\"\\\\S\""
+  unless="sem.artifact_target id=?target match=exact different.kind=?left_kind"
+  unless="sem.artifact_target id=?target match=exact different.kind=?right_kind"
+  unless="turn.input different.id=?turn"
+  unless="turn.context different.id=?context"
   unless="sem.artifact_reference target=?target"
   emit="plan.artifact_revision_outcome ref.target=?target status=artifact_ambiguous"
 
@@ -74,6 +105,7 @@
   emit="plan.artifact_revision_outcome ref.target=?target status=artifact_expand_unsupported"
 
 @revision.unsupported_constraint graph.rule stage=4
+  when="plan.artifact_selection_proof reference=?reference"
   when="sem.artifact_reference id=?reference target=?target"
   unless="plan.artifact_revision_binding reference=?reference operation=expand"
   unless="plan.extract_goal reference=?reference"

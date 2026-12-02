@@ -22,10 +22,14 @@
 @sem.artifact_target.kind core.slot of=sem.artifact_target key=kind kind=atom
 
 @sem.artifact_candidate core.type of=sem.artifact_candidate closed=true
+@sem.artifact_candidate.turn core.slot of=sem.artifact_candidate key=turn kind=ref type=turn.input required=true
+@sem.artifact_candidate.context core.slot of=sem.artifact_candidate key=context kind=ref type=turn.context required=true
 @sem.artifact_candidate.target core.slot of=sem.artifact_candidate key=target kind=ref type=sem.artifact_target required=true
 @sem.artifact_candidate.artifact core.slot of=sem.artifact_candidate key=artifact kind=ref type=session.artifact required=true
 
 @sem.artifact_reference core.type of=sem.artifact_reference closed=true
+@sem.artifact_reference.turn core.slot of=sem.artifact_reference key=turn kind=ref type=turn.input required=true
+@sem.artifact_reference.context core.slot of=sem.artifact_reference key=context kind=ref type=turn.context required=true
 @sem.artifact_reference.target core.slot of=sem.artifact_reference key=target kind=ref type=sem.artifact_target required=true
 @sem.artifact_reference.candidate core.slot of=sem.artifact_reference key=candidate kind=ref type=sem.artifact_candidate required=true
 @sem.artifact_reference.artifact core.slot of=sem.artifact_reference key=artifact kind=ref type=session.artifact required=true

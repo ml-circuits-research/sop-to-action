@@ -31,9 +31,9 @@ const pronoun = input('Shorten it.', 'it');
 const named = input('Shorten the last story.', 'story', { dependent: ['the', 'last'] });
 const mention = '@m sem.mention turn=$turn nominal=$object span=$head form=$sem.forms.1 role=referent token="it"';
 const target = '@target sem.artifact_target span=$head';
-const candidate = '@candidate sem.artifact_candidate target=$target artifact=$story';
-const other = '@other sem.artifact_candidate target=$target artifact=$description';
-const reference = '@reference sem.artifact_reference target=$target candidate=$candidate artifact=$story';
+const candidate = '@candidate sem.artifact_candidate turn=$turn context=$context target=$target artifact=$story';
+const other = '@other sem.artifact_candidate turn=$turn context=$context target=$target artifact=$description';
+const reference = '@reference sem.artifact_reference turn=$turn context=$context target=$target candidate=$candidate artifact=$story';
 
 const form = '@revision-form sem.artifact_revision_form verb="shorten" operation=shorten';
 const request = '@request sem.artifact_request turn=$turn source=$directive object=$object form=$revision-form operation=shorten';
@@ -78,6 +78,10 @@ export const artifactRevisionCases = [
     [...input('Shorten the meeting.', 'meeting', { dependent: ['the'] }), prior], []),
   test(semantics, 'stale-artifact-cannot-resolve', [...pronoun, prior.replace('turn=4', 'turn=3')],
     [mention, target + ' match=any selector=$m']),
+  test(semantics, 'competing-numbered-contexts-cannot-license-commitment',
+    [...pronoun, prior, '@other_context turn.context number=5'], [mention, target + ' match=any selector=$m']),
+  test(semantics, 'multiple-input-turns-cannot-license-commitment',
+    [...pronoun, prior, '@foreign turn.input text="Shorten it."'], []),
   test(semantics, 'blank-provenance-cannot-resolve', [...pronoun, prior.replace('evidence_id="verified"', 'evidence_id=""')],
     [mention, target + ' match=any selector=$m']),
   test(semantics, 'missing-lexical-evidence-prevents-target', [...input('Shorten it.', 'it', { span: false }), prior], []),
@@ -123,12 +127,20 @@ export const artifactRevisionCases = [
     ['cross-turn-target-span', wire => wire.replace('turn.lexical_span turn=$turn', 'turn.lexical_span turn=$foreign'), '@foreign turn.input text="Shorten it."'],
     ['crossed-selector-span', wire => wire === mention ? wire.replace('span=$head', 'span=$other_head') : wire,
       pronoun.find(wire => wire.startsWith('@head ')).replace('@head ', '@other_head ')],
+    ['candidate-crosses-numbered-context', wire => wire === candidate ? wire.replace('context=$context', 'context=$other_context') : wire,
+      '@other_context turn.context number=5'],
+    ['reference-crosses-numbered-context', wire => wire === reference ? wire.replace('context=$context', 'context=$other_context') : wire,
+      '@other_context turn.context number=5'],
+    ['candidate-crosses-current-turn', wire => wire === candidate ? wire.replace('turn=$turn', 'turn=$foreign') : wire,
+      '@foreign turn.input text="Shorten it."'],
+    ['reference-crosses-current-turn', wire => wire === reference ? wire.replace('turn=$turn', 'turn=$foreign') : wire,
+      '@foreign turn.input text="Shorten it."'],
+    ['well-typed-context-no-longer-adjacent', wire => wire === context ? wire.replace('number=5', 'number=6') : wire],
     ['selected-artifact-disagrees-with-candidate', wire => wire === reference ? wire.replace('artifact=$story', 'artifact=$description') : wire, competing],
     ['selected-artifact-is-stale', wire => wire === prior ? wire.replace('turn=4', 'turn=3') : wire],
     ['another-candidate-for-selected-target', wire => wire, competing, other],
     ['named-selector-cannot-authorize-pronoun', wire => wire.replace('selector=$m', 'selector=$names'), '@names sem.artifact_name name=reply match=any'],
-  ].map(([name, mutate, ...extra]) => test(planning, name, [...alreadySelected.map(mutate), ...extra],
-    [outcome('artifact_constraint_unsupported')])),
+  ].map(([name, mutate, ...extra]) => test(planning, name, [...alreadySelected.map(mutate), ...extra], [])),
   test(planning, 'extra-obligation-blocks-extraction', [
     ...alreadySelected, format, relation, '@otherRelation syntax.relation from=$directive to=$extra marker="with"',
     '@extra syntax.nominal head="rhymes"',

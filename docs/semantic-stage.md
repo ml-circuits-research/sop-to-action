@@ -59,7 +59,7 @@ In the controlled syntax fixture for “What does kinetic energy mean?”, the l
 
 ## Trace a qualified request
 
-The following wires came from a runtime replay of “Draft a formal email to Mira to request a copy of the invoice.” The replay used a hand-authored syntax override and captured the stages. The excerpts preserve the original addresses and offsets. They show the full path from the requested object to delivery and omit lexical spans outside that object, other semantic facts, intermediate activations and receipts, and most installed declarations.
+The following wires came from a runtime replay of “Draft a formal email to Mira to request a copy of the invoice.” The replay used a hand-authored syntax override and captured the stages. The excerpts preserve the original addresses and offsets. The documentation test replays both turns and checks each displayed wire by address, type and attributes. Run `node --test test/semantic-documentation.test.mjs` to verify the excerpts. They show the full path from the requested object to delivery and omit lexical spans outside that object, other semantic facts, intermediate activations and receipts, and most installed declarations.
 
 ```sop
 @draft syntax.clause form=imperative verb="Draft" complement=$email
@@ -72,12 +72,12 @@ The following wires came from a runtime replay of “Draft a formal email to Mir
 @of syntax.relation from=$copy to=$invoice marker="of"
 @invoice syntax.nominal head="invoice" dependent="the"
 @turn.input turn.input text="Draft a formal email to Mira to request a copy of the invoice."
-@nominal.phrase.policy sem.nominal_phrase_policy marker="of" marker="for" marker="with" marker="from" marker="in" marker="on" marker="at" marker="by" marker="to" marker="about" gap="^(?:\\s*|[-‐‑])$"
 @turn.input.span.9 turn.lexical_span turn=$turn.input source=$copy field=head occurrence=1 first=9 last=9 start=42 end=46 text="copy"
 @turn.input.span.10 turn.lexical_span turn=$turn.input source=$copy field=dependent occurrence=1 first=8 last=8 start=40 end=41 text="a"
 @turn.input.span.11 turn.lexical_span turn=$turn.input source=$of field=marker occurrence=1 first=10 last=10 start=47 end=49 text="of"
 @turn.input.span.12 turn.lexical_span turn=$turn.input source=$invoice field=head occurrence=1 first=12 last=12 start=54 end=61 text="invoice"
 @turn.input.span.13 turn.lexical_span turn=$turn.input source=$invoice field=dependent occurrence=1 first=11 last=11 start=50 end=53 text="the"
+@nominal.phrase.policy sem.nominal_phrase_policy marker="of" marker="for" marker="with" marker="from" marker="in" marker="on" marker="at" marker="by" marker="to" marker="about" gap="^(?:\\s*|[-‐‑])$"
 @gr.4f6052c8d548442ed361b0b3.phrase.1 sem.nominal_phrase turn=$turn.input root=$copy governor=$request role=complement policy=$nominal.phrase.policy nominal=$copy nominal=$invoice relation=$of span=$turn.input.span.10 span=$turn.input.span.9 span=$turn.input.span.11 span=$turn.input.span.13 span=$turn.input.span.12 start=40 end=61 text="a copy of the invoice"
 ```
 
@@ -85,16 +85,16 @@ The inclusive word ordinals `first` and `last` locate the words in the directive
 
 ```sop
 @register.formal_request plan.register_policy tone="formal" tone="professional" act=request format=email format=letter register=formal
-@document.formal.request.to cnl.template scope=document_act_layout status=composed pattern="{heading}{act_body} Thank you for considering my request." field.act_body=object budget.act_body=sentence unit.act_body="I am writing to request {object}." field.heading=audience budget.heading=structural unit.heading="To: {audience}\n\n"
-@document.formal.email.to cnl.document_act_layout register=formal act=request format=email addressed=true address=recipient template=$document.formal.request.to
 @gr.6bcdf485e0057ad6f3722f70 plan.document_goal request=$turn.input clause=$draft artifact=$email format=email
-@gr.b6cbc3ddb17ef408aa4c2e8a ground.document_object_port goal=$gr.6bcdf485e0057ad6f3722f70 act=request predicate=$request evidence=$purpose governor=$request role=complement object_source=$copy
 @gr.b066fc0e6b4efb3b8fef8f10 plan.document_role goal=$gr.6bcdf485e0057ad6f3722f70 role=audience evidence=$audience target=$mira value="Mira"
 @gr.027f06d2145bb4fedce9e1fb plan.document_role goal=$gr.6bcdf485e0057ad6f3722f70 role=tone value="formal" evidence=$email
-@gr.5a59c64e0e2d9420a86eb438 plan.document_role goal=$gr.6bcdf485e0057ad6f3722f70 role=purpose evidence=$purpose target=$copy predicate=$request value="request a copy of the invoice"
+@gr.b6cbc3ddb17ef408aa4c2e8a ground.document_object_port goal=$gr.6bcdf485e0057ad6f3722f70 act=request predicate=$request evidence=$purpose governor=$request role=complement object_source=$copy
 @gr.4fd11f3dc221f26e3eef2430 plan.document_act goal=$gr.6bcdf485e0057ad6f3722f70 act=request object="a copy of the invoice" object_phrase=$gr.4f6052c8d548442ed361b0b3.phrase.1 object_qualifier_nominal=$invoice object_qualifier=$of predicate=$request evidence=$purpose object_source=$copy
+@gr.5a59c64e0e2d9420a86eb438 plan.document_role goal=$gr.6bcdf485e0057ad6f3722f70 role=purpose evidence=$purpose target=$copy predicate=$request value="request a copy of the invoice"
 @gr.89b22d532a7151919052feb8 plan.document_register action=$gr.4fd11f3dc221f26e3eef2430 role=$gr.027f06d2145bb4fedce9e1fb policy=$register.formal_request register=formal
 @gr.6e26482699faa7528a4226cd plan.document_act_ready goal=$gr.6bcdf485e0057ad6f3722f70 action=$gr.4fd11f3dc221f26e3eef2430 format=email audience="Mira"
+@document.formal.request.to cnl.template scope=document_act_layout status=composed pattern="{heading}{act_body} Thank you for considering my request." field.act_body=object budget.act_body=sentence unit.act_body="I am writing to request {object}." field.heading=audience budget.heading=structural unit.heading="To: {audience}\n\n"
+@document.formal.email.to cnl.document_act_layout register=formal act=request format=email addressed=true address=recipient template=$document.formal.request.to
 @gr.7859c6fcedbf6f618ffbb3cc plan.document_act_step ready=$gr.6e26482699faa7528a4226cd object="a copy of the invoice" audience="Mira" audience_role=$gr.b066fc0e6b4efb3b8fef8f10 layout=$document.formal.email.to register_source=$gr.89b22d532a7151919052feb8
 @gr.b6feb172461773e6f0c382e2 tool.template_render source=$gr.7859c6fcedbf6f618ffbb3cc template=$document.formal.request.to input=$gr.7859c6fcedbf6f618ffbb3cc input=$document.formal.request.to
 @gr.b6feb172461773e6f0c382e2.result tool.template_result invocation=$gr.b6feb172461773e6f0c382e2 value="To: Mira\n\nI am writing to request a copy of the invoice. Thank you for considering my request." required_count=2
@@ -123,31 +123,33 @@ The program loads typed default wires from `preference_world` and `context_world
 
 Lexical spans, phrase evidence, and plan wires belong to one turn. A trace address such as `turn.input.span.2` can recur on a later turn with a different meaning. Within a session, an exported `session.artifact` records the producing turn and the original reply and evidence addresses. The artifact and its `session.required_unit` wires appear with qualified carry addresses on the next turn. The artifact reference on each unit is rebased to the carried artifact. Its `origin_turn` and `origin_id` still identify the original `tool.template_unit` in that session.
 
-The next turn in this replay was “Shorten it to one sentence.” The request's `form` identifies the policy that matched “Shorten”. A comparative such as “make it larger” must match both the verb and the modifier. Before grounding the limit, the planner checks the form against the requested operation and confirms that the source clause governs the stated object. The extract step binds the required units belonging to the carried email. The excerpt omits the mention, candidate, tool activations, and ranking details. [Revision binding fields](wire-reference.md#planartifact_revision_binding)
+The next turn in this replay was “Shorten it to one sentence.” The request's `form` identifies the policy that matched “Shorten”. A comparative such as “make it larger” must match both the verb and the modifier. Before grounding the limit, the planner checks the form against the requested operation and confirms that the source clause governs the stated object. The extract step binds the required units belonging to the carried email. The candidate and its committed reference identify the same current input and numbered context frame. The excerpt omits the mention, tool activations and ranking details. [Revision binding fields](wire-reference.md#planartifact_revision_binding)
 
 ```sop
+@turn.context turn.context number=2
 @carry.1.gr.e8a375b078e18c2d48f98a01 session.artifact kind=email text="To: Mira\n\nI am writing to request a copy of the invoice. Thank you for considering my request." turn=1 reply_id="gr.153289d7767379ed281f4d25.reply" evidence_id="gr.b6feb172461773e6f0c382e2.result" required_count=2
 @carry.1.gr.856daaa84eee625b8fc27998 session.required_unit artifact=$carry.1.gr.e8a375b078e18c2d48f98a01 role=communicative_intent predicate=request argument="a copy of the invoice" budget=sentence text="I am writing to request a copy of the invoice." start=10 end=56 origin_id="gr.b6feb172461773e6f0c382e2.unit.2" origin_turn=1
 @carry.1.gr.617089f513886ec733e56d0f session.required_unit artifact=$carry.1.gr.e8a375b078e18c2d48f98a01 role=audience predicate=address argument="Mira" budget=structural text="To: Mira\n\n" start=0 end=10 origin_id="gr.b6feb172461773e6f0c382e2.unit.1" origin_turn=1
 @revision.form.shorten sem.artifact_revision_form verb="shorten" operation=shorten
 @gr.09210c03b3c4e0e4937a9eb2 sem.artifact_request turn=$turn.input source=$shorten object=$it form=$revision.form.shorten operation=shorten
 @gr.f121562a78773ada081b9953 sem.artifact_target request=$gr.09210c03b3c4e0e4937a9eb2 span=$turn.input.span.2 selector=$gr.c7583565bf767448d17f88b5 match=any
-@gr.ab1ef8c04ed93ea5be8c6db2 sem.artifact_reference target=$gr.f121562a78773ada081b9953 candidate=$gr.ec0eed88c910cd30027b2744 artifact=$carry.1.gr.e8a375b078e18c2d48f98a01
+@gr.eafc29addc1d82cba94511f4 sem.artifact_candidate turn=$turn.input context=$turn.context target=$gr.f121562a78773ada081b9953 artifact=$carry.1.gr.e8a375b078e18c2d48f98a01
+@gr.2794b4e6374a2c30d6b3ce12 sem.artifact_reference turn=$turn.input context=$turn.context target=$gr.f121562a78773ada081b9953 candidate=$gr.eafc29addc1d82cba94511f4 artifact=$carry.1.gr.e8a375b078e18c2d48f98a01
 @gr.7bd43bde9ab8d3c7853141a4 plan.artifact_target_proof target=$gr.f121562a78773ada081b9953
-@gr.7306bf18db311892fe2659d3 plan.artifact_revision_binding reference=$gr.ab1ef8c04ed93ea5be8c6db2 target=$gr.f121562a78773ada081b9953 source=$shorten object=$it artifact=$carry.1.gr.e8a375b078e18c2d48f98a01 operation=shorten
-@gr.b13f21d93b561c5ab836517a plan.extract_goal source=$shorten passage=$carry.1.gr.e8a375b078e18c2d48f98a01 reference=$gr.ab1ef8c04ed93ea5be8c6db2 strict_reduction=true mode=exact limit=1
-@gr.dd2b7e9fb9d243f4d8980e2d plan.extract_step goal=$gr.b13f21d93b561c5ab836517a passage=$carry.1.gr.e8a375b078e18c2d48f98a01 method=$method.extract mode=exact limit=1 strict_reduction=true required_unit=$carry.1.gr.617089f513886ec733e56d0f required_unit=$carry.1.gr.856daaa84eee625b8fc27998
-@gr.d9267c1df099ed70d0eb032b.sentence.1 tool.source_sentence start=0 end=10 text="To: Mira\n\n" budget=structural passage=$carry.1.gr.e8a375b078e18c2d48f98a01
-@gr.d9267c1df099ed70d0eb032b.sentence.2 tool.source_sentence start=10 end=56 text="I am writing to request a copy of the invoice." passage=$carry.1.gr.e8a375b078e18c2d48f98a01
-@gr.d9267c1df099ed70d0eb032b.sentence.3 tool.source_sentence start=57 end=94 text="Thank you for considering my request." passage=$carry.1.gr.e8a375b078e18c2d48f98a01
-@gr.d9267c1df099ed70d0eb032b.select.selection tool.extract_selection invocation=$gr.d9267c1df099ed70d0eb032b.select passage=$carry.1.gr.e8a375b078e18c2d48f98a01 mode=exact limit=1 status=extract_found strict_reduction=true span=$gr.d9267c1df099ed70d0eb032b.sentence.1 span=$gr.d9267c1df099ed70d0eb032b.sentence.2 score=$gr.d9267c1df099ed70d0eb032b.select.score.1 score=$gr.d9267c1df099ed70d0eb032b.select.score.2
-@gr.d9267c1df099ed70d0eb032b.select.join.result tool.extract_result selection=$gr.d9267c1df099ed70d0eb032b.select.selection status=extract_found value="To: Mira\n\nI am writing to request a copy of the invoice." required_count=2
-@gr.d9267c1df099ed70d0eb032b.select.join.required.1 tool.extract_required_unit result=$gr.d9267c1df099ed70d0eb032b.select.join.result requirement=$carry.1.gr.617089f513886ec733e56d0f text="To: Mira\n\n" start=0 end=10
-@gr.d9267c1df099ed70d0eb032b.select.join.required.2 tool.extract_required_unit result=$gr.d9267c1df099ed70d0eb032b.select.join.result requirement=$carry.1.gr.856daaa84eee625b8fc27998 text="I am writing to request a copy of the invoice." start=10 end=56
-@gr.7f198b66fbe5243878268db5.reply chat.reply text="To: Mira\n\nI am writing to request a copy of the invoice." result=extract_found source=$gr.d9267c1df099ed70d0eb032b.select.join.result template=$artifact_revision.found
-@gr.0ad2004d5c9d8d4be225ce15 session.artifact kind=email text="To: Mira\n\nI am writing to request a copy of the invoice." turn=2 reply_id="gr.7f198b66fbe5243878268db5.reply" evidence_id="gr.d9267c1df099ed70d0eb032b.select.join.result" required_count=2
-@gr.39017771117a5dde430771ec session.required_unit artifact=$gr.0ad2004d5c9d8d4be225ce15 role=communicative_intent predicate=request argument="a copy of the invoice" budget=sentence text="I am writing to request a copy of the invoice." start=10 end=56 origin_id="gr.b6feb172461773e6f0c382e2.unit.2" origin_turn=1
-@gr.0aa4600c80931e1b1e4eebec session.required_unit artifact=$gr.0ad2004d5c9d8d4be225ce15 role=audience predicate=address argument="Mira" budget=structural text="To: Mira\n\n" start=0 end=10 origin_id="gr.b6feb172461773e6f0c382e2.unit.1" origin_turn=1
+@gr.0172c27f9dbd1b1e92375c3b plan.artifact_revision_binding reference=$gr.2794b4e6374a2c30d6b3ce12 target=$gr.f121562a78773ada081b9953 source=$shorten object=$it artifact=$carry.1.gr.e8a375b078e18c2d48f98a01 operation=shorten
+@gr.f04684a4e99f304560e7f60f plan.extract_goal source=$shorten passage=$carry.1.gr.e8a375b078e18c2d48f98a01 reference=$gr.2794b4e6374a2c30d6b3ce12 strict_reduction=true mode=exact limit=1
+@gr.daf51d2256583070253762f3 plan.extract_step goal=$gr.f04684a4e99f304560e7f60f passage=$carry.1.gr.e8a375b078e18c2d48f98a01 method=$method.extract mode=exact limit=1 strict_reduction=true required_unit=$carry.1.gr.617089f513886ec733e56d0f required_unit=$carry.1.gr.856daaa84eee625b8fc27998
+@gr.b0a31320aadf4b6f6a86f068.sentence.1 tool.source_sentence start=0 end=10 text="To: Mira\n\n" budget=structural passage=$carry.1.gr.e8a375b078e18c2d48f98a01
+@gr.b0a31320aadf4b6f6a86f068.sentence.2 tool.source_sentence start=10 end=56 text="I am writing to request a copy of the invoice." passage=$carry.1.gr.e8a375b078e18c2d48f98a01
+@gr.b0a31320aadf4b6f6a86f068.sentence.3 tool.source_sentence start=57 end=94 text="Thank you for considering my request." passage=$carry.1.gr.e8a375b078e18c2d48f98a01
+@gr.b0a31320aadf4b6f6a86f068.select.selection tool.extract_selection invocation=$gr.b0a31320aadf4b6f6a86f068.select passage=$carry.1.gr.e8a375b078e18c2d48f98a01 mode=exact limit=1 status=extract_found strict_reduction=true span=$gr.b0a31320aadf4b6f6a86f068.sentence.1 span=$gr.b0a31320aadf4b6f6a86f068.sentence.2 score=$gr.b0a31320aadf4b6f6a86f068.select.score.1 score=$gr.b0a31320aadf4b6f6a86f068.select.score.2
+@gr.b0a31320aadf4b6f6a86f068.select.join.result tool.extract_result selection=$gr.b0a31320aadf4b6f6a86f068.select.selection status=extract_found value="To: Mira\n\nI am writing to request a copy of the invoice." required_count=2
+@gr.b0a31320aadf4b6f6a86f068.select.join.required.1 tool.extract_required_unit result=$gr.b0a31320aadf4b6f6a86f068.select.join.result requirement=$carry.1.gr.617089f513886ec733e56d0f text="To: Mira\n\n" start=0 end=10
+@gr.b0a31320aadf4b6f6a86f068.select.join.required.2 tool.extract_required_unit result=$gr.b0a31320aadf4b6f6a86f068.select.join.result requirement=$carry.1.gr.856daaa84eee625b8fc27998 text="I am writing to request a copy of the invoice." start=10 end=56
+@gr.b84a73db42e07a0838783fcc.reply chat.reply text="To: Mira\n\nI am writing to request a copy of the invoice." result=extract_found source=$gr.b0a31320aadf4b6f6a86f068.select.join.result template=$artifact_revision.found
+@gr.7d3d5f402190276c45291231 session.artifact kind=email text="To: Mira\n\nI am writing to request a copy of the invoice." turn=2 reply_id="gr.b84a73db42e07a0838783fcc.reply" evidence_id="gr.b0a31320aadf4b6f6a86f068.select.join.result" required_count=2
+@gr.7a48c3e132c85e1607efb337 session.required_unit artifact=$gr.7d3d5f402190276c45291231 role=communicative_intent predicate=request argument="a copy of the invoice" budget=sentence text="I am writing to request a copy of the invoice." start=10 end=56 origin_id="gr.b6feb172461773e6f0c382e2.unit.2" origin_turn=1
+@gr.5344e650ee3bda90aa97279b session.required_unit artifact=$gr.7d3d5f402190276c45291231 role=audience predicate=address argument="Mira" budget=structural text="To: Mira\n\n" start=0 end=10 origin_id="gr.b6feb172461773e6f0c382e2.unit.1" origin_turn=1
 ```
 
 The pronoun target uses a span from the new turn. Its reference selects the carried email, whose `evidence_id` identifies the first render. The rendered template marked `To: Mira` and its trailing blank line as structural. It marked “I am writing to request a copy of the invoice.” as a sentence. The selector retains both exact units, counts one sentence, and drops the courtesy sentence. Each `tool.extract_required_unit` proves a corresponding slice of the revised reply. Session export records those offsets under the new artifact and retains both original rendering witnesses.
