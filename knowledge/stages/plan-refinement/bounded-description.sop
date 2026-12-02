@@ -29,8 +29,9 @@
 # Both probes preserve the same bound and subject provenance; the choice records precedence.
 @refine.bounded_description_article graph.rule stage=5
   when="plan.label_alternative id=?alternative goal=?goal nominal=?nominal article=the label=?alternate"
+  when="plan.article_license alternative=?alternative identity=?identity"
   when="plan.description_subject id=?subject goal=?goal source=?nominal label=?literal different.label=?alternate"
   when="plan.step id=?exact goal=?goal subject=?subject bound=?bound label=?literal method=?method operation=lookup relation=description limit=?limit"
   unless="plan.label_alternative goal=?goal different.id=?alternative"
   emit="plan.step as=?fallback ref.goal=?goal ref.method=?method operation=lookup relation=description limit=?limit string.label=?alternate ref.bound=?bound ref.subject=?subject"
-  emit="plan.label_choice ref.alternative=?alternative ref.exact=?exact ref.fallback=?fallback"
+  emit="plan.label_choice ref.alternative=?alternative ref.exact=?exact ref.fallback=?fallback ref.identity=?identity"

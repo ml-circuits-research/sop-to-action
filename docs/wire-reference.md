@@ -503,6 +503,57 @@ Internal witness used by the definition rules in `syntax_to_plan`.
 | `auxiliary_span` | 1 | ref to `turn.lexical_span` | Source auxiliary. |
 | `verb_span` | 1 | ref to `turn.lexical_span` | Source interrogative predicate. |
 
+### `graph.label_identity_policy`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `namespace` | 1 | string | Graph namespace for both independent exact-label observations. |
+| `max_chars` | 1 | integer | Maximum normalized label length for this bounded observation. |
+
+### `graph.label_identity_query`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `input` | 1 | ref to `graph.label_identity_policy` | Namespace and size limits. |
+| `literal` | 1 | string | Full article-bearing label to resolve. |
+| `alternate` | 1 | string | Proposed label after grammatical article removal. |
+
+### `graph.label_identity_result`
+
+Observes how two labels resolve in the sampled graph. It records matching-label identity independently of the source record retrieved by the alternate lookup. A definite-article alternate for a newly admitted capitalized title needs matching unique terms. A conflicting or ambiguous observation blocks any definite-article fallback. The existing lowercase grammar can still proceed when the graph does not observe one or both labels or when the graph is unavailable. Indefinite noun-kind lookups use lexical sense evidence.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `query` | 1 | ref to `graph.label_identity_query` | Exact pair and policy checked. |
+| `status` | 1 | enum | Same, different, ambiguous, unobserved, unavailable, limited or invalid. |
+| `literal_count` | 0–1 | integer | Zero, one, or at least two exact graph entities for the literal label. |
+| `alternate_count` | 0–1 | integer | Zero, one, or at least two exact graph entities for the alternate label. |
+| `literal_term` | 0–1 | string | Literal label's unique term if independently found. |
+| `alternate_term` | 0–1 | string | Alternate label's unique term if independently found. |
+
+### `ground.article_candidate`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `goal` | 1 | ref to `plan.goal` | Literal lookup goal, retained independently. |
+| `nominal` | 1 | ref to `syntax.nominal` | Governed nominal with an independent determiner slot. |
+| `literal` | 1 | string | Full proposed lookup label. |
+| `article` | 1 | string | Actual article spelling from the source. |
+| `alternate` | 1 | string | Remainder after the article. |
+
+### `plan.article_absence`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `identity` | 1 | ref to `graph.label_identity_result` | Verified zero-hit side with valid cardinalities, or explicitly unavailable graph. |
+
+### `plan.article_license`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `alternative` | 1 | ref to `plan.label_alternative` | Alternate allowed by the policy for this label pair. |
+| `identity` | 1 | ref to `graph.label_identity_result` | Matching-label identity or permitted evidence absence on a pre-existing grammatical route. |
+
 ### `plan.label_alternative`
 
 | Attribute | Cardinality | Type | Meaning |
@@ -530,6 +581,7 @@ A dictionary lookup may consider an attested form of the requested noun. The ori
 | --- | --- | --- | --- |
 | `alternative` | 1 | ref to `plan.label_alternative` or `plan.lexical_alternative` | Grounding evidence for the additional probe. |
 | `exact` | 1 | ref to `plan.step` | Original exact-label lookup, which has priority. |
+| `identity` | 0–1 | ref to `graph.label_identity_result` | Separate exact-label identity observation when an article-bearing title alternate was admitted. |
 | `fallback` | 1 | ref to `plan.step` | Probe for a description after `the`, or a noun-kind sense after `a/an`. |
 
 ### `plan.goal`

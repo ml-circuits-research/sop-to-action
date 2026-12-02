@@ -1,19 +1,26 @@
 # Recover a conservative alternative only from a determiner position in the
 # original description nominal. Retain the full label on the existing goal.
 @ground.description_article graph.rule stage=2
-  when="plan.goal id=?goal source=?clause relation=description count.right_label=0 label=?literal fold.label=?literal capture.label=\"^(?<article>a|an|the) (?<alternative>\\\\p{L}+(?:[ -]\\\\p{L}+)*)$\""
+  when="plan.goal id=?goal source=?clause relation=description count.right_label=0 label=?literal capture.label=\"^(?<article>a|an|the) (?<alternate>\\\\p{L}+(?:[ -]\\\\p{L}+)*)$\""
   when="syntax.clause id=?clause form=interrogative subject=?subject complement=?complement count.complement=1"
   when="syntax.nominal id=?nominal first.dependent=?article"
   when="turn.input"
   unless="syntax.nominal id=?nominal different.id=?subject different.id=?complement"
   unless="turn.input matches.text=\"[\\\"“”'‘’]\""
-  emit="plan.label_alternative ref.goal=?goal ref.nominal=?nominal string.article=?article string.label=?alternative"
+  emit="ground.article_candidate ref.goal=?goal ref.nominal=?nominal string.literal=?literal string.article=?article string.alternate=?alternate"
 
 # Description frames already identify the referent independently of wrappers
 # and recipients. Limit article recovery here to an unqualified nominal.
 @ground.imperative_description_article graph.rule stage=3
-  when="plan.goal id=?goal source=?clause inside.relation=\"description kind_definition\" relation=?predicate count.right_label=0 label=?literal fold.label=?literal capture.label=\"^(?<article>a|an|the) (?<alternative>\\\\p{L}+(?:[ -]\\\\p{L}+)*)$\""
+  when="plan.goal id=?goal source=?clause inside.relation=\"description kind_definition\" relation=?predicate count.right_label=0 label=?literal capture.label=\"^(?<article>a|an|the) (?<alternate>\\\\p{L}+(?:[ -]\\\\p{L}+)*)$\""
   when="ground.description_target source=?clause target=?nominal predicate=?predicate"
   when="syntax.nominal id=?nominal first.dependent=?article"
   unless="syntax.relation from=?nominal"
-  emit="plan.label_alternative ref.goal=?goal ref.nominal=?nominal string.article=?article string.label=?alternative"
+  emit="ground.article_candidate ref.goal=?goal ref.nominal=?nominal string.literal=?literal string.article=?article string.alternate=?alternate"
+
+
+# The existing lowercase grammar can propose an alternate. Refinement still
+# checks its independent label observations before adding a fallback step.
+@article.grammatical_candidate graph.rule stage=4
+  when="ground.article_candidate goal=?goal nominal=?nominal literal=?literal fold.literal=?literal article=?article alternate=?alternate"
+  emit="plan.label_alternative ref.goal=?goal ref.nominal=?nominal string.article=?article string.label=?alternate"

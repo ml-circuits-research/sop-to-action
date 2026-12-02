@@ -1,0 +1,1 @@
+@label.identity_check exec.binding type=graph.label_identity_query primitive=check_label_identity

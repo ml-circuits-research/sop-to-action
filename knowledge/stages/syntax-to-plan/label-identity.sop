@@ -1,0 +1,31 @@
+@article.identity_for_capitalized graph.rule stage=6
+  when="ground.article_candidate goal=?goal literal=?literal fold.literal=?folded different.literal=?folded matches.article=\"^the$\" alternate=?alternate"
+  when="plan.goal id=?goal relation=description"
+  when="graph.label_identity_policy id=article.identity id=?policy"
+  emit="graph.label_identity_query ref.input=?policy string.literal=?literal string.alternate=?alternate"
+
+@article.identity_for_lookup graph.rule stage=6
+  when="plan.label_alternative goal=?goal article=the label=?alternate"
+  when="plan.goal id=?goal label=?literal"
+  when="graph.label_identity_policy id=article.identity id=?policy"
+  when="ground.request_text"
+  emit="graph.label_identity_query ref.input=?policy string.literal=?literal string.alternate=?alternate"
+
+@article.identity_for_bounded graph.rule stage=6
+  when="plan.label_alternative goal=?goal article=the label=?alternate"
+  when="plan.description_subject goal=?goal label=?literal"
+  when="graph.label_identity_policy id=article.identity id=?policy"
+  when="ground.request_text"
+  emit="graph.label_identity_query ref.input=?policy string.literal=?literal string.alternate=?alternate"
+
+# Place-qualified paragraph goals are emitted later, after the independent
+# location proof. Probe their possible article labels before refinement.
+@article.identity_for_pending_paragraph graph.rule stage=6
+  when="ground.closed_paragraph subject=?subject"
+  when="ground.paragraph_subject id=?subject scope=?scope text=?literal all.relation=?relations capture.text=\"^(?<article>the) (?<alternate>.+)$\""
+  when="ground.paragraph_scope id=?scope target=?nominal"
+  when="syntax.relation inside.id=?relations fold.marker=in"
+  when="syntax.nominal id=?nominal first.dependent=?article"
+  when="graph.label_identity_policy id=article.identity id=?policy"
+  when="ground.request_text"
+  emit="graph.label_identity_query ref.input=?policy string.literal=?literal string.alternate=?alternate"

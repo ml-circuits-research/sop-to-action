@@ -1,0 +1,67 @@
+@article.admit_capitalized graph.rule stage=4
+  when="ground.article_candidate goal=?goal nominal=?nominal literal=?literal fold.literal=?folded different.literal=?folded matches.article=\"^the$\" alternate=?alternate"
+  when="plan.goal id=?goal relation=description"
+  when="graph.label_identity_query id=?query input=article.identity literal=?literal alternate=?alternate"
+  when="graph.label_identity_result id=?identity query=?query status=same literal_count=1 alternate_count=1 literal_term=?term alternate_term=?term matches.literal_term=\"^http://www[.]wikidata[.]org/entity/Q[1-9][0-9]*$\""
+  unless="graph.label_identity_result query=?query different.id=?identity"
+  unless="graph.label_identity_query input=article.identity literal=?literal alternate=?alternate different.id=?query"
+  unless="plan.label_alternative goal=?goal"
+  emit="plan.label_alternative ref.goal=?goal ref.nominal=?nominal string.article=the string.label=?alternate"
+
+@article.same_goal graph.rule stage=4
+  when="plan.label_alternative id=?alternative goal=?goal article=the label=?alternate"
+  when="plan.goal id=?goal label=?literal"
+  when="graph.label_identity_query id=?query input=article.identity literal=?literal alternate=?alternate"
+  when="graph.label_identity_result id=?identity query=?query status=same literal_count=1 alternate_count=1 literal_term=?term alternate_term=?term matches.literal_term=\"^http://www[.]wikidata[.]org/entity/Q[1-9][0-9]*$\""
+  unless="graph.label_identity_result query=?query different.id=?identity"
+  unless="graph.label_identity_query input=article.identity literal=?literal alternate=?alternate different.id=?query"
+  emit="plan.article_license ref.alternative=?alternative ref.identity=?identity"
+
+@article.same_bounded graph.rule stage=4
+  when="plan.label_alternative id=?alternative goal=?goal article=the label=?alternate"
+  when="plan.description_subject goal=?goal label=?literal"
+  when="graph.label_identity_query id=?query input=article.identity literal=?literal alternate=?alternate"
+  when="graph.label_identity_result id=?identity query=?query status=same literal_count=1 alternate_count=1 literal_term=?term alternate_term=?term matches.literal_term=\"^http://www[.]wikidata[.]org/entity/Q[1-9][0-9]*$\""
+  unless="graph.label_identity_result query=?query different.id=?identity"
+  unless="graph.label_identity_query input=article.identity literal=?literal alternate=?alternate different.id=?query"
+  emit="plan.article_license ref.alternative=?alternative ref.identity=?identity"
+
+# Preserve the pre-existing grammatical routes when the identity graph does
+# not observe one or both labels. An ambiguous or different result is adverse.
+@article.grammar_goal_unobserved graph.rule stage=4
+  when="plan.label_alternative id=?alternative goal=?goal article=the label=?alternate"
+  when="plan.goal id=?goal label=?literal fold.label=?literal"
+  when="graph.label_identity_query id=?query input=article.identity literal=?literal alternate=?alternate"
+  when="graph.label_identity_result id=?identity query=?query"
+  when="plan.article_absence identity=?identity"
+  unless="graph.label_identity_result query=?query different.id=?identity"
+  unless="graph.label_identity_query input=article.identity literal=?literal alternate=?alternate different.id=?query"
+  emit="plan.article_license ref.alternative=?alternative ref.identity=?identity"
+
+@article.grammar_bounded_unobserved graph.rule stage=4
+  when="plan.label_alternative id=?alternative goal=?goal nominal=?nominal label=?alternate article=the"
+  when="plan.description_subject goal=?goal source=?nominal label=?literal"
+  when="syntax.nominal id=?nominal first.dependent=the"
+  when="graph.label_identity_query id=?query input=article.identity literal=?literal alternate=?alternate"
+  when="graph.label_identity_result id=?identity query=?query"
+  when="plan.article_absence identity=?identity"
+  unless="graph.label_identity_result query=?query different.id=?identity"
+  unless="graph.label_identity_query input=article.identity literal=?literal alternate=?alternate different.id=?query"
+  emit="plan.article_license ref.alternative=?alternative ref.identity=?identity"
+
+
+@article.absent_both graph.rule stage=3
+  when="graph.label_identity_result id=?identity status=unobserved literal_count=0 alternate_count=0 count.literal_term=0 count.alternate_term=0"
+  emit="plan.article_absence ref.identity=?identity"
+
+@article.absent_literal graph.rule stage=3
+  when="graph.label_identity_result id=?identity status=unobserved literal_count=0 alternate_count=1 count.literal_term=0 matches.alternate_term=\"^http://www[.]wikidata[.]org/entity/Q[1-9][0-9]*$\""
+  emit="plan.article_absence ref.identity=?identity"
+
+@article.absent_alternate graph.rule stage=3
+  when="graph.label_identity_result id=?identity status=unobserved literal_count=1 alternate_count=0 matches.literal_term=\"^http://www[.]wikidata[.]org/entity/Q[1-9][0-9]*$\" count.alternate_term=0"
+  emit="plan.article_absence ref.identity=?identity"
+
+@article.identity_unavailable graph.rule stage=3
+  when="graph.label_identity_result id=?identity status=unavailable count.literal_count=0 count.alternate_count=0 count.literal_term=0 count.alternate_term=0"
+  emit="plan.article_absence ref.identity=?identity"

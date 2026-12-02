@@ -66,13 +66,18 @@ for (const [article, head, form] of [['a', 'moon', 'interrogative'], ['an', 'ato
       '@alternative plan.label_alternative goal=$goal nominal=$target article=' + quote(article) + ' label=' + quote(head)));
 }
 
+const observation = (literal, fallback) => wire(
+  '@article.identity graph.label_identity_policy namespace="http://www.wikidata.org/entity/" max_chars=256',
+  '@identity.query graph.label_identity_query input=$article.identity literal=' + quote(literal) + ' alternate=' + quote(fallback),
+  '@identity.result graph.label_identity_result query=$identity.query status=unobserved literal_count=0 alternate_count=0',
+);
 const base = wire(clause('target', 'wh'), wh, target, goal, alternate);
 const step = (id, label) => '@' + id + ' plan.step goal=$goal method=$method.lookup operation=lookup relation=description limit=8 label=' + quote(label);
 const exact = step('exact', 'the water cycle');
 const candidate = step('candidate', 'water cycle');
 const choice = '@choice plan.label_choice alternative=$alternative exact=$exact fallback=$candidate';
 example('plan_refinement', 'article-label-refinement', 'distinct-probes-share-original-method',
-  base, wire(exact, candidate, choice));
+  wire(base, observation('the water cycle', 'water cycle')), wire(exact, candidate, choice));
 example('plan_refinement', 'article-label-refinement', 'competing-candidates-leave-exact-step-only',
   wire(base, '@other plan.label_alternative goal=$goal nominal=$target article="the" label="cycle"'), exact);
 

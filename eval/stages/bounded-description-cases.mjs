@@ -175,6 +175,9 @@ const literalStep = lookup().replace('label="Saturn"', 'label="the Saturn"');
 const alternateStep = lookup().replace('@step ', '@fallback ');
 fixture('plan_refinement', 'definite-alternate-shares-origin-and-bound', [
   articleOrigin, subject('the Saturn'), exact(2), articleAlternative('Saturn'),
+  '@article.identity graph.label_identity_policy namespace="http://www.wikidata.org/entity/" max_chars=256',
+  '@identity.query graph.label_identity_query input=$article.identity literal="the Saturn" alternate="Saturn"',
+  '@identity.result graph.label_identity_result query=$identity.query status=unobserved literal_count=0 alternate_count=0',
 ], [
   literalStep, alternateStep,
   '@choice plan.label_choice alternative=$alternate exact=$step fallback=$fallback',

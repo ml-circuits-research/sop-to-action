@@ -52,6 +52,9 @@
   internal_type=ground.description_scope internal_type=ground.description_target internal_type=ground.description_phrase
   input_type=ground.description_wrapper input_type=ground.description_length input_type=ground.information_relation internal_type=ground.description_label
   output_type=ground.description_place_request
+  rule_world=syntax-to-plan/label-identity.sop binding_world=syntax-to-plan/label-identity-bindings.sop
+  context_world=preferences/defaults/label-identity.sop input_type=graph.label_identity_policy
+  internal_type=graph.label_identity_query internal_type=graph.label_identity_result internal_type=ground.article_candidate
   output_type=plan.artifact_goal output_type=plan.label_alternative
   rule_world=syntax-to-plan/article-summary.sop context_world=preferences/defaults/article-editions.sop
   binding_world=syntax-to-plan/terminal-constituent-bindings.sop
@@ -105,7 +108,9 @@
   input_type=ground.article_title input_type=sem.terminal_constituent_check input_type=sem.terminal_constituent_query
   output_type=plan.article_summary output_type=plan.article_title_unverified
   rule_world=plan-refinement/sequence.sop rule_world=plan-refinement/text-transform.sop
-  rule_world=plan-refinement/label-alternative.sop
+  rule_world=plan-refinement/label-alternative.sop rule_world=plan-refinement/label-identity.sop
+  input_type=graph.label_identity_query input_type=graph.label_identity_result input_type=graph.label_identity_policy input_type=ground.article_candidate
+  internal_type=plan.article_license internal_type=plan.article_absence
   rule_world=plan-refinement/description-place.sop input_type=ground.description_place_request internal_type=plan.goal
   preference_world=defaults/plan-refinement.sop
   input_type=plan.goal input_type=plan.method input_type=plan.arithmetic_goal input_type=plan.sequence_goal

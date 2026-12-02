@@ -1,0 +1,31 @@
+@graph.label_identity_policy core.type of=graph.label_identity_policy closed=true
+@graph.label_identity_policy.namespace core.slot of=graph.label_identity_policy key=namespace kind=string required=true
+
+@graph.label_identity_policy.max_chars core.slot of=graph.label_identity_policy key=max_chars kind=integer min=1 max=1024 required=true
+
+@graph.label_identity_query core.type of=graph.label_identity_query closed=true
+@graph.label_identity_query.input core.slot of=graph.label_identity_query key=input kind=ref type=graph.label_identity_policy required=true
+@graph.label_identity_query.literal core.slot of=graph.label_identity_query key=literal kind=string required=true
+@graph.label_identity_query.alternate core.slot of=graph.label_identity_query key=alternate kind=string required=true
+
+@graph.label_identity_result core.type of=graph.label_identity_result closed=true
+@graph.label_identity_result.query core.slot of=graph.label_identity_result key=query kind=ref type=graph.label_identity_query required=true
+@graph.label_identity_result.status core.slot of=graph.label_identity_result key=status enum=same enum=different enum=ambiguous enum=unobserved enum=unavailable enum=limited enum=invalid required=true
+@graph.label_identity_result.literal_count core.slot of=graph.label_identity_result key=literal_count kind=integer min=0 max=2
+@graph.label_identity_result.alternate_count core.slot of=graph.label_identity_result key=alternate_count kind=integer min=0 max=2
+@graph.label_identity_result.literal_term core.slot of=graph.label_identity_result key=literal_term kind=string
+@graph.label_identity_result.alternate_term core.slot of=graph.label_identity_result key=alternate_term kind=string
+
+@ground.article_candidate core.type of=ground.article_candidate closed=true
+@ground.article_candidate.goal core.slot of=ground.article_candidate key=goal kind=ref type=plan.goal required=true
+@ground.article_candidate.nominal core.slot of=ground.article_candidate key=nominal kind=ref type=syntax.nominal required=true
+@ground.article_candidate.literal core.slot of=ground.article_candidate key=literal kind=string required=true
+@ground.article_candidate.article core.slot of=ground.article_candidate key=article kind=string required=true
+@ground.article_candidate.alternate core.slot of=ground.article_candidate key=alternate kind=string required=true
+
+@plan.article_license core.type of=plan.article_license closed=true
+@plan.article_license.alternative core.slot of=plan.article_license key=alternative kind=ref type=plan.label_alternative required=true
+@plan.article_license.identity core.slot of=plan.article_license key=identity kind=ref type=graph.label_identity_result required=true
+
+@plan.article_absence core.type of=plan.article_absence closed=true
+@plan.article_absence.identity core.slot of=plan.article_absence key=identity kind=ref type=graph.label_identity_result required=true

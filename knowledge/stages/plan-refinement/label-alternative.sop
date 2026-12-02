@@ -1,11 +1,12 @@
 # A definite article permits an alternate title lookup in the same relation.
 @refine.description_article graph.rule stage=5
   when="plan.label_alternative id=?alternative goal=?goal label=?label article=the"
+  when="plan.article_license alternative=?alternative identity=?identity"
   when="plan.goal id=?goal label=?literal different.label=?label"
   when="plan.step id=?exact goal=?goal label=?literal method=?method operation=lookup relation=description limit=?limit"
   unless="plan.label_alternative goal=?goal different.id=?alternative"
   emit="plan.step as=?fallback ref.goal=?goal ref.method=?method operation=lookup relation=description limit=?limit string.label=?label"
-  emit="plan.label_choice ref.alternative=?alternative ref.exact=?exact ref.fallback=?fallback"
+  emit="plan.label_choice ref.alternative=?alternative ref.exact=?exact ref.fallback=?fallback ref.identity=?identity"
 
 # The indefinite alternate must read certified noun-kind glosses. The existing
 # method can serve this relation only when it was declared unscoped.
@@ -19,8 +20,18 @@
   emit="plan.label_choice ref.alternative=?alternative ref.exact=?exact ref.fallback=?fallback"
 
 @refine.definition_article graph.rule stage=5
-  when="plan.label_alternative id=?alternative goal=?goal label=?label"
+  when="plan.label_alternative id=?alternative goal=?goal label=?label article=the"
+  when="plan.article_license alternative=?alternative identity=?identity"
   when="plan.goal id=?goal relation=kind_definition label=?literal different.label=?label"
+  when="plan.step id=?exact goal=?goal label=?literal method=?method operation=lookup relation=kind_definition limit=?limit"
+  unless="plan.label_alternative goal=?goal different.id=?alternative"
+  emit="plan.step as=?fallback ref.goal=?goal ref.method=?method operation=lookup relation=kind_definition limit=?limit string.label=?label"
+  emit="plan.label_choice ref.alternative=?alternative ref.exact=?exact ref.fallback=?fallback ref.identity=?identity"
+
+# Common nouns do not require agreement between encyclopedia title aliases.
+@refine.definition_indefinite graph.rule stage=5
+  when="plan.label_alternative id=?alternative goal=?goal label=?label matches.article=\"^(a|an)$\""
+  when="plan.goal id=?goal label=?literal different.label=?label"
   when="plan.step id=?exact goal=?goal label=?literal method=?method operation=lookup relation=kind_definition limit=?limit"
   unless="plan.label_alternative goal=?goal different.id=?alternative"
   emit="plan.step as=?fallback ref.goal=?goal ref.method=?method operation=lookup relation=kind_definition limit=?limit string.label=?label"
