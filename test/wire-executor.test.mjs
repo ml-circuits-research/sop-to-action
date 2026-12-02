@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { graphRulePrimitive, parseGraphRules, replayGraphFirings, runGraphProgram } from '../src/core/graph-rules.mjs';
+import { SchemaValidator } from '../src/core/schema-validator.mjs';
 import { attrFirst, formatSop, parseSop, writeVal } from '../src/core/sop.mjs';
 import { executeWaves, replayWaves, WaveConflict } from '../src/core/wave-executor.mjs';
 
@@ -174,6 +175,34 @@ test('Stage handoffs reject undeclared writes and require nonempty evidence for 
   assert.throws(() => run(''), /Missing stage evidence/);
   assert.throws(() => run('@bad reply.value text=" "'), /Missing stage evidence/);
   assert.equal(run('@good reply.value text="Done"').outputs[0].id, 'good');
+});
+
+test('a stage cannot commit a reply derived from an invalid internal proof', async () => {
+  const { executeWireStage, parseWireStages } = await import('../src/core/wire-stages.mjs');
+  const stage = parseWireStages(`@proof_stage wire.stage name=proof root=true input_schema=input output_schema=output
+    entry=exec.graph rule_world=example interface=graph input_type=req.value input_type=data.source
+    internal_type=proof.witness output_type=reply.value`).get('proof');
+  const schema = new SchemaValidator();
+  schema.loadSchemaText(`
+    @request core.type of=req.value
+    @source core.type of=data.source
+    @witness core.type of=proof.witness
+    @members core.slot of=proof.witness key=members kind=ref type=data.source many=true required=true
+    @reply core.type of=reply.value
+  `);
+  const graph = parseGraphRules(`
+    @gather graph.rule when="req.value" collect="data.source as=?members" emit="proof.witness refs.members=?members"
+    @reply graph.rule stage=1 when="proof.witness" emit="reply.value"
+  `);
+  const registry = new Map([['exec.graph', graphRulePrimitive(graph)]]);
+  const schemas = new Map([['input', schema], ['output', schema]]);
+  const run = (source) => executeWireStage(parseSop(source), stage, registry, { schemas });
+  assert.throws(() => run('@request req.value\n@unselected foreign.result'),
+    /Invalid output from stage proof: .*"kind":"open-key".*"key":"members"/u);
+  const valid = run('@request req.value\n@source data.source\n@unselected foreign.result');
+  assert.equal(valid.status, 'quiescent');
+  assert.deepEqual(valid.outputs.map(({ type }) => type), ['reply.value']);
+  assert.ok(valid.wires.some(({ id }) => id === 'unselected'));
 });
 
 test('Serialized partial and complete circuits retain activation receipts across resume', async () => {

@@ -137,10 +137,15 @@ export function executeWireStage(input, stage, registry, { maxWaves, maxFirings,
     .filter((wire) => wire.type === 'exec.receipt' && attrFirst(wire, 'scope') === stage.name)
     .flatMap((wire) => attrValues(wire, 'writes')));
   const outputs = outcome.wires.filter((wire) => written.has(wire.id) && stage.outputTypes.has(wire.type));
-  const outputCheck = schemas.get(stage.outputSchema)?.validate(outputs,
+  const quiescent = outcome.status === 'quiescent';
+  const committed = quiescent && stage.internalTypes.size ? outcome.wires.filter((wire) =>
+    written.has(wire.id) && (stage.outputTypes.has(wire.type) || stage.internalTypes.has(wire.type))) : outputs;
+  const outputCheck = schemas.get(stage.outputSchema)?.validate(committed,
     { strictUnknownTypes: true, referenceWires: outcome.wires });
-  if (outputCheck && !outputCheck.ok) throw new Error(`Invalid output from stage ${stage.name}`);
-  if (outcome.status === 'quiescent') {
+  if (outputCheck && !outputCheck.ok) {
+    throw new Error(`Invalid output from stage ${stage.name}: ${JSON.stringify(outputCheck.violations[0])}`);
+  }
+  if (quiescent) {
     for (const { text, location, guard, alternatives } of stage.requirements) {
       const facts = location === 'input' ? selected : outputs;
       if (guard && !facts.some((wire) => matches(wire, guard))) continue;

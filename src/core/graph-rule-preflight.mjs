@@ -45,6 +45,12 @@ export function preflightGraphRules(rules, stage, { schemaValidator, world } = {
             fail(`${where}.${slot}`, `field ${key} is absent from the closed schema for ${type}`);
           }
         }
+        if (position === 'emit') {
+          const supplied = new Set(fields.map(({ slot }) => factSlot(slot, false)));
+          for (const key of schemaValidator.requiredSlots(type)) {
+            if (!supplied.has(key)) fail(`${where}.${key}`, `required field ${key} is missing from emit for ${type}`);
+          }
+        }
       }
     }
   }

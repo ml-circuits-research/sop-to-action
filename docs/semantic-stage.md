@@ -19,6 +19,10 @@ In the chat CLI, `/debug` shows the last completed turn. Under the semantic and 
 
 ## Required evidence and unresolved inputs
 
+A required key should answer a question that a consumer can verify. For a lexical interpretation, identify the actual turn, syntactic role and aligned occurrence. For a context-dependent choice, identify the eligible evidence and the rule or policy that licensed the choice. A downstream consumer can follow an existing witness by reference. For example, the terminal-constituent check needs two required fields, its query and its verdict. Following the query reveals the turn, boundary span and expected text. This avoids copying the same context onto every wire.
+
+Use an empty, explicitly evaluated candidate set for a search that found nothing. A competing set stays visible. A rule that needs a unique answer may emit a diagnostic, defer the choice or request clarification. An unrelated fact of the correct type cannot supply the missing evidence. Test each mandatory relation by exchanging two valid witnesses while leaving their types intact. This tests the grounding joins in addition to the schema.
+
 | Wire asserting a decision | Mandatory context | How a missing or inconsistent value surfaces |
 | --- | --- | --- |
 | `sem.nominal_phrase` | Source turn, root, unique syntactic governor, occupied role, assembly policy, nominals, ordered lexical spans, offsets and exact text | Missing required fields fail schema validation. The assembler skips an unaligned or multiply owned root. A qualified act matches the same root, governor and role as its own grammatical object port. |
@@ -32,7 +36,7 @@ Three checks have different responsibilities. The closed schema checks presence,
 
 ## Bind a lexical question
 
-In “What does kinetic energy mean?”, the lexical question policy assigns the interrogative complement to “What” and selects the subject as the definition target. The lexical alignment pass connects the question word, auxiliary and predicate to their exact source spans. The nominal assembly in `syntax_to_semantics` produces the subject constituent. Within `syntax_to_plan`, the first rule pass verifies that those parts account for the whole question and licenses the internal `sem.definition_question` wire. The next pass lowers a unique license into a `kind_definition` goal and keeps the surface constituent as its lookup label. The goal retains the evidence reference. [Question policy](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/preferences/defaults/lexical-definition.sop) · [Grounding rules](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/syntax-to-plan/lexical-definition.sop)
+In the controlled syntax fixture for “What does kinetic energy mean?”, the lexical question policy assigns the interrogative complement to “What” and selects the subject as the definition target. The lexical alignment pass connects the question word, auxiliary and predicate to their exact source spans. The nominal assembly in `syntax_to_semantics` produces the subject constituent. Within `syntax_to_plan`, the first rule pass verifies that those parts account for the whole question and licenses the internal `sem.definition_question` wire. The next pass lowers a unique license into a `kind_definition` goal and keeps the surface constituent as its lookup label. The goal retains the evidence reference. [Question policy](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/preferences/defaults/lexical-definition.sop) · [Grounding rules](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/syntax-to-plan/lexical-definition.sop)
 
 ## Trace a qualified request
 
@@ -84,6 +88,8 @@ The inclusive word ordinals `first` and `last` locate the words in the directive
 ```
 
 The request frame produces a `ground.document_object_port` with `$request` as governor, `complement` as role, and `$copy` as object. The semantic phrase records the same governor and role, together with the policy that licensed its qualifier markers and lexical gaps. The act rule checks that the object port and phrase agree on the governor, role, and root. The resulting `plan.document_act.object_phrase` retains the matched evidence. The planner accounts for the qualifier relation and the descendant nominal as part of this object. It checks the remaining syntax for additional requirements before it produces `plan.document_act_ready`. For this supported email request, a unique tone role and the installed policy establish the formal register. Refinement retains that proof in `register_source` and selects a matching layout. The tool renders the exact object and the public reply and artifact both identify the rendered result. [Document act rules](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/syntax-to-plan/document-act.sop) · [Document scope rules](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/syntax-to-plan/document.sop) · [Qualified-object evaluation](evaluation.md#grounding-the-first-draft)
+
+A live BrainVSS run on the same kinetic-energy question returned one reading. It assigned “kinetic energy” to the interrogative subject, but attached “What” to a separate fragment. The shared clause required by the policy was absent, so the turn stopped before lookup. In “What does expeditor mean?” the reader put the two roles on the same clause. That turn produced all eight required fields, reached the installed pack and returned a source miss. This pair distinguishes a reader attachment error from absent knowledge.
 
 ## Constraints and preferences
 

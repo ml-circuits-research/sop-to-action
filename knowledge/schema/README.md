@@ -11,4 +11,8 @@
 
 The stage program explicitly declares the types each interpreter can read and write. One validator loads the participating types so it can check references across boundaries. Graph rules undergo a second check against the stage signature before execution.
 
+Each graph rule's `emit` must name every exact slot marked `required=true` or `present=true`, including inherited slots. Output encodings such as `ref`, `refs`, `words`, and `string` count toward their underlying slots. An `update` can supply only the slots it changes because it preserves other attributes of the matched wire. Runtime validation still checks emitted values, including whether a reference list supplies any values.
+
+Before accepting a quiescent stage, the executor validates the stage-written public and internal wires that remain materialized. The output list contains the declared public writes. The turn circuit also retains internal evidence, which later stages can read if their input contracts admit it. Facts created and consumed within an interpreter invocation remain part of its firing trace.
+
 The knowledge-record contract belongs to this repository. The fact and graph catalogs identify each installed source. Production does not load worlds or schemas from `sop-knowledge-worlds`. The four upstream syntax types are the one external schema dependency.

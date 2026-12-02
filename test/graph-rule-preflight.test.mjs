@@ -25,3 +25,35 @@ test('preflight honors extended schemas, open fields, dynamic fields and virtual
   assert.throws(() => preflightGraphRules(newField, { ...stage, internalTypes: new Set() }, { schemaValidator }),
     /undeclared write type source\.hint/u);
 });
+
+test('fresh emits supply exact required and present fields, while updates can preserve them', () => {
+  const schemaValidator = new SchemaValidator();
+  schemaValidator.loadSchemaText(`
+    @base core.type of=fixture.base closed=true
+    @base.owner core.slot of=fixture.base key=owner kind=ref required=true
+    @output core.type of=fixture.output extends=fixture.base
+    @output.label core.slot of=fixture.output key=label kind=string present=true
+    @output.members core.slot of=fixture.output key=members kind=ref many=true required=true
+    @output.as core.slot of=fixture.output key=as kind=string required=true
+    @output.prefix core.slot of=fixture.output key=extra. prefix=true required=true
+  `);
+  const stage = {
+    name: 'required_output', inputTypes: new Set(), internalTypes: new Set(),
+    outputTypes: new Set(['fixture.output']),
+  };
+  const check = (write) => preflightGraphRules(parseGraphRules(`
+    @fixture.production graph.rule
+      when="fixture.output id=?owner label=?label"
+      collect="fixture.output as=?members"
+      ${write}
+  `), stage, { schemaValidator });
+  const complete = 'emit="fixture.output as=?output ref.owner=?owner words.label=?label refs.members=?members string.as=?label"';
+  assert.doesNotThrow(() => check(complete));
+  assert.throws(() => check(complete.replace(' words.label=?label', '')),
+    /emit\[1\]\.label: required field label is missing/u);
+  assert.throws(() => check(complete.replace(' ref.owner=?owner', '')),
+    /emit\[1\]\.owner: required field owner is missing/u);
+  assert.throws(() => check(complete.replace(' string.as=?label', '')),
+    /emit\[1\]\.as: required field as is missing/u);
+  assert.doesNotThrow(() => check('update="fixture.output at=?owner string.label=?label"'));
+});

@@ -138,6 +138,13 @@ export class SchemaValidator {
     return slot?.kinds.length === 1 && slot.kinds[0] === 'ref';
   }
 
+  /** Exact slots that need a value, including inherited declarations. */
+  requiredSlots(typeName) {
+    const spec = this._resolveTypeSpec(typeName);
+    if (!spec) return [];
+    return [...spec.exactSlots.values()].filter((slot) => slot.required || slot.present).map(({ key }) => key);
+  }
+
   _typeMatches(actualType, expectedTypes) {
     if (!expectedTypes.length) return true;
     const chainNames = new Set(this._collectHierarchy(actualType).map((t) => t.name));
