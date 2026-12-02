@@ -23,14 +23,14 @@ Each fixture supplies SOP input wires, visible stage defaults or additional cont
 
 | Boundary | Cases | Scenario families |
 | --- | ---: | ---: |
-| Syntax → goal | 211 | 28 |
-| Goal → refined plan | 124 | 18 |
-| Plan → invocation | 42 | 7 |
-| Invocation → sourced result | 91 | 13 |
-| Result → reply circuit | 108 | 15 |
-| Reply circuit → English | 92 | 13 |
+| Syntax → goal | 220 | 32 |
+| Goal → refined plan | 128 | 21 |
+| Plan → invocation | 45 | 10 |
+| Invocation → sourced result | 98 | 17 |
+| Result → reply circuit | 111 | 18 |
+| Reply circuit → English | 95 | 16 |
 
-The 668 cases exercise 94 stage-specific scenario families. Most use eight data profiles. Five empty-circuit cases run once each. They check behavior including swapped roles, a competing eligible method, equal values from distinct sources, truncated retrieval, and missing template data. A new wording should enter as an independent reader or dialogue case. A newly observed circuit shape should enter the relevant boundary family with an expected result specified independently of the rule under test.
+The 697 cases exercise 112 stage-specific scenario families. Most use eight data profiles. Five empty-circuit cases run once each. They check behavior including swapped roles, a competing eligible method, equal values from distinct sources, truncated retrieval, and missing template data. A new wording should enter as an independent reader or dialogue case. A newly observed circuit shape should enter the relevant boundary family with an expected result specified independently of the rule under test.
 
 The pair tests add 168 parameterized cases across 21 families covering grounding, refinement, lowering, independent reads, ordered joins and realization. Four additional whole-turn checks verify the provenance of each branch, a one-sided value change, missing facts and scope boundaries. [Paired comparison tests](https://github.com/ml-circuits-research/sop-to-action/blob/main/test/pair-trace.test.mjs)
 
@@ -58,6 +58,20 @@ The same frozen WildBench sample still produced 16 unsupported turns out of 16. 
 ### Connect a stage test to an actual benchmark turn
 
 Run `node --test test/benchmark-trace.test.mjs` to follow “What is Guernica?”, the first turn of the fixed museum conversation. The test starts with its captured BrainVSS syntax and checks each of the six boundaries. Under controlled evidence the reply satisfies both benchmark requirements, “Picasso” and “painting”. Remove the description while keeping a same-label year record and the same plan produces a missing result without evidence. This experiment measures propagation of a changed fact. Running the original question live with the installed portable pack produced one BrainVSS candidate, a goal for label `Guernica` and relation `description`, and a `missing` lookup result. The end-to-end benchmark therefore misses its two expected terms on this installation. The controlled intervention localizes that difference to the available lookup evidence. [Benchmark turn](https://github.com/ml-circuits-research/sop-to-action/blob/main/eval/cases/museum-label-research/chat.md) · [Executable check](https://github.com/ml-circuits-research/sop-to-action/blob/main/test/benchmark-trace.test.mjs)
+
+## Computational tasks on the conversation benchmark
+
+The comparator regrades both reports under the same current criteria. It rejects mismatched pools, sample seeds, conversations or user turns.
+
+```sh
+npm run eval:compare -- build/eval/before.json build/eval/after.json
+```
+
+At runtime revisions `eebbadf` and `ee20915`, the same 340 fixed turns (27 conversations, seed `goal-fixed-1`) were recorded live and replayed with frozen BrainVSS syntax. Eight replies changed. Four math turns delivered the expected numeric values and four instruction-following turns performed the requested literal transformation. The before/after assertion counts were 17/26 passed, 238/230 failed and 19/18 unscored. All previously passing assertions stayed green. There were 140 measured turns in each run.
+
+On the ten-conversation development panel (16 turns, seed `stage-review-v1`), the old replies were unsupported on all 16. The new replies solved the three turns in one sequence conversation. The independent evaluator checks both ordered difference lists, the extrapolated value, and whether the answer states a continuation assumption. The final value was 639045332641981 under a constant second difference. All four checks passed. The remaining 13 turns have no scored semantic success. The panel was used in development. An optional Luna review against the original checklists gave that conversation 4/4 and the other nine 0/4. The deterministic runner does not invoke a judge.
+
+The larger stage corpus checks exact arithmetic, sequence and text-transform contracts separately, including negative controls. The conversation panel still exposes gaps in composition, proof, research and tutoring. [Sequence evaluator](https://github.com/ml-circuits-research/sop-to-action/blob/main/eval/external/sequence-checks.mjs) · [Paired comparison tool](https://github.com/ml-circuits-research/sop-to-action/blob/main/eval/compare.mjs)
 
 ## Live conversations
 

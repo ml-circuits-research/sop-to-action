@@ -1,3 +1,5 @@
+import { computationCases } from './computation-cases.mjs';
+
 // These fixtures name the expected wires directly. The generators only substitute
 // English data and bind fixture IDs. They never run a stage to obtain an answer.
 const quote = JSON.stringify;
@@ -811,4 +813,4 @@ family(shorthand.realize, 'criterion-graph-outcome', (profile) => {
   };
 }, graphProfiles);
 
-export const cases = examples;
+export const cases = [...examples, ...computationCases];

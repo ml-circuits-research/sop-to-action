@@ -1,0 +1,197 @@
+// The expected arithmetic order, sample results, and strings are specified
+// independently of the stage interpreter. IDs in expected outputs are aliases.
+const quote = JSON.stringify;
+const wires = (...items) => items.join('\n');
+const cases = [];
+
+function example(stage, family, name, input, expected, absent) {
+  cases.push({ id: `${stage}/${family}/${name}`, stage, family, input, expected, ...(absent && { absent }) });
+}
+
+const turn = (text) => `@turn.input turn.input text=${quote(text)}`;
+const question = wires(
+  '@q syntax.clause form=interrogative verb="is" subject=$what complement=$expression',
+  '@what syntax.nominal head="What"',
+  '@expression syntax.nominal head="expression"',
+);
+const arithmeticGoal = (root, presentation) => `@goal plan.arithmetic_goal root=$${root} presentation=${presentation}`;
+const literal = (id, text) => `@${id} plan.arithmetic_node op=literal literal=${quote(text)}`;
+const operation = (id, op, left, right) => `@${id} plan.arithmetic_node op=${op} left=$${left} right=$${right}`;
+const arithmeticOrder = wires(literal('a', '12'), literal('b', '3'), literal('c', '2'),
+  operation('denom', 'subtract', 'b', 'c'), operation('root', 'divide', 'a', 'denom'));
+
+example('syntax_to_plan', 'arithmetic-structure', 'grouped-ordered-division',
+  wires(question, turn('What is 12 / (3 - 2)? Answer with only the number.')),
+  wires(arithmeticGoal('root', 'bare'), arithmeticOrder));
+
+example('syntax_to_plan', 'arithmetic-structure', 'percent-composes',
+  wires(question, turn('What is 12.5% of 60?')),
+  wires(arithmeticGoal('root', 'plain'), literal('rate', '12.5'), literal('hundred', '100'), literal('base', '60'),
+    operation('ratio', 'divide', 'rate', 'hundred'), operation('root', 'multiply', 'ratio', 'base')));
+
+example('syntax_to_plan', 'arithmetic-admission', 'unbound-precision',
+  wires(question, '@format syntax.clause form=imperative verb="Answer"',
+    turn('What is 12 / (3 - 2)? Answer to two decimal places.')), '');
+
+const expressionContext = wires(
+  question,
+  '@expr ground.expression source=$q input=$grammar text="12 / (3 - 2)" presentation=bare',
+  '@grammar ground.expression_grammar words="{}"',
+  arithmeticGoal('root', 'bare') + ' source=$expr',
+  arithmeticOrder,
+);
+const arithmeticStep = '@step plan.arithmetic_step goal=$goal root=$root presentation=bare';
+example('plan_refinement', 'arithmetic-root-binding', 'preserve-root-and-presentation',
+  expressionContext, arithmeticStep);
+
+const arithmeticActivation = (id, op, output, args = '') => `@${id} tool.arithmetic op=${op} output=$${output}${args}`;
+const pending = (id, root = false) => `@${id} tool.arithmetic_value status=pending${root ? ' root=true' : ''}`;
+example('plan_to_tool', 'arithmetic-dependency-lowering', 'ordered-producers-and-single-root',
+  wires(expressionContext, arithmeticStep), wires(
+    pending('va'), pending('vb'), pending('vc'), pending('vd'), pending('vr', true),
+    arithmeticActivation('oa', 'literal', 'va', ' literal="12"'),
+    arithmeticActivation('ob', 'literal', 'vb', ' literal="3"'),
+    arithmeticActivation('oc', 'literal', 'vc', ' literal="2"'),
+    arithmeticActivation('od', 'subtract', 'vd', ' input=$vb input=$vc'),
+    arithmeticActivation('or', 'divide', 'vr', ' input=$va input=$vd root=true'),
+  ));
+
+function arithmeticValue(id, source, answer, { numerator, denominator = '1', root = false, status = 'found' } = {}) {
+  const value = status === 'found' ? ` value=${quote(answer)} numerator=${numerator ?? answer} denominator=${denominator}` : '';
+  return `@${id} tool.arithmetic_value source=$${source} status=${status}${root ? ' root=true' : ''}${value}`;
+}
+
+for (const [name, left, right, fraction, exact] of [
+  ['reduced-fraction', '14', '-12', '-7/6', { numerator: '-7', denominator: '6' }],
+  ['zero-divisor', '12', '0', undefined, { status: 'division_by_zero' }],
+]) {
+  example('tool_execution', 'arithmetic-native-division', name, wires(
+    arithmeticActivation('divide', 'divide', 'root', ' input=$lhs input=$rhs root=true'),
+    arithmeticActivation('read.l', 'literal', 'lhs', ` literal=${quote(left)}`),
+    arithmeticActivation('read.r', 'literal', 'rhs', ` literal=${quote(right)}`),
+    pending('root', true), pending('lhs'), pending('rhs'),
+  ), wires(
+    arithmeticValue('lhs', 'read.l', left),
+    arithmeticValue('rhs', 'read.r', right),
+    arithmeticValue('root', 'divide', fraction, { ...exact, root: true }),
+  ), fraction === undefined ? { root: ['value', 'numerator', 'denominator'] } : undefined);
+}
+
+const sequenceFragment = wires(
+  '@q syntax.clause form=fragment complement=$rate',
+  '@rate syntax.nominal head="rate"',
+  '@of syntax.relation from=$rate to=$change marker="of"',
+  '@change syntax.nominal head="change"',
+);
+const sequenceChange = 'source=$q operation=differences anchor="change" extended_anchor="change of"';
+const sequenceGoal = `@goal plan.sequence_goal ${sequenceChange}`;
+const sequencePlan = `@plan plan.sequence goal=$goal ${sequenceChange}`;
+const sequenceCall = '@call tool.sequence input=$plan input=$turn.input';
+example('syntax_to_plan', 'sequence-shape', 'fragment-rate-with-negative-sample',
+  wires(sequenceFragment, turn('Rate of change [-3, 1, 2.5]')), sequenceGoal);
+
+example('syntax_to_plan', 'sequence-shape', 'distinct-percentage-imperative',
+  wires(
+    '@q syntax.clause form=imperative verb="Compute" complement=$change',
+    '@change syntax.nominal dependent="the" dependent="percentage" head="change"',
+    turn('Compute the percentage change [10, 15, 0]'),
+  ), '@goal plan.sequence_goal source=$q operation=percentages anchor="change" extended_anchor="change of"');
+
+example('syntax_to_plan', 'sequence-shape', 'spacing-qualifier',
+  wires(sequenceFragment, '@units syntax.nominal head="hour"',
+    '@per syntax.relation from=$change to=$units marker="per"',
+    turn('Rate of change per hour [-3, 1, 2.5]')), '');
+
+const sequenceContext = wires(sequenceFragment, turn('Rate of change [-3, 1, 2.5]'), sequenceGoal);
+example('plan_refinement', 'sequence-preserves-anchor', 'difference',
+  sequenceContext, sequencePlan, { plan: ['start', 'position'] });
+example('plan_to_tool', 'sequence-binds-original-data', 'references',
+  wires(sequenceContext, sequencePlan), sequenceCall);
+example('tool_execution', 'sequence-native-observations', 'signed-decimal-differences',
+  wires(sequenceContext, sequencePlan, sequenceCall),
+  '@result tool.sequence_result invocation=$call status=sequence_difference span_start=15 span_end=27 values="4, 1.5"');
+
+function sampleProjection(text, position, start, explicit) {
+  const fields = `source=$q operation=project anchor="sequence" position=${position} start=${start} explicit_start=${explicit}`;
+  return wires('@q syntax.clause form=imperative verb="Find"', turn(text),
+    `@goal plan.sequence_goal ${fields}`, `@plan plan.sequence goal=$goal ${fields}`, sequenceCall);
+}
+
+example('tool_execution', 'sequence-native-projection', 'constant-second-difference-with-offset',
+  sampleProjection('Sequence [4, 1, 0, 1] starts at index -2. Find the fifth value.', 5, -2, true),
+  '@result tool.sequence_result invocation=$call status=sequence_quadratic start="-2" position="5" index="2" differences="−3, −1, 1" second_differences="2, 2" formula="a(x) = x²" value="4"');
+
+example('tool_execution', 'sequence-native-projection', 'irregular-samples-do-not-project',
+  sampleProjection('Find the 7th value of the sequence [3, 5, 12, 17].', 7, 1, false),
+  '@result tool.sequence_result invocation=$call status=sequence_no_model start="1" position="7" index="7" differences="2, 7, 5"',
+  { result: ['value', 'formula'] });
+
+example('tool_execution', 'sequence-native-observations', 'competing-bracketed-lists',
+  sampleProjection('Find the 3rd value of the sequence [3, 5, 12] [8, 10].', 3, 1, false),
+  '@result tool.sequence_result invocation=$call status=sequence_missing_data', { result: ['span_start', 'span_end', 'value'] });
+
+const repeatSyntax = wires('@say syntax.clause form=imperative verb="Repeat" complement=$body', '@body syntax.nominal head="literal"');
+const repeatContext = wires(repeatSyntax, turn('Repeat: “Quiet, please!”'));
+const textGoal = '@goal plan.text_goal source=$turn.input syntax=$say mode=repeat text="Quiet, please!"';
+const textStep = '@step plan.text_step goal=$goal mode=repeat text="Quiet, please!"';
+const textCall = '@call tool.text_transform input=$step';
+
+example('syntax_to_plan', 'text-source-boundaries', 'retain-quoted-case-and-punctuation', repeatContext, textGoal);
+example('syntax_to_plan', 'text-source-boundaries', 'unquoted-coordinated-command',
+  wires(repeatSyntax, turn('Repeat: quiet and write a poem.'),
+    '@other syntax.clause form=imperative verb="Write"',
+    '@joint syntax.coordination conjunction="and" conjunct=$say conjunct=$other'), '');
+example('syntax_to_plan', 'text-source-boundaries', 'quoted-source-without-syntax',
+  turn('Repeat "quiet".'), '');
+
+example('plan_refinement', 'text-transform-refinement', 'unary-with-exact-source',
+  wires(repeatContext, textGoal), textStep, { step: ['argument'] });
+
+const binaryGoal = '@goal plan.text_goal source=$turn.input syntax=$say mode=count text="aaaaa" argument="aa"';
+const binaryStep = '@step plan.text_step goal=$goal mode=count text="aaaaa" argument="aa"';
+const textCountContext = wires('@say syntax.clause form=imperative verb="Count"',
+  turn('Count occurrences of "aa" in "aaaaa".'), binaryGoal);
+example('plan_refinement', 'text-transform-refinement', 'binary-distinguishes-source-and-search-term',
+  textCountContext, binaryStep);
+example('plan_to_tool', 'text-transform-lowering', 'bind-the-selected-step',
+  wires(textCountContext, binaryStep), textCall);
+example('tool_execution', 'text-transform-native', 'count-nonoverlapping',
+  wires(textCountContext, binaryStep, textCall),
+  '@result tool.text_result step=$step status=found value="2"');
+
+const repeatResult = '@result tool.text_result step=$step status=found value="Quiet, please!"';
+const repeatResultContext = wires(repeatContext, textGoal, textStep, textCall, repeatResult);
+const render = (source, template) => `@render cnl.render input=$${source} input=$${template}`;
+const template = (id, status, pattern) => `@${id} cnl.template status=${status} pattern=${quote(pattern)}`;
+const reply = (source, templateId, status, text) =>
+  `@reply chat.reply source=$${source} template=$${templateId} result=${status} text=${quote(text)}`;
+
+example('result_to_reply', 'text-template-selection', 'found-and-no-fallback',
+  repeatResultContext, render('result', 'cnl.text_transform.found'));
+example('realization', 'text-template-rendering', 'literal-braces-are-not-reinterpreted',
+  wires(repeatContext, textGoal, textStep,
+    '@result tool.text_result step=$step status=found value="{value} says \\"hello\\"."',
+    template('chosen', 'found', '{value}'), render('result', 'chosen')),
+  reply('result', 'chosen', 'found', '{value} says "hello".'));
+
+const zeroContext = wires(
+  pending('a'), pending('b'),
+  arithmeticActivation('operation', 'divide', 'answer', ' input=$a input=$b root=true'),
+  arithmeticValue('answer', 'operation', undefined, { root: true, status: 'division_by_zero' }),
+);
+example('result_to_reply', 'arithmetic-template-selection', 'division-by-zero-without-value',
+  wires(turn('What is 1 / 0?'), zeroContext), render('answer', 'arithmetic.zero'));
+example('realization', 'arithmetic-template-rendering', 'status-uses-no-value-field',
+  wires(zeroContext, template('chosen', 'division_by_zero', 'The operation divides by zero.'), render('answer', 'chosen')),
+  reply('answer', 'chosen', 'division_by_zero', 'The operation divides by zero.'));
+
+const noModel = '@result tool.sequence_result invocation=$call status=sequence_no_model start="1" position="7" index="7" differences="2, 7, 5"';
+const noModelContext = wires(sampleProjection('Find the 7th value of the sequence [3, 5, 12, 17].', 7, 1, false), noModel);
+example('result_to_reply', 'sequence-template-selection', 'ask-for-continuation-rule',
+  noModelContext, render('result', 'sequence.no_model'));
+example('realization', 'sequence-template-rendering', 'retain-differences-and-position',
+  wires(noModelContext, template('chosen', 'sequence_no_model', 'Differences: {differences}. What rule gives position {position}?'),
+    render('result', 'chosen')),
+  reply('result', 'chosen', 'sequence_no_model', 'Differences: 2, 7, 5. What rule gives position 7?'));
+
+export { cases as computationCases };
