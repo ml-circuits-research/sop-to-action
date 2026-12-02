@@ -11,7 +11,7 @@ import {
 import { STOP_WORDS } from '../knowledge/lemmatize.mjs';
 import { resolvedConstraints } from '../knowledge/preferences.mjs';
 import { splitSentencesClean } from '../nlu/reader.mjs';
-import { lowerLeadUnlessProper, numericAnswerToken } from '../realize/realizer.mjs';
+import { lowerLeadUnlessProper, numericAnswerToken, oneWordAnswerToken } from '../realize/realizer.mjs';
 import { ARTIFACT_KINDS, EMPTY_EXTRACTION_KIND, TEXT_TRACE_KINDS } from './text-tools.mjs';
 
 /**
@@ -316,7 +316,10 @@ export function resolveReplyStyle(prefs, circuit = null) {
     return fallback;
   };
   const discipline = resolvedString('output_discipline', null);
+  const answerFormat = resolved.get('pref.answer_format');
   return {
+    answerFormat: answerFormat?.mode === 'disabled' ? 'normal'
+      : resolvedString('pref.answer_format', prefString(prefs, 'pref.answer_format', null)),
     maxSentences: resolvedNumber('max_sentences', prefNumber(prefs, 'max_sentences', 4)),
     avoidDryLists: resolvedBool('avoid_dry_lists', prefBool(prefs, 'avoid_dry_lists', false)),
     preferContrasts: resolvedBool('prefer_contrasts', prefBool(prefs, 'prefer_contrasts', true)),
@@ -778,24 +781,53 @@ export function planDiscourseMoves({ circuit, session = {}, style, finalAnswer =
   return moves;
 }
 
-function numberOnlyMove(circuit, turn, dropped) {
-  const questions = circuit.byType('turn.question')
-    .filter((wire) => ['ask_prop', 'ask_count'].includes(attrFirst(wire, 'kind')));
+function isScalarUtilityFinding(finding) {
+  return ['utility:math', 'utility:units'].includes(attrFirst(finding, 'source_shard', ''));
+}
+
+function bareAnswerMove(circuit, turn, dropped, format) {
+  const numberOnly = format === 'number_only';
+  const getToken = numberOnly ? numericAnswerToken : oneWordAnswerToken;
+  const move = numberOnly ? 'answer_number' : 'answer_word';
+  const questions = circuit.activeByType('turn.question');
+  const question = questions[0];
+  const questionKind = attrFirst(question, 'kind', '');
+  const findings = circuit.activeByType('solve.finding').filter((finding) => !dropped.has(finding.id));
+  const computed = findings.filter(isScalarUtilityFinding);
   const unresolvedTarget = circuit.byType('turn.entity').some((wire) =>
     attrFirst(wire, 'known') === 'false' && attrFirst(wire, 'proper_unknown') === 'true');
-  const matches = new Map();
-  const questionIds = new Set(questions.map((wire) => wire.id));
-  for (const finding of circuit.activeByType('solve.finding')) {
-    if (dropped.has(finding.id) || !questionIds.has(attrFirst(finding, 'answer_to'))) continue;
-    if (!turn.targets.has(attrFirst(finding, 'entity', '').toLowerCase())) continue;
-    const token = numericAnswerToken(finding);
-    if (token) matches.set(token, finding.id);
-  }
-  if (matches.size === 0) return null;
-  if (matches.size > 1 || questions.length !== 1 || turn.targets.size !== 1 || unresolvedTarget) {
+  const askedAttr = attrFirst(question, 'attr', '');
+  const askedValue = attrFirst(question, 'val', '').toLowerCase();
+  const findingEntity = (finding) => attrFirst(finding, 'entity', '').toLowerCase();
+  const answers = findings.filter((finding) => {
+    if (!question || !turn.targets.has(findingEntity(finding)) || (numberOnly && attrFirst(finding, 'verdict'))) return false;
+    if (attrFirst(finding, 'answer_to') === question.id) return true;
+    if (numberOnly) return false;
+    if (['verify_ability', 'verify_prop'].includes(questionKind)
+      && ['yes', 'no'].includes(attrFirst(finding, 'verdict'))) {
+      const value = attrFirst(finding, 'val', '').toLowerCase();
+      return Boolean(askedValue) && (value === askedValue || value.startsWith(`${askedValue} `));
+    }
+    const attr = attrFirst(finding, 'attr', '');
+    return attrFirst(finding, 'kind') === 'direct_fact' && Boolean(askedAttr) && attr === askedAttr
+      && ['ask_prop', 'ask_count', 'ask_def'].includes(questionKind);
+  });
+  // A computed scalar owns the utility answer. Otherwise require provenance linking a finding to
+  // the current question or an explicitly matching property or verdict for its known subject.
+  const candidates = computed.length ? computed : answers;
+  if (!candidates.length) return null;
+  const matches = new Map(candidates.map((finding) => [getToken(finding), finding.id]));
+  const subjects = new Set(candidates.map(findingEntity));
+  if (matches.size > 1 || questions.length > 1 || (!computed.length && (subjects.size !== 1 || unresolvedTarget))) {
     return { move: 'final_unknown', refIds: [] };
   }
-  return { move: 'answer_number', refIds: [...matches.values()] };
+  if (matches.has('')) {
+    const values = new Set(candidates.map((finding) => attrFirst(finding, 'val', findingText(finding))));
+    return values.size === 1
+      ? { move: 'answer_primary', refIds: [...matches.values()] }
+      : { move: 'final_unknown', refIds: [] };
+  }
+  return { move, refIds: [...matches.values()] };
 }
 
 export function opTransformSummarize({ circuit, ctx, wave }) {
@@ -905,12 +937,24 @@ export function opChatReply({ circuit, ctx, wave }) {
   // tool, so a strategy or decision-table plan that already ran it is a no-op.
   ctx.rewriters?.['intent.dispatch']?.({ circuit, args: {}, ctx, wave });
 
-  // Final-answer discipline arrives as data: a lex.cue bound from knowledge/knowledge/lexicon/cues.sop.
-  const answerCues = circuit.byType('lex.cue').filter((w) => attrFirst(w, 'kind') === 'intent');
-  const numberOnly = answerCues.some((w) => attrFirst(w, 'value') === 'number_only');
-  const finalAnswer = numberOnly || answerCues.some((w) => attrFirst(w, 'value') === 'final_answer');
-
   const intents = turnIntents(circuit);
+  // A pre-resolved turn or standing preference owns the answer shape. Bare callers of this op
+  // can still use the legacy numeric cue if they did not run the shared intent and plan layer.
+  const legacyCues = style.answerFormat === null && !intents.wires.length
+    ? circuit.byType('lex.cue').filter((w) => attrFirst(w, 'kind') === 'intent')
+    : [];
+  const legacyFinal = style.answerFormat === null && (
+    legacyCues.some((w) => attrFirst(w, 'value') === 'final_answer')
+    || intents.wires.some((w) => attrFirst(w, 'kind') === 'instruct' && attrFirst(w, 'arg.style') === 'word_only')
+  );
+  const format = style.answerFormat || (legacyCues.some((w) => attrFirst(w, 'value') === 'number_only') ? 'number_only' : null);
+  const strictFormat = ['one_word', 'number_only'].includes(format);
+  const finalAnswer = (strictFormat && (
+    intents.kinds.includes('ask_question')
+    || circuit.byType('turn.question').some((question) =>
+      ['ask_prop', 'ask_def', 'ask_count', 'verify_ability', 'verify_prop'].includes(attrFirst(question, 'kind')))
+    || circuit.byType('solve.finding').some(isScalarUtilityFinding)
+  )) || legacyFinal;
   const exemptions = turnExemptions({ circuit, intents });
   if (finalAnswer) exemptions.add('final_answer');
 
@@ -923,7 +967,8 @@ export function opChatReply({ circuit, ctx, wave }) {
   // A verbatim artifact turn answers with the artifact and nothing else: no intent-driven
   // acknowledgement/confirmation/decline move may be prepended to it.
   const verbatimArtifact = verbatimArtifactReply(style, circuit) && primaryArtifactIds(circuit).length > 0;
-  const numericMove = numberOnly && !verbatimArtifact ? numberOnlyMove(circuit, turn, filter.dropped) : null;
+  const bareMove = strictFormat && finalAnswer && !verbatimArtifact
+    ? bareAnswerMove(circuit, turn, filter.dropped, format) : null;
 
   // ---- 2. Intent-driven moves (acknowledge / confirm / decline) ---------------
   const plannedByPolicy = [];
@@ -934,7 +979,7 @@ export function opChatReply({ circuit, ctx, wave }) {
       if (attrFirst(finding, 'kind') === EMPTY_EXTRACTION_KIND) protectedTexts.add(clauseKey(findingText(finding)));
     }
   }
-  for (const rule of (verbatimArtifact || numericMove ? [] : constraints)) {
+  for (const rule of (verbatimArtifact || bareMove ? [] : constraints)) {
     if (rule.onHit !== 'emit_move' || !rule.emitMove) continue;
     if (!constraintApplies(rule, { intents, exemptions })) continue;
     if (rule.emitKind && rule.emitKind === 'social_ack' && ackPolicy === 'minimal') continue;
@@ -1006,7 +1051,7 @@ export function opChatReply({ circuit, ctx, wave }) {
   const artifactAnswers = verbatimArtifact && primaryArtifactIds(circuit).length > 0;
   // Only a move that still carries material is a planned move; a surviving move with no findings
   // (a closing question, a greeting) rides along with it and is dropped with it.
-  const existingMoves = artifactAnswers || numericMove
+  const existingMoves = artifactAnswers || bareMove
     ? []
     : strategyMoves.filter((m) => survives(m) && attrValues(m, 'finding').length);
   const unusedMoves = strategyMoves.filter((m) => !existingMoves.includes(m));
@@ -1017,7 +1062,7 @@ export function opChatReply({ circuit, ctx, wave }) {
   let planned = false;
 
   if (!moveWires.length) {
-    const plannedMoves = numericMove ? [numericMove] : planDiscourseMoves({
+    const plannedMoves = bareMove ? [bareMove] : planDiscourseMoves({
       circuit,
       session,
       style,

@@ -77,6 +77,29 @@ export function numericAnswerToken(finding) {
   return [...value].every((char) => (char >= '0' && char <= '9') || '+-.eE'.includes(char)) ? value : '';
 }
 
+const wordSegments = new Intl.Segmenter('en', { granularity: 'word' });
+const graphemeSegments = new Intl.Segmenter('en', { granularity: 'grapheme' });
+
+function isSingleWord(value) {
+  const parts = value.replaceAll('’', "'").replaceAll('-', "'").split("'");
+  return parts.every((part) => {
+    const segments = [...wordSegments.segment(part)];
+    if (segments.length !== 1 || !segments[0].isWordLike) return false;
+    // Unicode word boundaries can group punctuation inside a word-like segment (e.g. a hostname).
+    // Each grapheme within a component must itself be word-like.
+    return [...graphemeSegments.segment(part)]
+      .every(({ segment }) => wordSegments.segment(segment).containing(0)?.isWordLike);
+  });
+}
+
+export function oneWordAnswerToken(finding) {
+  const verdict = String(attrFirst(finding, 'verdict', '')).trim();
+  if (verdict === 'yes' || verdict === 'no') return capFirst(verdict);
+  if (verdict) return '';
+  const value = String(attrFirst(finding, 'val', '')).trim();
+  return numericAnswerToken(finding) || (isSingleWord(value) ? value : '');
+}
+
 /**
  * Discourse realizer: turns discourse.move wires into English using the discourse.pattern
  * data wires (weights, `tone`, `when` conditions) instead of a fixed per-move JS switch
@@ -254,6 +277,9 @@ export class DiscourseRealizer {
 
       if (move === 'answer_number') {
         const token = numericAnswerToken(findings[0]);
+        if (token) sentences.push(token);
+      } else if (move === 'answer_word') {
+        const token = oneWordAnswerToken(findings[0]);
         if (token) sentences.push(token);
       } else if (move === 'emit_artifact') {
         // The artifact a request tool published IS the reply: every line verbatim (an outline or

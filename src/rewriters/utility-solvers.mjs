@@ -1,5 +1,6 @@
 import { attrFirst } from '../core/sop.mjs';
 import { lemmatizeNoun, lemmatizeVerb, STOP_WORDS, WH_WORDS } from '../knowledge/lemmatize.mjs';
+import { splitSentencesClean } from '../nlu/reader.mjs';
 import { trySolveLogicAndPuzzles } from './logic-solvers.mjs';
 import { recentPatternIds, renderPolicyMove } from './transforms.mjs';
 
@@ -214,7 +215,7 @@ function replaceNumberWordsInExpr(rawExpr) {
   return out.join(' ');
 }
 
-export function trySolveMath(text) {
+function solveMath(text) {
   const s = String(text ?? '').trim();
   if (!s) return null;
   const low = s.toLowerCase();
@@ -228,7 +229,7 @@ export function trySolveMath(text) {
     const baseNum = Number(afterRaw?.replaceAll(',', ''));
     if (Number.isFinite(pNum) && Number.isFinite(baseNum)) {
       const ans = (pNum / 100) * baseNum;
-      return `${before}% of ${formatNumberClean(baseNum)} is ${formatNumberClean(ans)}`;
+      return { value: utilityScalar(ans), text: `${before}% of ${formatNumberClean(baseNum)} is ${formatNumberClean(ans)}` };
     }
   }
 
@@ -238,7 +239,8 @@ export function trySolveMath(text) {
     const numTok = low.slice(sqrtIdx + 15).replace('?', '').trim().split(' ')[0];
     const x = Number(numTok?.replaceAll(',', ''));
     if (Number.isFinite(x) && x >= 0) {
-      return `The square root of ${formatNumberClean(x)} is ${formatNumberClean(Math.sqrt(x))}`;
+      const ans = Math.sqrt(x);
+      return { value: utilityScalar(ans), text: `The square root of ${formatNumberClean(x)} is ${formatNumberClean(ans)}` };
     }
   }
 
@@ -275,7 +277,15 @@ export function trySolveMath(text) {
   if (!tokens || tokens.filter((t) => t.t === 'num').length < 2) return null;
   const val = evalMathTokens(tokens);
   if (val === null) return null;
-  return `${expr} equals ${formatNumberClean(val)}`;
+  return { value: utilityScalar(val), text: `${expr} equals ${formatNumberClean(val)}` };
+}
+
+export function trySolveMath(text) {
+  return solveMath(text)?.text ?? null;
+}
+
+function utilityScalar(value) {
+  return formatNumberClean(value).replaceAll(',', '');
 }
 
 // =============================================================================
@@ -307,7 +317,7 @@ const LINEAR_FACTORS = {
   volume: { L: 1, gallon: 3.785411784 },
 };
 
-export function trySolveUnitConversion(text) {
+function solveUnitConversion(text) {
   const words = String(text ?? '')
     .replaceAll('?', ' ')
     .replaceAll(',', ' ')
@@ -338,17 +348,21 @@ export function trySolveUnitConversion(text) {
       let out = cVal;
       if (toUnit === 'F') out = (cVal * 9) / 5 + 32;
       else if (toUnit === 'K') out = cVal + 273.15;
-      return `${formatNumberClean(num)}°${fromUnit} equals ${formatNumberClean(out)}°${toUnit}`;
+      return { value: utilityScalar(out), text: `${formatNumberClean(num)}°${fromUnit} equals ${formatNumberClean(out)}°${toUnit}` };
     }
 
     for (const grp of Object.values(LINEAR_FACTORS)) {
       if (fromUnit in grp && toUnit in grp) {
         const out = (num * grp[fromUnit]) / grp[toUnit];
-        return `${formatNumberClean(num)} ${fromUnit} equals roughly ${formatNumberClean(out)} ${toUnit}`;
+        return { value: utilityScalar(out), text: `${formatNumberClean(num)} ${fromUnit} equals roughly ${formatNumberClean(out)} ${toUnit}` };
       }
     }
   }
   return null;
+}
+
+export function trySolveUnitConversion(text) {
+  return solveUnitConversion(text)?.text ?? null;
 }
 
 // =============================================================================
@@ -578,14 +592,16 @@ export function opUtilitySolve({ circuit, ctx, wave }) {
   }
 
   // A. Exact Arithmetic & Units
-  const mathAns = trySolveMath(text);
+  const questions = splitSentencesClean(text).filter((sentence) => sentence.endsWith('?'));
+  const questionText = questions.length === 1 ? questions[0].split(':').at(-1).trim() : null;
+  const mathAns = solveMath(text) || (questionText && questionText !== text && solveMath(questionText));
   if (mathAns) {
     addUtilityFinding(circuit, added, {
       kind: 'direct_fact',
       entity: 'math',
       attr: 'calculation',
-      val: mathAns,
-      text: mathAns,
+      val: mathAns.value,
+      text: mathAns.text,
       sourceShard: 'utility:math',
       interest: 7.5,
     }, wave);
@@ -593,14 +609,14 @@ export function opUtilitySolve({ circuit, ctx, wave }) {
     return { summary: 'solved arithmetic expression' };
   }
 
-  const unitAns = trySolveUnitConversion(text);
+  const unitAns = solveUnitConversion(text);
   if (unitAns) {
     addUtilityFinding(circuit, added, {
       kind: 'direct_fact',
       entity: 'unit',
       attr: 'conversion',
-      val: unitAns,
-      text: unitAns,
+      val: unitAns.value,
+      text: unitAns.text,
       sourceShard: 'utility:units',
       interest: 7.5,
     }, wave);

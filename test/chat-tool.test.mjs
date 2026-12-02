@@ -10,7 +10,7 @@ import { SchemaValidator } from '../src/core/schema-validator.mjs';
 import { attrFirst, attrValues, parseSop } from '../src/core/sop.mjs';
 import { PreferenceStore } from '../src/knowledge/preferences.mjs';
 import { splitSentencesClean } from '../src/nlu/reader.mjs';
-import { DiscourseRealizer } from '../src/realize/realizer.mjs';
+import { DiscourseRealizer, oneWordAnswerToken } from '../src/realize/realizer.mjs';
 import { createRewriterRegistry } from '../src/rewriters/index.mjs';
 import {
   commitTurnToSession,
@@ -258,9 +258,11 @@ test('number-only requests render the shared grounded value across strategies', 
     }
     const session = synth.createSession();
     const math = await session.turn('What is 20% of 250? Only the number.');
-    assert.match(math.reply, /\bis 50\b/);
+    assert.equal(math.reply, '50');
     const units = await session.turn('What is 100 kilometres in miles? Only the number.');
-    assert.match(units.reply, /\b62\.1371\b/);
+    assert.equal(units.reply, '62.1371');
+    const arithmetic = await session.turn('Only the number: what is 25 * 14 + 3?');
+    assert.equal(arithmetic.reply, '353');
   } finally {
     await synth.close();
   }
@@ -282,6 +284,38 @@ test('number-only rendering selects the grounded scalar and drops strategy moves
   assert.equal(run(`${base}\n${exact}`), '0');
   assert.notEqual(run(base), '1982', 'the legacy path never upgrades an unrelated value to a bare scalar');
   assert.match(run(`${base}\n${exact}\n${conflicting}`), /don't have a verified answer/);
+});
+
+test('one-word rendering uses the current grounded answer and preserves multiword values', () => {
+  const base = `@tq1 turn.question kind=ask_prop attr=capital
+@te1 turn.entity name=region known=true
+@format constraint.resolved key=pref.answer_format val=one_word mode=enforce
+@sf1 solve.finding kind=direct_fact entity=region attr=language val="English" text="The region speaks English"
+@dm1 discourse.move move=answer_primary order=1 finding=$sf1`;
+  const run = (sop) => {
+    const circuit = Circuit.fromSop(sop);
+    runOp(circuit, freshSession());
+    return attrFirst(circuit.get('reply1'), 'text', '');
+  };
+  assert.equal(run(`${base}\n@sf2 solve.finding kind=direct_fact entity=region attr=capital answer_to=$tq1 val="Paris" text="Paris is the capital"`), 'Paris');
+  assert.notEqual(run(base), 'English');
+  const classification = `@tq1 turn.question kind=ask_prop attr=class
+@te1 turn.entity name=penguin known=true
+@format constraint.resolved key=pref.answer_format val=one_word mode=enforce
+@sf1 solve.finding kind=direct_fact entity=penguin attr=class val="bird" text="A penguin is a bird"`;
+  assert.equal(run(classification), 'bird');
+  assert.match(run(classification.replaceAll('bird', 'flightless bird')), /flightless bird/);
+  assert.match(run(classification.replace('key=pref.answer_format val=one_word', 'key=pref.answer_format val=normal')), /A penguin is a bird/);
+  const greeting = '@tq1 turn.question kind=greet';
+  assert.equal(run(`${greeting}\n@format constraint.resolved key=pref.answer_format val=one_word mode=enforce`), run(greeting));
+});
+
+test('a bare word can be a Unicode word, contraction or hyphenated compound', () => {
+  const token = (val) => oneWordAnswerToken(addFinding(new Circuit(), { kind: 'direct_fact', val, text: val }));
+  for (const value of ['can’t', "can't", 'well-known', 'cafe\u0301', '漢字']) assert.equal(token(value), value);
+  for (const value of ['well known', 'Good!', 'She can.', 'example.com', 'word_word', '-word', 'word--word']) {
+    assert.equal(token(value), '', value);
+  }
 });
 
 test('every op referenced by the decision table exists in the registry and in knowledge/tools/ops.sop', () => {
