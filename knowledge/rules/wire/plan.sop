@@ -8,6 +8,8 @@
 @wire.plan.pipeline_advance graph.rule stage=2 when="wire.plan_progress pipeline=?pipeline operation=?operation result=?result next.order=?order all.steps=?steps all.intents=?intents" when="wire.pipeline id=?pipeline adjacent.actions=\"?operation ?next\"" emit="wire.plan_cursor ref.pipeline=?pipeline ref.operation=?next ref.input=?result order=?order refs.steps=?steps refs.intents=?intents"
 @wire.plan.pipeline_finish graph.rule stage=3 when="wire.pipeline id=?pipeline last.actions=?last" when="wire.plan_progress pipeline=?pipeline operation=?last result=?result kind=?kind all.steps=?steps all.intents=?intents" emit="plan.goal as=?goal kind=transform_text mode=?kind status=solving artifact=verbatim_artifact refs.intents=?intents refs.steps=?steps" emit="wire.answer ref.goal=?goal ref.artifact=?result move=artifact result=answered"
 
-@wire.plan.ambiguous graph.rule stage=3 when="wire.ambiguity" emit="wire.answer move=clarify result=ambiguous_request text=\"I found more than one possible operation or input. Which operation should I perform, and on what text?\""
+@wire.plan.ambiguous graph.rule stage=3 when="wire.ambiguity different.reason=state" unless="wire.ambiguity reason=state" emit="wire.answer move=clarify result=ambiguous_request text=\"I found more than one possible operation or input. Which operation should I perform, and on what text?\""
+
+@wire.plan.ambiguous_state graph.rule stage=3 when="wire.ambiguity reason=state" emit="wire.answer move=clarify result=ambiguous_request text=\"I found conflicting settings for the same item. Which value should I use?\""
 
 @wire.reply.fallback graph.rule stage=4 when="wire.turn" unless="wire.answer" emit="wire.answer move=unsupported result=unsupported text=\"I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet.\""

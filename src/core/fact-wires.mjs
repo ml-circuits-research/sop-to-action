@@ -72,10 +72,13 @@ function readFacts(inputs, query) {
   if (!keys.length || keys.length !== slots.length || !types.size || !valueSlot) {
     throw new Error(`Invalid query keys on ${query.id}`);
   }
-  const normalized = keys.map(norm);
+  const variant = attrFirst(query, 'variant');
+  if (variant !== undefined && keys.length !== 1) throw new Error(`Invalid key variant on ${query.id}`);
+  const normalized = keys.map((key) => new Set([norm(key)]));
+  if (variant) normalized[0].add(norm(variant));
   const found = sources.flatMap((source, index) => parseSop(rows[index])
     .filter((wire) => types.has(wire.type)
-      && slots.every((slot, position) => attrValues(wire, slot).some((value) => norm(value) === normalized[position])))
+      && slots.every((slot, position) => attrValues(wire, slot).some((value) => normalized[position].has(norm(value)))))
     .flatMap((wire) => [...new Set(attrValues(wire, valueSlot))].filter((value) => String(value).trim())
       .map((value) => ({ ...source, original: wire.id, value }))));
   const values = new Set(found.map(({ value }) => value));
@@ -111,7 +114,7 @@ function renderFact(inputs, activation) {
     if (!value) throw new Error(`Unbound fact realization slot ${slot}`);
     return value;
   });
-  return { result, state, text };
+  return { result, templates, state, text };
 }
 
 function realizeFact(inputs, activation) {
@@ -124,10 +127,10 @@ function realizeFact(inputs, activation) {
 }
 
 function publishFact(inputs, activation) {
-  const { result, state, text } = renderFact(inputs, activation);
+  const { result, templates, state, text } = renderFact(inputs, activation);
   const step = inputs.find((wire) => wire.type === 'plan.step');
   const output = attrFirst(activation, 'output');
-  const status = attrFirst(inputs.find((wire) => wire.type === 'fact.templates'), `${state}_status`);
+  const status = attrFirst(templates, `${state}_status`);
   if (!step || !status) throw new Error(`Missing fact publication configuration on ${activation.id}`);
   return { rewrite: [
     { ...step, attrs: { ...step.attrs, status: ['done'], outputs: [ref(output)] } },
@@ -136,7 +139,7 @@ function publishFact(inputs, activation) {
       ...(attrFirst(result, 'world') && { source_shard: [string(attrFirst(result, 'world'))] }),
       source_wire: [writeVal(state === 'found' && attrFirst(result, 'world') && attrValues(result, 'original').length === 1
         ? attrFirst(result, 'original') : result.id)],
-      status: ['ready'], reusable: ['false'], response_status: [status],
+      status: ['ready'], reusable: [attrFirst(templates, `${state}_reusable`, 'false')], response_status: [status],
     } },
   ] };
 }

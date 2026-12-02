@@ -1,0 +1,3 @@
+@wire.state.reply_value graph.rule stage=3 when="wire.state_query key=?key" when="wire.state_selected key=?key value=?value" emit="wire.answer move=inform result=answered string.text=?value"
+@wire.state.reply_missing graph.rule stage=3 when="wire.state_query key=?key" unless="wire.state_selected key=?key" emit="wire.answer move=inform result=missing_knowledge text=\"I do not have that saved in this session.\""
+@wire.state.reply_ack graph.rule stage=3 when="wire.state_ack" emit="wire.answer move=acknowledge result=answered text=\"I saved that for this session.\""

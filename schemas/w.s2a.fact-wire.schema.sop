@@ -1,4 +1,4 @@
-@w.s2a.fact-wire core.module name=w.s2a.fact-wire version=1 exports=fact.projection exports=fact.snapshot exports=fact.templates exports=fact.slot exports=fact.query exports=fact.realize exports=fact.result exports=fact.answer
+@w.s2a.fact-wire core.module name=w.s2a.fact-wire version=1 exports=fact.projection exports=fact.snapshot exports=fact.templates exports=fact.slot exports=fact.query exports=fact.realize exports=fact.result exports=fact.answer exports=fact.phrase
 
 # The nth world and revision identify the same source. Snapshot rows retain that order.
 @fact.projection core.type of=fact.projection closed=true
@@ -24,6 +24,7 @@
 @fact.query core.type of=fact.query closed=true
 @fact.query.input core.slot of=fact.query key=input kind=ref many=true required=true
 @fact.query.output core.slot of=fact.query key=output kind=ref required=true
+@fact.query.variant core.slot of=fact.query key=variant kind=string
 @fact.query.key core.slot of=fact.query key=key kind=string kind=atom many=true required=true
 
 @fact.realize core.type of=fact.realize closed=true
@@ -48,6 +49,7 @@
 @fact.answer.from core.slot of=fact.answer key=from kind=ref type=fact.result required=true
 
 @fact.templates.format core.slot of=fact.templates key=format kind=atom required=true
+@fact.templates.found_reusable core.slot of=fact.templates key=found_reusable kind=boolean
 @fact.templates.found_status core.slot of=fact.templates key=found_status kind=atom enum=answered required=true
 @fact.templates.missing_status core.slot of=fact.templates key=missing_status kind=atom enum=missing_knowledge required=true
 @fact.templates.ambiguous_status core.slot of=fact.templates key=ambiguous_status kind=atom enum=ambiguous_knowledge required=true
@@ -55,10 +57,20 @@
 @fact.preference core.type of=fact.preference closed=true
 @fact.preference.format core.slot of=fact.preference key=format kind=atom required=true
 
+# Ordered nominal witnesses for the full phrase used as a lookup key.
+@fact.phrase core.type of=fact.phrase closed=true
+@fact.phrase.nominals core.slot of=fact.phrase key=nominals kind=ref type=syntax.nominal required=true many=true
+@fact.phrase.source core.slot of=fact.phrase key=source kind=ref type=syntax.clause
+@fact.phrase.surface core.slot of=fact.phrase key=surface kind=string
+@fact.phrase.key core.slot of=fact.phrase key=key kind=string required=true
+@fact.phrase.full core.slot of=fact.phrase key=full kind=string required=true
+
 @fact.request core.type of=fact.request closed=true
 @fact.request.source core.slot of=fact.request key=source kind=ref type=syntax.clause required=true
 @fact.request.projection core.slot of=fact.request key=projection kind=ref type=fact.projection required=true
 @fact.request.snapshot core.slot of=fact.request key=snapshot kind=ref type=fact.snapshot required=true
+@fact.request.phrase core.slot of=fact.request key=phrase kind=ref type=fact.phrase
+@fact.request.variant core.slot of=fact.request key=variant kind=string
 @fact.request.key core.slot of=fact.request key=key kind=string kind=atom required=true
 
 @fact.job core.type of=fact.job closed=true

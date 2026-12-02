@@ -8,7 +8,7 @@ import { parseWireStages, executeWireStage } from '../core/wire-stages.mjs';
 import { auditWaveExecution } from '../core/wave-proof.mjs';
 import { factWireSemantics, loadFactContext } from '../core/fact-wires.mjs';
 import { segmentWire } from '../core/segment-wire.mjs';
-import { materializePriorArtifact } from '../core/session-artifacts.mjs';
+import { materializePriorArtifact, materializeWireState } from '../core/session-artifacts.mjs';
 import {
   compileTextData, extractText, outlineText, proofreadText, readBoundPayload, rewriteRegister,
   summarizeText, TEXT_DATA_FILE, TEXT_RULE_TYPES, wordTokens,
@@ -182,6 +182,7 @@ export async function admitWireTurn({ text, reader, syntaxSopOverride, session, 
   materializePriorArtifact({
     circuit: admitted, ctx: { session: { lastArtifact: session?.lastArtifact } }, wave: 0,
   });
+  materializeWireState(admitted, session);
   for (const wire of parseSop(readFileSync(new URL('services.sop', WORLD), 'utf8'))) admitted.addWire(wire);
   const facts = typeof factContext === 'function' ? await factContext() : loadFactContext(factContext);
   for (const wire of facts) admitted.addWire(wire);

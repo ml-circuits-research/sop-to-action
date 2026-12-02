@@ -84,10 +84,12 @@ export function captureTaskOutcome({ circuit, goal, reply, request, turn, artifa
 export function commitWireTurn(session, circuit) {
   const deltas = circuit.activeByType('wire.session_delta');
   if (!deltas.length) return null;
-  const fragments = new Map(deltas.map((wire) => [attrFirst(wire, 'kind'), wire]));
+  const stateDeltas = deltas.filter((wire) => attrFirst(wire, 'kind') === 'state');
+  const fragments = new Map(deltas.filter((wire) => attrFirst(wire, 'kind') !== 'state')
+    .map((wire) => [attrFirst(wire, 'kind'), wire]));
   const turnDelta = fragments.get('turn');
   const replyId = attrFirst(turnDelta, 'reply');
-  if (!turnDelta || replyId !== 'reply1' || fragments.size !== deltas.length
+  if (!turnDelta || replyId !== 'reply1' || fragments.size + stateDeltas.length !== deltas.length
     || deltas.some((wire) => attrFirst(wire, 'reply') !== replyId)) {
     throw new Error('Invalid wire session delta fragments');
   }
@@ -102,6 +104,17 @@ export function commitWireTurn(session, circuit) {
   if ((artifactDelta && (artifact?.type !== 'text.artifact' || attrFirst(artifactDelta, 'status') !== 'delivered'))
     || (taskDelta && (goal?.type !== 'plan.goal' || intent?.type !== 'turn.intent' || !attrFirst(taskDelta, 'status')))) {
     throw new Error('Invalid wire session payload references');
+  }
+  const stateUpdates = new Map();
+  for (const delta of stateDeltas) {
+    const change = circuit.get(attrFirst(delta, 'state'));
+    const key = attrFirst(change, 'key');
+    const value = attrFirst(change, 'value');
+    if (change?.type !== 'wire.state_change' || attrFirst(change, 'scope') !== 'session' || !key || !value
+      || (stateUpdates.has(key) && stateUpdates.get(key) !== value)) {
+      throw new Error('Invalid wire session state references');
+    }
+    stateUpdates.set(key, value);
   }
   session.history ??= [];
   const commits = committedWireTurns.get(circuit) ?? new WeakMap();
@@ -119,14 +132,17 @@ export function commitWireTurn(session, circuit) {
     kind: attrFirst(goal, 'kind'), intent: attrFirst(intent, 'kind'), target: attrFirst(goal, 'topic', ''),
     request: userText, sourceTurn, sourceGoal: goal.id, status: attrFirst(taskDelta, 'status'),
   };
+  const stateChanges = Object.fromEntries([...stateUpdates].map(([key, value]) => [key, { value, sourceTurn }]));
   const entry = {
     userText, replyText, sourceTurn,
+    ...(stateUpdates.size && { stateChanges }),
     ...(lastArtifact && { lastArtifact }), ...(taskOutcome && { taskOutcome }),
   };
   session.history.push(entry);
   if (session.history.length > MAX_WIRE_TURNS) session.history.splice(0, session.history.length - MAX_WIRE_TURNS);
   session.turnCount = sourceTurn;
   if (lastArtifact) session.lastArtifact = lastArtifact;
+  if (stateUpdates.size) session.wireState = { ...session.wireState, ...stateChanges };
   commits.set(session, sourceTurn);
   return entry;
 }
@@ -185,5 +201,14 @@ export function materializeSessionInputs({ circuit, ctx, wave }) {
       source_goal: 'atom', status: 'atom', request: 'string', immediate: 'boolean', artifact: 'ref' });
     circuit.addWire(wire, { viaOp: 'memory.materialize', wave });
     emitted += 1;
+  }
+}
+
+/** Materialize the latest committed value and revision for each session key. */
+export function materializeWireState(circuit, session) {
+  for (const [key, { value, sourceTurn }] of Object.entries(session?.wireState ?? {})) {
+    const prior = circuit.makeWire(circuit.nextId('sessionValue'), 'wire.state_value',
+      { key, value, source_turn: sourceTurn }, { key: 'atom', value: 'string', source_turn: 'integer' });
+    circuit.addWire(prior, { viaOp: 'memory.materialize', wave: 0 });
   }
 }

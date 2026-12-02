@@ -1,12 +1,13 @@
-@w.s2a.wire core.module name=w.s2a.wire version=1 exports=wire.turn exports=wire.service exports=wire.request exports=wire.ambiguity exports=wire.action exports=wire.anaphor exports=wire.previous_input exports=wire.pipeline exports=wire.ordered exports=wire.path exports=wire.plan_cursor exports=wire.plan_progress exports=wire.slot exports=wire.job exports=wire.answer exports=wire.transform exports=wire.reply exports=wire.raw exports=wire.boundary exports=wire.header exports=wire.segment exports=wire.text_rules exports=wire.session_delta
+@w.s2a.wire core.module name=w.s2a.wire version=1 exports=wire.turn exports=wire.service exports=wire.request exports=wire.ambiguity exports=wire.action exports=wire.anaphor exports=wire.previous_input exports=wire.pipeline exports=wire.ordered exports=wire.path exports=wire.plan_cursor exports=wire.plan_progress exports=wire.slot exports=wire.job exports=wire.answer exports=wire.transform exports=wire.reply exports=wire.raw exports=wire.boundary exports=wire.header exports=wire.segment exports=wire.text_rules exports=wire.session_delta exports=wire.state_value exports=wire.state_change exports=wire.state_selected exports=wire.state_query exports=wire.state_ack exports=wire.state_conflict exports=wire.state_question exports=wire.state_style exports=wire.state_context exports=wire.unhandled_clause
 
 @wire.session_delta core.type of=wire.session_delta closed=true
-@wire.session_delta.kind core.slot of=wire.session_delta key=kind kind=atom enum=turn enum=artifact enum=task required=true
+@wire.session_delta.kind core.slot of=wire.session_delta key=kind kind=atom enum=turn enum=artifact enum=task enum=state required=true
 @wire.session_delta.reply core.slot of=wire.session_delta key=reply kind=ref type=chat.reply required=true
 @wire.session_delta.raw core.slot of=wire.session_delta key=raw kind=ref type=wire.raw
 @wire.session_delta.artifact core.slot of=wire.session_delta key=artifact kind=ref type=text.artifact
 @wire.session_delta.task core.slot of=wire.session_delta key=task kind=ref type=plan.goal
 @wire.session_delta.intent core.slot of=wire.session_delta key=intent kind=ref type=turn.intent
+@wire.session_delta.state core.slot of=wire.session_delta key=state kind=ref type=wire.state_change
 @wire.session_delta.status core.slot of=wire.session_delta key=status kind=atom enum=delivered enum=blocked enum=failed enum=undelivered
 
 @wire.turn core.type of=wire.turn closed=true
@@ -27,7 +28,7 @@
 @wire.request.artifact core.slot of=wire.request key=artifact kind=ref type=text.artifact required=true
 
 @wire.ambiguity core.type of=wire.ambiguity closed=true
-@wire.ambiguity.reason core.slot of=wire.ambiguity key=reason kind=atom enum=actions enum=artifacts required=true
+@wire.ambiguity.reason core.slot of=wire.ambiguity key=reason kind=atom enum=actions enum=artifacts enum=state required=true
 
 @wire.action core.type of=wire.action closed=true
 @wire.action.name core.slot of=wire.action key=name kind=atom required=true
@@ -77,7 +78,7 @@
 @wire.answer.goal core.slot of=wire.answer key=goal kind=ref type=plan.goal
 @wire.answer.artifact core.slot of=wire.answer key=artifact kind=ref
 @wire.answer.move core.slot of=wire.answer key=move kind=atom required=true
-@wire.answer.result core.slot of=wire.answer key=result kind=atom enum=answered enum=unsupported enum=ambiguous_request required=true
+@wire.answer.result core.slot of=wire.answer key=result kind=atom enum=answered enum=unsupported enum=ambiguous_request enum=missing_knowledge required=true
 @wire.answer.text core.slot of=wire.answer key=text kind=string
 
 @wire.transform core.type of=wire.transform closed=true
@@ -89,7 +90,7 @@
 @wire.reply.output core.slot of=wire.reply key=output kind=ref required=true
 @wire.reply.move core.slot of=wire.reply key=move kind=atom required=true
 @wire.reply.text core.slot of=wire.reply key=text kind=string
-@wire.reply.result core.slot of=wire.reply key=result kind=atom enum=answered enum=unsupported enum=ambiguous_request required=true
+@wire.reply.result core.slot of=wire.reply key=result kind=atom enum=answered enum=unsupported enum=ambiguous_request enum=missing_knowledge required=true
 
 @wire.raw core.type of=wire.raw closed=true
 @wire.raw.text core.slot of=wire.raw key=text kind=string required=true
@@ -110,3 +111,45 @@
 @wire.text_rules core.type of=wire.text_rules closed=true
 @wire.text_rules.sop core.slot of=wire.text_rules key=sop kind=string required=true
 @wire.text_rules.sha256 core.slot of=wire.text_rules key=sha256 kind=atom required=true
+
+@wire.state_value core.type of=wire.state_value closed=true
+@wire.state_value.key core.slot of=wire.state_value key=key kind=atom required=true
+@wire.state_value.value core.slot of=wire.state_value key=value kind=string required=true
+@wire.state_value.source_turn core.slot of=wire.state_value key=source_turn kind=integer min=1 required=true
+
+@wire.state_change core.type of=wire.state_change closed=true
+@wire.state_change.key core.slot of=wire.state_change key=key kind=atom required=true
+@wire.state_change.value core.slot of=wire.state_change key=value kind=string required=true
+@wire.state_change.scope core.slot of=wire.state_change key=scope kind=atom enum=session enum=turn required=true
+@wire.state_change.source core.slot of=wire.state_change key=source kind=ref type=syntax.clause required=true
+
+@wire.state_selected core.type of=wire.state_selected closed=true
+@wire.state_selected.key core.slot of=wire.state_selected key=key kind=atom required=true
+@wire.state_selected.value core.slot of=wire.state_selected key=value kind=string required=true
+@wire.state_selected.origin core.slot of=wire.state_selected key=origin kind=atom enum=turn enum=assertion enum=session enum=default required=true
+@wire.state_selected.evidence core.slot of=wire.state_selected key=evidence kind=ref type=wire.state_change type=wire.state_value type=fact.preference required=true
+
+@wire.state_query core.type of=wire.state_query closed=true
+@wire.state_query.key core.slot of=wire.state_query key=key kind=atom required=true
+@wire.state_query.source core.slot of=wire.state_query key=source kind=ref type=syntax.clause required=true
+
+@wire.state_ack core.type of=wire.state_ack closed=true
+
+@wire.state_conflict core.type of=wire.state_conflict closed=true
+@wire.state_conflict.key core.slot of=wire.state_conflict key=key kind=atom required=true
+@wire.state_conflict.scope core.slot of=wire.state_conflict key=scope kind=atom enum=session enum=turn required=true
+
+@wire.state_question core.type of=wire.state_question closed=true
+@wire.state_question.key core.slot of=wire.state_question key=key kind=atom required=true
+@wire.state_question.source core.slot of=wire.state_question key=source kind=ref type=syntax.clause required=true
+
+@wire.state_style core.type of=wire.state_style closed=true
+@wire.state_style.style core.slot of=wire.state_style key=style kind=atom required=true
+@wire.state_style.scope core.slot of=wire.state_style key=scope kind=atom enum=session enum=turn required=true
+@wire.state_style.source core.slot of=wire.state_style key=source kind=ref type=syntax.clause required=true
+
+@wire.state_context core.type of=wire.state_context closed=true
+@wire.state_context.source core.slot of=wire.state_context key=source kind=ref type=syntax.clause required=true
+
+@wire.unhandled_clause core.type of=wire.unhandled_clause closed=true
+@wire.unhandled_clause.source core.slot of=wire.unhandled_clause key=source kind=ref type=syntax.clause required=true

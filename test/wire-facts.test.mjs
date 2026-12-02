@@ -168,10 +168,70 @@ test('Public factual turns use all shards and follow syntax, planning, query and
   }
 });
 
+test('Factual requests compose complete syntax and keep negated or unattached qualifiers out', async () => {
+  const { createSynthesizer } = await import('../src/index.mjs');
+  const synth = await createSynthesizer({ nluStrategy: 'hmm-rules', storage: 'memory' });
+  const examples = [
+    ['What is the Great Wall of China?', 'Great Wall of China', 'k.cul.great_wall_of_china'],
+    ['What is general relativity?', 'general relativity', 'k.cul.general_relativity'],
+    ['What is 3D printing?', '3D printing', 'k.cul.3d_printing'],
+    ['What is General relativity?', 'General relativity', 'k.cul.general_relativity'],
+  ];
+  try {
+    for (const [question, key, original] of examples) {
+      const turn = await synth.createSession().turn(question);
+      assert.equal(turn.meta.status, 'answered', question);
+      assert.equal(attrFirst(turn.circuit.byType('fact.result')[0], 'key'), key, question);
+      assert.equal(attrFirst(turn.circuit.byType('fact.result')[0], 'original'), original, question);
+    }
+    const qualified = await synth.createSession().turn('What is a blue transistor?');
+    assert.equal(qualified.meta.status, 'missing_knowledge');
+    assert.equal(attrFirst(qualified.circuit.byType('fact.result')[0], 'key'), 'blue transistor');
+    const trailing = await synth.createSession().turn('What is Petra today?');
+    assert.equal(trailing.meta.status, 'missing_knowledge');
+    assert.equal(attrFirst(trailing.circuit.byType('fact.result')[0], 'key'), 'Petra today');
+    for (const question of ['What is Petra in Jordan?', '"What is Petra?"', 'What is Petra, today?']) {
+      const turn = await synth.createSession().turn(question);
+      assert.equal(turn.meta.status, 'unsupported', question);
+      assert.equal(turn.circuit.byType('fact.query').length, 0, question);
+    }
+  } finally {
+    await synth.close();
+  }
+});
+
+test('Delivered factual content can feed an ordinary outline after an intervening miss', async () => {
+  const { createSynthesizer } = await import('../src/index.mjs');
+  const synth = await createSynthesizer({ nluStrategy: 'hmm-rules', storage: 'memory' });
+  try {
+    const chat = synth.createSession();
+    const fact = await chat.turn('What is Petra?');
+    assert.equal(fact.meta.status, 'answered');
+    const delivered = chat.session.lastArtifact;
+    assert.equal(delivered.text, fact.reply);
+    assert.equal(delivered.kind, 'fact_answer');
+    assert.equal(attrFirst(fact.circuit.get(delivered.sourceWire), 'source_wire'), 'k.cul.petra');
+    assert.equal((await chat.turn('What is Atlantis?')).meta.status, 'missing_knowledge');
+    assert.deepEqual(chat.session.lastArtifact, delivered);
+    const outline = await chat.turn('Outline that.');
+    assert.equal(outline.meta.status, 'answered');
+    const [step] = outline.circuit.byType('plan.step');
+    assert.equal(attrFirst(step, 'cap'), 'text.outline');
+    const prior = outline.circuit.get(attrFirst(step, 'inputs'));
+    assert.equal(attrFirst(prior, 'origin'), 'prior');
+    assert.equal(attrFirst(prior, 'text'), fact.reply);
+    assert.equal(attrFirst(prior, 'source_wire'), delivered.sourceWire);
+    assert.equal(attrFirst(prior, 'source_shard'), geography);
+  } finally {
+    await synth.close();
+  }
+});
+
 test('Pinned multi-shard snapshots reject stale overrides and preserve every matching source', async () => {
   const { createSynthesizer } = await import('../src/index.mjs');
   const [first, second] = attrValues(catalog, 'world');
-  const firstText = '@row k.culture.item name="Signal" lead_fact="First reading."';
+  const firstText = '@row k.culture.item name="Signal" lead_fact="First reading."'
+    + '\n@anchor k.culture.item name="Anchor" lead_fact="An independent answer."';
   const secondText = '@row k.culture.item name="signal" lead_fact="Conflicting reading."';
   const third = attrValues(catalog, 'world')[2];
   const thirdText = '@row k.culture.item name="signal" lead_fact="First reading."';
@@ -193,7 +253,13 @@ test('Pinned multi-shard snapshots reject stale overrides and preserve every mat
   const conflicting = await createSynthesizer({ ...options, factContext: config() });
   const corroborating = await createSynthesizer({ ...options, factContext: config({ conflict: false }) });
   try {
-    const ambiguous = await conflicting.createSession().turn('What is Signal?');
+    const chat = conflicting.createSession();
+    const anchor = await chat.turn('What is Anchor?');
+    assert.equal(anchor.meta.status, 'answered');
+    const delivered = chat.session.lastArtifact;
+    assert.equal(delivered.text, anchor.reply);
+    const ambiguous = await chat.turn('What is Signal?');
+    assert.deepEqual(chat.session.lastArtifact, delivered);
     assert.equal(ambiguous.meta.status, 'ambiguous_knowledge');
     assert.match(ambiguous.reply, /more than one description for Signal/);
     const [result] = ambiguous.circuit.byType('fact.result');

@@ -1,28 +1,31 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { ExecutionLimit } from './wave-executor.mjs';
 import { parseSop, readVal, writeVal, attrFirst, attrValues } from './sop.mjs';
 
 // Each selector is one SOP node declaration without its id. Variables join
 // decoded atom/string/ref values. The selector's id slot addresses the node id.
-// all.slot binds the ordered values, adjacent.slot joins neighboring values,
+// all.slot and rest.slot bind ordered values, adjacent.slot joins neighboring values,
 // outside.slot excludes members of a bound list, and next.slot reads an integer successor.
-// In outputs, refs.slot copies a bound list into repeated reference entries.
+// capture.slot binds the named groups of a regular expression.
+// In outputs, refs.slot copies a bound list and words.slot joins text parts with spaces.
 function selector(text, output = false) {
   const [wire, ...extra] = parseSop(`@selector ${text}`);
   if (extra.length) throw new Error(`Expected one graph selector: ${text}`);
   const fields = Object.entries(wire.attrs).flatMap(([key, rawValues]) => rawValues.map((raw) => {
     const mode = key.split('.')[0];
-    const operator = ['matches', 'different', 'adjacent', 'outside'].includes(mode) && !output ? mode : 'equal';
+    const operator = ['matches', 'capture', 'different', 'adjacent', 'outside'].includes(mode) && !output ? mode : 'equal';
     const slot = operator === 'equal' ? key : key.slice(mode.length + 1);
     const value = readVal(raw);
-    if (operator === 'matches' && value.kind === 'var') throw new Error(`Regex is not constant: ${text}`);
+    const regex = ['matches', 'capture'].includes(operator) ? new RegExp(value.v, 'iu') : null;
+    if (regex && value.kind === 'var') throw new Error(`Regex is not constant: ${text}`);
     if (output && slot === 'as' && value.kind !== 'var') throw new Error(`Output id must be a variable: ${text}`);
     const pair = operator === 'adjacent' ? value.v.trim().split(/\s+/u).filter(Boolean).map(readVal) : null;
     if (pair && (value.kind !== 'string' || pair.length !== 2 || pair.some(({ kind, v }) => kind !== 'var' || !v))) {
       throw new Error(`Adjacent selector requires two variables: ${text}`);
     }
     if (operator === 'outside' && value.kind !== 'var') throw new Error(`Outside selector requires a list variable: ${text}`);
-    return { slot, operator, value, pair, regex: operator === 'matches' ? new RegExp(value.v, 'iu') : null };
+    return { slot, operator, value, pair, regex };
   }));
   return { type: wire.type, fields };
 }
@@ -56,11 +59,12 @@ export function parseGraphRules(text) {
 
 function fieldValues(fact, key) {
   if (key === 'id') return [fact.id];
-  for (const prefix of ['first.', 'last.', 'count.', 'all.', 'next.']) {
+  for (const prefix of ['first.', 'last.', 'count.', 'all.', 'rest.', 'next.']) {
     if (!key.startsWith(prefix)) continue;
     const items = attrValues(fact, key.slice(prefix.length));
     if (prefix === 'count.') return [String(items.length)];
     if (prefix === 'all.') return [items];
+    if (prefix === 'rest.') return [items.slice(1)];
     if (prefix === 'next.') {
       const number = Number(items[0]);
       return items.length === 1 && /^-?\d+$/u.test(items[0]) && Number.isSafeInteger(number) && Number.isSafeInteger(number + 1)
@@ -107,6 +111,17 @@ function* onFact(fact, fields, binding, index = 0) {
   for (const actual of values) {
     if (operator === 'matches') {
       if (regex.test(actual)) yield* onFact(fact, fields, binding, index + 1);
+    } else if (operator === 'capture') {
+      if (typeof actual !== 'string') continue;
+      const groups = regex.exec(actual)?.groups;
+      if (!groups) continue;
+      let matched = binding;
+      for (const [name, captured] of Object.entries(groups)) {
+        if (captured === undefined) continue;
+        matched = bind(matched, name, captured);
+        if (!matched) break;
+      }
+      if (matched) yield* onFact(fact, fields, matched, index + 1);
     } else if (operator === 'different') {
       if (variable ? binding.has(value.v) && !sameValue(binding.get(value.v), actual) : !equal(actual, value.v)) {
         yield* onFact(fact, fields, binding, index + 1);
@@ -166,8 +181,15 @@ function prepareOutputs(rule, binding, key, active, witnesses) {
   if (new Set(ids).size !== ids.length) throw new Error(`Duplicate graph output in ${rule.id}`);
   return outputs.map((output, position) => {
     const attrs = {};
+    const words = new Map();
     for (const { slot, value } of output.fields) {
       if (slot === 'as' || slot === 'at') continue;
+      if (slot.startsWith('words.')) {
+        const field = slot.slice(6);
+        if (!words.has(field)) words.set(field, []);
+        words.get(field).push(...[bound(available, value, rule.id)].flat());
+        continue;
+      }
       const refs = slot.startsWith('refs.');
       const ref = slot.startsWith('ref.');
       const string = slot.startsWith('string.');
@@ -177,6 +199,10 @@ function prepareOutputs(rule, binding, key, active, witnesses) {
       const items = refs ? actual : [actual];
       const kind = refs || ref ? 'ref' : string ? 'string' : value.kind === 'var' ? null : value.kind;
       if (items.length) (attrs[field] ??= []).push(...items.map((item) => writeVal(item, kind)));
+    }
+    for (const [field, parts] of words) {
+      if (field in attrs) throw new Error(`Mixed word and value output for ${field} in ${rule.id}`);
+      attrs[field] = [writeVal(parts.map((part) => part.trim()).filter(Boolean).join(' '), 'string')];
     }
     const id = ids[position];
     const previous = active.get(id);
@@ -271,7 +297,7 @@ export function runGraphProgram(input, rules, { maxFirings = 2000 } = {}) {
       for (const { rule, fired } of current) {
         const firing = activate(rule, index, earlier, active, fired);
         if (!firing) continue;
-        if (firings.length >= maxFirings) throw new Error('Graph rule firing limit exceeded');
+        if (firings.length >= maxFirings) throw new ExecutionLimit('Graph rule firing limit exceeded', 'graph_firings');
         applyFiring(active, firing);
         index = typeIndex(active);
         firings.push(firing);
