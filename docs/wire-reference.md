@@ -701,9 +701,27 @@ A possible antecedent. A candidate can remain unselected.
 | --- | --- | --- | --- |
 | `mention` | 1 | `sem.mention` | Source-bound occurrence under consideration. |
 | `span` | 1 | `turn.lexical_span` | Verified source-word occurrence. |
-| `focus` | 1 | `session.focus` | Carried, sourced discourse focus. |
+| `focus` | 0–1 | `session.focus` | Carried, sourced discourse focus. |
+| `antecedent` | 0–1 | ref to `syntax.nominal` | Earlier nominal in the same message. |
+| `antecedent_span` | 0–1 | ref to `turn.lexical_span` | Earlier head-word occurrence. |
+| `governor` | 0–1 | syntax clause or relation | Evidence of how the earlier nominal participates. |
+| `anchor_role` | 0–1 | enum | Earlier subject, direct object or prepositional object. |
 | `entity` | 1 | `string` | Label of the proposed or selected referent. |
-| `origin` | 1 | `previous_description` | Source of this antecedent hypothesis. |
+| `origin` | 1 | `previous_description`, `prior_mention` | Source of this antecedent hypothesis. |
+
+### `sem.antecedent_anchor`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `nominal` | 1 | ref to `syntax.nominal` | Participant that may be mentioned again later. |
+| `governor` | 1 | syntax clause or relation | Syntactic governor of the participant. |
+| `role` | 1 | enum | Subject, direct object or prepositional object. |
+
+### `sem.antecedent_scope_block`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `source` | 1 | ref to `syntax.relation` | Relation whose scope prevents the current same-turn proposal rule from using the clause. |
 
 ### `sem.reference`
 

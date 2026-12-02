@@ -67,6 +67,8 @@ function inspectBaseline(row, turns) {
   // artifact, but neither exposes a referring-span-to-antecedent decision.
   return {
     expected: row.expected,
+    localCandidates: response?.circuit.byType('sem.reference_candidate')
+      .filter(wire => attrFirst(wire, 'origin') === 'prior_mention').length ?? 0,
     status: response?.meta.status ?? 'runtime_error', nlu: response?.meta.nluStatus ?? 'unreported',
     passageAttachment: response ? passageAttachment(row, response) : null,
     priorArtifactDelivered: producedArtifact(row, turns),
@@ -112,6 +114,8 @@ if (values.record) {
         counts[state] = (counts[state] ?? 0) + 1;
         return counts;
       }, {}),
+      localCandidateCases: results.filter(row => row.localCandidates > 0).length,
+      localCandidates: results.reduce((total, row) => total + row.localCandidates, 0),
       sourceAttachmentsVerified: results.filter(row => row.passageAttachment === 'same_turn_source_verified').length,
       priorArtifactsDelivered: results.filter(row => row.priorArtifactDelivered).length,
     },

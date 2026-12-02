@@ -1,0 +1,254 @@
+[
+  {
+    "id": "arrival-of-ferry",
+    "turns": [
+      "The ferry arrived. What is its route?"
+    ],
+    "referring": {
+      "turn": 0,
+      "start": 27,
+      "end": 30,
+      "text": "its"
+    },
+    "candidates": [
+      {
+        "mention": {
+          "turn": 0,
+          "start": 4,
+          "end": 9,
+          "text": "ferry"
+        },
+        "role": "subject",
+        "entity": "The ferry"
+      }
+    ]
+  },
+  {
+    "id": "visited-museum",
+    "turns": [
+      "I visited the museum. What is its address?"
+    ],
+    "referring": {
+      "turn": 0,
+      "start": 30,
+      "end": 33,
+      "text": "its"
+    },
+    "candidates": [
+      {
+        "mention": {
+          "turn": 0,
+          "start": 14,
+          "end": 20,
+          "text": "museum"
+        },
+        "role": "object",
+        "entity": "the museum"
+      }
+    ]
+  },
+  {
+    "id": "beside-sculpture",
+    "turns": [
+      "The visitor stood beside the sculpture. What is the height of it?"
+    ],
+    "referring": {
+      "turn": 0,
+      "start": 62,
+      "end": 64,
+      "text": "it"
+    },
+    "candidates": [
+      {
+        "mention": {
+          "turn": 0,
+          "start": 4,
+          "end": 11,
+          "text": "visitor"
+        },
+        "role": "subject",
+        "entity": "The visitor"
+      },
+      {
+        "mention": {
+          "turn": 0,
+          "start": 29,
+          "end": 38,
+          "text": "sculpture"
+        },
+        "role": "prepositional_object",
+        "entity": "the sculpture"
+      }
+    ]
+  },
+  {
+    "id": "plausible-two",
+    "turns": [
+      "The teacher called the principal. What is its name?"
+    ],
+    "referring": {
+      "turn": 0,
+      "start": 42,
+      "end": 45,
+      "text": "its"
+    },
+    "candidates": [
+      {
+        "mention": {
+          "turn": 0,
+          "start": 4,
+          "end": 11,
+          "text": "teacher"
+        },
+        "role": "subject",
+        "entity": "The teacher"
+      },
+      {
+        "mention": {
+          "turn": 0,
+          "start": 23,
+          "end": 32,
+          "text": "principal"
+        },
+        "role": "object",
+        "entity": "the principal"
+      }
+    ]
+  },
+  {
+    "id": "duplicate-antenna",
+    "turns": [
+      "The antenna shook. The antenna fell. What is its height?"
+    ],
+    "referring": {
+      "turn": 0,
+      "start": 45,
+      "end": 48,
+      "text": "its"
+    },
+    "candidates": [
+      {
+        "mention": {
+          "turn": 0,
+          "start": 4,
+          "end": 11,
+          "text": "antenna"
+        },
+        "role": "subject",
+        "entity": "The antenna"
+      },
+      {
+        "mention": {
+          "turn": 0,
+          "start": 23,
+          "end": 30,
+          "text": "antenna"
+        },
+        "role": "subject",
+        "entity": "The antenna"
+      }
+    ]
+  },
+  {
+    "id": "not-yet-mentioned",
+    "turns": [
+      "What is its width? The window opened."
+    ],
+    "referring": {
+      "turn": 0,
+      "start": 8,
+      "end": 11,
+      "text": "its"
+    },
+    "candidates": []
+  },
+  {
+    "id": "quote-held-entity",
+    "turns": [
+      "“The fence fell.” What is its material?"
+    ],
+    "referring": {
+      "turn": 0,
+      "start": 26,
+      "end": 29,
+      "text": "its"
+    },
+    "candidates": []
+  },
+  {
+    "id": "speaker-report",
+    "turns": [
+      "The builder said the fence fell. What is its material?"
+    ],
+    "referring": {
+      "turn": 0,
+      "start": 41,
+      "end": 44,
+      "text": "its"
+    },
+    "candidates": []
+  },
+  {
+    "id": "dummy-weather-after-deliverable",
+    "turns": [
+      "The parcel arrived. It is raining."
+    ],
+    "referring": {
+      "turn": 0,
+      "start": 20,
+      "end": 22,
+      "text": "It"
+    },
+    "candidates": []
+  },
+  {
+    "id": "numeric-order-shuffled",
+    "turns": [
+      "On a very clear day at the docks, I inspected the crate. What is its width? The stall opened."
+    ],
+    "referring": {
+      "turn": 0,
+      "start": 65,
+      "end": 68,
+      "text": "its"
+    },
+    "candidates": [
+      {
+        "mention": {
+          "turn": 0,
+          "start": 50,
+          "end": 55,
+          "text": "crate"
+        },
+        "role": "object",
+        "entity": "the crate"
+      }
+    ],
+    "syntax": "@a.late syntax.nominal head=\"stall\" dependent=\"The\"\n@m.property syntax.nominal head=\"width\" dependent=\"its\"\n@q syntax.clause form=interrogative verb=\"is\" subject=$m.question complement=$m.property\n@z.early syntax.nominal head=\"crate\" dependent=\"the\"\n@late syntax.clause form=declarative verb=\"opened\" subject=$a.late\n@m.question syntax.nominal head=\"What\"\n@early syntax.clause form=declarative verb=\"inspected\" subject=$speaker complement=$z.early\n@speaker syntax.nominal head=\"I\""
+  },
+  {
+    "id": "numeric-order-decade-boundary",
+    "turns": [
+      "Today I carefully walked slowly ahead and inspected the crate. What is its width? The stall opened."
+    ],
+    "referring": {
+      "turn": 0,
+      "start": 71,
+      "end": 74,
+      "text": "its"
+    },
+    "candidates": [
+      {
+        "mention": {
+          "turn": 0,
+          "start": 56,
+          "end": 61,
+          "text": "crate"
+        },
+        "role": "object",
+        "entity": "the crate"
+      }
+    ],
+    "syntax": "@a.late syntax.nominal head=\"stall\" dependent=\"The\"\n@z.early syntax.nominal head=\"crate\" dependent=\"the\"\n@late syntax.clause form=declarative verb=\"opened\" subject=$a.late\n@m.property syntax.nominal head=\"width\" dependent=\"its\"\n@m.question syntax.nominal head=\"What\"\n@q syntax.clause form=interrogative verb=\"is\" subject=$m.question complement=$m.property\n@early syntax.clause form=declarative verb=\"inspected\" subject=$speaker complement=$z.early\n@speaker syntax.nominal head=\"I\""
+  }
+]

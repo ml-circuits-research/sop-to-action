@@ -97,3 +97,112 @@ fixtures('non-property-use-has-no-plan', [
   '@property syntax.nominal head="coat" dependent="Its"',
   mention(4, 'property', 'possessor', 'Its'), candidate, propRef,
 ], [], 'syntax_to_plan');
+
+const crate = '@z.antecedent syntax.nominal head="crate" dependent="The"';
+const cabinet = '@a.cabinet syntax.nominal head="cabinet" dependent="the"';
+const priorClause = '@prior syntax.clause form=declarative verb="stood" subject=$z.antecedent';
+const currentClause = '@ask syntax.clause form=declarative verb="was" subject=$property modifier="loose"';
+const lid = '@property syntax.nominal head="lid" dependent="Its"';
+const its = mention(4, 'property', 'possessor', 'Its');
+const thatCandidate = (id, noun, span, governor, role, entity) =>
+  '@' + id + ' sem.reference_candidate mention=$mention span=$span origin=prior_mention antecedent=$'
+  + noun + ' antecedent_span=$' + span + ' governor=$' + governor + ' anchor_role=' + role + ' entity=' + JSON.stringify(entity);
+const crateCandidate = thatCandidate('local', 'z.antecedent', 'first.head', 'prior', 'subject', 'The crate');
+
+function headSpan(id, noun, ordinal, text, head, from = 0) {
+  const start = text.indexOf(head, from);
+  return '@' + id + ' turn.lexical_span turn=$turn source=$' + noun + ' field=head occurrence=1 first=' + ordinal
+    + ' last=' + ordinal + ' start=' + start + ' end=' + (start + head.length) + ' text=' + JSON.stringify(head);
+}
+
+function sameTurn(text, ordinal, nouns, clauses, extra = [], token = 'Its') {
+  return [...surface(text, 'property', 'dependent', token, ordinal), context, ...nouns, ...clauses, ...extra];
+}
+
+const simple = 'The crate stood outside. Its lid was loose.';
+fixtures('earlier-head-is-a-candidate-without-commitment',
+  sameTurn(simple, 4, [crate, lid], [priorClause, currentClause], [headSpan('first.head', 'z.antecedent', 1, simple, 'crate')]),
+  [its, crateCandidate, observation('candidate_only', ' candidate=$local')]);
+
+const multiple = 'The crate stood near the cabinet. Its lid was loose.';
+fixtures('all-earlier-governed-participants-remain-candidates',
+  sameTurn(multiple, 6, [crate, cabinet, lid], [priorClause, currentClause], [
+    headSpan('first.head', 'z.antecedent', 1, multiple, 'crate'),
+    headSpan('cabinet.head', 'a.cabinet', 5, multiple, 'cabinet'),
+    '@near syntax.relation from=$prior to=$a.cabinet marker="near"',
+  ]),
+  [its, crateCandidate, thatCandidate('nearby', 'a.cabinet', 'cabinet.head', 'near', 'prepositional_object', 'the cabinet'),
+    observation('ambiguous')]);
+
+const later = 'Its lid was loose. The crate stood outside.';
+fixtures('a-later-mention-does-not-become-a-preceding-candidate',
+  sameTurn(later, 0, [crate, lid], [priorClause, currentClause], [headSpan('first.head', 'z.antecedent', 5, later, 'crate')]),
+  [its, observation('no_candidate')]);
+
+const repeated = 'Near the crate, the crate stood outside. Its lid was loose.';
+fixtures('duplicate-labels-keep-distinct-aligned-mentions',
+  sameTurn(repeated, 7, [crate.replace('The', 'the'), cabinet.replace('head="cabinet"', 'head="crate"'), lid], [priorClause, currentClause], [
+    headSpan('first.head', 'z.antecedent', 4, repeated, 'crate', 14),
+    headSpan('second.head', 'a.cabinet', 2, repeated, 'crate'),
+    '@near syntax.relation from=$prior to=$a.cabinet marker="near"',
+  ]),
+  [its, crateCandidate.replace('The crate', 'the crate'),
+    thatCandidate('nearby', 'a.cabinet', 'second.head', 'near', 'prepositional_object', 'the crate'),
+    observation('ambiguous')]);
+
+const copula = 'The crate was a container. Its lid was loose.';
+fixtures('a-copular-predicate-is-not-a-participant',
+  sameTurn(copula, 5,
+    [crate, lid, '@predicate syntax.nominal head="container" dependent="a"'],
+    ['@prior syntax.clause form=declarative verb="was" subject=$z.antecedent complement=$predicate', currentClause], [
+      headSpan('first.head', 'z.antecedent', 1, copula, 'crate'),
+      headSpan('predicate.head', 'predicate', 4, copula, 'container'),
+    ]),
+  [its, crateCandidate, observation('candidate_only', ' candidate=$local')]);
+
+for (const [id, text, verb, relation] of [
+  ['quoted', '“The crate stood outside.” Its lid was loose.', 'stood', ''],
+  ['reported', 'The crate said so. Its lid was loose.', 'said', ''],
+  ['embedded', 'If the crate stood outside, its lid was loose.', 'stood', '@condition syntax.relation from=$ask to=$prior marker="If"'],
+]) {
+  const token = id === 'embedded' ? 'its' : 'Its';
+  const ordinal = id === 'embedded' ? 5 : 4;
+  fixtures(id + '-context-does-not-propose-an-antecedent',
+    sameTurn(text, ordinal, [crate, lid.replace('Its', token)], [priorClause.replace('stood', verb), currentClause],
+      [headSpan('first.head', 'z.antecedent', id === 'embedded' ? 2 : 1, text, 'crate'), relation].filter(Boolean), token),
+    [mention(4, 'property', 'possessor', token), observation('no_candidate')]);
+}
+
+const conflict = 'The crate lost its lid.';
+fixtures('prior-mention-competes-with-previous-turn-topic',
+  sameTurn(conflict, 3, [crate, lid.replace('Its', 'its')], [
+    '@prior syntax.clause form=declarative verb="lost" subject=$z.antecedent complement=$property',
+  ], [headSpan('first.head', 'z.antecedent', 1, conflict, 'crate'), focus], 'its'),
+  [possessive, candidate, crateCandidate, observation('ambiguous')]);
+semanticReferenceCases.at(-1).absent = {
+  candidate: ['antecedent', 'antecedent_span', 'governor', 'anchor_role'],
+  local: ['focus'],
+  state: ['reference'],
+};
+
+const quantifier = 'Everyone moved. Its lid was loose.';
+fixtures('closed-class-quantifier-is-not-a-lexical-participant',
+  sameTurn(quantifier, 2, ['@z.antecedent syntax.nominal head="Everyone"', lid],
+    [priorClause.replace('stood', 'moved'), currentClause],
+    [headSpan('first.head', 'z.antecedent', 0, quantifier, 'Everyone')]),
+  [its, observation('no_candidate')]);
+
+const bareName = 'Magnolia moved. Its lid was loose.';
+fixtures('bare-lexical-participant-is-not-a-verified-identity',
+  sameTurn(bareName, 2, ['@z.antecedent syntax.nominal head="Magnolia"', lid],
+    [priorClause.replace('stood', 'moved'), currentClause],
+    [headSpan('first.head', 'z.antecedent', 0, bareName, 'Magnolia')]),
+  [its, thatCandidate('local', 'z.antecedent', 'first.head', 'prior', 'subject', 'Magnolia'),
+    observation('candidate_only', ' candidate=$local')]);
+
+const objectRolled = 'The object rolled. Its label was loose.';
+fixtures('a-common-noun-is-eligible-in-an-actual-participant-role',
+  sameTurn(objectRolled, 3, [crate.replace('crate', 'object'), lid.replace('lid', 'label')],
+    [priorClause.replace('stood', 'rolled'), currentClause],
+    [headSpan('first.head', 'z.antecedent', 1, objectRolled, 'object')]),
+  [its, crateCandidate.replace('The crate', 'The object'), observation('candidate_only', ' candidate=$local')]);

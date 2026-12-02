@@ -1,0 +1,248 @@
+[
+  {
+    "id": "earlier-subject",
+    "turns": [
+      "Estonia changed. What is its capital?"
+    ],
+    "referring": {
+      "turn": 0,
+      "start": 25,
+      "end": 28,
+      "text": "its"
+    },
+    "candidates": [
+      {
+        "mention": {
+          "turn": 0,
+          "start": 0,
+          "end": 7,
+          "text": "Estonia"
+        },
+        "role": "subject"
+      }
+    ]
+  },
+  {
+    "id": "earlier-object",
+    "turns": [
+      "I visited Uruguay. What is its currency?"
+    ],
+    "referring": {
+      "turn": 0,
+      "start": 27,
+      "end": 30,
+      "text": "its"
+    },
+    "candidates": [
+      {
+        "mention": {
+          "turn": 0,
+          "start": 10,
+          "end": 17,
+          "text": "Uruguay"
+        },
+        "role": "object"
+      }
+    ]
+  },
+  {
+    "id": "earlier-of-object",
+    "turns": [
+      "I traveled to Iceland. What is the capital of it?"
+    ],
+    "referring": {
+      "turn": 0,
+      "start": 46,
+      "end": 48,
+      "text": "it"
+    },
+    "candidates": [
+      {
+        "mention": {
+          "turn": 0,
+          "start": 14,
+          "end": 21,
+          "text": "Iceland"
+        },
+        "role": "prepositional_object"
+      }
+    ]
+  },
+  {
+    "id": "late-only",
+    "turns": [
+      "What is its capital? Bolivia changed."
+    ],
+    "referring": {
+      "turn": 0,
+      "start": 8,
+      "end": 11,
+      "text": "its"
+    },
+    "candidates": []
+  },
+  {
+    "id": "two-earlier-governors",
+    "turns": [
+      "Estonia borders Latvia. What is its capital?"
+    ],
+    "referring": {
+      "turn": 0,
+      "start": 32,
+      "end": 35,
+      "text": "its"
+    },
+    "candidates": [
+      {
+        "mention": {
+          "turn": 0,
+          "start": 0,
+          "end": 7,
+          "text": "Estonia"
+        },
+        "role": "subject"
+      },
+      {
+        "mention": {
+          "turn": 0,
+          "start": 16,
+          "end": 22,
+          "text": "Latvia"
+        },
+        "role": "object"
+      }
+    ]
+  },
+  {
+    "id": "repeated-surface",
+    "turns": [
+      "Slovenia grew. Slovenia changed. What is its currency?"
+    ],
+    "referring": {
+      "turn": 0,
+      "start": 41,
+      "end": 44,
+      "text": "its"
+    },
+    "candidates": [
+      {
+        "mention": {
+          "turn": 0,
+          "start": 0,
+          "end": 8,
+          "text": "Slovenia"
+        },
+        "role": "subject"
+      },
+      {
+        "mention": {
+          "turn": 0,
+          "start": 15,
+          "end": 23,
+          "text": "Slovenia"
+        },
+        "role": "subject"
+      }
+    ]
+  },
+  {
+    "id": "quoted-antecedent",
+    "turns": [
+      "“Uruguay changed.” What is its currency?"
+    ],
+    "referring": {
+      "turn": 0,
+      "start": 27,
+      "end": 30,
+      "text": "its"
+    },
+    "candidates": []
+  },
+  {
+    "id": "quoted-referring-token",
+    "turns": [
+      "Uruguay changed. The word “its” appears here."
+    ],
+    "referring": {
+      "turn": 0,
+      "start": 27,
+      "end": 30,
+      "text": "its"
+    },
+    "candidates": []
+  },
+  {
+    "id": "reported-antecedent",
+    "turns": [
+      "Mira said that Iceland changed. What is its capital?"
+    ],
+    "referring": {
+      "turn": 0,
+      "start": 40,
+      "end": 43,
+      "text": "its"
+    },
+    "candidates": []
+  },
+  {
+    "id": "weather-dummy",
+    "turns": [
+      "Iceland changed. It is raining."
+    ],
+    "referring": {
+      "turn": 0,
+      "start": 17,
+      "end": 19,
+      "text": "It"
+    },
+    "candidates": []
+  },
+  {
+    "id": "late-and-early-shuffled-ids",
+    "turns": [
+      "Today during a clear spring morning, I visited Austria. What is its capital? Slovenia changed."
+    ],
+    "referring": {
+      "turn": 0,
+      "start": 64,
+      "end": 67,
+      "text": "its"
+    },
+    "candidates": [
+      {
+        "mention": {
+          "turn": 0,
+          "start": 47,
+          "end": 54,
+          "text": "Austria"
+        },
+        "role": "object"
+      }
+    ],
+    "syntax": "@a.late syntax.nominal head=\"Slovenia\"\n@x.question syntax.clause form=interrogative verb=\"is\" subject=$w.what complement=$m.property\n@z.early syntax.nominal head=\"Austria\"\n@c.late syntax.clause form=declarative verb=\"changed\" subject=$a.late\n@m.property syntax.nominal head=\"capital\" dependent=\"its\"\n@y.early syntax.clause form=declarative verb=\"visited\" subject=$o.speaker complement=$z.early\n@w.what syntax.nominal head=\"What\"\n@o.speaker syntax.nominal head=\"I\""
+  },
+  {
+    "id": "shuffled-of-reference",
+    "turns": [
+      "I visited Estonia. What is the capital of it? Bolivia changed."
+    ],
+    "referring": {
+      "turn": 0,
+      "start": 42,
+      "end": 44,
+      "text": "it"
+    },
+    "candidates": [
+      {
+        "mention": {
+          "turn": 0,
+          "start": 10,
+          "end": 17,
+          "text": "Estonia"
+        },
+        "role": "object"
+      }
+    ],
+    "syntax": "@a.bolivia syntax.nominal head=\"Bolivia\"\n@g.owner syntax.relation marker=\"of\" from=$m.property to=$n.owner\n@w.what syntax.nominal head=\"What\"\n@z.estonia syntax.nominal head=\"Estonia\"\n@n.owner syntax.nominal head=\"it\"\n@a.late syntax.clause form=declarative verb=\"changed\" subject=$a.bolivia\n@m.property syntax.nominal head=\"capital\" dependent=\"the\"\n@t.visited syntax.clause form=declarative verb=\"visited\" subject=$i.speaker complement=$z.estonia\n@i.speaker syntax.nominal head=\"I\"\n@e.q syntax.clause form=interrogative verb=\"is\" subject=$w.what complement=$m.property"
+  }
+]

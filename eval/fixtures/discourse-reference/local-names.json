@@ -1,0 +1,184 @@
+[
+  {
+    "id": "named-vessel-subject",
+    "turns": [
+      "Endeavour returned. What is its range?"
+    ],
+    "referring": {
+      "turn": 0,
+      "start": 28,
+      "end": 31,
+      "text": "its"
+    },
+    "candidates": [
+      {
+        "mention": {
+          "turn": 0,
+          "start": 0,
+          "end": 9,
+          "text": "Endeavour"
+        },
+        "role": "subject"
+      }
+    ]
+  },
+  {
+    "id": "named-object",
+    "turns": [
+      "I repaired Voyager. What is its age?"
+    ],
+    "referring": {
+      "turn": 0,
+      "start": 28,
+      "end": 31,
+      "text": "its"
+    },
+    "candidates": [
+      {
+        "mention": {
+          "turn": 0,
+          "start": 11,
+          "end": 18,
+          "text": "Voyager"
+        },
+        "role": "object"
+      }
+    ]
+  },
+  {
+    "id": "two-named-vessels",
+    "turns": [
+      "Meridian passed Zephyr. What is its length?"
+    ],
+    "referring": {
+      "turn": 0,
+      "start": 32,
+      "end": 35,
+      "text": "its"
+    },
+    "candidates": [
+      {
+        "mention": {
+          "turn": 0,
+          "start": 0,
+          "end": 8,
+          "text": "Meridian"
+        },
+        "role": "subject"
+      },
+      {
+        "mention": {
+          "turn": 0,
+          "start": 16,
+          "end": 22,
+          "text": "Zephyr"
+        },
+        "role": "object"
+      }
+    ]
+  },
+  {
+    "id": "late-lexical-subject",
+    "turns": [
+      "What is its capacity? Mariner departed."
+    ],
+    "referring": {
+      "turn": 0,
+      "start": 8,
+      "end": 11,
+      "text": "its"
+    },
+    "candidates": []
+  },
+  {
+    "id": "repeated-lexical-subject",
+    "turns": [
+      "Polaris sailed. Polaris returned. What is its range?"
+    ],
+    "referring": {
+      "turn": 0,
+      "start": 42,
+      "end": 45,
+      "text": "its"
+    },
+    "candidates": [
+      {
+        "mention": {
+          "turn": 0,
+          "start": 0,
+          "end": 7,
+          "text": "Polaris"
+        },
+        "role": "subject"
+      },
+      {
+        "mention": {
+          "turn": 0,
+          "start": 16,
+          "end": 23,
+          "text": "Polaris"
+        },
+        "role": "subject"
+      }
+    ]
+  },
+  {
+    "id": "quoted-lexical-subject",
+    "turns": [
+      "“Orion landed.” What is its mass?"
+    ],
+    "referring": {
+      "turn": 0,
+      "start": 24,
+      "end": 27,
+      "text": "its"
+    },
+    "candidates": []
+  },
+  {
+    "id": "lexical-dummy-weather",
+    "turns": [
+      "Orion landed. It is raining."
+    ],
+    "referring": {
+      "turn": 0,
+      "start": 14,
+      "end": 16,
+      "text": "It"
+    },
+    "candidates": []
+  },
+  {
+    "id": "case-preserved-shuffled",
+    "turns": [
+      "I followed Aurora beside Calypso. What is the capacity of it? Odyssey remained."
+    ],
+    "referring": {
+      "turn": 0,
+      "start": 58,
+      "end": 60,
+      "text": "it"
+    },
+    "candidates": [
+      {
+        "mention": {
+          "turn": 0,
+          "start": 11,
+          "end": 17,
+          "text": "Aurora"
+        },
+        "role": "object"
+      },
+      {
+        "mention": {
+          "turn": 0,
+          "start": 25,
+          "end": 32,
+          "text": "Calypso"
+        },
+        "role": "prepositional_object"
+      }
+    ],
+    "syntax": "@a.late syntax.nominal head=\"Odyssey\"\n@z.aurora syntax.nominal head=\"Aurora\"\n@v.calypso syntax.nominal head=\"Calypso\"\n@late syntax.clause form=declarative verb=\"remained\" subject=$a.late\n@under syntax.relation marker=\"beside\" from=$early to=$v.calypso\n@owner syntax.relation marker=\"of\" from=$property to=$it\n@property syntax.nominal head=\"capacity\" dependent=\"the\"\n@it syntax.nominal head=\"it\"\n@early syntax.clause form=declarative verb=\"followed\" subject=$speaker complement=$z.aurora\n@q syntax.clause form=interrogative verb=\"is\" subject=$what complement=$property\n@what syntax.nominal head=\"What\"\n@speaker syntax.nominal head=\"I\""
+  }
+]

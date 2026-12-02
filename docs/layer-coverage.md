@@ -4,7 +4,7 @@ Generated from the production wire program and the deterministic intermediate fi
 
 | Layer | Interface | Passing fixtures | Families | Graph rules | Native bindings | Observed declarations | Unmeasured declarations |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `syntax_to_semantics` | `graph_rewrite` | 13/13 | 1 | 13 | 0 | 12 | 1 |
+| `syntax_to_semantics` | `graph_rewrite` | 25/25 | 1 | 18 | 0 | 18 | 0 |
 | `syntax_to_plan` | `graph_rewrite` | 529/529 | 52 | 150 | 2 | 150 | 2 |
 | `plan_refinement` | `graph_rewrite` | 178/178 | 31 | 31 | 1 | 32 | 0 |
 | `plan_to_tool` | `graph_rewrite` | 52/52 | 15 | 13 | 0 | 13 | 0 |
@@ -33,31 +33,36 @@ Projects typed mention and reference evidence before planning. Structural exampl
 | Signature | Declared semantic wire types |
 | --- | --- |
 | Input `syntax` | `graph.value_class`, `sem.reference_form`, `session.focus`, `syntax.clause`, `syntax.coordination`, `syntax.nominal`, `syntax.relation`, `turn.context`, `turn.input`, `turn.lexical_span`, `turn.passage` |
-| Internal | `sem.candidate_set`, `sem.reference_site` |
+| Internal | `sem.antecedent_anchor`, `sem.antecedent_scope_block`, `sem.candidate_set`, `sem.reference_site` |
 | Output `semantics` | `sem.mention`, `sem.reference`, `sem.reference_candidate`, `sem.resolution_state` |
 | Consumable | — |
 
-Default worlds `preferences/defaults/syntax-to-semantics.sop`, `preferences/defaults/semantic-reference.sop`. Default wire types `sem.reference_form`.
+Default worlds `preferences/defaults/syntax-to-semantics.sop`, `preferences/defaults/semantic-reference.sop`. Default wire types `graph.value_class`, `sem.reference_form`.
 
 | Graph rule | Source within knowledge | Stratum | Reads | Negative guards | Writes | Operators | Cases | Firings | Direct | Default |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `sem.bare_mention` | `stages/syntax-to-semantics/reference.sop` | 0 | `sem.reference_form`, `syntax.nominal`, `turn.input`, `turn.lexical_span` | `turn.lexical_span` | `sem.mention` | `count`, `different`, `emit`, `equal`, `join`, `ref`, `string`, `unless` | 2 | 2 | 0 | 2 |
-| `sem.leading_mention` | `stages/syntax-to-semantics/reference.sop` | 0 | `sem.reference_form`, `syntax.nominal`, `turn.input`, `turn.lexical_span` | `turn.lexical_span` | `sem.mention` | `different`, `emit`, `equal`, `first`, `join`, `ref`, `string`, `unless` | 9 | 9 | 0 | 9 |
-| `sem.possessive_subject` | `stages/syntax-to-semantics/reference.sop` | 1 | `sem.mention`, `syntax.clause` | — | `sem.reference_site` | `emit`, `equal`, `inside`, `join`, `ref` | 8 | 8 | 8 | 0 |
-| `sem.possessive_complement` | `stages/syntax-to-semantics/reference.sop` | 1 | `sem.mention`, `syntax.clause` | — | `sem.reference_site` | `emit`, `equal`, `inside`, `join`, `ref` | 0 | 0 | 0 | 0 |
+| `sem.leading_mention` | `stages/syntax-to-semantics/reference.sop` | 0 | `sem.reference_form`, `syntax.nominal`, `turn.input`, `turn.lexical_span` | `turn.lexical_span` | `sem.mention` | `different`, `emit`, `equal`, `first`, `join`, `ref`, `string`, `unless` | 21 | 21 | 0 | 21 |
+| `sem.possessive_subject` | `stages/syntax-to-semantics/reference.sop` | 1 | `sem.mention`, `syntax.clause` | — | `sem.reference_site` | `emit`, `equal`, `inside`, `join`, `ref` | 19 | 19 | 19 | 0 |
+| `sem.possessive_complement` | `stages/syntax-to-semantics/reference.sop` | 1 | `sem.mention`, `syntax.clause` | — | `sem.reference_site` | `emit`, `equal`, `inside`, `join`, `ref` | 1 | 1 | 1 | 0 |
 | `sem.prepositional_object` | `stages/syntax-to-semantics/reference.sop` | 1 | `sem.mention`, `syntax.relation` | — | `sem.reference_site` | `count`, `different`, `emit`, `equal`, `fold`, `inside`, `join`, `ref` | 1 | 1 | 1 | 0 |
-| `sem.previous_description` | `stages/syntax-to-semantics/reference.sop` | 2 | `sem.mention`, `sem.reference_form`, `session.focus`, `turn.context`, `turn.lexical_span` | `session.focus`, `syntax.coordination`, `turn.input`, `turn.passage` | `sem.reference_candidate` | `different`, `emit`, `equal`, `join`, `matches`, `next`, `ref`, `string`, `unless` | 5 | 8 | 0 | 8 |
-| `sem.unique_reference` | `stages/syntax-to-semantics/reference.sop` | 3 | `sem.reference_candidate`, `sem.reference_site`, `syntax.clause` | `sem.reference_candidate`, `sem.reference_site`, `syntax.clause` | `sem.reference` | `different`, `emit`, `equal`, `join`, `ref`, `string`, `unless` | 2 | 2 | 2 | 0 |
-| `sem.collect_candidates` | `stages/syntax-to-semantics/resolution-state.sop` | 7 | `sem.mention`, `sem.reference_candidate` | — | `sem.candidate_set` | `collect`, `emit`, `equal`, `ref`, `refs` | 11 | 11 | 11 | 0 |
+| `sem.antecedent_subject` | `stages/syntax-to-semantics/reference.sop` | 1 | `sem.mention`, `sem.reference_form`, `syntax.clause`, `syntax.nominal` | — | `sem.antecedent_anchor` | `emit`, `equal`, `join`, `ref` | 13 | 24 | 0 | 24 |
+| `sem.antecedent_object` | `stages/syntax-to-semantics/reference.sop` | 1 | `graph.value_class`, `sem.mention`, `sem.reference_form`, `syntax.clause`, `syntax.nominal` | `syntax.clause` | `sem.antecedent_anchor` | `all`, `count`, `emit`, `equal`, `fold`, `inside`, `join`, `ref`, `unless` | 1 | 1 | 0 | 1 |
+| `sem.antecedent_embedded_scope` | `stages/syntax-to-semantics/reference.sop` | 1 | `sem.mention`, `sem.reference_form`, `syntax.clause`, `syntax.relation` | — | `sem.antecedent_scope_block` | `emit`, `equal`, `join`, `ref` | 1 | 1 | 0 | 1 |
+| `sem.previous_description` | `stages/syntax-to-semantics/reference.sop` | 2 | `sem.mention`, `sem.reference_form`, `session.focus`, `turn.context`, `turn.lexical_span` | `session.focus`, `syntax.coordination`, `turn.input`, `turn.passage` | `sem.reference_candidate` | `different`, `emit`, `equal`, `join`, `matches`, `next`, `ref`, `string`, `unless` | 6 | 9 | 0 | 9 |
+| `sem.antecedent_preposition` | `stages/syntax-to-semantics/reference.sop` | 2 | `graph.value_class`, `sem.antecedent_anchor`, `syntax.clause`, `syntax.nominal`, `syntax.relation` | `syntax.relation` | `sem.antecedent_anchor` | `all`, `count`, `different`, `emit`, `equal`, `fold`, `inside`, `join`, `ref`, `unless` | 2 | 2 | 0 | 2 |
+| `sem.prior_mention` | `stages/syntax-to-semantics/reference.sop` | 3 | `graph.value_class`, `sem.antecedent_anchor`, `sem.mention`, `sem.reference_form`, `sem.reference_site`, `syntax.nominal`, `turn.input`, `turn.lexical_span` | `sem.antecedent_scope_block`, `sem.mention`, `syntax.clause`, `syntax.nominal`, `syntax.relation`, `turn.input`, `turn.lexical_span`, `turn.passage` | `sem.reference_candidate` | `all`, `count`, `different`, `emit`, `equal`, `fold`, `inside`, `join`, `less`, `matches`, `range`, `ref`, `unless`, `words` | 7 | 9 | 0 | 9 |
+| `sem.unique_reference` | `stages/syntax-to-semantics/reference.sop` | 4 | `sem.reference_candidate`, `sem.reference_site`, `syntax.clause` | `sem.reference_candidate`, `sem.reference_site`, `syntax.clause` | `sem.reference` | `different`, `emit`, `equal`, `join`, `ref`, `string`, `unless` | 2 | 2 | 2 | 0 |
+| `sem.collect_candidates` | `stages/syntax-to-semantics/resolution-state.sop` | 7 | `sem.mention`, `sem.reference_candidate` | — | `sem.candidate_set` | `collect`, `emit`, `equal`, `ref`, `refs` | 23 | 23 | 23 | 0 |
 | `sem.state_bound` | `stages/syntax-to-semantics/resolution-state.sop` | 8 | `sem.reference` | — | `sem.resolution_state` | `emit`, `equal`, `ref` | 2 | 2 | 2 | 0 |
-| `sem.state_competing` | `stages/syntax-to-semantics/resolution-state.sop` | 8 | `sem.candidate_set` | `sem.reference` | `sem.resolution_state` | `all`, `count`, `emit`, `equal`, `range`, `ref`, `refs`, `unless` | 2 | 2 | 2 | 0 |
-| `sem.state_candidate_only` | `stages/syntax-to-semantics/resolution-state.sop` | 8 | `sem.reference_candidate` | `sem.reference`, `sem.reference_candidate` | `sem.resolution_state` | `different`, `emit`, `equal`, `ref`, `unless` | 1 | 1 | 1 | 0 |
-| `sem.state_no_candidate` | `stages/syntax-to-semantics/resolution-state.sop` | 8 | `sem.mention`, `sem.reference_form` | `sem.reference_candidate` | `sem.resolution_state` | `emit`, `equal`, `join`, `ref`, `unless` | 4 | 4 | 0 | 4 |
+| `sem.state_competing` | `stages/syntax-to-semantics/resolution-state.sop` | 8 | `sem.candidate_set` | `sem.reference` | `sem.resolution_state` | `all`, `count`, `emit`, `equal`, `range`, `ref`, `refs`, `unless` | 5 | 5 | 5 | 0 |
+| `sem.state_candidate_only` | `stages/syntax-to-semantics/resolution-state.sop` | 8 | `sem.reference_candidate` | `sem.reference`, `sem.reference_candidate` | `sem.resolution_state` | `different`, `emit`, `equal`, `ref`, `unless` | 5 | 5 | 5 | 0 |
+| `sem.state_no_candidate` | `stages/syntax-to-semantics/resolution-state.sop` | 8 | `sem.mention`, `sem.reference_form` | `sem.reference_candidate` | `sem.resolution_state` | `emit`, `equal`, `join`, `ref`, `unless` | 9 | 9 | 0 | 9 |
 | `sem.state_unassessed` | `stages/syntax-to-semantics/resolution-state.sop` | 8 | `sem.mention`, `sem.reference_form` | `sem.reference_candidate` | `sem.resolution_state` | `emit`, `equal`, `join`, `ref`, `unless` | 2 | 2 | 0 | 2 |
 
 | Fixture family | Passing cases | Empty output | Absent fields | Negative status | Interrupted | Observed declarations |
 | --- | --- | --- | --- | --- | --- | --- |
-| `semantic-reference` | 13/13 | 2 | 0 | 2 | 0 | `sem.bare_mention`, `sem.leading_mention`, `sem.possessive_subject`, `sem.prepositional_object`, `sem.previous_description`, `sem.unique_reference`, `sem.collect_candidates`, `sem.state_bound`, `sem.state_competing`, `sem.state_candidate_only`, `sem.state_no_candidate`, `sem.state_unassessed` |
+| `semantic-reference` | 25/25 | 2 | 1 | 5 | 0 | `sem.bare_mention`, `sem.leading_mention`, `sem.possessive_subject`, `sem.possessive_complement`, `sem.prepositional_object`, `sem.antecedent_subject`, `sem.antecedent_object`, `sem.antecedent_embedded_scope`, `sem.previous_description`, `sem.antecedent_preposition`, `sem.prior_mention`, `sem.unique_reference`, `sem.collect_candidates`, `sem.state_bound`, `sem.state_competing`, `sem.state_candidate_only`, `sem.state_no_candidate`, `sem.state_unassessed` |
 
 ## `syntax_to_plan`
 

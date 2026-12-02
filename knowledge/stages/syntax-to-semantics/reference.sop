@@ -47,8 +47,8 @@
 
 # Candidates without a grammatical use remain visible. Site uniqueness also
 # prevents a binding for a mention with competing attachment.
-@sem.unique_reference graph.rule stage=3
-  when="sem.reference_candidate id=?candidate mention=?mention focus=?focus entity=?entity"
+@sem.unique_reference graph.rule stage=4
+  when="sem.reference_candidate id=?candidate mention=?mention origin=previous_description focus=?focus entity=?entity"
   when="sem.reference_site id=?site mention=?mention governor=?governor binding=?binding"
   when="syntax.clause id=?clause"
   unless="syntax.clause different.id=?clause"
@@ -56,3 +56,63 @@
   unless="sem.reference_site mention=?mention different.id=?site"
   unless="sem.reference_candidate different.mention=?mention"
   emit="sem.reference ref.candidate=?candidate ref.mention=?mention ref.governor=?governor binding=?binding ref.focus=?focus string.entity=?entity"
+
+# Only lexically aligned, governed nominals qualify as possible antecedents.
+@sem.antecedent_subject graph.rule stage=1
+  when="sem.mention form=?form"
+  when="sem.reference_form id=?form resolution=description_focus"
+  when="syntax.clause id=?governor form=declarative subject=?nominal"
+  when="syntax.nominal id=?nominal"
+  emit="sem.antecedent_anchor ref.nominal=?nominal ref.governor=?governor role=subject"
+
+@sem.antecedent_object graph.rule stage=1
+  when="sem.mention form=?form"
+  when="sem.reference_form id=?form resolution=description_focus"
+  when="syntax.clause id=?governor form=declarative complement=?nominal"
+  when="syntax.nominal id=?nominal"
+  when="graph.value_class id=sem.copulas all.member=?copulas"
+  unless="syntax.clause id=?governor inside.fold.verb=?copulas"
+  unless="syntax.clause id=?governor count.verb=0"
+  emit="sem.antecedent_anchor ref.nominal=?nominal ref.governor=?governor role=object"
+
+@sem.antecedent_preposition graph.rule stage=2
+  when="sem.antecedent_anchor nominal=?participant governor=?scope"
+  when="syntax.clause id=?scope form=declarative"
+  when="graph.value_class id=sem.participant_prepositions all.member=?prepositions"
+  when="syntax.relation id=?governor to=?nominal different.to=?participant count.marker=1 inside.fold.marker=?prepositions count.attachment=0 count.negation=0"
+  when="syntax.nominal id=?nominal"
+  unless="syntax.relation id=?governor different.from=?participant different.from=?scope"
+  emit="sem.antecedent_anchor ref.nominal=?nominal ref.governor=?governor role=prepositional_object"
+
+@sem.antecedent_embedded_scope graph.rule stage=1
+  when="sem.mention form=?form"
+  when="sem.reference_form id=?form resolution=description_focus"
+  when="syntax.relation id=?source to=?clause"
+  when="syntax.clause id=?clause"
+  emit="sem.antecedent_scope_block ref.source=?source"
+
+# Earlier token order licenses a proposal only. It never selects the winner.
+@sem.prior_mention graph.rule stage=3
+  when="sem.mention id=?mention nominal=?current span=?span form=?form"
+  when="sem.reference_form id=?form resolution=description_focus"
+  when="sem.reference_site mention=?mention"
+  when="turn.lexical_span id=?span turn=?turn first=?first"
+  when="turn.input id=?turn"
+  when="sem.antecedent_anchor nominal=?antecedent different.nominal=?current governor=?governor role=?role"
+  when="syntax.nominal id=?antecedent head=?head matches.head=\"^[\\\\p{L}][\\\\p{L}\\\\p{M}-]*$\" range.count.dependent=\"0 1\" all.dependent=?prefix"
+  when="turn.lexical_span id=?prior turn=?turn source=?antecedent field=head occurrence=1 text=?head less.last=?first"
+  when="graph.value_class id=sem.closed_class_heads all.member=?closed"
+  when="graph.value_class id=sem.nonassertive_scope all.member=?nonassertive"
+  when="graph.value_class id=sem.report_verbs all.member=?reports"
+  unless="sem.mention nominal=?antecedent"
+  unless="syntax.nominal id=?antecedent inside.fold.head=?closed"
+  unless="syntax.nominal id=?antecedent count.dependent=1 matches.dependent=\"^(?!(?:a|an|the)$).+$\""
+  unless="turn.lexical_span turn=?turn source=?antecedent field=head occurrence=1 different.id=?prior"
+  unless="turn.input different.id=?turn"
+  unless="turn.input matches.text=\"[\\\"“”«»„\\\\x60]|(?<![\\\\p{L}\\\\p{N}])['‘’]|['‘’](?![\\\\p{L}\\\\p{N}])\""
+  unless="turn.passage"
+  unless="sem.antecedent_scope_block"
+  unless="syntax.relation inside.fold.marker=?nonassertive"
+  unless="syntax.clause inside.fold.discourse=?nonassertive"
+  unless="syntax.clause inside.fold.verb=?reports"
+  emit="sem.reference_candidate ref.mention=?mention ref.span=?span origin=prior_mention ref.antecedent=?antecedent ref.antecedent_span=?prior ref.governor=?governor anchor_role=?role words.entity=?prefix words.entity=?head"
