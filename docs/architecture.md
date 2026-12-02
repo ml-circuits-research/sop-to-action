@@ -24,6 +24,12 @@ In the interactive CLI, `/debug` explains the **last completed user turn**. Each
 
 Run `npm run chat -- --once "Compare Saturn and Jupiter." --debug` with the portable database. In the measured run, `ground.pair_coordination` emitted one description goal. Refinement selected one method and emitted two steps and their ordered `plan.pair`. Lowering produced two invocations. Execution returned the Saturn record `simplewiki.802.description` and the Jupiter record `simplewiki.408.description`. The render input then pointed to a single `cnl.comparison` with both result references. Changing the question to ask for comparison by mass is outside this method's declared scope. [Compilation and joins](circuit-transformations.md)
 
+## Compare a named graph property
+
+Run `npm run chat -- --once "Compare Eiffel Tower and Mount Fuji by country." --debug` against the portable pack. The criterion selects a scoped method for P17. Refinement passes that predicate and the subject namespace to both steps. Each `tool.graph_lookup` resolves one subject and returns a `tool.result` with a canonical object IRI and a `kb.edge` source reference. The final comparison binds those results in order and emits DIFFERENT for France and Japan. With Courboin and Cheveuges it emits SAME for France. Two ambiguous subject labels, as in Paris and Rome, yield INCOMPLETE.
+
+Birthplace uses another method declaration with P19 and the same interpreter. Replies reflect the assertions in the installed snapshot. The current graph projection carries neither statement qualifiers nor dates, and its objects are entity identifiers. Numeric magnitudes and time-qualified comparisons require additional contracts. [Wire contracts](wire-reference.md) · [Stage and dialogue evaluation](evaluation.md)
+
 ## Who owns each part
 
 The [wire reference](wire-reference.md) lists the contract for each type in the trace, including rule guards, method declarations and template bindings.

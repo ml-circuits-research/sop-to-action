@@ -1,6 +1,7 @@
 @cnl.template core.type of=cnl.template closed=true
 @cnl.template.status core.slot of=cnl.template key=status kind=atom required=true
 @cnl.template.scope core.slot of=cnl.template key=scope kind=atom
+@cnl.template.outcome core.slot of=cnl.template key=outcome kind=atom enum=SAME enum=DIFFERENT enum=INCOMPLETE
 @cnl.template.pattern core.slot of=cnl.template key=pattern kind=string required=true
 @cnl.render core.type of=cnl.render closed=true
 @cnl.render.input core.slot of=cnl.render key=input kind=ref many=true required=true
@@ -21,6 +22,8 @@
 @cnl.comparison_status.pair core.slot of=cnl.comparison_status key=pair kind=ref type=plan.pair required=true
 @cnl.comparison_status.left_result core.slot of=cnl.comparison_status key=left_result kind=ref type=tool.result required=true
 @cnl.comparison_status.right_result core.slot of=cnl.comparison_status key=right_result kind=ref type=tool.result required=true
+@cnl.comparison_status.criterion core.slot of=cnl.comparison_status key=criterion kind=atom
+@cnl.comparison_status.outcome core.slot of=cnl.comparison_status key=outcome kind=atom enum=SAME enum=DIFFERENT enum=INCOMPLETE
 @cnl.comparison core.type of=cnl.comparison extends=cnl.comparison_status closed=true
 @cnl.comparison.left_label core.slot of=cnl.comparison key=left_label kind=string required=true
 @cnl.comparison.left_value core.slot of=cnl.comparison key=left_value kind=string required=true

@@ -5,10 +5,13 @@
 @turn.input.text core.slot of=turn.input key=text kind=string required=true
 @tool.lookup core.type of=tool.lookup closed=true
 @tool.lookup.input core.slot of=tool.lookup key=input kind=ref type=plan.step required=true
+@tool.graph_lookup core.type of=tool.graph_lookup closed=true
+@tool.graph_lookup.input core.slot of=tool.graph_lookup key=input kind=ref type=plan.step required=true
 @tool.result core.type of=tool.result closed=true
 @tool.result.step core.slot of=tool.result key=step kind=ref type=plan.step required=true
 @tool.result.status core.slot of=tool.result key=status kind=atom required=true
 @tool.result.value core.slot of=tool.result key=value kind=string
+@tool.result.term core.slot of=tool.result key=term kind=string
 @tool.result.label core.slot of=tool.result key=label kind=string required=true
 @tool.result.relation core.slot of=tool.result key=relation kind=atom required=true
-@tool.result.evidence core.slot of=tool.result key=evidence kind=ref type=kb.record many=true
+@tool.result.evidence core.slot of=tool.result key=evidence kind=ref type=kb.record type=kb.edge many=true

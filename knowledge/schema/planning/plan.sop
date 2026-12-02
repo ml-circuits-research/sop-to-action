@@ -6,15 +6,22 @@
 @ground.pair_lexeme.form core.slot of=ground.pair_lexeme key=form enum=coordination enum=marker required=true
 @ground.pair_lexeme.join core.slot of=ground.pair_lexeme key=join kind=string required=true
 @ground.pair_lexeme.relation core.slot of=ground.pair_lexeme key=relation kind=atom required=true
+@ground.criterion core.type of=ground.criterion closed=true
+@ground.criterion.marker core.slot of=ground.criterion key=marker kind=string required=true
+@ground.criterion.word core.slot of=ground.criterion key=word kind=string required=true
+@ground.criterion.relation core.slot of=ground.criterion key=relation kind=atom required=true
 @plan.goal core.type of=plan.goal closed=true
 @plan.goal.source core.slot of=plan.goal key=source kind=ref type=syntax.clause required=true
 @plan.goal.relation core.slot of=plan.goal key=relation kind=atom required=true
 @plan.goal.label core.slot of=plan.goal key=label kind=string required=true
 @plan.goal.right_label core.slot of=plan.goal key=right_label kind=string
+@plan.goal.criterion core.slot of=plan.goal key=criterion kind=atom
 @plan.method core.type of=plan.method closed=true
 @plan.method.operation core.slot of=plan.method key=operation kind=atom required=true
 @plan.method.limit core.slot of=plan.method key=limit kind=integer min=1 max=99 required=true
 @plan.method.relation core.slot of=plan.method key=relation kind=atom
+@plan.method.predicate core.slot of=plan.method key=predicate kind=string
+@plan.method.subject_namespace core.slot of=plan.method key=subject_namespace kind=string
 @plan.selection core.type of=plan.selection closed=true
 @plan.selection.goal core.slot of=plan.selection key=goal kind=ref type=plan.goal required=true
 @plan.selection.method core.slot of=plan.selection key=method kind=ref type=plan.method required=true
@@ -25,7 +32,10 @@
 @plan.step.label core.slot of=plan.step key=label kind=string required=true
 @plan.step.relation core.slot of=plan.step key=relation kind=atom required=true
 @plan.step.limit core.slot of=plan.step key=limit kind=integer min=1 max=99 required=true
+@plan.step.predicate core.slot of=plan.step key=predicate kind=string
+@plan.step.subject_namespace core.slot of=plan.step key=subject_namespace kind=string
 @plan.pair core.type of=plan.pair closed=true
 @plan.pair.goal core.slot of=plan.pair key=goal kind=ref type=plan.goal required=true
 @plan.pair.left core.slot of=plan.pair key=left kind=ref type=plan.step required=true
 @plan.pair.right core.slot of=plan.pair key=right kind=ref type=plan.step required=true
+@plan.pair.criterion core.slot of=plan.pair key=criterion kind=atom

@@ -5,3 +5,6 @@
 # Bare comparisons request descriptions for juxtaposition.
 @lex.compare.and ground.pair_lexeme verb="compare" form=coordination join="and" relation=description
 @lex.compare.with ground.pair_lexeme verb="compare" form=marker join="with" relation=description
+# An explicit marker and criterion word select a relation independently of the bare pair.
+@criterion.country ground.criterion marker="by" word="country" relation=country
+@criterion.birthplace ground.criterion marker="by" word="birthplace" relation=birthplace

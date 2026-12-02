@@ -6,6 +6,9 @@
 
 @template.comparison.found cnl.template scope=comparison status=found pattern="{left_label}: {left_value}\n{right_label}: {right_value}"
 @template.comparison.incomplete cnl.template scope=comparison status=incomplete pattern="{left_label}: {left_value}\n{right_label}: {right_value}"
+@template.criterion_comparison.same cnl.template scope=criterion_comparison status=found outcome=SAME pattern="The {criterion} is the same.\n{left_label}: {left_value}\n{right_label}: {right_value}"
+@template.criterion_comparison.different cnl.template scope=criterion_comparison status=found outcome=DIFFERENT pattern="The {criterion} is different.\n{left_label}: {left_value}\n{right_label}: {right_value}"
+@template.criterion_comparison.incomplete cnl.template scope=criterion_comparison status=incomplete outcome=INCOMPLETE pattern="I could not complete the {criterion} comparison.\n{left_label} ({left_status}): {left_value}\n{right_label} ({right_status}): {right_value}"
 @wording.operand.missing cnl.result_wording status=missing text="I have no indexed result."
 @wording.operand.ambiguous cnl.result_wording status=ambiguous text="Several indexed matches were found. Which one did you mean?"
 @wording.operand.unavailable cnl.result_wording status=unavailable text="The knowledge index is unavailable."

@@ -36,6 +36,35 @@ function lookup(store, inputs, node) {
   return { publish: evidence, add: [result] };
 }
 
+function graphLookup(store, inputs, node) {
+  const [step] = inputs;
+  const label = attrFirst(step, 'label'), relation = attrFirst(step, 'relation');
+  const predicate = attrFirst(step, 'predicate'), namespace = attrFirst(step, 'subject_namespace');
+  const limit = Number(attrFirst(step, 'limit'));
+  let status = 'unavailable';
+  let evidence = [];
+  let term;
+  if (store?.graphAvailable && /^[a-z][a-z0-9+.-]*:[^\s]+$/iu.test(predicate ?? '')) {
+    const subjects = store.resolve(label, 2, namespace);
+    status = subjects.length > 1 ? 'ambiguous' : 'missing';
+    if (subjects.length === 1) {
+      const edges = store.neighbors(subjects[0], { predicate, limit: limit + 1 });
+      const objects = new Set(edges.map(edge => attrFirst(edge, 'object')));
+      evidence = edges.slice(0, limit);
+      if (edges.length > limit || objects.size > 1) status = 'ambiguous';
+      else if (objects.size === 1) {
+        status = 'found';
+        [term] = objects;
+      }
+    }
+  }
+  const result = new Circuit().makeWire(node.id + '.result', 'tool.result', {
+    step: step.id, status, label, relation, evidence: evidence.map(edge => edge.id),
+    term, value: term === undefined ? undefined : store.displayLabel(term) ?? term,
+  }, { step: 'ref', evidence: 'ref', label: 'string', term: 'string', value: 'string' });
+  return { publish: evidence, add: [result] };
+}
+
 function render(inputs, node) {
   const template = inputs.find((w) => w.type === 'cnl.template');
   const source = inputs.find((w) => w.type !== 'cnl.template');
@@ -75,7 +104,11 @@ function compile(validator, store, stageName) {
     } else if (stage.interfaceName === 'native') {
       const bindings = parseSop(source);
       validate(validator, bindings);
-      const primitives = new Map([['indexed_lookup', (inputs, node) => lookup(store, inputs, node)], ['render_template', render]]);
+      const primitives = new Map([
+        ['indexed_lookup', (inputs, node) => lookup(store, inputs, node)],
+        ['graph_lookup', (inputs, node) => graphLookup(store, inputs, node)],
+        ['render_template', render],
+      ]);
       for (const binding of bindings) {
         const type = attrFirst(binding, 'type');
         const execute = primitives.get(attrFirst(binding, 'primitive'));
@@ -94,9 +127,9 @@ export function compileWireProgram(store, stageName) {
 }
 
 export async function createSynthesizer({ storage = 'sqlite', sqlitePath = existsSync(file('data/browser.sqlite')) ? file('data/browser.sqlite') : file('data/knowledge.sqlite'),
-  records, nluReader, nluStrategy = 'brainvss', strategy = 'wire' } = {}) {
+  records, edges, aliases, nluReader, nluStrategy = 'brainvss', strategy = 'wire' } = {}) {
   if (strategy !== 'wire') throw new Error(`Unknown strategy ${strategy}`);
-  const store = storage === 'sqlite' && !existsSync(sqlitePath) ? null : openKnowledgeStore({ storage, path: sqlitePath, records });
+  const store = storage === 'sqlite' && !existsSync(sqlitePath) ? null : openKnowledgeStore({ storage, path: sqlitePath, records, edges, aliases });
   let reader;
   try {
     const { validator, program } = compileWireProgram(store);

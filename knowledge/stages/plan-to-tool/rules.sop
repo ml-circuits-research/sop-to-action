@@ -1,1 +1,2 @@
 @lower.lookup graph.rule when="plan.step id=?step operation=lookup" emit="tool.lookup ref.input=?step"
+@lower.graph_lookup graph.rule when="plan.step id=?step operation=graph_lookup" emit="tool.graph_lookup ref.input=?step"

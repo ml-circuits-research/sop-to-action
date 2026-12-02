@@ -33,7 +33,7 @@ npm run knowledge:graph -- --db knowledge/data/browser.sqlite --iri http://www.w
 npm run chat -- --storage memory --once "What is Saturn?"
 ```
 
-The memory CLI starts with an empty store. For fixtures, pass parsed `kb.record` wires as `records` to `createSynthesizer({ storage: 'memory', records })`. The lower-level `openKnowledgeStore` also accepts explicit graph edges and aliases in memory mode. [Public API](https://github.com/ml-circuits-research/sop-to-action/blob/main/src/index.mjs)
+The memory CLI starts with an empty store. For fixtures, pass parsed `kb.record` wires as `records` to `createSynthesizer({ storage: 'memory', records })`. The synthesizer also accepts `edges` and `aliases` for graph methods. The lower-level `openKnowledgeStore` also accepts explicit graph edges and aliases in memory mode. [Public API](https://github.com/ml-circuits-research/sop-to-action/blob/main/src/index.mjs)
 
 ### Optional source-oriented fact pack
 
@@ -86,7 +86,7 @@ Before selection, Wikidata5M supplied 20,624,575 candidate edges and ConceptNet 
 
 ## Lookup limits and measured coverage
 
-Record lookup matches labels after case, Unicode, and whitespace normalization and parses only the selected records. Multiple senses and shared place names can yield multiple values, each with its own source identifier. The graph CLI bounds alias candidates and neighbor counts, caps output at each hop, and allows up to four hops. It uses a composite index for predicate filters. Chat handles admitted description and coordinate lookups against available records. Graph traversal is exposed by the store and CLI. Conversation-driven traversal needs entity and property resolution, relevant path ranking, source retention, and ambiguity handling. [CLI guide](https://github.com/ml-circuits-research/sop-to-action/blob/main/demo-chat/README.md) · [Action design](action-tool-design.md)
+Record lookup matches labels after case, Unicode, and whitespace normalization and parses only the selected records. Multiple senses and shared place names can yield multiple values, each with its own source identifier. The graph CLI bounds alias candidates and neighbor counts, caps output at each hop, and allows up to four hops. It uses a composite index for predicate filters. Chat handles admitted description and coordinate lookups against available records. Chat also executes bounded one-hop graph lookups for declared comparison criteria. It keeps ambiguous names unresolved and returns source edges for traversed properties. Longer paths and clarification across turns are open work. [CLI guide](https://github.com/ml-circuits-research/sop-to-action/blob/main/demo-chat/README.md) · [Action design](action-tool-design.md)
 
 Run the fixed retrieval audit against the portable pack:
 

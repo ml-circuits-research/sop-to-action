@@ -14,24 +14,53 @@
   emit="cnl.result_phrase ref.result=?result string.value=?text"
 
 @reply.comparison_found graph.rule
-  when="plan.pair id=?pair left=?left right=?right different.right=?left"
+  when="plan.pair id=?pair left=?left right=?right different.right=?left count.criterion=0"
   when="tool.result id=?left_result step=?left status=found"
   when="tool.result id=?right_result step=?right status=found"
   emit="cnl.comparison_status ref.pair=?pair ref.left_result=?left_result ref.right_result=?right_result status=found"
 
+@reply.criterion_same graph.rule
+  when="plan.pair id=?pair left=?left right=?right different.right=?left criterion=?criterion"
+  when="tool.result id=?left_result step=?left relation=?criterion status=found term=?term count.value=1"
+  when="tool.result id=?right_result step=?right relation=?criterion status=found term=?term count.value=1"
+  emit="cnl.comparison_status ref.pair=?pair ref.left_result=?left_result ref.right_result=?right_result status=found criterion=?criterion outcome=SAME"
+
+@reply.criterion_different graph.rule
+  when="plan.pair id=?pair left=?left right=?right different.right=?left criterion=?criterion"
+  when="tool.result id=?left_result step=?left relation=?criterion status=found term=?left_term count.value=1"
+  when="tool.result id=?right_result step=?right relation=?criterion status=found different.term=?left_term count.value=1"
+  emit="cnl.comparison_status ref.pair=?pair ref.left_result=?left_result ref.right_result=?right_result status=found criterion=?criterion outcome=DIFFERENT"
+
 @reply.comparison_incomplete graph.rule stage=1
-  when="plan.pair id=?pair left=?left right=?right different.right=?left"
+  when="plan.pair id=?pair left=?left right=?right different.right=?left count.criterion=0"
   when="tool.result id=?left_result step=?left"
   when="tool.result id=?right_result step=?right"
   unless="cnl.comparison_status pair=?pair left_result=?left_result right_result=?right_result status=found"
   emit="cnl.comparison_status ref.pair=?pair ref.left_result=?left_result ref.right_result=?right_result status=incomplete"
 
+@reply.criterion_incomplete graph.rule stage=1
+  when="plan.pair id=?pair left=?left right=?right different.right=?left criterion=?criterion"
+  when="tool.result id=?left_result step=?left"
+  when="tool.result id=?right_result step=?right"
+  unless="cnl.comparison_status pair=?pair left_result=?left_result right_result=?right_result status=found"
+  emit="cnl.comparison_status ref.pair=?pair ref.left_result=?left_result ref.right_result=?right_result status=incomplete criterion=?criterion outcome=INCOMPLETE"
+
 @reply.comparison graph.rule stage=2
-  when="cnl.comparison_status pair=?pair left_result=?left_result right_result=?right_result status=?status"
+  when="cnl.comparison_status pair=?pair left_result=?left_result right_result=?right_result status=?status count.criterion=0"
   when="tool.result id=?left_result label=?left_label status=?left_status"
   when="tool.result id=?right_result label=?right_label status=?right_status"
   when="cnl.result_phrase result=?left_result value=?left_value"
   when="cnl.result_phrase result=?right_result value=?right_value"
   when="cnl.template id=?template scope=comparison status=?status"
   emit="cnl.comparison as=?answer ref.pair=?pair ref.left_result=?left_result ref.right_result=?right_result status=?status string.left_label=?left_label string.left_value=?left_value left_status=?left_status string.right_label=?right_label string.right_value=?right_value right_status=?right_status"
+  emit="cnl.render ref.input=?answer ref.input=?template"
+
+@reply.criterion_comparison graph.rule stage=2
+  when="cnl.comparison_status pair=?pair left_result=?left_result right_result=?right_result status=?status criterion=?criterion outcome=?outcome"
+  when="tool.result id=?left_result label=?left_label status=?left_status"
+  when="tool.result id=?right_result label=?right_label status=?right_status"
+  when="cnl.result_phrase result=?left_result value=?left_value"
+  when="cnl.result_phrase result=?right_result value=?right_value"
+  when="cnl.template id=?template scope=criterion_comparison status=?status outcome=?outcome"
+  emit="cnl.comparison as=?answer ref.pair=?pair ref.left_result=?left_result ref.right_result=?right_result status=?status criterion=?criterion outcome=?outcome string.left_label=?left_label string.left_value=?left_value left_status=?left_status string.right_label=?right_label string.right_value=?right_value right_status=?right_status"
   emit="cnl.render ref.input=?answer ref.input=?template"

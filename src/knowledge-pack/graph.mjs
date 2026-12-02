@@ -10,6 +10,13 @@ export function graphIndex(db) {
   const find = db.prepare('SELECT t.id FROM term t JOIN namespace n ON n.id=t.ns WHERE n.uri=? AND t.tail=?');
   const name = db.prepare('SELECT n.uri || t.tail AS iri FROM term t JOIN namespace n ON n.id=t.ns WHERE t.id=?');
   const labels = db.prepare('SELECT term FROM alias WHERE label=? ORDER BY term LIMIT ?');
+  const namespacedLabels = db.prepare(`SELECT a.term FROM alias a
+    JOIN term t ON t.id=a.term
+    WHERE a.label=? AND t.ns=(SELECT id FROM namespace WHERE uri=?)
+    ORDER BY a.term LIMIT ?`);
+  const preferred = db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='preferred_label'").get()
+    ? db.prepare('SELECT display FROM preferred_label WHERE term=?') : null;
+  const displays = db.prepare('SELECT display FROM alias WHERE term=? LIMIT 2');
   const source = db.prepare('SELECT source,prefix FROM graph_sources WHERE id=?');
   const query = new Map();
   const circuit = new Circuit();
@@ -18,8 +25,19 @@ export function graphIndex(db) {
     return n;
   };
   return {
-    resolve(label, limit = 8) {
-      return labels.all(normalizeLabel(label), bound(limit, 100)).map(row => name.get(row.term).iri);
+    resolve(label, limit = 8, namespace) {
+      const key = normalizeLabel(label);
+      bound(limit, 100);
+      const rows = namespace === undefined ? labels.all(key, limit) : namespacedLabels.all(key, namespace, limit);
+      return rows.map(row => name.get(row.term).iri);
+    },
+    displayLabel(iri) {
+      const id = find.get(...splitTerm(iri))?.id;
+      if (id === undefined) return undefined;
+      const label = preferred?.get(id)?.display;
+      if (label !== undefined) return label;
+      const rows = displays.all(id);
+      return rows.length === 1 ? rows[0].display : undefined;
     },
     neighbors(iri, { predicate, incoming = false, limit = 8 } = {}) {
       const id = find.get(...splitTerm(iri))?.id;

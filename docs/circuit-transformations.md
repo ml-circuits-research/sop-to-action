@@ -9,7 +9,7 @@ A `wire.stage` declares the readable and writable types, stage dependencies, rul
 The live refinement stage reads a single `plan.goal` and visible `plan.method` declarations. This production rule selects a unique lookup method scoped to the goal's relation.
 
 ```sop
-@refine.scoped_lookup graph.rule when="plan.goal id=?goal relation=?relation" when="plan.method id=?method operation=lookup relation=?relation" unless="plan.goal different.id=?goal" unless="plan.method operation=lookup relation=?relation different.id=?method" emit="plan.selection ref.goal=?goal ref.method=?method"
+@refine.scoped_lookup graph.rule when="plan.goal id=?goal relation=?relation count.criterion=0" when="plan.method id=?method operation=lookup relation=?relation" unless="plan.goal different.id=?goal" unless="plan.method operation=lookup relation=?relation different.id=?method" emit="plan.selection ref.goal=?goal ref.method=?method"
 ```
 
 The two positive patterns bind the goal and a method with the same relation. The negative patterns exclude another goal or another matching lookup method. A companion rule selects a unique unscoped fallback when there is no scoped match. Conflicts in the winning tier emit no step. Wire order never breaks a tie. The delivered default is an unscoped lookup with limit 8. Both selection rules emit an internal `plan.selection` with the goal and method references. A separate expansion rule uses that choice to produce one step for a single label or two steps and a join for a paired goal. Lowering emits a `tool.lookup` per step. [Live refinement rules](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/plan-refinement/rules.sop) · [Stage defaults](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/preferences/defaults/plan-refinement.sop) · [Method selection tests](https://github.com/ml-circuits-research/sop-to-action/blob/main/test/method-selection.test.mjs)
@@ -18,7 +18,7 @@ The stage executor supports an optional policy that receives blockage diagnostic
 
 ## Planned method selection and repair
 
-Current selection has two tiers and one executable operation. Comparison by an explicit criterion, user and session preference precedence, typed explanations of ties, and trying another method after a blocker are further work. The following contract guides those extensions. [Target circuits](action-tool-design.md)
+Record lookup has two selection tiers. Explicit categorical criteria require a unique scoped graph method with a predicate and subject namespace. User and session preference precedence, typed explanations of ties, and trying another method after a blocker are further work. The following contract guides those extensions. [Target circuits](action-tool-design.md)
 
 | Part of the contract | Required meaning |
 | --- | --- |
@@ -37,7 +37,7 @@ Use the existing `graph.rule` representation for deterministic structural rewrit
 3. Lowering emits an invocation per step. Both reads can execute in the same wave. If they publish the same source record, identical observations share a canonical wire. Conflicting content for the same identity interrupts the wave.
 4. The reply rules join results by the step references in the pair. A `cnl.comparison` carries both results and their statuses through realization. Two found branches yield a found answer. A missing, ambiguous or unavailable branch yields an incomplete answer with wording for each side. Reversing the operands reverses the presented order.
 
-An explicit criterion such as mass needs a grounded property, compatible typed values and an operation that computes the requested relation. The example below the design guide uses graph retrieval and aggregates. The live comparison currently juxtaposes indexed descriptions. [Static graph comparison design](action-tools/graph-comparison.sop) · [Executable comparison tests](https://github.com/ml-circuits-research/sop-to-action/blob/main/test/pair-trace.test.mjs)
+An explicit criterion such as mass needs a grounded property, compatible typed values and an operation that computes the requested relation. The example below the design guide uses graph retrieval and aggregates. Bare comparisons juxtapose indexed descriptions. With a declared categorical criterion, each step instead binds the same outgoing predicate and resolves one subject. The terminal comparison tests object IRIs for equality. A missing or ambiguous side yields INCOMPLETE. A new categorical property of this shape can use the same rules with a new lexeme and method declaration. The planning transfer test introduces continent without changing the interpreter. [Static graph comparison design](action-tools/graph-comparison.sop) · [Executable comparison tests](https://github.com/ml-circuits-research/sop-to-action/blob/main/test/pair-trace.test.mjs)
 
 ## Acceptance for a transformation
 

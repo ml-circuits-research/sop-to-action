@@ -1,6 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 import { parseSop, attrFirst } from '../core/sop.mjs';
-import { graphIndex } from './graph.mjs';
+import { graphIndex, splitTerm } from './graph.mjs';
 import { normalizeLabel } from './label.mjs';
 export { normalizeLabel } from './label.mjs';
 
@@ -11,6 +11,9 @@ function queryOptions(limit) {
 export function openKnowledgeStore({ storage = 'sqlite', path, records = [], edges = [], aliases = [] } = {}) {
   if (storage === 'memory') {
     const labels = new Map();
+    const graphLabels = new Map();
+    const display = new Map();
+    const preferred = new Map();
     const order = new Map();
     for (const edge of edges) {
       for (const field of ['subject','predicate','object']) {
@@ -18,16 +21,31 @@ export function openKnowledgeStore({ storage = 'sqlite', path, records = [], edg
         if (!order.has(term)) order.set(term,order.size);
       }
     }
+    for (const [iri, label, isPreferred] of aliases) {
+      const key = normalizeLabel(label);
+      if (!graphLabels.has(key)) graphLabels.set(key, new Set());
+      graphLabels.get(key).add(iri);
+      if (!order.has(iri)) order.set(iri, order.size);
+      if (!display.has(iri)) display.set(iri, new Map());
+      if (!display.get(iri).has(key)) display.get(iri).set(key, label);
+      if (isPreferred === true && !preferred.has(iri)) preferred.set(iri, label);
+    }
     for (const record of records) {
       const key = normalizeLabel(attrFirst(record, 'label'));
       if (!labels.has(key)) labels.set(key, []);
       labels.get(key).push(record);
     }
     return {
-      resolve(label, limit = 8) {
+      graphAvailable: true,
+      resolve(label, limit = 8, namespace) {
         queryOptions(limit);
-        const key = normalizeLabel(label);
-        return [...new Set(aliases.filter(([, text]) => normalizeLabel(text) === key).map(([iri]) => iri))].sort((a,b) => order.get(a) - order.get(b)).slice(0, limit);
+        return [...(graphLabels.get(normalizeLabel(label)) ?? [])]
+          .filter(iri => namespace === undefined || splitTerm(iri)[0] === namespace)
+          .sort((a, b) => order.get(a) - order.get(b)).slice(0, limit);
+      },
+      displayLabel(iri) {
+        const choices = display.get(iri);
+        return preferred.get(iri) ?? (choices?.size === 1 ? choices.values().next().value : undefined);
       },
       neighbors(iri, { predicate, incoming = false, limit = 8 } = {}) {
         queryOptions(limit);
@@ -40,7 +58,7 @@ export function openKnowledgeStore({ storage = 'sqlite', path, records = [], edg
         const matches = (labels.get(normalizeLabel(label)) ?? []).filter((row) => !relation || attrFirst(row, 'relation') === relation);
         return structuredClone(matches.slice().sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0).slice(0, limit));
       },
-      close() { labels.clear(); },
+      close() { labels.clear(); graphLabels.clear(); display.clear(); preferred.clear(); },
     };
   }
   if (storage !== 'sqlite') throw new Error(`Unknown knowledge storage: ${storage}`);
@@ -53,7 +71,9 @@ export function openKnowledgeStore({ storage = 'sqlite', path, records = [], edg
     const byLabel = db.prepare('SELECT sop FROM records WHERE label = ? ORDER BY id LIMIT ?');
     const byRelation = db.prepare('SELECT sop FROM records WHERE label = ? AND relation = ? ORDER BY id LIMIT ?');
     return {
-      resolve(label, limit = 8) { queryOptions(limit); return graph?.resolve(label, limit) ?? []; },
+      graphAvailable: Boolean(graph),
+      resolve(label, limit = 8, namespace) { queryOptions(limit); return graph?.resolve(label, limit, namespace) ?? []; },
+      displayLabel(iri) { return graph?.displayLabel(iri); },
       neighbors(iri, options = {}) { queryOptions(options.limit ?? 8); return graph?.neighbors(iri, options) ?? []; },
       lookup(label, { relation, limit = 10 } = {}) {
         queryOptions(limit);

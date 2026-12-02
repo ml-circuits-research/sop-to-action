@@ -76,7 +76,7 @@ Parallel syntactic wires joined by conjunctions.
 
 ## Planning
 
-The active program grounds supported interrogatives and bare pair imperatives. Refinement selects a method for the goal, then emits one lookup step or two ordered steps with a join. Lowering emits one invocation per step. [Planning schema](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/schema/planning/plan.sop) · [Worked trace](architecture.md)
+The active program grounds supported interrogatives and paired imperatives with or without a supported explicit criterion. Refinement selects a method for the goal, then emits one lookup step or two ordered steps with a join. Lowering emits one invocation per step. [Planning schema](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/schema/planning/plan.sop) · [Worked trace](architecture.md)
 
 ### `ground.lexeme`
 
@@ -98,6 +98,16 @@ Declares a binary imperative as a request for two lookups of the same relation. 
 | `join` | 1 | string | Normalized joining word for that form. |
 | `relation` | 1 | atom | Relation requested for each operand. |
 
+### `ground.criterion`
+
+A declarative binding from a syntactic property phrase to a planning relation.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `marker` | 1 | string | Normalized syntactic relation marker. |
+| `word` | 1 | string | Head of the criterion nominal. |
+| `relation` | 1 | atom | Lookup method scope. |
+
 ### `plan.goal`
 
 Grounded request for a relation and label, attributed to the originating clause.
@@ -108,16 +118,19 @@ Grounded request for a relation and label, attributed to the originating clause.
 | `relation` | 1 | atom | Requested lookup relation. |
 | `label` | 1 | string | Label formed from the nominal's dependents and head. |
 | `right_label` | 0–1 | string | When present, the second lookup label. The first operand is in `label`. |
+| `criterion` | 0–1 | atom | Explicit categorical comparison property, when requested. |
 
 ### `plan.method`
 
-A reusable method declaration. The active refinement rules select `lookup` for a single goal. They first consider methods with the same relation, then fall back to methods with no relation when there is no scoped match. The chosen tier must contain exactly one eligible method. A tie in the scoped tier blocks fallback.
+A reusable method declaration. An explicit categorical criterion requires a unique scoped graph method. For flat record lookups the rules select a single method. They first consider methods with the same relation, then fall back to methods with no relation when there is no scoped match. The chosen tier must contain exactly one eligible method. A tie in the scoped tier blocks fallback.
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
-| `operation` | 1 | atom | Operation offered by the method. The active rules select `lookup`. |
+| `operation` | 1 | atom | Operation offered by the method. Active operations are `lookup` and `graph_lookup`. |
 | `limit` | 1 | integer 1–99 | Maximum retained lookup evidence records. |
 | `relation` | 0–1 | atom | Relation scope for method eligibility. Omit for the fallback tier. |
+| `predicate` | 0–1 | string | Full IRI of the outgoing graph predicate. |
+| `subject_namespace` | 0–1 | string | Namespace in which the graph subject must resolve uniquely. |
 
 ### `plan.selection`
 
@@ -137,6 +150,7 @@ Declares an ordered join across two lookups. Plan identity, including the distin
 | `goal` | 1 | ref to `plan.goal` | Originating goal. |
 | `left` | 1 | ref to `plan.step` | Step for the first operand. |
 | `right` | 1 | ref to `plan.step` | Step for the second operand. |
+| `criterion` | 0–1 | atom | Explicit categorical comparison property, when requested. |
 
 ### `plan.step`
 
@@ -146,10 +160,12 @@ A bound operation ready to lower into a typed invocation. Method and goal refere
 | --- | --- | --- | --- |
 | `goal` | 1 | ref to `plan.goal` | Grounded goal being implemented. |
 | `method` | 1 | ref to `plan.method` | Selected method. |
-| `operation` | 1 | atom | Operation to lower. The active lowering rule admits `lookup`. |
+| `operation` | 1 | atom | Operation to lower. Lowering supports `lookup` and `graph_lookup`. |
 | `label` | 1 | string | Label passed to lookup. |
 | `relation` | 1 | atom | Relation passed to lookup. |
 | `limit` | 1 | integer 1–99 | Evidence bound copied from the selected method. |
+| `predicate` | 0–1 | string | Full IRI of the outgoing graph predicate. |
+| `subject_namespace` | 0–1 | string | Namespace in which the graph subject must resolve uniquely. |
 
 ## Knowledge and source evidence
 
@@ -193,7 +209,7 @@ An English name or alias used to build the graph's normalized label index.
 
 ## Invocation, result, and rendering
 
-The two native primitives are indexed lookup and template rendering. A factual reply links to its result, which links to the plan step and the matching source records. [Production runtime](https://github.com/ml-circuits-research/sop-to-action/blob/main/src/runtime/program.mjs) · [Template world](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/cnl/answers.sop)
+The native primitives execute flat record lookup, graph lookup and template rendering. A factual reply links to its result, which links to the plan step and the matching source records. [Production runtime](https://github.com/ml-circuits-research/sop-to-action/blob/main/src/runtime/program.mjs) · [Template world](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/cnl/answers.sop)
 
 ### `tool.lookup`
 
@@ -202,6 +218,14 @@ Activation for the indexed lookup primitive.
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
 | `input` | 1 | ref to `plan.step` | Selected lookup step with its arguments. |
+
+### `tool.graph_lookup`
+
+Resolves an exact label in the method's namespace, follows a bounded outgoing predicate and returns its unique object identity with source-edge evidence. A name with multiple candidates produces an ambiguous result before traversal.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `input` | 1 | ref to `plan.step` | Selected graph step and its bounds. |
 
 ### `tool.result`
 
@@ -214,7 +238,8 @@ Lookup outcome. The tool reads up to `limit + 1` rows to detect overflow. It ret
 | `value` | 0–1 | string | Value selected for a `found` result. |
 | `label` | 1 | string | Requested label. |
 | `relation` | 1 | atom | Requested relation. |
-| `evidence` | 0+ | ref to `kb.record` | Matching source evidence retained by the invocation. |
+| `evidence` | 0+ | ref to `kb.record` or `kb.edge` | Matching source evidence retained by the invocation. |
+| `term` | 0–1 | string | Object IRI from a successful graph lookup; used for identity comparison. |
 
 ### `cnl.result_wording`
 
@@ -244,6 +269,8 @@ Internal join of the two results named by the plan, classified before wording is
 | `left_result` | 1 | ref to `tool.result` | Result of the first step. |
 | `right_result` | 1 | ref to `tool.result` | Result of the second step. |
 | `status` | 1 | atom | Found if both operands were found, incomplete otherwise. |
+| `criterion` | 0–1 | atom | Explicit property comparison. |
+| `outcome` | 0–1 | atom | Canonical term comparison: SAME, DIFFERENT, or INCOMPLETE. |
 
 ### `cnl.comparison`
 
@@ -261,6 +288,8 @@ Joined answer, carrying the ordered values and their sources through realization
 | `right_label` | 1 | string | Lookup label. |
 | `right_value` | 1 | string | Description or status wording. |
 | `right_status` | 1 | atom | Original lookup outcome. |
+| `criterion` | 0–1 | atom | Explicit property comparison. |
+| `outcome` | 0–1 | atom | Canonical term comparison: SAME, DIFFERENT, or INCOMPLETE. |
 
 ### `cnl.template`
 
@@ -271,6 +300,7 @@ Controlled natural language template matched by status. The installed set includ
 | `status` | 1 | atom | Outcome handled by the template. |
 | `scope` | 0–1 | atom | `comparison` selects a template for a joined pair. Unary templates omit scope. |
 | `pattern` | 1 | string | Rendered text with optional `{field}` placeholders. Each placeholder reads one value from the source wire. |
+| `outcome` | 0–1 | atom | Selects wording for the requested graph comparison outcome. |
 
 ### `cnl.render`
 
@@ -405,4 +435,4 @@ A rule needs at least one `emit`, `update`, or `consume`. Selectors omit the lea
 
 ## Static action design
 
-The action design declares 33 operation signatures, with proposed plans, artifacts, bindings, providers, and permits. Its static examples exercise design contracts. The production loader registers indexed lookup and template rendering, with graph rules for the surrounding translations. [Action tool design](action-tool-design.md) · [Design operation signatures](action-tools/operations.sop)
+The action design declares 33 operation signatures, with proposed plans, artifacts, bindings, providers, and permits. Its static examples exercise design contracts. The production loader registers flat record lookup, graph lookup and template rendering, with graph rules for the surrounding translations. [Action tool design](action-tool-design.md) · [Design operation signatures](action-tools/operations.sop)

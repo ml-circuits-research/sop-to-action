@@ -1,6 +1,6 @@
 # A matching relation takes precedence over an unscoped method. Either tier needs a unique winner.
-@refine.scoped_lookup graph.rule when="plan.goal id=?goal relation=?relation" when="plan.method id=?method operation=lookup relation=?relation" unless="plan.goal different.id=?goal" unless="plan.method operation=lookup relation=?relation different.id=?method" emit="plan.selection ref.goal=?goal ref.method=?method"
-@refine.lookup graph.rule when="plan.goal id=?goal relation=?relation" when="plan.method id=?method operation=lookup count.relation=0" unless="plan.goal different.id=?goal" unless="plan.method operation=lookup relation=?relation" unless="plan.method operation=lookup count.relation=0 different.id=?method" emit="plan.selection ref.goal=?goal ref.method=?method"
+@refine.scoped_lookup graph.rule when="plan.goal id=?goal relation=?relation count.criterion=0" when="plan.method id=?method operation=lookup relation=?relation" unless="plan.goal different.id=?goal" unless="plan.method operation=lookup relation=?relation different.id=?method" emit="plan.selection ref.goal=?goal ref.method=?method"
+@refine.lookup graph.rule when="plan.goal id=?goal relation=?relation count.criterion=0" when="plan.method id=?method operation=lookup count.relation=0" unless="plan.goal different.id=?goal" unless="plan.method operation=lookup relation=?relation" unless="plan.method operation=lookup count.relation=0 different.id=?method" emit="plan.selection ref.goal=?goal ref.method=?method"
 
 @refine.step graph.rule stage=1
   when="plan.selection goal=?goal method=?method"
@@ -16,3 +16,19 @@
   emit="plan.step as=?left ref.goal=?goal ref.method=?method operation=lookup string.label=?left_label relation=?relation limit=?limit"
   emit="plan.step as=?right ref.goal=?goal ref.method=?method operation=lookup string.label=?right_label relation=?relation limit=?limit"
   emit="plan.pair ref.goal=?goal ref.left=?left ref.right=?right"
+
+# Explicit criteria require a unique scoped graph method with complete retrieval parameters.
+@refine.graph_lookup graph.rule
+  when="plan.goal id=?goal relation=?relation criterion=?relation matches.right_label=\".+\""
+  when="plan.method id=?method operation=graph_lookup relation=?relation matches.predicate=\".+\" matches.subject_namespace=\".+\""
+  unless="plan.goal different.id=?goal"
+  unless="plan.method different.id=?method operation=graph_lookup relation=?relation matches.predicate=\".+\" matches.subject_namespace=\".+\""
+  emit="plan.selection ref.goal=?goal ref.method=?method"
+
+@refine.graph_pair graph.rule stage=1
+  when="plan.selection goal=?goal method=?method"
+  when="plan.goal id=?goal label=?left_label right_label=?right_label relation=?relation criterion=?relation"
+  when="plan.method id=?method operation=graph_lookup relation=?relation limit=?limit predicate=?predicate subject_namespace=?subject_namespace"
+  emit="plan.step as=?left ref.goal=?goal ref.method=?method operation=graph_lookup string.label=?left_label relation=?relation limit=?limit string.predicate=?predicate string.subject_namespace=?subject_namespace"
+  emit="plan.step as=?right ref.goal=?goal ref.method=?method operation=graph_lookup string.label=?right_label relation=?relation limit=?limit string.predicate=?predicate string.subject_namespace=?subject_namespace"
+  emit="plan.pair ref.goal=?goal ref.left=?left ref.right=?right criterion=?relation"
