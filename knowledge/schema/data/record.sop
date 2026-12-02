@@ -1,0 +1,7 @@
+@schema.knowledge_record core.module name=knowledge_record version=1 exports=kb.record
+@kb.record core.type of=kb.record closed=true
+@kb.record.label core.slot of=kb.record key=label kind=string required=true
+@kb.record.relation core.slot of=kb.record key=relation kind=atom required=true
+@kb.record.value core.slot of=kb.record key=value kind=string required=true
+@kb.record.source core.slot of=kb.record key=source kind=atom required=true
+@kb.record.source_id core.slot of=kb.record key=source_id kind=string required=true

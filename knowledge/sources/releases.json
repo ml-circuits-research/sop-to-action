@@ -1,0 +1,18 @@
+{
+  "simplewiki": {
+    "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/b04c8d1ceb2f5cd4588862100d08de323dccfbaa/20231101.simple/train-00000-of-00001.parquet",
+    "snapshot": "2023-11-01",
+    "sha256": "31bded16768a47c286becd292079122f5d7d4397a17b87d4250a00ccd581e6f0",
+    "license": "CC BY-SA 3.0 and GFDL (dataset release metadata)",
+    "attribution": "Simple English Wikipedia contributors. Each record links to its source article and contributor history.",
+    "terms": "https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use"
+  },
+  "geonames_us": {
+    "url": "https://download.geonames.org/export/dump/US.zip",
+    "snapshot": "2026-12-02",
+    "sha256": "376bef43548543ad0900f9b7a4fbeadece9a607fa62aedbcf383fa49c9194dc2",
+    "license": "CC BY 4.0",
+    "attribution": "GeoNames geographical database",
+    "terms": "https://www.geonames.org/export/"
+  }
+}

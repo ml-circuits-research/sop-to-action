@@ -1,0 +1,13 @@
+{
+  "total": 9116099,
+  "sources": {
+    "geonames_us": {
+      "records": 8874312,
+      "sop_sha256": "2c53b1165911720228ae2efe6f0c26fa4ce2cce5378ab0c92cadcec324d6a5ae"
+    },
+    "simplewiki": {
+      "records": 241787,
+      "sop_sha256": "27f3bb65b1b79f1008f95fad01529399f848bbc8cbaff5e0ee506f8c0b89c1e7"
+    }
+  }
+}
