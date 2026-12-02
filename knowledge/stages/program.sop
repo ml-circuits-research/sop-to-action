@@ -42,6 +42,10 @@
 
   rule_world=syntax-to-plan/bounded-description.sop internal_type=ground.description_artifact_subject output_type=plan.description_subject
 
+  rule_world=syntax-to-plan/edit-source.sop internal_type=ground.edit_request internal_type=ground.edit_passage_nominal
+  context_world=preferences/defaults/edit-source.sop input_type=ground.edit_register
+  internal_type=ground.edit_contractions_nominal internal_type=ground.edit_register_nominal output_type=plan.edit_goal
+
 @refine wire.stage
   name=plan_refinement entry=exec.graph interface=graph_rewrite after=syntax_to_plan
   input_schema=goal output_schema=plan
@@ -69,6 +73,9 @@
 
   rule_world=plan-refinement/bounded-description.sop input_type=plan.output_bound input_type=plan.description_subject
 
+  rule_world=plan-refinement/edit.sop context_world=preferences/defaults/edit.sop
+  input_type=plan.edit_goal input_type=plan.edit_method input_type=tool.edit_rule input_type=tool.edit_policy output_type=plan.edit_step
+
 @lower wire.stage
   name=plan_to_tool entry=exec.graph interface=graph_rewrite after=plan_refinement
   input_schema=plan output_schema=invocation
@@ -83,6 +90,8 @@
   rule_world=plan-to-tool/extract.sop input_type=plan.extract_step output_type=tool.segment_extract
 
   rule_world=plan-to-tool/state-space.sop input_type=plan.state_plan input_type=state.problem input_type=state.action output_type=tool.state_execute
+
+  rule_world=plan-to-tool/edit.sop input_type=plan.edit_step output_type=tool.edit_scan
 
 @call wire.stage
   name=tool_execution interface=native after=plan_to_tool
@@ -100,6 +109,8 @@
   output_type=tool.extract_selection output_type=tool.extract_result
 
   rule_world=tool-execution/state-space.sop input_type=tool.state_execute output_type=tool.state_result
+
+  rule_world=tool-execution/edit.sop input_type=tool.edit_scan internal_type=tool.edit_apply output_type=tool.edit_span output_type=tool.edit_result
 
 @select wire.stage
   name=result_to_reply entry=exec.graph interface=graph_rewrite after=tool_execution
@@ -133,6 +144,9 @@
   context_world=preferences/defaults/source-excerpt.sop context_world=cnl/source-excerpt.sop
   input_type=kb.record input_type=plan.description_subject input_type=cnl.excerpt_policy
   input_type=plan.label_alternative internal_type=cnl.source_owner internal_type=cnl.bound_source internal_type=cnl.source_excerpt output_type=cnl.source_span output_type=cnl.excerpt_result
+
+  rule_world=result-to-reply/edit.sop context_world=cnl/edit.sop
+  input_type=plan.edit_step input_type=tool.edit_result input_type=cnl.edit_outcome
 
 @speak wire.stage
   name=realization entry=exec.graph interface=graph_rewrite after=result_to_reply

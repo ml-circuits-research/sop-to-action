@@ -1,0 +1,2 @@
+@edit.scan exec.binding type=tool.edit_scan primitive=edit_scan
+@edit.apply exec.binding type=tool.edit_apply primitive=edit_apply

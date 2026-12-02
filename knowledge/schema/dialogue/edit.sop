@@ -1,0 +1,4 @@
+@cnl.edit_outcome core.type of=cnl.edit_outcome closed=true
+@cnl.edit_outcome.status core.slot of=cnl.edit_outcome key=status kind=atom required=true
+@cnl.edit_outcome.claim core.slot of=cnl.edit_outcome key=claim enum=literal_edit enum=partial_edit
+@cnl.edit_outcome.template core.slot of=cnl.edit_outcome key=template kind=ref type=cnl.template required=true

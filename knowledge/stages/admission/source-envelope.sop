@@ -1,2 +1,9 @@
 # Opt-in leading verbs reserve an explicit source envelope for later syntactic admission.
 @nlu.envelope.extract nlu.source_envelope purpose=extract verb="summarize" verb="summarise" prefix="please" separator=":" max_header=256
+
+@nlu.envelope.edit nlu.source_envelope purpose=edit verb="expand" verb="rewrite" verb="edit" verb="make" prefix="please"
+  prefix="can you" prefix="can you please" prefix="please can you"
+  prefix="could you" prefix="could you please" prefix="please could you"
+  prefix="would you" prefix="would you please" prefix="please would you"
+  prefix="can you not" prefix="could you not" prefix="would you not"
+  separator=":" max_header=256 activation=separator

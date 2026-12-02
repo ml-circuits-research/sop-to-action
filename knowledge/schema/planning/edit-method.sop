@@ -1,0 +1,13 @@
+@plan.edit_method core.type of=plan.edit_method closed=true
+@plan.edit_method.requirement core.slot of=plan.edit_method key=requirement kind=atom required=true
+@plan.edit_method.family core.slot of=plan.edit_method key=family kind=atom many=true required=true
+@plan.edit_method.policy core.slot of=plan.edit_method key=policy kind=ref type=tool.edit_policy required=true
+@plan.edit_method.claim core.slot of=plan.edit_method key=claim enum=literal_edit enum=partial_edit required=true
+
+@plan.edit_step core.type of=plan.edit_step closed=true
+@plan.edit_step.goal core.slot of=plan.edit_step key=goal kind=ref type=plan.edit_goal required=true
+@plan.edit_step.passage core.slot of=plan.edit_step key=passage kind=ref type=turn.passage required=true
+@plan.edit_step.method core.slot of=plan.edit_step key=method kind=ref type=plan.edit_method required=true
+@plan.edit_step.policy core.slot of=plan.edit_step key=policy kind=ref type=tool.edit_policy required=true
+@plan.edit_step.rule core.slot of=plan.edit_step key=rule kind=ref type=tool.edit_rule many=true required=true
+@plan.edit_step.claim core.slot of=plan.edit_step key=claim enum=literal_edit enum=partial_edit required=true

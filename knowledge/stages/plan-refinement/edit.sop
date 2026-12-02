@@ -1,0 +1,9 @@
+@edit.select_method graph.rule
+  when="plan.edit_goal id=?goal requirement=?requirement passage=?passage"
+  when="plan.edit_method id=?method requirement=?requirement policy=?policy all.family=?families claim=?claim"
+  when="tool.edit_policy id=?policy"
+  when="tool.edit_rule inside.family=?families"
+  unless="plan.edit_goal different.id=?goal"
+  unless="plan.edit_method requirement=?requirement different.id=?method"
+  collect="tool.edit_rule inside.family=?families as=?rules"
+  emit="plan.edit_step ref.goal=?goal ref.passage=?passage ref.method=?method ref.policy=?policy refs.rule=?rules claim=?claim"

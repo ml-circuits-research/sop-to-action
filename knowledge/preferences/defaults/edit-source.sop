@@ -1,0 +1,9 @@
+@edit.register.formal ground.edit_register word="formal" form=adjective requirement=formal_register
+@edit.register.formally ground.edit_register word="formally" form=adverb requirement=formal_register
+@edit.register.professional ground.edit_register word="professional" form=adjective requirement=professional_register
+@edit.register.professionally ground.edit_register word="professionally" form=adverb requirement=professional_register
+
+@edit.request_modals graph.value_class member="can" member="could" member="would"
+
+@edit.source_nouns graph.value_class member="text" member="passage" member="paragraph" member="excerpt"
+  member="email" member="message" member="note" member="sentence"

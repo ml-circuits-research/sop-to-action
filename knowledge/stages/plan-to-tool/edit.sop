@@ -1,0 +1,3 @@
+@edit.lower graph.rule
+  when="plan.edit_step id=?step passage=?source policy=?policy all.rule=?rules"
+  emit="tool.edit_scan ref.plan=?step ref.passage=?source ref.policy=?policy refs.rule=?rules ref.input=?step ref.input=?source ref.input=?policy refs.input=?rules"

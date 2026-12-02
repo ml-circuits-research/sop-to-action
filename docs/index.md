@@ -8,6 +8,8 @@ Olivaw turns a supported English question into a circuit of typed SOP Lang wires
 
 The same six stages can also compile a bounded arithmetic expression into ordered operations, calculate differences or a conditional continuation for an explicit sample sequence, transform a supplied text span, and extract a sentence-bounded summary from a passage included in the request. The evaluation page shows how these methods performed on real benchmark turns. [Measured benchmark iteration](evaluation.md#computational-tasks-on-the-conversation-benchmark) · [Supplied-passage example](architecture.md#extract-a-summary-from-a-supplied-passage)
 
+For supplied-passage editing, the trace records which rule licenses each replacement and which original characters it covers. [Worked editing trace](architecture.md#edit-wording-in-a-supplied-passage)
+
 A singular property question can also select a named graph relation and render its evidence in controlled English. Follow “What is the capital of Portugal?” from syntax through the Wikidata edge to the three template fields. [Worked CNL example](architecture.md#from-a-capital-question-to-controlled-english)
 
 Use the [wire reference](wire-reference.md) alongside the trace. It lists every production wire type, its fields, cardinality, reference targets and the interpreter that uses it. The final section identifies the proposed action vocabulary.

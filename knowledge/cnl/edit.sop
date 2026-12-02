@@ -1,0 +1,12 @@
+@edit.changed cnl.template scope=edit status=edit_changed pattern="{text}"
+@edit.partial cnl.template scope=edit status=edit_partial pattern="I revised the expressions I could match:\n\n{text}"
+@edit.unchanged cnl.template scope=edit status=edit_unchanged pattern="I found no supported wording changes in the supplied text."
+@edit.ambiguous cnl.template scope=edit status=edit_ambiguous pattern="More than one wording change fits the same part of the text. I left it unchanged."
+@edit.limit cnl.template scope=edit status=edit_limit pattern="The supplied text exceeds this editing method's limits."
+@edit.invalid cnl.template scope=edit status=edit_invalid pattern="I could not verify the edit boundaries in the supplied text."
+@reply.edit_changed cnl.edit_outcome status=changed claim=literal_edit template=$edit.changed
+@reply.edit_partial cnl.edit_outcome status=changed claim=partial_edit template=$edit.partial
+@reply.edit_same cnl.edit_outcome status=unchanged template=$edit.unchanged
+@reply.edit_ambiguous cnl.edit_outcome status=ambiguous template=$edit.ambiguous
+@reply.edit_limit cnl.edit_outcome status=limit template=$edit.limit
+@reply.edit_invalid cnl.edit_outcome status=invalid template=$edit.invalid

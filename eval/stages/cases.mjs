@@ -1,3 +1,6 @@
+import { editPipelineCases } from './edit-pipeline-cases.mjs';
+import { spanEditCases } from './span-edit-cases.mjs';
+import { editSourceCases } from './edit-source-cases.mjs';
 import { sourceExcerptCases } from './source-excerpt-cases.mjs';
 import { boundedDescriptionCases } from './bounded-description-cases.mjs';
 import { outputBoundCases } from './output-bound-cases.mjs';
@@ -844,4 +847,4 @@ family(shorthand.realize, 'criterion-graph-outcome', (profile) => {
   };
 }, graphProfiles);
 
-export const cases = [...examples, ...computationCases, ...transferCases, ...artifactCases, ...propertyCases, ...nominalReferenceCases, ...descriptionCases, ...labelCases, ...focusCases, ...extractCases, ...stateSpaceCases, ...storyRealizationCases, ...graphPathCases, ...fictionGroundingCases, ...unplannedBoundCases, ...outputBoundCases, ...boundedDescriptionCases, ...sourceExcerptCases];
+export const cases = [...examples, ...computationCases, ...transferCases, ...artifactCases, ...propertyCases, ...nominalReferenceCases, ...descriptionCases, ...labelCases, ...focusCases, ...extractCases, ...stateSpaceCases, ...storyRealizationCases, ...graphPathCases, ...fictionGroundingCases, ...unplannedBoundCases, ...outputBoundCases, ...boundedDescriptionCases, ...sourceExcerptCases, ...spanEditCases, ...editSourceCases, ...editPipelineCases];

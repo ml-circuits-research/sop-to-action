@@ -1,0 +1,26 @@
+@ground.edit_request core.type of=ground.edit_request closed=true
+@ground.edit_request.source core.slot of=ground.edit_request key=source kind=ref type=syntax.clause required=true
+@ground.edit_request.passage core.slot of=ground.edit_request key=passage kind=ref type=turn.passage required=true
+@ground.edit_request.listener core.slot of=ground.edit_request key=listener kind=ref type=syntax.nominal
+@ground.edit_request.verb core.slot of=ground.edit_request key=verb kind=string required=true
+
+@ground.edit_passage_nominal core.type of=ground.edit_passage_nominal closed=true
+@ground.edit_passage_nominal.nominal core.slot of=ground.edit_passage_nominal key=nominal kind=ref type=syntax.nominal required=true
+
+@ground.edit_contractions_nominal core.type of=ground.edit_contractions_nominal closed=true
+@ground.edit_contractions_nominal.nominal core.slot of=ground.edit_contractions_nominal key=nominal kind=ref type=syntax.nominal required=true
+
+@ground.edit_register_nominal core.type of=ground.edit_register_nominal closed=true
+@ground.edit_register_nominal.nominal core.slot of=ground.edit_register_nominal key=nominal kind=ref type=syntax.nominal required=true
+
+@ground.edit_register_nominal.requirement core.slot of=ground.edit_register_nominal key=requirement enum=formal_register enum=professional_register required=true
+
+@ground.edit_register core.type of=ground.edit_register closed=true
+@ground.edit_register.word core.slot of=ground.edit_register key=word kind=string required=true
+@ground.edit_register.form core.slot of=ground.edit_register key=form enum=adjective enum=adverb required=true
+@ground.edit_register.requirement core.slot of=ground.edit_register key=requirement enum=formal_register enum=professional_register required=true
+
+@plan.edit_goal core.type of=plan.edit_goal closed=true
+@plan.edit_goal.source core.slot of=plan.edit_goal key=source kind=ref type=syntax.clause required=true
+@plan.edit_goal.passage core.slot of=plan.edit_goal key=passage kind=ref type=turn.passage required=true
+@plan.edit_goal.requirement core.slot of=plan.edit_goal key=requirement enum=expand_contractions enum=formal_register enum=professional_register required=true

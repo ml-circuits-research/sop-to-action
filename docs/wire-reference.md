@@ -26,10 +26,11 @@ Declares how the reader separates an opted-in directive from a supplied passage.
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
-| `purpose` | 1 | atom | Consumer of the envelope. The extraction rules join on `extract`. |
+| `purpose` | 1 | atom | Consumer of the envelope. Installed values are `extract` and `edit`. |
 | `verb` | 1+ | string | Lowercase opening verb that opts into this boundary. |
-| `prefix` | 0+ | string | Lowercase courtesy word permitted before the opening verb. |
+| `prefix` | 0+ | string | Lowercase phrase of one to four words permitted before the verb, such as `please` or `could you`. |
 | `separator` | 1 | string | Boundary punctuation followed by one space, tab, LF, or CRLF. Subsequent whitespace remains in the passage. |
+| `activation` | 0–1 | `separator` | Require the boundary punctuation somewhere in the turn before reserving the opening. An omitted value reserves the configured opening even when a delimiter is missing. |
 | `max_header` | 1 | integer 1–1,024 | Longest directive before the separator, in UTF-16 code units. |
 
 ### `turn.context`
@@ -782,6 +783,158 @@ Auditable outcome of source selection. Successful results carry the text and the
 | `text` | 0–1 | string | Verbatim text, or the ordered selected sentences joined by one space. |
 | `status` | 1 | enum (`excerpt_found`, `excerpt_short`, `excerpt_invalid`, `excerpt_limit`) | Typed outcome of selection. |
 
+## Editing a supplied passage
+
+The reader parses the header of an admitted editing envelope and retains the source passage with its original offsets. The grounding rules recognize instructions to expand contractions, as well as requests for a formal or professional register. A formal or professional request can receive a labeled partial edit. The current method changes supported expressions and preserves text outside the verified replacement spans. Extra requirements such as an email format or increased concision prevent grounding. [Grounding rules](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/syntax-to-plan/edit-source.sop) · [Method declarations](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/preferences/defaults/edit.sop)
+
+### `ground.edit_request`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `source` | 1 | ref to `syntax.clause` | Outer imperative or addressed modal clause. |
+| `passage` | 1 | ref to `turn.passage` | Admitted source envelope. |
+| `listener` | 0–1 | ref to `syntax.nominal` | Bare second-person subject proven by a supported modal frame. |
+| `verb` | 1 | string | Normalized opening verb. |
+
+### `ground.edit_passage_nominal`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `nominal` | 1 | ref to `syntax.nominal` | Scoped reference to the supplied text, such as “this note”. |
+
+### `ground.edit_contractions_nominal`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `nominal` | 1 | ref to `syntax.nominal` | Attested contractions object with supported determiners. |
+
+### `ground.edit_register`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `word` | 1 | string | Vocabulary item that identifies a desired register. |
+| `form` | 1 | `adjective`, `adverb` | Position in which the register word is licensed. |
+| `requirement` | 1 | `formal_register`, `professional_register` | Requested register represented by the word. |
+
+### `ground.edit_register_nominal`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `nominal` | 1 | ref to `syntax.nominal` | Attested style, tone, or register noun phrase. |
+| `requirement` | 1 | `formal_register`, `professional_register` | Register proven by the modifier. |
+
+### `plan.edit_goal`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `source` | 1 | ref to `syntax.clause` | Clause expressing the editing requirement. |
+| `passage` | 1 | ref to `turn.passage` | Source to which the requirement applies. |
+| `requirement` | 1 | `expand_contractions`, `formal_register`, `professional_register` | Requested operation or register. |
+
+### `plan.edit_method`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `requirement` | 1 | atom | Goal requirement that makes this method eligible. |
+| `family` | 1+ | atom | Families whose rules the plan may use. |
+| `policy` | 1 | ref to `tool.edit_policy` | Matching and budget policy. |
+| `claim` | 1 | `literal_edit`, `partial_edit` | Scope of the change the method can report. |
+
+### `plan.edit_step`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `goal` | 1 | ref to `plan.edit_goal` | Grounded request implemented by the step. |
+| `passage` | 1 | ref to `turn.passage` | Exact input passage supplied by the goal. |
+| `method` | 1 | ref to `plan.edit_method` | Unique eligible method. |
+| `policy` | 1 | ref to `tool.edit_policy` | Matching and budget policy bound to this step. |
+| `rule` | 1+ | ref to `tool.edit_rule` | Specific replacement rules collected from the selected families. |
+| `claim` | 1 | `literal_edit`, `partial_edit` | Method claim carried to reply selection. |
+
+### `cnl.edit_outcome`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `status` | 1 | atom | Tool result status that selects the template. |
+| `claim` | 0–1 | `literal_edit`, `partial_edit` | Method claim required for a claim-specific template. An omitted claim allows shared wording. |
+| `template` | 1 | ref to `cnl.template` | Template used to render this outcome. |
+
+### `tool.edit_policy`
+
+Controls proof of local replacements on the captured passage. Phrase matches compare exact text by default. Optional equivalence pairs compare alternative characters without changing either the source or its offsets. The scan records the exact original slice even when a variant licensed the match. An initial-case variant capitalizes just the initial character of the phrase and replacement when the rule begins lowercase, contains another lowercase character, and both case conversions preserve UTF-16 width. [Execution schema](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/schema/execution/span-edit.sop) · [Span-edit primitive](https://github.com/ml-circuits-research/sop-to-action/blob/main/src/runtime/span-edit.mjs)
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `boundary` | 1 | `word`, `literal` | Require both ends at word boundaries, or allow any literal substring. |
+| `quotes` | 1 | `opaque`, `literal` | Protect declared quoted spans including delimiters, or treat quote punctuation as ordinary text. |
+| `max_chars` | 1 | integer 1–50000 | Maximum passage length in UTF-16 code units. |
+| `max_candidates` | 1 | integer 1–512 | Maximum raw eligible matches before deduplication. |
+| `case` | 0–1 | `exact`, `initial` | Opt in to the initial-capital variant of a lowercase phrase. Defaults to `exact`. |
+| `equivalent` | 0+ | string | Disjoint pairs of distinct non-whitespace BMP code units. Comparison maps the first to the second. |
+| `word_joiner` | 0+ | string | Single-character punctuation that continues a word, such as an internal or possessive apostrophe. |
+| `quote_open` | 0+ | string | Single-character opening delimiter in opaque mode. |
+| `quote_close` | 0+ | string | Matching single-character closing delimiter, paired by position with `quote_open`. |
+| `escape` | 0–1 | string | Single character that escapes the next character for quote parsing in opaque mode. |
+
+Opaque mode requires a delimiter pair. It recognizes properly nested pairs and refuses unbalanced delimiters. A configured joiner embedded in a word is excluded from quote recognition, and trailing joiners do not open quotes. Policies can declare up to 16 of each of equivalence pairs, quote pairs, and word joiners.
+
+### `tool.edit_rule`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `family` | 1 | atom | Rule group selected during planning. |
+| `from` | 1 | string | Nonempty literal source phrase. |
+| `to` | 1 | string | Replacement phrase. An empty string deletes the matched span. |
+
+The scanner accepts at most 128 rule references. Source and replacement phrases can each contain at most 512 UTF-16 code units and must preserve line boundaries. Both fields are single-line strings and must differ. Identical edits at one source span collapse to one proof. Different replacements at the same span or any intersecting edits produce `ambiguous` with no edits.
+
+### `tool.edit_scan`
+
+Scan the supplied passage using the plan's policy and exact set of rule references.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `input` | 1+ | ref | Plan, passage, policy, and rule records required by the scan. |
+| `plan` | 1 | ref to `plan.edit_step` | Step that authorizes the source and exact rule set. |
+| `passage` | 1 | ref to `turn.passage` | Immutable source text for all offsets. |
+| `policy` | 1 | ref to `tool.edit_policy` | Match policy fixed by the plan. |
+| `rule` | 1+ | ref to `tool.edit_rule` | Rules authorized by that step. |
+
+### `tool.edit_span`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `passage` | 1 | ref to `turn.passage` | Original passage. |
+| `rule` | 1 | ref to `tool.edit_rule` | Rule that authorized this replacement. Identical alternatives use the lowest rule ID. |
+| `start` | 1 | integer ≥0 | Inclusive UTF-16 offset relative to the passage text. |
+| `end` | 1 | integer ≥1 | Exclusive UTF-16 offset relative to the passage text. |
+| `original` | 1 | string | Exact source substring, preserving original case and character form. |
+| `replacement` | 1 | string | Exact replacement justified by the rule and policy. |
+
+### `tool.edit_apply`
+
+Rechecks the declared rules and all proposed spans against the original passage. A missing, altered, or reordered proof fails. For a valid proof, uncovered slices are copied verbatim and replacements are applied in source order without rescanning the generated text.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `input` | 1+ | ref | Plan, passage, policy, authorized rules, and proposed spans. |
+| `plan` | 1 | ref to `plan.edit_step` | Step that authorized the scan. |
+| `passage` | 1 | ref to `turn.passage` | Original text used for verification. |
+| `policy` | 1 | ref to `tool.edit_policy` | Match policy to recheck. |
+| `rule` | 1+ | ref to `tool.edit_rule` | Exact rule set authorized by the plan. |
+| `span` | 0+ | ref to `tool.edit_span` | Proposed nonintersecting edits in source order. |
+| `status` | 1 | `ready`, `unchanged`, `ambiguous`, `limit`, `invalid` | Proposed scan outcome, independently verified before application. |
+
+### `tool.edit_result`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `plan` | 1 | ref to `plan.edit_step` | Attempted edit step. |
+| `passage` | 1 | ref to `turn.passage` | Original passage. |
+| `span` | 0+ | ref to `tool.edit_span` | Applied edits in source order, present only for `changed`. |
+| `status` | 1 | `changed`, `unchanged`, `ambiguous`, `limit`, `invalid` | Verified application outcome. |
+| `text` | 0–1 | string | Edited passage for `changed`, or the original for `unchanged`. Output is bounded to 100000 UTF-16 code units. |
+
 ### `cnl.sentence_policy`
 
 | Attribute | Cardinality | Type | Meaning |
@@ -1389,6 +1542,8 @@ Connects an activation type to a native primitive. The type must be a declared i
 | `tool_execution` | `tool.arithmetic` | `arithmetic` |
 | `tool_execution` | `tool.sequence` | `sequence_math` |
 | `tool_execution` | `tool.text_transform` | `text_transform` |
+| `tool_execution` | `tool.edit_scan` | `edit_scan` |
+| `tool_execution` | `tool.edit_apply` | `edit_apply` |
 | `tool_execution` | `tool.segment_extract` | `segment_extract` |
 | `tool_execution` | `tool.select_extract` | `select_extract` |
 | `tool_execution` | `tool.join_extract` | `join_extract` |

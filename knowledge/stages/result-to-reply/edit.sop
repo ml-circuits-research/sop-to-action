@@ -1,0 +1,10 @@
+@edit.reply_success graph.rule
+  when="tool.edit_result id=?result status=?status plan=?plan passage=?passage"
+  when="plan.edit_step id=?plan passage=?passage claim=?claim"
+  when="cnl.edit_outcome status=?status claim=?claim template=?template"
+  emit="cnl.render ref.input=?result ref.input=?template"
+
+@edit.reply_common graph.rule
+  when="tool.edit_result id=?result status=?status"
+  when="cnl.edit_outcome status=?status count.claim=0 template=?template"
+  emit="cnl.render ref.input=?result ref.input=?template"

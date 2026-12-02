@@ -1,0 +1,47 @@
+@tool.edit_policy core.type of=tool.edit_policy closed=true
+@tool.edit_policy.boundary core.slot of=tool.edit_policy key=boundary enum=word enum=literal required=true
+@tool.edit_policy.quotes core.slot of=tool.edit_policy key=quotes enum=opaque enum=literal required=true
+@tool.edit_policy.max_chars core.slot of=tool.edit_policy key=max_chars kind=integer min=1 max=50000 required=true
+@tool.edit_policy.max_candidates core.slot of=tool.edit_policy key=max_candidates kind=integer min=1 max=512 required=true
+@tool.edit_policy.case core.slot of=tool.edit_policy key=case enum=exact enum=initial
+@tool.edit_policy.equivalent core.slot of=tool.edit_policy key=equivalent kind=string many=true
+@tool.edit_policy.word_joiner core.slot of=tool.edit_policy key=word_joiner kind=string many=true
+@tool.edit_policy.quote_open core.slot of=tool.edit_policy key=quote_open kind=string many=true
+@tool.edit_policy.quote_close core.slot of=tool.edit_policy key=quote_close kind=string many=true
+@tool.edit_policy.escape core.slot of=tool.edit_policy key=escape kind=string
+
+@tool.edit_rule core.type of=tool.edit_rule closed=true
+@tool.edit_rule.family core.slot of=tool.edit_rule key=family kind=atom required=true
+@tool.edit_rule.from core.slot of=tool.edit_rule key=from kind=string required=true
+@tool.edit_rule.to core.slot of=tool.edit_rule key=to kind=string required=true
+
+@tool.edit_scan core.type of=tool.edit_scan closed=true
+@tool.edit_scan.input core.slot of=tool.edit_scan key=input kind=ref many=true required=true
+@tool.edit_scan.plan core.slot of=tool.edit_scan key=plan kind=ref type=plan.edit_step required=true
+@tool.edit_scan.passage core.slot of=tool.edit_scan key=passage kind=ref type=turn.passage required=true
+@tool.edit_scan.policy core.slot of=tool.edit_scan key=policy kind=ref type=tool.edit_policy required=true
+@tool.edit_scan.rule core.slot of=tool.edit_scan key=rule kind=ref type=tool.edit_rule many=true required=true
+
+@tool.edit_span core.type of=tool.edit_span closed=true
+@tool.edit_span.passage core.slot of=tool.edit_span key=passage kind=ref type=turn.passage required=true
+@tool.edit_span.rule core.slot of=tool.edit_span key=rule kind=ref type=tool.edit_rule required=true
+@tool.edit_span.start core.slot of=tool.edit_span key=start kind=integer min=0 required=true
+@tool.edit_span.end core.slot of=tool.edit_span key=end kind=integer min=1 required=true
+@tool.edit_span.original core.slot of=tool.edit_span key=original kind=string required=true
+@tool.edit_span.replacement core.slot of=tool.edit_span key=replacement kind=string required=true
+
+@tool.edit_apply core.type of=tool.edit_apply closed=true
+@tool.edit_apply.input core.slot of=tool.edit_apply key=input kind=ref many=true required=true
+@tool.edit_apply.plan core.slot of=tool.edit_apply key=plan kind=ref type=plan.edit_step required=true
+@tool.edit_apply.passage core.slot of=tool.edit_apply key=passage kind=ref type=turn.passage required=true
+@tool.edit_apply.policy core.slot of=tool.edit_apply key=policy kind=ref type=tool.edit_policy required=true
+@tool.edit_apply.rule core.slot of=tool.edit_apply key=rule kind=ref type=tool.edit_rule many=true required=true
+@tool.edit_apply.span core.slot of=tool.edit_apply key=span kind=ref type=tool.edit_span many=true
+@tool.edit_apply.status core.slot of=tool.edit_apply key=status enum=ready enum=unchanged enum=ambiguous enum=limit enum=invalid required=true
+
+@tool.edit_result core.type of=tool.edit_result closed=true
+@tool.edit_result.plan core.slot of=tool.edit_result key=plan kind=ref type=plan.edit_step required=true
+@tool.edit_result.passage core.slot of=tool.edit_result key=passage kind=ref type=turn.passage required=true
+@tool.edit_result.span core.slot of=tool.edit_result key=span kind=ref type=tool.edit_span many=true
+@tool.edit_result.status core.slot of=tool.edit_result key=status enum=changed enum=unchanged enum=ambiguous enum=limit enum=invalid required=true
+@tool.edit_result.text core.slot of=tool.edit_result key=text kind=string
