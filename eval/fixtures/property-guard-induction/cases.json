@@ -1,0 +1,26 @@
+{
+  "development": [
+    ["librarian", true],
+    ["astronaut", true],
+    ["coach", false],
+    ["sundial", false],
+    ["marmot", false],
+    ["generosity", false]
+  ],
+  "heldOut": [
+    ["geologist", true],
+    ["dentist", true],
+    ["tailor", true],
+    ["nurse", true],
+    ["cello", false],
+    ["harbor", false],
+    ["guide", false],
+    ["falcon", false],
+    ["uncertainty", false],
+    ["bookcartwright", false],
+    ["steward", true]
+  ],
+  "historicalControl": [
+    ["pilot", false]
+  ]
+}

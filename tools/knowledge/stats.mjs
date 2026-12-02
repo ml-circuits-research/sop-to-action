@@ -47,7 +47,7 @@ for (const stage of stages.values()) {
   };
   for (const path of defaultPaths) defaultWorlds.add(path);
 }
-const templates = [...defaultWorlds].flatMap(readWorld).filter(wire => wire.type === 'cnl.template').length;
+const defaults = [...defaultWorlds].flatMap(readWorld);
 const portable = resolve(knowledge, 'data/browser.sqlite');
 const path = values.db ?? (existsSync(portable) ? portable : resolve(knowledge,'data/knowledge.sqlite'));
 const db = new DatabaseSync(path, { readOnly: true });
@@ -56,7 +56,9 @@ try {
   const info = {
     records: sources.reduce((count, row) => count + row.records, 0),
     sources, localSchemaFiles: Object.keys(schemas).length, localTypes: localTypes.size,
-    schemas, externalSyntaxTypes: new Set(declaredTypes(externalSyntax)).size, stages: interpreters, templates,
+    schemas, externalSyntaxTypes: new Set(declaredTypes(externalSyntax)).size, stages: interpreters,
+    templates: defaults.filter(wire => wire.type === 'cnl.template').length,
+    fragmentTemplates: defaults.filter(wire => wire.type === 'cnl.fragment_template').length,
   };
   info.database = path;
   if (db.prepare("SELECT 1 FROM sqlite_schema WHERE name='graph_sources'").get()) {
