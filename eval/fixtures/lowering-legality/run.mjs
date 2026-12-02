@@ -41,7 +41,7 @@ const mutations = {
   },
 };
 
-function benchmarkRow(example, originals, validator, production, stage, registry, schemas) {
+function benchmarkRow(example, originals, check) {
   let original = originals.get(example.fixture);
   if (!original) {
     const fixture = cases.find(({ id, stage: name }) => id === example.fixture && name === 'plan_to_tool');
@@ -54,9 +54,13 @@ function benchmarkRow(example, originals, validator, production, stage, registry
   const targets = structuredClone(original.execution.outputs);
   if (example.mutation) mutations[example.mutation](source, targets);
 
+  return { ...example, ...check(source, targets) };
+}
+
+function checkLegality(source, targets, validator, production, stage, registry, schemas) {
   const baseline = targets.every(wire => production.outputTypes.has(wire.type))
     && validator.validate([...source, ...targets], { strictUnknownTypes: true }).ok;
-  if (!baseline) return { ...example, baseline, legality: false, ruleViolations: [] };
+  if (!baseline) return { baseline, legality: false, ruleViolations: [] };
   const circuit = new Circuit([...source, ...targets]);
   for (const { id } of source.filter(wire => wire.type === 'plan.step')) {
     circuit.addWire(circuit.makeWire('experiment.source.' + id, 'legality.source', { step: id }, { step: 'ref' }));
@@ -65,11 +69,11 @@ function benchmarkRow(example, originals, validator, production, stage, registry
     circuit.addWire(circuit.makeWire('experiment.target.' + id, 'legality.target', { activation: id }, { activation: 'ref' }));
   }
   const checked = executeWireStage(circuit.wires, stage, registry, { schemas, maxWaves: 16, maxFirings: 128 });
-  if (checked.status !== 'quiescent') throw new Error('Incomplete legality check: ' + example.id);
+  if (checked.status !== 'quiescent') throw new Error('Incomplete legality check: ' + checked.status);
   const ruleViolations = checked.outputs.map(wire => ({
     kind: attrFirst(wire, 'kind'), witness: attrFirst(wire, 'witness'),
   }));
-  return { ...example, baseline, legality: ruleViolations.length === 0, ruleViolations };
+  return { baseline, legality: ruleViolations.length === 0, ruleViolations };
 }
 
 function summarize(rows, criterion) {
@@ -80,7 +84,7 @@ function summarize(rows, criterion) {
   };
 }
 
-export function runLegalityExperiment() {
+export function compileLegalityCheck() {
   const { validator, program: [{ stage: production }] } = compileWireProgram(null, 'plan_to_tool');
   validator.loadSchemaText(read('schema.sop'));
   const [stage] = parseWireStages(read('stage.sop')).values();
@@ -88,8 +92,13 @@ export function runLegalityExperiment() {
   preflightGraphRules(rules, stage, { schemaValidator: validator, world: 'lookup.sop' });
   const registry = new Map([['exec.graph', graphRulePrimitive(rules, { maxFirings: 128 })]]);
   const schemas = new Map([[stage.inputSchema, validator], [stage.outputSchema, validator]]);
+  return (source, targets) => checkLegality(source, targets, validator, production, stage, registry, schemas);
+}
+
+export function runLegalityExperiment() {
+  const check = compileLegalityCheck();
   const originals = new Map();
-  const rows = manifest.map(example => benchmarkRow(example, originals, validator, production, stage, registry, schemas));
+  const rows = manifest.map(example => benchmarkRow(example, originals, check));
   return {
     total: rows.length,
     groups: Object.fromEntries(['development', 'mutation', 'holdout'].map(group => {
