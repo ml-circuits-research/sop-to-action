@@ -1,0 +1,32 @@
+{
+ "ensemble": {
+  "naturalness": 3,
+  "correctness": 3,
+  "note": "Turns 1, 2, 4, 5, 15, 16 and 17 are the same 'Want to stay with X or switch to something else?' filler (D11) instead of 18% of 250, and turns 9 and 11 fabricate a running guide and a lake-patch puzzle (D9), though turns 18 and 20 give 45 and 62.1371."
+ },
+ "decision-table": {
+  "naturalness": 2,
+  "correctness": 2,
+  "note": "Turn 2 answers '18 percent of 250' with Euro and staff glosses and turn 7 with a three-clause 'what money eats' run-on (D1/D9), plus meta-repeat debris at turn 11 and six D11 filler turns."
+ },
+ "beam-kernel": {
+  "naturalness": 2,
+  "correctness": 2,
+  "note": "Turns 7 and 9 are chained 'my knowledge circuits don't record ...' run-ons ending in the stray tail 'A month of the year.' (machine debris), and turn 2 is again pure D11 filler instead of 45."
+ },
+ "horn-regression": {
+  "naturalness": 3,
+  "correctness": 3,
+  "note": "Shortest gloss chains of the six (turn 8 stops at the kilometre entry) and turns 18/20 give 45 and 62.1371, but turns 1, 2, 4, 5, 10, 15, 16, 17 still answer with the same D11 filler and turn 11 leaks the lake-patch shard (D9)."
+ },
+ "guided-synthesis": {
+  "naturalness": 2,
+  "correctness": 3,
+  "note": "Turns 3, 4, 7 and 10 are bare 'Recorded: <user sentence>' echoes (machine debris) and turn 2 abstains instead of computing 45, though that abstention is honest and turns 18/20 are right; byte-identical to episodic-qud, so identical scores."
+ },
+ "episodic-qud": {
+  "naturalness": 2,
+  "correctness": 3,
+  "note": "Transcript byte-identical to guided-synthesis: four 'Recorded:' echoes at turns 3, 4, 7, 10, an honest but wrong abstention at turn 2 for an arithmetic the system does handle, and correct values only at 18/20."
+ }
+}

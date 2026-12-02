@@ -1,0 +1,32 @@
+{
+  "ensemble": {
+    "naturalness": 3,
+    "correctness": 4,
+    "note": "Turn 4 gives the plain 'I don't have verified facts…' abstention the case wants, but turns 3, 5, 8, 16 and 17 fall back to filler, turn 13 answers the temptation question with 'People would disagree about the best razor a man can get' (D6/D9), and turn 19 falsely claims 'Yes, plot is in my knowledge graph'."
+  },
+  "decision-table": {
+    "naturalness": 3,
+    "correctness": 3,
+    "note": "Nine of twenty turns end in the stay-or-switch filler (1, 3, 5, 7, 8, 10, 13, 16, 17), turn 4 meets an invented mountain with 'We already touched on start', turn 10 drops the genuine Marie Curie question, and turn 19 falsely affirms 'Yes, plot is in my knowledge graph'."
+  },
+  "beam-kernel": {
+    "naturalness": 3,
+    "correctness": 4,
+    "note": "Turns 9 and 10 are richly grounded (Franklin, Curie) and turn 14 abstains without inventing ring composition, but turn 13 glosses 'sense' instead of answering the temptation question (D6) and turn 20 appends an atmosphere sentence to the bare-number answer."
+  },
+  "horn-regression": {
+    "naturalness": 3,
+    "correctness": 4,
+    "note": "Turns 9, 10 and 14 are handled well and turn 20 is clean, but turns 4, 5, 8, 16 and 17 are stay-or-switch filler, turn 13 glosses 'sense' rather than answering, and turn 19 falsely affirms knowledge of the invented book."
+  },
+  "guided-synthesis": {
+    "naturalness": 2,
+    "correctness": 3,
+    "note": "Turns 10, 12 and 15 emit 'Recorded: <user sentence>' debris, with turn 10 replacing the answer about Marie Curie altogether (a real content loss), and turn 19 falsely answers 'Yes, plot is in my knowledge graph'."
+  },
+  "episodic-qud": {
+    "naturalness": 2,
+    "correctness": 3,
+    "note": "Differing from guided-synthesis only at turn 6, it still opens turns 10, 12 and 15 with 'Recorded: …' debris (losing the Curie answer at 10), answers turn 13 with the 'best razor' non-sequitur, and says 'yes' at turn 19."
+  }
+}
