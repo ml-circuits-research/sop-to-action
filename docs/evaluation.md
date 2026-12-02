@@ -22,6 +22,28 @@ Through the semantic and artifact context changes, all four mixed replay cohorts
 
 A blind, optional Luna check gave the definition of *pronouns* 0/3 before the change and 3/3 afterwards. A source-backed band description scored 1/3. Rebuilding its source removed a truncated tail, but the new reply still scored 1/3 for lack of detail. Only that changed reply was rejudged. A database citation, a frozen content marker and public usefulness measure different properties. [Recorded rubric, selection and hashes](https://github.com/ml-circuits-research/sop-to-action/blob/main/eval/fixtures/information-transfer/optional-quality-audit.json)
 
+### Fresh 1% WildChat replay
+
+Seed `witnessed-context-03` selected 200 of the 20,000 English conversations, covering 347 turns. Compared with the two earlier WildChat samples, 194 conversations and 337 turns were new. The same saved BrainVSS syntax drove both the baseline at `92b059e` with its earlier SQLite pack and the current runtime with the rebuilt pack. All 347 public replies and outcome codes agreed across versions and between the live candidate and its replay.
+
+| Observation | Turns |
+| --- | ---: |
+| BrainVSS reported an analysis / no match / reader error | 342 / 2 / 3 |
+| First empty stage at grounding / refinement | 343 / 2 |
+| Produced semantic wires before the empty grounding stage | 282 of 343 |
+| Completed every required stage | 2 of 347 |
+| Public outcome `unsupported` / `missing` / `document_unavailable` | 343 / 2 / 2 |
+| Repeated the preceding reply within the conversation | 144 |
+
+Both complete paths ended in a source miss. The automatic abstention signal fired on all 347 replies. No turn had a scored content or format check, so this sample supplies no graded correctness percentage. It does show zero found results and how often an available syntax circuit fails to become an executable request. Among the 282 nonempty semantic outputs before grounding stopped, 197 included a mention and its resolution state, 172 a nominal phrase, 54 a reference site and 12 a tentative nominal phrase. Types can co-occur.
+
+The live run took 34 minutes 12 seconds on this machine. Replaying the saved syntax through the current runtime took 21 seconds, including execution and reporting. The baseline replay ran concurrently and took 22 seconds. The recorded parse digest was `6fd80ef2917b2652f34fef4e3f853ca5a6852b4a95bb7151ac71401000628104`. Run these commands from the repository root with the installed SQLite pack and BrainVSS reader:
+
+```sh
+npm run eval -- --pool wildchat-1m --percent 1 --sample-seed witnessed-context-03 --record-syntax build/fresh.syntax.json --report build/fresh.live.json
+npm run eval -- --replay-syntax build/fresh.syntax.json --report build/fresh.replay.json
+```
+
 ### Identity checks before removing a definite article
 
 With a frozen set of 48 Wikidata label pairs, compiled into 96 description requests, the new rule delivered the indexed bare-title description for all 12 title-cased requests whose two labels uniquely identified the same entity. The baseline delivered none of those 12. Under lowercase wording the baseline delivered a bare-title description on all 12 different-identity pairs and all 12 ambiguous pairs. The new rule suppressed all 24 substitutions. On 12 lowercase requests where the graph has no bare identity, the established grammatical fallback still delivered the bare-title record. Entity identity is unverified on those requests. Controlled syntax verified 96/96 graph observations and the fixed BrainVSS replay verified 94/96. A source title alone cannot certify the cross-source identity of an encyclopedia record. [Selection, independent checker and receipts](https://github.com/ml-circuits-research/sop-to-action/tree/main/eval/fixtures/article-identity)
