@@ -8,6 +8,10 @@ Olivaw is an English-language symbolic chat assistant named after R. Daneel Oliv
 2. Binding adds entities and lexical cues. The [intent patterns](knowledge/rules/intent/patterns.sop) produce `turn.intent` wires. For supported request kinds the [goal maps](knowledge/rules/plan/goal-maps.sop) and [templates](knowledge/rules/plan/templates.sop) emit a goal and ordered steps. The shared planner resolves required capability tags against [declared operations](knowledge/tools/ops.sop) before candidate strategies run. Some intents explicitly delegate planning to the strategy.
 3. Candidate strategies work on circuit forks. The request dispatcher runs the named tool, which publishes a finding. The reply layer realizes the selected answer. Use `/debug` for the stages or `/circuit` for the SOP data. [Planning design](docs/design/m8-plan-first.md) · [English search with sources](docs/design/search.md)
 
+## How chat preferences work
+
+“From now on, answer in one word” sets a session preference. “For this question, answer normally” takes precedence for a single response. A later standing instruction replaces the earlier value for that key. Other keys, such as permission to ask follow-up questions, retain their values. On a request to edit supplied text, the tool returns the edited document. Instructions inside that document belong to its content. The winning values and their sources appear in `constraint.resolved` wires, available through `/circuit`. [Preference layers](docs/wiki/preferences.html) · [Test conversation](eval/cases/chat-preference-in-edit/chat.md)
+
 ## Architecture & Vision
 
 - [Architecture review, knowledge inventory and measured chat quality](asta_review.md)

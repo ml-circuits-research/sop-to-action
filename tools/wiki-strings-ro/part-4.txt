@@ -18,16 +18,19 @@ turnurile sociale primesc o confirmare caldă și variată (`warm`), o scurtă r
 <a href="preferences.html">Preferințe</a> documentează unde stă fiecare strat și cum se combină valorile.
 Invariantele nucleului (alt dialect)
 <code>knowledge/rules/beam-kernel/refinements.sop</code> declară de asemenea 5 wire-uri `discourse.constraint`, dar cu `rule_kind=` — acelea sunt invariantele dure ale ConstraintVerifier folosite de beam-kernel și guided-synthesis (`require_lowering`, `forbid_ungrounded`, `forbid_repeat`, `forbid_cliche`, `concise_direct`), nu reguli de politică a răspunsului.
-Trei straturi, un singur obiect
-Fiecare op primește același `ctx.prefs` — o instanță `EffectivePrefs` construită per turn. Răspunde la `get`/`getAll`/`getBool`/`getNumber`/`all` cu valorile de sesiune mai întâi și cu depozitul global al doilea și nu trebuie să știe niciodată din ce strat provine o valoare.
+Straturile de preferințe și constrângeri
+`plan.resolve_constraints` rezolvă fiecare cheie înainte de rularea strategiei. `EffectivePrefs` oferă operațiilor valorile rezolvate prin `ctx.prefs` și folosește ca rezervă valorile de sesiune și cele globale.
 unde se află
 cum se scrie
 cerere
-turnul curent / apelul API
-<b>neimplementat</b> — <code>effectivePrefs(globalStore, session)</code> combină astăzi doar două straturi; o suprascriere per cerere este pe <a href="roadmap.html">foaia de parcurs</a>
+circuitul turnului curent
+o intenție de preferință cu `arg.scope=turn` furnizează o valoare doar pentru acest răspuns
+sarcină
+-
+wire-urile `constraint.policy` se aplică anumitor intenții și își declară prioritatea față de sesiune
 sesiune
 `session.prefs` (în memorie)
-scrisă de `applyStatePrefIntents` din intențiile `state_pref` după fiecare turn — de ex. "keep it short" setează `max_sentences=2`
+`applyStatePrefIntents` salvează după turn actualizările `state_pref` care se aplică în sesiune
 global
 `knowledge/preferences/*.sop` (wire-uri `agent.pref`)
 încărcate și validate strict de `PreferenceStore` la construirea synthesizer-ului; expuse ca `catalog.prefs`
@@ -35,27 +38,26 @@ implicite
 codul (`resolveReplyStyle`, valori de rezervă per op)
 folosite când niciun strat nu definește cheia
 Ordinea de rezolvare
-O intenție `state_pref` a acestei sesiuni (de exemplu `arg.pref=max_sentences arg.val=2`) — `EffectivePrefs.get` verifică mai întâi `session.prefs` și o returnează.
-Depozitul global `agent.pref` (`knowledge/preferences/*.sop`), a doua căutare.
+O preferință explicită pentru turnul curent are cea mai mare prioritate pentru cheia sa.
+O politică de sarcină aplicabilă, marcată cu `beats_session=true`, are prioritate față de o preferință de sesiune. De exemplu, la corectarea unui text, constrângerile de sarcină cer redarea exactă a textului corectat și omiterea întrebărilor de continuare.
+O preferință de sesiune are prioritate față de o politică de sarcină aplicabilă, marcată cu `beats_session=false`.
+O politică de sarcină aplicabilă, marcată cu `beats_session=false`, are prioritate față de preferințele globale.
+Depozitul global `agent.pref` furnizează valorile comune întregului proiect.
 Valoarea implicită din cod a consumatorului (implicitele `resolveReplyStyle`: `max_sentences=4`, `prefer_contrasts=true`, `prefer_memory_bridges=true`, `pref.followups=true`).
-Deoarece stratul de sesiune câștigă, o afirmație a utilizatorului poate strânge sau relaxa stilul casei, dar nu poate fi niciodată suprascrisă de acesta.
+Circuitul turnului înregistrează valoarea și modul selectate în `constraint.resolved`, împreună cu `source_layer` și, când este cazul, stratul înlocuit în `overrode` și originea în `via_policy` sau `via_intent`.
 Wire-urile globale `agent.pref`
 -
-Două wire-uri, ambele `agent.pref`: `pref.style` (butoanele de lungime, ton și împletire) și `pref.naturalness` (comutatoarele de naturalitate `pref.*` pe care le citește calea răspunsului). Semnificația lor este documentată lângă ele, în fișierul însuși.
+Fișierele globale de stil documentează fiecare setare lângă wire-ul ei.
 Schema care le ține oneste
 `agent.pref` este un tip închis, cu sloturi numite pentru cheile cunoscute și un slot cu prefix `pref.` pentru cele viitoare, astfel încât o cheie de preferință nouă se validează fără a edita schema (`prefix=true many=true`).
 cheie de slot
 Documentația completă a sloturilor: <a href="schemas.html#type-agent.pref">agent.pref în pagina de schemă</a>.
 Cum se enunță o preferință
-Stratul de intenție recunoaște enunțurile; hostul le combină. Doar aceste 6 pattern-uri emit astăzi `state_pref`:
+Cheile de preferință cu domeniu de aplicare sunt `max_sentences`, `pref.followups` și `pref.answer_format`.
+O nouă valoare de sesiune o înlocuiește pe cea anterioară pentru aceeași cheie. O excepție pentru un singur turn expiră după răspuns, iar valoarea de sesiune se aplică din nou. Celelalte chei își păstrează valorile.
+„From now on, answer in one word” stabilește un format pentru sesiune. „For this question, answer normally” îl suspendă pentru un singur răspuns. „From now on, answer normally” restabilește formatul obișnuit pentru sesiune.
 valoare de cue
--
--
--
--
--
--
-`applyStatePrefIntents` (partea de host) copiază `arg.pref`/`arg.val` în `session.prefs` pentru restul sesiunii; op-ul `chat.reply` în sine rămâne pur și nu scrie niciodată stare de sesiune.
+Rezolvarea constrângerilor ia în calcul actualizările de sesiune și în turnul curent. Hostul salvează doar actualizările de sesiune, astfel că turnul următor începe fără suprascrierile temporare.
 Cum este organizat arborele
 `knowledge/` are trei roluri, iar loader-ul le tratează diferit:
 <code>knowledge/preferences/</code> — wire-uri de stil <code>agent.pref</code> (vezi <a href="preferences.html">Preferințe</a>).

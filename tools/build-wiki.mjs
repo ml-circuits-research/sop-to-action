@@ -2125,31 +2125,33 @@ function pagePreferences(ctx) {
   const { prefs, intents, schemas } = ctx;
   const prefSchema = schemas.find((schema) => schema.file === 'w.s2a.pref.schema.sop');
   const prefType = prefSchema ? prefSchema.types.find((type) => type.name === 'agent.pref') : null;
-  const statePrefPatterns = intents.patterns.filter((pattern) => pattern.kind === 'state_pref');
+  const scopedPrefPatterns = intents.patterns.filter((pattern) => pattern.args.pref && pattern.args.scope);
 
   const layerRows = [
-    ['request', 'the current turn / the API call', `<b>not implemented</b> — <code>${'effectivePrefs(globalStore, session)'}</code> merges only two layers today; a per-request override is on the ${wiki('roadmap.html', 'roadmap')}`],
-    ['session', '`session.prefs` (in memory)', 'written by `applyStatePrefIntents` from `state_pref` intents after every turn — e.g. "keep it short" sets `max_sentences=2`'],
+    ['request', 'the current turn circuit', 'a preference intent with `arg.scope=turn` supplies a value for this reply only'],
+    ['task', '`knowledge/rules/plan/refinement.sop`', '`constraint.policy` wires apply to specific intents and declare their priority relative to the session'],
+    ['session', '`session.prefs` (in memory)', '`applyStatePrefIntents` commits standing `state_pref` updates after the turn'],
     ['global', '`knowledge/preferences/*.sop` (`agent.pref` wires)', 'loaded and strictly validated by `PreferenceStore` at synthesizer construction; exposed as `catalog.prefs`'],
     ['defaults', 'the code (`resolveReplyStyle`, per-op fallbacks)', 'used when no layer defines the key'],
   ];
 
   const body = [
-    h2('Three layers, one object'),
-    p('Every op receives the same `ctx.prefs` — an `EffectivePrefs` instance built per turn. It answers `get`/`getAll`/'
-      + '`getBool`/`getNumber`/`all` with session values first and the global store second, and never needs to know which layer'
-      + ' a value came from.'),
+    h2('Preference and constraint layers'),
+    p('`plan.resolve_constraints` resolves each key before the strategy runs. `EffectivePrefs` exposes the resolved values to ops through `ctx.prefs` and falls back to the session and global stores.'),
     table(['layer', 'where it lives', 'how it is written'], layerRows),
     src(['src/knowledge/preferences.mjs', 'knowledge/preferences/style.sop', 'src/index.mjs']),
 
     h2('Resolution order'),
     ol([
-      'A `state_pref` intent of this session (for example `arg.pref=max_sentences arg.val=2`) — `EffectivePrefs.get` checks `session.prefs` first and returns it.',
-      'The global `agent.pref` store (`knowledge/preferences/*.sop`), the second lookup.',
+      'An explicit current-turn preference wins for its key.',
+      'A matching task policy marked `beats_session=true` wins over a standing preference. Proofreading, for example, has task constraints for verbatim output and no follow-up questions.',
+      'A standing session preference wins over a matching task policy marked `beats_session=false`.',
+      'A matching task policy marked `beats_session=false` wins over global preferences.',
+      'The global `agent.pref` store supplies project-wide values.',
       'The code default of the consumer (`resolveReplyStyle` defaults: `max_sentences=4`, `prefer_contrasts=true`, `prefer_memory_bridges=true`, `pref.followups=true`).',
     ]),
-    p('Because the session layer wins, a user statement can tighten or relax the house style but can never be overridden by it.'),
-    src(['src/knowledge/preferences.mjs', 'src/rewriters/transforms.mjs']),
+    p('The turn circuit records the winning value and mode in `constraint.resolved`, with `source_layer` and, when applicable, the displaced layer in `overrode` and the origin in `via_policy` or `via_intent`.'),
+    src(['src/rewriters/planner.mjs', 'knowledge/rules/plan/refinement.sop', 'src/knowledge/preferences.mjs']),
 
     h2('The global `agent.pref` wires'),
     ...prefs.map((file) => [
@@ -2160,8 +2162,7 @@ function pagePreferences(ctx) {
         entry.values.map((value) => c(value)).join(' '),
       ]))),
     ].join('\n')),
-    p('Two wires, both `agent.pref`: `pref.style` (length, tone and weave knobs) and `pref.naturalness` (the `pref.*` '
-      + 'naturalness switches the reply path reads). Their meaning is documented next to them in the file itself.'),
+    p('The global style files document each setting next to its wire.'),
     src(prefs.map((file) => file.path)),
 
     h2('The schema that keeps them honest'),
@@ -2182,14 +2183,15 @@ function pagePreferences(ctx) {
     src(['schemas/w.s2a.pref.schema.sop']),
 
     h2('How a preference gets stated'),
-    p(`The intent layer recognises the statements; the host merges them. Only these ${statePrefPatterns.length} patterns emit ` + '`state_pref` today:'),
-    table(['pattern', 'cue value', 'payload'], statePrefPatterns.map((pattern) => [
+    p('The scoped preference keys are `max_sentences`, `pref.followups` and `pref.answer_format`.'),
+    p('A new standing value replaces the previous value for the same key. A one-turn exception expires after the reply and the standing value resumes. Other keys keep their own values.'),
+    p('“From now on, answer in one word” sets a standing format. “For this question, answer normally” lifts it for one reply. “From now on, answer normally” restores normal answers for the session.'),
+    table(['pattern', 'cue value', 'payload'], scopedPrefPatterns.map((pattern) => [
       c(pattern.name),
       pattern.whenCue.map((value) => esc(value)).join(', ') || '<span class="muted">—</span>',
       Object.entries(pattern.args).map(([key, values]) => `${c(`arg.${key}`)}=${values.map((v) => esc(v)).join('|')}`).join(' ') || '<span class="muted">—</span>',
     ])),
-    p('`applyStatePrefIntents` (host side) copies `arg.pref`/`arg.val` into `session.prefs` for the rest of the session; the '
-      + '`chat.reply` op itself stays pure and never writes session state.'),
+    p('The resolver uses standing updates on the current turn too. The host commits only the session updates, so the next turn starts without the temporary overrides.'),
     src(['knowledge/rules/intent/patterns.sop', 'src/knowledge/preferences.mjs']),
   ].join('\n');
 
