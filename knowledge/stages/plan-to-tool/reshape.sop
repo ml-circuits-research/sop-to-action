@@ -1,0 +1,8 @@
+@reshape.lower graph.rule
+  when="plan.reshape_step id=?step goal=?goal method=?method source=?source input_unit=?unit output_layout=?layout all.count=?count"
+  when="plan.reshape_goal id=?goal source=?source input_unit=?unit output_layout=?layout all.count=?count"
+  when="plan.reshape_method id=?method input_unit=?unit output_layout=?layout"
+  when="turn.passage id=?source turn=?turn"
+  when="turn.input id=?turn"
+  unless="plan.reshape_step different.id=?step"
+  emit="tool.reshape ref.input=?step ref.input=?goal ref.input=?source ref.input=?turn ref.input=?method"

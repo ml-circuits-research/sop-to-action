@@ -110,6 +110,9 @@
   rule_world=syntax-to-plan/document-act.sop input_type=ground.document_act_frame internal_type=ground.document_act_head internal_type=ground.document_object_port
   input_type=sem.nominal_phrase output_type=plan.document_act output_type=plan.document_act_ready
 
+  rule_world=syntax-to-plan/reshape.sop context_world=preferences/defaults/reshape-grounding.sop
+  internal_type=ground.reshape_frame internal_type=ground.reshape_scope internal_type=ground.reshape_count output_type=plan.reshape_goal
+
 @refine wire.stage
   name=plan_refinement entry=exec.graph interface=graph_rewrite after=syntax_to_plan
   input_schema=goal output_schema=plan
@@ -164,6 +167,9 @@
   rule_world=plan-refinement/document-act.sop context_world=cnl/document-act-layouts.sop
   input_type=plan.document_act input_type=plan.document_act_ready input_type=cnl.document_act_layout output_type=plan.document_act_step
 
+  rule_world=plan-refinement/reshape.sop context_world=preferences/defaults/reshape.sop
+  input_type=plan.reshape_goal input_type=plan.reshape_method input_type=turn.passage output_type=plan.reshape_step
+
 @lower wire.stage
   name=plan_to_tool entry=exec.graph interface=graph_rewrite after=plan_refinement
   input_schema=plan output_schema=invocation
@@ -190,6 +196,9 @@
   input_type=plan.document_step input_type=cnl.document_layout input_type=cnl.template output_type=tool.template_render
   input_type=plan.document_act_step input_type=cnl.document_act_layout
 
+  rule_world=plan-to-tool/reshape.sop input_type=plan.reshape_goal input_type=plan.reshape_method input_type=plan.reshape_step
+  input_type=turn.passage output_type=tool.reshape
+
 @call wire.stage
   name=tool_execution interface=native after=plan_to_tool
   input_schema=invocation output_schema=result
@@ -214,6 +223,9 @@
   rule_world=tool-execution/field-compare.sop input_type=tool.field_compare input_type=plan.claim_assertion output_type=tool.field_comparison
 
   rule_world=tool-execution/template-render.sop input_type=tool.template_render output_type=tool.template_result output_type=tool.template_unit
+
+  rule_world=tool-execution/reshape.sop input_type=tool.reshape input_type=plan.reshape_step input_type=plan.reshape_goal input_type=plan.reshape_method
+  output_type=tool.reshape_result output_type=tool.reshape_unit
 
 @select wire.stage
   name=result_to_reply entry=exec.graph interface=graph_rewrite after=tool_execution
@@ -263,6 +275,9 @@
   rule_world=result-to-reply/document-compose.sop context_world=cnl/document-compose.sop
   input_type=plan.document_goal input_type=plan.document_step input_type=plan.document_act_step input_type=tool.template_render input_type=tool.template_result
 
+  rule_world=result-to-reply/reshape.sop context_world=cnl/reshape.sop
+  input_type=tool.reshape input_type=tool.reshape_result input_type=plan.reshape_step
+
 @speak wire.stage
   name=realization entry=exec.graph interface=graph_rewrite after=result_to_reply
   input_schema=message output_schema=reply
@@ -276,6 +291,8 @@
   binding_world=realization/bounded-composition.sop input_type=cnl.bounded_compose
 
   input_type=cnl.claim_assessment
+
+  input_type=tool.reshape_result
 
 @session-export wire.stage
   name=session_export entry=exec.graph interface=graph_rewrite after=realization

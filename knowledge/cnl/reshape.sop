@@ -1,0 +1,5 @@
+@reshape.found cnl.template scope=reshape status=reshape_found pattern="{value}"
+@reshape.invalid cnl.template scope=reshape status=reshape_invalid pattern="I could not verify the supplied text and its layout."
+@reshape.unsupported cnl.template scope=reshape status=reshape_unsupported pattern="I could not reformat the supplied text while preserving its wording."
+@reshape.count_mismatch cnl.template scope=reshape status=reshape_count_mismatch pattern="The supplied text does not have the requested number of units for this layout."
+@reshape.limit cnl.template scope=reshape status=reshape_limit pattern="The supplied text exceeds the supported reformatting limits."

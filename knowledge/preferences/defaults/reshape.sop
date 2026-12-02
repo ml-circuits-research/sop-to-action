@@ -1,0 +1,2 @@
+@reshape.method.bullets plan.reshape_method input_unit=sentence output_layout=bullet_lines
+@reshape.method.paragraph plan.reshape_method input_unit=numbered_line output_layout=single_paragraph

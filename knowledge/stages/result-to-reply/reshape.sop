@@ -1,0 +1,17 @@
+@reshape.reply_found graph.rule
+  when="tool.reshape_result id=?result invocation=?call step=?step source=?source status=reshape_found count.value=1 unit=?unit"
+  when="tool.reshape id=?call input=?step input=?source"
+  when="plan.reshape_step id=?step source=?source"
+  when="turn.passage id=?source"
+  when="cnl.template id=?template scope=reshape status=reshape_found"
+  unless="tool.reshape_result different.id=?result"
+  emit="cnl.render ref.input=?result ref.input=?template"
+
+@reshape.reply_refusal graph.rule
+  when="tool.reshape_result id=?result invocation=?call step=?step source=?source status=?status different.status=reshape_found count.value=0 count.unit=0"
+  when="tool.reshape id=?call input=?step input=?source"
+  when="plan.reshape_step id=?step source=?source"
+  when="turn.passage id=?source"
+  when="cnl.template id=?template scope=reshape status=?status"
+  unless="tool.reshape_result different.id=?result"
+  emit="cnl.render ref.input=?result ref.input=?template"

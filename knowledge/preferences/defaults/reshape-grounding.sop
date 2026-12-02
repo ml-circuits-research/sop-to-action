@@ -1,0 +1,8 @@
+@reshape.format_markers graph.value_class member="as" member="into"
+@reshape.preservation_verbs graph.value_class member="changing" member="altering"
+@reshape.preserved_nouns graph.value_class member="wording" member="words"
+@reshape.preserved_determiners graph.value_class member="the" member="any"
+@reshape.bullet_points graph.value_class member="point" member="points"
+@reshape.bullets graph.value_class member="bullet" member="bullets"
+@reshape.numbered_determiners graph.value_class member="this" member="the"
+@reshape.one_paragraph graph.value_class member="a" member="one" member="1"

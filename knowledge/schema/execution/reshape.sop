@@ -1,0 +1,18 @@
+@tool.reshape core.type of=tool.reshape closed=true
+@tool.reshape.input core.slot of=tool.reshape key=input kind=ref type=plan.reshape_step type=plan.reshape_goal type=plan.reshape_method type=turn.passage type=turn.input many=true required=true
+
+@tool.reshape_result core.type of=tool.reshape_result closed=true
+@tool.reshape_result.invocation core.slot of=tool.reshape_result key=invocation kind=ref type=tool.reshape required=true
+@tool.reshape_result.step core.slot of=tool.reshape_result key=step kind=ref type=plan.reshape_step required=true
+@tool.reshape_result.source core.slot of=tool.reshape_result key=source kind=ref type=turn.passage required=true
+@tool.reshape_result.status core.slot of=tool.reshape_result key=status enum=reshape_found enum=reshape_invalid enum=reshape_unsupported enum=reshape_count_mismatch enum=reshape_limit required=true
+@tool.reshape_result.value core.slot of=tool.reshape_result key=value kind=string
+@tool.reshape_result.unit core.slot of=tool.reshape_result key=unit kind=ref type=tool.reshape_unit many=true
+
+@tool.reshape_unit core.type of=tool.reshape_unit closed=true
+@tool.reshape_unit.source core.slot of=tool.reshape_unit key=source kind=ref type=turn.passage required=true
+@tool.reshape_unit.source_start core.slot of=tool.reshape_unit key=source_start kind=integer min=1 required=true
+@tool.reshape_unit.source_end core.slot of=tool.reshape_unit key=source_end kind=integer min=1 required=true
+@tool.reshape_unit.output_start core.slot of=tool.reshape_unit key=output_start kind=integer min=0 required=true
+@tool.reshape_unit.output_end core.slot of=tool.reshape_unit key=output_end kind=integer min=1 required=true
+@tool.reshape_unit.text core.slot of=tool.reshape_unit key=text kind=string required=true

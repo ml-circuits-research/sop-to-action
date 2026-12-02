@@ -1,3 +1,4 @@
+import { executeReshape } from './reshape.mjs';
 import { checkLabelIdentity } from './label-identity.mjs';
 import { checkTerminalConstituent } from './terminal-constituent.mjs';
 import { summarizeNamedArticle } from './article-summary.mjs';
@@ -32,7 +33,7 @@ const knowledge = new URL('../../knowledge/', import.meta.url);
 const read = (path) => readFileSync(new URL(path, knowledge), 'utf8');
 const file = (path) => fileURLToPath(new URL(path, knowledge));
 const syntaxSchema = fileURLToPath(new URL('../../../soplang-nlu/schemas/syntax/schema.sop', import.meta.url));
-const schemaFiles = ['syntax/normalization', 'syntax/lexical-span', 'semantic/reference', 'semantic/artifact-reference', 'semantic/resolution-state', 'semantic/nominal-phrase', 'semantic/terminal-constituent', 'semantic/lexical-definition', 'semantic/supplied-directive', 'syntax/source-envelope', 'data/record', 'data/edge', 'data/label', 'planning/plan', 'planning/fiction', 'planning/edit-source', 'planning/edit-concision', 'planning/document-grounding', 'planning/document-act', 'planning/document-compose', 'planning/edit-method', 'dialogue/edit', 'execution/span-edit', 'execution/field-compare', 'planning/claims', 'planning/claim-method', 'dialogue/claims', 'planning/output-bound', 'planning/bounded-description', 'planning/factual-paragraph', 'planning/place-topic', 'dialogue/source-excerpt', 'dialogue/bound-source', 'dialogue/unplanned-bound', 'dialogue/bounded-composition', 'planning/graph-path', 'planning/state-space', 'dialogue/composition', 'planning/request-ports', 'planning/label-alternative', 'planning/label-identity', 'planning/arithmetic', 'planning/sequence', 'planning/text-transform', 'planning/artifact', 'planning/artifact-revision', 'planning/description', 'planning/supplied-nominal', 'planning/extract-source', 'planning/extract', 'planning/article-summary', 'execution/extract', 'execution/arithmetic', 'execution/stage', 'execution/rule', 'execution/tools', 'dialogue/realization', 'dialogue/session-artifact'];
+const schemaFiles = ['execution/reshape', 'planning/reshape', 'syntax/normalization', 'syntax/lexical-span', 'semantic/reference', 'semantic/artifact-reference', 'semantic/resolution-state', 'semantic/nominal-phrase', 'semantic/terminal-constituent', 'semantic/lexical-definition', 'semantic/supplied-directive', 'syntax/source-envelope', 'data/record', 'data/edge', 'data/label', 'planning/plan', 'planning/fiction', 'planning/edit-source', 'planning/edit-concision', 'planning/document-grounding', 'planning/document-act', 'planning/document-compose', 'planning/edit-method', 'dialogue/edit', 'execution/span-edit', 'execution/field-compare', 'planning/claims', 'planning/claim-method', 'dialogue/claims', 'planning/output-bound', 'planning/bounded-description', 'planning/factual-paragraph', 'planning/place-topic', 'dialogue/source-excerpt', 'dialogue/bound-source', 'dialogue/unplanned-bound', 'dialogue/bounded-composition', 'planning/graph-path', 'planning/state-space', 'dialogue/composition', 'planning/request-ports', 'planning/label-alternative', 'planning/label-identity', 'planning/arithmetic', 'planning/sequence', 'planning/text-transform', 'planning/artifact', 'planning/artifact-revision', 'planning/description', 'planning/supplied-nominal', 'planning/extract-source', 'planning/extract', 'planning/article-summary', 'execution/extract', 'execution/arithmetic', 'execution/stage', 'execution/rule', 'execution/tools', 'dialogue/realization', 'dialogue/session-artifact'];
 
 function validate(validator, wires, referenceWires = []) {
   const check = validator.validate(wires, { strictUnknownTypes: true, referenceWires });
@@ -134,6 +135,7 @@ function compile(validator, store, stageName) {
       ['search_state_space', searchStateSpace],
       ['execute_state_plan', executeStatePlan],
       ['field_compare', (inputs, node) => compareFields(inputs, node, (type, field) => validator.declaresSlot(type, field))],
+      ['reshape', executeReshape],
       ['edit_scan', scanEdits],
       ['edit_apply', applyEdits],
       ['select_source_excerpt', selectSourceExcerpt],

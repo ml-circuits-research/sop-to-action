@@ -13,6 +13,10 @@
 @nlu.envelope.edit nlu.source_envelope purpose=edit directive_role=affirmative_operation verb="expand" verb="rewrite" verb="rephrase" verb="revise" verb="edit" verb="polish" verb="make"
   prefix="please" layout_policy=$nlu.layout.passage max_header=256 activation=separator
 
+# Reshape consumes only an explicitly delimited supplied passage.
+@nlu.envelope.reshape nlu.source_envelope purpose=reshape directive_role=affirmative_operation verb="reformat" verb="convert" verb="turn"
+  prefix="please" layout_policy=$nlu.layout.passage max_header=256 activation=separator
+
 # The marker slots identify material to place in the document.
 # The legacy phrases validate historical replay geometry only.
 @nlu.envelope.document nlu.source_envelope purpose=document verb="write" verb="compose" verb="draft" verb="create" verb="prepare"

@@ -1,0 +1,15 @@
+@reshape.refine_bullets graph.rule
+  when="plan.reshape_goal id=?goal source=?source input_unit=sentence output_layout=bullet_lines count=?count"
+  when="plan.reshape_method id=?method input_unit=sentence output_layout=bullet_lines"
+  when="turn.passage id=?source"
+  unless="plan.reshape_goal different.id=?goal"
+  unless="plan.reshape_method input_unit=sentence output_layout=bullet_lines different.id=?method"
+  emit="plan.reshape_step ref.goal=?goal ref.source=?source ref.method=?method input_unit=sentence output_layout=bullet_lines count=?count"
+
+@reshape.refine_paragraph graph.rule
+  when="plan.reshape_goal id=?goal source=?source input_unit=numbered_line output_layout=single_paragraph count.count=0"
+  when="plan.reshape_method id=?method input_unit=numbered_line output_layout=single_paragraph"
+  when="turn.passage id=?source"
+  unless="plan.reshape_goal different.id=?goal"
+  unless="plan.reshape_method input_unit=numbered_line output_layout=single_paragraph different.id=?method"
+  emit="plan.reshape_step ref.goal=?goal ref.source=?source ref.method=?method input_unit=numbered_line output_layout=single_paragraph"
