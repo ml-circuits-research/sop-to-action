@@ -54,6 +54,9 @@ const USAGE = `Usage: node eval/run-eval.mjs [--cases all|id1,id2] [--strategies
   --cases      all or a comma-separated list of case ids (default: all, discovered under eval/cases/)
   --strategies all or a comma-separated list (default: all — ${AVAILABLE_STRATEGIES.join(', ')})
   --nlu        comma-separated NLU strategies; each value runs the full matrix (default: spacy)
+  --external-percent N   percentage of WildChat sampled alongside the full default matrix (default: 1)
+  --sample-seed TEXT     reproduce a specific external sample (default: random)
+  --no-external          run only the fixed regression matrix
   --seed       seed for the synthesizer sessions (default: 101)
   --no-write   print results without updating response, report, or judge task files
   --judge-tasks also write optional LLM judge tasks
@@ -661,6 +664,14 @@ export function parseCliArgs(argv) {
     else if (a === '--nlu') opts.nlu = argv[++i] ?? 'spacy';
     else if (a === '--no-write') opts.writeArtifacts = false;
     else if (a === '--judge-tasks') opts.judgeTasks = true;
+    else if (a === '--no-external') opts.external = false;
+    else if (a === '--sample-seed') {
+      opts.sampleSeed = argv[++i];
+      if (!/^[a-zA-Z0-9_.-]{1,80}$/.test(opts.sampleSeed ?? '')) throw new Error('--sample-seed needs a seed');
+    } else if (a === '--external-percent') {
+      opts.externalPercent = Number(argv[++i]);
+      if (!(opts.externalPercent > 0 && opts.externalPercent <= 100)) throw new Error('--external-percent must be in (0, 100]');
+    }
     else if (a === '--seed') {
       const v = Number(argv[++i]);
       if (!Number.isFinite(v)) throw new Error('--seed expects a number');
@@ -933,6 +944,11 @@ async function main() {
       writeArtifacts: opts.writeArtifacts,
       judgeTasks: opts.judgeTasks,
     });
+    if (opts.external !== false && opts.cases === 'all' && opts.strategies === 'all' && opts.nlu === 'spacy') {
+      const { runExternal } = await import('./external/run.mjs');
+      await runExternal({ percent: opts.externalPercent, sampleSeed: opts.sampleSeed,
+        seed: opts.seed, writeArtifacts: opts.writeArtifacts });
+    }
   } catch (err) {
     console.error(`[eval] ${err.stack || err.message}`);
     process.exitCode = 1;

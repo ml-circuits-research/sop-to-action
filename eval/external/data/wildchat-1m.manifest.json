@@ -1,0 +1,232 @@
+{
+  "count": 20000,
+  "counts": {
+    "by_category": {
+      "arithmetic-logic": 1572,
+      "conversation": 2098,
+      "creative-writing": 2110,
+      "factual-question": 2129,
+      "language": 1982,
+      "other": 2132,
+      "practical-advice": 2118,
+      "software": 2113,
+      "text-revision": 1618,
+      "writing": 2128
+    },
+    "by_opening_length": {
+      "long": 6908,
+      "medium": 6929,
+      "short": 6163
+    },
+    "by_opening_punctuation": {
+      "exclamation": 110,
+      "other": 16444,
+      "question": 3446
+    },
+    "by_turn_count": {
+      "1": 12000,
+      "2": 4368,
+      "3": 1987,
+      "4": 1029,
+      "5": 616
+    },
+    "unique_normalized_chats": 20000,
+    "unique_normalized_openings": 20000,
+    "unique_normalized_words": 41033
+  },
+  "format": "wildchat-user-turns-v1",
+  "selection": {
+    "categories": "Heuristic labels from opening prompts. They are not reference answers or intent gold.",
+    "context": "Later user turns may rely on the missing original assistant reply, so replay is an open-loop test.",
+    "diversity_rejections": {
+      "exact_chat_or_source": 576,
+      "near_duplicate_opening": 401,
+      "opening_prefix": 1062,
+      "repeated_opening": 775
+    },
+    "id": "wildchat-{upstream conversation_hash}-{first user turn_identifier}",
+    "limits": {
+      "max_chat_bytes": 1800,
+      "max_turn_bytes": 750,
+      "max_turn_chars": 450,
+      "max_user_turns": 5
+    },
+    "method": "Hash-ranked rows, round-robin over source shard, first-turn heuristic category, and first-turn character-length bucket within each single/multi-turn quota.",
+    "privacy": "Upstream flags and local text screens. No assistant responses, timestamps, IP hashes, countries, geolocation, headers or model fields are exported.",
+    "seed": "sop-to-action-wildchat-v1",
+    "source_counts": {
+      "conversation_length": 19,
+      "eligible": 185314,
+      "format": 1755,
+      "privacy_filter": 2954,
+      "safety_filter": 1065,
+      "turn_count": 33476,
+      "turn_length_or_empty": 221579,
+      "upstream_language_or_flags": 364787,
+      "user_language_or_flags": 27019,
+      "user_script": 21
+    }
+  },
+  "shards": [
+    {
+      "bytes": 314563,
+      "file": "wildchat-1m-00000.jsonl.gz",
+      "records": 2500,
+      "sha256": "82795198bf651564e130063d7f95889964a670061d85e42e1a53328ffeb4b65f"
+    },
+    {
+      "bytes": 320872,
+      "file": "wildchat-1m-00001.jsonl.gz",
+      "records": 2500,
+      "sha256": "07444cd7e8b484fa073903273d2e945a25553e8f34f36a2587727576b9165a56"
+    },
+    {
+      "bytes": 319313,
+      "file": "wildchat-1m-00002.jsonl.gz",
+      "records": 2500,
+      "sha256": "82a2219c87512914f53647d7e80c3699d8af6bc3427519b36608f5d33a8778d0"
+    },
+    {
+      "bytes": 317033,
+      "file": "wildchat-1m-00003.jsonl.gz",
+      "records": 2500,
+      "sha256": "fadc765c6d1bbdbc0d854f70c006d8f7b8905837ce9c7ed7e3a9301d48a41eec"
+    },
+    {
+      "bytes": 322470,
+      "file": "wildchat-1m-00004.jsonl.gz",
+      "records": 2500,
+      "sha256": "c71f4c8b2b4a4e3629d5663494a79e75c611e454968a2abb6d05e0de4ea2a0be"
+    },
+    {
+      "bytes": 309604,
+      "file": "wildchat-1m-00005.jsonl.gz",
+      "records": 2500,
+      "sha256": "746164317b23898b54845e0dc9850fb266414874d9732cc6caca271401644fcf"
+    },
+    {
+      "bytes": 306848,
+      "file": "wildchat-1m-00006.jsonl.gz",
+      "records": 2500,
+      "sha256": "8c9f2605e9ca89fb8908a5fc674a963bd948a5fc77e4784c97a64ad8f0018e26"
+    },
+    {
+      "bytes": 316785,
+      "file": "wildchat-1m-00007.jsonl.gz",
+      "records": 2500,
+      "sha256": "0285a00bdd087970b5ed618bfe85a89543a0d56cf99236a4d406f9f164d67cff"
+    }
+  ],
+  "source": {
+    "citation": "Zhao et al., WildChat: 1M ChatGPT Interaction Logs in the Wild (ICLR 2024)",
+    "citation_url": "https://openreview.net/forum?id=Bl8u7ZRlbM",
+    "dataset": "allenai/WildChat-1M",
+    "license": "ODC-By-1.0",
+    "license_url": "https://huggingface.co/datasets/allenai/WildChat-1M/resolve/7d6490e462285cf85d91eabea0f9a954fbddcd1f/LICENSE.md",
+    "revision": "7d6490e462285cf85d91eabea0f9a954fbddcd1f",
+    "shards": [
+      {
+        "eligible": 13434,
+        "path": "data/train-00000-of-00014.parquet",
+        "rows": 59857,
+        "selected": 1407,
+        "sha256": "abec2a13129db8c0e6a2d3a51ff12644873c748205a6fdf6551fbcb34430e51c"
+      },
+      {
+        "eligible": 14499,
+        "path": "data/train-00001-of-00014.parquet",
+        "rows": 59857,
+        "selected": 1429,
+        "sha256": "f10fa35bb52703baad5e3177d3382d63b855fce9e9d1b9ab1fe2f0e762464f2a"
+      },
+      {
+        "eligible": 12605,
+        "path": "data/train-00002-of-00014.parquet",
+        "rows": 59857,
+        "selected": 1445,
+        "sha256": "9a4912ec14c1012970f57b6710518dda17dbf6cdfb9b6e694880f5456b0b031f"
+      },
+      {
+        "eligible": 11399,
+        "path": "data/train-00003-of-00014.parquet",
+        "rows": 59857,
+        "selected": 1429,
+        "sha256": "3f2d50ee227e32848f6c4fdb0f8ea543b379b2219bec72be9446e232d3d2a670"
+      },
+      {
+        "eligible": 13811,
+        "path": "data/train-00004-of-00014.parquet",
+        "rows": 59857,
+        "selected": 1398,
+        "sha256": "08c7e0c31edc120606d67cfa82486471d82945a7a414761501ea44b1ab0cd804"
+      },
+      {
+        "eligible": 11677,
+        "path": "data/train-00005-of-00014.parquet",
+        "rows": 59856,
+        "selected": 1422,
+        "sha256": "1caab40d8d4f01d76d8e1fa03e80f31b2f4d8b8b4c47cb3aa0280f4467e04555"
+      },
+      {
+        "eligible": 13774,
+        "path": "data/train-00006-of-00014.parquet",
+        "rows": 59856,
+        "selected": 1465,
+        "sha256": "0bd2fff31c74feb6b44b0397b4e7ab6285dd69ccbe4cc8b5f19c42cdbf691303"
+      },
+      {
+        "eligible": 12424,
+        "path": "data/train-00007-of-00014.parquet",
+        "rows": 59856,
+        "selected": 1446,
+        "sha256": "f498ea6771be5bf00d259ec76bd9fba51ceaa99c76147a0bb95fd7fa1769b984"
+      },
+      {
+        "eligible": 15846,
+        "path": "data/train-00008-of-00014.parquet",
+        "rows": 59856,
+        "selected": 1466,
+        "sha256": "a69578183dde5de1aa94134da2d7c2d13f00d88a577ef91140a492fbbbf10792"
+      },
+      {
+        "eligible": 12673,
+        "path": "data/train-00009-of-00014.parquet",
+        "rows": 59856,
+        "selected": 1485,
+        "sha256": "d2eb8868323274c60c9fd5437eaf2159a08ac278598b1197bc20ac04c633648a"
+      },
+      {
+        "eligible": 11188,
+        "path": "data/train-00010-of-00014.parquet",
+        "rows": 59856,
+        "selected": 1412,
+        "sha256": "328b0d702d91ffd47e51aff2de56d74d0f2b874a31f2530f1948474a582f0467"
+      },
+      {
+        "eligible": 16112,
+        "path": "data/train-00011-of-00014.parquet",
+        "rows": 59856,
+        "selected": 1381,
+        "sha256": "a458b915aeab7a4a81bd18770f33c3ebb908c91e67d916db5525819c88dbe778"
+      },
+      {
+        "eligible": 14707,
+        "path": "data/train-00012-of-00014.parquet",
+        "rows": 59856,
+        "selected": 1403,
+        "sha256": "5353f1a829ac86de165c2fb537a30d7d756259dbe37a8a0fa6ec791321a37d6e"
+      },
+      {
+        "eligible": 11165,
+        "path": "data/train-00013-of-00014.parquet",
+        "rows": 59856,
+        "selected": 1412,
+        "sha256": "440be579bf012a6e98d179b8dd0bedd73634e5527f7000c067d19c88b5cefa6c"
+      }
+    ],
+    "split": "train",
+    "terms_url": "https://huggingface.co/datasets/allenai/WildChat-1M/blob/7d6490e462285cf85d91eabea0f9a954fbddcd1f/README.md",
+    "url": "https://huggingface.co/datasets/allenai/WildChat-1M/tree/7d6490e462285cf85d91eabea0f9a954fbddcd1f"
+  },
+  "turns": 33893
+}

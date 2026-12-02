@@ -1,5 +1,7 @@
 # sop-to-action — Chat Evaluation (turn-by-turn)
 
+The default full run also replays a new 1% sample of 20,000 external English conversations. The independent fixed WildBench panel, replay seeds, reports and coverage limits are documented in the [external evaluation guide](external/README.md).
+
 This folder contains the **file-based, turn-by-turn chat evaluation system** for
 sop-to-action. Each case is a small scripted conversation; the runner replays the
 user turns **one by one through a single live session per strategy**, so we can

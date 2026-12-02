@@ -1,0 +1,49 @@
+{
+  "categories": {
+    "Advice seeking": 3,
+    "Brainstorming": 7,
+    "Coding & Debugging": 3,
+    "Creative Writing": 13,
+    "Data Analysis": 1,
+    "Editing": 5,
+    "Information seeking": 26,
+    "Math": 15,
+    "Planning": 12,
+    "Reasoning": 11,
+    "Role playing": 4
+  },
+  "count": 100,
+  "description": "Manually curated short English exchanges from the independent WildBench v2 benchmark.",
+  "format": "wildbench-user-turns-v1",
+  "name": "wildbench-100",
+  "rubric_scope": "Source checklists target the last user request after the original conversation. In live replay, earlier assistant responses may differ. A checklist item that depends on a detail from an original assistant response may be inapplicable to a replay.",
+  "selection": "Reviewed source sessions for short, diverse, relevant prompts and checklists. The sample preserves user message and checklist text and omits source assistant messages, reference answers and other metadata. It is an adaptation of the source data.",
+  "shards": [
+    {
+      "file": "wildbench-100.jsonl.gz",
+      "records": 100,
+      "sha256": "4ef00f2de91944df9d9f9f5a1a0e04a9a279e5b39875ea065b5c0aedf5530d93"
+    }
+  ],
+  "source": {
+    "attribution": "Bill Yuchen Lin et al., Allen Institute for AI, WildBench (ICLR 2025)",
+    "config": "v2",
+    "dataset": "allenai/WildBench",
+    "file": "v2/test-00000-of-00001.parquet",
+    "license": "CC-BY-4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "paper": "https://arxiv.org/abs/2406.04770",
+    "revision": "26c49eb39d7d5ce2099b0bbafed5a88dcce954ec",
+    "sha256": "e1fbdc5d46deca34e77f92991c23b0476860e26adf2bf28379a3bb3bf00d3ed6",
+    "split": "test",
+    "terms_url": "https://huggingface.co/datasets/allenai/WildBench/blob/26c49eb39d7d5ce2099b0bbafed5a88dcce954ec/README.md",
+    "url": "https://huggingface.co/datasets/allenai/WildBench/tree/26c49eb39d7d5ce2099b0bbafed5a88dcce954ec"
+  },
+  "user_turn_counts": {
+    "1": 54,
+    "2": 36,
+    "3": 6,
+    "4": 4
+  },
+  "user_turns": 160
+}
