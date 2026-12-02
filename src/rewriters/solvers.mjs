@@ -1,4 +1,5 @@
 import { attrFirst, attrValues } from '../core/sop.mjs';
+import { rememberUserName } from '../core/session-identity.mjs';
 import { lemmatizeNoun } from '../knowledge/lemmatize.mjs';
 import { lifespanYears, plainYearNumbers } from '../knowledge/year-spans.mjs';
 import { collectCircuitTokens } from './assimilate.mjs';
@@ -237,7 +238,7 @@ export function opMemoryConsolidate({ circuit, ctx, wave }) {
     const kind = attrFirst(c, 'kind');
     const val = attrFirst(c, 'val');
     if (kind === 'user_name' && val) {
-      session.userName = val;
+      rememberUserName(session, val);
       addFinding(circuit, added, {
         kind: 'remembered',
         entity: 'user',

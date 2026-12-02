@@ -126,7 +126,7 @@
 
 # --- M7 conversational request cues (data only; the intent patterns own the behaviour) ---
 # Narrative requests have a story complement or an explicit invention verb.
-@s2a.w.request_compose core.word text=write text="write me" text="write a" text="can you write" text=compose text=make text="make me" text="tell me a" text="give me a" text="can you make" text=tell text=give means=s2a.intent.request_compose core.source="s2a-local 1"
+@s2a.w.request_compose core.word text=write text="write me" text="write a" text="can you write" text=compose text=create text=make text="make me" text="tell me a" text="give me a" text="can you make" text=tell text=give means=s2a.intent.request_compose core.source="s2a-local 1"
 @s2a.w.request_invent core.word text=invent text="make up" means=s2a.intent.request_invent core.source="s2a-local 1"
 @s2a.w.genre_story core.word text=story text=stories text=tale text=tales means=s2a.intent.genre_story core.source="s2a-local 1"
 @s2a.w.genre_poem core.word text=poem text=poems text=poetry text=verse means=s2a.intent.genre_poem core.source="s2a-local 1"

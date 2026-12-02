@@ -88,6 +88,8 @@ Markdown with an `## Auto checks` section and a `## Judge hints` section:
   listed phrases. Phrase checks compare words and cannot infer meaning or negation.
 - `- turn <N> min sentences: <count>` and `max sentences: <count>` require a
   nonempty reply within the specified bounds. Each line counts as one check.
+- `- turn <N> min words: <count>` sets a lower bound using whole-word tokens.
+  `- turn <N> longer than turn: <earlier turn>` compares two delivered replies in the same conversation. Missing comparison evidence is unscored. Both checks measure length only.
 - `- turn <N> source shard: <shard>` requires a sourced finding in the spoken
   reply. A trailing slash matches a shard prefix, such as `culture/`.
 - `- turn <N> finding kind: <kind>` requires a finding of that type whose

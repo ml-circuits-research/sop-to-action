@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createSynthesizer } from '../src/index.mjs';
 import { attrFirst } from '../src/core/sop.mjs';
+import { sessionNames } from '../src/core/session-identity.mjs';
+import { createSpellBridge } from '../demo-chat/spell-bridge.mjs';
 
 for (const nluStrategy of ['hmm-rules', 'spacy']) {
   test(`Chat remembers asserted identities across sentences and repeated recall (${nluStrategy})`, async () => {
@@ -55,3 +57,43 @@ for (const nluStrategy of ['hmm-rules', 'spacy']) {
     }
   });
 }
+
+test('CLI spelling and identity clarification use the current and former names from the live session', async () => {
+  const spelling = await createSpellBridge();
+  const synth = await createSynthesizer({ strategy: 'ensemble', nluStrategy: 'spacy', seed: 7 });
+  try {
+    const chat = synth.createSession();
+    const turn = async (raw) => {
+      const { cleanText } = await spelling.check(raw, { names: sessionNames(chat.session) });
+      return chat.turn(cleanText);
+    };
+    const introduction = await turn('Hello! My name is Bibi! Who am i?');
+    assert.match(introduction.reply, /your name is Bibi\./);
+    assert.equal(introduction.reply.match(/\bBibi\b/g)?.length, 1);
+    await turn('Ok, now my name is Bibil');
+    assert.deepEqual(sessionNames(chat.session), ['Bibil', 'Bibi']);
+    assert.equal((await turn('WHo am i?')).reply, 'You are Bibil.');
+
+    const objection = await turn('No bibi?');
+    assert.equal(objection.text, 'No bibi?');
+    assert.match(objection.reply, /introduced yourself as Bibi, then.*Bibil/);
+    assert.equal(objection.circuit.byType('turn.claim').length, 0);
+    assert.deepEqual(sessionNames(chat.session), ['Bibil', 'Bibi']);
+
+    const checked = await spelling.check('bibil and bibi tehre', { names: sessionNames(chat.session) });
+    assert.equal(checked.cleanText, 'bibil and bibi there');
+    assert.equal(checked.corrections[0].start, 'bibil and bibi '.length);
+    assert.ok(checked.alternatives.every(({ cleanText }) => cleanText.startsWith('bibil and bibi ')));
+
+    assert.match((await turn('What is the capital of Romania?')).reply, /Bucharest/);
+    assert.doesNotMatch((await turn('No bibi?')).reply, /introduced yourself|Bibil/);
+    assert.equal((await turn('Who am I?')).reply, 'You are Bibil.');
+
+    await turn('My name is Bibi.');
+    assert.deepEqual(sessionNames(chat.session), ['Bibi', 'Bibil']);
+    assert.equal((await synth.createSession().turn('Who am I?')).circuit.byType('mem.fact').length, 0);
+  } finally {
+    await synth.close();
+    await spelling.close();
+  }
+});

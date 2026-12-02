@@ -1,6 +1,7 @@
 import { attrFirst, attrValues } from '../core/sop.mjs';
 import { isStandaloneFact } from '../knowledge/standalone-fact.mjs';
 import { splitSentencesClean } from '../nlu/reader.mjs';
+import { wordTokens } from './text-tools.mjs';
 import { loadOpCapabilities } from './planner.mjs';
 import { formatAttrFactText } from './solvers.mjs';
 import { recentPatternIds, renderPolicyMove } from './transforms.mjs';
@@ -20,7 +21,7 @@ import { recentPatternIds, renderPolicyMove } from './transforms.mjs';
 /** The attribute prefix a comparison finding carries (`solve.compare` names it that way). */
 const COMPARE_ATTR_PREFIX = 'compare';
 
-const ROLE_ATTR = { answer_to: 'ref', kind: 'atom', entity: 'atom', other: 'atom', attr: 'atom', val: 'string', verdict: 'atom', text: 'string', topic: 'string', facts: 'string', domains: 'string', count: 'string', nearest: 'string', source_shard: 'string', source_wire: 'atom', source_op: 'atom', interest: 'atom' };
+const ROLE_ATTR = { arc: 'string', opening: 'string', protagonist: 'string', answer_to: 'ref', kind: 'atom', entity: 'atom', other: 'atom', attr: 'atom', val: 'string', verdict: 'atom', text: 'string', topic: 'string', facts: 'string', domains: 'string', count: 'string', nearest: 'string', source_shard: 'string', source_wire: 'atom', source_op: 'atom', interest: 'atom' };
 
 function addFinding(circuit, wave, viaOp, attrs) {
   const plain = {};
@@ -152,6 +153,49 @@ function needsSpace(sep, clause) {
   return code >= 0x00c0 && code <= 0x024f; // accented Latin letters
 }
 
+const WORDS_PER_STORY_PAGE = 250;
+const STORY_BEATS = [
+  ['story_setup'],
+  ['story_problem', 'story_complication'],
+  ['story_search', 'story_action', 'story_response', 'story_aftermath'],
+  ['story_outcome', 'story_epilogue'],
+];
+const CORE_STORY_MOVES = new Set(['story_problem', 'story_action', 'story_outcome']);
+
+function wordCount(text) {
+  return wordTokens(text).length;
+}
+
+// Choose prefixes of optional scenes to keep their sentence order and fit the budget.
+function sizeStory(paragraphs, target) {
+  const beats = paragraphs.flat();
+  const coreSize = beats.filter((beat) => beat.core).reduce((count, beat) => count + wordCount(beat.text), 0);
+  const budget = Math.max(0, target - coreSize);
+  if (!budget) return paragraphs.map((p) => p.filter((b) => b.core).map((b) => b.text).join(' ')).filter(Boolean);
+  const options = beats.filter((beat) => !beat.core).map((beat) => {
+    const sentences = splitSentencesClean(beat.text);
+    return ['', ...sentences.map((_, i) => sentences.slice(0, i + 1).join(' '))];
+  });
+  let sizes = new Map([[0, []]]);
+  for (const variants of options) {
+    const next = new Map();
+    for (const [size, texts] of sizes) {
+      for (const variant of variants) {
+        const words = size + wordCount(variant);
+        const candidate = [...texts, variant];
+        if (!next.has(words) || candidate.filter(Boolean).length > next.get(words).filter(Boolean).length) {
+          next.set(words, candidate);
+        }
+      }
+    }
+    sizes = next;
+  }
+  const [, selected] = [...sizes].reduce((best, entry) =>
+    Math.abs(entry[0] - budget) < Math.abs(best[0] - budget) ? entry : best);
+  let optional = 0;
+  return paragraphs.map((p) => p.map((b) => b.core ? b.text : selected[optional++]).filter(Boolean).join(' ')).filter(Boolean);
+}
+
 /**
  * `text.compose` — compose from the roles the narrative intent bound. A bare
  * catalog topic can supply a grounded account, while an explicitly fictional
@@ -186,8 +230,11 @@ export function opTextCompose({ circuit, ctx, wave, args = {}, stepWire = null }
     return { summary: 'answered the composition ability question', composed: false };
   }
 
-  const ent = topic && mode !== 'fiction' ? catalog.lookup(topic) : null;
-  const clauses = ent ? narrativeClauses(catalog, ent) : [];
+  const pages = Number(attrFirst(intent, 'arg.pages', '0'));
+  const words = Number(attrFirst(intent, 'arg.words', '0'));
+  const targetWords = words || pages * WORDS_PER_STORY_PAGE;
+  const ent = topic ? catalog.lookup(topic) : null;
+  const clauses = ent && (mode === 'grounded' || (mode !== 'fiction' && !targetWords)) ? narrativeClauses(catalog, ent) : [];
   if (clauses.length >= 2) {
     const facts = joinClauses(ctx, clauses);
     const shown = ent.displayName || topic;
@@ -210,25 +257,49 @@ export function opTextCompose({ circuit, ctx, wave, args = {}, stepWire = null }
     const cast = attrFirst(intent, 'arg.cast', '');
     const name = attrFirst(intent, 'arg.name', '');
     const actor = cast && name ? `${cast} named ${name}` : cast || name;
+    const priorProtagonist = attrFirst(intent, 'arg.protagonist', '');
+    const priorArc = attrFirst(intent, 'arg.arc', '');
+    const priorOpening = attrFirst(intent, 'arg.opening', '');
     const conditions = [];
     if (attrFirst(intent, 'arg.audience') === 'children') conditions.push('child_audience');
     if (attrFirst(intent, 'arg.trait') === 'kind') conditions.push('kind_character');
 
-    const protagonist = actor || render(circuit, ctx, 'story_protagonist')?.text;
-    const arc = render(circuit, ctx, 'story_arc', {}, conditions);
+    const protagonist = priorProtagonist || actor || render(circuit, ctx, 'story_protagonist')?.text;
+    const heroicCast = /\b(?:hero|heroine)\b/i.test(cast);
+    const arcConditions = heroicCast ? ['heroic_cast', ...conditions]
+      : targetWords > 275 ? ['adventure', ...conditions] : conditions;
+    const arc = priorArc ? { text: priorArc }
+      : render(circuit, ctx, 'story_arc', {}, arcConditions);
     if (protagonist && arc) {
-      const slots = { actor: protagonist, lead: name || 'They' };
-      const opening = render(circuit, ctx, 'story_opening', slots, conditions);
-      const beats = ['story_problem', 'story_action', 'story_outcome']
-        .map((move) => render(circuit, ctx, move, slots, [arc.text]));
-      if (opening && beats.every(Boolean)) {
+      const lead = name || (/^\p{Lu}[\p{L}' -]+$/u.test(cast) ? cast : 'They');
+      const slots = { actor: protagonist, lead };
+      const opening = priorOpening || render(circuit, ctx, 'story_opening', slots, conditions)?.text;
+      const paragraphs = STORY_BEATS.map((moves) => moves.flatMap((move) => {
+        const rendered = render(circuit, ctx, move, slots, [arc.text]);
+        return rendered ? [{ text: rendered.text, core: CORE_STORY_MOVES.has(move) }] : [];
+      }));
+      if (opening && paragraphs.flat().filter((beat) => beat.core).length === CORE_STORY_MOVES.size) {
+        paragraphs[0].unshift({ text: opening, core: true });
+        const frame = ent && (name || /^[\p{Lu}]/u.test(cast)) ? render(circuit, ctx, 'story_fiction_frame')?.text : '';
+        const budget = targetWords ? Math.max(1, targetWords - wordCount(frame)) : 0;
+        const sized = sizeStory(paragraphs, budget);
+        let text = targetWords >= 150 ? sized.join('\n\n') : sized.join(' ');
+        if (budget && wordCount(text) > budget) {
+          const synopsis = render(circuit, ctx, 'story_synopsis', slots, [arc.text])?.text;
+          for (const shorter of [`${opening} ${synopsis}`, synopsis]) {
+            if (synopsis && Math.abs(wordCount(shorter) - budget) < Math.abs(wordCount(text) - budget)) text = shorter;
+          }
+        }
         addFinding(circuit, wave, 'text.compose', {
           kind: 'narrative_result',
           entity: topic,
           topic,
-          text: [opening, ...beats].map((beat) => beat.text).join(' '),
+          text: frame ? `${frame}\n\n${text}` : text,
+          arc: arc.text,
+          opening,
+          protagonist,
           source_shard: 'utility:text.compose',
-          source_wire: `discourse:${arc.patternId}`,
+          source_wire: `discourse:${arc.patternId || 'story_arc'}`,
           interest: '6.40',
         });
         return { summary: 'composed a fictional narrative', composed: true };
@@ -378,7 +449,7 @@ function addRequestFinding(circuit, wave, op, attrs) {
   });
 }
 
-function answerFromPattern(circuit, ctx, wave, op, move, slots = {}) {
+function answerFromPattern(circuit, ctx, wave, op, move, slots = {}, kind = undefined) {
   const rendered = render(circuit, ctx, move, slots);
   if (rendered) {
     addRequestFinding(circuit, wave, op, {
@@ -386,6 +457,7 @@ function answerFromPattern(circuit, ctx, wave, op, move, slots = {}) {
       attr: move,
       text: rendered.text,
       source_wire: `discourse:${rendered.patternId}`,
+      ...(kind && { kind }),
     });
   }
   return { summary: move };
@@ -427,11 +499,28 @@ export function opKnowledgeRandomFact({ circuit, ctx, wave }) {
   return { summary: `sampled ${entry.wireId}` };
 }
 
-export function opSessionRecallRequest({ circuit, ctx, wave }) {
+export function opSessionRecallRequest({ circuit, ctx, wave, stepWire = null }) {
   const lastTurn = ctx.session?.history?.at(-1);
   const previous = lastTurn?.userText;
   const narrative = lastTurn?.narrative;
   const subject = narrative?.name || narrative?.topic || narrative?.cast;
+  const repair = attrFirst(capabilityIntent(circuit, stepWire), 'arg.repair', '');
+  if (repair && narrative) {
+    const pages = Number(narrative.pages);
+    const subjectPhrase = subject ? ` about ${subject}` : '';
+    const story = ['narrative_result', 'compose_story'].includes(narrative.outcome)
+      ? lastTurn.replyText : '';
+    const words = Number(narrative.words);
+    let size = '';
+    if (pages > 0) size = `${pages === 1 ? 'one' : pages}-page `;
+    else if (narrative.style === 'revision' && words > ctx.session.history.at(-2)?.narrative?.wordCount) size = 'longer ';
+    else if (words > 0) size = `${words}-word `;
+    const move = repair === 'understanding' ? 'understand_narrative_request'
+      : story ? 'reiterate_narrative_request'
+        : narrative.outcome === 'compose_thin' ? 'reiterate_narrative_gap' : 'reiterate_narrative_missed';
+    return answerFromPattern(circuit, ctx, wave, 'session.recall_request', move,
+      { size, subject: subjectPhrase, story }, move === 'reiterate_narrative_request' ? 'narrative_result' : undefined);
+  }
   const move = !previous ? 'recall_request_empty' : subject ? 'recall_narrative_request' : 'recall_request';
   return answerFromPattern(circuit, ctx, wave, 'session.recall_request', move, { previous, subject });
 }

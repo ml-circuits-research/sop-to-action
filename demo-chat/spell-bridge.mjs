@@ -28,6 +28,39 @@ function extractUnicodeProperTokens(str) {
   return out;
 }
 
+function shieldSessionNames(text, names) {
+  const escapes = [...new Set(names)].map((name) => name.trim()).filter(Boolean)
+    .sort((a, b) => b.length - a.length)
+    .map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+').replace(/['’]/g, "['’]"));
+  const spans = [];
+  const namesPattern = escapes.length
+    ? new RegExp(`(?<![\\p{L}\\p{M}\\p{N}_])(?:${escapes.join('|')})(?![\\p{L}\\p{M}\\p{N}_])`, 'giu')
+    : null;
+  let offset = 0;
+  let markerIndex = 0;
+  // The spell tokenizer shields identifiers. Undo the markers in every reported variant.
+  const masked = namesPattern ? text.replace(namesPattern, (name, start) => {
+    let marker;
+    do { marker = `session_name_${markerIndex++}_`; } while (text.includes(marker));
+    const maskedStart = start + offset;
+    spans.push({ name, marker, start, maskedStart });
+    offset += marker.length - name.length;
+    return marker;
+  }) : text;
+  const restore = (value) => spans.reduce((str, { marker, name }) => str?.replaceAll(marker, name), value);
+  const originalOffset = (position) => {
+    if (position == null) return position;
+    let delta = 0;
+    for (const { name, marker, start, maskedStart } of spans) {
+      if (position < maskedStart) break;
+      if (position < maskedStart + marker.length) return start;
+      delta += marker.length - name.length;
+    }
+    return position - delta;
+  };
+  return { masked, restore, originalOffset };
+}
+
 export async function createSpellBridge({
   strategy = 'hybrid',
   overlayPaths = existsSync(DEFAULT_WORLDS_DIR) ? [DEFAULT_WORLDS_DIR] : [],
@@ -50,7 +83,7 @@ export async function createSpellBridge({
     return currentStrategy;
   }
 
-  async function check(rawText) {
+  async function check(rawText, { names = [] } = {}) {
     const raw = String(rawText ?? '');
     if (!checker || currentStrategy === 'off') {
       return {
@@ -97,15 +130,16 @@ export async function createSpellBridge({
         ms: 0,
       };
     }
-    const preClean = preNormalizeShiftAndTypos(raw);
+    const { masked, restore, originalOffset } = shieldSessionNames(raw, names);
+    const preClean = preNormalizeShiftAndTypos(masked);
     const protectedUnicode = extractUnicodeProperTokens(preClean);
     const res = await checker.check(preClean, { topK: 2 });
     // Restore exact unit abbreviations after numbers (e.g. "100 km") and Unicode proper names ("Sînică", "Brâncuși")
-    let cleanText = res.cleanText;
+    let cleanText = restore(res.cleanText);
     for (const uName of protectedUnicode) {
       if (!cleanText.includes(uName)) {
         const plainAscii = uName.normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
-        const words = preClean.split(/\s+/);
+        const words = restore(preClean).split(/\s+/);
         const idx = words.findIndex((w) => w.includes(uName));
         const outWords = cleanText.split(/\s+/);
         if (idx !== -1 && idx < outWords.length) {
@@ -128,6 +162,11 @@ export async function createSpellBridge({
     }
     const corrections = Array.isArray(res.corrections)
       ? res.corrections.filter((c) => !rawUnits.some((ru) => ru.u.toLowerCase() === String(c.original || '').toLowerCase()))
+        .map((c) => ({
+          ...c, original: restore(c.original), replacement: restore(c.replacement),
+          start: originalOffset(c.start), end: originalOffset(c.end),
+          ...(c.candidates && { candidates: c.candidates.map(restore) }),
+        }))
       : [];
     const changed = Boolean(cleanText !== raw);
     return {
@@ -138,8 +177,13 @@ export async function createSpellBridge({
       confidence: res.confidence ?? 1,
       ambiguous: Boolean(res.ambiguous),
       corrections,
-      tokens: Array.isArray(res.tokens) ? res.tokens : [],
-      alternatives: Array.isArray(res.alternatives) ? res.alternatives : [{ cleanText, confidence: res.confidence ?? 1 }],
+      tokens: Array.isArray(res.tokens) ? res.tokens.map((token) => ({
+        ...token, text: restore(token.text), rawText: restore(token.rawText),
+        rawStart: originalOffset(token.rawStart), rawEnd: originalOffset(token.rawEnd),
+      })) : [],
+      alternatives: Array.isArray(res.alternatives)
+        ? res.alternatives.map((alt) => ({ ...alt, cleanText: restore(alt.cleanText) }))
+        : [{ cleanText, confidence: res.confidence ?? 1 }],
       ms: res.elapsedMs ?? 0,
     };
   }

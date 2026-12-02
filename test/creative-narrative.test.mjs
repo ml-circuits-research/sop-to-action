@@ -133,3 +133,51 @@ test('open invention carries forward only the immediately preceding story subjec
     await synth.close();
   }
 });
+
+test('narrative length revisions preserve the story and leave ordinary comparisons available', async () => {
+  const synth = await createSynthesizer({ strategy: 'ensemble', storage: 'memory', seed: 71 });
+  try {
+    const { turn, session } = synth.createSession();
+    const first = await turn('Make a small story about an hero called Bibil');
+    const original = session.history.at(-1).narrative;
+    assert.match(first.reply, /a hero named Bibil/);
+    assert.equal(original.outcome, 'narrative_result');
+
+    const larger = await turn('make it larger');
+    assert.equal(findByKind(larger, 'turn.intent', 'compare'), undefined);
+    assert.equal(attrFirst(findByKind(larger, 'turn.intent', 'creative'), 'arg.style'), 'revision');
+    assert.ok(session.history.at(-1).narrative.wordCount > original.wordCount);
+
+    const page = await turn('the story, should be larger, create a page large story');
+    const revised = session.history.at(-1).narrative;
+    assert.equal(revised.pages, '1');
+    assert.ok(revised.wordCount >= 225 && revised.wordCount <= 275);
+    assert.equal(revised.arc, original.arc);
+    assert.equal(revised.opening, original.opening);
+    assert.match(page.reply, /Bibil found the old ferry rope/);
+
+    const corrected = await turn('No, I want a on page story');
+    assert.equal(attrFirst(findByKind(corrected, 'turn.intent', 'creative'), 'arg.pages'), '1');
+    assert.equal(session.history.at(-1).narrative.arc, original.arc);
+
+    const nero = await turn('create a two pages story about Nero');
+    assert.match(nero.reply, /^A fictional story\n\n/);
+    assert.match(nero.reply, /Nero/);
+    assert.doesNotMatch(nero.reply, /Bibil/);
+    const fictional = session.history.at(-1).narrative;
+    assert.equal(fictional.pages, '2');
+    assert.ok(fictional.wordCount >= 450 && fictional.wordCount <= 550);
+    assert.notEqual(fictional.arc, original.arc);
+    assert.ok(synth.validateCircuit(nero.circuit).ok);
+
+    const byWords = await turn('Write a 100-word story about a fox');
+    assert.ok(findByKind(byWords, 'solve.finding', 'narrative_result'));
+    assert.ok(Math.abs(session.history.at(-1).narrative.wordCount - 100) <= 5);
+
+    const comparison = await turn('Which is larger, France or Germany?');
+    assert.ok(findByKind(comparison, 'turn.intent', 'compare'));
+    assert.match(comparison.reply, /France.*larger.*Germany/);
+  } finally {
+    await synth.close();
+  }
+});

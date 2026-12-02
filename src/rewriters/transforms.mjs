@@ -12,7 +12,7 @@ import { STOP_WORDS } from '../knowledge/lemmatize.mjs';
 import { resolvedConstraints } from '../knowledge/preferences.mjs';
 import { splitSentencesClean } from '../nlu/reader.mjs';
 import { lowerLeadUnlessProper, numericAnswerToken, oneWordAnswerToken } from '../realize/realizer.mjs';
-import { ARTIFACT_KINDS, EMPTY_EXTRACTION_KIND, TEXT_TRACE_KINDS } from './text-tools.mjs';
+import { ARTIFACT_KINDS, EMPTY_EXTRACTION_KIND, TEXT_TRACE_KINDS, wordTokens } from './text-tools.mjs';
 
 /**
  * Symbolic summarization (compression), logical micro-composition (expansion),
@@ -972,6 +972,9 @@ export function opChatReply({ circuit, ctx, wave }) {
   const filter = filterFindings({ circuit, constraints, turn, exemptions, session, repeatPolicy });
   const standaloneReplyRule = constraints.find((rule) => rule.onlyIntent.length && rule.answersTurn
     && rule.onHit === 'emit_move' && constraintApplies(rule, { intents, exemptions }));
+  const acknowledgesName = circuit.byType('solve.finding').some((finding) =>
+    filter.kept.has(finding.id) && attrFirst(finding, 'kind') === 'remembered'
+      && attrFirst(finding, 'attr') === 'name');
 
   // A verbatim artifact turn answers with the artifact and nothing else: no intent-driven
   // acknowledgement/confirmation/decline move may be prepended to it.
@@ -991,6 +994,7 @@ export function opChatReply({ circuit, ctx, wave }) {
   for (const rule of (verbatimArtifact || bareMove ? [] : constraints)) {
     if (standaloneReplyRule && rule !== standaloneReplyRule) continue;
     if (rule.onHit !== 'emit_move' || !rule.emitMove) continue;
+    if (rule.emitMove === 'greet' && acknowledgesName) continue;
     if (!constraintApplies(rule, { intents, exemptions })) continue;
     if (rule.emitKind && rule.emitKind === 'social_ack' && ackPolicy === 'minimal') continue;
     if (policyMoveEmitted(circuit, rule)) {
@@ -1051,6 +1055,7 @@ export function opChatReply({ circuit, ctx, wave }) {
   const strategyMoves = circuit.activeByType('discourse.move');
   if (process.env.PB_DEBUG) console.error('[PB] strategyMoves', strategyMoves.map((m) => `${m.id}:${attrFirst(m,'move','')}:${JSON.stringify(attrValues(m,'finding'))}`), 'dropped', [...filter.dropped.entries()].map(([i,r])=>`${i}<-${r.name}`));
   const survives = (m) => {
+    if (acknowledgesName && attrFirst(m, 'move') === 'greet') return false;
     const ids = attrValues(m, 'finding');
     return !ids.length || ids.some((id) => !filter.dropped.has(id));
   };
@@ -1331,6 +1336,8 @@ export function commitTurnToSession(session, circuit, { text = '', replyText = n
     return splitSentencesClean(t).some((s) => deliveredTexts.has(clauseKey(s)));
   };
   const deliveredFindings = circuit.byType('solve.finding').filter(wasDelivered);
+  const userIdentity = circuit.byType('turn.claim').some((claim) => attrFirst(claim, 'kind') === 'user_name')
+    || deliveredFindings.some((finding) => attrFirst(finding, 'attr') === 'user_identity');
   session.deliveredLog = session.deliveredLog || [];
   const turnIndex = session.history.length + 1;
   const deliveredEntry = {
@@ -1351,13 +1358,26 @@ export function commitTurnToSession(session, circuit, { text = '', replyText = n
     .find((wire) => attrFirst(wire, 'kind') === 'compose_narrative');
   const narrativeIntent = circuit.get(attrFirst(narrativeGoal, 'intents'));
   const cast = attrFirst(narrativeIntent, 'arg.cast', '');
-  const narrative = cast && attrFirst(narrativeIntent, 'arg.style') === 'request'
+  const narrativeFinding = deliveredFindings.find((finding) =>
+    ['narrative_result', 'compose_story', 'compose_thin'].includes(attrFirst(finding, 'kind')));
+  const outcome = attrFirst(narrativeFinding, 'kind', '');
+  const narrative = ['request', 'revision'].includes(attrFirst(narrativeIntent, 'arg.style'))
     ? {
       topic: attrFirst(narrativeIntent, 'target', ''),
       cast,
       name: attrFirst(narrativeIntent, 'arg.name', ''),
       trait: attrFirst(narrativeIntent, 'arg.trait', ''),
       audience: attrFirst(narrativeIntent, 'arg.audience', ''),
+      style: attrFirst(narrativeIntent, 'arg.style'),
+      mode: outcome === 'narrative_result' ? 'fiction' : outcome === 'compose_story'
+        ? 'grounded' : attrFirst(narrativeIntent, 'arg.mode', ''),
+      pages: attrFirst(narrativeIntent, 'arg.pages', ''),
+      words: attrFirst(narrativeIntent, 'arg.words', ''),
+      arc: attrFirst(narrativeFinding, 'arc', ''),
+      opening: attrFirst(narrativeFinding, 'opening', ''),
+      protagonist: attrFirst(narrativeFinding, 'protagonist', ''),
+      wordCount: wordTokens(attrFirst(narrativeFinding, 'text', '')).length,
+      outcome,
     }
     : null;
 
@@ -1375,11 +1395,13 @@ export function commitTurnToSession(session, circuit, { text = '', replyText = n
     last.facts = facts;
     last.entities = [...new Set([...(last.entities || []), ...entities])];
     if (lastArtifact) last.lastArtifact = lastArtifact;
+    if (userIdentity) last.userIdentity = true;
     if (narrative) last.narrative = narrative;
     return last;
   }
 
   const entry = { userText: text, replyText: reply, entities, facts: deliveredFacts };
+  if (userIdentity) entry.userIdentity = true;
   if (lastArtifact) entry.lastArtifact = lastArtifact;
   if (narrative) entry.narrative = narrative;
   session.history.push(entry);

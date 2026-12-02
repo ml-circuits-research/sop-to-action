@@ -504,3 +504,12 @@ test('CLI replay saves original text, spelling changes, and spoken evidence for 
     assert.deepEqual(rescored.run.results['hmm-rules']['cli-replay']['decision-table'].auto, slot.auto);
     assert.equal(existsSync(join(dir, 'last-run.json')), false);
   });
+
+test('revision size uses the delivered replies and requires the earlier turn', () => {
+  const { checks } = parseExpectedMd('## Auto checks\n- turn 2 longer than turn: 1\n- turn 2 min words: 4');
+  const score = (...entries) => scoreReplyChecks(checks, new Map(entries)).checks.map(check => check.ok);
+  assert.deepEqual(score([1, 'A bell rang.'], [2, 'A bright bell rang.']), [true, true]);
+  assert.deepEqual(score([1, 'A bell rang.'], [2, 'A bell rang!']), [false, false]);
+  assert.deepEqual(score([2, 'A bright bell rang.']), [null, true]);
+  assert.throws(() => parseExpectedMd('## Auto checks\n- turn 3 longer than turn: 3'), /earlier turn/);
+});

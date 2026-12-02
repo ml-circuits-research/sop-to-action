@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { SchemaValidator } from '../core/schema-validator.mjs';
 import { attrFirst, attrValues, parseSop } from '../core/sop.mjs';
 import { extractFeatures } from '../features/extract.mjs';
+import { readNarrativeRecovery } from '../nlu/narrative-recovery.mjs';
 import { tokenizePlain } from './assimilate.mjs';
 
 export const INTENT_PATTERNS_FILE = fileURLToPath(
@@ -160,13 +161,20 @@ function preferenceCueIndex(cues, patterns, text) {
   return index(unquoted);
 }
 
+function extractIntentFeatures(circuit, ctx) {
+  return {
+    ...extractFeatures(circuit, ctx.session || {}),
+    ...readNarrativeRecovery(ctx.text, ctx.session?.history),
+  };
+}
+
 /**
  * Match patterns against bound cues, syntax shapes and extracted features. Preferences deduplicate
  * by key and scope and favor the latest matching cue. Other intents deduplicate by (kind, target).
  * `fallback` patterns participate only when nothing else matched.
  */
 export function matchIntentPatterns({ circuit, ctx = {}, patterns = [], features = null } = {}) {
-  const feats = features || extractFeatures(circuit, ctx.session || {});
+  const feats = features || extractIntentFeatures(circuit, ctx);
   const cues = cueIndex(circuit);
   const syntax = syntaxIndex(circuit);
   const preferenceCues = preferenceCueIndex(cues, patterns, String(ctx.text ?? ''));
@@ -292,7 +300,7 @@ function intentIdentity(attrs = {}) {
  */
 export function opInterpretIntent({ circuit, ctx = {}, wave, patterns = null }) {
   const loaded = patterns || ctx.intentPatterns || loadIntentPatterns();
-  const features = extractFeatures(circuit, ctx.session || {});
+  const features = extractIntentFeatures(circuit, ctx);
   const winners = matchIntentPatterns({ circuit, ctx, patterns: loaded, features });
 
   const priorWires = circuit.byType('turn.intent');

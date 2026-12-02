@@ -257,6 +257,8 @@ export class DiscourseRealizer {
     const preserveLayout = Boolean(prefs?.preserveLayout)
       || prefs?.outputDiscipline === 'verbatim_artifact';
     const ordered = [...moveWires].sort((a, b) => Number(attrFirst(a, 'order', 0)) - Number(attrFirst(b, 'order', 0)));
+    const answersUserIdentity = ordered.some((move) => attrFirst(move, 'move') === 'answer_primary'
+      && attrValues(move, 'finding').some((id) => attrFirst(circuit.get(id), 'attr') === 'user_identity'));
 
     const pick = (move, conditions = [], moveWire = null) => {
       // A move that arrives with its pattern already chosen (an intent-driven policy move, a
@@ -300,6 +302,7 @@ export class DiscourseRealizer {
         const likeFs = findings.filter((f) => attrFirst(f, 'attr') === 'likes');
         const userName = nameF ? attrFirst(nameF, 'val') : session.userName;
         const likes = likeFs.map((f) => attrFirst(f, 'val')).filter(Boolean);
+        if (nameF && answersUserIdentity && !likes.length) continue;
         const conditions = likes.length
           ? (userName ? ['name_and_likes', 'has_name'] : ['name_and_likes'])
           : (userName ? ['has_name'] : []);

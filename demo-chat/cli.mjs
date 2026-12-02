@@ -3,6 +3,7 @@ import { createInterface } from 'node:readline/promises';
 import { existsSync, readFileSync } from 'node:fs';
 import { stdin as input, stdout as output } from 'node:process';
 import { fileURLToPath } from 'node:url';
+import { sessionNames } from '../src/core/session-identity.mjs';
 import { attrFirst } from '../src/core/sop.mjs';
 import { AVAILABLE_STORAGES, AVAILABLE_STRATEGIES, createSynthesizer } from '../src/index.mjs';
 import { createInternetSearch } from '../src/rewriters/internet-search.mjs';
@@ -280,7 +281,9 @@ async function handleLine(rawLine) {
         sys('Usage: /compare <text> (or send a message, then type /compare)');
         return true;
       }
-      const spellRes = args.length ? await spellBridge.check(targetText) : { changed: false, cleanText: targetText };
+      const spellRes = args.length
+        ? await spellBridge.check(targetText, { names: sessionNames(chat.session) })
+        : { changed: false, cleanText: targetText };
       if (spellRes.changed) {
         for (const line of spellBridge.formatReport(spellRes)) sys(line);
       }
@@ -447,7 +450,7 @@ async function handleLine(rawLine) {
     return true;
   }
 
-  const spellRes = await spellBridge.check(rawLine);
+  const spellRes = await spellBridge.check(rawLine, { names: sessionNames(chat.session) });
 
   // Strictly feed only the spellchecked cleanText into soplang-nlu & sop-to-action
   lastCleanInput = spellRes.cleanText;

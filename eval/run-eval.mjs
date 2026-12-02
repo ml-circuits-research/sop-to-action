@@ -42,6 +42,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { AVAILABLE_STRATEGIES, createSynthesizer } from '../src/index.mjs';
 import { createNluReader, splitSentencesClean } from '../src/nlu/reader.mjs';
 import { attrFirst, attrValues } from '../src/core/sop.mjs';
+import { sessionNames } from '../src/core/session-identity.mjs';
 import { createSpellBridge } from '../demo-chat/spell-bridge.mjs';
 import { createMetricScorer } from './metrics/index.mjs';
 
@@ -117,7 +118,7 @@ export function parseExpectedMd(text) {
       continue;
     }
     if (section === 'auto checks' && line.startsWith('- ')) {
-      const m = /^turn\s+(\d+)\s+(expects|exact|contains|excludes|min sentences|max sentences|source shard|finding kind):\s*(.*)$/.exec(line.slice(2).trim());
+      const m = /^turn\s+(\d+)\s+(expects|exact|contains|excludes|min words|longer than turn|min sentences|max sentences|source shard|finding kind):\s*(.*)$/.exec(line.slice(2).trim());
       if (!m) {
         if (/^- turn\s/.test(line)) throw new Error(`Invalid auto check: ${line}`);
         continue;
@@ -131,9 +132,10 @@ export function parseExpectedMd(text) {
         expected = expected.slice(0, accIdx);
       }
       expected = expected.trim();
-      if (!expected || (['max sentences', 'min sentences'].includes(mode) && (!/^[1-9]\d*$/.test(expected) || accept.length))) {
+      if (!expected || (['max sentences', 'min sentences', 'min words', 'longer than turn'].includes(mode) && (!/^[1-9]\d*$/.test(expected) || accept.length))) {
         throw new Error(`Invalid auto check value: ${line}`);
       }
+      if (mode === 'longer than turn' && Number(expected) >= Number(turn)) throw new Error(`Expected an earlier turn: ${line}`);
       const check = { turn: Number(turn), expected, accept };
       if (mode !== 'expects') check.mode = mode;
       out.checks.push(check);
@@ -293,6 +295,10 @@ export function checkFinalAnswer(reply, check = {}) {
     const ok = check.mode === 'contains' ? matched !== undefined : tokens.length > 0 && matched === undefined;
     return { ok, matched: matched ?? null };
   }
+  if (check.mode === 'min words') {
+    const ok = tokenizeAnswer(actual).length >= Number(check.expected);
+    return { ok, matched: ok ? check.expected : null };
+  }
   const sentences = splitSentencesClean(actual);
   if (check.mode === 'max sentences' || check.mode === 'min sentences') {
     const ok = sentences.length > 0 && (check.mode === 'min sentences' ? sentences.length >= Number(check.expected) : sentences.length <= Number(check.expected));
@@ -345,7 +351,11 @@ export function scoreReplyChecks(checks, replyByTurn, evidenceByTurn = new Map()
     const record = { turn, expected, ...(mode ? { mode } : {}) };
     if (typeof actual !== 'string') return { ...record, actual: null, ok: null };
     let verdict;
-    if (mode === 'source shard' || mode === 'finding kind') {
+    if (mode === 'longer than turn') {
+      const earlier = replyByTurn.get(Number(expected));
+      if (typeof earlier !== 'string') return { ...record, actual, ok: null };
+      verdict = { ok: tokenizeAnswer(actual).length > tokenizeAnswer(earlier).length };
+    } else if (mode === 'source shard' || mode === 'finding kind') {
       const { findings, sources } = evidenceByTurn.get(turn) ?? {};
       const targets = [expected, ...(check.accept || [])];
       if (mode === 'finding kind') {
@@ -725,27 +735,17 @@ export async function runEval({
 
   const cases = caseIdList.map((id) => loadEvalCase(id, evalDir, log));
 
-  const cliCases = cases.filter(cs => cs.chat.input === 'cli');
-  if (cliCases.length) {
-    const spelling = await createSpellBridge({ strategy: 'hybrid' });
-    try {
-      for (const cs of cliCases) {
-        for (const turn of cs.chat.turns) turn.cleanText = (await spelling.check(turn.text)).cleanText;
-      }
-    } finally {
-      await spelling.close();
-    }
-  }
-
   const runAt = new Date().toISOString();
   const run = { runAt, seed, nlu: [], strategies: [...strategyList], cases: [...caseIdList], results: {} };
 
   // ONE scorer for the whole run: it loads the fluency LM and the VSA index once (the expensive
   // parts) and scores every assistant turn. See eval/metrics/index.mjs for the nat* contract.
   const metricScorer = createMetricScorer();
+  let spelling = null;
   log(`[eval] metrics: fluency ${metricScorer.available.fluency ? 'on' : 'off (no build/fluency-lm.sqlite)'} · coherence ${metricScorer.available.coherence ? 'on' : 'off (no build/vsa.sqlite)'} · nat* weights f=${metricScorer.natPolicy.weights.fluency} c=${metricScorer.natPolicy.weights.coherence}`);
 
   try {
+    if (cases.some((cs) => cs.chat.input === 'cli')) spelling = await createSpellBridge({ strategy: 'hybrid' });
     for (const nluReq of nluList) {
       const reader = memoizeEvalReader(await createNluReader({ strategy: nluReq }));
       const nluName = reader.name;
@@ -771,11 +771,14 @@ export async function runEval({
               const turnMetrics = [];
               const priorReplies = [];
               for (const turn of cs.chat.turns) {
-                const res = await session.turn(turn.cleanText ?? turn.text);
+                const cleanText = cs.chat.input === 'cli'
+                  ? (await spelling.check(turn.text, { names: sessionNames(session.session) })).cleanText
+                  : turn.text;
+                const res = await session.turn(cleanText);
                 replyByTurn.set(turn.n, res.reply);
                 const record = { n: turn.n, user: turn.text, assistant: res.reply };
                 if (cs.chat.input === 'cli') {
-                  if (turn.cleanText !== turn.text) record.cleanText = turn.cleanText;
+                  if (cleanText !== turn.text) record.cleanText = cleanText;
                 }
                 if (cs.chat.input === 'cli' || cs.expected.checks.some(c =>
                   c.turn === turn.n && ['source shard', 'finding kind'].includes(c.mode))) {
@@ -822,6 +825,7 @@ export async function runEval({
     }
   } finally {
     metricScorer.close();
+    await spelling?.close();
   }
 
   if (!writeArtifacts) {

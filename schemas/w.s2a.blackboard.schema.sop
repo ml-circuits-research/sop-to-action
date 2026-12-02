@@ -196,6 +196,9 @@
 @solve.finding.domains core.slot of=solve.finding key=domains kind=string
 @solve.finding.count core.slot of=solve.finding key=count kind=string
 @solve.finding.nearest core.slot of=solve.finding key=nearest kind=string
+@solve.finding.arc core.slot of=solve.finding key=arc kind=string
+@solve.finding.opening core.slot of=solve.finding key=opening kind=string
+@solve.finding.protagonist core.slot of=solve.finding key=protagonist kind=string
 
 @hypo.state core.type of=hypo.state closed=true
 @hypo.state.entity core.slot of=hypo.state key=entity kind=atom kind=string

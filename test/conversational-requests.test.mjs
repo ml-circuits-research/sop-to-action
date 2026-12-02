@@ -120,3 +120,44 @@ test('A question about a standing reply instruction does not trigger immediate r
     await synth.close();
   }
 });
+
+test('Story follow-ups recover the requested subject and size from the preceding task', async () => {
+  const synth = await createSynthesizer({ strategy: 'ensemble', nluStrategy: 'hmm-rules', storage: 'memory', seed: 105 });
+  try {
+    const chat = synth.createSession();
+    const standalone = await chat.turn('Do you understand?');
+    assert.ok(!standalone.circuit.byType('turn.intent').some((wire) => attrFirst(wire, 'arg.repair')));
+    await chat.turn('Write a story about a hero named Bibil.');
+    await chat.turn('Make it larger.');
+    await chat.turn('the story, should be larger, create a page large story');
+    const check = await chat.turn('Do you undestand?');
+    const acknowledgement = requestFinding(check, 'recall_request', 'session.recall_request');
+    assert.equal(attrFirst(acknowledgement, 'attr'), 'understand_narrative_request');
+    assert.match(check.reply, /you asked me to write a one-page story about Bibil/i);
+
+    const story = await chat.turn('Create a two pages story about Nero.');
+    const repeat = await chat.turn('i already taller you to create a story');
+    const recovery = requestFinding(repeat, 'recall_request', 'session.recall_request');
+    assert.equal(attrFirst(recovery, 'attr'), 'reiterate_narrative_request');
+    assert.match(repeat.reply, /you asked me to write a (?:2|two)-page story about Nero/i);
+    assert.ok(repeat.reply.includes(story.reply));
+    assert.equal(synth.validateCircuit(repeat.circuit).ok, true);
+
+    await chat.turn('Write a story about a hero named Bibil.');
+    const quoted = await chat.turn('Proofread this: “Do you understand?”');
+    assert.ok(quoted.circuit.byType('turn.intent').some((wire) => attrFirst(wire, 'kind') === 'proofread'));
+    assert.ok(!quoted.circuit.byType('turn.intent').some((wire) => attrFirst(wire, 'arg.repair')));
+
+    await chat.turn('Who was Nero?');
+    const switched = await chat.turn('I already told you to create a story.');
+    assert.ok(!switched.circuit.byType('turn.intent').some((wire) => attrFirst(wire, 'arg.repair')));
+
+    await chat.turn('Tell me a true story about a person named Orli Venn.');
+    const gap = await chat.turn('I already talled you to create a story.');
+    assert.equal(attrFirst(requestFinding(gap, 'recall_request', 'session.recall_request'), 'attr'),
+      'reiterate_narrative_gap');
+    assert.match(gap.reply, /story about Orli Venn.*verified material/);
+  } finally {
+    await synth.close();
+  }
+});

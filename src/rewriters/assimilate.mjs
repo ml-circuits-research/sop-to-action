@@ -1,5 +1,6 @@
 import { attrFirst, attrValues } from '../core/sop.mjs';
 import { Circuit } from '../core/circuit.mjs';
+import { questionedUserName } from '../core/session-identity.mjs';
 import { lemmatizeNoun, lemmatizeVerb, NON_ENTITY_NOUNS, PRONOUNS, STOP_WORDS, WH_WORDS } from '../knowledge/lemmatize.mjs';
 import { maskQuotedSelfReferences, nameParts } from '../nlu/reader.mjs';
 
@@ -394,6 +395,12 @@ export function opLexBind({ circuit, ctx, wave }) {
     emitCuesForTokens(toks, null);
   }
   emitCuesForTokens(tokenizePlain(ctx.text), null);
+  const questionedName = questionedUserName(ctx.text, session);
+  if (questionedName) {
+    added.push(circuit.makeWire(circuit.nextId('lc'), 'lex.cue', {
+      kind: 'intent', value: 'self_user', token: questionedName,
+    }, { kind: 'atom', value: 'atom', token: 'string' }));
+  }
 
   const anaphorWords = new Set();
   const cueEntitySkipWords = new Set();
@@ -431,6 +438,7 @@ export function opLexBind({ circuit, ctx, wave }) {
   const seenWordGlosses = new Set();
   const entityOrder = [];
   const registerEntity = (raw, { role = 'topic', isProper = false, forceAnaphor = false } = {}) => {
+    if (questionedName) return null;
     const resolved = resolveEntityCandidate(raw, catalog, session, anaphorWords, { isProper, forceAnaphor, contextTokens });
     if (!resolved) return null;
     const key = resolved.canonical.toLowerCase();

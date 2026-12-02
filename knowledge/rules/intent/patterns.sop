@@ -93,7 +93,7 @@
 # An enumerative imperative ("Name five cities in the state of Texas") asks for content about what it
 # names. `not.cue=knowledge_add` keeps a personal-fact statement ("My name is Eliza") out of it.
 @ip.question.enumerate intent.pattern name=question_enumerate kind=ask_question when.cue=enumerate not.cue=knowledge_add arg.q_kind=ask_def priority=72
-@ip.question.compare intent.pattern name=question_compare kind=ask_question when.cue=compare_diff arg.q_kind=compare_diff priority=72
+@ip.question.compare intent.pattern name=question_compare kind=ask_question when.cue=compare_diff not.feature=narrative_style=revision arg.q_kind=compare_diff priority=72
 @ip.question.which intent.pattern name=question_which kind=ask_question when.cue=which arg.q_kind=ask_prop priority=71
 @ip.question.tips intent.pattern name=question_tips kind=ask_question when.cue=ask_tips arg.q_kind=ask_tips priority=71
 @ip.question.self_bot intent.pattern name=question_self_bot kind=ask_question when.cue=self_bot arg.q_kind=self_bot arg.target_scope=meta_self priority=76
@@ -114,7 +114,7 @@
 # social/non-question kinds (open_remark = "no formulated question", greet, thanks) are excluded —
 # those are exactly the shapes the smalltalk fallback below is meant to catch. `arg.q_kind=%q_kind`
 # copies the resolved question kind so this weak refinement still carries the payload.
-@ip.question.feature intent.pattern name=question_feature kind=ask_question when.feature=q_kind=* not.feature=q_kind=open_remark not.feature=q_kind=greet not.feature=q_kind=thanks not.cue=knowledge_add arg.q_kind=%q_kind priority=60
+@ip.question.feature intent.pattern name=question_feature kind=ask_question when.feature=q_kind=* not.feature=narrative_style=revision not.feature=q_kind=open_remark not.feature=q_kind=greet not.feature=q_kind=thanks not.cue=knowledge_add arg.q_kind=%q_kind priority=60
 
 # ==============================================================================
 # instruct — final-answer discipline and format instructions
@@ -208,11 +208,11 @@
 # The kind is all this file says; the goal map row for it names the template and the goal
 # artifact, and `intent.dispatch` runs whatever the expanded skeleton step names.
 # Narrative roles come from the syntax of the requested artifact.
-@ip.creative.narrative intent.pattern name=creative_narrative kind=creative when.feature=narrative_style=* target=%feature.narrative_topic arg.style=%feature.narrative_style arg.mode=%feature.narrative_mode arg.cast=%feature.narrative_cast arg.name=%feature.narrative_name arg.trait=%feature.narrative_trait arg.audience=%feature.narrative_audience priority=94
+@ip.creative.narrative intent.pattern name=creative_narrative kind=creative when.feature=narrative_style=* target=%feature.narrative_topic arg.style=%feature.narrative_style arg.mode=%feature.narrative_mode arg.cast=%feature.narrative_cast arg.name=%feature.narrative_name arg.trait=%feature.narrative_trait arg.audience=%feature.narrative_audience arg.words=%feature.narrative_words arg.pages=%feature.narrative_pages arg.arc=%feature.narrative_arc arg.opening=%feature.narrative_opening arg.protagonist=%feature.narrative_protagonist priority=94
 @ip.introspect intent.pattern name=introspect kind=introspect when.cue=introspect arg.target_scope=meta_self priority=94
 @ip.switch intent.pattern name=switch_topic kind=switch_topic when.cue=switch_topic priority=93
 @ip.superlative intent.pattern name=superlative kind=superlative when.cue=superlative when.feature=entity_known=true arg.target_scope=explicit_only priority=92
-@ip.compare intent.pattern name=compare_explain kind=compare when.cue=compare_diff target=%first_entity arg.target_scope=explicit_only priority=92
+@ip.compare intent.pattern name=compare_explain kind=compare when.cue=compare_diff not.feature=narrative_style=revision target=%first_entity arg.target_scope=explicit_only priority=92
 # A question about the assistant's own feelings ("who do you miss?") is answered by a self-report
 # from the discourse patterns, not by a catalog lookup and not by an abstention.
 @ip.self_report intent.pattern name=self_feeling kind=self_report when.cue=self_feeling arg.target_scope=meta_self priority=93
@@ -224,3 +224,4 @@
 @ip.random_fact intent.pattern name=random_fact kind=random_fact when.cue=random_fact when.syntax=imperative priority=95
 @ip.random_fact_question intent.pattern name=random_fact_question kind=random_fact when.cue=random_fact when.cue=random_fact_polite when.syntax=interrogative priority=95
 @ip.recall_request intent.pattern name=recall_request kind=recall_request when.cue=recall_request arg.target_scope=session_focus priority=96
+@ip.recall_request.narrative_recovery intent.pattern name=recall_narrative_recovery kind=recall_request when.feature=narrative_recovery=* arg.target_scope=session_focus arg.repair=%feature.narrative_recovery priority=97

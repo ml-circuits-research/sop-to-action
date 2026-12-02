@@ -1,4 +1,5 @@
 import { attrFirst } from '../core/sop.mjs';
+import { questionedUserName } from '../core/session-identity.mjs';
 import { lemmatizeNoun, lemmatizeVerb, STOP_WORDS, WH_WORDS } from '../knowledge/lemmatize.mjs';
 import { splitSentencesClean } from '../nlu/reader.mjs';
 import { trySolveLogicAndPuzzles } from './logic-solvers.mjs';
@@ -662,9 +663,14 @@ export function opUtilitySolve({ circuit, ctx, wave }) {
     const asksForName = circuit.byType('lex.cue').some((cue) =>
       attrFirst(cue, 'kind') === 'intent' && attrFirst(cue, 'value') === 'self_user_name');
     const nameAnswer = asksForName ? session.userName : null;
-    const userMsg = session.userName
-      ? `You are ${session.userName}${likes.length ? `, and you mentioned enjoying ${likes.join(', ')}` : ''}`
+    const questionedName = questionedUserName(text, session);
+    const namedThisTurn = circuit.byType('turn.claim').some((claim) => attrFirst(claim, 'kind') === 'user_name');
+    const recalledIdentity = session.userName
+      ? `${namedThisTurn ? 'You just told me your name is' : 'You are'} ${session.userName}${likes.length ? `, and you mentioned enjoying ${likes.join(', ')}` : ''}`
       : `You haven't told me your name yet${likes.length ? `, though you mentioned enjoying ${likes.join(', ')}` : ' — say "I am <your name>" or "My name is <your name>" and I will remember it'}`;
+    const userMsg = questionedName && questionedName !== session.userName
+      ? `You first introduced yourself as ${questionedName}, then told me your name was ${session.userName}. You can change it again by telling me your name`
+      : recalledIdentity;
     addUtilityFinding(circuit, added, {
       kind: 'direct_fact',
       entity: 'user',
