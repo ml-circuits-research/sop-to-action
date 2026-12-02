@@ -14,7 +14,7 @@ const knowledge = new URL('../../knowledge/', import.meta.url);
 const read = (path) => readFileSync(new URL(path, knowledge), 'utf8');
 const file = (path) => fileURLToPath(new URL(path, knowledge));
 const syntaxSchema = fileURLToPath(new URL('../../../soplang-nlu/schemas/syntax/schema.sop', import.meta.url));
-const schemaFiles = ['syntax/normalization', 'data/record', 'planning/plan', 'execution/stage', 'execution/rule', 'execution/tools', 'dialogue/realization'];
+const schemaFiles = ['syntax/normalization', 'data/record', 'data/edge', 'data/label', 'planning/plan', 'execution/stage', 'execution/rule', 'execution/tools', 'dialogue/realization'];
 
 function validate(validator, wires, referenceWires = []) {
   const check = validator.validate(wires, { strictUnknownTypes: true, referenceWires });
@@ -86,7 +86,7 @@ function compile(validator, store) {
   });
 }
 
-export async function createSynthesizer({ storage = 'sqlite', sqlitePath = file('data/knowledge.sqlite'),
+export async function createSynthesizer({ storage = 'sqlite', sqlitePath = existsSync(file('data/browser.sqlite')) ? file('data/browser.sqlite') : file('data/knowledge.sqlite'),
   records, nluReader, nluStrategy = 'brainvss', strategy = 'wire' } = {}) {
   if (strategy !== 'wire') throw new Error(`Unknown strategy ${strategy}`);
   const store = storage === 'sqlite' && !existsSync(sqlitePath) ? null : openKnowledgeStore({ storage, path: sqlitePath, records });

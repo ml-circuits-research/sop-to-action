@@ -36,7 +36,7 @@ RELATIONS = {
 }
 
 
-def synsets(archive):
+def synset_records(archive):
     for pos, extension in FILES.items():
         with archive.open(f"wordnet31/data.{extension}") as raw:
             for line in io.TextIOWrapper(raw, encoding="ascii"):
@@ -44,7 +44,7 @@ def synsets(archive):
                     continue
                 fields, separator, gloss = line.partition("|")
                 tokens = fields.split()
-                offset, _, actual_pos, word_count = tokens[:4]
+                offset, lexical_file, actual_pos, word_count = tokens[:4]
                 if not separator or not gloss.strip() or not re.fullmatch(r"[0-9]{8}", offset):
                     raise ValueError(f"Invalid WordNet synset {pos}:{offset}")
                 if actual_pos.replace("s", "a") != pos:
@@ -59,7 +59,12 @@ def synsets(archive):
                 if not terms or len(pointer_tokens) != count * 4:
                     raise ValueError(f"Invalid WordNet terms or pointers {pos}:{offset}")
                 pointers = tuple(tuple(pointer_tokens[i:i + 4]) for i in range(0, count * 4, 4))
-                yield (pos, offset), terms, gloss.strip(), pointers
+                yield (pos, offset), terms, gloss.strip(), pointers, lexical_file
+
+
+def synsets(archive):
+    for key, terms, gloss, pointers, _ in synset_records(archive):
+        yield key, terms, gloss, pointers
 
 
 def wordnet(path):

@@ -1,0 +1,127 @@
+{
+  "schemaorg_ontology": {
+    "url": "https://raw.githubusercontent.com/schemaorg/schemaorg/5f2d8cdec99b7329459ef6584e94b6a840f88471/data/releases/30.1/schemaorg-all-https.nt",
+    "sha256": "7a792a0182e52c0f000abc00e6950b9a63abaa157c0edd5d6214364debbfd1fe",
+    "license": "CC BY-SA 3.0",
+    "terms": "https://schema.org/docs/terms.html",
+    "attribution": "Schema.org contributors",
+    "snapshot": "30.1",
+    "format": "nt",
+    "rdf_scope": {
+      "total": 17534,
+      "iri_edges": 11482,
+      "blank_node": 0,
+      "literal": 6052
+    }
+  },
+  "w3c_rdf": {
+    "url": "https://www.w3.org/1999/02/22-rdf-syntax-ns.rdf",
+    "sha256": "267b33e3a8c9504de95e57e30dfaa186a136a5500990c5a2e120b5e48af768ac",
+    "license": "W3C Document License",
+    "terms": "https://www.w3.org/Consortium/Legal/2015/doc-license",
+    "attribution": "W3C RDF namespace vocabulary",
+    "snapshot": "retrieved 2026-12-02",
+    "format": "xml",
+    "rdf_scope": {
+      "total": 127,
+      "iri_edges": 80,
+      "blank_node": 0,
+      "literal": 47
+    },
+    "archive": "snapshots/w3c_rdf.rdf"
+  },
+  "w3c_rdfs": {
+    "url": "https://www.w3.org/2000/01/rdf-schema.rdf",
+    "sha256": "161e8b59ef637e91751a07c1b3571d390de7358aa77971b514dbc8a4217906b7",
+    "license": "W3C Document License",
+    "terms": "https://www.w3.org/Consortium/Legal/2015/doc-license",
+    "attribution": "W3C RDF Schema namespace vocabulary",
+    "snapshot": "retrieved 2026-12-02",
+    "format": "xml",
+    "rdf_scope": {
+      "total": 87,
+      "iri_edges": 56,
+      "blank_node": 0,
+      "literal": 31
+    },
+    "archive": "snapshots/w3c_rdfs.rdf"
+  },
+  "w3c_owl": {
+    "url": "https://www.w3.org/2002/07/owl.rdf",
+    "sha256": "e6e9e8ca240553bc65b472a8bc638503ff1adb776b3d6745a3229bebbf8f191c",
+    "license": "W3C Document License",
+    "terms": "https://www.w3.org/Consortium/Legal/2015/doc-license",
+    "attribution": "W3C OWL Working Group",
+    "snapshot": "OWL 2 namespace vocabulary, retrieved 2026-12-02",
+    "format": "xml",
+    "rdf_scope": {
+      "total": 450,
+      "iri_edges": 293,
+      "blank_node": 0,
+      "literal": 157
+    },
+    "archive": "snapshots/w3c_owl.rdf"
+  },
+  "w3c_skos": {
+    "url": "https://www.w3.org/2009/08/skos-reference/skos.rdf",
+    "sha256": "e79633b8d0564816cee8a99f5c9acf9a0e6fc7257c7209acd684ecad53a89dd6",
+    "license": "W3C Document License",
+    "terms": "https://www.w3.org/Consortium/Legal/2015/doc-license",
+    "attribution": "W3C Semantic Web Deployment Working Group",
+    "snapshot": "2009-08-18",
+    "format": "xml",
+    "rdf_scope": {
+      "total": 252,
+      "iri_edges": 148,
+      "blank_node": 7,
+      "literal": 97
+    },
+    "archive": "snapshots/w3c_skos.rdf"
+  },
+  "wordnet_graph31": {
+    "url": "https://raw.githubusercontent.com/nltk/nltk_data/550b6625bcef1f2abff2ff770a5a0d272c9c6b2a/packages/corpora/wordnet31.zip",
+    "snapshot": "Princeton WordNet 3.1",
+    "sha256": "2a9e7da7d0c17ad875e4171a4d28ae17ab6969c7d67f1cf0f59d65c66d0fdd37",
+    "license": "Princeton WordNet license (included with the source archive)",
+    "attribution": "Princeton University, WordNet",
+    "terms": "https://wordnet.princeton.edu/license-and-commercial-use",
+    "evidence_prefix": "urn:wordnet:3.1:"
+  },
+  "conceptnet57": {
+    "url": "https://s3.amazonaws.com/conceptnet/downloads/2019/edges/conceptnet-assertions-5.7.0.csv.gz",
+    "sha256": "accd65fe94038584295574ddc26e1500c1919c8c4532bf771811cafd0948af7e",
+    "license": "CC BY-SA 4.0. Individual assertion licenses are recorded in the release.",
+    "terms": "https://github.com/commonsense/conceptnet5/blob/master/DATA-CREDITS.md",
+    "attribution": "ConceptNet 5, Commonsense Computing Initiative and attributed upstream contributors",
+    "snapshot": "5.7.0 (2019)",
+    "evidence_prefix": "https://s3.amazonaws.com/conceptnet/downloads/2019/edges/conceptnet-assertions-5.7.0.csv.gz"
+  },
+  "wikidata5m": {
+    "url": "https://networks.skewed.de/net/wikidata5m/files/wikidata5m.csv.zip",
+    "sha256": "59763980635fa7ed6579b6fe30363674cacc934a86e80772061d6fca742c09f9",
+    "license": "CC BY 4.0 for the Netzschleuder distribution. Underlying structured Wikidata is CC0.",
+    "terms": "https://networks.skewed.de/net/wikidata5m",
+    "attribution": "Wikidata contributors, Wikidata5M (Wang et al.), and the Netzschleuder network repository",
+    "snapshot": "Wikidata5M transductive CSV export",
+    "provenance": "https://zenodo.org/records/5546383",
+    "evidence_prefix": "edges.csv:"
+  },
+  "disease_ontology": {
+    "url": "https://raw.githubusercontent.com/DiseaseOntology/HumanDiseaseOntology/15b461c7805b044064c1fa436fa90c7bfb99bc00/src/ontology/releases/doid.owl",
+    "snapshot": "2026-11-30",
+    "sha256": "a42f526a780cbc7dcf3333c3c1e0f1f2c1a18818565a607e29947763c49742bb",
+    "license": "CC0 1.0",
+    "terms": "https://www.disease-ontology.org/resources/do-resources/",
+    "attribution": "Human Disease Ontology project; cross-references from Wikidata contributors",
+    "format": "disease_owl",
+    "wikidata_cross_references": {
+      "path": "knowledge/sources/snapshots/wikidata-doid-2026-12-02.tsv.gz",
+      "sha256": "75c5d2e4a45ef8115598834bd8beac6a5dadc4f8ee279b73f6631941876f4eb7",
+      "snapshot": "2026-12-02",
+      "url": "https://query.wikidata.org/sparql?query=SELECT+%3Fitem+%3Fdoid+WHERE+%7B+%3Fitem+wdt%3AP699+%3Fdoid+.+%7D+ORDER+BY+%3Fitem+%3Fdoid",
+      "query": "SELECT ?item ?doid WHERE { ?item wdt:P699 ?doid . } ORDER BY ?item ?doid",
+      "license": "CC0 1.0",
+      "terms": "https://www.wikidata.org/wiki/Wikidata:Licensing"
+    }
+  }
+}

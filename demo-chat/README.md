@@ -1,6 +1,6 @@
 # Olivaw CLI
 
-Run the commands from the repository root. Use Node.js 22.13 or later and a sibling `soplang-nlu` checkout. The default storage is the local read-only SQLite index described in the [knowledge build guide](../docs/knowledge.md).
+Run the commands from the repository root. Use Node.js 22.13 or later and a sibling `soplang-nlu` checkout. The default storage is the installed [portable SQLite pack](../docs/portable-knowledge.md), with the source-oriented index as a fallback. Use `--db FILE` to select a specific installation.
 
 ```sh
 npm run chat

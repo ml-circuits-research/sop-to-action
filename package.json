@@ -12,7 +12,9 @@
     "knowledge:lookup": "node tools/knowledge/lookup.mjs",
     "eval": "node eval/external/run.mjs",
     "eval:rescore": "node eval/rescore.mjs",
-    "knowledge:stats": "node tools/knowledge/stats.mjs"
+    "knowledge:stats": "node tools/knowledge/stats.mjs",
+    "knowledge:browser": "python3 tools/knowledge/import_browser.py",
+    "knowledge:graph": "node tools/knowledge/graph-lookup.mjs"
   },
   "engines": {
     "node": ">=22.13"

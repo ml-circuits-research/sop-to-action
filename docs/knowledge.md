@@ -1,4 +1,6 @@
-# Knowledge sources and build
+# Source-oriented fact pack
+
+For the default portable installation, use the [graph build](portable-knowledge.md). This guide builds the optional larger source-oriented pack.
 
 A [record](../knowledge/schema/data/record.sop) carries a display label, a relation, a value, a source key and a source record identifier. The [release catalog](../knowledge/sources/releases.json) pins the original bytes and records redistribution terms. The [installed release manifest](../knowledge/data/manifest.json) gives the wire counts and SHA-256 of each uncompressed SOP stream.
 

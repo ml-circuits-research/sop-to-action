@@ -1,0 +1,2 @@
+# Preserve upstream release bytes so SHA-256 verification is reproducible.
+knowledge/sources/snapshots/*.rdf -text -whitespace

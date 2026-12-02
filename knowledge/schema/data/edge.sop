@@ -1,0 +1,7 @@
+@schema.edge core.module name=edge version=1 exports=kb.edge
+@kb.edge core.type of=kb.edge closed=true
+@kb.edge.subject core.slot of=kb.edge key=subject kind=string required=true
+@kb.edge.predicate core.slot of=kb.edge key=predicate kind=string required=true
+@kb.edge.object core.slot of=kb.edge key=object kind=string required=true
+@kb.edge.source core.slot of=kb.edge key=source kind=atom required=true
+@kb.edge.source_id core.slot of=kb.edge key=source_id kind=string required=true

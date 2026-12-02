@@ -1,0 +1,36 @@
+"""Build the portable offline knowledge pack mechanically from pinned raw releases."""
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+from importlib import import_module
+
+source_import = import_module("import")
+ROOT = source_import.ROOT
+CACHE = ROOT / ".cache/knowledge-inputs"
+TOOLS = ROOT / "tools/knowledge"
+DATA = ROOT / "knowledge/data"
+
+
+def main():
+    CACHE.mkdir(parents=True, exist_ok=True)
+    DATA.mkdir(parents=True, exist_ok=True)
+    graphs = json.loads((ROOT / "knowledge/sources/graphs.json").read_text())
+    for name, release in graphs.items():
+        raw = source_import.fetch(name, release, CACHE)
+        cached = CACHE / release["sha256"]
+        if not cached.exists():
+            os.link(raw, cached)
+    wiki = source_import.RELEASES["simplewiki"]
+    raw = source_import.fetch("simplewiki", wiki, CACHE)
+    subprocess.run([sys.executable, TOOLS / "convert.py", "simplewiki", raw, DATA / "simplewiki.sop.gz"], check=True)
+    subprocess.run([sys.executable, TOOLS / "select_graph.py"], check=True)
+    subprocess.run([sys.executable, TOOLS / "select_wikidata.py"], check=True)
+    subprocess.run([sys.executable, TOOLS / "aliases_graph.py"], check=True)
+    subprocess.run([sys.executable, TOOLS / "label_wires.py"], check=True)
+    subprocess.run(["node", TOOLS / "build-browser.mjs"], check=True)
+
+
+if __name__ == "__main__":
+    main()

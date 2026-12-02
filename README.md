@@ -6,13 +6,15 @@ The implemented path handles structured description and coordinate lookups when 
 
 ## Run locally
 
-Use Node.js 22.13 or later and place the `soplang-nlu` checkout next to this repository. Follow the [knowledge installation guide](docs/knowledge.md) to install the Parquet dependency and build the local index.
+Use Node.js 22.13 or later and place the `soplang-nlu` checkout next to this repository. Follow the [knowledge installation guide](docs/knowledge.md) to install the importer dependencies. Build the [portable graph index](docs/portable-knowledge.md) for linked facts and ontology traversal.
 
 ```sh
-npm run knowledge:import
+npm run knowledge:browser
 npm run knowledge:lookup -- Saturn description
 npm run chat -- --once "What is Saturn?"
 npm test
 ```
 
 Use [the CLI guide](demo-chat/README.md) to inspect a turn. The [architecture](docs/architecture.md) explains stage boundaries and provenance. The [evaluation guide](eval/README.md) describes measured coverage, and [open issues](asta_review.md) tracks current gaps.
+
+The [action tool design](docs/action-tool-design.md) specifies composable planner operations and distinguishes executable capabilities from proposed ones.

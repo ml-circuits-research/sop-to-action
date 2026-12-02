@@ -1,3 +1,5 @@
 *.sop.gz
 *.sqlite*
 *.part-*
+
+browser-inputs/

@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { relative, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
@@ -27,7 +27,9 @@ for (const stage of stages.values()) {
     defaultWires: declarations(resolve(knowledge, 'preferences', stage.preferenceWorld)).length,
   };
 }
-const db = new DatabaseSync(values.db ?? resolve(knowledge, 'data/knowledge.sqlite'), { readOnly: true });
+const portable = resolve(knowledge, 'data/browser.sqlite');
+const path = values.db ?? (existsSync(portable) ? portable : resolve(knowledge,'data/knowledge.sqlite'));
+const db = new DatabaseSync(path, { readOnly: true });
 try {
   const sources = db.prepare('SELECT source, records, sop_sha256 FROM sources ORDER BY source').all();
   const info = {
@@ -36,6 +38,14 @@ try {
     schemas, externalSyntaxTypes: typeCount(externalSyntax), stages: interpreters,
     templates: declarations(resolve(knowledge, 'cnl/answers.sop')).filter(w => w.type === 'cnl.template').length,
   };
+  info.database = path;
+  if (db.prepare("SELECT 1 FROM sqlite_schema WHERE name='graph_sources'").get()) {
+    info.graphSources = db.prepare('SELECT source,edges,sha256 FROM graph_sources ORDER BY source').all();
+    info.graphEdges = info.graphSources.reduce((n, row) => n + row.edges, 0);
+    info.indexedLabelPairs = db.prepare('SELECT COUNT(*) AS n FROM alias').get().n;
+  }
+  info.assertions = info.records + (info.graphEdges ?? 0);
+  info.totalWires = info.assertions + (info.indexedLabelPairs ?? 0);
   if (values.distinct) {
     info.distinctNormalizedLabels = db.prepare('SELECT COUNT(*) AS n FROM (SELECT label FROM records GROUP BY label)').get().n;
     info.distinctRelations = db.prepare('SELECT COUNT(DISTINCT relation) AS n FROM records').get().n;
