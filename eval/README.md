@@ -21,6 +21,7 @@ per case and per strategy from generated judge tasks.
 ```
 eval/
   run-eval.mjs            the runner (npm run eval:chat)
+  rescore-eval.mjs        checks saved conversations (npm run eval:rescore)
   apply-judge-scores.mjs  merges judge scores (npm run eval:judge:apply)
   README.md               this file
   cases/<case-id>/
@@ -28,9 +29,9 @@ eval/
     expected.md           auto checks + judge hints
     response.md           WRITTEN BY THE RUNNER — last run's final ANSWERS per strategy (no transcripts)
   judge/
-    tasks/<case>.<strategy>.md   WRITTEN BY THE RUNNER — LLM judge tasks (the full transcript lives here)
+    tasks/<case>.<strategy>.md   optional LLM judge tasks
     scores.json                  WRITTEN BY THE LLM JUDGE — 1-10 scores
-  last-run.json           WRITTEN BY THE RUNNER — machine-readable results of the last run
+  last-run.json           WRITTEN BY THE RUNNER — results and full transcripts
   last-run.md             WRITTEN BY THE RUNNER — human-readable report of the last run
 ```
 
@@ -112,8 +113,7 @@ Auto: 1/2
   longer than 2 sentences).
 - Turns that are not auto-checked are **not** listed.
 - `Auto: p/t` is the passed/total count of the auto checks for that section.
-- Full transcripts are **not** written here. They live in the judge task files
-  (`eval/judge/tasks/*.md`), which are the only artifacts that carry them.
+- Full transcripts live in `last-run.json` and in optional judge task files.
 
 ## Legacy `expects` semantics
 
@@ -155,7 +155,7 @@ last-sentence matching any more).
 
 ```
 npm run eval:chat
-node eval/run-eval.mjs [--cases all|id1,id2] [--strategies all|csv] [--nlu csv] [--seed N] [--no-write]
+node eval/run-eval.mjs [--cases all|id1,id2] [--strategies all|csv] [--nlu csv] [--seed N] [--no-write] [--judge-tasks]
 ```
 
 - `--cases all|id1,id2` — which cases to replay (default `all`, discovered under
@@ -166,6 +166,8 @@ node eval/run-eval.mjs [--cases all|id1,id2] [--strategies all|csv] [--nlu csv] 
   full matrix, one shared NLU reader per value.
 - `--seed N` — seed for the synthesizer sessions (default `101`).
 - `--no-write` — print scores and failed answers without updating artifacts.
+- `--judge-tasks` — write the optional judge prompts and transcripts during a run
+  that writes artifacts.
 
 To replay a short conversation with the offline parser:
 
@@ -178,20 +180,32 @@ parses of identical text for the duration of the run. For each (case, strategy)
 it creates a **fresh synthesizer and
 session** and replays the case's turns **sequentially** — the same session for the
 whole conversation, which is how context/preference keeping is measured. After the
-run it writes `response.md` per case, `last-run.json`, `last-run.md`, and the
-judge tasks unless `--no-write` is set.
+run it writes `response.md` per case, `last-run.json`, and `last-run.md` unless
+`--no-write` is set.
 
 The runner prints progress lines and a final summary table. Pure functions
 (`parseChatMd`, `parseExpectedMd`, `normalizeAnswer`, `tokenizeAnswer`,
 `checkFinalAnswer`, `formatFinalAnswerLine`, `buildResponseMd`, `buildLastRunMd`, …)
 are exported from `eval/run-eval.mjs` for reuse and testing.
 
+## Rescore saved replies
+
+```sh
+npm run eval:rescore
+npm run eval:rescore -- --run path/to/saved-run.json
+```
+
+The command applies the current case checks to replies in a saved run and prints
+the results. It uses no NLU or synthesis and leaves the saved run untouched. If
+the user turns differ from the saved transcript in order, number, or text, replay
+the case before scoring it. Legacy reports store replies only for previously
+checked turns, so their conversation context cannot be verified. Checks without
+a saved reply are reported as unscored and excluded from the denominator.
+
 ## Judge flow (optional LLM supervision)
 
-1. `npm run eval:chat` writes `eval/judge/tasks/<case>.<strategy>.md` — one task
-   per case × strategy containing the full transcript (the only artifact that
-   carries it), the Judge hints, the machine-checked auto results (context only),
-   and instructions.
+1. `npm run eval:chat -- --judge-tasks` writes `eval/judge/tasks/<case>.<strategy>.md`
+   with the transcript, judge hints, automatic results, and instructions.
 2. An LLM judge reads each task and scores:
    - **naturalness 1-10** — conversational flow, non-repetition, natural phrasing,
      respect for stated style preferences.
@@ -232,6 +246,12 @@ applies to the first NLU of the run.
               { "turn": 4, "expected": "2", "actual": "Mars has 2 moons. …", "ok": false, "near": true }
             ]
           },
+          "transcript": [
+            { "n": 1, "user": "Hi, I am Andrei and I love astronomy.", "assistant": "Hi, Andrei." },
+            { "n": 2, "user": "I also like penguins.", "assistant": "Penguins are fascinating." },
+            { "n": 3, "user": "Can penguins fly? Answer with a single word: yes or no.", "assistant": "No." },
+            { "n": 4, "user": "How many moons does Mars have? Answer with just the number.", "assistant": "Mars has 2 moons. Phobos and Deimos orbit Mars. Both are small." }
+          ],
           "naturalness": null,
           "correctness": null,
           "judgeNote": ""
@@ -244,14 +264,15 @@ applies to the first NLU of the run.
 
 `eval/last-run.md` (human-readable): run metadata, a table with one row per case
 and one column per strategy (`auto x/y · nat N · corr N`, `—` when missing),
-per-strategy averages of naturalness/correctness, and a legend of the 1-10 scales.
+per-strategy automatic pass totals and rates, averages of available judge scores,
+and a legend of the 1-10 scales.
 
 ## `/eval` in the demo chat
 
 The demo chat (`npm run chat`) has an `/eval` command that prints the last run:
 timestamp, seed, NLU, per case × strategy auto passed/total, naturalness and
-correctness (`—` when not judged yet), and per-strategy averages. If no run exists
-yet it prints ``Nicio rulare de eval — rulează mai întâi `npm run eval:chat`.``
+correctness (`—` when not judged yet), and per-strategy totals and averages. If no
+run exists yet, it prompts you to run `npm run eval:chat`.
 
 ## Seed case
 
@@ -262,8 +283,8 @@ token in a reply of at most 2 sentences. Use it as the template for new cases.
 
 ## Tests
 
-`test/eval-infra.test.mjs` covers the parsers, the auto-check semantics, and the
-judge-score merge (including the CLI, on a temp directory). The end-to-end test
+`test/eval-infra.test.mjs` covers the parsers, auto-check semantics, rescore
+coverage, and judge-score merge. The end-to-end test
 replays the smoke case through the live NLU and is opt-in because it is slow:
 
 ```

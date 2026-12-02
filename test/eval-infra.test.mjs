@@ -17,6 +17,7 @@ import {
   strategyHeading,
 } from '../eval/run-eval.mjs';
 import { mergeJudgeScores } from '../eval/apply-judge-scores.mjs';
+import { rescoreRun } from '../eval/rescore-eval.mjs';
 
 const p = (rel) => fileURLToPath(new URL(`../${rel}`, import.meta.url));
 
@@ -173,6 +174,7 @@ test('eval reader shares valid parses across discourse and single turns', async 
   assert.deepEqual(calls, ['Mars.', '?', '?']);
   assert.equal(reader.cacheHits, 1);
   assert.equal(parseCliArgs(['--no-write']).writeArtifacts, false);
+  assert.equal(parseCliArgs(['--judge-tasks']).judgeTasks, true);
 });
 
 test('formatFinalAnswerLine shows the first sentence plus the verdict tag', () => {
@@ -229,6 +231,56 @@ function minimalRun() {
     },
   };
 }
+
+test('rescore uses saved replies and skips unavailable or changed conversations', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'sop-eval-rescore-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const caseDir = join(dir, 'cases', 'smoke');
+  mkdirSync(caseDir, { recursive: true });
+  writeFileSync(join(caseDir, 'chat.md'), CHAT_FIXTURE);
+  writeFileSync(join(caseDir, 'expected.md'), [
+    '## Auto checks',
+    '- turn 3 exact: no',
+    '- turn 4 exact: 2',
+  ].join('\n'));
+  const saved = minimalRun();
+  const slot = saved.results.spacy.smoke;
+  slot['decision-table'].transcript = parseChatMd(CHAT_FIXTURE).turns.map((turn) => ({
+    n: turn.n, user: turn.text, assistant: turn.n === 3 ? 'No.' : '2.',
+  }));
+  let result = rescoreRun(saved, { evalDir: dir });
+  assert.deepEqual(result.coverage, { full: 1, legacy: 1, changed: 0, unavailable: 0 });
+  assert.deepEqual(result.issues, ['spacy / smoke / guided-synthesis: no saved reply for turn(s) 3']);
+  const rescored = result.run.results.spacy.smoke;
+  assert.equal(rescored['decision-table'].auto.passed, 2);
+  assert.equal(rescored['decision-table'].auto.total, 2);
+  assert.equal(rescored['guided-synthesis'].auto.passed, 0);
+  assert.equal(rescored['guided-synthesis'].auto.total, 1);
+  assert.equal(rescored['guided-synthesis'].auto.unscored, 1);
+  assert.equal(rescored['guided-synthesis'].auto.checks[0].ok, null);
+  assert.equal(slot['decision-table'].auto.total, 1);
+
+  writeFileSync(join(caseDir, 'chat.md'), CHAT_FIXTURE.replace('I also like penguins.', 'I like dolphins.'));
+  result = rescoreRun(saved, { evalDir: dir });
+  assert.equal(result.coverage.changed, 1);
+  assert.match(result.issues[0], /saved conversation differs/);
+  const changed = result.run.results.spacy.smoke['decision-table'].auto;
+  assert.equal(changed.total, 0);
+  assert.equal(changed.unscored, 2);
+});
+
+test('rescore CLI prints legacy coverage and strategy correctness without rewriting the saved run', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'sop-eval-rescore-cli-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const savedPath = join(dir, 'saved.json');
+  const saved = JSON.stringify(minimalRun());
+  writeFileSync(savedPath, saved);
+  const out = execFileSync(process.execPath, [p('eval/rescore-eval.mjs'), '--run', savedPath], { encoding: 'utf8' });
+  assert.match(out, /2 legacy result\(s\)/);
+  assert.match(out, /no saved reply for turn\(s\) 3/);
+  assert.match(out, /decision-table: .* auto 1\/1 \(100%\) · 1 unscored/);
+  assert.equal(readFileSync(savedPath, 'utf8'), saved);
+});
 
 test('mergeJudgeScores fills naturalness/correctness/judgeNote without mutating the input', () => {
   const run = minimalRun();
@@ -310,6 +362,12 @@ test('run-eval.mjs end-to-end on the smoke case (decision-table)', { skip: proce
     assert.equal(typeof slot.auto.checks[0].actual, 'string');
     assert.equal(slot.auto.passed, slot.auto.checks.filter((c) => c.ok).length);
     assert.equal(slot.naturalness, null);
+    assert.equal(slot.transcript.length, 4);
+    const saved = JSON.parse(readFileSync(join(dir, 'last-run.json'), 'utf8'));
+    assert.deepEqual(saved.results.spacy.smoke['decision-table'].transcript, slot.transcript);
+    const rescored = rescoreRun(saved, { evalDir: dir });
+    assert.equal(rescored.coverage.full, 1);
+    assert.deepEqual(rescored.run.results.spacy.smoke['decision-table'].auto, slot.auto);
 
     const responseMd = readFileSync(join(dir, 'cases', 'smoke', 'response.md'), 'utf8');
     assert.match(responseMd, /## decision-table \(nlu: spacy\)/);
@@ -318,10 +376,12 @@ test('run-eval.mjs end-to-end on the smoke case (decision-table)', { skip: proce
     assert.ok(existsSync(join(dir, 'last-run.json')));
     assert.match(readFileSync(join(dir, 'last-run.md'), 'utf8'), /decision-table/);
     const taskFile = join(dir, 'judge', 'tasks', 'smoke.decision-table.md');
+    assert.equal(existsSync(taskFile), false);
+    await runEval({ caseIds: 'smoke', strategies: 'decision-table', nlus: 'hmm-rules', evalDir: dir, judgeTasks: true, log: () => {} });
     assert.ok(existsSync(taskFile));
     const taskMd = readFileSync(taskFile, 'utf8');
     assert.match(taskMd, /## Judge hints/);
-    assert.match(taskMd, /## Transcript/); // the full transcript lives only in the judge task
+    assert.match(taskMd, /## Transcript/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

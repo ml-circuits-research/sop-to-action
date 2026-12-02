@@ -14,9 +14,9 @@
  *
  * Outputs (per run):
  *   eval/cases/<case-id>/response.md            — the final ANSWERS per strategy (judgeable alone)
- *   eval/last-run.json                          — machine-readable results (auto checks + judge slots)
+ *   eval/last-run.json                          — machine-readable results and full transcripts
  *   eval/last-run.md                            — human-readable report table
- *   eval/judge/tasks/<case>.<strategy>.md       — LLM judge tasks (full transcripts live here)
+ *   eval/judge/tasks/<case>.<strategy>.md       — optional LLM judge tasks
  *
  * Auto checks run without an LLM. Legacy checks match short replies and new
  * cases can explicitly check the whole answer, required phrases, or brevity.
@@ -36,7 +36,7 @@
  * everything goes through src/index.mjs (createSynthesizer, AVAILABLE_STRATEGIES)
  * and src/nlu/reader.mjs (createNluReader, splitSentencesClean).
  */
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { AVAILABLE_STRATEGIES, createSynthesizer } from '../src/index.mjs';
@@ -46,17 +46,18 @@ import { createMetricScorer } from './metrics/index.mjs';
 export const EVAL_DIR = fileURLToPath(new URL('.', import.meta.url));
 const REPO_ROOT = join(EVAL_DIR, '..');
 
-const USAGE = `Usage: node eval/run-eval.mjs [--cases all|id1,id2] [--strategies all|csv] [--nlu spacy|hmm-rules|rvss[,...]] [--seed N] [--no-write]
+const USAGE = `Usage: node eval/run-eval.mjs [--cases all|id1,id2] [--strategies all|csv] [--nlu spacy|hmm-rules|rvss[,...]] [--seed N] [--no-write] [--judge-tasks]
 
   --cases      all or a comma-separated list of case ids (default: all, discovered under eval/cases/)
   --strategies all or a comma-separated list (default: all — ${AVAILABLE_STRATEGIES.join(', ')})
   --nlu        comma-separated NLU strategies; each value runs the full matrix (default: spacy)
   --seed       seed for the synthesizer sessions (default: 101)
   --no-write   print results without updating response, report, or judge task files
+  --judge-tasks also write optional LLM judge tasks
 
 Replays every case turn-by-turn through fresh sessions of each strategy, checks
 answers without an LLM, and writes response.md per case,
-eval/last-run.json, eval/last-run.md, and eval/judge/tasks/*.md judge tasks.`;
+eval/last-run.json, and eval/last-run.md.`;
 
 // =============================================================================
 // Markdown parsers (the file formats are the contract other agents follow)
@@ -323,6 +324,24 @@ export function checkFinalAnswer(reply, check = {}) {
   return { ok: false, matched: null };
 }
 
+/** Score only turns with saved replies. Missing replies reduce coverage. */
+export function scoreReplyChecks(checks, replyByTurn) {
+  let passed = 0;
+  let total = 0;
+  const records = checks.map((check) => {
+    const { turn, expected, mode } = check;
+    const actual = replyByTurn.get(turn);
+    const record = { turn, expected, ...(mode ? { mode } : {}) };
+    if (typeof actual !== 'string') return { ...record, actual: null, ok: null };
+    const verdict = checkFinalAnswer(actual, check);
+    total += 1;
+    if (verdict.ok) passed += 1;
+    return { ...record, actual, ok: verdict.ok, ...(verdict.near ? { near: true } : {}) };
+  });
+  const unscored = records.length - total;
+  return { passed, total, checks: records, ...(unscored ? { unscored } : {}) };
+}
+
 // =============================================================================
 // Report builders (pure)
 // =============================================================================
@@ -362,9 +381,10 @@ export function formatMetricsFragment(metrics) {
 export function formatScoreCell(result) {
   if (!result) return '—';
   const auto = result.auto ? `${result.auto.passed}/${result.auto.total}` : '0/0';
+  const coverage = result.auto?.unscored ? ` · ${result.auto.unscored} unscored` : '';
   const natStar = formatMetricsFragment(result.metrics);
   const judge = `nat ${formatScoreValue(result.naturalness)} · corr ${formatScoreValue(result.correctness)}`;
-  return `auto ${auto}${natStar ? ` · ${natStar}` : ''} · ${judge}`;
+  return `auto ${auto}${coverage}${natStar ? ` · ${natStar}` : ''} · ${judge}`;
 }
 
 /** Mean naturalness/correctness per strategy over the judged cases of one NLU. */
@@ -382,9 +402,13 @@ export function computeStrategyAverages(run, nluName) {
     let repeatCount = 0;
     let totalTurns = 0;
     let metricCases = 0;
+    const auto = { passed: 0, total: 0, unscored: 0 };
     for (const caseId of caseIds) {
       const r = slot[caseId]?.[strategy];
       if (!r) continue;
+      auto.passed += r.auto?.passed ?? 0;
+      auto.total += r.auto?.total ?? 0;
+      auto.unscored += r.auto?.unscored ?? 0;
       if (Number.isFinite(r.naturalness)) nats.push(r.naturalness);
       if (Number.isFinite(r.correctness)) corrs.push(r.correctness);
       if (!r.metrics) continue;
@@ -398,6 +422,7 @@ export function computeStrategyAverages(run, nluName) {
     }
     return {
       strategy,
+      auto,
       naturalness: mean(nats),
       correctness: mean(corrs),
       judged: nats.length,
@@ -441,7 +466,10 @@ export function buildAverageLines(run, nluName) {
   return computeStrategyAverages(run, nluName).map((avg) => {
     const natStar = formatMetricsAverage(avg.metrics);
     const judge = `naturalness ${formatScoreValue(avg.naturalness)} · correctness ${formatScoreValue(avg.correctness)} (${avg.judged}/${avg.total} judged)`;
-    return `- ${avg.strategy}: ${judge}${natStar ? ` · ${natStar}` : ''}`;
+    const { passed, total, unscored } = avg.auto;
+    const auto = `auto ${passed}/${total} (${formatRate(total ? passed / total : null)})`;
+    const coverage = unscored ? ` · ${unscored} unscored` : '';
+    return `- ${avg.strategy}: ${judge}${natStar ? ` · ${natStar}` : ''} · ${auto}${coverage}`;
   });
 }
 
@@ -464,7 +492,7 @@ export function buildLastRunMd(run) {
   lines.push('');
   lines.push('## Legend');
   lines.push('');
-  lines.push('- `auto x/y` — deterministic answer checks passed out of total.');
+  lines.push('- `auto x/y` — deterministic answer checks passed out of scored checks.');
   lines.push('- `nat* N (f.. c.. weird w/t)` — no-LLM naturalness proxy 0-10 for the case: `f` = mean sentence fluency (LM perplexity + hygiene), `c` = mean coherence (VSA relatedness to the turn context), `weird w/t` = replies flagged WEIRD out of assistant turns.');
   lines.push('- `nat` — naturalness 1-10 (LLM judge): conversational flow, non-repetition, natural phrasing, respect for stated style preferences.');
   lines.push('- `corr` — correctness 1-10 (LLM judge): factual grounding, honest abstention instead of invention, respect for context, final-answer discipline.');
@@ -483,7 +511,7 @@ export function strategyHeading(strategy, nluName) {
  * sentence but the reply was too long (> 2 sentences).
  */
 export function formatFinalAnswerLine({ turn, firstSentence, mode, expected, ok, near }) {
-  const tag = ok ? '[PASS]' : near ? '[FAIL: near-miss]' : '[FAIL]';
+  const tag = ok === null ? '[UNSCORED]' : ok ? '[PASS]' : near ? '[FAIL: near-miss]' : '[FAIL]';
   const criterion = mode ? ` (${mode}: ${expected})` : '';
   return `- turn ${turn}${criterion}: ${sanitizeMdLine(firstSentence)} ${tag}`;
 }
@@ -493,7 +521,7 @@ export function formatFinalAnswerLine({ turn, firstSentence, mode, expected, ok,
  * a "Run: <ISO> | seed <N>" header, then one section per (nlu, strategy):
  * "## <strategy> (nlu: <nlu>)", "Final answers:" for auto-checked turns,
  * and "Auto: p/t".
- * Full transcripts are NOT written here; they live in the judge tasks.
+ * Full transcripts are saved in last-run.json.
  */
 export function buildResponseMd({ runAt, seed, sections }) {
   const lines = [`Run: ${runAt} | seed ${seed}`];
@@ -505,7 +533,8 @@ export function buildResponseMd({ runAt, seed, sections }) {
     if (!sec.finalAnswers.length) lines.push('- (no auto-checked turns for this case)');
     for (const fa of sec.finalAnswers) lines.push(formatFinalAnswerLine(fa));
     lines.push('');
-    lines.push(`Auto: ${sec.auto.passed}/${sec.auto.total}`);
+    const coverage = sec.auto.unscored ? ` · ${sec.auto.unscored} unscored` : '';
+    lines.push(`Auto: ${sec.auto.passed}/${sec.auto.total}${coverage}`);
   }
   return lines.join('\n') + '\n';
 }
@@ -541,7 +570,8 @@ export function buildJudgeTask({ caseId, focus, strategy, nlu, seed, runAt, chec
     lines.push('');
     for (const c of checks) {
       const acc = c.accept?.length ? ` (accept: ${c.accept.join(' | ')})` : '';
-      lines.push(`- turn ${c.turn} ${c.mode ?? 'expects'}: "${c.expected}"${acc} — ${c.ok ? 'PASS' : 'FAIL'}`);
+      const verdict = c.ok === null ? 'UNSCORED' : c.ok ? 'PASS' : 'FAIL';
+      lines.push(`- turn ${c.turn} ${c.mode ?? 'expects'}: "${c.expected}"${acc} — ${verdict}`);
     }
   }
   lines.push('');
@@ -576,6 +606,26 @@ export function discoverCases(evalDir = EVAL_DIR) {
   return out.sort();
 }
 
+export function loadEvalCase(id, evalDir = EVAL_DIR, log = console.log) {
+  const dir = join(evalDir, 'cases', id);
+  const chat = parseChatMd(readFileSync(join(dir, 'chat.md'), 'utf8'));
+  const expectedPath = join(dir, 'expected.md');
+  const hasExpected = existsSync(expectedPath);
+  const expected = hasExpected
+    ? parseExpectedMd(readFileSync(expectedPath, 'utf8'))
+    : { checks: [], judgeHints: [] };
+  if (!hasExpected) log(`[eval] WARNING: case "${id}" has no expected.md — no auto checks, empty judge hints`);
+  if (!chat.turns.length) {
+    throw new Error(`Case "${id}" has no turns — chat.md needs a "## Turns" section with "N: text" lines`);
+  }
+  const turnNumbers = new Set(chat.turns.map((turn) => turn.n));
+  if (turnNumbers.size !== chat.turns.length) throw new Error(`Case "${id}" has duplicate turn numbers`);
+  for (const check of expected.checks) {
+    if (!turnNumbers.has(check.turn)) throw new Error(`Case "${id}" checks missing turn ${check.turn}`);
+  }
+  return { id, dir, chat, expected };
+}
+
 function toList(value) {
   if (Array.isArray(value)) return value.map((s) => String(s).trim()).filter(Boolean);
   const s = String(value ?? '').trim();
@@ -591,6 +641,7 @@ export function parseCliArgs(argv) {
     else if (a === '--strategies' || a === '--strategy') opts.strategies = argv[++i] ?? 'all';
     else if (a === '--nlu') opts.nlu = argv[++i] ?? 'spacy';
     else if (a === '--no-write') opts.writeArtifacts = false;
+    else if (a === '--judge-tasks') opts.judgeTasks = true;
     else if (a === '--seed') {
       const v = Number(argv[++i]);
       if (!Number.isFinite(v)) throw new Error('--seed expects a number');
@@ -629,7 +680,7 @@ export function memoizeEvalReader(reader) {
  * Run the evaluation matrix. Pure orchestration around src/index.mjs:
  * for each NLU strategy ONE shared reader feeds every createSynthesizer; for each
  * (case, strategy) a fresh synthesizer + session replays the turns sequentially.
- * Writes response.md per case, eval/last-run.json, eval/last-run.md, judge tasks.
+ * Writes response.md per case, eval/last-run.json, eval/last-run.md, and optional judge tasks.
  * Returns the run object (the exact last-run.json content).
  */
 export async function runEval({
@@ -639,6 +690,7 @@ export async function runEval({
   seed = 101,
   evalDir = EVAL_DIR,
   writeArtifacts = true,
+  judgeTasks = false,
   log = console.log,
 } = {}) {
   const allCaseIds = discoverCases(evalDir);
@@ -662,28 +714,10 @@ export async function runEval({
   const nluList = [...new Set(toList(nlus))];
   if (!nluList.length) nluList.push('spacy');
 
-  const cases = caseIdList.map((id) => {
-    const dir = join(evalDir, 'cases', id);
-    const chat = parseChatMd(readFileSync(join(dir, 'chat.md'), 'utf8'));
-    const expectedPath = join(dir, 'expected.md');
-    const expected = existsSync(expectedPath)
-      ? parseExpectedMd(readFileSync(expectedPath, 'utf8'))
-      : { checks: [], judgeHints: [] };
-    if (!existsSync(expectedPath)) log(`[eval] WARNING: case "${id}" has no expected.md — no auto checks, empty judge hints`);
-    if (!chat.turns.length) {
-      throw new Error(`Case "${id}" has no turns — chat.md needs a "## Turns" section with "N: text" lines`);
-    }
-    const turnNumbers = new Set(chat.turns.map((turn) => turn.n));
-    if (turnNumbers.size !== chat.turns.length) throw new Error(`Case "${id}" has duplicate turn numbers`);
-    for (const check of expected.checks) {
-      if (!turnNumbers.has(check.turn)) throw new Error(`Case "${id}" checks missing turn ${check.turn}`);
-    }
-    return { id, dir, chat, expected };
-  });
+  const cases = caseIdList.map((id) => loadEvalCase(id, evalDir, log));
 
   const runAt = new Date().toISOString();
   const run = { runAt, seed, nlu: [], strategies: [...strategyList], cases: [...caseIdList], results: {} };
-  const transcripts = {}; // nlu -> case -> strategy -> [{ n, user, assistant }]
 
   // ONE scorer for the whole run: it loads the fluency LM and the VSA index once (the expensive
   // parts) and scores every assistant turn. See eval/metrics/index.mjs for the nat* contract.
@@ -701,11 +735,9 @@ export async function runEval({
       }
       run.nlu.push(nluName);
       run.results[nluName] = {};
-      transcripts[nluName] = {};
       log(`[eval] NLU "${nluReq}" loaded as "${nluName}" — replaying ${cases.length} case(s) × ${strategyList.length} strategy(ies)`);
       try {
         for (const cs of cases) {
-          transcripts[nluName][cs.id] = {};
           run.results[nluName][cs.id] = {};
           for (const strategy of strategyList) {
             const t0 = Date.now();
@@ -730,27 +762,19 @@ export async function runEval({
                 }));
                 priorReplies.push(res.reply);
               }
-              const checks = cs.expected.checks.map((ch) => {
-                const actual = replyByTurn.has(ch.turn) ? replyByTurn.get(ch.turn) : '';
-                const verdict = checkFinalAnswer(actual, ch);
-                const record = { turn: ch.turn, expected: ch.expected, actual, ok: verdict.ok };
-                if (ch.mode) record.mode = ch.mode;
-                if (verdict.near) record.near = true;
-                return record;
-              });
-              const passed = checks.filter((c) => c.ok).length;
+              const auto = scoreReplyChecks(cs.expected.checks, replyByTurn);
               const metrics = metricScorer.summarize(turnMetrics);
               run.results[nluName][cs.id][strategy] = {
-                auto: { passed, total: checks.length, checks },
+                auto,
+                transcript,
                 metrics,
                 naturalness: null,
                 correctness: null,
                 judgeNote: '',
               };
-              transcripts[nluName][cs.id][strategy] = transcript;
-              log(`[eval] nlu=${nluName} case=${cs.id} strategy=${strategy}: ${cs.chat.turns.length} turns in ${Date.now() - t0}ms — auto ${passed}/${checks.length} — ${formatMetricsAverage(metrics)}`);
+              log(`[eval] nlu=${nluName} case=${cs.id} strategy=${strategy}: ${cs.chat.turns.length} turns in ${Date.now() - t0}ms — auto ${auto.passed}/${auto.total} — ${formatMetricsAverage(metrics)}`);
               if (!writeArtifacts) {
-                for (const check of checks.filter((c) => !c.ok)) {
+                for (const check of auto.checks.filter((c) => !c.ok)) {
                   log(formatFinalAnswerLine({ ...check, firstSentence: check.actual }));
                 }
               }
@@ -792,7 +816,7 @@ export async function runEval({
             ok: c.ok,
             near: Boolean(c.near),
           })),
-          auto: { passed: res.auto.passed, total: res.auto.total },
+          auto: res.auto,
         });
       }
     }
@@ -808,35 +832,35 @@ export async function runEval({
   writeFileSync(lastRunMdPath, buildLastRunMd(run));
   log(`[eval] wrote ${pretty(lastRunMdPath)}`);
 
+  if (judgeTasks) writeJudgeTasks({ evalDir, run, cases, multiNlu, pretty, log });
+  printRunSummary(run, log);
+  return run;
+}
+
+function writeJudgeTasks({ evalDir, run, cases, multiNlu, pretty, log }) {
   const tasksDir = join(evalDir, 'judge', 'tasks');
   mkdirSync(tasksDir, { recursive: true });
-  // Wipe only the task files this run will regenerate (case.strategy per nlu), so a
-  // single-strategy run never deletes other strategies' judge tasks.
-  const regenerated = new Set(cases.flatMap(cs => strategyList.map(s => `${cs.name}.${s}.md`)));
-  for (const f of existsSync(tasksDir) ? readdirSync(tasksDir) : []) {
-    if (f.endsWith('.md') && regenerated.has(f)) rmSync(join(tasksDir, f), { force: true });
-  }
   let taskCount = 0;
   for (const nluName of run.nlu) {
     for (const cs of cases) {
-      for (const strategy of strategyList) {
+      for (const strategy of run.strategies) {
         const res = run.results[nluName][cs.id][strategy];
         const task = buildJudgeTask({
           caseId: cs.id,
           focus: cs.chat.focus,
           strategy,
           nlu: nluName,
-          seed,
-          runAt,
+          seed: run.seed,
+          runAt: run.runAt,
           checks: cs.expected.checks.map((ch, i) => ({
             turn: ch.turn,
             expected: ch.expected,
             accept: ch.accept,
             mode: ch.mode,
-            ok: Boolean(res.auto.checks[i]?.ok),
+            ok: res.auto.checks[i]?.ok ?? null,
           })),
           judgeHints: cs.expected.judgeHints,
-          transcript: transcripts[nluName][cs.id][strategy],
+          transcript: res.transcript,
         });
         const taskFile = multiNlu ? `${cs.id}.${nluName}.${strategy}.md` : `${cs.id}.${strategy}.md`;
         writeFileSync(join(tasksDir, taskFile), task);
@@ -845,9 +869,6 @@ export async function runEval({
     }
   }
   log(`[eval] wrote ${taskCount} judge task(s) to ${pretty(tasksDir)}`);
-
-  printRunSummary(run, log);
-  return run;
 }
 
 /** Console summary table + averages (same cells as eval/last-run.md). */
@@ -883,6 +904,7 @@ async function main() {
     await runEval({
       caseIds: opts.cases, strategies: opts.strategies, nlus: opts.nlu, seed: opts.seed,
       writeArtifacts: opts.writeArtifacts,
+      judgeTasks: opts.judgeTasks,
     });
   } catch (err) {
     console.error(`[eval] ${err.stack || err.message}`);
