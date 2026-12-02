@@ -72,3 +72,54 @@
   when="ground.artifact_request id=?request source=?clause object=?object artifact=?artifact"
   when="plan.artifact_goal id=?goal source=?clause object=?object artifact=?artifact"
   emit="plan.output_bound ref.goal=?goal ref.source=?source unit=sentence min=?count max=?count"
+
+@output.surface_bare_number_fragment graph.rule
+  when="ground.request_text input=?input"
+  when="turn.input id=?input capture.text=\"^\\\\s*(?<prefix>[^?;]{1,300}[?])\\\\s*(?:just|only)\\\\s+the\\\\s+number[.!]?\\\\s*$\""
+  emit="ground.output_suffix ref.input=?input string.prefix=?prefix form=bare_number_fragment"
+
+@output.surface_bare_number_command graph.rule
+  when="ground.request_text input=?input"
+  when="turn.input id=?input capture.text=\"^\\\\s*(?<prefix>[^?;]{1,300}[?])\\\\s*(?:answer|reply|respond)\\\\s+with\\\\s+(?:just|only)\\\\s+the\\\\s+number[.!]?\\\\s*$\""
+  emit="ground.output_suffix ref.input=?input string.prefix=?prefix form=bare_number_command"
+
+@output.surface_bare_number_explicit graph.rule
+  when="ground.request_text input=?input"
+  when="turn.input id=?input capture.text=\"^\\\\s*(?<prefix>[^?;]{1,300}[?])\\\\s*(?:answer|respond)\\\\s+with\\\\s+only\\\\s+the\\\\s+number[.!]?\\\\s*$\""
+  emit="ground.output_suffix ref.input=?input string.prefix=?prefix form=bare_number_explicit"
+
+# An isolated nominal fragment can constrain presentation without requesting
+# another operation. Preserve the clause identity for consumers to verify scope.
+@output.bare_number_fragment graph.rule
+  when="syntax.clause id=?format form=fragment count.complement=1 complement=?nominal count.subject=0 count.verb=0 count.auxiliary=0 count.negation=0 count.modifier=0 count.discourse=0 count.ellipsis=0"
+  when="syntax.nominal id=?nominal fold.head=number count.dependent=2 inside.first.dependent=\"just only Just Only\" inside.last.dependent=\"the The\""
+  unless="syntax.relation from=?format"
+  unless="syntax.relation to=?format"
+  unless="syntax.relation from=?nominal"
+  unless="syntax.relation to=?nominal"
+  unless="syntax.coordination"
+  when="ground.output_suffix form=bare_number_fragment prefix=?prefix"
+  emit="ground.output_format ref.source=?format kind=bare_number string.prefix=?prefix"
+
+@output.bare_number_imperative graph.rule
+  when="syntax.clause id=?format form=imperative matches.verb=\"^(answer|reply|respond)$\" count.subject=0 count.auxiliary=0 count.negation=0 count.modifier=0 count.discourse=0 count.ellipsis=0"
+  when="syntax.relation id=?relation from=?format to=?nominal count.marker=1 fold.marker=with count.negation=0 count.attachment=0"
+  when="syntax.nominal id=?nominal fold.head=number count.dependent=2 inside.first.dependent=\"just only Just Only\" inside.last.dependent=\"the The\""
+  unless="syntax.relation from=?format different.id=?relation"
+  unless="syntax.relation to=?format"
+  unless="syntax.relation from=?nominal"
+  unless="syntax.relation to=?nominal different.id=?relation"
+  unless="syntax.coordination"
+  when="ground.output_suffix form=bare_number_command prefix=?prefix"
+  emit="ground.output_format ref.source=?format kind=bare_number string.prefix=?prefix"
+
+# A reader can fuse an explicit trailing response imperative into an arithmetic
+# nominal when punctuation also belongs to the expression. The exact suffix
+# and the reader's response relation still attest the format.
+@output.bare_number_explicit_attachment graph.rule
+  when="syntax.relation id=?format to=?nominal count.marker=1 fold.marker=with count.negation=0"
+  when="syntax.nominal id=?nominal fold.head=number count.dependent=2 inside.first.dependent=\"only Only\" inside.last.dependent=\"the The\""
+  unless="syntax.clause form=imperative"
+  unless="syntax.relation to=?nominal different.id=?format"
+  when="ground.output_suffix form=bare_number_explicit prefix=?prefix"
+  emit="ground.output_format ref.source=?format kind=bare_number string.prefix=?prefix"

@@ -38,7 +38,7 @@
   internal_type=ground.path_probe output_type=ground.path_result output_type=kb.edge
 
   rule_world=syntax-to-plan/output-bound.sop internal_type=ground.output_measure internal_type=ground.output_count
-  internal_type=ground.artifact_scope output_type=plan.output_bound
+  internal_type=ground.artifact_scope internal_type=ground.output_format internal_type=ground.output_suffix output_type=plan.output_bound
 
   rule_world=syntax-to-plan/bounded-description.sop internal_type=ground.description_artifact_subject output_type=plan.description_subject
 

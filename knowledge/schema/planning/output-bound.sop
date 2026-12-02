@@ -23,3 +23,13 @@
 @plan.output_bound.unit core.slot of=plan.output_bound key=unit enum=sentence required=true
 @plan.output_bound.min core.slot of=plan.output_bound key=min kind=integer min=1 max=99 required=true
 @plan.output_bound.max core.slot of=plan.output_bound key=max kind=integer min=1 max=99 required=true
+
+@ground.output_format core.type of=ground.output_format closed=true
+@ground.output_format.source core.slot of=ground.output_format key=source kind=ref type=syntax.clause type=syntax.relation required=true
+@ground.output_format.kind core.slot of=ground.output_format key=kind enum=bare_number required=true
+@ground.output_format.prefix core.slot of=ground.output_format key=prefix kind=string required=true
+
+@ground.output_suffix core.type of=ground.output_suffix closed=true
+@ground.output_suffix.input core.slot of=ground.output_suffix key=input kind=ref type=turn.input required=true
+@ground.output_suffix.prefix core.slot of=ground.output_suffix key=prefix kind=string required=true
+@ground.output_suffix.form core.slot of=ground.output_suffix key=form enum=bare_number_fragment enum=bare_number_command enum=bare_number_explicit required=true

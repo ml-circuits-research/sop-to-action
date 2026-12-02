@@ -17,8 +17,19 @@
   when="syntax.clause id=?clause form=interrogative matches.verb=\"^(is|'s)$\" count.negation=0"
   when="syntax.nominal fold.head=what"
   when="ground.expression_grammar id=?grammar"
-  when="turn.input capture.text=\"^\\\\s*what(?:\\\\s+is|'s)\\\\s+(?<expression>[^?;]{1,256})\\\\?\\\\s*(?:answer|respond)\\\\s+with\\\\s+only\\\\s+the\\\\s+number[.!]?\\\\s*$\""
+  when="ground.output_format source=?format kind=bare_number capture.prefix=\"^\\\\s*what(?:\\\\s+is|\\\\x27s)\\\\s+(?<expression>[^?;]{1,256})\\\\?$\""
+  when="syntax.clause id=?format"
+  unless="syntax.clause different.id=?clause different.id=?format"
+  emit="ground.expression ref.source=?clause ref.input=?grammar string.text=?expression presentation=bare"
+
+@ground.arithmetic_number_only_attachment graph.rule
+  when="syntax.clause id=?clause form=interrogative matches.verb=\"^(is|'s)$\" count.negation=0"
+  when="syntax.nominal fold.head=what"
+  when="ground.expression_grammar id=?grammar"
+  when="ground.output_format source=?format kind=bare_number capture.prefix=\"^\\\\s*what(?:\\\\s+is|\\\\x27s)\\\\s+(?<expression>[^?;]{1,256})\\\\?$\""
+  when="syntax.relation id=?format"
   unless="syntax.clause form=interrogative different.id=?clause"
+  unless="syntax.clause different.id=?clause different.count.negation=0"
   emit="ground.expression ref.source=?clause ref.input=?grammar string.text=?expression presentation=bare"
 
 @ground.arithmetic_imperative graph.rule
@@ -40,4 +51,14 @@
 @ground.reserve_arithmetic_clause graph.rule stage=1
   when="ground.expression source=?clause matches.text=\"[+−*×/÷()%-]|\\\\b(plus|minus|times|multiplied|divided|percent)\\\\b\""
   when="plan.goal id=?goal source=?clause"
+  consume=?goal
+
+# A bare-number suffix can be lexically present when the reader gives no
+# format attachment. Exclude the speculative description of an arithmetic
+# expression while leaving authorization to the attested format rules.
+@ground.reserve_unattached_arithmetic_format graph.rule stage=1
+  when="ground.output_suffix matches.prefix=\"^what(?:\\\\s+is|\\\\x27s)\\\\s+(?=[0-9.(+−-]|(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\\\\b)(?=[^?]*(?:[+−*×/÷%-]|\\\\b(?:plus|minus|times|multiplied|divided|percent)\\\\b))(?:[0-9.+−*×/÷()%\\\\s,-]|\\\\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|plus|minus|times|multiplied|divided|by|percent|of)\\\\b){1,256}\\\\?$\""
+  when="syntax.clause id=?clause form=interrogative matches.verb=\"^(is|'s)$\""
+  unless="ground.expression source=?clause"
+  when="plan.goal id=?goal source=?clause relation=description count.right_label=0 count.property_source=0"
   consume=?goal

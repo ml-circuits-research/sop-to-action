@@ -659,6 +659,26 @@ An internal ownership witness shared by ordinary and named artifact topics. An e
 | `marker` | 1 | enum | Licensed relation marker (`about`, `on`, `in`, or `of`). |
 | `ownership` | 1 | `explicit`, `sole_object` | Explicit ownership or a single eligible object with an ambiguous clause attachment. |
 
+### `ground.output_suffix`
+
+Preserves the lexical boundary of a numeric reply instruction. A separate syntax witness is required to select the arithmetic presentation.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `input` | 1 | ref to `turn.input` | Original user turn. |
+| `prefix` | 1 | string | Question before the format instruction. |
+| `form` | 1 | enum | Recognized numeric fragment, command or explicit imperative suffix. |
+
+### `ground.output_format`
+
+Binds the format instruction to its syntax clause or an explicit prepositional attachment in the current turn. A consuming method must also recognize the preceding request and support the requested presentation.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `source` | 1 | ref to `syntax.clause` or `syntax.relation` | Clause, fragment or attachment that corroborates the original format directive. |
+| `kind` | 1 | `bare_number` | Render the verified result as a number alone. |
+| `prefix` | 1 | string | Bounded original text of the preceding question, including its question mark. |
+
 ### `ground.output_measure`
 
 A syntactically owned quantity before numeral resolution. A compound uses the artifact nominal as the source and a prepositional phrase uses the unit nominal.

@@ -22,6 +22,12 @@ const questionSyntax = `
 @question syntax.clause form=interrogative verb="is" subject=$expression complement=$what
 `;
 
+const bareNumberSyntax = questionSyntax + `
+@format syntax.clause form=imperative verb="Answer"
+@with syntax.relation marker="with" from=$format to=$number
+@number syntax.nominal head="number" dependent="only" dependent="the"
+`;
+
 async function createFixtureSession(t) {
   const synthesizer = await createSynthesizer({
     storage: 'memory',
@@ -73,7 +79,7 @@ test('composes new exact expressions and preserves division operand order', asyn
     ['9007199254740993 + 13', '9007199254741006'],
   ]) {
     const turn = await session.turn(`What is ${expression}? Answer with only the number.`, {
-      syntaxSopOverride: questionSyntax,
+      syntaxSopOverride: bareNumberSyntax,
     });
     assert.equal(turn.reply, result, expression);
   }
@@ -112,8 +118,28 @@ test('a numeral lookup and an expression override without matching question synt
   assert.equal(lookup.circuit.byType('tool.lookup').length, 1);
   assert.deepEqual(lookup.circuit.byType('tool.arithmetic'), []);
 
+  const title = await session.turn('What is 2001 A Space Odyssey? Just the number.', {
+    syntaxSopOverride: questionSyntax.replace('head="expression"', 'head="2001 A Space Odyssey"'),
+  });
+  assert.equal(title.circuit.byType('tool.lookup').length, 1);
+  assert.deepEqual(title.circuit.byType('tool.arithmetic'), []);
+
   const unrelated = await session.turn('What is 2 + 8?', {
     syntaxSopOverride: '@clause syntax.clause form=declarative verb="write"',
   });
   assert.deepEqual(unrelated.circuit.byType('tool.arithmetic'), []);
+});
+
+
+test('an unattached bare-number constraint licenses neither arithmetic nor a speculative description', async (t) => {
+  const session = await createFixtureSession(t);
+  for (const text of [
+    'What is 9 + 7? Just the number.',
+    'What is nine plus seven? Answer with only the number.',
+  ]) {
+    const turn = await session.turn(text, { syntaxSopOverride: questionSyntax });
+    assert.equal(turn.meta.status, 'unsupported', text);
+    assert.deepEqual(turn.circuit.byType('tool.arithmetic'), [], text);
+    assert.deepEqual(turn.circuit.byType('tool.lookup'), [], text);
+  }
 });

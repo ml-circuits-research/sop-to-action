@@ -14,6 +14,15 @@ const question = wires(
   '@what syntax.nominal head="What"',
   '@expression syntax.nominal head="expression"',
 );
+const fullBareFormat = wires(
+  '@format syntax.clause form=imperative verb="Answer"',
+  '@with syntax.relation marker="with" from=$format to=$number',
+  '@number syntax.nominal head="number" dependent="only" dependent="the"',
+);
+const fragmentBareFormat = wires(
+  '@format syntax.clause form=fragment complement=$number',
+  '@number syntax.nominal head="number" dependent="Just" dependent="the"',
+);
 const arithmeticGoal = (root, presentation) => `@goal plan.arithmetic_goal root=$${root} presentation=${presentation}`;
 const literal = (id, text) => `@${id} plan.arithmetic_node op=literal literal=${quote(text)}`;
 const operation = (id, op, left, right) => `@${id} plan.arithmetic_node op=${op} left=$${left} right=$${right}`;
@@ -21,7 +30,7 @@ const arithmeticOrder = wires(literal('a', '12'), literal('b', '3'), literal('c'
   operation('denom', 'subtract', 'b', 'c'), operation('root', 'divide', 'a', 'denom'));
 
 example('syntax_to_plan', 'arithmetic-structure', 'grouped-ordered-division',
-  wires(question, turn('What is 12 / (3 - 2)? Answer with only the number.')),
+  wires(question, fullBareFormat, turn('What is 12 / (3 - 2)? Answer with only the number.')),
   wires(arithmeticGoal('root', 'bare'), arithmeticOrder));
 
 example('syntax_to_plan', 'arithmetic-structure', 'percent-composes',
@@ -32,6 +41,52 @@ example('syntax_to_plan', 'arithmetic-structure', 'percent-composes',
 example('syntax_to_plan', 'arithmetic-admission', 'unbound-precision',
   wires(question, '@format syntax.clause form=imperative verb="Answer"',
     turn('What is 12 / (3 - 2)? Answer to two decimal places.')), '');
+
+
+example('syntax_to_plan', 'arithmetic-structure', 'verified-number-only-fragment',
+  wires(question, fragmentBareFormat, turn('What is 34 + 15? Just the number.')),
+  wires(arithmeticGoal('root', 'bare'), literal('left', '34'), literal('right', '15'),
+    operation('root', 'add', 'left', 'right')));
+
+
+const fusedFormat = wires(
+  '@with syntax.relation marker="with" from=$expression to=$number attachment=ambiguous',
+  '@number syntax.nominal head="number" dependent="only" dependent="the"',
+);
+
+example('syntax_to_plan', 'arithmetic-structure', 'explicit-format-fused-with-signed-expression',
+  wires(question, fusedFormat, turn('What is 34 + −15? Answer with only the number.')),
+  wires(arithmeticGoal('root', 'bare'), literal('left', '34'), literal('zero', '0'), literal('magnitude', '15'),
+    operation('negative', 'subtract', 'zero', 'magnitude'), operation('root', 'add', 'left', 'negative')));
+
+example('syntax_to_plan', 'arithmetic-structure', 'explicit-fused-format-with-math-fragment',
+  wires(question, fusedFormat, '@other syntax.clause form=fragment complement=$what',
+    turn('What is (34 + 15) / 7? Answer with only the number.')),
+  wires(arithmeticGoal('root', 'bare'), literal('left', '34'), literal('right', '15'),
+    literal('divisor', '7'), operation('sum', 'add', 'left', 'right'),
+    operation('root', 'divide', 'sum', 'divisor')));
+
+example('syntax_to_plan', 'arithmetic-admission', 'missing-format-evidence',
+  wires(question, turn('What is 34 + 15? Just the number.')), '');
+
+example('syntax_to_plan', 'arithmetic-admission', 'quoted-format-is-mentioned',
+  wires(question, fragmentBareFormat, turn('What is 34 + 15? “Just the number.”')), '');
+
+example('syntax_to_plan', 'arithmetic-admission', 'number-only-and-second-obligation',
+  wires(question, fragmentBareFormat, '@extra syntax.clause form=imperative verb="Explain"',
+    turn('What is 34 + 15? Just the number. Explain.')), '');
+
+example('syntax_to_plan', 'arithmetic-admission', 'number-format-with-negation',
+  wires(question, fragmentBareFormat.replace('complement=$number', 'complement=$number negation="not"'),
+    turn('What is 34 + 15? Not just the number.')), '');
+
+example('syntax_to_plan', 'arithmetic-admission', 'format-nominal-attached-elsewhere',
+  wires(question, fragmentBareFormat, '@relation syntax.relation marker="about" from=$q to=$number',
+    turn('What is 34 + 15? Just the number.')), '');
+
+example('syntax_to_plan', 'arithmetic-admission', 'extra-reader-clause-does-not-bind',
+  wires(question, fragmentBareFormat, '@extra syntax.clause form=imperative verb="Show"',
+    turn('What is 34 + 15? Just the number.')), '');
 
 const expressionContext = wires(
   question,
