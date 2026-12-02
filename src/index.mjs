@@ -324,7 +324,6 @@ export async function createSynthesizer({
   wireStageRulesSop = undefined,
   vsaIndexPath = process.env.SOP_VSA_INDEX || null,
 } = {}) {
-  const executeWireTurn = wireStageRulesSop === undefined ? runWireTurn : compileWireTurn(wireStageRulesSop);
   let currentStrategy = resolveStrategyName(strategy);
   let resources;
   let preferences;
@@ -361,7 +360,6 @@ export async function createSynthesizer({
   const closeLegacyResources = () => {
     try { resources?.catalog.close(); } finally { resources?.vsa?.close(); }
   };
-  if (currentStrategy !== DEFAULT_STRATEGY) getCatalog();
   const engineCache = new Map();
   const getOrBuildEngine = (name) => {
     if (!engineCache.has(name)) engineCache.set(name, createStrategyEngine(name, { engineFor: getOrBuildEngine }));
@@ -405,6 +403,9 @@ export async function createSynthesizer({
     ...(existsSync(SYNTAX_SCHEMA_FILE) ? [SYNTAX_SCHEMA_FILE] : []),
   ].filter((p) => existsSync(p));
   const schemaValidator = new SchemaValidator(schemaFiles);
+  const executeWireTurn = wireStageRulesSop === undefined
+    ? runWireTurn : compileWireTurn(wireStageRulesSop, { schemaValidator });
+  if (currentStrategy !== DEFAULT_STRATEGY) getCatalog();
 
   const ownReader = !nluReader;
   let reader;

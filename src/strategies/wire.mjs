@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { Circuit } from '../core/circuit.mjs';
 import { formatSop, attrFirst, attrValues, parseSop, writeVal } from '../core/sop.mjs';
+import { preflightGraphRules } from '../core/graph-rule-preflight.mjs';
 import { graphRulePrimitive, parseGraphRules } from '../core/graph-rules.mjs';
 import { replayWaves } from '../core/wave-executor.mjs';
 import { parseWireStages, executeWireStage } from '../core/wire-stages.mjs';
@@ -128,14 +129,20 @@ function stageProgram(stage, declarations, sources = []) {
 }
 
 const programs = new Map();
-function loadPrograms(declarationFile = 'stages.sop', overlays = {}) {
+function loadPrograms(declarationFile = 'stages.sop', overlays = {}, schemaValidator) {
   const hasOverlays = Object.keys(overlays).length > 0;
   if (!hasOverlays && programs.has(declarationFile)) return programs.get(declarationFile);
   const interfaces = new Map([
-    ['graph_rewrite', ({ entry, name }, worlds) => {
-      const rules = worlds.flatMap(([, source]) => parseGraphRules(source));
-      if (new Set(rules.map(({ id }) => id)).size !== rules.length) throw new Error(`Duplicate graph rule ID in stage ${name}`);
-      return new Map([[entry, graphRulePrimitive(rules)]]);
+    ['graph_rewrite', (stage, worlds) => {
+      const rules = worlds.flatMap(([world, source]) => {
+        const parsed = parseGraphRules(source);
+        if (world.startsWith('overlay:')) preflightGraphRules(parsed, stage, { schemaValidator });
+        return parsed;
+      });
+      if (new Set(rules.map(({ id }) => id)).size !== rules.length) {
+        throw new Error(`Duplicate graph rule ID in stage ${stage.name}`);
+      }
+      return new Map([[stage.entry, graphRulePrimitive(rules)]]);
     }],
     ['artifact_transform', ({ ruleWorld }) => {
       if (ruleWorld !== 'native.tools') throw new Error(`Unknown tool world ${ruleWorld}`);
@@ -255,9 +262,9 @@ function reportInterruption(wires, interruption, stages, { trace, schemaValidato
 }
 
 /** Compile opt-in additional SOP rules as an instance-local, replayable wire program. */
-export function compileWireTurn(overlays = {}) {
+export function compileWireTurn(overlays = {}, { schemaValidator } = {}) {
   if (!overlays || Array.isArray(overlays) || typeof overlays !== 'object') throw new Error('Invalid wire stage overlays');
-  const stages = loadPrograms('stages.sop', overlays);
+  const stages = loadPrograms('stages.sop', overlays, schemaValidator);
   return (circuit, options) => runWireStages(stages, circuit, options);
 }
 

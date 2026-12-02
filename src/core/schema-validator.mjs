@@ -115,6 +115,12 @@ export class SchemaValidator {
     return null;
   }
 
+  /** Whether the declaration permits a statically named field, including inherited slots. */
+  permitsSlot(typeName, key) {
+    const spec = this._resolveTypeSpec(typeName);
+    return !spec?.closed || key.startsWith('core.') || Boolean(this._findSlot(spec, key));
+  }
+
   _typeMatches(actualType, expectedTypes) {
     if (!expectedTypes.length) return true;
     const chainNames = new Set(this._collectHierarchy(actualType).map((t) => t.name));

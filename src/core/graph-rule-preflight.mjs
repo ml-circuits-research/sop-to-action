@@ -1,0 +1,44 @@
+// Rule selectors address the decoded fact fields, with virtual operators
+// implemented by graph-rules.mjs. A dynamic field is resolved at execution.
+const inputVirtual = /^(first|last|count|all|rest|next)\./u;
+const dynamicField = /^(?:count\.)?field\.var\./u;
+const outputEncoding = /^(ref|refs|string|words)\./u;
+
+function factSlot(slot, reading) {
+  if (reading) {
+    if (slot === 'id' || dynamicField.test(slot)) return null;
+    return slot.replace(inputVirtual, '');
+  }
+  return slot === 'as' || slot === 'at' ? null : slot.replace(outputEncoding, '');
+}
+
+/** Check parsed additive rules against the stage contract before loading a session. */
+export function preflightGraphRules(rules, stage, { schemaValidator } = {}) {
+  const writes = new Set([...stage.outputTypes, ...stage.internalTypes]);
+  const observable = new Set([...stage.inputTypes, ...writes]);
+  for (const rule of rules) {
+    for (const position of ['when', 'unless', 'emit', 'update']) {
+      const reading = position === 'when' || position === 'unless';
+      const admitted = reading ? observable : writes;
+      for (const [index, { type, fields }] of rule[position].entries()) {
+        const where = `${position}[${index + 1}]`;
+        const fail = (location, contract) => {
+          throw new Error(`Graph rule ${rule.id} in stage ${stage.name}, ${location}: ${contract}`);
+        };
+        if (!admitted.has(type)) {
+          fail(where, reading
+            ? `unobservable type ${type} (expected a declared input, internal, or output type)`
+            : `undeclared write type ${type} (expected a declared internal or output type)`);
+        }
+        if (!schemaValidator) continue;
+        if (!schemaValidator.types.has(type)) fail(where, `type ${type} has no SOP schema`);
+        for (const { slot } of fields) {
+          const key = factSlot(slot, reading);
+          if (key && !schemaValidator.permitsSlot(type, key)) {
+            fail(`${where}.${slot}`, `field ${key} is absent from the closed schema for ${type}`);
+          }
+        }
+      }
+    }
+  }
+}
