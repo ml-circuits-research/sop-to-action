@@ -14,6 +14,9 @@ export function graphIndex(db) {
     JOIN term t ON t.id=a.term
     WHERE a.label=? AND t.ns=(SELECT id FROM namespace WHERE uri=?)
     ORDER BY a.term LIMIT ?`);
+  const prefixedLabels = db.prepare(`SELECT n.uri || t.tail AS iri FROM alias a
+    JOIN term t ON t.id=a.term JOIN namespace n ON n.id=t.ns
+    WHERE a.label=? AND instr(n.uri || t.tail, ?) = 1 ORDER BY a.term LIMIT ?`);
   const preferred = db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='preferred_label'").get()
     ? db.prepare('SELECT display FROM preferred_label WHERE term=?') : null;
   const displays = db.prepare('SELECT display FROM alias WHERE term=? LIMIT 2');
@@ -25,9 +28,10 @@ export function graphIndex(db) {
     return n;
   };
   return {
-    resolve(label, limit = 8, namespace) {
+    resolve(label, limit = 8, namespace, scope) {
       const key = normalizeLabel(label);
       bound(limit, 100);
+      if (namespace !== undefined && scope === 'prefix') return prefixedLabels.all(key, namespace, limit).map(row => row.iri);
       const rows = namespace === undefined ? labels.all(key, limit) : namespacedLabels.all(key, namespace, limit);
       return rows.map(row => name.get(row.term).iri);
     },

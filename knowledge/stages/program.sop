@@ -66,6 +66,7 @@
 
   rule_world=syntax-to-plan/role-evidence.sop binding_world=syntax-to-plan/role-evidence-bindings.sop
   context_world=preferences/defaults/graph-path.sop input_type=graph.path_policy input_type=graph.path_step
+  rule_world=syntax-to-plan/noun-form.sop
   internal_type=ground.path_probe output_type=ground.path_result output_type=kb.edge
 
   rule_world=syntax-to-plan/output-bound.sop internal_type=ground.output_measure internal_type=ground.output_count
@@ -119,6 +120,7 @@
   input_type=ground.path_probe input_type=ground.path_result input_type=syntax.nominal input_type=ground.context_needed
   input_type=ground.path_role output_type=plan.actor_binding
 
+  rule_world=plan-refinement/noun-form.sop input_type=kb.edge input_type=sem.nominal_phrase internal_type=plan.lexical_alternative
   rule_world=plan-refinement/bounded-description.sop input_type=plan.output_bound input_type=plan.description_subject
 
   rule_world=plan-refinement/edit.sop context_world=preferences/defaults/edit.sop

@@ -1,0 +1,10 @@
+# A lexical definition can use a graph-attested alternate for a bare noun.
+# Keep the original goal label even when the graph supplies another form.
+@noun_form.probe graph.rule stage=6
+  when="plan.goal id=?goal source=?clause relation=kind_definition count.right_label=0 label=?surface fold.label=?surface"
+  when="sem.nominal_phrase turn=?turn governor=?clause root=?noun count.nominal=1 count.relation=0 text=?surface"
+  when="syntax.nominal id=?noun count.dependent=0 head=?surface"
+  when="graph.path_policy id=?policy id=lexical.noun_form all.step=?steps"
+  unless="ground.context_needed nominal=?noun"
+  unless="plan.goal different.id=?goal"
+  emit="ground.path_probe ref.request=?goal ref.policy=?policy string.label=?surface ref.input=?policy refs.input=?steps"

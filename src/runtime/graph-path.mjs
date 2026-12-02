@@ -21,11 +21,13 @@ function readPolicy(inputs, node) {
     predicate: attrFirst(step, 'predicate'), prefix: attrFirst(step, 'endpoint_prefix'),
   }));
   if (path.some(({ predicate, prefix }) => !iri(predicate) || (prefix !== undefined && !iri(prefix)))) return null;
-  return { namespace, hopLimit, queryLimit, edgeLimit, path };
+  const scope = attrFirst(policy, 'root_scope') ?? 'namespace';
+  if (!['namespace', 'prefix'].includes(scope)) return null;
+  return { namespace, scope, hopLimit, queryLimit, edgeLimit, path };
 }
 
 function traverse(store, label, policy, evidence) {
-  const roots = store.resolve(label, 2, policy.namespace);
+  const roots = store.resolve(label, 2, policy.namespace, policy.scope);
   if (roots.length !== 1) return { status: roots.length ? 'path_ambiguous' : 'path_missing' };
   if (!iri(roots[0]) || !roots[0].startsWith(policy.namespace)) return { status: 'path_invalid' };
   let frontier = roots;

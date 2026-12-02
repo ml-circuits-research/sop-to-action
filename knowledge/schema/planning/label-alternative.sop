@@ -5,6 +5,13 @@
 @plan.label_alternative.label core.slot of=plan.label_alternative key=label kind=string required=true
 
 @plan.label_choice core.type of=plan.label_choice closed=true
-@plan.label_choice.alternative core.slot of=plan.label_choice key=alternative kind=ref type=plan.label_alternative required=true
+@plan.label_choice.alternative core.slot of=plan.label_choice key=alternative kind=ref type=plan.label_alternative type=plan.lexical_alternative required=true
 @plan.label_choice.exact core.slot of=plan.label_choice key=exact kind=ref type=plan.step required=true
 @plan.label_choice.fallback core.slot of=plan.label_choice key=fallback kind=ref type=plan.step required=true
+
+@plan.lexical_alternative core.type of=plan.lexical_alternative closed=true
+@plan.lexical_alternative.goal core.slot of=plan.lexical_alternative key=goal kind=ref type=plan.goal required=true
+@plan.lexical_alternative.phrase core.slot of=plan.lexical_alternative key=phrase kind=ref type=sem.nominal_phrase required=true
+@plan.lexical_alternative.path core.slot of=plan.lexical_alternative key=path kind=ref type=ground.path_result required=true
+@plan.lexical_alternative.edge core.slot of=plan.lexical_alternative key=edge kind=ref type=kb.edge required=true
+@plan.lexical_alternative.label core.slot of=plan.lexical_alternative key=label kind=string required=true

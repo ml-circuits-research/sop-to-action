@@ -1,0 +1,21 @@
+# ConceptNet encodes the English lexical form and noun POS in its source IRI.
+# A unique root and result, one corroborating noun edge, and equality with the
+# complete source phrase are required. Competing graph roots remain unresolved.
+@noun_form.alternate graph.rule stage=4
+  when="plan.goal id=?goal source=?clause relation=kind_definition label=?surface fold.label=?surface count.right_label=0"
+  when="sem.nominal_phrase id=?phrase governor=?clause root=?noun count.nominal=1 count.relation=0 text=?surface"
+  when="syntax.nominal id=?noun count.dependent=0 head=?surface"
+  when="ground.path_probe id=?probe request=?goal label=?surface policy=lexical.noun_form"
+  when="ground.path_result id=?path probe=?probe status=path_found terminal=?terminal count.evidence=1 evidence=?edge"
+  when="kb.edge id=?edge source=conceptnet57 predicate=\"https://api.conceptnet.io/r/FormOf\" object=?terminal capture.subject=\"^https://api[.]conceptnet[.]io/c/en/(?<surface>[a-z]+)/n$\" capture.object=\"^https://api[.]conceptnet[.]io/c/en/(?<lemma>[a-z]+)$\""
+  unless="syntax.nominal id=?noun head=?lemma"
+  unless="plan.label_alternative goal=?goal"
+  emit="plan.lexical_alternative ref.goal=?goal ref.phrase=?phrase ref.path=?path ref.edge=?edge string.label=?lemma"
+
+@noun_form.choose graph.rule stage=5
+  when="plan.lexical_alternative id=?alternative goal=?goal label=?label"
+  when="plan.goal id=?goal relation=kind_definition label=?literal different.label=?label"
+  when="plan.step id=?exact goal=?goal label=?literal operation=lookup relation=kind_definition method=?method limit=?limit"
+  unless="plan.lexical_alternative goal=?goal different.id=?alternative"
+  emit="plan.step as=?fallback ref.goal=?goal ref.method=?method operation=lookup relation=kind_definition limit=?limit string.label=?label"
+  emit="plan.label_choice ref.alternative=?alternative ref.exact=?exact ref.fallback=?fallback"

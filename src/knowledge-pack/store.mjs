@@ -37,10 +37,10 @@ export function openKnowledgeStore({ storage = 'sqlite', path, records = [], edg
     }
     return {
       graphAvailable: true,
-      resolve(label, limit = 8, namespace) {
+      resolve(label, limit = 8, namespace, scope) {
         queryOptions(limit);
         return [...(graphLabels.get(normalizeLabel(label)) ?? [])]
-          .filter(iri => namespace === undefined || splitTerm(iri)[0] === namespace)
+          .filter(iri => namespace === undefined || (scope === 'prefix' ? iri.startsWith(namespace) : splitTerm(iri)[0] === namespace))
           .sort((a, b) => order.get(a) - order.get(b)).slice(0, limit);
       },
       displayLabel(iri) {
@@ -75,7 +75,7 @@ export function openKnowledgeStore({ storage = 'sqlite', path, records = [], edg
     const qualifiedByRelation = db.prepare('SELECT sop FROM records WHERE label = ? AND relation = ? ORDER BY id');
     return {
       graphAvailable: Boolean(graph),
-      resolve(label, limit = 8, namespace) { queryOptions(limit); return graph?.resolve(label, limit, namespace) ?? []; },
+      resolve(label, limit = 8, namespace, scope) { queryOptions(limit); return graph?.resolve(label, limit, namespace, scope) ?? []; },
       displayLabel(iri) { return graph?.displayLabel(iri); },
       neighbors(iri, options = {}) { queryOptions(options.limit ?? 8); return graph?.neighbors(iri, options) ?? []; },
       lookup(label, { relation, source, limit = 10 } = {}) {

@@ -3,3 +3,6 @@
 @lexical.sense graph.path_step predicate="urn:wordnet:3.1:relation:has_sense" endpoint_prefix="urn:wordnet:3.1:sense:n:"
 @lexical.synset graph.path_step predicate="urn:wordnet:3.1:relation:in_synset"
 @lexical.domain graph.path_step predicate="urn:wordnet:3.1:relation:lexical_domain"
+
+@lexical.noun_form graph.path_policy subject_namespace="https://api.conceptnet.io/c/en/" root_scope=prefix hop_limit=8 query_limit=1 evidence_limit=8 step=$lexical.form_of
+@lexical.form_of graph.path_step predicate="https://api.conceptnet.io/r/FormOf"

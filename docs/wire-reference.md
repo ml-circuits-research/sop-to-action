@@ -468,7 +468,7 @@ Internal witness used by the definition rules in `syntax_to_plan`.
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
-| `alternative` | 1 | ref to `plan.label_alternative` | Grounding evidence for the additional probe. |
+| `alternative` | 1 | ref to `plan.label_alternative` or `plan.lexical_alternative` | Grounding evidence for the additional probe. |
 | `exact` | 1 | ref to `plan.step` | Original exact-label lookup, which has priority. |
 | `fallback` | 1 | ref to `plan.step` | Probe for a description after `the`, or a noun-kind sense after `a/an`. |
 
@@ -498,6 +498,18 @@ A reusable method declaration. An explicit categorical criterion requires a uniq
 | `limit` | 1 | integer 1–99 | Maximum retained lookup evidence records. |
 | `relation` | 0–1 | atom | Relation scope for method eligibility. Omit for the fallback tier. |
 | `predicate` | 0–1 | string | Full IRI of the outgoing graph predicate. |
+### `plan.lexical_alternative`
+
+A dictionary lookup may consider an attested form of the requested noun. The original goal, spelling and constituency remain available for verification.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `goal` | 1 | `plan.goal` | Original lexical definition request. |
+| `phrase` | 1 | `sem.nominal_phrase` | Complete bare term supplied by the user. |
+| `path` | 1 | `ground.path_result` | Result of the declared lexical graph query. |
+| `edge` | 1 | `kb.edge` | Attributed noun-form relation from the exact source form to the candidate lemma. |
+| `label` | 1 | string | Candidate dictionary headword. |
+
 | `subject_namespace` | 0–1 | string | Namespace in which the graph subject must resolve uniquely. |
 
 ### `plan.method_candidate`
@@ -2029,6 +2041,7 @@ Declares an ordered relation path over the knowledge store. A request must resol
 | `requires` | 0+ | atom | Facts that must hold for this action to apply. |
 | `adds` | 0+ | atom | Facts asserted by the action. |
 | `removes` | 0+ | atom | Facts retracted by the action. |
+| `root_scope` | 0–1 | `namespace`, `prefix` | Match the exact namespace (default) or any complete identifier under the declared prefix before limiting root candidates. |
 
 ### `state.search_policy`
 

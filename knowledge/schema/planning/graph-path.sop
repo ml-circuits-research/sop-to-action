@@ -1,5 +1,6 @@
 @graph.path_policy core.type of=graph.path_policy closed=true
 @graph.path_policy.subject_namespace core.slot of=graph.path_policy key=subject_namespace kind=string required=true
+@graph.path_policy.root_scope core.slot of=graph.path_policy key=root_scope enum=namespace enum=prefix
 @graph.path_policy.step core.slot of=graph.path_policy key=step kind=ref type=graph.path_step many=true required=true
 @graph.path_policy.hop_limit core.slot of=graph.path_policy key=hop_limit kind=integer min=1 max=99 required=true
 @graph.path_policy.query_limit core.slot of=graph.path_policy key=query_limit kind=integer min=1 max=128 required=true
