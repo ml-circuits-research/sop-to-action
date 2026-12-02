@@ -541,6 +541,88 @@ A bound operation ready to lower into a typed invocation. Method and goal refere
 | `predicate` | 0–1 | string | Full IRI of the outgoing graph predicate. |
 | `subject_namespace` | 0–1 | string | Namespace in which the graph subject must resolve uniquely. |
 
+## Named article summaries
+
+A bounded extract from the opening paragraph, attributed to a source record. An edition profile identifies whether the record contains article text or only the opening paragraph. A source-qualified miss can use an explicitly declared alternate edition.
+
+### `ground.article_edition`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `name` | 1 | string | Matched source expression. |
+| `edition` | 1 | atom | Requested source edition. |
+
+### `ground.article_publication_name`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `publication` | 1 | ref to `syntax.nominal` | Candidate publication phrase. |
+| `name` | 1 | string | Publication phrase reconstructed from the nominal. |
+
+### `ground.article_selection`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `clause` | 1 | ref to `syntax.clause` | Summary directive. |
+| `summary` | 1 | ref to `syntax.nominal` | Grammatical object of the directive. |
+| `publication` | 1 | ref to `syntax.nominal` | Matched publication expression. |
+| `link` | 1 | ref to `syntax.relation` | Source attachment. |
+| `edition` | 1 | atom | Requested source edition. |
+
+### `plan.article_summary`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `clause` | 1 | ref to `syntax.clause` | Summary directive. |
+| `selection` | 1 | ref to `syntax.relation` | Attachment selecting an article title. |
+| `turn` | 1 | ref to `turn.input` | Original directive used to check the complete title. |
+| `title_marker` | 1 | ref to `turn.lexical_span` | Aligned article-title attachment marker. |
+| `edition` | 1 | atom | Requested source edition. |
+| `label` | 1 | string | Article title for exact lookup. |
+
+### `plan.article_source`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `source` | 1 | atom | Required knowledge-record source. |
+| `relation` | 1 | atom | Required text relation. |
+| `url_prefix` | 1 | string | Required article URL prefix. |
+| `name` | 1 | string | Edition attribution. |
+| `coverage` | 1 | enum | Article text or opening paragraph. |
+
+### `plan.article_edition`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `edition` | 1 | atom | Requested edition identifier. |
+| `preferred` | 1 | ref to `plan.article_source` | Primary lookup profile. |
+| `alternative` | 0–1 | ref to `plan.article_source` | Declared fallback after a primary miss. |
+| `name` | 1 | string | Requested edition name. |
+
+### `tool.article_summary`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `input` | 1+ | ref | Goal, original turn, aligned title marker, edition, source profiles, and extract policy. |
+| `goal` | 1 | ref to `plan.article_summary` | Request to execute. |
+| `edition` | 1 | ref to `plan.article_edition` | Lookup and fallback policy. |
+| `policy` | 1 | ref to `cnl.excerpt_policy` | Configured source-span selector. |
+| `limit` | 1 | integer | Maximum selected sentences. |
+
+### `tool.article_summary_result`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `invocation` | 1 | ref to `tool.article_summary` | Invocation that retrieved the article evidence. |
+| `status` | 1 | atom | Lookup or extract outcome, including coverage of a successful extract. |
+| `label` | 1 | string | Requested title. |
+| `requested` | 1 | string | Requested edition name. |
+| `edition` | 0–1 | string | Actual edition of the selected record. |
+| `evidence` | 0–1 | ref to `kb.record` | Selected record with attributed source text. |
+| `url` | 0–1 | string | Article URL from the selected record. |
+| `text` | 0–1 | string | Selected complete sentences. |
+| `span` | 0+ | ref to `cnl.source_span` | Exact source offsets for the selected sentences. |
+
 ## Arithmetic planning
 
 The grounding rules use an admitted clause and a bounded source span. Supported forms include a bare expression, a calculation imperative, and a question such as “What is (12 + 4) × 3?” The grammar handles decimal literals, unary signs, parentheses, addition, subtraction, multiplication, division, and “percent of.” The parser lowers “percent of” to division by 100 followed by multiplication. Word spellings come from the installed lexicon. The parser requires a fully parsed expression with an operation. Input spans are limited to 256 characters. The parser allows up to 40 tokens and limits expression tree depth and size. [Planning schema](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/schema/planning/arithmetic.sop) · [Grounding rules](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/syntax-to-plan/arithmetic.sop) · [Expression parser](https://github.com/ml-circuits-research/sop-to-action/blob/main/src/runtime/expression.mjs)
@@ -1543,6 +1625,7 @@ Declares the source field, selection order and resource limits for copying sente
 | --- | --- | --- | --- |
 | `method` | 1 | enum (`first_distinct`) | Selection method. |
 | `field` | 1 | atom | Scalar text field on the source wire. |
+| `scope` | 0–1 | `first_paragraph` | Limit selection and its budgets to the first nonempty paragraph while retaining record-relative offsets. |
 | `max_chars` | 1 | integer 1–50000 | Maximum length in UTF-16 code units. |
 | `max_sentences` | 1 | integer 1–256 | Maximum source segments to inspect. |
 | `max_limit` | 1 | integer 1–99 | Maximum requested output count. |

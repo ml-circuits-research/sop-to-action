@@ -1,0 +1,6 @@
+@article.lookup graph.rule
+  when="plan.article_summary id=?goal edition=?edition turn=?turn title_marker=?marker"
+  when="plan.article_edition id=?provider edition=?edition preferred=?preferred all.alternative=?alternative"
+  when="cnl.excerpt_policy id=?policy id=article.excerpt max_limit=?limit"
+  unless="plan.article_summary different.id=?goal"
+  emit="tool.article_summary ref.goal=?goal ref.edition=?provider ref.policy=?policy limit=?limit ref.input=?goal ref.input=?turn ref.input=?marker ref.input=?provider ref.input=?preferred refs.input=?alternative ref.input=?policy"

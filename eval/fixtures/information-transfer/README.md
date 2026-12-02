@@ -35,3 +35,15 @@ Runtime revision `de3fad5f9d91c81674eb668702d8a17b4b8fc116`. All 69 reader respo
 The installed browser pack grounded the same 5 bounded targets and delivered 0 of 18 strict sourced replies. The SQLite file had SHA-256 `48e275416900a8686664cbf8dd84386c0760348cca78623657b0cf2e2b833866`.
 
 The ordered selection SHA-256 is `6073b12548e8eb0ae51bad38385f000632c4b4a6f861a0890d45541913112a67`. The frozen reader parse SHA-256 is `c72e91d8e7cd3d0da58ebca87923521e9f4540ea1ad15ba0fc25bff9db15e129`.
+
+## Named English Wikipedia leads
+
+After installing the browser knowledge pack with the pinned English Wikipedia article sample, run this from the repository root.
+
+```sh
+node eval/fixtures/information-transfer/article-probes.mjs
+```
+
+The probe compares whole-record selection with opening-paragraph selection over the 3,708 sampled records. The opening policy produced 3,416 usable leads, including 2,617 with two sentences. It declined 292 invalid leads. Whole-record selection found four usable extracts, declined 3,645 records and exceeded the sentence budget on 59. The probe checks source-relative offsets and verifies that every returned span stays in the lead paragraph.
+
+The end-to-end probe uses the first 24 records in the deterministic shard order as article titles in the same authored prompt frame. It returned 12 English Wikipedia lead extracts with zero span errors. Nine requests stopped at syntax-to-plan and three were blocked by title alignment. For the three alignment failures, BrainVSS represented parenthetical title qualifiers as words without the parentheses. The lookup guard requires the complete original text after the aligned title marker to agree with the grounded title. This also blocks an omitted suffix when a shorter title would otherwise match an indexed record. Title punctuation must agree with the source text. These probes measure opening extracts and earn partial credit on full-article summary requests. The separate natural request for *Alliaria petiolata* grounds the complete title and returns a source miss because the installed sample contains no article with that title.

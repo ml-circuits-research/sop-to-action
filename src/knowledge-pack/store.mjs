@@ -53,9 +53,10 @@ export function openKnowledgeStore({ storage = 'sqlite', path, records = [], edg
           && (predicate === undefined || attrFirst(edge, 'predicate') === predicate))
           .sort((a,b) => order.get(attrFirst(a,'predicate')) - order.get(attrFirst(b,'predicate'))).slice(0, limit));
       },
-      lookup(label, { relation, limit = 10 } = {}) {
+      lookup(label, { relation, source, limit = 10 } = {}) {
         queryOptions(limit);
-        const matches = (labels.get(normalizeLabel(label)) ?? []).filter((row) => !relation || attrFirst(row, 'relation') === relation);
+        const matches = (labels.get(normalizeLabel(label)) ?? []).filter((row) => (!relation || attrFirst(row, 'relation') === relation)
+          && (source === undefined || attrFirst(row, 'source') === source));
         return structuredClone(matches.slice().sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0).slice(0, limit));
       },
       close() { labels.clear(); graphLabels.clear(); display.clear(); preferred.clear(); },
@@ -70,14 +71,27 @@ export function openKnowledgeStore({ storage = 'sqlite', path, records = [], edg
       ? graphIndex(db) : null;
     const byLabel = db.prepare('SELECT sop FROM records WHERE label = ? ORDER BY id LIMIT ?');
     const byRelation = db.prepare('SELECT sop FROM records WHERE label = ? AND relation = ? ORDER BY id LIMIT ?');
+    const qualifiedByLabel = db.prepare('SELECT sop FROM records WHERE label = ? ORDER BY id');
+    const qualifiedByRelation = db.prepare('SELECT sop FROM records WHERE label = ? AND relation = ? ORDER BY id');
     return {
       graphAvailable: Boolean(graph),
       resolve(label, limit = 8, namespace) { queryOptions(limit); return graph?.resolve(label, limit, namespace) ?? []; },
       displayLabel(iri) { return graph?.displayLabel(iri); },
       neighbors(iri, options = {}) { queryOptions(options.limit ?? 8); return graph?.neighbors(iri, options) ?? []; },
-      lookup(label, { relation, limit = 10 } = {}) {
+      lookup(label, { relation, source, limit = 10 } = {}) {
         queryOptions(limit);
         const key = normalizeLabel(label);
+        if (source !== undefined) {
+          const rows = relation ? qualifiedByRelation.iterate(key, relation) : qualifiedByLabel.iterate(key);
+          const matches = [];
+          for (const { sop } of rows) {
+            const record = parseSop(sop)[0];
+            if (attrFirst(record, 'source') !== source) continue;
+            matches.push(record);
+            if (matches.length === limit) break;
+          }
+          return matches;
+        }
         const rows = relation ? byRelation.all(key, relation, limit) : byLabel.all(key, limit);
         return rows.map(({ sop }) => parseSop(sop)[0]);
       },

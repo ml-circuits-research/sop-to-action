@@ -4,6 +4,7 @@ import { segmentTextSpans } from './extract.mjs';
 
 const int = (wire, key) => Number(attrFirst(wire, key));
 const validLimit = (value, max) => Number.isSafeInteger(value) && value >= 1 && value <= max;
+const control = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/u;
 const complete = /[.!?]["'”’»)\]}]*$/u;
 
 export function selectSourceSentences(text, minimum, maximum, policy) {
@@ -15,8 +16,22 @@ export function selectSourceSentences(text, minimum, maximum, policy) {
       || !validLimit(maxLimit, 99) || attrFirst(policy, 'method') !== 'first_distinct') {
     return { status: 'excerpt_invalid' };
   }
+  const scope = attrFirst(policy, 'scope');
+  if (scope !== undefined && scope !== 'first_paragraph') return { status: 'excerpt_invalid' };
+  let offset = 0;
+  if (scope === 'first_paragraph') {
+    const first = text.trimStart();
+    offset = text.length - first.length;
+    if (control.test(text.slice(0, offset))) return { status: 'excerpt_invalid' };
+    const nextParagraph = first.search(/\r?\n[^\S\r\n]*\r?\n/u);
+    text = nextParagraph < 0 ? first : first.slice(0, nextParagraph);
+  }
   if (minimum > maxLimit || text.length > maxChars) return { status: 'excerpt_limit' };
-  if (/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/u.test(text)) return { status: 'excerpt_invalid' };
+  if (control.test(text)) return { status: 'excerpt_invalid' };
+  if (scope === 'first_paragraph' && text.includes('\n')
+      && text.trimEnd().split(/\r?\n/u).some(line => !complete.test(line.trimEnd()))) {
+    return { status: 'excerpt_invalid' };
+  }
   const segmented = segmentTextSpans(text, { maxChars, maxSentences });
   if (segmented.status === 'extract_limit') return { status: 'excerpt_limit' };
   if (segmented.status === 'extract_empty') return { status: 'excerpt_short' };
@@ -30,7 +45,7 @@ export function selectSourceSentences(text, minimum, maximum, policy) {
     if (!complete.test(span.text)) {
       // A trailing clip supplies no usable sentence. A leading or medial
       // fragment may qualify nearby material, so decline the whole excerpt.
-      if (index === spans.length - 1) break;
+      if (scope === undefined && index === spans.length - 1) break;
       return { status: 'excerpt_invalid' };
     }
     if (!/[\p{L}\p{N}]/u.test(span.text)) return { status: 'excerpt_invalid' };
@@ -43,7 +58,7 @@ export function selectSourceSentences(text, minimum, maximum, policy) {
   if (combined.spans?.length !== chosen.length || combined.spans.some((span, index) => span.text !== chosen[index].text)) {
     return { status: 'excerpt_invalid' };
   }
-  return { status: 'excerpt_found', chosen };
+  return { status: 'excerpt_found', chosen: chosen.map(span => ({ ...span, start: span.start + offset, end: span.end + offset })) };
 }
 
 export function selectSourceExcerpt(inputs, node) {

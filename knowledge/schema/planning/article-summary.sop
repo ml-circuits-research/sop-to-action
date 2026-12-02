@@ -1,0 +1,53 @@
+@ground.article_edition core.type of=ground.article_edition closed=true
+@ground.article_edition.name core.slot of=ground.article_edition key=name kind=string required=true
+@ground.article_edition.edition core.slot of=ground.article_edition key=edition kind=atom required=true
+
+@plan.article_summary core.type of=plan.article_summary closed=true
+@plan.article_summary.clause core.slot of=plan.article_summary key=clause kind=ref type=syntax.clause required=true
+@plan.article_summary.selection core.slot of=plan.article_summary key=selection kind=ref type=syntax.relation required=true
+@plan.article_summary.turn core.slot of=plan.article_summary key=turn kind=ref type=turn.input required=true
+@plan.article_summary.title_marker core.slot of=plan.article_summary key=title_marker kind=ref type=turn.lexical_span required=true
+@plan.article_summary.edition core.slot of=plan.article_summary key=edition kind=atom required=true
+@plan.article_summary.label core.slot of=plan.article_summary key=label kind=string required=true
+
+@plan.article_source core.type of=plan.article_source closed=true
+@plan.article_source.source core.slot of=plan.article_source key=source kind=atom required=true
+@plan.article_source.relation core.slot of=plan.article_source key=relation kind=atom required=true
+@plan.article_source.url_prefix core.slot of=plan.article_source key=url_prefix kind=string required=true
+@plan.article_source.name core.slot of=plan.article_source key=name kind=string required=true
+@plan.article_source.coverage core.slot of=plan.article_source key=coverage enum=article enum=opening_paragraph required=true
+
+@plan.article_edition core.type of=plan.article_edition closed=true
+@plan.article_edition.edition core.slot of=plan.article_edition key=edition kind=atom required=true
+@plan.article_edition.preferred core.slot of=plan.article_edition key=preferred kind=ref type=plan.article_source required=true
+@plan.article_edition.alternative core.slot of=plan.article_edition key=alternative kind=ref type=plan.article_source
+@plan.article_edition.name core.slot of=plan.article_edition key=name kind=string required=true
+
+@tool.article_summary core.type of=tool.article_summary closed=true
+@tool.article_summary.input core.slot of=tool.article_summary key=input kind=ref many=true required=true
+@tool.article_summary.goal core.slot of=tool.article_summary key=goal kind=ref type=plan.article_summary required=true
+@tool.article_summary.edition core.slot of=tool.article_summary key=edition kind=ref type=plan.article_edition required=true
+@tool.article_summary.policy core.slot of=tool.article_summary key=policy kind=ref type=cnl.excerpt_policy required=true
+@tool.article_summary.limit core.slot of=tool.article_summary key=limit kind=integer min=1 max=99 required=true
+
+@tool.article_summary_result core.type of=tool.article_summary_result closed=true
+@tool.article_summary_result.invocation core.slot of=tool.article_summary_result key=invocation kind=ref type=tool.article_summary required=true
+@tool.article_summary_result.status core.slot of=tool.article_summary_result key=status kind=atom required=true
+@tool.article_summary_result.label core.slot of=tool.article_summary_result key=label kind=string required=true
+@tool.article_summary_result.requested core.slot of=tool.article_summary_result key=requested kind=string required=true
+@tool.article_summary_result.edition core.slot of=tool.article_summary_result key=edition kind=string
+@tool.article_summary_result.evidence core.slot of=tool.article_summary_result key=evidence kind=ref type=kb.record
+@tool.article_summary_result.url core.slot of=tool.article_summary_result key=url kind=string
+@tool.article_summary_result.text core.slot of=tool.article_summary_result key=text kind=string
+@tool.article_summary_result.span core.slot of=tool.article_summary_result key=span kind=ref type=cnl.source_span many=true
+
+@ground.article_selection core.type of=ground.article_selection closed=true
+@ground.article_selection.clause core.slot of=ground.article_selection key=clause kind=ref type=syntax.clause required=true
+@ground.article_selection.summary core.slot of=ground.article_selection key=summary kind=ref type=syntax.nominal required=true
+@ground.article_selection.publication core.slot of=ground.article_selection key=publication kind=ref type=syntax.nominal required=true
+@ground.article_selection.link core.slot of=ground.article_selection key=link kind=ref type=syntax.relation required=true
+@ground.article_selection.edition core.slot of=ground.article_selection key=edition kind=atom required=true
+
+@ground.article_publication_name core.type of=ground.article_publication_name closed=true
+@ground.article_publication_name.publication core.slot of=ground.article_publication_name key=publication kind=ref type=syntax.nominal required=true
+@ground.article_publication_name.name core.slot of=ground.article_publication_name key=name kind=string required=true

@@ -4,12 +4,12 @@ import { attrFirst, attrValues, parseSop } from '../src/core/sop.mjs';
 import { selectSourceExcerpt } from '../src/runtime/source-excerpt.mjs';
 
 function excerpt(text, { limit = 2, bound = limit, field = 'value', maxChars = 50000,
-  maxSentences = 256, maxLimit = 99, extra = '', encoded = JSON.stringify(text) } = {}) {
+  maxSentences = 256, maxLimit = 99, scope, extra = '', encoded = JSON.stringify(text) } = {}) {
   const [record, ...rest] = parseSop(`
 @source kb.record value=${encoded} ${extra}
 @lookup tool.result
 @bound fixture.bound unit=sentence min=${limit} max=${bound}
-@policy cnl.excerpt_policy method=first_distinct field=${field} max_chars=${maxChars} max_sentences=${maxSentences} max_limit=${maxLimit}
+@policy cnl.excerpt_policy method=first_distinct field=${field} max_chars=${maxChars} max_sentences=${maxSentences} max_limit=${maxLimit} ${scope ? 'scope=' + scope : ''}
 @excerpt cnl.source_excerpt input=$lookup input=$source input=$bound input=$policy lookup=$lookup source=$source bound=$bound policy=$policy
 `);
   const { add } = selectSourceExcerpt([...rest.slice(0, -1), record], rest.at(-1));
@@ -88,4 +88,29 @@ test('a sentence interval uses available distinct complete spans within source a
     assert.equal(spans.length, output.split('.').length - 1);
   }
   assert.equal(attrFirst(excerpt(input, { limit: 4, bound: 5 }).result, 'status'), 'excerpt_short');
+});
+
+test('first-paragraph policy applies its budget only to the lead and retains exact record offsets', () => {
+  const lead = 'First report. Second report.';
+  const text = ' \r\n\r\n\t' + lead + '\r\n   \r\n' + 'Section heading\nIncomplete text\n'.repeat(300);
+  const { result, spans } = excerpt(text, { scope: 'first_paragraph', maxChars: lead.length, maxSentences: 2 });
+  assert.equal(attrFirst(result, 'status'), 'excerpt_found');
+  assert.equal(attrFirst(result, 'text'), lead);
+  assert.deepEqual(spans.map(span => text.slice(Number(attrFirst(span, 'start')), Number(attrFirst(span, 'end')))),
+    ['First report.', 'Second report.']);
+  assert.equal(attrFirst(spans[0], 'start'), String(text.indexOf('First report.')));
+  assert.equal(attrFirst(excerpt(text, { scope: 'first_paragraph', maxChars: lead.length - 1 }).result, 'status'), 'excerpt_limit');
+});
+
+test('first-paragraph policy rejects unpunctuated headings and partial leading material', () => {
+  for (const text of [
+    'Opening heading\n\nFirst report. Second report.',
+    'Opening heading\nFirst report. Second report.',
+    'First report. Incomplete lead\n\nSecond report.',
+    '\u000BFirst report. Second report.\n\nA later paragraph.',
+  ]) {
+    const { result, spans } = excerpt(text, { scope: 'first_paragraph', limit: 1, bound: 2 });
+    assert.equal(attrFirst(result, 'status'), 'excerpt_invalid');
+    assert.deepEqual(spans, []);
+  }
 });

@@ -1,0 +1,6 @@
+@article.wikipedia ground.article_edition name="wikipedia article" edition=wikipedia
+@article.english ground.article_edition name="english wikipedia article" edition=enwiki
+@article.simple ground.article_edition name="simple english wikipedia article" edition=simplewiki
+@article.wikipedia.definite ground.article_edition name="the wikipedia article" edition=wikipedia
+@article.english.definite ground.article_edition name="the english wikipedia article" edition=enwiki
+@article.simple.definite ground.article_edition name="the simple english wikipedia article" edition=simplewiki

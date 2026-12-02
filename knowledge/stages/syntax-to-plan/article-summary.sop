@@ -1,0 +1,29 @@
+# A named publication is licensed by the nominal governing the source
+# attachment. Only a single remaining "about" link may identify its title.
+@article.named_summary graph.rule stage=2
+  when="syntax.clause id=?clause form=imperative fold.verb=write count.complement=1 complement=?summary count.subject=0 count.auxiliary=0 count.negation=0 count.modifier=0 count.ellipsis=0"
+  unless="syntax.clause id=?clause different.discourse=please"
+  when="syntax.nominal id=?summary fold.head=summary count.dependent=1 inside.fold.dependent=\"a the\""
+  when="syntax.relation id=?publication_link from=?summary to=?publication count.marker=1 inside.fold.marker=\"of on\" count.negation=0 count.attachment=0"
+  when="ground.article_publication_name publication=?publication fold.name=?name"
+  when="ground.article_edition name=?name edition=?edition"
+  unless="syntax.clause different.id=?clause"
+  unless="syntax.coordination"
+  unless="turn.passage"
+  emit="ground.article_selection ref.clause=?clause ref.summary=?summary ref.publication=?publication ref.link=?publication_link edition=?edition"
+
+@article.publication_name graph.rule
+  when="syntax.nominal id=?publication head=?head all.dependent=?prefix"
+  emit="ground.article_publication_name ref.publication=?publication words.name=?prefix words.name=?head"
+
+@article.title graph.rule stage=3
+  when="ground.article_selection clause=?clause summary=?summary publication=?publication link=?publication_link edition=?edition"
+  when="syntax.relation id=?topic from=?attachment to=?title count.marker=1 fold.marker=about count.negation=0 different.to=?publication different.to=?summary"
+  when="syntax.nominal id=?title head=?head all.dependent=?prefix"
+  when="turn.input id=?turn"
+  when="turn.lexical_span id=?marker turn=?turn source=?topic field=marker occurrence=1 fold.text=about"
+  unless="turn.lexical_span turn=?turn source=?topic field=marker occurrence=1 different.id=?marker"
+  unless="syntax.relation id=?topic different.from=?publication different.from=?summary different.from=?clause"
+  unless="syntax.relation different.id=?publication_link different.id=?topic"
+  unless="syntax.nominal different.id=?publication different.id=?summary different.id=?title"
+  emit="plan.article_summary ref.clause=?clause ref.selection=?topic ref.turn=?turn ref.title_marker=?marker edition=?edition words.label=?prefix words.label=?head"

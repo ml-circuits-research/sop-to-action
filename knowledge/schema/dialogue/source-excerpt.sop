@@ -1,6 +1,7 @@
 @cnl.excerpt_policy core.type of=cnl.excerpt_policy closed=true
 @cnl.excerpt_policy.method core.slot of=cnl.excerpt_policy key=method enum=first_distinct required=true
 @cnl.excerpt_policy.field core.slot of=cnl.excerpt_policy key=field kind=atom required=true
+@cnl.excerpt_policy.scope core.slot of=cnl.excerpt_policy key=scope enum=first_paragraph
 @cnl.excerpt_policy.max_chars core.slot of=cnl.excerpt_policy key=max_chars kind=integer min=1 max=50000 required=true
 @cnl.excerpt_policy.max_sentences core.slot of=cnl.excerpt_policy key=max_sentences kind=integer min=1 max=256 required=true
 @cnl.excerpt_policy.max_limit core.slot of=cnl.excerpt_policy key=max_limit kind=integer min=1 max=99 required=true

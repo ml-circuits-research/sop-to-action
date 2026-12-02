@@ -1,3 +1,4 @@
 @storage.query exec.binding type=tool.lookup primitive=indexed_lookup
 @storage.graph_query exec.binding type=tool.graph_lookup primitive=graph_lookup
 @arithmetic.execute exec.binding type=tool.arithmetic primitive=arithmetic
+@article.execute exec.binding type=tool.article_summary primitive=article_summary

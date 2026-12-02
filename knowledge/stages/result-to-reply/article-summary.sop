@@ -1,0 +1,4 @@
+@article.render graph.rule
+  when="tool.article_summary_result id=?result status=?status"
+  when="cnl.template id=?template scope=article_summary status=?status"
+  emit="cnl.render ref.input=?result ref.input=?template"
