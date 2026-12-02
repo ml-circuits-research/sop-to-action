@@ -1,0 +1,785 @@
+{
+  "seed": "nominal-information-transfer-01",
+  "manifestDigest": "2b77a1fd46529fd126d773f7c690b56d867bf0b0cc49db1b06bb419de8441acf",
+  "cases": [
+    {
+      "id": "wildchat-69a20902ffc5c69d322f89fddf560a4a-1822750",
+      "family": "identity",
+      "promptDigest": "0b931a54cbe012d5721328564cd52f13d942ea0a17b186d7d105aeb3bb1cf6e3",
+      "label": "blade server",
+      "request": "definition",
+      "fact": "A blade server is a modular server that shares power and cooling with other servers in a chassis.",
+      "markers": [
+        "server",
+        "chassis"
+      ],
+      "requirements": []
+    },
+    {
+      "id": "wildchat-71bc345b717bbdf1eef14fd8ba7989c4-2368834",
+      "family": "identity",
+      "promptDigest": "a061790bc38bd4af6880d08d82c6e1be3e7d794769eeeb9791b4b8b23cc5cf48",
+      "label": "The 7 Gentlemen",
+      "request": "clarify",
+      "fact": null,
+      "markers": [],
+      "requirements": []
+    },
+    {
+      "id": "wildchat-0f98ce5bf49352e4eb43199168908e6f-544775",
+      "family": "identity",
+      "promptDigest": "eeb3872b29f679cfece4c4e58bcd27a08c5772d00f365ad87c810594dd7e1068",
+      "label": "heist",
+      "request": "definition",
+      "fact": "A heist is a theft, especially a robbery involving significant planning.",
+      "markers": [
+        "theft"
+      ],
+      "requirements": [
+        "legal definition",
+        "UK"
+      ]
+    },
+    {
+      "id": "wildchat-c413408dc8cc15d1d2c7049f0c71b016-1470855",
+      "family": "identity",
+      "promptDigest": "ca2eec4ede9f569a18d508fc8750c122edc1c5ca3a8cc1a8f0c9db96013f6db2",
+      "control": "tool recommendation"
+    },
+    {
+      "id": "wildchat-4a9adb4fcd0ace0c7805eb00a9317788-2539496",
+      "family": "identity",
+      "promptDigest": "d4abae4402672c28c5e49050e4b24e40065fe5d8ac155e9ebcdce39638cc02f9",
+      "label": "Process 8000 Scandal",
+      "request": "definition",
+      "fact": "The Process 8000 scandal concerned illegal campaign financing in Colombia, involving money from the Cali cartel and the 1994 presidential campaign.",
+      "markers": [
+        "Colombia",
+        "Cali cartel"
+      ],
+      "requirements": []
+    },
+    {
+      "id": "wildchat-1214f56086668e38c107b04be03e6741-1771212",
+      "family": "identity",
+      "promptDigest": "0a37b3e88b8769cd222d81fe4a9312ce89d29fd7d5174b7a809ddd26821dbc10",
+      "control": "evaluative qualities"
+    },
+    {
+      "id": "wildchat-c11ea858c1e1ccba9c839d38b5e8a424-1034572",
+      "family": "identity",
+      "promptDigest": "3b9b9bdd08d23a3c031e8bbb28e1690ff87f9eb7e6b6af0502925f840186dbce",
+      "control": "fictional character assessment"
+    },
+    {
+      "id": "wildchat-d002a8d532827fac5a6bef468c37d004-1387725",
+      "family": "identity",
+      "promptDigest": "ad5cb5797e897e1a3e6c5755197fffe9d7990091a157345adcfaa025f0e659a9",
+      "label": "QT5",
+      "request": "clarify",
+      "fact": null,
+      "markers": [],
+      "requirements": []
+    },
+    {
+      "id": "wildchat-22999b39743414f5d5b7b6a2064bf4a8-1951421",
+      "family": "identity",
+      "promptDigest": "a75fdbca2d148ba9e03d891773513453cda1632523d9d4a3c7f168b6605e7bac",
+      "label": "Structural grammar",
+      "request": "definition",
+      "fact": "Structural grammar describes a language by analyzing the patterns and relationships that organize words and sentences.",
+      "markers": [
+        "language",
+        "patterns"
+      ],
+      "requirements": []
+    },
+    {
+      "id": "wildchat-cf5347d723fee84763de3cdbbfc29b8a-947050",
+      "family": "identity",
+      "promptDigest": "daaf0af7f44dd7885a24eb988549714c4787bca4a7da3526163e17f8c8a38a6a",
+      "label": "inventory",
+      "request": "definition",
+      "fact": "Inventory is a stock of goods or materials held by a business.",
+      "markers": [
+        "goods",
+        "stock"
+      ],
+      "requirements": []
+    },
+    {
+      "id": "wildchat-1b9e43c42799e3bf203768ee6fff2a51-464822",
+      "family": "identity",
+      "promptDigest": "155f1048f8081873a8b9776e713cda29a4908c67b33e48572dcec1948677aa55",
+      "control": "broad social analysis"
+    },
+    {
+      "id": "wildchat-5c7f263827acf8dff2a4b1e76828bc80-1707391",
+      "family": "identity",
+      "promptDigest": "4ee042cfb89259e6bc2c4767ee96b26cd59a589887d1adbf0af94a52654a3ab6",
+      "control": "comparative advantages"
+    },
+    {
+      "id": "wildchat-c46473cc2d02ada234f5dc8c713bde28-1279467",
+      "family": "identity",
+      "promptDigest": "46bf942797cf235c7f78c16ef7eff625cf8ec9f13ba4eaebcdea85e025bbb77c",
+      "label": "quantum branching",
+      "request": "definition",
+      "fact": "Quantum branching is the emergence of effectively separate histories in the Everett interpretation of quantum mechanics.",
+      "markers": [
+        "Everett",
+        "histories"
+      ],
+      "requirements": []
+    },
+    {
+      "id": "wildchat-f1ec8197e969eed4379ba9227b932146-2157952",
+      "family": "identity",
+      "promptDigest": "68992e6e4e46814245c74ec831788a6bc2df872c66d52008a4f91fe6bb6f5592",
+      "control": "personal reputational assessment"
+    },
+    {
+      "id": "wildchat-27042a74c89e7c628852185249bf3b59-1176449",
+      "family": "identity",
+      "promptDigest": "c89b69de9937381a37e82c33d0de60526e791f9ba52eea6aebafda1553daee69",
+      "control": "procedure recommendation"
+    },
+    {
+      "id": "wildchat-9507f5adabf6cdb32cbc150abf8bfe2a-2430516",
+      "family": "description",
+      "promptDigest": "0898350e4903221952a0bf64607670203c23f21c1c2bae5018d1400db733bb82",
+      "control": "speculative scenario"
+    },
+    {
+      "id": "wildchat-5f53a0644d88961c570b6b22b8dc79b7-2277755",
+      "family": "description",
+      "promptDigest": "51193ec9bb3732939cf644ea842d1337ab0f5413ed755365f19556ba1658e3bb",
+      "label": "Times Square",
+      "request": "description",
+      "fact": "Times Square in New York was a busy theater and commercial district with a prominent adult entertainment industry in the 1970s.",
+      "markers": [
+        "1970s",
+        "theater"
+      ],
+      "requirements": [
+        "an ordinary day",
+        "1973"
+      ]
+    },
+    {
+      "id": "wildchat-01c9bc4368c5b3ac6fcdf18d62fb85bd-2058108",
+      "family": "description",
+      "promptDigest": "1b74227bea968c24441cbf51b03518f496b55ead2b9c3d7fea263112c37ec28e",
+      "label": "Jill Baxter",
+      "request": "description",
+      "fact": "Jill Baxter is a fictional character in It’s a Sin who supports her gay friends during the AIDS crisis.",
+      "markers": [
+        "friends",
+        "AIDS"
+      ],
+      "requirements": [
+        "allyship",
+        "It’s A Sin"
+      ]
+    },
+    {
+      "id": "wildchat-a484d0671758a91db17a28e57edddb23-1738771",
+      "family": "description",
+      "promptDigest": "751037be043ed0309d461e50ca82184d710398dd41e3b895e09d7056910e419d",
+      "control": "image prompt"
+    },
+    {
+      "id": "wildchat-fdf3c2fe698f94c59081fc18a9e0cbb5-2484733",
+      "family": "description",
+      "promptDigest": "0fd376dd3e5625ae1847d17309ae19d643cd1607d6fa759f6c0a8ba43fdabea5",
+      "control": "speculative biology"
+    },
+    {
+      "id": "wildchat-a2b83e9d97c91fb91ad7af72110c262e-2031724",
+      "family": "description",
+      "promptDigest": "b8ec384bfe1412be99525b7b5d196248046bde3c684f6768421216b7ec817955",
+      "label": "exploded axon",
+      "request": "description",
+      "fact": "An exploded axon is an axonometric drawing that separates components to show how they fit together.",
+      "markers": [
+        "axonometric",
+        "components"
+      ],
+      "requirements": [
+        "use in a triptych"
+      ]
+    },
+    {
+      "id": "wildchat-bdf8c3eb9cbc7ccb2400635d1ecae9c0-1941030",
+      "family": "description",
+      "promptDigest": "780c5ce2c5d75de1a359529d3791df2319ed6219e42b6bfa9f806b8791c153d1",
+      "control": "fictional planet"
+    },
+    {
+      "id": "wildchat-7781cb2aa0cbd384bb00e9fb9b10a2f5-1382283",
+      "family": "description",
+      "promptDigest": "6901d73813891eb5db17572e7270fd7b2227cd085630465e398d8d903284df9e",
+      "control": "personal experience with no named book"
+    },
+    {
+      "id": "wildchat-c9860766887e2f1693975ac5b1347d10-2221680",
+      "family": "description",
+      "promptDigest": "9f353c169c67ec7180510057a3c3b76e7b225ba998aac5fbe9599a68ad712f44",
+      "control": "creative analogy"
+    },
+    {
+      "id": "wildchat-50ceacf76dd5cd45668912fdf063a035-1733317",
+      "family": "description",
+      "promptDigest": "edc2ac63aada7c939ea23a9e6298231caac19b27c796c7a4417233278c5609e6",
+      "control": "no stable independently identifiable referent"
+    },
+    {
+      "id": "wildchat-18340be779a5f4b21ca0a2cc59df7e86-2201842",
+      "family": "description",
+      "promptDigest": "ec7923cf6d3561038139064465c43c46c312cc044667a897ffa20eec37d5d450",
+      "control": "fictional planet"
+    },
+    {
+      "id": "wildchat-00ce8a0fdd4e709012baf4f444ce231e-1868793",
+      "family": "description",
+      "promptDigest": "6a67c22261a7e59fc34e793ca82a0d4cc397e9c709fe81439f8da7b3c076362c",
+      "label": "holistic nutrition",
+      "request": "description",
+      "fact": "Holistic nutrition considers the overall diet, health, and circumstances of an individual.",
+      "markers": [
+        "diet"
+      ],
+      "requirements": [
+        "a gut conscious diet"
+      ]
+    },
+    {
+      "id": "wildchat-2bc6a9641e9dff8bfcd156a2d7fbe020-2530098",
+      "family": "description",
+      "promptDigest": "72396443038c7b78e39a8eed63a7f31e5f9bf5790b5f760b0bcd82eb74d2a2b9",
+      "control": "speculative planet"
+    },
+    {
+      "id": "wildchat-56a409bb46a0fe450af2441c249cc8a9-1485997",
+      "family": "description",
+      "promptDigest": "794ea860a1a81d6770df647d1dc17b14e8cc81d86380fc323ec131adacf09974",
+      "label": "sensitive data flow of android based POS terminal",
+      "request": "description",
+      "fact": null,
+      "markers": [],
+      "requirements": [
+        "SQLite database",
+        "Android Keystore"
+      ]
+    },
+    {
+      "id": "wildchat-693dab53ba65c88afd19b79e570dff83-2685512",
+      "family": "description",
+      "promptDigest": "7c3a89bddfe73a9c63bfb030784a7dbe62a9e59b9a0fc47caea967e808f8ae30",
+      "control": "speculative planet"
+    },
+    {
+      "id": "wildchat-7f28d946ae1697d1a07a79f2a709d4b6-1544054",
+      "family": "definition",
+      "promptDigest": "0faa10221f3d230c32ed999b997738d86ec3b6ebe217ba15afc3370f59a2cc48",
+      "label": "judicial power",
+      "request": "definition",
+      "fact": "Judicial power is the authority to interpret and apply law in cases brought before a court.",
+      "markers": [
+        "law"
+      ],
+      "requirements": [
+        "divine right theory",
+        "social contract theory",
+        "John Locke"
+      ]
+    },
+    {
+      "id": "wildchat-429c29eef1feef2127d5c9d4886b45a8-461782",
+      "family": "definition",
+      "promptDigest": "526eac9cf7d077067689fea33de75854cdc4b139aac651eec15e927546e9c1e6",
+      "label": "VPL",
+      "request": "clarify",
+      "fact": null,
+      "markers": [],
+      "requirements": []
+    },
+    {
+      "id": "wildchat-a1fa8923822b153a8e4d7b5b0aaab383-242141",
+      "family": "definition",
+      "promptDigest": "6528c89d944bd0f2ecd6353123936458dedcea2f7a168d8f425a097b6e48e43c",
+      "label": "WRITING IN UPPRCASE LETTERS",
+      "request": "definition",
+      "fact": "Writing in uppercase means using capital letters.",
+      "markers": [
+        "capital letters"
+      ],
+      "requirements": []
+    },
+    {
+      "id": "wildchat-fd6a0e37eaa811cb957aab55865ee280-2486350",
+      "family": "definition",
+      "promptDigest": "bca0c90e27210d16132047e385affe4ccaffb75ab8aa07841c15156fb1bbd76d",
+      "label": "pronouns",
+      "request": "definition",
+      "fact": "Pronouns such as they and she can stand in for nouns or noun phrases.",
+      "markers": [
+        "nouns"
+      ],
+      "requirements": []
+    },
+    {
+      "id": "wildchat-724ed397e65e0df6855f4746ff1ebc8a-713477",
+      "family": "definition",
+      "promptDigest": "43b3dba272af3559a5bd37f2df50641a5d273d1fb2019d63562d34f8676a95b2",
+      "label": "expeditor",
+      "request": "definition",
+      "fact": "An expeditor is a person who coordinates work or supplies to keep a process moving promptly.",
+      "markers": [
+        "person",
+        "process"
+      ],
+      "requirements": []
+    },
+    {
+      "id": "wildchat-e73934c063b483ba77cae3979a95765a-1693632",
+      "family": "definition",
+      "promptDigest": "577a9dfaca80293c2ad95def36c08652c04d8029ad4c0d13a7b50d215deb1d3e",
+      "label": "capitalized asset",
+      "request": "definition",
+      "fact": "In accounting, a capitalized asset is recorded on the balance sheet instead of being immediately expensed.",
+      "markers": [
+        "balance sheet",
+        "expense"
+      ],
+      "requirements": [
+        "accounting/finance terms"
+      ]
+    },
+    {
+      "id": "wildchat-9ee4bd6e8882637256fd5ef870c8ca6e-1389862",
+      "family": "definition",
+      "promptDigest": "c53b4ea71f84c3ca0e182354d4e544e43f2e7dde6caad0182bf004c875858eb9",
+      "label": "egodystonic",
+      "request": "definition",
+      "fact": "Egodystonic describes thoughts or behaviors that conflict with a person’s values or sense of self.",
+      "markers": [
+        "conflict",
+        "self"
+      ],
+      "requirements": []
+    },
+    {
+      "id": "wildchat-813192334d3217e606caaaac3893d4fd-717903",
+      "family": "definition",
+      "promptDigest": "70692428ef2783da10bd1ec4a86e89c242388b7c3a0f9256c56b97fa568d09cc",
+      "control": "clinical interpretation"
+    },
+    {
+      "id": "wildchat-e4417c5c97cfe238cade7f8498a1ab72-2675816",
+      "family": "definition",
+      "promptDigest": "7186c819224f45191b67caf462c96a5b71c3e59f81436dcbe176d1a7662dc3e4",
+      "label": "being groomed",
+      "request": "clarify",
+      "fact": null,
+      "markers": [],
+      "requirements": []
+    },
+    {
+      "id": "wildchat-5afc7d2a3c18872615be8fe7fb9c2957-1850904",
+      "family": "about",
+      "promptDigest": "7b4aba2e31d7cdac2917932b1c72dc6d1d8237b3d1a7a55efa1ad6301273fe64",
+      "label": "the incredible string band",
+      "request": "description",
+      "fact": "The Incredible String Band was a Scottish psychedelic folk group formed in Edinburgh in the 1960s.",
+      "markers": [
+        "Scottish",
+        "folk"
+      ],
+      "requirements": []
+    },
+    {
+      "id": "wildchat-ef2cc0629ce61cab738e8f2e490b26a8-1850892",
+      "family": "about",
+      "promptDigest": "715d62a6b2cb8d90f717681137fc827386fb320d47860a64ec3b3f8ddd771048",
+      "label": "Pink Martini",
+      "request": "description",
+      "fact": "Pink Martini is a multilingual musical group founded by Thomas Lauderdale in Portland, Oregon.",
+      "markers": [
+        "Portland",
+        "Lauderdale"
+      ],
+      "requirements": []
+    },
+    {
+      "id": "wildchat-ad6ad6810088538f4a8f42c0409fe47e-1349854",
+      "family": "about",
+      "promptDigest": "5807337f67e79a090628ca1151dc1983131ca2f14d6a93b7bf274d7b862610f7",
+      "label": "Baugh",
+      "request": "clarify",
+      "fact": null,
+      "markers": [],
+      "requirements": [
+        "ambassador to China",
+        "1800s"
+      ]
+    },
+    {
+      "id": "wildchat-50f21524a60b1b8617787b79c77b9652-1510228",
+      "family": "about",
+      "promptDigest": "4f22a56d9bf4e8f86ab3eb59c522160497ca3fc0bf0633c6850d036adacd9f12",
+      "control": "anachronistic scenario"
+    },
+    {
+      "id": "wildchat-25bba0f0f72f723d726e93701e74add1-1499582",
+      "family": "about",
+      "promptDigest": "ad57023339c25ec93ecdf30e21ea541a89817a1a8a21aadd73ecf0150a43c734",
+      "label": "ravens",
+      "request": "description",
+      "fact": "Ravens are large, black birds in the crow family, known for their intelligence and varied calls.",
+      "markers": [
+        "birds",
+        "crow"
+      ],
+      "requirements": []
+    },
+    {
+      "id": "wildchat-98d4ccb06c1afad101fc9d5ea53fa016-1858582",
+      "family": "about",
+      "promptDigest": "8d3e3fe3c42617f6601af22197f98df13cc6a854cb71affe5599e102b4f04ed6",
+      "label": "soil ecology",
+      "request": "description",
+      "fact": "Soil ecology studies interactions among soil organisms and their physical and chemical environment.",
+      "markers": [
+        "organisms",
+        "environment"
+      ],
+      "requirements": []
+    },
+    {
+      "id": "wildchat-6aa96321fa5f70920254c961821e6a35-1234832",
+      "family": "about",
+      "promptDigest": "11748ba3d851519ad584f1343f0de924c3d9d41945d1edc3a910abe275952271",
+      "label": "magnetic therapy",
+      "request": "description",
+      "fact": null,
+      "markers": [],
+      "requirements": [
+        "usage",
+        "ancient Chinese eastern medicine"
+      ]
+    },
+    {
+      "id": "wildchat-1facd9ecccd94aa6d3566e58bf64b143-261393",
+      "family": "about",
+      "promptDigest": "e0d83637ccede483d238380b785d0e859f9c684f24d572b5912c02a1b1887b1c",
+      "label": "Uru: Ages Beyond Myst",
+      "request": "description",
+      "fact": "Uru: Ages Beyond Myst is an adventure game set in the Myst universe and developed by Cyan Worlds.",
+      "markers": [
+        "game",
+        "Cyan"
+      ],
+      "requirements": [
+        "identify the eras"
+      ]
+    },
+    {
+      "id": "wildchat-213f0464dc0eca311f4182c5dca34304-2792959",
+      "family": "about",
+      "promptDigest": "38fc54791abf8001ada2a1f752d84a25895c95a60d4bc2830c79eb7788a11971",
+      "label": "Timor Oriental",
+      "request": "description",
+      "fact": "Timor Oriental, also known as Timor-Leste, is a Southeast Asian country whose official languages include Portuguese and Tetum.",
+      "markers": [
+        "Portuguese",
+        "Tetum"
+      ],
+      "requirements": [
+        "relationship with Portuguese language",
+        "subtopic for speech"
+      ]
+    },
+    {
+      "id": "wildchat-69971163189ae30bbca1aa5c5e57973c-743242",
+      "family": "about",
+      "promptDigest": "5f2f39c5e78bae906a1da1445f5a798215e03ba1de7ffe430593bec2cf5c5216",
+      "label": "iraqi weddings",
+      "request": "description",
+      "fact": null,
+      "markers": [],
+      "requirements": [
+        "receptions",
+        "compare with American weddings"
+      ]
+    },
+    {
+      "id": "wildchat-d3af34297728cd6301591638b96ac9d2-2603468",
+      "family": "about",
+      "promptDigest": "cd2ef8645d30f9a01df8259c410b012916c930405e1f468fa91cf9590278aed3",
+      "label": "male loneliness epidemic",
+      "request": "description",
+      "fact": null,
+      "markers": [],
+      "requirements": [
+        "2022-23",
+        "1000 words"
+      ]
+    },
+    {
+      "id": "wildchat-d8070991431c86404debbb01ba46bd89-230747",
+      "family": "about",
+      "promptDigest": "0beb8ab32a17c80c73a0ed80555ff1050e9e28de7b469a50fececda7cd0fe529",
+      "control": "broad date range with no subject"
+    },
+    {
+      "id": "wildchat-16e22c0b8eb60f983327244365a907ad-817339",
+      "family": "about",
+      "promptDigest": "b4506b8a31cc28426e9a17b4c1c5cf854b1ed3fcfd9977dd2c563279daba21a6",
+      "control": "financial advice"
+    },
+    {
+      "id": "wildchat-3c13a5c78606cf7e98712fecccaef88d-584558",
+      "family": "about",
+      "promptDigest": "919a0ad7ad5bc6dcf91deaf3d68e55b05b24de3fecaeba5a61a6dd00b03b768e",
+      "label": "image lab software",
+      "request": "description",
+      "fact": "Image Lab is Bio-Rad software for acquiring and analyzing images of laboratory gels and blots.",
+      "markers": [
+        "Bio-Rad",
+        "gels"
+      ],
+      "requirements": [
+        "uses",
+        "details"
+      ]
+    },
+    {
+      "id": "wildchat-0420f84121ee684bac388709f144c350-880422",
+      "family": "about",
+      "promptDigest": "c28f58a9ccc16e63c5a6496f2ecfc42b282e2e8838a0f07e421cfcb8e80e6dda",
+      "label": "2022 World Cup Qatar",
+      "request": "description",
+      "fact": "Qatar hosted the 2022 FIFA World Cup, which Argentina won after defeating France on penalties.",
+      "markers": [
+        "Qatar",
+        "Argentina"
+      ],
+      "requirements": []
+    },
+    {
+      "id": "wildchat-8cb62b3bb4d4628de14af862d2f5af0d-1000818",
+      "family": "artifact",
+      "promptDigest": "faad9de90d6ada2ce53628b2f35542b015627d078ec4b35bb6776bae72e337bb",
+      "label": "Construction of Property Tables for Ammonia using the Van der Waals Equation of State",
+      "request": "artifact",
+      "fact": null,
+      "markers": [],
+      "requirements": [
+        "introduction",
+        "two paragraphs"
+      ],
+      "format": "paragraph"
+    },
+    {
+      "id": "wildchat-8b5c0d697c518886625a0478e3d6b732-2207105",
+      "family": "artifact",
+      "promptDigest": "1765dee252062f380a9c72a0ebdee6c8a8580682fb1438c8a52d152cb6f92e4a",
+      "label": "programming",
+      "request": "artifact",
+      "fact": "Programming involves writing and organizing instructions that computers can execute.",
+      "markers": [
+        "computers",
+        "instructions"
+      ],
+      "requirements": [
+        "detailed",
+        "main headings",
+        "sub-headings"
+      ],
+      "format": "article"
+    },
+    {
+      "id": "wildchat-1cba4587f4d89ae830c2c3b0055b09d5-307892",
+      "family": "artifact",
+      "promptDigest": "ed055e0bb77a61e74dbb47e1f7f2a8ada47be706d670543ef66968138f066433",
+      "label": "impacts of the Chinese Character Civilization on the USA",
+      "request": "artifact",
+      "fact": null,
+      "markers": [],
+      "requirements": [
+        "academic article"
+      ],
+      "format": "article"
+    },
+    {
+      "id": "wildchat-fb2e5552499b23e433d6f1b816ffdae9-812829",
+      "family": "artifact",
+      "promptDigest": "c8bb3a56ba60a01afc7cc8ba4c7a748593f7d195cd7c4d2531ea658b43f0dca3",
+      "label": "drying process of mint",
+      "request": "artifact",
+      "fact": null,
+      "markers": [],
+      "requirements": [
+        "article introduction",
+        "from 2020",
+        "bibliography at end",
+        "IEEE style"
+      ],
+      "format": "article"
+    },
+    {
+      "id": "wildchat-fdc5014a4b604d8ae01fa49775ee6133-1494683",
+      "family": "artifact",
+      "promptDigest": "db7dd2b49a272e70e6fae65ba92c6d84b6171bc1c3a5f00d211bd95c92e616e8",
+      "control": "personal experience with no supporting passage"
+    },
+    {
+      "id": "wildchat-56400a83e32acf2950677d1d5e99dfb8-2259942",
+      "family": "artifact",
+      "promptDigest": "58ed018c353899f9ea1acefe681a42996a5ab2890240d904d272c8eb35a0d525",
+      "label": "healthcare in Nicaragua",
+      "request": "artifact",
+      "fact": "Nicaragua’s public healthcare system is administered by the Ministry of Health and includes public facilities that provide primary care.",
+      "markers": [
+        "Nicaragua",
+        "Ministry of Health",
+        "primary care"
+      ],
+      "requirements": [
+        "one paragraph"
+      ],
+      "format": "paragraph"
+    },
+    {
+      "id": "wildchat-a09b671f3736cd7f11fc6597c92c97db-599813",
+      "family": "artifact",
+      "promptDigest": "d86cdbff5974d71f63dc2ce154b63e86fc8eaeeb10b6cdbb698c9482f5c7b9d5",
+      "label": "Herodotus The Histories",
+      "request": "artifact",
+      "fact": "Herodotus’s Histories recounts the Greco-Persian Wars and provides accounts of the customs and histories of peoples around the Mediterranean and Near East.",
+      "markers": [
+        "Herodotus",
+        "Greco-Persian Wars"
+      ],
+      "requirements": [
+        "brief description",
+        "maximum 250 words"
+      ],
+      "format": "description"
+    },
+    {
+      "id": "wildchat-87ad5afbcc6f3b1acefd062f168dd529-1362164",
+      "family": "artifact",
+      "promptDigest": "5dbf2ef5cfa2cd5408a8accf185ff82635482d196b48dbb2790de1acd0a87952",
+      "label": "relationship between platform governance and postmodern state",
+      "request": "artifact",
+      "fact": null,
+      "markers": [],
+      "requirements": [
+        "one paragraph"
+      ],
+      "format": "paragraph"
+    },
+    {
+      "id": "wildchat-007e8f5afce39486d34ce467be0fc31e-489598",
+      "family": "artifact",
+      "promptDigest": "35db078c170af7f9bc7b455880879f57a8061aeb75a1740d741bdc963850eb4e",
+      "label": "Tree Plantation",
+      "request": "artifact",
+      "fact": "Tree plantations are stands deliberately planted with trees for timber, restoration, or other managed purposes.",
+      "markers": [
+        "trees"
+      ],
+      "requirements": [
+        "one long paragraph"
+      ],
+      "format": "paragraph"
+    },
+    {
+      "id": "wildchat-1dea1e9fb8474c7694b9ea7dafdc57b0-597725",
+      "family": "artifact",
+      "promptDigest": "f4f3967fc82ca2c66c92f93fa77f1626636d5bc884ab20114f3df6f848c000e5",
+      "label": "Networked Theology: Negotiating Faith in Digital Culture",
+      "request": "artifact",
+      "fact": "Networked Theology examines how digital media and networked communication shape religious practice and Christian theology.",
+      "markers": [
+        "digital",
+        "Christian"
+      ],
+      "requirements": [
+        "summary of book"
+      ],
+      "format": "summary"
+    },
+    {
+      "id": "wildchat-3f74716ad5eb6a5a7357df54d77f2ee9-2265537",
+      "family": "artifact",
+      "promptDigest": "fdb85b5f6dac1f1fdf4ae62d1d973e42d8a76de69ebad922fab5da4dbac6835e",
+      "control": "programming task"
+    },
+    {
+      "id": "wildchat-6669de7333a0a8ce536b0e168b6e57d8-662524",
+      "family": "artifact",
+      "promptDigest": "afb957a5d39211c75f8dce337a838937ac4bbd10b732943b0472d8e7112c4ca1",
+      "label": "A Comparison of Francis Bacon's Self-Portrait with injured Eye (1972) with Paul Gauguin's Self-Portrait with a Palette (1894)",
+      "request": "artifact",
+      "fact": null,
+      "markers": [],
+      "requirements": [
+        "compare both portraits",
+        "8,000 characters"
+      ],
+      "format": "essay"
+    },
+    {
+      "id": "wildchat-ad2458ff3528679fe7be5e10a2f0bfd9-742520",
+      "family": "artifact",
+      "promptDigest": "beeef3f2cef14977bcdd04989f64d7a9190d38003420152b8188634e5db15db7",
+      "label": "us cities with direct flights to prague",
+      "request": "artifact",
+      "fact": null,
+      "markers": [],
+      "requirements": [
+        "long article",
+        "H2 headings",
+        "WordPress"
+      ],
+      "format": "article"
+    },
+    {
+      "id": "wildchat-b0ee5a11edb614a8c2b4c6edd4ccc97b-2259921",
+      "family": "artifact",
+      "promptDigest": "de90f6a71ddf75af2ab1ac5cc4ca990427b40788178688e90411354b589ffe45",
+      "label": "religion of Nicaragua",
+      "request": "artifact",
+      "fact": "Christianity predominates in Nicaragua, including Roman Catholic and Protestant communities.",
+      "markers": [
+        "Nicaragua",
+        "Catholic",
+        "Protestant"
+      ],
+      "requirements": [
+        "one paragraph"
+      ],
+      "format": "paragraph"
+    },
+    {
+      "id": "wildchat-ac7fda1ac2b60a5f0dc1cbef6db6dfd0-1200348",
+      "family": "artifact",
+      "promptDigest": "6fb98127dabd7527d81f8fb6e85dc90e243f88fdea61e6b6b081f80c91eb9e12",
+      "label": "Nunavut Culture",
+      "request": "artifact",
+      "fact": "Nunavut’s culture reflects Inuit traditions including Inuktut, Inuit arts, and strong connections to the land and sea.",
+      "markers": [
+        "Inuit",
+        "Inuktut"
+      ],
+      "requirements": [
+        "3,000 words",
+        "detailed"
+      ],
+      "format": "article"
+    }
+  ]
+}

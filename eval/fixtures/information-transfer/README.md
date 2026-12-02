@@ -1,0 +1,37 @@
+# Nominal information transfer
+
+The panel contains 69 unchanged single-turn English requests from the pinned WildChat-1M pool. Selection excludes conversations in the `general-transfer-01` and `conversation-transfer-02` reserved 1% samples and the earlier document-production natural panel. The frozen result also has zero overlap with the previously recorded explicit-fiction and bounded-writing cohorts. [WildChat attribution, license and source revision](../../external/data/WILDCHAT-NOTICE.md).
+
+The selector takes the first 15 unique normalized prompts in seeded hash order from each of five wording groups, or the entire group when fewer than 15 qualify. The groups are small copular questions, descriptions, definitions, tell-me-about requests, and explicit writing or delivery requests for informational artifacts. The group sizes before sampling were 113, 122, 9, 25, and 82. The filter uses an inclusive 8–220 UTF-16-unit limit on trimmed text and retains the original text in replay. This deliberately samples different wording families and does not estimate their incidence in WildChat.
+
+Gold annotations were assigned from the original prompts before examining baseline outcomes. They retain the intended referent, explicit format and attached requirements, with controlled evidence where a compact fact suffices. The request ID and original prompt digest bind each gold row to the source corpus. The fixed BrainVSS snapshot binds the ordered turn text and selected syntax. Both runtimes receive the same reader output. A reader failure or explicitly flagged truncation is reported separately. A reader that returns an incomplete graph with status `ok` remains part of the end-to-end measurement. This panel had no explicit truncation signals.
+
+| Track | Cases | Measurement |
+| --- | ---: | --- |
+| Bounded | 18 | Exact referent, licensed relation, linked lookup receipt and source, controlled realization, requested artifact kind and checkable output requirements |
+| Extended | 23 | Exact target diagnostics and any checkable output requirements. Open-ended content obligations lack sufficient gold evidence for full-delivery scoring |
+| Ambiguity or uncertain referent | 5 | Exact target diagnostics. Two controlled polysemy cases also require two linked records and an ambiguous reply that does not deliver either value |
+| Controls | 23 | Lookup routing diagnostics for adjacent tasks such as speculative descriptions, recommendations, personal experience and programming |
+
+The controlled run supplies facts as isolated evaluation records with a distinct source tag and final-word decoys for compound labels. The trace must identify the intended referent and authorized relation through the plan, invocation, result, and source record. For excerpts, the checker validates the recorded offsets and text against the source. The delivered reply must be linked to a realization receipt and satisfy its applicable structural checks. Numeric word or character requirements use literal counts. The scorer uses 100 words as the upper bound for an unspecified brief description and 80 as the lower bound for a long paragraph. Those are evaluation conventions. The scored bounded responses also require evidence that each applicable size or count constraint belongs to the same artifact. The report shows the observable output checks and the matching plan bounds separately. The installed-pack run additionally requires frozen content markers in the reply. This is a strict lower bound on delivery from that pack and can miss synonymous answers.
+
+## Replay
+
+Run from the repository root using Node.js with SQLite support.
+
+```sh
+node eval/fixtures/information-transfer/select.mjs
+node eval/fixtures/information-transfer/run.mjs
+node eval/fixtures/information-transfer/run.mjs --pack knowledge/data/browser.sqlite
+node eval/fixtures/information-transfer/run.mjs --runtime /path/to/another/checkout
+```
+
+The selector prints counts and the selection checksum. The runner prints grouped counts and individual checks keyed by the original WildChat ID. `capture.mjs` regenerates the BrainVSS snapshot from the same selection when the live reader is installed. Preserve the supplied snapshot for paired comparisons.
+
+## Baseline
+
+Runtime revision `de3fad5f9d91c81674eb668702d8a17b4b8fc116`. All 69 reader responses reported `ok`. The controlled run grounded 5 of 18 bounded targets and delivered 4 of 18 sourced replies. It grounded 2 of 5 ambiguity targets and delivered 0 of the 2 scored ambiguity responses. The extended track grounded 0 of 23 targets. One control routed to lookup and returned missing.
+
+The installed browser pack grounded the same 5 bounded targets and delivered 0 of 18 strict sourced replies. The SQLite file had SHA-256 `48e275416900a8686664cbf8dd84386c0760348cca78623657b0cf2e2b833866`.
+
+The ordered selection SHA-256 is `6073b12548e8eb0ae51bad38385f000632c4b4a6f861a0890d45541913112a67`. The frozen reader parse SHA-256 is `c72e91d8e7cd3d0da58ebca87923521e9f4540ea1ad15ba0fc25bff9db15e129`.
