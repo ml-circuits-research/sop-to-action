@@ -320,6 +320,11 @@ test('mergeJudgeScores skips out-of-range scores and unknown slots with warnings
   assert.equal(bad.applied.length, 0);
   assert.match(bad.warnings.join('\n'), /must be numbers in 1-10/);
 
+  const old = { runAt: 'older run', naturalness: 7, correctness: 6 };
+  const stale = mergeJudgeScores(run, { spacy: { smoke: { 'decision-table': old } } });
+  assert.equal(stale.applied.length, 0);
+  assert.match(stale.warnings.join(' '), /different run/);
+
   const unknown = mergeJudgeScores(run, { ghost: { 'decision-table': { naturalness: 5, correctness: 5 } } });
   assert.equal(unknown.applied.length, 0);
   assert.match(unknown.warnings.join('\n'), /no result slot for case "ghost"/);
@@ -397,7 +402,8 @@ test('run-eval.mjs end-to-end on the smoke case (decision-table)', { skip: proce
     await runEval({ caseIds: 'smoke', strategies: 'decision-table', nlus: 'hmm-rules', evalDir: dir, judgeTasks: true, log: () => {} });
     assert.ok(existsSync(taskFile));
     const taskMd = readFileSync(taskFile, 'utf8');
-    assert.match(taskMd, /## Judge hints/);
+    assert.doesNotMatch(taskMd, /## Judge hints|## Auto checks|— PASS|— FAIL/);
+    assert.match(taskMd, /"runAt":/);
     assert.match(taskMd, /## Transcript/);
   } finally {
     rmSync(dir, { recursive: true, force: true });

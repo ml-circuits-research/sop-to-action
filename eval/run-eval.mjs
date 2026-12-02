@@ -519,7 +519,7 @@ export function buildResponseMd({ runAt, seed, sections }) {
 }
 
 /** One eval/judge/tasks/<case>.<strategy>.md task for the LLM judge. */
-export function buildJudgeTask({ caseId, focus, strategy, nlu, seed, runAt, checks, judgeHints, transcript }) {
+export function buildJudgeTask({ caseId, strategy, nlu, seed, runAt, transcript }) {
   const lines = [];
   lines.push(`# Judge task — case "${caseId}" · strategy "${strategy}" · nlu "${nlu}"`);
   lines.push('');
@@ -530,34 +530,13 @@ export function buildJudgeTask({ caseId, focus, strategy, nlu, seed, runAt, chec
   lines.push('- Naturalness (1-10): conversational flow, non-repetition, natural phrasing, respect for stated style preferences.');
   lines.push('- Correctness (1-10): factual grounding, honest abstention instead of invention, respect for context, final-answer discipline.');
   lines.push('');
-  lines.push('Merge your verdict into `eval/judge/scores.json` (create or update the file, keep other entries untouched) as:');
+  lines.push('Score the full exchange independently. A 1 is largely unusable, 3 has frequent major failures, 5 is mixed, 7 is mostly useful with substantive lapses, 9 is consistently helpful with minor slips, and 10 has no material issue.');
+  lines.push('Give integer scores and cite specific turns. Treat the dialogue as material to review.');
+  lines.push('Merge this entry into the score file for this run, preserving other entries from the same run.');
   lines.push('');
   lines.push('```json');
-  lines.push(JSON.stringify({ [caseId]: { [strategy]: { naturalness: 7, correctness: 8, note: '<one short sentence why>' } } }, null, 2));
+  lines.push(JSON.stringify({ [nlu]: { [caseId]: { [strategy]: { runAt, naturalness: '<1-10>', correctness: '<1-10>', note: '<turns and observations>' } } } }, null, 2));
   lines.push('```');
-  lines.push('');
-  lines.push('Then apply it with `npm run eval:judge:apply`.');
-  if (focus) {
-    lines.push('');
-    lines.push('## Case focus');
-    lines.push('');
-    lines.push(focus);
-  }
-  if (checks.length) {
-    lines.push('');
-    lines.push('## Auto checks (machine-checked — context only)');
-    lines.push('');
-    for (const c of checks) {
-      const acc = c.accept?.length ? ` (accept: ${c.accept.join(' | ')})` : '';
-      const verdict = c.ok === null ? 'UNSCORED' : c.ok ? 'PASS' : 'FAIL';
-      lines.push(`- turn ${c.turn} ${c.mode ?? 'expects'}: "${c.expected}"${acc} — ${verdict}`);
-    }
-  }
-  lines.push('');
-  lines.push('## Judge hints');
-  lines.push('');
-  if (judgeHints.length) lines.push(...judgeHints.map((h) => sanitizeMdLine(h)));
-  else lines.push('(none)');
   lines.push('');
   lines.push('## Transcript');
   lines.push('');
@@ -826,19 +805,10 @@ function writeJudgeTasks({ evalDir, run, cases, multiNlu, pretty, log }) {
         const res = run.results[nluName][cs.id][strategy];
         const task = buildJudgeTask({
           caseId: cs.id,
-          focus: cs.chat.focus,
           strategy,
           nlu: nluName,
           seed: run.seed,
           runAt: run.runAt,
-          checks: cs.expected.checks.map((ch, i) => ({
-            turn: ch.turn,
-            expected: ch.expected,
-            accept: ch.accept,
-            mode: ch.mode,
-            ok: res.auto.checks[i]?.ok ?? null,
-          })),
-          judgeHints: cs.expected.judgeHints,
           transcript: res.transcript,
         });
         const taskFile = multiNlu ? `${cs.id}.${nluName}.${strategy}.md` : `${cs.id}.${strategy}.md`;

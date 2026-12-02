@@ -85,7 +85,7 @@ Markdown with an `## Auto checks` section and a `## Judge hints` section:
 - `- turn <N> max sentences: <count>` — require a nonempty reply within the
   sentence limit. Each line counts as one check, including several on the same turn.
 - ` accept: <alt1>|<alt2>` — optional accepted alternatives on the same line.
-- `## Judge hints` — free text passed verbatim to the LLM judge.
+- `## Judge hints` — case-author notes for inspecting a disagreement after scoring.
 
 ### `response.md` (runner-generated, overwritten each run)
 
@@ -205,15 +205,15 @@ a saved reply are reported as unscored and excluded from the denominator.
 ## Judge flow (optional LLM supervision)
 
 1. `npm run eval:chat -- --judge-tasks` writes `eval/judge/tasks/<case>.<strategy>.md`
-   with the transcript, judge hints, automatic results, and instructions.
+   with the complete transcript and a common scoring rubric. The judge reads the exchange before seeing automatic results or case-author hints.
 2. An LLM judge reads each task and scores:
    - **naturalness 1-10** — conversational flow, non-repetition, natural phrasing,
      respect for stated style preferences.
    - **correctness 1-10** — factual grounding, honest abstention instead of
      invention, respect for context, and final-answer discipline.
 3. The judge merges its verdicts into `eval/judge/scores.json` (create or update,
-   keep other entries):
-   `{"<case>": {"<strategy>": {"naturalness": 7, "correctness": 8, "note": "…"}}}`
+   keep other entries for the same run):
+   `{"<nlu>": {"<case>": {"<strategy>": {"runAt": "<timestamp from task>", "naturalness": 7, "correctness": 8, "note": "turns and observations"}}}}`
 4. `npm run eval:judge:apply` fills `naturalness`/`correctness`/`judgeNote` in
    `eval/last-run.json` and regenerates `eval/last-run.md`.
 
@@ -221,7 +221,7 @@ No LLM is ever called from node — the judge is a human-prompted/external LLM s
 The judge reads the transcript from the task file; `response.md` only holds the
 answers. If the run evaluated several NLU engines, the judge may also produce a
 per-NLU nested `scores.json` (`{"<nlu>": {"<case>": {…}}}`); a flat `scores.json`
-applies to the first NLU of the run.
+applies to the first NLU of the run. Entries carrying a different run timestamp are skipped. Historical entries without a timestamp can still be applied explicitly to their original run.
 
 ## Last-run files
 

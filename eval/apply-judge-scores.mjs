@@ -89,6 +89,10 @@ export function mergeJudgeScores(run, scores) {
           warnings.push(`case "${caseId}" strategy "${strategy}" (nlu "${nlu}"): expected an object — skipped`);
           continue;
         }
+        if (Object.hasOwn(sc, 'runAt') && sc.runAt !== run.runAt) {
+          warnings.push(`case "${caseId}" strategy "${strategy}" has scores for a different run — skipped`);
+          continue;
+        }
         if (!isValidScore(sc.naturalness) || !isValidScore(sc.correctness)) {
           warnings.push(`case "${caseId}" strategy "${strategy}" (nlu "${nlu}"): naturalness/correctness must be numbers in 1-10 — skipped`);
           continue;
