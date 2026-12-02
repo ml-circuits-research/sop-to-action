@@ -2,6 +2,7 @@
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { createSynthesizer } from '../../src/index.mjs';
+import { NLU_STRATEGIES } from '../../src/nlu/reader.mjs';
 import { attrFirst, attrValues } from '../../src/core/sop.mjs';
 
 const dateNote = 'Booking opens on February 8, 2031. The hall is upstairs. Tickets close on March 12, 2031.';
@@ -217,15 +218,16 @@ export function scorePlanningTurn(spec, turn) {
   return { classification, artifactMatches, path };
 }
 
-export async function runPlanningAcceptance() {
-  const synth = await createSynthesizer({ nluStrategy: 'hmm-rules', storage: 'memory', seed: 101 });
+export async function runPlanningAcceptance({ reader = 'hmm-rules', create = createSynthesizer } = {}) {
+  if (!NLU_STRATEGIES.includes(reader)) throw new Error(`Unknown reader ${reader}`);
+  const synth = await create({ nluStrategy: reader, storage: 'memory', seed: 101 });
   try {
     const observations = [];
     for (const spec of cases) {
       const prompt = `${spec.request}: ${spec.payload}`;
       const turn = await synth.createSession().turn(prompt, { strategyOverride: 'wire' });
       observations.push({
-        id: spec.id, prompt, expected: spec.expected, reply: turn.reply, status: turn.meta.status,
+        id: spec.id, reader: synth.nluEngine ?? reader, prompt, expected: spec.expected, reply: turn.reply, status: turn.meta.status,
         ...scorePlanningTurn(spec, turn),
       });
     }
@@ -236,8 +238,10 @@ export async function runPlanningAcceptance() {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const { values } = parseArgs({ options: { json: { type: 'boolean' }, strict: { type: 'boolean' } } });
-  const observations = await runPlanningAcceptance();
+  const { values } = parseArgs({ options: {
+    reader: { type: 'string' }, json: { type: 'boolean' }, strict: { type: 'boolean' },
+  } });
+  const observations = await runPlanningAcceptance({ reader: values.reader });
   if (values.json) console.log(JSON.stringify(observations, null, 2));
   else for (const { id, classification, path, reply } of observations) {
     console.log(`${id} ${classification} ${path.reason ?? ''}\n  ${JSON.stringify(reply)}`);

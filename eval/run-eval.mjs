@@ -41,7 +41,7 @@ import { randomBytes } from 'node:crypto';
 import { join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { AVAILABLE_STRATEGIES, DEFAULT_STRATEGY, LEGACY_STRATEGIES, createSynthesizer, resolveStrategyName } from '../src/index.mjs';
-import { createNluReader, splitSentencesClean } from '../src/nlu/reader.mjs';
+import { NLU_STRATEGIES, createNluReader, splitSentencesClean } from '../src/nlu/reader.mjs';
 import { attrFirst, attrValues } from '../src/core/sop.mjs';
 import { sessionNames } from '../src/core/session-identity.mjs';
 import { createSpellBridge } from '../demo-chat/spell-bridge.mjs';
@@ -51,7 +51,7 @@ import { summarizeWireProof, turnWireProof, wireProofLines, withWireChecks } fro
 export const EVAL_DIR = fileURLToPath(new URL('.', import.meta.url));
 const REPO_ROOT = join(EVAL_DIR, '..');
 
-const USAGE = `Usage: node eval/run-eval.mjs [--cases all|id1,id2] [--strategies default|all|legacy-all|csv] [--nlu spacy|hmm-rules|rvss[,...]] [--seed N] [--no-write] [--judge-tasks]
+const USAGE = `Usage: node eval/run-eval.mjs [--cases all|id1,id2] [--strategies default|all|legacy-all|csv] [--nlu ${NLU_STRATEGIES.join('|')}[,...]] [--seed N] [--no-write] [--judge-tasks]
 
   --cases      all or a comma-separated list of case ids (default: all, discovered under eval/cases/)
   --strategies public default (${DEFAULT_STRATEGY}), all engines, legacy-all, or an explicit list

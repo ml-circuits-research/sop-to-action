@@ -66,8 +66,10 @@ export function splitSentencesClean(text, {
   return out;
 }
 
+export const NLU_STRATEGIES = Object.freeze(['spacy', 'rvss', 'brainvss', 'hmm-rules']);
+
 /**
- * Adapter around soplang-nlu (`spacy` default at 86.8% Official GOAL, or `hmm-rules` fallback).
+ * Adapter for the configured soplang-nlu reader strategy.
  * Also exposes `parseDiscourse` for multi-sentence reading comprehension and `validateSyntax` for round-trip checks.
  */
 export async function createNluReader({ strategy = 'spacy' } = {}) {

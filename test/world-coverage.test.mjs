@@ -65,3 +65,21 @@ test('coverage independently checks pins and recognizes cross-shard conflicting 
   assert.equal(unscored.readers['hmm-rules'].total.unscored, 1);
   assert.equal(unscored.readers['hmm-rules'].examples[0].id, 'geography-landmarks/landmark+history/settlement');
 });
+
+test('coverage forwards an explicitly selected brainVSS reader', async () => {
+  const report = await runWorldCoverage({
+    readers: ['brainvss'],
+    perShard: 1,
+    exampleLimit: 0,
+    create: async (options) => {
+      assert.equal(options.nluStrategy, 'brainvss');
+      return {
+        createSession: () => ({ turn: async () => { throw new Error('probe unavailable'); } }),
+        close: async () => {},
+      };
+    },
+  });
+  assert.deepEqual(Object.keys(report.readers), ['brainvss']);
+  assert.ok(report.selectedKeys > 0);
+  assert.equal(report.readers.brainvss.total.unscored, report.selectedKeys);
+});

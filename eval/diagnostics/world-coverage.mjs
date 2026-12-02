@@ -5,9 +5,10 @@ import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { attrFirst, attrValues, parseSop } from '../../src/core/sop.mjs';
 import { createSynthesizer } from '../../src/index.mjs';
+import { NLU_STRATEGIES } from '../../src/nlu/reader.mjs';
 
 const ROOT = new URL('../../', import.meta.url);
-const READERS = ['hmm-rules', 'spacy'];
+const DEFAULT_READERS = ['hmm-rules', 'spacy'];
 const digest = (value) => createHash('sha256').update(value).digest('hex');
 const lookupKey = (value) => value.normalize('NFKC').trim().toLowerCase();
 const read = (path) => readFileSync(new URL(path, ROOT));
@@ -144,7 +145,7 @@ function count(bucket, score) {
 }
 
 export async function runWorldCoverage({
-  readers = READERS, seed = '1', perShard = 3, all = false, exampleLimit = 8,
+  readers = DEFAULT_READERS, seed = '1', perShard = 3, all = false, exampleLimit = 8,
   catalog = loadCoverageCatalog(), create = createSynthesizer,
 } = {}) {
   if (!Number.isSafeInteger(exampleLimit) || exampleLimit < 0) throw new Error('Use a nonnegative example limit');
@@ -152,7 +153,7 @@ export async function runWorldCoverage({
   const report = { seed: String(seed), perShard, all, catalogKeys: catalog.cases.length,
     selectedKeys: cases.length, pins: catalog.shards, readers: {} };
   for (const reader of readers) {
-    if (!READERS.includes(reader)) throw new Error(`Unknown reader ${reader}`);
+    if (!NLU_STRATEGIES.includes(reader)) throw new Error(`Unknown reader ${reader}`);
     const synth = await create({ nluStrategy: reader, strategy: 'wire', storage: 'memory' });
     const shard = Object.fromEntries(catalog.shards.map((pin) => [pin.shard, counts()]));
     const tally = report.readers[reader] = { total: counts(), shard, examples: [] };

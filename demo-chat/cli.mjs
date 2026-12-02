@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { sessionNames } from '../src/core/session-identity.mjs';
 import { attrFirst } from '../src/core/sop.mjs';
 import { AVAILABLE_STORAGES, AVAILABLE_STRATEGIES, DEFAULT_STRATEGY, LEGACY_STRATEGIES, createSynthesizer } from '../src/index.mjs';
+import { NLU_STRATEGIES } from '../src/nlu/reader.mjs';
 import { createInternetSearch } from '../src/rewriters/internet-search.mjs';
 import { buildAverageLines, buildResultsTableLines } from '../eval/run-eval.mjs';
 import { formatDebug } from './debug.mjs';
@@ -54,7 +55,7 @@ function parseArgs(argv) {
     else if (a === '--once') opts.once = argv[++i] ?? '';
     else if (a === '--help' || a === '-h') {
       sys(
-        `Usage: node demo-chat/cli.mjs [--strategy ${AVAILABLE_STRATEGIES.join('|')}] [--storage ${AVAILABLE_STORAGES.join('|')}] [--spell hybrid|world-symspell|naive|off] [--nlu spacy|rvss|brainvss|hmm-rules] [--seed N] [--trace] [--no-color] [--once "<text>"]`,
+        `Usage: node demo-chat/cli.mjs [--strategy ${AVAILABLE_STRATEGIES.join('|')}] [--storage ${AVAILABLE_STORAGES.join('|')}] [--spell hybrid|world-symspell|naive|off] [--nlu ${NLU_STRATEGIES.join('|')}] [--seed N] [--trace] [--no-color] [--once "<text>"]`,
       );
       process.exit(0);
     } else {
@@ -93,7 +94,7 @@ function formatHelp(spellBridge) {
     '  /dt /beam /horn /guided /episodic /ens    Switch strategy by name',
     '  /compare [text]                Compare strategies on this or the last message',
     '  /storage [memory|sqlite]       Show or change knowledge storage',
-    '  /nlu [spacy|rvss|brainvss|hmm-rules]     Show or change the reader',
+    `  /nlu [${NLU_STRATEGIES.join('|')}]     Show or change the reader`,
     `  /spell [strategy]              Show or change spell checking (${spellBridge.availableStrategies().join(', ')})`,
     '  /facts | /forget               Show or clear learned facts, rules and sense corrections',
     '  /thinking | /trace             Toggle the short summary or the detailed trace',
@@ -342,7 +343,7 @@ async function handleLine(rawLine) {
 
     if (cmd === '/nlu') {
       if (!args.length) {
-        sys(`Active NLU strategy: ${synth.nluEngine} (available: spacy, rvss, brainvss, hmm-rules)`);
+        sys(`Active NLU strategy: ${synth.nluEngine} (available: ${NLU_STRATEGIES.join(', ')})`);
       } else {
         try {
           const next = await synth.setNluStrategy(args[0]);

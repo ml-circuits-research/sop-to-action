@@ -46,9 +46,11 @@ single prompt of the form “What is NAME?” or, for biographies, “Who is NAM
 ```sh
 node eval/diagnostics/world-coverage.mjs --seed 7 --per-shard 3
 node eval/diagnostics/world-coverage.mjs --reader spacy --all --json
+node eval/diagnostics/world-coverage.mjs --reader brainvss --per-shard 1
 ```
 
-The default runs both HMM and spaCy. Repeat `--reader` to select readers.
+The default runs both HMM and spaCy. Repeat `--reader` to select readers,
+including brainVSS.
 `--all` visits every distinct key with a catalog value. Use `--example-limit`
 to cap the number of failure examples per reader. `--json` emits the same
 counters as structured data with shard pins. The diagnostic writes no files.
@@ -90,12 +92,14 @@ publication order.
 ```sh
 node eval/diagnostics/planning-acceptance.mjs
 node eval/diagnostics/planning-acceptance.mjs --json
+node eval/diagnostics/planning-acceptance.mjs --reader brainvss --json
 node eval/diagnostics/planning-acceptance.mjs --strict
 ```
 
-Each brief uses a fresh memory session with the live HMM reader, wire strategy
-and fixed seed. The cases pair explicitly ordered operations with requests for
-a numbered digest or numbered date digest. The complete expected replies come
+Each brief uses a fresh memory session, wire strategy and fixed seed. The live
+HMM reader is the default. Pass `--reader` to select a different reader. The cases
+pair explicitly ordered operations with requests for a numbered digest or numbered
+date digest. The complete expected replies come
 from reading each instruction and payload. List order, line breaks, and the
 absence of extra text are part of that check.
 

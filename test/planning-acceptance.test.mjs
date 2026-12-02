@@ -66,3 +66,26 @@ test('correct text and visible plan rows cannot replace a witnessed publication 
     await synth.close();
   }
 });
+
+test('planning acceptance forwards the selected brainVSS reader to the public synthesizer', async () => {
+  let closed = false;
+  const observations = await runPlanningAcceptance({
+    reader: 'brainvss',
+    create: async (options) => {
+      assert.equal(options.nluStrategy, 'brainvss');
+      return {
+        nluEngine: 'brainvss',
+        createSession: () => ({
+          turn: async (_prompt, options) => {
+            assert.equal(options.strategyOverride, 'wire');
+            return { reply: 'Unsupported.', meta: { status: 'unsupported' } };
+          },
+        }),
+        close: async () => { closed = true; },
+      };
+    },
+  });
+  assert.equal(observations.length, cases.length);
+  assert.ok(observations.every(({ reader }) => reader === 'brainvss'));
+  assert.equal(closed, true);
+});
