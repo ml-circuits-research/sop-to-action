@@ -10,6 +10,8 @@ Broad request coverage remains low. The first published wire engine delivered on
 
 Ambiguity remains in the translation of titles with conjunctions, words with several grammatical roles, and abbreviation punctuation. Paired nominal interventions change only the syntax presented to the public engine, holding raw text and the source world fixed. Score a stable resolution for each class alongside a genuine coordination, verb or distinct label that should not resolve to the same fact. [Reader interventions](eval/diagnostics/README.md)
 
+Two services for the same action can both compile into jobs that compete for the final answer. The admitted-circuit replay and acceptance criteria are in the [rewriting method](docs/design/circuit-execution.md#what-the-rewriting-method-establishes).
+
 ## Legacy chat and reasoning
 
 | Open issue | Evidence | Close when |
