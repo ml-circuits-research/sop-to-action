@@ -508,4 +508,149 @@ family(shorthand.realize, 'render-with-empty-text', ({ label }) => ({
 
 family(shorthand.realize, 'empty-render-set', () => ({ input: '', expected: '', status: 'contract' }), [{ id: 'empty' }]);
 
+function pairGoal(label, right, relation = 'description') {
+  return goal('goal', label, relation) + strings('right_label', [right]);
+}
+
+function pairSyntax(left, right, { marker, conjunction = 'and', verb = 'Compare', extra = false, ...options } = {}) {
+  return circuit(
+    clause('clause', { form: 'imperative', verb, complements: [marker ? 'left' : 'group'], ...options }),
+    nominal('left', left), nominal('right', right),
+    extra ? nominal('extra', 'Mercury') : [],
+    marker ? `@marker syntax.relation from=$clause to=$right attachment=ambiguous marker=${quote(marker)}`
+      : `@group syntax.coordination conjunct=$left conjunct=$right${extra ? ' conjunct=$extra' : ''} conjunction=${quote(conjunction)}`,
+  );
+}
+
+for (const [name, options] of [['coordination', {}], ['with-marker', { marker: 'wItH', verb: 'cOmPaRe' }]]) {
+  family(shorthand.syntax, `pair-${name}`, ({ label, person }) => ({
+    input: pairSyntax(label, person, options),
+    expected: pairGoal(label, person),
+  }));
+}
+
+for (const [name, options] of [
+  ['other-verb', { verb: 'Contrast' }],
+  ['other-conjunction', { conjunction: 'or' }],
+  ['other-marker', { marker: 'near' }],
+  ['third-operand', { extra: true }],
+  ['explicit-criterion', { modifier: ['by mass'] }],
+  ['negation', { negation: ['not'] }],
+]) {
+  family(shorthand.syntax, `pair-${name}`, ({ label, person }) => ({
+    input: pairSyntax(label, person, options), expected: '',
+  }));
+}
+
+function pair(id, { left = 'left', right = 'right' } = {}) {
+  return `@${id} plan.pair goal=$goal left=$${left} right=$${right}`;
+}
+
+function pairSteps(label, right, relation, options) {
+  return circuit(step('left', label, relation, options), step('right', right, relation, options), pair('pair'));
+}
+
+for (const [name, scoped] of [['fallback', false], ['scoped', true]]) {
+  family(shorthand.refine, `pair-${name}`, ({ label, person, relation }) => ({
+    input: circuit(clause('clause'), pairGoal(label, person, relation),
+      method('method.scoped', 'lookup', 2, scoped ? relation : 'population')),
+    expected: pairSteps(label, person, relation, scoped ? { via: 'method.scoped', limit: 2 } : {}),
+  }));
+}
+
+family(shorthand.refine, 'pair-tied-scope', ({ label, person, relation }) => ({
+  input: circuit(clause('clause'), pairGoal(label, person, relation),
+    method('method.first', 'lookup', 2, relation), method('method.second', 'lookup', 4, relation)),
+  expected: '',
+}));
+
+family(shorthand.refine, 'pair-competing-goal', ({ label, person, relation }) => ({
+  input: circuit(clause('clause'), pairGoal(label, person, relation), goal('other.goal', person, relation)),
+  expected: '',
+}));
+
+family(shorthand.refine, 'pair-same-label', ({ label, relation }) => ({
+  input: circuit(clause('clause'), pairGoal(label, label, relation)),
+  expected: pairSteps(label, label, relation),
+}));
+
+function pairContext(left, right, relation) {
+  return circuit(clause('clause'), pairGoal(left, right, relation), method('method.lookup', 'lookup', 8),
+    pairSteps(left, right, relation));
+}
+
+family(shorthand.lower, 'pair-lookups', ({ label, person, relation }) => ({
+  input: pairContext(label, person, relation),
+  expected: circuit(lookup('expected.left', 'left'), lookup('expected.right', 'right')),
+}));
+
+family(shorthand.execute, 'pair-unequal-evidence', ({ label, person, relation, value }) => {
+  const otherValue = `The description was indexed for ${person}.`;
+  const left = record('record.left', label, relation, value);
+  const rightA = record('record.right.a', person, relation, otherValue);
+  const rightB = record('record.right.b', person, relation, otherValue, 'archive');
+  return {
+    input: circuit(pairContext(label, person, relation), lookup('request.right', 'right'), lookup('request.left', 'left')),
+    records: circuit(rightB, left, rightA, record('record.decoy', person, 'population', '200')),
+    expected: circuit(left, rightA, rightB,
+      result('expected.left', 'found', label, relation, { target: 'left', value, evidence: ['record.left'] }),
+      result('expected.right', 'found', person, relation, { target: 'right', value: otherValue, evidence: ['record.right.a', 'record.right.b'] })),
+  };
+});
+
+const pairMessages = {
+  missing: 'I have no indexed result.',
+  ambiguous: 'Several indexed matches were found. Which one did you mean?',
+  unavailable: 'The knowledge index is unavailable.',
+};
+
+function comparison(id, left, right, leftValue, rightValue, rightStatus = 'found') {
+  return `@${id} cnl.comparison status=${rightStatus === 'found' ? 'found' : 'incomplete'}`
+    + ' pair=$pair left_result=$left.result right_result=$right.result'
+    + ` left_label=${quote(left)} right_label=${quote(right)} left_status=found right_status=${rightStatus}`
+    + ` left_value=${quote(leftValue)} right_value=${quote(rightValue)}`;
+}
+
+for (const status of ['found', ...Object.keys(pairMessages)]) {
+  family(shorthand.select, `pair-${status}`, ({ label, person, relation, value }) => {
+    const otherValue = `Indexed for ${person}.`;
+    const left = record('record.left', label, relation, value);
+    const right = record('record.right', person, relation, otherValue);
+    const conflict = record('record.conflict', person, relation, 'Conflicting entry.', 'archive');
+    const evidence = { found: ['record.right'], ambiguous: ['record.conflict', 'record.right'] }[status];
+    const selected = status === 'found' ? 'template.comparison.found' : 'template.comparison.incomplete';
+    return {
+      input: circuit(turn(label), pairContext(label, person, relation), left,
+        status === 'found' || status === 'ambiguous' ? right : [], status === 'ambiguous' ? conflict : [],
+        result('right.result', status, person, relation, { target: 'right', evidence, value: status === 'found' ? otherValue : undefined }),
+        result('left.result', 'found', label, relation, { target: 'left', evidence: ['record.left'], value })),
+      expected: circuit(comparison('expected.comparison', label, person, value, pairMessages[status] ?? otherValue, status),
+        render('expected.render', 'expected.comparison', selected)),
+    };
+  });
+}
+
+family(shorthand.select, 'pair-unrelated-result-cannot-replace-right', ({ label, person, relation }) => ({
+  input: circuit(turn(label), pairContext(label, person, relation), step('other', person, relation),
+    result('left.result', 'missing', label, relation, { target: 'left' }),
+    result('other.result', 'unavailable', person, relation, { target: 'other' })),
+  expected: '',
+}));
+
+family(shorthand.realize, 'pair-values-are-literal', ({ label, person, relation, value }) => {
+  const leftValue = `${value} {right_value}`;
+  const rightValue = pairMessages.missing;
+  const selected = 'template.comparison.incomplete';
+  return {
+    input: circuit(pairContext(label, person, relation),
+      record('record.left', label, relation, leftValue),
+      result('left.result', 'found', label, relation, { target: 'left', value: leftValue, evidence: ['record.left'] }),
+      result('right.result', 'missing', person, relation, { target: 'right' }),
+      comparison('comparison', label, person, leftValue, rightValue, 'missing'),
+      template(selected, 'incomplete', '{left_label}: {left_value}\n{right_label}: {right_value}'),
+      render('request.render', 'comparison', selected)),
+    expected: reply('expected', `${label}: ${leftValue}\n${person}: ${rightValue}`, 'incomplete', 'comparison', selected),
+  };
+});
+
 export const cases = examples;

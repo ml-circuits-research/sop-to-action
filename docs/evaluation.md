@@ -23,14 +23,18 @@ Each fixture supplies SOP input wires, visible stage defaults or additional cont
 
 | Boundary | Cases | Scenario families |
 | --- | ---: | ---: |
-| Syntax → goal | 144 | 18 |
-| Goal → refined plan | 81 | 11 |
-| Plan → invocation | 33 | 5 |
-| Invocation → sourced result | 81 | 11 |
-| Result → reply circuit | 65 | 9 |
-| Reply circuit → English | 81 | 11 |
+| Syntax → goal | 208 | 26 |
+| Goal → refined plan | 121 | 16 |
+| Plan → invocation | 41 | 6 |
+| Invocation → sourced result | 89 | 12 |
+| Result → reply circuit | 105 | 14 |
+| Reply circuit → English | 89 | 12 |
 
-The 485 cases exercise 65 stage-specific scenario families. Most use eight data profiles. Five empty-circuit cases run once each. They check behavior including swapped roles, a competing eligible method, equal values from distinct sources, truncated retrieval, and missing template data. A new wording should enter as an independent reader or dialogue case. A newly observed circuit shape should enter the relevant boundary family with an expected result specified independently of the rule under test.
+The 653 cases exercise 86 stage-specific scenario families. Most use eight data profiles. Five empty-circuit cases run once each. They check behavior including swapped roles, a competing eligible method, equal values from distinct sources, truncated retrieval, and missing template data. A new wording should enter as an independent reader or dialogue case. A newly observed circuit shape should enter the relevant boundary family with an expected result specified independently of the rule under test.
+
+The pair tests add 168 parameterized cases across 21 families covering grounding, refinement, lowering, independent reads, ordered joins and realization. Four additional whole-turn checks verify the provenance of each branch, a one-sided value change, missing facts and scope boundaries. [Paired comparison tests](https://github.com/ml-circuits-research/sop-to-action/blob/main/test/pair-trace.test.mjs)
+
+A live check with BrainVSS and the portable SQLite pack returned both sourced descriptions for Saturn/Jupiter (in both orders), gold/copper, Lisbon/Madrid and jazz/blues. Mars paired with an absent label gave one sourced value and an incomplete answer. An explicit mass criterion produced no goal. Turn 2 of WildChat case `wildchat-9970a2c58acc543d7e1b867ddb504ec6-1795534` asks for a GDP comparison. It also produced no goal. This is an open requirement for property grounding, comparable values and qualification by place and time. Replaying the existing 16-turn WildBench snapshot after this change still produced 16 unsupported outcomes. These spot checks establish the current boundary of the feature.
 
 ### Connect a stage test to an actual benchmark turn
 
