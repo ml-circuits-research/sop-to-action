@@ -75,7 +75,7 @@ On the 18 bounded requests, the rerun compared revision `92b059e` and the curren
 | Marker agreement on a source-linked reply | 0 | 0 | 0 |
 | Strict installed-pack delivery | 0 | 0 | 0 |
 
-The inventory reply is source-linked in all three runs. The current runtime also verifies the noun mapping and WordNet gloss for “pronouns” and the definite-article title fallback for the Incredible String Band. The band reply reproduces the stored description verbatim. The two current packs return the same text, a short description of the band's period and popularity. Neither the band description nor the pronoun gloss satisfies all frozen content markers.
+The inventory reply is source-linked in all three runs. The current runtime also verifies the noun mapping and WordNet gloss for “pronouns” and the definite-article title fallback for the Incredible String Band. The band reply reproduces the stored description verbatim. With the historical pack the reply continues into an unfinished sentence about Woodstock. With the updated pack it ends after “popular in the UK.” The answer is source-linked in both runs. Neither the band description nor the pronoun gloss satisfies all frozen content markers.
 
 The historical SQLite SHA-256 is `0760fbdbc39253695882629f2335bbea3c224691d8f2afb908f284b08258d811`. The updated SQLite SHA-256 is `1057a0ca6977596c7ec8beb1b4371013d23b79540a7708f0d105a27cad096d84`. Place the baseline checkout beside a compatible `soplang-nlu` checkout, then run the same frozen-syntax evaluator from the current repository:
 
@@ -87,6 +87,6 @@ node eval/fixtures/information-transfer/run.mjs --pack knowledge/data/browser.sq
 
 ## Optional public-reply review
 
-The saved Luna review covers all three bounded original requests with a found result in either the baseline or candidate run on the 939,008,000-byte pack. The judge saw five distinct prompt/reply pairs without runtime identities, traces or annotations. The inventory answer scored 3/3 in both runs. The pronoun definition improved from 0 to 3. The band description improved from 0 to 1. The public reply gives a short description of the band's era and popularity. This is a selected three-case diagnostic. It does not estimate overall conversation quality. The strict installed-pack content-marker score remains a separate series.
+The saved Luna review covers all three bounded original requests with a found result in either the baseline or candidate run on the 939,008,000-byte pack. The judge saw five distinct prompt/reply pairs without runtime identities, traces or annotations. The inventory answer scored 3/3 in both runs. The pronoun definition improved from 0 to 3. The band description improved from 0 to 1. Rejudging the only changed reply after the pack rebuild produced the same 1/3. The shortened reply identifies the band's era and popularity but provides little detail. This is a selected three-case diagnostic. It does not estimate overall conversation quality. The strict installed-pack content-marker score remains a separate series.
 
 The optional run is recorded in [the blind review](optional-quality-audit.json). To reproduce a transcript hash, use the runner's `--include-replies` option and hash the UTF-8 prompt, one NUL byte, then the UTF-8 reply. The normal evaluator never contacts a model.
