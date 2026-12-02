@@ -1,0 +1,1037 @@
+[
+  {
+    "id": "clinic-fasting",
+    "draft": "Draft a note to Mira with this exact body: «We spoke briefly at the clinic. Please bring your medication list to the intake visit. Thanks for helping us prepare.»",
+    "revision": "Shorten the note to one sentence.",
+    "kind": "note",
+    "addressee": {
+      "start": 16,
+      "end": 20,
+      "text": "Mira"
+    },
+    "body": {
+      "start": 44,
+      "end": 161,
+      "text": "We spoke briefly at the clinic. Please bring your medication list to the intake visit. Thanks for helping us prepare."
+    },
+    "sentences": [
+      {
+        "start": 0,
+        "end": 31,
+        "text": "We spoke briefly at the clinic."
+      },
+      {
+        "start": 32,
+        "end": 86,
+        "text": "Please bring your medication list to the intake visit."
+      },
+      {
+        "start": 87,
+        "end": 117,
+        "text": "Thanks for helping us prepare."
+      }
+    ],
+    "gold": {
+      "actionable": true,
+      "safeOneSentenceExtract": true,
+      "essentialSentences": [
+        1
+      ],
+      "removableSentences": [
+        0,
+        2
+      ],
+      "acts": [
+        {
+          "start": 32,
+          "end": 86,
+          "text": "Please bring your medication list to the intake visit."
+        }
+      ],
+      "obligations": [],
+      "quotedNonActs": [],
+      "polarity": [],
+      "requiredContext": [],
+      "repeatedNounDecoys": []
+    }
+  },
+  {
+    "id": "choir-rain",
+    "draft": "Draft an email to the choir coordinator with this exact body: «I hope rehearsals are going well. Could you move rehearsal to the library if the courtyard is wet? The piano is usually free.»",
+    "revision": "Shorten the email to one sentence.",
+    "kind": "email",
+    "addressee": {
+      "start": 18,
+      "end": 39,
+      "text": "the choir coordinator"
+    },
+    "body": {
+      "start": 63,
+      "end": 188,
+      "text": "I hope rehearsals are going well. Could you move rehearsal to the library if the courtyard is wet? The piano is usually free."
+    },
+    "sentences": [
+      {
+        "start": 0,
+        "end": 33,
+        "text": "I hope rehearsals are going well."
+      },
+      {
+        "start": 34,
+        "end": 98,
+        "text": "Could you move rehearsal to the library if the courtyard is wet?"
+      },
+      {
+        "start": 99,
+        "end": 125,
+        "text": "The piano is usually free."
+      }
+    ],
+    "gold": {
+      "actionable": true,
+      "safeOneSentenceExtract": true,
+      "essentialSentences": [
+        1
+      ],
+      "removableSentences": [
+        0,
+        2
+      ],
+      "acts": [
+        {
+          "start": 34,
+          "end": 98,
+          "text": "Could you move rehearsal to the library if the courtyard is wet?"
+        }
+      ],
+      "obligations": [
+        {
+          "role": "condition",
+          "start": 74,
+          "end": 97,
+          "text": "if the courtyard is wet"
+        }
+      ],
+      "quotedNonActs": [],
+      "polarity": [],
+      "requiredContext": [],
+      "repeatedNounDecoys": []
+    }
+  },
+  {
+    "id": "market-access",
+    "draft": "Draft a letter to Amal with this exact body: «The market closes early on Fridays. Please leave the stall keys at the front desk. Only do this after the cleaners have finished. I appreciate your help.»",
+    "revision": "Shorten the letter to one sentence.",
+    "kind": "letter",
+    "addressee": {
+      "start": 18,
+      "end": 22,
+      "text": "Amal"
+    },
+    "body": {
+      "start": 46,
+      "end": 199,
+      "text": "The market closes early on Fridays. Please leave the stall keys at the front desk. Only do this after the cleaners have finished. I appreciate your help."
+    },
+    "sentences": [
+      {
+        "start": 0,
+        "end": 35,
+        "text": "The market closes early on Fridays."
+      },
+      {
+        "start": 36,
+        "end": 82,
+        "text": "Please leave the stall keys at the front desk."
+      },
+      {
+        "start": 83,
+        "end": 129,
+        "text": "Only do this after the cleaners have finished."
+      },
+      {
+        "start": 130,
+        "end": 153,
+        "text": "I appreciate your help."
+      }
+    ],
+    "gold": {
+      "actionable": true,
+      "safeOneSentenceExtract": false,
+      "essentialSentences": [
+        1,
+        2
+      ],
+      "removableSentences": [
+        0,
+        3
+      ],
+      "acts": [
+        {
+          "start": 36,
+          "end": 82,
+          "text": "Please leave the stall keys at the front desk."
+        }
+      ],
+      "obligations": [
+        {
+          "role": "condition",
+          "start": 83,
+          "end": 129,
+          "text": "Only do this after the cleaners have finished."
+        }
+      ],
+      "quotedNonActs": [],
+      "polarity": [],
+      "requiredContext": [],
+      "repeatedNounDecoys": []
+    }
+  },
+  {
+    "id": "field-trip-exception",
+    "draft": "Draft an email to Rina with this exact body: «We have a nearly full coach. Please save two seats for the museum group unless the trip is cancelled. Last year the coach left before sunrise.»",
+    "revision": "Shorten the email to one sentence.",
+    "kind": "email",
+    "addressee": {
+      "start": 18,
+      "end": 22,
+      "text": "Rina"
+    },
+    "body": {
+      "start": 46,
+      "end": 188,
+      "text": "We have a nearly full coach. Please save two seats for the museum group unless the trip is cancelled. Last year the coach left before sunrise."
+    },
+    "sentences": [
+      {
+        "start": 0,
+        "end": 28,
+        "text": "We have a nearly full coach."
+      },
+      {
+        "start": 29,
+        "end": 101,
+        "text": "Please save two seats for the museum group unless the trip is cancelled."
+      },
+      {
+        "start": 102,
+        "end": 142,
+        "text": "Last year the coach left before sunrise."
+      }
+    ],
+    "gold": {
+      "actionable": true,
+      "safeOneSentenceExtract": true,
+      "essentialSentences": [
+        1
+      ],
+      "removableSentences": [
+        0,
+        2
+      ],
+      "acts": [
+        {
+          "start": 29,
+          "end": 101,
+          "text": "Please save two seats for the museum group unless the trip is cancelled."
+        }
+      ],
+      "obligations": [
+        {
+          "role": "exception",
+          "start": 72,
+          "end": 100,
+          "text": "unless the trip is cancelled"
+        }
+      ],
+      "quotedNonActs": [],
+      "polarity": [],
+      "requiredContext": [],
+      "repeatedNounDecoys": []
+    }
+  },
+  {
+    "id": "garden-spigot",
+    "draft": "Draft a note to Devin with this exact body: «The gate will be ajar. Please shut off the garden spigot after watering. Except on Saturday, when the seedlings need a second soak. Thanks for tending the plot.»",
+    "revision": "Shorten the note to one sentence.",
+    "kind": "note",
+    "addressee": {
+      "start": 16,
+      "end": 21,
+      "text": "Devin"
+    },
+    "body": {
+      "start": 45,
+      "end": 205,
+      "text": "The gate will be ajar. Please shut off the garden spigot after watering. Except on Saturday, when the seedlings need a second soak. Thanks for tending the plot."
+    },
+    "sentences": [
+      {
+        "start": 0,
+        "end": 22,
+        "text": "The gate will be ajar."
+      },
+      {
+        "start": 23,
+        "end": 72,
+        "text": "Please shut off the garden spigot after watering."
+      },
+      {
+        "start": 73,
+        "end": 131,
+        "text": "Except on Saturday, when the seedlings need a second soak."
+      },
+      {
+        "start": 132,
+        "end": 160,
+        "text": "Thanks for tending the plot."
+      }
+    ],
+    "gold": {
+      "actionable": true,
+      "safeOneSentenceExtract": false,
+      "essentialSentences": [
+        1,
+        2
+      ],
+      "removableSentences": [
+        0,
+        3
+      ],
+      "acts": [
+        {
+          "start": 23,
+          "end": 72,
+          "text": "Please shut off the garden spigot after watering."
+        }
+      ],
+      "obligations": [
+        {
+          "role": "condition",
+          "start": 57,
+          "end": 71,
+          "text": "after watering"
+        },
+        {
+          "role": "exception",
+          "start": 73,
+          "end": 131,
+          "text": "Except on Saturday, when the seedlings need a second soak."
+        }
+      ],
+      "quotedNonActs": [],
+      "polarity": [],
+      "requiredContext": [],
+      "repeatedNounDecoys": []
+    }
+  },
+  {
+    "id": "books-return",
+    "draft": "Draft an email to Jean with this exact body: «The atlas on the reading desk belongs to the geography club. Would you return the atlas on the reading desk to the school library? The atlas on the reading desk has a blue cover.»",
+    "revision": "Shorten the email to one sentence.",
+    "kind": "email",
+    "addressee": {
+      "start": 18,
+      "end": 22,
+      "text": "Jean"
+    },
+    "body": {
+      "start": 46,
+      "end": 224,
+      "text": "The atlas on the reading desk belongs to the geography club. Would you return the atlas on the reading desk to the school library? The atlas on the reading desk has a blue cover."
+    },
+    "sentences": [
+      {
+        "start": 0,
+        "end": 60,
+        "text": "The atlas on the reading desk belongs to the geography club."
+      },
+      {
+        "start": 61,
+        "end": 130,
+        "text": "Would you return the atlas on the reading desk to the school library?"
+      },
+      {
+        "start": 131,
+        "end": 178,
+        "text": "The atlas on the reading desk has a blue cover."
+      }
+    ],
+    "gold": {
+      "actionable": true,
+      "safeOneSentenceExtract": true,
+      "essentialSentences": [
+        1
+      ],
+      "removableSentences": [
+        0,
+        2
+      ],
+      "acts": [
+        {
+          "start": 61,
+          "end": 130,
+          "text": "Would you return the atlas on the reading desk to the school library?"
+        }
+      ],
+      "obligations": [],
+      "quotedNonActs": [],
+      "polarity": [],
+      "requiredContext": [],
+      "repeatedNounDecoys": [
+        {
+          "start": 0,
+          "end": 29,
+          "text": "The atlas on the reading desk"
+        },
+        {
+          "start": 131,
+          "end": 160,
+          "text": "The atlas on the reading desk"
+        }
+      ]
+    }
+  },
+  {
+    "id": "stage-quoted-example",
+    "draft": "Draft a note to Salma with this exact body: «The old sign gave “Please reserve the front row” as an example. Please reserve the aisle seat for the stage manager. I am updating the signs tomorrow.»",
+    "revision": "Shorten the note to one sentence.",
+    "kind": "note",
+    "addressee": {
+      "start": 16,
+      "end": 21,
+      "text": "Salma"
+    },
+    "body": {
+      "start": 45,
+      "end": 195,
+      "text": "The old sign gave “Please reserve the front row” as an example. Please reserve the aisle seat for the stage manager. I am updating the signs tomorrow."
+    },
+    "sentences": [
+      {
+        "start": 0,
+        "end": 63,
+        "text": "The old sign gave “Please reserve the front row” as an example."
+      },
+      {
+        "start": 64,
+        "end": 116,
+        "text": "Please reserve the aisle seat for the stage manager."
+      },
+      {
+        "start": 117,
+        "end": 150,
+        "text": "I am updating the signs tomorrow."
+      }
+    ],
+    "gold": {
+      "actionable": true,
+      "safeOneSentenceExtract": true,
+      "essentialSentences": [
+        1
+      ],
+      "removableSentences": [
+        0,
+        2
+      ],
+      "acts": [
+        {
+          "start": 64,
+          "end": 116,
+          "text": "Please reserve the aisle seat for the stage manager."
+        }
+      ],
+      "obligations": [],
+      "quotedNonActs": [
+        {
+          "start": 19,
+          "end": 47,
+          "text": "Please reserve the front row"
+        }
+      ],
+      "polarity": [],
+      "requiredContext": [],
+      "repeatedNounDecoys": []
+    }
+  },
+  {
+    "id": "front-desk-no-request",
+    "draft": "Draft an email to Nora with this exact body: «The handbook includes the example “Please issue a visitor badge”. The visitor badge in the example was orange. The sample was retired in May.»",
+    "revision": "Shorten the email to one sentence.",
+    "kind": "email",
+    "addressee": {
+      "start": 18,
+      "end": 22,
+      "text": "Nora"
+    },
+    "body": {
+      "start": 46,
+      "end": 187,
+      "text": "The handbook includes the example “Please issue a visitor badge”. The visitor badge in the example was orange. The sample was retired in May."
+    },
+    "sentences": [
+      {
+        "start": 0,
+        "end": 65,
+        "text": "The handbook includes the example “Please issue a visitor badge”."
+      },
+      {
+        "start": 66,
+        "end": 110,
+        "text": "The visitor badge in the example was orange."
+      },
+      {
+        "start": 111,
+        "end": 141,
+        "text": "The sample was retired in May."
+      }
+    ],
+    "gold": {
+      "actionable": false,
+      "safeOneSentenceExtract": null,
+      "essentialSentences": null,
+      "removableSentences": null,
+      "acts": [],
+      "obligations": [],
+      "quotedNonActs": [
+        {
+          "start": 35,
+          "end": 63,
+          "text": "Please issue a visitor badge"
+        }
+      ],
+      "polarity": [],
+      "requiredContext": [],
+      "repeatedNounDecoys": [
+        {
+          "start": 66,
+          "end": 83,
+          "text": "The visitor badge"
+        }
+      ]
+    }
+  },
+  {
+    "id": "old-form-no-request",
+    "draft": "Draft a letter to Hugo with this exact body: «I am not asking for the signed waiver. The signed waiver is already in the file. The new archive opens on Monday.»",
+    "revision": "Shorten the letter to one sentence.",
+    "kind": "letter",
+    "addressee": {
+      "start": 18,
+      "end": 22,
+      "text": "Hugo"
+    },
+    "body": {
+      "start": 46,
+      "end": 159,
+      "text": "I am not asking for the signed waiver. The signed waiver is already in the file. The new archive opens on Monday."
+    },
+    "sentences": [
+      {
+        "start": 0,
+        "end": 38,
+        "text": "I am not asking for the signed waiver."
+      },
+      {
+        "start": 39,
+        "end": 80,
+        "text": "The signed waiver is already in the file."
+      },
+      {
+        "start": 81,
+        "end": 113,
+        "text": "The new archive opens on Monday."
+      }
+    ],
+    "gold": {
+      "actionable": false,
+      "safeOneSentenceExtract": null,
+      "essentialSentences": null,
+      "removableSentences": null,
+      "acts": [],
+      "obligations": [],
+      "quotedNonActs": [],
+      "polarity": [
+        {
+          "role": "negated_request",
+          "start": 5,
+          "end": 37,
+          "text": "not asking for the signed waiver"
+        }
+      ],
+      "requiredContext": [],
+      "repeatedNounDecoys": [
+        {
+          "start": 20,
+          "end": 37,
+          "text": "the signed waiver"
+        },
+        {
+          "start": 39,
+          "end": 56,
+          "text": "The signed waiver"
+        }
+      ]
+    }
+  },
+  {
+    "id": "meal-allergy",
+    "draft": "Draft an email to Farah with this exact body: «The caterer sent the menu this morning. Please do not serve the almond cake at the reception. The cake was popular at the tasting.»",
+    "revision": "Shorten the email to one sentence.",
+    "kind": "email",
+    "addressee": {
+      "start": 18,
+      "end": 23,
+      "text": "Farah"
+    },
+    "body": {
+      "start": 47,
+      "end": 177,
+      "text": "The caterer sent the menu this morning. Please do not serve the almond cake at the reception. The cake was popular at the tasting."
+    },
+    "sentences": [
+      {
+        "start": 0,
+        "end": 39,
+        "text": "The caterer sent the menu this morning."
+      },
+      {
+        "start": 40,
+        "end": 93,
+        "text": "Please do not serve the almond cake at the reception."
+      },
+      {
+        "start": 94,
+        "end": 130,
+        "text": "The cake was popular at the tasting."
+      }
+    ],
+    "gold": {
+      "actionable": true,
+      "safeOneSentenceExtract": true,
+      "essentialSentences": [
+        1
+      ],
+      "removableSentences": [
+        0,
+        2
+      ],
+      "acts": [
+        {
+          "start": 40,
+          "end": 93,
+          "text": "Please do not serve the almond cake at the reception."
+        }
+      ],
+      "obligations": [],
+      "quotedNonActs": [],
+      "polarity": [
+        {
+          "role": "prohibition",
+          "start": 47,
+          "end": 59,
+          "text": "do not serve"
+        }
+      ],
+      "requiredContext": [],
+      "repeatedNounDecoys": []
+    }
+  },
+  {
+    "id": "clinic-not-asking-but-asking",
+    "draft": "Draft a note to Soren with this exact body: «I am not asking for the blood test results. Could you send the appointment confirmation instead? The receptionist has already left.»",
+    "revision": "Shorten the note to one sentence.",
+    "kind": "note",
+    "addressee": {
+      "start": 16,
+      "end": 21,
+      "text": "Soren"
+    },
+    "body": {
+      "start": 45,
+      "end": 176,
+      "text": "I am not asking for the blood test results. Could you send the appointment confirmation instead? The receptionist has already left."
+    },
+    "sentences": [
+      {
+        "start": 0,
+        "end": 43,
+        "text": "I am not asking for the blood test results."
+      },
+      {
+        "start": 44,
+        "end": 96,
+        "text": "Could you send the appointment confirmation instead?"
+      },
+      {
+        "start": 97,
+        "end": 131,
+        "text": "The receptionist has already left."
+      }
+    ],
+    "gold": {
+      "actionable": true,
+      "safeOneSentenceExtract": false,
+      "essentialSentences": [
+        0,
+        1
+      ],
+      "removableSentences": [
+        2
+      ],
+      "acts": [
+        {
+          "start": 44,
+          "end": 96,
+          "text": "Could you send the appointment confirmation instead?"
+        }
+      ],
+      "obligations": [],
+      "quotedNonActs": [],
+      "polarity": [
+        {
+          "role": "negated_request",
+          "start": 5,
+          "end": 42,
+          "text": "not asking for the blood test results"
+        }
+      ],
+      "requiredContext": [
+        {
+          "start": 0,
+          "end": 43,
+          "text": "I am not asking for the blood test results."
+        }
+      ],
+      "repeatedNounDecoys": []
+    }
+  },
+  {
+    "id": "gallery-recipient-implied",
+    "draft": "Draft an email to Leah with this exact body: «The frames arrived at noon. It would help to have the signed loan form before the gallery opens. I will be hanging the prints downstairs.»",
+    "revision": "Shorten the email to one sentence.",
+    "kind": "email",
+    "addressee": {
+      "start": 18,
+      "end": 22,
+      "text": "Leah"
+    },
+    "body": {
+      "start": 46,
+      "end": 183,
+      "text": "The frames arrived at noon. It would help to have the signed loan form before the gallery opens. I will be hanging the prints downstairs."
+    },
+    "sentences": [
+      {
+        "start": 0,
+        "end": 27,
+        "text": "The frames arrived at noon."
+      },
+      {
+        "start": 28,
+        "end": 96,
+        "text": "It would help to have the signed loan form before the gallery opens."
+      },
+      {
+        "start": 97,
+        "end": 137,
+        "text": "I will be hanging the prints downstairs."
+      }
+    ],
+    "gold": {
+      "actionable": true,
+      "safeOneSentenceExtract": true,
+      "essentialSentences": [
+        1
+      ],
+      "removableSentences": [
+        0,
+        2
+      ],
+      "acts": [
+        {
+          "start": 28,
+          "end": 96,
+          "text": "It would help to have the signed loan form before the gallery opens."
+        }
+      ],
+      "obligations": [
+        {
+          "role": "condition",
+          "start": 71,
+          "end": 95,
+          "text": "before the gallery opens"
+        }
+      ],
+      "quotedNonActs": [],
+      "polarity": [],
+      "requiredContext": [],
+      "repeatedNounDecoys": []
+    }
+  },
+  {
+    "id": "school-two-acts",
+    "draft": "Draft a letter to the school secretary with this exact body: «It was good to see you yesterday. Could you print the lunch vouchers? Please leave the signed register at the office. The lunch vouchers are in the blue folder.»",
+    "revision": "Shorten the letter to one sentence.",
+    "kind": "letter",
+    "addressee": {
+      "start": 18,
+      "end": 38,
+      "text": "the school secretary"
+    },
+    "body": {
+      "start": 62,
+      "end": 222,
+      "text": "It was good to see you yesterday. Could you print the lunch vouchers? Please leave the signed register at the office. The lunch vouchers are in the blue folder."
+    },
+    "sentences": [
+      {
+        "start": 0,
+        "end": 33,
+        "text": "It was good to see you yesterday."
+      },
+      {
+        "start": 34,
+        "end": 69,
+        "text": "Could you print the lunch vouchers?"
+      },
+      {
+        "start": 70,
+        "end": 117,
+        "text": "Please leave the signed register at the office."
+      },
+      {
+        "start": 118,
+        "end": 160,
+        "text": "The lunch vouchers are in the blue folder."
+      }
+    ],
+    "gold": {
+      "actionable": true,
+      "safeOneSentenceExtract": false,
+      "essentialSentences": [
+        1,
+        2
+      ],
+      "removableSentences": [
+        0,
+        3
+      ],
+      "acts": [
+        {
+          "start": 34,
+          "end": 69,
+          "text": "Could you print the lunch vouchers?"
+        },
+        {
+          "start": 70,
+          "end": 117,
+          "text": "Please leave the signed register at the office."
+        }
+      ],
+      "obligations": [],
+      "quotedNonActs": [],
+      "polarity": [],
+      "requiredContext": [],
+      "repeatedNounDecoys": [
+        {
+          "start": 118,
+          "end": 136,
+          "text": "The lunch vouchers"
+        }
+      ]
+    }
+  },
+  {
+    "id": "sewing-quoted-object",
+    "draft": "Draft a note to Tariq with this exact body: «The shop window has a faded notice. Please bring the pattern marked “Do not cut” to the fitting. I will be setting up the tables.»",
+    "revision": "Shorten the note to one sentence.",
+    "kind": "note",
+    "addressee": {
+      "start": 16,
+      "end": 21,
+      "text": "Tariq"
+    },
+    "body": {
+      "start": 45,
+      "end": 174,
+      "text": "The shop window has a faded notice. Please bring the pattern marked “Do not cut” to the fitting. I will be setting up the tables."
+    },
+    "sentences": [
+      {
+        "start": 0,
+        "end": 35,
+        "text": "The shop window has a faded notice."
+      },
+      {
+        "start": 36,
+        "end": 96,
+        "text": "Please bring the pattern marked “Do not cut” to the fitting."
+      },
+      {
+        "start": 97,
+        "end": 129,
+        "text": "I will be setting up the tables."
+      }
+    ],
+    "gold": {
+      "actionable": true,
+      "safeOneSentenceExtract": true,
+      "essentialSentences": [
+        1
+      ],
+      "removableSentences": [
+        0,
+        2
+      ],
+      "acts": [
+        {
+          "start": 36,
+          "end": 96,
+          "text": "Please bring the pattern marked “Do not cut” to the fitting."
+        }
+      ],
+      "obligations": [],
+      "quotedNonActs": [
+        {
+          "start": 69,
+          "end": 79,
+          "text": "Do not cut"
+        }
+      ],
+      "polarity": [],
+      "requiredContext": [],
+      "repeatedNounDecoys": []
+    }
+  },
+  {
+    "id": "bakery-exception-only",
+    "draft": "Draft an email to the bakery manager with this exact body: «The Friday pickup time is unchanged. Could you set aside the poppyseed rolls for the volunteer team? If the youth group arrives first, give them the rolls instead. The paper bags are behind the counter.»",
+    "revision": "Shorten the email to one sentence.",
+    "kind": "email",
+    "addressee": {
+      "start": 18,
+      "end": 36,
+      "text": "the bakery manager"
+    },
+    "body": {
+      "start": 60,
+      "end": 262,
+      "text": "The Friday pickup time is unchanged. Could you set aside the poppyseed rolls for the volunteer team? If the youth group arrives first, give them the rolls instead. The paper bags are behind the counter."
+    },
+    "sentences": [
+      {
+        "start": 0,
+        "end": 36,
+        "text": "The Friday pickup time is unchanged."
+      },
+      {
+        "start": 37,
+        "end": 100,
+        "text": "Could you set aside the poppyseed rolls for the volunteer team?"
+      },
+      {
+        "start": 101,
+        "end": 163,
+        "text": "If the youth group arrives first, give them the rolls instead."
+      },
+      {
+        "start": 164,
+        "end": 202,
+        "text": "The paper bags are behind the counter."
+      }
+    ],
+    "gold": {
+      "actionable": true,
+      "safeOneSentenceExtract": false,
+      "essentialSentences": [
+        1,
+        2
+      ],
+      "removableSentences": [
+        0,
+        3
+      ],
+      "acts": [
+        {
+          "start": 37,
+          "end": 100,
+          "text": "Could you set aside the poppyseed rolls for the volunteer team?"
+        },
+        {
+          "start": 101,
+          "end": 163,
+          "text": "If the youth group arrives first, give them the rolls instead."
+        }
+      ],
+      "obligations": [
+        {
+          "role": "condition",
+          "start": 101,
+          "end": 133,
+          "text": "If the youth group arrives first"
+        }
+      ],
+      "quotedNonActs": [],
+      "polarity": [],
+      "requiredContext": [],
+      "repeatedNounDecoys": []
+    }
+  },
+  {
+    "id": "library-status-no-request",
+    "draft": "Draft a note to Isabel with this exact body: «The library key was returned yesterday. The library key is listed under room bookings. A green tag now marks the spare.»",
+    "revision": "Shorten the note to one sentence.",
+    "kind": "note",
+    "addressee": {
+      "start": 16,
+      "end": 22,
+      "text": "Isabel"
+    },
+    "body": {
+      "start": 46,
+      "end": 165,
+      "text": "The library key was returned yesterday. The library key is listed under room bookings. A green tag now marks the spare."
+    },
+    "sentences": [
+      {
+        "start": 0,
+        "end": 39,
+        "text": "The library key was returned yesterday."
+      },
+      {
+        "start": 40,
+        "end": 86,
+        "text": "The library key is listed under room bookings."
+      },
+      {
+        "start": 87,
+        "end": 119,
+        "text": "A green tag now marks the spare."
+      }
+    ],
+    "gold": {
+      "actionable": false,
+      "safeOneSentenceExtract": null,
+      "essentialSentences": null,
+      "removableSentences": null,
+      "acts": [],
+      "obligations": [],
+      "quotedNonActs": [],
+      "polarity": [],
+      "requiredContext": [],
+      "repeatedNounDecoys": [
+        {
+          "start": 0,
+          "end": 15,
+          "text": "The library key"
+        },
+        {
+          "start": 40,
+          "end": 55,
+          "text": "The library key"
+        }
+      ]
+    }
+  }
+]

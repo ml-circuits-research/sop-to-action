@@ -1,0 +1,10 @@
+@pilot.source core.type of=pilot.source closed=true
+@pilot.source.text core.slot of=pilot.source key=text kind=string required=true
+@pilot.source.start core.slot of=pilot.source key=start kind=integer min=0 required=true
+@pilot.source.end core.slot of=pilot.source key=end kind=integer min=1 required=true
+@pilot.opaque core.type of=pilot.opaque closed=true
+@pilot.opaque.source core.slot of=pilot.opaque key=source kind=ref type=pilot.source required=true
+@pilot.required core.type of=pilot.required closed=true
+@pilot.required.source core.slot of=pilot.required key=source kind=ref type=pilot.source required=true
+@pilot.required.clause core.slot of=pilot.required key=clause kind=ref type=syntax.clause required=true
+@pilot.required.reason core.slot of=pilot.required key=reason enum=imperative enum=listener_request enum=modal_obligation required=true

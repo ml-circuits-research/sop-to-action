@@ -1,0 +1,29 @@
+# These offline rules annotate source sentences. No invocation or plan type is emitted.
+@passage.quoted graph.rule
+  when="pilot.source id=?source matches.text=\"[\\\"“”«»„\\\\x60]|(?<![\\\\p{L}\\\\p{N}])['‘’]|['‘’](?![\\\\p{L}\\\\p{N}])\""
+  emit="pilot.opaque ref.source=?source"
+
+@passage.imperative graph.rule stage=1
+  when="pilot.source id=?source"
+  when="syntax.clause id=?clause form=imperative count.subject=0 count.ellipsis=0 verb=?verb"
+  unless="syntax.relation to=?clause"
+  unless="syntax.coordination conjunct=?clause"
+  unless="pilot.opaque source=?source"
+  emit="pilot.required ref.source=?source ref.clause=?clause reason=imperative"
+
+@passage.listener_modal graph.rule stage=1
+  when="pilot.source id=?source"
+  when="syntax.clause id=?clause form=interrogative count.subject=1 subject=?subject count.auxiliary=1 inside.fold.auxiliary=\"can could will would\" verb=?verb"
+  when="syntax.nominal id=?subject fold.head=you count.dependent=0"
+  unless="syntax.relation to=?clause"
+  unless="syntax.coordination conjunct=?clause"
+  unless="pilot.opaque source=?source"
+  emit="pilot.required ref.source=?source ref.clause=?clause reason=listener_request"
+
+@passage.obligation graph.rule stage=1
+  when="pilot.source id=?source"
+  when="syntax.clause id=?clause form=declarative count.subject=1 inside.fold.auxiliary=\"must should\" verb=?verb"
+  unless="syntax.relation to=?clause"
+  unless="syntax.coordination conjunct=?clause"
+  unless="pilot.opaque source=?source"
+  emit="pilot.required ref.source=?source ref.clause=?clause reason=modal_obligation"
