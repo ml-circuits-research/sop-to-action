@@ -359,7 +359,11 @@ test('the same input produces byte-identical output twice', async () => {
 test('e2e: a real "Proofread this:" turn answers with the artifact only', { skip: process.env.SOP_E2E !== '1' }, async () => {
   const { createSynthesizer } = await import('../src/index.mjs');
   const synth = await createSynthesizer({ seed: 101 });
-  const session = synth.createSession({ sessionSeed: 101 });
-  const res = await session.turn('Proofread this: i has two cats and they dont like the rain');
-  assert.equal(res.reply, "I has two cats and they don't like the rain.");
+  try {
+    const session = synth.createSession({ sessionSeed: 101 });
+    const res = await session.turn('Proofread this: i has two cats and they dont like the rain');
+    assert.equal(res.reply, "I has two cats and they don't like the rain.");
+  } finally {
+    await synth.close();
+  }
 });
