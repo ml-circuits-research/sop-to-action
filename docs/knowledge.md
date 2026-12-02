@@ -1,41 +1,103 @@
-# Source-oriented fact pack
+# Local knowledge packs
 
-For the default portable installation, use the [graph build](portable-knowledge.md). This guide builds the optional larger source-oriented pack.
+Olivaw uses the portable SQLite pack by default when installed. The portable pack contains Simple English Wikipedia article leads and a graph of linked entities, lexical senses, commonsense assertions, and ontology axioms. The optional source-oriented pack adds US GeoNames and flat WordNet records for exact-label lookup. Both databases open read-only.
 
-A [record](../knowledge/schema/data/record.sop) carries a display label, a relation, a value, a source key and a source record identifier. The [release catalog](../knowledge/sources/releases.json) pins the original bytes and records redistribution terms. The [installed release manifest](../knowledge/data/manifest.json) gives the wire counts and SHA-256 of each uncompressed SOP stream.
+## Install and verify the portable pack
 
-| Source | Transformation | Evidence |
-| --- | --- | --- |
-| Simple English Wikipedia | First nonempty paragraph for each included article | Article URL, with contributor history and license |
-| US GeoNames | One record for each available coordinate pair, country code, feature code or timezone | GeoNames feature URL |
-| Princeton WordNet 3.1 | English sense definitions, synonyms, and named lexical or semantic relations between terms | Synset part of speech and offset in the release, with the [redistribution notice](../knowledge/sources/wordnet31.LICENSE) |
-
-Run `npm run knowledge:stats` to read installed source counts and enumerate schema types, stage rules, native bindings, defaults and templates. Add `-- --distinct` to scan the index for the number of normalized labels and relation names.
-
-## Install a pack
-
-Use Python 3.11 or newer and Node 22.13 or newer. The only Python package dependency is the Wikipedia Parquet reader. Run from the project root.
+Use Node.js 22.13 or later and Python 3.11 or later. Keep a sibling `soplang-nlu` checkout for chat and the schema statistics command. From the project root of a fresh checkout, run:
 
 ```sh
 python3 -m venv .cache/knowledge-venv
 . .cache/knowledge-venv/bin/activate
 python -m pip install -r tools/knowledge/requirements.txt
-npm run knowledge:import
+npm run knowledge:browser
+npm run knowledge:stats
+npm run knowledge:lookup -- Saturn description
+npm run knowledge:graph -- jazz --limit 6
+npm run chat -- --once "What is Saturn?"
 ```
 
-The importer reads the bundled [GeoNames snapshot](../knowledge/sources/snapshots/geonames-us-20261202.zip) and downloads the two revision-pinned inputs into `.cache/knowledge-inputs/<sha256>`, verifies it, emits compressed SOP files in `knowledge/data`, and streams their declarations through schema validation into a temporary SQLite file. It checks the index before atomically replacing the current database. Generated shards and SQLite are local build products. The GeoNames download address rotates, so the repository carries the original upstream archive unchanged under CC BY 4.0. The source catalog attributes GeoNames and records the terms. A changed input requires a reviewed release entry.
+The first build needs network access for the pinned dependencies and source releases. It writes `knowledge/data/browser.sqlite`; keep space for the source cache, the intermediate streams, and the temporary database as well as the installed file. The Saturn lookup should produce a `kb.record` with the Simple English Wikipedia article URL, and chat should render its description. The graph command emits sourced `kb.edge` wires. Statistics report the selected database, per-source counts and SOP digests, graph totals, schema types, stage rules, native bindings, defaults, and templates. Add `-- --distinct` to count the distinct normalized record labels and relation names.
 
-To rebuild offline from existing shards, or inspect a record directly, run
+The measured release occupies 852,459,520 bytes (813 MiB) and contains 241,787 article leads, 3,167,813 typed edges across 763 predicates, and 1,731,459 indexed label–term pairs. Compare the installed counts and digests with the [portable release manifest](../knowledge/data/browser-manifest.json).
+
+## Choose a database or use memory
+
+Chat and `knowledge:lookup` prefer `knowledge/data/browser.sqlite` and fall back to `knowledge/data/knowledge.sqlite` when the portable file is absent. Use `--db` to choose a file explicitly. The graph CLI defaults to the portable database and expects a graph-capable file.
 
 ```sh
-node tools/knowledge/build.mjs knowledge/data/knowledge.sqlite knowledge/data/*.sop.gz
-npm run knowledge:lookup -- Saturn description
-npm run knowledge:lookup -- "Mount Rainier" coordinates
-npm run knowledge:lookup -- rabbit hypernym
+npm run chat -- --db knowledge/data/browser.sqlite --once "What is Saturn?"
+npm run knowledge:graph -- --db knowledge/data/browser.sqlite --iri http://www.wikidata.org/entity/Q42 --predicate http://www.wikidata.org/prop/direct/P19
+npm run chat -- --storage memory --once "What is Saturn?"
 ```
 
-SQLite opens read-only and answers indexed exact-label queries. A query only parses the selected records. The in-memory implementation accepts an explicit set of records for fast tests. Multiple senses and geographical names can yield different values. The source identifier distinguishes their origins. A WordNet relation with a synset target names a representative lemma from the target synset. This projection supports lexical lookup and requires richer target identity for sense-aware graph traversal.
+The memory CLI starts with an empty store. For fixtures, pass parsed `kb.record` wires as `records` to `createSynthesizer({ storage: 'memory', records })`. The lower-level `openKnowledgeStore` also accepts explicit graph edges and aliases in memory mode. [Public API](../src/index.mjs)
 
-## Adding another source
+### Optional source-oriented fact pack
 
-Register a reviewed revision and its license in the source catalog. Implement a deterministic adapter that emits a stable source key, English label, named relation, value and source record ID. Exercise ambiguous and missing inputs on a small fixture. Convert and validate the full source, then publish per-source counts and the uncompressed SOP digest. Imports run locally through Python, Node and SQLite. A request can query the new relation directly. Exposing it through chat additionally requires a declarative mapping from an admitted question to that relation.
+Activate the same virtual environment and run:
+
+```sh
+npm run knowledge:import
+npm run knowledge:stats -- --db knowledge/data/knowledge.sqlite
+npm run knowledge:lookup -- "Mount Rainier" coordinates --db knowledge/data/knowledge.sqlite
+npm run knowledge:lookup -- rabbit hypernym --db knowledge/data/knowledge.sqlite
+npm run chat -- --db knowledge/data/knowledge.sqlite --once "What is Saturn?"
+```
+
+The [fact-pack release manifest](../knowledge/data/manifest.json) records 10,270,086 records and the SHA-256 of each uncompressed SOP stream. A [record wire](../knowledge/schema/data/record.sop) carries a display label, relation, value, source key, and source record identifier.
+
+| Source | Records | Projection and evidence |
+| --- | ---: | --- |
+| Simple English Wikipedia | 241,787 | First nonempty paragraph per included article. The source ID is the article URL, which links to contributor history and license. |
+| US GeoNames | 8,874,312 | One record per available coordinate pair, country code, feature code, or timezone. The source ID is the GeoNames feature URL. |
+| Princeton WordNet 3.1 | 1,153,987 | English sense definitions, synonyms, and named lexical or semantic relations. The source ID identifies the synset part of speech and release offset. A relation to another synset projects a representative lemma as the value. Use the portable WordNet graph for distinct sense and synset identities. |
+
+The upstream GeoNames URL rotates. The repository carries the original [GeoNames snapshot](../knowledge/sources/snapshots/geonames-us-20261202.zip) unchanged under CC BY 4.0. The [source catalog](../knowledge/sources/releases.json) pins the input bytes and gives attribution and redistribution terms.
+
+## Rebuild and verify offline
+
+Queries run locally against the installed database. For a rebuild, the importers reuse verified raw files in `.cache/knowledge-inputs/<sha256>` and bundled snapshots. Repeat the original import command offline when all required inputs and Python dependencies are already available. If an upstream URL serves different bytes, restore the pinned input or review and pin a new release.
+
+To rebuild SQLite directly from previously generated SOP streams:
+
+```sh
+node tools/knowledge/build-browser.mjs
+node tools/knowledge/build.mjs knowledge/data/knowledge.sqlite knowledge/data/simplewiki.sop.gz knowledge/data/geonames_us.sop.gz knowledge/data/wordnet31.sop.gz
+```
+
+The first command uses the article stream in `knowledge/data/simplewiki.sop.gz` and the graph and label streams in `knowledge/data/browser-inputs/`. The second requires all three fact-pack streams. Generated streams and databases are local build products. The index builders validate the SOP declarations and check SQLite integrity before atomically replacing the installed file. The portable build interns identifiers, indexes outgoing and incoming edges, and enforces a 1 GiB limit on the uncompressed database including indexes. Re-run the lookup and statistics commands after rebuilding to verify the result.
+
+## Portable sources and attribution
+
+| Source | Portable projection |
+| --- | --- |
+| Simple English Wikipedia | One opening paragraph per eligible article, with a median of 33 whitespace-separated words in this release. Titles can include lists and disambiguation pages. |
+| Wikidata5M | Direct entity-to-entity statements. Selection ranks anchors by incoming edges across the full release, caps outgoing neighbors per property, and retains a connected component under an edge budget. Each retained edge cites its source CSV row. The projection omits qualifiers, statement ranks, and literal values. |
+| Wikidata English terms | Exact-ID join of preferred English names and a bounded selection of aliases from pinned CC0 Parquet files. Label wires carry the term IRI, text, and release key. Labels and statements have different snapshot dates. |
+| ConceptNet | English-to-English assertions. Stable sampling spends less space on high-volume relations and keeps rare relations. Evidence identifies the original row, assertion, dataset, and license. Each assertion represents a claim from its source. |
+| WordNet 3.1 | Lemma-to-sense, sense-to-synset, lexical-domain, and lexical or semantic pointer edges. Release-scoped URNs preserve distinct senses. |
+| Schema.org, RDF, RDFS, OWL, SKOS | Published URI-to-URI assertions, including subclass and property relationships. The catalog records the literal and blank-node triples outside this projection. |
+| Human Disease Ontology | Disease classes, names, synonyms, cross-references, and supported OWL structures. The adapter preserves the semantics of restrictions. Wikidata P699 cross-references come from an attributed snapshot. |
+
+Before selection, Wikidata5M supplied 20,624,575 candidate edges and ConceptNet supplied 3,423,004 English assertions. The index retained 1,497,027 and 672,365 respectively. Source attribution and licenses travel with the graph index. Preserve the source notices and applicable attribution and share-alike terms when redistributing a generated pack. [Graph sources](../knowledge/sources/graphs.json) · [English label sources](../knowledge/sources/label-releases.json) · [Description sources](../knowledge/sources/releases.json) · [ConceptNet credits](https://github.com/commonsense/conceptnet5/blob/master/DATA-CREDITS.md) · [Wikidata5M distribution](https://networks.skewed.de/net/wikidata5m) · [WordNet redistribution notice](../knowledge/sources/wordnet31.LICENSE)
+
+## Lookup limits and measured coverage
+
+Record lookup matches labels after case, Unicode, and whitespace normalization and parses only the selected records. Multiple senses and shared place names can yield multiple values, each with its own source identifier. The graph CLI bounds alias candidates and neighbor counts, caps output at each hop, and allows up to four hops. It uses a composite index for predicate filters. Chat handles admitted description and coordinate lookups against available records. Graph traversal is exposed by the store and CLI. Conversation-driven traversal needs entity and property resolution, relevant path ranking, source retention, and ambiguity handling. [CLI guide](../demo-chat/README.md) · [Action design](action-tool-design.md)
+
+Run the fixed retrieval audit against the portable pack:
+
+```sh
+node eval/knowledge/audit-domains.mjs
+```
+
+In the measured release, 12 of 12 domains met the minimum diversity criterion and 9 of 12 passed the stricter check. The graph contained the intended Wikidata ID for all 36 probes. Exact English label resolution returned the intended ID in 34. These probes measure retrieval for the selected concepts independently of dialogue phrasing. [Domain probes](../eval/knowledge/domain-probes.json) · [Domain audit results](../eval/knowledge/domain-audit.md)
+
+On one Linux desktop, headless Chrome 157 with SQLite WASM 3.54.1 streamed the pack from localhost into OPFS in 2.12 s. The warm query for `jazz` followed two indexed edges and returned at most eight witnesses, with a p95 of 0.60 ms. A fresh browser process reopened the file without another download. The test profile lacked persistent-storage permission. The query timing covers indexed browser lookup after import. [SQLite OPFS](https://sqlite.org/wasm/doc/trunk/persistence.md) · [Browser storage quotas](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria)
+
+On the same machine, the BrainVSS chat process opened in 1.50 s. Four warm, grounded factual questions took 145–197 ms end to end, and one longer unsupported question took 1.38 s. The five observations are a smoke test. General conversation latency and correctness need separate evaluation.
+
+## Add a source
+
+Register a reviewed release and its license in the source catalog. Implement a deterministic adapter that emits stable source keys and source record IDs. Check ambiguous and missing inputs with a small fixture, then convert and validate the full release and publish source counts and uncompressed SOP digests. A direct lookup can query a new record relation by name. Chat also needs a declarative mapping from an admitted question to that relation.

@@ -6,7 +6,7 @@ The implemented path handles structured description and coordinate lookups when 
 
 ## Run locally
 
-Use Node.js 22.13 or later and place the `soplang-nlu` checkout next to this repository. Follow the [knowledge installation guide](docs/knowledge.md) to install the importer dependencies. Build the [portable graph index](docs/portable-knowledge.md) for linked facts and ontology traversal.
+Use Node.js 22.13 or later and place the `soplang-nlu` checkout next to this repository. Follow the [knowledge installation guide](docs/knowledge.md) to install the importer dependencies. Build the [portable graph index](docs/knowledge.md#install-and-verify-the-portable-pack) for linked facts and ontology traversal.
 
 ```sh
 npm run knowledge:browser
