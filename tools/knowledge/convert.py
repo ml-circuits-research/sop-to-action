@@ -10,20 +10,12 @@ import re
 import tempfile
 import zipfile
 
+from simplewiki import wikipedia
 from wikipedia_en import wikipedia_en
 from wordnet import kind_definitions, wordnet
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCES = json.loads((ROOT / "knowledge/sources/releases.json").read_text())
-
-
-def wikipedia(path):
-    import pyarrow.parquet as pq
-    for batch in pq.ParquetFile(path).iter_batches(batch_size=1024):
-        for row in batch.to_pylist():
-            lead = next((part.strip() for part in row["text"].splitlines() if part.strip()), "")
-            if lead:
-                yield row["id"], row["title"], "description", lead, row["url"]
 
 
 def places(path, member):

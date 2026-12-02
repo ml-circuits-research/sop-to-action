@@ -1,6 +1,6 @@
 @article.lead cnl.template scope=article_summary status=article_summary_lead pattern="From the opening paragraph of the {edition} article “{label}”\n\n{text}\n\nSource: {url}"
-@article.opening cnl.template scope=article_summary status=article_summary_opening pattern="The local pack has only the opening paragraph of the {edition} article “{label}.”\n\n{text}\n\nSource: {url}"
-@article.alternative cnl.template scope=article_summary status=article_summary_alternative pattern="The local pack has only the opening paragraph of the {edition} article “{label}.”\n\n{text}\n\nSource: {url}"
+@article.opening cnl.template scope=article_summary status=article_summary_opening pattern="The local pack has only an opening extract from the {edition} article “{label}.”\n\n{text}\n\nSource: {url}"
+@article.alternative cnl.template scope=article_summary status=article_summary_alternative pattern="The local pack has only an opening extract from the {edition} article “{label}.”\n\n{text}\n\nSource: {url}"
 @article.missing cnl.template scope=article_summary status=article_summary_missing pattern="I couldn't find the {requested} article “{label}” in the local knowledge pack."
 @article.unavailable cnl.template scope=article_summary status=article_summary_unavailable pattern="The local knowledge pack is unavailable, so I couldn't retrieve the {requested} article “{label}.”"
 @article.ambiguous cnl.template scope=article_summary status=article_summary_ambiguous pattern="The local knowledge pack has several source records for the {requested} article “{label}.”"

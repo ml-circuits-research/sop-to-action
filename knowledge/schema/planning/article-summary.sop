@@ -14,7 +14,7 @@
 @plan.article_source.relation core.slot of=plan.article_source key=relation kind=atom required=true
 @plan.article_source.url_prefix core.slot of=plan.article_source key=url_prefix kind=string required=true
 @plan.article_source.name core.slot of=plan.article_source key=name kind=string required=true
-@plan.article_source.coverage core.slot of=plan.article_source key=coverage enum=article enum=opening_paragraph required=true
+@plan.article_source.coverage core.slot of=plan.article_source key=coverage enum=article enum=opening_extract required=true
 
 @plan.article_edition core.type of=plan.article_edition closed=true
 @plan.article_edition.edition core.slot of=plan.article_edition key=edition kind=atom required=true

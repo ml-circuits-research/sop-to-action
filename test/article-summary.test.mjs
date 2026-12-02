@@ -34,13 +34,13 @@ test('a named Wikipedia summary selects its preferred edition and carries exact 
   assert.deepEqual(qa.circuit.byType('kb.record').map(({ id }) => id), ['simple']);
 });
 
-test('an opening paragraph is explicitly limited to its own edition and never replaces an explicit English edition', async (t) => {
+test('an opening extract is explicitly limited to its own edition and never replaces an explicit English edition', async (t) => {
   const app = await createSynthesizer({ storage: 'memory', records: parseSop([simple, other].join('\n')) });
   t.after(() => app.close());
   const session = app.createSession();
   const alternative = await session.turn(request('Wikipedia'));
   assert.equal(alternative.meta.status, 'article_summary_alternative');
-  assert.match(alternative.reply, /only the opening paragraph of the Simple English Wikipedia article/u);
+  assert.match(alternative.reply, /only an opening extract from the Simple English Wikipedia article/u);
   assert.match(alternative.reply, /https:\/\/simple\.wikipedia\.org\/wiki\/Cedar_Island/u);
   const opening = await session.turn(request('Simple English Wikipedia'));
   assert.equal(opening.meta.status, 'article_summary_opening');

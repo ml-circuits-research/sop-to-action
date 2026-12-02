@@ -1,7 +1,7 @@
 {
-  "bytes": 939008000,
+  "bytes": 938663936,
   "maxBytes": 1073741824,
-  "sqliteSha256": "0760fbdbc39253695882629f2335bbea3c224691d8f2afb908f284b08258d811",
+  "sqliteSha256": "1057a0ca6977596c7ec8beb1b4371013d23b79540a7708f0d105a27cad096d84",
   "records": {
     "simplewiki": 241787,
     "enwiki": 3708,
@@ -31,7 +31,7 @@
   },
   "preferredDisplayLabels": 361513,
   "recordSourceDigest": {
-    "simplewiki": "27f3bb65b1b79f1008f95fad01529399f848bbc8cbaff5e0ee506f8c0b89c1e7",
+    "simplewiki": "043d4f3a806e681f1a75d8158c5eef3b71b4edde1e688de2381ca2ea1da64d0c",
     "wordnet31": "897e784cd0ad7733c8310695fd7e0bd167171ad1b3d5ae2dd86fda47fd02f142",
     "enwiki": "8bdaae8a531ea8e01700b5b20299c8da2f71b6bfa31e68a09177924f634f50a3"
   },
@@ -56,5 +56,15 @@
     "textByteBudget": 12582912,
     "articleTextBytes": 12581523,
     "sopGzipSha256": "95b6fd4ad5f7b22c5ee8b476d87870e0229aa9ecad5d8b7b23f78d72ac362535"
+  },
+  "simpleWikipediaLeadProjection": {
+    "policy": "first-source-line-complete-prefix-v1",
+    "rows": 241787,
+    "unchangedTerminalPunctuation": 232339,
+    "trimmedTrailingMaterial": 2717,
+    "unchangedWithoutSafeBoundary": 6731,
+    "multilineOpeningBlocks": 6214,
+    "previousSopSha256": "27f3bb65b1b79f1008f95fad01529399f848bbc8cbaff5e0ee506f8c0b89c1e7",
+    "sopGzipSha256": "fda4dbbadd1cc4ec10fd04e31447166c6aa1799fd637b7c45e965ae5cc3275d3"
   }
 }

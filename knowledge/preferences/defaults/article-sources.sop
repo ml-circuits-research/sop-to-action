@@ -1,5 +1,5 @@
 @article.source.enwiki plan.article_source source=enwiki relation=article_text url_prefix="https://en.wikipedia.org/wiki/" name="English Wikipedia" coverage=article
-@article.source.simplewiki plan.article_source source=simplewiki relation=description url_prefix="https://simple.wikipedia.org/wiki/" name="Simple English Wikipedia" coverage=opening_paragraph
+@article.source.simplewiki plan.article_source source=simplewiki relation=description url_prefix="https://simple.wikipedia.org/wiki/" name="Simple English Wikipedia" coverage=opening_extract
 @article.edition.wikipedia plan.article_edition edition=wikipedia name="Wikipedia" preferred=$article.source.enwiki alternative=$article.source.simplewiki
 @article.edition.enwiki plan.article_edition edition=enwiki name="English Wikipedia" preferred=$article.source.enwiki
 @article.edition.simplewiki plan.article_edition edition=simplewiki name="Simple English Wikipedia" preferred=$article.source.simplewiki

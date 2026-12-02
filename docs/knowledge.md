@@ -22,7 +22,7 @@ The first build needs network access for the pinned dependencies and source rele
 
 The statistics command reads the installed stage program. Per-stage `rules` and `bindings` count declarations in distinct rule and binding files. `defaultWires` counts facts from the stage’s preference and context files. `budgetWires` counts the separate execution budgets from the preference file. The global `templates` count covers whole-reply templates and `fragmentTemplates` counts the reusable event fragments. Both count each default file once across stages. `localTypes` counts unique declared type names across the standard local schema files. Database totals count flat records and graph edges as `assertions`, plus indexed label pairs as `totalWires`.
 
-The measured release occupies 939,008,000 bytes (896 MiB) within the 1 GiB cap. It contains 241,787 article leads, 3,708 English Wikipedia full-text records, 103,409 WordNet noun-sense definitions across 78,615 indexed spellings, 3,167,813 typed edges across 763 predicates, and 1,731,459 indexed label–term pairs. Compare the installed counts and digests with the [portable release manifest](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/data/browser-manifest.json).
+The measured release occupies 938,663,936 bytes (895 MiB) within the 1 GiB cap. It contains 241,787 article leads, 3,708 English Wikipedia full-text records, 103,409 WordNet noun-sense definitions across 78,615 indexed spellings, 3,167,813 typed edges across 763 predicates, and 1,731,459 indexed label–term pairs. Compare the installed counts and digests with the [portable release manifest](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/data/browser-manifest.json).
 
 The label importer retains the source’s preferred-name flag on the validated `kb.label` wire. The portable index has 361,513 preferred English display names keyed by term. This is an index of existing labels, so its entries do not add new assertions to the wire count. A graph comparison joins and compares term identifiers. The renderer uses an indexed preferred name, an unambiguous alias, or the term identifier if the pack supplies neither. Older packs remain readable.
 
@@ -50,11 +50,11 @@ npm run knowledge:lookup -- rabbit hypernym --db knowledge/data/knowledge.sqlite
 npm run chat -- --db knowledge/data/knowledge.sqlite --once "What is Saturn?"
 ```
 
-The [fact-pack release manifest](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/data/manifest.json) records 10,270,086 records and the SHA-256 of each uncompressed SOP stream. A [record wire](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/schema/data/record.sop) carries a display label, relation, value, source key, and source record identifier.
+The [historical fact-pack manifest](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/data/manifest.json) records 10,270,086 records and the SHA-256 of each uncompressed SOP stream from the original full build. Its Simple English Wikipedia digest describes the legacy first-line projection. An existing `knowledge.sqlite` from that build retains the original texts. A fresh source-oriented build uses the current opening-extract adapter and preserves source record counts. A [record wire](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/schema/data/record.sop) carries a display label, relation, value, source key, and source record identifier.
 
 | Source | Records | Projection and evidence |
 | --- | ---: | --- |
-| Simple English Wikipedia | 241,787 | First nonempty paragraph per included article. The source ID is the article URL, which links to contributor history and license. |
+| Simple English Wikipedia | 241,787 | Opening extract from the first nonempty physical line. The source ID is the article URL, which links to contributor history and license. |
 | US GeoNames | 8,874,312 | One record per available coordinate pair, country code, feature code, or timezone. The source ID is the GeoNames feature URL. |
 | Princeton WordNet 3.1 | 1,153,987 | English sense definitions, synonyms, and named lexical or semantic relations. The source ID identifies the synset part of speech and release offset. A relation to another synset projects a representative lemma as the value. Use the portable WordNet graph for distinct sense and synset identities. |
 
@@ -88,7 +88,7 @@ The source-oriented build requires all three of its fact-pack streams. Generated
 
 | Source | Portable projection |
 | --- | --- |
-| Simple English Wikipedia | One opening paragraph per eligible article, with a median of 33 whitespace-separated words in this release. Titles can include lists and disambiguation pages. |
+| Simple English Wikipedia | One opening extract per eligible article. The extract uses the first nonempty physical line and may be shortened at a defensible sentence boundary. The original source includes lists and disambiguation pages. |
 | English Wikipedia | 3,708 complete text fields as supplied by the cleaned-text dataset, using the `article_text` relation. Each record preserves the page ID, title, and exact article URL from the pinned shard. |
 | Wikidata5M | Direct entity-to-entity statements. Selection ranks anchors by incoming edges across the full release, caps outgoing neighbors per property, and retains a connected component under an edge budget. Each retained edge cites its source CSV row. The projection omits qualifiers, statement ranks, and literal values. |
 | Wikidata English terms | Exact-ID join of preferred English names and a bounded selection of aliases from pinned CC0 Parquet files. Label wires carry the term IRI, text, and release key. Labels and statements have different snapshot dates. |
@@ -103,7 +103,16 @@ The `kind_definition` projection retains WordNet noun synsets that have an ordin
 
 The English Wikipedia sample uses the first of 41 shards from the pinned 2023-11-01 dataset. The converter validates numeric page IDs and canonical URLs, then accepts complete text fields of 200 to 16,000 UTF-16 units with no disallowed control characters. It orders eligible pages by SHA-256 of the fixed sample seed, a NUL separator, and the page ID, and takes the longest prefix within a 12 MiB UTF-8 text budget. The released sample contains 12,581,523 text bytes. The single-shard selection, length filter, and byte budget limit title coverage and favor shorter articles. The sample is independent of request and evaluation topics. The release lists CC BY-SA 3.0 and GFDL, with some text available under CC BY-SA only. Preserve article URLs and the release's attribution and license metadata when redistributing. [Pinned dataset card and licensing](https://huggingface.co/datasets/wikimedia/wikipedia/blob/b04c8d1ceb2f5cd4588862100d08de323dccfbaa/README.md#licensing-information)
 
-For supported named-article requests, chat delivers a sourced excerpt from the opening paragraph. In the measured sample, 3,416 of 3,708 records yielded one or two complete sentences under this policy.
+For supported named English Wikipedia requests, chat delivers a sourced excerpt from the opening paragraph of a stored article. In the measured English Wikipedia sample, 3,416 of 3,708 records yielded one or two complete sentences under this policy. For Simple English Wikipedia, chat can cite the available opening extract.
+
+The Simple English Wikipedia adapter begins with the source's first nonempty physical line after trimming surrounding whitespace. A line that ends in sentence punctuation is retained verbatim. For a nonterminal line, the adapter considers interior punctuation before uppercase continuation. It excludes ellipses, recognized abbreviations and initials, and boundaries inside unmatched brackets or quotation marks. It retains the longest eligible source prefix, preserving internal whitespace and punctuation. The adapter retains the original line if it finds no eligible boundary. It reads no continuation line for the extract, so a source line break cannot pull in a heading, list or later paragraph. The boundary checks are conservative heuristics. The remaining raw extracts can contain incomplete prose.
+
+The previous first-line projection had 9,448 lines without terminal punctuation under the current audit rule. The revised projection shortens 2,717 to a source-exact prefix and retains 6,731 nonterminal lines, for the same 241,787 records. The pinned source has 6,214 multiline opening blocks. The extract never includes their later lines. A paired replay under runtime revision `92b059e` found identical transcripts on all 665 turns across the reserved WildChat samples `general-transfer-01` and `conversation-transfer-02`. Reproduce the source audit with the pinned input.
+
+```sh
+python3 tools/knowledge/simplewiki.py \
+  .cache/knowledge-inputs/31bded16768a47c286becd292079122f5d7d4397a17b87d4250a00ccd581e6f0
+```
 
 ## Lookup limits and measured coverage
 
@@ -117,7 +126,7 @@ Run the fixed retrieval audit against the portable pack:
 node eval/knowledge/audit-domains.mjs
 ```
 
-In the measured release, 12 of 12 domains met the minimum diversity criterion and 9 of 12 passed the stricter check. The graph contained the intended Wikidata ID for all 36 probes. Exact English label resolution returned the intended ID in 34. These probes measure retrieval for the selected concepts independently of dialogue phrasing. [Domain probes](https://github.com/ml-circuits-research/sop-to-action/blob/main/eval/knowledge/domain-probes.json) · [Domain audit results](https://github.com/ml-circuits-research/sop-to-action/blob/main/eval/knowledge/domain-audit.md)
+In the graph release recorded in the domain audit, 12 of 12 domains met the minimum diversity criterion and 9 of 12 passed the stricter check. The graph contained the intended Wikidata ID for all 36 probes. Exact English label resolution returned the intended ID in 34. These historical probes measure retrieval for the selected concepts independently of dialogue phrasing. [Domain probes](https://github.com/ml-circuits-research/sop-to-action/blob/main/eval/knowledge/domain-probes.json) · [Domain audit results](https://github.com/ml-circuits-research/sop-to-action/blob/main/eval/knowledge/domain-audit.md)
 
 On one Linux desktop, headless Chrome 157 with SQLite WASM 3.54.1 streamed the pack from localhost into OPFS in 2.12 s. The warm query for `jazz` followed two indexed edges and returned at most eight witnesses, with a p95 of 0.60 ms. A fresh browser process reopened the file without another download. The test profile lacked persistent-storage permission. The query timing covers indexed browser lookup after import. [SQLite OPFS](https://sqlite.org/wasm/doc/trunk/persistence.md) · [Browser storage quotas](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria)
 
