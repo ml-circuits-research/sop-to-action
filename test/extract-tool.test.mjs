@@ -53,7 +53,7 @@ test('reserves multiple exact source ranges and projects their UTF-16 offsets on
   const moreText = 'Please share 📎 attachments';
   const content = '📦 Spare staplers are stocked. We ' + protectedText + '. Other notes are filed.';
   const required = [protectedText, moreText].map((text) => ({
-    text, start: content.indexOf(text), end: content.indexOf(text) + text.length,
+    text, start: content.indexOf(text), end: content.indexOf(text) + text.length, budget: 'sentence',
   }));
   const circuit = run(content, { mode: 'exact', limit: 2, strictReduction: 'true', required });
   const [result] = circuit.byType('tool.extract_result');
@@ -76,14 +76,21 @@ test('reserves multiple exact source ranges and projects their UTF-16 offsets on
 
   const activation = circuit.byType('tool.join_extract')[0];
   const joinInputs = attrValues(activation, 'input').map((id) => circuit.get(id));
-  const [invalid] = joinExtract(joinInputs.filter(({ id }) => id !== 'required.0'), activation).add;
-  assert.equal(attrFirst(invalid, 'status'), 'extract_required');
-  assert.equal(attrFirst(invalid, 'value'), undefined);
+  const noBudget = structuredClone(circuit.get('required.0'));
+  delete noBudget.attrs.budget;
+  for (const inputs of [
+    joinInputs.filter(({ id }) => id !== 'required.0'),
+    joinInputs.map(wire => wire.id === noBudget.id ? noBudget : wire),
+  ]) {
+    const [invalid] = joinExtract(inputs, activation).add;
+    assert.equal(attrFirst(invalid, 'status'), 'extract_required');
+    assert.equal(attrFirst(invalid, 'value'), undefined);
+  }
 });
 
 test('refuses lost, forged or over-budget required ranges without publishing partial text', () => {
   const required = [keyOne, keyTwo].map((text) => ({
-    text, start: passage.indexOf(text), end: passage.indexOf(text) + text.length,
+    text, start: passage.indexOf(text), end: passage.indexOf(text) + text.length, budget: 'sentence',
   }));
   for (const options of [
     { limit: 1, required },
@@ -91,6 +98,9 @@ test('refuses lost, forged or over-budget required ranges without publishing par
     { requiredCount: 1, required: [] },
     { required: [{ ...required[0], start: required[0].start + 1 }] },
     { required: [{ ...required[0], artifact: 'foreign' }] },
+    { required: [{ ...required[0], budget: undefined }] },
+    { required: [{ ...required[0], budget: 'unrecognized' }] },
+    { required: [{ ...required[0], budget: ['sentence', 'structural'] }] },
   ]) {
     const circuit = run(passage, options);
     const [result] = circuit.byType('tool.extract_result');
@@ -105,7 +115,7 @@ test('protects the bound occurrence when identical sentences have different sour
   const source = repeated + ' An aside. ' + repeated;
   const start = source.lastIndexOf(repeated);
   const circuit = run(source, { limit: 1, strictReduction: 'true',
-    required: [{ text: repeated, start, end: start + repeated.length }] });
+    required: [{ text: repeated, start, end: start + repeated.length, budget: 'sentence' }] });
   const [result] = circuit.byType('tool.extract_result');
   assert.equal(attrFirst(result, 'value'), repeated);
   const selection = circuit.get(attrFirst(result, 'selection'));
@@ -115,7 +125,7 @@ test('protects the bound occurrence when identical sentences have different sour
 
 test('a required range cannot waive strict reduction when it covers the entire source', () => {
   const text = 'Please share the attachment.';
-  const required = [{ text, start: 0, end: text.length }];
+  const required = [{ text, start: 0, end: text.length, budget: 'sentence' }];
   const circuit = run(text, { limit: 1, strictReduction: 'true', required });
   const [result] = circuit.byType('tool.extract_result');
   assert.equal(attrFirst(result, 'status'), 'extract_not_shorter');

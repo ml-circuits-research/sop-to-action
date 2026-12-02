@@ -8,7 +8,7 @@
 @session.required_unit core.type of=session.required_unit closed=true
 @session.required_unit.artifact core.slot of=session.required_unit key=artifact kind=ref type=session.artifact required=true
 @session.required_unit.role core.slot of=session.required_unit key=role kind=atom required=true
-@session.required_unit.budget core.slot of=session.required_unit key=budget enum=structural enum=sentence
+@session.required_unit.budget core.slot of=session.required_unit key=budget enum=structural enum=sentence required=true
 @session.required_unit.predicate core.slot of=session.required_unit key=predicate kind=atom required=true
 @session.required_unit.argument core.slot of=session.required_unit key=argument kind=string required=true
 @session.required_unit.text core.slot of=session.required_unit key=text kind=string required=true

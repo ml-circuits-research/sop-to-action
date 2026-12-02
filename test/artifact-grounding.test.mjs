@@ -79,3 +79,16 @@ test('artifact revision requests retain their matching lexical form as required 
     assert.ok(validation(form).violations.some(({ id, key, kind }) => id === 'request' && key === 'form' && kind === reason));
   }
 });
+
+test('protected session units require an explicit budget while ordinary artifacts remain valid', () => {
+  const { validator } = compileWireProgram(null, 'session_export');
+  const artifact = '@artifact session.artifact kind=email turn=1 reply_id="reply" evidence_id="render" text="Share the agenda."';
+  const unit = '@unit session.required_unit artifact=$artifact role=communicative_intent predicate=request'
+    + ' argument="the agenda" text="Share the agenda." start=0 end=17 origin_id="render.unit.1" origin_turn=1';
+  const validate = (text) => validator.validate(parseSop(text), { strictUnknownTypes: true });
+  assert.equal(validate(artifact).ok, true);
+  const protectedArtifact = artifact + ' required_count=1\n' + unit;
+  assert.equal(validate(protectedArtifact + ' budget=sentence').ok, true);
+  assert.ok(validate(protectedArtifact).violations.some(({ id, key, kind }) =>
+    id === 'unit' && key === 'budget' && kind === 'open-key'));
+});

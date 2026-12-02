@@ -115,10 +115,11 @@ function requiredSpans(step, inputs, passage) {
     const start = int(unit, 'start');
     const end = int(unit, 'end');
     const text = attrFirst(unit, 'text');
-    const budget = attrFirst(unit, 'budget', 'sentence');
+    const [budget, extraBudget] = attrValues(unit, 'budget');
     if (attrFirst(unit, 'artifact') !== passage.id || !Number.isSafeInteger(start) || !Number.isSafeInteger(end) ||
         start < 0 || end <= start || end > source.length || typeof text !== 'string' || !text.trim() ||
-        source.slice(start, end) !== text || (budget !== 'structural' && budget !== 'sentence')) return null;
+        source.slice(start, end) !== text || extraBudget !== undefined ||
+        (budget !== 'structural' && budget !== 'sentence')) return null;
     spans.push({ id, start, end, text, budget });
   }
   return spans;

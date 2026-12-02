@@ -75,7 +75,7 @@ An exact unit carried with an artifact and required in a successful revision. Th
 | `role` | 1 | atom | Semantic role of the unit. |
 | `predicate` | 1 | atom | Grounded act or relationship. |
 | `argument` | 1 | string | Exact role argument approved by the plan. |
-| `budget` | 0–1 | `sentence`, `structural` | Structural units such as an address header consume no sentences. |
+| `budget` | 1 | `sentence`, `structural` | Required unit's explicit treatment in the sentence budget. Structural units such as an address header consume no sentences. |
 | `text` | 1 | string | Exact text of the required unit. |
 | `start` | 1 | integer ≥0 | Inclusive UTF-16 offset in the current artifact. |
 | `end` | 1 | integer ≥1 | Exclusive UTF-16 offset in the current artifact. |
