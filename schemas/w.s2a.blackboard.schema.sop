@@ -229,6 +229,7 @@
 @text.artifact.text core.slot of=text.artifact key=text required=true present=true kind=string
 @text.artifact.origin core.slot of=text.artifact key=origin kind=atom enum=turn enum=prior enum=step
 @text.artifact.source_shard core.slot of=text.artifact key=source_shard kind=string kind=atom
+@text.artifact.evidence core.slot of=text.artifact key=evidence kind=ref
 @text.artifact.source_wire core.slot of=text.artifact key=source_wire kind=atom
 @text.artifact.source_turn core.slot of=text.artifact key=source_turn kind=integer min=1
 @text.artifact.source_goal core.slot of=text.artifact key=source_goal kind=atom

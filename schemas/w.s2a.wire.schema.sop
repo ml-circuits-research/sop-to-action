@@ -1,4 +1,4 @@
-@w.s2a.wire core.module name=w.s2a.wire version=1 exports=wire.turn exports=wire.service exports=wire.request exports=wire.ambiguity exports=wire.action exports=wire.anaphor exports=wire.previous_input exports=wire.pipeline exports=wire.ordered exports=wire.path exports=wire.plan_cursor exports=wire.plan_progress exports=wire.slot exports=wire.job exports=wire.answer exports=wire.transform exports=wire.reply exports=wire.raw exports=wire.boundary exports=wire.header exports=wire.segment exports=wire.text_rules exports=wire.session_delta exports=wire.state_value exports=wire.state_change exports=wire.state_selected exports=wire.state_query exports=wire.state_ack exports=wire.state_conflict exports=wire.state_question exports=wire.state_style exports=wire.state_context exports=wire.unhandled_clause
+@w.s2a.wire core.module name=w.s2a.wire version=1 exports=wire.turn exports=wire.service exports=wire.request exports=wire.ambiguity exports=wire.action exports=wire.anaphor exports=wire.previous_input exports=wire.pipeline exports=wire.ordered exports=wire.path exports=wire.plan_cursor exports=wire.plan_progress exports=wire.slot exports=wire.job exports=wire.answer exports=wire.transform exports=wire.reply exports=wire.raw exports=wire.boundary exports=wire.header exports=wire.segment exports=wire.text_rules exports=wire.session_delta exports=wire.state_value exports=wire.state_change exports=wire.state_authorized exports=wire.project_job exports=wire.project exports=wire.state_selected exports=wire.state_query exports=wire.state_ack exports=wire.state_conflict exports=wire.state_question exports=wire.state_style exports=wire.state_context exports=wire.state_phatic exports=wire.unhandled_clause
 
 @wire.session_delta core.type of=wire.session_delta closed=true
 @wire.session_delta.kind core.slot of=wire.session_delta key=kind kind=atom enum=turn enum=artifact enum=task enum=state required=true
@@ -134,6 +134,7 @@
 @wire.state_query.source core.slot of=wire.state_query key=source kind=ref type=syntax.clause required=true
 
 @wire.state_ack core.type of=wire.state_ack closed=true
+@wire.state_ack.change core.slot of=wire.state_ack key=change kind=ref type=wire.state_change required=true
 
 @wire.state_conflict core.type of=wire.state_conflict closed=true
 @wire.state_conflict.key core.slot of=wire.state_conflict key=key kind=atom required=true
@@ -152,4 +153,29 @@
 @wire.state_context.source core.slot of=wire.state_context key=source kind=ref type=syntax.clause required=true
 
 @wire.unhandled_clause core.type of=wire.unhandled_clause closed=true
+@wire.unhandled_clause.kind core.slot of=wire.unhandled_clause key=kind kind=atom enum=unknown enum=phatic required=true
 @wire.unhandled_clause.source core.slot of=wire.unhandled_clause key=source kind=ref type=syntax.clause required=true
+
+
+@wire.state_authorized core.type of=wire.state_authorized closed=true
+@wire.state_authorized.change core.slot of=wire.state_authorized key=change kind=ref type=wire.state_change required=true
+
+@wire.project_job core.type of=wire.project_job closed=true
+@wire.project_job.step core.slot of=wire.project_job key=step kind=ref type=plan.step required=true
+@wire.project_job.source core.slot of=wire.project_job key=source kind=ref required=true
+@wire.project_job.field core.slot of=wire.project_job key=field kind=atom required=true
+@wire.project_job.kind core.slot of=wire.project_job key=kind kind=atom required=true
+@wire.project_job.reusable core.slot of=wire.project_job key=reusable kind=boolean required=true
+
+@wire.project core.type of=wire.project closed=true
+@wire.project.input core.slot of=wire.project key=input kind=ref many=true required=true
+@wire.project.output core.slot of=wire.project key=output kind=ref required=true
+@wire.project.step core.slot of=wire.project key=step kind=ref type=plan.step required=true
+@wire.project.source core.slot of=wire.project key=source kind=ref required=true
+@wire.project.field core.slot of=wire.project key=field kind=atom required=true
+@wire.project.kind core.slot of=wire.project key=kind kind=atom required=true
+@wire.project.reusable core.slot of=wire.project key=reusable kind=boolean required=true
+
+
+@wire.state_phatic core.type of=wire.state_phatic closed=true
+@wire.state_phatic.source core.slot of=wire.state_phatic key=source kind=ref type=syntax.clause required=true

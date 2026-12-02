@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { Circuit } from '../core/circuit.mjs';
-import { formatSop, attrFirst, parseSop, writeVal } from '../core/sop.mjs';
+import { formatSop, attrFirst, attrValues, parseSop, writeVal } from '../core/sop.mjs';
 import { graphRulePrimitive, parseGraphRules } from '../core/graph-rules.mjs';
 import { replayWaves } from '../core/wave-executor.mjs';
 import { parseWireStages, executeWireStage } from '../core/wire-stages.mjs';
@@ -78,6 +78,27 @@ function transform(inputs, node) {
   return { rewrite: [circuit.get(step.id), artifact] };
 }
 
+function projectField(inputs, node) {
+  const circuit = new Circuit(inputs);
+  const step = circuit.get(attrFirst(node, 'step'));
+  const source = circuit.get(attrFirst(node, 'source'));
+  const output = attrFirst(node, 'output');
+  const values = attrValues(source, attrFirst(node, 'field'));
+  if (step?.type !== 'plan.step' || attrFirst(step, 'cap') !== 'evidence.project'
+    || attrFirst(step, 'status') !== 'executable' || !source
+    || !attrValues(step, 'inputs').includes(source.id) || !attrValues(step, 'outputs').includes(output)
+    || values.length !== 1 || !values[0].trim()) {
+    throw new Error(`Invalid bound field projection on ${node.id}`);
+  }
+  const artifact = circuit.makeWire(output, 'text.artifact', {
+    kind: attrFirst(node, 'kind'), text: values[0], evidence: source.id, source_wire: source.id,
+    reusable: attrFirst(node, 'reusable'), origin: 'step', status: 'ready',
+  }, { kind: 'atom', text: 'string', evidence: 'ref', source_wire: 'atom',
+    reusable: 'boolean', origin: 'atom', status: 'atom' });
+  circuit.rewriteWire(step.id, { status: ['done'] }, { replace: false });
+  return { rewrite: [circuit.get(step.id), artifact] };
+}
+
 const EXECUTION_SOURCES = [
   '../core/wave-executor.mjs', '../core/wire-stages.mjs', '../core/sop.mjs',
   '../core/schema-validator.mjs', '../core/circuit.mjs',
@@ -113,7 +134,9 @@ function loadPrograms(declarationFile = 'stages.sop') {
     ])],
     ['artifact_transform', ({ ruleWorld }) => {
       if (ruleWorld !== 'native.tools') throw new Error(`Unknown tool world ${ruleWorld}`);
-      return new Map([['wire.transform', { execute: transform }], ...factWireSemantics]);
+      return new Map([
+        ['wire.transform', { execute: transform }], ['wire.project', { execute: projectField }], ...factWireSemantics,
+      ]);
     }],
   ]);
   const declarationSop = readFileSync(new URL(declarationFile, WORLD), 'utf8');

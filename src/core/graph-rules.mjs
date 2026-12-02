@@ -6,6 +6,7 @@ import { parseSop, readVal, writeVal, attrFirst, attrValues } from './sop.mjs';
 // Each selector is one SOP node declaration without its id. Variables join
 // decoded atom/string/ref values. The selector's id slot addresses the node id.
 // all.slot and rest.slot bind ordered values, adjacent.slot joins neighboring values,
+// before.slot compares a scalar with a bound value in lexical order,
 // outside.slot excludes members of a bound list, and next.slot reads an integer successor.
 // capture.slot binds the named groups of a regular expression.
 // In outputs, refs.slot copies a bound list and words.slot joins text parts with spaces.
@@ -14,7 +15,7 @@ function selector(text, output = false) {
   if (extra.length) throw new Error(`Expected one graph selector: ${text}`);
   const fields = Object.entries(wire.attrs).flatMap(([key, rawValues]) => rawValues.map((raw) => {
     const mode = key.split('.')[0];
-    const operator = ['matches', 'capture', 'different', 'adjacent', 'outside'].includes(mode) && !output ? mode : 'equal';
+    const operator = ['matches', 'capture', 'different', 'adjacent', 'outside', 'before'].includes(mode) && !output ? mode : 'equal';
     const slot = operator === 'equal' ? key : key.slice(mode.length + 1);
     const value = readVal(raw);
     const regex = ['matches', 'capture'].includes(operator) ? new RegExp(value.v, 'iu') : null;
@@ -24,6 +25,7 @@ function selector(text, output = false) {
     if (pair && (value.kind !== 'string' || pair.length !== 2 || pair.some(({ kind, v }) => kind !== 'var' || !v))) {
       throw new Error(`Adjacent selector requires two variables: ${text}`);
     }
+    if (operator === 'before' && value.kind !== 'var') throw new Error(`Before selector requires a bound variable: ${text}`);
     if (operator === 'outside' && value.kind !== 'var') throw new Error(`Outside selector requires a list variable: ${text}`);
     return { slot, operator, value, pair, regex };
   }));
@@ -124,6 +126,11 @@ function* onFact(fact, fields, binding, index = 0) {
       if (matched) yield* onFact(fact, fields, matched, index + 1);
     } else if (operator === 'different') {
       if (variable ? binding.has(value.v) && !sameValue(binding.get(value.v), actual) : !equal(actual, value.v)) {
+        yield* onFact(fact, fields, binding, index + 1);
+      }
+    } else if (operator === 'before') {
+      const other = binding.get(value.v);
+      if (typeof actual === 'string' && typeof other === 'string' && actual < other) {
         yield* onFact(fact, fields, binding, index + 1);
       }
     } else if (operator === 'outside') {

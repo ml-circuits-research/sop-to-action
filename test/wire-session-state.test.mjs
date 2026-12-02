@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createSynthesizer } from '../src/index.mjs';
-import { attrFirst, attrValues } from '../src/core/sop.mjs';
+import { Circuit } from '../src/core/circuit.mjs';
+import { attrFirst, attrValues, writeVal } from '../src/core/sop.mjs';
+import { turnWireProof } from '../eval/metrics/wire-proof.mjs';
 import { admitWireTurn, runWireTurn } from '../src/strategies/wire.mjs';
 
 function selected(result, key) {
@@ -36,6 +38,11 @@ test('public session facts bind submitted names, keep prior evidence, and isolat
     const [savedPrior] = correction.circuit.byType('wire.state_value');
     assert.equal(attrFirst(savedPrior, 'value'), 'Quill Thorne');
     assert.equal(attrFirst(savedPrior, 'source_turn'), '2');
+    assert.equal(correction.reply, 'I saved that for this session.');
+    assert.equal(correction.circuit.byType('discourse.move').map((wire) => attrFirst(wire, 'move')).join(), 'acknowledge');
+    assert.equal(turnWireProof(correction).deliveredTaskResult, false);
+    const [authorized] = correction.circuit.byType('wire.state_authorized');
+    assert.equal(attrFirst(authorized, 'change'), attrFirst(stateDeltas(correction)[0], 'state'));
     assert.equal(attrFirst(selected(correction, 'user_name'), 'value'), 'Noor Alavi');
     assert.equal(first.getMemory().history[1].stateChanges.user_name.value, 'Quill Thorne');
 
@@ -75,6 +82,11 @@ test('public fact realization uses turn overrides, session preferences, and defa
     const query = 'What is Petra?';
     const defaultTurn = await chat.turn(query);
     assert.equal(defaultTurn.meta.status, 'answered');
+    const factualProof = turnWireProof(defaultTurn);
+    assert.equal(factualProof.deliveredTaskResult, true);
+    assert.equal(factualProof.selectedReply.status, 'attributed');
+    assert.ok(factualProof.selectedReply.inputs.includes(defaultTurn.circuit.byType('fact.snapshot')[0].id));
+    assert.equal(attrFirst(defaultTurn.circuit.byType('fact.result')[0], 'original'), 'k.cul.petra');
     assert.equal(attrFirst(selected(defaultTurn, 'fact_format'), 'origin'), 'default');
     const concise = defaultTurn.reply;
     const detailed = `The catalog records the following description for Petra. ${concise}`;
@@ -127,3 +139,85 @@ test('public fact realization uses turn overrides, session preferences, and defa
     await synth.close();
   }
 });
+
+test('a session query projects only its explicitly bound field into a proved reply', async () => {
+  const synth = await createSynthesizer({ nluStrategy: 'hmm-rules', storage: 'memory' });
+  try {
+    const chat = synth.createSession();
+    await chat.turn('My name is Rue Taran. My name is Rue Taran.');
+    const result = await chat.turn('Who am I?', { captureStages: true });
+    assert.equal(result.reply, 'Rue Taran');
+    const selection = selected(result, 'user_name');
+    const [step] = result.circuit.byType('plan.step');
+    const [projection] = result.circuit.byType('wire.project');
+    const [finding] = result.circuit.byType('solve.finding');
+    const artifact = result.circuit.get(attrFirst(finding, 'artifact'));
+    assert.equal(attrFirst(step, 'cap'), 'evidence.project');
+    assert.equal(attrFirst(step, 'inputs'), selection.id);
+    assert.equal(attrFirst(projection, 'source'), selection.id);
+    assert.equal(attrFirst(artifact, 'evidence'), selection.id);
+    assert.equal(attrFirst(finding, 'source_wire'), selection.id);
+    const proof = turnWireProof(result);
+    assert.equal(proof.deliveredTaskResult, true);
+    assert.equal(proof.selectedReply.status, 'attributed');
+    assert.ok(proof.selectedReply.inputs.includes(attrFirst(selection, 'evidence')));
+
+    const stage = result.stages.find(({ stage }) => stage.startsWith('invocation_to_result input'));
+    const frozen = Circuit.fromSop(stage.sop);
+    frozen.rewriteWire(selection.id, { value: [writeVal('Aster Qin', 'string')] }, { replace: false });
+    frozen.addWire(frozen.makeWire('distractor', 'wire.state_selected', {
+      key: 'user_name', value: 'Distractor', origin: 'session', evidence: attrFirst(selection, 'evidence'),
+    }, { value: 'string', evidence: 'ref' }));
+    const expectedPrograms = Object.fromEntries(result.meta.wireStages.map(({ name, program }) => [name, program.fingerprint]));
+    const resumed = runWireTurn(frozen, {
+      fromStage: 'invocation_to_result', schemaValidator: synth.schemaValidator, expectedPrograms,
+    });
+    assert.equal(attrFirst(resumed.circuit.get('reply1'), 'text'), 'Aster Qin');
+    assert.equal(attrFirst(resumed.circuit.byType('solve.finding')[0], 'source_wire'), selection.id);
+    assert.ok(resumed.stages.every(({ proof }) => proof.replayEqual));
+
+    const source = 'fallbackEvidence';
+    frozen.addWire(frozen.makeWire(source, 'syntax.nominal', { head: 'Maren Cato' }, { head: 'string' }));
+    frozen.rewriteWire(step.id, { inputs: [`$${source}`] }, { replace: false });
+    frozen.rewriteWire(projection.id, {
+      source: [`$${source}`], input: [`$${step.id}`, `$${source}`], field: ['head'],
+    }, { replace: false });
+    const rebound = runWireTurn(frozen, {
+      fromStage: 'invocation_to_result', schemaValidator: synth.schemaValidator, expectedPrograms,
+    });
+    assert.equal(attrFirst(rebound.circuit.get('reply1'), 'text'), 'Maren Cato');
+    assert.equal(attrFirst(rebound.circuit.byType('solve.finding')[0], 'source_wire'), source);
+    assert.equal(chat.getMemory().wireState.user_name.value, 'Rue Taran');
+  } finally {
+    await synth.close();
+  }
+});
+
+for (const nluStrategy of ['hmm-rules', 'spacy']) {
+  test(`${nluStrategy} allows pure greetings alongside a state assertion and question`, async () => {
+    const synth = await createSynthesizer({ nluStrategy, storage: 'memory' });
+    try {
+      for (const greeting of ['Hello!', 'HI!!']) {
+        const chat = synth.createSession();
+        const mixed = await chat.turn(`${greeting} My name is Liora Venn! Who am I?`);
+        assert.equal(mixed.reply, 'Liora Venn');
+        assert.equal(turnWireProof(mixed).deliveredTaskResult, true);
+        assert.equal(chat.getMemory().wireState.user_name.value, 'Liora Venn');
+      }
+
+      const chat = synth.createSession();
+      for (const text of [
+        'Hello! My name is Maren Cato! Open the door. Who am I?',
+        'Hello! My name is Maren Cato! What is Petra? Who am I?',
+      ]) {
+        const unsupported = await chat.turn(text);
+        assert.equal(unsupported.meta.status, 'unsupported', text);
+        assert.equal(unsupported.circuit.byType('wire.project').length, 0);
+        assert.equal(stateDeltas(unsupported).length, 0);
+        assert.equal(chat.getMemory().wireState, undefined);
+      }
+    } finally {
+      await synth.close();
+    }
+  });
+}
