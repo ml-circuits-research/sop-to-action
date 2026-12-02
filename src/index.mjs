@@ -35,7 +35,7 @@ import { EnsembleStrategy } from './strategies/ensemble.mjs';
 import { EpisodicQudStrategy } from './strategies/episodic-qud.mjs';
 import { GuidedSynthesisStrategy } from './strategies/guided-synthesis.mjs';
 import { HornRegressionStrategy } from './strategies/horn-regression.mjs';
-import { admitWireTurn, runWireTurn } from './strategies/wire.mjs';
+import { admitWireTurn, compileWireTurn, runWireTurn } from './strategies/wire.mjs';
 
 const KNOWLEDGE_FILE = (name) => fileURLToPath(new URL(`../knowledge/${name}`, import.meta.url));
 const RULE_FILE = (name) => fileURLToPath(new URL(`../knowledge/rules/${name}`, import.meta.url));
@@ -303,6 +303,8 @@ function createStrategyEngine(strategy, { engineFor = null } = {}) {
 /**
  * Create a sop-to-action Symbolic LLM session/synthesizer.
  * Host-configured `strategy` and `storage` ('memory' | 'sqlite') over 100% pure `.sop` primary files.
+ * The wire program accepts additional wire.service declarations in wireServicesSop and
+ * opt-in graph.rule SOP keyed by stage name in wireStageRulesSop.
  * Supports live switching via `setStrategy(nameOrAlias)` without losing session memory.
  */
 export async function createSynthesizer({
@@ -318,8 +320,11 @@ export async function createSynthesizer({
   nluReader = null,
   internetSearch = null,
   factContext = undefined,
+  wireServicesSop = '',
+  wireStageRulesSop = undefined,
   vsaIndexPath = process.env.SOP_VSA_INDEX || null,
 } = {}) {
+  const executeWireTurn = wireStageRulesSop === undefined ? runWireTurn : compileWireTurn(wireStageRulesSop);
   let currentStrategy = resolveStrategyName(strategy);
   let resources;
   let preferences;
@@ -505,10 +510,10 @@ export async function createSynthesizer({
       const activeName = strategyOverride ? resolveStrategyName(strategyOverride) : currentStrategy;
       if (activeName === DEFAULT_STRATEGY) {
         const trace = captureStages ? createTurnTrace({}) : null;
-        const admitted = await admitWireTurn({ text, reader, syntaxSopOverride, session, trace, schemaValidator, factContext });
+        const admitted = await admitWireTurn({ text, reader, syntaxSopOverride, session, trace, schemaValidator, factContext, wireServicesSop });
         trace?.record('NLU input to the planner', 'wire', admitted.nlu.sop || '');
         trace?.capture('Admitted syntax and artifact input', 'wire', admitted.circuit);
-        const run = runWireTurn(admitted.circuit, { trace, schemaValidator, admission: admitted.stage });
+        const run = executeWireTurn(admitted.circuit, { trace, schemaValidator, admission: admitted.stage });
         const reply = attrFirst(run.circuit.get('reply1'), 'text', '');
         commitWireTurn(session, run.circuit);
         trace?.capture('selected final circuit', 'output', run.circuit);

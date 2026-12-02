@@ -1,4 +1,4 @@
-@w.s2a.wire core.module name=w.s2a.wire version=1 exports=wire.turn exports=wire.service exports=wire.request exports=wire.ambiguity exports=wire.action exports=wire.anaphor exports=wire.previous_input exports=wire.pipeline exports=wire.ordered exports=wire.path exports=wire.plan_cursor exports=wire.plan_progress exports=wire.slot exports=wire.job exports=wire.answer exports=wire.transform exports=wire.reply exports=wire.raw exports=wire.boundary exports=wire.header exports=wire.segment exports=wire.text_rules exports=wire.session_delta exports=wire.state_value exports=wire.state_change exports=wire.state_authorized exports=wire.project_job exports=wire.project exports=wire.state_selected exports=wire.state_query exports=wire.state_ack exports=wire.state_conflict exports=wire.state_question exports=wire.state_style exports=wire.state_context exports=wire.state_phatic exports=wire.unhandled_clause
+@w.s2a.wire core.module name=w.s2a.wire version=1 exports=wire.turn exports=wire.service exports=wire.request exports=wire.ambiguity exports=wire.action exports=wire.anaphor exports=wire.previous_input exports=wire.pipeline exports=wire.ordered exports=wire.path exports=wire.plan_cursor exports=wire.plan_progress exports=wire.slot exports=wire.job exports=wire.answer exports=wire.transform exports=wire.reply exports=wire.raw exports=wire.boundary exports=wire.header exports=wire.segment exports=wire.text_rules exports=wire.session_delta exports=wire.state_value exports=wire.state_change exports=wire.state_authorized exports=wire.project_job exports=wire.project exports=wire.state_selected exports=wire.state_query exports=wire.state_ack exports=wire.state_conflict exports=wire.state_question exports=wire.state_style exports=wire.state_context exports=wire.state_phatic exports=wire.unhandled_clause exports=wire.provider_policy exports=wire.provider_argument exports=wire.provider_requirement exports=wire.provider_need exports=wire.provider_conflict exports=wire.provider_rejected exports=wire.provider_eligible exports=wire.provider_preferred exports=wire.provider_contender exports=wire.provider_resolution exports=wire.outcome_object exports=wire.outcome_effect exports=wire.desired_output exports=wire.method exports=wire.method_task exports=wire.method_choice exports=wire.method_frame exports=wire.method_cursor exports=wire.method_progress exports=wire.method_result exports=wire.method_failure exports=wire.format_target exports=wire.format_value exports=wire.outline_format exports=wire.outcome_simple exports=wire.outcome_digest exports=wire.outcome_local_source exports=wire.outcome_qualifier
 
 @wire.session_delta core.type of=wire.session_delta closed=true
 @wire.session_delta.kind core.slot of=wire.session_delta key=kind kind=atom enum=turn enum=artifact enum=task enum=state required=true
@@ -28,7 +28,7 @@
 @wire.request.artifact core.slot of=wire.request key=artifact kind=ref type=text.artifact required=true
 
 @wire.ambiguity core.type of=wire.ambiguity closed=true
-@wire.ambiguity.reason core.slot of=wire.ambiguity key=reason kind=atom enum=actions enum=artifacts enum=state required=true
+@wire.ambiguity.reason core.slot of=wire.ambiguity key=reason kind=atom enum=actions enum=artifacts enum=state enum=effects required=true
 
 @wire.action core.type of=wire.action closed=true
 @wire.action.name core.slot of=wire.action key=name kind=atom required=true
@@ -179,3 +179,133 @@
 
 @wire.state_phatic core.type of=wire.state_phatic closed=true
 @wire.state_phatic.source core.slot of=wire.state_phatic key=source kind=ref type=syntax.clause required=true
+
+@wire.provider_policy core.type of=wire.provider_policy closed=true
+@wire.provider_policy.action core.slot of=wire.provider_policy key=action kind=atom required=true
+@wire.provider_policy.attribute core.slot of=wire.provider_policy key=attribute kind=atom required=true
+@wire.provider_policy.preference core.slot of=wire.provider_policy key=preference kind=atom required=true
+
+@wire.provider_argument core.type of=wire.provider_argument closed=true
+@wire.provider_argument.cap core.slot of=wire.provider_argument key=cap kind=atom required=true
+@wire.provider_argument.attribute core.slot of=wire.provider_argument key=attribute kind=atom required=true
+@wire.provider_argument.values core.slot of=wire.provider_argument key=values kind=atom many=true required=true
+
+@wire.provider_requirement core.type of=wire.provider_requirement closed=true
+@wire.provider_requirement.operation core.slot of=wire.provider_requirement key=operation kind=ref type=wire.action type=wire.request required=true
+@wire.provider_requirement.attribute core.slot of=wire.provider_requirement key=attribute kind=atom required=true
+@wire.provider_requirement.value core.slot of=wire.provider_requirement key=value kind=atom kind=string kind=number kind=boolean required=true
+
+@wire.provider_need core.type of=wire.provider_need closed=true
+@wire.provider_need.operation core.slot of=wire.provider_need key=operation kind=ref type=wire.action type=wire.request required=true
+@wire.provider_need.action core.slot of=wire.provider_need key=action kind=atom required=true
+
+@wire.provider_conflict core.type of=wire.provider_conflict closed=true
+@wire.provider_conflict.operation core.slot of=wire.provider_conflict key=operation kind=ref type=wire.action type=wire.request required=true
+
+@wire.provider_rejected core.type of=wire.provider_rejected closed=true
+@wire.provider_rejected.operation core.slot of=wire.provider_rejected key=operation kind=ref type=wire.action type=wire.request required=true
+@wire.provider_rejected.service core.slot of=wire.provider_rejected key=service kind=ref type=wire.service required=true
+
+@wire.provider_eligible core.type of=wire.provider_eligible closed=true
+@wire.provider_eligible.operation core.slot of=wire.provider_eligible key=operation kind=ref type=wire.action type=wire.request required=true
+@wire.provider_eligible.service core.slot of=wire.provider_eligible key=service kind=ref type=wire.service required=true
+
+@wire.provider_preferred core.type of=wire.provider_preferred closed=true
+@wire.provider_preferred.operation core.slot of=wire.provider_preferred key=operation kind=ref type=wire.action type=wire.request required=true
+@wire.provider_preferred.service core.slot of=wire.provider_preferred key=service kind=ref type=wire.service required=true
+@wire.provider_preferred.preference core.slot of=wire.provider_preferred key=preference kind=ref type=wire.state_selected required=true
+
+@wire.provider_contender core.type of=wire.provider_contender closed=true
+@wire.provider_contender.operation core.slot of=wire.provider_contender key=operation kind=ref type=wire.action type=wire.request required=true
+@wire.provider_contender.service core.slot of=wire.provider_contender key=service kind=ref type=wire.service required=true
+
+@wire.provider_resolution core.type of=wire.provider_resolution closed=true
+@wire.provider_resolution.operation core.slot of=wire.provider_resolution key=operation kind=ref type=wire.action type=wire.request required=true
+@wire.provider_resolution.status core.slot of=wire.provider_resolution key=status kind=atom enum=selected enum=ambiguous enum=unavailable enum=requirements_conflict required=true
+@wire.provider_resolution.service core.slot of=wire.provider_resolution key=service kind=ref type=wire.service
+
+@wire.pipeline.method core.slot of=wire.pipeline key=method kind=ref type=wire.method
+@wire.pipeline.desired_output core.slot of=wire.pipeline key=desired_output kind=ref type=wire.desired_output
+
+@wire.outcome_object core.type of=wire.outcome_object closed=true
+@wire.outcome_object.source core.slot of=wire.outcome_object key=source kind=ref type=syntax.clause required=true
+@wire.outcome_object.object core.slot of=wire.outcome_object key=object kind=ref type=syntax.nominal required=true
+
+@wire.outcome_effect core.type of=wire.outcome_effect closed=true
+@wire.outcome_effect.source core.slot of=wire.outcome_effect key=source kind=ref type=syntax.clause required=true
+@wire.outcome_effect.effect core.slot of=wire.outcome_effect key=effect kind=atom required=true
+
+@wire.desired_output core.type of=wire.desired_output closed=true
+@wire.desired_output.source core.slot of=wire.desired_output key=source kind=ref type=syntax.clause required=true
+@wire.desired_output.effect core.slot of=wire.desired_output key=effect kind=atom required=true
+@wire.desired_output.artifact core.slot of=wire.desired_output key=artifact kind=ref type=text.artifact required=true
+@wire.desired_output.input_kind core.slot of=wire.desired_output key=input_kind kind=atom required=true
+
+@wire.method core.type of=wire.method closed=true
+@wire.method.effect core.slot of=wire.method key=effect kind=atom required=true
+@wire.method.input_kind core.slot of=wire.method key=input_kind kind=atom required=true
+@wire.method.output_kind core.slot of=wire.method key=output_kind kind=atom required=true
+@wire.method.output_format core.slot of=wire.method key=output_format kind=atom
+@wire.method.tasks core.slot of=wire.method key=tasks kind=ref type=wire.method_task many=true required=true
+
+@wire.method_task core.type of=wire.method_task closed=true
+@wire.method_task.action core.slot of=wire.method_task key=action kind=atom
+@wire.method_task.subgoal core.slot of=wire.method_task key=subgoal kind=atom
+
+@wire.method_choice core.type of=wire.method_choice closed=true
+@wire.method_choice.request core.slot of=wire.method_choice key=request kind=ref type=wire.desired_output required=true
+@wire.method_choice.caller core.slot of=wire.method_choice key=caller kind=ref type=wire.method_cursor
+@wire.method_choice.effect core.slot of=wire.method_choice key=effect kind=atom required=true
+@wire.method_choice.input_kind core.slot of=wire.method_choice key=input_kind kind=atom required=true
+@wire.method_choice.ancestors core.slot of=wire.method_choice key=ancestors kind=ref type=wire.method many=true
+@wire.method_choice.actions core.slot of=wire.method_choice key=actions kind=ref type=wire.action many=true
+
+@wire.method_frame core.type of=wire.method_frame closed=true
+@wire.method_frame.choice core.slot of=wire.method_frame key=choice kind=ref type=wire.method_choice required=true
+@wire.method_frame.method core.slot of=wire.method_frame key=method kind=ref type=wire.method required=true
+@wire.method_frame.request core.slot of=wire.method_frame key=request kind=ref type=wire.desired_output required=true
+@wire.method_frame.input_kind core.slot of=wire.method_frame key=input_kind kind=atom required=true
+@wire.method_frame.ancestors core.slot of=wire.method_frame key=ancestors kind=ref type=wire.method many=true required=true
+
+@wire.method_cursor core.type of=wire.method_cursor closed=true
+@wire.method_cursor.frame core.slot of=wire.method_cursor key=frame kind=ref type=wire.method_frame required=true
+@wire.method_cursor.tasks core.slot of=wire.method_cursor key=tasks kind=ref type=wire.method_task many=true required=true
+@wire.method_cursor.actions core.slot of=wire.method_cursor key=actions kind=ref type=wire.action many=true
+
+@wire.method_progress core.type of=wire.method_progress closed=true
+@wire.method_progress.cursor core.slot of=wire.method_progress key=cursor kind=ref type=wire.method_cursor required=true
+@wire.method_progress.actions core.slot of=wire.method_progress key=actions kind=ref type=wire.action many=true required=true
+
+@wire.method_result core.type of=wire.method_result closed=true
+@wire.method_result.frame core.slot of=wire.method_result key=frame kind=ref type=wire.method_frame required=true
+@wire.method_result.actions core.slot of=wire.method_result key=actions kind=ref type=wire.action many=true required=true
+
+@wire.method_failure core.type of=wire.method_failure closed=true
+@wire.method_failure.request core.slot of=wire.method_failure key=request kind=ref type=wire.desired_output required=true
+@wire.method_failure.effect core.slot of=wire.method_failure key=effect kind=atom required=true
+@wire.method_failure.reason core.slot of=wire.method_failure key=reason kind=atom enum=missing enum=ambiguous enum=cycle required=true
+
+@wire.format_target core.type of=wire.format_target closed=true
+@wire.format_target.source core.slot of=wire.format_target key=source kind=ref type=syntax.clause required=true
+@wire.format_target.nominal core.slot of=wire.format_target key=nominal kind=ref type=syntax.nominal required=true
+
+@wire.format_value core.type of=wire.format_value closed=true
+@wire.format_value.nominal core.slot of=wire.format_value key=nominal kind=ref type=syntax.nominal required=true
+@wire.format_value.value core.slot of=wire.format_value key=value kind=atom required=true
+
+@wire.outline_format core.type of=wire.outline_format closed=true
+@wire.outline_format.source core.slot of=wire.outline_format key=source kind=ref type=syntax.clause required=true
+@wire.outline_format.value core.slot of=wire.outline_format key=value kind=atom required=true
+
+@wire.outcome_simple core.type of=wire.outcome_simple closed=true
+@wire.outcome_simple.source core.slot of=wire.outcome_simple key=source kind=ref type=syntax.clause required=true
+
+@wire.outcome_digest core.type of=wire.outcome_digest closed=true
+@wire.outcome_digest.object core.slot of=wire.outcome_digest key=object kind=ref type=syntax.nominal required=true
+
+@wire.outcome_local_source core.type of=wire.outcome_local_source closed=true
+@wire.outcome_local_source.object core.slot of=wire.outcome_local_source key=object kind=ref type=syntax.nominal required=true
+
+@wire.outcome_qualifier core.type of=wire.outcome_qualifier closed=true
+@wire.outcome_qualifier.source core.slot of=wire.outcome_qualifier key=source kind=ref type=syntax.clause required=true
+@wire.outcome_qualifier.qualifier core.slot of=wire.outcome_qualifier key=qualifier kind=atom required=true

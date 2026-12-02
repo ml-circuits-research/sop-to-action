@@ -1,0 +1,2 @@
+@provider.policy.outline wire.provider_policy action=outline attribute=arg.format preference=outline_format
+@provider.argument.outline_format wire.provider_argument cap=text.outline attribute=arg.format values=numbered values=bullets

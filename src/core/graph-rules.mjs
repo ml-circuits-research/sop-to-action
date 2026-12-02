@@ -8,6 +8,7 @@ import { parseSop, readVal, writeVal, attrFirst, attrValues } from './sop.mjs';
 // all.slot and rest.slot bind ordered values, adjacent.slot joins neighboring values,
 // before.slot compares a scalar with a bound value in lexical order,
 // outside.slot excludes members of a bound list, and next.slot reads an integer successor.
+// field.var.slot reads the exact attribute named by an already bound slot variable.
 // capture.slot binds the named groups of a regular expression.
 // In outputs, refs.slot copies a bound list and words.slot joins text parts with spaces.
 function selector(text, output = false) {
@@ -101,7 +102,11 @@ function* onFact(fact, fields, binding, index = 0) {
   }
   const { slot, operator, value, pair, regex } = field;
   const variable = value.kind === 'var';
-  const values = fieldValues(fact, slot);
+  const dynamic = /^(count\.)?field\.var\.(.+)$/u.exec(slot);
+  const attribute = dynamic && binding.get(dynamic[2]);
+  const values = !dynamic ? fieldValues(fact, slot)
+    : typeof attribute !== 'string' ? []
+    : dynamic[1] ? [String(attrValues(fact, attribute).length)] : attrValues(fact, attribute);
   if (operator === 'adjacent') {
     for (let position = 1; position < values.length; position++) {
       const first = bind(binding, pair[0].v, values[position - 1]);

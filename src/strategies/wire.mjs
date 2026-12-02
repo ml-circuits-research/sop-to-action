@@ -30,9 +30,11 @@ const transforms = new Map([
     return summarizeText(text, data.layout, { maxSentences, stopWords });
   }],
   ['text.rewrite', (text, data, args) => rewriteRegister(text, data, requiredArgument(args, 'register'))],
-  ['text.outline', (text, data, args) => ({
-    text: outlineText(text, data.layout, { bullets: requiredArgument(args, 'format') === 'bullets' }).join('\n'),
-  })],
+  ['text.outline', (text, data, args) => {
+    const format = requiredArgument(args, 'format');
+    if (format !== 'numbered' && format !== 'bullets') throw new Error(`Unsupported outline format ${format}`);
+    return { text: outlineText(text, data.layout, { bullets: format === 'bullets' }).join('\n') };
+  }],
   ['text.extract', (text, data, args) => {
     const name = requiredArgument(args, 'extract');
     const type = data.extractTypes.find((rule) => rule.name === name);
@@ -126,12 +128,15 @@ function stageProgram(stage, declarations, sources = []) {
 }
 
 const programs = new Map();
-function loadPrograms(declarationFile = 'stages.sop') {
-  if (programs.has(declarationFile)) return programs.get(declarationFile);
+function loadPrograms(declarationFile = 'stages.sop', overlays = {}) {
+  const hasOverlays = Object.keys(overlays).length > 0;
+  if (!hasOverlays && programs.has(declarationFile)) return programs.get(declarationFile);
   const interfaces = new Map([
-    ['graph_rewrite', ({ entry }, worlds) => new Map([
-      [entry, graphRulePrimitive(worlds.flatMap(([, source]) => parseGraphRules(source)))],
-    ])],
+    ['graph_rewrite', ({ entry, name }, worlds) => {
+      const rules = worlds.flatMap(([, source]) => parseGraphRules(source));
+      if (new Set(rules.map(({ id }) => id)).size !== rules.length) throw new Error(`Duplicate graph rule ID in stage ${name}`);
+      return new Map([[entry, graphRulePrimitive(rules)]]);
+    }],
     ['artifact_transform', ({ ruleWorld }) => {
       if (ruleWorld !== 'native.tools') throw new Error(`Unknown tool world ${ruleWorld}`);
       return new Map([
@@ -141,15 +146,22 @@ function loadPrograms(declarationFile = 'stages.sop') {
   ]);
   const declarationSop = readFileSync(new URL(declarationFile, WORLD), 'utf8');
   const declarations = [[declarationFile, declarationSop]];
-  const loaded = [...parseWireStages(declarationSop).values()].map((stage) => {
+  const stages = parseWireStages(declarationSop);
+  for (const [name, source] of Object.entries(overlays)) {
+    if (stages.get(name)?.interfaceName !== 'graph_rewrite' || typeof source !== 'string' || !source.trim()) {
+      throw new Error(`Invalid graph rule overlay for stage ${name}`);
+    }
+  }
+  const loaded = [...stages.values()].map((stage) => {
     const bind = interfaces.get(stage.interfaceName);
     if (!bind) throw new Error(`Unsupported stage interface ${stage.interfaceName}`);
     const worlds = stage.entry ? [stage.ruleWorld, ...stage.companionRuleWorlds].map((path) =>
       [path, readFileSync(new URL(path, WORLD), 'utf8')]) : [];
+    if (Object.hasOwn(overlays, stage.name)) worlds.push([`overlay:${stage.name}`, overlays[stage.name]]);
     const program = stageProgram(stage, declarations, worlds);
     return { stage, registry: bind(stage, worlds), program };
   });
-  programs.set(declarationFile, loaded);
+  if (!hasOverlays) programs.set(declarationFile, loaded);
   return loaded;
 }
 
@@ -178,7 +190,7 @@ function executeStage(wires, { stage, registry, program }, { trace, schemaValida
 }
 
 /** Admit raw text, deterministic lexical boundaries, reader syntax and session snapshots. */
-export async function admitWireTurn({ text, reader, syntaxSopOverride, session, trace, schemaValidator, factContext }) {
+export async function admitWireTurn({ text, reader, syntaxSopOverride, session, trace, schemaValidator, factContext, wireServicesSop = '' }) {
   const circuit = new Circuit();
   circuit.addWire(circuit.makeWire('turn.raw', 'wire.raw', { text: String(text ?? '') }, { text: 'string' }));
   circuit.addWire(circuit.makeWire('reply1', 'wire.slot'));
@@ -206,7 +218,13 @@ export async function admitWireTurn({ text, reader, syntaxSopOverride, session, 
     circuit: admitted, ctx: { session: { lastArtifact: session?.lastArtifact } }, wave: 0,
   });
   materializeWireState(admitted, session);
-  for (const wire of parseSop(readFileSync(new URL('services.sop', WORLD), 'utf8'))) admitted.addWire(wire);
+  for (const path of ['services.sop', 'provider-policies.sop']) {
+    for (const wire of parseSop(readFileSync(new URL(path, WORLD), 'utf8'))) admitted.addWire(wire);
+  }
+  for (const wire of parseSop(wireServicesSop)) {
+    if (wire.type !== 'wire.service' || admitted.get(wire.id)) throw new Error(`Invalid additional wire service ${wire.id}`);
+    admitted.addWire(wire);
+  }
   const facts = typeof factContext === 'function' ? await factContext() : loadFactContext(factContext);
   for (const wire of facts) admitted.addWire(wire);
   const rules = formatSop(parseSop(readFileSync(TEXT_DATA_FILE, 'utf8')).filter((wire) => TEXT_RULE_TYPES.has(wire.type)));
@@ -236,10 +254,20 @@ function reportInterruption(wires, interruption, stages, { trace, schemaValidato
   return observed;
 }
 
-export function runWireTurn(circuit, { trace = null, schemaValidator = null, admission = null, fromStage = null, expectedPrograms = {} } = {}) {
+/** Compile opt-in additional SOP rules as an instance-local, replayable wire program. */
+export function compileWireTurn(overlays = {}) {
+  if (!overlays || Array.isArray(overlays) || typeof overlays !== 'object') throw new Error('Invalid wire stage overlays');
+  const stages = loadPrograms('stages.sop', overlays);
+  return (circuit, options) => runWireStages(stages, circuit, options);
+}
+
+export function runWireTurn(circuit, options) {
+  return runWireStages(loadPrograms(), circuit, options);
+}
+
+function runWireStages(all, circuit, { trace = null, schemaValidator = null, admission = null, fromStage = null, expectedPrograms = {} } = {}) {
   let wires = circuit.wires;
   const stages = admission ? [admission] : [];
-  const all = loadPrograms();
   const start = fromStage === null ? 0 : all.findIndex(({ stage }) => stage.name === fromStage);
   if (start < 0) throw new Error(`Unknown wire stage ${fromStage}`);
   let interrupted = admission && admission.status !== 'quiescent' ? admission : null;
