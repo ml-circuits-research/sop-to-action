@@ -61,3 +61,26 @@ check that a single factual path connects its query, result, publication and
 reply in that execution order. A case can fail multiple checks. Exceptions are
 counted separately as unscored. Reader totals count each key once and shard
 totals count shared keys in every contributing shard.
+
+## Nominal grounding differential
+
+```sh
+node eval/diagnostics/nominal-differential.mjs --strict
+node eval/diagnostics/nominal-differential.mjs --json
+```
+
+The probe runs four catalog prompts through the public wire strategy with live HMM
+and spaCy readers. Each replay uses a fresh session and the same question and
+pinned sources. It supplies a minimally edited nominal interpretation through
+`syntaxSopOverride`. The output shows the observed and edited syntax wires,
+status, lookup key, and independently checked source IDs and digests.
+`--strict` requires all replays and the unchanged passing control to return
+the expected value, preserve provenance, and follow the factual query and
+publication order.
+
+| Pinned catalog wire | Observed reader results | Intervention and interpretation |
+| --- | --- | --- |
+| `k.cul.crime_and_punishment` | Both return `unsupported`. | Replace the coordination with one nominal while preserving its clause role. The title reading succeeds. The same text also admits a genuine coordination. |
+| `k.cul.printing` | HMM answers and spaCy returns `unsupported`. | spaCy puts `Printing` in the predicate slot. Moving it to a nominal and retaining the copula succeeds. |
+| `k.cul.martin_luther_king_jr` | Both return `missing_knowledge`. | Both readers omit the period from the syntax. Restoring it to the head changes the lookup result. Downstream punctuation normalization is another possible intervention. |
+| `k.cul.general_relativity` | Both answer with matching provenance. | HMM splits the label across a nominal and a clause modifier while spaCy uses a nominal dependent. A complete nominal preserves both readers' successful results. |
