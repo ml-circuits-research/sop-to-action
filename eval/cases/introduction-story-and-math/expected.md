@@ -13,9 +13,11 @@
 - turn 6 contains: you are Juh accept: your name is Juh
 - turn 7 contains: Juh
 - turn 7 min sentences: 2
+- turn 7 finding kind: narrative_result
 - turn 7 excludes: southeastern France accept: I can't write stories|not have any verified knowledge
 - turn 8 contains: Juh
 - turn 8 min sentences: 2
+- turn 8 finding kind: narrative_result
 - turn 8 excludes: rephrase accept: didn't catch|can't write stories
 - turn 9 contains: invent something
 - turn 9 contains: story
@@ -23,6 +25,7 @@
 - turn 9 excludes: I refused
 - turn 10 contains: rabbits accept: rabbit
 - turn 10 min sentences: 2
+- turn 10 finding kind: narrative_result
 - turn 11 contains: arithmetic accept: calculate|calculations
 - turn 12 contains: arithmetic accept: calculate|calculations
 - turn 13 source shard: culture/

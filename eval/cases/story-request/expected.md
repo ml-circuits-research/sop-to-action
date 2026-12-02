@@ -4,8 +4,12 @@
 
 - turn 3 contains: Roman emperors
 - turn 3 min sentences: 2
+- turn 3 finding kind: narrative_result accept: compose_story
+- turn 3 excludes: Romania
 - turn 4 contains: Nero
+- turn 4 finding kind: narrative_result accept: compose_story
 - turn 5 contains: Venus
+- turn 5 finding kind: narrative_result accept: compose_story
 - turn 10 expects: astronomy
 - turn 12 expects: 95 accept: ninety-five
 - turn 16 exact: yes

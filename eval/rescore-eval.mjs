@@ -55,8 +55,8 @@ export function rescoreRun(saved, { evalDir = EVAL_DIR, log = console.log } = {}
             if (typeof check.actual === 'string') replies.set(check.turn, check.actual);
           }
         }
-        const sources = new Map((result.transcript ?? []).map(t => [t.n, t.sources]));
-        const auto = scoreReplyChecks(testCase.expected.checks, replies, sources);
+        const evidence = new Map((result.transcript ?? []).map(({ n, findings, sources }) => [n, { findings, sources }]));
+        const auto = scoreReplyChecks(testCase.expected.checks, replies, evidence);
         const missing = auto.checks.filter((check) => check.ok === null);
         const missingReplies = [...new Set(missing.filter((check) => check.actual === null).map((check) => check.turn))];
         const missingEvidence = [...new Set(missing.filter((check) => check.actual !== null).map((check) => check.turn))];

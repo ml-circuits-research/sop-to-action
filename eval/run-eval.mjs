@@ -117,7 +117,7 @@ export function parseExpectedMd(text) {
       continue;
     }
     if (section === 'auto checks' && line.startsWith('- ')) {
-      const m = /^turn\s+(\d+)\s+(expects|exact|contains|excludes|min sentences|max sentences|source shard):\s*(.*)$/.exec(line.slice(2).trim());
+      const m = /^turn\s+(\d+)\s+(expects|exact|contains|excludes|min sentences|max sentences|source shard|finding kind):\s*(.*)$/.exec(line.slice(2).trim());
       if (!m) {
         if (/^- turn\s/.test(line)) throw new Error(`Invalid auto check: ${line}`);
         continue;
@@ -311,21 +311,23 @@ export function checkFinalAnswer(reply, check = {}) {
 }
 
 /** References from a spoken move to a finding whose text is present in the actual reply. */
-export function replySources(circuit, reply) {
+export function replyFindings(circuit, reply) {
   const answer = tokenizeAnswer(reply);
-  const sources = new Map();
+  const findings = new Map();
   for (const move of attrValues(circuit.get('reply1'), 'moves')) {
     for (const id of attrValues(circuit.get(move), 'finding')) {
       const finding = circuit.get(id);
+      if (finding?.type !== 'solve.finding') continue;
       const clause = tokenizeAnswer(attrFirst(finding, 'text', ''));
+      const kind = attrFirst(finding, 'kind', '');
       const shard = attrFirst(finding, 'source_shard', '');
       const wire = attrFirst(finding, 'source_wire', '');
-      if (shard && wire && containsTokenRun(answer, clause)) {
-        sources.set(JSON.stringify([shard, wire]), { shard, wire });
+      if (kind && containsTokenRun(answer, clause)) {
+        findings.set(id, { kind, ...(shard && wire ? { shard, wire } : {}) });
       }
     }
   }
-  return [...sources.values()];
+  return [...findings.values()];
 }
 
 function validReplySource(source) {
@@ -333,8 +335,8 @@ function validReplySource(source) {
     && typeof source?.wire === 'string' && source.wire.length > 0;
 }
 
-/** Missing replies or evidence reduce scored coverage. A saved empty source list is evidence of no source. */
-export function scoreReplyChecks(checks, replyByTurn, sourcesByTurn = new Map()) {
+/** Missing replies or evidence reduce scored coverage. A recorded empty list is negative evidence. */
+export function scoreReplyChecks(checks, replyByTurn, evidenceByTurn = new Map()) {
   let passed = 0;
   let total = 0;
   const records = checks.map((check) => {
@@ -343,12 +345,22 @@ export function scoreReplyChecks(checks, replyByTurn, sourcesByTurn = new Map())
     const record = { turn, expected, ...(mode ? { mode } : {}) };
     if (typeof actual !== 'string') return { ...record, actual: null, ok: null };
     let verdict;
-    if (mode === 'source shard') {
-      const sources = sourcesByTurn.get(turn);
-      if (!Array.isArray(sources) || !sources.every(validReplySource)) return { ...record, actual, ok: null };
-      const ok = sources.some(({ shard }) => [expected, ...(check.accept || [])].some(
-        key => key.endsWith('/') ? shard.startsWith(key) : shard === key));
-      verdict = { ok };
+    if (mode === 'source shard' || mode === 'finding kind') {
+      const { findings, sources } = evidenceByTurn.get(turn) ?? {};
+      const targets = [expected, ...(check.accept || [])];
+      if (mode === 'finding kind') {
+        if (!Array.isArray(findings) || !findings.every(finding => typeof finding?.kind === 'string' && finding.kind)) {
+          return { ...record, actual, ok: null };
+        }
+        verdict = { ok: findings.some(({ kind }) => targets.includes(kind)) };
+      } else {
+        const evidence = Array.isArray(findings)
+          ? findings.filter(finding => finding?.shard !== undefined || finding?.wire !== undefined)
+          : sources;
+        if (!Array.isArray(evidence) || !evidence.every(validReplySource)) return { ...record, actual, ok: null };
+        verdict = { ok: evidence.some(({ shard }) => targets.some(
+          key => key.endsWith('/') ? shard.startsWith(key) : shard === key)) };
+      }
     } else {
       verdict = checkFinalAnswer(actual, check);
     }
@@ -755,7 +767,7 @@ export async function runEval({
               const session = synth.createSession();
               const replyByTurn = new Map();
               const transcript = [];
-              const sourcesByTurn = new Map();
+              const evidenceByTurn = new Map();
               const turnMetrics = [];
               const priorReplies = [];
               for (const turn of cs.chat.turns) {
@@ -765,9 +777,10 @@ export async function runEval({
                 if (cs.chat.input === 'cli') {
                   if (turn.cleanText !== turn.text) record.cleanText = turn.cleanText;
                 }
-                if (cs.chat.input === 'cli' || cs.expected.checks.some(c => c.turn === turn.n && c.mode === 'source shard')) {
-                  record.sources = replySources(res.circuit, res.reply);
-                  sourcesByTurn.set(turn.n, record.sources);
+                if (cs.chat.input === 'cli' || cs.expected.checks.some(c =>
+                  c.turn === turn.n && ['source shard', 'finding kind'].includes(c.mode))) {
+                  record.findings = replyFindings(res.circuit, res.reply);
+                  evidenceByTurn.set(turn.n, { findings: record.findings });
                 }
                 transcript.push(record);
                 turnMetrics.push(metricScorer.scoreTurn({
@@ -780,7 +793,7 @@ export async function runEval({
                 }));
                 priorReplies.push(res.reply);
               }
-              const auto = scoreReplyChecks(cs.expected.checks, replyByTurn, sourcesByTurn);
+              const auto = scoreReplyChecks(cs.expected.checks, replyByTurn, evidenceByTurn);
               const metrics = metricScorer.summarize(turnMetrics);
               run.results[nluName][cs.id][strategy] = {
                 auto,

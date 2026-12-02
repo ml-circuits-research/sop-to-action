@@ -90,6 +90,9 @@ Markdown with an `## Auto checks` section and a `## Judge hints` section:
   nonempty reply within the specified bounds. Each line counts as one check.
 - `- turn <N> source shard: <shard>` requires a sourced finding in the spoken
   reply. A trailing slash matches a shard prefix, such as `culture/`.
+- `- turn <N> finding kind: <kind>` requires a finding of that type whose
+  text is delivered in the reply. Text from findings that were only generated
+  internally does not count.
 - ` accept: <alt1>|<alt2>` — optional accepted alternatives on the same line.
 - `## Judge hints` — case-author notes for inspecting a disagreement after scoring.
 
@@ -209,8 +212,10 @@ and lack a complete conversation to verify.
 
 A missing saved reply and missing source evidence produce separate diagnostics.
 Both leave the affected check unscored and exclude it from the denominator. A
-saved empty source list means the reply had no qualifying source and counts as
-a failed source check. Other reply checks can still use that turn's saved text.
+saved empty findings list means the reply had no qualifying evidence and counts
+as a failed evidence check. Older transcripts with source-only lists can still
+score shard checks, but cannot score finding kinds. Other reply checks can
+still use that turn's saved text.
 
 ## Judge flow (optional LLM supervision)
 
