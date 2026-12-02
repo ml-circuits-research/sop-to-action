@@ -156,7 +156,7 @@ export function inspectSemantic(row, history, facts = [], fact) {
   const stateStatus = attrFirst(state, 'status') ?? null;
   const candidates = byType(turn, 'sem.reference_candidate').filter(candidate => mentionIds.has(attrFirst(candidate, 'mention')));
   const verifiedCandidate = (candidate, target, entityLabel) => {
-    const focus = linked(turn, candidate, 'focus');
+    const focus = linked(turn, candidate, 'evidence');
     const mention = linked(turn, candidate, 'mention');
     return target?.kind === 'text' && attrFirst(candidate, 'entity') === entityLabel
       && attrFirst(candidate, 'origin') === 'previous_description'
@@ -169,7 +169,7 @@ export function inspectSemantic(row, history, facts = [], fact) {
   const goodBound = row.expected === 'bound' && Boolean(fact) && exactMentions.length === 1 && references.length === 1 && matched.length === 1
     && (!states.length || (stateStatus === 'bound' && attrFirst(state, 'reference') === reference?.id))
     && choice?.type === 'sem.reference_candidate' && attrFirst(choice, 'mention') === attrFirst(reference, 'mention')
-    && attrFirst(choice, 'focus') === attrFirst(reference, 'focus') && attrFirst(reference, 'entity') === fact.label
+    && attrFirst(choice, 'evidence') === attrFirst(reference, 'focus') && attrFirst(reference, 'entity') === fact.label
     && verifiedCandidate(choice, row.targets[0], fact.label);
   const goodAmbiguous = row.expected === 'ambiguous' && stateStatus === 'ambiguous'
     && !references.length && candidates.length === row.targets.length

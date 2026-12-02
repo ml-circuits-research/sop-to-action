@@ -53,16 +53,18 @@ function audit(row, turn) {
   const verified = output.map((candidate) => {
     const mention = linked(candidate, 'mention');
     const referringSpan = linked(candidate, 'span');
-    const antecedent = linked(candidate, 'antecedent');
+    const anchor = linked(candidate, 'evidence');
+    const antecedent = linked(anchor, 'nominal');
     const antecedentSpan = linked(candidate, 'antecedent_span');
-    const governor = linked(candidate, 'governor');
-    const role = attrFirst(candidate, 'anchor_role');
+    const governor = linked(anchor, 'governor');
+    const role = attrFirst(anchor, 'role');
     const roleBound = role === 'prepositional_object'
       ? governor?.type === 'syntax.relation' && attrFirst(governor, 'to') === antecedent?.id
       : governor?.type === 'syntax.clause' && attrValues(governor, role === 'subject' ? 'subject' : 'complement').includes(antecedent?.id);
     if (mention?.type !== 'sem.mention' || attrFirst(mention, 'span') !== referringSpan?.id
       || attrFirst(mention, 'nominal') !== attrFirst(referringSpan, 'source')
       || attrFirst(mention, 'token') !== row.referring.text || !isSource(referringSpan, row.referring)
+      || anchor?.type !== 'sem.antecedent_anchor'
       || antecedent?.type !== 'syntax.nominal' || attrFirst(antecedentSpan, 'source') !== antecedent.id
       || attrFirst(antecedentSpan, 'field') !== 'head' || !roleBound
       || !(Number(attrFirst(antecedentSpan, 'end')) <= row.referring.start)) return -1;

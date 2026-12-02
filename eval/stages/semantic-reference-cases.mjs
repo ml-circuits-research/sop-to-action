@@ -18,7 +18,7 @@ function surface(text, source, field, token, index) {
 
 const mention = (form, nominal, role, token) => '@mention sem.mention form=$sem.forms.' + form
   + ' nominal=$' + nominal + ' span=$span role=' + role + ' token=' + JSON.stringify(token);
-const candidate = '@candidate sem.reference_candidate mention=$mention span=$span focus=$focus entity="Portugal" origin=previous_description';
+const candidate = '@candidate sem.reference_candidate mention=$mention span=$span evidence=$focus entity="Portugal" origin=previous_description';
 const site = (governor, binding) => '@site sem.reference_site mention=$mention governor=$'
   + governor + ' binding=' + binding;
 const reference = (governor, binding) => '@ref sem.reference candidate=$candidate site=$site mention=$mention governor=$'
@@ -118,10 +118,10 @@ const priorClause = '@prior syntax.clause form=declarative verb="stood" subject=
 const currentClause = '@ask syntax.clause form=declarative verb="was" subject=$property modifier="loose"';
 const lid = '@property syntax.nominal head="lid" dependent="Its"';
 const its = mention(4, 'property', 'possessor', 'Its');
-const thatCandidate = (id, noun, span, governor, role, entity) =>
-  '@' + id + ' sem.reference_candidate mention=$mention span=$span origin=prior_mention antecedent=$'
-  + noun + ' antecedent_span=$' + span + ' governor=$' + governor + ' anchor_role=' + role + ' entity=' + JSON.stringify(entity);
-const crateCandidate = thatCandidate('local', 'z.antecedent', 'first.head', 'prior', 'subject', 'The crate');
+const thatCandidate = (id, span, entity) => '@' + id
+  + ' sem.reference_candidate mention=$mention span=$span origin=prior_mention'
+  + ' antecedent_span=$' + span + ' entity=' + JSON.stringify(entity);
+const crateCandidate = thatCandidate('local', 'first.head', 'The crate');
 
 function headSpan(id, noun, ordinal, text, head, from = 0) {
   const start = text.indexOf(head, from);
@@ -145,7 +145,7 @@ fixtures('all-earlier-governed-participants-remain-candidates',
     headSpan('cabinet.head', 'a.cabinet', 5, multiple, 'cabinet'),
     '@near syntax.relation from=$prior to=$a.cabinet marker="near"',
   ]),
-  [its, propSite, crateCandidate, thatCandidate('nearby', 'a.cabinet', 'cabinet.head', 'near', 'prepositional_object', 'the cabinet'),
+  [its, propSite, crateCandidate, thatCandidate('nearby', 'cabinet.head', 'the cabinet'),
     observation('ambiguous')]);
 
 const later = 'Its lid was loose. The crate stood outside.';
@@ -161,7 +161,7 @@ fixtures('duplicate-labels-keep-distinct-aligned-mentions',
     '@near syntax.relation from=$prior to=$a.cabinet marker="near"',
   ]),
   [its, propSite, crateCandidate.replace('The crate', 'the crate'),
-    thatCandidate('nearby', 'a.cabinet', 'second.head', 'near', 'prepositional_object', 'the crate'),
+    thatCandidate('nearby', 'second.head', 'the crate'),
     observation('ambiguous')]);
 
 const copula = 'The crate was a container. Its lid was loose.';
@@ -194,8 +194,7 @@ fixtures('prior-mention-competes-with-previous-turn-topic',
   ], [headSpan('first.head', 'z.antecedent', 1, conflict, 'crate'), focus], 'its'),
   [possessive, site('prior', 'possessive_role'), candidate, crateCandidate, observation('ambiguous')]);
 semanticReferenceCases.at(-1).absent = {
-  candidate: ['antecedent', 'antecedent_span', 'governor', 'anchor_role'],
-  local: ['focus'],
+  candidate: ['antecedent_span'],
   state: ['reference'],
 };
 
@@ -211,7 +210,7 @@ fixtures('bare-lexical-participant-is-not-a-verified-identity',
   sameTurn(bareName, 2, ['@z.antecedent syntax.nominal head="Magnolia"', lid],
     [priorClause.replace('stood', 'moved'), currentClause],
     [headSpan('first.head', 'z.antecedent', 0, bareName, 'Magnolia')]),
-  [its, propSite, thatCandidate('local', 'z.antecedent', 'first.head', 'prior', 'subject', 'Magnolia'),
+  [its, propSite, thatCandidate('local', 'first.head', 'Magnolia'),
     observation('candidate_only', ' candidate=$local')]);
 
 const objectRolled = 'The object rolled. Its label was loose.';

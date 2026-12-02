@@ -12,7 +12,7 @@
   preference_world=defaults/syntax-to-semantics.sop context_world=preferences/defaults/semantic-reference.sop
   input_type=syntax.nominal input_type=syntax.clause input_type=syntax.relation input_type=syntax.coordination
   input_type=turn.input input_type=turn.context input_type=turn.passage input_type=turn.lexical_span input_type=session.focus input_type=graph.value_class input_type=sem.reference_form
-  internal_type=sem.antecedent_anchor internal_type=sem.antecedent_scope_block output_type=sem.reference_site output_type=sem.mention output_type=sem.reference_candidate output_type=sem.reference internal_type=sem.candidate_set output_type=sem.resolution_state
+  internal_type=sem.candidate_license internal_type=sem.antecedent_anchor internal_type=sem.antecedent_scope_block output_type=sem.reference_site output_type=sem.mention output_type=sem.reference_candidate output_type=sem.reference internal_type=sem.candidate_set output_type=sem.resolution_state
 
 @syntax wire.stage
   name=syntax_to_plan entry=exec.graph interface=graph_rewrite after=syntax_to_semantics

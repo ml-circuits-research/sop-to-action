@@ -3,6 +3,6 @@
   when="plan.step id=?step goal=?goal operation=graph_lookup relation=?relation"
   when="plan.goal id=?goal relation=?relation context=?focus property_source=?reference property_nominal=?property count.right_label=0"
   when="sem.reference id=?reference candidate=?candidate mention=?mention focus=?focus entity=?entity"
-  when="sem.reference_candidate id=?candidate mention=?mention focus=?focus entity=?entity"
+  when="sem.reference_candidate id=?candidate mention=?mention origin=previous_description evidence=?focus entity=?entity count.antecedent_span=0"
   when="syntax.nominal id=?property fold.head=?attribute"
   emit="cnl.property_statement ref.result=?result string.attribute=?attribute string.entity=?entity string.value=?value"

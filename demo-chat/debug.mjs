@@ -20,7 +20,7 @@ function referringEvidence(circuit) {
     for (const span of attrValues(mention, 'span')) ids.add(span);
   }
   for (const candidate of circuit.byType('sem.reference_candidate')) {
-    for (const slot of ['antecedent_span', 'focus']) {
+    for (const slot of ['antecedent_span', 'evidence']) {
       for (const id of attrValues(candidate, slot)) ids.add(id);
     }
   }

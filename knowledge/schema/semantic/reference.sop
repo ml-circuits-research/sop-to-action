@@ -19,13 +19,14 @@
 @sem.reference_candidate core.type of=sem.reference_candidate closed=true
 @sem.reference_candidate.mention core.slot of=sem.reference_candidate key=mention kind=ref type=sem.mention required=true
 @sem.reference_candidate.span core.slot of=sem.reference_candidate key=span kind=ref type=turn.lexical_span required=true
-@sem.reference_candidate.focus core.slot of=sem.reference_candidate key=focus kind=ref type=session.focus
-@sem.reference_candidate.antecedent core.slot of=sem.reference_candidate key=antecedent kind=ref type=syntax.nominal
+@sem.reference_candidate.evidence core.slot of=sem.reference_candidate key=evidence kind=ref type=session.focus type=sem.antecedent_anchor required=true
 @sem.reference_candidate.antecedent_span core.slot of=sem.reference_candidate key=antecedent_span kind=ref type=turn.lexical_span
-@sem.reference_candidate.governor core.slot of=sem.reference_candidate key=governor kind=ref type=syntax.clause type=syntax.relation
-@sem.reference_candidate.anchor_role core.slot of=sem.reference_candidate key=anchor_role enum=subject enum=object enum=prepositional_object
 @sem.reference_candidate.entity core.slot of=sem.reference_candidate key=entity kind=string required=true
 @sem.reference_candidate.origin core.slot of=sem.reference_candidate key=origin enum=previous_description enum=prior_mention required=true
+
+@sem.candidate_license core.type of=sem.candidate_license closed=true
+@sem.candidate_license.mention core.slot of=sem.candidate_license key=mention kind=ref type=sem.mention required=true
+@sem.candidate_license.candidate core.slot of=sem.candidate_license key=candidate kind=ref type=sem.reference_candidate required=true
 
 @sem.antecedent_anchor core.type of=sem.antecedent_anchor closed=true
 @sem.antecedent_anchor.nominal core.slot of=sem.antecedent_anchor key=nominal kind=ref type=syntax.nominal required=true

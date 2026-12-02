@@ -1149,13 +1149,19 @@ A possible antecedent. A candidate can remain unselected.
 | --- | --- | --- | --- |
 | `mention` | 1 | `sem.mention` | Source-bound occurrence under consideration. |
 | `span` | 1 | `turn.lexical_span` | Verified source-word occurrence. |
-| `focus` | 0–1 | `session.focus` | Carried, sourced discourse focus. |
-| `antecedent` | 0–1 | ref to `syntax.nominal` | Earlier nominal in the same message. |
-| `antecedent_span` | 0–1 | ref to `turn.lexical_span` | Earlier head-word occurrence. |
-| `governor` | 0–1 | syntax clause or relation | Evidence of how the earlier nominal participates. |
-| `anchor_role` | 0–1 | enum | Earlier subject, direct object or prepositional object. |
+| `evidence` | 1 | ref to `session.focus` or `sem.antecedent_anchor` | Adjacent-turn description focus or a governed nominal in the current turn. |
+| `antecedent_span` | 0–1 | ref to `turn.lexical_span` | Earlier head-word occurrence for a same-turn proposal. |
 | `entity` | 1 | `string` | Label of the proposed or selected referent. |
 | `origin` | 1 | `previous_description`, `prior_mention` | Source of this antecedent hypothesis. |
+
+### `sem.candidate_license`
+
+Stage-local link emitted by the rule that checks the candidate's witness. Resolution uses these links to count eligible candidates.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `mention` | 1 | ref to `sem.mention` | Occurrence whose candidate was licensed. |
+| `candidate` | 1 | ref to `sem.reference_candidate` | Proposal derived from matching context evidence. |
 
 ### `sem.antecedent_anchor`
 
