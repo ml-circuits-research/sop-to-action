@@ -57,3 +57,9 @@ Replaying the 30 original WildChat producer turns with `node eval/fixtures/artif
 The paragraph route uses the same description index and source-span verifier as bounded descriptions. It requires an aligned topic with all qualifiers accounted for, an exact one-paragraph bound, and one eligible description record. It can retain up to three distinct complete sentences from the record's opening paragraph. A delivered paragraph is available as the preceding artifact to revision requests.
 
 The religion-of-Nicaragua request grounds its full topic and exact one-paragraph bound. The controlled evidence run delivers a sourced paragraph, and the installed browser pack returns an exact-topic miss. The healthcare-in-Nicaragua request remains unplanned because the route has no independent evidence for classifying an attached `in` phrase as part of the topic. An unresolved `in` phrase can impose a language or sentence-count requirement. The long-paragraph request remains outside the plain single-paragraph method.
+
+## Optional public-reply review
+
+The saved Luna review covers all three bounded original requests with a found result in either the baseline or candidate run on the 939,008,000-byte pack. The judge saw five distinct prompt/reply pairs without runtime identities, traces or annotations. The inventory answer scored 3/3 in both runs. The pronoun definition improved from 0 to 3. The band description improved from 0 to 1 because its installed source ended mid-sentence. This is a selected three-case diagnostic. It does not estimate overall conversation quality. The strict installed-pack content-marker score remains a separate series.
+
+The optional run is recorded in [the blind review](optional-quality-audit.json). To reproduce a transcript hash, use the runner's `--include-replies` option and hash the UTF-8 prompt, one NUL byte, then the UTF-8 reply. The normal evaluator never contacts a model.

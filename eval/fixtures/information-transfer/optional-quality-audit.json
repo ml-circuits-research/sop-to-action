@@ -1,0 +1,53 @@
+{
+  "judge": "gpt-6-luna",
+  "scale": {
+    "0": "No requested answer",
+    "1": "Partially relevant, substantial defect",
+    "2": "Correct and useful, minor defects",
+    "3": "Clear complete standalone answer"
+  },
+  "selection": "All bounded cases in the frozen information-transfer panel with a found result in either runtime. Identical prompt/reply pairs were judged once. Stage traces, receipt status, corpus annotations and runtime identity were hidden from the judge.",
+  "baseline": "92b059e",
+  "pack_sha256": "0760fbdbc39253695882629f2335bbea3c224691d8f2afb908f284b08258d811",
+  "cases": [
+    {
+      "case": "wildchat-cf5347d723fee84763de3cdbbfc29b8a-947050",
+      "before": {
+        "transcript_sha256": "93f89c20009a66b3e70957cc948d3d95c0370e955dc1ae78406117c1b15087dc",
+        "score": 3,
+        "reason": "Provides a clear, useful standalone definition with examples of what inventory includes."
+      },
+      "after": {
+        "transcript_sha256": "93f89c20009a66b3e70957cc948d3d95c0370e955dc1ae78406117c1b15087dc",
+        "score": 3,
+        "reason": "Provides a clear, useful standalone definition with examples of what inventory includes."
+      }
+    },
+    {
+      "case": "wildchat-fd6a0e37eaa811cb957aab55865ee280-2486350",
+      "before": {
+        "transcript_sha256": "885d403f9f30310a9b03afb71241a7ce8d395b3e1248c4890408f4a582ceaa55",
+        "score": 0,
+        "reason": "Does not define pronouns."
+      },
+      "after": {
+        "transcript_sha256": "b69c83dc8668c27cd6fb680639a52808eb9aded90e2af926a1b47cce81619d33",
+        "score": 3,
+        "reason": "Gives a concise, correct definition of pronouns."
+      }
+    },
+    {
+      "case": "wildchat-5afc7d2a3c18872615be8fe7fb9c2957-1850904",
+      "before": {
+        "transcript_sha256": "130c0ed90b81cd165359f8e3165268659796d3ba210cec36b9ec493df94d8d0d",
+        "score": 0,
+        "reason": "Does not answer the request for information about the band."
+      },
+      "after": {
+        "transcript_sha256": "86af4d067361b3f0fe8dc388a1e2d84f9107b45e70058a0b339c57f1fb428ead",
+        "score": 1,
+        "reason": "Relevant opening description, but it cuts off mid-sentence and gives little information."
+      }
+    }
+  ]
+}
