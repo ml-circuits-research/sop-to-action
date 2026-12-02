@@ -1,29 +1,31 @@
 # Bind the source object and one output layout to the verified directive.
 # Scope rules discharge any explicit obligations before compiling a layout.
-@reshape.frame graph.rule
+@reshape.frame graph.rule stage=1
   when="ground.supplied_directive evidence=?witness"
   when="sem.supplied_directive id=?witness turn=?turn passage=?source envelope=?envelope clause=?clause verb=?verb all.listener=?listeners"
   when="turn.passage id=?source turn=?turn boundary=?envelope"
-  when="nlu.source_envelope id=?envelope purpose=reshape verb=?verb"
-  when="syntax.clause id=?clause count.complement=1 complement=?object count.modifier=0"
+  when="nlu.source_envelope id=?envelope family=transform verb=?verb"
+  when="syntax.clause id=?clause count.complement=1 complement=?object"
   when="syntax.nominal id=?object"
+  when="ground.supplied_clear_clause clause=?clause all.selector=?selectors"
   when="graph.value_class id=reshape.format_markers all.member=?markers"
   when="syntax.relation id=?link from=?clause to=?format different.to=?object count.marker=1 inside.fold.marker=?markers count.negation=0 count.attachment=0"
   when="syntax.nominal id=?format"
+  unless="sem.supplied_selector inside.id=?selectors different.nominal=?object"
   unless="syntax.nominal id=?object inside.id=?listeners"
   unless="syntax.nominal id=?format inside.id=?listeners"
-  emit="ground.reshape_frame ref.source=?source ref.clause=?clause ref.object=?object ref.format=?format ref.link=?link refs.listener=?listeners"
+  emit="ground.reshape_frame ref.source=?source ref.clause=?clause ref.object=?object ref.format=?format ref.link=?link refs.listener=?listeners refs.selector=?selectors"
 
 # Layout-only methods preserve every source payload by default.
-@reshape.implicit_preservation graph.rule
-  when="ground.reshape_frame source=?source clause=?clause object=?object format=?format link=?link all.listener=?listeners"
+@reshape.implicit_preservation graph.rule stage=1
+  when="ground.reshape_frame source=?source clause=?clause object=?object format=?format link=?link all.listener=?listeners all.selector=?selectors"
   unless="syntax.clause different.id=?clause"
   unless="syntax.nominal different.id=?object different.id=?format outside.id=?listeners"
   unless="syntax.relation different.id=?link"
-  emit="ground.reshape_scope ref.source=?source ref.clause=?clause ref.object=?object ref.format=?format ref.link=?link"
+  emit="ground.reshape_scope ref.source=?source ref.clause=?clause ref.object=?object ref.format=?format ref.link=?link refs.selector=?selectors"
 
-@reshape.explicit_preservation graph.rule
-  when="ground.reshape_frame source=?source clause=?clause object=?object format=?format link=?link all.listener=?listeners"
+@reshape.without_alteration graph.rule stage=1
+  when="ground.reshape_frame source=?source clause=?clause object=?object format=?format link=?link all.listener=?listeners all.selector=?selectors"
   when="syntax.relation id=?preserve from=?clause to=?action different.id=?link count.marker=1 fold.marker=without count.negation=0 count.attachment=0"
   when="graph.value_class id=reshape.preservation_verbs all.member=?verbs"
   when="syntax.clause id=?action form=nonfinite count.verb=1 inside.fold.verb=?verbs count.complement=1 complement=?content different.complement=?object different.complement=?format count.subject=0 count.modifier=0 count.auxiliary=0 count.negation=0 count.discourse=0 count.ellipsis=0"
@@ -31,54 +33,76 @@
   when="graph.value_class id=reshape.preserved_determiners all.member=?determiners"
   when="syntax.nominal id=?content count.head=1 inside.fold.head=?nouns range.count.dependent=\"0 1\""
   unless="syntax.nominal id=?content outside.fold.dependent=?determiners"
+  emit="ground.reshape_preservation ref.clause=?clause ref.object=?object ref.format=?format ref.constraint=?preserve ref.content=?content ref.action=?action"
+
+@reshape.with_unchanged_fragment graph.rule stage=1
+  when="ground.reshape_frame clause=?clause object=?object format=?format link=?link"
+  when="syntax.relation id=?preserve to=?action different.id=?link count.marker=1 fold.marker=with count.negation=0 count.attachment=0"
+  unless="syntax.relation id=?preserve different.from=?clause different.from=?format"
+  when="syntax.clause id=?action form=fragment count.verb=0 count.complement=1 complement=?content different.complement=?object different.complement=?format count.subject=0 count.modifier=1 fold.modifier=unchanged count.auxiliary=0 count.negation=0 count.discourse=0 count.ellipsis=0"
+  when="graph.value_class id=reshape.preserved_nouns all.member=?nouns"
+  when="graph.value_class id=reshape.preserved_determiners all.member=?determiners"
+  when="syntax.nominal id=?content count.head=1 inside.fold.head=?nouns range.count.dependent=\"0 1\""
+  unless="syntax.nominal id=?content outside.fold.dependent=?determiners"
+  emit="ground.reshape_preservation ref.clause=?clause ref.object=?object ref.format=?format ref.constraint=?preserve ref.content=?content ref.action=?action"
+
+@reshape.with_unchanged_nominal graph.rule stage=1
+  when="ground.reshape_frame clause=?clause object=?object format=?format link=?link"
+  when="syntax.relation id=?preserve to=?content different.to=?object different.to=?format different.id=?link count.marker=1 fold.marker=with count.negation=0 count.attachment=0"
+  unless="syntax.relation id=?preserve different.from=?clause different.from=?format"
+  when="graph.value_class id=reshape.preserved_nouns all.member=?nouns"
+  when="graph.value_class id=reshape.preserved_determiners all.member=?determiners"
+  when="syntax.nominal id=?content count.head=1 inside.fold.head=?nouns range.count.dependent=\"1 2\" last.dependent=unchanged"
+  unless="syntax.nominal id=?content count.dependent=2 outside.first.dependent=?determiners"
+  emit="ground.reshape_preservation ref.clause=?clause ref.object=?object ref.format=?format ref.constraint=?preserve ref.content=?content"
+
+@reshape.explicit_preservation graph.rule stage=1
+  when="ground.reshape_frame source=?source clause=?clause object=?object format=?format link=?link all.listener=?listeners all.selector=?selectors"
+  when="ground.reshape_preservation clause=?clause object=?object format=?format constraint=?preserve content=?content all.action=?actions"
   unless="syntax.nominal id=?content inside.id=?listeners"
-  unless="syntax.clause different.id=?clause different.id=?action"
+  unless="syntax.clause different.id=?clause outside.id=?actions"
   unless="syntax.nominal different.id=?object different.id=?format different.id=?content outside.id=?listeners"
   unless="syntax.relation different.id=?link different.id=?preserve"
-  emit="ground.reshape_scope ref.source=?source ref.clause=?clause ref.object=?object ref.format=?format ref.link=?link"
+  emit="ground.reshape_scope ref.source=?source ref.clause=?clause ref.object=?object ref.format=?format ref.link=?link refs.selector=?selectors"
 
-@reshape.bullet_point_count graph.rule
+@reshape.bullet_point_count graph.rule stage=1
   when="graph.value_class id=reshape.bullet_points all.member=?heads"
   when="syntax.nominal id=?format count.head=1 inside.fold.head=?heads count.dependent=2 first.dependent=?token last.dependent=bullet"
   emit="ground.reshape_count ref.format=?format string.token=?token"
 
-@reshape.exact_bullet_point_count graph.rule
+@reshape.exact_bullet_point_count graph.rule stage=1
   when="graph.value_class id=reshape.bullet_points all.member=?heads"
   when="syntax.nominal id=?format count.head=1 inside.fold.head=?heads count.dependent=3 first.dependent=?exact first.dependent=exactly adjacent.dependent=\"?exact ?token\" last.dependent=bullet"
   emit="ground.reshape_count ref.format=?format string.token=?token"
 
-@reshape.short_bullet_count graph.rule
+@reshape.short_bullet_count graph.rule stage=1
   when="graph.value_class id=reshape.bullets all.member=?heads"
   when="syntax.nominal id=?format count.head=1 inside.fold.head=?heads range.count.dependent=\"1 2\" last.dependent=?token"
   unless="syntax.nominal id=?format count.dependent=2 different.first.dependent=exactly"
   emit="ground.reshape_count ref.format=?format string.token=?token"
 
-@reshape.bullets_words graph.rule
-  when="ground.reshape_scope source=?source clause=?clause object=?object format=?format"
-  when="ground.supplied_nominal nominal=?object"
+@reshape.bullets_words graph.rule stage=1
+  when="ground.reshape_scope source=?source clause=?clause object=?object format=?format all.selector=?selectors"
+  when="ground.supplied_nominal nominal=?object count.numbered=0"
   when="ground.reshape_count format=?format fold.token=?word"
   when="ground.extract_number word=?word value=?count"
-  emit="plan.reshape_goal ref.source=?source ref.clause=?clause input_unit=sentence output_layout=bullet_lines count=?count"
+  emit="plan.reshape_goal ref.source=?source ref.clause=?clause input_unit=sentence output_layout=bullet_lines count=?count refs.selector=?selectors"
 
-@reshape.bullets_digits graph.rule
-  when="ground.reshape_scope source=?source clause=?clause object=?object format=?format"
-  when="ground.supplied_nominal nominal=?object"
+@reshape.bullets_digits graph.rule stage=1
+  when="ground.reshape_scope source=?source clause=?clause object=?object format=?format all.selector=?selectors"
+  when="ground.supplied_nominal nominal=?object count.numbered=0"
   when="ground.reshape_count format=?format capture.token=\"^(?<count>[1-9][0-9]?)$\""
-  emit="plan.reshape_goal ref.source=?source ref.clause=?clause input_unit=sentence output_layout=bullet_lines count=?count"
+  emit="plan.reshape_goal ref.source=?source ref.clause=?clause input_unit=sentence output_layout=bullet_lines count=?count refs.selector=?selectors"
 
-@reshape.paragraph graph.rule
-  when="ground.reshape_scope source=?source clause=?clause object=?object format=?format link=?link"
-  when="syntax.relation id=?link fold.marker=into"
-  when="graph.value_class id=reshape.numbered_determiners all.member=?determiners"
-  when="syntax.nominal id=?object count.head=1 fold.head=list count.dependent=2 inside.first.dependent=?determiners last.dependent=numbered"
+@reshape.paragraph graph.rule stage=1
+  when="ground.reshape_scope source=?source clause=?clause object=?object format=?format link=?link all.selector=?selectors"
+  when="ground.supplied_nominal nominal=?object numbered=true"
   when="graph.value_class id=reshape.one_paragraph all.member=?counts"
   when="syntax.nominal id=?format count.head=1 fold.head=paragraph count.dependent=1 inside.fold.dependent=?counts"
-  emit="plan.reshape_goal ref.source=?source ref.clause=?clause input_unit=numbered_line output_layout=single_paragraph"
+  emit="plan.reshape_goal ref.source=?source ref.clause=?clause input_unit=numbered_line output_layout=single_paragraph refs.selector=?selectors"
 
-@reshape.single_paragraph graph.rule
-  when="ground.reshape_scope source=?source clause=?clause object=?object format=?format link=?link"
-  when="syntax.relation id=?link fold.marker=into"
-  when="graph.value_class id=reshape.numbered_determiners all.member=?determiners"
-  when="syntax.nominal id=?object count.head=1 fold.head=list count.dependent=2 inside.first.dependent=?determiners last.dependent=numbered"
+@reshape.single_paragraph graph.rule stage=1
+  when="ground.reshape_scope source=?source clause=?clause object=?object format=?format link=?link all.selector=?selectors"
+  when="ground.supplied_nominal nominal=?object numbered=true"
   when="syntax.nominal id=?format count.head=1 fold.head=paragraph count.dependent=2 first.dependent=a last.dependent=single"
-  emit="plan.reshape_goal ref.source=?source ref.clause=?clause input_unit=numbered_line output_layout=single_paragraph"
+  emit="plan.reshape_goal ref.source=?source ref.clause=?clause input_unit=numbered_line output_layout=single_paragraph refs.selector=?selectors"

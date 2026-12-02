@@ -4,9 +4,18 @@
 @ground.reshape_scope.object core.slot of=ground.reshape_scope key=object kind=ref type=syntax.nominal required=true
 @ground.reshape_scope.format core.slot of=ground.reshape_scope key=format kind=ref type=syntax.nominal required=true
 @ground.reshape_scope.link core.slot of=ground.reshape_scope key=link kind=ref type=syntax.relation required=true
+@ground.reshape_scope.selector core.slot of=ground.reshape_scope key=selector kind=ref type=sem.supplied_selector
 
 @ground.reshape_frame core.type of=ground.reshape_frame extends=ground.reshape_scope closed=true
 @ground.reshape_frame.listener core.slot of=ground.reshape_frame key=listener kind=ref type=syntax.nominal many=true
+
+@ground.reshape_preservation core.type of=ground.reshape_preservation closed=true
+@ground.reshape_preservation.clause core.slot of=ground.reshape_preservation key=clause kind=ref type=syntax.clause required=true
+@ground.reshape_preservation.object core.slot of=ground.reshape_preservation key=object kind=ref type=syntax.nominal required=true
+@ground.reshape_preservation.format core.slot of=ground.reshape_preservation key=format kind=ref type=syntax.nominal required=true
+@ground.reshape_preservation.constraint core.slot of=ground.reshape_preservation key=constraint kind=ref type=syntax.relation required=true
+@ground.reshape_preservation.content core.slot of=ground.reshape_preservation key=content kind=ref type=syntax.nominal required=true
+@ground.reshape_preservation.action core.slot of=ground.reshape_preservation key=action kind=ref type=syntax.clause
 
 @ground.reshape_count core.type of=ground.reshape_count closed=true
 @ground.reshape_count.format core.slot of=ground.reshape_count key=format kind=ref type=syntax.nominal required=true
@@ -18,6 +27,7 @@
 @plan.reshape_goal.input_unit core.slot of=plan.reshape_goal key=input_unit enum=sentence enum=numbered_line required=true
 @plan.reshape_goal.output_layout core.slot of=plan.reshape_goal key=output_layout enum=bullet_lines enum=single_paragraph required=true
 @plan.reshape_goal.count core.slot of=plan.reshape_goal key=count kind=integer min=1 max=99
+@plan.reshape_goal.selector core.slot of=plan.reshape_goal key=selector kind=ref type=sem.supplied_selector
 
 @plan.reshape_method core.type of=plan.reshape_method closed=true
 @plan.reshape_method.input_unit core.slot of=plan.reshape_method key=input_unit enum=sentence enum=numbered_line required=true

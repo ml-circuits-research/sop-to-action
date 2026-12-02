@@ -8,7 +8,7 @@
   emit="ground.edit_request ref.source=?source ref.passage=?passage string.verb=?verb refs.listener=?listeners"
 
 @edit.passage_nominal graph.rule
-  when="ground.supplied_nominal nominal=?nominal"
+  when="ground.supplied_nominal nominal=?nominal count.numbered=0"
   emit="ground.edit_passage_nominal ref.nominal=?nominal"
 
 @edit.contractions_nominal graph.rule
@@ -31,7 +31,8 @@
 
 @edit.expand_in_passage graph.rule stage=1
   when="ground.edit_request source=?source passage=?passage verb=expand all.listener=?listeners"
-  when="syntax.clause id=?source count.complement=1 complement=?object count.modifier=0"
+  when="ground.supplied_clear_clause clause=?source all.selector=?selectors"
+  when="syntax.clause id=?source count.complement=1 complement=?object"
   when="ground.edit_contractions_nominal nominal=?object"
   when="syntax.relation id=?link count.marker=1 fold.marker=in to=?target different.to=?object count.negation=0"
   when="ground.edit_passage_nominal nominal=?target"
@@ -39,7 +40,8 @@
   unless="syntax.relation different.id=?link"
   unless="syntax.nominal outside.id=?listeners different.id=?object different.id=?target"
   unless="syntax.clause different.id=?source"
-  emit="plan.edit_goal ref.source=?source ref.passage=?passage requirement=expand_contractions"
+  unless="sem.supplied_selector inside.id=?selectors different.nominal=?target"
+  emit="plan.edit_goal ref.source=?source ref.passage=?passage requirement=expand_contractions refs.selector=?selectors"
 
 @edit.expand_by_rewriting graph.rule stage=1
   when="graph.value_class id=edit.revision_verbs all.member=?verbs"
@@ -90,7 +92,7 @@
 @edit.register_style graph.rule stage=2
   when="ground.edit_request source=?source passage=?passage all.listener=?listeners"
   when="ground.edit_target source=?source all.nominal=?targets"
-  when="syntax.clause id=?source count.modifier=0"
+  when="ground.supplied_clear_clause clause=?source all.selector=?selectors"
   when="syntax.relation id=?link to=?style count.marker=1 fold.marker=in count.negation=0"
   when="ground.edit_register_nominal nominal=?style requirement=?requirement"
   unless="syntax.relation id=?link different.from=?source outside.from=?targets"
@@ -98,7 +100,8 @@
   unless="syntax.relation different.id=?link"
   unless="syntax.clause different.id=?source"
   unless="syntax.nominal outside.id=?listeners outside.id=?targets different.id=?style"
-  emit="plan.edit_goal ref.source=?source ref.passage=?passage requirement=?requirement"
+  unless="sem.supplied_selector inside.id=?selectors outside.nominal=?targets"
+  emit="plan.edit_goal ref.source=?source ref.passage=?passage requirement=?requirement refs.selector=?selectors"
 
 @edit.register_adverb graph.rule stage=2
   when="ground.edit_request source=?source passage=?passage all.listener=?listeners"

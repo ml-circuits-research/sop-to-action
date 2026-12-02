@@ -68,7 +68,7 @@
   rule_world=syntax-to-semantics/supplied-directive.sop rule_world=syntax-to-plan/supplied-directive.sop
   internal_type=sem.supplied_directive_shape internal_type=ground.supplied_directive
   rule_world=syntax-to-plan/supplied-nominal.sop context_world=preferences/defaults/supplied-nominal.sop
-  internal_type=ground.supplied_nominal
+  internal_type=ground.supplied_nominal internal_type=ground.supplied_owner internal_type=sem.supplied_selector internal_type=ground.supplied_clear_clause
   rule_world=syntax-to-plan/extract-source.sop
   context_world=preferences/defaults/extract-source.sop
   input_type=turn.passage input_type=nlu.source_envelope input_type=nlu.marker_slot input_type=nlu.source_layout input_type=ground.extract_number input_type=sem.supplied_directive
@@ -111,7 +111,7 @@
   input_type=sem.nominal_phrase output_type=plan.document_act output_type=plan.document_act_ready
 
   rule_world=syntax-to-plan/reshape.sop context_world=preferences/defaults/reshape-grounding.sop
-  internal_type=ground.reshape_frame internal_type=ground.reshape_scope internal_type=ground.reshape_count output_type=plan.reshape_goal
+  internal_type=ground.reshape_preservation internal_type=ground.reshape_frame internal_type=ground.reshape_scope internal_type=ground.reshape_count output_type=plan.reshape_goal
 
 @refine wire.stage
   name=plan_refinement entry=exec.graph interface=graph_rewrite after=syntax_to_plan

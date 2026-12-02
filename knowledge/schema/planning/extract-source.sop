@@ -3,6 +3,7 @@
 @ground.extract_request.passage core.slot of=ground.extract_request key=passage kind=ref type=turn.passage required=true
 @ground.extract_request.object core.slot of=ground.extract_request key=object kind=ref type=syntax.nominal required=true
 @ground.extract_request.listener core.slot of=ground.extract_request key=listener kind=ref type=syntax.nominal
+@ground.extract_request.selector core.slot of=ground.extract_request key=selector kind=ref type=sem.supplied_selector
 
 @ground.extract_limit core.type of=ground.extract_limit closed=true
 @ground.extract_limit.source core.slot of=ground.extract_limit key=source kind=ref type=syntax.clause required=true
@@ -10,6 +11,7 @@
 @ground.extract_limit.nominal core.slot of=ground.extract_limit key=nominal kind=ref type=syntax.nominal required=true
 @ground.extract_limit.token core.slot of=ground.extract_limit key=token kind=string required=true
 @ground.extract_limit.mode core.slot of=ground.extract_limit key=mode enum=max enum=exact required=true
+@ground.extract_limit.selector core.slot of=ground.extract_limit key=selector kind=ref type=sem.supplied_selector
 
 @ground.extract_number core.type of=ground.extract_number closed=true
 @ground.extract_number.word core.slot of=ground.extract_number key=word kind=string required=true
@@ -22,3 +24,4 @@
 @plan.extract_goal.mode core.slot of=plan.extract_goal key=mode enum=max enum=exact required=true
 @plan.extract_goal.limit core.slot of=plan.extract_goal key=limit kind=integer min=1 max=99
 @plan.extract_goal.reference core.slot of=plan.extract_goal key=reference kind=ref type=sem.artifact_reference
+@plan.extract_goal.selector core.slot of=plan.extract_goal key=selector kind=ref type=sem.supplied_selector

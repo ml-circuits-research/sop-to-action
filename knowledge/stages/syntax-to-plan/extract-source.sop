@@ -1,52 +1,54 @@
 # Consume the shared outer-clause witness only for an extraction envelope.
-@extract.request graph.rule
+@extract.request graph.rule stage=1
   when="ground.supplied_directive evidence=?directive"
   when="sem.supplied_directive id=?directive turn=?turn passage=?passage envelope=?envelope clause=?source verb=?verb all.listener=?listeners"
   when="turn.passage id=?passage turn=?turn boundary=?envelope"
   when="nlu.source_envelope id=?envelope purpose=extract verb=?verb"
-  when="syntax.clause id=?source all.subject=?listeners count.modifier=0 count.complement=1 complement=?object"
-  when="ground.supplied_nominal nominal=?object"
+  when="syntax.clause id=?source all.subject=?listeners count.complement=1 complement=?object"
+  when="ground.supplied_nominal nominal=?object count.numbered=0"
+  when="ground.supplied_clear_clause clause=?source all.selector=?selectors"
+  unless="sem.supplied_selector inside.id=?selectors different.nominal=?object"
   unless="syntax.clause different.id=?source"
-  emit="ground.extract_request ref.source=?source ref.passage=?passage ref.object=?object refs.listener=?listeners"
+  emit="ground.extract_request ref.source=?source ref.passage=?passage ref.object=?object refs.listener=?listeners refs.selector=?selectors"
 
 # Without a requested count, the method's configured maximum applies.
-@extract.default_budget graph.rule stage=1
-  when="ground.extract_request source=?source passage=?passage object=?object all.listener=?listeners"
+@extract.default_budget graph.rule stage=2
+  when="ground.extract_request source=?source passage=?passage object=?object all.listener=?listeners all.selector=?selectors"
   unless="syntax.nominal outside.id=?listeners different.id=?object"
   unless="syntax.relation"
-  emit="plan.extract_goal ref.source=?source ref.passage=?passage mode=max"
+  emit="plan.extract_goal ref.source=?source ref.passage=?passage mode=max refs.selector=?selectors"
 
 # The bound sentence nominal must be the request's sole attached constraint.
-@extract.exact graph.rule stage=1
-  when="ground.extract_request source=?source passage=?passage object=?object all.listener=?listeners"
+@extract.exact graph.rule stage=2
+  when="ground.extract_request source=?source passage=?passage object=?object all.listener=?listeners all.selector=?selectors"
   when="syntax.relation id=?link from=?source to=?count different.to=?object count.marker=1 fold.marker=in count.negation=0"
   when="syntax.nominal id=?count matches.head=\"^sentences?$\" count.dependent=1 last.dependent=?token"
   unless="syntax.relation different.id=?link"
   unless="syntax.nominal outside.id=?listeners different.id=?object different.id=?count"
-  emit="ground.extract_limit ref.source=?source ref.passage=?passage ref.nominal=?count string.token=?token mode=exact"
+  emit="ground.extract_limit ref.source=?source ref.passage=?passage ref.nominal=?count string.token=?token mode=exact refs.selector=?selectors"
 
-@extract.explicit_exact graph.rule stage=1
-  when="ground.extract_request source=?source passage=?passage object=?object all.listener=?listeners"
+@extract.explicit_exact graph.rule stage=2
+  when="ground.extract_request source=?source passage=?passage object=?object all.listener=?listeners all.selector=?selectors"
   when="syntax.relation id=?link from=?source to=?count different.to=?object count.marker=1 fold.marker=in count.negation=0"
   when="syntax.nominal id=?count matches.head=\"^sentences?$\" count.dependent=2 first.dependent=exactly last.dependent=?token"
   unless="syntax.relation different.id=?link"
   unless="syntax.nominal outside.id=?listeners different.id=?object different.id=?count"
-  emit="ground.extract_limit ref.source=?source ref.passage=?passage ref.nominal=?count string.token=?token mode=exact"
+  emit="ground.extract_limit ref.source=?source ref.passage=?passage ref.nominal=?count string.token=?token mode=exact refs.selector=?selectors"
 
-@extract.maximum graph.rule stage=1
-  when="ground.extract_request source=?source passage=?passage object=?object all.listener=?listeners"
+@extract.maximum graph.rule stage=2
+  when="ground.extract_request source=?source passage=?passage object=?object all.listener=?listeners all.selector=?selectors"
   when="syntax.relation id=?link from=?source to=?count different.to=?object count.marker=1 fold.marker=in count.negation=0"
   when="syntax.nominal id=?count matches.head=\"^sentences?$\" count.dependent=3 first.dependent=at first.dependent=?at adjacent.dependent=\"?at ?most\" dependent=?most fold.dependent=most last.dependent=?token"
   unless="syntax.nominal id=?count last.dependent=?most"
   unless="syntax.relation different.id=?link"
   unless="syntax.nominal outside.id=?listeners different.id=?object different.id=?count"
-  emit="ground.extract_limit ref.source=?source ref.passage=?passage ref.nominal=?count string.token=?token mode=max"
+  emit="ground.extract_limit ref.source=?source ref.passage=?passage ref.nominal=?count string.token=?token mode=max refs.selector=?selectors"
 
-@extract.word_limit graph.rule stage=2
-  when="ground.extract_limit source=?source passage=?passage fold.token=?word mode=?mode"
+@extract.word_limit graph.rule stage=3
+  when="ground.extract_limit source=?source passage=?passage fold.token=?word mode=?mode all.selector=?selectors"
   when="ground.extract_number word=?word value=?value"
-  emit="plan.extract_goal ref.source=?source ref.passage=?passage mode=?mode limit=?value"
+  emit="plan.extract_goal ref.source=?source ref.passage=?passage mode=?mode limit=?value refs.selector=?selectors"
 
-@extract.digit_limit graph.rule stage=2
-  when="ground.extract_limit source=?source passage=?passage capture.token=\"^(?<value>[1-9][0-9]?)$\" mode=?mode"
-  emit="plan.extract_goal ref.source=?source ref.passage=?passage mode=?mode limit=?value"
+@extract.digit_limit graph.rule stage=3
+  when="ground.extract_limit source=?source passage=?passage capture.token=\"^(?<value>[1-9][0-9]?)$\" mode=?mode all.selector=?selectors"
+  emit="plan.extract_goal ref.source=?source ref.passage=?passage mode=?mode limit=?value refs.selector=?selectors"

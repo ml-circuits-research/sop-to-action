@@ -1,4 +1,6 @@
 @supplied.nominal.source_nouns graph.value_class member="text" member="passage" member="paragraph" member="article" member="report"
-  member="excerpt" member="email" member="message" member="note" member="sentence" member="letter" member="memo" member="document"
+  member="excerpt" member="email" member="message" member="note" member="sentence" member="letter" member="memo" member="document" member="account" member="item" member="bulletin"
 @supplied.nominal.demonstratives graph.value_class member="this" member="following" member="below"
 @supplied.nominal.determiners graph.value_class member="this" member="the" member="following"
+@supplied.nominal.suffixes graph.value_class member="below"
+@supplied.nominal.numbered_determiners graph.value_class member="this" member="the"

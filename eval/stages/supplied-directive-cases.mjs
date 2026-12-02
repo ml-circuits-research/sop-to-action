@@ -39,7 +39,7 @@ export function suppliedPlanningEvidence(header, syntax, clause, purpose) {
   if (!witness) return [];
   return [
     '@' + boundary + ' nlu.source_envelope purpose=' + purpose + ' directive_role=affirmative_operation verb=' + quote(verb)
-      + ' separator=":" max_header=256',
+      + ' separator=":" max_header=256' + (['reshape', 'edit'].includes(purpose) ? ' family=transform' : ''),
     ...(witness.includes(' form=modal ') ? [modals] : []),
     formatSop(spans),
     witness,

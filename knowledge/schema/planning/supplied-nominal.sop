@@ -1,2 +1,21 @@
 @ground.supplied_nominal core.type of=ground.supplied_nominal closed=true
 @ground.supplied_nominal.nominal core.slot of=ground.supplied_nominal key=nominal kind=ref type=syntax.nominal required=true
+
+@ground.supplied_nominal.numbered core.slot of=ground.supplied_nominal key=numbered kind=boolean
+
+@ground.supplied_owner core.type of=ground.supplied_owner closed=true
+@ground.supplied_owner.directive core.slot of=ground.supplied_owner key=directive kind=ref type=sem.supplied_directive required=true
+@ground.supplied_owner.turn core.slot of=ground.supplied_owner key=turn kind=ref type=turn.input required=true
+@ground.supplied_owner.passage core.slot of=ground.supplied_owner key=passage kind=ref type=turn.passage required=true
+@ground.supplied_owner.clause core.slot of=ground.supplied_owner key=clause kind=ref type=syntax.clause required=true
+@ground.supplied_owner.nominal core.slot of=ground.supplied_owner key=nominal kind=ref type=syntax.nominal required=true
+
+@ground.supplied_owner.edge core.slot of=ground.supplied_owner key=edge kind=ref type=syntax.relation
+
+@sem.supplied_selector core.type of=sem.supplied_selector extends=ground.supplied_owner closed=true
+@sem.supplied_selector.head_span core.slot of=sem.supplied_selector key=head_span kind=ref type=turn.lexical_span required=true
+@sem.supplied_selector.marker_span core.slot of=sem.supplied_selector key=marker_span kind=ref type=turn.lexical_span required=true
+
+@ground.supplied_clear_clause core.type of=ground.supplied_clear_clause closed=true
+@ground.supplied_clear_clause.clause core.slot of=ground.supplied_clear_clause key=clause kind=ref type=syntax.clause required=true
+@ground.supplied_clear_clause.selector core.slot of=ground.supplied_clear_clause key=selector kind=ref type=sem.supplied_selector

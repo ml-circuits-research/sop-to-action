@@ -21,3 +21,65 @@
   when="graph.value_class id=supplied.nominal.source_nouns all.member=?heads"
   when="syntax.nominal id=?nominal count.head=1 inside.fold.head=?heads count.dependent=2 first.dependent=the last.dependent=following"
   emit="ground.supplied_nominal ref.nominal=?nominal"
+
+# A source noun following the deictic can appear in the clause's modifier slot.
+# The lexical span order recovers the source reading without rewriting syntax.
+@supplied.nominal_direct_owner graph.rule
+  when="ground.supplied_directive evidence=?directive"
+  when="sem.supplied_directive id=?directive turn=?turn passage=?passage clause=?clause"
+  when="syntax.clause id=?clause count.complement=1 complement=?nominal"
+  when="ground.supplied_nominal nominal=?nominal"
+  emit="ground.supplied_owner ref.directive=?directive ref.turn=?turn ref.passage=?passage ref.clause=?clause ref.nominal=?nominal"
+
+@supplied.nominal_attached_owner graph.rule
+  when="ground.supplied_directive evidence=?directive"
+  when="sem.supplied_directive id=?directive turn=?turn passage=?passage clause=?clause"
+  when="syntax.clause id=?clause count.complement=1 complement=?object"
+  when="syntax.relation id=?edge from=?governor to=?nominal different.to=?object count.marker=1 fold.marker=in count.negation=0 count.attachment=0"
+  unless="syntax.relation id=?edge different.from=?clause different.from=?object"
+  when="ground.supplied_nominal nominal=?nominal"
+  emit="ground.supplied_owner ref.directive=?directive ref.turn=?turn ref.passage=?passage ref.clause=?clause ref.nominal=?nominal ref.edge=?edge"
+
+@supplied.nominal_postposed_selector graph.rule
+  when="ground.supplied_owner directive=?directive turn=?turn passage=?passage clause=?clause nominal=?nominal all.edge=?edges"
+  when="turn.passage id=?passage turn=?turn next.directive_end=?bound"
+  when="graph.value_class id=supplied.nominal.suffixes all.member=?suffixes"
+  when="syntax.clause id=?clause count.modifier=1 modifier=?token inside.fold.modifier=?suffixes"
+  when="syntax.nominal id=?nominal count.head=1 head=?head"
+  when="turn.lexical_span id=?head_span turn=?turn source=?nominal field=head occurrence=1 text=?head next.last=?first"
+  when="turn.lexical_span id=?marker_span turn=?turn source=?clause field=modifier occurrence=1 first=?first last=?first text=?token less.end=?bound"
+  unless="turn.lexical_span turn=?turn source=?nominal field=head occurrence=1 different.id=?head_span"
+  unless="turn.lexical_span turn=?turn source=?clause field=modifier occurrence=1 different.id=?marker_span"
+  emit="sem.supplied_selector ref.directive=?directive ref.turn=?turn ref.passage=?passage ref.clause=?clause ref.nominal=?nominal ref.head_span=?head_span ref.marker_span=?marker_span refs.edge=?edges"
+
+@supplied.nominal_deictic_selector graph.rule
+  when="ground.supplied_owner directive=?directive turn=?turn passage=?passage clause=?clause nominal=?nominal all.edge=?edges"
+  when="turn.passage id=?passage turn=?turn next.directive_end=?bound"
+  when="graph.value_class id=supplied.nominal.source_nouns all.member=?nouns"
+  when="syntax.clause id=?clause count.modifier=1 modifier=?token inside.fold.modifier=?nouns"
+  when="syntax.clause id=?clause complement=?nominal"
+  when="syntax.nominal id=?nominal count.head=1 head=?head fold.head=this count.dependent=0"
+  when="turn.lexical_span id=?head_span turn=?turn source=?nominal field=head occurrence=1 text=?head next.last=?first"
+  when="turn.lexical_span id=?marker_span turn=?turn source=?clause field=modifier occurrence=1 first=?first last=?first text=?token less.end=?bound"
+  unless="turn.lexical_span turn=?turn source=?nominal field=head occurrence=1 different.id=?head_span"
+  unless="turn.lexical_span turn=?turn source=?clause field=modifier occurrence=1 different.id=?marker_span"
+  emit="sem.supplied_selector ref.directive=?directive ref.turn=?turn ref.passage=?passage ref.clause=?clause ref.nominal=?nominal ref.head_span=?head_span ref.marker_span=?marker_span refs.edge=?edges"
+
+@supplied.clear_clause graph.rule
+  when="ground.supplied_directive evidence=?directive"
+  when="sem.supplied_directive id=?directive clause=?clause"
+  when="syntax.clause id=?clause count.modifier=0"
+  emit="ground.supplied_clear_clause ref.clause=?clause"
+
+@supplied.clear_selected_clause graph.rule
+  when="sem.supplied_selector id=?selector clause=?clause"
+  emit="ground.supplied_clear_clause ref.clause=?clause ref.selector=?selector"
+
+@supplied.nominal_numbered graph.rule
+  when="graph.value_class id=supplied.nominal.numbered_determiners all.member=?determiners"
+  when="syntax.nominal id=?nominal count.head=1 fold.head=list count.dependent=2 inside.first.dependent=?determiners last.dependent=numbered"
+  emit="ground.supplied_nominal ref.nominal=?nominal numbered=true"
+
+@supplied.nominal_following_numbered graph.rule
+  when="syntax.nominal id=?nominal count.head=1 fold.head=list count.dependent=3 first.dependent=the dependent=following last.dependent=numbered"
+  emit="ground.supplied_nominal ref.nominal=?nominal numbered=true"
