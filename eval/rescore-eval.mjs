@@ -34,6 +34,12 @@ export function rescoreRun(saved, { evalDir = EVAL_DIR, log = console.log } = {}
         }
         const replies = new Map();
         const hasTranscript = Object.hasOwn(result, 'transcript');
+        if ((result.input ?? undefined) !== testCase.chat.input) {
+          coverage.changed += 1;
+          issues.push(`${label}: saved input profile differs from chat.md; replay required`);
+          strategies[strategy] = { auto: scoreReplyChecks(testCase.expected.checks, replies) };
+          continue;
+        }
         if (hasTranscript && !matchesConversation(result.transcript, testCase.chat.turns)) {
           coverage.changed += 1;
           issues.push(`${label}: saved conversation differs from chat.md; replay required`);
@@ -49,9 +55,13 @@ export function rescoreRun(saved, { evalDir = EVAL_DIR, log = console.log } = {}
             if (typeof check.actual === 'string') replies.set(check.turn, check.actual);
           }
         }
-        const auto = scoreReplyChecks(testCase.expected.checks, replies);
-        const missing = [...new Set(auto.checks.filter((check) => check.ok === null).map((check) => check.turn))];
-        if (missing.length) issues.push(`${label}: no saved reply for turn(s) ${missing.join(', ')}`);
+        const sources = new Map((result.transcript ?? []).map(t => [t.n, t.sources]));
+        const auto = scoreReplyChecks(testCase.expected.checks, replies, sources);
+        const missing = auto.checks.filter((check) => check.ok === null);
+        const missingReplies = [...new Set(missing.filter((check) => check.actual === null).map((check) => check.turn))];
+        const missingEvidence = [...new Set(missing.filter((check) => check.actual !== null).map((check) => check.turn))];
+        if (missingReplies.length) issues.push(`${label}: no saved reply for turn(s) ${missingReplies.join(', ')}`);
+        if (missingEvidence.length) issues.push(`${label}: no saved reply evidence for turn(s) ${missingEvidence.join(', ')}`);
         strategies[strategy] = { ...result, auto };
       }
     }

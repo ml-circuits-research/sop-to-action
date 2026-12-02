@@ -14,8 +14,11 @@ import {
   parseChatMd,
   parseCliArgs,
   parseExpectedMd,
+  replySources,
+  scoreReplyChecks,
   strategyHeading,
 } from '../eval/run-eval.mjs';
+import { Circuit } from '../src/core/circuit.mjs';
 import { mergeJudgeScores } from '../eval/apply-judge-scores.mjs';
 import { rescoreRun } from '../eval/rescore-eval.mjs';
 
@@ -60,6 +63,8 @@ test('parseChatMd reads header fields and numbered turns, ignoring other lines',
   const seed = parseChatMd(readFileSync(p('eval/cases/smoke/chat.md'), 'utf8'));
   assert.equal(seed.caseId, 'smoke');
   assert.equal(seed.turns.length, 4);
+  assert.equal(parseChatMd(CHAT_FIXTURE.replace('Case: smoke', 'Case: smoke\nInput: cli')).input, 'cli');
+  assert.throws(() => parseChatMd(CHAT_FIXTURE.replace('Case: smoke', 'Case: smoke\nInput: unknown')), /Unknown eval input profile/);
 });
 
 test('parseExpectedMd reads auto checks (with accept alternatives) and judge hints verbatim', () => {
@@ -169,6 +174,30 @@ test('structured checks score a whole reply and compose on the same turn', () =>
   assert.deepEqual(evaluate(''), [false, false, false]);
   assert.throws(() => parseExpectedMd('## Auto checks\n- turn 6 max sentences: many'), /Invalid auto check value/);
   assert.throws(() => parseExpectedMd('## Auto checks\n- turn 6 max sentence: 1'), /Invalid auto check/);
+  const [minimum] = parseExpectedMd('## Auto checks\n- turn 6 min sentences: 2').checks;
+  assert.equal(checkFinalAnswer('A fox slipped out of the gate.', minimum).ok, false);
+  assert.equal(checkFinalAnswer('A fox slipped out of the gate. No one noticed.', minimum).ok, true);
+  assert.throws(() => parseExpectedMd('## Auto checks\n- turn 6 min sentences: 0'), /Invalid auto check value/);
+});
+
+test('source checks require a referenced finding spoken in the reply', () => {
+  const circuit = Circuit.fromSop(`
+@reply1 chat.reply moves=$move
+@move discourse.move finding=$fact finding=$other
+@fact solve.finding text="Clay tablets survive." source_shard=culture/history source_wire=k.tablets
+@other solve.finding text="Papyrus survives." source_shard=culture/history source_wire=k.papyrus
+@unused solve.finding text="Clay tablets survive." source_shard=culture/written source_wire=k.unused
+`);
+  const [check] = parseExpectedMd('## Auto checks\n- turn 13 source shard: culture/').checks;
+  const reply = 'Clay tablets survive.';
+  const replies = new Map([[13, reply]]);
+  const captured = replySources(circuit, reply);
+  assert.deepEqual(captured, [{ shard: 'culture/history', wire: 'k.tablets' }]);
+  assert.deepEqual(replySources(circuit, 'Clay tabletss survive.'), []);
+  assert.equal(scoreReplyChecks([check], replies, new Map([[13, captured]])).passed, 1);
+  assert.equal(scoreReplyChecks([check], replies, new Map([[13, []]])).checks[0].ok, false);
+  assert.equal(scoreReplyChecks([check], replies, new Map([[13, [{ shard: 42, wire: 'invalid' }]]])).unscored, 1);
+  assert.equal(scoreReplyChecks([check], replies).checks[0].ok, null);
 });
 
 test('eval reader shares valid parses across discourse and single turns', async () => {
@@ -299,6 +328,38 @@ test('rescore CLI prints legacy coverage and strategy correctness without rewrit
   assert.equal(readFileSync(savedPath, 'utf8'), saved);
 });
 
+test('rescore distinguishes missing source evidence from missing saved replies', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'sop-eval-rescore-source-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const caseDir = join(dir, 'cases', 'smoke');
+  const cliChat = CHAT_FIXTURE.replace('Case: smoke', 'Case: smoke\nInput: cli');
+  mkdirSync(caseDir, { recursive: true });
+  writeFileSync(join(caseDir, 'chat.md'), cliChat);
+  writeFileSync(join(caseDir, 'expected.md'), [
+    '## Auto checks',
+    '- turn 3 exact: no',
+    '- turn 4 exact: 2',
+    '- turn 4 source shard: culture/',
+  ].join('\n'));
+  const saved = minimalRun();
+  const slot = saved.results.spacy.smoke;
+  slot['decision-table'].input = 'cli';
+  slot['decision-table'].transcript = parseChatMd(cliChat).turns.map((turn) => ({
+    n: turn.n, user: turn.text, ...(turn.n === 4 ? { assistant: '2.' } : {}),
+  }));
+  const { coverage, issues, run } = rescoreRun(saved, { evalDir: dir });
+  assert.deepEqual(coverage, { full: 1, legacy: 0, changed: 1, unavailable: 0 });
+  assert.deepEqual(issues, [
+    'spacy / smoke / decision-table: no saved reply for turn(s) 3',
+    'spacy / smoke / decision-table: no saved reply evidence for turn(s) 4',
+    'spacy / smoke / guided-synthesis: saved input profile differs from chat.md; replay required',
+  ]);
+  assert.deepEqual(run.results.spacy.smoke['decision-table'].auto.checks.map((check) => check.ok), [null, true, null]);
+  slot['decision-table'].transcript.at(-1).sources = [];
+  const withEmptyEvidence = rescoreRun(saved, { evalDir: dir });
+  assert.deepEqual(withEmptyEvidence.run.results.spacy.smoke['decision-table'].auto.checks.map((check) => check.ok), [null, true, false]);
+});
+
 test('mergeJudgeScores fills naturalness/correctness/judgeNote without mutating the input', () => {
   const run = minimalRun();
   const { run: merged, applied, warnings } = mergeJudgeScores(run, {
@@ -409,3 +470,28 @@ test('run-eval.mjs end-to-end on the smoke case (decision-table)', { skip: proce
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('CLI replay saves original text, spelling changes, and spoken evidence for offline scoring',
+  { skip: process.env.RUN_EVAL_E2E !== '1' }, async (t) => {
+    const { runEval } = await import('../eval/run-eval.mjs');
+    const dir = mkdtempSync(join(tmpdir(), 'sop-eval-cli-replay-'));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const caseDir = join(dir, 'cases', 'cli-replay');
+    mkdirSync(caseDir, { recursive: true });
+    writeFileSync(join(caseDir, 'chat.md'), '# CLI replay\nInput: cli\n## Turns\n1: WHo are you?\n2: Tell me a random fact.\n');
+    writeFileSync(join(caseDir, 'expected.md'), '## Auto checks\n- turn 1 contains: Olivaw\n- turn 2 source shard: culture/\n');
+    const run = await runEval({
+      caseIds: 'cli-replay', strategies: 'decision-table', nlus: 'hmm-rules', evalDir: dir,
+      writeArtifacts: false, log: () => {},
+    });
+    const slot = run.results['hmm-rules']['cli-replay']['decision-table'];
+    assert.equal(slot.input, 'cli');
+    assert.equal(slot.transcript[0].user, 'WHo are you?');
+    assert.equal(slot.transcript[0].cleanText, 'Who are you?');
+    assert.ok(slot.transcript[1].sources.some(({ shard, wire }) => shard.startsWith('culture/') && wire));
+    assert.equal(slot.auto.passed, 2);
+    const rescored = rescoreRun(JSON.parse(JSON.stringify(run)), { evalDir: dir });
+    assert.deepEqual(rescored.issues, []);
+    assert.deepEqual(rescored.run.results['hmm-rules']['cli-replay']['decision-table'].auto, slot.auto);
+    assert.equal(existsSync(join(dir, 'last-run.json')), false);
+  });

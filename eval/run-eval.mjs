@@ -3,7 +3,7 @@
  * run-eval.mjs — file-based, turn-by-turn chat evaluation runner for sop-to-action.
  *
  * Cases live as folders `eval/cases/<case-id>/` with:
- *   - chat.md     : header (# title, Case:, Focus:) + "## Turns" with "N: text" user turns
+ *   - chat.md     : header (# title, Case:, Focus:, optional Input:) + "## Turns" with "N: text" user turns
  *   - expected.md : "## Auto checks" ("- turn N expects: X accept: a|b") + "## Judge hints"
  *   - response.md : written by this runner (the final ANSWERS per strategy, no transcripts)
  *
@@ -19,7 +19,7 @@
  *   eval/judge/tasks/<case>.<strategy>.md       — optional LLM judge tasks
  *
  * Auto checks run without an LLM. Legacy checks match short replies and new
- * cases can explicitly check the whole answer, required phrases, or brevity.
+ * cases can check the whole answer, required phrases, sentence count, and spoken evidence.
  *
  * The LLM judge is optional: it scores naturalness/correctness 1-10 per case per
  * strategy into eval/judge/scores.json, merged later by eval/apply-judge-scores.mjs.
@@ -41,6 +41,8 @@ import { join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { AVAILABLE_STRATEGIES, createSynthesizer } from '../src/index.mjs';
 import { createNluReader, splitSentencesClean } from '../src/nlu/reader.mjs';
+import { attrFirst, attrValues } from '../src/core/sop.mjs';
+import { createSpellBridge } from '../demo-chat/spell-bridge.mjs';
 import { createMetricScorer } from './metrics/index.mjs';
 
 export const EVAL_DIR = fileURLToPath(new URL('.', import.meta.url));
@@ -79,6 +81,11 @@ export function parseChatMd(text) {
     }
     if (!inTurns) {
       if (line.startsWith('Case:')) out.caseId = line.slice(5).trim();
+      else if (line.startsWith('Input:')) {
+        const mode = line.slice(6).trim();
+        if (mode !== 'cli') throw new Error(`Unknown eval input profile: ${mode}`);
+        out.input = mode;
+      }
       else if (line.startsWith('Focus:')) out.focus = line.slice(6).trim();
       continue;
     }
@@ -110,7 +117,7 @@ export function parseExpectedMd(text) {
       continue;
     }
     if (section === 'auto checks' && line.startsWith('- ')) {
-      const m = /^turn\s+(\d+)\s+(expects|exact|contains|excludes|max sentences):\s*(.*)$/.exec(line.slice(2).trim());
+      const m = /^turn\s+(\d+)\s+(expects|exact|contains|excludes|min sentences|max sentences|source shard):\s*(.*)$/.exec(line.slice(2).trim());
       if (!m) {
         if (/^- turn\s/.test(line)) throw new Error(`Invalid auto check: ${line}`);
         continue;
@@ -124,7 +131,7 @@ export function parseExpectedMd(text) {
         expected = expected.slice(0, accIdx);
       }
       expected = expected.trim();
-      if (!expected || (mode === 'max sentences' && (!/^[1-9]\d*$/.test(expected) || accept.length))) {
+      if (!expected || (['max sentences', 'min sentences'].includes(mode) && (!/^[1-9]\d*$/.test(expected) || accept.length))) {
         throw new Error(`Invalid auto check value: ${line}`);
       }
       const check = { turn: Number(turn), expected, accept };
@@ -287,8 +294,8 @@ export function checkFinalAnswer(reply, check = {}) {
     return { ok, matched: matched ?? null };
   }
   const sentences = splitSentencesClean(actual);
-  if (check.mode === 'max sentences') {
-    const ok = sentences.length > 0 && sentences.length <= Number(check.expected);
+  if (check.mode === 'max sentences' || check.mode === 'min sentences') {
+    const ok = sentences.length > 0 && (check.mode === 'min sentences' ? sentences.length >= Number(check.expected) : sentences.length <= Number(check.expected));
     return { ok, matched: ok ? check.expected : null };
   }
   const firstSentenceTokens = tokenizeAnswer(sentences[0] ?? '');
@@ -303,8 +310,31 @@ export function checkFinalAnswer(reply, check = {}) {
   return { ok: false, matched: null };
 }
 
-/** Score only turns with saved replies. Missing replies reduce coverage. */
-export function scoreReplyChecks(checks, replyByTurn) {
+/** References from a spoken move to a finding whose text is present in the actual reply. */
+export function replySources(circuit, reply) {
+  const answer = tokenizeAnswer(reply);
+  const sources = new Map();
+  for (const move of attrValues(circuit.get('reply1'), 'moves')) {
+    for (const id of attrValues(circuit.get(move), 'finding')) {
+      const finding = circuit.get(id);
+      const clause = tokenizeAnswer(attrFirst(finding, 'text', ''));
+      const shard = attrFirst(finding, 'source_shard', '');
+      const wire = attrFirst(finding, 'source_wire', '');
+      if (shard && wire && containsTokenRun(answer, clause)) {
+        sources.set(JSON.stringify([shard, wire]), { shard, wire });
+      }
+    }
+  }
+  return [...sources.values()];
+}
+
+function validReplySource(source) {
+  return typeof source?.shard === 'string' && source.shard.length > 0
+    && typeof source?.wire === 'string' && source.wire.length > 0;
+}
+
+/** Missing replies or evidence reduce scored coverage. A saved empty source list is evidence of no source. */
+export function scoreReplyChecks(checks, replyByTurn, sourcesByTurn = new Map()) {
   let passed = 0;
   let total = 0;
   const records = checks.map((check) => {
@@ -312,7 +342,16 @@ export function scoreReplyChecks(checks, replyByTurn) {
     const actual = replyByTurn.get(turn);
     const record = { turn, expected, ...(mode ? { mode } : {}) };
     if (typeof actual !== 'string') return { ...record, actual: null, ok: null };
-    const verdict = checkFinalAnswer(actual, check);
+    let verdict;
+    if (mode === 'source shard') {
+      const sources = sourcesByTurn.get(turn);
+      if (!Array.isArray(sources) || !sources.every(validReplySource)) return { ...record, actual, ok: null };
+      const ok = sources.some(({ shard }) => [expected, ...(check.accept || [])].some(
+        key => key.endsWith('/') ? shard.startsWith(key) : shard === key));
+      verdict = { ok };
+    } else {
+      verdict = checkFinalAnswer(actual, check);
+    }
     total += 1;
     if (verdict.ok) passed += 1;
     return { ...record, actual, ok: verdict.ok, ...(verdict.near ? { near: true } : {}) };
@@ -674,6 +713,18 @@ export async function runEval({
 
   const cases = caseIdList.map((id) => loadEvalCase(id, evalDir, log));
 
+  const cliCases = cases.filter(cs => cs.chat.input === 'cli');
+  if (cliCases.length) {
+    const spelling = await createSpellBridge({ strategy: 'hybrid' });
+    try {
+      for (const cs of cliCases) {
+        for (const turn of cs.chat.turns) turn.cleanText = (await spelling.check(turn.text)).cleanText;
+      }
+    } finally {
+      await spelling.close();
+    }
+  }
+
   const runAt = new Date().toISOString();
   const run = { runAt, seed, nlu: [], strategies: [...strategyList], cases: [...caseIdList], results: {} };
 
@@ -699,17 +750,26 @@ export async function runEval({
           run.results[nluName][cs.id] = {};
           for (const strategy of strategyList) {
             const t0 = Date.now();
-            const synth = await createSynthesizer({ strategy, nluReader: reader, seed });
+            const synth = await createSynthesizer({ strategy, nluReader: reader, seed, storage: cs.chat.input === 'cli' ? 'sqlite' : 'memory' });
             try {
               const session = synth.createSession();
               const replyByTurn = new Map();
               const transcript = [];
+              const sourcesByTurn = new Map();
               const turnMetrics = [];
               const priorReplies = [];
               for (const turn of cs.chat.turns) {
-                const res = await session.turn(turn.text);
+                const res = await session.turn(turn.cleanText ?? turn.text);
                 replyByTurn.set(turn.n, res.reply);
-                transcript.push({ n: turn.n, user: turn.text, assistant: res.reply });
+                const record = { n: turn.n, user: turn.text, assistant: res.reply };
+                if (cs.chat.input === 'cli') {
+                  if (turn.cleanText !== turn.text) record.cleanText = turn.cleanText;
+                }
+                if (cs.chat.input === 'cli' || cs.expected.checks.some(c => c.turn === turn.n && c.mode === 'source shard')) {
+                  record.sources = replySources(res.circuit, res.reply);
+                  sourcesByTurn.set(turn.n, record.sources);
+                }
+                transcript.push(record);
                 turnMetrics.push(metricScorer.scoreTurn({
                   turn: turn.n,
                   userText: turn.text,
@@ -720,10 +780,11 @@ export async function runEval({
                 }));
                 priorReplies.push(res.reply);
               }
-              const auto = scoreReplyChecks(cs.expected.checks, replyByTurn);
+              const auto = scoreReplyChecks(cs.expected.checks, replyByTurn, sourcesByTurn);
               const metrics = metricScorer.summarize(turnMetrics);
               run.results[nluName][cs.id][strategy] = {
                 auto,
+                ...(cs.chat.input && { input: cs.chat.input }),
                 transcript,
                 metrics,
                 naturalness: null,

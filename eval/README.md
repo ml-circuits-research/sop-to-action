@@ -61,6 +61,10 @@ Focus: greeting, name memory, penguin knowledge
 2: Can penguins fly? Answer with a single word: yes or no.
 ```
 
+Cases that reproduce a demo CLI conversation can add `Input: cli` to the
+header. The runner uses the CLI's hybrid spelling and SQLite storage. Runs keep
+the original user text and record `cleanText` when spelling changes it.
+
 ### `expected.md`
 
 Markdown with an `## Auto checks` section and a `## Judge hints` section:
@@ -82,8 +86,10 @@ Markdown with an `## Auto checks` section and a `## Judge hints` section:
   as consecutive whole words.
 - `- turn <N> excludes: <phrase>` — require a nonempty reply with none of the
   listed phrases. Phrase checks compare words and cannot infer meaning or negation.
-- `- turn <N> max sentences: <count>` — require a nonempty reply within the
-  sentence limit. Each line counts as one check, including several on the same turn.
+- `- turn <N> min sentences: <count>` and `max sentences: <count>` require a
+  nonempty reply within the specified bounds. Each line counts as one check.
+- `- turn <N> source shard: <shard>` requires a sourced finding in the spoken
+  reply. A trailing slash matches a shard prefix, such as `culture/`.
 - ` accept: <alt1>|<alt2>` — optional accepted alternatives on the same line.
 - `## Judge hints` — case-author notes for inspecting a disagreement after scoring.
 
@@ -196,11 +202,15 @@ npm run eval:rescore -- --run path/to/saved-run.json
 ```
 
 The command applies the current case checks to replies in a saved run and prints
-the results. It uses no NLU or synthesis and leaves the saved run untouched. If
-the user turns differ from the saved transcript in order, number, or text, replay
-the case before scoring it. Legacy reports store replies only for previously
-checked turns, so their conversation context cannot be verified. Checks without
-a saved reply are reported as unscored and excluded from the denominator.
+the results without invoking NLU or synthesis or changing the saved run. Replay
+the case when its input profile or the order, number, or text of the user turns
+has changed. Legacy reports contain replies only for previously checked turns
+and lack a complete conversation to verify.
+
+A missing saved reply and missing source evidence produce separate diagnostics.
+Both leave the affected check unscored and exclude it from the denominator. A
+saved empty source list means the reply had no qualifying source and counts as
+a failed source check. Other reply checks can still use that turn's saved text.
 
 ## Judge flow (optional LLM supervision)
 
