@@ -45,3 +45,37 @@ test('a grounded artifact request carries no downstream execution or realization
   assert.deepEqual(result.circuit.byType('session.artifact'), []);
   assert.equal(result.meta.status, 'unsupported');
 });
+
+test('artifact revision requests retain their matching lexical form as required evidence', async (t) => {
+  const synthesizer = await createSynthesizer({
+    storage: 'memory', records: [], nluReader: { name: 'revision-syntax-fixture' },
+  });
+  t.after(() => synthesizer.close());
+  const forms = [
+    { text: 'Shorten it.', verb: 'Shorten', modifier: '', policy: 'revision.form.shorten', operation: 'shorten' },
+    { text: 'Make it larger.', verb: 'Make', modifier: ' modifier="larger"', policy: 'revision.form.make_larger', operation: 'expand' },
+  ];
+  for (const { text, verb, modifier, policy, operation } of forms) {
+    const result = await synthesizer.createSession().turn(text, {
+      syntaxSopOverride: [
+        `@revise syntax.clause form=imperative verb="${verb}" complement=$object${modifier}`,
+        '@object syntax.nominal head="it"',
+      ].join('\n'),
+    });
+    const [request] = result.circuit.byType('sem.artifact_request');
+    assert.equal(attrFirst(request, 'form'), policy);
+    assert.equal(attrFirst(request, 'operation'), operation);
+  }
+
+  const source = [
+    '@revise syntax.clause form=imperative verb="Shorten" complement=$object',
+    '@object syntax.nominal head="it"',
+    '@form sem.artifact_revision_form verb="shorten" operation=shorten',
+    '@request sem.artifact_request source=$revise object=$object operation=shorten',
+  ].join('\n');
+  const validation = (form) => synthesizer.schemaValidator.validate(parseSop(source + form), { strictUnknownTypes: true });
+  assert.equal(validation(' form=$form').ok, true);
+  for (const [form, reason] of [['', 'open-key'], [' form=$object', 'domain'], [' form=$absent', 'dangling-ref']]) {
+    assert.ok(validation(form).violations.some(({ id, key, kind }) => id === 'request' && key === 'form' && kind === reason));
+  }
+});

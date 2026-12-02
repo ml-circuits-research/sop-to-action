@@ -1,6 +1,9 @@
 @sem.nominal_phrase core.type of=sem.nominal_phrase closed=true
 @sem.nominal_phrase.turn core.slot of=sem.nominal_phrase key=turn kind=ref type=turn.input required=true
 @sem.nominal_phrase.root core.slot of=sem.nominal_phrase key=root kind=ref type=syntax.nominal required=true
+@sem.nominal_phrase.governor core.slot of=sem.nominal_phrase key=governor kind=ref type=syntax.clause type=syntax.relation required=true
+@sem.nominal_phrase.role core.slot of=sem.nominal_phrase key=role enum=subject enum=complement enum=relation_target required=true
+@sem.nominal_phrase.policy core.slot of=sem.nominal_phrase key=policy kind=ref type=sem.nominal_phrase_policy required=true
 @sem.nominal_phrase.nominal core.slot of=sem.nominal_phrase key=nominal kind=ref type=syntax.nominal many=true required=true
 @sem.nominal_phrase.relation core.slot of=sem.nominal_phrase key=relation kind=ref type=syntax.relation many=true
 @sem.nominal_phrase.span core.slot of=sem.nominal_phrase key=span kind=ref type=turn.lexical_span many=true required=true

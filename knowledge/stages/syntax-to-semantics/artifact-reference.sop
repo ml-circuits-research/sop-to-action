@@ -1,7 +1,7 @@
 # This scope recognizes an outer imperative with a single governed object.
 @artifact.direct_revision graph.rule
   when="syntax.clause id=?source form=imperative fold.verb=?verb count.auxiliary=0 count.negation=0 count.subject=0 count.modifier=0 count.ellipsis=0 count.complement=1 complement=?object"
-  when="sem.artifact_revision_form verb=?verb count.modifier=0 operation=?operation"
+  when="sem.artifact_revision_form id=?form verb=?verb count.modifier=0 operation=?operation"
   when="turn.input matches.text=\"\\\\S\""
   unless="turn.input matches.text=\"[\\\"“”«»„\\\\x60]|(?<![\\\\p{L}\\\\p{N}])['‘’]|['‘’](?![\\\\p{L}\\\\p{N}])\""
   unless="syntax.clause id=?source different.fold.discourse=please"
@@ -10,11 +10,11 @@
   unless="syntax.relation to=?source"
   unless="syntax.relation from=?object"
   unless="turn.passage"
-  emit="sem.artifact_request ref.source=?source ref.object=?object operation=?operation"
+  emit="sem.artifact_request ref.source=?source ref.object=?object ref.form=?form operation=?operation"
 
 @artifact.comparative_revision graph.rule
   when="syntax.clause id=?source form=imperative fold.verb=?verb count.modifier=1 fold.modifier=?modifier count.auxiliary=0 count.negation=0 count.subject=0 count.ellipsis=0 count.complement=1 complement=?object"
-  when="sem.artifact_revision_form verb=?verb modifier=?modifier operation=?operation"
+  when="sem.artifact_revision_form id=?form verb=?verb modifier=?modifier operation=?operation"
   when="turn.input matches.text=\"\\\\S\""
   unless="turn.input matches.text=\"[\\\"“”«»„\\\\x60]|(?<![\\\\p{L}\\\\p{N}])['‘’]|['‘’](?![\\\\p{L}\\\\p{N}])\""
   unless="syntax.clause id=?source different.fold.discourse=please"
@@ -23,7 +23,7 @@
   unless="syntax.relation to=?source"
   unless="syntax.relation from=?object"
   unless="turn.passage"
-  emit="sem.artifact_request ref.source=?source ref.object=?object operation=?operation"
+  emit="sem.artifact_request ref.source=?source ref.object=?object ref.form=?form operation=?operation"
 
 @artifact.pronominal_target graph.rule stage=1
   when="sem.artifact_request id=?request object=?object"

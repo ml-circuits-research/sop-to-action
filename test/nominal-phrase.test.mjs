@@ -36,6 +36,11 @@ test('nominal phrase retains exact UTF16 surface text and source-ordered nested 
   assert.equal(Number(attrFirst(outer, 'end')), text.indexOf('.'));
   assert.deepEqual(attrValues(outer, 'nominal'), ['z', 'b', 'a']);
   assert.deepEqual(attrValues(outer, 'relation'), ['z_of', 'a_for']);
+  assert.equal(attrFirst(outer, 'governor'), 'clause');
+  assert.equal(attrFirst(outer, 'role'), 'complement');
+  assert.equal(attrFirst(outer, 'policy'), 'nominal.phrase.policy');
+  assert.equal(attrFirst(evidence.get('b'), 'governor'), 'z_of');
+  assert.equal(attrFirst(evidence.get('b'), 'role'), 'relation_target');
   const inventory = new Map(lexicalSpans('turn.input', text, syntax).map(wire => [wire.id, wire]));
   assert.deepEqual(attrValues(outer, 'span').map(span => attrFirst(inventory.get(span), 'text')),
     ['a', '𐐀lder-Blue', 'copy', 'of', 'the', 'receipt', 'for', 'January']);
@@ -60,4 +65,18 @@ test('incomplete, discontiguous, competing and coordinated graphs supply no cont
   const coordinated = syntax.replace('complement=$z', 'complement=$group')
     + '\n@group syntax.coordination conjunct=$z conjunct=$b conjunction="and"';
   assert.equal(phrases(text.replace('copy of', 'copy and of'), coordinated).has('z'), false);
+});
+
+
+test('a nominal phrase requires a grammatical owner, role and assembly policy', () => {
+  const outer = phrases(text, syntax).get('z');
+  const turn = new Circuit().makeWire('turn.input', 'turn.input', { text }, { text: 'string' });
+  const context = [turn, ...lexicalSpans(turn.id, text, syntax), ...parseSop(syntax), ...defaults];
+  assert.deepEqual(validator.validate([...context, outer]).violations, []);
+  for (const key of ['governor', 'role', 'policy']) {
+    const incomplete = structuredClone(outer);
+    delete incomplete.attrs[key];
+    const { violations } = validator.validate([...context, incomplete]);
+    assert.deepEqual(violations, [{ kind: 'open-key', id: outer.id, type: outer.type, key }]);
+  }
 });

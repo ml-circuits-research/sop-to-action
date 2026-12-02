@@ -26,7 +26,7 @@
 # A document or its authoring clause can introduce an audience or topic.
 @document.audience graph.rule stage=1
   when="plan.document_goal id=?goal clause=?clause artifact=?artifact"
-  when="syntax.relation id=?relation to=?target different.to=?artifact count.marker=1 inside.fold.marker=\"to for\" count.negation=0"
+  when="syntax.relation id=?relation to=?target different.to=?artifact count.marker=1 inside.fold.marker=\"to for\" count.negation=0 count.attachment=0"
   when="syntax.nominal id=?target head=?head all.dependent=?prefix"
   when="graph.value_class id=document.unresolved_audiences all.member=?pronouns"
   unless="syntax.relation id=?relation different.from=?clause different.from=?artifact"
@@ -36,7 +36,7 @@
 
 @document.purpose graph.rule stage=1
   when="plan.document_goal id=?goal clause=?clause artifact=?artifact"
-  when="syntax.relation id=?relation to=?target different.to=?artifact count.marker=1 inside.fold.marker=\"about regarding concerning\" count.negation=0"
+  when="syntax.relation id=?relation to=?target different.to=?artifact count.marker=1 inside.fold.marker=\"about regarding concerning\" count.negation=0 count.attachment=0"
   when="syntax.nominal id=?target head=?head all.dependent=?prefix"
   unless="syntax.relation id=?relation different.from=?clause different.from=?artifact"
   unless="syntax.relation from=?target"
@@ -46,7 +46,7 @@
 # Complex or coordinated continuations stay visible in residual scope.
 @document.infinitive_purpose graph.rule stage=1
   when="plan.document_goal id=?goal clause=?clause artifact=?artifact"
-  when="syntax.relation id=?relation to=?action count.marker=1 fold.marker=to marker=?marker count.negation=0"
+  when="syntax.relation id=?relation to=?action count.marker=1 fold.marker=to marker=?marker count.negation=0 count.attachment=0"
   when="graph.value_class id=document.purposes all.member=?purposes"
   when="syntax.clause id=?action form=nonfinite inside.fold.verb=?purposes verb=?verb count.subject=0 count.complement=1 complement=?target count.auxiliary=0 count.negation=0 count.modifier=0 count.discourse=0 count.ellipsis=0"
   when="syntax.nominal id=?target head=?head all.dependent=?prefix"
@@ -65,7 +65,7 @@
 
 @document.prepositional_tone graph.rule stage=1
   when="plan.document_goal id=?goal clause=?clause artifact=?artifact"
-  when="syntax.relation id=?relation to=?target different.to=?artifact count.marker=1 fold.marker=in count.negation=0"
+  when="syntax.relation id=?relation to=?target different.to=?artifact count.marker=1 fold.marker=in count.negation=0 count.attachment=0"
   when="graph.value_class id=document.tones all.member=?tones"
   when="syntax.nominal id=?target inside.fold.head=\"tone register style\" range.count.dependent=\"1 2\" inside.last.dependent=?tones last.dependent=?tone"
   when="graph.value_class id=document.articles all.member=?articles"

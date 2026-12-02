@@ -12,6 +12,16 @@
 
 @ground.document_act_head.frame core.slot of=ground.document_act_head key=frame kind=ref type=ground.document_act_frame required=true
 
+@ground.document_object_port core.type of=ground.document_object_port closed=true
+@ground.document_object_port.goal core.slot of=ground.document_object_port key=goal kind=ref type=plan.document_goal required=true
+@ground.document_object_port.act core.slot of=ground.document_object_port key=act enum=request required=true
+@ground.document_object_port.predicate core.slot of=ground.document_object_port key=predicate kind=ref type=syntax.clause required=true
+@ground.document_object_port.evidence core.slot of=ground.document_object_port key=evidence kind=ref type=syntax.relation required=true
+@ground.document_object_port.governor core.slot of=ground.document_object_port key=governor kind=ref type=syntax.clause type=syntax.relation required=true
+@ground.document_object_port.role core.slot of=ground.document_object_port key=role enum=complement enum=relation_target required=true
+@ground.document_object_port.object_source core.slot of=ground.document_object_port key=object_source kind=ref type=syntax.nominal required=true
+@ground.document_object_port.object_relation core.slot of=ground.document_object_port key=object_relation kind=ref type=syntax.relation
+
 @plan.document_act core.type of=plan.document_act closed=true
 @plan.document_act.goal core.slot of=plan.document_act key=goal kind=ref type=plan.document_goal required=true
 @plan.document_act.act core.slot of=plan.document_act key=act enum=request required=true

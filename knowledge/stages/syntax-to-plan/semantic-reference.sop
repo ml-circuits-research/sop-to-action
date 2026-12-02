@@ -1,5 +1,6 @@
 @property.resolved_possessor graph.rule stage=3
-  when="sem.reference id=?reference candidate=?candidate mention=?mention focus=?focus entity=?entity governor=?clause binding=possessive_role"
+  when="sem.reference id=?reference candidate=?candidate site=?site mention=?mention focus=?focus entity=?entity governor=?clause binding=possessive_role"
+  when="sem.reference_site id=?site mention=?mention governor=?clause binding=possessive_role"
   when="sem.reference_candidate id=?candidate mention=?mention focus=?focus entity=?entity"
   when="sem.mention id=?mention nominal=?property role=possessor"
   when="ground.property_target source=?clause property=?property relation=?relation all.participant=?participants"
@@ -15,7 +16,8 @@
   emit="plan.goal ref.source=?clause ref.context=?focus ref.property_source=?reference ref.property_nominal=?property relation=?relation string.label=?entity"
 
 @property.resolved_of_object graph.rule stage=3
-  when="sem.reference id=?reference candidate=?candidate mention=?mention focus=?focus entity=?entity governor=?edge binding=prepositional_object"
+  when="sem.reference id=?reference candidate=?candidate site=?site mention=?mention focus=?focus entity=?entity governor=?edge binding=prepositional_object"
+  when="sem.reference_site id=?site mention=?mention governor=?edge binding=prepositional_object"
   when="sem.reference_candidate id=?candidate mention=?mention focus=?focus entity=?entity"
   when="sem.mention id=?mention nominal=?nominal role=referent"
   when="syntax.relation id=?edge from=?property to=?nominal different.from=?nominal count.marker=1 fold.marker=of count.negation=0 count.attachment=0"

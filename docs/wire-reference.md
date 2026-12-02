@@ -172,7 +172,7 @@ Internal semantic-stage request to assemble source-aligned nominal phrases from 
 | Attribute | Cardinality | Type or values |
 | --- | --- | --- |
 | `policy` | 1 | sem.nominal_phrase_policy |
-| `input` | 1+ | turn.input, turn.lexical_span, syntax.clause, syntax.nominal, syntax.relation, sem.nominal_phrase_policy |
+| `input` | 1+ | turn.input, turn.passage, turn.lexical_span, syntax.clause, syntax.nominal, syntax.relation, sem.nominal_phrase_policy |
 
 ### `sem.nominal_phrase`
 
@@ -182,6 +182,9 @@ An exactly aligned nominal constituent and the evidence for its lexical span. A 
 | --- | --- | --- | --- |
 | `turn` | 1 | turn.input | Original source turn. |
 | `root` | 1 | syntax.nominal | Head nominal of the phrase. |
+| `governor` | 1 | syntax.clause or syntax.relation | The single incoming clause or relation owning this root. |
+| `role` | 1 | subject, complement, relation_target | The slot occupied by the root on that governor. |
+| `policy` | 1 | sem.nominal_phrase_policy | Policy used to check permitted qualifier markers and word gaps. |
 | `nominal` | 1+ | syntax.nominal | Root followed by its owned descendant nominals in source order. |
 | `relation` | 0+ | syntax.relation | Owned qualifier edges in source order. |
 | `span` | 1+ | turn.lexical_span | Aligned words that support the phrase, in source order. |
@@ -688,6 +691,21 @@ Matches a source predicate and its governing edge to one declared lexical frame.
 | `evidence` | 1 | syntax.relation |
 | `frame` | 1 | ground.document_act_frame |
 
+### `ground.document_object_port`
+
+The request frame identifies an object in the syntax graph. A direct complement and an object of a preposition share this contract. For a qualified object, the semantic phrase must identify the same root, governor and grammatical role before the planner can bind its text.
+
+| Attribute | Cardinality | Type or values |
+| --- | --- | --- |
+| `goal` | 1 | plan.document_goal |
+| `act` | 1 | request |
+| `predicate` | 1 | syntax.clause |
+| `evidence` | 1 | syntax.relation |
+| `governor` | 1 | syntax.clause or syntax.relation |
+| `role` | 1 | complement or relation_target |
+| `object_source` | 1 | syntax.nominal |
+| `object_relation` | 0–1 | syntax.relation |
+
 ### `plan.document_act`
 
 The communication act and its requested object, linked to the original predicate, nominal and governing syntax.
@@ -1021,6 +1039,7 @@ Identifies an operation on a previous textual delivery. Its object still needs a
 | --- | --- | --- | --- |
 | `source` | 1 | `syntax.clause` | Clause licensing the revision request. |
 | `object` | 1 | `syntax.nominal` | Grammatical target of the operation. |
+| `form` | 1 | `sem.artifact_revision_form` | Lexical policy that matched the clause verb and any required comparative. |
 | `operation` | 1 | enum | Requested direction of change, shorten or expand. |
 
 ### `sem.artifact_target`
@@ -1049,7 +1068,7 @@ Identifies an operation on a previous textual delivery. Its object still needs a
 
 ### `sem.reference_site`
 
-Records a grammatical role that can support commitment.
+Records a grammatical role that can support commitment. The semantic stage exposes these witnesses even when no antecedent is selected.
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
@@ -1089,16 +1108,19 @@ A possible antecedent. A candidate can remain unselected.
 
 ### `sem.reference`
 
-A committed reading with a single antecedent candidate and supporting grammatical role.
+A committed reading with a single antecedent candidate and supporting grammatical role. The property planner requires the linked site to agree with the reference on mention, governor, and binding.
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
 | `candidate` | 1 | `sem.reference_candidate` | Proposed antecedent evidence. |
+| `site` | 1 | `sem.reference_site` | Grammatical witness for the same mention, governor, and binding. |
 | `mention` | 1 | `sem.mention` | Source-bound occurrence under consideration. |
 | `governor` | 1 | `syntax.clause`, `syntax.relation` | Syntactic governor providing role evidence. |
 | `binding` | 1 | `possessive_role`, `prepositional_object` | Grammatical role demonstrated by the syntax. |
 | `focus` | 1 | `session.focus` | Carried, sourced discourse focus. |
 | `entity` | 1 | `string` | Label of the proposed or selected referent. |
+
+Saved planner stage inputs containing `sem.reference` need the linked site witness to pass the current schema. Reader-only syntax snapshots regenerate semantic references and sites during replay.
 
 ### `sem.candidate_set`
 

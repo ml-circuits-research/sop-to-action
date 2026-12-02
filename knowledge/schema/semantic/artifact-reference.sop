@@ -6,6 +6,7 @@
 @sem.artifact_request core.type of=sem.artifact_request closed=true
 @sem.artifact_request.source core.slot of=sem.artifact_request key=source kind=ref type=syntax.clause required=true
 @sem.artifact_request.object core.slot of=sem.artifact_request key=object kind=ref type=syntax.nominal required=true
+@sem.artifact_request.form core.slot of=sem.artifact_request key=form kind=ref type=sem.artifact_revision_form required=true
 @sem.artifact_request.operation core.slot of=sem.artifact_request key=operation enum=shorten enum=expand required=true
 
 @sem.artifact_target core.type of=sem.artifact_target closed=true

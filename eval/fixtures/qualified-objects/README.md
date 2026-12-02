@@ -12,6 +12,7 @@ The BrainVSS runs use the same reader checkout at `1f0a0b3d3e79519b5983eab7f3f1b
 |---|---:|---:|
 | Qualified object attachment and exact lexical span | 9/12 | 9/12 |
 | Qualified semantic chain with source proof | 0/12 | 9/12 |
+| Required governor, role and policy independently verified | 0/12 | 9/12 |
 | Qualified action chain | 0/12 | 6/12 |
 | Qualified rendered and saved draft | 0/12 | 6/12 |
 | Bare object rendered and saved draft | 1/2 | 1/2 |
@@ -19,6 +20,8 @@ The BrainVSS runs use the same reader checkout at `1f0a0b3d3e79519b5983eab7f3f1b
 | Unsupported cases blocked | 5/5 | 5/5 |
 
 BrainVSS attaches the repair-shop and glass-door qualifiers to the request predicate, and omits `locker` from the side-locker nominal. Two exact semantic chains stop at document grounding because BrainVSS supplies an unmarked relation between the outer directive and its participial purpose. The indirect construction `asking them to send` also stops at document grounding after producing an exact object chain under `send`. The complex-recipient bare-object row stops at document grounding in both runs.
+
+The context check independently reconstructs the unique parent and its occupied slot from the syntax graph and checks the referenced policy for every qualifier marker. On the controlled positives it verifies 5/5.
 
 The controlled replay supplies hand-authored syntax for the first five of those qualified misses and for the unresolved qualifier. All five positive cases have exact lexical spans in both versions. Semantic chains, action chains, and execution rise from 0/5 to 5/5. The unresolved qualifier remains blocked in both runs. This diagnostic uses the same text as the natural run and bypasses the reader.
 

@@ -35,8 +35,9 @@ const candidate = '@candidate sem.artifact_candidate target=$target artifact=$st
 const other = '@other sem.artifact_candidate target=$target artifact=$description';
 const reference = '@reference sem.artifact_reference target=$target candidate=$candidate artifact=$story';
 
-const request = '@request sem.artifact_request source=$directive object=$object operation=shorten';
-const alreadySelected = [pronoun, prior, request, target + ' request=$request', candidate, reference].flat();
+const form = '@revision-form sem.artifact_revision_form verb="shorten" operation=shorten';
+const request = '@request sem.artifact_request source=$directive object=$object form=$revision-form operation=shorten';
+const alreadySelected = [pronoun, prior, form, request, target + ' request=$request', candidate, reference].flat();
 const goal = (mode, limit) =>
   '@goal plan.extract_goal source=$directive passage=$story reference=$reference strict_reduction=true mode=' + mode + ' limit=' + limit;
 const outcome = (status) => '@outcome plan.artifact_revision_outcome target=$target status=' + status;
@@ -84,11 +85,11 @@ export const artifactRevisionCases = [
     ...alreadySelected, format, relation, '@otherRelation syntax.relation from=$directive to=$extra marker="with"',
     '@extra syntax.nominal head="rhymes"',
   ], [outcome('artifact_constraint_unsupported')]),
-  test(planning, 'missing-target-asks-for-text', [pronoun, request, target + ' request=$request'], [outcome('artifact_missing')]),
-  test(planning, 'ambiguity-blocks-extraction', [pronoun, request, target + ' request=$request', prior, competing, candidate, other],
+  test(planning, 'missing-target-asks-for-text', [pronoun, form, request, target + ' request=$request'], [outcome('artifact_missing')]),
+  test(planning, 'ambiguity-blocks-extraction', [pronoun, form, request, target + ' request=$request', prior, competing, candidate, other],
     [outcome('artifact_ambiguous')]),
   test(planning, 'expansion-is-recognized-without-extraction',
-    alreadySelected.map((wire) => wire.replace('verb="Shorten"', 'verb="Expand"').replace('operation=shorten', 'operation=expand')),
+    alreadySelected.map((wire) => wire.replace('verb="Shorten"', 'verb="Expand"').replace('verb="shorten"', 'verb="expand"').replace('operation=shorten', 'operation=expand')),
     [outcome('artifact_expand_unsupported')]),
   test(reply, 'technical-limits-use-artifact-diagnostic',
     [alreadySelected, outcome('artifact_constraint_unsupported')],

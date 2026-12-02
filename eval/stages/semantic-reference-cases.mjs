@@ -19,7 +19,9 @@ function surface(text, source, field, token, index) {
 const mention = (form, nominal, role, token) => '@mention sem.mention form=$sem.forms.' + form
   + ' nominal=$' + nominal + ' span=$span role=' + role + ' token=' + JSON.stringify(token);
 const candidate = '@candidate sem.reference_candidate mention=$mention span=$span focus=$focus entity="Portugal" origin=previous_description';
-const reference = (governor, binding) => '@ref sem.reference candidate=$candidate mention=$mention governor=$'
+const site = (governor, binding) => '@site sem.reference_site mention=$mention governor=$'
+  + governor + ' binding=' + binding;
+const reference = (governor, binding) => '@ref sem.reference candidate=$candidate site=$site mention=$mention governor=$'
   + governor + ' binding=' + binding + ' focus=$focus entity="Portugal"';
 const observation = (status, links = '') => '@state sem.resolution_state mention=$mention status=' + status + links;
 const bound = observation('bound', ' candidate=$candidate reference=$ref');
@@ -42,41 +44,43 @@ function possessiveInput(text = 'What is its capital?', token = 'its', currentFo
 }
 
 const possessive = mention(4, 'property', 'possessor', 'its');
+const propSite = site('ask', 'possessive_role');
+const objSite = site('of', 'prepositional_object');
 const propRef = reference('ask', 'possessive_role');
 const object = mention(1, 'pronoun', 'referent', 'it');
 const objRef = reference('of', 'prepositional_object');
 const ofInput = [...surface('What is the capital of it?', 'pronoun', 'head', 'it', 5), context, focus, inquiry, question, edge,
   '@property syntax.nominal head="capital" dependent="the"', '@pronoun syntax.nominal head="it"'];
 
-fixtures('possessive-role-persists', possessiveInput(), [possessive, candidate, propRef, bound]);
-fixtures('explicit-prepositional-object', ofInput, [object, candidate, objRef, bound]);
+fixtures('possessive-role-persists', possessiveInput(), [possessive, propSite, candidate, propRef, bound]);
+fixtures('explicit-prepositional-object', ofInput, [object, objSite, candidate, objRef, bound]);
 fixtures('expletive-candidate-is-not-a-link', [
   ...surface('It is cold.', 'pronoun', 'head', 'It', 0), context, focus,
   '@clause syntax.clause form=declarative verb="is" modifier="cold" subject=$pronoun', '@pronoun syntax.nominal head="It"',
 ], [mention(1, 'pronoun', 'referent', 'It'), candidate, observation('candidate_only', ' candidate=$candidate')]);
 fixtures('stale-focus-is-not-a-candidate', possessiveInput(undefined, undefined, focus.replace('turn=3', 'turn=2')),
-  [possessive, observation('no_candidate')]);
+  [possessive, propSite, observation('no_candidate')]);
 fixtures('missing-result-provenance-is-not-a-candidate',
   possessiveInput(undefined, undefined, focus.replace(' result_id="verified"', '')),
-  [possessive, observation('no_candidate')]);
+  [possessive, propSite, observation('no_candidate')]);
 fixtures('prior-property-can-have-several-salient-referents', possessiveInput(undefined, undefined,
   '@focus session.focus kind=property relation=capital attribute="capital" entity="Portugal" turn=3 result_id="verified"'),
-[possessive, observation('no_candidate')]);
+[possessive, propSite, observation('no_candidate')]);
 fixtures('two-previous-topics-preserve-both-candidates', [...possessiveInput(), focus.replace('@focus', '@competing').replace('Portugal', 'Spain')],
-  [possessive, candidate, candidate.replace('@candidate', '@other').replace('=$focus', '=$competing').replace('Portugal', 'Spain'),
+  [possessive, propSite, candidate, candidate.replace('@candidate', '@other').replace('=$focus', '=$competing').replace('Portugal', 'Spain'),
     observation('ambiguous')]);
 fixtures('three-topics-produce-one-ambiguity-observation', [
   ...possessiveInput(), focus.replace('@focus', '@second').replace('Portugal', 'Peru'),
   focus.replace('@focus', '@third').replace('Portugal', 'Japan'),
 ], [
-  possessive, candidate,
+  possessive, propSite, candidate,
   candidate.replace('@candidate', '@peru').replace('=$focus', '=$second').replace('Portugal', 'Peru'),
   candidate.replace('@candidate', '@japan').replace('=$focus', '=$third').replace('Portugal', 'Japan'),
   observation('ambiguous'),
 ]);
-fixtures('quoted-mention-stays-unbound', possessiveInput('“What is its capital?”'), [possessive, observation('no_candidate')]);
+fixtures('quoted-mention-stays-unbound', possessiveInput('“What is its capital?”'), [possessive, propSite, observation('no_candidate')]);
 fixtures('plural-possessive-unassessed', possessiveInput('What is their capital?', 'their'),
-  [mention(5, 'property', 'possessor', 'their'), observation('unassessed')]);
+  [mention(5, 'property', 'possessor', 'their'), propSite, observation('unassessed')]);
 fixtures('deictic-cannot-be-resolved-by-position', possessiveInput('What is this capital?', 'this'),
   [mention(6, 'property', 'deictic', 'this'), observation('unassessed')]);
 fixtures('no-span-no-claim', possessiveInput().filter(line => !line.startsWith('@span ')), []);
@@ -86,16 +90,26 @@ fixtures('upper-case-name-is-not-a-pronoun', [
 ], []);
 
 const goal = '@goal plan.goal source=$ask context=$focus property_nominal=$property property_source=$ref relation=capital label="Portugal"';
-fixtures('resolved-possessor-fills-only-owner', [...possessiveInput(), possessive, candidate, propRef], [goal], 'syntax_to_plan');
-fixtures('resolved-of-target-fills-only-owner', [...ofInput, object, candidate, objRef], [goal], 'syntax_to_plan');
+fixtures('resolved-possessor-fills-only-owner', [...possessiveInput(), possessive, propSite, candidate, propRef], [goal], 'syntax_to_plan');
+fixtures('resolved-of-target-fills-only-owner', [...ofInput, object, objSite, candidate, objRef], [goal], 'syntax_to_plan');
+fixtures('site-for-another-mention-cannot-authorize-lookup', [
+  ...possessiveInput(), possessive, possessive.replace('@mention ', '@another '), candidate, propRef,
+  propSite.replace('mention=$mention', 'mention=$another'),
+], [], 'syntax_to_plan');
+fixtures('site-for-another-governor-cannot-authorize-lookup', [
+  ...ofInput, object, candidate, objRef, site('ask', 'prepositional_object'),
+], [], 'syntax_to_plan');
+fixtures('site-for-another-binding-cannot-authorize-lookup', [
+  ...possessiveInput(), possessive, candidate, propRef, site('ask', 'prepositional_object'),
+], [], 'syntax_to_plan');
 fixtures('candidate-alone-cannot-authorize-lookup', [...possessiveInput(), possessive, candidate], [], 'syntax_to_plan');
-fixtures('extra-adjunct-is-not-discarded', [...possessiveInput('What is its capital in winter?'), possessive, candidate, propRef,
+fixtures('extra-adjunct-is-not-discarded', [...possessiveInput('What is its capital in winter?'), possessive, propSite, candidate, propRef,
   '@winter syntax.nominal head="winter"', '@scope syntax.relation from=$ask to=$winter marker="in"'], [], 'syntax_to_plan');
 fixtures('non-property-use-has-no-plan', [
   ...surface('Its coat is red.', 'property', 'dependent', 'Its', 0), context, focus,
   '@ask syntax.clause form=declarative verb="is" modifier="red" subject=$property',
   '@property syntax.nominal head="coat" dependent="Its"',
-  mention(4, 'property', 'possessor', 'Its'), candidate, propRef,
+  mention(4, 'property', 'possessor', 'Its'), propSite, candidate, propRef,
 ], [], 'syntax_to_plan');
 
 const crate = '@z.antecedent syntax.nominal head="crate" dependent="The"';
@@ -122,7 +136,7 @@ function sameTurn(text, ordinal, nouns, clauses, extra = [], token = 'Its') {
 const simple = 'The crate stood outside. Its lid was loose.';
 fixtures('earlier-head-is-a-candidate-without-commitment',
   sameTurn(simple, 4, [crate, lid], [priorClause, currentClause], [headSpan('first.head', 'z.antecedent', 1, simple, 'crate')]),
-  [its, crateCandidate, observation('candidate_only', ' candidate=$local')]);
+  [its, propSite, crateCandidate, observation('candidate_only', ' candidate=$local')]);
 
 const multiple = 'The crate stood near the cabinet. Its lid was loose.';
 fixtures('all-earlier-governed-participants-remain-candidates',
@@ -131,13 +145,13 @@ fixtures('all-earlier-governed-participants-remain-candidates',
     headSpan('cabinet.head', 'a.cabinet', 5, multiple, 'cabinet'),
     '@near syntax.relation from=$prior to=$a.cabinet marker="near"',
   ]),
-  [its, crateCandidate, thatCandidate('nearby', 'a.cabinet', 'cabinet.head', 'near', 'prepositional_object', 'the cabinet'),
+  [its, propSite, crateCandidate, thatCandidate('nearby', 'a.cabinet', 'cabinet.head', 'near', 'prepositional_object', 'the cabinet'),
     observation('ambiguous')]);
 
 const later = 'Its lid was loose. The crate stood outside.';
 fixtures('a-later-mention-does-not-become-a-preceding-candidate',
   sameTurn(later, 0, [crate, lid], [priorClause, currentClause], [headSpan('first.head', 'z.antecedent', 5, later, 'crate')]),
-  [its, observation('no_candidate')]);
+  [its, propSite, observation('no_candidate')]);
 
 const repeated = 'Near the crate, the crate stood outside. Its lid was loose.';
 fixtures('duplicate-labels-keep-distinct-aligned-mentions',
@@ -146,7 +160,7 @@ fixtures('duplicate-labels-keep-distinct-aligned-mentions',
     headSpan('second.head', 'a.cabinet', 2, repeated, 'crate'),
     '@near syntax.relation from=$prior to=$a.cabinet marker="near"',
   ]),
-  [its, crateCandidate.replace('The crate', 'the crate'),
+  [its, propSite, crateCandidate.replace('The crate', 'the crate'),
     thatCandidate('nearby', 'a.cabinet', 'second.head', 'near', 'prepositional_object', 'the crate'),
     observation('ambiguous')]);
 
@@ -158,7 +172,7 @@ fixtures('a-copular-predicate-is-not-a-participant',
       headSpan('first.head', 'z.antecedent', 1, copula, 'crate'),
       headSpan('predicate.head', 'predicate', 4, copula, 'container'),
     ]),
-  [its, crateCandidate, observation('candidate_only', ' candidate=$local')]);
+  [its, propSite, crateCandidate, observation('candidate_only', ' candidate=$local')]);
 
 for (const [id, text, verb, relation] of [
   ['quoted', '“The crate stood outside.” Its lid was loose.', 'stood', ''],
@@ -170,7 +184,7 @@ for (const [id, text, verb, relation] of [
   fixtures(id + '-context-does-not-propose-an-antecedent',
     sameTurn(text, ordinal, [crate, lid.replace('Its', token)], [priorClause.replace('stood', verb), currentClause],
       [headSpan('first.head', 'z.antecedent', id === 'embedded' ? 2 : 1, text, 'crate'), relation].filter(Boolean), token),
-    [mention(4, 'property', 'possessor', token), observation('no_candidate')]);
+    [mention(4, 'property', 'possessor', token), propSite, observation('no_candidate')]);
 }
 
 const conflict = 'The crate lost its lid.';
@@ -178,7 +192,7 @@ fixtures('prior-mention-competes-with-previous-turn-topic',
   sameTurn(conflict, 3, [crate, lid.replace('Its', 'its')], [
     '@prior syntax.clause form=declarative verb="lost" subject=$z.antecedent complement=$property',
   ], [headSpan('first.head', 'z.antecedent', 1, conflict, 'crate'), focus], 'its'),
-  [possessive, candidate, crateCandidate, observation('ambiguous')]);
+  [possessive, site('prior', 'possessive_role'), candidate, crateCandidate, observation('ambiguous')]);
 semanticReferenceCases.at(-1).absent = {
   candidate: ['antecedent', 'antecedent_span', 'governor', 'anchor_role'],
   local: ['focus'],
@@ -190,14 +204,14 @@ fixtures('closed-class-quantifier-is-not-a-lexical-participant',
   sameTurn(quantifier, 2, ['@z.antecedent syntax.nominal head="Everyone"', lid],
     [priorClause.replace('stood', 'moved'), currentClause],
     [headSpan('first.head', 'z.antecedent', 0, quantifier, 'Everyone')]),
-  [its, observation('no_candidate')]);
+  [its, propSite, observation('no_candidate')]);
 
 const bareName = 'Magnolia moved. Its lid was loose.';
 fixtures('bare-lexical-participant-is-not-a-verified-identity',
   sameTurn(bareName, 2, ['@z.antecedent syntax.nominal head="Magnolia"', lid],
     [priorClause.replace('stood', 'moved'), currentClause],
     [headSpan('first.head', 'z.antecedent', 0, bareName, 'Magnolia')]),
-  [its, thatCandidate('local', 'z.antecedent', 'first.head', 'prior', 'subject', 'Magnolia'),
+  [its, propSite, thatCandidate('local', 'z.antecedent', 'first.head', 'prior', 'subject', 'Magnolia'),
     observation('candidate_only', ' candidate=$local')]);
 
 const objectRolled = 'The object rolled. Its label was loose.';
@@ -205,4 +219,4 @@ fixtures('a-common-noun-is-eligible-in-an-actual-participant-role',
   sameTurn(objectRolled, 3, [crate.replace('crate', 'object'), lid.replace('lid', 'label')],
     [priorClause.replace('stood', 'rolled'), currentClause],
     [headSpan('first.head', 'z.antecedent', 1, objectRolled, 'object')]),
-  [its, crateCandidate.replace('The crate', 'The object'), observation('candidate_only', ' candidate=$local')]);
+  [its, propSite, crateCandidate.replace('The crate', 'The object'), observation('candidate_only', ' candidate=$local')]);

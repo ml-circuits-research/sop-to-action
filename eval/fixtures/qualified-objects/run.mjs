@@ -15,7 +15,7 @@ const groups = {
   supplied: row => Boolean(row.supplied),
   unsupported: row => Boolean(row.unsupported),
 };
-const keys = ['parserAttachment', 'exactSpan', 'requestPort', 'semanticChain', 'actChain', 'execution', 'suppliedIsolated', 'controlBlocked'];
+const keys = ['parserAttachment', 'exactSpan', 'requestPort', 'semanticChain', 'contextProof', 'actChain', 'execution', 'suppliedIsolated', 'controlBlocked'];
 const report = files.map(path => {
   const captured = JSON.parse(readFileSync(path));
   const expectedRows = captured.reader === 'controlled-syntax' ? rows.filter(row => controlled.has(row.id)) : rows;

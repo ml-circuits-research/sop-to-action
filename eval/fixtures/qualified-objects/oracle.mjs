@@ -108,6 +108,16 @@ export function inspect(row, observed) {
     && same(values(wire, 'relation'), edges.map(wire => wire.id))
     && same(values(wire, 'span'), orderedSpans));
   const semanticChain = phrases.length === 1;
+  const [phrase] = phrases;
+  const owners = root ? [
+    ...type('syntax.clause').flatMap(clause => ['subject', 'complement'].flatMap(role =>
+      values(clause, role).filter(id => id === root.id).map(() => ({ governor: clause.id, role })))),
+    ...relations.filter(edge => first(edge, 'to') === root.id).map(edge => ({ governor: edge.id, role: 'relation_target' })),
+  ] : [];
+  const policy = get(phrase, 'policy', 'sem.nominal_phrase_policy');
+  const contextProof = Boolean(semanticChain && owners.length === 1 && policy
+    && owners[0].governor === first(phrase, 'governor') && owners[0].role === first(phrase, 'role')
+    && row.chain.every(([, marker]) => values(policy, 'marker').includes(marker)));
   const acts = emitted('syntax_to_plan', 'plan.document_act');
   const actsWithProof = acts.filter(wire => {
     const goal = get(wire, 'goal', 'plan.document_goal');
@@ -132,5 +142,5 @@ export function inspect(row, observed) {
       && line.includes(row.object) && !contains(line, row.text));
   const holes = type('plan.document_hole').map(wire => first(wire, 'reason'));
   return { status, nluStatus, error, parserAttachment, exactSpan, requestPort: Boolean(binding),
-    ...(row.chain.length && { semanticChain }), actChain, execution, holes };
+    ...(row.chain.length && { semanticChain, contextProof }), actChain, execution, holes };
 }

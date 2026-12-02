@@ -56,12 +56,12 @@ function findConstituents(nominals, clauses, relations, spans, badGaps, markers)
   const owners = new Map();
   const outgoing = new Map();
   for (const clause of clauses) {
-    for (const target of [...attrValues(clause, 'subject'), ...attrValues(clause, 'complement')]) {
-      addToIndex(owners, target, clause);
+    for (const role of ['subject', 'complement']) {
+      for (const target of attrValues(clause, role)) addToIndex(owners, target, { governor: clause, role });
     }
   }
   for (const relation of relations) {
-    addToIndex(owners, attrFirst(relation, 'to'), relation);
+    addToIndex(owners, attrFirst(relation, 'to'), { governor: relation, role: 'relation_target' });
     addToIndex(outgoing, attrFirst(relation, 'from'), relation);
   }
 
@@ -72,7 +72,7 @@ function findConstituents(nominals, clauses, relations, spans, badGaps, markers)
     cache.set(root, null);
     const nominal = nominals.get(root);
     const incoming = owners.get(root);
-    if (!nominal || incoming?.length !== 1 || attrFirst(incoming[0], 'attachment')) return null;
+    if (!nominal || incoming?.length !== 1 || attrFirst(incoming[0].governor, 'attachment')) return null;
     const base = alignedParts(nominal, ['head', 'dependent'], spans.get(root), badGaps);
     if (!base) return null;
     const children = [];
@@ -92,7 +92,7 @@ function findConstituents(nominals, clauses, relations, spans, badGaps, markers)
       last = child.last;
     }
     if (badGaps[base.first] !== badGaps[last]) return null;
-    const result = { root, base, first: base.first, last, children };
+    const result = { root, owner: incoming[0], base, first: base.first, last, children };
     cache.set(root, result);
     return result;
   }
@@ -140,8 +140,9 @@ export function assembleNominalPhrases(inputs, query) {
     const start = words[constituent.first].start;
     const end = words[constituent.last].end;
     return circuit.makeWire(query.id + '.phrase.' + (i + 1), 'sem.nominal_phrase', {
-      turn: turn.id, root: constituent.root, nominal, relation, span, start, end, text: text.slice(start, end),
-    }, { turn: 'ref', root: 'ref', nominal: 'ref', relation: 'ref', span: 'ref', text: 'string' });
+      turn: turn.id, root: constituent.root, governor: constituent.owner.governor.id,
+      role: constituent.owner.role, policy: policy.id, nominal, relation, span, start, end, text: text.slice(start, end),
+    }, { turn: 'ref', root: 'ref', governor: 'ref', policy: 'ref', nominal: 'ref', relation: 'ref', span: 'ref', text: 'string' });
   });
   return { add };
 }

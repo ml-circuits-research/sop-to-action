@@ -56,7 +56,7 @@
   unless="sem.reference_candidate mention=?mention different.id=?candidate"
   unless="sem.reference_site mention=?mention different.id=?site"
   unless="sem.reference_candidate different.mention=?mention"
-  emit="sem.reference ref.candidate=?candidate ref.mention=?mention ref.governor=?governor binding=?binding ref.focus=?focus string.entity=?entity"
+  emit="sem.reference ref.candidate=?candidate ref.site=?site ref.mention=?mention ref.governor=?governor binding=?binding ref.focus=?focus string.entity=?entity"
 
 # Only lexically aligned, governed nominals qualify as possible antecedents.
 @sem.antecedent_subject graph.rule stage=1

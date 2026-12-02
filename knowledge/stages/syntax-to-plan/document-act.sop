@@ -2,7 +2,7 @@
 # forming new text. The selected frame must own its grammatical object.
 @document.act_infinitive graph.rule stage=1
   when="plan.document_goal id=?goal clause=?clause artifact=?artifact"
-  when="syntax.relation id=?link to=?action count.marker=1 fold.marker=to count.negation=0"
+  when="syntax.relation id=?link to=?action count.marker=1 fold.marker=to count.negation=0 count.attachment=0"
   when="ground.document_act_frame id=?frame attachment=infinitival verb=?verb"
   when="syntax.clause id=?action form=nonfinite fold.verb=?verb count.subject=0 count.auxiliary=0 count.negation=0 count.modifier=0 count.discourse=0 count.ellipsis=0"
   unless="syntax.relation id=?link different.from=?clause different.from=?artifact"
@@ -19,61 +19,45 @@
   unless="syntax.coordination conjunct=?action"
   emit="ground.document_act_head ref.goal=?goal ref.predicate=?action ref.evidence=?link ref.frame=?frame"
 
-@document.act_prepositional_object graph.rule stage=1
+# Frame-specific syntax ports establish which nominal the request governs.
+@document.act_prepositional_port graph.rule stage=1
   when="ground.document_act_head goal=?goal predicate=?action evidence=?link frame=?frame"
   when="ground.document_act_frame id=?frame act=?act object_port=prepositional object_marker=?marker"
   when="syntax.clause id=?action count.complement=0"
-  when="syntax.relation id=?object_link from=?action to=?object count.marker=1 fold.marker=?marker count.negation=0"
-  when="syntax.nominal id=?object head=?head all.dependent=?prefix"
-  when="graph.value_class id=document.unresolved_objects all.member=?unresolved"
-  unless="syntax.nominal id=?object inside.fold.head=?unresolved"
-  unless="syntax.relation from=?object"
+  when="syntax.relation id=?object_link from=?action to=?object count.marker=1 fold.marker=?marker count.negation=0 count.attachment=0"
+  when="syntax.nominal id=?object"
   unless="syntax.relation from=?action different.id=?object_link"
-  emit="plan.document_act ref.goal=?goal act=?act words.object=?prefix words.object=?head ref.predicate=?action ref.evidence=?link ref.object_source=?object ref.object_relation=?object_link"
+  emit="ground.document_object_port ref.goal=?goal act=?act ref.predicate=?action ref.evidence=?link ref.governor=?object_link role=relation_target ref.object_source=?object ref.object_relation=?object_link"
 
-@document.act_direct_object graph.rule stage=1
+@document.act_direct_port graph.rule stage=1
   when="ground.document_act_head goal=?goal predicate=?action evidence=?link frame=?frame"
   when="ground.document_act_frame id=?frame act=?act object_port=direct count.object_marker=0"
   when="syntax.clause id=?action count.complement=1 complement=?object"
+  when="syntax.nominal id=?object"
+  unless="syntax.relation from=?action"
+  emit="ground.document_object_port ref.goal=?goal act=?act ref.predicate=?action ref.evidence=?link ref.governor=?action role=complement ref.object_source=?object"
+
+@document.act_bare_object graph.rule stage=1
+  when="ground.document_object_port goal=?goal act=?act predicate=?action evidence=?link object_source=?object all.object_relation=?object_links"
   when="syntax.nominal id=?object head=?head all.dependent=?prefix"
   when="graph.value_class id=document.unresolved_objects all.member=?unresolved"
   unless="syntax.nominal id=?object inside.fold.head=?unresolved"
   unless="syntax.relation from=?object"
-  unless="syntax.relation from=?action"
-  emit="plan.document_act ref.goal=?goal act=?act words.object=?prefix words.object=?head ref.predicate=?action ref.evidence=?link ref.object_source=?object"
+  emit="plan.document_act ref.goal=?goal act=?act words.object=?prefix words.object=?head ref.predicate=?action ref.evidence=?link ref.object_source=?object refs.object_relation=?object_links"
 
 # Qualified objects need an independently grounded nominal phrase. Its
 # relation and descendant references discharge only the scope they cover.
-@document.act_prepositional_qualified_object graph.rule stage=1
-  when="ground.document_act_head goal=?goal predicate=?action evidence=?link frame=?frame"
-  when="ground.document_act_frame id=?frame act=?act object_port=prepositional object_marker=?marker"
-  when="syntax.clause id=?action count.complement=0"
-  when="syntax.relation id=?object_link from=?action to=?object count.marker=1 fold.marker=?marker count.negation=0"
+@document.act_qualified_object graph.rule stage=1
+  when="ground.document_object_port goal=?goal act=?act predicate=?action evidence=?link object_source=?object governor=?governor role=?role all.object_relation=?object_links"
   when="plan.document_goal id=?goal request=?request"
-  when="sem.nominal_phrase id=?phrase turn=?request root=?object first.nominal=?object text=?text first.relation=?qualifier all.nominal=?nominals rest.nominal=?descendants all.relation=?relations"
+  when="sem.nominal_phrase id=?phrase turn=?request root=?object governor=?governor role=?role first.nominal=?object text=?text first.relation=?qualifier all.nominal=?nominals rest.nominal=?descendants all.relation=?relations"
   when="graph.value_class id=document.unresolved_objects all.member=?unresolved"
   when="graph.value_class id=document.unresolved_object_determiners all.member=?unresolved_determiners"
   unless="syntax.nominal inside.id=?nominals inside.fold.head=?unresolved"
   unless="syntax.nominal inside.id=?nominals inside.fold.dependent=?unresolved_determiners"
   unless="sem.nominal_phrase turn=?request root=?object different.id=?phrase"
   unless="syntax.relation inside.from=?nominals outside.id=?relations"
-  unless="syntax.relation from=?action different.id=?object_link"
-  emit="plan.document_act ref.goal=?goal act=?act string.object=?text ref.object_phrase=?phrase refs.object_qualifier_nominal=?descendants refs.object_qualifier=?relations ref.predicate=?action ref.evidence=?link ref.object_source=?object ref.object_relation=?object_link"
-
-@document.act_direct_qualified_object graph.rule stage=1
-  when="ground.document_act_head goal=?goal predicate=?action evidence=?link frame=?frame"
-  when="ground.document_act_frame id=?frame act=?act object_port=direct count.object_marker=0"
-  when="syntax.clause id=?action count.complement=1 complement=?object"
-  when="plan.document_goal id=?goal request=?request"
-  when="sem.nominal_phrase id=?phrase turn=?request root=?object first.nominal=?object text=?text first.relation=?qualifier all.nominal=?nominals rest.nominal=?descendants all.relation=?relations"
-  when="graph.value_class id=document.unresolved_objects all.member=?unresolved"
-  when="graph.value_class id=document.unresolved_object_determiners all.member=?unresolved_determiners"
-  unless="syntax.nominal inside.id=?nominals inside.fold.head=?unresolved"
-  unless="syntax.nominal inside.id=?nominals inside.fold.dependent=?unresolved_determiners"
-  unless="sem.nominal_phrase turn=?request root=?object different.id=?phrase"
-  unless="syntax.relation inside.from=?nominals outside.id=?relations"
-  unless="syntax.relation from=?action"
-  emit="plan.document_act ref.goal=?goal act=?act string.object=?text ref.object_phrase=?phrase refs.object_qualifier_nominal=?descendants refs.object_qualifier=?relations ref.predicate=?action ref.evidence=?link ref.object_source=?object"
+  emit="plan.document_act ref.goal=?goal act=?act string.object=?text ref.object_phrase=?phrase refs.object_qualifier_nominal=?descendants refs.object_qualifier=?relations ref.predicate=?action ref.evidence=?link ref.object_source=?object refs.object_relation=?object_links"
 
 @document.act_purpose_role graph.rule stage=1
   when="plan.document_act goal=?goal act=?act object=?object predicate=?action evidence=?evidence object_source=?target"
