@@ -1,0 +1,303 @@
+{
+  "runtimeCommit": "9414e57",
+  "capturedWith": "BrainVSS, live, source-oriented 10270086-record SQLite index, before portable graph expansion",
+  "sampleSeed": "reset-20261202",
+  "method": "Frozen transcripts and stage outcomes rescored using typed abstention and explicit reply checks.",
+  "runs": {
+    "fixed": {
+      "manifestDigest": "20bf32f8dfb393991dc2619a24b908970c1a54b5635042216e6f421bfcafa24e",
+      "poolSize": 27,
+      "conversations": 27,
+      "percent": 100,
+      "candidateCounts": {
+        "1": 183,
+        "2": 84,
+        "3": 73
+      },
+      "summary": {
+        "turns": 340,
+        "measuredTurns": 140,
+        "outcomes": {
+          "unsupported": 324,
+          "missing": 11,
+          "found": 5
+        },
+        "nluStatuses": {
+          "ok": 340
+        },
+        "nluCandidates": 570,
+        "stages": {
+          "syntax_to_plan": {
+            "activations": 340,
+            "outputs": 16,
+            "statuses": {
+              "quiescent": 340
+            }
+          },
+          "plan_refinement": {
+            "activations": 340,
+            "outputs": 16,
+            "statuses": {
+              "quiescent": 340
+            }
+          },
+          "plan_to_tool": {
+            "activations": 340,
+            "outputs": 16,
+            "statuses": {
+              "quiescent": 340
+            }
+          },
+          "tool_execution": {
+            "activations": 340,
+            "outputs": 21,
+            "statuses": {
+              "quiescent": 340
+            }
+          },
+          "result_to_reply": {
+            "activations": 340,
+            "outputs": 340,
+            "statuses": {
+              "quiescent": 340
+            }
+          },
+          "realization": {
+            "activations": 340,
+            "outputs": 340,
+            "statuses": {
+              "quiescent": 340
+            }
+          }
+        },
+        "checks": {
+          "fixed_expects": {
+            "passed": 1,
+            "failed": 75,
+            "unscored": 0
+          },
+          "oneWord": {
+            "passed": 0,
+            "failed": 30,
+            "unscored": 0
+          },
+          "yes_no_output": {
+            "passed": 0,
+            "failed": 28,
+            "unscored": 0
+          },
+          "oneNumber": {
+            "passed": 0,
+            "failed": 26,
+            "unscored": 0
+          },
+          "fixed_contains": {
+            "passed": 2,
+            "failed": 55,
+            "unscored": 0
+          },
+          "fixed_max_sentences": {
+            "passed": 2,
+            "failed": 0,
+            "unscored": 0
+          },
+          "fixed_exact": {
+            "passed": 0,
+            "failed": 17,
+            "unscored": 0
+          },
+          "fixed_excludes": {
+            "passed": 12,
+            "failed": 0,
+            "unscored": 0
+          },
+          "fixed_finding_kind": {
+            "passed": 0,
+            "failed": 0,
+            "unscored": 12
+          },
+          "fixed_longer_than_turn": {
+            "passed": 0,
+            "failed": 1,
+            "unscored": 0
+          },
+          "fixed_min_words": {
+            "passed": 0,
+            "failed": 2,
+            "unscored": 0
+          },
+          "exact_integer_arithmetic": {
+            "passed": 0,
+            "failed": 0,
+            "unscored": 6
+          },
+          "fixed_min_sentences": {
+            "passed": 0,
+            "failed": 4,
+            "unscored": 0
+          },
+          "fixed_source_shard": {
+            "passed": 0,
+            "failed": 0,
+            "unscored": 1
+          }
+        },
+        "signals": {
+          "abstention": 335,
+          "repeated_reply": 297
+        },
+        "errorIds": {}
+      }
+    },
+    "wildbench-100": {
+      "manifestDigest": "e878e4cffeaf26e1147109227a8faa7e3ba22821bd680fb919a954e7e894e754",
+      "poolSize": 100,
+      "conversations": 100,
+      "percent": 100,
+      "candidateCounts": {
+        "0": 1,
+        "1": 16,
+        "2": 25,
+        "3": 118
+      },
+      "summary": {
+        "turns": 160,
+        "measuredTurns": 0,
+        "outcomes": {
+          "unsupported": 160
+        },
+        "nluStatuses": {
+          "ok": 159,
+          "error": 1
+        },
+        "nluCandidates": 420,
+        "stages": {
+          "syntax_to_plan": {
+            "activations": 160,
+            "outputs": 0,
+            "statuses": {
+              "quiescent": 160
+            }
+          },
+          "plan_refinement": {
+            "activations": 160,
+            "outputs": 0,
+            "statuses": {
+              "quiescent": 160
+            }
+          },
+          "plan_to_tool": {
+            "activations": 160,
+            "outputs": 0,
+            "statuses": {
+              "quiescent": 160
+            }
+          },
+          "tool_execution": {
+            "activations": 160,
+            "outputs": 0,
+            "statuses": {
+              "quiescent": 160
+            }
+          },
+          "result_to_reply": {
+            "activations": 160,
+            "outputs": 160,
+            "statuses": {
+              "quiescent": 160
+            }
+          },
+          "realization": {
+            "activations": 160,
+            "outputs": 160,
+            "statuses": {
+              "quiescent": 160
+            }
+          }
+        },
+        "checks": {},
+        "signals": {
+          "abstention": 160,
+          "repeated_reply": 60
+        },
+        "errorIds": {}
+      }
+    },
+    "wildchat-1m": {
+      "manifestDigest": "2b77a1fd46529fd126d773f7c690b56d867bf0b0cc49db1b06bb419de8441acf",
+      "poolSize": 20000,
+      "conversations": 200,
+      "percent": 1,
+      "candidateCounts": {
+        "0": 1,
+        "1": 97,
+        "2": 57,
+        "3": 175
+      },
+      "summary": {
+        "turns": 330,
+        "measuredTurns": 0,
+        "outcomes": {
+          "unsupported": 328,
+          "missing": 1,
+          "found": 1
+        },
+        "nluStatuses": {
+          "ok": 329,
+          "error": 1
+        },
+        "nluCandidates": 736,
+        "stages": {
+          "syntax_to_plan": {
+            "activations": 330,
+            "outputs": 2,
+            "statuses": {
+              "quiescent": 330
+            }
+          },
+          "plan_refinement": {
+            "activations": 330,
+            "outputs": 2,
+            "statuses": {
+              "quiescent": 330
+            }
+          },
+          "plan_to_tool": {
+            "activations": 330,
+            "outputs": 2,
+            "statuses": {
+              "quiescent": 330
+            }
+          },
+          "tool_execution": {
+            "activations": 330,
+            "outputs": 3,
+            "statuses": {
+              "quiescent": 330
+            }
+          },
+          "result_to_reply": {
+            "activations": 330,
+            "outputs": 330,
+            "statuses": {
+              "quiescent": 330
+            }
+          },
+          "realization": {
+            "activations": 330,
+            "outputs": 330,
+            "statuses": {
+              "quiescent": 330
+            }
+          }
+        },
+        "checks": {},
+        "signals": {
+          "abstention": 329,
+          "repeated_reply": 128
+        },
+        "errorIds": {}
+      }
+    }
+  }
+}

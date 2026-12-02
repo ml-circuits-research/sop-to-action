@@ -1,0 +1,14 @@
+{
+  "astronomy": [["Q525", "Sun"], ["Q405", "Moon"], ["Q111", "Mars"]],
+  "physical science": [["Q283", "water"], ["Q1090", "silver"], ["Q897", "gold"]],
+  "life science": [["Q729", "animal"], ["Q146", "cat"], ["Q144", "dog"]],
+  "medicine": [["Q12136", "disease"], ["Q12204", "tuberculosis"], ["Q84263196", "COVID-19"]],
+  "earth and geography": [["Q46", "Europe"], ["Q142", "France"], ["Q60", "New York City"]],
+  "history": [["Q23", "George Washington"], ["Q362", "World War II"], ["Q361", "World War I"]],
+  "society and law": [["Q1065", "United Nations"], ["Q458", "European Union"], ["Q7184", "NATO"]],
+  "economics": [["Q8142", "currency"], ["Q4917", "United States dollar"], ["Q4916", "euro"]],
+  "math and computing": [["Q395", "mathematics"], ["Q21198", "computer science"], ["Q28865", "Python"]],
+  "technology": [["Q312", "Apple Inc."], ["Q95", "Google"], ["Q2283", "Microsoft"]],
+  "arts and literature": [["Q5582", "Vincent van Gogh"], ["Q762", "Leonardo da Vinci"], ["Q692", "William Shakespeare"]],
+  "sports": [["Q2736", "association football"], ["Q5372", "basketball"], ["Q847", "tennis"]]
+}

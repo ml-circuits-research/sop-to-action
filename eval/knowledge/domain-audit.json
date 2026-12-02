@@ -1,0 +1,1994 @@
+{
+  "limit": 48,
+  "sourceRows": [
+    {
+      "source": "conceptnet57",
+      "edges": 672365,
+      "sha256": "793c2e8fe852e3f50c6856ef65848e95413ea383b633d9b0843d688c8a4437f8"
+    },
+    {
+      "source": "disease_ontology",
+      "edges": 75834,
+      "sha256": "4fc1a741f83d89b71a351294eda0e3a4d63df4c52183d89a30f44e2e1fbc8a1e"
+    },
+    {
+      "source": "schemaorg_ontology",
+      "edges": 11482,
+      "sha256": "70583bf6165b732464bc3eb4b528cdedfde2072c362380d54a67fee63da59e32"
+    },
+    {
+      "source": "w3c_owl",
+      "edges": 293,
+      "sha256": "7765cf7e271f8a669b8ada6afae2c514d175d198f25cee3027093458681d8bc0"
+    },
+    {
+      "source": "w3c_rdf",
+      "edges": 80,
+      "sha256": "cf82113672b4d30f788cb9d268420f22e54b75815fef526e5896d94dd55f73d8"
+    },
+    {
+      "source": "w3c_rdfs",
+      "edges": 56,
+      "sha256": "6cbb329fbc42401da3e162b52b2890ad56778b07c670ca75dcc9c11fc04c3f00"
+    },
+    {
+      "source": "w3c_skos",
+      "edges": 148,
+      "sha256": "ede55b9762a219f728e248f8a35a94833c28120fc0cdfde0ab2f5069aae18f5f"
+    },
+    {
+      "source": "wikidata5m",
+      "edges": 1497027,
+      "sha256": "523e37015143a4903df6cc5159fa668a9aca6d16449ca97784cb7af0d4e1fa8d"
+    },
+    {
+      "source": "wordnet_graph31",
+      "edges": 910528,
+      "sha256": "163212c9badd7df906f55ac4c618ba032d3b085028d93bb4a14093b224c02cd7"
+    }
+  ],
+  "domains": [
+    {
+      "domain": "astronomy",
+      "targetCoverage": {
+        "namedEntitiesReached": 3,
+        "distinctEvidenceRecords": 6,
+        "informativePredicates": 17,
+        "twoHopPath": true,
+        "pass": true
+      },
+      "topologyPass": true,
+      "endToEndPass": true,
+      "metrics": {
+        "probes": 3,
+        "entitiesPresent": 3,
+        "exactLabelHits": 3,
+        "typedOutgoing": 3,
+        "typedIncoming": 3,
+        "informativePredicates": 17,
+        "twoHopPath": true,
+        "fullyInformativePath": true
+      },
+      "predicates": {
+        "taxonomy": [
+          "P31"
+        ],
+        "identity": [
+          "P1889"
+        ],
+        "metadata": [
+          "P1343"
+        ],
+        "informative": [
+          "P119",
+          "P138",
+          "P1479",
+          "P155",
+          "P156",
+          "P2283",
+          "P2925",
+          "P361",
+          "P376",
+          "P397",
+          "P398",
+          "P495",
+          "P522",
+          "P527",
+          "P610",
+          "P618",
+          "P913"
+        ]
+      },
+      "path": [
+        {
+          "subject": "http://www.wikidata.org/entity/Q525",
+          "predicate": "http://www.wikidata.org/prop/direct/P361",
+          "object": "http://www.wikidata.org/entity/Q544",
+          "source": "wikidata5m",
+          "source_id": "edges.csv:13083141"
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q544",
+          "predicate": "http://www.wikidata.org/prop/direct/P361",
+          "object": "http://www.wikidata.org/entity/Q817157",
+          "source": "wikidata5m",
+          "source_id": "edges.csv:13666158"
+        }
+      ],
+      "entities": [
+        {
+          "id": "Q525",
+          "label": "Sun",
+          "iri": "http://www.wikidata.org/entity/Q525",
+          "present": true,
+          "exactLabelHit": true,
+          "support": [
+            {
+              "direction": "outgoing",
+              "subject": "http://www.wikidata.org/entity/Q525",
+              "predicate": "http://www.wikidata.org/prop/direct/P361",
+              "object": "http://www.wikidata.org/entity/Q544",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:13083141"
+            },
+            {
+              "direction": "incoming",
+              "subject": "http://www.wikidata.org/entity/Q544",
+              "predicate": "http://www.wikidata.org/prop/direct/P527",
+              "object": "http://www.wikidata.org/entity/Q525",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:13666159"
+            }
+          ],
+          "outgoingReturned": 33,
+          "incomingReturned": 18
+        },
+        {
+          "id": "Q405",
+          "label": "Moon",
+          "iri": "http://www.wikidata.org/entity/Q405",
+          "present": true,
+          "exactLabelHit": true,
+          "support": [
+            {
+              "direction": "outgoing",
+              "subject": "http://www.wikidata.org/entity/Q405",
+              "predicate": "http://www.wikidata.org/prop/direct/P527",
+              "object": "http://www.wikidata.org/entity/Q500909",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:10434546"
+            },
+            {
+              "direction": "incoming",
+              "subject": "http://www.wikidata.org/entity/Q2",
+              "predicate": "http://www.wikidata.org/prop/direct/P398",
+              "object": "http://www.wikidata.org/entity/Q405",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:5207440"
+            }
+          ],
+          "outgoingReturned": 8,
+          "incomingReturned": 9
+        },
+        {
+          "id": "Q111",
+          "label": "Mars",
+          "iri": "http://www.wikidata.org/entity/Q111",
+          "present": true,
+          "exactLabelHit": true,
+          "support": [
+            {
+              "direction": "outgoing",
+              "subject": "http://www.wikidata.org/entity/Q111",
+              "predicate": "http://www.wikidata.org/prop/direct/P361",
+              "object": "http://www.wikidata.org/entity/Q544",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:526799"
+            },
+            {
+              "direction": "incoming",
+              "subject": "http://www.wikidata.org/entity/Q544",
+              "predicate": "http://www.wikidata.org/prop/direct/P527",
+              "object": "http://www.wikidata.org/entity/Q111",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:13666156"
+            }
+          ],
+          "outgoingReturned": 10,
+          "incomingReturned": 32
+        }
+      ]
+    },
+    {
+      "domain": "physical science",
+      "targetCoverage": {
+        "namedEntitiesReached": 3,
+        "distinctEvidenceRecords": 6,
+        "informativePredicates": 18,
+        "twoHopPath": true,
+        "pass": true
+      },
+      "topologyPass": true,
+      "endToEndPass": true,
+      "metrics": {
+        "probes": 3,
+        "entitiesPresent": 3,
+        "exactLabelHits": 3,
+        "typedOutgoing": 3,
+        "typedIncoming": 3,
+        "informativePredicates": 18,
+        "twoHopPath": true,
+        "fullyInformativePath": true
+      },
+      "predicates": {
+        "taxonomy": [
+          "P279",
+          "P31"
+        ],
+        "identity": [],
+        "metadata": [
+          "P1343"
+        ],
+        "informative": [
+          "P1056",
+          "P121",
+          "P1269",
+          "P1299",
+          "P138",
+          "P1552",
+          "P186",
+          "P2175",
+          "P2176",
+          "P2283",
+          "P3349",
+          "P4147",
+          "P4149",
+          "P462",
+          "P527",
+          "P588",
+          "P703",
+          "P873"
+        ]
+      },
+      "path": [
+        {
+          "subject": "http://www.wikidata.org/entity/Q283",
+          "predicate": "http://www.wikidata.org/prop/direct/P527",
+          "object": "http://www.wikidata.org/entity/Q556",
+          "source": "wikidata5m",
+          "source_id": "edges.csv:7839260"
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q556",
+          "predicate": "http://www.wikidata.org/prop/direct/P361",
+          "object": "http://www.wikidata.org/entity/Q191936",
+          "source": "wikidata5m",
+          "source_id": "edges.csv:14064501"
+        }
+      ],
+      "entities": [
+        {
+          "id": "Q283",
+          "label": "water",
+          "iri": "http://www.wikidata.org/entity/Q283",
+          "present": true,
+          "exactLabelHit": true,
+          "support": [
+            {
+              "direction": "outgoing",
+              "subject": "http://www.wikidata.org/entity/Q283",
+              "predicate": "http://www.wikidata.org/prop/direct/P527",
+              "object": "http://www.wikidata.org/entity/Q556",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:7839260"
+            },
+            {
+              "direction": "incoming",
+              "subject": "http://www.wikidata.org/entity/Q15324",
+              "predicate": "http://www.wikidata.org/prop/direct/P527",
+              "object": "http://www.wikidata.org/entity/Q283",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:2413249"
+            }
+          ],
+          "outgoingReturned": 21,
+          "incomingReturned": 30
+        },
+        {
+          "id": "Q1090",
+          "label": "silver",
+          "iri": "http://www.wikidata.org/entity/Q1090",
+          "present": true,
+          "exactLabelHit": true,
+          "support": [
+            {
+              "direction": "outgoing",
+              "subject": "http://www.wikidata.org/entity/Q1090",
+              "predicate": "http://www.wikidata.org/prop/direct/P462",
+              "object": "http://www.wikidata.org/entity/Q317802",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:442991"
+            },
+            {
+              "direction": "incoming",
+              "subject": "http://www.wikidata.org/entity/Q1915961",
+              "predicate": "http://www.wikidata.org/prop/direct/P186",
+              "object": "http://www.wikidata.org/entity/Q1090",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:4789045"
+            }
+          ],
+          "outgoingReturned": 10,
+          "incomingReturned": 5
+        },
+        {
+          "id": "Q897",
+          "label": "gold",
+          "iri": "http://www.wikidata.org/entity/Q897",
+          "present": true,
+          "exactLabelHit": true,
+          "support": [
+            {
+              "direction": "outgoing",
+              "subject": "http://www.wikidata.org/entity/Q897",
+              "predicate": "http://www.wikidata.org/prop/direct/P462",
+              "object": "http://www.wikidata.org/entity/Q208045",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:20077500"
+            },
+            {
+              "direction": "incoming",
+              "subject": "http://www.wikidata.org/entity/Q13553585",
+              "predicate": "http://www.wikidata.org/prop/direct/P138",
+              "object": "http://www.wikidata.org/entity/Q897",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:1592612"
+            }
+          ],
+          "outgoingReturned": 7,
+          "incomingReturned": 6
+        }
+      ]
+    },
+    {
+      "domain": "life science",
+      "targetCoverage": {
+        "namedEntitiesReached": 3,
+        "distinctEvidenceRecords": 5,
+        "informativePredicates": 11,
+        "twoHopPath": true,
+        "pass": true
+      },
+      "topologyPass": false,
+      "endToEndPass": false,
+      "metrics": {
+        "probes": 3,
+        "entitiesPresent": 3,
+        "exactLabelHits": 3,
+        "typedOutgoing": 3,
+        "typedIncoming": 2,
+        "informativePredicates": 11,
+        "twoHopPath": true,
+        "fullyInformativePath": true
+      },
+      "predicates": {
+        "taxonomy": [
+          "P105",
+          "P171",
+          "P279",
+          "P31"
+        ],
+        "identity": [],
+        "metadata": [
+          "P1343"
+        ],
+        "informative": [
+          "P1034",
+          "P138",
+          "P1479",
+          "P1542",
+          "P1552",
+          "P2354",
+          "P2925",
+          "P361",
+          "P366",
+          "P417",
+          "P523"
+        ]
+      },
+      "path": [
+        {
+          "subject": "http://www.wikidata.org/entity/Q144",
+          "predicate": "http://www.wikidata.org/prop/direct/P417",
+          "object": "http://www.wikidata.org/entity/Q152457",
+          "source": "wikidata5m",
+          "source_id": "edges.csv:1938235"
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q152457",
+          "predicate": "http://www.wikidata.org/prop/direct/P27",
+          "object": "http://www.wikidata.org/entity/Q142",
+          "source": "wikidata5m",
+          "source_id": "edges.csv:2370250"
+        }
+      ],
+      "entities": [
+        {
+          "id": "Q729",
+          "label": "animal",
+          "iri": "http://www.wikidata.org/entity/Q729",
+          "present": true,
+          "exactLabelHit": true,
+          "support": [
+            {
+              "direction": "outgoing",
+              "subject": "http://www.wikidata.org/entity/Q729",
+              "predicate": "http://www.wikidata.org/prop/direct/P2354",
+              "object": "http://www.wikidata.org/entity/Q1401693",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:17653514"
+            },
+            {
+              "direction": "incoming",
+              "subject": "http://www.wikidata.org/entity/Q197204",
+              "predicate": "http://www.wikidata.org/prop/direct/P361",
+              "object": "http://www.wikidata.org/entity/Q729",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:5030348"
+            }
+          ],
+          "outgoingReturned": 10,
+          "incomingReturned": 12
+        },
+        {
+          "id": "Q146",
+          "label": "cat",
+          "iri": "http://www.wikidata.org/entity/Q146",
+          "present": true,
+          "exactLabelHit": true,
+          "support": [
+            {
+              "direction": "outgoing",
+              "subject": "http://www.wikidata.org/entity/Q146",
+              "predicate": "http://www.wikidata.org/prop/direct/P1552",
+              "object": "http://www.wikidata.org/entity/Q3454738",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:2011483"
+            }
+          ],
+          "outgoingReturned": 9,
+          "incomingReturned": 0
+        },
+        {
+          "id": "Q144",
+          "label": "dog",
+          "iri": "http://www.wikidata.org/entity/Q144",
+          "present": true,
+          "exactLabelHit": true,
+          "support": [
+            {
+              "direction": "outgoing",
+              "subject": "http://www.wikidata.org/entity/Q144",
+              "predicate": "http://www.wikidata.org/prop/direct/P417",
+              "object": "http://www.wikidata.org/entity/Q159834",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:1938234"
+            },
+            {
+              "direction": "incoming",
+              "subject": "http://www.wikidata.org/entity/Q181055",
+              "predicate": "http://www.wikidata.org/prop/direct/P138",
+              "object": "http://www.wikidata.org/entity/Q144",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:4312202"
+            }
+          ],
+          "outgoingReturned": 7,
+          "incomingReturned": 8
+        }
+      ]
+    },
+    {
+      "domain": "medicine",
+      "targetCoverage": {
+        "namedEntitiesReached": 2,
+        "distinctEvidenceRecords": 4,
+        "informativePredicates": 8,
+        "twoHopPath": true,
+        "pass": true
+      },
+      "topologyPass": false,
+      "endToEndPass": false,
+      "metrics": {
+        "probes": 3,
+        "entitiesPresent": 3,
+        "exactLabelHits": 2,
+        "typedOutgoing": 2,
+        "typedIncoming": 2,
+        "informativePredicates": 8,
+        "twoHopPath": true,
+        "fullyInformativePath": false
+      },
+      "predicates": {
+        "taxonomy": [
+          "P31"
+        ],
+        "identity": [],
+        "metadata": [
+          "P1343"
+        ],
+        "informative": [
+          "P1050",
+          "P1542",
+          "P1995",
+          "P2176",
+          "P2293",
+          "P509",
+          "P527",
+          "P828"
+        ]
+      },
+      "path": [
+        {
+          "subject": "http://www.wikidata.org/entity/Q12136",
+          "predicate": "http://www.wikidata.org/prop/direct/P1343",
+          "object": "http://www.wikidata.org/entity/Q602358",
+          "source": "wikidata5m",
+          "source_id": "edges.csv:1011035"
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q602358",
+          "predicate": "http://www.wikidata.org/prop/direct/P136",
+          "object": "http://www.wikidata.org/entity/Q5292",
+          "source": "wikidata5m",
+          "source_id": "edges.csv:14899588"
+        }
+      ],
+      "entities": [
+        {
+          "id": "Q12136",
+          "label": "disease",
+          "iri": "http://www.wikidata.org/entity/Q12136",
+          "present": true,
+          "exactLabelHit": true,
+          "support": [
+            {
+              "direction": "outgoing",
+              "subject": "http://www.wikidata.org/entity/Q12136",
+              "predicate": "http://www.wikidata.org/prop/direct/P1343",
+              "object": "http://www.wikidata.org/entity/Q602358",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:1011035"
+            },
+            {
+              "direction": "incoming",
+              "subject": "http://www.wikidata.org/entity/Q3241045",
+              "predicate": "http://www.wikidata.org/prop/direct/P527",
+              "object": "http://www.wikidata.org/entity/Q12136",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:8896326"
+            }
+          ],
+          "outgoingReturned": 2,
+          "incomingReturned": 48
+        },
+        {
+          "id": "Q12204",
+          "label": "tuberculosis",
+          "iri": "http://www.wikidata.org/entity/Q12204",
+          "present": true,
+          "exactLabelHit": true,
+          "support": [
+            {
+              "direction": "outgoing",
+              "subject": "http://www.wikidata.org/entity/Q12204",
+              "predicate": "http://www.wikidata.org/prop/direct/P1542",
+              "object": "http://www.wikidata.org/entity/Q2723627",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:1037326"
+            },
+            {
+              "direction": "incoming",
+              "subject": "http://www.wikidata.org/entity/Q112081",
+              "predicate": "http://www.wikidata.org/prop/direct/P509",
+              "object": "http://www.wikidata.org/entity/Q12204",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:565812"
+            }
+          ],
+          "outgoingReturned": 16,
+          "incomingReturned": 48
+        },
+        {
+          "id": "Q84263196",
+          "label": "COVID-19",
+          "iri": "http://www.wikidata.org/entity/Q84263196",
+          "present": true,
+          "exactLabelHit": false,
+          "support": [],
+          "outgoingReturned": 0,
+          "incomingReturned": 0
+        }
+      ]
+    },
+    {
+      "domain": "earth and geography",
+      "targetCoverage": {
+        "namedEntitiesReached": 3,
+        "distinctEvidenceRecords": 6,
+        "informativePredicates": 18,
+        "twoHopPath": true,
+        "pass": true
+      },
+      "topologyPass": true,
+      "endToEndPass": true,
+      "metrics": {
+        "probes": 3,
+        "entitiesPresent": 3,
+        "exactLabelHits": 3,
+        "typedOutgoing": 3,
+        "typedIncoming": 3,
+        "informativePredicates": 18,
+        "twoHopPath": true,
+        "fullyInformativePath": true
+      },
+      "predicates": {
+        "taxonomy": [
+          "P31"
+        ],
+        "identity": [],
+        "metadata": [
+          "P1343"
+        ],
+        "informative": [
+          "P112",
+          "P131",
+          "P138",
+          "P163",
+          "P17",
+          "P190",
+          "P194",
+          "P2184",
+          "P2633",
+          "P30",
+          "P361",
+          "P421",
+          "P47",
+          "P527",
+          "P530",
+          "P6",
+          "P610",
+          "P706"
+        ]
+      },
+      "path": [
+        {
+          "subject": "http://www.wikidata.org/entity/Q46",
+          "predicate": "http://www.wikidata.org/prop/direct/P361",
+          "object": "http://www.wikidata.org/entity/Q5401",
+          "source": "wikidata5m",
+          "source_id": "edges.csv:11085696"
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q5401",
+          "predicate": "http://www.wikidata.org/prop/direct/P527",
+          "object": "http://www.wikidata.org/entity/Q48",
+          "source": "wikidata5m",
+          "source_id": "edges.csv:13564567"
+        }
+      ],
+      "entities": [
+        {
+          "id": "Q46",
+          "label": "Europe",
+          "iri": "http://www.wikidata.org/entity/Q46",
+          "present": true,
+          "exactLabelHit": true,
+          "support": [
+            {
+              "direction": "outgoing",
+              "subject": "http://www.wikidata.org/entity/Q46",
+              "predicate": "http://www.wikidata.org/prop/direct/P361",
+              "object": "http://www.wikidata.org/entity/Q27527",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:11085698"
+            },
+            {
+              "direction": "incoming",
+              "subject": "http://www.wikidata.org/entity/Q230",
+              "predicate": "http://www.wikidata.org/prop/direct/P361",
+              "object": "http://www.wikidata.org/entity/Q46",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:6279821"
+            }
+          ],
+          "outgoingReturned": 21,
+          "incomingReturned": 47
+        },
+        {
+          "id": "Q142",
+          "label": "France",
+          "iri": "http://www.wikidata.org/entity/Q142",
+          "present": true,
+          "exactLabelHit": true,
+          "support": [
+            {
+              "direction": "outgoing",
+              "subject": "http://www.wikidata.org/entity/Q142",
+              "predicate": "http://www.wikidata.org/prop/direct/P2184",
+              "object": "http://www.wikidata.org/entity/Q7778",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:1872809"
+            },
+            {
+              "direction": "incoming",
+              "subject": "http://www.wikidata.org/entity/Q1450662",
+              "predicate": "http://www.wikidata.org/prop/direct/P361",
+              "object": "http://www.wikidata.org/entity/Q142",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:1980149"
+            }
+          ],
+          "outgoingReturned": 47,
+          "incomingReturned": 48
+        },
+        {
+          "id": "Q60",
+          "label": "New York City",
+          "iri": "http://www.wikidata.org/entity/Q60",
+          "present": true,
+          "exactLabelHit": true,
+          "support": [
+            {
+              "direction": "outgoing",
+              "subject": "http://www.wikidata.org/entity/Q60",
+              "predicate": "http://www.wikidata.org/prop/direct/P2184",
+              "object": "http://www.wikidata.org/entity/Q1067131",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:14870020"
+            },
+            {
+              "direction": "incoming",
+              "subject": "http://www.wikidata.org/entity/Q1004712",
+              "predicate": "http://www.wikidata.org/prop/direct/P47",
+              "object": "http://www.wikidata.org/entity/Q60",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:15220"
+            }
+          ],
+          "outgoingReturned": 48,
+          "incomingReturned": 48
+        }
+      ]
+    },
+    {
+      "domain": "history",
+      "targetCoverage": {
+        "namedEntitiesReached": 3,
+        "distinctEvidenceRecords": 6,
+        "informativePredicates": 33,
+        "twoHopPath": true,
+        "pass": true
+      },
+      "topologyPass": true,
+      "endToEndPass": true,
+      "metrics": {
+        "probes": 3,
+        "entitiesPresent": 3,
+        "exactLabelHits": 3,
+        "typedOutgoing": 3,
+        "typedIncoming": 3,
+        "informativePredicates": 33,
+        "twoHopPath": true,
+        "fullyInformativePath": true
+      },
+      "predicates": {
+        "taxonomy": [
+          "P31"
+        ],
+        "identity": [],
+        "metadata": [
+          "P1343"
+        ],
+        "informative": [
+          "P102",
+          "P103",
+          "P106",
+          "P119",
+          "P1196",
+          "P138",
+          "P140",
+          "P1478",
+          "P1479",
+          "P155",
+          "P156",
+          "P166",
+          "P1891",
+          "P22",
+          "P237",
+          "P25",
+          "P26",
+          "P27",
+          "P276",
+          "P3373",
+          "P3448",
+          "P361",
+          "P40",
+          "P463",
+          "P466",
+          "P509",
+          "P551",
+          "P6",
+          "P607",
+          "P710",
+          "P735",
+          "P793",
+          "P828"
+        ]
+      },
+      "path": [
+        {
+          "subject": "http://www.wikidata.org/entity/Q23",
+          "predicate": "http://www.wikidata.org/prop/direct/P463",
+          "object": "http://www.wikidata.org/entity/Q466089",
+          "source": "wikidata5m",
+          "source_id": "edges.csv:6279750"
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q466089",
+          "predicate": "http://www.wikidata.org/prop/direct/P112",
+          "object": "http://www.wikidata.org/entity/Q34969",
+          "source": "wikidata5m",
+          "source_id": "edges.csv:11210834"
+        }
+      ],
+      "entities": [
+        {
+          "id": "Q23",
+          "label": "George Washington",
+          "iri": "http://www.wikidata.org/entity/Q23",
+          "present": true,
+          "exactLabelHit": true,
+          "support": [
+            {
+              "direction": "outgoing",
+              "subject": "http://www.wikidata.org/entity/Q23",
+              "predicate": "http://www.wikidata.org/prop/direct/P361",
+              "object": "http://www.wikidata.org/entity/Q186539",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:6279734"
+            },
+            {
+              "direction": "incoming",
+              "subject": "http://www.wikidata.org/entity/Q1016131",
+              "predicate": "http://www.wikidata.org/prop/direct/P138",
+              "object": "http://www.wikidata.org/entity/Q23",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:45557"
+            }
+          ],
+          "outgoingReturned": 48,
+          "incomingReturned": 38
+        },
+        {
+          "id": "Q362",
+          "label": "World War II",
+          "iri": "http://www.wikidata.org/entity/Q362",
+          "present": true,
+          "exactLabelHit": true,
+          "support": [
+            {
+              "direction": "outgoing",
+              "subject": "http://www.wikidata.org/entity/Q362",
+              "predicate": "http://www.wikidata.org/prop/direct/P276",
+              "object": "http://www.wikidata.org/entity/Q11708",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:9704688"
+            },
+            {
+              "direction": "incoming",
+              "subject": "http://www.wikidata.org/entity/Q1141380",
+              "predicate": "http://www.wikidata.org/prop/direct/P361",
+              "object": "http://www.wikidata.org/entity/Q362",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:655878"
+            }
+          ],
+          "outgoingReturned": 16,
+          "incomingReturned": 48
+        },
+        {
+          "id": "Q361",
+          "label": "World War I",
+          "iri": "http://www.wikidata.org/entity/Q361",
+          "present": true,
+          "exactLabelHit": true,
+          "support": [
+            {
+              "direction": "outgoing",
+              "subject": "http://www.wikidata.org/entity/Q361",
+              "predicate": "http://www.wikidata.org/prop/direct/P276",
+              "object": "http://www.wikidata.org/entity/Q7204",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:9684447"
+            },
+            {
+              "direction": "incoming",
+              "subject": "http://www.wikidata.org/entity/Q1474180",
+              "predicate": "http://www.wikidata.org/prop/direct/P361",
+              "object": "http://www.wikidata.org/entity/Q361",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:2101414"
+            }
+          ],
+          "outgoingReturned": 15,
+          "incomingReturned": 48
+        }
+      ]
+    },
+    {
+      "domain": "society and law",
+      "targetCoverage": {
+        "namedEntitiesReached": 3,
+        "distinctEvidenceRecords": 6,
+        "informativePredicates": 29,
+        "twoHopPath": true,
+        "pass": true
+      },
+      "topologyPass": true,
+      "endToEndPass": true,
+      "metrics": {
+        "probes": 3,
+        "entitiesPresent": 3,
+        "exactLabelHits": 3,
+        "typedOutgoing": 3,
+        "typedIncoming": 3,
+        "informativePredicates": 29,
+        "twoHopPath": true,
+        "fullyInformativePath": true
+      },
+      "predicates": {
+        "taxonomy": [
+          "P31"
+        ],
+        "identity": [],
+        "metadata": [
+          "P1343"
+        ],
+        "informative": [
+          "P112",
+          "P1365",
+          "P137",
+          "P1376",
+          "P159",
+          "P163",
+          "P166",
+          "P17",
+          "P194",
+          "P2184",
+          "P2388",
+          "P2389",
+          "P2828",
+          "P30",
+          "P361",
+          "P37",
+          "P3975",
+          "P421",
+          "P457",
+          "P461",
+          "P463",
+          "P47",
+          "P527",
+          "P530",
+          "P664",
+          "P710",
+          "P749",
+          "P78",
+          "P92"
+        ]
+      },
+      "path": [
+        {
+          "subject": "http://www.wikidata.org/entity/Q1065",
+          "predicate": "http://www.wikidata.org/prop/direct/P527",
+          "object": "http://www.wikidata.org/entity/Q170075",
+          "source": "wikidata5m",
+          "source_id": "edges.csv:312439"
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q170075",
+          "predicate": "http://www.wikidata.org/prop/direct/P159",
+          "object": "http://www.wikidata.org/entity/Q11297",
+          "source": "wikidata5m",
+          "source_id": "edges.csv:3726666"
+        }
+      ],
+      "entities": [
+        {
+          "id": "Q1065",
+          "label": "United Nations",
+          "iri": "http://www.wikidata.org/entity/Q1065",
+          "present": true,
+          "exactLabelHit": true,
+          "support": [
+            {
+              "direction": "outgoing",
+              "subject": "http://www.wikidata.org/entity/Q1065",
+              "predicate": "http://www.wikidata.org/prop/direct/P527",
+              "object": "http://www.wikidata.org/entity/Q219693",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:312443"
+            },
+            {
+              "direction": "incoming",
+              "subject": "http://www.wikidata.org/entity/Q161718",
+              "predicate": "http://www.wikidata.org/prop/direct/P361",
+              "object": "http://www.wikidata.org/entity/Q1065",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:2976287"
+            }
+          ],
+          "outgoingReturned": 45,
+          "incomingReturned": 48
+        },
+        {
+          "id": "Q458",
+          "label": "European Union",
+          "iri": "http://www.wikidata.org/entity/Q458",
+          "present": true,
+          "exactLabelHit": true,
+          "support": [
+            {
+              "direction": "outgoing",
+              "subject": "http://www.wikidata.org/entity/Q458",
+              "predicate": "http://www.wikidata.org/prop/direct/P2184",
+              "object": "http://www.wikidata.org/entity/Q212114",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:11045359"
+            },
+            {
+              "direction": "incoming",
+              "subject": "http://www.wikidata.org/entity/Q183",
+              "predicate": "http://www.wikidata.org/prop/direct/P361",
+              "object": "http://www.wikidata.org/entity/Q458",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:4444108"
+            }
+          ],
+          "outgoingReturned": 48,
+          "incomingReturned": 48
+        },
+        {
+          "id": "Q7184",
+          "label": "NATO",
+          "iri": "http://www.wikidata.org/entity/Q7184",
+          "present": true,
+          "exactLabelHit": true,
+          "support": [
+            {
+              "direction": "outgoing",
+              "subject": "http://www.wikidata.org/entity/Q7184",
+              "predicate": "http://www.wikidata.org/prop/direct/P163",
+              "object": "http://www.wikidata.org/entity/Q459788",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:17404263"
+            },
+            {
+              "direction": "incoming",
+              "subject": "http://www.wikidata.org/entity/Q1640949",
+              "predicate": "http://www.wikidata.org/prop/direct/P361",
+              "object": "http://www.wikidata.org/entity/Q7184",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:3270472"
+            }
+          ],
+          "outgoingReturned": 16,
+          "incomingReturned": 37
+        }
+      ]
+    },
+    {
+      "domain": "economics",
+      "targetCoverage": {
+        "namedEntitiesReached": 2,
+        "distinctEvidenceRecords": 4,
+        "informativePredicates": 9,
+        "twoHopPath": true,
+        "pass": true
+      },
+      "topologyPass": true,
+      "endToEndPass": false,
+      "metrics": {
+        "probes": 3,
+        "entitiesPresent": 3,
+        "exactLabelHits": 2,
+        "typedOutgoing": 3,
+        "typedIncoming": 3,
+        "informativePredicates": 9,
+        "twoHopPath": true,
+        "fullyInformativePath": true
+      },
+      "predicates": {
+        "taxonomy": [
+          "P279",
+          "P31"
+        ],
+        "identity": [
+          "P1889"
+        ],
+        "metadata": [],
+        "informative": [
+          "P1269",
+          "P1365",
+          "P138",
+          "P166",
+          "P17",
+          "P366",
+          "P38",
+          "P489",
+          "P562"
+        ]
+      },
+      "path": [
+        {
+          "subject": "http://www.wikidata.org/entity/Q4917",
+          "predicate": "http://www.wikidata.org/prop/direct/P17",
+          "object": "http://www.wikidata.org/entity/Q30",
+          "source": "wikidata5m",
+          "source_id": "edges.csv:12065733"
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q30",
+          "predicate": "http://www.wikidata.org/prop/direct/P361",
+          "object": "http://www.wikidata.org/entity/Q49",
+          "source": "wikidata5m",
+          "source_id": "edges.csv:8266049"
+        }
+      ],
+      "entities": [
+        {
+          "id": "Q8142",
+          "label": "currency",
+          "iri": "http://www.wikidata.org/entity/Q8142",
+          "present": true,
+          "exactLabelHit": true,
+          "support": [
+            {
+              "direction": "outgoing",
+              "subject": "http://www.wikidata.org/entity/Q8142",
+              "predicate": "http://www.wikidata.org/prop/direct/P489",
+              "object": "http://www.wikidata.org/entity/Q308229",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:19723710"
+            },
+            {
+              "direction": "incoming",
+              "subject": "http://www.wikidata.org/entity/Q208008",
+              "predicate": "http://www.wikidata.org/prop/direct/P366",
+              "object": "http://www.wikidata.org/entity/Q8142",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:5546600"
+            }
+          ],
+          "outgoingReturned": 2,
+          "incomingReturned": 42
+        },
+        {
+          "id": "Q4917",
+          "label": "United States dollar",
+          "iri": "http://www.wikidata.org/entity/Q4917",
+          "present": true,
+          "exactLabelHit": true,
+          "support": [
+            {
+              "direction": "outgoing",
+              "subject": "http://www.wikidata.org/entity/Q4917",
+              "predicate": "http://www.wikidata.org/prop/direct/P17",
+              "object": "http://www.wikidata.org/entity/Q30",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:12065733"
+            },
+            {
+              "direction": "incoming",
+              "subject": "http://www.wikidata.org/entity/Q11703",
+              "predicate": "http://www.wikidata.org/prop/direct/P38",
+              "object": "http://www.wikidata.org/entity/Q4917",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:795428"
+            }
+          ],
+          "outgoingReturned": 5,
+          "incomingReturned": 29
+        },
+        {
+          "id": "Q4916",
+          "label": "euro",
+          "iri": "http://www.wikidata.org/entity/Q4916",
+          "present": true,
+          "exactLabelHit": false,
+          "support": [
+            {
+              "direction": "outgoing",
+              "subject": "http://www.wikidata.org/entity/Q4916",
+              "predicate": "http://www.wikidata.org/prop/direct/P138",
+              "object": "http://www.wikidata.org/entity/Q46",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:12063071"
+            },
+            {
+              "direction": "incoming",
+              "subject": "http://www.wikidata.org/entity/Q101526",
+              "predicate": "http://www.wikidata.org/prop/direct/P38",
+              "object": "http://www.wikidata.org/entity/Q4916",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:43017"
+            }
+          ],
+          "outgoingReturned": 48,
+          "incomingReturned": 48
+        }
+      ]
+    },
+    {
+      "domain": "math and computing",
+      "targetCoverage": {
+        "namedEntitiesReached": 3,
+        "distinctEvidenceRecords": 6,
+        "informativePredicates": 16,
+        "twoHopPath": true,
+        "pass": true
+      },
+      "topologyPass": true,
+      "endToEndPass": true,
+      "metrics": {
+        "probes": 3,
+        "entitiesPresent": 3,
+        "exactLabelHits": 3,
+        "typedOutgoing": 3,
+        "typedIncoming": 3,
+        "informativePredicates": 16,
+        "twoHopPath": true,
+        "fullyInformativePath": true
+      },
+      "predicates": {
+        "taxonomy": [
+          "P279",
+          "P31"
+        ],
+        "identity": [],
+        "metadata": [],
+        "informative": [
+          "P101",
+          "P134",
+          "P135",
+          "P138",
+          "P178",
+          "P2184",
+          "P2578",
+          "P275",
+          "P277",
+          "P287",
+          "P306",
+          "P361",
+          "P366",
+          "P3966",
+          "P527",
+          "P737"
+        ]
+      },
+      "path": [
+        {
+          "subject": "http://www.wikidata.org/entity/Q395",
+          "predicate": "http://www.wikidata.org/prop/direct/P527",
+          "object": "http://www.wikidata.org/entity/Q149972",
+          "source": "wikidata5m",
+          "source_id": "edges.csv:10306104"
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q149972",
+          "predicate": "http://www.wikidata.org/prop/direct/P527",
+          "object": "http://www.wikidata.org/entity/Q149999",
+          "source": "wikidata5m",
+          "source_id": "edges.csv:2240313"
+        }
+      ],
+      "entities": [
+        {
+          "id": "Q395",
+          "label": "mathematics",
+          "iri": "http://www.wikidata.org/entity/Q395",
+          "present": true,
+          "exactLabelHit": true,
+          "support": [
+            {
+              "direction": "outgoing",
+              "subject": "http://www.wikidata.org/entity/Q395",
+              "predicate": "http://www.wikidata.org/prop/direct/P527",
+              "object": "http://www.wikidata.org/entity/Q149972",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:10306104"
+            },
+            {
+              "direction": "incoming",
+              "subject": "http://www.wikidata.org/entity/Q11205",
+              "predicate": "http://www.wikidata.org/prop/direct/P361",
+              "object": "http://www.wikidata.org/entity/Q395",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:564947"
+            }
+          ],
+          "outgoingReturned": 15,
+          "incomingReturned": 48
+        },
+        {
+          "id": "Q21198",
+          "label": "computer science",
+          "iri": "http://www.wikidata.org/entity/Q21198",
+          "present": true,
+          "exactLabelHit": true,
+          "support": [
+            {
+              "direction": "outgoing",
+              "subject": "http://www.wikidata.org/entity/Q21198",
+              "predicate": "http://www.wikidata.org/prop/direct/P527",
+              "object": "http://www.wikidata.org/entity/Q2878974",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:5752695"
+            },
+            {
+              "direction": "incoming",
+              "subject": "http://www.wikidata.org/entity/Q11660",
+              "predicate": "http://www.wikidata.org/prop/direct/P361",
+              "object": "http://www.wikidata.org/entity/Q21198",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:770492"
+            }
+          ],
+          "outgoingReturned": 5,
+          "incomingReturned": 48
+        },
+        {
+          "id": "Q28865",
+          "label": "Python",
+          "iri": "http://www.wikidata.org/entity/Q28865",
+          "present": true,
+          "exactLabelHit": true,
+          "support": [
+            {
+              "direction": "outgoing",
+              "subject": "http://www.wikidata.org/entity/Q28865",
+              "predicate": "http://www.wikidata.org/prop/direct/P2184",
+              "object": "http://www.wikidata.org/entity/Q4205080",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:7998611"
+            },
+            {
+              "direction": "incoming",
+              "subject": "http://www.wikidata.org/entity/Q161053",
+              "predicate": "http://www.wikidata.org/prop/direct/P737",
+              "object": "http://www.wikidata.org/entity/Q28865",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:2909987"
+            }
+          ],
+          "outgoingReturned": 28,
+          "incomingReturned": 10
+        }
+      ]
+    },
+    {
+      "domain": "technology",
+      "targetCoverage": {
+        "namedEntitiesReached": 3,
+        "distinctEvidenceRecords": 6,
+        "informativePredicates": 29,
+        "twoHopPath": true,
+        "pass": true
+      },
+      "topologyPass": true,
+      "endToEndPass": true,
+      "metrics": {
+        "probes": 3,
+        "entitiesPresent": 3,
+        "exactLabelHits": 3,
+        "typedOutgoing": 3,
+        "typedIncoming": 3,
+        "informativePredicates": 29,
+        "twoHopPath": true,
+        "fullyInformativePath": true
+      },
+      "predicates": {
+        "taxonomy": [
+          "P31"
+        ],
+        "identity": [],
+        "metadata": [],
+        "informative": [
+          "P1056",
+          "P108",
+          "P112",
+          "P127",
+          "P138",
+          "P1454",
+          "P1546",
+          "P155",
+          "P156",
+          "P159",
+          "P166",
+          "P169",
+          "P17",
+          "P170",
+          "P176",
+          "P178",
+          "P199",
+          "P2184",
+          "P287",
+          "P355",
+          "P361",
+          "P39",
+          "P414",
+          "P452",
+          "P463",
+          "P50",
+          "P527",
+          "P740",
+          "P749"
+        ]
+      },
+      "path": [
+        {
+          "subject": "http://www.wikidata.org/entity/Q312",
+          "predicate": "http://www.wikidata.org/prop/direct/P112",
+          "object": "http://www.wikidata.org/entity/Q483382",
+          "source": "wikidata5m",
+          "source_id": "edges.csv:8587658"
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q483382",
+          "predicate": "http://www.wikidata.org/prop/direct/P463",
+          "object": "http://www.wikidata.org/entity/Q1493021",
+          "source": "wikidata5m",
+          "source_id": "edges.csv:11813475"
+        }
+      ],
+      "entities": [
+        {
+          "id": "Q312",
+          "label": "Apple Inc.",
+          "iri": "http://www.wikidata.org/entity/Q312",
+          "present": true,
+          "exactLabelHit": true,
+          "support": [
+            {
+              "direction": "outgoing",
+              "subject": "http://www.wikidata.org/entity/Q312",
+              "predicate": "http://www.wikidata.org/prop/direct/P112",
+              "object": "http://www.wikidata.org/entity/Q332591",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:8587662"
+            },
+            {
+              "direction": "incoming",
+              "subject": "http://www.wikidata.org/entity/Q48493",
+              "predicate": "http://www.wikidata.org/prop/direct/P112",
+              "object": "http://www.wikidata.org/entity/Q312",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:11848503"
+            }
+          ],
+          "outgoingReturned": 48,
+          "incomingReturned": 33
+        },
+        {
+          "id": "Q95",
+          "label": "Google",
+          "iri": "http://www.wikidata.org/entity/Q95",
+          "present": true,
+          "exactLabelHit": true,
+          "support": [
+            {
+              "direction": "outgoing",
+              "subject": "http://www.wikidata.org/entity/Q95",
+              "predicate": "http://www.wikidata.org/prop/direct/P138",
+              "object": "http://www.wikidata.org/entity/Q507",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:20389331"
+            },
+            {
+              "direction": "incoming",
+              "subject": "http://www.wikidata.org/entity/Q20947086",
+              "predicate": "http://www.wikidata.org/prop/direct/P527",
+              "object": "http://www.wikidata.org/entity/Q95",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:5620678"
+            }
+          ],
+          "outgoingReturned": 48,
+          "incomingReturned": 23
+        },
+        {
+          "id": "Q2283",
+          "label": "Microsoft",
+          "iri": "http://www.wikidata.org/entity/Q2283",
+          "present": true,
+          "exactLabelHit": true,
+          "support": [
+            {
+              "direction": "outgoing",
+              "subject": "http://www.wikidata.org/entity/Q2283",
+              "predicate": "http://www.wikidata.org/prop/direct/P361",
+              "object": "http://www.wikidata.org/entity/Q507306",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:6231154"
+            },
+            {
+              "direction": "incoming",
+              "subject": "http://www.wikidata.org/entity/Q1144725",
+              "predicate": "http://www.wikidata.org/prop/direct/P361",
+              "object": "http://www.wikidata.org/entity/Q2283",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:673546"
+            }
+          ],
+          "outgoingReturned": 48,
+          "incomingReturned": 48
+        }
+      ]
+    },
+    {
+      "domain": "arts and literature",
+      "targetCoverage": {
+        "namedEntitiesReached": 3,
+        "distinctEvidenceRecords": 6,
+        "informativePredicates": 35,
+        "twoHopPath": true,
+        "pass": true
+      },
+      "topologyPass": true,
+      "endToEndPass": true,
+      "metrics": {
+        "probes": 3,
+        "entitiesPresent": 3,
+        "exactLabelHits": 3,
+        "typedOutgoing": 3,
+        "typedIncoming": 3,
+        "informativePredicates": 35,
+        "twoHopPath": true,
+        "fullyInformativePath": true
+      },
+      "predicates": {
+        "taxonomy": [
+          "P31"
+        ],
+        "identity": [],
+        "metadata": [
+          "P1343"
+        ],
+        "informative": [
+          "P101",
+          "P103",
+          "P1050",
+          "P106",
+          "P1066",
+          "P108",
+          "P119",
+          "P1196",
+          "P135",
+          "P136",
+          "P138",
+          "P140",
+          "P1412",
+          "P170",
+          "P172",
+          "P19",
+          "P1962",
+          "P20",
+          "P22",
+          "P25",
+          "P26",
+          "P27",
+          "P3373",
+          "P40",
+          "P451",
+          "P50",
+          "P509",
+          "P551",
+          "P69",
+          "P734",
+          "P735",
+          "P737",
+          "P800",
+          "P802",
+          "P937"
+        ]
+      },
+      "path": [
+        {
+          "subject": "http://www.wikidata.org/entity/Q5582",
+          "predicate": "http://www.wikidata.org/prop/direct/P19",
+          "object": "http://www.wikidata.org/entity/Q9883",
+          "source": "wikidata5m",
+          "source_id": "edges.csv:14122149"
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q9883",
+          "predicate": "http://www.wikidata.org/prop/direct/P47",
+          "object": "http://www.wikidata.org/entity/Q912045",
+          "source": "wikidata5m",
+          "source_id": "edges.csv:20595419"
+        }
+      ],
+      "entities": [
+        {
+          "id": "Q5582",
+          "label": "Vincent van Gogh",
+          "iri": "http://www.wikidata.org/entity/Q5582",
+          "present": true,
+          "exactLabelHit": true,
+          "support": [
+            {
+              "direction": "outgoing",
+              "subject": "http://www.wikidata.org/entity/Q5582",
+              "predicate": "http://www.wikidata.org/prop/direct/P19",
+              "object": "http://www.wikidata.org/entity/Q9883",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:14122149"
+            },
+            {
+              "direction": "incoming",
+              "subject": "http://www.wikidata.org/entity/Q224124",
+              "predicate": "http://www.wikidata.org/prop/direct/P138",
+              "object": "http://www.wikidata.org/entity/Q5582",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:6143689"
+            }
+          ],
+          "outgoingReturned": 48,
+          "incomingReturned": 2
+        },
+        {
+          "id": "Q762",
+          "label": "Leonardo da Vinci",
+          "iri": "http://www.wikidata.org/entity/Q762",
+          "present": true,
+          "exactLabelHit": true,
+          "support": [
+            {
+              "direction": "outgoing",
+              "subject": "http://www.wikidata.org/entity/Q762",
+              "predicate": "http://www.wikidata.org/prop/direct/P19",
+              "object": "http://www.wikidata.org/entity/Q154184",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:18520205"
+            },
+            {
+              "direction": "incoming",
+              "subject": "http://www.wikidata.org/entity/Q19101",
+              "predicate": "http://www.wikidata.org/prop/direct/P138",
+              "object": "http://www.wikidata.org/entity/Q762",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:4778260"
+            }
+          ],
+          "outgoingReturned": 48,
+          "incomingReturned": 5
+        },
+        {
+          "id": "Q692",
+          "label": "William Shakespeare",
+          "iri": "http://www.wikidata.org/entity/Q692",
+          "present": true,
+          "exactLabelHit": true,
+          "support": [
+            {
+              "direction": "outgoing",
+              "subject": "http://www.wikidata.org/entity/Q692",
+              "predicate": "http://www.wikidata.org/prop/direct/P27",
+              "object": "http://www.wikidata.org/entity/Q179876",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:16775727"
+            },
+            {
+              "direction": "incoming",
+              "subject": "http://www.wikidata.org/entity/Q7462809",
+              "predicate": "http://www.wikidata.org/prop/direct/P138",
+              "object": "http://www.wikidata.org/entity/Q692",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:18198241"
+            }
+          ],
+          "outgoingReturned": 48,
+          "incomingReturned": 31
+        }
+      ]
+    },
+    {
+      "domain": "sports",
+      "targetCoverage": {
+        "namedEntitiesReached": 3,
+        "distinctEvidenceRecords": 6,
+        "informativePredicates": 7,
+        "twoHopPath": true,
+        "pass": true
+      },
+      "topologyPass": true,
+      "endToEndPass": true,
+      "metrics": {
+        "probes": 3,
+        "entitiesPresent": 3,
+        "exactLabelHits": 3,
+        "typedOutgoing": 3,
+        "typedIncoming": 3,
+        "informativePredicates": 7,
+        "twoHopPath": true,
+        "fullyInformativePath": true
+      },
+      "predicates": {
+        "taxonomy": [
+          "P279"
+        ],
+        "identity": [],
+        "metadata": [
+          "P1343"
+        ],
+        "informative": [
+          "P138",
+          "P2184",
+          "P2283",
+          "P361",
+          "P3719",
+          "P495",
+          "P641"
+        ]
+      },
+      "path": [
+        {
+          "subject": "http://www.wikidata.org/entity/Q2736",
+          "predicate": "http://www.wikidata.org/prop/direct/P495",
+          "object": "http://www.wikidata.org/entity/Q21",
+          "source": "wikidata5m",
+          "source_id": "edges.csv:7562579"
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q21",
+          "predicate": "http://www.wikidata.org/prop/direct/P2184",
+          "object": "http://www.wikidata.org/entity/Q11755949",
+          "source": "wikidata5m",
+          "source_id": "edges.csv:5655053"
+        }
+      ],
+      "entities": [
+        {
+          "id": "Q2736",
+          "label": "association football",
+          "iri": "http://www.wikidata.org/entity/Q2736",
+          "present": true,
+          "exactLabelHit": true,
+          "support": [
+            {
+              "direction": "outgoing",
+              "subject": "http://www.wikidata.org/entity/Q2736",
+              "predicate": "http://www.wikidata.org/prop/direct/P2184",
+              "object": "http://www.wikidata.org/entity/Q83479",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:7562583"
+            },
+            {
+              "direction": "incoming",
+              "subject": "http://www.wikidata.org/entity/Q1061291",
+              "predicate": "http://www.wikidata.org/prop/direct/P361",
+              "object": "http://www.wikidata.org/entity/Q2736",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:291646"
+            }
+          ],
+          "outgoingReturned": 6,
+          "incomingReturned": 48
+        },
+        {
+          "id": "Q5372",
+          "label": "basketball",
+          "iri": "http://www.wikidata.org/entity/Q5372",
+          "present": true,
+          "exactLabelHit": true,
+          "support": [
+            {
+              "direction": "outgoing",
+              "subject": "http://www.wikidata.org/entity/Q5372",
+              "predicate": "http://www.wikidata.org/prop/direct/P495",
+              "object": "http://www.wikidata.org/entity/Q30",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:13483852"
+            },
+            {
+              "direction": "incoming",
+              "subject": "http://www.wikidata.org/entity/Q1033853",
+              "predicate": "http://www.wikidata.org/prop/direct/P641",
+              "object": "http://www.wikidata.org/entity/Q5372",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:122968"
+            }
+          ],
+          "outgoingReturned": 3,
+          "incomingReturned": 48
+        },
+        {
+          "id": "Q847",
+          "label": "tennis",
+          "iri": "http://www.wikidata.org/entity/Q847",
+          "present": true,
+          "exactLabelHit": true,
+          "support": [
+            {
+              "direction": "outgoing",
+              "subject": "http://www.wikidata.org/entity/Q847",
+              "predicate": "http://www.wikidata.org/prop/direct/P495",
+              "object": "http://www.wikidata.org/entity/Q21",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:19872865"
+            },
+            {
+              "direction": "incoming",
+              "subject": "http://www.wikidata.org/entity/Q10118",
+              "predicate": "http://www.wikidata.org/prop/direct/P641",
+              "object": "http://www.wikidata.org/entity/Q847",
+              "source": "wikidata5m",
+              "source_id": "edges.csv:33698"
+            }
+          ],
+          "outgoingReturned": 3,
+          "incomingReturned": 48
+        }
+      ]
+    }
+  ],
+  "diseaseOntology": [
+    {
+      "qid": "Q12136",
+      "label": "disease",
+      "directDiseaseLabels": [
+        "http://purl.obolibrary.org/obo/DOID_4"
+      ],
+      "mappings": [],
+      "firstNamedSuperclassPath": null,
+      "exampleRestriction": null
+    },
+    {
+      "qid": "Q12204",
+      "label": "tuberculosis",
+      "directDiseaseLabels": [
+        "http://purl.obolibrary.org/obo/DOID_399"
+      ],
+      "mappings": [
+        {
+          "subject": "http://www.wikidata.org/entity/Q12204",
+          "predicate": "urn:sop:disease-ontology:wikidata-disease-id-cross-reference",
+          "object": "http://purl.obolibrary.org/obo/DOID_399",
+          "source": "disease_ontology",
+          "source_id": "https://www.wikidata.org/wiki/Q12204#P699"
+        }
+      ],
+      "firstNamedSuperclassPath": [
+        {
+          "subject": "http://www.wikidata.org/entity/Q12204",
+          "predicate": "urn:sop:disease-ontology:wikidata-disease-id-cross-reference",
+          "object": "http://purl.obolibrary.org/obo/DOID_399",
+          "source": "disease_ontology",
+          "source_id": "https://www.wikidata.org/wiki/Q12204#P699"
+        },
+        {
+          "subject": "http://purl.obolibrary.org/obo/DOID_399",
+          "predicate": "http://www.w3.org/2000/01/rdf-schema#subClassOf",
+          "object": "http://purl.obolibrary.org/obo/DOID_0050338",
+          "source": "disease_ontology",
+          "source_id": "http://purl.obolibrary.org/obo/DOID_399"
+        }
+      ],
+      "exampleRestriction": [
+        {
+          "subject": "http://www.wikidata.org/entity/Q12204",
+          "predicate": "urn:sop:disease-ontology:wikidata-disease-id-cross-reference",
+          "object": "http://purl.obolibrary.org/obo/DOID_399",
+          "source": "disease_ontology",
+          "source_id": "https://www.wikidata.org/wiki/Q12204#P699"
+        },
+        {
+          "subject": "http://purl.obolibrary.org/obo/DOID_399",
+          "predicate": "http://www.w3.org/2000/01/rdf-schema#subClassOf",
+          "object": "urn:sop:disease-ontology:owl-expression:3c29d2f0e8d5bab272d43777e48cedb6bc3703c5c2f73a469ecb0ba364424209",
+          "source": "disease_ontology",
+          "source_id": "http://purl.obolibrary.org/obo/DOID_399"
+        },
+        {
+          "subject": "urn:sop:disease-ontology:owl-expression:3c29d2f0e8d5bab272d43777e48cedb6bc3703c5c2f73a469ecb0ba364424209",
+          "predicate": "http://www.w3.org/2002/07/owl#someValuesFrom",
+          "object": "http://purl.obolibrary.org/obo/TRANS_0000008",
+          "source": "disease_ontology",
+          "source_id": "http://purl.obolibrary.org/obo/DOID_0050150"
+        }
+      ]
+    },
+    {
+      "qid": "Q84263196",
+      "label": "COVID-19",
+      "directDiseaseLabels": [
+        "http://purl.obolibrary.org/obo/DOID_0080600"
+      ],
+      "mappings": [
+        {
+          "subject": "http://www.wikidata.org/entity/Q84263196",
+          "predicate": "urn:sop:disease-ontology:wikidata-disease-id-cross-reference",
+          "object": "http://purl.obolibrary.org/obo/DOID_0080600",
+          "source": "disease_ontology",
+          "source_id": "https://www.wikidata.org/wiki/Q84263196#P699"
+        }
+      ],
+      "firstNamedSuperclassPath": [
+        {
+          "subject": "http://www.wikidata.org/entity/Q84263196",
+          "predicate": "urn:sop:disease-ontology:wikidata-disease-id-cross-reference",
+          "object": "http://purl.obolibrary.org/obo/DOID_0080600",
+          "source": "disease_ontology",
+          "source_id": "https://www.wikidata.org/wiki/Q84263196#P699"
+        },
+        {
+          "subject": "http://purl.obolibrary.org/obo/DOID_0080600",
+          "predicate": "http://www.w3.org/2000/01/rdf-schema#subClassOf",
+          "object": "http://purl.obolibrary.org/obo/DOID_0080599",
+          "source": "disease_ontology",
+          "source_id": "http://purl.obolibrary.org/obo/DOID_0080600"
+        }
+      ],
+      "exampleRestriction": [
+        {
+          "subject": "http://www.wikidata.org/entity/Q84263196",
+          "predicate": "urn:sop:disease-ontology:wikidata-disease-id-cross-reference",
+          "object": "http://purl.obolibrary.org/obo/DOID_0080600",
+          "source": "disease_ontology",
+          "source_id": "https://www.wikidata.org/wiki/Q84263196#P699"
+        },
+        {
+          "subject": "http://purl.obolibrary.org/obo/DOID_0080600",
+          "predicate": "http://www.w3.org/2000/01/rdf-schema#subClassOf",
+          "object": "urn:sop:disease-ontology:owl-expression:1715b09b9b430c7e0592222284fa7e3db2f38c1bc0006ca09fe24b516f804b39",
+          "source": "disease_ontology",
+          "source_id": "http://purl.obolibrary.org/obo/DOID_0080600"
+        },
+        {
+          "subject": "urn:sop:disease-ontology:owl-expression:1715b09b9b430c7e0592222284fa7e3db2f38c1bc0006ca09fe24b516f804b39",
+          "predicate": "http://www.w3.org/2002/07/owl#someValuesFrom",
+          "object": "http://purl.obolibrary.org/obo/SYMP_0019153",
+          "source": "disease_ontology",
+          "source_id": "http://purl.obolibrary.org/obo/DOID_0050160"
+        }
+      ]
+    }
+  ],
+  "latencyMs": {
+    "label": {
+      "queries": 36,
+      "p50": 0.046,
+      "p95": 0.162
+    },
+    "outgoing": {
+      "queries": 36,
+      "p50": 0.246,
+      "p95": 1.291
+    },
+    "incoming": {
+      "queries": 36,
+      "p50": 0.711,
+      "p95": 1.084
+    },
+    "typed": {
+      "queries": 69,
+      "p50": 0.046,
+      "p95": 0.675
+    },
+    "pathExpansion": {
+      "queries": 70,
+      "p50": 0.033,
+      "p95": 0.327
+    }
+  }
+}
