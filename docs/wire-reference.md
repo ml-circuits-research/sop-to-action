@@ -643,6 +643,17 @@ These wires form the first-stage vocabulary for a constructive directive. A grou
 | `object` | 1 | ref to `syntax.nominal` | Noun whose quantity was inspected. |
 | `amount` | 1 | atom | Exact supported integer token, or `unspecified` for a licensed noun phrase without an explicit count. |
 
+### `ground.artifact_attachment`
+
+An internal ownership witness shared by ordinary and named artifact topics. An explicit relation can originate at the directive or its artifact object. Its topic must be distinct from the object and request participants. An ambiguous clause attachment is accepted only with one artifact complement and no listener or recipient. The goal rules check the remaining request structure separately.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `request` | 1 | ref to `ground.artifact_request` | Admitted request that owns the topic. |
+| `relation` | 1 | ref to `syntax.relation` | Governed `about` or `on` relation. |
+| `topic` | 1 | ref to `syntax.nominal` | Bound topic nominal. |
+| `ownership` | 1 | `explicit`, `sole_object` | Explicit ownership or a single eligible object with an ambiguous clause attachment. |
+
 ### `plan.artifact_goal`
 
 | Attribute | Cardinality | Type | Meaning |

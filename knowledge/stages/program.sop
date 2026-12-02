@@ -21,7 +21,7 @@
   internal_type=ground.expression internal_type=ground.text_candidate
   output_type=plan.goal output_type=plan.arithmetic_goal output_type=plan.arithmetic_node
   output_type=plan.sequence_goal output_type=plan.text_goal
-  internal_type=ground.artifact_request internal_type=ground.artifact_quantity
+  internal_type=ground.artifact_request internal_type=ground.artifact_quantity internal_type=ground.artifact_attachment
   internal_type=ground.description_scope internal_type=ground.description_target
   output_type=plan.artifact_goal output_type=plan.label_alternative
   rule_world=syntax-to-plan/extract-source.sop

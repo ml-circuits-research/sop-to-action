@@ -47,13 +47,28 @@
   unless="syntax.clause different.id=?source"
   emit="plan.artifact_goal ref.source=?source ref.object=?object artifact=?artifact"
 
-# Both the directive and its only object can govern an explicit about/on phrase.
-@artifact.goal_with_topic graph.rule stage=2
-  when="ground.artifact_request source=?source object=?object artifact=?artifact all.participant=?participants"
-  when="ground.artifact_quantity object=?object"
-  when="syntax.relation id=?relation from=?attachment to=?topic different.to=?object count.marker=1 matches.marker=\"^(about|on)$\" count.negation=0"
-  when="syntax.nominal id=?topic head=?head matches.head=\"\\\\S\" all.dependent=?prefix"
+# A topic is distinct from both the artifact and the request participants.
+@artifact.attachment_explicit graph.rule stage=1
+  when="ground.artifact_request id=?request source=?source object=?object all.participant=?participants"
+  when="syntax.relation id=?relation to=?topic different.to=?object outside.to=?participants count.marker=1 inside.fold.marker=\"about on\" count.negation=0 count.attachment=0"
+  when="syntax.nominal id=?topic"
   unless="syntax.relation id=?relation different.from=?source different.from=?object"
+  emit="ground.artifact_attachment ref.request=?request ref.relation=?relation ref.topic=?topic ownership=explicit"
+
+# An ambiguous clause edge needs one artifact object and no other
+# request participants.
+@artifact.attachment_sole_object graph.rule stage=1
+  when="ground.artifact_request id=?request source=?source object=?object count.participant=0"
+  when="syntax.clause id=?source count.complement=1 complement=?object"
+  when="syntax.relation id=?relation from=?source to=?topic different.to=?object count.marker=1 inside.fold.marker=\"about on\" count.negation=0 attachment=ambiguous"
+  when="syntax.nominal id=?topic"
+  emit="ground.artifact_attachment ref.request=?request ref.relation=?relation ref.topic=?topic ownership=sole_object"
+
+@artifact.goal_with_topic graph.rule stage=2
+  when="ground.artifact_request id=?request source=?source object=?object artifact=?artifact all.participant=?participants"
+  when="ground.artifact_quantity object=?object"
+  when="ground.artifact_attachment request=?request relation=?relation topic=?topic"
+  when="syntax.nominal id=?topic head=?head matches.head=\"\\\\S\" all.dependent=?prefix"
   unless="syntax.relation different.id=?relation"
   unless="syntax.clause different.id=?source"
   unless="syntax.nominal outside.id=?participants different.id=?object different.id=?topic"

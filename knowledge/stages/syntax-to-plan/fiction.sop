@@ -17,27 +17,12 @@
 
 # A name is an argument of a licensing participle attached to this topic.
 @fiction.named_goal graph.rule stage=2
-  when="ground.artifact_request source=?source object=?object artifact=story all.participant=?others"
+  when="ground.artifact_request id=?request source=?source object=?object artifact=story all.participant=?others"
   when="ground.artifact_quantity object=?object"
-  when="syntax.relation id=?about to=?topic different.to=?object outside.to=?others count.marker=1 inside.fold.marker=\"about on\" count.negation=0 count.attachment=0"
-  unless="syntax.relation id=?about different.from=?source different.from=?object"
+  when="ground.artifact_attachment request=?request relation=?about topic=?topic"
   when="syntax.nominal id=?topic head=?head all.dependent=?prefix"
   when="ground.nominal_name owner=?topic clause=?description link=?link name=?name"
   unless="syntax.nominal outside.id=?others different.id=?object different.id=?topic different.id=?name"
-  unless="syntax.clause different.id=?source different.id=?description"
-  unless="syntax.relation different.id=?about different.id=?link"
-  emit="plan.artifact_goal ref.source=?source ref.object=?object artifact=story words.topic=?prefix words.topic=?head ref.topic_source=?topic ref.name_source=?name"
-
-# Clause-level ambiguity can only be between the directive and its sole
-# artifact object once the topic's naming relation is independently owned.
-@fiction.named_goal_simple_attachment graph.rule stage=2
-  when="ground.artifact_request source=?source object=?object artifact=story count.participant=0"
-  when="ground.artifact_quantity object=?object"
-  when="syntax.clause id=?source count.complement=1 complement=?object"
-  when="syntax.relation id=?about from=?source to=?topic different.to=?object count.marker=1 inside.fold.marker=\"about on\" count.negation=0 attachment=ambiguous"
-  when="syntax.nominal id=?topic head=?head all.dependent=?prefix"
-  when="ground.nominal_name owner=?topic clause=?description link=?link name=?name"
-  unless="syntax.nominal different.id=?object different.id=?topic different.id=?name"
   unless="syntax.clause different.id=?source different.id=?description"
   unless="syntax.relation different.id=?about different.id=?link"
   emit="plan.artifact_goal ref.source=?source ref.object=?object artifact=story words.topic=?prefix words.topic=?head ref.topic_source=?topic ref.name_source=?name"

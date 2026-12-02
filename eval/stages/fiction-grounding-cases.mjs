@@ -53,6 +53,35 @@ example('unresolved-attachment-with-recipient', 'Tell me a little story about a 
   named({ verb: 'Tell', size: 'little', role: 'person', roleWords: ['a', 'nice'], name: 'Juh',
     attached: 'request', receiver: true }));
 
+function ordinaryTopic(owner, { receiver = false, ambiguous = false } = {}) {
+  return join(
+    request('Tell', receiver),
+    receiver ? nominal('listener', 'me') : [],
+    nominal('object', 'story', ['a']),
+    nominal('topic', 'rabbits'),
+    '@about syntax.relation marker="about" from=$' + owner + ' to=$topic'
+      + (ambiguous ? ' attachment=ambiguous' : ''),
+  );
+}
+
+example('ordinary-sole-object-licenses-ambiguous-clause', 'Tell a story about rabbits.',
+  ordinaryTopic('request', { ambiguous: true }),
+  join(goal('rabbits'), actor('burrower', 'The rabbits')));
+
+example('ordinary-ambiguous-dative-does-not-bind-topic', 'Tell me a story about rabbits.',
+  ordinaryTopic('request', { receiver: true, ambiguous: true }));
+
+example('ordinary-explicit-object-permits-recipient', 'Tell me a story about rabbits.',
+  ordinaryTopic('object', { receiver: true }),
+  join(goal('rabbits'), actor('burrower', 'The rabbits')));
+
+example('ordinary-participant-cannot-own-topic', 'Tell me a story about rabbits.',
+  ordinaryTopic('listener', { receiver: true }));
+
+example('ordinary-participant-cannot-be-topic', 'Tell me a story about me.',
+  join(request('Tell', true), nominal('listener', 'me'), nominal('object', 'story', ['a']),
+    '@about syntax.relation marker="about" from=$object to=$listener'));
+
 example('plural-actor-preserved', 'Tell me a short story about rabbits.',
   join(request('Tell', true), nominal('listener', 'me'), nominal('object', 'story', ['a', 'short']),
     '@about syntax.relation marker="about" from=$object to=$topic', nominal('topic', 'rabbits')),

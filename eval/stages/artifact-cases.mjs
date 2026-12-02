@@ -37,6 +37,18 @@ example('artifact-shared-grammar', 'civic-outline-with-digit-count',
     verb: 'Create', noun: 'outlines', modifiers: ['12'], topic: ['municipal', 'budgets'], attach: 'request',
   }), goal('outline', { count: 12, topic: 'municipal budgets' }));
 
+example('artifact-shared-grammar', 'sole-object-licenses-ambiguous-clause-topic',
+  prompt('Create an outline about bird migration.', {
+    verb: 'Create', noun: 'outline', modifiers: ['an'], topic: ['bird', 'migration'], attach: 'request',
+    relationFields: ' attachment=ambiguous',
+  }), goal('outline', { topic: 'bird migration' }));
+
+example('artifact-scope', 'ambiguous-marker-on-object-is-not-clause-evidence',
+  prompt('Create an outline about bird migration.', {
+    verb: 'Create', noun: 'outline', modifiers: ['an'], topic: ['bird', 'migration'],
+    relationFields: ' attachment=ambiguous',
+  }));
+
 example('artifact-shared-grammar', 'fiction-topic-with-article',
   prompt('Write a story about a lost telescope.', {
     modifiers: ['a'], topic: ['a', 'lost', 'telescope'],
