@@ -5,6 +5,7 @@ import { pathToFileURL } from 'node:url';
 import {
   discoverCases, EVAL_DIR, loadEvalCase, printRunSummary, scoreReplyChecks,
 } from './run-eval.mjs';
+import { summarizeWireProof, wireProofLines, withWireChecks } from './metrics/wire-proof.mjs';
 
 function matchesConversation(transcript, turns) {
   return Array.isArray(transcript) && transcript.length === turns.length
@@ -16,6 +17,8 @@ export function rescoreRun(saved, { evalDir = EVAL_DIR, log = console.log } = {}
   const definitions = new Set(discoverCases(evalDir));
   const cases = new Map(saved.cases.map((id) => [id, definitions.has(id) ? loadEvalCase(id, evalDir, log) : null]));
   const run = { ...saved, results: {} };
+  delete run.wireProof;
+  const verifiedTranscripts = [];
   const coverage = { full: 0, legacy: 0, changed: 0, unavailable: 0 };
   const issues = [];
   for (const nlu of saved.nlu) {
@@ -62,32 +65,56 @@ export function rescoreRun(saved, { evalDir = EVAL_DIR, log = console.log } = {}
         const missingEvidence = [...new Set(missing.filter((check) => check.actual !== null).map((check) => check.turn))];
         if (missingReplies.length) issues.push(`${label}: no saved reply for turn(s) ${missingReplies.join(', ')}`);
         if (missingEvidence.length) issues.push(`${label}: no saved reply evidence for turn(s) ${missingEvidence.join(', ')}`);
-        strategies[strategy] = { ...result, auto };
+        const slot = { ...result, auto };
+        delete slot.wireProof;
+        if (hasTranscript) {
+          slot.transcript = withWireChecks(result.transcript, auto.checks);
+          const proof = summarizeWireProof(slot.transcript);
+          if (proof) slot.wireProof = proof;
+          verifiedTranscripts.push(...slot.transcript);
+        }
+        strategies[strategy] = slot;
       }
     }
   }
+  const proof = summarizeWireProof(verifiedTranscripts);
+  if (proof) run.wireProof = proof;
   return { run, coverage, issues };
 }
 
-const USAGE = 'Usage: node eval/rescore-eval.mjs [--run path]';
+const USAGE = 'Usage: node eval/rescore-eval.mjs [--legacy | --run path]\nDefault: eval/wire/last-run.json. --legacy selects eval/last-run.json.';
 
-function main(args) {
-  let runPath = join(EVAL_DIR, 'last-run.json');
+export function parseRescoreArgs(args, evalDir = EVAL_DIR) {
+  let selection;
   for (let i = 0; i < args.length; i += 1) {
     const arg = args[i];
-    if (arg === '--help' || arg === '-h') {
-      console.log(USAGE);
-      return;
-    }
-    if (arg !== '--run' || !args[i + 1] || args[i + 1].startsWith('--')) throw new Error(USAGE);
-    runPath = args[++i];
+    if (arg === '--help' || arg === '-h') return { help: true };
+    if (selection) throw new Error(USAGE);
+    if (arg === '--legacy') selection = { runPath: join(evalDir, 'last-run.json'), label: 'historical legacy' };
+    else if (arg === '--run' && args[i + 1] && !args[i + 1].startsWith('--')) {
+      selection = { runPath: args[++i], label: 'explicit saved' };
+    } else throw new Error(USAGE);
+  }
+  return selection ?? { runPath: join(evalDir, 'wire', 'last-run.json'), label: 'current wire' };
+}
+
+function main(args) {
+  const { runPath, label, help } = parseRescoreArgs(args);
+  if (help) {
+    console.log(USAGE);
+    return;
   }
   const saved = JSON.parse(readFileSync(runPath, 'utf8'));
   const { run, coverage, issues } = rescoreRun(saved);
-  console.log(`[rescore] saved run ${saved.runAt} · ${coverage.full} verified conversation(s) · ${coverage.legacy} legacy result(s) · ${coverage.changed} changed · ${coverage.unavailable} unavailable`);
+  console.log(`[rescore] ${label} report ${runPath} · saved ${saved.runAt} · ${coverage.full} verified conversation(s) · ${coverage.legacy} legacy result(s) · ${coverage.changed} changed · ${coverage.unavailable} unavailable`);
   if (coverage.legacy) console.log('[rescore] Legacy coverage is limited to previously checked turns. Their conversation context cannot be verified.');
   for (const issue of issues) console.log(`[rescore] ${issue}`);
+  console.log('[rescore] Auto checks use current case definitions. Naturalness and prior judge scores are saved values.');
   printRunSummary(run);
+  if (run.wireProof) {
+    console.log('\nWire evidence is from verified saved executions. Answer checks below use the current case definitions.');
+    for (const line of wireProofLines(run.wireProof)) console.log(line);
+  }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

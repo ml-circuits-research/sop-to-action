@@ -205,14 +205,20 @@ are exported from `eval/run-eval.mjs` for reuse and testing.
 
 ```sh
 npm run eval:rescore
+npm run eval:rescore -- --legacy
 npm run eval:rescore -- --run path/to/saved-run.json
 ```
 
+The default opens the current wire report in `eval/wire/last-run.json`.
+`--legacy` opens `eval/last-run.json`, and `--run` accepts a different saved file.
 The command applies the current case checks to replies in a saved run and prints
 the results without invoking NLU or synthesis or changing the saved run. Replay
 the case when its input profile or the order, number, or text of the user turns
 has changed. Legacy reports contain replies only for previously checked turns
 and lack a complete conversation to verify.
+
+Wire answer-check counts by outcome are rescored using the current checks.
+Execution evidence and scores from a prior judge retain their saved values.
 
 A missing saved reply and missing source evidence produce separate diagnostics.
 Both leave the affected check unscored and exclude it from the denominator. A

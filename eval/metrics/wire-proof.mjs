@@ -74,6 +74,17 @@ function increment(bin, label) {
   if (label) bin[label] = (bin[label] ?? 0) + 1;
 }
 
+export function withWireChecks(transcript, checks) {
+  const byTurn = new Map();
+  for (const { turn, ok, mode } of checks) {
+    if (!byTurn.has(turn)) byTurn.set(turn, []);
+    byTurn.get(turn).push({ ok, mode: mode ?? null });
+  }
+  return transcript.map((turn) => turn.wireProof
+    ? { ...turn, wireChecks: byTurn.get(turn.n) ?? [] }
+    : turn);
+}
+
 export function summarizeWireProof(turns) {
   const measured = turns.filter((turn) => turn.wireProof);
   if (!measured.length) return null;

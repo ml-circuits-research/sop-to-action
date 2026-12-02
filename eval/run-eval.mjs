@@ -46,7 +46,7 @@ import { attrFirst, attrValues } from '../src/core/sop.mjs';
 import { sessionNames } from '../src/core/session-identity.mjs';
 import { createSpellBridge } from '../demo-chat/spell-bridge.mjs';
 import { createMetricScorer } from './metrics/index.mjs';
-import { summarizeWireProof, turnWireProof, wireProofLines } from './metrics/wire-proof.mjs';
+import { summarizeWireProof, turnWireProof, wireProofLines, withWireChecks } from './metrics/wire-proof.mjs';
 
 export const EVAL_DIR = fileURLToPath(new URL('.', import.meta.url));
 const REPO_ROOT = join(EVAL_DIR, '..');
@@ -836,17 +836,14 @@ export async function runEval({
                 priorReplies.push(res.reply);
               }
               const auto = scoreReplyChecks(cs.expected.checks, replyByTurn, evidenceByTurn);
-              for (const record of transcript) {
-                if (!record.wireProof) continue;
-                record.wireChecks = auto.checks.filter(({ turn }) => turn === record.n).map(({ ok, mode }) => ({ ok, mode: mode ?? null }));
-              }
+              const evaluatedTranscript = withWireChecks(transcript, auto.checks);
               const metrics = metricScorer.summarize(turnMetrics);
-              const wireProof = summarizeWireProof(transcript);
+              const wireProof = summarizeWireProof(evaluatedTranscript);
               run.results[nluName][cs.id][strategy] = {
                 auto,
                 ...(cs.chat.input && { input: cs.chat.input }),
                 ...(cs.chat.input === 'cli' && { spelling: strategy === 'wire' ? 'off' : 'hybrid' }),
-                transcript,
+                transcript: evaluatedTranscript,
                 metrics,
                 ...(wireProof && { wireProof }),
                 naturalness: null,

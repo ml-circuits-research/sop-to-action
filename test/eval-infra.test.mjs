@@ -20,7 +20,7 @@ import {
 } from '../eval/run-eval.mjs';
 import { Circuit } from '../src/core/circuit.mjs';
 import { mergeJudgeScores } from '../eval/apply-judge-scores.mjs';
-import { rescoreRun } from '../eval/rescore-eval.mjs';
+import { parseRescoreArgs, rescoreRun } from '../eval/rescore-eval.mjs';
 
 const p = (rel) => fileURLToPath(new URL(`../${rel}`, import.meta.url));
 
@@ -331,6 +331,40 @@ test('rescore CLI prints legacy coverage and strategy correctness without rewrit
   assert.match(out, /no saved reply for turn\(s\) 3/);
   assert.match(out, /decision-table: .* auto 1\/1 \(100%\) · 1 unscored/);
   assert.equal(readFileSync(savedPath, 'utf8'), saved);
+});
+
+test('rescore CLI defaults to the current wire report with an explicit legacy alias', () => {
+  const root = p('eval');
+  assert.equal(parseRescoreArgs([], root).runPath, join(root, 'wire', 'last-run.json'));
+  assert.equal(parseRescoreArgs(['--legacy'], root).runPath, join(root, 'last-run.json'));
+  assert.throws(() => parseRescoreArgs(['--legacy', '--run', 'another.json'], root));
+  const args = [p('eval/rescore-eval.mjs')];
+  const help = execFileSync(process.execPath, [...args, '--help'], { encoding: 'utf8' });
+  assert.match(help, /Default: eval\/wire\/last-run\.json/);
+  const legacy = execFileSync(process.execPath, [...args, '--legacy'], { encoding: 'utf8' });
+  assert.match(legacy, /historical legacy report.*eval\/last-run\.json/);
+});
+
+test('rescore replaces stale wire outcome buckets and keeps missing evidence unscored', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'sop-eval-rescore-wire-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const caseDir = join(dir, 'cases', 'smoke');
+  mkdirSync(caseDir, { recursive: true });
+  writeFileSync(join(caseDir, 'chat.md'), CHAT_FIXTURE);
+  writeFileSync(join(caseDir, 'expected.md'), '## Auto checks\n- turn 3 exact: yes\n- turn 3 finding kind: direct_fact\n');
+  const transcript = parseChatMd(CHAT_FIXTURE).turns.map(({ n, text }) => ({
+    n, user: text, assistant: 'No.', wireChecks: [{ mode: 'exact', ok: true }],
+    wireProof: { outcome: 'unsupported', deliveredTaskResult: false, stages: [], selectedReply: { status: 'missing' } },
+  }));
+  const saved = {
+    nlu: ['spacy'], strategies: ['wire'], cases: ['smoke'], wireProof: { stale: true },
+    results: { spacy: { smoke: { wire: { transcript, wireProof: { stale: true } } } } },
+  };
+  const { run } = rescoreRun(saved, { evalDir: dir });
+  const summary = run.results.spacy.smoke.wire.wireProof;
+  assert.deepEqual(summary.checksByOutcome.unsupported.positive, { passed: 0, measured: 1, unscored: 1 });
+  assert.deepEqual(run.wireProof, summary);
+  assert.equal(transcript[2].wireChecks[0].ok, true);
 });
 
 test('rescore distinguishes missing source evidence from missing saved replies', (t) => {
