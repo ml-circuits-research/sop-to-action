@@ -14,14 +14,14 @@
   when="ground.description_scope source=?source frame=object"
   when="syntax.clause id=?source count.complement=1 complement=?target"
   when="syntax.nominal id=?target"
-  emit="ground.description_target ref.source=?source ref.target=?target ref.nominal=?target"
+  emit="ground.description_target ref.source=?source ref.target=?target predicate=description ref.nominal=?target"
 
 @description.about graph.rule stage=1
   when="ground.description_scope source=?source frame=about"
   when="syntax.clause id=?source count.complement=0"
   when="syntax.relation id=?about from=?source to=?target count.marker=1 fold.marker=about count.negation=0"
   when="syntax.nominal id=?target"
-  emit="ground.description_target ref.source=?source ref.target=?target ref.nominal=?target ref.relation=?about"
+  emit="ground.description_target ref.source=?source ref.target=?target predicate=description ref.nominal=?target ref.relation=?about"
 
 @description.recipient_about graph.rule stage=1
   when="ground.description_scope source=?source frame=recipient_about"
@@ -29,32 +29,34 @@
   when="syntax.nominal id=?recipient fold.head=me count.dependent=0"
   when="syntax.relation id=?about from=?source to=?target different.to=?recipient count.marker=1 fold.marker=about count.negation=0"
   when="syntax.nominal id=?target"
-  emit="ground.description_target ref.source=?source ref.target=?target ref.nominal=?target ref.nominal=?recipient ref.relation=?about"
+  emit="ground.description_target ref.source=?source ref.target=?target predicate=description ref.nominal=?target ref.nominal=?recipient ref.relation=?about"
 
-# The explicit semantic wrapper distinguishes a lookup from an authoring request.
-@description.definition graph.rule stage=1
-  when="ground.description_scope source=?source frame=definition"
-  when="syntax.clause id=?source count.complement=1 complement=?wrapper"
-  when="graph.value_class id=description.definition_head all.member=?heads"
-  when="graph.value_class id=description.wrapper_article all.member=?articles"
-  when="syntax.nominal id=?wrapper count.dependent=1 inside.fold.dependent=?articles inside.fold.head=?heads"
-  when="syntax.relation id=?of from=?wrapper to=?target different.to=?wrapper count.marker=1 fold.marker=of count.negation=0"
+# Bind the topic under the governed artifact noun. Only the selected nominal
+# kind licenses a lookup relation, and the wrapper and participants stay in scope.
+@description.nominal_wrapper graph.rule stage=1
+  when="ground.request_ports source=?source object=?wrapper operation=informational_wrapper all.participant=?participants all.relation=?relations"
+  when="ground.description_wrapper all.head=?heads all.marker=?markers predicate=?predicate"
+  when="syntax.nominal id=?wrapper inside.fold.head=?heads"
+  when="syntax.relation id=?topic from=?wrapper to=?target outside.to=?participants different.to=?wrapper count.marker=1 inside.fold.marker=?markers count.negation=0 count.attachment=0"
   when="syntax.nominal id=?target"
-  emit="ground.description_target ref.source=?source ref.target=?target ref.nominal=?target ref.nominal=?wrapper ref.relation=?of"
+  unless="syntax.clause different.id=?source"
+  unless="syntax.relation to=?source"
+  unless="turn.passage"
+  emit="ground.description_target ref.source=?source ref.target=?target predicate=?predicate ref.wrapper=?wrapper ref.nominal=?target ref.nominal=?wrapper refs.nominal=?participants refs.relation=?relations ref.relation=?topic"
 
 # Extra material is outside the supported frame. One unambiguous nominal
 # of-phrase can qualify the entity and is retained verbatim in word order.
 @description.label graph.rule stage=2
-  when="ground.description_target source=?source target=?target all.nominal=?nominals all.relation=?relations"
+  when="ground.description_target id=?request target=?target all.nominal=?nominals all.relation=?relations"
   when="syntax.nominal id=?target head=?head matches.head=\"\\\\S\" all.dependent=?prefix"
   unless="syntax.nominal id=?target matches.head=\"[;,!?]|\\\\b(and|or|nor|versus|vs|unlike|compared|not|never|without|except|each|every|either|both|my|your|our|mine|ours|yours|this|that|these|those|them|it|you|me|here|there)\\\\b\""
   unless="syntax.nominal id=?target matches.dependent=\"[;,!?]|\\\\b(and|or|nor|versus|vs|unlike|compared|not|never|without|except|each|every|either|both|my|your|our|mine|ours|yours|this|that|these|those|them|it|you|me|here|there)\\\\b\""
   unless="syntax.nominal outside.id=?nominals"
   unless="syntax.relation outside.id=?relations"
-  emit="plan.goal ref.source=?source relation=description words.label=?prefix words.label=?head"
+  emit="ground.description_label ref.target=?request words.text=?prefix words.text=?head"
 
 @description.qualified_label graph.rule stage=2
-  when="ground.description_target source=?source target=?target all.nominal=?nominals all.relation=?relations"
+  when="ground.description_target id=?request target=?target all.nominal=?nominals all.relation=?relations"
   when="syntax.nominal id=?target head=?head matches.head=\"\\\\S\" all.dependent=?prefix"
   unless="syntax.nominal id=?target matches.head=\"[;,!?]|\\\\b(and|or|nor|versus|vs|unlike|compared|not|never|without|except|each|every|either|both|my|your|our|mine|ours|yours|this|that|these|those|them|it|you|me|here|there)\\\\b\""
   unless="syntax.nominal id=?target matches.dependent=\"[;,!?]|\\\\b(and|or|nor|versus|vs|unlike|compared|not|never|without|except|each|every|either|both|my|your|our|mine|ours|yours|this|that|these|those|them|it|you|me|here|there)\\\\b\""
@@ -64,4 +66,29 @@
   unless="syntax.nominal id=?qualifier matches.dependent=\"[;,!?]|\\\\b(and|or|nor|versus|vs|unlike|compared|not|never|without|except|each|every|either|both|my|your|our|mine|ours|yours|this|that|these|those|them|it|you|me|here|there)\\\\b\""
   unless="syntax.nominal outside.id=?nominals different.id=?qualifier"
   unless="syntax.relation outside.id=?relations different.id=?relation"
-  emit="plan.goal ref.source=?source relation=description words.label=?prefix words.label=?head words.label=?marker words.label=?qualifier_prefix words.label=?qualifier_head"
+  emit="ground.description_label ref.target=?request words.text=?prefix words.text=?head words.text=?marker words.text=?qualifier_prefix words.text=?qualifier_head"
+
+@description.direct_lookup graph.rule stage=2
+  when="ground.description_label target=?request text=?text"
+  when="ground.description_target id=?request source=?source predicate=?predicate count.wrapper=0"
+  emit="plan.goal ref.source=?source relation=?predicate string.label=?text"
+
+@description.nominal_lookup graph.rule stage=2
+  when="ground.description_label target=?request text=?text"
+  when="ground.description_target id=?request source=?source predicate=?predicate wrapper=?wrapper"
+  when="graph.value_class id=description.wrapper_articles all.member=?articles"
+  when="syntax.nominal id=?wrapper count.dependent=1 inside.fold.dependent=?articles"
+  emit="plan.goal ref.source=?source relation=?predicate string.label=?text"
+
+# Qualitative brevity sets a local extraction policy. A hard format or an
+# unrecognized modifier cannot pass the scope and exact-dependent guards.
+@description.brief_lookup graph.rule stage=2
+  when="ground.description_label target=?request text=?text"
+  when="ground.description_target id=?request source=?source target=?subject predicate=description wrapper=?wrapper"
+  when="graph.value_class id=description.wrapper_articles all.member=?articles"
+  when="syntax.nominal id=?wrapper count.dependent=2 inside.first.dependent=?articles fold.dependent=?word"
+  when="ground.description_length id=?policy word=?word min=?min max=?max"
+  unless="ground.description_length word=?word different.id=?policy"
+  emit="plan.artifact_goal as=?goal ref.source=?source ref.object=?wrapper artifact=description"
+  emit="plan.description_subject ref.goal=?goal ref.source=?subject string.label=?text"
+  emit="plan.output_bound ref.goal=?goal ref.source=?wrapper unit=sentence min=?min max=?max ref.policy=?policy"

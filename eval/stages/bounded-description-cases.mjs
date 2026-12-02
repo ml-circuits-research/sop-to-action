@@ -67,8 +67,9 @@ syntax('postposed-owned-bound', {
   artifact: ['a'], additional: [countEdge, nominal('quantity', 'sentences', ['two'])],
   expected: [goal, subject('Saturn'), exact(2, 'quantity')],
 });
-syntax('missing-exact-bound', {
+syntax('unbounded-description-uses-ordinary-lookup', {
   text: 'Write a description of Saturn.', artifact: ['a'],
+  expected: ['@goal plan.goal source=$request relation=description label="Saturn"'],
 });
 syntax('unresolved-pronoun', {
   text: 'Write a two-sentence description of it.', entity: ['it'],

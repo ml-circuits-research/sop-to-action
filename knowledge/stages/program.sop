@@ -46,6 +46,7 @@
   output_type=plan.sequence_goal output_type=plan.text_goal
   internal_type=ground.artifact_request internal_type=ground.artifact_quantity internal_type=ground.artifact_attachment
   internal_type=ground.description_scope internal_type=ground.description_target
+  input_type=ground.description_wrapper input_type=ground.description_length internal_type=ground.description_label
   output_type=plan.artifact_goal output_type=plan.label_alternative
   rule_world=syntax-to-plan/extract-source.sop
   context_world=stages/admission/source-envelope.sop context_world=preferences/defaults/extract-source.sop
@@ -235,7 +236,7 @@
 @session-export wire.stage
   name=session_export entry=exec.graph interface=graph_rewrite after=realization
   input_schema=reply output_schema=session
-  rule_world=session-export/artifact.sop preference_world=defaults/session-export.sop
+  rule_world=session-export/artifact.sop preference_world=defaults/session-export.sop input_type=plan.goal
   input_type=turn.context input_type=chat.reply input_type=cnl.template input_type=session.artifact
   input_type=tool.state_result input_type=plan.actor_binding input_type=plan.artifact_goal
   input_type=cnl.excerpt_result input_type=plan.output_bound

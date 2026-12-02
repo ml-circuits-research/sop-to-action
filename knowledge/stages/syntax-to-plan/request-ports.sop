@@ -61,16 +61,26 @@
   when="syntax.nominal id=?object outside.id=?participants"
   emit="ground.request_shape ref.form=?form ref.source=?source ref.object=?object refs.participant=?participants ref.participant=?recipient"
 
+@request.recipient_with_object graph.rule stage=1
+  when="ground.request_head source=?source verb=?verb all.participant=?participants"
+  when="ground.request_form id=?form verb=?verb layout=recipient_with_object"
+  when="syntax.clause id=?source count.complement=1 complement=?recipient"
+  when="graph.value_class id=request.recipients all.member=?recipients"
+  when="syntax.nominal id=?recipient outside.id=?participants inside.fold.head=?recipients count.dependent=0"
+  when="syntax.relation id=?with from=?source to=?object different.to=?recipient outside.to=?participants count.marker=1 fold.marker=with count.negation=0 count.attachment=0"
+  when="syntax.nominal id=?object"
+  emit="ground.request_shape ref.form=?form ref.source=?source ref.object=?object refs.participant=?participants ref.participant=?recipient ref.relation=?with"
+
 @request.open_port graph.rule stage=1
   when="ground.request_shape source=?source form=?form object=?object all.participant=?participants"
   when="ground.request_form id=?form count.object=0 operation=?operation"
   emit="ground.request_ports ref.source=?source ref.object=?object refs.participant=?participants operation=?operation"
 
 @request.typed_port graph.rule stage=1
-  when="ground.request_shape source=?source form=?form object=?object all.participant=?participants"
+  when="ground.request_shape source=?source form=?form object=?object all.participant=?participants all.relation=?relations"
   when="syntax.nominal id=?object fold.head=?noun"
   when="ground.request_form id=?form object=?noun operation=?operation"
-  emit="ground.request_ports ref.source=?source ref.object=?object refs.participant=?participants operation=?operation"
+  emit="ground.request_ports ref.source=?source ref.object=?object refs.participant=?participants refs.relation=?relations operation=?operation"
 
 # A bare lexical term requests a definition. Qualified, demonstrative, and
 # compositional requests require their own evidence before binding the tool.
@@ -81,4 +91,4 @@
   unless="ground.request_ports source=?source different.operation=term_definition"
   unless="syntax.nominal id=?term inside.fold.dependent=\"a an the\""
   unless="syntax.relation"
-  emit="ground.description_target ref.source=?source ref.target=?term ref.nominal=?term refs.nominal=?participants"
+  emit="ground.description_target ref.source=?source ref.target=?term predicate=description ref.nominal=?term refs.nominal=?participants"

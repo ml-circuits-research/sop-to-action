@@ -35,6 +35,16 @@
   when="tool.extract_selection id=?selection status=extract_found inside.mode=\"max exact\" different.count.span=0"
   emit="session.artifact kind=summary string.text=?text turn=?turn string.reply_id=?reply string.evidence_id=?evidence"
 
+@session.export_definition graph.rule
+  when="turn.context number=?turn"
+  when="chat.reply id=?reply source=?evidence template=?template result=found text=?text"
+  when="cnl.template id=?template count.scope=0 status=found"
+  when="tool.result id=?evidence step=?step status=found relation=kind_definition count.evidence=1 evidence=?record fold.label=?label value=?text"
+  when="plan.step id=?step goal=?goal operation=lookup relation=kind_definition fold.label=?label"
+  when="plan.goal id=?goal relation=kind_definition"
+  when="kb.record id=?record relation=kind_definition fold.label=?label value=?text"
+  emit="session.artifact kind=definition string.text=?text turn=?turn string.reply_id=?reply string.evidence_id=?evidence"
+
 @session.export_edited_text graph.rule
   when="turn.context number=?turn"
   when="chat.reply id=?reply source=?evidence template=?template result=edit_changed text=?text"

@@ -26,6 +26,7 @@ function attachment(id, marker, from, to, fields = '') {
   return '@' + id + ' syntax.relation marker=' + quote(marker) + ' from=$' + from + ' to=$' + to + fields;
 }
 
+const definition = (label) => '@goal plan.goal source=$request relation=kind_definition label=' + quote(label);
 const description = (label) => '@goal plan.goal source=$request relation=description label=' + quote(label);
 const direct = (verb, ...words) => circuit(clause(verb, 'subject'), nominal('subject', ...words));
 const about = (verb, words, recipient) => circuit(
@@ -53,12 +54,34 @@ example('description-frames', 'about-without-recipient',
 example('description-frames', 'about-with-recipient',
   'Tell me about animal migration.', about('Tell', ['animal', 'migration'], 'me'), description('animal migration'));
 example('description-frames', 'explicit-definition',
-  'Give a definition of permafrost.', meaning('Give', 'a', 'definition', ['permafrost']), description('permafrost'));
+  'Give a definition of permafrost.', meaning('Give', 'a', 'definition', ['permafrost']), definition('permafrost'));
 example('description-frames', 'explicit-meaning-preserves-term-article',
   'Explain the meaning of the greenhouse effect.',
   meaning('Explain', 'the', 'meaning', ['the', 'greenhouse', 'effect']),
-  circuit(description('the greenhouse effect'),
+  circuit(definition('the greenhouse effect'),
     '@alt plan.label_alternative goal=$goal nominal=$subject article="the" label="greenhouse effect"'));
+
+example('description-wrappers', 'provide-brief-description',
+  'Provide a brief description of permafrost.',
+  circuit(clause('Provide', 'wrapper'), nominal('wrapper', 'a', 'brief', 'description'),
+    nominal('subject', 'permafrost'), attachment('of', 'of', 'wrapper', 'subject')),
+  circuit(
+    '@goal plan.artifact_goal source=$request object=$wrapper artifact=description',
+    '@bound plan.output_bound goal=$goal source=$wrapper unit=sentence min=1 max=2 policy=$description.length_brief',
+    '@binding plan.description_subject goal=$goal source=$subject label="permafrost"',
+  ));
+example('description-wrappers', 'give-definition-with-recipient',
+  'Give me a definition of permafrost.',
+  circuit('@request syntax.clause form=imperative verb="Give" complement=$recipient complement=$wrapper',
+    nominal('recipient', 'me'), nominal('wrapper', 'a', 'definition'), nominal('subject', 'permafrost'),
+    attachment('of', 'of', 'wrapper', 'subject')), definition('permafrost'));
+example('description-wrappers', 'extended-definition-remains-unresolved',
+  'Provide me with the extended definition of permafrost.',
+  circuit(clause('Provide', 'recipient'), nominal('recipient', 'me'),
+    nominal('wrapper', 'the', 'extended', 'definition'), nominal('subject', 'permafrost'),
+    attachment('with', 'with', 'request', 'wrapper'), attachment('of', 'of', 'wrapper', 'subject')));
+example('description-wrappers', 'summary-requires-a-source',
+  'Provide a summary of permafrost.', meaning('Provide', 'a', 'summary', ['permafrost']));
 
 const qualified = circuit(
   direct('Describe', 'the', 'history'),

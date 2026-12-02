@@ -3,7 +3,7 @@
 
 @ground.request_form core.type of=ground.request_form closed=true
 @ground.request_form.verb core.slot of=ground.request_form key=verb kind=string required=true many=true
-@ground.request_form.layout core.slot of=ground.request_form key=layout enum=object enum=recipient_object required=true
+@ground.request_form.layout core.slot of=ground.request_form key=layout enum=object enum=recipient_object enum=recipient_with_object required=true
 @ground.request_form.operation core.slot of=ground.request_form key=operation kind=atom required=true
 
 @ground.request_head core.type of=ground.request_head closed=true
@@ -15,6 +15,7 @@
 @ground.request_ports.source core.slot of=ground.request_ports key=source kind=ref type=syntax.clause required=true
 @ground.request_ports.object core.slot of=ground.request_ports key=object kind=ref type=syntax.nominal required=true
 @ground.request_ports.participant core.slot of=ground.request_ports key=participant kind=ref type=syntax.nominal many=true
+@ground.request_ports.relation core.slot of=ground.request_ports key=relation kind=ref type=syntax.relation many=true
 @ground.request_ports.operation core.slot of=ground.request_ports key=operation kind=atom required=true
 
 @ground.property_target core.type of=ground.property_target closed=true
@@ -29,6 +30,7 @@
 @ground.request_shape.form core.slot of=ground.request_shape key=form kind=ref type=ground.request_form required=true
 @ground.request_shape.object core.slot of=ground.request_shape key=object kind=ref type=syntax.nominal required=true
 @ground.request_shape.participant core.slot of=ground.request_shape key=participant kind=ref type=syntax.nominal many=true
+@ground.request_shape.relation core.slot of=ground.request_shape key=relation kind=ref type=syntax.relation many=true
 @ground.outer_clause core.type of=ground.outer_clause closed=true
 @ground.outer_clause.source core.slot of=ground.outer_clause key=source kind=ref type=syntax.clause required=true
 @ground.nominal_name core.type of=ground.nominal_name closed=true

@@ -58,7 +58,7 @@ The session export rules join the public reply to its producer in the completed 
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
-| `kind` | 1 | enum | Story, description, summary, edited text, email, letter, note, message, announcement or post. |
+| `kind` | 1 | enum | Story, description, definition, summary, edited text, email, letter, note, message, announcement or post. |
 | `text` | 1 | string | Exact reply delivered to the user. |
 | `turn` | 1 | positive integer | Producing turn number in this session. |
 | `reply_id` | 1 | string | Address of the producing public reply. |
@@ -285,7 +285,7 @@ A shared grounding witness for a nonempty turn that passes the quotation-punctua
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
 | `verb` | 1+ | string | Lexical verbs admitted by this request frame. |
-| `layout` | 1 | `object`, `recipient_object` | One object, or a recipient followed by the object in complement order. |
+| `layout` | 1 | `object`, `recipient_object`, `recipient_with_object` | An object complement, two ordered complements, or a recipient complement and an object governed by a `with` relation. |
 | `operation` | 1 | atom | Operation licensed by this frame. |
 | `object` | 0+ | string | Optional case-folded object heads that restrict the frame. |
 
@@ -324,17 +324,19 @@ Binds argument positions before the selected frame checks any required object he
 | --- | --- | --- | --- |
 | `source` | 1 | ref to `syntax.clause` | Owning clause. |
 | `form` | 1 | ref to `ground.request_form` | Frame that supplied the argument layout. |
-| `object` | 1 | ref to `syntax.nominal` | Bound direct object. |
+| `object` | 1 | ref to `syntax.nominal` | Bound object. |
 | `participant` | 0+ | refs to `syntax.nominal` | Listener and any explicit recipient in role order. |
+| `relation` | 0+ | refs to `syntax.relation` | Attachments used to identify the object's argument position. |
 
 ### `ground.request_ports`
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
 | `source` | 1 | ref to `syntax.clause` | Clause that owns the argument roles. |
-| `object` | 1 | ref to `syntax.nominal` | Direct object selected by the frame. |
+| `object` | 1 | ref to `syntax.nominal` | Object selected by the frame. |
 | `participant` | 0+ | refs to `syntax.nominal` | Listener from the request head and any explicit recipient, in that order. |
 | `operation` | 1 | atom | Operation supplied by the frame that selected the object. |
+| `relation` | 0+ | refs to `syntax.relation` | Attachments retained from the argument layout. |
 
 ### `ground.property_target`
 
@@ -350,14 +352,34 @@ Binds argument positions before the selected frame checks any required object he
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
 | `verb` | 1 | string | Constructive or descriptive verb licensed by the frame. |
-| `frame` | 1 | `object`, `about`, `recipient_about`, `definition` | Shape of the arguments needed to request a factual description. |
+| `frame` | 1 | `object`, `about`, `recipient_about` | Shape of the arguments needed to request a factual description. |
 
 ### `ground.description_scope`
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
 | `source` | 1 | ref to `syntax.clause` | Standalone clause owning the request. |
-| `frame` | 1 | `object`, `about`, `recipient_about`, `definition` | Applicable frame after scope and ambiguity checks. |
+| `frame` | 1 | `object`, `about`, `recipient_about` | Applicable frame after scope and ambiguity checks. |
+
+### `ground.description_wrapper`
+
+A nominal artifact head and its licensed topic relation determine which predicate the lookup requests.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `head` | 1+ | strings | Folded artifact heads, such as `description` or `definition`. |
+| `marker` | 1+ | strings | Folded relation markers licensed to bind the topic. |
+| `predicate` | 1 | atom | Requested lookup relation. |
+
+### `ground.description_length`
+
+A configurable style policy translates `brief` and `short` on a description wrapper to one or two complete source sentences by default.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `word` | 1 | string | Folded style modifier. |
+| `min` | 1 | integer 1–99 | Minimum number of sentences. |
+| `max` | 1 | integer 1–99 | Maximum number of sentences. |
 
 ### `ground.description_target`
 
@@ -367,6 +389,17 @@ Binds argument positions before the selected frame checks any required object he
 | `target` | 1 | ref to `syntax.nominal` | Nominal supplying the lookup label. |
 | `nominal` | 1+ | refs to `syntax.nominal` | Nominal arguments the frame has accounted for. |
 | `relation` | 0+ | refs to `syntax.relation` | Attachments already explained by the frame. |
+| `predicate` | 1 | atom | Requested lookup relation. |
+| `wrapper` | 0–1 | ref to `syntax.nominal` | Object naming the requested informational artifact. |
+
+### `ground.description_label`
+
+A label assembled after accounting for the nominals and relations in the request. The spelling may include an owned nominal qualifier.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `target` | 1 | ref to `ground.description_target` | Grounded request, referent and requested lookup predicate. |
+| `text` | 1 | string | Label assembled in source order. |
 
 ### `plan.label_alternative`
 
@@ -475,7 +508,7 @@ A bound operation ready to lower into a typed invocation. Method and goal refere
 | `label` | 1 | string | Label passed to lookup. |
 | `relation` | 1 | atom | Relation passed to lookup. |
 | `limit` | 1 | integer 1–99 | Evidence bound copied from the selected method. |
-| `bound` | 0–1 | ref to `plan.output_bound` | Exact sentence obligation on a bounded description lookup. |
+| `bound` | 0–1 | ref to `plan.output_bound` | Sentence obligation on a bounded description lookup. |
 | `subject` | 0–1 | ref to `plan.description_subject` | Grounded nominal and literal label shared by any exact and fallback probes. |
 | `predicate` | 0–1 | string | Full IRI of the outgoing graph predicate. |
 | `subject_namespace` | 0–1 | string | Namespace in which the graph subject must resolve uniquely. |
@@ -1434,7 +1467,8 @@ A syntactically owned quantity before numeral resolution. A compound uses the ar
 | `source` | 1 | ref to `syntax.nominal` | Source evidence for the requirement. |
 | `unit` | 1 | enum | The installed unit is `sentence`. |
 | `min` | 1 | integer 1–99 | Minimum number of units. |
-| `max` | 1 | integer 1–99 | Maximum number of units. The installed grammar sets both bounds to the same value for an exact request. |
+| `max` | 1 | integer 1–99 | Maximum number of units. Exact requests use the same value in both bounds. |
+| `policy` | 0–1 | ref to `ground.description_length` | Policy that derives a sentence interval from a style modifier on the source nominal. |
 
 ### `plan.description_subject`
 

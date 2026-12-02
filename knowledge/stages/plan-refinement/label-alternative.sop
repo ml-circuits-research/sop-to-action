@@ -17,3 +17,11 @@
   unless="plan.label_alternative goal=?goal different.id=?alternative"
   emit="plan.step as=?fallback ref.goal=?goal ref.method=?method operation=lookup relation=kind_definition limit=?limit string.label=?label"
   emit="plan.label_choice ref.alternative=?alternative ref.exact=?exact ref.fallback=?fallback"
+
+@refine.definition_article graph.rule stage=5
+  when="plan.label_alternative id=?alternative goal=?goal label=?label"
+  when="plan.goal id=?goal relation=kind_definition label=?literal different.label=?label"
+  when="plan.step id=?exact goal=?goal label=?literal method=?method operation=lookup relation=kind_definition limit=?limit"
+  unless="plan.label_alternative goal=?goal different.id=?alternative"
+  emit="plan.step as=?fallback ref.goal=?goal ref.method=?method operation=lookup relation=kind_definition limit=?limit string.label=?label"
+  emit="plan.label_choice ref.alternative=?alternative ref.exact=?exact ref.fallback=?fallback"

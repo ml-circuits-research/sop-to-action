@@ -4,7 +4,15 @@
   when="plan.label_choice exact=?exact"
   unless="plan.step id=?exact different.count.bound=0"
   when="tool.result id=?result step=?exact status=?status different.status=missing"
+  unless="tool.result id=?result relation=kind_definition status=found different.count.evidence=1"
   when="cnl.template id=?template status=?status count.scope=0"
+  emit="cnl.render ref.input=?result ref.input=?template"
+
+@reply.article_exact_kind_ambiguous graph.rule
+  when="plan.label_choice exact=?exact"
+  when="plan.step id=?exact count.bound=0"
+  when="tool.result id=?result step=?exact relation=kind_definition status=found different.count.evidence=1"
+  when="cnl.template id=?template status=ambiguous count.scope=0"
   emit="cnl.render ref.input=?result ref.input=?template"
 
 @reply.article_found graph.rule

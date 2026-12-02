@@ -13,6 +13,7 @@ const clause = (subject, complement) =>
   '@question syntax.clause form=interrogative verb="is" subject=$' + subject + ' complement=$' + complement;
 const goalFor = (label) => '@goal plan.goal source=$question relation=description label=' + quote(label);
 const goal = goalFor('the water cycle');
+const definition = (label) => '@goal plan.goal source=$question relation=kind_definition label=' + quote(label);
 const alternate = '@alternative plan.label_alternative goal=$goal nominal=$target article="the" label="water cycle"';
 
 for (const [name, subject, complement] of [
@@ -38,12 +39,12 @@ example('syntax_to_plan', 'article-label-grounding', 'definition-target-keeps-ow
   wire(turn('Give a definition of the water cycle.'), '@question syntax.clause form=imperative verb="Give" complement=$wrapper',
     '@wrapper syntax.nominal head="definition" dependent="a"', target,
     '@subject syntax.relation marker="of" from=$wrapper to=$target'),
-  wire(goal, alternate));
+  wire(definition('the water cycle'), alternate));
 example('syntax_to_plan', 'article-label-grounding', 'definition-wrapper-cannot-supply-article',
   wire(turn('Give a definition of water cycle.'), '@question syntax.clause form=imperative verb="Give" complement=$wrapper',
     '@wrapper syntax.nominal head="definition" dependent="a"', '@target syntax.nominal dependent="water" head="cycle"',
     '@subject syntax.relation marker="of" from=$wrapper to=$target'),
-  goalFor('water cycle'));
+  definition('water cycle'));
 example('syntax_to_plan', 'article-label-grounding', 'qualified-description-keeps-complete-label',
   wire(turn('Describe the origin of tides.'), '@question syntax.clause form=imperative verb="Describe" complement=$target',
     '@target syntax.nominal dependent="the" head="origin"', '@qualifier syntax.nominal head="tides"',

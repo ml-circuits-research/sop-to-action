@@ -1,9 +1,15 @@
 @description.describe ground.description_lexeme verb="describe" frame=object
 @description.talk ground.description_lexeme verb="talk" frame=about
 @description.tell ground.description_lexeme verb="tell" frame=recipient_about
-@description.give ground.description_lexeme verb="give" frame=definition
-@description.explain ground.description_lexeme verb="explain" frame=definition
-@description.define ground.description_lexeme verb="define" frame=definition
+@description.wrapper_articles graph.value_class member="a" member="the"
+@description.wrapper_description ground.description_wrapper head="description" marker="of" marker="about" predicate=description
+@description.wrapper_definition ground.description_wrapper head="definition" head="meaning" marker="of" predicate=kind_definition
+@description.length_brief ground.description_length word="brief" min=1 max=2
+@description.length_short ground.description_length word="short" min=1 max=2
 
-@description.definition_head graph.value_class member="meaning" member="definition"
-@description.wrapper_article graph.value_class member="a" member="the"
+# Keep the governed nominal at the object's argument port.
+@description.request_wrapper_supply ground.request_form verb="give" verb="provide" layout=object operation=informational_wrapper object="description" object="definition" object="meaning"
+@description.request_wrapper_recipient ground.request_form verb="give" verb="provide" layout=recipient_object operation=informational_wrapper object="description" object="definition" object="meaning"
+@description.request_wrapper_with ground.request_form verb="provide" layout=recipient_with_object operation=informational_wrapper object="description" object="definition" object="meaning"
+@description.request_wrapper_compose ground.request_form verb="create" verb="draft" verb="generate" verb="make" verb="prepare" verb="write" layout=object operation=informational_wrapper object="description"
+@description.request_wrapper_explain ground.request_form verb="explain" layout=object operation=informational_wrapper object="definition" object="meaning"

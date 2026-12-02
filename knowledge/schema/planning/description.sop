@@ -1,13 +1,29 @@
 @ground.description_lexeme core.type of=ground.description_lexeme closed=true
 @ground.description_lexeme.verb core.slot of=ground.description_lexeme key=verb kind=string required=true
-@ground.description_lexeme.frame core.slot of=ground.description_lexeme key=frame enum=object enum=definition enum=about enum=recipient_about required=true
+@ground.description_lexeme.frame core.slot of=ground.description_lexeme key=frame enum=object enum=about enum=recipient_about required=true
 
 @ground.description_scope core.type of=ground.description_scope closed=true
 @ground.description_scope.source core.slot of=ground.description_scope key=source kind=ref type=syntax.clause required=true
-@ground.description_scope.frame core.slot of=ground.description_scope key=frame enum=object enum=definition enum=about enum=recipient_about required=true
+@ground.description_scope.frame core.slot of=ground.description_scope key=frame enum=object enum=about enum=recipient_about required=true
+
+@ground.description_wrapper core.type of=ground.description_wrapper closed=true
+@ground.description_wrapper.head core.slot of=ground.description_wrapper key=head kind=string many=true required=true
+@ground.description_wrapper.marker core.slot of=ground.description_wrapper key=marker kind=string many=true required=true
+@ground.description_wrapper.predicate core.slot of=ground.description_wrapper key=predicate kind=atom required=true
+
+@ground.description_length core.type of=ground.description_length closed=true
+@ground.description_length.word core.slot of=ground.description_length key=word kind=string required=true
+@ground.description_length.min core.slot of=ground.description_length key=min kind=integer min=1 max=99 required=true
+@ground.description_length.max core.slot of=ground.description_length key=max kind=integer min=1 max=99 required=true
 
 @ground.description_target core.type of=ground.description_target closed=true
 @ground.description_target.source core.slot of=ground.description_target key=source kind=ref type=syntax.clause required=true
 @ground.description_target.target core.slot of=ground.description_target key=target kind=ref type=syntax.nominal required=true
 @ground.description_target.nominal core.slot of=ground.description_target key=nominal kind=ref type=syntax.nominal many=true required=true
 @ground.description_target.relation core.slot of=ground.description_target key=relation kind=ref type=syntax.relation many=true
+@ground.description_target.predicate core.slot of=ground.description_target key=predicate kind=atom required=true
+@ground.description_target.wrapper core.slot of=ground.description_target key=wrapper kind=ref type=syntax.nominal
+
+@ground.description_label core.type of=ground.description_label closed=true
+@ground.description_label.target core.slot of=ground.description_label key=target kind=ref type=ground.description_target required=true
+@ground.description_label.text core.slot of=ground.description_label key=text kind=string required=true

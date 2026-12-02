@@ -12,9 +12,8 @@
 # Description frames already identify the referent independently of wrappers
 # and recipients. Limit article recovery here to an unqualified nominal.
 @ground.imperative_description_article graph.rule stage=3
-  when="plan.goal id=?goal source=?clause relation=description count.right_label=0 label=?literal fold.label=?literal capture.label=\"^(?<article>a|an|the) (?<alternative>\\\\p{L}+(?:[ -]\\\\p{L}+)*)$\""
-  when="syntax.clause id=?clause form=imperative"
-  when="ground.description_target source=?clause target=?nominal"
+  when="plan.goal id=?goal source=?clause inside.relation=\"description kind_definition\" relation=?predicate count.right_label=0 label=?literal fold.label=?literal capture.label=\"^(?<article>a|an|the) (?<alternative>\\\\p{L}+(?:[ -]\\\\p{L}+)*)$\""
+  when="ground.description_target source=?clause target=?nominal predicate=?predicate"
   when="syntax.nominal id=?nominal first.dependent=?article"
   unless="syntax.relation from=?nominal"
   emit="plan.label_alternative ref.goal=?goal ref.nominal=?nominal string.article=?article string.label=?alternative"
