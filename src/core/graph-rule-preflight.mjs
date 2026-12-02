@@ -13,7 +13,7 @@ function factSlot(slot, reading) {
 }
 
 /** Check parsed additive rules against the stage contract before loading a session. */
-export function preflightGraphRules(rules, stage, { schemaValidator } = {}) {
+export function preflightGraphRules(rules, stage, { schemaValidator, world } = {}) {
   const writes = new Set([...stage.outputTypes, ...stage.internalTypes]);
   const observable = new Set([...stage.inputTypes, ...writes]);
   for (const rule of rules) {
@@ -23,7 +23,8 @@ export function preflightGraphRules(rules, stage, { schemaValidator } = {}) {
       for (const [index, { type, fields }] of rule[position].entries()) {
         const where = `${position}[${index + 1}]`;
         const fail = (location, contract) => {
-          throw new Error(`Graph rule ${rule.id} in stage ${stage.name}, ${location}: ${contract}`);
+          const source = world && !world.startsWith('overlay:') ? ` (world ${world})` : '';
+          throw new Error(`Graph rule ${rule.id} in stage ${stage.name}, ${location}: ${contract}${source}`);
         };
         if (!admitted.has(type)) {
           fail(where, reading

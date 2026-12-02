@@ -155,16 +155,38 @@ function stageProgram(stage, declarations, sources = []) {
 }
 
 const programs = new Map();
+const checkedPrograms = new WeakMap();
+
+function checkProgramRules(loaded, schemaValidator) {
+  const revision = schemaValidator?.revision;
+  const previous = schemaValidator && checkedPrograms.get(schemaValidator);
+  const checked = previous?.revision === revision ? previous?.programs : undefined;
+  if (checked?.has(loaded)) return;
+
+  for (const { stage, ruleGroups } of loaded) {
+    for (const { world, rules } of ruleGroups) {
+      if (schemaValidator || world.startsWith('overlay:')) {
+        preflightGraphRules(rules, stage, { schemaValidator, world });
+      }
+    }
+  }
+  if (schemaValidator) {
+    const validated = checked ?? new WeakSet();
+    validated.add(loaded);
+    checkedPrograms.set(schemaValidator, { revision, programs: validated });
+  }
+}
+
 function loadPrograms(declarationFile = 'stages.sop', overlays = {}, schemaValidator) {
   const hasOverlays = Object.keys(overlays).length > 0;
-  if (!hasOverlays && programs.has(declarationFile)) return programs.get(declarationFile);
+  const cached = !hasOverlays && programs.get(declarationFile);
+  if (cached) {
+    if (schemaValidator) checkProgramRules(cached, schemaValidator);
+    return cached;
+  }
   const interfaces = new Map([
-    ['graph_rewrite', (stage, worlds) => {
-      const rules = worlds.flatMap(([world, source]) => {
-        const parsed = parseGraphRules(source);
-        if (world.startsWith('overlay:')) preflightGraphRules(parsed, stage, { schemaValidator });
-        return parsed;
-      });
+    ['graph_rewrite', (stage, worlds, ruleGroups) => {
+      const rules = ruleGroups.flatMap(({ rules }) => rules);
       if (new Set(rules.map(({ id }) => id)).size !== rules.length) {
         throw new Error(`Duplicate graph rule ID in stage ${stage.name}`);
       }
@@ -198,8 +220,11 @@ function loadPrograms(declarationFile = 'stages.sop', overlays = {}, schemaValid
     const worlds = paths.map((path) => [path, readFileSync(new URL(path, WORLD), 'utf8')]);
     if (Object.hasOwn(overlays, stage.name)) worlds.push([`overlay:${stage.name}`, overlays[stage.name]]);
     const program = stageProgram(stage, declarations, worlds);
-    return { stage, registry: bind(stage, worlds), program };
+    const ruleGroups = stage.interfaceName === 'graph_rewrite'
+      ? worlds.map(([world, source]) => ({ world, rules: parseGraphRules(source) })) : [];
+    return { stage, registry: bind(stage, worlds, ruleGroups), program, ruleGroups };
   });
+  if (schemaValidator || hasOverlays) checkProgramRules(loaded, schemaValidator);
   if (!hasOverlays) programs.set(declarationFile, loaded);
   return loaded;
 }
@@ -293,10 +318,11 @@ function reportInterruption(wires, interruption, stages, { trace, schemaValidato
   return observed;
 }
 
-/** Compile opt-in additional SOP rules as an instance-local, replayable wire program. */
+/** Compile the installed program and any instance-local SOP rules for execution and replay. */
 export function compileWireTurn(overlays = {}, { schemaValidator } = {}) {
   if (!overlays || Array.isArray(overlays) || typeof overlays !== 'object') throw new Error('Invalid wire stage overlays');
   const stages = loadPrograms('stages.sop', overlays, schemaValidator);
+  if (schemaValidator) loadPrograms('environment-stages.sop', {}, schemaValidator);
   return (circuit, options) => runWireStages(stages, circuit, options);
 }
 

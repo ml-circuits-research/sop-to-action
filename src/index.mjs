@@ -35,7 +35,7 @@ import { EnsembleStrategy } from './strategies/ensemble.mjs';
 import { EpisodicQudStrategy } from './strategies/episodic-qud.mjs';
 import { GuidedSynthesisStrategy } from './strategies/guided-synthesis.mjs';
 import { HornRegressionStrategy } from './strategies/horn-regression.mjs';
-import { admitWireTurn, compileWireTurn, runWireTurn } from './strategies/wire.mjs';
+import { admitWireTurn, compileWireTurn } from './strategies/wire.mjs';
 
 const KNOWLEDGE_FILE = (name) => fileURLToPath(new URL(`../knowledge/${name}`, import.meta.url));
 const RULE_FILE = (name) => fileURLToPath(new URL(`../knowledge/rules/${name}`, import.meta.url));
@@ -403,8 +403,16 @@ export async function createSynthesizer({
     ...(existsSync(SYNTAX_SCHEMA_FILE) ? [SYNTAX_SCHEMA_FILE] : []),
   ].filter((p) => existsSync(p));
   const schemaValidator = new SchemaValidator(schemaFiles);
-  const executeWireTurn = wireStageRulesSop === undefined
-    ? runWireTurn : compileWireTurn(wireStageRulesSop, { schemaValidator });
+  let wireProgram;
+  let wireSchemaRevision;
+  const getWireProgram = () => {
+    if (wireSchemaRevision !== schemaValidator.revision) {
+      wireProgram = compileWireTurn(wireStageRulesSop, { schemaValidator });
+      wireSchemaRevision = schemaValidator.revision;
+    }
+    return wireProgram;
+  };
+  if (currentStrategy === DEFAULT_STRATEGY || wireStageRulesSop !== undefined) getWireProgram();
   if (currentStrategy !== DEFAULT_STRATEGY) getCatalog();
 
   const ownReader = !nluReader;
@@ -510,6 +518,7 @@ export async function createSynthesizer({
       const t0 = performance.now();
       const activeName = strategyOverride ? resolveStrategyName(strategyOverride) : currentStrategy;
       if (activeName === DEFAULT_STRATEGY) {
+        const executeWireTurn = getWireProgram();
         const trace = captureStages ? createTurnTrace({}) : null;
         const admitted = await admitWireTurn({ text, reader, syntaxSopOverride, session, trace, schemaValidator, factContext, wireServicesSop });
         trace?.record('NLU input to the planner', 'wire', admitted.nlu.sop || '');
@@ -697,7 +706,8 @@ export async function createSynthesizer({
     getStrategy: () => currentStrategy,
     setStrategy(nameOrAlias) {
       const next = resolveStrategyName(nameOrAlias);
-      if (next !== DEFAULT_STRATEGY) getCatalog();
+      if (next === DEFAULT_STRATEGY) getWireProgram();
+      else getCatalog();
       currentStrategy = next;
       return next;
     },

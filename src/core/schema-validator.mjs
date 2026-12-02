@@ -18,6 +18,10 @@ function tokenFitsKind(val, kind) {
  * `min`/`max`, and strict `type=T by=K strict=true` joins.
  */
 export class SchemaValidator {
+  #revision = 0;
+
+  get revision() { return this.#revision; }
+
   constructor(schemaFiles = []) {
     this.types = new Map();
     for (const file of schemaFiles) {
@@ -40,6 +44,7 @@ export class SchemaValidator {
 
   loadSchemaText(sopText) {
     const wires = parseSop(sopText);
+    this.#revision += 1;
     for (const w of wires) {
       if (w.type === 'core.type') {
         const ofType = attrFirst(w, 'of');
