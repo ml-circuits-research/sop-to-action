@@ -2,6 +2,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
+import { attrFirst, attrValues, parseSop } from '../../../src/core/sop.mjs';
 import { createNluReader } from '../../../src/nlu/reader.mjs';
 import { digest, readPool, sampleCases } from '../../external/sample.mjs';
 import { loadSyntaxSnapshot, recordingSyntaxReader, replaySyntaxReader } from '../../external/syntax-snapshot.mjs';
@@ -70,6 +71,48 @@ async function record(cohort) {
   }
 }
 
+const simpleDeterminers = new Set(['a', 'an', 'the', 'one', 'this', 'that', 'these', 'those']);
+
+function syntaxProfile(parses) {
+  const counts = {
+    noClause: 0, singleImperative: 0, singleOtherClause: 0, multipleClauses: 0,
+    anyClauseModifier: 0, anyNominalDependent: 0, storyHead: 0, storyHeadNonDeterminerDependent: 0,
+    anyRelation: 0, anyCoordination: 0,
+  };
+  for (const { sop } of parses) {
+    const wires = parseSop(sop ?? '');
+    const clauses = wires.filter(({ type }) => type === 'syntax.clause');
+    const nominals = wires.filter(({ type }) => type === 'syntax.nominal');
+    const storyNominals = nominals.filter((wire) => ['story', 'tale'].includes(attrFirst(wire, 'head')?.toLowerCase()));
+    const bucket = !clauses.length ? 'noClause' : clauses.length > 1 ? 'multipleClauses'
+      : attrFirst(clauses[0], 'form') === 'imperative' ? 'singleImperative' : 'singleOtherClause';
+    counts[bucket]++;
+    counts.anyClauseModifier += Number(clauses.some((wire) => attrValues(wire, 'modifier').length > 0));
+    counts.anyNominalDependent += Number(nominals.some((wire) => attrValues(wire, 'dependent').length > 0));
+    counts.storyHead += Number(storyNominals.length > 0);
+    counts.storyHeadNonDeterminerDependent += Number(storyNominals.some((wire) => attrValues(wire, 'dependent')
+      .some((value) => !simpleDeterminers.has(value.toLowerCase()))));
+    counts.anyRelation += Number(wires.some(({ type }) => type === 'syntax.relation'));
+    counts.anyCoordination += Number(wires.some(({ type }) => type === 'syntax.coordination'));
+  }
+  return counts;
+}
+
+function firstMissingStoryBoundary(circuit, scored) {
+  const goals = new Set(circuit.byType('plan.artifact_goal')
+    .filter((wire) => attrFirst(wire, 'artifact') === 'story').map(({ id }) => id));
+  if (!goals.size) return 'story_goal';
+  const bindings = new Set(circuit.byType('plan.actor_binding')
+    .filter((wire) => goals.has(attrFirst(wire, 'goal'))).map(({ id }) => id));
+  if (!bindings.size) return 'actor_binding';
+  const plans = new Set(circuit.byType('plan.state_plan').filter((wire) => attrFirst(wire, 'status') === 'ready'
+    && goals.has(attrFirst(wire, 'goal')) && bindings.has(attrFirst(wire, 'binding'))).map(({ id }) => id));
+  if (!plans.size) return 'ready_state_plan';
+  if (!circuit.byType('tool.state_result').some((wire) =>
+    attrFirst(wire, 'status') === 'state_found' && plans.has(attrFirst(wire, 'plan')))) return 'successful_execution';
+  return scored.delivered ? 'complete' : 'delivered_story';
+}
+
 async function replay(cohort, runtime) {
   const snapshot = loadSyntaxSnapshot(resolve(directory, 'syntax.json'));
   const reader = replaySyntaxReader(snapshot, cohort.selected, cohort.binding);
@@ -83,14 +126,14 @@ async function replay(cohort, runtime) {
         event = await app.createSession().turn(prompt, { captureStages: true });
       } catch {
         rows.push({ id, reader: 'unreported', status: 'error', delivered: false, nativeStoryActivations: null,
-          form: null, trace: null, humanRelevance: null });
+          firstMissingStoryBoundary: 'unobserved', form: null, trace: null, humanRelevance: null });
         continue;
       }
       const scored = inspectFictionTurn({ group: 'external', prompt, names: [], topic: [] }, event);
       rows.push({
         id, reader: event.meta.nluStatus, status: event.meta.status, delivered: scored.delivered,
         storyGoals: scored.storyGoals, nativeStoryActivations: scored.native, form: scored.observations?.briefForm ?? null,
-        trace: scored.trace, humanRelevance: null,
+        firstMissingStoryBoundary: firstMissingStoryBoundary(event.circuit, scored), trace: scored.trace, humanRelevance: null,
       });
     }
     reader.finish();
@@ -99,9 +142,12 @@ async function replay(cohort, runtime) {
   }
   const statuses = Object.fromEntries([...new Set(rows.map(({ status }) => status))].sort()
     .map((status) => [status, rows.filter((row) => row.status === status).length]));
+  const firstMissingStoryBoundaries = Object.fromEntries([...new Set(rows.map((row) => row.firstMissingStoryBoundary))].sort()
+    .map((boundary) => [boundary, rows.filter((row) => row.firstMissingStoryBoundary === boundary).length]));
   const delivered = rows.filter((row) => row.delivered);
   return {
     selection: cohort.summary, readerDigest: snapshot.parseDigest, statuses,
+    syntaxProfile: syntaxProfile(snapshot.parses), firstMissingStoryBoundaries,
     evaluated: rows.length, readerUnscored: rows.filter(({ reader }) => reader !== 'ok' && reader !== 'unreported').length,
     executionErrors: rows.filter(({ status }) => status === 'error').length,
     turnsWithStoryGoals: rows.filter(({ storyGoals }) => storyGoals > 0).length,

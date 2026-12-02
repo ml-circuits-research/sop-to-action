@@ -6,6 +6,8 @@ A property question such as “What is the capital of Portugal?” selects a dec
 
 Bare comparison requests can now compile to two independent lookups and one sourced, ordered reply. Explicit country or birthplace comparisons resolve two graph objects and compare their identifiers, retaining the source edges and any ambiguity. The single-lookup path handles structured description and coordinate lookups when the reader produces a supported syntax graph and the normalized label matches an indexed record. The runtime distinguishes a missing match, multiple candidate values, an unavailable index, and an unsupported request. The same pipeline also executes bounded exact arithmetic, operations on explicit numeric sequences, and literal text transformations. It can extract a sentence-bounded summary from a passage supplied after the directive’s colon. It also supports a narrow one-turn continuation for sourced factual lookups. Broader document revision, durable memory, and open-ended generation remain open. [Supplied-passage example](docs/architecture.md#extract-a-summary-from-a-supplied-passage)
 
+Short fiction can bind a protagonist from an explicit role or verified lexical class, plan actions in a declared world, and render their effects as a story. The measured external sample still had zero deliveries on 64 natural story requests. [Worked example](docs/architecture.md#from-a-fiction-request-to-an-event-sequence) · [Evaluation](docs/evaluation/fiction.md)
+
 [Start with the documentation](docs/index.md) for the knowledge installation, a worked circuit trace, transformation rules, proposed actions and evaluation.
 
 ## Run locally

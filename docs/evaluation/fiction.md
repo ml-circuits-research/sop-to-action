@@ -11,7 +11,7 @@ The same frozen BrainVSS syntax drove both runtimes on 22 independently authored
 | Baseline `5898133` | 0/5 | 0/3 | 0/3 | 0/11 | 11/11 |
 | State-plan candidate | 4/5 | 0/3 | 0/3 | 4/11 | 11/11 |
 
-All four stories were brief at 66–67 words and five or six sentences. All kept the intended topic and an active protagonist. Both delivered requests that specified a single name preserved it. The checker independently replayed the action preconditions and effects, found an earlier state change required by a later action, and verified the order of the realized fragments in all four stories. The separate prose check for explicit causal wording left all four unscored. One action sequence accounted for all four. Both runtimes answered the controls with generic unsupported replies. The controls establish that no story ran and supply no evidence of a correct factual or poetic reply.
+All four stories were brief at 64–65 words and five or six sentences. All kept the intended topic and an active protagonist. Both delivered requests that specified a single name preserved it. The checker independently replayed the action preconditions and effects, found an earlier state change required by a later action, and verified the order of the realized fragments in all four stories. The separate prose check for explicit causal wording left all four unscored. One action sequence accounted for all four. Both runtimes answered the controls with generic unsupported replies. The controls establish that no story ran and supply no evidence of a correct factual or poetic reply.
 
 ## Held-out WildChat request sample
 
@@ -23,6 +23,21 @@ The topic-blind detector excluded both previously reserved 200-conversation sele
 | State-plan candidate | 5/64 | 0/64 | 0/64 | 64/64 |
 
 Both ran the same BrainVSS capture and portable SQLite pack, with zero reader or execution errors. The added goal did not advance to execution. Human relevance was unscored. The authored successful cases establish operation on those specific rabbit requests. This separate sample supplies no measured delivery gain.
+
+### Frozen syntax and first missing story boundary
+
+The 64 saved BrainVSS circuits had 23 single imperative clauses and 41 multiclause structures. No circuit had zero clauses or a single clause of another form. The remaining observations overlap.
+
+| Syntax observation | Turns / 64 |
+| --- | ---: |
+| Any clause modifier | 15 |
+| Any nominal dependent | 64 |
+| A nominal with the head `story` or `tale` | 63 |
+| A `story` or `tale` head with a dependent outside the fixed simple-determiner set | 21 |
+| Any relation wire | 62 |
+| Any coordination wire | 18 |
+
+The candidate's first missing story boundary was a story goal on 59 turns and an actor binding linked to that goal on five. No turn reached a ready story plan. The tallies describe reader shapes and observed stage evidence. Identifying a particular modifier or clause pattern as the cause would require controlled tests on other inputs. [Aggregate replay tool](https://github.com/ml-circuits-research/sop-to-action/blob/main/eval/fixtures/fiction-transfer/external.mjs)
 
 ## Mixed conversation regressions
 

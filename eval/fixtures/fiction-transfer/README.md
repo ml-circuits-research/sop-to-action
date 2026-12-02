@@ -17,7 +17,7 @@ node --test eval/fixtures/fiction-transfer/oracle.test.mjs
 | Baseline `5898133` | 0/5 | 0/3 | 0/3 | 0/11 | 11/11 |
 | Candidate state-plan runtime | 4/5 | 0/3 | 0/3 | 4/11 | 11/11 |
 
-The four stories were 66–67 words and five or six sentences. All had the requested topic and the two cases that specified a single name preserved it. Each story had an active protagonist, at least two identifiable prose event roles, and a verified sequence of dependent state transitions linked to the ordered realized fragments. The explicit prose causal-link signal was unscored in all four. One action sequence accounted for all four stories. Both runtimes answered every negative control with generic unsupported wording. These controls establish abstention on the story path and supply no positive evidence for factual or poetic replies.
+The four stories were 64–65 words and five or six sentences. All had the requested topic and the two cases that specified a single name preserved it. Each story had an active protagonist, at least two identifiable prose event roles, and a verified sequence of dependent state transitions linked to the ordered realized fragments. The explicit prose causal-link signal was unscored in all four. One action sequence accounted for all four stories. Both runtimes answered every negative control with generic unsupported wording. These controls establish abstention on the story path and supply no positive evidence for factual or poetic replies.
 
 ## Independent WildChat sample
 
