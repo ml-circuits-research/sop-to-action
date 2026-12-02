@@ -418,6 +418,37 @@ export async function createSynthesizer({
     return { goal: synthesized.goal, steps: synthesized.steps, expanded };
   };
 
+  async function isPreferenceSentence(sentence) {
+    if (!sentence.sop) return false;
+    const probe = Circuit.fromSop(sentence.sop);
+    const ctx = { text: sentence.text, catalog, session: {}, intentPatterns };
+    await rewriters['lex.bind']({ circuit: probe, ctx, wave: 0, args: {} });
+    await rewriters['interpret.intent']({ circuit: probe, ctx, wave: 0, args: {} });
+    const intents = probe.byType('turn.intent');
+    return intents.length > 0 && intents.every((intent) => attrFirst(intent, 'arg.pref'));
+  }
+
+  // Leading preference sentences supply constraints while the following question supplies the
+  // syntax to ground. Keep the full text and all sentence parses available for intent and tools.
+  async function readTurn(text) {
+    if (splitSentencesClean(text).length < 2 || !reader.parseDiscourse) {
+      return { nlu: await reader.parse(text), discourse: null };
+    }
+    const discourse = await reader.parseDiscourse(text);
+    const sentences = discourse.sentences;
+    let primary = sentences.find((sentence) => sentence.sop) || sentences[0];
+    const question = sentences.findIndex((sentence) => sentence.text?.trimEnd().endsWith('?'));
+    if (question > 0 && sentences[question].sop) {
+      let i = 0;
+      while (i < question && await isPreferenceSentence(sentences[i])) i++;
+      if (i === question) primary = sentences[question];
+    }
+    return { discourse, nlu: {
+      engine: primary?.engine || reader.name, text, sop: primary?.sop || null,
+      valid: Boolean(primary?.sop), error: primary?.error || null, ms: discourse.ms,
+    } };
+  }
+
   const createSession = ({ sessionSeed = seed, initialSession = null } = {}) => {
     const session = initialSession
       ? structuredClone(initialSession)
@@ -436,27 +467,9 @@ export async function createSynthesizer({
       const activeName = strategyOverride ? resolveStrategyName(strategyOverride) : currentStrategy;
       const activeEngine = getOrBuildEngine(activeName);
 
-      let nluRes;
-      let discourse = null;
-      if (syntaxSopOverride) {
-        nluRes = { engine: 'override', text, sop: syntaxSopOverride, valid: true, ms: 0 };
-      } else {
-        const sents = splitSentencesClean(text);
-        if (sents.length >= 2 && typeof reader.parseDiscourse === 'function') {
-          discourse = await reader.parseDiscourse(text);
-          const validFirst = discourse.sentences.find((x) => x.sop) || discourse.sentences[0];
-          nluRes = {
-            engine: validFirst?.engine || reader.name,
-            text,
-            sop: validFirst?.sop || null,
-            valid: Boolean(validFirst?.sop),
-            error: validFirst?.error || null,
-            ms: discourse.ms,
-          };
-        } else {
-          nluRes = await reader.parse(text);
-        }
-      }
+      const { nlu: nluRes, discourse } = syntaxSopOverride
+        ? { nlu: { engine: 'override', text, sop: syntaxSopOverride, valid: true, ms: 0 }, discourse: null }
+        : await readTurn(text);
 
       if (!nluRes.sop) {
         return {
@@ -545,7 +558,7 @@ export async function createSynthesizer({
 
   /** Parse once and compare all 4 symbolic strategies side-by-side without mutating the live session. */
   async function compareTurn(text, { sessionSnapshot = null, compareSeed = seed } = {}) {
-    const nluRes = await reader.parse(text);
+    const { nlu: nluRes, discourse } = await readTurn(text);
     const out = [];
     let searchResponse;
     const searchOnce = internetSearch && ((input) => {
@@ -574,6 +587,7 @@ export async function createSynthesizer({
         rewriters,
         discoursePolicy,
         internetSearch: searchOnce,
+        discourse,
       };
       // The same PLAN-FIRST step a live turn takes, on this comparison's isolated circuit: a
       // comparison must isolate reasoning over the SAME plan, not whether the request was planned.

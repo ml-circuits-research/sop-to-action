@@ -29,3 +29,21 @@ test('ordinary chat carries resolved session preferences to the strategy and kee
     await synth.close();
   }
 });
+
+test('a leading preference sentence leaves the following question available to every strategy', async () => {
+  const synth = await createSynthesizer({ strategy: 'ensemble', seed: 101 });
+  try {
+    const scoped = 'For this reply, answer in one word. Can penguins fly?';
+    const { results } = await synth.compareTurn(scoped);
+    for (const result of results) assert.equal(result.reply.toLowerCase(), 'no', result.strategy);
+
+    const chat = synth.createSession();
+    const mixed = await chat.turn('From now on answer in one word. For this question, answer normally: Can penguins fly?');
+    assert.match(mixed.reply, /penguins? cannot fly/i);
+    assert.equal(resolvedConstraints(mixed.circuit).get('pref.answer_format')?.val, 'normal');
+    assert.equal(chat.getMemory().prefs['pref.answer_format'], 'one_word');
+    assert.equal((await chat.turn('Can ducks swim?')).reply.toLowerCase(), 'yes');
+  } finally {
+    await synth.close();
+  }
+});
