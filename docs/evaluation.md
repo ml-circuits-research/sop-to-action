@@ -32,6 +32,10 @@ Each fixture supplies SOP input wires, visible stage defaults or additional cont
 
 The 485 cases exercise 65 stage-specific scenario families. Most use eight data profiles. Five empty-circuit cases run once each. They check behavior including swapped roles, a competing eligible method, equal values from distinct sources, truncated retrieval, and missing template data. A new wording should enter as an independent reader or dialogue case. A newly observed circuit shape should enter the relevant boundary family with an expected result specified independently of the rule under test.
 
+### Connect a stage test to an actual benchmark turn
+
+Run `node --test test/benchmark-trace.test.mjs` to follow “What is Guernica?”, the first turn of the fixed museum conversation. The test starts with its captured BrainVSS syntax and checks each of the six boundaries. Under controlled evidence the reply satisfies both benchmark requirements, “Picasso” and “painting”. Remove the description while keeping a same-label year record and the same plan produces a missing result without evidence. This experiment measures propagation of a changed fact. Production index coverage is a separate measurement. [Benchmark turn](https://github.com/ml-circuits-research/sop-to-action/blob/main/eval/cases/museum-label-research/chat.md) · [Executable check](https://github.com/ml-circuits-research/sop-to-action/blob/main/test/benchmark-trace.test.mjs)
+
 ## Live conversations
 
 Run the production conversation engine on a seeded sample of the checked-in WildChat pool. BrainVSS and SQLite are the defaults.
@@ -78,3 +82,5 @@ The repository includes a [BrainVSS syntax snapshot](https://github.com/ml-circu
 The fixed checks yielded 17 passes, 238 failures and 19 unscored assertions. Counts of assertions and counts of turns have different denominators. This measurement identifies syntax-to-goal coverage as the first large drop. It takes a reference syntax or plan to distinguish a reader error from a missing translation rule. The portable graph has its own sourced domain probes. Its coverage measures the store independently of whether the chat compiler can ask the right question.
 
 For open-ended quality, reserve a small separately reported sample for occasional human or Luna review. Record the transcript, selection seed, rubric and reviewer with the score. The deterministic runner works offline with an installed reader and database and requires no judge. An external conversation whose only evidence is a well-formed reply remains unscored for semantic correctness.
+
+A live production spot check after adding relation-scoped lookup selection sampled one WildBench conversation with `--percent 1 --sample-seed circuit-boundaries-v1`. BrainVSS reported OK for both turns. Both delivered unsupported replies and neither had a scored check. Replaying the checked-in ten-conversation snapshot at the same revision still produced 16 unsupported replies. These runs establish reproducibility at the current lookup boundary. A larger live run is needed to estimate a change in conversational coverage.
