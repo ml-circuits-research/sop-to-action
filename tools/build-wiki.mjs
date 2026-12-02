@@ -2399,14 +2399,14 @@ function pageEval(ctx) {
     src([smokeChat && smokeChat.chat, smokeExpected && smokeExpected.expected]),
 
     h2('Auto-check semantics (no LLM)'),
-    p('A checked turn passes only when <b>both</b> conditions hold:'),
+    p('A legacy `expects:` check passes when <b>both</b> conditions hold:'),
     ol([
       '<b>Brevity</b> — the reply has at most 2 sentences (`splitSentencesClean`).',
-      '<b>Content</b> — the expected answer (or an `accept:` alternative) appears as a standalone token inside the <b>first</b> sentence: the first sentence is split on every non-alphanumeric character and compared token by token, case-insensitively, digits numerically.',
+      '<b>Content</b> — the expected answer (or an `accept:` alternative) appears as a standalone word or phrase in the <b>first</b> sentence. Words compare without case, and signed decimals stay whole.',
     ]),
-    p('Two failure modes are distinguished: `[FAIL]` (the answer is not there) and `[FAIL: near-miss]` (the answer IS in the '
-      + 'first sentence but the reply ran longer — the model knew and only failed to stop). The runner writes only the first '
-      + 'sentence of each checked reply into `response.md`, tagged with its verdict; full transcripts live in the judge tasks.'),
+    p('A legacy check shows `[FAIL: near-miss]` when the expected answer appears in the first sentence and the reply exceeds two sentences. '
+      + 'The runner writes checked replies and verdicts to `response.md` and saves full transcripts in `last-run.json`. '
+      + 'Run `npm run eval:rescore` to apply the current checks to saved replies.'),
     src(['eval/README.md', 'eval/run-eval.mjs']),
 
     h2('The last run'),
@@ -2419,7 +2419,7 @@ function pageEval(ctx) {
 
     h2('The judge flow'),
     ol([
-      'The runner writes one task file per (case, strategy) under `eval/judge/tasks/` — the only artifacts that carry the full transcript.',
+      'Run `npm run eval:chat -- --judge-tasks` to write optional judge tasks with transcripts under `eval/judge/tasks/`.',
       'An external LLM judge reads those tasks and writes `eval/judge/scores.json` (naturalness and correctness, 1-10).',
       '`npm run eval:judge:apply` merges the scores into `eval/last-run.json`/`last-run.md` next to the auto tallies (`nat`/`corr` columns; `—` means not judged).',
       '`/eval` in the demo chat prints the last run from `eval/last-run.json` without re-running anything.',

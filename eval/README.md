@@ -119,8 +119,8 @@ Auto: 1/2
 
 `normalize(text)` = lowercase, trim, strip surrounding quotes and trailing
 punctuation (`.!?;:,`) and whitespace; internal whitespace collapses to single
-spaces. Numbers are compared numerically when both sides parse as a number
-(digits only — no number words).
+spaces. Numeric tokens compare as signed decimal values. Spelled-out numbers
+need an explicit alternative.
 
 A checked turn **PASSES** when the reply, taken exactly as returned by
 `session.turn(text).reply`, satisfies **both** conditions:
@@ -128,12 +128,12 @@ A checked turn **PASSES** when the reply, taken exactly as returned by
 1. **Brevity** — the reply has **at most 2 sentences** (`splitSentencesClean`).
 2. **Content** — the expected answer, or one of its `accept` alternatives, appears
    as a **standalone token** inside the **first sentence**: the reply's first
-   sentence is split into word tokens (on every non-alphanumeric character) and
-   compared token-by-token with the target's tokens, case-insensitively, with
-   digits compared numerically. "Standalone" means word-boundary delimited, so
+   sentence is split into Unicode words and numeric tokens and compared
+   token-by-token with the target's tokens. "Standalone" means word-boundary delimited, so
    expected `no` does not match `Nope` or `Not really`, and expected `2` does not
-   match `2024`. Use `exact` for whole numbers since legacy tokenization splits
-   decimals at the decimal point. A multi-word target such as `mars has 2 moons` matches
+   match `2024`, `2.5`, or `-2`. Token and phrase checks compare signed decimals
+   numerically. Use `exact` to require a specific representation, such as `2`
+   instead of `2.0`. A multi-word target such as `mars has 2 moons` matches
    only when that whole word run appears consecutively.
 
 The two rules are independent and both are required — that is the "answer with a

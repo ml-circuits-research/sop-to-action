@@ -216,10 +216,10 @@ verificări automate
 Un caz real: eval/cases/smoke/chat.md
 Verificările sale: eval/cases/smoke/expected.md
 Semantica verificărilor automate (fără LLM)
-Un turn verificat trece doar când <b>ambele</b> condiții sunt îndeplinite:
+O verificare de tip `expects:` trece dacă sunt îndeplinite <b>ambele</b> condiții:
 <b>Concizie</b> — răspunsul are cel mult 2 propoziții (`splitSentencesClean`).
-<b>Conținut</b> — răspunsul așteptat (sau o alternativă `accept:`) apare ca token de sine stătător în <b>prima</b> propoziție: prima propoziție este împărțită la fiecare caracter nealfanumeric și comparată token cu token, fără a ține cont de majuscule, cifrele numeric.
-Se disting două moduri de eșec: `[FAIL]` (răspunsul nu este acolo) și `[FAIL: near-miss]` (răspunsul ESTE în prima propoziție, dar răspunsul a continuat prea mult — modelul știa și doar nu s-a oprit). Runner-ul scrie doar prima propoziție a fiecărui răspuns verificat în `response.md`, etichetată cu verdictul ei; transcrierile complete trăiesc în sarcinile de judge.
+<b>Conținut</b> — răspunsul așteptat sau o alternativă `accept:` apare ca termen sau ca expresie distinctă în <b>prima</b> propoziție. La compararea cuvintelor, majusculele nu contează. Numerele zecimale își păstrează semnul și partea fracționară.
+O verificare de tip `expects:` afișează `[FAIL: near-miss]` dacă răspunsul așteptat apare în prima propoziție și răspunsul depășește două propoziții. Răspunsurile verificate și rezultatele lor se scriu în `response.md`, iar transcrierile complete se salvează în `last-run.json`. Comanda `npm run eval:rescore` aplică verificările curente răspunsurilor salvate.
 Ultima rulare
 <code>2026-12-01T14:20:38.487Z</code> · seed 101 · nlu spacy · strategii decision-table · cazuri smoke
 -
@@ -229,7 +229,7 @@ corectitudine
 -
 Citibil de mașină: <code>eval/last-run.json</code>; citibil de om: <code>eval/last-run.md</code>.
 Fluxul de judge
-Runner-ul scrie un fișier de sarcină per (caz, strategie) în `eval/judge/tasks/` — singurele artefacte care poartă transcrierea completă.
+Comanda `npm run eval:chat -- --judge-tasks` scrie sarcinile opționale de evaluare, cu transcrieri, în `eval/judge/tasks/`.
 Un judge LLM extern citește acele sarcini și scrie `eval/judge/scores.json` (naturalitate și corectitudine, 1-10).
 `npm run eval:judge:apply` fuzionează scorurile în `eval/last-run.json`/`last-run.md` lângă totalurile automate (coloanele `nat`/`corr`; `—` înseamnă nejudecat).
 `/eval` în chatul demo afișează ultima rulare din `eval/last-run.json` fără a rula nimic din nou.

@@ -157,7 +157,6 @@ const QUOTE_PAIRS = [
   ['\u2018', '\u2019'],
   ['\u00AB', '\u00BB'],
 ];
-const TRAILING_STRIP = new Set(['.', '!', '?', ';', ':', ',', ' ', '\t', '\n', '\r']);
 
 function stripSurroundingQuotes(s) {
   let out = String(s ?? '').trim();
@@ -174,67 +173,48 @@ function stripSurroundingQuotes(s) {
   }
 }
 
-function collapseWhitespace(s) {
-  let out = '';
-  let prevWs = false;
-  for (const ch of String(s ?? '')) {
-    const ws = ch === ' ' || ch === '\t' || ch === '\n' || ch === '\r' || ch === '\f' || ch === '\v';
-    if (ws) {
-      if (!prevWs) out += ' ';
-      prevWs = true;
-    } else {
-      out += ch;
-      prevWs = false;
-    }
+/** Normalize casing, whitespace, wrapping quotes, and final punctuation. */
+export function normalizeAnswer(text) {
+  let normalized = String(text ?? '').normalize('NFC').toLowerCase().replace(/\s+/gu, ' ').trim();
+  for (;;) {
+    const stripped = stripSurroundingQuotes(normalized.replace(/[.!?;:,．。！？；：， ]+$/u, ''));
+    if (stripped === normalized) return normalized;
+    normalized = stripped;
   }
-  return out.trim();
 }
 
-/**
- * normalize(text) = lowercase, trim, strip surrounding quotes and trailing
- * punctuation (.!?;:,) and whitespace; internal whitespace runs collapse to one space.
- */
-export function normalizeAnswer(text) {
-  let s = stripSurroundingQuotes(String(text ?? ''));
-  s = s.toLowerCase();
-  s = collapseWhitespace(s);
-  let end = s.length;
-  while (end > 0 && TRAILING_STRIP.has(s[end - 1])) end -= 1;
-  return s.slice(0, end);
+const WORD_OR_NUMBER = /(?<![\p{L}\p{M}\p{N}])[+＋\-−－]?(?:\p{Nd}+(?:[.,．，٫٬]\p{Nd}+)*|[.．٫]\p{Nd}+)[\p{L}\p{M}\p{N}]*|[\p{L}\p{M}\p{N}]+/gu;
+const DECIMAL = /^(?<sign>[+＋\-−－]?)(?<integer>\p{Nd}*)(?:[.．٫](?<fraction>\p{Nd}+))?$/u;
+const DECIMAL_DIGIT = /^\p{Nd}$/u;
+
+function asciiDigits(digits) {
+  return Array.from(digits, (digit) => {
+    const code = digit.codePointAt(0);
+    if (code >= 48 && code <= 57) return digit;
+    let start = code;
+    while (DECIMAL_DIGIT.test(String.fromCodePoint(start - 1))) start -= 1;
+    return String((code - start) % 10);
+  }).join('');
+}
+
+function numberKey(token) {
+  const parts = DECIMAL.exec(token)?.groups;
+  if (!parts || (!parts.integer && !parts.fraction)) return null;
+  const integer = asciiDigits(parts.integer).replace(/^0+/u, '') || '0';
+  const fraction = asciiDigits(parts.fraction ?? '').replace(/0+$/u, '');
+  const negative = /[\-−－]/u.test(parts.sign) && (integer !== '0' || fraction);
+  return `${negative ? '-' : ''}${integer}.${fraction}`;
 }
 
 function answersEqual(a, b) {
-  if (!a || !b) return false;
-  const na = Number(a);
-  const nb = Number(b);
-  if (Number.isFinite(na) && Number.isFinite(nb)) return na === nb; // digits compare numerically
-  return a === b;
+  if (a === b) return true;
+  const number = numberKey(a);
+  return number !== null && number === numberKey(b);
 }
 
-function isAlnumChar(ch) {
-  if (!ch) return false;
-  const code = ch.codePointAt(0);
-  if (code >= 48 && code <= 57) return true; // 0-9
-  if (code >= 65 && code <= 90) return true; // A-Z
-  if (code >= 97 && code <= 122) return true; // a-z
-  return code >= 128; // accented and other non-ASCII letters (e.g. "rom\u00E2nia")
-}
-
-/** Word tokens of a text: split on every non-alphanumeric character, lowercased. */
+/** Unicode words and whole numeric tokens, retaining adjacent signs and decimal separators. */
 export function tokenizeAnswer(text) {
-  const s = String(text ?? '').toLowerCase();
-  const tokens = [];
-  let current = '';
-  for (const ch of s) {
-    if (isAlnumChar(ch)) {
-      current += ch;
-    } else if (current) {
-      tokens.push(current);
-      current = '';
-    }
-  }
-  if (current) tokens.push(current);
-  return tokens;
+  return String(text ?? '').normalize('NFC').toLowerCase().match(WORD_OR_NUMBER) ?? [];
 }
 
 /**
@@ -242,9 +222,9 @@ export function tokenizeAnswer(text) {
  * word tokens appear consecutively in the reply's word tokens, so the match is
  * delimited by word boundaries on both sides. Single-token targets ("no", "2")
  * therefore match only whole tokens — "no" does not match inside "not"/"nope", and
- * "2" does not match inside "2024" — while a multi-word target such as
+ * "2" does not match "2024", "2.5", or "-2" — while a multi-word target such as
  * "mars has 2 moons" must appear as that whole phrase. Tokens compare with
- * answersEqual, so digits compare numerically ("2" == "2" after normalization).
+ * answersEqual, so signed decimals compare numerically.
  */
 function containsTokenRun(tokens, targetTokens) {
   if (!targetTokens.length || targetTokens.length > tokens.length) return false;
@@ -296,14 +276,13 @@ export function checkFinalAnswer(reply, check = {}) {
     .map((t) => (t == null ? '' : String(t)))
     .filter((t) => t.trim() !== '');
   if (check.mode === 'exact') {
-    const normalized = normalizeAnswer(normalizeAnswer(actual));
-    const matched = targets.find((target) => normalized && normalized === normalizeAnswer(normalizeAnswer(target)));
+    const normalized = normalizeAnswer(actual);
+    const matched = targets.find((target) => normalized && normalized === normalizeAnswer(target));
     return { ok: matched !== undefined, matched: matched ?? null };
   }
   if (check.mode === 'contains' || check.mode === 'excludes') {
-    const words = (text) => text.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
-    const tokens = words(actual);
-    const matched = targets.find((target) => containsTokenRun(tokens, words(target)));
+    const tokens = tokenizeAnswer(actual);
+    const matched = targets.find((target) => containsTokenRun(tokens, tokenizeAnswer(target)));
     const ok = check.mode === 'contains' ? matched !== undefined : tokens.length > 0 && matched === undefined;
     return { ok, matched: matched ?? null };
   }

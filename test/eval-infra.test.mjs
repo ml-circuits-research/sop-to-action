@@ -111,6 +111,23 @@ test('checkFinalAnswer compares numbers numerically but never matches number wor
   assert.equal(checkFinalAnswer('45', { expected: 'forty-five' }).ok, false);
 });
 
+test('token checks preserve signed, fractional, and Unicode numeric boundaries', () => {
+  for (const mode of [undefined, 'contains', 'excludes']) {
+    const check = { mode, expected: '2' };
+    for (const reply of ['−2.', '-2.', '2.5.', '２．５。', '٢٫٥', '2,500', '٢٬٥٠٠', '2.5kg', '.2', '2024', '2e0']) {
+      assert.equal(checkFinalAnswer(reply, check).ok, mode === 'excludes', reply);
+    }
+    for (const reply of ['“2.”', '＋２。', '٢', '02.00', '2, of course.']) {
+      assert.equal(checkFinalAnswer(reply, check).ok, mode !== 'excludes', reply);
+    }
+  }
+  assert.equal(checkFinalAnswer('−٢٫٥.', { expected: '-2.50' }).ok, true);
+  assert.equal(checkFinalAnswer('9007199254740993', { expected: '9007199254740992' }).ok, false);
+  assert.equal(checkFinalAnswer('“Roma\u0302nia”—yes.', { expected: 'România' }).ok, true);
+  assert.equal(checkFinalAnswer('“No”.', { expected: 'no', mode: 'exact' }).ok, true);
+  assert.equal(checkFinalAnswer('2.00', { expected: '2', mode: 'exact' }).ok, false);
+});
+
 test('checkFinalAnswer requires a standalone token, not a substring', () => {
   assert.equal(checkFinalAnswer('Nope.', { expected: 'no' }).ok, false);
   assert.equal(checkFinalAnswer('Not really.', { expected: 'no' }).ok, false);
