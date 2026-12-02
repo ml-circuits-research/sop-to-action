@@ -16,7 +16,7 @@ const primitives = new Map([
     execute(inputs) {
       const artifact = inputs[0];
       return { add: parseSop(`
-@reply1 chat.reply text=${JSON.stringify(attrFirst(artifact, 'text'))} moves=$move1
+@delivered.chat chat.reply text=${JSON.stringify(attrFirst(artifact, 'text'))} moves=$move1
 @move1 discourse.move move=emit_artifact order=1 finding=$result1
 @result1 solve.finding kind=result text=${JSON.stringify(attrFirst(artifact, 'text'))} artifact=$${artifact.id}
 `) };
@@ -27,7 +27,7 @@ const primitives = new Map([
 const pipeline = parseSop(`
 @raw text.artifact kind=provided text="A short note."
 @convert exec.copy input=$raw output=$output
-@deliver exec.deliver input=$output output=$reply1
+@deliver exec.deliver input=$output output=$delivered.chat
 `);
 
 test('audits ready inputs, replay equality, transfer count, and actual selected reply lineage', () => {
@@ -47,7 +47,7 @@ test('audits ready inputs, replay equality, transfer count, and actual selected 
   assert.deepEqual(proof.diagnostics.problems, []);
 
   const tampered = structuredClone(execution);
-  tampered.wires = tampered.wires.map((wire) => wire.id === 'reply1'
+  tampered.wires = tampered.wires.map((wire) => wire.id === 'delivered.chat'
     ? { ...wire, attrs: { ...wire.attrs, text: ['"Invented after execution."'] } }
     : wire);
   const mismatch = auditWaveExecution({ input: pipeline, execution: tampered });
@@ -118,7 +118,7 @@ test('exposes blocked, cycle, limit and conflict without inventing successes', (
 });
 
 test('a response present only in the seed is unattributed even when replay matches', () => {
-  const input = parseSop('@reply1 chat.reply text="Existing response"');
+  const input = parseSop('@delivered.chat chat.reply text="Existing response"');
   const proof = auditWaveExecution({ input, execution: executeWaves(input, primitives) });
   assert.equal(proof.replayEqual, true);
   assert.equal(proof.outputsAttributable, null);

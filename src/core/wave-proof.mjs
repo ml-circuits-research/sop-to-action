@@ -91,13 +91,13 @@ function wireLineage(reply, active) {
 
 function meaningfulTransfers(derived) {
   const meaningful = ({ wire }) => !wire.type.startsWith('exec.')
-    && !['wire.service', 'wire.turn', 'wire.transform', 'wire.reply', 'wire.diagnostic'].includes(wire.type);
+    && wire.type !== 'wire.diagnostic';
   return derived.filter(meaningful)
     .reduce((count, item) => count + [...item.parents].filter(meaningful).length, 0);
 }
 
 /** Structural validity of recorded command execution, independently of answer quality. */
-export function auditWaveExecution({ input, execution = null, error = null, replyId = 'reply1', trackOutputs = [] }) {
+export function auditWaveExecution({ input, execution = null, error = null, replyId, trackOutputs = [] }) {
   const failure = error?.message ?? (error ? String(error) : '');
   const conflict = /^(?:Conflicting producers|Conflicting next-wave writes)/u.test(failure);
   if (!execution) {
@@ -193,12 +193,15 @@ export function auditWaveExecution({ input, execution = null, error = null, repl
     active = next;
   }
 
-  const matchingFinal = active.get(replyId);
-  const finalReply = wires.find((wire) => wire.id === replyId);
+  const replies = wires.filter((wire) => wire.type === 'chat.reply');
+  const finalReply = replyId === undefined
+    ? (replies.length === 1 ? replies[0] : undefined)
+    : replies.find((wire) => wire.id === replyId);
+  const matchingFinal = active.get(finalReply?.id);
   const selectedReply = finalReply?.type !== 'chat.reply' ? { status: 'missing' }
     : normalizedWire(finalReply) === normalizedWire(matchingFinal?.wire)
       ? wireLineage(matchingFinal, original)
-      : { status: 'unattributed', wire: replyId };
+      : { status: 'unattributed', wire: finalReply.id };
   const outputLineage = Object.fromEntries([...new Set(trackOutputs)].sort().map((id) => [
     id, wireLineage(active.get(id), original),
   ]));

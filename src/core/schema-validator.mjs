@@ -5,11 +5,11 @@ function tokenFitsKind(val, kind) {
   if (kind === 'any') return true;
   if (kind === 'atom') return val.kind === 'atom';
   if (kind === 'string') return val.kind === 'string';
-  if (kind === 'ref') return val.kind === 'ref';
+  if (kind === 'ref' || kind === 'var') return val.kind === kind;
   if (kind === 'boolean') return val.kind === 'atom' && (val.v === 'true' || val.v === 'false');
   if (kind === 'integer') return val.kind === 'atom' && /^-?\d+$/.test(val.v);
   if (kind === 'number') return val.kind === 'atom' && val.v.trim() !== '' && Number.isFinite(Number(val.v));
-  return true;
+  return false;
 }
 
 /**
