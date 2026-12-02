@@ -123,6 +123,6 @@ test('labels repetition, abstention, and opposing direct replies as observations
   assert.deepEqual(run(question, "I don't have any verified knowledge about that."), {
     checks: [], signals: ['abstention'],
   });
-  const circuit = Circuit.fromSop('@move1 discourse.move move=honest_unknown\n@reply1 chat.reply text="Unknown." moves=$move1');
+  const circuit = Circuit.fromSop('@delivery.chat chat.reply text="Unknown." result=missing');
   assert.deepEqual(run(question, 'Unknown.', { circuit }), { checks: [], signals: ['abstention'] });
 });

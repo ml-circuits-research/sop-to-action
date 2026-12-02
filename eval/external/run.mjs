@@ -1,12 +1,13 @@
 import { randomBytes } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { dirname } from 'node:path';
+import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { checkFixedTurn, readFixedPool } from '../fixed.mjs';
 import { evaluateExternalTurn } from './indicators.mjs';
-import { digest, readPool, sampleCases } from './sample.mjs';
+import { readPool, sampleCases } from './sample.mjs';
+import { loadSyntaxSnapshot, recordingSyntaxReader, replaySyntaxReader } from './syntax-snapshot.mjs';
 
-const USAGE = 'npm run eval -- [--pool fixed|wildchat-1m|wildbench-100] [--percent N] [--sample-seed NAME] [--seed N] [--nlu NAME] [--report PATH]';
+const USAGE = 'npm run eval -- [--pool fixed|wildchat-1m|wildbench-100] [--percent N] [--sample-seed NAME] [--nlu NAME] [--report PATH] [--record-syntax FILE | --replay-syntax FILE]';
 
 function count(buckets, key) {
   buckets[key] = (buckets[key] ?? 0) + 1;
@@ -33,7 +34,7 @@ async function executeTurn(session, user) {
   }
 }
 
-function tally(results) {
+export function tally(results) {
   const summary = {
     turns: 0, measuredTurns: 0, outcomes: {}, nluStatuses: {}, nluCandidates: 0,
     stages: {}, checks: {}, signals: {}, errorIds: {},
@@ -67,31 +68,43 @@ async function loadSynthesizer(options) {
   return createSynthesizer(options);
 }
 
-export async function runExternal({
-  pool = 'wildchat-1m',
-  percent = pool === 'wildchat-1m' ? 1 : 100,
-  sampleSeed = randomBytes(8).toString('hex'),
-  seed = 101,
-  nlu = 'brainvss',
-  reportPath,
-  createSynthesizer = loadSynthesizer,
-} = {}) {
+async function loadSyntaxReader(options) {
+  const { createNluReader } = await import('../../src/nlu/reader.mjs');
+  return createNluReader(options);
+}
+
+export async function runExternal(options = {}) {
+  const { recordSyntax, replaySyntax, reportPath,
+    createSynthesizer = loadSynthesizer, createSyntaxReader = loadSyntaxReader } = options;
+  if (recordSyntax && replaySyntax) throw new Error('Choose either --record-syntax or --replay-syntax');
+  const snapshotPath = recordSyntax ?? replaySyntax;
+  if (snapshotPath && reportPath && resolve(snapshotPath) === resolve(reportPath)) {
+    throw new Error('Use separate paths for the syntax snapshot and evaluation report');
+  }
+  const snapshot = replaySyntax ? loadSyntaxSnapshot(replaySyntax) : null;
+  const pool = options.pool ?? snapshot?.pool ?? 'wildchat-1m';
+  const percent = options.percent ?? snapshot?.percent ?? (pool === 'wildchat-1m' ? 1 : 100);
+  const sampleSeed = options.sampleSeed ?? snapshot?.sampleSeed ?? randomBytes(8).toString('hex');
+  const nlu = options.nlu ?? snapshot?.nlu ?? 'brainvss';
   if (!/^[a-zA-Z0-9_.-]{1,80}$/u.test(sampleSeed)) throw new Error('Invalid sample seed');
-  if (!Number.isSafeInteger(seed)) throw new Error('Invalid dialogue seed');
   const { cases, manifestDigest } = pool === 'fixed' ? readFixedPool() : readPool(pool);
   const selected = sampleCases(cases, percent, sampleSeed);
   const results = [];
-  const synth = await createSynthesizer({ nluStrategy: nlu, seed, storage: 'sqlite' });
+  const binding = { pool, manifestDigest, percent, sampleSeed, nlu };
+  const reader = snapshot
+    ? replaySyntaxReader(snapshot, selected, binding)
+    : recordSyntax ? recordingSyntaxReader(await createSyntaxReader({ strategy: nlu }), selected) : null;
+  let synth;
   try {
+    synth = await createSynthesizer({ nluStrategy: nlu, storage: 'sqlite', ...(reader && { nluReader: reader }) });
     for (const item of selected) {
-      const sessionSeed = Number.parseInt(digest(seed + '\0' + item.id).slice(0, 8), 16);
-      const session = synth.createSession({ sessionSeed });
+      const session = synth.createSession();
       const transcript = [];
       for (const user of item.turns) {
         const result = await executeTurn(session, user);
         const n = transcript.length + 1;
         const assistant = result.reply ?? null;
-        const { checks, signals } = evaluateExternalTurn({ user, reply: assistant, circuit: result.circuit, history: transcript });
+        const { checks, signals } = evaluateExternalTurn({ user, reply: assistant, outcome: result.meta?.status, history: transcript });
         if (pool === 'fixed') checks.push(...checkFixedTurn(item, n, assistant, transcript));
         transcript.push({
           n, user, assistant, checks, signals,
@@ -103,13 +116,16 @@ export async function runExternal({
           errorIds: turnErrorIds(result),
         });
       }
-      results.push({ id: item.id, category: item.category, sessionSeed, transcript });
+      results.push({ id: item.id, category: item.category, transcript });
     }
   } finally {
-    await synth.close();
+    try { await synth?.close(); } finally { await reader?.close?.(); }
   }
+  if (recordSyntax) reader.save(recordSyntax, binding);
+  if (replaySyntax) reader.finish();
   const run = {
-    pool, manifestDigest, poolSize: cases.length, percent, sampleSeed, seed, nlu: synth.nluEngine ?? nlu, storage: 'sqlite',
+    pool, manifestDigest, poolSize: cases.length, percent, sampleSeed, nlu: synth.nluEngine ?? nlu, storage: 'sqlite',
+    ...(snapshotPath && { syntaxMode: replaySyntax ? 'replay' : 'record' }),
     results, summary: tally(results),
   };
   if (reportPath) {
@@ -123,13 +139,14 @@ function parseArgs(args) {
   const options = {};
   const names = new Map([
     ['--pool', 'pool'], ['--percent', 'percent'], ['--sample-seed', 'sampleSeed'],
-    ['--seed', 'seed'], ['--nlu', 'nlu'], ['--report', 'reportPath'],
+    ['--nlu', 'nlu'], ['--report', 'reportPath'],
+    ['--record-syntax', 'recordSyntax'], ['--replay-syntax', 'replaySyntax'],
   ]);
   for (let i = 0; i < args.length; i += 2) {
     const key = names.get(args[i]);
     const value = args[i + 1];
     if (!key || !value || value.startsWith('--')) throw new Error(USAGE);
-    options[key] = key === 'percent' || key === 'seed' ? Number(value) : value;
+    options[key] = key === 'percent' ? Number(value) : value;
   }
   return options;
 }
@@ -137,7 +154,7 @@ function parseArgs(args) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (process.argv.slice(2).includes('--help')) console.log(USAGE);
   else {
-    const { results, pool, poolSize, sampleSeed, summary } = await runExternal(parseArgs(process.argv.slice(2)));
-    console.log(JSON.stringify({ pool, poolSize, sampled: results.length, sampleSeed, ...summary }, null, 2));
+    const { results, pool, poolSize, sampleSeed, syntaxMode, summary } = await runExternal(parseArgs(process.argv.slice(2)));
+    console.log(JSON.stringify({ pool, poolSize, sampled: results.length, sampleSeed, ...(syntaxMode && { syntaxMode }), ...summary }, null, 2));
   }
 }

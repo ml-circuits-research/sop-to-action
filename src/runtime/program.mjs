@@ -122,7 +122,7 @@ export async function createSynthesizer({ storage = 'sqlite', sqlitePath = file(
           if (replies.length !== 1) throw new Error('Expected a single CNL reply');
           return { reply: attrFirst(replies[0], 'text'), circuit, stages: traces,
             ...(captureStages && { text, syntax: formatSop(syntax) }),
-            meta: { status: attrFirst(replies[0], 'result'), reader: reader.name, nluStatus: parsed.status ?? (syntax.length ? 'ok' : 'no-match'), candidates: parsed.candidates?.length ?? Number(syntax.length > 0), wireStages: traces } };
+            meta: { status: attrFirst(replies[0], 'result'), reader: reader.name, nluStatus: parsed.status ?? (syntax.length ? 'ok' : 'no-match'), candidates: parsed.candidateCount ?? parsed.candidates?.length ?? Number(syntax.length > 0), wireStages: traces } };
         } };
       },
       async close() { try { if (!nluReader) await reader.close(); } finally { store?.close(); } },

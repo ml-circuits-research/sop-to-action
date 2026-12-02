@@ -1,4 +1,4 @@
-import { attrFirst, attrValues } from '../../src/core/sop.mjs';
+import { attrFirst } from '../../src/core/sop.mjs';
 import { splitSentencesClean } from '../../src/nlu/reader.mjs';
 import { checkReplyFormat } from '../diagnostics/reply-format.mjs';
 
@@ -195,7 +195,7 @@ function shortPolarity(reply) {
   return /^(yes|no)[.!?]?$/iu.exec(reply?.trim() || '')?.[1].toLowerCase();
 }
 
-function signalsFor(user, reply, circuit, history) {
+function signalsFor(user, reply, outcome, history) {
   if (reply === null) return ['missing_reply'];
   if (!reply) return ['empty_reply'];
   const signals = [];
@@ -206,9 +206,7 @@ function signalsFor(user, reply, circuit, history) {
   if (earlierPolarity && currentPolarity && earlierPolarity !== currentPolarity && previous?.user?.trim() === user) {
     signals.push('opposite_direct_answers');
   }
-  const replyWire = circuit?.get('reply1');
-  const deliveredMoves = attrValues(replyWire, 'moves').map((id) => attrFirst(circuit.get(id), 'move'));
-  if (ABSTENTION.test(reply) || deliveredMoves.some((move) => move === 'honest_unknown' || move === 'final_unknown')) {
+  if (ABSTENTION.test(reply) || ['missing', 'unavailable', 'unsupported'].includes(outcome)) {
     signals.push('abstention');
   }
   return signals;
@@ -218,7 +216,7 @@ function signalsFor(user, reply, circuit, history) {
  * Observable checks on the actual reply. Absent checks are inapplicable. A null verdict denotes
  * a recognized requirement without enough evidence to grade it. Signals carry no verdict.
  */
-export function evaluateExternalTurn({ user, reply, circuit = null, history = [] }) {
+export function evaluateExternalTurn({ user, reply, circuit = null, outcome, history = [] }) {
   const prompt = String(user ?? '').trim();
   const originalReply = typeof reply === 'string' ? reply : null;
   const delivered = originalReply?.trim() ?? null;
@@ -233,5 +231,6 @@ export function evaluateExternalTurn({ user, reply, circuit = null, history = []
     arithmeticCheck(prompt, delivered), letterCountCheck(prompt, delivered)]) {
     if (check) checks.push(check);
   }
-  return { checks, signals: signalsFor(prompt, delivered, circuit, history) };
+  const replyWire = circuit?.byType('chat.reply').find(wire => attrFirst(wire, 'text')?.trim() === delivered);
+  return { checks, signals: signalsFor(prompt, delivered, outcome ?? attrFirst(replyWire, 'result'), history) };
 }

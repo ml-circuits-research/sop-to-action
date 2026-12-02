@@ -10,7 +10,8 @@
     "chat": "node demo-chat/cli.mjs",
     "knowledge:import": "python3 tools/knowledge/import.py",
     "knowledge:lookup": "node tools/knowledge/lookup.mjs",
-    "eval": "node eval/external/run.mjs"
+    "eval": "node eval/external/run.mjs",
+    "eval:rescore": "node eval/rescore.mjs"
   },
   "engines": {
     "node": ">=22.13"
