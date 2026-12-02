@@ -119,7 +119,12 @@ test('public default wire chat replays held-out syntax, prior artifact and a com
     assert.equal(sourceConflict.status, 'ambiguous_request');
     assert.equal(attrFirst(sourceConflict.circuit.byType('wire.ambiguity')[0], 'reason'), 'artifacts');
 
-    const unsupported = await chat.turn('Who was Nero?');
+    const unknown = await chat.turn('Who was Nero?');
+    assert.equal(unknown.meta.status, 'missing_knowledge');
+    assert.equal(attrFirst(unknown.circuit.byType('fact.result')[0], 'result'), 'missing');
+    assert.match(unknown.reply, /no fact about Nero/);
+
+    const unsupported = await chat.turn('Invent a story about a moose.');
     assert.equal(unsupported.meta.status, 'unsupported');
     assert.match(unsupported.reply, /wire rule/);
     assert.equal(unsupported.circuit.byType('solve.finding').length, 0);

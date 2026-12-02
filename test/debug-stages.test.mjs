@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createSynthesizer } from '../src/index.mjs';
-import { parseSop, attrFirst, formatWire } from '../src/core/sop.mjs';
+import { parseSop, attrFirst, attrValues, formatWire } from '../src/core/sop.mjs';
 import { formatDebug } from '../demo-chat/debug.mjs';
 
 test('debug retains the executed plan and each candidate tool circuit before mutation', async () => {
@@ -134,7 +135,18 @@ test('wire debug summarizes only large input worlds and keeps exact snapshots av
     const result = await synth.createSession().turn('What is Petra?', { captureStages: true });
     const plain = formatDebug(result).join('\n');
     assert.match(plain, /Large immutable input worlds are summarized.*\/debug full/);
-    assert.match(plain, /# \+ @landmarks\.snapshot fact\.snapshot .*source="[^"]+geography-landmarks\.sop" \| rows SHA-256=[0-9a-f]{64} \| \d+ UTF-8 bytes \| 36 embedded wires \| source SHA-256=[0-9a-f]{64}/);
+    const snapshot = result.circuit.get('landmarks.snapshot');
+    const projection = result.circuit.get(attrFirst(snapshot, 'projection'));
+    const worlds = attrValues(projection, 'world');
+    assert.equal(worlds.length, 8);
+    assert.equal(plain.split('\n').filter((line) => line.startsWith('# + @landmarks.snapshot fact.snapshot')).length, worlds.length);
+    attrValues(snapshot, 'rows').forEach((rows, index) => {
+      const digest = createHash('sha256').update(rows).digest('hex');
+      const summary = `source=${JSON.stringify(worlds[index])} | rows SHA-256=${digest}`
+        + ` | ${Buffer.byteLength(rows)} UTF-8 bytes | ${parseSop(rows).length} embedded wires`
+        + ` | source SHA-256=${attrValues(snapshot, 'revision')[index]}`;
+      assert.ok(plain.includes(summary), worlds[index]);
+    });
     assert.match(plain, /# \+ @turn\.text_rules wire\.text_rules .*source="knowledge\/rules\/plan\/text-corrections\.sop" \| sop SHA-256=[0-9a-f]{64} \| \d+ UTF-8 bytes \| \d+ embedded wires/);
     assert.doesNotMatch(plain, /\b(?:fact\.snapshot .*rows="|wire\.text_rules sop=")/);
     for (const type of ['plan.step', 'fact.query', 'fact.result', 'chat.reply']) {

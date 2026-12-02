@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { attrFirst, formatWire, parseSop } from '../src/core/sop.mjs';
+import { attrFirst, attrValues, formatWire, parseSop } from '../src/core/sop.mjs';
 
 const PHASE_LABELS = new Map([
   ['NLU input to the planner', 'Read the input'],
@@ -165,28 +165,33 @@ function wireSnapshot(sop) {
 
 function formatChange(sign, { wire, exact }, snapshot, summarizeWorlds) {
   const field = summarizeWorlds && WORLD_FIELDS.get(wire.type);
-  const payload = field ? attrFirst(wire, field, '') : '';
-  const bytes = Buffer.byteLength(payload, 'utf8');
-  if (!field || bytes < LARGE_WORLD_BYTES) return `${sign} ${exact}`;
+  const payloads = field ? attrValues(wire, field) : [];
+  const sizes = payloads.map((payload) => Buffer.byteLength(payload, 'utf8'));
+  if (sizes.reduce((sum, size) => sum + size, 0) < LARGE_WORLD_BYTES) return [`${sign} ${exact}`];
 
   const projectionId = attrFirst(wire, 'projection');
-  const source = wire.type === 'fact.snapshot'
-    ? attrFirst(snapshot.get(projectionId)?.wire, 'world', `@${projectionId}`)
-    : 'knowledge/rules/plan/text-corrections.sop';
-  const revision = attrFirst(wire, 'revision');
-  const digest = createHash('sha256').update(payload, 'utf8').digest('hex');
-  const count = payload.split('\n').filter(Boolean).length;
-  return `# ${sign} @${wire.id} ${wire.type} (immutable input) source=${JSON.stringify(source)}`
-    + ` | ${field} SHA-256=${digest} | ${bytes} UTF-8 bytes | ${count} embedded wires`
-    + (revision ? ` | source SHA-256=${revision}` : '');
+  const worlds = attrValues(wire, 'world');
+  const sources = wire.type === 'fact.snapshot'
+    ? (worlds.length ? worlds : attrValues(snapshot.get(projectionId)?.wire, 'world'))
+    : ['knowledge/rules/plan/text-corrections.sop'];
+  const revisions = attrValues(wire, 'revision');
+  return payloads.map((payload, index) => {
+    const source = sources[index] ?? `@${projectionId}`;
+    const revision = revisions[index];
+    const digest = createHash('sha256').update(payload, 'utf8').digest('hex');
+    const count = payload.split('\n').filter(Boolean).length;
+    return `# ${sign} @${wire.id} ${wire.type} (immutable input) source=${JSON.stringify(source)}`
+      + ` | ${field} SHA-256=${digest} | ${sizes[index]} UTF-8 bytes | ${count} embedded wires`
+      + (revision ? ` | source SHA-256=${revision}` : '');
+  });
 }
 
 function wireChanges(previous, next, summarizeWorlds) {
   const removed = [...previous].filter(([id, entry]) => next.get(id)?.exact !== entry.exact);
   const added = [...next].filter(([id, entry]) => previous.get(id)?.exact !== entry.exact);
   return [
-    ...removed.map(([, entry]) => formatChange('-', entry, previous, summarizeWorlds)),
-    ...added.map(([, entry]) => formatChange('+', entry, next, summarizeWorlds)),
+    ...removed.flatMap(([, entry]) => formatChange('-', entry, previous, summarizeWorlds)),
+    ...added.flatMap(([, entry]) => formatChange('+', entry, next, summarizeWorlds)),
   ];
 }
 

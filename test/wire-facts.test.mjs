@@ -3,16 +3,22 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { factWireSemantics, projectFactWorld } from '../src/core/fact-wires.mjs';
+import { factWireSemantics, loadFactContext, projectFactWorld } from '../src/core/fact-wires.mjs';
 import { graphRulePrimitive, loadGraphRules } from '../src/core/graph-rules.mjs';
 import { SchemaValidator } from '../src/core/schema-validator.mjs';
-import { attrFirst, formatSop, parseSop, writeVal } from '../src/core/sop.mjs';
+import { attrFirst, attrValues, formatSop, parseSop, writeVal } from '../src/core/sop.mjs';
 import { replayWaves } from '../src/core/wave-executor.mjs';
 import { executeWireStage, loadWireStages } from '../src/core/wire-stages.mjs';
 
 const rules = new URL('../knowledge/rules/wire/factual/', import.meta.url);
-const [projection, templates] = parseSop(readFileSync(new URL('projection.sop', rules), 'utf8'));
-const source = readFileSync(new URL(`../${attrFirst(projection, 'world')}`, import.meta.url), 'utf8');
+const factRules = parseSop(readFileSync(new URL('projection.sop', rules), 'utf8'));
+const [catalog, templates] = factRules;
+const projection = { ...catalog, attrs: { ...catalog.attrs, world: catalog.attrs.world.slice(0, 1),
+  revision: catalog.attrs.revision.slice(0, 1) } };
+const geography = attrFirst(projection, 'world');
+const readWorld = (world) => readFileSync(new URL(`../${world}`, import.meta.url), 'utf8');
+const source = readWorld(geography);
+const digest = (text) => createHash('sha256').update(text).digest('hex');
 const stage = loadWireStages(new URL('stages.sop', rules)).get('fact_question');
 const registry = new Map([...factWireSemantics, ['exec.graph', graphRulePrimitive(loadGraphRules(new URL('question.sop', rules)))]]);
 const schemas = new Map([['factual_answer', new SchemaValidator([
@@ -69,10 +75,15 @@ test('Public default chat reads the admitted world and follows an explicit forma
     : wire);
   const worldText = formatSop(modifiedRows);
   const revision = createHash('sha256').update(worldText).digest('hex');
-  const projectionSop = formatSop(parseSop(readFileSync(new URL('projection.sop', rules), 'utf8')).map((wire) =>
-    wire.type === 'fact.projection' ? { ...wire, attrs: { ...wire.attrs, revision: [revision] } } : wire));
+  const legacySop = formatSop(factRules.map((wire) => wire === catalog
+    ? { ...projection, attrs: { ...projection.attrs, revision: [revision] } } : wire));
+  assert.equal(attrFirst(loadFactContext({ projectionSop: legacySop, worldText }).at(-1), 'revision'), revision);
+  assert.deepEqual(loadFactContext({ worldText: source }).at(-1), loadFactContext().at(-1));
+  const projectionSop = formatSop(factRules.map((wire) => wire === catalog
+    ? { ...catalog, attrs: { ...catalog.attrs, revision: [revision, ...catalog.attrs.revision.slice(1)] } } : wire));
   const profileOnly = await createSynthesizer({ ...options, factContext: { format: 'sentence' } });
-  const changed = await createSynthesizer({ ...options, factContext: { worldText, projectionSop, format: 'sentence' } });
+  const changed = await createSynthesizer({ ...options,
+    factContext: { worldTexts: { [geography]: worldText }, projectionSop, format: 'sentence' } });
   try {
     for (const [entity, id] of [['Petra', 'k.cul.petra'], ['Iceland', 'k.cul.iceland']]) {
       const run = await baseline.createSession().turn(`What is ${entity}?`);
@@ -96,11 +107,113 @@ test('Public default chat reads the admitted world and follows an explicit forma
     assert.equal(intervention.meta.status, 'answered');
     assert.equal(intervention.reply, 'The catalog records the following description for Petra. This is an intervention value.');
     assert.equal(attrFirst(intervention.circuit.byType('fact.result')[0], 'revision'), revision);
+    const baselineDNA = await profileOnly.createSession().turn('What is DNA?');
+    const unchangedDNA = await changed.createSession().turn('What is DNA?');
+    assert.equal(baselineDNA.meta.status, 'answered');
+    assert.equal(unchangedDNA.reply, baselineDNA.reply);
+    assert.equal(attrFirst(unchangedDNA.circuit.byType('fact.result')[0], 'revision'),
+      attrFirst(baselineDNA.circuit.byType('fact.result')[0], 'revision'));
     const selection = intervention.meta.wireStages.flatMap(({ waves }) => waves).flatMap(({ firings }) => firings)
       .flatMap(({ evidence }) => evidence || []).find(({ rule }) => rule === 'wire.fact.invoke.preferred_format');
     assert.ok(selection?.witnesses.includes('cnl.sentence'));
     assert.equal(attrFirst(intervention.circuit.get('pref.fact_default'), 'format'), 'sentence');
   } finally {
     await Promise.all([baseline.close(), profileOnly.close(), changed.close()]);
+  }
+});
+
+
+test('Public factual turns use all shards and follow syntax, planning, query and realization', async () => {
+  const { createSynthesizer } = await import('../src/index.mjs');
+  const synth = await createSynthesizer({ nluStrategy: 'hmm-rules', storage: 'memory' });
+  const examples = [
+    ['What is Impressionism?', 'arts-literature', 'k.cul.impressionism'],
+    ['Who was Ada Lovelace?', 'biographies', 'k.cul.ada_lovelace'],
+    ['What is the Colosseum?', 'geography-landmarks', 'k.cul.colosseum'],
+    ['What is the Roman Empire?', 'history', 'k.cul.roman_empire'],
+    ['What is a Transistor?', 'inventions', 'k.cul.transistor'],
+    ['What is a Coral Reef?', 'nature-everyday', 'k.cul.coral_reef'],
+    ['What is Stoicism?', 'philosophy-society', 'k.cul.stoicism'],
+    ['What is Quantum Mechanics?', 'science', 'k.cul.quantum_mechanics'],
+  ];
+  try {
+    for (const [question, shard, original] of examples) {
+      const world = `knowledge/knowledge/culture/${shard}.sop`;
+      const raw = readWorld(world);
+      const value = attrFirst(parseSop(raw).find((wire) => wire.id === original), 'lead_fact');
+      const turn = await synth.createSession().turn(question);
+      assert.ok(value, question);
+      assert.equal(turn.meta.status, 'answered', question);
+      assert.equal(turn.reply, value, question);
+      const [result] = turn.circuit.byType('fact.result');
+      const [record] = parseSop(attrFirst(result, 'evidence'));
+      assert.equal(attrFirst(record, 'original'), original);
+      assert.equal(attrFirst(record, 'world'), world);
+      assert.equal(attrFirst(record, 'revision'), digest(raw));
+      assert.equal(attrFirst(record, 'value'), value);
+      assert.equal(attrFirst(turn.circuit.byType('plan.step')[0], 'cap'), 'fact.query');
+      for (const type of ['fact.request', 'fact.query', 'fact.publish', 'chat.reply']) {
+        assert.equal(turn.circuit.byType(type).length, 1, `${question} (${type})`);
+      }
+      assert.equal(synth.validateCircuit(turn.circuit).ok, true, question);
+    }
+    for (const question of ['What is not Petra?', 'Who was not Ada Lovelace?',
+      'What is Petra? Who was Ada Lovelace?']) {
+      const turn = await synth.createSession().turn(question);
+      assert.equal(turn.meta.status, 'unsupported', question);
+      assert.equal(turn.circuit.byType('fact.query').length, 0, question);
+    }
+  } finally {
+    await synth.close();
+  }
+});
+
+test('Pinned multi-shard snapshots reject stale overrides and preserve every matching source', async () => {
+  const { createSynthesizer } = await import('../src/index.mjs');
+  const [first, second] = attrValues(catalog, 'world');
+  const firstText = '@row k.culture.item name="Signal" lead_fact="First reading."';
+  const secondText = '@row k.culture.item name="signal" lead_fact="Conflicting reading."';
+  const third = attrValues(catalog, 'world')[2];
+  const thirdText = '@row k.culture.item name="signal" lead_fact="First reading."';
+  const worldTexts = { [first]: firstText, [second]: secondText, [third]: thirdText };
+  const pins = [digest(firstText), digest(secondText), digest(thirdText)];
+  const config = ({ conflict = true } = {}) => {
+    const worlds = conflict ? [first, second, third] : [first, third];
+    return {
+      projectionSop: formatSop(factRules.map((wire) => wire === catalog ? {
+        ...wire, attrs: { ...wire.attrs, world: worlds.map((world) => writeVal(world, 'string')),
+          revision: worlds.map((world) => digest(worldTexts[world])) },
+      } : wire)),
+      worldTexts: Object.fromEntries(worlds.map((world) => [world, worldTexts[world]])),
+    };
+  };
+  assert.throws(() => loadFactContext({ ...config(), worldTexts: { ...worldTexts, [second]: firstText } }),
+    /digest does not match/);
+  const options = { nluStrategy: 'hmm-rules', storage: 'memory' };
+  const conflicting = await createSynthesizer({ ...options, factContext: config() });
+  const corroborating = await createSynthesizer({ ...options, factContext: config({ conflict: false }) });
+  try {
+    const ambiguous = await conflicting.createSession().turn('What is Signal?');
+    assert.equal(ambiguous.meta.status, 'ambiguous_knowledge');
+    assert.match(ambiguous.reply, /more than one description for Signal/);
+    const [result] = ambiguous.circuit.byType('fact.result');
+    assert.equal(attrFirst(result, 'value'), undefined);
+    assert.equal(attrFirst(result, 'world'), undefined);
+    const evidence = parseSop(attrFirst(result, 'evidence'));
+    assert.deepEqual(evidence.map((wire) => [attrFirst(wire, 'world'), attrFirst(wire, 'revision'),
+      attrFirst(wire, 'original'), attrFirst(wire, 'value')]), [
+      [first, pins[0], 'row', 'First reading.'],
+      [second, pins[1], 'row', 'Conflicting reading.'],
+      [third, pins[2], 'row', 'First reading.'],
+    ]);
+
+    const corroborated = await corroborating.createSession().turn('What is Signal?');
+    assert.equal(corroborated.meta.status, 'answered');
+    assert.equal(corroborated.reply, 'First reading.');
+    const [agreed] = corroborated.circuit.byType('fact.result');
+    assert.equal(attrFirst(agreed, 'world'), undefined);
+    assert.equal(parseSop(attrFirst(agreed, 'evidence')).length, 2);
+  } finally {
+    await Promise.all([conflicting.close(), corroborating.close()]);
   }
 });

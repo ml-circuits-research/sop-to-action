@@ -1,16 +1,18 @@
 @w.s2a.fact-wire core.module name=w.s2a.fact-wire version=1 exports=fact.projection exports=fact.snapshot exports=fact.templates exports=fact.slot exports=fact.query exports=fact.realize exports=fact.result exports=fact.answer
 
+# The nth world and revision identify the same source. Snapshot rows retain that order.
 @fact.projection core.type of=fact.projection closed=true
-@fact.projection.world core.slot of=fact.projection key=world kind=string required=true
-@fact.projection.revision core.slot of=fact.projection key=revision kind=atom required=true
+@fact.projection.world core.slot of=fact.projection key=world kind=string required=true many=true
+@fact.projection.revision core.slot of=fact.projection key=revision kind=atom required=true many=true
 @fact.projection.source_type core.slot of=fact.projection key=source_type kind=atom required=true many=true
 @fact.projection.key_slot core.slot of=fact.projection key=key_slot kind=atom required=true many=true
 @fact.projection.value_slot core.slot of=fact.projection key=value_slot kind=atom required=true
 
 @fact.snapshot core.type of=fact.snapshot closed=true
 @fact.snapshot.projection core.slot of=fact.snapshot key=projection kind=ref type=fact.projection required=true
-@fact.snapshot.revision core.slot of=fact.snapshot key=revision kind=atom required=true
-@fact.snapshot.rows core.slot of=fact.snapshot key=rows kind=string required=true
+@fact.snapshot.world core.slot of=fact.snapshot key=world kind=string many=true
+@fact.snapshot.revision core.slot of=fact.snapshot key=revision kind=atom required=true many=true
+@fact.snapshot.rows core.slot of=fact.snapshot key=rows kind=string required=true many=true
 
 @fact.templates core.type of=fact.templates closed=true
 @fact.templates.found core.slot of=fact.templates key=found kind=string required=true
@@ -31,11 +33,14 @@
 @fact.result core.type of=fact.result closed=true
 @fact.result.result core.slot of=fact.result key=result kind=atom enum=found enum=missing enum=ambiguous required=true
 @fact.result.key core.slot of=fact.result key=key kind=string many=true required=true
-@fact.result.world core.slot of=fact.result key=world kind=string required=true
-@fact.result.revision core.slot of=fact.result key=revision kind=atom required=true
+@fact.result.world core.slot of=fact.result key=world kind=string
+@fact.result.revision core.slot of=fact.result key=revision kind=atom
 @fact.result.source core.slot of=fact.result key=source kind=ref type=fact.snapshot required=true
 @fact.result.value core.slot of=fact.result key=value kind=string
 @fact.result.original core.slot of=fact.result key=original kind=string many=true
+
+# Evidence serializes the matching fact.evidence rows, each with world, revision, original and value.
+@fact.result.evidence core.slot of=fact.result key=evidence kind=string
 
 @fact.answer core.type of=fact.answer closed=true
 @fact.answer.text core.slot of=fact.answer key=text kind=string required=true
