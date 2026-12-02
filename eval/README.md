@@ -351,3 +351,14 @@ check. The review file contains the
 user/assistant turns with anonymous labels. The run data retains the case
 mapping and selection reason. The runner neither performs nor requires a
 judge review, and the selected cases cannot support a corpus-wide estimate.
+
+## Comparing brainVSS and spaCy
+
+The synthesizer, demo and historical fixed-suite command default to spaCy. The public reader adapter also loads brainVSS. The formalizer project lists brainVSS as its priority. For new rule-development checks run both readers on the same inputs and preserve their names in the report. In the chat, use `/nlu brainvss`. Separate report directories keep comparisons from overwriting the default report.
+
+```sh
+node eval/run-eval.mjs --nlu brainvss,spacy --no-external --report-dir .cache/eval-reader-comparison
+node eval/diagnostics/planning-acceptance.mjs --reader brainvss
+```
+
+On `f419dc5`, with upstream `soplang-nlu` at `6caec66`, both readers received the same 27 conversations and seed 101. All 340 answer strings and typed outcomes matched. Both passed 37/184 behavioral checks and delivered 14/340 task results. The upstream formalizer's own benchmark measures syntax on a different population. Our adapter currently admits the first proposed circuit. In two live interventions on the opening Bibi question and a request for a numbered date digest, brainVSS proposed two readings of each input. Replaying each reading gave the same result for that particular turn. The two-reader planning panel passed the same three of four cases with each reader. The requested date-filtered numbered digest remained unsupported. These samples do not establish equivalence on other requests. [brainVSS fixed report](comparison/brainvss/last-run.md) · [Compressed replay evidence](comparison/brainvss/last-run.json.gz) · [brainVSS planning panel](comparison/brainvss/planning-brainvss.json) · [spaCy planning panel](comparison/brainvss/planning-spacy.json)

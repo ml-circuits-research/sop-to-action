@@ -1,0 +1,140 @@
+[
+  {
+    "id": "ordered-copyedit-outline",
+    "reader": "brainvss",
+    "prompt": "Proofread this, then outline it: i can't carry the lantern. we waited by the door.",
+    "expected": "1. I can't carry the lantern.\n2. We waited by the door.",
+    "reply": "1. I can't carry the lantern.\n2. We waited by the door.",
+    "status": "answered",
+    "classification": "pass",
+    "artifactMatches": true,
+    "path": {
+      "ok": true,
+      "reply": "reply1",
+      "goal": "gr.22a6f27ff71c5c1bbbbfd460",
+      "input": "stage.lexical_admission.entry.payload",
+      "effects": [
+        {
+          "requirement": "proofread_text",
+          "capabilities": [
+            "proofread_text"
+          ],
+          "step": "gr.a8bacf90df57ea41b98ec35b",
+          "service": "service.proofread",
+          "invocation": "gr.816cc0cef52a25e3474e3715",
+          "artifact": "gr.c4f3367eda457b96f1d12198"
+        },
+        {
+          "requirement": "outline_text",
+          "capabilities": [
+            "outline_text"
+          ],
+          "step": "gr.94d7a623c7a9a68476dbef18",
+          "service": "service.outline",
+          "invocation": "gr.ba59b7469e8857083bbc59ad",
+          "artifact": "gr.cd0ac750108c8028a900e1f4"
+        }
+      ]
+    }
+  },
+  {
+    "id": "ordered-date-extraction-outline",
+    "reader": "brainvss",
+    "prompt": "Extract the dates, then outline it: Booking opens on February 8, 2031. The hall is upstairs. Tickets close on March 12, 2031.",
+    "expected": "1. Booking opens on February 8, 2031.\n2. Tickets close on March 12, 2031.",
+    "reply": "1. Booking opens on February 8, 2031.\n2. Tickets close on March 12, 2031.",
+    "status": "answered",
+    "classification": "pass",
+    "artifactMatches": true,
+    "path": {
+      "ok": true,
+      "reply": "reply1",
+      "goal": "gr.5e06e3106dfecedc0e6c4396",
+      "input": "stage.lexical_admission.entry.payload",
+      "effects": [
+        {
+          "requirement": "extract_text",
+          "capabilities": [
+            "extract_text"
+          ],
+          "step": "gr.516ca3797b2a58df11c5be1a",
+          "service": "service.extract_dates",
+          "invocation": "gr.17b57f191008a6c22cc4bab1",
+          "artifact": "gr.20e2d68d379f9961481c03f0"
+        },
+        {
+          "requirement": "outline_text",
+          "capabilities": [
+            "outline_text"
+          ],
+          "step": "gr.c704cf20f88a74fa1cb7e4e7",
+          "service": "service.outline",
+          "invocation": "gr.8f4518440185e84fa531fb11",
+          "artifact": "gr.8fdb324078ee97be37d1d40c"
+        }
+      ]
+    }
+  },
+  {
+    "id": "goal-numbered-digest",
+    "reader": "brainvss",
+    "prompt": "Give me a numbered digest of this note: Intake moved to Room C. The print desk has spare paper.",
+    "expected": "1. Intake moved to Room C.\n2. The print desk has spare paper.",
+    "reply": "1. Intake moved to Room C.\n2. The print desk has spare paper.",
+    "status": "answered",
+    "classification": "pass",
+    "artifactMatches": true,
+    "path": {
+      "ok": true,
+      "reply": "reply1",
+      "goal": "gr.6ad3da0a7bbd4c3473f1812c",
+      "input": "stage.lexical_admission.entry.payload",
+      "effects": [
+        {
+          "requirement": null,
+          "capabilities": [
+            "proofread_text"
+          ],
+          "step": "gr.30432677da1d655e50de5210",
+          "service": "service.proofread",
+          "invocation": "gr.44c69744aefb4e1dc70a46b7",
+          "artifact": "gr.aeb56a9edbe17b1fffdfc596"
+        },
+        {
+          "requirement": "summarize_text",
+          "capabilities": [
+            "summarize_text"
+          ],
+          "step": "gr.aa33b38200c749422a974d1f",
+          "service": "service.summarize",
+          "invocation": "gr.a848224b3fb30214c7b5c8b7",
+          "artifact": "gr.04915550988acb26ded9833a"
+        },
+        {
+          "requirement": "outline_text",
+          "capabilities": [
+            "outline_text"
+          ],
+          "step": "gr.f5344fbc52a7ed8f9e3d1031",
+          "service": "service.outline",
+          "invocation": "gr.0b1702070152fc5e05ba3084",
+          "artifact": "gr.418775dadcbaa1e7637d80f5"
+        }
+      ]
+    }
+  },
+  {
+    "id": "goal-numbered-date-digest",
+    "reader": "brainvss",
+    "prompt": "I need a numbered digest of this note, with only the entries that mention dates: Booking opens on February 8, 2031. The hall is upstairs. Tickets close on March 12, 2031.",
+    "expected": "1. Booking opens on February 8, 2031.\n2. Tickets close on March 12, 2031.",
+    "reply": "I can proofread, summarize, outline, or rewrite text you provide after a colon. I don't have a wire rule for this request yet.",
+    "status": "unsupported",
+    "classification": "unsupported",
+    "artifactMatches": false,
+    "path": {
+      "ok": false,
+      "reason": "public status is unsupported"
+    }
+  }
+]
