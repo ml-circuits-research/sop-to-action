@@ -10,6 +10,7 @@
   unless="syntax.clause different.id=?source"
   unless="syntax.coordination"
   unless="syntax.relation to=?source"
+  unless="turn.passage"
   emit="ground.artifact_request ref.source=?source ref.object=?object artifact=?artifact"
 
 # A bare noun or ordinary article does not specify a count. Unrecognized or

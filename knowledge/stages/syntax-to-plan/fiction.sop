@@ -1,6 +1,7 @@
 # The request frame binds listeners/recipients separately from the artifact itself.
 @fiction.request graph.rule stage=1
   when="ground.request_ports source=?source object=?object operation=narrate all.participant=?participants"
+  unless="turn.passage"
   emit="ground.artifact_request ref.source=?source ref.object=?object refs.participant=?participants artifact=story"
 
 @fiction.brief graph.rule stage=1

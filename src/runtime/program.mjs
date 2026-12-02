@@ -195,6 +195,7 @@ export function createWireSession({ validator, program, reader }) {
       }
       wires.push(initial.makeWire('turn.passage', 'turn.passage', {
         turn: input.id, boundary: admitted.boundary, directive_end: admitted.directiveEnd,
+        ...(admitted.markerStart !== undefined && { marker_start: admitted.markerStart, marker_end: admitted.markerEnd }),
         start: admitted.passageStart, end: admitted.passageEnd, text: text.slice(admitted.passageStart, admitted.passageEnd),
       }, { turn: 'ref', boundary: 'string', text: 'string' }));
     }

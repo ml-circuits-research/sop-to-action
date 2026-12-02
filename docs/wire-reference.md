@@ -29,6 +29,7 @@ Declares how the reader separates an opted-in directive from a supplied passage.
 | `purpose` | 1 | atom | Consumer of the envelope. Installed values are `extract` and `edit`. |
 | `verb` | 1+ | string | Lowercase opening verb that opts into this boundary. |
 | `prefix` | 0+ | string | Lowercase phrase of one to four words permitted before the verb, such as `please` or `could you`. |
+| `source_marker` | 0+ | string | Optional trailing phrase explicitly marking source text. Removed from the directive sent to the reader. |
 | `separator` | 1 | string | Boundary punctuation followed by one space, tab, LF, or CRLF. Subsequent whitespace remains in the passage. |
 | `layout` | 0+ | `line`, `question_line` | Optional layout delimiters. The first LF or CRLF can separate the header from the source. `question_line` also permits a terminal question mark before that line break and omits it from the parsed header. Subsequent line breaks stay in the source. |
 | `activation` | 0–1 | `separator` | Reserve the configured opening only when punctuation or a configured layout delimiter is present. An omitted value reserves the opening even when a delimiter is missing. |
@@ -89,7 +90,9 @@ Verified slice of the original input. Its offsets are UTF-16 indices into `turn.
 | --- | --- | --- | --- |
 | `turn` | 1 | ref to `turn.input` | Full original turn. |
 | `boundary` | 1 | string | ID of the envelope declaration used by the reader. |
-| `directive_end` | 1 | integer ≥1 | Exclusive end of the directive, immediately before the separator. |
+| `directive_end` | 1 | integer ≥1 | Exclusive end of the directive sent to the reader, before any source marker. |
+| `marker_start` | 0–1 | integer ≥1 | Inclusive start of a declared source marker in the original input. |
+| `marker_end` | 0–1 | integer ≥1 | Exclusive end of that marker. |
 | `start` | 1 | integer ≥1 | Inclusive passage start, after the delimiter. |
 | `end` | 1 | integer ≥1 | Exclusive passage end. |
 | `text` | 1 | string | Exact original text in the passage span. |

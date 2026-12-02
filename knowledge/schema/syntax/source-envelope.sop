@@ -2,6 +2,7 @@
 @nlu.source_envelope.purpose core.slot of=nlu.source_envelope key=purpose kind=atom required=true
 @nlu.source_envelope.verb core.slot of=nlu.source_envelope key=verb kind=string many=true required=true
 @nlu.source_envelope.prefix core.slot of=nlu.source_envelope key=prefix kind=string many=true
+@nlu.source_envelope.source_marker core.slot of=nlu.source_envelope key=source_marker kind=string many=true
 @nlu.source_envelope.separator core.slot of=nlu.source_envelope key=separator kind=string required=true
 @nlu.source_envelope.layout core.slot of=nlu.source_envelope key=layout enum=line enum=question_line many=true
 @nlu.source_envelope.activation core.slot of=nlu.source_envelope key=activation enum=separator
@@ -14,3 +15,5 @@
 @turn.passage.start core.slot of=turn.passage key=start kind=integer min=1 required=true
 @turn.passage.end core.slot of=turn.passage key=end kind=integer min=1 required=true
 @turn.passage.text core.slot of=turn.passage key=text kind=string required=true
+@turn.passage.marker_start core.slot of=turn.passage key=marker_start kind=integer min=1
+@turn.passage.marker_end core.slot of=turn.passage key=marker_end kind=integer min=1

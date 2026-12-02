@@ -8,3 +8,11 @@
   prefix="can you not" prefix="could you not" prefix="would you not"
   prefix="do not" prefix="please do not"
   separator=":" layout=line layout=question_line max_header=256 activation=separator
+
+# A declared source marker explicitly identifies the material to place in the document.
+@nlu.envelope.document nlu.source_envelope purpose=document verb="write" verb="compose" verb="draft" verb="create" verb="prepare"
+  prefix="please" prefix="could you" prefix="please could you" prefix="could you please"
+  prefix="can you" prefix="can you please" prefix="would you" prefix="would you please"
+  source_marker="using this text" source_marker="using the following text" source_marker="using this exact text"
+  source_marker="with this body" source_marker="with the following body" source_marker="with this exact wording"
+  separator=":" layout=line layout=question_line max_header=256 activation=separator

@@ -24,12 +24,16 @@ function loadBoundaries() {
     const verbs = attrValues(wire, 'verb');
     const prefixes = attrValues(wire, 'prefix');
     const separator = attrFirst(wire, 'separator');
+    const markers = attrValues(wire, 'source_marker');
     if (!verbs.length || !verbs.every((word) => lexicalWord.test(word) && word === word.toLowerCase())
       || !prefixes.every((phrase) => prefixPhrase.test(phrase) && phrase === phrase.toLowerCase())
+      || !markers.every((phrase) => prefixPhrase.test(phrase) && phrase === phrase.toLowerCase())
       || !separator || /[\p{L}\p{N}\s]/u.test(separator)) {
       throw new Error('Invalid source envelope boundary: ' + wire.id);
     }
-    return { id: wire.id, verbs: new Set(verbs), prefixes: prefixes.map((phrase) => phrase.split(' ')),
+    // Marker words have already been restricted to letters; match only a complete final phrase.
+    const marker = markers.length ? new RegExp('[ \\t]+(' + markers.map(phrase => phrase.split(' ').join('[ \\t]+')).join('|') + ')[ \\t]*$', 'iu') : null;
+    return { id: wire.id, marker, verbs: new Set(verbs), prefixes: prefixes.map((phrase) => phrase.split(' ')),
       separator, layouts: new Set(attrValues(wire, 'layout')), activation: attrFirst(wire, 'activation'), maxHeader: Number(attrFirst(wire, 'max_header')) };
   });
   return { rules, prefixLimit: Math.max(0, ...rules.flatMap(({ prefixes }) => prefixes.map((prefix) => prefix.length))) };
@@ -76,19 +80,27 @@ export function sourceEnvelopeProjection(value) {
     if (!verbs.has(words[0]) && !prefixes.some((prefix) => verbs.has(words[prefix.length])
       && prefix.every((word, index) => word === words[index]))) return [];
     const boundary = projectBoundary(text, rule);
-    return activation === 'separator' && !boundary ? [] : [{ rule, boundary }];
+    if (activation === 'separator' && !boundary) return [];
+    const marker = boundary && rule.marker?.exec(text.slice(0, boundary.directiveEnd));
+    if (rule.marker && !marker) return [];
+    return [{ rule, boundary, marker }];
   });
   if (!matching.length) return { status: 'ordinary' };
   if (matching.length !== 1) return { status: 'quarantined' };
 
-  const [{ rule, boundary }] = matching;
+  const [{ rule, boundary, marker }] = matching;
   if (!boundary) return { status: 'quarantined' };
   const { directiveEnd, passageStart } = boundary;
   if (directiveEnd < 1 || directiveEnd > rule.maxHeader || uncertainHeader.test(text.slice(0, directiveEnd))
     || passageStart === null || !/\S/u.test(text.slice(passageStart))) {
     return { status: 'quarantined' };
   }
-  const admission = { type: 'source_envelope', boundary: rule.id, directiveEnd, passageStart, passageEnd: text.length };
+  const admission = { type: 'source_envelope', boundary: rule.id, directiveEnd: marker?.index ?? directiveEnd,
+    passageStart, passageEnd: text.length };
+  if (marker) {
+    admission.markerStart = marker.index + marker[0].indexOf(marker[1]);
+    admission.markerEnd = admission.markerStart + marker[1].length;
+  }
   return { status: 'bounded', admission };
 }
 
