@@ -29,11 +29,22 @@ Declares how the reader separates an opted-in directive from a supplied passage.
 | `purpose` | 1 | atom | Consumer of the envelope. Installed values are `extract` and `edit`. |
 | `verb` | 1+ | string | Lowercase opening verb that opts into this boundary. |
 | `prefix` | 0+ | string | Lowercase phrase of one to four words permitted before the verb, such as `please` or `could you`. |
-| `source_marker` | 0+ | string | Optional trailing phrase explicitly marking source text. Removed from the directive sent to the reader. |
+| `marker_slot` | 0+ | ref to `nlu.marker_slot` | Ordered word slots defining the source marker. |
+| `quote_pair` | 0+ | string | Opening and closing characters for an optional whole-body quotation. |
+| `legacy_marker` | 0+ | string | Former marker spellings eligible for exact revalidation of a historical raw-span capture. |
 | `separator` | 1 | string | Boundary punctuation followed by one space, tab, LF, or CRLF. Subsequent whitespace remains in the passage. |
 | `layout` | 0+ | `line`, `question_line` | Optional layout delimiters. The first LF or CRLF can separate the header from the source. `question_line` also permits a terminal question mark before that line break and omits it from the parsed header. Subsequent line breaks stay in the source. |
 | `activation` | 0–1 | `separator` | Reserve the configured opening only when punctuation or a configured layout delimiter is present. An omitted value reserves the opening even when a delimiter is missing. |
 | `max_header` | 1 | integer 1–1,024 | Longest directive before the separator, in UTF-16 code units. |
+
+### `nlu.marker_slot`
+
+One position in a source-marker grammar. For example, a modifier can admit “exact” or “following” and can be omitted. The containing envelope specifies the order.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `token` | 1+ | string | Accepted lexical alternatives at this position. |
+| `optional` | 0–1 | boolean | Allows the entire position to be omitted. |
 
 ### `turn.context`
 
@@ -47,7 +58,7 @@ The session export rules join the public reply to its producer in the completed 
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
-| `kind` | 1 | enum | Story, description, summary, edited text or document. |
+| `kind` | 1 | enum | Story, description, summary, edited text, email, letter, note, message, announcement or post. |
 | `text` | 1 | string | Exact reply delivered to the user. |
 | `turn` | 1 | positive integer | Producing turn number in this session. |
 | `reply_id` | 1 | string | Address of the producing public reply. |

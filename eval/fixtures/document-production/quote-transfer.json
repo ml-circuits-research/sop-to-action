@@ -1,0 +1,41 @@
+[
+  {
+    "id":"unquoted-literal",
+    "text":"Compose a note for Petra with the following body: Open the side gate after the bread arrives.",
+    "goal":{"kind":"note","mode":"supplied","roles":{"audience":["Petra"],"body":["Open the side gate after the bread arrives."]}},
+    "exactBody":"Open the side gate after the bread arrives.",
+    "utility":{"audience":["Petra"],"minWords":8}
+  },
+  {
+    "id":"apostrophe-in-outer-quotes",
+    "text":"Please draft a letter to Ivo with this exact body: \"The kiln isn't ready. Come back after noon.\"",
+    "goal":{"kind":"letter","mode":"supplied","roles":{"audience":["Ivo"],"body":["The kiln isn't ready. Come back after noon."]}},
+    "exactBody":"The kiln isn't ready. Come back after noon.",
+    "utility":{"audience":["Ivo"],"minWords":8}
+  },
+  {
+    "id":"nested-quotes-multiline",
+    "text":"Write an email to Dr. Hsu using this exact body: “The sign reads \"Use Door B.\"\nBring a second copy.”",
+    "goal":{"kind":"email","mode":"supplied","roles":{"audience":["Dr. Hsu"],"body":["The sign reads \"Use Door B.\"\nBring a second copy."]}},
+    "exactBody":"The sign reads \"Use Door B.\"\nBring a second copy.",
+    "utility":{"audience":["Dr. Hsu"],"minWords":9}
+  },
+  {
+    "id":"quote-delimiter-mismatch",
+    "text":"Draft a note to Mara with this exact body: “Open the side gate after sunset.\"",
+    "goal":{"kind":"note","mode":"supplied","roles":{"audience":["Mara"]}},
+    "blocked":true
+  },
+  {
+    "id":"missing-close-quote",
+    "text":"Draft an email for Nolan using this exact body: \"Bring the signed ticket tomorrow.",
+    "goal":{"kind":"email","mode":"supplied","roles":{"audience":["Nolan"]}},
+    "blocked":true
+  },
+  {
+    "id":"quotation-with-unmarked-colon",
+    "text":"Draft a note about the storage cabinet: \"Take the box home.\"",
+    "goal":{"kind":"note","mode":"compose","roles":{}},
+    "blocked":true
+  }
+]

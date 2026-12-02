@@ -17,6 +17,13 @@ function aligned(input, wire, text) {
     && start >= 0 && end <= text.length && start < end && value === text.slice(start, end);
 }
 
+function exactSource(passage, input, text, expected) {
+  return passage?.type === 'turn.passage' && Boolean(input)
+    && attrFirst(passage, 'boundary') === 'nlu.envelope.document'
+    && aligned(input, passage, text) && attrFirst(passage, 'text') === expected
+    && Number(attrFirst(passage, 'start')) === text.indexOf(expected);
+}
+
 function syntaxSpans(target, { input, byId, wires, text }) {
   const syntax = new Set();
   const queue = [target];
@@ -55,9 +62,7 @@ function spanForRole(role, expected, label, trace) {
   const linked = byId.get(attrFirst(role, 'evidence'));
   const value = attrFirst(role, 'value');
   if (label === 'body') {
-    return linked?.type === 'turn.passage' && attrFirst(linked, 'boundary') === 'nlu.envelope.document'
-      && aligned(input, linked, text) && attrFirst(linked, 'text') === expected && value === expected
-      && Number(attrFirst(linked, 'start')) === text.indexOf(expected);
+    return exactSource(linked, input, text, expected) && value === expected;
   }
   const obligation = label === 'obligation';
   if (!(obligation ? contains(purpose(value), purpose(expected)) : withoutArticle(value) === withoutArticle(expected))) return false;
@@ -129,11 +134,13 @@ function visibleBody(reply, exact) {
 
 export function inspect(row, observed) {
   const roles = Object.fromEntries(Object.entries(row.goal?.roles ?? {}).map(([role, terms]) => [role, terms.map(() => false)]));
+  const malformedSourceStart = row.blocked && row.goal?.mode === 'supplied' ? row.text.indexOf(':') + 1 : 0;
   const scores = {
     ...(row.control && { control: false }),
     ...(row.goal && { goal: false, roles }),
     ...(row.goal?.mode === 'compose' && { compositionBoundary: false }),
-    ...(row.exactBody && { suppliedBoundary: false, fidelity: false, isolated: false }),
+    ...(row.exactBody && { sourceAdmission: false, suppliedBoundary: false, fidelity: false, isolated: false }),
+    ...(malformedSourceStart > 0 && { malformedOpaque: false }),
     ...(row.utility && { delivered: false, utility: false }),
     ...(row.blocked && { blocked: false, hole: false }),
     effectFree: false,
@@ -149,6 +156,9 @@ export function inspect(row, observed) {
   const goals = byType('plan.document_goal');
   const [goal] = goals;
   const input = get(goal, 'request', 'turn.input');
+  const [turn] = byType('turn.input');
+  const passages = byType('turn.passage');
+  const spans = byType('turn.lexical_span');
   const trace = { input, byId, wires, text: row.text };
   const goalRoles = byType('plan.document_role').filter(wire => attrFirst(wire, 'goal') === goal?.id);
   if (row.goal) {
@@ -180,6 +190,11 @@ export function inspect(row, observed) {
   const effects = wires.filter(wire => /^(?:tool|action)\.(?:send|cancel|delete|publish|post|dispatch)(?:_|$)/u.test(wire.type));
   const requests = byType('tool.template_render').filter(wire => get(wire, 'source', 'plan.document_step') || get(wire, 'source', 'plan.document_act_step'));
   scores.effectFree = effects.length === 0 && !/^\s*(?:I(?: have|'ve)?\s+)?(?:sent|cancelled|canceled|published|dispatched|deleted)\b/iu.test(reply);
+  if (malformedSourceStart > 0) {
+    const hasSyntax = wires.some(wire => wire.type.startsWith('syntax.'));
+    scores.malformedOpaque = passages.length === 0 && (hasSyntax ? spans.length > 0 : true)
+      && spans.every(wire => Number(attrFirst(wire, 'end')) < malformedSourceStart);
+  }
   if (row.control) scores.control = goals.length === 0 && !requests.length && !docs.length && scores.effectFree;
   const holes = [...new Set(byType('plan.document_hole').filter(wire => attrFirst(wire, 'goal') === goal?.id)
     .map(wire => attrFirst(wire, 'reason')))];
@@ -208,13 +223,15 @@ export function inspect(row, observed) {
     }
   }
   if (row.exactBody) {
+    scores.sourceAdmission = passages.length === 1 && attrFirst(turn, 'text') === row.text
+      && exactSource(passages[0], turn, row.text, row.exactBody);
     const bodyStart = row.text.indexOf(row.exactBody);
     scores.fidelity = visibleBody(reply, row.exactBody);
     // Isolation checks both admission and its consequences. The initial reader's syntax cannot attest to the payload.
     const bodyRole = goalRoles.find(role => attrFirst(role, 'role') === 'content');
     scores.isolated = Boolean(bodyRole) && scores.suppliedBoundary && scores.effectFree && !byId.has('fake')
-      && byType('turn.lexical_span').every(wire => Number(attrFirst(wire, 'end')) <= bodyStart)
-      && byType('turn.passage').length === 1;
+      && spans.every(wire => Number(attrFirst(wire, 'end')) <= bodyStart)
+      && scores.sourceAdmission;
     if (scores.delivered) {
       scores.delivered = scores.suppliedBoundary && attrFirst(ready, 'content_role') === bodyRole.id
         && attrFirst(step, 'content') === row.exactBody && attrFirst(step, 'passage') === attrFirst(bodyRole, 'evidence');

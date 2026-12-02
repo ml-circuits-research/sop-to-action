@@ -31,3 +31,13 @@ test('a runtime error leaves scored dimensions in the denominator', () => {
   assert.equal(score.fidelity, false);
   assert.deepEqual(score.roles, { audience: [false], body: [false] });
 });
+
+test('malformed-body inactivity and source opacity are independent', () => {
+  const row = readPanel('quote-transfer').rows.find(row => row.id === 'missing-close-quote');
+  assert.equal(inspect(row, { reply: 'Unavailable.' }).malformedOpaque, true);
+  const clause = { id: 'clause', type: 'syntax.clause', attrs: {} };
+  const span = { id: 'span', type: 'turn.lexical_span', attrs: { end: [String(row.text.length)] } };
+  const score = inspect(row, { reply: 'Unavailable.', circuit: [clause, span] });
+  assert.equal(score.blocked, true);
+  assert.equal(score.malformedOpaque, false);
+});

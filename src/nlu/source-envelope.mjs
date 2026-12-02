@@ -15,31 +15,68 @@ const lineBreak = /\r?\n/u;
 const questionEnd = /\?[ \t]*$/u;
 let boundaryConfig;
 
+const horizontal = '[ \\t]+';
+
+function loadMarker(wire, slotsById) {
+  const sequence = attrValues(wire, 'marker_slot').map((id) => slotsById.get(id));
+  if (!sequence.length) return null;
+  if (!sequence.every(Boolean) || sequence.every(({ optional }) => optional)) {
+    throw new Error('Invalid source marker slots: ' + wire.id);
+  }
+  const phrase = sequence.map(({ tokens, optional }) => {
+    const slot = horizontal + '(?:' + tokens.join('|') + ')';
+    return optional ? '(?:' + slot + ')?' : slot;
+  }).join('');
+  return new RegExp('(' + phrase + ')[ \\t]*$', 'iu');
+}
+
+function loadQuotes(wire) {
+  const pairs = attrValues(wire, 'quote_pair').map((pair) => Array.from(pair));
+  if (pairs.some((pair) => pair.length !== 2 || pair.some((symbol) => /[\p{L}\p{N}\s]/u.test(symbol)))) {
+    throw new Error('Invalid source quotation policy: ' + wire.id);
+  }
+  const opens = new Map(pairs);
+  const closes = new Set(pairs.map(([, close]) => close));
+  if (opens.size !== pairs.length || closes.size !== pairs.length
+    || pairs.some(([open, close]) => open !== close && (closes.has(open) || opens.has(close)))) {
+    throw new Error('Ambiguous source quotation policy: ' + wire.id);
+  }
+  return { opens, closes };
+}
+
 function loadBoundaries() {
   const wires = parseSop(readFileSync(world, 'utf8'));
   const { ok, violations } = new SchemaValidator([schema]).validate(wires, { strictUnknownTypes: true });
   if (!ok) throw new Error('Invalid source envelope declaration: ' + JSON.stringify(violations[0]));
-  const rules = wires.map((wire) => {
+  const slotsById = new Map(wires.filter(({ type }) => type === 'nlu.marker_slot').map((wire) => {
+    const tokens = attrValues(wire, 'token');
+    if (!tokens.every((word) => lexicalWord.test(word) && word === word.toLowerCase())) {
+      throw new Error('Invalid source marker token class: ' + wire.id);
+    }
+    return [wire.id, { tokens, optional: attrFirst(wire, 'optional') === 'true' }];
+  }));
+  const rules = wires.filter(({ type }) => type !== 'nlu.marker_slot').map((wire) => {
     if (wire.type !== 'nlu.source_envelope') throw new Error('Invalid source envelope type: ' + wire.type);
     const verbs = attrValues(wire, 'verb');
     const prefixes = attrValues(wire, 'prefix');
     const separator = attrFirst(wire, 'separator');
-    const markers = attrValues(wire, 'source_marker');
+    const legacyMarkers = attrValues(wire, 'legacy_marker');
     if (!verbs.length || !verbs.every((word) => lexicalWord.test(word) && word === word.toLowerCase())
-      || !prefixes.every((phrase) => prefixPhrase.test(phrase) && phrase === phrase.toLowerCase())
-      || !markers.every((phrase) => prefixPhrase.test(phrase) && phrase === phrase.toLowerCase())
+      || ![...prefixes, ...legacyMarkers].every((phrase) => prefixPhrase.test(phrase) && phrase === phrase.toLowerCase())
       || !separator || /[\p{L}\p{N}\s]/u.test(separator)) {
       throw new Error('Invalid source envelope boundary: ' + wire.id);
     }
-    // Marker words have already been restricted to letters; match only a complete final phrase.
-    const marker = markers.length ? new RegExp('[ \\t]+(' + markers.map(phrase => phrase.split(' ').join('[ \\t]+')).join('|') + ')[ \\t]*$', 'iu') : null;
-    return { id: wire.id, marker, verbs: new Set(verbs), prefixes: prefixes.map((phrase) => phrase.split(' ')),
+    const legacyMarker = legacyMarkers.length
+      ? new RegExp('^(?:' + legacyMarkers.map((phrase) => phrase.split(' ').join(horizontal)).join('|') + ')$', 'iu')
+      : null;
+    return { id: wire.id, marker: loadMarker(wire, slotsById), quotes: loadQuotes(wire), legacyMarker,
+      verbs: new Set(verbs), prefixes: prefixes.map((phrase) => phrase.split(' ')),
       separator, layouts: new Set(attrValues(wire, 'layout')), activation: attrFirst(wire, 'activation'), maxHeader: Number(attrFirst(wire, 'max_header')) };
   });
   return { rules, prefixLimit: Math.max(0, ...rules.flatMap(({ prefixes }) => prefixes.map((prefix) => prefix.length))) };
 }
 
-function projectBoundary(text, { separator, layouts }) {
+function projectBoundary(text, { separator, layouts, quotes }) {
   const punctuationAt = text.indexOf(separator);
   const firstLine = layouts.size ? lineBreak.exec(text) : null;
   if (firstLine && (punctuationAt < 0 || firstLine.index < punctuationAt)) {
@@ -53,7 +90,53 @@ function projectBoundary(text, { separator, layouts }) {
   if (punctuationAt < 0) return null;
   const afterSeparator = punctuationAt + separator.length;
   const whitespace = separatorSpace.exec(text.slice(afterSeparator))?.[0];
-  return { directiveEnd: punctuationAt, passageStart: whitespace ? afterSeparator + whitespace.length : null };
+  const immediateQuote = afterSeparator < text.length
+    && quotes.opens.has(String.fromCodePoint(text.codePointAt(afterSeparator)));
+  const passageStart = immediateQuote ? afterSeparator : whitespace ? afterSeparator + whitespace.length : null;
+  return { directiveEnd: punctuationAt, passageStart, historicalSeparator: Boolean(whitespace) };
+}
+
+const wordEnd = /[\p{L}\p{N}\p{M}]$/u;
+const wordStart = /^[\p{L}\p{N}\p{M}]/u;
+
+// Recognize one complete outer pair. Other declared pairs may nest inside
+// it. A close followed by non-whitespace leaves ownership of the tail unclear.
+function quotedBody(text, start, { opens, closes }) {
+  const leading = text.slice(start).search(/\S/u);
+  const first = start + leading;
+  const opening = String.fromCodePoint(text.codePointAt(first));
+  if (!opens.has(opening)) return closes.has(opening) ? null : { passageStart: start, passageEnd: text.length };
+  const passageStart = first + opening.length;
+  const expected = [opens.get(opening)];
+  let offset = passageStart;
+  let previous = opening;
+  for (const symbol of text.slice(passageStart)) {
+    const next = offset + symbol.length;
+    const apostrophe = symbol === "'" || symbol === '’';
+    const beforeWord = apostrophe && wordEnd.test(previous);
+    const insideWord = beforeWord && wordStart.test(text.slice(next, next + 2));
+    const trailingApostrophe = beforeWord && symbol !== expected.at(-1);
+    if (!insideWord && !trailingApostrophe) {
+      if (symbol === expected.at(-1)) {
+        expected.pop();
+        if (!expected.length) {
+          return /\S/u.test(text.slice(next)) || !/\S/u.test(text.slice(passageStart, offset))
+            ? null : { passageStart, passageEnd: offset };
+        }
+      } else if (opens.has(symbol)) {
+        expected.push(opens.get(symbol));
+      } else if (closes.has(symbol)) {
+        return null;
+      }
+    }
+    previous = symbol;
+    offset = next;
+  }
+  return null;
+}
+
+function sameAdmission(expected, recorded) {
+  return recorded && Object.entries(expected).every(([key, value]) => value === recorded[key]);
 }
 
 /**
@@ -61,8 +144,9 @@ function projectBoundary(text, { separator, layouts }) {
  * only the directive for a valid envelope. A malformed opt-in stays opaque.
  * Offsets are UTF-16 indices into the untouched original. The delimiter
  * consumes one whitespace token after punctuation, or one configured line break.
+ * A declared opening quote can also begin immediately after punctuation.
  */
-export function sourceEnvelopeProjection(value) {
+function projectEnvelope(value, recorded) {
   const text = String(value ?? '');
   boundaryConfig ??= loadBoundaries();
   const { rules, prefixLimit } = boundaryConfig;
@@ -97,13 +181,32 @@ export function sourceEnvelopeProjection(value) {
   }
   const admission = { type: 'source_envelope', boundary: rule.id, directiveEnd: marker?.index ?? directiveEnd,
     passageStart, passageEnd: text.length };
-  if (marker) {
-    admission.markerStart = marker.index + marker[0].indexOf(marker[1]);
-    admission.markerEnd = admission.markerStart + marker[1].length;
+  const markerText = marker?.[1].trimStart();
+  if (markerText) {
+    admission.markerEnd = marker.index + marker[1].length;
+    admission.markerStart = admission.markerEnd - markerText.length;
   }
-  return { status: 'bounded', admission };
+  const body = quotedBody(text, passageStart, rule.quotes);
+  if (!body) return { status: 'quarantined' };
+  const current = { ...admission, ...body };
+  if (recorded === undefined || sameAdmission(current, recorded)) return { status: 'bounded', admission: current };
+
+  // A historical frame kept the outer quote as literal data. Revalidate
+  // the complete old offsets on the same unambiguous source marker.
+  const legacy = marker && (boundary.historicalSeparator ?? true)
+    && rule.legacyMarker?.test(markerText);
+  if (legacy && sameAdmission(admission, recorded)) return { status: 'bounded', admission };
+  return { status: 'quarantined' };
+}
+
+export function sourceEnvelopeProjection(text) {
+  return projectEnvelope(text);
 }
 
 export function sourceEnvelope(text) {
   return sourceEnvelopeProjection(text).admission ?? null;
+}
+
+export function verifySourceEnvelope(text, recorded) {
+  return projectEnvelope(text, recorded).admission ?? null;
 }

@@ -6,7 +6,7 @@ import { composeBounded } from './bounded-composition.mjs';
 import { readGraphPath } from './graph-path.mjs';
 import { composeText, interpolateCnl } from './composition.mjs';
 import { searchStateSpace, executeStatePlan } from './state-space.mjs';
-import { sourceEnvelope } from '../nlu/source-envelope.mjs';
+import { verifySourceEnvelope } from '../nlu/source-envelope.mjs';
 import { segmentExtract, selectExtract, joinExtract } from './extract.mjs';
 import { executeTextTransform } from './text-transform.mjs';
 import { executeSequence } from './sequence.mjs';
@@ -202,8 +202,8 @@ export function createWireSession({ validator, program, reader }) {
     const input = initial.makeWire('turn.input', 'turn.input', { text }, { text: 'string' });
     let wires = [...syntax, input, context, ...frame];
     if (parsed.admission !== undefined) {
-      const admitted = sourceEnvelope(text);
-      if (!admitted || Object.keys(admitted).some(key => admitted[key] !== parsed.admission?.[key])) {
+      const admitted = verifySourceEnvelope(text, parsed.admission);
+      if (!admitted) {
         throw new Error('Recorded source envelope does not match this input and admission policy');
       }
       wires.push(initial.makeWire('turn.passage', 'turn.passage', {

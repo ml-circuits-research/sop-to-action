@@ -2,11 +2,17 @@
 @nlu.source_envelope.purpose core.slot of=nlu.source_envelope key=purpose kind=atom required=true
 @nlu.source_envelope.verb core.slot of=nlu.source_envelope key=verb kind=string many=true required=true
 @nlu.source_envelope.prefix core.slot of=nlu.source_envelope key=prefix kind=string many=true
-@nlu.source_envelope.source_marker core.slot of=nlu.source_envelope key=source_marker kind=string many=true
+@nlu.source_envelope.marker_slot core.slot of=nlu.source_envelope key=marker_slot kind=ref type=nlu.marker_slot many=true
+@nlu.source_envelope.quote_pair core.slot of=nlu.source_envelope key=quote_pair kind=string many=true
+@nlu.source_envelope.legacy_marker core.slot of=nlu.source_envelope key=legacy_marker kind=string many=true
 @nlu.source_envelope.separator core.slot of=nlu.source_envelope key=separator kind=string required=true
 @nlu.source_envelope.layout core.slot of=nlu.source_envelope key=layout enum=line enum=question_line many=true
 @nlu.source_envelope.activation core.slot of=nlu.source_envelope key=activation enum=separator
 @nlu.source_envelope.max_header core.slot of=nlu.source_envelope key=max_header kind=integer min=1 max=1024 required=true
+
+@nlu.marker_slot core.type of=nlu.marker_slot closed=true
+@nlu.marker_slot.token core.slot of=nlu.marker_slot key=token kind=string many=true required=true
+@nlu.marker_slot.optional core.slot of=nlu.marker_slot key=optional kind=boolean
 
 @turn.passage core.type of=turn.passage closed=true
 @turn.passage.turn core.slot of=turn.passage key=turn kind=ref type=turn.input required=true

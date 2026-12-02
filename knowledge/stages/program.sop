@@ -45,7 +45,7 @@
   output_type=plan.artifact_goal output_type=plan.label_alternative
   rule_world=syntax-to-plan/extract-source.sop
   context_world=stages/admission/source-envelope.sop context_world=preferences/defaults/extract-source.sop
-  input_type=turn.passage input_type=nlu.source_envelope input_type=ground.extract_number
+  input_type=turn.passage input_type=nlu.source_envelope input_type=nlu.marker_slot input_type=ground.extract_number
   internal_type=ground.extract_request internal_type=ground.extract_limit output_type=plan.extract_goal
 
   rule_world=syntax-to-plan/fiction.sop context_world=preferences/defaults/fiction.sop

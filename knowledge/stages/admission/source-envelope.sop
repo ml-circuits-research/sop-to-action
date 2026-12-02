@@ -9,10 +9,18 @@
   prefix="do not" prefix="please do not"
   separator=":" layout=line layout=question_line max_header=256 activation=separator
 
-# A declared source marker explicitly identifies the material to place in the document.
+# The marker slots identify material to place in the document.
+# The legacy phrases validate historical replay geometry only.
 @nlu.envelope.document nlu.source_envelope purpose=document verb="write" verb="compose" verb="draft" verb="create" verb="prepare"
   prefix="please" prefix="could you" prefix="please could you" prefix="could you please"
   prefix="can you" prefix="can you please" prefix="would you" prefix="would you please"
-  source_marker="using this text" source_marker="using the following text" source_marker="using this exact text"
-  source_marker="with this body" source_marker="with the following body" source_marker="with this exact wording"
+  marker_slot=$nlu.marker.governor marker_slot=$nlu.marker.determiner marker_slot=$nlu.marker.modifier marker_slot=$nlu.marker.source
+  quote_pair="\"\"" quote_pair="“”" quote_pair="‘’" quote_pair="«»" quote_pair="''"
+  legacy_marker="using this text" legacy_marker="using the following text" legacy_marker="using this exact text"
+  legacy_marker="with this body" legacy_marker="with the following body" legacy_marker="with this exact wording"
   separator=":" layout=line layout=question_line max_header=256 activation=separator
+
+@nlu.marker.governor nlu.marker_slot token="using" token="with"
+@nlu.marker.determiner nlu.marker_slot token="this" token="the"
+@nlu.marker.modifier nlu.marker_slot token="following" token="exact" optional=true
+@nlu.marker.source nlu.marker_slot token="text" token="body" token="wording"

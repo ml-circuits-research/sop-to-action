@@ -5,8 +5,8 @@ import { inspect } from './oracle.mjs';
 const paths = process.argv.slice(2);
 if (!paths.length) throw new Error('Provide one or more capture JSON paths');
 
-const dimensions = ['goal', 'compositionBoundary', 'suppliedBoundary', 'delivered', 'fidelity', 'utility',
-  'isolated', 'blocked', 'hole', 'control', 'effectFree'];
+const dimensions = ['goal', 'compositionBoundary', 'sourceAdmission', 'suppliedBoundary', 'delivered',
+  'fidelity', 'utility', 'isolated', 'malformedOpaque', 'blocked', 'hole', 'control', 'effectFree'];
 const score = values => ({ pass: values.filter(value => value === true).length,
   total: values.filter(value => typeof value === 'boolean').length });
 

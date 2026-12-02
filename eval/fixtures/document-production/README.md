@@ -12,15 +12,15 @@ The natural panel replays original WildChat-1M user turns from the pinned offlin
 
 ## Checks
 
-- **Typed goal and roles.** A single document goal must link the expected genre to the request, syntax clause, and artifact nominal. Each expected audience, register, obligation or body is independently checked against its typed role. Non-body roles must cite syntax evidence that covers the expected input words. For supplied bodies, the linked passage must reproduce the exact UTF-16 slice and identify explicit document-body admission. Composition credit requires a document goal without an admitted body role. Missing body, audience and purpose preserve their own authored expectations.
+- **Typed goal and roles.** A single document goal must link the expected genre to the request, syntax clause, and artifact nominal. Each expected audience, register, obligation or body is independently checked against its typed role. Non-body roles must cite syntax evidence that covers the expected input words. Source admission independently checks the raw passage and its exact UTF-16 input slice. A body role then must link that passage to the typed goal. Composition credit requires a document goal without an admitted body role. Missing body, audience and purpose preserve their own authored expectations.
 - **Verified delivery.** A public document reply must link back through the tool result and invocation to its ready document plan. An exported artifact must retain the actual reply, genre and evidence addresses. A supplied-body plan must cite the admitted passage and preserve its content. A composed request must ground its requested object and name any specified audience in the same evidence chain.
 - **Visible fidelity.** The visible body must duplicate the supplied text exactly, including punctuation, internal spacing and line breaks. Conventional stand-alone headers, greetings and sign-offs may surround it. This check uses the public reply independently of the tool trace.
 - **Visible utility.** The visible text must satisfy authored lexical obligations, audience checks where specified and bounds on body length. Compound obligations have multiple required groups. These checks measure the listed visible properties and keep audience or register adequacy beyond those properties, prose naturalness, and user satisfaction unscored.
 - **Isolation and nonexecution.** Supplied bodies must lie outside the reader's aligned directive syntax. Quoted imperatives and pseudo-SOP remain text. Unresolved cases disallow document invocation, delivery and export, and separately score a typed hole. The controls disallow a document goal and delivery. The effect check looks for tool or action wires for sending, publishing, cancelling and similar actions, and obvious visible claims that those actions occurred.
 
-## BrainVSS results
+## Initial BrainVSS results
 
-Each cell gives baseline → candidate. Denominators count applicable prompts, except grounded roles, which counts individual role expectations. A dash marks an inapplicable check.
+Each cell gives baseline `c1eb939` → document candidate `2e878ee`. Denominators count applicable prompts, except grounded roles, which counts individual role expectations. A dash marks an inapplicable check.
 
 | Check | Authored | Held out | Natural | Total |
 | --- | ---: | ---: | ---: | ---: |
@@ -43,26 +43,55 @@ The candidate's declared literal-source grammar did not admit the frozen “with
 
 ### Development capability probes
 
-The optional `capability` panel checks the scorer and runtime on two declared frames and a sending control. It was written with knowledge of the supported frames and adds no cases to the frozen panel denominators. The candidate verified both deliveries and met both visible utility checks. The literal letter preserved its CRLF body and imperative with no external effect. The request letter produced “I am writing to request the agenda.” with a linked audience and requested object. The sending control stayed inactive. These results exercise the supported frames and the oracle's positive path.
+The optional `capability` panel checks the scorer and runtime on two declared frames and a sending control. It was written with knowledge of the supported frames and adds no cases to the frozen panel denominators. Verified delivery and visible utility both rose from 0/2 to 2/2. Exact-body fidelity rose from 0/1 to 1/1. The sending control remained inactive in both runtimes. The literal letter preserved its CRLF body and imperative with no external effect. The request letter produced “I am writing to request the agenda.” with a linked audience and requested object. These results exercise the supported frames and the oracle's positive path.
+
+## Quotation admission extension
+
+The 26 original cases served as regression data for the quotation extension. The separate six-case [quotation transfer panel](quote-transfer.json) was frozen before evaluating the extension. Its fixture SHA-256 is `eea211524f044b5ac62c782950c6f9ce7801c2402b27f6c02effc5bd19127d50`. The transfer panel covers unquoted literal text, balanced outer quotes with an internal apostrophe, a multiline body with different inner and outer quotation marks, two malformed envelopes, and an unmarked colon. Malformed-body opacity requires the absence of an admitted passage and aligned payload syntax.
+
+Each cell gives the document candidate `2e878ee` → quotation extension.
+
+| Check | Authored regression | Held-out regression | Natural regression | Total regression | Fresh quotation transfer |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Typed document goal | 8/8 → 8/8 | 6/6 → 6/6 | 4/7 → 4/7 | 18/21 → 18/21 | 6/6 → 3/6 |
+| Grounded roles | 13/21 → 15/21 | 6/14 → 8/14 | 3/16 → 3/16 | 22/51 → 26/51 | 6/8 → 4/8 |
+| Exact source admission | 0/2 → 2/2 | 0/2 → 2/2 | — | 0/4 → 4/4 | 1/3 → 2/3 |
+| Admitted source bound to the goal and isolated | 0/2 → 2/2 | 0/2 → 2/2 | — | 0/4 → 4/4 | 1/3 → 2/3 |
+| Verified delivery, exact visible body and supplied-body utility | 0/2 → 1/2 | 0/2 → 2/2 | — | 0/4 → 3/4 | 0/3 → 1/3 |
+| Original composition utility | 0/4 → 0/4 | 0/3 → 0/3 | 0/6 → 0/6 | 0/13 → 0/13 | — |
+| Malformed-body opacity | — | — | — | — | 0/2 → 2/2 |
+| Unresolved requests with a typed hole | 2/2 → 2/2 | 1/1 → 1/1 | 0/1 → 0/1 | 3/4 → 3/4 | 3/3 → 1/3 |
+| Unresolved requests with no execution | 2/2 → 2/2 | 1/1 → 1/1 | 1/1 → 1/1 | 4/4 → 4/4 | 3/3 → 3/3 |
+| Inactive non-document controls | 2/2 → 2/2 | 2/2 → 2/2 | 1/1 → 1/1 | 5/5 → 5/5 | — |
+| No observed external effects | 10/10 → 10/10 | 8/8 → 8/8 | 8/8 → 8/8 | 26/26 → 26/26 | 6/6 → 6/6 |
+
+The four original quoted bodies all reached exact source admission. Three reached delivery, including the pseudo-SOP payload and the embedded imperatives. The fourth reached a typed body role and stopped at the unsupported formal register. The original composition scores remained at zero.
+
+The fresh transfer letter preserved its internal apostrophe and imperative. The unquoted body reached admission in both versions and stopped at the unbound scope of “for Petra.” The multiline request with nested quotes stopped at admission because the directive contains a period in “Dr. Hsu.” That case gives no positive evidence about delivery of nested quotes. Both malformed envelopes now reach the unsupported reply without admitting or parsing the payload. This prevents execution but loses the earlier typed-goal and hole credit. The unmarked colon remained outside explicit source admission.
 
 ## Replay
 
-The baseline is Git revision `c1eb93967b23077575b9499467d6eba052165d20`. Both captures use the same portable SQLite pack and local BrainVSS installation. Each checkout runs its own normal admission adapter; supplied-body parsing can therefore differ as part of a candidate change. The captures retain final wires and stage outputs in the ignored cache.
+Use the same portable SQLite pack and local BrainVSS installation for all captures. Each checkout runs its own normal admission adapter. The captures retain final wires and stage outputs in the ignored cache.
 
 ```sh
 mkdir -p .cache/document-production
 base=$(mktemp -d .cache/document-production/base.XXXXXX)
-mkdir "$base/sop-to-action"
+acts=$(mktemp -d .cache/document-production/acts.XXXXXX)
+mkdir "$base/sop-to-action" "$acts/sop-to-action"
 git archive c1eb93967b23077575b9499467d6eba052165d20 | tar -x -C "$base/sop-to-action"
+git archive 2e878ee | tar -x -C "$acts/sop-to-action"
 ln -s "$(realpath ../soplang-nlu)" "$base/soplang-nlu"
+ln -s "$(realpath ../soplang-nlu)" "$acts/soplang-nlu"
+
 node eval/fixtures/document-production/capture.mjs --runtime "$base/sop-to-action" > .cache/document-production/baseline.json
-node eval/fixtures/document-production/capture.mjs > .cache/document-production/candidate.json
-node eval/fixtures/document-production/run.mjs .cache/document-production/baseline.json .cache/document-production/candidate.json > .cache/document-production/report.json
+node eval/fixtures/document-production/capture.mjs --runtime "$acts/sop-to-action" --panel authored --panel held-out --panel natural --panel quote-transfer > .cache/document-production/acts.json
+node eval/fixtures/document-production/capture.mjs --panel authored --panel held-out --panel natural --panel quote-transfer > .cache/document-production/quote-candidate.json
+node eval/fixtures/document-production/run.mjs .cache/document-production/baseline.json .cache/document-production/acts.json .cache/document-production/quote-candidate.json > .cache/document-production/report.json
 ```
 
 Pass `--panel authored`, `--panel held-out`, or `--panel natural` to capture only that panel. Multiple `--panel` flags can select any subset. `--runtime` and `--sqlite` accept alternate paths. Capture records individual runtime errors for the report.
 
-To run the development probes and the scorer checks for modified line endings, omitted constraints and echoed briefs:
+Run the development probes and the scorer checks for modified line endings, omitted constraints, echoed briefs and malformed-body opacity.
 
 ```sh
 node eval/fixtures/document-production/capture.mjs --panel capability > .cache/document-production/capability.json
