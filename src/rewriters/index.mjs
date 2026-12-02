@@ -6,6 +6,7 @@ import {
   opLexBind,
 } from './assimilate.mjs';
 import { opIntentDispatch, opInterpretIntent } from './intent.mjs';
+import { opInternetSearch } from './internet-search.mjs';
 import {
   opCompareExplain,
   opKnowledgeIntrospect,
@@ -113,6 +114,7 @@ export function createRewriterRegistry() {
     'knowledge.introspect': opKnowledgeIntrospect,
     'compare.explain': opCompareExplain,
     'session.set_topic': opSessionSetTopic,
+    'internet.search': opInternetSearch,
     'memory.confirm_last': opMemoryConfirmLast,
     // Strategy CAPABILITIES as reusable tools (they publish data wires; chat.reply says the text).
     'episodic.qud': opEpisodicQud,

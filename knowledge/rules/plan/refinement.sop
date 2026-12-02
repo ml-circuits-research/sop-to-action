@@ -74,3 +74,5 @@
 
 # Extract: the span extractor is a P2 op, so the emitted primitive stays `identified` until then.
 @rf.extract.task  refine.rule name=extract_items method=span_extraction for_intent=extract for_cap=task.extract for_level=subgoal emit.cap=text.extract_items emit.level=primitive emit.order=1
+
+@cp.search.artifact constraint.policy name=search_artifact for_intent=search key=output_discipline val=verbatim_artifact mode=enforce beats_session=true priority=90

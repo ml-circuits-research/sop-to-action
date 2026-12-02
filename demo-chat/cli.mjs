@@ -5,6 +5,7 @@ import { stdin as input, stdout as output } from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { attrFirst } from '../src/core/sop.mjs';
 import { AVAILABLE_STORAGES, AVAILABLE_STRATEGIES, createSynthesizer } from '../src/index.mjs';
+import { createInternetSearch } from '../src/rewriters/internet-search.mjs';
 import { buildAverageLines, buildResultsTableLines } from '../eval/run-eval.mjs';
 import { createSpellBridge } from './spell-bridge.mjs';
 
@@ -23,7 +24,7 @@ const C = {
   reset: '\x1b[0m',
 };
 const paint = (code, s) => (USE_COLORS ? `${code}${s}${C.reset}` : String(s));
-const sys = (s = '') => console.log(paint(C.system, s));
+const sys = (s = '', ...details) => console.log(paint(C.system, s), ...details);
 
 function parseArgs(argv) {
   const opts = {
@@ -78,58 +79,38 @@ function formatStrategyList(active) {
 
 function formatHelp(spellBridge) {
   return [
-    'Comenzi CLI:',
-    '  /help                     — afișează comenzile disponibile',
-    '  /st | /strategy [nume|1-6]— listează sau schimbă instant strategia (dt, beam, horn, guided, episodic, ensemble)',
-    '  /dt /beam /horn /guided /episodic /ens — scurtături directe (merg și /1 /2 /3 /4 /5 /6, /qud)',
-    '  /compare [text]           — compară toate cele 6 strategii pe text (sau pe ultima ta replică)',
-    '  ensemble (implicit)       — rulează toate cele 5 strategii pe aceeași formalizare și alege răspunsul cel mai bun după metricele no-LLM',
-    `  /storage [memory|sqlite]  — afișează sau schimbă strategia de stocare (.sop pur)`,
-    '  /nlu [spacy|rvss|brainvss|hmm-rules]— afișează sau schimbă parserul soplang-nlu',
-    `  /spell [strategie]        — afișează/schimbă spellchecker (${spellBridge.availableStrategies().join(', ')})`,
-    '  /facts | /forget          — afișează sau șterge regulile/faptele învățate episodic + corecțiile WSD',
-    '  /thinking                 — pornește/oprește linia gri de gândire (💭)',
-  '  /debug                    — circuitul pe etape: formalizare → plan → tool-uri → candidați → alegere',
-    '  /trace                    — pornește/oprește trace-ul detaliat (syntax, plan, fapte)',
-    '  /circuit                  — afișează ultimul circuit Blackboard SOP Lang v1.1 + schema check',
-    '  /memory                   — afișează memoria sesiunii (nume, like-uri, focus, istoric)',
-    '  /table                    — afișează tabelul de decizie din knowledge/rules/decision-table/tables.sop',
-    '  /eval                     — afișează ultima rulare de evaluare (scoruri 1-10 pe caz și strategie)',
-    '  /seed <n> | /reset        — schimbă seed-ul sau resetează sesiunea',
-    '  /quit sau /exit           — închide chat-ul',
+    'Chat commands',
+    '  /help                          Show these commands',
+    '  /st [name|1-6]                 List or switch reasoning strategies',
+    '  /dt /beam /horn /guided /episodic /ens    Switch strategy by name',
+    '  /compare [text]                Compare strategies on this or the last message',
+    '  /storage [memory|sqlite]       Show or change knowledge storage',
+    '  /nlu [spacy|rvss|brainvss|hmm-rules]     Show or change the reader',
+    `  /spell [strategy]              Show or change spell checking (${spellBridge.availableStrategies().join(', ')})`,
+    '  /facts | /forget               Show or clear learned facts, rules and sense corrections',
+    '  /thinking | /trace             Toggle the short summary or the detailed trace',
+    '  /debug                         Inspect intents, plan steps, findings and candidate replies',
+    '  /circuit                       Show the last SOP circuit and schema check',
+    '  /memory | /table               Show session memory or the decision table',
+    '  /eval                          Show the latest saved evaluation',
+    '  /seed <n> | /reset             Start a fresh session',
+    '  /quit | /exit                  Close the chat',
   ].join('\n');
-}
-
-/** True when no slot of the run carries a judge score yet (judge tasks were never applied). */
-function hasJudgeScores(run) {
-  for (const nluName of run.nlu || []) {
-    for (const caseId of run.cases || []) {
-      for (const strategy of run.strategies || []) {
-        if (Number.isFinite(run.results?.[nluName]?.[caseId]?.[strategy]?.naturalness)) return true;
-      }
-    }
-  }
-  return false;
 }
 
 function formatEvalReport(run) {
   const lines = [];
-  lines.push(`Ultima rulare de evaluare: ${run.runAt} | seed ${run.seed}`);
-  lines.push(`NLU: ${(run.nlu || []).join(', ')} | strategii: ${(run.strategies || []).join(', ')} | cazuri: ${(run.cases || []).join(', ')}`);
+  lines.push(`Last evaluation: ${run.runAt} | seed ${run.seed}`);
+  lines.push(`NLU: ${(run.nlu || []).join(', ')} | strategies: ${(run.strategies || []).join(', ')} | cases: ${(run.cases || []).join(', ')}`);
   for (const nluName of run.nlu || []) {
     lines.push('');
-    lines.push(`Rezultate (nlu: ${nluName}):`);
+    lines.push(`Results (NLU: ${nluName}):`);
     lines.push(...buildResultsTableLines(run, nluName));
     lines.push('');
-    lines.push(`Medii per strategie (nlu: ${nluName}):`);
+    lines.push(`Strategy averages (NLU: ${nluName}):`);
     lines.push(...buildAverageLines(run, nluName));
   }
-  if (!hasJudgeScores(run)) {
-    lines.push('');
-    lines.push('add judge scores via eval/judge/ to compare (nat*/corr sunt încă „—”).');
-  }
-  lines.push('');
-  lines.push('Legendă: auto x/y = verificări exacte trecute (fără LLM) · nat* N (f/c) = naturalness fără LLM (f = fluență medie, c = coerență medie) · weird = replici semnalate ca incoerente · nat N / corr N = scoruri 1-10 de la judge · — = nejudecat încă.');
+  lines.push('Auto counts passed checks. nat* estimates naturalness from fluency and coherence. nat and corr are optional external scores. A dash means unavailable.');
   return lines;
 }
 
@@ -148,9 +129,9 @@ function formatDebug(turnRes) {
   };
   const f = (w, k, d = '') => attrFirst(w, k, d);
 
-  L.push('── formalization (ce a înțeles NLU) ──');
+  L.push('── interpreted intents and entities ──');
   const intents = c.byType('turn.intent');
-  if (!intents.length) L.push('  (niciun fir de intent)');
+  if (!intents.length) L.push('  (no intent wires)');
   for (const w of intents) {
     const parts = [`kind=${f(w, 'kind')}`];
     for (const k of ['name', 'target', 'target_scope']) {
@@ -171,9 +152,9 @@ function formatDebug(turnRes) {
     L.push(`  question kind=${f(w, 'kind')} focus=${short(f(w, 'focus'), 42)}`);
   }
 
-  L.push('── plan (goal → pași → tool-uri) ──');
+  L.push('── plan (goal → steps → tools) ──');
   const goals = c.byType('plan.goal');
-  if (!goals.length) L.push('  (niciun fir de goal)');
+  if (!goals.length) L.push('  (no goal wires)');
   for (const w of goals) {
     L.push(`  goal kind=${f(w, 'kind', f(w, 'mode'))} topic=${short(f(w, 'topic'), 42)} artifact=${f(w, 'artifact', '—')} status=${f(w, 'status')}`);
   }
@@ -191,11 +172,11 @@ function formatDebug(turnRes) {
 
   const ens = turnRes.meta?.ensemble;
   if (ens?.members?.length) {
-    L.push(`── candidați (${ens.members.length} membri, ${ens.membersMs}ms + ${ens.scoreMs}ms scorare) ──`);
+    L.push(`── candidates (${ens.members.length} members, ${ens.membersMs}ms + ${ens.scoreMs}ms scoring) ──`);
     for (const m of ens.members) {
       const ok = m.complies === null || m.complies === undefined ? '' : (m.complies ? ' ·blocked-ok' : ' ·blocked-fail');
       const q = m.quality === null || m.quality === undefined ? '—' : String(Number(m.quality.toFixed(2)));
-      L.push(`  ${m.strategy} [${m.ms}ms · quality ${q}${ok}] ${short(m.error ? `EROARE: ${m.error}` : m.text, 92)}`);
+      L.push(`  ${m.strategy} [${m.ms}ms · quality ${q}${ok}] ${short(m.error ? `ERROR: ${m.error}` : m.text, 92)}`);
     }
     if (ens.pick) L.push(`  pick → ${ens.pick.strategy} (${ens.pick.reason})`);
     if (ens.plan?.state) L.push(`  plan: ${ens.plan.state}${ens.plan.gaps?.length ? ` · gaps: ${ens.plan.gaps.join(', ')}` : ''}`);
@@ -207,7 +188,7 @@ function formatDebug(turnRes) {
     for (const w of findings.slice(0, 6)) {
       L.push(`  [${f(w, 'kind', 'fact')}] (${f(w, 'entity', '-')}) [${f(w, 'source_shard', '-')}] ${short(f(w, 'text'), 86)}`);
     }
-    if (findings.length > 6) L.push(`  … +${findings.length - 6} în plus`);
+    if (findings.length > 6) L.push(`  … +${findings.length - 6} more`);
   }
 
   L.push('── reply ──');
@@ -295,11 +276,13 @@ function printTrace(turnRes) {
 
 const opts = parseArgs(process.argv.slice(2));
 const spellBridge = await createSpellBridge({ strategy: opts.spell });
+const internetSearch = createInternetSearch({ braveApiKey: process.env.BRAVE_SEARCH_API_KEY });
 let synth = await createSynthesizer({
   strategy: opts.strategy,
   storage: opts.storage,
   nluStrategy: opts.nlu,
   seed: opts.seed,
+  internetSearch,
 });
 
 let currentSeed = opts.seed;
@@ -371,7 +354,7 @@ async function handleLine(rawLine) {
     if (cmd === '/compare' || cmd === '/cmp') {
       const targetText = args.length ? args.join(' ') : lastCleanInput;
       if (!targetText) {
-        sys('Usage: /compare <text> (sau trimite întâi o replică și apoi scrie /compare)');
+        sys('Usage: /compare <text> (or send a message, then type /compare)');
         return true;
       }
       const spellRes = args.length ? await spellBridge.check(targetText) : { changed: false, cleanText: targetText };
@@ -409,6 +392,7 @@ async function handleLine(rawLine) {
           storage: nextStorage,
           nluStrategy: curNlu,
           seed: currentSeed,
+          internetSearch,
         });
         chat = synth.createSession({ sessionSeed: currentSeed, initialSession: savedMem });
         sys(`Storage switched to: ${synth.storage} (${synth.storeStats.wireCount} wires, ${synth.storeStats.filesSynced ?? synth.storeStats.filesRead} .sop files, open=${(synth.storeStats.syncMs ?? synth.storeStats.parseMs ?? 0).toFixed(1)}ms)`);
@@ -437,7 +421,7 @@ async function handleLine(rawLine) {
     }
     if (cmd === '/debug') {
       if (!lastResult) {
-        sys('Nicio tură rulată încă.');
+        sys('Send a message first.');
       } else {
         for (const line of formatDebug(lastResult)) console.log(paint(C.think, line));
         console.log('');
@@ -475,14 +459,14 @@ async function handleLine(rawLine) {
     }
     if (cmd === '/eval') {
       if (!existsSync(EVAL_LAST_RUN_PATH)) {
-        sys('Nicio rulare de eval — rulează mai întâi `npm run eval:chat`.');
+        sys('No saved evaluation. Run `npm run eval:chat` first.');
         return true;
       }
       let lastRun;
       try {
         lastRun = JSON.parse(readFileSync(EVAL_LAST_RUN_PATH, 'utf8'));
       } catch (err) {
-        sys(`Nu pot citi eval/last-run.json: ${err.message}`);
+        sys(`Could not read eval/last-run.json: ${err.message}`);
         return true;
       }
       for (const line of formatEvalReport(lastRun)) sys(line);
@@ -490,7 +474,7 @@ async function handleLine(rawLine) {
     }
     if (cmd === '/circuit') {
       if (!lastResult) {
-        sys('Nicio tură rulată încă.');
+        sys('Send a message first.');
       } else {
         const schemaCheck = synth.validateCircuit(lastResult.circuit);
         sys(`Schema check: ok=${schemaCheck.ok}, violations=${schemaCheck.violations.length}`);
@@ -531,7 +515,7 @@ async function handleLine(rawLine) {
       sys('Session reset.');
       return true;
     }
-    sys(`Comandă necunoscută: ${cmd}. Scrie /help pentru listă.`);
+    sys(`Unknown command: ${cmd}. Type /help for available commands.`);
     return true;
   }
 
@@ -556,7 +540,7 @@ try {
     const isInteractive = Boolean(input.isTTY);
     if (isInteractive) {
       sys(`sop-to-action Demo Chat | strategy=${synth.strategy} | storage=${synth.storage} | spell=${spellBridge.getStrategy()} | nlu=${synth.nluEngine} | seed=${currentSeed}`);
-      sys('Comenzi rapide strategie: /ens /dt /beam /horn /guided | /st [1-6] | /compare [text] | /thinking | /help | /quit\n');
+      sys('Strategy shortcuts: /ens /dt /beam /horn /guided | /st [1-6] | /compare [text] | /thinking | /help | /quit\n');
     }
     const rl = createInterface({ input, output, terminal: isInteractive });
     if (isInteractive) {

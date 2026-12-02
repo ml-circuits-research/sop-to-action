@@ -42,3 +42,5 @@
 # `provides=translate_text` makes the gap disappear with no edit here, in the goal map or in the
 # discourse patterns.
 @pt.translate plan.template name=translate_task level=subgoal order=1 requires=translate_text unsatisfiable="no op in knowledge/tools/ops.sop provides translate_text yet"
+
+@pt.search plan.template name=search_task level=subgoal order=1 requires=search_internet

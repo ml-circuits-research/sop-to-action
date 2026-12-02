@@ -52,3 +52,5 @@
 @gm.epistemic goal.map name=goal_epistemic_check for_intent=epistemic_check unsupported="an epistemic follow-up re-uses the previous grounded finding (memory.confirm_last) via the decision table"
 @gm.command goal.map name=goal_command for_intent=command unsupported="session commands are answered by discourse.constraint moves (decline_command)"
 @gm.compose_kind goal.map name=goal_compose_conversation for_intent=compose unsupported="a conversation summary is a question kind the decision table plans (transform.summarize)"
+
+@gm.search goal.map name=goal_search for_intent=search kind=search_internet artifact=verbatim_artifact template=search_task label="search the internet" priority=120

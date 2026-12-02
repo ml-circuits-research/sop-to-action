@@ -212,3 +212,6 @@
 # A question about the assistant's own feelings ("who do you miss?") is answered by a self-report
 # from the discourse patterns, not by a catalog lookup and not by an abstention.
 @ip.self_report intent.pattern name=self_feeling kind=self_report when.cue=self_feeling arg.target_scope=meta_self priority=93
+
+@ip.internet.search intent.pattern name=search_internet kind=search when.prefix="search the internet for" when.prefix="search the web for" when.prefix="search online for" when.prefix="search for" arg.query=%suffix priority=120
+@ip.wikipedia.search intent.pattern name=search_wikipedia kind=search when.prefix="search wikipedia for" arg.query=%suffix arg.provider=wikipedia priority=121

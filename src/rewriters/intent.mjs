@@ -36,6 +36,7 @@ export function loadIntentPatterns({ filePath = INTENT_PATTERNS_FILE, schemaFile
     name: attrFirst(w, 'name'),
     kind: attrFirst(w, 'kind'),
     whenCue: attrValues(w, 'when.cue').map(String),
+    whenPrefix: attrValues(w, 'when.prefix').map(String),
     whenSyntax: attrValues(w, 'when.syntax').map(String),
     whenFeature: attrValues(w, 'when.feature').map(String),
     notCue: attrValues(w, 'not.cue').map(String),
@@ -101,10 +102,11 @@ function knownEntities(circuit) {
 }
 
 /** Resolve the `%name` payload placeholders documented in knowledge/rules/intent/patterns.sop. */
-export function resolveIntentValue(value, { circuit, text = '' } = {}) {
+export function resolveIntentValue(value, { circuit, text = '', suffix = null } = {}) {
   if (typeof value !== 'string' || !value.startsWith('%')) return value;
   const ents = knownEntities(circuit);
   if (value === '%text') return String(text ?? '').trim();
+  if (value === '%suffix') return suffix;
   if (value === '%first_entity') return attrFirst(ents[0], 'name', '') || null;
   if (value === '%primary_entity') {
     const primary = ents.find((e) => attrFirst(e, 'role') === 'primary_target') || ents[0];
@@ -137,6 +139,16 @@ export function matchIntentPatterns({ circuit, ctx = {}, patterns = [], features
   // Patterns whose conditions are pure syntax/feature (no when.cue) have no trigger wire id, so the
   // result must not be inferred from the cue hit: `triggerId` stays null and the match still counts.
   const evaluate = (pattern) => {
+    let suffix = null;
+    if (pattern.whenPrefix?.length) {
+      const text = String(ctx.text ?? '').trim();
+      const lower = text.toLowerCase();
+      const prefix = pattern.whenPrefix.find((value) =>
+        lower.startsWith(value.toLowerCase()) && /[\s:]/.test(text[value.length] ?? ''));
+      if (!prefix) return null;
+      suffix = text.slice(prefix.length).replace(/^\s*:?\s*/, '');
+      if (!suffix) return null;
+    }
     const cueHits = [];
     for (const cond of pattern.whenCue) {
       const hit = matchCue(cues, cond);
@@ -158,7 +170,7 @@ export function matchIntentPatterns({ circuit, ctx = {}, patterns = [], features
     for (const cond of pattern.notFeature) {
       if (matchFeature(feats, cond)) return null;
     }
-    return { triggerId: cueHits[0]?.id || null };
+    return { triggerId: cueHits[0]?.id || null, suffix };
   };
 
   const ordered = [...patterns].sort((a, b) => b.priority - a.priority);
@@ -166,24 +178,30 @@ export function matchIntentPatterns({ circuit, ctx = {}, patterns = [], features
   for (const pattern of ordered) {
     if (pattern.fallback) continue;
     const hit = evaluate(pattern);
-    if (hit) matched.push({ pattern, triggerId: hit.triggerId });
+    if (!hit) continue;
+    if (pattern.whenPrefix?.length) {
+      // The suffix belongs to the explicit command, including words that would be cues on their own.
+      matched.splice(0, matched.length, { pattern, ...hit });
+      break;
+    }
+    matched.push({ pattern, ...hit });
   }
   if (!matched.length) {
     for (const pattern of ordered) {
       if (!pattern.fallback) continue;
       const hit = evaluate(pattern);
-      if (hit) matched.push({ pattern, triggerId: hit.triggerId });
+      if (hit) matched.push({ pattern, ...hit });
     }
   }
 
   const winners = [];
   const seen = new Set();
-  for (const { pattern, triggerId } of matched) {
+  for (const { pattern, triggerId, suffix } of matched) {
     const target = resolveIntentValue(pattern.target, { circuit, text: ctx.text });
     const key = `${pattern.kind}|${target || ''}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    winners.push({ pattern, triggerId, target });
+    winners.push({ pattern, triggerId, target, suffix });
   }
   return winners;
 }
@@ -232,7 +250,7 @@ export function opInterpretIntent({ circuit, ctx = {}, wave, patterns = null }) 
   }
 
   const added = [];
-  for (const { pattern, triggerId, target } of winners) {
+  for (const { pattern, triggerId, target, suffix } of winners) {
     const polarity = pattern.polarity
       || (features.has_negation === 'true' ? 'neg' : undefined);
     const attrs = {
@@ -242,7 +260,7 @@ export function opInterpretIntent({ circuit, ctx = {}, wave, patterns = null }) 
       source: triggerId || undefined,
     };
     for (const [key, raw] of Object.entries(pattern.args)) {
-      const value = resolveIntentValue(raw, { circuit, text: ctx.text });
+      const value = resolveIntentValue(raw, { circuit, text: ctx.text, suffix });
       if (value === null || value === undefined || value === '') continue;
       attrs[key] = value;
     }

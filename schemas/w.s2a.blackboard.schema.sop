@@ -57,7 +57,7 @@
 # no refinement rule matches a non-executable step.
 @plan.goal core.type of=plan.goal closed=true
 @plan.goal.mode core.slot of=plan.goal key=mode required=true present=true kind=atom
-@plan.goal.kind core.slot of=plan.goal key=kind kind=atom enum=transform_text enum=compose_narrative enum=translate_text enum=answer_question enum=introspect_catalog enum=compare_entities enum=set_topic enum=confirm_claim enum=acknowledge enum=remember
+@plan.goal.kind core.slot of=plan.goal key=kind kind=atom enum=transform_text enum=compose_narrative enum=translate_text enum=answer_question enum=introspect_catalog enum=compare_entities enum=set_topic enum=confirm_claim enum=acknowledge enum=remember enum=search_internet
 @plan.goal.topic core.slot of=plan.goal key=topic kind=atom kind=string
 @plan.goal.artifact core.slot of=plan.goal key=artifact kind=atom enum=verbatim_artifact enum=narrative enum=answer enum=acknowledgement enum=none
 @plan.goal.level core.slot of=plan.goal key=level enum=goal default=goal
@@ -85,10 +85,10 @@
 @goal.map core.type of=goal.map closed=true
 @goal.map.name core.slot of=goal.map key=name id=true required=true present=true kind=atom
 @goal.map.for_intent core.slot of=goal.map key=for_intent many=true kind=atom
-@goal.map.kind core.slot of=goal.map key=kind kind=atom enum=transform_text enum=compose_narrative enum=translate_text enum=answer_question enum=introspect_catalog enum=compare_entities enum=set_topic enum=confirm_claim enum=acknowledge enum=remember
+@goal.map.kind core.slot of=goal.map key=kind kind=atom enum=transform_text enum=compose_narrative enum=translate_text enum=answer_question enum=introspect_catalog enum=compare_entities enum=set_topic enum=confirm_claim enum=acknowledge enum=remember enum=search_internet
 @goal.map.artifact core.slot of=goal.map key=artifact kind=atom enum=verbatim_artifact enum=narrative enum=answer enum=acknowledgement enum=none
 @goal.map.template core.slot of=goal.map key=template kind=atom
-@goal.map.requires core.slot of=goal.map key=requires many=true kind=atom enum=answer_question enum=retrieve_fact enum=compose_narrative enum=transform_text enum=proofread_text enum=summarize_text enum=rewrite_text enum=outline_text enum=extract_text enum=translate_text enum=introspect_catalog enum=compare_entities enum=set_topic enum=confirm_claim enum=acknowledge enum=abstain enum=remember enum=compute enum=reason enum=read_turn enum=plan_step enum=mark_state
+@goal.map.requires core.slot of=goal.map key=requires many=true kind=atom enum=answer_question enum=retrieve_fact enum=compose_narrative enum=transform_text enum=proofread_text enum=summarize_text enum=rewrite_text enum=outline_text enum=extract_text enum=translate_text enum=introspect_catalog enum=compare_entities enum=set_topic enum=confirm_claim enum=acknowledge enum=abstain enum=remember enum=compute enum=reason enum=read_turn enum=plan_step enum=mark_state enum=search_internet
 @goal.map.label core.slot of=goal.map key=label kind=string kind=atom
 @goal.map.unsupported core.slot of=goal.map key=unsupported kind=string kind=atom
 @goal.map.priority core.slot of=goal.map key=priority kind=integer min=0 max=1000 default=50
@@ -105,7 +105,7 @@
 @plan.template.name core.slot of=plan.template key=name id=true required=true present=true kind=atom
 @plan.template.level core.slot of=plan.template key=level many=true kind=atom enum=subgoal enum=primitive
 @plan.template.order core.slot of=plan.template key=order many=true kind=integer min=1
-@plan.template.requires core.slot of=plan.template key=requires many=true kind=atom enum=answer_question enum=retrieve_fact enum=compose_narrative enum=transform_text enum=proofread_text enum=summarize_text enum=rewrite_text enum=outline_text enum=extract_text enum=translate_text enum=introspect_catalog enum=compare_entities enum=set_topic enum=confirm_claim enum=acknowledge enum=abstain enum=remember enum=compute enum=reason enum=read_turn enum=plan_step enum=mark_state
+@plan.template.requires core.slot of=plan.template key=requires many=true kind=atom enum=answer_question enum=retrieve_fact enum=compose_narrative enum=transform_text enum=proofread_text enum=summarize_text enum=rewrite_text enum=outline_text enum=extract_text enum=translate_text enum=introspect_catalog enum=compare_entities enum=set_topic enum=confirm_claim enum=acknowledge enum=abstain enum=remember enum=compute enum=reason enum=read_turn enum=plan_step enum=mark_state enum=search_internet
 @plan.template.unsatisfiable core.slot of=plan.template key=unsatisfiable kind=string kind=atom
 
 # A plan node. `level` says how far the node was refined:
@@ -141,7 +141,7 @@
 # tag (exact set inclusion, never similarity), highest `op.decl.priority` first, and writes that
 # op's NAME onto `cap`. No satisfying op = the step is `blocked` and a `plan.gap` wire cites the
 # nearest ops by tag.
-@plan.step.requires core.slot of=plan.step key=requires many=true kind=atom enum=answer_question enum=retrieve_fact enum=compose_narrative enum=transform_text enum=proofread_text enum=summarize_text enum=rewrite_text enum=outline_text enum=extract_text enum=translate_text enum=introspect_catalog enum=compare_entities enum=set_topic enum=confirm_claim enum=acknowledge enum=abstain enum=remember enum=compute enum=reason enum=read_turn enum=plan_step enum=mark_state
+@plan.step.requires core.slot of=plan.step key=requires many=true kind=atom enum=answer_question enum=retrieve_fact enum=compose_narrative enum=transform_text enum=proofread_text enum=summarize_text enum=rewrite_text enum=outline_text enum=extract_text enum=translate_text enum=introspect_catalog enum=compare_entities enum=set_topic enum=confirm_claim enum=acknowledge enum=abstain enum=remember enum=compute enum=reason enum=read_turn enum=plan_step enum=mark_state enum=search_internet
 
 # Provenance of one refinement wave: which rule replaced `parent_step` with `children`. `method`
 # is the rule's declared strategy name (extractive_prose, vsa_rank_and_compress, ...).
@@ -163,7 +163,7 @@
 @plan.gap core.type of=plan.gap closed=true
 @plan.gap.goal core.slot of=plan.gap key=goal kind=ref type=plan.goal
 @plan.gap.step core.slot of=plan.gap key=step kind=ref type=plan.step
-@plan.gap.requires core.slot of=plan.gap key=requires many=true kind=atom enum=answer_question enum=retrieve_fact enum=compose_narrative enum=transform_text enum=proofread_text enum=summarize_text enum=rewrite_text enum=outline_text enum=extract_text enum=translate_text enum=introspect_catalog enum=compare_entities enum=set_topic enum=confirm_claim enum=acknowledge enum=abstain enum=remember enum=compute enum=reason enum=read_turn enum=plan_step enum=mark_state
+@plan.gap.requires core.slot of=plan.gap key=requires many=true kind=atom enum=answer_question enum=retrieve_fact enum=compose_narrative enum=transform_text enum=proofread_text enum=summarize_text enum=rewrite_text enum=outline_text enum=extract_text enum=translate_text enum=introspect_catalog enum=compare_entities enum=set_topic enum=confirm_claim enum=acknowledge enum=abstain enum=remember enum=compute enum=reason enum=read_turn enum=plan_step enum=mark_state enum=search_internet
 @plan.gap.capability core.slot of=plan.gap key=capability kind=string kind=atom
 @plan.gap.nearest core.slot of=plan.gap key=nearest many=true kind=atom
 # The enumeration itself: the capability words the gap sentence names as covered instead of the
@@ -285,3 +285,14 @@
 @refine.rule.emit.level core.slot of=refine.rule key=emit.level many=true kind=atom enum=subgoal enum=primitive
 @refine.rule.emit.order core.slot of=refine.rule key=emit.order many=true kind=atom
 @refine.rule.arg core.slot of=refine.rule key=arg. prefix=true many=true kind=atom kind=string kind=boolean kind=number
+
+# Captured public search data. Replay the circuit with these wires to reuse the same response.
+@search.response core.type of=search.response closed=true
+@search.response.query core.slot of=search.response key=query kind=string required=true
+@search.response.provider core.slot of=search.response key=provider kind=string required=true
+@search.response.status core.slot of=search.response key=status kind=atom required=true enum=ok enum=empty enum=unavailable enum=error
+@search.result core.type of=search.result closed=true
+@search.result.response core.slot of=search.result key=response kind=ref required=true
+@search.result.title core.slot of=search.result key=title kind=string required=true
+@search.result.url core.slot of=search.result key=url kind=string required=true
+@search.result.snippet core.slot of=search.result key=snippet kind=string

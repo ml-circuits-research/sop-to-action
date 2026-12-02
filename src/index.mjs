@@ -14,6 +14,7 @@ import { DiscourseRealizer } from './realize/realizer.mjs';
 import { updateQudFromReply } from './rewriters/episodic-qud.mjs';
 import { createRewriterRegistry } from './rewriters/index.mjs';
 import { loadIntentPatterns } from './rewriters/intent.mjs';
+import { captureInternetSearch } from './rewriters/internet-search.mjs';
 import {
   GOAL_MAPS_FILE,
   OP_SCHEMA_FILE as PLAN_OP_SCHEMA_FILE,
@@ -310,6 +311,7 @@ export async function createSynthesizer({
   seed = 101,
   externalSop = '',
   nluReader = null,
+  internetSearch = null,
   vsaIndexPath = process.env.SOP_VSA_INDEX || null,
 } = {}) {
   const catalog = new KnowledgeCatalog({
@@ -412,6 +414,7 @@ export async function createSynthesizer({
     // preserve_layout, max_sentences — knowledge/rules/plan/refinement.sop keyed on the same intent
     // kinds), so the constraint policy resolves here, once, with the plan it belongs to.
     await rewriters['plan.resolve_constraints']({ circuit, args: {}, ctx, wave });
+    await captureInternetSearch({ circuit, search: ctx.internetSearch, wave });
     return { goal: synthesized.goal, steps: synthesized.steps, expanded };
   };
 
@@ -485,6 +488,7 @@ export async function createSynthesizer({
         discoursePolicy,
         discourse,
         nluReader: reader,
+        internetSearch,
       };
 
       // Bounded working-set prefetch (docs/design/attention.md): with a semantic index the intent
@@ -543,6 +547,11 @@ export async function createSynthesizer({
   async function compareTurn(text, { sessionSnapshot = null, compareSeed = seed } = {}) {
     const nluRes = await reader.parse(text);
     const out = [];
+    let searchResponse;
+    const searchOnce = internetSearch && ((input) => {
+      searchResponse ??= Promise.resolve().then(() => internetSearch(input));
+      return searchResponse;
+    });
     for (const st of AVAILABLE_STRATEGIES) {
       const t0 = performance.now();
       if (!nluRes.sop) {
@@ -564,6 +573,7 @@ export async function createSynthesizer({
         realizer,
         rewriters,
         discoursePolicy,
+        internetSearch: searchOnce,
       };
       // The same PLAN-FIRST step a live turn takes, on this comparison's isolated circuit: a
       // comparison must isolate reasoning over the SAME plan, not whether the request was planned.

@@ -34,6 +34,7 @@ const KINDS = [
   'creative', 'introspect', 'superlative', 'compare', 'switch_topic',
   // the assistant answering about its own state ("who do you miss?")
   'self_report',
+  'search',
 ];
 
 // --- hand-built circuit fixtures (no NLU, no synthesizer) ---------------------
