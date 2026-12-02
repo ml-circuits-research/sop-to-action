@@ -67,7 +67,7 @@ The session export rules join the public reply to its producer in the completed 
 
 ### `session.required_unit`
 
-An exact unit carried with an artifact and required in a successful revision. The original rendering evidence remains addressable by its producing turn and local address.
+An exact unit carried with an artifact and required in a successful revision. The original rendering evidence remains addressable by its producing turn and local address. An addressed document with a supplied body carries its verified address header as structure. The initial render inserts the admitted body verbatim, and extraction draws its body sentences from that text.
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |

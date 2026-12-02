@@ -218,6 +218,9 @@ export function selectExtract(inputs, node) {
       } else if (mode === 'exact' && sentenceCount(chosen) < limit) {
         status = 'extract_short';
         selected = [];
+      } else if (sentenceCount(chosen) === 0) {
+        status = strictReduction === 'true' && sentenceCount(sentences) ? 'extract_not_shorter' : 'extract_empty';
+        selected = [];
       } else if (strictReduction === 'true' && selected.length >= sentences.length) {
         status = 'extract_not_shorter';
         selected = [];
@@ -253,7 +256,7 @@ export function joinExtract(inputs, node) {
     const selected = attrValues(selection, 'span');
     const limit = int(selection, 'limit');
     const count = sentenceCount(sentences);
-    const validBudget = Number.isSafeInteger(limit) && count <= limit
+    const validBudget = Number.isSafeInteger(limit) && count > 0 && count <= limit
       && (attrFirst(selection, 'mode') === 'max' || count === limit);
     const validOrder = sentences.length === selected.length && sentences.length > 0
       && selected.every((id, index) => id === sentences[index].id);

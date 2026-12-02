@@ -1,6 +1,6 @@
 const quote = JSON.stringify;
 const format = 'letter';
-const body = 'Opening sentence.\r\nUse {object} verbatim.';
+const body = 'Opening sentence.\r\nUse {object} verbatim. 💡';
 const draft = 'Dear Mira,\n\n' + body;
 const heading = 'Dear Mira,\n\n';
 const requestSentence = 'I am writing to request the agenda.';
@@ -27,7 +27,8 @@ const literalContext = [
 ];
 const literalStep = '@step plan.document_step ready=$ready passage=$passage content=' + quote(body)
   + ' audience="Mira" audience_role=$audience layout=$document.letter.addressed';
-const literalTemplate = '@document.layout.letter cnl.template scope=document_layout status=literal pattern="Dear {audience},\\n\\n{content}"';
+const literalTemplate = '@document.layout.letter cnl.template scope=document_layout status=literal pattern="{heading}{content}"'
+  + ' field.heading=audience budget.heading=structural unit.heading="Dear {audience},\\n\\n"';
 const literalLayout = '@document.letter.addressed cnl.document_layout format=letter addressed=true address=salutation template=$document.layout.letter';
 
 const actContext = [
@@ -69,18 +70,20 @@ for (const scenario of [
   const proof = [...context, template, layout, step];
   const tool = '@call tool.template_render source=$step template=$' + templateId + ' input=$step input=$' + templateId;
   const composed = name === 'composed';
-  const count = composed ? ' required_count=2' : '';
+  const count = ' required_count=' + (composed ? 2 : 1);
   const result = '@result tool.template_result invocation=$call value=' + quote(reply) + count;
-  const unitFacts = composed ? [
+  const unitFacts = [
     '@call.unit.1 tool.template_unit result=$result field=audience budget=structural start=0 end=' + heading.length + ' text=' + quote(heading),
-    '@call.unit.2 tool.template_unit result=$result field=object budget=sentence start=' + heading.length + ' end=' + reply.length + ' text=' + quote(requestSentence),
-  ] : [];
-  const carried = composed ? [
+  ];
+  const carried = [
     '@address_unit session.required_unit artifact=$artifact role=audience predicate=address argument="Mira" budget=structural start=0 end='
       + heading.length + ' text=' + quote(heading) + ' origin_id="call.unit.1" origin_turn=1',
-    '@act_unit session.required_unit artifact=$artifact role=communicative_intent predicate=request argument="the agenda" budget=sentence start='
-      + heading.length + ' end=' + reply.length + ' text=' + quote(requestSentence) + ' origin_id="call.unit.2" origin_turn=1',
-  ] : [];
+  ];
+  if (composed) {
+    unitFacts.push('@call.unit.2 tool.template_unit result=$result field=object budget=sentence start=' + heading.length + ' end=' + reply.length + ' text=' + quote(requestSentence));
+    carried.push('@act_unit session.required_unit artifact=$artifact role=communicative_intent predicate=request argument="the agenda" budget=sentence start='
+      + heading.length + ' end=' + reply.length + ' text=' + quote(requestSentence) + ' origin_id="call.unit.2" origin_turn=1');
+  }
   const replyTemplateId = 'document.reply.' + name;
   const replyTemplate = '@' + replyTemplateId + ' cnl.template scope=document status=document_' + name + ' pattern="{value}"';
   const render = '@render cnl.render input=$result input=$' + replyTemplateId;
@@ -91,8 +94,14 @@ for (const scenario of [
   example('tool_execution', name + '-interpolation', [...proof, tool], result, ...unitFacts);
   example('result_to_reply', name + '-specific-result', [...proof, tool, result], render);
   example('realization', name + '-with-tool-provenance', [...proof, tool, result, replyTemplate, render], realized);
-  example('session_export', name + '-artifact', [...proof, tool, result, ...unitFacts, replyTemplate, realized, '@turn.context turn.context number=1'],
+  const exportProof = [...proof, tool, result, ...unitFacts, replyTemplate, realized, '@turn.context turn.context number=1'];
+  example('session_export', name + '-artifact', exportProof,
     '@artifact session.artifact kind=letter text=' + quote(reply) + ' turn=1 reply_id="reply" evidence_id="result"' + count, ...carried);
+  if (!composed) {
+    example('session_export', 'literal-address-needs-rendered-unit', exportProof.filter(wire => wire !== unitFacts[0]));
+    example('session_export', 'literal-address-needs-grounded-recipient', exportProof.map(wire =>
+      wire.startsWith('@audience plan.document_role') ? wire.replace('value="Mira"', 'value="Nora"') : wire));
+  }
 }
 example('result_to_reply', 'goal-without-execution', [...head, '@turn turn.input text=' + quote(directive + '.')],
   '@render cnl.render input=$goal input=$document.reply.unavailable');

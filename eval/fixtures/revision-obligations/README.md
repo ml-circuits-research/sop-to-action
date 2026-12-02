@@ -75,3 +75,9 @@ node "$capture" --controlled --replay "$live" > .cache/revision-obligations/cand
 node eval/fixtures/revision-obligations/check-oracle.mjs
 node eval/fixtures/revision-obligations/run.mjs .cache/revision-obligations/{baseline,names,candidate}-{live,controlled}.json
 ```
+
+## Addressed supplied documents
+
+A subsequent change protected the verified addressee line of literal drafts while leaving their supplied body verbatim on first delivery. On the same primary panel, both frozen BrainVSS and controlled syntax now scored 5/9 verified reductions, 3/9 for the request act with its complete object and 2/9 useful results. Exact references stayed at 6/9 and 9/9 respectively. All three controls passed in each run. Minimal sources correctly declined further shortening in 1/1 live and 4/4 controlled cases. The four supplementary pronoun requests all bound their source; one revision retained all its obligations.
+
+The additional useful reduction kept the supplied request and its deadline in one body sentence. A different reduction kept a request but dropped its separate condition. Verified headers and sentence counts supply independent evidence; they cannot certify the meaning of arbitrary supplied prose.

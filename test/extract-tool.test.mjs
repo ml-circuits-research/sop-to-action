@@ -147,6 +147,30 @@ test('preserves required structure outside the exact sentence budget even when o
   assert.equal(attrFirst(boundedResult, 'value'), header + 'Here is the background. ' + action);
 });
 
+test('required structural spans cannot alone satisfy an extract step or its final join', () => {
+  const header = 'Dear Zoë,\r\n\r\n';
+  const required = [{ budget: 'structural', text: header, start: 0, end: header.length }];
+  const structureOnly = run(header, { limit: 1, required });
+  assert.equal(attrFirst(structureOnly.byType('tool.extract_result')[0], 'status'), 'extract_empty');
+  const single = run(header + 'The attachment is enclosed.', { limit: 1, strictReduction: 'true', required });
+  const [refusal] = single.byType('tool.extract_result');
+  assert.equal(attrFirst(refusal, 'status'), 'extract_not_shorter');
+  assert.equal(attrFirst(refusal, 'value'), undefined);
+  const bounded = run(header + 'The attachment is enclosed. Thanks for your help.', {
+    mode: 'exact', limit: 1, strictReduction: 'true', required,
+  });
+  const [originalSelection] = bounded.byType('tool.extract_selection');
+  const [join] = bounded.byType('tool.join_extract');
+  const structuralOnly = structuredClone(originalSelection);
+  const [headerId] = attrValues(originalSelection, 'span');
+  structuralOnly.attrs.span = ['$' + headerId];
+  const inputs = [structuralOnly, bounded.get('passage'), bounded.get('step'), installedMethod,
+    bounded.get('required.0'), bounded.get(headerId)];
+  const [invalid] = joinExtract(inputs, join).add;
+  assert.equal(attrFirst(invalid, 'status'), 'extract_invalid');
+  assert.equal(attrFirst(invalid, 'value'), undefined);
+});
+
 test('ranks recurring terms over unrelated sentences and assembles exact nonadjacent spans in source order', () => {
   const result = run(passage);
   const [answer] = result.byType('tool.extract_result');

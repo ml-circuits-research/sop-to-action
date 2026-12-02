@@ -43,7 +43,7 @@ test('document rendering executes an addressed layout against the admitted verba
   assert.equal(attrFirst(step, 'content'), attrFirst(passage, 'text'));
   const [invocation] = circuit.byType('tool.template_render');
   assert.equal(attrFirst(invocation, 'source'), step.id);
-  const [executed] = parseSop(stages.find(({ name }) => name === 'tool_execution').output);
+  const [executed, header] = parseSop(stages.find(({ name }) => name === 'tool_execution').output);
   assert.equal(executed.type, 'tool.template_result');
   assert.equal(attrFirst(executed, 'invocation'), invocation.id);
   assert.equal(attrFirst(executed, 'value'), reply);
@@ -53,11 +53,39 @@ test('document rendering executes an addressed layout against the admitted verba
   assert.equal(attrFirst(artifact, 'kind'), 'letter');
   assert.equal(attrFirst(artifact, 'text'), reply);
   assert.equal(attrFirst(artifact, 'evidence_id'), executed.id);
-  assert.equal(attrFirst(artifact, 'required_count'), undefined);
-  assert.equal(circuit.byType('session.required_unit').length, 0);
+  assert.equal(attrFirst(artifact, 'required_count'), '1');
+  const [unit] = circuit.byType('session.required_unit');
+  assert.equal(attrFirst(unit, 'artifact'), artifact.id);
+  assert.equal(attrFirst(unit, 'role'), 'audience');
+  assert.equal(attrFirst(unit, 'argument'), 'Zoë');
+  assert.equal(attrFirst(unit, 'budget'), 'structural');
+  assert.equal(attrFirst(unit, 'text'), 'Dear Zoë,\n\n');
+  assert.equal(attrFirst(unit, 'origin_id'), header.id);
 
   const next = await session.turn('Shorten it.');
   assert.equal(next.circuit.byType('sem.artifact_reference').length, 1);
+  assert.equal(next.reply, 'Dear Zoë,\n\nThe date is 5 May.');
+});
+
+test('unaddressed supplied bodies introduce no required units', async (t) => {
+  const syntax = letter.split('\n').slice(0, 2).join('\n');
+  const body = 'Keep {heading} and 💡.\r\nFollow through.';
+  const session = await sessionFor(t, syntax);
+  const { circuit, reply, meta } = await session.turn('Draft a letter with this body: ' + body);
+  assert.equal(meta.status, 'document_literal');
+  assert.equal(reply, body);
+  const [artifact] = circuit.byType('session.artifact');
+  assert.equal(attrFirst(artifact, 'required_count'), undefined);
+  assert.equal(circuit.byType('session.required_unit').length, 0);
+});
+
+test('an addressed literal with one supplied sentence cannot shorten to its header alone', async (t) => {
+  const session = await sessionFor(t, letter);
+  const first = await session.turn('Draft a letter to Zoë with this body: The date is 5 May.');
+  assert.equal(first.reply, 'Dear Zoë,\n\nThe date is 5 May.');
+  const next = await session.turn('Shorten it.');
+  assert.equal(next.meta.status, 'extract_not_shorter');
+  assert.equal(next.circuit.byType('session.artifact').some(wire => attrFirst(wire, 'turn') === '2'), false);
 });
 
 test('document instructions and unsupported tone never become executable literal text', async (t) => {

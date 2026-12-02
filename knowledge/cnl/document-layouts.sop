@@ -1,7 +1,7 @@
 @document.layout.body cnl.template scope=document_layout status=literal pattern="{content}"
-@document.layout.to cnl.template scope=document_layout status=literal pattern="To: {audience}\n\n{content}"
-@document.layout.letter cnl.template scope=document_layout status=literal pattern="Dear {audience},\n\n{content}"
-@document.layout.for cnl.template scope=document_layout status=literal pattern="For: {audience}\n\n{content}"
+@document.layout.to cnl.template scope=document_layout status=literal pattern="{heading}{content}" field.heading=audience budget.heading=structural unit.heading="To: {audience}\n\n"
+@document.layout.letter cnl.template scope=document_layout status=literal pattern="{heading}{content}" field.heading=audience budget.heading=structural unit.heading="Dear {audience},\n\n"
+@document.layout.for cnl.template scope=document_layout status=literal pattern="{heading}{content}" field.heading=audience budget.heading=structural unit.heading="For: {audience}\n\n"
 
 @document.email.body cnl.document_layout format=email addressed=false template=$document.layout.body
 @document.email.addressed cnl.document_layout format=email addressed=true address=recipient template=$document.layout.to

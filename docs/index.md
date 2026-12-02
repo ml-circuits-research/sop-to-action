@@ -39,6 +39,8 @@ A short fiction request can now select a character through a declared role or a 
 
 A sentence budget can also constrain a description drawn verbatim from an indexed record. [Worked factual example](architecture.md#reusing-the-bound-for-a-factual-description) · [Independent evaluation](evaluation.md#source-backed-output-with-a-sentence-count)
 
+When shortening an addressed draft, the extractor can retain an exact recipient header without spending a body-sentence slot. Composed requests can also retain a verified sentence expressing the act and its object through successive revisions. [Two-turn circuit trace](semantic-stage.md#what-crosses-a-turn-boundary) · [Measured revision quality](evaluation.md#preserving-document-obligations-across-revisions)
+
 ## Implementation order
 
 First verify a goal and its selected method. Change an applicability condition and verify the method reference changes predictably. The paired-lookup tests now lower a goal with two operands into a connected fragment, reverse the operands, remove one fact and check the English reply. Categorical criteria now route to a graph method that compares canonical object identifiers. Ordered quantities still require typed numeric values and unit semantics. Its boundary tests should cover units, ties and missing evidence before measuring held-out conversations. This sequence makes a wrong interpretation, a wrong plan, a missing fact and a wrong rendering independently observable.

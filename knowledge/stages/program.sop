@@ -242,9 +242,9 @@
   input_type=tool.extract_result input_type=tool.extract_selection
   input_type=tool.edit_result input_type=plan.edit_step
   rule_world=session-export/document-compose.sop
-  input_type=plan.document_ready input_type=plan.document_step input_type=tool.template_render input_type=tool.template_result
+  input_type=plan.document_ready input_type=plan.document_step input_type=turn.passage input_type=tool.template_render input_type=tool.template_result
   input_type=plan.document_act_ready input_type=plan.document_act_step
-  input_type=plan.document_act input_type=plan.document_role input_type=cnl.document_act_layout input_type=tool.template_unit
+  input_type=plan.document_act input_type=plan.document_role input_type=cnl.document_layout input_type=cnl.document_act_layout input_type=tool.template_unit
   input_type=session.required_unit input_type=tool.extract_required_unit
   output_type=session.artifact carry_type=session.artifact
   output_type=session.required_unit carry_type=session.required_unit

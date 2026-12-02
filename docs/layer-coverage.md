@@ -11,7 +11,7 @@ Generated from the production wire program and the deterministic intermediate fi
 | `tool_execution` | `native` | 147/147 | 26 | 0 | 13 | 13 | 0 |
 | `result_to_reply` | `graph_rewrite` | 162/162 | 30 | 50 | 1 | 49 | 2 |
 | `realization` | `graph_rewrite` | 105/105 | 22 | 1 | 3 | 4 | 0 |
-| `session_export` | `graph_rewrite` | 5/5 | 3 | 11 | 0 | 5 | 6 |
+| `session_export` | `graph_rewrite` | 7/7 | 3 | 12 | 0 | 5 | 7 |
 
 ## Reading the matrix
 
@@ -717,7 +717,7 @@ Exports the public text and producing evidence of eligible artifacts for the nex
 
 | Signature | Declared semantic wire types |
 | --- | --- |
-| Input `reply` | `chat.reply`, `cnl.document_act_layout`, `cnl.excerpt_result`, `cnl.template`, `kb.record`, `plan.actor_binding`, `plan.artifact_goal`, `plan.document_act`, `plan.document_act_ready`, `plan.document_act_step`, `plan.document_ready`, `plan.document_role`, `plan.document_step`, `plan.edit_step`, `plan.output_bound`, `plan.step`, `session.artifact`, `session.required_unit`, `tool.edit_result`, `tool.extract_required_unit`, `tool.extract_result`, `tool.extract_selection`, `tool.result`, `tool.state_result`, `tool.template_render`, `tool.template_result`, `tool.template_unit`, `turn.context` |
+| Input `reply` | `chat.reply`, `cnl.document_act_layout`, `cnl.document_layout`, `cnl.excerpt_result`, `cnl.template`, `kb.record`, `plan.actor_binding`, `plan.artifact_goal`, `plan.document_act`, `plan.document_act_ready`, `plan.document_act_step`, `plan.document_ready`, `plan.document_role`, `plan.document_step`, `plan.edit_step`, `plan.output_bound`, `plan.step`, `session.artifact`, `session.required_unit`, `tool.edit_result`, `tool.extract_required_unit`, `tool.extract_result`, `tool.extract_selection`, `tool.result`, `tool.state_result`, `tool.template_render`, `tool.template_result`, `tool.template_unit`, `turn.context`, `turn.passage` |
 | Internal | — |
 | Output `session` | `session.artifact`, `session.required_unit` |
 | Consumable | — |
@@ -734,12 +734,13 @@ Default worlds `preferences/defaults/session-export.sop`. Default wire types —
 | `session.export_revision` | `stages/session-export/artifact.sop` | 0 | `chat.reply`, `cnl.template`, `session.artifact`, `tool.extract_result`, `tool.extract_selection`, `turn.context` | `session.required_unit` | `session.artifact` | `count`, `different`, `emit`, `equal`, `inside`, `join`, `string`, `unless` | 0 | 0 | 0 | 0 |
 | `session.export_protected_revision` | `stages/session-export/artifact.sop` | 0 | `chat.reply`, `cnl.template`, `session.artifact`, `tool.extract_result`, `tool.extract_selection`, `turn.context` | — | `session.artifact` | `count`, `different`, `emit`, `equal`, `inside`, `join`, `string` | 0 | 0 | 0 | 0 |
 | `session.export_revised_unit` | `stages/session-export/artifact.sop` | 1 | `session.artifact`, `session.required_unit`, `tool.extract_required_unit`, `tool.extract_result`, `tool.extract_selection`, `turn.context` | — | `session.required_unit` | `emit`, `equal`, `join`, `ref`, `string` | 0 | 0 | 0 | 0 |
-| `session.export_document` | `stages/session-export/document-compose.sop` | 0 | `chat.reply`, `cnl.template`, `plan.document_ready`, `plan.document_step`, `tool.template_render`, `tool.template_result`, `turn.context` | — | `session.artifact` | `count`, `emit`, `equal`, `join`, `string` | 1 | 1 | 1 | 0 |
+| `session.export_document` | `stages/session-export/document-compose.sop` | 0 | `chat.reply`, `cnl.document_layout`, `cnl.template`, `plan.document_ready`, `plan.document_step`, `tool.template_render`, `tool.template_result`, `turn.context`, `turn.passage` | — | `session.artifact` | `count`, `emit`, `equal`, `join`, `string` | 0 | 0 | 0 | 0 |
+| `session.export_addressed_document` | `stages/session-export/document-compose.sop` | 0 | `chat.reply`, `cnl.document_layout`, `cnl.template`, `plan.document_ready`, `plan.document_role`, `plan.document_step`, `tool.template_render`, `tool.template_result`, `tool.template_unit`, `turn.context`, `turn.passage` | `tool.template_unit` | `session.artifact`, `session.required_unit` | `different`, `emit`, `equal`, `join`, `ref`, `string`, `unless` | 1 | 1 | 1 | 0 |
 | `session.export_composed_document` | `stages/session-export/document-compose.sop` | 0 | `chat.reply`, `cnl.document_act_layout`, `cnl.template`, `plan.document_act`, `plan.document_act_ready`, `plan.document_act_step`, `tool.template_render`, `tool.template_result`, `tool.template_unit`, `turn.context` | `tool.template_unit` | `session.artifact`, `session.required_unit` | `different`, `emit`, `equal`, `join`, `ref`, `string`, `unless` | 1 | 1 | 1 | 0 |
 | `session.export_composed_audience` | `stages/session-export/document-compose.sop` | 1 | `cnl.document_act_layout`, `plan.document_act_ready`, `plan.document_act_step`, `plan.document_role`, `session.artifact`, `tool.template_render`, `tool.template_result`, `tool.template_unit`, `turn.context` | `tool.template_unit` | `session.required_unit` | `different`, `emit`, `equal`, `join`, `ref`, `string`, `unless` | 1 | 1 | 1 | 0 |
 
 | Fixture family | Passing cases | Empty output | Absent fields | Negative status | Interrupted | Observed declarations |
 | --- | --- | --- | --- | --- | --- | --- |
-| `document-compose` | 2/2 | 0 | 0 | 0 | 0 | `session.export_document`, `session.export_composed_document`, `session.export_composed_audience` |
+| `document-compose` | 4/4 | 2 | 0 | 0 | 0 | `session.export_addressed_document`, `session.export_composed_document`, `session.export_composed_audience` |
 | `span-edit-method` | 1/1 | 0 | 0 | 0 | 0 | `session.export_edited_text` |
 | `verified-story` | 2/2 | 1 | 0 | 0 | 0 | `session.export_story` |
