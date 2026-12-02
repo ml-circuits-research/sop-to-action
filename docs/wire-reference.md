@@ -6,7 +6,7 @@ Cardinality is per wire. `1` means required once, `0–1` optional once, `1+` re
 
 ## Reader input and upstream syntax
 
-The reader adapter applies local normalization settings before selecting a syntax candidate from the sibling `soplang-nlu` reader. The reader emits the four upstream wire types below. They describe grammar within one message. The planner supplies grounding and meaning. The upstream schema admits all four types and several clause forms. The lookup grounding rules require one interrogative clause and reject circuits containing a relation or coordination. A valid reader circuit can therefore yield an unsupported reply. Original text stays in `turn.input`; reader metadata and captured syntax help locate the boundary where interpretation changed. [Reader adapter](https://github.com/ml-circuits-research/sop-to-action/blob/main/src/nlu/reader.mjs) · [Upstream syntax schema](https://github.com/ml-circuits-research/soplang-nlu/blob/main/schemas/syntax/schema.sop)
+The reader adapter applies local normalization settings before selecting a syntax candidate from the sibling `soplang-nlu` reader. The reader emits the four upstream wire types below. They describe grammar within one message. The planner supplies grounding and meaning. The upstream schema admits all four types and several clause forms. Single lookup grounding requires one interrogative clause and rejects circuits containing a relation or coordination. A valid reader circuit can therefore yield an unsupported reply. Original text stays in `turn.input`; reader metadata and captured syntax help locate the boundary where interpretation changed. [Reader adapter](https://github.com/ml-circuits-research/sop-to-action/blob/main/src/nlu/reader.mjs) · [Upstream syntax schema](https://github.com/ml-circuits-research/soplang-nlu/blob/main/schemas/syntax/schema.sop)
 
 The adapter takes the first nonempty candidate that passes its reader-result filter. The production runtime checks the selected circuit against the syntax schema before the planning stages. A live BrainVSS read of “What is Saturn?” produced a copular clause with `Saturn` as its grammatical subject and `What` as its complement. The grounding world handles the question word in either role. The same reader produced a schema-valid imperative for “Summarize this story.” The lookup rules handle interrogatives.
 
@@ -22,7 +22,7 @@ One regular-expression substitution, applied in declaration order. The normalize
 
 ### `turn.input`
 
-Original user input. The unsupported-reply path points to this wire.
+Original user input. The unsupported-reply path points to this wire. Arithmetic, sequence, and text transformation use it to recover literal input when punctuation, signs, spacing, or casing matter.
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
@@ -76,7 +76,7 @@ Parallel syntactic wires joined by conjunctions.
 
 ## Planning
 
-The active program grounds supported interrogatives and paired imperatives with or without a supported explicit criterion. Refinement selects a method for the goal, then emits one lookup step or two ordered steps with a join. Lowering emits one invocation per step. [Planning schema](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/schema/planning/plan.sop) · [Worked trace](architecture.md)
+The active program grounds supported interrogatives and paired imperatives with or without a supported explicit criterion. For lookup, refinement selects a method and emits one step or two ordered steps with a join. Arithmetic, sequence, and text transformation use their own typed goals and steps within the same stage program. Lowering emits typed invocations. [Planning schema](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/schema/planning/plan.sop) · [Worked trace](architecture.md)
 
 ### `ground.lexeme`
 
@@ -167,6 +167,163 @@ A bound operation ready to lower into a typed invocation. Method and goal refere
 | `predicate` | 0–1 | string | Full IRI of the outgoing graph predicate. |
 | `subject_namespace` | 0–1 | string | Namespace in which the graph subject must resolve uniquely. |
 
+## Arithmetic planning
+
+The grounding rules use an admitted clause and a bounded source span. Supported forms include a bare expression, a calculation imperative, and a question such as “What is (12 + 4) × 3?” The grammar handles decimal literals, unary signs, parentheses, addition, subtraction, multiplication, division, and “percent of.” The parser lowers “percent of” to division by 100 followed by multiplication. Word spellings come from the installed lexicon. The parser requires a fully parsed expression with an operation. Input spans are limited to 256 characters. The parser allows up to 40 tokens and limits expression tree depth and size. [Planning schema](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/schema/planning/arithmetic.sop) · [Grounding rules](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/syntax-to-plan/arithmetic.sop) · [Expression parser](https://github.com/ml-circuits-research/sop-to-action/blob/main/src/runtime/expression.mjs)
+
+### `ground.expression_grammar`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `words` | 1 | string | JSON object mapping surface spellings to formal tokens. |
+
+### `ground.expression`
+
+Internal activation for `parse_expression`. A parse produces a goal and its typed expression tree.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `source` | 1 | ref to `syntax.clause` | Clause used to ground the expression. |
+| `input` | 1 | ref to `ground.expression_grammar` | Token lexicon. |
+| `text` | 1 | string | Captured expression. |
+| `presentation` | 1 | `plain`, `bare` | Grounded presentation request. Both modes currently use the same value-only success template. |
+
+### `plan.arithmetic_node`
+
+One node of the expression tree. A literal carries `literal`. A binary operation carries `left` and `right` in operand order.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `op` | 1 | `literal`, `add`, `subtract`, `multiply`, `divide` | Operation represented by the node. |
+| `literal` | 0–1 | string | Decimal literal. |
+| `left` | 0–1 | ref to `plan.arithmetic_node` | Left operand. |
+| `right` | 0–1 | ref to `plan.arithmetic_node` | Right operand. |
+
+### `plan.arithmetic_goal`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `source` | 1 | ref to `ground.expression` | Expression and grounding provenance. |
+| `root` | 1 | ref to `plan.arithmetic_node` | Root of the expression tree. |
+| `presentation` | 1 | `plain`, `bare` | Presentation requested by the grounding rule. |
+
+### `plan.arithmetic_step`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `goal` | 1 | ref to `plan.arithmetic_goal` | Grounded request. |
+| `root` | 1 | ref to `plan.arithmetic_node` | Tree root to lower. |
+| `presentation` | 1 | `plain`, `bare` | Presentation copied from the goal. |
+
+### `plan.arithmetic_mapping`
+
+Internal lowering state that allocates an address before its operation runs.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `node` | 1 | ref to `plan.arithmetic_node` | AST node being lowered. |
+| `value` | 1 | ref to `tool.arithmetic_value` | Address allocated for that node's result. |
+
+## Sequence planning
+
+Sequence rules ground adjacent differences, adjacent percentage changes, and ordinal values from a single bracketed list. The original literal supplies signed decimal samples in source order. Samples are separated by commas or whitespace. The scanner accepts 2–256 samples with up to 80 digits per sample. The rate wording assumes one index step between samples. Time units, annualization, and uneven spacing are outside these rules. An ordinal counts positions from one. When the first sample has index zero, the tenth position has index nine. [Sequence schema](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/schema/planning/sequence.sop) · [Grounding rules](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/syntax-to-plan/sequence.sop) · [Sequence primitive](https://github.com/ml-circuits-research/sop-to-action/blob/main/src/runtime/sequence.mjs)
+
+### `ground.sequence_request`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `word` | 1 | string | Request cue matched against an admitted nominal. |
+| `operation` | 1 | `differences`, `percentages` | Adjacent change operation selected by the cue. |
+
+### `ground.sequence_verb`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `word` | 1 | string | Verb accepted by a sequence imperative rule. |
+
+### `ground.sequence_start`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `marker` | 1 | string | Relation marker of a starting-index declaration. |
+| `word` | 1 | string | Head of the starting-index nominal. |
+
+### `plan.sequence_goal`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `source` | 1 | ref to `syntax.clause` | Grounded request clause. |
+| `operation` | 1 | `differences`, `percentages`, `project` | Requested sequence calculation. |
+| `anchor` | 1 | string | Expected source text immediately before the bracketed literal. |
+| `extended_anchor` | 0–1 | string | Alternate source text immediately before the literal. |
+| `position` | 0–1 | integer ≥1 | Requested ordinal position for `project`. |
+| `start` | 0–1 | integer | Index of the first sample for `project`. |
+| `explicit_start` | 0–1 | boolean | Indicates whether the start index was stated. The tool verifies an explicit index against the source. |
+
+### `plan.sequence`
+
+Inherits every `plan.sequence_goal` slot with the same cardinalities and carries one additional reference.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `source` | 1 | ref to `syntax.clause` | Grounded request clause. |
+| `operation` | 1 | `differences`, `percentages`, `project` | Requested sequence calculation. |
+| `anchor` | 1 | string | Expected source text immediately before the bracketed literal. |
+| `extended_anchor` | 0–1 | string | Alternate source text immediately before the literal. |
+| `position` | 0–1 | integer ≥1 | Requested ordinal position for `project`. |
+| `start` | 0–1 | integer | Index of the first sample for `project`. |
+| `explicit_start` | 0–1 | boolean | Indicates whether the start index was stated. The tool verifies an explicit index against the source. |
+| `goal` | 1 | ref to `plan.sequence_goal` | Grounded request being lowered. |
+
+## Literal text transformation planning
+
+The rules require admitted syntax and a complete supported request shape in the original turn. They capture an explicit payload from double quotes or a supported colon delimiter. “Spell backwards” also accepts a single unquoted word. A unique candidate becomes a goal. Stage rules select the operation and delimit the payload. [Text transformation schema](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/schema/planning/text-transform.sop) · [Grounding rules](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/syntax-to-plan/text-transform.sop)
+
+### `plan.text_payload`
+
+Common slots inherited by both the goal and the step.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `mode` | 1 | `repeat`, `reverse`, `count`, `insert_after_word` | Text operation. |
+| `text` | 1 | string | Literal text captured from the source. |
+| `argument` | 0–1 | string | Literal substring to count or text to insert. Required by those two modes. |
+
+### `plan.text_goal`
+
+Inherits `plan.text_payload` and adds two provenance references.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `mode` | 1 | `repeat`, `reverse`, `count`, `insert_after_word` | Text operation. |
+| `text` | 1 | string | Literal text captured from the source. |
+| `argument` | 0–1 | string | Literal substring to count or text to insert. Required by those two modes. |
+| `source` | 1 | ref to `turn.input` | Original turn containing the command and payload. |
+| `syntax` | 1 | ref to `syntax.clause` | Clause supplying syntactic evidence for the command. |
+
+### `ground.text_candidate`
+
+Internal grounding candidate. Inherits all `plan.text_goal` slots and adds none.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `mode` | 1 | `repeat`, `reverse`, `count`, `insert_after_word` | Text operation. |
+| `text` | 1 | string | Literal text captured from the source. |
+| `argument` | 0–1 | string | Literal substring to count or text to insert. Required by those two modes. |
+| `source` | 1 | ref to `turn.input` | Original turn containing the command and payload. |
+| `syntax` | 1 | ref to `syntax.clause` | Clause supplying syntactic evidence for the command. |
+
+### `plan.text_step`
+
+Inherits `plan.text_payload` and adds one reference.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `mode` | 1 | `repeat`, `reverse`, `count`, `insert_after_word` | Text operation. |
+| `text` | 1 | string | Literal text captured from the source. |
+| `argument` | 0–1 | string | Literal substring to count or text to insert. Required by those two modes. |
+| `goal` | 1 | ref to `plan.text_goal` | Grounded transformation. |
+
 ## Knowledge and source evidence
 
 The knowledge schemas cover flat facts, graph assertions, and names. Their `source` fields identify source releases, and `source_id` records external identity rather than a circuit reference. The source catalogs provide attribution, license, revision and source hashes. [Knowledge packs and provenance](knowledge.md)
@@ -209,7 +366,7 @@ An English name or alias used to build the graph's normalized label index.
 
 ## Invocation, result, and rendering
 
-The native primitives execute flat record lookup, graph lookup and template rendering. A factual reply links to its result, which links to the plan step and the matching source records. [Production runtime](https://github.com/ml-circuits-research/sop-to-action/blob/main/src/runtime/program.mjs) · [Template world](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/cnl/answers.sop)
+Native primitives execute flat record lookup, graph lookup, exact arithmetic, sequence calculations, literal text transformations, and template rendering. A factual reply links to its result, which links to the plan step and the matching source records. [Production runtime](https://github.com/ml-circuits-research/sop-to-action/blob/main/src/runtime/program.mjs) · [Template world](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/cnl/answers.sop)
 
 ### `tool.lookup`
 
@@ -240,6 +397,74 @@ Lookup outcome. The tool reads up to `limit + 1` rows to detect overflow. It ret
 | `relation` | 1 | atom | Requested relation. |
 | `evidence` | 0+ | ref to `kb.record` or `kb.edge` | Matching source evidence retained by the invocation. |
 | `term` | 0–1 | string | Object IRI from a successful graph lookup; used for identity comparison. |
+
+### `tool.arithmetic`
+
+Activation for one exact rational arithmetic operation. Lowering allocates each result first. The scheduler follows operand references when ordering operations. [Arithmetic tool schema](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/schema/execution/arithmetic.sop) · [Arithmetic primitive](https://github.com/ml-circuits-research/sop-to-action/blob/main/src/runtime/arithmetic.mjs)
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `op` | 1 | `literal`, `add`, `subtract`, `multiply`, `divide` | Requested operation. |
+| `literal` | 0–1 | string | Required for `literal`. That operation takes no input references. |
+| `input` | 0+ | ref to `tool.arithmetic_value` | Binary operations require exactly two inputs in left-to-right order. |
+| `output` | 1 | ref to `tool.arithmetic_value` | Address rewritten by the primitive. |
+| `root` | 0–1 | boolean | Marks the outermost operation. |
+
+### `tool.arithmetic_value`
+
+Pending result address or completed exact result. Arithmetic reduces rationals with positive denominators and renders an integer, terminating decimal, or fraction. The tool limits a literal to 256 digits and each reduced component to 512 digits. Binary operations propagate operand failures.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `status` | 1 | `pending`, `found`, `division_by_zero`, `invalid`, `limit` | Evaluation progress or outcome. |
+| `root` | 0–1 | boolean | Only the completed outermost value selects a reply. |
+| `source` | 0–1 | ref to `tool.arithmetic` | Invocation that wrote the result. |
+| `value` | 0–1 | string | Exact display value for `found`. |
+| `numerator` | 0–1 | integer | Reduced signed numerator for `found`. |
+| `denominator` | 0–1 | integer | Reduced positive denominator for `found`. |
+
+### `tool.sequence`
+
+The lowering rule supplies one plan and one original turn to `sequence_math`.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `input` | 1+ | ref to `plan.sequence` or `turn.input` | Bound sequence operation followed by the original source text. |
+
+### `tool.sequence_result`
+
+Adjacent percentage change divides the difference by the previous sample and multiplies by 100. The result rounds to four decimal places at most. A zero previous sample yields `undefined` for that pair. A requested position within the list uses the observed value. Extrapolation requires at least three samples with constant first differences or at least four with constant second differences. The tool evaluates the fitted formula against every observed sample and the reply states the continuation assumption.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `invocation` | 1 | ref to `tool.sequence` | Sequence activation that produced the result. |
+| `status` | 1 | `sequence_difference`, `sequence_percentage`, `sequence_linear`, `sequence_quadratic`, `sequence_observed`, `sequence_no_model`, `sequence_missing_data` | Determines the reply template. |
+| `span_start` | 0–1 | integer ≥0 | Inclusive UTF-16 offset of the opening bracket in the original turn. |
+| `span_end` | 0–1 | integer ≥1 | Exclusive UTF-16 offset after the closing bracket. |
+| `values` | 0–1 | string | Comma-separated arithmetic differences or percentages. |
+| `differences` | 0–1 | string | First difference row for a projection request. |
+| `second_differences` | 0–1 | string | Second difference row when a continuation model is fitted. |
+| `start` | 0–1 | string | Display index of the first sample. |
+| `position` | 0–1 | string | Requested ordinal position. |
+| `index` | 0–1 | string | Sample index corresponding to the requested position. |
+| `formula` | 0–1 | string | Fitted continuation formula. |
+| `value` | 0–1 | string | Observed value or conditional projection. |
+
+### `tool.text_transform`
+
+Activation for literal transformation. Repeat preserves the captured payload. Reverse uses Unicode grapheme clusters. Count matches a literal substring case-sensitively without overlaps. Insertion adds a space and the supplied text after each word-like segment and preserves the source separators and punctuation. The native tool limits payloads to 4,096 UTF-16 code units, arguments to 256, and insertion output to 16,384. [Text transformation primitive](https://github.com/ml-circuits-research/sop-to-action/blob/main/src/runtime/text-transform.mjs)
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `input` | 1 | ref to `plan.text_step` | Step containing the operation and literal operands. |
+
+### `tool.text_result`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `step` | 1 | ref to `plan.text_step` | Executed transformation step. |
+| `status` | 1 | `found`, `invalid`, `limit` | Operation outcome. |
+| `value` | 0–1 | string | Successful transformed text or count. |
 
 ### `cnl.result_wording`
 
@@ -293,12 +518,12 @@ Joined answer, carrying the ordered values and their sources through realization
 
 ### `cnl.template`
 
-Controlled natural language template matched by status. The installed set includes a template for each lookup status and an `unsupported` template for turns without a result.
+Controlled natural language template matched by status. The installed set covers lookup, comparison, arithmetic, sequence, and text transformation outcomes. The `unsupported` template handles turns that produce no supported answer.
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
 | `status` | 1 | atom | Outcome handled by the template. |
-| `scope` | 0–1 | atom | `comparison` selects a template for a joined pair. Unary templates omit scope. |
+| `scope` | 0–1 | atom | Active scopes are `comparison`, `criterion_comparison`, `arithmetic`, `sequence`, and `text_transform`. Single lookup and unsupported templates omit scope. |
 | `pattern` | 1 | string | Rendered text with optional `{field}` placeholders. Each placeholder reads one value from the source wire. |
 | `outcome` | 0–1 | atom | Selects wording for the requested graph comparison outcome. |
 
@@ -308,7 +533,7 @@ Activation for controlled natural language realization. The active rules pass tw
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
-| `input` | 1+ | ref | In the active program, a `tool.result`, `cnl.comparison` or `turn.input`, plus a `cnl.template`. |
+| `input` | 1+ | ref | In the active program, one source wire (listed under `chat.reply`) plus one `cnl.template`. |
 
 ### `chat.reply`
 
@@ -318,12 +543,12 @@ Delivered text and its immediate provenance. A successful turn produces one repl
 | --- | --- | --- | --- |
 | `text` | 1 | string | Rendered reply. |
 | `result` | 1 | atom | Outcome copied from the template's `status`. |
-| `source` | 1 | ref | In the active program, a `tool.result`, `cnl.comparison` or `turn.input`. |
+| `source` | 1 | ref | In the active program, `tool.result`, `cnl.comparison`, `tool.arithmetic_value`, `tool.sequence_result`, `tool.text_result`, or `turn.input`. |
 | `template` | 1 | ref to `cnl.template` | Template used for rendering. |
 
 ## Stage program and execution evidence
 
-The stage program names the six boundaries from syntax grounding to realization. Each stage has a rule world, an interface, an input/output signature, and a budget file. The loader checks dependencies and dispatches graph rewrites or registered native operations. The runtime can capture stage input, output, waves, and rule-firing witnesses. A trace includes the stage's rule world, defaults path, and a fingerprint over the stage program, rule world, preferences, and context. [Stage program](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/program.sop) · [Stage loader and executor](https://github.com/ml-circuits-research/sop-to-action/blob/main/src/core/wire-stages.mjs) · [Wave executor](https://github.com/ml-circuits-research/sop-to-action/blob/main/src/core/wave-executor.mjs)
+The stage program names the six boundaries from syntax grounding to realization. Each stage has ordered rule worlds, an interface, an input/output signature, and a budget file. The loader checks dependencies and dispatches graph rewrites and registered native operations. In the mixed `syntax_to_plan` stage, the graph entry grounds expressions and emits internal `ground.expression` activations. The native expression parser runs in a later scheduler wave of that same stage and publishes the typed tree and goal. Refinement, lowering, and reply selection use graph rewrites. Tool execution and realization use native activations. The runtime can capture stage input, output, waves, and rule-firing witnesses. The trace fingerprint covers the stage declaration, rule and binding content, preferences, and context. [Stage program](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/program.sop) · [Stage loader and executor](https://github.com/ml-circuits-research/sop-to-action/blob/main/src/core/wire-stages.mjs) · [Wave executor](https://github.com/ml-circuits-research/sop-to-action/blob/main/src/core/wave-executor.mjs)
 
 ### `wire.stage`
 
@@ -335,7 +560,8 @@ Declares a named stage. The graph requires one root with no predecessors. Other 
 | `entry` | 0–1 | atom | Activation wire type synthesized when the stage has an entry. Graph rewrites use `exec.graph`. |
 | `input_schema` | 1 | atom | Incoming boundary schema identifier. |
 | `output_schema` | 1 | atom | Outgoing boundary schema identifier. |
-| `rule_world` | 1 | atom | File path relative to `knowledge/stages/`, containing rules or bindings. |
+| `rule_world` | 1+ | atom | Ordered SOP modules under `knowledge/stages/`, containing rules or bindings for the declared interface. |
+| `binding_world` | 0+ | atom | Additional native binding modules under `knowledge/stages/`. In a rewrite stage the graph rules can emit a declared internal activation for the next wave. |
 | `interface` | 1 | atom | Production uses `graph_rewrite` or `native`. |
 | `input_type` | 0+ | atom | Admitted input wire types. |
 | `output_type` | 0+ | atom | Stage output wire types. |
@@ -371,19 +597,31 @@ Executable entry for a graph rewrite. Its input references delimit what the acti
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
 | `stage` | 1 | atom | Stage running the activation. |
-| `rule_world` | 1 | atom | World providing its rules. |
+| `rule_world` | 1+ | atom | Ordered module paths supplying this activation’s rewrite rules. |
 | `interface` | 0–1 | atom | Interpreter identifier. The loader sets `graph_rewrite` for graph entries. |
 | `input` | 0+ | ref | Input wires made available to the interpreter. |
 | `output` | 0+ | ref | Optional scheduler output addresses used for dependency tracking. Production graph entries emit outputs through patches. |
 
 ### `exec.binding`
 
-Connects an activation type to a native primitive. The type must be an admitted input of the stage and can be bound once there.
+Connects an activation type to a native primitive. The type must be a declared input or internal type and can be bound once per stage.
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
 | `type` | 1 | atom | Invocation wire type. |
-| `primitive` | 1 | atom | Registered primitive name. Production binds `tool.lookup` to `indexed_lookup` and `cnl.render` to `render_template`. |
+| `primitive` | 1 | atom | Registered primitive name. See the active bindings below. |
+
+### Native binding registry
+
+| Stage | Activation type | Native primitive |
+| --- | --- | --- |
+| `syntax_to_plan` | `ground.expression` | `parse_expression` |
+| `tool_execution` | `tool.lookup` | `indexed_lookup` |
+| `tool_execution` | `tool.graph_lookup` | `graph_lookup` |
+| `tool_execution` | `tool.arithmetic` | `arithmetic` |
+| `tool_execution` | `tool.sequence` | `sequence_math` |
+| `tool_execution` | `tool.text_transform` | `text_transform` |
+| `realization` | `cnl.render` | `render_template` |
 
 ### `exec.receipt`
 
@@ -435,4 +673,4 @@ A rule needs at least one `emit`, `update`, or `consume`. Selectors omit the lea
 
 ## Static action design
 
-The action design declares 33 operation signatures, with proposed plans, artifacts, bindings, providers, and permits. Its static examples exercise design contracts. The production loader registers flat record lookup, graph lookup and template rendering, with graph rules for the surrounding translations. [Action tool design](action-tool-design.md) · [Design operation signatures](action-tools/operations.sop)
+The action design declares 33 operation signatures, with proposed plans, artifacts, bindings, providers, and permits. Its static examples exercise design contracts. The production stages use the bindings listed under `exec.binding`. [Action tool design](action-tool-design.md) · [Design operation signatures](action-tools/operations.sop)

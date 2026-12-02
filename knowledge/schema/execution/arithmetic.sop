@@ -1,0 +1,14 @@
+@tool.arithmetic core.type of=tool.arithmetic closed=true
+@tool.arithmetic.op core.slot of=tool.arithmetic key=op kind=atom required=true enum=literal enum=add enum=subtract enum=multiply enum=divide
+@tool.arithmetic.literal core.slot of=tool.arithmetic key=literal kind=string
+@tool.arithmetic.input core.slot of=tool.arithmetic key=input kind=ref type=tool.arithmetic_value many=true
+@tool.arithmetic.output core.slot of=tool.arithmetic key=output kind=ref type=tool.arithmetic_value required=true
+@tool.arithmetic.root core.slot of=tool.arithmetic key=root kind=boolean
+
+@tool.arithmetic_value core.type of=tool.arithmetic_value closed=true
+@tool.arithmetic_value.status core.slot of=tool.arithmetic_value key=status kind=atom required=true enum=pending enum=found enum=division_by_zero enum=invalid enum=limit
+@tool.arithmetic_value.root core.slot of=tool.arithmetic_value key=root kind=boolean
+@tool.arithmetic_value.source core.slot of=tool.arithmetic_value key=source kind=ref type=tool.arithmetic
+@tool.arithmetic_value.value core.slot of=tool.arithmetic_value key=value kind=string
+@tool.arithmetic_value.numerator core.slot of=tool.arithmetic_value key=numerator kind=integer
+@tool.arithmetic_value.denominator core.slot of=tool.arithmetic_value key=denominator kind=integer

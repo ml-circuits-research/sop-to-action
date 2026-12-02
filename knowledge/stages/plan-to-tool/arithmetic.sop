@@ -1,0 +1,33 @@
+# Allocate an address for each AST node before lowering operations. The scheduler
+# follows the two input references in operand order when running arithmetic.
+@lower.arithmetic_address graph.rule
+  when="plan.arithmetic_node id=?node"
+  unless="plan.arithmetic_step root=?node"
+  emit="tool.arithmetic_value as=?address status=pending"
+  emit="plan.arithmetic_mapping ref.node=?node ref.value=?address"
+
+@lower.arithmetic_root_address graph.rule
+  when="plan.arithmetic_step root=?node"
+  emit="tool.arithmetic_value as=?address status=pending root=true"
+  emit="plan.arithmetic_mapping ref.node=?node ref.value=?address"
+
+@lower.arithmetic_literal graph.rule stage=1
+  when="plan.arithmetic_node id=?node op=literal literal=?literal"
+  when="plan.arithmetic_mapping node=?node value=?output"
+  emit="tool.arithmetic op=literal string.literal=?literal ref.output=?output"
+
+@lower.arithmetic_operation graph.rule stage=1
+  when="plan.arithmetic_node id=?node op=?op left=?left right=?right"
+  when="plan.arithmetic_mapping node=?node value=?output"
+  when="plan.arithmetic_mapping node=?left value=?lhs"
+  when="plan.arithmetic_mapping node=?right value=?rhs"
+  unless="plan.arithmetic_step root=?node"
+  emit="tool.arithmetic op=?op ref.input=?lhs ref.input=?rhs ref.output=?output"
+
+@lower.arithmetic_root graph.rule stage=1
+  when="plan.arithmetic_step root=?node"
+  when="plan.arithmetic_node id=?node op=?op left=?left right=?right"
+  when="plan.arithmetic_mapping node=?node value=?output"
+  when="plan.arithmetic_mapping node=?left value=?lhs"
+  when="plan.arithmetic_mapping node=?right value=?rhs"
+  emit="tool.arithmetic op=?op ref.input=?lhs ref.input=?rhs ref.output=?output root=true"

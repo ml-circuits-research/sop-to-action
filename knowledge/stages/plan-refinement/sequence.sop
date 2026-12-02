@@ -1,0 +1,11 @@
+@sequence.refine_change graph.rule
+  when="plan.sequence_goal id=?goal source=?source operation=?operation anchor=?anchor extended_anchor=?extended count.position=0 count.start=0"
+  unless="plan.sequence_goal different.id=?goal"
+  unless="plan.goal"
+  emit="plan.sequence ref.goal=?goal ref.source=?source operation=?operation string.anchor=?anchor string.extended_anchor=?extended"
+
+@sequence.refine_projection graph.rule
+  when="plan.sequence_goal id=?goal source=?source operation=project anchor=?anchor position=?position start=?start explicit_start=?explicit"
+  unless="plan.sequence_goal different.id=?goal"
+  unless="plan.goal"
+  emit="plan.sequence ref.goal=?goal ref.source=?source operation=project string.anchor=?anchor position=?position start=?start explicit_start=?explicit"

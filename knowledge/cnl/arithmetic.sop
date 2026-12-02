@@ -1,0 +1,4 @@
+@arithmetic.answer cnl.template scope=arithmetic status=found pattern="{value}"
+@arithmetic.zero cnl.template scope=arithmetic status=division_by_zero pattern="The expression is undefined because it divides by zero."
+@arithmetic.invalid cnl.template scope=arithmetic status=invalid pattern="I could not evaluate the operands as an exact expression."
+@arithmetic.limit cnl.template scope=arithmetic status=limit pattern="The expression exceeds the exact arithmetic limit."

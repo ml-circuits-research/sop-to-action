@@ -30,6 +30,12 @@ Run `npm run chat -- --once "Compare Eiffel Tower and Mount Fuji by country." --
 
 Birthplace uses another method declaration with P19 and the same interpreter. Replies reflect the assertions in the installed snapshot. The current graph projection carries neither statement qualifiers nor dates, and its objects are entity identifiers. Numeric magnitudes and time-qualified comparisons require additional contracts. [Wire contracts](wire-reference.md) · [Stage and dialogue evaluation](evaluation.md)
 
+## Follow a calculation
+
+Run `npm run chat -- --once "What is (12+8)*3-4? Answer with only the number." --debug full`. The reader can lose punctuation in its nominal heads. A rewrite joins the admitted request with its bounded expression span in the original turn and emits a typed parser activation. The parser consumes the complete expression and publishes the ordered expression tree as SOP wires. Refinement binds the root. Lowering allocates value slots and tool activations; a parent can run once its operands are ready. The root value here is 56. The arithmetic template renders the result.
+
+A stage may load several rule modules. A rule can also schedule a declared native primitive within that stage. The debugger shows the paths alongside the actual firings. Source spans, operands, final values and unsupported forms are independently testable. For numeric sequence questions, extrapolation beyond the supplied observations requires a stated model assumption. For literal text tasks, the action acts on a bound source string. [Wire contracts](wire-reference.md) · [Benchmark evidence](evaluation.md#computational-tasks-on-the-conversation-benchmark)
+
 ## Who owns each part
 
 The [wire reference](wire-reference.md) lists the contract for each type in the trace, including rule guards, method declarations and template bindings.

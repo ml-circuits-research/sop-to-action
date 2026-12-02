@@ -1,0 +1,7 @@
+@text.prepare_unary graph.rule
+  when="plan.text_goal id=?goal mode=?mode text=?text count.argument=0"
+  emit="plan.text_step ref.goal=?goal mode=?mode string.text=?text"
+
+@text.prepare_binary graph.rule
+  when="plan.text_goal id=?goal mode=?mode text=?text argument=?argument"
+  emit="plan.text_step ref.goal=?goal mode=?mode string.text=?text string.argument=?argument"

@@ -1,0 +1,39 @@
+@ground.sequence_request core.type of=ground.sequence_request closed=true
+@ground.sequence_request.word core.slot of=ground.sequence_request key=word kind=string required=true
+@ground.sequence_request.operation core.slot of=ground.sequence_request key=operation kind=atom enum=differences enum=percentages required=true
+
+@ground.sequence_verb core.type of=ground.sequence_verb closed=true
+@ground.sequence_verb.word core.slot of=ground.sequence_verb key=word kind=string required=true
+
+@ground.sequence_start core.type of=ground.sequence_start closed=true
+@ground.sequence_start.marker core.slot of=ground.sequence_start key=marker kind=string required=true
+@ground.sequence_start.word core.slot of=ground.sequence_start key=word kind=string required=true
+
+@plan.sequence_goal core.type of=plan.sequence_goal closed=true
+@plan.sequence_goal.source core.slot of=plan.sequence_goal key=source kind=ref type=syntax.clause required=true
+@plan.sequence_goal.operation core.slot of=plan.sequence_goal key=operation kind=atom enum=differences enum=percentages enum=project required=true
+@plan.sequence_goal.anchor core.slot of=plan.sequence_goal key=anchor kind=string required=true
+@plan.sequence_goal.extended_anchor core.slot of=plan.sequence_goal key=extended_anchor kind=string
+@plan.sequence_goal.position core.slot of=plan.sequence_goal key=position kind=integer min=1
+@plan.sequence_goal.start core.slot of=plan.sequence_goal key=start kind=integer
+@plan.sequence_goal.explicit_start core.slot of=plan.sequence_goal key=explicit_start kind=boolean
+
+@plan.sequence core.type of=plan.sequence extends=plan.sequence_goal closed=true
+@plan.sequence.goal core.slot of=plan.sequence key=goal kind=ref type=plan.sequence_goal required=true
+
+@tool.sequence core.type of=tool.sequence closed=true
+@tool.sequence.input core.slot of=tool.sequence key=input kind=ref type=plan.sequence type=turn.input many=true required=true
+
+@tool.sequence_result core.type of=tool.sequence_result closed=true
+@tool.sequence_result.invocation core.slot of=tool.sequence_result key=invocation kind=ref type=tool.sequence required=true
+@tool.sequence_result.status core.slot of=tool.sequence_result key=status kind=atom enum=sequence_difference enum=sequence_percentage enum=sequence_linear enum=sequence_quadratic enum=sequence_observed enum=sequence_no_model enum=sequence_missing_data required=true
+@tool.sequence_result.span_start core.slot of=tool.sequence_result key=span_start kind=integer min=0
+@tool.sequence_result.span_end core.slot of=tool.sequence_result key=span_end kind=integer min=1
+@tool.sequence_result.values core.slot of=tool.sequence_result key=values kind=string
+@tool.sequence_result.differences core.slot of=tool.sequence_result key=differences kind=string
+@tool.sequence_result.second_differences core.slot of=tool.sequence_result key=second_differences kind=string
+@tool.sequence_result.start core.slot of=tool.sequence_result key=start kind=string
+@tool.sequence_result.position core.slot of=tool.sequence_result key=position kind=string
+@tool.sequence_result.index core.slot of=tool.sequence_result key=index kind=string
+@tool.sequence_result.formula core.slot of=tool.sequence_result key=formula kind=string
+@tool.sequence_result.value core.slot of=tool.sequence_result key=value kind=string

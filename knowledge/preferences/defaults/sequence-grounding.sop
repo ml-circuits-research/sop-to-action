@@ -1,0 +1,8 @@
+@sequence.rate ground.sequence_request word="rate" operation=differences
+@sequence.percentage ground.sequence_request word="percentage" operation=percentages
+@sequence.percent ground.sequence_request word="percent" operation=percentages
+@sequence.calculate ground.sequence_verb word="calculate"
+@sequence.compute ground.sequence_verb word="compute"
+@sequence.find ground.sequence_verb word="find"
+@sequence.index ground.sequence_start marker="at" word="index"
+@sequence.x_value ground.sequence_start marker="with" word="value"

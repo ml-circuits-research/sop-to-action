@@ -1,10 +1,10 @@
 const colors = [109, 110, 144, 108, 139, 146, 152];
 const descriptions = {
   admission: 'English input and syntax from the external reader',
-  syntax_to_plan: 'Bind the question to a typed goal',
+  syntax_to_plan: 'Ground the requested operation and its inputs',
   plan_refinement: 'Choose a method and refine the goal into steps',
-  plan_to_tool: 'Bind plan steps to tool invocations',
-  tool_execution: 'Execute ready lookups and attach their source records',
+  plan_to_tool: 'Compile bound plan steps into tool activations',
+  tool_execution: 'Execute ready tools and publish typed results',
   result_to_reply: 'Join the requested results and select a controlled-language template',
   realization: 'Render the final reply',
 };
@@ -21,7 +21,7 @@ export function formatDebug(turn, { color = false, full = false } = {}) {
     const provenance = rules.length ? 'Applied rules: ' + rules.join(', ') : 'Fired operations: ' + (operations.join(', ') || '(none)');
     const inputs = full ? '\nInput circuit\n' + stage.input + '\nOutput circuit' : '';
     sections.push(header(stage.name + ' — ' + (descriptions[stage.name] || stage.interface), i + 1) +
-      `\nProgram: knowledge/stages/${stage.world}\nDefaults: knowledge/preferences/${stage.preferences}\n${provenance}${inputs}\n${stage.status} · ${stage.outputCount} output wire(s)\n${stage.output || '(no output wires)'}`);
+      `\nProgram: ${(stage.worlds ?? [stage.world]).map(path => 'knowledge/stages/' + path).join(', ')}\nDefaults: knowledge/preferences/${stage.preferences}\n${provenance}${inputs}\n${stage.status} · ${stage.outputCount} output wire(s)\n${stage.output || '(no output wires)'}`);
   }
   return 'Latest completed input: ' + turn.text + '\n\n' + sections.join('\n\n');
 }

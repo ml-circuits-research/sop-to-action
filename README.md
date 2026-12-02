@@ -1,8 +1,8 @@
 # sop-to-action
 
-Olivaw is an English-language symbolic lookup assistant. Its wire runtime translates admitted syntax into a plan, executes an indexed knowledge lookup, and renders the result using SOP controlled natural language. The reply circuit retains the plan, lookup outcome, and source records.
+Olivaw is an English-language symbolic assistant. Its wire runtime translates admitted syntax into a plan, executes its typed tool circuit, and renders the result using SOP controlled natural language. The reply circuit retains the plan, lookup outcome, and source records.
 
-Bare comparison requests can now compile to two independent lookups and one sourced, ordered reply. Explicit country or birthplace comparisons resolve two graph objects and compare their identifiers, retaining the source edges and any ambiguity. The single-lookup path handles structured description and coordinate lookups when the reader produces a supported syntax graph and the normalized label matches an indexed record. The runtime distinguishes a missing match, multiple candidate values, an unavailable index, and an unsupported request. General dialogue, document editing, arithmetic, and open-ended generation are outside the current feature set.
+Bare comparison requests can now compile to two independent lookups and one sourced, ordered reply. Explicit country or birthplace comparisons resolve two graph objects and compare their identifiers, retaining the source edges and any ambiguity. The single-lookup path handles structured description and coordinate lookups when the reader produces a supported syntax graph and the normalized label matches an indexed record. The runtime distinguishes a missing match, multiple candidate values, an unavailable index, and an unsupported request. The same pipeline also executes bounded exact arithmetic, operations on explicit numeric sequences, and literal text transformations. Broader document revision, dialogue memory and open-ended generation remain open.
 
 [Start with the documentation](docs/index.md) for the knowledge installation, a worked circuit trace, transformation rules, proposed actions and evaluation.
 

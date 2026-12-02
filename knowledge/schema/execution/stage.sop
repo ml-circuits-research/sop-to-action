@@ -5,7 +5,8 @@
 @wire.stage.entry core.slot of=wire.stage key=entry kind=atom
 @wire.stage.input_schema core.slot of=wire.stage key=input_schema kind=atom required=true
 @wire.stage.output_schema core.slot of=wire.stage key=output_schema kind=atom required=true
-@wire.stage.rule_world core.slot of=wire.stage key=rule_world kind=atom required=true
+@wire.stage.rule_world core.slot of=wire.stage key=rule_world kind=atom required=true many=true
+@wire.stage.binding_world core.slot of=wire.stage key=binding_world kind=atom many=true
 @wire.stage.interface core.slot of=wire.stage key=interface kind=atom required=true
 @wire.stage.input_type core.slot of=wire.stage key=input_type kind=atom many=true
 @wire.stage.output_type core.slot of=wire.stage key=output_type kind=atom many=true
@@ -30,7 +31,7 @@
 
 @exec.graph core.type of=exec.graph closed=true
 @exec.graph.stage core.slot of=exec.graph key=stage kind=atom required=true
-@exec.graph.rule_world core.slot of=exec.graph key=rule_world kind=atom required=true
+@exec.graph.rule_world core.slot of=exec.graph key=rule_world kind=atom required=true many=true
 @exec.graph.interface core.slot of=exec.graph key=interface kind=atom
 @exec.graph.input core.slot of=exec.graph key=input kind=ref many=true
 @exec.graph.output core.slot of=exec.graph key=output kind=ref many=true

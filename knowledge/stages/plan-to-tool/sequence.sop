@@ -1,0 +1,4 @@
+@sequence.invoke graph.rule
+  when="plan.sequence id=?plan"
+  when="turn.input id=?text"
+  emit="tool.sequence ref.input=?plan ref.input=?text"

@@ -1,0 +1,62 @@
+# A list literal is checked against the original source by the selected tool.
+# Nominal text alone can omit signs, or combine several input members.
+@sequence.rate_fragment graph.rule
+  when="syntax.clause id=?source form=fragment complement=?request count.complement=1 count.negation=0"
+  when="syntax.nominal id=?request fold.head=?word count.dependent=0"
+  when="ground.sequence_request word=?word operation=differences"
+  when="syntax.relation from=?request marker=of to=?change count.negation=0"
+  when="syntax.nominal id=?change fold.head=change count.dependent=0"
+  unless="syntax.relation from=?change different.marker=of"
+  unless="syntax.clause different.id=?source"
+  emit="plan.sequence_goal ref.source=?source operation=differences string.anchor=change string.extended_anchor=\"change of\""
+
+@sequence.percentage_fragment graph.rule
+  when="syntax.clause id=?source form=fragment complement=?request count.complement=1 count.negation=0"
+  when="syntax.nominal id=?request fold.head=change fold.dependent=?word count.dependent=1"
+  when="ground.sequence_request word=?word operation=percentages"
+  unless="syntax.relation from=?request different.marker=of"
+  unless="syntax.clause different.id=?source"
+  emit="plan.sequence_goal ref.source=?source operation=percentages string.anchor=change string.extended_anchor=\"change of\""
+
+@sequence.rate_imperative graph.rule
+  when="syntax.clause id=?source form=imperative fold.verb=?verb complement=?request count.complement=1 count.negation=0 count.modifier=0"
+  when="ground.sequence_verb word=?verb"
+  when="syntax.nominal id=?request fold.head=?word first.dependent=the count.dependent=1"
+  when="ground.sequence_request word=?word operation=differences"
+  when="syntax.relation from=?request marker=of to=?change count.negation=0"
+  when="syntax.nominal id=?change fold.head=change count.dependent=0"
+  unless="syntax.relation from=?change different.marker=of"
+  unless="syntax.clause different.id=?source"
+  emit="plan.sequence_goal ref.source=?source operation=differences string.anchor=change string.extended_anchor=\"change of\""
+
+@sequence.percentage_imperative graph.rule
+  when="syntax.clause id=?source form=imperative fold.verb=?verb complement=?request count.complement=1 count.negation=0 count.modifier=0"
+  when="ground.sequence_verb word=?verb"
+  when="syntax.nominal id=?request fold.head=change fold.dependent=?word first.dependent=the count.dependent=2"
+  when="ground.sequence_request word=?word operation=percentages"
+  unless="syntax.relation from=?request different.marker=of"
+  unless="syntax.clause different.id=?source"
+  emit="plan.sequence_goal ref.source=?source operation=percentages string.anchor=change string.extended_anchor=\"change of\""
+
+@sequence.indexed_projection graph.rule
+  when="syntax.clause id=?source form=interrogative matches.verb=\"^(is|'s)$\" subject=?sequence complement=?question complement=?ordinal count.complement=2 count.negation=0 count.modifier=0"
+  when="syntax.nominal id=?question fold.head=what count.dependent=0"
+  when="syntax.nominal id=?sequence fold.head=sequence"
+  when="syntax.nominal id=?ordinal fold.head=value first.dependent=the count.dependent=2 capture.last.dependent=\"^(?<position>[1-9][0-9]*)(st|nd|rd|th)$\""
+  when="syntax.clause id=?start_clause form=declarative fold.verb=starts count.negation=0"
+  when="syntax.relation from=?start_clause to=?anchor marker=?marker count.negation=0"
+  when="syntax.nominal id=?anchor fold.head=?word"
+  when="ground.sequence_start marker=?marker word=?word"
+  when="syntax.relation from=?anchor to=?start_value count.negation=0"
+  when="syntax.nominal id=?start_value capture.head=\"^(?<start>-?[0-9]+)$\" count.dependent=0"
+  unless="syntax.clause different.id=?source different.id=?start_clause"
+  emit="plan.sequence_goal ref.source=?source operation=project string.anchor=sequence position=?position start=?start explicit_start=true"
+
+@sequence.projection_imperative graph.rule
+  when="syntax.clause id=?source form=imperative fold.verb=?verb complement=?ordinal count.complement=1 count.negation=0 count.modifier=0"
+  when="ground.sequence_verb word=?verb"
+  when="syntax.nominal id=?ordinal fold.head=value first.dependent=the count.dependent=2 capture.last.dependent=\"^(?<position>[1-9][0-9]*)(st|nd|rd|th)$\""
+  when="syntax.relation from=?ordinal to=?sequence marker=of count.negation=0"
+  when="syntax.nominal id=?sequence fold.head=sequence"
+  unless="syntax.clause different.id=?source"
+  emit="plan.sequence_goal ref.source=?source operation=project string.anchor=sequence position=?position start=1 explicit_start=false"

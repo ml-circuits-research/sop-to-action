@@ -1,0 +1,21 @@
+@plan.text_payload core.type of=plan.text_payload closed=true
+@plan.text_payload.mode core.slot of=plan.text_payload key=mode kind=atom required=true enum=repeat enum=reverse enum=count enum=insert_after_word
+@plan.text_payload.text core.slot of=plan.text_payload key=text kind=string required=true
+@plan.text_payload.argument core.slot of=plan.text_payload key=argument kind=string
+
+@plan.text_goal core.type of=plan.text_goal extends=plan.text_payload closed=true
+@plan.text_goal.source core.slot of=plan.text_goal key=source kind=ref type=turn.input required=true
+@plan.text_goal.syntax core.slot of=plan.text_goal key=syntax kind=ref type=syntax.clause required=true
+
+@plan.text_step core.type of=plan.text_step extends=plan.text_payload closed=true
+@plan.text_step.goal core.slot of=plan.text_step key=goal kind=ref type=plan.text_goal required=true
+
+@tool.text_transform core.type of=tool.text_transform closed=true
+@tool.text_transform.input core.slot of=tool.text_transform key=input kind=ref type=plan.text_step required=true
+
+@tool.text_result core.type of=tool.text_result closed=true
+@tool.text_result.step core.slot of=tool.text_result key=step kind=ref type=plan.text_step required=true
+@tool.text_result.status core.slot of=tool.text_result key=status kind=atom enum=found enum=invalid enum=limit required=true
+@tool.text_result.value core.slot of=tool.text_result key=value kind=string
+
+@ground.text_candidate core.type of=ground.text_candidate extends=plan.text_goal closed=true

@@ -1,0 +1,3 @@
+@text.call graph.rule
+  when="plan.text_step id=?step"
+  emit="tool.text_transform ref.input=?step"

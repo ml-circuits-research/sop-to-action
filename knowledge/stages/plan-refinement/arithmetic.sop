@@ -1,0 +1,3 @@
+@refine.arithmetic graph.rule
+  when="plan.arithmetic_goal id=?goal root=?root presentation=?presentation"
+  emit="plan.arithmetic_step ref.goal=?goal ref.root=?root presentation=?presentation"

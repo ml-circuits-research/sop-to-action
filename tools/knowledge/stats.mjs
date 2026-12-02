@@ -20,7 +20,7 @@ for (const entry of readdirSync(resolve(knowledge, 'schema'), { recursive: true,
 const stages = parseWireStages(readFileSync(resolve(knowledge, 'stages/program.sop'), 'utf8'));
 const interpreters = {};
 for (const stage of stages.values()) {
-  const rows = declarations(resolve(knowledge, 'stages', stage.ruleWorld));
+  const rows = [...stage.ruleWorlds, ...stage.bindingWorlds].flatMap(path => declarations(resolve(knowledge, 'stages', path)));
   interpreters[stage.name] = {
     rules: rows.filter(w => w.type === 'graph.rule').length,
     bindings: rows.filter(w => w.type === 'exec.binding').length,

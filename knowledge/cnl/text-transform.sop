@@ -1,0 +1,3 @@
+@cnl.text_transform.found cnl.template scope=text_transform status=found pattern="{value}"
+@cnl.text_transform.invalid cnl.template scope=text_transform status=invalid pattern="Supply the text and any required text to match or insert."
+@cnl.text_transform.limit cnl.template scope=text_transform status=limit pattern="The text transformation exceeds the supported length."

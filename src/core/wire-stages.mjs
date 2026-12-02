@@ -58,7 +58,9 @@ export function parseWireStages(text) {
     const entry = attrFirst(wire, 'entry') || null;
     const inputSchema = attrFirst(wire, 'input_schema');
     const outputSchema = attrFirst(wire, 'output_schema');
-    const ruleWorld = attrFirst(wire, 'rule_world');
+    const ruleWorlds = attrValues(wire, 'rule_world');
+    const [ruleWorld] = ruleWorlds;
+    const bindingWorlds = attrValues(wire, 'binding_world');
     const interfaceName = attrFirst(wire, 'interface');
     const inputTypes = new Set(attrValues(wire, 'input_type'));
     const outputTypes = new Set(attrValues(wire, 'output_type'));
@@ -75,11 +77,12 @@ export function parseWireStages(text) {
       ...attrValues(wire, 'require_on_output').map((text) => requirement(text, 'output')),
     ];
     if (wire.type !== 'wire.stage' || !name || stages.has(name)
+      || new Set([...ruleWorlds, ...bindingWorlds]).size !== ruleWorlds.length + bindingWorlds.length
       || !inputSchema || !outputSchema || !ruleWorld || !interfaceName || (policyWorld && !policy)
       || requirements.some(({ alternatives }) => alternatives.some(({ type }) => !outputTypes.has(type)))) {
       throw new Error(`Invalid wire stage ${wire.id}`);
     }
-    stages.set(name, { name, entry, inputSchema, outputSchema, ruleWorld, interfaceName,
+    stages.set(name, { name, entry, inputSchema, outputSchema, ruleWorld, ruleWorlds, bindingWorlds, interfaceName,
       inputTypes, outputTypes, internalTypes, consumeTypes, after, root, requirements, policy, policyWorld, policyInputs,
       preferenceWorld: attrFirst(wire, 'preference_world'), contextWorlds: attrValues(wire, 'context_world') });
   }
@@ -103,14 +106,14 @@ export function executeWireStage(input, stage, registry, { maxWaves, maxFirings,
   const id = `stage.${stage.name}.entry`;
   const existing = input.find((wire) => wire.id === id);
   if (existing && (existing.type !== stage.entry || attrFirst(existing, 'stage') !== stage.name
-      || attrFirst(existing, 'rule_world') !== stage.ruleWorld || attrFirst(existing, 'interface') !== stage.interfaceName)) {
+      || JSON.stringify(attrValues(existing, 'rule_world')) !== JSON.stringify(stage.ruleWorlds ?? [stage.ruleWorld]) || attrFirst(existing, 'interface') !== stage.interfaceName)) {
     throw new Error(`Invalid existing entry on stage ${stage.name}`);
   }
   const reads = existing ? attrValues(existing, 'input') : entryInputs || input
     .filter((wire) => !stage.inputTypes.size || stage.inputTypes.has(wire.type)).map((wire) => wire.id);
   const entry = {
     id, type: stage.entry, attrs: {
-      stage: [writeVal(stage.name)], rule_world: [writeVal(stage.ruleWorld)],
+      stage: [writeVal(stage.name)], rule_world: (stage.ruleWorlds ?? [stage.ruleWorld]).map(path => writeVal(path)),
       interface: [writeVal(stage.interfaceName)], input: reads.map((id) => writeVal(id, 'ref')),
     },
   };

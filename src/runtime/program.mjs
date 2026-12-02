@@ -1,3 +1,7 @@
+import { executeTextTransform } from './text-transform.mjs';
+import { executeSequence } from './sequence.mjs';
+import { parseExpression } from './expression.mjs';
+import { executeArithmetic } from './arithmetic.mjs';
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
@@ -14,7 +18,7 @@ const knowledge = new URL('../../knowledge/', import.meta.url);
 const read = (path) => readFileSync(new URL(path, knowledge), 'utf8');
 const file = (path) => fileURLToPath(new URL(path, knowledge));
 const syntaxSchema = fileURLToPath(new URL('../../../soplang-nlu/schemas/syntax/schema.sop', import.meta.url));
-const schemaFiles = ['syntax/normalization', 'data/record', 'data/edge', 'data/label', 'planning/plan', 'execution/stage', 'execution/rule', 'execution/tools', 'dialogue/realization'];
+const schemaFiles = ['syntax/normalization', 'data/record', 'data/edge', 'data/label', 'planning/plan', 'planning/arithmetic', 'planning/sequence', 'planning/text-transform', 'execution/arithmetic', 'execution/stage', 'execution/rule', 'execution/tools', 'dialogue/realization'];
 
 function validate(validator, wires, referenceWires = []) {
   const check = validator.validate(wires, { strictUnknownTypes: true, referenceWires });
@@ -84,7 +88,8 @@ function compile(validator, store, stageName) {
   if (stageName !== undefined && !stages.has(stageName)) throw new Error(`Unknown stage ${stageName}`);
   const selected = stageName === undefined ? [...stages.values()] : [stages.get(stageName)];
   return selected.map((stage) => {
-    const source = read('stages/' + stage.ruleWorld);
+    const source = stage.ruleWorlds.map(path => read('stages/' + path)).join('\n');
+    const bindings = stage.bindingWorlds.map(path => read('stages/' + path)).join('\n');
     const preferences = read('preferences/' + stage.preferenceWorld);
     const context = stage.contextWorlds.map(read);
     const settings = parseSop(preferences);
@@ -96,27 +101,33 @@ function compile(validator, store, stageName) {
     if (defaults.some((w) => !stage.inputTypes.has(w.type))) throw new Error(`Undeclared default in ${stage.name}`);
     const limits = { maxWaves: Number(attrFirst(budgets[0], 'max_waves')), maxFirings: Number(attrFirst(budgets[0], 'max_firings')) };
     const registry = new Map();
+    const primitives = new Map([
+      ['indexed_lookup', (inputs, node) => lookup(store, inputs, node)],
+      ['graph_lookup', (inputs, node) => graphLookup(store, inputs, node)],
+      ['render_template', render],
+      ['parse_expression', parseExpression],
+      ['arithmetic', executeArithmetic],
+      ['sequence_math', executeSequence],
+      ['text_transform', executeTextTransform],
+    ]);
+    if (!['graph_rewrite', 'native'].includes(stage.interfaceName)) throw new Error(`Unknown interpreter ${stage.interfaceName}`);
     if (stage.interfaceName === 'graph_rewrite') {
       validate(validator, parseSop(source));
       const rules = parseGraphRules(source);
-      preflightGraphRules(rules, stage, { schemaValidator: validator, world: stage.ruleWorld });
+      if (new Set(rules.map(rule => rule.id)).size !== rules.length) throw new Error(`Duplicate rule ID in ${stage.name}`);
+      preflightGraphRules(rules, stage, { schemaValidator: validator, world: stage.ruleWorlds.join(', ') });
       registry.set(stage.entry, graphRulePrimitive(rules, { maxFirings: limits.maxFirings }));
-    } else if (stage.interfaceName === 'native') {
-      const bindings = parseSop(source);
-      validate(validator, bindings);
-      const primitives = new Map([
-        ['indexed_lookup', (inputs, node) => lookup(store, inputs, node)],
-        ['graph_lookup', (inputs, node) => graphLookup(store, inputs, node)],
-        ['render_template', render],
-      ]);
-      for (const binding of bindings) {
-        const type = attrFirst(binding, 'type');
-        const execute = primitives.get(attrFirst(binding, 'primitive'));
-        if (!execute || !stage.inputTypes.has(type) || registry.has(type)) throw new Error(`Invalid binding ${binding.id}`);
-        registry.set(type, { execute });
-      }
-    } else throw new Error(`Unknown interpreter ${stage.interfaceName}`);
-    const fingerprint = createHash('sha256').update(JSON.stringify([declaration, source, preferences, ...context])).digest('hex');
+    }
+    const nativeBindings = parseSop(stage.interfaceName === 'native' ? source + '\n' + bindings : bindings);
+    validate(validator, nativeBindings);
+    for (const binding of nativeBindings) {
+      const type = attrFirst(binding, 'type');
+      const execute = primitives.get(attrFirst(binding, 'primitive'));
+      if (binding.type !== 'exec.binding' || !execute || registry.has(type)
+        || !(stage.inputTypes.has(type) || stage.internalTypes.has(type))) throw new Error(`Invalid binding ${binding.id}`);
+      registry.set(type, { execute });
+    }
+    const fingerprint = createHash('sha256').update(JSON.stringify([declaration, source, bindings, preferences, ...context])).digest('hex');
     return { stage, registry, defaults, limits, fingerprint };
   });
 }
@@ -151,7 +162,7 @@ export async function createSynthesizer({ storage = 'sqlite', sqlitePath = exist
             const input = [...wires, ...defaults];
             const schemas = new Map([[stage.inputSchema, validator], [stage.outputSchema, validator]]);
             const execution = executeWireStage(input, stage, registry, { schemas, ...limits });
-            traces.push({ name: stage.name, status: execution.status, program: fingerprint, world: stage.ruleWorld, preferences: stage.preferenceWorld, interface: stage.interfaceName, outputCount: execution.outputs.length,
+            traces.push({ name: stage.name, status: execution.status, program: fingerprint, world: stage.ruleWorld, worlds: [...stage.ruleWorlds, ...stage.bindingWorlds], preferences: stage.preferenceWorld, interface: stage.interfaceName, outputCount: execution.outputs.length,
               ...(captureStages && { input: formatSop(execution.initial), output: formatSop(execution.outputs), waves: execution.waves }) });
             if (execution.status !== 'quiescent') throw new Error(`Interrupted stage ${stage.name}: ${execution.status}`);
             wires = execution.wires;

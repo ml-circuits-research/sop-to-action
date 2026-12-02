@@ -1,0 +1,24 @@
+@ground.expression_grammar core.type of=ground.expression_grammar closed=true
+@ground.expression_grammar.words core.slot of=ground.expression_grammar key=words kind=string required=true
+@ground.expression core.type of=ground.expression closed=true
+@ground.expression.source core.slot of=ground.expression key=source kind=ref type=syntax.clause required=true
+@ground.expression.input core.slot of=ground.expression key=input kind=ref type=ground.expression_grammar required=true
+@ground.expression.text core.slot of=ground.expression key=text kind=string required=true
+@ground.expression.presentation core.slot of=ground.expression key=presentation enum=plain enum=bare required=true
+
+@plan.arithmetic_node core.type of=plan.arithmetic_node closed=true
+@plan.arithmetic_node.op core.slot of=plan.arithmetic_node key=op enum=literal enum=add enum=subtract enum=multiply enum=divide required=true
+@plan.arithmetic_node.literal core.slot of=plan.arithmetic_node key=literal kind=string
+@plan.arithmetic_node.left core.slot of=plan.arithmetic_node key=left kind=ref type=plan.arithmetic_node
+@plan.arithmetic_node.right core.slot of=plan.arithmetic_node key=right kind=ref type=plan.arithmetic_node
+@plan.arithmetic_goal core.type of=plan.arithmetic_goal closed=true
+@plan.arithmetic_goal.source core.slot of=plan.arithmetic_goal key=source kind=ref type=ground.expression required=true
+@plan.arithmetic_goal.root core.slot of=plan.arithmetic_goal key=root kind=ref type=plan.arithmetic_node required=true
+@plan.arithmetic_goal.presentation core.slot of=plan.arithmetic_goal key=presentation enum=plain enum=bare required=true
+@plan.arithmetic_step core.type of=plan.arithmetic_step closed=true
+@plan.arithmetic_step.goal core.slot of=plan.arithmetic_step key=goal kind=ref type=plan.arithmetic_goal required=true
+@plan.arithmetic_step.root core.slot of=plan.arithmetic_step key=root kind=ref type=plan.arithmetic_node required=true
+@plan.arithmetic_step.presentation core.slot of=plan.arithmetic_step key=presentation enum=plain enum=bare required=true
+@plan.arithmetic_mapping core.type of=plan.arithmetic_mapping closed=true
+@plan.arithmetic_mapping.node core.slot of=plan.arithmetic_mapping key=node kind=ref type=plan.arithmetic_node required=true
+@plan.arithmetic_mapping.value core.slot of=plan.arithmetic_mapping key=value kind=ref type=tool.arithmetic_value required=true
