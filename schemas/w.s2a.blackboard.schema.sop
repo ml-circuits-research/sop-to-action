@@ -180,6 +180,7 @@
 
 @solve.finding core.type of=solve.finding closed=true
 @solve.finding.kind core.slot of=solve.finding key=kind required=true present=true kind=atom
+@solve.finding.answer_to core.slot of=solve.finding key=answer_to kind=ref type=turn.question
 @solve.finding.entity core.slot of=solve.finding key=entity kind=atom kind=string
 @solve.finding.other core.slot of=solve.finding key=other kind=atom kind=string
 @solve.finding.attr core.slot of=solve.finding key=attr kind=atom kind=string

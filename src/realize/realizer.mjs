@@ -71,6 +71,11 @@ export function answerTokenFor(finding) {
   return '';
 }
 
+export function numericAnswerToken(finding) {
+  const value = String(attrFirst(finding, 'val', '')).trim();
+  return /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?$/i.test(value) ? value : '';
+}
+
 /**
  * Discourse realizer: turns discourse.move wires into English using the discourse.pattern
  * data wires (weights, `tone`, `when` conditions) instead of a fixed per-move JS switch
@@ -246,7 +251,10 @@ export class DiscourseRealizer {
         if (pattern) uses.push({ move: mw.id, moveName: move, pattern: pattern.id });
       };
 
-      if (move === 'emit_artifact') {
+      if (move === 'answer_number') {
+        const token = numericAnswerToken(findings[0]);
+        if (token) sentences.push(token);
+      } else if (move === 'emit_artifact') {
         // The artifact a request tool published IS the reply: every line verbatim (an outline or
         // an extraction is one wire per line, ordered by the move), no pattern, no rewriting.
         for (const f of findings) {

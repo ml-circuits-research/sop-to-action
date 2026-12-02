@@ -11,7 +11,7 @@ import {
 import { STOP_WORDS } from '../knowledge/lemmatize.mjs';
 import { resolvedConstraints } from '../knowledge/preferences.mjs';
 import { splitSentencesClean } from '../nlu/reader.mjs';
-import { lowerLeadUnlessProper } from '../realize/realizer.mjs';
+import { lowerLeadUnlessProper, numericAnswerToken } from '../realize/realizer.mjs';
 import { ARTIFACT_KINDS, TEXT_TRACE_KINDS } from './text-tools.mjs';
 
 /**
@@ -777,6 +777,25 @@ export function planDiscourseMoves({ circuit, session = {}, style, finalAnswer =
   return moves;
 }
 
+function numberOnlyMove(circuit, turn, dropped) {
+  const questions = circuit.byType('turn.question')
+    .filter((wire) => ['ask_prop', 'ask_count'].includes(attrFirst(wire, 'kind')));
+  const unresolvedTarget = circuit.byType('turn.entity').some((wire) =>
+    attrFirst(wire, 'known') === 'false' && attrFirst(wire, 'proper_unknown') === 'true');
+  const matches = new Map();
+  if (questions.length === 1 && turn.targets.size === 1 && !unresolvedTarget) {
+    for (const finding of circuit.activeByType('solve.finding')) {
+      if (dropped.has(finding.id) || attrFirst(finding, 'answer_to') !== questions[0].id) continue;
+      if (!turn.targets.has(attrFirst(finding, 'entity', '').toLowerCase())) continue;
+      const token = numericAnswerToken(finding);
+      if (token) matches.set(token, finding.id);
+    }
+  }
+  return matches.size === 1
+    ? { move: 'answer_number', refIds: [...matches.values()] }
+    : { move: 'final_unknown', refIds: [] };
+}
+
 export function opTransformSummarize({ circuit, ctx, wave }) {
   const { session } = ctx;
   const history = session.history || [];
@@ -885,11 +904,13 @@ export function opChatReply({ circuit, ctx, wave }) {
   ctx.rewriters?.['intent.dispatch']?.({ circuit, args: {}, ctx, wave });
 
   // Final-answer discipline arrives as data: a lex.cue bound from knowledge/knowledge/lexicon/cues.sop.
-  const finalAnswer = circuit.byType('lex.cue')
-    .some((w) => attrFirst(w, 'kind') === 'intent' && attrFirst(w, 'value') === 'final_answer');
+  const answerCues = circuit.byType('lex.cue').filter((w) => attrFirst(w, 'kind') === 'intent');
+  const numberOnly = answerCues.some((w) => attrFirst(w, 'value') === 'number_only');
+  const finalAnswer = numberOnly || answerCues.some((w) => attrFirst(w, 'value') === 'final_answer');
 
   const intents = turnIntents(circuit);
   const exemptions = turnExemptions({ circuit, intents });
+  if (finalAnswer) exemptions.add('final_answer');
 
   const turn = turnTargets({ circuit, session, text: ctx.text || '', catalog: ctx.catalog });
   if (turn.targets.size === 0) exemptions.add('no_targets');
@@ -904,7 +925,7 @@ export function opChatReply({ circuit, ctx, wave }) {
   // ---- 2. Intent-driven moves (acknowledge / confirm / decline) ---------------
   const plannedByPolicy = [];
   const protectedTexts = new Set();
-  for (const rule of (verbatimArtifact ? [] : constraints)) {
+  for (const rule of (verbatimArtifact || numberOnly ? [] : constraints)) {
     if (rule.onHit !== 'emit_move' || !rule.emitMove) continue;
     if (!constraintApplies(rule, { intents, exemptions })) continue;
     if (rule.emitKind && rule.emitKind === 'social_ack' && ackPolicy === 'minimal') continue;
@@ -976,7 +997,8 @@ export function opChatReply({ circuit, ctx, wave }) {
   const artifactAnswers = verbatimArtifact && primaryArtifactIds(circuit).length > 0;
   // Only a move that still carries material is a planned move; a surviving move with no findings
   // (a closing question, a greeting) rides along with it and is dropped with it.
-  const existingMoves = artifactAnswers
+  const numericReply = numberOnly && !artifactAnswers;
+  const existingMoves = artifactAnswers || numericReply
     ? []
     : strategyMoves.filter((m) => survives(m) && attrValues(m, 'finding').length);
   const unusedMoves = strategyMoves.filter((m) => !existingMoves.includes(m));
@@ -987,7 +1009,7 @@ export function opChatReply({ circuit, ctx, wave }) {
   let planned = false;
 
   if (!moveWires.length) {
-    const plannedMoves = planDiscourseMoves({
+    const plannedMoves = numericReply ? [numberOnlyMove(circuit, turn, filter.dropped)] : planDiscourseMoves({
       circuit,
       session,
       style,

@@ -18,6 +18,7 @@ import {
   resolveReplyStyle,
 } from '../src/rewriters/transforms.mjs';
 import {
+  AVAILABLE_STRATEGIES,
   assertOpDeclarations,
   checkOpDeclarations,
   createSynthesizer,
@@ -246,18 +247,36 @@ test('final-answer discipline: a bound final_answer cue yields a token-first sho
   assert.doesNotMatch(unknownText, /\?/, unknownText);
 });
 
-test('final-answer cue flows from knowledge/knowledge/lexicon/cues.sop through the decision table (end-to-end turn)', async () => {
+test('number-only requests render the shared grounded value across strategies', async () => {
   const synth = await createSynthesizer({ strategy: 'decision-table', storage: 'memory', seed: 101 });
   try {
-    const s = synth.createSession();
-    const res = await s.turn('How many moons does Mars have? Answer with just the number.');
-    assert.ok(res.circuit.byType('lex.cue').some((c) => attrFirst(c, 'kind') === 'intent' && attrFirst(c, 'value') === 'final_answer'),
-      'the cue bound through the core.word path');
-    assert.equal(splitSentencesClean(res.reply).length, 1, res.reply);
-    assert.equal(splitSentencesClean(res.reply)[0].split(' ')[0], '2', res.reply);
+    for (const strategyOverride of AVAILABLE_STRATEGIES) {
+      const s = synth.createSession();
+      const res = await s.turn('How many legs does a spider have? Answer with just the number.', { strategyOverride });
+      assert.ok(res.circuit.byType('lex.cue').some((c) => attrFirst(c, 'value') === 'number_only'), strategyOverride);
+      assert.equal(res.reply, '8', strategyOverride);
+    }
   } finally {
     await synth.close();
   }
+});
+
+test('number-only rendering selects the grounded scalar and drops strategy moves', () => {
+  const base = `@tq1 turn.question kind=ask_prop attr=members
+@te1 turn.entity name=team known=true
+@lc1 lex.cue kind=intent value=number_only token="only the number"
+@sf1 solve.finding kind=direct_fact entity=team attr=year val="1982" text="The team formed in 1982"
+@dm1 discourse.move move=answer_primary order=1 finding=$sf1`;
+  const exact = '@sf2 solve.finding kind=direct_fact entity=team attr=members answer_to=$tq1 val="0" text="The team has no members"';
+  const conflicting = '@sf3 solve.finding kind=direct_fact entity=team attr=members answer_to=$tq1 val="12" text="The team has 12 members"';
+  const run = (sop) => {
+    const circuit = Circuit.fromSop(sop);
+    runOp(circuit, freshSession());
+    return attrFirst(circuit.get('reply1'), 'text', '');
+  };
+  assert.equal(run(`${base}\n${exact}`), '0');
+  assert.match(run(base), /don't have a verified answer/);
+  assert.match(run(`${base}\n${exact}\n${conflicting}`), /don't have a verified answer/);
 });
 
 test('every op referenced by the decision table exists in the registry and in knowledge/tools/ops.sop', () => {

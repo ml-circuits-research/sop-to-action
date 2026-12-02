@@ -30,6 +30,7 @@
 # Binds to lex.cue kind=intent value=final_answer through the generic core.word path;
 # chat.reply then answers token-first with no flavor sentences and no follow-up question.
 @s2a.w.final_answer core.word text="answer with a single word" text="answer with one word" text="answer with just the number" text="just the number" text="only the number" text="yes or no" text="a single word" text="one word" means=s2a.intent.final_answer core.source="s2a-local 1"
+@s2a.w.number_only core.word text="just the number" text="only the number" means=s2a.intent.number_only core.source="s2a-local 1"
 
 # --- Generic intent-layer cues (consumed by interpret.intent via knowledge/rules/intent/patterns.sop) ---
 # Each `means=s2a.intent.<value>` binds to a lex.cue wire whose `value` is the token the intent
