@@ -1,4 +1,4 @@
-Run: 2026-12-02T03:07:29.009Z | seed 101
+Run: 2026-12-02T09:44:52.280Z | seed 101
 
 ## ensemble (nlu: spacy)
 
@@ -8,7 +8,7 @@ Final answers:
 - turn 6: What I can confirm from my circuits is that last is the temporal end; [FAIL]
 - turn 7: On Earth, oceans cover most of it, and water looks blue from space. [FAIL]
 - turn 8: 24 — A day on Earth lasts about 24 hours. [FAIL]
-- turn 9: 1 — Earth has 1 moon. [PASS]
+- turn 9: 1 [PASS]
 - turn 10: On Earth, oceans cover most of it, and water looks blue from space. [FAIL]
 
 Auto: 1/7
@@ -21,7 +21,7 @@ Final answers:
 - turn 6: Last is the temporal end; [FAIL]
 - turn 7: On Earth, oceans cover most of it, and water looks blue from space. [FAIL]
 - turn 8: 24 — A day on Earth lasts about 24 hours. [FAIL]
-- turn 9: 1 — Earth has 1 moon. [PASS]
+- turn 9: 1 [PASS]
 - turn 10: On Earth, oceans cover most of it, and water looks blue from space. [FAIL]
 
 Auto: 1/7
@@ -34,7 +34,7 @@ Final answers:
 - turn 6: Last is the temporal end; [FAIL]
 - turn 7: On Earth, oceans cover most of it, and water looks blue from space. [FAIL]
 - turn 8: 24 — A day on Earth lasts about 24 hours. [FAIL]
-- turn 9: 1 — Earth has 1 moon. [PASS]
+- turn 9: 1 [PASS]
 - turn 10: On Earth, oceans cover most of it, and water looks blue from space. [FAIL]
 
 Auto: 1/7
@@ -47,7 +47,7 @@ Final answers:
 - turn 6: Last is the temporal end; [FAIL]
 - turn 7: On Earth, oceans cover most of it, and water looks blue from space. [FAIL]
 - turn 8: 24 — A day on Earth lasts about 24 hours. [FAIL]
-- turn 9: 1 — Earth has 1 moon. [PASS]
+- turn 9: 1 [PASS]
 - turn 10: On Earth, oceans cover most of it, and water looks blue from space. [FAIL]
 
 Auto: 1/7
@@ -60,7 +60,7 @@ Final answers:
 - turn 6: What I can confirm from my circuits is that last is the temporal end; [FAIL]
 - turn 7: On Earth, oceans cover most of it, and water looks blue from space. [FAIL]
 - turn 8: 24 — A day on Earth lasts about 24 hours. [FAIL]
-- turn 9: 1 — Earth has 1 moon. [PASS]
+- turn 9: 1 [PASS]
 - turn 10: On Earth, oceans cover most of it, and water looks blue from space. [FAIL]
 
 Auto: 1/7
@@ -73,7 +73,7 @@ Final answers:
 - turn 6: What I can confirm from my circuits is that last is the temporal end; [FAIL]
 - turn 7: On Earth, oceans cover most of it, and water looks blue from space. [FAIL]
 - turn 8: 24 — A day on Earth lasts about 24 hours. [FAIL]
-- turn 9: 1 — Earth has 1 moon. [PASS]
+- turn 9: 1 [PASS]
 - turn 10: On Earth, oceans cover most of it, and water looks blue from space. [FAIL]
 
 Auto: 1/7

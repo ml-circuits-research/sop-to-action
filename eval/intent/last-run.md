@@ -1,6 +1,6 @@
 # Intent eval last run
 
-Run: 2026-12-01T09:51:46.793Z | seed 101 | nlu: spacy | strategy: decision-table | structural checks, no LLM
+Run: 2026-12-02T09:44:59.115Z | seed 101 | nlu: spacy | strategy: decision-table | structural checks, no LLM
 
 ## Scores per group
 
@@ -8,17 +8,21 @@ Run: 2026-12-01T09:51:46.793Z | seed 101 | nlu: spacy | strategy: decision-table
 | --- | --- | --- | --- |
 | corrections | 4 | 4 | 100% |
 | greetings | 4 | 4 | 100% |
-| instructions | 6 | 6 | 100% |
+| instructions | 5 | 6 | 83% |
 | knowledge | 7 | 7 | 100% |
-| negatives | 8 | 8 | 100% |
+| negatives | 7 | 8 | 88% |
 | preferences | 7 | 7 | 100% |
-| questions | 9 | 9 | 100% |
+| questions | 8 | 9 | 89% |
 | rules | 5 | 5 | 100% |
-| **total** | 50 | 50 | 100% |
+| **total** | 47 | 50 | 94% |
 
 ## Failures
 
-None — every golden expectation matched the emitted turn.intent wires.
+| Group | Turn | Utterance | Expected | Emitted | Note |
+| --- | --- | --- | --- | --- | --- |
+| instructions | 4 | List them as bullets. | instruct arg.style=bullets | outline, instruct, ask_question | unexpected outline,ask_question |
+| negatives | 3 | Thanks! | none | thanks | expected none, got thanks |
+| questions | 4 | Compare a lighthouse and a buoy. | ask_question arg.q_kind=compare_diff | compare, ask_question | unexpected compare |
 
 ## Legend
 

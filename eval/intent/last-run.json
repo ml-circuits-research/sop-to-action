@@ -1,5 +1,5 @@
 {
-  "runAt": "2026-12-01T09:51:46.793Z",
+  "runAt": "2026-12-02T09:44:59.115Z",
   "seed": 101,
   "nlu": "spacy",
   "strategy": "decision-table",
@@ -94,7 +94,9 @@
           "intents": [
             {
               "kind": "greet",
-              "args": {},
+              "args": {
+                "arg.target_scope": "meta_self"
+              },
               "target": null,
               "source": "lc1"
             }
@@ -110,7 +112,9 @@
           "intents": [
             {
               "kind": "greet",
-              "args": {},
+              "args": {
+                "arg.target_scope": "meta_self"
+              },
               "target": null,
               "source": "lc1"
             }
@@ -126,7 +130,9 @@
           "intents": [
             {
               "kind": "greet",
-              "args": {},
+              "args": {
+                "arg.target_scope": "meta_self"
+              },
               "target": null,
               "source": "lc1"
             }
@@ -142,7 +148,9 @@
           "intents": [
             {
               "kind": "greet",
-              "args": {},
+              "args": {
+                "arg.target_scope": "meta_self"
+              },
               "target": null,
               "source": "lc1"
             },
@@ -159,7 +167,7 @@
       ]
     },
     "instructions": {
-      "passed": 6,
+      "passed": 5,
       "total": 6,
       "checks": [
         {
@@ -228,19 +236,35 @@
           "turn": 4,
           "text": "List them as bullets.",
           "expected": "instruct arg.style=bullets",
-          "actual": "instruct",
+          "actual": "outline, instruct, ask_question",
           "intents": [
+            {
+              "kind": "outline",
+              "args": {
+                "arg.format": "numbered"
+              },
+              "target": null,
+              "source": "lc5"
+            },
             {
               "kind": "instruct",
               "args": {
                 "arg.style": "bullets"
               },
               "target": null,
+              "source": "lc2"
+            },
+            {
+              "kind": "ask_question",
+              "args": {
+                "arg.q_kind": "ask_def"
+              },
+              "target": null,
               "source": "lc1"
             }
           ],
-          "ok": true,
-          "note": "ok"
+          "ok": false,
+          "note": "unexpected outline,ask_question"
         },
         {
           "turn": 5,
@@ -326,7 +350,7 @@
                 "arg.fact": "My name is Eliza."
               },
               "target": null,
-              "source": "lc3"
+              "source": "lc5"
             }
           ],
           "ok": true,
@@ -343,7 +367,7 @@
               "args": {
                 "arg.fact": "I live in Cluj."
               },
-              "target": null,
+              "target": "Cloud",
               "source": "lc5"
             }
           ],
@@ -425,7 +449,7 @@
       ]
     },
     "negatives": {
-      "passed": 8,
+      "passed": 7,
       "total": 8,
       "checks": [
         {
@@ -436,7 +460,9 @@
           "intents": [
             {
               "kind": "smalltalk",
-              "args": {},
+              "args": {
+                "arg.target_scope": "none"
+              },
               "target": null,
               "source": null
             }
@@ -452,7 +478,9 @@
           "intents": [
             {
               "kind": "smalltalk",
-              "args": {},
+              "args": {
+                "arg.target_scope": "none"
+              },
               "target": null,
               "source": null
             }
@@ -464,17 +492,20 @@
           "turn": 3,
           "text": "Thanks!",
           "expected": "none",
-          "actual": "smalltalk",
+          "actual": "thanks",
           "intents": [
             {
-              "kind": "smalltalk",
-              "args": {},
+              "kind": "thanks",
+              "args": {
+                "arg.style": "warm_ack",
+                "arg.target_scope": "meta_self"
+              },
               "target": null,
-              "source": null
+              "source": "lc1"
             }
           ],
-          "ok": true,
-          "note": "smalltalk only"
+          "ok": false,
+          "note": "expected none, got thanks"
         },
         {
           "turn": 4,
@@ -484,7 +515,9 @@
           "intents": [
             {
               "kind": "smalltalk",
-              "args": {},
+              "args": {
+                "arg.target_scope": "none"
+              },
               "target": null,
               "source": null
             }
@@ -500,7 +533,9 @@
           "intents": [
             {
               "kind": "smalltalk",
-              "args": {},
+              "args": {
+                "arg.target_scope": "none"
+              },
               "target": null,
               "source": null
             }
@@ -516,7 +551,9 @@
           "intents": [
             {
               "kind": "smalltalk",
-              "args": {},
+              "args": {
+                "arg.target_scope": "none"
+              },
               "target": null,
               "source": null
             }
@@ -532,7 +569,9 @@
           "intents": [
             {
               "kind": "smalltalk",
-              "args": {},
+              "args": {
+                "arg.target_scope": "none"
+              },
               "target": null,
               "source": null
             }
@@ -548,7 +587,9 @@
           "intents": [
             {
               "kind": "smalltalk",
-              "args": {},
+              "args": {
+                "arg.target_scope": "none"
+              },
               "target": null,
               "source": null
             }
@@ -698,7 +739,7 @@
       ]
     },
     "questions": {
-      "passed": 9,
+      "passed": 8,
       "total": 9,
       "checks": [
         {
@@ -759,8 +800,16 @@
           "turn": 4,
           "text": "Compare a lighthouse and a buoy.",
           "expected": "ask_question arg.q_kind=compare_diff",
-          "actual": "ask_question",
+          "actual": "compare, ask_question",
           "intents": [
+            {
+              "kind": "compare",
+              "args": {
+                "arg.target_scope": "explicit_only"
+              },
+              "target": "lighthouse",
+              "source": "lc1"
+            },
             {
               "kind": "ask_question",
               "args": {
@@ -770,8 +819,8 @@
               "source": "lc1"
             }
           ],
-          "ok": true,
-          "note": "ok"
+          "ok": false,
+          "note": "unexpected compare"
         },
         {
           "turn": 5,
@@ -782,7 +831,8 @@
             {
               "kind": "ask_question",
               "args": {
-                "arg.q_kind": "self_bot"
+                "arg.q_kind": "self_bot",
+                "arg.target_scope": "meta_self"
               },
               "target": null,
               "source": "lc1"
@@ -800,10 +850,11 @@
             {
               "kind": "ask_question",
               "args": {
-                "arg.q_kind": "self_user"
+                "arg.q_kind": "self_user",
+                "arg.target_scope": "meta_self"
               },
               "target": null,
-              "source": "lc3"
+              "source": "lc5"
             }
           ],
           "ok": true,
@@ -818,7 +869,8 @@
             {
               "kind": "ask_question",
               "args": {
-                "arg.q_kind": "summarize"
+                "arg.q_kind": "summarize",
+                "arg.target_scope": "session_focus"
               },
               "target": null,
               "source": "lc3"
@@ -836,7 +888,8 @@
             {
               "kind": "ask_question",
               "args": {
-                "arg.q_kind": "what_if"
+                "arg.q_kind": "what_if",
+                "arg.target_scope": "session_focus"
               },
               "target": null,
               "source": "lc2"
@@ -963,7 +1016,7 @@
     }
   },
   "totals": {
-    "passed": 50,
+    "passed": 47,
     "total": 50
   }
 }
