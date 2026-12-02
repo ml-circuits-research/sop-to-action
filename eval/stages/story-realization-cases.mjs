@@ -51,4 +51,29 @@ example('realization', 'ordered-fragments-share-parent-and-keep-role', wires(
 ), '@reply chat.reply source=$result template=$outer result=state_found '
   + 'text="Mira was a hero. Mira found the fox cub. Mira led the fox cub out."');
 
+const exact = (count, id = 'bound') =>
+  '@' + id + ' plan.output_bound goal=$goal source=$noun unit=sentence min=' + count + ' max=' + count;
+const bounded = '@compose cnl.bounded_compose group=$result part=$part.one part=$part.two bound=$bound'
+  + ' template=$story.answer policy=$bounded.story_policy failure=$bounded.story_infeasible invalid=$story.invalid';
+example('result_to_reply', 'count-refers-to-verified-parts', wires(frame(), exact(2)), bounded);
+example('result_to_reply', 'count-includes-named-role', wires(frame(' role="a hero"'), exact(2)),
+  bounded + ' intro=$bounded.story_intro field.actor="Mira" field.role="a hero"');
+example('result_to_reply', 'conflicting-counts-have-one-refusal', wires(frame(), exact(2), exact(4, 'other')),
+  '@answer cnl.render input=$result input=$bounded.story_infeasible');
+
+const style = wires(
+  '@policy cnl.sentence_policy separator="; " terminator="." joiner=" " max_clauses_per_sentence=2',
+  '@success cnl.template status=state_found pattern="{content}"',
+  '@failed cnl.template status=count_infeasible pattern="The number of sentences cannot be met."',
+  '@invalid cnl.template status=state_invalid pattern="The composition is invalid."',
+  '@compose cnl.bounded_compose group=$result part=$part.one part=$part.two bound=$bound'
+    + ' template=$success policy=$policy failure=$failed invalid=$invalid'
+    + ' input=$result input=$bound input=$policy input=$success input=$failed input=$invalid'
+    + ' input=$part.one input=$part.two input=$fragment.one input=$fragment.two input=$wording.one input=$wording.two',
+);
+example('realization', 'bound-preserves-ordered-contents', wires(frame(), exact(2), fragments, style),
+  '@reply chat.reply source=$result template=$success result=state_found text="Mira found the fox cub. Mira led the fox cub out."');
+example('realization', 'no-padding-for-unattainable-minimum', wires(frame(), exact(3), fragments, style),
+  '@reply chat.reply source=$result template=$failed result=count_infeasible text="The number of sentences cannot be met."');
+
 export { storyRealizationCases };

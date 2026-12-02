@@ -1,0 +1,19 @@
+@cnl.sentence_policy core.type of=cnl.sentence_policy closed=true
+@cnl.sentence_policy.separator core.slot of=cnl.sentence_policy key=separator kind=string required=true
+@cnl.sentence_policy.terminator core.slot of=cnl.sentence_policy key=terminator kind=string required=true
+@cnl.sentence_policy.joiner core.slot of=cnl.sentence_policy key=joiner kind=string required=true
+@cnl.sentence_policy.max_clauses_per_sentence core.slot of=cnl.sentence_policy key=max_clauses_per_sentence kind=integer min=1 max=99 required=true
+@cnl.sentence_policy.lower_prefix core.slot of=cnl.sentence_policy key=lower_prefix kind=string many=true
+
+@cnl.bounded_compose core.type of=cnl.bounded_compose closed=true
+@cnl.bounded_compose.input core.slot of=cnl.bounded_compose key=input kind=ref many=true required=true
+@cnl.bounded_compose.group core.slot of=cnl.bounded_compose key=group kind=ref required=true
+@cnl.bounded_compose.part core.slot of=cnl.bounded_compose key=part kind=ref many=true required=true
+@cnl.bounded_compose.bound core.slot of=cnl.bounded_compose key=bound kind=ref type=plan.output_bound required=true
+@cnl.bounded_compose.policy core.slot of=cnl.bounded_compose key=policy kind=ref type=cnl.sentence_policy required=true
+@cnl.bounded_compose.template core.slot of=cnl.bounded_compose key=template kind=ref type=cnl.template required=true
+@cnl.bounded_compose.failure core.slot of=cnl.bounded_compose key=failure kind=ref type=cnl.template required=true
+@cnl.bounded_compose.invalid core.slot of=cnl.bounded_compose key=invalid kind=ref type=cnl.template required=true
+
+@cnl.bounded_compose.intro core.slot of=cnl.bounded_compose key=intro kind=ref type=cnl.template
+@cnl.bounded_compose.field core.slot of=cnl.bounded_compose key=field. prefix=true kind=string

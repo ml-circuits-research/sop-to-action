@@ -1,3 +1,4 @@
+import { composeBounded } from './bounded-composition.mjs';
 import { readGraphPath } from './graph-path.mjs';
 import { composeText, interpolateCnl } from './composition.mjs';
 import { searchStateSpace, executeStatePlan } from './state-space.mjs';
@@ -23,7 +24,7 @@ const knowledge = new URL('../../knowledge/', import.meta.url);
 const read = (path) => readFileSync(new URL(path, knowledge), 'utf8');
 const file = (path) => fileURLToPath(new URL(path, knowledge));
 const syntaxSchema = fileURLToPath(new URL('../../../soplang-nlu/schemas/syntax/schema.sop', import.meta.url));
-const schemaFiles = ['syntax/normalization', 'syntax/source-envelope', 'data/record', 'data/edge', 'data/label', 'planning/plan', 'planning/fiction', 'planning/graph-path', 'planning/state-space', 'dialogue/composition', 'planning/request-ports', 'planning/label-alternative', 'planning/arithmetic', 'planning/sequence', 'planning/text-transform', 'planning/artifact', 'planning/description', 'planning/extract-source', 'planning/extract', 'execution/extract', 'execution/arithmetic', 'execution/stage', 'execution/rule', 'execution/tools', 'dialogue/realization'];
+const schemaFiles = ['syntax/normalization', 'syntax/source-envelope', 'data/record', 'data/edge', 'data/label', 'planning/plan', 'planning/fiction', 'planning/output-bound', 'dialogue/unplanned-bound', 'dialogue/bounded-composition', 'planning/graph-path', 'planning/state-space', 'dialogue/composition', 'planning/request-ports', 'planning/label-alternative', 'planning/arithmetic', 'planning/sequence', 'planning/text-transform', 'planning/artifact', 'planning/description', 'planning/extract-source', 'planning/extract', 'execution/extract', 'execution/arithmetic', 'execution/stage', 'execution/rule', 'execution/tools', 'dialogue/realization'];
 
 function validate(validator, wires, referenceWires = []) {
   const check = validator.validate(wires, { strictUnknownTypes: true, referenceWires });
@@ -106,6 +107,7 @@ function compile(validator, store, stageName) {
       ['read_graph_path', (inputs, node) => readGraphPath(store, inputs, node)],
       ['search_state_space', searchStateSpace],
       ['execute_state_plan', executeStatePlan],
+      ['compose_bounded', composeBounded],
       ['compose_text', composeText],
       ['segment_extract', segmentExtract],
       ['select_extract', selectExtract],

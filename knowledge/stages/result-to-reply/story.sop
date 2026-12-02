@@ -9,7 +9,8 @@
 
 @story.compose graph.rule stage=1
   when="tool.state_result id=?result status=state_found binding=?binding different.count.step=0 all.step=?parts"
-  when="plan.actor_binding id=?binding count.role=0"
+  when="plan.actor_binding id=?binding goal=?goal count.role=0"
+  unless="plan.output_bound goal=?goal unit=sentence"
   when="cnl.template id=?template scope=story status=state_found"
   collect="cnl.fragment group=?result as=?fragments"
   collect="cnl.fragment_template as=?templates"
@@ -17,7 +18,8 @@
 
 @story.compose_named_role graph.rule stage=1
   when="tool.state_result id=?result status=state_found binding=?binding different.count.step=0 all.step=?parts"
-  when="plan.actor_binding id=?binding actor=?actor role=?role"
+  when="plan.actor_binding id=?binding goal=?goal actor=?actor role=?role"
+  unless="plan.output_bound goal=?goal unit=sentence"
   when="cnl.template id=?template scope=story_role status=state_found"
   collect="cnl.fragment group=?result as=?fragments"
   collect="cnl.fragment_template as=?templates"

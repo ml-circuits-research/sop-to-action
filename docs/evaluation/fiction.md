@@ -63,3 +63,9 @@ One Luna reader rated three delivered stories from a convenience sample. It saw 
 | A hero called Bibil | 5 | 5 | 3 |
 
 The reader could follow the action and resolution, particularly the bridge repair and fox rescue. Repeated sentence openings with the same actor made the prose sound mechanical. These three ratings say little about other topics, and the external story cohort had no delivered prose to rate.
+
+## Exact sentence counts
+
+An independent panel froze 24 prompts before candidate inspection. Against `3abd349`, exact constraints grounded correctly on 6/11 authored story requests, up from 0/11. Four of those six delivered all verified events with the requested English sentence count. One retained the bound without finding an executable plan and one required 99 sentences for a five-segment plan. The other five exact requests remained unsupported. Neither runtime falsely activated on the twelve controls, and the single maximum request remained unsupported.
+
+The English sentence count uses ICU segmentation independently from runtime rendering. The checker also validates the action effects, evidence ownership, ordered fragment content, and literal topic or name when specified. It does not rate fluency. A separate topic-blind detector selected 15 natural writing requests with explicit counts, including two stories or tales. No request in that cohort acquired an executable bound or a verified delivery. All 1,021 turns in the four mixed replays retained the same replies and outcomes. [Fixtures, commands and sampling limits](https://github.com/ml-circuits-research/sop-to-action/tree/main/eval/fixtures/bounded-output)

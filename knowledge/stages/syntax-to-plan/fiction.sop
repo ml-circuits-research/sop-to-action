@@ -19,12 +19,13 @@
 @fiction.named_goal graph.rule stage=2
   when="ground.artifact_request id=?request source=?source object=?object artifact=story all.participant=?others"
   when="ground.artifact_quantity object=?object"
-  when="ground.artifact_attachment request=?request relation=?about topic=?topic"
+  when="ground.artifact_attachment request=?request relation=?about topic=?topic inside.marker=\"about on\""
+  when="ground.artifact_scope request=?request all.nominal=?bounded_nominals all.relation=?bounded_relations"
   when="syntax.nominal id=?topic head=?head all.dependent=?prefix"
   when="ground.nominal_name owner=?topic clause=?description link=?link name=?name"
-  unless="syntax.nominal outside.id=?others different.id=?object different.id=?topic different.id=?name"
+  unless="syntax.nominal outside.id=?others different.id=?object different.id=?topic different.id=?name outside.id=?bounded_nominals"
   unless="syntax.clause different.id=?source different.id=?description"
-  unless="syntax.relation different.id=?about different.id=?link"
+  unless="syntax.relation different.id=?about different.id=?link outside.id=?bounded_relations"
   emit="plan.artifact_goal ref.source=?source ref.object=?object artifact=story words.topic=?prefix words.topic=?head ref.topic_source=?topic ref.name_source=?name"
 
 @fiction.default_actor graph.rule stage=4

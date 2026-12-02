@@ -1,3 +1,5 @@
+import { outputBoundCases } from './output-bound-cases.mjs';
+import { unplannedBoundCases } from './unplanned-bound-cases.mjs';
 import { fictionGroundingCases } from './fiction-grounding-cases.mjs';
 import { graphPathCases } from './graph-path-cases.mjs';
 import { storyRealizationCases } from './story-realization-cases.mjs';
@@ -840,4 +842,4 @@ family(shorthand.realize, 'criterion-graph-outcome', (profile) => {
   };
 }, graphProfiles);
 
-export const cases = [...examples, ...computationCases, ...transferCases, ...artifactCases, ...propertyCases, ...nominalReferenceCases, ...descriptionCases, ...labelCases, ...focusCases, ...extractCases, ...stateSpaceCases, ...storyRealizationCases, ...graphPathCases, ...fictionGroundingCases];
+export const cases = [...examples, ...computationCases, ...transferCases, ...artifactCases, ...propertyCases, ...nominalReferenceCases, ...descriptionCases, ...labelCases, ...focusCases, ...extractCases, ...stateSpaceCases, ...storyRealizationCases, ...graphPathCases, ...fictionGroundingCases, ...unplannedBoundCases, ...outputBoundCases];

@@ -1,0 +1,13 @@
+# Specialize a generic unsupported reply only after the result policies have run.
+# The bound and its goal link the explanation to the actual request.
+@reply.unplanned_bound graph.rule stage=2
+  when="turn.input id=?turn"
+  when="cnl.template id=?fallback status=unsupported count.scope=0"
+  when="cnl.render id=?render input=?turn input=?fallback"
+  when="plan.output_bound id=?bound goal=?goal unit=sentence min=?count max=?count"
+  when="plan.artifact_goal id=?goal artifact=?artifact"
+  unless="plan.artifact_goal different.id=?goal"
+  unless="plan.output_bound different.id=?bound"
+  when="cnl.template id=?template scope=output_bound status=unplanned_bound"
+  emit="cnl.unplanned_bound as=?message ref.bound=?bound ref.goal=?goal artifact=?artifact count=?count"
+  emit="cnl.render at=?render ref.input=?message ref.input=?template"

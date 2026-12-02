@@ -1,0 +1,3 @@
+@bounded.story_policy cnl.sentence_policy separator="; " terminator="." joiner=" " max_clauses_per_sentence=2 lower_prefix="The " lower_prefix="A " lower_prefix="An " lower_prefix="Floodwater "
+@bounded.story_intro cnl.template scope=bounded_story_intro status=state_found pattern="{actor} was {role}."
+@bounded.story_infeasible cnl.template scope=bounded_story status=count_infeasible pattern="I could not render every event in the requested number of sentences."

@@ -37,6 +37,9 @@
   context_world=preferences/defaults/graph-path.sop input_type=graph.path_policy input_type=graph.path_step
   internal_type=ground.path_probe output_type=ground.path_result output_type=kb.edge
 
+  rule_world=syntax-to-plan/output-bound.sop internal_type=ground.output_measure internal_type=ground.output_count
+  internal_type=ground.artifact_scope output_type=plan.output_bound
+
 @refine wire.stage
   name=plan_refinement entry=exec.graph interface=graph_rewrite after=syntax_to_plan
   input_schema=goal output_schema=plan
@@ -117,6 +120,11 @@
   input_type=tool.state_result input_type=plan.actor_binding input_type=plan.state_step input_type=state.action input_type=state.problem input_type=cnl.fragment_template
   internal_type=cnl.fragment output_type=cnl.compose
 
+  rule_world=result-to-reply/bounded-story.sop context_world=cnl/bounded-story.sop input_type=plan.output_bound
+  input_type=cnl.sentence_policy output_type=cnl.bounded_compose
+  rule_world=result-to-reply/unplanned-bound.sop context_world=cnl/unplanned-bound.sop
+  input_type=plan.artifact_goal output_type=cnl.unplanned_bound
+
 @speak wire.stage
   name=realization interface=native after=result_to_reply
   input_schema=message output_schema=reply
@@ -126,3 +134,4 @@
   output_type=chat.reply
   require_output="chat.reply nonempty.text=true"
   rule_world=realization/composition.sop input_type=cnl.compose
+  rule_world=realization/bounded-composition.sop input_type=cnl.bounded_compose

@@ -1,0 +1,1 @@
+@message.compose_bounded exec.binding type=cnl.bounded_compose primitive=compose_bounded

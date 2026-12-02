@@ -1,0 +1,1 @@
+@template.unplanned_bound cnl.template status=unplanned_bound scope=output_bound pattern="You requested a sentence count of {count}. I could not build a plan for the requested {artifact}."

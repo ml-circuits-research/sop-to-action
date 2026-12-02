@@ -1,0 +1,74 @@
+# "In N sentences" supplies an output obligation only on an owned relation.
+# Require the same count spelling in the source, with no intervening sign,
+# fractional marker, range qualifier, or approximation.
+@output.singular_relation graph.rule stage=1
+  when="ground.artifact_attachment request=?request marker=in relation=?relation topic=?quantity"
+  when="syntax.nominal id=?quantity fold.head=sentence range.count.dependent=\"1 2\" last.dependent=?token"
+  unless="syntax.nominal id=?quantity count.dependent=2 different.first.dependent=exactly"
+  when="turn.input capture.text=\"(?<![\\\\p{L}\\\\p{N}])in\\\\s+(?:exactly\\\\s+)?(?<token>\\\\p{L}+|[1-9][0-9]?)\\\\s+sentence(?![\\\\p{L}\\\\p{N}])\""
+  emit="ground.output_measure ref.request=?request ref.source=?quantity ref.relation=?relation string.token=?token form=singular"
+
+@output.plural_relation graph.rule stage=1
+  when="ground.artifact_attachment request=?request marker=in relation=?relation topic=?quantity"
+  when="syntax.nominal id=?quantity fold.head=sentences range.count.dependent=\"1 2\" last.dependent=?token"
+  unless="syntax.nominal id=?quantity count.dependent=2 different.first.dependent=exactly"
+  when="turn.input capture.text=\"(?<![\\\\p{L}\\\\p{N}])in\\\\s+(?:exactly\\\\s+)?(?<token>\\\\p{L}+|[1-9][0-9]?)\\\\s+sentences(?![\\\\p{L}\\\\p{N}])\""
+  emit="ground.output_measure ref.request=?request ref.source=?quantity ref.relation=?relation string.token=?token form=plural"
+
+# The source spelling distinguishes a true compound from two unrelated
+# dependents that the reader cannot otherwise distinguish.
+@output.compound graph.rule stage=1
+  when="ground.artifact_request id=?request object=?object"
+  when="syntax.nominal id=?object fold.head=?head head=?spelled_head range.count.dependent=\"3 3\" inside.first.dependent=\"a an the\" adjacent.dependent=\"?token ?unit\" last.dependent=?unit last.dependent=sentence"
+  when="ground.artifact_word role=object word=?head number=singular"
+  when="turn.input capture.text=\"(?<![\\\\p{L}\\\\p{N}])(?:a|an|the)\\\\s+(?<token>\\\\p{L}+|[1-9][0-9]?)[-‐‑]sentence\\\\s+(?<spelled_head>\\\\p{L}+)(?![\\\\p{L}\\\\p{N}])\""
+  unless="turn.input matches.text=\"(?:[+−.-]|[0-9],)\\\\s*[0-9]+[-‐‑]sentence\\\\b\""
+  emit="ground.output_measure ref.request=?request ref.source=?object string.token=?token form=compound"
+
+@output.word_count graph.rule stage=1
+  when="ground.output_measure request=?request source=?source form=?agreement fold.token=?word all.relation=?relations"
+  when="ground.artifact_word role=quantity word=?word number=?agreement value=?count matches.value=\"^[1-9][0-9]?$\""
+  emit="ground.output_count ref.request=?request ref.source=?source refs.relation=?relations count=?count"
+
+@output.compound_word_count graph.rule stage=1
+  when="ground.output_measure request=?request source=?source form=compound fold.token=?word"
+  when="ground.artifact_word role=quantity word=?word value=?count matches.value=\"^[1-9][0-9]?$\""
+  emit="ground.output_count ref.request=?request ref.source=?source count=?count"
+
+@output.one graph.rule stage=1
+  when="ground.output_measure request=?request source=?source different.form=plural token=1 all.relation=?relations"
+  emit="ground.output_count ref.request=?request ref.source=?source refs.relation=?relations count=1"
+
+@output.many graph.rule stage=1
+  when="ground.output_measure request=?request source=?source different.form=singular capture.token=\"^(?<count>[2-9]|[1-9][0-9])$\" all.relation=?relations"
+  emit="ground.output_count ref.request=?request ref.source=?source refs.relation=?relations count=?count"
+
+# Compound counts do not change an artifact's grammatical singular number.
+@output.compound_quantity graph.rule stage=1
+  when="ground.output_count request=?request source=?object count.relation=0"
+  when="ground.artifact_request id=?request object=?object"
+  emit="ground.artifact_quantity ref.object=?object amount=unspecified"
+
+# Scope admits exactly one resolved bound, or a request without a bound.
+# Unrecognized constraints are never exempted from the ordinary scope checks.
+@output.scope_relation graph.rule stage=2
+  when="ground.output_count id=?bound request=?request source=?quantity relation=?relation"
+  unless="ground.output_count request=?request different.id=?bound"
+  emit="ground.artifact_scope ref.request=?request ref.bound=?bound ref.nominal=?quantity ref.relation=?relation"
+
+@output.scope_compound graph.rule stage=2
+  when="ground.output_count id=?bound request=?request count.relation=0"
+  unless="ground.output_count request=?request different.id=?bound"
+  emit="ground.artifact_scope ref.request=?request ref.bound=?bound"
+
+@output.scope_default graph.rule stage=2
+  when="ground.artifact_request id=?request"
+  unless="ground.output_count request=?request"
+  emit="ground.artifact_scope ref.request=?request"
+
+@output.bound graph.rule stage=3
+  when="ground.artifact_scope request=?request bound=?bound"
+  when="ground.output_count id=?bound source=?source count=?count"
+  when="ground.artifact_request id=?request source=?clause object=?object artifact=?artifact"
+  when="plan.artifact_goal id=?goal source=?clause object=?object artifact=?artifact"
+  emit="plan.output_bound ref.goal=?goal ref.source=?source unit=sentence min=?count max=?count"

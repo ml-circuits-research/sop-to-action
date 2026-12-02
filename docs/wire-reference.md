@@ -650,9 +650,84 @@ An internal ownership witness shared by ordinary and named artifact topics. An e
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
 | `request` | 1 | ref to `ground.artifact_request` | Admitted request that owns the topic. |
-| `relation` | 1 | ref to `syntax.relation` | Governed `about` or `on` relation. |
+| `relation` | 1 | ref to `syntax.relation` | Owned relation whose marker is tested by each consumer. |
 | `topic` | 1 | ref to `syntax.nominal` | Bound topic nominal. |
+| `marker` | 1 | enum | Licensed relation marker (`about`, `on` or `in`). |
 | `ownership` | 1 | `explicit`, `sole_object` | Explicit ownership or a single eligible object with an ambiguous clause attachment. |
+
+### `ground.output_measure`
+
+A syntactically owned quantity before numeral resolution. A compound uses the artifact nominal as the source and a prepositional phrase uses the unit nominal.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `request` | 1 | ref to `ground.artifact_request` | Governed constructive request. |
+| `source` | 1 | ref to `syntax.nominal` | Nominal carrying the quantity. |
+| `relation` | 0–1 | ref to `syntax.relation` | Owned relation for a separate measure phrase. |
+| `token` | 1 | string | Original quantity token. |
+| `form` | 1 | enum | Singular or plural unit, or compound modifier. |
+
+### `ground.output_count`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `request` | 1 | ref to `ground.artifact_request` | Original request. |
+| `source` | 1 | ref to `syntax.nominal` | Quantity-bearing nominal. |
+| `relation` | 0–1 | ref to `syntax.relation` | Relation that licensed the measure. |
+| `count` | 1 | integer 1–99 | Supported count with matching unit form. |
+
+### `ground.artifact_scope`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `request` | 1 | ref to `ground.artifact_request` | Request whose remaining syntax must be accounted for. |
+| `bound` | 0–1 | ref to `ground.output_count` | One independently recognized output constraint. |
+| `nominal` | 0–1 | ref to `syntax.nominal` | Measure nominal consumed by that constraint. |
+| `relation` | 0–1 | ref to `syntax.relation` | Consumed measure relation. |
+
+### `plan.output_bound`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `goal` | 1 | ref to `plan.artifact_goal` | Goal whose output is constrained. |
+| `source` | 1 | ref to `syntax.nominal` | Source evidence for the requirement. |
+| `unit` | 1 | enum | The installed unit is `sentence`. |
+| `min` | 1 | integer 1–99 | Minimum number of units. |
+| `max` | 1 | integer 1–99 | Maximum number of units. The installed grammar sets both bounds to the same value for an exact request. |
+
+### `cnl.sentence_policy`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `separator` | 1 | string | Punctuation between source sentences grouped into one output sentence. |
+| `terminator` | 1 | string | End mark that may be replaced to join two source sentences. |
+| `joiner` | 1 | string | Separator between delivered sentences. |
+| `max_clauses_per_sentence` | 1 | integer 1–99 | Maximum complete source sentences in each group. The policy counts segments, including any subordinate clauses already inside them. |
+| `lower_prefix` | 0+ | string | Case-fold these declared prefixes when a source sentence moves inside a sentence. |
+
+### `cnl.bounded_compose`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `input` | 1+ | refs | All dependencies needed to render and check the message. |
+| `group` | 1 | ref | Common result referenced by the fragments. |
+| `part` | 1+ | refs | Required source parts in order. |
+| `bound` | 1 | ref to `plan.output_bound` | Requested output interval. |
+| `policy` | 1 | ref to `cnl.sentence_policy` | Grouping and punctuation policy. |
+| `template` | 1 | ref to `cnl.template` | Success template. |
+| `failure` | 1 | ref to `cnl.template` | Reply when the interval is infeasible for the available fragments. |
+| `invalid` | 1 | ref to `cnl.template` | Reply for an invalid composition. |
+| `intro` | 0–1 | ref to `cnl.template` | Optional introductory text, included in the count. |
+| `field.` | 0–1 | string per matching key | Field supplied by the reply-selection circuit. |
+
+### `cnl.unplanned_bound`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `bound` | 1 | ref to `plan.output_bound` | Constraint acknowledged in the reply. |
+| `goal` | 1 | ref to `plan.artifact_goal` | Artifact for which no executable method supplied an answer. |
+| `artifact` | 1 | atom | Artifact kind copied from that goal. |
+| `count` | 1 | integer 1–99 | Requested exact sentence count. |
 
 ### `plan.artifact_goal`
 
@@ -1233,6 +1308,7 @@ Connects an activation type to a native primitive. The type must be a declared i
 | `tool_execution` | `tool.state_execute` | `execute_state_plan` |
 | `realization` | `cnl.render` | `render_template` |
 | `realization` | `cnl.compose` | `compose_text` |
+| `realization` | `cnl.bounded_compose` | `compose_bounded` |
 
 ### `exec.receipt`
 

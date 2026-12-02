@@ -1,0 +1,25 @@
+@ground.output_measure core.type of=ground.output_measure closed=true
+@ground.output_measure.request core.slot of=ground.output_measure key=request kind=ref type=ground.artifact_request required=true
+@ground.output_measure.source core.slot of=ground.output_measure key=source kind=ref type=syntax.nominal required=true
+@ground.output_measure.relation core.slot of=ground.output_measure key=relation kind=ref type=syntax.relation
+@ground.output_measure.token core.slot of=ground.output_measure key=token kind=string required=true
+@ground.output_measure.form core.slot of=ground.output_measure key=form enum=singular enum=plural enum=compound required=true
+
+@ground.output_count core.type of=ground.output_count closed=true
+@ground.output_count.request core.slot of=ground.output_count key=request kind=ref type=ground.artifact_request required=true
+@ground.output_count.source core.slot of=ground.output_count key=source kind=ref type=syntax.nominal required=true
+@ground.output_count.relation core.slot of=ground.output_count key=relation kind=ref type=syntax.relation
+@ground.output_count.count core.slot of=ground.output_count key=count kind=integer min=1 max=99 required=true
+
+@ground.artifact_scope core.type of=ground.artifact_scope closed=true
+@ground.artifact_scope.request core.slot of=ground.artifact_scope key=request kind=ref type=ground.artifact_request required=true
+@ground.artifact_scope.bound core.slot of=ground.artifact_scope key=bound kind=ref type=ground.output_count
+@ground.artifact_scope.nominal core.slot of=ground.artifact_scope key=nominal kind=ref type=syntax.nominal
+@ground.artifact_scope.relation core.slot of=ground.artifact_scope key=relation kind=ref type=syntax.relation
+
+@plan.output_bound core.type of=plan.output_bound closed=true
+@plan.output_bound.goal core.slot of=plan.output_bound key=goal kind=ref type=plan.artifact_goal required=true
+@plan.output_bound.source core.slot of=plan.output_bound key=source kind=ref type=syntax.nominal required=true
+@plan.output_bound.unit core.slot of=plan.output_bound key=unit enum=sentence required=true
+@plan.output_bound.min core.slot of=plan.output_bound key=min kind=integer min=1 max=99 required=true
+@plan.output_bound.max core.slot of=plan.output_bound key=max kind=integer min=1 max=99 required=true
