@@ -47,7 +47,7 @@ The session export rules join the public reply to its producer in the completed 
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
-| `kind` | 1 | enum | Story, description, summary or edited text. |
+| `kind` | 1 | enum | Story, description, summary, edited text or document. |
 | `text` | 1 | string | Exact reply delivered to the user. |
 | `turn` | 1 | positive integer | Producing turn number in this session. |
 | `reply_id` | 1 | string | Address of the producing public reply. |
@@ -618,6 +618,122 @@ Grounding joins an explicit summary directive to an admitted passage. Refinement
 | --- | --- | --- | --- |
 | `target` | 1 | `sem.artifact_target` | Revision target that could not be executed. |
 | `status` | 1 | enum | Missing or ambiguous artifact, unsupported expansion or unsupported constraint. |
+
+### `plan.document_goal`
+
+A request to draft a document. Its format can be recognized before the requested content is known.
+
+| Attribute | Cardinality | Type or values |
+| --- | --- | --- |
+| `request` | 1 | turn.input |
+| `clause` | 1 | syntax.clause |
+| `artifact` | 1 | syntax.nominal |
+| `format` | 1 | email, letter, note, message, announcement, post |
+
+### `plan.document_role`
+
+A requested feature of the document and the syntactic edge or supplied passage that supports it.
+
+| Attribute | Cardinality | Type or values |
+| --- | --- | --- |
+| `goal` | 1 | plan.document_goal |
+| `role` | 1 | audience, tone, content, purpose |
+| `value` | 1 | string |
+| `evidence` | 1 | syntax.nominal, syntax.relation, turn.passage |
+| `target` | 0–1 | syntax.nominal |
+| `predicate` | 0–1 | syntax.clause |
+
+### `ground.document_scope`
+
+Groups the source nodes accounted for by a goal so additional obligations can block execution.
+
+| Attribute | Cardinality | Type or values |
+| --- | --- | --- |
+| `goal` | 1 | plan.document_goal |
+| `evidence` | 0+ | syntax.nominal, syntax.relation, turn.passage |
+| `target` | 0+ | syntax.nominal |
+| `predicate` | 0+ | syntax.clause |
+
+### `ground.document_single_artifact`
+
+A single document nominal admitted by the authoring grammar.
+
+| Attribute | Cardinality | Type or values |
+| --- | --- | --- |
+| `artifact` | 1 | syntax.nominal |
+
+### `plan.document_hole`
+
+An unresolved requirement. A goal with a hole cannot license a completed draft.
+
+| Attribute | Cardinality | Type or values |
+| --- | --- | --- |
+| `goal` | 1 | plan.document_goal |
+| `reason` | 1 | missing_content, unbound_scope, ambiguous_audience, unsupported_tone, unverified_purpose |
+| `evidence` | 0–1 | syntax.clause, syntax.nominal, syntax.relation, syntax.coordination, plan.document_role |
+
+### `plan.document_ready`
+
+A draft with an explicitly supplied body and resolved supported constraints.
+
+| Attribute | Cardinality | Type or values |
+| --- | --- | --- |
+| `goal` | 1 | plan.document_goal |
+| `format` | 1 | email, letter, note, message, announcement, post |
+| `audience` | 0–1 | string |
+| `content` | 1 | string |
+| `content_role` | 1 | plan.document_role |
+
+### `plan.document_step`
+
+A selected layout, its supported input values and their provenance.
+
+| Attribute | Cardinality | Type or values |
+| --- | --- | --- |
+| `ready` | 1 | plan.document_ready |
+| `passage` | 1 | turn.passage |
+| `content` | 1 | string |
+| `audience` | 0–1 | string |
+| `audience_role` | 0–1 | plan.document_role |
+| `layout` | 1 | cnl.document_layout |
+
+### `plan.document_evidence`
+
+Connects the authorized literal body to its original source before selecting a layout.
+
+| Attribute | Cardinality | Type or values |
+| --- | --- | --- |
+| `ready` | 1 | plan.document_ready |
+| `passage` | 1 | turn.passage |
+
+### `cnl.document_layout`
+
+Associates a document format and recipient requirement with a CNL template.
+
+| Attribute | Cardinality | Type or values |
+| --- | --- | --- |
+| `format` | 1 | email, letter, note, message, announcement, post |
+| `addressed` | 1 | boolean |
+| `template` | 1 | cnl.template |
+
+### `tool.template_render`
+
+Executes a selected CNL template over scalar fields of its bound source wire.
+
+| Attribute | Cardinality | Type or values |
+| --- | --- | --- |
+| `source` | 1 | ref |
+| `template` | 1 | cnl.template |
+| `input` | 1+ | ref |
+
+### `tool.template_result`
+
+The exact text produced by a particular template invocation.
+
+| Attribute | Cardinality | Type or values |
+| --- | --- | --- |
+| `invocation` | 1 | tool.template_render |
+| `value` | 1 | string |
 
 ### `plan.extract_goal`
 

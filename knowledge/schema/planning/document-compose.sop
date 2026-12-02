@@ -1,0 +1,16 @@
+@plan.document_step core.type of=plan.document_step closed=true
+@plan.document_step.ready core.slot of=plan.document_step key=ready kind=ref type=plan.document_ready required=true
+@plan.document_step.passage core.slot of=plan.document_step key=passage kind=ref type=turn.passage required=true
+@plan.document_step.content core.slot of=plan.document_step key=content kind=string required=true
+@plan.document_step.audience core.slot of=plan.document_step key=audience kind=string
+@plan.document_step.audience_role core.slot of=plan.document_step key=audience_role kind=ref type=plan.document_role
+@plan.document_step.layout core.slot of=plan.document_step key=layout kind=ref type=cnl.document_layout required=true
+
+@cnl.document_layout core.type of=cnl.document_layout closed=true
+@cnl.document_layout.format core.slot of=cnl.document_layout key=format enum=email enum=letter enum=note enum=message enum=announcement enum=post required=true
+@cnl.document_layout.addressed core.slot of=cnl.document_layout key=addressed kind=boolean required=true
+@cnl.document_layout.template core.slot of=cnl.document_layout key=template kind=ref type=cnl.template required=true
+
+@plan.document_evidence core.type of=plan.document_evidence closed=true
+@plan.document_evidence.ready core.slot of=plan.document_evidence key=ready kind=ref type=plan.document_ready required=true
+@plan.document_evidence.passage core.slot of=plan.document_evidence key=passage kind=ref type=turn.passage required=true

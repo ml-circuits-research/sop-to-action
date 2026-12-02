@@ -1,0 +1,36 @@
+@plan.document_goal core.type of=plan.document_goal closed=true
+@plan.document_goal.request core.slot of=plan.document_goal key=request kind=ref type=turn.input required=true
+@plan.document_goal.clause core.slot of=plan.document_goal key=clause kind=ref type=syntax.clause required=true
+@plan.document_goal.artifact core.slot of=plan.document_goal key=artifact kind=ref type=syntax.nominal required=true
+@plan.document_goal.format core.slot of=plan.document_goal key=format enum=email enum=letter enum=note enum=message enum=announcement enum=post required=true
+
+@plan.document_role core.type of=plan.document_role closed=true
+@plan.document_role.goal core.slot of=plan.document_role key=goal kind=ref type=plan.document_goal required=true
+@plan.document_role.role core.slot of=plan.document_role key=role enum=audience enum=tone enum=content enum=purpose required=true
+@plan.document_role.value core.slot of=plan.document_role key=value kind=string required=true
+@plan.document_role.evidence core.slot of=plan.document_role key=evidence kind=ref type=syntax.nominal type=syntax.relation type=turn.passage required=true
+@plan.document_role.target core.slot of=plan.document_role key=target kind=ref type=syntax.nominal
+
+@plan.document_role.predicate core.slot of=plan.document_role key=predicate kind=ref type=syntax.clause
+
+@ground.document_scope core.type of=ground.document_scope closed=true
+@ground.document_scope.goal core.slot of=ground.document_scope key=goal kind=ref type=plan.document_goal required=true
+@ground.document_scope.evidence core.slot of=ground.document_scope key=evidence kind=ref type=syntax.nominal type=syntax.relation type=turn.passage many=true
+@ground.document_scope.target core.slot of=ground.document_scope key=target kind=ref type=syntax.nominal many=true
+
+@ground.document_scope.predicate core.slot of=ground.document_scope key=predicate kind=ref type=syntax.clause many=true
+
+@plan.document_hole core.type of=plan.document_hole closed=true
+@plan.document_hole.goal core.slot of=plan.document_hole key=goal kind=ref type=plan.document_goal required=true
+@plan.document_hole.reason core.slot of=plan.document_hole key=reason enum=missing_content enum=unbound_scope enum=ambiguous_audience enum=unsupported_tone enum=unverified_purpose required=true
+@plan.document_hole.evidence core.slot of=plan.document_hole key=evidence kind=ref type=syntax.clause type=syntax.nominal type=syntax.relation type=syntax.coordination type=plan.document_role
+
+@plan.document_ready core.type of=plan.document_ready closed=true
+@plan.document_ready.goal core.slot of=plan.document_ready key=goal kind=ref type=plan.document_goal required=true
+@plan.document_ready.format core.slot of=plan.document_ready key=format enum=email enum=letter enum=note enum=message enum=announcement enum=post required=true
+@plan.document_ready.audience core.slot of=plan.document_ready key=audience kind=string
+@plan.document_ready.content core.slot of=plan.document_ready key=content kind=string required=true
+@plan.document_ready.content_role core.slot of=plan.document_ready key=content_role kind=ref type=plan.document_role required=true
+
+@ground.document_single_artifact core.type of=ground.document_single_artifact closed=true
+@ground.document_single_artifact.artifact core.slot of=ground.document_single_artifact key=artifact kind=ref type=syntax.nominal required=true

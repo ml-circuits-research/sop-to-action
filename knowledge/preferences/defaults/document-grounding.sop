@@ -1,0 +1,7 @@
+@document.formats graph.value_class member="email" member="letter" member="note" member="message" member="announcement" member="post"
+@document.verbs graph.value_class member="write" member="draft" member="compose" member="author" member="prepare" member="create"
+@document.modals graph.value_class member="can" member="could" member="would" member="will"
+@document.tones graph.value_class member="formal" member="informal" member="professional" member="friendly" member="polite" member="casual" member="warm" member="neutral" member="apologetic" member="urgent"
+@document.articles graph.value_class member="a" member="an" member="one"
+@document.unresolved_audiences graph.value_class member="him" member="her" member="them" member="it" member="me" member="us" member="you"
+@document.purposes graph.value_class member="thank" member="invite" member="inform" member="notify" member="remind" member="ask" member="welcome" member="congratulate" member="apologize" member="confirm" member="announce"

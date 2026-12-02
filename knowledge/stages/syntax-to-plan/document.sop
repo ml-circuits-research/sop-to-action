@@ -1,0 +1,178 @@
+# A standalone authoring directive governs a typed document nominal.
+@document.directive graph.rule
+  when="turn.input id=?request"
+  when="graph.value_class id=document.verbs all.member=?verbs"
+  when="graph.value_class id=document.formats all.member=?formats"
+  when="syntax.clause id=?clause form=imperative inside.fold.verb=?verbs count.auxiliary=0 count.negation=0 count.subject=0 count.ellipsis=0 count.complement=1 complement=?artifact"
+  when="syntax.nominal id=?artifact inside.fold.head=?formats fold.head=?format"
+  unless="turn.input matches.text=\"^\\\\s*[\\\"“”«»„'‘’`]\""
+  unless="syntax.relation to=?clause"
+  unless="syntax.coordination conjunct=?clause different.first.conjunct=?clause"
+  emit="plan.document_goal ref.request=?request ref.clause=?clause ref.artifact=?artifact format=?format"
+
+@document.modal_directive graph.rule
+  when="turn.input id=?request"
+  when="graph.value_class id=document.verbs all.member=?verbs"
+  when="graph.value_class id=document.formats all.member=?formats"
+  when="graph.value_class id=document.modals all.member=?modals"
+  when="syntax.clause id=?clause form=interrogative inside.fold.verb=?verbs count.auxiliary=1 inside.fold.auxiliary=?modals count.negation=0 subject=?listener count.ellipsis=0 count.complement=1 complement=?artifact"
+  when="syntax.nominal id=?listener fold.head=you count.dependent=0"
+  when="syntax.nominal id=?artifact inside.fold.head=?formats fold.head=?format"
+  unless="turn.input matches.text=\"^\\\\s*[\\\"“”«»„'‘’`]\""
+  unless="syntax.relation to=?clause"
+  unless="syntax.coordination conjunct=?clause different.first.conjunct=?clause"
+  emit="plan.document_goal ref.request=?request ref.clause=?clause ref.artifact=?artifact format=?format"
+
+# A document or its authoring clause can introduce an audience or topic.
+@document.audience graph.rule stage=1
+  when="plan.document_goal id=?goal clause=?clause artifact=?artifact"
+  when="syntax.relation id=?relation to=?target different.to=?artifact count.marker=1 inside.fold.marker=\"to for\" count.negation=0"
+  when="syntax.nominal id=?target head=?head all.dependent=?prefix"
+  when="graph.value_class id=document.unresolved_audiences all.member=?pronouns"
+  unless="syntax.relation id=?relation different.from=?clause different.from=?artifact"
+  unless="syntax.relation from=?target"
+  unless="syntax.nominal id=?target inside.fold.head=?pronouns"
+  emit="plan.document_role ref.goal=?goal role=audience words.value=?prefix words.value=?head ref.evidence=?relation ref.target=?target"
+
+@document.purpose graph.rule stage=1
+  when="plan.document_goal id=?goal clause=?clause artifact=?artifact"
+  when="syntax.relation id=?relation to=?target different.to=?artifact count.marker=1 inside.fold.marker=\"about regarding concerning\" count.negation=0"
+  when="syntax.nominal id=?target head=?head all.dependent=?prefix"
+  unless="syntax.relation id=?relation different.from=?clause different.from=?artifact"
+  unless="syntax.relation from=?target"
+  emit="plan.document_role ref.goal=?goal role=purpose words.value=?prefix words.value=?head ref.evidence=?relation ref.target=?target"
+
+# A simple infinitive with a communication predicate identifies a purpose.
+# Complex or coordinated continuations stay visible in residual scope.
+@document.infinitive_purpose graph.rule stage=1
+  when="plan.document_goal id=?goal clause=?clause artifact=?artifact"
+  when="syntax.relation id=?relation to=?action count.marker=1 fold.marker=to marker=?marker count.negation=0"
+  when="graph.value_class id=document.purposes all.member=?purposes"
+  when="syntax.clause id=?action form=nonfinite inside.fold.verb=?purposes verb=?verb count.subject=0 count.complement=1 complement=?target count.auxiliary=0 count.negation=0 count.modifier=0 count.discourse=0 count.ellipsis=0"
+  when="syntax.nominal id=?target head=?head all.dependent=?prefix"
+  unless="syntax.relation id=?relation different.from=?clause different.from=?artifact"
+  unless="syntax.relation from=?action"
+  unless="syntax.relation from=?target"
+  unless="syntax.coordination conjunct=?action"
+  emit="plan.document_role ref.goal=?goal role=purpose words.value=?marker words.value=?verb words.value=?prefix words.value=?head ref.evidence=?relation ref.target=?target ref.predicate=?action"
+
+@document.adjectival_tone graph.rule stage=1
+  when="plan.document_goal id=?goal artifact=?artifact"
+  when="graph.value_class id=document.tones all.member=?tones"
+  when="syntax.nominal id=?artifact fold.dependent=?tone inside.fold.dependent=?tones"
+  when="graph.value_class id=document.tones member=?tone"
+  emit="plan.document_role ref.goal=?goal role=tone string.value=?tone ref.evidence=?artifact"
+
+@document.prepositional_tone graph.rule stage=1
+  when="plan.document_goal id=?goal clause=?clause artifact=?artifact"
+  when="syntax.relation id=?relation to=?target different.to=?artifact count.marker=1 fold.marker=in count.negation=0"
+  when="graph.value_class id=document.tones all.member=?tones"
+  when="syntax.nominal id=?target inside.fold.head=\"tone register style\" range.count.dependent=\"1 2\" inside.last.dependent=?tones last.dependent=?tone"
+  unless="syntax.relation id=?relation different.from=?clause different.from=?artifact"
+  unless="syntax.relation from=?target"
+  emit="plan.document_role ref.goal=?goal role=tone string.value=?tone ref.evidence=?relation ref.target=?target"
+
+@document.literal_content graph.rule stage=1
+  when="plan.document_goal id=?goal request=?request"
+  when="turn.passage id=?passage turn=?request boundary=nlu.envelope.document text=?text"
+  emit="plan.document_role ref.goal=?goal role=content string.value=?text ref.evidence=?passage"
+
+@document.scope graph.rule stage=2
+  when="plan.document_goal id=?goal"
+  collect="plan.document_role goal=?goal project=evidence as=?evidence"
+  collect="plan.document_role goal=?goal project=target as=?targets"
+  collect="plan.document_role goal=?goal project=predicate as=?predicates"
+  emit="ground.document_scope ref.goal=?goal refs.evidence=?evidence refs.target=?targets refs.predicate=?predicates"
+
+@document.missing_content graph.rule stage=3
+  when="plan.document_goal id=?goal"
+  unless="plan.document_role goal=?goal role=content"
+  emit="plan.document_hole ref.goal=?goal reason=missing_content"
+
+@document.unsupported_tone graph.rule stage=3
+  when="plan.document_role id=?role goal=?goal role=tone"
+  emit="plan.document_hole ref.goal=?goal reason=unsupported_tone ref.evidence=?role"
+
+@document.unverified_purpose graph.rule stage=3
+  when="plan.document_role id=?role goal=?goal role=purpose"
+  emit="plan.document_hole ref.goal=?goal reason=unverified_purpose ref.evidence=?role"
+
+@document.ambiguous_audience graph.rule stage=3
+  when="plan.document_role id=?audience goal=?goal role=audience"
+  when="plan.document_role goal=?goal role=audience different.id=?audience"
+  emit="plan.document_hole ref.goal=?goal reason=ambiguous_audience"
+
+# "For" can name a beneficiary, occasion, or audience. Keep the role
+# available for coverage without certifying a direct salutation.
+@document.indirect_audience graph.rule stage=3
+  when="plan.document_role goal=?goal role=audience evidence=?relation"
+  when="syntax.relation id=?relation fold.marker=for"
+  emit="plan.document_hole ref.goal=?goal reason=unbound_scope ref.evidence=?relation"
+
+@document.directive_modifier graph.rule stage=3
+  when="plan.document_goal id=?goal clause=?clause"
+  unless="syntax.clause id=?clause count.modifier=0"
+  emit="plan.document_hole ref.goal=?goal reason=unbound_scope ref.evidence=?clause"
+
+@document.directive_discourse graph.rule stage=3
+  when="plan.document_goal id=?goal clause=?clause"
+  when="syntax.clause id=?clause different.fold.discourse=please"
+  emit="plan.document_hole ref.goal=?goal reason=unbound_scope ref.evidence=?clause"
+
+@document.bare_artifact graph.rule stage=2
+  when="plan.document_goal artifact=?artifact"
+  when="syntax.nominal id=?artifact count.dependent=0"
+  emit="ground.document_single_artifact ref.artifact=?artifact"
+
+@document.single_artifact graph.rule stage=2
+  when="plan.document_goal artifact=?artifact"
+  when="graph.value_class id=document.articles all.member=?articles"
+  when="syntax.nominal id=?artifact count.dependent=1 inside.fold.dependent=?articles"
+  emit="ground.document_single_artifact ref.artifact=?artifact"
+
+@document.artifact_hole graph.rule stage=3
+  when="plan.document_goal id=?goal artifact=?artifact"
+  unless="ground.document_single_artifact artifact=?artifact"
+  unless="plan.document_role goal=?goal role=tone evidence=?artifact"
+  emit="plan.document_hole ref.goal=?goal reason=unbound_scope ref.evidence=?artifact"
+
+@document.other_clause graph.rule stage=3
+  when="plan.document_goal id=?goal clause=?clause"
+  when="ground.document_scope goal=?goal all.predicate=?predicates"
+  when="syntax.clause id=?other different.id=?clause outside.id=?predicates"
+  emit="plan.document_hole ref.goal=?goal reason=unbound_scope ref.evidence=?other"
+
+@document.other_nominal graph.rule stage=3
+  when="plan.document_goal id=?goal clause=?clause artifact=?artifact"
+  when="syntax.clause id=?clause all.subject=?listeners"
+  when="ground.document_scope goal=?goal all.target=?targets"
+  when="syntax.nominal id=?other different.id=?artifact outside.id=?listeners outside.id=?targets"
+  emit="plan.document_hole ref.goal=?goal reason=unbound_scope ref.evidence=?other"
+
+@document.other_relation graph.rule stage=3
+  when="ground.document_scope goal=?goal all.evidence=?evidence"
+  when="syntax.relation id=?other outside.id=?evidence"
+  emit="plan.document_hole ref.goal=?goal reason=unbound_scope ref.evidence=?other"
+
+@document.coordinated_scope graph.rule stage=3
+  when="plan.document_goal id=?goal"
+  when="syntax.coordination id=?group"
+  emit="plan.document_hole ref.goal=?goal reason=unbound_scope ref.evidence=?group"
+
+@document.ready_for_audience graph.rule stage=4
+  when="plan.document_goal id=?goal format=?format"
+  when="plan.document_role id=?content_role goal=?goal role=content value=?content"
+  when="plan.document_role goal=?goal role=audience value=?audience"
+  unless="plan.document_goal different.id=?goal"
+  unless="plan.document_role goal=?goal role=content different.id=?content_role"
+  unless="plan.document_hole goal=?goal"
+  emit="plan.document_ready ref.goal=?goal format=?format string.audience=?audience string.content=?content ref.content_role=?content_role"
+
+@document.ready_without_audience graph.rule stage=4
+  when="plan.document_goal id=?goal format=?format"
+  when="plan.document_role id=?content_role goal=?goal role=content value=?content"
+  unless="plan.document_goal different.id=?goal"
+  unless="plan.document_role goal=?goal role=content different.id=?content_role"
+  unless="plan.document_role goal=?goal role=audience"
+  unless="plan.document_hole goal=?goal"
+  emit="plan.document_ready ref.goal=?goal format=?format string.content=?content ref.content_role=?content_role"

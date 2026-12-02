@@ -1,0 +1,30 @@
+# Match all literal content to its unique admitted passage. No paraphrasing.
+@document.literal_evidence graph.rule
+  when="plan.document_goal id=?goal request=?turn format=?format"
+  unless="plan.document_goal different.id=?goal"
+  when="plan.document_ready id=?ready goal=?goal format=?format content=?body content_role=?role"
+  unless="plan.document_ready goal=?goal different.id=?ready"
+  when="plan.document_role id=?role goal=?goal role=content value=?body evidence=?passage"
+  unless="plan.document_role goal=?goal role=content different.id=?role"
+  unless="plan.document_role goal=?goal inside.role=\"tone purpose\""
+  unless="plan.document_hole goal=?goal"
+  when="turn.passage id=?passage turn=?turn boundary=nlu.envelope.document text=?body matches.text=\"\\\\S\""
+  unless="turn.passage turn=?turn different.id=?passage"
+  emit="plan.document_evidence ref.ready=?ready ref.passage=?passage"
+
+@document.body_only graph.rule stage=1
+  when="plan.document_evidence ready=?ready passage=?passage"
+  when="plan.document_ready id=?ready goal=?goal format=?format content=?body count.audience=0"
+  unless="plan.document_role goal=?goal role=audience"
+  when="cnl.document_layout id=?layout format=?format addressed=false"
+  unless="cnl.document_layout format=?format addressed=false different.id=?layout"
+  emit="plan.document_step ref.ready=?ready ref.passage=?passage string.content=?body ref.layout=?layout"
+
+@document.addressed graph.rule stage=1
+  when="plan.document_evidence ready=?ready passage=?passage"
+  when="plan.document_ready id=?ready goal=?goal format=?format content=?body audience=?audience"
+  when="plan.document_role id=?audience_role goal=?goal role=audience value=?audience matches.value=\"^[^\\\\r\\\\n]*\\\\S[^\\\\r\\\\n]*(?![\\\\s\\\\S])\""
+  unless="plan.document_role goal=?goal role=audience different.id=?audience_role"
+  when="cnl.document_layout id=?layout format=?format addressed=true"
+  unless="cnl.document_layout format=?format addressed=true different.id=?layout"
+  emit="plan.document_step ref.ready=?ready ref.passage=?passage string.content=?body string.audience=?audience ref.audience_role=?audience_role ref.layout=?layout"

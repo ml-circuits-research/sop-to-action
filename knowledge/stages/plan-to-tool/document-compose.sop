@@ -1,0 +1,6 @@
+@document.call graph.rule
+  when="plan.document_step id=?step layout=?layout"
+  unless="plan.document_step different.id=?step"
+  when="cnl.document_layout id=?layout template=?template"
+  when="cnl.template id=?template scope=document_layout status=literal"
+  emit="tool.template_render ref.source=?step ref.template=?template ref.input=?step ref.input=?template"

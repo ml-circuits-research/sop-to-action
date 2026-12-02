@@ -70,6 +70,10 @@
   internal_type=ground.claim_polarity internal_type=ground.claim_subject internal_type=ground.claim_body internal_type=ground.claim_question
   output_type=plan.claim_assertion output_type=plan.claim_pair
 
+  rule_world=syntax-to-plan/document.sop context_world=preferences/defaults/document-grounding.sop
+  internal_type=ground.document_scope internal_type=ground.document_single_artifact
+  output_type=plan.document_goal output_type=plan.document_role output_type=plan.document_hole output_type=plan.document_ready
+
 @refine wire.stage
   name=plan_refinement entry=exec.graph interface=graph_rewrite after=syntax_to_plan
   input_schema=goal output_schema=plan
@@ -103,6 +107,10 @@
   rule_world=plan-refinement/claims.sop context_world=preferences/defaults/claim-method.sop
   input_type=plan.claim_pair input_type=plan.claim_assertion input_type=plan.claim_method output_type=plan.claim_step
 
+  rule_world=plan-refinement/document-compose.sop context_world=cnl/document-layouts.sop
+  input_type=plan.document_goal input_type=plan.document_role input_type=plan.document_ready input_type=plan.document_hole input_type=turn.passage
+  input_type=cnl.document_layout input_type=cnl.template internal_type=plan.document_evidence output_type=plan.document_step
+
 @lower wire.stage
   name=plan_to_tool entry=exec.graph interface=graph_rewrite after=plan_refinement
   input_schema=plan output_schema=invocation
@@ -121,6 +129,9 @@
   rule_world=plan-to-tool/edit.sop input_type=plan.edit_step output_type=tool.edit_scan
 
   rule_world=plan-to-tool/claims.sop input_type=plan.claim_pair input_type=plan.claim_step input_type=plan.claim_method output_type=tool.field_compare
+
+  rule_world=plan-to-tool/document-compose.sop
+  input_type=plan.document_step input_type=cnl.document_layout input_type=cnl.template output_type=tool.template_render
 
 @call wire.stage
   name=tool_execution interface=native after=plan_to_tool
@@ -142,6 +153,8 @@
   rule_world=tool-execution/edit.sop input_type=tool.edit_scan internal_type=tool.edit_apply output_type=tool.edit_span output_type=tool.edit_result
 
   rule_world=tool-execution/field-compare.sop input_type=tool.field_compare input_type=plan.claim_assertion output_type=tool.field_comparison
+
+  rule_world=tool-execution/template-render.sop input_type=tool.template_render output_type=tool.template_result
 
 @select wire.stage
   name=result_to_reply entry=exec.graph interface=graph_rewrite after=tool_execution
@@ -187,6 +200,9 @@
   input_type=plan.claim_pair input_type=plan.claim_assertion input_type=plan.claim_step input_type=plan.claim_method
   input_type=tool.field_compare input_type=tool.field_comparison input_type=cnl.claim_decision output_type=cnl.claim_assessment
 
+  rule_world=result-to-reply/document-compose.sop context_world=cnl/document-compose.sop
+  input_type=plan.document_goal input_type=plan.document_step input_type=tool.template_render input_type=tool.template_result
+
 @speak wire.stage
   name=realization entry=exec.graph interface=graph_rewrite after=result_to_reply
   input_schema=message output_schema=reply
@@ -211,4 +227,6 @@
   input_type=tool.result input_type=plan.step input_type=kb.record
   input_type=tool.extract_result input_type=tool.extract_selection
   input_type=tool.edit_result input_type=plan.edit_step
+  rule_world=session-export/document-compose.sop
+  input_type=plan.document_ready input_type=plan.document_step input_type=tool.template_render input_type=tool.template_result
   output_type=session.artifact carry_type=session.artifact

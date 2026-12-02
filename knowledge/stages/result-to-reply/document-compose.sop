@@ -1,0 +1,20 @@
+# Replace the ordinary fallback. Other successful result families keep priority.
+@reply.document_literal graph.rule stage=3
+  when="turn.input id=?turn"
+  when="cnl.template id=?fallback status=unsupported count.scope=0"
+  when="cnl.render id=?render input=?turn input=?fallback"
+  when="tool.template_result id=?result invocation=?invocation matches.value=\"\\\\S\""
+  when="tool.template_render id=?invocation source=?step"
+  when="plan.document_step id=?step"
+  when="cnl.template id=?template scope=document status=document_literal"
+  emit="cnl.render at=?render ref.input=?result ref.input=?template"
+
+@reply.document_unavailable graph.rule stage=3
+  when="turn.input id=?turn"
+  when="cnl.template id=?fallback status=unsupported count.scope=0"
+  when="cnl.render id=?render input=?turn input=?fallback"
+  when="plan.document_goal id=?goal request=?turn format=?format"
+  unless="plan.document_goal request=?turn different.id=?goal"
+  unless="tool.template_result"
+  when="cnl.template id=?template scope=document status=document_unavailable"
+  emit="cnl.render at=?render ref.input=?goal ref.input=?template"

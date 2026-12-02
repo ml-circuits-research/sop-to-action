@@ -15,3 +15,11 @@
 @tool.result.label core.slot of=tool.result key=label kind=string required=true
 @tool.result.relation core.slot of=tool.result key=relation kind=atom required=true
 @tool.result.evidence core.slot of=tool.result key=evidence kind=ref type=kb.record type=kb.edge many=true
+
+@tool.template_render core.type of=tool.template_render closed=true
+@tool.template_render.source core.slot of=tool.template_render key=source kind=ref required=true
+@tool.template_render.template core.slot of=tool.template_render key=template kind=ref type=cnl.template required=true
+@tool.template_render.input core.slot of=tool.template_render key=input kind=ref many=true required=true
+@tool.template_result core.type of=tool.template_result closed=true
+@tool.template_result.invocation core.slot of=tool.template_result key=invocation kind=ref type=tool.template_render required=true
+@tool.template_result.value core.slot of=tool.template_result key=value kind=string required=true

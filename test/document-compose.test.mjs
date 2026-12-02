@@ -1,0 +1,73 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { attrFirst, parseSop } from '../src/core/sop.mjs';
+import { createSynthesizer } from '../src/index.mjs';
+import { sourceEnvelope } from '../src/nlu/source-envelope.mjs';
+
+const letter = [
+  '@directive syntax.clause form=imperative verb="Draft" complement=$document',
+  '@document syntax.nominal dependent="a" head="letter"',
+  '@recipient syntax.nominal head="Zoë"',
+  '@address syntax.relation marker="to" from=$directive to=$recipient',
+].join('\n');
+const revision = [
+  '@directive syntax.clause form=imperative verb="Shorten" complement=$object',
+  '@object syntax.nominal head="it"',
+].join('\n');
+
+async function sessionFor(t, syntax) {
+  const nluReader = {
+    name: 'authoring-fixture',
+    async parse(text) {
+      const admission = sourceEnvelope(text) ?? undefined;
+      return { sop: text === 'Shorten it.' ? revision : syntax, admission };
+    },
+  };
+  const synthesizer = await createSynthesizer({ storage: 'memory', records: [], nluReader });
+  t.after(() => synthesizer.close());
+  return synthesizer.createSession();
+}
+
+test('document rendering executes an addressed layout against the admitted verbatim body', async (t) => {
+  const session = await sessionFor(t, letter);
+  const body = 'The date is 5 May.\r\nLeave {audience} as written. 💡';
+  const { reply, meta, circuit, stages } = await session.turn(
+    'Draft a letter to Zoë with this body: ' + body,
+    { captureStages: true },
+  );
+  assert.equal(reply, 'Dear Zoë,\n\n' + body);
+  assert.equal(meta.status, 'document_literal');
+  const [passage] = circuit.byType('turn.passage');
+  const [step] = circuit.byType('plan.document_step');
+  assert.equal(attrFirst(step, 'passage'), passage.id);
+  assert.equal(attrFirst(step, 'content'), attrFirst(passage, 'text'));
+  const [invocation] = circuit.byType('tool.template_render');
+  assert.equal(attrFirst(invocation, 'source'), step.id);
+  const [executed] = parseSop(stages.find(({ name }) => name === 'tool_execution').output);
+  assert.equal(executed.type, 'tool.template_result');
+  assert.equal(attrFirst(executed, 'invocation'), invocation.id);
+  assert.equal(attrFirst(executed, 'value'), reply);
+  const [cnl] = circuit.byType('chat.reply');
+  assert.equal(attrFirst(cnl, 'source'), executed.id);
+  const [artifact] = circuit.byType('session.artifact');
+  assert.equal(attrFirst(artifact, 'kind'), 'letter');
+  assert.equal(attrFirst(artifact, 'text'), reply);
+  assert.equal(attrFirst(artifact, 'evidence_id'), executed.id);
+
+  const next = await session.turn('Shorten it.');
+  assert.equal(next.circuit.byType('sem.artifact_reference').length, 1);
+});
+
+test('document instructions and unsupported tone never become executable literal text', async (t) => {
+  for (const [text, syntax] of [
+    ['Draft a letter to Zoë: ask to reschedule.', letter],
+    ['Draft a friendly letter to Zoë with this body: 5 May works.', letter.replace('dependent="a"', 'dependent="a" dependent="friendly"')],
+  ]) {
+    const session = await sessionFor(t, syntax);
+    const { meta, circuit } = await session.turn(text);
+    assert.equal(meta.status, 'document_unavailable');
+    for (const type of ['plan.document_step', 'tool.template_render', 'tool.template_result', 'session.artifact']) {
+      assert.equal(circuit.byType(type).length, 0, type);
+    }
+  }
+});

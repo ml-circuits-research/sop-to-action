@@ -28,7 +28,7 @@ const knowledge = new URL('../../knowledge/', import.meta.url);
 const read = (path) => readFileSync(new URL(path, knowledge), 'utf8');
 const file = (path) => fileURLToPath(new URL(path, knowledge));
 const syntaxSchema = fileURLToPath(new URL('../../../soplang-nlu/schemas/syntax/schema.sop', import.meta.url));
-const schemaFiles = ['syntax/normalization', 'syntax/lexical-span', 'semantic/reference', 'semantic/artifact-reference', 'semantic/resolution-state', 'syntax/source-envelope', 'data/record', 'data/edge', 'data/label', 'planning/plan', 'planning/fiction', 'planning/edit-source', 'planning/edit-method', 'dialogue/edit', 'execution/span-edit', 'execution/field-compare', 'planning/claims', 'planning/claim-method', 'dialogue/claims', 'planning/output-bound', 'planning/bounded-description', 'dialogue/source-excerpt', 'dialogue/bound-source', 'dialogue/unplanned-bound', 'dialogue/bounded-composition', 'planning/graph-path', 'planning/state-space', 'dialogue/composition', 'planning/request-ports', 'planning/label-alternative', 'planning/arithmetic', 'planning/sequence', 'planning/text-transform', 'planning/artifact', 'planning/artifact-revision', 'planning/description', 'planning/extract-source', 'planning/extract', 'execution/extract', 'execution/arithmetic', 'execution/stage', 'execution/rule', 'execution/tools', 'dialogue/realization', 'dialogue/session-artifact'];
+const schemaFiles = ['syntax/normalization', 'syntax/lexical-span', 'semantic/reference', 'semantic/artifact-reference', 'semantic/resolution-state', 'syntax/source-envelope', 'data/record', 'data/edge', 'data/label', 'planning/plan', 'planning/fiction', 'planning/edit-source', 'planning/document-grounding', 'planning/document-compose', 'planning/edit-method', 'dialogue/edit', 'execution/span-edit', 'execution/field-compare', 'planning/claims', 'planning/claim-method', 'dialogue/claims', 'planning/output-bound', 'planning/bounded-description', 'dialogue/source-excerpt', 'dialogue/bound-source', 'dialogue/unplanned-bound', 'dialogue/bounded-composition', 'planning/graph-path', 'planning/state-space', 'dialogue/composition', 'planning/request-ports', 'planning/label-alternative', 'planning/arithmetic', 'planning/sequence', 'planning/text-transform', 'planning/artifact', 'planning/artifact-revision', 'planning/description', 'planning/extract-source', 'planning/extract', 'execution/extract', 'execution/arithmetic', 'execution/stage', 'execution/rule', 'execution/tools', 'dialogue/realization', 'dialogue/session-artifact'];
 
 function validate(validator, wires, referenceWires = []) {
   const check = validator.validate(wires, { strictUnknownTypes: true, referenceWires });
@@ -88,6 +88,18 @@ function render(inputs, node) {
   }, { text: 'string', source: 'ref', template: 'ref' })] };
 }
 
+function renderTemplateValue(inputs, node) {
+  const template = inputs.find((wire) => wire.id === attrFirst(node, 'template'));
+  const source = inputs.find((wire) => wire.id === attrFirst(node, 'source'));
+  if (template?.type !== 'cnl.template' || !source || source === template || inputs.length !== 2) {
+    throw new Error('Invalid template invocation ' + node.id);
+  }
+  const value = interpolateCnl(template, key => attrValues(source, key));
+  return { add: [new Circuit().makeWire(node.id + '.result', 'tool.template_result', {
+    invocation: node.id, value,
+  }, { invocation: 'ref', value: 'string' })] };
+}
+
 function compile(validator, store, stageName) {
   const declaration = read('stages/program.sop');
   const stages = parseWireStages(declaration);
@@ -123,6 +135,7 @@ function compile(validator, store, stageName) {
       ['indexed_lookup', (inputs, node) => lookup(store, inputs, node)],
       ['graph_lookup', (inputs, node) => graphLookup(store, inputs, node)],
       ['render_template', render],
+      ['render_template_value', renderTemplateValue],
       ['parse_expression', parseExpression],
       ['arithmetic', executeArithmetic],
       ['sequence_math', executeSequence],

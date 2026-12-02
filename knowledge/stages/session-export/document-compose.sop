@@ -1,0 +1,9 @@
+@session.export_document graph.rule
+  when="turn.context number=?turn"
+  when="chat.reply id=?reply source=?result template=?template result=document_literal text=?text"
+  when="cnl.template id=?template scope=document status=document_literal"
+  when="tool.template_result id=?result invocation=?invocation value=?text"
+  when="tool.template_render id=?invocation source=?step"
+  when="plan.document_step id=?step ready=?ready"
+  when="plan.document_ready id=?ready format=?format"
+  emit="session.artifact kind=?format string.text=?text turn=?turn string.reply_id=?reply string.evidence_id=?result"
