@@ -6,3 +6,7 @@
 @graph.rule.emit core.slot of=graph.rule key=emit kind=string many=true
 @graph.rule.update core.slot of=graph.rule key=update kind=string many=true
 @graph.rule.consume core.slot of=graph.rule key=consume kind=var many=true
+
+# A reusable value class binds through the same all.member selector as any list.
+@graph.value_class core.type of=graph.value_class closed=true
+@graph.value_class.member core.slot of=graph.value_class key=member kind=string many=true required=true

@@ -215,3 +215,16 @@ An offline experiment paired a frozen SOP catalog of seven operation description
 | Lexical and dense hybrid | 27 | 33 | 4 | 3.38 ms |
 
 Times include query encoding for the dense methods on a single ARM64 CPU thread. Cold model/tokenizer initialization took 65 ms. Two runs reproduced all 1,029 scores. The dense-only cutoff rejected 43/49 inputs, so its low control acceptance came with low coverage. These classifiers produce a shortlist and leave binding, execution, and semantic success unmeasured. The production chat continues to use SOP rules. [Model revision, dependencies, timings and reproduction](https://github.com/ml-circuits-research/sop-to-action/tree/main/eval/retrieval)
+
+## Directed property requests
+
+A 22-case independently authored panel froze the expected roles, evidence and outcomes before recording real BrainVSS syntax. Replaying the same snapshot through the normal chat entry point on a controlled graph gave the following results. [Frozen inputs, graph, checker and replay](https://github.com/ml-circuits-research/sop-to-action/tree/main/eval/fixtures/property-request-transfer)
+
+| Evidence and delivered reply | Baseline 417d5c2 | Directed request frames |
+| --- | ---: | ---: |
+| Direct object | 0/5 | 4/5 |
+| Recipient and object | 0/5 | 5/5 |
+| Modal request to the assistant | 0/4 | 4/4 |
+| Negative controls without an incorrect lookup | 8/8 | 8/8 |
+
+The candidate delivered eleven sourced values, one correct missing result, and one correct ambiguity. All reader inputs were scorable. One positive used “Provide” and did not form a goal. The 32-case description panel remained at 10/19 positive and 13/13 negative matches. Frozen replays of the 340 fixed turns, the 16 WildBench development turns and both reserved WildChat samples (332 and 333 turns) produced no changed replies. The capability ranker was never used to obtain these property results.

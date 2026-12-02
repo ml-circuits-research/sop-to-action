@@ -128,7 +128,7 @@ Parallel syntactic wires joined by conjunctions.
 
 ## Planning
 
-The active program grounds supported interrogatives and paired imperatives with or without a supported explicit criterion. For lookup, refinement selects a method and emits one step or two ordered steps with a join. Arithmetic, sequence, and text transformation use their own typed goals and steps within the same stage program. Lowering emits typed invocations. [Planning schema](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/schema/planning/plan.sop) · [Worked trace](architecture.md)
+The active program grounds supported interrogatives, directed singular requests, and paired imperatives with optional explicit criteria. For lookup, refinement selects a method and emits one step or two ordered steps with a join. Arithmetic, sequence, and text transformation use their own typed goals and steps within the same stage program. Lowering emits typed invocations. [Planning schema](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/schema/planning/plan.sop) · [Worked trace](architecture.md)
 
 ### `ground.lexeme`
 
@@ -175,6 +175,52 @@ A declarative binding from a syntactic property phrase to a planning relation.
 | `source` | 1 | ref to `syntax.clause` | Present-tense copular question. |
 | `question` | 1 | ref to `syntax.nominal` | Interrogative word. |
 | `property` | 1 | ref to `syntax.nominal` | Grammatical subject or complement that names the property. |
+
+### Directed request grounding
+
+The request frame licenses a verb and specifies whether it takes one direct object or a recipient followed by a direct object. A modal question supplies the listener as its grammatical subject. In “Could you tell me the capital of Estonia?”, `you` is the listener, `me` is the recipient, and `the capital` is the object. The property rules join that object to its own `of` relation, which supplies the referent `Estonia`. Participant references reserve the listener and recipient so the property binder cannot use either as the referent. A copular property question supplies its interrogative as a participant for the same ownership check. [Request frames](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/preferences/defaults/request-ports.sop) · [Port rules](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/syntax-to-plan/request-ports.sop) · [Property rules](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/syntax-to-plan/property.sop)
+
+### `ground.request_text`
+
+A shared grounding witness for a nonempty turn that passes the quotation-punctuation guard. Both directed request moods and description scope use this witness.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `input` | 1 | ref to `turn.input` | Original turn checked for text and quotation punctuation. |
+
+### `ground.request_form`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `verb` | 1+ | string | Lexical verbs admitted by this request frame. |
+| `layout` | 1 | `object`, `recipient_object` | One object, or a recipient followed by the object in complement order. |
+| `operation` | 1 | atom | Operation licensed by this frame. |
+
+### `ground.request_head`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `source` | 1 | ref to `syntax.clause` | Imperative or modal interrogative that owns the request. |
+| `verb` | 1 | string | Folded verb admitted by the frame. |
+| `participant` | 0–1 | ref to `syntax.nominal` | Listener in the subject position of an admitted modal interrogative. |
+
+### `ground.request_ports`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `source` | 1 | ref to `syntax.clause` | Clause that owns the argument roles. |
+| `object` | 1 | ref to `syntax.nominal` | Direct object selected by the frame. |
+| `participant` | 0+ | refs to `syntax.nominal` | Listener from the request head and any explicit recipient, in that order. |
+| `operation` | 1 | atom | Operation supplied by the frame that selected the object. |
+
+### `ground.property_target`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `source` | 1 | ref to `syntax.clause` | Clause that owns the property request. |
+| `property` | 1 | ref to `syntax.nominal` | Nominal naming the property and owning the relation to its referent. |
+| `relation` | 1 | atom | Canonical relation selected for the property noun. |
+| `participant` | 0+ | refs to `syntax.nominal` | Interrogative or request participants excluded from the referent role. |
 
 ### `ground.description_lexeme`
 
@@ -965,6 +1011,14 @@ Unresolved-input observation emitted by the generic scheduler when a blockage-ob
 | `node` | 1 | ref | Activation waiting for an input. |
 | `expected` | 1 | atom | ID of the missing wire. The absent target is represented as an atom. |
 
+### `graph.value_class`
+
+A reusable list of literal strings. A selector binds its members with `all.member` before testing membership on another wire.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `member` | 1+ | string | One admitted value in the class. Repeat the attribute for additional values. |
+
 ### `graph.rule`
 
 An ordered set of typed selectors with a consequent. Rule declarations live in the stage's rule world. [Rule schema](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/schema/execution/rule.sop) · [Interpreter](https://github.com/ml-circuits-research/sop-to-action/blob/main/src/core/graph-rules.mjs) · [Preflight](https://github.com/ml-circuits-research/sop-to-action/blob/main/src/core/graph-rule-preflight.mjs)
@@ -987,10 +1041,22 @@ A rule needs at least one `emit`, `update`, or `consume`. Selectors omit the lea
 
 - **Positive joins.** The selector type chooses a wire type. A bare field tests decoded values. Constants compare case-insensitively. A variable binds the decoded value on its first occurrence and compares subsequent bindings exactly. `id` addresses the wire ID. Each repeated selector is joined to the current binding.
 - **Virtual fields.** `first.` and `last.` select an end of an ordered attribute. `all.` returns its full ordered list and `rest.` drops the first item. `count.` gives its length, including zero. `fold.` gives lowercase values. `next.` gives the safe-integer successor of a single integer value. `field.var.NAME` reads the attribute named by a bound scalar variable and `count.field.var.NAME` counts its values.
-- **Comparisons in the core interpreter.** `matches.` applies a constant JavaScript regular expression with `iu` flags. `capture.` uses such a regex to bind named groups. `different.` tests inequality with a literal or an already bound variable. `adjacent.` takes a quoted pair of variables and binds neighboring values. `before.` compares a scalar with a bound scalar in lexical order. `outside.` checks that a value is absent from a bound list. These operators can address virtual fields, as in `different.id=?goal`.
+- **Comparisons in the core interpreter.** `matches.` applies a constant JavaScript regular expression with `iu` flags. `capture.` uses such a regex to bind named groups. `different.` tests inequality with a literal or an already bound variable. `adjacent.` takes a quoted pair of variables and binds neighboring values. `before.` compares a scalar with a bound scalar in lexical order. `inside.` tests exact membership in a bound list or a quoted nonempty set of SOP literal tokens. `outside.` tests absence from a bound list. `range.` tests a decimal integer against two inclusive integer bounds in a quoted string, in lower-to-upper order. Bounds may be negative and comparisons use exact integer arithmetic. These operators can address virtual fields, as in `inside.fold.auxiliary=?modals` and `range.count.dependent="0 2"`.
 - **Negative guards.** Each `unless` checks the circuit snapshot at the start of its numeric stratum with the positive binding. Wires emitted in the same stratum can feed later positive matches. They do not enter the negative snapshot.
 - **Outputs.** `ref.field` writes one reference, `refs.field` expands an ordered list into references, `string.field` forces a string, and repeated `words.field` joins scalar or list parts with spaces. A plain field writes a scalar, with explicit literal token kinds preserved and variable scalars encoded by the emitter. `as=?name` binds a generated ID for references elsewhere in the same firing. `at` addresses an already matched ID. Each output accepts at most one of these address fields. Replacements and consumption require a matched witness.
 - **Preflight and execution.** Read patterns must use declared input, internal, or output types. Writes must use declared internal or output types. Statically named fields must be allowed by the closed schema. Dynamically selected fields resolve at runtime. The wave executor enforces the stage write and retraction signature, and the stage validates its typed inputs, outputs, and references. Rules run under the firing budget. Firings record rule IDs, matched wire IDs, and produced and consumed wires for replay.
+
+These selector fragments use the installed `graph.value_class`, `syntax.clause`, and `syntax.nominal` fields.
+
+```sop
+@request.modals graph.value_class member="can" member="could" member="would"
+
+when="graph.value_class id=request.modals all.member=?modals"
+when="syntax.clause count.auxiliary=1 inside.fold.auxiliary=?modals"
+when="syntax.nominal range.count.dependent=\"0 2\""
+```
+
+`inside.fold.auxiliary` folds the clause value before checking the class, so a class used this way stores lowercase members. The integer range includes zero, one, and two dependents. A count supplies zero for an absent attribute, whereas a range over a missing scalar has no value to compare.
 
 ## Static action design
 

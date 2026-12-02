@@ -66,3 +66,26 @@ Use the [request typology](action-tool-design.md#request-typology) to select a c
 These are acceptance questions for development. The coverage inventory distinguishes cases already exercised from open work. Multiple passing wordings with identical syntax provide one kind of evidence. Independent graph shapes, negative controls, interventions and turns sampled outside development test different failure modes. At the dialogue level, report the earliest empty boundary, exact outcomes, scored checks and the unscored denominator together.
 
 The current practice-generator experiment did not pass architectural review. Its numeric recipes embedded executable expressions in JSON strings inside SOP, and request-specific JavaScript decided which recipes to use. The production program has no such binding. A future implementation needs individually addressable, schema-checked method, constraint and operand wires. A planner must show which requirements each candidate covers before lowering to generic execution primitives.
+
+## Compact conditions over a circuit
+
+A wire schema defines the allowed fields and their cardinalities. A graph rule matches a subgraph and connects the matched roles to its outputs. A CNL template renders an already bound result. These three mechanisms have distinct contracts even when each is described informally as a template.
+
+The following selectors are used by the installed program. A named set can change through a SOP data declaration. Integer intervals include both endpoints. Missing scalar values do not match. A count projection can match zero when the field is absent.
+
+```sop
+@request.modals graph.value_class member="can" member="could" member="would"
+```
+
+```text
+when="graph.value_class id=request.modals all.member=?modals"
+when="syntax.clause form=interrogative count.auxiliary=1 inside.fold.auxiliary=?modals"
+```
+
+The extractive grounding rule uses `range.count.dependent="0 2"` for the number of dependent words on a nominal and checks the actual words separately. A structural property can be established by another SOP rule: `ground.request_text` references the original turn after it passes the nonempty, unquoted-text guard. Several request patterns can then require the same witness. The matcher also supports shared variables across wires, role references, negative evidence and scoped alternatives. These conditions help separate an unbound request or a quoted mention from an executable one. [Value-class schema](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/schema/execution/rule.sop) · [Request compiler](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/syntax-to-plan/request-ports.sop)
+
+### Binding property requests across grammatical forms
+
+“Name the capital of Portugal” and “Could you tell us the capital of Iceland?” compile to the same property lookup with different entity bindings. First, the compiler binds the action and, for a modal request, its addressee. It then matches one object or an ordered recipient and object using the declared request forms. The property rule reads the singular property noun, its attached `of` relation and the owner. The same rule serves the pre-existing copular question form. The schema keeps the addressed participant distinct from the subject of the lookup. One request can introduce several participants without increasing the number of query rules per entity or predicate.
+
+The same request ports admit “Could you define osmosis?” for a description lookup. Separate grounding guards reject unsupported qualifiers. In measured live SQLite runs, the property examples returned Lisbon and Reykjavík, and the definition returned an indexed description. BrainVSS read “Define photosynthesis.” as a fragment with “Define” inside a nominal. That parse did not establish an action verb. [Request form declarations](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/preferences/defaults/request-ports.sop) · [Evidence and transfer scores](evaluation.md#directed-property-requests)

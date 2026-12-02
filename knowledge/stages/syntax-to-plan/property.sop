@@ -13,15 +13,28 @@
   when="ground.property word=?name question=?word"
   emit="ground.property_roles ref.source=?clause ref.question=?question ref.property=?property"
 
-@property.goal graph.rule stage=1
+@property.bind_question graph.rule stage=1
   when="ground.property_roles source=?clause question=?question property=?property"
   when="syntax.nominal id=?question fold.head=?word"
-  when="syntax.nominal id=?property count.dependent=1 fold.dependent=the fold.head=?name"
+  when="syntax.nominal id=?property fold.head=?name"
   when="ground.property word=?name question=?word relation=?relation"
-  when="syntax.relation id=?edge from=?property count.marker=1 fold.marker=of count.negation=0 to=?entity different.to=?question different.to=?property"
+  emit="ground.property_target ref.source=?clause ref.property=?property ref.participant=?question relation=?relation"
+
+@property.bind_object graph.rule stage=2
+  when="ground.request_ports source=?clause object=?property operation=property all.participant=?participants"
+  when="syntax.nominal id=?property fold.head=?name"
+  when="ground.property word=?name relation=?relation"
+  unless="ground.property word=?name different.relation=?relation"
+  unless="ground.request_ports source=?clause different.operation=property"
+  emit="ground.property_target ref.source=?clause ref.property=?property refs.participant=?participants relation=?relation"
+
+@property.goal graph.rule stage=3
+  when="ground.property_target source=?clause property=?property relation=?relation all.participant=?participants"
+  when="syntax.nominal id=?property count.dependent=1 fold.dependent=the"
+  when="syntax.relation id=?edge from=?property count.marker=1 fold.marker=of count.negation=0 to=?entity outside.to=?participants different.to=?property"
   when="syntax.nominal id=?entity head=?head all.dependent=?prefix"
   unless="syntax.clause different.id=?clause"
   unless="syntax.relation different.id=?edge"
-  unless="syntax.nominal different.id=?question different.id=?property different.id=?entity"
+  unless="syntax.nominal outside.id=?participants different.id=?property different.id=?entity"
   unless="syntax.coordination"
   emit="plan.goal ref.source=?clause ref.property_source=?edge relation=?relation words.label=?prefix words.label=?head"

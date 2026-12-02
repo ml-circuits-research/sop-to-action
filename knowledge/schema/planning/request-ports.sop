@@ -1,0 +1,24 @@
+@ground.request_text core.type of=ground.request_text closed=true
+@ground.request_text.input core.slot of=ground.request_text key=input kind=ref type=turn.input required=true
+
+@ground.request_form core.type of=ground.request_form closed=true
+@ground.request_form.verb core.slot of=ground.request_form key=verb kind=string required=true many=true
+@ground.request_form.layout core.slot of=ground.request_form key=layout enum=object enum=recipient_object required=true
+@ground.request_form.operation core.slot of=ground.request_form key=operation kind=atom required=true
+
+@ground.request_head core.type of=ground.request_head closed=true
+@ground.request_head.source core.slot of=ground.request_head key=source kind=ref type=syntax.clause required=true
+@ground.request_head.verb core.slot of=ground.request_head key=verb kind=string required=true
+@ground.request_head.participant core.slot of=ground.request_head key=participant kind=ref type=syntax.nominal
+
+@ground.request_ports core.type of=ground.request_ports closed=true
+@ground.request_ports.source core.slot of=ground.request_ports key=source kind=ref type=syntax.clause required=true
+@ground.request_ports.object core.slot of=ground.request_ports key=object kind=ref type=syntax.nominal required=true
+@ground.request_ports.participant core.slot of=ground.request_ports key=participant kind=ref type=syntax.nominal many=true
+@ground.request_ports.operation core.slot of=ground.request_ports key=operation kind=atom required=true
+
+@ground.property_target core.type of=ground.property_target closed=true
+@ground.property_target.source core.slot of=ground.property_target key=source kind=ref type=syntax.clause required=true
+@ground.property_target.property core.slot of=ground.property_target key=property kind=ref type=syntax.nominal required=true
+@ground.property_target.relation core.slot of=ground.property_target key=relation kind=atom required=true
+@ground.property_target.participant core.slot of=ground.property_target key=participant kind=ref type=syntax.nominal many=true

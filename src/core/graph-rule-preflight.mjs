@@ -33,7 +33,10 @@ export function preflightGraphRules(rules, stage, { schemaValidator, world } = {
         }
         if (!schemaValidator) continue;
         if (!schemaValidator.types.has(type)) fail(where, `type ${type} has no SOP schema`);
-        for (const { slot } of fields) {
+        for (const { slot, operator } of fields) {
+          if (reading && ['inside', 'range'].includes(operator) && /^(?:all|rest)\./u.test(slot)) {
+            fail(`${where}.${slot}`, `${operator} requires a scalar field projection`);
+          }
           const key = factSlot(slot, reading);
           if (key && !schemaValidator.permitsSlot(type, key)) {
             fail(`${where}.${slot}`, `field ${key} is absent from the closed schema for ${type}`);

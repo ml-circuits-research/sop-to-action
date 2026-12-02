@@ -1,0 +1,5 @@
+@request.property.object ground.request_form verb="name" verb="identify" verb="state" layout=object operation=property
+@request.property.recipient ground.request_form verb="tell" verb="give" layout=recipient_object operation=property
+@request.modals graph.value_class member="can" member="could" member="would"
+@request.recipients graph.value_class member="me" member="us"
+@request.definition.object ground.request_form verb="define" layout=object operation=term_definition

@@ -4,7 +4,7 @@
   when="turn.passage id=?passage boundary=?boundary"
   when="nlu.source_envelope id=?boundary purpose=extract verb=?verb"
   when="syntax.clause id=?source form=imperative fold.verb=?verb count.auxiliary=0 count.negation=0 count.subject=0 count.modifier=0 count.ellipsis=0 count.complement=1 complement=?object"
-  when="syntax.nominal id=?object matches.head=\"^(text|passage|article|paragraph|this|following)$\" matches.count.dependent=\"^[0-2]$\""
+  when="syntax.nominal id=?object matches.head=\"^(text|passage|article|paragraph|this|following)$\" range.count.dependent=\"0 2\""
   unless="syntax.nominal id=?object matches.dependent=\"^(?!(?:the|this|following)$).+$\""
   unless="syntax.clause id=?source different.discourse=please"
   unless="syntax.clause different.id=?source"

@@ -4,3 +4,6 @@
 @description.give ground.description_lexeme verb="give" frame=definition
 @description.explain ground.description_lexeme verb="explain" frame=definition
 @description.define ground.description_lexeme verb="define" frame=definition
+
+@description.definition_head graph.value_class member="meaning" member="definition"
+@description.wrapper_article graph.value_class member="a" member="the"

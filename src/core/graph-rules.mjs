@@ -1,13 +1,21 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { ExecutionLimit } from './wave-executor.mjs';
-import { parseSop, readVal, writeVal, attrFirst, attrValues } from './sop.mjs';
+import { parseSop, tokenizeSop, readVal, writeVal, attrFirst, attrValues } from './sop.mjs';
+
+const inputOperators = new Set(['matches', 'capture', 'different', 'adjacent', 'outside', 'inside', 'before', 'range']);
+
+function integer(value) {
+  return typeof value === 'string' && /^-?\d+$/u.test(value) ? BigInt(value) : null;
+}
 
 // Each selector is one SOP node declaration without its id. Variables join
 // decoded atom/string/ref values. The selector's id slot addresses the node id.
 // all.slot and rest.slot bind ordered values, adjacent.slot joins neighboring values,
 // before.slot compares a scalar with a bound value in lexical order,
-// outside.slot excludes members of a bound list, and next.slot reads an integer successor.
+// inside.slot matches a member of a bound list or literal set, outside.slot excludes
+// members of a bound list, and range.slot checks inclusive integer bounds.
+// next.slot reads an integer successor.
 // field.var.slot reads the exact attribute named by an already bound slot variable.
 // capture.slot binds the named groups of a regular expression.
 // In outputs, refs.slot copies a bound list and words.slot joins text parts with spaces.
@@ -16,7 +24,7 @@ function selector(text, output = false) {
   if (extra.length) throw new Error(`Expected one graph selector: ${text}`);
   const fields = Object.entries(wire.attrs).flatMap(([key, rawValues]) => rawValues.map((raw) => {
     const mode = key.split('.')[0];
-    const operator = ['matches', 'capture', 'different', 'adjacent', 'outside', 'before'].includes(mode) && !output ? mode : 'equal';
+    const operator = !output && inputOperators.has(mode) ? mode : 'equal';
     const slot = operator === 'equal' ? key : key.slice(mode.length + 1);
     const value = readVal(raw);
     const regex = ['matches', 'capture'].includes(operator) ? new RegExp(value.v, 'iu') : null;
@@ -28,7 +36,22 @@ function selector(text, output = false) {
     }
     if (operator === 'before' && value.kind !== 'var') throw new Error(`Before selector requires a bound variable: ${text}`);
     if (operator === 'outside' && value.kind !== 'var') throw new Error(`Outside selector requires a list variable: ${text}`);
-    return { slot, operator, value, pair, regex };
+    let members;
+    if (operator === 'inside' && value.kind !== 'var') {
+      const entries = value.kind === 'string' ? tokenizeSop(value.v).map(readVal) : [];
+      if (!entries.length || entries.some((entry) => entry.kind === 'var' || (entry.kind === 'ref' && !entry.v))) {
+        throw new Error(`Inside selector requires a list variable or a nonempty literal set: ${text}`);
+      }
+      members = new Set(entries.map(({ v }) => v));
+    }
+    let bounds;
+    if (operator === 'range') {
+      bounds = value.kind === 'string' ? value.v.trim().split(/\s+/u).map(integer) : [];
+      if (bounds.length !== 2 || bounds.some((bound) => bound === null) || bounds[0] > bounds[1]) {
+        throw new Error(`Range selector requires two ordered integer bounds: ${text}`);
+      }
+    }
+    return { slot, operator, value, pair, regex, members, bounds };
   }));
   return { type: wire.type, fields };
 }
@@ -111,7 +134,7 @@ function* onFact(fact, fields, binding, index = 0) {
     yield binding;
     return;
   }
-  const { slot, operator, value, pair, regex } = field;
+  const { slot, operator, value, pair, regex, members, bounds } = field;
   const variable = value.kind === 'var';
   const dynamic = /^(count\.)?field\.var\.(.+)$/u.exec(slot);
   const attribute = dynamic && binding.get(dynamic[2]);
@@ -149,9 +172,17 @@ function* onFact(fact, fields, binding, index = 0) {
       if (typeof actual === 'string' && typeof other === 'string' && actual < other) {
         yield* onFact(fact, fields, binding, index + 1);
       }
-    } else if (operator === 'outside') {
+    } else if (operator === 'inside' || operator === 'outside') {
       const list = binding.get(value.v);
-      if (Array.isArray(list) && !list.includes(actual)) yield* onFact(fact, fields, binding, index + 1);
+      const matches = members ? members.has(actual) : Array.isArray(list) && list.includes(actual);
+      if (operator === 'inside' ? matches : Array.isArray(list) && !matches) {
+        yield* onFact(fact, fields, binding, index + 1);
+      }
+    } else if (operator === 'range') {
+      const number = integer(actual);
+      if (number !== null && number >= bounds[0] && number <= bounds[1]) {
+        yield* onFact(fact, fields, binding, index + 1);
+      }
     } else {
       const extended = variable ? bind(binding, value.v, actual) : equal(actual, value.v) && binding;
       if (extended) yield* onFact(fact, fields, extended, index + 1);

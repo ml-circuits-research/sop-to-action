@@ -1,7 +1,10 @@
 @syntax wire.stage
   name=syntax_to_plan entry=exec.graph interface=graph_rewrite root=true
   input_schema=syntax output_schema=goal
-  rule_world=syntax-to-plan/rules.sop rule_world=syntax-to-plan/property.sop rule_world=syntax-to-plan/arithmetic.sop
+  rule_world=syntax-to-plan/rules.sop rule_world=syntax-to-plan/property.sop
+  rule_world=syntax-to-plan/request-ports.sop context_world=preferences/defaults/request-ports.sop
+  input_type=ground.request_form internal_type=ground.request_text internal_type=ground.request_head internal_type=ground.request_ports internal_type=ground.property_target
+  rule_world=syntax-to-plan/arithmetic.sop
   rule_world=syntax-to-plan/sequence.sop rule_world=syntax-to-plan/text-transform.sop
   rule_world=syntax-to-plan/followup.sop rule_world=syntax-to-plan/artifact.sop rule_world=syntax-to-plan/descriptions.sop rule_world=syntax-to-plan/label-alternative.sop
   binding_world=syntax-to-plan/expressions.sop
@@ -12,7 +15,7 @@
   input_type=ground.lexeme input_type=ground.pair_lexeme input_type=ground.criterion input_type=turn.input
   input_type=ground.expression_grammar input_type=ground.sequence_request input_type=ground.sequence_start
   context_world=preferences/defaults/description-grounding.sop
-  input_type=ground.sequence_verb input_type=ground.artifact_word input_type=ground.description_lexeme
+  input_type=ground.sequence_verb input_type=ground.artifact_word input_type=ground.description_lexeme input_type=graph.value_class
   internal_type=ground.expression internal_type=ground.text_candidate
   output_type=plan.goal output_type=plan.arithmetic_goal output_type=plan.arithmetic_node
   output_type=plan.sequence_goal output_type=plan.text_goal

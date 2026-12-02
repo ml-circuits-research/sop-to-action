@@ -61,3 +61,49 @@ const continuedGoal = '@goal plan.goal source=$clause context=$previous property
 propertyCases.push(example('result_to_reply', 'delivered-factual-focus', 'render-new-value-with-prior-property',
   [carriedProperty, '@clause syntax.clause form=fragment', continuedGoal, method, graphStep, sourceEdge, found].join('\n'),
   statement + '\n' + render));
+
+// The request grammar, lexical operation, and bound property vary independently.
+function directed({ verb = 'name', mood, person = 'you', recipient, noun = 'currency',
+  entity = 'Japan', extraClause = '', extraNoun = '', extra = '', raw = 'A directed request.' } = {}) {
+  const q = JSON.stringify;
+  return [
+    '@turn turn.input text=' + q(raw),
+    '@clause syntax.clause form=' + (mood ? 'interrogative' : 'imperative') + ' verb=' + q(verb)
+      + (mood ? ' auxiliary=' + q(mood) + ' subject=$actor' : '')
+      + (recipient ? ' complement=$recipient' : '') + ' complement=$property' + extraClause,
+    ...(mood ? ['@actor syntax.nominal head=' + q(person)] : []),
+    ...(recipient ? ['@recipient syntax.nominal head=' + q(recipient)] : []),
+    '@property syntax.nominal dependent="the" head=' + q(noun) + extraNoun,
+    '@entity syntax.nominal head=' + q(entity), relation, extra,
+  ].join('\n');
+}
+
+for (const [name, options, expected] of [
+  ['simple-imperative', {}, goal('currency', 'Japan')],
+  ['modal-object', { mood: 'Could', verb: 'IDENTIFY', noun: 'country' }, goal('country', 'Japan')],
+  ['modal-with-recipient', { mood: 'would', verb: 'tell', recipient: 'us' }, goal('currency', 'Japan')],
+  ['recipient-in-imperative', { verb: 'give', recipient: 'me', noun: 'author' }, goal('author', 'Japan')],
+  ['negated', { extraClause: ' negation="not"' }, ''],
+  ['wrong-recipient', { verb: 'tell', recipient: 'them' }, ''],
+  ['wrong-agent', { mood: 'can', person: 'Kim' }, ''],
+  ['missing-role', { verb: 'tell' }, ''],
+  ['quoted', { raw: '"Name the currency of Japan."' }, ''],
+  ['two-owners', { extra: '@other syntax.nominal head="Sato"' }, ''],
+  ['conditional-modal', { mood: 'might' }, ''],
+  ['temporal', { extraNoun: ' dependent="previous"' }, ''],
+  ['data-declared-verb', { verb: 'specify', extra: '@new ground.request_form layout=object operation=property verb="specify"' }, goal('currency', 'Japan')],
+  ['conflicting-operation', { extra: '@conflict ground.request_form layout=object operation=term_definition verb="name"' }, ''],
+]) {
+  propertyCases.push(example('syntax_to_plan', 'directed-property-ports', name, directed(options), expected));
+}
+
+for (const [name, term, fields, expected] of [
+  ['modal-term', 'osmosis', '', '@goal plan.goal source=$clause relation=description label="osmosis"'],
+  ['missing-referent', 'it', '', ''],
+  ['creation-with-indefinite', 'variable', ' dependent="a"', ''],
+]) {
+  const input = ['@turn turn.input text="A request addressed to the assistant."',
+    '@clause syntax.clause form=interrogative auxiliary="could" verb="define" subject=$actor complement=$term',
+    '@actor syntax.nominal head="you"', '@term syntax.nominal head=' + JSON.stringify(term) + fields].join('\n');
+  propertyCases.push(example('syntax_to_plan', 'directed-description-ports', name, input, expected));
+}

@@ -1,0 +1,55 @@
+# The adapters preserve quoted literals. Require an unquoted nonempty turn
+# before treating its words as a directive.
+@request.unquoted graph.rule
+  when="turn.input id=?input matches.text=\"\\\\S\""
+  unless="turn.input matches.text=\"[\\\"“”«»„\\\\x60]|(?<![\\\\p{L}\\\\p{N}])['‘’]|['‘’](?![\\\\p{L}\\\\p{N}])\""
+  emit="ground.request_text ref.input=?input"
+
+# Two grammatical moods share the same action/argument compiler. Only verbs
+# declared by a frame can enter it. Mentioned instructions stay opaque.
+@request.imperative graph.rule
+  when="syntax.clause id=?source form=imperative fold.verb=?verb count.negation=0 count.modifier=0 count.subject=0 count.auxiliary=0 count.ellipsis=0"
+  when="ground.request_form verb=?verb"
+  unless="syntax.clause different.id=?source"
+  unless="syntax.clause id=?source different.discourse=please"
+  unless="syntax.coordination"
+  when="ground.request_text"
+  emit="ground.request_head ref.source=?source string.verb=?verb"
+
+@request.modal graph.rule
+  when="graph.value_class id=request.modals all.member=?modals"
+  when="syntax.clause id=?source form=interrogative fold.verb=?verb count.negation=0 count.modifier=0 count.subject=1 subject=?listener count.auxiliary=1 inside.fold.auxiliary=?modals count.ellipsis=0"
+  when="syntax.nominal id=?listener fold.head=you count.dependent=0"
+  when="ground.request_form verb=?verb"
+  unless="syntax.clause different.id=?source"
+  unless="syntax.clause id=?source different.discourse=please"
+  unless="syntax.coordination"
+  when="ground.request_text"
+  emit="ground.request_head ref.source=?source string.verb=?verb ref.participant=?listener"
+
+@request.single_object graph.rule stage=1
+  when="ground.request_head source=?source verb=?verb all.participant=?participants"
+  when="ground.request_form verb=?verb layout=object operation=?operation"
+  when="syntax.clause id=?source count.complement=1 complement=?object"
+  when="syntax.nominal id=?object outside.id=?participants"
+  emit="ground.request_ports ref.source=?source ref.object=?object refs.participant=?participants operation=?operation"
+
+@request.recipient_object graph.rule stage=1
+  when="ground.request_head source=?source verb=?verb all.participant=?participants"
+  when="ground.request_form verb=?verb layout=recipient_object operation=?operation"
+  when="syntax.clause id=?source count.complement=2 first.complement=?recipient last.complement=?object different.last.complement=?recipient"
+  when="graph.value_class id=request.recipients all.member=?recipients"
+  when="syntax.nominal id=?recipient outside.id=?participants inside.fold.head=?recipients count.dependent=0"
+  when="syntax.nominal id=?object outside.id=?participants"
+  emit="ground.request_ports ref.source=?source ref.object=?object refs.participant=?participants ref.participant=?recipient operation=?operation"
+
+# A bare lexical term requests a definition. Qualified, demonstrative, and
+# compositional requests require their own evidence before binding the tool.
+@request.term_definition graph.rule stage=2
+  when="ground.request_ports source=?source object=?term operation=term_definition all.participant=?participants"
+  when="syntax.nominal id=?term"
+  when="turn.input"
+  unless="ground.request_ports source=?source different.operation=term_definition"
+  unless="syntax.nominal id=?term inside.fold.dependent=\"a an the\""
+  unless="syntax.relation"
+  emit="ground.description_target ref.source=?source ref.target=?term ref.nominal=?term refs.nominal=?participants"
