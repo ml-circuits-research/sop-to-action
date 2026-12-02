@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { suppliedPlanningEvidence } from './supplied-directive-cases.mjs';
 
 const extractCases = [];
 const wire = (...lines) => lines.flat().join('\n');
@@ -47,11 +48,12 @@ for (const [id, suffix, constraints, mode, limit] of [
       + constraints.map(part => ' dependent=' + quote(part)).join(''),
     '@constraint syntax.relation from=$clause to=$quantity marker="in"',
   ] : [];
+  const syntax = ['@clause syntax.clause form=imperative verb="Summarize" complement=$object',
+    '@object syntax.nominal head="passage" dependent="this"', ...count];
   const input = wire('@turn turn.input text=' + quote(text),
     '@passage turn.passage turn=$turn boundary="nlu.envelope.extract" directive_end=' + header.length
       + ' start=' + (header.length + 2) + ' end=' + text.length + ' text=' + quote(body),
-    '@clause syntax.clause form=imperative verb="Summarize" complement=$object',
-    '@object syntax.nominal head="passage" dependent="this"', count);
+    syntax, suppliedPlanningEvidence(header, syntax, 'clause', 'extract'));
   example('syntax_to_plan', 'extract-source-and-budget', id, input, mode ? goal(mode, limit) : '');
 }
 

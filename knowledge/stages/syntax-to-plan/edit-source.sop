@@ -1,26 +1,11 @@
-# The envelope reader supplies syntax only for the directive, independent of the passage.
+# Consume the shared outer-clause witness only for an editing envelope.
 @edit.request graph.rule
-  when="turn.passage id=?passage boundary=?boundary"
-  when="nlu.source_envelope id=?boundary purpose=edit verb=?verb"
-  when="syntax.clause id=?source form=imperative fold.verb=?verb count.auxiliary=0 count.negation=0 count.subject=0 count.ellipsis=0"
-  unless="syntax.clause id=?source different.discourse=please"
-  unless="syntax.coordination"
-  unless="syntax.relation to=?source"
-  unless="turn.passage different.id=?passage"
-  emit="ground.edit_request ref.source=?source ref.passage=?passage string.verb=?verb"
-
-# A modal request must address one bare second-person listener.
-@edit.modal_request graph.rule
-  when="turn.passage id=?passage boundary=?boundary"
-  when="nlu.source_envelope id=?boundary purpose=edit verb=?verb"
-  when="graph.value_class id=edit.request_modals all.member=?modals"
-  when="syntax.clause id=?source form=interrogative fold.verb=?verb count.auxiliary=1 inside.fold.auxiliary=?modals count.negation=0 count.subject=1 subject=?listener count.ellipsis=0"
-  when="syntax.nominal id=?listener fold.head=you count.dependent=0"
-  unless="syntax.clause id=?source different.discourse=please"
-  unless="syntax.coordination"
-  unless="syntax.relation to=?source"
-  unless="turn.passage different.id=?passage"
-  emit="ground.edit_request ref.source=?source ref.passage=?passage string.verb=?verb ref.listener=?listener"
+  when="ground.supplied_directive evidence=?directive"
+  when="sem.supplied_directive id=?directive turn=?turn passage=?passage envelope=?envelope clause=?source verb=?verb all.listener=?listeners"
+  when="turn.passage id=?passage turn=?turn boundary=?envelope"
+  when="nlu.source_envelope id=?envelope purpose=edit verb=?verb"
+  when="syntax.clause id=?source all.subject=?listeners"
+  emit="ground.edit_request ref.source=?source ref.passage=?passage string.verb=?verb refs.listener=?listeners"
 
 @edit.deictic_nominal graph.rule
   when="syntax.nominal id=?nominal inside.fold.head=\"this following below\" range.count.dependent=\"0 1\""

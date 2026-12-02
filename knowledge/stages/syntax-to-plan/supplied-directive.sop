@@ -1,0 +1,7 @@
+# Re-run the same role rules against the planning inputs. An externally
+# supplied tuple is usable only when its complete set of roles agrees.
+@ground.verify_supplied_directive graph.rule
+  when="sem.supplied_directive id=?directive turn=?turn passage=?passage envelope=?envelope clause=?clause form=?form verb=?verb verb_span=?verb_span all.listener=?listeners all.listener_span=?listener_spans all.modal_span=?modal_spans"
+  when="sem.supplied_directive_shape turn=?turn passage=?passage envelope=?envelope clause=?clause form=?form verb=?verb verb_span=?verb_span all.listener=?listeners all.listener_span=?listener_spans all.modal_span=?modal_spans"
+  unless="sem.supplied_directive different.id=?directive"
+  emit="ground.supplied_directive ref.evidence=?directive"

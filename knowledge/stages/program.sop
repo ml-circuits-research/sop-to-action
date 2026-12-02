@@ -3,6 +3,10 @@
   input_schema=syntax output_schema=semantics
   rule_world=syntax-to-semantics/reference.sop rule_world=syntax-to-semantics/resolution-state.sop
   rule_world=syntax-to-semantics/artifact-reference.sop input_type=session.artifact
+  rule_world=syntax-to-semantics/supplied-directive.sop rule_world=syntax-to-semantics/publish-supplied-directive.sop
+  internal_type=sem.supplied_directive_shape consume_type=sem.supplied_directive_shape output_type=sem.supplied_directive
+  context_world=stages/admission/source-envelope.sop context_world=preferences/defaults/supplied-directive.sop
+  input_type=nlu.source_envelope input_type=nlu.marker_slot input_type=nlu.source_layout
   rule_world=syntax-to-semantics/nominal-phrase.sop binding_world=syntax-to-semantics/nominal-phrase-bindings.sop
   context_world=preferences/defaults/nominal-phrase.sop input_type=sem.nominal_phrase_policy
   internal_type=sem.nominal_phrase_query output_type=sem.nominal_phrase output_type=sem.tentative_nominal_phrase
@@ -61,9 +65,11 @@
   internal_type=sem.terminal_constituent_query output_type=sem.terminal_constituent_check
   output_type=ground.article_title
   input_type=ground.article_edition internal_type=ground.article_selection internal_type=ground.article_publication_name
+  rule_world=syntax-to-semantics/supplied-directive.sop rule_world=syntax-to-plan/supplied-directive.sop
+  internal_type=sem.supplied_directive_shape internal_type=ground.supplied_directive
   rule_world=syntax-to-plan/extract-source.sop
-  context_world=stages/admission/source-envelope.sop context_world=preferences/defaults/extract-source.sop
-  input_type=turn.passage input_type=nlu.source_envelope input_type=nlu.marker_slot input_type=nlu.source_layout input_type=ground.extract_number
+  context_world=preferences/defaults/extract-source.sop
+  input_type=turn.passage input_type=nlu.source_envelope input_type=nlu.marker_slot input_type=nlu.source_layout input_type=ground.extract_number input_type=sem.supplied_directive
   internal_type=ground.extract_request internal_type=ground.extract_limit output_type=plan.extract_goal
 
   rule_world=syntax-to-plan/fiction.sop context_world=preferences/defaults/fiction.sop

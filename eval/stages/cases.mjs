@@ -17,6 +17,7 @@ import { graphPathCases } from './graph-path-cases.mjs';
 import { storyRealizationCases } from './story-realization-cases.mjs';
 import { stateSpaceCases } from './state-space-cases.mjs';
 import { nominalReferenceCases } from './nominal-reference-cases.mjs';
+import { suppliedDirectiveCases } from './supplied-directive-cases.mjs';
 import { extractCases } from './extract-cases.mjs';
 import { focusCases } from './focus-cases.mjs';
 import { labelCases } from './label-cases.mjs';
@@ -854,4 +855,4 @@ family(shorthand.realize, 'criterion-graph-outcome', (profile) => {
   };
 }, graphProfiles);
 
-export const cases = [...examples, ...computationCases, ...transferCases, ...artifactCases, ...propertyCases, ...nominalReferenceCases, ...descriptionCases, ...labelCases, ...focusCases, ...extractCases, ...stateSpaceCases, ...storyRealizationCases, ...graphPathCases, ...fictionGroundingCases, ...unplannedBoundCases, ...outputBoundCases, ...boundedDescriptionCases, ...sourceExcerptCases, ...spanEditCases, ...editSourceCases, ...documentGroundingCases, ...documentComposeCases, ...editPipelineCases, ...fieldCompareCases, ...claimCases, ...claimPipelineCases, ...semanticReferenceCases, ...artifactRevisionCases];
+export const cases = [...examples, ...computationCases, ...transferCases, ...artifactCases, ...propertyCases, ...nominalReferenceCases, ...descriptionCases, ...labelCases, ...focusCases, ...extractCases, ...suppliedDirectiveCases, ...stateSpaceCases, ...storyRealizationCases, ...graphPathCases, ...fictionGroundingCases, ...unplannedBoundCases, ...outputBoundCases, ...boundedDescriptionCases, ...sourceExcerptCases, ...spanEditCases, ...editSourceCases, ...documentGroundingCases, ...documentComposeCases, ...editPipelineCases, ...fieldCompareCases, ...claimCases, ...claimPipelineCases, ...semanticReferenceCases, ...artifactRevisionCases];

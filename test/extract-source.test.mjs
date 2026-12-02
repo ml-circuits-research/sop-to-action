@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { attrFirst, parseSop } from '../src/core/sop.mjs';
 import { executeWireStage } from '../src/core/wire-stages.mjs';
+import { lexicalSpans } from '../src/nlu/lexical-spans.mjs';
 import { createNluReader } from '../src/nlu/reader.mjs';
 import { sourceEnvelope, sourceEnvelopeProjection } from '../src/nlu/source-envelope.mjs';
 import { compileWireProgram } from '../src/runtime/program.mjs';
@@ -15,19 +16,24 @@ const countSyntax = (...dependents) => [
   '@limit syntax.relation marker="in" from=$directive to=$format',
 ].join('\n');
 
-function grounds(text, sop, admission = sourceEnvelope(text)) {
-  const { validator, program: [compiled] } = compileWireProgram(null, 'syntax_to_plan');
-  const { stage, defaults, registry, limits } = compiled;
+function grounds(text, sop, { admission = sourceEnvelope(text), omitWitness = false } = {}) {
   const source = '@turn turn.input text=' + JSON.stringify(text);
   const { boundary, directiveEnd, passageStart, passageEnd } = admission ?? {};
   const passage = admission ? '@passage turn.passage turn=$turn boundary=' + JSON.stringify(boundary)
     + ' directive_end=' + directiveEnd + ' start=' + passageStart + ' end=' + passageEnd
     + ' text=' + JSON.stringify(text.slice(passageStart, passageEnd)) : '';
-  const schemas = new Map([[stage.inputSchema, validator], [stage.outputSchema, validator]]);
-  const outcome = executeWireStage([...parseSop([source, passage, sop].join('\n')), ...defaults],
-    stage, registry, { ...limits, schemas });
-  assert.equal(outcome.status, 'quiescent');
-  return outcome.outputs;
+  let input = [...parseSop([source, passage, sop].join('\n')),
+    ...lexicalSpans('turn', text.slice(0, directiveEnd), sop)];
+  const run = (name, wires) => {
+    const { validator, program: [compiled] } = compileWireProgram(null, name);
+    const { stage, defaults, registry, limits } = compiled;
+    const schemas = new Map([[stage.inputSchema, validator], [stage.outputSchema, validator]]);
+    const outcome = executeWireStage([...wires, ...defaults], stage, registry, { ...limits, schemas });
+    assert.equal(outcome.status, 'quiescent');
+    return outcome;
+  };
+  input = run('syntax_to_semantics', input).wires.filter(({ type }) => !omitWitness || type !== 'sem.supplied_directive');
+  return run('syntax_to_plan', input).outputs;
 }
 
 test('source envelopes preserve UTF-16 offsets and every character after one separator token', () => {
@@ -49,7 +55,6 @@ test('source envelopes preserve UTF-16 offsets and every character after one sep
 test('an opt-in source directive without a trustworthy separator is quarantined', () => {
   for (const text of [
     'Summarize this passage What is France?',
-    'Summarize\nWhat is France?',
     'Summarize this passage:What is France?',
     'Summarize this passage: \n\t',
     'Summarize this passage at 12:30: What is France?',
@@ -99,7 +104,9 @@ test('syntax grounding carries only an explicit sentence budget and requires ver
     assert.equal(attrFirst(goal, 'passage'), 'passage');
     assert.deepEqual([attrFirst(goal, 'mode'), attrFirst(goal, 'limit')], expected);
   }
-  assert.deepEqual(grounds('Summarize this passage' + payload, syntax, null), []);
+  assert.deepEqual(grounds('Summarize this passage' + payload, syntax, { admission: null }), []);
+  assert.deepEqual(grounds('Summarize this passage' + payload, syntax, { omitWitness: true }), []);
+  assert.deepEqual(grounds('Summarize\nWhat is France?', '@directive syntax.clause form=imperative verb="Summarize"'), []);
 });
 
 test('source binding does not relax the request grammar for qualifiers, negation, budget ambiguity, or extra actions', () => {

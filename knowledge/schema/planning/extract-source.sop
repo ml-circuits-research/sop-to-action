@@ -2,6 +2,7 @@
 @ground.extract_request.source core.slot of=ground.extract_request key=source kind=ref type=syntax.clause required=true
 @ground.extract_request.passage core.slot of=ground.extract_request key=passage kind=ref type=turn.passage required=true
 @ground.extract_request.object core.slot of=ground.extract_request key=object kind=ref type=syntax.nominal required=true
+@ground.extract_request.listener core.slot of=ground.extract_request key=listener kind=ref type=syntax.nominal
 
 @ground.extract_limit core.type of=ground.extract_limit closed=true
 @ground.extract_limit.source core.slot of=ground.extract_limit key=source kind=ref type=syntax.clause required=true

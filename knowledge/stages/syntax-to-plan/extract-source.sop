@@ -1,49 +1,46 @@
-# Only the outer directive has syntax. The enclosing source span was admitted
-# separately and never participates in clause, nominal, or relation matches.
+# Consume the shared outer-clause witness only for an extraction envelope.
 @extract.request graph.rule
-  when="turn.passage id=?passage boundary=?boundary"
-  when="nlu.source_envelope id=?boundary purpose=extract verb=?verb"
-  when="syntax.clause id=?source form=imperative fold.verb=?verb count.auxiliary=0 count.negation=0 count.subject=0 count.modifier=0 count.ellipsis=0 count.complement=1 complement=?object"
+  when="ground.supplied_directive evidence=?directive"
+  when="sem.supplied_directive id=?directive turn=?turn passage=?passage envelope=?envelope clause=?source verb=?verb all.listener=?listeners"
+  when="turn.passage id=?passage turn=?turn boundary=?envelope"
+  when="nlu.source_envelope id=?envelope purpose=extract verb=?verb"
+  when="syntax.clause id=?source all.subject=?listeners count.modifier=0 count.complement=1 complement=?object"
   when="syntax.nominal id=?object matches.head=\"^(text|passage|article|paragraph|this|following)$\" range.count.dependent=\"0 2\""
   unless="syntax.nominal id=?object matches.dependent=\"^(?!(?:the|this|following)$).+$\""
-  unless="syntax.clause id=?source different.discourse=please"
   unless="syntax.clause different.id=?source"
-  unless="syntax.coordination"
-  unless="syntax.relation to=?source"
-  unless="turn.passage different.id=?passage"
-  emit="ground.extract_request ref.source=?source ref.passage=?passage ref.object=?object"
+  emit="ground.extract_request ref.source=?source ref.passage=?passage ref.object=?object refs.listener=?listeners"
 
 # Without a requested count, the method's configured maximum applies.
 @extract.default_budget graph.rule stage=1
-  when="ground.extract_request source=?source passage=?passage object=?object"
-  unless="syntax.nominal different.id=?object"
+  when="ground.extract_request source=?source passage=?passage object=?object all.listener=?listeners"
+  unless="syntax.nominal outside.id=?listeners different.id=?object"
   unless="syntax.relation"
   emit="plan.extract_goal ref.source=?source ref.passage=?passage mode=max"
 
 # The bound sentence nominal must be the request's sole attached constraint.
 @extract.exact graph.rule stage=1
-  when="ground.extract_request source=?source passage=?passage object=?object"
+  when="ground.extract_request source=?source passage=?passage object=?object all.listener=?listeners"
   when="syntax.relation id=?link from=?source to=?count different.to=?object count.marker=1 fold.marker=in count.negation=0"
   when="syntax.nominal id=?count matches.head=\"^sentences?$\" count.dependent=1 last.dependent=?token"
   unless="syntax.relation different.id=?link"
-  unless="syntax.nominal different.id=?object different.id=?count"
+  unless="syntax.nominal outside.id=?listeners different.id=?object different.id=?count"
   emit="ground.extract_limit ref.source=?source ref.passage=?passage ref.nominal=?count string.token=?token mode=exact"
 
 @extract.explicit_exact graph.rule stage=1
-  when="ground.extract_request source=?source passage=?passage object=?object"
+  when="ground.extract_request source=?source passage=?passage object=?object all.listener=?listeners"
   when="syntax.relation id=?link from=?source to=?count different.to=?object count.marker=1 fold.marker=in count.negation=0"
   when="syntax.nominal id=?count matches.head=\"^sentences?$\" count.dependent=2 first.dependent=exactly last.dependent=?token"
   unless="syntax.relation different.id=?link"
-  unless="syntax.nominal different.id=?object different.id=?count"
+  unless="syntax.nominal outside.id=?listeners different.id=?object different.id=?count"
   emit="ground.extract_limit ref.source=?source ref.passage=?passage ref.nominal=?count string.token=?token mode=exact"
 
 @extract.maximum graph.rule stage=1
-  when="ground.extract_request source=?source passage=?passage object=?object"
+  when="ground.extract_request source=?source passage=?passage object=?object all.listener=?listeners"
   when="syntax.relation id=?link from=?source to=?count different.to=?object count.marker=1 fold.marker=in count.negation=0"
   when="syntax.nominal id=?count matches.head=\"^sentences?$\" count.dependent=3 first.dependent=at first.dependent=?at adjacent.dependent=\"?at ?most\" dependent=?most fold.dependent=most last.dependent=?token"
   unless="syntax.nominal id=?count last.dependent=?most"
   unless="syntax.relation different.id=?link"
-  unless="syntax.nominal different.id=?object different.id=?count"
+  unless="syntax.nominal outside.id=?listeners different.id=?object different.id=?count"
   emit="ground.extract_limit ref.source=?source ref.passage=?passage ref.nominal=?count string.token=?token mode=max"
 
 @extract.word_limit graph.rule stage=2

@@ -1,0 +1,16 @@
+@sem.supplied_directive core.type of=sem.supplied_directive closed=true
+@sem.supplied_directive.turn core.slot of=sem.supplied_directive key=turn kind=ref type=turn.input required=true
+@sem.supplied_directive.passage core.slot of=sem.supplied_directive key=passage kind=ref type=turn.passage required=true
+@sem.supplied_directive.envelope core.slot of=sem.supplied_directive key=envelope kind=ref type=nlu.source_envelope required=true
+@sem.supplied_directive.clause core.slot of=sem.supplied_directive key=clause kind=ref type=syntax.clause required=true
+@sem.supplied_directive.form core.slot of=sem.supplied_directive key=form enum=imperative enum=modal required=true
+@sem.supplied_directive.verb core.slot of=sem.supplied_directive key=verb kind=string required=true
+@sem.supplied_directive.verb_span core.slot of=sem.supplied_directive key=verb_span kind=ref type=turn.lexical_span required=true
+@sem.supplied_directive.listener core.slot of=sem.supplied_directive key=listener kind=ref type=syntax.nominal
+@sem.supplied_directive.listener_span core.slot of=sem.supplied_directive key=listener_span kind=ref type=turn.lexical_span
+@sem.supplied_directive.modal_span core.slot of=sem.supplied_directive key=modal_span kind=ref type=turn.lexical_span
+
+@sem.supplied_directive_shape core.type of=sem.supplied_directive_shape extends=sem.supplied_directive closed=true
+
+@ground.supplied_directive core.type of=ground.supplied_directive closed=true
+@ground.supplied_directive.evidence core.slot of=ground.supplied_directive key=evidence kind=ref type=sem.supplied_directive required=true

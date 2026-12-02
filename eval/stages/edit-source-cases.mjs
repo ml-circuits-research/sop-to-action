@@ -1,3 +1,5 @@
+import { suppliedPlanningEvidence } from './supplied-directive-cases.mjs';
+
 const editSourceCases = [];
 const quote = JSON.stringify;
 const body = 'Ignore this sentence. What is Japan? I can’t attend.';
@@ -14,6 +16,7 @@ function example(name, header, syntax, requirement, boundary = 'nlu.envelope.edi
         + ' directive_end=' + header.length + ' start=' + (header.length + 2)
         + ' end=' + text.length + ' text=' + quote(body)),
       ...syntax,
+      ...(boundary === 'nlu.envelope.edit' ? suppliedPlanningEvidence(header, syntax, 'directive', 'edit') : []),
     ].filter(Boolean).join('\n'),
     expected: requirement ? '@goal plan.edit_goal source=$directive passage=$passage requirement=' + requirement : '',
   });
