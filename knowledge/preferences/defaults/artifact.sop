@@ -1,0 +1,42 @@
+# Artifact vocabulary. Each recognized object maps to a canonical artifact kind.
+@artifact.verb.create ground.artifact_word role=verb word="create" value=create
+@artifact.verb.draft ground.artifact_word role=verb word="draft" value=create
+@artifact.verb.generate ground.artifact_word role=verb word="generate" value=create
+@artifact.verb.make ground.artifact_word role=verb word="make" value=create
+@artifact.verb.prepare ground.artifact_word role=verb word="prepare" value=create
+@artifact.verb.write ground.artifact_word role=verb word="write" value=create
+@artifact.object.list ground.artifact_word role=object word="list" value=list number=singular
+@artifact.object.lists ground.artifact_word role=object word="lists" value=list number=plural
+@artifact.object.outline ground.artifact_word role=object word="outline" value=outline number=singular
+@artifact.object.outlines ground.artifact_word role=object word="outlines" value=outline number=plural
+@artifact.object.story ground.artifact_word role=object word="story" value=story number=singular
+@artifact.object.stories ground.artifact_word role=object word="stories" value=story number=plural
+@artifact.object.exercise ground.artifact_word role=object word="exercise" value=exercise number=singular
+@artifact.object.exercises ground.artifact_word role=object word="exercises" value=exercise number=plural
+@artifact.object.quiz ground.artifact_word role=object word="quiz" value=quiz number=singular
+@artifact.object.quizzes ground.artifact_word role=object word="quizzes" value=quiz number=plural
+@artifact.object.checklist ground.artifact_word role=object word="checklist" value=checklist number=singular
+@artifact.object.checklists ground.artifact_word role=object word="checklists" value=checklist number=plural
+@artifact.quantity.a ground.artifact_word role=quantity word="a" value=unspecified number=singular
+@artifact.quantity.an ground.artifact_word role=quantity word="an" value=unspecified number=singular
+@artifact.quantity.the ground.artifact_word role=quantity word="the" value=unspecified number=unspecified
+@artifact.quantity.one ground.artifact_word role=quantity word="one" value=1 number=singular
+@artifact.quantity.two ground.artifact_word role=quantity word="two" value=2 number=plural
+@artifact.quantity.three ground.artifact_word role=quantity word="three" value=3 number=plural
+@artifact.quantity.four ground.artifact_word role=quantity word="four" value=4 number=plural
+@artifact.quantity.five ground.artifact_word role=quantity word="five" value=5 number=plural
+@artifact.quantity.six ground.artifact_word role=quantity word="six" value=6 number=plural
+@artifact.quantity.seven ground.artifact_word role=quantity word="seven" value=7 number=plural
+@artifact.quantity.eight ground.artifact_word role=quantity word="eight" value=8 number=plural
+@artifact.quantity.nine ground.artifact_word role=quantity word="nine" value=9 number=plural
+@artifact.quantity.ten ground.artifact_word role=quantity word="ten" value=10 number=plural
+@artifact.quantity.eleven ground.artifact_word role=quantity word="eleven" value=11 number=plural
+@artifact.quantity.twelve ground.artifact_word role=quantity word="twelve" value=12 number=plural
+@artifact.quantity.thirteen ground.artifact_word role=quantity word="thirteen" value=13 number=plural
+@artifact.quantity.fourteen ground.artifact_word role=quantity word="fourteen" value=14 number=plural
+@artifact.quantity.fifteen ground.artifact_word role=quantity word="fifteen" value=15 number=plural
+@artifact.quantity.sixteen ground.artifact_word role=quantity word="sixteen" value=16 number=plural
+@artifact.quantity.seventeen ground.artifact_word role=quantity word="seventeen" value=17 number=plural
+@artifact.quantity.eighteen ground.artifact_word role=quantity word="eighteen" value=18 number=plural
+@artifact.quantity.nineteen ground.artifact_word role=quantity word="nineteen" value=19 number=plural
+@artifact.quantity.twenty ground.artifact_word role=quantity word="twenty" value=20 number=plural

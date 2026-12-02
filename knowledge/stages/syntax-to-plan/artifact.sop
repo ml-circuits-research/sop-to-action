@@ -1,0 +1,63 @@
+# Recognize a standalone constructive directive by its governed artifact noun.
+# Source punctuation only excludes uncertain quotation; it does not recognize requests.
+@artifact.request graph.rule
+  when="syntax.clause id=?source form=imperative fold.verb=?verb count.auxiliary=0 count.negation=0 count.subject=0 count.modifier=0 count.ellipsis=0 count.complement=1 complement=?object"
+  when="ground.artifact_word role=verb word=?verb value=create"
+  when="syntax.nominal id=?object fold.head=?head"
+  when="ground.artifact_word role=object word=?head value=?artifact"
+  when="turn.input matches.text=\"\\\\S\""
+  unless="turn.input matches.text=\"[\\\"“”«»„`]|(?<![\\\\p{L}\\\\p{N}])['‘’]|['‘’](?![\\\\p{L}\\\\p{N}])\""
+  unless="syntax.clause different.id=?source"
+  unless="syntax.coordination"
+  unless="syntax.relation to=?source"
+  emit="ground.artifact_request ref.source=?source ref.object=?object artifact=?artifact"
+
+# A bare noun or ordinary article does not specify a count. Unrecognized or
+# compound quantity phrases cannot be silently reduced to an exact number.
+@artifact.quantity_bare graph.rule stage=1
+  when="ground.artifact_request object=?object"
+  when="syntax.nominal id=?object count.dependent=0"
+  emit="ground.artifact_quantity ref.object=?object amount=unspecified"
+
+@artifact.quantity_word graph.rule stage=1
+  when="ground.artifact_request object=?object"
+  when="syntax.nominal id=?object count.dependent=1 fold.head=?head fold.dependent=?word"
+  when="ground.artifact_word role=object word=?head number=?number"
+  when="ground.artifact_word role=quantity word=?word value=?amount"
+  unless="ground.artifact_word role=quantity word=?word different.number=?number different.number=unspecified"
+  emit="ground.artifact_quantity ref.object=?object amount=?amount"
+
+@artifact.quantity_digits graph.rule stage=1
+  when="ground.artifact_request object=?object"
+  when="syntax.nominal id=?object count.dependent=1 fold.head=?head capture.dependent=\"^(?<amount>[2-9]|[1-9][0-9])$\""
+  when="ground.artifact_word role=object word=?head number=plural"
+  emit="ground.artifact_quantity ref.object=?object amount=?amount"
+
+@artifact.quantity_one graph.rule stage=1
+  when="ground.artifact_request object=?object"
+  when="syntax.nominal id=?object count.dependent=1 fold.head=?head dependent=1"
+  when="ground.artifact_word role=object word=?head number=singular"
+  emit="ground.artifact_quantity ref.object=?object amount=1"
+
+@artifact.goal graph.rule stage=2
+  when="ground.artifact_request source=?source object=?object artifact=?artifact"
+  when="ground.artifact_quantity object=?object"
+  unless="syntax.nominal different.id=?object"
+  unless="syntax.relation"
+  emit="plan.artifact_goal ref.source=?source ref.object=?object artifact=?artifact"
+
+# Both the directive and its only object can govern an explicit about/on phrase.
+@artifact.goal_with_topic graph.rule stage=2
+  when="ground.artifact_request source=?source object=?object artifact=?artifact"
+  when="ground.artifact_quantity object=?object"
+  when="syntax.relation id=?relation from=?attachment to=?topic different.to=?object count.marker=1 matches.marker=\"^(about|on)$\" count.negation=0"
+  when="syntax.nominal id=?topic head=?head matches.head=\"\\\\S\" all.dependent=?prefix"
+  unless="syntax.relation id=?relation different.from=?source different.from=?object"
+  unless="syntax.relation different.id=?relation"
+  unless="syntax.nominal different.id=?object different.id=?topic"
+  emit="plan.artifact_goal ref.source=?source ref.object=?object artifact=?artifact words.topic=?prefix words.topic=?head ref.topic_source=?topic"
+
+@artifact.attach_count graph.rule stage=3
+  when="plan.artifact_goal id=?goal object=?object"
+  when="ground.artifact_quantity object=?object amount=?amount different.amount=unspecified"
+  update="plan.artifact_goal at=?goal count=?amount"

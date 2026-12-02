@@ -324,6 +324,45 @@ Inherits `plan.text_payload` and adds one reference.
 | `argument` | 0–1 | string | Literal substring to count or text to insert. Required by those two modes. |
 | `goal` | 1 | ref to `plan.text_goal` | Grounded transformation. |
 
+## Artifact requests
+
+These wires form the first-stage vocabulary for a constructive directive. A grounded goal identifies the requested artifact even when the installed planner has no method for producing it. The original grammatical object and its owning clause stay accessible by reference. [Grounding rules](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/syntax-to-plan/artifact.sop)
+
+### `ground.artifact_word`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `role` | 1 | `verb`, `object`, `quantity` | Grammatical role in which the entry applies. |
+| `word` | 1 | string | Case-folded lexical form. |
+| `number` | 0–1 | `singular`, `plural`, `unspecified` | Agreement constraint for a noun or quantity word. |
+| `value` | 1 | atom | Canonical artifact, verb meaning or quantity represented by this word. |
+
+### `ground.artifact_request`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `source` | 1 | ref to `syntax.clause` | Owning directive. |
+| `object` | 1 | ref to `syntax.nominal` | Direct grammatical object naming the artifact. |
+| `artifact` | 1 | atom | Canonical kind from the object vocabulary. |
+
+### `ground.artifact_quantity`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `object` | 1 | ref to `syntax.nominal` | Noun whose quantity was inspected. |
+| `amount` | 1 | atom | Exact supported integer token, or `unspecified` for a licensed noun phrase without an explicit count. |
+
+### `plan.artifact_goal`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `source` | 1 | ref to `syntax.clause` | Directive from which the goal was derived. |
+| `object` | 1 | ref to `syntax.nominal` | Requested artifact noun. |
+| `artifact` | 1 | atom | Canonical artifact kind. |
+| `count` | 0–1 | integer 1–99 | Exact number requested when present. |
+| `topic` | 0–1 | string | Topic phrase from a supported governed relation. |
+| `topic_source` | 0–1 | ref to `syntax.nominal` | Nominal supplying the topic label. |
+
 ## Knowledge and source evidence
 
 The knowledge schemas cover flat facts, graph assertions, and names. Their `source` fields identify source releases, and `source_id` records external identity rather than a circuit reference. The source catalogs provide attribution, license, revision and source hashes. [Knowledge packs and provenance](knowledge.md)

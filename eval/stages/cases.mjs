@@ -1,3 +1,5 @@
+import { transferCases } from './transfer-cases.mjs';
+import { artifactCases } from './artifact-cases.mjs';
 import { computationCases } from './computation-cases.mjs';
 
 // These fixtures name the expected wires directly. The generators only substitute
@@ -813,4 +815,4 @@ family(shorthand.realize, 'criterion-graph-outcome', (profile) => {
   };
 }, graphProfiles);
 
-export const cases = [...examples, ...computationCases];
+export const cases = [...examples, ...computationCases, ...transferCases, ...artifactCases];
