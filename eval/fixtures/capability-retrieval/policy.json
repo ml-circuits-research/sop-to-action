@@ -1,0 +1,8 @@
+{
+  "minimumMargin": 0.08,
+  "methods": {
+    "bm25": { "minimumScore": 0.35 },
+    "dense": { "minimumScore": 0.40 },
+    "hybrid": { "minimumScore": 0.45 }
+  }
+}

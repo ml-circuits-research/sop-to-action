@@ -203,3 +203,15 @@ The seed `conversation-transfer-02` selected 200 conversations and 333 user turn
 The eight newly opaque turns had summary openings without an admitted passage boundary. A strict admission rule visibly reduced reader coverage. The same inputs previously yielded no supported answers. Among the 333 turns, 331 first stopped at grounding and one more at refinement. This sample provides evidence of a planning coverage gap, with little opportunity to measure retrieval quality or summary sentence ranking.
 
 On the fixed 340-turn panel, one new reply answered “And Jupiter?” through factual context transfer. Found outcomes rose from 19 to 20, and unsupported outcomes fell from 311 to 310. The 140 turns with scored assertions and their 25 passes, 231 failures, and 18 unscored assertions were unchanged. The earlier 332-turn reserved sample and the 16-turn WildBench development panel retained all their previous replies.
+
+## Retrieving candidate capabilities
+
+An offline experiment paired a frozen SOP catalog of seven operation descriptions with 49 independently authored English requests. Of the 35 single-operation requests, seven lack a required argument or ask for an unsupported parameter. The remaining 14 cases are unknown, negated, mentioned, ambiguous or compound. Gold IDs and score cutoffs were fixed before ranking. [Panel, per-method scores and gates](https://github.com/ml-circuits-research/sop-to-action/tree/main/eval/fixtures/capability-retrieval)
+
+| Method | Correct first / 35 | Correct in first three / 35 | Selected one candidate on controls / 14 | Warm p95 on seven entries |
+| --- | ---: | ---: | ---: | ---: |
+| SQLite FTS5 / BM25 | 24 | 31 | 12 | 0.15 ms |
+| Local int8 MiniLM | 24 | 33 | 1 | 3.23 ms |
+| Lexical and dense hybrid | 27 | 33 | 4 | 3.38 ms |
+
+Times include query encoding for the dense methods on a single ARM64 CPU thread. Cold model/tokenizer initialization took 65 ms. Two runs reproduced all 1,029 scores. The dense-only cutoff rejected 43/49 inputs, so its low control acceptance came with low coverage. These classifiers produce a shortlist and leave binding, execution, and semantic success unmeasured. The production chat continues to use SOP rules. [Model revision, dependencies, timings and reproduction](https://github.com/ml-circuits-research/sop-to-action/tree/main/eval/retrieval)

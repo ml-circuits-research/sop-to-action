@@ -1,0 +1,22 @@
+# Capability descriptions derived from installed public wire contracts.
+# Titles and descriptions are the shared English inventory for all rankers.
+@description retrieval.capability title="Retrieve a sourced description"
+  text="Look up the indexed description or definition of a named entity, concept, or topic from a singular factual question or a direct descriptive instruction. A factual reply cites the available local evidence. Exact labels have precedence, and missing or ambiguous records are surfaced."
+
+@property retrieval.capability title="Retrieve a factual property"
+  text="Answer a singular factual question about one declared property of a named entity, such as its country, capital, currency, author, birthplace, or coordinates. A supported property selects the corresponding relation and returns a sourced value from the indexed graph or records."
+
+@compare retrieval.capability title="Compare two indexed subjects"
+  text="Compare two named entities in the requested order using two independent indexed lookups. An explicit supported categorical property can be compared through canonical graph values, reporting whether they match. Unsupported arithmetic or ordered rankings need a different method."
+
+@arithmetic retrieval.capability title="Evaluate an arithmetic expression"
+  text="Compute an exact numerical expression composed of decimal literals, addition, subtraction, multiplication, division, parentheses, and percent-of operations. Operations follow mathematical precedence, and results can be integers, terminating decimals, or fractions."
+
+@sequence retrieval.capability title="Analyze a numeric sequence"
+  text="Calculate adjacent differences or percentage changes across a supplied bracketed list of numbers. Find an ordinal value or conditionally extend a sequence when its first or second differences are constant. The calculation uses sample indices and preserves the supplied order."
+
+@extract retrieval.capability title="Extract a summary from a supplied passage"
+  text="Summarize a supplied passage by selecting whole sentences verbatim, retaining their original order. Apply an exact or maximum sentence count, and trace each excerpt to its source offsets. The passage must be attached to the request."
+
+@literal_transform retrieval.capability title="Apply a literal text transformation"
+  text="Repeat explicitly supplied text, reverse its characters by grapheme clusters, count nonoverlapping occurrences of a literal substring, or insert specified text after every word. The operation works on a clearly delimited source string."
