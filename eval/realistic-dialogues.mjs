@@ -1,6 +1,6 @@
 /**
  * 10 Realistic Multi-Turn General-Culture Dialogues (38 turns total)
- * Used to score and compare `decision-table`, `beam-kernel`, `horn-regression`, and `guided-synthesis` on a 1–10 scale.
+ * Additional dialogue inputs with expected topic terms.
  */
 export const REALISTIC_DIALOGUES = [
   {

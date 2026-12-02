@@ -1,0 +1,1 @@
+@budget.plan_to_tool wire.stage_preference stage=plan_to_tool max_waves=32 max_firings=128

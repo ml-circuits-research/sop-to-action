@@ -4,7 +4,7 @@ import { parseSop, attrFirst, attrValues, writeVal } from './sop.mjs';
 import { executeWaves } from './wave-executor.mjs';
 import { SchemaValidator } from './schema-validator.mjs';
 
-const STAGE_SCHEMA = fileURLToPath(new URL('../../schemas/w.s2a.wire-stage.schema.sop', import.meta.url));
+const STAGE_SCHEMA = fileURLToPath(new URL('../../knowledge/schema/execution/stage.sop', import.meta.url));
 const validator = new SchemaValidator([STAGE_SCHEMA]);
 
 export function loadWireStages(file) {
@@ -81,7 +81,8 @@ export function parseWireStages(text) {
       throw new Error(`Invalid wire stage ${wire.id}`);
     }
     stages.set(name, { name, entry, inputSchema, outputSchema, ruleWorld, companionRuleWorlds, interfaceName,
-      inputTypes, outputTypes, internalTypes, consumeTypes, after, root, requirements, policy, policyWorld, policyInputs });
+      inputTypes, outputTypes, internalTypes, consumeTypes, after, root, requirements, policy, policyWorld, policyInputs,
+      preferenceWorld: attrFirst(wire, 'preference_world'), contextWorlds: attrValues(wire, 'context_world') });
   }
   return orderStages(stages);
 }

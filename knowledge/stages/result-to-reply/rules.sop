@@ -1,0 +1,2 @@
+@reply.result graph.rule when="tool.result id=?result status=?status" when="cnl.template id=?template status=?status" emit="cnl.render ref.input=?result ref.input=?template"
+@reply.unsupported graph.rule when="turn.input id=?turn" when="cnl.template id=?template status=unsupported" unless="tool.result" emit="cnl.render ref.input=?turn ref.input=?template"

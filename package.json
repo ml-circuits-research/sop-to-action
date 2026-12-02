@@ -1,26 +1,19 @@
 {
   "name": "sop-to-action",
   "version": "0.1.0",
-  "description": "Symbolic LLM prototype: recursive SOP Lang circuit rewriting, explicit planning/replanning, and compact wildcard decision tables over soplang-nlu and sop-knowledge-worlds.",
+  "description": "Olivaw symbolic circuit interpreter and mechanically indexed SOP knowledge pack.",
   "type": "module",
   "private": true,
   "main": "./src/index.mjs",
   "scripts": {
     "test": "node --test test/*.test.mjs",
-    "eval:dialogues": "node eval/run-simulated-dialogues.mjs",
-    "eval:compare": "node eval/compare-strategies.mjs",
-    "eval:realchat": "node eval/eval-real-chat.mjs",
-    "eval:chat": "node eval/run-eval.mjs",
-    "eval:external": "node eval/external/run.mjs",
-    "eval:rescore": "node eval/rescore-eval.mjs",
-    "eval:judge:apply": "node eval/apply-judge-scores.mjs",
-    "eval:calibrate": "node tools/calibrate-metrics.mjs",
-    "ingest:culture": "node src/ingest/import-culture.mjs",
-    "ingest:chat": "node src/ingest/import-chat-knowledge.mjs",
-    "chat": "node demo-chat/cli.mjs"
+    "chat": "node demo-chat/cli.mjs",
+    "knowledge:import": "python3 tools/knowledge/import.py",
+    "knowledge:lookup": "node tools/knowledge/lookup.mjs",
+    "eval": "node eval/external/run.mjs"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.13"
   },
   "license": "Apache-2.0"
 }

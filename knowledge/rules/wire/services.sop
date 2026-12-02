@@ -1,7 +1,0 @@
-@service.proofread wire.service action=proofread kind=proofread cap=text.proofread artifact_kind=proofread_result arg.stages="spell grammar style" requires=proofread_text
-@service.summarize wire.service action=summarize kind=summarize cap=text.summarize artifact_kind=summary_result requires=summarize_text arg.max_sentences=4 arg.stop_words="the and for with from this that they their are was were have has had can will could would should not"
-@service.formal wire.service action=formalize kind=rewrite cap=text.rewrite artifact_kind=rewrite_result requires=rewrite_text arg.register=formal
-@service.casual wire.service action=casualize kind=rewrite cap=text.rewrite artifact_kind=rewrite_result requires=rewrite_text arg.register=casual
-@service.outline wire.service action=outline kind=outline cap=text.outline artifact_kind=outline_result requires=outline_text arg.format=numbered
-@service.extract_numbers wire.service action=extract_numbers kind=extract cap=text.extract artifact_kind=extracted_item empty_artifact_kind=extraction_empty empty_reusable=false empty_continuation=stop requires=extract_text arg.extract=numbers
-@service.extract_dates wire.service action=extract_dates kind=extract cap=text.extract artifact_kind=extracted_item empty_artifact_kind=extraction_empty empty_reusable=false empty_continuation=stop requires=extract_text arg.extract=dates

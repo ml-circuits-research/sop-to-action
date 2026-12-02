@@ -1,0 +1,17 @@
+@ground.lexeme core.type of=ground.lexeme closed=true
+@ground.lexeme.word core.slot of=ground.lexeme key=word kind=string required=true
+@ground.lexeme.relation core.slot of=ground.lexeme key=relation kind=atom required=true
+@plan.goal core.type of=plan.goal closed=true
+@plan.goal.source core.slot of=plan.goal key=source kind=ref type=syntax.clause required=true
+@plan.goal.relation core.slot of=plan.goal key=relation kind=atom required=true
+@plan.goal.label core.slot of=plan.goal key=label kind=string required=true
+@plan.method core.type of=plan.method closed=true
+@plan.method.operation core.slot of=plan.method key=operation kind=atom required=true
+@plan.method.limit core.slot of=plan.method key=limit kind=integer min=1 max=99 required=true
+@plan.step core.type of=plan.step closed=true
+@plan.step.goal core.slot of=plan.step key=goal kind=ref type=plan.goal required=true
+@plan.step.method core.slot of=plan.step key=method kind=ref type=plan.method required=true
+@plan.step.operation core.slot of=plan.step key=operation kind=atom required=true
+@plan.step.label core.slot of=plan.step key=label kind=string required=true
+@plan.step.relation core.slot of=plan.step key=relation kind=atom required=true
+@plan.step.limit core.slot of=plan.step key=limit kind=integer min=1 max=99 required=true

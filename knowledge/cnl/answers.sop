@@ -1,0 +1,5 @@
+@template.value cnl.template status=found pattern="{value}"
+@template.missing cnl.template status=missing pattern="I have no indexed {relation} for {label}."
+@template.ambiguity cnl.template status=ambiguous pattern="I found several matches for {label}. Which one did you mean?"
+@template.unavailable cnl.template status=unavailable pattern="The knowledge index is unavailable."
+@template.unsupported cnl.template status=unsupported pattern="I could not form a supported plan for this request."

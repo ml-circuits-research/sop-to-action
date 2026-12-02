@@ -1,0 +1,68 @@
+@w.s2a.wire.stage core.module name=w.s2a.wire.stage version=1 exports=wire.stage exports=wire.diagnostic exports=exec.graph exports=exec.environment exports=wire.interruption exports=wire.interruption_report
+
+@wire.stage core.type of=wire.stage closed=true
+@wire.stage.name core.slot of=wire.stage key=name kind=atom required=true
+@wire.stage.entry core.slot of=wire.stage key=entry kind=atom
+@wire.stage.input_schema core.slot of=wire.stage key=input_schema kind=atom required=true
+@wire.stage.output_schema core.slot of=wire.stage key=output_schema kind=atom required=true
+@wire.stage.rule_world core.slot of=wire.stage key=rule_world kind=atom required=true
+@wire.stage.interface core.slot of=wire.stage key=interface kind=atom required=true
+@wire.stage.input_type core.slot of=wire.stage key=input_type kind=atom many=true
+@wire.stage.output_type core.slot of=wire.stage key=output_type kind=atom many=true
+@wire.stage.policy core.slot of=wire.stage key=policy kind=atom
+@wire.stage.policy_world core.slot of=wire.stage key=policy_world kind=atom
+@wire.stage.policy_input core.slot of=wire.stage key=policy_input kind=atom many=true
+
+@wire.diagnostic core.type of=wire.diagnostic closed=true
+@wire.diagnostic.stage core.slot of=wire.diagnostic key=stage kind=atom required=true
+@wire.diagnostic.status core.slot of=wire.diagnostic key=status kind=atom enum=unresolved required=true
+@wire.diagnostic.node core.slot of=wire.diagnostic key=node kind=ref required=true
+@wire.diagnostic.expected core.slot of=wire.diagnostic key=expected kind=atom required=true
+
+@exec.graph core.type of=exec.graph closed=true
+@exec.graph.stage core.slot of=exec.graph key=stage kind=atom required=true
+@exec.graph.rule_world core.slot of=exec.graph key=rule_world kind=atom required=true
+@exec.graph.interface core.slot of=exec.graph key=interface kind=atom
+@exec.graph.input core.slot of=exec.graph key=input kind=ref many=true
+@exec.graph.output core.slot of=exec.graph key=output kind=ref many=true
+
+@exec.receipt core.type of=exec.receipt closed=true
+@exec.receipt.activation core.slot of=exec.receipt key=activation kind=atom required=true
+@exec.receipt.operation core.slot of=exec.receipt key=operation kind=atom required=true
+
+@wire.stage.root core.slot of=wire.stage key=root kind=boolean
+@wire.stage.after core.slot of=wire.stage key=after kind=atom many=true
+@wire.stage.internal_type core.slot of=wire.stage key=internal_type kind=atom many=true
+@wire.stage.consume_type core.slot of=wire.stage key=consume_type kind=atom many=true
+@wire.stage.require_output core.slot of=wire.stage key=require_output kind=string many=true
+@wire.stage.require_on_input core.slot of=wire.stage key=require_on_input kind=string many=true
+@wire.stage.require_on_output core.slot of=wire.stage key=require_on_output kind=string many=true
+
+@exec.receipt.writes core.slot of=exec.receipt key=writes kind=atom many=true
+
+@exec.receipt.scope core.slot of=exec.receipt key=scope kind=atom
+
+@wire.stage.companion_rule_world core.slot of=wire.stage key=companion_rule_world kind=atom many=true
+
+@exec.environment core.type of=exec.environment closed=true
+@exec.environment.stage core.slot of=exec.environment key=stage kind=atom required=true
+@exec.environment.rule_world core.slot of=exec.environment key=rule_world kind=atom required=true
+@exec.environment.interface core.slot of=exec.environment key=interface kind=atom required=true
+@exec.environment.input core.slot of=exec.environment key=input kind=ref many=true
+
+@wire.interruption core.type of=wire.interruption closed=true
+@wire.interruption.stage core.slot of=wire.interruption key=stage kind=atom required=true
+@wire.interruption.status core.slot of=wire.interruption key=status kind=atom enum=blocked enum=cycle enum=limit enum=conflict enum=contract required=true
+@wire.interruption.pending core.slot of=wire.interruption key=pending kind=string many=true
+@wire.interruption.diagnostics core.slot of=wire.interruption key=diagnostics kind=string required=true
+
+@wire.interruption_report core.type of=wire.interruption_report closed=true
+@wire.interruption_report.interruption core.slot of=wire.interruption_report key=interruption kind=ref type=wire.interruption required=true
+@wire.interruption_report.reply core.slot of=wire.interruption_report key=reply kind=ref type=chat.reply required=true
+
+@wire.stage.preference_world core.slot of=wire.stage key=preference_world kind=atom
+@wire.stage.context_world core.slot of=wire.stage key=context_world kind=atom many=true
+@wire.stage_preference core.type of=wire.stage_preference closed=true
+@wire.stage_preference.stage core.slot of=wire.stage_preference key=stage kind=atom required=true
+@wire.stage_preference.max_waves core.slot of=wire.stage_preference key=max_waves kind=integer min=1 required=true
+@wire.stage_preference.max_firings core.slot of=wire.stage_preference key=max_firings kind=integer min=1 required=true

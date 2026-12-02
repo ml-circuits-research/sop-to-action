@@ -1,0 +1,1 @@
+@storage.query exec.binding type=tool.lookup primitive=indexed_lookup

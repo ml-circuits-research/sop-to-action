@@ -1,0 +1,1 @@
+@message.format exec.binding type=cnl.render primitive=render_template

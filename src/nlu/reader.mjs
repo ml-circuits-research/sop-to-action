@@ -1,30 +1,13 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { SchemaValidator } from '../core/schema-validator.mjs';
 import { attrFirst, parseSop } from '../core/sop.mjs';
-
-const TRF_PYTHON = '/home/salboaie/models/sop-nlu-trf/python-trf-one';
-const TRF_MODEL = '/home/salboaie/models/sop-nlu-trf/venv/lib/python3.12/site-packages/en_core_web_trf/en_core_web_trf-3.8.0';
 
 const ABBREVS = new Set(['dr.', 'mr.', 'ms.', 'mrs.', 'prof.', 'st.', 'jr.', 'sr.', 'inc.', 'vs.', 'u.s.', 'e.g.', 'i.e.', 'etc.']);
 
 function isDigitChar(ch) {
   const c = ch ? ch.charCodeAt(0) : 0;
   return c >= 48 && c <= 57;
-}
-
-export function nameParts(phrase) {
-  const parts = phrase.split(/\s+/);
-  return parts.every((part) => /^\p{L}[\p{L}\p{M}'’-]*$/u.test(part)) ? parts : [];
-}
-
-export function maskQuotedSelfReferences(text) {
-  // Retain quoted name values and keep offsets stable across sentence boundaries.
-  return text.replace(
-    /"[^"]*"|“[^”]*”|‘(?:[^’]|(?<=\p{L})’(?=\p{L}))*’|(?<![\p{L}\p{N}])'(?:[^']|(?<=\p{L})'(?=\p{L}))*'(?![\p{L}\p{N}])/gu,
-    (quote) => /(?<![\p{L}\p{N}])(?:i|my)(?![\p{L}\p{N}])/iu.test(quote)
-      ? ' '.repeat(quote.length) : quote,
-  );
 }
 
 /**
@@ -71,7 +54,7 @@ export function splitSentencesClean(text, {
 export const NLU_STRATEGIES = Object.freeze(['spacy', 'rvss', 'brainvss', 'hmm-rules']);
 
 export function compileInputReplacements(sop) {
-  const schema = fileURLToPath(new URL('../../schemas/w.s2a.nlu-input.schema.sop', import.meta.url));
+  const schema = fileURLToPath(new URL('../../knowledge/schema/syntax/normalization.sop', import.meta.url));
   const validator = new SchemaValidator([schema]);
   const wires = parseSop(sop);
   const checked = validator.validate(wires, { strictUnknownTypes: true });
@@ -87,7 +70,7 @@ let inputReplacements;
 
 export function normalizeReaderInput(text) {
   inputReplacements ??= compileInputReplacements(readFileSync(
-    new URL('../../knowledge/rules/nlu/input-normalization.sop', import.meta.url), 'utf8',
+    new URL('../../knowledge/stages/admission/normalization.sop', import.meta.url), 'utf8',
   ));
   let normalizedText = String(text ?? '');
   const normalizationRuleIds = [];
@@ -152,19 +135,14 @@ export function syntaxProposalResult(proposal, { text, engine, ms, ...input }) {
  * Adapter for the configured soplang-nlu reader strategy.
  * Also exposes `parseDiscourse` for multi-sentence reading comprehension and `validateSyntax` for round-trip checks.
  */
-export async function createNluReader({ strategy = 'spacy' } = {}) {
+export async function createNluReader({ strategy = 'brainvss' } = {}) {
+  if (!NLU_STRATEGIES.includes(strategy)) throw new Error('Unknown NLU strategy: ' + strategy);
   const nluPkg = await import(fileURLToPath(new URL('../../../soplang-nlu/lib/index.mjs', import.meta.url)));
 
   let chosenStrategy;
   let actualName = strategy;
 
   if (strategy === 'spacy') {
-    if (!process.env.SOP_NLU_SYNTAX_PYTHON && existsSync(TRF_PYTHON)) {
-      process.env.SOP_NLU_SYNTAX_PYTHON = TRF_PYTHON;
-    }
-    if (!process.env.SOP_NLU_SYNTAX_MODEL && existsSync(TRF_MODEL)) {
-      process.env.SOP_NLU_SYNTAX_MODEL = TRF_MODEL;
-    }
     const mod = await import(fileURLToPath(new URL('../../../soplang-nlu/strategies/spacy/index.mjs', import.meta.url)));
     chosenStrategy = mod.spacy;
   } else if (strategy === 'rvss') {

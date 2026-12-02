@@ -1,1 +1,0 @@
-@stage.admit wire.stage name=lexical_admission entry=wire.segment rule_world=boundary.sop interface=delimited_text input_schema=raw_utterance output_schema=admitted_text input_type=wire.raw input_type=wire.boundary output_type=wire.header output_type=text.artifact root=true

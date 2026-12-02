@@ -1,0 +1,10 @@
+@cnl.template core.type of=cnl.template closed=true
+@cnl.template.status core.slot of=cnl.template key=status kind=atom required=true
+@cnl.template.pattern core.slot of=cnl.template key=pattern kind=string required=true
+@cnl.render core.type of=cnl.render closed=true
+@cnl.render.input core.slot of=cnl.render key=input kind=ref many=true required=true
+@chat.reply core.type of=chat.reply closed=true
+@chat.reply.text core.slot of=chat.reply key=text kind=string required=true
+@chat.reply.result core.slot of=chat.reply key=result kind=atom required=true
+@chat.reply.source core.slot of=chat.reply key=source kind=ref required=true
+@chat.reply.template core.slot of=chat.reply key=template kind=ref type=cnl.template required=true

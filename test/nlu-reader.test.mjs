@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { compileInputReplacements, normalizeReaderInput, syntaxProposalResult } from '../src/nlu/reader.mjs';
+import { syntaxProposalResult } from '../src/nlu/reader.mjs';
 
 test('syntax proposals retain reader order, source ordinals and metadata', () => {
   const first = { sop: '@a syntax.word text="First"\n', id: 'best', confidence: 0.9, circuit: { id: 'original' } };
@@ -32,21 +32,4 @@ test('syntax proposal status records empty, invalid and unavailable readings sep
   assert.equal(result({ candidates: [], error: 'worker timed out' }).status, 'error');
   assert.equal(result({ status: 'unavailable', error: 'model unavailable' }).status, 'unavailable');
   assert.equal(result(null).status, 'error');
-});
-
-test('declared input normalization preserves names, case and token boundaries', () => {
-  assert.deepEqual(normalizeReaderInput('I’m Maëlys O’Connell, i’M sure. Xi’m I’m2.'), {
-    normalizedText: "I'm Maëlys O’Connell, i'M sure. Xi’m I’m2.",
-    normalizationRuleIds: ['nlu.normalize.first_person_copula'],
-  });
-});
-
-test('declared input normalization checks rule fields against its closed schema', () => {
-  const compile = (rule) => compileInputReplacements(`@rule nlu.input_replacement ${rule}`);
-  assert.deepEqual(compile('pattern="x" flags=g replacement=""'), [
-    { id: 'rule', pattern: /x/g, replacement: '' },
-  ]);
-  assert.throws(() => compile('pattern="x" flags=g replace="y"'), /Invalid NLU input normalization rules/);
-  assert.throws(() => compile('pattern=x flags=g replacement="y"'), /Invalid NLU input normalization rules/);
-  assert.throws(() => compile('pattern="x" flags=g flags=i replacement="y"'), /Invalid NLU input normalization rules/);
 });

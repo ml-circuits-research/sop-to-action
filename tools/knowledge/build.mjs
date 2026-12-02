@@ -66,7 +66,8 @@ export async function buildPack(output, inputs) {
         flush();
       } finally { lines.close(); file.destroy(); uncompressed.destroy(); }
       if (!count) throw new Error(`Empty source: ${input}`);
-      putSource.run(source, JSON.stringify(releases[source]), count, hash.digest('hex'));
+      const { archive, ...attribution } = releases[source];
+      putSource.run(source, JSON.stringify(attribution), count, hash.digest('hex'));
       totals[source] = count;
       console.error(`Validated and indexed ${count} ${source} records.`);
     }

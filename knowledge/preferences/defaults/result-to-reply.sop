@@ -1,0 +1,1 @@
+@budget.result_to_reply wire.stage_preference stage=result_to_reply max_waves=32 max_firings=128

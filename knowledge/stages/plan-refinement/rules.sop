@@ -1,0 +1,1 @@
+@refine.lookup graph.rule when="plan.goal id=?goal label=?label relation=?relation" when="plan.method id=?method operation=?operation limit=?limit" unless="plan.goal different.id=?goal" unless="plan.method different.id=?method" emit="plan.step ref.goal=?goal ref.method=?method operation=?operation string.label=?label relation=?relation limit=?limit"

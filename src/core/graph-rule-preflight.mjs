@@ -1,6 +1,6 @@
 // Rule selectors address the decoded fact fields, with virtual operators
 // implemented by graph-rules.mjs. A dynamic field is resolved at execution.
-const inputVirtual = /^(first|last|count|all|rest|next)\./u;
+const inputVirtual = /^(first|last|count|all|rest|next|fold)\./u;
 const dynamicField = /^(?:count\.)?field\.var\./u;
 const outputEncoding = /^(ref|refs|string|words)\./u;
 

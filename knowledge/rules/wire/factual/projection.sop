@@ -1,3 +1,0 @@
-@cnl.definition fact.templates format=value found="{value}" missing="I have no fact about {key} in this catalog." ambiguous="The catalog gives more than one description for {key}." found_reusable=true found_status=answered missing_status=missing_knowledge ambiguous_status=ambiguous_knowledge
-@cnl.sentence fact.templates format=sentence found="The catalog records the following description for {key}. {value}" missing="I have no fact about {key} in this catalog." ambiguous="The catalog gives more than one description for {key}." found_reusable=true found_status=answered missing_status=missing_knowledge ambiguous_status=ambiguous_knowledge
-@pref.fact_default fact.preference format=value

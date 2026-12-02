@@ -1,0 +1,131 @@
+import { readFileSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
+import { Circuit } from '../core/circuit.mjs';
+import { parseSop, formatSop, attrFirst, attrValues } from '../core/sop.mjs';
+import { executeWireStage, parseWireStages } from '../core/wire-stages.mjs';
+import { graphRulePrimitive, parseGraphRules } from '../core/graph-rules.mjs';
+import { preflightGraphRules } from '../core/graph-rule-preflight.mjs';
+import { SchemaValidator } from '../core/schema-validator.mjs';
+import { openKnowledgeStore } from '../knowledge-pack/store.mjs';
+import { createNluReader } from '../nlu/reader.mjs';
+
+const knowledge = new URL('../../knowledge/', import.meta.url);
+const read = (path) => readFileSync(new URL(path, knowledge), 'utf8');
+const file = (path) => fileURLToPath(new URL(path, knowledge));
+const syntaxSchema = fileURLToPath(new URL('../../../soplang-nlu/schemas/syntax/schema.sop', import.meta.url));
+const schemaFiles = ['syntax/normalization', 'data/record', 'planning/plan', 'execution/stage', 'execution/rule', 'execution/tools', 'dialogue/realization'];
+
+function validate(validator, wires, referenceWires = []) {
+  const check = validator.validate(wires, { strictUnknownTypes: true, referenceWires });
+  if (!check.ok) throw new Error(`Invalid stage circuit: ${JSON.stringify(check.violations[0])}`);
+}
+
+function lookup(store, inputs, node) {
+  const [step] = inputs;
+  const label = attrFirst(step, 'label'), relation = attrFirst(step, 'relation');
+  const limit = Number(attrFirst(step, 'limit'));
+  const rows = store?.lookup(label, { relation, limit: limit + 1 }) ?? [];
+  const values = new Set(rows.map((row) => attrFirst(row, 'value')));
+  const status = !store ? 'unavailable' : !rows.length ? 'missing' : rows.length > limit || values.size > 1 ? 'ambiguous' : 'found';
+  const evidence = rows.slice(0, limit);
+  const result = new Circuit().makeWire(node.id + '.result', 'tool.result', {
+    step: step.id, status, label, relation, evidence: evidence.map((w) => w.id),
+    value: status === 'found' ? attrFirst(rows[0], 'value') : undefined,
+  }, { step: 'ref', evidence: 'ref', label: 'string', value: 'string' });
+  return { add: [...evidence, result] };
+}
+
+function render(inputs, node) {
+  const template = inputs.find((w) => w.type === 'cnl.template');
+  const source = inputs.find((w) => w.type !== 'cnl.template');
+  const text = attrFirst(template, 'pattern').replace(/\{([a-z_]+)\}/gu, (_, key) => {
+    const values = attrValues(source, key);
+    if (values.length !== 1) throw new Error(`Unbound template field ${key} in ${template.id}`);
+    return values[0];
+  });
+  return { add: [new Circuit().makeWire(node.id + '.reply', 'chat.reply', {
+    text, result: attrFirst(template, 'status'), source: source.id, template: template.id,
+  }, { text: 'string', source: 'ref', template: 'ref' })] };
+}
+
+function compile(validator, store) {
+  const declaration = read('stages/program.sop');
+  const stages = parseWireStages(declaration);
+  return [...stages.values()].map((stage) => {
+    const source = read('stages/' + stage.ruleWorld);
+    const preferences = read('preferences/' + stage.preferenceWorld);
+    const context = stage.contextWorlds.map(read);
+    const settings = parseSop(preferences);
+    const budgets = settings.filter((w) => w.type === 'wire.stage_preference');
+    validate(validator, settings);
+    if (budgets.length !== 1 || attrFirst(budgets[0], 'stage') !== stage.name) throw new Error(`Invalid budget for ${stage.name}`);
+    const defaults = [...settings.filter((w) => w !== budgets[0]), ...context.flatMap(parseSop)];
+    validate(validator, defaults);
+    if (defaults.some((w) => !stage.inputTypes.has(w.type))) throw new Error(`Undeclared default in ${stage.name}`);
+    const limits = { maxWaves: Number(attrFirst(budgets[0], 'max_waves')), maxFirings: Number(attrFirst(budgets[0], 'max_firings')) };
+    const registry = new Map();
+    if (stage.interfaceName === 'graph_rewrite') {
+      validate(validator, parseSop(source));
+      const rules = parseGraphRules(source);
+      preflightGraphRules(rules, stage, { schemaValidator: validator, world: stage.ruleWorld });
+      registry.set(stage.entry, graphRulePrimitive(rules, { maxFirings: limits.maxFirings }));
+    } else if (stage.interfaceName === 'native') {
+      const bindings = parseSop(source);
+      validate(validator, bindings);
+      const primitives = new Map([['indexed_lookup', (inputs, node) => lookup(store, inputs, node)], ['render_template', render]]);
+      for (const binding of bindings) {
+        const type = attrFirst(binding, 'type');
+        const execute = primitives.get(attrFirst(binding, 'primitive'));
+        if (!execute || !stage.inputTypes.has(type) || registry.has(type)) throw new Error(`Invalid binding ${binding.id}`);
+        registry.set(type, { execute });
+      }
+    } else throw new Error(`Unknown interpreter ${stage.interfaceName}`);
+    const fingerprint = createHash('sha256').update(JSON.stringify([declaration, source, preferences, ...context])).digest('hex');
+    return { stage, registry, defaults, limits, fingerprint };
+  });
+}
+
+export async function createSynthesizer({ storage = 'sqlite', sqlitePath = file('data/knowledge.sqlite'),
+  records, nluReader, nluStrategy = 'brainvss', strategy = 'wire' } = {}) {
+  if (strategy !== 'wire') throw new Error(`Unknown strategy ${strategy}`);
+  const store = storage === 'sqlite' && !existsSync(sqlitePath) ? null : openKnowledgeStore({ storage, path: sqlitePath, records });
+  let reader;
+  try {
+    const validator = new SchemaValidator([...schemaFiles.map((name) => file('schema/' + name + '.sop')), syntaxSchema]);
+    const program = compile(validator, store);
+    reader = nluReader ?? await createNluReader({ strategy: nluStrategy });
+    return {
+      nluEngine: reader.name, schemaValidator: validator, strategy,
+      validateCircuit: (c) => validator.validate(c, { strictUnknownTypes: true }),
+      createSession() {
+        return { async turn(text, { captureStages = false, syntaxSopOverride } = {}) {
+          const parsed = syntaxSopOverride === undefined ? await reader.parse(text) : { sop: syntaxSopOverride };
+          const syntax = parseSop(parsed.sop || '');
+          if (syntax.some((w) => !w.type.startsWith('syntax.'))) throw new Error('Non-syntax input from reader');
+          validate(validator, syntax);
+          const initial = new Circuit(syntax);
+          initial.addWire(initial.makeWire('turn.input', 'turn.input', { text }, { text: 'string' }));
+          let wires = initial.wires;
+          const traces = [];
+          for (const { stage, registry, defaults, limits, fingerprint } of program) {
+            const input = [...wires, ...defaults];
+            const schemas = new Map([[stage.inputSchema, validator], [stage.outputSchema, validator]]);
+            const execution = executeWireStage(input, stage, registry, { schemas, ...limits });
+            traces.push({ name: stage.name, status: execution.status, program: fingerprint, world: stage.ruleWorld, preferences: stage.preferenceWorld, interface: stage.interfaceName, outputCount: execution.outputs.length,
+              ...(captureStages && { input: formatSop(execution.initial), output: formatSop(execution.outputs), waves: execution.waves }) });
+            if (execution.status !== 'quiescent') throw new Error(`Interrupted stage ${stage.name}: ${execution.status}`);
+            wires = execution.wires;
+          }
+          const circuit = new Circuit(wires);
+          const replies = circuit.byType('chat.reply');
+          if (replies.length !== 1) throw new Error('Expected a single CNL reply');
+          return { reply: attrFirst(replies[0], 'text'), circuit, stages: traces,
+            ...(captureStages && { text, syntax: formatSop(syntax) }),
+            meta: { status: attrFirst(replies[0], 'result'), reader: reader.name, nluStatus: parsed.status ?? (syntax.length ? 'ok' : 'no-match'), candidates: parsed.candidates?.length ?? Number(syntax.length > 0), wireStages: traces } };
+        } };
+      },
+      async close() { try { if (!nluReader) await reader.close(); } finally { store?.close(); } },
+    };
+  } catch (error) { store?.close(); throw error; }
+}

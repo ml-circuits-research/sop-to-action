@@ -1,0 +1,14 @@
+@exec.binding core.type of=exec.binding closed=true
+@exec.binding.type core.slot of=exec.binding key=type kind=atom required=true
+@exec.binding.primitive core.slot of=exec.binding key=primitive kind=atom required=true
+@turn.input core.type of=turn.input closed=true
+@turn.input.text core.slot of=turn.input key=text kind=string required=true
+@tool.lookup core.type of=tool.lookup closed=true
+@tool.lookup.input core.slot of=tool.lookup key=input kind=ref type=plan.step required=true
+@tool.result core.type of=tool.result closed=true
+@tool.result.step core.slot of=tool.result key=step kind=ref type=plan.step required=true
+@tool.result.status core.slot of=tool.result key=status kind=atom required=true
+@tool.result.value core.slot of=tool.result key=value kind=string
+@tool.result.label core.slot of=tool.result key=label kind=string required=true
+@tool.result.relation core.slot of=tool.result key=relation kind=atom required=true
+@tool.result.evidence core.slot of=tool.result key=evidence kind=ref type=kb.record many=true

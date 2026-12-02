@@ -62,9 +62,10 @@ export function parseGraphRules(text) {
 
 function fieldValues(fact, key) {
   if (key === 'id') return [fact.id];
-  for (const prefix of ['first.', 'last.', 'count.', 'all.', 'rest.', 'next.']) {
+  for (const prefix of ['first.', 'last.', 'count.', 'all.', 'rest.', 'next.', 'fold.']) {
     if (!key.startsWith(prefix)) continue;
     const items = attrValues(fact, key.slice(prefix.length));
+    if (prefix === 'fold.') return items.map((item) => String(item).toLowerCase());
     if (prefix === 'count.') return [String(items.length)];
     if (prefix === 'all.') return [items];
     if (prefix === 'rest.') return [items.slice(1)];
