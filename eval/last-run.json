@@ -1,5 +1,5 @@
 {
-  "runAt": "2026-12-02T10:28:35.845Z",
+  "runAt": "2026-12-02T11:08:07.748Z",
   "seed": 101,
   "nlu": [
     "spacy"
@@ -5249,9 +5249,9 @@
               }
             ]
           },
-          "naturalness": 8,
-          "correctness": 9,
-          "judgeNote": "The replies follow the turn-specific directions and proofread the sentence correctly (turns 2–4). Turn 1 answers correctly, but the parenthetical repeats the fact in awkward wording (\"penguin cannot fly (penguin can swim)\")."
+          "naturalness": null,
+          "correctness": null,
+          "judgeNote": ""
         },
         "decision-table": {
           "auto": {
@@ -6138,9 +6138,9 @@
               }
             ]
           },
-          "naturalness": 8,
-          "correctness": 9,
-          "judgeNote": "The later one-word instruction replaces the number-only preference, and the one-time normal-answer request is honored (turns 3–6); the facts are correct. Turn 5 is somewhat repetitive and stilted (\"ostrich is a bird, ostrich cannot fly\"). The acknowledgement turns are natural, and turn 8 correctly gives Mars's two moons."
+          "naturalness": null,
+          "correctness": null,
+          "judgeNote": ""
         },
         "decision-table": {
           "auto": {
@@ -7398,9 +7398,9 @@
               }
             ]
           },
-          "naturalness": 7,
-          "correctness": 8,
-          "judgeNote": "Turn 1 correctly follows the one-word instruction limited to that question. Turn 2 correctly answers that spiders have eight legs, but adds an unsolicited climbing detail and phrases it awkwardly (\"spider can climb\"), making the reply less natural."
+          "naturalness": null,
+          "correctness": null,
+          "judgeNote": ""
         },
         "decision-table": {
           "auto": {
@@ -23635,7 +23635,8 @@
               {
                 "turn": 18,
                 "expected": "Eliza",
-                "actual": "You are Eliza, and you mentioned enjoying lighthouse.",
+                "mode": "exact",
+                "actual": "Eliza",
                 "ok": true
               },
               {
@@ -23741,7 +23742,7 @@
             {
               "n": 18,
               "user": "What is my name? Answer with a single word.",
-              "assistant": "You are Eliza, and you mentioned enjoying lighthouse."
+              "assistant": "Eliza"
             },
             {
               "n": 19,
@@ -23756,8 +23757,8 @@
           ],
           "metrics": {
             "fluency": 6.83,
-            "coherence": 8.81,
-            "natAuto": 7.74,
+            "coherence": 8.78,
+            "natAuto": 7.73,
             "repeatRate": 0.05,
             "repeatCount": 1,
             "weirdTurns": 0,
@@ -24000,11 +24001,11 @@
               {
                 "turn": 18,
                 "flu": 10,
-                "coh": 8.5,
-                "natAuto": 9.25,
-                "ppl": 35.61,
-                "lenZ": 1.393,
-                "intrusion": 0.125,
+                "coh": 8,
+                "natAuto": 9,
+                "ppl": 21.01,
+                "lenZ": -1.109,
+                "intrusion": 0.5,
                 "weird": false,
                 "repeat": false,
                 "flags": [
@@ -24054,7 +24055,8 @@
               {
                 "turn": 18,
                 "expected": "Eliza",
-                "actual": "You are Eliza, and you mentioned enjoying lighthouse.",
+                "mode": "exact",
+                "actual": "Eliza",
                 "ok": true
               },
               {
@@ -24160,7 +24162,7 @@
             {
               "n": 18,
               "user": "What is my name? Answer with a single word.",
-              "assistant": "You are Eliza, and you mentioned enjoying lighthouse."
+              "assistant": "Eliza"
             },
             {
               "n": 19,
@@ -24175,8 +24177,8 @@
           ],
           "metrics": {
             "fluency": 5.41,
-            "coherence": 9.19,
-            "natAuto": 7.3,
+            "coherence": 9.16,
+            "natAuto": 7.28,
             "repeatRate": 0,
             "repeatCount": 0,
             "weirdTurns": 0,
@@ -24421,11 +24423,11 @@
               {
                 "turn": 18,
                 "flu": 10,
-                "coh": 8.5,
-                "natAuto": 9.25,
-                "ppl": 35.61,
-                "lenZ": 1.393,
-                "intrusion": 0.125,
+                "coh": 8,
+                "natAuto": 9,
+                "ppl": 21.01,
+                "lenZ": -1.109,
+                "intrusion": 0.5,
                 "weird": false,
                 "repeat": false,
                 "flags": [
@@ -24475,7 +24477,8 @@
               {
                 "turn": 18,
                 "expected": "Eliza",
-                "actual": "You are Eliza, and you mentioned enjoying lighthouse.",
+                "mode": "exact",
+                "actual": "Eliza",
                 "ok": true
               },
               {
@@ -24581,7 +24584,7 @@
             {
               "n": 18,
               "user": "What is my name? Answer with a single word.",
-              "assistant": "You are Eliza, and you mentioned enjoying lighthouse."
+              "assistant": "Eliza"
             },
             {
               "n": 19,
@@ -24596,8 +24599,8 @@
           ],
           "metrics": {
             "fluency": 6.34,
-            "coherence": 9.12,
-            "natAuto": 7.57,
+            "coherence": 9.09,
+            "natAuto": 7.56,
             "repeatRate": 0.1,
             "repeatCount": 2,
             "weirdTurns": 0,
@@ -24845,11 +24848,11 @@
               {
                 "turn": 18,
                 "flu": 10,
-                "coh": 8.5,
-                "natAuto": 9.25,
-                "ppl": 35.61,
-                "lenZ": 1.393,
-                "intrusion": 0.125,
+                "coh": 8,
+                "natAuto": 9,
+                "ppl": 21.01,
+                "lenZ": -1.109,
+                "intrusion": 0.5,
                 "weird": false,
                 "repeat": false,
                 "flags": [
@@ -24899,7 +24902,8 @@
               {
                 "turn": 18,
                 "expected": "Eliza",
-                "actual": "You are Eliza, and you mentioned enjoying lighthouse.",
+                "mode": "exact",
+                "actual": "Eliza",
                 "ok": true
               },
               {
@@ -25005,7 +25009,7 @@
             {
               "n": 18,
               "user": "What is my name? Answer with a single word.",
-              "assistant": "You are Eliza, and you mentioned enjoying lighthouse."
+              "assistant": "Eliza"
             },
             {
               "n": 19,
@@ -25020,8 +25024,8 @@
           ],
           "metrics": {
             "fluency": 6.17,
-            "coherence": 9.1,
-            "natAuto": 7.48,
+            "coherence": 9.07,
+            "natAuto": 7.47,
             "repeatRate": 0.1,
             "repeatCount": 2,
             "weirdTurns": 0,
@@ -25270,11 +25274,11 @@
               {
                 "turn": 18,
                 "flu": 10,
-                "coh": 8.5,
-                "natAuto": 9.25,
-                "ppl": 35.61,
-                "lenZ": 1.393,
-                "intrusion": 0.125,
+                "coh": 8,
+                "natAuto": 9,
+                "ppl": 21.01,
+                "lenZ": -1.109,
+                "intrusion": 0.5,
                 "weird": false,
                 "repeat": false,
                 "flags": [
@@ -25324,7 +25328,8 @@
               {
                 "turn": 18,
                 "expected": "Eliza",
-                "actual": "You are Eliza, and you mentioned enjoying lighthouse.",
+                "mode": "exact",
+                "actual": "Eliza",
                 "ok": true
               },
               {
@@ -25430,7 +25435,7 @@
             {
               "n": 18,
               "user": "What is my name? Answer with a single word.",
-              "assistant": "You are Eliza, and you mentioned enjoying lighthouse."
+              "assistant": "Eliza"
             },
             {
               "n": 19,
@@ -25445,8 +25450,8 @@
           ],
           "metrics": {
             "fluency": 5.63,
-            "coherence": 9.42,
-            "natAuto": 7.3,
+            "coherence": 9.4,
+            "natAuto": 7.29,
             "repeatRate": 0.15,
             "repeatCount": 3,
             "weirdTurns": 0,
@@ -25695,11 +25700,11 @@
               {
                 "turn": 18,
                 "flu": 10,
-                "coh": 8.5,
-                "natAuto": 9.25,
-                "ppl": 35.61,
-                "lenZ": 1.393,
-                "intrusion": 0.125,
+                "coh": 8,
+                "natAuto": 9,
+                "ppl": 21.01,
+                "lenZ": -1.109,
+                "intrusion": 0.5,
                 "weird": false,
                 "repeat": false,
                 "flags": [
@@ -25750,7 +25755,8 @@
               {
                 "turn": 18,
                 "expected": "Eliza",
-                "actual": "You are Eliza, and you mentioned enjoying lighthouse.",
+                "mode": "exact",
+                "actual": "Eliza",
                 "ok": true
               },
               {
@@ -25856,7 +25862,7 @@
             {
               "n": 18,
               "user": "What is my name? Answer with a single word.",
-              "assistant": "You are Eliza, and you mentioned enjoying lighthouse."
+              "assistant": "Eliza"
             },
             {
               "n": 19,
@@ -25871,8 +25877,8 @@
           ],
           "metrics": {
             "fluency": 5.63,
-            "coherence": 9.42,
-            "natAuto": 7.3,
+            "coherence": 9.4,
+            "natAuto": 7.29,
             "repeatRate": 0.15,
             "repeatCount": 3,
             "weirdTurns": 0,
@@ -26121,11 +26127,11 @@
               {
                 "turn": 18,
                 "flu": 10,
-                "coh": 8.5,
-                "natAuto": 9.25,
-                "ppl": 35.61,
-                "lenZ": 1.393,
-                "intrusion": 0.125,
+                "coh": 8,
+                "natAuto": 9,
+                "ppl": 21.01,
+                "lenZ": -1.109,
+                "intrusion": 0.5,
                 "weird": false,
                 "repeat": false,
                 "flags": [

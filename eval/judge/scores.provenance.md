@@ -2,7 +2,7 @@
 
 ## Preference update, three conversations
 
-One GPT-6 Luna judge read the three new English ensemble transcripts for the 2026-12-02T10:28:35.845Z run, spaCy, seed 101. The judge saw user and assistant messages only and used the same two anchored scales as the earlier review. All three input transcripts were matched in full against the published run. Mean naturalness was **7.67/10** and mean correctness was **8.67/10**. The judge identified awkward phrasing in the longer replies and an unsolicited climbing fact after the spider answer. The target set contains only preference exercises. The other 20 cases and five individual strategies did not receive a new subjective rating. [Turn-specific notes](scores.json) · [Full run](../last-run.md)
+One GPT-6 Luna judge read the three new English ensemble transcripts for the 2026-12-02T10:28:35.845Z run, spaCy, seed 101. The judge saw user and assistant messages only and used the same two anchored scales as the earlier review. All three input transcripts were matched in full against the published run. Mean naturalness was **7.67/10** and mean correctness was **8.67/10**. The judge identified awkward phrasing in the longer replies and an unsolicited climbing fact after the spider answer. The target set contains only preference exercises. The other 20 cases and five individual strategies did not receive a new subjective rating. [Turn-specific notes](scores.json) · [Scored run](https://github.com/ml-circuits-research/sop-to-action/blob/bd8f000/eval/last-run.md)
 
 ## Earlier baseline, 20 conversations
 
