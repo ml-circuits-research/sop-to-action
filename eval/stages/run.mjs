@@ -58,7 +58,7 @@ function matchesOutput(expected, actual, absent) {
   return assign(0);
 }
 
-export function runStageCase(fixture) {
+export function runStageCase(fixture, { captureExecution = false } = {}) {
   const { id, stage: name, family = id, status: expectedStatus = 'quiescent', storage = 'memory' } = fixture;
   const result = { id, family, stage: name, passed: false, expectedStatus,
     status: null, outputCount: null, waves: null, firings: null };
@@ -91,6 +91,7 @@ export function runStageCase(fixture) {
     if (!inputCheck.ok) throw new Error(`Invalid fixture input: ${JSON.stringify(inputCheck.violations)}`);
     const schemas = new Map([[stage.inputSchema, validator], [stage.outputSchema, validator]]);
     const execution = executeWireStage(input, stage, registry, { ...limits, schemas, captureInterruptions: true });
+    if (captureExecution) result.execution = execution;
     result.status = execution.status;
     result.outputCount = execution.outputs.length;
     result.waves = execution.waves.length;
@@ -113,7 +114,7 @@ export function runStageCase(fixture) {
 }
 
 export function runStageCorpus(fixtures = cases) {
-  const results = fixtures.map(runStageCase);
+  const results = fixtures.map(fixture => runStageCase(fixture));
   const stages = new Map();
   let passed = 0;
   for (const result of results) {

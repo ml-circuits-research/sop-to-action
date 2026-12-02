@@ -19,6 +19,8 @@ Use the [wire reference](wire-reference.md) alongside the trace. It lists every 
 | 5. Learn a candidate rule | Identify what a pair of circuits constrains and what still admits competing explanations | Discriminate using a counterexample and a held-out input. [Learning from examples](learning-rules.md) |
 | 6. Measure progress | Stage tests, a repeatable dialogue sample, observable reply checks and unscored turns | Locate the first incorrect boundary, then replay through the delivered reply. [Evaluation](evaluation.md) |
 
+The [layer coverage inventory](layer-coverage.md) lists every installed rule and binding, its source and the intermediate cases where it fired. The [reserved conversation measurement](evaluation.md#transfer-on-a-reserved-wildchat-sample) reports how often unseen turns produced a nonempty circuit at each boundary. These figures answer different questions.
+
 ## Implementation order
 
 First verify a goal and its selected method. Change an applicability condition and verify the method reference changes predictably. The paired-lookup tests now lower a goal with two operands into a connected fragment, reverse the operands, remove one fact and check the English reply. Categorical criteria now route to a graph method that compares canonical object identifiers. Ordered quantities still require typed numeric values and unit semantics. Its boundary tests should cover units, ties and missing evidence before measuring held-out conversations. This sequence makes a wrong interpretation, a wrong plan, a missing fact and a wrong rendering independently observable.

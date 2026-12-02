@@ -21,16 +21,7 @@ npm run eval:stages -- --case tool_execution/duplicate-value-distinct-sources/ha
 
 Each fixture supplies SOP input wires, visible stage defaults or additional context, a controlled memory store when needed, and an expected typed output pattern or interruption. The runner loads the same production stage as chat. It compares semantic fields, cardinality of the output set, reference targets, ordered evidence links and explicit absence assertions. Generated wire identifiers may differ. A failure returns a case ID, exits nonzero and can be reproduced alone. [Fixtures](https://github.com/ml-circuits-research/sop-to-action/blob/main/eval/stages/cases.mjs) · [Runner](https://github.com/ml-circuits-research/sop-to-action/blob/main/eval/stages/run.mjs)
 
-| Boundary | Cases | Scenario families |
-| --- | ---: | ---: |
-| Syntax → goal | 220 | 32 |
-| Goal → refined plan | 128 | 21 |
-| Plan → invocation | 45 | 10 |
-| Invocation → sourced result | 98 | 17 |
-| Result → reply circuit | 111 | 18 |
-| Reply circuit → English | 95 | 16 |
-
-The 697 cases exercise 112 stage-specific scenario families. Most use eight data profiles. Five empty-circuit cases run once each. They check behavior including swapped roles, a competing eligible method, equal values from distinct sources, truncated retrieval, and missing template data. A new wording should enter as an independent reader or dialogue case. A newly observed circuit shape should enter the relevant boundary family with an expected result specified independently of the rule under test.
+The [generated layer inventory](layer-coverage.md) reports the current total for each boundary and lists the scenario families and declarations exercised there. The fixtures check behavior including swapped roles, a competing eligible method, equal values from distinct sources, truncated retrieval, and missing template data. A new wording should enter as an independent reader or dialogue case. A newly observed circuit shape should enter the relevant boundary family with an expected result specified independently of the rule under test.
 
 The pair tests add 168 parameterized cases across 21 families covering grounding, refinement, lowering, independent reads, ordered joins and realization. Four additional whole-turn checks verify the provenance of each branch, a one-sided value change, missing facts and scope boundaries. [Paired comparison tests](https://github.com/ml-circuits-research/sop-to-action/blob/main/test/pair-trace.test.mjs)
 
@@ -150,3 +141,9 @@ node eval/diagnostics/syntax-coverage.mjs build/eval/wildchat-report.json build/
 In the reserved sample, 327 turns had a successful parse and empty grounding, two produced a grounding output, and three had reader errors. The largest successfully parsed group with no grounding had one imperative clause, a relation, and no coordination (29 turns). The next group combined imperative, declarative and nonfinite clauses with a relation and coordination (26 turns). A shared shape identifies a place to examine role bindings. It does not establish that the requests ask for the same operation.
 
 The optional practice-question checks apply to recognized affirmative numeric multiple-choice requests. They distinguish item count and choice structure from correctness. For supported decimal and factor questions, the evaluator recomputes the key and checks whether the displayed working contains a relevant, valid equation. Ambiguous or unsupported explanations stay unscored. These checks run inside the deterministic evaluator and never authorize a chat capability. [Checker and limits](https://github.com/ml-circuits-research/sop-to-action/blob/main/eval/external/practice-checks.mjs)
+
+### First-stage artifact goals
+
+At runtime `452777c`, replay of the fixed sample produces a nonempty grounding for 25 of 340 turns. Of those, 24 also produce a refined plan. The remaining turn is “Write a story about Nero.” The new goal records the story and its topic. The installed planner has no story-construction method, so the final reply still reports unsupported. Before the artifact change, this turn stopped at grounding. The 200-conversation WildChat replay remained at two grounded turns and zero answered requests. The WildBench development replay remained at three answered sequence turns. Adding a rule that fires in the intermediate corpus earned no additional end-to-end benchmark credit here.
+
+The deterministic practice rubric adds twelve failed checks for one unsupported WildBench request. Both sides of a paired comparison use the same current checker. The four sequence checks still move from failed to passed. The exercise failures reflect a newly measured requirement, with no change to the delivered exercise response.

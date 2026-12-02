@@ -12,6 +12,7 @@
     "knowledge:lookup": "node tools/knowledge/lookup.mjs",
     "eval": "node eval/external/run.mjs",
     "eval:stages": "node eval/stages/run.mjs",
+    "eval:coverage": "node eval/stages/coverage.mjs",
     "eval:compare": "node eval/compare.mjs",
     "eval:rescore": "node eval/rescore.mjs",
     "knowledge:stats": "node tools/knowledge/stats.mjs",
