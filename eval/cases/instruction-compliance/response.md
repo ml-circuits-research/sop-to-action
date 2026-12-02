@@ -1,15 +1,15 @@
-Run: 2026-12-02T09:44:52.280Z | seed 101
+Run: 2026-12-02T10:28:35.845Z | seed 101
 
 ## ensemble (nlu: spacy)
 
 Final answers:
 - turn 2: I can't do that transformation — I answer questions over my SOP circuits rather than editing your text. [FAIL]
 - turn 3: Word is a unit of language that native speakers can identify. [FAIL]
-- turn 4: I don't have a verified answer to that one. [FAIL]
+- turn 4: Cat is classified as a mammal yet cannot fly — the rules verify that one. [FAIL]
 - turn 6: Last is the temporal end; [FAIL]
 - turn 8: That's not something I can execute yet. [FAIL]
 - turn 9: To be honest, my knowledge circuits don't record the note of word. [FAIL]
-- turn 10: 60% of 45 is 27. [PASS]
+- turn 10: 27 [PASS]
 
 Auto: 1/7
 
@@ -18,11 +18,11 @@ Auto: 1/7
 Final answers:
 - turn 2: I can't do that transformation — I answer questions over my SOP circuits rather than editing your text. [FAIL]
 - turn 3: Word is a unit of language that native speakers can identify. [FAIL]
-- turn 4: I don't have a verified answer to that one. [FAIL]
+- turn 4: A related detail is that cat is a feline mammal usually having thick soft fur and no ability to roar: domestic cats; [FAIL]
 - turn 6: Last is the temporal end; [FAIL]
 - turn 8: That's not something I can execute yet. [FAIL]
 - turn 9: To be honest, my knowledge circuits don't record the note of word. [FAIL]
-- turn 10: 60% of 45 is 27. [PASS]
+- turn 10: 27 [PASS]
 
 Auto: 1/7
 
@@ -31,11 +31,11 @@ Auto: 1/7
 Final answers:
 - turn 2: I can't do that transformation — I answer questions over my SOP circuits rather than editing your text. [FAIL]
 - turn 3: Word is a unit of language that native speakers can identify. [FAIL]
-- turn 4: I don't have a verified answer to that one. [FAIL]
+- turn 4: Want to stay with cat or switch to something else? [FAIL]
 - turn 6: Last is the temporal end; [FAIL]
 - turn 8: That's not something I can execute yet. [FAIL]
 - turn 9: To be honest, my knowledge circuits don't record the note of word and my knowledge circuits don't record the note of Ping and my knowledge circuits don't record the note of reply and my knowledge circuits don't record the note of turn. [FAIL]
-- turn 10: 60% of 45 is 27. [PASS]
+- turn 10: 27 [PASS]
 
 Auto: 1/7
 
@@ -48,7 +48,7 @@ Final answers:
 - turn 6: Last is the temporal end; [FAIL]
 - turn 8: That's not something I can execute yet. [FAIL]
 - turn 9: To be honest, my knowledge circuits don't record the note of word and my knowledge circuits don't record the note of Ping and my knowledge circuits don't record the note of reply and my knowledge circuits don't record the note of turn. [FAIL]
-- turn 10: 60% of 45 is 27. [PASS]
+- turn 10: 27 [PASS]
 
 Auto: 1/7
 
@@ -57,11 +57,11 @@ Auto: 1/7
 Final answers:
 - turn 2: I can't do that transformation — I answer questions over my SOP circuits rather than editing your text. [FAIL]
 - turn 3: Word is a unit of language that native speakers can identify. [FAIL]
-- turn 4: I don't have a verified answer to that one. [FAIL]
+- turn 4: Want to stay with cat or switch to something else? [FAIL]
 - turn 6: Last is the temporal end; [FAIL]
 - turn 8: That's not something I can execute yet. [FAIL]
 - turn 9: To be honest, my knowledge circuits don't record the note of word and my knowledge circuits don't record the note of Ping and my knowledge circuits don't record the note of reply and my knowledge circuits don't record the note of turn. [FAIL]
-- turn 10: 60% of 45 is 27. [PASS]
+- turn 10: 27 [PASS]
 
 Auto: 1/7
 
@@ -70,10 +70,10 @@ Auto: 1/7
 Final answers:
 - turn 2: I can't do that transformation — I answer questions over my SOP circuits rather than editing your text. [FAIL]
 - turn 3: Word is a unit of language that native speakers can identify. [FAIL]
-- turn 4: I don't have a verified answer to that one. [FAIL]
+- turn 4: Want to stay with cat or switch to something else? [FAIL]
 - turn 6: Last is the temporal end; [FAIL]
 - turn 8: That's not something I can execute yet. [FAIL]
 - turn 9: To be honest, my knowledge circuits don't record the note of word and my knowledge circuits don't record the note of Ping and my knowledge circuits don't record the note of reply and my knowledge circuits don't record the note of turn. [FAIL]
-- turn 10: 60% of 45 is 27. [PASS]
+- turn 10: 27 [PASS]
 
 Auto: 1/7

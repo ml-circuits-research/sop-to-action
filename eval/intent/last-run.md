@@ -1,6 +1,6 @@
 # Intent eval last run
 
-Run: 2026-12-02T09:44:59.115Z | seed 101 | nlu: spacy | strategy: decision-table | structural checks, no LLM
+Run: 2026-12-02T10:28:43.076Z | seed 101 | nlu: spacy | strategy: decision-table | structural checks, no LLM
 
 ## Scores per group
 
@@ -11,10 +11,10 @@ Run: 2026-12-02T09:44:59.115Z | seed 101 | nlu: spacy | strategy: decision-table
 | instructions | 5 | 6 | 83% |
 | knowledge | 7 | 7 | 100% |
 | negatives | 7 | 8 | 88% |
-| preferences | 7 | 7 | 100% |
+| preferences | 11 | 11 | 100% |
 | questions | 8 | 9 | 89% |
 | rules | 5 | 5 | 100% |
-| **total** | 47 | 50 | 94% |
+| **total** | 51 | 54 | 94% |
 
 ## Failures
 

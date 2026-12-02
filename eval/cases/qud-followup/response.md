@@ -1,4 +1,4 @@
-Run: 2026-12-02T09:44:52.280Z | seed 101
+Run: 2026-12-02T10:28:35.845Z | seed 101
 
 ## ensemble (nlu: spacy)
 
@@ -7,7 +7,7 @@ Final answers:
 - turn 6: 2 [PASS]
 - turn 9: 16 — Neptune has about 16 moons. [PASS]
 - turn 17: 2 [PASS]
-- turn 18: I don't have a verified answer to that one. [FAIL]
+- turn 18: Want to stay with Mercury or switch to something else? [FAIL]
 - turn 19: Neptune is wider than Mars (roughly 7.3x): 49,200 km across vs. 6,780. [PASS]
 - turn 20: Moon is the natural satellite of the Earth. [FAIL]
 
@@ -20,7 +20,7 @@ Final answers:
 - turn 6: 2 [PASS]
 - turn 9: 16 — Neptune has about 16 moons. [PASS]
 - turn 17: 2 [PASS]
-- turn 18: I don't have a verified answer to that one. [FAIL]
+- turn 18: A related detail is that Mercury has no rings. [FAIL]
 - turn 19: Neptune is wider than Mars (roughly 7.3x): 49,200 km across vs. 6,780. [PASS]
 - turn 20: To be honest, my knowledge circuits don't record the moons of three. [FAIL]
 
@@ -33,7 +33,7 @@ Final answers:
 - turn 6: 2 [PASS]
 - turn 9: 16 — Neptune has about 16 moons. [PASS]
 - turn 17: 2 [PASS]
-- turn 18: I don't have a verified answer to that one. [FAIL]
+- turn 18: Want to stay with Mercury or switch to something else? [FAIL]
 - turn 19: Neptune is wider than Mars (roughly 7.3x): 49,200 km across vs. 6,780. [PASS]
 - turn 20: To be honest, my knowledge circuits don't record the moons of three and my knowledge circuits don't record the moons of planet. [FAIL]
 
@@ -46,7 +46,7 @@ Final answers:
 - turn 6: 2 [PASS]
 - turn 9: 16 — Neptune has about 16 moons. [PASS]
 - turn 17: 2 [PASS]
-- turn 18: I don't have a verified answer to that one. [FAIL]
+- turn 18: Want to stay with Mercury or switch to something else? [FAIL]
 - turn 19: Neptune is wider than Mars (roughly 7.3x): 49,200 km across vs. 6,780. [PASS]
 - turn 20: To be honest, my knowledge circuits don't record the moons of three and my knowledge circuits don't record the moons of planet. [FAIL]
 

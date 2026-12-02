@@ -1,5 +1,5 @@
 {
-  "runAt": "2026-12-02T09:44:59.115Z",
+  "runAt": "2026-12-02T10:28:43.076Z",
   "seed": 101,
   "nlu": "spacy",
   "strategy": "decision-table",
@@ -179,10 +179,13 @@
             {
               "kind": "instruct",
               "args": {
+                "arg.pref": "pref.answer_format",
+                "arg.val": "number_only",
+                "arg.scope": "turn",
                 "arg.style": "word_only"
               },
               "target": null,
-              "source": "lc1"
+              "source": "lc3"
             }
           ],
           "ok": true,
@@ -197,10 +200,13 @@
             {
               "kind": "instruct",
               "args": {
+                "arg.pref": "pref.answer_format",
+                "arg.val": "one_word",
+                "arg.scope": "turn",
                 "arg.style": "word_only"
               },
               "target": null,
-              "source": "lc1"
+              "source": "lc2"
             }
           ],
           "ok": true,
@@ -275,10 +281,13 @@
             {
               "kind": "instruct",
               "args": {
+                "arg.pref": "pref.answer_format",
+                "arg.val": "one_word",
+                "arg.scope": "turn",
                 "arg.style": "word_only"
               },
               "target": null,
-              "source": "lc1"
+              "source": "lc2"
             },
             {
               "kind": "ask_question",
@@ -299,10 +308,13 @@
             {
               "kind": "instruct",
               "args": {
+                "arg.pref": "pref.answer_format",
+                "arg.val": "number_only",
+                "arg.scope": "turn",
                 "arg.style": "word_only"
               },
               "target": null,
-              "source": "lc5"
+              "source": "lc7"
             },
             {
               "kind": "ask_question",
@@ -600,8 +612,8 @@
       ]
     },
     "preferences": {
-      "passed": 7,
-      "total": 7,
+      "passed": 11,
+      "total": 11,
       "checks": [
         {
           "turn": 1,
@@ -613,10 +625,11 @@
               "kind": "state_pref",
               "args": {
                 "arg.pref": "max_sentences",
-                "arg.val": "2"
+                "arg.val": "2",
+                "arg.scope": "session"
               },
               "target": null,
-              "source": "lc3"
+              "source": "lc2"
             }
           ],
           "ok": true,
@@ -632,7 +645,8 @@
               "kind": "state_pref",
               "args": {
                 "arg.pref": "max_sentences",
-                "arg.val": "2"
+                "arg.val": "2",
+                "arg.scope": "session"
               },
               "target": null,
               "source": "lc3"
@@ -651,10 +665,11 @@
               "kind": "state_pref",
               "args": {
                 "arg.pref": "max_sentences",
-                "arg.val": "2"
+                "arg.val": "2",
+                "arg.scope": "session"
               },
               "target": null,
-              "source": "lc3"
+              "source": "lc2"
             }
           ],
           "ok": true,
@@ -670,10 +685,11 @@
               "kind": "state_pref",
               "args": {
                 "arg.pref": "max_sentences",
-                "arg.val": "6"
+                "arg.val": "6",
+                "arg.scope": "session"
               },
               "target": null,
-              "source": "lc10"
+              "source": "lc2"
             }
           ],
           "ok": true,
@@ -689,7 +705,8 @@
               "kind": "state_pref",
               "args": {
                 "arg.pref": "pref.followups",
-                "arg.val": "false"
+                "arg.val": "false",
+                "arg.scope": "session"
               },
               "target": null,
               "source": "lc1"
@@ -708,10 +725,11 @@
               "kind": "state_pref",
               "args": {
                 "arg.pref": "pref.followups",
-                "arg.val": "false"
+                "arg.val": "false",
+                "arg.scope": "session"
               },
               "target": null,
-              "source": "lc1"
+              "source": "lc2"
             }
           ],
           "ok": true,
@@ -727,10 +745,91 @@
               "kind": "state_pref",
               "args": {
                 "arg.pref": "max_sentences",
-                "arg.val": "2"
+                "arg.val": "2",
+                "arg.scope": "session"
+              },
+              "target": null,
+              "source": "lc2"
+            }
+          ],
+          "ok": true,
+          "note": "ok"
+        },
+        {
+          "turn": 8,
+          "text": "From now on, answer in one word.",
+          "expected": "state_pref arg.pref=pref.answer_format arg.val=one_word arg.scope=session",
+          "actual": "state_pref",
+          "intents": [
+            {
+              "kind": "state_pref",
+              "args": {
+                "arg.pref": "pref.answer_format",
+                "arg.val": "one_word",
+                "arg.scope": "session"
+              },
+              "target": null,
+              "source": "lc3"
+            }
+          ],
+          "ok": true,
+          "note": "ok"
+        },
+        {
+          "turn": 9,
+          "text": "For this reply only, keep it brief.",
+          "expected": "state_pref arg.pref=max_sentences arg.val=2 arg.scope=turn",
+          "actual": "state_pref",
+          "intents": [
+            {
+              "kind": "state_pref",
+              "args": {
+                "arg.pref": "max_sentences",
+                "arg.val": "2",
+                "arg.scope": "turn"
+              },
+              "target": null,
+              "source": "lc7"
+            }
+          ],
+          "ok": true,
+          "note": "ok"
+        },
+        {
+          "turn": 10,
+          "text": "You can ask follow-up questions again.",
+          "expected": "state_pref arg.pref=pref.followups arg.val=true arg.scope=session",
+          "actual": "state_pref",
+          "intents": [
+            {
+              "kind": "state_pref",
+              "args": {
+                "arg.pref": "pref.followups",
+                "arg.val": "true",
+                "arg.scope": "session"
               },
               "target": null,
               "source": "lc1"
+            }
+          ],
+          "ok": true,
+          "note": "ok"
+        },
+        {
+          "turn": 11,
+          "text": "From now on, answer normally.",
+          "expected": "state_pref arg.pref=pref.answer_format arg.val=normal arg.scope=session",
+          "actual": "state_pref",
+          "intents": [
+            {
+              "kind": "state_pref",
+              "args": {
+                "arg.pref": "pref.answer_format",
+                "arg.val": "normal",
+                "arg.scope": "session"
+              },
+              "target": null,
+              "source": "lc4"
             }
           ],
           "ok": true,
@@ -1016,7 +1115,7 @@
     }
   },
   "totals": {
-    "passed": 47,
-    "total": 50
+    "passed": 51,
+    "total": 54
   }
 }
