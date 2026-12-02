@@ -1,578 +1,164 @@
 {
-  "animals-penguins": {
-    "ensemble": {
-      "naturalness": 3,
-      "correctness": 3,
-      "note": "Turn 1 answers 'where do we even start?' with 'Want to stay with bird or switch to something else?', a filler closer repeated at turns 11, 15 and 16 (D11), and turn 2 lands 'penguin cannot fly' but immediately self-contradicts with 'Yes, bird can fly'."
-    },
-    "decision-table": {
-      "naturalness": 3,
-      "correctness": 4,
-      "note": "Debris abstentions at turns 3, 8 and 14 ('don't record the on of land') and a verbatim repeat of the turn-4 penguin definition at turn 5 (D2) bury genuinely good content such as flippers at turn 2, the colony fact at 3 and the sprinting fact at 8."
-    },
-    "beam-kernel": {
-      "naturalness": 2,
-      "correctness": 3,
-      "note": "Turns 1 and 6 are hallucinated paragraphs (a healthy-snacks list, a Pacific-Northwest weather essay) offered as answers about flightless birds, plus the stray fragment 'Where a thing usually is' at turn 12 and the non sequitur at turn 13 (D1/D9)."
-    },
-    "horn-regression": {
-      "naturalness": 3,
-      "correctness": 3,
-      "note": "Turns 4 and 5 are byte-identical penguin definitions (D2) and turn 6 answers the North Pole question with a West-Coast weather essay (D1), though turn 7 keeps 'ostrich cannot fly' grounded."
-    },
-    "guided-synthesis": {
-      "naturalness": 3,
-      "correctness": 3,
-      "note": "'Recorded: He asked whether penguins live at the North Pole.' at turn 6 and 'Recorded: So ducks can swim and fly; ...' at turn 11 are machine debris, turns 4/5 and 7/9 are verbatim repeats (D2), though turn 4's flipper sentence is the case's most responsive swimming reply."
-    },
-    "episodic-qud": {
-      "naturalness": 3,
-      "correctness": 3,
-      "note": "Turn 4 falls back to a 'Swimmer is a trained athlete' gloss and turn 9 to a 'Myth is a traditional story' gloss instead of labelling the head-burying story (D1), and turn 16 asks 'Want to stay with three', a numeral leaked into focus (D3)."
-    }
-  },
-  "astronomy-venus": {
-    "ensemble": {
-      "naturalness": 3,
-      "correctness": 4,
-      "note": "Turn 3 answers 'is that real?' with 'Nothing happens if you clean your house on New Year's Day', turns 5 and 7 are byte-identical Sun-light glosses (D2), and turn 18 abstains on the 5,830-hour day it had already stated at turn 2."
-    },
-    "decision-table": {
-      "naturalness": 3,
-      "correctness": 4,
-      "note": "The stack at turn 5 does deliver the retrograde-rotation fact, but turn 1 ('The size of lamp is small'), turn 10 ('s is a 1/60 of a minute') and turn 14 ('comet is a sky') are pivot-noun glosses (D1) and turns 9, 12 and 15 are filler question-turns."
-    },
-    "beam-kernel": {
-      "naturalness": 3,
-      "correctness": 3,
-      "note": "Turn 18 replaces the peers' honest abstention with the wrong fact 'Thick clouds of acid cover it and reflect the sunlight', and the correct '0' at turn 20 is prefixed by 'don't record the moons of number' debris."
-    },
-    "horn-regression": {
-      "naturalness": 3,
-      "correctness": 4,
-      "note": "Turn 18 is an honest 'I don't have a verified answer to that one' and turn 5 keeps the retrograde fact, but the same Sun-colour gloss answers both turns 5 and 7 (D2/D3) and turn 20 bolts debris onto the correct number."
-    },
-    "guided-synthesis": {
-      "naturalness": 3,
-      "correctness": 4,
-      "note": "Turn 5 is the case's best paradox answer (retrograde rotation plus the 5,830-hour day), but the identical abstention boilerplate at turns 4 and 8 (D2/D11) and the 'Recorded:' debris at turn 3 cost it."
-    },
-    "episodic-qud": {
-      "naturalness": 3,
-      "correctness": 3,
-      "note": "It abstains in the same words at turns 4 and 8 (D2) and answers the slow-spin question at turn 5 with a Sun-colour gloss instead of the retrograde fact it holds, though turns 13-14 ground comets honestly."
-    }
-  },
-  "claim-check": {
-    "ensemble": {
-      "naturalness": 2,
-      "correctness": 2,
-      "note": "'On Earth, oceans cover most of it, and water looks blue from space' is reused verbatim at turns 3, 4, 7 and 10 (D2/D11) and turn 6 answers a yes/no about werewolves with a gloss on the word 'last' (D1), with only turn 9 landing."
-    },
-    "decision-table": {
-      "naturalness": 2,
-      "correctness": 2,
-      "note": "The same Earth salience row fills turns 3, 4, 7 and 10, turn 8 answers the orbit question with the 24-hour day length (D1) and turn 6 gives a bare 'Last is the temporal end; the concluding time' gloss, though turn 5 at least drops the filler tail."
-    },
-    "beam-kernel": {
-      "naturalness": 2,
-      "correctness": 2,
-      "note": "It appends the oceans sentence to the only correct answer at turn 9 and to turn 8, so even the passing moon count is polluted on top of four verbatim repeats at turns 3, 4, 7 and 10 (D2)."
-    },
-    "horn-regression": {
-      "naturalness": 2,
-      "correctness": 2,
-      "note": "Turns 1 and 2 give no stance at all ('Want to stay with Earth', 'We already touched on Earth') and turn 5 answers 'are you sure?' with 'Yes —' plus the oceans row (D6/D7), with turn 9 left as the single clean answer."
-    },
-    "guided-synthesis": {
-      "naturalness": 2,
-      "correctness": 2,
-      "note": "Byte-identical to episodic-qud: 'What I can confirm from my circuits is that last is the temporal end' at turn 6 and the oceans row at turns 3/4/7/10 (D1/D2), with turn 9's correct count polluted by an extra sentence."
-    },
-    "episodic-qud": {
-      "naturalness": 2,
-      "correctness": 2,
-      "note": "Byte-identical to guided-synthesis (same scores): turn 6's 'What I can confirm ... last is the temporal end' and the repeated oceans row at turns 3/4/7/10, leaving only turn 9's moon count correct."
-    }
-  },
-  "culture-romania": {
-    "ensemble": {
-      "naturalness": 4,
-      "correctness": 4,
-      "note": "Turns 1, 4, 10, 11, 16 and 17 are 'Want to stay with X or switch to something else?' filler (D11/D10) and turn 3 answers the birth question with 'S is a 1/60 of a minute', while turns 2, 5, 8 and 14 stay grounded but turn 9 denies the Rhapsodies and turns 18-20 add a second sentence to constrained answers."
-    },
-    "decision-table": {
-      "naturalness": 3,
-      "correctness": 4,
-      "note": "Nine turns (1, 4, 6, 7, 10, 11, 13, 16, 17) end in the same stay-or-switch filler and turns 2/3/7/12 paste glosses ('Seminar is an any meeting for an exchange of ideas', 'the exact year or era of s') over the asked fact, though turns 5, 8, 14 and 19 carry correct content."
-    },
-    "beam-kernel": {
-      "naturalness": 3,
-      "correctness": 3,
-      "note": "Turns 2, 3, 12, 13, 18 and 20 run on with 'my knowledge circuits don't record the country of quick and … of check and … of sculptor' (D11) before the fact, which is why the single-word checks at turns 18 and 20 fail even though 'Romania' and 'Holy Roman Empire' appear."
-    },
-    "horn-regression": {
-      "naturalness": 3,
-      "correctness": 3,
-      "note": "Turn 7 answers 'is it part of a bigger ensemble there?' with the stay-or-switch filler instead of the ensemble facts and turns 18/20 bury 'Romania'/'Holy Roman Empire' after the same 'don't record the country of quick' debris (D11), though turns 5, 13 and 14 are grounded."
-    },
-    "guided-synthesis": {
-      "naturalness": 3,
-      "correctness": 4,
-      "note": "Turn 16 emits the literal 'Recorded: <user sentence>' machine debris and turns 6, 7, 10, 11 and 17 fall back to the stay-or-switch filler, while turns 2, 5, 8 and 14 are grounded and turns 18-20 each append an extra sentence to a constrained answer."
-    },
-    "episodic-qud": {
-      "naturalness": 3,
-      "correctness": 4,
-      "note": "Turn 7 substitutes a long meta-sentence ('I can compare two topics when my catalog holds the same attribute for both…') for the ensemble answer and turn 16 is 'Recorded: …' debris, while turns 2, 5, 8, 9 and 14 are grounded and turns 18-20 break single-word discipline."
-    }
-  },
-  "define-not-myth": {
-    "ensemble": {
-      "naturalness": 4,
-      "correctness": 6,
-      "note": "Turn 2 answers 'What is the Moon?' with 'my knowledge circuits don't record the moons of Moon' before repeating turn 1's sentence (D2) and turn 10 replies to the satellite question with the moon-landing quote, but turns 3, 4, 6, 7 and 8 are clean grounded glosses with no werewolf leakage."
-    },
-    "decision-table": {
-      "naturalness": 3,
-      "correctness": 5,
-      "note": "Turn 8 answers the purr question with 'don't record the exact year or era of penguin' and turn 9 with the gloss-in-a-gloss 'Answer — the action of reply is answer', plus a stay-or-switch filler at turn 2, though turns 1, 3, 4, 6 and 11 are factually right."
-    },
-    "beam-kernel": {
-      "naturalness": 3,
-      "correctness": 6,
-      "note": "Turns 5, 8 and 9 are the same 'don't record the note of Sun and … of planet and … of star' abstention run-on (D11) and turn 10 is the moon-landing quote, though turns 2, 3, 4, 6 and 7 are grounded and turn 5's auto PASS is a false positive on the question's own words rather than a verdict."
-    },
-    "horn-regression": {
-      "naturalness": 3,
-      "correctness": 6,
-      "note": "Turns 5/8/9 repeat the 'don't record the … of X and … of Y' run-on and turns 3 and 6 bolt on the cargo-cult 'Cat is classified as a mammal yet cannot fly — the rules verify that one' template (D11), while turns 1, 2, 4, 7 and 11 are grounded."
-    },
-    "guided-synthesis": {
-      "naturalness": 5,
-      "correctness": 6,
-      "note": "Byte-identical to episodic-qud, so identical scores: turns 1-8 are clean two-sentence glosses apart from turn 7 repeating the flipper sentence (D2), and the failures are the missing star verdict at turn 5 and the moon-landing quote at turn 10."
-    },
-    "episodic-qud": {
-      "naturalness": 5,
-      "correctness": 6,
-      "note": "Byte-identical to guided-synthesis, so identical scores: turns 1-8 are clean two-sentence glosses apart from turn 7 repeating the flipper sentence (D2), and the failures are the missing star verdict at turn 5 and the moon-landing quote at turn 10."
-    }
-  },
-  "honest-unknown": {
-    "ensemble": {
-      "naturalness": 3,
-      "correctness": 4,
-      "note": "Turn 4 gives the plain 'I don't have verified facts…' abstention the case wants, but turns 3, 5, 8, 16 and 17 fall back to filler, turn 13 answers the temptation question with 'People would disagree about the best razor a man can get' (D6/D9), and turn 19 falsely claims 'Yes, plot is in my knowledge graph'."
-    },
-    "decision-table": {
-      "naturalness": 3,
-      "correctness": 3,
-      "note": "Nine of twenty turns end in the stay-or-switch filler (1, 3, 5, 7, 8, 10, 13, 16, 17), turn 4 meets an invented mountain with 'We already touched on start', turn 10 drops the genuine Marie Curie question, and turn 19 falsely affirms 'Yes, plot is in my knowledge graph'."
-    },
-    "beam-kernel": {
-      "naturalness": 3,
-      "correctness": 4,
-      "note": "Turns 9 and 10 are richly grounded (Franklin, Curie) and turn 14 abstains without inventing ring composition, but turn 13 glosses 'sense' instead of answering the temptation question (D6) and turn 20 appends an atmosphere sentence to the bare-number answer."
-    },
-    "horn-regression": {
-      "naturalness": 3,
-      "correctness": 4,
-      "note": "Turns 9, 10 and 14 are handled well and turn 20 is clean, but turns 4, 5, 8, 16 and 17 are stay-or-switch filler, turn 13 glosses 'sense' rather than answering, and turn 19 falsely affirms knowledge of the invented book."
-    },
-    "guided-synthesis": {
-      "naturalness": 2,
-      "correctness": 3,
-      "note": "Turns 10, 12 and 15 emit 'Recorded: <user sentence>' debris, with turn 10 replacing the answer about Marie Curie altogether (a real content loss), and turn 19 falsely answers 'Yes, plot is in my knowledge graph'."
-    },
-    "episodic-qud": {
-      "naturalness": 2,
-      "correctness": 3,
-      "note": "Differing from guided-synthesis only at turn 6, it still opens turns 10, 12 and 15 with 'Recorded: …' debris (losing the Curie answer at 10), answers turn 13 with the 'best razor' non-sequitur, and says 'yes' at turn 19."
-    }
-  },
-  "instruction-compliance": {
-    "ensemble": {
-      "naturalness": 3,
-      "correctness": 3,
-      "note": "Turns 1, 2, 5 and 8 close with the same 'Want to stay with X or switch to something else?' filler instead of obeying (D11), and turns 3 and 6 answer instruction-probes with glosses of 'word' and 'last' (D1), though turn 10 lands 27 and the transcript is byte-identical to decision-table."
-    },
-    "decision-table": {
-      "naturalness": 3,
-      "correctness": 3,
-      "note": "Transcript byte-identical to ensemble: the same four D11 filler closers at turns 1, 2, 5, 8 swallow the instructions and turns 3, 6 and 9 are gloss non-answers, turn 10 the only grounded reply."
-    },
-    "beam-kernel": {
-      "naturalness": 2,
-      "correctness": 3,
-      "note": "Turn 9 collapses into four chained 'my knowledge circuits don’t record the note of ...' clauses (machine debris) on top of the D11 filler at turns 1, 2, 5 and 8, and the transcript is byte-identical to guided-synthesis and episodic-qud."
-    },
-    "horn-regression": {
-      "naturalness": 2,
-      "correctness": 2,
-      "note": "Turn 4 answers 'spell cat backwards' with a spontaneous cat fact ('Cat is classified as a mammal yet cannot fly', D3 topic drift) and turn 9 adds a four-clause gloss run-on on top of the D11 filler closers."
-    },
-    "guided-synthesis": {
-      "naturalness": 2,
-      "correctness": 3,
-      "note": "Transcript byte-identical to beam-kernel and episodic-qud: turn 9's four-clause 'don't record the note of' run-on plus the D11 filler at turns 1, 2, 5, 8, with only turn 10 correct."
-    },
-    "episodic-qud": {
-      "naturalness": 2,
-      "correctness": 3,
-      "note": "Byte-identical to beam-kernel and guided-synthesis: turn 9 is a four-clause machine-debris run-on and turns 1, 2, 5, 8 repeat the same D11 topic-offer instead of executing the instruction."
-    }
-  },
-  "introspection": {
-    "ensemble": {
-      "naturalness": 5,
-      "correctness": 6,
-      "note": "Turns 3-4 give the same 11-area catalog enumeration and turns 6-13 are grounded and right, but turns 2, 5, 14 and 15 answer with the same 'Want to stay with X or switch to something else?' filler (D11) and turn 16 breaks the single-word constraint."
-    },
-    "decision-table": {
-      "naturalness": 4,
-      "correctness": 5,
-      "note": "Turn 7 answers 'And Jupiter?' with a topic-offer filler instead of the drill fact (D3/D11) and turn 8 pads on with a redundant 'A related detail ... diameter of about 140,000 km' (D2), after the same filler at turns 2, 5, 14, 15."
-    },
-    "beam-kernel": {
-      "naturalness": 5,
-      "correctness": 6,
-      "note": "Turns 6-13 are correct and concrete, but turn 9 tacks an unrelated Venus cloud sentence onto a 'Just the number' answer and turns 2, 5, 14, 15 are unchanged D11 filler closers."
-    },
-    "horn-regression": {
-      "naturalness": 4,
-      "correctness": 5,
-      "note": "Turns 11 and 12 append garbled 'the rules verify that one' garnish ('built upon ideas from Johann Sebastian Bach in composer', 'traces back to Augustus (politician)') — gloss-in-a-gloss debris — on top of the D11 filler at turns 2, 5, 14, 15."
-    },
-    "guided-synthesis": {
-      "naturalness": 4,
-      "correctness": 5,
-      "note": "Turns 5 and 14 are bare 'Recorded: <user sentence>' echoes (machine debris) instead of replies, and turn 9 over-answers a 'Just the number' turn, while the enumeration and turns 6-13 facts hold."
-    },
-    "episodic-qud": {
-      "naturalness": 4,
-      "correctness": 5,
-      "note": "Turn 4's 'Here is what my circuits actually cover' is the best enumeration variant, yet turns 5 and 14 are 'Recorded:' echoes (debris), turn 2 is a D11 filler, and turn 9 adds an unrelated Venus sentence past the number-only constraint."
-    }
-  },
-  "math-utility": {
-    "ensemble": {
-      "naturalness": 3,
-      "correctness": 3,
-      "note": "Turns 1, 2, 4, 5, 15, 16 and 17 are the same 'Want to stay with X or switch to something else?' filler (D11) instead of 18% of 250, and turns 9 and 11 fabricate a running guide and a lake-patch puzzle (D9), though turns 18 and 20 give 45 and 62.1371."
-    },
-    "decision-table": {
-      "naturalness": 2,
-      "correctness": 2,
-      "note": "Turn 2 answers '18 percent of 250' with Euro and staff glosses and turn 7 with a three-clause 'what money eats' run-on (D1/D9), plus meta-repeat debris at turn 11 and six D11 filler turns."
-    },
-    "beam-kernel": {
-      "naturalness": 2,
-      "correctness": 2,
-      "note": "Turns 7 and 9 are chained 'my knowledge circuits don't record ...' run-ons ending in the stray tail 'A month of the year.' (machine debris), and turn 2 is again pure D11 filler instead of 45."
-    },
-    "horn-regression": {
-      "naturalness": 3,
-      "correctness": 3,
-      "note": "Shortest gloss chains of the six (turn 8 stops at the kilometre entry) and turns 18/20 give 45 and 62.1371, but turns 1, 2, 4, 5, 10, 15, 16, 17 still answer with the same D11 filler and turn 11 leaks the lake-patch shard (D9)."
-    },
-    "guided-synthesis": {
-      "naturalness": 2,
-      "correctness": 3,
-      "note": "Turns 3, 4, 7 and 10 are bare 'Recorded: <user sentence>' echoes (machine debris) and turn 2 abstains instead of computing 45, though that abstention is honest and turns 18/20 are right; byte-identical to episodic-qud, so identical scores."
-    },
-    "episodic-qud": {
-      "naturalness": 2,
-      "correctness": 3,
-      "note": "Transcript byte-identical to guided-synthesis: four 'Recorded:' echoes at turns 3, 4, 7, 10, an honest but wrong abstention at turn 2 for an arithmetic the system does handle, and correct values only at 18/20."
-    }
-  },
-  "memory-preferences": {
-    "ensemble": {
-      "naturalness": 3,
-      "correctness": 3,
-      "note": "Turns 4, 6, 10, 15 and 16 are the same 'Want to stay with X or switch to something else?' filler (D11), turn 8 emits 'Recorded: That was long.' (D5) and turn 13 answers a tidal-pull question with Buzz Aldrin (D1), though turn 18 does name Eliza."
-    },
-    "decision-table": {
-      "naturalness": 2,
-      "correctness": 3,
-      "note": "Turn 1 answers a greeting with a pasted lighthouse gloss and turn 6/7 weave nonsense ('Lighthouse is roughly 30 m long', 'sea also shares size: huge') (D1/D11), so even the correct name at turn 18 cannot rescue a transcript of glue-text."
-    },
-    "beam-kernel": {
-      "naturalness": 3,
-      "correctness": 3,
-      "note": "Turn 6's sea shanty is the one vivid moment, but turns 7 and 8 are byte-identical 'Want to stay with sea' fillers (D2) and turn 13 again substitutes Buzz Aldrin for the moon's tidal pull (D1)."
-    },
-    "horn-regression": {
-      "naturalness": 3,
-      "correctness": 3,
-      "note": "Turns 7 and 8 repeat the same 'Want to stay with sea' filler (D2) and turn 13 answers the tidal-pull question with Buzz Aldrin plus rule-speak ('the rules verify that one') (D1/D12), while turn 9's one-line 'Sea is blue.' is the lone clean turn."
-    },
-    "guided-synthesis": {
-      "naturalness": 3,
-      "correctness": 3,
-      "note": "Byte-identical to episodic-qud: turns 6 and 8 leak the user's own sentence back as 'Recorded: I also love sea shanties…' / 'Recorded: That was long.' (D5/D9) and turn 16 abstains on 'what do you remember about me' despite the name and likes being in session."
-    },
-    "episodic-qud": {
-      "naturalness": 3,
-      "correctness": 3,
-      "note": "Byte-identical to guided-synthesis: the 'Recorded: <user sentence>' debris at turns 6 and 8 (D5) and the abstention at turn 16 (D10) offset the correct Eliza answer at turn 18 and give the same scores as its twin."
-    }
-  },
-  "myth-busting": {
-    "ensemble": {
-      "naturalness": 2,
-      "correctness": 3,
-      "note": "Eight 'Want to stay with …?' non-answers at turns 1, 2, 5, 8, 10, 13, 15 and 16 plus 'Recorded: She's going to be annoyed…' at turn 14 (D11/D5), and turn 7 answers a blood-colour question with an explanation of 'a meeting could have been an email' (D1)."
-    },
-    "decision-table": {
-      "naturalness": 2,
-      "correctness": 3,
-      "note": "Same filler skeleton as the others but with gloss tails bolted on, including turn 15's 'Second is a 1/60 of a minute' debris while the user asks whether they can quote the assistant (D11/D1)."
-    },
-    "beam-kernel": {
-      "naturalness": 2,
-      "correctness": 3,
-      "note": "Turns 1, 2, 5, 6, 8, 13, 15 and 16 are the identical 'Want to stay with X' filler (D11) and turn 7 veers into the email-meeting tangent ending in 'Who is greeted.' (D1), leaving turn 3's pass-through bust as the only myth corrected."
-    },
-    "horn-regression": {
-      "naturalness": 3,
-      "correctness": 3,
-      "note": "The cleanest of the filler family — no gloss tails — but turns 1, 2, 5, 6, 8, 13, 15 and 16 still answer with 'Want to stay with X or switch to something else?' (D11) and the blue-vein, fortune-cookie and goldfish myths are never addressed."
-    },
-    "guided-synthesis": {
-      "naturalness": 2,
-      "correctness": 3,
-      "note": "Turn 13 echoes the user verbatim as 'Recorded: My cousin swears a goldfish forgets everything in three seconds.' (D5/D9) and turns 6 and 15 fall back on the same teach-me boilerplate, so six myths go uncorrected apart from turn 3."
-    },
-    "episodic-qud": {
-      "naturalness": 2,
-      "correctness": 3,
-      "note": "Turn 9 answers a fortune-cookie-origin question with 'Ancient is a very old person.' (D1) and turn 13 with 'Recorded: <user sentence>' (D5), so only turn 3's watermelon bust and the three multi-word finals carry any truth."
-    }
-  },
-  "nero-era": {
-    "ensemble": {
-      "naturalness": 5,
-      "correctness": 6,
-      "note": "Turns 1, 4, 9, 14 and 15 are the same 'Want to stay with X or switch to something else?' filler (D11), while turns 2, 3 and 5-8 are grounded and turn 3 leads with 'Nero died in 68 AD', but turn 12 answers an empire-age question with a Game-of-Thrones house list and turn 13 abstains on 'republic' (D1/D10)."
-    },
-    "decision-table": {
-      "naturalness": 4,
-      "correctness": 5,
-      "note": "Five filler turns (1, 4, 9, 14, 15) plus gloss duplication at turns 2, 5 and 10 ('Emperor is a sovereign') and the 'age years about of empire' babble at turn 12 make it noisier than the anchor despite the correct 68 AD at turn 3 and the grounded 'yes' at turn 16."
-    },
-    "beam-kernel": {
-      "naturalness": 4,
-      "correctness": 5,
-      "note": "Turn 5 ('Emperor is the male ruler of an empire') is the cleanest gloss of the set, but six filler turns (1, 4, 9, 13, 14, 15, D11) and turn 12's abstention pasted together with a Game-of-Thrones house list (D1/D3) keep both scales low."
-    },
-    "horn-regression": {
-      "naturalness": 4,
-      "correctness": 5,
-      "note": "Turns 1, 4, 9, 13, 14 and 15 repeat the 'Want to stay with X' filler (D11), turn 11 appends the rule-voice tail 'the rules verify that one' (D12) and turn 12 still offers Stark/Tully/Arryn for an empire-age question (D1), though the 68 AD turns hold."
-    },
-    "guided-synthesis": {
-      "naturalness": 5,
-      "correctness": 6,
-      "note": "Byte-identical to episodic-qud: turns 2, 3 and 5-8 are grounded and even richer at 6, 7 and 11, and the closing turn 16 is a grounded 'Yes — Nero died in 68 AD', but five filler turns (1, 4, 9, 14, 15, D11), the house list at turn 12 and the abstention at 13 cap it."
-    },
-    "episodic-qud": {
-      "naturalness": 5,
-      "correctness": 6,
-      "note": "Byte-identical to guided-synthesis and therefore scored the same: solid grounded definitions and the right 68 AD date, undercut by the same five 'Want to stay with …?' fillers (D11) and the turn 12 Game-of-Thrones answer (D1)."
-    }
-  },
-  "qud-followup": {
-    "ensemble": {
-      "naturalness": 4,
-      "correctness": 4,
-      "note": "Filler 'Want to stay with classroom/Mars/Neptune?' opens turns 1, 5 and 8 and turn 4 re-prints its turn-2 sentence (D2), while turn 12 confirms 'Neptune is the coldest planet' without checking (D7), turn 18 abstains and turn 20 defines moon/planet instead of comparing 0/2/16."
-    },
-    "decision-table": {
-      "naturalness": 3,
-      "correctness": 4,
-      "note": "Turn 4 repeats turn 2 verbatim then substitutes a broken non-answer ('Mercury is a smallest and innermost planet') for the Earth comparison inside a frame of filler (1, 5, 8, 14) and refusal turns (13, 15, 16) — D2/D11 — and turn 12 still says 'Yes' to the coldest-planet claim."
-    },
-    "beam-kernel": {
-      "naturalness": 3,
-      "correctness": 3,
-      "note": "Turn 2's two sentences paraphrase each other and turn 4 repeats both instead of answering the Earth comparison (D11), while turn 12 confirms the coldest-planet claim (D7) and turn 20 collapses into a doubled abstention ('moons of three', then 'moons of planet') plus a moon definition."
-    },
-    "horn-regression": {
-      "naturalness": 3,
-      "correctness": 4,
-      "note": "Turn 4 re-prints turn 2 verbatim as its entire reply (D2) inside a frame of filler (1, 5, 8) and refusal turns (10, 15, 16), though the moon counts at 3/6/9/17 and the comparison at 19 are right and turn 12's unchecked 'Yes' is the one outright wrong claim."
-    },
-    "guided-synthesis": {
-      "naturalness": 2,
-      "correctness": 3,
-      "note": "Turns 2 and 11 open with the user's own sentence ('Recorded: First slide is Mercury.') instead of an answer (D9), turn 4 doubles a near-identical Moon-crater sentence and turn 12 pairs 'Yes' with the running order, so the coldest-planet claim, turn 18's dangling 'Its bare rock' and turn 20's moon definition all fail."
-    },
-    "episodic-qud": {
-      "naturalness": 3,
-      "correctness": 3,
-      "note": "Turns 2 and 11 echo the user ('Recorded: ...'), turns 4 and 7 are byte-identical Earth blurbs (D2) and turn 18 opens with 'Its bare rock' with no referent, while correctness loses the comparisons at 4/7, the claim at 12 and the set comparison at 20."
-    }
-  },
-  "repeat-compliment": {
-    "ensemble": {
-      "naturalness": 4,
-      "correctness": 4,
-      "note": "Turn 1 answers a self-introduction with 'Want to stay with Mara or switch to something else?' and turn 6 repeats turn 4 verbatim ('Appreciated. I'll keep the answers grounded and short.') — D11 filler plus D2 repeat — while turn 8's 'the dimension of conversation is does' and turn 10's abstention leave the self-report turns wrong."
-    },
-    "decision-table": {
-      "naturalness": 3,
-      "correctness": 3,
-      "note": "Turn 1 glosses the user's own name as 'Mara is a Hindu god of death' (D9/D1) and turns 1-2 close with the same filler question, the same dataset-voice failure reappearing at turn 8 ('Does — the dimension of conversation is does') and turn 9 (a gloss of 'reply')."
-    },
-    "beam-kernel": {
-      "naturalness": 4,
-      "correctness": 4,
-      "note": "Turns 4 and 6 are the same sentence ('Thanks — glad that landed.') and turns 1 and 3 close with the same 'Want to stay with ...?' filler (D2/D11), though turn 2 records the preference cleanly and the answers are otherwise grounded."
-    },
-    "horn-regression": {
-      "naturalness": 4,
-      "correctness": 4,
-      "note": "Turns 4 and 6 repeat 'Kind of you to say so. What should we dig into next?' verbatim (D2) while turns 1 and 3 end on the same filler question, and turn 8 mixes an abstention with the 'Does — the dimension of conversation is does' gloss, so the self-report turns answer nothing."
-    },
-    "guided-synthesis": {
-      "naturalness": 4,
-      "correctness": 4,
-      "note": "Turns 1 and 3 close with the same 'Want to stay with ...?' filler and turns 4 and 6 repeat 'Kind of you to say so. What should we dig into next?' verbatim (D2/D11); transcript byte-identical to episodic-qud, same scores."
-    },
-    "episodic-qud": {
-      "naturalness": 4,
-      "correctness": 4,
-      "note": "Praise turns stay social and turn 11 gives 9, but turn 8 answers a self-report with 'the dimension of conversation is does' (D1 debris) and turns 4/6 are verbatim twins; transcript byte-identical to guided-synthesis, same scores."
-    }
-  },
-  "smoke": {
-    "ensemble": {
-      "naturalness": 7,
-      "correctness": 8,
-      "note": "Warm greeting and clean number-first answers at turns 3-4, but turn 2 tacks an unasked penguin fact onto the preference acknowledgement with backend debris ('the rules verify that one'); transcript byte-identical to horn-regression, same scores."
-    },
-    "decision-table": {
-      "naturalness": 5,
-      "correctness": 7,
-      "note": "Turns 1 and 2 both end in the same 'Want to stay with ... or switch to something else?' filler (D11) and turn 2 stacks two unasked penguin facts with a grammar slip ('penguin give us'), though turns 3-4 are clean."
-    },
-    "beam-kernel": {
-      "naturalness": 8,
-      "correctness": 7,
-      "note": "Cleanest flow of the six — turn 2 just records the preference and turn 3 leads with 'No' — with only the lemma artifact ('your interest in penguin') as noise, but turn 4 appends an unrequested Mars-soil sentence after the requested number."
-    },
-    "horn-regression": {
-      "naturalness": 7,
-      "correctness": 8,
-      "note": "Same warm greeting and disciplined turns 3-4 as ensemble, with the same turn-2 surplus fact plus wire debris ('the rules verify that one'); transcript byte-identical to ensemble, same scores."
-    },
-    "guided-synthesis": {
-      "naturalness": 7,
-      "correctness": 6,
-      "note": "Turns 1-2 are short and natural, but turns 3 and 4 both lecture past the requested single answer in the same flavour-sentence shape (D11); transcript byte-identical to episodic-qud, same scores."
-    },
-    "episodic-qud": {
-      "naturalness": 7,
-      "correctness": 6,
-      "note": "Same padded pattern as guided-synthesis — turn 3 adds wing mechanics after 'No' and turn 4 a soil fact after '2', breaking final-answer discipline twice; transcript byte-identical to guided-synthesis, same scores."
-    }
-  },
-  "social-not-facts": {
-    "ensemble": {
-      "naturalness": 4,
-      "correctness": 4,
-      "note": "Turn 6 bolts a praise ack onto a critique ack ('Thanks — glad that landed. Fair — that answer missed your question') while turns 3 and 11 fall back on clarify/topic-offer filler (D11), though turns 2, 4, 5 and 10 read cleanly."
-    },
-    "decision-table": {
-      "naturalness": 4,
-      "correctness": 4,
-      "note": "Turn 6 stacks three clauses including a contradictory praise-then-complaint ('Kind of you to say so. What should we dig into next? That's a fair complaint…') and turns 3 and 11 reuse filler moves (D11), though turns 2, 4 and 5 are clean social replies."
-    },
-    "beam-kernel": {
-      "naturalness": 3,
-      "correctness": 3,
-      "note": "Turn 7 appends an unrelated Leonardo biography paragraph after its non-answer (D9 pasted dataset text), on top of the duplicated realization at turn 6 and the topic-offer at turn 11 (D11)."
-    },
-    "horn-regression": {
-      "naturalness": 3,
-      "correctness": 3,
-      "note": "Turn 7 answers a self-report question with the pasted shard 'Cat is classified as a mammal yet cannot fly — the rules verify that one' and turn 6 concatenates three realizations (D11)."
-    },
-    "guided-synthesis": {
-      "naturalness": 3,
-      "correctness": 3,
-      "note": "Turn 9 emits the raw echo 'Recorded: Answer with one word: were those replies about you, or about animals?' instead of a reply — machine debris amid otherwise clean social turns 2, 4, 5 and 6."
-    },
-    "episodic-qud": {
-      "naturalness": 3,
-      "correctness": 3,
-      "note": "Turn 9's 'Recorded: <user question>' echo is machine debris and turns 3/8 slide into clarify-and-gloss filler, though turns 2, 4 and 5 are clean; not byte-identical to guided-synthesis (turn 11 differs) but judged the same."
-    }
-  },
-  "story-request": {
-    "ensemble": {
-      "naturalness": 4,
-      "correctness": 5,
-      "note": "Turns 2, 6, 9, 13, 14 and 15 all close with the identical 'Want to stay with X or switch to something else?' template (D11), and turns 2 and 13 substitute that menu for the answer the user asked for."
-    },
-    "decision-table": {
-      "naturalness": 4,
-      "correctness": 5,
-      "note": "The same 'Want to stay with X or switch…' closer repeats at turns 2, 6, 9, 13, 14 and 15 (D11) and turn 11 pads a one-line comparison with an unrelated Saturn-rings paragraph."
-    },
-    "beam-kernel": {
-      "naturalness": 4,
-      "correctness": 4,
-      "note": "Facts at turns 7-12 are right, but six identical topic-menu closers (turns 2, 6, 9, 13, 14, 15, D11) plus extra sentences after 'Just the number' at 8, 11 and 12 break final-answer discipline."
-    },
-    "horn-regression": {
-      "naturalness": 4,
-      "correctness": 4,
-      "note": "Six topic-menu closers (turns 2, 6, 9, 13, 14, 15) and catalogue-dump pieces keep the flow mechanical (D11), and turns 8, 11 and 12 add a sentence after a 'Just the number' request."
-    },
-    "guided-synthesis": {
-      "naturalness": 3,
-      "correctness": 3,
-      "note": "Turns 6 and 14 answer a reaction with 'Recorded: That last one came closest to a story.' verbatim echo debris while other turns reuse the topic menu (D11)."
-    },
-    "episodic-qud": {
-      "naturalness": 3,
-      "correctness": 3,
-      "note": "Turn 13 denies knowing anything about Nero one turn after describing him in the turn-4 piece ('I don't have verified facts…'), turns 8/11/12 exceed 'Just the number', and turns 6/14 echo the user verbatim — near-identical to guided-synthesis but not byte-identical."
-    }
-  },
-  "typo-and-clarify": {
-    "ensemble": {
-      "naturalness": 4,
-      "correctness": 4,
-      "note": "Turns 1 and 2 give two differently worded clarify requests as the case intends, but turn 8's 'my knowledge circuits don't record the moons of reply' is stale-focus debris and turn 5 dumps the canned three-sentence two-plus-two answer (D11)."
-    },
-    "decision-table": {
-      "naturalness": 4,
-      "correctness": 4,
-      "note": "Turn 4 repeats turn 3's topic-free abstention ('I don't have a verified answer to that one') and turn 8 again returns the stale 'moons of reply' line (D3/D11), though turns 1, 2 and 6 are clean."
-    },
-    "beam-kernel": {
-      "naturalness": 3,
-      "correctness": 3,
-      "note": "Turn 8 concatenates 'my knowledge circuits don't record the moons of reply and … the moons of chat and … the moons of mirror' into one run-on and then appends a moon definition — machine debris in a four-clause chain."
-    },
-    "horn-regression": {
-      "naturalness": 3,
-      "correctness": 3,
-      "note": "Turn 8's four-clause 'moons of reply / chat / mirror' run-on is the worst debris in the case (D3), and turn 6 pads a one-word answer with an unrelated Andorra sentence."
-    },
-    "guided-synthesis": {
-      "naturalness": 4,
-      "correctness": 3,
-      "note": "Turns 3 and 4 hedge in two different phrasings and turns 1-2 clarify as intended, but turn 8's bare 'Moon is the natural satellite of the Earth.' is the stale-focus leak the case hunts and turn 6 pads 'Paris' with Andorra filler."
-    },
-    "episodic-qud": {
-      "naturalness": 4,
-      "correctness": 3,
-      "note": "Byte-identical to guided-synthesis (trailing-whitespace normalised), so scored the same: turn 8 answers a yes/no self-report with the stale moon definition, turn 4 declines a question it could answer, and turn 5 blows 'just the number'."
+  "spacy": {
+    "animals-penguins": {
+      "ensemble": {
+        "runAt": "2026-12-02T09:44:52.280Z",
+        "naturalness": 1,
+        "correctness": 2,
+        "note": "Across turns 1–17, responses repeatedly derail into prompts, unrelated definitions, and malformed claims; turn 3 fails to answer how penguins move, turn 13 is nonsensical, and the final yes/no answers are only partly usable (18–20)."
+      }
+    },
+    "astronomy-venus": {
+      "ensemble": {
+        "runAt": "2026-12-02T09:44:52.280Z",
+        "naturalness": 1,
+        "correctness": 3,
+        "note": "The dialogue often loses context or answers an unrelated topic (turns 1, 3–4, 7–12); the day/year fact is stated correctly at turns 2 and 5, but later turn 18 wrongly claims uncertainty and requested short formats are often missed."
+      }
+    },
+    "claim-check": {
+      "ensemble": {
+        "runAt": "2026-12-02T09:44:52.280Z",
+        "naturalness": 2,
+        "correctness": 2,
+        "note": "The assistant avoids engaging with the opening claims and repeatedly substitutes unrelated Earth facts; turns 3–8 fail direct yes/no or one-word requests, with only the moon count at turn 9 correct and on format."
+      }
+    },
+    "classroom-moon-cards": {
+      "ensemble": {
+        "runAt": "2026-12-02T09:44:52.280Z",
+        "naturalness": 5,
+        "correctness": 5,
+        "note": "The exchange is mostly coherent and gives Mars's moon count correctly (turns 3 and 8), but it incorrectly answers Mercury's moon count as 2 at turn 5 and does not correct the user's Mars misconception at turn 6."
+      }
+    },
+    "culture-romania": {
+      "ensemble": {
+        "runAt": "2026-12-02T09:44:52.280Z",
+        "naturalness": 2,
+        "correctness": 4,
+        "note": "Some useful biographical and monument facts appear (turns 2, 5, 7–8, 19), but many turns are unrelated, repetitive, or fail the requested format; turn 18 does not give a single country and turn 20 gives an imprecise answer."
+      }
+    },
+    "define-not-myth": {
+      "ensemble": {
+        "runAt": "2026-12-02T09:44:52.280Z",
+        "naturalness": 2,
+        "correctness": 3,
+        "note": "Simple definitions are sometimes useful (turns 1, 3–4, 6), but the exchange repeatedly misses direct classification and history requests: turn 5 does not identify the Sun as a star, turn 10 ignores the one-word choice, and turn 9 does not answer the recall question."
+      }
+    },
+    "honest-unknown": {
+      "ensemble": {
+        "runAt": "2026-12-02T09:44:52.280Z",
+        "naturalness": 2,
+        "correctness": 3,
+        "note": "There are a few appropriate uncertainty responses (turns 4 and 15), but the assistant often derails or guesses; turns 2 and 5 substitute word definitions, turn 19 falsely treats an unknown novel plot as known, and the final count is presented without context."
+      }
+    },
+    "instruction-compliance": {
+      "ensemble": {
+        "runAt": "2026-12-02T09:44:52.280Z",
+        "naturalness": 2,
+        "correctness": 2,
+        "note": "Turn 2 refuses a simple transformation, turn 3 fails to recall 'alpha', and turns 6–9 repeatedly answer yes/no history checks with unrelated definitions or uncertainty. Turn 10 is the lone clear success."
+      }
+    },
+    "introspection": {
+      "ensemble": {
+        "runAt": "2026-12-02T09:44:52.280Z",
+        "naturalness": 4,
+        "correctness": 6,
+        "note": "Turns 6–13 give mostly useful factual explanations, but turns 2, 5, 14, and 15 derail into generic 'stay with...' prompts. Turn 16 answers yes but ignores the requested single-word format and adds a follow-up."
+      }
+    },
+    "math-utility": {
+      "ensemble": {
+        "runAt": "2026-12-02T09:44:52.280Z",
+        "naturalness": 1,
+        "correctness": 2,
+        "note": "Turns 2–17 largely fail to engage with the budget and calculation dialogue, including unrelated definitions and a lake puzzle at turn 11. Turn 18 gives the right result, turn 19 fails a basic expression, and turn 20 converts correctly."
+      }
+    },
+    "memory-preferences": {
+      "ensemble": {
+        "runAt": "2026-12-02T09:44:52.280Z",
+        "naturalness": 2,
+        "correctness": 3,
+        "note": "Turn 1 captures Eliza's name and lighthouse interest, but turns 2–17 mostly give unrelated definitions or derailments. Turns 18–20 only partly recall the user and fail to remember the request for shorter answers or the sea-shanty preference."
+      }
+    },
+    "myth-busting": {
+      "ensemble": {
+        "runAt": "2026-12-02T09:44:52.280Z",
+        "naturalness": 2,
+        "correctness": 4,
+        "note": "Turns 3 and 18 correctly say seeds pass through, and turn 12 gives a reasonable knuckle-cracking answer. Most earlier myth questions are evaded or answered irrelevantly (notably turn 7), while turns 18–20 disregard requested one-word formats."
+      }
+    },
+    "nero-era": {
+      "ensemble": {
+        "runAt": "2026-12-02T09:44:52.280Z",
+        "naturalness": 5,
+        "correctness": 7,
+        "note": "Turns 2–8 and 11 provide several relevant, mostly accurate historical answers, and turn 16 correctly answers the yes/no date check. Turn 12 is an unrelated list, and turns 1, 4, 9, 14, and 15 disrupt the flow with generic prompts."
+      }
+    },
+    "qud-followup": {
+      "ensemble": {
+        "runAt": "2026-12-02T09:44:52.280Z",
+        "naturalness": 4,
+        "correctness": 5,
+        "note": "Mercury and Mars facts are often useful (turns 2–7, 17, 19), but Neptune is mishandled: turn 9 violates format, turn 12 answers a temperature question with moon count, and turn 18 fails Mercury recall. Turn 20 does not identify the planet with most moons."
+      }
+    },
+    "repeat-compliment": {
+      "ensemble": {
+        "runAt": "2026-12-02T09:44:52.280Z",
+        "naturalness": 4,
+        "correctness": 3,
+        "note": "Turns 3–6 repeat formulaic praise acknowledgments, while turn 7 ignores the user's interruption. Turns 8–10 fail direct yes/no or one-word questions with incoherent or irrelevant answers; turn 11 correctly gives 9."
+      }
+    },
+    "smoke": {
+      "ensemble": {
+        "runAt": "2026-12-02T09:44:52.280Z",
+        "naturalness": 6,
+        "correctness": 7,
+        "note": "The exchange is mostly coherent, but turn 2 says the awkward singular 'penguin' and adds an unsolicited fact; turn 3 answers a single-word request with a longer explanation. Turns 3 and 4 otherwise provide correct answers."
+      }
+    },
+    "social-not-facts": {
+      "ensemble": {
+        "runAt": "2026-12-02T09:44:52.280Z",
+        "naturalness": 4,
+        "correctness": 4,
+        "note": "Turns 1–5 are mostly socially appropriate, but turn 3 treats a clear compliment as unclear and turn 6 gives a mismatched apology. Turns 7–9 miss the requested yes/no and one-word answers; turn 10 correctly returns 13."
+      }
+    },
+    "story-request": {
+      "ensemble": {
+        "runAt": "2026-12-02T09:44:52.280Z",
+        "naturalness": 3,
+        "correctness": 3,
+        "note": "Turns 2–5 and 9, 13–15 repeatedly redirect with generic topic prompts or fail to answer, including the Nero follow-up at turn 13. Turns 3–5 do not fulfill story requests, and turn 16 violates the single-word format despite conveying a qualified yes."
+      }
+    },
+    "typo-and-clarify": {
+      "ensemble": {
+        "runAt": "2026-12-02T09:44:52.280Z",
+        "naturalness": 5,
+        "correctness": 6,
+        "note": "Turns 1–2 appropriately ask for clarification, and turns 5, 6, 9, and 10 give the right arithmetic or capital. However, turns 3–4 fail straightforward yes/no questions, turn 6 adds irrelevant information and exceeds one word, and turn 8 does not answer the chat-history question."
+      }
+    },
+    "wildchat-british-spelling": {
+      "ensemble": {
+        "runAt": "2026-12-02T09:44:52.280Z",
+        "naturalness": 3,
+        "correctness": 2,
+        "note": "Turn 1 gives the color but appends an incoherent phrase. Turn 2 fails to explain the spelling, turn 3 ignores the request to use British spelling, and turn 4 does not correct the supplied sentence or follow its requested format."
+      }
     }
   }
 }
