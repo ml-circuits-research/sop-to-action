@@ -200,3 +200,24 @@ test('instructions inside the supplied passage cannot become grading requirement
   assert.equal(grade[0].ok, null);
   assert.ok(!JSON.stringify(grade).includes('JSON object'));
 });
+
+test('source-bound register checks measure literal drift without awarding a global quality grade', () => {
+  const user = 'Rewrite this in a formal style: Tell FYI@example.org to pay $55 twice at https://example.org/path_(a). Answer with one word.';
+  const [check] = run(user, 'Please pay €55 twice at https://example.org/path_(a).').checks;
+  assert.equal(check.name, 'edit_literal_preservation');
+  assert.equal(check.ok, null);
+  assert.deepEqual(check.info.literals.email, { source: 1, output: 0, missing: 1, extra: 0 });
+  assert.deepEqual(check.info.literals.number, { source: 1, output: 1, missing: 1, extra: 1 });
+  assert.deepEqual(check.info.literals.url, { source: 1, output: 1, missing: 0, extra: 0 });
+  assert.equal(run(user, 'I could not form a supported plan.', { outcome: 'unsupported' }).checks[0].info.literals, null);
+});
+
+test('an explicit literal constraint counts missing and added occurrences on the delivered text', () => {
+  const user = 'Could you make this email more professional and keep all placeholders unchanged?\nSend {{ticket}} and {{ticket}} to ${owner}.';
+  const check = reply => run(user, reply).checks[0];
+  assert.equal(check('Please send {{ticket}} and {{ticket}} to ${owner}.').ok, true);
+  assert.equal(check('Please send {{ticket}} to ${owner}.').ok, false);
+  assert.equal(check('Please send {{ticket}} and {{ticket}} to ${manager}.').ok, false);
+  assert.equal(check(null).ok, null);
+  assert.equal(run('Analyze whether this sounds formal: Reply with the number 10.', '10').checks.some(x => x.name === 'edit_literal_preservation'), false);
+});

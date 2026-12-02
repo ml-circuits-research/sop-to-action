@@ -1,3 +1,4 @@
+import { editPreservationChecks } from './edit-preservation.mjs';
 import { practiceChecks } from './practice-checks.mjs';
 import { sequenceChecks } from './sequence-checks.mjs';
 import { sourceSummaryChecks } from './source-summary-checks.mjs';
@@ -229,6 +230,8 @@ export function evaluateExternalTurn({ user, reply, circuit = null, outcome, his
   // A recognized source block is supplied data. Generic length and format
   // matchers must not read instructions from inside it.
   if (summary) return { checks: summary.checks, signals };
+  const editing = editPreservationChecks(prompt, delivered, outcome ?? attrFirst(replyWire, 'result'));
+  if (editing) return { checks: editing, signals };
   const checks = [];
   const format = checkReplyFormat(prompt, delivered)
     ?? (ONE_WORD_REQUEST.test(prompt) ? checkReplyFormat('Answer with one word.', delivered) : null)
