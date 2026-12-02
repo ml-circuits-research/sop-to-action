@@ -1,0 +1,6 @@
+# A qualifier must already be owned by a nominal in the syntax graph.
+# Accept whitespace and word-internal hyphens between aligned words.
+@nominal.phrase.policy sem.nominal_phrase_policy
+  marker="of" marker="for" marker="with" marker="from" marker="in"
+  marker="on" marker="at" marker="by" marker="to" marker="about"
+  gap="^(?:\\s*|[-‐‑])$"

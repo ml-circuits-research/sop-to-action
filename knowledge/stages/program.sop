@@ -3,6 +3,9 @@
   input_schema=syntax output_schema=semantics
   rule_world=syntax-to-semantics/reference.sop rule_world=syntax-to-semantics/resolution-state.sop
   rule_world=syntax-to-semantics/artifact-reference.sop input_type=session.artifact
+  rule_world=syntax-to-semantics/nominal-phrase.sop binding_world=syntax-to-semantics/nominal-phrase-bindings.sop
+  context_world=preferences/defaults/nominal-phrase.sop input_type=sem.nominal_phrase_policy
+  internal_type=sem.nominal_phrase_query output_type=sem.nominal_phrase
   context_world=preferences/defaults/artifact-revision-forms.sop input_type=sem.artifact_revision_form
   internal_type=sem.artifact_request output_type=sem.artifact_target
   output_type=sem.artifact_candidate output_type=sem.artifact_reference
@@ -76,7 +79,7 @@
   internal_type=ground.document_scope internal_type=ground.document_single_artifact
   output_type=plan.document_goal output_type=plan.document_role output_type=plan.document_hole output_type=plan.document_ready
   rule_world=syntax-to-plan/document-act.sop input_type=ground.document_act_frame internal_type=ground.document_act_head
-  output_type=plan.document_act output_type=plan.document_act_ready
+  input_type=sem.nominal_phrase output_type=plan.document_act output_type=plan.document_act_ready
 
 @refine wire.stage
   name=plan_refinement entry=exec.graph interface=graph_rewrite after=syntax_to_plan

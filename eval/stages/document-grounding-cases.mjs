@@ -1,3 +1,6 @@
+import { attrFirst, formatSop } from '../../src/core/sop.mjs';
+import { lexicalSpans } from '../../src/nlu/lexical-spans.mjs';
+
 const body = 'The equipment arrives on Tuesday.\r\n  Keep the access road clear.';
 const header = 'Write an email to Aleks';
 const sourceMarker = 'using this text';
@@ -37,6 +40,25 @@ const asking = (verb, link) => circuit(
 const act = '@act plan.document_act goal=$goal act=request object="a replacement" predicate=$ask evidence=$purpose object_source=$requested';
 const actRole = '@act-role plan.document_role goal=$goal role=purpose evidence=$purpose target=$requested predicate=$ask value="request a replacement"';
 const actReady = '@act-ready plan.document_act_ready goal=$goal action=$act format=email audience="Aleks"';
+
+const qualifiedText = 'Write an email to Aleks to request a copy of the invoice.';
+const qualifiedObject = 'a copy of the invoice';
+const qualifiedSyntax = circuit(
+  request(), document('email', 'an'), audience,
+  '@purpose syntax.relation marker="to" from=$write to=$ask',
+  '@ask syntax.clause form=nonfinite verb="request" complement=$requested',
+  '@requested syntax.nominal head="copy" dependent="a"',
+  '@of syntax.relation marker="of" from=$requested to=$invoice',
+  '@invoice syntax.nominal head="invoice" dependent="the"',
+);
+const qualifiedSpans = lexicalSpans('turn', qualifiedText, qualifiedSyntax);
+const objectStart = qualifiedText.indexOf(qualifiedObject);
+const phraseSlots = 'turn=$turn root=$requested nominal=$requested nominal=$invoice relation=$of'
+  + qualifiedSpans.filter((span) => ['requested', 'of', 'invoice'].includes(attrFirst(span, 'source')))
+    .map((span) => ' span=$' + span.id).join('')
+  + ` start=${objectStart} end=${objectStart + qualifiedObject.length} text=${quote(qualifiedObject)}`;
+const qualifiedPhrase = '@phrase sem.nominal_phrase ' + phraseSlots;
+const qualifiedInput = circuit(turn(qualifiedText), qualifiedSyntax, formatSop(qualifiedSpans));
 
 export const documentGroundingCases = [
   fixture('supplied-email', circuit(withPassage(header), request(), document('email', 'an'), audience),
@@ -85,6 +107,16 @@ export const documentGroundingCases = [
     '@ask syntax.clause form=nonfinite verb="request" complement=$requested',
     '@requested syntax.nominal head="replacement" dependent="a"',
   ), circuit(goal('email'), audienceRole, act, actRole, actReady)),
+
+  fixture('qualified-request', circuit(qualifiedInput, qualifiedPhrase),
+    circuit(goal('email'), audienceRole,
+      act.replace('a replacement', qualifiedObject) + ' object_phrase=$phrase object_qualifier_nominal=$invoice object_qualifier=$of',
+      actRole.replace('a replacement', qualifiedObject), actReady)),
+  fixture('ambiguous-qualified-request', circuit(qualifiedInput, qualifiedPhrase, '@candidate sem.nominal_phrase ' + phraseSlots),
+    circuit(goal('email'), audienceRole, hole('missing', 'missing_content'),
+      hole('uncovered-act', 'unbound_scope', 'ask'), hole('uncovered-object', 'unbound_scope', 'requested'),
+      hole('uncovered-target', 'unbound_scope', 'invoice'), hole('uncovered-purpose', 'unbound_scope', 'purpose'),
+      hole('uncovered-qualifier', 'unbound_scope', 'of'))),
   fixture('act-with-unbound-scope', circuit(
     turn('Write an email to Aleks asking for a replacement and send it.'), request(), document('email', 'an'), audience,
     asking('asking', '@purpose syntax.relation from=$document to=$ask'),

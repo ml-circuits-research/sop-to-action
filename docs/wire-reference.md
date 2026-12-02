@@ -154,6 +154,41 @@ Parallel syntactic wires joined by conjunctions.
 | `conjunct` | 1+ | ref to `syntax.clause`, `syntax.nominal`, or `syntax.relation` | Participating wires. |
 | `conjunction` | 0+ | string | Joining words. |
 
+## Nominal phrase evidence
+
+### `sem.nominal_phrase_policy`
+
+Declares qualifier markers and a regular expression for allowed gaps between the source words of a phrase.
+
+| Attribute | Cardinality | Type or values |
+| --- | --- | --- |
+| `marker` | 1+ | string |
+| `gap` | 1 | string |
+
+### `sem.nominal_phrase_query`
+
+Internal semantic-stage request to assemble source-aligned nominal phrases from one turn.
+
+| Attribute | Cardinality | Type or values |
+| --- | --- | --- |
+| `policy` | 1 | sem.nominal_phrase_policy |
+| `input` | 1+ | turn.input, turn.lexical_span, syntax.clause, syntax.nominal, syntax.relation, sem.nominal_phrase_policy |
+
+### `sem.nominal_phrase`
+
+An exactly aligned nominal constituent and the evidence for its lexical span. A qualified phrase includes a contiguous chain of noun-owned modifiers. Each modifier has a supported marker and an independently aligned nominal target.
+
+| Attribute | Cardinality | Type or values | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | turn.input | Original source turn. |
+| `root` | 1 | syntax.nominal | Head nominal of the phrase. |
+| `nominal` | 1+ | syntax.nominal | Root followed by its owned descendant nominals in source order. |
+| `relation` | 0+ | syntax.relation | Owned qualifier edges in source order. |
+| `span` | 1+ | turn.lexical_span | Aligned words that support the phrase, in source order. |
+| `start` | 1 | integer | Inclusive UTF-16 offset. |
+| `end` | 1 | integer | Exclusive UTF-16 offset. |
+| `text` | 1 | string | Exact substring at those offsets. |
+
 ## Planning
 
 The active program grounds supported interrogatives, directed singular requests, and paired imperatives with optional explicit criteria. For lookup, refinement selects a method and emits one step or two ordered steps with a join. Arithmetic, sequence, and text transformation use their own typed goals and steps within the same stage program. Lowering emits typed invocations. [Planning schema](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/schema/planning/plan.sop) · [Worked trace](architecture.md)
@@ -666,6 +701,11 @@ The communication act and its requested object, linked to the original predicate
 | `evidence` | 1 | syntax.relation |
 | `object_source` | 1 | syntax.nominal |
 | `object_relation` | 0–1 | syntax.relation |
+| `object_phrase` | 0–1 | sem.nominal_phrase |
+| `object_qualifier_nominal` | 0+ | syntax.nominal |
+| `object_qualifier` | 0+ | syntax.relation |
+
+For a qualified object, `object` is the exact source phrase. The qualifier references identify its descendant nominals and the owning relations accounted for by the act. The prepositional object port uses `object_relation` for the separate edge from the predicate to the object.
 
 ### `plan.document_act_ready`
 
@@ -762,7 +802,7 @@ A requested feature of the document and the syntactic edge or supplied passage t
 
 ### `ground.document_scope`
 
-Groups the source nodes accounted for by a goal so additional obligations can block execution.
+Groups the source nodes accounted for by a goal so additional obligations can block execution. Owned qualifier nominals join the targets, and owned qualifier edges join the object relations.
 
 | Attribute | Cardinality | Type or values |
 | --- | --- | --- |

@@ -85,7 +85,9 @@
   collect="plan.document_role goal=?goal project=target as=?targets"
   collect="plan.document_role goal=?goal project=predicate as=?predicates"
   collect="plan.document_act goal=?goal project=object_relation as=?objects"
-  emit="ground.document_scope ref.goal=?goal refs.evidence=?evidence refs.target=?targets refs.predicate=?predicates refs.object_relation=?objects"
+  collect="plan.document_act goal=?goal project=object_qualifier_nominal as=?nominals"
+  collect="plan.document_act goal=?goal project=object_qualifier as=?qualifiers"
+  emit="ground.document_scope ref.goal=?goal refs.evidence=?evidence refs.target=?targets refs.target=?nominals refs.predicate=?predicates refs.object_relation=?objects refs.object_relation=?qualifiers"
 
 @document.missing_content graph.rule stage=3
   when="plan.document_goal id=?goal"

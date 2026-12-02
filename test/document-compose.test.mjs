@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { attrFirst, parseSop } from '../src/core/sop.mjs';
+import { attrFirst, attrValues, parseSop } from '../src/core/sop.mjs';
 import { createSynthesizer } from '../src/index.mjs';
 import { sourceEnvelope } from '../src/nlu/source-envelope.mjs';
 
@@ -136,5 +136,119 @@ test('descriptive letter recipients retain their complete phrase in a neutral he
       assert.equal(attrFirst(step, 'audience'), recipient);
       assert.equal(attrFirst(step, 'layout'), example.layout);
     }
+  }
+});
+
+test('qualified object evidence flows into the rendered document and preserved artifact', async (t) => {
+  const cases = [
+    {
+      purpose: 'to request',
+      object: 'a copy of the invoice for January',
+      action: [
+        '@purpose syntax.relation marker="to" from=$directive to=$act',
+        '@act syntax.clause form=nonfinite verb="request" complement=$object',
+        '@object syntax.nominal dependent="a" head="copy"',
+        '@of syntax.relation marker="of" from=$object to=$invoice',
+        '@invoice syntax.nominal dependent="the" head="invoice"',
+        '@for syntax.relation marker="for" from=$invoice to=$month',
+        '@month syntax.nominal head="January"',
+      ],
+      qualifiers: ['of', 'for'],
+    },
+    {
+      purpose: 'asking for',
+      object: 'the receipt for  January',
+      action: [
+        '@purpose syntax.relation from=$document to=$act',
+        '@act syntax.clause form=nonfinite verb="asking"',
+        '@asking_for syntax.relation marker="for" from=$act to=$object',
+        '@object syntax.nominal dependent="the" head="receipt"',
+        '@for syntax.relation marker="for" from=$object to=$month',
+        '@month syntax.nominal head="January"',
+      ],
+      qualifiers: ['for'],
+    },
+  ];
+
+  for (const { purpose, object, action, qualifiers } of cases) {
+    const session = await sessionFor(t, [letter, ...action].join('\n'));
+    const { reply, meta, circuit } = await session.turn(`Draft a letter to Zoë ${purpose} ${object}.`);
+    assert.equal(meta.status, 'document_composed');
+    assert.equal(reply, 'Dear Zoë,\n\nI am writing to request ' + object + '.');
+    const [plan] = circuit.byType('plan.document_act');
+    const phrase = circuit.byType('sem.nominal_phrase').find((wire) => wire.id === attrFirst(plan, 'object_phrase'));
+    assert.equal(attrFirst(phrase, 'text'), object);
+    assert.equal(attrFirst(plan, 'object'), object);
+    assert.deepEqual(attrValues(plan, 'object_qualifier'), qualifiers);
+    const [step] = circuit.byType('plan.document_act_step');
+    assert.equal(attrFirst(step, 'object'), object);
+    const [call] = circuit.byType('tool.template_render');
+    const [result] = circuit.byType('tool.template_result');
+    assert.equal(attrFirst(call, 'source'), step.id);
+    assert.equal(attrFirst(result, 'invocation'), call.id);
+    assert.equal(attrFirst(result, 'value'), reply);
+    const [artifact] = circuit.byType('session.artifact');
+    assert.equal(attrFirst(artifact, 'text'), reply);
+    assert.equal(attrFirst(artifact, 'evidence_id'), result.id);
+  }
+});
+
+test('qualifiers do not discharge dangling scope or an additional obligation', async (t) => {
+  const request = [
+    letter,
+    '@purpose syntax.relation marker="to" from=$directive to=$act',
+    '@act syntax.clause form=nonfinite verb="request" complement=$object',
+    '@object syntax.nominal dependent="a" head="copy"',
+    '@of syntax.relation marker="of" from=$object to=$invoice',
+    '@invoice syntax.nominal dependent="the" head="invoice"',
+  ];
+  const cases = [
+    {
+      end: ' for.',
+      syntax: ['@for syntax.relation marker="for" from=$object to=$dangling', '@dangling syntax.nominal head="Tomorrow"'],
+      hole: 'for',
+    },
+    {
+      end: ' for January.',
+      syntax: [
+        '@for syntax.relation marker="for" from=$act to=$month',
+        '@month syntax.nominal head="January"',
+      ],
+      hole: 'for',
+    },
+    {
+      end: ' unlike the duplicate.',
+      syntax: [
+        '@unlike syntax.relation marker="unlike" from=$invoice to=$duplicate',
+        '@duplicate syntax.nominal head="duplicate" dependent="the"',
+      ],
+      hole: 'unlike',
+    },
+    {
+      end: ' for their room.',
+      syntax: [
+        '@for syntax.relation marker="for" from=$invoice to=$room',
+        '@room syntax.nominal head="room" dependent="their"',
+      ],
+      hole: 'for',
+    },
+    {
+      end: ' and send it.',
+      syntax: [
+        '@next syntax.clause form=imperative verb="send" complement=$it',
+        '@it syntax.nominal head="it"',
+        '@and syntax.coordination conjunct=$directive conjunct=$next conjunction="and"',
+      ],
+      hole: 'next',
+    },
+  ];
+  for (const { end, syntax, hole } of cases) {
+    const session = await sessionFor(t, [...request, ...syntax].join('\n'));
+    const { meta, circuit } = await session.turn('Draft a letter to Zoë to request a copy of the invoice' + end);
+    assert.equal(meta.status, 'document_unavailable');
+    assert.ok(circuit.byType('plan.document_hole').some((wire) =>
+      attrFirst(wire, 'reason') === 'unbound_scope' && attrFirst(wire, 'evidence') === hole));
+    assert.equal(circuit.byType('plan.document_act_ready').length, 0);
+    assert.equal(circuit.byType('tool.template_result').length, 0);
   }
 });

@@ -1,0 +1,1 @@
+@sem.nominal_phrase_assembly exec.binding type=sem.nominal_phrase_query primitive=assemble_nominal_phrases

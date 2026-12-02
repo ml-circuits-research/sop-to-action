@@ -1,0 +1,22 @@
+[
+  {"id":"email-for-purpose","text":"Write an email to the dispatch office requesting a pass for the printing workshop.","object":"a pass for the printing workshop","chain":[["pass","for","workshop"]]},
+  {"id":"letter-of-source","text":"Draft a letter to the records office requesting a copy of the inspection report.","object":"a copy of the inspection report","chain":[["copy","of","report"]]},
+  {"id":"note-from-source","text":"Write a note to Keira requesting the receipt from the repair shop.","object":"the receipt from the repair shop","chain":[["receipt","from","shop"]]},
+  {"id":"email-with-feature","text":"Draft an email to Rowan requesting the cabinet with the glass doors.","object":"the cabinet with the glass doors","chain":[["cabinet","with","doors"]]},
+  {"id":"letter-to-place","text":"Write a letter to the transit office requesting a ticket to the island station.","object":"a ticket to the island station","chain":[["ticket","to","station"]]},
+  {"id":"email-in-place","text":"Write an email to Ellis requesting the parcel in the side locker.","object":"the parcel in the side locker","chain":[["parcel","in","locker"]]},
+  {"id":"email-nested-of-for","text":"Draft an email to the training office requesting a copy of the timetable for the ceramics course.","object":"a copy of the timetable for the ceramics course","chain":[["copy","of","timetable"],["timetable","for","course"]]},
+  {"id":"letter-nested-for-of","text":"Write a letter to the gallery office asking for a permit for the exhibit of coastal photographs.","object":"a permit for the exhibit of coastal photographs","chain":[["permit","for","exhibit"],["exhibit","of","photographs"]]},
+  {"id":"email-adjective-compound","text":"Write an email to Nell requesting the yellow parking pass for the west entrance.","object":"the yellow parking pass for the west entrance","chain":[["pass","for","entrance"]]},
+  {"id":"email-plural-compound","text":"Draft an email to Sasha requesting three replacement seals for the coolant pump.","object":"three replacement seals for the coolant pump","chain":[["seals","for","pump"]]},
+  {"id":"letter-send-recipient","text":"Draft a letter to Drew asking them to send a diagram of the service tunnel.","object":"a diagram of the service tunnel","chain":[["diagram","of","tunnel"]]},
+  {"id":"email-register-and-kernel","text":"Write a formal email to Tamsin requesting a badge for the evening session.","object":"a badge for the evening session","chain":[["badge","for","session"]]},
+  {"id":"bare-object","text":"Write an email to the dispatch office requesting a pass.","object":"a pass","chain":[]},
+  {"id":"head-occurs-in-recipient","text":"Write an email to the office for tunnel inspections requesting a diagram.","object":"a diagram","chain":[]},
+  {"id":"marker-in-supplied-body","text":"Draft an email to Rowan with this exact body: “The cabinet with the glass doors is upstairs.”","supplied":"The cabinet with the glass doors is upstairs."},
+  {"id":"coordination-needs-more-than-a-nominal","text":"Write an email to Nell requesting a cabinet with glass doors and asking to extend the lease until May.","unsupported":"multiple-obligations"},
+  {"id":"condition-on-request","text":"Write an email to Nell requesting a cabinet with glass doors only if the old one cannot be repaired.","unsupported":"condition"},
+  {"id":"unresolved-object","text":"Write an email to Nell requesting that one.","unsupported":"unresolved"},
+  {"id":"unresolved-qualifier","text":"Write an email to Nell requesting a pass for their room.","unsupported":"unresolved"},
+  {"id":"mentions-request-without-instructing","text":"Did Keira write an email requesting the receipt from the repair shop?","unsupported":"no-directive"}
+]

@@ -1,0 +1,16 @@
+# Assemble one evidence inventory per turn. Lexical alignment and structural
+# ownership must both support every part of an emitted constituent.
+@sem.nominal_phrase_inventory graph.rule
+  when="turn.input id=?turn"
+  when="turn.lexical_span id=?anchor turn=?turn first=0"
+  when="sem.nominal_phrase_policy id=?policy"
+  unless="turn.input different.id=?turn"
+  unless="turn.lexical_span turn=?turn first=0 different.id=?anchor"
+  unless="sem.nominal_phrase_policy different.id=?policy"
+  unless="syntax.coordination"
+  collect="syntax.nominal as=?nominals"
+  collect="syntax.clause as=?clauses"
+  collect="syntax.relation as=?relations"
+  collect="turn.lexical_span turn=?turn as=?spans"
+  collect="turn.passage turn=?turn as=?passages"
+  emit="sem.nominal_phrase_query ref.policy=?policy ref.input=?policy ref.input=?turn refs.input=?nominals refs.input=?clauses refs.input=?relations refs.input=?spans refs.input=?passages"

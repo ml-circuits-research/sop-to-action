@@ -7,6 +7,8 @@
 @document.purposes graph.value_class member="thank" member="invite" member="inform" member="notify" member="remind" member="ask" member="welcome" member="congratulate" member="apologize" member="confirm" member="announce"
 @document.act_formats graph.value_class member="email" member="letter" member="note" member="message"
 @document.unresolved_objects graph.value_class member="this" member="that" member="these" member="those" member="it" member="them" member="him" member="her" member="you"
+@document.unresolved_object_determiners graph.value_class member="this" member="that" member="these" member="those" member="his" member="her" member="its" member="their"
+
 
 @document.frame.ask ground.document_act_frame verb="ask" attachment=infinitival act=request object_port=prepositional object_marker="for"
 @document.frame.asking ground.document_act_frame verb="asking" attachment=participial act=request object_port=prepositional object_marker="for"

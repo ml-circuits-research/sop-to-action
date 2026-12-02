@@ -20,6 +20,9 @@
 @plan.document_act.evidence core.slot of=plan.document_act key=evidence kind=ref type=syntax.relation required=true
 @plan.document_act.object_source core.slot of=plan.document_act key=object_source kind=ref type=syntax.nominal required=true
 @plan.document_act.object_relation core.slot of=plan.document_act key=object_relation kind=ref type=syntax.relation
+@plan.document_act.object_phrase core.slot of=plan.document_act key=object_phrase kind=ref type=sem.nominal_phrase
+@plan.document_act.object_qualifier_nominal core.slot of=plan.document_act key=object_qualifier_nominal kind=ref type=syntax.nominal many=true
+@plan.document_act.object_qualifier core.slot of=plan.document_act key=object_qualifier kind=ref type=syntax.relation many=true
 
 
 @plan.document_act_ready core.type of=plan.document_act_ready closed=true
