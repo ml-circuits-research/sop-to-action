@@ -1,6 +1,6 @@
 # sop-to-action — Home
 
-Olivaw's default `wire` engine translates admitted syntax into requests, plans, typed tool invocations, CNL and session deltas. The legacy engines retain host-side policies that remain outside this execution model. The current decision, supported paths, measured coverage and remaining work are recorded in the [architecture plan](circuit-execution.md) and [first iteration report](circuit-execution-iteration-1.md).
+Olivaw's default `wire` engine translates admitted syntax into requests, plans, typed tool invocations, CNL and session deltas. The legacy engines retain host-side policies that remain outside this execution model. The current decision, supported paths, measured coverage and remaining work are recorded in the [architecture plan](circuit-execution.md) and [first iteration report](circuit-execution-iteration-1.md). [Current implementation and measured limits](circuit-execution-generality.md)
 
 ## What is here
 

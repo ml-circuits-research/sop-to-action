@@ -1,6 +1,6 @@
 # sop-to-action — Acasă
 
-Motorul implicit `wire` execută fire în ordine topologică. Regulile SOP leagă sintaxa de planuri și planurile de tooluri, iar rezultatele ajung în răspunsuri CNL. Ansamblul anterior poate fi selectat explicit pentru comparație. Documentele de referință în engleză descriu contractul și acoperirea măsurată. [Decizia de arhitectură](../../design/circuit-execution.md) · [Prima iterație](../../design/circuit-execution-iteration-1.md)
+Motorul implicit `wire` execută fire în ordine topologică. Regulile SOP leagă sintaxa de planuri și planurile de tooluri, iar rezultatele ajung în răspunsuri CNL. Ansamblul anterior poate fi selectat explicit pentru comparație. Documentele de referință în engleză descriu contractul și acoperirea măsurată. [Decizia de arhitectură](../../design/circuit-execution.md) · [Prima iterație](../../design/circuit-execution-iteration-1.md) · [Implementare și limite măsurate](../../design/circuit-execution-generality.md)
 
 ## Ce e aici
 
