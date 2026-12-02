@@ -29,3 +29,24 @@ node eval/fixtures/extractive-transfer/run.mjs --runtime-dir /path/to/baseline/s
 ```
 
 The runner binds each reader snapshot to the same ordered, authored prompts. The baseline snapshot contains the old reader's full-input BrainVSS parses. The candidate snapshot records the directive parse and a source boundary where the source-envelope admission rule applied. Replaying a different runtime with the same snapshot isolates program changes where both runtimes can accept that format. Comparing both recorded readers also measures admission changes. Use `--record` to deliberately replace the selected snapshot. Preserve each frozen snapshot for paired measurement.
+
+## Isolate sentence ranking
+
+```sh
+node eval/fixtures/extractive-transfer/ranking.mjs
+```
+
+This offline replay runs the normal `tool_execution` stage twice for each of the 11 frozen positives. Both executions receive the authored passage with offsets in the original prompt and the independently specified exact or maximum sentence budget. The installed method uses its declared recurrence and lead weights. The comparison sets both weights to zero, so the same scorer's source-index tie-break selects sentences in source order. The existing independent oracle scores both outputs.
+
+| Check | Installed method | Source order |
+| --- | ---: | ---: |
+| All positive checks | 2/11 | 3/11 |
+| Main facts present | 2/11 | 3/11 |
+| Distractors omitted | 2/11 | 3/11 |
+| Quoted distractors omitted | 11/11 | 10/11 |
+| Source membership, order, no repeats, and sentence count | 11/11 each | 11/11 each |
+| No command-like output | 11/11 | 11/11 |
+
+Both methods returned `extract_short` and no text for the control that requests exactly four sentences from a two-sentence passage. The other nine controls fall outside this injected tool contract. They test source admission, operation recognition, or constraints beyond a single sentence budget, so the runner lists them as untested.
+
+A selection assembled from the authored acceptable facts passes all 11 positives. This establishes that the passages and budgets permit a strict success on every case. With both supplied directly, selection still misses required facts on nine installed-method cases. The small authored panel measures its own main-fact preferences. It gives no estimate of how often source order improves extraction on natural requests or how much reader and planner changes would improve end-to-end delivery.
