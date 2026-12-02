@@ -1,0 +1,1 @@
+@role.knowledge_path exec.binding type=ground.path_probe primitive=read_graph_path

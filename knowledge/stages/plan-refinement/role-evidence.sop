@@ -1,0 +1,26 @@
+# A verified class can supply a role. Preserve the requested noun and any
+# separately licensed name. Neither the path interpreter nor the planner
+# infer a story domain from a label.
+@role.bind_indefinite graph.rule
+  when="ground.path_result id=?result probe=?probe status=path_found terminal=?terminal different.count.evidence=0"
+  when="ground.path_probe id=?probe request=?goal policy=?policy label=?noun"
+  when="ground.path_role policy=?policy terminal=?terminal domain=?domain"
+  when="plan.artifact_goal id=?goal artifact=story topic_source=?subject count.name_source=0"
+  when="syntax.nominal id=?subject fold.head=?noun count.dependent=1 inside.fold.dependent=\"a an\""
+  unless="ground.path_role policy=?policy terminal=?terminal different.domain=?domain"
+  unless="ground.path_probe request=?goal different.id=?probe"
+  unless="plan.actor_binding goal=?goal"
+  emit="plan.actor_binding ref.goal=?goal ref.evidence_source=?result domain=?domain words.actor=\"The\" words.actor=?noun"
+
+@role.bind_named graph.rule
+  when="ground.path_result id=?result probe=?probe status=path_found terminal=?terminal different.count.evidence=0"
+  when="ground.path_probe id=?probe request=?goal policy=?policy label=?noun"
+  when="ground.path_role policy=?policy terminal=?terminal domain=?domain"
+  when="plan.artifact_goal id=?goal artifact=story name_source=?name topic_source=?subject"
+  when="syntax.nominal id=?subject fold.head=?noun count.dependent=1 fold.dependent=?article inside.fold.dependent=\"a an\""
+  when="syntax.nominal id=?name head=?actor count.dependent=0 matches.head=\"^\\\\p{L}[\\\\p{L}’-]*$\""
+  unless="ground.context_needed nominal=?name"
+  unless="ground.path_role policy=?policy terminal=?terminal different.domain=?domain"
+  unless="ground.path_probe request=?goal different.id=?probe"
+  unless="plan.actor_binding goal=?goal"
+  emit="plan.actor_binding ref.goal=?goal ref.evidence_source=?result domain=?domain string.actor=?actor words.role=?article words.role=?noun"

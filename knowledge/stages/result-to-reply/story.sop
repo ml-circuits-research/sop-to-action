@@ -1,0 +1,34 @@
+@story.event_fragment graph.rule
+  when="tool.state_result id=?result status=state_found problem=?problem binding=?binding step=?part"
+  when="state.problem id=?problem entity=?entity"
+  when="plan.actor_binding id=?binding actor=?actor"
+  when="plan.state_step id=?part action=?action ordinal=?ordinal"
+  when="state.action id=?action event=?event"
+  when="cnl.fragment_template id=?template event=?event"
+  emit="cnl.fragment ref.group=?result ref.source=?part ref.template=?template position=?ordinal string.field.actor=?actor string.field.entity=?entity"
+
+@story.compose graph.rule stage=1
+  when="tool.state_result id=?result status=state_found binding=?binding different.count.step=0 all.step=?parts"
+  when="plan.actor_binding id=?binding count.role=0"
+  when="cnl.template id=?template scope=story status=state_found"
+  collect="cnl.fragment group=?result as=?fragments"
+  collect="cnl.fragment_template as=?templates"
+  emit="cnl.compose ref.group=?result ref.template=?template refs.part=?parts ref.input=?result ref.input=?template refs.input=?parts refs.input=?fragments refs.input=?templates string.separator=\" \""
+
+@story.compose_named_role graph.rule stage=1
+  when="tool.state_result id=?result status=state_found binding=?binding different.count.step=0 all.step=?parts"
+  when="plan.actor_binding id=?binding actor=?actor role=?role"
+  when="cnl.template id=?template scope=story_role status=state_found"
+  collect="cnl.fragment group=?result as=?fragments"
+  collect="cnl.fragment_template as=?templates"
+  emit="cnl.compose ref.group=?result ref.template=?template refs.part=?parts ref.input=?result ref.input=?template refs.input=?parts refs.input=?fragments refs.input=?templates string.separator=\" \" string.field.actor=?actor string.field.role=?role"
+
+@story.refusal graph.rule
+  when="tool.state_result id=?result status=?status different.status=state_found"
+  when="cnl.template id=?template scope=story status=?status"
+  emit="cnl.render ref.input=?result ref.input=?template"
+
+@story.no_events graph.rule
+  when="tool.state_result id=?result status=state_found count.step=0"
+  when="cnl.template id=?template scope=story status=state_invalid"
+  emit="cnl.render ref.input=?result ref.input=?template"

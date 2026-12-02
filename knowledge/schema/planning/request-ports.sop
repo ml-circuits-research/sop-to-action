@@ -22,3 +22,17 @@
 @ground.property_target.property core.slot of=ground.property_target key=property kind=ref type=syntax.nominal required=true
 @ground.property_target.relation core.slot of=ground.property_target key=relation kind=atom required=true
 @ground.property_target.participant core.slot of=ground.property_target key=participant kind=ref type=syntax.nominal many=true
+
+@ground.request_form.object core.slot of=ground.request_form key=object kind=string many=true
+@ground.request_shape core.type of=ground.request_shape closed=true
+@ground.request_shape.source core.slot of=ground.request_shape key=source kind=ref type=syntax.clause required=true
+@ground.request_shape.form core.slot of=ground.request_shape key=form kind=ref type=ground.request_form required=true
+@ground.request_shape.object core.slot of=ground.request_shape key=object kind=ref type=syntax.nominal required=true
+@ground.request_shape.participant core.slot of=ground.request_shape key=participant kind=ref type=syntax.nominal many=true
+@ground.outer_clause core.type of=ground.outer_clause closed=true
+@ground.outer_clause.source core.slot of=ground.outer_clause key=source kind=ref type=syntax.clause required=true
+@ground.nominal_name core.type of=ground.nominal_name closed=true
+@ground.nominal_name.owner core.slot of=ground.nominal_name key=owner kind=ref type=syntax.nominal required=true
+@ground.nominal_name.clause core.slot of=ground.nominal_name key=clause kind=ref type=syntax.clause required=true
+@ground.nominal_name.link core.slot of=ground.nominal_name key=link kind=ref type=syntax.relation required=true
+@ground.nominal_name.name core.slot of=ground.nominal_name key=name kind=ref type=syntax.nominal required=true

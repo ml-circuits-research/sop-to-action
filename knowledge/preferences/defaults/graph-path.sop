@@ -1,0 +1,5 @@
+@lexical.wordnet_noun_class graph.path_policy subject_namespace="urn:wordnet:3.1:lemma:en:" hop_limit=24 query_limit=48 evidence_limit=96
+  step=$lexical.sense step=$lexical.synset step=$lexical.domain
+@lexical.sense graph.path_step predicate="urn:wordnet:3.1:relation:has_sense" endpoint_prefix="urn:wordnet:3.1:sense:n:"
+@lexical.synset graph.path_step predicate="urn:wordnet:3.1:relation:in_synset"
+@lexical.domain graph.path_step predicate="urn:wordnet:3.1:relation:lexical_domain"

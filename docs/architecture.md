@@ -62,6 +62,20 @@ The installed method defaults to up to two sentences and accepts explicit exact 
 
 The ranking uses recurring terms, a configurable stop list, and a small lead bonus. Its scores measure lexical recurrence and position. An important fact can omit the dominant vocabulary, and a repeated but irrelevant topic can outrank it. Requests for bullets, additional writing, or summaries of an earlier reply are outside this supplied-passage path. [Wire contracts](wire-reference.md) · [Evaluation](evaluation.md)
 
+## From a fiction request to an event sequence
+
+Run the installed runtime with the following command.
+
+```sh
+npm run chat -- --storage memory --once "Write a story about a hero named Mira."
+```
+
+A live BrainVSS run introduced Mira as a hero, then narrated finding a fox cub under fallen roots, bracing those roots, clearing an opening, and guiding the cub to safety. The character and role come from the request. The fox cub and starting situation come from a declared fictional world.
+
+Refinement binds the world and searches for a short sequence of actions that reaches its target. The route uses a branch only because the starting state makes one available. Removing that fact from the same world leads the planner to loosen and clear soil instead. The execution stage replays every precondition and effect before realization. A separate Controlled Natural Language (CNL) fragment describes each verified event. Composition checks the referenced parts and renders them in plan order. The final reply retains the result and outer template references.
+
+The installed worlds cover a traveller, a burrowing animal, and a named character with a supported role. They provide limited fictional settings and alternate routes. For a single indefinite noun such as “a librarian”, one additional mapping can license the actor through WordNet. The declared path runs from the lemma to its noun senses, their synsets and their lexical domains. Every eligible branch must converge on the mapped person class. The binding retains the evidence even when the requested character has a separate name. “A pilot” reached multiple classes in the portable snapshot. “A sundial” reached an unmapped class. Both stopped before a story could be generated. [State and composition contracts](wire-reference.md#causal-state-planning-for-fictional-stories)
+
 ## Who owns each part
 
 The [wire reference](wire-reference.md) lists the contract for each type in the trace, including rule guards, method declarations and template bindings.
@@ -100,9 +114,9 @@ Realization delivers “The capital of Portugal is Lisbon.” The same stages an
 
 ### Template selection and composition
 
-The current program loads 30 `cnl.template` wires. Five handle general outcomes, five handle comparisons, four cover arithmetic, seven cover sequences, three cover literal text transformations, five cover extractive summaries, and one renders a sourced property statement. Three additional `cnl.result_wording` wires supply phrases for unsuccessful comparison operands. Twelve templates have fixed text. The most detailed take seven distinct fields. Template fields are data references resolved by the message circuit and interpolated from its selected source.
+The current program loads 35 `cnl.template` wires. Five handle general outcomes, five handle comparisons, four cover arithmetic, seven cover sequences, three cover literal text transformations, five cover extractive summaries, five cover story composition and refusals, and one renders a sourced property statement. Nineteen `cnl.fragment_template` wires provide individual story events, separate from the outer templates. Three `cnl.result_wording` wires supply phrases for unsuccessful comparison operands. Fifteen outer templates have fixed text. The most detailed take seven distinct fields. Template fields are data references resolved by the message circuit and interpolated from its selected source.
 
-The installed templates give each applicable scope, status, and outcome one match. A second applicable template with a distinct ID would produce a second render activation, even if the two patterns contain identical text. The turn fails the single-reply check in that case. Template order does not establish a preference. The method preference rules govern plan refinement. The reply stage has no style preference ranking, recent-template memory, or nested template calls.
+The installed templates give each applicable scope, status, and outcome one match. A second applicable template with a distinct ID would produce a second render activation, even if the two patterns contain identical text. The turn fails the single-reply check in that case. Template order does not establish a preference. The method preference rules govern plan refinement. The reply stage has no style preference ranking or recent-template memory. Story composition explicitly joins typed fragments before rendering its outer template.
 
 For a comparison, the reply circuit joins each operand's status and wording by its plan-step reference and renders one message. For the capital question, it assembles one statement from the sourced result and queried property. Future style choices need to select one applicable variant, retain the underlying evidence, and record how the choice respects explicit output constraints.
 

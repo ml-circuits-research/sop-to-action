@@ -4,7 +4,7 @@
   when="syntax.clause id=?source form=imperative fold.verb=?verb count.auxiliary=0 count.negation=0 count.subject=0 count.modifier=0 count.ellipsis=0 count.complement=1 complement=?object"
   when="ground.artifact_word role=verb word=?verb value=create"
   when="syntax.nominal id=?object fold.head=?head"
-  when="ground.artifact_word role=object word=?head value=?artifact"
+  when="ground.artifact_word role=object word=?head value=?artifact different.value=story"
   when="turn.input matches.text=\"\\\\S\""
   unless="turn.input matches.text=\"[\\\"“”«»„`]|(?<![\\\\p{L}\\\\p{N}])['‘’]|['‘’](?![\\\\p{L}\\\\p{N}])\""
   unless="syntax.clause different.id=?source"
@@ -40,21 +40,23 @@
   emit="ground.artifact_quantity ref.object=?object amount=1"
 
 @artifact.goal graph.rule stage=2
-  when="ground.artifact_request source=?source object=?object artifact=?artifact"
+  when="ground.artifact_request source=?source object=?object artifact=?artifact all.participant=?participants"
   when="ground.artifact_quantity object=?object"
-  unless="syntax.nominal different.id=?object"
+  unless="syntax.nominal outside.id=?participants different.id=?object"
   unless="syntax.relation"
+  unless="syntax.clause different.id=?source"
   emit="plan.artifact_goal ref.source=?source ref.object=?object artifact=?artifact"
 
 # Both the directive and its only object can govern an explicit about/on phrase.
 @artifact.goal_with_topic graph.rule stage=2
-  when="ground.artifact_request source=?source object=?object artifact=?artifact"
+  when="ground.artifact_request source=?source object=?object artifact=?artifact all.participant=?participants"
   when="ground.artifact_quantity object=?object"
   when="syntax.relation id=?relation from=?attachment to=?topic different.to=?object count.marker=1 matches.marker=\"^(about|on)$\" count.negation=0"
   when="syntax.nominal id=?topic head=?head matches.head=\"\\\\S\" all.dependent=?prefix"
   unless="syntax.relation id=?relation different.from=?source different.from=?object"
   unless="syntax.relation different.id=?relation"
-  unless="syntax.nominal different.id=?object different.id=?topic"
+  unless="syntax.clause different.id=?source"
+  unless="syntax.nominal outside.id=?participants different.id=?object different.id=?topic"
   emit="plan.artifact_goal ref.source=?source ref.object=?object artifact=?artifact words.topic=?prefix words.topic=?head ref.topic_source=?topic"
 
 @artifact.attach_count graph.rule stage=3

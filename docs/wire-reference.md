@@ -203,6 +203,7 @@ A shared grounding witness for a nonempty turn that passes the quotation-punctua
 | `verb` | 1+ | string | Lexical verbs admitted by this request frame. |
 | `layout` | 1 | `object`, `recipient_object` | One object, or a recipient followed by the object in complement order. |
 | `operation` | 1 | atom | Operation licensed by this frame. |
+| `object` | 0+ | string | Optional case-folded object heads that restrict the frame. |
 
 ### `ground.request_head`
 
@@ -211,6 +212,36 @@ A shared grounding witness for a nonempty turn that passes the quotation-punctua
 | `source` | 1 | ref to `syntax.clause` | Imperative or modal interrogative that owns the request. |
 | `verb` | 1 | string | Folded verb admitted by the frame. |
 | `participant` | 0–1 | ref to `syntax.nominal` | Listener in the subject position of an admitted modal interrogative. |
+
+### `ground.outer_clause`
+
+Evidence of a single governing clause. A separately recognized naming clause may attach to a nominal within the request.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `source` | 1 | ref to `syntax.clause` | Clause eligible to own the request. |
+
+### `ground.nominal_name`
+
+The naming rules recognize a supported nonfinite naming clause linked to a nominal. The name stays distinct from that nominal and its attached role.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `owner` | 1 | ref to `syntax.nominal` | Nominal to which the naming clause attaches. |
+| `clause` | 1 | ref to `syntax.clause` | Admitted nonfinite naming clause. |
+| `link` | 1 | ref to `syntax.relation` | Syntactic link from the owner to its naming clause. |
+| `name` | 1 | ref to `syntax.nominal` | Name supplied by the naming clause. |
+
+### `ground.request_shape`
+
+Binds argument positions before the selected frame checks any required object head.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `source` | 1 | ref to `syntax.clause` | Owning clause. |
+| `form` | 1 | ref to `ground.request_form` | Frame that supplied the argument layout. |
+| `object` | 1 | ref to `syntax.nominal` | Bound direct object. |
+| `participant` | 0+ | refs to `syntax.nominal` | Listener and any explicit recipient in role order. |
 
 ### `ground.request_ports`
 
@@ -603,6 +634,7 @@ These wires form the first-stage vocabulary for a constructive directive. A grou
 | `source` | 1 | ref to `syntax.clause` | Owning directive. |
 | `object` | 1 | ref to `syntax.nominal` | Direct grammatical object naming the artifact. |
 | `artifact` | 1 | atom | Canonical kind from the object vocabulary. |
+| `participant` | 0+ | refs to `syntax.nominal` | Request participants kept distinct from the artifact and its topic. |
 
 ### `ground.artifact_quantity`
 
@@ -618,9 +650,152 @@ These wires form the first-stage vocabulary for a constructive directive. A grou
 | `source` | 1 | ref to `syntax.clause` | Directive from which the goal was derived. |
 | `object` | 1 | ref to `syntax.nominal` | Requested artifact noun. |
 | `artifact` | 1 | atom | Canonical artifact kind. |
+| `participant` | 0+ | refs to `syntax.nominal` | Participants inherited from the admitted request. |
 | `count` | 0–1 | integer 1–99 | Exact number requested when present. |
 | `topic` | 0–1 | string | Topic phrase from a supported governed relation. |
 | `topic_source` | 0–1 | ref to `syntax.nominal` | Nominal supplying the topic label. |
+| `size` | 0–1 | `brief` | Explicit supported short form. |
+| `name_source` | 0–1 | ref to `syntax.nominal` | Name supplied by an admitted naming construction. |
+
+## Causal state planning for fictional stories
+
+The grounded actor selects a configured domain. Each fictional world supplies starting facts, a target, and actions with preconditions and effects. The bounded planner searches for a shortest route, using action priority and ID to order eligible alternatives. Execution independently replays the selected steps. The world supports traveller, burrower, and named-character domains with more than one possible route when their respective prerequisites are available. [World facts and actions](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/preferences/defaults/story-world.sop) · [Worked story](architecture.md#from-a-fiction-request-to-an-event-sequence)
+
+### `ground.story_role`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `noun` | 1 | string | Admitted role noun in folded form. |
+| `domain` | 1 | atom | Fictional domain for that role. |
+| `actor` | 1 | string | Display phrase to use for an unnamed actor. |
+| `role` | 0–1 | string | Display phrase that identifies a named actor's explicit role. |
+
+### `ground.story_default`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `actor` | 1 | string | Display phrase when the request does not specify an actor. |
+| `domain` | 1 | atom | Domain for the unqualified request. |
+
+### `ground.story_trait`
+
+Limits explicit named character traits to a domain whose actions can express them.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `word` | 1 | string | Admitted descriptive word. |
+| `domain` | 1 | atom | Fictional domain allowed to express the trait. |
+| `article` | 1 | string | Article for the realized role phrase. |
+
+### `plan.actor_binding`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `goal` | 1 | ref to `plan.artifact_goal` | Requested fictional artifact. |
+| `domain` | 1 | atom | Domain grounded by the request. |
+| `actor` | 1 | string | Actor identity used by the resulting plan. |
+| `role` | 0–1 | string | Explicit role or trait-bearing role phrase available for a named introduction. |
+| `evidence_source` | 0–1 | ref to `ground.path_result` | Source of a role derived from a graph class. |
+
+### `graph.path_policy`
+
+Declares an ordered relation path over the knowledge store. A request must resolve to one start identifier in the given namespace.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `subject_namespace` | 1 | string | Namespace of the starting identifier. |
+| `step` | 1+ | ref to `graph.path_step` | Ordered hops. The interpreter supports at most eight. |
+| `hop_limit` | 1 | integer 1–99 | Maximum edges returned per subject before filtering. |
+| `query_limit` | 1 | integer 1–128 | Total neighbor queries per probe. |
+| `evidence_limit` | 1 | integer 1–256 | Maximum distinct supporting edges. |
+
+### `graph.path_step`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `predicate` | 1 | string | Outgoing graph predicate IRI. |
+| `endpoint_prefix` | 0–1 | string | Restricts eligible endpoints to this IRI prefix. |
+
+### `ground.path_probe`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `request` | 1 | ref | Request that needs evidence. |
+| `label` | 1 | string | Lookup label taken from the governed nominal. |
+| `policy` | 1 | ref to `graph.path_policy` | Selected path contract. |
+| `input` | 1+ | refs | Policy followed by its ordered step wires. |
+
+### `ground.path_result`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `probe` | 1 | ref to `ground.path_probe` | Original activation. |
+| `status` | 1 | enum | `path_found`, `path_missing`, `path_ambiguous`, `path_unavailable`, `path_limit`, or `path_invalid`. |
+| `terminal` | 0–1 | string | Common terminal IRI for a successful traversal. Every eligible branch must reach it. |
+| `evidence` | 0+ | refs to `kb.edge` | Materialized source edges, including any explored before an inconclusive outcome. |
+
+### `ground.path_role`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `policy` | 1 | atom | Identifier of the relevant path policy. |
+| `terminal` | 1 | string | Required terminal IRI. |
+| `domain` | 1 | atom | Planning domain licensed by that class. |
+
+### `state.problem`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `domain` | 1 | atom | Domain joining the scene to eligible actions. |
+| `initial` | 0+ | atom | Starting state facts. |
+| `target` | 1+ | atom | Facts that must all hold at completion. |
+| `entity` | 1 | string | Display phrase for a scene entity used in realization. |
+
+### `state.action`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `domain` | 1 | atom | Domain in which the action is eligible. |
+| `event` | 1 | atom | Event represented by the transition and used to select a fragment template. |
+| `priority` | 1 | integer 0–999 | Lower values are explored first between equal-length routes. |
+| `requires` | 0+ | atom | Facts that must hold for this action to apply. |
+| `adds` | 0+ | atom | Facts asserted by the action. |
+| `removes` | 0+ | atom | Facts retracted by the action. |
+
+### `state.search_policy`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `max_actions` | 1 | integer 1–128 | Maximum eligible action inventory. |
+| `max_states` | 1 | integer 1–512 | Maximum distinct states explored. |
+| `max_steps` | 1 | integer 1–16 | Maximum plan length. |
+
+### `plan.state_search`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `input` | 1+ | refs to `plan.artifact_goal`, `plan.actor_binding`, `state.problem`, `state.search_policy`, or `state.action` | Goal, binding, problem, policy, and eligible actions. |
+
+### `plan.state_plan`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `goal` | 1 | ref to `plan.artifact_goal` | Requested artifact. |
+| `binding` | 1 | ref to `plan.actor_binding` | Grounded actor and domain. |
+| `problem` | 1 | ref to `state.problem` | Starting situation and target. |
+| `status` | 1 | `ready`, `state_unreachable`, `state_limit`, `state_invalid` | Search outcome. |
+| `step` | 0+ | refs to `plan.state_step` | Ordered steps selected by the search. |
+
+### `plan.state_step`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `plan` | 1 | ref to `plan.state_plan` | Owning plan. |
+| `action` | 1 | ref to `state.action` | Transition to replay. |
+| `ordinal` | 1 | integer 1–16 | One-based position in the plan. |
+| `previous` | 0–1 | ref to `plan.state_step` | Prior step when present. |
+| `before` | 0+ | atom | Facts immediately before the action. |
+| `after` | 0+ | atom | Facts immediately after the action. |
 
 ## Knowledge and source evidence
 
@@ -884,7 +1059,7 @@ Controlled natural language template matched by status. The installed set covers
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
 | `status` | 1 | atom | Outcome handled by the template. |
-| `scope` | 0–1 | atom | Active scopes are `comparison`, `criterion_comparison`, `arithmetic`, `sequence`, and `text_transform`. Single lookup and unsupported templates omit scope. |
+| `scope` | 0–1 | atom | Active scopes include `comparison`, `criterion_comparison`, `property_statement`, `arithmetic`, `sequence`, `text_transform`, `extract`, `story`, and `story_role`. Single lookup and unsupported templates omit scope. |
 | `pattern` | 1 | string | Rendered text with optional `{field}` placeholders. Each placeholder reads one value from the source wire. |
 | `outcome` | 0–1 | atom | Selects wording for the requested graph comparison outcome. |
 
@@ -896,6 +1071,53 @@ Controlled natural language template matched by status. The installed set covers
 | `attribute` | 1 | string | Property noun recovered from the question. |
 | `entity` | 1 | string | Queried entity label. |
 | `value` | 1 | string | Display value of the graph object. |
+
+### `tool.state_execute`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `input` | 1+ | refs to `plan.state_plan`, `state.problem`, `plan.actor_binding`, `plan.state_step`, or `state.action` | Plan, scene, actor, steps in plan order, and their definitions. |
+
+### `tool.state_result`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `plan` | 1 | ref to `plan.state_plan` | Attempted plan. |
+| `problem` | 1 | ref to `state.problem` | Replayed fictional scene and target. |
+| `binding` | 1 | ref to `plan.actor_binding` | Actor data used in realization. |
+| `status` | 1 | `state_found`, `state_unreachable`, `state_limit`, `state_invalid` | Outcome of search and independent replay. |
+| `step` | 0+ | refs to `plan.state_step` | Steps verified by replay, in execution order. |
+| `final` | 0+ | atom | Verified final facts. |
+
+### `cnl.fragment_template`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `event` | 1 | atom | Event that selects the fragment wording. |
+| `pattern` | 1 | string | Fragment text with optional scalar field placeholders. |
+
+### `cnl.fragment`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `group` | 1 | ref | Result that owns the ordered composition. |
+| `source` | 1 | ref | Individual result part supplying the fragment's evidence. |
+| `template` | 1 | ref to `cnl.fragment_template` | Selected fragment wording. |
+| `position` | 1 | integer ≥1 | Required position in the composition. |
+| `field.` | 0–1 | string prefix slot | Explicit scalar binding such as `field.actor`. |
+
+### `cnl.compose`
+
+The native primitive verifies every part and its fragment in order, joins rendered fragments, and uses the joined text as the outer template's `content` field. Missing or conflicting fragments fail the composition.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `input` | 1+ | ref | Group, outer template, parts, fragments, and fragment templates needed by realization. |
+| `group` | 1 | ref | Source of the resulting reply. |
+| `template` | 1 | ref to `cnl.template` | Outer template for the combined text. |
+| `part` | 1+ | ref | Expected sources in output order. |
+| `separator` | 1 | string | Formatting separator inserted between complete fragments. |
+| `field.` | 0–1 | string prefix slot | Explicit scalar binding on the outer template. |
 
 ### `cnl.render`
 
@@ -913,12 +1135,12 @@ Delivered text and its immediate provenance. A successful turn produces one repl
 | --- | --- | --- | --- |
 | `text` | 1 | string | Rendered reply. |
 | `result` | 1 | atom | Outcome copied from the template's `status`. |
-| `source` | 1 | ref | In the active program, `tool.result`, `cnl.comparison`, `tool.arithmetic_value`, `tool.sequence_result`, `tool.text_result`, or `turn.input`. |
+| `source` | 1 | ref | Active reply sources include indexed results, comparison and property statements, arithmetic and sequence values, text and extraction results, state results, and the original turn for unsupported replies. |
 | `template` | 1 | ref to `cnl.template` | Template used for rendering. |
 
 ## Stage program and execution evidence
 
-The stage program names the six boundaries from syntax grounding to realization. Each stage has ordered rule worlds, an interface, an input/output signature, and a budget file. The loader checks dependencies and dispatches graph rewrites and registered native operations. In the mixed `syntax_to_plan` stage, the graph entry grounds expressions and emits internal `ground.expression` activations. The native expression parser runs in a later scheduler wave of that same stage and publishes the typed tree and goal. Refinement, lowering, and reply selection use graph rewrites. Tool execution and realization use native activations. The runtime can capture stage input, output, waves, and rule-firing witnesses. The trace fingerprint covers the stage declaration, rule and binding content, preferences, and context. [Stage program](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/program.sop) · [Stage loader and executor](https://github.com/ml-circuits-research/sop-to-action/blob/main/src/core/wire-stages.mjs) · [Wave executor](https://github.com/ml-circuits-research/sop-to-action/blob/main/src/core/wave-executor.mjs)
+The stage program names the six boundaries from syntax grounding to realization. Each stage has ordered rule worlds, an interface, an input/output signature, and a budget file. The loader checks dependencies and dispatches graph rewrites and registered native operations. In the mixed `syntax_to_plan` stage, the graph entry grounds expressions and emits internal `ground.expression` activations. The native expression parser runs in a later scheduler wave of that same stage and publishes the typed tree and goal. Refinement uses graph rewrites and can activate bounded state search. Lowering and reply selection use graph rewrites. Tool execution and realization use native activations. The runtime can capture stage input, output, waves, and rule-firing witnesses. The trace fingerprint covers the stage declaration, rule and binding content, preferences, and context. [Stage program](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/program.sop) · [Stage loader and executor](https://github.com/ml-circuits-research/sop-to-action/blob/main/src/core/wire-stages.mjs) · [Wave executor](https://github.com/ml-circuits-research/sop-to-action/blob/main/src/core/wave-executor.mjs)
 
 ### `wire.stage`
 
@@ -987,6 +1209,8 @@ Connects an activation type to a native primitive. The type must be a declared i
 | Stage | Activation type | Native primitive |
 | --- | --- | --- |
 | `syntax_to_plan` | `ground.expression` | `parse_expression` |
+| `syntax_to_plan` | `ground.path_probe` | `read_graph_path` |
+| `plan_refinement` | `plan.state_search` | `search_state_space` |
 | `tool_execution` | `tool.lookup` | `indexed_lookup` |
 | `tool_execution` | `tool.graph_lookup` | `graph_lookup` |
 | `tool_execution` | `tool.arithmetic` | `arithmetic` |
@@ -995,7 +1219,9 @@ Connects an activation type to a native primitive. The type must be a declared i
 | `tool_execution` | `tool.segment_extract` | `segment_extract` |
 | `tool_execution` | `tool.select_extract` | `select_extract` |
 | `tool_execution` | `tool.join_extract` | `join_extract` |
+| `tool_execution` | `tool.state_execute` | `execute_state_plan` |
 | `realization` | `cnl.render` | `render_template` |
+| `realization` | `cnl.compose` | `compose_text` |
 
 ### `exec.receipt`
 

@@ -1,0 +1,29 @@
+@graph.path_policy core.type of=graph.path_policy closed=true
+@graph.path_policy.subject_namespace core.slot of=graph.path_policy key=subject_namespace kind=string required=true
+@graph.path_policy.step core.slot of=graph.path_policy key=step kind=ref type=graph.path_step many=true required=true
+@graph.path_policy.hop_limit core.slot of=graph.path_policy key=hop_limit kind=integer min=1 max=99 required=true
+@graph.path_policy.query_limit core.slot of=graph.path_policy key=query_limit kind=integer min=1 max=128 required=true
+@graph.path_policy.evidence_limit core.slot of=graph.path_policy key=evidence_limit kind=integer min=1 max=256 required=true
+
+@graph.path_step core.type of=graph.path_step closed=true
+@graph.path_step.predicate core.slot of=graph.path_step key=predicate kind=string required=true
+@graph.path_step.endpoint_prefix core.slot of=graph.path_step key=endpoint_prefix kind=string
+
+@ground.path_probe core.type of=ground.path_probe closed=true
+@ground.path_probe.request core.slot of=ground.path_probe key=request kind=ref required=true
+@ground.path_probe.label core.slot of=ground.path_probe key=label kind=string required=true
+@ground.path_probe.policy core.slot of=ground.path_probe key=policy kind=ref type=graph.path_policy required=true
+@ground.path_probe.input core.slot of=ground.path_probe key=input kind=ref type=graph.path_policy type=graph.path_step many=true required=true
+
+@ground.path_result core.type of=ground.path_result closed=true
+@ground.path_result.probe core.slot of=ground.path_result key=probe kind=ref type=ground.path_probe required=true
+@ground.path_result.status core.slot of=ground.path_result key=status enum=path_found enum=path_missing enum=path_ambiguous enum=path_unavailable enum=path_limit enum=path_invalid required=true
+@ground.path_result.terminal core.slot of=ground.path_result key=terminal kind=string
+@ground.path_result.evidence core.slot of=ground.path_result key=evidence kind=ref type=kb.edge many=true
+
+@ground.path_role core.type of=ground.path_role closed=true
+@ground.path_role.policy core.slot of=ground.path_role key=policy kind=atom required=true
+@ground.path_role.terminal core.slot of=ground.path_role key=terminal kind=string required=true
+@ground.path_role.domain core.slot of=ground.path_role key=domain kind=atom required=true
+
+@plan.actor_binding.evidence_source core.slot of=plan.actor_binding key=evidence_source kind=ref type=ground.path_result

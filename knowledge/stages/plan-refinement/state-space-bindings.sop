@@ -1,0 +1,1 @@
+@state.search exec.binding type=plan.state_search primitive=search_state_space

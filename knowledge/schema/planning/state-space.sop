@@ -1,0 +1,47 @@
+@state.problem core.type of=state.problem closed=true
+@state.problem.domain core.slot of=state.problem key=domain kind=atom required=true
+@state.problem.initial core.slot of=state.problem key=initial kind=atom many=true
+@state.problem.target core.slot of=state.problem key=target kind=atom many=true required=true
+@state.problem.entity core.slot of=state.problem key=entity kind=string required=true
+
+@state.action core.type of=state.action closed=true
+@state.action.domain core.slot of=state.action key=domain kind=atom required=true
+@state.action.event core.slot of=state.action key=event kind=atom required=true
+@state.action.priority core.slot of=state.action key=priority kind=integer min=0 max=999 required=true
+@state.action.requires core.slot of=state.action key=requires kind=atom many=true
+@state.action.adds core.slot of=state.action key=adds kind=atom many=true
+@state.action.removes core.slot of=state.action key=removes kind=atom many=true
+
+@state.search_policy core.type of=state.search_policy closed=true
+@state.search_policy.max_actions core.slot of=state.search_policy key=max_actions kind=integer min=1 max=128 required=true
+@state.search_policy.max_states core.slot of=state.search_policy key=max_states kind=integer min=1 max=512 required=true
+@state.search_policy.max_steps core.slot of=state.search_policy key=max_steps kind=integer min=1 max=16 required=true
+
+@plan.state_search core.type of=plan.state_search closed=true
+@plan.state_search.input core.slot of=plan.state_search key=input kind=ref type=plan.artifact_goal type=plan.actor_binding type=state.problem type=state.search_policy type=state.action many=true required=true
+
+@plan.state_plan core.type of=plan.state_plan closed=true
+@plan.state_plan.goal core.slot of=plan.state_plan key=goal kind=ref type=plan.artifact_goal required=true
+@plan.state_plan.binding core.slot of=plan.state_plan key=binding kind=ref type=plan.actor_binding required=true
+@plan.state_plan.problem core.slot of=plan.state_plan key=problem kind=ref type=state.problem required=true
+@plan.state_plan.status core.slot of=plan.state_plan key=status enum=ready enum=state_unreachable enum=state_limit enum=state_invalid required=true
+@plan.state_plan.step core.slot of=plan.state_plan key=step kind=ref type=plan.state_step many=true
+
+@plan.state_step core.type of=plan.state_step closed=true
+@plan.state_step.plan core.slot of=plan.state_step key=plan kind=ref type=plan.state_plan required=true
+@plan.state_step.action core.slot of=plan.state_step key=action kind=ref type=state.action required=true
+@plan.state_step.ordinal core.slot of=plan.state_step key=ordinal kind=integer min=1 max=16 required=true
+@plan.state_step.previous core.slot of=plan.state_step key=previous kind=ref type=plan.state_step
+@plan.state_step.before core.slot of=plan.state_step key=before kind=atom many=true
+@plan.state_step.after core.slot of=plan.state_step key=after kind=atom many=true
+
+@tool.state_execute core.type of=tool.state_execute closed=true
+@tool.state_execute.input core.slot of=tool.state_execute key=input kind=ref type=plan.state_plan type=state.problem type=plan.actor_binding type=plan.state_step type=state.action many=true required=true
+
+@tool.state_result core.type of=tool.state_result closed=true
+@tool.state_result.plan core.slot of=tool.state_result key=plan kind=ref type=plan.state_plan required=true
+@tool.state_result.problem core.slot of=tool.state_result key=problem kind=ref type=state.problem required=true
+@tool.state_result.binding core.slot of=tool.state_result key=binding kind=ref type=plan.actor_binding required=true
+@tool.state_result.status core.slot of=tool.state_result key=status enum=state_found enum=state_unreachable enum=state_limit enum=state_invalid required=true
+@tool.state_result.step core.slot of=tool.state_result key=step kind=ref type=plan.state_step many=true
+@tool.state_result.final core.slot of=tool.state_result key=final kind=atom many=true

@@ -1,0 +1,5 @@
+@state.lower graph.rule
+  when="plan.state_plan id=?plan problem=?problem binding=?binding all.step=?steps"
+  when="state.problem id=?problem domain=?domain"
+  collect="state.action domain=?domain as=?actions"
+  emit="tool.state_execute ref.input=?plan ref.input=?problem ref.input=?binding refs.input=?steps refs.input=?actions"

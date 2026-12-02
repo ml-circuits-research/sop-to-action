@@ -5,12 +5,30 @@
   unless="turn.input matches.text=\"[\\\"“”«»„\\\\x60]|(?<![\\\\p{L}\\\\p{N}])['‘’]|['‘’](?![\\\\p{L}\\\\p{N}])\""
   emit="ground.request_text ref.input=?input"
 
+@request.single_clause graph.rule
+  when="syntax.clause id=?source"
+  unless="syntax.clause different.id=?source"
+  emit="ground.outer_clause ref.source=?source"
+
+@request.named_nominal graph.rule
+  when="syntax.relation id=?link from=?owner to=?clause count.marker=0 count.negation=0 count.attachment=0"
+  when="syntax.nominal id=?owner"
+  when="syntax.clause id=?clause form=nonfinite inside.fold.verb=\"called named\" count.auxiliary=0 count.negation=0 count.modifier=0 count.subject=0 count.ellipsis=0 count.discourse=0 count.complement=1 complement=?name"
+  when="syntax.nominal id=?name different.id=?owner count.dependent=0"
+  emit="ground.nominal_name ref.owner=?owner ref.link=?link ref.clause=?clause ref.name=?name"
+
+@request.clause_with_name graph.rule
+  when="ground.nominal_name clause=?subordinate"
+  when="syntax.clause id=?source different.id=?subordinate"
+  unless="syntax.clause different.id=?source different.id=?subordinate"
+  emit="ground.outer_clause ref.source=?source"
+
 # Two grammatical moods share the same action/argument compiler. Only verbs
 # declared by a frame can enter it. Mentioned instructions stay opaque.
 @request.imperative graph.rule
   when="syntax.clause id=?source form=imperative fold.verb=?verb count.negation=0 count.modifier=0 count.subject=0 count.auxiliary=0 count.ellipsis=0"
   when="ground.request_form verb=?verb"
-  unless="syntax.clause different.id=?source"
+  when="ground.outer_clause source=?source"
   unless="syntax.clause id=?source different.discourse=please"
   unless="syntax.coordination"
   when="ground.request_text"
@@ -21,7 +39,7 @@
   when="syntax.clause id=?source form=interrogative fold.verb=?verb count.negation=0 count.modifier=0 count.subject=1 subject=?listener count.auxiliary=1 inside.fold.auxiliary=?modals count.ellipsis=0"
   when="syntax.nominal id=?listener fold.head=you count.dependent=0"
   when="ground.request_form verb=?verb"
-  unless="syntax.clause different.id=?source"
+  when="ground.outer_clause source=?source"
   unless="syntax.clause id=?source different.discourse=please"
   unless="syntax.coordination"
   when="ground.request_text"
@@ -29,19 +47,30 @@
 
 @request.single_object graph.rule stage=1
   when="ground.request_head source=?source verb=?verb all.participant=?participants"
-  when="ground.request_form verb=?verb layout=object operation=?operation"
+  when="ground.request_form id=?form verb=?verb layout=object operation=?operation"
   when="syntax.clause id=?source count.complement=1 complement=?object"
   when="syntax.nominal id=?object outside.id=?participants"
-  emit="ground.request_ports ref.source=?source ref.object=?object refs.participant=?participants operation=?operation"
+  emit="ground.request_shape ref.form=?form ref.source=?source ref.object=?object refs.participant=?participants"
 
 @request.recipient_object graph.rule stage=1
   when="ground.request_head source=?source verb=?verb all.participant=?participants"
-  when="ground.request_form verb=?verb layout=recipient_object operation=?operation"
+  when="ground.request_form id=?form verb=?verb layout=recipient_object operation=?operation"
   when="syntax.clause id=?source count.complement=2 first.complement=?recipient last.complement=?object different.last.complement=?recipient"
   when="graph.value_class id=request.recipients all.member=?recipients"
   when="syntax.nominal id=?recipient outside.id=?participants inside.fold.head=?recipients count.dependent=0"
   when="syntax.nominal id=?object outside.id=?participants"
-  emit="ground.request_ports ref.source=?source ref.object=?object refs.participant=?participants ref.participant=?recipient operation=?operation"
+  emit="ground.request_shape ref.form=?form ref.source=?source ref.object=?object refs.participant=?participants ref.participant=?recipient"
+
+@request.open_port graph.rule stage=1
+  when="ground.request_shape source=?source form=?form object=?object all.participant=?participants"
+  when="ground.request_form id=?form count.object=0 operation=?operation"
+  emit="ground.request_ports ref.source=?source ref.object=?object refs.participant=?participants operation=?operation"
+
+@request.typed_port graph.rule stage=1
+  when="ground.request_shape source=?source form=?form object=?object all.participant=?participants"
+  when="syntax.nominal id=?object fold.head=?noun"
+  when="ground.request_form id=?form object=?noun operation=?operation"
+  emit="ground.request_ports ref.source=?source ref.object=?object refs.participant=?participants operation=?operation"
 
 # A bare lexical term requests a definition. Qualified, demonstrative, and
 # compositional requests require their own evidence before binding the tool.

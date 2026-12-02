@@ -1,0 +1,1 @@
+@state.policy.default state.search_policy max_actions=32 max_states=128 max_steps=8

@@ -1,0 +1,1 @@
+@lexical.person_story ground.path_role policy=lexical.wordnet_noun_class terminal="urn:wordnet:3.1:lexname:noun.person" domain=named_character

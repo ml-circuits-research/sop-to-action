@@ -89,8 +89,9 @@ example('artifact-quantity', 'digit-one-requires-singular-noun',
   prompt('Write 1 stories.', { noun: 'stories', modifiers: ['1'] }));
 example('artifact-quantity', 'qualifiers-are-not-discarded',
   prompt('Create three funny stories.', { verb: 'Create', noun: 'stories', modifiers: ['three', 'funny'] }));
-example('artifact-quantity', 'singular-qualifier-is-not-discarded',
-  prompt('Write a short story.', { modifiers: ['a', 'short'] }));
+example('artifact-quantity', 'singular-brief-goal-binds-size',
+  prompt('Write a short story.', { modifiers: ['a', 'short'] }),
+  lines(goal('story', { count: 1 }) + ' size=brief', '@actor plan.actor_binding goal=$goal domain=traveller actor="The traveler"'));
 
 example('artifact-quantity', 'bare-plural-leaves-count-open',
   prompt('Write exercises.', { noun: 'exercises' }), goal('exercise'), { goal: ['count', 'topic', 'topic_source'] });

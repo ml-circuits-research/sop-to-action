@@ -1,0 +1,50 @@
+# Fictional scene facts. Each domain has two routes whose availability depends
+# on the initial facts and declared actions. The actor is bound separately.
+@story.traveller state.problem domain=traveller entity="the footbridge"
+  initial=at_river initial=path_blocked initial=spare_planks initial=ferry_tethered initial=ferry_pole target=across_river
+@story.traveller.pause state.action domain=traveller event=assess_route priority=10
+  requires=at_river requires=path_blocked adds=route_assessed
+@story.traveller.gather state.action domain=traveller event=gather_planks priority=10
+  requires=route_assessed requires=spare_planks adds=planks_ready removes=spare_planks
+@story.traveller.repair state.action domain=traveller event=brace_bridge priority=10
+  requires=planks_ready requires=path_blocked adds=bridge_passable removes=path_blocked
+@story.traveller.cross state.action domain=traveller event=cross_bridge priority=10
+  requires=bridge_passable adds=across_river
+@story.traveller.find_ferry state.action domain=traveller event=find_ferry priority=20
+  requires=route_assessed requires=ferry_tethered adds=ferry_found
+@story.traveller.release_ferry state.action domain=traveller event=release_ferry priority=20
+  requires=ferry_found requires=ferry_tethered adds=ferry_free removes=ferry_tethered
+@story.traveller.cross_ferry state.action domain=traveller event=cross_ferry priority=20
+  requires=ferry_free requires=ferry_pole adds=across_river
+
+@story.burrower state.problem domain=burrower entity="the kitchen garden"
+  initial=outside_garden initial=hungry initial=grass_trail initial=loose_bark target=back_with_food
+@story.burrower.pause state.action domain=burrower event=assess_route priority=10
+  requires=outside_garden requires=hungry adds=route_assessed
+@story.burrower.trace state.action domain=burrower event=trace_gap priority=10
+  requires=route_assessed requires=grass_trail adds=gap_known
+@story.burrower.squeeze state.action domain=burrower event=squeeze_gap priority=10
+  requires=gap_known requires=outside_garden adds=inside_garden removes=outside_garden
+@story.burrower.inspect state.action domain=burrower event=inspect_bark priority=20
+  requires=route_assessed requires=loose_bark adds=panel_known
+@story.burrower.lift state.action domain=burrower event=push_bark priority=20
+  requires=panel_known requires=outside_garden adds=inside_garden removes=outside_garden
+@story.burrower.gather state.action domain=burrower event=gather_greens priority=10
+  requires=inside_garden requires=hungry adds=greens_secured removes=hungry
+@story.burrower.return state.action domain=burrower event=return_with_food priority=10
+  requires=greens_secured requires=inside_garden adds=back_with_food removes=inside_garden
+
+@story.named state.problem domain=named_character entity="the fox cub"
+  initial=cub_trapped initial=strong_branch initial=soft_soil initial=flat_stone target=cub_safe
+@story.named.listen state.action domain=named_character event=locate_cub priority=10
+  requires=cub_trapped adds=cub_located
+@story.named.brace state.action domain=named_character event=brace_roots priority=10
+  requires=cub_located requires=strong_branch adds=roots_braced removes=strong_branch
+@story.named.lift state.action domain=named_character event=lift_roots priority=10
+  requires=roots_braced requires=cub_trapped adds=opening_clear
+@story.named.dig state.action domain=named_character event=loosen_soil priority=20
+  requires=cub_located requires=soft_soil requires=flat_stone adds=earth_loosened
+@story.named.clear state.action domain=named_character event=clear_exit priority=20
+  requires=earth_loosened requires=cub_trapped adds=opening_clear
+@story.named.guide state.action domain=named_character event=guide_cub_out priority=10
+  requires=cub_located requires=cub_trapped requires=opening_clear adds=cub_safe removes=cub_trapped

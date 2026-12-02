@@ -1,3 +1,6 @@
+import { readGraphPath } from './graph-path.mjs';
+import { composeText, interpolateCnl } from './composition.mjs';
+import { searchStateSpace, executeStatePlan } from './state-space.mjs';
 import { sourceEnvelope } from '../nlu/source-envelope.mjs';
 import { segmentExtract, selectExtract, joinExtract } from './extract.mjs';
 import { executeTextTransform } from './text-transform.mjs';
@@ -20,7 +23,7 @@ const knowledge = new URL('../../knowledge/', import.meta.url);
 const read = (path) => readFileSync(new URL(path, knowledge), 'utf8');
 const file = (path) => fileURLToPath(new URL(path, knowledge));
 const syntaxSchema = fileURLToPath(new URL('../../../soplang-nlu/schemas/syntax/schema.sop', import.meta.url));
-const schemaFiles = ['syntax/normalization', 'syntax/source-envelope', 'data/record', 'data/edge', 'data/label', 'planning/plan', 'planning/request-ports', 'planning/label-alternative', 'planning/arithmetic', 'planning/sequence', 'planning/text-transform', 'planning/artifact', 'planning/description', 'planning/extract-source', 'planning/extract', 'execution/extract', 'execution/arithmetic', 'execution/stage', 'execution/rule', 'execution/tools', 'dialogue/realization'];
+const schemaFiles = ['syntax/normalization', 'syntax/source-envelope', 'data/record', 'data/edge', 'data/label', 'planning/plan', 'planning/fiction', 'planning/graph-path', 'planning/state-space', 'dialogue/composition', 'planning/request-ports', 'planning/label-alternative', 'planning/arithmetic', 'planning/sequence', 'planning/text-transform', 'planning/artifact', 'planning/description', 'planning/extract-source', 'planning/extract', 'execution/extract', 'execution/arithmetic', 'execution/stage', 'execution/rule', 'execution/tools', 'dialogue/realization'];
 
 function validate(validator, wires, referenceWires = []) {
   const check = validator.validate(wires, { strictUnknownTypes: true, referenceWires });
@@ -74,11 +77,7 @@ function graphLookup(store, inputs, node) {
 function render(inputs, node) {
   const template = inputs.find((w) => w.type === 'cnl.template');
   const source = inputs.find((w) => w.type !== 'cnl.template');
-  const text = attrFirst(template, 'pattern').replace(/\{([a-z_]+)\}/gu, (_, key) => {
-    const values = attrValues(source, key);
-    if (values.length !== 1) throw new Error(`Unbound template field ${key} in ${template.id}`);
-    return values[0];
-  });
+  const text = interpolateCnl(template, key => attrValues(source, key));
   return { add: [new Circuit().makeWire(node.id + '.reply', 'chat.reply', {
     text, result: attrFirst(template, 'status'), source: source.id, template: template.id,
   }, { text: 'string', source: 'ref', template: 'ref' })] };
@@ -104,6 +103,10 @@ function compile(validator, store, stageName) {
     const limits = { maxWaves: Number(attrFirst(budgets[0], 'max_waves')), maxFirings: Number(attrFirst(budgets[0], 'max_firings')) };
     const registry = new Map();
     const primitives = new Map([
+      ['read_graph_path', (inputs, node) => readGraphPath(store, inputs, node)],
+      ['search_state_space', searchStateSpace],
+      ['execute_state_plan', executeStatePlan],
+      ['compose_text', composeText],
       ['segment_extract', segmentExtract],
       ['select_extract', selectExtract],
       ['join_extract', joinExtract],

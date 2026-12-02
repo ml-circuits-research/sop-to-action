@@ -1,0 +1,20 @@
+@ground.artifact_request.participant core.slot of=ground.artifact_request key=participant kind=ref type=syntax.nominal many=true
+@plan.artifact_goal.size core.slot of=plan.artifact_goal key=size enum=brief
+@plan.artifact_goal.name_source core.slot of=plan.artifact_goal key=name_source kind=ref type=syntax.nominal
+@ground.story_role core.type of=ground.story_role closed=true
+@ground.story_role.noun core.slot of=ground.story_role key=noun kind=string required=true
+@ground.story_role.domain core.slot of=ground.story_role key=domain kind=atom required=true
+@ground.story_role.actor core.slot of=ground.story_role key=actor kind=string required=true
+@ground.story_role.role core.slot of=ground.story_role key=role kind=string
+@ground.story_default core.type of=ground.story_default closed=true
+@ground.story_default.actor core.slot of=ground.story_default key=actor kind=string required=true
+@ground.story_default.domain core.slot of=ground.story_default key=domain kind=atom required=true
+@plan.actor_binding core.type of=plan.actor_binding closed=true
+@plan.actor_binding.goal core.slot of=plan.actor_binding key=goal kind=ref type=plan.artifact_goal required=true
+@plan.actor_binding.domain core.slot of=plan.actor_binding key=domain kind=atom required=true
+@plan.actor_binding.actor core.slot of=plan.actor_binding key=actor kind=string required=true
+@plan.actor_binding.role core.slot of=plan.actor_binding key=role kind=string
+@ground.story_trait core.type of=ground.story_trait closed=true
+@ground.story_trait.word core.slot of=ground.story_trait key=word kind=string required=true
+@ground.story_trait.domain core.slot of=ground.story_trait key=domain kind=atom required=true
+@ground.story_trait.article core.slot of=ground.story_trait key=article kind=string required=true

@@ -1,0 +1,22 @@
+@story.direct ground.request_form layout=object operation=narrate verb="write" verb="tell" verb="make" verb="create" verb="compose" verb="draft" verb="generate" verb="prepare" object="story" object="stories" object="tale" object="tales"
+@story.dative ground.request_form layout=recipient_object operation=narrate verb="tell" verb="write" verb="make" object="story" object="stories" object="tale" object="tales"
+@story.tale ground.artifact_word role=object word="tale" value=story number=singular
+@story.tales ground.artifact_word role=object word="tales" value=story number=plural
+@story.brief graph.value_class member="short" member="brief" member="little" member="small"
+@story.default ground.story_default actor="The traveler" domain=traveller
+@story.role.rabbit ground.story_role noun="rabbit" domain=burrower actor="The rabbit" role="a rabbit"
+@story.role.rabbits ground.story_role noun="rabbits" domain=burrower actor="The rabbits"
+@story.role.bunny ground.story_role noun="bunny" domain=burrower actor="The bunny" role="a bunny"
+@story.role.bunnies ground.story_role noun="bunnies" domain=burrower actor="The bunnies"
+@story.role.traveler ground.story_role noun="traveler" domain=traveller actor="The traveler" role="a traveler"
+@story.role.traveller ground.story_role noun="traveller" domain=traveller actor="The traveller" role="a traveller"
+@story.role.travelers ground.story_role noun="travelers" domain=traveller actor="The travelers"
+@story.role.travellers ground.story_role noun="travellers" domain=traveller actor="The travellers"
+@story.role.hero ground.story_role noun="hero" domain=named_character actor="The hero" role="a hero"
+@story.role.person ground.story_role noun="person" domain=named_character actor="The person" role="a person"
+@story.role.child ground.story_role noun="child" domain=named_character actor="The child" role="a child"
+@story.role.character ground.story_role noun="character" domain=named_character actor="The character" role="a character"
+# Only the helper world demonstrates these character traits in its actions.
+@story.trait.kind ground.story_trait word="kind" domain=named_character article="a"
+@story.trait.nice ground.story_trait word="nice" domain=named_character article="a"
+@story.trait.helpful ground.story_trait word="helpful" domain=named_character article="a"

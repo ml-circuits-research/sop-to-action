@@ -1,0 +1,18 @@
+@cnl.fragment_template core.type of=cnl.fragment_template closed=true
+@cnl.fragment_template.event core.slot of=cnl.fragment_template key=event kind=atom required=true
+@cnl.fragment_template.pattern core.slot of=cnl.fragment_template key=pattern kind=string required=true
+
+@cnl.fragment core.type of=cnl.fragment closed=true
+@cnl.fragment.group core.slot of=cnl.fragment key=group kind=ref required=true
+@cnl.fragment.source core.slot of=cnl.fragment key=source kind=ref required=true
+@cnl.fragment.template core.slot of=cnl.fragment key=template kind=ref type=cnl.fragment_template required=true
+@cnl.fragment.position core.slot of=cnl.fragment key=position kind=integer min=1 required=true
+@cnl.fragment.field core.slot of=cnl.fragment key=field. prefix=true kind=string
+
+@cnl.compose core.type of=cnl.compose closed=true
+@cnl.compose.input core.slot of=cnl.compose key=input kind=ref many=true required=true
+@cnl.compose.group core.slot of=cnl.compose key=group kind=ref required=true
+@cnl.compose.template core.slot of=cnl.compose key=template kind=ref type=cnl.template required=true
+@cnl.compose.part core.slot of=cnl.compose key=part kind=ref many=true required=true
+@cnl.compose.separator core.slot of=cnl.compose key=separator kind=string required=true
+@cnl.compose.field core.slot of=cnl.compose key=field. prefix=true kind=string

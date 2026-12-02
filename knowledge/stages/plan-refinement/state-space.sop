@@ -1,0 +1,14 @@
+# The grounding stage supplies the bound actor and domain. A problem names the
+# initial and target situations in that domain. Search observes only its actions.
+@state.prepare graph.rule
+  when="plan.actor_binding id=?binding goal=?goal domain=?domain"
+  when="plan.artifact_goal id=?goal"
+  when="state.problem id=?problem domain=?domain"
+  when="state.search_policy id=?policy"
+  unless="plan.actor_binding goal=?goal different.id=?binding"
+  unless="plan.artifact_goal different.id=?goal"
+  unless="plan.artifact_goal id=?goal different.count=1"
+  unless="state.problem domain=?domain different.id=?problem"
+  unless="state.search_policy different.id=?policy"
+  collect="state.action domain=?domain as=?actions"
+  emit="plan.state_search ref.input=?goal ref.input=?binding ref.input=?problem ref.input=?policy refs.input=?actions"

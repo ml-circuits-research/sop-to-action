@@ -1,0 +1,80 @@
+# The request frame binds listeners/recipients separately from the artifact itself.
+@fiction.request graph.rule stage=1
+  when="ground.request_ports source=?source object=?object operation=narrate all.participant=?participants"
+  emit="ground.artifact_request ref.source=?source ref.object=?object refs.participant=?participants artifact=story"
+
+@fiction.brief graph.rule stage=1
+  when="ground.artifact_request object=?object artifact=story"
+  when="graph.value_class id=story.brief all.member=?sizes"
+  when="syntax.nominal id=?object count.dependent=2 inside.first.dependent=\"a the one\" inside.last.dependent=?sizes"
+  emit="ground.artifact_quantity ref.object=?object amount=1"
+
+@fiction.brief_size graph.rule stage=3
+  when="plan.artifact_goal id=?goal object=?object artifact=story"
+  when="graph.value_class id=story.brief all.member=?sizes"
+  when="syntax.nominal id=?object inside.last.dependent=?sizes"
+  update="plan.artifact_goal at=?goal size=brief"
+
+# A name is an argument of a licensing participle attached to this topic.
+@fiction.named_goal graph.rule stage=2
+  when="ground.artifact_request source=?source object=?object artifact=story all.participant=?others"
+  when="ground.artifact_quantity object=?object"
+  when="syntax.relation id=?about to=?topic different.to=?object outside.to=?others count.marker=1 inside.fold.marker=\"about on\" count.negation=0 count.attachment=0"
+  unless="syntax.relation id=?about different.from=?source different.from=?object"
+  when="syntax.nominal id=?topic head=?head all.dependent=?prefix"
+  when="ground.nominal_name owner=?topic clause=?description link=?link name=?name"
+  unless="syntax.nominal outside.id=?others different.id=?object different.id=?topic different.id=?name"
+  unless="syntax.clause different.id=?source different.id=?description"
+  unless="syntax.relation different.id=?about different.id=?link"
+  emit="plan.artifact_goal ref.source=?source ref.object=?object artifact=story words.topic=?prefix words.topic=?head ref.topic_source=?topic ref.name_source=?name"
+
+# Clause-level ambiguity can only be between the directive and its sole
+# artifact object once the topic's naming relation is independently owned.
+@fiction.named_goal_simple_attachment graph.rule stage=2
+  when="ground.artifact_request source=?source object=?object artifact=story count.participant=0"
+  when="ground.artifact_quantity object=?object"
+  when="syntax.clause id=?source count.complement=1 complement=?object"
+  when="syntax.relation id=?about from=?source to=?topic different.to=?object count.marker=1 inside.fold.marker=\"about on\" count.negation=0 attachment=ambiguous"
+  when="syntax.nominal id=?topic head=?head all.dependent=?prefix"
+  when="ground.nominal_name owner=?topic clause=?description link=?link name=?name"
+  unless="syntax.nominal different.id=?object different.id=?topic different.id=?name"
+  unless="syntax.clause different.id=?source different.id=?description"
+  unless="syntax.relation different.id=?about different.id=?link"
+  emit="plan.artifact_goal ref.source=?source ref.object=?object artifact=story words.topic=?prefix words.topic=?head ref.topic_source=?topic ref.name_source=?name"
+
+@fiction.default_actor graph.rule stage=4
+  when="plan.artifact_goal id=?goal object=?object artifact=story count.topic=0 count.name_source=0"
+  when="syntax.nominal id=?object fold.head=?noun"
+  when="ground.artifact_word role=object word=?noun value=story number=singular"
+  when="ground.story_default domain=?domain actor=?actor"
+  emit="plan.actor_binding ref.goal=?goal domain=?domain string.actor=?actor"
+
+@fiction.subject_actor graph.rule stage=4
+  when="plan.artifact_goal id=?goal object=?object artifact=story topic_source=?subject count.name_source=0"
+  when="syntax.nominal id=?object fold.head=?noun"
+  when="ground.artifact_word role=object word=?noun value=story number=singular"
+  when="syntax.nominal id=?subject fold.head=?kind range.count.dependent=\"0 1\""
+  unless="syntax.nominal id=?subject matches.dependent=\"^(?!a$|an$|the$|some$).+\""
+  when="ground.story_role noun=?kind domain=?domain actor=?actor"
+  emit="plan.actor_binding ref.goal=?goal domain=?domain string.actor=?actor"
+
+@fiction.named_actor graph.rule stage=4
+  when="plan.artifact_goal id=?goal object=?object artifact=story topic_source=?subject name_source=?name"
+  when="syntax.nominal id=?object fold.head=?noun"
+  when="ground.artifact_word role=object word=?noun value=story number=singular"
+  when="syntax.nominal id=?subject fold.head=?kind count.dependent=1 inside.fold.dependent=\"a an the\""
+  when="ground.story_role noun=?kind domain=?domain role=?role"
+  when="syntax.nominal id=?name head=?actor count.dependent=0 matches.head=\"^\\\\p{L}[\\\\p{L}’-]*$\""
+  unless="ground.context_needed nominal=?name"
+  emit="plan.actor_binding ref.goal=?goal domain=?domain string.actor=?actor string.role=?role"
+
+@fiction.named_trait graph.rule stage=4
+  when="plan.artifact_goal id=?goal object=?object artifact=story topic_source=?subject name_source=?name"
+  when="syntax.nominal id=?object fold.head=?noun"
+  when="ground.artifact_word role=object word=?noun value=story number=singular"
+  when="syntax.nominal id=?subject fold.head=?kind count.dependent=2 inside.first.dependent=\"a an the\" last.dependent=?trait"
+  when="ground.story_role noun=?kind domain=?domain count.role=1"
+  when="ground.story_trait word=?trait domain=?domain article=?article"
+  when="syntax.nominal id=?name head=?actor count.dependent=0 matches.head=\"^\\\\p{L}[\\\\p{L}’-]*$\""
+  unless="ground.context_needed nominal=?name"
+  emit="plan.actor_binding ref.goal=?goal domain=?domain string.actor=?actor words.role=?article words.role=?trait words.role=?kind"

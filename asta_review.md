@@ -1,5 +1,7 @@
 # Open issues
 
+- Fiction can realize a short causal sequence for a grounded protagonist. Its three authored settings limit plot diversity. On 64 independently sampled WildChat story requests no story reached execution. The evaluation now distinguishes a recognized artifact goal, a verified event sequence, and an English delivery. More expressive binding of plot obligations, audience and length needs stage tests and fresh conversation transfer. [Fiction measurements](docs/evaluation/fiction.md)
+
 - Simple article-bearing descriptions now retain the exact title, with a separate definite-label or indefinite noun-kind probe when the grounding supports it. Multiple noun senses can still yield a generic clarification. The reply does not enumerate the senses or use prior dialogue to select one. Mixed-case, quoted and qualified subjects need a stronger grounding contract before broadening label alternatives.
 - Location questions depend on their admitted syntax. Both supported readers returned an unsupported outcome for `Where is Mount Rainier?` in the initial validation. Check the admitted syntax against a known coordinate record, then test a fresh place and a distinct label.
 - Repeated labels can leave a question ambiguous. The current clarification indicates competing values. A follow-up does not narrow the candidates across turns.

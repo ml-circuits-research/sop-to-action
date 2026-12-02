@@ -1,0 +1,14 @@
+# A single clean indefinite nominal can ask the lexical graph for class
+# evidence. A declared role takes precedence, even when it fails to bind.
+@role.probe graph.rule stage=5
+  when="plan.artifact_goal id=?goal artifact=story object=?object topic_source=?subject"
+  when="syntax.nominal id=?object fold.head=?artifact"
+  when="ground.artifact_word role=object value=story word=?artifact number=singular"
+  when="syntax.nominal id=?subject head=?noun fold.head=?noun count.dependent=1 inside.fold.dependent=\"a an\" matches.head=\"^\\\\p{L}+(?:-\\\\p{L}+)*$\""
+  when="graph.path_policy id=?policy id=lexical.wordnet_noun_class all.step=?steps"
+  unless="plan.artifact_goal id=?goal different.count=1"
+  unless="plan.artifact_goal different.id=?goal"
+  unless="plan.actor_binding goal=?goal"
+  unless="ground.story_role noun=?noun"
+  unless="ground.context_needed nominal=?subject"
+  emit="ground.path_probe ref.request=?goal ref.policy=?policy string.label=?noun ref.input=?policy refs.input=?steps"

@@ -115,7 +115,11 @@ example('description-boundaries', 'folded-comparator-is-not-a-description',
 example('description-boundaries', 'tell-a-story-is-not-tell-me-about',
   'Tell a story about a rhino.',
   circuit(direct('Tell', 'a', 'story'), nominal('character', 'a', 'rhino'),
-    attachment('about', 'about', 'subject', 'character')));
+    attachment('about', 'about', 'subject', 'character')),
+  circuit(
+    '@goal plan.artifact_goal source=$request object=$subject artifact=story topic="a rhino" topic_source=$character',
+    '@role_probe ground.path_result status=path_missing',
+  ));
 example('description-boundaries', 'comparison-keeps-the-pair-plan',
   'Compare Python and Ruby.',
   circuit(clause('Compare', 'pair'), nominal('left', 'Python'), nominal('right', 'Ruby'),

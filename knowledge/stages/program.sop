@@ -29,6 +29,14 @@
   input_type=turn.passage input_type=nlu.source_envelope input_type=ground.extract_number
   internal_type=ground.extract_request internal_type=ground.extract_limit output_type=plan.extract_goal
 
+  rule_world=syntax-to-plan/fiction.sop context_world=preferences/defaults/fiction.sop
+  internal_type=ground.outer_clause internal_type=ground.nominal_name internal_type=ground.request_shape
+  input_type=ground.story_trait input_type=ground.story_role input_type=ground.story_default output_type=plan.actor_binding
+
+  rule_world=syntax-to-plan/role-evidence.sop binding_world=syntax-to-plan/role-evidence-bindings.sop
+  context_world=preferences/defaults/graph-path.sop input_type=graph.path_policy input_type=graph.path_step
+  internal_type=ground.path_probe output_type=ground.path_result output_type=kb.edge
+
 @refine wire.stage
   name=plan_refinement entry=exec.graph interface=graph_rewrite after=syntax_to_plan
   input_schema=goal output_schema=plan
@@ -45,6 +53,15 @@
   rule_world=plan-refinement/extract.sop context_world=preferences/defaults/extract.sop
   input_type=plan.extract_goal input_type=plan.extract_method output_type=plan.extract_step
 
+  rule_world=plan-refinement/state-space.sop binding_world=plan-refinement/state-space-bindings.sop
+  context_world=preferences/defaults/state-space.sop context_world=preferences/defaults/story-world.sop
+  input_type=plan.actor_binding input_type=plan.artifact_goal input_type=state.action input_type=state.problem input_type=state.search_policy
+  internal_type=plan.state_search output_type=plan.state_plan output_type=plan.state_step
+
+  rule_world=plan-refinement/role-evidence.sop context_world=preferences/defaults/path-roles.sop
+  input_type=ground.path_probe input_type=ground.path_result input_type=syntax.nominal input_type=ground.context_needed
+  input_type=ground.path_role output_type=plan.actor_binding
+
 @lower wire.stage
   name=plan_to_tool entry=exec.graph interface=graph_rewrite after=plan_refinement
   input_schema=plan output_schema=invocation
@@ -57,6 +74,8 @@
   output_type=tool.lookup output_type=tool.graph_lookup output_type=tool.arithmetic
   output_type=tool.arithmetic_value output_type=tool.sequence output_type=tool.text_transform
   rule_world=plan-to-tool/extract.sop input_type=plan.extract_step output_type=tool.segment_extract
+
+  rule_world=plan-to-tool/state-space.sop input_type=plan.state_plan input_type=state.problem input_type=state.action output_type=tool.state_execute
 
 @call wire.stage
   name=tool_execution interface=native after=plan_to_tool
@@ -72,6 +91,8 @@
   internal_type=tool.select_extract internal_type=tool.join_extract
   output_type=tool.source_sentence output_type=tool.extract_score
   output_type=tool.extract_selection output_type=tool.extract_result
+
+  rule_world=tool-execution/state-space.sop input_type=tool.state_execute output_type=tool.state_result
 
 @select wire.stage
   name=result_to_reply entry=exec.graph interface=graph_rewrite after=tool_execution
@@ -92,6 +113,10 @@
   output_type=cnl.property_statement output_type=cnl.comparison output_type=cnl.render
   rule_world=result-to-reply/extract.sop context_world=cnl/extract.sop input_type=tool.extract_result
 
+  rule_world=result-to-reply/story.sop context_world=cnl/story.sop
+  input_type=tool.state_result input_type=plan.actor_binding input_type=plan.state_step input_type=state.action input_type=state.problem input_type=cnl.fragment_template
+  internal_type=cnl.fragment output_type=cnl.compose
+
 @speak wire.stage
   name=realization interface=native after=result_to_reply
   input_schema=message output_schema=reply
@@ -100,3 +125,4 @@
   input_type=cnl.render
   output_type=chat.reply
   require_output="chat.reply nonempty.text=true"
+  rule_world=realization/composition.sop input_type=cnl.compose
