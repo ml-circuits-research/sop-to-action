@@ -19,7 +19,7 @@ npm run chat -- --once "What is Saturn?"
 
 The first build needs network access for the pinned dependencies and source releases. It writes `knowledge/data/browser.sqlite`; keep space for the source cache, the intermediate streams, and the temporary database as well as the installed file. The Saturn lookup should produce a `kb.record` with the Simple English Wikipedia article URL, and chat should render its description. The graph command emits sourced `kb.edge` wires. Statistics report the selected database, per-source counts and SOP digests, graph totals, schema types, stage rules, native bindings, defaults, and templates. Add `-- --distinct` to count the distinct normalized record labels and relation names.
 
-The measured release occupies 852,459,520 bytes (813 MiB) and contains 241,787 article leads, 3,167,813 typed edges across 763 predicates, and 1,731,459 indexed label–term pairs. Compare the installed counts and digests with the [portable release manifest](../knowledge/data/browser-manifest.json).
+The measured release occupies 852,459,520 bytes (813 MiB) and contains 241,787 article leads, 3,167,813 typed edges across 763 predicates, and 1,731,459 indexed label–term pairs. Compare the installed counts and digests with the [portable release manifest](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/data/browser-manifest.json).
 
 ## Choose a database or use memory
 
@@ -31,7 +31,7 @@ npm run knowledge:graph -- --db knowledge/data/browser.sqlite --iri http://www.w
 npm run chat -- --storage memory --once "What is Saturn?"
 ```
 
-The memory CLI starts with an empty store. For fixtures, pass parsed `kb.record` wires as `records` to `createSynthesizer({ storage: 'memory', records })`. The lower-level `openKnowledgeStore` also accepts explicit graph edges and aliases in memory mode. [Public API](../src/index.mjs)
+The memory CLI starts with an empty store. For fixtures, pass parsed `kb.record` wires as `records` to `createSynthesizer({ storage: 'memory', records })`. The lower-level `openKnowledgeStore` also accepts explicit graph edges and aliases in memory mode. [Public API](https://github.com/ml-circuits-research/sop-to-action/blob/main/src/index.mjs)
 
 ### Optional source-oriented fact pack
 
@@ -45,7 +45,7 @@ npm run knowledge:lookup -- rabbit hypernym --db knowledge/data/knowledge.sqlite
 npm run chat -- --db knowledge/data/knowledge.sqlite --once "What is Saturn?"
 ```
 
-The [fact-pack release manifest](../knowledge/data/manifest.json) records 10,270,086 records and the SHA-256 of each uncompressed SOP stream. A [record wire](../knowledge/schema/data/record.sop) carries a display label, relation, value, source key, and source record identifier.
+The [fact-pack release manifest](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/data/manifest.json) records 10,270,086 records and the SHA-256 of each uncompressed SOP stream. A [record wire](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/schema/data/record.sop) carries a display label, relation, value, source key, and source record identifier.
 
 | Source | Records | Projection and evidence |
 | --- | ---: | --- |
@@ -53,7 +53,7 @@ The [fact-pack release manifest](../knowledge/data/manifest.json) records 10,270
 | US GeoNames | 8,874,312 | One record per available coordinate pair, country code, feature code, or timezone. The source ID is the GeoNames feature URL. |
 | Princeton WordNet 3.1 | 1,153,987 | English sense definitions, synonyms, and named lexical or semantic relations. The source ID identifies the synset part of speech and release offset. A relation to another synset projects a representative lemma as the value. Use the portable WordNet graph for distinct sense and synset identities. |
 
-The upstream GeoNames URL rotates. The repository carries the original [GeoNames snapshot](../knowledge/sources/snapshots/geonames-us-20261202.zip) unchanged under CC BY 4.0. The [source catalog](../knowledge/sources/releases.json) pins the input bytes and gives attribution and redistribution terms.
+The upstream GeoNames URL rotates. The repository carries the original [GeoNames snapshot](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/sources/snapshots/geonames-us-20261202.zip) unchanged under CC BY 4.0. The [source catalog](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/sources/releases.json) pins the input bytes and gives attribution and redistribution terms.
 
 ## Rebuild and verify offline
 
@@ -80,11 +80,11 @@ The first command uses the article stream in `knowledge/data/simplewiki.sop.gz` 
 | Schema.org, RDF, RDFS, OWL, SKOS | Published URI-to-URI assertions, including subclass and property relationships. The catalog records the literal and blank-node triples outside this projection. |
 | Human Disease Ontology | Disease classes, names, synonyms, cross-references, and supported OWL structures. The adapter preserves the semantics of restrictions. Wikidata P699 cross-references come from an attributed snapshot. |
 
-Before selection, Wikidata5M supplied 20,624,575 candidate edges and ConceptNet supplied 3,423,004 English assertions. The index retained 1,497,027 and 672,365 respectively. Source attribution and licenses travel with the graph index. Preserve the source notices and applicable attribution and share-alike terms when redistributing a generated pack. [Graph sources](../knowledge/sources/graphs.json) · [English label sources](../knowledge/sources/label-releases.json) · [Description sources](../knowledge/sources/releases.json) · [ConceptNet credits](https://github.com/commonsense/conceptnet5/blob/master/DATA-CREDITS.md) · [Wikidata5M distribution](https://networks.skewed.de/net/wikidata5m) · [WordNet redistribution notice](../knowledge/sources/wordnet31.LICENSE)
+Before selection, Wikidata5M supplied 20,624,575 candidate edges and ConceptNet supplied 3,423,004 English assertions. The index retained 1,497,027 and 672,365 respectively. Source attribution and licenses travel with the graph index. Preserve the source notices and applicable attribution and share-alike terms when redistributing a generated pack. [Graph sources](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/sources/graphs.json) · [English label sources](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/sources/label-releases.json) · [Description sources](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/sources/releases.json) · [ConceptNet credits](https://github.com/commonsense/conceptnet5/blob/master/DATA-CREDITS.md) · [Wikidata5M distribution](https://networks.skewed.de/net/wikidata5m) · [WordNet redistribution notice](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/sources/wordnet31.LICENSE)
 
 ## Lookup limits and measured coverage
 
-Record lookup matches labels after case, Unicode, and whitespace normalization and parses only the selected records. Multiple senses and shared place names can yield multiple values, each with its own source identifier. The graph CLI bounds alias candidates and neighbor counts, caps output at each hop, and allows up to four hops. It uses a composite index for predicate filters. Chat handles admitted description and coordinate lookups against available records. Graph traversal is exposed by the store and CLI. Conversation-driven traversal needs entity and property resolution, relevant path ranking, source retention, and ambiguity handling. [CLI guide](../demo-chat/README.md) · [Action design](action-tool-design.md)
+Record lookup matches labels after case, Unicode, and whitespace normalization and parses only the selected records. Multiple senses and shared place names can yield multiple values, each with its own source identifier. The graph CLI bounds alias candidates and neighbor counts, caps output at each hop, and allows up to four hops. It uses a composite index for predicate filters. Chat handles admitted description and coordinate lookups against available records. Graph traversal is exposed by the store and CLI. Conversation-driven traversal needs entity and property resolution, relevant path ranking, source retention, and ambiguity handling. [CLI guide](https://github.com/ml-circuits-research/sop-to-action/blob/main/demo-chat/README.md) · [Action design](action-tool-design.md)
 
 Run the fixed retrieval audit against the portable pack:
 
@@ -92,7 +92,7 @@ Run the fixed retrieval audit against the portable pack:
 node eval/knowledge/audit-domains.mjs
 ```
 
-In the measured release, 12 of 12 domains met the minimum diversity criterion and 9 of 12 passed the stricter check. The graph contained the intended Wikidata ID for all 36 probes. Exact English label resolution returned the intended ID in 34. These probes measure retrieval for the selected concepts independently of dialogue phrasing. [Domain probes](../eval/knowledge/domain-probes.json) · [Domain audit results](../eval/knowledge/domain-audit.md)
+In the measured release, 12 of 12 domains met the minimum diversity criterion and 9 of 12 passed the stricter check. The graph contained the intended Wikidata ID for all 36 probes. Exact English label resolution returned the intended ID in 34. These probes measure retrieval for the selected concepts independently of dialogue phrasing. [Domain probes](https://github.com/ml-circuits-research/sop-to-action/blob/main/eval/knowledge/domain-probes.json) · [Domain audit results](https://github.com/ml-circuits-research/sop-to-action/blob/main/eval/knowledge/domain-audit.md)
 
 On one Linux desktop, headless Chrome 157 with SQLite WASM 3.54.1 streamed the pack from localhost into OPFS in 2.12 s. The warm query for `jazz` followed two indexed edges and returned at most eight witnesses, with a p95 of 0.60 ms. A fresh browser process reopened the file without another download. The test profile lacked persistent-storage permission. The query timing covers indexed browser lookup after import. [SQLite OPFS](https://sqlite.org/wasm/doc/trunk/persistence.md) · [Browser storage quotas](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria)
 

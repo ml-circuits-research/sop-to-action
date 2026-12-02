@@ -1,0 +1,80 @@
+# Evaluate a stage and a conversation
+
+Start with the smallest boundary for which you know the expected result. A completed scheduler wave tells you what executed. A test of the bound role, returned value or evidence tells you whether it satisfied the request.
+
+## Choose the measurement
+
+| Input you have | What to run | What it measures |
+| --- | --- | --- |
+| A typed input circuit and a known expected fragment | Stage corpus | A single production stage with controlled context, source evidence and expected references. |
+| An English conversation | Live dialogue evaluation | The complete reader, compiler, index, renderer and deterministic reply checks. |
+| Frozen reader outputs | Syntax replay | The current downstream system on exactly the same admitted syntax. |
+| A saved transcript | Rescore | New checks applied to the original replies and recorded outcomes. |
+
+## Isolate an intermediate circuit
+
+```sh
+npm run eval:stages
+npm run eval:stages -- --stage plan_refinement
+npm run eval:stages -- --case tool_execution/duplicate-value-distinct-sources/harbor
+```
+
+Each fixture supplies SOP input wires, visible stage defaults or additional context, a controlled memory store when needed, and an expected typed output pattern or interruption. The runner loads the same production stage as chat. It compares semantic fields, cardinality of the output set, reference targets, ordered evidence links and explicit absence assertions. Generated wire identifiers may differ. A failure returns a case ID, exits nonzero and can be reproduced alone. [Fixtures](https://github.com/ml-circuits-research/sop-to-action/blob/main/eval/stages/cases.mjs) · [Runner](https://github.com/ml-circuits-research/sop-to-action/blob/main/eval/stages/run.mjs)
+
+| Boundary | Cases | Scenario families |
+| --- | ---: | ---: |
+| Syntax → goal | 144 | 18 |
+| Goal → refined plan | 81 | 11 |
+| Plan → invocation | 33 | 5 |
+| Invocation → sourced result | 81 | 11 |
+| Result → reply circuit | 65 | 9 |
+| Reply circuit → English | 81 | 11 |
+
+The 485 cases exercise 65 stage-specific scenario families. Most use eight data profiles. Five empty-circuit cases run once each. They check behavior including swapped roles, a competing eligible method, equal values from distinct sources, truncated retrieval, and missing template data. A new wording should enter as an independent reader or dialogue case. A newly observed circuit shape should enter the relevant boundary family with an expected result specified independently of the rule under test.
+
+## Live conversations
+
+Run the production conversation engine on a seeded sample of the checked-in WildChat pool. BrainVSS and SQLite are the defaults.
+
+```sh
+npm run eval -- --percent 1 --sample-seed experiment-1
+npm run eval -- --pool wildbench-100 --report build/eval/wildbench.json
+npm run eval -- --pool fixed --report build/eval/fixed.json
+```
+
+WildChat defaults to 1%. Fixed cases and WildBench default to the full pool. `--percent` accepts values greater than zero and up to 100. Each case starts a fresh session. The runner generates a fresh sample seed when omitted and records it for replay. Set `--nlu` to select another installed reader. The command prints a summary. `--report PATH` also saves the selected IDs, input turns, replies and per-turn observations. For comparisons, hold the engine configuration, pool and sample seed constant.
+
+The summary counts turn outcomes, NLU statuses and candidates, stage activations and outputs, available error IDs, machine-check verdicts and reply signals. Missing evidence yields an unscored verdict. Check coverage is the number of turns with at least one scored check.
+
+The [fixed cases](https://github.com/ml-circuits-research/sop-to-action/tree/main/eval/cases) are scripted multi-turn regressions. The runner reads each `chat.md` and grades supported text checks in its `expected.md`. Source-shard and finding-kind assertions describe a retired evidence format and are reported as unscored. Judge hints remain available for manual review. Independent input fixtures in the diagnostics, intent, mining and rule-induction directories, and the realistic dialogue module, remain available for offline analysis. The conversation runner executes only its three named pools.
+
+See the [external corpus notes](https://github.com/ml-circuits-research/sop-to-action/blob/main/eval/external/README.md) for source attribution, sampling and observable checks.
+
+## Reuse a syntax snapshot
+
+```sh
+npm run eval -- --pool fixed --nlu hmm-rules --sample-seed regression-1 --record-syntax build/eval/fixed-syntax.json --report build/eval/fixed-live.json
+npm run eval -- --replay-syntax build/eval/fixed-syntax.json --report build/eval/fixed-replay.json
+```
+
+Recording runs the live reader and saves the selected SOP, NLU status and candidate count for each turn. Replay takes its pool, percentage, sample seed and reader from the snapshot unless supplied explicitly. It checks the current pool manifest and the ordered selected case IDs and turn texts before running. An explicit conflicting option is an error.
+
+Replay skips reader initialization and freezes the NLU output. The current wire program, knowledge index and evaluation checks still execute. Use a live run to measure changes to the reader or its input normalization. The report labels record and replay runs.
+
+Use `npm run eval:rescore -- REPORT.json` to recompute reply checks and signals on saved turns after updating the evaluation criteria. This preserves the original reader, stage and tool outcomes. An abstention counts a delivered missing, unavailable or unsupported result, or a recognizable textual abstention. An ambiguous result is reported separately.
+
+The repository includes a [BrainVSS syntax snapshot](https://github.com/ml-circuits-research/sop-to-action/blob/main/eval/snapshots/wildbench-10.brainvss.json) for ten independently authored WildBench conversations (16 turns, seed `stage-review-v1`). Try `npm run eval -- --replay-syntax eval/snapshots/wildbench-10.brainvss.json` after changing a rule. In one local measurement, recording took 140.15 seconds and replay took 0.18 seconds. Every delivered reply, stage outcome and candidate count matched. All 16 requests were unsupported in this baseline. Use rotating live samples to measure coverage beyond these saved graphs.
+
+## Measured conversation baseline
+
+[Baseline metrics](https://github.com/ml-circuits-research/sop-to-action/blob/main/eval/baseline.json) cover 830 live BrainVSS turns on the source-oriented index before the portable graph expansion. The fixed cases produced 5 found, 11 missing and 324 unsupported outcomes. WildBench produced 160 unsupported outcomes. The 1% WildChat sample produced 1 found, 1 missing and 328 unsupported outcomes. Neither external sample triggered a scorable text check. Structural completion is observable on those turns, while their general answer quality remains unscored. The [domain audit](https://github.com/ml-circuits-research/sop-to-action/blob/main/eval/knowledge/domain-audit.md) measures a separate capability of the portable index using entity identity and sourced graph paths.
+
+| Baseline pool | Sample conversations | Turns with a plan / turns | Found | Turns with any scored check |
+| --- | ---: | ---: | ---: | ---: |
+| Fixed | 27 of 27 | 16 / 340 | 5 | 140 |
+| WildBench | 100 of 100 | 0 / 160 | 0 | 0 |
+| WildChat | 200 of 20,000 | 2 / 330 | 1 | 0 |
+
+The fixed checks yielded 17 passes, 238 failures and 19 unscored assertions. Counts of assertions and counts of turns have different denominators. This measurement identifies syntax-to-goal coverage as the first large drop. It takes a reference syntax or plan to distinguish a reader error from a missing translation rule. The portable graph has its own sourced domain probes. Its coverage measures the store independently of whether the chat compiler can ask the right question.
+
+For open-ended quality, reserve a small separately reported sample for occasional human or Luna review. Record the transcript, selection seed, rubric and reviewer with the score. The deterministic runner works offline with an installed reader and database and requires no judge. An external conversation whose only evidence is a well-formed reply remains unscored for semantic correctness.

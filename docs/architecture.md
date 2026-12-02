@@ -1,29 +1,31 @@
-# Wire runtime
+# Follow a question through the wire runtime
 
-The runtime validates input from the sibling `soplang-nlu` reader and carries the admitted syntax into a sequence of executable stages. The stages declare input types, output types, dependencies, and interpreter entries in SOP. The host loads the declared worlds, checks the stage program, runs it, and returns the single `chat.reply`. [Runtime entry](../src/runtime/program.mjs) · [Stage program](../knowledge/stages/program.sop)
+With the portable database installed, run this command from the repository root.
 
-| Boundary | Effect |
+```sh
+npm run chat -- --db knowledge/data/browser.sqlite --once "What is Saturn?" --debug
+```
+
+In a measured run BrainVSS admitted one candidate. The final reply was “Saturn is the sixth planet from the Sun in the Solar System.” The trace shows exactly where those words came from.
+
+| Boundary | Evidence in the trace |
 | --- | --- |
-| Admission | Normalize configured forms of the input and validate the admitted `syntax.*` wires. |
-| Syntax to plan | Join a supported interrogative clause and nominal with a declared lookup relation. Retain the source clause in the goal. |
-| Plan refinement | Apply the configured method to produce a typed lookup step with the label, relation, and result limit. |
-| Plan to tool | Create a lookup invocation bound to that step. |
-| Tool execution | Query the chosen store and publish the result and eligible source record wires. |
-| Result to reply | Select a CNL template for the typed outcome, including the fallback when no plan exists. |
-| Realization | Render the template from its bound data and emit `chat.reply`. |
+| Reader → syntax | Two `syntax.nominal` wires have heads `What` and `Saturn`. One interrogative `syntax.clause` binds Saturn as subject and What as complement. |
+| Syntax → goal | `ground.complement` matches the clause and the declared interrogative lexeme. It emits one `plan.goal` with the clause reference, label `Saturn` and relation `description`. |
+| Goal → refined plan | The configured fallback lookup method supplies operation `lookup` and limit 8. One `plan.step` references the goal and method. |
+| Plan → invocation | `lower.lookup` emits a `tool.lookup` referencing that step. |
+| Invocation → sourced result | The indexed lookup emits a `tool.result` with status `found` plus the evidence wire `simplewiki.802.description`. The result references both the step and the record. |
+| Result → reply circuit | `reply.result` emits a `cnl.render` that references the result and the selected template. |
+| Reply circuit → English | The rendering primitive binds the template to the evidence-backed value. One `chat.reply` retains the result and template references. |
 
-Stage settings and lexical and method declarations live under [`knowledge/preferences/defaults/`](../knowledge/preferences/defaults/). The English reply patterns live in [`knowledge/cnl/`](../knowledge/cnl/), and the [closed schemas](../knowledge/schema/) define the wire fields and reference types. Native semantics implement indexed lookup and template rendering. SOP graph rules supply request and template selection.
+In the interactive CLI, `/debug` explains the **last completed user turn**. Each stage shows its program and defaults, fired rules or operations, and emitted wires. Use `/debug full` for its full input circuit. [CLI guide](https://github.com/ml-circuits-research/sop-to-action/blob/main/demo-chat/README.md)
 
-## Execution and inspection
+## Who owns each part
 
-The graph matcher binds variables against typed wires, applies guards, and publishes the declared effects. The scheduler executes ready nodes against one circuit revision, validates their proposed changes, and commits a wave before exposing its outputs to subsequent work. Its execution records can be checked independently with the proof checker. [Graph matcher](../src/core/graph-rules.mjs) · [Scheduler](../src/core/wave-executor.mjs) · [Proof checker](../src/core/wave-proof.mjs)
+The sibling `soplang-nlu` reader produces the four upstream syntax types. This project owns the local data, plan, execution and dialogue schemas. Production loads the knowledge packs built here. The stage declarations bind each input and output contract to an interpreter and its SOP worlds. Lookup and template rendering are native operations. The remaining translation stages execute graph rules. [Schemas and ownership](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/schema/README.md) · [Stage declarations](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/program.sop) · [Stage defaults](https://github.com/ml-circuits-research/sop-to-action/tree/main/knowledge/preferences/defaults) · [CNL templates](https://github.com/ml-circuits-research/sop-to-action/tree/main/knowledge/cnl)
 
-To localize a failed question, compare admitted syntax against the planned label and relation, then inspect `tool.result` and its evidence references. A successful execution trace establishes what ran and what was delivered. Correctness depends on whether the question was interpreted correctly and whether its selected source supports the answer.
+The Node scheduler executes ready nodes against the same circuit revision, checks their changes and commits a wave. The stage budget limits work and the proof checker can replay execution evidence. The executor supports a declared repair policy for blocked work. The installed chat plan currently performs indexed lookup. [Runtime](https://github.com/ml-circuits-research/sop-to-action/blob/main/src/runtime/program.mjs) · [Scheduler](https://github.com/ml-circuits-research/sop-to-action/blob/main/src/core/wave-executor.mjs) · [Proof checker](https://github.com/ml-circuits-research/sop-to-action/blob/main/src/core/wave-proof.mjs) · [Repair and method selection](circuit-transformations.md)
 
-## Extending a capability
+## Find the first divergence
 
-Use an independent conversation to identify the first boundary that loses the requested action or its arguments. Record an expected output circuit and a contrasting input that must stay unmatched. Add a source assertion, a rule or a preference in the owning stage, then replay that boundary and a fresh example with different entities. A new native primitive needs a typed invocation, input and output contracts, evidence wires, and a test through the same scheduler. CNL wording belongs to template wires.
-
-The common interpreter is implemented in Node. Its present planning vocabulary has one lookup method. A second interpreter could implement the same stage contract and replay the saved input/output circuits. The current distribution contains a single interpreter. Session-scoped preferences, learning new rules and conflict-driven revisions of dialogue plans are open work.
-
-The [circuit transformation contracts](circuit-transformations.md) define how a goal becomes a connected fragment, how candidate methods should be selected, and how to test a translation independently of the final wording.
+If a question produces no goal, inspect the admitted clause, interrogative binding and syntax rules. If a step exists but lookup returns `missing`, inspect its normalized label and relation in the selected database. If multiple values or a truncated candidate set produce `ambiguous`, inspect the candidate records. An unavailable index produces `unavailable` on an otherwise planned lookup. Fallback replies can also make it to `chat.reply`. Use the expected circuit at each boundary to distinguish successful delivery from fulfilling the request. [Evaluation](evaluation.md)

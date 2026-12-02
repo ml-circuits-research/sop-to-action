@@ -1,6 +1,6 @@
 # Request and action design
 
-Olivaw’s live chat maps admitted English to bounded description or coordinate lookups and renders a controlled reply. The catalog and circuits here are proposals checked by a standalone static validator. [Live chat stages](../knowledge/stages/program.sop) · [Runtime architecture](architecture.md)
+Olivaw’s live chat maps admitted English to bounded description or coordinate lookups and renders a controlled reply. The catalog and circuits here are proposals checked by a standalone static validator. [Live chat stages](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/program.sop) · [Runtime architecture](architecture.md)
 
 A request identifies a goal, its inputs, constraints, and the outcome to verify. One turn can contain several goals. “Use the same sources, add a table, and send the draft” requires resolving sources, revising the draft, formatting it, and authorizing any external delivery.
 
@@ -68,9 +68,9 @@ node docs/action-tools/verify.mjs
 
 | Circuit | Dataflow and acceptance for a future implementation |
 | --- | --- |
-| [Edit sequence](action-tools/edit-sequence.sop) | Check source order and propagation from the input to the reply. Based on the first turn of the [workshop case](../eval/cases/workshop-edit-sequence/chat.md). |
+| [Edit sequence](action-tools/edit-sequence.sop) | Check source order and propagation from the input to the reply. Based on the first turn of the [workshop case](https://github.com/ml-circuits-research/sop-to-action/blob/main/eval/cases/workshop-edit-sequence/chat.md). |
 | [Graph comparison](action-tools/graph-comparison.sop) | Resolve two names and retrieve bounded evidence for each. Join aligned aggregates, merge provenance, and render the comparison. Test a true tie, an entity ambiguity, a missing side, a truncated result, and reversal of the named subjects. |
-| [Artifact revision](action-tools/revise-artifact.sop) | Select and read the delivered story, resolve the turn override, revise that version, and propose an independent standing preference change. Test a competing story, expiration of the override, and a character whose name matches the user’s. Inspired by the [story revision](../eval/cases/rename-and-revise-story/chat.md) and [turn scope](../eval/cases/chat-preference-turn-scope/chat.md) cases. |
+| [Artifact revision](action-tools/revise-artifact.sop) | Select and read the delivered story, resolve the turn override, revise that version, and propose an independent standing preference change. Test a competing story, expiration of the override, and a character whose name matches the user’s. Inspired by the [story revision](https://github.com/ml-circuits-research/sop-to-action/blob/main/eval/cases/rename-and-revise-story/chat.md) and [turn scope](https://github.com/ml-circuits-research/sop-to-action/blob/main/eval/cases/chat-preference-turn-scope/chat.md) cases. |
 | [Proof and explanation](action-tools/prove-explain.sop) | Prove a finite propositional consequence, explain the checked steps, and publish the evidence. Remove a premise and require the tool to distinguish the reduced evidence from a valid derivation. |
 | [Authorized external read](action-tools/external-read.sop) | Select an eligible provider, associate a permitted response with a receipt, ground claims, and compose a draft. Test this against recorded responses and a denied permit before allowing a network provider. |
 
@@ -78,7 +78,7 @@ The verifier checks closed types and references, port ownership, cardinality and
 
 ## Independently selected transfer cases
 
-The stratified sampler selected six cases from the full pinned WildBench panel at 6% with seed `action-tool-transfer-v1`. The manifest records the corpus digest, ordered IDs, turn counts, and text digests. Give the planner the original turns and independently score the resulting artifact or blocker against the checklists below. [Transfer manifest](action-tools/transfer.json) · [Corpus and sampling](../eval/external/README.md)
+The stratified sampler selected six cases from the full pinned WildBench panel at 6% with seed `action-tool-transfer-v1`. The manifest records the corpus digest, ordered IDs, turn counts, and text digests. Give the planner the original turns and independently score the resulting artifact or blocker against the checklists below. [Transfer manifest](action-tools/transfer.json) · [Corpus and sampling](https://github.com/ml-circuits-research/sop-to-action/blob/main/eval/external/README.md)
 
 | Case suffix | Expected distinction to score |
 | --- | --- |

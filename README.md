@@ -4,17 +4,15 @@ Olivaw is an English-language symbolic lookup assistant. Its wire runtime transl
 
 The implemented path handles structured description and coordinate lookups when the reader produces a supported syntax graph and the normalized label matches an indexed record. The runtime distinguishes a missing match, multiple candidate values, an unavailable index, and an unsupported request. General dialogue, document editing, arithmetic, and open-ended generation are outside the current feature set.
 
+[Start with the documentation](docs/index.md) for the knowledge installation, a worked circuit trace, transformation rules, proposed actions and evaluation.
+
 ## Run locally
 
-Use Node.js 22.13 or later and place the `soplang-nlu` checkout next to this repository. Follow the [knowledge installation guide](docs/knowledge.md) to install the importer dependencies. Build the [portable graph index](docs/knowledge.md#install-and-verify-the-portable-pack) for linked facts and ontology traversal.
+Use Node.js 22.13 or later and a sibling `soplang-nlu` checkout. Follow the [knowledge installation guide](docs/knowledge.md) to build the local SQLite pack, then run:
 
 ```sh
-npm run knowledge:browser
-npm run knowledge:lookup -- Saturn description
-npm run chat -- --once "What is Saturn?"
+npm run chat -- --once "What is Saturn?" --debug
 npm test
 ```
 
-Use [the CLI guide](demo-chat/README.md) to inspect a turn. The [architecture](docs/architecture.md) explains stage boundaries and provenance. The [evaluation guide](eval/README.md) describes measured coverage, and [open issues](asta_review.md) tracks current gaps.
-
-The [action tool design](docs/action-tool-design.md) specifies composable planner operations and distinguishes executable capabilities from proposed ones.
+[Public documentation](https://ml-circuits-research.github.io/sop-to-action/) · [Interactive CLI](demo-chat/README.md) · [Open issues](asta_review.md)

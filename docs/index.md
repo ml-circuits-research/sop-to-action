@@ -1,0 +1,22 @@
+---
+title: Olivaw
+---
+
+# Olivaw
+
+Olivaw turns a supported English question into a circuit of typed SOP Lang wires. Today you can follow one complete capability from question to answer: an indexed fact lookup with source evidence. Each intermediate circuit gives you a place to check the compiler before judging the dialogue.
+
+| Step | What to inspect | How to check it |
+| --- | --- | --- |
+| 1. Install the knowledge | Sources, licenses, schema validation, SQLite and in-memory fixtures | Look up a record and follow an identified graph edge. [Knowledge guide](knowledge.md) |
+| 2. Trace a turn | The reader, goal, plan, invocation, evidence and English reply for one question | Run the Saturn example and inspect the fired rules in the debugger. [Worked trace](architecture.md) |
+| 3. Test a translation | Read a production SOP rule, its input bindings, output references and eligibility conditions | Change the goal or the method in isolation. [Transformation contracts](circuit-transformations.md) |
+| 4. Design a new capability | Typed operations for retrieval, text editing, reasoning and other requests | Check five proposed circuits for connected inputs and outputs, then inspect six independent transfer cases. [Action tool design](action-tool-design.md) |
+| 5. Learn a candidate rule | Identify what a pair of circuits constrains and what still admits competing explanations | Discriminate using a counterexample and a held-out input. [Learning from examples](learning-rules.md) |
+| 6. Measure progress | Stage tests, a repeatable dialogue sample, observable reply checks and unscored turns | Locate the first incorrect boundary, then replay through the delivered reply. [Evaluation](evaluation.md) |
+
+## Implementation order
+
+First verify a goal and its selected method. Change an applicability condition and verify the method reference changes predictably. Next, lower a goal with two operands into a connected fragment, execute its branches against known records, and check the join with the operands swapped and with one record missing. Only then evaluate the complete interaction on held-out turns. This sequence makes a wrong interpretation, a wrong plan, a missing fact and a wrong rendering independently observable.
+
+The current gaps are tracked in the [open review](https://github.com/ml-circuits-research/sop-to-action/blob/main/asta_review.md).
