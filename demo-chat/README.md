@@ -28,7 +28,7 @@ node demo-chat/cli.mjs --spell world-symspell --seed 42
 
 Opțiuni CLI:
 - `--strategy <nume>` (`--st`) — `wire` (implicit). Referințe selectate explicit: `legacy` (`ensemble`), `guided-synthesis`, `episodic-qud`, `beam-kernel`, `horn-regression`, `decision-table` (sau aliasuri `guided`, `episodic`, `qud`, `beam`, `horn`, `dt`, `ens`, `1`..`6`)
-- `--storage <mod>` — `sqlite` (implicit în CLI, cache local `.cache/sop-store.sqlite`, auto-sincronizat SHA-256 cu `.sop`-urile) sau `memory` (RAM pur, zero scrieri disc)
+- `--storage <mode>` selects the legacy catalog store. SQLite is the CLI default and maintains an incremental index at `.cache/sop-store.sqlite`. The default `wire` engine reads the eight local files pinned in [its factual projection](../knowledge/rules/wire/factual/projection.sop). An explicit legacy comparison or catalog access can open the SQLite index. Spelling on the default Wire path starts off. Explicit `/spell hybrid` enables the external spell vocabulary.
 - `--spell <strategie>` — `off` în `wire` și `hybrid` în modurile de referință, dacă nu se specifică altfel. Alte opțiuni: `world-symspell`, `trained-model`, `naive`, `prolog`, `z3`, `off`
 - `--nlu <strategie>` — `spacy` (implicit, `en_core_web_trf`), `rvss`, `brainvss` sau `hmm-rules`
 - `--seed <număr>` — seed PRNG pentru varierea răspunsurilor

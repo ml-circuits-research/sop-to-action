@@ -206,7 +206,7 @@ function printTrace(turnRes) {
 }
 
 const opts = parseArgs(process.argv.slice(2));
-const spellBridge = await createSpellBridge({ strategy: opts.spell || 'hybrid' });
+const spellBridge = await createSpellBridge({ strategy: opts.spell || 'off' });
 let explicitSpell = Boolean(opts.spell);
 const internetSearch = createInternetSearch({ braveApiKey: process.env.BRAVE_SEARCH_API_KEY });
 let synth = await createSynthesizer({
@@ -226,7 +226,13 @@ let lastCleanInput = '';
 let lastChatInput;
 
 function spellStatus() {
-  return explicitSpell || synth.strategy !== DEFAULT_STRATEGY ? spellBridge.getStrategy() : 'off';
+  if (explicitSpell) return spellBridge.getStrategy();
+  return synth.strategy === DEFAULT_STRATEGY ? 'off' : 'hybrid';
+}
+
+async function checkSpelling(text) {
+  if (!explicitSpell && spellBridge.getStrategy() === 'off') await spellBridge.setStrategy('hybrid');
+  return spellBridge.check(text, { names: sessionNames(chat.session) });
 }
 
 function promptLabel() {
@@ -297,7 +303,7 @@ async function handleLine(rawLine) {
         return true;
       }
       const spellRes = args.length
-        ? await spellBridge.check(targetText, { names: sessionNames(chat.session) })
+        ? await checkSpelling(targetText)
         : { changed: false, cleanText: targetText };
       if (spellRes.changed) {
         for (const line of spellBridge.formatReport(spellRes)) sys(line);
@@ -477,7 +483,7 @@ async function handleLine(rawLine) {
   }
 
   const useSpell = explicitSpell || synth.strategy !== DEFAULT_STRATEGY;
-  const spellRes = useSpell ? await spellBridge.check(rawLine, { names: sessionNames(chat.session) })
+  const spellRes = useSpell ? await checkSpelling(rawLine)
     : { cleanText: rawLine, changed: false, corrections: [] };
 
   lastCleanInput = spellRes.cleanText;
