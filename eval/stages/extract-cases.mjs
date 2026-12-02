@@ -57,6 +57,47 @@ for (const [id, suffix, constraints, mode, limit] of [
   example('syntax_to_plan', 'extract-source-and-budget', id, input, mode ? goal(mode, limit) : '');
 }
 
+function suppliedNominalCase(name, header, clause, syntax, expected, { policy, purpose = 'extract', ...options } = {}) {
+  const text = header + ': ' + body;
+  const grammar = [clause, ...syntax];
+  const input = wire('@turn turn.input text=' + quote(text),
+    '@passage turn.passage turn=$turn boundary="nlu.envelope.' + purpose + '" directive_end=' + header.length
+      + ' start=' + (header.length + 2) + ' end=' + text.length + ' text=' + quote(body),
+    grammar, suppliedPlanningEvidence(header, grammar, 'clause', purpose), ...(policy ? [policy] : []));
+  example('syntax_to_plan', 'supplied-nominal', name, input, expected, options);
+}
+
+const summarize = '@clause syntax.clause form=imperative verb="Summarize" complement=$object';
+const report = '@object syntax.nominal head="report" dependent="this"';
+suppliedNominalCase('standalone-demonstrative', 'Summarize the following', summarize,
+  ['@object syntax.nominal head="following" dependent="the"'], goal());
+suppliedNominalCase('report-with-owned-sentence-budget', 'Summarize this report in one sentence', summarize, [
+  report, '@count syntax.nominal head="sentence" dependent="one"',
+  '@in syntax.relation from=$clause to=$count marker="in"',
+], goal('exact', 1));
+suppliedNominalCase('ordinal-picks-a-different-source', 'Summarize the second report', summarize,
+  ['@object syntax.nominal head="report" dependent="the" dependent="second"'], '');
+suppliedNominalCase('qualified-report-is-not-silently-rebound', 'Summarize this report about nitrogen', summarize, [
+  report, '@topic syntax.nominal head="nitrogen"', '@about syntax.relation from=$object to=$topic marker="about"',
+], '');
+suppliedNominalCase('recognized-sibling-is-not-the-owned-source', 'Summarize the second report and this article', summarize, [
+  '@object syntax.nominal head="report" dependent="the" dependent="second"',
+  '@sibling syntax.nominal head="article" dependent="this"',
+  '@and syntax.relation from=$object to=$sibling marker="and"',
+], '');
+
+const nounPolicy = { withoutDefaults: ['supplied.nominal.source_nouns'],
+  policy: '@supplied.nominal.source_nouns graph.value_class member="briefing"' };
+const briefing = '@object syntax.nominal head="briefing" dependent="this"';
+suppliedNominalCase('new-head-absent-from-policy', 'Summarize this briefing', summarize, [briefing], '');
+suppliedNominalCase('substituted-policy-licenses-new-extract-head', 'Summarize this briefing', summarize,
+  [briefing], goal(), nounPolicy);
+suppliedNominalCase('substituted-policy-licenses-same-edit-head', 'Rewrite this briefing formally',
+  '@clause syntax.clause form=imperative verb="Rewrite" complement=$object modifier="formally"',
+  [briefing], '@goal plan.edit_goal source=$clause passage=$passage requirement=formal_register', { ...nounPolicy, purpose: 'edit' });
+suppliedNominalCase('substituted-policy-does-not-license-ordinal', 'Summarize the second briefing', summarize,
+  ['@object syntax.nominal head="briefing" dependent="the" dependent="second"'], '', nounPolicy);
+
 example('plan_refinement', 'extract-method-selection', 'default-budget',
   wire(source(passage), goal()), step());
 example('plan_refinement', 'extract-method-selection', 'exact-requested-budget',

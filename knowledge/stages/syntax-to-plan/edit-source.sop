@@ -7,30 +7,8 @@
   when="syntax.clause id=?source all.subject=?listeners"
   emit="ground.edit_request ref.source=?source ref.passage=?passage string.verb=?verb refs.listener=?listeners"
 
-@edit.deictic_nominal graph.rule
-  when="syntax.nominal id=?nominal inside.fold.head=\"this following below\" range.count.dependent=\"0 1\""
-  unless="syntax.nominal id=?nominal different.dependent=the"
-  emit="ground.edit_passage_nominal ref.nominal=?nominal"
-
 @edit.passage_nominal graph.rule
-  when="graph.value_class id=edit.source_nouns all.member=?source_nouns"
-  when="syntax.nominal id=?nominal inside.fold.head=?source_nouns count.dependent=1 inside.dependent=\"this the\""
-  emit="ground.edit_passage_nominal ref.nominal=?nominal"
-
-@edit.following_nominal graph.rule
-  when="graph.value_class id=edit.source_nouns all.member=?source_nouns"
-  when="syntax.nominal id=?nominal inside.fold.head=?source_nouns count.dependent=2 first.dependent=the last.dependent=following"
-  emit="ground.edit_passage_nominal ref.nominal=?nominal"
-
-# A bare textual noun is bound only inside an already admitted source request.
-@edit.bare_passage_nominal graph.rule
-  when="graph.value_class id=edit.source_nouns all.member=?source_nouns"
-  when="syntax.nominal id=?nominal inside.fold.head=?source_nouns count.dependent=0"
-  emit="ground.edit_passage_nominal ref.nominal=?nominal"
-
-@edit.following_passage_nominal graph.rule
-  when="graph.value_class id=edit.source_nouns all.member=?source_nouns"
-  when="syntax.nominal id=?nominal inside.fold.head=?source_nouns count.dependent=1 fold.dependent=following"
+  when="ground.supplied_nominal nominal=?nominal"
   emit="ground.edit_passage_nominal ref.nominal=?nominal"
 
 @edit.contractions_nominal graph.rule

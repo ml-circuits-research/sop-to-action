@@ -1,0 +1,2 @@
+@ground.supplied_nominal core.type of=ground.supplied_nominal closed=true
+@ground.supplied_nominal.nominal core.slot of=ground.supplied_nominal key=nominal kind=ref type=syntax.nominal required=true

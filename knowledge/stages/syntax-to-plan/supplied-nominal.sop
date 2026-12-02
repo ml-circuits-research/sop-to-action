@@ -1,0 +1,23 @@
+# Classify the whole shallow nominal. Consumers must still establish its
+# governor and check any relations attached to the directive or nominal.
+@supplied.nominal_demonstrative graph.rule
+  when="graph.value_class id=supplied.nominal.demonstratives all.member=?heads"
+  when="syntax.nominal id=?nominal count.head=1 inside.fold.head=?heads range.count.dependent=\"0 1\""
+  unless="syntax.nominal id=?nominal different.dependent=the"
+  emit="ground.supplied_nominal ref.nominal=?nominal"
+
+@supplied.nominal_plain graph.rule
+  when="graph.value_class id=supplied.nominal.source_nouns all.member=?heads"
+  when="syntax.nominal id=?nominal count.head=1 inside.fold.head=?heads count.dependent=0"
+  emit="ground.supplied_nominal ref.nominal=?nominal"
+
+@supplied.nominal_determined graph.rule
+  when="graph.value_class id=supplied.nominal.source_nouns all.member=?heads"
+  when="graph.value_class id=supplied.nominal.determiners all.member=?determiners"
+  when="syntax.nominal id=?nominal count.head=1 inside.fold.head=?heads count.dependent=1 inside.fold.dependent=?determiners"
+  emit="ground.supplied_nominal ref.nominal=?nominal"
+
+@supplied.nominal_following graph.rule
+  when="graph.value_class id=supplied.nominal.source_nouns all.member=?heads"
+  when="syntax.nominal id=?nominal count.head=1 inside.fold.head=?heads count.dependent=2 first.dependent=the last.dependent=following"
+  emit="ground.supplied_nominal ref.nominal=?nominal"

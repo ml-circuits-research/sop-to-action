@@ -5,8 +5,7 @@
   when="turn.passage id=?passage turn=?turn boundary=?envelope"
   when="nlu.source_envelope id=?envelope purpose=extract verb=?verb"
   when="syntax.clause id=?source all.subject=?listeners count.modifier=0 count.complement=1 complement=?object"
-  when="syntax.nominal id=?object matches.head=\"^(text|passage|article|paragraph|this|following)$\" range.count.dependent=\"0 2\""
-  unless="syntax.nominal id=?object matches.dependent=\"^(?!(?:the|this|following)$).+$\""
+  when="ground.supplied_nominal nominal=?object"
   unless="syntax.clause different.id=?source"
   emit="ground.extract_request ref.source=?source ref.passage=?passage ref.object=?object refs.listener=?listeners"
 
