@@ -82,6 +82,8 @@ The [fixed cases](https://github.com/ml-circuits-research/sop-to-action/tree/mai
 
 See the [external corpus notes](https://github.com/ml-circuits-research/sop-to-action/blob/main/eval/external/README.md) for source attribution, sampling and observable checks.
 
+The external evaluator recognizes a narrow set of English summary directives with a separately supplied passage. When sentence boundaries are clear, it reports whole-source sentence membership, source order, and repetition from the delivered text. Ordinary summaries can paraphrase, so these observations carry no extraction verdict unless the directive explicitly requests an extractive or verbatim result. Order and uniqueness affect that verdict only when requested, and an explicit exact or maximum sentence count receives a separate verdict. Ambiguous boundaries stay unscored. The checker treats instructions inside the passage as data and does not grade salience without a reference. [Source-summary checker](https://github.com/ml-circuits-research/sop-to-action/blob/main/eval/external/source-summary-checks.mjs)
+
 ## Reuse a syntax snapshot
 
 ```sh
@@ -186,3 +188,18 @@ The independent transfer suite predeclared 21 prompts with source passages, main
 The candidate returned whole source sentences in source order, without duplicates, and met the sentence budget on all 11 positive cases. Only two selected the required main facts and omitted the authored distractors. The final run also omitted the quote containing the embedded instruction. These tests measure verifiable extraction, and the salience result limits the case for general summary quality.
 
 The candidate originally scored 9/10 controls after the exact-underfill fix. The remaining control requested more distinct sentences than the source contained. The candidate returned `extract_short` with an explanation and no extract. The evaluator now recognizes that status only for a single infeasible exact sentence count, and still requires an empty extract. Rescoring the same outputs raised the candidate control score to 10/10. Both baselines stayed at 10/10.
+
+## Second reserved WildChat sample
+
+The seed `conversation-transfer-02` selected 200 conversations and 333 user turns with zero conversation IDs in common with `general-transfer-01`. The baseline used live BrainVSS at `0c40dd1`. The candidate at `22bb6f6` reused 325 unchanged syntax records and ran BrainVSS admission again on eight affected prompts. Both used the same portable SQLite pack. Both delivered 332 unsupported responses and one missing lookup. Zero replies changed and zero turns had a scored semantic check.
+
+| Observation | Baseline | Candidate |
+| --- | ---: | ---: |
+| Reader OK / no match / error | 328 / 0 / 5 | 320 / 8 / 5 |
+| Nonempty syntax-to-plan output | 2 | 2 |
+| Nonempty outputs through realization | 1 | 1 |
+| Sourced answers delivered | 0 | 0 |
+
+The eight newly opaque turns had summary openings without an admitted passage boundary. A strict admission rule visibly reduced reader coverage. The same inputs previously yielded no supported answers. Among the 333 turns, 331 first stopped at grounding and one more at refinement. This sample provides evidence of a planning coverage gap, with little opportunity to measure retrieval quality or summary sentence ranking.
+
+On the fixed 340-turn panel, one new reply answered “And Jupiter?” through factual context transfer. Found outcomes rose from 19 to 20, and unsupported outcomes fell from 311 to 310. The 140 turns with scored assertions and their 25 passes, 231 failures, and 18 unscored assertions were unchanged. The earlier 332-turn reserved sample and the 16-turn WildBench development panel retained all their previous replies.

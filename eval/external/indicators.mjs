@@ -1,5 +1,6 @@
 import { practiceChecks } from './practice-checks.mjs';
 import { sequenceChecks } from './sequence-checks.mjs';
+import { sourceSummaryChecks } from './source-summary-checks.mjs';
 import { attrFirst } from '../../src/core/sop.mjs';
 import { splitSentencesClean } from '../../src/nlu/reader.mjs';
 import { checkReplyFormat } from '../diagnostics/reply-format.mjs';
@@ -222,6 +223,12 @@ export function evaluateExternalTurn({ user, reply, circuit = null, outcome, his
   const prompt = String(user ?? '').trim();
   const originalReply = typeof reply === 'string' ? reply : null;
   const delivered = originalReply?.trim() ?? null;
+  const replyWire = circuit?.byType('chat.reply').find(wire => attrFirst(wire, 'text')?.trim() === delivered);
+  const signals = signalsFor(prompt, delivered, outcome ?? attrFirst(replyWire, 'result'), history);
+  const summary = sourceSummaryChecks(prompt, delivered);
+  // A recognized source block is supplied data. Generic length and format
+  // matchers must not read instructions from inside it.
+  if (summary) return { checks: summary.checks, signals };
   const checks = [];
   const format = checkReplyFormat(prompt, delivered)
     ?? (ONE_WORD_REQUEST.test(prompt) ? checkReplyFormat('Answer with one word.', delivered) : null)
@@ -234,6 +241,5 @@ export function evaluateExternalTurn({ user, reply, circuit = null, outcome, his
     if (check) checks.push(check);
   }
   checks.push(...sequenceChecks(prompt, delivered, outcome), ...practiceChecks(prompt, delivered, outcome));
-  const replyWire = circuit?.byType('chat.reply').find(wire => attrFirst(wire, 'text')?.trim() === delivered);
-  return { checks, signals: signalsFor(prompt, delivered, outcome ?? attrFirst(replyWire, 'result'), history) };
+  return { checks, signals };
 }

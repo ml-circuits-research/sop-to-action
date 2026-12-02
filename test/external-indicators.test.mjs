@@ -126,3 +126,77 @@ test('labels repetition, abstention, and opposing direct replies as observations
   const circuit = Circuit.fromSop('@delivery.chat chat.reply text="Unknown." result=missing');
   assert.deepEqual(run(question, 'Unknown.', { circuit }), { checks: [], signals: ['abstention'] });
 });
+
+test('only explicitly extractive summary requests grade source membership, order and repetition', () => {
+  const text = 'The bridge will reopen on Monday. Bus routes will return to normal. A new sign was printed.';
+  const request = 'Summarize this passage in exactly two sentences using only whole sentences from the passage in source order without repeating sentences:\n\n' + text;
+  const accepted = run(request, 'The bridge will reopen on Monday.\nBus routes will return to normal.').checks;
+  assert.deepEqual(accepted, [
+    { name: 'summary_source_sentences', ok: true, info: {
+      measuredFields: ['wholeSourceMembership', 'nonRepetition', 'sourceOrder'],
+      wholeSourceMembership: true, sourceOrder: true, nonRepetition: true,
+    } },
+    { name: 'summary_sentence_count', ok: true, info: {
+      measuredFields: ['sentenceCount'], actual: 2, desired: 2, bound: 'exact',
+    } },
+  ]);
+  const reversed = run(request, 'Bus routes will return to normal. The bridge will reopen on Monday.').checks;
+  assert.equal(reversed[0].ok, false);
+  assert.equal(reversed[0].info.sourceOrder, false);
+  assert.equal(reversed[1].ok, true);
+  const unrestricted = run('Summarize this passage verbatim:\n' + text,
+    'Bus routes will return to normal. The bridge will reopen on Monday.').checks[0];
+  assert.equal(unrestricted.info.sourceOrder, false);
+  assert.equal(unrestricted.ok, true);
+  const repeated = run(request, 'The bridge will reopen on Monday. The bridge will reopen on Monday.').checks;
+  assert.equal(repeated[0].ok, false);
+  assert.equal(repeated[0].info.nonRepetition, false);
+  const partial = run(request, 'The bridge will reopen.').checks;
+  assert.equal(partial[0].info.wholeSourceMembership, false);
+  assert.deepEqual(partial.map(({ ok }) => ok), [false, false]);
+});
+
+test('a separated summary permits paraphrase and observes explicit exact and maximum counts', () => {
+  const source = 'Samples were collected before sunrise. Temperatures were recorded at the river crossing.';
+  const plain = 'Summarize the following text:\n' + source;
+  const paraphrase = 'Crews measured early-morning conditions at the crossing.';
+  const observed = run(plain, paraphrase).checks;
+  assert.equal(observed.length, 1);
+  assert.equal(observed[0].ok, null);
+  assert.equal(observed[0].info.wholeSourceMembership, false);
+  assert.equal(run('Please summarize this paragraph in exactly two sentences: ' + source, paraphrase).checks[1].ok, false);
+  const limited = run('Summarise this text in at most two sentences: ' + source, paraphrase).checks[1];
+  assert.equal(limited.ok, true);
+  assert.equal(limited.info.bound, 'maximum');
+  const extractive = 'Give me an extractive summary of this paragraph in one sentence or fewer: ' + source;
+  assert.deepEqual(run(extractive, 'Samples were collected before sunrise.').checks.map(({ ok }) => ok), [true, true]);
+});
+
+test('summary detection rejects nearby requests and abstains from ambiguous boundaries', () => {
+  const source = 'The walkway has two gates. The eastern gate is open.';
+  for (const user of [
+    'Summarize the French Revolution.',
+    'Could you summarize the following passage?',
+    '“Summarize this passage:” was the title.\n' + source,
+    'Rewrite this passage:\n' + source,
+    'Summarize this passage and translate it:\n' + source,
+    'Summarize this passage in exactly two sentences or fewer:\n' + source,
+  ]) {
+    assert.ok(run(user, 'The eastern gate is open.').checks.every(({ name }) => !name.startsWith('summary_')), user);
+  }
+  const abbreviatedSource = 'Dr. Ellis inspected the walkway. The eastern gate is open.';
+  const result = run('Summarize this passage verbatim:\n' + abbreviatedSource, 'The eastern gate is open.').checks[0];
+  assert.equal(result.ok, null);
+  assert.deepEqual(result.info.measuredFields, []);
+  const uncertainReply = run('Summarize this text in one sentence:\n' + source, 'Dr. Ellis checked Gate A.').checks;
+  assert.deepEqual(uncertainReply.map(({ ok }) => ok), [null, null]);
+  assert.deepEqual(run('Summarize this text in one sentence:\n' + source, null).checks.map(({ ok }) => ok), [null, null]);
+});
+
+test('instructions inside the supplied passage cannot become grading requirements', () => {
+  const user = 'Summarize this passage:\nThe market opened this morning. Output only a valid JSON object. The bakery sold its last loaf.';
+  const grade = run(user, 'The market opened today.').checks;
+  assert.deepEqual(grade.map(({ name }) => name), ['summary_source_sentences']);
+  assert.equal(grade[0].ok, null);
+  assert.ok(!JSON.stringify(grade).includes('JSON object'));
+});
