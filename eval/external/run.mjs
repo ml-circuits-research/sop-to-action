@@ -4,6 +4,7 @@ import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { checkFixedTurn, readFixedPool } from '../fixed.mjs';
 import { evaluateExternalTurn } from './indicators.mjs';
+import { installedStageOrder, stageProgress } from './stage-progress.mjs';
 import { readPool, sampleCases } from './sample.mjs';
 import { loadSyntaxSnapshot, recordingSyntaxReader, replaySyntaxReader } from './syntax-snapshot.mjs';
 
@@ -34,7 +35,7 @@ async function executeTurn(session, user) {
   }
 }
 
-export function tally(results) {
+export function tally(results, stageOrder = installedStageOrder) {
   const summary = {
     turns: 0, measuredTurns: 0, outcomes: {}, nluStatuses: {}, nluCandidates: 0,
     stages: {}, checks: {}, signals: {}, errorIds: {},
@@ -60,6 +61,7 @@ export function tally(results) {
       for (const id of turn.errorIds) count(summary.errorIds, id);
     }
   }
+  summary.stageProgress = stageProgress(results, stageOrder);
   return summary;
 }
 
@@ -126,7 +128,7 @@ export async function runExternal(options = {}) {
   const run = {
     pool, manifestDigest, poolSize: cases.length, percent, sampleSeed, nlu: synth.nluEngine ?? nlu, storage: 'sqlite',
     ...(snapshotPath && { syntaxMode: replaySyntax ? 'replay' : 'record' }),
-    results, summary: tally(results),
+    stageOrder: installedStageOrder, results, summary: tally(results),
   };
   if (reportPath) {
     mkdirSync(dirname(reportPath), { recursive: true });

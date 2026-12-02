@@ -11,21 +11,21 @@ export function rescoreResults(run) {
     if (fixed.manifestDigest !== run.manifestDigest) throw new Error('Fixed-case definitions have changed since recording.');
     cases = new Map(fixed.cases.map(item => [item.id, item]));
   }
-  const results = run.results.map(({ id, transcript }) => {
+  const results = run.results.map(({ transcript, ...item }) => {
     const scored = [];
     for (const original of transcript) {
       const { n, user, assistant, outcome } = original;
       const { checks, signals } = evaluateExternalTurn({ user, reply: assistant, outcome, history: scored });
-      if (cases) checks.push(...checkFixedTurn(cases.get(id), n, assistant, scored));
+      if (cases) checks.push(...checkFixedTurn(cases.get(item.id), n, assistant, scored));
       scored.push({ ...original, checks, signals });
     }
-    return { id, transcript: scored };
+    return { ...item, transcript: scored };
   });
   return results;
 }
 
 export function rescore(run) {
-  return tally(rescoreResults(run));
+  return tally(rescoreResults(run), run.stageOrder);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

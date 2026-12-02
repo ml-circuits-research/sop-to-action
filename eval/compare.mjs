@@ -44,7 +44,7 @@ export function compareRuns(before, after) {
     }
   }
   return { pool: before.pool, manifestDigest: before.manifestDigest, sampleSeed: before.sampleSeed, percent: before.percent,
-    conversations: oldCases.length, before: tally(oldCases), after: tally(newCases), transitions, changed };
+    conversations: oldCases.length, before: tally(oldCases, before.stageOrder), after: tally(newCases, after.stageOrder), transitions, changed };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

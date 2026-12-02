@@ -121,3 +121,22 @@ The fixed checks yielded 17 passes, 238 failures and 19 unscored assertions. Cou
 For open-ended quality, reserve a small separately reported sample for occasional human or Luna review. Record the transcript, selection seed, rubric and reviewer with the score. The deterministic runner works offline with an installed reader and database and requires no judge. An external conversation whose only evidence is a well-formed reply remains unscored for semantic correctness.
 
 A live production spot check after adding relation-scoped lookup selection sampled one WildBench conversation with `--percent 1 --sample-seed circuit-boundaries-v1`. BrainVSS reported OK for both turns. Both delivered unsupported replies and neither had a scored check. Replaying the checked-in ten-conversation snapshot at the same revision still produced 16 unsupported replies. These runs establish reproducibility at the current lookup boundary. A larger live run is needed to estimate a change in conversational coverage.
+
+## Transfer on a reserved WildChat sample
+
+The 1% stratified sample with seed `general-transfer-01` contains 200 of the 20,000 English conversations and 332 user turns. We recorded BrainVSS once with runtime `eebbadf`, then replayed its syntax with runtime `e44210e`. Development used a separate pool of examples. All 332 responses and outcomes were unchanged. Of the 332 turns, 330 returned an unsupported reply and two completed a lookup with missing evidence. BrainVSS reported 329 OK turns and three reader errors. Zero turns had a graded semantic check. The eight changed fixed-suite replies and the three changed WildBench development replies therefore establish no improvement on this transfer sample.
+
+| Corpus category | User turns | Turns with a nonempty syntax → plan output | Turns with a nonempty output at every stage |
+| --- | ---: | ---: | ---: |
+| Writing | 30 | 0 | 0 |
+| Factual question | 37 | 1 | 1 |
+| Other | 38 | 0 | 0 |
+| Creative writing | 36 | 0 | 0 |
+| Practical advice | 35 | 0 | 0 |
+| Text revision | 26 | 0 | 0 |
+| Software | 31 | 0 | 0 |
+| Language | 35 | 1 | 1 |
+| Arithmetic and logic | 28 | 0 | 0 |
+| Conversation | 36 | 0 | 0 |
+
+Live, rescored and paired reports now include `stageProgress` for the whole sample and each corpus category. For each stage, `through` counts turns that completed every stage so far with a nonempty output. `firstStop` reports the first empty output, interruption or missing observation. Later fallback text can be perfectly well-formed after an empty planning stage. It cannot advance that turn's count. A populated circuit still needs role, reference and semantic assertions. In particular, the two lookup results above contained no answer. The reader status and the stage signal are separate observations. Diagnosing a reader error versus a missing grounding rule requires inspection of the admitted syntax. New reports record stage order. Older reports use the currently installed order when rescored.
