@@ -4,6 +4,7 @@
 
 @sem.resolution_state core.type of=sem.resolution_state closed=true
 @sem.resolution_state.mention core.slot of=sem.resolution_state key=mention kind=ref type=sem.mention required=true
+@sem.resolution_state.basis core.slot of=sem.resolution_state key=basis kind=ref type=sem.candidate_set required=true
 @sem.resolution_state.status core.slot of=sem.resolution_state key=status enum=bound enum=ambiguous enum=candidate_only enum=no_candidate enum=unassessed required=true
 @sem.resolution_state.candidate core.slot of=sem.resolution_state key=candidate kind=ref type=sem.reference_candidate many=true
 @sem.resolution_state.reference core.slot of=sem.resolution_state key=reference kind=ref type=sem.reference

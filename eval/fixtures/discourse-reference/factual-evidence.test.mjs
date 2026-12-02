@@ -35,6 +35,10 @@ test('verification follows source offsets, prior result and downstream edge', as
     const result = inspect(prior, current);
     assert.equal(result.referent, 'bound_verified');
     assert.equal(result.jointCredit, true);
+    assert.equal(inspect(prior, alter(current, 'sem.resolution_state', 'basis', '$unrelated')).semanticCredit, false);
+    assert.equal(inspect(prior, alter(current, 'sem.candidate_set', 'candidate', '$unrelated')).semanticCredit, false);
+    const withoutState = new Circuit(current.circuit.wires.filter(wire => wire.type !== 'sem.resolution_state'));
+    assert.equal(inspect(prior, { ...current, circuit: withoutState }).semanticCredit, false);
     assert.equal(inspect(prior, alter(current, 'sem.mention', 'span', '$unrelated')).semanticCredit, false);
     assert.equal(inspect(prior, alter(current, 'session.focus', 'result_id', writeVal('wrong', 'string'))).semanticCredit, false);
     assert.equal(inspect(alter(prior, 'turn.input', 'text', writeVal('Describe a different country.', 'string')), current).semanticCredit, false);

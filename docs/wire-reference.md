@@ -1209,6 +1209,7 @@ Reports whether this interpreter bound a referent, retained candidates, or had n
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
 | `mention` | 1 | `sem.mention` | Source-bound occurrence under consideration. |
+| `basis` | 1 | `sem.candidate_set` | Collected set of licensed candidates for this mention, including the empty set. |
 | `status` | 1 | `bound`, `ambiguous`, `candidate_only`, `no_candidate`, `unassessed` | Interpreter decision for this mention. |
 | `candidate` | 0+ | `sem.reference_candidate` | Proposed antecedent evidence. |
 | `reference` | 0–1 | `sem.reference` | Selected reference when one was committed. |
