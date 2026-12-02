@@ -54,9 +54,14 @@
 # conversion, a self/meta lookup) is not a catalog passage that repetition cheapens — when the user
 # asks the same computation again ("i asked one plus one"), the same number is the answer, so the
 # anti-repeat clauses stand down for it.
-@dc.repeat.fact discourse.constraint name=no_repeat_entity_attr_val action=deny scope=finding match_by=entity_attr_val window=0 on_hit=vary_or_drop unless=final_answer unless=reask_reformat unless=computed_answer priority=89
-@dc.repeat.clause discourse.constraint name=no_repeat_clause action=deny scope=move_text match_by=clause_hash window=0 on_hit=drop_or_vary unless=final_answer unless=reask_reformat unless=computed_answer priority=88
-@dc.repeat.near discourse.constraint name=no_repeat_near_clause action=deny scope=move_text match_by=token_jaccard window=12 threshold=0.82 on_hit=drop_or_vary unless=final_answer unless=reask_reformat unless=computed_answer priority=86
+# `unless=question_intent`: the anti-repeat gate exists so an OPEN REMARK does not re-say a topic's
+# content. A turn that ASKS something ("who do you miss?", "what do you know?") is answered even
+# when the answer resembles an earlier sentence — refusing a new question is a worse failure than
+# repeating a clause. The exemption is computed by turnExemptions (ask_* intents and the
+# question-shaped request kinds), so the gate keeps its protection for open remarks.
+@dc.repeat.fact discourse.constraint name=no_repeat_entity_attr_val action=deny scope=finding match_by=entity_attr_val window=0 on_hit=vary_or_drop unless=final_answer unless=reask_reformat unless=computed_answer unless=question_intent priority=89
+@dc.repeat.clause discourse.constraint name=no_repeat_clause action=deny scope=move_text match_by=clause_hash window=0 on_hit=drop_or_vary unless=final_answer unless=reask_reformat unless=computed_answer unless=question_intent priority=88
+@dc.repeat.near discourse.constraint name=no_repeat_near_clause action=deny scope=move_text match_by=token_jaccard window=12 threshold=0.82 on_hit=drop_or_vary unless=final_answer unless=reask_reformat unless=computed_answer unless=question_intent priority=86
 @dc.repeat.pattern discourse.constraint name=rotate_pattern action=prefer scope=pattern match_by=pattern_id window=6 on_hit=rotate_pattern priority=70
 @dc.repeat.opener discourse.constraint name=rotate_opener action=prefer scope=opener match_by=lead_2gram window=4 on_hit=rotate_pattern priority=60
 
@@ -92,3 +97,17 @@
 # ==============================================================================
 @dc.clarify discourse.constraint name=clarify_when_nothing_resolved action=fallback scope=reply when_empty=true emit_move=clarify unless_intent=greet priority=99
 @dc.already_covered discourse.constraint name=already_covered_when_all_repeated action=fallback scope=reply when_empty=true emit_move=already_covered priority=98
+
+# ==============================================================================
+# 6. M7 answer-what-is-understood rules.
+# ==============================================================================
+# A superlative request ("who is the greatest writer alive?") asks for a ranking. The catalog holds
+# definitions, not standings, and this engine has no live data and no opinions, so a definition dump
+# is not an answer. The clause drops the retrieved fact and emits the honest move instead; the
+# `{topic}` slot is filled by the reply op from the turn's focus (never from a template in code).
+@dc.superlative.answer discourse.constraint name=answer_superlative_honestly action=deny scope=finding when_intent=superlative on_hit=emit_move emit_move=superlative_honest emit_kind=superlative_note answers_turn=true priority=90
+
+# A question about the assistant's own feelings ("who do you miss?") is a QUESTION, so it is
+# answered — never a topic menu, never an abstention. The self-report move IS the answer, so any
+# retrieved catalog fact is dropped on such a turn.
+@dc.self.report discourse.constraint name=answer_self_feeling action=deny scope=finding when_intent=self_report on_hit=emit_move emit_move=self_feeling_honest emit_kind=self_note answers_turn=true priority=90

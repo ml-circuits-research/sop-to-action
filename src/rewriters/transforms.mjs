@@ -204,6 +204,17 @@ const ROLE_KINDS = new Set([
 /** Proofreading/rewrite traces are provenance for the artifact, not answer prose. */
 for (const kind of TEXT_TRACE_KINDS) ROLE_KINDS.add(kind);
 
+/**
+ * Capability ops (text.compose, knowledge.introspect, compare.explain, session.set_topic) publish
+ * the answer they assembled from data as one finding whose source shard is the op itself. That
+ * finding IS the turn's answer, so no plain fact retrieved for the same turn is spoken beside it.
+ */
+const CAPABILITY_SHARD_PREFIX = 'utility:';
+
+export function isCapabilityFinding(f) {
+  return String(attrFirst(f, 'source_shard', '')).startsWith(CAPABILITY_SHARD_PREFIX);
+}
+
 /** Meta question kinds that must not end with a conversational follow-up. */
 const META_QUESTION_KINDS = new Set(['summarize', 'compose', 'what_if']);
 
@@ -421,6 +432,9 @@ export function turnTargets({ circuit, session = {}, text = '', catalog = null }
  *                         must be emitted even though it restates an earlier passage;
  *   reask_reformat        the same question came back shorter/reformatted — answering it again is
  *                         correct, not a repetition;
+ *   question_intent       the turn ASKS something (a question shape, or a request that names the
+ *                         capability answering it), so restating a clause is the answer rather than
+ *                         the repetition the gate was built against;
  *   supported_instruction an instruction this system CAN execute (never a decline);
  *   utility_exact         the answer is exact utility output (arithmetic, units, a composition),
  *                         which is never off-topic;
@@ -437,6 +451,13 @@ export function turnExemptions({ circuit, intents }) {
     set.add('reask_reformat');
   }
   if (intents.kinds.includes('instruct')) set.add('reask_reformat');
+  // The gate protects OPEN REMARKS from re-saying a topic. A turn that asks a question (the NLU
+  // bound a question shape) or that names a capability to run is answered even when the answer
+  // resembles an earlier sentence: refusing a new question is the worse failure.
+  if (intents.kinds?.includes('ask_question')
+    || intents.wires.some((w) => attrFirst(w, 'arg.q_kind') || attrFirst(w, 'arg.cap'))) {
+    set.add('question_intent');
+  }
   if (intents.wires.some((w) => attrFirst(w, 'kind') === 'instruct' && attrFirst(w, 'arg.supported') !== 'false')) {
     set.add('supported_instruction');
   }
@@ -695,12 +716,18 @@ export function planDiscourseMoves({ circuit, session = {}, style, finalAnswer =
     return Boolean(kind) && !ROLE_KINDS.has(kind) && !style.noiseKinds.has(kind) && Boolean(findingText(f));
   });
 
+  // When a capability op answered the turn, its finding is the answer: a plain fact retrieved for
+  // the same turn would answer the same question a second time (the composed piece and the fact
+  // it was built from, the enumeration and an idly retrieved gloss), so those facts stay unsaid.
+  const capabilityAnswered = primary.some(isCapabilityFinding);
+  const answerPool = capabilityAnswered ? primary.filter(isCapabilityFinding) : primary;
+
   // Greeting is read off the wires (an intent cue or the question kind), never off raw English.
   const hasGreet = qKind === 'greet'
     || circuit.byType('lex.cue').some((w) => attrFirst(w, 'kind') === 'intent' && attrFirst(w, 'value') === 'greet');
 
   if (finalAnswer) {
-    if (primary.length) return [{ move: 'answer_primary', refIds: [primary[0].id] }];
+    if (answerPool.length) return [{ move: 'answer_primary', refIds: [answerPool[0].id] }];
     if (unknowns.length) return [{ move: 'honest_unknown', refIds: [unknowns[0].id] }];
     if (missing.length) return [{ move: 'partial_missing', refIds: [missing[0].id] }];
     return [{ move: 'final_unknown', refIds: [] }];
@@ -714,7 +741,7 @@ export function planDiscourseMoves({ circuit, session = {}, style, finalAnswer =
 
   // prefer_contrasts keeps every answer fact (contrasts included); without it the reply
   // states the single direct answer and stops.
-  const chosenPrimary = style.preferContrasts ? primary : primary.slice(0, 1);
+  const chosenPrimary = style.preferContrasts ? answerPool : answerPool.slice(0, 1);
   if (chosenPrimary.length) moves.push({ move: 'answer_primary', refIds: chosenPrimary.map((f) => f.id) });
 
   if (style.preferContrasts && localBridges.length
@@ -723,8 +750,9 @@ export function planDiscourseMoves({ circuit, session = {}, style, finalAnswer =
   }
 
   // Hooks: at most one next to a real answer, two for a purely social turn. avoid_dry_lists drops
-  // hooks that only re-state an attribute the answer already covered.
-  if (serendipity.length) {
+  // hooks that only re-state an attribute the answer already covered. A capability answer is
+  // complete on its own, so an unrelated fact hung on it would only be noise.
+  if (serendipity.length && !capabilityAnswered) {
     const answeredAttrs = new Set(chosenPrimary.map((f) => attrFirst(f, 'attr', '')).filter(Boolean));
     const bridgeEntities = new Set(bridges.map((b) => String(attrFirst(b, 'entity', '')).toLowerCase()));
     let pool = serendipity.filter((s) => !bridgeEntities.has(String(attrFirst(s, 'entity', '')).toLowerCase()));
@@ -910,6 +938,7 @@ export function opChatReply({ circuit, ctx, wave }) {
       tone: ackPolicy === 'concise' ? 'neutral' : tone,
       slotValues: {
         fact: fact ? lowerLeadUnlessProper(fact.text, ctx.catalog) : '',
+        topic: [...turn.targets][0] || session.focus?.[0] || '',
         user_name: session.userName || '',
         user_comma: session.userName ? `, ${session.userName}` : '',
         user_prefix: session.userName ? ` ${session.userName}` : '',

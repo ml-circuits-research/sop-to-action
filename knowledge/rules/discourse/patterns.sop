@@ -95,3 +95,56 @@
 @d.covered.1 discourse.pattern move=already_covered weight=3 tone=neutral text="We already touched on {topic} — want a different angle, or a new question?"
 @d.covered.2 discourse.pattern move=already_covered weight=2 tone=warm text="I've said what I have on {topic} without repeating myself. Ask about something else and I'll dig in"
 
+
+# --- M7: creative requests, knowledge introspection, comparison, topic switch -------------
+# A creative request is answered with what the catalog actually holds about the topic (the op
+# assembles `facts` in source order) or, when it holds too little, with the honest capability
+# line. Neither is a topic menu: the request is always answered with what is understood.
+@d.compose.1 discourse.pattern move=compose_story weight=3 tone=warm text="Here is a short piece about {topic}, built only from what my catalog holds: {facts}"
+@d.compose.2 discourse.pattern move=compose_story weight=2 tone=neutral text="I can only weave verified pieces together, so here is my version of {topic}: {facts}"
+@d.compose.3 discourse.pattern move=compose_story weight=2 tone=curious text="Sticking to what I know about {topic}, the story goes like this: {facts}"
+@d.compose.thin.1 discourse.pattern move=compose_thin weight=3 tone=neutral text="I can't write stories yet — I can define topics, bust myths, do arithmetic, summarize or rewrite text you give me"
+@d.compose.thin.2 discourse.pattern move=compose_thin weight=2 tone=warm text="Real storytelling is beyond me for now; my strength is definitions, facts, arithmetic and working on text you hand me"
+
+# An ability question ("can you write stories?") is the same capability, answered yes with the real
+# limit. `when=topic_available` is the variant that can name the topic the turn asked about.
+@d.compose.ability.1 discourse.pattern move=compose_ability weight=3 tone=neutral text="Yes — I can put a short piece together from the facts my catalog holds, though I can't invent characters or dialogue"
+@d.compose.ability.2 discourse.pattern move=compose_ability weight=2 tone=warm text="Yes, in a small way: I weave the verified facts I hold into a few sentences; invented plots are beyond me"
+@d.compose.ability.3 discourse.pattern move=compose_ability weight=2 tone=curious when=topic_available text="Yes — I can assemble a short piece about {topic} out of what my catalog records, though the characters and the plot would not be mine to invent"
+
+# How the clauses of a composed passage are joined. The separator is data so the wording of a
+# composed piece is not a string literal in the op that assembles it.
+@d.connect.1 discourse.pattern move=fact_connector weight=3 text=", and "
+@d.connect.2 discourse.pattern move=fact_connector weight=2 text=", and also "
+@d.connect.3 discourse.pattern move=fact_connector weight=1 text=" — "
+
+# An enumeration of what the catalog actually holds (the domains are read from its own scan).
+@d.introspect.1 discourse.pattern move=introspect_topics weight=3 tone=neutral text="My catalog holds verified facts in {count} areas: {domains}"
+@d.introspect.2 discourse.pattern move=introspect_topics weight=2 tone=warm text="I keep my circuits in {count} subject areas — {domains}"
+@d.introspect.3 discourse.pattern move=introspect_topics weight=1 tone=curious text="Here is what my circuits actually cover: {domains}"
+
+# A comparison the catalog cannot ground is answered honestly, never with a made-up attribute.
+@d.compare.thin.1 discourse.pattern move=compare_thin weight=3 tone=neutral text="I can compare two topics when my catalog holds the same attribute for both, and I have no second topic to set against {topic}"
+@d.compare.thin.2 discourse.pattern move=compare_thin weight=2 tone=warm text="A comparison needs two things I know; I know {topic}, but there is nothing beside it to weigh against"
+
+# A ranking request: no live data, no opinions — say that, and offer what IS grounded.
+@d.superlative.1 discourse.pattern move=superlative_honest weight=3 tone=neutral text="I can't rank {topic}, since I have no live data and no opinions — what I can do is tell you what my catalog holds about {topic}"
+@d.superlative.2 discourse.pattern move=superlative_honest weight=2 tone=warm text="Picking the best one is beyond a catalog of verified facts; I can tell you what I actually hold about {topic} instead"
+@d.superlative.3 discourse.pattern move=superlative_honest weight=1 tone=curious text="I have no way to crown a winner there — but my circuits do hold facts about {topic}, if that helps"
+
+# An explicit topic switch: acknowledge it, and say honestly when the target is unknown.
+@d.switch.1 discourse.pattern move=topic_switch weight=3 tone=warm text="Switching to {topic} — what would you like to know about it?"
+@d.switch.2 discourse.pattern move=topic_switch weight=2 tone=neutral text="Fine, {topic} it is. Ask away"
+@d.switch.unknown.1 discourse.pattern move=topic_switch_unknown weight=3 tone=neutral text="I don't have a topic called {topic} in my circuits"
+@d.switch.unknown.2 discourse.pattern move=topic_switch_unknown weight=2 tone=warm text="There is nothing in my catalog under {topic}"
+# The variants that name the nearest topic the catalog does hold. `when=nearest` is the condition
+# the op passes when it found a suggestion, so the bare variants never carry a dangling name.
+@d.switch.unknown.3 discourse.pattern move=topic_switch_unknown weight=3 tone=warm when=nearest text="I don't have a topic called {topic} in my circuits — the nearest one I know is {nearest}"
+@d.switch.unknown.4 discourse.pattern move=topic_switch_unknown weight=2 tone=neutral when=nearest text="There is nothing in my catalog under {topic}; the closest thing I hold is {nearest}"
+
+# A question about the assistant's own feelings ("who do you miss?") — answered honestly as a
+# self-report. The catalog holds words, not feelings, so a definition dump or an abstention would
+# both be dodges.
+@d.self.1 discourse.pattern move=self_feeling_honest weight=3 tone=warm text="I don't miss the way you do — no feelings, no days between our turns. What I keep is the thread of what we talked about, and I'd pick it right back up"
+@d.self.2 discourse.pattern move=self_feeling_honest weight=2 tone=neutral text="Honestly, there is nothing in my circuits that can miss anyone: I only run while we are talking. What I can do is remember what we covered"
+@d.self.3 discourse.pattern move=self_feeling_honest weight=1 tone=curious text="No heart to miss with — the facts are what I hold on to. Name a topic and I will say what stays with me about it"

@@ -26,6 +26,11 @@ const KINDS = [
   'praise', 'thanks', 'critique', 'epistemic_check', 'command',
   // request kinds: the turn hands the system a payload and the answer is an artifact
   'proofread', 'summarize', 'rewrite', 'outline', 'extract',
+  // conversational request kinds: answer what is understood (creative, introspection, ranking,
+  // comparison, an explicit topic switch)
+  'creative', 'introspect', 'superlative', 'compare', 'switch_topic',
+  // the assistant answering about its own state ("who do you miss?")
+  'self_report',
 ];
 
 // --- hand-built circuit fixtures (no NLU, no synthesizer) ---------------------

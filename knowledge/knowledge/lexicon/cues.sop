@@ -90,7 +90,7 @@
 # --- Supplemental everyday attribute cues (joining with sop-knowledge-worlds/*/shards/words.sop) ---
 @s2a.w.parts core.word text=wing text=wings text=part text=parts means=s2a.slot.parts core.source="s2a-local 1"
 @s2a.w.size_area core.word text=area text=size text=big text=bigger text=large text=larger text=small text=smaller means=s2a.slot.size_or_area core.source="s2a-local 1"
-@s2a.w.day_orbit core.word text=day text=orbit text=year means=s2a.slot.day_or_orbit core.source="s2a-local 1"
+@s2a.w.day_orbit core.word text=day text=orbit text=days text=orbits means=s2a.slot.day_or_orbit core.source="s2a-local 1"
 @s2a.w.music core.word text=note text=notes text=chord text=chords text=scale text=relative means=s2a.slot.music core.source="s2a-local 1"
 @s2a.w.colour core.word text=colour text=color text=red text=blue text=green text=yellow means=s2a.slot.colour core.source="s2a-local 1"
 @s2a.w.made_of core.word text="made of" text=ingredient text=ingredients means=s2a.slot.made_of core.source="s2a-local 1"
@@ -106,8 +106,39 @@
 # --- General-culture encyclopedic slot cues ---
 @s2a.w.creator core.word text="who invented" text="who painted" text="who wrote" text="who composed" text="who discovered" text="who created" text="who built" text="who sculpted" text=inventor text=creator text=author text=discoverer means=s2a.slot.creator core.source="s2a-local 1"
 @s2a.w.work core.word text="famous work" text="famous works" text="notable work" text="known for" text=masterpiece text=work text=works means=s2a.slot.notable_work core.source="s2a-local 1"
-@s2a.w.era core.word text="what year" text="what century" text=when text=era text=period text=century means=s2a.slot.era_or_year core.source="s2a-local 1"
+@s2a.w.era core.word text="what year" text="what century" text=when text=era text=period text=century text=year text=years text=died text=die means=s2a.slot.era_or_year core.source="s2a-local 1"
 @s2a.w.cause core.word text="what caused" text="cause of" text=causes text=trigger means=s2a.slot.cause core.source="s2a-local 1"
 @s2a.w.effect core.word text=impact text=effect text=effects text=consequence text=consequences means=s2a.slot.effect core.source="s2a-local 1"
 @s2a.w.field core.word text=field text=discipline means=s2a.slot.field core.source="s2a-local 1"
 @s2a.w.units core.word text=km text=cm text=mm text=kg text=mg text=ml text=lb text=lbs text=oz text=ft text=mph text=celsius text=fahrenheit text=kelvin means=s2a.unit.abbrev core.source="s2a-local 1"
+
+# --- M7 conversational request cues (data only; the intent patterns own the behaviour) ---
+# Creative requests: the verb cue plus one genre cue. A request is the verb + an imperative clause
+# ("write a story"); the ability question is the same cues under an interrogative clause
+# ("can you write stories?") and the text.compose op answers it with the honest capability line.
+@s2a.w.request_compose core.word text=write text="write me" text="write a" text="can you write" text=compose text=make text="make me" text="tell me a" text="give me a" text="can you make" means=s2a.intent.request_compose core.source="s2a-local 1"
+@s2a.w.genre_story core.word text=story text=stories text=tale text=tales means=s2a.intent.genre_story core.source="s2a-local 1"
+@s2a.w.genre_poem core.word text=poem text=poems text=poetry text=verse means=s2a.intent.genre_poem core.source="s2a-local 1"
+@s2a.w.genre_joke core.word text=joke text=jokes means=s2a.intent.genre_joke core.source="s2a-local 1"
+@s2a.w.genre_song core.word text=song text=songs text=lyrics means=s2a.intent.genre_song core.source="s2a-local 1"
+
+# Knowledge introspection: "what do you know?", "enumerate topics", "what can you talk about".
+@s2a.w.introspect core.word text="what do you know" text="enumerate topics" text="what can you talk about" text="what topics" text="list topics" text="topics you know" means=s2a.intent.introspect core.source="s2a-local 1"
+
+# An explicit topic switch ("switch to X", "let's talk about X", "tell me about X instead").
+@s2a.w.switch_topic core.word text="switch to" text="talk about" text="let's talk" text="move on" text="change topic" means=s2a.intent.switch_topic core.source="s2a-local 1"
+
+# Superlatives: a ranking request. There is no live data and no opinion to rank with, so this cue
+# routes to the honest capability answer instead of a definition dump.
+@s2a.w.superlative core.word text=greatest text=best text=finest text=strongest text="most famous" text="most important" means=s2a.intent.superlative core.source="s2a-local 1"
+
+# A question about the assistant's own feelings (\"who do you miss?\", \"do you miss X?\", \"how do you
+# feel?\"). The catalog holds words, not feelings: the cue routes to an honest self-report instead of
+# a definition dump or an abstention, and it keeps the turn answered like any other question.
+@s2a.w.self_feeling core.word text="do you miss" text="who do you miss" text="what do you miss" text="do you feel" text="how do you feel" text="are you happy" text="do you have feelings" means=s2a.intent.self_feeling core.source="s2a-local 1"
+
+# Temporal ordering relations. They let a year the catalog records be checked against a year the
+# question names ("did Nero die before the year 100?"): the relation is data, the arithmetic is
+# the query solver's.
+@s2a.w.rel_before core.word text=before text=prior text="earlier than" means=s2a.relation.before core.source="s2a-local 1"
+@s2a.w.rel_after core.word text=after text="later than" text="more recent than" means=s2a.relation.after core.source="s2a-local 1"

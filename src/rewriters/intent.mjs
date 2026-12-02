@@ -240,11 +240,17 @@ export function opInterpretIntent({ circuit, ctx = {}, wave, patterns = null }) 
  *
  * Idempotent per tool: an intent whose artifact is already on the circuit is skipped, so a
  * strategy may call this op even when its own pipeline (or a retry wave) already dispatched it.
+ * A tool records its output as `source_shard` under its own name; the computed-answer tools name
+ * it `utility/<cap>` so the discourse exemptions can recognize a derived answer, and both
+ * spellings count as published here.
  */
 export function opIntentDispatch({ circuit, ctx = {}, wave }) {
   const dispatched = [];
   const alreadyPublished = (cap) => circuit.byType('solve.finding')
-    .some((f) => attrFirst(f, 'source_shard', '') === cap);
+    .some((f) => {
+      const shard = attrFirst(f, 'source_shard', '');
+      return shard === cap || shard === `utility:${cap}`;
+    });
   for (const intent of circuit.byType('turn.intent')) {
     const cap = attrFirst(intent, 'arg.cap', '');
     const op = cap ? ctx.rewriters?.[cap] : null;

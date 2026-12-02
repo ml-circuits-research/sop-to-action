@@ -234,6 +234,41 @@ function isLowerInitial(str) {
   return code >= 97 && code <= 122;
 }
 
+/** Entity types that are lexical entries (a word sense, an action recipe), never subject areas. */
+const LEXICAL_TYPES = ['k.wsd.sense', 'k.words.sense', 'k.actions.action'];
+
+/** A domain/shard label as a reply would say it: `k.geo` -> `geo`, `arts-literature` -> `arts literature`. */
+function domainLabel(raw) {
+  return String(raw ?? '')
+    .replace(/^k\./, '')
+    .replace(/[-_]+/g, ' ')
+    .trim();
+}
+
+/** Levenshtein distance, iterative over two rows (a name suggestion, never a hot path). */
+function editDistance(a, b) {
+  if (a === b) return 0;
+  if (!a.length) return b.length;
+  if (!b.length) return a.length;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      row[j] = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + cost);
+    }
+    prev = row;
+  }
+  return prev[b.length];
+}
+
+/** Length of the shared leading run of two words. */
+function sharedPrefix(a, b) {
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i += 1;
+  return i;
+}
+
 const SKIP_K_SLOTS = new Set([
   'name', 'thing', 'drawing', 'in', 'at', 'kind', 'class', 'do', 'can', 'cannot',
   'has', 'does', 'about', 'where', 'called', 'colour_why', 'why', 'code', 'code2', 'formal',
@@ -369,6 +404,10 @@ export class KnowledgeCatalog {
     this.practicalQas = [];
     this.practicalByKw = new Map();
     this.wsdByWord = new Map();
+    // Verb lemmas the lexical world declares (`k.words.sense pos=verb`). Used by the realizer to
+    // detect a verb-initial gloss ("writes (books …)") so no indefinite article is inserted
+    // before it. Populated lazily as word shards load; empty => every gloss is treated as a noun.
+    this.verbLemmas = new Set();
 
     this._bootstrapFromStore();
   }
@@ -655,6 +694,12 @@ export class KnowledgeCatalog {
       kind = 'intent';
       value = means.slice('s2a.intent.'.length);
       priority = 3;
+    } else if (means.startsWith('s2a.relation.')) {
+      // An ordering relation the user states ("before", "after"); the solvers apply the
+      // arithmetic, the vocabulary stays here.
+      kind = 'relation';
+      value = means.slice('s2a.relation.'.length);
+      priority = 3;
     } else if (means.startsWith('s2a.claim.')) {
       kind = 'claim';
       value = means.slice('s2a.claim.'.length);
@@ -707,6 +752,130 @@ export class KnowledgeCatalog {
     if (!clean) return false;
     const ent = this.entities.get(clean.toLowerCase());
     return Boolean(ent && isUpperInitial(ent.displayName));
+  }
+
+  /**
+   * Is `word` a verb form according to the lexical world (a `k.words.sense pos=verb` lemma)?
+   * Handles the regular inflections the WordNet shards use (3rd-person -s/-es, -ing, -ed) by
+   * testing the stripped stem against the indexed verb lemmas. Generic word-class lookup: the
+   * vocabulary stays in the data world, no verb list lives in code.
+   */
+  isVerbForm(word) {
+    const raw = String(word ?? '').trim().toLowerCase();
+    if (!raw) return false;
+    if (this.verbLemmas.has(raw)) return true;
+    const stems = [];
+    if (raw.endsWith('ies') && raw.length > 4) stems.push(`${raw.slice(0, -3)}y`);
+    if (raw.endsWith('es') && raw.length > 3) stems.push(raw.slice(0, -2));
+    if (raw.endsWith('s') && raw.length > 3 && !raw.endsWith('ss')) stems.push(raw.slice(0, -1));
+    if (raw.endsWith('ing') && raw.length > 5) {
+      stems.push(raw.slice(0, -3), `${raw.slice(0, -3)}e`);
+    }
+    if (raw.endsWith('ed') && raw.length > 4) {
+      stems.push(raw.slice(0, -2), raw.slice(0, -1));
+    }
+    return stems.some((s) => s && this.verbLemmas.has(s));
+  }
+
+  /**
+   * The subject domains this catalog actually holds, counted from its own entity scan: the
+   * `domain=` a knowledge item declares (`knowledge/knowledge/culture/*.sop`) and, for an item that
+   * declares none, the world its shard belongs to (`k.animals`, `k.geo`, `practical`, ...). Sorted
+   * by how much the catalog holds. Nothing lists domains here, so a new knowledge world or domain
+   * folder changes the answer with zero code changes.
+   */
+  heldDomains() {
+    const counts = new Map();
+    for (const ent of this.entities.values()) {
+      // A word sense and an action are lexical entries, not subjects a user can ask about, so the
+      // census counts only the entities that carry encyclopedic world knowledge.
+      if (LEXICAL_TYPES.some((type) => ent.types.has(type))) continue;
+      const labels = new Set();
+      const declared = String(ent.cultureDomain ?? '').trim();
+      if (declared) labels.add(domainLabel(declared));
+      else {
+        for (const shard of ent.shards) {
+          const world = String(shard).split('/')[0];
+          if (world) labels.add(domainLabel(world));
+        }
+      }
+      for (const label of labels) counts.set(label, (counts.get(label) || 0) + 1);
+    }
+    return [...counts.entries()]
+      .map(([domain, count]) => ({ domain, count }))
+      .sort((a, b) => b.count - a.count || a.domain.localeCompare(b.domain));
+  }
+
+  /**
+   * The closest names the catalog holds to `word` — a spelling variant, a cross-lingual form
+   * ("Traian" for "Trajan"), a typo. Closeness is edit distance plus a shared prefix, computed over
+   * the entity names themselves; the suggestion is only as good as the knowledge behind it.
+   */
+  nearestNames(word, limit = 3) {
+    const query = String(word ?? '').trim().toLowerCase();
+    if (query.length < 3) return [];
+    const scored = [];
+    for (const ent of this.entities.values()) {
+      if ((ent.maxSalience ?? 50) < 60) continue;
+      const key = ent.key;
+      if (key === query) continue;
+      const dist = editDistance(query, key);
+      const prefix = sharedPrefix(query, key);
+      if (dist > 2 && prefix < 3) continue;
+      scored.push({ name: ent.displayName, score: dist + Math.abs(key.length - query.length) * 0.25 - prefix * 0.4 });
+    }
+    scored.sort((a, b) => a.score - b.score);
+    const out = [];
+    for (const s of scored) {
+      if (!out.includes(s.name)) out.push(s.name);
+      if (out.length >= limit) break;
+    }
+    return out;
+  }
+
+  /**
+   * The catalog's name for a spelling/cross-lingual variant of `word` ("Traian" -> "Trajan"),
+   * or null. Deliberately strict — a two-character difference at most, and a two-letter shared
+   * opening — so it resolves a variant without turning every unknown word into a mis-identified
+   * fact ("Traian" is Trajan; "Traian" is NOT Taiwan, which only shares its first letter).
+   *
+   * Entities are hydrated lazily, so the hydrated ones are not the whole catalog: when none of them
+   * is close enough, the store's token index supplies the candidate spellings ("venuss" -> "venus")
+   * and the winner is hydrated before it is named.
+   */
+  variantOf(word) {
+    const query = String(word ?? '').trim().toLowerCase();
+    if (query.length < 4) return null;
+    const close = (key) => key !== query
+      && Math.abs(key.length - query.length) <= 2
+      && editDistance(query, key) <= 2
+      && sharedPrefix(query, key) >= 2;
+    // Only a named entity can stand in for a misspelled name: an ordinary word one edit away from
+    // it ("traian" vs "train") is vocabulary, not a variant, and resolves nothing.
+    const named = (ent) => {
+      const first = String(ent.displayName ?? '').charAt(0);
+      return Boolean(first) && first !== first.toLowerCase();
+    };
+    for (const ent of this.entities.values()) {
+      if ((ent.maxSalience ?? 50) < 60 || !named(ent)) continue;
+      if (close(ent.key)) return ent.displayName;
+    }
+    const prefix = query.slice(0, Math.max(3, query.length - 2));
+    const candidates = this.store.tokensWithPrefix?.(prefix, 128) || [];
+    let bestKey = null;
+    let bestScore = Infinity;
+    for (const token of candidates) {
+      if (!close(token)) continue;
+      const score = editDistance(query, token);
+      if (score < bestScore) {
+        bestScore = score;
+        bestKey = token;
+      }
+    }
+    if (!bestKey) return null;
+    const ent = this.lookup(bestKey);
+    if (!ent || (ent.maxSalience ?? 50) < 60 || !named(ent)) return null;
+    return ent.displayName;
   }
 
   _ingestLocalOrFactWire(w, shardLabel) {
@@ -956,6 +1125,12 @@ export class KnowledgeCatalog {
       return;
     }
     const isWordSense = w.type === 'k.words.sense';
+    if (isWordSense && attrFirst(w, 'pos') === 'verb') {
+      for (const word of attrValues(w, 'word')) {
+        const lemma = String(word ?? '').trim().toLowerCase();
+        if (lemma) this.verbLemmas.add(lemma);
+      }
+    }
     if (isWordSense && (attrFirst(w, 'pos') !== 'noun' || attrFirst(w, 'n') !== '1')) return;
 
     const rawNames = isWordSense ? attrValues(w, 'word') : attrValues(w, 'name');

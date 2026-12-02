@@ -205,6 +205,9 @@ export class SQLiteStore {
       'SELECT DISTINCT w.seq, w.shard_id, w.role, w.rel_path, w.sop_line FROM wire_tokens wt JOIN wires w ON w.seq = wt.wire_seq WHERE wt.token = ? LIMIT ?',
     );
     this.stmtCountToken = this.db.prepare('SELECT COUNT(DISTINCT wire_seq) AS cnt FROM wire_tokens WHERE token = ?');
+    this.stmtTokensWithPrefix = this.db.prepare(
+      'SELECT DISTINCT token FROM wire_tokens WHERE token >= ? AND token < ? ORDER BY token LIMIT ?',
+    );
     this.stmtCountWires = this.db.prepare('SELECT COUNT(*) AS cnt FROM wires');
     this.stmtCountShards = this.db.prepare('SELECT COUNT(DISTINCT shard_id) AS cnt FROM wires');
     this.stmtFtsSearch = this.db.prepare(
@@ -303,6 +306,21 @@ export class SQLiteStore {
       if (ext.tokens.includes(clean)) cnt += 1;
     }
     return cnt;
+  }
+
+  tokensWithPrefix(prefix, limit = 64) {
+    const clean = String(prefix ?? '').trim().toLowerCase();
+    if (!clean) return [];
+    const upper = clean.slice(0, -1) + String.fromCharCode(clean.charCodeAt(clean.length - 1) + 1);
+    const rows = this.stmtTokensWithPrefix.all(clean, upper, limit);
+    const out = rows.map((r) => r.token);
+    for (const ext of this.externalRecords) {
+      for (const token of ext.tokens) {
+        if (out.length >= limit) return out;
+        if (token.startsWith(clean) && !out.includes(token)) out.push(token);
+      }
+    }
+    return out;
   }
 
   getStats() {

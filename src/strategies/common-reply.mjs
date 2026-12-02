@@ -1,5 +1,5 @@
 import { attrFirst } from '../core/sop.mjs';
-import { recentPatternIds } from '../rewriters/transforms.mjs';
+import { isCapabilityFinding, recentPatternIds } from '../rewriters/transforms.mjs';
 
 /**
  * The shared glue between a strategy and the ONE common chat tool (`chat.reply`).
@@ -66,11 +66,18 @@ export function roleFindings(circuit, role) {
     case 'fact': return circuit.activeByType('solve.finding')
       .filter((f) => String(attrFirst(f, 'text', '')).trim());
     case 'none': return [];
-    default:
-      return circuit.activeByType('solve.finding').filter((f) => {
+    default: {
+      const answerFacts = circuit.activeByType('solve.finding').filter((f) => {
         const kind = attrFirst(f, 'kind', '');
         return Boolean(kind) && !ROLE_KINDS.has(kind) && Boolean(String(attrFirst(f, 'text', '')).trim());
       });
+      // A capability op (text.compose, knowledge.introspect, compare.explain, session.set_topic)
+      // assembled the turn's answer from data: its finding IS the answer, so a plain fact retrieved
+      // for the same turn is not spoken beside it. Same rule `planDiscourseMoves` applies, so every
+      // strategy answers with the same single finding.
+      const capability = answerFacts.filter(isCapabilityFinding);
+      return capability.length ? capability : answerFacts;
+    }
   }
 }
 

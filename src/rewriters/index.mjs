@@ -6,6 +6,12 @@ import {
   opLexBind,
 } from './assimilate.mjs';
 import { opIntentDispatch, opInterpretIntent } from './intent.mjs';
+import {
+  opCompareExplain,
+  opKnowledgeIntrospect,
+  opSessionSetTopic,
+  opTextCompose,
+} from './conversational.mjs';
 import { opSolveDefinition } from '../strategies/shared-grounding.mjs';
 import {
   opMetaReplan,
@@ -98,6 +104,13 @@ export function createRewriterRegistry() {
     'text.outline': opTextOutline,
     'text.extract': opTextExtract,
     'text.extract_items': opTextExtractItems,
+    // Conversational competence: creative requests, introspection, ungrounded comparisons and
+    // explicit topic switches. Dispatched by `intent.dispatch` inside `chat.reply`, so every
+    // strategy answers them the same way.
+    'text.compose': opTextCompose,
+    'knowledge.introspect': opKnowledgeIntrospect,
+    'compare.explain': opCompareExplain,
+    'session.set_topic': opSessionSetTopic,
     'memory.confirm_last': opMemoryConfirmLast,
     // Strategy CAPABILITIES as reusable tools (they publish data wires; chat.reply says the text).
     'episodic.qud': opEpisodicQud,

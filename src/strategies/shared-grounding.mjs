@@ -21,7 +21,7 @@ import {
   opInterpretResolveClauses,
   opLexBind,
 } from '../rewriters/assimilate.mjs';
-import { opInterpretIntent } from '../rewriters/intent.mjs';
+import { opIntentDispatch, opInterpretIntent } from '../rewriters/intent.mjs';
 import {
   opMemoryConsolidate,
   opMemoryRecallContext,
@@ -61,6 +61,11 @@ export function groundCircuit(circuit, ctx) {
   // strategy needs the standardized turn.intent wires to gate retrieval (social/meta turns), to
   // resolve target scope (focus isolation) and to pick the acknowledgement/confirmation moves.
   opInterpretIntent({ circuit, ctx, wave: 2 });
+  // A request intent names the capability that answers it (`arg.cap`), so the dispatch belongs to
+  // grounding: every strategy then plans from the SAME published answer instead of one strategy
+  // discovering it late inside chat.reply and the others abstaining. Idempotent per tool, so the
+  // dispatch chat.reply also performs is a no-op.
+  opIntentDispatch({ circuit, ctx, wave: 2 });
   // Working-set prefetch (docs/design/attention.md): with a VSA index attached, the turn's bounded
   // semantic working set is loaded into the catalog HERE — after the intent targets exist and
   // before any solver runs — so a paraphrase can reach a shard no keyword of the turn names.

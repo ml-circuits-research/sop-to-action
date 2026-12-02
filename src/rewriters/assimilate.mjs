@@ -141,6 +141,9 @@ function isPureActionEntity(ent) {
 }
 
 function resolveEntityCandidate(rawWord, catalog, session, anaphorWords, { isProper = false, forceAnaphor = false, contextTokens = [] } = {}) {
+  // A focused token can carry the punctuation of the clause it came from ("traian?"), which no
+  // lexicon key or catalog name holds: strip the non-word edges before any lookup.
+  rawWord = String(rawWord ?? '').replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
   const lower = String(rawWord ?? '').trim().toLowerCase();
   if (!lower || STOP_WORDS.has(lower) || WH_WORDS.has(lower)) return null;
   const ch0 = lower.charCodeAt(0);
@@ -215,6 +218,20 @@ function resolveEntityCandidate(rawWord, catalog, session, anaphorWords, { isPro
   }
 
   if (isProper && lower.length >= 3) {
+    // A proper name the catalog does not hold word-for-word may still be a spelling or
+    // cross-lingual variant of one it does ("Traian" for "Trajan"): resolve that BEFORE declaring
+    // the entity unknown, so the knowledge behind the variant answers the turn.
+    const variant = catalog.variantOf?.(lower);
+    const variantEnt = variant ? catalog.lookup(variant) : null;
+    if (variantEnt && !isPureActionEntity(variantEnt)) {
+      return {
+        canonical: variantEnt.displayName,
+        surface: rawWord,
+        known: true,
+        fromFocus: false,
+        properUnknown: false,
+      };
+    }
     return {
       canonical: lemma || lower,
       surface: rawWord,
@@ -224,6 +241,22 @@ function resolveEntityCandidate(rawWord, catalog, session, anaphorWords, { isPro
     };
   }
   if (!isProper && lower.length >= 5 && !catalog.practicalByKw?.has(lower)) {
+    // A lowercase word nobody in the store uses ("venuss", "traian") is a name as far as this turn
+    // can tell: try the spelling/alias variant before abstaining. A word the knowledge does use is
+    // ordinary vocabulary and is never remapped onto a nearby entity.
+    if (catalog.countTokenFrequency(lower) === 0) {
+      const variant = catalog.variantOf?.(lower);
+      const variantEnt = variant ? catalog.lookup(variant) : null;
+      if (variantEnt && !isPureActionEntity(variantEnt)) {
+        return {
+          canonical: variantEnt.displayName,
+          surface: rawWord,
+          known: true,
+          fromFocus: false,
+          properUnknown: false,
+        };
+      }
+    }
     return {
       canonical: lemma || lower,
       surface: rawWord,

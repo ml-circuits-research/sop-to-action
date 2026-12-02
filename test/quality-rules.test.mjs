@@ -16,6 +16,8 @@ import {
   filterFindings,
   loadDiscourseConstraints,
   opChatReply,
+  turnExemptions,
+  turnIntents,
   turnTargets,
 } from '../src/rewriters/transforms.mjs';
 
@@ -251,6 +253,39 @@ test('the final-answer exemption still answers a fact the session already delive
   assert.doesNotMatch(text, /\?/, 'no follow-up under final-answer discipline');
 });
 
+// The gate exists so an OPEN REMARK does not re-say a topic (the owner's "who do you miss?" turn
+// was refused as a repetition of an earlier answer). A turn that ASKS something must always be
+// answered: the exemption is computed from the wires, and the gate still guards remarks.
+test('the anti-repeat gate stands down for a question intent and still guards open remarks', () => {
+  // An ask_question intent grants the exemption from the wires alone…
+  const asking = repeatCircuit();
+  addIntent(asking, { kind: 'ask_question' });
+  assert.equal(turnExemptions({ circuit: asking, intents: turnIntents(asking) }).has('question_intent'), true);
+
+  // …and so does a capability-carrying intent (a request that names its own answer op).
+  const capability = repeatCircuit();
+  addIntent(capability, { kind: 'instruct', args: { 'arg.cap': 'text.compose' } });
+  assert.equal(turnExemptions({ circuit: capability, intents: turnIntents(capability) }).has('question_intent'), true);
+
+  // A social remark keeps the protection: no question shape, no capability.
+  const remark = repeatCircuit();
+  addIntent(remark, { kind: 'smalltalk' });
+  assert.equal(turnExemptions({ circuit: remark, intents: turnIntents(remark) }).has('question_intent'), false);
+
+  // End to end: re-asking the fact answers it even though the session already delivered it.
+  const session = emptySession();
+  session.currentText = 'How many moons does Mars have?';
+  const first = repeatCircuit();
+  const firstText = runReply(first, session);
+  commitTurnToSession(session, first, { text: session.currentText, replyText: firstText });
+
+  session.currentText = 'How many moons does Mars have?';
+  const second = repeatCircuit();
+  addIntent(second, { kind: 'ask_question' });
+  const text = runReply(second, session);
+  assert.match(text, /Mars has 2 moons/, `a new question is answered, not refused: ${text}`);
+});
+
 test('pref.repeat=allow disables the deny rules (only rotation stays)', () => {
   const prefs = prefsFrom('@pref.repeat agent.pref pref.repeat=allow\n');
   try {
@@ -420,7 +455,7 @@ test('the discourse constraint data declares the vocabulary the engine consumes'
   const repeat = byName.get('no_repeat_entity_attr_val');
   // `computed_answer`: a value derived from the turn (arithmetic, a unit conversion) is re-stated
   // when the user re-asks it, so the anti-repeat clause stands down for it.
-  assert.deepEqual([...repeat.unless], ['final_answer', 'reask_reformat', 'computed_answer']);
+  assert.deepEqual([...repeat.unless], ['final_answer', 'reask_reformat', 'computed_answer', 'question_intent']);
 
   // The preference data behind repeat=never / acknowledgments=warm is in the style file.
   const style = parseSop(readFileSync(p('knowledge/preferences/style.sop'), 'utf8'));

@@ -8,7 +8,7 @@
 @turn.meta.memory_bridge_checked core.slot of=turn.meta key=memory_bridge_checked kind=boolean
 
 @lex.cue core.type of=lex.cue closed=true
-@lex.cue.kind core.slot of=lex.cue key=kind required=true present=true enum=intent enum=slot enum=claim enum=self enum=anaphor
+@lex.cue.kind core.slot of=lex.cue key=kind required=true present=true enum=intent enum=slot enum=claim enum=self enum=anaphor enum=relation
 @lex.cue.value core.slot of=lex.cue key=value required=true present=true kind=atom kind=string
 @lex.cue.token core.slot of=lex.cue key=token required=true present=true kind=string kind=atom
 @lex.cue.means core.slot of=lex.cue key=means kind=atom kind=string
@@ -113,6 +113,11 @@
 @solve.finding.source_shard core.slot of=solve.finding key=source_shard required=true present=true kind=string kind=atom
 @solve.finding.source_wire core.slot of=solve.finding key=source_wire kind=atom kind=string
 @solve.finding.interest core.slot of=solve.finding key=interest kind=number
+@solve.finding.topic core.slot of=solve.finding key=topic kind=string
+@solve.finding.facts core.slot of=solve.finding key=facts kind=string
+@solve.finding.domains core.slot of=solve.finding key=domains kind=string
+@solve.finding.count core.slot of=solve.finding key=count kind=string
+@solve.finding.nearest core.slot of=solve.finding key=nearest kind=string
 
 @hypo.state core.type of=hypo.state closed=true
 @hypo.state.entity core.slot of=hypo.state key=entity kind=atom kind=string

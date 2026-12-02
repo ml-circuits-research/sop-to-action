@@ -1,6 +1,49 @@
 import { attrFirst, attrValues } from '../core/sop.mjs';
 import { lemmatizeNoun } from '../knowledge/lemmatize.mjs';
+import { lifespanYears, plainYearNumbers } from '../knowledge/year-spans.mjs';
 import { collectCircuitTokens } from './assimilate.mjs';
+
+/**
+ * The dates an entity's own prose states, as `{ born, died }` with `{ chron, label }` years, plus
+ * the catalog entry the statement came from. A lifespan lives in the entity's gloss or summary
+ * ("Nero ... (37-68)"), so those prose keys are read first; a single stated year fills `died`.
+ */
+const LIFESPAN_TEXT_KEYS = ['gloss', 'summary', 'about', 'lead_fact', 'detail_fact', 'causal_fact'];
+
+function lifespanFor(ent, catalog) {
+  let single = null;
+  for (const key of LIFESPAN_TEXT_KEYS) {
+    const entries = ent.attrs?.get(key);
+    if (!entries?.length) continue;
+    for (const e of entries) {
+      const life = lifespanYears(e.val);
+      if (!life) continue;
+      const found = { ...life, shard: e.shard, wireId: e.wireId, attr: key };
+      if (life.born && life.died) return found;
+      if (!single && life.died) single = found;
+    }
+  }
+  return single;
+}
+
+/**
+ * The yes/no verdict for an ordering question: the year the turn asks about is compared against
+ * the year the question names, using the `relation` cue the user stated ("died before the year
+ * 100"). When the turn states no relation there is no verdict, and the plain fact stands.
+ */
+function orderingVerdict({ circuit, ctx, compared }) {
+  if (!Number.isFinite(compared)) return null;
+  const relations = circuit.byType('lex.cue')
+    .filter((w) => attrFirst(w, 'kind') === 'relation')
+    .map((w) => attrFirst(w, 'value', ''));
+  if (!relations.length) return null;
+  const years = plainYearNumbers(ctx.text);
+  if (!years.length) return null;
+  const bound = years[years.length - 1];
+  if (relations.includes('before')) return { verdict: compared < bound ? 'yes' : 'no' };
+  if (relations.includes('after')) return { verdict: compared > bound ? 'yes' : 'no' };
+  return null;
+}
 
 function stripTrailingDot(s) {
   return s.endsWith('.') ? s.slice(0, -1) : s;
@@ -48,7 +91,7 @@ function getUnknownTurnEntities(circuit) {
     .map((e) => attrFirst(e, 'surface') || attrFirst(e, 'name'));
 }
 
-function formatAttrFactText(ent, attr, vals, catalog, entries = []) {
+export function formatAttrFactText(ent, attr, vals, catalog, entries = []) {
   const name = ent.displayName;
   const rawList = Array.isArray(vals) ? vals : [vals];
   const vList = [...new Set(rawList)];
@@ -118,6 +161,10 @@ function formatAttrFactText(ent, attr, vals, catalog, entries = []) {
     const gl = g.toLowerCase();
     const startsArticleOrPrep = ['a ', 'an ', 'the ', 'in ', 'on ', 'of '].some((p) => gl.startsWith(p));
     if (startsArticleOrPrep) return `${name} is ${g}`;
+    // A gloss states what the word DOES far more often than what it IS ("writes (books, stories,
+    // articles) professionally"), so the article is only inserted when the gloss opens with a noun
+    // phrase. The word class comes from the lexical world, never from a list in this file.
+    if (catalog?.isVerbForm?.(gl.split(' ', 1)[0])) return `${name} is ${g}`;
     const art = 'aeiouAEIOU'.includes(g[0] || '') ? 'an' : 'a';
     return `${name} is ${art} ${g}`;
   }
@@ -147,6 +194,8 @@ function formatAttrFactText(ent, attr, vals, catalog, entries = []) {
   if (attr === 'era') return `${name} belongs to ${joined}`;
   if (attr === 'field') return `${name} spans ${joined}`;
   if (attr === 'year') return `${name} is dated around ${joined}`;
+  if (attr === 'died') return `${name} died in ${joined}`;
+  if (attr === 'born') return `${name} was born in ${joined}`;
   if (attr === 'cause') return `${name} was driven by ${joined}`;
   if (attr === 'effect') return `${name} led to ${joined}`;
   if (attr === 'influenced_by') return `${name} was influenced by ${joined}`;
@@ -522,11 +571,59 @@ export function opQuerySolve({ circuit, ctx, wave }) {
             interest: 3.8,
           }, wave, 'query.solve');
         } else {
+          // No dedicated year/era attribute, but the entity's own gloss may still state the dates
+          // ("Nero ... (37-68)"). Answer from the sentence the catalog records rather than abstain.
+          const found = lifespanFor(ent, catalog);
+          const wanted = found?.died || found?.born;
+          if (wanted) {
+            const ordered = orderingVerdict({ circuit, ctx, compared: wanted.chron });
+            addFinding(circuit, added, {
+              kind: 'direct_fact',
+              entity: ent.displayName,
+              attr: found.died ? 'died' : 'born',
+              val: wanted.label,
+              verdict: ordered?.verdict,
+              text: formatAttrFactText(ent, found.died ? 'died' : 'born', wanted.label, catalog),
+              sourceShard: found.shard,
+              sourceWire: found.wireId,
+              interest: 4.6,
+            }, wave, 'query.solve');
+          } else {
+            addFinding(circuit, added, {
+              kind: 'missing_attribute',
+              entity: ent.displayName,
+              attr: askedAttr,
+              text: `my knowledge circuits don't record the exact year or era of ${ent.displayName}`,
+              sourceShard: 'none',
+            }, wave, 'query.solve');
+          }
+        }
+      } else if (askedAttr === 'death_year' || askedAttr === 'birth_year') {
+        // The year a lifespan question asks for is often stated by the entity's OWN gloss or
+        // summary ("(37-68)"), so it is read from whichever attribute states a year rather than
+        // from a dedicated date slot the catalog does not keep. Nothing is invented: the sentence
+        // repeats a date the knowledge already records.
+        const found = lifespanFor(ent, catalog);
+        const wanted = askedAttr === 'death_year' ? found?.died : found?.born;
+        if (wanted) {
+          const ordered = orderingVerdict({ circuit, ctx, compared: wanted.chron });
+          addFinding(circuit, added, {
+            kind: 'direct_fact',
+            entity: ent.displayName,
+            attr: askedAttr === 'death_year' ? 'died' : 'born',
+            val: wanted.label,
+            verdict: ordered?.verdict,
+            text: formatAttrFactText(ent, askedAttr === 'death_year' ? 'died' : 'born', wanted.label, catalog),
+            sourceShard: found.shard,
+            sourceWire: found.wireId,
+            interest: 4.6,
+          }, wave, 'query.solve');
+        } else {
           addFinding(circuit, added, {
             kind: 'missing_attribute',
             entity: ent.displayName,
             attr: askedAttr,
-            text: `my knowledge circuits don't record the exact year or era of ${ent.displayName}`,
+            text: `my knowledge circuits don't record the ${askedAttr === 'death_year' ? 'year of death' : 'year of birth'} of ${ent.displayName}`,
             sourceShard: 'none',
           }, wave, 'query.solve');
         }

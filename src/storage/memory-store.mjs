@@ -114,6 +114,18 @@ export class MemoryStore {
     return (this.byToken.get(clean) || []).length;
   }
 
+  tokensWithPrefix(prefix, limit = 64) {
+    const clean = String(prefix ?? '').trim().toLowerCase();
+    if (!clean) return [];
+    const out = [];
+    for (const token of this.byToken.keys()) {
+      if (!token.startsWith(clean)) continue;
+      out.push(token);
+      if (out.length >= limit) break;
+    }
+    return out;
+  }
+
   getStats() {
     return {
       backend: 'memory',

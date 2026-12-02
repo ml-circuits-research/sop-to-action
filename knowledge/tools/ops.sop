@@ -88,3 +88,13 @@
 # intent payload (arg.cap in knowledge/rules/intent/patterns.sop). This op runs that tool, so every
 # strategy answers requests with the same artifact instead of only the decision table doing it.
 @op.intent.dispatch op.decl name=intent.dispatch phase=solve pure=true reads=turn.intent writes=solve.finding summary="Runs the request-type text tool each turn.intent names in its arg.cap payload and publishes the artifact it produces"
+
+# --- M7 CONVERSATIONAL COMPETENCE (answer what is understood) -------------------------------
+# Request intents name these caps in knowledge/rules/intent/patterns.sop and chat.reply dispatches
+# them through intent.dispatch, so every strategy answers creative requests, introspection,
+# comparison and topic switches identically. Each op publishes `solve.finding` data only; the
+# sentences come from knowledge/rules/discourse/patterns.sop.
+@op.text.compose op.decl name=text.compose phase=solve pure=true reads=turn.intent reads=lex.cue reads=solve.finding writes=solve.finding summary="Assembles a short grounded narrative for a creative request from the facts the circuit holds about the topic, or publishes the honest capability answer when the knowledge is too thin"
+@op.knowledge.introspect op.decl name=knowledge.introspect phase=solve pure=false reads=turn.intent writes=solve.finding summary="Enumerates the subject domains the knowledge catalog actually holds (its own domain scan) and publishes the answer"
+@op.compare.explain op.decl name=compare.explain phase=solve pure=true reads=turn.intent reads=turn.entity reads=solve.finding writes=solve.finding summary="Compares two known entities on the attributes both carry, or publishes the honest capability answer for a comparison the catalog cannot ground"
+@op.session.set_topic op.decl name=session.set_topic phase=solve pure=false reads=turn.intent reads=turn.entity writes=solve.finding summary="Applies an explicit topic switch to the session focus and acknowledges it, naming the nearest known topic when the requested one is unknown"

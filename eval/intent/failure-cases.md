@@ -45,3 +45,28 @@ Failure classes:
 - Class `question-kind` divergences are currently patched downstream (guided consults both
   turn.question and turn.intent kinds — see isGreetTurn); the real fix is one authoritative
   kind from the NLU.
+
+## M7 conversational failures (owner live session, ensemble + sqlite, 2026-12-02)
+
+Not NLU misformalizations but request-handling failures the owner observed live; fixed by
+M7 (each item cites the fix). Kept here for soplang-nlu training and as regression memory.
+
+| input | got (before M7) | fixed by | status |
+| --- | --- | --- | --- |
+| `make me a story about Roman emperors` | menu dodge ("Want to stay with emperor or switch...?") | M7.1 text.compose + creative cues | fixed: composed attempt or honest line; NEVER a menu dodge |
+| `write a story` / `stay and write one` | menu dodge / "already touched" | M7.1 | fixed: honest capability line |
+| `what do you know? enumerate 10 topics` | total abstention | M7.2 knowledge.introspect | fixed: enumerates the real catalog domains |
+| `who do you miss?` (after "I will miss sometimes") | anti-repeat block ("said what I have on story...") | M7.3 unless=question_intent | fixed: questions never blocked by anti-repeat |
+| `when he died?` (Nero, gloss has "(37-68)") | "don't record the exact year or era" | M7.4 year-spans extractor | fixed: "Nero died in 68 AD" |
+| `who is the greatest writer alive?` | "Writer is a writes (books...)..." (definition dump + article bug) | M7.5 superlative + M7.8 isVerbForm | fixed: honest "can't rank" + grammar |
+| `how you compare writers?` | "don't record the size or area of writer" (fabricated attribute) | M7.6 comparison op | fixed: honest comparison handling |
+| `switch to superbot` | menu dodge ("We already touched on bot") | M7.7 topic-switch op | fixed: nearest-name honest answer |
+| `who was Traian?` | focus kept "traian?", no alias attempt | M7.9 entity normalization | partial: punctuation stripped + alias lookup; Trajan absent from catalog → clean abstain (needs the alias DATA in the lexicon) |
+
+### Known edge (M8 scope, do not fix by cue)
+`make me a story about Roman emperors` resolves its topic to the intent target ("Roman",
+the first named entity) and composes from the "Roman" gloss — a resident-of-Rome assembly
+instead of a Roman-emperor narrative. The eval case story-request turn 3 codifies the
+current behavior (expected token "Roman"). The proper fix is M8's goal layer resolving
+the requested TOPIC ("Roman emperors" as a concept, head-resolved) before expansion —
+not another cue.

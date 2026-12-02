@@ -188,3 +188,19 @@
 # ("did you know", "my name is", "I live in", "I love ...") or a self-disclosure claim.
 # ==============================================================================
 @ip.smalltalk.fallback intent.pattern name=smalltalk_fallback kind=smalltalk fallback=true arg.target_scope=none priority=10
+
+# ==============================================================================
+# M7 conversational requests — answer what is understood, never a topic menu.
+# Each pattern names the capability that answers it (`arg.cap`); chat.reply dispatches it, so all
+# strategies share one answer. The GENRE a creative request asks for is read from the bound
+# genre_* cue values by the op (data), not baked into the pattern.
+# ==============================================================================
+@ip.creative.request intent.pattern name=creative_request kind=creative when.cue=request_compose when.syntax=imperative arg.cap=text.compose target=%primary_entity priority=94
+@ip.creative.ability intent.pattern name=creative_ability kind=creative when.cue=request_compose when.syntax=interrogative arg.cap=text.compose target=%primary_entity arg.style=ability priority=94
+@ip.introspect intent.pattern name=introspect kind=introspect when.cue=introspect arg.cap=knowledge.introspect arg.target_scope=meta_self priority=94
+@ip.switch intent.pattern name=switch_topic kind=switch_topic when.cue=switch_topic arg.cap=session.set_topic priority=93
+@ip.superlative intent.pattern name=superlative kind=superlative when.cue=superlative when.feature=entity_known=true arg.target_scope=explicit_only priority=92
+@ip.compare intent.pattern name=compare_explain kind=compare when.cue=compare_diff arg.cap=compare.explain target=%first_entity arg.target_scope=explicit_only priority=92
+# A question about the assistant's own feelings ("who do you miss?") is answered by a self-report
+# from the discourse patterns, not by a catalog lookup and not by an abstention.
+@ip.self_report intent.pattern name=self_feeling kind=self_report when.cue=self_feeling arg.target_scope=meta_self priority=93
