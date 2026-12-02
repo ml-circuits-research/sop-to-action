@@ -4,11 +4,21 @@ A translation method is SOP knowledge describing how to replace an obligation in
 
 ## What executes today
 
-A `wire.stage` declares the readable and writable types, stage dependencies, rule world and default preferences. A `graph.rule` joins typed patterns through shared variables in `when`, checks `unless` against the visible circuit, and emits, updates or consumes wires. Multiple `emit` fields can construct one fragment. An `as=?name` binding assigns a generated wire ID that another output can reference using `ref.input=?name`. During execution the interpreter records the rule, matched wire IDs and changes. The scheduler executes ready nodes in waves. The matcher and scheduler have distinct firing and wave budgets. [Stage declarations](../knowledge/stages/program.sop) · [Rule schema](../knowledge/schema/execution/rule.sop) · [Executable fragment and replay tests](../test/wire-executor.test.mjs)
+A `wire.stage` declares the readable and writable types, stage dependencies, rule world and default preferences. A `graph.rule` joins typed patterns through shared variables in `when`, checks `unless` against the visible circuit, and emits, updates or consumes wires. Multiple `emit` fields can construct one fragment. An `as=?name` binding assigns a generated wire ID that a later output can reference, for example with `ref.input=?name`. The interpreter records the rule, matched wire IDs and changes. Rule firings and scheduler waves have separate budgets. [Stage declarations](../knowledge/stages/program.sop) · [Rule schema](../knowledge/schema/execution/rule.sop) · [Executable fragment and replay tests](../test/wire-executor.test.mjs)
 
-The live refinement rule requires one goal and one method in the visible circuit. Adding a second method prevents that rule from firing. The sole lookup method has no declared comparison with another method. The action design supplies candidate operation contracts and example target circuits. A general compiler that selects a method and generates those examples remains to be implemented. [Current refinement rule](../knowledge/stages/plan-refinement/rules.sop) · [Current defaults](../knowledge/preferences/defaults/plan-refinement.sop) · [Target circuits](action-tool-design.md)
+The live refinement stage reads `plan.goal` and `plan.method` and emits a `plan.step`. Its rule is:
 
-## Form to use for new methods
+```sop
+@refine.lookup graph.rule when="plan.goal id=?goal label=?label relation=?relation" when="plan.method id=?method operation=?operation limit=?limit" unless="plan.goal different.id=?goal" unless="plan.method different.id=?method" emit="plan.step ref.goal=?goal ref.method=?method operation=?operation string.label=?label relation=?relation limit=?limit"
+```
+
+The two `when` clauses bind the goal's label and relation and the method's operation and limit. Each `unless` rejects the match if another wire of that type has a different ID. The emitted step points to both originals using `ref.goal` and `ref.method`. The default method sets `operation=lookup` and `limit=8`. Lowering emits a `tool.lookup`, and the native `indexed_lookup` primitive runs it in the next stage. [Live refinement rule](../knowledge/stages/plan-refinement/rules.sop) · [Stage defaults](../knowledge/preferences/defaults/plan-refinement.sop) · [Lowering rules](../knowledge/stages/plan-to-tool/rules.sop) · [Native execution](../src/runtime/program.mjs)
+
+The stage executor supports an optional policy that receives blockage diagnostics and can emit recovery work within the repair budget. In the executor test, a declared policy supplies a missing input and the blocked node then completes. The installed chat stages use the lookup path above. [Declared policy test](../test/wire-executor.test.mjs#L99) · [Installed stages](../knowledge/stages/program.sop)
+
+## Planned method selection and repair
+
+The following contract describes how to extend refinement to compare eligible methods and recover from blockers by changing methods. Today a second visible method prevents the refinement rule from firing. The action tool design supplies candidate operation contracts and example target circuits for a future compiler. [Target circuits](action-tool-design.md)
 
 | Part of the contract | Required meaning |
 | --- | --- |
@@ -33,10 +43,4 @@ The existing comparison fixture is a proposed target for the lowering boundary. 
 
 Supply an input circuit, the visible context and an expected output pattern. Check wire types, joins, role bindings, inherited constraints, evidence and blockers independently of generated IDs and declaration order. Run a transfer case with different entities, a negative case with one unmet precondition, and an intervention that changes just one operand, evidence item or preference. Replay the firing trace. For methods with alternatives, also check the rejected candidate, tie behavior and the bound on repeated repair. The decisive assertion is whether the resulting action circuit computes the requested relation or transformation on controlled inputs.
 
-## Learning candidate rewrites from examples
-
-For an observed stage transition, align the two circuits using typed ports, artifact references and firing witnesses. Keep the changed subgraph and the inputs it depended on. Across successful transitions, replace varying entity IDs and values with variables while retaining shared role and reference constraints. Use failed or contrasting cases to test the resulting guards. This yields a candidate SOP rule. Recorded traces of the current runtime alone can only demonstrate behavior it already executes. [Graph transformation rule inference](https://arxiv.org/abs/2404.02692)
-
-For a new capability with a checkable result, search offline for short, well-typed action circuits, execute each in a fixture world, and retain those that satisfy an independent oracle. Competing circuits may agree on every observed answer. Change one operand, preference, or source fact at a time and recompute the expected result. Keep surviving alternatives explicit until the observations distinguish them. Prefer compact rules that transfer across held-out tasks and penalize false activations. Raw dialogue supplies realistic inputs. User corrections, reference answers and independently specified checks provide different strengths of evidence for the intended behavior. [Programs consistent with observed answers](https://arxiv.org/abs/1606.06900)
-
-A read-only sanity check used single-valued Wikidata birthplace examples generated from the installed graph. The hypothesis space contained a constant answer and single-forward-predicate lookups. Both the constant and the birthplace lookup fit the first entity (Q42). A second entity with a different birthplace eliminated the constant. On 100 further distinct subjects with a single recorded birthplace, the lookup reproduced all 100 stored answers and the constant reproduced zero. This illustrates identification within a deliberately small language, given entity/answer pairs. It does not measure language understanding, independent factual accuracy or general plan induction. Production promotion needs separate tests of the triggering request, neighboring intents, argument bindings, missing evidence and held-out wording.
+See [Learning rules from examples](learning-rules.md) for candidate induction and promotion.
