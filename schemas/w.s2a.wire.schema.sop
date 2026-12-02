@@ -1,4 +1,4 @@
-@w.s2a.wire core.module name=w.s2a.wire version=1 exports=wire.turn exports=wire.service exports=wire.request exports=wire.ambiguity exports=wire.action exports=wire.anaphor exports=wire.pipeline exports=wire.ordered exports=wire.slot exports=wire.job exports=wire.answer exports=wire.transform exports=wire.reply exports=wire.raw exports=wire.boundary exports=wire.header exports=wire.segment exports=wire.text_rules exports=wire.session_delta
+@w.s2a.wire core.module name=w.s2a.wire version=1 exports=wire.turn exports=wire.service exports=wire.request exports=wire.ambiguity exports=wire.action exports=wire.anaphor exports=wire.previous_input exports=wire.pipeline exports=wire.ordered exports=wire.path exports=wire.plan_cursor exports=wire.plan_progress exports=wire.slot exports=wire.job exports=wire.answer exports=wire.transform exports=wire.reply exports=wire.raw exports=wire.boundary exports=wire.header exports=wire.segment exports=wire.text_rules exports=wire.session_delta
 
 @wire.session_delta core.type of=wire.session_delta closed=true
 @wire.session_delta.kind core.slot of=wire.session_delta key=kind kind=atom enum=turn enum=artifact enum=task required=true
@@ -16,6 +16,9 @@
 @wire.service.kind core.slot of=wire.service key=kind kind=atom required=true
 @wire.service.cap core.slot of=wire.service key=cap kind=atom required=true
 @wire.service.requires core.slot of=wire.service key=requires kind=atom required=true
+@wire.service.artifact_kind core.slot of=wire.service key=artifact_kind kind=atom required=true
+@wire.service.empty_artifact_kind core.slot of=wire.service key=empty_artifact_kind kind=atom
+@wire.service.empty_reusable core.slot of=wire.service key=empty_reusable kind=boolean
 @wire.service.arg core.slot of=wire.service key=arg. prefix=true kind=atom kind=string kind=number
 
 @wire.request core.type of=wire.request closed=true
@@ -29,18 +32,40 @@
 @wire.action core.type of=wire.action closed=true
 @wire.action.name core.slot of=wire.action key=name kind=atom required=true
 @wire.action.source core.slot of=wire.action key=source kind=ref type=syntax.clause required=true
+@wire.action.criterion core.slot of=wire.action key=criterion kind=ref type=syntax.nominal
 @wire.anaphor core.type of=wire.anaphor closed=true
 @wire.anaphor.source core.slot of=wire.anaphor key=source kind=ref type=syntax.clause required=true
+@wire.previous_input core.type of=wire.previous_input closed=true
+@wire.previous_input.source core.slot of=wire.previous_input key=source kind=ref type=syntax.clause required=true
 @wire.pipeline core.type of=wire.pipeline closed=true
-@wire.pipeline.first_action core.slot of=wire.pipeline key=first_action kind=atom required=true
-@wire.pipeline.second_action core.slot of=wire.pipeline key=second_action kind=atom required=true
-@wire.pipeline.first core.slot of=wire.pipeline key=first kind=ref type=syntax.clause required=true
-@wire.pipeline.second core.slot of=wire.pipeline key=second kind=ref type=syntax.clause required=true
+@wire.pipeline.actions core.slot of=wire.pipeline key=actions kind=ref type=wire.action many=true required=true
 @wire.pipeline.artifact core.slot of=wire.pipeline key=artifact kind=ref type=text.artifact required=true
 
 @wire.ordered core.type of=wire.ordered closed=true
 @wire.ordered.first core.slot of=wire.ordered key=first kind=ref type=syntax.clause required=true
-@wire.ordered.second core.slot of=wire.ordered key=second kind=ref type=syntax.clause required=true
+@wire.ordered.next core.slot of=wire.ordered key=next kind=ref type=syntax.clause required=true
+
+@wire.path core.type of=wire.path closed=true
+@wire.path.artifact core.slot of=wire.path key=artifact kind=ref type=text.artifact required=true
+@wire.path.clauses core.slot of=wire.path key=clauses kind=ref type=syntax.clause many=true required=true
+@wire.path.actions core.slot of=wire.path key=actions kind=ref type=wire.action many=true required=true
+
+@wire.plan_cursor core.type of=wire.plan_cursor closed=true
+@wire.plan_cursor.pipeline core.slot of=wire.plan_cursor key=pipeline kind=ref type=wire.pipeline required=true
+@wire.plan_cursor.operation core.slot of=wire.plan_cursor key=operation kind=ref type=wire.action required=true
+@wire.plan_cursor.input core.slot of=wire.plan_cursor key=input kind=ref type=text.artifact type=wire.slot required=true
+@wire.plan_cursor.order core.slot of=wire.plan_cursor key=order kind=integer min=1 required=true
+@wire.plan_cursor.steps core.slot of=wire.plan_cursor key=steps kind=ref type=plan.step many=true
+@wire.plan_cursor.intents core.slot of=wire.plan_cursor key=intents kind=ref type=turn.intent many=true
+
+@wire.plan_progress core.type of=wire.plan_progress closed=true
+@wire.plan_progress.pipeline core.slot of=wire.plan_progress key=pipeline kind=ref type=wire.pipeline required=true
+@wire.plan_progress.operation core.slot of=wire.plan_progress key=operation kind=ref type=wire.action required=true
+@wire.plan_progress.result core.slot of=wire.plan_progress key=result kind=ref type=text.artifact type=wire.slot required=true
+@wire.plan_progress.order core.slot of=wire.plan_progress key=order kind=integer min=1 required=true
+@wire.plan_progress.kind core.slot of=wire.plan_progress key=kind kind=atom required=true
+@wire.plan_progress.steps core.slot of=wire.plan_progress key=steps kind=ref type=plan.step many=true required=true
+@wire.plan_progress.intents core.slot of=wire.plan_progress key=intents kind=ref type=turn.intent many=true required=true
 
 @wire.slot core.type of=wire.slot closed=true
 

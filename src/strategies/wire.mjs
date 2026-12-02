@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { Circuit } from '../core/circuit.mjs';
-import { formatSop, attrFirst, attrValues, parseSop, writeVal } from '../core/sop.mjs';
+import { formatSop, attrFirst, parseSop, writeVal } from '../core/sop.mjs';
 import { graphRulePrimitive, parseGraphRules } from '../core/graph-rules.mjs';
 import { replayWaves } from '../core/wave-executor.mjs';
 import { parseWireStages, executeWireStage } from '../core/wire-stages.mjs';
@@ -10,16 +10,36 @@ import { factWireSemantics, loadFactContext } from '../core/fact-wires.mjs';
 import { segmentWire } from '../core/segment-wire.mjs';
 import { materializePriorArtifact } from '../core/session-artifacts.mjs';
 import {
-  ARTIFACT_KINDS, compileTextData, EMPTY_EXTRACTION_KIND, TEXT_DATA_FILE, TEXT_RULE_TYPES, opTextExtract, opTextOutline, opTextProofread, opTextRewrite, opTextSummarize,
+  compileTextData, extractText, outlineText, proofreadText, readBoundPayload, rewriteRegister,
+  summarizeText, TEXT_DATA_FILE, TEXT_RULE_TYPES, wordTokens,
 } from '../rewriters/text-tools.mjs';
 
 const WORLD = new URL('../../knowledge/rules/wire/', import.meta.url);
+function requiredArgument(args, name) {
+  if (!Object.hasOwn(args, name)) throw new Error(`Missing transform argument ${name}`);
+  return args[name];
+}
+
 const transforms = new Map([
-  ['text.proofread', opTextProofread],
-  ['text.summarize', opTextSummarize],
-  ['text.rewrite', opTextRewrite],
-  ['text.outline', opTextOutline],
-  ['text.extract', opTextExtract],
+  ['text.proofread', (text, data, args) =>
+    proofreadText(text, data, { stages: requiredArgument(args, 'stages').split(/\s+/u) })],
+  ['text.summarize', (text, data, args) => {
+    const maxSentences = Number(requiredArgument(args, 'max_sentences'));
+    if (!Number.isSafeInteger(maxSentences) || maxSentences < 1) throw new Error('Invalid summary limit');
+    const stopWords = new Set(wordTokens(requiredArgument(args, 'stop_words')).map(({ t }) => t));
+    return summarizeText(text, data.layout, { maxSentences, stopWords });
+  }],
+  ['text.rewrite', (text, data, args) => rewriteRegister(text, data, requiredArgument(args, 'register'))],
+  ['text.outline', (text, data, args) => ({
+    text: outlineText(text, data.layout, { bullets: requiredArgument(args, 'format') === 'bullets' }).join('\n'),
+  })],
+  ['text.extract', (text, data, args) => {
+    const name = requiredArgument(args, 'extract');
+    const type = data.extractTypes.find((rule) => rule.name === name);
+    if (!type) throw new Error(`Unknown extraction type ${name}`);
+    const { lines, emptyText } = extractText(text, data.layout, type);
+    return { text: emptyText ?? lines.join('\n'), empty: !lines.length };
+  }],
 ]);
 
 const ref = (id) => writeVal(id, 'ref');
@@ -28,8 +48,9 @@ const digest = (text) => createHash('sha256').update(text).digest('hex');
 function transform(inputs, node) {
   const service = inputs.find((wire) => wire.type === 'wire.service');
   const step = inputs.find((wire) => wire.type === 'plan.step');
-  const op = transforms.get(attrFirst(step, 'cap'));
-  if (!op || attrFirst(service, 'cap') !== attrFirst(step, 'cap')) throw new Error(`Unregistered transform on ${node.id}`);
+  const cap = attrFirst(step, 'cap');
+  const op = transforms.get(cap);
+  if (!op || attrFirst(service, 'cap') !== cap) throw new Error(`Unregistered transform on ${node.id}`);
   const circuit = new Circuit(inputs);
   const stepWire = circuit.get(step.id);
   const args = Object.fromEntries(Object.keys(service.attrs)
@@ -38,42 +59,23 @@ function transform(inputs, node) {
   const knowledge = inputs.find((wire) => wire.type === 'wire.text_rules');
   const sop = attrFirst(knowledge, 'sop', '');
   if (!sop || digest(sop) !== attrFirst(knowledge, 'sha256')) throw new Error(`Invalid text-rule snapshot for ${node.id}`);
-  op({ circuit, ctx: {}, args, wave: 0, stepWire, textData: compileTextData(parseSop(sop)) });
-  const findings = circuit.byType('solve.finding').filter((wire) => ARTIFACT_KINDS.has(attrFirst(wire, 'kind')));
-  if (!findings.length) throw new Error(`Transform ${node.id} published no artifact`);
+  const payload = readBoundPayload(circuit, stepWire)?.text;
+  if (!payload) throw new Error(`Transform ${node.id} has no bound payload`);
+  const { text, empty } = op(payload, compileTextData(parseSop(sop)), args);
+  const kind = attrFirst(service, empty ? 'empty_artifact_kind' : 'artifact_kind');
+  if (!text || !kind) throw new Error(`Transform ${node.id} published no artifact`);
   const output = attrFirst(node, 'output');
   const artifact = circuit.makeWire(output, 'text.artifact', {
-    kind: attrFirst(findings[0], 'kind'),
-    text: findings.map((wire) => attrFirst(wire, 'text')).join('\n'),
-    source_shard: attrFirst(findings[0], 'source_shard'),
+    kind,
+    text,
+    source_shard: cap,
     source_wire: node.id,
     origin: 'step',
     status: 'ready',
-    reusable: attrFirst(findings[0], 'kind') === EMPTY_EXTRACTION_KIND ? false : undefined,
+    reusable: empty && service.attrs.empty_reusable ? attrFirst(service, 'empty_reusable') : undefined,
   }, { kind: 'atom', text: 'string', reusable: 'boolean', source_shard: 'string', source_wire: 'atom', origin: 'atom', status: 'atom' });
   circuit.rewriteWire(step.id, { status: ['done'], outputs: [ref(output)] }, { replace: false });
   return { rewrite: [circuit.get(step.id), artifact] };
-}
-
-function reply(inputs, node) {
-  const artifact = inputs.find((wire) => wire.type === 'text.artifact');
-  const goal = inputs.find((wire) => wire.type === 'plan.goal');
-  const text = artifact ? attrFirst(artifact, 'text') : attrFirst(node, 'text');
-  if (!text) throw new Error(`Reply ${node.id} has no text input`);
-  const circuit = new Circuit();
-  const finding = artifact && circuit.makeWire(`${node.id}.finding`, 'solve.finding', {
-    kind: attrFirst(artifact, 'kind'), text, artifact: artifact.id,
-    source_shard: attrFirst(artifact, 'source_shard', 'wire'),
-    source_wire: attrFirst(artifact, 'source_wire', ''),
-  }, { kind: 'atom', text: 'string', artifact: 'ref', source_shard: 'string', source_wire: 'atom' });
-  const move = circuit.makeWire(`${node.id}.move`, 'discourse.move', {
-    order: '1', move: attrFirst(node, 'move'), finding: finding?.id,
-  }, { order: 'atom', move: 'atom', finding: 'ref' });
-  const result = attrFirst(artifact, 'response_status', attrFirst(node, 'result'));
-  const answer = circuit.makeWire(attrFirst(node, 'output'), 'chat.reply', { text, moves: move.id, result },
-    { text: 'string', moves: 'ref', result: 'atom' });
-  const rewrite = goal ? [{ ...goal, attrs: { ...goal.attrs, status: ['ready'] } }] : [];
-  return { add: [finding, move].filter(Boolean), rewrite: [...rewrite, answer] };
 }
 
 const EXECUTION_SOURCES = [
@@ -84,7 +86,6 @@ const EXECUTION_SOURCES = [
 const INTERFACE_SOURCES = new Map([
   ['graph_rewrite', ['../core/graph-rules.mjs']],
   ['artifact_transform', ['./wire.mjs', '../core/fact-wires.mjs', '../rewriters/text-tools.mjs', '../nlu/reader.mjs']],
-  ['publish_reply', ['./wire.mjs']],
   ['delimited_text', ['../core/segment-wire.mjs']],
 ]);
 
@@ -113,10 +114,6 @@ function loadPrograms() {
     ['artifact_transform', ({ ruleWorld }) => {
       if (ruleWorld !== 'native.tools') throw new Error(`Unknown tool world ${ruleWorld}`);
       return new Map([['wire.transform', { execute: transform }], ...factWireSemantics]);
-    }],
-    ['publish_reply', ({ ruleWorld }) => {
-      if (ruleWorld !== 'native.reply') throw new Error(`Unknown reply world ${ruleWorld}`);
-      return new Map([['wire.reply', { execute: reply }]]);
     }],
   ]);
   const declarationSop = readFileSync(new URL('stages.sop', WORLD), 'utf8');

@@ -4,17 +4,25 @@ import { parseSop, readVal, writeVal, attrFirst, attrValues } from './sop.mjs';
 
 // Each selector is one SOP node declaration without its id. Variables join
 // decoded atom/string/ref values. The selector's id slot addresses the node id.
+// all.slot binds the ordered values, adjacent.slot joins neighboring values,
+// outside.slot excludes members of a bound list, and next.slot reads an integer successor.
+// In outputs, refs.slot copies a bound list into repeated reference entries.
 function selector(text, output = false) {
   const [wire, ...extra] = parseSop(`@selector ${text}`);
   if (extra.length) throw new Error(`Expected one graph selector: ${text}`);
   const fields = Object.entries(wire.attrs).flatMap(([key, rawValues]) => rawValues.map((raw) => {
     const mode = key.split('.')[0];
-    const operator = ['matches', 'different'].includes(mode) && !output ? mode : 'equal';
+    const operator = ['matches', 'different', 'adjacent', 'outside'].includes(mode) && !output ? mode : 'equal';
     const slot = operator === 'equal' ? key : key.slice(mode.length + 1);
     const value = readVal(raw);
     if (operator === 'matches' && value.kind === 'var') throw new Error(`Regex is not constant: ${text}`);
     if (output && slot === 'as' && value.kind !== 'var') throw new Error(`Output id must be a variable: ${text}`);
-    return { slot, operator, value, regex: operator === 'matches' ? new RegExp(value.v, 'iu') : null };
+    const pair = operator === 'adjacent' ? value.v.trim().split(/\s+/u).filter(Boolean).map(readVal) : null;
+    if (pair && (value.kind !== 'string' || pair.length !== 2 || pair.some(({ kind, v }) => kind !== 'var' || !v))) {
+      throw new Error(`Adjacent selector requires two variables: ${text}`);
+    }
+    if (operator === 'outside' && value.kind !== 'var') throw new Error(`Outside selector requires a list variable: ${text}`);
+    return { slot, operator, value, pair, regex: operator === 'matches' ? new RegExp(value.v, 'iu') : null };
   }));
   return { type: wire.type, fields };
 }
@@ -31,30 +39,51 @@ export function parseGraphRules(text) {
     const when = attrValues(wire, 'when').map((value) => selector(value));
     const unless = attrValues(wire, 'unless').map((value) => selector(value));
     const emit = attrValues(wire, 'emit').map((value) => selector(value, true));
+    const update = attrValues(wire, 'update').map((value) => selector(value, true));
     const consume = (wire.attrs.consume || []).map(readVal);
-    const attrs = new Set(['stage', 'when', 'unless', 'emit', 'consume']);
+    const attrs = new Set(['stage', 'when', 'unless', 'emit', 'update', 'consume']);
     if (Object.keys(wire.attrs).some((key) => !attrs.has(key))
-      || !Number.isSafeInteger(stage) || stage < 0 || !when.length || (!emit.length && !consume.length)
+      || !Number.isSafeInteger(stage) || stage < 0 || !when.length || (!emit.length && !update.length && !consume.length)
+      || [...emit, ...update].some(({ fields }) => fields.filter(({ slot }) => slot === 'as' || slot === 'at').length > 1)
+      || update.some(({ fields }) => !fields.some(({ slot }) => slot === 'at'))
       || consume.some(({ kind }) => kind !== 'var')) {
       throw new Error(`Invalid graph rule: ${wire.id}`);
     }
-    rules.push({ id: wire.id, stage, when, unless, emit, consume: consume.map(({ v }) => v) });
+    rules.push({ id: wire.id, stage, when, unless, emit, update, consume: consume.map(({ v }) => v) });
   }
   return rules.sort((a, b) => a.stage - b.stage);
 }
 
 function fieldValues(fact, key) {
   if (key === 'id') return [fact.id];
-  for (const prefix of ['first.', 'last.', 'count.']) {
+  for (const prefix of ['first.', 'last.', 'count.', 'all.', 'next.']) {
     if (!key.startsWith(prefix)) continue;
     const items = attrValues(fact, key.slice(prefix.length));
     if (prefix === 'count.') return [String(items.length)];
+    if (prefix === 'all.') return [items];
+    if (prefix === 'next.') {
+      const number = Number(items[0]);
+      return items.length === 1 && /^-?\d+$/u.test(items[0]) && Number.isSafeInteger(number) && Number.isSafeInteger(number + 1)
+        ? [String(number + 1)] : [];
+    }
     return items.length ? [prefix === 'first.' ? items[0] : items.at(-1)] : [];
   }
   return attrValues(fact, key);
 }
 
+function sameValue(left, right) {
+  return Array.isArray(left)
+    ? Array.isArray(right) && left.length === right.length && left.every((value, index) => value === right[index])
+    : left === right;
+}
+
+function bind(binding, variable, actual) {
+  if (!binding.has(variable)) return new Map(binding).set(variable, actual);
+  return sameValue(binding.get(variable), actual) ? binding : null;
+}
+
 function equal(text, literal) {
+  if (Array.isArray(text)) return false;
   return String(text).toLowerCase() === String(literal).toLowerCase();
 }
 
@@ -64,19 +93,30 @@ function* onFact(fact, fields, binding, index = 0) {
     yield binding;
     return;
   }
-  const { slot, operator, value, regex } = field;
+  const { slot, operator, value, pair, regex } = field;
   const variable = value.kind === 'var';
-  for (const actual of fieldValues(fact, slot)) {
+  const values = fieldValues(fact, slot);
+  if (operator === 'adjacent') {
+    for (let position = 1; position < values.length; position++) {
+      const first = bind(binding, pair[0].v, values[position - 1]);
+      const second = first && bind(first, pair[1].v, values[position]);
+      if (second) yield* onFact(fact, fields, second, index + 1);
+    }
+    return;
+  }
+  for (const actual of values) {
     if (operator === 'matches') {
       if (regex.test(actual)) yield* onFact(fact, fields, binding, index + 1);
     } else if (operator === 'different') {
-      if (variable ? binding.has(value.v) && binding.get(value.v) !== actual : !equal(actual, value.v)) {
+      if (variable ? binding.has(value.v) && !sameValue(binding.get(value.v), actual) : !equal(actual, value.v)) {
         yield* onFact(fact, fields, binding, index + 1);
       }
-    } else if (variable && !binding.has(value.v)) {
-      yield* onFact(fact, fields, new Map(binding).set(value.v, actual), index + 1);
-    } else if (variable ? binding.get(value.v) === actual : equal(actual, value.v)) {
-      yield* onFact(fact, fields, binding, index + 1);
+    } else if (operator === 'outside') {
+      const list = binding.get(value.v);
+      if (Array.isArray(list) && !list.includes(actual)) yield* onFact(fact, fields, binding, index + 1);
+    } else {
+      const extended = variable ? bind(binding, value.v, actual) : equal(actual, value.v) && binding;
+      if (extended) yield* onFact(fact, fields, extended, index + 1);
     }
   }
 }
@@ -105,9 +145,16 @@ function stableId(rule, key, position) {
   return `gr.${hash.slice(0, 24)}`;
 }
 
-function prepareOutputs(rule, binding, key) {
+function prepareOutputs(rule, binding, key, active, witnesses) {
   const available = new Map(binding);
-  const ids = rule.emit.map((output, position) => {
+  const outputs = [...rule.emit, ...rule.update];
+  const ids = outputs.map((output, position) => {
+    const target = output.fields.find(({ slot }) => slot === 'at');
+    if (target) {
+      const id = bound(binding, target.value, rule.id);
+      if (!witnesses.includes(id)) throw new Error(`Graph rule ${rule.id} can only replace matched facts`);
+      return id;
+    }
     const id = stableId(rule.id, key, position);
     const binder = output.fields.find((field) => field.slot === 'as');
     if (binder) {
@@ -116,16 +163,26 @@ function prepareOutputs(rule, binding, key) {
     }
     return id;
   });
-  return rule.emit.map((output, position) => {
+  if (new Set(ids).size !== ids.length) throw new Error(`Duplicate graph output in ${rule.id}`);
+  return outputs.map((output, position) => {
     const attrs = {};
     for (const { slot, value } of output.fields) {
-      if (slot === 'as') continue;
+      if (slot === 'as' || slot === 'at') continue;
+      const refs = slot.startsWith('refs.');
       const ref = slot.startsWith('ref.');
-      const field = ref ? slot.slice(4) : slot;
-      (attrs[field] ??= []).push(writeVal(bound(available, value, rule.id),
-        ref ? 'ref' : value.kind === 'var' ? null : value.kind));
+      const string = slot.startsWith('string.');
+      const field = refs ? slot.slice(5) : ref ? slot.slice(4) : string ? slot.slice(7) : slot;
+      const actual = bound(available, value, rule.id);
+      if (refs !== Array.isArray(actual)) throw new Error(`Unexpected list shape for ${slot} in ${rule.id}`);
+      const items = refs ? actual : [actual];
+      const kind = refs || ref ? 'ref' : string ? 'string' : value.kind === 'var' ? null : value.kind;
+      if (items.length) (attrs[field] ??= []).push(...items.map((item) => writeVal(item, kind)));
     }
-    return { id: ids[position], type: output.type, attrs };
+    const id = ids[position];
+    const previous = active.get(id);
+    const update = position >= rule.emit.length;
+    if (update && previous.type !== output.type) throw new Error(`Graph update ${rule.id} changes the type of ${id}`);
+    return { id, type: output.type, attrs: update ? { ...previous.attrs, ...attrs } : attrs };
   });
 }
 
@@ -151,14 +208,24 @@ function activate(rule, index, earlier, active, fired) {
     if (consumed.some((id) => !active.has(id) || !witnesses.includes(id))) {
       throw new Error(`Graph rule ${rule.id} can only consume matched facts`);
     }
-    const produced = prepareOutputs(rule, binding, key);
+    const produced = prepareOutputs(rule, binding, key, active, witnesses);
     const known = new Set([...active.values()].filter((wire) => !consumed.includes(wire.id)).map(factKey));
     const fresh = [];
     // A named output owns an address and can be referenced from other emitted
     // nodes. Unnamed facts with equal content do not need a second identity.
     for (const [position, wire] of produced.entries()) {
       const key = factKey(wire);
-      const named = rule.emit[position].fields.some((field) => field.slot === 'as');
+      const replaced = active.get(wire.id);
+      const output = rule.emit[position];
+      if (replaced && (!output || output.fields.some(({ slot }) => slot === 'at'))) {
+        if (factKey(replaced) === key && !consumed.includes(wire.id)) continue;
+        // Record replacement as an attributed consumption and production.
+        // The primitive coalesces the two into a wave rewrite.
+        if (!consumed.includes(wire.id)) consumed.push(wire.id);
+        fresh.push(wire);
+        continue;
+      }
+      const named = output.fields.some((field) => field.slot === 'as');
       if (!named && known.has(key)) continue;
       known.add(key);
       fresh.push(wire);
@@ -228,10 +295,11 @@ export function graphRulePrimitive(rules, options) {
     reads: new Set(rules.flatMap((rule) => [...rule.when, ...rule.unless].map((selector) => selector.type))),
     execute(input) {
       const { wires, firings } = runGraphProgram(input, rules, options);
-      const previous = new Set(input.map((wire) => wire.id));
+      const previous = new Map(input.map((wire) => [wire.id, wire]));
       const current = new Set(wires.map((wire) => wire.id));
       return {
         add: wires.filter((wire) => !previous.has(wire.id)),
+        rewrite: wires.filter((wire) => previous.has(wire.id) && previous.get(wire.id) !== wire),
         retract: input.filter((wire) => !current.has(wire.id)).map((wire) => wire.id),
         evidence: firings,
       };

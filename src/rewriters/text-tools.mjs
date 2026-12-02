@@ -645,6 +645,27 @@ function joinPreservingLayout(lines, layout) {
   return (listed > 0 ? arr : [arr.join(' ')]).join('\n');
 }
 
+export function summarizeText(text, layout, { maxSentences, stopWords, catalog } = {}) {
+  const sentences = splitSentencesClean(text, layout);
+  if (sentences.length <= 1) return { text, indices: [0], count: sentences.length };
+  const ranked = rankSentenceIndices(sentences, { catalog, stopWords });
+  const indices = ranked.slice(0, Math.max(1, Math.min(maxSentences, sentences.length))).sort((a, b) => a - b);
+  return { text: joinPreservingLayout(indices.map((index) => sentences[index]), layout), indices, count: sentences.length };
+}
+
+export function outlineText(text, layout, { bullets }) {
+  return splitSentencesClean(text, layout).map((sentence) => sentence.trim()).filter(Boolean)
+    .map((item, i) => fillTextTemplate(bullets ? layout.bulletTemplate : layout.numberTemplate, {
+      item: bullets ? stripListMarker(item, layout) : item, index: i + 1,
+    }));
+}
+
+export function extractText(text, layout, type) {
+  const lines = splitSentencesClean(text, layout).map((sentence) => sentence.trim())
+    .filter((sentence) => sentence && extractMatches(sentence, type));
+  return { lines, emptyText: lines.length ? undefined : fillTextTemplate(type.empty, { type: type.name }) };
+}
+
 // =============================================================================
 // Circuit helpers
 // =============================================================================
@@ -765,8 +786,10 @@ export function opTextSummarize({ circuit, ctx, wave, stepWire, args = {}, textD
   const data = textData ?? loadTextData();
   const payload = resolvePayload({ circuit, ctx, data, stepWire });
   if (!payload.text) return { summary: 'no payload to summarize' };
-  const sentences = splitSentencesClean(payload.text, data.layout);
-  if (sentences.length <= 1) {
+  const maxSentences = Number(args.max_sentences) || resolveMaxSentences(circuit, ctx, payload.text, stepWire);
+  const stopWords = args.stop_words === undefined ? (textData ? new Set() : undefined) : new Set(wordTokens(args.stop_words).map(({ t }) => t));
+  const summary = summarizeText(payload.text, data.layout, { maxSentences, stopWords, catalog: ctx.catalog });
+  if (summary.count <= 1) {
     const findings = [findingWire(circuit, {
       kind: 'summary_result',
       text: payload.text,
@@ -777,21 +800,15 @@ export function opTextSummarize({ circuit, ctx, wave, stepWire, args = {}, textD
     publishArtifact({ circuit, wave, viaOp: 'text.summarize', findings });
     return { summary: 'payload is one sentence: returned verbatim' };
   }
-  const maxSentences = Number(args.max_sentences) || resolveMaxSentences(circuit, ctx, payload.text, stepWire);
-  const stopWords = args.stop_words === undefined ? (textData ? new Set() : undefined) : new Set(wordTokens(args.stop_words).map(({ t }) => t));
-  const ranked = rankSentenceIndices(sentences, { catalog: ctx.catalog, stopWords });
-  const keep = ranked.slice(0, Math.max(1, Math.min(maxSentences, sentences.length))).sort((a, b) => a - b);
-  const lines = keep.map((i) => sentences[i]);
-  const text = joinPreservingLayout(lines, data.layout);
   const findings = [findingWire(circuit, {
     kind: 'summary_result',
-    text,
+    text: summary.text,
     sourceShard: 'text.summarize',
     attr: 'extractive',
-    val: keep.map((i) => String(i + 1)).join(','),
+    val: summary.indices.map((i) => String(i + 1)).join(','),
   })];
   publishArtifact({ circuit, wave, viaOp: 'text.summarize', findings });
-  return { summary: `kept ${keep.length}/${sentences.length} sentences (${payload.source})` };
+  return { summary: `kept ${summary.indices.length}/${summary.count} sentences (${payload.source})` };
 }
 
 /**
@@ -838,13 +855,12 @@ export function opTextOutline({ circuit, ctx, wave, stepWire, args = {}, textDat
   const data = textData ?? loadTextData();
   const payload = resolvePayload({ circuit, ctx, data, stepWire });
   if (!payload.text) return { summary: 'no payload to outline' };
-  const items = splitSentencesClean(payload.text, data.layout).map((s) => s.trim()).filter(Boolean);
-  if (!items.length) return { summary: 'no items to outline' };
   const bullets = args.format === undefined ? wantsBullets(circuit) : args.format === 'bullets';
-  const findings = items.map((item, i) => findingWire(circuit, {
+  const items = outlineText(payload.text, data.layout, { bullets });
+  if (!items.length) return { summary: 'no items to outline' };
+  const findings = items.map((text, i) => findingWire(circuit, {
     kind: 'outline_result',
-    text: fillTextTemplate(bullets ? data.layout.bulletTemplate : data.layout.numberTemplate,
-      { item: bullets ? stripListMarker(item, data.layout) : item, index: i + 1 }),
+    text,
     sourceShard: 'text.outline',
     attr: bullets ? 'bullets' : 'numbered',
     val: String(i + 1),
@@ -866,12 +882,11 @@ export function opTextExtract({ circuit, ctx, wave, stepWire, args = {}, textDat
   const wanted = args.extract || attrFirst(stepWire, 'arg.extract', attrFirst(intent, 'arg.extract', data.defaultExtraction));
   const type = data.extractTypes.find((t) => t.name === wanted)
     || data.extractTypes.find((t) => t.name === data.defaultExtraction);
-  const sentences = splitSentencesClean(payload.text, data.layout).map((s) => s.trim()).filter(Boolean);
-  const matches = sentences.filter((s) => extractMatches(s, type));
+  const { lines: matches, emptyText } = extractText(payload.text, data.layout, type);
   if (!matches.length) {
     const finding = findingWire(circuit, {
       kind: EMPTY_EXTRACTION_KIND,
-      text: fillTextTemplate(type.empty, { type: type.name }),
+      text: emptyText,
       sourceShard: 'text.extract',
       attr: type.name,
       val: '0',

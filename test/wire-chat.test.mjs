@@ -1,10 +1,39 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { Circuit } from '../src/core/circuit.mjs';
+import { graphRulePrimitive, parseGraphRules } from '../src/core/graph-rules.mjs';
+import { executeWireStage, parseWireStages } from '../src/core/wire-stages.mjs';
 import { fingerprintWireProgram, runWireTurn } from '../src/strategies/wire.mjs';
 import { attrFirst, attrValues } from '../src/core/sop.mjs';
 import { DEFAULT_STRATEGY, LEGACY_STRATEGIES, createSynthesizer } from '../src/index.mjs';
 import { formatDebug } from '../demo-chat/debug.mjs';
+
+test('the production reply rule controls publication from the same frozen circuit', async () => {
+  const synth = await createSynthesizer({ nluStrategy: 'hmm-rules' });
+  try {
+    const result = await synth.createSession().turn('Copyedit this: i flew away.', { captureStages: true });
+    const snapshot = result.stages.find((frame) => frame.stage.startsWith('result_to_reply input'));
+    const input = Circuit.fromSop(snapshot.sop).wires;
+    const worlds = new URL('../knowledge/rules/wire/', import.meta.url);
+    const stage = parseWireStages(readFileSync(new URL('stages.sop', worlds), 'utf8')).get('result_to_reply');
+    const source = readFileSync(new URL(stage.ruleWorld, worlds), 'utf8');
+    const amended = source.replace('at=?slot string.text=?text ref.moves=?discourse',
+      'at=?slot string.text=Published ref.moves=?discourse');
+    const run = (rules) => executeWireStage(input, stage, new Map([
+      [stage.entry, graphRulePrimitive(parseGraphRules(rules))],
+    ]));
+    const baseline = run(source);
+    const intervened = run(amended);
+    const lookup = (execution, type) => execution.outputs.find((wire) => wire.type === type);
+    assert.equal(attrFirst(lookup(baseline, 'chat.reply'), 'text'), result.reply);
+    assert.ok(result.meta.wireStages.find(({ name }) => name === stage.name).proof.selectedReply
+      .graphRules.includes('wire.reply.artifact'));
+    assert.equal(attrFirst(lookup(intervened, 'chat.reply'), 'text'), 'Published');
+  } finally {
+    await synth.close();
+  }
+});
 
 test('public default wire chat replays held-out syntax, prior artifact and a composed text pipeline', async () => {
   const synth = await createSynthesizer({ nluStrategy: 'hmm-rules' });
@@ -66,8 +95,8 @@ test('public default wire chat replays held-out syntax, prior artifact and a com
       const graphRules = result.meta.wireStages.flatMap((stage) => stage.waves)
         .flatMap((wave) => wave.firings)
         .flatMap((firing) => (firing.evidence || []).map(({ rule }) => rule));
-      assert.ok(graphRules.includes('wire.request.ordered_pair'));
-      assert.ok(graphRules.includes('wire.plan.ordered_pair'));
+      assert.ok(graphRules.includes('wire.request.pipeline'));
+      assert.equal(graphRules.filter((rule) => rule === 'wire.plan.pipeline_step').length, 2);
       assert.equal(graphRules.filter((rule) => rule === 'wire.invoke.transform').length, 2);
     }
 
