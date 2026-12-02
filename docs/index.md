@@ -10,6 +10,8 @@ The design experiments test entity continuity across turns and preservation of o
 
 For an end-to-end example, follow an English request to summarize a pasted passage through a shared semantic directive, its sentence-count constraint, tool results and the actual chat reply. The same source contract also supplies wording edits. [Validating supplied text stage by stage](supplied-text.md)
 
+The ordered reshape tool copies source payload into bullet lines or a paragraph, with exact input and output ranges for every unit. [Reshape contracts and measured transfer](reshape.md)
+
 The semantic stage records which words belong together, which references can be resolved, and what survives into the next turn. One replay follows “its” from a precise source span to Uruguay and a separate capital lookup. Another follows the same object into an email and then a revision. [Semantic evidence, constraints, and context](semantic-stage.md) · [Rule compression and experiments](learning-rules.md#prioritized-compression-experiments)
 
 The same pipeline can also compile a bounded arithmetic expression into ordered operations, calculate differences or a conditional continuation for an explicit sample sequence, transform a supplied text span, and extract a sentence-bounded summary from a passage included in the request. The evaluation page shows how these methods performed on real benchmark turns. [Measured benchmark iteration](evaluation.md#computational-tasks-on-the-conversation-benchmark) · [Supplied-passage example](architecture.md#extract-a-summary-from-a-supplied-passage)

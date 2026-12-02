@@ -26,8 +26,8 @@ Declares how the reader separates an opted-in directive from a supplied passage.
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
-| `purpose` | 1 | atom | Consumer of the envelope. Installed values are `extract`, `edit`, and `document`. |
-| `directive_role` | 0–1 | `affirmative_operation` | Allows the shared rules to attest an affirmative imperative or second-person modal instruction over the bounded passage. Edit and extract opt in. A layout alone determines source boundaries. |
+| `purpose` | 1 | atom | Consumer of the envelope. Installed values are `extract`, `edit`, `reshape`, and `document`. |
+| `directive_role` | 0–1 | `affirmative_operation` | Allows the shared rules to attest an affirmative imperative or second-person modal instruction over the bounded passage. Edit, extract, and reshape opt in. A layout alone determines source boundaries. |
 | `verb` | 1+ | string | Lowercase opening verb that opts into this boundary. |
 | `prefix` | 0+ | string | Lowercase phrase of one to four words permitted before the verb, such as `please` or `could you`. |
 | `marker_slot` | 0+ | ref to `nlu.marker_slot` | Ordered word slots defining the source marker. |
@@ -1949,6 +1949,98 @@ Auditable outcome of source selection. Successful results carry the text and the
 | `span` | 0+ | ref to `cnl.source_span` | Selected source spans in order. |
 | `text` | 0–1 | string | Verbatim text, or the ordered selected sentences joined by one space. |
 | `status` | 1 | enum (`excerpt_found`, `excerpt_short`, `excerpt_invalid`, `excerpt_limit`) | Typed outcome of selection. |
+
+## Reshaping a supplied passage
+
+Reshape preserves each source payload in order. It converts one complete source sentence per bullet or joins consecutively numbered items into a single paragraph. Budgets and exact spans use the original supplied text.
+
+### `ground.reshape_frame`
+
+Temporary witness for a verified directive with an owned source nominal and output format. Planning still has to discharge any wording-preservation clause and account for the rest of the syntax.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `source` | 1 | ref to `turn.passage` | Admitted source text. |
+| `clause` | 1 | ref to `syntax.clause` | Verified outer directive. |
+| `object` | 1 | ref to `syntax.nominal` | Directive's sole source object. |
+| `format` | 1 | ref to `syntax.nominal` | Requested output layout and any stated count. |
+| `link` | 1 | ref to `syntax.relation` | Relation tying the format to the directive. |
+| `listener` | 0+ | ref to `syntax.nominal` | Verified subject carried by the modal frame. |
+
+### `ground.reshape_scope`
+
+Closed syntax scope after accounting for the source, layout, and any supported explicit wording-preservation clause.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `source` | 1 | ref to `turn.passage` | Admitted source text. |
+| `clause` | 1 | ref to `syntax.clause` | Outer directive whose scope was checked. |
+| `object` | 1 | ref to `syntax.nominal` | Source object whose shape must match the method. |
+| `format` | 1 | ref to `syntax.nominal` | Owned output format. |
+| `link` | 1 | ref to `syntax.relation` | Owned format attachment. |
+
+### `ground.reshape_count`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `format` | 1 | ref to `syntax.nominal` | Bullet format that owns the exact count expression. |
+| `token` | 1 | string | Count spelling resolved as a cardinal word or digit sequence. |
+
+### `plan.reshape_goal`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `source` | 1 | ref to `turn.passage` | Supplied text to reshape. |
+| `clause` | 1 | ref to `syntax.clause` | Directive that establishes the goal. |
+| `input_unit` | 1 | `sentence`, `numbered_line` | Unit of source content to preserve. |
+| `output_layout` | 1 | `bullet_lines`, `single_paragraph` | Layout requested for those units. |
+| `count` | 0–1 | integer 1–99 | Exact bullet count when grounding bullet output. Paragraph goals use the fixed layout cardinality and omit this field, so every numbered item is retained. |
+
+### `plan.reshape_method`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `input_unit` | 1 | `sentence`, `numbered_line` | Source unit this method can preserve. |
+| `output_layout` | 1 | `bullet_lines`, `single_paragraph` | Layout this method can produce from those units. |
+
+### `plan.reshape_step`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `goal` | 1 | ref to `plan.reshape_goal` | Exact request implemented. |
+| `method` | 1 | ref to `plan.reshape_method` | Uniquely compatible reshape method. |
+| `source` | 1 | ref to `turn.passage` | Passage carried through from the goal. |
+| `input_unit` | 1 | `sentence`, `numbered_line` | Source unit agreed by the goal and method. |
+| `output_layout` | 1 | `bullet_lines`, `single_paragraph` | Layout agreed by the goal and method. |
+| `count` | 0–1 | integer 1–99 | Exact count carried through from the goal when present. |
+
+### `tool.reshape`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `input` | 1+ | ref to `plan.reshape_step`, `plan.reshape_goal`, `plan.reshape_method`, `turn.passage`, or `turn.input` | Invocation requires exactly one of each, with matching roles and source offsets. |
+
+### `tool.reshape_result`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `invocation` | 1 | ref to `tool.reshape` | Invocation that produced the result. |
+| `step` | 1 | ref to `plan.reshape_step` | Reshape execution contract. |
+| `source` | 1 | ref to `turn.passage` | Passage used by that contract. |
+| `status` | 1 | `reshape_found`, `reshape_invalid`, `reshape_unsupported`, `reshape_count_mismatch`, `reshape_limit` | Successful transformation, inconsistent evidence, unsupported source or layout, exact count mismatch, or exceeded limit. |
+| `value` | 0–1 | string | Complete transformed text on success. |
+| `unit` | 0+ | ref to `tool.reshape_unit` | Ordered span proofs, one for each retained payload on success. |
+
+### `tool.reshape_unit`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `source` | 1 | ref to `turn.passage` | Passage containing the preserved payload. |
+| `source_start` | 1 | integer ≥ 1 | Inclusive UTF-16 offset in the original turn. |
+| `source_end` | 1 | integer ≥ 1 | Exclusive UTF-16 offset in the original turn. |
+| `output_start` | 1 | integer ≥ 0 | Inclusive UTF-16 offset in the reshaped value. |
+| `output_end` | 1 | integer ≥ 1 | Exclusive UTF-16 offset in the reshaped value. |
+| `text` | 1 | string | Exact identical payload at both ranges. |
 
 ## Editing a supplied passage
 
