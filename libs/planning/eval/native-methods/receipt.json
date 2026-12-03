@@ -1,0 +1,356 @@
+{
+  "source": {
+    "mtbench": {
+      "turns": 160,
+      "fixtureSha256": "18ce02f3ce9cadcb02ad397d4d91641addc9daa4feaa01240fcd98cb9b8e6186",
+      "captureSha256": "c572ecb73a755078bf34148707bcefb0e43f3e1bd0dc154abbc75ad225fb42cd"
+    },
+    "ifeval": {
+      "turns": 220,
+      "fixtureSha256": "72ee2e562ae9d2a1aa8e8ec5d66cd07a2c555fc605ea8eea7a7791a327c6e963",
+      "captureSha256": "8d1d702c30ab8f28286d8bd650b425dadef08edb9c3c48197c69239b71db0f93"
+    },
+    "arc": {
+      "turns": 100,
+      "fixtureSha256": "23252fe311a44979e9c975374aec580bf4e15dd95ef3cc87c4358e1bc13b763d",
+      "captureSha256": "b632308273fc1a01c3c5b373036147200eae0d4725ca08c54daf2119327edc52"
+    }
+  },
+  "eventCatalogSha256": "f052ddc0d2a9247164a6af3293237f0a12dc19c02eafd454de607e7f4b009610",
+  "methodCatalogSha256": "f985c7d45226a8aa88e0bd0db0344478567569ed73e0be82a3763a6288776ce0",
+  "all": {
+    "turns": 480,
+    "turnsWithNativeContext": 71,
+    "admittedA2Turns": 480,
+    "a2Outcomes": {
+      "goal_hypotheses": 419,
+      "no_licensed_goal": 39,
+      "missing_syntax": 22
+    },
+    "a2Goals": 698,
+    "turnsWithEventFrames": 139,
+    "eventFrames": 140,
+    "eventRoles": {
+      "supported": 132,
+      "alternatives": 6,
+      "open": 3
+    },
+    "eventForms": {
+      "imperative": 134,
+      "interrogative": 6
+    },
+    "eventPolarities": {
+      "unmarked": 140
+    },
+    "admittedUnframedA3Turns": 480,
+    "admittedFramedA3Turns": 480,
+    "unframedObligations": 698,
+    "framedObligations": 698,
+    "obligationsWithEventEvidence": 140,
+    "admittedUnframedMethodTurns": 480,
+    "unframedMethodStatuses": {
+      "no_candidates": 419,
+      "no_licensed_goal": 39,
+      "missing_syntax": 22
+    },
+    "unframedCandidates": 0,
+    "admittedFramedMethodTurns": 480,
+    "framedMethodStatuses": {
+      "eligible": 100,
+      "no_candidates": 289,
+      "no_licensed_goal": 39,
+      "pending": 30,
+      "missing_syntax": 22
+    },
+    "turnsWithCandidates": 130,
+    "turnsWithEligibleCandidate": 100,
+    "turnsWithOnlyPendingCandidates": 30,
+    "eventsWithCandidates": 130,
+    "eventsWithoutCandidates": 10,
+    "obligationsWithCandidates": 130,
+    "obligationsWithEligibleCandidate": 100,
+    "obligationsWithOnlyPendingCandidates": 30,
+    "obligationsWithMultipleCandidates": 0,
+    "obligationsWithMultipleResultKinds": 0,
+    "candidates": {
+      "eligible": 100,
+      "pending": 30
+    },
+    "resultKinds": {
+      "artifact_structure_specification": {
+        "eligible": 100,
+        "pending": 30
+      }
+    },
+    "methods": {
+      "native_method.prepare_structure": {
+        "eligible": 100,
+        "pending": 30
+      }
+    },
+    "bindings": {
+      "bound": 123,
+      "open": 2,
+      "ambiguous": 5,
+      "unverified": 0
+    },
+    "bindingsByValueKind": {
+      "nominal_mention": {
+        "bound": 123,
+        "ambiguous": 5,
+        "open": 2
+      }
+    },
+    "blockers": 39,
+    "blockerReasons": {
+      "question_form": 5,
+      "dependent_scope_open": 19,
+      "response_constraint_unresolved": 7,
+      "pending_required_parameter": 7,
+      "response_target_unresolved": 1
+    },
+    "projectedCallWires": 0
+  },
+  "byPool": {
+    "mtbench": {
+      "turns": 160,
+      "turnsWithNativeContext": 71,
+      "admittedA2Turns": 160,
+      "a2Outcomes": {
+        "goal_hypotheses": 135,
+        "no_licensed_goal": 16,
+        "missing_syntax": 9
+      },
+      "a2Goals": 197,
+      "turnsWithEventFrames": 17,
+      "eventFrames": 17,
+      "eventRoles": {
+        "supported": 17
+      },
+      "eventForms": {
+        "imperative": 16,
+        "interrogative": 1
+      },
+      "eventPolarities": {
+        "unmarked": 17
+      },
+      "admittedUnframedA3Turns": 160,
+      "admittedFramedA3Turns": 160,
+      "unframedObligations": 197,
+      "framedObligations": 197,
+      "obligationsWithEventEvidence": 17,
+      "admittedUnframedMethodTurns": 160,
+      "unframedMethodStatuses": {
+        "no_candidates": 135,
+        "no_licensed_goal": 16,
+        "missing_syntax": 9
+      },
+      "unframedCandidates": 0,
+      "admittedFramedMethodTurns": 160,
+      "framedMethodStatuses": {
+        "eligible": 9,
+        "no_candidates": 122,
+        "no_licensed_goal": 16,
+        "pending": 4,
+        "missing_syntax": 9
+      },
+      "turnsWithCandidates": 13,
+      "turnsWithEligibleCandidate": 9,
+      "turnsWithOnlyPendingCandidates": 4,
+      "eventsWithCandidates": 13,
+      "eventsWithoutCandidates": 4,
+      "obligationsWithCandidates": 13,
+      "obligationsWithEligibleCandidate": 9,
+      "obligationsWithOnlyPendingCandidates": 4,
+      "obligationsWithMultipleCandidates": 0,
+      "obligationsWithMultipleResultKinds": 0,
+      "candidates": {
+        "eligible": 9,
+        "pending": 4
+      },
+      "resultKinds": {
+        "artifact_structure_specification": {
+          "eligible": 9,
+          "pending": 4
+        }
+      },
+      "methods": {
+        "native_method.prepare_structure": {
+          "eligible": 9,
+          "pending": 4
+        }
+      },
+      "bindings": {
+        "bound": 13,
+        "open": 0,
+        "ambiguous": 0,
+        "unverified": 0
+      },
+      "bindingsByValueKind": {
+        "nominal_mention": {
+          "bound": 13
+        }
+      },
+      "blockers": 5,
+      "blockerReasons": {
+        "question_form": 1,
+        "dependent_scope_open": 3,
+        "response_constraint_unresolved": 1
+      },
+      "projectedCallWires": 0
+    },
+    "ifeval": {
+      "turns": 220,
+      "turnsWithNativeContext": 0,
+      "admittedA2Turns": 220,
+      "a2Outcomes": {
+        "goal_hypotheses": 211,
+        "no_licensed_goal": 2,
+        "missing_syntax": 7
+      },
+      "a2Goals": 391,
+      "turnsWithEventFrames": 122,
+      "eventFrames": 123,
+      "eventRoles": {
+        "supported": 115,
+        "alternatives": 6,
+        "open": 3
+      },
+      "eventForms": {
+        "imperative": 118,
+        "interrogative": 5
+      },
+      "eventPolarities": {
+        "unmarked": 123
+      },
+      "admittedUnframedA3Turns": 220,
+      "admittedFramedA3Turns": 220,
+      "unframedObligations": 391,
+      "framedObligations": 391,
+      "obligationsWithEventEvidence": 123,
+      "admittedUnframedMethodTurns": 220,
+      "unframedMethodStatuses": {
+        "no_candidates": 211,
+        "no_licensed_goal": 2,
+        "missing_syntax": 7
+      },
+      "unframedCandidates": 0,
+      "admittedFramedMethodTurns": 220,
+      "framedMethodStatuses": {
+        "no_candidates": 94,
+        "eligible": 91,
+        "pending": 26,
+        "no_licensed_goal": 2,
+        "missing_syntax": 7
+      },
+      "turnsWithCandidates": 117,
+      "turnsWithEligibleCandidate": 91,
+      "turnsWithOnlyPendingCandidates": 26,
+      "eventsWithCandidates": 117,
+      "eventsWithoutCandidates": 6,
+      "obligationsWithCandidates": 117,
+      "obligationsWithEligibleCandidate": 91,
+      "obligationsWithOnlyPendingCandidates": 26,
+      "obligationsWithMultipleCandidates": 0,
+      "obligationsWithMultipleResultKinds": 0,
+      "candidates": {
+        "eligible": 91,
+        "pending": 26
+      },
+      "resultKinds": {
+        "artifact_structure_specification": {
+          "eligible": 91,
+          "pending": 26
+        }
+      },
+      "methods": {
+        "native_method.prepare_structure": {
+          "eligible": 91,
+          "pending": 26
+        }
+      },
+      "bindings": {
+        "bound": 110,
+        "open": 2,
+        "ambiguous": 5,
+        "unverified": 0
+      },
+      "bindingsByValueKind": {
+        "nominal_mention": {
+          "bound": 110,
+          "ambiguous": 5,
+          "open": 2
+        }
+      },
+      "blockers": 34,
+      "blockerReasons": {
+        "response_constraint_unresolved": 6,
+        "dependent_scope_open": 16,
+        "question_form": 4,
+        "pending_required_parameter": 7,
+        "response_target_unresolved": 1
+      },
+      "projectedCallWires": 0
+    },
+    "arc": {
+      "turns": 100,
+      "turnsWithNativeContext": 0,
+      "admittedA2Turns": 100,
+      "a2Outcomes": {
+        "goal_hypotheses": 73,
+        "no_licensed_goal": 21,
+        "missing_syntax": 6
+      },
+      "a2Goals": 110,
+      "turnsWithEventFrames": 0,
+      "eventFrames": 0,
+      "eventRoles": {},
+      "eventForms": {},
+      "eventPolarities": {},
+      "admittedUnframedA3Turns": 100,
+      "admittedFramedA3Turns": 100,
+      "unframedObligations": 110,
+      "framedObligations": 110,
+      "obligationsWithEventEvidence": 0,
+      "admittedUnframedMethodTurns": 100,
+      "unframedMethodStatuses": {
+        "no_candidates": 73,
+        "no_licensed_goal": 21,
+        "missing_syntax": 6
+      },
+      "unframedCandidates": 0,
+      "admittedFramedMethodTurns": 100,
+      "framedMethodStatuses": {
+        "no_candidates": 73,
+        "no_licensed_goal": 21,
+        "missing_syntax": 6
+      },
+      "turnsWithCandidates": 0,
+      "turnsWithEligibleCandidate": 0,
+      "turnsWithOnlyPendingCandidates": 0,
+      "eventsWithCandidates": 0,
+      "eventsWithoutCandidates": 0,
+      "obligationsWithCandidates": 0,
+      "obligationsWithEligibleCandidate": 0,
+      "obligationsWithOnlyPendingCandidates": 0,
+      "obligationsWithMultipleCandidates": 0,
+      "obligationsWithMultipleResultKinds": 0,
+      "candidates": {
+        "eligible": 0,
+        "pending": 0
+      },
+      "resultKinds": {},
+      "methods": {},
+      "bindings": {
+        "bound": 0,
+        "open": 0,
+        "ambiguous": 0,
+        "unverified": 0
+      },
+      "bindingsByValueKind": {},
+      "blockers": 0,
+      "blockerReasons": {},
+      "projectedCallWires": 0
+    }
+  }
+}
