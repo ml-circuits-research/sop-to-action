@@ -2,6 +2,8 @@ import { Circuit } from '../../kernel/src/circuit.mjs';
 import { attrValues, readVal } from '../../kernel/src/sop.mjs';
 
 const decimal = /^(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)$/u;
+const symbol = /^[^\p{L}\p{M}\p{N}_\s]$/u;
+const identifier = /^[\p{L}\p{M}_][\p{L}\p{M}\p{N}_]*$/u;
 const scanPattern = /[0-9]+(?:\.[0-9]+)?|\.[0-9]+|[\p{L}\p{M}_][\p{L}\p{M}\p{N}_]*|[^\s]/gu;
 const maxTokens = 40;
 const maxDepth = 24;
@@ -55,6 +57,7 @@ function lexemePolicy(wire, operators) {
   const surface = one(wire, 'surface', 'string');
   const literal = one(wire, 'literal', 'string');
   const refs = slots(wire, 'operator', 'ref');
+  const boundary = one(wire, 'decimal_right_boundary', 'atom');
   if (wire?.type !== 'expr.lexeme' || !surface || surface.length > 128 || !refs
       || (wire.attrs.literal?.length && !decimal.test(literal ?? ''))) return null;
   const parts = scan(surface).map(part => part.key);
@@ -62,7 +65,12 @@ function lexemePolicy(wire, operators) {
   const uses = refs.map(id => operators.get(id));
   if (uses.some(op => !op) || new Set(uses.map(op => op.fixity)).size !== uses.length
       || (literal === undefined) === (uses.length === 0)) return null;
-  return { id: wire.id, parts, literal, uses };
+  if (wire.attrs.decimal_right_boundary?.length && !['true', 'false'].includes(boundary)) return null;
+  const decimalRightBoundary = boundary === 'true';
+  if (decimalRightBoundary && (!uses.length || parts.length !== 2 || !symbol.test(parts[0]) || !identifier.test(parts[1]))) {
+    return null;
+  }
+  return { id: wire.id, parts, literal, uses, decimalRightBoundary };
 }
 
 function grammarPolicy(grammar, refs, inputs) {
@@ -98,6 +106,23 @@ function grammarPolicy(grammar, refs, inputs) {
   return { byFirst, punctuation };
 }
 
+// General scanner atoms keep identifiers intact. A flagged symbolic operator
+// may separate a trailing decimal from its own declared identifier part.
+function compactOperand(lexeme, scanned, index) {
+  if (!lexeme.decimalRightBoundary) return null;
+  const part = scanned[index + 1];
+  const word = lexeme.parts[1];
+  if (!part || part.text.slice(0, word.length).toLowerCase() !== word) return null;
+  const value = part.text.slice(word.length);
+  if (!/^[0-9]+$/u.test(value)) return null;
+  const next = scanned[index + 2];
+  const fraction = next?.start === part.end && /^\.[0-9]+$/u.test(next.text);
+  const split = part.start + word.length;
+  const operator = { ...part, text: part.text.slice(0, word.length), key: word, end: split };
+  const number = { text: value + (fraction ? next.text : ''), start: split, end: fraction ? next.end : part.end };
+  return { lexeme, operator, number: { ...number, key: number.text }, consumed: fraction ? 2 : 1 };
+}
+
 function tokenize(raw, offset, policy) {
   const scanned = scan(raw, offset);
   if (scanned.length > maxTokens * 8) return { reason: 'budget' };
@@ -105,8 +130,17 @@ function tokenize(raw, offset, policy) {
   for (let index = 0; index < scanned.length;) {
     if (tokens.length === maxTokens) return { reason: 'budget' };
     const first = scanned[index];
-    const lexeme = policy.byFirst.get(first.key)?.find(candidate =>
+    const candidates = policy.byFirst.get(first.key) ?? [];
+    let lexeme = candidates.find(candidate =>
       candidate.parts.every((part, shift) => scanned[index + shift]?.key === part));
+    const compact = candidates.filter(candidate => candidate.parts.length > (lexeme?.parts.length ?? 0))
+      .map(candidate => compactOperand(candidate, scanned, index)).filter(Boolean);
+    if (compact.length > 1) return { reason: 'token' };
+    if (compact.length) {
+      const [match] = compact;
+      scanned.splice(index + 1, match.consumed, match.operator, match.number);
+      lexeme = match.lexeme;
+    }
     if (lexeme) {
       const end = scanned[index + lexeme.parts.length - 1].end;
       tokens.push({

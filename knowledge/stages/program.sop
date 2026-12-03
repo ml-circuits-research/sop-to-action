@@ -840,7 +840,7 @@
   input_type=tool.text_result input_type=plan.label_choice
   input_type=turn.context input_type=session.focus
   input_type=plan.step input_type=plan.goal input_type=syntax.relation input_type=syntax.nominal
-  internal_type=cnl.result_phrase internal_type=cnl.comparison_status
+  internal_type=cnl.result_phrase internal_type=cnl.comparison_status internal_type=cnl.property_terminal
   carry_type=session.focus output_type=session.focus
   output_type=cnl.property_statement output_type=cnl.comparison output_type=cnl.render
   rule_world=result-to-reply/article-summary.sop context_world=cnl/article-summary.sop input_type=tool.article_summary_result input_type=plan.article_title_unverified

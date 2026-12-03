@@ -15,5 +15,6 @@ The same saved reader snapshot drives both runtimes and binds the ordered prompt
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Baseline `417d5c2` | 0/5 | 0/5 | 0/4 | 0/14 | 8/8 |
 | Directed property requests | 4/5 | 5/5 | 4/4 | 13/14 | 8/8 |
+| Shared relation-noun ports | 5/5 | 5/5 | 4/4 | 14/14 | 8/8 |
 
-All 22 BrainVSS entries were scorable. The candidate delivered eleven verified facts, one correct missing result, and one correct ambiguity. The remaining request used “Provide” and stayed unsupported.
+All 22 BrainVSS entries were scorable in both runs. The first directed-property strategy delivered eleven verified facts, one correct missing result, and one correct ambiguity. The shared relation-noun ports recovered the remaining direct request, “Provide the currency of Laos,” with one sourced lookup and a verified reply. The original eight controls still passed.

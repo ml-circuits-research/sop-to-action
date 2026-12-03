@@ -298,3 +298,17 @@ test('planning rechecks current raw nodes against earlier completed expression v
     assertDenied(runStage('syntax_to_plan', crossed), wire.type + ' changed after validation');
   }
 });
+
+test('compact declared percentage aliases preserve the operand through verification and execution', async () => {
+  for (const [expression, expected] of [['18%of250', '45'], ['20%OF12.5', '2.5'], ['30% of250', '75']]) {
+    const turn = await run('Compute ' + expression + '.', [
+      '@command syntax.clause form=imperative verb="Compute" complement=$operand',
+      '@operand syntax.nominal head=' + JSON.stringify(expression),
+    ].join('\n'));
+    assert.equal(turn.reply, expected, expression);
+    const compact = one(turn.circuit.wires, 'expr.token', wire => attrFirst(wire, 'lexeme') === 'expr.lexeme.pct_of');
+    const operator = attrFirst(compact, 'text');
+    assert.equal(operator.replace(/\s+/gu, '').toLowerCase(), '%of');
+    assert.equal(Number(attrFirst(compact, 'end')) - Number(attrFirst(compact, 'start')), operator.length);
+  }
+});

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { artifactRevisionCases } from '../../../eval/stages/artifact-revision-cases.mjs';
+import { loadLegacyStageCase } from '../../evaluation/legacy-fixture.mjs';
 import { attrFirst, parseSop } from '../../kernel/src/sop.mjs';
 import { executeWireStage } from '../../kernel/src/wire-stages.mjs';
 import { createSynthesizer } from '../../../src/index.mjs';
@@ -198,7 +198,7 @@ test('well-typed crossed or expired selection evidence cannot authorize a revisi
     'candidate-crosses-current-turn', 'reference-crosses-current-turn',
     'cross-turn-target-span', 'well-typed-context-no-longer-adjacent', 'selected-artifact-is-stale',
   ]) {
-    const fixture = artifactRevisionCases.find(({ id }) => id.endsWith('/' + name));
+    const fixture = loadLegacyStageCase('syntax_to_plan/artifact-revision/' + name);
     const input = [...parseSop(fixture.input), ...defaults];
     assert.ok(validator.validate(input).ok, name);
     const result = executeWireStage(input, stage, registry, { ...limits, schemas });

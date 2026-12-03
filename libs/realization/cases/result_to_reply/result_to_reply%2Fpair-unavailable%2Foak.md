@@ -32,6 +32,6 @@ variants: [{"name":"Expected output","mode":"pattern"}]
 ### Variant 1
 
 ```sop
-@expected.comparison cnl.comparison status=incomplete pair=$pair left_result=$left.result right_result=$right.result left_label="Oak" right_label="Iris Okafor" left_status=found right_status=unavailable left_value="An oak can grow for several centuries." right_value="The knowledge index is unavailable."
+@expected.comparison cnl.comparison status=incomplete pair=$pair left_result=$left.result right_result=$right.result left_label="Oak" right_label="Iris Okafor" left_status=found right_status=unavailable left_value="An oak can grow for several centuries." right_value="I could not access the sources for this result."
 @expected.render cnl.render input=$expected.comparison input=$template.comparison.incomplete
 ```

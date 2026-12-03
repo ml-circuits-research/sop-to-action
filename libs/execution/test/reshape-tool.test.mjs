@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { attrFirst, attrValues, parseSop } from '../../kernel/src/sop.mjs';
 import { executeReshape } from '../src/reshape.mjs';
-import { reshapeInput } from '../../../eval/stages/reshape-cases.mjs';
+import { reshapeInput } from './fixtures/reshape-input.mjs';
 
 function execute(source, mutate = (wires) => wires) {
   const wires = mutate(parseSop(source));

@@ -10,7 +10,7 @@ variants: [{"name":"Expected output","mode":"pattern"}]
 ## Context
 
 ```sop
-@template.criterion_comparison.incomplete cnl.template status=incomplete pattern="I could not complete the {criterion} comparison.\n{left_label} ({left_status}): {left_value}\n{right_label} ({right_status}): {right_value}" scope=criterion_comparison outcome=INCOMPLETE
+@template.criterion_comparison.incomplete cnl.template status=incomplete pattern="I could not complete the {criterion} comparison.\n{left_label}: {left_value}\n{right_label}: {right_value}" scope=criterion_comparison outcome=INCOMPLETE
 ```
 
 ## Request
@@ -26,7 +26,7 @@ variants: [{"name":"Expected output","mode":"pattern"}]
 @edge.left.archive kb.edge subject="http://www.wikidata.org/entity/Q900000001" predicate="http://www.wikidata.org/prop/direct/P17" object="urn:fixture:country:first" source=archive source_id="fixture:edge.left.archive"
 @left.result tool.result status=found step=$left label="Alder Crossing" relation=country evidence=$edge.left evidence=$edge.left.archive value="Cedar Republic" term="urn:fixture:country:first"
 @right.result tool.result status=missing step=$right label="Birch Landing" relation=country
-@comparison cnl.comparison status=incomplete pair=$pair left_result=$left.result right_result=$right.result left_label="Alder Crossing" right_label="Birch Landing" left_status=found right_status=missing left_value="Cedar Republic" right_value="I have no indexed result." criterion=country outcome=INCOMPLETE
+@comparison cnl.comparison status=incomplete pair=$pair left_result=$left.result right_result=$right.result left_label="Alder Crossing" right_label="Birch Landing" left_status=found right_status=missing left_value="Cedar Republic" right_value="I could not find a result in the available sources." criterion=country outcome=INCOMPLETE
 @request.render cnl.render input=$comparison input=$template.criterion_comparison.incomplete
 ```
 
@@ -35,5 +35,5 @@ variants: [{"name":"Expected output","mode":"pattern"}]
 ### Variant 1
 
 ```sop
-@expected chat.reply text="I could not complete the country comparison.\nAlder Crossing (found): Cedar Republic\nBirch Landing (missing): I have no indexed result." result=incomplete source=$comparison template=$template.criterion_comparison.incomplete
+@expected chat.reply text="I could not complete the country comparison.\nAlder Crossing: Cedar Republic\nBirch Landing: I could not find a result in the available sources." result=incomplete source=$comparison template=$template.criterion_comparison.incomplete
 ```

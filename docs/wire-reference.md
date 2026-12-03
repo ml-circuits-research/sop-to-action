@@ -815,6 +815,7 @@ Binds argument positions before the selected frame checks any required object he
 | `property` | 1 | ref to `syntax.nominal` | Nominal naming the property and owning the relation to its referent. |
 | `relation` | 1 | atom | Canonical relation selected for the property noun. |
 | `participant` | 0+ | refs to `syntax.nominal` | Interrogative or request participants excluded from the referent role. |
+| `wrapper` | 0+ | refs to `syntax.relation` | Governed request edges already used to bind the property role. |
 
 ### `ground.description_lexeme`
 
@@ -3283,7 +3284,7 @@ Controlled natural language template matched by status. The installed set covers
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
 | `status` | 1 | atom | Outcome handled by the template. |
-| `scope` | 0–1 | atom | Active scopes include `comparison`, `criterion_comparison`, `property_statement`, `arithmetic`, `sequence`, `text_transform`, `extract`, `story`, and `story_role`. Single lookup and unsupported templates omit scope. |
+| `scope` | 0–1 | atom | Active scopes include `comparison`, `criterion_comparison`, `property_statement`, `property_statement_terminal`, `arithmetic`, `sequence`, `text_transform`, `extract`, `story`, and `story_role`. Single lookup and unsupported templates omit scope. |
 | `pattern` | 1 | string | Rendered text with optional `{field}` placeholders. Each placeholder reads one value from the source wire. |
 | `outcome` | 0–1 | atom | Selects wording for the requested graph comparison outcome. |
 | `unit.` | 0–1 | string | Per-slot pattern for a required component. The outer pattern contains that slot exactly once. |
@@ -3298,6 +3299,14 @@ Controlled natural language template matched by status. The installed set covers
 | `attribute` | 1 | string | Property noun recovered from the question. |
 | `entity` | 1 | string | Queried entity label. |
 | `value` | 1 | string | Display value of the graph object. |
+
+### `cnl.property_terminal`
+
+Internal reply-selection witness that a property value already includes terminal punctuation. It selects the template that preserves the original terminator and closing quotation marks.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `statement` | 1 | ref to `cnl.property_statement` | Selected statement whose value supplies the terminator. |
 
 ### `tool.state_execute`
 
@@ -4269,6 +4278,7 @@ Declares a literal spelling or operator aliases by fixity. The native tokenizer 
 | `surface` | 1 | string | Literal written lexeme spelling. |
 | `operator` | 0+ | ref to `expr.operator` | Opaque operator declaration, or list of eligible operator declarations. |
 | `literal` | 0–1 | string | Declared or checked decimal value. |
+| `decimal_right_boundary` | 0–1 | boolean | Permits a declared symbol–identifier operator spelling immediately before an unsigned decimal operand. |
 
 ### `tool.parse_expression_ir`
 

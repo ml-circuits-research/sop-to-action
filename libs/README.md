@@ -1,6 +1,6 @@
 # Runtime libraries
 
-The library directories hold the installed Node runtime implementation and stage evaluation. They share this repository's canonical SOP schemas, rules, defaults and CNL templates. The runtime adapter compiles the same catalog used by the CLI. The Markdown and legacy JavaScript fixture entry points use the shared evaluator. Markdown cases live with their owning stage under `libs/<owner>/cases/<stage>/`. Legacy module paths under `src/core`, `src/runtime`, and `src/knowledge-pack` continue to expose the extracted code. [Runtime adapter](../src/runtime/program.mjs) · [Phase and strategy guide](../docs/rewrite-phases.md)
+The library directories hold the installed Node runtime implementation and stage evaluation. They share this repository's canonical SOP schemas, rules, defaults and CNL templates. The runtime adapter compiles the same catalog used by the CLI. Markdown cases live with their owning stage under `libs/<owner>/cases/<stage>/`. The full evaluator and the legacy 1,546-case command read those same cases. Legacy module paths under `src/core`, `src/runtime`, and `src/knowledge-pack` continue to expose the extracted code. [Runtime adapter](../src/runtime/program.mjs) · [Phase and strategy guide](../docs/rewrite-phases.md)
 
 | Location | Installed responsibility |
 | --- | --- |

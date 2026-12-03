@@ -40,3 +40,6 @@
 @cnl.property_statement.attribute core.slot of=cnl.property_statement key=attribute kind=string required=true
 @cnl.property_statement.entity core.slot of=cnl.property_statement key=entity kind=string required=true
 @cnl.property_statement.value core.slot of=cnl.property_statement key=value kind=string required=true
+
+@cnl.property_terminal core.type of=cnl.property_terminal closed=true
+@cnl.property_terminal.statement core.slot of=cnl.property_terminal key=statement kind=ref type=cnl.property_statement required=true

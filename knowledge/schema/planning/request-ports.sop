@@ -23,6 +23,7 @@
 @ground.property_target.property core.slot of=ground.property_target key=property kind=ref type=syntax.nominal required=true
 @ground.property_target.relation core.slot of=ground.property_target key=relation kind=atom required=true
 @ground.property_target.participant core.slot of=ground.property_target key=participant kind=ref type=syntax.nominal many=true
+@ground.property_target.wrapper core.slot of=ground.property_target key=wrapper kind=ref type=syntax.relation many=true
 
 @ground.request_form.object core.slot of=ground.request_form key=object kind=string many=true
 @ground.request_shape core.type of=ground.request_shape closed=true

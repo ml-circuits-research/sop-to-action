@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { runStageCase } from '../../../eval/stages/run.mjs';
-import { suppliedPlanningEvidence } from '../../../eval/stages/supplied-directive-cases.mjs';
+import { suppliedPlanningEvidence } from './fixtures/supplied-planning.mjs';
 import { attrFirst, attrValues, parseSop } from '../../kernel/src/sop.mjs';
 import { createSynthesizer } from '../../../src/index.mjs';
 import { sourceEnvelope } from '../../../src/nlu/source-envelope.mjs';

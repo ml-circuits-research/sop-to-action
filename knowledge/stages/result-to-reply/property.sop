@@ -15,8 +15,22 @@
   when="session.focus id=?focus kind=property relation=?relation attribute=?attribute"
   emit="cnl.property_statement ref.result=?result string.attribute=?attribute string.entity=?entity string.value=?value"
 
+# A sentence wrapper adds a terminator only when the source value has none.
+# Keep the original value, including its punctuation and closing quotation marks.
+@property.terminal_value graph.rule
+  when="cnl.property_statement id=?statement matches.value=\"[.!?…。！？][\\\\x22'”’»]*\\\\s*$\""
+  emit="cnl.property_terminal ref.statement=?statement"
+
 @property.render graph.rule stage=1
   when="cnl.property_statement id=?statement"
+  unless="cnl.property_terminal statement=?statement"
   when="cnl.template id=?template scope=property_statement status=found"
+  unless="ground.answer_scope"
+  emit="cnl.render ref.input=?statement ref.input=?template"
+
+@property.render_terminal graph.rule stage=1
+  when="cnl.property_statement id=?statement"
+  when="cnl.property_terminal statement=?statement"
+  when="cnl.template id=?template scope=property_statement_terminal status=found"
   unless="ground.answer_scope"
   emit="cnl.render ref.input=?statement ref.input=?template"

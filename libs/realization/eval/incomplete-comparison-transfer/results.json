@@ -1,0 +1,639 @@
+{
+  "baseline": {
+    "total": 35,
+    "linked": 35,
+    "incomplete": 25,
+    "correctPartialWording": 0
+  },
+  "candidate": {
+    "total": 35,
+    "linked": 35,
+    "incomplete": 25,
+    "correctPartialWording": 25
+  },
+  "cases": [
+    {
+      "id": "result_to_reply/criterion-graph-outcome/different",
+      "roles": [
+        {
+          "status": "found",
+          "label": "Alder Crossing",
+          "value": "Cedar Republic"
+        },
+        {
+          "status": "found",
+          "label": "Birch Landing",
+          "value": "Rowan Republic"
+        }
+      ],
+      "exactRoleCustody": true,
+      "outcome": "DIFFERENT",
+      "before": "The country is different.\nAlder Crossing: Cedar Republic\nBirch Landing: Rowan Republic"
+    },
+    {
+      "id": "result_to_reply/criterion-graph-outcome/missing",
+      "roles": [
+        {
+          "status": "found",
+          "label": "Alder Crossing",
+          "value": "Cedar Republic"
+        },
+        {
+          "status": "missing",
+          "label": "Birch Landing",
+          "value": "I could not find a result in the available sources."
+        }
+      ],
+      "exactRoleCustody": true,
+      "outcome": "INCOMPLETE",
+      "before": "I could not complete the country comparison.\nAlder Crossing (found): Cedar Republic\nBirch Landing (missing): I have no indexed result.",
+      "after": "I could not complete the country comparison.\nAlder Crossing: Cedar Republic\nBirch Landing: I could not find a result in the available sources."
+    },
+    {
+      "id": "result_to_reply/criterion-graph-outcome/same",
+      "roles": [
+        {
+          "status": "found",
+          "label": "Alder Crossing",
+          "value": "Cedar Republic"
+        },
+        {
+          "status": "found",
+          "label": "Birch Landing",
+          "value": "Cedar Republic"
+        }
+      ],
+      "exactRoleCustody": true,
+      "outcome": "SAME",
+      "before": "The country is the same.\nAlder Crossing: Cedar Republic\nBirch Landing: Cedar Republic"
+    },
+    {
+      "id": "result_to_reply/pair-ambiguous/beacon",
+      "roles": [
+        {
+          "status": "found",
+          "label": "Beacon No. 7",
+          "value": "The beacon marks the eastern channel."
+        },
+        {
+          "status": "ambiguous",
+          "label": "Avery Chen",
+          "value": "I found more than one match. Which one did you mean?"
+        }
+      ],
+      "exactRoleCustody": true,
+      "before": "Beacon No. 7: The beacon marks the eastern channel.\nAvery Chen: Several indexed matches were found. Which one did you mean?",
+      "after": "I could not complete the comparison.\nBeacon No. 7: The beacon marks the eastern channel.\nAvery Chen: I found more than one match. Which one did you mean?"
+    },
+    {
+      "id": "result_to_reply/pair-ambiguous/cafe",
+      "roles": [
+        {
+          "status": "found",
+          "label": "Café Meridian",
+          "value": "The café serves “house blend” coffee."
+        },
+        {
+          "status": "ambiguous",
+          "label": "Ada Rivera",
+          "value": "I found more than one match. Which one did you mean?"
+        }
+      ],
+      "exactRoleCustody": true,
+      "before": "Café Meridian: The café serves “house blend” coffee.\nAda Rivera: Several indexed matches were found. Which one did you mean?",
+      "after": "I could not complete the comparison.\nCafé Meridian: The café serves “house blend” coffee.\nAda Rivera: I found more than one match. Which one did you mean?"
+    },
+    {
+      "id": "result_to_reply/pair-ambiguous/greenhouse",
+      "roles": [
+        {
+          "status": "found",
+          "label": "East-Side Greenhouse",
+          "value": "It grows orchids, ferns, and mosses."
+        },
+        {
+          "status": "ambiguous",
+          "label": "Samira Lloyd",
+          "value": "I found more than one match. Which one did you mean?"
+        }
+      ],
+      "exactRoleCustody": true,
+      "before": "East-Side Greenhouse: It grows orchids, ferns, and mosses.\nSamira Lloyd: Several indexed matches were found. Which one did you mean?",
+      "after": "I could not complete the comparison.\nEast-Side Greenhouse: It grows orchids, ferns, and mosses.\nSamira Lloyd: I found more than one match. Which one did you mean?"
+    },
+    {
+      "id": "result_to_reply/pair-ambiguous/harbor",
+      "roles": [
+        {
+          "status": "found",
+          "label": "North Harbor",
+          "value": "A sheltered harbor near the lighthouse."
+        },
+        {
+          "status": "ambiguous",
+          "label": "Amelia Reed",
+          "value": "I found more than one match. Which one did you mean?"
+        }
+      ],
+      "exactRoleCustody": true,
+      "before": "North Harbor: A sheltered harbor near the lighthouse.\nAmelia Reed: Several indexed matches were found. Which one did you mean?",
+      "after": "I could not complete the comparison.\nNorth Harbor: A sheltered harbor near the lighthouse.\nAmelia Reed: I found more than one match. Which one did you mean?"
+    },
+    {
+      "id": "result_to_reply/pair-ambiguous/library",
+      "roles": [
+        {
+          "status": "found",
+          "label": "Maple Street Public Library",
+          "value": "The library opened in 1932."
+        },
+        {
+          "status": "ambiguous",
+          "label": "Nora Vale",
+          "value": "I found more than one match. Which one did you mean?"
+        }
+      ],
+      "exactRoleCustody": true,
+      "before": "Maple Street Public Library: The library opened in 1932.\nNora Vale: Several indexed matches were found. Which one did you mean?",
+      "after": "I could not complete the comparison.\nMaple Street Public Library: The library opened in 1932.\nNora Vale: I found more than one match. Which one did you mean?"
+    },
+    {
+      "id": "result_to_reply/pair-ambiguous/museum",
+      "roles": [
+        {
+          "status": "found",
+          "label": "River History Museum",
+          "value": "The sign reads \"Local history\" #17."
+        },
+        {
+          "status": "ambiguous",
+          "label": "Theo Price",
+          "value": "I found more than one match. Which one did you mean?"
+        }
+      ],
+      "exactRoleCustody": true,
+      "before": "River History Museum: The sign reads \"Local history\" #17.\nTheo Price: Several indexed matches were found. Which one did you mean?",
+      "after": "I could not complete the comparison.\nRiver History Museum: The sign reads \"Local history\" #17.\nTheo Price: I found more than one match. Which one did you mean?"
+    },
+    {
+      "id": "result_to_reply/pair-ambiguous/oak",
+      "roles": [
+        {
+          "status": "found",
+          "label": "Oak",
+          "value": "An oak can grow for several centuries."
+        },
+        {
+          "status": "ambiguous",
+          "label": "Iris Okafor",
+          "value": "I found more than one match. Which one did you mean?"
+        }
+      ],
+      "exactRoleCustody": true,
+      "before": "Oak: An oak can grow for several centuries.\nIris Okafor: Several indexed matches were found. Which one did you mean?",
+      "after": "I could not complete the comparison.\nOak: An oak can grow for several centuries.\nIris Okafor: I found more than one match. Which one did you mean?"
+    },
+    {
+      "id": "result_to_reply/pair-ambiguous/station",
+      "roles": [
+        {
+          "status": "found",
+          "label": "Alder Research Station",
+          "value": "A research station on an island."
+        },
+        {
+          "status": "ambiguous",
+          "label": "Jonah Finch",
+          "value": "I found more than one match. Which one did you mean?"
+        }
+      ],
+      "exactRoleCustody": true,
+      "before": "Alder Research Station: A research station on an island.\nJonah Finch: Several indexed matches were found. Which one did you mean?",
+      "after": "I could not complete the comparison.\nAlder Research Station: A research station on an island.\nJonah Finch: I found more than one match. Which one did you mean?"
+    },
+    {
+      "id": "result_to_reply/pair-found/beacon",
+      "roles": [
+        {
+          "status": "found",
+          "label": "Beacon No. 7",
+          "value": "The beacon marks the eastern channel."
+        },
+        {
+          "status": "found",
+          "label": "Avery Chen",
+          "value": "Indexed for Avery Chen."
+        }
+      ],
+      "exactRoleCustody": true,
+      "before": "Beacon No. 7: The beacon marks the eastern channel.\nAvery Chen: Indexed for Avery Chen."
+    },
+    {
+      "id": "result_to_reply/pair-found/cafe",
+      "roles": [
+        {
+          "status": "found",
+          "label": "Café Meridian",
+          "value": "The café serves “house blend” coffee."
+        },
+        {
+          "status": "found",
+          "label": "Ada Rivera",
+          "value": "Indexed for Ada Rivera."
+        }
+      ],
+      "exactRoleCustody": true,
+      "before": "Café Meridian: The café serves “house blend” coffee.\nAda Rivera: Indexed for Ada Rivera."
+    },
+    {
+      "id": "result_to_reply/pair-found/greenhouse",
+      "roles": [
+        {
+          "status": "found",
+          "label": "East-Side Greenhouse",
+          "value": "It grows orchids, ferns, and mosses."
+        },
+        {
+          "status": "found",
+          "label": "Samira Lloyd",
+          "value": "Indexed for Samira Lloyd."
+        }
+      ],
+      "exactRoleCustody": true,
+      "before": "East-Side Greenhouse: It grows orchids, ferns, and mosses.\nSamira Lloyd: Indexed for Samira Lloyd."
+    },
+    {
+      "id": "result_to_reply/pair-found/harbor",
+      "roles": [
+        {
+          "status": "found",
+          "label": "North Harbor",
+          "value": "A sheltered harbor near the lighthouse."
+        },
+        {
+          "status": "found",
+          "label": "Amelia Reed",
+          "value": "Indexed for Amelia Reed."
+        }
+      ],
+      "exactRoleCustody": true,
+      "before": "North Harbor: A sheltered harbor near the lighthouse.\nAmelia Reed: Indexed for Amelia Reed."
+    },
+    {
+      "id": "result_to_reply/pair-found/library",
+      "roles": [
+        {
+          "status": "found",
+          "label": "Maple Street Public Library",
+          "value": "The library opened in 1932."
+        },
+        {
+          "status": "found",
+          "label": "Nora Vale",
+          "value": "Indexed for Nora Vale."
+        }
+      ],
+      "exactRoleCustody": true,
+      "before": "Maple Street Public Library: The library opened in 1932.\nNora Vale: Indexed for Nora Vale."
+    },
+    {
+      "id": "result_to_reply/pair-found/museum",
+      "roles": [
+        {
+          "status": "found",
+          "label": "River History Museum",
+          "value": "The sign reads \"Local history\" #17."
+        },
+        {
+          "status": "found",
+          "label": "Theo Price",
+          "value": "Indexed for Theo Price."
+        }
+      ],
+      "exactRoleCustody": true,
+      "before": "River History Museum: The sign reads \"Local history\" #17.\nTheo Price: Indexed for Theo Price."
+    },
+    {
+      "id": "result_to_reply/pair-found/oak",
+      "roles": [
+        {
+          "status": "found",
+          "label": "Oak",
+          "value": "An oak can grow for several centuries."
+        },
+        {
+          "status": "found",
+          "label": "Iris Okafor",
+          "value": "Indexed for Iris Okafor."
+        }
+      ],
+      "exactRoleCustody": true,
+      "before": "Oak: An oak can grow for several centuries.\nIris Okafor: Indexed for Iris Okafor."
+    },
+    {
+      "id": "result_to_reply/pair-found/station",
+      "roles": [
+        {
+          "status": "found",
+          "label": "Alder Research Station",
+          "value": "A research station on an island."
+        },
+        {
+          "status": "found",
+          "label": "Jonah Finch",
+          "value": "Indexed for Jonah Finch."
+        }
+      ],
+      "exactRoleCustody": true,
+      "before": "Alder Research Station: A research station on an island.\nJonah Finch: Indexed for Jonah Finch."
+    },
+    {
+      "id": "result_to_reply/pair-missing/beacon",
+      "roles": [
+        {
+          "status": "found",
+          "label": "Beacon No. 7",
+          "value": "The beacon marks the eastern channel."
+        },
+        {
+          "status": "missing",
+          "label": "Avery Chen",
+          "value": "I could not find a result in the available sources."
+        }
+      ],
+      "exactRoleCustody": true,
+      "before": "Beacon No. 7: The beacon marks the eastern channel.\nAvery Chen: I have no indexed result.",
+      "after": "I could not complete the comparison.\nBeacon No. 7: The beacon marks the eastern channel.\nAvery Chen: I could not find a result in the available sources."
+    },
+    {
+      "id": "result_to_reply/pair-missing/cafe",
+      "roles": [
+        {
+          "status": "found",
+          "label": "Café Meridian",
+          "value": "The café serves “house blend” coffee."
+        },
+        {
+          "status": "missing",
+          "label": "Ada Rivera",
+          "value": "I could not find a result in the available sources."
+        }
+      ],
+      "exactRoleCustody": true,
+      "before": "Café Meridian: The café serves “house blend” coffee.\nAda Rivera: I have no indexed result.",
+      "after": "I could not complete the comparison.\nCafé Meridian: The café serves “house blend” coffee.\nAda Rivera: I could not find a result in the available sources."
+    },
+    {
+      "id": "result_to_reply/pair-missing/greenhouse",
+      "roles": [
+        {
+          "status": "found",
+          "label": "East-Side Greenhouse",
+          "value": "It grows orchids, ferns, and mosses."
+        },
+        {
+          "status": "missing",
+          "label": "Samira Lloyd",
+          "value": "I could not find a result in the available sources."
+        }
+      ],
+      "exactRoleCustody": true,
+      "before": "East-Side Greenhouse: It grows orchids, ferns, and mosses.\nSamira Lloyd: I have no indexed result.",
+      "after": "I could not complete the comparison.\nEast-Side Greenhouse: It grows orchids, ferns, and mosses.\nSamira Lloyd: I could not find a result in the available sources."
+    },
+    {
+      "id": "result_to_reply/pair-missing/harbor",
+      "roles": [
+        {
+          "status": "found",
+          "label": "North Harbor",
+          "value": "A sheltered harbor near the lighthouse."
+        },
+        {
+          "status": "missing",
+          "label": "Amelia Reed",
+          "value": "I could not find a result in the available sources."
+        }
+      ],
+      "exactRoleCustody": true,
+      "before": "North Harbor: A sheltered harbor near the lighthouse.\nAmelia Reed: I have no indexed result.",
+      "after": "I could not complete the comparison.\nNorth Harbor: A sheltered harbor near the lighthouse.\nAmelia Reed: I could not find a result in the available sources."
+    },
+    {
+      "id": "result_to_reply/pair-missing/library",
+      "roles": [
+        {
+          "status": "found",
+          "label": "Maple Street Public Library",
+          "value": "The library opened in 1932."
+        },
+        {
+          "status": "missing",
+          "label": "Nora Vale",
+          "value": "I could not find a result in the available sources."
+        }
+      ],
+      "exactRoleCustody": true,
+      "before": "Maple Street Public Library: The library opened in 1932.\nNora Vale: I have no indexed result.",
+      "after": "I could not complete the comparison.\nMaple Street Public Library: The library opened in 1932.\nNora Vale: I could not find a result in the available sources."
+    },
+    {
+      "id": "result_to_reply/pair-missing/museum",
+      "roles": [
+        {
+          "status": "found",
+          "label": "River History Museum",
+          "value": "The sign reads \"Local history\" #17."
+        },
+        {
+          "status": "missing",
+          "label": "Theo Price",
+          "value": "I could not find a result in the available sources."
+        }
+      ],
+      "exactRoleCustody": true,
+      "before": "River History Museum: The sign reads \"Local history\" #17.\nTheo Price: I have no indexed result.",
+      "after": "I could not complete the comparison.\nRiver History Museum: The sign reads \"Local history\" #17.\nTheo Price: I could not find a result in the available sources."
+    },
+    {
+      "id": "result_to_reply/pair-missing/oak",
+      "roles": [
+        {
+          "status": "found",
+          "label": "Oak",
+          "value": "An oak can grow for several centuries."
+        },
+        {
+          "status": "missing",
+          "label": "Iris Okafor",
+          "value": "I could not find a result in the available sources."
+        }
+      ],
+      "exactRoleCustody": true,
+      "before": "Oak: An oak can grow for several centuries.\nIris Okafor: I have no indexed result.",
+      "after": "I could not complete the comparison.\nOak: An oak can grow for several centuries.\nIris Okafor: I could not find a result in the available sources."
+    },
+    {
+      "id": "result_to_reply/pair-missing/station",
+      "roles": [
+        {
+          "status": "found",
+          "label": "Alder Research Station",
+          "value": "A research station on an island."
+        },
+        {
+          "status": "missing",
+          "label": "Jonah Finch",
+          "value": "I could not find a result in the available sources."
+        }
+      ],
+      "exactRoleCustody": true,
+      "before": "Alder Research Station: A research station on an island.\nJonah Finch: I have no indexed result.",
+      "after": "I could not complete the comparison.\nAlder Research Station: A research station on an island.\nJonah Finch: I could not find a result in the available sources."
+    },
+    {
+      "id": "result_to_reply/pair-unavailable/beacon",
+      "roles": [
+        {
+          "status": "found",
+          "label": "Beacon No. 7",
+          "value": "The beacon marks the eastern channel."
+        },
+        {
+          "status": "unavailable",
+          "label": "Avery Chen",
+          "value": "I could not access the sources for this result."
+        }
+      ],
+      "exactRoleCustody": true,
+      "before": "Beacon No. 7: The beacon marks the eastern channel.\nAvery Chen: The knowledge index is unavailable.",
+      "after": "I could not complete the comparison.\nBeacon No. 7: The beacon marks the eastern channel.\nAvery Chen: I could not access the sources for this result."
+    },
+    {
+      "id": "result_to_reply/pair-unavailable/cafe",
+      "roles": [
+        {
+          "status": "found",
+          "label": "Café Meridian",
+          "value": "The café serves “house blend” coffee."
+        },
+        {
+          "status": "unavailable",
+          "label": "Ada Rivera",
+          "value": "I could not access the sources for this result."
+        }
+      ],
+      "exactRoleCustody": true,
+      "before": "Café Meridian: The café serves “house blend” coffee.\nAda Rivera: The knowledge index is unavailable.",
+      "after": "I could not complete the comparison.\nCafé Meridian: The café serves “house blend” coffee.\nAda Rivera: I could not access the sources for this result."
+    },
+    {
+      "id": "result_to_reply/pair-unavailable/greenhouse",
+      "roles": [
+        {
+          "status": "found",
+          "label": "East-Side Greenhouse",
+          "value": "It grows orchids, ferns, and mosses."
+        },
+        {
+          "status": "unavailable",
+          "label": "Samira Lloyd",
+          "value": "I could not access the sources for this result."
+        }
+      ],
+      "exactRoleCustody": true,
+      "before": "East-Side Greenhouse: It grows orchids, ferns, and mosses.\nSamira Lloyd: The knowledge index is unavailable.",
+      "after": "I could not complete the comparison.\nEast-Side Greenhouse: It grows orchids, ferns, and mosses.\nSamira Lloyd: I could not access the sources for this result."
+    },
+    {
+      "id": "result_to_reply/pair-unavailable/harbor",
+      "roles": [
+        {
+          "status": "found",
+          "label": "North Harbor",
+          "value": "A sheltered harbor near the lighthouse."
+        },
+        {
+          "status": "unavailable",
+          "label": "Amelia Reed",
+          "value": "I could not access the sources for this result."
+        }
+      ],
+      "exactRoleCustody": true,
+      "before": "North Harbor: A sheltered harbor near the lighthouse.\nAmelia Reed: The knowledge index is unavailable.",
+      "after": "I could not complete the comparison.\nNorth Harbor: A sheltered harbor near the lighthouse.\nAmelia Reed: I could not access the sources for this result."
+    },
+    {
+      "id": "result_to_reply/pair-unavailable/library",
+      "roles": [
+        {
+          "status": "found",
+          "label": "Maple Street Public Library",
+          "value": "The library opened in 1932."
+        },
+        {
+          "status": "unavailable",
+          "label": "Nora Vale",
+          "value": "I could not access the sources for this result."
+        }
+      ],
+      "exactRoleCustody": true,
+      "before": "Maple Street Public Library: The library opened in 1932.\nNora Vale: The knowledge index is unavailable.",
+      "after": "I could not complete the comparison.\nMaple Street Public Library: The library opened in 1932.\nNora Vale: I could not access the sources for this result."
+    },
+    {
+      "id": "result_to_reply/pair-unavailable/museum",
+      "roles": [
+        {
+          "status": "found",
+          "label": "River History Museum",
+          "value": "The sign reads \"Local history\" #17."
+        },
+        {
+          "status": "unavailable",
+          "label": "Theo Price",
+          "value": "I could not access the sources for this result."
+        }
+      ],
+      "exactRoleCustody": true,
+      "before": "River History Museum: The sign reads \"Local history\" #17.\nTheo Price: The knowledge index is unavailable.",
+      "after": "I could not complete the comparison.\nRiver History Museum: The sign reads \"Local history\" #17.\nTheo Price: I could not access the sources for this result."
+    },
+    {
+      "id": "result_to_reply/pair-unavailable/oak",
+      "roles": [
+        {
+          "status": "found",
+          "label": "Oak",
+          "value": "An oak can grow for several centuries."
+        },
+        {
+          "status": "unavailable",
+          "label": "Iris Okafor",
+          "value": "I could not access the sources for this result."
+        }
+      ],
+      "exactRoleCustody": true,
+      "before": "Oak: An oak can grow for several centuries.\nIris Okafor: The knowledge index is unavailable.",
+      "after": "I could not complete the comparison.\nOak: An oak can grow for several centuries.\nIris Okafor: I could not access the sources for this result."
+    },
+    {
+      "id": "result_to_reply/pair-unavailable/station",
+      "roles": [
+        {
+          "status": "found",
+          "label": "Alder Research Station",
+          "value": "A research station on an island."
+        },
+        {
+          "status": "unavailable",
+          "label": "Jonah Finch",
+          "value": "I could not access the sources for this result."
+        }
+      ],
+      "exactRoleCustody": true,
+      "before": "Alder Research Station: A research station on an island.\nJonah Finch: The knowledge index is unavailable.",
+      "after": "I could not complete the comparison.\nAlder Research Station: A research station on an island.\nJonah Finch: I could not access the sources for this result."
+    }
+  ]
+}

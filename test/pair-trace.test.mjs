@@ -139,19 +139,19 @@ test('comparison reports missing, ambiguous, and unavailable operands in the cor
   const partial = inspect(missing, 'Saturn', 'Jupiter');
   assert.equal(partial.left.value, saturn);
   assert.deepEqual(partial.right, { status: 'missing', value: undefined, provenance: [] });
-  assert.equal(missing.reply, `Saturn: ${saturn}\nJupiter: I have no indexed result.`);
+  assert.equal(missing.reply, `I could not complete the comparison.\nSaturn: ${saturn}\nJupiter: I could not find a result in the available sources.`);
 
   const ambiguous = await runTurn([saturnRow, jupiterRow, row('fixture.jupiter.b', 'Jupiter', alternate)]);
   assert.deepEqual(inspect(ambiguous, 'Saturn', 'Jupiter'), {
     left: partial.left,
     right: { status: 'ambiguous', value: undefined, provenance: [['fixture', 'pair:fixture.jupiter.a'], ['fixture', 'pair:fixture.jupiter.b']] },
   });
-  assert.equal(ambiguous.reply, `Saturn: ${saturn}\nJupiter: Several indexed matches were found. Which one did you mean?`);
+  assert.equal(ambiguous.reply, `I could not complete the comparison.\nSaturn: ${saturn}\nJupiter: I found more than one match. Which one did you mean?`);
 
   const unavailable = await runTurn([], { unavailable: true });
   const absent = { status: 'unavailable', value: undefined, provenance: [] };
   assert.deepEqual(inspect(unavailable, 'Saturn', 'Jupiter'), { left: absent, right: absent });
-  assert.equal(unavailable.reply, 'Saturn: The knowledge index is unavailable.\nJupiter: The knowledge index is unavailable.');
+  assert.equal(unavailable.reply, 'I could not complete the comparison.\nSaturn: I could not access the sources for this result.\nJupiter: I could not access the sources for this result.');
 });
 
 test('comparison with the same entity preserves two independently bound roles', async () => {

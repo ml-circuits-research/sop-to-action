@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { rows } from './panel.mjs';
@@ -6,7 +7,9 @@ const runtime = resolve(process.argv[2] ?? '.');
 const load = file => import(pathToFileURL(resolve(runtime, file)).href);
 const { attrFirst, attrValues, parseSop } = await load('src/core/sop.mjs');
 const { executeReshape } = await load('src/runtime/reshape.mjs');
-const { reshapeInput } = await load('eval/stages/reshape-cases.mjs');
+const inputFixture = 'libs/execution/test/fixtures/reshape-input.mjs';
+const { reshapeInput } = await load(existsSync(resolve(runtime, inputFixture))
+  ? inputFixture : 'eval/stages/reshape-cases.mjs');
 
 const results = rows.filter(row => row.mode === 'bullets').map(row => {
   const wires = parseSop(reshapeInput(row.source, 'sentence', 'bullet_lines', row.units.length));

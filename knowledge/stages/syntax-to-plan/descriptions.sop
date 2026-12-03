@@ -45,8 +45,9 @@
 
 # Bind the topic under the governed artifact noun. Only the selected nominal
 # kind licenses a lookup relation, and the wrapper and participants stay in scope.
-@description.nominal_wrapper graph.rule stage=1
+@description.nominal_wrapper graph.rule stage=2
   when="ground.request_ports source=?source object=?wrapper operation=informational_wrapper all.participant=?participants all.relation=?relations"
+  unless="ground.request_ports source=?source different.operation=informational_wrapper"
   when="ground.description_wrapper all.head=?heads all.marker=?markers intent=?intent"
   when="ground.information_relation intent=?intent predicate=?predicate"
   when="syntax.nominal id=?wrapper inside.fold.head=?heads"

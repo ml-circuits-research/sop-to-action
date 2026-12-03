@@ -19,7 +19,7 @@ Numbered input uses one consistent flat marker style and consecutive indices. Wr
 
 ## Stage and chat checks
 
-The production implementation was frozen at `3803a2f` before scoring the independent panel. Five isolated execution cases exercise unit preservation, exact source ranges, count mismatch, crossed source bounds and mixed list markers. Nineteen other cases exercise grounding, preservation constraints, method selection, invocation routing and CNL result selection. Four direct tool tests cover repeated payloads, Unicode, CRLF list separators, decimals, incompatible sources, counts and method metadata. [Execution fixtures](https://github.com/ml-circuits-research/sop-to-action/blob/main/eval/stages/reshape-cases.mjs) · [Planning fixtures](https://github.com/ml-circuits-research/sop-to-action/blob/main/eval/stages/reshape-planning-cases.mjs)
+The production implementation was frozen at `3803a2f` before scoring the independent panel. Five isolated execution cases exercise unit preservation, exact source ranges, count mismatch, crossed source bounds and mixed list markers. Nineteen other cases exercise grounding, preservation constraints, method selection, invocation routing and CNL result selection. Four direct tool tests cover repeated payloads, Unicode, CRLF list separators, decimals, incompatible sources, counts and method metadata. [Execution cases](https://github.com/ml-circuits-research/sop-to-action/tree/main/libs/execution/cases/tool_execution) · [Planning cases](https://github.com/ml-circuits-research/sop-to-action/tree/main/libs/planning/cases/syntax_to_plan)
 
 Through the public CLI, this request delivered both original sentences as separate bullet lines:
 

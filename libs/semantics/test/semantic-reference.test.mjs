@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { semanticReferenceCases } from '../../../eval/stages/semantic-reference-cases.mjs';
+import { loadLegacyStageCase } from '../../evaluation/legacy-fixture.mjs';
 import { attrFirst, attrValues, parseSop } from '../../kernel/src/sop.mjs';
 import { executeWireStage } from '../../kernel/src/wire-stages.mjs';
 import { compileWireProgram } from '../../../src/runtime/program.mjs';
 
 test('a saved semantic reference must include its grammatical site', () => {
   const { validator } = compileWireProgram(null, 'syntax_to_plan');
-  const fixture = semanticReferenceCases.find(({ id }) => id.endsWith('/resolved-possessor-fills-only-owner'));
+  const fixture = loadLegacyStageCase('syntax_to_plan/semantic-reference/resolved-possessor-fills-only-owner');
   const input = parseSop(fixture.input);
   const check = () => validator.validate(input, { strictUnknownTypes: true });
   assert.deepEqual(check().violations, []);
@@ -19,8 +19,8 @@ test('a saved semantic reference must include its grammatical site', () => {
   ]);
 });
 
-function stageFixture(name) {
-  const fixture = semanticReferenceCases.find(({ id }) => id.endsWith('/' + name));
+function stageFixture(stageName, name) {
+  const fixture = loadLegacyStageCase(stageName + '/semantic-reference/' + name);
   const { validator, program: [{ stage, registry, limits, defaults }] } = compileWireProgram(null, fixture.stage);
   const schemas = new Map([[stage.inputSchema, validator], [stage.outputSchema, validator]]);
   return {
@@ -34,7 +34,7 @@ function stageFixture(name) {
 }
 
 test('a reference candidate requires typed context evidence', () => {
-  const { validator, input } = stageFixture('resolved-possessor-fills-only-owner');
+  const { validator, input } = stageFixture('syntax_to_plan', 'resolved-possessor-fills-only-owner');
   const candidate = input.find(({ type }) => type === 'sem.reference_candidate');
   delete candidate.attrs.evidence;
   assert.equal(validator.validate(input).violations[0].key, 'evidence');
@@ -43,7 +43,7 @@ test('a reference candidate requires typed context evidence', () => {
 });
 
 test('derived prior mentions link the governed anchor and its earlier occurrence', () => {
-  const { run } = stageFixture('earlier-head-is-a-candidate-without-commitment');
+  const { run } = stageFixture('syntax_to_semantics', 'earlier-head-is-a-candidate-without-commitment');
   const result = run();
   const candidate = result.outputs.find(({ type }) => type === 'sem.reference_candidate');
   const anchor = result.wires.find(({ id }) => id === attrFirst(candidate, 'evidence'));
@@ -65,7 +65,7 @@ test('derived prior mentions link the governed anchor and its earlier occurrence
 });
 
 test('unlicensed candidates do not bind or compete with a verified focus', () => {
-  const { run } = stageFixture('possessive-role-persists');
+  const { run } = stageFixture('syntax_to_semantics', 'possessive-role-persists');
   const fabricated = [
     '@seed sem.mention turn=$turn nominal=$property span=$span form=$sem.forms.4 role=possessor token="its"',
     '@bad sem.reference_candidate turn=$turn mention=$seed span=$span evidence=$focus entity="Spain" origin=previous_description',
@@ -82,7 +82,7 @@ test('unlicensed candidates do not bind or compete with a verified focus', () =>
 });
 
 test('the planner rejects a candidate whose claimed origin, focus turn, or mention span disagrees', () => {
-  const { run } = stageFixture('resolved-possessor-fills-only-owner');
+  const { run } = stageFixture('syntax_to_plan', 'resolved-possessor-fills-only-owner');
   for (const mutate of [
     (text) => text.replace('origin=previous_description', 'origin=prior_mention'),
     (text) => text.replace('turn=3', 'turn=2'),
@@ -94,7 +94,7 @@ test('the planner rejects a candidate whose claimed origin, focus turn, or menti
 });
 
 test('a nonadjacent focus is usable only with its own current history view', () => {
-  const { run } = stageFixture('resolved-possessor-fills-only-owner');
+  const { run } = stageFixture('syntax_to_plan', 'resolved-possessor-fills-only-owner');
   const delay = text => text.replace('number=4', 'number=6');
   const view = '@view session.history_view source_turn=3 current_turn=6 input=$focus';
 
@@ -119,7 +119,7 @@ test('a nonadjacent focus is usable only with its own current history view', () 
 });
 
 test('semantic resolution exposes the turn, lexical occurrence, and context it used', () => {
-  const { run, validator } = stageFixture('possessive-role-persists');
+  const { run, validator } = stageFixture('syntax_to_semantics', 'possessive-role-persists');
   const { wires } = run();
   const mention = wires.find(wire => wire.type === 'sem.mention');
   const reference = wires.find(wire => wire.type === 'sem.reference');
@@ -150,7 +150,7 @@ test('semantic resolution exposes the turn, lexical occurrence, and context it u
 });
 
 test('well-typed crossed turn, form, context, and candidate-set references cannot authorize planning', () => {
-  const { run, validator } = stageFixture('resolved-possessor-fills-only-owner');
+  const { run, validator } = stageFixture('syntax_to_plan', 'resolved-possessor-fills-only-owner');
   const otherOccurrence = '@other.span turn.lexical_span turn=$turn source=$question field=head occurrence=1 first=0 last=0 start=0 end=4 text="What"';
   const wrongTurn = '@other.turn turn.input text="What was its capital?"';
   const otherContext = '@other.context turn.context number=5';

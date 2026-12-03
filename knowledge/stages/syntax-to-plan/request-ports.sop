@@ -73,7 +73,7 @@
 
 @request.open_port graph.rule stage=1
   when="ground.request_shape source=?source form=?form object=?object all.participant=?participants"
-  when="ground.request_form id=?form count.object=0 operation=?operation count.supplied_only=0"
+  when="ground.request_form id=?form count.object=0 operation=?operation different.operation=property count.supplied_only=0"
   emit="ground.request_ports ref.source=?source ref.object=?object refs.participant=?participants operation=?operation"
 
 @request.typed_port graph.rule stage=1
@@ -81,6 +81,15 @@
   when="syntax.nominal id=?object fold.head=?noun"
   when="ground.request_form id=?form object=?noun operation=?operation count.supplied_only=0"
   emit="ground.request_ports ref.source=?source ref.object=?object refs.participant=?participants refs.relation=?relations operation=?operation"
+
+# Select a relation noun only after resolving the governing request layout.
+@request.property_port graph.rule stage=1
+  when="ground.request_shape source=?source form=?form object=?object all.participant=?participants all.relation=?relations"
+  when="ground.request_form id=?form inside.operation=\"property informational_wrapper\" count.supplied_only=0"
+  when="syntax.nominal id=?object fold.head=?noun"
+  when="ground.property word=?noun"
+  unless="ground.request_form id=?form operation=property different.count.object=0 different.object=?noun"
+  emit="ground.request_ports ref.source=?source ref.object=?object refs.participant=?participants refs.relation=?relations operation=property"
 
 # A bare lexical term requests a definition. Qualified, demonstrative, and
 # compositional requests require their own evidence before binding the tool.

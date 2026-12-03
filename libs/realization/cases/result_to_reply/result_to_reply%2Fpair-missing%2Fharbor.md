@@ -32,6 +32,6 @@ variants: [{"name":"Expected output","mode":"pattern"}]
 ### Variant 1
 
 ```sop
-@expected.comparison cnl.comparison status=incomplete pair=$pair left_result=$left.result right_result=$right.result left_label="North Harbor" right_label="Amelia Reed" left_status=found right_status=missing left_value="A sheltered harbor near the lighthouse." right_value="I have no indexed result."
+@expected.comparison cnl.comparison status=incomplete pair=$pair left_result=$left.result right_result=$right.result left_label="North Harbor" right_label="Amelia Reed" left_status=found right_status=missing left_value="A sheltered harbor near the lighthouse." right_value="I could not find a result in the available sources."
 @expected.render cnl.render input=$expected.comparison input=$template.comparison.incomplete
 ```

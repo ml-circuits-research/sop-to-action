@@ -1,0 +1,832 @@
+{
+  "sources": [
+    [
+      "conceptnet57",
+      "{\"url\":\"https://s3.amazonaws.com/conceptnet/downloads/2019/edges/conceptnet-assertions-5.7.0.csv.gz\",\"sha256\":\"accd65fe94038584295574ddc26e1500c1919c8c4532bf771811cafd0948af7e\",\"license\":\"CC BY-SA 4.0. Individual assertion licenses are recorded in the release.\",\"terms\":\"https://github.com/commonsense/conceptnet5/blob/master/DATA-CREDITS.md\",\"attribution\":\"ConceptNet 5, Commonsense Computing Initiative and attributed upstream contributors\",\"snapshot\":\"5.7.0 (2019)\",\"evidence_prefix\":\"https://s3.amazonaws.com/conceptnet/downloads/2019/edges/conceptnet-assertions-5.7.0.csv.gz\"}"
+    ],
+    [
+      "disease_ontology",
+      "{\"url\":\"https://raw.githubusercontent.com/DiseaseOntology/HumanDiseaseOntology/15b461c7805b044064c1fa436fa90c7bfb99bc00/src/ontology/releases/doid.owl\",\"snapshot\":\"2026-11-30\",\"sha256\":\"a42f526a780cbc7dcf3333c3c1e0f1f2c1a18818565a607e29947763c49742bb\",\"license\":\"CC0 1.0\",\"terms\":\"https://www.disease-ontology.org/resources/do-resources/\",\"attribution\":\"Human Disease Ontology project; cross-references from Wikidata contributors\",\"format\":\"disease_owl\",\"wikidata_cross_references\":{\"path\":\"knowledge/sources/snapshots/wikidata-doid-2026-12-02.tsv.gz\",\"sha256\":\"75c5d2e4a45ef8115598834bd8beac6a5dadc4f8ee279b73f6631941876f4eb7\",\"snapshot\":\"2026-12-02\",\"url\":\"https://query.wikidata.org/sparql?query=SELECT+%3Fitem+%3Fdoid+WHERE+%7B+%3Fitem+wdt%3AP699+%3Fdoid+.+%7D+ORDER+BY+%3Fitem+%3Fdoid\",\"query\":\"SELECT ?item ?doid WHERE { ?item wdt:P699 ?doid . } ORDER BY ?item ?doid\",\"license\":\"CC0 1.0\",\"terms\":\"https://www.wikidata.org/wiki/Wikidata:Licensing\"}}"
+    ],
+    [
+      "schemaorg_ontology",
+      "{\"url\":\"https://raw.githubusercontent.com/schemaorg/schemaorg/5f2d8cdec99b7329459ef6584e94b6a840f88471/data/releases/30.1/schemaorg-all-https.nt\",\"sha256\":\"7a792a0182e52c0f000abc00e6950b9a63abaa157c0edd5d6214364debbfd1fe\",\"license\":\"CC BY-SA 3.0\",\"terms\":\"https://schema.org/docs/terms.html\",\"attribution\":\"Schema.org contributors\",\"snapshot\":\"30.1\",\"format\":\"nt\",\"rdf_scope\":{\"total\":17534,\"iri_edges\":11482,\"blank_node\":0,\"literal\":6052}}"
+    ],
+    [
+      "w3c_owl",
+      "{\"url\":\"https://www.w3.org/2002/07/owl.rdf\",\"sha256\":\"e6e9e8ca240553bc65b472a8bc638503ff1adb776b3d6745a3229bebbf8f191c\",\"license\":\"W3C Document License\",\"terms\":\"https://www.w3.org/Consortium/Legal/2015/doc-license\",\"attribution\":\"W3C OWL Working Group\",\"snapshot\":\"OWL 2 namespace vocabulary, retrieved 2026-12-02\",\"format\":\"xml\",\"rdf_scope\":{\"total\":450,\"iri_edges\":293,\"blank_node\":0,\"literal\":157},\"archive\":\"snapshots/w3c_owl.rdf\"}"
+    ],
+    [
+      "w3c_rdf",
+      "{\"url\":\"https://www.w3.org/1999/02/22-rdf-syntax-ns.rdf\",\"sha256\":\"267b33e3a8c9504de95e57e30dfaa186a136a5500990c5a2e120b5e48af768ac\",\"license\":\"W3C Document License\",\"terms\":\"https://www.w3.org/Consortium/Legal/2015/doc-license\",\"attribution\":\"W3C RDF namespace vocabulary\",\"snapshot\":\"retrieved 2026-12-02\",\"format\":\"xml\",\"rdf_scope\":{\"total\":127,\"iri_edges\":80,\"blank_node\":0,\"literal\":47},\"archive\":\"snapshots/w3c_rdf.rdf\"}"
+    ],
+    [
+      "w3c_rdfs",
+      "{\"url\":\"https://www.w3.org/2000/01/rdf-schema.rdf\",\"sha256\":\"161e8b59ef637e91751a07c1b3571d390de7358aa77971b514dbc8a4217906b7\",\"license\":\"W3C Document License\",\"terms\":\"https://www.w3.org/Consortium/Legal/2015/doc-license\",\"attribution\":\"W3C RDF Schema namespace vocabulary\",\"snapshot\":\"retrieved 2026-12-02\",\"format\":\"xml\",\"rdf_scope\":{\"total\":87,\"iri_edges\":56,\"blank_node\":0,\"literal\":31},\"archive\":\"snapshots/w3c_rdfs.rdf\"}"
+    ],
+    [
+      "w3c_skos",
+      "{\"url\":\"https://www.w3.org/2009/08/skos-reference/skos.rdf\",\"sha256\":\"e79633b8d0564816cee8a99f5c9acf9a0e6fc7257c7209acd684ecad53a89dd6\",\"license\":\"W3C Document License\",\"terms\":\"https://www.w3.org/Consortium/Legal/2015/doc-license\",\"attribution\":\"W3C Semantic Web Deployment Working Group\",\"snapshot\":\"2009-08-18\",\"format\":\"xml\",\"rdf_scope\":{\"total\":252,\"iri_edges\":148,\"blank_node\":7,\"literal\":97},\"archive\":\"snapshots/w3c_skos.rdf\"}"
+    ],
+    [
+      "wikidata5m",
+      "{\"url\":\"https://networks.skewed.de/net/wikidata5m/files/wikidata5m.csv.zip\",\"sha256\":\"59763980635fa7ed6579b6fe30363674cacc934a86e80772061d6fca742c09f9\",\"license\":\"CC BY 4.0 for the Netzschleuder distribution. Underlying structured Wikidata is CC0.\",\"terms\":\"https://networks.skewed.de/net/wikidata5m\",\"attribution\":\"Wikidata contributors, Wikidata5M (Wang et al.), and the Netzschleuder network repository\",\"snapshot\":\"Wikidata5M transductive CSV export\",\"provenance\":\"https://zenodo.org/records/5546383\",\"evidence_prefix\":\"edges.csv:\"}"
+    ],
+    [
+      "wordnet_graph31",
+      "{\"url\":\"https://raw.githubusercontent.com/nltk/nltk_data/550b6625bcef1f2abff2ff770a5a0d272c9c6b2a/packages/corpora/wordnet31.zip\",\"snapshot\":\"Princeton WordNet 3.1\",\"sha256\":\"2a9e7da7d0c17ad875e4171a4d28ae17ab6969c7d67f1cf0f59d65c66d0fdd37\",\"license\":\"Princeton WordNet license (included with the source archive)\",\"attribution\":\"Princeton University, WordNet\",\"terms\":\"https://wordnet.princeton.edu/license-and-commercial-use\",\"evidence_prefix\":\"urn:wordnet:3.1:\"}"
+    ]
+  ],
+  "eligible": {
+    "country": {
+      "terminal": 0,
+      "nonterminal": 75148
+    },
+    "birthplace": {
+      "terminal": 142,
+      "nonterminal": 35946
+    },
+    "capital": {
+      "terminal": 1,
+      "nonterminal": 8405
+    },
+    "currency": {
+      "terminal": 0,
+      "nonterminal": 333
+    },
+    "author": {
+      "terminal": 1,
+      "nonterminal": 255
+    }
+  },
+  "cases": [
+    {
+      "id": "P50/Q37293",
+      "relation": "author",
+      "subject": "Ramayana",
+      "value": "Valmiki",
+      "terminal": false,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q37293",
+        "predicate": "http://www.wikidata.org/prop/direct/P50",
+        "object": "http://www.wikidata.org/entity/Q715607"
+      }
+    },
+    {
+      "id": "P50/Q3232830",
+      "relation": "author",
+      "subject": "The Corsican Brothers",
+      "value": "Alexandre Dumas",
+      "terminal": false,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q3232830",
+        "predicate": "http://www.wikidata.org/prop/direct/P50",
+        "object": "http://www.wikidata.org/entity/Q38337"
+      }
+    },
+    {
+      "id": "P50/Q662550",
+      "relation": "author",
+      "subject": "Shakespeare's sonnets",
+      "value": "William Shakespeare",
+      "terminal": false,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q662550",
+        "predicate": "http://www.wikidata.org/prop/direct/P50",
+        "object": "http://www.wikidata.org/entity/Q692"
+      }
+    },
+    {
+      "id": "P50/Q72309",
+      "relation": "author",
+      "subject": "The Legend of Sleepy Hollow",
+      "value": "Washington Irving",
+      "terminal": false,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q72309",
+        "predicate": "http://www.wikidata.org/prop/direct/P50",
+        "object": "http://www.wikidata.org/entity/Q181667"
+      }
+    },
+    {
+      "id": "P50/Q7815291",
+      "relation": "author",
+      "subject": "Tom Clancy's Net Force Explorers",
+      "value": "Tom Clancy",
+      "terminal": false,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q7815291",
+        "predicate": "http://www.wikidata.org/prop/direct/P50",
+        "object": "http://www.wikidata.org/entity/Q105167"
+      }
+    },
+    {
+      "id": "P50/Q60220",
+      "relation": "author",
+      "subject": "Aeneid",
+      "value": "Virgil",
+      "terminal": false,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q60220",
+        "predicate": "http://www.wikidata.org/prop/direct/P50",
+        "object": "http://www.wikidata.org/entity/Q1398"
+      }
+    },
+    {
+      "id": "P50/Q621330",
+      "relation": "author",
+      "subject": "Apple Public Source License",
+      "value": "Apple Inc.",
+      "terminal": true,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q621330",
+        "predicate": "http://www.wikidata.org/prop/direct/P50",
+        "object": "http://www.wikidata.org/entity/Q312"
+      }
+    },
+    {
+      "id": "P19/Q203819",
+      "relation": "birthplace",
+      "subject": "Claudette Colbert",
+      "value": "Saint-Mandé",
+      "terminal": false,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q203819",
+        "predicate": "http://www.wikidata.org/prop/direct/P19",
+        "object": "http://www.wikidata.org/entity/Q18102"
+      }
+    },
+    {
+      "id": "P19/Q240570",
+      "relation": "birthplace",
+      "subject": "Kim Gordon",
+      "value": "Rochester",
+      "terminal": false,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q240570",
+        "predicate": "http://www.wikidata.org/prop/direct/P19",
+        "object": "http://www.wikidata.org/entity/Q49218"
+      }
+    },
+    {
+      "id": "P19/Q51513",
+      "relation": "birthplace",
+      "subject": "Hugo von Hofmannsthal",
+      "value": "Vienna",
+      "terminal": false,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q51513",
+        "predicate": "http://www.wikidata.org/prop/direct/P19",
+        "object": "http://www.wikidata.org/entity/Q1741"
+      }
+    },
+    {
+      "id": "P19/Q211280",
+      "relation": "birthplace",
+      "subject": "Ray Liotta",
+      "value": "Newark",
+      "terminal": false,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q211280",
+        "predicate": "http://www.wikidata.org/prop/direct/P19",
+        "object": "http://www.wikidata.org/entity/Q25395"
+      }
+    },
+    {
+      "id": "P19/Q1342799",
+      "relation": "birthplace",
+      "subject": "Tomiko Van",
+      "value": "Yamato",
+      "terminal": false,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q1342799",
+        "predicate": "http://www.wikidata.org/prop/direct/P19",
+        "object": "http://www.wikidata.org/entity/Q1184757"
+      }
+    },
+    {
+      "id": "P19/Q1337159",
+      "relation": "birthplace",
+      "subject": "Tony Burton",
+      "value": "Flint",
+      "terminal": false,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q1337159",
+        "predicate": "http://www.wikidata.org/prop/direct/P19",
+        "object": "http://www.wikidata.org/entity/Q490584"
+      }
+    },
+    {
+      "id": "P19/Q1975383",
+      "relation": "birthplace",
+      "subject": "David A. Kennedy",
+      "value": "Washington, D.C.",
+      "terminal": true,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q1975383",
+        "predicate": "http://www.wikidata.org/prop/direct/P19",
+        "object": "http://www.wikidata.org/entity/Q61"
+      }
+    },
+    {
+      "id": "P19/Q6284529",
+      "relation": "birthplace",
+      "subject": "Joseph Kaufman",
+      "value": "Washington, D.C.",
+      "terminal": true,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q6284529",
+        "predicate": "http://www.wikidata.org/prop/direct/P19",
+        "object": "http://www.wikidata.org/entity/Q61"
+      }
+    },
+    {
+      "id": "P19/Q2942203",
+      "relation": "birthplace",
+      "subject": "Cathy Konrad",
+      "value": "Washington, D.C.",
+      "terminal": true,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q2942203",
+        "predicate": "http://www.wikidata.org/prop/direct/P19",
+        "object": "http://www.wikidata.org/entity/Q61"
+      }
+    },
+    {
+      "id": "P19/Q299132",
+      "relation": "birthplace",
+      "subject": "Chamillionaire",
+      "value": "Washington, D.C.",
+      "terminal": true,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q299132",
+        "predicate": "http://www.wikidata.org/prop/direct/P19",
+        "object": "http://www.wikidata.org/entity/Q61"
+      }
+    },
+    {
+      "id": "P19/Q316064",
+      "relation": "birthplace",
+      "subject": "John F. Kennedy Jr.",
+      "value": "Washington, D.C.",
+      "terminal": true,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q316064",
+        "predicate": "http://www.wikidata.org/prop/direct/P19",
+        "object": "http://www.wikidata.org/entity/Q61"
+      }
+    },
+    {
+      "id": "P19/Q245881",
+      "relation": "birthplace",
+      "subject": "Damian Kulash",
+      "value": "Washington, D.C.",
+      "terminal": true,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q245881",
+        "predicate": "http://www.wikidata.org/prop/direct/P19",
+        "object": "http://www.wikidata.org/entity/Q61"
+      }
+    },
+    {
+      "id": "P19/Q624741",
+      "relation": "birthplace",
+      "subject": "Nathan Johnson",
+      "value": "Washington, D.C.",
+      "terminal": true,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q624741",
+        "predicate": "http://www.wikidata.org/prop/direct/P19",
+        "object": "http://www.wikidata.org/entity/Q61"
+      }
+    },
+    {
+      "id": "P19/Q219420",
+      "relation": "birthplace",
+      "subject": "Edward Albee",
+      "value": "Washington, D.C.",
+      "terminal": true,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q219420",
+        "predicate": "http://www.wikidata.org/prop/direct/P19",
+        "object": "http://www.wikidata.org/entity/Q61"
+      }
+    },
+    {
+      "id": "P19/Q92741",
+      "relation": "birthplace",
+      "subject": "Alonzo Church",
+      "value": "Washington, D.C.",
+      "terminal": true,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q92741",
+        "predicate": "http://www.wikidata.org/prop/direct/P19",
+        "object": "http://www.wikidata.org/entity/Q61"
+      }
+    },
+    {
+      "id": "P19/Q2819659",
+      "relation": "birthplace",
+      "subject": "Walter E. Fauntroy",
+      "value": "Washington, D.C.",
+      "terminal": true,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q2819659",
+        "predicate": "http://www.wikidata.org/prop/direct/P19",
+        "object": "http://www.wikidata.org/entity/Q61"
+      }
+    },
+    {
+      "id": "P19/Q1059226",
+      "relation": "birthplace",
+      "subject": "James McDaniel",
+      "value": "Washington, D.C.",
+      "terminal": true,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q1059226",
+        "predicate": "http://www.wikidata.org/prop/direct/P19",
+        "object": "http://www.wikidata.org/entity/Q61"
+      }
+    },
+    {
+      "id": "P19/Q455545",
+      "relation": "birthplace",
+      "subject": "Ian MacKaye",
+      "value": "Washington, D.C.",
+      "terminal": true,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q455545",
+        "predicate": "http://www.wikidata.org/prop/direct/P19",
+        "object": "http://www.wikidata.org/entity/Q61"
+      }
+    },
+    {
+      "id": "P19/Q4786498",
+      "relation": "birthplace",
+      "subject": "Archibald Roosevelt",
+      "value": "Washington, D.C.",
+      "terminal": true,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q4786498",
+        "predicate": "http://www.wikidata.org/prop/direct/P19",
+        "object": "http://www.wikidata.org/entity/Q61"
+      }
+    },
+    {
+      "id": "P19/Q44450",
+      "relation": "birthplace",
+      "subject": "Roger Aaron Brown",
+      "value": "Washington, D.C.",
+      "terminal": true,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q44450",
+        "predicate": "http://www.wikidata.org/prop/direct/P19",
+        "object": "http://www.wikidata.org/entity/Q61"
+      }
+    },
+    {
+      "id": "P19/Q368587",
+      "relation": "birthplace",
+      "subject": "Tommy Davidson",
+      "value": "Washington, D.C.",
+      "terminal": true,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q368587",
+        "predicate": "http://www.wikidata.org/prop/direct/P19",
+        "object": "http://www.wikidata.org/entity/Q61"
+      }
+    },
+    {
+      "id": "P19/Q242373",
+      "relation": "birthplace",
+      "subject": "Jane Greer",
+      "value": "Washington, D.C.",
+      "terminal": true,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q242373",
+        "predicate": "http://www.wikidata.org/prop/direct/P19",
+        "object": "http://www.wikidata.org/entity/Q61"
+      }
+    },
+    {
+      "id": "P19/Q7306661",
+      "relation": "birthplace",
+      "subject": "Reed Howes",
+      "value": "Washington, D.C.",
+      "terminal": true,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q7306661",
+        "predicate": "http://www.wikidata.org/prop/direct/P19",
+        "object": "http://www.wikidata.org/entity/Q61"
+      }
+    },
+    {
+      "id": "P19/Q273833",
+      "relation": "birthplace",
+      "subject": "Rory Kennedy",
+      "value": "Washington, D.C.",
+      "terminal": true,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q273833",
+        "predicate": "http://www.wikidata.org/prop/direct/P19",
+        "object": "http://www.wikidata.org/entity/Q61"
+      }
+    },
+    {
+      "id": "P19/Q182556",
+      "relation": "birthplace",
+      "subject": "Rich Harrison",
+      "value": "Washington, D.C.",
+      "terminal": true,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q182556",
+        "predicate": "http://www.wikidata.org/prop/direct/P19",
+        "object": "http://www.wikidata.org/entity/Q61"
+      }
+    },
+    {
+      "id": "P19/Q607615",
+      "relation": "birthplace",
+      "subject": "David Dobkin",
+      "value": "Washington, D.C.",
+      "terminal": true,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q607615",
+        "predicate": "http://www.wikidata.org/prop/direct/P19",
+        "object": "http://www.wikidata.org/entity/Q61"
+      }
+    },
+    {
+      "id": "P19/Q1768022",
+      "relation": "birthplace",
+      "subject": "Matt Clark",
+      "value": "Washington, D.C.",
+      "terminal": true,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q1768022",
+        "predicate": "http://www.wikidata.org/prop/direct/P19",
+        "object": "http://www.wikidata.org/entity/Q61"
+      }
+    },
+    {
+      "id": "P19/Q450429",
+      "relation": "birthplace",
+      "subject": "Grace Jones",
+      "value": "Spanish Town 11.",
+      "terminal": true,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q450429",
+        "predicate": "http://www.wikidata.org/prop/direct/P19",
+        "object": "http://www.wikidata.org/entity/Q846939"
+      }
+    },
+    {
+      "id": "P19/Q198638",
+      "relation": "birthplace",
+      "subject": "Jonathan Banks",
+      "value": "Washington, D.C.",
+      "terminal": true,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q198638",
+        "predicate": "http://www.wikidata.org/prop/direct/P19",
+        "object": "http://www.wikidata.org/entity/Q61"
+      }
+    },
+    {
+      "id": "P19/Q320973",
+      "relation": "birthplace",
+      "subject": "Robert Wisdom",
+      "value": "Washington, D.C.",
+      "terminal": true,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q320973",
+        "predicate": "http://www.wikidata.org/prop/direct/P19",
+        "object": "http://www.wikidata.org/entity/Q61"
+      }
+    },
+    {
+      "id": "P19/Q199927",
+      "relation": "birthplace",
+      "subject": "Alyson Hannigan",
+      "value": "Washington, D.C.",
+      "terminal": true,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q199927",
+        "predicate": "http://www.wikidata.org/prop/direct/P19",
+        "object": "http://www.wikidata.org/entity/Q61"
+      }
+    },
+    {
+      "id": "P19/Q18992",
+      "relation": "birthplace",
+      "subject": "Gregory Itzin",
+      "value": "Washington, D.C.",
+      "terminal": true,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q18992",
+        "predicate": "http://www.wikidata.org/prop/direct/P19",
+        "object": "http://www.wikidata.org/entity/Q61"
+      }
+    },
+    {
+      "id": "P19/Q1352872",
+      "relation": "birthplace",
+      "subject": "Robert F. Kennedy Jr.",
+      "value": "Washington, D.C.",
+      "terminal": true,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q1352872",
+        "predicate": "http://www.wikidata.org/prop/direct/P19",
+        "object": "http://www.wikidata.org/entity/Q61"
+      }
+    },
+    {
+      "id": "P19/Q452105",
+      "relation": "birthplace",
+      "subject": "Marissa Nadler",
+      "value": "Washington, D.C.",
+      "terminal": true,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q452105",
+        "predicate": "http://www.wikidata.org/prop/direct/P19",
+        "object": "http://www.wikidata.org/entity/Q61"
+      }
+    },
+    {
+      "id": "P19/Q389128",
+      "relation": "birthplace",
+      "subject": "Monta Bell",
+      "value": "Washington, D.C.",
+      "terminal": true,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q389128",
+        "predicate": "http://www.wikidata.org/prop/direct/P19",
+        "object": "http://www.wikidata.org/entity/Q61"
+      }
+    },
+    {
+      "id": "P19/Q318509",
+      "relation": "birthplace",
+      "subject": "Henry Rollins",
+      "value": "Washington, D.C.",
+      "terminal": true,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q318509",
+        "predicate": "http://www.wikidata.org/prop/direct/P19",
+        "object": "http://www.wikidata.org/entity/Q61"
+      }
+    },
+    {
+      "id": "P19/Q536437",
+      "relation": "birthplace",
+      "subject": "Edward Herrmann",
+      "value": "Washington, D.C.",
+      "terminal": true,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q536437",
+        "predicate": "http://www.wikidata.org/prop/direct/P19",
+        "object": "http://www.wikidata.org/entity/Q61"
+      }
+    },
+    {
+      "id": "P19/Q4030",
+      "relation": "birthplace",
+      "subject": "Duke Ellington",
+      "value": "Washington, D.C.",
+      "terminal": true,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q4030",
+        "predicate": "http://www.wikidata.org/prop/direct/P19",
+        "object": "http://www.wikidata.org/entity/Q61"
+      }
+    },
+    {
+      "id": "P36/Q208183",
+      "relation": "capital",
+      "subject": "Piura Department",
+      "value": "Piura",
+      "terminal": false,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q208183",
+        "predicate": "http://www.wikidata.org/prop/direct/P36",
+        "object": "http://www.wikidata.org/entity/Q223966"
+      }
+    },
+    {
+      "id": "P36/Q1063417",
+      "relation": "capital",
+      "subject": "Kutch district",
+      "value": "Bhuj",
+      "terminal": false,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q1063417",
+        "predicate": "http://www.wikidata.org/prop/direct/P36",
+        "object": "http://www.wikidata.org/entity/Q798382"
+      }
+    },
+    {
+      "id": "P36/Q175781",
+      "relation": "capital",
+      "subject": "Frýdek-Místek District",
+      "value": "Frýdek-Místek",
+      "terminal": false,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q175781",
+        "predicate": "http://www.wikidata.org/prop/direct/P36",
+        "object": "http://www.wikidata.org/entity/Q48194"
+      }
+    },
+    {
+      "id": "P36/Q489935",
+      "relation": "capital",
+      "subject": "Preble County",
+      "value": "Eaton",
+      "terminal": false,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q489935",
+        "predicate": "http://www.wikidata.org/prop/direct/P36",
+        "object": "http://www.wikidata.org/entity/Q1000148"
+      }
+    },
+    {
+      "id": "P36/Q376527",
+      "relation": "capital",
+      "subject": "Republic County",
+      "value": "Belleville",
+      "terminal": false,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q376527",
+        "predicate": "http://www.wikidata.org/prop/direct/P36",
+        "object": "http://www.wikidata.org/entity/Q2718195"
+      }
+    },
+    {
+      "id": "P36/Q179325",
+      "relation": "capital",
+      "subject": "County Sligo",
+      "value": "Sligo",
+      "terminal": false,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q179325",
+        "predicate": "http://www.wikidata.org/prop/direct/P36",
+        "object": "http://www.wikidata.org/entity/Q190002"
+      }
+    },
+    {
+      "id": "P36/Q1473663",
+      "relation": "capital",
+      "subject": "Saint Catherine Parish",
+      "value": "Spanish Town 11.",
+      "terminal": true,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q1473663",
+        "predicate": "http://www.wikidata.org/prop/direct/P36",
+        "object": "http://www.wikidata.org/entity/Q846939"
+      }
+    },
+    {
+      "id": "P17/Q3017769",
+      "relation": "country",
+      "subject": "Alexandria Township",
+      "value": "United States",
+      "terminal": false,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q3017769",
+        "predicate": "http://www.wikidata.org/prop/direct/P17",
+        "object": "http://www.wikidata.org/entity/Q30"
+      }
+    },
+    {
+      "id": "P17/Q2994564",
+      "relation": "country",
+      "subject": "Regional Conservatory of Lille",
+      "value": "France",
+      "terminal": false,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q2994564",
+        "predicate": "http://www.wikidata.org/prop/direct/P17",
+        "object": "http://www.wikidata.org/entity/Q142"
+      }
+    },
+    {
+      "id": "P17/Q1242250",
+      "relation": "country",
+      "subject": "Roman Catholic Archdiocese of Paris",
+      "value": "France",
+      "terminal": false,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q1242250",
+        "predicate": "http://www.wikidata.org/prop/direct/P17",
+        "object": "http://www.wikidata.org/entity/Q142"
+      }
+    },
+    {
+      "id": "P17/Q42277",
+      "relation": "country",
+      "subject": "Ticengo",
+      "value": "Italy",
+      "terminal": false,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q42277",
+        "predicate": "http://www.wikidata.org/prop/direct/P17",
+        "object": "http://www.wikidata.org/entity/Q38"
+      }
+    },
+    {
+      "id": "P17/Q903602",
+      "relation": "country",
+      "subject": "Harol",
+      "value": "France",
+      "terminal": false,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q903602",
+        "predicate": "http://www.wikidata.org/prop/direct/P17",
+        "object": "http://www.wikidata.org/entity/Q142"
+      }
+    },
+    {
+      "id": "P17/Q206680",
+      "relation": "country",
+      "subject": "Bâgé-la-Ville",
+      "value": "France",
+      "terminal": false,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q206680",
+        "predicate": "http://www.wikidata.org/prop/direct/P17",
+        "object": "http://www.wikidata.org/entity/Q142"
+      }
+    },
+    {
+      "id": "P38/Q105092",
+      "relation": "currency",
+      "subject": "Kingdom of Mercia",
+      "value": "Anglo-Saxon pound",
+      "terminal": false,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q105092",
+        "predicate": "http://www.wikidata.org/prop/direct/P38",
+        "object": "http://www.wikidata.org/entity/Q4763680"
+      }
+    },
+    {
+      "id": "P38/Q217230",
+      "relation": "currency",
+      "subject": "Empire of Brazil",
+      "value": "Brazilian réis",
+      "terminal": false,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q217230",
+        "predicate": "http://www.wikidata.org/prop/direct/P38",
+        "object": "http://www.wikidata.org/entity/Q10366257"
+      }
+    },
+    {
+      "id": "P38/Q12548",
+      "relation": "currency",
+      "subject": "Holy Roman Empire",
+      "value": "ducat",
+      "terminal": false,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q12548",
+        "predicate": "http://www.wikidata.org/prop/direct/P38",
+        "object": "http://www.wikidata.org/entity/Q202018"
+      }
+    },
+    {
+      "id": "P38/Q833",
+      "relation": "currency",
+      "subject": "Malaysia",
+      "value": "Malaysian ringgit",
+      "terminal": false,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q833",
+        "predicate": "http://www.wikidata.org/prop/direct/P38",
+        "object": "http://www.wikidata.org/entity/Q163712"
+      }
+    },
+    {
+      "id": "P38/Q215530",
+      "relation": "currency",
+      "subject": "Kingdom of Ireland",
+      "value": "Irish pound",
+      "terminal": false,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q215530",
+        "predicate": "http://www.wikidata.org/prop/direct/P38",
+        "object": "http://www.wikidata.org/entity/Q270642"
+      }
+    },
+    {
+      "id": "P38/Q156020",
+      "relation": "currency",
+      "subject": "State of the Teutonic Order",
+      "value": "mark",
+      "terminal": false,
+      "edge": {
+        "subject": "http://www.wikidata.org/entity/Q156020",
+        "predicate": "http://www.wikidata.org/prop/direct/P38",
+        "object": "http://www.wikidata.org/entity/Q4281830"
+      }
+    }
+  ]
+}

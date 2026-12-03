@@ -1,12 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { attrFirst, attrValues } from '../../kernel/src/sop.mjs';
-import { suppliedNominalOperationCases } from '../../../eval/stages/supplied-nominal-operation-cases.mjs';
+import { loadLegacyStageCase } from '../../evaluation/legacy-fixture.mjs';
 import { runStageCase } from '../../../eval/stages/run.mjs';
 
 function execute(id) {
-  const fixture = suppliedNominalOperationCases.find(row => row.id.endsWith('/' + id));
-  assert.ok(fixture, id);
+  const fixture = loadLegacyStageCase('syntax_to_plan/supplied-nominal-operation/' + id);
   const result = runStageCase(fixture, { captureExecution: true });
   assert.ok(result.passed, result.error);
   return result.execution;

@@ -6,7 +6,8 @@ import { runStageCase, runStageCorpus } from '../../../eval/stages/run.mjs';
 test('the deterministic corpus passes at every production wire boundary', () => {
   const report = runStageCorpus();
   assert.deepEqual(report.cases.filter((result) => !result.passed).map(({ error }) => error), []);
-  assert.equal(report.passed, cases.length);
+  assert.equal(report.passed, 1_546);
+  assert.deepEqual(report.cases.map(({ id }) => id), cases.map(({ id }) => id));
   assert.equal(new Set(cases.map(({ id }) => id)).size, cases.length);
   assert.deepEqual(report.stages.map(({ stage }) => stage).sort(), [
     'effect_verification',

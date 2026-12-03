@@ -13,6 +13,7 @@
 
 @expr.lexeme core.type of=expr.lexeme closed=true
 @expr.lexeme.surface core.slot of=expr.lexeme key=surface kind=string required=true
+@expr.lexeme.decimal_right_boundary core.slot of=expr.lexeme key=decimal_right_boundary kind=boolean
 @expr.lexeme.operator core.slot of=expr.lexeme key=operator kind=ref type=expr.operator many=true
 @expr.lexeme.literal core.slot of=expr.lexeme key=literal kind=string
 

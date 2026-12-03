@@ -13,7 +13,7 @@
 @focus.property graph.rule stage=5
   when="turn.context number=?turn"
   when="cnl.render id=?render count.input=2 first.input=?statement last.input=?template"
-  when="cnl.template id=?template status=found scope=property_statement"
+  when="cnl.template id=?template status=found inside.scope=\"property_statement property_statement_terminal\""
   when="cnl.property_statement id=?statement result=?result attribute=?attribute entity=?entity"
   when="tool.result id=?result status=found relation=?relation evidence=?evidence"
   unless="cnl.render different.id=?render"

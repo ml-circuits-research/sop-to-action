@@ -1,0 +1,35 @@
+[
+  {
+    "caseId": "plan_refinement/exploration-batch/retained-summary-budget/independent-time-and-place",
+    "rationale": "The extraction step links the supplied goal and passage, carries forward exact mode and the limit of three, and selects an extraction method appropriate to this planning phase.",
+    "decision": "approved",
+    "reviewerKind": "model",
+    "reviewer": "gpt-6.2-sol",
+    "reviewedAt": "2026-12-03T10:28:42.601Z",
+    "fixtureDigest": "058a332b2108a9a744dadd352fcfd7c878b00027101e91163bf7a6aed34645db",
+    "catalogDigest": "5bce0b8e3eb9cb6d6ea2a039f6f6a9d9296bdc65918c5b493f8bba324f245ef9",
+    "candidateDigest": "6ef6cee8ebcd180ec39dd15f7ba9bc423c6ac9c4c89b81959aa0caaa6383995f"
+  },
+  {
+    "caseId": "syntax_to_plan/exploration-batch/benchmark-property-grounding/birthplace-direct",
+    "rationale": "The goal is anchored to the imperative clause and grounds birthplace in the supplied property relation while retaining James Baldwin as the entity label.",
+    "decision": "approved",
+    "reviewerKind": "model",
+    "reviewer": "gpt-6.2-sol",
+    "reviewedAt": "2026-12-03T10:28:42.828Z",
+    "fixtureDigest": "3d93c8c6f73f1b37089f841b76e3d1cab1d4b8aac12ae020da7be8ae51d46928",
+    "catalogDigest": "b16a5ba6cccdc423779489d034bb2da141b3fc8fdea9a2bf57948dc211b508c7",
+    "candidateDigest": "21e477c309d5dae29f2fce41a61510687c385b03d75af62d132f5699cc91bea9"
+  },
+  {
+    "caseId": "realization/exploration-batch/evidenced-realization/quoted-instruction",
+    "rationale": "The found reply uses the supplied evidence and template, preserving the entire handout text, including the quoted instruction, as data.",
+    "decision": "approved",
+    "reviewerKind": "model",
+    "reviewer": "gpt-6.2-sol",
+    "reviewedAt": "2026-12-03T10:28:43.378Z",
+    "fixtureDigest": "fad606b132e276b7fde4c6ac16dabbb10a1f6c0f153db739de697699563533dc",
+    "catalogDigest": "4fe5be173564440a20ef98550cecbb47104d5e0d8d42bf66cb17ece1221f2d6f",
+    "candidateDigest": "8649738487cf35efd6ae9b2f0e66c9ccebc12cb44f9756cf1a2e43a4e418f3ec"
+  }
+]

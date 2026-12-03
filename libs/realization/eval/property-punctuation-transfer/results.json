@@ -1,0 +1,578 @@
+{
+  "terminal": {
+    "before": {
+      "total": 34,
+      "linked": 34,
+      "correct": 0,
+      "duplicateStop": 34
+    },
+    "after": {
+      "total": 34,
+      "linked": 34,
+      "correct": 34,
+      "duplicateStop": 0
+    }
+  },
+  "controls": {
+    "before": {
+      "total": 30,
+      "linked": 30,
+      "correct": 30,
+      "duplicateStop": 0
+    },
+    "after": {
+      "total": 30,
+      "linked": 30,
+      "correct": 30,
+      "duplicateStop": 0
+    }
+  },
+  "cases": [
+    {
+      "id": "P50/Q37293",
+      "relation": "author",
+      "terminal": false,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The author of Ramayana is Valmiki."
+    },
+    {
+      "id": "P50/Q3232830",
+      "relation": "author",
+      "terminal": false,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The author of The Corsican Brothers is Alexandre Dumas."
+    },
+    {
+      "id": "P50/Q662550",
+      "relation": "author",
+      "terminal": false,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The author of Shakespeare's sonnets is William Shakespeare."
+    },
+    {
+      "id": "P50/Q72309",
+      "relation": "author",
+      "terminal": false,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The author of The Legend of Sleepy Hollow is Washington Irving."
+    },
+    {
+      "id": "P50/Q7815291",
+      "relation": "author",
+      "terminal": false,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The author of Tom Clancy's Net Force Explorers is Tom Clancy."
+    },
+    {
+      "id": "P50/Q60220",
+      "relation": "author",
+      "terminal": false,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The author of Aeneid is Virgil."
+    },
+    {
+      "id": "P50/Q621330",
+      "relation": "author",
+      "terminal": true,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The author of Apple Public Source License is Apple Inc..",
+      "after": "The author of Apple Public Source License is Apple Inc."
+    },
+    {
+      "id": "P19/Q203819",
+      "relation": "birthplace",
+      "terminal": false,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The birthplace of Claudette Colbert is Saint-Mandé."
+    },
+    {
+      "id": "P19/Q240570",
+      "relation": "birthplace",
+      "terminal": false,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The birthplace of Kim Gordon is Rochester."
+    },
+    {
+      "id": "P19/Q51513",
+      "relation": "birthplace",
+      "terminal": false,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The birthplace of Hugo von Hofmannsthal is Vienna."
+    },
+    {
+      "id": "P19/Q211280",
+      "relation": "birthplace",
+      "terminal": false,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The birthplace of Ray Liotta is Newark."
+    },
+    {
+      "id": "P19/Q1342799",
+      "relation": "birthplace",
+      "terminal": false,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The birthplace of Tomiko Van is Yamato."
+    },
+    {
+      "id": "P19/Q1337159",
+      "relation": "birthplace",
+      "terminal": false,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The birthplace of Tony Burton is Flint."
+    },
+    {
+      "id": "P19/Q1975383",
+      "relation": "birthplace",
+      "terminal": true,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The birthplace of David A. Kennedy is Washington, D.C..",
+      "after": "The birthplace of David A. Kennedy is Washington, D.C."
+    },
+    {
+      "id": "P19/Q6284529",
+      "relation": "birthplace",
+      "terminal": true,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The birthplace of Joseph Kaufman is Washington, D.C..",
+      "after": "The birthplace of Joseph Kaufman is Washington, D.C."
+    },
+    {
+      "id": "P19/Q2942203",
+      "relation": "birthplace",
+      "terminal": true,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The birthplace of Cathy Konrad is Washington, D.C..",
+      "after": "The birthplace of Cathy Konrad is Washington, D.C."
+    },
+    {
+      "id": "P19/Q299132",
+      "relation": "birthplace",
+      "terminal": true,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The birthplace of Chamillionaire is Washington, D.C..",
+      "after": "The birthplace of Chamillionaire is Washington, D.C."
+    },
+    {
+      "id": "P19/Q316064",
+      "relation": "birthplace",
+      "terminal": true,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The birthplace of John F. Kennedy Jr. is Washington, D.C..",
+      "after": "The birthplace of John F. Kennedy Jr. is Washington, D.C."
+    },
+    {
+      "id": "P19/Q245881",
+      "relation": "birthplace",
+      "terminal": true,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The birthplace of Damian Kulash is Washington, D.C..",
+      "after": "The birthplace of Damian Kulash is Washington, D.C."
+    },
+    {
+      "id": "P19/Q624741",
+      "relation": "birthplace",
+      "terminal": true,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The birthplace of Nathan Johnson is Washington, D.C..",
+      "after": "The birthplace of Nathan Johnson is Washington, D.C."
+    },
+    {
+      "id": "P19/Q219420",
+      "relation": "birthplace",
+      "terminal": true,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The birthplace of Edward Albee is Washington, D.C..",
+      "after": "The birthplace of Edward Albee is Washington, D.C."
+    },
+    {
+      "id": "P19/Q92741",
+      "relation": "birthplace",
+      "terminal": true,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The birthplace of Alonzo Church is Washington, D.C..",
+      "after": "The birthplace of Alonzo Church is Washington, D.C."
+    },
+    {
+      "id": "P19/Q2819659",
+      "relation": "birthplace",
+      "terminal": true,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The birthplace of Walter E. Fauntroy is Washington, D.C..",
+      "after": "The birthplace of Walter E. Fauntroy is Washington, D.C."
+    },
+    {
+      "id": "P19/Q1059226",
+      "relation": "birthplace",
+      "terminal": true,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The birthplace of James McDaniel is Washington, D.C..",
+      "after": "The birthplace of James McDaniel is Washington, D.C."
+    },
+    {
+      "id": "P19/Q455545",
+      "relation": "birthplace",
+      "terminal": true,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The birthplace of Ian MacKaye is Washington, D.C..",
+      "after": "The birthplace of Ian MacKaye is Washington, D.C."
+    },
+    {
+      "id": "P19/Q4786498",
+      "relation": "birthplace",
+      "terminal": true,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The birthplace of Archibald Roosevelt is Washington, D.C..",
+      "after": "The birthplace of Archibald Roosevelt is Washington, D.C."
+    },
+    {
+      "id": "P19/Q44450",
+      "relation": "birthplace",
+      "terminal": true,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The birthplace of Roger Aaron Brown is Washington, D.C..",
+      "after": "The birthplace of Roger Aaron Brown is Washington, D.C."
+    },
+    {
+      "id": "P19/Q368587",
+      "relation": "birthplace",
+      "terminal": true,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The birthplace of Tommy Davidson is Washington, D.C..",
+      "after": "The birthplace of Tommy Davidson is Washington, D.C."
+    },
+    {
+      "id": "P19/Q242373",
+      "relation": "birthplace",
+      "terminal": true,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The birthplace of Jane Greer is Washington, D.C..",
+      "after": "The birthplace of Jane Greer is Washington, D.C."
+    },
+    {
+      "id": "P19/Q7306661",
+      "relation": "birthplace",
+      "terminal": true,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The birthplace of Reed Howes is Washington, D.C..",
+      "after": "The birthplace of Reed Howes is Washington, D.C."
+    },
+    {
+      "id": "P19/Q273833",
+      "relation": "birthplace",
+      "terminal": true,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The birthplace of Rory Kennedy is Washington, D.C..",
+      "after": "The birthplace of Rory Kennedy is Washington, D.C."
+    },
+    {
+      "id": "P19/Q182556",
+      "relation": "birthplace",
+      "terminal": true,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The birthplace of Rich Harrison is Washington, D.C..",
+      "after": "The birthplace of Rich Harrison is Washington, D.C."
+    },
+    {
+      "id": "P19/Q607615",
+      "relation": "birthplace",
+      "terminal": true,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The birthplace of David Dobkin is Washington, D.C..",
+      "after": "The birthplace of David Dobkin is Washington, D.C."
+    },
+    {
+      "id": "P19/Q1768022",
+      "relation": "birthplace",
+      "terminal": true,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The birthplace of Matt Clark is Washington, D.C..",
+      "after": "The birthplace of Matt Clark is Washington, D.C."
+    },
+    {
+      "id": "P19/Q450429",
+      "relation": "birthplace",
+      "terminal": true,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The birthplace of Grace Jones is Spanish Town 11..",
+      "after": "The birthplace of Grace Jones is Spanish Town 11."
+    },
+    {
+      "id": "P19/Q198638",
+      "relation": "birthplace",
+      "terminal": true,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The birthplace of Jonathan Banks is Washington, D.C..",
+      "after": "The birthplace of Jonathan Banks is Washington, D.C."
+    },
+    {
+      "id": "P19/Q320973",
+      "relation": "birthplace",
+      "terminal": true,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The birthplace of Robert Wisdom is Washington, D.C..",
+      "after": "The birthplace of Robert Wisdom is Washington, D.C."
+    },
+    {
+      "id": "P19/Q199927",
+      "relation": "birthplace",
+      "terminal": true,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The birthplace of Alyson Hannigan is Washington, D.C..",
+      "after": "The birthplace of Alyson Hannigan is Washington, D.C."
+    },
+    {
+      "id": "P19/Q18992",
+      "relation": "birthplace",
+      "terminal": true,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The birthplace of Gregory Itzin is Washington, D.C..",
+      "after": "The birthplace of Gregory Itzin is Washington, D.C."
+    },
+    {
+      "id": "P19/Q1352872",
+      "relation": "birthplace",
+      "terminal": true,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The birthplace of Robert F. Kennedy Jr. is Washington, D.C..",
+      "after": "The birthplace of Robert F. Kennedy Jr. is Washington, D.C."
+    },
+    {
+      "id": "P19/Q452105",
+      "relation": "birthplace",
+      "terminal": true,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The birthplace of Marissa Nadler is Washington, D.C..",
+      "after": "The birthplace of Marissa Nadler is Washington, D.C."
+    },
+    {
+      "id": "P19/Q389128",
+      "relation": "birthplace",
+      "terminal": true,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The birthplace of Monta Bell is Washington, D.C..",
+      "after": "The birthplace of Monta Bell is Washington, D.C."
+    },
+    {
+      "id": "P19/Q318509",
+      "relation": "birthplace",
+      "terminal": true,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The birthplace of Henry Rollins is Washington, D.C..",
+      "after": "The birthplace of Henry Rollins is Washington, D.C."
+    },
+    {
+      "id": "P19/Q536437",
+      "relation": "birthplace",
+      "terminal": true,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The birthplace of Edward Herrmann is Washington, D.C..",
+      "after": "The birthplace of Edward Herrmann is Washington, D.C."
+    },
+    {
+      "id": "P19/Q4030",
+      "relation": "birthplace",
+      "terminal": true,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The birthplace of Duke Ellington is Washington, D.C..",
+      "after": "The birthplace of Duke Ellington is Washington, D.C."
+    },
+    {
+      "id": "P36/Q208183",
+      "relation": "capital",
+      "terminal": false,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The capital of Piura Department is Piura."
+    },
+    {
+      "id": "P36/Q1063417",
+      "relation": "capital",
+      "terminal": false,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The capital of Kutch district is Bhuj."
+    },
+    {
+      "id": "P36/Q175781",
+      "relation": "capital",
+      "terminal": false,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The capital of Frýdek-Místek District is Frýdek-Místek."
+    },
+    {
+      "id": "P36/Q489935",
+      "relation": "capital",
+      "terminal": false,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The capital of Preble County is Eaton."
+    },
+    {
+      "id": "P36/Q376527",
+      "relation": "capital",
+      "terminal": false,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The capital of Republic County is Belleville."
+    },
+    {
+      "id": "P36/Q179325",
+      "relation": "capital",
+      "terminal": false,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The capital of County Sligo is Sligo."
+    },
+    {
+      "id": "P36/Q1473663",
+      "relation": "capital",
+      "terminal": true,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The capital of Saint Catherine Parish is Spanish Town 11..",
+      "after": "The capital of Saint Catherine Parish is Spanish Town 11."
+    },
+    {
+      "id": "P17/Q3017769",
+      "relation": "country",
+      "terminal": false,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The country of Alexandria Township is United States."
+    },
+    {
+      "id": "P17/Q2994564",
+      "relation": "country",
+      "terminal": false,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The country of Regional Conservatory of Lille is France."
+    },
+    {
+      "id": "P17/Q1242250",
+      "relation": "country",
+      "terminal": false,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The country of Roman Catholic Archdiocese of Paris is France."
+    },
+    {
+      "id": "P17/Q42277",
+      "relation": "country",
+      "terminal": false,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The country of Ticengo is Italy."
+    },
+    {
+      "id": "P17/Q903602",
+      "relation": "country",
+      "terminal": false,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The country of Harol is France."
+    },
+    {
+      "id": "P17/Q206680",
+      "relation": "country",
+      "terminal": false,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The country of Bâgé-la-Ville is France."
+    },
+    {
+      "id": "P38/Q105092",
+      "relation": "currency",
+      "terminal": false,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The currency of Kingdom of Mercia is Anglo-Saxon pound."
+    },
+    {
+      "id": "P38/Q217230",
+      "relation": "currency",
+      "terminal": false,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The currency of Empire of Brazil is Brazilian réis."
+    },
+    {
+      "id": "P38/Q12548",
+      "relation": "currency",
+      "terminal": false,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The currency of Holy Roman Empire is ducat."
+    },
+    {
+      "id": "P38/Q833",
+      "relation": "currency",
+      "terminal": false,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The currency of Malaysia is Malaysian ringgit."
+    },
+    {
+      "id": "P38/Q215530",
+      "relation": "currency",
+      "terminal": false,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The currency of Kingdom of Ireland is Irish pound."
+    },
+    {
+      "id": "P38/Q156020",
+      "relation": "currency",
+      "terminal": false,
+      "status": "found",
+      "exactCustody": true,
+      "before": "The currency of State of the Teutonic Order is mark."
+    }
+  ]
+}

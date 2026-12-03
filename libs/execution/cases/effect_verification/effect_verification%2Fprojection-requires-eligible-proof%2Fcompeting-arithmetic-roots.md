@@ -42,7 +42,7 @@ variants: [{"name":"Expected output","mode":"exact"}]
 @expr.lexeme.multiply_by expr.lexeme surface="multiplied by" operator=$expr.operator.times
 @expr.lexeme.divide_by expr.lexeme surface="divided by" operator=$expr.operator.divide
 @expr.lexeme.percent_of expr.lexeme surface="percent of" operator=$expr.operator.pct
-@expr.lexeme.pct_of expr.lexeme surface="% of" operator=$expr.operator.pct
+@expr.lexeme.pct_of expr.lexeme surface="% of" operator=$expr.operator.pct decimal_right_boundary=true
 @expr.lexeme.zero expr.lexeme surface="zero" literal="0"
 @expr.lexeme.one expr.lexeme surface="one" literal="1"
 @expr.lexeme.two expr.lexeme surface="two" literal="2"

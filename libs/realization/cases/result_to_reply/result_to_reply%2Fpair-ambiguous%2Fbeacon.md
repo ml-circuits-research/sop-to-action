@@ -34,6 +34,6 @@ variants: [{"name":"Expected output","mode":"pattern"}]
 ### Variant 1
 
 ```sop
-@expected.comparison cnl.comparison status=incomplete pair=$pair left_result=$left.result right_result=$right.result left_label="Beacon No. 7" right_label="Avery Chen" left_status=found right_status=ambiguous left_value="The beacon marks the eastern channel." right_value="Several indexed matches were found. Which one did you mean?"
+@expected.comparison cnl.comparison status=incomplete pair=$pair left_result=$left.result right_result=$right.result left_label="Beacon No. 7" right_label="Avery Chen" left_status=found right_status=ambiguous left_value="The beacon marks the eastern channel." right_value="I found more than one match. Which one did you mean?"
 @expected.render cnl.render input=$expected.comparison input=$template.comparison.incomplete
 ```

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { runStageCase } from '../../../eval/stages/run.mjs';
 import { attrFirst } from '../../kernel/src/sop.mjs';
-import { suppliedPlanningEvidence } from '../../../eval/stages/supplied-directive-cases.mjs';
+import { suppliedPlanningEvidence } from './fixtures/supplied-planning.mjs';
 
 const directive = 'Give me a bullet list of the note in exactly two points';
 const body = 'Two points were recorded. The lake froze.';

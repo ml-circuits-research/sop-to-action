@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { Circuit } from '../../kernel/src/circuit.mjs';
 import { attrFirst, attrValues, parseSop } from '../../kernel/src/sop.mjs';
-import { reshapeInput } from '../../../eval/stages/reshape-cases.mjs';
+import { reshapeInput } from './fixtures/reshape-input.mjs';
 import { executeReshape } from '../src/reshape.mjs';
 import { verifySpanMap } from '../src/span-map.mjs';
 

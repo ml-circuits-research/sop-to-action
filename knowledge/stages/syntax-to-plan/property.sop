@@ -21,12 +21,12 @@
   emit="ground.property_target ref.source=?clause ref.property=?property ref.participant=?question relation=?relation"
 
 @property.bind_object graph.rule stage=2
-  when="ground.request_ports source=?clause object=?property operation=property all.participant=?participants"
+  when="ground.request_ports source=?clause object=?property operation=property all.participant=?participants all.relation=?wrappers"
   when="syntax.nominal id=?property fold.head=?name"
   when="ground.property word=?name relation=?relation"
   unless="ground.property word=?name different.relation=?relation"
   unless="ground.request_ports source=?clause different.operation=property"
-  emit="ground.property_target ref.source=?clause ref.property=?property refs.participant=?participants relation=?relation"
+  emit="ground.property_target ref.source=?clause ref.property=?property refs.participant=?participants refs.wrapper=?wrappers relation=?relation"
 
 @property.label_request graph.rule stage=2
   when="ground.property_target source=?clause property=?property all.participant=?participants"
@@ -37,7 +37,7 @@
   emit="ground.nominal_label_request ref.source=?clause ref.nominal=?entity"
 
 @property.goal graph.rule stage=3
-  when="ground.property_target source=?clause property=?property relation=?relation all.participant=?participants"
+  when="ground.property_target source=?clause property=?property relation=?relation all.participant=?participants all.wrapper=?wrappers"
   when="syntax.nominal id=?property count.dependent=1 fold.dependent=the"
   when="syntax.relation id=?edge from=?property count.marker=1 fold.marker=of count.negation=0 to=?entity outside.to=?participants different.to=?property"
   when="ground.nominal_label nominal=?entity source=?clause text=?label all.projection=?projection"
@@ -46,7 +46,7 @@
   collect="ground.answer_scope clause=?clause project=presentation_relation as=?answer_edges"
   collect="ground.answer_scope clause=?clause project=nominal as=?answer_nominals"
   unless="syntax.clause different.id=?clause outside.id=?presenters"
-  unless="syntax.relation different.id=?edge outside.id=?answer_edges"
+  unless="syntax.relation different.id=?edge outside.id=?answer_edges outside.id=?wrappers"
   unless="syntax.nominal outside.id=?participants different.id=?property different.id=?entity outside.id=?answer_nominals"
   unless="syntax.coordination"
   unless="ground.answer_scope clause=?clause count.mixed=1 different.mixed=?entity"

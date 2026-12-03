@@ -136,3 +136,36 @@ test('source substitution, surrogate splitting, wrong turn or operands, and budg
     assert.equal(output.length, 1);
   }
 });
+
+test('declared symbolic aliases can end immediately before a decimal without splitting other identifiers', () => {
+  const configured = profile.map(wire => wire.id === 'arrow_direct'
+    ? change(wire, { decimal_right_boundary: ['true'] }) : wire);
+  const payload = '8🧮PAR25.5';
+  const { result, byId } = evaluate(fixture(payload, configured, '🗺 ', ''));
+  assert.equal(attrFirst(result, 'status'), 'parsed', attrFirst(result, 'reason'));
+  assert.deepEqual(attrValues(result, 'token').map(id => slots(byId.get(id), ['text', 'start', 'end', 'gap'])), [
+    ['8', '3', '4', ''], ['🧮PAR', '4', '9', ''], ['25.5', '9', '13', ''],
+  ]);
+  const root = byId.get(attrFirst(result, 'root'));
+  assert.equal(attrFirst(root, 'operator'), 'shape.loose');
+  assert.equal(attrFirst(byId.get(attrFirst(root, 'right')), 'literal'), '25.5');
+
+  for (const [raw, policy] of [[payload, profile], ['8🧮PARK25', configured], ['8🧮PAR25x', configured]]) {
+    const invalid = evaluate(fixture(raw, policy, '', '')).result;
+    assert.deepEqual(slots(invalid, ['status', 'reason']), ['invalid', 'token']);
+  }
+});
+
+test('exact lexemes outrank compact splits and competing compact partitions are refused', () => {
+  const original = profile.map(wire => wire.id === 'arrow_direct'
+    ? change(wire, { decimal_right_boundary: ['true'] }) : wire);
+  function extend(lexeme) {
+    return [...original.map(wire => wire.id === 'g'
+      ? change(wire, { lexeme: [...wire.attrs.lexeme, '$more'] }) : wire), parseSop(lexeme)[0]];
+  }
+  const exact = extend('@more expr.lexeme surface="🧮 par2" operator=$shape.tight');
+  const { result, byId } = evaluate(fixture('8🧮par2 3', exact, '', ''));
+  assert.equal(attrFirst(byId.get(attrFirst(result, 'root')), 'operator'), 'shape.tight');
+  const ambiguous = extend('@more expr.lexeme surface="🧮 par2" operator=$shape.tight decimal_right_boundary=true');
+  assert.deepEqual(slots(evaluate(fixture('8🧮par23', ambiguous, '', '')).result, ['status', 'reason']), ['invalid', 'token']);
+});

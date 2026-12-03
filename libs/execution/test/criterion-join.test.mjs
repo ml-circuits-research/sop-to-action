@@ -75,23 +75,23 @@ test('criterion inequality follows the canonical term even when display values c
 
 test('criterion comparison reports missing, ambiguous, and unavailable results in their own roles', () => {
   const wording = new Map([
-    ['missing', 'I have no indexed result.'],
-    ['ambiguous', 'Several indexed matches were found. Which one did you mean?'],
-    ['unavailable', 'The knowledge index is unavailable.'],
+    ['missing', 'I could not find a result in the available sources.'],
+    ['ambiguous', 'I found more than one match. Which one did you mean?'],
+    ['unavailable', 'I could not access the sources for this result.'],
   ]);
   for (const [status, phrase] of wording) {
     const right = result('right', 'Beta', status);
     assert.equal(compare(left, right, 'INCOMPLETE', ['found', status]),
-      `I could not complete the country comparison.\nAlpha (found): Example\nBeta (${status}): ${phrase}`);
+      `I could not complete the country comparison.\nAlpha: Example\nBeta: ${phrase}`);
     assert.equal(compare(result('left', 'Alpha', status), right, 'INCOMPLETE', [status, status]),
-      `I could not complete the country comparison.\nAlpha (${status}): ${phrase}\nBeta (${status}): ${phrase}`);
+      `I could not complete the country comparison.\nAlpha: ${phrase}\nBeta: ${phrase}`);
   }
 });
 
 test('criterion comparison requires canonical terms even when both values are available', () => {
   const right = result('right', 'Beta', 'found', undefined, 'Example');
   assert.equal(compare(left, right, 'INCOMPLETE', ['found', 'found']),
-    'I could not complete the country comparison.\nAlpha (found): Example\nBeta (found): Example');
+    'I could not complete the country comparison.\nAlpha: Example\nBeta: Example');
 });
 
 test('equal object IDs for different properties cannot establish a criterion match', () => {

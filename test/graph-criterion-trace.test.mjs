@@ -121,5 +121,5 @@ test('a criterion turn follows both sourced graph lookups through comparison and
     paris,
     { label: 'Rome', status: 'missing', term: undefined, value: undefined, evidence: [] },
   ]);
-  assert.equal(noProperty.reply, 'I could not complete the country comparison.\nParis (found): France\nRome (missing): I have no indexed result.');
+  assert.equal(noProperty.reply, 'I could not complete the country comparison.\nParis: France\nRome: I could not find a result in the available sources.');
 });
