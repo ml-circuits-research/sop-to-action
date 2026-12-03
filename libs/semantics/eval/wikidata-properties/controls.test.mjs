@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { attrFirst as field } from '../../../kernel/src/sop.mjs';
+import { attrFirst as field, parseSop } from '../../../kernel/src/sop.mjs';
 import { openKnowledgeStore } from '../../../knowledge/src/index.mjs';
 import { preserveSemanticGoals, refinePlanningGoals } from '../../../planning/src/index.mjs';
 import { lowerNativeRefinement } from '../../../lowering/src/index.mjs';
 import { executeNativeObservations } from '../../../execution/src/index.mjs';
+import { nativePropertyLookup, selectNativeProperties } from '../../src/native-property-catalog.mjs';
 import { projectNativeRelationEvidence } from '../../src/native-relation-evidence.mjs';
 import { controlledReads, controlledProbes, reading } from './controls.mjs';
 
@@ -178,4 +179,97 @@ test('same-head curated rows preserve distinct property tuples and dedupe exact 
   const merged = mergeNativePropertyDeclarations(curated, indexed);
   assert.deepEqual(merged.map(wire => wire.id), ['a.curated', 'b.curated', 'b.indexed']);
   assert.deepEqual(mergeNativePropertyDeclarations(curated.toReversed(), indexed.toReversed()), merged);
+});
+
+test('a different declared source, namespace, identifier convention and budget use the same selector', () => {
+  const [alternate] = parseSop(`
+@alternate sem.native_property_lookup catalog=heritage lexeme_world=heritage-index orientation_world=heritage-routes source=heritage
+  namespace="urn:heritage:entity:" id_prefix="heritage.relationship." predicate_prefix="urn:heritage:relation:"
+  suffix_pattern="R[A-Z][0-9]+" fallback_path="data/example" limit=2
+`);
+  const source = {
+    world: 'heritage-index', source: 'alternate-record', path: 'data/example.sop',
+    text: '@heritage.relationship.RX12 relation.lexeme head="origin" predicate="urn:heritage:relation:RX12" namespace="urn:heritage:entity:" source=heritage',
+  };
+  const store = openKnowledgeStore({ storage: 'memory', sopSources: [source] });
+  const queries = [];
+  const reader = { ...store.sopCatalog, find(query) { queries.push(query); return store.sopCatalog.find(query); } };
+  try {
+    const result = selectNativeProperties(parseSop('@name syntax.nominal head="Origin"'), reader, alternate);
+    assert.deepEqual(queries, [{ world: 'heritage-index', type: 'relation.lexeme', whereFolded: { head: 'origin' }, limit: 3 }]);
+    assert.deepEqual(result.selected.map(wire => wire.id), ['heritage.relationship.RX12']);
+    const [provenance] = result.provenance(new Set(result.selected.map(wire => wire.id)));
+    assert.equal(provenance.world, source.world);
+    assert.equal(provenance.path, source.path);
+    assert.equal(provenance.id, 'heritage.relationship.RX12');
+    assert.deepEqual(result.orientations(new Set([provenance.id])), []);
+    const forged = { ...reader, find(query) {
+      return store.sopCatalog.find(query).map(row => ({ ...row, id: 'heritage.relationship.RX13' }));
+    } };
+    assert.throws(() => selectNativeProperties(parseSop('@name syntax.nominal head="Origin"'), forged, alternate),
+      /indexed native property declarations/u);
+    const invalid = structuredClone(alternate);
+    invalid.attrs.limit = ['0'];
+    assert.throws(() => selectNativeProperties([], reader, invalid), /lookup policy/u);
+  } finally {
+    store.close();
+  }
+});
+
+test('a policy overflow hides the entire head, including a curated spelling, and never resolves an owner', () => {
+  const policy = nativePropertyLookup();
+  const budget = Number(field(policy, 'limit'));
+  const declarations = Array.from({ length: budget + 1 }, (_, index) => {
+    const suffix = 'P' + (index + 1000);
+    return `@${field(policy, 'id_prefix')}${suffix} relation.lexeme head="capital" `
+      + `predicate="${field(policy, 'predicate_prefix')}${suffix}" namespace="${field(policy, 'namespace')}" source=${field(policy, 'source')}`;
+  }).join('\n');
+  const store = openKnowledgeStore({ storage: 'memory', sopSources: [{
+    world: field(policy, 'lexeme_world'), source: 'overflow-fixture', text: declarations,
+  }] });
+  try {
+    const knowledgeStore = { graphAvailable: true, sopCatalog: store.sopCatalog,
+      resolve() { assert.fail('A truncated dictionary cannot bind an owner'); },
+      neighbors() { assert.fail('A truncated dictionary cannot retrieve a graph edge'); } };
+    const a2 = projectNativeRelationEvidence(reading('capital', 'Lisbon'), { knowledgeStore, ...catalog });
+    assert.deepEqual(a2.propertyCatalogSelection.overflowHeads, ['capital']);
+    assert.equal(a2.relationScopes.length + a2.relationRequests.length + a2.propertyCandidates.length, 0);
+    const bounded = structuredClone(policy);
+    bounded.attrs.limit = [String(budget + 1)];
+    const selected = selectNativeProperties(reading('capital', 'Lisbon'), store.sopCatalog, bounded);
+    assert.equal(selected.selected.length, budget + 2);
+    assert.deepEqual(selected.overflowHeads, []);
+  } finally {
+    store.close();
+  }
+});
+
+test('a named grant is read through the policy orientation world and compared with its installed declaration', () => {
+  const [grant] = parseSop('@native_property.occupation sem.native_property_orientation head="occupation" predicate="http://www.wikidata.org/prop/direct/P106" direction=outgoing');
+  const alternate = structuredClone(nativePropertyLookup());
+  alternate.attrs.orientation_world = ['copied-routes'];
+  const declarations = parseSop('@wikidata5m.property.P106 relation.lexeme head="occupation" predicate="http://www.wikidata.org/prop/direct/P106" namespace="http://www.wikidata.org/entity/" source=wikidata5m');
+  const store = openKnowledgeStore({ storage: 'memory', sopSources: [{
+    world: field(alternate, 'lexeme_world'), source: 'indexed-properties', wires: declarations,
+  }, {
+    world: field(alternate, 'orientation_world'), source: 'indexed-routes', wires: [grant],
+  }] });
+  const calls = [];
+  const reader = { ...store.sopCatalog, get(world, id) {
+    calls.push([world, id]);
+    return store.sopCatalog.get(world, id);
+  } };
+  try {
+    const result = selectNativeProperties(reading('occupation', 'Jane Austen'), reader, alternate);
+    const ids = new Set(result.selected.map(wire => wire.id));
+    assert.deepEqual(result.orientations(ids), [grant]);
+    assert.deepEqual(calls, [['copied-routes', grant.id]]);
+    // Remove the optional field to express an empty grant set canonically.
+    delete alternate.attrs.orientation;
+    const noGrant = selectNativeProperties(reading('occupation', 'Jane Austen'), reader, alternate);
+    assert.deepEqual(noGrant.orientations(ids), []);
+    assert.equal(calls.length, 1);
+  } finally {
+    store.close();
+  }
 });

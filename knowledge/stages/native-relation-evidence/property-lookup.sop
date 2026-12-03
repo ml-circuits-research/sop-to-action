@@ -1,0 +1,8 @@
+# This policy supplies the index and the evidence namespace. The lexical
+# budget is per folded head. An overflow does not select a surviving subset.
+@native_property.lookup.wikidata5m sem.native_property_lookup catalog=wikidata5m lexeme_world=wikidata5m orientation_world=a2.native-relation-evidence
+  source=wikidata5m namespace="http://www.wikidata.org/entity/" id_prefix="wikidata5m.property."
+  predicate_prefix="http://www.wikidata.org/prop/direct/" suffix_pattern="P[1-9][0-9]*"
+  fallback_path="data/wikidata5m/property-names" limit=32
+  orientation=$native_property.occupation orientation=$native_property.country orientation=$native_property.genre
+@native_property.lookup_default sem.native_property_lookup_default policy=$native_property.lookup.wikidata5m

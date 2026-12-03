@@ -89,3 +89,19 @@
 @ground.native_property_candidate_reason core.type of=ground.native_property_candidate_reason closed=true
 @ground.native_property_candidate_reason.scope core.slot of=ground.native_property_candidate_reason key=scope kind=ref type=sem.native_relation_scope required=true
 @ground.native_property_candidate_reason.reason core.slot of=ground.native_property_candidate_reason key=reason kind=atom enum=lexical_ambiguity enum=direction_unlicensed required=true
+
+@sem.native_property_lookup core.type of=sem.native_property_lookup closed=true
+@sem.native_property_lookup.catalog core.slot of=sem.native_property_lookup key=catalog kind=atom required=true
+@sem.native_property_lookup.lexeme_world core.slot of=sem.native_property_lookup key=lexeme_world kind=atom required=true
+@sem.native_property_lookup.orientation_world core.slot of=sem.native_property_lookup key=orientation_world kind=atom required=true
+@sem.native_property_lookup.source core.slot of=sem.native_property_lookup key=source kind=atom required=true
+@sem.native_property_lookup.namespace core.slot of=sem.native_property_lookup key=namespace kind=string required=true
+@sem.native_property_lookup.id_prefix core.slot of=sem.native_property_lookup key=id_prefix kind=string required=true
+@sem.native_property_lookup.predicate_prefix core.slot of=sem.native_property_lookup key=predicate_prefix kind=string required=true
+@sem.native_property_lookup.suffix_pattern core.slot of=sem.native_property_lookup key=suffix_pattern kind=string required=true
+@sem.native_property_lookup.fallback_path core.slot of=sem.native_property_lookup key=fallback_path kind=string required=true
+@sem.native_property_lookup.limit core.slot of=sem.native_property_lookup key=limit kind=integer min=1 max=9999 required=true
+@sem.native_property_lookup.orientation core.slot of=sem.native_property_lookup key=orientation kind=ref type=sem.native_property_orientation many=true
+
+@sem.native_property_lookup_default core.type of=sem.native_property_lookup_default closed=true
+@sem.native_property_lookup_default.policy core.slot of=sem.native_property_lookup_default key=policy kind=ref type=sem.native_property_lookup required=true

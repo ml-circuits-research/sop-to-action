@@ -7,7 +7,7 @@ import { attrFirst, attrValues, parseSop } from '../../kernel/src/sop.mjs';
 import { semanticGoalCircuits } from './goal-circuits.mjs';
 import { nativeSemanticStrategy } from './native-strategies.mjs';
 import { interpretSemanticGoals } from './interpret-goals.mjs';
-import { curatedNativePropertyLexicon as lexicon, mergeNativePropertyDeclarations, selectNativeProperties } from './native-property-catalog.mjs';
+import { curatedNativePropertyLexicon as lexicon, mergeNativePropertyDeclarations, nativePropertyLookup, selectNativeProperties } from './native-property-catalog.mjs';
 import { projectParticipantOptions } from './participant-options.mjs';
 import { dataArray, dataValue } from './syntax-goals.mjs';
 
@@ -185,7 +185,7 @@ function provisional(store, intents, declarations) {
 
 /** Enrich a strict native goal circuit with verified property-ownership observations. */
 export function projectNativeRelationEvidence(source, { knowledgeStore, priorFrames, strategy, propertyCatalog, propertyShapes } = {}) {
-  if (propertyCatalog !== undefined && propertyCatalog !== 'wikidata5m') throw new TypeError('Unknown native property catalog');
+  const lookupPolicy = propertyCatalog === undefined ? undefined : nativePropertyLookup(propertyCatalog);
   if (propertyShapes !== undefined && (propertyShapes !== 'of-and-possessive' || !propertyCatalog)) {
     throw new TypeError('Unknown native property shape strategy');
   }
@@ -210,7 +210,7 @@ export function projectNativeRelationEvidence(source, { knowledgeStore, priorFra
   const base = projectParticipantOptions(original, { priorFrames, propertyOwners: true, linkedLocalContexts: semanticPolicy.linkedLocalContexts });
   const wires = base.circuit.wires;
   const selection = propertyCatalog
-    ? selectNativeProperties(attrValues(base.outcome, 'syntax').map(id => base.circuit.get(id)), knowledgeStore?.sopCatalog)
+    ? selectNativeProperties(attrValues(base.outcome, 'syntax').map(id => base.circuit.get(id)), knowledgeStore?.sopCatalog, lookupPolicy)
     : undefined;
   const selected = selection?.selected ?? curatedExact;
   const inventory = [...selected, ...policy, ...(propertyShapes ? extendedShapes : [])];
@@ -266,7 +266,7 @@ export function projectNativeRelationEvidence(source, { knowledgeStore, priorFra
     relationReceipts: observations.filter(({ type }) => type === receiptType),
     relationEvidence: resolved.filter(({ type }) => type === evidenceType),
     relationAssessments: resolved.filter(({ type }) => type === assessmentType),
-    ...(selection ? { propertyCatalog, propertyCatalogSelection: { heads: selection.matchedHeads, declarations: selected.length, provider: selection.provider, sources: selection.provenance(used) },
+    ...(selection ? { propertyCatalog, propertyCatalogSelection: { heads: selection.matchedHeads, declarations: selected.length, provider: selection.provider, overflowHeads: selection.overflowHeads, sources: selection.provenance(used) },
       propertyCandidates: candidates, propertyProbes: hypothesis.probes, propertyObservations: hypothesis.observations } : {}),
   };
 }
