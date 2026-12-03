@@ -46,7 +46,7 @@ const knowledge = new URL('../../knowledge/', import.meta.url);
 const read = (path) => readFileSync(new URL(path, knowledge), 'utf8');
 const file = (path) => fileURLToPath(new URL(path, knowledge));
 const syntaxSchema = fileURLToPath(new URL('../../../soplang-nlu/schemas/syntax/schema.sop', import.meta.url));
-const schemaFiles = ['semantic/discourse-act', 'semantic/edit-quantity', 'semantic/edit-quantity-set', 'execution/source-scan', 'semantic/source-forms', 'semantic/source-answer', 'semantic/literal-ownership', 'semantic/action-layout-anchor', 'semantic/action-application', 'execution/action-layout', 'execution/expression-ir', 'planning/expression-authority', 'semantic/surface-relation', 'execution/surface-occurrence', 'semantic/answer-obligation', 'execution/answer-projection', 'execution/reshape', 'planning/reshape', 'planning/reshape-effect', 'planning/reshape-effect-target', 'execution/span-map', 'planning/request-coverage', 'syntax/normalization', 'syntax/lexical-span', 'semantic/reference', 'semantic/artifact-reference', 'semantic/resolution-state', 'semantic/nominal-phrase', 'semantic/terminal-constituent', 'semantic/lexical-definition', 'semantic/supplied-directive', 'semantic/directive-relation', 'syntax/source-envelope', 'data/record', 'data/edge', 'data/label', 'planning/plan', 'planning/fiction', 'planning/edit-source', 'planning/edit-concision', 'planning/document-grounding', 'planning/document-act', 'planning/document-compose', 'planning/edit-method', 'dialogue/edit', 'execution/span-edit', 'execution/field-compare', 'planning/claims', 'planning/claim-method', 'dialogue/claims', 'planning/output-bound', 'planning/bounded-description', 'planning/factual-paragraph', 'planning/place-topic', 'dialogue/source-excerpt', 'dialogue/bound-source', 'dialogue/unplanned-bound', 'dialogue/bounded-composition', 'planning/graph-path', 'planning/state-space', 'dialogue/composition', 'planning/request-ports', 'planning/label-alternative', 'planning/label-identity', 'planning/arithmetic', 'planning/sequence', 'planning/text-transform', 'planning/artifact', 'planning/artifact-revision', 'planning/description', 'planning/supplied-nominal', 'planning/supplied-nominal-operation', 'planning/extract-source', 'planning/extract', 'planning/article-summary', 'execution/extract', 'execution/arithmetic', 'execution/stage', 'execution/rule', 'execution/tools', 'dialogue/realization', 'dialogue/session-artifact', 'dialogue/session-history'];
+const schemaFiles = ['semantic/discourse-act', 'semantic/edit-quantity', 'semantic/edit-quantity-set', 'execution/source-scan', 'semantic/source-forms', 'semantic/source-answer', 'semantic/literal-ownership', 'semantic/action-layout-anchor', 'semantic/action-application', 'execution/action-layout', 'execution/expression-ir', 'planning/expression-authority', 'semantic/surface-relation', 'execution/surface-occurrence', 'semantic/answer-obligation', 'execution/answer-projection', 'execution/reshape', 'planning/reshape', 'planning/reshape-effect', 'planning/reshape-effect-target', 'execution/span-map', 'planning/request-coverage', 'syntax/normalization', 'syntax/lexical-span', 'semantic/reference', 'semantic/artifact-reference', 'semantic/resolution-state', 'semantic/reference-ranking', 'semantic/nominal-phrase', 'semantic/terminal-constituent', 'semantic/lexical-definition', 'semantic/supplied-directive', 'semantic/directive-relation', 'syntax/source-envelope', 'data/record', 'data/edge', 'data/label', 'planning/plan', 'planning/fiction', 'planning/edit-source', 'planning/edit-concision', 'planning/document-grounding', 'planning/document-act', 'planning/document-compose', 'planning/edit-method', 'dialogue/edit', 'execution/span-edit', 'execution/field-compare', 'planning/claims', 'planning/claim-method', 'dialogue/claims', 'planning/output-bound', 'planning/bounded-description', 'planning/factual-paragraph', 'planning/place-topic', 'dialogue/source-excerpt', 'dialogue/bound-source', 'dialogue/unplanned-bound', 'dialogue/bounded-composition', 'planning/graph-path', 'planning/state-space', 'dialogue/composition', 'planning/request-ports', 'planning/label-alternative', 'planning/label-identity', 'planning/arithmetic', 'planning/sequence', 'planning/text-transform', 'planning/artifact', 'planning/artifact-revision', 'planning/description', 'planning/supplied-nominal', 'planning/supplied-nominal-operation', 'planning/extract-source', 'planning/extract', 'planning/article-summary', 'execution/extract', 'execution/arithmetic', 'execution/stage', 'execution/rule', 'execution/tools', 'dialogue/realization', 'dialogue/session-artifact', 'dialogue/session-history', 'semantic/dialogue-context'];
 
 function validate(validator, wires, referenceWires = []) {
   const check = validator.validate(wires, { strictUnknownTypes: true, referenceWires });
@@ -136,6 +136,34 @@ export function compileWireProgram(store, stageName, { stageStrategies = {} } = 
   return { validator, program: compile(validator, store, stageName, strategies), strategies };
 }
 
+export function buildSemanticTurnInput(validator, number, text, parsed) {
+  const syntax = parseSop(parsed.sop || '');
+  if (syntax.some((wire) => !wire.type.startsWith('syntax.'))) throw new Error('Non-syntax input from reader');
+  validate(validator, syntax);
+  const initial = new Circuit();
+  const context = initial.makeWire('turn.context', 'turn.context', { number });
+  const input = initial.makeWire('turn.input', 'turn.input', { text }, { text: 'string' });
+  let wires = [...syntax, input, context];
+  if (parsed.admission !== undefined) {
+    const admitted = verifySourceEnvelope(text, parsed.admission);
+    if (!admitted) {
+      throw new Error('Recorded source envelope does not match this input and admission policy');
+    }
+    wires.push(initial.makeWire('turn.passage', 'turn.passage', {
+      turn: input.id, boundary: admitted.boundary, directive_end: admitted.directiveEnd,
+      ...(admitted.markerStart !== undefined && { marker_start: admitted.markerStart, marker_end: admitted.markerEnd }),
+      start: admitted.passageStart, end: admitted.passageEnd, text: text.slice(admitted.passageStart, admitted.passageEnd),
+    }, { turn: 'ref', boundary: 'string', text: 'string' }));
+  }
+  const directive = parsed.admission ? text.slice(0, parsed.admission.directiveEnd) : text;
+  wires.push(...lexicalSpans(input.id, directive, parsed.sop));
+  return { syntax, wires };
+}
+
+export function ensureUniqueTurnAddresses(wires) {
+  if (new Set(wires.map(({ id }) => id)).size !== wires.length) throw new Error('Duplicate turn input address');
+}
+
 function sameFile(a, b) {
   const path = value => resolve(value instanceof URL ? fileURLToPath(value) : value);
   if (path(a) === path(b)) return true;
@@ -156,27 +184,9 @@ export function createWireSession({ validator, program, reader, strategies, hist
       ? historyTurnInput({ history, sessionId, policy: historyPolicy, carryTypes, validator })
       : { number: nextNumber, wires: frame };
     const parsed = syntaxSopOverride === undefined ? await reader.parse(text) : { sop: syntaxSopOverride };
-    const syntax = parseSop(parsed.sop || '');
-    if (syntax.some((wire) => !wire.type.startsWith('syntax.'))) throw new Error('Non-syntax input from reader');
-    validate(validator, syntax);
-    const initial = new Circuit();
-    const context = initial.makeWire('turn.context', 'turn.context', { number });
-    const input = initial.makeWire('turn.input', 'turn.input', { text }, { text: 'string' });
-    let wires = [...syntax, input, context, ...carried];
-    if (parsed.admission !== undefined) {
-      const admitted = verifySourceEnvelope(text, parsed.admission);
-      if (!admitted) {
-        throw new Error('Recorded source envelope does not match this input and admission policy');
-      }
-      wires.push(initial.makeWire('turn.passage', 'turn.passage', {
-        turn: input.id, boundary: admitted.boundary, directive_end: admitted.directiveEnd,
-        ...(admitted.markerStart !== undefined && { marker_start: admitted.markerStart, marker_end: admitted.markerEnd }),
-        start: admitted.passageStart, end: admitted.passageEnd, text: text.slice(admitted.passageStart, admitted.passageEnd),
-      }, { turn: 'ref', boundary: 'string', text: 'string' }));
-    }
-    const directive = parsed.admission ? text.slice(0, parsed.admission.directiveEnd) : text;
-    wires.push(...lexicalSpans(input.id, directive, parsed.sop));
-    if (new Set(wires.map(({ id }) => id)).size !== wires.length) throw new Error('Duplicate turn input address');
+    const { syntax, wires: turnInput } = buildSemanticTurnInput(validator, number, text, parsed);
+    let wires = [...turnInput, ...carried];
+    ensureUniqueTurnAddresses(wires);
     const exports = new Map();
     const traces = [];
     for (const { stage, registry, defaults, limits, fingerprint } of program) {

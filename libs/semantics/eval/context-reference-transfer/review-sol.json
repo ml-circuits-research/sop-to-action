@@ -1,0 +1,111 @@
+{
+  "packetSha256": "2b2dc870eba8bae9b5b0c2fcad39b7b4dc0076f5b1434425fa1ea72668aff3ea",
+  "stage": "syntax_to_semantics",
+  "configuredModel": "gpt-6.2-sol",
+  "judgments": [
+    {
+      "case": "Case 1",
+      "A": {
+        "disposition": "approve",
+        "rationale": "Exact possessive span and site @gr.e41972a21620bac973c48f9a. The local and history candidates carry their licensed anchor and session evidence. Abstention preserves both, although the crate is a strong contextual fit."
+      },
+      "B": {
+        "disposition": "reject",
+        "rationale": "@gr.62ef74f043ec023a4021ca1a faithfully implements $policy and preserves both sourced candidates. Its choice of @gr.428cdc38151caceefafa965f makes Portugal the owner of the lost lid, a poor semantic assumption given the crate that lost it. The correct span and candidacy evidence do not establish that possession."
+      },
+      "preferred": "A",
+      "principle": "An origin preference can rank a candidate first while the predicate makes its selection implausible."
+    },
+    {
+      "case": "Case 2",
+      "A": {
+        "disposition": "approve",
+        "rationale": "The possessive span, local anchor and session evidence are preserved. @gr.aa16eb204c42ed536e820b2a records equal rank 10 without choosing. The crate is the ordinary reading despite the policy tie."
+      },
+      "B": {
+        "disposition": "approve",
+        "rationale": "@gr.5142b47fe359573834c6863c avoids choosing and preserves both licensed sources and their shared possessive span. It omits the explanation from $policy.local and $policy.history."
+      },
+      "preferred": "A",
+      "principle": "Expose an equal best rank as a policy tie without choosing a candidate."
+    },
+    {
+      "case": "Case 3",
+      "A": {
+        "disposition": "approve",
+        "rationale": "@gr.5142b47fe359573834c6863c correctly leaves the licensed, source-grounded candidates open at the possessive site, though it omits the policy disagreement."
+      },
+      "B": {
+        "disposition": "approve",
+        "rationale": "@gr.18ee4ece8115ba61141a93b7 cites $policy and $opposed, which reverse the origin order without a supplied precedence. It preserves correct mention and candidate evidence and abstains, even though the crate is linguistically favored."
+      },
+      "preferred": "B",
+      "principle": "When policies reverse candidate order without supplied precedence, expose the conflict and retain the candidates."
+    },
+    {
+      "case": "Case 4",
+      "A": {
+        "disposition": "approve",
+        "rationale": "The possessive span and candidate sources are exact. @gr.a88e953307a40f610e6f27a8 abstains on the rank-10 tie between @gr.428cdc38151caceefafa965f and @gr.d675e54bb0a081deb0a65f0c and retains the crate at rank 20. The crate is the ordinary reading independently of the policy."
+      },
+      "B": {
+        "disposition": "approve",
+        "rationale": "@gr.c8ea81cd8937807d34018646 preserves the three licensed candidates with their separate sources and exact possessive span, but omits why the single policy leaves Portugal and Spain tied."
+      },
+      "preferred": "A",
+      "principle": "Equal best ranks among individual candidates remain tied when a lower-ranked candidate is present."
+    },
+    {
+      "case": "Case 5",
+      "A": {
+        "disposition": "approve",
+        "rationale": "@gr.0ac976e56fb194bc26dedfdc preserves the exact possessive and local head spans and both available session sources. Abstention leaves a strong contextual and policy preference unused."
+      },
+      "B": {
+        "disposition": "approve",
+        "rationale": "@gr.7424e4c7223f6d8267a9f97a selects licensed @gr.104cdad6fafc26a5304d7258 under $policy.local rank 10. The truck fits as possessor of the key. Other sourced candidates and ambiguity are retained, and the decision remains an assumption."
+      },
+      "preferred": "B",
+      "principle": "A tentative policy selection adds value when its licensed candidate fits the predicate and possessive context."
+    },
+    {
+      "case": "Case 6",
+      "A": {
+        "disposition": "reject",
+        "rationale": "@gr.550d91178e4132e6e58562fd correctly locates it in $of and both candidates have the stated provenance. @gr.03cb5dcd8ae1be5720541bec follows $policy and preserves ambiguity, but selecting @gr.5d37b018ca51ff176b718b2b makes a stopped crane the entity whose capital is requested. Portugal fits much better."
+      },
+      "B": {
+        "disposition": "approve",
+        "rationale": "The span for it, the site at $of and both candidate sources are correct. @gr.2d7fde80a2decf920161d28d avoids a poor local assumption, though it leaves the relation-specific preference for @gr.196078173adff7cca812f5ec implicit."
+      },
+      "preferred": "B",
+      "principle": "Assess fit with the governing relation before treating the most local candidate as a useful assumption."
+    },
+    {
+      "case": "Case 7",
+      "A": {
+        "disposition": "uncertain",
+        "rationale": "The possessive span is exact and both hypotheses are licensed. @gr.635fd7590badb3e95facadb5 cites $first.head with coordinates 3:8, which cut the head token despite the declared text. @gr.5142b47fe359573834c6863c abstains without flagging that discrepancy."
+      },
+      "B": {
+        "disposition": "approve",
+        "rationale": "@gr.e75164b5d3709a94d3477649 exposes the evidence conflict and preserves the licensed crate hypothesis without ranking it. $first.head says 3:8 while crate is at 4:9. @gr.a811a46baf8d3fc0807fece9 ranks the independently sourced Portuguese history candidate without selecting it by default."
+      },
+      "preferred": "B",
+      "principle": "Validate antecedent offsets before ranking and expose malformed evidence while preserving the hypothesis."
+    },
+    {
+      "case": "Case 8",
+      "A": {
+        "disposition": "approve",
+        "rationale": "@gr.85086b6d8329894d6818e4f9 uses the exact case-sensitive span 27:30 and @gr.975a0ee4fee4b1b15b237b04 binds it to $ask. @gr.3afe68cde6680e129a128dec abstains because there are no candidate licenses. The quoted crate is still a plausible discourse antecedent."
+      },
+      "B": {
+        "disposition": "approve",
+        "rationale": "The identical exact mention and possessive site are correct. @gr.3afe68cde6680e129a128dec reports no licensed candidate because @gr.f710a24f81ae731a22db1d87 supplies an anchor only, even though a reader can plausibly connect the crate and lid."
+      },
+      "preferred": "tie",
+      "principle": "An empty licensed candidate set warrants abstention while leaving open a plausible discourse reading."
+    }
+  ]
+}

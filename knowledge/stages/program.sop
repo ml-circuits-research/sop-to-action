@@ -56,6 +56,10 @@
   input_type=turn.input input_type=turn.context input_type=turn.passage input_type=turn.lexical_span input_type=session.focus input_type=graph.value_class input_type=sem.reference_form
   internal_type=sem.candidate_license internal_type=sem.antecedent_anchor internal_type=sem.antecedent_scope_block output_type=sem.reference_site output_type=sem.mention output_type=sem.reference_candidate output_type=sem.reference internal_type=sem.candidate_set output_type=sem.resolution_state
 
+  input_type=sem.reference_policy input_type=sem.reference_preference
+  internal_type=ground.reference_ranking_scope internal_type=ground.reference_checked internal_type=ground.reference_ranking_issue internal_type=ground.reference_minimum
+  output_type=sem.reference_rank output_type=sem.reference_decision
+
   # Source-backed action argument roles.
   rule_world=action-application/layout-query.sop
   rule_world=action-application/roles.sop

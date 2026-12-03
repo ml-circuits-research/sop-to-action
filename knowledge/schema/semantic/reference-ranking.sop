@@ -1,0 +1,45 @@
+@sem.reference_policy core.type of=sem.reference_policy closed=true
+@sem.reference_policy.name core.slot of=sem.reference_policy key=name kind=string required=true
+
+@sem.reference_preference core.type of=sem.reference_preference closed=true
+@sem.reference_preference.policy core.slot of=sem.reference_preference key=policy kind=ref type=sem.reference_policy required=true
+@sem.reference_preference.origin core.slot of=sem.reference_preference key=origin enum=previous_description enum=prior_mention required=true
+@sem.reference_preference.rank core.slot of=sem.reference_preference key=rank kind=integer min=0 max=2147483647 required=true
+
+@ground.reference_ranking_scope core.type of=ground.reference_ranking_scope closed=true
+@ground.reference_ranking_scope.basis core.slot of=ground.reference_ranking_scope key=basis kind=ref type=sem.candidate_set required=true
+@ground.reference_ranking_scope.site core.slot of=ground.reference_ranking_scope key=site kind=ref type=sem.reference_site required=true
+
+@ground.reference_checked core.type of=ground.reference_checked closed=true
+@ground.reference_checked.candidate core.slot of=ground.reference_checked key=candidate kind=ref type=sem.reference_candidate required=true
+
+@ground.reference_ranking_issue core.type of=ground.reference_ranking_issue closed=true
+@ground.reference_ranking_issue.basis core.slot of=ground.reference_ranking_issue key=basis kind=ref type=sem.candidate_set required=true
+@ground.reference_ranking_issue.status core.slot of=ground.reference_ranking_issue key=status enum=policy_conflict enum=evidence_conflict enum=unranked required=true
+
+@ground.reference_ranking_issue.priority core.slot of=ground.reference_ranking_issue key=priority kind=integer min=1 max=3 required=true
+
+@ground.reference_minimum core.type of=ground.reference_minimum closed=true
+@ground.reference_minimum.basis core.slot of=ground.reference_minimum key=basis kind=ref type=sem.candidate_set required=true
+@ground.reference_minimum.ranking core.slot of=ground.reference_minimum key=ranking kind=ref type=sem.reference_rank required=true
+
+@sem.reference_rank core.type of=sem.reference_rank closed=true
+@sem.reference_rank.turn core.slot of=sem.reference_rank key=turn kind=ref type=turn.input required=true
+@sem.reference_rank.mention core.slot of=sem.reference_rank key=mention kind=ref type=sem.mention required=true
+@sem.reference_rank.candidate core.slot of=sem.reference_rank key=candidate kind=ref type=sem.reference_candidate required=true
+@sem.reference_rank.policy core.slot of=sem.reference_rank key=policy kind=ref type=sem.reference_policy required=true
+@sem.reference_rank.preference core.slot of=sem.reference_rank key=preference kind=ref type=sem.reference_preference required=true
+@sem.reference_rank.origin core.slot of=sem.reference_rank key=origin enum=previous_description enum=prior_mention required=true
+@sem.reference_rank.rank core.slot of=sem.reference_rank key=rank kind=integer min=0 max=2147483647 required=true
+
+@sem.reference_decision core.type of=sem.reference_decision closed=true
+@sem.reference_decision.turn core.slot of=sem.reference_decision key=turn kind=ref type=turn.input required=true
+@sem.reference_decision.mention core.slot of=sem.reference_decision key=mention kind=ref type=sem.mention required=true
+@sem.reference_decision.basis core.slot of=sem.reference_decision key=basis kind=ref type=sem.candidate_set required=true
+@sem.reference_decision.site core.slot of=sem.reference_decision key=site kind=ref type=sem.reference_site required=true
+@sem.reference_decision.status core.slot of=sem.reference_decision key=status enum=assumed enum=tie enum=policy_conflict enum=evidence_conflict enum=unranked required=true
+@sem.reference_decision.candidate core.slot of=sem.reference_decision key=candidate kind=ref type=sem.reference_candidate many=true required=true
+@sem.reference_decision.policy core.slot of=sem.reference_decision key=policy kind=ref type=sem.reference_policy many=true required=true
+@sem.reference_decision.ranking core.slot of=sem.reference_decision key=ranking kind=ref type=sem.reference_rank many=true
+@sem.reference_decision.selected core.slot of=sem.reference_decision key=selected kind=ref type=sem.reference_candidate
+@sem.reference_decision.selected_rank core.slot of=sem.reference_decision key=selected_rank kind=ref type=sem.reference_rank

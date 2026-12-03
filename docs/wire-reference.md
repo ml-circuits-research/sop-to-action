@@ -677,6 +677,95 @@ The same-turn lexical span marks the start boundary of a proposed terminal const
 | `query` | 1 | ref to `sem.terminal_constituent_query` | Boundary and constituent proposal tested. |
 | `status` | 1 | enum | Matched or unverified. |
 
+## Opt-in semantic reference ranking
+
+### `sem.reference_policy`
+
+Names the active preference profile.
+
+| Attribute | Cardinality | Domain |
+| --- | --- | --- |
+| `name` | 1 | `string` |
+
+### `sem.reference_preference`
+
+Assigns an ordinal rank to one candidate origin within a profile. Lower ranks have priority. Duplicate applicable rows conflict.
+
+| Attribute | Cardinality | Domain |
+| --- | --- | --- |
+| `policy` | 1 | `sem.reference_policy` |
+| `origin` | 1 | `previous_description` or `prior_mention` |
+| `rank` | 1 | `integer` |
+
+### `ground.reference_ranking_scope`
+
+Pairs a competing candidate set with its unique grammatical site.
+
+| Attribute | Cardinality | Domain |
+| --- | --- | --- |
+| `basis` | 1 | `sem.candidate_set` |
+| `site` | 1 | `sem.reference_site` |
+
+### `ground.reference_checked`
+
+Records a candidate whose underlying source passes the physical evidence checks.
+
+| Attribute | Cardinality | Domain |
+| --- | --- | --- |
+| `candidate` | 1 | `sem.reference_candidate` |
+
+### `ground.reference_ranking_issue`
+
+Records a reason for withholding a selection and its precedence.
+
+| Attribute | Cardinality | Domain |
+| --- | --- | --- |
+| `basis` | 1 | `sem.candidate_set` |
+| `status` | 1 | `policy_conflict` or `evidence_conflict` or `unranked` |
+| `priority` | 1 | `integer` |
+
+### `ground.reference_minimum`
+
+Identifies a rank on this candidate set for which no lower rank exists.
+
+| Attribute | Cardinality | Domain |
+| --- | --- | --- |
+| `basis` | 1 | `sem.candidate_set` |
+| `ranking` | 1 | `sem.reference_rank` |
+
+### `sem.reference_rank`
+
+One application of a preference row to an existing candidate.
+
+| Attribute | Count | Domain | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | `turn.input` | Turn containing the reference. |
+| `mention` | 1 | `sem.mention` | Mention being ranked. |
+| `candidate` | 1 | `sem.reference_candidate` | Licensed proposal being scored. |
+| `policy` | 1 | `sem.reference_policy` | Active profile. |
+| `preference` | 1 | `sem.reference_preference` | Row supplying the origin and rank. |
+| `origin` | 1 | `prior_mention`, `previous_description` | Source of the proposal. |
+| `rank` | 1 | integer | Rank copied from the preference row. |
+
+### `sem.reference_decision`
+
+The ranking outcome for a competing candidate set with a unique grammatical site. The underlying `sem.resolution_state` retains the candidate evidence and its ordinary resolution status. An assumption is stage-local and carries no authority to plan a factual lookup.
+
+| Attribute | Count | Domain | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | `turn.input` | Turn containing the reference. |
+| `mention` | 1 | `sem.mention` | Mention being ranked. |
+| `basis` | 1 | `sem.candidate_set` | Raw licensed proposal set. |
+| `site` | 1 | `sem.reference_site` | Unique grammatical site of this mention. |
+| `candidate` | 1+ | `sem.reference_candidate` | Every proposal on the basis. |
+| `policy` | 1+ | `sem.reference_policy` | Profile declarations considered. |
+| `ranking` | 0+ | `sem.reference_rank` | Rank records available for inspection. |
+| `status` | 1 | `assumed`, `tie`, `policy_conflict`, `evidence_conflict`, `unranked` | Outcome of applying the profile. |
+| `selected` | 0–1 | `sem.reference_candidate` | Unique lowest-ranked proposal, present for `assumed`. |
+| `selected_rank` | 0–1 | `sem.reference_rank` | Rank record for the selected proposal. |
+
+Multiple profiles or applicable preference rows yield `policy_conflict`. A mention span or earlier head span that fails exact slicing against the raw turn yields `evidence_conflict`. A candidate origin without a row yields `unranked`. When several issues apply, the decision reports them in that priority order. With a complete ranking, equal minimum ranks yield `tie`; a single minimum yields `assumed`. The opt-in rules produce ranks and decisions only when a policy is supplied. [Rules](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/syntax-to-semantics/reference-ranking.sop) · [Schema](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/schema/semantic/reference-ranking.sop)
+
 ## Planning
 
 The active program grounds supported interrogatives, directed singular requests, and paired imperatives with optional explicit criteria. For lookup, refinement selects a method and emits one step or two ordered steps with a join. Arithmetic, sequence, and text transformation use their own typed goals and steps within the same stage program. Lowering emits typed invocations. [Planning schema](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/schema/planning/plan.sop) · [Worked trace](architecture.md)

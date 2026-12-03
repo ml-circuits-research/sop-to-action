@@ -121,6 +121,20 @@ The request frame produces a `ground.document_object_port` with `$request` as go
 
 A live BrainVSS run on the same kinetic-energy question returned one reading. It assigned “kinetic energy” to the interrogative subject, but attached “What” to a separate fragment. The shared clause required by the policy was absent, so the turn stopped before lookup. In “What does expeditor mean?” the reader put the two roles on the same clause. That turn produced all eight required fields, reached the installed pack and returned a source miss. This pair distinguishes a reader attachment error from absent knowledge.
 
+## Rank competing reference candidates
+
+The `referenceRankingStrategies` preset adds a SOP rule world to `syntax_to_semantics`. Pass it as `stageStrategies` to the stage runner and include a profile and preference rows in the input context. The separate `localFirstReferenceStrategies` preset loads the following example from SOP.
+
+```sop
+@reference.local_first sem.reference_policy name="Local antecedent first"
+@reference.local_first.local sem.reference_preference policy=$reference.local_first origin=prior_mention rank=10
+@reference.local_first.history sem.reference_preference policy=$reference.local_first origin=previous_description rank=20
+```
+
+For “The crate lost its lid.” with a retained description of Portugal, the semantic stage licenses proposals from the earlier syntactic head and the available description. This profile assumes the earlier syntactic antecedent. Swapping the two ranks assumes the retained description. Equal ranks leave the proposals tied. The premise of the local proposal is a governed nominal and an earlier head span witnessed in the raw turn. The policy ranking offers no additional entity evidence.
+
+The stage retains the existing candidate set and ambiguity state and publishes rank provenance and an optional assumption in `sem.reference_decision`. The default profile is absent, and the ordinary binding contract for planning continues to use `sem.reference`. [Strategy presets](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/semantics/src/strategies/reference-ranking.mjs) · [Wire reference](wire-reference.md#semreference_decision) · [Stage tests](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/semantics/test/reference-ranking.test.mjs)
+
 ## Constraints and preferences
 
 A guard checks eligibility at a particular stage. For example, two possible parents for the same nominal prevent a unique constituent. An unaccounted-for relation or a second action leaves a `plan.document_hole`, so a document with a hole never becomes ready. A supported tone role selects a layout only for a proved communicative act. An unsupported or conflicting tone leaves the document unavailable. Required fields catch missing or mistyped references at validation. The grounding rules also check agreement between otherwise well-typed facts. Where an object port and phrase disagree or several phrase candidates compete, the planner cannot account for the qualifier scope and no tool invocation follows. [Document register rules](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/syntax-to-plan/document-register.sop)

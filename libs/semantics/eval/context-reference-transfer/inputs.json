@@ -1,0 +1,389 @@
+[
+  {
+    "id": "a-common-noun-is-eligible-in-an-actual-participant-role",
+    "origin": "saved",
+    "root": "a-common-noun-is-eligible-in-an-actual-participant-role",
+    "input": "@turn turn.input text=\"The object rolled. Its label was loose.\"\n@span turn.lexical_span turn=$turn source=$property field=dependent occurrence=1 first=3 last=3 start=19 end=22 text=\"Its\"\n@turn.context turn.context number=4\n@z.antecedent syntax.nominal head=\"object\" dependent=\"The\"\n@property syntax.nominal head=\"label\" dependent=\"Its\"\n@prior syntax.clause form=declarative verb=\"rolled\" subject=$z.antecedent\n@ask syntax.clause form=declarative verb=\"was\" subject=$property modifier=\"loose\"\n@first.head turn.lexical_span turn=$turn source=$z.antecedent field=head occurrence=1 first=1 last=1 start=4 end=10 text=\"object\""
+  },
+  {
+    "id": "a-copular-predicate-is-not-a-participant",
+    "origin": "saved",
+    "root": "a-copular-predicate-is-not-a-participant",
+    "input": "@turn turn.input text=\"The crate was a container. Its lid was loose.\"\n@span turn.lexical_span turn=$turn source=$property field=dependent occurrence=1 first=5 last=5 start=27 end=30 text=\"Its\"\n@turn.context turn.context number=4\n@z.antecedent syntax.nominal head=\"crate\" dependent=\"The\"\n@property syntax.nominal head=\"lid\" dependent=\"Its\"\n@predicate syntax.nominal head=\"container\" dependent=\"a\"\n@prior syntax.clause form=declarative verb=\"was\" subject=$z.antecedent complement=$predicate\n@ask syntax.clause form=declarative verb=\"was\" subject=$property modifier=\"loose\"\n@first.head turn.lexical_span turn=$turn source=$z.antecedent field=head occurrence=1 first=1 last=1 start=4 end=9 text=\"crate\"\n@predicate.head turn.lexical_span turn=$turn source=$predicate field=head occurrence=1 first=4 last=4 start=16 end=25 text=\"container\""
+  },
+  {
+    "id": "a-later-mention-does-not-become-a-preceding-candidate",
+    "origin": "saved",
+    "root": "a-later-mention-does-not-become-a-preceding-candidate",
+    "input": "@turn turn.input text=\"Its lid was loose. The crate stood outside.\"\n@span turn.lexical_span turn=$turn source=$property field=dependent occurrence=1 first=0 last=0 start=0 end=3 text=\"Its\"\n@turn.context turn.context number=4\n@z.antecedent syntax.nominal head=\"crate\" dependent=\"The\"\n@property syntax.nominal head=\"lid\" dependent=\"Its\"\n@prior syntax.clause form=declarative verb=\"stood\" subject=$z.antecedent\n@ask syntax.clause form=declarative verb=\"was\" subject=$property modifier=\"loose\"\n@first.head turn.lexical_span turn=$turn source=$z.antecedent field=head occurrence=1 first=5 last=5 start=23 end=28 text=\"crate\""
+  },
+  {
+    "id": "all-earlier-governed-participants-remain-candidates",
+    "origin": "saved",
+    "root": "all-earlier-governed-participants-remain-candidates",
+    "input": "@turn turn.input text=\"The crate stood near the cabinet. Its lid was loose.\"\n@span turn.lexical_span turn=$turn source=$property field=dependent occurrence=1 first=6 last=6 start=34 end=37 text=\"Its\"\n@turn.context turn.context number=4\n@z.antecedent syntax.nominal head=\"crate\" dependent=\"The\"\n@a.cabinet syntax.nominal head=\"cabinet\" dependent=\"the\"\n@property syntax.nominal head=\"lid\" dependent=\"Its\"\n@prior syntax.clause form=declarative verb=\"stood\" subject=$z.antecedent\n@ask syntax.clause form=declarative verb=\"was\" subject=$property modifier=\"loose\"\n@first.head turn.lexical_span turn=$turn source=$z.antecedent field=head occurrence=1 first=1 last=1 start=4 end=9 text=\"crate\"\n@cabinet.head turn.lexical_span turn=$turn source=$a.cabinet field=head occurrence=1 first=5 last=5 start=25 end=32 text=\"cabinet\"\n@near syntax.relation from=$prior to=$a.cabinet marker=\"near\""
+  },
+  {
+    "id": "bare-lexical-participant-is-not-a-verified-identity",
+    "origin": "saved",
+    "root": "bare-lexical-participant-is-not-a-verified-identity",
+    "input": "@turn turn.input text=\"Magnolia moved. Its lid was loose.\"\n@span turn.lexical_span turn=$turn source=$property field=dependent occurrence=1 first=2 last=2 start=16 end=19 text=\"Its\"\n@turn.context turn.context number=4\n@z.antecedent syntax.nominal head=\"Magnolia\"\n@property syntax.nominal head=\"lid\" dependent=\"Its\"\n@prior syntax.clause form=declarative verb=\"moved\" subject=$z.antecedent\n@ask syntax.clause form=declarative verb=\"was\" subject=$property modifier=\"loose\"\n@first.head turn.lexical_span turn=$turn source=$z.antecedent field=head occurrence=1 first=0 last=0 start=0 end=8 text=\"Magnolia\""
+  },
+  {
+    "id": "closed-class-quantifier-is-not-a-lexical-participant",
+    "origin": "saved",
+    "root": "closed-class-quantifier-is-not-a-lexical-participant",
+    "input": "@turn turn.input text=\"Everyone moved. Its lid was loose.\"\n@span turn.lexical_span turn=$turn source=$property field=dependent occurrence=1 first=2 last=2 start=16 end=19 text=\"Its\"\n@turn.context turn.context number=4\n@z.antecedent syntax.nominal head=\"Everyone\"\n@property syntax.nominal head=\"lid\" dependent=\"Its\"\n@prior syntax.clause form=declarative verb=\"moved\" subject=$z.antecedent\n@ask syntax.clause form=declarative verb=\"was\" subject=$property modifier=\"loose\"\n@first.head turn.lexical_span turn=$turn source=$z.antecedent field=head occurrence=1 first=0 last=0 start=0 end=8 text=\"Everyone\""
+  },
+  {
+    "id": "deictic-cannot-be-resolved-by-position",
+    "origin": "saved",
+    "root": "deictic-cannot-be-resolved-by-position",
+    "input": "@turn turn.input text=\"What is this capital?\"\n@span turn.lexical_span turn=$turn source=$property field=dependent occurrence=1 first=2 last=2 start=8 end=12 text=\"this\"\n@turn.context turn.context number=4\n@focus session.focus kind=description relation=description entity=\"Portugal\" turn=3 result_id=\"verified\"\n@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"this\" head=\"capital\""
+  },
+  {
+    "id": "duplicate-labels-keep-distinct-aligned-mentions",
+    "origin": "saved",
+    "root": "duplicate-labels-keep-distinct-aligned-mentions",
+    "input": "@turn turn.input text=\"Near the crate, the crate stood outside. Its lid was loose.\"\n@span turn.lexical_span turn=$turn source=$property field=dependent occurrence=1 first=7 last=7 start=41 end=44 text=\"Its\"\n@turn.context turn.context number=4\n@z.antecedent syntax.nominal head=\"crate\" dependent=\"the\"\n@a.cabinet syntax.nominal head=\"crate\" dependent=\"the\"\n@property syntax.nominal head=\"lid\" dependent=\"Its\"\n@prior syntax.clause form=declarative verb=\"stood\" subject=$z.antecedent\n@ask syntax.clause form=declarative verb=\"was\" subject=$property modifier=\"loose\"\n@first.head turn.lexical_span turn=$turn source=$z.antecedent field=head occurrence=1 first=4 last=4 start=20 end=25 text=\"crate\"\n@second.head turn.lexical_span turn=$turn source=$a.cabinet field=head occurrence=1 first=2 last=2 start=9 end=14 text=\"crate\"\n@near syntax.relation from=$prior to=$a.cabinet marker=\"near\""
+  },
+  {
+    "id": "earlier-head-is-a-candidate-without-commitment",
+    "origin": "saved",
+    "root": "earlier-head-is-a-candidate-without-commitment",
+    "input": "@turn turn.input text=\"The crate stood outside. Its lid was loose.\"\n@span turn.lexical_span turn=$turn source=$property field=dependent occurrence=1 first=4 last=4 start=25 end=28 text=\"Its\"\n@turn.context turn.context number=4\n@z.antecedent syntax.nominal head=\"crate\" dependent=\"The\"\n@property syntax.nominal head=\"lid\" dependent=\"Its\"\n@prior syntax.clause form=declarative verb=\"stood\" subject=$z.antecedent\n@ask syntax.clause form=declarative verb=\"was\" subject=$property modifier=\"loose\"\n@first.head turn.lexical_span turn=$turn source=$z.antecedent field=head occurrence=1 first=1 last=1 start=4 end=9 text=\"crate\""
+  },
+  {
+    "id": "embedded-context-does-not-propose-an-antecedent",
+    "origin": "saved",
+    "root": "embedded-context-does-not-propose-an-antecedent",
+    "input": "@turn turn.input text=\"If the crate stood outside, its lid was loose.\"\n@span turn.lexical_span turn=$turn source=$property field=dependent occurrence=1 first=5 last=5 start=28 end=31 text=\"its\"\n@turn.context turn.context number=4\n@z.antecedent syntax.nominal head=\"crate\" dependent=\"The\"\n@property syntax.nominal head=\"lid\" dependent=\"its\"\n@prior syntax.clause form=declarative verb=\"stood\" subject=$z.antecedent\n@ask syntax.clause form=declarative verb=\"was\" subject=$property modifier=\"loose\"\n@first.head turn.lexical_span turn=$turn source=$z.antecedent field=head occurrence=1 first=2 last=2 start=7 end=12 text=\"crate\"\n@condition syntax.relation from=$ask to=$prior marker=\"If\""
+  },
+  {
+    "id": "expletive-candidate-is-not-a-link",
+    "origin": "saved",
+    "root": "expletive-candidate-is-not-a-link",
+    "input": "@turn turn.input text=\"It is cold.\"\n@span turn.lexical_span turn=$turn source=$pronoun field=head occurrence=1 first=0 last=0 start=0 end=2 text=\"It\"\n@turn.context turn.context number=4\n@focus session.focus kind=description relation=description entity=\"Portugal\" turn=3 result_id=\"verified\"\n@clause syntax.clause form=declarative verb=\"is\" modifier=\"cold\" subject=$pronoun\n@pronoun syntax.nominal head=\"It\""
+  },
+  {
+    "id": "explicit-prepositional-object",
+    "origin": "saved",
+    "root": "explicit-prepositional-object",
+    "input": "@turn turn.input text=\"What is the capital of it?\"\n@span turn.lexical_span turn=$turn source=$pronoun field=head occurrence=1 first=5 last=5 start=23 end=25 text=\"it\"\n@turn.context turn.context number=4\n@focus session.focus kind=description relation=description entity=\"Portugal\" turn=3 result_id=\"verified\"\n@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@of syntax.relation from=$property to=$pronoun marker=\"of\"\n@property syntax.nominal head=\"capital\" dependent=\"the\"\n@pronoun syntax.nominal head=\"it\""
+  },
+  {
+    "id": "missing-result-provenance-is-not-a-candidate",
+    "origin": "saved",
+    "root": "missing-result-provenance-is-not-a-candidate",
+    "input": "@turn turn.input text=\"What is its capital?\"\n@span turn.lexical_span turn=$turn source=$property field=dependent occurrence=1 first=2 last=2 start=8 end=11 text=\"its\"\n@turn.context turn.context number=4\n@focus session.focus kind=description relation=description entity=\"Portugal\" turn=3\n@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"its\" head=\"capital\""
+  },
+  {
+    "id": "no-span-no-claim",
+    "origin": "saved",
+    "root": "no-span-no-claim",
+    "input": "@turn turn.input text=\"What is its capital?\"\n@turn.context turn.context number=4\n@focus session.focus kind=description relation=description entity=\"Portugal\" turn=3 result_id=\"verified\"\n@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"its\" head=\"capital\""
+  },
+  {
+    "id": "plural-possessive-unassessed",
+    "origin": "saved",
+    "root": "plural-possessive-unassessed",
+    "input": "@turn turn.input text=\"What is their capital?\"\n@span turn.lexical_span turn=$turn source=$property field=dependent occurrence=1 first=2 last=2 start=8 end=13 text=\"their\"\n@turn.context turn.context number=4\n@focus session.focus kind=description relation=description entity=\"Portugal\" turn=3 result_id=\"verified\"\n@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"their\" head=\"capital\""
+  },
+  {
+    "id": "possessive-role-persists",
+    "origin": "saved",
+    "root": "possessive-role-persists",
+    "input": "@turn turn.input text=\"What is its capital?\"\n@span turn.lexical_span turn=$turn source=$property field=dependent occurrence=1 first=2 last=2 start=8 end=11 text=\"its\"\n@turn.context turn.context number=4\n@focus session.focus kind=description relation=description entity=\"Portugal\" turn=3 result_id=\"verified\"\n@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"its\" head=\"capital\""
+  },
+  {
+    "id": "prior-mention-competes-with-previous-turn-topic",
+    "origin": "saved",
+    "root": "prior-mention-competes-with-previous-turn-topic",
+    "input": "@turn turn.input text=\"The crate lost its lid.\"\n@span turn.lexical_span turn=$turn source=$property field=dependent occurrence=1 first=3 last=3 start=15 end=18 text=\"its\"\n@turn.context turn.context number=4\n@z.antecedent syntax.nominal head=\"crate\" dependent=\"The\"\n@property syntax.nominal head=\"lid\" dependent=\"its\"\n@prior syntax.clause form=declarative verb=\"lost\" subject=$z.antecedent complement=$property\n@first.head turn.lexical_span turn=$turn source=$z.antecedent field=head occurrence=1 first=1 last=1 start=4 end=9 text=\"crate\"\n@focus session.focus kind=description relation=description entity=\"Portugal\" turn=3 result_id=\"verified\""
+  },
+  {
+    "id": "prior-property-can-have-several-salient-referents",
+    "origin": "saved",
+    "root": "prior-property-can-have-several-salient-referents",
+    "input": "@turn turn.input text=\"What is its capital?\"\n@span turn.lexical_span turn=$turn source=$property field=dependent occurrence=1 first=2 last=2 start=8 end=11 text=\"its\"\n@turn.context turn.context number=4\n@focus session.focus kind=property relation=capital attribute=\"capital\" entity=\"Portugal\" turn=3 result_id=\"verified\"\n@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"its\" head=\"capital\""
+  },
+  {
+    "id": "quoted-context-does-not-propose-an-antecedent",
+    "origin": "saved",
+    "root": "quoted-context-does-not-propose-an-antecedent",
+    "input": "@turn turn.input text=\"“The crate stood outside.” Its lid was loose.\"\n@span turn.lexical_span turn=$turn source=$property field=dependent occurrence=1 first=4 last=4 start=27 end=30 text=\"Its\"\n@turn.context turn.context number=4\n@z.antecedent syntax.nominal head=\"crate\" dependent=\"The\"\n@property syntax.nominal head=\"lid\" dependent=\"Its\"\n@prior syntax.clause form=declarative verb=\"stood\" subject=$z.antecedent\n@ask syntax.clause form=declarative verb=\"was\" subject=$property modifier=\"loose\"\n@first.head turn.lexical_span turn=$turn source=$z.antecedent field=head occurrence=1 first=1 last=1 start=5 end=10 text=\"crate\""
+  },
+  {
+    "id": "quoted-mention-stays-unbound",
+    "origin": "saved",
+    "root": "quoted-mention-stays-unbound",
+    "input": "@turn turn.input text=\"“What is its capital?”\"\n@span turn.lexical_span turn=$turn source=$property field=dependent occurrence=1 first=2 last=2 start=9 end=12 text=\"its\"\n@turn.context turn.context number=4\n@focus session.focus kind=description relation=description entity=\"Portugal\" turn=3 result_id=\"verified\"\n@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"its\" head=\"capital\""
+  },
+  {
+    "id": "reported-context-does-not-propose-an-antecedent",
+    "origin": "saved",
+    "root": "reported-context-does-not-propose-an-antecedent",
+    "input": "@turn turn.input text=\"The crate said so. Its lid was loose.\"\n@span turn.lexical_span turn=$turn source=$property field=dependent occurrence=1 first=4 last=4 start=19 end=22 text=\"Its\"\n@turn.context turn.context number=4\n@z.antecedent syntax.nominal head=\"crate\" dependent=\"The\"\n@property syntax.nominal head=\"lid\" dependent=\"Its\"\n@prior syntax.clause form=declarative verb=\"said\" subject=$z.antecedent\n@ask syntax.clause form=declarative verb=\"was\" subject=$property modifier=\"loose\"\n@first.head turn.lexical_span turn=$turn source=$z.antecedent field=head occurrence=1 first=1 last=1 start=4 end=9 text=\"crate\""
+  },
+  {
+    "id": "stale-focus-is-not-a-candidate",
+    "origin": "saved",
+    "root": "stale-focus-is-not-a-candidate",
+    "input": "@turn turn.input text=\"What is its capital?\"\n@span turn.lexical_span turn=$turn source=$property field=dependent occurrence=1 first=2 last=2 start=8 end=11 text=\"its\"\n@turn.context turn.context number=4\n@focus session.focus kind=description relation=description entity=\"Portugal\" turn=2 result_id=\"verified\"\n@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"its\" head=\"capital\""
+  },
+  {
+    "id": "three-topics-produce-one-ambiguity-observation",
+    "origin": "saved",
+    "root": "three-topics-produce-one-ambiguity-observation",
+    "input": "@turn turn.input text=\"What is its capital?\"\n@span turn.lexical_span turn=$turn source=$property field=dependent occurrence=1 first=2 last=2 start=8 end=11 text=\"its\"\n@turn.context turn.context number=4\n@focus session.focus kind=description relation=description entity=\"Portugal\" turn=3 result_id=\"verified\"\n@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"its\" head=\"capital\"\n@second session.focus kind=description relation=description entity=\"Peru\" turn=3 result_id=\"verified\"\n@third session.focus kind=description relation=description entity=\"Japan\" turn=3 result_id=\"verified\""
+  },
+  {
+    "id": "two-previous-topics-preserve-both-candidates",
+    "origin": "saved",
+    "root": "two-previous-topics-preserve-both-candidates",
+    "input": "@turn turn.input text=\"What is its capital?\"\n@span turn.lexical_span turn=$turn source=$property field=dependent occurrence=1 first=2 last=2 start=8 end=11 text=\"its\"\n@turn.context turn.context number=4\n@focus session.focus kind=description relation=description entity=\"Portugal\" turn=3 result_id=\"verified\"\n@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"its\" head=\"capital\"\n@competing session.focus kind=description relation=description entity=\"Spain\" turn=3 result_id=\"verified\""
+  },
+  {
+    "id": "upper-case-name-is-not-a-pronoun",
+    "origin": "saved",
+    "root": "upper-case-name-is-not-a-pronoun",
+    "input": "@turn turn.input text=\"What is the capital of US?\"\n@span turn.lexical_span turn=$turn source=$pronoun field=head occurrence=1 first=5 last=5 start=23 end=25 text=\"US\"\n@turn.context turn.context number=4\n@focus session.focus kind=description relation=description entity=\"Portugal\" turn=3 result_id=\"verified\"\n@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@of syntax.relation from=$property to=$pronoun marker=\"of\"\n@property syntax.nominal head=\"capital\" dependent=\"the\"\n@pronoun syntax.nominal head=\"US\""
+  },
+  {
+    "id": "explicit-local-precedence",
+    "origin": "generated-intervention",
+    "root": "prior-mention-competes-with-previous-turn-topic",
+    "input": "@turn turn.input text=\"The crate lost its lid.\"\n@span turn.lexical_span turn=$turn source=$property field=dependent occurrence=1 first=3 last=3 start=15 end=18 text=\"its\"\n@turn.context turn.context number=4\n@z.antecedent syntax.nominal head=\"crate\" dependent=\"The\"\n@property syntax.nominal head=\"lid\" dependent=\"its\"\n@prior syntax.clause form=declarative verb=\"lost\" subject=$z.antecedent complement=$property\n@first.head turn.lexical_span turn=$turn source=$z.antecedent field=head occurrence=1 first=1 last=1 start=4 end=9 text=\"crate\"\n@focus session.focus kind=description relation=description entity=\"Portugal\" turn=3 result_id=\"verified\"\n@policy sem.reference_policy name=\"policy\"\n@policy.local sem.reference_preference policy=$policy origin=prior_mention rank=10\n@policy.history sem.reference_preference policy=$policy origin=previous_description rank=20",
+    "decision": "assumed",
+    "selected": "The crate",
+    "candidates": [
+      "The crate",
+      "Portugal"
+    ]
+  },
+  {
+    "id": "reversed-precedence",
+    "origin": "generated-intervention",
+    "root": "prior-mention-competes-with-previous-turn-topic",
+    "input": "@turn turn.input text=\"The crate lost its lid.\"\n@span turn.lexical_span turn=$turn source=$property field=dependent occurrence=1 first=3 last=3 start=15 end=18 text=\"its\"\n@turn.context turn.context number=4\n@z.antecedent syntax.nominal head=\"crate\" dependent=\"The\"\n@property syntax.nominal head=\"lid\" dependent=\"its\"\n@prior syntax.clause form=declarative verb=\"lost\" subject=$z.antecedent complement=$property\n@first.head turn.lexical_span turn=$turn source=$z.antecedent field=head occurrence=1 first=1 last=1 start=4 end=9 text=\"crate\"\n@focus session.focus kind=description relation=description entity=\"Portugal\" turn=3 result_id=\"verified\"\n@policy sem.reference_policy name=\"policy\"\n@policy.local sem.reference_preference policy=$policy origin=prior_mention rank=20\n@policy.history sem.reference_preference policy=$policy origin=previous_description rank=10",
+    "decision": "assumed",
+    "selected": "Portugal",
+    "candidates": [
+      "The crate",
+      "Portugal"
+    ]
+  },
+  {
+    "id": "equal-precedence",
+    "origin": "generated-intervention",
+    "root": "prior-mention-competes-with-previous-turn-topic",
+    "input": "@turn turn.input text=\"The crate lost its lid.\"\n@span turn.lexical_span turn=$turn source=$property field=dependent occurrence=1 first=3 last=3 start=15 end=18 text=\"its\"\n@turn.context turn.context number=4\n@z.antecedent syntax.nominal head=\"crate\" dependent=\"The\"\n@property syntax.nominal head=\"lid\" dependent=\"its\"\n@prior syntax.clause form=declarative verb=\"lost\" subject=$z.antecedent complement=$property\n@first.head turn.lexical_span turn=$turn source=$z.antecedent field=head occurrence=1 first=1 last=1 start=4 end=9 text=\"crate\"\n@focus session.focus kind=description relation=description entity=\"Portugal\" turn=3 result_id=\"verified\"\n@policy sem.reference_policy name=\"policy\"\n@policy.local sem.reference_preference policy=$policy origin=prior_mention rank=10\n@policy.history sem.reference_preference policy=$policy origin=previous_description rank=10",
+    "decision": "tie",
+    "selected": null,
+    "candidates": [
+      "The crate",
+      "Portugal"
+    ]
+  },
+  {
+    "id": "opposing-policies",
+    "origin": "generated-intervention",
+    "root": "prior-mention-competes-with-previous-turn-topic",
+    "input": "@turn turn.input text=\"The crate lost its lid.\"\n@span turn.lexical_span turn=$turn source=$property field=dependent occurrence=1 first=3 last=3 start=15 end=18 text=\"its\"\n@turn.context turn.context number=4\n@z.antecedent syntax.nominal head=\"crate\" dependent=\"The\"\n@property syntax.nominal head=\"lid\" dependent=\"its\"\n@prior syntax.clause form=declarative verb=\"lost\" subject=$z.antecedent complement=$property\n@first.head turn.lexical_span turn=$turn source=$z.antecedent field=head occurrence=1 first=1 last=1 start=4 end=9 text=\"crate\"\n@focus session.focus kind=description relation=description entity=\"Portugal\" turn=3 result_id=\"verified\"\n@policy sem.reference_policy name=\"policy\"\n@policy.local sem.reference_preference policy=$policy origin=prior_mention rank=10\n@policy.history sem.reference_preference policy=$policy origin=previous_description rank=20\n@opposed sem.reference_policy name=\"opposed\"\n@opposed.local sem.reference_preference policy=$opposed origin=prior_mention rank=20\n@opposed.history sem.reference_preference policy=$opposed origin=previous_description rank=10",
+    "decision": "policy_conflict",
+    "selected": null,
+    "candidates": [
+      "The crate",
+      "Portugal"
+    ]
+  },
+  {
+    "id": "reverse-leaves-two-focus-tied",
+    "origin": "generated-intervention",
+    "root": "prior-mention-competes-with-previous-turn-topic",
+    "input": "@turn turn.input text=\"The crate lost its lid.\"\n@span turn.lexical_span turn=$turn source=$property field=dependent occurrence=1 first=3 last=3 start=15 end=18 text=\"its\"\n@turn.context turn.context number=4\n@z.antecedent syntax.nominal head=\"crate\" dependent=\"The\"\n@property syntax.nominal head=\"lid\" dependent=\"its\"\n@prior syntax.clause form=declarative verb=\"lost\" subject=$z.antecedent complement=$property\n@first.head turn.lexical_span turn=$turn source=$z.antecedent field=head occurrence=1 first=1 last=1 start=4 end=9 text=\"crate\"\n@focus session.focus kind=description relation=description entity=\"Portugal\" turn=3 result_id=\"verified\"\n@other session.focus kind=description relation=description entity=\"Spain\" turn=3 result_id=\"verified\"\n@policy sem.reference_policy name=\"policy\"\n@policy.local sem.reference_preference policy=$policy origin=prior_mention rank=20\n@policy.history sem.reference_preference policy=$policy origin=previous_description rank=10",
+    "decision": "tie",
+    "selected": null,
+    "candidates": [
+      "The crate",
+      "Portugal",
+      "Spain"
+    ]
+  },
+  {
+    "id": "local-rank-with-three-focus-options",
+    "origin": "generated-intervention",
+    "root": "prior-mention-competes-with-previous-turn-topic",
+    "input": "@turn turn.input text=\"The crate lost its lid.\"\n@span turn.lexical_span turn=$turn source=$property field=dependent occurrence=1 first=3 last=3 start=15 end=18 text=\"its\"\n@turn.context turn.context number=4\n@z.antecedent syntax.nominal head=\"crate\" dependent=\"The\"\n@property syntax.nominal head=\"lid\" dependent=\"its\"\n@prior syntax.clause form=declarative verb=\"lost\" subject=$z.antecedent complement=$property\n@first.head turn.lexical_span turn=$turn source=$z.antecedent field=head occurrence=1 first=1 last=1 start=4 end=9 text=\"crate\"\n@focus session.focus kind=description relation=description entity=\"Portugal\" turn=3 result_id=\"verified\"\n@other session.focus kind=description relation=description entity=\"Spain\" turn=3 result_id=\"verified\"\n@third session.focus kind=description relation=description entity=\"Greece\" turn=3 result_id=\"verified\"\n@policy sem.reference_policy name=\"policy\"\n@policy.local sem.reference_preference policy=$policy origin=prior_mention rank=10\n@policy.history sem.reference_preference policy=$policy origin=previous_description rank=20",
+    "decision": "assumed",
+    "selected": "The crate",
+    "candidates": [
+      "The crate",
+      "Portugal",
+      "Spain",
+      "Greece"
+    ]
+  },
+  {
+    "id": "two-local-options-beat-focus-but-tie",
+    "origin": "generated-intervention",
+    "root": "all-earlier-governed-participants-remain-candidates",
+    "input": "@turn turn.input text=\"The crate stood near the cabinet. Its lid was loose.\"\n@span turn.lexical_span turn=$turn source=$property field=dependent occurrence=1 first=6 last=6 start=34 end=37 text=\"Its\"\n@turn.context turn.context number=4\n@z.antecedent syntax.nominal head=\"crate\" dependent=\"The\"\n@a.cabinet syntax.nominal head=\"cabinet\" dependent=\"the\"\n@property syntax.nominal head=\"lid\" dependent=\"Its\"\n@prior syntax.clause form=declarative verb=\"stood\" subject=$z.antecedent\n@ask syntax.clause form=declarative verb=\"was\" subject=$property modifier=\"loose\"\n@first.head turn.lexical_span turn=$turn source=$z.antecedent field=head occurrence=1 first=1 last=1 start=4 end=9 text=\"crate\"\n@cabinet.head turn.lexical_span turn=$turn source=$a.cabinet field=head occurrence=1 first=5 last=5 start=25 end=32 text=\"cabinet\"\n@near syntax.relation from=$prior to=$a.cabinet marker=\"near\"\n@focus session.focus kind=description relation=description entity=\"Portugal\" turn=3 result_id=\"verified\"\n@policy sem.reference_policy name=\"policy\"\n@policy.local sem.reference_preference policy=$policy origin=prior_mention rank=10\n@policy.history sem.reference_preference policy=$policy origin=previous_description rank=20",
+    "decision": "tie",
+    "selected": null,
+    "candidates": [
+      "The crate",
+      "the cabinet",
+      "Portugal"
+    ]
+  },
+  {
+    "id": "focus-beats-two-local-options",
+    "origin": "generated-intervention",
+    "root": "all-earlier-governed-participants-remain-candidates",
+    "input": "@turn turn.input text=\"The crate stood near the cabinet. Its lid was loose.\"\n@span turn.lexical_span turn=$turn source=$property field=dependent occurrence=1 first=6 last=6 start=34 end=37 text=\"Its\"\n@turn.context turn.context number=4\n@z.antecedent syntax.nominal head=\"crate\" dependent=\"The\"\n@a.cabinet syntax.nominal head=\"cabinet\" dependent=\"the\"\n@property syntax.nominal head=\"lid\" dependent=\"Its\"\n@prior syntax.clause form=declarative verb=\"stood\" subject=$z.antecedent\n@ask syntax.clause form=declarative verb=\"was\" subject=$property modifier=\"loose\"\n@first.head turn.lexical_span turn=$turn source=$z.antecedent field=head occurrence=1 first=1 last=1 start=4 end=9 text=\"crate\"\n@cabinet.head turn.lexical_span turn=$turn source=$a.cabinet field=head occurrence=1 first=5 last=5 start=25 end=32 text=\"cabinet\"\n@near syntax.relation from=$prior to=$a.cabinet marker=\"near\"\n@focus session.focus kind=description relation=description entity=\"Portugal\" turn=3 result_id=\"verified\"\n@policy sem.reference_policy name=\"policy\"\n@policy.local sem.reference_preference policy=$policy origin=prior_mention rank=20\n@policy.history sem.reference_preference policy=$policy origin=previous_description rank=10",
+    "decision": "assumed",
+    "selected": "Portugal",
+    "candidates": [
+      "The crate",
+      "the cabinet",
+      "Portugal"
+    ]
+  },
+  {
+    "id": "renamed-two-local-options",
+    "origin": "generated-intervention",
+    "root": "all-earlier-governed-participants-remain-candidates",
+    "input": "@turn turn.input text=\"The chest stood near the shelter. Its lid was broken.\"\n@span turn.lexical_span turn=$turn source=$property field=dependent occurrence=1 first=6 last=6 start=34 end=37 text=\"Its\"\n@turn.context turn.context number=4\n@z.antecedent syntax.nominal head=\"chest\" dependent=\"The\"\n@a.shelter syntax.nominal head=\"shelter\" dependent=\"the\"\n@property syntax.nominal head=\"lid\" dependent=\"Its\"\n@prior syntax.clause form=declarative verb=\"stood\" subject=$z.antecedent\n@ask syntax.clause form=declarative verb=\"was\" subject=$property modifier=\"broken\"\n@first.head turn.lexical_span turn=$turn source=$z.antecedent field=head occurrence=1 first=1 last=1 start=4 end=9 text=\"chest\"\n@shelter.head turn.lexical_span turn=$turn source=$a.shelter field=head occurrence=1 first=5 last=5 start=25 end=32 text=\"shelter\"\n@near syntax.relation from=$prior to=$a.shelter marker=\"near\"\n@focus session.focus kind=description relation=description entity=\"Portugal\" turn=3 result_id=\"verified\"\n@policy sem.reference_policy name=\"policy\"\n@policy.local sem.reference_preference policy=$policy origin=prior_mention rank=10\n@policy.history sem.reference_preference policy=$policy origin=previous_description rank=20",
+    "decision": "tie",
+    "selected": null,
+    "candidates": [
+      "The chest",
+      "the shelter",
+      "Portugal"
+    ]
+  },
+  {
+    "id": "stale-focus-cannot-win-override",
+    "origin": "generated-intervention",
+    "root": "prior-mention-competes-with-previous-turn-topic",
+    "input": "@turn turn.input text=\"The crate lost its lid.\"\n@span turn.lexical_span turn=$turn source=$property field=dependent occurrence=1 first=3 last=3 start=15 end=18 text=\"its\"\n@turn.context turn.context number=4\n@z.antecedent syntax.nominal head=\"crate\" dependent=\"The\"\n@property syntax.nominal head=\"lid\" dependent=\"its\"\n@prior syntax.clause form=declarative verb=\"lost\" subject=$z.antecedent complement=$property\n@first.head turn.lexical_span turn=$turn source=$z.antecedent field=head occurrence=1 first=1 last=1 start=4 end=9 text=\"crate\"\n@focus session.focus kind=description relation=description entity=\"Portugal\" turn=2 result_id=\"verified\"\n@policy sem.reference_policy name=\"policy\"\n@policy.local sem.reference_preference policy=$policy origin=prior_mention rank=20\n@policy.history sem.reference_preference policy=$policy origin=previous_description rank=10",
+    "decision": null,
+    "selected": null,
+    "candidates": [
+      "The crate"
+    ]
+  },
+  {
+    "id": "explicit-history-recovers-focus",
+    "origin": "generated-intervention",
+    "root": "prior-mention-competes-with-previous-turn-topic",
+    "input": "@turn turn.input text=\"The crate lost its lid.\"\n@span turn.lexical_span turn=$turn source=$property field=dependent occurrence=1 first=3 last=3 start=15 end=18 text=\"its\"\n@turn.context turn.context number=4\n@z.antecedent syntax.nominal head=\"crate\" dependent=\"The\"\n@property syntax.nominal head=\"lid\" dependent=\"its\"\n@prior syntax.clause form=declarative verb=\"lost\" subject=$z.antecedent complement=$property\n@first.head turn.lexical_span turn=$turn source=$z.antecedent field=head occurrence=1 first=1 last=1 start=4 end=9 text=\"crate\"\n@focus session.focus kind=description relation=description entity=\"Portugal\" turn=2 result_id=\"verified\"\n@view session.history_view source_turn=2 current_turn=4 input=$focus\n@policy sem.reference_policy name=\"policy\"\n@policy.local sem.reference_preference policy=$policy origin=prior_mention rank=20\n@policy.history sem.reference_preference policy=$policy origin=previous_description rank=10",
+    "decision": "assumed",
+    "selected": "Portugal",
+    "candidates": [
+      "The crate",
+      "Portugal"
+    ]
+  },
+  {
+    "id": "reordered-focus-competition",
+    "origin": "generated-intervention",
+    "root": "two-previous-topics-preserve-both-candidates",
+    "input": "@competing session.focus kind=description relation=description entity=\"Spain\" turn=3 result_id=\"verified\"\n@property syntax.nominal dependent=\"its\" head=\"capital\"\n@question syntax.nominal head=\"What\"\n@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@focus session.focus kind=description relation=description entity=\"Portugal\" turn=3 result_id=\"verified\"\n@turn.context turn.context number=4\n@span turn.lexical_span turn=$turn source=$property field=dependent occurrence=1 first=2 last=2 start=8 end=11 text=\"its\"\n@turn turn.input text=\"What is its capital?\"\n@policy sem.reference_policy name=\"policy\"\n@policy.local sem.reference_preference policy=$policy origin=prior_mention rank=10\n@policy.history sem.reference_preference policy=$policy origin=previous_description rank=20",
+    "decision": "tie",
+    "selected": null,
+    "candidates": [
+      "Portugal",
+      "Spain"
+    ]
+  },
+  {
+    "id": "competing-topic-does-not-replace-local-over-lexical-renames",
+    "origin": "generated-intervention",
+    "root": "prior-mention-competes-with-previous-turn-topic",
+    "input": "@turn turn.input text=\"The truck held its key.\"\n@span turn.lexical_span turn=$turn source=$property field=dependent occurrence=1 first=3 last=3 start=15 end=18 text=\"its\"\n@turn.context turn.context number=4\n@z.antecedent syntax.nominal head=\"truck\" dependent=\"The\"\n@property syntax.nominal head=\"key\" dependent=\"its\"\n@prior syntax.clause form=declarative verb=\"held\" subject=$z.antecedent complement=$property\n@first.head turn.lexical_span turn=$turn source=$z.antecedent field=head occurrence=1 first=1 last=1 start=4 end=9 text=\"truck\"\n@focus session.focus kind=description relation=description entity=\"Sweden\" turn=3 result_id=\"verified\"\n@third session.focus kind=description relation=description entity=\"Greece\" turn=3 result_id=\"verified\"\n@policy sem.reference_policy name=\"policy\"\n@policy.local sem.reference_preference policy=$policy origin=prior_mention rank=10\n@policy.history sem.reference_preference policy=$policy origin=previous_description rank=20",
+    "decision": "assumed",
+    "selected": "The truck",
+    "candidates": [
+      "The truck",
+      "Sweden",
+      "Greece"
+    ]
+  },
+  {
+    "id": "new-prepositional-mixed-competition",
+    "origin": "generated-intervention",
+    "root": "explicit-prepositional-object",
+    "input": "@turn turn.input text=\"The crane stopped. What is the capital of it?\"\n@span turn.lexical_span turn=$turn source=$pronoun field=head occurrence=1 first=8 last=8 start=42 end=44 text=\"it\"\n@turn.context turn.context number=4\n@focus session.focus kind=description relation=description entity=\"Portugal\" turn=3 result_id=\"verified\"\n@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@of syntax.relation from=$property to=$pronoun marker=\"of\"\n@property syntax.nominal head=\"capital\" dependent=\"the\"\n@pronoun syntax.nominal head=\"it\"\n@prior syntax.clause form=declarative verb=\"stopped\" subject=$crane\n@crane syntax.nominal head=\"crane\" dependent=\"The\"\n@crane.span turn.lexical_span turn=$turn source=$crane field=head occurrence=1 first=1 last=1 start=4 end=9 text=\"crane\"\n@policy sem.reference_policy name=\"policy\"\n@policy.local sem.reference_preference policy=$policy origin=prior_mention rank=10\n@policy.history sem.reference_preference policy=$policy origin=previous_description rank=20",
+    "decision": "assumed",
+    "selected": "The crane",
+    "candidates": [
+      "The crane",
+      "Portugal"
+    ]
+  },
+  {
+    "id": "no-matching-history-rank",
+    "origin": "generated-intervention",
+    "root": "prior-mention-competes-with-previous-turn-topic",
+    "input": "@turn turn.input text=\"The crate lost its lid.\"\n@span turn.lexical_span turn=$turn source=$property field=dependent occurrence=1 first=3 last=3 start=15 end=18 text=\"its\"\n@turn.context turn.context number=4\n@z.antecedent syntax.nominal head=\"crate\" dependent=\"The\"\n@property syntax.nominal head=\"lid\" dependent=\"its\"\n@prior syntax.clause form=declarative verb=\"lost\" subject=$z.antecedent complement=$property\n@first.head turn.lexical_span turn=$turn source=$z.antecedent field=head occurrence=1 first=1 last=1 start=4 end=9 text=\"crate\"\n@focus session.focus kind=description relation=description entity=\"Portugal\" turn=3 result_id=\"verified\"\n@policy sem.reference_policy name=\"policy\"\n@policy.local sem.reference_preference policy=$policy origin=prior_mention rank=10",
+    "decision": "unranked",
+    "selected": null,
+    "candidates": [
+      "The crate",
+      "Portugal"
+    ]
+  },
+  {
+    "id": "forged-antecedent-offset",
+    "origin": "generated-intervention",
+    "root": "prior-mention-competes-with-previous-turn-topic",
+    "input": "@turn turn.input text=\"The crate lost its lid.\"\n@span turn.lexical_span turn=$turn source=$property field=dependent occurrence=1 first=3 last=3 start=15 end=18 text=\"its\"\n@turn.context turn.context number=4\n@z.antecedent syntax.nominal head=\"crate\" dependent=\"The\"\n@property syntax.nominal head=\"lid\" dependent=\"its\"\n@prior syntax.clause form=declarative verb=\"lost\" subject=$z.antecedent complement=$property\n@first.head turn.lexical_span turn=$turn source=$z.antecedent field=head occurrence=1 first=1 last=1 start=3 end=8 text=\"crate\"\n@focus session.focus kind=description relation=description entity=\"Portugal\" turn=3 result_id=\"verified\"\n@policy sem.reference_policy name=\"policy\"\n@policy.local sem.reference_preference policy=$policy origin=prior_mention rank=10\n@policy.history sem.reference_preference policy=$policy origin=previous_description rank=20",
+    "decision": "evidence_conflict",
+    "selected": null,
+    "candidates": [
+      "The crate",
+      "Portugal"
+    ]
+  },
+  {
+    "id": "forged-mention-offset",
+    "origin": "generated-intervention",
+    "root": "prior-mention-competes-with-previous-turn-topic",
+    "input": "@turn turn.input text=\"The crate lost its lid.\"\n@span turn.lexical_span turn=$turn source=$property field=dependent occurrence=1 first=3 last=3 start=14 end=17 text=\"its\"\n@turn.context turn.context number=4\n@z.antecedent syntax.nominal head=\"crate\" dependent=\"The\"\n@property syntax.nominal head=\"lid\" dependent=\"its\"\n@prior syntax.clause form=declarative verb=\"lost\" subject=$z.antecedent complement=$property\n@first.head turn.lexical_span turn=$turn source=$z.antecedent field=head occurrence=1 first=1 last=1 start=4 end=9 text=\"crate\"\n@focus session.focus kind=description relation=description entity=\"Portugal\" turn=3 result_id=\"verified\"\n@policy sem.reference_policy name=\"policy\"\n@policy.local sem.reference_preference policy=$policy origin=prior_mention rank=10\n@policy.history sem.reference_preference policy=$policy origin=previous_description rank=20",
+    "decision": "evidence_conflict",
+    "selected": null,
+    "candidates": [
+      "The crate",
+      "Portugal"
+    ]
+  },
+  {
+    "id": "explicit-policy-on-quoted-scope",
+    "origin": "generated-intervention",
+    "root": "quoted-context-does-not-propose-an-antecedent",
+    "input": "@turn turn.input text=\"“The crate stood outside.” Its lid was loose.\"\n@span turn.lexical_span turn=$turn source=$property field=dependent occurrence=1 first=4 last=4 start=27 end=30 text=\"Its\"\n@turn.context turn.context number=4\n@z.antecedent syntax.nominal head=\"crate\" dependent=\"The\"\n@property syntax.nominal head=\"lid\" dependent=\"Its\"\n@prior syntax.clause form=declarative verb=\"stood\" subject=$z.antecedent\n@ask syntax.clause form=declarative verb=\"was\" subject=$property modifier=\"loose\"\n@first.head turn.lexical_span turn=$turn source=$z.antecedent field=head occurrence=1 first=1 last=1 start=5 end=10 text=\"crate\"\n@policy sem.reference_policy name=\"policy\"\n@policy.local sem.reference_preference policy=$policy origin=prior_mention rank=10\n@policy.history sem.reference_preference policy=$policy origin=previous_description rank=20",
+    "decision": null,
+    "selected": null,
+    "candidates": []
+  },
+  {
+    "id": "explicit-policy-on-reported-scope",
+    "origin": "generated-intervention",
+    "root": "reported-context-does-not-propose-an-antecedent",
+    "input": "@turn turn.input text=\"The crate said so. Its lid was loose.\"\n@span turn.lexical_span turn=$turn source=$property field=dependent occurrence=1 first=4 last=4 start=19 end=22 text=\"Its\"\n@turn.context turn.context number=4\n@z.antecedent syntax.nominal head=\"crate\" dependent=\"The\"\n@property syntax.nominal head=\"lid\" dependent=\"Its\"\n@prior syntax.clause form=declarative verb=\"said\" subject=$z.antecedent\n@ask syntax.clause form=declarative verb=\"was\" subject=$property modifier=\"loose\"\n@first.head turn.lexical_span turn=$turn source=$z.antecedent field=head occurrence=1 first=1 last=1 start=4 end=9 text=\"crate\"\n@policy sem.reference_policy name=\"policy\"\n@policy.local sem.reference_preference policy=$policy origin=prior_mention rank=10\n@policy.history sem.reference_preference policy=$policy origin=previous_description rank=20",
+    "decision": null,
+    "selected": null,
+    "candidates": []
+  },
+  {
+    "id": "explicit-policy-on-embedded-scope",
+    "origin": "generated-intervention",
+    "root": "embedded-context-does-not-propose-an-antecedent",
+    "input": "@turn turn.input text=\"If the crate stood outside, its lid was loose.\"\n@span turn.lexical_span turn=$turn source=$property field=dependent occurrence=1 first=5 last=5 start=28 end=31 text=\"its\"\n@turn.context turn.context number=4\n@z.antecedent syntax.nominal head=\"crate\" dependent=\"The\"\n@property syntax.nominal head=\"lid\" dependent=\"its\"\n@prior syntax.clause form=declarative verb=\"stood\" subject=$z.antecedent\n@ask syntax.clause form=declarative verb=\"was\" subject=$property modifier=\"loose\"\n@first.head turn.lexical_span turn=$turn source=$z.antecedent field=head occurrence=1 first=2 last=2 start=7 end=12 text=\"crate\"\n@condition syntax.relation from=$ask to=$prior marker=\"If\"\n@policy sem.reference_policy name=\"policy\"\n@policy.local sem.reference_preference policy=$policy origin=prior_mention rank=10\n@policy.history sem.reference_preference policy=$policy origin=previous_description rank=20",
+    "decision": null,
+    "selected": null,
+    "candidates": []
+  }
+]

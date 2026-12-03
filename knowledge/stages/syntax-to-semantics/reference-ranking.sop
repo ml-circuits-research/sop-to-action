@@ -1,0 +1,111 @@
+# Rank only competing, licensed proposals for a single grammatical use.
+@sem.rank_scope graph.rule stage=9
+  when="sem.reference_policy"
+  when="sem.resolution_state turn=?turn mention=?mention basis=?basis status=ambiguous"
+  when="sem.reference_site id=?site turn=?turn mention=?mention"
+  unless="sem.reference_site turn=?turn mention=?mention different.id=?site"
+  unless="sem.artifact_target selector=?mention"
+  emit="ground.reference_ranking_scope ref.basis=?basis ref.site=?site"
+
+# A declared span must match its raw turn before it can participate in ranking.
+@sem.rank_check_mention graph.rule stage=9
+  when="sem.reference_policy"
+  when="sem.resolution_state turn=?turn mention=?mention status=ambiguous candidate=?candidate"
+  when="sem.mention id=?mention turn=?turn nominal=?nominal span=?span token=?token form=?form"
+  when="sem.reference_form id=?form field=?field"
+  when="turn.lexical_span id=?span turn=?turn source=?nominal field=?field occurrence=1 start=?start end=?end text=?token"
+  when="turn.input id=?turn matches_slice.text=\"?start ?end ?token\""
+  when="sem.reference_candidate id=?candidate turn=?turn mention=?mention span=?span origin=previous_description evidence=?focus entity=?entity"
+  when="session.focus id=?focus kind=description relation=description entity=?entity"
+  emit="ground.reference_checked ref.candidate=?candidate"
+
+@sem.rank_check_antecedent graph.rule stage=9
+  when="sem.reference_policy"
+  when="sem.resolution_state turn=?turn mention=?mention status=ambiguous candidate=?candidate"
+  when="sem.mention id=?mention turn=?turn nominal=?nominal span=?span token=?token form=?form"
+  when="sem.reference_form id=?form field=?field"
+  when="turn.lexical_span id=?span turn=?turn source=?nominal field=?field occurrence=1 start=?start end=?end text=?token"
+  when="sem.reference_candidate id=?candidate turn=?turn mention=?mention span=?span origin=prior_mention evidence=?anchor antecedent_span=?prior"
+  when="sem.antecedent_anchor id=?anchor nominal=?antecedent"
+  when="syntax.nominal id=?antecedent head=?head"
+  when="turn.lexical_span id=?prior turn=?turn source=?antecedent field=head occurrence=1 start=?prior_start end=?prior_end less.end=?start text=?head"
+  when="turn.input id=?turn matches_slice.text=\"?start ?end ?token\" matches_slice.text=\"?prior_start ?prior_end ?head\""
+  emit="ground.reference_checked ref.candidate=?candidate"
+
+# Both candidate origins join the same profile table.
+@sem.rank_proposal graph.rule stage=10
+  when="ground.reference_ranking_scope basis=?basis"
+  when="sem.candidate_set id=?basis turn=?turn mention=?mention candidate=?candidate"
+  when="sem.reference_candidate id=?candidate origin=?origin"
+  when="ground.reference_checked candidate=?candidate"
+  when="sem.reference_policy id=?policy"
+  when="sem.reference_preference id=?preference policy=?policy origin=?origin rank=?rank"
+  unless="sem.reference_policy different.id=?policy"
+  emit="sem.reference_rank ref.turn=?turn ref.mention=?mention ref.candidate=?candidate ref.policy=?policy ref.preference=?preference origin=?origin rank=?rank"
+
+@sem.rank_competing_profiles graph.rule stage=10
+  when="ground.reference_ranking_scope basis=?basis"
+  when="sem.reference_policy id=?first"
+  when="sem.reference_policy different.id=?first"
+  emit="ground.reference_ranking_issue ref.basis=?basis status=policy_conflict priority=1"
+
+@sem.rank_competing_rows graph.rule stage=10
+  when="ground.reference_ranking_scope basis=?basis"
+  when="sem.candidate_set id=?basis candidate=?candidate"
+  when="sem.reference_candidate id=?candidate origin=?origin"
+  when="sem.reference_policy id=?policy"
+  when="sem.reference_preference id=?first policy=?policy origin=?origin"
+  when="sem.reference_preference different.id=?first policy=?policy origin=?origin"
+  emit="ground.reference_ranking_issue ref.basis=?basis status=policy_conflict priority=1"
+
+@sem.rank_unverified_candidate graph.rule stage=10
+  when="ground.reference_ranking_scope basis=?basis"
+  when="sem.candidate_set id=?basis candidate=?candidate"
+  unless="ground.reference_checked candidate=?candidate"
+  emit="ground.reference_ranking_issue ref.basis=?basis status=evidence_conflict priority=2"
+
+@sem.rank_missing_row graph.rule stage=10
+  when="ground.reference_ranking_scope basis=?basis"
+  when="sem.candidate_set id=?basis candidate=?candidate"
+  when="sem.reference_candidate id=?candidate origin=?origin"
+  when="sem.reference_policy id=?policy"
+  unless="sem.reference_policy different.id=?policy"
+  unless="sem.reference_preference policy=?policy origin=?origin"
+  emit="ground.reference_ranking_issue ref.basis=?basis status=unranked priority=3"
+
+@sem.rank_report_issue graph.rule stage=11
+  when="ground.reference_ranking_scope basis=?basis site=?site"
+  when="sem.candidate_set id=?basis turn=?turn mention=?mention all.candidate=?candidates"
+  when="ground.reference_ranking_issue basis=?basis status=?status priority=?priority"
+  unless="ground.reference_ranking_issue basis=?basis less.priority=?priority"
+  collect="sem.reference_policy as=?policies"
+  collect="sem.reference_rank turn=?turn mention=?mention as=?rankings"
+  emit="sem.reference_decision ref.turn=?turn ref.mention=?mention ref.basis=?basis ref.site=?site status=?status refs.candidate=?candidates refs.policy=?policies refs.ranking=?rankings"
+
+# Determine minima using integer comparison even for distinct spellings of
+# the same number. Select only after all minima have been tallied.
+@sem.rank_minimum graph.rule stage=11
+  when="ground.reference_ranking_scope basis=?basis"
+  when="sem.candidate_set id=?basis turn=?turn mention=?mention"
+  when="sem.reference_rank id=?ranking turn=?turn mention=?mention policy=?policy rank=?rank"
+  unless="ground.reference_ranking_issue basis=?basis"
+  unless="sem.reference_rank turn=?turn mention=?mention policy=?policy less.rank=?rank"
+  emit="ground.reference_minimum ref.basis=?basis ref.ranking=?ranking"
+
+@sem.rank_unique_minimum graph.rule stage=12
+  when="ground.reference_ranking_scope basis=?basis site=?site"
+  when="sem.candidate_set id=?basis turn=?turn mention=?mention all.candidate=?candidates"
+  when="ground.reference_minimum basis=?basis ranking=?winner"
+  when="sem.reference_rank id=?winner turn=?turn mention=?mention candidate=?selected policy=?policy"
+  unless="ground.reference_minimum basis=?basis different.ranking=?winner"
+  collect="sem.reference_rank turn=?turn mention=?mention as=?rankings"
+  emit="sem.reference_decision ref.turn=?turn ref.mention=?mention ref.basis=?basis ref.site=?site status=assumed refs.candidate=?candidates ref.policy=?policy refs.ranking=?rankings ref.selected=?selected ref.selected_rank=?winner"
+
+@sem.rank_tied_minimum graph.rule stage=12
+  when="ground.reference_ranking_scope basis=?basis site=?site"
+  when="sem.candidate_set id=?basis turn=?turn mention=?mention all.candidate=?candidates"
+  when="ground.reference_minimum basis=?basis ranking=?first"
+  when="ground.reference_minimum basis=?basis different.ranking=?first"
+  when="sem.reference_rank id=?first policy=?policy"
+  collect="sem.reference_rank turn=?turn mention=?mention as=?rankings"
+  emit="sem.reference_decision ref.turn=?turn ref.mention=?mention ref.basis=?basis ref.site=?site status=tie refs.candidate=?candidates ref.policy=?policy refs.ranking=?rankings"

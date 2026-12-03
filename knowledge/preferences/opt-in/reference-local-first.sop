@@ -1,0 +1,3 @@
+@reference.local_first sem.reference_policy name="Local antecedent first"
+@reference.local_first.local sem.reference_preference policy=$reference.local_first origin=prior_mention rank=10
+@reference.local_first.history sem.reference_preference policy=$reference.local_first origin=previous_description rank=20
