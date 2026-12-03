@@ -10,6 +10,7 @@ import { sessionFrame } from '../../memory/src/session-frame.mjs';
 import { compileWireProgram } from '../../../src/runtime/program.mjs';
 import { createDialogueSemantics } from '../src/dialogue.mjs';
 import { interpretSemanticGoals } from '../src/interpret-goals.mjs';
+import { sessionEvidenceReader } from '../src/session-memory.mjs';
 import { projectCommandCandidates, projectCommandRoles, semanticGoalCircuits } from '../src/index.mjs';
 
 const read = (text, sop) => ({ text, parse: { sop } });
@@ -18,6 +19,13 @@ const neutral = read('Hello.', '');
 function command(verb, object) {
   return read(verb + ' ' + object + '.', '@c syntax.clause form=imperative verb=' + JSON.stringify(verb)
     + ' complement=$n\n@n syntax.nominal head=' + JSON.stringify(object));
+}
+
+function summaryOf(head, determiner) {
+  const nominal = '@n syntax.nominal head=' + JSON.stringify(head)
+    + (determiner ? ' dependent=' + JSON.stringify(determiner) : '');
+  return read('Summarize ' + [determiner, head].filter(Boolean).join(' ') + '.',
+    '@c syntax.clause form=imperative verb="Summarize" complement=$n\n' + nominal);
 }
 
 const { validator, program } = compileWireProgram(null);
@@ -216,6 +224,34 @@ for (const storage of ['memory', 'sqlite']) {
     assert.equal(attrFirst(directReceipt, 'source_turn'), '1');
     assert.deepEqual(attrValues(directReceipt, 'input'), ['carry.1.draft']);
 
+    const revision = runtime.createConversation('direct');
+    const beforeRevisions = frameReads;
+    for (const input of [summaryOf('Neptune'), summaryOf('recipe', 'a')]) {
+      const turn = revision.turn(input);
+      assert.ok(turn.semantics.wires.some(wire => wire.type === 'sem.artifact_request'));
+      assert.deepEqual(turn.sessionMemory, []);
+      assert.equal(frameReads, beforeRevisions);
+    }
+    const quoted = revision.turn({ text: 'Find “it”.', parse: command('Find', 'it').parse });
+    assert.ok(quoted.semantics.wires.some(wire => wire.type === 'sem.mention'));
+    assert.deepEqual(quoted.sessionMemory, []);
+    assert.equal(frameReads, beforeRevisions);
+    const targets = [summaryOf('note', 'the'), summaryOf('text', 'the'), ...['it', 'this', 'that'].map(head => summaryOf(head))];
+    for (const [index, input] of targets.entries()) {
+      const turn = revision.turn(input);
+      const receipt = turn.sessionMemory.at(-1);
+      assert.equal(attrFirst(receipt, 'source_turn'), '1');
+      assert.deepEqual(attrValues(receipt, 'input'), ['carry.1.draft', 'session.history_view']);
+      const requestIds = attrValues(receipt, 'request');
+      assert.equal(requestIds.length, 1);
+      const request = turn.sessionMemory.find(wire => wire.id === requestIds[0]);
+      const owner = turn.semantics.wires.find(wire => wire.id === attrFirst(request, 'owner'));
+      assert.equal(owner?.type, 'sem.artifact_request');
+      const artifactReference = turn.semantics.wires.find(wire => wire.type === 'sem.artifact_reference');
+      assert.equal(attrFirst(artifactReference, 'artifact'), 'carry.1.draft');
+      assert.equal(frameReads, beforeRevisions + index + 1);
+    }
+
     const moving = runtime.createConversation('moving-frontier');
     moving.turn(neutral);
     const snapshot = moving.turn(command('Translate', 'it')).sessionMemory.at(-1);
@@ -237,3 +273,30 @@ for (const storage of ['memory', 'sqlite']) {
     assert.equal(history.nextTurn('active'), 4);
   });
 }
+
+test('committed reference and artifact bindings satisfy their demand before a history read', t => {
+  const runtime = createDialogueSemantics({ knowledgeStore: null });
+  t.after(() => runtime.close());
+  let frameReads = 0;
+  const readMemory = sessionEvidenceReader({
+    latest() { frameReads++; },
+    latestOfType() { frameReads++; },
+  }, validator, new Map(program.map(({ stage }) => [stage.name, stage])));
+  const question = read('What is its capital?', [
+    '@wh syntax.nominal head="What"',
+    '@property syntax.nominal dependent="its" head="capital"',
+    '@q syntax.clause form=interrogative verb="is" subject=$property complement=$wh',
+  ].join('\n'));
+  const conversation = runtime.createConversation('commit-reference');
+  conversation.turn(neutral);
+  const bound = conversation.turn({ ...question, focus: parseSop(subject) });
+  assert.ok(bound.semantics.wires.some(wire => wire.type === 'sem.resolution_state' && attrFirst(wire, 'status') === 'bound'));
+  assert.deepEqual(readMemory(bound.semantics.wires, 'commit-reference', 2), { trace: [], carried: [] });
+
+  const revision = runtime.createConversation('commit-artifact');
+  revision.turn(neutral);
+  const selected = revision.turn({ ...summaryOf('note', 'the'), focus: parseSop(artifact) });
+  assert.ok(selected.semantics.wires.some(wire => wire.type === 'sem.artifact_reference'));
+  assert.deepEqual(readMemory(selected.semantics.wires, 'commit-artifact', 2), { trace: [], carried: [] });
+  assert.equal(frameReads, 0);
+});

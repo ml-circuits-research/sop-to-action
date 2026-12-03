@@ -1,13 +1,37 @@
-# First resolve the current reading with its dialogue prefix. Read stored
-# session evidence for a licensed reference or an identified revision request.
+# Demand follows the current semantic pass. A committed binding already
+# supplies its own evidence and an artifact selector has a separate scope.
 @session_memory.mention graph.rule
   when="sem.mention id=?owner turn=?turn nominal=?nominal span=?span form=?form token=?token"
-  when="sem.reference_form id=?form resolution=description_focus token=?token"
-  when="turn.lexical_span id=?span turn=?turn source=?nominal text=?token start=?start end=?end"
+  when="sem.reference_form id=?form resolution=description_focus field=?field token=?token"
+  when="sem.resolution_state turn=?turn mention=?owner inside.status=\"no_candidate candidate_only ambiguous\""
+  when="turn.lexical_span id=?span turn=?turn source=?nominal field=?field occurrence=1 text=?token start=?start end=?end"
   when="turn.input id=?turn matches_slice.text=\"?start ?end ?token\""
+  unless="sem.artifact_target selector=?owner"
+  unless="turn.input id=?turn matches.text=\"[\\\"“”«»„\\\\x60]|(?<![\\\\p{L}\\\\p{N}])['‘’]|['‘’](?![\\\\p{L}\\\\p{N}])\""
   unless="turn.passage"
   emit="session.semantic_memory_request ref.turn=?turn ref.owner=?owner"
 
-@session_memory.revision graph.rule
-  when="sem.artifact_request id=?owner turn=?turn"
+@session_memory.revision_target graph.rule
+  when="sem.artifact_request id=?owner turn=?turn object=?object"
+  when="sem.artifact_target id=?target request=?owner span=?span"
+  when="turn.lexical_span id=?span turn=?turn source=?object field=head occurrence=1 text=?text start=?start end=?end"
+  when="turn.input id=?turn matches_slice.text=\"?start ?end ?text\""
+  unless="sem.artifact_target request=?owner different.id=?target"
+  unless="sem.artifact_reference turn=?turn target=?target"
+  emit="session.semantic_memory_request ref.turn=?turn ref.owner=?owner"
+
+# The retained artifact can supply its own kind name. Before reading, require
+# the definite nominal geometry used by artifact.definite_target, with both
+# the determiner and head proved on this turn.
+@session_memory.revision_definite graph.rule
+  when="sem.artifact_request id=?owner turn=?turn object=?object"
+  when="syntax.nominal id=?object count.head=1 head=?head range.count.dependent=\"1 2\" first.dependent=?determiner matches.first.dependent=\"^(the|this|that|your)$\""
+  when="turn.lexical_span id=?det_span turn=?turn source=?object field=dependent occurrence=1 text=?determiner start=?det_start end=?det_end"
+  when="turn.lexical_span id=?head_span turn=?turn source=?object field=head occurrence=1 text=?head start=?head_start end=?head_end"
+  when="turn.input id=?turn matches_slice.text=\"?det_start ?det_end ?determiner\" matches_slice.text=\"?head_start ?head_end ?head\""
+  when="turn.lexical_span id=?det_span less.end=?head_start"
+  unless="syntax.nominal id=?object count.dependent=2 matches.last.dependent=\"^(?!(?:previous|last)$).*$\""
+  unless="turn.lexical_span turn=?turn source=?object field=dependent occurrence=1 different.id=?det_span"
+  unless="turn.lexical_span turn=?turn source=?object field=head occurrence=1 different.id=?head_span"
+  unless="sem.artifact_target request=?owner"
   emit="session.semantic_memory_request ref.turn=?turn ref.owner=?owner"
