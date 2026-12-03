@@ -22,7 +22,7 @@ Use these identifiers in experiment reports and fixtures. The six boundaries own
 | A6 | `libs/execution` | Ready invocations → observed results and effect evidence | Can a consumer distinguish success, failure and an unverified effect for each invocation? |
 | A7 | `libs/realization` | Results and outstanding obligations → composed CNL response | Do the selected templates preserve the results, their scope, and the uncertainty owed to the user? |
 
-The installed demo already has implementations for parts of these responsibilities across twelve named phases. The current acceptance work exercises the native A2 entry independently. Carry the A2 outputs through the remaining five boundaries as each contract and its own suite are verified. The installed phases and the logical boundaries are mapped in the [rewrite guide](docs/rewrite-phases.md#logical-boundaries-a1a7).
+The installed demo already has implementations for parts of these responsibilities across twelve named phases. The native A2 and A3 entries have independent suites. A3 now consumes actual A2 outputs in a [108-case continuity evaluation](libs/planning/eval/goal-continuity/README.md). A [separate SQLite panel](libs/planning/eval/session-knowledge/README.md) exercises retrieved evidence under an open planning obligation. A4 refinement is the next acceptance boundary. The installed phases and the logical boundaries are mapped in the [rewrite guide](docs/rewrite-phases.md#logical-boundaries-a1a7).
 
 ## Current library acceptance order
 

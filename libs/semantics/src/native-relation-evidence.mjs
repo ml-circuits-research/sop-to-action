@@ -30,7 +30,12 @@ const assessmentType = 'sem.native_relation_assessment';
 const edgeType = 'kb.edge';
 const ownedTypes = new Set([scopeType, requestType, receiptType, evidenceType, assessmentType, edgeType,
   'relation.lexeme', 'sem.native_relation_policy']);
-const edgeBudget = 16;
+const graphWindows = parseSop(readFileSync(world('preferences/defaults/native-graph-budget'), 'utf8'));
+const windowSchema = new SchemaValidator([world('schema/semantic/native-graph-budget')]);
+if (graphWindows.length !== 1 || !windowSchema.validate(graphWindows, { strictUnknownTypes: true }).ok) {
+  throw new Error('Invalid native graph retrieval budget');
+}
+const edgeBudget = Number(attrFirst(graphWindows[0], 'edges'));
 const own = (obj, field) => dataValue(obj && Object.getOwnPropertyDescriptor(obj, field));
 const { makeWire } = new Circuit();
 

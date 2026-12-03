@@ -1,0 +1,77 @@
+# Carry the root's already established A2 ownership. A2's unattached clauses
+# remain reachable through its candidate and outcome as unresolved context.
+@goal_preservation.matrix graph.rule
+  when="sem.interpretation_outcome id=?outcome turn=?turn status=goal_hypotheses goal=?goal"
+  when="sem.request_goal id=?goal turn=?turn candidate=?candidate clause=?clause count.coordination=0"
+  when="sem.syntax_goal_candidate id=?candidate turn=?turn clause=?clause all.dependent_relation=?edges form=?form"
+  when="plan.goal_refinement_policy form=?form refinement=?refinement"
+  emit="ground.preserved_goal ref.goal=?goal ref.turn=?turn ref.candidate=?candidate ref.clause=?clause refinement=?refinement refs.dependent_relation=?edges"
+  emit="ground.preserved_scope ref.goal=?goal ref.clause=?clause"
+
+@goal_preservation.matrix_dependency graph.rule stage=1
+  when="ground.preserved_goal goal=?goal clause=?clause dependent_relation=?edge"
+  when="syntax.relation id=?edge to=?dependent"
+  when="syntax.clause id=?dependent"
+  emit="ground.preserved_scope ref.goal=?goal ref.clause=?dependent"
+
+@goal_preservation.composite graph.rule
+  when="sem.interpretation_outcome turn=?turn status=goal_hypotheses goal=?goal"
+  when="sem.request_goal id=?goal turn=?turn candidate=?candidate coordination=?coordination count.clause=0"
+  when="sem.coordinated_goal_candidate id=?candidate turn=?turn coordination=?coordination all.dependent_relation=?edges all.coordination_relation=?internal"
+  emit="ground.preserved_goal ref.goal=?goal ref.turn=?turn ref.candidate=?candidate ref.coordination=?coordination refinement=composite_relationship refs.dependent_relation=?edges refs.coordination_relation=?internal"
+
+@goal_preservation.composite_scope graph.rule stage=1
+  when="ground.preserved_goal goal=?goal candidate=?candidate coordination=?coordination"
+  when="sem.coordinated_goal_candidate id=?candidate coordination=?coordination scoped_clause=?clause"
+  emit="ground.preserved_scope ref.goal=?goal ref.clause=?clause"
+
+@goal_preservation.missing_predicate graph.rule stage=1
+  when="ground.preserved_goal goal=?goal candidate=?candidate"
+  when="sem.syntax_goal_candidate id=?candidate predicate_status=missing"
+  emit="plan.goal_gap ref.goal=?goal reason=predicate_missing"
+
+@goal_preservation.unattached graph.rule stage=1
+  when="ground.preserved_goal goal=?goal candidate=?candidate"
+  when="sem.syntax_goal_candidate id=?candidate unattached_clause=?unattached"
+  emit="plan.goal_gap ref.goal=?goal reason=unattached_clauses"
+
+@goal_preservation.dependent_scope graph.rule stage=1
+  when="ground.preserved_goal goal=?goal dependent_relation=?edge"
+  emit="plan.goal_gap ref.goal=?goal reason=dependent_scope_open"
+
+@goal_preservation.participant_reference graph.rule stage=2
+  when="ground.preserved_scope goal=?goal clause=?clause"
+  when="sem.participant_site goal=?goal clause=?clause"
+  emit="plan.goal_gap ref.goal=?goal reason=participant_reference_open"
+
+@goal_preservation.obligation graph.rule stage=3
+  when="ground.preserved_goal goal=?goal turn=?turn candidate=?candidate all.clause=?clause all.coordination=?coordination all.dependent_relation=?edges all.coordination_relation=?internal refinement=?refinement"
+  collect="ground.preserved_scope goal=?goal project=clause as=?scope"
+  collect="sem.information_demand goal=?goal inside.clause=?scope as=?demands"
+  collect="sem.owned_response_constraint_candidate goal=?goal inside.producer=?scope as=?restrictions"
+  collect="sem.participant_site goal=?goal inside.clause=?scope as=?sites"
+  collect="sem.participant_option inside.site=?sites as=?options"
+  collect="sem.participant_preference inside.option=?options as=?preferences"
+  collect="sem.conversation_role turn=?turn inside.clause=?scope as=?roles"
+  collect="sem.native_relation_scope goal=?goal inside.clause=?scope as=?relation_scopes"
+  collect="sem.native_relation_assessment inside.scope=?relation_scopes as=?relation_assessments"
+  collect="sem.native_relation_request inside.scope=?relation_scopes as=?relation_requests"
+  collect="sem.native_relation_receipt inside.request=?relation_requests as=?relation_receipts"
+  collect="sem.native_relation_evidence inside.request=?relation_requests inside.receipt=?relation_receipts as=?relation_evidence"
+  collect="sem.goal_role_alternative goal=?goal as=?goal_roles"
+  collect="plan.goal_gap goal=?goal as=?gaps"
+  emit="plan.goal_obligation ref.goal=?goal ref.turn=?turn ref.candidate=?candidate refs.clause=?clause refs.coordination=?coordination disposition=open refinement=?refinement refs.gap=?gaps refs.dependent_relation=?edges refs.coordination_relation=?internal refs.information_demand=?demands refs.owned_constraint=?restrictions refs.participant_site=?sites refs.participant_option=?options refs.participant_preference=?preferences refs.conversation_role=?roles refs.relation_scope=?relation_scopes refs.relation_assessment=?relation_assessments refs.relation_request=?relation_requests refs.relation_receipt=?relation_receipts refs.relation_evidence=?relation_evidence refs.goal_role_alternative=?goal_roles"
+
+@goal_preservation.constraint_alternative graph.rule stage=4
+  when="sem.interpretation_outcome turn=?turn status=goal_hypotheses goal_group=?group"
+  when="sem.syntax_goal_group id=?group turn=?turn goal=?source"
+  when="sem.response_constraint_candidate id=?evidence group=?group source=?source all.target=?possible scope=?scope"
+  when="plan.goal_obligation id=?source_obligation turn=?turn goal=?source"
+  collect="plan.goal_obligation turn=?turn inside.goal=?possible min_count=1 as=?targets"
+  emit="plan.goal_constraint_alternative ref.turn=?turn ref.goal_group=?group ref.evidence=?evidence ref.source=?source_obligation refs.target=?targets scope=?scope disposition=open"
+
+@goal_preservation.receipt graph.rule stage=5
+  when="sem.interpretation_outcome id=?outcome turn=?turn status=?status all.goal_group=?group all.reason=?reason"
+  collect="plan.goal_obligation turn=?turn as=?obligations"
+  collect="plan.goal_constraint_alternative turn=?turn as=?alternatives"
+  emit="plan.goal_preservation ref.turn=?turn ref.outcome=?outcome status=?status atoms.reason=?reason refs.goal_group=?group refs.obligation=?obligations refs.constraint_alternative=?alternatives"

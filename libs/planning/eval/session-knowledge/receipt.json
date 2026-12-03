@@ -1,0 +1,258 @@
+{
+  "packSha256": "1057a0ca6977596c7ec8beb1b4371013d23b79540a7708f0d105a27cad096d84",
+  "edgeBudget": 16,
+  "cases": 31,
+  "statuses": {
+    "open": 8,
+    "supported": 13,
+    "tied": 10
+  },
+  "results": [
+    {
+      "property": "capital",
+      "labels": [
+        "Massachusetts",
+        "United States"
+      ],
+      "arms": [
+        {
+          "remembered": 0,
+          "status": "open",
+          "overBudget": 0,
+          "verifiedEdges": 0
+        },
+        {
+          "remembered": 1,
+          "status": "supported",
+          "overBudget": 0,
+          "verifiedEdges": 1
+        },
+        {
+          "remembered": 1,
+          "status": "supported",
+          "overBudget": 0,
+          "verifiedEdges": 2
+        },
+        {
+          "remembered": 2,
+          "status": "tied",
+          "overBudget": 0,
+          "verifiedEdges": 3
+        },
+        {
+          "remembered": 2,
+          "status": "tied",
+          "overBudget": 0,
+          "verifiedEdges": 3
+        }
+      ]
+    },
+    {
+      "property": "currency",
+      "labels": [
+        "United States",
+        "Gabon"
+      ],
+      "arms": [
+        {
+          "remembered": 0,
+          "status": "open",
+          "overBudget": 0,
+          "verifiedEdges": 0
+        },
+        {
+          "remembered": 1,
+          "status": "supported",
+          "overBudget": 0,
+          "verifiedEdges": 1
+        },
+        {
+          "remembered": 1,
+          "status": "supported",
+          "overBudget": 0,
+          "verifiedEdges": 1
+        },
+        {
+          "remembered": 2,
+          "status": "tied",
+          "overBudget": 0,
+          "verifiedEdges": 2
+        },
+        {
+          "remembered": 2,
+          "status": "tied",
+          "overBudget": 0,
+          "verifiedEdges": 2
+        }
+      ]
+    },
+    {
+      "property": "official language",
+      "labels": [
+        "Massachusetts",
+        "United States"
+      ],
+      "arms": [
+        {
+          "remembered": 0,
+          "status": "open",
+          "overBudget": 0,
+          "verifiedEdges": 0
+        },
+        {
+          "remembered": 1,
+          "status": "supported",
+          "overBudget": 0,
+          "verifiedEdges": 1
+        },
+        {
+          "remembered": 1,
+          "status": "supported",
+          "overBudget": 0,
+          "verifiedEdges": 1
+        },
+        {
+          "remembered": 2,
+          "status": "tied",
+          "overBudget": 0,
+          "verifiedEdges": 2
+        },
+        {
+          "remembered": 2,
+          "status": "tied",
+          "overBudget": 0,
+          "verifiedEdges": 2
+        }
+      ]
+    },
+    {
+      "property": "motto",
+      "labels": [],
+      "arms": [
+        {
+          "remembered": 0,
+          "status": "open",
+          "overBudget": 0,
+          "verifiedEdges": 0
+        }
+      ]
+    },
+    {
+      "property": "manufacturer",
+      "labels": [
+        "General Dynamics F-16 Fighting Falcon",
+        "Gryazev-Shipunov GSh-23"
+      ],
+      "arms": [
+        {
+          "remembered": 0,
+          "status": "open",
+          "overBudget": 0,
+          "verifiedEdges": 0
+        },
+        {
+          "remembered": 1,
+          "status": "supported",
+          "overBudget": 0,
+          "verifiedEdges": 6
+        },
+        {
+          "remembered": 1,
+          "status": "supported",
+          "overBudget": 0,
+          "verifiedEdges": 2
+        },
+        {
+          "remembered": 2,
+          "status": "tied",
+          "overBudget": 0,
+          "verifiedEdges": 8
+        },
+        {
+          "remembered": 2,
+          "status": "tied",
+          "overBudget": 0,
+          "verifiedEdges": 8
+        }
+      ]
+    },
+    {
+      "property": "director",
+      "labels": [
+        "Breaking Bad",
+        "Tyler Perry's House of Payne"
+      ],
+      "arms": [
+        {
+          "remembered": 0,
+          "status": "open",
+          "overBudget": 0,
+          "verifiedEdges": 0
+        },
+        {
+          "remembered": 1,
+          "status": "open",
+          "overBudget": 1,
+          "verifiedEdges": 0
+        },
+        {
+          "remembered": 1,
+          "status": "supported",
+          "overBudget": 0,
+          "verifiedEdges": 3
+        },
+        {
+          "remembered": 2,
+          "status": "supported",
+          "overBudget": 1,
+          "verifiedEdges": 3
+        },
+        {
+          "remembered": 2,
+          "status": "supported",
+          "overBudget": 1,
+          "verifiedEdges": 3
+        }
+      ]
+    },
+    {
+      "property": "author",
+      "labels": [
+        "Armenian Soviet Encyclopedia",
+        "Fighting Fantasy"
+      ],
+      "arms": [
+        {
+          "remembered": 0,
+          "status": "open",
+          "overBudget": 0,
+          "verifiedEdges": 0
+        },
+        {
+          "remembered": 1,
+          "status": "supported",
+          "overBudget": 0,
+          "verifiedEdges": 1
+        },
+        {
+          "remembered": 1,
+          "status": "supported",
+          "overBudget": 0,
+          "verifiedEdges": 1
+        },
+        {
+          "remembered": 2,
+          "status": "tied",
+          "overBudget": 0,
+          "verifiedEdges": 2
+        },
+        {
+          "remembered": 2,
+          "status": "tied",
+          "overBudget": 0,
+          "verifiedEdges": 2
+        }
+      ]
+    }
+  ]
+}

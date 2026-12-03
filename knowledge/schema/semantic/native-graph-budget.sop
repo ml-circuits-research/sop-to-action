@@ -1,0 +1,3 @@
+@sem.graph_window core.type of=sem.graph_window closed=true
+# The provider accepts at most 100 results. Reserve one observation to detect overflow.
+@sem.graph_window.edges core.slot of=sem.graph_window key=edges kind=integer min=1 max=99 required=true present=true

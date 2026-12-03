@@ -1,0 +1,52 @@
+# A3 carries hypotheses and their evidence into planning.
+@plan.goal_obligation core.type of=plan.goal_obligation closed=true
+@plan.goal_obligation.goal core.slot of=plan.goal_obligation key=goal kind=ref type=sem.request_goal required=true
+@plan.goal_obligation.turn core.slot of=plan.goal_obligation key=turn kind=ref type=turn.input type=turn.syntax_input required=true
+@plan.goal_obligation.candidate core.slot of=plan.goal_obligation key=candidate kind=ref type=sem.syntax_goal_candidate type=sem.coordinated_goal_candidate required=true
+@plan.goal_obligation.clause core.slot of=plan.goal_obligation key=clause kind=ref type=syntax.clause
+@plan.goal_obligation.coordination core.slot of=plan.goal_obligation key=coordination kind=ref type=syntax.coordination
+@plan.goal_obligation.disposition core.slot of=plan.goal_obligation key=disposition kind=atom enum=open required=true
+@plan.goal_obligation.dependent_relation core.slot of=plan.goal_obligation key=dependent_relation kind=ref type=syntax.relation many=true
+@plan.goal_obligation.coordination_relation core.slot of=plan.goal_obligation key=coordination_relation kind=ref type=syntax.relation many=true
+@plan.goal_obligation.information_demand core.slot of=plan.goal_obligation key=information_demand kind=ref type=sem.information_demand many=true
+@plan.goal_obligation.owned_constraint core.slot of=plan.goal_obligation key=owned_constraint kind=ref type=sem.owned_response_constraint_candidate many=true
+@plan.goal_obligation.participant_site core.slot of=plan.goal_obligation key=participant_site kind=ref type=sem.participant_site many=true
+@plan.goal_obligation.participant_option core.slot of=plan.goal_obligation key=participant_option kind=ref type=sem.participant_option many=true
+@plan.goal_obligation.participant_preference core.slot of=plan.goal_obligation key=participant_preference kind=ref type=sem.participant_preference many=true
+@plan.goal_obligation.conversation_role core.slot of=plan.goal_obligation key=conversation_role kind=ref type=sem.conversation_role many=true
+
+# These targets remain possibilities even when the A2 group has only one target for this reading.
+@plan.goal_constraint_alternative core.type of=plan.goal_constraint_alternative closed=true
+@plan.goal_constraint_alternative.turn core.slot of=plan.goal_constraint_alternative key=turn kind=ref type=turn.input type=turn.syntax_input required=true
+@plan.goal_constraint_alternative.goal_group core.slot of=plan.goal_constraint_alternative key=goal_group kind=ref type=sem.syntax_goal_group required=true
+@plan.goal_constraint_alternative.evidence core.slot of=plan.goal_constraint_alternative key=evidence kind=ref type=sem.response_constraint_candidate required=true
+@plan.goal_constraint_alternative.source core.slot of=plan.goal_constraint_alternative key=source kind=ref type=plan.goal_obligation required=true
+@plan.goal_constraint_alternative.target core.slot of=plan.goal_constraint_alternative key=target kind=ref type=plan.goal_obligation required=true many=true
+@plan.goal_constraint_alternative.scope core.slot of=plan.goal_constraint_alternative key=scope kind=atom enum=single_possible_target enum=multiple_possible_targets required=true
+@plan.goal_constraint_alternative.disposition core.slot of=plan.goal_constraint_alternative key=disposition kind=atom enum=open required=true
+
+@plan.goal_preservation core.type of=plan.goal_preservation closed=true
+@plan.goal_preservation.turn core.slot of=plan.goal_preservation key=turn kind=ref type=turn.input type=turn.syntax_input required=true
+@plan.goal_preservation.outcome core.slot of=plan.goal_preservation key=outcome kind=ref type=sem.interpretation_outcome required=true
+@plan.goal_preservation.status core.slot of=plan.goal_preservation key=status kind=atom enum=missing_syntax enum=no_licensed_goal enum=goal_hypotheses required=true
+@plan.goal_preservation.goal_group core.slot of=plan.goal_preservation key=goal_group kind=ref type=sem.syntax_goal_group
+@plan.goal_preservation.obligation core.slot of=plan.goal_preservation key=obligation kind=ref type=plan.goal_obligation many=true
+@plan.goal_preservation.constraint_alternative core.slot of=plan.goal_preservation key=constraint_alternative kind=ref type=plan.goal_constraint_alternative many=true
+@plan.goal_obligation.refinement core.slot of=plan.goal_obligation key=refinement kind=atom enum=information_question enum=requested_action enum=composite_relationship required=true
+@plan.goal_obligation.gap core.slot of=plan.goal_obligation key=gap kind=ref type=plan.goal_gap many=true
+@plan.goal_preservation.reason core.slot of=plan.goal_preservation key=reason kind=atom enum=no_independent_request_form enum=assistant_turn
+
+@plan.goal_refinement_policy core.type of=plan.goal_refinement_policy closed=true
+@plan.goal_refinement_policy.form core.slot of=plan.goal_refinement_policy key=form kind=atom enum=imperative enum=interrogative required=true
+@plan.goal_refinement_policy.refinement core.slot of=plan.goal_refinement_policy key=refinement kind=atom enum=requested_action enum=information_question required=true
+
+@plan.goal_obligation.relation_scope core.slot of=plan.goal_obligation key=relation_scope kind=ref type=sem.native_relation_scope many=true
+@plan.goal_obligation.relation_assessment core.slot of=plan.goal_obligation key=relation_assessment kind=ref type=sem.native_relation_assessment many=true
+@plan.goal_obligation.relation_request core.slot of=plan.goal_obligation key=relation_request kind=ref type=sem.native_relation_request many=true
+@plan.goal_obligation.relation_receipt core.slot of=plan.goal_obligation key=relation_receipt kind=ref type=sem.native_relation_receipt many=true
+@plan.goal_obligation.relation_evidence core.slot of=plan.goal_obligation key=relation_evidence kind=ref type=sem.native_relation_evidence many=true
+@plan.goal_obligation.goal_role_alternative core.slot of=plan.goal_obligation key=goal_role_alternative kind=ref type=sem.goal_role_alternative many=true
+
+@plan.goal_gap core.type of=plan.goal_gap closed=true
+@plan.goal_gap.goal core.slot of=plan.goal_gap key=goal kind=ref type=sem.request_goal required=true
+@plan.goal_gap.reason core.slot of=plan.goal_gap key=reason kind=atom enum=predicate_missing enum=unattached_clauses enum=dependent_scope_open enum=participant_reference_open required=true

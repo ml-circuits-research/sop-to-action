@@ -1,0 +1,2 @@
+@goal_refinement.question plan.goal_refinement_policy form=interrogative refinement=information_question
+@goal_refinement.action plan.goal_refinement_policy form=imperative refinement=requested_action
