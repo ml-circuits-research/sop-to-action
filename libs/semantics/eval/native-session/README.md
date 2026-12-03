@@ -1,0 +1,9 @@
+# Native semantic session replay
+
+Run `node libs/semantics/eval/native-session/run.mjs` from the repository root. The input is a sequence of saved native user circuits for each of 631 conversations. Earlier assistant messages in this pack lack native syntax and cannot supply antecedents in this replay. Unit tests separately exercise a typed assistant antecedent after closing and reopening a SQLite database.
+
+The test compares the semantic circuits produced with an in-memory store, an on-disk SQLite database, and a zero-frame retrieval window. It checks parity of all wires across storage backends, the source position of each proposed antecedent, and the unchanged current goal and site inventory under the zero-frame control. Counts measure possible bindings. Selecting an actual referent requires additional evidence.
+
+`createNativeSemanticSession({history, sessionId})` accepts an `openConversationHistory` store. Give each message its expected position, its speaker and its native syntax wires. Positions start at one and include both speakers. Reopening the same session can retrieve the earlier frames. Separate session identifiers isolate the history. Writes take place after interpretation, with the store enforcing the expected position. The caller owns the store lifetime.
+
+An open participant site triggers a read of previous frames. The installed SOP window selects up to four most recent messages; pass a validated `windowPolicy` wire to change the budget. The result records the exact positions read. It also links retained candidate mentions to their source frame. This local conversation history is distinct from the general factual knowledge pack. [Window preference](../../../../knowledge/preferences/defaults/semantic-context-window.sop) · [Participant rules and limitations](../../src/participant-options.md) · [Session tests](../../test/native-session.test.mjs)

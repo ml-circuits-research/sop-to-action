@@ -1,0 +1,2 @@
+@session.syntax_window core.type of=session.syntax_window closed=true
+@session.syntax_window.frames core.slot of=session.syntax_window key=frames kind=integer min=0 required=true present=true
