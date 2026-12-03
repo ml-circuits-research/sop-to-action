@@ -10,6 +10,8 @@ Each path cites its source preparation, event, obligation, form, grammar and ord
 
 The same 1,838 frozen turns are projected through the existing A2 and A3 producers. On each turn, the replay compares the existing artifact preparation against the creative projection. It checks all original A4 wires, validates the order and provenance of every new path and compares the ordinary A5 receipt, disposition, destination, argument and invocation circuit. Of 201 eligible artifact preparations, 41 received 162 paths. This covers 25 stories, 15 poems and one description. The other 160 preparations had an unsupported artifact head. Twenty-one planned preparations had a cited theme and 20 left it open. The 1,973 pending refinements, 19 refined obligations and 19 A5 invocations matched on both sides. Turns without an eligible artifact preparation are outside that cohort.
 
+The [unsupported-form audit](unsupported-forms.md) separates the 160 by circuit evidence. It finds 48 plausible creative candidates and 112 requests that need functional, source-dependent, upstream, or still-open treatment. Extending the form catalog by head alone would incorrectly admit ambiguous posts and scripts.
+
 ```sh
 node --test libs/planning/test/native-creative-planning.test.mjs
 node libs/planning/eval/native-creative-planning/run.mjs | diff -u libs/planning/eval/native-creative-planning/receipt.json -
