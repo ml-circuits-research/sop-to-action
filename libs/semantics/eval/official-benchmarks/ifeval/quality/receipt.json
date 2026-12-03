@@ -1,0 +1,36 @@
+{
+  "panel": "IFEval native response constraint preservation",
+  "sourceSha256": "6a85310ca8ce15eff755aa08a3a4ff931c7e273e7515ebb3c492ea85fd8288f2",
+  "selectionSha256": "3a7f055feebdddb30178b2d83ee65fc7b6944f6c38f849a45614a2bdb9abea4d",
+  "nativeCaptureSha256": "8d1d702c30ab8f28286d8bd650b425dadef08edb9c3c48197c69239b71db0f93",
+  "fixtureSha256": "72ee2e562ae9d2a1aa8e8ec5d66cd07a2c555fc605ea8eea7a7791a327c6e963",
+  "labelSha256": "23a2e751ee23bd2c0355f9a861912b79d4e6de5e9c0704b49af14103e943ea0c",
+  "evaluatedTurns": 220,
+  "all": {
+    "denominator": 19,
+    "licensedGoals": 16,
+    "anyConstraints": 0,
+    "featureHits": 0
+  },
+  "byFeature": {
+    "json_format": {
+      "denominator": 10,
+      "licensedGoals": 9,
+      "anyConstraints": 0,
+      "featureHits": 0
+    },
+    "number_paragraphs": {
+      "denominator": 9,
+      "licensedGoals": 7,
+      "anyConstraints": 0,
+      "featureHits": 0
+    }
+  },
+  "unannotated": {
+    "turns": 201,
+    "anyConstraints": 0,
+    "jsonCandidates": 0,
+    "paragraphCandidates": 0,
+    "falsePositivesScored": false
+  }
+}

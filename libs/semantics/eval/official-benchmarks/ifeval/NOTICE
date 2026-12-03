@@ -1,0 +1,16 @@
+Native fixtures derived from Google Research IFEval
+
+Source: google/IFEval, revision 966cd89545d6b6acfd7638bc708b98261ca58e84
+https://huggingface.co/datasets/google/IFEval/tree/966cd89545d6b6acfd7638bc708b98261ca58e84
+
+Attribution: Jeffrey Zhou et al., Instruction-Following Evaluation for
+Large Language Models (2023), https://arxiv.org/abs/2311.07911.
+
+Source license: Apache License 2.0, declared in the pinned publisher
+dataset card. The accompanying LICENSE is the Apache Software Foundation
+license text.
+
+Changes: selected a subset of official inputs using the documented sampling
+rule and used BrainVSS to derive native SOP. Fixture Markdown and its
+structural acceptance criteria are downstream annotations. Reference
+answers, generated responses and IFEval outcome labels are excluded.

@@ -1,0 +1,167 @@
+{
+  "sourceSha256": "6a85310ca8ce15eff755aa08a3a4ff931c7e273e7515ebb3c492ea85fd8288f2",
+  "selectionSha256": "3a7f055feebdddb30178b2d83ee65fc7b6944f6c38f849a45614a2bdb9abea4d",
+  "labels": [
+    {
+      "id": "ifeval-1075",
+      "promptSha256": "eaa884fe78cfb86af89d33fdf5effd81bb0646ae6062e5208314a096600f4fe5",
+      "expected": {
+        "dimension": "format",
+        "value": "json"
+      }
+    },
+    {
+      "id": "ifeval-1094",
+      "promptSha256": "b3aecc9bd8ff70e9f749d207c1f777d5d07f42b6df644f6f7b3ed8d75bb07b7c",
+      "expected": {
+        "dimension": "format",
+        "value": "json"
+      }
+    },
+    {
+      "id": "ifeval-1148",
+      "promptSha256": "6db048db913362a386bc7704c9a1acde8b212d3b28b3c2f2ac83917127aa7cfb",
+      "expected": {
+        "dimension": "format",
+        "value": "json"
+      }
+    },
+    {
+      "id": "ifeval-1248",
+      "promptSha256": "c131665854f2c55f1a5884f2edce45c6e75bcc548120a94b316b2bc16cbf914f",
+      "expected": {
+        "dimension": "exact_quantity",
+        "value": "paragraph",
+        "amount": 4
+      }
+    },
+    {
+      "id": "ifeval-13",
+      "promptSha256": "ec4814a8a3c30d6b24107419c79fa0166e083b644bd57d0bbd6dca27d2cfce9c",
+      "expected": {
+        "dimension": "format",
+        "value": "json"
+      }
+    },
+    {
+      "id": "ifeval-1670",
+      "promptSha256": "65a0f9c9b9c5c6794c680dc2439a12d629c7d202d1c59c4b38df7cc7afda032d",
+      "expected": {
+        "dimension": "exact_quantity",
+        "value": "paragraph",
+        "amount": 6
+      }
+    },
+    {
+      "id": "ifeval-1691",
+      "promptSha256": "ba809600241d1bac4bd61c72a82a7aa03cf693c63fabd4d57a59dfcc1d46fcf5",
+      "expected": {
+        "dimension": "format",
+        "value": "json"
+      }
+    },
+    {
+      "id": "ifeval-1883",
+      "promptSha256": "027a7095f1ef45c22b7f6f721e3f066edb01f7c2a73123e54534350e751b81b2",
+      "expected": {
+        "dimension": "exact_quantity",
+        "value": "paragraph",
+        "amount": 3
+      }
+    },
+    {
+      "id": "ifeval-2357",
+      "promptSha256": "abc7a6fc176018a3567a4b99412f952f78e0a3aeb161192827091feb644fbd88",
+      "expected": {
+        "dimension": "exact_quantity",
+        "value": "paragraph",
+        "amount": 4
+      }
+    },
+    {
+      "id": "ifeval-2386",
+      "promptSha256": "fbde495d1af8b72091327e5f88622ed5fa665971df2e511ada7189c6792b3dcb",
+      "expected": {
+        "dimension": "exact_quantity",
+        "value": "paragraph",
+        "amount": 3
+      }
+    },
+    {
+      "id": "ifeval-2395",
+      "promptSha256": "2713c2de07b21f9ccbeba93fd92f82d8e2e9dbbe87931d249b8496a17d8e39e4",
+      "expected": {
+        "dimension": "format",
+        "value": "json"
+      }
+    },
+    {
+      "id": "ifeval-2404",
+      "promptSha256": "9b5fe533d35cc0ceebb84ac06ad2726409718b4abacd7e03ff51b77d7daf4922",
+      "expected": {
+        "dimension": "format",
+        "value": "json"
+      }
+    },
+    {
+      "id": "ifeval-2467",
+      "promptSha256": "b33d0fc95a758f475612cfb2786009670d53d5d85c041e74dbac3e27cb66f1d0",
+      "expected": {
+        "dimension": "exact_quantity",
+        "value": "paragraph",
+        "amount": 4
+      }
+    },
+    {
+      "id": "ifeval-2857",
+      "promptSha256": "38753c5073d588e8013b39d2cfffbd263b0947d07f4b47b0082b7e2d9d9461aa",
+      "expected": {
+        "dimension": "format",
+        "value": "json"
+      }
+    },
+    {
+      "id": "ifeval-2941",
+      "promptSha256": "1977d69bdd8c0535c797fcdb6040b66367eabd7d5bb8845bf532c8b433772edc",
+      "expected": {
+        "dimension": "exact_quantity",
+        "value": "paragraph",
+        "amount": 6
+      }
+    },
+    {
+      "id": "ifeval-3063",
+      "promptSha256": "08dede23c72426e2ec43b74c754ed846ad3d119c74aafe6fdc4d0a265da5c4e7",
+      "expected": {
+        "dimension": "exact_quantity",
+        "value": "paragraph",
+        "amount": 3
+      }
+    },
+    {
+      "id": "ifeval-3098",
+      "promptSha256": "fbf140fda088cfebe7b56e4118ca5e4c95e521ec7400ec6fc25bda06aa08f668",
+      "expected": {
+        "dimension": "exact_quantity",
+        "value": "paragraph",
+        "amount": 4
+      }
+    },
+    {
+      "id": "ifeval-321",
+      "promptSha256": "70c5edcd2f2b68103bdd67bccae0aca797351408ce4858619b314a5ed2b5552a",
+      "expected": {
+        "dimension": "format",
+        "value": "json"
+      }
+    },
+    {
+      "id": "ifeval-3223",
+      "promptSha256": "7c07b4df9e49159796b84c4a89a3375c969432ed2f9773f59d74d0a349643c5b",
+      "expected": {
+        "dimension": "format",
+        "value": "json"
+      }
+    }
+  ]
+}

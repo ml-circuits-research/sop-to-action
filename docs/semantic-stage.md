@@ -4,6 +4,12 @@ title: Semantic evidence and planning
 
 # Semantic evidence and planning
 
+## A2 on published benchmark inputs
+
+The native replay now includes 400 external cases with 480 user turns in addition to the historical 631 conversations with 1,358 turns. Of the 480 new turns, BrainVSS supplied native syntax on 458. A2 projected one or more semantic goals on 383, left the goal unresolved on 75 with native syntax, and recorded the 22 empty readings separately. MT-Bench supplies the 80 follow-ups. The 220 IFEval requests and 100 ARC-Challenge questions exercise single-turn interpretation.
+
+IFEval separates detecting a request from preserving its requirements. A2 identified a goal in 193 of its 220 requests. The current stage emitted zero explicit response-constraint candidates on this set. The independent panel measures whether the stage carried a published requirement for JSON or an exact paragraph count to a goal. All routine checks run directly on the saved circuits. [Fixtures, receipts and reproduction commands](https://github.com/ml-circuits-research/sop-to-action/tree/main/libs/semantics/eval/official-benchmarks)
+
 ## What each stage can explain
 
 The standalone semantic library starts from BrainVSS wires. It receives a clause form, observed grammatical slots, nominals, relations and coordination, plus any structured context available to that invocation. The original user and assistant messages are outside the semantic stage. An uncertain observation can support several hypotheses; a hypothesis retains a reference to the native circuit that licensed it. The composed demo described further down still uses an older input builder. [Standalone API](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/semantics/src/interpret-goals.md) · [Boundary and evaluation contract](https://github.com/ml-circuits-research/sop-to-action/blob/main/refactory_plan.md#current-library-acceptance-order)

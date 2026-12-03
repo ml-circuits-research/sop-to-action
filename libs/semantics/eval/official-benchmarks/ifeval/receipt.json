@@ -1,0 +1,263 @@
+{
+  "policy": "official-a2-native-invariants-v1",
+  "pool": "ifeval",
+  "provenance": {
+    "snapshot": "8d1d702c30ab8f28286d8bd650b425dadef08edb9c3c48197c69239b71db0f93",
+    "binding": {
+      "format": 2,
+      "model": {
+        "name": "v10-ka-c7-slim",
+        "sha256": "27a98a7a50fabf8ca906852d9da18a6df68100f28945090ad0229c6a66b1dfd2"
+      },
+      "revision": "008320aeb18f1d1352afdf1a09d1e4ce4ff45bed",
+      "dependencyTree": "4a65b34cebd51e4412f5ca2b20497a6901fb09344ca735dff2948373597d1fbb",
+      "station": {
+        "name": "webmeet-2026-11-27",
+        "sha256": "e15d5c48dfe10f59ad0f69dc505a3648550c2d40591f0c08edcb2133ca850cda"
+      },
+      "readings": 1,
+      "device": "cpu",
+      "delta": 1,
+      "beam": 8,
+      "runtime": {
+        "node": "v22.23.2",
+        "v8": "12.4.254.21-node.56",
+        "platform": "linux",
+        "arch": "arm64",
+        "python": "3.12.3",
+        "numpy": "2.5.3",
+        "torch": "2.14.0+cu130",
+        "ompThreads": 1
+      },
+      "source": "3a7f055feebdddb30178b2d83ee65fc7b6944f6c38f849a45614a2bdb9abea4d"
+    }
+  },
+  "fixtureDigest": "72ee2e562ae9d2a1aa8e8ec5d66cd07a2c555fc605ea8eea7a7791a327c6e963",
+  "cases": 220,
+  "turns": 220,
+  "withContext": 0,
+  "contextFrames": 0,
+  "missingSyntax": 7,
+  "noLicensedGoal": 20,
+  "goalHypotheses": 193,
+  "withGoals": 193,
+  "withoutGoals": 27,
+  "multiGoals": 112,
+  "roots": {
+    "imperative": 287,
+    "interrogative": 58
+  },
+  "unresolvedGroups": 112,
+  "unresolvedClauses": 331,
+  "unattachedGroupClauses": 258,
+  "withParticipantSites": 6,
+  "participantSites": 6,
+  "withLocalOptions": 0,
+  "localOptions": 0,
+  "withHistoricalOptions": 0,
+  "historicalOptions": 0,
+  "informationDemands": 25,
+  "responseConstraints": 0,
+  "byCategory": {
+    "change_case": {
+      "cases": 22,
+      "turns": 22,
+      "missingSyntax": 0
+    },
+    "change_case+detectable_content": {
+      "cases": 2,
+      "turns": 2,
+      "missingSyntax": 0
+    },
+    "change_case+detectable_format+length_constraints": {
+      "cases": 1,
+      "turns": 1,
+      "missingSyntax": 0
+    },
+    "change_case+keywords": {
+      "cases": 4,
+      "turns": 4,
+      "missingSyntax": 0
+    },
+    "change_case+keywords+length_constraints": {
+      "cases": 1,
+      "turns": 1,
+      "missingSyntax": 0
+    },
+    "change_case+keywords+punctuation": {
+      "cases": 1,
+      "turns": 1,
+      "missingSyntax": 0
+    },
+    "change_case+length_constraints": {
+      "cases": 2,
+      "turns": 2,
+      "missingSyntax": 1
+    },
+    "change_case+length_constraints+startend": {
+      "cases": 1,
+      "turns": 1,
+      "missingSyntax": 0
+    },
+    "change_case+startend": {
+      "cases": 2,
+      "turns": 2,
+      "missingSyntax": 0
+    },
+    "combination": {
+      "cases": 11,
+      "turns": 11,
+      "missingSyntax": 0
+    },
+    "combination+detectable_format": {
+      "cases": 2,
+      "turns": 2,
+      "missingSyntax": 0
+    },
+    "combination+detectable_format+keywords": {
+      "cases": 1,
+      "turns": 1,
+      "missingSyntax": 0
+    },
+    "combination+detectable_format+punctuation": {
+      "cases": 1,
+      "turns": 1,
+      "missingSyntax": 0
+    },
+    "combination+keywords": {
+      "cases": 1,
+      "turns": 1,
+      "missingSyntax": 0
+    },
+    "combination+language+punctuation": {
+      "cases": 1,
+      "turns": 1,
+      "missingSyntax": 0
+    },
+    "combination+length_constraints": {
+      "cases": 1,
+      "turns": 1,
+      "missingSyntax": 0
+    },
+    "combination+punctuation": {
+      "cases": 2,
+      "turns": 2,
+      "missingSyntax": 0
+    },
+    "detectable_content": {
+      "cases": 15,
+      "turns": 15,
+      "missingSyntax": 0
+    },
+    "detectable_content+detectable_format": {
+      "cases": 2,
+      "turns": 2,
+      "missingSyntax": 0
+    },
+    "detectable_content+detectable_format+length_constraints": {
+      "cases": 1,
+      "turns": 1,
+      "missingSyntax": 0
+    },
+    "detectable_content+keywords+length_constraints": {
+      "cases": 2,
+      "turns": 2,
+      "missingSyntax": 0
+    },
+    "detectable_content+language": {
+      "cases": 1,
+      "turns": 1,
+      "missingSyntax": 0
+    },
+    "detectable_content+startend": {
+      "cases": 1,
+      "turns": 1,
+      "missingSyntax": 0
+    },
+    "detectable_format": {
+      "cases": 41,
+      "turns": 41,
+      "missingSyntax": 0
+    },
+    "detectable_format+keywords": {
+      "cases": 5,
+      "turns": 5,
+      "missingSyntax": 0
+    },
+    "detectable_format+length_constraints": {
+      "cases": 3,
+      "turns": 3,
+      "missingSyntax": 0
+    },
+    "detectable_format+length_constraints+punctuation": {
+      "cases": 1,
+      "turns": 1,
+      "missingSyntax": 0
+    },
+    "detectable_format+length_constraints+startend": {
+      "cases": 1,
+      "turns": 1,
+      "missingSyntax": 0
+    },
+    "detectable_format+startend": {
+      "cases": 4,
+      "turns": 4,
+      "missingSyntax": 0
+    },
+    "keywords": {
+      "cases": 25,
+      "turns": 25,
+      "missingSyntax": 2
+    },
+    "keywords+length_constraints": {
+      "cases": 7,
+      "turns": 7,
+      "missingSyntax": 0
+    },
+    "keywords+punctuation": {
+      "cases": 2,
+      "turns": 2,
+      "missingSyntax": 0
+    },
+    "keywords+startend": {
+      "cases": 2,
+      "turns": 2,
+      "missingSyntax": 0
+    },
+    "language": {
+      "cases": 10,
+      "turns": 10,
+      "missingSyntax": 0
+    },
+    "language+length_constraints": {
+      "cases": 1,
+      "turns": 1,
+      "missingSyntax": 1
+    },
+    "length_constraints": {
+      "cases": 20,
+      "turns": 20,
+      "missingSyntax": 1
+    },
+    "length_constraints+punctuation": {
+      "cases": 1,
+      "turns": 1,
+      "missingSyntax": 0
+    },
+    "length_constraints+startend": {
+      "cases": 1,
+      "turns": 1,
+      "missingSyntax": 0
+    },
+    "punctuation": {
+      "cases": 5,
+      "turns": 5,
+      "missingSyntax": 0
+    },
+    "startend": {
+      "cases": 13,
+      "turns": 13,
+      "missingSyntax": 2
+    }
+  }
+}

@@ -8,7 +8,7 @@ Olivaw turns a supported English question into a circuit of typed SOP Lang wires
 
 The [rewrite guide](rewrite-phases.md#logical-boundaries-a1a7) maps A1 through A7 to the responsible libraries and separately describes the twelve installed demo phases. The [refactoring plan](https://github.com/ml-circuits-research/sop-to-action/blob/main/refactory_plan.md) records the proposed architecture beyond the shipping system.
 
-Follow a conversation about Portugal's capital and currency to see which stage explains an unresolved meaning, a session-memory read, or a missing capability. The semantic library's separate replay covers 631 conversations and records which requests still lack a goal. [Stage responsibilities and semantic evaluation](semantic-stage.md#what-each-stage-can-explain)
+Follow a conversation about Portugal's capital and currency to see which stage explains an unresolved meaning, a session-memory read, or a missing capability. The native A2 replay covers 631 historical conversations and another 400 external cases from official benchmarks. [Results by source and boundary](semantic-stage.md#a2-on-published-benchmark-inputs) [Stage responsibilities and semantic evaluation](semantic-stage.md#what-each-stage-can-explain)
 
 The [test location guide](https://github.com/ml-circuits-research/sop-to-action/blob/main/test/README.md) maps library suites, stage cases and composed runtime regressions to their commands.
 

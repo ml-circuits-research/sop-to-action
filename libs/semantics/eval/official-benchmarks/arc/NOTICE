@@ -1,0 +1,22 @@
+Native fixtures derived from AI2 ARC-Challenge
+
+Source: Allen Institute for AI, allenai/ai2_arc, revision
+210d026faf9955653af8916fad021475a3f00453
+https://huggingface.co/datasets/allenai/ai2_arc/tree/210d026faf9955653af8916fad021475a3f00453
+
+Attribution: Peter Clark, Isaac Cowhey, Oren Etzioni, Tushar Khot, Ashish
+Sabharwal, Carissa Schoenick and Oyvind Tafjord, Think you have Solved
+Question Answering? Try ARC, the AI2 Reasoning Challenge (2018),
+https://arxiv.org/abs/1803.05457.
+
+Source and ARC-derived fixture license: Creative Commons Attribution-
+ShareAlike 4.0 International. Keep this attribution and the license
+with the adapted ARC bench material. See the accompanying LICENSE for
+the terms and disclaimer of warranties.
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Changes: selected a documented subset of the Challenge test split,
+combined each stem and its labeled options into one prompt, assigned
+local sampling strata, and used BrainVSS to derive native SOP. Fixture
+Markdown and its structural acceptance criteria are downstream
+annotations. The official answer key is excluded.

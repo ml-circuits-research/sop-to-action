@@ -1,0 +1,15 @@
+Native fixtures derived from LMSYS MT-Bench
+
+Source: LMSYS FastChat, revision b494d0c6b4e7935f1764f8439e75da3e66beccc7
+https://github.com/lm-sys/FastChat/blob/b494d0c6b4e7935f1764f8439e75da3e66beccc7/fastchat/llm_judge/data/mt_bench/question.jsonl
+
+Attribution: Lianmin Zheng et al. and LMSYS, Judging LLM-as-a-Judge with
+MT-Bench and Chatbot Arena (2023), https://arxiv.org/abs/2306.05685.
+
+Source license: Apache License 2.0. The accompanying LICENSE is copied
+from the pinned FastChat repository.
+
+Changes: selected the source question IDs, categories and original user turns,
+then used BrainVSS to derive native SOP. Fixture Markdown and its structural
+acceptance criteria are downstream annotations. Assistant responses, model
+answers and judge annotations are excluded.

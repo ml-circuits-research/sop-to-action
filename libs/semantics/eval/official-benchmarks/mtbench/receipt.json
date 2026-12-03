@@ -1,0 +1,103 @@
+{
+  "policy": "official-a2-native-invariants-v1",
+  "pool": "mtbench",
+  "provenance": {
+    "snapshot": "c572ecb73a755078bf34148707bcefb0e43f3e1bd0dc154abbc75ad225fb42cd",
+    "binding": {
+      "format": 2,
+      "model": {
+        "name": "v10-ka-c7-slim",
+        "sha256": "27a98a7a50fabf8ca906852d9da18a6df68100f28945090ad0229c6a66b1dfd2"
+      },
+      "revision": "008320aeb18f1d1352afdf1a09d1e4ce4ff45bed",
+      "dependencyTree": "4a65b34cebd51e4412f5ca2b20497a6901fb09344ca735dff2948373597d1fbb",
+      "station": {
+        "name": "webmeet-2026-11-27",
+        "sha256": "e15d5c48dfe10f59ad0f69dc505a3648550c2d40591f0c08edcb2133ca850cda"
+      },
+      "readings": 1,
+      "device": "cpu",
+      "delta": 1,
+      "beam": 8,
+      "runtime": {
+        "node": "v22.23.2",
+        "v8": "12.4.254.21-node.56",
+        "platform": "linux",
+        "arch": "arm64",
+        "python": "3.12.3",
+        "numpy": "2.5.3",
+        "torch": "2.14.0+cu130",
+        "ompThreads": 1
+      },
+      "source": "5259fe78ce976c845af9a6e57d65ac352bf88084631de52eacf5501c8568ab72"
+    }
+  },
+  "fixtureDigest": "18ce02f3ce9cadcb02ad397d4d91641addc9daa4feaa01240fcd98cb9b8e6186",
+  "cases": 80,
+  "turns": 160,
+  "withContext": 71,
+  "contextFrames": 71,
+  "missingSyntax": 9,
+  "noLicensedGoal": 32,
+  "goalHypotheses": 119,
+  "withGoals": 119,
+  "withoutGoals": 41,
+  "multiGoals": 41,
+  "roots": {
+    "imperative": 102,
+    "interrogative": 68
+  },
+  "unresolvedGroups": 41,
+  "unresolvedClauses": 213,
+  "unattachedGroupClauses": 126,
+  "withParticipantSites": 7,
+  "participantSites": 7,
+  "withLocalOptions": 0,
+  "localOptions": 0,
+  "withHistoricalOptions": 4,
+  "historicalOptions": 5,
+  "informationDemands": 45,
+  "responseConstraints": 0,
+  "byCategory": {
+    "coding": {
+      "cases": 10,
+      "turns": 20,
+      "missingSyntax": 0
+    },
+    "extraction": {
+      "cases": 10,
+      "turns": 20,
+      "missingSyntax": 5
+    },
+    "humanities": {
+      "cases": 10,
+      "turns": 20,
+      "missingSyntax": 0
+    },
+    "math": {
+      "cases": 10,
+      "turns": 20,
+      "missingSyntax": 0
+    },
+    "reasoning": {
+      "cases": 10,
+      "turns": 20,
+      "missingSyntax": 1
+    },
+    "roleplay": {
+      "cases": 10,
+      "turns": 20,
+      "missingSyntax": 1
+    },
+    "stem": {
+      "cases": 10,
+      "turns": 20,
+      "missingSyntax": 2
+    },
+    "writing": {
+      "cases": 10,
+      "turns": 20,
+      "missingSyntax": 0
+    }
+  }
+}

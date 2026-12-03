@@ -11,6 +11,7 @@
     "knowledge:import": "python3 tools/knowledge/import.py",
     "knowledge:lookup": "node tools/knowledge/lookup.mjs",
     "eval": "node eval/external/run.mjs",
+    "eval:a2:official": "node libs/semantics/eval/official-benchmarks/fixtures.mjs",
     "eval:circuits": "node libs/evaluation/run.mjs",
     "eval:circuits:smoke": "node libs/evaluation/run.mjs --smoke",
     "eval:stages": "node eval/stages/run.mjs",
