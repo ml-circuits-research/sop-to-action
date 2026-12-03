@@ -1,0 +1,19 @@
+# Cite local shape on an owned nominal. The relation keeps its original marker
+# and target. A structural qualifier makes no claim about the marker's meaning.
+@native_events.local_qualifier graph.rule
+  when="sem.native_event_frame id=?event polarity=unmarked"
+  when="sem.native_event_role event=?event status=supported port=?port"
+  when="sem.native_event_port id=?port event=?event attachment=direct nominal=?nominal"
+  when="syntax.relation id=?edge from=?nominal to=?target count.attachment=0 count.negation=0"
+  when="syntax.nominal id=?target different.id=?nominal"
+  unless="syntax.relation different.id=?edge to=?target"
+  unless="syntax.clause subject=?target"
+  unless="syntax.clause complement=?target"
+  unless="syntax.coordination conjunct=?target"
+  unless="syntax.coordination conjunct=?edge"
+  emit="ground.native_event_qualifier ref.port=?port ref.edge=?edge"
+
+@native_events.port_qualifiers graph.rule stage=1
+  when="sem.native_event_port id=?port"
+  collect="ground.native_event_qualifier port=?port project=edge min_count=1 as=?edges"
+  update="sem.native_event_port at=?port refs.qualifier=?edges"

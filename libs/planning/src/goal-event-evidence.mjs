@@ -2,6 +2,7 @@ import { Circuit } from '../../kernel/src/circuit.mjs';
 import { conversationRoleType, deriveConversationRoles } from '../../semantics/src/conversation-roles.mjs';
 import { attrFirst as field, attrValues } from '../../kernel/src/sop.mjs';
 import { deriveNativeEventRolePreferences } from '../../semantics/src/native-event-role-preferences.mjs';
+import { deriveNativeEventPortQualifiers } from '../../semantics/src/native-event-frames.mjs';
 
 export const eventCatalogTypes = new Set(['sem.command_frame', 'sem.command_head_class', 'sem.command_role_requirement']);
 const frameType = 'sem.native_event_frame';
@@ -72,6 +73,17 @@ export function validateEventEvidence(circuit, currentSyntax, check) {
       for (const port of evidence) {
         validatePort(circuit, port, clause, requirement, { currentSyntax, clauses, relations, coordinations }, check);
       }
+    }
+  }
+
+  const qualified = ports.filter(port => attrValues(port, 'qualifier').length);
+  if (qualified.length) {
+    const licensed = new Map(deriveNativeEventPortQualifiers(circuit.wires, currentSyntax)
+      .map(port => [port.id, new Set(attrValues(port, 'qualifier'))]));
+    for (const port of qualified) {
+      const refs = attrValues(port, 'qualifier');
+      check(new Set(refs).size === refs.length && refs.every(id => licensed.get(port.id)?.has(id)),
+        'event port cites an unlicensed or duplicate local qualifier');
     }
   }
 }

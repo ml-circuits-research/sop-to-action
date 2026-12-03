@@ -11,6 +11,7 @@
     {"world": "a2.information-demands", "source": "stages/information-demands/catalog.sop", "path": "stages/information-demands/catalog.sop", "imports": ["schema.a2", "schema.graph-rules"]},
     {"world": "a2.information-demands.rules", "source": "stages/information-demands/rules.sop", "path": "stages/information-demands/rules.sop", "imports": ["schema.a2", "a2.information-demands", "schema.graph-rules"]},
     {"world": "a2.native-event-frames", "source": "stages/native-event-frames/rules.sop", "path": "stages/native-event-frames/rules.sop", "imports": ["schema.a2", "a2.command-catalog", "schema.graph-rules"]},
+    {"world": "a2.native-event-frames", "source": "stages/native-event-frames/qualifiers.sop", "path": "stages/native-event-frames/qualifiers.sop", "imports": ["schema.a2", "a2.command-catalog", "schema.graph-rules"]},
     {"world": "a2.native-event-role-preferences", "source": "stages/native-event-role-preferences/catalog.sop", "path": "stages/native-event-role-preferences/catalog.sop", "imports": ["schema.a2", "a2.command-catalog", "schema.graph-rules"]},
     {"world": "a2.native-event-role-preferences", "source": "stages/native-event-role-preferences/rules.sop", "path": "stages/native-event-role-preferences/rules.sop", "imports": ["schema.a2", "a2.command-catalog", "schema.graph-rules"]},
     {"world": "a2.native-preferences", "source": "preferences/defaults/native-graph-budget.sop", "path": "preferences/defaults/native-graph-budget.sop", "imports": ["schema.a2"]},

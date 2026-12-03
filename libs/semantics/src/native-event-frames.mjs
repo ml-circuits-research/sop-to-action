@@ -7,6 +7,7 @@ import { dataArray, dataValue } from './syntax-goals.mjs';
 
 const knowledge = name => new URL('../../../knowledge/' + name + '.sop', import.meta.url);
 const rules = loadGraphRules(knowledge('stages/native-event-frames/rules'));
+const qualifierRules = loadGraphRules(knowledge('stages/native-event-frames/qualifiers'));
 const catalog = parseSop(readFileSync(knowledge('stages/command-roles/catalog'), 'utf8'));
 const schema = new SchemaValidator([
   new URL('../../../../soplang-nlu/schemas/syntax/schema.sop', import.meta.url),
@@ -95,6 +96,19 @@ function validateOutcome(circuit) {
   return currentSyntax;
 }
 
+/** Rebuild port-local attachments from the caller's admitted syntax scope. */
+export function deriveNativeEventPortQualifiers(wires, currentSyntax) {
+  const scoped = wires.filter(wire => outputTypes.has(wire.type) || currentSyntax.has(wire.id))
+    .map(wire => {
+      if (wire.type !== portType || !Object.hasOwn(wire.attrs, 'qualifier')) return wire;
+      const attrs = { ...wire.attrs };
+      delete attrs.qualifier;
+      return { ...wire, attrs };
+    });
+  return runGraphProgram(scoped, qualifierRules, { addressScope: 'native_event_qualifiers' })
+    .wires.filter(wire => wire.type === portType);
+}
+
 /** Project catalogued event hypotheses from one typed, licensed A2 circuit. */
 export function projectNativeEventFrames(source, options = {}) {
   const fields = Object.getOwnPropertyDescriptors(options);
@@ -113,14 +127,17 @@ export function projectNativeEventFrames(source, options = {}) {
 
   const { firings } = runGraphProgram(scoped, rules, { addressScope: 'native_event_frames' });
   const projected = firings.flatMap(firing => firing.produced.filter(wire => outputTypes.has(wire.type)));
+  const qualified = deriveNativeEventPortQualifiers([...original, ...projected], currentSyntax);
+  const qualifiedById = new Map(qualified.map(wire => [wire.id, wire]));
+  const enriched = projected.map(wire => qualifiedById.get(wire.id) ?? wire);
   const used = new Set(projected.flatMap(wire =>
     ['frame', 'requirement', 'head_class'].flatMap(slot => attrValues(wire, slot))));
   for (const declaration of declarations) {
     if (used.has(declaration.id)) for (const id of attrValues(declaration, 'head_class')) used.add(id);
   }
   const active = declarations.filter(wire => used.has(wire.id));
-  validate(projected, [...original, ...active]);
-  const circuit = new Circuit([...original, ...active, ...projected]);
+  validate(enriched, [...original, ...active]);
+  const circuit = new Circuit([...original, ...active, ...enriched]);
   check(circuit.wires.length === original.length + active.length + projected.length, 'generated address collision');
   return { circuit, eventFrames: circuit.byType(frameType), eventRoles: circuit.byType(roleType), eventPorts: circuit.byType(portType) };
 }

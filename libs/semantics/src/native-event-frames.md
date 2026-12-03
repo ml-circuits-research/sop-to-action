@@ -6,6 +6,8 @@ A `sem.native_event_frame` points to the original goal, clause, turn, semantic c
 
 A `sem.native_event_role` states one frame requirement. It is `supported` for one directly evidenced port, `open` when no catalogued native port qualifies, and `alternatives` when ports compete or the only available port is tentative. Each `sem.native_event_port` cites a native nominal, its direct complement or prepositional-object kind, and its relation and lexical class when applicable. A marked port requires a native relation starting at that clause. Ambiguous edges and competing ownership remain tentative. Native coordination of nominal alternatives stays intact on the source circuit. The projection retains competing ports as a set; `first` and `last` legacy declarations keep candidate ports tentative because source order is unavailable here. The current outcome inventory defines the native wires available to the rules. Archived mentions remain available on the original A2 circuit as separate context evidence.
 
+A supported direct port on an unmarked event can cite current nominal-to-nominal relations in its `qualifier` slot. Each reference identifies a relation from the port nominal to an exclusively owned current target. The native relation retains its marker and endpoints. This slot records structural attachment. A3 preserves the references through the event role and checks their licensing with the same SOP rules at admission. [Qualifier rules](../../../knowledge/stages/native-event-frames/qualifiers.sop) · [Paired replay](../eval/native-event-frames/qualifiers.md)
+
 Catalog additions can use the existing declarations. Passing `catalog` supplies the entire catalog for that call.
 
 ```sop

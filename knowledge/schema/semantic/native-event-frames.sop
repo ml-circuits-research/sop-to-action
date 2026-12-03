@@ -24,3 +24,4 @@
 @sem.native_event_port.relation core.slot of=sem.native_event_port key=relation kind=ref type=syntax.relation
 @sem.native_event_port.attachment core.slot of=sem.native_event_port key=attachment kind=atom enum=direct enum=tentative required=true
 @sem.native_event_port.head_class core.slot of=sem.native_event_port key=head_class kind=ref type=sem.command_head_class
+@sem.native_event_port.qualifier core.slot of=sem.native_event_port key=qualifier kind=ref type=syntax.relation many=true
