@@ -1,0 +1,110 @@
+# A single unquoted source region. Scope can never be licensed by older turns.
+@governing.source graph.rule
+  when="turn.input id=?turn capture_span.text=\"^[ \\\\t]*(?<stem>[\\\\p{L}][\\\\p{L}\\\\p{M}-]*)[^,.!?;:\\\\r\\\\n\\\\u2028\\\\u2029]*[.!?]?[ \\\\t]*(?![\\\\s\\\\S])\""
+  when="dialogue.current id=?current speaker=user"
+  when="turn.lexical_span id=?opening turn=?turn first=0 last=0 start=?stem.start end=?stem.end text=?stem"
+  unless="turn.input different.id=?turn"
+  unless="dialogue.current different.id=?current"
+  unless="turn.passage"
+  unless="sem.supplied_directive"
+  unless="turn.input id=?turn matches.text=\"[\\\"“”«»„\\\\x60]|(?<![\\\\p{L}\\\\p{N}])['‘’]|['‘’](?![\\\\p{L}\\\\p{N}])\""
+  emit="ground.governing_source ref.turn=?turn ref.current=?current ref.opening=?opening"
+
+@governing.verb graph.rule
+  when="ground.governing_source turn=?turn"
+  when="syntax.clause id=?clause count.verb=1 fold.verb=?word count.ellipsis=0"
+  when="turn.lexical_span id=?verb turn=?turn source=?clause field=verb occurrence=1 fold.text=?word"
+  unless="turn.lexical_span turn=?turn source=?clause field=verb different.id=?verb"
+  emit="ground.governing_verb ref.turn=?turn ref.clause=?clause ref.span=?verb"
+
+@governing.imperative graph.rule stage=1
+  when="ground.governing_source turn=?turn current=?current opening=?opening"
+  when="ground.governing_verb turn=?turn clause=?clause span=?opening"
+  when="syntax.clause id=?clause form=imperative count.subject=0 count.auxiliary=0 count.negation=0 count.discourse=0"
+  unless="turn.input id=?turn matches.text=\"\\\\?[ \\\\t]*$\""
+  unless="syntax.relation to=?clause"
+  emit="ground.governing_matrix ref.turn=?turn ref.current=?current ref.clause=?clause ref.opening=?opening ref.verb=?opening form=imperative"
+
+@governing.wh_modifier graph.rule stage=1
+  when="ground.governing_source turn=?turn current=?current opening=?opening"
+  when="turn.input id=?turn matches.text=\"\\\\?[ \\\\t]*$\""
+  when="syntax.clause id=?clause form=interrogative count.discourse=0"
+  when="turn.lexical_span id=?opening turn=?turn source=?clause field=modifier inside.fold.text=\"what which who whom whose where when why how\""
+  when="ground.governing_verb turn=?turn clause=?clause span=?verb"
+  when="turn.lexical_span id=?verb start=?start"
+  when="turn.lexical_span id=?opening less.end=?start"
+  unless="syntax.relation to=?clause"
+  emit="ground.governing_matrix ref.turn=?turn ref.current=?current ref.clause=?clause ref.opening=?opening ref.verb=?verb form=interrogative"
+
+@governing.polar_auxiliary graph.rule stage=1
+  when="ground.governing_source turn=?turn current=?current opening=?opening"
+  when="turn.input id=?turn matches.text=\"\\\\?[ \\\\t]*$\""
+  when="syntax.clause id=?clause form=interrogative count.subject=1 subject=?subject count.auxiliary=1 count.discourse=0"
+  when="turn.lexical_span id=?opening turn=?turn source=?clause field=auxiliary inside.fold.text=\"am is are was were be has have had do does did can could shall should will would may might must\""
+  when="syntax.nominal id=?subject count.head=1"
+  when="turn.lexical_span id=?head turn=?turn source=?subject field=head occurrence=1 start=?head_start"
+  when="ground.governing_verb turn=?turn clause=?clause span=?verb"
+  when="turn.lexical_span id=?verb start=?verb_start"
+  when="turn.lexical_span id=?opening less.end=?head_start"
+  when="turn.lexical_span id=?head less.end=?verb_start"
+  unless="syntax.relation to=?clause"
+  emit="ground.governing_matrix ref.turn=?turn ref.current=?current ref.clause=?clause ref.opening=?opening ref.verb=?verb form=interrogative"
+
+# Matrix and dependent both have their own source-verified verbs. Any
+# additional incoming relation invalidates the proposed ownership.
+@governing.markerless_edge graph.rule stage=1
+  when="ground.governing_verb turn=?turn clause=?parent span=?parent_verb"
+  when="ground.governing_verb turn=?turn clause=?child different.clause=?parent span=?verb"
+  when="syntax.clause id=?child inside.form=\"declarative nonfinite\""
+  when="turn.lexical_span id=?verb start=?verb_start"
+  when="turn.lexical_span id=?parent_verb less.end=?verb_start"
+  when="syntax.relation id=?edge from=?parent to=?child count.marker=0 count.attachment=0 count.negation=0"
+  unless="syntax.relation to=?child different.id=?edge"
+  emit="ground.governing_edge ref.turn=?turn ref.clause=?child ref.governor=?parent ref.relation=?edge ref.verb=?verb"
+
+@governing.marked_edge graph.rule stage=1
+  when="ground.governing_verb turn=?turn clause=?parent span=?parent_verb"
+  when="ground.governing_verb turn=?turn clause=?child different.clause=?parent span=?verb"
+  when="syntax.clause id=?child inside.form=\"declarative nonfinite interrogative\""
+  when="syntax.relation id=?edge from=?parent to=?child count.marker=1 fold.marker=?marker count.attachment=0 count.negation=0"
+  when="turn.lexical_span id=?marker_span turn=?turn source=?edge field=marker occurrence=1 fold.text=?marker start=?marker_start"
+  when="turn.lexical_span id=?verb start=?verb_start"
+  when="turn.lexical_span id=?parent_verb less.end=?marker_start"
+  when="turn.lexical_span id=?marker_span less.end=?verb_start"
+  unless="syntax.relation to=?child different.id=?edge"
+  emit="ground.governing_edge ref.turn=?turn ref.clause=?child ref.governor=?parent ref.relation=?edge ref.verb=?verb ref.marker=?marker_span"
+
+@governing.reach_matrix graph.rule stage=2
+  when="ground.governing_matrix turn=?turn clause=?clause"
+  emit="ground.governing_reachable ref.turn=?turn ref.matrix=?clause ref.clause=?clause"
+
+@governing.reach_dependent graph.rule stage=2
+  when="ground.governing_reachable turn=?turn matrix=?matrix clause=?parent"
+  when="ground.governing_edge turn=?turn governor=?parent clause=?child"
+  emit="ground.governing_reachable ref.turn=?turn ref.matrix=?matrix ref.clause=?child"
+
+@governing.uncovered graph.rule stage=3
+  when="ground.governing_matrix turn=?turn clause=?matrix"
+  when="syntax.clause id=?clause different.id=?matrix"
+  unless="ground.governing_reachable turn=?turn matrix=?matrix clause=?clause"
+  emit="ground.governing_uncovered ref.turn=?turn ref.clause=?clause"
+
+@governing.coordinated_clause graph.rule stage=3
+  when="syntax.clause id=?clause"
+  when="syntax.coordination conjunct=?clause"
+  emit="ground.governing_coordinated ref.clause=?clause"
+
+@governing.dependent graph.rule stage=4
+  when="ground.governing_matrix id=?root turn=?turn clause=?matrix"
+  when="ground.governing_reachable turn=?turn matrix=?matrix clause=?clause different.clause=?matrix"
+  when="ground.governing_edge turn=?turn clause=?clause governor=?parent relation=?relation verb=?verb all.marker=?marker"
+  unless="ground.governing_matrix turn=?turn different.id=?root"
+  unless="ground.governing_uncovered turn=?turn"
+  unless="ground.governing_coordinated"
+  emit="sem.governing_dependent ref.turn=?turn ref.clause=?clause ref.governor=?parent ref.relation=?relation ref.verb_span=?verb refs.marker_span=?marker role=unclassified"
+
+@governing.request graph.rule stage=5
+  when="ground.governing_matrix turn=?turn current=?current clause=?matrix opening=?opening verb=?verb form=?form"
+  when="sem.governing_dependent turn=?turn"
+  collect="sem.governing_dependent turn=?turn as=?dependents"
+  emit="sem.governing_request ref.turn=?turn ref.current=?current ref.clause=?matrix ref.opening_span=?opening ref.verb_span=?verb refs.dependent=?dependents form=?form"

@@ -1,0 +1,17 @@
+@sem.governing_request core.type of=sem.governing_request closed=true
+@sem.governing_request.turn core.slot of=sem.governing_request key=turn kind=ref type=turn.input required=true
+@sem.governing_request.current core.slot of=sem.governing_request key=current kind=ref type=dialogue.current required=true
+@sem.governing_request.clause core.slot of=sem.governing_request key=clause kind=ref type=syntax.clause required=true
+@sem.governing_request.opening_span core.slot of=sem.governing_request key=opening_span kind=ref type=turn.lexical_span required=true
+@sem.governing_request.verb_span core.slot of=sem.governing_request key=verb_span kind=ref type=turn.lexical_span required=true
+@sem.governing_request.dependent core.slot of=sem.governing_request key=dependent kind=ref type=sem.governing_dependent required=true many=true
+@sem.governing_request.form core.slot of=sem.governing_request key=form kind=atom enum=imperative enum=interrogative required=true
+
+@sem.governing_dependent core.type of=sem.governing_dependent closed=true
+@sem.governing_dependent.turn core.slot of=sem.governing_dependent key=turn kind=ref type=turn.input required=true
+@sem.governing_dependent.clause core.slot of=sem.governing_dependent key=clause kind=ref type=syntax.clause required=true
+@sem.governing_dependent.governor core.slot of=sem.governing_dependent key=governor kind=ref type=syntax.clause required=true
+@sem.governing_dependent.relation core.slot of=sem.governing_dependent key=relation kind=ref type=syntax.relation required=true
+@sem.governing_dependent.verb_span core.slot of=sem.governing_dependent key=verb_span kind=ref type=turn.lexical_span required=true
+@sem.governing_dependent.marker_span core.slot of=sem.governing_dependent key=marker_span kind=ref type=turn.lexical_span
+@sem.governing_dependent.role core.slot of=sem.governing_dependent key=role kind=atom enum=unclassified required=true

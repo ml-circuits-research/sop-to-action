@@ -1,0 +1,202 @@
+{
+  "replay": {
+    "conversations": 631,
+    "turns": 1358,
+    "digests": {
+      "compressed": "1421814177721ea5f9a15a94f1069cd56456cac230a77997d37f4b802c866658",
+      "unpacked": "98e8ca79c056c57ff0e042be3ef123ff4e0f32297758ef360946a06b8c932b71"
+    },
+    "projectionDigest": "0766500072240c9ebe724feae5440138b361c22b8901d44540c2164e7fbb8078"
+  },
+  "all": {
+    "conversations": 631,
+    "turns": 1358,
+    "canonicalRoots": 214,
+    "governingRoots": 19,
+    "participatingTurns": 19,
+    "additionalRoots": 19,
+    "turnsWithAdditionalRoots": 19,
+    "newlyCoveredTurns": 19,
+    "displacedCanonicalRoots": 0,
+    "overlappingScopedRoots": 0,
+    "turnsOverlappingScoped": 0,
+    "governingCommands": 11,
+    "governingQuestions": 8,
+    "subordinateClauses": 21,
+    "subordinateSpans": 79,
+    "tracedSubordinateSpans": 28
+  },
+  "byPool": {
+    "fixed": {
+      "conversations": 27,
+      "turns": 340,
+      "canonicalRoots": 72,
+      "governingRoots": 3,
+      "participatingTurns": 3,
+      "additionalRoots": 3,
+      "turnsWithAdditionalRoots": 3,
+      "newlyCoveredTurns": 3,
+      "displacedCanonicalRoots": 0,
+      "overlappingScopedRoots": 0,
+      "turnsOverlappingScoped": 0,
+      "governingCommands": 3,
+      "governingQuestions": 0,
+      "subordinateClauses": 3,
+      "subordinateSpans": 7,
+      "tracedSubordinateSpans": 3
+    },
+    "wildbench-100": {
+      "conversations": 10,
+      "turns": 16,
+      "canonicalRoots": 0,
+      "governingRoots": 0,
+      "participatingTurns": 0,
+      "additionalRoots": 0,
+      "turnsWithAdditionalRoots": 0,
+      "newlyCoveredTurns": 0,
+      "displacedCanonicalRoots": 0,
+      "overlappingScopedRoots": 0,
+      "turnsOverlappingScoped": 0,
+      "governingCommands": 0,
+      "governingQuestions": 0,
+      "subordinateClauses": 0,
+      "subordinateSpans": 0,
+      "tracedSubordinateSpans": 0
+    },
+    "wildchat-1m": {
+      "conversations": 594,
+      "turns": 1002,
+      "canonicalRoots": 142,
+      "governingRoots": 16,
+      "participatingTurns": 16,
+      "additionalRoots": 16,
+      "turnsWithAdditionalRoots": 16,
+      "newlyCoveredTurns": 16,
+      "displacedCanonicalRoots": 0,
+      "overlappingScopedRoots": 0,
+      "turnsOverlappingScoped": 0,
+      "governingCommands": 8,
+      "governingQuestions": 8,
+      "subordinateClauses": 18,
+      "subordinateSpans": 72,
+      "tracedSubordinateSpans": 25
+    }
+  },
+  "byOrigin": {
+    "fixed": {
+      "conversations": 27,
+      "turns": 340,
+      "canonicalRoots": 72,
+      "governingRoots": 3,
+      "participatingTurns": 3,
+      "additionalRoots": 3,
+      "turnsWithAdditionalRoots": 3,
+      "newlyCoveredTurns": 3,
+      "displacedCanonicalRoots": 0,
+      "overlappingScopedRoots": 0,
+      "turnsOverlappingScoped": 0,
+      "governingCommands": 3,
+      "governingQuestions": 0,
+      "subordinateClauses": 3,
+      "subordinateSpans": 7,
+      "tracedSubordinateSpans": 3
+    },
+    "external": {
+      "conversations": 604,
+      "turns": 1018,
+      "canonicalRoots": 142,
+      "governingRoots": 16,
+      "participatingTurns": 16,
+      "additionalRoots": 16,
+      "turnsWithAdditionalRoots": 16,
+      "newlyCoveredTurns": 16,
+      "displacedCanonicalRoots": 0,
+      "overlappingScopedRoots": 0,
+      "turnsOverlappingScoped": 0,
+      "governingCommands": 8,
+      "governingQuestions": 8,
+      "subordinateClauses": 18,
+      "subordinateSpans": 72,
+      "tracedSubordinateSpans": 25
+    }
+  },
+  "interventions": {
+    "typed_supplied_passage": {
+      "governingRoots": 0,
+      "subordinateCount": 0
+    },
+    "stale_child_verb_span": {
+      "governingRoots": 0,
+      "subordinateCount": 0
+    },
+    "matrix_command": {
+      "canonicalRoots": 0,
+      "governingRoots": 1,
+      "subordinateCount": 1
+    },
+    "matrix_question": {
+      "canonicalRoots": 0,
+      "governingRoots": 1,
+      "subordinateCount": 1
+    },
+    "matrix_command_with_nonfinite_dependent": {
+      "canonicalRoots": 0,
+      "governingRoots": 1,
+      "subordinateCount": 1
+    },
+    "embedded_interrogation_stays_dependent": {
+      "canonicalRoots": 0,
+      "governingRoots": 1,
+      "subordinateCount": 1
+    },
+    "syntax_wire_order_independent": {
+      "canonicalRoots": 0,
+      "governingRoots": 1,
+      "subordinateCount": 1
+    },
+    "competing_independent_requests": {
+      "canonicalRoots": 0,
+      "governingRoots": 0,
+      "subordinateCount": 0
+    },
+    "unlinked_dependent": {
+      "canonicalRoots": 0,
+      "governingRoots": 0,
+      "subordinateCount": 0
+    },
+    "reversed_relation": {
+      "canonicalRoots": 0,
+      "governingRoots": 0,
+      "subordinateCount": 0
+    },
+    "ambiguous_relation": {
+      "canonicalRoots": 0,
+      "governingRoots": 0,
+      "subordinateCount": 0
+    },
+    "quoted_opening": {
+      "canonicalRoots": 0,
+      "governingRoots": 0,
+      "subordinateCount": 0
+    },
+    "supplied_content": {
+      "canonicalRoots": 0,
+      "governingRoots": 0,
+      "subordinateCount": 0
+    },
+    "declarative_report": {
+      "canonicalRoots": 0,
+      "governingRoots": 0,
+      "subordinateCount": 0
+    }
+  },
+  "failures": [],
+  "privateReview": {
+    "eligible": 4,
+    "selected": 4,
+    "digests": {
+      "blind-packet.json": "9fbe3f3c1c1f33224a34db323d15637251466d38b6d50874acfcfdffcfbc7f6a",
+      "blind-key.json": "539f33b18a7e2e066655a06586eb6706c1179b88ddba74e3bfc51c5f021ec288"
+    }
+  }
+}

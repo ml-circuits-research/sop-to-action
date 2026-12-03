@@ -1,0 +1,37 @@
+{
+  "reviewer": "Sol",
+  "packetDigest": "9fbe3f3c1c1f33224a34db323d15637251466d38b6d50874acfcfdffcfbc7f6a",
+  "eligibleTurns": 4,
+  "reviewedTurns": 4,
+  "distinctConversations": 4,
+  "cases": [
+    {
+      "case": "G1",
+      "canonical": "inadequate",
+      "governing": "partial",
+      "preferred": "governing",
+      "finding": "The governing variant identifies a desired change and leaves the actor and comparative quality underspecified."
+    },
+    {
+      "case": "G2",
+      "canonical": "inadequate",
+      "governing": "partial",
+      "preferred": "governing",
+      "finding": "The governing variant identifies a computation and omits the optimization objective, restrictions, and application context."
+    },
+    {
+      "case": "G3",
+      "canonical": "inadequate",
+      "governing": "partial",
+      "preferred": "governing",
+      "finding": "The governing variant identifies a question and omits the measured threshold as its target and the meaning of a qualifier."
+    },
+    {
+      "case": "G4",
+      "canonical": "inadequate",
+      "governing": "partial",
+      "preferred": "governing",
+      "finding": "The governing variant identifies a yes/no question and omits the quantifier, location, and subtype."
+    }
+  ]
+}
