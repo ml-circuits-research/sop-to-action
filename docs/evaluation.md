@@ -10,6 +10,8 @@ Run `node tools/eval-input-first-batch.mjs` to evaluate both groups. Initial sco
 
 For a change in fluency, compare actual response text, evidence custody and typed outcome. In a panel of 64 graph-backed property queries, the CNL rules removed 34 duplicated terminal marks and preserved the 30 other replies. In 35 comparison circuits, all 25 incomplete replies identify the unavailable part in reader-facing English and the ten complete replies retain their previous text. [Property punctuation results](https://github.com/ml-circuits-research/sop-to-action/tree/main/libs/realization/eval/property-punctuation-transfer) · [Comparison results](https://github.com/ml-circuits-research/sop-to-action/tree/main/libs/realization/eval/incomplete-comparison-transfer)
 
+The final paired replay of 1,368 saved conversational turns preserved all public replies and outcomes, with 46 complete paths before and after. This sample contained neither a delivered property statement nor an incomplete comparison. The controlled fluency gains therefore have a separate denominator.
+
 After the combined 158-case batch passed, Sol inspected three actual outputs covering plan formation, refinement with a sentence budget and verbatim delivery of quoted text. All three were approved. Each stored example can be traced to its input, catalog and candidate digest. Alternative valid outputs remain admissible. Three judgments are too few to estimate a corpus-wide plausibility rate. [Review decisions and reasons](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/evaluation/calibration/phase-reviews.json)
 
 
