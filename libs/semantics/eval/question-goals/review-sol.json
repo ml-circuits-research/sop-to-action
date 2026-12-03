@@ -1,0 +1,85 @@
+{
+  "model": "gpt-6.2-sol",
+  "packetSha256": "fb8400c259d9f2751934e806d5ee4bf863cfb43e7d5958be14b3aa96e895ce99",
+  "answerKeySha256": "33600a8eec6c73f4dc8b02d618d404b4c4175736907f3707fd112331c1f34f01",
+  "projectionSha256": "3d9525b095f03d64312c59d0433d8095634ff794192f61ae0c22a9d30fcc03aa",
+  "scope": "Paired blinded review of eight excerpts from distinct screened conversations. Both variants were decoded from the same current turn. The review assessed semantic fidelity on those excerpts.",
+  "summary": {
+    "grammaticalEvidence": {
+      "adequate": 1,
+      "partial": 3,
+      "inadequate": 4
+    },
+    "questionGoal": {
+      "adequate": 1,
+      "partial": 6,
+      "inadequate": 1
+    },
+    "preference": {
+      "grammaticalEvidence": 0,
+      "questionGoal": 6,
+      "tie": 2
+    },
+    "ratingImproved": 3,
+    "ratingUnchanged": 5,
+    "ratingWorsened": 0
+  },
+  "results": [
+    {
+      "case": "Q1",
+      "grammaticalEvidence": "inadequate",
+      "questionGoal": "partial",
+      "preference": "questionGoal",
+      "reason": "The grammatical variant loses comparative structure. The projected goal retains the setting but leaves out the criterion and alternatives."
+    },
+    {
+      "case": "Q2",
+      "grammaticalEvidence": "inadequate",
+      "questionGoal": "partial",
+      "preference": "questionGoal",
+      "reason": "The projected goal signals a requested value but omits the attribute and its bearer. The grammatical variant gives only the question form."
+    },
+    {
+      "case": "Q3",
+      "grammaticalEvidence": "partial",
+      "questionGoal": "partial",
+      "preference": "questionGoal",
+      "reason": "The projected goal preserves an unspecified replacement and the question-or-request ambiguity. Both variants omit the expression to edit."
+    },
+    {
+      "case": "Q4",
+      "grammaticalEvidence": "inadequate",
+      "questionGoal": "partial",
+      "preference": "questionGoal",
+      "reason": "The projected goal marks a value as sought. Both variants miss that the user is asking for a definition and omit the concept."
+    },
+    {
+      "case": "Q5",
+      "grammaticalEvidence": "adequate",
+      "questionGoal": "adequate",
+      "preference": "tie",
+      "reason": "Both variants preserve the subject, action, and ability modal."
+    },
+    {
+      "case": "Q6",
+      "grammaticalEvidence": "partial",
+      "questionGoal": "partial",
+      "preference": "questionGoal",
+      "reason": "The projected goal retains a form constraint and the possible request reading. Both variants omit the exact transformation and steps."
+    },
+    {
+      "case": "Q7",
+      "grammaticalEvidence": "inadequate",
+      "questionGoal": "inadequate",
+      "preference": "tie",
+      "reason": "Both variants omit the tested entity and setting."
+    },
+    {
+      "case": "Q8",
+      "grammaticalEvidence": "partial",
+      "questionGoal": "partial",
+      "preference": "questionGoal",
+      "reason": "The projected goal captures the possible capability question or request. Both variants omit the medium, and the excerpt leaves the topic unspecified."
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "questionRulesDigest": "1fada00762d7571ef866430dca0a2e81ceca8db1104d03f5722ad38319490676",
+  "questionSchemaDigest": "c5f846c0251d2150d57f0de58ed474da9e931c9e059deb2539b7e7e6b0874cfc",
+  "controlledTestsDigest": "ac9e657382402eaed46b9dabcb208ff8ba264841c2759c0b8799b4db683b90e1",
+  "naturalReplay": {
+    "compressedDigest": "1421814177721ea5f9a15a94f1069cd56456cac230a77997d37f4b802c866658",
+    "unpackedDigest": "98e8ca79c056c57ff0e042be3ef123ff4e0f32297758ef360946a06b8c932b71",
+    "projectionDigest": "3d9525b095f03d64312c59d0433d8095634ff794192f61ae0c22a9d30fcc03aa",
+    "conversations": 631,
+    "userTurns": 1358,
+    "surfaceQuestionMark": 329,
+    "parsedInterrogative": 508,
+    "surfaceAndParsedInterrogative": 285,
+    "projected": 97,
+    "withRelation": 36,
+    "withReferenceOption": 1,
+    "unknownValue": 63,
+    "propositionTruth": 34,
+    "questionOrRequest": 13
+  },
+  "privateReview": {
+    "eligible": 62,
+    "selected": 8,
+    "byStratum": {
+      "wh": {
+        "eligible": 38,
+        "selected": 3
+      },
+      "polar": {
+        "eligible": 17,
+        "selected": 2
+      },
+      "secondPersonModal": {
+        "eligible": 7,
+        "selected": 3
+      }
+    },
+    "packetDigest": "fb8400c259d9f2751934e806d5ee4bf863cfb43e7d5958be14b3aa96e895ce99",
+    "answerKeyDigest": "33600a8eec6c73f4dc8b02d618d404b4c4175736907f3707fd112331c1f34f01"
+  }
+}
