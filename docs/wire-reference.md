@@ -67,7 +67,7 @@ One position in a source-marker grammar. For example, a modifier can admit “ex
 | --- | --- | --- | --- |
 | `token` | 1+ | string | Accepted lexical alternatives at this position. |
 | `optional` | 0–1 | boolean | Allows the entire position to be omitted. |
-| `numeric_suffix` | 0–1 | string | Literal lowercase hyphen suffix. Also permits a one- or two-digit positive integer immediately before that suffix in the slot. |
+| `numeric_suffix` | 0+ | string | Lowercase hyphen suffixes that may follow a positive integer from 1 to 99. An empty string permits a bare numeral in the slot. |
 
 ### `turn.context`
 
@@ -313,8 +313,10 @@ Maps a result noun to a supported operation and states how the noun can carry a 
 | --- | --- | --- | --- |
 | `artifact` | 1 | string | Result-noun head recognized by this policy. |
 | `operation` | 1 | `summary`, `bullet_list` | Operation chosen by the policy. |
-| `unit` | 1 | string | Unit paired with an embedded cardinal in the result noun. |
+| `unit` | 1+ | string | Unit words licensed for an embedded or separately attached cardinal. |
 | `default_budget` | 0–1 | boolean | Permits the result noun without an embedded count. A separate budget may still be present. |
+| `descriptor` | 0–1 | string | Explicit format descriptor required by this policy, such as “bullet” in a counted bullet list. |
+| `separate` | 0–1 | boolean | Permits a separately attached quantity under the result noun. |
 
 ### `ground.supplied_operation_object`
 
@@ -323,16 +325,60 @@ Maps a result noun to a supported operation and states how the noun can carry a 
 | `artifact` | 1 | ref to `syntax.nominal` | Result nominal matching the declared noun and count form. |
 | `policy` | 1 | ref to `ground.supplied_operation_policy` | Policy used to classify the nominal. |
 | `token` | 0–1 | string | Embedded cardinal spelling, if specified. |
+| `governor` | 1 | ref to `syntax.nominal` | Exact nominal that must own the source edge. A separately attached quantity can govern that edge. |
+| `marker_policy` | 1 | ref to `graph.value_class` | Source markers allowed for the selected governor. |
+| `quantity` | 0–1 | ref to `sem.supplied_quantity` | Verified count and unit evidence for the nominal output. |
+| `quantity_edge` | 0–1 | ref to `syntax.relation` | Exact link from the artifact to the separate quantity. |
+| `quantity_nominal` | 0–1 | ref to `syntax.nominal` | Separate quantity nominal to account for during scope closure. |
+| `count_span` | 0–1 | ref to `turn.lexical_span` | Aligned cardinal from the quantity proof. |
 
-### `ground.supplied_slot_span`
+### `ground.supplied_quantity_form`
 
-Closes one optional role in the nominal request. When the role is present, the proof requires one same-turn span that agrees with the original syntax. When the role is absent, the proof carries no span.
+Candidate structural reading of a complete counted nominal. The common quantity verifier checks count and unit spans before it exposes semantic evidence.
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
-| `scope` | 1 | ref to `ground.request_shape` or `ground.supplied_operation_object` | Request shape for a recipient role or result nominal for an embedded count. |
+| `turn` | 1 | ref to `turn.input` | Turn that contains the nominal request. |
+| `artifact` | 1 | ref to `syntax.nominal` | Result nominal whose output is quantified. |
+| `nominal` | 1 | ref to `syntax.nominal` | Nominal bearing the quantity. It can be the result itself or its separately attached quantity. |
+| `policy` | 1 | ref to `ground.supplied_operation_policy` | Allowed units and result descriptor. |
+| `token` | 1 | string | Cardinal spelling passed to the existing word or numeral resolver. |
+| `unit` | 1 | string | Licensed unit belonging to this cardinal. |
+| `edge` | 0–1 | ref to `syntax.relation` | Original artifact-to-quantity relation for a separate amount. |
+| `edge_span` | 0–1 | ref to `turn.lexical_span` | Aligned marker of the quantity relation. |
+| `descriptor_span` | 0–1 | ref to `turn.lexical_span` | Aligned explicit output descriptor, when the policy requires one. |
+| `cardinal_occurrence` | 1 | integer 1–3 | Ordinal of the cardinal in the quantity nominal's dependent slot. |
+| `unit_field` | 1 | `head`, `dependent` | Original syntax slot containing the unit. |
+| `unit_occurrence` | 1 | integer 1–3 | Ordinal of the unit within that slot. |
+
+### `sem.supplied_quantity`
+
+Binds the format and quantity to the same admitted directive. Adjacent count and unit tokens agree with the syntax and their UTF-16 offsets lie within its directive range. Planning still resolves the count spelling and checks all remaining obligations.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Turn that contains the nominal request. |
+| `artifact` | 1 | ref to `syntax.nominal` | Result nominal whose output is quantified. |
+| `nominal` | 1 | ref to `syntax.nominal` | Nominal bearing the quantity. It can be the result itself or its separately attached quantity. |
+| `policy` | 1 | ref to `ground.supplied_operation_policy` | Allowed units and result descriptor. |
+| `token` | 1 | string | Cardinal spelling passed to the existing word or numeral resolver. |
+| `unit` | 1 | string | Licensed unit belonging to this cardinal. |
+| `edge` | 0–1 | ref to `syntax.relation` | Original artifact-to-quantity relation for a separate amount. |
+| `edge_span` | 0–1 | ref to `turn.lexical_span` | Aligned marker of the quantity relation. |
+| `descriptor_span` | 0–1 | ref to `turn.lexical_span` | Aligned explicit output descriptor, when the policy requires one. |
+| `passage` | 1 | ref to `turn.passage` | Passage whose admission specifies the directive ceiling and source. |
+| `count_span` | 1 | ref to `turn.lexical_span` | Unique aligned cardinal occurrence within the directive. |
+| `unit_span` | 1 | ref to `turn.lexical_span` | Unique aligned unit immediately after the cardinal. |
+
+### `ground.supplied_slot_span`
+
+Closes the optional recipient role. A present recipient requires one same-turn span that agrees with the original syntax. An absent recipient leaves the span empty.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `scope` | 1 | ref to `ground.request_shape` | Exact request frame that licenses the recipient. |
 | `turn` | 1 | ref to `turn.input` | Turn in which the role was checked. |
-| `role` | 1 | `recipient`, `count` | Optional role discharged by this proof. |
+| `role` | 1 | `recipient` | Recipient role discharged by this proof. |
 | `span` | 0–1 | ref to `turn.lexical_span` | Unique matching lexical occurrence, or absent when the role was omitted. |
 
 ### `sem.supplied_nominal_operation`
@@ -355,7 +401,9 @@ Evidence that a complement or recipient construction requests a declared result 
 | `marker_span` | 1 | ref to `turn.lexical_span` | Aligned source marker immediately following the result head. |
 | `source_span` | 1 | ref to `turn.lexical_span` | Aligned head of the selected source nominal. |
 | `recipient_span` | 0–1 | ref to `turn.lexical_span` | Aligned bare recipient of the request, when present. |
-| `count_span` | 0–1 | ref to `turn.lexical_span` | Aligned cardinal in the counted result nominal, when present. |
+| `count_span` | 0–1 | ref to `turn.lexical_span` | Aligned cardinal in the result or its owned quantity nominal, when present. |
+| `quantity` | 0–1 | ref to `sem.supplied_quantity` | Count, unit, and optional format descriptor owned by the requested output. |
+| `source_selector_span` | 0–1 | ref to `turn.lexical_span` | Verified postposed source modifier that the reader attached to the source nominal. |
 
 ### `sem.supplied_relative`
 
@@ -394,6 +442,7 @@ Records a task-output reading available for an original attachment to the source
 | --- | --- | --- | --- |
 | `clause` | 1 | ref to `syntax.clause` | Verified directive with no unconsumed clause modifier. |
 | `selector` | 0–1 | ref to `sem.supplied_selector` | Proof that the sole clause modifier belongs to the source role, when present. |
+| `tail_preservation` | 0–1 | ref to `sem.reshape_preservation_tail` | Wording-preservation evidence for a clause modifier tied to an owned source reshape. |
 
 ### `sem.tentative_nominal_phrase`
 
@@ -1138,8 +1187,8 @@ Grounding joins an explicit summary directive to an admitted passage. Refinement
 | `relative_edge` | 0+ | ref to `syntax.relation` | Owning source-relative edges. Remaining relations still require separate grounding. |
 | `nominal_operation` | 0–1 | ref to `sem.supplied_nominal_operation` | Bound nominal-operation proof when the request names the result. |
 | `artifact` | 0–1 | ref to `syntax.nominal` | Requested result nominal, such as “summary.” Its count or separate budget is resolved by the extraction planner. |
-| `participant` | 0+ | ref to `syntax.nominal` | Participants already discharged through the verified request frame. |
-| `source_edge` | 0+ | ref to `syntax.relation` | Closed source and recipient relations of the nominal-operation frame. |
+| `participant` | 0+ | ref to `syntax.nominal` | Participants and any separate quantity nominal accounted for by the verified request frame. |
+| `source_edge` | 0+ | ref to `syntax.relation` | Closed source, recipient, and quantity relations of the nominal-operation frame. |
 
 ### `ground.extract_limit`
 
@@ -2119,8 +2168,9 @@ Temporary witness for a verified directive with an owned source nominal and outp
 | `relative_clause` | 0+ | ref to `syntax.clause` | Source-relative clauses proven by the attached role. These are accounted for when checking the remaining clauses. |
 | `relative_edge` | 0+ | ref to `syntax.relation` | Owning source-relative edges. Remaining relations still require separate grounding. |
 | `nominal_operation` | 0–1 | ref to `sem.supplied_nominal_operation` | Bound nominal-operation proof when the request names the result. |
-| `participant` | 0+ | ref to `syntax.nominal` | Participants already discharged through the verified request frame. |
+| `participant` | 0+ | ref to `syntax.nominal` | Participants and any separate quantity nominal accounted for by the verified request frame. |
 | `source_edge` | 0+ | ref to `syntax.relation` | Supplementary consumed relations from the nominal-operation frame, such as the recipient's “with” edge. The source attachment itself occupies the frame's `link` slot. |
+| `tail_preservation` | 0–1 | ref to `sem.reshape_preservation_tail` | Wording-preservation evidence for a clause modifier tied to an owned source reshape. |
 
 ### `ground.reshape_scope`
 
@@ -2137,6 +2187,24 @@ Closed syntax scope after accounting for the source, layout, and any supported e
 | `relative` | 0–1 | ref to `sem.supplied_relative` | Proof of the exact source-relative occurrence consumed by this request. |
 | `attachment` | 0–1 | ref to `sem.supplied_attachment` | Original attachment given a task-output interpretation under the shared policy. |
 | `nominal_operation` | 0–1 | ref to `sem.supplied_nominal_operation` | Bound nominal-operation proof when the request names the result. |
+| `tail_preservation` | 0–1 | ref to `sem.reshape_preservation_tail` | Wording-preservation evidence for a clause modifier tied to an owned source reshape. |
+
+### `sem.reshape_preservation_tail`
+
+Interprets a closed wording-preservation phrase such as “with the wording unchanged” when the reader places its final word on the outer clause. The policy permits this task reading even if the attachment is marked ambiguous. The whole reshape frame must still account for every clause and relation.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Turn containing the entire preservation phrase. |
+| `source` | 1 | ref to `turn.passage` | Admitted source whose wording is preserved. |
+| `clause` | 1 | ref to `syntax.clause` | Owning reshape directive with the verified modifier. |
+| `edge` | 1 | ref to `syntax.relation` | Original marker relation from the clause to the content nominal. |
+| `content` | 1 | ref to `syntax.nominal` | Owned wording nominal. |
+| `marker_span` | 1 | ref to `turn.lexical_span` | Unique aligned relation marker. |
+| `determiner_span` | 1 | ref to `turn.lexical_span` | Aligned determiner immediately after the relation marker. |
+| `head_span` | 1 | ref to `turn.lexical_span` | Aligned wording head immediately after the determiner. |
+| `modifier_span` | 1 | ref to `turn.lexical_span` | Aligned preservation modifier immediately after the head. |
+| `policy` | 1 | ref to `graph.value_class` | Installed markers that license this interpretation in a closed reshape frame. |
 
 ### `ground.reshape_preservation`
 
@@ -2171,6 +2239,7 @@ Proof that an explicit wording constraint is equivalent to keeping every source 
 | `relative` | 0–1 | ref to `sem.supplied_relative` | Proof of the exact source-relative occurrence consumed by this request. |
 | `attachment` | 0–1 | ref to `sem.supplied_attachment` | Original attachment given a task-output interpretation under the shared policy. |
 | `nominal_operation` | 0–1 | ref to `sem.supplied_nominal_operation` | Bound nominal-operation proof when the request names the result. |
+| `tail_preservation` | 0–1 | ref to `sem.reshape_preservation_tail` | Wording-preservation evidence for a clause modifier tied to an owned source reshape. |
 
 ### `plan.reshape_method`
 
@@ -2239,6 +2308,7 @@ Classification of a complete shallow nominal under the installed source vocabula
 | --- | --- | --- | --- |
 | `nominal` | 1 | ref to `syntax.nominal` | Source nominal licensed by the shared SOP policy. |
 | `numbered` | 0–1 | boolean | True when the complete nominal explicitly selects a numbered list. Ordinary prose consumers require this field to be absent. |
+| `selector_span` | 0–1 | ref to `turn.lexical_span` | Verified postposed selector attached in the nominal dependent slot. |
 
 ### `ground.edit_passage_nominal`
 
