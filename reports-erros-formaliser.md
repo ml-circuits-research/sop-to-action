@@ -14,6 +14,20 @@ The syntax team subsequently documented a new single-reading default at `c1ca223
 
 ## Open structural observations
 
+### Live botanical title regression
+
+At the sibling `soplang-nlu` revision [`25e37da`](https://github.com/ml-circuits-research/soplang-nlu/tree/25e37da882319931259137e94f3d66416193e04a), the current reader formalizes “Write a summary on Wikipedia article about Alliaria petiolata” with `syntax.nominal head="Alliaria"` and a separate `syntax.clause form=nonfinite verb="petiolata" subject=$Alliaria`. The intended article title is one nominal. The demo therefore returns `unsupported`, while the existing [article-summary integration test](https://github.com/ml-circuits-research/sop-to-action/blob/main/test/article-summary.test.mjs) expects `article_summary_missing` with the complete title. The failure reproduces in the isolated test and the full repository suite. A2 receives this circuit as given; this report makes no downstream title repair or change to `soplang-nlu`.
+
+The observed A1 fragment is:
+
+```sop
+@x4 syntax.relation marker="about" from=$x1 to=$x6
+@x5 syntax.nominal head="Alliaria"
+@x6 syntax.clause form=nonfinite verb="petiolata" subject=$x5
+```
+
+The other article-summary tests pass under the same checkout. Retest this case when the syntax session updates its `fixed_failures.md` handoff.
+
 | Case | Recorded syntax | Why it was flagged | Evidence |
 | --- | --- | --- | --- |
 | `email-with-feature` — “Draft an email to Rowan requesting the cabinet with the glass doors.” | The “with” relation attaches to the request predicate. | The fixture expects the relation to run from the cabinet nominal to the doors. | [Frozen input](eval/fixtures/qualified-objects/panel.json) · [Reader comparison](eval/fixtures/qualified-objects/README.md#observed-results) |

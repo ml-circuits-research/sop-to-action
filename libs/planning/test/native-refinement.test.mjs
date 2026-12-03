@@ -71,6 +71,12 @@ test('a verified value demand produces only its own exact observed relation evid
   assert.equal(field(step, 'predicate'), predicate + '36');
   assert.equal(field(step, 'result_role'), 'candidate_evidence');
   assert.equal(field(step, 'value_demand'), a2.informationDemands[0].id);
+  const [prepared] = result.informationPreparations;
+  assert.equal(result.informationPreparations.length, 1);
+  assert.equal(field(prepared, 'demand'), field(step, 'value_demand'));
+  assert.equal(field(prepared, 'obligation'), field(step, 'obligation'));
+  assert.equal(field(prepared, 'authority'), 'none');
+  assert.deepEqual(attrValues(prepared, 'blocker'), []);
   assert.equal(field(step, 'obligation'), a3.obligations.find(wire => field(wire, 'clause') === 'lookup').id);
   assert.deepEqual(attrValues(step, 'evidence').sort(), ids(a2.relationEvidence));
   assert.deepEqual(attrValues(step, 'edge').sort(), ids(a2.circuit.byType('kb.edge')));

@@ -82,6 +82,35 @@
   when="sem.syntax_goal_candidate id=?candidate observed_verb=?value"
   emit="cnl.native_slot ref.source=?source name=predicate string.value=?value ref.witness=?candidate"
 
+@native_cnl.matrix_modifier_owner graph.rule
+  when="sem.information_demand id=?demand clause=?clause scope=matrix port=modifier owner=?clause"
+  when="syntax.clause id=?clause"
+  emit="ground.native_cnl_demand_owner ref.demand=?demand ref.owner=?clause"
+
+@native_cnl.matrix_direct_owner graph.rule
+  when="sem.information_demand id=?demand clause=?clause scope=matrix port=?port inside.port=\"subject complement\" owner=?owner"
+  when="syntax.clause id=?clause field.var.port=?owner"
+  when="syntax.nominal id=?owner"
+  emit="ground.native_cnl_demand_owner ref.demand=?demand ref.owner=?owner"
+
+@native_cnl.matrix_oblique_owner graph.rule
+  when="sem.information_demand id=?demand clause=?clause scope=matrix port=oblique owner=?owner relation=?relation"
+  when="syntax.relation id=?relation from=?clause to=?owner count.attachment=0 count.negation=0"
+  when="syntax.nominal id=?owner"
+  emit="ground.native_cnl_demand_owner ref.demand=?demand ref.owner=?owner"
+
+@native_cnl.matrix_demand graph.rule stage=1
+  when="ground.native_cnl_source source=?source kind=disposition status=pending reason=method_missing refinement=information_question obligation=?obligation"
+  when="exec.observation_execution_disposition id=?source lowering=?lowering obligation=?obligation turn=?turn"
+  when="lower.refinement_disposition id=?lowering refinement=?refinement obligation=?obligation turn=?turn"
+  when="plan.goal_obligation id=?obligation goal=?goal turn=?turn clause=?clause information_demand=?demand"
+  when="plan.native_information_preparation id=?preparation refinement=?refinement obligation=?obligation goal=?goal turn=?turn clause=?clause demand=?demand owner=?owner demand_kind=?kind"
+  when="sem.information_demand id=?demand goal=?goal clause=?clause scope=matrix owner=?owner kind=?kind status=candidate"
+  when="sem.interpretation_outcome turn=?turn goal=?goal clause=?clause syntax=?owner"
+  when="ground.native_cnl_demand_owner demand=?demand owner=?owner"
+  when="cnl.native_demand_label id=?label kind=?kind label=?value"
+  emit="cnl.native_slot ref.source=?source name=demand string.value=?value ref.preparation=?preparation ref.demand=?demand ref.owner=?owner scope=matrix ref.witness=?preparation ref.witness=?demand ref.witness=?owner ref.witness=?label"
+
 @native_cnl.missing_field graph.rule stage=3
   when="ground.native_cnl_source source=?source kind=?kind"
   when="cnl.native_template id=?template kind=?kind field=?field"

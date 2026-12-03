@@ -15,9 +15,11 @@ const schema = new SchemaValidator([knowledge('schema/realization/native-observa
 const templateType = 'cnl.native_template';
 const slotType = 'cnl.native_slot';
 const labelType = 'cnl.native_label';
+const demandLabelType = 'cnl.native_demand_label';
 const templatePlanType = 'ground.native_cnl_plan';
 const templates = catalog.filter(wire => wire.type === templateType);
 const releases = catalog.filter(wire => wire.type === 'cnl.native_record_release');
+const demandLabels = catalog.filter(wire => wire.type === demandLabelType);
 const groupPolicies = catalog.filter(wire => wire.type === 'cnl.native_group_policy');
 const [labelPolicy] = catalog.filter(wire => wire.type === 'cnl.native_label_policy');
 const defaultBudget = Number(field(labelPolicy, 'budget'));
@@ -34,6 +36,12 @@ function validate(wires, referenceWires = []) {
 
 validate(catalog);
 check(new Set(releases.map(wire => field(wire, 'source'))).size === releases.length, 'duplicate record release');
+function validateDemandLabels(declarations) {
+  check(declarations.every(wire => wire.type === demandLabelType)
+    && new Set(declarations.map(wire => field(wire, 'kind'))).size === declarations.length, 'invalid or ambiguous demand label declaration');
+  validate(declarations);
+}
+validateDemandLabels(demandLabels);
 check(defaultBudget <= maximumBudget && new Set(templates.map(wire => field(wire, 'rank'))).size === templates.length,
   'invalid template ranking or label budget policy');
 for (const template of templates) {
@@ -173,17 +181,27 @@ function composeRepeatedSentences(factory, sentences, installed) {
 /** Realize one verified A6 circuit into grounded English CNL. */
 export function realizeNativeObservations(source, options = {}) {
   const fields = Object.getOwnPropertyDescriptors(options);
-  check(Reflect.ownKeys(fields).every(key => ['knowledgeStore', 'labelBudget', 'composeRepeated'].includes(key)), 'unsupported option');
+  check(Reflect.ownKeys(fields).every(key => ['knowledgeStore', 'labelBudget', 'composeRepeated', 'demandCatalog'].includes(key)), 'unsupported option');
   const budget = (fields.labelBudget ? dataValue(fields.labelBudget) : undefined) ?? defaultBudget;
   check(Number.isSafeInteger(budget) && budget >= 0 && budget <= maximumBudget, 'invalid display-label budget');
   const composeRepeated = fields.composeRepeated ? dataValue(fields.composeRepeated) : false;
   check(typeof composeRepeated === 'boolean', 'invalid repeated composition option');
   const store = fields.knowledgeStore ? dataValue(fields.knowledgeStore) : undefined;
+  let selectedDemands = demandLabels;
+  if (fields.demandCatalog) {
+    const supplied = dataValue(fields.demandCatalog);
+    check(typeof supplied === 'string', 'invalid demand catalog');
+    selectedDemands = parseSop(supplied);
+    validateDemandLabels(selectedDemands);
+  }
   const input = admitNativeObservations(source);
   const original = input.circuit.wires;
   const factory = new Circuit(original);
   const installed = installDeclarations(factory, templates, 'native.cnl.template.');
-  const installedReleases = installDeclarations(factory, releases, 'native.cnl.release.');
+  const installedWitnesses = [
+    ...installDeclarations(factory, releases, 'native.cnl.release.'),
+    ...installDeclarations(factory, selectedDemands, 'native.cnl.demand.'),
+  ];
   const labels = captureLabels(factory, input.circuit.byType('exec.observed_relation_value'), store, budget);
   const { wires } = runGraphProgram(factory.wires, rules, { addressScope: 'native_cnl' });
   const graph = new Circuit(wires);
@@ -209,7 +227,7 @@ export function realizeNativeObservations(source, options = {}) {
   const usedTemplates = new Set(sentences.map(wire => field(wire, 'template')));
   const usedWitnesses = new Set(slots.flatMap(wire => attrValues(wire, 'witness')));
   const usedDeclarations = [...installed.filter(wire => usedTemplates.has(wire.id)),
-    ...installedReleases.filter(wire => usedWitnesses.has(wire.id))];
+    ...installedWitnesses.filter(wire => usedWitnesses.has(wire.id))];
   const emitted = [...usedDeclarations, ...labels, ...slots, ...sentences, ...groupDeclarations, ...groups, reply];
   validate(emitted, original);
   return { status: input.status, text, reply, sentences, slots, labels, ...(composeRepeated ? { groups } : {}), circuit: new Circuit([...original, ...emitted]) };

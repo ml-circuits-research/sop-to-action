@@ -1,0 +1,22 @@
+# An open information request derived from the admitted matrix demand.
+@plan.native_information_preparation core.type of=plan.native_information_preparation closed=true
+@plan.native_information_preparation.turn core.slot of=plan.native_information_preparation key=turn kind=ref type=turn.input type=turn.syntax_input required=true
+@plan.native_information_preparation.goal core.slot of=plan.native_information_preparation key=goal kind=ref type=sem.request_goal required=true
+@plan.native_information_preparation.obligation core.slot of=plan.native_information_preparation key=obligation kind=ref type=plan.goal_obligation required=true
+@plan.native_information_preparation.refinement core.slot of=plan.native_information_preparation key=refinement kind=ref type=plan.goal_refinement required=true
+@plan.native_information_preparation.clause core.slot of=plan.native_information_preparation key=clause kind=ref type=syntax.clause required=true
+@plan.native_information_preparation.demand core.slot of=plan.native_information_preparation key=demand kind=ref type=sem.information_demand required=true
+@plan.native_information_preparation.owner core.slot of=plan.native_information_preparation key=owner kind=ref type=syntax.nominal type=syntax.clause required=true
+@plan.native_information_preparation.lexeme core.slot of=plan.native_information_preparation key=lexeme kind=ref type=lex.information_form required=true
+@plan.native_information_preparation.blocker core.slot of=plan.native_information_preparation key=blocker kind=ref type=plan.refinement_blocker many=true
+@plan.native_information_preparation.owned_constraint core.slot of=plan.native_information_preparation key=owned_constraint kind=ref type=sem.owned_response_constraint_candidate many=true
+@plan.native_information_preparation.demand_kind core.slot of=plan.native_information_preparation key=demand_kind kind=atom required=true
+@plan.native_information_preparation.demand_port core.slot of=plan.native_information_preparation key=demand_port kind=atom required=true
+@plan.native_information_preparation.result_kind core.slot of=plan.native_information_preparation key=result_kind kind=atom enum=information_acquisition_request required=true
+@plan.native_information_preparation.evidence_needed core.slot of=plan.native_information_preparation key=evidence_needed kind=atom enum=scoped_answer_support required=true
+@plan.native_information_preparation.authority core.slot of=plan.native_information_preparation key=authority kind=atom enum=none required=true
+
+@plan.native_information_preparation_policy core.type of=plan.native_information_preparation_policy closed=true
+@plan.native_information_preparation_policy.result_kind core.slot of=plan.native_information_preparation_policy key=result_kind kind=atom enum=information_acquisition_request required=true
+@plan.native_information_preparation_policy.evidence_needed core.slot of=plan.native_information_preparation_policy key=evidence_needed kind=atom enum=scoped_answer_support required=true
+@plan.native_information_preparation_policy.authority core.slot of=plan.native_information_preparation_policy key=authority kind=atom enum=none required=true

@@ -1,0 +1,9 @@
+# Advisory information preparation follows the admitted demand independently of refinement status.
+@native_information_preparation.request graph.rule
+  when="plan.goal_refinement id=?refinement turn=?turn obligation=?obligation all.blocker=?blockers"
+  when="plan.goal_obligation id=?obligation turn=?turn goal=?goal clause=?clause candidate=?candidate refinement=information_question all.owned_constraint=?constraints all.information_demand=?demands"
+  when="sem.syntax_goal_candidate id=?candidate turn=?turn clause=?clause form=interrogative"
+  when="sem.information_demand id=?demand inside.id=?demands goal=?goal clause=?clause scope=matrix status=candidate owner=?owner lexeme=?lexeme kind=?kind port=?port"
+  when="plan.native_information_preparation_policy result_kind=?result evidence_needed=?evidence authority=?authority"
+  unless="sem.information_demand inside.id=?demands different.id=?demand goal=?goal clause=?clause scope=matrix"
+  emit="plan.native_information_preparation ref.turn=?turn ref.goal=?goal ref.obligation=?obligation ref.refinement=?refinement ref.clause=?clause ref.demand=?demand ref.owner=?owner ref.lexeme=?lexeme refs.blocker=?blockers refs.owned_constraint=?constraints demand_kind=?kind demand_port=?port result_kind=?result evidence_needed=?evidence authority=?authority"

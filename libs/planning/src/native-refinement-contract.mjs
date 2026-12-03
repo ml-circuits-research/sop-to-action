@@ -5,15 +5,18 @@ import { dataArray, dataValue } from '../../semantics/src/syntax-goals.mjs';
 import { hasNativeRelationOrientation } from '../../semantics/src/native-property-catalog.mjs';
 import { admitGoalPreservation, sameMembership } from './goal-preservation-contract.mjs';
 
-import { capabilityGapType, projectPlanningCapabilityGaps, projectRefinementWires, readStepTypes, refinementReplay } from './native-refinement.mjs';
+import {
+  capabilityGapType, informationPreparationType, projectInformationPreparations, projectPlanningCapabilityGaps,
+  projectRefinementWires, readStepTypes, refinementReplay,
+} from './native-refinement.mjs';
 
-const schema = new SchemaValidator(['native-refinement', 'native-capability-gaps'].map(name =>
+const schema = new SchemaValidator(['native-refinement', 'native-capability-gaps', 'native-information-preparation'].map(name =>
   new URL('../../../knowledge/schema/planning/' + name + '.sop', import.meta.url)));
 const receiptType = 'plan.refinement_receipt';
 const refinementType = 'plan.goal_refinement';
 const subgoalType = 'plan.provisional_subgoal';
 const blockerType = 'plan.refinement_blocker';
-const admittedTypes = new Set([receiptType, refinementType, ...readStepTypes, subgoalType, blockerType, capabilityGapType]);
+const admittedTypes = new Set([receiptType, refinementType, ...readStepTypes, subgoalType, blockerType, capabilityGapType, informationPreparationType]);
 const ids = wires => new Set(wires.map(wire => wire.id));
 
 function check(condition, message) {
@@ -109,7 +112,13 @@ export function admitNativeRefinement(source) {
     check(sameMembership(capabilityGaps.map(shape), new Set(expected.map(shape))),
       'capability gap changes the original obligation or its available evidence');
   }
-  return { circuit, receipt, refinements, steps, capabilityGaps, status };
+  const informationPreparations = circuit.byType(informationPreparationType);
+  if (informationPreparations.length) {
+    const expected = projectInformationPreparations(circuit.wires.filter(wire => wire.type !== informationPreparationType));
+    check(sameMembership(informationPreparations.map(shape), new Set(expected.map(shape))),
+      'information preparation changes its original demand or scope');
+  }
+  return { circuit, receipt, refinements, steps, capabilityGaps, informationPreparations, status };
 }
 
 function shape(wire) {

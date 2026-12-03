@@ -1,0 +1,899 @@
+{
+  "source": {
+    "official": {
+      "mtbench": {
+        "turns": 160,
+        "fixtureSha256": "18ce02f3ce9cadcb02ad397d4d91641addc9daa4feaa01240fcd98cb9b8e6186",
+        "captureSha256": "c572ecb73a755078bf34148707bcefb0e43f3e1bd0dc154abbc75ad225fb42cd"
+      },
+      "ifeval": {
+        "turns": 220,
+        "fixtureSha256": "72ee2e562ae9d2a1aa8e8ec5d66cd07a2c555fc605ea8eea7a7791a327c6e963",
+        "captureSha256": "8d1d702c30ab8f28286d8bd650b425dadef08edb9c3c48197c69239b71db0f93"
+      },
+      "arc": {
+        "turns": 100,
+        "fixtureSha256": "23252fe311a44979e9c975374aec580bf4e15dd95ef3cc87c4358e1bc13b763d",
+        "captureSha256": "b632308273fc1a01c3c5b373036147200eae0d4725ca08c54daf2119327edc52"
+      }
+    },
+    "natural": {
+      "version": 1,
+      "sha256": "111796b4242ad7bd8d56500e6b02cfb147106818c86a1bfb1ddfd6768845c0f5",
+      "source": [
+        "1421814177721ea5f9a15a94f1069cd56456cac230a77997d37f4b802c866658",
+        "98e8ca79c056c57ff0e042be3ef123ff4e0f32297758ef360946a06b8c932b71"
+      ],
+      "conversations": 631,
+      "turns": 1358
+    },
+    "sqliteSha256": "a0b650c51936a0e3179e8c52b3ccff51da7b8b55e6c01405d6906e73db38742d",
+    "contextFrames": 4,
+    "sopSha256": {
+      "preferences/defaults/semantic-context-window.sop": "73525c7af2b211d46701be986cadc7433f0a8744729939420b481ee5840b8439",
+      "stages/native-capability-gaps/planning.sop": "4e415c5ce3d9f0e7b4d002a577c67f79d3fc3e56bdc2dbee3b18057384264915",
+      "stages/native-refinement/rules.sop": "b045f5ab9a0cd66866cbaea023d3535cc36da19d4d58175262aca81111279f9c",
+      "stages/native-methods/catalog.sop": "f985c7d45226a8aa88e0bd0db0344478567569ed73e0be82a3763a6288776ce0",
+      "stages/native-artifact-preparation/rules.sop": "a955b74715b4d6578d0e38bf5573e5d47391a9667c26cb099767a02e9a2e53b5"
+    }
+  },
+  "panels": {
+    "all": {
+      "turns": 1838,
+      "obligations": 1992,
+      "gaps": 1729,
+      "soleGaps": 1262,
+      "turnsWithGap": 1272,
+      "goalKinds": {
+        "requested_action": {
+          "all": 1064,
+          "sole": 793
+        },
+        "information_question": {
+          "all": 665,
+          "sole": 469
+        }
+      },
+      "effectShapes": {
+        "requested_action | none": {
+          "all": 748,
+          "sole": 517
+        },
+        "information_question | none": {
+          "all": 648,
+          "sole": 456
+        },
+        "requested_action | sem.native_event_frame:command.create": {
+          "all": 261,
+          "sole": 232
+        },
+        "requested_action | sem.native_event_frame:command.rewrite": {
+          "all": 36,
+          "sole": 27
+        },
+        "requested_action | sem.native_event_frame:command.translate": {
+          "all": 10,
+          "sole": 10
+        },
+        "information_question | sem.native_event_frame:command.create": {
+          "all": 10,
+          "sole": 8
+        },
+        "requested_action | sem.native_event_frame:command.retrieve": {
+          "all": 7,
+          "sole": 7
+        },
+        "information_question | sem.native_event_frame:command.rewrite": {
+          "all": 4,
+          "sole": 3
+        },
+        "information_question | sem.native_event_frame:command.communicate": {
+          "all": 1,
+          "sole": 1
+        },
+        "information_question | sem.native_event_frame:command.translate": {
+          "all": 1,
+          "sole": 1
+        },
+        "requested_action | sem.native_event_frame:command.convert": {
+          "all": 2,
+          "sole": 0
+        },
+        "information_question | sem.native_event_frame:command.retrieve": {
+          "all": 1,
+          "sole": 0
+        }
+      },
+      "questionShapes": {
+        "interrogative | none | matrix=0 | no_owned_constraint": {
+          "all": 270,
+          "sole": 189
+        },
+        "interrogative | matrix:value | matrix=1 | no_owned_constraint": {
+          "all": 171,
+          "sole": 123
+        },
+        "interrogative | matrix:selection | matrix=1 | no_owned_constraint": {
+          "all": 79,
+          "sole": 51
+        },
+        "interrogative | matrix:manner | matrix=1 | no_owned_constraint": {
+          "all": 61,
+          "sole": 47
+        },
+        "interrogative | matrix:quantity | matrix=1 | no_owned_constraint": {
+          "all": 37,
+          "sole": 28
+        },
+        "interrogative | matrix:reason | matrix=1 | no_owned_constraint": {
+          "all": 18,
+          "sole": 12
+        },
+        "interrogative | matrix:person | matrix=1 | no_owned_constraint": {
+          "all": 13,
+          "sole": 12
+        },
+        "interrogative | matrix:place | matrix=1 | no_owned_constraint": {
+          "all": 5,
+          "sole": 4
+        },
+        "interrogative | matrix:degree | matrix=1 | no_owned_constraint": {
+          "all": 9,
+          "sole": 3
+        },
+        "interrogative | matrix:time | matrix=1 | no_owned_constraint": {
+          "all": 1,
+          "sole": 0
+        },
+        "interrogative | nested:manner | matrix=0 | no_owned_constraint": {
+          "all": 1,
+          "sole": 0
+        }
+      },
+      "sameGoalParameters": {
+        "requested_action | none": {
+          "all": 748,
+          "sole": 517
+        },
+        "information_question | sem.information_demand": {
+          "all": 393,
+          "sole": 278
+        },
+        "requested_action | sem.native_event_role": {
+          "all": 316,
+          "sole": 276
+        },
+        "information_question | none": {
+          "all": 255,
+          "sole": 178
+        },
+        "information_question | sem.native_event_role": {
+          "all": 15,
+          "sole": 11
+        },
+        "information_question | sem.information_demand + sem.native_event_role": {
+          "all": 2,
+          "sole": 2
+        }
+      },
+      "roleShapes": {
+        "command.create:imperative:unmarked | theme:supported | no_owned_constraint": {
+          "all": 227,
+          "sole": 202
+        },
+        "command.rewrite:imperative:unmarked | theme:supported | no_owned_constraint": {
+          "all": 25,
+          "sole": 20
+        },
+        "command.create:imperative:unmarked | theme:alternatives | no_owned_constraint": {
+          "all": 21,
+          "sole": 19
+        },
+        "command.create:imperative:unmarked | theme:supported | constraint_present": {
+          "all": 7,
+          "sole": 7
+        },
+        "command.create:interrogative:unmarked | theme:supported | no_owned_constraint": {
+          "all": 7,
+          "sole": 6
+        },
+        "command.translate:imperative:unmarked | target_language:supported + theme:supported | no_owned_constraint": {
+          "all": 6,
+          "sole": 6
+        },
+        "command.retrieve:imperative:unmarked | theme:supported | no_owned_constraint": {
+          "all": 5,
+          "sole": 5
+        },
+        "command.create:imperative:unmarked | theme:open | no_owned_constraint": {
+          "all": 6,
+          "sole": 4
+        },
+        "command.rewrite:imperative:unmarked | theme:open | no_owned_constraint": {
+          "all": 7,
+          "sole": 3
+        },
+        "command.rewrite:imperative:unmarked | theme:alternatives | no_owned_constraint": {
+          "all": 3,
+          "sole": 3
+        },
+        "command.translate:imperative:unmarked | target_language:open + theme:supported | no_owned_constraint": {
+          "all": 3,
+          "sole": 3
+        },
+        "command.create:interrogative:unmarked | theme:alternatives | no_owned_constraint": {
+          "all": 2,
+          "sole": 2
+        },
+        "command.retrieve:imperative:unmarked | theme:alternatives | no_owned_constraint": {
+          "all": 2,
+          "sole": 2
+        },
+        "command.rewrite:interrogative:unmarked | theme:supported | no_owned_constraint": {
+          "all": 2,
+          "sole": 2
+        },
+        "command.communicate:interrogative:unmarked | recipient:open + theme:supported | no_owned_constraint": {
+          "all": 1,
+          "sole": 1
+        },
+        "command.rewrite:imperative:unmarked | theme:supported | constraint_present": {
+          "all": 1,
+          "sole": 1
+        },
+        "command.rewrite:interrogative:unmarked | theme:open | no_owned_constraint": {
+          "all": 1,
+          "sole": 1
+        },
+        "command.translate:imperative:unmarked | target_language:supported + theme:open | no_owned_constraint": {
+          "all": 1,
+          "sole": 1
+        },
+        "command.translate:interrogative:unmarked | target_language:supported + theme:open | no_owned_constraint": {
+          "all": 1,
+          "sole": 1
+        },
+        "command.convert:imperative:unmarked | target_format:open + theme:supported | no_owned_constraint": {
+          "all": 2,
+          "sole": 0
+        },
+        "command.create:interrogative:unmarked | theme:open | no_owned_constraint": {
+          "all": 1,
+          "sole": 0
+        },
+        "command.retrieve:interrogative:unmarked | theme:open | no_owned_constraint": {
+          "all": 1,
+          "sole": 0
+        },
+        "command.rewrite:interrogative:unmarked | theme:alternatives | no_owned_constraint": {
+          "all": 1,
+          "sole": 0
+        }
+      },
+      "recordReceiptShapes": {},
+      "advisoryMethods": {
+        "requested_action | none": {
+          "all": 803,
+          "sole": 561
+        },
+        "information_question | none": {
+          "all": 654,
+          "sole": 460
+        },
+        "requested_action | artifact_structure_specification:eligible": {
+          "all": 201,
+          "sole": 201
+        },
+        "requested_action | artifact_structure_specification:pending": {
+          "all": 60,
+          "sole": 31
+        },
+        "information_question | artifact_structure_specification:pending": {
+          "all": 10,
+          "sole": 8
+        },
+        "information_question | delivery_readiness_assessment:pending": {
+          "all": 1,
+          "sole": 1
+        }
+      },
+      "prepared": 201,
+      "cleanCandidatesForInformationPreparation": {
+        "value | complement | syntax.nominal | no_owned_constraint": {
+          "all": 99,
+          "sole": 99
+        },
+        "manner | modifier | syntax.clause | no_owned_constraint": {
+          "all": 46,
+          "sole": 46
+        },
+        "selection | subject | syntax.nominal | no_owned_constraint": {
+          "all": 37,
+          "sole": 37
+        },
+        "quantity | complement | syntax.nominal | no_owned_constraint": {
+          "all": 23,
+          "sole": 23
+        },
+        "value | subject | syntax.nominal | no_owned_constraint": {
+          "all": 20,
+          "sole": 20
+        },
+        "reason | modifier | syntax.clause | no_owned_constraint": {
+          "all": 12,
+          "sole": 12
+        },
+        "selection | complement | syntax.nominal | no_owned_constraint": {
+          "all": 12,
+          "sole": 12
+        },
+        "person | complement | syntax.nominal | no_owned_constraint": {
+          "all": 9,
+          "sole": 9
+        },
+        "place | modifier | syntax.clause | no_owned_constraint": {
+          "all": 4,
+          "sole": 4
+        },
+        "value | oblique | syntax.nominal | no_owned_constraint": {
+          "all": 4,
+          "sole": 4
+        },
+        "degree | modifier | syntax.clause | no_owned_constraint": {
+          "all": 3,
+          "sole": 3
+        },
+        "person | subject | syntax.nominal | no_owned_constraint": {
+          "all": 3,
+          "sole": 3
+        },
+        "quantity | modifier | syntax.clause | no_owned_constraint": {
+          "all": 3,
+          "sole": 3
+        },
+        "selection | oblique | syntax.nominal | no_owned_constraint": {
+          "all": 2,
+          "sole": 2
+        },
+        "manner | complement | syntax.nominal | no_owned_constraint": {
+          "all": 1,
+          "sole": 1
+        },
+        "quantity | oblique | syntax.nominal | no_owned_constraint": {
+          "all": 1,
+          "sole": 1
+        },
+        "quantity | subject | syntax.nominal | no_owned_constraint": {
+          "all": 1,
+          "sole": 1
+        }
+      }
+    },
+    "official": {
+      "turns": 480,
+      "obligations": 698,
+      "gaps": 618,
+      "soleGaps": 443,
+      "turnsWithGap": 383,
+      "goalKinds": {
+        "requested_action": {
+          "all": 424,
+          "sole": 313
+        },
+        "information_question": {
+          "all": 194,
+          "sole": 130
+        }
+      },
+      "effectShapes": {
+        "requested_action | none": {
+          "all": 290,
+          "sole": 197
+        },
+        "information_question | none": {
+          "all": 188,
+          "sole": 126
+        },
+        "requested_action | sem.native_event_frame:command.create": {
+          "all": 125,
+          "sole": 110
+        },
+        "requested_action | sem.native_event_frame:command.rewrite": {
+          "all": 6,
+          "sole": 4
+        },
+        "information_question | sem.native_event_frame:command.create": {
+          "all": 5,
+          "sole": 4
+        },
+        "requested_action | sem.native_event_frame:command.retrieve": {
+          "all": 2,
+          "sole": 2
+        },
+        "information_question | sem.native_event_frame:command.rewrite": {
+          "all": 1,
+          "sole": 0
+        },
+        "requested_action | sem.native_event_frame:command.convert": {
+          "all": 1,
+          "sole": 0
+        }
+      },
+      "questionShapes": {
+        "interrogative | none | matrix=0 | no_owned_constraint": {
+          "all": 58,
+          "sole": 43
+        },
+        "interrogative | matrix:selection | matrix=1 | no_owned_constraint": {
+          "all": 59,
+          "sole": 36
+        },
+        "interrogative | matrix:value | matrix=1 | no_owned_constraint": {
+          "all": 53,
+          "sole": 34
+        },
+        "interrogative | matrix:manner | matrix=1 | no_owned_constraint": {
+          "all": 10,
+          "sole": 9
+        },
+        "interrogative | matrix:quantity | matrix=1 | no_owned_constraint": {
+          "all": 7,
+          "sole": 4
+        },
+        "interrogative | matrix:reason | matrix=1 | no_owned_constraint": {
+          "all": 4,
+          "sole": 2
+        },
+        "interrogative | matrix:place | matrix=1 | no_owned_constraint": {
+          "all": 2,
+          "sole": 2
+        },
+        "interrogative | nested:manner | matrix=0 | no_owned_constraint": {
+          "all": 1,
+          "sole": 0
+        }
+      },
+      "sameGoalParameters": {
+        "requested_action | none": {
+          "all": 290,
+          "sole": 197
+        },
+        "requested_action | sem.native_event_role": {
+          "all": 134,
+          "sole": 116
+        },
+        "information_question | sem.information_demand": {
+          "all": 136,
+          "sole": 87
+        },
+        "information_question | none": {
+          "all": 52,
+          "sole": 39
+        },
+        "information_question | sem.native_event_role": {
+          "all": 6,
+          "sole": 4
+        }
+      },
+      "roleShapes": {
+        "command.create:imperative:unmarked | theme:supported | no_owned_constraint": {
+          "all": 114,
+          "sole": 100
+        },
+        "command.create:imperative:unmarked | theme:supported | constraint_present": {
+          "all": 7,
+          "sole": 7
+        },
+        "command.rewrite:imperative:unmarked | theme:supported | no_owned_constraint": {
+          "all": 6,
+          "sole": 4
+        },
+        "command.create:imperative:unmarked | theme:alternatives | no_owned_constraint": {
+          "all": 3,
+          "sole": 2
+        },
+        "command.create:interrogative:unmarked | theme:alternatives | no_owned_constraint": {
+          "all": 2,
+          "sole": 2
+        },
+        "command.create:interrogative:unmarked | theme:supported | no_owned_constraint": {
+          "all": 2,
+          "sole": 2
+        },
+        "command.retrieve:imperative:unmarked | theme:supported | no_owned_constraint": {
+          "all": 2,
+          "sole": 2
+        },
+        "command.create:imperative:unmarked | theme:open | no_owned_constraint": {
+          "all": 1,
+          "sole": 1
+        },
+        "command.convert:imperative:unmarked | target_format:open + theme:supported | no_owned_constraint": {
+          "all": 1,
+          "sole": 0
+        },
+        "command.create:interrogative:unmarked | theme:open | no_owned_constraint": {
+          "all": 1,
+          "sole": 0
+        },
+        "command.rewrite:interrogative:unmarked | theme:alternatives | no_owned_constraint": {
+          "all": 1,
+          "sole": 0
+        }
+      },
+      "recordReceiptShapes": {},
+      "advisoryMethods": {
+        "requested_action | none": {
+          "all": 299,
+          "sole": 203
+        },
+        "information_question | none": {
+          "all": 189,
+          "sole": 126
+        },
+        "requested_action | artifact_structure_specification:eligible": {
+          "all": 100,
+          "sole": 100
+        },
+        "requested_action | artifact_structure_specification:pending": {
+          "all": 25,
+          "sole": 10
+        },
+        "information_question | artifact_structure_specification:pending": {
+          "all": 5,
+          "sole": 4
+        }
+      },
+      "prepared": 100,
+      "cleanCandidatesForInformationPreparation": {
+        "value | complement | syntax.nominal | no_owned_constraint": {
+          "all": 27,
+          "sole": 27
+        },
+        "selection | subject | syntax.nominal | no_owned_constraint": {
+          "all": 26,
+          "sole": 26
+        },
+        "manner | modifier | syntax.clause | no_owned_constraint": {
+          "all": 9,
+          "sole": 9
+        },
+        "selection | complement | syntax.nominal | no_owned_constraint": {
+          "all": 8,
+          "sole": 8
+        },
+        "value | subject | syntax.nominal | no_owned_constraint": {
+          "all": 6,
+          "sole": 6
+        },
+        "quantity | complement | syntax.nominal | no_owned_constraint": {
+          "all": 3,
+          "sole": 3
+        },
+        "place | modifier | syntax.clause | no_owned_constraint": {
+          "all": 2,
+          "sole": 2
+        },
+        "reason | modifier | syntax.clause | no_owned_constraint": {
+          "all": 2,
+          "sole": 2
+        },
+        "selection | oblique | syntax.nominal | no_owned_constraint": {
+          "all": 2,
+          "sole": 2
+        },
+        "quantity | subject | syntax.nominal | no_owned_constraint": {
+          "all": 1,
+          "sole": 1
+        },
+        "value | oblique | syntax.nominal | no_owned_constraint": {
+          "all": 1,
+          "sole": 1
+        }
+      }
+    },
+    "natural": {
+      "turns": 1358,
+      "obligations": 1294,
+      "gaps": 1111,
+      "soleGaps": 819,
+      "turnsWithGap": 889,
+      "goalKinds": {
+        "requested_action": {
+          "all": 640,
+          "sole": 480
+        },
+        "information_question": {
+          "all": 471,
+          "sole": 339
+        }
+      },
+      "effectShapes": {
+        "information_question | none": {
+          "all": 460,
+          "sole": 330
+        },
+        "requested_action | none": {
+          "all": 458,
+          "sole": 320
+        },
+        "requested_action | sem.native_event_frame:command.create": {
+          "all": 136,
+          "sole": 122
+        },
+        "requested_action | sem.native_event_frame:command.rewrite": {
+          "all": 30,
+          "sole": 23
+        },
+        "requested_action | sem.native_event_frame:command.translate": {
+          "all": 10,
+          "sole": 10
+        },
+        "requested_action | sem.native_event_frame:command.retrieve": {
+          "all": 5,
+          "sole": 5
+        },
+        "information_question | sem.native_event_frame:command.create": {
+          "all": 5,
+          "sole": 4
+        },
+        "information_question | sem.native_event_frame:command.rewrite": {
+          "all": 3,
+          "sole": 3
+        },
+        "information_question | sem.native_event_frame:command.communicate": {
+          "all": 1,
+          "sole": 1
+        },
+        "information_question | sem.native_event_frame:command.translate": {
+          "all": 1,
+          "sole": 1
+        },
+        "information_question | sem.native_event_frame:command.retrieve": {
+          "all": 1,
+          "sole": 0
+        },
+        "requested_action | sem.native_event_frame:command.convert": {
+          "all": 1,
+          "sole": 0
+        }
+      },
+      "questionShapes": {
+        "interrogative | none | matrix=0 | no_owned_constraint": {
+          "all": 212,
+          "sole": 146
+        },
+        "interrogative | matrix:value | matrix=1 | no_owned_constraint": {
+          "all": 118,
+          "sole": 89
+        },
+        "interrogative | matrix:manner | matrix=1 | no_owned_constraint": {
+          "all": 51,
+          "sole": 38
+        },
+        "interrogative | matrix:quantity | matrix=1 | no_owned_constraint": {
+          "all": 30,
+          "sole": 24
+        },
+        "interrogative | matrix:selection | matrix=1 | no_owned_constraint": {
+          "all": 20,
+          "sole": 15
+        },
+        "interrogative | matrix:person | matrix=1 | no_owned_constraint": {
+          "all": 13,
+          "sole": 12
+        },
+        "interrogative | matrix:reason | matrix=1 | no_owned_constraint": {
+          "all": 14,
+          "sole": 10
+        },
+        "interrogative | matrix:degree | matrix=1 | no_owned_constraint": {
+          "all": 9,
+          "sole": 3
+        },
+        "interrogative | matrix:place | matrix=1 | no_owned_constraint": {
+          "all": 3,
+          "sole": 2
+        },
+        "interrogative | matrix:time | matrix=1 | no_owned_constraint": {
+          "all": 1,
+          "sole": 0
+        }
+      },
+      "sameGoalParameters": {
+        "requested_action | none": {
+          "all": 458,
+          "sole": 320
+        },
+        "information_question | sem.information_demand": {
+          "all": 257,
+          "sole": 191
+        },
+        "requested_action | sem.native_event_role": {
+          "all": 182,
+          "sole": 160
+        },
+        "information_question | none": {
+          "all": 203,
+          "sole": 139
+        },
+        "information_question | sem.native_event_role": {
+          "all": 9,
+          "sole": 7
+        },
+        "information_question | sem.information_demand + sem.native_event_role": {
+          "all": 2,
+          "sole": 2
+        }
+      },
+      "roleShapes": {
+        "command.create:imperative:unmarked | theme:supported | no_owned_constraint": {
+          "all": 113,
+          "sole": 102
+        },
+        "command.create:imperative:unmarked | theme:alternatives | no_owned_constraint": {
+          "all": 18,
+          "sole": 17
+        },
+        "command.rewrite:imperative:unmarked | theme:supported | no_owned_constraint": {
+          "all": 19,
+          "sole": 16
+        },
+        "command.translate:imperative:unmarked | target_language:supported + theme:supported | no_owned_constraint": {
+          "all": 6,
+          "sole": 6
+        },
+        "command.create:interrogative:unmarked | theme:supported | no_owned_constraint": {
+          "all": 5,
+          "sole": 4
+        },
+        "command.rewrite:imperative:unmarked | theme:open | no_owned_constraint": {
+          "all": 7,
+          "sole": 3
+        },
+        "command.create:imperative:unmarked | theme:open | no_owned_constraint": {
+          "all": 5,
+          "sole": 3
+        },
+        "command.retrieve:imperative:unmarked | theme:supported | no_owned_constraint": {
+          "all": 3,
+          "sole": 3
+        },
+        "command.rewrite:imperative:unmarked | theme:alternatives | no_owned_constraint": {
+          "all": 3,
+          "sole": 3
+        },
+        "command.translate:imperative:unmarked | target_language:open + theme:supported | no_owned_constraint": {
+          "all": 3,
+          "sole": 3
+        },
+        "command.retrieve:imperative:unmarked | theme:alternatives | no_owned_constraint": {
+          "all": 2,
+          "sole": 2
+        },
+        "command.rewrite:interrogative:unmarked | theme:supported | no_owned_constraint": {
+          "all": 2,
+          "sole": 2
+        },
+        "command.communicate:interrogative:unmarked | recipient:open + theme:supported | no_owned_constraint": {
+          "all": 1,
+          "sole": 1
+        },
+        "command.rewrite:imperative:unmarked | theme:supported | constraint_present": {
+          "all": 1,
+          "sole": 1
+        },
+        "command.rewrite:interrogative:unmarked | theme:open | no_owned_constraint": {
+          "all": 1,
+          "sole": 1
+        },
+        "command.translate:imperative:unmarked | target_language:supported + theme:open | no_owned_constraint": {
+          "all": 1,
+          "sole": 1
+        },
+        "command.translate:interrogative:unmarked | target_language:supported + theme:open | no_owned_constraint": {
+          "all": 1,
+          "sole": 1
+        },
+        "command.convert:imperative:unmarked | target_format:open + theme:supported | no_owned_constraint": {
+          "all": 1,
+          "sole": 0
+        },
+        "command.retrieve:interrogative:unmarked | theme:open | no_owned_constraint": {
+          "all": 1,
+          "sole": 0
+        }
+      },
+      "recordReceiptShapes": {},
+      "advisoryMethods": {
+        "requested_action | none": {
+          "all": 504,
+          "sole": 358
+        },
+        "information_question | none": {
+          "all": 465,
+          "sole": 334
+        },
+        "requested_action | artifact_structure_specification:eligible": {
+          "all": 101,
+          "sole": 101
+        },
+        "requested_action | artifact_structure_specification:pending": {
+          "all": 35,
+          "sole": 21
+        },
+        "information_question | artifact_structure_specification:pending": {
+          "all": 5,
+          "sole": 4
+        },
+        "information_question | delivery_readiness_assessment:pending": {
+          "all": 1,
+          "sole": 1
+        }
+      },
+      "prepared": 101,
+      "cleanCandidatesForInformationPreparation": {
+        "value | complement | syntax.nominal | no_owned_constraint": {
+          "all": 72,
+          "sole": 72
+        },
+        "manner | modifier | syntax.clause | no_owned_constraint": {
+          "all": 37,
+          "sole": 37
+        },
+        "quantity | complement | syntax.nominal | no_owned_constraint": {
+          "all": 20,
+          "sole": 20
+        },
+        "value | subject | syntax.nominal | no_owned_constraint": {
+          "all": 14,
+          "sole": 14
+        },
+        "selection | subject | syntax.nominal | no_owned_constraint": {
+          "all": 11,
+          "sole": 11
+        },
+        "reason | modifier | syntax.clause | no_owned_constraint": {
+          "all": 10,
+          "sole": 10
+        },
+        "person | complement | syntax.nominal | no_owned_constraint": {
+          "all": 9,
+          "sole": 9
+        },
+        "selection | complement | syntax.nominal | no_owned_constraint": {
+          "all": 4,
+          "sole": 4
+        },
+        "degree | modifier | syntax.clause | no_owned_constraint": {
+          "all": 3,
+          "sole": 3
+        },
+        "person | subject | syntax.nominal | no_owned_constraint": {
+          "all": 3,
+          "sole": 3
+        },
+        "quantity | modifier | syntax.clause | no_owned_constraint": {
+          "all": 3,
+          "sole": 3
+        },
+        "value | oblique | syntax.nominal | no_owned_constraint": {
+          "all": 3,
+          "sole": 3
+        },
+        "place | modifier | syntax.clause | no_owned_constraint": {
+          "all": 2,
+          "sole": 2
+        },
+        "manner | complement | syntax.nominal | no_owned_constraint": {
+          "all": 1,
+          "sole": 1
+        },
+        "quantity | oblique | syntax.nominal | no_owned_constraint": {
+          "all": 1,
+          "sole": 1
+        }
+      }
+    }
+  }
+}

@@ -193,6 +193,89 @@ test('pending reasons and absent inputs select different authored explanations',
   assert.ok(attrValues(blocker, 'evidence').length > 1);
 });
 
+test('a pending question renders its own matrix demand and preserves the exact source and owner', () => {
+  const a6 = plain(`
+@when syntax.clause form=interrogative verb="move" modifier="when"
+@where syntax.clause form=interrogative verb="arrive" complement=$place
+@place syntax.nominal head="where"
+@open syntax.clause form=interrogative verb="remain" subject=$item
+@item syntax.nominal head="cargo"`);
+  const result = realizeNativeObservations(a6.circuit);
+  assert.equal(result.status, 'pending');
+  assert.equal(a6.results.length, 0);
+  assert.equal(result.sentences.length, 3);
+  assert.equal(result.slots.length, 2);
+  const renderedOwners = new Map();
+  for (const sentence of result.sentences) {
+    const obligation = result.circuit.get(field(sentence, 'obligation'));
+    const clause = field(obligation, 'clause');
+    const slot = result.circuit.get(field(sentence, 'slot'));
+    const disposition = result.circuit.get(field(sentence, 'source'));
+    assert.equal(field(disposition, 'status'), 'pending');
+    assert.equal(field(disposition, 'obligation'), obligation.id);
+    if (clause === 'open') {
+      assert.equal(slot, null);
+      assert.equal(field(sentence, 'template'), 'native_cnl.question');
+      continue;
+    }
+    const demand = result.circuit.get(field(slot, 'demand'));
+    const owner = result.circuit.get(field(slot, 'owner'));
+    const preparation = result.circuit.get(field(slot, 'preparation'));
+    assert.equal(field(slot, 'source'), disposition.id);
+    assert.equal(field(demand, 'goal'), field(obligation, 'goal'));
+    assert.equal(field(demand, 'clause'), clause);
+    assert.equal(field(demand, 'scope'), 'matrix');
+    assert.equal(field(slot, 'scope'), 'matrix');
+    assert.equal(field(demand, 'owner'), owner.id);
+    assert.equal(field(preparation, 'obligation'), obligation.id);
+    assert.equal(field(preparation, 'demand'), demand.id);
+    assert.equal(field(preparation, 'owner'), owner.id);
+    assert.ok(attrValues(slot, 'witness').includes(owner.id));
+    assert.ok(attrValues(slot, 'witness').includes(demand.id));
+    assert.ok(attrValues(slot, 'witness').some(id => result.circuit.get(id).type === 'cnl.native_demand_label'));
+    renderedOwners.set(clause, owner.id);
+  }
+  assert.deepEqual(renderedOwners, new Map([['where', 'place'], ['when', 'when']]));
+
+  const supplied = realizeNativeObservations(a6.circuit, {
+    demandCatalog: '@alternate cnl.native_demand_label kind=time label="the requested scheduling point"',
+  });
+  assert.equal(supplied.slots.length, 1);
+  assert.equal(field(supplied.slots[0], 'value'), 'the requested scheduling point');
+  assert.ok(supplied.text.includes('the requested scheduling point'));
+  assert.ok(attrValues(supplied.slots[0], 'witness').includes('alternate'));
+  assert.deepEqual(realizeNativeObservations(a6.circuit, { demandCatalog: '' }).slots, []);
+
+  const placeDemand = a6.circuit.byType('sem.information_demand').find(wire => field(wire, 'clause') === 'where');
+  const crossed = amend(a6.circuit.wires, placeDemand.id, { owner: ['$item'] });
+  assert.throws(() => realizeNativeObservations(crossed), /original demand or scope/u);
+  const preparation = a6.circuit.byType('plan.native_information_preparation').find(wire => field(wire, 'demand') === placeDemand.id);
+  const crossedReply = realizeNativeObservations(amend(crossed, preparation.id, { owner: ['$item'] }));
+  assert.deepEqual(crossedReply.slots.map(wire => field(wire, 'owner')), ['when']);
+});
+
+test('competing matrix demands and nested demands alone do not supply an A7 slot', () => {
+  const ambiguous = plain(`
+@q syntax.clause form=interrogative verb="move" subject=$what complement=$where
+@what syntax.nominal head="what"
+@where syntax.nominal head="where"`);
+  assert.equal(ambiguous.circuit.byType('sem.information_demand').length, 2);
+  const oneVisibleLabel = '@time_or_place cnl.native_demand_label kind=place label="the proposed location"';
+  const ambiguousReply = realizeNativeObservations(ambiguous.circuit, { demandCatalog: oneVisibleLabel });
+  assert.deepEqual(ambiguousReply.slots, []);
+  assert.equal(field(ambiguousReply.sentences[0], 'template'), 'native_cnl.question');
+
+  const nested = plain(`
+@outer syntax.clause form=interrogative verb="know" complement=$recipient
+@recipient syntax.nominal head="you"
+@inner syntax.clause form=interrogative verb="move" modifier="when"
+@attachment syntax.relation from=$outer to=$inner`);
+  assert.deepEqual(nested.circuit.byType('sem.information_demand').map(wire => field(wire, 'scope')), ['nested']);
+  const nestedReply = realizeNativeObservations(nested.circuit);
+  assert.deepEqual(nestedReply.slots, []);
+  assert.equal(field(nestedReply.sentences[0], 'template'), 'native_cnl.dependent');
+});
+
 test('renamed and reordered A6 input yields the same CNL without replay or mutation', () => {
   const a6 = observed(query() + '\n@action syntax.clause form=imperative verb="report"');
   const expected = realizeNativeObservations(a6.circuit);

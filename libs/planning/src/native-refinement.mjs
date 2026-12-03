@@ -10,8 +10,14 @@ const knowledge = path => new URL('../../../knowledge/' + path + '.sop', import.
 const rules = loadGraphRules(knowledge('stages/native-refinement/rules'));
 const policy = parseSop(readFileSync(knowledge('stages/native-refinement/policy'), 'utf8'));
 const gapRules = loadGraphRules(knowledge('stages/native-capability-gaps/planning'));
-const schema = new SchemaValidator([knowledge('schema/planning/native-refinement'), knowledge('schema/planning/native-capability-gaps')]);
+const informationPreparationRules = loadGraphRules(knowledge('stages/native-information-preparation/rules'));
+const informationPreparationPolicy = parseSop(readFileSync(knowledge('stages/native-information-preparation/policy'), 'utf8'));
+const schema = new SchemaValidator([
+  knowledge('schema/planning/native-refinement'), knowledge('schema/planning/native-capability-gaps'),
+  knowledge('schema/planning/native-information-preparation'),
+]);
 export const capabilityGapType = 'plan.capability_gap';
+export const informationPreparationType = 'plan.native_information_preparation';
 const receiptType = 'plan.refinement_receipt';
 const refinementType = 'plan.goal_refinement';
 export const readStepTypes = new Set(['plan.declarative_read_step', 'plan.captured_record_step']);
@@ -27,7 +33,8 @@ function validate(wires, referenceWires = []) {
   check(ok, violations[0]?.kind);
 }
 
-validate(policy);
+validate([...policy, ...informationPreparationPolicy]);
+check(informationPreparationPolicy.length === 1, 'expected one information preparation policy');
 const priorities = policy.filter(wire => wire.type === 'plan.native_refinement_priority');
 export const refinementReplay = new Map(policy.filter(wire => wire.type === 'plan.native_refinement_replay')
   .map(wire => [attrFirst(wire, 'method'), attrFirst(wire, 'step_type')]));
@@ -35,21 +42,30 @@ for (const slot of ['rank', 'reason']) {
   check(new Set(priorities.map(wire => attrFirst(wire, slot))).size === priorities.length, 'ambiguous blocker policy');
 }
 
-export function projectRefinementWires(wires) {
+function installPolicy(wires, declarations) {
   const reserved = new Set(wires.map(wire => wire.id));
-  const installedPolicy = policy.map(wire => {
+  return declarations.map(wire => {
     let id = wire.id;
     while (reserved.has(id)) id += '.policy';
     reserved.add(id);
     return id === wire.id ? wire : { ...wire, id };
   });
-  const { firings } = runGraphProgram([...wires, ...installedPolicy], rules, { addressScope: 'native_refinement' });
+}
+
+export function projectRefinementWires(wires) {
+  const { firings } = runGraphProgram([...wires, ...installPolicy(wires, policy)], rules, { addressScope: 'native_refinement' });
   return firings.flatMap(firing => firing.produced.filter(wire => outputTypes.has(wire.type)));
 }
 
 export function projectPlanningCapabilityGaps(wires) {
   const { firings } = runGraphProgram(wires, gapRules, { addressScope: 'planning_capability_gaps' });
   return firings.flatMap(firing => firing.produced);
+}
+
+export function projectInformationPreparations(wires) {
+  const seed = [...wires, ...installPolicy(wires, informationPreparationPolicy)];
+  const { firings } = runGraphProgram(seed, informationPreparationRules, { addressScope: 'native_information_preparation' });
+  return firings.flatMap(firing => firing.produced.filter(wire => wire.type === informationPreparationType));
 }
 
 /** Refine a verified native planning handoff into advisory evidence and pending work. */
@@ -63,8 +79,10 @@ export function refinePlanningGoals(source) {
   }
   const ids = new Set(wires.map(wire => wire.id));
   const refinementWires = projectRefinementWires(wires);
-  const capabilityGaps = projectPlanningCapabilityGaps([...wires, ...refinementWires]);
-  const produced = [...refinementWires, ...capabilityGaps];
+  const refinementCircuit = [...wires, ...refinementWires];
+  const capabilityGaps = projectPlanningCapabilityGaps(refinementCircuit);
+  const informationPreparations = projectInformationPreparations(refinementCircuit);
+  const produced = [...refinementWires, ...capabilityGaps, ...informationPreparations];
   check(produced.every(wire => !ids.has(wire.id)), 'generated address conflicts with A3 evidence');
   validate(produced, wires);
   const circuit = new Circuit([...wires, ...produced]);
@@ -77,5 +95,5 @@ export function refinePlanningGoals(source) {
   check(receipts.length === 1 && refinements.length === covered.size
     && preservation.obligations.length === covered.size && preservation.obligations.every(wire => covered.has(wire.id))
     && attrValues(receipt, 'refinement').length === refinements.length, 'projection must account for every obligation exactly once');
-  return { status: attrFirst(receipt, 'status'), receipt, refinements, steps, provisionalSubgoals, capabilityGaps, circuit };
+  return { status: attrFirst(receipt, 'status'), receipt, refinements, steps, provisionalSubgoals, capabilityGaps, informationPreparations, circuit };
 }

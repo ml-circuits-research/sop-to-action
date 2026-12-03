@@ -1,0 +1,387 @@
+{
+  "source": {
+    "sqliteSha256": "a0b650c51936a0e3179e8c52b3ccff51da7b8b55e6c01405d6906e73db38742d",
+    "contextFrames": 4,
+    "contextPolicySha256": "73525c7af2b211d46701be986cadc7433f0a8744729939420b481ee5840b8439",
+    "official": {
+      "mtbench": {
+        "turns": 160,
+        "fixtureSha256": "18ce02f3ce9cadcb02ad397d4d91641addc9daa4feaa01240fcd98cb9b8e6186",
+        "captureSha256": "c572ecb73a755078bf34148707bcefb0e43f3e1bd0dc154abbc75ad225fb42cd"
+      },
+      "ifeval": {
+        "turns": 220,
+        "fixtureSha256": "72ee2e562ae9d2a1aa8e8ec5d66cd07a2c555fc605ea8eea7a7791a327c6e963",
+        "captureSha256": "8d1d702c30ab8f28286d8bd650b425dadef08edb9c3c48197c69239b71db0f93"
+      },
+      "arc": {
+        "turns": 100,
+        "fixtureSha256": "23252fe311a44979e9c975374aec580bf4e15dd95ef3cc87c4358e1bc13b763d",
+        "captureSha256": "b632308273fc1a01c3c5b373036147200eae0d4725ca08c54daf2119327edc52"
+      }
+    },
+    "natural": {
+      "version": 1,
+      "sha256": "111796b4242ad7bd8d56500e6b02cfb147106818c86a1bfb1ddfd6768845c0f5",
+      "source": [
+        "1421814177721ea5f9a15a94f1069cd56456cac230a77997d37f4b802c866658",
+        "98e8ca79c056c57ff0e042be3ef123ff4e0f32297758ef360946a06b8c932b71"
+      ],
+      "conversations": 631,
+      "turns": 1358
+    },
+    "realizationWorldSha256": {
+      "knowledge/schema/realization/native-observations.sop": "b6300f4f1c9966c89d8aa9d5e64f73d685b55caf5fbf32d2d0c2a980e1f38b3e",
+      "knowledge/stages/native-realization/catalog.sop": "ec3a873dd527f204f98810aca064b835ddb671b1c7ac608d21d00bb4cad26c5f",
+      "knowledge/stages/native-realization/rules.sop": "3c1b1e8f95842d39f8ddbb8436437458cda351a36c82a5b6eac7f0c0b56619f1",
+      "knowledge/stages/native-realization/repetition.sop": "189269d98d5f0c5729c433b757c4dc583a7d7a5271539b38a10b89b38cd08812"
+    }
+  },
+  "panels": {
+    "official": {
+      "turns": 480,
+      "sentences": 762,
+      "resultSentences": 5,
+      "resultTurns": 2,
+      "dispositions": 696,
+      "receiptSentences": 61,
+      "dispositionSlots": {
+        "predicate": 313,
+        "none": 383
+      },
+      "templates": {
+        "native_cnl.action_named": 313,
+        "native_cnl.dependent": 154,
+        "native_cnl.composite": 77,
+        "native_cnl.no_licensed_goal": 39,
+        "native_cnl.question": 130,
+        "native_cnl.missing_syntax": 22,
+        "native_cnl.target": 20,
+        "native_cnl.record_candidate": 5,
+        "native_cnl.role": 2
+      },
+      "dispositionReasons": {
+        "method_missing": 443,
+        "dependent_scope_open": 154,
+        "composite_activation_unresolved": 77,
+        "response_target_unresolved": 20,
+        "goal_role_unresolved": 2
+      },
+      "completeBlockerShapes": {
+        "method_missing": 443,
+        "dependent_scope_open + method_missing": 154,
+        "composite_activation_unresolved": 52,
+        "composite_activation_unresolved + dependent_scope_open": 25,
+        "method_missing + response_target_unresolved": 19,
+        "dependent_scope_open + method_missing + response_target_unresolved": 1,
+        "goal_role_unresolved + method_missing": 1,
+        "composite_activation_unresolved + goal_role_unresolved": 1
+      },
+      "genericQuestionDemandShapes": {
+        "none": 43,
+        "unique:manner": 9,
+        "unique:value": 34,
+        "unique:place": 2,
+        "unique:quantity": 4,
+        "unique:selection": 36,
+        "unique:reason": 2
+      },
+      "namedActionParameterShapes": {
+        "unique-direct": 113,
+        "no-direct": 200
+      },
+      "repeatedTurns": 41,
+      "repeatedSentenceExcess": 49,
+      "repeatedByTemplate": {
+        "native_cnl.dependent": 22,
+        "native_cnl.question": 8,
+        "native_cnl.composite": 4,
+        "native_cnl.target": 13,
+        "native_cnl.action_named": 2
+      },
+      "repeatedWithDifferentBlockers": 2,
+      "repeatedExcessWithDifferentBlockers": 3,
+      "repeatCompositionTurns": 41,
+      "repeatCompositionGroups": 41,
+      "repeatCompositionMembers": 90,
+      "repeatCompositionExcessRemoved": 49,
+      "recordListTurns": 1,
+      "recordListGroups": 1,
+      "recordListMembers": 3,
+      "sameRecordListWithDifferentSource": 0,
+      "compositeMemberCounts": {
+        "1": 34,
+        "2": 42,
+        "3": 2
+      },
+      "compositeMemberArgumentShapes": {
+        "none": 47,
+        "nominal_qualifier": 31
+      },
+      "capabilityGapTurns": 383,
+      "dispositionsBackedByCapabilityGap": 618,
+      "capabilityGapShapes": {
+        "sem.native_event_role": 140,
+        "none": 342,
+        "sem.information_demand": 136
+      },
+      "informationPreparations": 137,
+      "enrichedTurns": 84,
+      "enrichedSentences": 87,
+      "enrichedByDemandKind": {
+        "manner": 9,
+        "value": 34,
+        "place": 2,
+        "quantity": 4,
+        "selection": 36,
+        "reason": 2
+      },
+      "enrichedByOwnerType": {
+        "syntax.clause": 13,
+        "syntax.nominal": 74
+      },
+      "replyShapes": 175,
+      "mostCommonReplyShapeTurns": 64,
+      "topThreeReplyShapeTurns": 157,
+      "enrichedExactReplyStrings": 192,
+      "exactReplyStrings": 175
+    },
+    "natural": {
+      "turns": 1358,
+      "sentences": 1650,
+      "resultSentences": 37,
+      "resultTurns": 17,
+      "dispositions": 1277,
+      "receiptSentences": 336,
+      "dispositionSlots": {
+        "none": 797,
+        "predicate": 480
+      },
+      "templates": {
+        "native_cnl.no_licensed_goal": 312,
+        "native_cnl.question": 339,
+        "native_cnl.action_named": 480,
+        "native_cnl.composite": 163,
+        "native_cnl.dependent": 225,
+        "native_cnl.target": 69,
+        "native_cnl.record_candidate": 37,
+        "native_cnl.pending": 1,
+        "native_cnl.missing_syntax": 24
+      },
+      "dispositionReasons": {
+        "method_missing": 819,
+        "composite_activation_unresolved": 163,
+        "dependent_scope_open": 225,
+        "response_target_unresolved": 69,
+        "record_lookup_open": 1
+      },
+      "completeBlockerShapes": {
+        "method_missing": 819,
+        "composite_activation_unresolved + dependent_scope_open": 58,
+        "dependent_scope_open + method_missing": 225,
+        "method_missing + response_target_unresolved": 57,
+        "composite_activation_unresolved": 105,
+        "record_lookup_open": 1,
+        "dependent_scope_open + method_missing + response_target_unresolved": 10,
+        "relation_evidence_open + response_target_unresolved": 1,
+        "composite_activation_unresolved + response_target_unresolved": 1
+      },
+      "genericQuestionDemandShapes": {
+        "none": 146,
+        "unique:quantity": 24,
+        "unique:person": 12,
+        "unique:value": 89,
+        "unique:reason": 10,
+        "unique:selection": 15,
+        "unique:place": 2,
+        "unique:manner": 38,
+        "unique:degree": 3
+      },
+      "namedActionParameterShapes": {
+        "no-direct": 348,
+        "unique-direct": 123,
+        "open-reference": 3,
+        "multiple-direct": 6
+      },
+      "repeatedTurns": 70,
+      "repeatedSentenceExcess": 82,
+      "repeatedByTemplate": {
+        "native_cnl.question": 22,
+        "native_cnl.target": 35,
+        "native_cnl.dependent": 10,
+        "native_cnl.composite": 7,
+        "native_cnl.action_named": 8
+      },
+      "repeatedWithDifferentBlockers": 15,
+      "repeatedExcessWithDifferentBlockers": 16,
+      "repeatCompositionTurns": 70,
+      "repeatCompositionGroups": 74,
+      "repeatCompositionMembers": 156,
+      "repeatCompositionExcessRemoved": 82,
+      "recordListTurns": 6,
+      "recordListGroups": 6,
+      "recordListMembers": 17,
+      "sameRecordListWithDifferentSource": 0,
+      "compositeMemberCounts": {
+        "1": 98,
+        "2": 58,
+        "3": 5,
+        "4": 3
+      },
+      "compositeMemberArgumentShapes": {
+        "none": 124,
+        "nominal_qualifier": 40
+      },
+      "capabilityGapTurns": 889,
+      "dispositionsBackedByCapabilityGap": 1111,
+      "capabilityGapShapes": {
+        "none": 661,
+        "sem.information_demand": 257,
+        "sem.native_event_role": 191,
+        "sem.information_demand + sem.native_event_role": 2
+      },
+      "informationPreparations": 275,
+      "enrichedTurns": 186,
+      "enrichedSentences": 193,
+      "enrichedByDemandKind": {
+        "quantity": 24,
+        "person": 12,
+        "value": 89,
+        "reason": 10,
+        "selection": 15,
+        "place": 2,
+        "manner": 38,
+        "degree": 3
+      },
+      "enrichedByOwnerType": {
+        "syntax.nominal": 138,
+        "syntax.clause": 55
+      },
+      "replyShapes": 238,
+      "mostCommonReplyShapeTurns": 312,
+      "topThreeReplyShapeTurns": 707,
+      "enrichedExactReplyStrings": 259,
+      "exactReplyStrings": 238
+    },
+    "all": {
+      "turns": 1838,
+      "sentences": 2412,
+      "resultSentences": 42,
+      "resultTurns": 19,
+      "dispositions": 1973,
+      "receiptSentences": 397,
+      "dispositionSlots": {
+        "none": 1180,
+        "predicate": 793
+      },
+      "templates": {
+        "native_cnl.no_licensed_goal": 351,
+        "native_cnl.question": 469,
+        "native_cnl.action_named": 793,
+        "native_cnl.composite": 240,
+        "native_cnl.dependent": 379,
+        "native_cnl.target": 89,
+        "native_cnl.record_candidate": 42,
+        "native_cnl.pending": 1,
+        "native_cnl.missing_syntax": 46,
+        "native_cnl.role": 2
+      },
+      "dispositionReasons": {
+        "method_missing": 1262,
+        "composite_activation_unresolved": 240,
+        "dependent_scope_open": 379,
+        "response_target_unresolved": 89,
+        "record_lookup_open": 1,
+        "goal_role_unresolved": 2
+      },
+      "completeBlockerShapes": {
+        "method_missing": 1262,
+        "composite_activation_unresolved + dependent_scope_open": 83,
+        "dependent_scope_open + method_missing": 379,
+        "method_missing + response_target_unresolved": 76,
+        "composite_activation_unresolved": 157,
+        "record_lookup_open": 1,
+        "dependent_scope_open + method_missing + response_target_unresolved": 11,
+        "relation_evidence_open + response_target_unresolved": 1,
+        "composite_activation_unresolved + response_target_unresolved": 1,
+        "goal_role_unresolved + method_missing": 1,
+        "composite_activation_unresolved + goal_role_unresolved": 1
+      },
+      "genericQuestionDemandShapes": {
+        "none": 189,
+        "unique:quantity": 28,
+        "unique:person": 12,
+        "unique:value": 123,
+        "unique:reason": 12,
+        "unique:selection": 51,
+        "unique:place": 4,
+        "unique:manner": 47,
+        "unique:degree": 3
+      },
+      "namedActionParameterShapes": {
+        "no-direct": 548,
+        "unique-direct": 236,
+        "open-reference": 3,
+        "multiple-direct": 6
+      },
+      "repeatedTurns": 111,
+      "repeatedSentenceExcess": 131,
+      "repeatedByTemplate": {
+        "native_cnl.question": 30,
+        "native_cnl.target": 48,
+        "native_cnl.dependent": 32,
+        "native_cnl.composite": 11,
+        "native_cnl.action_named": 10
+      },
+      "repeatedWithDifferentBlockers": 17,
+      "repeatedExcessWithDifferentBlockers": 19,
+      "repeatCompositionTurns": 111,
+      "repeatCompositionGroups": 115,
+      "repeatCompositionMembers": 246,
+      "repeatCompositionExcessRemoved": 131,
+      "recordListTurns": 7,
+      "recordListGroups": 7,
+      "recordListMembers": 20,
+      "sameRecordListWithDifferentSource": 0,
+      "compositeMemberCounts": {
+        "1": 132,
+        "2": 100,
+        "3": 7,
+        "4": 3
+      },
+      "compositeMemberArgumentShapes": {
+        "none": 171,
+        "nominal_qualifier": 71
+      },
+      "capabilityGapTurns": 1272,
+      "dispositionsBackedByCapabilityGap": 1729,
+      "capabilityGapShapes": {
+        "none": 1003,
+        "sem.information_demand": 393,
+        "sem.native_event_role": 331,
+        "sem.information_demand + sem.native_event_role": 2
+      },
+      "informationPreparations": 412,
+      "enrichedTurns": 270,
+      "enrichedSentences": 280,
+      "enrichedByDemandKind": {
+        "quantity": 28,
+        "person": 12,
+        "value": 123,
+        "reason": 12,
+        "selection": 51,
+        "place": 4,
+        "manner": 47,
+        "degree": 3
+      },
+      "enrichedByOwnerType": {
+        "syntax.nominal": 212,
+        "syntax.clause": 68
+      },
+      "replyShapes": 381,
+      "mostCommonReplyShapeTurns": 351,
+      "topThreeReplyShapeTurns": 864,
+      "enrichedExactReplyStrings": 410
+    }
+  }
+}

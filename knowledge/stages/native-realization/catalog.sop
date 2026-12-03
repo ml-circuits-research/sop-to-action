@@ -37,10 +37,24 @@
   pattern="I haven’t established how to carry out the “{predicate}” request."
 @native_cnl.action cnl.native_template kind=disposition reason=method_missing refinement=requested_action rank=18
   pattern="I haven’t established how to carry out this request."
-@native_cnl.question cnl.native_template kind=disposition reason=method_missing refinement=information_question rank=19
+@native_cnl.question_demand cnl.native_template kind=disposition reason=method_missing refinement=information_question rank=19 field=demand
+  pattern="I don’t have a supported way to determine {demand} here."
+@native_cnl.question cnl.native_template kind=disposition reason=method_missing refinement=information_question rank=25
   pattern="I don’t have a supported way to answer this part of the question."
-@native_cnl.pending cnl.native_template kind=disposition status=pending rank=20
+@native_cnl.pending cnl.native_template kind=disposition status=pending rank=26
   pattern="This part of the request remains unresolved."
+
+@native_cnl.demand.value cnl.native_demand_label kind=value label="the requested value"
+@native_cnl.demand.quantity cnl.native_demand_label kind=quantity label="the requested quantity"
+@native_cnl.demand.person cnl.native_demand_label kind=person label="the person’s identity"
+@native_cnl.demand.reason cnl.native_demand_label kind=reason label="the reason"
+@native_cnl.demand.selection cnl.native_demand_label kind=selection label="which option applies"
+@native_cnl.demand.place cnl.native_demand_label kind=place label="the requested location"
+@native_cnl.demand.manner cnl.native_demand_label kind=manner label="how it happens or how to do it"
+@native_cnl.demand.degree cnl.native_demand_label kind=degree label="the requested extent"
+@native_cnl.demand.time cnl.native_demand_label kind=time label="the requested time"
+@native_cnl.demand.possessor cnl.native_demand_label kind=possessor label="whose it is"
+@native_cnl.demand.frequency cnl.native_demand_label kind=frequency label="how often it occurs"
 
 @native_cnl.unnamed_value cnl.native_template kind=observation status=projected rank=21 field=subject field=relation
   pattern="The captured graph contains a value for the {relation} of {subject}, but I don’t have a display name for that value."
@@ -77,6 +91,8 @@
   pattern="I haven’t established how to carry out the {count} “{predicate}” requests."
 @native_cnl.group_question cnl.native_group_policy template=$native_cnl.question scope=reply
   pattern="I don’t have a supported way to answer {count} parts of the question."
+@native_cnl.group_question_demand cnl.native_group_policy template=$native_cnl.question_demand scope=reply
+  pattern="For {count} parts, I don’t have a supported way to determine {demand}."
 @native_cnl.group_pending cnl.native_group_policy template=$native_cnl.pending scope=reply
   pattern="{count} parts of the request remain unresolved."
 @native_cnl.group_unnamed_value cnl.native_group_policy template=$native_cnl.unnamed_value scope=observation_key
