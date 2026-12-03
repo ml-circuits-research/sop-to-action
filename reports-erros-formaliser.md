@@ -2,6 +2,14 @@
 
 The semantic library takes the supplied syntax circuit as its input. This log records suspected upstream issues encountered during that work. A downstream failure alone does not establish a reader error. The examples below are observations from recorded runs; they are not an estimate of the formaliser’s error rate.
 
+## Cross-session status
+
+The syntax team publishes its handoff in [soplang-nlu/fixed_failures.md](https://github.com/ml-circuits-research/soplang-nlu/blob/main/fixed_failures.md). At its update `14804b1` on 2026-12-03, **Ready to replay** was **no**. The 36 public missing readings and the reported structural cases remain open here. The syntax team's intermediate recovery counts are provisional.
+
+When the handoff names a ready commit, replay the affected public cases at that revision using the original one-reading configuration. Track any recovery from additional beam candidates separately. Verify the reported structural attachment for structure cases. Remove accepted cases from the open list and record the verifying revision and counts. For a disagreement, keep the case open with the observed wire or missing reading and the replay settings. Historical benchmark receipts keep their original hashes.
+
+## Open structural observations
+
 | Case | Recorded syntax | Why it was flagged | Evidence |
 | --- | --- | --- | --- |
 | “What does kinetic energy mean?” | The interrogative has “kinetic energy” as subject. “What” belongs to a separate fragment. | The question word and predicate have different clause owners. The definition rule could not connect them. | [Recorded live observation and controlled comparison](docs/semantic-stage.md#required-evidence-and-unresolved-inputs) |
