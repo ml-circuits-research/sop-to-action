@@ -1,0 +1,5 @@
+# Independently authored English subject-to-value orientations. Matching a
+# generated display name alone never grants this role.
+@native_property.occupation sem.native_property_orientation predicate="http://www.wikidata.org/prop/direct/P106" head="occupation" direction=outgoing
+@native_property.country sem.native_property_orientation predicate="http://www.wikidata.org/prop/direct/P17" head="country" direction=outgoing
+@native_property.genre sem.native_property_orientation predicate="http://www.wikidata.org/prop/direct/P136" head="genre" direction=outgoing

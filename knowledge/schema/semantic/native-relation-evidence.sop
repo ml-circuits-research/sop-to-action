@@ -34,3 +34,58 @@
 @sem.native_relation_assessment core.type of=sem.native_relation_assessment closed=true
 @sem.native_relation_assessment.scope core.slot of=sem.native_relation_assessment key=scope kind=ref type=sem.native_relation_scope required=true
 @sem.native_relation_assessment.status core.slot of=sem.native_relation_assessment key=status kind=atom enum=open enum=supported enum=tied required=true
+
+@sem.native_relation_scope.orientation core.slot of=sem.native_relation_scope key=orientation kind=ref type=sem.native_property_orientation
+@sem.native_property_orientation core.type of=sem.native_property_orientation closed=true
+@sem.native_property_orientation.head core.slot of=sem.native_property_orientation key=head kind=string required=true
+@sem.native_property_orientation.predicate core.slot of=sem.native_property_orientation key=predicate kind=string required=true
+@sem.native_property_orientation.direction core.slot of=sem.native_property_orientation key=direction kind=atom enum=outgoing required=true
+
+@sem.native_property_candidate core.type of=sem.native_property_candidate closed=true
+@sem.native_property_candidate.goal core.slot of=sem.native_property_candidate key=goal kind=ref type=sem.request_goal required=true
+@sem.native_property_candidate.clause core.slot of=sem.native_property_candidate key=clause kind=ref type=syntax.clause required=true
+@sem.native_property_candidate.property core.slot of=sem.native_property_candidate key=property kind=ref type=syntax.nominal required=true
+@sem.native_property_candidate.owner core.slot of=sem.native_property_candidate key=owner kind=ref type=syntax.nominal required=true
+@sem.native_property_candidate.relation core.slot of=sem.native_property_candidate key=relation kind=ref type=syntax.relation required=true
+@sem.native_property_candidate.slot core.slot of=sem.native_property_candidate key=slot kind=atom enum=subject enum=complement required=true
+@sem.native_property_candidate.lexeme core.slot of=sem.native_property_candidate key=lexeme kind=ref type=relation.lexeme required=true
+@sem.native_property_candidate.policy core.slot of=sem.native_property_candidate key=policy kind=ref type=sem.native_relation_policy required=true
+@sem.native_property_candidate.direction core.slot of=sem.native_property_candidate key=direction kind=atom enum=unresolved required=true
+
+@sem.native_property_probe core.type of=sem.native_property_probe closed=true
+@sem.native_property_probe.candidate core.slot of=sem.native_property_probe key=candidate kind=ref type=sem.native_property_candidate required=true
+@sem.native_property_probe.anchor core.slot of=sem.native_property_probe key=anchor kind=ref type=syntax.nominal required=true
+@sem.native_property_probe.direction core.slot of=sem.native_property_probe key=direction kind=atom enum=outgoing enum=incoming required=true
+@sem.native_property_probe.status core.slot of=sem.native_property_probe key=status kind=atom required=true enum=unavailable enum=unmatched_label enum=ambiguous_label enum=no_edge enum=observed enum=invalid_evidence enum=budget_exceeded
+@sem.native_property_probe.term core.slot of=sem.native_property_probe key=term kind=string
+
+@sem.native_property_observation core.type of=sem.native_property_observation closed=true
+@sem.native_property_observation.probe core.slot of=sem.native_property_observation key=probe kind=ref type=sem.native_property_probe required=true
+@sem.native_property_observation.subject core.slot of=sem.native_property_observation key=subject kind=string required=true
+@sem.native_property_observation.predicate core.slot of=sem.native_property_observation key=predicate kind=string required=true
+@sem.native_property_observation.object core.slot of=sem.native_property_observation key=object kind=string required=true
+@sem.native_property_observation.source core.slot of=sem.native_property_observation key=source kind=atom required=true
+@sem.native_property_observation.source_id core.slot of=sem.native_property_observation key=source_id kind=string required=true
+
+@ground.native_property_curated core.type of=ground.native_property_curated closed=true
+@ground.native_property_curated.lexeme core.slot of=ground.native_property_curated key=lexeme kind=ref type=relation.lexeme required=true
+@ground.native_property_probe_policy core.type of=ground.native_property_probe_policy closed=true
+@ground.native_property_probe_policy.direction core.slot of=ground.native_property_probe_policy key=direction kind=atom enum=outgoing enum=incoming required=true
+@ground.native_property_scope_conflict core.type of=ground.native_property_scope_conflict closed=true
+@ground.native_property_scope_conflict.scope core.slot of=ground.native_property_scope_conflict key=scope kind=ref type=sem.native_relation_scope required=true
+@ground.native_property_read_route core.type of=ground.native_property_read_route closed=true
+@ground.native_property_read_route.scope core.slot of=ground.native_property_read_route key=scope kind=ref type=sem.native_relation_scope required=true
+@ground.native_property_read_route.orientation core.slot of=ground.native_property_read_route key=orientation kind=ref type=sem.native_property_orientation
+@ground.native_property_probe_intent core.type of=ground.native_property_probe_intent closed=true
+@ground.native_property_probe_intent.candidate core.slot of=ground.native_property_probe_intent key=candidate kind=ref type=sem.native_property_candidate required=true
+@ground.native_property_probe_intent.nominal core.slot of=ground.native_property_probe_intent key=nominal kind=ref type=syntax.nominal required=true
+@ground.native_property_probe_intent.lexeme core.slot of=ground.native_property_probe_intent key=lexeme kind=ref type=relation.lexeme required=true
+@ground.native_property_probe_intent.label core.slot of=ground.native_property_probe_intent key=label kind=string required=true
+@ground.native_property_probe_intent.direction core.slot of=ground.native_property_probe_intent key=direction kind=atom enum=outgoing enum=incoming required=true
+
+@sem.native_property_candidate.reason core.slot of=sem.native_property_candidate key=reason kind=atom enum=lexical_ambiguity enum=direction_unlicensed required=true
+@ground.native_property_lexical_conflict core.type of=ground.native_property_lexical_conflict closed=true
+@ground.native_property_lexical_conflict.scope core.slot of=ground.native_property_lexical_conflict key=scope kind=ref type=sem.native_relation_scope required=true
+@ground.native_property_candidate_reason core.type of=ground.native_property_candidate_reason closed=true
+@ground.native_property_candidate_reason.scope core.slot of=ground.native_property_candidate_reason key=scope kind=ref type=sem.native_relation_scope required=true
+@ground.native_property_candidate_reason.reason core.slot of=ground.native_property_candidate_reason key=reason kind=atom enum=lexical_ambiguity enum=direction_unlicensed required=true

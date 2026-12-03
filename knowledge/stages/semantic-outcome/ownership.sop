@@ -10,3 +10,6 @@
 @goal_members.conversation_possessive sem.goal_membership owner=sem.conversation_role member=sem.conversation_possessive field=possessor
 @goal_members.information_demand sem.goal_membership owner=sem.request_goal member=sem.information_demand field=goal
 @goal_members.owned_response_constraint sem.goal_membership owner=sem.request_goal member=sem.owned_response_constraint_candidate field=goal
+@goal_members.native_property_candidate sem.goal_membership owner=sem.request_goal member=sem.native_property_candidate field=goal
+@goal_members.native_property_probe sem.goal_membership owner=sem.native_property_candidate member=sem.native_property_probe field=candidate
+@goal_members.native_property_observation sem.goal_membership owner=sem.native_property_probe member=sem.native_property_observation field=probe

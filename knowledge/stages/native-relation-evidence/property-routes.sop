@@ -1,0 +1,10 @@
+@native_property.curated_capital ground.native_property_curated lexeme=$lex.capital
+@native_property.curated_currency ground.native_property_curated lexeme=$lex.currency
+@native_property.curated_language ground.native_property_curated lexeme=$lex.official_language
+@native_property.curated_motto ground.native_property_curated lexeme=$lex.motto
+@native_property.curated_manufacturer ground.native_property_curated lexeme=$lex.manufacturer
+@native_property.curated_director ground.native_property_curated lexeme=$lex.director
+@native_property.curated_author ground.native_property_curated lexeme=$lex.author
+
+@native_property.probe_outgoing ground.native_property_probe_policy direction=outgoing
+@native_property.probe_incoming ground.native_property_probe_policy direction=incoming

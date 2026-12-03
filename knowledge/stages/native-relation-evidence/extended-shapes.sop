@@ -1,0 +1,3 @@
+# Native possessive marker uses the same property-to-owner orientation as of.
+@native_relation.property_possessive sem.native_relation_policy slot=subject slot=complement marker='s determiner=the
+@native_relation.property_typographic_possessive sem.native_relation_policy slot=subject slot=complement marker=’s determiner=the

@@ -10,7 +10,6 @@
   when="syntax.nominal id=?property fold.head=?head range.count.dependent=\"0 1\""
   unless="syntax.nominal id=?property count.dependent=1 different.fold.dependent=?determiner"
   when="relation.lexeme id=?lexeme fold.head=?head"
-  unless="relation.lexeme fold.head=?head different.id=?lexeme"
   when="syntax.relation id=?relation from=?property to=?owner count.marker=1 fold.marker=?marker count.attachment=0 count.negation=0"
   unless="syntax.relation from=?property fold.marker=?marker different.id=?relation"
   unless="syntax.relation to=?owner different.id=?relation"

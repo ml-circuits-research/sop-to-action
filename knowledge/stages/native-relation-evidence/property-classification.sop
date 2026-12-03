@@ -1,0 +1,65 @@
+# Competing owner, relation and grammatical slot readings preclude even a provisional probe.
+@native_property.competing_owner graph.rule
+  when="sem.native_relation_scope id=?scope goal=?goal clause=?clause property=?property owner=?owner"
+  when="sem.native_relation_scope goal=?goal clause=?clause property=?property different.owner=?owner"
+  emit="ground.native_property_scope_conflict ref.scope=?scope"
+
+@native_property.competing_relation graph.rule
+  when="sem.native_relation_scope id=?scope goal=?goal clause=?clause property=?property relation=?relation"
+  when="sem.native_relation_scope goal=?goal clause=?clause property=?property different.relation=?relation"
+  emit="ground.native_property_scope_conflict ref.scope=?scope"
+
+@native_property.competing_slot graph.rule
+  when="sem.native_relation_scope id=?scope goal=?goal clause=?clause property=?property slot=?slot"
+  when="sem.native_relation_scope goal=?goal clause=?clause property=?property different.slot=?slot"
+  emit="ground.native_property_scope_conflict ref.scope=?scope"
+
+# Competing lexemes under the same typed ownership remain separately visible.
+@native_property.competing_lexeme graph.rule
+  when="sem.native_relation_scope id=?scope goal=?goal clause=?clause property=?property owner=?owner relation=?relation slot=?slot lexeme=?lexeme"
+  when="sem.native_relation_scope goal=?goal clause=?clause property=?property owner=?owner relation=?relation slot=?slot different.lexeme=?lexeme"
+  emit="ground.native_property_lexical_conflict ref.scope=?scope"
+
+# Find routes whose lexical evidence has an already declared subject orientation.
+@native_property.curated_route graph.rule stage=1
+  when="sem.native_relation_scope id=?scope lexeme=?lexeme"
+  unless="ground.native_property_scope_conflict scope=?scope"
+  unless="ground.native_property_lexical_conflict scope=?scope"
+  when="ground.native_property_curated lexeme=?lexeme"
+  emit="ground.native_property_read_route ref.scope=?scope"
+
+@native_property.installed_outgoing_route graph.rule stage=1
+  when="sem.native_relation_scope id=?scope lexeme=?lexeme"
+  unless="ground.native_property_scope_conflict scope=?scope"
+  unless="ground.native_property_lexical_conflict scope=?scope"
+  unless="ground.native_property_curated lexeme=?lexeme"
+  when="relation.lexeme id=?lexeme head=?head predicate=?predicate"
+  when="sem.native_property_orientation id=?grant head=?head predicate=?predicate direction=outgoing"
+  emit="ground.native_property_read_route ref.scope=?scope ref.orientation=?grant"
+
+# Record why these readings remain candidates instead of creating a directed route.
+@native_property.lexical_reason graph.rule stage=2
+  when="ground.native_property_lexical_conflict scope=?scope"
+  emit="ground.native_property_candidate_reason ref.scope=?scope reason=lexical_ambiguity"
+
+@native_property.unknown_direction_reason graph.rule stage=2
+  when="sem.native_relation_scope id=?scope"
+  unless="ground.native_property_lexical_conflict scope=?scope"
+  unless="ground.native_property_read_route scope=?scope"
+  emit="ground.native_property_candidate_reason ref.scope=?scope reason=direction_unlicensed"
+
+@native_property.unresolved_candidate graph.rule stage=3
+  when="sem.native_relation_scope id=?scope goal=?goal clause=?clause property=?property owner=?owner relation=?relation slot=?slot lexeme=?lexeme policy=?policy"
+  when="ground.native_property_candidate_reason scope=?scope reason=?reason"
+  unless="ground.native_property_scope_conflict scope=?scope"
+  emit="sem.native_property_candidate ref.goal=?goal ref.clause=?clause ref.property=?property ref.owner=?owner ref.relation=?relation slot=?slot ref.lexeme=?lexeme ref.policy=?policy direction=unresolved reason=?reason"
+
+# A probe compares graph endpoints only. Explicit goal-local owner evidence is
+# required independently for each candidate before either direction is queried.
+@native_property.probe_intent graph.rule stage=4
+  when="sem.native_property_candidate id=?candidate goal=?goal property=?property owner=?owner relation=?relation lexeme=?lexeme policy=?policy"
+  when="sem.native_relation_scope id=?scope goal=?goal property=?property owner=?owner relation=?relation lexeme=?lexeme policy=?policy"
+  when="sem.native_relation_request id=?request scope=?scope nominal=?owner origin=explicit label=?label"
+  unless="sem.native_relation_request different.id=?request scope=?scope origin=explicit"
+  when="ground.native_property_probe_policy direction=?direction"
+  emit="ground.native_property_probe_intent ref.candidate=?candidate ref.nominal=?owner ref.lexeme=?lexeme string.label=?label direction=?direction"

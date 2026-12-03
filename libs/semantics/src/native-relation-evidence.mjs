@@ -7,19 +7,22 @@ import { attrFirst, attrValues, parseSop } from '../../kernel/src/sop.mjs';
 import { semanticGoalCircuits } from './goal-circuits.mjs';
 import { nativeSemanticStrategy } from './native-strategies.mjs';
 import { interpretSemanticGoals } from './interpret-goals.mjs';
+import { curatedNativePropertyLexicon as lexicon, selectNativeProperties } from './native-property-catalog.mjs';
 import { projectParticipantOptions } from './participant-options.mjs';
 import { dataArray, dataValue } from './syntax-goals.mjs';
 
 const world = name => new URL('../../../knowledge/' + name + '.sop', import.meta.url);
 const rules = name => loadGraphRules(world('stages/native-relation-evidence/' + name));
 const read = name => parseSop(readFileSync(world('stages/' + name), 'utf8'));
-const lexicon = read('relation-evidence/lexicon');
 const policy = read('native-relation-evidence/catalog');
+const extendedShapes = read('native-relation-evidence/extended-shapes');
 const referentialPolicy = read('participant-options/catalog').filter(({ type }) =>
   type === 'sem.participant_reference_form' || type === 'sem.participant_excluded_heads');
 const knowledge = [...lexicon, ...policy];
 const demandRules = [...rules('scope'), ...rules('request')];
 const resolutionRules = rules('resolve');
+const propertyRules = rules('property-classification');
+const propertyRoutes = read('native-relation-evidence/property-routes');
 const schema = new SchemaValidator(['semantic/native-relation-evidence', 'semantic/relation-evidence', 'data/edge']
   .map(name => world('schema/' + name)));
 const scopeType = 'sem.native_relation_scope';
@@ -28,8 +31,12 @@ const receiptType = 'sem.native_relation_receipt';
 const evidenceType = 'sem.native_relation_evidence';
 const assessmentType = 'sem.native_relation_assessment';
 const edgeType = 'kb.edge';
+const candidateType = 'sem.native_property_candidate';
+const probeType = 'sem.native_property_probe';
+const observationType = 'sem.native_property_observation';
+const orientationType = 'sem.native_property_orientation';
 const ownedTypes = new Set([scopeType, requestType, receiptType, evidenceType, assessmentType, edgeType,
-  'relation.lexeme', 'sem.native_relation_policy']);
+  'relation.lexeme', 'sem.native_relation_policy', candidateType, probeType, observationType, orientationType]);
 const graphWindows = parseSop(readFileSync(world('preferences/defaults/native-graph-budget'), 'utf8'));
 const windowSchema = new SchemaValidator([world('schema/semantic/native-graph-budget')]);
 if (graphWindows.length !== 1 || !windowSchema.validate(graphWindows, { strictUnknownTypes: true }).ok) {
@@ -44,7 +51,23 @@ function validate(wires, referenceWires = []) {
   if (!checked.ok) throw new TypeError('Invalid native relation evidence: ' + checked.violations[0].kind);
 }
 
-validate(knowledge);
+validate([...knowledge, ...extendedShapes, ...propertyRoutes]);
+for (const rule of propertyRules) {
+  for (const { type, fields } of rule.emit) {
+    const names = new Set(fields.map(({ slot }) => slot.split('.').at(-1)));
+    if (fields.some(({ slot }) => {
+      const [prefix, name = prefix] = slot.split('.');
+      return !schema.declaresSlot(type, name) || schema.declaresRefSlot(type, name) !== (prefix === 'ref');
+    }) || schema.requiredSlots(type).some(slot => !names.has(slot))) {
+      throw new Error('Undeclared property route output in ' + rule.id);
+    }
+  }
+}
+const curatedRoutes = new Set(propertyRoutes.filter(wire => wire.type === 'ground.native_property_curated')
+  .map(wire => attrFirst(wire, 'lexeme')));
+if (lexicon.length !== curatedRoutes.size || lexicon.some(({ id }) => !curatedRoutes.has(id))) {
+  throw new Error('A curated native property is missing its route declaration');
+}
 
 function admit(wire, type, id) {
   const descriptors = Object.getOwnPropertyDescriptors(wire);
@@ -69,18 +92,23 @@ function admit(wire, type, id) {
   return { id, type, attrs };
 }
 
-function graphObservation(store, request, declaration) {
-  if (!store.graphAvailable) return { status: 'unavailable' };
+function resolveAnchor(store, label, declaration) {
+  if (!store?.graphAvailable) return { status: 'unavailable' };
   const namespace = attrFirst(declaration, 'namespace');
-  const predicate = attrFirst(declaration, 'predicate');
-  const source = attrFirst(declaration, 'source');
-  const terms = store.resolve(attrFirst(request, 'label'), 2, namespace, 'prefix');
+  const terms = store.resolve(label, 2, namespace, 'prefix');
   if (!Array.isArray(terms) || terms.some(term => typeof term !== 'string' || !term.startsWith(namespace)
       || term.length === namespace.length)) return { status: 'invalid_evidence' };
   if (!terms.length) return { status: 'unmatched_label' };
   if (terms.length > 1) return { status: 'ambiguous_label' };
-  const [subject] = terms;
-  const hits = store.neighbors(subject, { predicate, source, limit: edgeBudget + 1 });
+  return { subject: terms[0] };
+}
+
+function observeAnchor(store, anchor, declaration, incoming = false) {
+  if (!anchor.subject) return anchor;
+  const { subject } = anchor;
+  const predicate = attrFirst(declaration, 'predicate');
+  const source = attrFirst(declaration, 'source');
+  const hits = store.neighbors(subject, { predicate, source, limit: edgeBudget + 1, ...(incoming ? { incoming } : {}) });
   if (!Array.isArray(hits)) return { status: 'invalid_evidence' };
   if (hits.length > edgeBudget) return { status: 'budget_exceeded' };
   if (!hits.length) return { status: 'no_edge', subject };
@@ -98,7 +126,7 @@ function graphObservation(store, request, declaration) {
       if (error instanceof TypeError || error instanceof SyntaxError) return { status: 'invalid_evidence' };
       throw error;
     }
-    if (attrFirst(edge, 'subject') !== subject || attrFirst(edge, 'predicate') !== predicate
+    if (attrFirst(edge, incoming ? 'object' : 'subject') !== subject || attrFirst(edge, 'predicate') !== predicate
         || attrFirst(edge, 'source') !== source || !attrFirst(edge, 'object').trim()
         || !attrFirst(edge, 'source_id').trim()) return { status: 'invalid_evidence' };
     const prior = seen.get(edge.id);
@@ -109,15 +137,15 @@ function graphObservation(store, request, declaration) {
   return { status: 'supported', subject, edges };
 }
 
-function retrieve(store, scopes, requests) {
-  const declarations = new Map(lexicon.map(wire => [wire.id, wire]));
+function retrieve(store, scopes, requests, declarations) {
   const scopeById = new Map(scopes.map(wire => [wire.id, wire]));
   const receipts = [];
   const edges = new Map();
   for (const request of requests) {
     const scope = scopeById.get(attrFirst(request, 'scope'));
     const declaration = declarations.get(attrFirst(scope, 'lexeme'));
-    const { status, subject, edges: hits = [] } = graphObservation(store, request, declaration);
+    const anchor = resolveAnchor(store, attrFirst(request, 'label'), declaration);
+    const { status, subject, edges: hits = [] } = observeAnchor(store, anchor, declaration);
     if (hits.some(edge => edges.has(edge.id) && !isDeepStrictEqual(edges.get(edge.id), edge))) {
       throw new TypeError('Knowledge provider returned conflicting native relation edge identities');
     }
@@ -129,10 +157,38 @@ function retrieve(store, scopes, requests) {
   return [...receipts, ...edges.values()];
 }
 
+function provisional(store, intents, declarations) {
+  const probes = [];
+  const observations = [];
+  for (const [candidate, alternatives] of Map.groupBy(intents, wire => attrFirst(wire, 'candidate'))) {
+    const [first] = alternatives;
+    const declaration = declarations.get(attrFirst(first, 'lexeme'));
+    const anchor = resolveAnchor(store, attrFirst(first, 'label'), declaration);
+    for (const intent of alternatives) {
+      const direction = attrFirst(intent, 'direction');
+      const sample = observeAnchor(store, anchor, declaration, direction === 'incoming');
+      const probe = makeWire(candidate + '.' + direction, probeType, {
+        candidate, anchor: attrFirst(intent, 'nominal'), direction,
+        status: sample.status === 'supported' ? 'observed' : sample.status, term: anchor.subject,
+      }, { candidate: 'ref', anchor: 'ref', term: 'string' });
+      probes.push(probe);
+      for (const [index, edge] of (sample.edges ?? []).entries()) {
+        observations.push({ id: probe.id + '.' + (index + 1), type: observationType,
+          attrs: { ...edge.attrs, probe: ['$' + probe.id] } });
+      }
+    }
+  }
+  return { probes, observations };
+}
+
 /** Enrich a strict native goal circuit with verified property-ownership observations. */
-export function projectNativeRelationEvidence(source, { knowledgeStore, priorFrames, strategy } = {}) {
-  if (!knowledgeStore) return interpretSemanticGoals(source, { priorFrames, strategy });
-  const policy = nativeSemanticStrategy(strategy);
+export function projectNativeRelationEvidence(source, { knowledgeStore, priorFrames, strategy, propertyCatalog, propertyShapes } = {}) {
+  if (propertyCatalog !== undefined && propertyCatalog !== 'wikidata5m') throw new TypeError('Unknown native property catalog');
+  if (propertyShapes !== undefined && (propertyShapes !== 'of-and-possessive' || !propertyCatalog)) {
+    throw new TypeError('Unknown native property shape strategy');
+  }
+  if (!knowledgeStore && !propertyCatalog) return interpretSemanticGoals(source, { priorFrames, strategy });
+  const semanticPolicy = nativeSemanticStrategy(strategy);
   const wrapper = source && Object.getOwnPropertyDescriptor(source, 'circuit');
   const circuit = wrapper ? dataValue(wrapper) : source;
   const input = dataArray(Array.isArray(circuit) ? circuit : own(circuit, 'wires'));
@@ -149,19 +205,47 @@ export function projectNativeRelationEvidence(source, { knowledgeStore, priorFra
     if (ownedTypes.has(type)) replay.push(admit(wire, type, id));
     else original.push(wire);
   }
-  const base = projectParticipantOptions(original, { priorFrames, propertyOwners: true, linkedLocalContexts: policy.linkedLocalContexts });
+  const base = projectParticipantOptions(original, { priorFrames, propertyOwners: true, linkedLocalContexts: semanticPolicy.linkedLocalContexts });
   const wires = base.circuit.wires;
-  const seed = [...wires, ...knowledge, ...referentialPolicy.filter(({ id }) => !base.circuit.get(id))];
+  const selection = propertyCatalog
+    ? selectNativeProperties(attrValues(base.outcome, 'syntax').map(id => base.circuit.get(id)), knowledgeStore?.sopCatalog)
+    : undefined;
+  const selected = selection?.selected ?? lexicon;
+  const inventory = [...selected, ...policy, ...(propertyShapes ? extendedShapes : [])];
+  const declarations = new Map(selected.map(wire => [wire.id, wire]));
+  const seed = [...wires, ...inventory, ...referentialPolicy.filter(({ id }) => !base.circuit.get(id))];
   const proposals = runGraphProgram(seed, demandRules, { addressScope: 'native_relation_demand' }).wires;
-  const scopes = proposals.filter(({ type }) => type === scopeType);
-  const requests = proposals.filter(({ type }) => type === requestType);
-  const used = new Set(scopes.flatMap(wire => [...attrValues(wire, 'lexeme'), ...attrValues(wire, 'policy')]));
-  const projected = [...knowledge.filter(({ id }) => used.has(id)), ...scopes, ...requests];
+  const proposedScopes = proposals.filter(({ type }) => type === scopeType);
+  const allRequests = proposals.filter(({ type }) => type === requestType);
+  const applicableGrants = selection?.orientations(new Set(proposedScopes.map(wire => attrFirst(wire, 'lexeme')))) ?? [];
+  const routeInput = [...proposedScopes, ...allRequests, ...selected, ...propertyRoutes, ...applicableGrants];
+  const classified = selection && proposedScopes.length
+    ? runGraphProgram(routeInput, propertyRules, { addressScope: 'native_property_classification' }).firings
+      .flatMap(firing => firing.produced)
+    : [];
+  validate(classified, [...wires, ...routeInput, ...inventory.filter(wire => wire.type === 'sem.native_relation_policy')]);
+  const directed = new Map(classified.filter(wire => wire.type === 'ground.native_property_read_route')
+    .map(wire => [attrFirst(wire, 'scope'), attrFirst(wire, 'orientation')]));
+  const usedGrants = new Set();
+  const scopes = proposedScopes.filter(scope => !selection || directed.has(scope.id)).map(scope => {
+    const grant = directed.get(scope.id);
+    if (!grant) return scope;
+    usedGrants.add(grant);
+    return { ...scope, attrs: { ...scope.attrs, orientation: ['$' + grant] } };
+  });
+  const activeScopeIds = new Set(scopes.map(wire => wire.id));
+  const requests = allRequests.filter(wire => activeScopeIds.has(attrFirst(wire, 'scope')));
+  const candidates = classified.filter(wire => wire.type === candidateType);
+  const intents = classified.filter(wire => wire.type === 'ground.native_property_probe_intent');
+  const used = new Set([...scopes, ...candidates].flatMap(wire => [...attrValues(wire, 'lexeme'), ...attrValues(wire, 'policy')]));
+  const declarationsUsed = inventory.filter(({ id }) => used.has(id));
+  const projected = [...declarationsUsed, ...applicableGrants.filter(({ id }) => usedGrants.has(id)), ...scopes, ...requests];
+  const hypothesis = provisional(knowledgeStore, intents, declarations);
   validate(projected, wires);
-  const observations = retrieve(knowledgeStore, scopes, requests);
+  const observations = retrieve(knowledgeStore, scopes, requests, declarations);
   const resolved = runGraphProgram([...projected, ...observations], resolutionRules, { addressScope: 'native_relation_evidence' })
     .wires.filter(({ type }) => type === evidenceType || type === assessmentType);
-  const evidence = [...projected, ...observations, ...resolved];
+  const evidence = [...projected, ...observations, ...resolved, ...candidates, ...hypothesis.probes, ...hypothesis.observations];
   if (replay.length && !isDeepStrictEqual(replay, evidence)) {
     throw new TypeError('Invalid or conflicting native relation evidence replay');
   }
@@ -172,7 +256,7 @@ export function projectNativeRelationEvidence(source, { knowledgeStore, priorFra
   const enriched = new Circuit([...wires, ...evidence]);
   return {
     ...base,
-    strategy: policy.name,
+    strategy: semanticPolicy.name,
     circuit: enriched,
     goalCircuits: semanticGoalCircuits(enriched),
     relationScopes: scopes,
@@ -180,5 +264,7 @@ export function projectNativeRelationEvidence(source, { knowledgeStore, priorFra
     relationReceipts: observations.filter(({ type }) => type === receiptType),
     relationEvidence: resolved.filter(({ type }) => type === evidenceType),
     relationAssessments: resolved.filter(({ type }) => type === assessmentType),
+    ...(selection ? { propertyCatalog, propertyCatalogSelection: { heads: selection.matchedHeads, declarations: selected.length, provider: selection.provider, sources: selection.provenance(used) },
+      propertyCandidates: candidates, propertyProbes: hypothesis.probes, propertyObservations: hypothesis.observations } : {}),
   };
 }

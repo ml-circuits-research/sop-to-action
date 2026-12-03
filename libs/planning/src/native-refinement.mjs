@@ -3,6 +3,7 @@ import { Circuit } from '../../kernel/src/circuit.mjs';
 import { loadGraphRules, runGraphProgram } from '../../kernel/src/graph-rules.mjs';
 import { SchemaValidator } from '../../kernel/src/schema-validator.mjs';
 import { attrFirst, attrValues, parseSop } from '../../kernel/src/sop.mjs';
+import { hasNativeRelationOrientation } from '../../semantics/src/native-property-catalog.mjs';
 import { admitGoalPreservation } from './goal-preservation-contract.mjs';
 
 const knowledge = path => new URL('../../../knowledge/' + path + '.sop', import.meta.url);
@@ -33,6 +34,11 @@ for (const slot of ['rank', 'reason']) {
 export function refinePlanningGoals(source) {
   const preservation = admitGoalPreservation(source);
   const wires = preservation.circuit.wires;
+  for (const scope of preservation.circuit.byType('sem.native_relation_scope')) {
+    const lexeme = preservation.circuit.get(attrFirst(scope, 'lexeme'));
+    const orientation = preservation.circuit.get(attrFirst(scope, 'orientation'));
+    check(hasNativeRelationOrientation(lexeme, orientation), 'relation scope lacks an installed orientation');
+  }
   const ids = new Set(wires.map(wire => wire.id));
   const reserved = new Set(ids);
   const installedPolicy = policy.map(wire => {

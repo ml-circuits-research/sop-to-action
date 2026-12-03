@@ -2,6 +2,7 @@ import { Circuit } from '../../kernel/src/circuit.mjs';
 import { SchemaValidator } from '../../kernel/src/schema-validator.mjs';
 import { attrFirst as field, attrValues } from '../../kernel/src/sop.mjs';
 import { dataArray, dataValue } from '../../semantics/src/syntax-goals.mjs';
+import { hasNativeRelationOrientation } from '../../semantics/src/native-property-catalog.mjs';
 import { admitGoalPreservation, sameMembership } from './goal-preservation-contract.mjs';
 
 const schema = new SchemaValidator([new URL('../../../knowledge/schema/planning/native-refinement.sop', import.meta.url)]);
@@ -174,6 +175,8 @@ function admitRead(circuit, refinement, obligation) {
     requests.has(field(wire, 'request')) && field(wire, 'status') === 'budget_exceeded'), 'read has unresolved knowledge budget');
   const evidence = circuit.byType('sem.native_relation_evidence').filter(wire => requests.has(field(wire, 'request')));
   const source = circuit.get(field(scope, 'lexeme'));
+  const orientation = circuit.get(field(scope, 'orientation'));
+  check(hasNativeRelationOrientation(source, orientation), 'read scope lacks an installed orientation');
   const subject = field(step, 'subject');
   const predicate = field(step, 'predicate');
   check(predicate === field(source, 'predicate') && sameMembership(attrValues(step, 'evidence'), ids(evidence))
