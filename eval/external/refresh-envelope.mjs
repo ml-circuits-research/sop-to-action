@@ -24,7 +24,12 @@ export async function refreshEnvelope(beforePath, afterPath, createReader = crea
     name: snapshot.reader,
     async parse(text) {
       const old = await stored.parse(text);
-      if (!old.admission && sourceEnvelopeProjection(text).status === 'ordinary') {
+      const projected = sourceEnvelopeProjection(text);
+      const sameBoundary = old.admission && projected.admission
+        && JSON.stringify(Object.entries(old.admission).sort()) === JSON.stringify(Object.entries(projected.admission).sort());
+      const sameQuarantine = !old.admission && projected.status === 'quarantined'
+        && old.sop === null && old.status === 'no-match' && old.candidateCount === 0;
+      if (sameBoundary || sameQuarantine || (!old.admission && projected.status === 'ordinary')) {
         reused++;
         return old;
       }

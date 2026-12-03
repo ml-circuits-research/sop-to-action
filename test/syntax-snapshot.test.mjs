@@ -7,6 +7,41 @@ import { runExternal } from '../eval/external/run.mjs';
 import { loadSyntaxSnapshot, recordingSyntaxReader, replaySyntaxReader } from '../eval/external/syntax-snapshot.mjs';
 import { createSynthesizer } from '../src/index.mjs';
 
+test('selective refresh reuses unchanged supplied directives and their checkpoint identities', async t => {
+  const { refreshEnvelope } = await import('../eval/external/refresh-envelope.mjs');
+  const { readPool, sampleCases } = await import('../eval/external/sample.mjs');
+  const { sourceEnvelopeProjection } = await import('../src/nlu/source-envelope.mjs');
+  const corpus = readPool('wildchat-1m');
+  const binding = { pool: 'wildchat-1m', manifestDigest: corpus.manifestDigest,
+    percent: 1, sampleSeed: 'general-transfer-01', nlu: 'brainvss' };
+  const sample = sampleCases(corpus.cases, binding.percent, binding.sampleSeed);
+  const readerModel = { name: 'recorded-checkpoint', sha256: 'a'.repeat(64) };
+  let bounded = 0;
+  const recorder = recordingSyntaxReader({
+    name: 'brainvss',
+    async parse(text) {
+      const { admission } = sourceEnvelopeProjection(text);
+      bounded += Number(Boolean(admission));
+      return { sop: null, status: 'no-match', candidateCount: 0, readerModel,
+        ...(admission && { admission }) };
+    },
+  }, sample);
+  for (const item of sample) {
+    for (const text of item.turns) await recorder.parse(text);
+  }
+  assert.ok(bounded > 0, 'The replay must include actual delimited source inputs');
+  const path = await snapshotPath(t);
+  recorder.save(path, binding);
+  const before = loadSyntaxSnapshot(path);
+  const result = await refreshEnvelope(path, path + '.new', async () => {
+    throw new Error('An unchanged boundary must not start a reader');
+  });
+  assert.equal(result.refreshed, 0);
+  assert.equal(result.reused, before.parses.length);
+  assert.deepEqual(loadSyntaxSnapshot(path + '.new').parses, before.parses);
+  assert.equal(loadSyntaxSnapshot(path + '.new').parseDigest, before.parseDigest);
+});
+
 async function snapshotPath(t) {
   const directory = await mkdtemp(join(tmpdir(), 'sop-syntax-snapshot-'));
   t.after(() => rm(directory, { recursive: true, force: true }));
