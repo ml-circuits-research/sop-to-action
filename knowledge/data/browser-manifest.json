@@ -1,7 +1,7 @@
 {
-  "bytes": 944275456,
+  "bytes": 944611328,
   "maxBytes": 1073741824,
-  "sqliteSha256": "d29c8a76630a99963929308b65300f8cd9df72512b7413ba430be4086aec607d",
+  "sqliteSha256": "857177c04dfcb13c54c1696679ebf5cf8f66ced990bb748ce96f6722d2b54755",
   "records": {
     "simplewiki": 241787,
     "enwiki": 3708,
@@ -69,16 +69,16 @@
   },
   "format": 2,
   "catalog": {
-    "manifestSha256": "1fb5f9493d0bcdeb97a794d43c9c5854395a98a7812d230e19951bba2f00a994",
+    "manifestSha256": "ee56e39f0e2c80d223a429e54b71df2297c3d8179f78ed6e4832a95e900d2ebf",
     "validation": {
-      "coreDeclarations": 890,
-      "concreteWires": 1276,
-      "graphRules": 359
+      "coreDeclarations": 984,
+      "concreteWires": 1314,
+      "graphRules": 373
     },
-    "wires": 2166,
-    "slots": 9880,
-    "references": 34,
-    "declarations": 887,
+    "wires": 2298,
+    "slots": 10481,
+    "references": 57,
+    "declarations": 981,
     "sources": [
       {
         "world": "a2.command-catalog",
@@ -219,6 +219,13 @@
         "path": "stages/native-relation-evidence/orientation.sop",
         "sha256": "ef00c602102627ef63bb983faed502344b7b206cce73cac04cd054ebae0dcdc0",
         "wires": 3
+      },
+      {
+        "world": "a2.native-relation-evidence",
+        "source": "stages/native-relation-evidence/participant-policy.sop",
+        "path": "stages/native-relation-evidence/participant-policy.sop",
+        "sha256": "a05e7b55f906b35903251d3c3d6f66d26c3fd48c272087466df9659819396994",
+        "wires": 1
       },
       {
         "world": "a2.native-relation-evidence",
@@ -369,6 +376,20 @@
       },
       {
         "world": "a4.methods",
+        "source": "stages/native-methods/context-admission.sop",
+        "path": "stages/native-methods/context-admission.sop",
+        "sha256": "a3640454dde4ad758cb5f25a2f2236f0eb1ab4e72e89cb90a198f6ddaff8d925",
+        "wires": 6
+      },
+      {
+        "world": "a4.methods",
+        "source": "stages/native-methods/context-policy.sop",
+        "path": "stages/native-methods/context-policy.sop",
+        "sha256": "6494ec5c1f271bbec94f93b8ebf8846ec9f6279b46eefe2fa701d93a23e27d10",
+        "wires": 4
+      },
+      {
+        "world": "a4.methods",
         "source": "stages/native-methods/preference-order.sop",
         "path": "stages/native-methods/preference-order.sop",
         "sha256": "421397f4b028a1920d607e7d7944a0e0f10576eaa3577a164f926f82a378cd5a",
@@ -378,8 +399,8 @@
         "world": "a4.methods",
         "source": "stages/native-methods/rules.sop",
         "path": "stages/native-methods/rules.sop",
-        "sha256": "66e5ae32dca44e68e5231b652de8f6609d585c3c8ab69b602b03ec2a8cb8da09",
-        "wires": 33
+        "sha256": "7c9e2d050fde8652aece0baf9975bb41b936aa2214e5d8410d4074c07f44641e",
+        "wires": 37
       },
       {
         "world": "a4.refinement",
@@ -427,8 +448,15 @@
         "world": "a7",
         "source": "stages/native-realization/catalog.sop",
         "path": "stages/native-realization/catalog.sop",
-        "sha256": "267d33e7267928f3d9c90ee58afc48232c555e2b953a903b7513c4af1fba6b76",
-        "wires": 24
+        "sha256": "2b01c2f4250e990737b6d835912bfba1023122b7b92175c432053f278178ef4f",
+        "wires": 43
+      },
+      {
+        "world": "a7",
+        "source": "stages/native-realization/repetition.sop",
+        "path": "stages/native-realization/repetition.sop",
+        "sha256": "189269d98d5f0c5729c433b757c4dc583a7d7a5271539b38a10b89b38cd08812",
+        "wires": 4
       },
       {
         "world": "a7",
@@ -455,8 +483,8 @@
         "world": "schema.a2",
         "source": "schema/semantic/conversation-roles.sop",
         "path": "schema/semantic/conversation-roles.sop",
-        "sha256": "7cbfbdebb3e0ab1ddf8978dbe8764121d787f522128933db3549fc48a529b54f",
-        "wires": 33
+        "sha256": "587c4d8f09031d20d6382c8b9086232b639cb393be747db593cf00c53de5b1f6",
+        "wires": 37
       },
       {
         "world": "schema.a2",
@@ -574,8 +602,8 @@
         "world": "schema.a4-methods",
         "source": "schema/planning/native-methods.sop",
         "path": "schema/planning/native-methods.sop",
-        "sha256": "924aaeb0d0ae41d9abf1466cb93775af39c21c160eea21479bdb730ff96b3a49",
-        "wires": 53
+        "sha256": "4dddef1724bad216bfc6fa83afcc0b3765067cbe6d8e643d169980921852ff1b",
+        "wires": 118
       },
       {
         "world": "schema.a4-refinement",
@@ -602,8 +630,8 @@
         "world": "schema.a7",
         "source": "schema/realization/native-observations.sop",
         "path": "schema/realization/native-observations.sop",
-        "sha256": "242e2553e29ad74a06365951b1d262e195e41e5c225d2611b5dd5ad55f5cab69",
-        "wires": 37
+        "sha256": "01c67fc1584eab8f526449d6e7a6f0bdeed27b5f327d23ffd36ba9b689d18362",
+        "wires": 62
       },
       {
         "world": "schema.graph-rules",
