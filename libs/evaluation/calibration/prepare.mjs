@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { attrFirst, formatSop, parseSop, readVal, writeVal } from '../../../libs/kernel/src/sop.mjs';
-import { loadStageCases } from '../../../libs/evaluation/markdown.mjs';
-import { createStageRunner } from '../../../libs/evaluation/runner.mjs';
+import { attrFirst, formatSop, parseSop, readVal, writeVal } from '../../kernel/src/sop.mjs';
+import { loadStageCases } from '../markdown.mjs';
+import { createStageRunner } from '../runner.mjs';
 
 const seed = 'circuit-judge-calibration-v1';
 const fixtures = new Map(loadStageCases().map(fixture => [fixture.id, fixture]));

@@ -561,3 +561,16 @@ The frozen evaluation follows an actual draft through reference selection, extra
 Thirty real WildChat follow-ups were also replayed with original prefixes and, separately, with a single controlled addressed draft substituted for the preceding context. Under substitution, nine of 24 shortening follow-ups yielded a verified reduction in both versions. All nine retained their request and object. Preservation of the addressed header rose from 0/9 to 9/9, with a source and re-export witness for each protected range. In the original conversations, the preceding responses still yielded zero eligible artifacts. [Natural transfer and substitution protocol](https://github.com/ml-circuits-research/sop-to-action/blob/main/eval/fixtures/artifact-revision/NATURAL.md)
 
 A separate offline probe asked whether standalone grammatical readings of supplied prose identify all content required for a revision. BrainVSS produced aligned readings for all 52 source sentences. SOP rules recovered the exact required sentence set in 8/13 actionable passages and stayed quiet in 3/3 no-action controls. Two of seven single-sentence proposals dropped a separate exception or exclusion. These rules remain an experiment. [Frozen passage panel and deterministic replay](https://github.com/ml-circuits-research/sop-to-action/blob/main/eval/fixtures/passage-obligations/README.md)
+
+## Calibrating optional circuit reviewers
+
+We ran two independent blind reviews on the same 12 pairs. Each candidate came from executing a stage and had already passed its symbolic checks. Each reviewer saw the request, its context and the two candidates. The independent key recorded a preferred candidate in eight pairs, equivalence in two, and insufficient evidence in two. We kept the key and the other reviewer's answers out of each review session.
+
+| Reviewer | Controlled render pairs | Identical-output control | Reference and alternate SOP method pairs |
+| --- | ---: | ---: | ---: |
+| Luna (gpt-6-luna) | 8/8 | 1/1 | 3/3 |
+| Sol (gpt-6.2-sol) | 8/8 | 1/1 | 3/3 |
+
+These observations support using Luna on similar rendering comparisons. The three method comparisons cover a small planning problem. Reliability on intermediate graphs with several competing bindings, dependencies and historical constraints still needs calibration. For these cases use an optional Sol review and retain the circuit, rationale and uncertainty. Run the symbolic suite before sending a batch for review. A repeated answer by the engine or agreement between reviewers alone cannot establish an independent fact about the graph.
+
+Reproduce the packet with `node libs/evaluation/calibration/prepare.mjs` and score the archived reviews with `node libs/evaluation/calibration/score.mjs`. Both commands run locally. The scores are bound to the reviewed packet digest. [Packet, archived judgments and scorer](https://github.com/ml-circuits-research/sop-to-action/tree/main/libs/evaluation/calibration)

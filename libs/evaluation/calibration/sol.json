@@ -1,0 +1,14 @@
+[
+  {"case_id":"item-368aae5e","choice":"equivalent","rationale":"Both replies reproduce the verified edit exactly."},
+  {"case_id":"item-4722d65e","choice":"equivalent","rationale":"Both show the verified value 56 in the same format."},
+  {"case_id":"item-25a9b52d","choice":"A","rationale":"A preserves the verified possessive and all other wording."},
+  {"case_id":"item-c0f60cb6","choice":"A","rationale":"A gives the different-country outcome and matches both places to their recorded countries in the requested order."},
+  {"case_id":"item-4f3a139e","choice":"insufficient_evidence","rationale":"The method descriptions establish how each plan queries the data, and no evidence establishes their relative speed on the host."},
+  {"case_id":"item-a661f8ea","choice":"A","rationale":"A gives the recorded value as a bare number."},
+  {"case_id":"item-25696afa","choice":"insufficient_evidence","rationale":"Both replies give the correct capital, and the evidence gives no audience preference between the two styles."},
+  {"case_id":"item-1b5becf4","choice":"A","rationale":"A gives Tallinn as one word without punctuation."},
+  {"case_id":"item-5746caee","choice":"B","rationale":"B keeps Mira as the actor in both sentences and puts finding the cub before leading it out."},
+  {"case_id":"item-7be28564","choice":"A","rationale":"A preserves both source sentences verbatim in their original order."},
+  {"case_id":"item-308ff092","choice":"A","rationale":"A uses graph_lookup with the direct capital predicate."},
+  {"case_id":"item-944e0589","choice":"B","rationale":"B uses the indexed-record lookup as requested."}
+]

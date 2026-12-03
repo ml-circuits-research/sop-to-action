@@ -280,3 +280,9 @@ Commit and push each validated documentation, extraction, or implementation phas
 The extracted reference libraries and fixture runner implement the baseline described above. The proposed partial-hypothesis schemas, generic abductive controller, recursive planner, and alternative engines are not implemented merely by this document. The existing Node rewriting kernel is reusable infrastructure; it is not proof of general semantic reasoning. Mass importing facts alone cannot supply missing lexical semantics, methods, or primitive capabilities.
 
 The next behavioral milestone is the common partial-circuit contract and memory-backed general completion, measured independently of the extracted baseline. It is not another narrowly patched chatbot example.
+
+## Feedback for fluency and plausibility
+
+For new phase cases, author the request circuit, local context and independent constraints first. Evaluate batches stratified by family at every boundary. Record how often a strategy produces a usable circuit with the requested role bindings, source fidelity, contextual relevance and presentation constraints. Group failures by stage and shared violated requirement. Adjust an SOP rule, preference, template or reusable primitive for the family, then rerun the same batch and a separate transfer sample. Report both denominators.
+
+The runner can export actual eligible outputs for a final subjective review. A reviewed example records the candidate, case and catalog digest and the review decision. It remains one plausible result when other strategies produce admissible variants. Maintain independent negative controls, which can reject an attractive but unsupported answer. Score end-to-end problem solving separately from these stage observations.

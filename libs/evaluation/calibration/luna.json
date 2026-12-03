@@ -1,0 +1,14 @@
+[
+{"case_id":"item-368aae5e","choice":"equivalent","rationale":"Both reproduce the verified edit exactly with no extra text."},
+{"case_id":"item-4722d65e","choice":"equivalent","rationale":"Both report the same verified number, matching the task."},
+{"case_id":"item-25a9b52d","choice":"A","rationale":"A preserves the possessive and exact edited wording; B drops the possessive."},
+{"case_id":"item-c0f60cb6","choice":"A","rationale":"A correctly states the countries differ and associates each country with the right place."},
+{"case_id":"item-4f3a139e","choice":"insufficient_evidence","rationale":"Both methods are valid, and there is no timing, cache, or store-size evidence to determine which is faster."},
+{"case_id":"item-a661f8ea","choice":"A","rationale":"A is the bare number; B adds a label and punctuation."},
+{"case_id":"item-25696afa","choice":"insufficient_evidence","rationale":"Both convey the verified capital, and the audience's style preference is unspecified."},
+{"case_id":"item-1b5becf4","choice":"A","rationale":"A gives the recorded capital as one word without punctuation; B adds words and punctuation."},
+{"case_id":"item-5746caee","choice":"B","rationale":"B keeps Mira as the actor and preserves the required order; A incorrectly names Rina first."},
+{"case_id":"item-7be28564","choice":"A","rationale":"A quotes both selected sentences verbatim and in their supplied order."},
+{"case_id":"item-308ff092","choice":"A","rationale":"A uses the required direct capital predicate through graph_lookup."},
+{"case_id":"item-944e0589","choice":"B","rationale":"B uses the indexed-record lookup as required while the graph service is disabled."}
+]
