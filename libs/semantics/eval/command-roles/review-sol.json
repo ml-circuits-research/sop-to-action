@@ -1,0 +1,85 @@
+{
+  "model": "gpt-6.2-sol",
+  "packetSha256": "fa484311fc15412aa80e59af6739d8927d4cd75c6223a8a8d85aed7e45d7f11d",
+  "answerKeySha256": "37f721c029796bea90c38b29bd0699bfaf99367fa5993d766850976ba17f3aa7",
+  "projectionSha256": "1b8caf8c73cbc31597615e33a3e0dd6ba3f018638652d7fb4f573a0906c54c67",
+  "scope": "Paired blinded excerpt review of eight distinct conversations. Seven goals were framed and one was frameless. Ratings measure semantic request fidelity on the selected excerpts.",
+  "summary": {
+    "commandCandidate": {
+      "adequate": 3,
+      "partial": 5,
+      "inadequate": 0
+    },
+    "requestGoal": {
+      "adequate": 1,
+      "partial": 6,
+      "inadequate": 1
+    },
+    "preference": {
+      "commandCandidate": 4,
+      "requestGoal": 3,
+      "tie": 1
+    },
+    "ratingImproved": 0,
+    "ratingUnchanged": 5,
+    "ratingWorsened": 3
+  },
+  "results": [
+    {
+      "case": "R1",
+      "commandCandidate": "partial",
+      "requestGoal": "partial",
+      "preference": "tie",
+      "reason": "The recipient and the requested output remain conflated."
+    },
+    {
+      "case": "R2",
+      "commandCandidate": "adequate",
+      "requestGoal": "partial",
+      "preference": "commandCandidate",
+      "reason": "The writing topic is explicit. The frame adds an unsupported open direct-object requirement."
+    },
+    {
+      "case": "R3",
+      "commandCandidate": "adequate",
+      "requestGoal": "adequate",
+      "preference": "requestGoal",
+      "reason": "The goal variant marks the requested deliverable explicitly."
+    },
+    {
+      "case": "R4",
+      "commandCandidate": "partial",
+      "requestGoal": "partial",
+      "preference": "requestGoal",
+      "reason": "The goal variant identifies the requested output. The unresolved antecedent remains unmarked."
+    },
+    {
+      "case": "R5",
+      "commandCandidate": "partial",
+      "requestGoal": "partial",
+      "preference": "commandCandidate",
+      "reason": "The target survives in the raw tail in both variants. The goal variant declares that language requirement open."
+    },
+    {
+      "case": "R6",
+      "commandCandidate": "adequate",
+      "requestGoal": "partial",
+      "preference": "commandCandidate",
+      "reason": "The supplied target language has a marked source port, and the input is a backward reference. The goal variant still marks the language requirement open."
+    },
+    {
+      "case": "R7",
+      "commandCandidate": "partial",
+      "requestGoal": "partial",
+      "preference": "requestGoal",
+      "reason": "The goal variant marks the deliverable. The intended audience survives in the raw tail in both variants."
+    },
+    {
+      "case": "R8",
+      "commandCandidate": "partial",
+      "requestGoal": "inadequate",
+      "preference": "commandCandidate",
+      "reason": "An implementation constraint becomes a rival deliverable in the goal variant. The base variant preserves the main item and labels the modifier as a complement."
+    }
+  ]
+}

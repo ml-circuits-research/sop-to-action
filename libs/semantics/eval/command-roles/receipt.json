@@ -1,0 +1,170 @@
+{
+  "commandCandidateRulesDigest": "c95fd0f78e3541755700dd69f73e67c27cdf665e40e7579ba292d6e17b9267bc",
+  "commandRoleRulesDigest": "32857cda7460b7abf01985e6889f3f676d6c087a3c2dd2ee1eca5d114c71f699",
+  "commandRoleCatalogDigest": "f052ddc0d2a9247164a6af3293237f0a12dc19c02eafd454de607e7f4b009610",
+  "contextRulesDigest": "60e72837b65f5e5b5f716785867cd52c48eab5b8b4291b4536353bafa1550753",
+  "contextPolicyDigest": "8f2d1bd272ecaa07245a20a923aaeafc27b2e05cc242dab3b0ede81e06ee81d2",
+  "controlled": {
+    "cases": 150,
+    "passing": 150,
+    "families": {
+      "Transfer": 10,
+      "Destination before item": 10,
+      "Contrasting frame": 10,
+      "No applicable frame": 10,
+      "Two competing destinations": 10,
+      "Same marker, distinct roles": 10,
+      "Missing destination": 10,
+      "No borrowing from history": 10,
+      "Nested purpose": 10,
+      "Opaque payload": 10,
+      "Missing current syntax": 10,
+      "Negation": 10,
+      "Translation": 10,
+      "Conversion": 10,
+      "Right marker, wrong head class": 10
+    },
+    "projectionDigest": "0564a49f10ab48e8dfd5e9c475f3db8c2c4938cc7bea87cae15e6c1e2f329648",
+    "sourceDigest": "cfff0c5fac15ac12e41db807d49434de4b6161e72ad081dbb5dbcbdffd15106f",
+    "readingsAndExpectationsDigest": "fc5eb7624af833f312e3e0121ce924b79259931298b48dd88fa375f8698ef46e"
+  },
+  "interventions": {
+    "variantsChecked": 7,
+    "sourceDigest": "f1d4e35193248cc16de2b3fa85851a6ec9a482a485d9e940c9f3e4b36b766006",
+    "candidateFramesWithAndWithoutPreference": 2,
+    "exactQualifierAttachments": 2,
+    "eligiblePreferenceTags": 1,
+    "constraintAsPreferenceTags": 0,
+    "unrelatedCapabilityChangedGoal": false,
+    "eligibleContextOptions": [
+      2,
+      1,
+      0
+    ]
+  },
+  "natural": {
+    "compressedDigest": "1421814177721ea5f9a15a94f1069cd56456cac230a77997d37f4b802c866658",
+    "unpackedDigest": "98e8ca79c056c57ff0e042be3ef123ff4e0f32297758ef360946a06b8c932b71",
+    "projectionDigest": "1b8caf8c73cbc31597615e33a3e0dd6ba3f018638652d7fb4f573a0906c54c67",
+    "totals": {
+      "conversations": 631,
+      "turns": 1358,
+      "candidateTurns": 117,
+      "goalTurns": 117,
+      "goalsWithoutFrames": 73,
+      "opaqueGoals": 16,
+      "goalFollowUps": 58,
+      "frameTurns": 44,
+      "frameFollowUps": 13,
+      "frameHypotheses": 44,
+      "roleHypotheses": 53,
+      "openRequirements": 4,
+      "ambiguousRequirements": 10,
+      "roleTurns": 42,
+      "openRequirementTurns": 4,
+      "ambiguousRequirementTurns": 10,
+      "preferredFrames": 0,
+      "contextOptions": 0,
+      "byFrame": {
+        "command.create": 40,
+        "command.translate": 3,
+        "command.rewrite": 1
+      }
+    },
+    "byPool": {
+      "fixed": {
+        "conversations": 27,
+        "turns": 340,
+        "candidateTurns": 16,
+        "goalTurns": 16,
+        "goalsWithoutFrames": 14,
+        "opaqueGoals": 0,
+        "goalFollowUps": 16,
+        "frameTurns": 2,
+        "frameFollowUps": 2,
+        "frameHypotheses": 2,
+        "roleHypotheses": 2,
+        "openRequirements": 0,
+        "ambiguousRequirements": 0,
+        "roleTurns": 2,
+        "openRequirementTurns": 0,
+        "ambiguousRequirementTurns": 0,
+        "preferredFrames": 0,
+        "contextOptions": 0,
+        "byFrame": {
+          "command.create": 2
+        }
+      },
+      "wildbench-100": {
+        "conversations": 10,
+        "turns": 16,
+        "candidateTurns": 0,
+        "goalTurns": 0,
+        "goalsWithoutFrames": 0,
+        "opaqueGoals": 0,
+        "goalFollowUps": 0,
+        "frameTurns": 0,
+        "frameFollowUps": 0,
+        "frameHypotheses": 0,
+        "roleHypotheses": 0,
+        "openRequirements": 0,
+        "ambiguousRequirements": 0,
+        "roleTurns": 0,
+        "openRequirementTurns": 0,
+        "ambiguousRequirementTurns": 0,
+        "preferredFrames": 0,
+        "contextOptions": 0,
+        "byFrame": {}
+      },
+      "wildchat-1m": {
+        "conversations": 594,
+        "turns": 1002,
+        "candidateTurns": 101,
+        "goalTurns": 101,
+        "goalsWithoutFrames": 59,
+        "opaqueGoals": 16,
+        "goalFollowUps": 42,
+        "frameTurns": 42,
+        "frameFollowUps": 11,
+        "frameHypotheses": 42,
+        "roleHypotheses": 51,
+        "openRequirements": 4,
+        "ambiguousRequirements": 10,
+        "roleTurns": 40,
+        "openRequirementTurns": 4,
+        "ambiguousRequirementTurns": 10,
+        "preferredFrames": 0,
+        "contextOptions": 0,
+        "byFrame": {
+          "command.create": 38,
+          "command.translate": 3,
+          "command.rewrite": 1
+        }
+      }
+    },
+    "newPlanningOrExecutionWires": 0,
+    "privateReview": {
+      "eligible": 54,
+      "selected": 8,
+      "byStratum": {
+        "framed": {
+          "eligible": 17,
+          "selected": 7
+        },
+        "frameless": {
+          "eligible": 37,
+          "selected": 1
+        },
+        "opaque": {
+          "eligible": 0,
+          "selected": 0
+        }
+      },
+      "distinctFrameFamilies": 2,
+      "distinctVerbSpellings": 4,
+      "ambiguitySelected": 3,
+      "packetDigest": "fa484311fc15412aa80e59af6739d8927d4cd75c6223a8a8d85aed7e45d7f11d",
+      "answerKeyDigest": "37f721c029796bea90c38b29bd0699bfaf99367fa5993d766850976ba17f3aa7"
+    }
+  }
+}
