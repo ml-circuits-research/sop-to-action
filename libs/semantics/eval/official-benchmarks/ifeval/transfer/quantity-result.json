@@ -1,0 +1,48 @@
+{
+  "panel": "IFEval transfer native word and sentence quantities",
+  "snapshotSha256": "1d4fa17768bdaa2146a0ce1f41e82067230ed4aa6a4043fea32f36a9a3bbda5a",
+  "labelSha256": "ce9edede14a1bb5f5243f2eaa20bde14755794896236321926a6a8086b4e811a",
+  "data": {
+    "turns": 321,
+    "native": 307,
+    "withGoals": 302,
+    "multipleGoals": 217,
+    "anyScopedConstraints": 12
+  },
+  "byFeature": {
+    "number_words": {
+      "denominator": 37,
+      "licensedGoals": 37,
+      "featureHits": 5,
+      "byComparator": {
+        "at_least": {
+          "denominator": 24,
+          "licensedGoals": 24,
+          "featureHits": 4
+        },
+        "less_than": {
+          "denominator": 13,
+          "licensedGoals": 13,
+          "featureHits": 1
+        }
+      }
+    },
+    "number_sentences": {
+      "denominator": 36,
+      "licensedGoals": 33,
+      "featureHits": 0,
+      "byComparator": {
+        "less_than": {
+          "denominator": 21,
+          "licensedGoals": 18,
+          "featureHits": 0
+        },
+        "at_least": {
+          "denominator": 15,
+          "licensedGoals": 15,
+          "featureHits": 0
+        }
+      }
+    }
+  }
+}

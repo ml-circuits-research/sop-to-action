@@ -62,3 +62,34 @@ node libs/semantics/eval/official-benchmarks/ifeval/quality/prepare-labels.mjs
 The label preparer verifies both private cache digests. The source is the
 official Google IFEval release, revision
 `966cd89545d6b6acfd7638bc708b98261ca58e84`, under Apache-2.0. [Pinned source and selection provenance](../README.md)
+
+## Word and sentence quantities
+
+Run `node libs/semantics/eval/official-benchmarks/ifeval/quality/run.mjs --quantities`
+to evaluate the same 220 inputs against separate `number_words` and
+`number_sentences` labels. Each hit requires the matching unit, threshold,
+and comparator. The scorer reports each tag and comparator separately.
+It preserves exact thresholds and strict versus inclusive bounds even
+when two differently expressed constraints would have similar effects.
+
+| Cohort | Feature | Inclusive lower bound | Exclusive upper bound | Total |
+| --- | --- | ---: | ---: | ---: |
+| Development, 220 turns | Word count | 1/10 | 0/5 | 1/15 |
+| Development, 220 turns | Sentence count | 2/9 | 0/7 | 2/16 |
+| Frozen transfer, 321 turns | Word count | 4/24 | 1/13 | 5/37 |
+| Frozen transfer, 321 turns | Sentence count | 0/15 | 0/21 | 0/36 |
+
+These annotation packs contain inclusive lower and exclusive upper bounds.
+The earlier projection represented exact quantities, so it had no bounded
+comparator candidate to match these instances. The earlier JSON and exact
+paragraph audits remain distinct. Transfer ran after the rules were frozen.
+A hit measures preservation of the stated quantity in a scoped candidate.
+It records neither answer compliance nor precision across unlabeled cases.
+[Development receipt](receipt-quantities.json) · [Transfer receipt](../transfer/quantity-result.json)
+
+Regenerate the isolated label packs with
+`node libs/semantics/eval/official-benchmarks/ifeval/quality/prepare-quantity-labels.mjs`
+after preparing the pinned inputs for both cohorts. Neither label pack
+changes any input circuit, previous label pack or receipt. For the frozen
+321-input cohort, run
+`node libs/semantics/eval/official-benchmarks/ifeval/transfer/run.mjs --quantities`.

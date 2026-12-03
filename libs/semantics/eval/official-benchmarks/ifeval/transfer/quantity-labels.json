@@ -1,0 +1,809 @@
+{
+  "sourceSha256": "6a85310ca8ce15eff755aa08a3a4ff931c7e273e7515ebb3c492ea85fd8288f2",
+  "preparedSha256": "3c6f5d417622cf1cddb6ece90e38e69e1514a576574b1322f27c02748668650f",
+  "labels": [
+    {
+      "id": "ifeval-1000",
+      "promptDigest": "660ae519b1bfa04010ef6a0ae961f6c085f1db81ba10af17aad36e57a3afb3ad",
+      "name": "number_words",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "word",
+        "amount": 300,
+        "comparator": "at_least"
+      }
+    },
+    {
+      "id": "ifeval-1069",
+      "promptDigest": "dfc3b4a55b4956edd8641d84671273afe0fce7bc51de9362559aff5bec6e406a",
+      "name": "number_words",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "word",
+        "amount": 500,
+        "comparator": "at_least"
+      }
+    },
+    {
+      "id": "ifeval-1174",
+      "promptDigest": "8116c07e15ec3b3e181088aba7037df5c471136741994da6c210a141ec4f811a",
+      "name": "number_sentences",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "sentence",
+        "amount": 6,
+        "comparator": "less_than"
+      }
+    },
+    {
+      "id": "ifeval-1216",
+      "promptDigest": "07c64eba6808e7411c87d9e2e5309069f61068847e9e8f049c3479abf91f1a9e",
+      "name": "number_words",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "word",
+        "amount": 800,
+        "comparator": "at_least"
+      }
+    },
+    {
+      "id": "ifeval-1217",
+      "promptDigest": "6d45c0e10887edf081d9353d4c48025915ffff21ea7470ca6324f07f95d64f10",
+      "name": "number_words",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "word",
+        "amount": 151,
+        "comparator": "less_than"
+      }
+    },
+    {
+      "id": "ifeval-1251",
+      "promptDigest": "59cb3ed0a47067d183950b242d23a5d910d72e7d3f9d9d180560258de8439125",
+      "name": "number_words",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "word",
+        "amount": 350,
+        "comparator": "at_least"
+      }
+    },
+    {
+      "id": "ifeval-1262",
+      "promptDigest": "232c9d54fa3c440afdf5764000ee251f8da27fd931670bd45db042edb0377167",
+      "name": "number_sentences",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "sentence",
+        "amount": 5,
+        "comparator": "less_than"
+      }
+    },
+    {
+      "id": "ifeval-1265",
+      "promptDigest": "d968d1e581579a24a84df1fae3fd29e8e3082a53539ebcef427c013ecb9a2dce",
+      "name": "number_sentences",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "sentence",
+        "amount": 31,
+        "comparator": "at_least"
+      }
+    },
+    {
+      "id": "ifeval-1268",
+      "promptDigest": "6afe59fee6b8d293ca2b9e488ffafb0db5dff52a2e8388fb30b68b9712cd4721",
+      "name": "number_sentences",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "sentence",
+        "amount": 6,
+        "comparator": "less_than"
+      }
+    },
+    {
+      "id": "ifeval-1300",
+      "promptDigest": "4bfcc6ad5d22997f4621021132bbd9e84506ea34c2bc3871223e6234d447de43",
+      "name": "number_words",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "word",
+        "amount": 250,
+        "comparator": "at_least"
+      }
+    },
+    {
+      "id": "ifeval-1381",
+      "promptDigest": "8e9ab6676e354740eb3b0029a77bdebaeb16da55ea4cef982bd4228789e62b4b",
+      "name": "number_sentences",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "sentence",
+        "amount": 10,
+        "comparator": "less_than"
+      }
+    },
+    {
+      "id": "ifeval-1392",
+      "promptDigest": "4ce7ec8498a3f420fab7d2863cef6a01158b82e89e38d5631ea3bd8c19fb608c",
+      "name": "number_sentences",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "sentence",
+        "amount": 5,
+        "comparator": "less_than"
+      }
+    },
+    {
+      "id": "ifeval-1392",
+      "promptDigest": "4ce7ec8498a3f420fab7d2863cef6a01158b82e89e38d5631ea3bd8c19fb608c",
+      "name": "number_words",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "word",
+        "amount": 250,
+        "comparator": "at_least"
+      }
+    },
+    {
+      "id": "ifeval-152",
+      "promptDigest": "05f2b83e3cbf5f058c6326ad31e5e17a36d764458bd3fdc619df4a19983e4e22",
+      "name": "number_words",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "word",
+        "amount": 900,
+        "comparator": "at_least"
+      }
+    },
+    {
+      "id": "ifeval-1535",
+      "promptDigest": "f3f24a88caa9422f7ee6e1618cb4dc34fd6e1e542c5bdc85b94420a2cd4ae59e",
+      "name": "number_sentences",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "sentence",
+        "amount": 5,
+        "comparator": "less_than"
+      }
+    },
+    {
+      "id": "ifeval-1601",
+      "promptDigest": "75e5d8354766d0980f9c99493694545384debd570f062e0f140ba556763cf309",
+      "name": "number_words",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "word",
+        "amount": 101,
+        "comparator": "less_than"
+      }
+    },
+    {
+      "id": "ifeval-164",
+      "promptDigest": "fd0459a9cde91d417cbde3c5350e3c514b32c70a3e412f5b0afdfc66322d4241",
+      "name": "number_words",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "word",
+        "amount": 300,
+        "comparator": "less_than"
+      }
+    },
+    {
+      "id": "ifeval-1643",
+      "promptDigest": "c5db006d931f93bd83888171e237fba6d01a5945205a131e209a081d4313b2c8",
+      "name": "number_words",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "word",
+        "amount": 801,
+        "comparator": "at_least"
+      }
+    },
+    {
+      "id": "ifeval-1653",
+      "promptDigest": "fb5dee83c696f3f3ac1b241a82dae257194e81c694b0ebda104a8bdb49a13d34",
+      "name": "number_sentences",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "sentence",
+        "amount": 10,
+        "comparator": "at_least"
+      }
+    },
+    {
+      "id": "ifeval-1781",
+      "promptDigest": "824e1b6f7573fe8cc7cd5d83065604f1c99273626e5cd8add4e749ebc30b3901",
+      "name": "number_words",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "word",
+        "amount": 800,
+        "comparator": "at_least"
+      }
+    },
+    {
+      "id": "ifeval-179",
+      "promptDigest": "59d3f7eb94700aa44ed88e7eb45956b688e01c661f525f8e05a945da717c297b",
+      "name": "number_sentences",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "sentence",
+        "amount": 50,
+        "comparator": "at_least"
+      }
+    },
+    {
+      "id": "ifeval-1793",
+      "promptDigest": "eebd7451fa92b4359d61203a5611701d00e645483276e104aa3224bfedb7c16b",
+      "name": "number_words",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "word",
+        "amount": 300,
+        "comparator": "less_than"
+      }
+    },
+    {
+      "id": "ifeval-1823",
+      "promptDigest": "bae9c2877e837929bd0ee07bac7a7732c8f9e632cbaad328c60ee59984a46295",
+      "name": "number_sentences",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "sentence",
+        "amount": 40,
+        "comparator": "at_least"
+      }
+    },
+    {
+      "id": "ifeval-1834",
+      "promptDigest": "0b1d4c398ded6144723d48bff938c27c49893d3a85c89f1c8088588e9a2bb09e",
+      "name": "number_sentences",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "sentence",
+        "amount": 20,
+        "comparator": "at_least"
+      }
+    },
+    {
+      "id": "ifeval-1879",
+      "promptDigest": "b8b1fe58db9aab0804f8bd71562aef789c813796a46f42ff36915f017dde4fa2",
+      "name": "number_sentences",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "sentence",
+        "amount": 60,
+        "comparator": "at_least"
+      }
+    },
+    {
+      "id": "ifeval-1879",
+      "promptDigest": "b8b1fe58db9aab0804f8bd71562aef789c813796a46f42ff36915f017dde4fa2",
+      "name": "number_words",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "word",
+        "amount": 600,
+        "comparator": "less_than"
+      }
+    },
+    {
+      "id": "ifeval-1880",
+      "promptDigest": "abe36dfd4885a98397d8091365f123e9e1a75c9fa5c3f26bcb094f7eca78cb99",
+      "name": "number_words",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "word",
+        "amount": 201,
+        "comparator": "less_than"
+      }
+    },
+    {
+      "id": "ifeval-1967",
+      "promptDigest": "6c52a1921020cb4613e55333a3c7c277ef673b5cf482907bf3471aa7d38a68b5",
+      "name": "number_sentences",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "sentence",
+        "amount": 20,
+        "comparator": "less_than"
+      }
+    },
+    {
+      "id": "ifeval-1980",
+      "promptDigest": "12471075ee372ad97c5ec47d57950f3d5643dc2efc3e5790e73b32fb7678b0c5",
+      "name": "number_words",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "word",
+        "amount": 300,
+        "comparator": "at_least"
+      }
+    },
+    {
+      "id": "ifeval-2069",
+      "promptDigest": "57ba339a89486eed6554ee0ba2e14e421f0a9e437579c5dc26f7a6bfd506b964",
+      "name": "number_words",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "word",
+        "amount": 100,
+        "comparator": "at_least"
+      }
+    },
+    {
+      "id": "ifeval-2069",
+      "promptDigest": "57ba339a89486eed6554ee0ba2e14e421f0a9e437579c5dc26f7a6bfd506b964",
+      "name": "number_words",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "word",
+        "amount": 121,
+        "comparator": "less_than"
+      }
+    },
+    {
+      "id": "ifeval-2143",
+      "promptDigest": "5103d0fa1e9f77be9d923d0d178af9bcb6bdfbdfb03c6ed97a9c7d4ef7f49b93",
+      "name": "number_sentences",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "sentence",
+        "amount": 5,
+        "comparator": "at_least"
+      }
+    },
+    {
+      "id": "ifeval-2162",
+      "promptDigest": "1556b3f6f14a44be96effa9961c4d1d3872d268e224225ac795201559cb659fc",
+      "name": "number_sentences",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "sentence",
+        "amount": 20,
+        "comparator": "less_than"
+      }
+    },
+    {
+      "id": "ifeval-2243",
+      "promptDigest": "9e5b42880804ac339d93309aaa64ba8090836eff66fcd37bd902a946e0210e8f",
+      "name": "number_words",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "word",
+        "amount": 150,
+        "comparator": "less_than"
+      }
+    },
+    {
+      "id": "ifeval-2266",
+      "promptDigest": "cbbbdddd9305bbe9e5a8b9a8a5ee2e41193c5a238dfbf846a88c812b940ca76c",
+      "name": "number_sentences",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "sentence",
+        "amount": 7,
+        "comparator": "less_than"
+      }
+    },
+    {
+      "id": "ifeval-2284",
+      "promptDigest": "d789b91d0a98980f27e0014f2e25a17201d040708bac2f43010dc77d5cb65262",
+      "name": "number_words",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "word",
+        "amount": 300,
+        "comparator": "at_least"
+      }
+    },
+    {
+      "id": "ifeval-2303",
+      "promptDigest": "f1003d957c9e93ed3453211e125ac92e571278a4d57dfc3cda2d5588bf6262f8",
+      "name": "number_sentences",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "sentence",
+        "amount": 17,
+        "comparator": "at_least"
+      }
+    },
+    {
+      "id": "ifeval-2571",
+      "promptDigest": "5df22e20e233ac3a01a5346e45ae22418c6bd3fa35cdd5ac6c301f879316a76f",
+      "name": "number_sentences",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "sentence",
+        "amount": 16,
+        "comparator": "less_than"
+      }
+    },
+    {
+      "id": "ifeval-260",
+      "promptDigest": "282b050d3cc10968a825f71966d1b2634577c0ad09c653b232ac9c6b34fda73c",
+      "name": "number_words",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "word",
+        "amount": 50,
+        "comparator": "less_than"
+      }
+    },
+    {
+      "id": "ifeval-2617",
+      "promptDigest": "9d42ea69bc215d7b2e03134365d978b37f0055d4e0ecacbc82ef78575db78c79",
+      "name": "number_sentences",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "sentence",
+        "amount": 6,
+        "comparator": "less_than"
+      }
+    },
+    {
+      "id": "ifeval-2674",
+      "promptDigest": "932ce35b365d94f2979393e699b822240e406128356985fba6e13d4984f489d0",
+      "name": "number_sentences",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "sentence",
+        "amount": 10,
+        "comparator": "less_than"
+      }
+    },
+    {
+      "id": "ifeval-2749",
+      "promptDigest": "64dd91004735fe3d194575becd34939baf82ebc9c6ff99eced062fc12bb723a7",
+      "name": "number_sentences",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "sentence",
+        "amount": 20,
+        "comparator": "at_least"
+      }
+    },
+    {
+      "id": "ifeval-2751",
+      "promptDigest": "1404dfce9ca2bf302ef51ba7b54bc24344279b25aef787911e14cfef7047fe05",
+      "name": "number_words",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "word",
+        "amount": 400,
+        "comparator": "at_least"
+      }
+    },
+    {
+      "id": "ifeval-2780",
+      "promptDigest": "8a4d197c3954589b0d3566995ad9aaffda29783cd922bd4bfa5c6a823f0bd1c0",
+      "name": "number_sentences",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "sentence",
+        "amount": 6,
+        "comparator": "less_than"
+      }
+    },
+    {
+      "id": "ifeval-2787",
+      "promptDigest": "0abd999e20eff73094f84f048f5a534ead4bc368198cd29706f2cb4e91314a61",
+      "name": "number_sentences",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "sentence",
+        "amount": 4,
+        "comparator": "at_least"
+      }
+    },
+    {
+      "id": "ifeval-2844",
+      "promptDigest": "e6c283a076847c4db3e9cc9ddfed408c97b23787b30bf81be0d9e43ca56285c5",
+      "name": "number_words",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "word",
+        "amount": 200,
+        "comparator": "at_least"
+      }
+    },
+    {
+      "id": "ifeval-2859",
+      "promptDigest": "01840f5067d2a86873946a9af0e7871317bd9cedd11e455ff88ad82ef42ee03f",
+      "name": "number_sentences",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "sentence",
+        "amount": 4,
+        "comparator": "less_than"
+      }
+    },
+    {
+      "id": "ifeval-286",
+      "promptDigest": "a56f97deaeba58cdca7b805c0e699f9f7c8b027d86fdab4be763a66ddec3f8ab",
+      "name": "number_sentences",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "sentence",
+        "amount": 10,
+        "comparator": "less_than"
+      }
+    },
+    {
+      "id": "ifeval-2909",
+      "promptDigest": "5c378ab73c09f938ee3c70e42f4e152c83ca34b577bddddd941ffa3d9b2db323",
+      "name": "number_words",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "word",
+        "amount": 300,
+        "comparator": "at_least"
+      }
+    },
+    {
+      "id": "ifeval-296",
+      "promptDigest": "3d69c541667003adb73e55c99362ebaba85fded37f44af9d11578a1ce08af1fc",
+      "name": "number_words",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "word",
+        "amount": 100,
+        "comparator": "at_least"
+      }
+    },
+    {
+      "id": "ifeval-30",
+      "promptDigest": "88c1e61a2f1c5e322ff317b2246827277272a3f8f1268b0ef5fae8e7aa1e2615",
+      "name": "number_words",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "word",
+        "amount": 600,
+        "comparator": "at_least"
+      }
+    },
+    {
+      "id": "ifeval-3041",
+      "promptDigest": "0e4dc56ec9b229d5c854246385094263aa70f27406c4ca2d4ab4ae04cc19f0ed",
+      "name": "number_sentences",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "sentence",
+        "amount": 7,
+        "comparator": "less_than"
+      }
+    },
+    {
+      "id": "ifeval-3114",
+      "promptDigest": "3f71b824e070c19c7d6a5e88ae05db82ff359db36ce25d1868390de46a5d3bbb",
+      "name": "number_words",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "word",
+        "amount": 900,
+        "comparator": "at_least"
+      }
+    },
+    {
+      "id": "ifeval-3243",
+      "promptDigest": "1520d4f03cf98d533b0c8c4757648f6a8ee007d8b6bf497398c92374f701f6bd",
+      "name": "number_words",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "word",
+        "amount": 150,
+        "comparator": "at_least"
+      }
+    },
+    {
+      "id": "ifeval-3276",
+      "promptDigest": "88f721756ab848d5b48a5d3d3cc571f3a52debab7cbaf7ebad534c01ac5b34a5",
+      "name": "number_sentences",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "sentence",
+        "amount": 5,
+        "comparator": "at_least"
+      }
+    },
+    {
+      "id": "ifeval-3276",
+      "promptDigest": "88f721756ab848d5b48a5d3d3cc571f3a52debab7cbaf7ebad534c01ac5b34a5",
+      "name": "number_sentences",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "sentence",
+        "amount": 7,
+        "comparator": "less_than"
+      }
+    },
+    {
+      "id": "ifeval-3287",
+      "promptDigest": "61b1b7085376560ecf8d5ac1b442cae273abbd94e52f0101cb5d4b1f4f9eb820",
+      "name": "number_words",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "word",
+        "amount": 300,
+        "comparator": "at_least"
+      }
+    },
+    {
+      "id": "ifeval-3329",
+      "promptDigest": "aabfb96db804097d3b0e69dedef40b450caa09852e546dcb5c5578070bb617f1",
+      "name": "number_sentences",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "sentence",
+        "amount": 30,
+        "comparator": "at_least"
+      }
+    },
+    {
+      "id": "ifeval-337",
+      "promptDigest": "b68abaf3a3d0b4a17980244905dce8d588c95b2b6d39467bbdab123c42c81275",
+      "name": "number_words",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "word",
+        "amount": 336,
+        "comparator": "at_least"
+      }
+    },
+    {
+      "id": "ifeval-340",
+      "promptDigest": "72bd88048f324b8dcb313adced86ac493d92ee0c53a4f1fe199adcc4322ceecc",
+      "name": "number_words",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "word",
+        "amount": 30,
+        "comparator": "less_than"
+      }
+    },
+    {
+      "id": "ifeval-3415",
+      "promptDigest": "27407cd0224a08945086e61e0568c509cb5446d637410b19054fabde074ff808",
+      "name": "number_words",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "word",
+        "amount": 200,
+        "comparator": "less_than"
+      }
+    },
+    {
+      "id": "ifeval-3425",
+      "promptDigest": "9224a065a5f1d826aab9b42589bfb071718e6a58258a8f3396ac68f14b29309a",
+      "name": "number_words",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "word",
+        "amount": 1200,
+        "comparator": "at_least"
+      }
+    },
+    {
+      "id": "ifeval-3429",
+      "promptDigest": "8e498bae39344e32ffe2668631bb5de2f63ec814d9cc0a63e0c9a50c28b6e166",
+      "name": "number_sentences",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "sentence",
+        "amount": 100,
+        "comparator": "at_least"
+      }
+    },
+    {
+      "id": "ifeval-3442",
+      "promptDigest": "ea1541c395c7924ea482286d9ecc205234beb2087a210d038f799faba506bdd5",
+      "name": "number_words",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "word",
+        "amount": 20,
+        "comparator": "less_than"
+      }
+    },
+    {
+      "id": "ifeval-349",
+      "promptDigest": "43427b0ed903ae18f4b10b8cbd52e0391f070efde7c0f0277e8173c2878a673f",
+      "name": "number_words",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "word",
+        "amount": 40,
+        "comparator": "less_than"
+      }
+    },
+    {
+      "id": "ifeval-3534",
+      "promptDigest": "eaf4bc6441ddfb24b003721a68cae13ac2326fe43f18903734e835eb073131fd",
+      "name": "number_sentences",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "sentence",
+        "amount": 20,
+        "comparator": "at_least"
+      }
+    },
+    {
+      "id": "ifeval-3534",
+      "promptDigest": "eaf4bc6441ddfb24b003721a68cae13ac2326fe43f18903734e835eb073131fd",
+      "name": "number_sentences",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "sentence",
+        "amount": 31,
+        "comparator": "less_than"
+      }
+    },
+    {
+      "id": "ifeval-3538",
+      "promptDigest": "ec98815d1634f7628dc100b322ce78732a343ef9fe7f01847114ceec35381f6e",
+      "name": "number_words",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "word",
+        "amount": 600,
+        "comparator": "at_least"
+      }
+    },
+    {
+      "id": "ifeval-3569",
+      "promptDigest": "7d109deeca9cef3c35ab782d63af438920ffb498a6857df5ee3c3f2a93afac95",
+      "name": "number_words",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "word",
+        "amount": 350,
+        "comparator": "at_least"
+      }
+    },
+    {
+      "id": "ifeval-3672",
+      "promptDigest": "ed80da00d23d4d27873269b4138866490158a17d7a80aaca6789dde4a182bef6",
+      "name": "number_sentences",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "sentence",
+        "amount": 2,
+        "comparator": "less_than"
+      }
+    },
+    {
+      "id": "ifeval-3672",
+      "promptDigest": "ed80da00d23d4d27873269b4138866490158a17d7a80aaca6789dde4a182bef6",
+      "name": "number_sentences",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "sentence",
+        "amount": 1,
+        "comparator": "at_least"
+      }
+    },
+    {
+      "id": "ifeval-3691",
+      "promptDigest": "b11a00234b93eb2960f47c39fc72e3f0a88465f8021c62c632d1f216b10279fb",
+      "name": "number_sentences",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "sentence",
+        "amount": 10,
+        "comparator": "less_than"
+      }
+    },
+    {
+      "id": "ifeval-3739",
+      "promptDigest": "36e36afd7274af7e7659b1b18cf61f32c0c1f4c6dbf2fec826fae7cccffffc82",
+      "name": "number_sentences",
+      "expected": {
+        "dimension": "bounded_quantity",
+        "value": "sentence",
+        "amount": 3,
+        "comparator": "less_than"
+      }
+    }
+  ]
+}

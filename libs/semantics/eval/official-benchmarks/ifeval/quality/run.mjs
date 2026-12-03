@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
+import { parseArgs } from 'node:util';
 import { interpretSemanticGoals } from '../../../../src/interpret-goals.mjs';
 import { readFixture } from '../../fixtures.mjs';
 import { scopedCandidates } from './scoped-candidates.mjs';
+import { scoreQuantities } from './quantity-scores.mjs';
 
 const directory = new URL('../cases/', import.meta.url);
 const labelsFile = new URL('labels.json', import.meta.url);
@@ -86,7 +88,7 @@ function score(outcomes, labels) {
   };
 }
 
-assert.deepEqual(process.argv.slice(2), []);
+const { values } = parseArgs({ options: { quantities: { type: 'boolean' } } });
 const { outcomes, fixtureSha256 } = captureOutputs();
 // Audit-only metadata and official expectations enter after native results.
 const receipt = JSON.parse(readFileSync(fixtureReceipt, 'utf8'));
@@ -94,6 +96,18 @@ assert.equal(receipt.fixtureDigest, fixtureSha256);
 assert.equal(receipt.provenance.binding.source, selectionSha256);
 assert.equal(receipt.provenance.binding.format, 2);
 const nativeCaptureSha256 = receipt.provenance.snapshot;
+if (values.quantities) {
+  const annotations = readFileSync(new URL('quantity-labels.json', import.meta.url));
+  const pack = JSON.parse(annotations);
+  assert.equal(pack.sourceSha256, sourceSha256);
+  assert.equal(pack.preparedSha256, selectionSha256);
+  console.log(JSON.stringify({
+    panel: 'IFEval native word and sentence quantities', sourceSha256, selectionSha256, nativeCaptureSha256,
+    fixtureSha256, labelSha256: digest().update(annotations).digest('hex'), evaluatedTurns: outcomes.size,
+    byFeature: scoreQuantities(outcomes, pack.labels),
+  }, null, 2));
+  process.exit(0);
+}
 const labelBytes = readFileSync(labelsFile);
 const labelPack = JSON.parse(labelBytes);
 assert.equal(labelPack.sourceSha256, sourceSha256);

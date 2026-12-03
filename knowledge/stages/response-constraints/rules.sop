@@ -93,8 +93,8 @@
 
 @response.anaphoric_response graph.rule stage=1
   when="ground.response_source group=?group source=?source clause=?clause frame=?frame"
-  when="ground.response_anaphor clause=?clause"
-  emit="ground.response_open ref.group=?group ref.source=?source ref.clause=?clause frame=?frame"
+  when="ground.response_anaphor clause=?clause nominal=?owner"
+  emit="ground.response_open ref.group=?group ref.source=?source ref.clause=?clause frame=?frame ref.owner=?owner"
 
 @response.unrecognized_edge graph.rule stage=1
   when="ground.response_source clause=?clause"
@@ -224,9 +224,9 @@
   when="syntax.clause id=?clause subject=?owner count.complement=1 complement=?nominal fold.verb=?verb count.modifier=0"
   when="syntax.nominal id=?owner count.dependent=0 fold.head=?subject"
   when="constraint.response_existential verb=?verb subject=?subject"
-  when="syntax.nominal id=?nominal fold.head=?head fold.dependent=?exactness"
+  when="syntax.nominal id=?nominal fold.head=?head"
   when="constraint.response_unit head=?head"
-  when="constraint.response_quantity_dependent word=?exactness"
+  when="ground.response_quantity_cue nominal=?nominal"
   unless="ground.response_producer different.clause=?producer"
   unless="syntax.relation from=?clause"
   unless="syntax.relation to=?nominal"
@@ -247,9 +247,9 @@
   when="constraint.response_deontic_modal auxiliary=?auxiliary"
   when="syntax.nominal id=?owner fold.head=?artifact count.dependent=1 fold.dependent=?determiner different.id=?object"
   when="constraint.response_output_determiner word=?determiner"
-  when="syntax.nominal id=?nominal fold.head=?head fold.dependent=?exactness"
+  when="syntax.nominal id=?nominal fold.head=?head"
   when="constraint.response_unit head=?head"
-  when="constraint.response_quantity_dependent word=?exactness"
+  when="ground.response_quantity_cue nominal=?nominal"
   unless="ground.response_producer goal=?goal different.clause=?producer"
   unless="syntax.relation to=?clause"
   unless="syntax.relation to=?nominal"
@@ -322,10 +322,12 @@
   emit="ground.response_reading refs.group=?group ref.source=?source ref.clause=?clause ref.operand=?nominal refs.relation=?edge refs.owner=?owner atoms.scope=?scope dimension=format value=?format"
 
 @response.quantity graph.rule stage=7
-  when="ground.response_nominal all.group=?group source=?source clause=?clause nominal=?nominal all.relation=?edge all.owner=?owner all.scope=?scope different.frame=format_property"
+  when="ground.response_nominal all.group=?group source=?source clause=?clause nominal=?nominal all.relation=?edge all.owner=?owner all.scope=?scope different.frame=format_property different.frame=quantity_bound different.frame=quantity_limit"
   when="syntax.nominal id=?nominal fold.head=?head"
   when="constraint.response_unit head=?head unit=?unit"
   when="ground.response_cardinal nominal=?nominal word=?word amount=?amount"
+  when="constraint.response_quantity_floor less.amount=?amount"
+  unless="ground.response_edge_bound nominal=?nominal"
   unless="ground.response_cardinal nominal=?nominal different.word=?word"
   unless="ground.response_quantity_extra nominal=?nominal"
   unless="ground.response_unexplained_nominal_edge nominal=?nominal"
@@ -404,21 +406,21 @@
   emit="ground.response_target ref.group=?group ref.source=?source ref.target=?target"
 
 @response.one_target graph.rule stage=10
-  when="ground.response_reading group=?group source=?source clause=?clause dimension=?dimension value=?value all.amount=?amount all.operand=?operand all.relation=?edge"
+  when="ground.response_reading group=?group source=?source clause=?clause dimension=?dimension different.dimension=bounded_quantity value=?value all.amount=?amount all.operand=?operand all.relation=?edge"
   collect="ground.response_target group=?group source=?source project=target min_count=1 max_count=1 as=?targets"
   emit="sem.response_constraint_candidate ref.group=?group ref.source=?source refs.target=?targets ref.clause=?clause refs.operand=?operand refs.relation=?edge dimension=?dimension value=?value atoms.amount=?amount scope=single_possible_target"
 
 @response.several_targets graph.rule stage=10
-  when="ground.response_reading group=?group source=?source clause=?clause dimension=?dimension value=?value all.amount=?amount all.operand=?operand all.relation=?edge"
+  when="ground.response_reading group=?group source=?source clause=?clause dimension=?dimension different.dimension=bounded_quantity value=?value all.amount=?amount all.operand=?operand all.relation=?edge"
   collect="ground.response_target group=?group source=?source project=target min_count=2 as=?targets"
   emit="sem.response_constraint_candidate ref.group=?group ref.source=?source refs.target=?targets ref.clause=?clause refs.operand=?operand refs.relation=?edge dimension=?dimension value=?value atoms.amount=?amount scope=multiple_possible_targets"
 
 @response.inline_candidate graph.rule stage=10
-  when="ground.response_reading count.group=0 source=?goal clause=?clause operand=?operand all.relation=?edge all.owner=?owner scope=inline dimension=?dimension value=?value all.amount=?amount"
+  when="ground.response_reading count.group=0 source=?goal clause=?clause operand=?operand all.relation=?edge all.owner=?owner scope=inline dimension=?dimension different.dimension=bounded_quantity value=?value all.amount=?amount"
   emit="sem.owned_response_constraint_candidate ref.goal=?goal ref.clause=?clause ref.producer=?clause ref.operand=?operand refs.relation=?edge refs.owner=?owner scope=inline dimension=?dimension value=?value atoms.amount=?amount"
 
 @response.owned_candidate graph.rule stage=10
-  when="ground.response_reading count.group=0 source=?goal clause=?clause operand=?operand all.relation=?edge all.owner=?owner scope=?scope different.scope=inline dimension=?dimension value=?value all.amount=?amount"
+  when="ground.response_reading count.group=0 source=?goal clause=?clause operand=?operand all.relation=?edge all.owner=?owner scope=?scope different.scope=inline dimension=?dimension different.dimension=bounded_quantity value=?value all.amount=?amount"
   when="ground.response_producer goal=?goal clause=?producer"
   unless="ground.response_producer goal=?goal different.clause=?producer"
   emit="sem.owned_response_constraint_candidate ref.goal=?goal ref.clause=?clause ref.producer=?producer ref.operand=?operand refs.relation=?edge refs.owner=?owner scope=?scope dimension=?dimension value=?value atoms.amount=?amount"

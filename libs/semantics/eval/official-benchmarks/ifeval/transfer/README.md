@@ -19,3 +19,10 @@ node libs/semantics/eval/official-benchmarks/ifeval/transfer/run.mjs
 ```
 
 The publisher, dataset revision, Apache 2.0 license and changes made to the original work are identified in the [IFEval source notes](../README.md), [license](../LICENSE) and [notice](../NOTICE).
+
+The same frozen 321 inputs also support an independent word- and
+sentence-count panel with `node libs/semantics/eval/official-benchmarks/ifeval/transfer/run.mjs --quantities`.
+The matcher requires the scoped unit, integer threshold and exact
+comparator. It recovered 5/37 word-count labels and 0/36 sentence-count
+labels after rule freeze. The exact-only baseline had no bounded
+comparator evidence. [Quantity result](quantity-result.json)

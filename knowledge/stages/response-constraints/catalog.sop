@@ -70,3 +70,39 @@
 @response.stanza constraint.response_unit head=stanza head=stanzas unit=stanza
 @response.part constraint.response_unit head=part head=parts unit=part
 @response.layout_participle constraint.response_layout_participle verb=separated verb=delimited verb=divided
+
+# Comparison polarity comes from the complete native sequence. The
+# comparative "no" and "not" below are parts of the bound, never a negation
+# license on the enclosing action.
+@quantity.minimum constraint.response_bound first="at least" first=minimum comparator=at_least
+@quantity.maximum constraint.response_bound first="at most" first=maximum first="up to" comparator=at_most
+@quantity.exclusive_minimum constraint.response_bound first="more than" first="greater than" comparator=greater_than
+@quantity.exclusive_maximum constraint.response_bound first="less than" first="fewer than" comparator=less_than
+@quantity.negated_minimum constraint.response_bound first="no fewer than" first="no less than" first="not fewer than" first="not less than" comparator=at_least
+@quantity.negated_maximum constraint.response_bound first="no more than" first="not more than" comparator=at_most
+
+@quantity.split_minimum constraint.response_bound first=at second=least comparator=at_least
+@quantity.split_maximum constraint.response_bound first=at second=most comparator=at_most
+@quantity.split_upto constraint.response_bound first=up second=to comparator=at_most
+@quantity.split_exclusive_minimum constraint.response_bound first=more first=greater second=than comparator=greater_than
+@quantity.split_exclusive_maximum constraint.response_bound first=less first=fewer second=than comparator=less_than
+@quantity.split_negated_minimum constraint.response_bound first=no first=not second=less second=fewer third=than comparator=at_least
+@quantity.split_negated_maximum constraint.response_bound first=no first=not second=more third=than comparator=at_most
+
+@quantity.edge_minimum constraint.response_bound_marker marker="at least" marker="no fewer than" marker="no less than"
+  marker="in at least" marker="with at least" comparator=at_least
+@quantity.edge_maximum constraint.response_bound_marker marker="at most" marker="no more than" marker="up to" marker=within
+  marker="in at most" marker="in no more than" marker="in up to" comparator=at_most
+@quantity.edge_exclusive_minimum constraint.response_bound_marker marker="more than" marker="greater than" marker=over
+  marker="in more than" marker="in greater than" comparator=greater_than
+@quantity.edge_exclusive_maximum constraint.response_bound_marker marker="less than" marker="fewer than" marker=under
+  marker="in less than" marker="in fewer than" marker="in under" comparator=less_than
+@quantity.edge_prefix constraint.response_bound_edge_prefix marker=in marker=with
+
+@quantity.limit_predicate constraint.response_predicate verb=limit verb=cap frame=quantity_limit
+@quantity.limit_marker constraint.response_limit_marker marker=to comparator=at_most
+@quantity.direct_production constraint.response_unit_production verb=write verb=compose verb=draft verb=create
+  verb=generate verb=produce
+@quantity.containment constraint.response_quantity_property verb=have verb=contain
+@quantity.exceedance constraint.response_exceedance verb=exceed verb=surpass comparator=at_most
+@quantity.zero constraint.response_cardinal word=zero word=0 amount=0

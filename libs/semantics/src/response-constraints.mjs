@@ -4,7 +4,7 @@ import { parseSop } from '../../kernel/src/sop.mjs';
 
 const directory = new URL('../../../knowledge/stages/response-constraints/', import.meta.url);
 const catalog = parseSop(readFileSync(new URL('catalog.sop', directory), 'utf8'));
-const rules = loadGraphRules(new URL('rules.sop', directory));
+const rules = ['rules.sop', 'bounds.sop'].flatMap(name => loadGraphRules(new URL(name, directory)));
 
 export const responseConstraintType = 'sem.response_constraint_candidate';
 export const ownedResponseConstraintType = 'sem.owned_response_constraint_candidate';

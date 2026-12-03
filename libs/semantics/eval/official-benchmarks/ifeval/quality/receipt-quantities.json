@@ -1,0 +1,45 @@
+{
+  "panel": "IFEval native word and sentence quantities",
+  "sourceSha256": "6a85310ca8ce15eff755aa08a3a4ff931c7e273e7515ebb3c492ea85fd8288f2",
+  "selectionSha256": "3a7f055feebdddb30178b2d83ee65fc7b6944f6c38f849a45614a2bdb9abea4d",
+  "nativeCaptureSha256": "8d1d702c30ab8f28286d8bd650b425dadef08edb9c3c48197c69239b71db0f93",
+  "fixtureSha256": "72ee2e562ae9d2a1aa8e8ec5d66cd07a2c555fc605ea8eea7a7791a327c6e963",
+  "labelSha256": "25ab0c9c8cc065fc3acdb666e66a57e97b5d57b818638270eb8e4e02a1ac1573",
+  "evaluatedTurns": 220,
+  "byFeature": {
+    "number_words": {
+      "denominator": 15,
+      "licensedGoals": 13,
+      "featureHits": 1,
+      "byComparator": {
+        "at_least": {
+          "denominator": 10,
+          "licensedGoals": 8,
+          "featureHits": 1
+        },
+        "less_than": {
+          "denominator": 5,
+          "licensedGoals": 5,
+          "featureHits": 0
+        }
+      }
+    },
+    "number_sentences": {
+      "denominator": 16,
+      "licensedGoals": 16,
+      "featureHits": 2,
+      "byComparator": {
+        "less_than": {
+          "denominator": 7,
+          "licensedGoals": 7,
+          "featureHits": 0
+        },
+        "at_least": {
+          "denominator": 9,
+          "licensedGoals": 9,
+          "featureHits": 2
+        }
+      }
+    }
+  }
+}

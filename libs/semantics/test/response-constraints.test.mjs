@@ -114,7 +114,7 @@ test('predicate, ownership, negation, native attachment and lexical distractors 
     base.replace('marker="with"', 'marker="after"'),
     base.replace('head="words" dependent="two"', 'head="phrase" dependent="transformed"'),
     base.replace('dependent="two"', 'dependent="two" dependent="or" dependent="three"'),
-    base.replace('dependent="two"', 'dependent="at" dependent="most" dependent="two"'),
+    base.replace('dependent="two"', 'dependent="about" dependent="two"'),
     base + '\n@owner syntax.relation from=$question to=$output marker="with"',
     base + '\n@owner syntax.relation from=$question to=$response marker="that"',
     base + '\n@joint syntax.coordination conjunct=$question conjunct=$response conjunction="and"',
@@ -248,7 +248,7 @@ test('an and-coordinated producer retains directly owned format and deontic coun
 test('data formats, non-exact counts and native topic or source restrictions do not become answer constraints', () => {
   const format = '@format syntax.nominal dependent="JSON" head="format"';
   const output = '@edge syntax.relation from=$create to=$format marker="in"';
-  const count = '@format syntax.nominal dependent="at" dependent="most" dependent="3" head="paragraphs"';
+  const count = '@format syntax.nominal dependent="approximately" dependent="3" head="paragraphs"';
   const condition = [
     '@require syntax.clause form=declarative auxiliary="should" verb="be" subject=$there complement=$size',
     '@there syntax.nominal head="there"',

@@ -2,9 +2,13 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
+import { parseArgs } from 'node:util';
 import { parseSop } from '../../../../../kernel/src/sop.mjs';
 import { interpretSemanticGoals } from '../../../../src/interpret-goals.mjs';
 import { scopedCandidates } from '../quality/scoped-candidates.mjs';
+import { scoreQuantities } from '../quality/quantity-scores.mjs';
+
+const { values } = parseArgs({ options: { quantities: { type: 'boolean' } } });
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const local = name => readFileSync(new URL(name, import.meta.url));
@@ -27,12 +31,23 @@ for (const { id, frames } of rows) {
   const current = { id: 'heldout.current', type: 'dialogue.current', attrs: { speaker: ['user'], position: ['1'] } };
   const semantic = interpretSemanticGoals([...syntax, current]);
   const candidates = scopedCandidates(semantic);
-  results.set(id, { promptDigest, candidates, hasGoal: semantic.roots.length > 0 });
+  results.set(id, { promptDigest, candidates, licensedGoal: semantic.roots.length > 0 });
   data.turns++;
   data.native += Number(syntax.length > 0);
   data.withGoals += Number(semantic.roots.length > 0);
   data.multipleGoals += Number(semantic.roots.length > 1);
   data.anyScopedConstraints += Number(candidates.length > 0);
+}
+if (values.quantities) {
+  const annotations = local('quantity-labels.json');
+  const pack = JSON.parse(annotations);
+  assert.equal(pack.sourceSha256, '6a85310ca8ce15eff755aa08a3a4ff931c7e273e7515ebb3c492ea85fd8288f2');
+  assert.equal(binding.source, pack.preparedSha256);
+  console.log(JSON.stringify({
+    panel: 'IFEval transfer native word and sentence quantities', snapshotSha256,
+    labelSha256: sha(annotations), data, byFeature: scoreQuantities(results, pack.labels),
+  }, null, 2));
+  process.exit(0);
 }
 const features = {};
 const observations = [];
@@ -40,7 +55,7 @@ const annotations = local('labels.json');
 const { labels, preparedSha256 } = JSON.parse(annotations);
 assert.equal(binding.source, preparedSha256);
 for (const { id, promptDigest, expected } of labels) {
-  const { candidates, hasGoal, promptDigest: key } = results.get(id);
+  const { candidates, licensedGoal: hasGoal, promptDigest: key } = results.get(id);
   assert.equal(key, promptDigest);
   const match = candidates.some(c => c.dimension === expected.dimension && c.value === expected.value
     && c.amount === (expected.amount === undefined ? undefined : String(expected.amount)));

@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { attrFirst as field, attrValues } from '../../../../../kernel/src/sop.mjs';
 
 function feature(wire, encoding) {
-  return { dimension: field(wire, 'dimension'), value: field(wire, 'value'), amount: field(wire, 'amount'), encoding };
+  return { dimension: field(wire, 'dimension'), value: field(wire, 'value'), amount: field(wire, 'amount'),
+    comparator: field(wire, 'comparator'), encoding };
 }
 
 /** Validate structural ownership independently before reading feature labels. */
@@ -24,6 +25,17 @@ export function scopedCandidates({ circuit, roots, outcome, goalCircuits }) {
     assert.ok([source, ...targets].every(id => field(goals.get(id).root, 'turn') === turn));
     assert.equal(field(goals.get(source).root, 'clause'), field(wire, 'clause'));
     assert.equal(field(wire, 'scope'), targets.length === 1 ? 'single_possible_target' : 'multiple_possible_targets');
+    if (field(wire, 'dimension') === 'bounded_quantity') {
+      const clause = circuit.get(field(wire, 'clause'));
+      const owner = circuit.get(field(wire, 'owner'));
+      const operand = circuit.get(field(wire, 'operand'));
+      const edge = circuit.get(field(wire, 'relation'));
+      assert.equal(operand?.type, 'syntax.nominal');
+      assert.equal(edge?.type, 'syntax.relation');
+      assert.equal(field(edge, 'to'), operand.id);
+      assert.equal(field(edge, 'from'), clause.id);
+      if (owner) assert.ok(attrValues(clause, 'complement').includes(owner.id));
+    }
     return feature(wire, 'sibling');
   });
   const owned = circuit.byType('sem.owned_response_constraint_candidate').map(wire => {
@@ -50,9 +62,15 @@ export function scopedCandidates({ circuit, roots, outcome, goalCircuits }) {
         assert.ok(attrValues(coordination, 'conjunct').includes(clause.id) && clause.id !== producer.id);
       }
       assert.ok(attrValues(clause, 'complement').includes(owner.id), 'Output must be a direct grammatical object');
-      assert.equal(relation?.type, 'syntax.relation');
-      assert.ok([clause.id, owner.id].includes(field(relation, 'from')), 'Format evidence must attach to the clause or its object');
-      assert.equal(field(relation, 'to'), operand.id);
+      if (relation) {
+        assert.equal(relation.type, 'syntax.relation');
+        assert.ok([clause.id, owner.id].includes(field(relation, 'from')), 'Constraint evidence must attach to the clause or its object');
+        assert.equal(field(relation, 'to'), operand.id);
+      } else {
+        assert.equal(scope, 'inline');
+        assert.equal(field(wire, 'dimension'), 'bounded_quantity');
+        assert.equal(owner.id, operand.id, 'Direct output measure must be the produced nominal');
+      }
     } else {
       assert.ok(['response_property', 'coordinated_property'].includes(scope));
       if (scope === 'coordinated_property') {
