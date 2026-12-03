@@ -1,0 +1,114 @@
+{
+  "source": {
+    "official": {
+      "mtbench": {
+        "turns": 160,
+        "fixtureSha256": "18ce02f3ce9cadcb02ad397d4d91641addc9daa4feaa01240fcd98cb9b8e6186",
+        "captureSha256": "c572ecb73a755078bf34148707bcefb0e43f3e1bd0dc154abbc75ad225fb42cd"
+      },
+      "ifeval": {
+        "turns": 220,
+        "fixtureSha256": "72ee2e562ae9d2a1aa8e8ec5d66cd07a2c555fc605ea8eea7a7791a327c6e963",
+        "captureSha256": "8d1d702c30ab8f28286d8bd650b425dadef08edb9c3c48197c69239b71db0f93"
+      },
+      "arc": {
+        "turns": 100,
+        "fixtureSha256": "23252fe311a44979e9c975374aec580bf4e15dd95ef3cc87c4358e1bc13b763d",
+        "captureSha256": "b632308273fc1a01c3c5b373036147200eae0d4725ca08c54daf2119327edc52"
+      }
+    },
+    "natural": {
+      "version": 1,
+      "sha256": "111796b4242ad7bd8d56500e6b02cfb147106818c86a1bfb1ddfd6768845c0f5",
+      "source": [
+        "1421814177721ea5f9a15a94f1069cd56456cac230a77997d37f4b802c866658",
+        "98e8ca79c056c57ff0e042be3ef123ff4e0f32297758ef360946a06b8c932b71"
+      ],
+      "conversations": 631,
+      "turns": 1358
+    },
+    "sqliteSha256": "05e6c7559baeb6b21e18178c8a3953f785fdd6ad87789107dffb6c929b4f1ce1",
+    "contextFrames": 4,
+    "windowSha256": "73525c7af2b211d46701be986cadc7433f0a8744729939420b481ee5840b8439",
+    "methodCatalogSha256": "f985c7d45226a8aa88e0bd0db0344478567569ed73e0be82a3763a6288776ce0",
+    "preparationRulesSha256": "a955b74715b4d6578d0e38bf5573e5d47391a9667c26cb099767a02e9a2e53b5"
+  },
+  "panels": {
+    "all": {
+      "turns": 1838,
+      "soleMethodGap": 1262,
+      "creationObligations": 232,
+      "themeStatus": {
+        "supported": 209,
+        "alternatives": 19,
+        "open": 4
+      },
+      "advisoryStatus": {
+        "eligible": 201,
+        "pending": 31
+      },
+      "advisoryBlockers": {
+        "response_constraint_unresolved": 7,
+        "pending_required_parameter": 23,
+        "participant_reference_open": 1
+      },
+      "prepared": 201,
+      "preparedInSoleMethodGap": 201,
+      "preparedByOrdinaryStatus": {
+        "pending": 201
+      },
+      "withQualifier": 128,
+      "qualifiers": 138
+    },
+    "official": {
+      "turns": 480,
+      "soleMethodGap": 443,
+      "creationObligations": 110,
+      "themeStatus": {
+        "supported": 107,
+        "alternatives": 2,
+        "open": 1
+      },
+      "advisoryStatus": {
+        "eligible": 100,
+        "pending": 10
+      },
+      "advisoryBlockers": {
+        "response_constraint_unresolved": 7,
+        "pending_required_parameter": 3
+      },
+      "prepared": 100,
+      "preparedInSoleMethodGap": 100,
+      "preparedByOrdinaryStatus": {
+        "pending": 100
+      },
+      "withQualifier": 72,
+      "qualifiers": 77
+    },
+    "natural": {
+      "turns": 1358,
+      "soleMethodGap": 819,
+      "creationObligations": 122,
+      "themeStatus": {
+        "supported": 102,
+        "alternatives": 17,
+        "open": 3
+      },
+      "advisoryStatus": {
+        "eligible": 101,
+        "pending": 21
+      },
+      "advisoryBlockers": {
+        "pending_required_parameter": 20,
+        "participant_reference_open": 1
+      },
+      "prepared": 101,
+      "preparedInSoleMethodGap": 101,
+      "preparedByOrdinaryStatus": {
+        "pending": 101
+      },
+      "withQualifier": 56,
+      "qualifiers": 61
+    }
+  }
+}

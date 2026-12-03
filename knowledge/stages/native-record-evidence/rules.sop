@@ -144,3 +144,124 @@
   when="sem.native_record_directive_policy id=?policy frame=?frame port=?port relation=?relation"
   when="sem.native_record_budget id=?budget"
   emit="sem.native_record_request ref.scope=?scope ref.policy=?policy ref.budget=?budget ref.nominal=?topic origin=current string.label=?label relation=?relation"
+
+
+# Ordered A1 dependents extend the current topic. One leading article is a
+# determiner rather than a topic token. No intermediate head key is emitted.
+@native_record.whole_question_topic graph.rule
+  when="ground.native_record_pair topic=?nominal frame=?frame"
+  when="sem.native_record_frame id=?frame topic_assembly=whole"
+  emit="ground.native_record_whole_topic ref.nominal=?nominal"
+
+@native_record.whole_directive_topic graph.rule
+  when="ground.native_record_directive_topic topic=?nominal frame=?frame"
+  when="sem.native_record_directive_frame id=?frame topic_assembly=whole"
+  emit="ground.native_record_whole_topic ref.nominal=?nominal"
+
+@native_record.whole_parts graph.rule
+  when="ground.native_record_whole_topic nominal=?nominal"
+  when="syntax.nominal id=?nominal range.count.dependent=\"1 6\" first.dependent=?first all.dependent=?parts head=?head"
+  emit="ground.native_record_whole_parts ref.nominal=?nominal string.first=?first words.label=?parts words.label=?head"
+
+@native_record.whole_tail graph.rule
+  when="ground.native_record_whole_topic nominal=?nominal"
+  when="syntax.nominal id=?nominal range.count.dependent=\"2 7\" first.dependent=?first rest.dependent=?parts head=?head"
+  emit="ground.native_record_whole_tail ref.nominal=?nominal string.first=?first words.label=?parts words.label=?head"
+
+@native_record.whole_unmarked graph.rule stage=1
+  when="ground.native_record_whole_parts nominal=?nominal fold.first=?first label=?label"
+  unless="sem.native_record_determiner fold.word=?first"
+  emit="ground.native_record_whole_candidate ref.nominal=?nominal string.label=?label"
+
+@native_record.whole_with_article graph.rule stage=1
+  when="ground.native_record_whole_tail nominal=?nominal fold.first=?first label=?label"
+  when="sem.native_record_determiner fold.word=?first"
+  emit="ground.native_record_whole_candidate ref.nominal=?nominal string.label=?label"
+
+# Weak modifiers and overt reference, comparison, quantity and connection
+# cues do not establish an exact lexical topic under this projection.
+@native_record.whole_exclude_reference graph.rule
+  when="ground.native_record_whole_topic nominal=?nominal"
+  when="syntax.nominal id=?nominal matches.dependent=\"(?:^|[^\\\\p{L}\\\\p{M}])(?:my|your|his|her|its|our|their|whose|this|that|these|those)(?:$|[^\\\\p{L}\\\\p{M}])\""
+  emit="ground.native_record_whole_excluded ref.nominal=?nominal"
+
+@native_record.whole_exclude_possessive graph.rule
+  when="ground.native_record_whole_topic nominal=?nominal"
+  when="syntax.nominal id=?nominal matches.dependent=\"(?:['’]s|s['’])(?:$|\\\\s)\""
+  emit="ground.native_record_whole_excluded ref.nominal=?nominal"
+
+@native_record.whole_exclude_quantity graph.rule
+  when="ground.native_record_whole_topic nominal=?nominal"
+  when="syntax.nominal id=?nominal matches.dependent=\"\\\\p{N}|(?:^|[^\\\\p{L}\\\\p{M}])(?:no|one|two|three|four|five|six|seven|eight|nine|ten|dozen|all|both|each|every|either|neither|some|any|many|few|several|much|little|enough|half|double)(?:$|[^\\\\p{L}\\\\p{M}])\""
+  emit="ground.native_record_whole_excluded ref.nominal=?nominal"
+
+@native_record.whole_exclude_degree graph.rule
+  when="ground.native_record_whole_topic nominal=?nominal"
+  when="syntax.nominal id=?nominal matches.dependent=\"(?:^|[^\\\\p{L}\\\\p{M}])(?:more|less|most|least|top|best|worst|oldest|youngest|newest|largest|smallest|highest|lowest|longest|shortest|nearest|farthest|furthest|fastest|slowest|biggest|greatest|first|last)(?:$|[^\\\\p{L}\\\\p{M}])\""
+  emit="ground.native_record_whole_excluded ref.nominal=?nominal"
+
+@native_record.whole_exclude_connective graph.rule
+  when="ground.native_record_whole_topic nominal=?nominal"
+  when="syntax.nominal id=?nominal matches.dependent=\"(?:^|[^\\\\p{L}\\\\p{M}])(?:and|or|nor|than|of|with|without|in|for|from|about)(?:$|[^\\\\p{L}\\\\p{M}])\""
+  emit="ground.native_record_whole_excluded ref.nominal=?nominal"
+
+@native_record.whole_exclude_head_number graph.rule
+  when="ground.native_record_whole_topic nominal=?nominal"
+  when="syntax.nominal id=?nominal matches.head=\"\\\\p{N}|[%‰]\""
+  emit="ground.native_record_whole_excluded ref.nominal=?nominal"
+
+@native_record.whole_exclude_empty_head graph.rule
+  when="ground.native_record_whole_topic nominal=?nominal"
+  when="syntax.nominal id=?nominal matches.head=\"^\\\\s*$|^[^\\\\p{L}]*$\""
+  emit="ground.native_record_whole_excluded ref.nominal=?nominal"
+
+@native_record.whole_exclude_invalid_part graph.rule
+  when="ground.native_record_whole_topic nominal=?nominal"
+  when="syntax.nominal id=?nominal matches.dependent=\"[^\\\\p{L}\\\\p{M}\\\\s\\\\-'’]\""
+  emit="ground.native_record_whole_excluded ref.nominal=?nominal"
+
+@native_record.whole_exclude_empty_part graph.rule
+  when="ground.native_record_whole_topic nominal=?nominal"
+  when="syntax.nominal id=?nominal matches.dependent=\"^\\\\s*$\""
+  emit="ground.native_record_whole_excluded ref.nominal=?nominal"
+
+
+@native_record.whole_direct_argument graph.rule stage=1
+  when="ground.native_record_pair id=?pair goal=?goal topic=?topic frame=?frame"
+  when="sem.native_record_frame id=?frame topic_assembly=whole"
+  when="ground.native_record_whole_candidate nominal=?topic label=?label"
+  unless="ground.native_record_whole_excluded nominal=?topic"
+  when="syntax.nominal id=?topic fold.head=?head"
+  unless="ground.native_record_excluded nominal=?topic"
+  unless="sem.participant_reference_form fold.head=?head"
+  unless="sem.participant_excluded_heads fold.head=?head"
+  unless="sem.participant_site goal=?goal nominal=?topic"
+  unless="syntax.relation from=?topic"
+  unless="syntax.relation to=?topic"
+  emit="ground.native_record_argument ref.pair=?pair ref.nominal=?topic origin=current string.label=?label"
+
+@native_record.whole_directive_demand graph.rule stage=1
+  when="ground.native_record_directive_topic goal=?goal turn=?turn clause=?clause topic=?topic frame=?frame port=?port all.relation=?relation"
+  when="sem.native_record_directive_frame id=?frame topic_assembly=whole"
+  when="ground.native_record_whole_candidate nominal=?topic"
+  unless="ground.native_record_whole_excluded nominal=?topic"
+  when="syntax.nominal id=?topic fold.head=?head"
+  unless="ground.native_record_excluded nominal=?topic"
+  unless="sem.participant_reference_form fold.head=?head"
+  unless="sem.participant_excluded_heads fold.head=?head"
+  unless="sem.participant_site goal=?goal nominal=?topic"
+  unless="syntax.relation from=?topic"
+  unless="syntax.coordination conjunct=?topic"
+  unless="syntax.clause subject=?topic"
+  unless="syntax.clause complement=?topic different.id=?clause"
+  emit="sem.native_record_directive ref.goal=?goal ref.turn=?turn ref.clause=?clause ref.owner=?topic ref.frame=?frame ref.port=?port refs.relation=?relation"
+
+@native_record.whole_directive_request graph.rule stage=3
+  when="sem.native_record_scope id=?scope demand=?demand topic=?topic"
+  when="sem.native_record_directive id=?demand owner=?topic frame=?frame port=?port"
+  when="sem.native_record_directive_frame id=?frame topic_assembly=whole"
+  when="ground.native_record_whole_candidate nominal=?topic label=?label"
+  unless="ground.native_record_whole_excluded nominal=?topic"
+  when="sem.native_record_directive_policy id=?policy frame=?frame port=?port relation=?relation"
+  when="sem.native_record_budget id=?budget"
+  emit="sem.native_record_request ref.scope=?scope ref.policy=?policy ref.budget=?budget ref.nominal=?topic origin=current string.label=?label relation=?relation"

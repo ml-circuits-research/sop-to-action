@@ -1,5 +1,6 @@
 @sem.native_record_frame core.type of=sem.native_record_frame closed=true
 @sem.native_record_frame.verb core.slot of=sem.native_record_frame key=verb kind=string required=true many=true
+@sem.native_record_frame.topic_assembly core.slot of=sem.native_record_frame key=topic_assembly kind=atom enum=whole
 
 @sem.native_record_policy core.type of=sem.native_record_policy closed=true
 @sem.native_record_policy.frame core.slot of=sem.native_record_policy key=frame kind=ref type=sem.native_record_frame required=true
@@ -59,6 +60,7 @@
 
 @sem.native_record_directive_frame core.type of=sem.native_record_directive_frame closed=true
 @sem.native_record_directive_frame.verb core.slot of=sem.native_record_directive_frame key=verb kind=string required=true many=true
+@sem.native_record_directive_frame.topic_assembly core.slot of=sem.native_record_directive_frame key=topic_assembly kind=atom enum=whole
 
 @sem.native_record_topic_port core.type of=sem.native_record_topic_port closed=true
 @sem.native_record_topic_port.port core.slot of=sem.native_record_topic_port key=port kind=atom enum=complement enum=oblique required=true

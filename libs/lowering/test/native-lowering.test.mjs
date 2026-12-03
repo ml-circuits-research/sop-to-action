@@ -6,6 +6,7 @@ import { openKnowledgeStore } from '../../knowledge/src/index.mjs';
 import { interpretSemanticGoals, projectNativeRelationEvidence } from '../../semantics/src/index.mjs';
 import { preserveSemanticGoals, refinePlanningGoals } from '../../planning/src/index.mjs';
 import { lowerNativeRefinement } from '../src/index.mjs';
+import { admitNativeLowering } from '../src/native-lowering-contract.mjs';
 
 const namespace = 'http://www.wikidata.org/entity/';
 const predicate = 'http://www.wikidata.org/prop/direct/P36';
@@ -148,4 +149,64 @@ test('renamed and reordered A4 input, including a policy-name collision, keeps t
   assert.equal(field(invocation, 'step'), names.get(step.id));
   assert.notEqual(field(invocation, 'signature'), names.get(step.id));
   assert.deepEqual(attrValues(bindings(a5, invocation).edges, 'reference'), attrValues(step, 'edge').reverse());
+});
+
+test('a missing signature reports the admitted step and disappears when the SOP catalog binds it', () => {
+  const a4 = readHandoff(query('lookup', 'Country Alpha'));
+  const original = structuredClone(a4.circuit.wires);
+  const missing = lowerNativeRefinement(a4.circuit, { catalog: [] });
+  const [gap] = missing.capabilityGaps;
+  assert.equal(a4.status, 'refined');
+  assert.deepEqual(a4.capabilityGaps, []);
+  assert.equal(missing.status, 'unsupported_method');
+  assert.equal(missing.capabilityGaps.length, 1);
+  assert.equal(field(gap, 'kind'), 'signature_missing');
+  assert.equal(field(gap, 'required_signature_method'), field(a4.refinements[0], 'method'));
+  assert.equal(field(gap, 'step'), a4.steps[0].id);
+  assert.equal(field(gap, 'parameter'), field(a4.steps[0], 'value_demand'));
+  assert.deepEqual(attrValues(gap, 'evidence'), attrValues(a4.steps[0], 'evidence'));
+  assert.deepEqual(admitNativeLowering(missing.circuit).capabilityGaps, [gap]);
+  assert.throws(() => admitNativeLowering(withAttributes(missing.circuit.wires, gap.id, {
+    required_signature_method: ['another_method'],
+  })), /capability gap changes/u);
+
+  const catalog = parseSop(`
+@local.capture lower.native_signature method=observed_relation_read operation=project_relation_observations purity=local_projection
+@local.capture.evidence lower.native_port signature=$local.capture name=evidence source_slot=evidence kind=reference
+@local.capture.edges lower.native_port signature=$local.capture name=edges source_slot=edge kind=reference
+@local.capture.subject lower.native_port signature=$local.capture name=subject source_slot=subject kind=string
+@local.capture.predicate lower.native_port signature=$local.capture name=predicate source_slot=predicate kind=string
+  `);
+  const restored = lowerNativeRefinement(a4.circuit, { catalog });
+  assert.equal(restored.status, 'lowered');
+  assert.deepEqual(restored.capabilityGaps, []);
+  assert.equal(field(restored.invocations[0], 'signature'), 'local.capture');
+  assert.deepEqual(a4.circuit.wires, original);
+});
+
+test('method gaps preserve evidence and follow their blocker even when another reason ranks first', () => {
+  const a4 = plain(`
+@ask syntax.clause form=interrogative verb="is" subject=$place complement=$what
+@place syntax.nominal head="meeting point"
+@what syntax.nominal head="What"
+@act syntax.clause form=imperative verb="pause"
+@condition syntax.clause form=declarative verb="agree"
+@guard syntax.relation from=$act to=$condition marker="if"
+  `);
+  assert.equal(a4.capabilityGaps.length, 2);
+  assert.equal(field(a4.refinements.find(wire => field(wire, 'reason') === 'dependent_scope_open'), 'status'), 'pending');
+  assert.ok(a4.capabilityGaps.some(gap => attrValues(gap, 'other_blocker').some(id =>
+    field(a4.circuit.get(id), 'reason') === 'dependent_scope_open')));
+  for (const gap of a4.capabilityGaps) {
+    const obligation = a4.circuit.get(field(gap, 'obligation'));
+    const blocker = a4.circuit.get(field(gap, 'blocker'));
+    assert.equal(field(gap, 'goal'), field(obligation, 'goal'));
+    assert.equal(field(gap, 'candidate'), field(obligation, 'candidate'));
+    assert.equal(field(blocker, 'reason'), 'method_missing');
+    assert.deepEqual(attrValues(gap, 'parameter'), attrValues(obligation, 'information_demand'));
+  }
+  const [first, second] = a4.capabilityGaps;
+  assert.throws(() => lowerNativeRefinement(withAttributes(a4.circuit.wires, first.id, { goal: second.attrs.goal })),
+    /capability gap changes/u);
+  assert.deepEqual(lowerNativeRefinement(a4.circuit).capabilityGaps, []);
 });

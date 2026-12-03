@@ -1,0 +1,32 @@
+# An eligible preparation exposes its own structure evidence and cites the
+# ordinary refinement for the same obligation, whatever its execution state.
+@native_artifact_preparation.bind graph.rule
+  when="plan.goal_refinement id=?refinement turn=?turn obligation=?obligation"
+  when="plan.goal_obligation id=?obligation goal=?goal turn=?turn clause=?clause"
+  when="plan.native_method_candidate id=?candidate obligation=?obligation event=?event method=?method status=eligible authority=none result_kind=artifact_structure_specification binding=?binding"
+  when="plan.native_method_binding id=?binding obligation=?obligation event=?event parameter=?parameter nominal=?artifact status=bound count.option=1 option=?port"
+  when="plan.native_method_parameter id=?parameter method=?method role=theme value_kind=nominal_mention required=true"
+  when="sem.native_event_frame id=?event goal=?goal turn=?turn clause=?clause"
+  when="sem.native_event_port id=?port event=?event nominal=?artifact attachment=direct"
+  when="sem.interpretation_outcome turn=?turn goal=?goal syntax=?artifact"
+  when="syntax.nominal id=?artifact fold.head=?head"
+  unless="sem.participant_reference_form fold.head=?head"
+  emit="ground.native_artifact_preparation ref.refinement=?refinement ref.obligation=?obligation ref.candidate=?candidate ref.binding=?binding ref.event=?event ref.port=?port ref.artifact=?artifact ref.turn=?turn"
+
+# Preserve a native nominal attachment as structure evidence when it is
+# local, unambiguous and the target is not reused by another construction.
+@native_artifact_preparation.qualifier graph.rule stage=1
+  when="ground.native_artifact_preparation refinement=?refinement turn=?turn artifact=?artifact"
+  when="syntax.relation id=?qualifier from=?artifact to=?target count.attachment=0 count.negation=0"
+  when="syntax.nominal id=?target"
+  when="sem.interpretation_outcome turn=?turn syntax=?qualifier syntax=?target"
+  unless="syntax.relation different.id=?qualifier to=?target"
+  unless="syntax.clause subject=?target"
+  unless="syntax.clause complement=?target"
+  unless="syntax.coordination conjunct=?target"
+  emit="ground.native_artifact_qualifier ref.refinement=?refinement ref.artifact=?artifact ref.qualifier=?qualifier"
+
+@native_artifact_preparation.seed graph.rule stage=2
+  when="ground.native_artifact_preparation refinement=?refinement obligation=?obligation candidate=?candidate binding=?binding event=?event port=?port artifact=?artifact"
+  collect="ground.native_artifact_qualifier refinement=?refinement artifact=?artifact project=qualifier as=?qualifiers"
+  emit="plan.native_artifact_preparation ref.refinement=?refinement ref.obligation=?obligation ref.candidate=?candidate ref.binding=?binding ref.event=?event ref.port=?port ref.artifact=?artifact refs.qualifier=?qualifiers authority=none"

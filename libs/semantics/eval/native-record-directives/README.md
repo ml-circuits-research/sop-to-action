@@ -24,3 +24,20 @@ Among the 663 previously unscoped standalone interrogatives, 270 had no informat
 Eight unscoped copular questions had one native subject, one complement, a matrix value demand at a nominal head, and no explicit modifier, polarity, auxiliary, ellipsis or relation on the clause or nominal ports. The captured topics were `a language model`, `media equation theory`, `multivariate analysis`, `mustering fields`, `my name`, `that`, `the oldest country`, and `the top 6 resorts`. Each occurred once.
 
 A follow-up could construct exact full-topic keys from ordered A1 nominal dependents for the first four shapes. The other four supply negative controls for possession, deixis, superlatives and quantity. Additional controls should include a stored head-only decoy, the captured `central limit theorem` case with its extra native relation, an ambiguous attachment, and a sibling's topic. The exact-key arm should keep an explicit no-match result when no complete topic is stored.
+
+## Whole-topic replay
+
+The `--whole-topics` arm compares the same question and directive catalog with and without the SOP frame's `topic_assembly` slot. The assembly uses ordered A1 dependent fields followed by the original nominal head and removes one leading approved article. It looks up the assembled key exactly. Required matrix scope and topic ownership still come from the question or directive rules. The existing bounded lookup and record sources are unchanged.
+
+| Cohort | Prior scopes | Added scopes | Added exact requests | Added proofs |
+| --- | ---: | ---: | ---: | ---: |
+| Natural dialogue | 20 | 4 | 6 | 2 |
+| MT-Bench, IFEval, ARC | 1 | 2 | 4 | 1 |
+
+Three new requests matched and seven returned explicit no-match. The added proofs came from three turns. The declared field changed on installed frame wires, and the replay checks that every pre-existing scope, request, receipt, record, and proof is preserved. The query keys and status counts are in the [paired receipt](whole-topic-receipt.json).
+
+Tests exercise an exact full-topic hit with a head-only decoy, source removal, a swapped dependent order, an accented unfamiliar name, a custom SOP relation, a marked topic beside a separate question and a retained frame, and structures that keep retrieval closed. The lexical guards in SOP cover overt possession, deixis, degree, quantity and connective cues. The interpreter supplies the existing ordered-slot and word-join primitives.
+
+```sh
+node libs/semantics/eval/native-record-directives/run.mjs --whole-topics | diff -u libs/semantics/eval/native-record-directives/whole-topic-receipt.json -
+```

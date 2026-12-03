@@ -1,0 +1,16 @@
+# Advisory inventory. References describe the supported request and its unresolved planning boundary.
+@plan.capability_gap core.type of=plan.capability_gap closed=true
+@plan.capability_gap.kind core.slot of=plan.capability_gap key=kind kind=atom enum=method_missing required=true
+@plan.capability_gap.goal core.slot of=plan.capability_gap key=goal kind=ref type=sem.request_goal required=true
+@plan.capability_gap.turn core.slot of=plan.capability_gap key=turn kind=ref type=turn.input type=turn.syntax_input required=true
+@plan.capability_gap.obligation core.slot of=plan.capability_gap key=obligation kind=ref type=plan.goal_obligation required=true
+@plan.capability_gap.refinement core.slot of=plan.capability_gap key=refinement kind=ref type=plan.goal_refinement required=true
+@plan.capability_gap.blocker core.slot of=plan.capability_gap key=blocker kind=ref type=plan.refinement_blocker required=true
+@plan.capability_gap.other_blocker core.slot of=plan.capability_gap key=other_blocker kind=ref type=plan.refinement_blocker many=true
+@plan.capability_gap.candidate core.slot of=plan.capability_gap key=candidate kind=ref type=sem.syntax_goal_candidate type=sem.coordinated_goal_candidate required=true
+@plan.capability_gap.effect_candidate core.slot of=plan.capability_gap key=effect_candidate kind=ref type=sem.native_event_frame type=sem.native_record_directive many=true
+@plan.capability_gap.parameter core.slot of=plan.capability_gap key=parameter kind=ref type=sem.information_demand type=sem.native_event_role many=true
+@plan.capability_gap.evidence core.slot of=plan.capability_gap key=evidence kind=ref
+  type=sem.native_relation_evidence type=sem.native_record_evidence type=sem.native_event_role_preference many=true
+@plan.capability_gap.missing_premise core.slot of=plan.capability_gap key=missing_premise kind=atom enum=eligible_refinement_method required=true
+@plan.capability_gap.if_available core.slot of=plan.capability_gap key=if_available kind=atom enum=recheck_refinement required=true

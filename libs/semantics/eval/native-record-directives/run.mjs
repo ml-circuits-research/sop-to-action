@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { parseArgs } from 'node:util';
 import { attrFirst as field, attrValues, parseSop } from '../../../kernel/src/sop.mjs';
 import { openKnowledgeStore } from '../../../knowledge/src/index.mjs';
 import { browserV1Digest, resolvePinnedBrowserPack } from '../../../knowledge/src/pinned-browser-pack.mjs';
@@ -10,8 +11,20 @@ import { interpretSemanticGoals, projectNativeRecordEvidence } from '../../src/i
 const knowledge = name => parseSop(readFileSync(new URL('../../../../knowledge/' + name + '.sop', import.meta.url), 'utf8'));
 const [context] = knowledge('preferences/defaults/semantic-context-window');
 const window = Number(field(context, 'frames'));
+const { values } = parseArgs({ options: { 'whole-topics': { type: 'boolean' } } });
+const wholeTopics = values['whole-topics'] ?? false;
+const withoutWhole = wire => {
+  const { topic_assembly, ...attrs } = wire.attrs;
+  return { ...wire, attrs };
+};
+const declarationTypes = new Set([
+  'sem.native_record_frame', 'sem.native_record_policy', 'sem.native_record_directive_frame',
+  'sem.native_record_directive_policy', 'sem.native_record_topic_port',
+]);
+const fullCatalog = knowledge('stages/native-record-evidence/catalog').filter(wire => declarationTypes.has(wire.type));
+const directiveCatalog = fullCatalog.map(withoutWhole);
 const questionDeclarations = new Set(['sem.native_record_frame', 'sem.native_record_policy']);
-const previousCatalog = knowledge('stages/native-record-evidence/catalog').filter(wire => questionDeclarations.has(wire.type));
+const previousCatalog = directiveCatalog.filter(wire => questionDeclarations.has(wire.type));
 const copularVerbs = new Set(previousCatalog.filter(wire => wire.type === 'sem.native_record_frame')
   .flatMap(wire => attrValues(wire, 'verb')).map(verb => verb.toLowerCase()));
 const { conversations, provenance } = loadNativeDialogues();
@@ -22,7 +35,12 @@ const counts = () => ({
   directivePorts: {}, directiveStatuses: {},
   interrogativeDemandKinds: {}, interrogativePredicates: {}, interrogativePortShapes: {}, cleanCopularValueTopics: {},
 });
-const cohorts = { natural: counts(), official: counts() };
+const wholeCounts = () => ({
+  turns: 0, newScopeTurns: 0, newScopes: 0, newRequests: 0, newProofTurns: 0, newProofs: 0,
+  newRequestStatuses: {}, priorScopes: 0, priorProofs: 0, topics: {},
+});
+const cohortCounts = wholeTopics ? wholeCounts : counts;
+const cohorts = { natural: cohortCounts(), official: cohortCounts() };
 const bump = (table, key) => { table[key] = (table[key] ?? 0) + 1; };
 const knowledgeStore = openKnowledgeStore({ path: await resolvePinnedBrowserPack(browserV1Digest) });
 
@@ -51,7 +69,7 @@ function auditUnscopedInterrogative(circuit, goal, clause, counts) {
 
 function audit(a2, counts) {
   const baseline = projectNativeRecordEvidence(a2.circuit, { knowledgeStore, catalog: previousCatalog });
-  const current = projectNativeRecordEvidence(a2.circuit, { knowledgeStore });
+  const current = projectNativeRecordEvidence(a2.circuit, { knowledgeStore, catalog: directiveCatalog });
   const ids = new Set(baseline.circuit.wires.map(wire => wire.id));
   const directives = new Set(current.directives.map(wire => wire.id));
   const addedScopes = current.scopes.filter(wire => directives.has(field(wire, 'demand')));
@@ -91,6 +109,38 @@ function audit(a2, counts) {
   }
 }
 
+function auditWholeTopics(a2, counts) {
+  const baseline = projectNativeRecordEvidence(a2.circuit, { knowledgeStore, catalog: directiveCatalog });
+  const current = projectNativeRecordEvidence(a2.circuit, { knowledgeStore, catalog: fullCatalog });
+  const newScopes = current.scopes.filter(wire => !baseline.circuit.get(wire.id));
+  const newRequests = current.requests.filter(wire => !baseline.circuit.get(wire.id));
+  const newProofs = current.evidence.filter(wire => !baseline.circuit.get(wire.id));
+  const newRequestIds = new Set(newRequests.map(wire => wire.id));
+  for (const wire of baseline.circuit.wires) {
+    const projected = current.circuit.get(wire.id);
+    assert.ok(projected);
+    assert.deepEqual(withoutWhole(projected), wire);
+  }
+  assert.ok(newProofs.every(wire => field(wire, 'relevance') === 'unresolved'));
+  counts.turns++;
+  counts.priorScopes += baseline.scopes.length;
+  counts.priorProofs += baseline.evidence.length;
+  counts.newScopeTurns += Number(newScopes.length > 0);
+  counts.newScopes += newScopes.length;
+  counts.newRequests += newRequests.length;
+  counts.newProofTurns += Number(newProofs.length > 0);
+  counts.newProofs += newProofs.length;
+  for (const receipt of current.receipts) {
+    const request = current.circuit.get(field(receipt, 'request'));
+    if (!newRequestIds.has(request.id)) continue;
+    const status = field(receipt, 'status');
+    bump(counts.newRequestStatuses, status);
+    const topic = counts.topics[field(request, 'label')] ??= {};
+    bump(topic, status);
+  }
+}
+
+const runAudit = wholeTopics ? auditWholeTopics : audit;
 try {
   for (const { key, rows } of conversations) {
     const earlier = [];
@@ -103,11 +153,11 @@ try {
       while (addresses.has(id)) id += '.next';
       const current = { id, type: 'dialogue.current', attrs: { position: [String(position)], speaker: [speaker] } };
       const priorFrames = earlier.slice(Math.max(0, earlier.length - window));
-      audit(interpretSemanticGoals([...syntax, current], { priorFrames }), cohorts.natural);
+      runAudit(interpretSemanticGoals([...syntax, current], { priorFrames }), cohorts.natural);
       earlier.push({ id: key + '/previous.' + position, position, speaker, syntax });
     }
   }
-  for (const { item } of fixtures) audit(admittedA2(item).a2, cohorts.official);
+  for (const { item } of fixtures) runAudit(admittedA2(item).a2, cohorts.official);
 } finally {
   knowledgeStore.close();
 }

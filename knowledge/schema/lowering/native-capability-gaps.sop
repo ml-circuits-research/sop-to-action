@@ -1,0 +1,15 @@
+# The admitted step fixes the method and available arguments. The catalog lacks its binding.
+@lower.capability_gap core.type of=lower.capability_gap closed=true
+@lower.capability_gap.kind core.slot of=lower.capability_gap key=kind kind=atom enum=signature_missing required=true
+@lower.capability_gap.goal core.slot of=lower.capability_gap key=goal kind=ref type=sem.request_goal required=true
+@lower.capability_gap.turn core.slot of=lower.capability_gap key=turn kind=ref type=turn.input type=turn.syntax_input required=true
+@lower.capability_gap.obligation core.slot of=lower.capability_gap key=obligation kind=ref type=plan.goal_obligation required=true
+@lower.capability_gap.refinement core.slot of=lower.capability_gap key=refinement kind=ref type=plan.goal_refinement required=true
+@lower.capability_gap.disposition core.slot of=lower.capability_gap key=disposition kind=ref type=lower.refinement_disposition required=true
+@lower.capability_gap.required_signature_method core.slot of=lower.capability_gap key=required_signature_method kind=atom required=true
+@lower.capability_gap.step core.slot of=lower.capability_gap key=step kind=ref type=plan.declarative_read_step type=plan.captured_record_step required=true
+@lower.capability_gap.evidence core.slot of=lower.capability_gap key=evidence kind=ref type=sem.native_relation_evidence type=sem.native_record_evidence many=true required=true
+@lower.capability_gap.parameter core.slot of=lower.capability_gap key=parameter kind=ref type=sem.information_demand type=sem.native_record_directive required=true
+@lower.capability_gap.result_role core.slot of=lower.capability_gap key=result_role kind=atom enum=candidate_evidence required=true
+@lower.capability_gap.missing_premise core.slot of=lower.capability_gap key=missing_premise kind=atom enum=local_signature_for_method required=true
+@lower.capability_gap.if_available core.slot of=lower.capability_gap key=if_available kind=atom enum=check_scoped_argument_bindings required=true

@@ -1,0 +1,83 @@
+{
+  "source": {
+    "natural": {
+      "version": 1,
+      "sha256": "111796b4242ad7bd8d56500e6b02cfb147106818c86a1bfb1ddfd6768845c0f5",
+      "source": [
+        "1421814177721ea5f9a15a94f1069cd56456cac230a77997d37f4b802c866658",
+        "98e8ca79c056c57ff0e042be3ef123ff4e0f32297758ef360946a06b8c932b71"
+      ],
+      "conversations": 631,
+      "turns": 1358
+    },
+    "official": {
+      "mtbench": {
+        "turns": 160,
+        "fixtureSha256": "18ce02f3ce9cadcb02ad397d4d91641addc9daa4feaa01240fcd98cb9b8e6186",
+        "captureSha256": "c572ecb73a755078bf34148707bcefb0e43f3e1bd0dc154abbc75ad225fb42cd"
+      },
+      "ifeval": {
+        "turns": 220,
+        "fixtureSha256": "72ee2e562ae9d2a1aa8e8ec5d66cd07a2c555fc605ea8eea7a7791a327c6e963",
+        "captureSha256": "8d1d702c30ab8f28286d8bd650b425dadef08edb9c3c48197c69239b71db0f93"
+      },
+      "arc": {
+        "turns": 100,
+        "fixtureSha256": "23252fe311a44979e9c975374aec580bf4e15dd95ef3cc87c4358e1bc13b763d",
+        "captureSha256": "b632308273fc1a01c3c5b373036147200eae0d4725ca08c54daf2119327edc52"
+      }
+    },
+    "contextFrames": 4
+  },
+  "sqliteSha256": "1057a0ca6977596c7ec8beb1b4371013d23b79540a7708f0d105a27cad096d84",
+  "cohorts": {
+    "natural": {
+      "turns": 1358,
+      "newScopeTurns": 4,
+      "newScopes": 4,
+      "newRequests": 6,
+      "newProofTurns": 2,
+      "newProofs": 2,
+      "newRequestStatuses": {
+        "matches": 2,
+        "no_match": 4
+      },
+      "priorScopes": 20,
+      "priorProofs": 36,
+      "topics": {
+        "Roman Empire": {
+          "matches": 2
+        },
+        "mustering fields": {
+          "no_match": 2
+        },
+        "media equation theory": {
+          "no_match": 2
+        }
+      }
+    },
+    "official": {
+      "turns": 480,
+      "newScopeTurns": 2,
+      "newScopes": 2,
+      "newRequests": 4,
+      "newProofTurns": 1,
+      "newProofs": 1,
+      "newRequestStatuses": {
+        "no_match": 3,
+        "matches": 1
+      },
+      "priorScopes": 1,
+      "priorProofs": 4,
+      "topics": {
+        "language model": {
+          "no_match": 2
+        },
+        "multivariate analysis": {
+          "no_match": 1,
+          "matches": 1
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+@native_capability_gaps.read_signature graph.rule
+  when="lower.refinement_disposition id=?disposition status=unsupported_method refinement=?refinement obligation=?obligation turn=?turn"
+  when="plan.goal_refinement id=?refinement status=refined method=?method step=?step obligation=?obligation turn=?turn"
+  when="plan.goal_obligation id=?obligation turn=?turn goal=?goal"
+  when="plan.declarative_read_step id=?step obligation=?obligation turn=?turn all.evidence=?evidence value_demand=?parameter result_role=?result"
+  unless="lower.native_signature method=?method"
+  emit="lower.capability_gap kind=signature_missing missing_premise=local_signature_for_method if_available=check_scoped_argument_bindings ref.goal=?goal ref.turn=?turn ref.obligation=?obligation ref.refinement=?refinement ref.disposition=?disposition required_signature_method=?method ref.step=?step refs.evidence=?evidence ref.parameter=?parameter result_role=?result"
+
+@native_capability_gaps.record_signature graph.rule
+  when="lower.refinement_disposition id=?disposition status=unsupported_method refinement=?refinement obligation=?obligation turn=?turn"
+  when="plan.goal_refinement id=?refinement status=refined method=?method step=?step obligation=?obligation turn=?turn"
+  when="plan.goal_obligation id=?obligation turn=?turn goal=?goal"
+  when="plan.captured_record_step id=?step obligation=?obligation turn=?turn all.evidence=?evidence value_demand=?parameter result_role=?result"
+  unless="lower.native_signature method=?method"
+  emit="lower.capability_gap kind=signature_missing missing_premise=local_signature_for_method if_available=check_scoped_argument_bindings ref.goal=?goal ref.turn=?turn ref.obligation=?obligation ref.refinement=?refinement ref.disposition=?disposition required_signature_method=?method ref.step=?step refs.evidence=?evidence ref.parameter=?parameter result_role=?result"

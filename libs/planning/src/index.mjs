@@ -7,3 +7,4 @@ export { explainPlanningArguments, requestPlanningArguments } from './argument-r
 export { preserveSemanticGoals } from './goal-preservation.mjs';
 export { refinePlanningGoals } from './native-refinement.mjs';
 export { instantiateNativeMethods } from './native-methods.mjs';
+export { prepareNativeArtifactStructures } from './native-artifact-preparation.mjs';

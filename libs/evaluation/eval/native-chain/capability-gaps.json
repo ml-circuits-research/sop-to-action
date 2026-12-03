@@ -1,0 +1,129 @@
+{
+  "natural": {
+    "capabilityGaps": {
+      "a4": {
+        "total": 1111,
+        "turns": 889,
+        "byObligation": {
+          "information_question": 471,
+          "requested_action": 640
+        },
+        "otherBlockers": {
+          "none": 819,
+          "dependent_scope_open": 225,
+          "response_target_unresolved": 57,
+          "dependent_scope_open + response_target_unresolved": 10
+        },
+        "effectCandidates": 193,
+        "parameters": 450,
+        "evidence": 2
+      },
+      "a5": {
+        "total": 0,
+        "turns": 0,
+        "byMethod": {},
+        "withoutCatalogByMethod": {
+          "captured_record_read": 17
+        }
+      }
+    },
+    "turns": 1358,
+    "goals": 1294,
+    "refined": 17,
+    "invocations": 17,
+    "results": 37,
+    "sentences": 1650,
+    "withResult": 17,
+    "withReply": 1358,
+    "withoutGoal": 336,
+    "replyCharacters": 112230,
+    "uniqueReplies": 238,
+    "groundedSentences": 37,
+    "withGroundedSentence": 17,
+    "sentenceKinds": {
+      "receipt": 336,
+      "disposition": 1277,
+      "record_candidate": 37
+    }
+  },
+  "official": {
+    "capabilityGaps": {
+      "a4": {
+        "total": 618,
+        "turns": 383,
+        "byObligation": {
+          "requested_action": 424,
+          "information_question": 194
+        },
+        "otherBlockers": {
+          "none": 443,
+          "dependent_scope_open": 154,
+          "response_target_unresolved": 19,
+          "dependent_scope_open + response_target_unresolved": 1,
+          "goal_role_unresolved": 1
+        },
+        "effectCandidates": 140,
+        "parameters": 276,
+        "evidence": 2
+      },
+      "a5": {
+        "total": 0,
+        "turns": 0,
+        "byMethod": {},
+        "withoutCatalogByMethod": {
+          "captured_record_read": 2
+        }
+      }
+    },
+    "turns": 480,
+    "goals": 698,
+    "refined": 2,
+    "invocations": 2,
+    "results": 5,
+    "sentences": 762,
+    "withResult": 2,
+    "withReply": 480,
+    "withoutGoal": 61,
+    "replyCharacters": 49882,
+    "uniqueReplies": 175,
+    "groundedSentences": 5,
+    "withGroundedSentence": 2,
+    "sentenceKinds": {
+      "disposition": 696,
+      "receipt": 61,
+      "record_candidate": 5
+    }
+  },
+  "errors": [],
+  "source": {
+    "natural": {
+      "version": 1,
+      "sha256": "111796b4242ad7bd8d56500e6b02cfb147106818c86a1bfb1ddfd6768845c0f5",
+      "source": [
+        "1421814177721ea5f9a15a94f1069cd56456cac230a77997d37f4b802c866658",
+        "98e8ca79c056c57ff0e042be3ef123ff4e0f32297758ef360946a06b8c932b71"
+      ],
+      "conversations": 631,
+      "turns": 1358
+    },
+    "official": {
+      "mtbench": {
+        "turns": 160,
+        "fixtureSha256": "18ce02f3ce9cadcb02ad397d4d91641addc9daa4feaa01240fcd98cb9b8e6186",
+        "captureSha256": "c572ecb73a755078bf34148707bcefb0e43f3e1bd0dc154abbc75ad225fb42cd"
+      },
+      "ifeval": {
+        "turns": 220,
+        "fixtureSha256": "72ee2e562ae9d2a1aa8e8ec5d66cd07a2c555fc605ea8eea7a7791a327c6e963",
+        "captureSha256": "8d1d702c30ab8f28286d8bd650b425dadef08edb9c3c48197c69239b71db0f93"
+      },
+      "arc": {
+        "turns": 100,
+        "fixtureSha256": "23252fe311a44979e9c975374aec580bf4e15dd95ef3cc87c4358e1bc13b763d",
+        "captureSha256": "b632308273fc1a01c3c5b373036147200eae0d4725ca08c54daf2119327edc52"
+      }
+    },
+    "sqliteSha256": "05e6c7559baeb6b21e18178c8a3953f785fdd6ad87789107dffb6c929b4f1ce1",
+    "contextFrames": 4
+  }
+}

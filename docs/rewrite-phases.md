@@ -22,6 +22,10 @@ The 108-case A3 suite preserves 193 obligations. It runs in isolation or with th
 
 ## Native A4 plan refinement
 
+The optional artifact preparation view can preserve a creation goal's directly bound artifact and unambiguous local qualifiers as `plan.native_artifact_preparation`. It cites the existing method candidate and ordinary refinement. The preparation has `authority=none`; A5 still sees the original refinement status. The view is independent of whether a later tool can create the artifact. On 1,838 frozen turns it prepared 201 creation obligations, of which 128 carried 138 qualifier citations. [Artifact preparation](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/planning/eval/native-artifact-preparation/README.md)
+
+An A4 `plan.capability_gap` can cite the current goal, method blocker, available effect candidates, parameters and evidence. Its conditional is to recheck refinement if an eligible method is added. A5 can emit `lower.capability_gap` when a refined step has no declared signature for its method. These wires describe a missing premise and carry no execution authority. On the current 1,838-turn panel, A4 emits 1,729 method gaps. With the A5 signature catalog withheld, the same circuits expose 19 signature gaps. The normal catalog has zero. The graph rule diagnostic prototype can inspect a requested output type for locally missing premises with witness IDs and explicit search exhaustion. It does not import facts or invoke external sources. [Gap inventory](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/evaluation/eval/native-chain/capability-gaps.md) · [Rule premise inspection](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/kernel/eval/graph-premises/README.md)
+
 A4 accepts a typed A3 circuit and follows goal ownership and evidence references. A supported matrix value question can yield a declarative read step with the subject, predicate and observed graph edges. An unresolved compound goal can yield provisional subgoals whose activation stays pending. A blocker records which evidence or method is missing. Equivalent upstream strategies may rename and reorder their wires.
 
 Run `npm run eval:a4` to check the frozen handoffs. Across 108 official inputs captured without a knowledge store, all 193 obligations remained pending and 47 provisional subgoals were retained. Fourteen separate SQLite controls include five refined obligations with eight verified edge joins and ten pending obligations. This tests evidence-backed refinement for a narrow method family. Native coverage of ordinary action requests remains open. [Native A4 contract and SOP rules](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/planning/src/native-refinement.md) · [Cases, replay commands and results](https://github.com/ml-circuits-research/sop-to-action/tree/main/libs/planning/eval/plan-refinement)
@@ -54,13 +58,13 @@ This inventory covers the native stage entry points, the selectable A4 preparati
 
 | Level | First module to read | JS files | JS lines | SOP rules |
 | --- | --- | ---: | ---: | ---: |
-| A2 | [Semantic turn and history](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/semantics/src/native-session.mjs) | 15 | 1,480 | 235 |
+| A2 | [Semantic turn and history](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/semantics/src/native-session.mjs) | 15 | 1,480 | 253 |
 | A3 | [Goal preservation](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/planning/src/goal-preservation.mjs) | 4 | 585 | 17 |
-| A4 | [Refinement](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/planning/src/native-refinement.mjs) and [method preparation](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/planning/src/native-methods.mjs) | 3 | 393 | 96 |
-| A5 | [Invocation lowering](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/lowering/src/native-lowering.mjs) | 1 | 102 | 14 |
-| A6 | [Observation execution](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/execution/src/native-observations.mjs) | 3 | 257 | 14 |
+| A4 | [Refinement](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/planning/src/native-refinement.mjs) and [method preparation](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/planning/src/native-methods.mjs) | 4 | 444 | 100 |
+| A5 | [Invocation lowering](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/lowering/src/native-lowering.mjs) | 1 | 116 | 16 |
+| A6 | [Observation execution](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/execution/src/native-observations.mjs) | 3 | 268 | 14 |
 | A7 | [Controlled realization](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/realization/src/native-observations.mjs) | 3 | 397 | 21 |
-| Total | | 29 | 3,214 | 397 |
+| Total | | 30 | 3,290 | 421 |
 
 The same imports reach five shared kernel modules with 1,486 token-bearing lines. They implement SOP syntax, the circuit representation, schema validation, graph rewriting and wave execution. The figures exclude the demo adapter, storage implementations, tests and evaluation. The active browser manifest records the catalog revision. [Graph rule interpreter](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/kernel/src/graph-rules.mjs) · [Wave executor](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/kernel/src/wave-executor.mjs)
 

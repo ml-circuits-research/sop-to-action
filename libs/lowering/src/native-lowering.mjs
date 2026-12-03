@@ -8,8 +8,10 @@ import { readStepTypes } from '../../planning/src/native-refinement.mjs';
 
 const knowledge = path => new URL('../../../knowledge/' + path + '.sop', import.meta.url);
 const rules = loadGraphRules(knowledge('stages/native-lowering/rules'));
-const catalog = parseSop(readFileSync(knowledge('stages/native-lowering/signatures'), 'utf8'));
-const schema = new SchemaValidator([knowledge('schema/lowering/native-lowering')]);
+const defaultCatalog = parseSop(readFileSync(knowledge('stages/native-lowering/signatures'), 'utf8'));
+const schema = new SchemaValidator([knowledge('schema/lowering/native-lowering'), knowledge('schema/lowering/native-capability-gaps')]);
+const gapRules = loadGraphRules(knowledge('stages/native-capability-gaps/lowering'));
+export const capabilityGapType = 'lower.capability_gap';
 const planSchema = new SchemaValidator([knowledge('schema/planning/native-refinement')]);
 const receiptType = 'lower.lowering_receipt';
 const invocationType = 'lower.local_invocation';
@@ -34,19 +36,25 @@ function exact(list, expected) {
   return list.length === expected.size && new Set(list).size === expected.size && list.every(id => expected.has(id));
 }
 
-validate(catalog);
-const signatures = catalog.filter(wire => wire.type === signatureType);
-check(new Set(signatures.map(wire => field(wire, 'method'))).size === signatures.length, 'duplicate method signature');
-for (const signature of signatures) {
-  const ports = catalog.filter(wire => wire.type === portType && field(wire, 'signature') === signature.id);
-  check(ports.length && ['name', 'source_slot'].every(key => new Set(ports.map(wire => field(wire, key))).size === ports.length),
-    'signature needs distinct ports');
-  for (const port of ports) {
-    const slot = field(port, 'source_slot');
-    check([...readStepTypes].some(type => planSchema.declaresSlot(type, slot)),
-    'signature port disagrees with its source slot');
+function validateCatalog(catalog) {
+  check(catalog.every(wire => wire.type === signatureType || wire.type === portType),
+    'expected a native signature catalog');
+  validate(catalog);
+  const signatures = catalog.filter(wire => wire.type === signatureType);
+  check(new Set(signatures.map(wire => field(wire, 'method'))).size === signatures.length, 'duplicate method signature');
+  for (const signature of signatures) {
+    const ports = catalog.filter(wire => wire.type === portType && field(wire, 'signature') === signature.id);
+    check(ports.length && ['name', 'source_slot'].every(key => new Set(ports.map(wire => field(wire, key))).size === ports.length),
+      'signature needs distinct ports');
+    for (const port of ports) {
+      const slot = field(port, 'source_slot');
+      check([...readStepTypes].some(type => planSchema.declaresSlot(type, slot)),
+      'signature port disagrees with its source slot');
+    }
   }
 }
+
+validateCatalog(defaultCatalog);
 
 function install(wires, occupied) {
   const reserved = new Set(occupied);
@@ -67,15 +75,23 @@ function install(wires, occupied) {
   }));
 }
 
+export function projectLoweringCapabilityGaps(wires) {
+  const { firings } = runGraphProgram(wires, gapRules, { addressScope: 'lowering_capability_gaps' });
+  return firings.flatMap(firing => firing.produced);
+}
+
 /** Describe local projection calls over the captured observations of an admitted A4 circuit. */
-export function lowerNativeRefinement(source) {
+export function lowerNativeRefinement(source, { catalog = defaultCatalog } = {}) {
+  if (catalog !== defaultCatalog) validateCatalog(catalog);
   const input = admitNativeRefinement(source);
   const original = input.circuit.wires;
   const occupied = ids(original);
   const installed = install(catalog, occupied);
   const seed = [...original, ...installed];
   const { firings } = runGraphProgram(seed, rules, { addressScope: 'native_lowering' });
-  const generated = firings.flatMap(firing => firing.produced.filter(wire => outputTypes.has(wire.type)));
+  const loweringWires = firings.flatMap(firing => firing.produced.filter(wire => outputTypes.has(wire.type)));
+  const capabilityGaps = projectLoweringCapabilityGaps([...seed, ...loweringWires]);
+  const generated = [...loweringWires, ...capabilityGaps];
   const seedIds = ids(seed);
   check(ids(generated).size === generated.length && generated.every(wire => !seedIds.has(wire.id)), 'generated address collision');
   const references = new Set(generated.flatMap(wire => ['signature', 'port'].flatMap(slot => attrValues(wire, slot))));
@@ -106,5 +122,5 @@ export function lowerNativeRefinement(source) {
         : field(binding, 'text') === field(step, slot) && !attrValues(binding, 'reference').length);
     }), 'invocation does not bind all signature ports to their exact source evidence');
   }
-  return { status: field(receipt, 'status'), receipt, invocations, destinations, dispositions, circuit };
+  return { status: field(receipt, 'status'), receipt, invocations, destinations, dispositions, capabilityGaps, circuit };
 }

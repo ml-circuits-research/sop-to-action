@@ -1,11 +1,13 @@
 import { Circuit } from '../../kernel/src/circuit.mjs';
 import { SchemaValidator } from '../../kernel/src/schema-validator.mjs';
-import { attrFirst as field, attrValues } from '../../kernel/src/sop.mjs';
+import { attrFirst as field, attrValues, readVal } from '../../kernel/src/sop.mjs';
 import { admitNativeRefinement } from '../../planning/src/native-refinement-contract.mjs';
 import { dataArray, dataValue } from '../../semantics/src/syntax-goals.mjs';
 
+import { capabilityGapType, projectLoweringCapabilityGaps } from './native-lowering.mjs';
+
 const knowledge = name => new URL('../../../knowledge/schema/' + name + '.sop', import.meta.url);
-const schema = new SchemaValidator([knowledge('lowering/native-lowering')]);
+const schema = new SchemaValidator([knowledge('lowering/native-lowering'), knowledge('lowering/native-capability-gaps')]);
 const planSchema = new SchemaValidator([knowledge('planning/native-refinement')]);
 const receiptType = 'lower.lowering_receipt';
 const signatureType = 'lower.native_signature';
@@ -14,7 +16,7 @@ const dispositionType = 'lower.refinement_disposition';
 const invocationType = 'lower.local_invocation';
 const argumentType = 'lower.invocation_argument';
 const destinationType = 'lower.observation_destination';
-const types = new Set([receiptType, signatureType, portType, dispositionType, invocationType, argumentType, destinationType]);
+const types = new Set([receiptType, signatureType, portType, dispositionType, invocationType, argumentType, destinationType, capabilityGapType]);
 const ids = wires => new Set(wires.map(wire => wire.id));
 
 function check(condition, message) {
@@ -82,7 +84,18 @@ export function admitNativeLowering(source) {
       'signature contains competing port declarations');
   }
   for (const disposition of dispositions) admitDisposition(circuit, disposition, turn, portsBySignature);
-  return { circuit, receipt, dispositions, invocations, status: expected };
+  const capabilityGaps = circuit.byType(capabilityGapType);
+  if (capabilityGaps.length) {
+    const projected = projectLoweringCapabilityGaps(circuit.wires.filter(wire => wire.type !== capabilityGapType));
+    check(exact(capabilityGaps.map(shape), new Set(projected.map(shape))),
+      'capability gap changes the original method or its available evidence');
+  }
+  return { circuit, receipt, dispositions, invocations, capabilityGaps, status: expected };
+}
+
+function shape(wire) {
+  return JSON.stringify([wire.type, Object.keys(wire.attrs).sort().map(slot =>
+    [slot, wire.attrs[slot].map(token => JSON.stringify(readVal(token))).sort()])]);
 }
 
 function admitDisposition(circuit, disposition, turn, portsBySignature) {

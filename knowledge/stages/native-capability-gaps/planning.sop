@@ -1,0 +1,6 @@
+@native_capability_gaps.method graph.rule
+  when="plan.goal_refinement id=?refinement status=pending obligation=?obligation turn=?turn blocker=?blocker all.blocker=?blockers"
+  when="plan.refinement_blocker id=?blocker obligation=?obligation reason=method_missing"
+  when="plan.goal_obligation id=?obligation turn=?turn goal=?goal candidate=?candidate all.event_frame=?events all.record_directive=?directives all.event_role=?roles all.information_demand=?demands all.relation_evidence=?relations all.record_evidence=?records all.event_role_preference=?preferences"
+  collect="plan.refinement_blocker inside.id=?blockers different.id=?blocker as=?others"
+  emit="plan.capability_gap kind=method_missing missing_premise=eligible_refinement_method if_available=recheck_refinement ref.goal=?goal ref.turn=?turn ref.obligation=?obligation ref.refinement=?refinement ref.blocker=?blocker refs.other_blocker=?others ref.candidate=?candidate refs.effect_candidate=?events refs.effect_candidate=?directives refs.parameter=?roles refs.parameter=?demands refs.evidence=?relations refs.evidence=?records refs.evidence=?preferences"

@@ -84,7 +84,7 @@ function selector(text, output = false) {
     }
     return { slot, operator, value, pair, slice, regex, members, bounds };
   }));
-  return { type: wire.type, fields };
+  return { type: wire.type, fields, source: text };
 }
 
 function collection(text) {
@@ -114,7 +114,7 @@ function collection(text) {
   const maximum = Number(limits.get('max_count')?.value.v ?? Number.MAX_SAFE_INTEGER);
   if (maximum < minimum) throw new Error(`Invalid collection cardinality range: ${text}`);
   return {
-    type, fields: fields.filter((field) => field !== targets[0] && field !== projection && ![...limits.values()].includes(field)),
+    type, source: text, fields: fields.filter((field) => field !== targets[0] && field !== projection && ![...limits.values()].includes(field)),
     target: targets[0].value.v, project: projection?.value.v, minimum, maximum,
   };
 }
@@ -195,7 +195,8 @@ function equal(text, literal) {
   return String(text).toLowerCase() === String(literal).toLowerCase();
 }
 
-function* onFact(fact, fields, binding, index = 0, decoded) {
+function* onFact(fact, fields, binding, index = 0, decoded, count) {
+  count?.();
   const field = fields[index];
   if (!field) {
     yield binding;
@@ -212,14 +213,14 @@ function* onFact(fact, fields, binding, index = 0, decoded) {
   if (operator === 'less') {
     const left = values.length === 1 ? orderedInteger(values[0]) : null;
     const right = nonscalarBindings.get(binding)?.has(value.v) ? null : orderedInteger(binding.get(value.v));
-    if (left !== null && right !== null && left < right) yield* onFact(fact, fields, binding, index + 1, decoded);
+    if (left !== null && right !== null && left < right) yield* onFact(fact, fields, binding, index + 1, decoded, count);
     return;
   }
   if (operator === 'starts_with') {
     const prefix = variable ? binding.get(value.v) : value.v;
     if (values.length === 1 && typeof values[0] === 'string' && typeof prefix === 'string'
       && (!variable || !nonscalarBindings.get(binding)?.has(value.v)) && values[0].startsWith(prefix)) {
-      yield* onFact(fact, fields, binding, index + 1, decoded);
+      yield* onFact(fact, fields, binding, index + 1, decoded, count);
     }
     return;
   }
@@ -234,21 +235,23 @@ function* onFact(fact, fields, binding, index = 0, decoded) {
       && source.charCodeAt(offset) >= 0xdc00 && source.charCodeAt(offset) <= 0xdfff);
     const interval = source.slice(low, high);
     if (safe(low) && safe(high) && (regex ? regex.test(interval) : interval === parameters[2])) {
-      yield* onFact(fact, fields, binding, index + 1, decoded);
+      yield* onFact(fact, fields, binding, index + 1, decoded, count);
     }
     return;
   }
   if (operator === 'adjacent') {
     for (let position = 1; position < values.length; position++) {
+      count?.();
       const first = bind(binding, pair[0].v, values[position - 1]);
       const second = first && bind(first, pair[1].v, values[position]);
-      if (second) yield* onFact(fact, fields, second, index + 1, decoded);
+      if (second) yield* onFact(fact, fields, second, index + 1, decoded, count);
     }
     return;
   }
   for (const actual of values) {
+    count?.();
     if (operator === 'matches') {
-      if (regex.test(actual)) yield* onFact(fact, fields, binding, index + 1, decoded);
+      if (regex.test(actual)) yield* onFact(fact, fields, binding, index + 1, decoded, count);
     } else if (operator === 'capture' || operator === 'capture_span') {
       if (typeof actual !== 'string' || (operator === 'capture_span' && values.length !== 1)) continue;
       const match = regex.exec(actual);
@@ -266,30 +269,30 @@ function* onFact(fact, fields, binding, index = 0, decoded) {
           if (!matched) break;
         }
       }
-      if (matched) yield* onFact(fact, fields, matched, index + 1, decoded);
+      if (matched) yield* onFact(fact, fields, matched, index + 1, decoded, count);
     } else if (operator === 'different') {
       if (variable ? binding.has(value.v) && !sameValue(binding.get(value.v), actual) : !equal(actual, value.v)) {
-        yield* onFact(fact, fields, binding, index + 1, decoded);
+        yield* onFact(fact, fields, binding, index + 1, decoded, count);
       }
     } else if (operator === 'before') {
       const other = binding.get(value.v);
       if (typeof actual === 'string' && typeof other === 'string' && actual < other) {
-        yield* onFact(fact, fields, binding, index + 1, decoded);
+        yield* onFact(fact, fields, binding, index + 1, decoded, count);
       }
     } else if (operator === 'inside' || operator === 'outside') {
       const list = binding.get(value.v);
       const matches = members ? members.has(actual) : Array.isArray(list) && list.includes(actual);
       if (operator === 'inside' ? matches : Array.isArray(list) && !matches) {
-        yield* onFact(fact, fields, binding, index + 1, decoded);
+        yield* onFact(fact, fields, binding, index + 1, decoded, count);
       }
     } else if (operator === 'range') {
       const number = integer(actual);
       if (number !== null && number >= bounds[0] && number <= bounds[1]) {
-        yield* onFact(fact, fields, binding, index + 1, decoded);
+        yield* onFact(fact, fields, binding, index + 1, decoded, count);
       }
     } else {
       const extended = variable ? bind(binding, value.v, actual, values.length === 1) : equal(actual, value.v) && binding;
-      if (extended) yield* onFact(fact, fields, extended, index + 1, decoded);
+      if (extended) yield* onFact(fact, fields, extended, index + 1, decoded, count);
     }
   }
 }
@@ -422,7 +425,7 @@ function updateIndex(index, firing) {
 // case-insensitive matching, and virtual projections keep their own semantics.
 // Changes replace each affected type's indexed facts, so the earlier snapshot
 // used by collections and negative guards keeps its original candidates.
-function candidates(index, { type, fields }, binding) {
+function candidates(index, { type, fields }, binding, count) {
   let selected = index.get(type) ?? [];
   for (const { slot, operator, value } of fields) {
     if (operator !== 'equal' || value.kind !== 'var' || !binding.has(value.v)) continue;
@@ -438,6 +441,7 @@ function candidates(index, { type, fields }, binding) {
     if (!keys.has(slot)) {
       const values = new Map();
       for (const fact of index.get(type) ?? []) {
+        count?.();
         for (const scalar of new Set(decodedValues(fact, slot, index.decoded))) {
           if (!values.has(scalar)) values.set(scalar, []);
           values.get(scalar).push(fact);
@@ -452,10 +456,46 @@ function candidates(index, { type, fields }, binding) {
   return selected;
 }
 
+function* matchingWires(index, condition, binding, count = () => {}) {
+  for (const wire of candidates(index, condition, binding, count)) {
+    count();
+    for (const extended of onFact(wire, condition.fields, binding, 0, index.decoded, count)) {
+      count();
+      yield { wire, binding: extended };
+    }
+  }
+}
+
+function collectionInventory(pattern, earlier, active, binding, count) {
+  const { type, fields, project } = pattern;
+  const ids = [];
+  for (const wire of candidates(earlier, pattern, binding, count)) {
+    count?.();
+    if (onFact(wire, fields, binding, 0, earlier.decoded, count).next().done) continue;
+    if (active.get(wire.id) !== wire) return null;
+    ids.push(wire.id);
+  }
+  ids.sort();
+  if (!project) return { ids, values: ids };
+  const values = new Set();
+  for (const id of ids) {
+    const attrs = active.get(id).attrs;
+    if (!Object.hasOwn(attrs, project)) continue;
+    for (const raw of attrs[project]) {
+      count?.();
+      const { kind, v } = readVal(raw);
+      if (kind !== 'ref' || !v) throw new Error(`Collection project ${type}.${project} requires reference values`);
+      values.add(v);
+    }
+  }
+  return { ids, values: [...values].sort() };
+}
+
 // Collections read one complete stratum. A subsequent stratum can aggregate
 // facts emitted by an earlier one, independent of declaration or firing order.
 function collectWitnesses(patterns, earlier, active, binding, witnesses) {
-  for (const { type, fields, target, project, minimum = 0, maximum = Number.MAX_SAFE_INTEGER } of patterns) {
+  for (const pattern of patterns) {
+    const { fields, target, minimum, maximum } = pattern;
     if (binding.has(target)) throw new Error(`Reused collection variable ?${target}`);
     for (const field of fields) {
       const variables = field.pair ?? field.slice ?? [field.value];
@@ -463,29 +503,10 @@ function collectWitnesses(patterns, earlier, active, binding, witnesses) {
         if (value.kind === 'var' && !binding.has(value.v)) throw new Error(`Unbound collection filter ?${value.v}`);
       }
     }
-    const ids = [];
-    for (const wire of candidates(earlier, { type, fields }, binding)) {
-      if (onFact(wire, fields, binding, 0, earlier.decoded).next().done) continue;
-      if (active.get(wire.id) !== wire) return false;
-      ids.push(wire.id);
-    }
-    ids.sort();
-    const values = project ? new Set() : null;
-    if (values) {
-      for (const id of ids) {
-        const attrs = active.get(id).attrs;
-        if (!Object.hasOwn(attrs, project)) continue;
-        for (const raw of attrs[project]) {
-          const { kind, v } = readVal(raw);
-          if (kind !== 'ref' || !v) throw new Error(`Collection project ${type}.${project} requires reference values`);
-          values.add(v);
-        }
-      }
-    }
-    const projected = values ? [...values].sort() : ids;
-    if (projected.length < minimum || projected.length > maximum) return false;
-    binding.set(target, projected);
-    for (const id of ids) witnesses.push(id);
+    const inventory = collectionInventory(pattern, earlier, active, binding);
+    if (!inventory || inventory.values.length < minimum || inventory.values.length > maximum) return false;
+    binding.set(target, inventory.values);
+    witnesses.push(...inventory.ids);
   }
   return true;
 }
@@ -557,6 +578,36 @@ function initialMap(input) {
   const active = new Map(input.map((wire) => [wire.id, wire]));
   if (active.size !== input.length) throw new Error('Duplicate graph input ids');
   return active;
+}
+
+/** Inspect one fixed graph stratum using the interpreter's selector semantics. */
+export function graphRuleSnapshot(wires, earlierWires = wires) {
+  const active = initialMap(wires);
+  const decoded = new WeakMap();
+  const index = typeIndex(active, decoded);
+  const earlier = earlierWires === wires ? index : typeIndex(initialMap(earlierWires), decoded);
+  return {
+    match(condition, binding, count, anchor) {
+      if (anchor === undefined) return matchingWires(index, condition, binding, count);
+      const wire = active.get(anchor);
+      return (function* () {
+        count();
+        if (wire?.type !== condition.type) return;
+        for (const extended of onFact(wire, condition.fields, binding, 0, decoded, count)) {
+          yield { wire, binding: extended };
+        }
+      })();
+    },
+    guard: (condition, binding, count) => matchingWires(earlier, condition, binding, count),
+    collect: (pattern, binding, count) => collectionInventory(pattern, earlier, active, binding, count),
+    get: id => active.get(id),
+    fork(binding) {
+      const copy = new Map(binding);
+      const ambiguous = nonscalarBindings.get(binding);
+      if (ambiguous) nonscalarBindings.set(copy, new Set(ambiguous));
+      return copy;
+    },
+  };
 }
 
 export function runGraphProgram(input, rules, { maxFirings = 2000, addressScope } = {}) {

@@ -5,14 +5,15 @@ import { dataArray, dataValue } from '../../semantics/src/syntax-goals.mjs';
 import { hasNativeRelationOrientation } from '../../semantics/src/native-property-catalog.mjs';
 import { admitGoalPreservation, sameMembership } from './goal-preservation-contract.mjs';
 
-import { projectRefinementWires, readStepTypes, refinementReplay } from './native-refinement.mjs';
+import { capabilityGapType, projectPlanningCapabilityGaps, projectRefinementWires, readStepTypes, refinementReplay } from './native-refinement.mjs';
 
-const schema = new SchemaValidator([new URL('../../../knowledge/schema/planning/native-refinement.sop', import.meta.url)]);
+const schema = new SchemaValidator(['native-refinement', 'native-capability-gaps'].map(name =>
+  new URL('../../../knowledge/schema/planning/' + name + '.sop', import.meta.url)));
 const receiptType = 'plan.refinement_receipt';
 const refinementType = 'plan.goal_refinement';
 const subgoalType = 'plan.provisional_subgoal';
 const blockerType = 'plan.refinement_blocker';
-const admittedTypes = new Set([receiptType, refinementType, ...readStepTypes, subgoalType, blockerType]);
+const admittedTypes = new Set([receiptType, refinementType, ...readStepTypes, subgoalType, blockerType, capabilityGapType]);
 const ids = wires => new Set(wires.map(wire => wire.id));
 
 function check(condition, message) {
@@ -102,7 +103,13 @@ export function admitNativeRefinement(source) {
     if (field(refinement, 'status') === 'refined') admitRead(circuit, refinement, obligation);
     else admitPending(circuit, refinement, obligation);
   }
-  return { circuit, receipt, refinements, steps, status };
+  const capabilityGaps = circuit.byType(capabilityGapType);
+  if (capabilityGaps.length) {
+    const expected = projectPlanningCapabilityGaps(circuit.wires.filter(wire => wire.type !== capabilityGapType));
+    check(sameMembership(capabilityGaps.map(shape), new Set(expected.map(shape))),
+      'capability gap changes the original obligation or its available evidence');
+  }
+  return { circuit, receipt, refinements, steps, capabilityGaps, status };
 }
 
 function shape(wire) {

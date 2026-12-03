@@ -1,0 +1,10 @@
+@plan.native_artifact_preparation core.type of=plan.native_artifact_preparation closed=true
+@plan.native_artifact_preparation.refinement core.slot of=plan.native_artifact_preparation key=refinement kind=ref type=plan.goal_refinement required=true
+@plan.native_artifact_preparation.obligation core.slot of=plan.native_artifact_preparation key=obligation kind=ref type=plan.goal_obligation required=true
+@plan.native_artifact_preparation.candidate core.slot of=plan.native_artifact_preparation key=candidate kind=ref type=plan.native_method_candidate required=true
+@plan.native_artifact_preparation.binding core.slot of=plan.native_artifact_preparation key=binding kind=ref type=plan.native_method_binding required=true
+@plan.native_artifact_preparation.event core.slot of=plan.native_artifact_preparation key=event kind=ref type=sem.native_event_frame required=true
+@plan.native_artifact_preparation.port core.slot of=plan.native_artifact_preparation key=port kind=ref type=sem.native_event_port required=true
+@plan.native_artifact_preparation.artifact core.slot of=plan.native_artifact_preparation key=artifact kind=ref type=syntax.nominal required=true
+@plan.native_artifact_preparation.qualifier core.slot of=plan.native_artifact_preparation key=qualifier kind=ref type=syntax.relation many=true
+@plan.native_artifact_preparation.authority core.slot of=plan.native_artifact_preparation key=authority kind=atom enum=none required=true

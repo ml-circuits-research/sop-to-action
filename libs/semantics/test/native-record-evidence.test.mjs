@@ -72,7 +72,6 @@ test('one exact record is evidence for a possible reading, even for an indefinit
 test('abstains on definite answer cues, ambiguous qualifiers, other demand shapes and unsupported clauses', () => {
   const unsupported = [
     reading('answer', { determiner: 'the' }), reading('remainder', { determiner: 'the' }),
-    reading('bank', { determiner: 'central' }),
     reading('bank') + '\n@qualifier syntax.relation from=$q.topic to=$place marker="by" attachment=ambiguous\n@place syntax.nominal head="river"',
     reading('bank') + '\n@qualifier syntax.relation from=$q to=$place marker="near"\n@place syntax.nominal head="river"',
     reading('bank', { selector: 'Where' }), reading('bank', { clauseAttrs: 'modifier="why"' }),
@@ -90,7 +89,8 @@ test('abstains on definite answer cues, ambiguous qualifiers, other demand shape
 
 test('independent current questions use their own topic slots and never borrow a qualified sibling', () => {
   const a2 = interpret(reading('mycelium', { id: 'fungus', inverse: true })
-    + reading('bank', { id: 'finance', determiner: 'central' }));
+    + reading('bank', { id: 'finance', determiner: 'central' })
+    + '\n@qualified syntax.relation from=$finance.topic to=$city marker="in"\n@city syntax.nominal head="Halewick"');
   const result = projectNativeRecordEvidence(a2.circuit);
   assert.equal(result.scopes.length, 1);
   assert.equal(field(scopeFor(result, 'fungus'), 'topic'), 'fungus.topic');
@@ -250,7 +250,7 @@ test('directive policies abstain when native topic attachment, structure or owne
 @topic syntax.nominal head="Tern Island"
 ${extra}`;
   for (const source of [
-    direct('it'), direct('more'), direct('answer', '', 'dependent="the"'), direct('ice', '', 'dependent="black"'),
+    direct('it'), direct('more'), direct('answer', '', 'dependent="the"'), direct('ice', '', 'dependent="that"'),
     direct('ice', 'modifier="again"'), direct('ice', 'negation="not"'),
     direct('ice') + '@other syntax.clause form=declarative verb="appeared" subject=$topic',
     oblique('attachment=ambiguous'), oblique('', 'them'), oblique('negation="not"'),
@@ -286,4 +286,123 @@ test('an alternative SOP verb, recipient and marker alone can license a directiv
   assert.equal(field(result.receipts[0], 'status'), 'unavailable');
   const removed = projectNativeRecordEvidence(interpret(source.replace('marker="concerning"', 'marker="near"')).circuit, { catalog });
   assert.equal(removed.requests.length, 0);
+});
+
+function wholeTopicQuestion(head, dependents, id = 'q') {
+  return reading(head, { id }) + dependents.map(word => ' dependent=' + JSON.stringify(word)).join('');
+}
+
+test('whole topics use A1 dependent order, remove one leading article, and preserve distinct source observations', t => {
+  const topics = [
+    ['model', ['A', 'language'], 'language model'],
+    ['theory', ['media', 'equation'], 'media equation theory'],
+    ['analysis', ['multivariate'], 'multivariate analysis'],
+    ['fields', ['mustering'], 'mustering fields'],
+    ['Atelier', ['The', 'Étoile', 'Dune'], 'Étoile Dune Atelier'],
+  ];
+  const rows = topics.flatMap(([head, , label], i) => [
+    record('full.' + i, label, 'description', 'An attributed record.', 'museum_fixture'),
+    record('sense.' + i, label, 'kind_definition', 'A candidate definition.', 'lexical_fixture'),
+    record('partial.' + i, head, 'description', 'An unrelated partial match.', 'decoy_fixture'),
+  ]);
+  const store = openKnowledgeStore({ storage: 'memory', records: rows });
+  t.after(() => store.close());
+  for (const [i, [head, dependents, label]] of topics.entries()) {
+    const a2 = interpret(wholeTopicQuestion(head, dependents));
+    const current = projectNativeRecordEvidence(a2.circuit, { knowledgeStore: store });
+    assert.deepEqual(new Set(current.requests.map(wire => field(wire, 'label'))), new Set([label]));
+    assert.deepEqual(new Set(current.records.map(wire => wire.id)), new Set(['full.' + i, 'sense.' + i]));
+    assert.deepEqual(new Set(current.records.map(wire => field(wire, 'source'))), new Set(['museum_fixture', 'lexical_fixture']));
+    assert.ok(current.evidence.every(wire => field(wire, 'relevance') === 'unresolved'));
+    assert.ok(current.requests.every(wire => field(wire, 'nominal') === 'q.topic'));
+  }
+  const swapped = interpret(wholeTopicQuestion('theory', ['equation', 'media']));
+  const reversed = projectNativeRecordEvidence(swapped.circuit, { knowledgeStore: store });
+  assert.deepEqual(new Set(reversed.requests.map(wire => field(wire, 'label'))), new Set(['equation media theory']));
+  assert.deepEqual(reversed.evidence, []);
+  assert.ok(reversed.receipts.every(wire => field(wire, 'status') === 'no_match'));
+});
+
+test('whole topics reject nearby reference, possessive, degree, quantity and crossed-attachment shapes', () => {
+  const cases = [
+    wholeTopicQuestion('name', ['my']),
+    wholeTopicQuestion('that', []),
+    wholeTopicQuestion('---', ['Ambiguous']),
+    wholeTopicQuestion('country', ['the', 'oldest']),
+    wholeTopicQuestion('resorts', ['the', 'top', '6']),
+    wholeTopicQuestion('guild', ['Ada’s']),
+    wholeTopicQuestion('set', ['three']),
+    wholeTopicQuestion('shore', ['those', 'island']),
+    wholeTopicQuestion('theorem', ['the', 'central', 'limit'])
+      + '\n@condition syntax.relation from=$q to=$context marker="in"\n@context syntax.nominal head="practice"',
+    wholeTopicQuestion('analysis', ['multivariate'])
+      + '\n@qualifier syntax.relation from=$q.topic to=$context marker="in" attachment=ambiguous\n@context syntax.nominal head="practice"',
+    wholeTopicQuestion('model', ['language'])
+      + '\n@sibling syntax.clause form=declarative verb="exists" subject=$q.topic',
+  ];
+  for (const source of cases) {
+    const result = projectNativeRecordEvidence(interpret(source).circuit, { knowledgeStore: {
+      lookup() { assert.fail('rejected whole topic queried a full or partial label'); },
+    } });
+    assert.deepEqual(result.requests, [], source);
+    assert.deepEqual(result.evidence, [], source);
+  }
+});
+
+test('SOP selects whole-topic relation, and removing exact source records leaves explicit no-match without head fallback', () => {
+  const a2 = interpret(wholeTopicQuestion('Atlas', ['Quill', 'Sound']));
+  const catalog = relation => parseSop(`
+@frame sem.native_record_frame verb="is" topic_assembly=whole
+@policy sem.native_record_policy frame=$frame demand_kind=value question_head="what" relation=${relation}
+`);
+  const queried = [];
+  let rows = [];
+  const knowledgeStore = { lookup(label, { relation }) {
+    queried.push([label, relation]);
+    return rows.filter(wire => field(wire, 'label') === label && field(wire, 'relation') === relation);
+  } };
+  for (const [relation, source] of [['description', 'atlas_release'], ['kind_definition', 'second_release']]) {
+    rows = [
+      record('exact', 'Quill Sound Atlas', relation, 'Stored content.', source),
+      record('partial', 'Atlas', relation, 'An undesired partial result.'),
+    ];
+    const result = projectNativeRecordEvidence(a2.circuit, { catalog: catalog(relation), knowledgeStore });
+    assert.deepEqual(queried.splice(0), [['Quill Sound Atlas', relation]]);
+    assert.equal(field(result.records[0], 'source'), source);
+    assert.equal(field(result.records[0], 'source_id'), 'record:exact');
+    assert.equal(field(result.evidence[0], 'relevance'), 'unresolved');
+    rows.shift();
+    const missing = projectNativeRecordEvidence(a2.circuit, { catalog: catalog(relation), knowledgeStore });
+    assert.deepEqual(queried.splice(0), [['Quill Sound Atlas', relation]]);
+    assert.deepEqual(missing.records, []);
+    assert.equal(field(missing.receipts[0], 'status'), 'no_match');
+  }
+  const disabled = catalog('description').map(wire => {
+    const { topic_assembly, ...attrs } = wire.attrs;
+    return { ...wire, attrs };
+  });
+  assert.deepEqual(projectNativeRecordEvidence(a2.circuit, { catalog: disabled, knowledgeStore }).requests, []);
+  assert.deepEqual(queried, []);
+});
+
+test('whole topics remain scoped to each current question or native directive beside a retained frame', () => {
+  const input = wholeTopicQuestion('Atlas', ['Quill', 'Sound'], 'left') + `
+@tell syntax.clause form=imperative verb="Tell" complement=$recipient
+@recipient syntax.nominal head="me"
+@marked syntax.relation from=$tell to=$island marker="about"
+@island syntax.nominal head="Atelier" dependent="Étoile" dependent="Dune"
+@current dialogue.current speaker=user position=2
+`;
+  const a2 = interpret(input, { priorFrames: [{ id: 'prior', position: 1, speaker: 'user',
+    syntax: parseSop(wholeTopicQuestion('Atlas', ['Other', 'Branch'], 'earlier')) }] });
+  const result = projectNativeRecordEvidence(a2.circuit);
+  assert.deepEqual(result.requests.map(wire => field(wire, 'label')).sort(),
+    ['Quill Sound Atlas', 'Quill Sound Atlas', 'Étoile Dune Atelier']);
+  for (const request of result.requests) {
+    const scope = result.circuit.get(field(request, 'scope'));
+    assert.equal(field(scope, 'topic'), field(request, 'nominal'));
+    assert.equal(field(request, 'origin'), 'current');
+    assert.equal(field(request, 'nominal'), field(scope, 'clause') === 'tell' ? 'island' : 'left.topic');
+  }
+  assert.equal(field(result.directives[0], 'relation'), 'marked');
 });

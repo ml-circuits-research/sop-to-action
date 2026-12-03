@@ -9,7 +9,9 @@ import { admitGoalPreservation } from './goal-preservation-contract.mjs';
 const knowledge = path => new URL('../../../knowledge/' + path + '.sop', import.meta.url);
 const rules = loadGraphRules(knowledge('stages/native-refinement/rules'));
 const policy = parseSop(readFileSync(knowledge('stages/native-refinement/policy'), 'utf8'));
-const schema = new SchemaValidator([knowledge('schema/planning/native-refinement')]);
+const gapRules = loadGraphRules(knowledge('stages/native-capability-gaps/planning'));
+const schema = new SchemaValidator([knowledge('schema/planning/native-refinement'), knowledge('schema/planning/native-capability-gaps')]);
+export const capabilityGapType = 'plan.capability_gap';
 const receiptType = 'plan.refinement_receipt';
 const refinementType = 'plan.goal_refinement';
 export const readStepTypes = new Set(['plan.declarative_read_step', 'plan.captured_record_step']);
@@ -45,6 +47,11 @@ export function projectRefinementWires(wires) {
   return firings.flatMap(firing => firing.produced.filter(wire => outputTypes.has(wire.type)));
 }
 
+export function projectPlanningCapabilityGaps(wires) {
+  const { firings } = runGraphProgram(wires, gapRules, { addressScope: 'planning_capability_gaps' });
+  return firings.flatMap(firing => firing.produced);
+}
+
 /** Refine a verified native planning handoff into advisory evidence and pending work. */
 export function refinePlanningGoals(source) {
   const preservation = admitGoalPreservation(source);
@@ -55,7 +62,9 @@ export function refinePlanningGoals(source) {
     check(hasNativeRelationOrientation(lexeme, orientation), 'relation scope lacks an installed orientation');
   }
   const ids = new Set(wires.map(wire => wire.id));
-  const produced = projectRefinementWires(wires);
+  const refinementWires = projectRefinementWires(wires);
+  const capabilityGaps = projectPlanningCapabilityGaps([...wires, ...refinementWires]);
+  const produced = [...refinementWires, ...capabilityGaps];
   check(produced.every(wire => !ids.has(wire.id)), 'generated address conflicts with A3 evidence');
   validate(produced, wires);
   const circuit = new Circuit([...wires, ...produced]);
@@ -68,5 +77,5 @@ export function refinePlanningGoals(source) {
   check(receipts.length === 1 && refinements.length === covered.size
     && preservation.obligations.length === covered.size && preservation.obligations.every(wire => covered.has(wire.id))
     && attrValues(receipt, 'refinement').length === refinements.length, 'projection must account for every obligation exactly once');
-  return { status: attrFirst(receipt, 'status'), receipt, refinements, steps, provisionalSubgoals, circuit };
+  return { status: attrFirst(receipt, 'status'), receipt, refinements, steps, provisionalSubgoals, capabilityGaps, circuit };
 }
