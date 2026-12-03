@@ -1,0 +1,7 @@
+# Text inputs may refer to a previous artifact. Entity queries may refer to
+# the described subject. References are scoped to one frame requirement.
+@context.translate.artifact sem.command_context_policy requirement=$command.translate.theme source=artifact
+@context.rewrite.artifact sem.command_context_policy requirement=$command.rewrite.theme source=artifact
+@context.convert.artifact sem.command_context_policy requirement=$command.convert.theme source=artifact
+@context.retrieve.focus sem.command_context_policy requirement=$command.retrieve.theme source=focus
+@context.retrieve.topic sem.command_context_policy requirement=$command.retrieve.theme source=topic

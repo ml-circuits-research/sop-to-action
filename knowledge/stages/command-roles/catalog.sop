@@ -1,0 +1,44 @@
+# Linguistic event frames for source-backed commands. Roles describe what
+# the speaker asks for and who or what participates in the requested event.
+
+@command.create sem.command_frame verb="write" verb="draft" verb="compose" verb="author" verb="create" verb="prepare"
+@command.create.theme sem.command_role_requirement frame=$command.create role=theme port_kind=direct_complement
+
+@command.communicate sem.command_frame verb="send" verb="email" verb="forward"
+@command.communicate.theme sem.command_role_requirement frame=$command.communicate role=theme port_kind=direct_complement head_class=$command.communicable
+@command.communicate.recipient sem.command_role_requirement frame=$command.communicate role=recipient port_kind=prepositional_object marker="to"
+
+@command.translate sem.command_frame verb="translate"
+@command.translate.theme sem.command_role_requirement frame=$command.translate role=theme port_kind=direct_complement
+@command.translate.language sem.command_role_requirement frame=$command.translate role=target_language port_kind=prepositional_object marker="into" marker="to" head_class=$command.languages
+
+@command.convert sem.command_frame verb="convert" verb="format" verb="reformat"
+@command.convert.theme sem.command_role_requirement frame=$command.convert role=theme port_kind=direct_complement
+@command.convert.format sem.command_role_requirement frame=$command.convert role=target_format port_kind=prepositional_object marker="as" marker="into" marker="to" head_class=$command.formats
+
+@command.rewrite sem.command_frame verb="revise" verb="rewrite" verb="paraphrase" verb="summarize"
+@command.rewrite.theme sem.command_role_requirement frame=$command.rewrite role=theme port_kind=direct_complement
+
+@command.retrieve sem.command_frame verb="find" verb="locate" verb="retrieve" verb="fetch"
+@command.retrieve.theme sem.command_role_requirement frame=$command.retrieve role=theme port_kind=direct_complement
+
+# Correspondence heads overlap the existing document formats. Additional heads
+# cover ordinary transferable items. The class contains no recipient names.
+@command.communicable sem.command_head_class
+  member="email" member="letter" member="note" member="message" member="announcement" member="post"
+  member="emails" member="letters" member="notes" member="messages" member="announcements" member="posts"
+  member="file" member="files" member="report" member="reports" member="document" member="documents"
+  member="attachment" member="attachments" member="link" member="links" member="invoice" member="invoices"
+  member="photo" member="photos" member="picture" member="pictures" member="copy" member="copies"
+  member="memo" member="memos"
+
+@command.languages sem.command_head_class
+  member="arabic" member="chinese" member="english" member="french" member="german" member="greek"
+  member="hindi" member="italian" member="japanese" member="korean" member="portuguese" member="romanian"
+  member="russian" member="spanish" member="swahili" member="ukrainian" member="vietnamese"
+
+# Only a listed head under a licensed marker supports a target-format role.
+@command.formats sem.command_head_class
+  member="pdf" member="csv" member="tsv" member="json" member="xml" member="html" member="markdown"
+  member="docx" member="xlsx" member="text" member="table" member="paragraph" member="bullets"
+  member="jpeg" member="jpg" member="png" member="gif" member="webp"

@@ -1,0 +1,108 @@
+# Only a standalone source-backed verb can introduce frame hypotheses.
+@command_roles.frame graph.rule
+  when="sem.command_candidate id=?candidate form=standalone turn=?turn clause=?clause verb_span=?span folded_verb=?verb"
+  when="turn.lexical_span id=?span turn=?turn source=?clause field=verb start=?start end=?end text=?surface fold.text=?verb"
+  when="turn.input id=?turn matches_slice.text=\"?start ?end ?surface\""
+  when="sem.command_frame id=?frame fold.verb=?verb"
+  emit="sem.command_frame_candidate ref.candidate=?candidate ref.frame=?frame"
+
+# Retain an exact lexical witness on the same turn for each projected port.
+@command_roles.head graph.rule
+  when="sem.command_candidate id=?candidate form=standalone turn=?turn"
+  when="sem.command_port id=?port candidate=?candidate nominal=?nominal head_span=?span position=?start"
+  when="turn.lexical_span id=?span turn=?turn source=?nominal field=head start=?start end=?end text=?surface fold.text=?head"
+  when="turn.input id=?turn matches_slice.text=\"?start ?end ?surface\""
+  emit="ground.command_role_head ref.port=?port string.head=?head"
+
+@command_roles.direct graph.rule stage=1
+  when="sem.command_frame_candidate candidate=?candidate frame=?frame"
+  when="sem.command_role_requirement id=?requirement frame=?frame port_kind=direct_complement count.marker=0"
+  when="sem.command_candidate id=?candidate complement=?nominal"
+  when="sem.command_port id=?port candidate=?candidate nominal=?nominal role=direct_complement count.marker_span=0 count.relation=0"
+  when="ground.command_role_head port=?port"
+  emit="ground.command_role_port ref.candidate=?candidate ref.requirement=?requirement ref.port=?port"
+
+@command_roles.marked graph.rule stage=1
+  when="sem.command_frame_candidate candidate=?candidate frame=?frame"
+  when="sem.command_role_requirement id=?requirement frame=?frame port_kind=prepositional_object"
+  when="sem.command_candidate id=?candidate turn=?turn clause=?clause"
+  when="sem.command_port id=?port candidate=?candidate nominal=?nominal role=prepositional_object relation=?relation marker_span=?span"
+  when="ground.command_role_head port=?port"
+  when="syntax.relation id=?relation from=?clause to=?nominal count.marker=1 fold.marker=?marker"
+  when="turn.lexical_span id=?span turn=?turn source=?relation field=marker start=?start end=?end text=?surface fold.text=?marker"
+  when="turn.input id=?turn matches_slice.text=\"?start ?end ?surface\""
+  emit="ground.command_role_marked_port ref.candidate=?candidate ref.requirement=?requirement ref.port=?port string.marker=?marker"
+
+@command_roles.marked_unconstrained graph.rule stage=2
+  when="ground.command_role_marked_port candidate=?candidate requirement=?requirement port=?port"
+  when="sem.command_role_requirement id=?requirement count.marker=0"
+  emit="ground.command_role_port ref.candidate=?candidate ref.requirement=?requirement ref.port=?port"
+
+@command_roles.marked_constrained graph.rule stage=2
+  when="ground.command_role_marked_port candidate=?candidate requirement=?requirement port=?port marker=?marker"
+  when="sem.command_role_requirement id=?requirement fold.marker=?marker"
+  emit="ground.command_role_port ref.candidate=?candidate ref.requirement=?requirement ref.port=?port"
+
+@command_roles.head_unconstrained graph.rule stage=3
+  when="ground.command_role_port candidate=?candidate requirement=?requirement port=?port"
+  when="sem.command_role_requirement id=?requirement count.head_class=0"
+  when="sem.command_port id=?port position=?position"
+  emit="ground.command_role_match ref.candidate=?candidate ref.requirement=?requirement ref.port=?port position=?position"
+
+@command_roles.head_constrained graph.rule stage=3
+  when="ground.command_role_port candidate=?candidate requirement=?requirement port=?port"
+  when="sem.command_role_requirement id=?requirement head_class=?class"
+  when="sem.command_port id=?port position=?position"
+  when="ground.command_role_head port=?port head=?head"
+  when="sem.command_head_class id=?class fold.member=?head"
+  emit="ground.command_role_match ref.candidate=?candidate ref.requirement=?requirement ref.port=?port position=?position"
+
+# Ordering applies within a requirement after all other constraints are met.
+# Without an ordering constraint every eligible source port stays available.
+@command_roles.later_port graph.rule stage=4
+  when="sem.command_role_requirement id=?requirement order=last"
+  when="ground.command_role_match candidate=?candidate requirement=?requirement position=?later"
+  when="ground.command_role_match candidate=?candidate requirement=?requirement port=?port less.position=?later"
+  emit="ground.command_role_later_port ref.candidate=?candidate ref.requirement=?requirement ref.earlier=?port"
+
+@command_roles.unordered graph.rule stage=5
+  when="ground.command_role_match candidate=?candidate requirement=?requirement port=?port"
+  when="sem.command_role_requirement id=?requirement frame=?frame role=?role count.order=0"
+  emit="sem.command_role_candidate ref.candidate=?candidate ref.frame=?frame ref.requirement=?requirement role=?role ref.port=?port"
+
+@command_roles.first graph.rule stage=5
+  when="ground.command_role_match candidate=?candidate requirement=?requirement port=?port position=?position"
+  when="sem.command_role_requirement id=?requirement frame=?frame role=?role order=first"
+  unless="ground.command_role_match candidate=?candidate requirement=?requirement less.position=?position"
+  emit="sem.command_role_candidate ref.candidate=?candidate ref.frame=?frame ref.requirement=?requirement role=?role ref.port=?port"
+
+@command_roles.last graph.rule stage=5
+  when="ground.command_role_match candidate=?candidate requirement=?requirement port=?port position=?position"
+  when="sem.command_role_requirement id=?requirement frame=?frame role=?role order=last"
+  unless="ground.command_role_later_port candidate=?candidate requirement=?requirement earlier=?port"
+  emit="sem.command_role_candidate ref.candidate=?candidate ref.frame=?frame ref.requirement=?requirement role=?role ref.port=?port"
+
+@command_roles.open graph.rule stage=6
+  when="sem.command_frame_candidate candidate=?candidate frame=?frame"
+  when="sem.command_role_requirement id=?requirement frame=?frame role=?role"
+  unless="sem.command_role_candidate candidate=?candidate requirement=?requirement"
+  emit="sem.command_role_open ref.candidate=?candidate ref.frame=?frame ref.requirement=?requirement role=?role"
+
+@command_roles.preferred graph.rule stage=6
+  when="sem.command_frame_candidate candidate=?candidate frame=?frame"
+  when="sem.command_frame_preference id=?preference candidate=?candidate frame=?frame attachment=?attachment"
+  when="sem.command_attachment id=?attachment candidate=?candidate kind=preference"
+  emit="sem.command_preferred_frame ref.candidate=?candidate ref.frame=?frame ref.attachment=?attachment ref.preference=?preference"
+
+# Every admitted source command retains a goal, including commands without
+# a linguistic frame or independently anchored ports.
+@command_roles.request_goal graph.rule stage=8
+  when="sem.command_candidate id=?candidate turn=?turn clause=?clause"
+  collect="sem.command_port candidate=?candidate as=?ports"
+  collect="sem.command_attachment candidate=?candidate as=?attachments"
+  collect="sem.command_frame_candidate candidate=?candidate as=?frames"
+  collect="sem.command_role_candidate candidate=?candidate as=?roles"
+  collect="sem.command_role_open candidate=?candidate as=?open_roles"
+  collect="sem.command_role_context_option inside.assignment=?roles as=?context"
+  collect="sem.command_preferred_frame candidate=?candidate as=?preferences"
+  emit="sem.request_goal ref.candidate=?candidate ref.turn=?turn ref.clause=?clause refs.port=?ports refs.attachment=?attachments refs.frame=?frames refs.role=?roles refs.open_role=?open_roles refs.context=?context refs.preference=?preferences"

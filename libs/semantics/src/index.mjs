@@ -3,3 +3,5 @@ import { defineStageLibrary } from '../../kernel/src/strategy.mjs';
 export const semantics = defineStageLibrary('semantics', ['source_analysis', 'syntax_to_semantics', 'expression_analysis', 'expression_validation']);
 
 export { projectCommandCandidates } from './command-candidate.mjs';
+export { projectCommandRoles } from './command-roles.mjs';
+export { semanticGoalCircuits } from './goal-circuits.mjs';

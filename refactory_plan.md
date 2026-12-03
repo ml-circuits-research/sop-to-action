@@ -12,7 +12,7 @@ The target is a system whose behavior improves through SOP knowledge, methods, r
 
 Work on one rewrite boundary at a time. Start with `libs/semantics` and its `syntax_to_semantics` contract. Freeze BrainVSS input circuits and the context supplied to the stage. Run each candidate strategy on the same inputs. Record which requested slots it preserves, what evidence supports each binding, and which missing or conflicting bindings it leaves unresolved. Count independent families and controls. Cases with no observable evidence stay unscored for that property. Promote a strategy only on the strength of its own stage evaluation. The next consumers are goal formation and plan refinement. Integrated conversation evaluation follows separate verification of the contributing libraries.
 
-The isolated command projection illustrates a remaining semantic obligation. The portable replay exposed 117 candidates. A blinded sample of eight gave two adequate and six partial projections. An aligned grammatical complement may supply the requested artifact, a recipient, or a constraint such as length. Before using it as a tool argument, match candidate roles against a method's typed signature and the other requirements of the same request. Evaluate joint assignments with interventions that swap participants, vary a constraint or remove evidence while preserving the governing verb. Credit a constraint as interpreted only when a wire links its scope and meaning to the relevant candidate; retaining the words makes recovery possible. [Command projection evidence](libs/semantics/eval/command-candidates/README.md)
+The isolated command projection illustrates a remaining semantic obligation. The portable replay exposed 117 candidates. A blinded sample of eight gave two adequate and six partial projections. An aligned grammatical complement may supply the requested artifact, a recipient, or a constraint such as length. Interpret those roles from the utterance, lexical frames and contextual evidence. Planning can later compare the semantic goal with available methods. Evaluate joint assignments with interventions that swap participants, vary a constraint or remove evidence while preserving the governing verb. Credit a constraint as interpreted only when a wire links its scope and meaning to the relevant candidate; retaining the words makes recovery possible. [Command projection evidence](libs/semantics/eval/command-candidates/README.md)
 
 ### The first-stage unit is a turn in a conversation
 
@@ -21,6 +21,20 @@ Evaluate a conversation in order. For user turn *t*, give the semantic interpret
 Use the full prefix for the principal evaluation. A first turn naturally has an empty history. On a follow-up, comparing a full prefix with an empty, changed or truncated prefix can test whether the particular antecedent mattered. Report actual conversations, singleton conversations, follow-up turns, applicable symbolic checks and independent plausibility judgments with separate denominators. Isolated stage cases continue to test transformations and faults that a natural sample may rarely contain.
 
 Later stages can take the current circuit and its evidence as their unit. When planning or execution needs older context, carry the relevant witness or an explicit retrievable reference through the contract. Preserve the original conversation and turn identifiers so a failing intermediate case can be replayed in context.
+
+### A stage explains the question it owns
+
+Each rewrite receives the preceding circuit. It can consult indexed knowledge, conversation memory, SOP rules and preferences whenever they bear on its own open question. Its output carries the originating goal, evidence, live alternatives, constraints and any unresolved obligation. Preserve the requested meaning of an unfamiliar or infeasible task. Availability of future tools is outside the semantic evaluator's inputs.
+
+| Stage | Question the stage answers | Evidence for an incomplete result |
+| --- | --- | --- |
+| Semantics | What is being requested, about whom or what, and under which stated or inferred conditions? | A source occurrence, competing interpretations, an outstanding participant or qualifier, or an uninterpreted source span. |
+| Planning and refinement | Which method or sequence could establish the requested outcome? | An unmet precondition or an unsupported capability described by its desired effect and required ports. |
+| Lowering | Can the chosen steps be wired into valid calls with satisfiable dependencies? | A specific unbound port, incompatible type, or unmet ordering constraint. |
+| Execution | What was observed after the ready steps ran? | The invocation receipt, failed postcondition or suspended dependency. |
+| Realization | What can be said faithfully about these outcomes? | The affected goal and content that remains unsupported or unresolved. |
+
+These are acceptance contracts. The implemented read-only planning diagnostic covers the narrower case of a missing predicate consumer. A semantic goal with open roles can already be a faithful semantic result. Count partial interpretation, missing capabilities and failed execution separately. Evaluate tool-catalog changes at the planning boundary while holding the semantic goal fixed. Evaluate interpretation with independent changes to wording, memory evidence and applicable interpretive preferences.
 
 ### One operating method for the semantic library
 
@@ -36,7 +50,7 @@ Use one logical working circuit after the conversation boundary. Every stage rea
 
 There is no target wire count for a correct interpretation. Distinguish active operands, the cumulative circuit, returned public wires and archived evidence when measuring size. Set operational limits on waves, firings, retrieval or memory from measured workloads. Exhaustion should leave an inspectable unresolved obligation. Silently truncating a goal, constraint or the evidence supporting a live assumption would invalidate the transition.
 
-Planning owns the inventory of goals. A request with two independent questions can yield two sibling goals; a request that uses the first answer in the second needs a dependency. Preserve each goal's source, applicable constraints and disposition through refinement, tool calls and answer composition. A finished first branch may coexist with a blocked second branch. Tests must distinguish partial completion from total success. This is a planning acceptance requirement. The existence of individual goal and plan fixtures does not establish general multi-goal coverage.
+Semantics owns the inventory of expressed goals and the evidence for alternative readings. Planning owns their operational refinements and the inventory of executable subgoals. A request with two independent questions can yield two sibling goals; a request that uses the first answer in the second needs a dependency. Preserve each goal's source, applicable constraints and disposition through refinement, tool calls and answer composition. A finished first branch may coexist with a blocked second branch. Tests must distinguish partial completion from total success. This is a planning acceptance requirement. The existence of individual goal and plan fixtures does not establish general multi-goal coverage.
 
 The current lookup refiner illustrates the remaining gap. Its `refine.dominates` rule already compares two methods within their owning goal, using an explicit SOP preference. Its later `refine.select` rule requires that no other goal be present. Before lifting that restriction, independently test two sibling goals, a second goal that consumes the first result, and an unsupported sibling. Each branch needs its own argument bindings and completion evidence. [Lookup refinement rules](knowledge/stages/plan-refinement/rules.sop) · [Goal-to-tool contract and acceptance interventions](docs/circuit-transformations.md#from-an-open-goal-to-tool-arguments)
 
@@ -112,7 +126,7 @@ Explicit current bindings take precedence within their scope. A newer applicable
 1. Preserve the current interpretations, known bindings, residuals, and requirements.
 2. Generate typed candidates from the current turn, active discourse, prior artifacts and entities, user facts, longer-term memory, knowledge, and declared defaults.
 3. Check joint compatibility: entity identity, role type, time, units, ownership, scope, and all mandatory constraints. A set of independently attractive bindings may still be inconsistent together.
-4. Rank remaining hypotheses with SOP policies using evidence quality, discourse relevance, recency where applicable, explanatory coverage, assumption cost, and method feasibility. Raw scores are not probabilities unless calibrated.
+4. Rank remaining hypotheses with SOP policies using evidence quality, discourse relevance, recency where applicable, explanatory coverage, and assumption cost. During planning, method feasibility also informs method selection. Raw scores are not probabilities unless calibrated.
 5. Pursue the best admissible hypothesis or a bounded set of alternatives. Record assumptions and preserve enough alternatives to revise the decision.
 6. Plan and execute supported work. A failed lookup can expand retrieval or revise a binding; it must not silently change the requested relation.
 7. On new evidence or preference updates, invalidate dependent assumptions and recompute affected conclusions. Unrelated turns do not erase active tasks.

@@ -1,0 +1,95 @@
+import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import test from 'node:test';
+import { attrFirst, parseSop } from '../../kernel/src/sop.mjs';
+import { openConversationHistory } from '../../memory/src/history.mjs';
+import { historyTurnInput, parseHistoryPolicy } from '../../memory/src/history-input.mjs';
+import { sessionFrame } from '../../memory/src/session-frame.mjs';
+import { compileWireProgram } from '../../../src/runtime/program.mjs';
+import { createDialogueSemantics } from '../src/dialogue.mjs';
+import { projectCommandCandidates, projectCommandRoles, semanticGoalCircuits } from '../src/index.mjs';
+
+const read = (text, sop) => ({ text, parse: { sop } });
+const opening = read('Describe Portugal.', '@c syntax.clause form=imperative verb="Describe" complement=$n\n@n syntax.nominal head="Portugal"');
+const neutral = read('Hello.', '');
+function command(verb, object) {
+  return read(verb + ' ' + object + '.', '@c syntax.clause form=imperative verb=' + JSON.stringify(verb)
+    + ' complement=$n\n@n syntax.nominal head=' + JSON.stringify(object));
+}
+
+const { validator, program } = compileWireProgram(null);
+const carryTypes = new Set(program.flatMap(({ stage }) => [...stage.carryTypes]));
+const policyFile = new URL('../../../knowledge/preferences/defaults/session-history.sop', import.meta.url);
+const policy = parseHistoryPolicy(readFileSync(policyFile, 'utf8'), validator, carryTypes);
+const artifact = '@draft session.artifact kind=note turn=1 text="A note about the harvest." evidence_id="source.note" reply_id="reply.note"';
+const subject = '@subject session.focus kind=description relation=description entity="Canada" turn=1 result_id="result.canada"';
+const barrier = '@stop session.history_boundary turn=2 source_id="new.topic"';
+function save(history, sessionId, turn, sop) {
+  const outputs = new Map(parseSop(sop).map(wire => [wire.id, wire]));
+  history.append(sessionId, turn, sessionFrame(outputs, turn, validator));
+}
+function project(conversation, request, focus) {
+  const current = conversation.turn({ ...request, focus });
+  const [goal] = semanticGoalCircuits(projectCommandRoles(projectCommandCandidates(current.semantics.wires)));
+  assert.ok(goal, 'the user request survives independently of contextual options');
+  return goal;
+}
+
+for (const storage of ['memory', 'sqlite']) {
+  test(storage + ' offers only the retained source licensed for this pronoun and event role', t => {
+    const dir = mkdtempSync(join(tmpdir(), 'command-context-'));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const open = () => openConversationHistory({ storage, path: join(dir, 'conversation.sqlite') });
+    let history = open();
+    t.after(() => history.close());
+    for (const session of ['active', 'reset']) {
+      save(history, session, 1, artifact + '\n' + subject);
+      save(history, session, 2, session === 'reset' ? barrier : '');
+    }
+    if (storage === 'sqlite') {
+      history.close();
+      history = open();
+    }
+    const runtime = createDialogueSemantics({ knowledgeStore: null });
+    t.after(() => runtime.close());
+    function scenario(session, verb, object) {
+      const conversation = runtime.createConversation(session);
+      conversation.turn(neutral);
+      conversation.turn(neutral);
+      const remembered = historyTurnInput({ history, sessionId: session, policy, carryTypes, validator });
+      assert.equal(remembered.number, 3);
+      return project(conversation, command(verb, object), remembered.wires);
+    }
+    for (const [verb, expected] of [['Translate', 'session.artifact'], ['Rewrite', 'session.artifact'], ['Find', 'session.focus']]) {
+      const goal = scenario('active', verb, 'it');
+      const options = goal.byType('sem.command_role_context_option');
+      assert.equal(options.length, 1);
+      const source = goal.get(attrFirst(options[0], 'source'));
+      assert.equal(source.type, expected);
+      const witness = goal.get(attrFirst(options[0], 'witness'));
+      assert.equal(attrFirst(witness, 'member'), source.id);
+      assert.equal(attrFirst(witness, 'current_turn'), '3');
+      assert.equal(goal.get(attrFirst(witness, 'view')).type, 'session.history_view');
+      assert.equal(scenario('reset', verb, 'it').byType('sem.command_role_context_option').length, 0);
+    }
+    assert.equal(scenario('active', 'Translate', 'grain').byType('sem.command_role_context_option').length, 0);
+    assert.equal(scenario('active', 'Create', 'it').byType('sem.command_role_context_option').length, 0);
+  });
+}
+
+test('the same referential role cites its conversation topic, with an unresolved option when history is absent', t => {
+  const runtime = createDialogueSemantics({ knowledgeStore: null });
+  t.after(() => runtime.close());
+  const previous = runtime.createConversation('with-history');
+  previous.turn(opening);
+  const request = command('Find', 'it');
+  const goal = project(previous, request, []);
+  const options = goal.byType('sem.command_role_context_option');
+  assert.equal(options.length, 1);
+  const topic = goal.get(attrFirst(options[0], 'source'));
+  assert.equal(attrFirst(topic, 'entity'), 'Portugal');
+  assert.equal(previous.resolve(attrFirst(topic, 'source_id')).type, 'sem.dialogue_topic');
+  assert.equal(project(runtime.createConversation('empty'), request, []).byType('sem.command_role_context_option').length, 0);
+});

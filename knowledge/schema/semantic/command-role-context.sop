@@ -1,0 +1,16 @@
+@sem.command_context_policy core.type of=sem.command_context_policy closed=true
+@sem.command_context_policy.requirement core.slot of=sem.command_context_policy key=requirement kind=ref type=sem.command_role_requirement required=true
+@sem.command_context_policy.source core.slot of=sem.command_context_policy key=source enum=artifact enum=focus enum=topic required=true
+
+@sem.command_anaphoric_role core.type of=sem.command_anaphoric_role closed=true
+@sem.command_anaphoric_role.assignment core.slot of=sem.command_anaphoric_role key=assignment kind=ref type=sem.command_role_candidate required=true
+@sem.command_anaphoric_role.mention core.slot of=sem.command_anaphoric_role key=mention kind=ref type=sem.mention required=true
+@sem.command_anaphoric_role.policy core.slot of=sem.command_anaphoric_role key=policy kind=ref type=sem.command_context_policy required=true
+@sem.command_anaphoric_role.context core.slot of=sem.command_anaphoric_role key=context kind=ref type=turn.context required=true
+
+@sem.command_role_context_option core.type of=sem.command_role_context_option closed=true
+@sem.command_role_context_option.assignment core.slot of=sem.command_role_context_option key=assignment kind=ref type=sem.command_role_candidate required=true
+@sem.command_role_context_option.mention core.slot of=sem.command_role_context_option key=mention kind=ref type=sem.mention required=true
+@sem.command_role_context_option.policy core.slot of=sem.command_role_context_option key=policy kind=ref type=sem.command_context_policy required=true
+@sem.command_role_context_option.source core.slot of=sem.command_role_context_option key=source kind=ref type=session.artifact type=session.focus type=dialogue.history_topic required=true
+@sem.command_role_context_option.witness core.slot of=sem.command_role_context_option key=witness kind=ref type=ground.session_member_available type=dialogue.circuit required=true

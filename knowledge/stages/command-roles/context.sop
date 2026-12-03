@@ -1,0 +1,42 @@
+# An option is evidence for interpreting an explicit pronoun occupying a
+# particular role. Any choice or external action belongs to a later stage.
+@command.context.role graph.rule stage=6
+  when="sem.command_role_candidate id=?assignment candidate=?candidate requirement=?requirement port=?port"
+  when="sem.command_context_policy id=?policy requirement=?requirement"
+  when="sem.command_candidate id=?candidate turn=?turn form=standalone"
+  when="sem.command_port id=?port candidate=?candidate nominal=?nominal head_span=?span"
+  when="syntax.nominal id=?nominal count.head=1 count.dependent=0 head=?token"
+  when="sem.mention id=?mention turn=?turn nominal=?nominal span=?span role=referent token=?token form=?form"
+  when="sem.reference_form id=?form field=head role=referent resolution=description_focus token=?token"
+  when="turn.lexical_span id=?span turn=?turn source=?nominal field=head occurrence=1 text=?token start=?start end=?end"
+  when="turn.input id=?turn matches_slice.text=\"?start ?end ?token\""
+  when="dialogue.current speaker=user context=?context"
+  when="turn.context id=?context"
+  unless="session.history_boundary"
+  emit="sem.command_anaphoric_role ref.assignment=?assignment ref.mention=?mention ref.policy=?policy ref.context=?context"
+
+@command.context.artifact graph.rule stage=7
+  when="sem.command_anaphoric_role assignment=?assignment mention=?mention policy=?policy context=?context"
+  when="sem.command_context_policy id=?policy source=artifact"
+  when="turn.context id=?context number=?current"
+  when="ground.session_member_available id=?witness current_turn=?current member=?source source_turn=?prior less.source_turn=?current"
+  when="session.artifact id=?source turn=?prior matches.evidence_id=\".+\" matches.reply_id=\".+\" matches.text=\"[^]+\""
+  emit="sem.command_role_context_option ref.assignment=?assignment ref.mention=?mention ref.policy=?policy ref.source=?source ref.witness=?witness"
+
+@command.context.focus graph.rule stage=7
+  when="sem.command_anaphoric_role assignment=?assignment mention=?mention policy=?policy context=?context"
+  when="sem.command_context_policy id=?policy source=focus"
+  when="turn.context id=?context number=?current"
+  when="ground.session_member_available id=?witness current_turn=?current member=?source source_turn=?prior less.source_turn=?current"
+  when="session.focus id=?source turn=?prior kind=description relation=description matches.entity=\".+\" matches.result_id=\".+\""
+  emit="sem.command_role_context_option ref.assignment=?assignment ref.mention=?mention ref.policy=?policy ref.source=?source ref.witness=?witness"
+
+@command.context.topic graph.rule stage=7
+  when="sem.command_anaphoric_role assignment=?assignment mention=?mention policy=?policy context=?context"
+  when="sem.command_context_policy id=?policy source=topic"
+  when="dialogue.current position=?position prior_round=?prior context=?context"
+  when="dialogue.message id=?message evidence=typed round=?prior less.position=?position circuit=?circuit"
+  when="dialogue.circuit id=?circuit message=?message stage=syntax_to_semantics"
+  when="dialogue.history_topic id=?source message=?message circuit=?circuit matches.source_id=\".+\""
+  unless="ground.dialogue_topic_superseded topic=?source"
+  emit="sem.command_role_context_option ref.assignment=?assignment ref.mention=?mention ref.policy=?policy ref.source=?source ref.witness=?circuit"

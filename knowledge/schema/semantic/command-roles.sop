@@ -1,0 +1,53 @@
+@sem.command_frame core.type of=sem.command_frame closed=true
+@sem.command_frame.verb core.slot of=sem.command_frame key=verb kind=string required=true many=true
+
+@sem.command_head_class core.type of=sem.command_head_class closed=true
+@sem.command_head_class.member core.slot of=sem.command_head_class key=member kind=string required=true many=true
+
+@sem.command_role_requirement core.type of=sem.command_role_requirement closed=true
+@sem.command_role_requirement.frame core.slot of=sem.command_role_requirement key=frame kind=ref type=sem.command_frame required=true
+@sem.command_role_requirement.role core.slot of=sem.command_role_requirement key=role kind=atom required=true
+@sem.command_role_requirement.port_kind core.slot of=sem.command_role_requirement key=port_kind kind=atom enum=direct_complement enum=prepositional_object required=true
+@sem.command_role_requirement.marker core.slot of=sem.command_role_requirement key=marker kind=string many=true
+@sem.command_role_requirement.head_class core.slot of=sem.command_role_requirement key=head_class kind=ref type=sem.command_head_class
+@sem.command_role_requirement.order core.slot of=sem.command_role_requirement key=order kind=atom enum=first enum=last
+
+@sem.command_frame_preference core.type of=sem.command_frame_preference closed=true
+@sem.command_frame_preference.candidate core.slot of=sem.command_frame_preference key=candidate kind=ref type=sem.command_candidate required=true
+@sem.command_frame_preference.frame core.slot of=sem.command_frame_preference key=frame kind=ref type=sem.command_frame required=true
+@sem.command_frame_preference.attachment core.slot of=sem.command_frame_preference key=attachment kind=ref type=sem.command_attachment required=true
+
+@sem.command_frame_candidate core.type of=sem.command_frame_candidate closed=true
+@sem.command_frame_candidate.candidate core.slot of=sem.command_frame_candidate key=candidate kind=ref type=sem.command_candidate required=true
+@sem.command_frame_candidate.frame core.slot of=sem.command_frame_candidate key=frame kind=ref type=sem.command_frame required=true
+
+@sem.command_role_candidate core.type of=sem.command_role_candidate closed=true
+@sem.command_role_candidate.candidate core.slot of=sem.command_role_candidate key=candidate kind=ref type=sem.command_candidate required=true
+@sem.command_role_candidate.frame core.slot of=sem.command_role_candidate key=frame kind=ref type=sem.command_frame required=true
+@sem.command_role_candidate.requirement core.slot of=sem.command_role_candidate key=requirement kind=ref type=sem.command_role_requirement required=true
+@sem.command_role_candidate.role core.slot of=sem.command_role_candidate key=role kind=atom required=true
+@sem.command_role_candidate.port core.slot of=sem.command_role_candidate key=port kind=ref type=sem.command_port required=true
+
+@sem.command_role_open core.type of=sem.command_role_open closed=true
+@sem.command_role_open.candidate core.slot of=sem.command_role_open key=candidate kind=ref type=sem.command_candidate required=true
+@sem.command_role_open.frame core.slot of=sem.command_role_open key=frame kind=ref type=sem.command_frame required=true
+@sem.command_role_open.requirement core.slot of=sem.command_role_open key=requirement kind=ref type=sem.command_role_requirement required=true
+@sem.command_role_open.role core.slot of=sem.command_role_open key=role kind=atom required=true
+
+@sem.command_preferred_frame core.type of=sem.command_preferred_frame closed=true
+@sem.command_preferred_frame.candidate core.slot of=sem.command_preferred_frame key=candidate kind=ref type=sem.command_candidate required=true
+@sem.command_preferred_frame.frame core.slot of=sem.command_preferred_frame key=frame kind=ref type=sem.command_frame required=true
+@sem.command_preferred_frame.attachment core.slot of=sem.command_preferred_frame key=attachment kind=ref type=sem.command_attachment required=true
+@sem.command_preferred_frame.preference core.slot of=sem.command_preferred_frame key=preference kind=ref type=sem.command_frame_preference required=true
+
+@sem.request_goal core.type of=sem.request_goal closed=true
+@sem.request_goal.candidate core.slot of=sem.request_goal key=candidate kind=ref type=sem.command_candidate required=true
+@sem.request_goal.turn core.slot of=sem.request_goal key=turn kind=ref type=turn.input required=true
+@sem.request_goal.clause core.slot of=sem.request_goal key=clause kind=ref type=syntax.clause required=true
+@sem.request_goal.port core.slot of=sem.request_goal key=port kind=ref type=sem.command_port many=true
+@sem.request_goal.attachment core.slot of=sem.request_goal key=attachment kind=ref type=sem.command_attachment many=true
+@sem.request_goal.frame core.slot of=sem.request_goal key=frame kind=ref type=sem.command_frame_candidate many=true
+@sem.request_goal.role core.slot of=sem.request_goal key=role kind=ref type=sem.command_role_candidate many=true
+@sem.request_goal.open_role core.slot of=sem.request_goal key=open_role kind=ref type=sem.command_role_open many=true
+@sem.request_goal.context core.slot of=sem.request_goal key=context kind=ref type=sem.command_role_context_option many=true
+@sem.request_goal.preference core.slot of=sem.request_goal key=preference kind=ref type=sem.command_preferred_frame many=true
