@@ -295,6 +295,37 @@ Recovers a source selector when the reader places a licensed source word in the 
 | `head_span` | 1 | ref to `turn.lexical_span` | Exact head of the source nominal. |
 | `marker_span` | 1 | ref to `turn.lexical_span` | Immediately following clause modifier licensed as part of the source selector. |
 
+### `sem.supplied_relative`
+
+The source noun owns a neighboring closed relative such as “that follows” or “shown below.” The matcher preserves the original syntax and records lexical evidence from the admitted directive.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `directive` | 1 | ref to `sem.supplied_directive` | Verified operation whose source nominal owns the relative. |
+| `turn` | 1 | ref to `turn.input` | Turn containing the directive and passage. |
+| `passage` | 1 | ref to `turn.passage` | Admitted passage selected by the relative phrase. |
+| `clause` | 1 | ref to `syntax.clause` | Outer directive governing the source object. |
+| `nominal` | 1 | ref to `syntax.nominal` | Classified source nominal that owns the relative. |
+| `edge` | 0–1 | ref to `syntax.relation` | Source attachment to the directive or its object, when the source is an indirect target. |
+| `relative_clause` | 1 | ref to `syntax.clause` | Closed finite or reduced relative predicate. |
+| `relative_edge` | 1 | ref to `syntax.relation` | Exact original edge joining that clause to the source nominal. |
+| `head_span` | 1 | ref to `turn.lexical_span` | Aligned source noun head immediately before the relative. |
+| `verb_span` | 1 | ref to `turn.lexical_span` | Aligned lexical predicate of the relative. |
+| `marker_span` | 0–1 | ref to `turn.lexical_span` | Aligned relative marker for the finite frame. |
+| `locative_span` | 0–1 | ref to `turn.lexical_span` | Aligned source locative for the reduced frame. |
+| `tail_span` | 1 | ref to `turn.lexical_span` | Final aligned word of the verified relative, used to check a neighboring attachment. |
+
+### `sem.supplied_attachment`
+
+Records a task-output reading available for an original attachment to the source relative. The policy licenses a candidate interpretation. Extraction, editing, or reshape must still recognize the entire target and account for all remaining syntax. The record does not establish that the source-relative reading is uniquely determined.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `relative` | 1 | ref to `sem.supplied_relative` | Verified source relative that governs the original relation. |
+| `edge` | 1 | ref to `syntax.relation` | Original relation eligible for task interpretation. |
+| `marker_span` | 1 | ref to `turn.lexical_span` | Marker that immediately follows the relative in the admitted directive. |
+| `policy` | 1 | ref to `graph.value_class` | Installed marker eligibility for this interpretation. |
+
 ### `ground.supplied_clear_clause`
 
 | Attribute | Cardinality | Type | Meaning |
@@ -1038,6 +1069,9 @@ Grounding joins an explicit summary directive to an admitted passage. Refinement
 | `object` | 1 | ref to `syntax.nominal` | Directive object referring to the supplied source. |
 | `listener` | 0–1 | ref to `syntax.nominal` | Bare second-person subject verified for a modal request. Budget rules exclude this nominal from their source and count checks. |
 | `selector` | 0–1 | ref to `sem.supplied_selector` | Aligned source selector consumed from the directive modifier when present. |
+| `relative` | 0–1 | ref to `sem.supplied_relative` | Proof of the exact source-relative occurrence consumed by this request. |
+| `relative_clause` | 0+ | ref to `syntax.clause` | Source-relative clauses proven by the attached role. These are accounted for when checking the remaining clauses. |
+| `relative_edge` | 0+ | ref to `syntax.relation` | Owning source-relative edges. Remaining relations still require separate grounding. |
 
 ### `ground.extract_limit`
 
@@ -1049,6 +1083,8 @@ Grounding joins an explicit summary directive to an admitted passage. Refinement
 | `token` | 1 | string | Count word or digits taken from the phrase. |
 | `mode` | 1 | `max`, `exact` | Maximum or exact sentence count. |
 | `selector` | 0–1 | ref to `sem.supplied_selector` | Aligned source selector consumed from the directive modifier when present. |
+| `relative` | 0–1 | ref to `sem.supplied_relative` | Proof of the exact source-relative occurrence consumed by this request. |
+| `attachment` | 0–1 | ref to `sem.supplied_attachment` | Original attachment given a task-output interpretation under the shared policy. |
 
 ### `ground.extract_number`
 
@@ -1384,6 +1420,8 @@ A template component located by its exact UTF-16 offsets in the render result.
 | `mode` | 1 | `max`, `exact` | Whether the count is a maximum or an exact requirement. |
 | `limit` | 0–1 | integer 1–99 | Explicit sentence count. An omitted maximum uses the selected method's default. |
 | `selector` | 0–1 | ref to `sem.supplied_selector` | Aligned source selector consumed from the directive modifier when present. |
+| `relative` | 0–1 | ref to `sem.supplied_relative` | Proof of the exact source-relative occurrence consumed by this request. |
+| `attachment` | 0–1 | ref to `sem.supplied_attachment` | Original attachment given a task-output interpretation under the shared policy. |
 
 ### `plan.extract_method`
 
@@ -2006,6 +2044,10 @@ Temporary witness for a verified directive with an owned source nominal and outp
 | `link` | 1 | ref to `syntax.relation` | Relation tying the format to the directive. |
 | `listener` | 0+ | ref to `syntax.nominal` | Verified subject carried by the modal frame. |
 | `selector` | 0–1 | ref to `sem.supplied_selector` | Aligned source selector consumed from the directive modifier when present. |
+| `relative` | 0–1 | ref to `sem.supplied_relative` | Proof of the exact source-relative occurrence consumed by this request. |
+| `attachment` | 0–1 | ref to `sem.supplied_attachment` | Original attachment given a task-output interpretation under the shared policy. |
+| `relative_clause` | 0+ | ref to `syntax.clause` | Source-relative clauses proven by the attached role. These are accounted for when checking the remaining clauses. |
+| `relative_edge` | 0+ | ref to `syntax.relation` | Owning source-relative edges. Remaining relations still require separate grounding. |
 
 ### `ground.reshape_scope`
 
@@ -2019,6 +2061,8 @@ Closed syntax scope after accounting for the source, layout, and any supported e
 | `format` | 1 | ref to `syntax.nominal` | Owned output format. |
 | `link` | 1 | ref to `syntax.relation` | Owned format attachment. |
 | `selector` | 0–1 | ref to `sem.supplied_selector` | Aligned source selector consumed from the directive modifier when present. |
+| `relative` | 0–1 | ref to `sem.supplied_relative` | Proof of the exact source-relative occurrence consumed by this request. |
+| `attachment` | 0–1 | ref to `sem.supplied_attachment` | Original attachment given a task-output interpretation under the shared policy. |
 
 ### `ground.reshape_preservation`
 
@@ -2050,6 +2094,8 @@ Proof that an explicit wording constraint is equivalent to keeping every source 
 | `output_layout` | 1 | `bullet_lines`, `single_paragraph` | Layout requested for those units. |
 | `count` | 0–1 | integer 1–99 | Exact bullet count when grounding bullet output. Paragraph goals use the fixed layout cardinality and omit this field, so every numbered item is retained. |
 | `selector` | 0–1 | ref to `sem.supplied_selector` | Aligned source selector consumed from the directive modifier when present. |
+| `relative` | 0–1 | ref to `sem.supplied_relative` | Proof of the exact source-relative occurrence consumed by this request. |
+| `attachment` | 0–1 | ref to `sem.supplied_attachment` | Original attachment given a task-output interpretation under the shared policy. |
 
 ### `plan.reshape_method`
 
@@ -2189,6 +2235,8 @@ An eligible source-bound editing request with an aligned verb. The concision rul
 | `passage` | 1 | ref to `turn.passage` | Source to which the requirement applies. |
 | `requirement` | 1 | `expand_contractions`, `formal_register`, `professional_register`, `concision` | Requested operation or register. |
 | `selector` | 0–1 | ref to `sem.supplied_selector` | Aligned source selector consumed from the directive modifier when present. |
+| `relative` | 0–1 | ref to `sem.supplied_relative` | Proof of the exact source-relative occurrence consumed by this request. |
+| `attachment` | 0–1 | ref to `sem.supplied_attachment` | Original attachment given a task-output interpretation under the shared policy. |
 
 ### `plan.edit_method`
 
