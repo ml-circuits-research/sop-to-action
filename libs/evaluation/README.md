@@ -1,6 +1,6 @@
 # Stage evaluation
 
-Each Markdown file under `cases/<stage>/` tests one stage using SOP circuits. The runner opens a fresh in-memory knowledge store for each case, or simulates unavailable storage if declared. It compiles each stage once per storage mode for the run. Cases do not require a reader, a model checkpoint, or the installed knowledge database.
+Each Markdown file under `libs/<owner>/cases/<stage>/` tests one stage using SOP circuits. The evaluator discovers the cases in their owning libraries. The runner opens a fresh in-memory knowledge store for each case, or simulates unavailable storage if declared. It compiles each stage once per storage mode for the run. Cases do not require a reader, a model checkpoint, or the installed knowledge database.
 
 ```sh
 node libs/evaluation/run.mjs
@@ -22,6 +22,12 @@ npm run eval:circuits -- --sample 3 --seed refactor-review --timing
 The report's `selection` records the complete corpus size, the eligible count after filters, and the selected count. Seeded selections also report `perStage` and `seed`. Read the per-stage denominators before comparing aggregate verdicts. A sampled run checks its selected cases. The family coverage and case mix can differ from the full suite.
 
 With `--timing`, compilation, fixture preparation, transformation, and result checking have separate durations. The warm p50 and p95 use transformations that reused a compiled context. A single selected case may have no warm observations for its stage. Timing is host-dependent and measures the selected boundary cases.
+
+## Batch diagnosis
+
+`diagnostics.groups` groups symbolic failures by stage and first failed check, then by fixture family. Each family row lists affected case IDs and up to three example receipts with evidence. Counts are relative to the selected cases in that family. Use `diagnostics.denominators` to compare batches of different sizes.
+
+Positive exploration observations have separate groups for empty, negative, interrupted, or otherwise unassessable output. These observations do not change a symbolic pass into a failure. A negative observation records the exact output status and wire type when the evaluator can identify them. Authored empty contracts and empty observations from explicitly negative exploration are listed under `diagnostics.emptyControls`. A failed authored empty contract can appear there and under its failed check.
 
 ## Case contract
 
@@ -77,3 +83,21 @@ Linked cases can declare `scenario`, one-based `step`, and `predecessor`. The lo
 A source beginning with `eval/stages/` preserves an existing authored test and its ID. Synthetic cases identify their construction or seed. These stage receipts measure typed transformations under controlled input, separate from end-to-end reader or answer coverage.
 
 The high-stage generator migrates the existing authored expected circuits without observing the runtime. Its added boundary cases vary directive witness custody, geometry, and policy. Its arithmetic lowering cases vary ordered operators and graph structure, including sharing, disconnected subgraphs, registration order, and root selection. Their expected tool circuits come from the input graph and its declared operations. The realization matrix tests exact interpolation across template structures and literal data with line breaks, combining marks, right-to-left text, placeholders, and other punctuation. It also checks the stage contract for blank replies.
+
+## Input-first exploration and reviewed examples
+
+Use `resultPolicy: "exploration"` to run a typed Context and Request before any output example exists. Mark the task's intended direction with `expectation: "positive"`, `"negative"`, or `"unspecified"`. A card can include `## Checks` with `### Required`, `### Forbidden`, and optional signals. These patterns express independent source, role, or content constraints. The runner still checks stage status and schemas when a card has no authored patterns.
+
+For example, the planning card `exploration/choose-capital-method/plan_refinement` requires a capital lookup bound to the named entity. It lets the installed strategy choose the method. Review a captured candidate before adding it as an example.
+
+```sh
+case_file=libs/planning/cases/plan_refinement/exploration%2Fchoose-capital-method%2Fplan_refinement.md
+node libs/evaluation/observation.mjs capture "$case_file" > candidate.json
+node libs/evaluation/observation.mjs promote "$case_file" candidate.json approved-review.json
+```
+
+Capture requires an explicitly positive task, an independent Required pattern that checks a source or content slot, all applicable symbolic checks passing, and a nonempty result eligible for review. The candidate receipt includes the actual SOP, strategy, criteria, and three SHA-256 digests for the authored fixture and checks, the candidate, and the compiled catalog. The catalog digest incorporates the stage program fingerprint, strategy identity, and installed schema declarations.
+
+The reviewer supplies one JSON object with `decision: "approved"`, a `reviewer` name, `reviewerKind` of `"human"` or `"model"`, an ISO UTC `reviewedAt` timestamp with milliseconds, and the exact `fixtureDigest`, `candidateDigest`, and `catalogDigest` from the receipt. Promotion reruns the case, verifies the three digests and actual SOP, and adds an independently validated example with the review provenance. The reviewer record is an explicit assertion. The tools perform no model call.
+
+The example remains advisory. A future admissible result may differ from it. Promotion checks that the captured output is portable as an example under the case's declared references. Output references to undeclared stage-internal wires need an explicit portable representation before promotion.

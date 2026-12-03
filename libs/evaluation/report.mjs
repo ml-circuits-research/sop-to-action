@@ -63,7 +63,9 @@ function cleared(receipt) {
 /** Save only public, nonempty actual circuits that reached all symbolic checks. */
 export function reviewCandidate(fixture, receipt) {
   const outputs = receipt.execution?.outputs;
-  if (fixture.forbidden !== undefined || !cleared(receipt) || receipt.status !== 'quiescent' || receipt.expectedStatus !== 'quiescent'
+  const positiveExploration = receipt.resultPolicy === 'exploration' && receipt.expectation === 'positive';
+  if ((fixture.forbidden !== undefined && !positiveExploration) || !cleared(receipt)
+      || receipt.status !== 'quiescent' || receipt.expectedStatus !== 'quiescent'
       || receipt.subjectiveEligibility?.eligible !== true || !outputs?.length) return null;
   return {
     case_id: fixture.id,

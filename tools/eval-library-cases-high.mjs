@@ -1,11 +1,10 @@
 import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { cases } from '../eval/stages/cases.mjs';
 import { attrFirst, parseSop, formatSop } from '../src/core/sop.mjs';
-import { stageCaseFilename, writeStageCase } from '../libs/evaluation/markdown.mjs';
+import { stageCaseDirectory, stageCaseFilename, writeStageCase } from '../libs/evaluation/markdown.mjs';
 
 const stages = new Set(['syntax_to_semantics', 'syntax_to_plan', 'plan_refinement',
   'plan_to_tool', 'tool_execution', 'result_to_reply', 'realization']);
-const root = new URL('../libs/evaluation/cases/', import.meta.url);
 const authored = new Map();
 for (const name of readdirSync(new URL('../eval/stages/', import.meta.url)).filter(file => file.endsWith('-cases.mjs'))) {
   const module = await import(new URL('../eval/stages/' + name, import.meta.url));
@@ -14,7 +13,7 @@ for (const name of readdirSync(new URL('../eval/stages/', import.meta.url)).filt
   }
 }
 function write(fixture) {
-  const directory = new URL(fixture.stage + '/', root);
+  const directory = stageCaseDirectory(fixture.stage);
   mkdirSync(directory, { recursive: true });
   writeFileSync(new URL(encodeURIComponent(stageCaseFilename(fixture.id)), directory), writeStageCase(fixture));
 }

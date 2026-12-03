@@ -20,4 +20,6 @@ npm test
 npm run eval:circuits
 ```
 
+[Test locations and commands](test/README.md) · [Evaluation guide](docs/evaluation.md)
+
 [Refactoring plan](refactory_plan.md) · [Public documentation](https://ml-circuits-research.github.io/sop-to-action/) · [Interactive CLI](demo-chat/README.md) · [Measured findings](asta_review.md)

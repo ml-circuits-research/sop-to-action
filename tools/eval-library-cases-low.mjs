@@ -3,7 +3,7 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { stageCaseFilename, writeStageCase } from '../libs/evaluation/markdown.mjs';
+import { readStageCase, stageCaseDirectory, stageCaseFilename, writeStageCase } from '../libs/evaluation/markdown.mjs';
 import { formatSop, parseSop } from '../src/core/sop.mjs';
 import { answerObligationCases } from '../eval/stages/answer-obligation-cases.mjs';
 import { actionApplicationCases } from '../eval/stages/action-application-cases.mjs';
@@ -1451,17 +1451,17 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     throw new Error('Usage: node tools/eval-library-cases-low.mjs [--check|--write]');
   }
   const stageCounts = new Map();
-  const filenames = new Map();
+  const expectedFiles = new Map();
   const ids = new Set();
   for (const fixture of cases) {
     if (ids.has(fixture.id)) throw new Error('Duplicate fixture ID ' + fixture.id);
     ids.add(fixture.id);
-    const stageDirectory = new URL('../libs/evaluation/cases/' + fixture.stage + '/', import.meta.url);
+    const stageDirectory = stageCaseDirectory(fixture.stage);
     const directory = fileURLToPath(stageDirectory);
     const filename = stageCaseFilename(fixture.id);
     const path = resolve(directory, filename);
-    if (!filenames.has(directory)) filenames.set(directory, new Set());
-    filenames.get(directory).add(filename);
+    if (!expectedFiles.has(directory)) expectedFiles.set(directory, new Set());
+    expectedFiles.get(directory).add(filename);
     const content = writeStageCase(fixture);
     if (command === '--write') {
       mkdirSync(stageDirectory, { recursive: true });
@@ -1472,9 +1472,16 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     stageCounts.set(fixture.stage, (stageCounts.get(fixture.stage) ?? 0) + 1);
   }
   if (command === '--check') {
-    for (const [directory, expected] of filenames) {
-      const stale = readdirSync(directory).filter(name => name.endsWith('.md') && !expected.has(name));
-      if (stale.length) throw new Error('Unexpected files in ' + directory + ': ' + stale.join(', '));
+    const migratedSources = new Set(cases.map(({ origin }) => origin.split('#')[0]).filter(origin => origin.startsWith('eval/stages/')));
+    for (const [directory, expected] of expectedFiles) {
+      for (const filename of readdirSync(directory)) {
+        if (!filename.endsWith('.md') || expected.has(filename)) continue;
+        const path = resolve(directory, filename);
+        const { origin } = readStageCase(readFileSync(path, 'utf8'));
+        if (origin.startsWith('independent contract fixture: ') || migratedSources.has(origin.split('#')[0])) {
+          throw new Error('Unexpected generated fixture: ' + path);
+        }
+      }
     }
   }
   console.log(JSON.stringify(Object.fromEntries(stageCounts)));

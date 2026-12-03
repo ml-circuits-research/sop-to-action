@@ -1,9 +1,8 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { stageCaseFilename, validateContinuity, writeStageCase } from '../libs/evaluation/markdown.mjs';
+import { stageCaseDirectory, stageCaseFilename, validateContinuity, writeStageCase } from '../libs/evaluation/markdown.mjs';
 import { attrFirst, formatSop, parseSop } from '../libs/kernel/src/sop.mjs';
 
-const directory = new URL('../libs/evaluation/cases/', import.meta.url);
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const q = JSON.stringify;
 const join = (...parts) => parts.filter(Boolean).join('\n');
@@ -133,7 +132,7 @@ export function benchmarkCases() {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const fixtures = benchmarkCases();
   for (const fixture of fixtures) {
-    const stageDirectory = new URL(fixture.stage + '/', directory);
+    const stageDirectory = stageCaseDirectory(fixture.stage);
     mkdirSync(stageDirectory, { recursive: true });
     writeFileSync(new URL(encodeURIComponent(stageCaseFilename(fixture.id)), stageDirectory), writeStageCase(fixture));
   }

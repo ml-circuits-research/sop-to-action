@@ -8,6 +8,8 @@ Olivaw turns a supported English question into a circuit of typed SOP Lang wires
 
 The [twelve-phase guide](rewrite-phases.md) describes the installed input and output roles, library strategies, context limits, and typed evaluation. The [refactoring plan](https://github.com/ml-circuits-research/sop-to-action/blob/main/refactory_plan.md) records the proposed architecture beyond the shipping system.
 
+The [test location guide](https://github.com/ml-circuits-research/sop-to-action/blob/main/test/README.md) maps library suites, stage cases and composed runtime regressions to their commands.
+
 For an end-to-end example, follow an English request to summarize a pasted passage through a shared semantic directive, its sentence-count constraint, tool results and the actual chat reply. The same source contract also supplies wording edits. [Validating supplied text stage by stage](supplied-text.md)
 
 Presentation constraints now have a shared contract across factual lookup, arithmetic and literal text results. [Answer obligations and boundary checks](answer-obligations.md)

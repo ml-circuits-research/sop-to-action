@@ -41,7 +41,7 @@ The independent component fixture defines a small test world where the capital o
 | Lookup plan | Capital lookup with label `Vélis-Nord` and a reference to that exact occurrence. |
 | Delivery | Source-backed result `Alba`, followed by the existing one-word projection verifier. |
 
-The fixture also indexes distractors under `Vélis`, a different same-length name and the entire fused head. Forging a real shorter slice, another owner or a longer label must not retrieve those facts. The same projection rules apply after renaming the entity and changing its value; they contain neither label nor answer text. [Independent consumer tests](https://github.com/ml-circuits-research/sop-to-action/blob/main/test/surface-occurrence-authority.test.mjs)
+The fixture also indexes distractors under `Vélis`, a different same-length name and the entire fused head. Forging a real shorter slice, another owner or a longer label must not retrieve those facts. The same projection rules apply after renaming the entity and changing its value; they contain neither label nor answer text. [Independent consumer tests](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/planning/test/surface-occurrence-authority.test.mjs)
 
 ## Independent component checks
 

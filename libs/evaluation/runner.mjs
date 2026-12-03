@@ -1,8 +1,9 @@
+import { createHash } from 'node:crypto';
 import { performance } from 'node:perf_hooks';
 import { attrFirst, attrValues, formatSop, parseSop, readVal } from '../kernel/src/sop.mjs';
 import { openKnowledgeStore } from '../knowledge/src/store.mjs';
 import { compileWireProgram } from '../../src/runtime/program.mjs';
-import { validateVariantFields } from './markdown.mjs';
+import { validateReviewedExample, validateVariantFields } from './markdown.mjs';
 
 function findOutputMatch(expected, actual, absent, mode, subset = false, inputIds = new Set()) {
   if (subset ? expected.length > actual.length : expected.length !== actual.length) return null;
@@ -104,12 +105,24 @@ function reviewEligibility(result, fixture, execution) {
   if (result.status !== 'quiescent') return { eligible: false, reason: 'expected_interruption' };
   const { outputs, wires } = execution;
   if (!outputs.length) return { eligible: false, reason: 'empty_output' };
-  if (fixture.forbidden !== undefined) return { eligible: false, reason: 'declared_forbidden_control' };
+  if (fixture.forbidden !== undefined && !(result.resultPolicy === 'exploration' && result.expectation === 'positive')) {
+    return { eligible: false, reason: 'declared_forbidden_control' };
+  }
   const renderInputs = new Set(outputs.filter(wire => wire.type === 'cnl.render').flatMap(wire => attrValues(wire, 'input')));
   const templates = renderInputs.size ? wires.filter(wire => wire.type === 'cnl.template' && renderInputs.has(wire.id)) : [];
-  if ([...outputs, ...templates].some(wire =>
-    negativeOutcomes.has(attrFirst(wire, wire.type === 'chat.reply' ? 'result' : 'status')))) {
-    return { eligible: false, reason: 'explicit_negative_output' };
+  const negative = [...outputs, ...templates].flatMap(wire => {
+    const slot = wire.type === 'chat.reply' ? 'result' : 'status';
+    const status = attrFirst(wire, slot);
+    return negativeOutcomes.has(status) ? [{ id: wire.id, type: wire.type, slot, status }] : [];
+  });
+  if (negative.length) {
+    return {
+      eligible: false, reason: 'explicit_negative_output',
+      ...(result.resultPolicy === 'exploration' && { evidence: { outcomes: negative } }),
+    };
+  }
+  if (result.resultPolicy === 'exploration' && result.expectation === 'negative') {
+    return { eligible: false, reason: 'declared_negative_control' };
   }
   const substantive = outputs.some(wire => wire.type === 'chat.reply'
     ? Boolean(attrFirst(wire, 'text')?.trim())
@@ -241,7 +254,13 @@ export function createStageRunner({ compile = compileWireProgram, openStore = op
       phase('checkMs');
       begin('result_declarations');
       const policy = fixture.resultPolicy ?? 'alternatives';
-      if (!['alternatives', 'constraints'].includes(policy)) throw new Error('Invalid Result policy ' + policy);
+      const exploration = policy === 'exploration';
+      if (exploration) {
+        result.resultPolicy = 'exploration';
+        result.expectation = fixture.expectation ?? 'unspecified';
+        if (!['positive', 'negative', 'unspecified'].includes(result.expectation)) throw new Error('Invalid exploration expectation');
+      }
+      if (!['alternatives', 'constraints', 'exploration'].includes(policy)) throw new Error('Invalid Result policy ' + policy);
       function prepare(variant) {
         validateVariantFields(variant, { inline: true });
         const { name, mode, expected, absent = {}, internal = {} } = variant;
@@ -254,10 +273,16 @@ export function createStageRunner({ compile = compileWireProgram, openStore = op
         return { name, mode, wires, absent, internal };
       }
       const constrained = policy === 'constraints';
-      if (!constrained && ['required', 'forbidden', 'signals'].some(key => fixture[key] !== undefined)) {
+      const patternMode = constrained || exploration;
+      if (!patternMode && ['required', 'forbidden', 'signals'].some(key => fixture[key] !== undefined)) {
         throw new Error('Result constraints and signals require constraints policy');
       }
-      const variants = (constrained ? (fixture.variants ?? []) : variantDefinitions(fixture)).map(prepare);
+      const variantSpecs = patternMode ? (fixture.variants ?? []) : variantDefinitions(fixture);
+      const variants = variantSpecs.map(variant => {
+        const prepared = prepare(variant);
+        if (exploration) validateReviewedExample(variant);
+        return prepared;
+      });
       function constraint(label, expected) {
         const graph = prepare({ name: label, mode: 'pattern', expected });
         if (!graph.wires.length) throw new Error(label + ' must declare a nonempty SOP pattern');
@@ -266,9 +291,9 @@ export function createStageRunner({ compile = compileWireProgram, openStore = op
       let required;
       let forbidden;
       let signals = [];
-      if (constrained) {
-        required = constraint('Required', fixture.required ?? '');
-        if (!required.wires.some(wire => Object.keys(wire.attrs).length)) {
+      if (patternMode) {
+        if (constrained || fixture.required !== undefined) required = constraint('Required', fixture.required ?? '');
+        if (required && !required.wires.some(wire => Object.keys(wire.attrs).length)) {
           throw new Error('Required Result graph must constrain at least one slot');
         }
         if (fixture.forbidden !== undefined) forbidden = constraint('Forbidden', fixture.forbidden);
@@ -279,7 +304,7 @@ export function createStageRunner({ compile = compileWireProgram, openStore = op
           return constraint(name, expected);
         });
       }
-      if (!constrained && !variants.length) throw new Error('Expected at least one Result variant');
+      if (!patternMode && !variants.length) throw new Error('Expected at least one Result variant');
       const graphs = [...variants, ...[required, forbidden].filter(Boolean), ...signals];
       pass({ policy, graphs: graphs.length });
       begin('absence_declarations');
@@ -344,6 +369,12 @@ export function createStageRunner({ compile = compileWireProgram, openStore = op
       pass({ waves: execution.waves.length });
       observedExecution = execution;
       if (captureExecution) {
+        if (exploration) {
+          result.catalogDigest = createHash('sha256').update(JSON.stringify(
+            [entry.fingerprint, result.strategy, validator.types],
+            (_key, value) => value instanceof Map ? [...value] : value,
+          )).digest('hex');
+        }
         result.execution = execution;
         result.defaultIds = visible.map(wire => wire.id);
       }
@@ -370,11 +401,11 @@ export function createStageRunner({ compile = compileWireProgram, openStore = op
         return findOutputMatch(graph.wires, execution.outputs, graph.absent, graph.mode, subset, inputIds);
       }
       function mismatch() {
-        if (constrained) throw new Error('Output fails Result constraints');
+        if (patternMode) throw new Error('Output fails Result constraints');
         throw new Error('Expected one Result variant:\n' + variants.map(graph => formatSop(graph.wires)).join('\nOR\n')
           + '\nActual outputs:\n' + formatSop(execution.outputs));
       }
-      let candidates = constrained ? [required] : variants;
+      let candidates = patternMode ? [required].filter(Boolean) : variants;
       function narrow(id, applicable, predicate, skipped, evidence) {
         begin(id);
         if (!candidates.some(applicable)) {
@@ -389,10 +420,10 @@ export function createStageRunner({ compile = compileWireProgram, openStore = op
         }
         pass(observation);
       }
-      narrow('output_cardinality', () => true, graph => constrained
+      narrow('output_cardinality', () => true, graph => patternMode
         ? graph.wires.length <= result.outputCount : graph.wires.length === result.outputCount,
       'no_result_graph', { actual: result.outputCount });
-      if (!candidates.length) mismatch();
+      if (!candidates.length && !exploration) mismatch();
       const inventory = typeInventory(execution.outputs);
       narrow('output_type_inventory', graph => graph.wires.length > 0, graph =>
         [...typeInventory(graph.wires)].every(([type, count]) => (inventory.get(type) ?? 0) >= count),
@@ -402,17 +433,19 @@ export function createStageRunner({ compile = compileWireProgram, openStore = op
         graph.wires.every(({ id }) => !inputIds.has(id) || publicIds.has(id)), 'no_pinned_output_addresses');
       narrow('internal_custody', graph => graph.declarations.length > 0, hasCustody, 'no_applicable_internal_references');
       begin('output_bindings');
-      if (constrained) {
+      if (patternMode) {
         skip('constraints_use_required_pattern');
         begin('required_pattern');
-        const requiredWitnesses = witnesses(required, true);
-        const requiredMatched = requiredWitnesses !== null;
+        const requiredWitnesses = required ? witnesses(required, true) : null;
+        const requiredMatched = required ? requiredWitnesses !== null : null;
         result.admissibility = {
-          requiredMatched, requiredWires: required.wires.length, requiredWitnesses,
+          requiredMatched, requiredWires: required?.wires.length ?? 0, requiredWitnesses,
           forbiddenMatched: null, forbiddenWitnesses: null, matchedExamples: [], signals: [],
         };
-        if (!requiredMatched) mismatch();
-        pass({ witnesses: requiredWitnesses });
+        if (required) {
+          if (!requiredMatched) mismatch();
+          pass({ witnesses: requiredWitnesses });
+        } else skip('no_required_pattern');
         begin('forbidden_pattern');
         if (forbidden) {
           const forbiddenWitnesses = witnesses(forbidden, true);

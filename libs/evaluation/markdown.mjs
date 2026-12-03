@@ -1,10 +1,16 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createStageStrategies } from '../stages.mjs';
 
+const libraryRoot = new URL('../', import.meta.url);
+const ownership = createStageStrategies();
+
+import { formatSop, parseSop } from '../kernel/src/sop.mjs';
 const fields = new Set(['id', 'stage', 'family', 'origin', 'status', 'storage', 'withoutDefaults', 'inputOrder', 'variants',
-  'resultPolicy', 'signals', 'scenario', 'step', 'predecessor']);
-const variantFields = new Set(['name', 'mode', 'absent', 'internal']);
+  'resultPolicy', 'expectation', 'signals', 'scenario', 'step', 'predecessor']);
+const variantFields = new Set(['name', 'mode', 'absent', 'internal', 'review']);
 
 export function validateVariantFields(variant, { inline = false } = {}) {
   if (!variant || typeof variant !== 'object' || Array.isArray(variant)
@@ -22,6 +28,29 @@ export function validateVariantFields(variant, { inline = false } = {}) {
     || typeof variant.internal !== 'object' || Object.values(variant.internal).some(type => typeof type !== 'string'))) {
     throw new Error('Invalid Result internal reference declarations');
   }
+  if (variant.review !== undefined) validateExampleReview(variant.review);
+}
+
+const reviewFields = ['decision', 'reviewer', 'reviewerKind', 'reviewedAt', 'fixtureDigest', 'catalogDigest', 'candidateDigest'];
+
+export function validateExampleReview(review) {
+  if (!review || typeof review !== 'object' || Array.isArray(review)
+      || Object.keys(review).length !== reviewFields.length || reviewFields.some(key => !Object.hasOwn(review, key))
+      || review.decision !== 'approved' || !['human', 'model'].includes(review.reviewerKind)
+      || typeof review.reviewer !== 'string' || !review.reviewer.trim()
+      || typeof review.reviewedAt !== 'string' || !Number.isFinite(Date.parse(review.reviewedAt))
+      || new Date(review.reviewedAt).toISOString() !== review.reviewedAt
+      || ['fixtureDigest', 'catalogDigest', 'candidateDigest'].some(key => typeof review[key] !== 'string' || !/^[a-f0-9]{64}$/u.test(review[key]))) {
+    throw new Error('Invalid approved example review provenance');
+  }
+}
+
+export function validateReviewedExample(variant) {
+  if (!variant.review || variant.mode !== 'exact') throw new Error('Exploration examples require exact approved review provenance');
+  const sop = formatSop(parseSop(variant.expected));
+  if (!sop || createHash('sha256').update(sop).digest('hex') !== variant.review.candidateDigest) {
+    throw new Error('Exploration example circuit does not match approved candidate digest');
+  }
 }
 
 const empty = '# empty';
@@ -34,30 +63,35 @@ function block(sop) {
 }
 
 export function writeStageCase(fixture) {
+  const exploration = fixture.resultPolicy === 'exploration';
   const constrained = fixture.resultPolicy === 'constraints';
-  const variants = fixture.variants ?? (constrained ? [] : [{
+  const variants = fixture.variants ?? (constrained || exploration ? [] : [{
     name: 'Expected output', mode: 'pattern', expected: fixture.expected, absent: fixture.absent,
   }]);
   const { id, stage, family = id, origin = 'authored-stage-fixture', status, storage, withoutDefaults, inputOrder,
-    resultPolicy, scenario, step, predecessor } = fixture;
+    resultPolicy, expectation, scenario, step, predecessor } = fixture;
   const metadata = {
-    id, stage, family, origin, status, storage, withoutDefaults, inputOrder, resultPolicy, scenario, step, predecessor,
+    id, stage, family, origin, status, storage, withoutDefaults, inputOrder, resultPolicy, expectation, scenario, step, predecessor,
     signals: fixture.signals?.map(({ name }) => name),
-    variants: variants.map(({ name = 'Expected output', mode = 'exact', absent, internal }) => ({ name, mode, absent, internal })),
+    variants: exploration && !variants.length ? undefined : variants.map(({ name = 'Expected output', mode = 'exact', absent, internal, review }) => ({ name, mode, absent, internal, review })),
   };
   const context = [fixture.context, fixture.records, fixture.graph].filter(Boolean).join('\n');
   const header = Object.entries(metadata).filter(([, value]) => value !== undefined)
     .map(([key, value]) => key + ': ' + JSON.stringify(value));
-  const results = [];
-  const append = (heading, expected) => results.push('### ' + heading, '', block(expected), '');
-  if (constrained) {
-    append('Required', fixture.required);
-    if (fixture.forbidden !== undefined) append('Forbidden', fixture.forbidden);
-    fixture.signals?.forEach(({ expected }, index) => append('Signal ' + (index + 1), expected));
+  const checks = [];
+  const section = (heading, sop) => ['### ' + heading, '', block(sop), ''];
+  if (constrained || exploration) {
+    if (constrained || fixture.required !== undefined) checks.push(...section('Required', fixture.required));
+    if (fixture.forbidden !== undefined) checks.push(...section('Forbidden', fixture.forbidden));
+    fixture.signals?.forEach(({ expected }, index) => checks.push(...section('Signal ' + (index + 1), expected)));
   }
-  variants.forEach(({ expected }, index) => append('Variant ' + (index + 1), expected));
+  const examples = variants.flatMap(({ expected }, index) => section('Variant ' + (index + 1), expected));
+  const sections = exploration ? [
+    ...(checks.length ? ['## Checks', '', ...checks] : []),
+    ...(examples.length ? ['## Result', '', ...examples] : []),
+  ] : ['## Result', '', ...checks, ...examples];
   return ['---', ...header, '---', '', '## Context', '', block(context), '', '## Request', '',
-    block(fixture.input), '', '## Result', '', ...results].join('\n').trimEnd() + '\n';
+    block(fixture.input), '', ...sections].join('\n').trimEnd() + '\n';
 }
 
 function readBlock(lines, cursor) {
@@ -104,7 +138,7 @@ export function readStageCase(text) {
       throw new Error('Invalid scenario continuity metadata');
     }
   }
-  if (!['alternatives', 'constraints'].includes(resultPolicy)) throw new Error('Invalid Result policy');
+  if (!['alternatives', 'constraints', 'exploration'].includes(resultPolicy)) throw new Error('Invalid Result policy');
   function expect(heading) {
     while (lines[cursor] === '') cursor++;
     if (lines[cursor++] !== heading) throw new Error('Expected ' + heading);
@@ -115,9 +149,16 @@ export function readStageCase(text) {
   expect('## Request');
   const request = readBlock(lines, cursor);
   cursor = request.cursor;
-  expect('## Result');
+  const exploration = resultPolicy === 'exploration';
+  if (metadata.expectation !== undefined && (!exploration || !['positive', 'negative', 'unspecified'].includes(metadata.expectation))) {
+    throw new Error('Invalid exploration expectation');
+  }
+  const nextHeading = () => lines.slice(cursor).find(line => line !== '');
+  if (!exploration) expect('## Result');
   const outcome = {};
-  if (resultPolicy === 'constraints') {
+  const hasChecks = exploration && nextHeading() === '## Checks';
+  if (hasChecks) expect('## Checks');
+  if (resultPolicy === 'constraints' || hasChecks) {
     function readResult(heading) {
       expect(heading);
       const result = readBlock(lines, cursor);
@@ -125,9 +166,8 @@ export function readStageCase(text) {
       if (!result.sop) throw new Error(heading + ' must declare a nonempty SOP pattern');
       return result.sop;
     }
-    outcome.required = readResult('### Required');
-    const next = lines.slice(cursor).find(line => line !== '');
-    if (next === '### Forbidden') outcome.forbidden = readResult(next);
+    if (resultPolicy === 'constraints' || nextHeading() === '### Required') outcome.required = readResult('### Required');
+    if (nextHeading() === '### Forbidden') outcome.forbidden = readResult('### Forbidden');
     if (metadata.signals !== undefined) {
       if (!Array.isArray(metadata.signals) || metadata.signals.some(name => typeof name !== 'string' || !name.trim())
         || new Set(metadata.signals).size !== metadata.signals.length) throw new Error('Invalid Result signal names');
@@ -135,17 +175,21 @@ export function readStageCase(text) {
         name, expected: readResult('### Signal ' + (index + 1)),
       }));
     }
-  } else if (metadata.signals !== undefined) throw new Error('Result signals require constraints policy');
-  if (!Array.isArray(metadata.variants) || (resultPolicy === 'alternatives' && !metadata.variants.length)) {
+  } else if (metadata.signals !== undefined) throw new Error('Result signals require declared Checks');
+  const declared = metadata.variants ?? (exploration ? [] : undefined);
+  if (exploration && declared?.length) expect('## Result');
+  if (!Array.isArray(declared) || (resultPolicy === 'alternatives' && !declared.length)) {
     throw new Error('Expected at least one Result variant for alternatives policy');
   }
-  const variants = metadata.variants.map((variant, index) => {
+  const variants = declared.map((variant, index) => {
     validateVariantFields(variant);
     if (!['exact', 'pattern'].includes(variant.mode)) throw new Error('Invalid Result variant mode ' + variant.mode);
     expect('### Variant ' + (index + 1));
     const result = readBlock(lines, cursor);
     cursor = result.cursor;
-    return { ...variant, expected: result.sop };
+    const example = { ...variant, expected: result.sop };
+    if (exploration) validateReviewedExample(example);
+    return example;
   });
   if (lines.slice(cursor).some(line => line.trim())) throw new Error('Unrecognized content after Result');
   return { ...metadata, ...outcome, context: context.sop, input: request.sop, variants };
@@ -155,21 +199,37 @@ export function stageCaseFilename(id) {
   return encodeURIComponent(id) + '.md';
 }
 
-export function loadStageCases(root = new URL('./cases/', import.meta.url)) {
+export function stageCaseDirectory(stage) {
+  return new URL(ownership.owner(stage) + '/cases/' + stage + '/', libraryRoot);
+}
+
+function directories(path) {
+  return readdirSync(path, { withFileTypes: true }).filter(entry => entry.isDirectory()).map(({ name }) => name);
+}
+
+export function loadStageCases(root = libraryRoot) {
   const fixtures = [];
-  const dirs = readdirSync(root, { withFileTypes: true }).filter(dir => dir.isDirectory()).map(dir => dir.name).sort();
   const base = root instanceof URL ? fileURLToPath(root) : root;
+  const byStage = new Map();
+  for (const owner of directories(base)) {
+    const caseRoot = join(base, owner, 'cases');
+    if (!existsSync(caseRoot)) continue;
+    for (const stage of directories(caseRoot)) {
+      if (ownership.owner(stage) !== owner) throw new Error('Wrong library for stage cases: ' + owner + '/cases/' + stage);
+      byStage.set(stage, { owner, directory: join(caseRoot, stage) });
+    }
+  }
   const ids = new Set();
-  for (const stage of dirs) {
-    const dir = join(base, stage);
-    for (const file of readdirSync(dir).filter(entry => entry.endsWith('.md')).sort()) {
+  for (const stage of [...byStage.keys()].sort()) {
+    const { owner, directory } = byStage.get(stage);
+    for (const file of readdirSync(directory).filter(entry => entry.endsWith('.md')).sort()) {
       try {
-        const fixture = readStageCase(readFileSync(join(dir, file), 'utf8'));
+        const fixture = readStageCase(readFileSync(join(directory, file), 'utf8'));
         if (fixture.stage !== stage || ids.has(fixture.id)) throw new Error('Stage directory mismatch or duplicate case ID');
         ids.add(fixture.id);
         fixtures.push(fixture);
       } catch (error) {
-        throw new Error(stage + '/' + file + ': ' + error.message, { cause: error });
+        throw new Error(owner + '/cases/' + stage + '/' + file + ': ' + error.message, { cause: error });
       }
     }
   }

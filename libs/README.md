@@ -1,6 +1,6 @@
 # Runtime libraries
 
-The library directories hold the installed Node runtime implementation and stage evaluation. They share this repository's canonical SOP schemas, rules, defaults and CNL templates. The runtime adapter compiles the same catalog used by the CLI. The Markdown and legacy JavaScript fixture entry points use the shared evaluator. Legacy module paths under `src/core`, `src/runtime`, and `src/knowledge-pack` continue to expose the extracted code. [Runtime adapter](../src/runtime/program.mjs) · [Phase and strategy guide](../docs/rewrite-phases.md)
+The library directories hold the installed Node runtime implementation and stage evaluation. They share this repository's canonical SOP schemas, rules, defaults and CNL templates. The runtime adapter compiles the same catalog used by the CLI. The Markdown and legacy JavaScript fixture entry points use the shared evaluator. Markdown cases live with their owning stage under `libs/<owner>/cases/<stage>/`. Legacy module paths under `src/core`, `src/runtime`, and `src/knowledge-pack` continue to expose the extracted code. [Runtime adapter](../src/runtime/program.mjs) · [Phase and strategy guide](../docs/rewrite-phases.md)
 
 | Location | Installed responsibility |
 | --- | --- |
@@ -13,6 +13,6 @@ The library directories hold the installed Node runtime implementation and stage
 | [`realization`](realization/src/) | Controlled-language rendering and composition. Owns `result_to_reply` and `realization`. |
 | [`memory`](memory/src/) | Turn-qualified carry frames, indexed in-memory and SQLite conversation history, and `session_export` strategy ownership. `result_to_reply` also exports eligible focus. |
 | [`knowledge`](knowledge/src/) | Shared in-memory and read-only SQLite lookup providers, with record labels and typed graph edges. |
-| [`evaluation`](evaluation/README.md) | Markdown contract cases, case-local context, exact and pattern assertions, admissibility checks, strategy comparison, timed replay and benchmark continuity. |
+| [`evaluation`](evaluation/README.md) | Shared Markdown case loader, contract evaluator, strategy comparison, timed replay and benchmark continuity. |
 
 [`stages.mjs`](stages.mjs) resolves stage and library strategy IDs and routes invocations through the shared boundary checks. The physical modules still use shared helpers, including request-region verification and the sibling reader's lexical tokenization function. The supported distribution is the repository with its catalog and declared sibling dependency. [Canonical catalog](../knowledge/) · [Refactoring plan](../refactory_plan.md)

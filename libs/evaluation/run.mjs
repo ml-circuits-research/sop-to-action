@@ -1,5 +1,6 @@
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { summarizeDiagnostics } from './diagnostics.mjs';
 import { loadStageCases } from './markdown.mjs';
 import { createStageRunner } from './runner.mjs';
 import { buildReviewManifest, defaultSeed, reviewCandidate, selectStageSample, summarizeCriteria } from './report.mjs';
@@ -75,7 +76,8 @@ export function runStageCorpus(fixtures = loadStageCases(), { reviewLimit, seed 
         if (!result.admissibility.matchedExamples.length) aggregate.admissibleWithoutExample++;
       }
     }
-    for (const variant of fixtures[index].variants ?? (fixtures[index].resultPolicy === 'constraints' ? [] : [{ mode: 'pattern' }])) {
+    const { resultPolicy = 'alternatives', variants } = fixtures[index];
+    for (const variant of variants ?? (resultPolicy === 'alternatives' ? [{ mode: 'pattern' }] : [])) {
       if (variant.mode === 'exact') aggregate.exactVariants++;
       else aggregate.patternVariants++;
     }
@@ -93,6 +95,7 @@ export function runStageCorpus(fixtures = loadStageCases(), { reviewLimit, seed 
     stages: [...stages.values()].map(({ families, ...counts }) => ({
       ...counts, families: families.size, criteria: objective.get(counts.stage) ?? [],
     })),
+    diagnostics: summarizeDiagnostics(fixtures, results),
     ...(reviewLimit !== undefined && { reviewManifest: buildReviewManifest(results, candidates, reviewLimit, seed) }),
     ...(options.measureTiming && { timing: summarizeTiming(results) }),
     cases: results,

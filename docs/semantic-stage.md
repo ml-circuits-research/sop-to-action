@@ -70,7 +70,7 @@ In the controlled syntax fixture for “What does kinetic energy mean?”, the l
 
 ## Trace a qualified request
 
-The following wires came from a runtime replay of “Draft a formal email to Mira to request a copy of the invoice.” The replay used a hand-authored syntax override and captured the stages. The excerpts preserve the original addresses and offsets. The documentation test replays both turns and checks each displayed wire by address, type and attributes. Run `node --test test/semantic-documentation.test.mjs` to verify the excerpts. They show the full path from the requested object to delivery and omit lexical spans outside that object, other semantic facts, intermediate activations and receipts, and most installed declarations.
+The following wires came from a runtime replay of “Draft a formal email to Mira to request a copy of the invoice.” The replay used a hand-authored syntax override and captured the stages. The excerpts preserve the original addresses and offsets. The documentation test replays both turns and checks each displayed wire by address, type and attributes. Run `node --test libs/evaluation/test/semantic-documentation.test.mjs` to verify the excerpts. They show the full path from the requested object to delivery and omit lexical spans outside that object, other semantic facts, intermediate activations and receipts, and most installed declarations.
 
 ```sop
 @draft syntax.clause form=imperative verb="Draft" complement=$email
