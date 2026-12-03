@@ -14,6 +14,7 @@ const store = openKnowledgeStore({ path: new URL('../../../../knowledge/data/bro
 const [windowPolicy] = parseSop(readFileSync(new URL('../../../../knowledge/preferences/defaults/semantic-context-window.sop', import.meta.url), 'utf8'));
 const window = Number(attrFirst(windowPolicy, 'frames'));
 const report = { natural: {}, official: {}, errors: [] };
+const seenReplies = { natural: new Set(), official: new Set() };
 
 function run(group, id, syntax, position, speaker, priorFrames) {
   const totals = report[group];
@@ -34,6 +35,19 @@ function run(group, id, syntax, position, speaker, priorFrames) {
     totals.withResult = (totals.withResult ?? 0) + Number(a6.results.length > 0);
     totals.withReply = (totals.withReply ?? 0) + Number(Boolean(a7.text.trim()));
     totals.withoutGoal = (totals.withoutGoal ?? 0) + Number(a2.roots.length === 0);
+    totals.replyCharacters = (totals.replyCharacters ?? 0) + a7.text.length;
+    totals.uniqueReplies = (totals.uniqueReplies ?? 0) + Number(!seenReplies[group].has(a7.text));
+    seenReplies[group].add(a7.text);
+    const resultIds = new Set(a6.results.map(wire => wire.id));
+    const grounded = a7.sentences.filter(wire => resultIds.has(attrFirst(wire, 'source')));
+    totals.groundedSentences = (totals.groundedSentences ?? 0) + grounded.length;
+    totals.withGroundedSentence = (totals.withGroundedSentence ?? 0) + Number(grounded.length > 0);
+    const kinds = totals.sentenceKinds ??= {};
+    for (const sentence of a7.sentences) {
+      const template = a7.circuit.get(attrFirst(sentence, 'template'));
+      const kind = attrFirst(template, 'kind');
+      kinds[kind] = (kinds[kind] ?? 0) + 1;
+    }
     assert.deepEqual(a7.circuit.wires.slice(0, a6.circuit.wires.length), a6.circuit.wires);
   } catch (error) {
     report.errors.push({ group, id, message: error.message });

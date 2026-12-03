@@ -1,0 +1,43 @@
+{
+  "natural": {
+    "turns": 1358,
+    "goals": 1294,
+    "refined": 15,
+    "invocations": 15,
+    "results": 35,
+    "sentences": 1650,
+    "withResult": 15,
+    "withReply": 1358,
+    "withoutGoal": 336,
+    "replyCharacters": 111936,
+    "uniqueReplies": 237,
+    "groundedSentences": 35,
+    "withGroundedSentence": 15,
+    "sentenceKinds": {
+      "receipt": 336,
+      "disposition": 1279,
+      "record_candidate": 35
+    }
+  },
+  "official": {
+    "turns": 480,
+    "goals": 698,
+    "refined": 1,
+    "invocations": 1,
+    "results": 4,
+    "sentences": 762,
+    "withResult": 1,
+    "withReply": 480,
+    "withoutGoal": 61,
+    "replyCharacters": 49784,
+    "uniqueReplies": 174,
+    "groundedSentences": 4,
+    "withGroundedSentence": 1,
+    "sentenceKinds": {
+      "disposition": 697,
+      "receipt": 61,
+      "record_candidate": 4
+    }
+  },
+  "errors": []
+}
