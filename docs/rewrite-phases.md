@@ -6,7 +6,13 @@ title: Rewrite phases and stage strategies
 
 Olivaw runs twelve named wire stages. Each stage declares the types it reads, the wires it can write, its rule or binding worlds, and its execution budget. The reference strategies use the shared Node graph and wave executors. The SOP catalog holds domain rules, method eligibility, templates, and declared task policies. The library directories package reusable code within this repository, with the production adapter loading the canonical catalog. [Library map](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/README.md) · [Stage declarations](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/program.sop)
 
-## From reader input to the stage circuit
+## Logical boundaries A1–A7
+
+The external formaliser supplies **A1 syntax**. Inside this repository, **A2 semantics** interprets that syntax with earlier typed frames. **A3 goal formation** and **A4 plan refinement** belong to planning. **A5 lowering** produces tool calls. **A6 execution** produces results and verifies effects. **A7 realization** composes the controlled natural language (CNL) answer. Each stage can retrieve relevant evidence under its own contract. Memory and the rewrite kernel are shared services.
+
+A2's independent evaluation passes only native syntax and typed history. It measures the semantics of a turn before testing planning. The twelve named phases below describe the existing demo runtime, including its older source-aware adapter. A passing demo fixture and a passing native A2 fixture exercise different entry points. [Boundary contracts and acceptance order](https://github.com/ml-circuits-research/sop-to-action/blob/main/refactory_plan.md#a1a7-circuit-boundaries)
+
+## From reader input to the installed demo circuit
 
 Each interpreter can request additional facts, rules and preferences from memory to settle an obligation in its own schema. Semantic interpretation preserves the user's expressed goals and relevant context, including unsupported wishes and unresolved readings. Evaluate it by asking whether another reader can recover what the user asked and what remains uncertain. Method availability, dependency ordering and tool signatures enter during planning and lowering. Execution contributes observed results. A circuit can therefore be faithful at one boundary and expose a precise gap at the next. [Stage responsibilities and acceptance criteria](https://github.com/ml-circuits-research/sop-to-action/blob/main/refactory_plan.md#a-stage-explains-the-question-it-owns)
 

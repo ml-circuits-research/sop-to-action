@@ -8,6 +8,22 @@ Status: implementation resumed. The first increment extracts the existing runtim
 
 The target is a system whose behavior improves through SOP knowledge, methods, rules, and preferences across task families. Extracting the current vertical handlers into folders would not achieve that target. Each library must implement a reusable transformation over typed partial circuits and demonstrate transfer beyond its development examples.
 
+## A1–A7 circuit boundaries
+
+Use these identifiers in experiment reports and fixtures. The six boundaries owned here are A2 through A7. After A2, five independently testable responsibilities remain. Two belong to the planning library. Indexing, conversation history, evidence retrieval and the shared rewrite kernel can serve several boundaries.
+
+| ID | Owner | Input → output | Question for the stage evaluation |
+| --- | --- | --- | --- |
+| A1 | External BrainVSS in `soplang-nlu` | Utterance → native syntax SOP | What syntax did the formaliser actually supply? Freeze its reading and record an empty result. |
+| A2 | `libs/semantics` | Current syntax and typed prior frames → semantic goal groups and evidence | Which requests, participants, open questions and constraints can this circuit support? Preserve uncertainty and cite the owning wires. |
+| A3 | `libs/planning` | Semantic groups → planning goals | Did every relevant goal and constraint survive, with its owner and dependencies? |
+| A4 | `libs/planning` | Goals → refined plan or explicit unmet conditions | Are the selected method's preconditions supported and its substeps ordered consistently? |
+| A5 | `libs/lowering` | Refined plan → tool invocation circuit | Does every call have a declared operation, compatible input bindings and an identifiable result destination? |
+| A6 | `libs/execution` | Ready invocations → observed results and effect evidence | Can a consumer distinguish success, failure and an unverified effect for each invocation? |
+| A7 | `libs/realization` | Results and outstanding obligations → composed CNL response | Do the selected templates preserve the results, their scope, and the uncertainty owed to the user? |
+
+The installed demo already has implementations for parts of these responsibilities across twelve named phases. The current acceptance work exercises the native A2 entry independently. Carry the A2 outputs through the remaining five boundaries as each contract and its own suite are verified. The installed phases and the logical boundaries are mapped in the [rewrite guide](docs/rewrite-phases.md#logical-boundaries-a1a7).
+
 ## Current library acceptance order
 
 Work on one rewrite boundary at a time. Start with `libs/semantics` and its `syntax_to_semantics` contract. Freeze BrainVSS input circuits and the context supplied to the stage. Run each candidate strategy on the same inputs. Record which requested slots it preserves, what evidence supports each binding, and which missing or conflicting bindings it leaves unresolved. Count independent families and controls. Cases with no observable evidence stay unscored for that property. Promote a strategy only on the strength of its own stage evaluation. The next consumers are goal formation and plan refinement. Integrated conversation evaluation follows separate verification of the contributing libraries.

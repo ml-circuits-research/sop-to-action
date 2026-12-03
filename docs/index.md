@@ -6,7 +6,7 @@ title: Olivaw
 
 Olivaw turns a supported English question into a circuit of typed SOP Lang wires. A factual question can retrieve one sourced value. A bare comparison can retrieve two descriptions independently and join the results in the requested order. An explicit categorical comparison can compare two sourced graph values by country or birthplace. Each intermediate circuit gives you a place to check the compiler before judging the dialogue.
 
-The [twelve-phase guide](rewrite-phases.md) describes the installed input and output roles, library strategies, context limits, and typed evaluation. The [refactoring plan](https://github.com/ml-circuits-research/sop-to-action/blob/main/refactory_plan.md) records the proposed architecture beyond the shipping system.
+The [rewrite guide](rewrite-phases.md#logical-boundaries-a1a7) maps A1 through A7 to the responsible libraries and separately describes the twelve installed demo phases. The [refactoring plan](https://github.com/ml-circuits-research/sop-to-action/blob/main/refactory_plan.md) records the proposed architecture beyond the shipping system.
 
 Follow a conversation about Portugal's capital and currency to see which stage explains an unresolved meaning, a session-memory read, or a missing capability. The semantic library's separate replay covers 631 conversations and records which requests still lack a goal. [Stage responsibilities and semantic evaluation](semantic-stage.md#what-each-stage-can-explain)
 
