@@ -1,0 +1,613 @@
+{
+  "inputs": {
+    "compressed": "1421814177721ea5f9a15a94f1069cd56456cac230a77997d37f4b802c866658",
+    "unpacked": "98e8ca79c056c57ff0e042be3ef123ff4e0f32297758ef360946a06b8c932b71"
+  },
+  "projectionDigest": "50449e225826b5898e3be53ca6f97ec3b80ad3ae2c0d2ca0c708c14860d87297",
+  "totals": {
+    "conversations": 631,
+    "turns": 1358,
+    "outcomes": {
+      "no_licensed_goal": 1120,
+      "goal_hypotheses": 214,
+      "missing_syntax": 24
+    },
+    "clauseForms": {
+      "declarative": 626,
+      "interrogative": 411,
+      "fragment": 392,
+      "imperative": 522,
+      "nonfinite": 503
+    },
+    "clauseFormSets": {
+      "declarative": 73,
+      "interrogative": 71,
+      "declarative+fragment+interrogative": 18,
+      "declarative+fragment": 34,
+      "declarative+interrogative": 66,
+      "imperative+nonfinite": 66,
+      "declarative+interrogative+nonfinite": 45,
+      "declarative+nonfinite": 46,
+      "fragment": 84,
+      "interrogative+nonfinite": 33,
+      "fragment+interrogative": 37,
+      "declarative+fragment+imperative": 18,
+      "imperative+interrogative+nonfinite": 7,
+      "fragment+imperative+interrogative+nonfinite": 3,
+      "imperative+interrogative": 42,
+      "fragment+imperative+nonfinite": 16,
+      "declarative+fragment+nonfinite": 31,
+      "declarative+imperative": 63,
+      "declarative+fragment+imperative+nonfinite": 58,
+      "fragment+interrogative+nonfinite": 10,
+      "declarative+imperative+nonfinite": 99,
+      "declarative+imperative+interrogative": 17,
+      "imperative": 72,
+      "fragment+imperative+interrogative": 4,
+      "declarative+imperative+interrogative+nonfinite": 26,
+      "fragment+imperative": 12,
+      "fragment+nonfinite": 35,
+      "declarative+fragment+interrogative+nonfinite": 13,
+      "declarative+fragment+imperative+interrogative+nonfinite": 13,
+      "nonfinite": 2,
+      "declarative+fragment+imperative+interrogative": 6
+    },
+    "governance": {
+      "declarative": {
+        "coordination_only": 330,
+        "unlinked": 527,
+        "relation_only": 523
+      },
+      "interrogative": {
+        "unlinked": 390,
+        "coordination_only": 60,
+        "relation_only": 5
+      },
+      "fragment": {
+        "unlinked": 338,
+        "relation_only": 52,
+        "coordination_only": 87
+      },
+      "imperative": {
+        "unlinked": 526,
+        "coordination_only": 194,
+        "relation_only": 12
+      },
+      "nonfinite": {
+        "relation_only": 766,
+        "coordination_only": 87,
+        "unlinked": 6
+      }
+    },
+    "clauseShape": {
+      "multiple_all_linked": 110,
+      "single_unlinked": 239,
+      "multiple_unlinked": 131,
+      "multiple_mixed": 640
+    },
+    "sourceAnchors": {
+      "questionMark": 377,
+      "exactDirectFormVerb": 812,
+      "exactUnlinkedDirectFormVerb": 690,
+      "whOpening": 194,
+      "initialImperativeVerb": 292,
+      "secondPersonModalOpening": 42,
+      "politeOpening": 35,
+      "firstPersonDesireOpening": 41
+    },
+    "sourceAnchorTier": {
+      "no_measured_anchor": 205,
+      "unlinked_direct_form_verb": 690,
+      "opening_cue": 70,
+      "linked_direct_form_verb": 122,
+      "question_mark_only": 33
+    },
+    "evidence": {
+      "anyCoordination": 503,
+      "clauseCoordination": 292,
+      "exactClauseVerb": 1032,
+      "exactUnlinkedClauseVerb": 856,
+      "anyEarlierMessage": 589,
+      "earlierTypedMessage": 589,
+      "directFormClause": 815,
+      "incomingClauseRelation": 669,
+      "earlierTypedTopic": 70,
+      "verifiedPassage": 9
+    },
+    "shapeBySourceAnchorTier": {
+      "multiple_all_linked": {
+        "no_measured_anchor": 16,
+        "linked_direct_form_verb": 93,
+        "question_mark_only": 1
+      },
+      "single_unlinked": {
+        "no_measured_anchor": 95,
+        "unlinked_direct_form_verb": 120,
+        "opening_cue": 10,
+        "question_mark_only": 14
+      },
+      "multiple_unlinked": {
+        "unlinked_direct_form_verb": 113,
+        "question_mark_only": 7,
+        "no_measured_anchor": 10,
+        "opening_cue": 1
+      },
+      "multiple_mixed": {
+        "opening_cue": 59,
+        "unlinked_direct_form_verb": 457,
+        "no_measured_anchor": 84,
+        "question_mark_only": 11,
+        "linked_direct_form_verb": 29
+      }
+    },
+    "verbEvidenceByShape": {
+      "multiple_all_linked": {
+        "exact_on_linked_clauses_only": 110
+      },
+      "single_unlinked": {
+        "exact_on_unlinked_clause": 162,
+        "no_exact_clause_verb": 77
+      },
+      "multiple_unlinked": {
+        "exact_on_unlinked_clause": 125,
+        "no_exact_clause_verb": 6
+      },
+      "multiple_mixed": {
+        "exact_on_unlinked_clause": 569,
+        "exact_on_linked_clauses_only": 66,
+        "no_exact_clause_verb": 5
+      }
+    },
+    "followUps": 589
+  },
+  "byPool": {
+    "fixed": {
+      "conversations": 27,
+      "turns": 340,
+      "outcomes": {
+        "no_licensed_goal": 268,
+        "goal_hypotheses": 72
+      },
+      "clauseForms": {
+        "declarative": 135,
+        "interrogative": 148,
+        "fragment": 83,
+        "imperative": 77,
+        "nonfinite": 45
+      },
+      "clauseFormSets": {
+        "declarative": 46,
+        "interrogative": 22,
+        "declarative+fragment+interrogative": 6,
+        "declarative+fragment": 16,
+        "declarative+interrogative": 28,
+        "imperative+nonfinite": 6,
+        "declarative+interrogative+nonfinite": 7,
+        "declarative+nonfinite": 7,
+        "fragment": 20,
+        "interrogative+nonfinite": 7,
+        "fragment+interrogative": 27,
+        "declarative+fragment+imperative": 2,
+        "imperative+interrogative+nonfinite": 4,
+        "fragment+imperative+interrogative+nonfinite": 1,
+        "imperative+interrogative": 32,
+        "fragment+imperative+nonfinite": 1,
+        "declarative+fragment+nonfinite": 3,
+        "declarative+imperative": 5,
+        "declarative+fragment+imperative+nonfinite": 2,
+        "fragment+interrogative+nonfinite": 2,
+        "declarative+imperative+nonfinite": 3,
+        "declarative+imperative+interrogative": 8,
+        "imperative": 8,
+        "fragment+imperative+interrogative": 2,
+        "declarative+imperative+interrogative+nonfinite": 2,
+        "fragment+imperative": 1
+      },
+      "governance": {
+        "declarative": {
+          "coordination_only": 35,
+          "unlinked": 100,
+          "relation_only": 57
+        },
+        "interrogative": {
+          "unlinked": 140,
+          "coordination_only": 12,
+          "relation_only": 1
+        },
+        "fragment": {
+          "unlinked": 79,
+          "relation_only": 1,
+          "coordination_only": 9
+        },
+        "imperative": {
+          "unlinked": 69,
+          "coordination_only": 12,
+          "relation_only": 1
+        },
+        "nonfinite": {
+          "relation_only": 44,
+          "coordination_only": 2
+        }
+      },
+      "clauseShape": {
+        "multiple_all_linked": 22,
+        "single_unlinked": 66,
+        "multiple_unlinked": 83,
+        "multiple_mixed": 97
+      },
+      "sourceAnchors": {
+        "questionMark": 175,
+        "exactDirectFormVerb": 176,
+        "exactUnlinkedDirectFormVerb": 162,
+        "whOpening": 47,
+        "initialImperativeVerb": 18,
+        "secondPersonModalOpening": 3
+      },
+      "sourceAnchorTier": {
+        "no_measured_anchor": 67,
+        "unlinked_direct_form_verb": 162,
+        "opening_cue": 6,
+        "linked_direct_form_verb": 14,
+        "question_mark_only": 19
+      },
+      "evidence": {
+        "anyCoordination": 75,
+        "clauseCoordination": 34,
+        "exactClauseVerb": 248,
+        "exactUnlinkedClauseVerb": 221,
+        "anyEarlierMessage": 244,
+        "earlierTypedMessage": 244,
+        "directFormClause": 176,
+        "incomingClauseRelation": 93,
+        "earlierTypedTopic": 67
+      },
+      "shapeBySourceAnchorTier": {
+        "multiple_all_linked": {
+          "no_measured_anchor": 10,
+          "linked_direct_form_verb": 11,
+          "question_mark_only": 1
+        },
+        "single_unlinked": {
+          "no_measured_anchor": 33,
+          "unlinked_direct_form_verb": 24,
+          "opening_cue": 2,
+          "question_mark_only": 7
+        },
+        "multiple_unlinked": {
+          "unlinked_direct_form_verb": 71,
+          "question_mark_only": 6,
+          "no_measured_anchor": 5,
+          "opening_cue": 1
+        },
+        "multiple_mixed": {
+          "opening_cue": 3,
+          "unlinked_direct_form_verb": 67,
+          "no_measured_anchor": 19,
+          "question_mark_only": 5,
+          "linked_direct_form_verb": 3
+        }
+      },
+      "verbEvidenceByShape": {
+        "multiple_all_linked": {
+          "exact_on_linked_clauses_only": 22
+        },
+        "single_unlinked": {
+          "exact_on_unlinked_clause": 51,
+          "no_exact_clause_verb": 15
+        },
+        "multiple_unlinked": {
+          "exact_on_unlinked_clause": 78,
+          "no_exact_clause_verb": 5
+        },
+        "multiple_mixed": {
+          "exact_on_unlinked_clause": 92,
+          "exact_on_linked_clauses_only": 5
+        }
+      },
+      "followUps": 244
+    },
+    "wildbench-100": {
+      "conversations": 10,
+      "turns": 16,
+      "outcomes": {
+        "no_licensed_goal": 16
+      },
+      "clauseForms": {
+        "declarative": 8,
+        "imperative": 5,
+        "interrogative": 4,
+        "fragment": 8,
+        "nonfinite": 10
+      },
+      "clauseFormSets": {
+        "declarative+imperative": 1,
+        "interrogative": 1,
+        "declarative+fragment+nonfinite": 2,
+        "declarative+imperative+nonfinite": 2,
+        "imperative+nonfinite": 1,
+        "fragment+interrogative+nonfinite": 1,
+        "fragment+nonfinite": 3,
+        "fragment": 2,
+        "declarative+interrogative": 1,
+        "declarative+imperative+interrogative": 1,
+        "declarative+nonfinite": 1
+      },
+      "governance": {
+        "imperative": {
+          "unlinked": 7,
+          "coordination_only": 1
+        },
+        "declarative": {
+          "unlinked": 8,
+          "relation_only": 8,
+          "coordination_only": 4
+        },
+        "interrogative": {
+          "unlinked": 3,
+          "coordination_only": 1
+        },
+        "nonfinite": {
+          "relation_only": 10,
+          "coordination_only": 1
+        },
+        "fragment": {
+          "unlinked": 7,
+          "coordination_only": 3
+        }
+      },
+      "clauseShape": {
+        "multiple_mixed": 10,
+        "single_unlinked": 3,
+        "multiple_unlinked": 1,
+        "multiple_all_linked": 2
+      },
+      "sourceAnchors": {
+        "initialImperativeVerb": 1,
+        "exactDirectFormVerb": 8,
+        "exactUnlinkedDirectFormVerb": 7,
+        "secondPersonModalOpening": 1,
+        "questionMark": 6,
+        "politeOpening": 2,
+        "whOpening": 4
+      },
+      "sourceAnchorTier": {
+        "unlinked_direct_form_verb": 7,
+        "question_mark_only": 2,
+        "opening_cue": 3,
+        "no_measured_anchor": 3,
+        "linked_direct_form_verb": 1
+      },
+      "evidence": {
+        "incomingClauseRelation": 11,
+        "directFormClause": 8,
+        "exactClauseVerb": 14,
+        "exactUnlinkedClauseVerb": 8,
+        "anyEarlierMessage": 6,
+        "earlierTypedMessage": 6,
+        "anyCoordination": 10,
+        "clauseCoordination": 5
+      },
+      "shapeBySourceAnchorTier": {
+        "multiple_mixed": {
+          "unlinked_direct_form_verb": 5,
+          "question_mark_only": 2,
+          "opening_cue": 3
+        },
+        "single_unlinked": {
+          "unlinked_direct_form_verb": 1,
+          "no_measured_anchor": 2
+        },
+        "multiple_unlinked": {
+          "unlinked_direct_form_verb": 1
+        },
+        "multiple_all_linked": {
+          "linked_direct_form_verb": 1,
+          "no_measured_anchor": 1
+        }
+      },
+      "verbEvidenceByShape": {
+        "multiple_mixed": {
+          "exact_on_unlinked_clause": 6,
+          "exact_on_linked_clauses_only": 4
+        },
+        "single_unlinked": {
+          "exact_on_unlinked_clause": 1,
+          "no_exact_clause_verb": 2
+        },
+        "multiple_unlinked": {
+          "exact_on_unlinked_clause": 1
+        },
+        "multiple_all_linked": {
+          "exact_on_linked_clauses_only": 2
+        }
+      },
+      "followUps": 6
+    },
+    "wildchat-1m": {
+      "conversations": 594,
+      "turns": 1002,
+      "outcomes": {
+        "goal_hypotheses": 142,
+        "no_licensed_goal": 836,
+        "missing_syntax": 24
+      },
+      "clauseForms": {
+        "declarative": 483,
+        "interrogative": 259,
+        "nonfinite": 448,
+        "fragment": 301,
+        "imperative": 440
+      },
+      "clauseFormSets": {
+        "declarative": 27,
+        "interrogative": 48,
+        "interrogative+nonfinite": 26,
+        "declarative+fragment+imperative": 16,
+        "declarative+nonfinite": 38,
+        "declarative+imperative": 57,
+        "imperative": 64,
+        "declarative+imperative+nonfinite": 94,
+        "fragment": 62,
+        "imperative+nonfinite": 59,
+        "declarative+fragment+imperative+nonfinite": 56,
+        "declarative+fragment+interrogative+nonfinite": 13,
+        "declarative+fragment+nonfinite": 26,
+        "declarative+fragment+interrogative": 12,
+        "fragment+nonfinite": 32,
+        "declarative+interrogative": 37,
+        "declarative+interrogative+nonfinite": 38,
+        "declarative+fragment": 18,
+        "fragment+imperative": 11,
+        "fragment+interrogative": 10,
+        "declarative+imperative+interrogative": 8,
+        "declarative+fragment+imperative+interrogative+nonfinite": 13,
+        "nonfinite": 2,
+        "imperative+interrogative": 10,
+        "fragment+imperative+nonfinite": 15,
+        "declarative+fragment+imperative+interrogative": 6,
+        "declarative+imperative+interrogative+nonfinite": 24,
+        "imperative+interrogative+nonfinite": 3,
+        "fragment+imperative+interrogative+nonfinite": 2,
+        "fragment+imperative+interrogative": 2,
+        "fragment+interrogative+nonfinite": 7
+      },
+      "governance": {
+        "declarative": {
+          "unlinked": 419,
+          "relation_only": 458,
+          "coordination_only": 291
+        },
+        "interrogative": {
+          "unlinked": 247,
+          "coordination_only": 47,
+          "relation_only": 4
+        },
+        "nonfinite": {
+          "relation_only": 712,
+          "coordination_only": 84,
+          "unlinked": 6
+        },
+        "imperative": {
+          "unlinked": 450,
+          "coordination_only": 181,
+          "relation_only": 11
+        },
+        "fragment": {
+          "unlinked": 252,
+          "relation_only": 51,
+          "coordination_only": 75
+        }
+      },
+      "clauseShape": {
+        "multiple_mixed": 533,
+        "single_unlinked": 170,
+        "multiple_unlinked": 47,
+        "multiple_all_linked": 86
+      },
+      "sourceAnchors": {
+        "whOpening": 143,
+        "exactDirectFormVerb": 628,
+        "exactUnlinkedDirectFormVerb": 521,
+        "questionMark": 196,
+        "initialImperativeVerb": 273,
+        "secondPersonModalOpening": 38,
+        "politeOpening": 33,
+        "firstPersonDesireOpening": 41
+      },
+      "sourceAnchorTier": {
+        "opening_cue": 61,
+        "unlinked_direct_form_verb": 521,
+        "no_measured_anchor": 135,
+        "linked_direct_form_verb": 107,
+        "question_mark_only": 12
+      },
+      "evidence": {
+        "incomingClauseRelation": 565,
+        "exactClauseVerb": 770,
+        "exactUnlinkedClauseVerb": 627,
+        "anyEarlierMessage": 339,
+        "earlierTypedMessage": 339,
+        "directFormClause": 631,
+        "anyCoordination": 418,
+        "clauseCoordination": 253,
+        "verifiedPassage": 9,
+        "earlierTypedTopic": 3
+      },
+      "shapeBySourceAnchorTier": {
+        "multiple_mixed": {
+          "opening_cue": 53,
+          "unlinked_direct_form_verb": 385,
+          "no_measured_anchor": 65,
+          "linked_direct_form_verb": 26,
+          "question_mark_only": 4
+        },
+        "single_unlinked": {
+          "unlinked_direct_form_verb": 95,
+          "no_measured_anchor": 60,
+          "question_mark_only": 7,
+          "opening_cue": 8
+        },
+        "multiple_unlinked": {
+          "unlinked_direct_form_verb": 41,
+          "no_measured_anchor": 5,
+          "question_mark_only": 1
+        },
+        "multiple_all_linked": {
+          "linked_direct_form_verb": 81,
+          "no_measured_anchor": 5
+        }
+      },
+      "verbEvidenceByShape": {
+        "multiple_mixed": {
+          "exact_on_unlinked_clause": 471,
+          "exact_on_linked_clauses_only": 57,
+          "no_exact_clause_verb": 5
+        },
+        "single_unlinked": {
+          "exact_on_unlinked_clause": 110,
+          "no_exact_clause_verb": 60
+        },
+        "multiple_unlinked": {
+          "exact_on_unlinked_clause": 46,
+          "no_exact_clause_verb": 1
+        },
+        "multiple_all_linked": {
+          "exact_on_linked_clauses_only": 86
+        }
+      },
+      "followUps": 339
+    }
+  },
+  "privateReview": {
+    "eligible": 217,
+    "selected": 12,
+    "byStratum": {
+      "no_measured_anchor": {
+        "eligible": 50,
+        "selected": 2
+      },
+      "opening_or_punctuation": {
+        "eligible": 24,
+        "selected": 2
+      },
+      "single_exact_direct": {
+        "eligible": 39,
+        "selected": 2
+      },
+      "multiple_unlinked_exact_direct": {
+        "eligible": 10,
+        "selected": 2
+      },
+      "multiple_linked_and_unlinked_exact_direct": {
+        "eligible": 73,
+        "selected": 2
+      },
+      "linked_exact_direct_only": {
+        "eligible": 21,
+        "selected": 2
+      }
+    },
+    "packetDigest": "173f68dfeec394eeca198ed766cb7e7cbd34297d1d1eb47e038bcbb76a9e6206",
+    "heldKeyDigest": "6ba61449757a6ada9c4ac7c8be3e820cfcefcd9c984d0b8f5f7fff5cc2093cc4"
+  }
+}
