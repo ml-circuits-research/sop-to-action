@@ -36,7 +36,7 @@ function graphDeclaration(rule, source) {
   const selectors = [...rule.when, ...rule.unless, ...(rule.collect ?? [])];
   const outputs = [...rule.emit, ...rule.update];
   const operations = new Set(selectors.flatMap(({ fields }) => fields.flatMap(({ operator, slot }) => {
-    const virtual = /^(count\.field\.var|field\.var|first|last|count|all|rest|next|fold)\./u.exec(slot)?.[1];
+    const virtual = /^(count\.field\.var|field\.var|first|last|count|all|rest|next|fold|length)\./u.exec(slot)?.[1];
     return virtual ? [operator, virtual] : [operator];
   })));
   for (const { fields } of outputs) {

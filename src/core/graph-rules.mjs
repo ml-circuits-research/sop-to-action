@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { ExecutionLimit } from './wave-executor.mjs';
 import { parseSop, tokenizeSop, readVal, writeVal, attrFirst, attrValues } from './sop.mjs';
 
-const inputOperators = new Set(['matches', 'capture', 'different', 'adjacent', 'outside', 'inside', 'before', 'range', 'less']);
+const inputOperators = new Set(['matches', 'capture', 'different', 'adjacent', 'outside', 'inside', 'before', 'range', 'less', 'starts_with']);
 
 function integer(value) {
   return typeof value === 'string' && /^-?\d+$/u.test(value) ? BigInt(value) : null;
@@ -22,7 +22,8 @@ const nonscalarBindings = new WeakMap();
 // before.slot compares lexically. less.slot compares exact integer scalars,
 // inside.slot matches a member of a bound list or literal set, outside.slot excludes
 // members of a bound list, and range.slot checks inclusive integer bounds.
-// next.slot reads an integer successor.
+// next.slot reads an integer successor; length.slot reads a single decoded
+// value's UTF-16 length. starts_with.slot checks an exact literal prefix.
 // field.var.slot reads the exact attribute named by an already bound slot variable.
 // capture.slot binds the named groups of a regular expression.
 // In outputs, refs.slot copies a bound list and words.slot joins text parts with spaces.
@@ -114,11 +115,12 @@ export function parseGraphRules(text) {
 
 function fieldValues(fact, key) {
   if (key === 'id') return [fact.id];
-  for (const prefix of ['first.', 'last.', 'count.', 'all.', 'rest.', 'next.', 'fold.']) {
+  for (const prefix of ['first.', 'last.', 'count.', 'all.', 'rest.', 'next.', 'fold.', 'length.']) {
     if (!key.startsWith(prefix)) continue;
     const items = attrValues(fact, key.slice(prefix.length));
     if (prefix === 'fold.') return items.map((item) => String(item).toLowerCase());
     if (prefix === 'count.') return [String(items.length)];
+    if (prefix === 'length.') return items.length === 1 ? [String(items[0].length)] : [];
     if (prefix === 'all.') return [items];
     if (prefix === 'rest.') return [items.slice(1)];
     if (prefix === 'next.') {
@@ -168,6 +170,14 @@ function* onFact(fact, fields, binding, index = 0) {
     const left = values.length === 1 ? orderedInteger(values[0]) : null;
     const right = nonscalarBindings.get(binding)?.has(value.v) ? null : orderedInteger(binding.get(value.v));
     if (left !== null && right !== null && left < right) yield* onFact(fact, fields, binding, index + 1);
+    return;
+  }
+  if (operator === 'starts_with') {
+    const prefix = variable ? binding.get(value.v) : value.v;
+    if (values.length === 1 && typeof values[0] === 'string' && typeof prefix === 'string'
+      && (!variable || !nonscalarBindings.get(binding)?.has(value.v)) && values[0].startsWith(prefix)) {
+      yield* onFact(fact, fields, binding, index + 1);
+    }
     return;
   }
   if (operator === 'adjacent') {

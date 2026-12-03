@@ -1,6 +1,6 @@
 // Rule selectors address the decoded fact fields, with virtual operators
 // implemented by graph-rules.mjs. A dynamic field is resolved at execution.
-const inputVirtual = /^(first|last|count|all|rest|next|fold)\./u;
+const inputVirtual = /^(first|last|count|all|rest|next|fold|length)\./u;
 const dynamicField = /^(?:count\.)?field\.var\./u;
 const outputEncoding = /^(ref|refs|string|words)\./u;
 
@@ -37,7 +37,7 @@ export function preflightGraphRules(rules, stage, { schemaValidator, world } = {
           fail(`${where}.project`, `field ${project} must be a declared reference slot on ${type}`);
         }
         for (const { slot, operator } of fields) {
-          if (reading && ['inside', 'range', 'less'].includes(operator) && /^(?:all|rest)\./u.test(slot)) {
+          if (reading && ['inside', 'range', 'less', 'starts_with'].includes(operator) && /^(?:all|rest)\./u.test(slot)) {
             fail(`${where}.${slot}`, `${operator} requires a scalar field projection`);
           }
           const key = factSlot(slot, reading);
