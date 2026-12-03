@@ -1,0 +1,12 @@
+@reshape.verify_effect_span_map graph.rule
+  when="tool.reshape_result id=?result invocation=?call step=?step source=?source status=reshape_found count.value=1 unit=?unit all.unit=?units"
+  when="plan.reshape_step id=?step source=?source output_layout=?layout"
+  when="tool.reshape id=?call input=?step input=?source"
+  when="turn.passage id=?source turn=?turn"
+  when="turn.input id=?turn"
+  when="tool.reshape_unit id=?unit source=?source"
+  when="exec.receipt id=?receipt activation=?call operation=tool.reshape scope=tool_execution writes=?result"
+  when="plan.reshape_effect_profile id=?profile layout=?layout policy=?policy"
+  when="tool.span_map_policy id=?policy"
+  unless="plan.reshape_effect_profile layout=?layout different.id=?profile"
+  emit="tool.verify_span_map ref.context=?policy ref.source=?source ref.turn=?turn ref.result=?result ref.invocation=?call ref.receipt=?receipt refs.unit=?units ref.input=?policy ref.input=?source ref.input=?turn ref.input=?result ref.input=?call ref.input=?receipt refs.input=?units"

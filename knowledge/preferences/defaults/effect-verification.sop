@@ -1,0 +1,1 @@
+@limits.effect_verification wire.stage_preference stage=effect_verification max_waves=8 max_firings=256

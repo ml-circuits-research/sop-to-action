@@ -1,0 +1,1 @@
+@span.map.verify exec.binding type=tool.verify_span_map primitive=verify_span_map

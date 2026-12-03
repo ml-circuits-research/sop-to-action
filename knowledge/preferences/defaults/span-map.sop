@@ -1,0 +1,13 @@
+@span.map.bullets tool.span_map_policy
+  turn_text="text" source_turn="turn" source_text="text" source_start="start" source_end="end"
+  result_source="source" result_invocation="invocation" result_status="status" found_status=reshape_found result_value="value" result_unit="unit"
+  unit_source="source" unit_text="text" unit_source_start="source_start" unit_source_end="source_end"
+  unit_output_start="output_start" unit_output_end="output_end" producer_input="input" producer_stage=tool_execution
+  source_gap=whitespace output_prefix="" unit_prefix="- " output_separator="\n" output_suffix=""
+
+@span.map.paragraph tool.span_map_policy
+  turn_text="text" source_turn="turn" source_text="text" source_start="start" source_end="end"
+  result_source="source" result_invocation="invocation" result_status="status" found_status=reshape_found result_value="value" result_unit="unit"
+  unit_source="source" unit_text="text" unit_source_start="source_start" unit_source_end="source_end"
+  unit_output_start="output_start" unit_output_end="output_end" producer_input="input" producer_stage=tool_execution
+  source_gap=numbered_lines number_mark="." number_mark=")" output_prefix="" unit_prefix="" output_separator=" " output_suffix=""

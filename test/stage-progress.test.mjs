@@ -4,6 +4,22 @@ import { compareRuns } from '../eval/compare.mjs';
 import { rescore } from '../eval/rescore.mjs';
 import { recordedStageOrder, stageProgress } from '../eval/external/stage-progress.mjs';
 
+test('recorded optional-output contracts preserve conditional stage emptiness and reject interruption', () => {
+  const order = ['tool_execution', 'custom_verifier', 'realization'];
+  const trace = (status = 'quiescent', optionalOutput = true) => [
+    { name: order[0], status: 'quiescent', outputCount: 1 },
+    { name: order[1], status, outputCount: 0, optionalOutput },
+    { name: order[2], status: 'quiescent', outputCount: 1 },
+  ];
+  const report = stageProgress([{ transcript: [
+    { stages: trace() }, { stages: trace('contract') }, { stages: trace('quiescent', false) },
+  ] }], order);
+  assert.equal(report.all.complete, 1);
+  assert.deepEqual(report.all.firstStop, { 'custom_verifier/contract': 1, 'custom_verifier/empty': 1 });
+  assert.equal(report.all.advisory.custom_verifier.empty, 2);
+  assert.equal(report.all.advisory.custom_verifier.interrupted.contract, 1);
+});
+
 test('a rendered fallback cannot recover structural coverage after the first empty boundary', () => {
   const order = ['interpret', 'act', 'speak'];
   const trace = counts => counts.map((outputCount, i) => ({ name: order[i], status: 'quiescent', outputCount }));

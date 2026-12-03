@@ -1,0 +1,43 @@
+@tool.span_map_policy core.type of=tool.span_map_policy closed=true
+@tool.span_map_policy.turn_text core.slot of=tool.span_map_policy key=turn_text kind=string required=true
+@tool.span_map_policy.source_turn core.slot of=tool.span_map_policy key=source_turn kind=string required=true
+@tool.span_map_policy.source_text core.slot of=tool.span_map_policy key=source_text kind=string required=true
+@tool.span_map_policy.source_start core.slot of=tool.span_map_policy key=source_start kind=string required=true
+@tool.span_map_policy.source_end core.slot of=tool.span_map_policy key=source_end kind=string required=true
+@tool.span_map_policy.result_source core.slot of=tool.span_map_policy key=result_source kind=string required=true
+@tool.span_map_policy.result_invocation core.slot of=tool.span_map_policy key=result_invocation kind=string required=true
+@tool.span_map_policy.result_status core.slot of=tool.span_map_policy key=result_status kind=string required=true
+@tool.span_map_policy.found_status core.slot of=tool.span_map_policy key=found_status kind=atom required=true
+@tool.span_map_policy.result_value core.slot of=tool.span_map_policy key=result_value kind=string required=true
+@tool.span_map_policy.result_unit core.slot of=tool.span_map_policy key=result_unit kind=string required=true
+@tool.span_map_policy.unit_source core.slot of=tool.span_map_policy key=unit_source kind=string required=true
+@tool.span_map_policy.unit_text core.slot of=tool.span_map_policy key=unit_text kind=string required=true
+@tool.span_map_policy.unit_source_start core.slot of=tool.span_map_policy key=unit_source_start kind=string required=true
+@tool.span_map_policy.unit_source_end core.slot of=tool.span_map_policy key=unit_source_end kind=string required=true
+@tool.span_map_policy.unit_output_start core.slot of=tool.span_map_policy key=unit_output_start kind=string required=true
+@tool.span_map_policy.unit_output_end core.slot of=tool.span_map_policy key=unit_output_end kind=string required=true
+@tool.span_map_policy.producer_input core.slot of=tool.span_map_policy key=producer_input kind=string required=true
+@tool.span_map_policy.producer_stage core.slot of=tool.span_map_policy key=producer_stage kind=atom required=true
+@tool.span_map_policy.source_gap core.slot of=tool.span_map_policy key=source_gap enum=whitespace enum=numbered_lines required=true
+@tool.span_map_policy.number_mark core.slot of=tool.span_map_policy key=number_mark kind=string many=true
+@tool.span_map_policy.output_prefix core.slot of=tool.span_map_policy key=output_prefix kind=string required=true
+@tool.span_map_policy.unit_prefix core.slot of=tool.span_map_policy key=unit_prefix kind=string required=true
+@tool.span_map_policy.output_separator core.slot of=tool.span_map_policy key=output_separator kind=string required=true
+@tool.span_map_policy.output_suffix core.slot of=tool.span_map_policy key=output_suffix kind=string required=true
+
+@tool.verify_span_map core.type of=tool.verify_span_map closed=true
+@tool.verify_span_map.context core.slot of=tool.verify_span_map key=context kind=ref type=tool.span_map_policy required=true
+@tool.verify_span_map.source core.slot of=tool.verify_span_map key=source kind=ref type=turn.passage required=true
+@tool.verify_span_map.turn core.slot of=tool.verify_span_map key=turn kind=ref type=turn.input required=true
+@tool.verify_span_map.result core.slot of=tool.verify_span_map key=result kind=ref type=tool.reshape_result required=true
+@tool.verify_span_map.invocation core.slot of=tool.verify_span_map key=invocation kind=ref type=tool.reshape required=true
+@tool.verify_span_map.receipt core.slot of=tool.verify_span_map key=receipt kind=ref type=exec.receipt required=true
+@tool.verify_span_map.unit core.slot of=tool.verify_span_map key=unit kind=ref type=tool.reshape_unit many=true required=true
+@tool.verify_span_map.input core.slot of=tool.verify_span_map key=input kind=ref type=tool.span_map_policy type=turn.passage type=turn.input type=tool.reshape_result type=tool.reshape type=exec.receipt type=tool.reshape_unit many=true required=true
+
+@tool.span_map_result core.type of=tool.span_map_result closed=true
+@tool.span_map_result.invocation core.slot of=tool.span_map_result key=invocation kind=ref type=tool.verify_span_map required=true
+@tool.span_map_result.source core.slot of=tool.span_map_result key=source kind=ref type=turn.passage required=true
+@tool.span_map_result.result core.slot of=tool.span_map_result key=result kind=ref type=tool.reshape_result required=true
+@tool.span_map_result.status core.slot of=tool.span_map_result key=status enum=verified enum=invalid enum=limit required=true
+@tool.span_map_result.unit core.slot of=tool.span_map_result key=unit kind=ref type=tool.reshape_unit many=true

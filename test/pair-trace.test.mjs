@@ -53,7 +53,7 @@ function one(wires, type) {
 function inspect(turn, leftLabel, rightLabel) {
   assert.deepEqual(turn.stages.map(({ name, status }) => [name, status]), [
     ['syntax_to_semantics', 'quiescent'], ['syntax_to_plan', 'quiescent'], ['plan_refinement', 'quiescent'], ['plan_to_tool', 'quiescent'],
-    ['tool_execution', 'quiescent'], ['result_to_reply', 'quiescent'], ['realization', 'quiescent'],
+    ['tool_execution', 'quiescent'], ['effect_verification', 'quiescent'], ['result_to_reply', 'quiescent'], ['realization', 'quiescent'],
     ['session_export', 'quiescent'],
   ]);
   const {

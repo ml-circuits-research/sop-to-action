@@ -1,0 +1,2 @@
+@reshape.effect_check.bullets plan.reshape_effect_profile layout=bullet_lines policy=$span.map.bullets
+@reshape.effect_check.paragraph plan.reshape_effect_profile layout=single_paragraph policy=$span.map.paragraph

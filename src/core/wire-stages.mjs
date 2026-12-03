@@ -89,6 +89,7 @@ export function parseWireStages(text) {
     }
     stages.set(name, { name, entry, inputSchema, outputSchema, ruleWorld, ruleWorlds, bindingWorlds, interfaceName,
       inputTypes, outputTypes, carryTypes, internalTypes, diagnosticTypes, consumeTypes, after, root, requirements, policy, policyWorld, policyInputs,
+      optionalOutput: attrFirst(wire, 'optional_output') === 'true',
       preferenceWorld: attrFirst(wire, 'preference_world'), contextWorlds: attrValues(wire, 'context_world') });
   }
   return orderStages(stages);

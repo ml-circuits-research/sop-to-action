@@ -2331,6 +2331,7 @@ Temporary witness for a verified directive with an owned source nominal and outp
 | `tail_preservation` | 0–1 | ref to `sem.reshape_preservation_tail` | Wording-preservation evidence for a clause modifier tied to an owned source reshape. |
 | `coverage` | 0–1 | ref to `sem.request_coverage` | Closed role coverage. The current compiler links it on every reshape goal. |
 | `quantity` | 0–1 | ref to `sem.supplied_quantity` | Resolved output's original nominal quantity evidence, including counts written after the source. |
+| `required_effect` | 0+ | ref to `sem.required_effect` | Inherited explicit requirements, filled when the frame closes. |
 
 ### `ground.reshape_scope`
 
@@ -2350,6 +2351,7 @@ Closed syntax scope after accounting for the source, layout, and any supported e
 | `tail_preservation` | 0–1 | ref to `sem.reshape_preservation_tail` | Wording-preservation evidence for a clause modifier tied to an owned source reshape. |
 | `coverage` | 0–1 | ref to `sem.request_coverage` | Closed role coverage. The current compiler links it on every reshape goal. |
 | `quantity` | 0–1 | ref to `sem.supplied_quantity` | Resolved output's original nominal quantity evidence, including counts written after the source. |
+| `required_effect` | 0+ | ref to `sem.required_effect` | Canonical list of the explicit effects that this scope, goal, or step must fulfill. |
 
 ### `sem.reshape_preservation_tail`
 
@@ -2374,16 +2376,22 @@ Proof that an explicit wording constraint is equivalent to keeping every source 
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
+| `policy` | 1 | ref to `sem.effect_policy` | Exact effect policy carried into the normalized requirement. The reshape scope accepts the installed wording policy. |
 | `clause` | 1 | ref to `syntax.clause` | Owning reshape directive. |
 | `object` | 1 | ref to `syntax.nominal` | Source object governed by the directive. |
 | `format` | 1 | ref to `syntax.nominal` | Owned output format nominal. |
-| `constraint` | 1 | ref to `syntax.relation` | Relation attaching the preservation wording to the directive or its format. |
+| `constraint` | 0–1 | ref to `syntax.relation` | Relation attaching the preservation wording to the directive or its format. |
 | `content` | 1 | ref to `syntax.nominal` | Wording or words to preserve. |
 | `action` | 0–1 | ref to `syntax.clause` | Nonfinite clause or fragment expressing preservation. |
 | `frame` | 1 | ref to `ground.reshape_frame` | Exact frame whose wording-preservation obligation this proof discharges. |
 | `relation` | 0–1 | ref to `ground.directive_relation` | Verified direct or projected relation consumed by the preservation role. |
 | `polarity_span` | 0–1 | ref to `turn.lexical_span` | Aligned negative quantity in a zero-change nominal. |
 | `property_span` | 0–1 | ref to `turn.lexical_span` | Aligned preserved property in the same nominal. |
+| `origin` | 1 | ref to `syntax.clause`, `syntax.nominal` | Original clause or nominal expressing the effect. |
+| `polarity_source` | 1 | ref to `syntax.clause`, `syntax.nominal`, `syntax.relation` | Original clause, nominal, or relation that supplies retention or prevention polarity. |
+| `polarity` | 1 | `retain`, `prevent_change` | Positive retention or prevention of a change. |
+| `action_span` | 0–1 | ref to `turn.lexical_span` | Aligned action word in the header. |
+| `group` | 0–1 | ref to `syntax.coordination` | Original ordered coordination group. |
 
 ### `ground.reshape_count`
 
@@ -2393,6 +2401,7 @@ Proof that an explicit wording constraint is equivalent to keeping every source 
 | `token` | 1 | string | Count spelling resolved as a cardinal word or digit sequence. |
 | `frame` | 1 | ref to `ground.reshape_frame` | Frame that owns the counted format. |
 | `quantity` | 0–1 | ref to `sem.supplied_quantity` | Original semantic quantity proof for nominal requests. |
+| `count_format` | 0–1 | ref to `ground.reshape_count_format` | Proof of the exact direct or nested count owner. |
 
 ### `ground.reshape_output`
 
@@ -2406,6 +2415,7 @@ A layout and count accepted by the output grammar for a single frame. Multiple e
 | `output_layout` | 1 | `bullet_lines`, `single_paragraph` | Licensed destination layout. |
 | `count` | 0–1 | integer 1–99 | Exact count resolved for bullet output. |
 | `quantity` | 0–1 | ref to `sem.supplied_quantity` | Original quantity proof when the requester names the result. |
+| `count_format` | 0–1 | ref to `ground.reshape_count_format` | Proof of the exact direct or nested count owner. |
 
 ### `ground.reshape_relation_target`
 
@@ -2420,43 +2430,50 @@ Candidate target of an owned reshape constraint. Direct targets retain the origi
 
 ### `ground.reshape_coordination_member`
 
-Assignment of an independently verified output or preservation role to one original member. The role consumes the exact projected port in the same frame.
+Assignment of an independently verified output or preservation role to one original member. A nominal member consumes its exact projected port. A clause member consumes the verified directive branch or scoped effect in the same frame.
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
 | `frame` | 1 | ref to `ground.reshape_frame` | Exact reshape frame that may account for these nodes. |
-| `group` | 1 | ref to `syntax.coordination` | Original ordered coordination owned by the edge. |
-| `edge` | 1 | ref to `syntax.relation` | Original relation that owns the group. |
-| `nominal` | 1 | ref to `syntax.nominal` | Original member consumed by this role. |
-| `relation` | 1 | ref to `ground.directive_relation` | Exact reverified projection. |
+| `group` | 1 | ref to `syntax.coordination` | Original ordered coordination whose members need role assignments. |
+| `edge` | 0–1 | ref to `syntax.relation` | Original syntax relation when the group has a relation owner. |
+| `nominal` | 0–1 | ref to `syntax.nominal` | Original nominal with the validated role. |
+| `relation` | 0–1 | ref to `ground.directive_relation` | Exact reverified projection. |
 | `use` | 1 | ref to `sem.request_role_use` | Independent role-use proof for this value. |
-| `policy` | 1 | ref to `sem.directive_relation_policy` | Original relation and connective policy used by every assignment. |
+| `policy` | 1 | ref to `sem.directive_relation_policy` or `graph.value_class` | Relation projection or clause connective policy used by every assignment. |
+| `clause_group` | 0–1 | ref to `ground.reshape_clause_group` | Verified clause coordination when the group is a conjunction of actions. |
+| `connective` | 1 | string | Exact declared connective for the group. |
+| `member` | 1 | ref to `syntax.nominal`, `syntax.clause` | Original member assigned to this role. |
 
 ### `ground.reshape_coordination_set`
 
-Collects independently validated assignments, preserving the assignment inventory separately from the distinct nominal set.
+Collects independently validated assignments, preserving the assignment inventory separately from the distinct member set.
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
 | `frame` | 1 | ref to `ground.reshape_frame` | Exact reshape frame that may account for these nodes. |
-| `group` | 1 | ref to `syntax.coordination` | Original ordered coordination owned by the edge. |
-| `edge` | 1 | ref to `syntax.relation` | Original relation that owns the group. |
-| `policy` | 1 | ref to `sem.directive_relation_policy` | Original relation and connective policy used by every assignment. |
-| `nominal` | 1+ | ref to `syntax.nominal` | Distinct original members that have role assignments. |
+| `group` | 1 | ref to `syntax.coordination` | Original ordered coordination whose members need role assignments. |
+| `edge` | 0–1 | ref to `syntax.relation` | Original syntax relation when the group has a relation owner. |
+| `policy` | 1 | ref to `sem.directive_relation_policy` or `graph.value_class` | Relation projection or clause connective policy used by every assignment. |
 | `assignment` | 1+ | ref to `ground.reshape_coordination_member` | All independently verified member assignments for this group. |
+| `member` | 1+ | ref to `syntax.nominal`, `syntax.clause` | Original members proved by the assignments. |
+| `clause_group` | 0–1 | ref to `ground.reshape_clause_group` | Verified clause coordination when the group is a conjunction of actions. |
+| `connective` | 1 | string | Exact declared connective for the group. |
 
 ### `sem.reshape_coordination_use`
 
-Accounts for the coordination only after the supported connective, original order, unique member count, and assignment count agree. One output or preservation role must consume each projected member. A shared endpoint alone cannot discharge the group.
+Accounts for the coordination only after the supported connective, original order, unique member count, and assignment count agree. Every original member must have its own verified role. A clause group assigns the main request branch and separately scoped preservation branches. A shared endpoint alone cannot discharge the group.
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
 | `frame` | 1 | ref to `ground.reshape_frame` | Exact reshape frame that may account for these nodes. |
-| `group` | 1 | ref to `syntax.coordination` | Original ordered coordination owned by the edge. |
-| `edge` | 1 | ref to `syntax.relation` | Original relation that owns the group. |
-| `policy` | 1 | ref to `sem.directive_relation_policy` | Original relation and connective policy used by every assignment. |
-| `member` | 1+ | ref to `syntax.nominal` | Original conjuncts in their written order. |
+| `group` | 1 | ref to `syntax.coordination` | Original ordered coordination whose members need role assignments. |
+| `edge` | 0–1 | ref to `syntax.relation` | Original syntax relation when the group has a relation owner. |
+| `policy` | 1 | ref to `sem.directive_relation_policy` or `graph.value_class` | Relation projection or clause connective policy used by every assignment. |
+| `member` | 1+ | ref to `syntax.nominal`, `syntax.clause` | Original members proved by the assignments. |
 | `assignment` | 1+ | ref to `ground.reshape_coordination_member` | All independently verified member assignments for this group. |
+| `clause_group` | 0–1 | ref to `ground.reshape_clause_group` | Verified clause coordination when the group is a conjunction of actions. |
+| `connective` | 1 | string | Exact declared connective for the group. |
 
 ### `sem.request_role_use`
 
@@ -2469,10 +2486,11 @@ A validated role accounts for specific original syntax nodes in one frame. Curre
 | `evidence` | 1 | ref to `ground.reshape_frame`, `ground.reshape_output`, `ground.reshape_preservation`, or `sem.reshape_coordination_use` | Typed proof that licenses these nodes. |
 | `node` | 1+ | ref to `syntax.clause`, `syntax.nominal`, `syntax.relation`, or `syntax.coordination` | Original syntax nodes consumed by the role. |
 | `relation` | 0–1 | ref to `ground.directive_relation` | Exact relation port used by this output or preservation role. |
+| `effect` | 0–1 | ref to `sem.required_effect` | Normalized requirement licensed by this preservation role. |
 
 ### `sem.request_coverage`
 
-Collects role proofs for a single frame and compares their node union with the original syntax. Its result is an accounting guarantee after each producer validates its own slots and ownership. It does not independently establish that the reader or the chosen interpretation is correct. Both verbal and nominal reshape use this verifier. Pending coordination can reach a local frame. A supported nominal conjunction becomes covered only through one reverified role assignment for each original member. Additional members, count conflicts, and unsupported connective or clause coordination remain residual. The comparison rules are generic over the node inventory, and the current frame and proof schemas admit the reshape family.
+Collects role proofs for a single frame and compares their node union with the original syntax. Its result is an accounting guarantee after each producer validates its own slots and ownership. It does not independently establish that the reader or the chosen interpretation is correct. Both verbal and nominal reshape use this verifier. Pending coordination can reach a local frame. Supported nominal and clause conjunctions require one reverified role assignment for every original member. Additional independent operations, count conflicts, and unsupported connectives remain residual. The comparison rules are generic over the node inventory, and the current frame and proof schemas admit the reshape family.
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
@@ -2506,6 +2524,7 @@ Preserves an original syntax node that no validated role uses in the given frame
 | `tail_preservation` | 0–1 | ref to `sem.reshape_preservation_tail` | Wording-preservation evidence for a clause modifier tied to an owned source reshape. |
 | `coverage` | 0–1 | ref to `sem.request_coverage` | Closed role coverage. The current compiler links it on every reshape goal. |
 | `quantity` | 0–1 | ref to `sem.supplied_quantity` | Resolved output's original nominal quantity evidence, including counts written after the source. |
+| `required_effect` | 0+ | ref to `sem.required_effect` | Canonical list of the explicit effects that this scope, goal, or step must fulfill. |
 
 ### `plan.reshape_method`
 
@@ -2513,6 +2532,8 @@ Preserves an original syntax node that no validated role uses in the given frame
 | --- | --- | --- | --- |
 | `input_unit` | 1 | `sentence`, `numbered_line` | Source unit this method can preserve. |
 | `output_layout` | 1 | `bullet_lines`, `single_paragraph` | Layout this method can produce from those units. |
+| `effect_property` | 0–1 | atom | Property this method can preserve. |
+| `effect_equivalence` | 0–1 | atom | Degree of payload equality this method guarantees for the declared property. |
 
 ### `plan.reshape_step`
 
@@ -2524,6 +2545,8 @@ Preserves an original syntax node that no validated role uses in the given frame
 | `input_unit` | 1 | `sentence`, `numbered_line` | Source unit agreed by the goal and method. |
 | `output_layout` | 1 | `bullet_lines`, `single_paragraph` | Layout agreed by the goal and method. |
 | `count` | 0–1 | integer 1–99 | Exact count carried through from the goal when present. |
+| `required_effect` | 0+ | ref to `sem.required_effect` | Canonical list of the explicit effects that this scope, goal, or step must fulfill. |
+| `effect_proof` | 0+ | ref to `plan.reshape_effect_proof` | Capability proofs for the exact step requirements. |
 
 ### `tool.reshape`
 
@@ -3338,6 +3361,7 @@ Declares a named stage. The graph requires one root with no predecessors. Other 
 | `diagnostic_type` | 0+ | atom | Declared internal type included in diagnostic capture. Diagnostic wires remain separate from public stage outputs. |
 
 Required-output selectors name a declared output type and can test attribute values or use `nonempty.field=true`. They are checked after the stage reaches quiescence.
+| `optional_output` | 0–1 | boolean | An empty stage output can count as completion unless a conditional output obligation applies. |
 
 ### `wire.stage_preference`
 
@@ -3466,3 +3490,194 @@ when="syntax.nominal range.count.dependent=\"0 2\""
 ## Static action design
 
 The action design declares 33 operation signatures, with proposed plans, artifacts, bindings, providers, and permits. Its static examples exercise design contracts. The production stages use the bindings listed under `exec.binding`. [Action tool design](action-tool-design.md) · [Design operation signatures](action-tools/operations.sop)
+
+### `sem.effect_policy`
+
+Declares the lexical evidence and payload equivalence that license a wording-preservation interpretation.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `property` | 1 | atom | Property to preserve. |
+| `equivalence` | 1 | atom | Exact equivalence required or guaranteed for that property. |
+| `property_class` | 1 | ref to `graph.value_class` | Licensed wording property spellings. |
+| `retention_class` | 1 | ref to `graph.value_class` | Actions that retain the property. |
+| `change_class` | 1 | ref to `graph.value_class` | Actions that alter the property. |
+| `negator_class` | 1 | ref to `graph.value_class` | Negation words that reverse a change action. |
+| `dependent_marker_class` | 1 | ref to `graph.value_class` | Markers that license an attached preservation clause. |
+
+### `ground.reshape_effect_argument`
+
+An eligible wording nominal with a fully checked determiner and modifier shape.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `policy` | 1 | ref to `sem.effect_policy` | Declared interpretation or verification policy. |
+| `nominal` | 1 | ref to `syntax.nominal` | Original nominal with the validated role. |
+
+### `ground.reshape_effect_action`
+
+Locally verified retention or negated change action with aligned header evidence. This candidate needs original scope ownership before it can become a requirement.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `policy` | 1 | ref to `sem.effect_policy` | Exact lexical policy that licensed the action and its argument. |
+| `source` | 1 | ref to `turn.passage` | Exact supplied passage. |
+| `action` | 1 | ref to `syntax.clause` | Original clause expressing the preservation action. |
+| `content` | 1 | ref to `syntax.nominal` | Owned wording nominal. |
+| `polarity` | 1 | `retain`, `prevent_change` | Positive retention or prevention of a change. |
+| `action_span` | 1 | ref to `turn.lexical_span` | Aligned action word in the header. |
+| `polarity_span` | 0–1 | ref to `turn.lexical_span` | Aligned negator in the header, when represented separately. |
+
+### `sem.required_effect`
+
+An explicit effect normalized from a verified preservation role. For wording, exact_ordered_payload requires every source payload unit to reappear verbatim in order with the selected output layout. Layout markers and separators may change.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `directive` | 1 | ref to `sem.supplied_directive` | Published supplied directive for this same turn and source. |
+| `turn` | 1 | ref to `turn.input` | Original turn containing the supplied passage and directive. |
+| `source` | 1 | ref to `turn.passage` | Exact supplied passage. |
+| `frame` | 1 | ref to `ground.reshape_frame` | Exact owning reshape frame. |
+| `origin` | 1 | ref to `syntax.clause`, `syntax.nominal` | Original clause or nominal expressing the effect. |
+| `content` | 1 | ref to `syntax.nominal` | Owned wording nominal. |
+| `polarity_source` | 1 | ref to `syntax.clause`, `syntax.nominal`, `syntax.relation` | Original clause, nominal, or relation that supplies retention or prevention polarity. |
+| `policy` | 1 | ref to `sem.effect_policy` | Declared interpretation or verification policy. |
+| `proof` | 1 | ref to `ground.reshape_preservation` | Verified proof carrying the original effect evidence. |
+| `property` | 1 | atom | Property to preserve. |
+| `equivalence` | 1 | atom | Exact equivalence required or guaranteed for that property. |
+| `polarity` | 1 | `retain`, `prevent_change` | Positive retention or prevention of a change. |
+| `action_span` | 0–1 | ref to `turn.lexical_span` | Aligned action word in the header. |
+| `polarity_span` | 0–1 | ref to `turn.lexical_span` | Aligned negator in the header, when represented separately. |
+
+### `ground.reshape_clause_group`
+
+An explicitly conjoined clause group in the current reshape frame. Each original clause still needs its own role assignment.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `frame` | 1 | ref to `ground.reshape_frame` | Exact owning reshape frame. |
+| `group` | 1 | ref to `syntax.coordination` | Original ordered coordination group. |
+| `policy` | 1 | ref to `graph.value_class` | Declared interpretation or verification policy. |
+| `connective` | 1 | string | Exact declared connective for the group. |
+| `conjunction_span` | 1 | ref to `turn.lexical_span` | Original aligned connective occurrence. |
+| `member` | 1+ | ref to `syntax.clause` | Original members proved by the assignments. |
+
+### `ground.reshape_clause_order_conflict`
+
+Records a clause group whose aligned actions violate written member order.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `group` | 1 | ref to `syntax.coordination` | Original ordered coordination group. |
+
+### `ground.reshape_count_format`
+
+Binds the output format to the exact nominal with the count. A nested count consumes the original layout-owned edge.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `frame` | 1 | ref to `ground.reshape_frame` | Exact owning reshape frame. |
+| `format` | 1 | ref to `syntax.nominal` | Actual nominal that specifies the layout. |
+| `nominal` | 1 | ref to `syntax.nominal` | Original nominal with the validated role. |
+| `edge` | 0–1 | ref to `syntax.relation` | Original syntax relation when the group or count has a relation owner. |
+
+### `plan.reshape_effect_proof`
+
+Binds a required effect to a method that declares the same property and equivalence for the selected goal.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `goal` | 1 | ref to `plan.reshape_goal` | Exact authorized reshape goal. |
+| `method` | 1 | ref to `plan.reshape_method` | Selected declared reshape method. |
+| `source` | 1 | ref to `turn.passage` | Exact supplied passage. |
+| `requirement` | 1 | ref to `sem.required_effect` | Original normalized effect requirement. |
+
+### `sem.realized_effect`
+
+Evidence that the exact tool result satisfied a required effect. This joins a declared capability to an independently verified complete ordered span map.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `result` | 1 | ref to `tool.reshape_result` | Exact result being checked. |
+| `invocation` | 1 | ref to `tool.reshape` | Exact activation that produced this wire or supplied its native result. |
+| `requirement` | 1 | ref to `sem.required_effect` | Original normalized effect requirement. |
+| `proof` | 1 | ref to `plan.reshape_effect_proof` | Verified proof carrying the original effect evidence. |
+| `source` | 1 | ref to `turn.passage` | Exact supplied passage. |
+| `unit` | 1+ | ref to `tool.reshape_unit` | Complete ordered source-to-output payload witnesses. |
+| `verification` | 1 | ref to `tool.span_map_result` | Independent successful span-map result for this invocation. |
+
+### `plan.reshape_effect_profile`
+
+Selects the span-map verification profile for an authorized reshape layout.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `layout` | 1 | `bullet_lines`, `single_paragraph` | Reshape destination layout for this profile. |
+| `policy` | 1 | ref to `tool.span_map_policy` | Declared interpretation or verification policy. |
+
+### `ground.reshape_capability_match`
+
+Lowering evidence that the requirement still agrees with its declared property and equivalence.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `requirement` | 1 | ref to `sem.required_effect` | Original normalized effect requirement. |
+
+### `tool.span_map_policy`
+
+Maps input, result, and unit fields to the generic span-map verifier. It also declares the layout characters that may be removed or inserted.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn_text` | 1 | string | Name of the complete original turn text field. |
+| `source_turn` | 1 | string | Name of the passage field identifying its original turn. |
+| `source_text` | 1 | string | Name of the admitted passage text field. |
+| `source_start` | 1 | string | Name of the passage start offset field. |
+| `source_end` | 1 | string | Name of the passage end offset field. |
+| `result_source` | 1 | string | Name of the result source reference field. |
+| `result_invocation` | 1 | string | Name of the result producer reference field. |
+| `result_status` | 1 | string | Name of the producer result status field. |
+| `found_status` | 1 | atom | Producer status to verify. |
+| `result_value` | 1 | string | Name of the rendered output text field. |
+| `result_unit` | 1 | string | Name of the result field holding the complete ordered unit list. |
+| `unit_source` | 1 | string | Name of the unit source reference field. |
+| `unit_text` | 1 | string | Name of the literal copied payload field. |
+| `unit_source_start` | 1 | string | Name of the unit start offset in the original turn. |
+| `unit_source_end` | 1 | string | Name of the unit end offset in the original turn. |
+| `unit_output_start` | 1 | string | Name of the unit start offset in the output. |
+| `unit_output_end` | 1 | string | Name of the unit end offset in the output. |
+| `producer_input` | 1 | string | Name of the producer invocation input reference field. |
+| `producer_stage` | 1 | atom | Required scope of the native producer receipt. |
+| `source_gap` | 1 | `whitespace`, `numbered_lines` | Permitted source material outside the payload spans. |
+| `number_mark` | 0+ | string | Allowed source list numbering punctuation under the numbered-line policy. |
+| `output_prefix` | 1 | string | Literal prefix before the first output unit. |
+| `unit_prefix` | 1 | string | Literal prefix immediately before each unit payload. |
+| `output_separator` | 1 | string | Literal separator between output units. |
+| `output_suffix` | 1 | string | Literal suffix after the last output unit. |
+
+### `tool.verify_span_map`
+
+Checks the complete producer write set, source occurrence slices, and reconstruction of the output from ordered unchanged payload units.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `context` | 1 | ref to `tool.span_map_policy` | Profile used to interpret and check the span map. |
+| `source` | 1 | ref to `turn.passage` | Exact supplied passage. |
+| `turn` | 1 | ref to `turn.input` | Original turn containing the supplied passage and directive. |
+| `result` | 1 | ref to `tool.reshape_result` | Exact result being checked. |
+| `invocation` | 1 | ref to `tool.reshape` | Exact activation that produced this wire or supplied its native result. |
+| `receipt` | 1 | ref to `exec.receipt` | Receipt for the producer with the original result and unit inventory. |
+| `unit` | 1+ | ref to `tool.reshape_unit` | Complete ordered source-to-output payload witnesses. |
+| `input` | 1+ | ref to `tool.span_map_policy`, `turn.passage`, `turn.input`, `tool.reshape_result`, `tool.reshape`, `exec.receipt`, `tool.reshape_unit` | Exact verification context and reference inventory used by the native invocation. |
+
+### `tool.span_map_result`
+
+Independent span-map verification result. A verified result carries the complete ordered unit list. Invalid and resource-limited checks carry no units.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `invocation` | 1 | ref to `tool.verify_span_map` | Exact activation that produced this wire or supplied its native result. |
+| `source` | 1 | ref to `turn.passage` | Exact supplied passage. |
+| `result` | 1 | ref to `tool.reshape_result` | Exact result being checked. |
+| `status` | 1 | `verified`, `invalid`, `limit` | Whether verification succeeded, failed, or hit a resource bound. |
+| `unit` | 0+ | ref to `tool.reshape_unit` | Complete ordered source-to-output payload witnesses. |

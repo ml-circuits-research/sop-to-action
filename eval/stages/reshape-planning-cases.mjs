@@ -103,8 +103,26 @@ const proof = [
   unit('second', tail, sourceStart + lead.length + 1, lead.length + 5),
   result + 'reshape_found value=' + quote(shaped) + ' unit=$first unit=$second',
 ];
-example('result_to_reply', 'verified-layout-result-renders-verbatim-value', wires(routed, proof),
+const spanPolicy = readFileSync(new URL('../../knowledge/preferences/defaults/span-map.sop', import.meta.url), 'utf8');
+const nativeReceipt = '@receipt.call exec.receipt activation=call operation=tool.reshape scope=tool_execution writes=first writes=second writes=result';
+const verify = '@verify tool.verify_span_map context=$span.map.bullets source=$passage turn=$turn result=$result'
+  + ' invocation=$call receipt=$receipt.call unit=$first unit=$second'
+  + ' input=$span.map.bullets input=$passage input=$turn input=$result input=$call input=$receipt.call input=$first input=$second';
+const verificationReceipt = '@receipt.verify exec.receipt activation=verify operation=tool.verify_span_map scope=effect_verification writes=map';
+const map = '@map tool.span_map_result invocation=$verify source=$passage result=$result status=';
+example('effect_verification', 'all-ordered-payload-is-independently-verified', wires(routed, proof, nativeReceipt),
+  '@map tool.span_map_result source=$passage result=$result status=verified unit=$first unit=$second');
+const crossedProof = proof.map(wire => wire.startsWith('@second')
+  ? wire.replace('source_start=' + (sourceStart + lead.length + 1), 'source_start=' + sourceStart)
+  : wire);
+example('effect_verification', 'crossed-source-occurrence-fails-verification', wires(routed, crossedProof, nativeReceipt),
+  '@map tool.span_map_result source=$passage result=$result status=invalid');
+const verifiedProof = wires(routed, proof, spanPolicy, nativeReceipt, verify, verificationReceipt);
+example('result_to_reply', 'verified-layout-result-renders-verbatim-value', wires(verifiedProof, map + 'verified unit=$first unit=$second'),
   '@render cnl.render input=$result input=$reshape.found');
+example('result_to_reply', 'unverified-found-result-uses-typed-refusal', wires(verifiedProof, map + 'invalid'),
+  '@render cnl.render input=$result input=$reshape.invalid');
+example('result_to_reply', 'unverified-found-result-cannot-render-success', wires(routed, proof));
 example('result_to_reply', 'count-mismatch-renders-no-source-excerpt',
   wires(routed, result + 'reshape_count_mismatch'), '@render cnl.render input=$result input=$reshape.count_mismatch');
 example('result_to_reply', 'success-claim-requires-value-and-source-units', wires(routed, result + 'reshape_found'));
@@ -148,3 +166,82 @@ example('syntax_to_plan', 'source-relative-layout-extra-audience', planning(
     '@audience syntax.nominal head="apprentices"',
   ],
 ));
+
+const originalWording = '@words syntax.nominal head="wording" dependent="the" dependent="original"';
+const keep = '@keep syntax.clause form=imperative verb="keep" complement=$words';
+const pair = '@group syntax.coordination conjunction="and" conjunct=$clause conjunct=$keep';
+example('syntax_to_plan', 'coordinated-retention-requires-exact-effect', planning(
+  bulletHeader + ' and keep the original wording', [...bulletSyntax, keep, originalWording, pair],
+), plan(bullets));
+const change = '@change syntax.clause form=imperative auxiliary="do" negation="not" verb="change" complement=$words';
+const noWords = '@words syntax.nominal head="words" dependent="any"';
+const changePair = pair.replace('conjunct=$keep', 'conjunct=$change');
+example('syntax_to_plan', 'coordinated-negated-change-requires-exact-effect', planning(
+  bulletHeader + ' and do not change any words', [...bulletSyntax, change, noWords, changePair],
+), plan(bullets));
+example('syntax_to_plan', 'positive-change-is-not-an-effect', planning(
+  bulletHeader + ' and change any words', [
+    ...bulletSyntax, change.replace(' auxiliary="do" negation="not"', ''), noWords, changePair,
+  ],
+));
+example('syntax_to_plan', 'negative-change-with-extra-modifier-remains-open', planning(
+  bulletHeader + ' and do not change any words today', [
+    ...bulletSyntax, change + ' modifier="today"', noWords, changePair,
+  ],
+));
+example('syntax_to_plan', 'alternative-action-is-not-a-required-effect', planning(
+  bulletHeader + ' or keep the original wording', [
+    ...bulletSyntax, keep, originalWording, pair.replace('conjunction="and"', 'conjunction="or"'),
+  ],
+));
+example('syntax_to_plan', 'additional-action-prevents-partial-execution', planning(
+  bulletHeader + ', keep the original wording, and simplify it', [
+    ...bulletSyntax, keep, originalWording,
+    '@simplify syntax.clause form=imperative verb="simplify" complement=$it', '@it syntax.nominal head="it"',
+    pair + ' conjunct=$simplify',
+  ],
+));
+const keeping = '@effect syntax.clause form=nonfinite verb="preserving" complement=$words';
+const dependent = '@effect_edge syntax.relation from=$clause to=$effect';
+example('syntax_to_plan', 'dependent-retention-closes-exact-wording', planning(
+  bulletHeader + ', preserving exactly its wording', [
+    ...bulletSyntax, keeping, dependent, '@words syntax.nominal head="wording" dependent="exactly" dependent="its"',
+  ],
+), plan(bullets));
+
+// A distinct capability can read the same noun without licensing wording preservation.
+const redactionPolicy = [
+  '@redaction.profile sem.effect_policy property=redaction equivalence=redacted_payload'
+    + ' property_class=$reshape.effect.properties retention_class=$redaction.verbs'
+    + ' change_class=$reshape.effect.change negator_class=$reshape.effect.negators'
+    + ' dependent_marker_class=$reshape.effect.dependent_markers',
+  '@redaction.verbs graph.value_class member="redact" member="redacting"',
+];
+example('syntax_to_plan', 'foreign-effect-cannot-discharge-wording-coordination', wires(planning(
+  bulletHeader + ' and redact the original wording',
+  [...bulletSyntax, keep.replace('verb="keep"', 'verb="redact"'), originalWording, pair],
+), redactionPolicy));
+example('syntax_to_plan', 'foreign-effect-cannot-discharge-dependent-wording', wires(planning(
+  bulletHeader + ', redacting the original wording',
+  [...bulletSyntax, keeping.replace('verb="preserving"', 'verb="redacting"'), dependent, originalWording],
+), redactionPolicy));
+example('syntax_to_plan', 'declared-wording-effect-keeps-its-own-policy', wires(planning(
+  bulletHeader + ' and keep the original wording', [...bulletSyntax, keep, originalWording, pair],
+), redactionPolicy), plan(bullets));
+
+const nestedHeader = 'Convert this report to a list of two bullet points';
+const nestedSyntax = [
+  clause('Convert'), bulletSyntax[1],
+  '@layout syntax.relation from=$clause to=$format marker="to"',
+  '@format syntax.nominal head="list" dependent="a"',
+  '@nested syntax.relation from=$format to=$count marker="of"',
+  '@count syntax.nominal head="points" dependent="two" dependent="bullet"',
+];
+example('syntax_to_plan', 'normal-list-quantity-uses-shared-count-grammar', planning(nestedHeader, nestedSyntax), plan(bullets));
+example('syntax_to_plan', 'nested-role-cannot-be-borrowed-from-source', planning(nestedHeader, nestedSyntax.map(wire =>
+  wire.startsWith('@nested') ? wire.replace('from=$format', 'from=$object') : wire)));
+example('syntax_to_plan', 'nested-count-with-extra-unit-modifier-is-unresolved',
+  planning('Convert this report to a list of two nested bullet points', nestedSyntax.map(wire =>
+    wire.startsWith('@count') ? wire.replace('dependent="bullet"', 'dependent="nested" dependent="bullet"') : wire)));
+example('syntax_to_plan', 'linked-quantity-and-independent-effect-compose',
+  planning(nestedHeader + ' and keep the original wording', [...nestedSyntax, keep, originalWording, pair]), plan(bullets));

@@ -8,6 +8,7 @@ const descriptions = {
   plan_refinement: 'Choose a method and refine the goal into steps',
   plan_to_tool: 'Compile bound plan steps into tool activations',
   tool_execution: 'Execute ready tools and publish typed results',
+  effect_verification: 'Check complete source/output span maps before selecting a reply',
   result_to_reply: 'Join the requested results and select a controlled-language template',
   realization: 'Render the final reply',
   session_export: 'Keep the delivered text and its evidence for the next turn',

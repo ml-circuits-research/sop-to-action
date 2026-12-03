@@ -113,9 +113,10 @@ export async function runExternal(options = {}) {
           n, user, assistant, checks, signals,
           outcome: result.meta?.status ?? 'unreported',
           nlu: { status: result.meta?.nluStatus ?? 'unreported', candidates: candidateCount(result.meta?.candidates) },
-          stages: (result.stages ?? []).map(({ name, status, outputCount, outputTypes }) => ({
+          stages: (result.stages ?? []).map(({ name, status, outputCount, outputTypes, optionalOutput }) => ({
             name, status: status ?? 'unreported', outputCount: outputCount ?? null,
             ...(Array.isArray(outputTypes) && { outputTypes }),
+            ...(typeof optionalOutput === 'boolean' && { optionalOutput }),
           })),
           errorIds: turnErrorIds(result),
         });

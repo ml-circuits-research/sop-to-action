@@ -1,10 +1,53 @@
-@reshape.reply_found graph.rule
-  when="tool.reshape_result id=?result invocation=?call step=?step source=?source status=reshape_found count.value=1 unit=?unit"
+# Bind the independent verified span map to the authorized effect and to
+# the exact invocation, result, step, requirement, and ordered units.
+@reshape.realized_effect graph.rule
+  when="tool.reshape_result id=?result invocation=?call step=?step source=?source status=reshape_found count.value=1 unit=?unit all.unit=?units"
+  when="plan.reshape_step id=?step goal=?goal method=?method source=?source effect_proof=?proof all.required_effect=?effects"
+  when="plan.reshape_goal id=?goal source=?source all.required_effect=?effects required_effect=?requirement coverage=?coverage clause=?clause"
+  when="plan.reshape_effect_proof id=?proof goal=?goal method=?method source=?source requirement=?requirement"
+  when="sem.required_effect id=?requirement source=?source frame=?frame directive=?directive policy=?policy property=?property equivalence=?equivalence"
+  when="sem.effect_policy id=?policy property=?property equivalence=?equivalence"
+  when="sem.supplied_directive id=?directive clause=?clause passage=?source"
+  when="sem.request_coverage id=?coverage frame=?frame complete=true use=?use"
+  when="sem.request_role_use id=?use frame=?frame role=preservation effect=?requirement"
+  when="plan.reshape_method id=?method effect_property=?property effect_equivalence=?equivalence"
+  when="turn.passage id=?source turn=?turn"
+  when="tool.reshape id=?call count.input=5 input=?step input=?goal input=?source input=?turn input=?method"
+  when="tool.span_map_result id=?map invocation=?verification source=?source result=?result status=verified all.unit=?units"
+  when="tool.verify_span_map id=?verification source=?source result=?result invocation=?call all.unit=?units"
+  when="exec.receipt activation=?verification operation=tool.verify_span_map scope=effect_verification writes=?map"
+  unless="tool.span_map_result result=?result different.id=?map"
+  emit="sem.realized_effect ref.result=?result ref.invocation=?call ref.requirement=?requirement ref.proof=?proof ref.source=?source ref.verification=?map refs.unit=?units"
+
+@reshape.reply_found graph.rule stage=1
+  when="tool.reshape_result id=?result invocation=?call step=?step source=?source status=reshape_found count.value=1 unit=?unit all.unit=?units"
   when="tool.reshape id=?call input=?step input=?source"
-  when="plan.reshape_step id=?step source=?source"
+  when="plan.reshape_step id=?step goal=?goal source=?source all.required_effect=?effects"
+  when="plan.reshape_goal id=?goal source=?source all.required_effect=?effects all.coverage=?coverages"
   when="turn.passage id=?source"
+  when="tool.span_map_result id=?map invocation=?verification source=?source result=?result status=verified all.unit=?units"
+  when="tool.verify_span_map id=?verification source=?source result=?result invocation=?call all.unit=?units"
+  when="exec.receipt activation=?verification operation=tool.verify_span_map scope=effect_verification writes=?map"
+  unless="tool.span_map_result result=?result different.id=?map"
   when="cnl.template id=?template scope=reshape status=reshape_found"
+  collect="sem.realized_effect result=?result invocation=?call source=?source project=requirement as=?fulfilled"
+  collect="sem.request_coverage inside.id=?coverages complete=true project=use as=?uses"
+  collect="sem.request_role_use inside.id=?uses role=preservation project=effect as=?expected"
+  unless="sem.request_coverage inside.id=?coverages count.complete=0"
+  unless="sem.request_coverage inside.id=?coverages complete=false"
+  unless="sem.request_role_use inside.id=?uses role=preservation count.effect=0"
+  unless="plan.reshape_goal id=?goal different.all.required_effect=?expected"
+  unless="sem.required_effect inside.id=?effects outside.id=?fulfilled"
   unless="tool.reshape_result different.id=?result"
+  emit="cnl.render ref.input=?result ref.input=?template"
+
+@reshape.reply_verification_failure graph.rule
+  when="tool.reshape_result id=?result invocation=?call step=?step source=?source status=reshape_found"
+  when="tool.span_map_result id=?map invocation=?verification source=?source result=?result status=?status different.status=verified count.unit=0"
+  when="tool.verify_span_map id=?verification source=?source result=?result invocation=?call"
+  when="exec.receipt activation=?verification operation=tool.verify_span_map scope=effect_verification writes=?map"
+  when="cnl.template id=?template scope=reshape status=reshape_invalid"
+  unless="tool.span_map_result result=?result different.id=?map"
   emit="cnl.render ref.input=?result ref.input=?template"
 
 @reshape.reply_refusal graph.rule

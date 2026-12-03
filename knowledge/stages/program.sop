@@ -1,5 +1,5 @@
 @semantics wire.stage
-  name=syntax_to_semantics entry=exec.graph interface=graph_rewrite root=true
+  name=syntax_to_semantics entry=exec.graph interface=graph_rewrite root=true optional_output=true
   input_schema=syntax output_schema=semantics
   rule_world=syntax-to-semantics/reference.sop rule_world=syntax-to-semantics/resolution-state.sop
   rule_world=syntax-to-semantics/artifact-reference.sop input_type=session.artifact
@@ -125,6 +125,9 @@
   input_type=sem.nominal_phrase output_type=plan.document_act output_type=plan.document_act_ready
 
   rule_world=syntax-to-plan/reshape.sop context_world=preferences/defaults/reshape-grounding.sop
+  rule_world=syntax-to-plan/reshape-effect.sop context_world=preferences/defaults/reshape-effect.sop input_type=sem.effect_policy
+  internal_type=ground.reshape_effect_argument internal_type=ground.reshape_effect_action internal_type=sem.required_effect
+  internal_type=ground.reshape_clause_group internal_type=ground.reshape_clause_order_conflict internal_type=ground.reshape_count_format
   rule_world=syntax-to-plan/request-coverage.sop
   rule_world=syntax-to-plan/reshape-coordination.sop
   internal_type=ground.reshape_relation_target internal_type=ground.reshape_coordination_member internal_type=ground.reshape_coordination_set internal_type=sem.reshape_coordination_use
@@ -188,6 +191,9 @@
 
   rule_world=plan-refinement/reshape.sop context_world=preferences/defaults/reshape.sop
   input_type=plan.reshape_goal input_type=plan.reshape_method input_type=turn.passage output_type=plan.reshape_step
+  input_type=sem.required_effect input_type=sem.supplied_directive input_type=sem.request_coverage input_type=sem.request_role_use
+  input_type=sem.effect_policy context_world=preferences/defaults/reshape-effect.sop
+  internal_type=plan.reshape_effect_proof
 
 @lower wire.stage
   name=plan_to_tool entry=exec.graph interface=graph_rewrite after=plan_refinement
@@ -216,6 +222,8 @@
   input_type=plan.document_act_step input_type=cnl.document_act_layout
 
   rule_world=plan-to-tool/reshape.sop input_type=plan.reshape_goal input_type=plan.reshape_method input_type=plan.reshape_step
+  input_type=sem.required_effect input_type=sem.supplied_directive input_type=sem.request_coverage input_type=sem.request_role_use input_type=plan.reshape_effect_proof
+  input_type=sem.effect_policy input_type=graph.value_class context_world=preferences/defaults/reshape-effect.sop internal_type=ground.reshape_capability_match
   input_type=turn.passage output_type=tool.reshape
 
 @call wire.stage
@@ -246,9 +254,21 @@
   rule_world=tool-execution/reshape.sop input_type=tool.reshape input_type=plan.reshape_step input_type=plan.reshape_goal input_type=plan.reshape_method
   output_type=tool.reshape_result output_type=tool.reshape_unit
 
+@verify-effects wire.stage
+  name=effect_verification entry=exec.graph interface=graph_rewrite after=tool_execution optional_output=true
+  input_schema=result output_schema=verified_result
+  rule_world=reshape-effect-check/reshape.sop binding_world=reshape-effect-check/bindings.sop
+  preference_world=defaults/effect-verification.sop
+  context_world=preferences/defaults/reshape-effect-check.sop context_world=preferences/defaults/span-map.sop
+  input_type=plan.reshape_effect_profile input_type=tool.span_map_policy input_type=plan.reshape_step
+  input_type=tool.reshape_result input_type=tool.reshape input_type=tool.reshape_unit
+  input_type=turn.passage input_type=turn.input input_type=exec.receipt
+  internal_type=tool.verify_span_map output_type=tool.span_map_result
+  require_on_input="tool.reshape_result status=reshape_found => tool.span_map_result"
+
 @select wire.stage
-  name=result_to_reply entry=exec.graph interface=graph_rewrite after=tool_execution
-  input_schema=result output_schema=message
+  name=result_to_reply entry=exec.graph interface=graph_rewrite after=effect_verification
+  input_schema=verified_result output_schema=message
   rule_world=result-to-reply/rules.sop rule_world=result-to-reply/arithmetic.sop
   rule_world=result-to-reply/sequence.sop rule_world=result-to-reply/text-transform.sop
   rule_world=result-to-reply/focus.sop
@@ -296,6 +316,10 @@
 
   rule_world=result-to-reply/reshape.sop context_world=cnl/reshape.sop
   input_type=tool.reshape input_type=tool.reshape_result input_type=plan.reshape_step
+  input_type=plan.reshape_goal input_type=plan.reshape_method input_type=plan.reshape_effect_proof input_type=sem.required_effect
+  input_type=sem.request_coverage input_type=sem.request_role_use input_type=tool.reshape_unit input_type=exec.receipt
+  input_type=sem.effect_policy input_type=sem.supplied_directive input_type=graph.value_class context_world=preferences/defaults/reshape-effect.sop
+  input_type=tool.span_map_result input_type=tool.verify_span_map internal_type=sem.realized_effect
 
 @speak wire.stage
   name=realization entry=exec.graph interface=graph_rewrite after=result_to_reply
@@ -314,7 +338,7 @@
   input_type=tool.reshape_result
 
 @session-export wire.stage
-  name=session_export entry=exec.graph interface=graph_rewrite after=realization
+  name=session_export entry=exec.graph interface=graph_rewrite after=realization optional_output=true
   input_schema=reply output_schema=session
   rule_world=session-export/artifact.sop preference_world=defaults/session-export.sop input_type=plan.goal
   input_type=turn.context input_type=chat.reply input_type=cnl.template input_type=session.artifact

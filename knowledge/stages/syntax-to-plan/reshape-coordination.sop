@@ -8,19 +8,38 @@
   when="sem.directive_relation id=?evidence directive=?directive passage=?passage edge=?edge group=?group to=?nominal policy=?policy all.member=?members"
   when="syntax.coordination id=?group conjunct=?nominal all.conjunct=?members"
   when="syntax.relation id=?edge to=?group"
-  emit="ground.reshape_coordination_member ref.frame=?frame ref.group=?group ref.edge=?edge ref.nominal=?nominal ref.relation=?relation ref.use=?use ref.policy=?policy"
+  when="sem.directive_relation_policy id=?policy conjunction=?connective"
+  emit="ground.reshape_coordination_member ref.frame=?frame ref.group=?group ref.edge=?edge ref.nominal=?nominal ref.member=?nominal ref.relation=?relation ref.use=?use ref.policy=?policy string.connective=?connective"
+
+# A main branch can claim its member only after the frame has a unique
+# verified output. Other clause members require their own exact effects.
+@reshape.coordination_main_clause graph.rule stage=6
+  when="ground.reshape_clause_group id=?binding frame=?frame group=?group policy=?policy connective=?connective"
+  when="ground.reshape_frame id=?frame clause=?main"
+  when="syntax.coordination id=?group first.conjunct=?main"
+  when="sem.request_role_use id=?use frame=?frame role=frame evidence=?frame"
+  when="sem.request_role_use frame=?frame role=output"
+  unless="ground.reshape_clause_order_conflict group=?group"
+  emit="ground.reshape_coordination_member ref.frame=?frame ref.group=?group ref.clause_group=?binding ref.member=?main ref.policy=?policy string.connective=?connective ref.use=?use"
+
+@reshape.coordination_effect_clause graph.rule stage=6
+  when="ground.reshape_clause_group id=?binding frame=?frame group=?group policy=?policy connective=?connective member=?action"
+  when="ground.reshape_frame id=?frame clause=?main"
+  when="sem.request_role_use id=?use frame=?frame role=preservation evidence=?proof effect=?effect"
+  when="ground.reshape_preservation id=?proof frame=?frame group=?group action=?action different.action=?main"
+  when="sem.required_effect id=?effect proof=?proof frame=?frame origin=?action"
+  unless="ground.reshape_clause_order_conflict group=?group"
+  emit="ground.reshape_coordination_member ref.frame=?frame ref.group=?group ref.clause_group=?binding ref.member=?action ref.policy=?policy string.connective=?connective ref.use=?use"
 
 @reshape.coordination_members graph.rule stage=7
-  when="ground.reshape_coordination_member frame=?frame group=?group edge=?edge policy=?policy"
-  collect="ground.reshape_coordination_member frame=?frame group=?group edge=?edge policy=?policy as=?assignments"
-  collect="ground.reshape_coordination_member frame=?frame group=?group edge=?edge policy=?policy project=nominal as=?nominals"
-  emit="ground.reshape_coordination_set ref.frame=?frame ref.group=?group ref.edge=?edge ref.policy=?policy refs.assignment=?assignments refs.nominal=?nominals"
+  when="ground.reshape_coordination_member frame=?frame group=?group all.edge=?edges all.clause_group=?groups policy=?policy connective=?connective"
+  collect="ground.reshape_coordination_member frame=?frame group=?group all.edge=?edges all.clause_group=?groups policy=?policy connective=?connective as=?assignments"
+  collect="ground.reshape_coordination_member frame=?frame group=?group all.edge=?edges all.clause_group=?groups policy=?policy connective=?connective project=member as=?members"
+  emit="ground.reshape_coordination_set ref.frame=?frame ref.group=?group refs.edge=?edges refs.clause_group=?groups ref.policy=?policy string.connective=?connective refs.assignment=?assignments refs.member=?members"
 
 @reshape.use_coordination graph.rule stage=7
-  when="ground.reshape_coordination_set frame=?frame group=?group edge=?edge policy=?policy count.assignment=?arity count.nominal=?arity all.assignment=?assignments"
-  when="sem.directive_relation_policy id=?policy conjunction=?connective"
-  when="graph.value_class id=reshape.coordination_connectives member=?connective"
-  when="syntax.coordination id=?group range.count.conjunct=\"2 8\" count.conjunct=?arity all.conjunct=?original count.conjunction=1 fold.conjunction=?connective"
-  when="syntax.relation id=?edge to=?group"
-  emit="sem.reshape_coordination_use as=?proof ref.frame=?frame ref.group=?group ref.edge=?edge ref.policy=?policy refs.member=?original refs.assignment=?assignments"
+  when="ground.reshape_coordination_set frame=?frame group=?group all.edge=?edges all.clause_group=?groups policy=?policy connective=?connective count.assignment=?arity count.member=?arity all.assignment=?assignments"
+  when="graph.value_class id=reshape.coordination_connectives all.member=?connectives"
+  when="syntax.coordination id=?group range.count.conjunct=\"2 8\" count.conjunct=?arity all.conjunct=?original count.conjunction=1 conjunction=?connective inside.fold.conjunction=?connectives"
+  emit="sem.reshape_coordination_use as=?proof ref.frame=?frame ref.group=?group refs.edge=?edges refs.clause_group=?groups ref.policy=?policy string.connective=?connective refs.member=?original refs.assignment=?assignments"
   emit="sem.request_role_use ref.frame=?frame role=coordination ref.evidence=?proof ref.node=?group"

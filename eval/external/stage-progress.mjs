@@ -2,7 +2,10 @@ import { loadWireStages } from '../../src/core/wire-stages.mjs';
 
 export const installedStageOrder = [...loadWireStages(new URL('../../knowledge/stages/program.sop', import.meta.url)).keys()];
 
-const advisory = new Set(['syntax_to_semantics', 'session_export']);
+// Older traces did not record the manifest's optional-output contract.
+const legacyAdvisory = new Set(['syntax_to_semantics', 'session_export']);
+const optional = (stage, name) => typeof stage?.optionalOutput === 'boolean'
+  ? stage.optionalOutput : legacyAdvisory.has(name);
 
 export function recordedStageOrder(run) {
   if (Array.isArray(run.stageOrder) && run.stageOrder.length) return run.stageOrder;
@@ -15,7 +18,7 @@ export function recordedStageOrder(run) {
   return longest;
 }
 
-function bucket(stageOrder) {
+function bucket(stageOrder, advisory) {
   const observedAdvisories = stageOrder.filter(name => advisory.has(name));
   return {
     turns: 0, through: Object.fromEntries(stageOrder.map(name => [name, 0])), firstStop: {}, complete: 0,
@@ -76,11 +79,15 @@ function observe(bucket, through, stop, preceding) {
 // Advisory emptiness permits planning to continue. Required empty stages stop
 // progress even if the unsupported reply later renders successfully.
 export function stageProgress(results, stageOrder = installedStageOrder) {
-  const all = bucket(stageOrder);
+  const advisory = new Set(legacyAdvisory);
+  for (const { transcript } of results) for (const turn of transcript) {
+    for (const stage of turn.stages ?? []) if (stage.optionalOutput === true) advisory.add(stage.name);
+  }
+  const all = bucket(stageOrder, advisory);
   const advisories = [...stageOrder.entries()].filter(([, name]) => advisory.has(name));
   const byCategory = new Map();
   for (const { category = 'unclassified', transcript } of results) {
-    if (!byCategory.has(category)) byCategory.set(category, bucket(stageOrder));
+    if (!byCategory.has(category)) byCategory.set(category, bucket(stageOrder, advisory));
     for (const turn of transcript) {
       const through = [];
       let stop = stageOrder.length ? undefined : 'stages/unobserved';
@@ -94,7 +101,7 @@ export function stageProgress(results, stageOrder = installedStageOrder) {
       for (const [index, name] of stageOrder.entries()) {
         const observation = boundary(turn.stages?.[index], name);
         if (observation === 'nonempty') through.push(name);
-        else if (!(advisory.has(name) && observation === 'empty')) {
+        else if (!(optional(turn.stages?.[index], name) && observation === 'empty')) {
           stop = name + '/' + observation;
           stopIndex = index;
           break;

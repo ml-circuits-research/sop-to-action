@@ -1,0 +1,12 @@
+@reshape.exact_wording_effect sem.effect_policy property=wording equivalence=exact_ordered_payload
+  property_class=$reshape.effect.properties retention_class=$reshape.effect.retention change_class=$reshape.effect.change
+  negator_class=$reshape.effect.negators dependent_marker_class=$reshape.effect.dependent_markers
+@reshape.effect.properties graph.value_class member="wording" member="word" member="words"
+@reshape.effect.retention graph.value_class member="keep" member="keeping" member="preserve" member="preserving" member="retain" member="retaining"
+@reshape.effect.change graph.value_class member="change" member="alter" member="modify"
+@reshape.effect.negators graph.value_class member="not"
+@reshape.effect.dependent_markers graph.value_class member="while"
+@reshape.effect.argument_qualifiers graph.value_class member="the" member="any" member="its" member="every" member="original"
+@reshape.effect.argument_leading graph.value_class member="the" member="exactly"
+@reshape.effect.argument_trailing graph.value_class member="its" member="original"
+@reshape.effect.degree graph.value_class member="exactly" member="unchanged"

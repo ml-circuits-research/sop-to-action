@@ -15,3 +15,4 @@
 @sem.request_residual.node core.slot of=sem.request_residual key=node kind=ref type=syntax.clause type=syntax.nominal type=syntax.relation type=syntax.coordination required=true
 
 @sem.request_role_use.relation core.slot of=sem.request_role_use key=relation kind=ref type=ground.directive_relation
+@sem.request_role_use.effect core.slot of=sem.request_role_use key=effect kind=ref type=sem.required_effect

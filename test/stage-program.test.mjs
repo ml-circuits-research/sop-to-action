@@ -54,7 +54,7 @@ test('public wire stages preserve exact bindings from syntax through the CNL rep
     ['syntax_to_semantics', 'quiescent'], ['syntax_to_plan', 'quiescent'],
     ['plan_refinement', 'quiescent'],
     ['plan_to_tool', 'quiescent'],
-    ['tool_execution', 'quiescent'],
+    ['tool_execution', 'quiescent'], ['effect_verification', 'quiescent'],
     ['result_to_reply', 'quiescent'],
     ['realization', 'quiescent'],
     ['session_export', 'quiescent'],

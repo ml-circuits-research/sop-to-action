@@ -22,11 +22,12 @@
 @ground.reshape_frame.source_edge core.slot of=ground.reshape_frame key=source_edge kind=ref type=syntax.relation many=true
 
 @ground.reshape_preservation core.type of=ground.reshape_preservation closed=true
+@ground.reshape_preservation.policy core.slot of=ground.reshape_preservation key=policy kind=ref type=sem.effect_policy required=true
 @ground.reshape_preservation.frame core.slot of=ground.reshape_preservation key=frame kind=ref type=ground.reshape_frame required=true
 @ground.reshape_preservation.clause core.slot of=ground.reshape_preservation key=clause kind=ref type=syntax.clause required=true
 @ground.reshape_preservation.object core.slot of=ground.reshape_preservation key=object kind=ref type=syntax.nominal required=true
 @ground.reshape_preservation.format core.slot of=ground.reshape_preservation key=format kind=ref type=syntax.nominal required=true
-@ground.reshape_preservation.constraint core.slot of=ground.reshape_preservation key=constraint kind=ref type=syntax.relation required=true
+@ground.reshape_preservation.constraint core.slot of=ground.reshape_preservation key=constraint kind=ref type=syntax.relation
 @ground.reshape_preservation.content core.slot of=ground.reshape_preservation key=content kind=ref type=syntax.nominal required=true
 @ground.reshape_preservation.action core.slot of=ground.reshape_preservation key=action kind=ref type=syntax.clause
 
@@ -96,24 +97,44 @@
 @ground.reshape_coordination_member core.type of=ground.reshape_coordination_member closed=true
 @ground.reshape_coordination_member.frame core.slot of=ground.reshape_coordination_member key=frame kind=ref type=ground.reshape_frame required=true
 @ground.reshape_coordination_member.group core.slot of=ground.reshape_coordination_member key=group kind=ref type=syntax.coordination required=true
-@ground.reshape_coordination_member.edge core.slot of=ground.reshape_coordination_member key=edge kind=ref type=syntax.relation required=true
-@ground.reshape_coordination_member.nominal core.slot of=ground.reshape_coordination_member key=nominal kind=ref type=syntax.nominal required=true
-@ground.reshape_coordination_member.relation core.slot of=ground.reshape_coordination_member key=relation kind=ref type=ground.directive_relation required=true
+@ground.reshape_coordination_member.edge core.slot of=ground.reshape_coordination_member key=edge kind=ref type=syntax.relation
+@ground.reshape_coordination_member.nominal core.slot of=ground.reshape_coordination_member key=nominal kind=ref type=syntax.nominal
+@ground.reshape_coordination_member.relation core.slot of=ground.reshape_coordination_member key=relation kind=ref type=ground.directive_relation
 @ground.reshape_coordination_member.use core.slot of=ground.reshape_coordination_member key=use kind=ref type=sem.request_role_use required=true
-@ground.reshape_coordination_member.policy core.slot of=ground.reshape_coordination_member key=policy kind=ref type=sem.directive_relation_policy required=true
+@ground.reshape_coordination_member.policy core.slot of=ground.reshape_coordination_member key=policy kind=ref type=sem.directive_relation_policy type=graph.value_class required=true
 
 @ground.reshape_coordination_set core.type of=ground.reshape_coordination_set closed=true
 @ground.reshape_coordination_set.frame core.slot of=ground.reshape_coordination_set key=frame kind=ref type=ground.reshape_frame required=true
 @ground.reshape_coordination_set.group core.slot of=ground.reshape_coordination_set key=group kind=ref type=syntax.coordination required=true
-@ground.reshape_coordination_set.edge core.slot of=ground.reshape_coordination_set key=edge kind=ref type=syntax.relation required=true
-@ground.reshape_coordination_set.policy core.slot of=ground.reshape_coordination_set key=policy kind=ref type=sem.directive_relation_policy required=true
-@ground.reshape_coordination_set.nominal core.slot of=ground.reshape_coordination_set key=nominal kind=ref type=syntax.nominal required=true many=true
+@ground.reshape_coordination_set.edge core.slot of=ground.reshape_coordination_set key=edge kind=ref type=syntax.relation
+@ground.reshape_coordination_set.policy core.slot of=ground.reshape_coordination_set key=policy kind=ref type=sem.directive_relation_policy type=graph.value_class required=true
+@ground.reshape_coordination_set.member core.slot of=ground.reshape_coordination_set key=member kind=ref type=syntax.nominal type=syntax.clause required=true many=true
 @ground.reshape_coordination_set.assignment core.slot of=ground.reshape_coordination_set key=assignment kind=ref type=ground.reshape_coordination_member required=true many=true
 
 @sem.reshape_coordination_use core.type of=sem.reshape_coordination_use closed=true
 @sem.reshape_coordination_use.frame core.slot of=sem.reshape_coordination_use key=frame kind=ref type=ground.reshape_frame required=true
 @sem.reshape_coordination_use.group core.slot of=sem.reshape_coordination_use key=group kind=ref type=syntax.coordination required=true
-@sem.reshape_coordination_use.edge core.slot of=sem.reshape_coordination_use key=edge kind=ref type=syntax.relation required=true
-@sem.reshape_coordination_use.policy core.slot of=sem.reshape_coordination_use key=policy kind=ref type=sem.directive_relation_policy required=true
-@sem.reshape_coordination_use.member core.slot of=sem.reshape_coordination_use key=member kind=ref type=syntax.nominal required=true many=true
+@sem.reshape_coordination_use.edge core.slot of=sem.reshape_coordination_use key=edge kind=ref type=syntax.relation
+@sem.reshape_coordination_use.policy core.slot of=sem.reshape_coordination_use key=policy kind=ref type=sem.directive_relation_policy type=graph.value_class required=true
+@sem.reshape_coordination_use.member core.slot of=sem.reshape_coordination_use key=member kind=ref type=syntax.nominal type=syntax.clause required=true many=true
 @sem.reshape_coordination_use.assignment core.slot of=sem.reshape_coordination_use key=assignment kind=ref type=ground.reshape_coordination_member required=true many=true
+@ground.reshape_scope.required_effect core.slot of=ground.reshape_scope key=required_effect kind=ref type=sem.required_effect many=true
+@plan.reshape_goal.required_effect core.slot of=plan.reshape_goal key=required_effect kind=ref type=sem.required_effect many=true
+@plan.reshape_step.required_effect core.slot of=plan.reshape_step key=required_effect kind=ref type=sem.required_effect many=true
+@plan.reshape_step.effect_proof core.slot of=plan.reshape_step key=effect_proof kind=ref type=plan.reshape_effect_proof many=true
+@plan.reshape_method.effect_property core.slot of=plan.reshape_method key=effect_property kind=atom
+@plan.reshape_method.effect_equivalence core.slot of=plan.reshape_method key=effect_equivalence kind=atom
+@ground.reshape_preservation.origin core.slot of=ground.reshape_preservation key=origin kind=ref type=syntax.clause type=syntax.nominal required=true
+@ground.reshape_preservation.polarity_source core.slot of=ground.reshape_preservation key=polarity_source kind=ref type=syntax.clause type=syntax.nominal type=syntax.relation required=true
+@ground.reshape_preservation.polarity core.slot of=ground.reshape_preservation key=polarity enum=retain enum=prevent_change required=true
+@ground.reshape_preservation.action_span core.slot of=ground.reshape_preservation key=action_span kind=ref type=turn.lexical_span
+@ground.reshape_preservation.group core.slot of=ground.reshape_preservation key=group kind=ref type=syntax.coordination
+@ground.reshape_count.count_format core.slot of=ground.reshape_count key=count_format kind=ref type=ground.reshape_count_format
+@ground.reshape_output.count_format core.slot of=ground.reshape_output key=count_format kind=ref type=ground.reshape_count_format
+@ground.reshape_coordination_member.clause_group core.slot of=ground.reshape_coordination_member key=clause_group kind=ref type=ground.reshape_clause_group
+@ground.reshape_coordination_member.connective core.slot of=ground.reshape_coordination_member key=connective kind=string required=true
+@ground.reshape_coordination_set.clause_group core.slot of=ground.reshape_coordination_set key=clause_group kind=ref type=ground.reshape_clause_group
+@ground.reshape_coordination_set.connective core.slot of=ground.reshape_coordination_set key=connective kind=string required=true
+@sem.reshape_coordination_use.clause_group core.slot of=sem.reshape_coordination_use key=clause_group kind=ref type=ground.reshape_clause_group
+@sem.reshape_coordination_use.connective core.slot of=sem.reshape_coordination_use key=connective kind=string required=true
+@ground.reshape_coordination_member.member core.slot of=ground.reshape_coordination_member key=member kind=ref type=syntax.nominal type=syntax.clause required=true
