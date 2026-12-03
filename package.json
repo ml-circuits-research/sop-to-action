@@ -25,10 +25,14 @@
     "eval:rescore": "node eval/rescore.mjs",
     "knowledge:stats": "node tools/knowledge/stats.mjs",
     "knowledge:browser": "python3 tools/knowledge/import_browser.py",
-    "knowledge:graph": "node tools/knowledge/graph-lookup.mjs"
+    "knowledge:graph": "node tools/knowledge/graph-lookup.mjs",
+    "review:sop": "node tools/review/check-js-policy.mjs"
   },
   "engines": {
     "node": ">=22.13"
   },
-  "license": "Apache-2.0"
+  "license": "Apache-2.0",
+  "devDependencies": {
+    "acorn": "8.15.0"
+  }
 }

@@ -1,0 +1,36 @@
+name: SOP policy review
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts --no-audit
+      - run: node --test tools/review/check-js-policy.test.mjs
+      - name: Check changed production JavaScript
+        env:
+          PUSH_BASE: ${{ github.event.before }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ -n "$PR_HEAD" ]; then
+            base=$(git merge-base "$PR_BASE" "$PR_HEAD")
+            head=$PR_HEAD
+          else
+            base=$PUSH_BASE
+            head=$GITHUB_SHA
+            if [ "$base" = "0000000000000000000000000000000000000000" ]; then
+              base=$(git hash-object -w -t tree /dev/null)
+            fi
+          fi
+          npm run review:sop -- --base "$base" --head "$head"

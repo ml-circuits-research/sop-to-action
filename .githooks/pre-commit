@@ -1,0 +1,2 @@
+#!/bin/sh
+exec node tools/review/check-js-policy.mjs --staged
