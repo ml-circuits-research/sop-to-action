@@ -5,6 +5,13 @@
   when="lower.native_signature id=?signature method=?method purity=local_projection"
   emit="ground.native_lowering_match ref.refinement=?refinement ref.obligation=?obligation ref.turn=?turn ref.step=?step ref.signature=?signature"
 
+@native_lowering.record_signature graph.rule
+  when="plan.refinement_receipt refinement=?refinement turn=?turn"
+  when="plan.goal_refinement id=?refinement turn=?turn status=refined obligation=?obligation method=?method step=?step"
+  when="plan.captured_record_step id=?step obligation=?obligation turn=?turn"
+  when="lower.native_signature id=?signature method=?method purity=local_projection"
+  emit="ground.native_lowering_match ref.refinement=?refinement ref.obligation=?obligation ref.turn=?turn ref.step=?step ref.signature=?signature"
+
 @native_lowering.text_argument graph.rule stage=1
   when="ground.native_lowering_match step=?step signature=?signature"
   when="lower.native_port id=?port signature=?signature kind=string source_slot=?slot"
@@ -17,9 +24,20 @@
   when="plan.declarative_read_step id=?step different.count.field.var.slot=0 all.field.var.slot=?values"
   emit="lower.invocation_argument ref.port=?port ref.step=?step refs.reference=?values"
 
+@native_lowering.record_reference_argument graph.rule stage=1
+  when="ground.native_lowering_match step=?step signature=?signature"
+  when="lower.native_port id=?port signature=?signature kind=reference source_slot=?slot"
+  when="plan.captured_record_step id=?step different.count.field.var.slot=0 all.field.var.slot=?values"
+  emit="lower.invocation_argument ref.port=?port ref.step=?step refs.reference=?values"
+
 @native_lowering.destination graph.rule stage=1
   when="ground.native_lowering_match step=?step obligation=?obligation turn=?turn"
   when="plan.declarative_read_step id=?step scope=?scope value_demand=?demand result_role=?role"
+  emit="lower.observation_destination ref.step=?step ref.obligation=?obligation ref.turn=?turn ref.scope=?scope ref.value_demand=?demand result_role=?role"
+
+@native_lowering.record_destination graph.rule stage=1
+  when="ground.native_lowering_match step=?step obligation=?obligation turn=?turn"
+  when="plan.captured_record_step id=?step scope=?scope value_demand=?demand result_role=?role"
   emit="lower.observation_destination ref.step=?step ref.obligation=?obligation ref.turn=?turn ref.scope=?scope ref.value_demand=?demand result_role=?role"
 
 @native_lowering.invocation graph.rule stage=2

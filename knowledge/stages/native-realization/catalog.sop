@@ -49,6 +49,14 @@
 @native_cnl.unnamed_terms cnl.native_template kind=observation status=projected rank=23 field=relation
   pattern="The captured graph contains a value for {relation}. I don’t have names for the subject or that value."
 
+@native_cnl.record_candidate cnl.native_template kind=record_candidate status=projected rank=24
+  field=record_label field=record_value field=record_source
+  pattern="One possible match for “{record_label}” is “{record_value}” from {record_source}."
+
+@native_cnl.release.wordnet cnl.native_record_release source=wordnet31 name="WordNet 3.1"
+@native_cnl.release.simplewiki cnl.native_record_release source=simplewiki name="Simple English Wikipedia"
+@native_cnl.release.enwiki cnl.native_record_release source=enwiki name="English Wikipedia"
+
 @native_cnl.group_selection cnl.native_group_policy template=$native_cnl.selection scope=reply
   pattern="For {count} parts, I found observations but couldn’t determine which subjects the questions refer to."
 @native_cnl.group_scope cnl.native_group_policy template=$native_cnl.scope scope=reply

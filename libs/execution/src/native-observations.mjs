@@ -3,15 +3,14 @@ import { loadGraphRules, runGraphProgram } from '../../kernel/src/graph-rules.mj
 import { SchemaValidator } from '../../kernel/src/schema-validator.mjs';
 import { attrFirst as field, attrValues } from '../../kernel/src/sop.mjs';
 import { admitNativeLowering } from '../../lowering/src/native-lowering-contract.mjs';
-import { policy, checkObservationPorts } from './native-observation-policy.mjs';
+import { policy, checkObservationPorts, checkProjectedObservations, observationResultTypes } from './native-observation-policy.mjs';
 
 const knowledge = path => new URL('../../../knowledge/' + path + '.sop', import.meta.url);
 const rules = loadGraphRules(knowledge('stages/native-observations/rules'));
 const schema = new SchemaValidator([knowledge('schema/execution/native-observations')]);
-const resultType = 'exec.observed_relation_value';
 const dispositionType = 'exec.observation_execution_disposition';
 const receiptType = 'exec.observation_execution_receipt';
-const outputTypes = new Set([resultType, dispositionType, receiptType]);
+const outputTypes = new Set([...observationResultTypes, dispositionType, receiptType]);
 const ids = wires => new Set(wires.map(wire => wire.id));
 
 function check(condition, message) {
@@ -46,7 +45,7 @@ export function executeNativeObservations(source) {
   const circuit = new Circuit([...original, ...generated]);
   const receipts = circuit.byType(receiptType);
   const [receipt] = receipts;
-  const results = circuit.byType(resultType);
+  const results = generated.filter(wire => observationResultTypes.has(wire.type));
   const dispositions = circuit.byType(dispositionType);
   check(receipts.length === 1 && exact(dispositions.map(wire => field(wire, 'lowering')), ids(input.dispositions))
     && exact(attrValues(receipt, 'disposition'), ids(dispositions))
@@ -54,11 +53,8 @@ export function executeNativeObservations(source) {
   for (const disposition of dispositions) {
     if (field(disposition, 'status') !== 'projected') continue;
     const invocation = circuit.get(field(disposition, 'invocation'));
-    const step = circuit.get(field(invocation, 'step'));
     const observed = attrValues(disposition, 'result').map(id => circuit.get(id));
-    check(exact(observed.map(wire => field(wire, 'edge')), new Set(attrValues(step, 'edge')))
-      && exact(observed.flatMap(wire => attrValues(wire, 'evidence')), new Set(attrValues(step, 'evidence'))),
-    'projection must cover every captured edge and proof');
+    checkProjectedObservations(circuit, invocation, observed);
   }
   return { status: field(receipt, 'status'), receipt, results, dispositions, circuit };
 }

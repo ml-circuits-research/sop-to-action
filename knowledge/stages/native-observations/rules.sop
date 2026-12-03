@@ -34,9 +34,35 @@
   collect="exec.observed_relation_value invocation=?invocation min_count=1 as=?results"
   emit="exec.observation_execution_disposition ref.lowering=?lowering ref.obligation=?obligation ref.turn=?turn ref.invocation=?invocation status=projected refs.result=?results"
 
+@native_observations.record_arguments graph.rule stage=1
+  when="ground.captured_observation_method invocation=?invocation signature=?signature policy=?policy"
+  when="exec.native_observation_policy id=?policy evidence_port=?evidence_name record_port=?record_name"
+  when="lower.local_invocation id=?invocation destination=?destination all.argument=?arguments"
+  when="lower.observation_destination id=?destination result_role=?role"
+  when="lower.native_port id=?evidence_port signature=?signature name=?evidence_name"
+  when="lower.native_port id=?record_port signature=?signature name=?record_name"
+  when="lower.invocation_argument inside.id=?arguments port=?evidence_port different.count.reference=0 all.reference=?evidence"
+  when="lower.invocation_argument inside.id=?arguments port=?record_port different.count.reference=0 all.reference=?records"
+  emit="ground.captured_record_values ref.invocation=?invocation ref.destination=?destination result_role=?role refs.evidence=?evidence refs.record=?records"
+
+@native_observations.project_record graph.rule stage=2
+  when="ground.captured_observation_method invocation=?invocation obligation=?obligation turn=?turn"
+  when="ground.captured_record_values invocation=?invocation destination=?destination result_role=?role all.evidence=?evidence record=?record"
+  when="kb.record id=?record label=?label relation=?relation value=?value source=?source source_id=?source_id"
+  when="sem.native_record_evidence inside.id=?evidence record=?record relevance=?relevance"
+  collect="sem.native_record_evidence inside.id=?evidence record=?record relevance=?relevance min_count=1 as=?proofs"
+  emit="exec.observed_record_value ref.invocation=?invocation ref.destination=?destination ref.obligation=?obligation ref.turn=?turn ref.record=?record refs.evidence=?proofs string.label=?label relation=?relation string.value=?value source=?source string.source_id=?source_id result_role=?role relevance=?relevance"
+
+@native_observations.record_projected graph.rule stage=3
+  when="ground.captured_observation_method lowering=?lowering invocation=?invocation obligation=?obligation turn=?turn"
+  when="ground.captured_record_values invocation=?invocation"
+  collect="exec.observed_record_value invocation=?invocation min_count=1 as=?results"
+  emit="exec.observation_execution_disposition ref.lowering=?lowering ref.obligation=?obligation ref.turn=?turn ref.invocation=?invocation status=projected refs.result=?results"
+
 @native_observations.incomplete graph.rule stage=3
   when="ground.captured_observation_method lowering=?lowering invocation=?invocation obligation=?obligation turn=?turn"
   unless="ground.captured_observation_values invocation=?invocation"
+  unless="ground.captured_record_values invocation=?invocation"
   emit="exec.observation_execution_disposition ref.lowering=?lowering ref.obligation=?obligation ref.turn=?turn ref.invocation=?invocation status=incomplete reason=incomplete_invocation"
 
 @native_observations.unsupported_operation graph.rule stage=3

@@ -1,10 +1,10 @@
 @exec.native_observation_policy core.type of=exec.native_observation_policy closed=true
 @exec.native_observation_policy.operation core.slot of=exec.native_observation_policy key=operation kind=atom required=true
 @exec.native_observation_policy.method core.slot of=exec.native_observation_policy key=method kind=atom required=true
-@exec.native_observation_policy.subject_port core.slot of=exec.native_observation_policy key=subject_port kind=atom required=true
-@exec.native_observation_policy.predicate_port core.slot of=exec.native_observation_policy key=predicate_port kind=atom required=true
+@exec.native_observation_policy.subject_port core.slot of=exec.native_observation_policy key=subject_port kind=atom
+@exec.native_observation_policy.predicate_port core.slot of=exec.native_observation_policy key=predicate_port kind=atom
 @exec.native_observation_policy.evidence_port core.slot of=exec.native_observation_policy key=evidence_port kind=atom required=true
-@exec.native_observation_policy.edge_port core.slot of=exec.native_observation_policy key=edge_port kind=atom required=true
+@exec.native_observation_policy.edge_port core.slot of=exec.native_observation_policy key=edge_port kind=atom
 
 @exec.observed_relation_value core.type of=exec.observed_relation_value closed=true
 @exec.observed_relation_value.invocation core.slot of=exec.observed_relation_value key=invocation kind=ref type=lower.local_invocation required=true
@@ -27,10 +27,32 @@
 @exec.observation_execution_disposition.invocation core.slot of=exec.observation_execution_disposition key=invocation kind=ref type=lower.local_invocation
 @exec.observation_execution_disposition.status core.slot of=exec.observation_execution_disposition key=status kind=atom enum=projected enum=pending enum=incomplete enum=unsupported required=true
 @exec.observation_execution_disposition.reason core.slot of=exec.observation_execution_disposition key=reason kind=atom
-@exec.observation_execution_disposition.result core.slot of=exec.observation_execution_disposition key=result kind=ref type=exec.observed_relation_value many=true
+@exec.observation_execution_disposition.result core.slot of=exec.observation_execution_disposition key=result kind=ref type=exec.observed_relation_value type=exec.observed_record_value many=true
 
 @exec.observation_execution_receipt core.type of=exec.observation_execution_receipt closed=true
 @exec.observation_execution_receipt.lowering core.slot of=exec.observation_execution_receipt key=lowering kind=ref type=lower.lowering_receipt required=true
 @exec.observation_execution_receipt.turn core.slot of=exec.observation_execution_receipt key=turn kind=ref type=turn.input type=turn.syntax_input required=true
 @exec.observation_execution_receipt.disposition core.slot of=exec.observation_execution_receipt key=disposition kind=ref type=exec.observation_execution_disposition many=true
 @exec.observation_execution_receipt.status core.slot of=exec.observation_execution_receipt key=status kind=atom enum=missing_syntax enum=no_licensed_goal enum=projected enum=pending enum=incomplete enum=unsupported enum=mixed required=true
+
+@exec.native_observation_policy.record_port core.slot of=exec.native_observation_policy key=record_port kind=atom
+@exec.native_observation_policy.origin_slot core.slot of=exec.native_observation_policy key=origin_slot kind=atom required=true
+@exec.native_observation_policy.result_type core.slot of=exec.native_observation_policy key=result_type kind=atom required=true
+@exec.native_observation_policy.copy_slot core.slot of=exec.native_observation_policy key=copy_slot kind=atom many=true required=true
+@exec.native_observation_policy.proof_slot core.slot of=exec.native_observation_policy key=proof_slot kind=atom many=true
+
+@exec.observed_record_value core.type of=exec.observed_record_value closed=true
+@exec.observed_record_value.invocation core.slot of=exec.observed_record_value key=invocation kind=ref type=lower.local_invocation required=true
+@exec.observed_record_value.destination core.slot of=exec.observed_record_value key=destination kind=ref type=lower.observation_destination required=true
+@exec.observed_record_value.obligation core.slot of=exec.observed_record_value key=obligation kind=ref type=plan.goal_obligation required=true
+@exec.observed_record_value.turn core.slot of=exec.observed_record_value key=turn kind=ref type=turn.input type=turn.syntax_input required=true
+@exec.observed_record_value.record core.slot of=exec.observed_record_value key=record kind=ref type=kb.record required=true
+@exec.observed_record_value.evidence core.slot of=exec.observed_record_value key=evidence kind=ref type=sem.native_record_evidence many=true required=true
+@exec.observed_record_value.label core.slot of=exec.observed_record_value key=label kind=string required=true
+@exec.observed_record_value.relation core.slot of=exec.observed_record_value key=relation kind=atom required=true
+@exec.observed_record_value.value core.slot of=exec.observed_record_value key=value kind=string required=true
+@exec.observed_record_value.source core.slot of=exec.observed_record_value key=source kind=atom required=true
+@exec.observed_record_value.source_id core.slot of=exec.observed_record_value key=source_id kind=string required=true
+@exec.observed_record_value.result_role core.slot of=exec.observed_record_value key=result_role kind=atom enum=candidate_evidence required=true
+
+@exec.observed_record_value.relevance core.slot of=exec.observed_record_value key=relevance kind=atom enum=unresolved required=true

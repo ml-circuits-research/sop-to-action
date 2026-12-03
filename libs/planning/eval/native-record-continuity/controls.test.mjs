@@ -4,6 +4,9 @@ import { attrFirst as field, attrValues, parseSop, readVal, writeVal } from '../
 import { openKnowledgeStore } from '../../../knowledge/src/index.mjs';
 import { interpretSemanticGoals, projectNativeSemanticTurn, projectNativeRecordEvidence } from '../../../semantics/src/index.mjs';
 import { preserveSemanticGoals, refinePlanningGoals } from '../../src/index.mjs';
+import { lowerNativeRefinement } from '../../../lowering/src/index.mjs';
+import { executeNativeObservations } from '../../../execution/src/index.mjs';
+import { admitNativeObservations } from '../../../execution/src/native-observations-contract.mjs';
 
 const compile = (topics, options = {}) => topics.map((head, i) =>
   `@q${i} syntax.clause form=interrogative verb="${options.verb ?? "is"}" subject=$${options.topicSubject ? "topic" : "select"}${i} complement=$${options.topicSubject ? "select" : "topic"}${i}
@@ -30,7 +33,12 @@ function beyond(a2) {
   const a4 = refinePlanningGoals(a3.circuit);
   assert.deepEqual(a3.circuit.wires.slice(0, a2.circuit.wires.length), a2.circuit.wires);
   assert.deepEqual(a4.circuit.wires.slice(0, a3.circuit.wires.length), a3.circuit.wires);
-  assert.equal(a4.steps.length, 0);
+  assert.equal(a4.steps.length, a3.obligations.filter(wire => attrValues(wire, 'record_evidence').length).length);
+  const a5 = lowerNativeRefinement(a4.circuit);
+  const a6 = executeNativeObservations(a5.circuit);
+  assert.equal(a5.invocations.length, a4.steps.length);
+  assert.equal(a6.results.flatMap(wire => attrValues(wire, 'evidence')).length, a2.evidence.length);
+  admitNativeObservations(a6.circuit);
   assert.ok(a2.evidence.every(wire => field(wire, 'relevance') === 'unresolved'));
   assert.ok(a3.obligations.every(wire => field(wire, 'disposition') === 'open'));
   return a3;
@@ -46,6 +54,9 @@ test('a unique sourced result stays unresolved and reachable from its one obliga
   assert.deepEqual(attrValues(obligation, 'record_receipt').sort(), preserved(a2.circuit, 'sem.native_record_receipt').sort());
   assert.deepEqual(attrValues(obligation, 'record_evidence'), preserved(a2.circuit, 'sem.native_record_evidence'));
   assert.equal(field(a3.circuit.get(field(a2.evidence[0], 'record')), 'source_id'), 'fixture:saturn');
+  assert.deepEqual(a2.receipts.map(wire => field(wire, 'status')).sort(), ['matches', 'no_match']);
+  const [step] = refinePlanningGoals(a3.circuit).steps;
+  assert.deepEqual(attrValues(step, 'evidence'), a2.evidence.map(wire => wire.id));
 });
 
 test('sibling lookups retain separate provenance, and equal queries share only their actual record', () => {
@@ -159,4 +170,51 @@ test('the composed turn carries event preferences and record evidence to differe
   } finally {
     knowledgeStore.close();
   }
+});
+
+test('A4, A5, and A6 preserve both labels, relations, and sources with goal-local proof custody', () => {
+  const input = result(['Mica Crossing', 'Lúcio Vale'], { lookup(label, { relation }) {
+    const candidates = label.toLowerCase() === 'mica crossing' ? ['north.archive', 'south.catalog'] : ['oral.history'];
+    return candidates.map(source => parseSop(
+      `@${source}.${relation} kb.record label=${JSON.stringify(label)} relation=${relation} value=${JSON.stringify('  A "shared" gloss.  ')} source=${source} source_id="${source}#${relation}"`,
+    )[0]);
+  }});
+  const a3 = preserveSemanticGoals(input.circuit);
+  const a4 = refinePlanningGoals(rename(a3.circuit.wires));
+  const a5 = lowerNativeRefinement(rename(a4.circuit.wires));
+  const a6 = executeNativeObservations(rename(a5.circuit.wires));
+  assert.equal(a4.steps.length, 2);
+  assert.equal(a5.invocations.length, 2);
+  assert.equal(a6.results.length, 6);
+  assert.deepEqual(new Set(a6.results.map(wire => field(wire, 'relation'))), new Set(['description', 'kind_definition']));
+  assert.deepEqual(new Set(a6.results.map(wire => field(wire, 'source'))), new Set(['north.archive', 'south.catalog', 'oral.history']));
+  assert.equal(new Set(a6.results.map(wire => field(wire, 'value'))).size, 1);
+  const admitted = admitNativeObservations(rename(a6.circuit.wires));
+  assert.equal(admitted.results.length, 6);
+  const [first, second] = a4.steps;
+  const foreign = writeVal(field(second, 'evidence'), 'ref');
+  assert.throws(() => lowerNativeRefinement(replace(a4.circuit.wires, first.id, 'evidence', [foreign])), /captured evidence/);
+  const [firstCall, secondCall] = a5.invocations;
+  assert.throws(() => executeNativeObservations(replace(a5.circuit.wires, firstCall.id, 'destination',
+    [writeVal(field(secondCall, 'destination'), 'ref')])), /inventory|scope/);
+  const [observation] = a6.results;
+  const rival = a6.results.find(wire => field(wire, 'obligation') !== field(observation, 'obligation'));
+  assert.throws(() => admitNativeObservations(replace(a6.circuit.wires, observation.id, 'evidence',
+    [writeVal(field(rival, 'evidence'), 'ref')])), /captured provenance/);
+});
+
+test('a matched receipt alongside a budget overrun remains pending rather than losing alternative evidence', () => {
+  const a2 = result(['Chalk Basin'], { lookup(label, { relation }) {
+    return Array.from({ length: relation === 'description' ? 1 : 5 }, (_, n) => record(relation + n, label, relation));
+  } });
+  const a3 = preserveSemanticGoals(a2.circuit);
+  const a4 = refinePlanningGoals(a3.circuit);
+  assert.deepEqual(a2.receipts.map(wire => field(wire, 'status')).sort(), ['matches', 'record_budget_exceeded']);
+  assert.equal(a4.status, 'pending');
+  assert.equal(field(a4.refinements[0], 'reason'), 'record_lookup_open');
+  assert.equal(a4.steps.length, 0);
+  const a5 = lowerNativeRefinement(a4.circuit);
+  const a6 = executeNativeObservations(a5.circuit);
+  assert.equal(a6.status, 'pending');
+  assert.deepEqual(a6.results, []);
 });

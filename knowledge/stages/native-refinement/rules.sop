@@ -260,3 +260,33 @@
   unless="plan.goal_refinement turn=?turn status=refined"
   collect="plan.goal_refinement turn=?turn as=?refinements"
   emit="plan.refinement_receipt ref.preservation=?preservation ref.turn=?turn status=pending refs.refinement=?refinements"
+
+# A local projection can copy all matching records already captured for this
+# obligation. A legitimate no-match on an alternative request adds no proof.
+@native_refinement.record_method graph.rule
+  when="plan.goal_obligation id=?obligation goal=?goal turn=?turn clause=?clause refinement=information_question count.relation_scope=0 count.record_scope=1 record_scope=?scope information_demand=?demand record_evidence=?evidence"
+  when="sem.native_record_scope id=?scope goal=?goal turn=?turn clause=?clause demand=?demand"
+  when="sem.native_record_evidence id=?evidence request=?request receipt=?receipt record=?record relevance=unresolved"
+  when="plan.goal_obligation id=?obligation record_request=?request record_receipt=?receipt"
+  when="sem.native_record_request id=?request scope=?scope"
+  when="sem.native_record_receipt id=?receipt request=?request status=matches record=?record"
+  emit="ground.native_refinement_method ref.obligation=?obligation ref.turn=?turn method=captured_record_read"
+
+@native_refinement.record_lookup_open graph.rule stage=1
+  when="ground.native_refinement_method obligation=?obligation method=captured_record_read"
+  when="plan.goal_obligation id=?obligation record_receipt=?receipt"
+  when="sem.native_record_receipt id=?receipt status=?status"
+  unless="sem.native_record_receipt id=?receipt inside.status=\"matches no_match\""
+  emit="plan.refinement_blocker ref.obligation=?obligation reason=record_lookup_open ref.witness=?receipt"
+
+@native_refinement.record_step graph.rule stage=3
+  when="ground.native_refinement_method obligation=?obligation turn=?turn method=captured_record_read"
+  when="plan.goal_obligation id=?obligation record_scope=?scope all.record_evidence=?proofs"
+  when="sem.native_record_scope id=?scope demand=?demand"
+  unless="plan.refinement_blocker obligation=?obligation"
+  collect="sem.native_record_evidence inside.id=?proofs project=record min_count=1 as=?records"
+  emit="plan.captured_record_step ref.obligation=?obligation ref.turn=?turn ref.scope=?scope ref.value_demand=?demand refs.evidence=?proofs refs.record=?records result_role=candidate_evidence"
+
+@native_refinement.record_refined graph.rule stage=4
+  when="plan.captured_record_step id=?step obligation=?obligation turn=?turn"
+  emit="plan.goal_refinement ref.obligation=?obligation ref.turn=?turn method=captured_record_read status=refined ref.step=?step"

@@ -8,6 +8,8 @@ The property name comes from the admitted relation lexeme. An optional borrowed 
 
 Each `cnl.native_sentence` records its template, source, obligation where applicable, interpolation slot witnesses, and label or blocker references. `cnl.native_reply` contains the individual sentences and composed English text. The source A6 wires remain available in their original order. The entry performs only optional label reads. It uses the captured data for all semantic and execution evidence. [CNL catalog](../../../knowledge/stages/native-realization/catalog.sop) · [Rules](../../../knowledge/stages/native-realization/rules.sop) · [Schema](../../../knowledge/schema/realization/native-observations.sop)
 
+An attributed `exec.observed_record_value` renders as one possible match for its label. The candidate template keeps each captured record separate, including distinct senses with identical literal values. The record supplies each slot witness and preserves the exact relation, source release and source identifier through the sentence’s execution reference. The CNL catalog names known releases in English and uses the captured source name for other releases. Record values require no graph-label reads, and repeated composition preserves every candidate sentence.
+
 ### Repeated evidence and pending parts
 
 Pass `composeRepeated: true` to opt into compact reply text. The published

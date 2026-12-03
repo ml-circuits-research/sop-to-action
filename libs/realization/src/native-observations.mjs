@@ -17,6 +17,7 @@ const slotType = 'cnl.native_slot';
 const labelType = 'cnl.native_label';
 const templatePlanType = 'ground.native_cnl_plan';
 const templates = catalog.filter(wire => wire.type === templateType);
+const releases = catalog.filter(wire => wire.type === 'cnl.native_record_release');
 const groupPolicies = catalog.filter(wire => wire.type === 'cnl.native_group_policy');
 const [labelPolicy] = catalog.filter(wire => wire.type === 'cnl.native_label_policy');
 const defaultBudget = Number(field(labelPolicy, 'budget'));
@@ -32,6 +33,7 @@ function validate(wires, referenceWires = []) {
 }
 
 validate(catalog);
+check(new Set(releases.map(wire => field(wire, 'source'))).size === releases.length, 'duplicate record release');
 check(defaultBudget <= maximumBudget && new Set(templates.map(wire => field(wire, 'rank'))).size === templates.length,
   'invalid template ranking or label budget policy');
 for (const template of templates) {
@@ -55,10 +57,10 @@ for (const policy of groupPolicies) {
   check(counted, 'group policy must render a member count');
 }
 
-function installTemplates(factory) {
-  return templates.map(template => {
-    const id = factory.get(template.id) ? factory.nextId('native.cnl.template.') : template.id;
-    const declaration = id === template.id ? template : { ...template, id };
+function installDeclarations(factory, rows, prefix) {
+  return rows.map(wire => {
+    const id = factory.get(wire.id) ? factory.nextId(prefix) : wire.id;
+    const declaration = id === wire.id ? wire : { ...wire, id };
     factory.addWire(declaration);
     return declaration;
   });
@@ -180,8 +182,9 @@ export function realizeNativeObservations(source, options = {}) {
   const input = admitNativeObservations(source);
   const original = input.circuit.wires;
   const factory = new Circuit(original);
-  const installed = installTemplates(factory);
-  const labels = captureLabels(factory, input.results, store, budget);
+  const installed = installDeclarations(factory, templates, 'native.cnl.template.');
+  const installedReleases = installDeclarations(factory, releases, 'native.cnl.release.');
+  const labels = captureLabels(factory, input.circuit.byType('exec.observed_relation_value'), store, budget);
   const { wires } = runGraphProgram(factory.wires, rules, { addressScope: 'native_cnl' });
   const graph = new Circuit(wires);
   const plans = graph.byType(templatePlanType);
@@ -204,7 +207,10 @@ export function realizeNativeObservations(source, options = {}) {
     sentence: sentences.map(wire => wire.id), group: groups.map(wire => wire.id), text,
   }, { execution: 'ref', turn: 'ref', sentence: 'ref', group: 'ref', text: 'string' });
   const usedTemplates = new Set(sentences.map(wire => field(wire, 'template')));
-  const emitted = [...installed.filter(wire => usedTemplates.has(wire.id)), ...labels, ...slots, ...sentences, ...groupDeclarations, ...groups, reply];
+  const usedWitnesses = new Set(slots.flatMap(wire => attrValues(wire, 'witness')));
+  const usedDeclarations = [...installed.filter(wire => usedTemplates.has(wire.id)),
+    ...installedReleases.filter(wire => usedWitnesses.has(wire.id))];
+  const emitted = [...usedDeclarations, ...labels, ...slots, ...sentences, ...groupDeclarations, ...groups, reply];
   validate(emitted, original);
   return { status: input.status, text, reply, sentences, slots, labels, ...(composeRepeated ? { groups } : {}), circuit: new Circuit([...original, ...emitted]) };
 }

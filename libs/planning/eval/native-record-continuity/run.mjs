@@ -7,12 +7,16 @@ import { admittedA2, officialNativeCases } from '../../../semantics/eval/native-
 import { loadNativeDialogues } from '../../../semantics/eval/natural-dialogues/native-inputs.mjs';
 import { interpretSemanticGoals, projectNativeRecordEvidence } from '../../../semantics/src/index.mjs';
 import { preserveSemanticGoals, refinePlanningGoals } from '../../src/index.mjs';
+import { lowerNativeRefinement } from '../../../lowering/src/index.mjs';
+import { executeNativeObservations } from '../../../execution/src/index.mjs';
+import { admitNativeObservations } from '../../../execution/src/native-observations-contract.mjs';
 
 const count = () => ({
   turns: 0, goalObligations: 0, turnsWithScope: 0, scopes: 0, requests: 0, historicalRequests: 0, receipts: 0,
   singleRecordReceipts: 0, multiRecordReceipts: 0, distinctRecordsPerTurn: 0, unresolvedEvidence: 0,
   turnsWithEvidence: 0, a3RetainedEvidence: 0, a4RetainedEvidence: 0, unchangedA4Refinements: 0, newReadSteps: 0,
-  receiptStatuses: {}, recordSources: {},
+  baselineRefined: 0, augmentedRefined: 0, baselineInvocations: 0, augmentedInvocations: 0,
+  baselineResults: 0, augmentedResults: 0, projectedUnresolvedRecords: 0, receiptStatuses: {}, recordSources: {},
 });
 const all = { natural: count(), official: count() };
 const byPool = {};
@@ -31,8 +35,29 @@ function audit(a2, source, pool) {
   const unaugmentedA4 = refinePlanningGoals(baseline.circuit);
   assert.deepEqual(a3.circuit.wires.slice(0, projected.circuit.wires.length), projected.circuit.wires);
   assert.deepEqual(a4.circuit.wires.slice(0, a3.circuit.wires.length), a3.circuit.wires);
-  assert.deepEqual(a4.circuit.wires.slice(a3.circuit.wires.length),
-    unaugmentedA4.circuit.wires.slice(baseline.circuit.wires.length));
+  const unchanged = JSON.stringify(a4.circuit.wires.slice(a3.circuit.wires.length))
+    === JSON.stringify(unaugmentedA4.circuit.wires.slice(baseline.circuit.wires.length));
+  const baselineA5 = lowerNativeRefinement(unaugmentedA4.circuit);
+  const baselineA6 = executeNativeObservations(baselineA5.circuit);
+  const a5 = unchanged && !projected.scopes.length ? baselineA5 : lowerNativeRefinement(a4.circuit);
+  const a6 = a5 === baselineA5 ? baselineA6 : executeNativeObservations(a5.circuit);
+  if (a5 !== baselineA5) {
+    assert.deepEqual(a5.circuit.wires.slice(0, a4.circuit.wires.length), a4.circuit.wires);
+    assert.deepEqual(a6.circuit.wires.slice(0, a5.circuit.wires.length), a5.circuit.wires);
+  }
+  const observations = a6.results.filter(wire => wire.type === 'exec.observed_record_value');
+  if (observations.length) {
+    admitNativeObservations(a6.circuit);
+    for (const wire of observations) {
+      assert.equal(field(wire, 'relevance'), 'unresolved');
+      const record = projected.circuit.get(field(wire, 'record'));
+      for (const slot of ['label', 'relation', 'value', 'source', 'source_id']) {
+        assert.equal(field(wire, slot), field(record, slot));
+      }
+      const obligation = a3.circuit.get(field(wire, 'obligation'));
+      assert.ok(attrValues(wire, 'evidence').every(ref => attrValues(obligation, 'record_evidence').includes(ref)));
+    }
+  }
 
   const obligationByGoal = new Map(a3.obligations.map(wire => [field(wire, 'goal'), wire]));
   const a3Evidence = a3.obligations.flatMap(wire => attrValues(wire, 'record_evidence'));
@@ -67,7 +92,14 @@ function audit(a2, source, pool) {
     c.turnsWithEvidence += Number(projected.evidence.length > 0);
     c.a3RetainedEvidence += a3Evidence.length;
     c.a4RetainedEvidence += a3Evidence.filter(id => a4.circuit.get(id)).length;
-    c.unchangedA4Refinements++;
+    c.unchangedA4Refinements += Number(unchanged);
+    c.baselineRefined += unaugmentedA4.refinements.filter(wire => field(wire, 'status') === 'refined').length;
+    c.augmentedRefined += a4.refinements.filter(wire => field(wire, 'status') === 'refined').length;
+    c.baselineInvocations += baselineA5.invocations.length;
+    c.augmentedInvocations += a5.invocations.length;
+    c.baselineResults += baselineA6.results.length;
+    c.augmentedResults += a6.results.length;
+    c.projectedUnresolvedRecords += observations.length;
     c.newReadSteps += a4.steps.length - unaugmentedA4.steps.length;
     for (const receipt of projected.receipts) bump(c.receiptStatuses, field(receipt, 'status'));
     for (const record of projected.records) bump(c.recordSources, field(record, 'source'));

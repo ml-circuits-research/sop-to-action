@@ -12,9 +12,9 @@ const policy = parseSop(readFileSync(knowledge('stages/native-refinement/policy'
 const schema = new SchemaValidator([knowledge('schema/planning/native-refinement')]);
 const receiptType = 'plan.refinement_receipt';
 const refinementType = 'plan.goal_refinement';
-const stepType = 'plan.declarative_read_step';
+export const readStepTypes = new Set(['plan.declarative_read_step', 'plan.captured_record_step']);
 const subgoalType = 'plan.provisional_subgoal';
-const outputTypes = new Set([receiptType, refinementType, stepType, subgoalType, 'plan.refinement_blocker']);
+const outputTypes = new Set([receiptType, refinementType, ...readStepTypes, subgoalType, 'plan.refinement_blocker']);
 
 function check(condition, message) {
   if (!condition) throw new TypeError('Invalid A4 refinement: ' + message);
@@ -26,8 +26,23 @@ function validate(wires, referenceWires = []) {
 }
 
 validate(policy);
+const priorities = policy.filter(wire => wire.type === 'plan.native_refinement_priority');
+export const refinementReplay = new Map(policy.filter(wire => wire.type === 'plan.native_refinement_replay')
+  .map(wire => [attrFirst(wire, 'method'), attrFirst(wire, 'step_type')]));
 for (const slot of ['rank', 'reason']) {
-  check(new Set(policy.map(wire => attrFirst(wire, slot))).size === policy.length, 'ambiguous blocker policy');
+  check(new Set(priorities.map(wire => attrFirst(wire, slot))).size === priorities.length, 'ambiguous blocker policy');
+}
+
+export function projectRefinementWires(wires) {
+  const reserved = new Set(wires.map(wire => wire.id));
+  const installedPolicy = policy.map(wire => {
+    let id = wire.id;
+    while (reserved.has(id)) id += '.policy';
+    reserved.add(id);
+    return id === wire.id ? wire : { ...wire, id };
+  });
+  const { firings } = runGraphProgram([...wires, ...installedPolicy], rules, { addressScope: 'native_refinement' });
+  return firings.flatMap(firing => firing.produced.filter(wire => outputTypes.has(wire.type)));
 }
 
 /** Refine a verified native planning handoff into advisory evidence and pending work. */
@@ -40,22 +55,14 @@ export function refinePlanningGoals(source) {
     check(hasNativeRelationOrientation(lexeme, orientation), 'relation scope lacks an installed orientation');
   }
   const ids = new Set(wires.map(wire => wire.id));
-  const reserved = new Set(ids);
-  const installedPolicy = policy.map(wire => {
-    let id = wire.id;
-    while (reserved.has(id)) id += '.policy';
-    reserved.add(id);
-    return id === wire.id ? wire : { ...wire, id };
-  });
-  const { firings } = runGraphProgram([...wires, ...installedPolicy], rules, { addressScope: 'native_refinement' });
-  const produced = firings.flatMap(firing => firing.produced.filter(wire => outputTypes.has(wire.type)));
+  const produced = projectRefinementWires(wires);
   check(produced.every(wire => !ids.has(wire.id)), 'generated address conflicts with A3 evidence');
   validate(produced, wires);
   const circuit = new Circuit([...wires, ...produced]);
   const receipts = circuit.byType(receiptType);
   const [receipt] = receipts;
   const refinements = circuit.byType(refinementType);
-  const steps = circuit.byType(stepType);
+  const steps = circuit.wires.filter(wire => readStepTypes.has(wire.type));
   const provisionalSubgoals = circuit.byType(subgoalType);
   const covered = new Set(refinements.map(wire => attrFirst(wire, 'obligation')));
   check(receipts.length === 1 && refinements.length === covered.size

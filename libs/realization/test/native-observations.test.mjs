@@ -3,7 +3,7 @@ import test from 'node:test';
 import { Circuit } from '../../kernel/src/circuit.mjs';
 import { attrFirst as field, attrValues, parseSop } from '../../kernel/src/sop.mjs';
 import { openKnowledgeStore } from '../../knowledge/src/index.mjs';
-import { interpretSemanticGoals, projectNativeRelationEvidence } from '../../semantics/src/index.mjs';
+import { interpretSemanticGoals, projectNativeRecordEvidence, projectNativeRelationEvidence } from '../../semantics/src/index.mjs';
 import { preserveSemanticGoals, refinePlanningGoals } from '../../planning/src/index.mjs';
 import { lowerNativeRefinement } from '../../lowering/src/index.mjs';
 import { executeNativeObservations } from '../../execution/src/index.mjs';
@@ -84,6 +84,60 @@ test('preserves multi-value and mixed scope with native, graph-label and fallbac
   const pending = result.sentences[2];
   assert.notEqual(field(pending, 'obligation'), field(renderedValues[0], 'obligation'));
   assert.ok(attrValues(pending, 'blocker').every(id => field(result.circuit.get(id), 'obligation') === field(pending, 'obligation')));
+});
+
+test('renders each record as an attributed candidate with exact underlying source evidence', t => {
+  const syntax = parseSop(`
+@lookup syntax.clause form=interrogative verb="is" subject=$what complement=$topic
+@what syntax.nominal head="What"
+@topic syntax.nominal head="mote"
+@action syntax.clause form=imperative verb="report"`);
+  const rows = parseSop(`
+@sense.first kb.record label="mote" relation=kind_definition value="A speck of dust." source=wordnet31 source_id="fixture#one"
+@sense.second kb.record label="mote" relation=kind_definition value="A tiny blemish." source=wordnet31 source_id="fixture#two"
+@sense.third kb.record label="mote" relation=kind_definition value="A speck of dust." source=wordnet31 source_id="fixture#duplicate"
+@description kb.record label="Mote" relation=description value="The name of a fictional vessel with {record_label} on its hull." source=transfer_release source_id="fixture#three"`);
+  const knowledgeStore = openKnowledgeStore({ storage: 'memory', records: rows });
+  t.after(() => knowledgeStore.close());
+  const render = store => {
+    const semantic = projectNativeRecordEvidence(interpretSemanticGoals(syntax).circuit, { knowledgeStore: store });
+    const a6 = executeNativeObservations(lower(semantic).circuit);
+    return realizeNativeObservations(a6.circuit, {
+      composeRepeated: true,
+      knowledgeStore: { displayLabel() { assert.fail('record values are not graph terms'); } },
+    });
+  };
+  const result = render(knowledgeStore);
+  assert.equal(result.status, 'mixed');
+  assert.deepEqual(result.labels, []);
+  assert.deepEqual(result.groups, []);
+  assert.deepEqual(result.text.split('\n'), [
+    'One possible match for “Mote” is “The name of a fictional vessel with {record_label} on its hull.” from transfer_release.',
+    'One possible match for “mote” is “A speck of dust.” from WordNet 3.1.',
+    'One possible match for “mote” is “A speck of dust.” from WordNet 3.1.',
+    'One possible match for “mote” is “A tiny blemish.” from WordNet 3.1.',
+    'I haven’t established how to carry out the “report” request.',
+  ]);
+  const observed = result.sentences.slice(0, 4).map(sentence => {
+    const source = result.circuit.get(field(sentence, 'source'));
+    const record = result.circuit.get(field(source, 'record'));
+    assert.equal(source.type, 'exec.observed_record_value');
+    assert.equal(field(source, 'relevance'), 'unresolved');
+    assert.equal(field(sentence, 'obligation'), field(source, 'obligation'));
+    assert.equal(field(source, 'source_id'), field(record, 'source_id'));
+    for (const id of attrValues(sentence, 'slot')) {
+      assert.ok(attrValues(result.circuit.get(id), 'witness').includes(record.id));
+    }
+    return record.id;
+  });
+  assert.deepEqual(observed.sort(), rows.map(wire => wire.id).sort());
+  assert.notEqual(field(result.sentences[0], 'obligation'), field(result.sentences[4], 'obligation'));
+
+  const changed = render({ lookup(label, options) {
+    return knowledgeStore.lookup(label, options).filter(wire => wire.id !== 'sense.first');
+  } });
+  assert.equal(changed.sentences.length, 4);
+  assert.ok(changed.sentences.every(sentence => field(changed.circuit.get(field(sentence, 'source')), 'record') !== 'sense.first'));
 });
 
 test('a unique-term label budget is independent of edge count and missing labels remain exact terms', () => {

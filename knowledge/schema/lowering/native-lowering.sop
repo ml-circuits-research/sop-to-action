@@ -11,16 +11,16 @@
 
 @lower.invocation_argument core.type of=lower.invocation_argument closed=true
 @lower.invocation_argument.port core.slot of=lower.invocation_argument key=port kind=ref type=lower.native_port required=true
-@lower.invocation_argument.step core.slot of=lower.invocation_argument key=step kind=ref type=plan.declarative_read_step required=true
+@lower.invocation_argument.step core.slot of=lower.invocation_argument key=step kind=ref type=plan.declarative_read_step type=plan.captured_record_step required=true
 @lower.invocation_argument.text core.slot of=lower.invocation_argument key=text kind=string
-@lower.invocation_argument.reference core.slot of=lower.invocation_argument key=reference kind=ref type=sem.native_relation_evidence type=kb.edge many=true
+@lower.invocation_argument.reference core.slot of=lower.invocation_argument key=reference kind=ref type=sem.native_relation_evidence type=kb.edge type=sem.native_record_evidence type=kb.record many=true
 
 # This destination identifies a pending candidate-evidence projection result.
 @lower.observation_destination core.type of=lower.observation_destination closed=true
 @lower.observation_destination.obligation core.slot of=lower.observation_destination key=obligation kind=ref type=plan.goal_obligation required=true
-@lower.observation_destination.step core.slot of=lower.observation_destination key=step kind=ref type=plan.declarative_read_step required=true
+@lower.observation_destination.step core.slot of=lower.observation_destination key=step kind=ref type=plan.declarative_read_step type=plan.captured_record_step required=true
 @lower.observation_destination.turn core.slot of=lower.observation_destination key=turn kind=ref type=turn.input type=turn.syntax_input required=true
-@lower.observation_destination.scope core.slot of=lower.observation_destination key=scope kind=ref type=sem.native_relation_scope required=true
+@lower.observation_destination.scope core.slot of=lower.observation_destination key=scope kind=ref type=sem.native_relation_scope type=sem.native_record_scope required=true
 @lower.observation_destination.value_demand core.slot of=lower.observation_destination key=value_demand kind=ref type=sem.information_demand required=true
 @lower.observation_destination.result_role core.slot of=lower.observation_destination key=result_role kind=atom enum=candidate_evidence required=true
 
@@ -29,7 +29,7 @@
 @lower.local_invocation.signature core.slot of=lower.local_invocation key=signature kind=ref type=lower.native_signature required=true
 @lower.local_invocation.refinement core.slot of=lower.local_invocation key=refinement kind=ref type=plan.goal_refinement required=true
 @lower.local_invocation.obligation core.slot of=lower.local_invocation key=obligation kind=ref type=plan.goal_obligation required=true
-@lower.local_invocation.step core.slot of=lower.local_invocation key=step kind=ref type=plan.declarative_read_step required=true
+@lower.local_invocation.step core.slot of=lower.local_invocation key=step kind=ref type=plan.declarative_read_step type=plan.captured_record_step required=true
 @lower.local_invocation.turn core.slot of=lower.local_invocation key=turn kind=ref type=turn.input type=turn.syntax_input required=true
 @lower.local_invocation.argument core.slot of=lower.local_invocation key=argument kind=ref type=lower.invocation_argument many=true required=true
 @lower.local_invocation.destination core.slot of=lower.local_invocation key=destination kind=ref type=lower.observation_destination required=true

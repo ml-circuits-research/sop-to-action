@@ -1,17 +1,18 @@
 import { Circuit } from '../../kernel/src/circuit.mjs';
 import { SchemaValidator } from '../../kernel/src/schema-validator.mjs';
-import { attrFirst as field, attrValues } from '../../kernel/src/sop.mjs';
+import { attrFirst as field, attrValues, readVal } from '../../kernel/src/sop.mjs';
 import { dataArray, dataValue } from '../../semantics/src/syntax-goals.mjs';
 import { hasNativeRelationOrientation } from '../../semantics/src/native-property-catalog.mjs';
 import { admitGoalPreservation, sameMembership } from './goal-preservation-contract.mjs';
 
+import { projectRefinementWires, readStepTypes, refinementReplay } from './native-refinement.mjs';
+
 const schema = new SchemaValidator([new URL('../../../knowledge/schema/planning/native-refinement.sop', import.meta.url)]);
 const receiptType = 'plan.refinement_receipt';
 const refinementType = 'plan.goal_refinement';
-const stepType = 'plan.declarative_read_step';
 const subgoalType = 'plan.provisional_subgoal';
 const blockerType = 'plan.refinement_blocker';
-const admittedTypes = new Set([receiptType, refinementType, stepType, subgoalType, blockerType]);
+const admittedTypes = new Set([receiptType, refinementType, ...readStepTypes, subgoalType, blockerType]);
 const ids = wires => new Set(wires.map(wire => wire.id));
 
 function check(condition, message) {
@@ -59,7 +60,7 @@ export function admitNativeRefinement(source) {
   check(receipts.length === 1, 'expected one refinement receipt');
   const [receipt] = receipts;
   const refinements = circuit.byType(refinementType);
-  const steps = circuit.byType(stepType);
+  const steps = refinementWires.filter(wire => readStepTypes.has(wire.type));
   const blockers = circuit.byType(blockerType);
   const subgoals = circuit.byType(subgoalType);
   const turn = field(preservation.receipt, 'turn');
@@ -74,14 +75,39 @@ export function admitNativeRefinement(source) {
   const status = !refinements.length ? preservation.status
     : !refined.length ? 'pending' : refinements.length === refined.length ? 'refined' : 'mixed';
   check(field(receipt, 'status') === status, 'receipt status disagrees with its refinements');
+  const replayTypes = new Set(refinementReplay.values());
+  const replayed = new Set(refinements.filter(wire => refinementReplay.has(field(wire, 'method'))
+    || replayTypes.has(circuit.get(field(wire, 'step'))?.type)));
+  if (replayed.size) {
+    const projected = new Circuit(projectRefinementWires(preservation.circuit.wires));
+    const expectedByOwner = new Map(projected.byType(refinementType).map(wire => [field(wire, 'obligation'), wire]));
+    for (const refinement of replayed) {
+      const expected = expectedByOwner.get(field(refinement, 'obligation'));
+      const expectedStep = projected.get(field(expected, 'step'));
+      const blockers = attrValues(refinement, 'blocker').map(id => circuit.get(id));
+      const expectedBlockers = attrValues(expected, 'blocker').map(id => projected.get(id));
+      check(expected && refinementReplay.has(field(expected, 'method'))
+        && ['method', 'status', 'reason'].every(slot => field(expected, slot) === field(refinement, slot))
+        && shape(expectedStep) === shape(circuit.get(field(refinement, 'step')))
+        && sameMembership(blockers.map(shape), new Set(expectedBlockers.map(shape)))
+        && !attrValues(refinement, 'provisional_subgoal').length,
+      'record refinement changes the licensed scope or captured evidence');
+    }
+  }
   for (const refinement of refinements) {
     const obligation = circuit.get(field(refinement, 'obligation'));
     check(field(refinement, 'turn') === field(obligation, 'turn') && field(obligation, 'turn') === turn,
       'refinement cites another turn');
+    if (replayed.has(refinement)) continue;
     if (field(refinement, 'status') === 'refined') admitRead(circuit, refinement, obligation);
     else admitPending(circuit, refinement, obligation);
   }
   return { circuit, receipt, refinements, steps, status };
+}
+
+function shape(wire) {
+  return wire && JSON.stringify([wire.type, Object.keys(wire.attrs).sort().map(slot =>
+    [slot, wire.attrs[slot].map(token => JSON.stringify(readVal(token))).sort()])]);
 }
 
 function admitPending(circuit, refinement, obligation) {

@@ -80,18 +80,12 @@ export function admitNativeLowering(source) {
   for (const ports of portsBySignature.values()) {
     check(['name', 'source_slot'].every(slot => new Set(ports.map(wire => field(wire, slot))).size === ports.length),
       'signature contains competing port declarations');
-    for (const port of ports) {
-      const slot = field(port, 'source_slot');
-      check(planSchema.declaresSlot('plan.declarative_read_step', slot)
-        && planSchema.declaresRefSlot('plan.declarative_read_step', slot) === (field(port, 'kind') === 'reference'),
-      'port does not match a typed read-step source field');
-    }
   }
-  for (const disposition of dispositions) admitDisposition(circuit, disposition, turn);
+  for (const disposition of dispositions) admitDisposition(circuit, disposition, turn, portsBySignature);
   return { circuit, receipt, dispositions, invocations, status: expected };
 }
 
-function admitDisposition(circuit, disposition, turn) {
+function admitDisposition(circuit, disposition, turn, portsBySignature) {
   const refinement = circuit.get(field(disposition, 'refinement'));
   const obligation = field(refinement, 'obligation');
   const invocation = circuit.get(field(disposition, 'invocation'));
@@ -119,6 +113,10 @@ function admitDisposition(circuit, disposition, turn) {
   check(field(destination, 'step') === step.id && ['obligation', 'turn', 'scope', 'value_demand', 'result_role'].every(slot =>
     field(destination, slot) === field(step, slot)), 'invocation destination changes the original observation scope');
 
+  for (const port of portsBySignature.get(signature.id) ?? []) {
+    check(planSchema.declaresSlot(step.type, field(port, 'source_slot')),
+      'port does not match a typed step source field');
+  }
   const ports = new Set();
   for (const id of attrValues(invocation, 'argument')) {
     const argument = circuit.get(id);
@@ -130,10 +128,10 @@ function admitDisposition(circuit, disposition, turn) {
     const refs = attrValues(argument, 'reference');
     const text = field(argument, 'text');
     if (field(port, 'kind') === 'reference') {
-      check(text === undefined && (!refs.length || exact(refs, new Set(attrValues(step, slot)))),
+      check(planSchema.declaresRefSlot(step.type, slot) && text === undefined && (!refs.length || exact(refs, new Set(attrValues(step, slot)))),
         'invocation reference argument changes its captured source values');
     } else {
-      check(!refs.length && (text === undefined || text === field(step, slot)),
+      check(!planSchema.declaresRefSlot(step.type, slot) && !refs.length && (text === undefined || text === field(step, slot)),
         'invocation string argument changes its captured source value');
     }
   }

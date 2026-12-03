@@ -10,3 +10,6 @@
 @native_refinement.priority.method plan.native_refinement_priority reason=method_missing rank=12
 @native_refinement.priority.demand plan.native_refinement_priority reason=value_demand_missing rank=11
 @native_refinement.priority.selection plan.native_refinement_priority reason=relation_selection_unresolved rank=9
+@native_refinement.priority.record_lookup_open plan.native_refinement_priority reason=record_lookup_open rank=30
+
+@native_refinement.record_admission plan.native_refinement_replay method=captured_record_read step_type=plan.captured_record_step

@@ -4,6 +4,7 @@ import { loadGraphRules, runGraphProgram } from '../../kernel/src/graph-rules.mj
 import { SchemaValidator } from '../../kernel/src/schema-validator.mjs';
 import { attrFirst as field, attrValues, parseSop, readVal, writeVal } from '../../kernel/src/sop.mjs';
 import { admitNativeRefinement } from '../../planning/src/native-refinement-contract.mjs';
+import { readStepTypes } from '../../planning/src/native-refinement.mjs';
 
 const knowledge = path => new URL('../../../knowledge/' + path + '.sop', import.meta.url);
 const rules = loadGraphRules(knowledge('stages/native-lowering/rules'));
@@ -42,8 +43,7 @@ for (const signature of signatures) {
     'signature needs distinct ports');
   for (const port of ports) {
     const slot = field(port, 'source_slot');
-    check(planSchema.declaresSlot('plan.declarative_read_step', slot)
-      && planSchema.declaresRefSlot('plan.declarative_read_step', slot) === (field(port, 'kind') === 'reference'),
+    check([...readStepTypes].some(type => planSchema.declaresSlot(type, slot)),
     'signature port disagrees with its source slot');
   }
 }

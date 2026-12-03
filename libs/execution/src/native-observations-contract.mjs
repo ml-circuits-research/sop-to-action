@@ -3,13 +3,12 @@ import { SchemaValidator } from '../../kernel/src/schema-validator.mjs';
 import { attrFirst as field, attrValues } from '../../kernel/src/sop.mjs';
 import { admitNativeLowering } from '../../lowering/src/native-lowering-contract.mjs';
 import { dataArray, dataValue } from '../../semantics/src/syntax-goals.mjs';
-import { checkObservationPorts, observationInvocationState } from './native-observation-policy.mjs';
+import { checkObservationPorts, observationInvocationState, checkProjectedObservations, observationResultTypes } from './native-observation-policy.mjs';
 
 const schema = new SchemaValidator([new URL('../../../knowledge/schema/execution/native-observations.sop', import.meta.url)]);
 const receiptType = 'exec.observation_execution_receipt';
 const dispositionType = 'exec.observation_execution_disposition';
-const resultType = 'exec.observed_relation_value';
-const types = new Set([receiptType, dispositionType, resultType]);
+const types = new Set([receiptType, dispositionType, ...observationResultTypes]);
 const ids = wires => new Set(wires.map(wire => wire.id));
 const own = (record, key) => dataValue(record && Object.getOwnPropertyDescriptor(record, key));
 
@@ -57,7 +56,7 @@ export function admitNativeObservations(source) {
   check(receipts.length === 1, 'expected one observation execution receipt');
   const [receipt] = receipts;
   const dispositions = circuit.byType(dispositionType);
-  const results = circuit.byType(resultType);
+  const results = captured.filter(wire => observationResultTypes.has(wire.type));
   const turn = field(lowering.receipt, 'turn');
   check(field(receipt, 'lowering') === lowering.receipt.id && field(receipt, 'turn') === turn
     && exact(attrValues(receipt, 'disposition'), ids(dispositions))
@@ -102,18 +101,5 @@ function checkDisposition(circuit, disposition, turn) {
     return;
   }
 
-  const step = circuit.get(field(invocation, 'step'));
-  const destination = circuit.get(field(invocation, 'destination'));
-  const proofs = Map.groupBy(attrValues(step, 'evidence').map(id => circuit.get(id)), wire => field(wire, 'edge'));
-  check(exact(result.map(wire => field(wire, 'edge')), new Set(attrValues(step, 'edge'))),
-    'projected observations differ from the captured edge inventory');
-  for (const observed of result) {
-    const edge = circuit.get(field(observed, 'edge'));
-    check(field(observed, 'invocation') === invocation.id && field(observed, 'destination') === destination.id
-      && field(observed, 'turn') === turn && field(observed, 'obligation') === obligation
-      && field(observed, 'result_role') === field(destination, 'result_role')
-      && ['subject', 'predicate', 'object', 'source', 'source_id'].every(slot => field(observed, slot) === field(edge, slot))
-      && exact(attrValues(observed, 'evidence'), ids(proofs.get(edge.id) ?? [])),
-    'observation changes its captured provenance or destination');
-  }
+  checkProjectedObservations(circuit, invocation, result);
 }

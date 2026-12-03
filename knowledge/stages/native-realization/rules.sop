@@ -2,6 +2,24 @@
   when="exec.observed_relation_value id=?source obligation=?obligation"
   emit="ground.native_cnl_source ref.source=?source ref.obligation=?obligation kind=observation status=projected reason=none refinement=none section=1"
 
+@native_cnl.record_candidate_source graph.rule
+  when="exec.observed_record_value id=?source obligation=?obligation record=?record label=?label relation=?relation value=?value source_id=?source_id result_role=candidate_evidence relevance=unresolved"
+  emit="ground.native_cnl_source ref.source=?source ref.obligation=?obligation kind=record_candidate status=projected reason=none refinement=none section=1"
+  emit="cnl.native_slot ref.source=?source name=record_label string.value=?label ref.witness=?record"
+  emit="cnl.native_slot ref.source=?source name=record_value string.value=?value ref.witness=?record"
+  emit="cnl.native_slot ref.source=?source name=record_relation string.value=?relation ref.witness=?record"
+  emit="cnl.native_slot ref.source=?source name=record_source_id string.value=?source_id ref.witness=?record"
+
+@native_cnl.record_release_name graph.rule
+  when="exec.observed_record_value id=?source record=?record source=?provider"
+  when="cnl.native_record_release id=?release source=?provider name=?name"
+  emit="cnl.native_slot ref.source=?source name=record_source string.value=?name ref.witness=?record ref.witness=?release"
+
+@native_cnl.record_release_literal graph.rule
+  when="exec.observed_record_value id=?source record=?record source=?provider"
+  unless="cnl.native_record_release source=?provider"
+  emit="cnl.native_slot ref.source=?source name=record_source string.value=?provider ref.witness=?record"
+
 @native_cnl.disposition_source graph.rule
   when="exec.observation_execution_disposition id=?source lowering=?lowering obligation=?obligation status=?status reason=?reason different.status=projected"
   when="lower.refinement_disposition id=?lowering refinement=?refinement"

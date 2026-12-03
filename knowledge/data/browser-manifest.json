@@ -1,7 +1,7 @@
 {
-  "bytes": 944750592,
+  "bytes": 944914432,
   "maxBytes": 1073741824,
-  "sqliteSha256": "301be31e0cf14f31df99c9179a40c389243f4930154a639029ae1e8eb2171d10",
+  "sqliteSha256": "f8c7ac7769bf40f8706f67f7a438346dda9a7bce4a2a81a74c350557f09ffa85",
   "records": {
     "simplewiki": 241787,
     "enwiki": 3708,
@@ -71,14 +71,14 @@
   "catalog": {
     "manifestSha256": "692ea140cb1028397dfc8dad3a99f03aacd9a9631c73bc8968601ef9d8f5a1c1",
     "validation": {
-      "coreDeclarations": 1012,
-      "concreteWires": 1330,
-      "graphRules": 377
+      "coreDeclarations": 1045,
+      "concreteWires": 1353,
+      "graphRules": 390
     },
-    "wires": 2342,
-    "slots": 10659,
-    "references": 65,
-    "declarations": 1009,
+    "wires": 2398,
+    "slots": 10946,
+    "references": 67,
+    "declarations": 1042,
     "sources": [
       {
         "world": "a2.command-catalog",
@@ -420,50 +420,50 @@
         "world": "a4.refinement",
         "source": "stages/native-refinement/policy.sop",
         "path": "stages/native-refinement/policy.sop",
-        "sha256": "933d5d227bba35055d37b799d6c42521fee53499902bb7f6a2a349c1bf8b4123",
-        "wires": 12
+        "sha256": "3e66e8135aa92de637c87ad9dd69abfdddb7a59947da2508f0447a44213fd80e",
+        "wires": 14
       },
       {
         "world": "a4.refinement",
         "source": "stages/native-refinement/rules.sop",
         "path": "stages/native-refinement/rules.sop",
-        "sha256": "86b1aa4ee593d0eceb82b214c994c14bc0601b5b564e8107bef9fa13f80e180a",
-        "wires": 39
+        "sha256": "c025e9344a3abb2499c93d09e2e3dcd5928b8a59ec13633bb6592c563ff43045",
+        "wires": 43
       },
       {
         "world": "a5",
         "source": "stages/native-lowering/rules.sop",
         "path": "stages/native-lowering/rules.sop",
-        "sha256": "9a17e609deb401b84e03161b611710af37d584ff4487f18df67b290b9f678e74",
-        "wires": 11
+        "sha256": "928ba7900452b00000fe081316f3cfca93e9b0d6aa5373905d030f54742676ae",
+        "wires": 14
       },
       {
         "world": "a5",
         "source": "stages/native-lowering/signatures.sop",
         "path": "stages/native-lowering/signatures.sop",
-        "sha256": "2cf5d40e5cd8c4ff2d700c02a3bc7869bb4fb43125d3823a23b279d8a7814009",
-        "wires": 5
+        "sha256": "3f03d5c3f93f5ff78e0f8f5adb8fc8531768fde9ccfde3095898fe5ccfb71f32",
+        "wires": 8
       },
       {
         "world": "a6",
         "source": "stages/native-observations/catalog.sop",
         "path": "stages/native-observations/catalog.sop",
-        "sha256": "5e74748eab75930dd37dc11248da5e6da6317c0a4d2b27748f13d4b250ff4dce",
-        "wires": 1
+        "sha256": "5f50b47435f17c621183950077450948dcc4f102a3b7ca7a7e64460a551b5afb",
+        "wires": 2
       },
       {
         "world": "a6",
         "source": "stages/native-observations/rules.sop",
         "path": "stages/native-observations/rules.sop",
-        "sha256": "dd6bef3af124c6a1c57ce8cb2af7982925d03507acc4166b6ce781f12076492b",
-        "wires": 11
+        "sha256": "63f53f0ee93ff6a816c93bba86610d8b0c9e755ee7d4cb1654d74629471ab58e",
+        "wires": 14
       },
       {
         "world": "a7",
         "source": "stages/native-realization/catalog.sop",
         "path": "stages/native-realization/catalog.sop",
-        "sha256": "2b01c2f4250e990737b6d835912bfba1023122b7b92175c432053f278178ef4f",
-        "wires": 43
+        "sha256": "290d20fbb40b228707c0b1b4d4d73a6309e1cade846f8a71266872970f184d34",
+        "wires": 47
       },
       {
         "world": "a7",
@@ -476,8 +476,8 @@
         "world": "a7",
         "source": "stages/native-realization/rules.sop",
         "path": "stages/native-realization/rules.sop",
-        "sha256": "4889dbff6bba2550c12676a790fb8601f4cacd25ee22c7a245af99dcb09cf13f",
-        "wires": 14
+        "sha256": "05ad6a8c7e1e6a8e49071bf6588bddd137c44bc3cc928c857267d2b876944d3a",
+        "wires": 17
       },
       {
         "world": "schema.a2",
@@ -623,29 +623,29 @@
         "world": "schema.a4-refinement",
         "source": "schema/planning/native-refinement.sop",
         "path": "schema/planning/native-refinement.sop",
-        "sha256": "ed3fcb20de0a214ddea79b9fb991b22470c24bdc8683b89e6584698579621322",
-        "wires": 41
+        "sha256": "0330564a58170a4ccfee12835261103a70da311363473144db3155d646c05a7e",
+        "wires": 52
       },
       {
         "world": "schema.a5",
         "source": "schema/lowering/native-lowering.sop",
         "path": "schema/lowering/native-lowering.sop",
-        "sha256": "db28c39e0d300bf010688b11ba643c3bf7a16520c3749ff9530ed9d586c3438a",
+        "sha256": "cf11c8e97221300b1348f3c77eff1982c6700f2ce4b4bc16e5c3803f5ccf7566",
         "wires": 41
       },
       {
         "world": "schema.a6",
         "source": "schema/execution/native-observations.sop",
         "path": "schema/execution/native-observations.sop",
-        "sha256": "c543c7395bea64ad7038be4bcbedf6731c8f3860ee3422992fa32a3a39aa7e8d",
-        "wires": 33
+        "sha256": "84b77ee3a10adb0146756c698cca8a4437f9734cb3d7676fa156476fea3ce73d",
+        "wires": 52
       },
       {
         "world": "schema.a7",
         "source": "schema/realization/native-observations.sop",
         "path": "schema/realization/native-observations.sop",
-        "sha256": "01c67fc1584eab8f526449d6e7a6f0bdeed27b5f327d23ffd36ba9b689d18362",
-        "wires": 62
+        "sha256": "f79e171abbfb8117786e43e9e5315f3c6ee27f4f819abff342b2722ad94e56c1",
+        "wires": 65
       },
       {
         "world": "schema.graph-rules",
