@@ -70,7 +70,17 @@ try {
     info.indexedLabelPairs = db.prepare('SELECT COUNT(*) AS n FROM alias').get().n;
   }
   info.assertions = info.records + (info.graphEdges ?? 0);
-  info.totalWires = info.assertions + (info.indexedLabelPairs ?? 0);
+  info.dataWires = info.assertions + (info.indexedLabelPairs ?? 0);
+  if (db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='sop_wire'").get()) {
+    const byType = db.prepare('SELECT type, COUNT(*) AS n FROM sop_wire GROUP BY type ORDER BY type').all();
+    info.sopCatalog = {
+      worlds: db.prepare('SELECT COUNT(*) AS n FROM sop_world').get().n,
+      sources: db.prepare('SELECT COUNT(*) AS n FROM sop_source').get().n,
+      wires: byType.reduce((sum, row) => sum + row.n, 0),
+      byType: Object.fromEntries(byType.map(({ type, n }) => [type, n])),
+    };
+  }
+  info.totalWires = info.dataWires + (info.sopCatalog?.wires ?? 0);
   if (values.distinct) {
     info.distinctNormalizedLabels = db.prepare('SELECT COUNT(*) AS n FROM (SELECT label FROM records GROUP BY label)').get().n;
     info.distinctRelations = db.prepare('SELECT COUNT(DISTINCT relation) AS n FROM records').get().n;

@@ -1,0 +1,130 @@
+# Lexical policy wires read by the native choice and response role stages.
+@choice.selector_word core.type of=choice.selector_word closed=true
+@choice.selector_word.surface core.slot of=choice.selector_word key=surface kind=string many=true required=true
+
+@choice.set_relation_marker core.type of=choice.set_relation_marker closed=true
+@choice.set_relation_marker.marker core.slot of=choice.set_relation_marker key=marker kind=string many=true required=true
+
+@choice.parallel_join core.type of=choice.parallel_join closed=true
+@choice.parallel_join.conjunction core.slot of=choice.parallel_join key=conjunction kind=string many=true required=true
+
+@choice.sequence_marker core.type of=choice.sequence_marker closed=true
+@choice.sequence_marker.marker core.slot of=choice.sequence_marker key=marker kind=string many=true required=true
+
+@choice.enumerator core.type of=choice.enumerator closed=true
+@choice.enumerator.family core.slot of=choice.enumerator key=family kind=atom enum=alphabetic enum=numeric required=true
+@choice.enumerator.surface core.slot of=choice.enumerator key=surface kind=string many=true required=true
+
+@constraint.response_predicate core.type of=constraint.response_predicate closed=true
+@constraint.response_predicate.verb core.slot of=constraint.response_predicate key=verb kind=atom many=true required=true
+@constraint.response_predicate.frame core.slot of=constraint.response_predicate key=frame kind=atom enum=response enum=anaphoric_output enum=anaphoric_style enum=partition enum=quantity_limit required=true
+
+@constraint.response_marker core.type of=constraint.response_marker closed=true
+@constraint.response_marker.marker core.slot of=constraint.response_marker key=marker kind=atom many=true required=true
+
+@constraint.response_anaphor core.type of=constraint.response_anaphor closed=true
+@constraint.response_anaphor.head core.slot of=constraint.response_anaphor key=head kind=atom many=true required=true
+
+@constraint.response_nominal_dependent core.type of=constraint.response_nominal_dependent closed=true
+@constraint.response_nominal_dependent.word core.slot of=constraint.response_nominal_dependent key=word kind=atom many=true required=true
+
+@constraint.response_anchor core.type of=constraint.response_anchor closed=true
+@constraint.response_anchor.marker core.slot of=constraint.response_anchor key=marker kind=atom required=true
+@constraint.response_anchor.dependent core.slot of=constraint.response_anchor key=dependent kind=atom
+@constraint.response_anchor.head core.slot of=constraint.response_anchor key=head kind=atom many=true required=true
+@constraint.response_anchor.bare core.slot of=constraint.response_anchor key=bare kind=atom enum=yes
+
+@constraint.response_unit core.type of=constraint.response_unit closed=true
+@constraint.response_unit.head core.slot of=constraint.response_unit key=head kind=atom many=true required=true
+@constraint.response_unit.unit core.slot of=constraint.response_unit key=unit kind=atom required=true
+
+@constraint.response_quantity_floor core.type of=constraint.response_quantity_floor closed=true
+@constraint.response_quantity_floor.amount core.slot of=constraint.response_quantity_floor key=amount kind=integer min=0 required=true
+
+@constraint.response_cardinal core.type of=constraint.response_cardinal closed=true
+@constraint.response_cardinal.word core.slot of=constraint.response_cardinal key=word kind=atom many=true required=true
+@constraint.response_cardinal.amount core.slot of=constraint.response_cardinal key=amount kind=integer min=0 required=true
+
+@constraint.response_format core.type of=constraint.response_format closed=true
+@constraint.response_format.head core.slot of=constraint.response_format key=head kind=atom required=true
+@constraint.response_format.format core.slot of=constraint.response_format key=format kind=atom required=true
+
+@constraint.response_style core.type of=constraint.response_style closed=true
+@constraint.response_style.modifier core.slot of=constraint.response_style key=modifier kind=atom many=true required=true
+@constraint.response_style.style core.slot of=constraint.response_style key=style kind=atom required=true
+
+@constraint.response_choice core.type of=constraint.response_choice closed=true
+@constraint.response_choice.first core.slot of=constraint.response_choice key=first kind=atom required=true
+@constraint.response_choice.second core.slot of=constraint.response_choice key=second kind=atom required=true
+@constraint.response_choice.conjunction core.slot of=constraint.response_choice key=conjunction kind=atom required=true
+@constraint.response_choice.format core.slot of=constraint.response_choice key=format kind=atom required=true
+
+@constraint.response_partition_marker core.type of=constraint.response_partition_marker closed=true
+@constraint.response_partition_marker.marker core.slot of=constraint.response_partition_marker key=marker kind=atom required=true
+
+@constraint.response_output_object core.type of=constraint.response_output_object closed=true
+@constraint.response_output_object.head core.slot of=constraint.response_output_object key=head kind=atom many=true required=true
+
+@constraint.response_output_determiner core.type of=constraint.response_output_determiner closed=true
+@constraint.response_output_determiner.word core.slot of=constraint.response_output_determiner key=word kind=atom many=true required=true
+
+@constraint.response_output_dependent core.type of=constraint.response_output_dependent closed=true
+@constraint.response_output_dependent.word core.slot of=constraint.response_output_dependent key=word kind=atom many=true required=true
+
+@constraint.response_quantity_dependent core.type of=constraint.response_quantity_dependent closed=true
+@constraint.response_quantity_dependent.word core.slot of=constraint.response_quantity_dependent key=word kind=atom required=true
+
+@constraint.response_format_compound core.type of=constraint.response_format_compound closed=true
+@constraint.response_format_compound.word core.slot of=constraint.response_format_compound key=word kind=atom required=true
+@constraint.response_format_compound.head core.slot of=constraint.response_format_compound key=head kind=atom many=true required=true
+@constraint.response_format_compound.format core.slot of=constraint.response_format_compound key=format kind=atom required=true
+
+@constraint.response_production core.type of=constraint.response_production closed=true
+@constraint.response_production.verb core.slot of=constraint.response_production key=verb kind=atom many=true required=true
+
+@constraint.response_polite_modal core.type of=constraint.response_polite_modal closed=true
+@constraint.response_polite_modal.auxiliary core.slot of=constraint.response_polite_modal key=auxiliary kind=atom many=true required=true
+@constraint.response_polite_modal.subject core.slot of=constraint.response_polite_modal key=subject kind=atom required=true
+
+@constraint.response_deontic_modal core.type of=constraint.response_deontic_modal closed=true
+@constraint.response_deontic_modal.auxiliary core.slot of=constraint.response_deontic_modal key=auxiliary kind=atom many=true required=true
+
+@constraint.response_exclusive core.type of=constraint.response_exclusive closed=true
+@constraint.response_exclusive.modifier core.slot of=constraint.response_exclusive key=modifier kind=atom many=true required=true
+
+@constraint.response_containment core.type of=constraint.response_containment closed=true
+@constraint.response_containment.verb core.slot of=constraint.response_containment key=verb kind=atom many=true required=true
+
+@constraint.response_existential core.type of=constraint.response_existential closed=true
+@constraint.response_existential.verb core.slot of=constraint.response_existential key=verb kind=atom required=true
+@constraint.response_existential.subject core.slot of=constraint.response_existential key=subject kind=atom required=true
+
+@constraint.response_layout_participle core.type of=constraint.response_layout_participle closed=true
+@constraint.response_layout_participle.verb core.slot of=constraint.response_layout_participle key=verb kind=atom many=true required=true
+
+@constraint.response_bound core.type of=constraint.response_bound closed=true
+@constraint.response_bound.first core.slot of=constraint.response_bound key=first kind=atom kind=string many=true required=true
+@constraint.response_bound.second core.slot of=constraint.response_bound key=second kind=atom kind=string many=true
+@constraint.response_bound.third core.slot of=constraint.response_bound key=third kind=atom kind=string many=true
+@constraint.response_bound.comparator core.slot of=constraint.response_bound key=comparator kind=atom enum=at_least enum=at_most enum=less_than enum=greater_than required=true
+
+@constraint.response_bound_marker core.type of=constraint.response_bound_marker closed=true
+@constraint.response_bound_marker.marker core.slot of=constraint.response_bound_marker key=marker kind=atom kind=string many=true required=true
+@constraint.response_bound_marker.comparator core.slot of=constraint.response_bound_marker key=comparator kind=atom enum=at_least enum=at_most enum=less_than enum=greater_than required=true
+
+@constraint.response_bound_edge_prefix core.type of=constraint.response_bound_edge_prefix closed=true
+@constraint.response_bound_edge_prefix.marker core.slot of=constraint.response_bound_edge_prefix key=marker kind=atom many=true required=true
+
+@constraint.response_limit_marker core.type of=constraint.response_limit_marker closed=true
+@constraint.response_limit_marker.marker core.slot of=constraint.response_limit_marker key=marker kind=atom required=true
+@constraint.response_limit_marker.comparator core.slot of=constraint.response_limit_marker key=comparator kind=atom enum=at_least enum=at_most enum=less_than enum=greater_than required=true
+
+@constraint.response_unit_production core.type of=constraint.response_unit_production closed=true
+@constraint.response_unit_production.verb core.slot of=constraint.response_unit_production key=verb kind=atom many=true required=true
+
+@constraint.response_quantity_property core.type of=constraint.response_quantity_property closed=true
+@constraint.response_quantity_property.verb core.slot of=constraint.response_quantity_property key=verb kind=atom many=true required=true
+
+@constraint.response_exceedance core.type of=constraint.response_exceedance closed=true
+@constraint.response_exceedance.verb core.slot of=constraint.response_exceedance key=verb kind=atom many=true required=true
+@constraint.response_exceedance.comparator core.slot of=constraint.response_exceedance key=comparator kind=atom enum=at_least enum=at_most enum=less_than enum=greater_than required=true

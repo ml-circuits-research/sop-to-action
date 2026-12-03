@@ -2,13 +2,14 @@ import { DatabaseSync } from 'node:sqlite';
 import { parseSop, attrFirst } from '../../kernel/src/sop.mjs';
 import { graphIndex, splitTerm } from './graph.mjs';
 import { normalizeLabel } from './label.mjs';
+import { memorySopCatalog, sqliteSopCatalog } from './sop-catalog.mjs';
 export { normalizeLabel } from './label.mjs';
 
 function queryOptions(limit) {
   if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100) throw new RangeError('Use a limit between 1 and 100.');
 }
 
-export function openKnowledgeStore({ storage = 'sqlite', path, records = [], edges = [], aliases = [] } = {}) {
+export function openKnowledgeStore({ storage = 'sqlite', path, records = [], edges = [], aliases = [], sopSources = [] } = {}) {
   if (storage === 'memory') {
     const labels = new Map();
     const graphLabels = new Map();
@@ -48,6 +49,7 @@ export function openKnowledgeStore({ storage = 'sqlite', path, records = [], edg
     }
     return {
       graphAvailable: true,
+      sopCatalog: memorySopCatalog(sopSources),
       resolve(label, limit = 8, namespace, scope) {
         queryOptions(limit);
         return [...(graphLabels.get(normalizeLabel(label)) ?? [])]
@@ -88,7 +90,7 @@ export function openKnowledgeStore({ storage = 'sqlite', path, records = [], edg
   const db = new DatabaseSync(path, { readOnly: true });
   try {
     const version = db.prepare('PRAGMA user_version').get().user_version;
-    if (version !== 1) throw new Error(`Unsupported knowledge pack version ${version}`);
+    if (version !== 1 && version !== 2) throw new Error(`Unsupported knowledge pack version ${version}`);
     const graph = db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='graph_sources'").get()
       ? graphIndex(db) : null;
     const byLabel = db.prepare('SELECT sop FROM records WHERE label = ? ORDER BY id LIMIT ?');
@@ -97,6 +99,7 @@ export function openKnowledgeStore({ storage = 'sqlite', path, records = [], edg
     const qualifiedByRelation = db.prepare('SELECT sop FROM records WHERE label = ? AND relation = ? ORDER BY id');
     return {
       graphAvailable: Boolean(graph),
+      sopCatalog: version === 2 ? sqliteSopCatalog(db) : memorySopCatalog([]),
       resolve(label, limit = 8, namespace, scope) { queryOptions(limit); return graph?.resolve(label, limit, namespace, scope) ?? []; },
       displayLabel(iri) { return graph?.displayLabel(iri); },
       neighbors(iri, options = {}) { queryOptions(options.limit ?? 8); return graph?.neighbors(iri, options) ?? []; },

@@ -10,6 +10,8 @@ import { SchemaValidator } from '../../src/core/schema-validator.mjs';
 import { normalizeLabel } from '../../src/knowledge-pack/store.mjs';
 import { splitTerm } from '../../src/knowledge-pack/graph.mjs';
 import { buildPack } from './build.mjs';
+import { ingestSopCatalog, readCatalogManifest } from './sop-catalog.mjs';
+import { upgradeBrowserPack } from './upgrade-browser.mjs';
 
 const knowledge = fileURLToPath(new URL('../../knowledge/', import.meta.url));
 const catalog = JSON.parse(readFileSync(join(knowledge,'sources/graphs.json')));
@@ -45,7 +47,8 @@ function terms(db) {
   };
 }
 
-export async function buildBrowser({ path, inputs, articles, englishArticles, definitions, maxBytes = GIB, sources = Object.keys(catalog) }) {
+export async function buildBrowser({ path, inputs, articles, englishArticles, definitions, maxBytes = GIB, sources = Object.keys(catalog), sopManifest }) {
+  const sopInput = sopManifest && readCatalogManifest(sopManifest);
   const tmp = path + '.part-' + randomUUID();
   mkdirSync(dirname(path), { recursive: true });
   let db;
@@ -133,21 +136,35 @@ export async function buildBrowser({ path, inputs, articles, englishArticles, de
       db.prepare('INSERT INTO label_sources VALUES (?,?,?,?)').run(origin,JSON.stringify(labelReleases[origin]),rows,sha256);
     }
     db.exec('CREATE INDEX edge_out ON edge(s,p); CREATE INDEX edge_in ON edge(o,p); COMMIT;');
+    if (sopInput) db.exec('PRAGMA journal_mode=DELETE; PRAGMA synchronous=FULL; PRAGMA foreign_keys=ON;');
+    const sop = sopInput && ingestSopCatalog(db, sopInput);
     if (db.prepare('PRAGMA quick_check').get().quick_check !== 'ok') throw new Error('Portable index failed integrity check');
     db.close(); db = null;
     const bytes = statSync(tmp).size;
     if (bytes > maxBytes) throw new Error('Portable index exceeds byte budget');
     renameSync(tmp,path);
-    return { bytes,maxBytes,records,edges:totals };
+    return { bytes,maxBytes,records,edges:totals, ...(sop && { format: 2, catalog: sop }) };
   } finally { db?.close(); if (existsSync(tmp)) rmSync(tmp); }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const data = join(knowledge,'data');
   const inputs = join(data, 'browser-inputs');
-  console.log(JSON.stringify(await buildBrowser({
-    path: join(data, 'browser.sqlite'), inputs, articles: join(data, 'simplewiki.sop.gz'),
-    englishArticles: join(data, 'enwiki.sop.gz'),
-    definitions: join(inputs, 'wordnet31.kind-definitions.sop.gz'),
-  }), null, 2));
+  const legacy = process.argv.slice(2).join(' ') === '--legacy';
+  if (process.argv.length > 2 && !legacy) throw new Error('Supported option: --legacy');
+  const archived = join(data, 'browser-v1.sqlite');
+  if (existsSync(archived)) {
+    console.log(JSON.stringify(await upgradeBrowserPack({ source: archived, archiveOnly: legacy }), null, 2));
+  } else {
+    const candidate = join(data, 'browser-v1.sqlite-part-' + randomUUID());
+    try {
+      await buildBrowser({
+        path: candidate, inputs, articles: join(data, 'simplewiki.sop.gz'), englishArticles: join(data, 'enwiki.sop.gz'),
+        definitions: join(inputs, 'wordnet31.kind-definitions.sop.gz'),
+      });
+      console.log(JSON.stringify(await upgradeBrowserPack({ source: candidate, archiveOnly: legacy }), null, 2));
+    } finally {
+      if (existsSync(candidate)) rmSync(candidate);
+    }
+  }
 }

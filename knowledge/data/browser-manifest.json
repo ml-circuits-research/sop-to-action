@@ -1,7 +1,7 @@
 {
-  "bytes": 938663936,
+  "bytes": 944275456,
   "maxBytes": 1073741824,
-  "sqliteSha256": "1057a0ca6977596c7ec8beb1b4371013d23b79540a7708f0d105a27cad096d84",
+  "sqliteSha256": "d29c8a76630a99963929308b65300f8cd9df72512b7413ba430be4086aec607d",
   "records": {
     "simplewiki": 241787,
     "enwiki": 3708,
@@ -66,5 +66,581 @@
     "multilineOpeningBlocks": 6214,
     "previousSopSha256": "27f3bb65b1b79f1008f95fad01529399f848bbc8cbaff5e0ee506f8c0b89c1e7",
     "sopGzipSha256": "fda4dbbadd1cc4ec10fd04e31447166c6aa1799fd637b7c45e965ae5cc3275d3"
-  }
+  },
+  "format": 2,
+  "catalog": {
+    "manifestSha256": "1fb5f9493d0bcdeb97a794d43c9c5854395a98a7812d230e19951bba2f00a994",
+    "validation": {
+      "coreDeclarations": 890,
+      "concreteWires": 1276,
+      "graphRules": 359
+    },
+    "wires": 2166,
+    "slots": 9880,
+    "references": 34,
+    "declarations": 887,
+    "sources": [
+      {
+        "world": "a2.command-catalog",
+        "source": "stages/command-roles/catalog.sop",
+        "path": "stages/command-roles/catalog.sop",
+        "sha256": "f052ddc0d2a9247164a6af3293237f0a12dc19c02eafd454de607e7f4b009610",
+        "wires": 18
+      },
+      {
+        "world": "a2.conversation-roles",
+        "source": "stages/conversation-roles/catalog.sop",
+        "path": "stages/conversation-roles/catalog.sop",
+        "sha256": "f68d30ad7ce5acf1121cce57e06be47828ae7a5fcc2bc116ebfd6b78bbb78f54",
+        "wires": 13
+      },
+      {
+        "world": "a2.conversation-roles",
+        "source": "stages/conversation-roles/rules.sop",
+        "path": "stages/conversation-roles/rules.sop",
+        "sha256": "37e8b37613d79a0007a9a80d8c6438191e7eeadf36bc4cc74b46571837aadde7",
+        "wires": 14
+      },
+      {
+        "world": "a2.goal-role-alternatives",
+        "source": "stages/goal-role-alternatives/catalog.sop",
+        "path": "stages/goal-role-alternatives/catalog.sop",
+        "sha256": "35d66d2f38c7033b5d7c7189318141e440c59970dc73a01057da349f78da66c1",
+        "wires": 6
+      },
+      {
+        "world": "a2.goal-role-alternatives",
+        "source": "stages/goal-role-alternatives/rules.sop",
+        "path": "stages/goal-role-alternatives/rules.sop",
+        "sha256": "61af2cc95e5e2969334bf15a08bb9f9670b4f7bbb3ac42e0b05e449f73b1a74d",
+        "wires": 18
+      },
+      {
+        "world": "a2.information-demands",
+        "source": "stages/information-demands/catalog.sop",
+        "path": "stages/information-demands/catalog.sop",
+        "sha256": "f4869596c504d36b4edc3b57ddcd0f42a90004021c07deadc56bfb2741ca1b87",
+        "wires": 32
+      },
+      {
+        "world": "a2.information-demands.rules",
+        "source": "stages/information-demands/rules.sop",
+        "path": "stages/information-demands/rules.sop",
+        "sha256": "46c2442464bef42bb5fc91214a82d6b86fbdc690ce633f811ba67fd1f62dfab4",
+        "wires": 13
+      },
+      {
+        "world": "a2.native-event-frames",
+        "source": "stages/native-event-frames/rules.sop",
+        "path": "stages/native-event-frames/rules.sop",
+        "sha256": "309b6d3f2e7093c3ca3beb6f423a773e6b7b25b3c06052c3ee51fbc2df1804ee",
+        "wires": 21
+      },
+      {
+        "world": "a2.native-event-role-preferences",
+        "source": "stages/native-event-role-preferences/catalog.sop",
+        "path": "stages/native-event-role-preferences/catalog.sop",
+        "sha256": "d82a0e7b7091697aa0cb7617051a54a17131c273dce67e45f2083ff59146122f",
+        "wires": 2
+      },
+      {
+        "world": "a2.native-event-role-preferences",
+        "source": "stages/native-event-role-preferences/rules.sop",
+        "path": "stages/native-event-role-preferences/rules.sop",
+        "sha256": "70039b33b044aadc4a3c68fa4fc49d9a0739e5d891ae87b6d6ea70aea0c0bd3a",
+        "wires": 4
+      },
+      {
+        "world": "a2.native-preferences",
+        "source": "preferences/defaults/native-graph-budget.sop",
+        "path": "preferences/defaults/native-graph-budget.sop",
+        "sha256": "1b7f6ce0a11899697193e1b82e3d3253dec5e7a93629774555412bb4d837f952",
+        "wires": 1
+      },
+      {
+        "world": "a2.native-preferences",
+        "source": "preferences/defaults/native-semantic-strategies.sop",
+        "path": "preferences/defaults/native-semantic-strategies.sop",
+        "sha256": "52701a78904e983568ee37adef78f6d3fd84c0e1ba4d9eb52171d2a60fc18588",
+        "wires": 2
+      },
+      {
+        "world": "a2.native-preferences",
+        "source": "preferences/defaults/semantic-context-window.sop",
+        "path": "preferences/defaults/semantic-context-window.sop",
+        "sha256": "73525c7af2b211d46701be986cadc7433f0a8744729939420b481ee5840b8439",
+        "wires": 1
+      },
+      {
+        "world": "a2.native-record-evidence",
+        "source": "stages/native-record-evidence/budget.sop",
+        "path": "stages/native-record-evidence/budget.sop",
+        "sha256": "1f10574ed8656ac826ee2811a0d6504abfbd3996375c6ddb4476309dfd3c8714",
+        "wires": 1
+      },
+      {
+        "world": "a2.native-record-evidence",
+        "source": "stages/native-record-evidence/catalog.sop",
+        "path": "stages/native-record-evidence/catalog.sop",
+        "sha256": "d75f42c14e5cea5fed0426306544a225694fd4f59aa1f6e63c07dccb0ec42c93",
+        "wires": 8
+      },
+      {
+        "world": "a2.native-record-evidence",
+        "source": "stages/native-record-evidence/resolve.sop",
+        "path": "stages/native-record-evidence/resolve.sop",
+        "sha256": "bb296474c19af3d43e30515ff281b7da03bce2fb0f929148f53863f3a3eafaf5",
+        "wires": 1
+      },
+      {
+        "world": "a2.native-record-evidence",
+        "source": "stages/native-record-evidence/rules.sop",
+        "path": "stages/native-record-evidence/rules.sop",
+        "sha256": "57fd694db6f94de6676e0bdfca3f23df96fa964a793d47d875f8a3231da8563b",
+        "wires": 8
+      },
+      {
+        "world": "a2.native-relation-evidence",
+        "source": "stages/native-relation-evidence/catalog.sop",
+        "path": "stages/native-relation-evidence/catalog.sop",
+        "sha256": "ab04496b608ca7e90c7e5bb37c714963453374ef636cd09c570b91a0e33637f1",
+        "wires": 1
+      },
+      {
+        "world": "a2.native-relation-evidence",
+        "source": "stages/native-relation-evidence/extended-shapes.sop",
+        "path": "stages/native-relation-evidence/extended-shapes.sop",
+        "sha256": "bb045fec0d7a39330ad8b8ac080592fda0e379950c3973092e7394deec029a14",
+        "wires": 2
+      },
+      {
+        "world": "a2.native-relation-evidence",
+        "source": "stages/native-relation-evidence/orientation.sop",
+        "path": "stages/native-relation-evidence/orientation.sop",
+        "sha256": "ef00c602102627ef63bb983faed502344b7b206cce73cac04cd054ebae0dcdc0",
+        "wires": 3
+      },
+      {
+        "world": "a2.native-relation-evidence",
+        "source": "stages/native-relation-evidence/participant.sop",
+        "path": "stages/native-relation-evidence/participant.sop",
+        "sha256": "e36472c3e9984ae04f019e17a57d5d475604eff0ca11f2ae288701d0a7d8c63b",
+        "wires": 1
+      },
+      {
+        "world": "a2.native-relation-evidence",
+        "source": "stages/native-relation-evidence/property-classification.sop",
+        "path": "stages/native-relation-evidence/property-classification.sop",
+        "sha256": "163cf0c626fe11f3736f722837d5d64bc14b1d1ef9cc48c2f7d33cf936072779",
+        "wires": 10
+      },
+      {
+        "world": "a2.native-relation-evidence",
+        "source": "stages/native-relation-evidence/property-routes.sop",
+        "path": "stages/native-relation-evidence/property-routes.sop",
+        "sha256": "330aa3aff0fe3da103a1073519df64ffc208d600e56e07a64bc1b9308a46ebb4",
+        "wires": 9
+      },
+      {
+        "world": "a2.native-relation-evidence",
+        "source": "stages/native-relation-evidence/request.sop",
+        "path": "stages/native-relation-evidence/request.sop",
+        "sha256": "bc8408c0c3335e534ba58d635069a88ad723a193b86e97d3f617fda17e676582",
+        "wires": 2
+      },
+      {
+        "world": "a2.native-relation-evidence",
+        "source": "stages/native-relation-evidence/resolve.sop",
+        "path": "stages/native-relation-evidence/resolve.sop",
+        "sha256": "176e56984532abc1649f8ced1a61a03d81b672eadc22a75c41c4d942d39decbf",
+        "wires": 4
+      },
+      {
+        "world": "a2.native-relation-evidence",
+        "source": "stages/native-relation-evidence/scope.sop",
+        "path": "stages/native-relation-evidence/scope.sop",
+        "sha256": "0fddec8739f1fb95a0974c43d962f88084f81da397ceeb79d1a8d9768b5ea406",
+        "wires": 1
+      },
+      {
+        "world": "a2.native-relation-evidence",
+        "source": "stages/relation-evidence/lexicon.sop",
+        "path": "stages/relation-evidence/lexicon.sop",
+        "sha256": "c896658fe910f70deec1da2ef6dbf73838f354a668a82fa27814064d0288b74f",
+        "wires": 7
+      },
+      {
+        "world": "a2.participant-options",
+        "source": "stages/participant-options/catalog.sop",
+        "path": "stages/participant-options/catalog.sop",
+        "sha256": "ae1dcb2b03ec3d6679531a7efc846813865fac2dbb7c7cdbcdef55150d141a39",
+        "wires": 19
+      },
+      {
+        "world": "a2.participant-options",
+        "source": "stages/participant-options/rules.sop",
+        "path": "stages/participant-options/rules.sop",
+        "sha256": "dfd79bf1fd39b61d4f68a28de5ec1f64a88a7a89872bb1cef92c538882107d50",
+        "wires": 18
+      },
+      {
+        "world": "a2.response-constraints",
+        "source": "stages/response-constraints/bounds.sop",
+        "path": "stages/response-constraints/bounds.sop",
+        "sha256": "74292a64f02c136dacf35f08915fffe15cabcad1d335e4bbe53990b41004d679",
+        "wires": 23
+      },
+      {
+        "world": "a2.response-constraints",
+        "source": "stages/response-constraints/catalog.sop",
+        "path": "stages/response-constraints/catalog.sop",
+        "sha256": "40ff7bb485d48d85a5945705c88b7784edb39c531b29f8bbb8cd55d477bd2812",
+        "wires": 85
+      },
+      {
+        "world": "a2.response-constraints.rules",
+        "source": "stages/response-constraints/rules.sop",
+        "path": "stages/response-constraints/rules.sop",
+        "sha256": "bbb8d1b79e05782133d8f63d65fdfaaa75913fc3ea5732513c9482b03f280970",
+        "wires": 51
+      },
+      {
+        "world": "a2.semantic-outcome",
+        "source": "stages/semantic-outcome/ownership.sop",
+        "path": "stages/semantic-outcome/ownership.sop",
+        "sha256": "167e36a6558e32f7b3cc513b328f5861d40a80442735b75fbef6e87c8e76b209",
+        "wires": 15
+      },
+      {
+        "world": "a2.semantic-outcome",
+        "source": "stages/semantic-outcome/rules.sop",
+        "path": "stages/semantic-outcome/rules.sop",
+        "sha256": "b88cf58af8ed3a783479eb19e06928340f063a772a38d0f522598497473fb8da",
+        "wires": 3
+      },
+      {
+        "world": "a2.syntax-goals",
+        "source": "stages/syntax-goals/outcome.sop",
+        "path": "stages/syntax-goals/outcome.sop",
+        "sha256": "5be14d6bb092bdec92274a5d8d45fe3c051b1ced39777ad57c5f39dac13d5d80",
+        "wires": 4
+      },
+      {
+        "world": "a2.syntax-goals",
+        "source": "stages/syntax-goals/rules.sop",
+        "path": "stages/syntax-goals/rules.sop",
+        "sha256": "eed754fc478fd8dbd22e3c41ac29131d95fca2eabea487654c3864bf3b75be00",
+        "wires": 33
+      },
+      {
+        "world": "a3",
+        "source": "stages/goal-preservation/policy.sop",
+        "path": "stages/goal-preservation/policy.sop",
+        "sha256": "1a3326d7e2cde841c6552740d131caaf122c8beff7109b3a7fb7b16e89cfc2a6",
+        "wires": 2
+      },
+      {
+        "world": "a3",
+        "source": "stages/goal-preservation/rules.sop",
+        "path": "stages/goal-preservation/rules.sop",
+        "sha256": "e95a8243b8625d8ab61b3d574c7efa8173edf2cd203793aee02d9dd97be37f35",
+        "wires": 13
+      },
+      {
+        "world": "a4.methods",
+        "source": "stages/native-methods/assumption-admission.sop",
+        "path": "stages/native-methods/assumption-admission.sop",
+        "sha256": "99161f1cb5d20149c510fc3dab8207c605d1b818556c67cc081fba7bb1a88118",
+        "wires": 3
+      },
+      {
+        "world": "a4.methods",
+        "source": "stages/native-methods/assumption-policy.sop",
+        "path": "stages/native-methods/assumption-policy.sop",
+        "sha256": "b260ab0ead3d1b7ad908353a86457322270c07dcf700b2ff6ba0af5bfed85be4",
+        "wires": 1
+      },
+      {
+        "world": "a4.methods",
+        "source": "stages/native-methods/catalog.sop",
+        "path": "stages/native-methods/catalog.sop",
+        "sha256": "f985c7d45226a8aa88e0bd0db0344478567569ed73e0be82a3763a6288776ce0",
+        "wires": 5
+      },
+      {
+        "world": "a4.methods",
+        "source": "stages/native-methods/preference-order.sop",
+        "path": "stages/native-methods/preference-order.sop",
+        "sha256": "421397f4b028a1920d607e7d7944a0e0f10576eaa3577a164f926f82a378cd5a",
+        "wires": 6
+      },
+      {
+        "world": "a4.methods",
+        "source": "stages/native-methods/rules.sop",
+        "path": "stages/native-methods/rules.sop",
+        "sha256": "66e5ae32dca44e68e5231b652de8f6609d585c3c8ab69b602b03ec2a8cb8da09",
+        "wires": 33
+      },
+      {
+        "world": "a4.refinement",
+        "source": "stages/native-refinement/policy.sop",
+        "path": "stages/native-refinement/policy.sop",
+        "sha256": "933d5d227bba35055d37b799d6c42521fee53499902bb7f6a2a349c1bf8b4123",
+        "wires": 12
+      },
+      {
+        "world": "a4.refinement",
+        "source": "stages/native-refinement/rules.sop",
+        "path": "stages/native-refinement/rules.sop",
+        "sha256": "86b1aa4ee593d0eceb82b214c994c14bc0601b5b564e8107bef9fa13f80e180a",
+        "wires": 39
+      },
+      {
+        "world": "a5",
+        "source": "stages/native-lowering/rules.sop",
+        "path": "stages/native-lowering/rules.sop",
+        "sha256": "9a17e609deb401b84e03161b611710af37d584ff4487f18df67b290b9f678e74",
+        "wires": 11
+      },
+      {
+        "world": "a5",
+        "source": "stages/native-lowering/signatures.sop",
+        "path": "stages/native-lowering/signatures.sop",
+        "sha256": "2cf5d40e5cd8c4ff2d700c02a3bc7869bb4fb43125d3823a23b279d8a7814009",
+        "wires": 5
+      },
+      {
+        "world": "a6",
+        "source": "stages/native-observations/catalog.sop",
+        "path": "stages/native-observations/catalog.sop",
+        "sha256": "5e74748eab75930dd37dc11248da5e6da6317c0a4d2b27748f13d4b250ff4dce",
+        "wires": 1
+      },
+      {
+        "world": "a6",
+        "source": "stages/native-observations/rules.sop",
+        "path": "stages/native-observations/rules.sop",
+        "sha256": "dd6bef3af124c6a1c57ce8cb2af7982925d03507acc4166b6ce781f12076492b",
+        "wires": 11
+      },
+      {
+        "world": "a7",
+        "source": "stages/native-realization/catalog.sop",
+        "path": "stages/native-realization/catalog.sop",
+        "sha256": "267d33e7267928f3d9c90ee58afc48232c555e2b953a903b7513c4af1fba6b76",
+        "wires": 24
+      },
+      {
+        "world": "a7",
+        "source": "stages/native-realization/rules.sop",
+        "path": "stages/native-realization/rules.sop",
+        "sha256": "4889dbff6bba2550c12676a790fb8601f4cacd25ee22c7a245af99dcb09cf13f",
+        "wires": 14
+      },
+      {
+        "world": "schema.a2",
+        "source": "schema/dialogue/semantic-context-window.sop",
+        "path": "schema/dialogue/semantic-context-window.sop",
+        "sha256": "52cebaef04aaf41b2880431a0b95a3a2e11fd6e99a6e60b8627b19b812c699fa",
+        "wires": 2
+      },
+      {
+        "world": "schema.a2",
+        "source": "schema/semantic/command-roles.sop",
+        "path": "schema/semantic/command-roles.sop",
+        "sha256": "4393fdd5f92ecdd49fd977ab43bef06f9af36332b3669c337944ccb12b0bcd39",
+        "wires": 53
+      },
+      {
+        "world": "schema.a2",
+        "source": "schema/semantic/conversation-roles.sop",
+        "path": "schema/semantic/conversation-roles.sop",
+        "sha256": "7cbfbdebb3e0ab1ddf8978dbe8764121d787f522128933db3549fc48a529b54f",
+        "wires": 33
+      },
+      {
+        "world": "schema.a2",
+        "source": "schema/semantic/goal-membership.sop",
+        "path": "schema/semantic/goal-membership.sop",
+        "sha256": "0fa2b628b076dc57732b8cbaa79e9433ff8ab32b7adc3181ca4ededbe241b688",
+        "wires": 4
+      },
+      {
+        "world": "schema.a2",
+        "source": "schema/semantic/goal-role-alternatives.sop",
+        "path": "schema/semantic/goal-role-alternatives.sop",
+        "sha256": "8efd5dab0f3a519e844ae23514734c2f47865eda960e50ac832e41c1ef542378",
+        "wires": 13
+      },
+      {
+        "world": "schema.a2",
+        "source": "schema/semantic/information-demands.sop",
+        "path": "schema/semantic/information-demands.sop",
+        "sha256": "da2e11be1aedd282574a67f9d02410f0022ecf21ca1a432a42508e149f9c1e7d",
+        "wires": 22
+      },
+      {
+        "world": "schema.a2",
+        "source": "schema/semantic/interpretation-outcome.sop",
+        "path": "schema/semantic/interpretation-outcome.sop",
+        "sha256": "3d596a4eb5b48b8947bca6616e02420de7d64551782be813684bf88972f145ac",
+        "wires": 6
+      },
+      {
+        "world": "schema.a2",
+        "source": "schema/semantic/native-event-frames.sop",
+        "path": "schema/semantic/native-event-frames.sop",
+        "sha256": "4e4e63067ae2610003885d699ed515b095d86a7076475852e9cea6d0cb42520c",
+        "wires": 24
+      },
+      {
+        "world": "schema.a2",
+        "source": "schema/semantic/native-event-role-preferences.sop",
+        "path": "schema/semantic/native-event-role-preferences.sop",
+        "sha256": "3052d8f4c408c4012dbba5c9883ca478a2bdaea2128b1ce5f436bb87acf1a8dc",
+        "wires": 16
+      },
+      {
+        "world": "schema.a2",
+        "source": "schema/semantic/native-graph-budget.sop",
+        "path": "schema/semantic/native-graph-budget.sop",
+        "sha256": "82f893ad8f16108bb36bb20ddb57c9e9e5e89202bc612fd831c7a7d0c74dac71",
+        "wires": 2
+      },
+      {
+        "world": "schema.a2",
+        "source": "schema/semantic/native-policy-catalogs.sop",
+        "path": "schema/semantic/native-policy-catalogs.sop",
+        "sha256": "21f9a12375ebea20ff2dd5b11ddec4cd13cecfadbe3dc67e0ec0a77f57086a49",
+        "wires": 94
+      },
+      {
+        "world": "schema.a2",
+        "source": "schema/semantic/native-record-evidence.sop",
+        "path": "schema/semantic/native-record-evidence.sop",
+        "sha256": "07a81abda745b744abd6fe4d910c15701b084aaec44d71079f7d529ae421e210",
+        "wires": 46
+      },
+      {
+        "world": "schema.a2",
+        "source": "schema/semantic/native-relation-evidence.sop",
+        "path": "schema/semantic/native-relation-evidence.sop",
+        "sha256": "9ef05c1bbe1938953caa27d0f47c82e9e447ec154851aa0457629e9aeaa37bf4",
+        "wires": 80
+      },
+      {
+        "world": "schema.a2",
+        "source": "schema/semantic/native-strategy.sop",
+        "path": "schema/semantic/native-strategy.sop",
+        "sha256": "94eecfdee79ece43647311b5b3b239a0764a1d41f49b9c5bb93cbfc519fb2a12",
+        "wires": 4
+      },
+      {
+        "world": "schema.a2",
+        "source": "schema/semantic/participant-options.sop",
+        "path": "schema/semantic/participant-options.sop",
+        "sha256": "813d95e76e9206d85b3bd69bd0ac7f46d2fd87aa45f9ecd48ebcf9b802ba74a8",
+        "wires": 54
+      },
+      {
+        "world": "schema.a2",
+        "source": "schema/semantic/relation-evidence.sop",
+        "path": "schema/semantic/relation-evidence.sop",
+        "sha256": "f8173136c76ef2bfb92f6297d1684839edc2d40d66b042950c6a314838238a02",
+        "wires": 87
+      },
+      {
+        "world": "schema.a2",
+        "source": "schema/semantic/response-constraints.sop",
+        "path": "schema/semantic/response-constraints.sop",
+        "sha256": "650b6618b7eadcaf3deb22637a3af0365f76f54817f0324d072659661d8c9b12",
+        "wires": 25
+      },
+      {
+        "world": "schema.a2",
+        "source": "schema/semantic/syntax-goals.sop",
+        "path": "schema/semantic/syntax-goals.sop",
+        "sha256": "1ca93b3d87e346d5628132363e3eb7a2b8950a77dd24fb4fb55d9fd71226a61b",
+        "wires": 41
+      },
+      {
+        "world": "schema.a3",
+        "source": "schema/planning/goal-preservation.sop",
+        "path": "schema/planning/goal-preservation.sop",
+        "sha256": "442d986020d28e19d9d24ab2e78dffa0a5235992e27e99a4ba963aef8ccb50d4",
+        "wires": 48
+      },
+      {
+        "world": "schema.a4-methods",
+        "source": "schema/planning/native-methods.sop",
+        "path": "schema/planning/native-methods.sop",
+        "sha256": "924aaeb0d0ae41d9abf1466cb93775af39c21c160eea21479bdb730ff96b3a49",
+        "wires": 53
+      },
+      {
+        "world": "schema.a4-refinement",
+        "source": "schema/planning/native-refinement.sop",
+        "path": "schema/planning/native-refinement.sop",
+        "sha256": "ed3fcb20de0a214ddea79b9fb991b22470c24bdc8683b89e6584698579621322",
+        "wires": 41
+      },
+      {
+        "world": "schema.a5",
+        "source": "schema/lowering/native-lowering.sop",
+        "path": "schema/lowering/native-lowering.sop",
+        "sha256": "db28c39e0d300bf010688b11ba643c3bf7a16520c3749ff9530ed9d586c3438a",
+        "wires": 41
+      },
+      {
+        "world": "schema.a6",
+        "source": "schema/execution/native-observations.sop",
+        "path": "schema/execution/native-observations.sop",
+        "sha256": "c543c7395bea64ad7038be4bcbedf6731c8f3860ee3422992fa32a3a39aa7e8d",
+        "wires": 33
+      },
+      {
+        "world": "schema.a7",
+        "source": "schema/realization/native-observations.sop",
+        "path": "schema/realization/native-observations.sop",
+        "sha256": "242e2553e29ad74a06365951b1d262e195e41e5c225d2611b5dd5ad55f5cab69",
+        "wires": 37
+      },
+      {
+        "world": "schema.graph-rules",
+        "source": "schema/execution/rule.sop",
+        "path": "schema/execution/rule.sop",
+        "sha256": "3a79e5ce3b2349668c7808d82a678db81eb20343f6cdce557a00d0ed331d6e92",
+        "wires": 10
+      },
+      {
+        "world": "schema.knowledge",
+        "source": "schema/data/edge.sop",
+        "path": "schema/data/edge.sop",
+        "sha256": "5a920dae9eb8205b055801c5dfa26eced1728fdc739f134a3514e45856673e92",
+        "wires": 7
+      },
+      {
+        "world": "schema.knowledge",
+        "source": "schema/data/label.sop",
+        "path": "schema/data/label.sop",
+        "sha256": "aaff04b7887f1025f0242e85d4845451d5e6b1e7288f9ae16313115cda3ae0f7",
+        "wires": 7
+      },
+      {
+        "world": "schema.knowledge",
+        "source": "schema/data/record.sop",
+        "path": "schema/data/record.sop",
+        "sha256": "9889ca7e488430e5ad1536e3603d57c079291de20dd67db4892be55f2e23e1a1",
+        "wires": 7
+      },
+      {
+        "world": "wikidata5m",
+        "source": "data/wikidata5m/property-names.sop",
+        "path": "data/wikidata5m/property-names.sop",
+        "sha256": "ac083c835a71da306931fa479ba36dc0031245dd197a6723efede3f5b05979d5",
+        "wires": 642
+      }
+    ]
+  },
+  "baseSqliteSha256": "1057a0ca6977596c7ec8beb1b4371013d23b79540a7708f0d105a27cad096d84"
 }

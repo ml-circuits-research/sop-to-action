@@ -1,0 +1,70 @@
+{
+  "bytes": 938663936,
+  "maxBytes": 1073741824,
+  "sqliteSha256": "1057a0ca6977596c7ec8beb1b4371013d23b79540a7708f0d105a27cad096d84",
+  "records": {
+    "simplewiki": 241787,
+    "enwiki": 3708,
+    "wordnet31": 103409
+  },
+  "edges": {
+    "schemaorg_ontology": 11482,
+    "w3c_rdf": 80,
+    "w3c_rdfs": 56,
+    "w3c_owl": 293,
+    "w3c_skos": 148,
+    "wordnet_graph31": 910528,
+    "conceptnet57": 672365,
+    "wikidata5m": 1497027,
+    "disease_ontology": 75834
+  },
+  "edgeTotal": 3167813,
+  "recordsTotal": 348904,
+  "indexedLabelPairs": 1731459,
+  "termCount": 1573585,
+  "distinctPredicates": 763,
+  "additionalLabelStreams": {
+    "wikidata_english": {
+      "rows": 671923,
+      "sop_sha256": "2c4a044e6084c6559f60d27349d8c2e890483d571beff4be53f1b8ca1a39638a"
+    }
+  },
+  "preferredDisplayLabels": 361513,
+  "recordSourceDigest": {
+    "simplewiki": "043d4f3a806e681f1a75d8158c5eef3b71b4edde1e688de2381ca2ea1da64d0c",
+    "wordnet31": "897e784cd0ad7733c8310695fd7e0bd167171ad1b3d5ae2dd86fda47fd02f142",
+    "enwiki": "8bdaae8a531ea8e01700b5b20299c8da2f71b6bfa31e68a09177924f634f50a3"
+  },
+  "edgeSourceDigest": {
+    "schemaorg_ontology": "70583bf6165b732464bc3eb4b528cdedfde2072c362380d54a67fee63da59e32",
+    "w3c_rdf": "cf82113672b4d30f788cb9d268420f22e54b75815fef526e5896d94dd55f73d8",
+    "w3c_rdfs": "6cbb329fbc42401da3e162b52b2890ad56778b07c670ca75dcc9c11fc04c3f00",
+    "w3c_owl": "7765cf7e271f8a669b8ada6afae2c514d175d198f25cee3027093458681d8bc0",
+    "w3c_skos": "ede55b9762a219f728e248f8a35a94833c28120fc0cdfde0ab2f5069aae18f5f",
+    "wordnet_graph31": "163212c9badd7df906f55ac4c618ba032d3b085028d93bb4a14093b224c02cd7",
+    "conceptnet57": "793c2e8fe852e3f50c6856ef65848e95413ea383b633d9b0843d688c8a4437f8",
+    "wikidata5m": "523e37015143a4903df6cc5159fa668a9aca6d16449ca97784cb7af0d4e1fa8d",
+    "disease_ontology": "4fc1a741f83d89b71a351294eda0e3a4d63df4c52183d89a30f44e2e1fbc8a1e"
+  },
+  "englishWikipediaSample": {
+    "shard": "20231101.en/train-00000-of-00041.parquet",
+    "rawSha256": "382e7f6f09e488b24793a7f7cfc659879d5a22da2cf2efec6491665f0c019677",
+    "rawBytes": 420296449,
+    "seed": "sop-to-action-enwiki-shard-00-v1",
+    "minArticleUtf16Units": 200,
+    "maxArticleUtf16Units": 16000,
+    "textByteBudget": 12582912,
+    "articleTextBytes": 12581523,
+    "sopGzipSha256": "95b6fd4ad5f7b22c5ee8b476d87870e0229aa9ecad5d8b7b23f78d72ac362535"
+  },
+  "simpleWikipediaLeadProjection": {
+    "policy": "first-source-line-complete-prefix-v1",
+    "rows": 241787,
+    "unchangedTerminalPunctuation": 232339,
+    "trimmedTrailingMaterial": 2717,
+    "unchangedWithoutSafeBoundary": 6731,
+    "multilineOpeningBlocks": 6214,
+    "previousSopSha256": "27f3bb65b1b79f1008f95fad01529399f848bbc8cbaff5e0ee506f8c0b89c1e7",
+    "sopGzipSha256": "fda4dbbadd1cc4ec10fd04e31447166c6aa1799fd637b7c45e965ae5cc3275d3"
+  }
+}
