@@ -1,4 +1,4 @@
-export function inspectAuthority(row, circuit, goal, { a, values }) {
+export function inspectAuthority(row, circuit, goal, { a, values, includeNativeAnchors = false }) {
   const [prompt] = row.turns;
   const { expected } = row;
   const all = type => circuit.byType(type);
@@ -21,6 +21,8 @@ export function inspectAuthority(row, circuit, goal, { a, values }) {
     const layout = ref(authority, 'layout');
     const ports = [ref(authority, 'first'), ref(authority, 'second')];
     const output = values(layout, 'value');
+    const layoutAnchors = includeNativeAnchors ? values(layout, 'anchor') : [];
+    const layoutKeys = includeNativeAnchors ? ['query', 'value', 'anchor'] : ['query', 'value'];
     const argumentsByQuery = values(query, 'argument');
     const header = values(query, 'header').map(id => circuit.get(id));
     const [join] = all('ground.application_layout').filter(wire =>
@@ -95,18 +97,19 @@ export function inspectAuthority(row, circuit, goal, { a, values }) {
         || integer(ports[1], 'container_end') <= integer(ports[0], 'container_start')));
     const nativeReceipt = all('exec.receipt').find(receipt =>
       a(receipt, 'scope') === 'syntax_to_semantics' && a(receipt, 'operation') === 'tool.verify_action_layout'
-      && a(receipt, 'activation') === query?.id && uniqueSet(values(receipt, 'writes'), [layout?.id, ...output]));
+      && a(receipt, 'activation') === query?.id && uniqueSet(values(receipt, 'writes'), [layout?.id, ...output, ...layoutAnchors]));
     const signature = (wire, omitted = []) => JSON.stringify(Object.entries(wire?.attrs ?? {})
       .filter(([key]) => !omitted.includes(key)).sort());
     const replays = all('tool.verify_action_layout').filter(candidate => candidate.id !== query?.id
       && signature(candidate) === signature(query)).flatMap(replay => {
       const results = all('tool.action_layout_result').filter(result => a(result, 'query') === replay.id
-        && signature(result, ['query', 'value']) === signature(layout, ['query', 'value']));
+        && signature(result, layoutKeys) === signature(layout, layoutKeys));
       return results.map(result => {
         const ids = values(result, 'value');
+        const recheckedAnchors = includeNativeAnchors ? values(result, 'anchor') : [];
         const receipt = all('exec.receipt').find(candidate => a(candidate, 'scope') === 'expression_analysis'
           && a(candidate, 'operation') === 'tool.verify_action_layout' && a(candidate, 'activation') === replay.id
-          && uniqueSet(values(candidate, 'writes'), [result.id, ...ids]));
+          && uniqueSet(values(candidate, 'writes'), [result.id, ...ids, ...recheckedAnchors]));
         const omitted = ['query', 'layout'];
         const exact = ids.length === output.length && ids.every((id, index) => {
           const value = circuit.get(id);
@@ -114,14 +117,24 @@ export function inspectAuthority(row, circuit, goal, { a, values }) {
             && a(value, 'layout') === result.id
             && signature(value, omitted) === signature(circuit.get(output[index]), omitted);
         });
-        return { query: replay.id, result: result.id, receipt: receipt?.id, exact: Boolean(exact && receipt) };
+        const exactAnchors = recheckedAnchors.length === layoutAnchors.length && recheckedAnchors.every((id, index) => {
+          const first = circuit.get(layoutAnchors[index]);
+          const second = circuit.get(id);
+          return first?.type === 'tool.action_source_anchor' && second?.type === first.type
+            && a(first, 'layout') === layout.id && a(first, 'query') === query.id
+            && a(second, 'layout') === result.id && a(second, 'query') === replay.id
+            && signature(first, omitted) === signature(second, omitted);
+        });
+        return { query: replay.id, result: result.id, receipt: receipt?.id, exact: Boolean(exact && exactAnchors && receipt) };
       });
     });
     const verified = all('ground.application_verified').filter(wire =>
       a(wire, 'input_text') === prompt && ['turn', 'clause', 'frame', 'mapping', 'query', 'layout', 'first', 'second'].every(key =>
         a(wire, key) === a(authority, key))
       && ['argument', 'header', 'input'].every(key => same(values(wire, key), values(query, key)))
-      && same([a(wire, 'object'), a(wire, 'marked')], output));
+      && same([a(wire, 'object'), a(wire, 'marked')], output)
+      && (!includeNativeAnchors || a(layout, 'input_text') === prompt
+        && replays.some(replay => replay.exact && replay.result === a(wire, 'recheck'))));
     const layoutsSealed = verified.length === 1 && ports.every(port => {
       const [proof, ...other] = all('ground.application_value_proof').filter(wire =>
         a(wire, 'origin') === port?.id);
@@ -133,7 +146,16 @@ export function inspectAuthority(row, circuit, goal, { a, values }) {
     ])];
     const anchorProofs = all('ground.application_anchor_proof').filter(wire =>
       a(wire, 'query') === query?.id && a(wire, 'layout') === layout?.id);
-    const anchorsSealed = anchors.length > 0 && uniqueSet(anchorProofs.map(wire => a(wire, 'origin')), anchors)
+    const anchorsSnapshotted = !includeNativeAnchors || uniqueSet(
+      layoutAnchors.map(id => a(circuit.get(id), 'origin')), anchors,
+    ) && layoutAnchors.every(id => {
+      const snapshot = circuit.get(id);
+      const span = ref(snapshot, 'origin');
+      const owner = ref(span, 'source');
+      return signature(snapshot, ['query', 'layout', 'origin', 'owner_value']) === signature(span)
+        && same(values(snapshot, 'owner_value'), values(owner, a(span, 'field')));
+    });
+    const anchorsSealed = anchorsSnapshotted && anchors.length > 0 && uniqueSet(anchorProofs.map(wire => a(wire, 'origin')), anchors)
       && anchorProofs.every(proof => {
         const span = ref(proof, 'origin');
         const owner = ref(span, 'source');

@@ -11,9 +11,10 @@ import { typedRows } from './typed.mjs';
 const args = process.argv.slice(2);
 const timing = args.includes('--timing');
 const typed = args.includes('--typed');
+const includeNativeAnchors = args.includes('--snapshot-authority');
 const prior = args.includes('--prior-operator');
 if (typed && prior) throw new Error('The prior-operator arm uses the saved live reader.');
-const runtime = resolve(args.find(arg => !['--timing', '--typed', '--prior-operator'].includes(arg)) ?? '.');
+const runtime = resolve(args.find(arg => !['--timing', '--typed', '--prior-operator', '--snapshot-authority'].includes(arg)) ?? '.');
 const load = file => import(pathToFileURL(resolve(runtime, 'src', file)).href);
 const snapshotFile = prior ? '../operator-ownership-transfer/brainvss.json' : './brainvss.json';
 const snapshot = typed ? undefined : loadSyntaxSnapshot(fileURLToPath(new URL(snapshotFile, import.meta.url)));
@@ -169,7 +170,7 @@ function inspect(row, { reply, meta, circuit, syntax, stages }) {
     'ground.application_value_proof', 'ground.application_operand', 'ground.application_authority',
   ];
   const applicationEvidence = Object.fromEntries(evidenceTypes.map(type => [type, all(type).length]));
-  const authorities = inspectAuthority(row, circuit, goal, { a, values });
+  const authorities = inspectAuthority(row, circuit, goal, { a, values, includeNativeAnchors });
   const ownedAuthority = unique(authorities.filter(authority => authority.ownsGoal));
   if (ownedAuthority) source = circuit.get(ownedAuthority.clause);
   const original = parseSop(syntax);

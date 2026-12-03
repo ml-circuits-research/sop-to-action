@@ -1,0 +1,849 @@
+{
+  "fixture": "Quoted Repeat with one owned nominal head per payload word.",
+  "historicalMeasurements": {
+    "notes": "Single comparative traces with concurrent test activity. Units are milliseconds; absent rows were not measured.",
+    "stages": [
+      "syntax_to_semantics",
+      "expression_analysis",
+      "expression_validation",
+      "syntax_to_plan"
+    ],
+    "before": [
+      {
+        "heads": 1,
+        "wallMs": 116
+      },
+      {
+        "heads": 4,
+        "wallMs": 199
+      },
+      {
+        "heads": 8,
+        "wallMs": 299
+      },
+      {
+        "heads": 16,
+        "wallMs": 1189
+      },
+      {
+        "heads": 32,
+        "wallMs": 14072
+      },
+      {
+        "heads": 63,
+        "wallMs": 227379
+      }
+    ],
+    "after": [
+      {
+        "heads": 16,
+        "wallMs": 426,
+        "unchangedGraphFirings": [
+          10,
+          10,
+          59,
+          169
+        ]
+      },
+      {
+        "heads": 32,
+        "wallMs": 1208,
+        "unchangedGraphFirings": [
+          10,
+          10,
+          107,
+          313
+        ]
+      },
+      {
+        "heads": 63,
+        "wallMs": 5013,
+        "unchangedGraphFirings": [
+          10,
+          10,
+          200,
+          592
+        ]
+      }
+    ]
+  },
+  "installedReplay": [
+    {
+      "variant": "installed",
+      "installedValidationSha256": "153b78c3b84488a998cf30e0d1873595c7229057f821fb5dce95619978a1d821",
+      "executedValidationSha256": "153b78c3b84488a998cf30e0d1873595c7229057f821fb5dce95619978a1d821",
+      "overlayScriptSha256": "09ed944a64b4bf1a7cd6b522245ec333e25c03e6dfd8e554630d5e05573c732e",
+      "heads": 1,
+      "wallMs": 176.236399,
+      "status": "found",
+      "expected": "exact_reply",
+      "verified": true,
+      "exactRawReply": true,
+      "rawReply": "piece0",
+      "native": [
+        {
+          "scope": "syntax_to_semantics",
+          "id": "gr.b8fb89b5d06bd2ef12e226c9.result",
+          "status": "verified",
+          "anchorCount": 2,
+          "valueCount": 1
+        },
+        {
+          "scope": "expression_analysis",
+          "id": "gr.30a06192a8c3eda6b93de53c.result",
+          "status": "verified",
+          "anchorCount": 2,
+          "valueCount": 1
+        }
+      ],
+      "stages": [
+        {
+          "name": "syntax_to_semantics",
+          "outputCount": 4,
+          "graphFirings": 10
+        },
+        {
+          "name": "expression_analysis",
+          "outputCount": 0,
+          "graphFirings": 10
+        },
+        {
+          "name": "expression_validation",
+          "outputCount": 4,
+          "graphFirings": 14
+        },
+        {
+          "name": "syntax_to_plan",
+          "outputCount": 1,
+          "graphFirings": 34
+        },
+        {
+          "name": "plan_refinement",
+          "outputCount": 1,
+          "graphFirings": 1
+        },
+        {
+          "name": "plan_to_tool",
+          "outputCount": 1,
+          "graphFirings": 1
+        },
+        {
+          "name": "tool_execution",
+          "outputCount": 1,
+          "graphFirings": 0
+        },
+        {
+          "name": "effect_verification",
+          "outputCount": 0,
+          "graphFirings": 0
+        },
+        {
+          "name": "result_to_reply",
+          "outputCount": 1,
+          "graphFirings": 1
+        },
+        {
+          "name": "realization",
+          "outputCount": 1,
+          "graphFirings": 0
+        },
+        {
+          "name": "session_export",
+          "outputCount": 0,
+          "graphFirings": 0
+        }
+      ]
+    },
+    {
+      "variant": "installed",
+      "installedValidationSha256": "153b78c3b84488a998cf30e0d1873595c7229057f821fb5dce95619978a1d821",
+      "executedValidationSha256": "153b78c3b84488a998cf30e0d1873595c7229057f821fb5dce95619978a1d821",
+      "overlayScriptSha256": "09ed944a64b4bf1a7cd6b522245ec333e25c03e6dfd8e554630d5e05573c732e",
+      "heads": 4,
+      "wallMs": 209.43068100000005,
+      "status": "found",
+      "expected": "exact_reply",
+      "verified": true,
+      "exactRawReply": true,
+      "rawReply": "piece0 piece1 piece2 piece3",
+      "native": [
+        {
+          "scope": "syntax_to_semantics",
+          "id": "gr.d0e81be7b14c8c16b3941606.result",
+          "status": "verified",
+          "anchorCount": 5,
+          "valueCount": 1
+        },
+        {
+          "scope": "expression_analysis",
+          "id": "gr.c79cb1956b7fd30ebb3d2d63.result",
+          "status": "verified",
+          "anchorCount": 5,
+          "valueCount": 1
+        }
+      ],
+      "stages": [
+        {
+          "name": "syntax_to_semantics",
+          "outputCount": 4,
+          "graphFirings": 10
+        },
+        {
+          "name": "expression_analysis",
+          "outputCount": 0,
+          "graphFirings": 10
+        },
+        {
+          "name": "expression_validation",
+          "outputCount": 7,
+          "graphFirings": 23
+        },
+        {
+          "name": "syntax_to_plan",
+          "outputCount": 1,
+          "graphFirings": 61
+        },
+        {
+          "name": "plan_refinement",
+          "outputCount": 1,
+          "graphFirings": 1
+        },
+        {
+          "name": "plan_to_tool",
+          "outputCount": 1,
+          "graphFirings": 1
+        },
+        {
+          "name": "tool_execution",
+          "outputCount": 1,
+          "graphFirings": 0
+        },
+        {
+          "name": "effect_verification",
+          "outputCount": 0,
+          "graphFirings": 0
+        },
+        {
+          "name": "result_to_reply",
+          "outputCount": 1,
+          "graphFirings": 1
+        },
+        {
+          "name": "realization",
+          "outputCount": 1,
+          "graphFirings": 0
+        },
+        {
+          "name": "session_export",
+          "outputCount": 0,
+          "graphFirings": 0
+        }
+      ]
+    },
+    {
+      "variant": "installed",
+      "installedValidationSha256": "153b78c3b84488a998cf30e0d1873595c7229057f821fb5dce95619978a1d821",
+      "executedValidationSha256": "153b78c3b84488a998cf30e0d1873595c7229057f821fb5dce95619978a1d821",
+      "overlayScriptSha256": "09ed944a64b4bf1a7cd6b522245ec333e25c03e6dfd8e554630d5e05573c732e",
+      "heads": 8,
+      "wallMs": 311.76480499999997,
+      "status": "found",
+      "expected": "exact_reply",
+      "verified": true,
+      "exactRawReply": true,
+      "rawReply": "piece0 piece1 piece2 piece3 piece4 piece5 piece6 piece7",
+      "native": [
+        {
+          "scope": "syntax_to_semantics",
+          "id": "gr.b21b2e08f8d9ea0eebefe578.result",
+          "status": "verified",
+          "anchorCount": 9,
+          "valueCount": 1
+        },
+        {
+          "scope": "expression_analysis",
+          "id": "gr.138d05e4bdd18940bab00b2d.result",
+          "status": "verified",
+          "anchorCount": 9,
+          "valueCount": 1
+        }
+      ],
+      "stages": [
+        {
+          "name": "syntax_to_semantics",
+          "outputCount": 4,
+          "graphFirings": 10
+        },
+        {
+          "name": "expression_analysis",
+          "outputCount": 0,
+          "graphFirings": 10
+        },
+        {
+          "name": "expression_validation",
+          "outputCount": 11,
+          "graphFirings": 35
+        },
+        {
+          "name": "syntax_to_plan",
+          "outputCount": 1,
+          "graphFirings": 97
+        },
+        {
+          "name": "plan_refinement",
+          "outputCount": 1,
+          "graphFirings": 1
+        },
+        {
+          "name": "plan_to_tool",
+          "outputCount": 1,
+          "graphFirings": 1
+        },
+        {
+          "name": "tool_execution",
+          "outputCount": 1,
+          "graphFirings": 0
+        },
+        {
+          "name": "effect_verification",
+          "outputCount": 0,
+          "graphFirings": 0
+        },
+        {
+          "name": "result_to_reply",
+          "outputCount": 1,
+          "graphFirings": 1
+        },
+        {
+          "name": "realization",
+          "outputCount": 1,
+          "graphFirings": 0
+        },
+        {
+          "name": "session_export",
+          "outputCount": 0,
+          "graphFirings": 0
+        }
+      ]
+    },
+    {
+      "variant": "installed",
+      "installedValidationSha256": "153b78c3b84488a998cf30e0d1873595c7229057f821fb5dce95619978a1d821",
+      "executedValidationSha256": "153b78c3b84488a998cf30e0d1873595c7229057f821fb5dce95619978a1d821",
+      "overlayScriptSha256": "09ed944a64b4bf1a7cd6b522245ec333e25c03e6dfd8e554630d5e05573c732e",
+      "heads": 16,
+      "wallMs": 422.04509099999996,
+      "status": "found",
+      "expected": "exact_reply",
+      "verified": true,
+      "exactRawReply": true,
+      "rawReply": "piece0 piece1 piece2 piece3 piece4 piece5 piece6 piece7 piece8 piece9 piece10 piece11 piece12 piece13 piece14 piece15",
+      "native": [
+        {
+          "scope": "syntax_to_semantics",
+          "id": "gr.cc92ffcb48f3dae72fef6e36.result",
+          "status": "verified",
+          "anchorCount": 17,
+          "valueCount": 1
+        },
+        {
+          "scope": "expression_analysis",
+          "id": "gr.40b094bc6ae1a59e833e9ba2.result",
+          "status": "verified",
+          "anchorCount": 17,
+          "valueCount": 1
+        }
+      ],
+      "stages": [
+        {
+          "name": "syntax_to_semantics",
+          "outputCount": 4,
+          "graphFirings": 10
+        },
+        {
+          "name": "expression_analysis",
+          "outputCount": 0,
+          "graphFirings": 10
+        },
+        {
+          "name": "expression_validation",
+          "outputCount": 19,
+          "graphFirings": 59
+        },
+        {
+          "name": "syntax_to_plan",
+          "outputCount": 1,
+          "graphFirings": 169
+        },
+        {
+          "name": "plan_refinement",
+          "outputCount": 1,
+          "graphFirings": 1
+        },
+        {
+          "name": "plan_to_tool",
+          "outputCount": 1,
+          "graphFirings": 1
+        },
+        {
+          "name": "tool_execution",
+          "outputCount": 1,
+          "graphFirings": 0
+        },
+        {
+          "name": "effect_verification",
+          "outputCount": 0,
+          "graphFirings": 0
+        },
+        {
+          "name": "result_to_reply",
+          "outputCount": 1,
+          "graphFirings": 1
+        },
+        {
+          "name": "realization",
+          "outputCount": 1,
+          "graphFirings": 0
+        },
+        {
+          "name": "session_export",
+          "outputCount": 0,
+          "graphFirings": 0
+        }
+      ]
+    },
+    {
+      "variant": "installed",
+      "installedValidationSha256": "153b78c3b84488a998cf30e0d1873595c7229057f821fb5dce95619978a1d821",
+      "executedValidationSha256": "153b78c3b84488a998cf30e0d1873595c7229057f821fb5dce95619978a1d821",
+      "overlayScriptSha256": "09ed944a64b4bf1a7cd6b522245ec333e25c03e6dfd8e554630d5e05573c732e",
+      "heads": 32,
+      "wallMs": 1014.0740069999999,
+      "status": "found",
+      "expected": "exact_reply",
+      "verified": true,
+      "exactRawReply": true,
+      "rawReply": "piece0 piece1 piece2 piece3 piece4 piece5 piece6 piece7 piece8 piece9 piece10 piece11 piece12 piece13 piece14 piece15 piece16 piece17 piece18 piece19 piece20 piece21 piece22 piece23 piece24 piece25 piece26 piece27 piece28 piece29 piece30 piece31",
+      "native": [
+        {
+          "scope": "syntax_to_semantics",
+          "id": "gr.6fcc1d81a6c502ad853e09f4.result",
+          "status": "verified",
+          "anchorCount": 33,
+          "valueCount": 1
+        },
+        {
+          "scope": "expression_analysis",
+          "id": "gr.6af844d5c6cfc400c499dd7d.result",
+          "status": "verified",
+          "anchorCount": 33,
+          "valueCount": 1
+        }
+      ],
+      "stages": [
+        {
+          "name": "syntax_to_semantics",
+          "outputCount": 4,
+          "graphFirings": 10
+        },
+        {
+          "name": "expression_analysis",
+          "outputCount": 0,
+          "graphFirings": 10
+        },
+        {
+          "name": "expression_validation",
+          "outputCount": 35,
+          "graphFirings": 107
+        },
+        {
+          "name": "syntax_to_plan",
+          "outputCount": 1,
+          "graphFirings": 313
+        },
+        {
+          "name": "plan_refinement",
+          "outputCount": 1,
+          "graphFirings": 1
+        },
+        {
+          "name": "plan_to_tool",
+          "outputCount": 1,
+          "graphFirings": 1
+        },
+        {
+          "name": "tool_execution",
+          "outputCount": 1,
+          "graphFirings": 0
+        },
+        {
+          "name": "effect_verification",
+          "outputCount": 0,
+          "graphFirings": 0
+        },
+        {
+          "name": "result_to_reply",
+          "outputCount": 1,
+          "graphFirings": 1
+        },
+        {
+          "name": "realization",
+          "outputCount": 1,
+          "graphFirings": 0
+        },
+        {
+          "name": "session_export",
+          "outputCount": 0,
+          "graphFirings": 0
+        }
+      ]
+    },
+    {
+      "variant": "installed",
+      "installedValidationSha256": "153b78c3b84488a998cf30e0d1873595c7229057f821fb5dce95619978a1d821",
+      "executedValidationSha256": "153b78c3b84488a998cf30e0d1873595c7229057f821fb5dce95619978a1d821",
+      "overlayScriptSha256": "09ed944a64b4bf1a7cd6b522245ec333e25c03e6dfd8e554630d5e05573c732e",
+      "heads": 63,
+      "wallMs": 4250.060389,
+      "status": "found",
+      "expected": "exact_reply",
+      "verified": true,
+      "exactRawReply": true,
+      "rawReply": "piece0 piece1 piece2 piece3 piece4 piece5 piece6 piece7 piece8 piece9 piece10 piece11 piece12 piece13 piece14 piece15 piece16 piece17 piece18 piece19 piece20 piece21 piece22 piece23 piece24 piece25 piece26 piece27 piece28 piece29 piece30 piece31 piece32 piece33 piece34 piece35 piece36 piece37 piece38 piece39 piece40 piece41 piece42 piece43 piece44 piece45 piece46 piece47 piece48 piece49 piece50 piece51 piece52 piece53 piece54 piece55 piece56 piece57 piece58 piece59 piece60 piece61 piece62",
+      "native": [
+        {
+          "scope": "syntax_to_semantics",
+          "id": "gr.800f5c612a0d2dc1e65101d1.result",
+          "status": "verified",
+          "anchorCount": 64,
+          "valueCount": 1
+        },
+        {
+          "scope": "expression_analysis",
+          "id": "gr.70c6a66321cf542e5bcc8294.result",
+          "status": "verified",
+          "anchorCount": 64,
+          "valueCount": 1
+        }
+      ],
+      "stages": [
+        {
+          "name": "syntax_to_semantics",
+          "outputCount": 4,
+          "graphFirings": 10
+        },
+        {
+          "name": "expression_analysis",
+          "outputCount": 0,
+          "graphFirings": 10
+        },
+        {
+          "name": "expression_validation",
+          "outputCount": 66,
+          "graphFirings": 200
+        },
+        {
+          "name": "syntax_to_plan",
+          "outputCount": 1,
+          "graphFirings": 592
+        },
+        {
+          "name": "plan_refinement",
+          "outputCount": 1,
+          "graphFirings": 1
+        },
+        {
+          "name": "plan_to_tool",
+          "outputCount": 1,
+          "graphFirings": 1
+        },
+        {
+          "name": "tool_execution",
+          "outputCount": 1,
+          "graphFirings": 0
+        },
+        {
+          "name": "effect_verification",
+          "outputCount": 0,
+          "graphFirings": 0
+        },
+        {
+          "name": "result_to_reply",
+          "outputCount": 1,
+          "graphFirings": 1
+        },
+        {
+          "name": "realization",
+          "outputCount": 1,
+          "graphFirings": 0
+        },
+        {
+          "name": "session_export",
+          "outputCount": 0,
+          "graphFirings": 0
+        }
+      ]
+    },
+    {
+      "variant": "installed",
+      "installedValidationSha256": "153b78c3b84488a998cf30e0d1873595c7229057f821fb5dce95619978a1d821",
+      "executedValidationSha256": "153b78c3b84488a998cf30e0d1873595c7229057f821fb5dce95619978a1d821",
+      "overlayScriptSha256": "09ed944a64b4bf1a7cd6b522245ec333e25c03e6dfd8e554630d5e05573c732e",
+      "heads": 64,
+      "wallMs": 581.2545010000001,
+      "status": "unsupported",
+      "expected": "native_limit",
+      "verified": true,
+      "exactRawReply": false,
+      "rawReply": "I could not form a supported plan for this request.",
+      "native": [
+        {
+          "scope": "syntax_to_semantics",
+          "id": "gr.1aebc9530c9c19fa30c33966.result",
+          "status": "limit",
+          "anchorCount": 0,
+          "valueCount": 0
+        },
+        {
+          "scope": "expression_analysis",
+          "id": "gr.221b92ca1e199e602fbfad90.result",
+          "status": "limit",
+          "anchorCount": 0,
+          "valueCount": 0
+        }
+      ],
+      "stages": [
+        {
+          "name": "syntax_to_semantics",
+          "outputCount": 3,
+          "graphFirings": 10
+        },
+        {
+          "name": "expression_analysis",
+          "outputCount": 0,
+          "graphFirings": 9
+        },
+        {
+          "name": "expression_validation",
+          "outputCount": 0,
+          "graphFirings": 5
+        },
+        {
+          "name": "syntax_to_plan",
+          "outputCount": 0,
+          "graphFirings": 73
+        },
+        {
+          "name": "plan_refinement",
+          "outputCount": 0,
+          "graphFirings": 0
+        },
+        {
+          "name": "plan_to_tool",
+          "outputCount": 0,
+          "graphFirings": 0
+        },
+        {
+          "name": "tool_execution",
+          "outputCount": 0,
+          "graphFirings": 0
+        },
+        {
+          "name": "effect_verification",
+          "outputCount": 0,
+          "graphFirings": 0
+        },
+        {
+          "name": "result_to_reply",
+          "outputCount": 1,
+          "graphFirings": 1
+        },
+        {
+          "name": "realization",
+          "outputCount": 1,
+          "graphFirings": 0
+        },
+        {
+          "name": "session_export",
+          "outputCount": 0,
+          "graphFirings": 0
+        }
+      ]
+    }
+  ],
+  "overlayReplay": [
+    {
+      "variant": "before-seal-order",
+      "installedValidationSha256": "153b78c3b84488a998cf30e0d1873595c7229057f821fb5dce95619978a1d821",
+      "executedValidationSha256": "ac3b401eab6f365c88473c921f3dfe44cdb6f62911ef8f48012e5f6e9b6b932b",
+      "overlayScriptSha256": "09ed944a64b4bf1a7cd6b522245ec333e25c03e6dfd8e554630d5e05573c732e",
+      "heads": 4,
+      "wallMs": 214.37842899999998,
+      "status": "found",
+      "expected": "exact_reply",
+      "verified": true,
+      "exactRawReply": true,
+      "rawReply": "piece0 piece1 piece2 piece3",
+      "native": [
+        {
+          "scope": "syntax_to_semantics",
+          "id": "gr.d0e81be7b14c8c16b3941606.result",
+          "status": "verified",
+          "anchorCount": 5,
+          "valueCount": 1
+        },
+        {
+          "scope": "expression_analysis",
+          "id": "gr.c79cb1956b7fd30ebb3d2d63.result",
+          "status": "verified",
+          "anchorCount": 5,
+          "valueCount": 1
+        }
+      ],
+      "stages": [
+        {
+          "name": "syntax_to_semantics",
+          "outputCount": 4,
+          "graphFirings": 10
+        },
+        {
+          "name": "expression_analysis",
+          "outputCount": 0,
+          "graphFirings": 10
+        },
+        {
+          "name": "expression_validation",
+          "outputCount": 7,
+          "graphFirings": 23
+        },
+        {
+          "name": "syntax_to_plan",
+          "outputCount": 1,
+          "graphFirings": 61
+        },
+        {
+          "name": "plan_refinement",
+          "outputCount": 1,
+          "graphFirings": 1
+        },
+        {
+          "name": "plan_to_tool",
+          "outputCount": 1,
+          "graphFirings": 1
+        },
+        {
+          "name": "tool_execution",
+          "outputCount": 1,
+          "graphFirings": 0
+        },
+        {
+          "name": "effect_verification",
+          "outputCount": 0,
+          "graphFirings": 0
+        },
+        {
+          "name": "result_to_reply",
+          "outputCount": 1,
+          "graphFirings": 1
+        },
+        {
+          "name": "realization",
+          "outputCount": 1,
+          "graphFirings": 0
+        },
+        {
+          "name": "session_export",
+          "outputCount": 0,
+          "graphFirings": 0
+        }
+      ]
+    },
+    {
+      "variant": "before-seal-order",
+      "installedValidationSha256": "153b78c3b84488a998cf30e0d1873595c7229057f821fb5dce95619978a1d821",
+      "executedValidationSha256": "ac3b401eab6f365c88473c921f3dfe44cdb6f62911ef8f48012e5f6e9b6b932b",
+      "overlayScriptSha256": "09ed944a64b4bf1a7cd6b522245ec333e25c03e6dfd8e554630d5e05573c732e",
+      "heads": 16,
+      "wallMs": 1176.148145,
+      "status": "found",
+      "expected": "exact_reply",
+      "verified": true,
+      "exactRawReply": true,
+      "rawReply": "piece0 piece1 piece2 piece3 piece4 piece5 piece6 piece7 piece8 piece9 piece10 piece11 piece12 piece13 piece14 piece15",
+      "native": [
+        {
+          "scope": "syntax_to_semantics",
+          "id": "gr.cc92ffcb48f3dae72fef6e36.result",
+          "status": "verified",
+          "anchorCount": 17,
+          "valueCount": 1
+        },
+        {
+          "scope": "expression_analysis",
+          "id": "gr.40b094bc6ae1a59e833e9ba2.result",
+          "status": "verified",
+          "anchorCount": 17,
+          "valueCount": 1
+        }
+      ],
+      "stages": [
+        {
+          "name": "syntax_to_semantics",
+          "outputCount": 4,
+          "graphFirings": 10
+        },
+        {
+          "name": "expression_analysis",
+          "outputCount": 0,
+          "graphFirings": 10
+        },
+        {
+          "name": "expression_validation",
+          "outputCount": 19,
+          "graphFirings": 59
+        },
+        {
+          "name": "syntax_to_plan",
+          "outputCount": 1,
+          "graphFirings": 169
+        },
+        {
+          "name": "plan_refinement",
+          "outputCount": 1,
+          "graphFirings": 1
+        },
+        {
+          "name": "plan_to_tool",
+          "outputCount": 1,
+          "graphFirings": 1
+        },
+        {
+          "name": "tool_execution",
+          "outputCount": 1,
+          "graphFirings": 0
+        },
+        {
+          "name": "effect_verification",
+          "outputCount": 0,
+          "graphFirings": 0
+        },
+        {
+          "name": "result_to_reply",
+          "outputCount": 1,
+          "graphFirings": 1
+        },
+        {
+          "name": "realization",
+          "outputCount": 1,
+          "graphFirings": 0
+        },
+        {
+          "name": "session_export",
+          "outputCount": 0,
+          "graphFirings": 0
+        }
+      ]
+    }
+  ],
+  "productionRevision": "c394ff5"
+}

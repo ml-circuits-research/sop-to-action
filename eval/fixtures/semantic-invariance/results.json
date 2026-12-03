@@ -240,7 +240,7 @@
       "crossedOccurrence": false
     },
     {
-      "id": "syntax_to_semantics/action-application/unowned-extra-command",
+      "id": "syntax_to_semantics/action-application/extra-syntax-stays-pending-after-byte-layout",
       "expectsOutputs": true,
       "baseline": true,
       "renamed": true,

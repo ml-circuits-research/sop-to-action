@@ -37,7 +37,9 @@ test('action ownership oracle rejects crossed ports, stale slices, and missing v
       const { circuit, reply } = await app.createSession().turn(prompt, { syntaxSopOverride: syntax.join('\n') });
       assert.equal(reply, wanted, expected.family);
       const [goal] = circuit.byType(expected.family === 'arithmetic' ? 'plan.arithmetic_goal' : 'plan.text_goal');
-      const inspect = input => inspectAuthority({ turns: [prompt], expected }, input, input.get(goal.id), { a, values });
+      const includeNativeAnchors = circuit.byType('tool.action_source_anchor').length > 0;
+      const inspect = input => inspectAuthority({ turns: [prompt], expected }, input, input.get(goal.id),
+        { a, values, includeNativeAnchors });
       const original = inspect(circuit).find(authority => authority.exact);
       assert.ok(original, expected.family);
       const authority = circuit.get(original.id);
