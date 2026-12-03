@@ -1,0 +1,9 @@
+# Response constraint candidates
+
+Each `sem.response_constraint_candidate` describes a possible qualifier reading of an independent imperative in a `sem.syntax_goal_group`. The reading cites the group, the source goal and clause, each possible content goal, and any nominal, coordination or relation that licenses the constraint. The public native interpretation exposes these wires in `responseConstraints`.
+
+The native roots and the group's `relationship_unresolved` status remain intact. A source can have several readings, such as a one-word quantity and a yes-or-no answer format. Shared nominal identity can link a source to a specific sibling. Otherwise the potential targets are the other group goals that have no response-constraint reading. When several targets are possible, `scope=multiple_possible_targets` retains each target for subsequent interpretation. The stage does not choose one, distribute the qualifier across them, or authorize execution.
+
+The SOP catalog declares response predicates and a limited vocabulary for format, exact quantity and brevity. The graph rules require appropriate native ownership and predicate frames. They recognize positive imperative response predicates, and selected rendering or style predicates with an explicit anaphoric complement. Format and exact quantity use specific native relation markers or positive binary choice coordination. Explicit amounts currently include the declared words for one through ten and positive digit amounts. The grammar inventory remains open. Embedded/coordinate request forms, comparative or ranged lengths, arbitrary format descriptions, and unclear attachments can remain unresolved.
+
+Run the focused native replay with `node libs/semantics/eval/response-constraints/run.mjs` from the repository root. It reads only the stored syntax projection and checks reviewed cases by ordinal, independently of source text.

@@ -1,0 +1,33 @@
+# Native lexical roles. Each entry is read only in the structural slot named
+# by its rule. Content verbs and arbitrary objects are not output constraints.
+@response.deliver constraint.response_predicate verb=answer verb=reply verb=respond frame=response
+@response.render constraint.response_predicate verb=format verb=write verb=present verb=display verb=return verb=output frame=anaphoric_output
+@response.keep constraint.response_predicate verb=keep frame=anaphoric_style
+@response.marker constraint.response_marker marker=in marker=with marker=as
+@response.anaphor constraint.response_anaphor head=it head=that head=this
+@response.article constraint.response_nominal_dependent word=a word=an word=the word=just word=only
+@response.local_anchor constraint.response_anchor marker=for dependent=this head=question head=reply head=answer head=response
+@response.word constraint.response_unit head=word head=words unit=word
+@response.sentence constraint.response_unit head=sentence head=sentences unit=sentence
+@response.paragraph constraint.response_unit head=paragraph head=paragraphs unit=paragraph
+@response.character constraint.response_unit head=character head=characters unit=character
+@response.line constraint.response_unit head=line head=lines unit=line
+@response.zero constraint.response_quantity_floor amount=0
+@response.one constraint.response_cardinal word=one word=single amount=1
+@response.two constraint.response_cardinal word=two amount=2
+@response.three constraint.response_cardinal word=three amount=3
+@response.four constraint.response_cardinal word=four amount=4
+@response.five constraint.response_cardinal word=five amount=5
+@response.six constraint.response_cardinal word=six amount=6
+@response.seven constraint.response_cardinal word=seven amount=7
+@response.eight constraint.response_cardinal word=eight amount=8
+@response.nine constraint.response_cardinal word=nine amount=9
+@response.ten constraint.response_cardinal word=ten amount=10
+@response.number constraint.response_format head=number format=numeric
+@response.table constraint.response_format head=table format=table
+@response.json constraint.response_format head=json format=json
+@response.csv constraint.response_format head=csv format=csv
+@response.markdown constraint.response_format head=markdown format=markdown
+@response.list constraint.response_format head=list format=list
+@response.brevity constraint.response_style modifier=brief modifier=briefly modifier=short modifier=concisely modifier=concise style=brief
+@response.polarity constraint.response_choice first=yes second=no conjunction=or format=yes_no

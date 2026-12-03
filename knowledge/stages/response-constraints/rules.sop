@@ -1,0 +1,198 @@
+# Scope starts with shared roots. Explicitly attached and coordinated clauses
+# are not independent members of this group.
+@response.source graph.rule
+  when="sem.syntax_goal_group id=?group turn=?turn goal=?source"
+  when="sem.request_goal id=?source clause=?clause turn=?turn"
+  when="syntax.clause id=?clause form=imperative count.subject=0 count.negation=0 count.auxiliary=0 fold.verb=?verb"
+  when="constraint.response_predicate verb=?verb frame=?frame"
+  unless="syntax.clause id=?clause fold.modifier=not"
+  unless="syntax.clause id=?clause fold.modifier=never"
+  emit="ground.response_source ref.group=?group ref.source=?source ref.clause=?clause frame=?frame"
+
+@response.anchor graph.rule
+  when="ground.response_source clause=?clause"
+  when="syntax.relation id=?edge from=?clause to=?nominal count.marker=1 fold.marker=?marker count.negation=0 count.attachment=0"
+  when="syntax.nominal id=?nominal fold.head=?head count.dependent=1 fold.dependent=?dependent"
+  when="constraint.response_anchor marker=?marker head=?head dependent=?dependent"
+  emit="ground.response_anchor ref.clause=?clause ref.edge=?edge"
+
+@response.explicit_anaphor graph.rule
+  when="ground.response_source clause=?clause"
+  when="syntax.clause id=?clause count.complement=1 complement=?nominal"
+  when="syntax.nominal id=?nominal count.dependent=0 fold.head=?head"
+  when="constraint.response_anaphor head=?head"
+  unless="syntax.relation from=?nominal"
+  unless="syntax.coordination conjunct=?nominal"
+  emit="ground.response_anaphor ref.clause=?clause ref.nominal=?nominal"
+
+# Some native readings reuse the response object's nominal in a sibling
+# content clause. This identity supplies a possible explicit scope link.
+@response.shared_operand graph.rule
+  when="ground.response_source group=?group source=?source clause=?clause frame=response"
+  when="syntax.clause id=?clause count.complement=1 complement=?nominal"
+  when="syntax.nominal id=?nominal"
+  when="sem.syntax_goal_group id=?group goal=?target"
+  when="sem.request_goal id=?target clause=?content different.id=?source"
+  when="syntax.clause id=?content complement=?nominal"
+  emit="ground.response_shared_operand ref.group=?group ref.source=?source ref.clause=?clause ref.nominal=?nominal ref.target=?target"
+
+@response.shared_response graph.rule stage=1
+  when="ground.response_shared_operand group=?group source=?source clause=?clause"
+  emit="ground.response_open ref.group=?group ref.source=?source ref.clause=?clause frame=response"
+
+@response.open_response graph.rule stage=1
+  when="ground.response_source group=?group source=?source clause=?clause frame=response"
+  when="syntax.clause id=?clause count.complement=0"
+  emit="ground.response_open ref.group=?group ref.source=?source ref.clause=?clause frame=response"
+
+@response.anaphoric_response graph.rule stage=1
+  when="ground.response_source group=?group source=?source clause=?clause frame=?frame"
+  when="ground.response_anaphor clause=?clause"
+  emit="ground.response_open ref.group=?group ref.source=?source ref.clause=?clause frame=?frame"
+
+@response.unrecognized_edge graph.rule stage=1
+  when="ground.response_source clause=?clause"
+  when="syntax.relation id=?edge from=?clause"
+  unless="ground.response_anchor clause=?clause edge=?edge"
+  emit="ground.response_edge ref.clause=?clause ref.edge=?edge"
+
+@response.relation_nominal graph.rule stage=2
+  when="ground.response_open group=?group source=?source clause=?clause inside.frame=\"response anaphoric_output\""
+  when="ground.response_edge clause=?clause edge=?edge"
+  when="syntax.relation id=?edge to=?nominal count.attachment=0 count.negation=0 count.marker=1 fold.marker=?marker"
+  when="constraint.response_marker marker=?marker"
+  when="syntax.nominal id=?nominal"
+  unless="ground.response_edge clause=?clause different.edge=?edge"
+  unless="syntax.relation to=?nominal different.id=?edge"
+  unless="syntax.clause subject=?nominal"
+  unless="syntax.clause complement=?nominal"
+  unless="syntax.coordination conjunct=?nominal"
+  emit="ground.response_nominal ref.group=?group ref.source=?source ref.clause=?clause ref.nominal=?nominal ref.relation=?edge"
+
+@response.format_extra_dependent graph.rule stage=3
+  when="ground.response_nominal nominal=?nominal"
+  when="syntax.nominal id=?nominal fold.dependent=?word"
+  unless="constraint.response_nominal_dependent word=?word"
+  emit="ground.response_format_extra ref.nominal=?nominal"
+
+@response.cardinal_word graph.rule stage=3
+  when="ground.response_nominal nominal=?nominal"
+  when="syntax.nominal id=?nominal fold.dependent=?word"
+  when="constraint.response_cardinal word=?word amount=?amount"
+  emit="ground.response_cardinal ref.nominal=?nominal string.word=?word amount=?amount"
+
+@response.dependent_token graph.rule stage=3
+  when="ground.response_nominal nominal=?nominal"
+  when="syntax.nominal id=?nominal fold.dependent=?word"
+  emit="ground.response_dependent_token ref.nominal=?nominal string.word=?word"
+
+@response.numeric_cardinal graph.rule stage=3
+  when="ground.response_dependent_token nominal=?nominal word=?word"
+  when="constraint.response_quantity_floor less.amount=?word"
+  emit="ground.response_cardinal ref.nominal=?nominal string.word=?word amount=?word"
+
+@response.quantity_extra_dependent graph.rule stage=4
+  when="ground.response_nominal nominal=?nominal"
+  when="syntax.nominal id=?nominal fold.dependent=?word"
+  unless="constraint.response_nominal_dependent word=?word"
+  unless="ground.response_cardinal nominal=?nominal word=?word"
+  emit="ground.response_quantity_extra ref.nominal=?nominal"
+
+@response.format graph.rule stage=5
+  when="ground.response_nominal group=?group source=?source clause=?clause nominal=?nominal relation=?edge"
+  when="syntax.nominal id=?nominal fold.head=?head"
+  when="constraint.response_format head=?head format=?format"
+  unless="ground.response_format_extra nominal=?nominal"
+  unless="syntax.relation from=?nominal"
+  emit="ground.response_reading ref.group=?group ref.source=?source ref.clause=?clause ref.operand=?nominal ref.relation=?edge dimension=format value=?format"
+
+@response.quantity graph.rule stage=7
+  when="ground.response_nominal group=?group source=?source clause=?clause nominal=?nominal relation=?edge"
+  when="syntax.nominal id=?nominal fold.head=?head"
+  when="constraint.response_unit head=?head unit=?unit"
+  when="ground.response_cardinal nominal=?nominal word=?word amount=?amount"
+  unless="ground.response_cardinal nominal=?nominal different.word=?word"
+  unless="ground.response_quantity_extra nominal=?nominal"
+  unless="ground.response_unexplained_nominal_edge nominal=?nominal"
+  emit="ground.response_reading ref.group=?group ref.source=?source ref.clause=?clause ref.operand=?nominal ref.relation=?edge dimension=exact_quantity value=?unit amount=?amount"
+
+@response.direct_choices graph.rule stage=2
+  when="ground.response_source group=?group source=?source clause=?clause frame=response"
+  when="syntax.clause id=?clause count.complement=1 complement=?choices"
+  when="syntax.coordination id=?choices"
+  unless="ground.response_edge clause=?clause"
+  unless="syntax.relation to=?choices"
+  unless="syntax.clause different.id=?clause complement=?choices"
+  unless="syntax.clause subject=?choices"
+  emit="ground.response_choices ref.group=?group ref.source=?source ref.clause=?clause ref.choices=?choices"
+
+@response.attached_choices graph.rule stage=3
+  when="ground.response_nominal group=?group source=?source clause=?clause nominal=?nominal"
+  when="syntax.nominal id=?nominal fold.head=?head"
+  when="constraint.response_unit head=?head"
+  when="syntax.relation id=?edge from=?nominal to=?choices count.marker=0 count.negation=0 count.attachment=0"
+  when="syntax.coordination id=?choices"
+  unless="syntax.relation to=?choices different.id=?edge"
+  unless="syntax.relation from=?nominal different.id=?edge"
+  unless="syntax.clause complement=?choices"
+  unless="syntax.clause subject=?choices"
+  emit="ground.response_choices ref.group=?group ref.source=?source ref.clause=?clause ref.choices=?choices ref.relation=?edge"
+
+@response.polarity_choices graph.rule stage=4
+  when="ground.response_choices group=?group source=?source clause=?clause choices=?choices all.relation=?edge"
+  when="constraint.response_choice first=?first second=?second conjunction=?conjunction format=?format"
+  when="syntax.coordination id=?choices count.conjunct=2 conjunct=?left conjunct=?right count.conjunction=1 fold.conjunction=?conjunction"
+  when="syntax.nominal id=?left fold.head=?first count.dependent=0"
+  when="syntax.nominal id=?right fold.head=?second count.dependent=0"
+  unless="syntax.relation from=?left"
+  unless="syntax.relation from=?right"
+  unless="syntax.coordination different.id=?choices conjunct=?left"
+  unless="syntax.coordination different.id=?choices conjunct=?right"
+  emit="ground.response_polarity ref.group=?group ref.source=?source ref.clause=?clause ref.operand=?choices refs.relation=?edge value=?format"
+
+@response.unexplained_nominal_edge graph.rule stage=5
+  when="ground.response_nominal clause=?clause nominal=?nominal"
+  when="syntax.relation id=?edge from=?nominal"
+  unless="ground.response_polarity clause=?clause relation=?edge"
+  emit="ground.response_unexplained_nominal_edge ref.nominal=?nominal"
+
+@response.direct_polarity graph.rule stage=7
+  when="ground.response_polarity group=?group source=?source clause=?clause operand=?choices value=?format count.relation=0"
+  emit="ground.response_reading ref.group=?group ref.source=?source ref.clause=?clause ref.operand=?choices dimension=format value=?format"
+
+@response.quantity_polarity graph.rule stage=8
+  when="ground.response_polarity group=?group source=?source clause=?clause operand=?choices value=?format relation=?edge"
+  when="syntax.relation id=?edge from=?nominal"
+  when="ground.response_reading group=?group source=?source clause=?clause dimension=exact_quantity operand=?nominal"
+  emit="ground.response_reading ref.group=?group ref.source=?source ref.clause=?clause ref.operand=?choices ref.relation=?edge dimension=format value=?format"
+
+@response.style graph.rule stage=2
+  when="ground.response_open group=?group source=?source clause=?clause"
+  when="syntax.clause id=?clause count.modifier=1 fold.modifier=?modifier"
+  when="constraint.response_style modifier=?modifier style=?style"
+  unless="ground.response_edge clause=?clause"
+  emit="ground.response_reading ref.group=?group ref.source=?source ref.clause=?clause dimension=style value=?style"
+
+# Other positive qualifier sources are not counted as content targets in this
+# reading. The shared group remains unresolved and all of its goals survive.
+@response.explicit_target graph.rule stage=9
+  when="ground.response_reading group=?group source=?source"
+  when="ground.response_shared_operand group=?group source=?source target=?target"
+  emit="ground.response_target ref.group=?group ref.source=?source ref.target=?target"
+
+@response.target graph.rule stage=9
+  when="ground.response_reading group=?group source=?source"
+  when="sem.syntax_goal_group id=?group goal=?target"
+  unless="ground.response_shared_operand group=?group source=?source"
+  unless="ground.response_reading group=?group source=?target"
+  emit="ground.response_target ref.group=?group ref.source=?source ref.target=?target"
+
+@response.one_target graph.rule stage=10
+  when="ground.response_reading group=?group source=?source clause=?clause dimension=?dimension value=?value all.amount=?amount all.operand=?operand all.relation=?edge"
+  collect="ground.response_target group=?group source=?source project=target min_count=1 max_count=1 as=?targets"
+  emit="sem.response_constraint_candidate ref.group=?group ref.source=?source refs.target=?targets ref.clause=?clause refs.operand=?operand refs.relation=?edge dimension=?dimension value=?value atoms.amount=?amount scope=single_possible_target"
+
+@response.several_targets graph.rule stage=10
+  when="ground.response_reading group=?group source=?source clause=?clause dimension=?dimension value=?value all.amount=?amount all.operand=?operand all.relation=?edge"
+  collect="ground.response_target group=?group source=?source project=target min_count=2 as=?targets"
+  emit="sem.response_constraint_candidate ref.group=?group ref.source=?source refs.target=?targets ref.clause=?clause refs.operand=?operand refs.relation=?edge dimension=?dimension value=?value atoms.amount=?amount scope=multiple_possible_targets"

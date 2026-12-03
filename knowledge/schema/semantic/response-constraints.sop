@@ -1,0 +1,13 @@
+# An alternative reading of one root as a constraint on a response from
+# other roots in the same unresolved group. Targets are possibilities.
+@sem.response_constraint_candidate core.type of=sem.response_constraint_candidate closed=true
+@sem.response_constraint_candidate.group core.slot of=sem.response_constraint_candidate key=group kind=ref type=sem.syntax_goal_group required=true
+@sem.response_constraint_candidate.source core.slot of=sem.response_constraint_candidate key=source kind=ref type=sem.request_goal required=true
+@sem.response_constraint_candidate.target core.slot of=sem.response_constraint_candidate key=target kind=ref type=sem.request_goal required=true many=true
+@sem.response_constraint_candidate.clause core.slot of=sem.response_constraint_candidate key=clause kind=ref type=syntax.clause required=true
+@sem.response_constraint_candidate.operand core.slot of=sem.response_constraint_candidate key=operand kind=ref type=syntax.nominal type=syntax.coordination
+@sem.response_constraint_candidate.relation core.slot of=sem.response_constraint_candidate key=relation kind=ref type=syntax.relation
+@sem.response_constraint_candidate.dimension core.slot of=sem.response_constraint_candidate key=dimension kind=atom enum=format enum=exact_quantity enum=style required=true
+@sem.response_constraint_candidate.value core.slot of=sem.response_constraint_candidate key=value kind=atom required=true
+@sem.response_constraint_candidate.amount core.slot of=sem.response_constraint_candidate key=amount kind=atom
+@sem.response_constraint_candidate.scope core.slot of=sem.response_constraint_candidate key=scope kind=atom enum=single_possible_target enum=multiple_possible_targets required=true
