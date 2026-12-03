@@ -1,0 +1,21 @@
+@ground.supplied_operation_policy core.type of=ground.supplied_operation_policy closed=true
+@ground.supplied_operation_policy.artifact core.slot of=ground.supplied_operation_policy key=artifact kind=string required=true
+@ground.supplied_operation_policy.operation core.slot of=ground.supplied_operation_policy key=operation enum=summary enum=bullet_list required=true
+@ground.supplied_operation_policy.unit core.slot of=ground.supplied_operation_policy key=unit kind=string required=true
+@ground.supplied_operation_policy.default_budget core.slot of=ground.supplied_operation_policy key=default_budget kind=boolean
+
+@ground.supplied_operation_object core.type of=ground.supplied_operation_object closed=true
+@ground.supplied_operation_object.artifact core.slot of=ground.supplied_operation_object key=artifact kind=ref type=syntax.nominal required=true
+@ground.supplied_operation_object.policy core.slot of=ground.supplied_operation_object key=policy kind=ref type=ground.supplied_operation_policy required=true
+@ground.supplied_operation_object.token core.slot of=ground.supplied_operation_object key=token kind=string
+
+@sem.supplied_nominal_operation core.type of=sem.supplied_nominal_operation extends=ground.supplied_owner closed=true
+@sem.supplied_nominal_operation.frame core.slot of=sem.supplied_nominal_operation key=frame kind=ref type=ground.request_shape required=true
+@sem.supplied_nominal_operation.policy core.slot of=sem.supplied_nominal_operation key=policy kind=ref type=ground.supplied_operation_policy required=true
+@sem.supplied_nominal_operation.artifact core.slot of=sem.supplied_nominal_operation key=artifact kind=ref type=syntax.nominal required=true
+@sem.supplied_nominal_operation.source_edge core.slot of=sem.supplied_nominal_operation key=source_edge kind=ref type=syntax.relation required=true
+@sem.supplied_nominal_operation.artifact_span core.slot of=sem.supplied_nominal_operation key=artifact_span kind=ref type=turn.lexical_span required=true
+@sem.supplied_nominal_operation.marker_span core.slot of=sem.supplied_nominal_operation key=marker_span kind=ref type=turn.lexical_span required=true
+@sem.supplied_nominal_operation.source_span core.slot of=sem.supplied_nominal_operation key=source_span kind=ref type=turn.lexical_span required=true
+@sem.supplied_nominal_operation.recipient_span core.slot of=sem.supplied_nominal_operation key=recipient_span kind=ref type=turn.lexical_span
+@sem.supplied_nominal_operation.count_span core.slot of=sem.supplied_nominal_operation key=count_span kind=ref type=turn.lexical_span

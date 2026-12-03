@@ -7,12 +7,16 @@
 @ground.reshape_scope.selector core.slot of=ground.reshape_scope key=selector kind=ref type=sem.supplied_selector
 @ground.reshape_scope.relative core.slot of=ground.reshape_scope key=relative kind=ref type=sem.supplied_relative
 @ground.reshape_scope.attachment core.slot of=ground.reshape_scope key=attachment kind=ref type=sem.supplied_attachment
+@ground.reshape_scope.nominal_operation core.slot of=ground.reshape_scope key=nominal_operation kind=ref type=sem.supplied_nominal_operation
 
 @ground.reshape_frame core.type of=ground.reshape_frame extends=ground.reshape_scope closed=true
 @ground.reshape_frame.listener core.slot of=ground.reshape_frame key=listener kind=ref type=syntax.nominal many=true
 
 @ground.reshape_frame.relative_clause core.slot of=ground.reshape_frame key=relative_clause kind=ref type=syntax.clause many=true
 @ground.reshape_frame.relative_edge core.slot of=ground.reshape_frame key=relative_edge kind=ref type=syntax.relation many=true
+
+@ground.reshape_frame.participant core.slot of=ground.reshape_frame key=participant kind=ref type=syntax.nominal many=true
+@ground.reshape_frame.source_edge core.slot of=ground.reshape_frame key=source_edge kind=ref type=syntax.relation many=true
 
 @ground.reshape_preservation core.type of=ground.reshape_preservation closed=true
 @ground.reshape_preservation.clause core.slot of=ground.reshape_preservation key=clause kind=ref type=syntax.clause required=true
@@ -35,6 +39,7 @@
 @plan.reshape_goal.selector core.slot of=plan.reshape_goal key=selector kind=ref type=sem.supplied_selector
 @plan.reshape_goal.relative core.slot of=plan.reshape_goal key=relative kind=ref type=sem.supplied_relative
 @plan.reshape_goal.attachment core.slot of=plan.reshape_goal key=attachment kind=ref type=sem.supplied_attachment
+@plan.reshape_goal.nominal_operation core.slot of=plan.reshape_goal key=nominal_operation kind=ref type=sem.supplied_nominal_operation
 
 @plan.reshape_method core.type of=plan.reshape_method closed=true
 @plan.reshape_method.input_unit core.slot of=plan.reshape_method key=input_unit enum=sentence enum=numbered_line required=true

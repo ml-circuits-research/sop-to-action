@@ -5,7 +5,9 @@ import { SchemaValidator } from '../core/schema-validator.mjs';
 
 const schema = fileURLToPath(new URL('../../knowledge/schema/syntax/source-envelope.sop', import.meta.url));
 const world = new URL('../../knowledge/stages/admission/source-envelope.sop', import.meta.url);
-const lexicalWord = /^[\p{L}]+$/u;
+const lexicalWord = /^\p{L}+$/u;
+const slotToken = /^(?:\p{L}+|[0-9]{1,2})(?:-\p{L}+)*$/u;
+const compoundSuffix = /^-\p{L}+$/u;
 const prefixPhrase = /^\p{L}+(?: \p{L}+){0,3}$/u;
 const opener = /^[ \t\r\n"“”«»„'‘’\x60]*(\p{L}+)(?=$|[ \t\r\n,:.!?;"“”«»„'‘’\x60])/u;
 const nextOpenerWord = /,?[ \t\r\n]+(\p{L}+)(?=$|[ \t\r\n,:.!?;"“”«»„'‘’\x60])/uy;
@@ -17,17 +19,16 @@ let boundaryConfig;
 
 const horizontal = '[ \\t]+';
 
-function loadMarker(wire, slotsById) {
-  const sequence = attrValues(wire, 'marker_slot').map((id) => slotsById.get(id));
+function slotPattern(ids, slotsById, owner) {
+  const sequence = ids.map((id) => slotsById.get(id));
   if (!sequence.length) return null;
   if (!sequence.every(Boolean) || sequence.every(({ optional }) => optional)) {
-    throw new Error('Invalid source marker slots: ' + wire.id);
+    throw new Error('Invalid source marker slots: ' + owner);
   }
-  const phrase = sequence.map(({ tokens, optional }) => {
-    const slot = horizontal + '(?:' + tokens.join('|') + ')';
+  return sequence.map(({ patterns, optional }) => {
+    const slot = horizontal + '(?:' + patterns.join('|') + ')';
     return optional ? '(?:' + slot + ')?' : slot;
   }).join('');
-  return new RegExp('(' + phrase + ')[ \\t]*$', 'iu');
 }
 
 function loadQuotes(wire) {
@@ -50,11 +51,17 @@ function loadBoundaries() {
   if (!ok) throw new Error('Invalid source envelope declaration: ' + JSON.stringify(violations[0]));
   const slotsById = new Map(wires.filter(({ type }) => type === 'nlu.marker_slot').map((wire) => {
     const tokens = attrValues(wire, 'token');
-    if (!tokens.every((word) => lexicalWord.test(word) && word === word.toLowerCase())) {
+    const numericSuffix = attrFirst(wire, 'numeric_suffix');
+    if (!tokens.every((word) => slotToken.test(word) && word === word.toLowerCase()) ||
+        (numericSuffix !== undefined && (!compoundSuffix.test(numericSuffix) || numericSuffix !== numericSuffix.toLowerCase()))) {
       throw new Error('Invalid source marker token class: ' + wire.id);
     }
-    return [wire.id, { tokens, optional: attrFirst(wire, 'optional') === 'true' }];
+    const patterns = numericSuffix === undefined ? tokens : [...tokens, '[1-9][0-9]?' + numericSuffix];
+    return [wire.id, { patterns, optional: attrFirst(wire, 'optional') === 'true' }];
   }));
+  const framesById = new Map(wires.filter(({ type }) => type === 'nlu.opener_frame').map((wire) => [
+    wire.id, new RegExp('^' + slotPattern(attrValues(wire, 'slot'), slotsById, wire.id) + '(?=$|[ \\t,])', 'iu'),
+  ]));
   const layoutsById = new Map(wires.filter(({ type }) => type === 'nlu.source_layout').map(wire => [wire.id, wire]));
   const rules = wires.filter(({ type }) => type === 'nlu.source_envelope').map((wire) => {
     const layoutId = attrFirst(wire, 'layout_policy');
@@ -78,7 +85,11 @@ function loadBoundaries() {
     const legacyMarker = legacyMarkers.length
       ? new RegExp('^(?:' + legacyMarkers.map((phrase) => phrase.split(' ').join(horizontal)).join('|') + ')$', 'iu')
       : null;
-    return { id: wire.id, marker: loadMarker(wire, slotsById), quotes: loadQuotes(wire), legacyMarker,
+    const suffix = slotPattern(attrValues(wire, 'marker_slot'), slotsById, wire.id);
+    const marker = suffix && new RegExp('(' + suffix + ')[ \\t]*$', 'iu');
+    const frames = attrValues(wire, 'opener_frame').map(id => framesById.get(id));
+    if (!frames.every(Boolean)) throw new Error('Invalid source opener frame: ' + wire.id);
+    return { id: wire.id, marker, frames, quotes: loadQuotes(wire), legacyMarker,
       verbs: new Set(verbs), prefixes: prefixes.map((phrase) => phrase.split(' ')),
       addresses: addresses.map(phrase => phrase.split(' ')), separator, layouts: new Set(layouts),
       activation: attrFirst(wire, 'activation'), maxHeader: Number(attrFirst(wire, 'max_header')) };
@@ -164,19 +175,29 @@ function projectEnvelope(value, recorded) {
   const opening = opener.exec(text);
   if (!opening) return { status: 'ordinary' };
   const words = [opening[1].toLowerCase()];
+  const wordEnds = [opening[0].length];
   nextOpenerWord.lastIndex = opening[0].length;
   for (let remaining = prefixLimit; remaining > 0; remaining--) {
     const word = nextOpenerWord.exec(text);
     if (!word) break;
     words.push(word[1].toLowerCase());
+    wordEnds.push(nextOpenerWord.lastIndex);
   }
   const matching = rules.flatMap((rule) => {
     const { verbs, prefixes, addresses, activation } = rule;
     const matchesPrefix = prefix => verbs.has(words[prefix.length]) && prefix.every((word, index) => word === words[index]);
-    const direct = verbs.has(words[0]) || prefixes.some(matchesPrefix);
-    if (!direct && !addresses.some(matchesPrefix)) return [];
+    const immediate = verbs.has(words[0]);
+    const prefixed = prefixes.find(matchesPrefix);
+    const direct = immediate || Boolean(prefixed);
+    const addressed = direct ? undefined : addresses.find(matchesPrefix);
+    if (!direct && !addressed) return [];
     const boundary = projectBoundary(text, rule);
     if ((!direct || activation === 'separator') && !boundary) return [];
+    if (rule.frames.length) {
+      const verbIndex = immediate ? 0 : (prefixed ?? addressed).length;
+      if (!boundary || boundary.directiveEnd > rule.maxHeader ||
+          !rule.frames.some(frame => frame.test(text.slice(wordEnds[verbIndex], boundary.directiveEnd)))) return [];
+    }
     const marker = boundary && rule.marker?.exec(text.slice(0, boundary.directiveEnd));
     if (rule.marker && !marker) return [];
     return [{ rule, boundary, marker }];

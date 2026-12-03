@@ -1,0 +1,6 @@
+@supplied.operation.direct ground.request_form verb="give" verb="provide" layout=object operation=supplied_nominal supplied_only=true
+@supplied.operation.recipient ground.request_form verb="give" verb="provide" layout=recipient_object operation=supplied_nominal supplied_only=true
+@supplied.operation.with ground.request_form verb="provide" layout=recipient_with_object operation=supplied_nominal supplied_only=true
+
+@supplied.operation.summary ground.supplied_operation_policy artifact="summary" operation=summary unit="sentence" default_budget=true
+@supplied.operation.bullet_list ground.supplied_operation_policy artifact="list" operation=bullet_list unit="bullet"

@@ -1,0 +1,87 @@
+# Reuse the ordinary complement/recipient grammar only for frames explicitly
+# licensed to start from a verified supplied directive.
+@request.supplied_head graph.rule
+  when="ground.supplied_directive evidence=?directive"
+  when="sem.supplied_directive id=?directive clause=?clause verb=?verb envelope=?envelope all.listener=?listeners"
+  when="nlu.source_envelope id=?envelope purpose=nominal_operation verb=?verb"
+  when="ground.request_form verb=?verb operation=supplied_nominal supplied_only=true"
+  emit="ground.request_head ref.source=?clause string.verb=?verb refs.participant=?listeners supplied_only=true"
+
+@supplied.nominal_operation_default graph.rule
+  when="ground.supplied_operation_policy id=?policy artifact=?head default_budget=true"
+  when="syntax.nominal id=?artifact count.head=1 fold.head=?head count.dependent=1 fold.dependent=a"
+  emit="ground.supplied_operation_object ref.artifact=?artifact ref.policy=?policy"
+
+@supplied.nominal_operation_counted graph.rule
+  when="ground.supplied_operation_policy id=?policy artifact=?head unit=?unit"
+  when="syntax.nominal id=?artifact count.head=1 fold.head=?head count.dependent=3 first.dependent=?article first.dependent=a last.dependent=?unit adjacent.dependent=\"?article ?token\""
+  emit="ground.supplied_operation_object ref.artifact=?artifact ref.policy=?policy string.token=?token"
+
+@supplied.nominal_operation_source graph.rule
+  when="ground.supplied_directive evidence=?directive"
+  when="sem.supplied_directive id=?directive turn=?turn passage=?passage clause=?clause envelope=?envelope all.listener=?listeners"
+  when="nlu.source_envelope id=?envelope purpose=nominal_operation"
+  when="turn.passage id=?passage turn=?turn next.directive_end=?bound"
+  when="ground.request_shape id=?frame source=?clause form=?form object=?artifact all.participant=?participants"
+  when="ground.request_form id=?form supplied_only=true operation=supplied_nominal"
+  when="ground.supplied_operation_object artifact=?artifact policy=?policy all.token=?tokens"
+  when="syntax.nominal id=?artifact head=?artifact_head"
+  when="syntax.relation id=?of from=?artifact to=?nominal different.to=?artifact count.marker=1 marker=?marker fold.marker=of count.negation=0 count.attachment=0"
+  when="ground.supplied_nominal nominal=?nominal count.numbered=0"
+  when="syntax.nominal id=?nominal head=?source_head outside.id=?participants"
+  when="turn.lexical_span id=?artifact_span turn=?turn source=?artifact field=head occurrence=1 text=?artifact_head first=?artifact_first next.last=?marker_first"
+  when="turn.lexical_span id=?marker_span turn=?turn source=?of field=marker occurrence=1 text=?marker first=?marker_first last=?marker_first"
+  when="turn.lexical_span id=?source_span turn=?turn source=?nominal field=head occurrence=1 text=?source_head first=?source_first less.end=?bound"
+  when="turn.lexical_span id=?marker_span less.last=?source_first"
+  collect="turn.lexical_span turn=?turn source=?artifact field=dependent occurrence=2 inside.text=?tokens less.last=?artifact_first as=?count_spans"
+  collect="turn.lexical_span turn=?turn source=?artifact field=dependent occurrence=2 inside.text=?tokens less.last=?artifact_first project=source as=?counted_artifacts"
+  unless="syntax.nominal id=?artifact count.dependent=3 outside.id=?counted_artifacts"
+  collect="turn.lexical_span turn=?turn inside.source=?participants outside.source=?listeners field=head occurrence=1 less.last=?artifact_first as=?recipient_spans"
+  collect="turn.lexical_span turn=?turn inside.source=?participants outside.source=?listeners field=head occurrence=1 less.last=?artifact_first project=source as=?recipient_nominals"
+  unless="syntax.nominal inside.id=?participants outside.id=?listeners outside.id=?recipient_nominals"
+  unless="turn.lexical_span turn=?turn source=?artifact field=head occurrence=1 different.id=?artifact_span"
+  unless="turn.lexical_span turn=?turn source=?of field=marker occurrence=1 different.id=?marker_span"
+  unless="turn.lexical_span turn=?turn source=?nominal field=head occurrence=1 different.id=?source_span"
+  emit="sem.supplied_nominal_operation ref.directive=?directive ref.turn=?turn ref.passage=?passage ref.clause=?clause ref.nominal=?nominal ref.edge=?of ref.frame=?frame ref.policy=?policy ref.artifact=?artifact ref.source_edge=?of ref.artifact_span=?artifact_span ref.marker_span=?marker_span ref.source_span=?source_span refs.recipient_span=?recipient_spans refs.count_span=?count_spans"
+
+@supplied.nominal_operation_owner graph.rule
+  when="sem.supplied_nominal_operation directive=?directive turn=?turn passage=?passage clause=?clause nominal=?nominal source_edge=?of"
+  emit="ground.supplied_owner ref.directive=?directive ref.turn=?turn ref.passage=?passage ref.clause=?clause ref.nominal=?nominal ref.edge=?of"
+
+# Lower the verified nominal source into precisely the same extraction request
+# contract used for a lexical summary verb.
+@supplied.nominal_summary_request graph.rule stage=1
+  when="sem.supplied_nominal_operation id=?operation directive=?directive clause=?clause passage=?passage nominal=?source source_edge=?of artifact=?artifact policy=?policy frame=?frame"
+  when="ground.supplied_operation_policy id=?policy operation=summary"
+  when="ground.supplied_operation_object artifact=?artifact policy=?policy"
+  when="ground.request_shape id=?frame all.participant=?participants all.relation=?frame_edges"
+  when="ground.supplied_clear_clause clause=?clause all.selector=?selectors"
+  unless="sem.supplied_selector inside.id=?selectors different.nominal=?source"
+  collect="sem.supplied_relative directive=?directive passage=?passage clause=?clause nominal=?source edge=?of as=?relatives"
+  collect="sem.supplied_relative directive=?directive passage=?passage clause=?clause nominal=?source edge=?of project=relative_clause as=?relative_clauses"
+  collect="sem.supplied_relative directive=?directive passage=?passage clause=?clause nominal=?source edge=?of project=relative_edge as=?relative_edges"
+  unless="syntax.clause different.id=?clause outside.id=?relative_clauses"
+  emit="ground.extract_request ref.source=?clause ref.passage=?passage ref.object=?source refs.selector=?selectors refs.relative=?relatives refs.relative_clause=?relative_clauses refs.relative_edge=?relative_edges ref.nominal_operation=?operation ref.artifact=?artifact refs.participant=?participants ref.source_edge=?of refs.source_edge=?frame_edges"
+
+@supplied.nominal_summary_embed_count graph.rule stage=2
+  when="ground.extract_request nominal_operation=?operation source=?clause passage=?passage object=?source artifact=?artifact all.participant=?participants all.source_edge=?source_edges all.relative=?relatives all.relative_edge=?relative_edges all.selector=?selectors"
+  when="sem.supplied_nominal_operation id=?operation policy=?policy"
+  when="ground.supplied_operation_object artifact=?artifact policy=?policy token=?token"
+  unless="syntax.nominal different.id=?source different.id=?artifact outside.id=?participants"
+  unless="syntax.relation outside.id=?source_edges outside.id=?relative_edges"
+  emit="ground.extract_limit ref.source=?clause ref.passage=?passage ref.nominal=?artifact string.token=?token mode=exact refs.selector=?selectors refs.relative=?relatives ref.nominal_operation=?operation"
+
+# The counted list nominal is a format role. The same reshape scope discharges
+# any preservation wording and rejects other unconsumed relations.
+@supplied.nominal_bullet_frame graph.rule stage=1
+  when="sem.supplied_nominal_operation id=?operation directive=?directive clause=?clause passage=?passage nominal=?source source_edge=?of artifact=?artifact policy=?policy frame=?frame"
+  when="ground.supplied_operation_policy id=?policy operation=bullet_list"
+  when="ground.supplied_operation_object artifact=?artifact policy=?policy token=?token"
+  when="ground.request_shape id=?frame all.participant=?participants all.relation=?frame_edges"
+  when="ground.supplied_clear_clause clause=?clause all.selector=?selectors"
+  unless="sem.supplied_selector inside.id=?selectors different.nominal=?source"
+  collect="sem.supplied_relative directive=?directive passage=?passage clause=?clause nominal=?source edge=?of as=?relatives"
+  collect="sem.supplied_relative directive=?directive passage=?passage clause=?clause nominal=?source edge=?of project=relative_clause as=?relative_clauses"
+  collect="sem.supplied_relative directive=?directive passage=?passage clause=?clause nominal=?source edge=?of project=relative_edge as=?relative_edges"
+  emit="ground.reshape_frame ref.source=?passage ref.clause=?clause ref.object=?source ref.format=?artifact ref.link=?of refs.selector=?selectors refs.relative=?relatives refs.relative_clause=?relative_clauses refs.relative_edge=?relative_edges ref.nominal_operation=?operation refs.participant=?participants refs.source_edge=?frame_edges"
+  emit="ground.reshape_count ref.format=?artifact string.token=?token"

@@ -7,6 +7,10 @@
 @ground.extract_request.relative core.slot of=ground.extract_request key=relative kind=ref type=sem.supplied_relative
 @ground.extract_request.relative_clause core.slot of=ground.extract_request key=relative_clause kind=ref type=syntax.clause many=true
 @ground.extract_request.relative_edge core.slot of=ground.extract_request key=relative_edge kind=ref type=syntax.relation many=true
+@ground.extract_request.artifact core.slot of=ground.extract_request key=artifact kind=ref type=syntax.nominal
+@ground.extract_request.participant core.slot of=ground.extract_request key=participant kind=ref type=syntax.nominal many=true
+@ground.extract_request.source_edge core.slot of=ground.extract_request key=source_edge kind=ref type=syntax.relation many=true
+@ground.extract_request.nominal_operation core.slot of=ground.extract_request key=nominal_operation kind=ref type=sem.supplied_nominal_operation
 
 @ground.extract_limit core.type of=ground.extract_limit closed=true
 @ground.extract_limit.source core.slot of=ground.extract_limit key=source kind=ref type=syntax.clause required=true
@@ -17,6 +21,7 @@
 @ground.extract_limit.selector core.slot of=ground.extract_limit key=selector kind=ref type=sem.supplied_selector
 @ground.extract_limit.relative core.slot of=ground.extract_limit key=relative kind=ref type=sem.supplied_relative
 @ground.extract_limit.attachment core.slot of=ground.extract_limit key=attachment kind=ref type=sem.supplied_attachment
+@ground.extract_limit.nominal_operation core.slot of=ground.extract_limit key=nominal_operation kind=ref type=sem.supplied_nominal_operation
 
 @ground.extract_number core.type of=ground.extract_number closed=true
 @ground.extract_number.word core.slot of=ground.extract_number key=word kind=string required=true
@@ -32,3 +37,4 @@
 @plan.extract_goal.selector core.slot of=plan.extract_goal key=selector kind=ref type=sem.supplied_selector
 @plan.extract_goal.relative core.slot of=plan.extract_goal key=relative kind=ref type=sem.supplied_relative
 @plan.extract_goal.attachment core.slot of=plan.extract_goal key=attachment kind=ref type=sem.supplied_attachment
+@plan.extract_goal.nominal_operation core.slot of=plan.extract_goal key=nominal_operation kind=ref type=sem.supplied_nominal_operation

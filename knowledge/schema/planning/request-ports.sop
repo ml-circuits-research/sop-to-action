@@ -38,3 +38,6 @@
 @ground.nominal_name.clause core.slot of=ground.nominal_name key=clause kind=ref type=syntax.clause required=true
 @ground.nominal_name.link core.slot of=ground.nominal_name key=link kind=ref type=syntax.relation required=true
 @ground.nominal_name.name core.slot of=ground.nominal_name key=name kind=ref type=syntax.nominal required=true
+
+@ground.request_form.supplied_only core.slot of=ground.request_form key=supplied_only kind=boolean
+@ground.request_head.supplied_only core.slot of=ground.request_head key=supplied_only kind=boolean

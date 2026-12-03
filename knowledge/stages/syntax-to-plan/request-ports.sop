@@ -27,7 +27,7 @@
 # declared by a frame can enter it. Mentioned instructions stay opaque.
 @request.imperative graph.rule
   when="syntax.clause id=?source form=imperative fold.verb=?verb count.negation=0 count.modifier=0 count.subject=0 count.auxiliary=0 count.ellipsis=0"
-  when="ground.request_form verb=?verb"
+  when="ground.request_form verb=?verb count.supplied_only=0"
   when="ground.outer_clause source=?source"
   unless="syntax.clause id=?source different.discourse=please"
   unless="syntax.coordination"
@@ -38,32 +38,32 @@
   when="graph.value_class id=request.modals all.member=?modals"
   when="syntax.clause id=?source form=interrogative fold.verb=?verb count.negation=0 count.modifier=0 count.subject=1 subject=?listener count.auxiliary=1 inside.fold.auxiliary=?modals count.ellipsis=0"
   when="syntax.nominal id=?listener fold.head=you count.dependent=0"
-  when="ground.request_form verb=?verb"
+  when="ground.request_form verb=?verb count.supplied_only=0"
   when="ground.outer_clause source=?source"
   unless="syntax.clause id=?source different.discourse=please"
   unless="syntax.coordination"
   when="ground.request_text"
   emit="ground.request_head ref.source=?source string.verb=?verb ref.participant=?listener"
 
-@request.single_object graph.rule stage=1
-  when="ground.request_head source=?source verb=?verb all.participant=?participants"
-  when="ground.request_form id=?form verb=?verb layout=object operation=?operation"
+@request.single_object graph.rule
+  when="ground.request_head source=?source verb=?verb all.participant=?participants all.supplied_only=?supplied"
+  when="ground.request_form id=?form verb=?verb layout=object operation=?operation all.supplied_only=?supplied"
   when="syntax.clause id=?source count.complement=1 complement=?object"
   when="syntax.nominal id=?object outside.id=?participants"
   emit="ground.request_shape ref.form=?form ref.source=?source ref.object=?object refs.participant=?participants"
 
-@request.recipient_object graph.rule stage=1
-  when="ground.request_head source=?source verb=?verb all.participant=?participants"
-  when="ground.request_form id=?form verb=?verb layout=recipient_object operation=?operation"
+@request.recipient_object graph.rule
+  when="ground.request_head source=?source verb=?verb all.participant=?participants all.supplied_only=?supplied"
+  when="ground.request_form id=?form verb=?verb layout=recipient_object operation=?operation all.supplied_only=?supplied"
   when="syntax.clause id=?source count.complement=2 first.complement=?recipient last.complement=?object different.last.complement=?recipient"
   when="graph.value_class id=request.recipients all.member=?recipients"
   when="syntax.nominal id=?recipient outside.id=?participants inside.fold.head=?recipients count.dependent=0"
   when="syntax.nominal id=?object outside.id=?participants"
   emit="ground.request_shape ref.form=?form ref.source=?source ref.object=?object refs.participant=?participants ref.participant=?recipient"
 
-@request.recipient_with_object graph.rule stage=1
-  when="ground.request_head source=?source verb=?verb all.participant=?participants"
-  when="ground.request_form id=?form verb=?verb layout=recipient_with_object"
+@request.recipient_with_object graph.rule
+  when="ground.request_head source=?source verb=?verb all.participant=?participants all.supplied_only=?supplied"
+  when="ground.request_form id=?form verb=?verb layout=recipient_with_object all.supplied_only=?supplied"
   when="syntax.clause id=?source count.complement=1 complement=?recipient"
   when="graph.value_class id=request.recipients all.member=?recipients"
   when="syntax.nominal id=?recipient outside.id=?participants inside.fold.head=?recipients count.dependent=0"

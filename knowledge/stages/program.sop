@@ -6,7 +6,7 @@
   rule_world=syntax-to-semantics/supplied-directive.sop rule_world=syntax-to-semantics/publish-supplied-directive.sop
   internal_type=sem.supplied_directive_shape consume_type=sem.supplied_directive_shape output_type=sem.supplied_directive
   context_world=stages/admission/source-envelope.sop context_world=preferences/defaults/supplied-directive.sop
-  input_type=nlu.source_envelope input_type=nlu.marker_slot input_type=nlu.source_layout
+  input_type=nlu.source_envelope input_type=nlu.opener_frame input_type=nlu.marker_slot input_type=nlu.source_layout
   rule_world=syntax-to-semantics/nominal-phrase.sop binding_world=syntax-to-semantics/nominal-phrase-bindings.sop
   context_world=preferences/defaults/nominal-phrase.sop input_type=sem.nominal_phrase_policy
   internal_type=sem.nominal_phrase_query output_type=sem.nominal_phrase output_type=sem.tentative_nominal_phrase
@@ -68,11 +68,13 @@
   rule_world=syntax-to-semantics/supplied-directive.sop rule_world=syntax-to-plan/supplied-directive.sop
   internal_type=sem.supplied_directive_shape internal_type=ground.supplied_directive
   rule_world=syntax-to-plan/supplied-relative.sop internal_type=sem.supplied_relative internal_type=sem.supplied_attachment
+  rule_world=syntax-to-plan/supplied-nominal-operation.sop context_world=preferences/defaults/supplied-nominal-operation.sop
+  input_type=ground.supplied_operation_policy internal_type=ground.supplied_operation_object internal_type=sem.supplied_nominal_operation
   rule_world=syntax-to-plan/supplied-nominal.sop context_world=preferences/defaults/supplied-nominal.sop
   internal_type=ground.supplied_nominal internal_type=ground.supplied_owner internal_type=sem.supplied_selector internal_type=ground.supplied_clear_clause
   rule_world=syntax-to-plan/extract-source.sop
   context_world=preferences/defaults/extract-source.sop
-  input_type=turn.passage input_type=nlu.source_envelope input_type=nlu.marker_slot input_type=nlu.source_layout input_type=ground.extract_number input_type=sem.supplied_directive
+  input_type=turn.passage input_type=nlu.source_envelope input_type=nlu.opener_frame input_type=nlu.marker_slot input_type=nlu.source_layout input_type=ground.extract_number input_type=sem.supplied_directive
   internal_type=ground.extract_request internal_type=ground.extract_limit output_type=plan.extract_goal
 
   rule_world=syntax-to-plan/fiction.sop context_world=preferences/defaults/fiction.sop
