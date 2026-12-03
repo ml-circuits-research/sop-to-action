@@ -60,3 +60,24 @@ test('collection slice filters enforce their bound operands before scanning fact
     + 'collect=' + JSON.stringify(sliceSelector() + ' as=?matches') + ' emit="proof.slice refs.matches=?matches"');
   assert.throws(() => runGraphProgram(input, unbound), /Unbound collection filter \?start/u);
 });
+
+test('slice regex matches a whole case-sensitive raw interval with safe scalar endpoints', () => {
+  const pattern = value => 'data.source matches_slice_regex.text='
+    + JSON.stringify('?start ?end ' + JSON.stringify(value));
+  function check(source, start, end, value, shape = 'data.region start=?start end=?end') {
+    return runGraphProgram(parseSop('@raw data.source text=' + JSON.stringify(source)
+      + '\n@bounds data.region start=' + start + ' end=' + end), rules(shape, pattern(value)))
+      .wires.some(wire => wire.type === 'proof.slice');
+  }
+  assert.equal(check('a  \t  b', 1, 6, '[ \\t]+'), true);
+  assert.equal(check('a  \n  b', 1, 6, '[ \\t]+'), false);
+  assert.equal(check('a  ;  b', 1, 6, '[ \\t]+'), false);
+  assert.equal(check('a  \n', 1, 4, '[ ]+$'), false);
+  assert.equal(check('AbC', 1, 2, 'B'), false);
+  assert.equal(check('🧪', 0, 1, '.'), false);
+  assert.equal(check('zero', 1, 1, '[ \\t]*'), true);
+  assert.equal(check('x', 0, 1, '.', 'data.region all.start=?start end=?end'), false);
+  const malformed = 'data.source matches_slice_regex.text=' + JSON.stringify('?start ?end ?pattern');
+  assert.throws(() => rules(malformed), /constant quoted pattern/u);
+  assert.throws(() => rules(pattern('.').replace('.text=', '.fold.text=')), /raw scalar field/u);
+});

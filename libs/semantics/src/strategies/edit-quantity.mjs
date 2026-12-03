@@ -7,13 +7,13 @@ const stages = parseWireStages(readFileSync(new URL(
 ), 'utf8'));
 const { ruleWorlds, contextWorlds } = stages.get(name);
 
-function quantityStrategy(id, additionalPolicies = []) {
+function quantityStrategy(id, additionalPolicies = [], additionalRules = []) {
   return {
     [name]: {
       id,
       program: {
         [name]: {
-          ruleWorlds: [...ruleWorlds, 'syntax-to-semantics/edit-quantity.sop'],
+          ruleWorlds: [...ruleWorlds, 'syntax-to-semantics/edit-quantity.sop', ...additionalRules],
           contextWorlds: [...new Set([...contextWorlds,
             'preferences/defaults/edit-quantity.sop',
             'preferences/defaults/edit-concision.sop',
@@ -30,4 +30,10 @@ export const editQuantityStrategies = quantityStrategy('semantics.supplied-edit-
 export const editQuantityMultiaxisStrategies = quantityStrategy(
   'semantics.supplied-edit-quantity-multiaxis',
   ['preferences/defaults/edit-quantity-multiaxis.sop'],
+);
+
+export const editQuantitySetStrategies = quantityStrategy(
+  'semantics.supplied-edit-quantity-set',
+  ['preferences/defaults/edit-quantity-multiaxis.sop', 'preferences/defaults/edit-quantity-set.sop'],
+  ['syntax-to-semantics/edit-quantity-set.sop'],
 );

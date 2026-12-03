@@ -37,7 +37,7 @@ export function preflightGraphRules(rules, stage, { schemaValidator, world } = {
           fail(`${where}.project`, `field ${project} must be a declared reference slot on ${type}`);
         }
         for (const { slot, operator } of fields) {
-          if (reading && ['inside', 'range', 'less', 'starts_with', 'matches_slice'].includes(operator) && /^(?:all|rest)\./u.test(slot)) {
+          if (reading && ['inside', 'range', 'less', 'starts_with', 'matches_slice', 'matches_slice_regex'].includes(operator) && /^(?:all|rest)\./u.test(slot)) {
             fail(`${where}.${slot}`, `${operator} requires a scalar field projection`);
           }
           const key = factSlot(slot, reading);

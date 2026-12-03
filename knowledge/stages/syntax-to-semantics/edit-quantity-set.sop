@@ -1,0 +1,104 @@
+# Read every original, owned marker–degree–unit phrase independently.
+# A structurally valid phrase can close the sequence without a semantic quantity policy.
+@edit.quantity_phrase graph.rule stage=2
+  when="ground.edit_quantity_target turn=?turn directive=?directive target=?target"
+  when="sem.supplied_directive id=?directive turn=?turn passage=?passage envelope=?envelope clause=?action"
+  unless="sem.supplied_directive different.id=?directive"
+  when="nlu.source_envelope id=?envelope purpose=edit"
+  when="syntax.clause id=?action complement=?target count.complement=1 count.modifier=0"
+  when="turn.passage id=?passage turn=?turn next.directive_end=?bound start=?body_start end=?body_end text=?body"
+  when="syntax.relation id=?relation from=?action to=?quantity different.to=?target marker=?marker count.marker=1 count.negation=0 count.attachment=0"
+  when="sem.edit_quantity_policy marker=?allowed_marker"
+  when="syntax.nominal id=?quantity head=?unit dependent=?degree count.head=1 count.dependent=1"
+  when="turn.lexical_span id=?marker_span turn=?turn source=?relation field=marker occurrence=1 text=?marker fold.text=?allowed_marker start=?marker_start end=?marker_end next.last=?degree_first"
+  when="turn.lexical_span id=?degree_span turn=?turn source=?quantity field=dependent occurrence=1 text=?degree first=?degree_first next.last=?unit_first start=?degree_start end=?degree_end"
+  when="turn.lexical_span id=?unit_span turn=?turn source=?quantity field=head occurrence=1 text=?unit first=?unit_first start=?unit_start end=?unit_end less.end=?bound"
+  when="turn.input id=?turn matches_slice.text=\"?body_start ?body_end ?body\" matches_slice.text=\"?marker_start ?marker_end ?marker\" matches_slice.text=\"?degree_start ?degree_end ?degree\" matches_slice.text=\"?unit_start ?unit_end ?unit\" matches_slice_regex.text=\"?marker_end ?degree_start \\\"[ \\\\\\\\t]+\\\"\" matches_slice_regex.text=\"?degree_end ?unit_start \\\"[ \\\\\\\\t]+\\\"\""
+  unless="turn.lexical_span turn=?turn source=?relation field=marker occurrence=1 different.id=?marker_span"
+  unless="turn.lexical_span turn=?turn source=?quantity field=dependent occurrence=1 different.id=?degree_span"
+  unless="turn.lexical_span turn=?turn source=?quantity field=head occurrence=1 different.id=?unit_span"
+  unless="turn.lexical_span turn=?turn start=?marker_start end=?marker_end different.id=?marker_span"
+  unless="turn.lexical_span turn=?turn start=?degree_start end=?degree_end different.id=?degree_span"
+  unless="turn.lexical_span turn=?turn start=?unit_start end=?unit_end different.id=?unit_span"
+  emit="ground.edit_quantity_phrase ref.turn=?turn ref.directive=?directive ref.relation=?relation ref.quantity=?quantity ref.marker_span=?marker_span ref.degree_span=?degree_span ref.unit_span=?unit_span"
+
+@edit.quantity_successive_link graph.rule stage=3
+  when="ground.edit_quantity_phrase id=?left turn=?turn directive=?directive relation=?left_relation unit_span=?previous"
+  when="turn.lexical_span id=?previous end=?previous_end next.last=?next"
+  when="turn.lexical_span id=?marker turn=?turn first=?next start=?start"
+  when="ground.edit_quantity_phrase id=?right turn=?turn directive=?directive relation=?right_relation marker_span=?marker different.id=?left"
+  when="turn.input id=?turn matches_slice_regex.text=\"?previous_end ?start \\\"[ \\\\\\\\t]+\\\"\""
+  unless="syntax.coordination adjacent.conjunct=\"?left_relation ?right_relation\""
+  unless="syntax.coordination adjacent.conjunct=\"?right_relation ?left_relation\""
+  emit="ground.edit_quantity_link ref.directive=?directive ref.from=?left ref.to=?right"
+
+@edit.quantity_additive_link graph.rule stage=3
+  when="ground.edit_quantity_phrase id=?left turn=?turn directive=?directive relation=?left_relation unit_span=?previous"
+  when="turn.lexical_span id=?previous end=?previous_end next.last=?joint"
+  when="syntax.coordination id=?group count.conjunct=2 first.conjunct=?left_relation last.conjunct=?right_relation count.conjunction=1 conjunction=?word"
+  when="sem.supplied_directive id=?directive pending_coordination=?group"
+  when="turn.lexical_span id=?conjunction turn=?turn source=?group field=conjunction occurrence=1 text=?word fold.text=?connective first=?joint next.last=?next start=?join_start end=?join_end"
+  when="turn.lexical_span id=?marker turn=?turn first=?next start=?start"
+  when="ground.edit_quantity_phrase id=?right turn=?turn directive=?directive relation=?right_relation marker_span=?marker different.id=?left"
+  when="sem.edit_quantity_join_policy conjunction=?connective"
+  when="turn.input id=?turn matches_slice_regex.text=\"?previous_end ?join_start \\\"[ \\\\\\\\t]+\\\"\" matches_slice.text=\"?join_start ?join_end ?word\" matches_slice_regex.text=\"?join_end ?start \\\"[ \\\\\\\\t]+\\\"\""
+  unless="turn.lexical_span turn=?turn source=?group field=conjunction occurrence=1 different.id=?conjunction"
+  unless="syntax.coordination different.id=?group conjunct=?left_relation"
+  unless="syntax.coordination different.id=?group conjunct=?right_relation"
+  emit="ground.edit_quantity_link ref.directive=?directive ref.from=?left ref.to=?right ref.group=?group ref.conjunction_span=?conjunction"
+
+@edit.quantity_sequence_start graph.rule stage=4
+  when="ground.edit_quantity_target turn=?turn directive=?directive target_span=?target_span"
+  when="turn.lexical_span id=?target_span turn=?turn start=?target_start end=?target_end text=?target_text next.last=?next"
+  when="turn.lexical_span id=?marker turn=?turn first=?next start=?start"
+  when="ground.edit_quantity_phrase id=?phrase turn=?turn directive=?directive marker_span=?marker"
+  when="turn.input id=?turn matches_slice.text=\"?target_start ?target_end ?target_text\" matches_slice_regex.text=\"?target_end ?start \\\"[ \\\\\\\\t]+\\\"\""
+  emit="ground.edit_quantity_cursor ref.phrase=?phrase boundary=start"
+
+@edit.quantity_sequence_end graph.rule stage=4
+  when="ground.edit_quantity_phrase id=?phrase turn=?turn directive=?directive unit_span=?unit"
+  when="sem.supplied_directive id=?directive passage=?passage"
+  when="turn.passage id=?passage turn=?turn directive_end=?boundary"
+  when="turn.lexical_span id=?unit turn=?turn end=?unit_end"
+  when="turn.input id=?turn matches_slice_regex.text=\"?unit_end ?boundary \\\"[ \\\\\\\\t]*\\\"\""
+  emit="ground.edit_quantity_cursor ref.phrase=?phrase boundary=end"
+
+@edit.quantity_sequence_forward graph.rule stage=4
+  when="ground.edit_quantity_cursor phrase=?from boundary=start"
+  when="ground.edit_quantity_link from=?from to=?to"
+  emit="ground.edit_quantity_cursor ref.phrase=?to boundary=start"
+
+@edit.quantity_sequence_backward graph.rule stage=4
+  when="ground.edit_quantity_cursor phrase=?to boundary=end"
+  when="ground.edit_quantity_link from=?from to=?to"
+  emit="ground.edit_quantity_cursor ref.phrase=?from boundary=end"
+
+# Select a lexical interpretation for each reachable phrase. The scope proof
+# covers all of the comparative sequence without asserting a meaning for
+# an unlicensed degree or dimension.
+@edit.quantity_set_candidate graph.rule stage=5
+  when="ground.edit_quantity_phrase id=?phrase turn=?turn directive=?directive relation=?relation quantity=?quantity marker_span=?marker_span degree_span=?degree_span unit_span=?unit_span"
+  when="ground.edit_quantity_cursor phrase=?phrase boundary=start"
+  when="ground.edit_quantity_cursor phrase=?phrase boundary=end"
+  when="ground.edit_quantity_link directive=?directive from=?left to=?right"
+  when="ground.edit_quantity_cursor phrase=?left boundary=start"
+  when="ground.edit_quantity_cursor phrase=?right boundary=end"
+  when="sem.supplied_directive id=?directive clause=?action passage=?passage"
+  when="ground.edit_quantity_target turn=?turn directive=?directive target=?target target_span=?target_span"
+  when="sem.edit_quantity_policy id=?policy marker=?marker all.degree=?degrees unit_surface=?unit unit=?dimension direction=?direction"
+  when="turn.lexical_span id=?marker_span fold.text=?marker"
+  when="turn.lexical_span id=?degree_span inside.fold.text=?degrees"
+  when="turn.lexical_span id=?unit_span fold.text=?unit"
+  collect="ground.edit_quantity_link directive=?directive from=?phrase project=group as=?outgoing_groups"
+  collect="ground.edit_quantity_link directive=?directive to=?phrase project=group as=?incoming_groups"
+  collect="ground.edit_quantity_link directive=?directive from=?phrase project=conjunction_span as=?outgoing_conjunctions"
+  collect="ground.edit_quantity_link directive=?directive to=?phrase project=conjunction_span as=?incoming_conjunctions"
+  emit="ground.edit_quantity_candidate ref.turn=?turn ref.directive=?directive ref.action=?action ref.passage=?passage ref.target=?target ref.target_span=?target_span ref.relation=?relation ref.quantity=?quantity ref.policy=?policy direction=?direction unit=?dimension ref.marker_span=?marker_span ref.degree_span=?degree_span ref.unit_span=?unit_span refs.coordination=?outgoing_groups refs.coordination=?incoming_groups refs.conjunction_span=?outgoing_conjunctions refs.conjunction_span=?incoming_conjunctions"
+
+# Opposing instructions about one dimension are unresolved. They do not
+# invalidate supported dimensions elsewhere in the same directive.
+@edit.quantity_publish_set graph.rule stage=6
+  when="ground.edit_quantity_candidate id=?candidate turn=?turn directive=?directive action=?action passage=?passage target=?target target_span=?target_span relation=?relation quantity=?quantity policy=?policy direction=?direction unit=?unit marker_span=?marker_span degree_span=?degree_span unit_span=?unit_span all.coordination=?groups all.conjunction_span=?conjunctions"
+  unless="ground.edit_quantity_candidate directive=?directive relation=?relation different.id=?candidate"
+  unless="ground.edit_quantity_candidate directive=?directive action=?action passage=?passage unit=?unit different.direction=?direction"
+  emit="sem.edit_quantity_constraint ref.turn=?turn ref.directive=?directive ref.action=?action ref.passage=?passage ref.target=?target ref.target_span=?target_span ref.relation=?relation ref.quantity=?quantity ref.policy=?policy direction=?direction unit=?unit ref.marker_span=?marker_span ref.degree_span=?degree_span ref.unit_span=?unit_span refs.coordination=?groups refs.conjunction_span=?conjunctions"

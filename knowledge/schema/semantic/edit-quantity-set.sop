@@ -1,0 +1,26 @@
+@sem.edit_quantity_join_policy core.type of=sem.edit_quantity_join_policy closed=true
+@sem.edit_quantity_join_policy.conjunction core.slot of=sem.edit_quantity_join_policy key=conjunction kind=string many=true required=true
+
+@ground.edit_quantity_phrase core.type of=ground.edit_quantity_phrase closed=true
+@ground.edit_quantity_phrase.turn core.slot of=ground.edit_quantity_phrase key=turn kind=ref type=turn.input required=true
+@ground.edit_quantity_phrase.directive core.slot of=ground.edit_quantity_phrase key=directive kind=ref type=sem.supplied_directive required=true
+@ground.edit_quantity_phrase.relation core.slot of=ground.edit_quantity_phrase key=relation kind=ref type=syntax.relation required=true
+@ground.edit_quantity_phrase.quantity core.slot of=ground.edit_quantity_phrase key=quantity kind=ref type=syntax.nominal required=true
+@ground.edit_quantity_phrase.marker_span core.slot of=ground.edit_quantity_phrase key=marker_span kind=ref type=turn.lexical_span required=true
+@ground.edit_quantity_phrase.degree_span core.slot of=ground.edit_quantity_phrase key=degree_span kind=ref type=turn.lexical_span required=true
+@ground.edit_quantity_phrase.unit_span core.slot of=ground.edit_quantity_phrase key=unit_span kind=ref type=turn.lexical_span required=true
+
+@ground.edit_quantity_link core.type of=ground.edit_quantity_link closed=true
+@ground.edit_quantity_link.directive core.slot of=ground.edit_quantity_link key=directive kind=ref type=sem.supplied_directive required=true
+@ground.edit_quantity_link.from core.slot of=ground.edit_quantity_link key=from kind=ref type=ground.edit_quantity_phrase required=true
+@ground.edit_quantity_link.to core.slot of=ground.edit_quantity_link key=to kind=ref type=ground.edit_quantity_phrase required=true
+@ground.edit_quantity_link.group core.slot of=ground.edit_quantity_link key=group kind=ref type=syntax.coordination
+@ground.edit_quantity_link.conjunction_span core.slot of=ground.edit_quantity_link key=conjunction_span kind=ref type=turn.lexical_span
+
+@ground.edit_quantity_cursor core.type of=ground.edit_quantity_cursor closed=true
+@ground.edit_quantity_cursor.phrase core.slot of=ground.edit_quantity_cursor key=phrase kind=ref type=ground.edit_quantity_phrase required=true
+@ground.edit_quantity_cursor.boundary core.slot of=ground.edit_quantity_cursor key=boundary kind=atom enum=start enum=end required=true
+
+@ground.edit_quantity_candidate core.type of=ground.edit_quantity_candidate extends=sem.edit_quantity_constraint closed=true
+@sem.edit_quantity_constraint.coordination core.slot of=sem.edit_quantity_constraint key=coordination kind=ref type=syntax.coordination
+@sem.edit_quantity_constraint.conjunction_span core.slot of=sem.edit_quantity_constraint key=conjunction_span kind=ref type=turn.lexical_span

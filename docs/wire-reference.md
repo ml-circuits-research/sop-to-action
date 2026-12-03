@@ -5886,7 +5886,7 @@ Provisional source-composition interpretation before fallback selection. It carr
 
 ## Comparative supplied-edit quantity
 
-The isolated semantics presets bind a directional quantity to a current supplied edit directive. The narrow preset declares a decrease in words. The multiaxis preset adds policies for both directions over words, sentences, paragraphs and characters, using the same rule world. It requires an admitted passage, a scoped nominal complement and a governed comparative quantity whose lexical occurrences align with the raw directive. The preset publishes a constraint for later experiments. Default semantics and planning do not consume it.
+The isolated semantics presets bind a directional quantity to a current supplied edit directive. The narrow preset declares a decrease in words. The multiaxis preset adds policies for both directions over words, sentences, paragraphs and characters, using the same rule world. It requires an admitted passage, a scoped nominal complement and a governed comparative quantity whose lexical occurrences align with the raw directive. The set preset also interprets a sequence of successive comparative phrases, or two explicitly coordinated relations. It publishes one independently licensed constraint per original relation. Conflicting directions suppress their own dimension. A structurally supported phrase without a quantity policy can be present without acquiring a constraint. Default semantics and planning do not consume these experimental constraints.
 
 ### `sem.edit_quantity_policy`
 
@@ -5931,3 +5931,71 @@ A directional constraint on the result of editing the selected passage.
 | `unit_span` | 1 | ref to `turn.lexical_span` | Aligned measurement unit occurrence. |
 | `direction` | 1 | atom | Relative direction requested by the user. |
 | `unit` | 1 | atom | Dimension of the comparison. |
+| `coordination` | 0–1 | ref to `syntax.coordination` | Original two-relation group for an explicitly additive link. |
+| `conjunction_span` | 0–1 | ref to `turn.lexical_span` | Aligned conjunction occurrence, carried with the group. |
+
+### `sem.edit_quantity_join_policy`
+
+Connector vocabulary used by the set preset.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `conjunction` | 1+ | string | Declared additive conjunction surfaces. |
+
+### `ground.edit_quantity_phrase`
+
+Original relation and shallow quantity phrase with exact same-turn lexical witnesses. A phrase may be part of the sequence before receiving a licensed interpretation.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Current unmodified turn. |
+| `directive` | 1 | ref to `sem.supplied_directive` | Source-bound directive whose action governs the relation. |
+| `relation` | 1 | ref to `syntax.relation` | Original phrase attachment. |
+| `quantity` | 1 | ref to `syntax.nominal` | Original measurement nominal. |
+| `marker_span` | 1 | ref to `turn.lexical_span` | Aligned marker. |
+| `degree_span` | 1 | ref to `turn.lexical_span` | Aligned degree. |
+| `unit_span` | 1 | ref to `turn.lexical_span` | Aligned unit. |
+
+### `ground.edit_quantity_link`
+
+Source-ordered adjacency between two phrases of the same directive, with an optional explicit connective.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `directive` | 1 | ref to `sem.supplied_directive` | Shared directive. |
+| `from` | 1 | ref to `ground.edit_quantity_phrase` | Preceding phrase. |
+| `to` | 1 | ref to `ground.edit_quantity_phrase` | Following phrase. |
+| `group` | 0–1 | ref to `syntax.coordination` | Original coordination for an explicit additive relation. |
+| `conjunction_span` | 0–1 | ref to `turn.lexical_span` | Original aligned connective, present with the group. |
+
+### `ground.edit_quantity_cursor`
+
+Reachability proof from one end of the comparative sequence.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `phrase` | 1 | ref to `ground.edit_quantity_phrase` | Verified phrase reached from the boundary. |
+| `boundary` | 1 | atom | Start at the source target or end at the admitted header boundary. |
+
+### `ground.edit_quantity_candidate`
+
+Provisional directional interpretation before the set policy checks same-dimension compatibility.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Current unmodified turn. |
+| `directive` | 1 | ref to `sem.supplied_directive` | Source-bound action directive. |
+| `passage` | 1 | ref to `turn.passage` | Exact supplied body in the current turn. |
+| `action` | 1 | ref to `syntax.clause` | Original governing action clause. |
+| `target` | 1 | ref to `syntax.nominal` | Original source target. |
+| `target_span` | 1 | ref to `turn.lexical_span` | Aligned target head occurrence. |
+| `quantity` | 1 | ref to `syntax.nominal` | Original comparative quantity nominal. |
+| `relation` | 1 | ref to `syntax.relation` | Original attachment from the action to the quantity. |
+| `policy` | 1 | ref to `sem.edit_quantity_policy` | Declared lexical and dimensional policy. |
+| `marker_span` | 1 | ref to `turn.lexical_span` | Aligned quantity marker occurrence. |
+| `degree_span` | 1 | ref to `turn.lexical_span` | Aligned comparative term occurrence. |
+| `unit_span` | 1 | ref to `turn.lexical_span` | Aligned measurement unit occurrence. |
+| `direction` | 1 | atom | Relative direction requested by the user. |
+| `unit` | 1 | atom | Dimension of the comparison. |
+| `coordination` | 0–1 | ref to `syntax.coordination` | Original two-relation group for an explicitly additive link. |
+| `conjunction_span` | 0–1 | ref to `turn.lexical_span` | Aligned conjunction occurrence, carried with the group. |

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { ExecutionLimit } from './wave-executor.mjs';
 import { parseSop, tokenizeSop, readVal, writeVal, attrFirst, attrValues } from './sop.mjs';
 
-const inputOperators = new Set(['matches', 'capture', 'capture_span', 'different', 'adjacent', 'outside', 'inside', 'before', 'range', 'less', 'starts_with', 'matches_slice']);
+const inputOperators = new Set(['matches', 'capture', 'capture_span', 'different', 'adjacent', 'outside', 'inside', 'before', 'range', 'less', 'starts_with', 'matches_slice', 'matches_slice_regex']);
 
 function integer(value) {
   return typeof value === 'string' && /^-?\d+$/u.test(value) ? BigInt(value) : null;
@@ -25,6 +25,7 @@ const nonscalarBindings = new WeakMap();
 // next.slot reads an integer successor; length.slot reads a single decoded
 // value's UTF-16 length. starts_with.slot checks an exact literal prefix.
 // matches_slice.slot="?start ?end ?text" checks an exact scalar source interval.
+// matches_slice_regex.slot checks the complete interval against a constant pattern.
 // field.var.slot reads the exact attribute named by an already bound slot variable;
 // all.field.var.slot retains its complete ordered value inventory.
 // capture.slot binds the named groups of a regular expression.
@@ -38,7 +39,7 @@ function selector(text, output = false) {
     const operator = !output && inputOperators.has(mode) ? mode : 'equal';
     const slot = operator === 'equal' ? key : key.slice(mode.length + 1);
     const value = readVal(raw);
-    const regex = ['matches', 'capture', 'capture_span'].includes(operator)
+    let regex = ['matches', 'capture', 'capture_span'].includes(operator)
       ? new RegExp(value.v, operator === 'capture_span' ? 'diu' : 'iu') : null;
     if (regex && value.kind === 'var') throw new Error(`Regex is not constant: ${text}`);
     if (operator === 'capture_span' && /^(fold|length|count|next|all|rest)\./u.test(slot)) {
@@ -49,9 +50,17 @@ function selector(text, output = false) {
     if (pair && (value.kind !== 'string' || pair.length !== 2 || pair.some(({ kind, v }) => kind !== 'var' || !v))) {
       throw new Error(`Adjacent selector requires two variables: ${text}`);
     }
-    const slice = operator === 'matches_slice' && value.kind === 'string' ? tokenizeSop(value.v).map(readVal) : null;
+    const sliceOperator = operator === 'matches_slice' || operator === 'matches_slice_regex';
+    const slice = sliceOperator && value.kind === 'string' ? tokenizeSop(value.v).map(readVal) : null;
     if (operator === 'matches_slice' && (!slice || slice.length !== 3 || slice.some(({ kind, v }) => kind !== 'var' || !v))) {
       throw new Error(`Slice selector requires three bound variables: ${text}`);
+    }
+    if (operator === 'matches_slice_regex') {
+      if (!slice || slice.length !== 3 || slice.slice(0, 2).some(({ kind, v }) => kind !== 'var' || !v)
+          || slice[2].kind !== 'string' || /^(fold|length|count|next|all|rest)\./u.test(slot)) {
+        throw new Error(`Slice regex requires two bound variables and a constant quoted pattern on a raw scalar field: ${text}`);
+      }
+      regex = new RegExp('^(?:' + slice.pop().v + ')(?![\\s\\S])', 'u');
     }
     if (operator === 'before' && value.kind !== 'var') throw new Error(`Before selector requires a bound variable: ${text}`);
     if (operator === 'less' && (value.kind !== 'var' || !value.v)) {
@@ -214,16 +223,17 @@ function* onFact(fact, fields, binding, index = 0, decoded) {
     }
     return;
   }
-  if (operator === 'matches_slice') {
+  if (operator === 'matches_slice' || operator === 'matches_slice_regex') {
     const parameters = slice.map(({ v }) => binding.get(v));
     const start = orderedInteger(parameters[0]), end = orderedInteger(parameters[1]);
-    if (values.length !== 1 || typeof values[0] !== 'string' || typeof parameters[2] !== 'string'
+    if (values.length !== 1 || typeof values[0] !== 'string' || (!regex && typeof parameters[2] !== 'string')
       || slice.some(({ v }) => nonscalarBindings.get(binding)?.has(v))
       || start === null || end === null || start < 0n || end < start || end > BigInt(values[0].length)) return;
     const source = values[0], low = Number(start), high = Number(end);
     const safe = offset => !(source.charCodeAt(offset - 1) >= 0xd800 && source.charCodeAt(offset - 1) <= 0xdbff
       && source.charCodeAt(offset) >= 0xdc00 && source.charCodeAt(offset) <= 0xdfff);
-    if (safe(low) && safe(high) && source.slice(low, high) === parameters[2]) {
+    const interval = source.slice(low, high);
+    if (safe(low) && safe(high) && (regex ? regex.test(interval) : interval === parameters[2])) {
       yield* onFact(fact, fields, binding, index + 1, decoded);
     }
     return;
