@@ -140,7 +140,8 @@ test('a delayed possessive binds to the retained original description and exact 
   const session = synth.createSession();
   const first = await prime(session);
   const origin = first.circuit.byType('session.focus')[0];
-  await turn(session, 'Thanks.', '');
+  const gratitude = await turn(session, 'Thanks.', '');
+  assert.equal(gratitude.stages.find(({ name }) => name === 'session_export').outputCount, 0);
   await turn(session, 'One more question.', '');
   const result = await turn(session, 'What is its capital?', capital
     .replace('dependent="the"', 'dependent="its"')

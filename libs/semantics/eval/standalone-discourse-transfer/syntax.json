@@ -1,0 +1,767 @@
+{
+  "panelHash": "1c46f9d66179196e0657cfd3ea19adf9c5f12999402c94d96007d21158df9120",
+  "readers": {
+    "brainvss": {
+      "engine": "brainvss",
+      "parseDigest": "792e559f897e65afd1fc561c80002f64ac786d267c8ac790825f81a55764cba4",
+      "cases": [
+        {
+          "id": "fixed/introspection/1",
+          "parses": [
+            {
+              "sop": "@x0 syntax.clause form=fragment discourse=\"Hello\"",
+              "status": "ok",
+              "candidateCount": 1,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            }
+          ]
+        },
+        {
+          "id": "fixed/social-not-facts/5",
+          "parses": [
+            {
+              "sop": "@x0 syntax.clause form=declarative discourse=\"Hi\" verb=\"am\" subject=$x1 complement=$x2\n@x1 syntax.nominal head=\"I\"\n@x2 syntax.nominal head=\"Vlad\"",
+              "status": "ok",
+              "candidateCount": 2,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            },
+            {
+              "sop": "@x0 syntax.nominal head=\"You\"\n@x1 syntax.clause form=declarative verb=\"are\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"a\" dependent=\"good\" head=\"bot\"",
+              "status": "ok",
+              "candidateCount": 1,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            },
+            {
+              "sop": "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"think\" subject=$x0\n@x2 syntax.nominal head=\"you\"\n@x4 syntax.clause form=declarative verb=\"are\" modifier=\"quite\" modifier=\"useful\" subject=$x2\n@x3 syntax.relation from=$x1 to=$x4",
+              "status": "ok",
+              "candidateCount": 1,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            },
+            {
+              "sop": "@x0 syntax.clause form=declarative modifier=\"Honestly\" modifier=\"sometimes\" verb=\"are\" modifier=\"useless\" subject=$x1\n@x1 syntax.nominal head=\"you\"",
+              "status": "ok",
+              "candidateCount": 1,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            },
+            {
+              "sop": "@x0 syntax.clause form=fragment discourse=\"Thanks\"",
+              "status": "ok",
+              "candidateCount": 1,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            }
+          ]
+        },
+        {
+          "id": "fixed/social-not-facts/1",
+          "parses": [
+            {
+              "sop": "@x0 syntax.clause form=declarative discourse=\"Hi\" verb=\"am\" subject=$x1 complement=$x2\n@x1 syntax.nominal head=\"I\"\n@x2 syntax.nominal head=\"Vlad\"",
+              "status": "ok",
+              "candidateCount": 2,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            }
+          ]
+        },
+        {
+          "id": "fixed/social-not-facts/11",
+          "parses": [
+            {
+              "sop": "@x0 syntax.clause form=declarative discourse=\"Hi\" verb=\"am\" subject=$x1 complement=$x2\n@x1 syntax.nominal head=\"I\"\n@x2 syntax.nominal head=\"Vlad\"",
+              "status": "ok",
+              "candidateCount": 2,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            },
+            {
+              "sop": "@x0 syntax.nominal head=\"You\"\n@x1 syntax.clause form=declarative verb=\"are\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"a\" dependent=\"good\" head=\"bot\"",
+              "status": "ok",
+              "candidateCount": 1,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            },
+            {
+              "sop": "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"think\" subject=$x0\n@x2 syntax.nominal head=\"you\"\n@x4 syntax.clause form=declarative verb=\"are\" modifier=\"quite\" modifier=\"useful\" subject=$x2\n@x3 syntax.relation from=$x1 to=$x4",
+              "status": "ok",
+              "candidateCount": 1,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            },
+            {
+              "sop": "@x0 syntax.clause form=declarative modifier=\"Honestly\" modifier=\"sometimes\" verb=\"are\" modifier=\"useless\" subject=$x1\n@x1 syntax.nominal head=\"you\"",
+              "status": "ok",
+              "candidateCount": 1,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            },
+            {
+              "sop": "@x0 syntax.clause form=fragment discourse=\"Thanks\"",
+              "status": "ok",
+              "candidateCount": 1,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            },
+            {
+              "sop": "@x0 syntax.nominal head=\"You\"\n@x1 syntax.clause form=declarative verb=\"are\" negation=\"not\" modifier=\"that\" modifier=\"stupid\" modifier=\"after\" modifier=\"all\" subject=$x0",
+              "status": "ok",
+              "candidateCount": 1,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            },
+            {
+              "sop": "@x0 syntax.clause form=interrogative auxiliary=\"Did\" verb=\"replies\" subject=$x1\n@x1 syntax.nominal head=\"any\"\n@x2 syntax.relation marker=\"of\" from=$x1 to=$x3\n@x3 syntax.nominal dependent=\"your\" dependent=\"last\" head=\"five\"\n@x5 syntax.clause form=nonfinite verb=\"talk\"\n@x6 syntax.relation marker=\"about\" from=$x5 to=$x7\n@x7 syntax.nominal head=\"cats\"\n@x8 syntax.clause form=imperative verb=\"Answer\" complement=$x9\n@x9 syntax.nominal head=\"yes\"\n@x10 syntax.coordination conjunction=\"or\" conjunct=$x8 conjunct=$x11\n@x11 syntax.clause form=fragment discourse=\"no\"\n@x4 syntax.relation from=$x0 to=$x5",
+              "status": "ok",
+              "candidateCount": 1,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            },
+            {
+              "sop": "@x0 syntax.clause form=interrogative auxiliary=\"Did\" verb=\"replies\" subject=$x1 complement=$x5\n@x1 syntax.nominal head=\"any\"\n@x2 syntax.relation marker=\"of\" from=$x1 to=$x3\n@x3 syntax.nominal head=\"your\"\n@x4 syntax.nominal head=\"mention\" dependent=\"Pokemon\"\n@x5 syntax.coordination conjunction=\"or\" conjunct=$x4 conjunct=$x6\n@x6 syntax.nominal dependent=\"a\" head=\"game\"\n@x7 syntax.clause form=imperative verb=\"Answer\" complement=$x8\n@x8 syntax.nominal head=\"yes\"\n@x9 syntax.coordination conjunction=\"or\" conjunct=$x7 conjunct=$x10\n@x10 syntax.clause form=fragment discourse=\"no\"",
+              "status": "ok",
+              "candidateCount": 3,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            },
+            {
+              "sop": "@x0 syntax.clause form=imperative verb=\"Answer\"\n@x1 syntax.relation marker=\"with\" from=$x0 to=$x2\n@x2 syntax.nominal dependent=\"one\" head=\"word\"\n@x3 syntax.relation marker=\"were\" from=$x0 to=$x5\n@x4 syntax.nominal head=\"those\"\n@x5 syntax.clause form=declarative verb=\"replies\" subject=$x4\n@x6 syntax.relation marker=\"about\" from=$x5 to=$x7\n@x7 syntax.nominal head=\"you\"\n@x8 syntax.coordination conjunction=\"or\" conjunct=$x6 conjunct=$x9\n@x9 syntax.relation marker=\"about\" from=$x5 to=$x10\n@x10 syntax.nominal head=\"animals\"",
+              "status": "ok",
+              "candidateCount": 2,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            },
+            {
+              "sop": "@x0 syntax.nominal head=\"What\"\n@x1 syntax.clause form=interrogative verb=\"is\" complement=$x0 subject=$x2\n@x2 syntax.nominal dependent=\"20\" head=\"%\"\n@x3 syntax.relation marker=\"of\" from=$x2 to=$x4\n@x4 syntax.nominal head=\"65\"\n@x5 syntax.nominal dependent=\"Just\" dependent=\"the\" head=\"number\"\n@x6 syntax.clause form=fragment complement=$x5",
+              "status": "ok",
+              "candidateCount": 2,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            },
+            {
+              "sop": "@x0 syntax.nominal head=\"That\"\n@x1 syntax.clause form=declarative verb=\"is\" discourse=\"thanks\" subject=$x0 complement=$x2\n@x2 syntax.nominal head=\"all\"\n@x3 syntax.nominal head=\"I\"\n@x5 syntax.clause form=declarative verb=\"needed\" subject=$x3\n@x4 syntax.relation from=$x2 to=$x5",
+              "status": "ok",
+              "candidateCount": 1,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            }
+          ]
+        },
+        {
+          "id": "wildchat-1m/wildchat-09bc469f52ade0fc48f22b490820bb81-2496896/1",
+          "parses": [
+            {
+              "sop": "@x0 syntax.clause form=fragment discourse=\"Hello\" modifier=\"there\"",
+              "status": "ok",
+              "candidateCount": 1,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            }
+          ]
+        },
+        {
+          "id": "wildchat-1m/wildchat-d2ed1982e7d5da75ab97ce76433542a5-1357287/1",
+          "parses": [
+            {
+              "sop": "@x0 syntax.clause form=fragment discourse=\"Hello\" discourse=\"my\" discourse=\"friend\"",
+              "status": "ok",
+              "candidateCount": 2,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            }
+          ]
+        },
+        {
+          "id": "wildchat-1m/wildchat-29944e67a69fa8c0d74b2ebef12295cf-328121/2",
+          "parses": [
+            {
+              "sop": "@x0 syntax.clause form=fragment discourse=\"Hi\" modifier=\"there\"",
+              "status": "ok",
+              "candidateCount": 1,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            }
+          ]
+        },
+        {
+          "id": "wildchat-1m/wildchat-a1f0f6afc8f876c90787919c44696f07-1235375/1",
+          "parses": [
+            {
+              "sop": "@x0 syntax.nominal dependent=\"Good\" head=\"morning\"\n@x1 syntax.clause form=fragment complement=$x0",
+              "status": "ok",
+              "candidateCount": 1,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            }
+          ]
+        },
+        {
+          "id": "wildchat-1m/wildchat-86f6e6b1b800cac49866190c328f94ec-2498731/1",
+          "parses": [
+            {
+              "sop": "@x0 syntax.clause form=fragment discourse=\"hi\" complement=$x1\n@x1 syntax.nominal head=\"everyone\"",
+              "status": "ok",
+              "candidateCount": 2,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            }
+          ]
+        },
+        {
+          "id": "wildchat-1m/wildchat-78e75ae0bc6fe8a578bf3f6a8826cc38-1756169/1",
+          "parses": [
+            {
+              "sop": "@x0 syntax.clause form=imperative discourse=\"Hello\" verb=\"partner\"",
+              "status": "ok",
+              "candidateCount": 1,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            }
+          ]
+        },
+        {
+          "id": "wildchat-1m/wildchat-983d665c8574143dfa548afb4ec3d621-2050259/3",
+          "parses": [
+            {
+              "sop": "@x0 syntax.clause form=fragment discourse=\"thank\" discourse=\"you\"",
+              "status": "ok",
+              "candidateCount": 1,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            }
+          ]
+        },
+        {
+          "id": "wildchat-1m/wildchat-997b7f0f94e5c22086fcc1d8dcc5257d-1236514/1",
+          "parses": [
+            {
+              "sop": "@x0 syntax.clause form=fragment discourse=\"THANKS\"",
+              "status": "ok",
+              "candidateCount": 1,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            }
+          ]
+        },
+        {
+          "id": "wildchat-1m/wildchat-a3287e825e03b6cdf742d3100b1163de-2499952/2",
+          "parses": [
+            {
+              "sop": "@x0 syntax.clause form=fragment discourse=\"Thanks\"",
+              "status": "ok",
+              "candidateCount": 1,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            }
+          ]
+        },
+        {
+          "id": "wildchat-1m/wildchat-a2148d3c4e3ff2c4bbcceb25f8d0fbca-2663628/2",
+          "parses": [
+            {
+              "sop": "@x0 syntax.clause form=fragment discourse=\"Thanks\"",
+              "status": "ok",
+              "candidateCount": 1,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            }
+          ]
+        },
+        {
+          "id": "wildchat-1m/wildchat-7e448e33bdba9dca191c885649d3448d-357719/4",
+          "parses": [
+            {
+              "sop": "@x0 syntax.clause form=fragment discourse=\"Thank\" discourse=\"you\" modifier=\"so\" modifier=\"much\"",
+              "status": "ok",
+              "candidateCount": 1,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            }
+          ]
+        },
+        {
+          "id": "wildchat-1m/wildchat-56eb1d3a3ebfcd2007e203aa5c805651-2735653/5",
+          "parses": [
+            {
+              "sop": "@x0 syntax.clause form=fragment discourse=\"Thank\" discourse=\"you\" complement=$x1\n@x1 syntax.nominal head=\"AI\"",
+              "status": "ok",
+              "candidateCount": 1,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            }
+          ]
+        },
+        {
+          "id": "wildchat-1m/wildchat-c83bea0323398294ef380ac8056edc96-2625974/3",
+          "parses": [
+            {
+              "sop": "@x0 syntax.clause form=fragment discourse=\"thanks\"\n@x1 syntax.relation marker=\"for\" from=$x0 to=$x2\n@x2 syntax.nominal dependent=\"the\" head=\"recommendation\"",
+              "status": "ok",
+              "candidateCount": 1,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            }
+          ]
+        },
+        {
+          "id": "wildchat-1m/wildchat-e76268aa15024bfffff2502d274a92ed-2768933/2",
+          "parses": [
+            {
+              "sop": "@x0 syntax.clause form=imperative verb=\"Love\" complement=$x1\n@x1 syntax.nominal head=\"it\"\n@x2 syntax.clause form=fragment discourse=\"thanks\" discourse=\"😊\"",
+              "status": "ok",
+              "candidateCount": 3,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            }
+          ]
+        },
+        {
+          "id": "wildchat-1m/wildchat-21d9b03994cfbd11958b8eeb15de6241-293912/2",
+          "parses": [
+            {
+              "sop": "@x0 syntax.clause form=fragment discourse=\"Thank\" discourse=\"you\"\n@x1 syntax.clause form=imperative verb=\"have\" complement=$x2\n@x2 syntax.nominal dependent=\"a\" dependent=\"good\" head=\"day\"\n@x3 syntax.coordination conjunct=$x0 conjunct=$x1",
+              "status": "ok",
+              "candidateCount": 3,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            }
+          ]
+        },
+        {
+          "id": "wildchat-1m/wildchat-843b9c5f9c800a2d5f3b67e876c0a610-1376897/3",
+          "parses": [
+            {
+              "sop": "@x0 syntax.clause form=fragment discourse=\"Thanks\" discourse=\"bye\"",
+              "status": "ok",
+              "candidateCount": 1,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            }
+          ]
+        },
+        {
+          "id": "wildchat-1m/wildchat-81c4eff056cb970ff5f3833f60170cdc-2434439/1",
+          "parses": [
+            {
+              "sop": "@x0 syntax.clause form=interrogative discourse=\"Hi\" auxiliary=\"can\" verb=\"rp\" subject=$x1\n@x1 syntax.nominal head=\"we\"",
+              "status": "ok",
+              "candidateCount": 1,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            }
+          ]
+        },
+        {
+          "id": "wildchat-1m/wildchat-6705df80d96f169e8407ac8d9c6e58eb-1976324/1",
+          "parses": [
+            {
+              "sop": "@x0 syntax.clause form=interrogative discourse=\"Hi\" auxiliary=\"do\" verb=\"know\" subject=$x1 complement=$x2\n@x1 syntax.nominal head=\"you\"\n@x2 syntax.nominal head=\"Makefile\"",
+              "status": "ok",
+              "candidateCount": 1,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            }
+          ]
+        },
+        {
+          "id": "wildchat-1m/wildchat-af4a7c1e710810a0faf85ba6555f0efe-2287524/1",
+          "parses": [
+            {
+              "sop": "@x0 syntax.clause form=interrogative discourse=\"Hi\" discourse=\"and\" modifier=\"how\" verb=\"are\" subject=$x1\n@x1 syntax.nominal head=\"you\"",
+              "status": "ok",
+              "candidateCount": 1,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            }
+          ]
+        },
+        {
+          "id": "wildchat-1m/wildchat-4e0ea7007e0a83bcc8881fa4b6ffe45c-1135795/1",
+          "parses": [
+            {
+              "sop": "@x0 syntax.clause form=imperative discourse=\"hello\" verb=\"reply\" modifier=\"shortly\"",
+              "status": "ok",
+              "candidateCount": 1,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            }
+          ]
+        },
+        {
+          "id": "wildchat-1m/wildchat-f1cd50b477d9967e4deda71a6e8f260c-2150039/2",
+          "parses": [
+            {
+              "sop": "@x0 syntax.clause form=fragment discourse=\"thanks\"\n@x1 syntax.nominal head=\"what\"\n@x2 syntax.relation marker=\"about\" from=$x4 to=$x3\n@x3 syntax.nominal dependent=\"12\" head=\"months\"\n@x4 syntax.clause form=fragment complement=$x1",
+              "status": "ok",
+              "candidateCount": 1,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            }
+          ]
+        },
+        {
+          "id": "wildchat-1m/wildchat-319a4afbfe1c8b4d949a4ca3ca31a7b2-2435347/2",
+          "parses": [
+            {
+              "sop": "@x0 syntax.clause form=declarative discourse=\"Thanks\" verb=\"have\" subject=$x1 complement=$x2\n@x1 syntax.nominal head=\"i\"\n@x2 syntax.nominal dependent=\"another\" head=\"question\"\n@x3 syntax.clause form=interrogative modifier=\"How\" auxiliary=\"can\" verb=\"get\" subject=$x4 complement=$x5\n@x4 syntax.nominal head=\"i\"\n@x5 syntax.nominal dependent=\"the\" dependent=\"domain\" head=\"name\"\n@x6 syntax.relation marker=\"with\" from=$x5 to=$x7\n@x7 syntax.nominal head=\"urlparse\"",
+              "status": "ok",
+              "candidateCount": 1,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            }
+          ]
+        },
+        {
+          "id": "wildchat-1m/wildchat-3138e6f7f6b5f24fd93d10bd3eceedef-324846/1",
+          "parses": [
+            {
+              "sop": "@x0 syntax.clause form=imperative verb=\"translate\" discourse=\"thanks\"\n@x1 syntax.relation marker=\"for\" from=$x0 to=$x2\n@x2 syntax.clause form=nonfinite verb=\"sharing\" complement=$x3\n@x3 syntax.nominal dependent=\"this\" dependent=\"my\" dependent=\"favorite\" head=\"crow\"\n@x4 syntax.relation marker=\"to\" from=$x0 to=$x5\n@x5 syntax.nominal head=\"hungarian\"",
+              "status": "ok",
+              "candidateCount": 3,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            }
+          ]
+        },
+        {
+          "id": "wildchat-1m/wildchat-f52c280d608bea8a78b88ba93f5c1a1f-1937762/1",
+          "parses": [
+            {
+              "sop": "@x0 syntax.clause form=fragment discourse=\"Goodbye\" complement=$x1\n@x1 syntax.nominal head=\"Things\"\n@x3 syntax.nominal dependent=\"The\" dependent=\"New\" dependent=\"Japanese\" dependent=\"Minimalism\" dependent=\"best\" head=\"lesson\"\n@x4 syntax.relation attachment=ambiguous marker=\"from\" from=$x0 to=$x5\n@x5 syntax.nominal dependent=\"the\" head=\"book\"\n@x2 syntax.relation from=$x1 to=$x3",
+              "status": "ok",
+              "candidateCount": 3,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            }
+          ]
+        },
+        {
+          "id": "wildchat-1m/wildchat-766fa82d192397042d5d89841d1a4f05-2144991/1",
+          "parses": [
+            {
+              "sop": "@x0 syntax.clause form=imperative verb=\"write\" complement=$x1\n@x1 syntax.nominal dependent=\"a\" dependent=\"good\" dependent=\"night\" head=\"message\"\n@x2 syntax.relation attachment=ambiguous marker=\"to\" from=$x0 to=$x3\n@x3 syntax.nominal head=\"wife\"",
+              "status": "ok",
+              "candidateCount": 2,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            }
+          ]
+        },
+        {
+          "id": "wildchat-1m/wildchat-34346b6409a0b2df2906bb45e32e5ef6-2573999/1",
+          "parses": [
+            {
+              "sop": "@x0 syntax.clause form=imperative verb=\"rewrite\"\n@x1 syntax.clause form=declarative discourse=\"And\" verb=\"say\" subject=$x2 complement=$x3\n@x2 syntax.nominal head=\"I\"\n@x3 syntax.nominal head=\"goodbye\"\n@x4 syntax.relation marker=\"to\" from=$x1 to=$x5\n@x5 syntax.nominal head=\"you\"\n@x6 syntax.clause form=imperative verb=\"See\" modifier=\"very\" modifier=\"soon\" complement=$x7\n@x7 syntax.nominal head=\"you\"",
+              "status": "ok",
+              "candidateCount": 3,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            }
+          ]
+        },
+        {
+          "id": "wildchat-1m/wildchat-b76c759ebe634bf5556d09707fb99532-1863644/2",
+          "parses": [
+            {
+              "sop": "@x0 syntax.nominal head=\"what\"\n@x1 syntax.clause form=interrogative auxiliary=\"Can\" verb=\"say\" modifier=\"rather\" complement=$x0 subject=$x2 complement=$x5\n@x2 syntax.nominal head=\"I\"\n@x3 syntax.relation marker=\"than\" from=$x1 to=$x4\n@x4 syntax.nominal head=\"See\"\n@x5 syntax.nominal head=\"you\"\n@x6 syntax.relation marker=\"on\" from=$x1 to=$x7\n@x7 syntax.nominal dependent=\"Next\" head=\"Thursday\"\n@x8 syntax.relation marker=\"to\" from=$x7 to=$x9\n@x9 syntax.nominal dependent=\"my\" head=\"professor\"\n@x10 syntax.relation marker=\"which\" from=$x7 to=$x11\n@x11 syntax.clause form=declarative verb=\"seems\" modifier=\"more\" modifier=\"polite\"",
+              "status": "ok",
+              "candidateCount": 3,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            }
+          ]
+        },
+        {
+          "id": "authored/1",
+          "parses": [
+            {
+              "sop": "@x0 syntax.clause form=fragment discourse=\"Goodbye\"",
+              "status": "ok",
+              "candidateCount": 1,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            }
+          ]
+        },
+        {
+          "id": "authored/2",
+          "parses": [
+            {
+              "sop": "@x0 syntax.clause form=fragment discourse=\"Bye\"",
+              "status": "ok",
+              "candidateCount": 1,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            }
+          ]
+        },
+        {
+          "id": "authored/3",
+          "parses": [
+            {
+              "sop": "@x0 syntax.clause form=imperative verb=\"See\" modifier=\"later\" complement=$x1\n@x1 syntax.nominal head=\"you\"",
+              "status": "ok",
+              "candidateCount": 1,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            }
+          ]
+        },
+        {
+          "id": "authored/4",
+          "parses": [
+            {
+              "sop": "@x0 syntax.clause form=imperative verb=\"Take\" complement=$x1\n@x1 syntax.nominal head=\"care\"",
+              "status": "ok",
+              "candidateCount": 1,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            }
+          ]
+        },
+        {
+          "id": "authored/5",
+          "parses": [
+            {
+              "sop": "@x0 syntax.nominal dependent=\"Good\" head=\"night\"\n@x1 syntax.clause form=fragment complement=$x0",
+              "status": "ok",
+              "candidateCount": 1,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            }
+          ]
+        },
+        {
+          "id": "authored/6",
+          "parses": [
+            {
+              "sop": "@x0 syntax.clause form=fragment discourse=\"No\" discourse=\"thanks\"",
+              "status": "ok",
+              "candidateCount": 2,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            }
+          ]
+        },
+        {
+          "id": "authored/7",
+          "parses": [
+            {
+              "sop": "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative auxiliary=\"did\" negation=\"not\" verb=\"say\" subject=$x0 complement=$x2\n@x2 syntax.nominal head=\"hello\"",
+              "status": "ok",
+              "candidateCount": 1,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            }
+          ]
+        },
+        {
+          "id": "authored/8",
+          "parses": [
+            {
+              "sop": "@x0 syntax.nominal head=\"Hello\"\n@x1 syntax.clause form=fragment complement=$x0",
+              "status": "ok",
+              "candidateCount": 2,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            }
+          ]
+        },
+        {
+          "id": "authored/9",
+          "parses": [
+            {
+              "sop": "@x0 syntax.clause form=imperative verb=\"Repeat\" modifier=\"exactly\" complement=$x1\n@x1 syntax.nominal head=\"hello\"",
+              "status": "ok",
+              "candidateCount": 1,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            }
+          ]
+        },
+        {
+          "id": "authored/10",
+          "parses": [
+            {
+              "sop": "@x0 syntax.clause form=interrogative discourse=\"Thanks\" verb=\"is\" complement=$x1 subject=$x3\n@x1 syntax.nominal head=\"what\"\n@x2 syntax.nominal head=\"6\"\n@x3 syntax.coordination conjunction=\"+\" conjunct=$x2 conjunct=$x4\n@x4 syntax.nominal head=\"4\"",
+              "status": "ok",
+              "candidateCount": 2,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            }
+          ]
+        },
+        {
+          "id": "authored/11",
+          "parses": [
+            {
+              "sop": "@x0 syntax.clause form=imperative discourse=\"Goodbye\" discourse=\"but\" discourse=\"please\" verb=\"name\" complement=$x3\n@x1 syntax.nominal head=\"Saturn\"\n@x2 syntax.relation marker=\"’s\" from=$x3 to=$x1\n@x3 syntax.nominal dependent=\"largest\" head=\"moon\"",
+              "status": "ok",
+              "candidateCount": 1,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            }
+          ]
+        },
+        {
+          "id": "authored/12",
+          "parses": [
+            {
+              "sop": "@x0 syntax.nominal head=\"hello@example\"\n@x2 syntax.nominal head=\"test\"\n@x1 syntax.clause form=fragment complement=$x0\n@x3 syntax.clause form=fragment complement=$x2",
+              "status": "ok",
+              "candidateCount": 1,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            }
+          ]
+        },
+        {
+          "id": "authored/13",
+          "parses": [
+            {
+              "sop": "@x0 syntax.clause form=fragment discourse=\"Hello\"",
+              "status": "ok",
+              "candidateCount": 1,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            }
+          ]
+        },
+        {
+          "id": "authored/14",
+          "parses": [
+            {
+              "sop": "@x0 syntax.clause form=fragment discourse=\"Thank\" discourse=\"you\"\n@x1 syntax.clause form=imperative discourse=\"Please\" auxiliary=\"do\" negation=\"not\" verb=\"send\" complement=$x2\n@x2 syntax.nominal dependent=\"another\" head=\"message\"",
+              "status": "ok",
+              "candidateCount": 1,
+              "readerModel": {
+                "name": "v10-ka-c6-slim",
+                "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

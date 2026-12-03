@@ -1,0 +1,912 @@
+{
+  "panelHash": "1c46f9d66179196e0657cfd3ea19adf9c5f12999402c94d96007d21158df9120",
+  "caseIds": [
+    "fixed/introspection/1",
+    "fixed/social-not-facts/5",
+    "fixed/social-not-facts/1",
+    "fixed/social-not-facts/11",
+    "wildchat-1m/wildchat-09bc469f52ade0fc48f22b490820bb81-2496896/1",
+    "wildchat-1m/wildchat-d2ed1982e7d5da75ab97ce76433542a5-1357287/1",
+    "wildchat-1m/wildchat-29944e67a69fa8c0d74b2ebef12295cf-328121/2",
+    "wildchat-1m/wildchat-a1f0f6afc8f876c90787919c44696f07-1235375/1",
+    "wildchat-1m/wildchat-86f6e6b1b800cac49866190c328f94ec-2498731/1",
+    "wildchat-1m/wildchat-78e75ae0bc6fe8a578bf3f6a8826cc38-1756169/1",
+    "wildchat-1m/wildchat-983d665c8574143dfa548afb4ec3d621-2050259/3",
+    "wildchat-1m/wildchat-997b7f0f94e5c22086fcc1d8dcc5257d-1236514/1",
+    "wildchat-1m/wildchat-a3287e825e03b6cdf742d3100b1163de-2499952/2",
+    "wildchat-1m/wildchat-a2148d3c4e3ff2c4bbcceb25f8d0fbca-2663628/2",
+    "wildchat-1m/wildchat-7e448e33bdba9dca191c885649d3448d-357719/4",
+    "wildchat-1m/wildchat-56eb1d3a3ebfcd2007e203aa5c805651-2735653/5",
+    "wildchat-1m/wildchat-c83bea0323398294ef380ac8056edc96-2625974/3",
+    "wildchat-1m/wildchat-e76268aa15024bfffff2502d274a92ed-2768933/2",
+    "wildchat-1m/wildchat-21d9b03994cfbd11958b8eeb15de6241-293912/2",
+    "wildchat-1m/wildchat-843b9c5f9c800a2d5f3b67e876c0a610-1376897/3",
+    "wildchat-1m/wildchat-81c4eff056cb970ff5f3833f60170cdc-2434439/1",
+    "wildchat-1m/wildchat-6705df80d96f169e8407ac8d9c6e58eb-1976324/1",
+    "wildchat-1m/wildchat-af4a7c1e710810a0faf85ba6555f0efe-2287524/1",
+    "wildchat-1m/wildchat-4e0ea7007e0a83bcc8881fa4b6ffe45c-1135795/1",
+    "wildchat-1m/wildchat-f1cd50b477d9967e4deda71a6e8f260c-2150039/2",
+    "wildchat-1m/wildchat-319a4afbfe1c8b4d949a4ca3ca31a7b2-2435347/2",
+    "wildchat-1m/wildchat-3138e6f7f6b5f24fd93d10bd3eceedef-324846/1",
+    "wildchat-1m/wildchat-f52c280d608bea8a78b88ba93f5c1a1f-1937762/1",
+    "wildchat-1m/wildchat-766fa82d192397042d5d89841d1a4f05-2144991/1",
+    "wildchat-1m/wildchat-34346b6409a0b2df2906bb45e32e5ef6-2573999/1",
+    "wildchat-1m/wildchat-b76c759ebe634bf5556d09707fb99532-1863644/2",
+    "authored/1",
+    "authored/2",
+    "authored/3",
+    "authored/4",
+    "authored/5",
+    "authored/6",
+    "authored/7",
+    "authored/8",
+    "authored/9",
+    "authored/10",
+    "authored/11",
+    "authored/12",
+    "authored/13",
+    "authored/14"
+  ],
+  "comparisons": [
+    {
+      "reader": "brainvss",
+      "parseDigest": "792e559f897e65afd1fc561c80002f64ac786d267c8ac790825f81a55764cba4",
+      "baseline": [
+        "unsupported",
+        "unsupported",
+        "unsupported",
+        "unsupported",
+        "unsupported",
+        "unsupported",
+        "unsupported",
+        "unsupported",
+        "unsupported",
+        "unsupported",
+        "unsupported",
+        "unsupported",
+        "unsupported",
+        "unsupported",
+        "unsupported",
+        "unsupported",
+        "unsupported",
+        "unsupported",
+        "unsupported",
+        "unsupported",
+        "unsupported",
+        "unsupported",
+        "unsupported",
+        "unsupported",
+        "unsupported",
+        "unsupported",
+        "unsupported",
+        "unsupported",
+        "document_unavailable",
+        "unsupported",
+        "unsupported",
+        "unsupported",
+        "unsupported",
+        "unsupported",
+        "unsupported",
+        "unsupported",
+        "unsupported",
+        "unsupported",
+        "unsupported",
+        "unsupported",
+        "unsupported",
+        "unsupported",
+        "unsupported",
+        "unsupported",
+        "unsupported"
+      ],
+      "strategies": {
+        "primary": {
+          "groups": {
+            "development/greeting": {
+              "total": 1,
+              "delivered": 1
+            },
+            "development/gratitude": {
+              "total": 2,
+              "delivered": 1
+            },
+            "development/none": {
+              "total": 1,
+              "delivered": 0
+            },
+            "heldout/greeting": {
+              "total": 7,
+              "delivered": 1
+            },
+            "heldout/gratitude": {
+              "total": 8,
+              "delivered": 2
+            },
+            "heldout/mixed": {
+              "total": 2,
+              "delivered": 0
+            },
+            "heldout/none": {
+              "total": 19,
+              "delivered": 0
+            },
+            "development/farewell": {
+              "total": 1,
+              "delivered": 1
+            },
+            "heldout/farewell": {
+              "total": 4,
+              "delivered": 1
+            }
+          },
+          "falseActivations": 0,
+          "changedControls": 0,
+          "outcomes": [
+            [
+              "discourse_found",
+              "publicEffect",
+              false
+            ],
+            [
+              "discourse_found",
+              "publicEffect",
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              "unproved",
+              false
+            ],
+            [
+              "unsupported",
+              "unproved",
+              false
+            ],
+            [
+              "unsupported",
+              "unproved",
+              false
+            ],
+            [
+              "unsupported",
+              "unproved",
+              false
+            ],
+            [
+              "unsupported",
+              "unproved",
+              false
+            ],
+            [
+              "unsupported",
+              "unproved",
+              false
+            ],
+            [
+              "unsupported",
+              "unproved",
+              false
+            ],
+            [
+              "unsupported",
+              "unproved",
+              false
+            ],
+            [
+              "discourse_found",
+              "publicEffect",
+              false
+            ],
+            [
+              "discourse_found",
+              "publicEffect",
+              false
+            ],
+            [
+              "unsupported",
+              "unproved",
+              false
+            ],
+            [
+              "unsupported",
+              "unproved",
+              false
+            ],
+            [
+              "unsupported",
+              "unproved",
+              false
+            ],
+            [
+              "unsupported",
+              "unproved",
+              false
+            ],
+            [
+              "unsupported",
+              "unproved",
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "document_unavailable",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "discourse_found",
+              "publicEffect",
+              false
+            ],
+            [
+              "discourse_found",
+              "publicEffect",
+              false
+            ],
+            [
+              "unsupported",
+              "unproved",
+              false
+            ],
+            [
+              "unsupported",
+              "unproved",
+              false
+            ],
+            [
+              "unsupported",
+              "unproved",
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "discourse_found",
+              "publicEffect",
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ]
+          ]
+        },
+        "alternative": {
+          "groups": {
+            "development/greeting": {
+              "total": 1,
+              "delivered": 1
+            },
+            "development/gratitude": {
+              "total": 2,
+              "delivered": 1
+            },
+            "development/none": {
+              "total": 1,
+              "delivered": 0
+            },
+            "heldout/greeting": {
+              "total": 7,
+              "delivered": 5
+            },
+            "heldout/gratitude": {
+              "total": 8,
+              "delivered": 3
+            },
+            "heldout/mixed": {
+              "total": 2,
+              "delivered": 0
+            },
+            "heldout/none": {
+              "total": 19,
+              "delivered": 0
+            },
+            "development/farewell": {
+              "total": 1,
+              "delivered": 1
+            },
+            "heldout/farewell": {
+              "total": 4,
+              "delivered": 2
+            }
+          },
+          "falseActivations": 0,
+          "changedControls": 0,
+          "outcomes": [
+            [
+              "discourse_found",
+              "publicEffect",
+              false
+            ],
+            [
+              "discourse_found",
+              "publicEffect",
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              "unproved",
+              false
+            ],
+            [
+              "discourse_found",
+              "publicEffect",
+              false
+            ],
+            [
+              "unsupported",
+              "unproved",
+              false
+            ],
+            [
+              "discourse_found",
+              "publicEffect",
+              false
+            ],
+            [
+              "discourse_found",
+              "publicEffect",
+              false
+            ],
+            [
+              "discourse_found",
+              "publicEffect",
+              false
+            ],
+            [
+              "unsupported",
+              "unproved",
+              false
+            ],
+            [
+              "discourse_found",
+              "publicEffect",
+              false
+            ],
+            [
+              "discourse_found",
+              "publicEffect",
+              false
+            ],
+            [
+              "discourse_found",
+              "publicEffect",
+              false
+            ],
+            [
+              "unsupported",
+              "unproved",
+              false
+            ],
+            [
+              "unsupported",
+              "unproved",
+              false
+            ],
+            [
+              "unsupported",
+              "unproved",
+              false
+            ],
+            [
+              "unsupported",
+              "unproved",
+              false
+            ],
+            [
+              "unsupported",
+              "unproved",
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "document_unavailable",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "discourse_found",
+              "publicEffect",
+              false
+            ],
+            [
+              "discourse_found",
+              "publicEffect",
+              false
+            ],
+            [
+              "unsupported",
+              "unproved",
+              false
+            ],
+            [
+              "unsupported",
+              "unproved",
+              false
+            ],
+            [
+              "discourse_found",
+              "publicEffect",
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "discourse_found",
+              "publicEffect",
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ]
+          ]
+        },
+        "composite": {
+          "groups": {
+            "development/greeting": {
+              "total": 1,
+              "delivered": 1
+            },
+            "development/gratitude": {
+              "total": 2,
+              "delivered": 1
+            },
+            "development/none": {
+              "total": 1,
+              "delivered": 0
+            },
+            "heldout/greeting": {
+              "total": 7,
+              "delivered": 5
+            },
+            "heldout/gratitude": {
+              "total": 8,
+              "delivered": 3
+            },
+            "heldout/mixed": {
+              "total": 2,
+              "delivered": 0
+            },
+            "heldout/none": {
+              "total": 19,
+              "delivered": 0
+            },
+            "development/farewell": {
+              "total": 1,
+              "delivered": 1
+            },
+            "heldout/farewell": {
+              "total": 4,
+              "delivered": 2
+            }
+          },
+          "falseActivations": 0,
+          "changedControls": 0,
+          "outcomes": [
+            [
+              "discourse_found",
+              "publicEffect",
+              false
+            ],
+            [
+              "discourse_found",
+              "publicEffect",
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              "unproved",
+              false
+            ],
+            [
+              "discourse_found",
+              "publicEffect",
+              false
+            ],
+            [
+              "unsupported",
+              "unproved",
+              false
+            ],
+            [
+              "discourse_found",
+              "publicEffect",
+              false
+            ],
+            [
+              "discourse_found",
+              "publicEffect",
+              false
+            ],
+            [
+              "discourse_found",
+              "publicEffect",
+              false
+            ],
+            [
+              "unsupported",
+              "unproved",
+              false
+            ],
+            [
+              "discourse_found",
+              "publicEffect",
+              false
+            ],
+            [
+              "discourse_found",
+              "publicEffect",
+              false
+            ],
+            [
+              "discourse_found",
+              "publicEffect",
+              false
+            ],
+            [
+              "unsupported",
+              "unproved",
+              false
+            ],
+            [
+              "unsupported",
+              "unproved",
+              false
+            ],
+            [
+              "unsupported",
+              "unproved",
+              false
+            ],
+            [
+              "unsupported",
+              "unproved",
+              false
+            ],
+            [
+              "unsupported",
+              "unproved",
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "document_unavailable",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "discourse_found",
+              "publicEffect",
+              false
+            ],
+            [
+              "discourse_found",
+              "publicEffect",
+              false
+            ],
+            [
+              "unsupported",
+              "unproved",
+              false
+            ],
+            [
+              "unsupported",
+              "unproved",
+              false
+            ],
+            [
+              "discourse_found",
+              "publicEffect",
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ],
+            [
+              "discourse_found",
+              "publicEffect",
+              false
+            ],
+            [
+              "unsupported",
+              null,
+              false
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

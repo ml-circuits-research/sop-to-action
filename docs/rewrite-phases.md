@@ -80,6 +80,8 @@ Schema validation covers declared types, fields, kinds, cardinalities, reference
 
 The installed strategies share the Node executor. Maude, e-graphs, HTN-style decomposition and general abductive completion appear in the [refactoring plan](https://github.com/ml-circuits-research/sop-to-action/blob/main/refactory_plan.md).
 
+The standalone discourse experiment uses optional rule and context worlds. Its primary preset reads an aligned fragment or exact lexeme, its composition preset uses the complete written source, and its composite preset preserves the reader witness when available. The semantic experiment can run on the shared stage signature. The historical end-to-end replay explicitly selects a preset to load the matching worlds in the downstream stages. [Discourse experiment](https://github.com/ml-circuits-research/sop-to-action/tree/main/libs/semantics/eval/standalone-discourse-transfer)
+
 ## A typed capital handoff
 
 The benchmark case starts with admitted syntax for “Name the capital of Estonia.” Its property relation binds the subject and property to `plan.goal`. The declared P36 method yields `tool.graph_lookup`. The controlled graph supplies Q191 → P36 → Q1770 and the English display text Tallinn. The result and CNL statement retain the graph evidence link. This excerpt uses the fixture's short addresses. [Benchmark fixture construction](https://github.com/ml-circuits-research/sop-to-action/blob/main/tools/eval-library-benchmark-cases.mjs)
