@@ -1,0 +1,924 @@
+{
+  "bindings": {
+    "fixed": {
+      "pool": "fixed",
+      "manifestDigest": "20bf32f8dfb393991dc2619a24b908970c1a54b5635042216e6f421bfcafa24e",
+      "percent": 100,
+      "sampleSeed": "goal-fixed-1",
+      "nlu": "brainvss",
+      "reader": "brainvss",
+      "cases": 27,
+      "turns": 340,
+      "sampleDigest": "81d40a982a19214136479550f0ef6c8b611237f752b7e8d4a43a15956c16981f",
+      "parseDigest": "60158addd4916095f402c5bca50cfb4731e9d3c572ae858587fd8365b0e81bc4",
+      "reportDigest": "b129c9cd85fede109a40930d970d0ff4c29fe91bb7aeaad6944bda181dd39ae8",
+      "syntaxPath": ".cache/supplied-round/fixed.after.syntax.json",
+      "reportPath": ".cache/fluency-broad-eval/broad-fixed.json"
+    },
+    "wb": {
+      "pool": "wildbench-100",
+      "manifestDigest": "e878e4cffeaf26e1147109227a8faa7e3ba22821bd680fb919a954e7e894e754",
+      "percent": 10,
+      "sampleSeed": "stage-review-v1",
+      "nlu": "brainvss",
+      "reader": "brainvss",
+      "cases": 10,
+      "turns": 16,
+      "sampleDigest": "99fe50c9d39fd764c1a10717718c498ca5a1f6d5c8eb7ba3d62adafb538a287d",
+      "parseDigest": "24743df0b0d8d905940c52b1814d912600ac2847131067991c2cd26a4264d2ba",
+      "reportDigest": "055832641b7ec9333058106b6371f45eb5b327bf76dcee9fbc838f017703af7a",
+      "syntaxPath": ".cache/supplied-round/wb.after.syntax.json",
+      "reportPath": ".cache/fluency-broad-eval/broad-wb.json"
+    },
+    "wildchat1": {
+      "pool": "wildchat-1m",
+      "manifestDigest": "2b77a1fd46529fd126d773f7c690b56d867bf0b0cc49db1b06bb419de8441acf",
+      "percent": 1,
+      "sampleSeed": "general-transfer-01",
+      "nlu": "brainvss",
+      "reader": "brainvss",
+      "cases": 200,
+      "turns": 332,
+      "sampleDigest": "4f8907199af27efb55c1e901ddb00b3d48f84212e32b56fcad55293523c11dc7",
+      "parseDigest": "0a9478a4f77d7ecf7230f4f72e3442edf1321fa3ada58e0e1e55e9b3d4323de7",
+      "reportDigest": "5e79ffdd8f76097eb59953f7950592c78ecffda8a2440681b444f8a6bd878eae",
+      "syntaxPath": ".cache/supplied-round/wildchat1.after.syntax.json",
+      "reportPath": ".cache/fluency-broad-eval/broad-wildchat1.json"
+    },
+    "wildchat2": {
+      "pool": "wildchat-1m",
+      "manifestDigest": "2b77a1fd46529fd126d773f7c690b56d867bf0b0cc49db1b06bb419de8441acf",
+      "percent": 1,
+      "sampleSeed": "conversation-transfer-02",
+      "nlu": "brainvss",
+      "reader": "brainvss",
+      "cases": 200,
+      "turns": 333,
+      "sampleDigest": "ec9759a245c297dece3f9fd82b9f85e36423cb96fe3ba363d80af784c8f3df6e",
+      "parseDigest": "9ddd3b4acc0bb12b42df6dec9624e96d8f7f643eb9f8ce04308e08b7aa9b1bf4",
+      "reportDigest": "ef28bcff2ce694c4be9c4e6748d0f73f814c22290fde9f617c0eb45c7901b2cc",
+      "syntaxPath": ".cache/supplied-round/wildchat2.after.syntax.json",
+      "reportPath": ".cache/fluency-broad-eval/broad-wildchat2.json"
+    },
+    "fresh": {
+      "pool": "wildchat-1m",
+      "manifestDigest": "2b77a1fd46529fd126d773f7c690b56d867bf0b0cc49db1b06bb419de8441acf",
+      "percent": 1,
+      "sampleSeed": "witnessed-context-03",
+      "nlu": "brainvss",
+      "reader": "brainvss",
+      "cases": 200,
+      "turns": 347,
+      "sampleDigest": "c0a9a20e26c21ef1a3e31b2a67d57462c3398c2d07db99a9a71ad3166330f021",
+      "parseDigest": "6fd80ef2917b2652f34fef4e3f853ca5a6852b4a95bb7151ac71401000628104",
+      "reportDigest": "59e415cf4f069a3da373608c421184d92ef3e639eab3d03d6d8aad5f5e8c1af7",
+      "syntaxPath": ".cache/supplied-round/fresh.after.syntax.json",
+      "reportPath": ".cache/fluency-broad-eval/broad-fresh.json"
+    }
+  },
+  "fingerprints": {
+    "source_analysis": "2239a82e2d8891cd46d0547576c27aab5d38261f3b49b4bcde6fc00c9869bd32",
+    "syntax_to_semantics": "08bbc5eb7c70ea6287f8e7d7465df7c9c53a971cf6a134c4dedc6c4878b1f39f"
+  },
+  "overlap": {
+    "fixed": 27,
+    "wb": 10,
+    "wildchat1": 196,
+    "wildchat1+fresh": 4,
+    "wildchat2": 198,
+    "wildchat2+fresh": 2,
+    "fresh": 194
+  },
+  "duplicateDifferences": [
+    {
+      "key": "wildchat-1m/wildchat-183a1d24216627f4add802652f4b75d8-1755854",
+      "turn": 1,
+      "selectedCohort": "wildchat1",
+      "otherCohort": "fresh",
+      "parseDiffers": true,
+      "historyDiffers": false,
+      "assistantDiffers": false
+    },
+    {
+      "key": "wildchat-1m/wildchat-b9a8d7e669431563069abd4f53333569-1285488",
+      "turn": 1,
+      "selectedCohort": "wildchat1",
+      "otherCohort": "fresh",
+      "parseDiffers": true,
+      "historyDiffers": false,
+      "assistantDiffers": false
+    },
+    {
+      "key": "wildchat-1m/wildchat-b9a8d7e669431563069abd4f53333569-1285488",
+      "turn": 2,
+      "selectedCohort": "wildchat1",
+      "otherCohort": "fresh",
+      "parseDiffers": true,
+      "historyDiffers": false,
+      "assistantDiffers": false
+    },
+    {
+      "key": "wildchat-1m/wildchat-b9a8d7e669431563069abd4f53333569-1285488",
+      "turn": 3,
+      "selectedCohort": "wildchat1",
+      "otherCohort": "fresh",
+      "parseDiffers": true,
+      "historyDiffers": false,
+      "assistantDiffers": false
+    },
+    {
+      "key": "wildchat-1m/wildchat-9931c6d7fc387091dc9e763923368a64-568303",
+      "turn": 1,
+      "selectedCohort": "wildchat1",
+      "otherCohort": "fresh",
+      "parseDiffers": true,
+      "historyDiffers": false,
+      "assistantDiffers": false
+    },
+    {
+      "key": "wildchat-1m/wildchat-2ae31a4c68a9a7753b82103a88a771dd-2111685",
+      "turn": 1,
+      "selectedCohort": "wildchat1",
+      "otherCohort": "fresh",
+      "parseDiffers": true,
+      "historyDiffers": true,
+      "assistantDiffers": false
+    }
+  ],
+  "duplicateFullTextSequencesBeyondCaseIdentity": 0,
+  "recordedTurns": 1368,
+  "historical": {
+    "distinct": {
+      "cases": 631,
+      "multiTurnCases": 265,
+      "turns": 1358,
+      "firstTurns": 631,
+      "laterTurns": 727,
+      "laterTurnsWithoutSavedInputCircuits": 727,
+      "prefixesMissingHistoricalAssistantText": 0,
+      "stages": {
+        "source_analysis": {
+          "statuses": {
+            "quiescent": 1358
+          },
+          "missingTypeLists": 0,
+          "empty": 0,
+          "nonempty": 1358,
+          "types": {
+            "source.scan_result": 1358,
+            "source.item": 103,
+            "source.literal_region": 103,
+            "source.occurrence": 94
+          }
+        },
+        "syntax_to_semantics": {
+          "statuses": {
+            "quiescent": 1358
+          },
+          "missingTypeLists": 0,
+          "empty": 208,
+          "nonempty": 1150,
+          "types": {
+            "sem.mention": 735,
+            "sem.resolution_state": 734,
+            "sem.nominal_phrase": 794,
+            "sem.answer_obligation": 24,
+            "sem.surface_relation": 44,
+            "tool.request_region_result": 24,
+            "tool.surface_occurrence_result": 12,
+            "sem.reference_site": 156,
+            "sem.tentative_nominal_phrase": 49,
+            "sem.reference_candidate": 1,
+            "sem.artifact_candidate": 1,
+            "sem.artifact_reference": 1,
+            "sem.artifact_target": 1,
+            "tool.action_argument_source": 1,
+            "tool.action_layout_result": 1,
+            "sem.directive_relation": 4,
+            "sem.supplied_directive": 23
+          }
+        }
+      }
+    },
+    "externalOnly": {
+      "cases": 604,
+      "multiTurnCases": 238,
+      "turns": 1018,
+      "firstTurns": 604,
+      "laterTurns": 414,
+      "laterTurnsWithoutSavedInputCircuits": 414,
+      "prefixesMissingHistoricalAssistantText": 0,
+      "stages": {
+        "source_analysis": {
+          "statuses": {
+            "quiescent": 1018
+          },
+          "missingTypeLists": 0,
+          "empty": 0,
+          "nonempty": 1018,
+          "types": {
+            "source.scan_result": 1018,
+            "source.item": 99,
+            "source.literal_region": 99,
+            "source.occurrence": 90
+          }
+        },
+        "syntax_to_semantics": {
+          "statuses": {
+            "quiescent": 1018
+          },
+          "missingTypeLists": 0,
+          "empty": 182,
+          "nonempty": 836,
+          "types": {
+            "sem.mention": 530,
+            "sem.nominal_phrase": 538,
+            "sem.resolution_state": 530,
+            "sem.reference_site": 129,
+            "sem.directive_relation": 4,
+            "sem.supplied_directive": 23,
+            "sem.tentative_nominal_phrase": 39
+          }
+        }
+      }
+    },
+    "byCohort": {
+      "fixed": {
+        "cases": 27,
+        "multiTurnCases": 27,
+        "turns": 340,
+        "firstTurns": 27,
+        "laterTurns": 313,
+        "laterTurnsWithoutSavedInputCircuits": 313,
+        "prefixesMissingHistoricalAssistantText": 0,
+        "stages": {
+          "source_analysis": {
+            "statuses": {
+              "quiescent": 340
+            },
+            "missingTypeLists": 0,
+            "empty": 0,
+            "nonempty": 340,
+            "types": {
+              "source.scan_result": 340,
+              "source.item": 4,
+              "source.literal_region": 4,
+              "source.occurrence": 4
+            }
+          },
+          "syntax_to_semantics": {
+            "statuses": {
+              "quiescent": 340
+            },
+            "missingTypeLists": 0,
+            "empty": 26,
+            "nonempty": 314,
+            "types": {
+              "sem.mention": 205,
+              "sem.resolution_state": 204,
+              "sem.nominal_phrase": 256,
+              "sem.answer_obligation": 24,
+              "sem.surface_relation": 44,
+              "tool.request_region_result": 24,
+              "tool.surface_occurrence_result": 12,
+              "sem.reference_site": 27,
+              "sem.tentative_nominal_phrase": 10,
+              "sem.reference_candidate": 1,
+              "sem.artifact_candidate": 1,
+              "sem.artifact_reference": 1,
+              "sem.artifact_target": 1,
+              "tool.action_argument_source": 1,
+              "tool.action_layout_result": 1
+            }
+          }
+        }
+      },
+      "wb": {
+        "cases": 10,
+        "multiTurnCases": 4,
+        "turns": 16,
+        "firstTurns": 10,
+        "laterTurns": 6,
+        "laterTurnsWithoutSavedInputCircuits": 6,
+        "prefixesMissingHistoricalAssistantText": 0,
+        "stages": {
+          "source_analysis": {
+            "statuses": {
+              "quiescent": 16
+            },
+            "missingTypeLists": 0,
+            "empty": 0,
+            "nonempty": 16,
+            "types": {
+              "source.scan_result": 16,
+              "source.item": 1,
+              "source.literal_region": 1,
+              "source.occurrence": 1
+            }
+          },
+          "syntax_to_semantics": {
+            "statuses": {
+              "quiescent": 16
+            },
+            "missingTypeLists": 0,
+            "empty": 3,
+            "nonempty": 13,
+            "types": {
+              "sem.mention": 10,
+              "sem.nominal_phrase": 6,
+              "sem.resolution_state": 10,
+              "sem.reference_site": 3
+            }
+          }
+        }
+      },
+      "wildchat1": {
+        "cases": 200,
+        "multiTurnCases": 79,
+        "turns": 332,
+        "firstTurns": 200,
+        "laterTurns": 132,
+        "laterTurnsWithoutSavedInputCircuits": 132,
+        "prefixesMissingHistoricalAssistantText": 0,
+        "stages": {
+          "source_analysis": {
+            "statuses": {
+              "quiescent": 332
+            },
+            "missingTypeLists": 0,
+            "empty": 0,
+            "nonempty": 332,
+            "types": {
+              "source.scan_result": 332,
+              "source.item": 38,
+              "source.literal_region": 38,
+              "source.occurrence": 36
+            }
+          },
+          "syntax_to_semantics": {
+            "statuses": {
+              "quiescent": 332
+            },
+            "missingTypeLists": 0,
+            "empty": 52,
+            "nonempty": 280,
+            "types": {
+              "sem.mention": 182,
+              "sem.nominal_phrase": 181,
+              "sem.resolution_state": 182,
+              "sem.reference_site": 44,
+              "sem.directive_relation": 4,
+              "sem.supplied_directive": 9,
+              "sem.tentative_nominal_phrase": 12
+            }
+          }
+        }
+      },
+      "wildchat2": {
+        "cases": 200,
+        "multiTurnCases": 79,
+        "turns": 333,
+        "firstTurns": 200,
+        "laterTurns": 133,
+        "laterTurnsWithoutSavedInputCircuits": 133,
+        "prefixesMissingHistoricalAssistantText": 0,
+        "stages": {
+          "source_analysis": {
+            "statuses": {
+              "quiescent": 333
+            },
+            "missingTypeLists": 0,
+            "empty": 0,
+            "nonempty": 333,
+            "types": {
+              "source.scan_result": 333,
+              "source.item": 30,
+              "source.literal_region": 30,
+              "source.occurrence": 24
+            }
+          },
+          "syntax_to_semantics": {
+            "statuses": {
+              "quiescent": 333
+            },
+            "missingTypeLists": 0,
+            "empty": 72,
+            "nonempty": 261,
+            "types": {
+              "sem.nominal_phrase": 181,
+              "sem.mention": 146,
+              "sem.reference_site": 31,
+              "sem.resolution_state": 146,
+              "sem.tentative_nominal_phrase": 15,
+              "sem.supplied_directive": 2
+            }
+          }
+        }
+      },
+      "fresh": {
+        "cases": 200,
+        "multiTurnCases": 79,
+        "turns": 347,
+        "firstTurns": 200,
+        "laterTurns": 147,
+        "laterTurnsWithoutSavedInputCircuits": 147,
+        "prefixesMissingHistoricalAssistantText": 0,
+        "stages": {
+          "source_analysis": {
+            "statuses": {
+              "quiescent": 347
+            },
+            "missingTypeLists": 0,
+            "empty": 0,
+            "nonempty": 347,
+            "types": {
+              "source.scan_result": 347,
+              "source.item": 33,
+              "source.literal_region": 33,
+              "source.occurrence": 32
+            }
+          },
+          "syntax_to_semantics": {
+            "statuses": {
+              "quiescent": 347
+            },
+            "missingTypeLists": 0,
+            "empty": 57,
+            "nonempty": 290,
+            "types": {
+              "sem.mention": 198,
+              "sem.reference_site": 54,
+              "sem.resolution_state": 198,
+              "sem.nominal_phrase": 175,
+              "sem.supplied_directive": 12,
+              "sem.tentative_nominal_phrase": 12
+            }
+          }
+        }
+      }
+    }
+  },
+  "firstTurn": {
+    "distinct": {
+      "replayed": 631,
+      "sourceStatuses": {
+        "quiescent": 631
+      },
+      "semanticStatuses": {
+        "quiescent": 631
+      },
+      "buckets": {
+        "reference_only": 184,
+        "other_semantic_symbols": 327,
+        "empty_output": 90,
+        "mechanical_issue": 15,
+        "no_syntax": 15
+      },
+      "flags": {
+        "stage_diagnostic": 15
+      },
+      "outputTypes": {
+        "sem.mention": 332,
+        "sem.resolution_state": 332,
+        "sem.nominal_phrase": 330,
+        "sem.surface_relation": 3,
+        "sem.reference_site": 84,
+        "sem.tentative_nominal_phrase": 24,
+        "tool.action_argument_source": 1,
+        "tool.action_layout_result": 1,
+        "sem.directive_relation": 4,
+        "sem.supplied_directive": 14
+      },
+      "independentTypes": {
+        "sem.mention": 332,
+        "sem.resolution_state": 332,
+        "sem.nominal_phrase": 330,
+        "sem.surface_relation": 3,
+        "sem.reference_site": 84,
+        "sem.tentative_nominal_phrase": 24,
+        "sem.directive_relation": 4,
+        "sem.supplied_directive": 14
+      },
+      "mentions": 929,
+      "exactMentionSpans": 929,
+      "attestedMentionRoles": 929,
+      "mentionRoles": {
+        "referent": 668,
+        "possessor": 166,
+        "deictic": 95
+      },
+      "spanTypes": {
+        "turn.lexical_span": 929
+      },
+      "mentionSourceTypes": {
+        "syntax.nominal": 929
+      },
+      "mentionFields": {
+        "head": 700,
+        "dependent": 229
+      },
+      "resolutionStates": {
+        "unassessed": 831,
+        "no_candidate": 98
+      },
+      "roleProvenance": {
+        "payload/object/attested": 1
+      },
+      "anyStageOutput": 523,
+      "anyIndependentSymbol": 523,
+      "independentSymbols": 3155,
+      "historicalAgreement": 631,
+      "mechanicallyEligible": 601,
+      "manuallyScored": 0,
+      "unscored": 631
+    },
+    "externalOnly": {
+      "replayed": 604,
+      "sourceStatuses": {
+        "quiescent": 604
+      },
+      "semanticStatuses": {
+        "quiescent": 604
+      },
+      "buckets": {
+        "other_semantic_symbols": 310,
+        "empty_output": 89,
+        "reference_only": 175,
+        "mechanical_issue": 15,
+        "no_syntax": 15
+      },
+      "flags": {
+        "stage_diagnostic": 15
+      },
+      "outputTypes": {
+        "sem.mention": 313,
+        "sem.nominal_phrase": 314,
+        "sem.resolution_state": 313,
+        "sem.reference_site": 81,
+        "sem.directive_relation": 4,
+        "sem.supplied_directive": 14,
+        "sem.tentative_nominal_phrase": 23
+      },
+      "independentTypes": {
+        "sem.mention": 313,
+        "sem.nominal_phrase": 314,
+        "sem.resolution_state": 313,
+        "sem.reference_site": 81,
+        "sem.directive_relation": 4,
+        "sem.supplied_directive": 14,
+        "sem.tentative_nominal_phrase": 23
+      },
+      "mentions": 895,
+      "exactMentionSpans": 895,
+      "attestedMentionRoles": 895,
+      "mentionRoles": {
+        "referent": 640,
+        "deictic": 93,
+        "possessor": 162
+      },
+      "spanTypes": {
+        "turn.lexical_span": 895
+      },
+      "mentionSourceTypes": {
+        "syntax.nominal": 895
+      },
+      "mentionFields": {
+        "head": 671,
+        "dependent": 224
+      },
+      "resolutionStates": {
+        "unassessed": 799,
+        "no_candidate": 96
+      },
+      "roleProvenance": {},
+      "anyStageOutput": 497,
+      "anyIndependentSymbol": 497,
+      "independentSymbols": 3042,
+      "historicalAgreement": 604,
+      "mechanicallyEligible": 574,
+      "manuallyScored": 0,
+      "unscored": 604
+    },
+    "byCohort": {
+      "fixed": {
+        "replayed": 27,
+        "sourceStatuses": {
+          "quiescent": 27
+        },
+        "semanticStatuses": {
+          "quiescent": 27
+        },
+        "buckets": {
+          "reference_only": 9,
+          "other_semantic_symbols": 17,
+          "empty_output": 1
+        },
+        "flags": {},
+        "outputTypes": {
+          "sem.mention": 19,
+          "sem.resolution_state": 19,
+          "sem.nominal_phrase": 16,
+          "sem.surface_relation": 3,
+          "sem.reference_site": 3,
+          "sem.tentative_nominal_phrase": 1,
+          "tool.action_argument_source": 1,
+          "tool.action_layout_result": 1
+        },
+        "independentTypes": {
+          "sem.mention": 19,
+          "sem.resolution_state": 19,
+          "sem.nominal_phrase": 16,
+          "sem.surface_relation": 3,
+          "sem.reference_site": 3,
+          "sem.tentative_nominal_phrase": 1
+        },
+        "mentions": 34,
+        "exactMentionSpans": 34,
+        "attestedMentionRoles": 34,
+        "mentionRoles": {
+          "referent": 28,
+          "possessor": 4,
+          "deictic": 2
+        },
+        "spanTypes": {
+          "turn.lexical_span": 34
+        },
+        "mentionSourceTypes": {
+          "syntax.nominal": 34
+        },
+        "mentionFields": {
+          "head": 29,
+          "dependent": 5
+        },
+        "resolutionStates": {
+          "unassessed": 32,
+          "no_candidate": 2
+        },
+        "roleProvenance": {
+          "payload/object/attested": 1
+        },
+        "anyStageOutput": 26,
+        "anyIndependentSymbol": 26,
+        "independentSymbols": 113,
+        "historicalAgreement": 27,
+        "mechanicallyEligible": 27,
+        "manuallyScored": 0,
+        "unscored": 27
+      },
+      "wb": {
+        "replayed": 10,
+        "sourceStatuses": {
+          "quiescent": 10
+        },
+        "semanticStatuses": {
+          "quiescent": 10
+        },
+        "buckets": {
+          "other_semantic_symbols": 3,
+          "empty_output": 3,
+          "reference_only": 4
+        },
+        "flags": {},
+        "outputTypes": {
+          "sem.mention": 6,
+          "sem.nominal_phrase": 3,
+          "sem.resolution_state": 6,
+          "sem.reference_site": 2
+        },
+        "independentTypes": {
+          "sem.mention": 6,
+          "sem.nominal_phrase": 3,
+          "sem.resolution_state": 6,
+          "sem.reference_site": 2
+        },
+        "mentions": 15,
+        "exactMentionSpans": 15,
+        "attestedMentionRoles": 15,
+        "mentionRoles": {
+          "referent": 5,
+          "deictic": 5,
+          "possessor": 5
+        },
+        "spanTypes": {
+          "turn.lexical_span": 15
+        },
+        "mentionSourceTypes": {
+          "syntax.nominal": 15
+        },
+        "mentionFields": {
+          "head": 7,
+          "dependent": 8
+        },
+        "resolutionStates": {
+          "unassessed": 13,
+          "no_candidate": 2
+        },
+        "roleProvenance": {},
+        "anyStageOutput": 7,
+        "anyIndependentSymbol": 7,
+        "independentSymbols": 55,
+        "historicalAgreement": 10,
+        "mechanicallyEligible": 10,
+        "manuallyScored": 0,
+        "unscored": 10
+      },
+      "wildchat1": {
+        "replayed": 200,
+        "sourceStatuses": {
+          "quiescent": 200
+        },
+        "semanticStatuses": {
+          "quiescent": 200
+        },
+        "buckets": {
+          "other_semantic_symbols": 113,
+          "empty_output": 26,
+          "reference_only": 55,
+          "mechanical_issue": 3,
+          "no_syntax": 3
+        },
+        "flags": {
+          "stage_diagnostic": 3
+        },
+        "outputTypes": {
+          "sem.mention": 104,
+          "sem.nominal_phrase": 113,
+          "sem.resolution_state": 104,
+          "sem.reference_site": 27,
+          "sem.directive_relation": 4,
+          "sem.supplied_directive": 5,
+          "sem.tentative_nominal_phrase": 7
+        },
+        "independentTypes": {
+          "sem.mention": 104,
+          "sem.nominal_phrase": 113,
+          "sem.resolution_state": 104,
+          "sem.reference_site": 27,
+          "sem.directive_relation": 4,
+          "sem.supplied_directive": 5,
+          "sem.tentative_nominal_phrase": 7
+        },
+        "mentions": 262,
+        "exactMentionSpans": 262,
+        "attestedMentionRoles": 262,
+        "mentionRoles": {
+          "referent": 183,
+          "deictic": 39,
+          "possessor": 40
+        },
+        "spanTypes": {
+          "turn.lexical_span": 262
+        },
+        "mentionSourceTypes": {
+          "syntax.nominal": 262
+        },
+        "mentionFields": {
+          "head": 195,
+          "dependent": 67
+        },
+        "resolutionStates": {
+          "unassessed": 237,
+          "no_candidate": 25
+        },
+        "roleProvenance": {},
+        "anyStageOutput": 168,
+        "anyIndependentSymbol": 168,
+        "independentSymbols": 950,
+        "historicalAgreement": 200,
+        "mechanicallyEligible": 194,
+        "manuallyScored": 0,
+        "unscored": 200
+      },
+      "wildchat2": {
+        "replayed": 200,
+        "sourceStatuses": {
+          "quiescent": 200
+        },
+        "semanticStatuses": {
+          "quiescent": 200
+        },
+        "buckets": {
+          "other_semantic_symbols": 102,
+          "reference_only": 52,
+          "no_syntax": 8,
+          "empty_output": 31,
+          "mechanical_issue": 7
+        },
+        "flags": {
+          "stage_diagnostic": 7
+        },
+        "outputTypes": {
+          "sem.nominal_phrase": 106,
+          "sem.mention": 90,
+          "sem.reference_site": 19,
+          "sem.resolution_state": 90,
+          "sem.tentative_nominal_phrase": 9,
+          "sem.supplied_directive": 2
+        },
+        "independentTypes": {
+          "sem.nominal_phrase": 106,
+          "sem.mention": 90,
+          "sem.reference_site": 19,
+          "sem.resolution_state": 90,
+          "sem.tentative_nominal_phrase": 9,
+          "sem.supplied_directive": 2
+        },
+        "mentions": 259,
+        "exactMentionSpans": 259,
+        "attestedMentionRoles": 259,
+        "mentionRoles": {
+          "referent": 193,
+          "possessor": 48,
+          "deictic": 18
+        },
+        "spanTypes": {
+          "turn.lexical_span": 259
+        },
+        "mentionSourceTypes": {
+          "syntax.nominal": 259
+        },
+        "mentionFields": {
+          "head": 200,
+          "dependent": 59
+        },
+        "resolutionStates": {
+          "no_candidate": 34,
+          "unassessed": 225
+        },
+        "roleProvenance": {},
+        "anyStageOutput": 161,
+        "anyIndependentSymbol": 161,
+        "independentSymbols": 897,
+        "historicalAgreement": 200,
+        "mechanicallyEligible": 185,
+        "manuallyScored": 0,
+        "unscored": 200
+      },
+      "fresh": {
+        "replayed": 200,
+        "sourceStatuses": {
+          "quiescent": 200
+        },
+        "semanticStatuses": {
+          "quiescent": 200
+        },
+        "buckets": {
+          "other_semantic_symbols": 96,
+          "reference_only": 65,
+          "empty_output": 30,
+          "no_syntax": 4,
+          "mechanical_issue": 5
+        },
+        "flags": {
+          "stage_diagnostic": 5
+        },
+        "outputTypes": {
+          "sem.nominal_phrase": 96,
+          "sem.mention": 116,
+          "sem.reference_site": 34,
+          "sem.resolution_state": 116,
+          "sem.supplied_directive": 7,
+          "sem.tentative_nominal_phrase": 7
+        },
+        "independentTypes": {
+          "sem.nominal_phrase": 96,
+          "sem.mention": 116,
+          "sem.reference_site": 34,
+          "sem.resolution_state": 116,
+          "sem.supplied_directive": 7,
+          "sem.tentative_nominal_phrase": 7
+        },
+        "mentions": 367,
+        "exactMentionSpans": 367,
+        "attestedMentionRoles": 367,
+        "mentionRoles": {
+          "referent": 267,
+          "possessor": 69,
+          "deictic": 31
+        },
+        "spanTypes": {
+          "turn.lexical_span": 367
+        },
+        "mentionSourceTypes": {
+          "syntax.nominal": 367
+        },
+        "mentionFields": {
+          "head": 277,
+          "dependent": 90
+        },
+        "resolutionStates": {
+          "no_candidate": 37,
+          "unassessed": 330
+        },
+        "roleProvenance": {},
+        "anyStageOutput": 166,
+        "anyIndependentSymbol": 166,
+        "independentSymbols": 1173,
+        "historicalAgreement": 200,
+        "mechanicallyEligible": 191,
+        "manuallyScored": 0,
+        "unscored": 200
+      }
+    }
+  }
+}
