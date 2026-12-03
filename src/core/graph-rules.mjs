@@ -25,10 +25,11 @@ const nonscalarBindings = new WeakMap();
 // next.slot reads an integer successor; length.slot reads a single decoded
 // value's UTF-16 length. starts_with.slot checks an exact literal prefix.
 // matches_slice.slot="?start ?end ?text" checks an exact scalar source interval.
-// field.var.slot reads the exact attribute named by an already bound slot variable.
+// field.var.slot reads the exact attribute named by an already bound slot variable;
+// all.field.var.slot retains its complete ordered value inventory.
 // capture.slot binds the named groups of a regular expression.
 // capture_span.slot also binds group.start/group.end relative to one raw scalar.
-// In outputs, refs.slot copies a bound list and words.slot joins text parts with spaces.
+// In outputs, refs/strings/atoms.slot copy typed lists; words.slot joins text parts.
 function selector(text, output = false) {
   const [wire, ...extra] = parseSop(`@selector ${text}`);
   if (extra.length) throw new Error(`Expected one graph selector: ${text}`);
@@ -171,11 +172,12 @@ function* onFact(fact, fields, binding, index = 0) {
   }
   const { slot, operator, value, pair, slice, regex, members, bounds } = field;
   const variable = value.kind === 'var';
-  const dynamic = /^(count\.)?field\.var\.(.+)$/u.exec(slot);
+  const dynamic = /^(count\.|all\.)?field\.var\.(.+)$/u.exec(slot);
   const attribute = dynamic && binding.get(dynamic[2]);
   const values = !dynamic ? fieldValues(fact, slot)
     : typeof attribute !== 'string' ? []
-    : dynamic[1] ? [String(attrValues(fact, attribute).length)] : attrValues(fact, attribute);
+    : dynamic[1] === 'count.' ? [String(attrValues(fact, attribute).length)]
+    : dynamic[1] === 'all.' ? [attrValues(fact, attribute)] : attrValues(fact, attribute);
   if (operator === 'less') {
     const left = values.length === 1 ? orderedInteger(values[0]) : null;
     const right = nonscalarBindings.get(binding)?.has(value.v) ? null : orderedInteger(binding.get(value.v));
@@ -316,13 +318,15 @@ function prepareOutputs(rule, binding, key, active, witnesses, addressScope) {
         continue;
       }
       const refs = slot.startsWith('refs.');
+      const strings = slot.startsWith('strings.');
+      const atoms = slot.startsWith('atoms.');
       const ref = slot.startsWith('ref.');
       const string = slot.startsWith('string.');
-      const field = refs ? slot.slice(5) : ref ? slot.slice(4) : string ? slot.slice(7) : slot;
+      const field = refs ? slot.slice(5) : strings ? slot.slice(8) : atoms ? slot.slice(6) : ref ? slot.slice(4) : string ? slot.slice(7) : slot;
       const actual = bound(available, value, rule.id);
-      if (refs !== Array.isArray(actual)) throw new Error(`Unexpected list shape for ${slot} in ${rule.id}`);
-      const items = refs ? actual : [actual];
-      const kind = refs || ref ? 'ref' : string ? 'string' : value.kind === 'var' ? null : value.kind;
+      if ((refs || strings || atoms) !== Array.isArray(actual)) throw new Error(`Unexpected list shape for ${slot} in ${rule.id}`);
+      const items = refs || strings || atoms ? actual : [actual];
+      const kind = refs || ref ? 'ref' : strings || string ? 'string' : atoms ? 'atom' : value.kind === 'var' ? null : value.kind;
       if (items.length) (attrs[field] ??= []).push(...items.map((item) => writeVal(item, kind)));
     }
     for (const [field, parts] of words) {
