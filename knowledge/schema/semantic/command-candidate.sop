@@ -1,0 +1,45 @@
+@sem.command_candidate core.type of=sem.command_candidate closed=true
+@sem.command_candidate.turn core.slot of=sem.command_candidate key=turn kind=ref type=turn.input required=true
+@sem.command_candidate.clause core.slot of=sem.command_candidate key=clause kind=ref type=syntax.clause required=true
+@sem.command_candidate.verb_span core.slot of=sem.command_candidate key=verb_span kind=ref type=turn.lexical_span required=true
+@sem.command_candidate.verb core.slot of=sem.command_candidate key=verb kind=string required=true
+@sem.command_candidate.folded_verb core.slot of=sem.command_candidate key=folded_verb kind=string required=true
+@sem.command_candidate.text core.slot of=sem.command_candidate key=text kind=string required=true
+@sem.command_candidate.residual core.slot of=sem.command_candidate key=residual kind=string required=true
+@sem.command_candidate.complement core.slot of=sem.command_candidate key=complement kind=ref type=syntax.nominal many=true
+@sem.command_candidate.form core.slot of=sem.command_candidate key=form kind=atom enum=standalone enum=opaque_tail required=true
+
+@sem.command_root core.type of=sem.command_root closed=true
+@sem.command_root.turn core.slot of=sem.command_root key=turn kind=ref type=turn.input required=true
+@sem.command_root.clause core.slot of=sem.command_root key=clause kind=ref type=syntax.clause required=true
+@sem.command_root.verb_span core.slot of=sem.command_root key=verb_span kind=ref type=turn.lexical_span required=true
+@sem.command_root.verb core.slot of=sem.command_root key=verb kind=string required=true
+@sem.command_root.folded_verb core.slot of=sem.command_root key=folded_verb kind=string required=true
+@sem.command_root.text core.slot of=sem.command_root key=text kind=string required=true
+@sem.command_root.residual core.slot of=sem.command_root key=residual kind=string required=true
+@sem.command_root.complement core.slot of=sem.command_root key=complement kind=ref type=syntax.nominal many=true
+
+@sem.command_port core.type of=sem.command_port closed=true
+@sem.command_port.candidate core.slot of=sem.command_port key=candidate kind=ref type=sem.command_candidate required=true
+@sem.command_port.nominal core.slot of=sem.command_port key=nominal kind=ref type=syntax.nominal required=true
+@sem.command_port.head_span core.slot of=sem.command_port key=head_span kind=ref type=turn.lexical_span required=true
+@sem.command_port.role core.slot of=sem.command_port key=role kind=atom enum=direct_complement enum=prepositional_object required=true
+@sem.command_port.position core.slot of=sem.command_port key=position kind=integer min=0 required=true
+@sem.command_port.relation core.slot of=sem.command_port key=relation kind=ref type=syntax.relation
+@sem.command_port.marker_span core.slot of=sem.command_port key=marker_span kind=ref type=turn.lexical_span
+
+@sem.command_annotation core.type of=sem.command_annotation closed=true
+@sem.command_annotation.turn core.slot of=sem.command_annotation key=turn kind=ref type=turn.input required=true
+@sem.command_annotation.clause core.slot of=sem.command_annotation key=clause kind=ref type=syntax.clause required=true
+@sem.command_annotation.span core.slot of=sem.command_annotation key=span kind=ref type=turn.lexical_span required=true
+@sem.command_annotation.kind core.slot of=sem.command_annotation key=kind kind=atom enum=constraint enum=preference required=true
+
+@sem.command_attachment core.type of=sem.command_attachment closed=true
+@sem.command_attachment.candidate core.slot of=sem.command_attachment key=candidate kind=ref type=sem.command_candidate required=true
+@sem.command_attachment.annotation core.slot of=sem.command_attachment key=annotation kind=ref type=sem.command_annotation required=true
+@sem.command_attachment.span core.slot of=sem.command_attachment key=span kind=ref type=turn.lexical_span required=true
+@sem.command_attachment.kind core.slot of=sem.command_attachment key=kind kind=atom enum=constraint enum=preference required=true
+
+@sem.command_annotation_scope core.type of=sem.command_annotation_scope closed=true
+@sem.command_annotation_scope.candidate core.slot of=sem.command_annotation_scope key=candidate kind=ref type=sem.command_candidate required=true
+@sem.command_annotation_scope.owner core.slot of=sem.command_annotation_scope key=owner kind=ref type=syntax.clause type=syntax.nominal type=syntax.relation required=true

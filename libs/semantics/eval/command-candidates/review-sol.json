@@ -1,0 +1,16 @@
+{
+  "model": "gpt-6.2-sol",
+  "packetSha256": "ebcaaf247d1fc22442e64a86a46044fa3af517503abe1c50b64739bc3629353b",
+  "projectionSha256": "937555d788f69a692961a13e20a500bfac859843546d7ae5ac2a1dd88ada86d9",
+  "scope": "Blinded review of command candidates on eight exposed turns from distinct conversations and folded verb spellings. The reviewer received the source excerpt and linked circuit. One ambiguous case was included by design.",
+  "results": [
+    {"case":"C1","rating":"adequate","reason":"The governing imperative and modified direct object are represented, with the subject matter unspecified."},
+    {"case":"C2","rating":"partial","reason":"The imperative and input object are represented, but the result relation conflates the target with the repetition constraint, and the input referent requires context."},
+    {"case":"C3","rating":"adequate","reason":"The imperative and its addressee-directed topic are represented through the linked prepositional object."},
+    {"case":"C4","rating":"partial","reason":"The imperative and pronoun object are represented, but the likely language constraint appears only as a generic modifier and raw text, and the pronoun requires context."},
+    {"case":"C5","rating":"partial","reason":"The imperative and selection target are represented, but the response-length constraint is misclassified as a second direct object."},
+    {"case":"C6","rating":"partial","reason":"The imperative and both arguments are retained, but the recipient is misclassified as a direct object and the requested item requires prior context."},
+    {"case":"C7","rating":"partial","reason":"The imperative and requested artifact with its modifiers are represented, but the intended recipient survives only in the raw tail."},
+    {"case":"C8","rating":"partial","reason":"The imperative and requested application type are represented, but the implementation language survives only in the raw tail."}
+  ]
+}

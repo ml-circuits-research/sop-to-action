@@ -135,7 +135,13 @@ For “The crate lost its lid.” with a retained description of Portugal, the s
 
 The stage retains the existing candidate set and ambiguity state and publishes rank provenance and an optional assumption in `sem.reference_decision`. The default profile is absent, and the ordinary binding contract for planning continues to use `sem.reference`. [Strategy presets](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/semantics/src/strategies/reference-ranking.mjs) · [Wire reference](wire-reference.md#semreference_decision) · [Stage tests](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/semantics/test/reference-ranking.test.mjs)
 
+## Preserve an imperative before choosing a capability
+
+The isolated `projectCommandCandidates(turn.semantics.wires)` entry can preserve a directly addressed imperative even when the tool catalog has no entry for its verb. A `sem.command_candidate` links the current turn, clause and verb occurrence. A `sem.command_port` links a grammatical complement to its exact head occurrence or a prepositional object to its relation and marker. For a supported outer command with a quoted or explicitly delimited payload, the candidate carries the tail intact and leaves its internal argument structure open. A supplied constraint or preference can attach to a supported, source-aligned role. The original turn stays addressable throughout. [Wire schema](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/schema/semantic/command-candidate.sop) · [Projection rules](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/command-candidate/rules.sop) · [Evaluation and coverage](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/semantics/eval/command-candidates/README.md)
+
 ## Ground an open property reference in dialogue
+
+The read-only planning consumer can request a provisional argument using the following semantic wires. Its SOP rules verify that the demanded predicate, candidate and proof belong to the same role. [Planning contract](circuit-transformations.md#from-an-open-goal-to-tool-arguments)
 
 `createDialogueSemantics()` activates relation evidence in its normal semantic stage. The supported open slots are the antecedents in copular property questions with a nominal possessive or an `of` attachment, such as “What is its capital?” and “What is the capital of it?” The rules require the current saved syntax, typed reference site, and aligned mention and property spans. They preserve the licensed local, dialogue, and session candidates with their original source references.
 

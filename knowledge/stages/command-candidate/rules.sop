@@ -1,0 +1,82 @@
+# The lexical alignment must independently cover the initial surface verb. The
+# whole tail stays available even when a nominal or qualifier cannot be projected.
+@command.root graph.rule
+  when="turn.input id=?turn text=?text capture_span.text=\"^[ \\\\t]*(?<stem>[\\\\p{L}][\\\\p{L}\\\\p{M}-]*)(?<tail>[\\\\s\\\\S]*)$\""
+  when="syntax.clause id=?clause form=imperative count.verb=1 fold.verb=?folded count.auxiliary=0 count.negation=0 count.subject=0 count.ellipsis=0 count.discourse=0 all.complement=?complements"
+  when="turn.lexical_span id=?span turn=?turn source=?clause field=verb occurrence=1 first=0 last=0 start=?stem.start end=?stem.end text=?stem fold.text=?folded"
+  unless="turn.input different.id=?turn"
+  unless="syntax.clause different.id=?clause"
+  unless="syntax.coordination"
+  unless="syntax.relation to=?clause"
+  unless="turn.lexical_span turn=?turn source=?clause field=verb different.id=?span"
+  emit="sem.command_root ref.turn=?turn ref.clause=?clause ref.verb_span=?span string.verb=?stem string.folded_verb=?folded string.text=?text string.residual=?tail refs.complement=?complements"
+
+@command.standalone graph.rule stage=1
+  when="sem.command_root turn=?turn clause=?clause verb_span=?span verb=?verb folded_verb=?folded text=?text residual=?tail all.complement=?complements"
+  when="sem.command_root turn=?turn matches.residual=\"^(?:[ \\\\t][^.!?;:\\\\r\\\\n\\\\u2028\\\\u2029]*(?:[.!][ \\\\t]*)?|[.!]?[ \\\\t]*)(?![\\\\s\\\\S])\""
+  unless="turn.input id=?turn matches.text=\"[\\\"“”«»„\\\\x60]|(?<![\\\\p{L}\\\\p{N}])['‘’]|['‘’](?![\\\\p{L}\\\\p{N}])\""
+  unless="turn.passage"
+  emit="sem.command_candidate ref.turn=?turn ref.clause=?clause ref.verb_span=?span string.verb=?verb string.folded_verb=?folded string.text=?text string.residual=?tail form=standalone refs.complement=?complements"
+
+@command.marked_opaque_tail graph.rule stage=1
+  when="sem.command_root turn=?turn clause=?clause verb_span=?span verb=?verb folded_verb=?folded text=?text residual=?tail matches.residual=\"^(?:[ \\\\t]*:|[ \\\\t]+[\\\"“«‘'])\""
+  unless="turn.passage turn=?turn"
+  emit="sem.command_candidate ref.turn=?turn ref.clause=?clause ref.verb_span=?span string.verb=?verb string.folded_verb=?folded string.text=?text string.residual=?tail form=opaque_tail"
+
+@command.enveloped_opaque_tail graph.rule stage=1
+  when="sem.command_root turn=?turn clause=?clause verb_span=?span verb=?verb folded_verb=?folded text=?text residual=?tail"
+  when="turn.passage id=?passage turn=?turn start=?start end=?end text=?payload"
+  when="turn.input id=?turn matches_slice.text=\"?start ?end ?payload\""
+  when="turn.lexical_span id=?span end=?verb_end less.end=?start"
+  unless="turn.passage id=?passage less.directive_end=?verb_end"
+  unless="turn.passage turn=?turn different.id=?passage"
+  emit="sem.command_candidate ref.turn=?turn ref.clause=?clause ref.verb_span=?span string.verb=?verb string.folded_verb=?folded string.text=?text string.residual=?tail form=opaque_tail"
+
+@command.direct_complement graph.rule stage=2
+  when="sem.command_candidate id=?candidate form=standalone turn=?turn clause=?clause verb_span=?verb_span complement=?nominal"
+  when="syntax.nominal id=?nominal count.head=1 fold.head=?word"
+  when="turn.lexical_span id=?span turn=?turn source=?nominal field=head occurrence=1 start=?start end=?end text=?surface fold.text=?word"
+  when="turn.input id=?turn matches_slice.text=\"?start ?end ?surface\""
+  when="turn.lexical_span id=?verb_span less.end=?start"
+  unless="turn.lexical_span turn=?turn source=?nominal field=head different.id=?span"
+  unless="turn.lexical_span turn=?turn field=head start=?start end=?end different.source=?nominal"
+  unless="syntax.relation to=?nominal"
+  emit="sem.command_port ref.candidate=?candidate ref.nominal=?nominal ref.head_span=?span role=direct_complement position=?start"
+
+@command.prepositional_object graph.rule stage=2
+  when="sem.command_candidate id=?candidate form=standalone turn=?turn clause=?clause verb_span=?verb_span"
+  when="syntax.relation id=?relation from=?clause to=?nominal count.marker=1 fold.marker=?marker count.negation=0 count.attachment=0"
+  when="syntax.nominal id=?nominal count.head=1 fold.head=?word"
+  when="turn.lexical_span id=?span turn=?turn source=?nominal field=head occurrence=1 start=?start end=?end text=?surface fold.text=?word"
+  when="turn.lexical_span id=?marker_span turn=?turn source=?relation field=marker occurrence=1 start=?marker_start end=?marker_end less.end=?start text=?marker_text fold.text=?marker"
+  when="turn.lexical_span id=?verb_span less.end=?marker_start"
+  when="turn.input id=?turn matches_slice.text=\"?start ?end ?surface\" matches_slice.text=\"?marker_start ?marker_end ?marker_text\""
+  unless="syntax.clause id=?clause complement=?nominal"
+  unless="syntax.relation to=?nominal different.id=?relation"
+  unless="turn.lexical_span turn=?turn source=?relation field=marker different.id=?marker_span"
+  unless="turn.lexical_span turn=?turn source=?nominal field=head different.id=?span"
+  unless="turn.lexical_span turn=?turn field=head start=?start end=?end different.source=?nominal"
+  emit="sem.command_port ref.candidate=?candidate ref.nominal=?nominal ref.head_span=?span role=prepositional_object position=?start ref.relation=?relation ref.marker_span=?marker_span"
+
+# Treat optional typed context as an annotation, never as command authority.
+# The caller must identify the current turn/clause and an exact source span.
+@command.clause_annotation_scope graph.rule stage=3
+  when="sem.command_candidate id=?candidate form=standalone clause=?clause"
+  emit="sem.command_annotation_scope ref.candidate=?candidate ref.owner=?clause"
+
+@command.nominal_annotation_scope graph.rule stage=3
+  when="sem.command_port candidate=?candidate nominal=?nominal"
+  emit="sem.command_annotation_scope ref.candidate=?candidate ref.owner=?nominal"
+
+@command.relation_annotation_scope graph.rule stage=3
+  when="sem.command_port candidate=?candidate relation=?relation"
+  emit="sem.command_annotation_scope ref.candidate=?candidate ref.owner=?relation"
+
+@command.annotation graph.rule stage=4
+  when="sem.command_candidate id=?candidate form=standalone turn=?turn clause=?clause verb_span=?verb_span"
+  when="sem.command_annotation id=?annotation turn=?turn clause=?clause span=?span kind=?kind"
+  when="turn.lexical_span id=?span turn=?turn source=?owner text=?text start=?start end=?end"
+  when="sem.command_annotation_scope candidate=?candidate owner=?owner"
+  when="turn.lexical_span id=?verb_span less.end=?start"
+  when="turn.input id=?turn matches_slice.text=\"?start ?end ?text\""
+  emit="sem.command_attachment ref.candidate=?candidate ref.annotation=?annotation ref.span=?span kind=?kind"

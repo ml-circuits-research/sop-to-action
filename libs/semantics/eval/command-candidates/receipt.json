@@ -1,0 +1,239 @@
+{
+  "projectionRulesDigest": "c95fd0f78e3541755700dd69f73e67c27cdf665e40e7579ba292d6e17b9267bc",
+  "controlled": {
+    "cases": 17,
+    "candidateTurns": 7,
+    "withheld": 10,
+    "ports": 7,
+    "exactQualifierAttachments": 1,
+    "ineligibleQualifierAttachments": 1,
+    "inputsDigest": "13b4ff76c0f75cbe6c6c858cb12ecebb25a9034b4dc2958e318cc3f18eecd436",
+    "projectionDigest": "600ccccd7ff9099fe8f218050c18a53f13a256acf9a856ffab615d0abdec6cc6"
+  },
+  "natural": {
+    "portablePackDigest": "1421814177721ea5f9a15a94f1069cd56456cac230a77997d37f4b802c866658",
+    "portableContentDigest": "98e8ca79c056c57ff0e042be3ef123ff4e0f32297758ef360946a06b8c932b71",
+    "projectionDigest": "937555d788f69a692961a13e20a500bfac859843546d7ae5ac2a1dd88ada86d9",
+    "totals": {
+      "conversations": 631,
+      "turns": 1358,
+      "followUps": 727,
+      "committedTurns": 1358,
+      "candidateTurns": 117,
+      "candidateFollowUps": 58,
+      "missingSyntax": 24,
+      "withoutImperative": 695,
+      "imperativeWithoutCandidate": 522,
+      "alignmentChecked": 117,
+      "candidatesWithoutPorts": 18,
+      "candidateForms": {
+        "standalone": 101,
+        "opaque_tail": 16
+      },
+      "ports": {
+        "direct_complement": 122,
+        "prepositional_object": 20
+      },
+      "verbSurfaces": 45,
+      "foldedVerbSpellings": 35,
+      "syntaxVerbLemmas": 0
+    },
+    "byPool": {
+      "fixed": {
+        "conversations": 27,
+        "turns": 340,
+        "followUps": 313,
+        "committedTurns": 340,
+        "candidateTurns": 16,
+        "candidateFollowUps": 16,
+        "missingSyntax": 0,
+        "withoutImperative": 247,
+        "imperativeWithoutCandidate": 77,
+        "alignmentChecked": 16,
+        "candidatesWithoutPorts": 0,
+        "candidateForms": {
+          "standalone": 16,
+          "opaque_tail": 0
+        },
+        "ports": {
+          "direct_complement": 19,
+          "prepositional_object": 3
+        },
+        "verbSurfaces": 10,
+        "foldedVerbSpellings": 8,
+        "syntaxVerbLemmas": 0
+      },
+      "wildbench-100": {
+        "conversations": 10,
+        "turns": 16,
+        "followUps": 6,
+        "committedTurns": 16,
+        "candidateTurns": 0,
+        "candidateFollowUps": 0,
+        "missingSyntax": 0,
+        "withoutImperative": 11,
+        "imperativeWithoutCandidate": 5,
+        "alignmentChecked": 0,
+        "candidatesWithoutPorts": 0,
+        "candidateForms": {
+          "standalone": 0,
+          "opaque_tail": 0
+        },
+        "ports": {
+          "direct_complement": 0,
+          "prepositional_object": 0
+        },
+        "verbSurfaces": 0,
+        "foldedVerbSpellings": 0,
+        "syntaxVerbLemmas": 0
+      },
+      "wildchat-1m": {
+        "conversations": 594,
+        "turns": 1002,
+        "followUps": 408,
+        "committedTurns": 1002,
+        "candidateTurns": 101,
+        "candidateFollowUps": 42,
+        "missingSyntax": 24,
+        "withoutImperative": 437,
+        "imperativeWithoutCandidate": 440,
+        "alignmentChecked": 101,
+        "candidatesWithoutPorts": 18,
+        "candidateForms": {
+          "standalone": 85,
+          "opaque_tail": 16
+        },
+        "ports": {
+          "direct_complement": 103,
+          "prepositional_object": 17
+        },
+        "verbSurfaces": 41,
+        "foldedVerbSpellings": 31,
+        "syntaxVerbLemmas": 0
+      }
+    },
+    "bySelectedReplayCohort": {
+      "fixed": {
+        "conversations": 27,
+        "turns": 340,
+        "followUps": 313,
+        "committedTurns": 340,
+        "candidateTurns": 16,
+        "candidateFollowUps": 16,
+        "missingSyntax": 0,
+        "withoutImperative": 247,
+        "imperativeWithoutCandidate": 77,
+        "alignmentChecked": 16,
+        "candidatesWithoutPorts": 0,
+        "candidateForms": {
+          "standalone": 16,
+          "opaque_tail": 0
+        },
+        "ports": {
+          "direct_complement": 19,
+          "prepositional_object": 3
+        },
+        "verbSurfaces": 10,
+        "foldedVerbSpellings": 8,
+        "syntaxVerbLemmas": 0
+      },
+      "wb": {
+        "conversations": 10,
+        "turns": 16,
+        "followUps": 6,
+        "committedTurns": 16,
+        "candidateTurns": 0,
+        "candidateFollowUps": 0,
+        "missingSyntax": 0,
+        "withoutImperative": 11,
+        "imperativeWithoutCandidate": 5,
+        "alignmentChecked": 0,
+        "candidatesWithoutPorts": 0,
+        "candidateForms": {
+          "standalone": 0,
+          "opaque_tail": 0
+        },
+        "ports": {
+          "direct_complement": 0,
+          "prepositional_object": 0
+        },
+        "verbSurfaces": 0,
+        "foldedVerbSpellings": 0,
+        "syntaxVerbLemmas": 0
+      },
+      "wildchat1": {
+        "conversations": 200,
+        "turns": 332,
+        "followUps": 132,
+        "committedTurns": 332,
+        "candidateTurns": 38,
+        "candidateFollowUps": 16,
+        "missingSyntax": 5,
+        "withoutImperative": 139,
+        "imperativeWithoutCandidate": 150,
+        "alignmentChecked": 38,
+        "candidatesWithoutPorts": 10,
+        "candidateForms": {
+          "standalone": 30,
+          "opaque_tail": 8
+        },
+        "ports": {
+          "direct_complement": 36,
+          "prepositional_object": 4
+        },
+        "verbSurfaces": 24,
+        "foldedVerbSpellings": 20,
+        "syntaxVerbLemmas": 0
+      },
+      "wildchat2": {
+        "conversations": 200,
+        "turns": 333,
+        "followUps": 133,
+        "committedTurns": 333,
+        "candidateTurns": 35,
+        "candidateFollowUps": 16,
+        "missingSyntax": 14,
+        "withoutImperative": 152,
+        "imperativeWithoutCandidate": 132,
+        "alignmentChecked": 35,
+        "candidatesWithoutPorts": 2,
+        "candidateForms": {
+          "standalone": 33,
+          "opaque_tail": 2
+        },
+        "ports": {
+          "direct_complement": 42,
+          "prepositional_object": 9
+        },
+        "verbSurfaces": 16,
+        "foldedVerbSpellings": 12,
+        "syntaxVerbLemmas": 0
+      },
+      "fresh": {
+        "conversations": 194,
+        "turns": 337,
+        "followUps": 143,
+        "committedTurns": 337,
+        "candidateTurns": 28,
+        "candidateFollowUps": 10,
+        "missingSyntax": 5,
+        "withoutImperative": 146,
+        "imperativeWithoutCandidate": 158,
+        "alignmentChecked": 28,
+        "candidatesWithoutPorts": 6,
+        "candidateForms": {
+          "standalone": 22,
+          "opaque_tail": 6
+        },
+        "ports": {
+          "direct_complement": 25,
+          "prepositional_object": 4
+        },
+        "verbSurfaces": 14,
+        "foldedVerbSpellings": 12,
+        "syntaxVerbLemmas": 0
+      }
+    },
+    "newPlanOrActionWires": 0
+  }
+}
