@@ -34,6 +34,12 @@ A5 consumes a typed A4 circuit. Its first SOP signature projects previously capt
 
 Run `npm run eval:a5` to check 122 stored A4 handoffs. All 193 official-sample obligations remained pending. Across 14 controlled SQLite handoffs, five obligations yielded local invocation descriptions carrying eight verified edges. One carried four values. All six pairs in the masked review were adequate for lowering fidelity. [A5 API and signatures](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/lowering/src/native-lowering.md) · [Cases and review](https://github.com/ml-circuits-research/sop-to-action/tree/main/libs/lowering/eval/native-observations)
 
+## Native A6 local execution
+
+A6 executes a pure descriptor against the observations already present in the incoming circuit. The result ties each observed object to its source edge, subject, predicate, proof and scoped destination. Several distinct captured values remain separately inspectable. The stage can also return a pending disposition or identify an incomplete or unsupported operation.
+
+Run `npm run eval:a6` for 122 isolated handoffs. All 193 official obligations remained pending. In the separate SQLite controls, five descriptors returned eight candidate values, including four from one descriptor. All 122 replays on fresh inputs produced the same results. Six masked cases were adequate for execution fidelity. Selecting and phrasing a user-facing answer belongs to A7. [Execution API and rules](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/execution/src/native-observations.md) · [Cases, controls and review](https://github.com/ml-circuits-research/sop-to-action/tree/main/libs/execution/eval/native-observations)
+
 ## From reader input to the installed demo circuit
 
 Each interpreter can request additional facts, rules and preferences from memory to settle an obligation in its own schema. Semantic interpretation preserves the user's expressed goals and relevant context, including unsupported wishes and unresolved readings. Evaluate it by asking whether another reader can recover what the user asked and what remains uncertain. Method availability, dependency ordering and tool signatures enter during planning and lowering. Execution contributes observed results. A circuit can therefore be faithful at one boundary and expose a precise gap at the next. [Stage responsibilities and acceptance criteria](https://github.com/ml-circuits-research/sop-to-action/blob/main/refactory_plan.md#a-stage-explains-the-question-it-owns)

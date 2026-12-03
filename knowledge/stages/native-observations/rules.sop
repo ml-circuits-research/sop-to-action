@@ -1,0 +1,74 @@
+@native_observations.method graph.rule
+  when="lower.lowering_receipt disposition=?lowering turn=?turn"
+  when="lower.refinement_disposition id=?lowering obligation=?obligation turn=?turn status=lowered invocation=?invocation"
+  when="lower.local_invocation id=?invocation obligation=?obligation turn=?turn signature=?signature"
+  when="lower.native_signature id=?signature operation=?operation method=?method purity=local_projection"
+  when="exec.native_observation_policy id=?policy operation=?operation method=?method"
+  emit="ground.captured_observation_method ref.lowering=?lowering ref.invocation=?invocation ref.obligation=?obligation ref.turn=?turn ref.signature=?signature ref.policy=?policy"
+
+@native_observations.arguments graph.rule stage=1
+  when="ground.captured_observation_method invocation=?invocation signature=?signature policy=?policy"
+  when="exec.native_observation_policy id=?policy subject_port=?subject_name predicate_port=?predicate_name evidence_port=?evidence_name edge_port=?edge_name"
+  when="lower.local_invocation id=?invocation destination=?destination all.argument=?arguments"
+  when="lower.observation_destination id=?destination result_role=?role"
+  when="lower.native_port id=?subject_port signature=?signature name=?subject_name"
+  when="lower.native_port id=?predicate_port signature=?signature name=?predicate_name"
+  when="lower.native_port id=?evidence_port signature=?signature name=?evidence_name"
+  when="lower.native_port id=?edge_port signature=?signature name=?edge_name"
+  when="lower.invocation_argument inside.id=?arguments port=?subject_port text=?subject"
+  when="lower.invocation_argument inside.id=?arguments port=?predicate_port text=?predicate"
+  when="lower.invocation_argument inside.id=?arguments port=?evidence_port different.count.reference=0 all.reference=?evidence"
+  when="lower.invocation_argument inside.id=?arguments port=?edge_port different.count.reference=0 all.reference=?edges"
+  emit="ground.captured_observation_values ref.invocation=?invocation ref.destination=?destination string.subject=?subject string.predicate=?predicate result_role=?role refs.evidence=?evidence refs.edge=?edges"
+
+@native_observations.project_value graph.rule stage=2
+  when="ground.captured_observation_method invocation=?invocation obligation=?obligation turn=?turn"
+  when="ground.captured_observation_values invocation=?invocation destination=?destination subject=?subject predicate=?predicate result_role=?role all.evidence=?evidence edge=?edge"
+  when="kb.edge id=?edge subject=?subject predicate=?predicate object=?object source=?source source_id=?source_id"
+  collect="sem.native_relation_evidence inside.id=?evidence edge=?edge min_count=1 as=?proofs"
+  emit="exec.observed_relation_value ref.invocation=?invocation ref.destination=?destination ref.obligation=?obligation ref.turn=?turn ref.edge=?edge refs.evidence=?proofs string.subject=?subject string.predicate=?predicate string.object=?object source=?source string.source_id=?source_id result_role=?role"
+
+@native_observations.projected graph.rule stage=3
+  when="ground.captured_observation_method lowering=?lowering invocation=?invocation obligation=?obligation turn=?turn"
+  when="ground.captured_observation_values invocation=?invocation"
+  collect="exec.observed_relation_value invocation=?invocation min_count=1 as=?results"
+  emit="exec.observation_execution_disposition ref.lowering=?lowering ref.obligation=?obligation ref.turn=?turn ref.invocation=?invocation status=projected refs.result=?results"
+
+@native_observations.incomplete graph.rule stage=3
+  when="ground.captured_observation_method lowering=?lowering invocation=?invocation obligation=?obligation turn=?turn"
+  unless="ground.captured_observation_values invocation=?invocation"
+  emit="exec.observation_execution_disposition ref.lowering=?lowering ref.obligation=?obligation ref.turn=?turn ref.invocation=?invocation status=incomplete reason=incomplete_invocation"
+
+@native_observations.unsupported_operation graph.rule stage=3
+  when="lower.lowering_receipt disposition=?lowering turn=?turn"
+  when="lower.refinement_disposition id=?lowering status=lowered invocation=?invocation obligation=?obligation turn=?turn"
+  unless="ground.captured_observation_method invocation=?invocation"
+  emit="exec.observation_execution_disposition ref.lowering=?lowering ref.obligation=?obligation ref.turn=?turn ref.invocation=?invocation status=unsupported reason=unsupported_operation"
+
+@native_observations.unsupported_method graph.rule stage=3
+  when="lower.lowering_receipt disposition=?lowering turn=?turn"
+  when="lower.refinement_disposition id=?lowering status=unsupported_method obligation=?obligation turn=?turn"
+  emit="exec.observation_execution_disposition ref.lowering=?lowering ref.obligation=?obligation ref.turn=?turn status=unsupported reason=unsupported_method"
+
+@native_observations.pending graph.rule stage=3
+  when="lower.lowering_receipt disposition=?lowering turn=?turn"
+  when="lower.refinement_disposition id=?lowering status=pending obligation=?obligation turn=?turn reason=?reason"
+  emit="exec.observation_execution_disposition ref.lowering=?lowering ref.obligation=?obligation ref.turn=?turn status=pending reason=?reason"
+
+@native_observations.empty graph.rule stage=4
+  when="lower.lowering_receipt id=?lowering turn=?turn status=?status inside.status=\"missing_syntax no_licensed_goal\""
+  emit="exec.observation_execution_receipt ref.lowering=?lowering ref.turn=?turn status=?status"
+
+@native_observations.same_status graph.rule stage=4
+  when="lower.lowering_receipt id=?lowering turn=?turn"
+  when="exec.observation_execution_disposition turn=?turn status=?status"
+  unless="exec.observation_execution_disposition turn=?turn different.status=?status"
+  collect="exec.observation_execution_disposition turn=?turn as=?dispositions"
+  emit="exec.observation_execution_receipt ref.lowering=?lowering ref.turn=?turn status=?status refs.disposition=?dispositions"
+
+@native_observations.mixed graph.rule stage=4
+  when="lower.lowering_receipt id=?lowering turn=?turn"
+  when="exec.observation_execution_disposition turn=?turn status=?one"
+  when="exec.observation_execution_disposition turn=?turn different.status=?one"
+  collect="exec.observation_execution_disposition turn=?turn as=?dispositions"
+  emit="exec.observation_execution_receipt ref.lowering=?lowering ref.turn=?turn status=mixed refs.disposition=?dispositions"

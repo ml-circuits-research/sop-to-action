@@ -1,0 +1,1 @@
+@observation.local_projection exec.native_observation_policy operation=project_relation_observations method=observed_relation_read subject_port=subject predicate_port=predicate evidence_port=evidence edge_port=edges
