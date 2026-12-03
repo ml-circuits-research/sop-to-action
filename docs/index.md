@@ -56,6 +56,8 @@ Use the [wire reference](wire-reference.md) alongside the trace. It lists every 
 | 4. Inspect measured rule experiments | Guard induction, output-field induction, and installed object-port factoring | [Measured results](rule-experiments.md) |
 | 5. Measure progress | Stage tests, a repeatable dialogue sample, observable reply checks and unscored turns | Locate the first incorrect boundary, then replay through the delivered reply. [Evaluation](evaluation.md) |
 
+The [intermediate circuit size report](circuit-size.md) measures the request, catalog and working circuit separately and traces the size of three linked examples.
+
 The [layer coverage inventory](layer-coverage.md) lists every installed rule and binding, its source and the intermediate cases where it fired. The [reserved conversation measurement](evaluation.md#transfer-on-a-reserved-wildchat-sample) reports how often unseen turns produced a nonempty circuit at each boundary. These figures answer different questions.
 
 A short fiction request can now select a character through a declared role or a graph property, search a world of actions, replay their effects and render verified events. [Worked story](architecture.md#from-a-fiction-request-to-an-event-sequence) · [Measured limits on real requests](evaluation/fiction.md)
