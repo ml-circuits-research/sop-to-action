@@ -1,0 +1,17 @@
+# Audit-only scope proposal. Existing demand rules still interpret the
+# template, and the witnessed edge remains the nested scope boundary.
+@audit.embedded_lead graph.rule
+  when="syntax.clause id=?clause form=declarative first.modifier=?word count.subject=1 count.verb=1 count.ellipsis=0"
+  emit="audit.embedded_lead ref.clause=?clause string.word=?word"
+
+@audit.owned_embedded_scope graph.rule stage=1
+  when="sem.request_goal id=?goal clause=?matrix candidate=?candidate"
+  when="sem.syntax_goal_candidate id=?candidate clause=?matrix dependent_relation=?edge"
+  when="syntax.clause id=?matrix count.verb=1 fold.verb=?governor count.negation=0"
+  when="audit.question_governor fold.verb=?governor"
+  when="syntax.relation id=?edge from=?matrix to=?clause count.marker=0 count.attachment=0 count.negation=0"
+  when="audit.embedded_lead clause=?clause fold.word=?lead"
+  when="lex.information_form lead=?lead site=modifier"
+  unless="syntax.relation to=?clause different.id=?edge"
+  unless="syntax.coordination conjunct=?clause"
+  emit="ground.information_scope ref.goal=?goal ref.clause=?clause scope=nested ref.scope_relation=?edge"

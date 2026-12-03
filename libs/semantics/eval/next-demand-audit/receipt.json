@@ -1,0 +1,484 @@
+{
+  "source": {
+    "natural": {
+      "version": 1,
+      "sha256": "111796b4242ad7bd8d56500e6b02cfb147106818c86a1bfb1ddfd6768845c0f5",
+      "source": [
+        "1421814177721ea5f9a15a94f1069cd56456cac230a77997d37f4b802c866658",
+        "98e8ca79c056c57ff0e042be3ef123ff4e0f32297758ef360946a06b8c932b71"
+      ],
+      "conversations": 631,
+      "turns": 1358
+    },
+    "official": {
+      "mtbench": {
+        "turns": 160,
+        "fixtureSha256": "18ce02f3ce9cadcb02ad397d4d91641addc9daa4feaa01240fcd98cb9b8e6186",
+        "captureSha256": "c572ecb73a755078bf34148707bcefb0e43f3e1bd0dc154abbc75ad225fb42cd"
+      },
+      "ifeval": {
+        "turns": 220,
+        "fixtureSha256": "72ee2e562ae9d2a1aa8e8ec5d66cd07a2c555fc605ea8eea7a7791a327c6e963",
+        "captureSha256": "8d1d702c30ab8f28286d8bd650b425dadef08edb9c3c48197c69239b71db0f93"
+      },
+      "arc": {
+        "turns": 100,
+        "fixtureSha256": "23252fe311a44979e9c975374aec580bf4e15dd95ef3cc87c4358e1bc13b763d",
+        "captureSha256": "b632308273fc1a01c3c5b373036147200eae0d4725ca08c54daf2119327edc52"
+      }
+    },
+    "contextFrames": 4,
+    "digests": {
+      "catalog": "f4869596c504d36b4edc3b57ddcd0f42a90004021c07deadc56bfb2741ca1b87",
+      "rules": "46c2442464bef42bb5fc91214a82d6b86fbdc690ce633f811ba67fd1f62dfab4",
+      "probe": "2ff0faed64e1d6acfea8bb6e24a4fec190c0863ca1c0bee35a561d576b1c7b99",
+      "auditPolicy": "09de7261a7e5a40cd3a91a7c410cb5505179d1b0e3f8be8917b755f96caf0de3"
+    }
+  },
+  "cohorts": {
+    "natural": {
+      "turns": 1358,
+      "interrogativeGoals": 487,
+      "noDemand": 212,
+      "primary": {
+        "explicit_alternative_coordination": 16,
+        "no_operator_with_auxiliary": 130,
+        "no_operator_without_auxiliary": 45,
+        "embedded_clause_form": 6,
+        "direct_nominal_ownership_rejected": 1,
+        "opaque_multiword_slot": 2,
+        "nominal_outside_governed_port": 8,
+        "operator_token_in_relation_marker": 4
+      },
+      "shape": {
+        "1/0/1": 24,
+        "1/0/0": 52,
+        "0/1/0": 4,
+        "1/1/1": 14,
+        "1/1/0": 87,
+        "1/1/2": 4,
+        "0/2/0": 2,
+        "1/0/2": 5,
+        "1/2/0": 9,
+        "1/2/1": 1,
+        "0/0/0": 5,
+        "1/0/4": 1,
+        "1/1/3": 1,
+        "1/0/6": 1,
+        "1/0/3": 1,
+        "0/1/1": 1
+      },
+      "exactCueFamilies": {
+        "embedded_clause_form": 6,
+        "direct_nominal_ownership_rejected": 1,
+        "nominal_outside_governed_port": 8
+      },
+      "embeddedProbeGoals": 2,
+      "embeddedProbeNestedDemands": 2,
+      "embeddedProbeOtherDemandsOnAuditedTurns": 0
+    },
+    "official": {
+      "turns": 480,
+      "interrogativeGoals": 196,
+      "noDemand": 58,
+      "primary": {
+        "no_operator_with_auxiliary": 30,
+        "no_operator_without_auxiliary": 19,
+        "embedded_clause_form": 2,
+        "nominal_outside_governed_port": 4,
+        "operator_token_in_relation_marker": 1,
+        "explicit_alternative_coordination": 1,
+        "opaque_multiword_slot": 1
+      },
+      "shape": {
+        "1/1/0": 35,
+        "1/0/0": 9,
+        "1/0/1": 6,
+        "1/0/3": 2,
+        "0/1/0": 1,
+        "1/2/0": 3,
+        "1/1/2": 1,
+        "0/0/1": 1
+      },
+      "exactCueFamilies": {
+        "embedded_clause_form": 2,
+        "nominal_outside_governed_port": 4
+      },
+      "embeddedProbeGoals": 2,
+      "embeddedProbeNestedDemands": 2,
+      "embeddedProbeOtherDemandsOnAuditedTurns": 0
+    }
+  },
+  "examples": {
+    "explicit_alternative_coordination": [
+      {
+        "group": "natural",
+        "turn": "fixed/smoke/3",
+        "goal": "gr.3675e7fd49df7403bc94ca5f",
+        "clause": "x0",
+        "primary": "explicit_alternative_coordination",
+        "exact": [],
+        "opaque": [],
+        "markers": [],
+        "choices": [
+          {
+            "wire": "x6",
+            "path": [
+              "x2",
+              "x4"
+            ],
+            "slot": "conjunction"
+          }
+        ]
+      },
+      {
+        "group": "natural",
+        "turn": "fixed/memory-preferences/14",
+        "goal": "gr.15fb5774a0de40d0e9568a08",
+        "clause": "x0",
+        "primary": "explicit_alternative_coordination",
+        "exact": [],
+        "opaque": [],
+        "markers": [],
+        "choices": [
+          {
+            "wire": "x5",
+            "path": [
+              "x0"
+            ],
+            "slot": "conjunction"
+          }
+        ]
+      }
+    ],
+    "no_operator_with_auxiliary": [
+      {
+        "group": "natural",
+        "turn": "fixed/introduction-story-and-math/5",
+        "goal": "gr.e02e8f108c11bf49d8820ad1",
+        "clause": "x7",
+        "primary": "no_operator_with_auxiliary",
+        "exact": [],
+        "opaque": [],
+        "markers": [],
+        "choices": []
+      },
+      {
+        "group": "natural",
+        "turn": "fixed/memory-preferences/3",
+        "goal": "gr.81d16df09341478b6ba17162",
+        "clause": "x0",
+        "primary": "no_operator_with_auxiliary",
+        "exact": [],
+        "opaque": [],
+        "markers": [],
+        "choices": []
+      }
+    ],
+    "no_operator_without_auxiliary": [
+      {
+        "group": "natural",
+        "turn": "fixed/introduction-story-and-math/6",
+        "goal": "gr.4e26caedc3227ce848e14c91",
+        "clause": "x3",
+        "primary": "no_operator_without_auxiliary",
+        "exact": [],
+        "opaque": [],
+        "markers": [],
+        "choices": []
+      },
+      {
+        "group": "natural",
+        "turn": "fixed/introduction-story-and-math/18",
+        "goal": "gr.845d65e5961c0cbb8ddc014e",
+        "clause": "x0",
+        "primary": "no_operator_without_auxiliary",
+        "exact": [],
+        "opaque": [],
+        "markers": [],
+        "choices": []
+      }
+    ],
+    "embedded_clause_form": [
+      {
+        "group": "natural",
+        "turn": "fixed/memory-preferences/7",
+        "goal": "gr.77b915900b4a7e8002fb1fcb",
+        "clause": "x2",
+        "primary": "embedded_clause_form",
+        "exact": [
+          {
+            "wire": "x5",
+            "path": [
+              "x4"
+            ],
+            "slot": "modifier",
+            "index": 0,
+            "form": "why",
+            "next": "blue",
+            "lexemes": [
+              "information.why"
+            ],
+            "licensed": true
+          }
+        ],
+        "opaque": [],
+        "markers": [],
+        "choices": []
+      },
+      {
+        "group": "natural",
+        "turn": "fixed/myth-busting/7",
+        "goal": "gr.480e85338961b2f39243f716",
+        "clause": "x0",
+        "primary": "embedded_clause_form",
+        "exact": [
+          {
+            "wire": "x3",
+            "path": [
+              "x2"
+            ],
+            "slot": "modifier",
+            "index": 0,
+            "form": "why",
+            "lexemes": [
+              "information.why"
+            ],
+            "licensed": true
+          }
+        ],
+        "opaque": [],
+        "markers": [
+          {
+            "wire": "x8",
+            "path": [
+              "x2",
+              "x6",
+              "x8"
+            ],
+            "slot": "marker",
+            "index": 0
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "direct_nominal_ownership_rejected": [
+      {
+        "group": "natural",
+        "turn": "fixed/honest-unknown/14",
+        "goal": "gr.0594b7d87962f075fd088f3d",
+        "clause": "x4",
+        "primary": "direct_nominal_ownership_rejected",
+        "exact": [
+          {
+            "wire": "x3",
+            "path": [
+              "x4"
+            ],
+            "slot": "head",
+            "index": 0,
+            "form": "what",
+            "lexemes": [
+              "information.what",
+              "information.what_time",
+              "information.what_place"
+            ],
+            "licensed": true
+          }
+        ],
+        "opaque": [],
+        "markers": [],
+        "choices": []
+      }
+    ],
+    "opaque_multiword_slot": [
+      {
+        "group": "natural",
+        "turn": "fixed/define-not-myth/9",
+        "goal": "gr.f15e51f807f6da8d069f509f",
+        "clause": "x0",
+        "primary": "opaque_multiword_slot",
+        "exact": [],
+        "opaque": [
+          {
+            "wire": "x3",
+            "path": [
+              "x0",
+              "x2"
+            ],
+            "slot": "head",
+            "index": 0
+          }
+        ],
+        "markers": [],
+        "choices": []
+      },
+      {
+        "group": "natural",
+        "turn": "wildchat-1m/wildchat-dc842ad61398bcc665c607899ba83f65-2179098/1",
+        "goal": "gr.f9d912ca7496eacbb472ff1d",
+        "clause": "x23",
+        "primary": "opaque_multiword_slot",
+        "exact": [],
+        "opaque": [
+          {
+            "wire": "x24",
+            "path": [
+              "x23"
+            ],
+            "slot": "head",
+            "index": 0
+          }
+        ],
+        "markers": [],
+        "choices": []
+      }
+    ],
+    "nominal_outside_governed_port": [
+      {
+        "group": "natural",
+        "turn": "fixed/typo-and-clarify/4",
+        "goal": "gr.89b3d4709ac889950c687f25",
+        "clause": "x0",
+        "primary": "nominal_outside_governed_port",
+        "exact": [
+          {
+            "wire": "x3",
+            "path": [
+              "x5",
+              "x6"
+            ],
+            "slot": "head",
+            "index": 0,
+            "form": "what",
+            "lexemes": [
+              "information.what",
+              "information.what_time",
+              "information.what_place"
+            ],
+            "licensed": true
+          }
+        ],
+        "opaque": [],
+        "markers": [],
+        "choices": []
+      },
+      {
+        "group": "natural",
+        "turn": "wildchat-1m/wildchat-e061c71fd01d535f2c087f809b9e5d5c-298215/2",
+        "goal": "gr.2d130522067336d8ba10d936",
+        "clause": "x1",
+        "primary": "nominal_outside_governed_port",
+        "exact": [
+          {
+            "wire": "x0",
+            "path": [
+              "x1",
+              "x2"
+            ],
+            "slot": "dependent",
+            "index": 0,
+            "form": "What",
+            "next": "other",
+            "lexemes": [
+              "information.what",
+              "information.what_time",
+              "information.what_place"
+            ],
+            "licensed": true
+          }
+        ],
+        "opaque": [],
+        "markers": [],
+        "choices": []
+      }
+    ],
+    "operator_token_in_relation_marker": [
+      {
+        "group": "natural",
+        "turn": "fixed/nero-era/12",
+        "goal": "gr.5fbe6256abb023d2c2b813a7",
+        "clause": "x0",
+        "primary": "operator_token_in_relation_marker",
+        "exact": [],
+        "opaque": [],
+        "markers": [
+          {
+            "wire": "x2",
+            "path": [
+              "x2"
+            ],
+            "slot": "marker",
+            "index": 0
+          }
+        ],
+        "choices": []
+      },
+      {
+        "group": "natural",
+        "turn": "wildchat-1m/wildchat-3fd8969771542454d1d3017a2327e41c-2100257/1",
+        "goal": "gr.95fcb593afa26aecaeb7d700",
+        "clause": "x7",
+        "primary": "operator_token_in_relation_marker",
+        "exact": [],
+        "opaque": [],
+        "markers": [
+          {
+            "wire": "x13",
+            "path": [
+              "x10",
+              "x11",
+              "x13"
+            ],
+            "slot": "marker",
+            "index": 0
+          }
+        ],
+        "choices": []
+      }
+    ]
+  },
+  "probeExamples": [
+    {
+      "group": "natural",
+      "turn": "fixed/memory-preferences/7",
+      "goal": "gr.77b915900b4a7e8002fb1fcb",
+      "clause": "x5",
+      "edge": "x4",
+      "demand": "gr.4faefcaa384415b51926c81a",
+      "kind": "reason",
+      "lexeme": "information.why"
+    },
+    {
+      "group": "natural",
+      "turn": "wildchat-1m/wildchat-2eeefe9db68e21a2a461ed8e49434e9a-1510477/1",
+      "goal": "gr.40b0d7d8eab586fb14979f27",
+      "clause": "x3",
+      "edge": "x2",
+      "demand": "gr.6198ee67c87d494e11e6484d",
+      "kind": "quantity",
+      "lexeme": "information.how_much"
+    },
+    {
+      "group": "official",
+      "turn": "mtbench/103",
+      "goal": "gr.8f29b0c7bff20c2add3a7d33",
+      "clause": "x3",
+      "edge": "x2",
+      "demand": "gr.8430e3fa2070aa3ee6e5f0fc",
+      "kind": "reason",
+      "lexeme": "information.why"
+    },
+    {
+      "group": "official",
+      "turn": "ifeval/ifeval-3025",
+      "goal": "gr.8d0f9fdbcbd47f7b5acca72c",
+      "clause": "x4",
+      "edge": "x3",
+      "demand": "gr.9670a96aeeb6a660c4eaa84f",
+      "kind": "reason",
+      "lexeme": "information.why"
+    }
+  ]
+}
