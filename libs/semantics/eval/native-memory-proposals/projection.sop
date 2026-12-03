@@ -1,0 +1,7 @@
+# No graph facts or answers are materialized. Alias strings are observations
+# about a query key and carry no claim that the key refers to any match.
+@memory.projection graph.rule
+  when="experiment.memory_request id=?request candidate=?candidate arm=?arm goal=?goal"
+  when="experiment.memory_candidate id=?candidate nominal=?nominal"
+  when="experiment.memory_receipt id=?receipt request=?request status=?status all.alias=?aliases"
+  emit="experiment.memory_proposal ref.request=?request ref.receipt=?receipt ref.goal=?goal ref.nominal=?nominal arm=?arm status=?status strings.alias=?aliases"

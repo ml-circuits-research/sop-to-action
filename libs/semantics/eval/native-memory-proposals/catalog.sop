@@ -1,0 +1,6 @@
+@memory.conservative experiment.memory_policy arm=conservative key_budget=2 prefer_named=yes
+@memory.all experiment.memory_policy arm=all_ports key_budget=2 prefer_named=no
+@memory.subject experiment.memory_port slot=subject
+@memory.complement experiment.memory_port slot=complement
+@memory.articles experiment.memory_modifier value=the value=a value=an
+@memory.excluded_heads experiment.memory_excluded_head head=it head=they head=them head=he head=him head=she head=her head=i head=me head=we head=us head=you head=yourself head=ourselves head=themselves head=itself head=himself head=herself head=myself head=this head=that head=these head=those head=there head=one head=ones head=anything head=everything head=nothing head=something head=anyone head=someone head=everybody head=everywhere head=everyone head=nobody head=anybody head=somebody head=any head=some head=each head=every head=all head=both head=many head=few head=no head=none head=mine head=yours head=ours head=theirs head=hers head=his head=its head=whoever head=whatever head=whichever head=my head=your head=our head=their

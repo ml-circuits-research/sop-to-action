@@ -1,0 +1,75 @@
+# Current goal identity and its native grammatical owner are both required.
+@memory.question graph.rule
+  when="sem.interpretation_outcome id=?outcome turn=?turn status=goal_hypotheses goal=?goal syntax=?clause"
+  when="sem.request_goal id=?goal turn=?turn clause=?clause candidate=?candidate"
+  when="sem.syntax_goal_candidate id=?candidate turn=?turn clause=?clause form=interrogative"
+  when="syntax.clause id=?clause form=interrogative count.verb=1 count.ellipsis=0"
+  emit="experiment.memory_question ref.goal=?goal ref.clause=?clause ref.outcome=?outcome"
+
+@memory.direct_port graph.rule stage=1
+  when="experiment.memory_question goal=?goal clause=?clause outcome=?outcome"
+  when="sem.interpretation_outcome id=?outcome goal=?goal syntax=?nominal"
+  when="experiment.memory_port slot=?slot"
+  when="syntax.clause id=?clause field.var.slot=?nominal"
+  when="syntax.nominal id=?nominal head=?label fold.head=?head"
+  emit="experiment.memory_direct_port ref.goal=?goal ref.clause=?clause ref.nominal=?nominal slot=?slot string.label=?label string.head=?head"
+
+@memory.operator_dependent graph.rule
+  when="syntax.nominal id=?nominal fold.dependent=?word"
+  when="lex.information_form lead=?word"
+  emit="ground.memory_operator ref.nominal=?nominal"
+
+@memory.operator_head graph.rule
+  when="syntax.nominal id=?nominal fold.head=?word"
+  when="lex.information_form lead=?word"
+  emit="ground.memory_operator ref.nominal=?nominal"
+
+@memory.simple_nominal graph.rule
+  when="syntax.nominal id=?nominal count.dependent=0"
+  emit="ground.memory_simple_nominal ref.nominal=?nominal"
+
+@memory.nominal_with_article graph.rule
+  when="syntax.nominal id=?nominal count.dependent=1 fold.dependent=?word"
+  when="experiment.memory_modifier value=?word"
+  emit="ground.memory_simple_nominal ref.nominal=?nominal"
+
+@memory.safe_port graph.rule stage=2
+  when="experiment.memory_direct_port id=?port goal=?goal clause=?clause nominal=?nominal slot=?slot head=?head"
+  unless="experiment.memory_direct_port goal=?goal nominal=?nominal different.slot=?slot"
+  when="ground.memory_simple_nominal nominal=?nominal"
+  when="syntax.nominal id=?nominal matches.head=\"^\\\\p{L}\""
+  unless="syntax.clause different.id=?clause subject=?nominal"
+  unless="syntax.clause different.id=?clause complement=?nominal"
+  unless="syntax.relation to=?nominal different.from=?clause"
+  unless="syntax.relation from=?nominal"
+  unless="syntax.coordination conjunct=?nominal"
+  unless="sem.information_demand owner=?nominal"
+  unless="sem.participant_site nominal=?nominal"
+  unless="sem.conversation_role nominal=?nominal"
+  unless="ground.memory_operator nominal=?nominal"
+  unless="experiment.memory_excluded_head head=?head"
+  emit="ground.memory_safe_port ref.port=?port"
+
+@memory.all_candidates graph.rule stage=3
+  when="experiment.memory_policy arm=?arm prefer_named=no"
+  when="ground.memory_safe_port port=?port"
+  when="experiment.memory_direct_port id=?port goal=?goal clause=?clause nominal=?nominal slot=?slot label=?label"
+  emit="experiment.memory_candidate arm=?arm ref.goal=?goal ref.clause=?clause ref.nominal=?nominal slot=?slot string.label=?label ref.port=?port"
+
+@memory.conservative_candidates graph.rule stage=3
+  when="experiment.memory_policy arm=?arm prefer_named=yes"
+  when="ground.memory_safe_port port=?port"
+  when="experiment.memory_direct_port id=?port goal=?goal clause=?clause nominal=?nominal slot=?slot label=?label head=?head"
+  when="syntax.nominal id=?nominal different.head=?head"
+  emit="experiment.memory_candidate arm=?arm ref.goal=?goal ref.clause=?clause ref.nominal=?nominal slot=?slot string.label=?label ref.port=?port"
+
+@memory.goal_budget graph.rule stage=4
+  when="experiment.memory_policy arm=?arm key_budget=2"
+  when="experiment.memory_question goal=?goal"
+  collect="experiment.memory_candidate arm=?arm goal=?goal min_count=3 as=?excess"
+  emit="experiment.memory_goal_budget arm=?arm ref.goal=?goal"
+
+@memory.request graph.rule stage=5
+  when="experiment.memory_candidate id=?candidate arm=?arm goal=?goal"
+  unless="experiment.memory_goal_budget arm=?arm goal=?goal"
+  emit="experiment.memory_request ref.candidate=?candidate arm=?arm ref.goal=?goal"
