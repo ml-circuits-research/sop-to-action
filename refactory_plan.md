@@ -20,6 +20,14 @@ Use the full prefix for the principal evaluation. A first turn naturally has an 
 
 Later stages can take the current circuit and its evidence as their unit. When planning or execution needs older context, carry the relevant witness or an explicit retrievable reference through the contract. Preserve the original conversation and turn identifiers so a failing intermediate case can be replayed in context.
 
+### Circuit size and goal continuity
+
+Use one logical working circuit after the conversation boundary. Every stage reads the portion admitted by its schema and returns the rewritten state. The working set may grow when planning discovers another goal, interpretation, fact, method or dependency. It may shrink when a hypothesis is defeated, work is consumed or an intermediate result is no longer reachable. Shared catalogs, historical source circuits and indexed facts may reside outside the active set. Any item they supply to a decision needs a typed witness with a resolvable identity.
+
+There is no target wire count for a correct interpretation. Distinguish active operands, the cumulative circuit, returned public wires and archived evidence when measuring size. Set operational limits on waves, firings, retrieval or memory from measured workloads. Exhaustion should leave an inspectable unresolved obligation. Silently truncating a goal, constraint or the evidence supporting a live assumption would invalidate the transition.
+
+Planning owns the inventory of goals. A request with two independent questions can yield two sibling goals; a request that uses the first answer in the second needs a dependency. Preserve each goal's source, applicable constraints and disposition through refinement, tool calls and answer composition. A finished first branch may coexist with a blocked second branch. Tests must distinguish partial completion from total success. This is a planning acceptance requirement. The existence of individual goal and plan fixtures does not establish general multi-goal coverage.
+
 ### Review sequence for a rewrite strategy
 
 1. Freeze inputs and their provenance before tuning. Keep normal requests, ambiguity, missing evidence, changed context and scope conflicts distinguishable in the report.
@@ -134,7 +142,8 @@ The six principal libraries do not require reducing the runtime immediately from
 The proposed pure transform entry point is:
 
 ```text
-transform(inputCircuit, contextSnapshot, knowledgeView, policyCircuit, budget)
+interpret(currentSyntax, priorMessageCircuits, resources) -> conversationCircuit
+rewrite(conversationCircuit, resources, budget) -> nextCircuit
   -> outputCircuit
 ```
 
