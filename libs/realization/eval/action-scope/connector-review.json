@@ -1,0 +1,607 @@
+{
+  "source": {
+    "sqliteSha256": "a0b650c51936a0e3179e8c52b3ccff51da7b8b55e6c01405d6906e73db38742d"
+  },
+  "items": [
+    {
+      "id": "scope-01",
+      "panel": "natural",
+      "sourceTurn": "wildchat-1m/wildchat-37815403027763e66fd1383eb30b5737-516138/m1",
+      "utteranceCount": 3,
+      "groundedSentenceCount": 0,
+      "evidence": [
+        {
+          "source": "gr.65e054840b9fd419f0cc6be6",
+          "obligation": "gr.dff78295749239c227d23990",
+          "event": "gr.af61fcc811df427bcc2d1417",
+          "clause": "x3",
+          "predicate": "Write",
+          "role": "gr.8db1f0a96603a01f1d26741e",
+          "roleKind": "theme",
+          "roleStatus": "supported",
+          "port": "gr.b1539927dd7039924ff417c1",
+          "portKind": "direct_complement",
+          "nominal": "x4",
+          "head": "code",
+          "status": "pending",
+          "reason": "method_missing",
+          "blockers": [
+            "gr.923e3f3c31449127922b92be"
+          ]
+        }
+      ],
+      "A": "I haven’t established how to carry out the “Use” request.\nI haven’t established how to carry out the “Use” request.\nI haven’t established how to carry out the “Write” request.",
+      "B": "I haven’t established how to carry out the “Use” request.\nI haven’t established how to carry out the “Use” request.\nI haven’t established how to carry out the “Write” request for “code”."
+    },
+    {
+      "id": "scope-02",
+      "panel": "natural",
+      "sourceTurn": "wildchat-1m/wildchat-0204fc306f3132ac7c43ec7bedc8bfc4-1390830/m1",
+      "utteranceCount": 1,
+      "groundedSentenceCount": 0,
+      "evidence": [
+        {
+          "source": "gr.3abc8c2cf3f7e58e3d216e5c",
+          "obligation": "gr.dcfe45072b7ed7575b0dba2f",
+          "event": "gr.44ac0352a71bdcf4ead19391",
+          "clause": "x0",
+          "predicate": "Write",
+          "role": "gr.f736bdde8d4fe5671bcd5270",
+          "roleKind": "theme",
+          "roleStatus": "supported",
+          "port": "gr.1fa9ca4f6f6d0d9b39e36313",
+          "portKind": "direct_complement",
+          "nominal": "x1",
+          "head": "report",
+          "status": "pending",
+          "reason": "method_missing",
+          "blockers": [
+            "gr.44f20004ae4916a099f96036"
+          ]
+        }
+      ],
+      "A": "I haven’t established how to carry out the “Write” request for “report”.",
+      "B": "I haven’t established how to carry out the “Write” request."
+    },
+    {
+      "id": "scope-03",
+      "panel": "official",
+      "sourceTurn": "ifeval/ifeval-2475",
+      "utteranceCount": 2,
+      "groundedSentenceCount": 0,
+      "evidence": [
+        {
+          "source": "gr.0917f2228b2fa9332617ef3c",
+          "obligation": "gr.80415a7c7aa5879c3224c0e5",
+          "event": "gr.0129eebbe718915d073d1425",
+          "clause": "x0",
+          "predicate": "Write",
+          "role": "gr.54aa7766e2f44c6367ee3165",
+          "roleKind": "theme",
+          "roleStatus": "supported",
+          "port": "gr.4a519fbbaf7aed6af6059ae6",
+          "portKind": "direct_complement",
+          "nominal": "x1",
+          "head": "TLDR",
+          "status": "pending",
+          "reason": "method_missing",
+          "blockers": [
+            "gr.da671045ff380d8974380e19"
+          ]
+        }
+      ],
+      "A": "I haven’t established how to carry out the “End” request.\nI haven’t established how to carry out the “Write” request for “TLDR”.",
+      "B": "I haven’t established how to carry out the “End” request.\nI haven’t established how to carry out the “Write” request."
+    },
+    {
+      "id": "scope-04",
+      "panel": "official",
+      "sourceTurn": "ifeval/ifeval-2275",
+      "utteranceCount": 1,
+      "groundedSentenceCount": 0,
+      "evidence": [
+        {
+          "source": "gr.5243ccdc12da91cb5e24af67",
+          "obligation": "gr.d60c23dedc1a91fe0ec063e7",
+          "event": "gr.804d2f4d8f64982488845e93",
+          "clause": "x0",
+          "predicate": "Create",
+          "role": "gr.53b0a8fe78d09af48041af44",
+          "roleKind": "theme",
+          "roleStatus": "supported",
+          "port": "gr.5ea8ee5f36998f0e3cd650f7",
+          "portKind": "direct_complement",
+          "nominal": "x1",
+          "head": "pitch",
+          "status": "pending",
+          "reason": "method_missing",
+          "blockers": [
+            "gr.5089869dc0c2948831845cc3"
+          ]
+        }
+      ],
+      "A": "I haven’t established how to carry out the “Create” request for “pitch”.",
+      "B": "I haven’t established how to carry out the “Create” request."
+    },
+    {
+      "id": "scope-05",
+      "panel": "natural",
+      "sourceTurn": "wildchat-1m/wildchat-b883c6a54e2adf275ba01b55713df87e-1283122/m1",
+      "utteranceCount": 1,
+      "groundedSentenceCount": 0,
+      "evidence": [
+        {
+          "source": "gr.27689fe69de4b35fb84e77df",
+          "obligation": "gr.92b0e8e6516cc80908676128",
+          "event": "gr.771a8e59ac361cbfc81541bd",
+          "clause": "x0",
+          "predicate": "Write",
+          "role": "gr.02ead01f5ac7e8f0e85122ba",
+          "roleKind": "theme",
+          "roleStatus": "supported",
+          "port": "gr.29f92393111a70c4fdfb781a",
+          "portKind": "direct_complement",
+          "nominal": "x1",
+          "head": "text",
+          "status": "pending",
+          "reason": "method_missing",
+          "blockers": [
+            "gr.59b2d72193ee5ac4f7b699b8"
+          ]
+        }
+      ],
+      "A": "I haven’t established how to carry out the “Write” request for “text”.",
+      "B": "I haven’t established how to carry out the “Write” request."
+    },
+    {
+      "id": "scope-06",
+      "panel": "natural",
+      "sourceTurn": "wildchat-1m/wildchat-a74ad9174133ee313e02bed9f87002e2-476890/m1",
+      "utteranceCount": 3,
+      "groundedSentenceCount": 0,
+      "evidence": [
+        {
+          "source": "gr.e389013b6590af86f7e9a703",
+          "obligation": "gr.93e1ec8f8a16fafb2c0af918",
+          "event": "gr.0d782dbbe690b9f54902d0d8",
+          "clause": "x0",
+          "predicate": "Write",
+          "role": "gr.85a9f8b8b26a92a5b6678589",
+          "roleKind": "theme",
+          "roleStatus": "supported",
+          "port": "gr.49a5effce92b17bb8de8f2f8",
+          "portKind": "direct_complement",
+          "nominal": "x1",
+          "head": "script",
+          "status": "pending",
+          "reason": "method_missing",
+          "blockers": [
+            "gr.4bc56d42ac32d93fb6d23077"
+          ]
+        }
+      ],
+      "A": "I don’t have a supported way to answer this part of the question.\nI haven’t established how to carry out the “Dawn” request.\nI haven’t established how to carry out the “Write” request for “script”.",
+      "B": "I don’t have a supported way to answer this part of the question.\nI haven’t established how to carry out the “Dawn” request.\nI haven’t established how to carry out the “Write” request."
+    },
+    {
+      "id": "scope-07",
+      "panel": "natural",
+      "sourceTurn": "wildchat-1m/wildchat-e1fabf1ee3d4a86fa28e9f858ec75d86-469704/m1",
+      "utteranceCount": 1,
+      "groundedSentenceCount": 0,
+      "evidence": [
+        {
+          "source": "gr.d579ebd9a3bb15ef702e4f76",
+          "obligation": "gr.23056a61247f8039d77b1cbb",
+          "event": "gr.f93723e1a23b5f6226d640c0",
+          "clause": "x0",
+          "predicate": "Write",
+          "role": "gr.86df75c63e5b70d9709d12e0",
+          "roleKind": "theme",
+          "roleStatus": "supported",
+          "port": "gr.0a2beb93e28d0cb821272f09",
+          "portKind": "direct_complement",
+          "nominal": "x1",
+          "head": "script",
+          "status": "pending",
+          "reason": "method_missing",
+          "blockers": [
+            "gr.ddc9cfea4301aaab47202e33"
+          ]
+        }
+      ],
+      "A": "I haven’t established how to carry out the “Write” request for “script”.",
+      "B": "I haven’t established how to carry out the “Write” request."
+    },
+    {
+      "id": "scope-08",
+      "panel": "official",
+      "sourceTurn": "ifeval/ifeval-2395",
+      "utteranceCount": 2,
+      "groundedSentenceCount": 0,
+      "evidence": [
+        {
+          "source": "gr.db99f7bf242c34ab4af45e15",
+          "obligation": "gr.e76f4b72136b56559a2cf312",
+          "event": "gr.9ee25173f624d4ac7c87586b",
+          "clause": "x0",
+          "predicate": "Write",
+          "role": "gr.5d23f0ac3b36b57afe612f11",
+          "roleKind": "theme",
+          "roleStatus": "supported",
+          "port": "gr.4e4b172b6ca63760a7569592",
+          "portKind": "direct_complement",
+          "nominal": "x1",
+          "head": "post",
+          "status": "pending",
+          "reason": "method_missing",
+          "blockers": [
+            "gr.db7025c38ef99f2568abbfed"
+          ]
+        }
+      ],
+      "A": "I haven’t established how to carry out the “Write” request.\nI haven’t established how to carry out the “include” request.",
+      "B": "I haven’t established how to carry out the “Write” request for “post”.\nI haven’t established how to carry out the “include” request."
+    },
+    {
+      "id": "scope-09",
+      "panel": "official",
+      "sourceTurn": "ifeval/ifeval-1730",
+      "utteranceCount": 3,
+      "groundedSentenceCount": 0,
+      "evidence": [
+        {
+          "source": "gr.0ff8d2f7626bb12ee88982ff",
+          "obligation": "gr.0004cdc429a062b21d495185",
+          "event": "gr.735d1cabdde66454e4b039b5",
+          "clause": "x0",
+          "predicate": "Write",
+          "role": "gr.fe073a59a7cde9ab6b087508",
+          "roleKind": "theme",
+          "roleStatus": "supported",
+          "port": "gr.2db783efc7f4940134e96655",
+          "portKind": "direct_complement",
+          "nominal": "x1",
+          "head": "post",
+          "status": "pending",
+          "reason": "method_missing",
+          "blockers": [
+            "gr.a914d1b292f64e8d24897856"
+          ]
+        }
+      ],
+      "A": "I haven’t established how to carry out the “Mark” request.\nI haven’t established how to carry out the “Write” request.\nThe coordinated parts are still open. I can’t determine how they should apply together.",
+      "B": "I haven’t established how to carry out the “Mark” request.\nI haven’t established how to carry out the “Write” request for “post”.\nThe coordinated parts are still open. I can’t determine how they should apply together."
+    },
+    {
+      "id": "scope-10",
+      "panel": "official",
+      "sourceTurn": "ifeval/ifeval-3367",
+      "utteranceCount": 2,
+      "groundedSentenceCount": 0,
+      "evidence": [
+        {
+          "source": "gr.e27d1af543ac294d415d6cc1",
+          "obligation": "gr.eaa4efcadcd61b74a061e85f",
+          "event": "gr.2c7b041dc38a4e9507ec88a5",
+          "clause": "x0",
+          "predicate": "Write",
+          "role": "gr.ab4597495bffff0426a85130",
+          "roleKind": "theme",
+          "roleStatus": "supported",
+          "port": "gr.97c3d4c236b7320195265396",
+          "portKind": "direct_complement",
+          "nominal": "x1",
+          "head": "advertisements",
+          "status": "pending",
+          "reason": "method_missing",
+          "blockers": [
+            "gr.f86dc7f1f70d7478cde85df7"
+          ]
+        }
+      ],
+      "A": "I haven’t established how to carry out the “Mark” request.\nI haven’t established how to carry out the “Write” request for “advertisements”.",
+      "B": "I haven’t established how to carry out the “Mark” request.\nI haven’t established how to carry out the “Write” request."
+    },
+    {
+      "id": "scope-11",
+      "panel": "official",
+      "sourceTurn": "ifeval/ifeval-1131",
+      "utteranceCount": 1,
+      "groundedSentenceCount": 0,
+      "evidence": [
+        {
+          "source": "gr.7b2e14970b9a1c806c726664",
+          "obligation": "gr.20554c97ee53bbc5edec9e72",
+          "event": "gr.004ecec6dfaea9dccbcf885f",
+          "clause": "x0",
+          "predicate": "Write",
+          "role": "gr.f9ee007b81c6389b6d573f55",
+          "roleKind": "theme",
+          "roleStatus": "supported",
+          "port": "gr.828c44e39f0d8aec3c6e6d64",
+          "portKind": "direct_complement",
+          "nominal": "x1",
+          "head": "resume",
+          "status": "pending",
+          "reason": "method_missing",
+          "blockers": [
+            "gr.ac1008a3154922a0d6587733"
+          ]
+        }
+      ],
+      "A": "I haven’t established how to carry out the “Write” request for “resume”.",
+      "B": "I haven’t established how to carry out the “Write” request."
+    },
+    {
+      "id": "scope-12",
+      "panel": "official",
+      "sourceTurn": "ifeval/ifeval-201",
+      "utteranceCount": 3,
+      "groundedSentenceCount": 0,
+      "evidence": [
+        {
+          "source": "gr.d5242fe44c8f69ea3e45bd78",
+          "obligation": "gr.6c1144294873162c71a2b448",
+          "event": "gr.caac743f36a374b9c29d741a",
+          "clause": "x0",
+          "predicate": "Write",
+          "role": "gr.21d01314c22bd99cd23f6830",
+          "roleKind": "theme",
+          "roleStatus": "supported",
+          "port": "gr.589714659426e14dd05a6598",
+          "portKind": "direct_complement",
+          "nominal": "x1",
+          "head": "story",
+          "status": "pending",
+          "reason": "method_missing",
+          "blockers": [
+            "gr.134ae8c3f172c08f47f06c5c"
+          ]
+        }
+      ],
+      "A": "I haven’t established how to carry out the “Include” request.\nI haven’t established how to carry out the “Write” request for “story”.\nThis part depends on another clause whose role is still unresolved.",
+      "B": "I haven’t established how to carry out the “Include” request.\nI haven’t established how to carry out the “Write” request.\nThis part depends on another clause whose role is still unresolved."
+    },
+    {
+      "id": "scope-13",
+      "panel": "natural",
+      "sourceTurn": "wildchat-1m/wildchat-f918bfb8a0a112a47b2f88ca27d80d0c-727646/m1",
+      "utteranceCount": 6,
+      "groundedSentenceCount": 0,
+      "evidence": [
+        {
+          "source": "gr.d1a8a0a5f4d2c91772627ec0",
+          "obligation": "gr.628c9d7caa1995bb2b82a77b",
+          "event": "gr.c959a14e703c53021a292cc7",
+          "clause": "x0",
+          "predicate": "Write",
+          "role": "gr.7688a7f7edbcad9878fd7105",
+          "roleKind": "theme",
+          "roleStatus": "supported",
+          "port": "gr.745104fab7b7b7b6d23e9be7",
+          "portKind": "direct_complement",
+          "nominal": "x1",
+          "head": "FAQ",
+          "status": "pending",
+          "reason": "method_missing",
+          "blockers": [
+            "gr.ed223a3ae0b9a2abf5ce7850"
+          ]
+        }
+      ],
+      "A": "I don’t have a supported way to answer this part of the question.\nI don’t have a supported way to determine the requested value here.\nI don’t have a supported way to determine the requested value here.\nI don’t have a supported way to determine the requested value here.\nI haven’t established how to carry out the “Write” request.\nThis part depends on another clause whose role is still unresolved.",
+      "B": "I don’t have a supported way to answer this part of the question.\nI don’t have a supported way to determine the requested value here.\nI don’t have a supported way to determine the requested value here.\nI don’t have a supported way to determine the requested value here.\nI haven’t established how to carry out the “Write” request for “FAQ”.\nThis part depends on another clause whose role is still unresolved."
+    },
+    {
+      "id": "scope-14",
+      "panel": "natural",
+      "sourceTurn": "wildchat-1m/wildchat-26c68f1eec55fb1004d260e806725908-1040630/m1",
+      "utteranceCount": 2,
+      "groundedSentenceCount": 0,
+      "evidence": [
+        {
+          "source": "gr.36a83465dc964f1cca6fef41",
+          "obligation": "gr.7ab06a814d42c6c6205e1852",
+          "event": "gr.b4064448d123d5d083245d8a",
+          "clause": "x0",
+          "predicate": "write",
+          "role": "gr.fa28ced2e22e0789f37fe09a",
+          "roleKind": "theme",
+          "roleStatus": "supported",
+          "port": "gr.a760943dfde218793c3a4b13",
+          "portKind": "direct_complement",
+          "nominal": "x1",
+          "head": "letter",
+          "status": "pending",
+          "reason": "method_missing",
+          "blockers": [
+            "gr.e4462746e648fac1e8bc2846"
+          ]
+        }
+      ],
+      "A": "I haven’t established how to carry out the “write” request for “letter”.\nThis part depends on another clause whose role is still unresolved.",
+      "B": "I haven’t established how to carry out the “write” request.\nThis part depends on another clause whose role is still unresolved."
+    },
+    {
+      "id": "scope-15",
+      "panel": "natural",
+      "sourceTurn": "wildchat-1m/wildchat-4b026773aa0ba8622dbdabac58af8b41-1731108/m1",
+      "utteranceCount": 1,
+      "groundedSentenceCount": 0,
+      "evidence": [
+        {
+          "source": "gr.3288601d66b93aa042b52e0a",
+          "obligation": "gr.19c6164e55ab3e0c9aec40ea",
+          "event": "gr.3302ae48833b35901446783f",
+          "clause": "x17",
+          "predicate": "Write",
+          "role": "gr.b4c910427224acfb83b9a46d",
+          "roleKind": "theme",
+          "roleStatus": "supported",
+          "port": "gr.40337e93f10a8f3ea391739f",
+          "portKind": "direct_complement",
+          "nominal": "x18",
+          "head": "Statement",
+          "status": "pending",
+          "reason": "method_missing",
+          "blockers": [
+            "gr.d03261e9a8bb161b254807f0"
+          ]
+        }
+      ],
+      "A": "I haven’t established how to carry out the “Write” request for “Statement”.",
+      "B": "I haven’t established how to carry out the “Write” request."
+    },
+    {
+      "id": "scope-16",
+      "panel": "official",
+      "sourceTurn": "ifeval/ifeval-2517",
+      "utteranceCount": 1,
+      "groundedSentenceCount": 0,
+      "evidence": [
+        {
+          "source": "gr.ec32844b4d7386f1cea8c1a1",
+          "obligation": "gr.8ea44559de3761ea5a39d61b",
+          "event": "gr.707f01917df47a4fd6b97e1d",
+          "clause": "x0",
+          "predicate": "Write",
+          "role": "gr.893f6491ff57f4eab86f91ff",
+          "roleKind": "theme",
+          "roleStatus": "supported",
+          "port": "gr.b5a490e33f4a4d9267c05e74",
+          "portKind": "direct_complement",
+          "nominal": "x1",
+          "head": "haiku",
+          "status": "pending",
+          "reason": "method_missing",
+          "blockers": [
+            "gr.ab815cf059eabeb2ec24f81b"
+          ]
+        }
+      ],
+      "A": "I haven’t established how to carry out the “Write” request.",
+      "B": "I haven’t established how to carry out the “Write” request for “haiku”."
+    },
+    {
+      "id": "scope-17",
+      "panel": "official",
+      "sourceTurn": "ifeval/ifeval-1361",
+      "utteranceCount": 1,
+      "groundedSentenceCount": 0,
+      "evidence": [
+        {
+          "source": "gr.ee453ff324bce12aba60f0fb",
+          "obligation": "gr.0172de24400475f776e2288b",
+          "event": "gr.cdacdd1d9a4e1a89f99ca0c8",
+          "clause": "x0",
+          "predicate": "Compose",
+          "role": "gr.a4b407d49aa80584113a4ca4",
+          "roleKind": "theme",
+          "roleStatus": "supported",
+          "port": "gr.ae4bf118611b60b21e5f441b",
+          "portKind": "direct_complement",
+          "nominal": "x1",
+          "head": "lyrics",
+          "status": "pending",
+          "reason": "method_missing",
+          "blockers": [
+            "gr.c07135a8cfa0802436acadcf"
+          ]
+        }
+      ],
+      "A": "I haven’t established how to carry out the “Compose” request for “lyrics”.",
+      "B": "I haven’t established how to carry out the “Compose” request."
+    },
+    {
+      "id": "scope-18",
+      "panel": "official",
+      "sourceTurn": "ifeval/ifeval-1127",
+      "utteranceCount": 1,
+      "groundedSentenceCount": 0,
+      "evidence": [
+        {
+          "source": "gr.e4c339a12548a8cecb8a12cf",
+          "obligation": "gr.6111ab5f9f610dbcbe43fd80",
+          "event": "gr.53665aff854d55e71e92f1d2",
+          "clause": "x0",
+          "predicate": "Write",
+          "role": "gr.8441c59925c26a8dd5d23353",
+          "roleKind": "theme",
+          "roleStatus": "supported",
+          "port": "gr.04f0074289f6e6799b209bb7",
+          "portKind": "direct_complement",
+          "nominal": "x1",
+          "head": "poem",
+          "status": "pending",
+          "reason": "method_missing",
+          "blockers": [
+            "gr.96fc8ef85d419386f82d3e43"
+          ]
+        }
+      ],
+      "A": "I haven’t established how to carry out the “Write” request for “poem”.",
+      "B": "I haven’t established how to carry out the “Write” request."
+    },
+    {
+      "id": "scope-19",
+      "panel": "natural",
+      "sourceTurn": "wildchat-1m/wildchat-9c049e8ff6fbf12aa6c5bebfcb889668-2468105/m1",
+      "utteranceCount": 2,
+      "groundedSentenceCount": 0,
+      "evidence": [
+        {
+          "source": "gr.3695bd1d289f92e103f5e3f5",
+          "obligation": "gr.62f8a9d444239e554d946646",
+          "event": "gr.f0455d99b30531776f566fe9",
+          "clause": "x28",
+          "predicate": "Paraphrase",
+          "role": "gr.c1f055512cc6d98b423240f7",
+          "roleKind": "theme",
+          "roleStatus": "supported",
+          "port": "gr.abdf7c7a40756a59978be75c",
+          "portKind": "direct_complement",
+          "nominal": "x29",
+          "head": "paragraph",
+          "status": "pending",
+          "reason": "method_missing",
+          "blockers": [
+            "gr.e2ea76a4a059537237126e2b"
+          ]
+        }
+      ],
+      "A": "I haven’t established how to carry out the “Paraphrase” request for “paragraph”.\nThe coordinated parts are still open. I can’t determine how they should apply together.",
+      "B": "I haven’t established how to carry out the “Paraphrase” request.\nThe coordinated parts are still open. I can’t determine how they should apply together."
+    },
+    {
+      "id": "scope-20",
+      "panel": "natural",
+      "sourceTurn": "wildchat-1m/wildchat-7fbccfeef3a257c51a4184f39e3eb029-1872274/m1",
+      "utteranceCount": 1,
+      "groundedSentenceCount": 0,
+      "evidence": [
+        {
+          "source": "gr.65ced390382833c01bf7cb33",
+          "obligation": "gr.fa57d85278ab2eb7b26282ba",
+          "event": "gr.e5ec4a551fc616342ebecdf8",
+          "clause": "x0",
+          "predicate": "Write",
+          "role": "gr.2594b903a981ee6dd6d2aae9",
+          "roleKind": "theme",
+          "roleStatus": "supported",
+          "port": "gr.a3300da43665cfb2d1afab22",
+          "portKind": "direct_complement",
+          "nominal": "x1",
+          "head": "script",
+          "status": "pending",
+          "reason": "method_missing",
+          "blockers": [
+            "gr.ef65e100be26b2a5240cef1a"
+          ]
+        }
+      ],
+      "A": "I haven’t established how to carry out the “Write” request for “script”.",
+      "B": "I haven’t established how to carry out the “Write” request."
+    }
+  ]
+}

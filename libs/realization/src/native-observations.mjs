@@ -16,10 +16,14 @@ const templateType = 'cnl.native_template';
 const slotType = 'cnl.native_slot';
 const labelType = 'cnl.native_label';
 const demandLabelType = 'cnl.native_demand_label';
+const roleConnectorType = 'cnl.native_action_role_connector';
 const templatePlanType = 'ground.native_cnl_plan';
 const templates = catalog.filter(wire => wire.type === templateType);
 const releases = catalog.filter(wire => wire.type === 'cnl.native_record_release');
 const demandLabels = catalog.filter(wire => wire.type === demandLabelType);
+const actionRoleConnectors = catalog.filter(wire => wire.type === roleConnectorType);
+const participantForms = parseSop(readFileSync(knowledge('stages/participant-options/catalog'), 'utf8'))
+  .filter(wire => ['sem.participant_reference_form', 'sem.participant_excluded_heads'].includes(wire.type));
 const groupPolicies = catalog.filter(wire => wire.type === 'cnl.native_group_policy');
 const [labelPolicy] = catalog.filter(wire => wire.type === 'cnl.native_label_policy');
 const defaultBudget = Number(field(labelPolicy, 'budget'));
@@ -36,12 +40,21 @@ function validate(wires, referenceWires = []) {
 
 validate(catalog);
 check(new Set(releases.map(wire => field(wire, 'source'))).size === releases.length, 'duplicate record release');
-function validateDemandLabels(declarations) {
-  check(declarations.every(wire => wire.type === demandLabelType)
-    && new Set(declarations.map(wire => field(wire, 'kind'))).size === declarations.length, 'invalid or ambiguous demand label declaration');
+function textDeclarations(declarations, type, key, textField) {
+  check(declarations.every(wire => wire.type === type && field(wire, textField)?.trim())
+    && new Set(declarations.map(wire => field(wire, key))).size === declarations.length, 'invalid or ambiguous text declaration');
   validate(declarations);
+  return declarations;
 }
-validateDemandLabels(demandLabels);
+textDeclarations(demandLabels, demandLabelType, 'kind', 'label');
+textDeclarations(actionRoleConnectors, roleConnectorType, 'role', 'connector');
+
+function authoredText(descriptor, defaults, type, key, textField) {
+  if (!descriptor) return defaults;
+  const source = dataValue(descriptor);
+  check(typeof source === 'string', 'invalid text catalog');
+  return textDeclarations(parseSop(source), type, key, textField);
+}
 check(defaultBudget <= maximumBudget && new Set(templates.map(wire => field(wire, 'rank'))).size === templates.length,
   'invalid template ranking or label budget policy');
 for (const template of templates) {
@@ -105,7 +118,9 @@ function captureLabels(factory, observations, store, budget) {
 
 function makeSentence(factory, graph, plan) {
   const template = graph.get(field(plan, 'template'));
-  const slots = attrValues(plan, 'slot').map(id => graph.get(id));
+  const slotIds = attrValues(plan, 'slot');
+  const slots = slotIds.map(id => graph.get(id));
+  const contextual = attrValues(plan, 'context_slot').filter(id => !slotIds.includes(id));
   const byName = new Map(slots.map(slot => [field(slot, 'name'), field(slot, 'value')]));
   check(slots.length === byName.size && byName.size === attrValues(template, 'field').length, 'ambiguous sentence slots');
   const text = interpolateCnl(template, name => byName.has(name) ? [byName.get(name)] : []);
@@ -114,11 +129,12 @@ function makeSentence(factory, graph, plan) {
     template: template.id,
     obligation: field(plan, 'obligation'),
     slot: slots.map(slot => slot.id),
+    context_slot: contextual,
     blocker: attrValues(plan, 'blocker'),
     label: attrValues(plan, 'label'),
     section: field(plan, 'section'),
     text,
-  }, { source: 'ref', template: 'ref', obligation: 'ref', slot: 'ref', blocker: 'ref', label: 'ref', text: 'string' });
+  }, { source: 'ref', template: 'ref', obligation: 'ref', slot: 'ref', context_slot: 'ref', blocker: 'ref', label: 'ref', text: 'string' });
   factory.addWire(wire);
   return wire;
 }
@@ -181,19 +197,14 @@ function composeRepeatedSentences(factory, sentences, installed) {
 /** Realize one verified A6 circuit into grounded English CNL. */
 export function realizeNativeObservations(source, options = {}) {
   const fields = Object.getOwnPropertyDescriptors(options);
-  check(Reflect.ownKeys(fields).every(key => ['knowledgeStore', 'labelBudget', 'composeRepeated', 'demandCatalog'].includes(key)), 'unsupported option');
+  check(Reflect.ownKeys(fields).every(key => ['knowledgeStore', 'labelBudget', 'composeRepeated', 'demandCatalog', 'actionRoleCatalog'].includes(key)), 'unsupported option');
   const budget = (fields.labelBudget ? dataValue(fields.labelBudget) : undefined) ?? defaultBudget;
   check(Number.isSafeInteger(budget) && budget >= 0 && budget <= maximumBudget, 'invalid display-label budget');
   const composeRepeated = fields.composeRepeated ? dataValue(fields.composeRepeated) : false;
   check(typeof composeRepeated === 'boolean', 'invalid repeated composition option');
   const store = fields.knowledgeStore ? dataValue(fields.knowledgeStore) : undefined;
-  let selectedDemands = demandLabels;
-  if (fields.demandCatalog) {
-    const supplied = dataValue(fields.demandCatalog);
-    check(typeof supplied === 'string', 'invalid demand catalog');
-    selectedDemands = parseSop(supplied);
-    validateDemandLabels(selectedDemands);
-  }
+  const selectedDemands = authoredText(fields.demandCatalog, demandLabels, demandLabelType, 'kind', 'label');
+  const selectedRoles = authoredText(fields.actionRoleCatalog, actionRoleConnectors, roleConnectorType, 'role', 'connector');
   const input = admitNativeObservations(source);
   const original = input.circuit.wires;
   const factory = new Circuit(original);
@@ -201,7 +212,9 @@ export function realizeNativeObservations(source, options = {}) {
   const installedWitnesses = [
     ...installDeclarations(factory, releases, 'native.cnl.release.'),
     ...installDeclarations(factory, selectedDemands, 'native.cnl.demand.'),
+    ...installDeclarations(factory, selectedRoles, 'native.cnl.action_role.'),
   ];
+  installDeclarations(factory, participantForms, 'native.cnl.participant_form.');
   const labels = captureLabels(factory, input.circuit.byType('exec.observed_relation_value'), store, budget);
   const { wires } = runGraphProgram(factory.wires, rules, { addressScope: 'native_cnl' });
   const graph = new Circuit(wires);
@@ -211,7 +224,7 @@ export function realizeNativeObservations(source, options = {}) {
   if (!expected.size) expected.add(input.receipt.id);
   check(plans.length === expected.size && new Set(plans.map(wire => field(wire, 'source'))).size === expected.size
     && plans.every(wire => expected.has(field(wire, 'source'))), 'template coverage differs from admitted observations and dispositions');
-  const usedSlots = new Set(plans.flatMap(plan => attrValues(plan, 'slot')));
+  const usedSlots = new Set(plans.flatMap(plan => [...attrValues(plan, 'slot'), ...attrValues(plan, 'context_slot')]));
   const slots = graph.byType(slotType).filter(wire => usedSlots.has(wire.id));
   const addresses = new Set(factory.wires.map(wire => wire.id));
   check(slots.every(wire => !addresses.has(wire.id)), 'generated slot address collision');

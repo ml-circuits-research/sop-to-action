@@ -1,7 +1,7 @@
 {
-  "bytes": 945356800,
+  "bytes": 945422336,
   "maxBytes": 1073741824,
-  "sqliteSha256": "a0b650c51936a0e3179e8c52b3ccff51da7b8b55e6c01405d6906e73db38742d",
+  "sqliteSha256": "e6863f127a44797858b098ceaa2a36a87bb62d4a7bc1488fbc5b16e9e628c4ff",
   "records": {
     "simplewiki": 241787,
     "enwiki": 3708,
@@ -71,14 +71,14 @@
   "catalog": {
     "manifestSha256": "2b9f85ee489b44ce2b24fafffb2bfd1ba1bd9460abaed4eb4ba8c5915594da7a",
     "validation": {
-      "coreDeclarations": 1131,
-      "concreteWires": 1411,
-      "graphRules": 426
+      "coreDeclarations": 1147,
+      "concreteWires": 1425,
+      "graphRules": 428
     },
-    "wires": 2542,
-    "slots": 11626,
-    "references": 74,
-    "declarations": 1128,
+    "wires": 2572,
+    "slots": 11770,
+    "references": 81,
+    "declarations": 1144,
     "sources": [
       {
         "world": "a2.command-catalog",
@@ -413,8 +413,8 @@
         "world": "a4.methods",
         "source": "stages/native-methods/catalog.sop",
         "path": "stages/native-methods/catalog.sop",
-        "sha256": "f985c7d45226a8aa88e0bd0db0344478567569ed73e0be82a3763a6288776ce0",
-        "wires": 5
+        "sha256": "c104265707c842d90d9a651d98df35f104c0149478c74107f7f901a4472aa602",
+        "wires": 12
       },
       {
         "world": "a4.methods",
@@ -497,8 +497,8 @@
         "world": "a7",
         "source": "stages/native-realization/catalog.sop",
         "path": "stages/native-realization/catalog.sop",
-        "sha256": "ec3a873dd527f204f98810aca064b835ddb671b1c7ac608d21d00bb4cad26c5f",
-        "wires": 60
+        "sha256": "0d250e20020072c7ec2658290ab2bbf18a5729ae69f6e7a2a6f32fe4f02c99f0",
+        "wires": 65
       },
       {
         "world": "a7",
@@ -511,8 +511,8 @@
         "world": "a7",
         "source": "stages/native-realization/rules.sop",
         "path": "stages/native-realization/rules.sop",
-        "sha256": "3c1b1e8f95842d39f8ddbb8436437458cda351a36c82a5b6eac7f0c0b56619f1",
-        "wires": 21
+        "sha256": "807df852ef3bcc4d84f0832a933afdbfa32fff954ad88f616c63e3e64a0b7346",
+        "wires": 23
       },
       {
         "world": "schema.a2",
@@ -707,8 +707,8 @@
         "world": "schema.a7",
         "source": "schema/realization/native-observations.sop",
         "path": "schema/realization/native-observations.sop",
-        "sha256": "b6300f4f1c9966c89d8aa9d5e64f73d685b55caf5fbf32d2d0c2a980e1f38b3e",
-        "wires": 72
+        "sha256": "2625efdcbec52b111fef49496bb05e24917dbd3e9b3e2fd202ad9b3ce7b72358",
+        "wires": 88
       },
       {
         "world": "schema.graph-rules",

@@ -1,0 +1,11 @@
+# Capture the mentioned input and target language as a specification for later work.
+@native_method.prepare_rewrite plan.native_method_declaration frame=$command.rewrite purpose=preparatory result_kind=rewrite_input_specification label="Specify rewrite input"
+@native_method.prepare_rewrite.theme plan.native_method_parameter method=$native_method.prepare_rewrite role=theme value_kind=nominal_mention required=true
+
+@native_method.prepare_translation plan.native_method_declaration frame=$command.translate purpose=preparatory result_kind=translation_input_specification label="Specify translation input and target language"
+@native_method.prepare_translation.theme plan.native_method_parameter method=$native_method.prepare_translation role=theme value_kind=nominal_mention required=true
+@native_method.prepare_translation.language plan.native_method_parameter method=$native_method.prepare_translation role=target_language value_kind=nominal_mention required=true
+
+# A stated search target can be planned while the source and result stay open.
+@native_method.prepare_retrieval plan.native_method_declaration frame=$command.retrieve purpose=preparatory result_kind=retrieval_target_specification label="Specify retrieval target"
+@native_method.prepare_retrieval.theme plan.native_method_parameter method=$native_method.prepare_retrieval role=theme value_kind=nominal_mention required=true

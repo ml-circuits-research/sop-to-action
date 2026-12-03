@@ -33,9 +33,12 @@
   pattern="A required input for projecting the captured observations is missing."
 @native_cnl.unsupported cnl.native_template kind=disposition status=unsupported rank=16
   pattern="The current local projection cannot handle this operation."
-@native_cnl.action_named cnl.native_template kind=disposition reason=method_missing refinement=requested_action rank=17 field=predicate
+@native_cnl.action_scope cnl.native_template kind=disposition reason=method_missing refinement=requested_action rank=17
+  field=predicate field=action_nominal field=connector
+  pattern="I haven’t established how to carry out the “{predicate}” request {connector} “{action_nominal}”."
+@native_cnl.action_named cnl.native_template kind=disposition reason=method_missing refinement=requested_action rank=18 field=predicate
   pattern="I haven’t established how to carry out the “{predicate}” request."
-@native_cnl.action cnl.native_template kind=disposition reason=method_missing refinement=requested_action rank=18
+@native_cnl.action cnl.native_template kind=disposition reason=method_missing refinement=requested_action rank=20
   pattern="I haven’t established how to carry out this request."
 @native_cnl.question_demand cnl.native_template kind=disposition reason=method_missing refinement=information_question rank=19 field=demand
   pattern="I don’t have a supported way to determine {demand} here."
@@ -55,6 +58,11 @@
 @native_cnl.demand.time cnl.native_demand_label kind=time label="the requested time"
 @native_cnl.demand.possessor cnl.native_demand_label kind=possessor label="whose it is"
 @native_cnl.demand.frequency cnl.native_demand_label kind=frequency label="how often it occurs"
+
+@native_cnl.action_role.theme cnl.native_action_role_connector role=theme connector="for"
+@native_cnl.action_role.recipient cnl.native_action_role_connector role=recipient connector="to"
+@native_cnl.action_role.language cnl.native_action_role_connector role=target_language connector="into"
+@native_cnl.action_role.format cnl.native_action_role_connector role=target_format connector="as"
 
 @native_cnl.unnamed_value cnl.native_template kind=observation status=projected rank=21 field=subject field=relation
   pattern="The captured graph contains a value for the {relation} of {subject}, but I don’t have a display name for that value."

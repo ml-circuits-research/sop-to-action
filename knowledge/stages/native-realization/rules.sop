@@ -82,6 +82,30 @@
   when="sem.syntax_goal_candidate id=?candidate observed_verb=?value"
   emit="cnl.native_slot ref.source=?source name=predicate string.value=?value ref.witness=?candidate"
 
+# Collect direct ports before consulting connectors. A missing connector can
+# never break a tie between two roles or promote an ambiguous port.
+@native_cnl.action_scope_port graph.rule stage=1
+  when="ground.native_cnl_source source=?source kind=disposition status=pending refinement=requested_action obligation=?obligation"
+  when="plan.goal_obligation id=?obligation goal=?goal turn=?turn clause=?clause candidate=?candidate count.event_frame=1 event_frame=?event all.event_role=?roles"
+  when="sem.native_event_frame id=?event goal=?goal turn=?turn clause=?clause candidate=?candidate form=imperative polarity=unmarked"
+  when="sem.native_event_role id=?role inside.id=?roles event=?event requirement=?requirement role=?kind status=supported count.port=1 port=?port"
+  when="sem.native_event_port id=?port event=?event requirement=?requirement nominal=?owner attachment=direct"
+  when="sem.interpretation_outcome turn=?turn goal=?goal clause=?clause syntax=?owner"
+  unless="sem.native_event_role inside.id=?roles event=?event status=alternatives"
+  unless="sem.owned_response_constraint_candidate goal=?goal"
+  emit="ground.native_cnl_action_port ref.source=?source ref.goal=?goal ref.event=?event ref.role=?role ref.port=?port ref.owner=?owner kind=?kind"
+
+@native_cnl.action_scope_slot graph.rule stage=2
+  when="ground.native_cnl_action_port source=?source goal=?goal event=?event role=?role port=?port owner=?owner kind=?kind"
+  unless="ground.native_cnl_action_port source=?source different.port=?port"
+  when="syntax.nominal id=?owner head=?value fold.head=?head"
+  unless="sem.participant_site goal=?goal nominal=?owner"
+  unless="sem.participant_reference_form fold.head=?head"
+  unless="sem.participant_excluded_heads fold.head=?head"
+  when="cnl.native_action_role_connector id=?declaration role=?kind connector=?connector"
+  emit="cnl.native_slot ref.source=?source name=action_nominal string.value=?value ref.event=?event ref.role=?role ref.port=?port ref.owner=?owner ref.witness=?event ref.witness=?role ref.witness=?port ref.witness=?owner"
+  emit="cnl.native_slot ref.source=?source name=connector string.value=?connector ref.event=?event ref.role=?role ref.port=?port ref.owner=?owner ref.witness=?role ref.witness=?declaration"
+
 @native_cnl.matrix_modifier_owner graph.rule
   when="sem.information_demand id=?demand clause=?clause scope=matrix port=modifier owner=?clause"
   when="syntax.clause id=?clause"
@@ -132,5 +156,6 @@
   when="cnl.native_template id=?template all.field=?fields"
   unless="ground.native_cnl_offer source=?source less.rank=?rank"
   collect="cnl.native_slot source=?source inside.name=?fields as=?slots"
+  collect="cnl.native_slot source=?source inside.name=\"action_nominal connector\" as=?context_slots"
   collect="ground.native_cnl_label_trace source=?source project=label as=?labels"
-  emit="ground.native_cnl_plan refs.label=?labels ref.source=?source ref.template=?template section=?section refs.obligation=?obligation refs.blocker=?blockers refs.slot=?slots"
+  emit="ground.native_cnl_plan refs.label=?labels ref.source=?source ref.template=?template section=?section refs.obligation=?obligation refs.blocker=?blockers refs.slot=?slots refs.context_slot=?context_slots"

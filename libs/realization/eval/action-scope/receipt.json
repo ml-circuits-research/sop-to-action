@@ -1,0 +1,147 @@
+{
+  "source": {
+    "sqliteSha256": "e6863f127a44797858b098ceaa2a36a87bb62d4a7bc1488fbc5b16e9e628c4ff",
+    "contextFrames": 4,
+    "contextPolicySha256": "73525c7af2b211d46701be986cadc7433f0a8744729939420b481ee5840b8439",
+    "official": {
+      "mtbench": {
+        "turns": 160,
+        "fixtureSha256": "18ce02f3ce9cadcb02ad397d4d91641addc9daa4feaa01240fcd98cb9b8e6186",
+        "captureSha256": "c572ecb73a755078bf34148707bcefb0e43f3e1bd0dc154abbc75ad225fb42cd"
+      },
+      "ifeval": {
+        "turns": 220,
+        "fixtureSha256": "72ee2e562ae9d2a1aa8e8ec5d66cd07a2c555fc605ea8eea7a7791a327c6e963",
+        "captureSha256": "8d1d702c30ab8f28286d8bd650b425dadef08edb9c3c48197c69239b71db0f93"
+      },
+      "arc": {
+        "turns": 100,
+        "fixtureSha256": "23252fe311a44979e9c975374aec580bf4e15dd95ef3cc87c4358e1bc13b763d",
+        "captureSha256": "b632308273fc1a01c3c5b373036147200eae0d4725ca08c54daf2119327edc52"
+      }
+    },
+    "natural": {
+      "version": 1,
+      "sha256": "111796b4242ad7bd8d56500e6b02cfb147106818c86a1bfb1ddfd6768845c0f5",
+      "source": [
+        "1421814177721ea5f9a15a94f1069cd56456cac230a77997d37f4b802c866658",
+        "98e8ca79c056c57ff0e042be3ef123ff4e0f32297758ef360946a06b8c932b71"
+      ],
+      "conversations": 631,
+      "turns": 1358
+    },
+    "worldSha256": {
+      "knowledge/schema/realization/native-observations.sop": "2625efdcbec52b111fef49496bb05e24917dbd3e9b3e2fd202ad9b3ce7b72358",
+      "knowledge/stages/native-realization/catalog.sop": "0d250e20020072c7ec2658290ab2bbf18a5729ae69f6e7a2a6f32fe4f02c99f0",
+      "knowledge/stages/native-realization/rules.sop": "807df852ef3bcc4d84f0832a933afdbfa32fff954ad88f616c63e3e64a0b7346",
+      "knowledge/stages/participant-options/catalog.sop": "ae1dcb2b03ec3d6679531a7efc846813865fac2dbb7c7cdbcdef55150d141a39"
+    }
+  },
+  "panels": {
+    "all": {
+      "turns": 1838,
+      "sentences": 2412,
+      "resultSentences": 42,
+      "namedBefore": 793,
+      "namedAfter": 568,
+      "changedTurns": 223,
+      "scoped": 225,
+      "role": {
+        "theme": 224,
+        "target_language": 1
+      },
+      "portKind": {
+        "direct_complement": 224,
+        "prepositional_object": 1
+      },
+      "fallback": {
+        "no_event": 517,
+        "alternative_ports": 24,
+        "no_supported_port": 7,
+        "owned_constraint": 8,
+        "participant_site": 3,
+        "multiple_supported_ports": 6,
+        "excluded_head": 3
+      },
+      "contextualTurns": 31,
+      "contextualSentences": 31,
+      "contextByPrimaryReason": {
+        "dependent_scope_open": 29,
+        "response_target_unresolved": 2
+      },
+      "contextByRole": {
+        "theme": 31
+      },
+      "ablatedReplyStrings": 410,
+      "installedReplyStrings": 515
+    },
+    "official": {
+      "turns": 480,
+      "sentences": 762,
+      "resultSentences": 5,
+      "namedBefore": 313,
+      "namedAfter": 207,
+      "changedTurns": 105,
+      "scoped": 106,
+      "role": {
+        "theme": 106
+      },
+      "portKind": {
+        "direct_complement": 106
+      },
+      "fallback": {
+        "no_event": 197,
+        "owned_constraint": 7,
+        "alternative_ports": 2,
+        "no_supported_port": 1
+      },
+      "contextualTurns": 17,
+      "contextualSentences": 17,
+      "contextByPrimaryReason": {
+        "dependent_scope_open": 15,
+        "response_target_unresolved": 2
+      },
+      "contextByRole": {
+        "theme": 17
+      },
+      "ablatedReplyStrings": 192,
+      "installedReplyStrings": 236
+    },
+    "natural": {
+      "turns": 1358,
+      "sentences": 1650,
+      "resultSentences": 37,
+      "namedBefore": 480,
+      "namedAfter": 361,
+      "changedTurns": 118,
+      "scoped": 119,
+      "role": {
+        "theme": 118,
+        "target_language": 1
+      },
+      "portKind": {
+        "direct_complement": 118,
+        "prepositional_object": 1
+      },
+      "fallback": {
+        "no_event": 320,
+        "alternative_ports": 22,
+        "no_supported_port": 6,
+        "owned_constraint": 1,
+        "participant_site": 3,
+        "multiple_supported_ports": 6,
+        "excluded_head": 3
+      },
+      "contextualTurns": 14,
+      "contextualSentences": 14,
+      "contextByPrimaryReason": {
+        "dependent_scope_open": 14
+      },
+      "contextByRole": {
+        "theme": 14
+      },
+      "ablatedReplyStrings": 259,
+      "installedReplyStrings": 319
+    }
+  }
+}

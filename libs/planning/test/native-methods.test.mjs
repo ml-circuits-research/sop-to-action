@@ -170,7 +170,7 @@ test('an answer-option role candidate stays pending even when a preparatory them
 test('plain input and unmatched families produce no candidates, and authority-bearing catalogs reject', () => {
   const plain = preserveSemanticGoals(interpretSemanticGoals(parseSop(draft)).circuit);
   assert.equal(instantiateNativeMethods(plain.circuit).status, 'no_candidates');
-  assert.equal(instantiate('@read syntax.clause form=imperative verb="translate"').status, 'no_candidates');
+  assert.equal(instantiate('@read syntax.clause form=imperative verb="convert"').status, 'no_candidates');
   assert.equal(instantiate('').status, 'missing_syntax');
   assert.equal(instantiate('@statement syntax.clause form=declarative verb="draft"').status, 'no_licensed_goal');
   const a3 = prepare(draft);

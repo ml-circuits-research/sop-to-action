@@ -7,10 +7,15 @@
 @cnl.native_template.pattern core.slot of=cnl.native_template key=pattern kind=string required=true
 @cnl.native_template.field core.slot of=cnl.native_template key=field kind=atom enum=subject enum=relation enum=object enum=predicate many=true
   enum=record_label enum=record_value enum=record_relation enum=record_source enum=record_source_id enum=demand
+  enum=action_nominal enum=connector
 
 @cnl.native_demand_label core.type of=cnl.native_demand_label closed=true
 @cnl.native_demand_label.kind core.slot of=cnl.native_demand_label key=kind kind=atom required=true
 @cnl.native_demand_label.label core.slot of=cnl.native_demand_label key=label kind=string required=true
+
+@cnl.native_action_role_connector core.type of=cnl.native_action_role_connector closed=true
+@cnl.native_action_role_connector.role core.slot of=cnl.native_action_role_connector key=role kind=atom required=true
+@cnl.native_action_role_connector.connector core.slot of=cnl.native_action_role_connector key=connector kind=string required=true
 
 @cnl.native_record_release core.type of=cnl.native_record_release closed=true
 @cnl.native_record_release.source core.slot of=cnl.native_record_release key=source kind=atom required=true
@@ -30,15 +35,20 @@
 @cnl.native_slot.source core.slot of=cnl.native_slot key=source kind=ref type=exec.observed_relation_value type=exec.observed_record_value type=exec.observation_execution_disposition required=true
 @cnl.native_slot.name core.slot of=cnl.native_slot key=name kind=atom enum=subject enum=relation enum=object enum=predicate required=true
   enum=record_label enum=record_value enum=record_relation enum=record_source enum=record_source_id enum=demand
+  enum=action_nominal enum=connector
 @cnl.native_slot.value core.slot of=cnl.native_slot key=value kind=string required=true
 @cnl.native_slot.witness core.slot of=cnl.native_slot key=witness kind=ref type=exec.observed_relation_value type=relation.lexeme type=sem.syntax_goal_candidate type=sem.native_relation_request required=true many=true
   type=kb.record type=cnl.native_record_release type=sem.information_demand type=syntax.nominal type=syntax.clause
   type=cnl.native_demand_label type=plan.native_information_preparation
+  type=sem.native_event_frame type=sem.native_event_role type=sem.native_event_port type=cnl.native_action_role_connector
 @cnl.native_slot.label core.slot of=cnl.native_slot key=label kind=ref type=cnl.native_label
 @cnl.native_slot.preparation core.slot of=cnl.native_slot key=preparation kind=ref type=plan.native_information_preparation
 @cnl.native_slot.demand core.slot of=cnl.native_slot key=demand kind=ref type=sem.information_demand
 @cnl.native_slot.owner core.slot of=cnl.native_slot key=owner kind=ref type=syntax.nominal type=syntax.clause
 @cnl.native_slot.scope core.slot of=cnl.native_slot key=scope kind=atom enum=matrix enum=nested
+@cnl.native_slot.event core.slot of=cnl.native_slot key=event kind=ref type=sem.native_event_frame
+@cnl.native_slot.role core.slot of=cnl.native_slot key=role kind=ref type=sem.native_event_role
+@cnl.native_slot.port core.slot of=cnl.native_slot key=port kind=ref type=sem.native_event_port
 
 @cnl.native_sentence core.type of=cnl.native_sentence closed=true
 @cnl.native_sentence.source core.slot of=cnl.native_sentence key=source kind=ref
@@ -46,6 +56,7 @@
 @cnl.native_sentence.template core.slot of=cnl.native_sentence key=template kind=ref type=cnl.native_template required=true
 @cnl.native_sentence.obligation core.slot of=cnl.native_sentence key=obligation kind=ref type=plan.goal_obligation
 @cnl.native_sentence.slot core.slot of=cnl.native_sentence key=slot kind=ref type=cnl.native_slot many=true
+@cnl.native_sentence.context_slot core.slot of=cnl.native_sentence key=context_slot kind=ref type=cnl.native_slot many=true
 @cnl.native_sentence.label core.slot of=cnl.native_sentence key=label kind=ref type=cnl.native_label many=true
 @cnl.native_sentence.blocker core.slot of=cnl.native_sentence key=blocker kind=ref type=plan.refinement_blocker many=true
 @cnl.native_sentence.section core.slot of=cnl.native_sentence key=section kind=integer min=1 required=true
@@ -69,6 +80,17 @@
 @cnl.native_group.text core.slot of=cnl.native_group key=text kind=string required=true
 
 @cnl.native_reply.group core.slot of=cnl.native_reply key=group kind=ref type=cnl.native_group many=true
+
+@ground.native_cnl_plan core.type of=ground.native_cnl_plan closed=true
+@ground.native_cnl_plan.source core.slot of=ground.native_cnl_plan key=source kind=ref
+  type=exec.observed_relation_value type=exec.observed_record_value type=exec.observation_execution_disposition type=exec.observation_execution_receipt required=true
+@ground.native_cnl_plan.template core.slot of=ground.native_cnl_plan key=template kind=ref type=cnl.native_template required=true
+@ground.native_cnl_plan.section core.slot of=ground.native_cnl_plan key=section kind=integer min=1 required=true
+@ground.native_cnl_plan.obligation core.slot of=ground.native_cnl_plan key=obligation kind=ref type=plan.goal_obligation
+@ground.native_cnl_plan.blocker core.slot of=ground.native_cnl_plan key=blocker kind=ref type=plan.refinement_blocker many=true
+@ground.native_cnl_plan.label core.slot of=ground.native_cnl_plan key=label kind=ref type=cnl.native_label many=true
+@ground.native_cnl_plan.slot core.slot of=ground.native_cnl_plan key=slot kind=ref type=cnl.native_slot many=true
+@ground.native_cnl_plan.context_slot core.slot of=ground.native_cnl_plan key=context_slot kind=ref type=cnl.native_slot many=true
 
 @ground.native_cnl_reply_member core.type of=ground.native_cnl_reply_member closed=true
 @ground.native_cnl_reply_member.sentence core.slot of=ground.native_cnl_reply_member key=sentence kind=ref type=cnl.native_sentence required=true

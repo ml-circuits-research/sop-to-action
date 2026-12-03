@@ -1,0 +1,223 @@
+{
+  "source": {
+    "official": {
+      "mtbench": {
+        "turns": 160,
+        "fixtureSha256": "18ce02f3ce9cadcb02ad397d4d91641addc9daa4feaa01240fcd98cb9b8e6186",
+        "captureSha256": "c572ecb73a755078bf34148707bcefb0e43f3e1bd0dc154abbc75ad225fb42cd"
+      },
+      "ifeval": {
+        "turns": 220,
+        "fixtureSha256": "72ee2e562ae9d2a1aa8e8ec5d66cd07a2c555fc605ea8eea7a7791a327c6e963",
+        "captureSha256": "8d1d702c30ab8f28286d8bd650b425dadef08edb9c3c48197c69239b71db0f93"
+      },
+      "arc": {
+        "turns": 100,
+        "fixtureSha256": "23252fe311a44979e9c975374aec580bf4e15dd95ef3cc87c4358e1bc13b763d",
+        "captureSha256": "b632308273fc1a01c3c5b373036147200eae0d4725ca08c54daf2119327edc52"
+      }
+    },
+    "natural": {
+      "version": 1,
+      "sha256": "111796b4242ad7bd8d56500e6b02cfb147106818c86a1bfb1ddfd6768845c0f5",
+      "source": [
+        "1421814177721ea5f9a15a94f1069cd56456cac230a77997d37f4b802c866658",
+        "98e8ca79c056c57ff0e042be3ef123ff4e0f32297758ef360946a06b8c932b71"
+      ],
+      "conversations": 631,
+      "turns": 1358
+    },
+    "sqliteSha256": "e6863f127a44797858b098ceaa2a36a87bb62d4a7bc1488fbc5b16e9e628c4ff",
+    "contextFrames": 4,
+    "windowSha256": "73525c7af2b211d46701be986cadc7433f0a8744729939420b481ee5840b8439",
+    "baselineCatalogSha256": "5eacd37741e8f4b0b3730582c4445c0f44f203a9ceb5c3b0807a45300925e649",
+    "proposalSha256": "407c77882d2975b5c2ca6e0c7b3c54eafe6fb2268dfb1039a899ac1acfc79ffa",
+    "rulesSha256": "7c9e2d050fde8652aece0baf9975bb41b936aa2214e5d8410d4074c07f44641e"
+  },
+  "panels": {
+    "all": {
+      "turns": 1838,
+      "obligations": 1992,
+      "ordinaryRefinement": {
+        "pending": 1973,
+        "refined": 19
+      },
+      "baselineCandidates": {
+        "eligible": 201,
+        "pending": 71
+      },
+      "expandedCandidates": {
+        "eligible": 230,
+        "pending": 101
+      },
+      "newTurnsWithCandidate": 59,
+      "newTurnsWithEligibleCandidate": 29,
+      "newObligationsWithCandidate": 59,
+      "newObligationsWithEligibleCandidate": 29,
+      "newEligibleOnSoleMissingMethod": 29,
+      "newMethodStatuses": {
+        "native_method.prepare_rewrite": {
+          "eligible": 18,
+          "pending": 22
+        },
+        "native_method.prepare_retrieval": {
+          "eligible": 5,
+          "pending": 3
+        },
+        "native_method.prepare_translation": {
+          "pending": 5,
+          "eligible": 6
+        }
+      },
+      "newBindingStatuses": {
+        "native_method.prepare_rewrite": {
+          "bound": 28,
+          "ambiguous": 4,
+          "open": 8
+        },
+        "native_method.prepare_retrieval": {
+          "bound": 5,
+          "ambiguous": 2,
+          "open": 1
+        },
+        "native_method.prepare_translation": {
+          "open": 5,
+          "bound": 17
+        }
+      },
+      "newBlockers": {
+        "native_method.prepare_rewrite": {
+          "dependent_scope_open": 12,
+          "pending_required_parameter": 12,
+          "question_form": 4,
+          "response_constraint_unresolved": 1,
+          "participant_reference_open": 3
+        },
+        "native_method.prepare_translation": {
+          "pending_required_parameter": 5,
+          "question_form": 1
+        },
+        "native_method.prepare_retrieval": {
+          "pending_required_parameter": 3,
+          "question_form": 1,
+          "dependent_scope_open": 1
+        }
+      }
+    },
+    "official": {
+      "turns": 480,
+      "obligations": 698,
+      "ordinaryRefinement": {
+        "pending": 696,
+        "refined": 2
+      },
+      "baselineCandidates": {
+        "eligible": 100,
+        "pending": 30
+      },
+      "expandedCandidates": {
+        "eligible": 106,
+        "pending": 33
+      },
+      "newTurnsWithCandidate": 9,
+      "newTurnsWithEligibleCandidate": 6,
+      "newObligationsWithCandidate": 9,
+      "newObligationsWithEligibleCandidate": 6,
+      "newEligibleOnSoleMissingMethod": 6,
+      "newMethodStatuses": {
+        "native_method.prepare_rewrite": {
+          "eligible": 4,
+          "pending": 3
+        },
+        "native_method.prepare_retrieval": {
+          "eligible": 2
+        }
+      },
+      "newBindingStatuses": {
+        "native_method.prepare_rewrite": {
+          "bound": 6,
+          "ambiguous": 1
+        },
+        "native_method.prepare_retrieval": {
+          "bound": 2
+        }
+      },
+      "newBlockers": {
+        "native_method.prepare_rewrite": {
+          "dependent_scope_open": 4,
+          "pending_required_parameter": 1,
+          "question_form": 1
+        }
+      }
+    },
+    "natural": {
+      "turns": 1358,
+      "obligations": 1294,
+      "ordinaryRefinement": {
+        "pending": 1277,
+        "refined": 17
+      },
+      "baselineCandidates": {
+        "pending": 41,
+        "eligible": 101
+      },
+      "expandedCandidates": {
+        "pending": 68,
+        "eligible": 124
+      },
+      "newTurnsWithCandidate": 50,
+      "newTurnsWithEligibleCandidate": 23,
+      "newObligationsWithCandidate": 50,
+      "newObligationsWithEligibleCandidate": 23,
+      "newEligibleOnSoleMissingMethod": 23,
+      "newMethodStatuses": {
+        "native_method.prepare_rewrite": {
+          "pending": 19,
+          "eligible": 14
+        },
+        "native_method.prepare_translation": {
+          "pending": 5,
+          "eligible": 6
+        },
+        "native_method.prepare_retrieval": {
+          "pending": 3,
+          "eligible": 3
+        }
+      },
+      "newBindingStatuses": {
+        "native_method.prepare_rewrite": {
+          "open": 8,
+          "ambiguous": 3,
+          "bound": 22
+        },
+        "native_method.prepare_translation": {
+          "open": 5,
+          "bound": 17
+        },
+        "native_method.prepare_retrieval": {
+          "ambiguous": 2,
+          "open": 1,
+          "bound": 3
+        }
+      },
+      "newBlockers": {
+        "native_method.prepare_rewrite": {
+          "pending_required_parameter": 11,
+          "question_form": 3,
+          "response_constraint_unresolved": 1,
+          "participant_reference_open": 3,
+          "dependent_scope_open": 8
+        },
+        "native_method.prepare_translation": {
+          "pending_required_parameter": 5,
+          "question_form": 1
+        },
+        "native_method.prepare_retrieval": {
+          "pending_required_parameter": 3,
+          "question_form": 1,
+          "dependent_scope_open": 1
+        }
+      }
+    }
+  }
+}
