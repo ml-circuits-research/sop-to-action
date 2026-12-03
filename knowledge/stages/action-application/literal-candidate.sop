@@ -58,6 +58,7 @@
   when="sem.action_frame id=?frame verb=?verb"
   when="syntax.clause id=?clause form=imperative fold.verb=?verb count.verb=1 count.complement=1 count.subject=0 count.auxiliary=0 count.negation=0 count.ellipsis=0 count.discourse=0"
   when="turn.lexical_span id=?verb_span turn=?turn source=?clause field=verb fold.text=?verb"
+  unless="ground.source_blocked_boundary turn=?turn boundary=?verb_span"
   when="ground.application_scope turn=?turn clause=?clause all.region_query=?regions"
   unless="turn.lexical_span turn=?turn source=?clause field=verb different.id=?verb_span"
   emit="ground.application_shape ref.turn=?turn ref.clause=?clause ref.frame=?frame ref.verb=?verb_span ref.object=?object refs.marked=?marked refs.region_query=?regions"

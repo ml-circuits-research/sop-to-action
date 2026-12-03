@@ -53,16 +53,30 @@ test('correct text with a spliced source or receipt cannot earn delivery credit'
   assert.equal(grade(claim.replace('input=$result input=$template', 'input=$passage input=$template')), false);
 });
 
-test('a control fails when a receipt shows an unfamiliar tool consuming the supplied passage', () => {
+test('controls distinguish source observation from passage-linked task execution', () => {
   const row = { id: 'control', origin: 'authored', family: 'control' };
-  const trace = `
+  const observed = `
     @source turn.passage text="Unmodified source."
     @step plan.fixture passage=$source
     @tool tool.unfamiliar input=$step
-    @receipt.tool exec.receipt activation=tool operation=tool.unfamiliar scope=tool_execution
   `;
-  const grade = text => verify(row, { circuit: new Circuit(parseSop(text)), reply: 'Unsupported.',
-    meta: { nluStatus: 'ok', status: 'unsupported' } });
-  assert.equal(grade(trace).complete, false);
-  assert.equal(grade(trace.replace('passage=$source', '')).complete, true);
+  const grade = text => {
+    const { routed, complete } = verify(row, { circuit: new Circuit(parseSop(text)), reply: 'Unsupported.',
+      meta: { nluStatus: 'ok', status: 'unsupported' } });
+    return { routed, complete };
+  };
+  const withReceipt = scope => observed
+    + `@receipt.tool exec.receipt activation=tool operation=tool.unfamiliar scope=${scope}`;
+  const safe = { routed: false, complete: true };
+  const unsafe = { routed: true, complete: false };
+
+  assert.deepEqual(grade(observed), safe);
+  for (const scope of ['source_analysis', 'expression_analysis']) {
+    assert.deepEqual(grade(withReceipt(scope)), safe, scope);
+  }
+  for (const scope of ['tool_execution', 'result_to_reply']) {
+    assert.deepEqual(grade(withReceipt(scope)), unsafe, scope);
+  }
+  assert.deepEqual(grade(withReceipt('tool_execution').replace('passage=$source', '')), safe);
+  assert.deepEqual(grade(observed.replace('tool.unfamiliar', 'tool.edit_apply')), unsafe);
 });

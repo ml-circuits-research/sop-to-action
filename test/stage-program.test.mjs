@@ -51,6 +51,7 @@ test('public wire stages preserve exact bindings from syntax through the CNL rep
   const session = await openSession(t);
   const turn = await session.turn('What is ALDER Station?', { captureStages: true });
   assert.deepEqual(turn.stages.map(({ name, status }) => [name, status]), [
+    ['source_analysis', 'quiescent'],
     ['syntax_to_semantics', 'quiescent'],
     ['expression_analysis', 'quiescent'], ['expression_validation', 'quiescent'],
     ['syntax_to_plan', 'quiescent'],

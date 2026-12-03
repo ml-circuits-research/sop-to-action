@@ -1,0 +1,26 @@
+# An instruction-shaped word inside a literal is data. For a crossing
+# reader field, only its independently scanned final outside token can
+# serve as a candidate boundary. Other interpretation checks still apply.
+@source.block_interior_boundary graph.rule
+  when="source.occurrence turn=?turn origin=?boundary result=?result field=verb inside.scope=\"literal unverified\""
+  when="source.scan_result id=?result status=verified"
+  emit="ground.source_blocked_boundary ref.turn=?turn ref.boundary=?boundary"
+
+# Nominal/dependent sites can host a projected or fragment formatter.
+# Nominate a mask only for actual formatter vocabulary.
+@source.block_word_boundary graph.rule
+  when="source.occurrence turn=?turn origin=?boundary result=?result inside.field=\"head dependent\" inside.scope=\"literal unverified\" fold.text=?word"
+  when="source.scan_result id=?result status=verified"
+  when="graph.value_class inside.id=\"answer.verbs answer.only\" member=?word"
+  emit="ground.source_blocked_boundary ref.turn=?turn ref.boundary=?boundary"
+
+@source.block_crossing_boundary graph.rule
+  when="source.occurrence turn=?turn origin=?boundary result=?result scope=crossing last_start=?split"
+  when="source.scan_result id=?result status=verified"
+  unless="source.item result=?result turn=?turn kind=word start=?split"
+  emit="ground.source_blocked_boundary ref.turn=?turn ref.boundary=?boundary"
+
+@source.block_unplaced_crossing graph.rule
+  when="source.occurrence turn=?turn origin=?boundary result=?result scope=crossing count.last_start=0"
+  when="source.scan_result id=?result status=verified"
+  emit="ground.source_blocked_boundary ref.turn=?turn ref.boundary=?boundary"

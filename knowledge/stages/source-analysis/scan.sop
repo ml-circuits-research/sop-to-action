@@ -1,0 +1,10 @@
+@source.scan graph.rule
+  when="turn.input id=?turn"
+  when="source.delimiter_policy id=source.delimiters.default id=?policy"
+  collect="turn.passage turn=?turn as=?passages"
+  collect="turn.lexical_span turn=?turn as=?spans"
+  collect="syntax.clause as=?clauses"
+  collect="syntax.nominal as=?nominals"
+  collect="syntax.relation as=?relations"
+  collect="syntax.coordination as=?groups"
+  emit="tool.scan_source ref.turn=?turn ref.policy=?policy refs.passage=?passages ref.input=?turn ref.input=?policy refs.input=?passages refs.input=?clauses refs.input=?nominals refs.input=?relations refs.input=?groups refs.input=?spans"

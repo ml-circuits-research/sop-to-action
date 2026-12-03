@@ -43,9 +43,17 @@ async function capture(text, syntax) {
   }
 }
 
+// These isolated mutations audit the original syntax-backed application
+// method. The independent quote-tape method has its own mutation tests.
+function sourceMethod(wire) {
+  return ['tool.scan_source', 'sem.source_application'].includes(wire.type)
+    || wire.type.startsWith('source.') || wire.type.startsWith('ground.source_')
+    || (wire.type === 'exec.receipt' && attrFirst(wire, 'operation') === 'tool.scan_source');
+}
+
 function inputAt(turn, name) {
   return parseSop(turn.stages.find(stage => stage.name === name).input)
-    .filter(wire => wire.id !== 'stage.' + name + '.entry');
+    .filter(wire => wire.id !== 'stage.' + name + '.entry' && !sourceMethod(wire));
 }
 
 function stageResult(name, wires) {
@@ -98,7 +106,7 @@ test('count and unary repeat preserve payload bytes while accounting for the sam
     assert.equal(attrFirst(ownership, 'value'), value.id);
     const goal = one(circuit.wires, 'plan.text_goal');
     assert.equal(attrFirst(goal, 'mode'), operation);
-    assert.equal(attrFirst(goal, 'application'), authority.id);
+    assert.ok(attrValues(goal, 'legacy_application').includes(authority.id));
     assert.equal(attrFirst(goal, 'text'), payload);
     assert.equal(attrFirst(goal, 'argument'), operation === 'count' ? 'divide' : undefined);
     assert.equal(circuit.get('inside_link').type, 'syntax.relation');

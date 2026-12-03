@@ -1,0 +1,144 @@
+# Rejoin every native source item to the immutable validation snapshot.
+# Resolve owner snapshots first; occurrence replay reads the completed inventory.
+@source.replay_item graph.rule stage=5
+  when="ground.source_item_seal origin=?origin query=?query result=?result turn=?turn index=?index kind=?kind start=?start end=?end gap=?gap all.text=?text all.region=?region"
+  when="source.item id=?origin query=?query result=?result turn=?turn index=?index kind=?kind start=?start end=?end gap=?gap all.text=?text all.region=?region"
+  emit="ground.source_replayed ref.result=?result ref.origin=?origin"
+
+@source.replay_region graph.rule stage=5
+  when="ground.source_region_seal origin=?origin query=?query result=?result turn=?turn policy=?policy index=?index container_start=?container_start container_end=?container_end start=?start end=?end text=?text"
+  when="source.literal_region id=?origin query=?query result=?result turn=?turn policy=?policy index=?index container_start=?container_start container_end=?container_end start=?start end=?end text=?text"
+  when="turn.input id=?turn matches_slice.text=\"?start ?end ?text\""
+  emit="ground.source_replayed ref.result=?result ref.origin=?origin"
+
+@source.replay_clause_owner graph.rule stage=4
+  when="ground.source_tape_seal result=?result"
+  when="source.occurrence id=?prior result=?result source=?owner field=?field all.owner_value=?values"
+  when="syntax.clause id=?owner all.field.var.field=?values"
+  emit="ground.source_occurrence_owner ref.prior=?prior"
+
+@source.replay_nominal_owner graph.rule stage=4
+  when="ground.source_tape_seal result=?result"
+  when="source.occurrence id=?prior result=?result source=?owner field=?field all.owner_value=?values"
+  when="syntax.nominal id=?owner all.field.var.field=?values"
+  emit="ground.source_occurrence_owner ref.prior=?prior"
+
+@source.replay_relation_owner graph.rule stage=4
+  when="ground.source_tape_seal result=?result"
+  when="source.occurrence id=?prior result=?result source=?owner field=?field all.owner_value=?values"
+  when="syntax.relation id=?owner all.field.var.field=?values"
+  emit="ground.source_occurrence_owner ref.prior=?prior"
+
+@source.replay_coordination_owner graph.rule stage=4
+  when="ground.source_tape_seal result=?result"
+  when="source.occurrence id=?prior result=?result source=?owner field=?field all.owner_value=?values"
+  when="syntax.coordination id=?owner all.field.var.field=?values"
+  emit="ground.source_occurrence_owner ref.prior=?prior"
+
+@source.replay_occurrence graph.rule stage=5
+  when="ground.source_occurrence_seal prior=?prior query=?query result=?result turn=?turn origin=?origin source=?owner field=?field occurrence=?occurrence first=?first last=?last start=?start end=?end text=?text scope=?scope all.region=?regions all.last_start=?last_start all.penultimate_end=?penultimate_end all.owner_value=?values"
+  when="source.occurrence id=?prior query=?query result=?result turn=?turn origin=?origin source=?owner field=?field occurrence=?occurrence first=?first last=?last start=?start end=?end text=?text scope=?scope all.region=?regions all.last_start=?last_start all.penultimate_end=?penultimate_end all.owner_value=?values"
+  when="turn.lexical_span id=?origin turn=?turn source=?owner field=?field occurrence=?occurrence first=?first last=?last start=?start end=?end text=?text all.last_start=?last_start all.penultimate_end=?penultimate_end"
+  when="ground.source_occurrence_owner prior=?prior"
+  emit="ground.source_replayed ref.result=?result ref.origin=?prior"
+
+@source.replay_tape graph.rule stage=6
+  when="ground.source_tape_seal turn=?turn result=?result query=?query all.input=?inputs policy=?policy input_text=?text trailing_gap=?trailing all.item=?items all.region=?regions all.occurrence=?occurrences"
+  when="source.scan_result id=?result query=?query turn=?turn policy=?policy status=verified input_text=?text trailing_gap=?trailing all.item=?items all.region=?regions all.occurrence=?occurrences"
+  when="turn.input id=?turn count.text=1 text=?text"
+  when="tool.scan_source id=?query turn=?turn policy=?policy count.passage=0 all.input=?inputs"
+  unless="turn.passage turn=?turn"
+  unless="syntax.clause outside.id=?inputs"
+  unless="syntax.nominal outside.id=?inputs"
+  unless="syntax.relation outside.id=?inputs"
+  unless="syntax.coordination outside.id=?inputs"
+  unless="turn.lexical_span turn=?turn outside.id=?inputs"
+  collect="ground.source_replayed result=?result project=origin as=?replayed"
+  unless="source.item inside.id=?items outside.id=?replayed"
+  unless="source.literal_region inside.id=?regions outside.id=?replayed"
+  unless="source.occurrence inside.id=?occurrences outside.id=?replayed"
+  emit="ground.source_usable ref.result=?result"
+
+@source.bind_unary_payload graph.rule stage=7
+  when="ground.source_usable result=?result"
+  when="ground.source_application turn=?turn result=?result form=?form frame=?frame mapping=?mapping operation=?mode first=?first count.second=0"
+  when="sem.source_application turn=?turn result=?result form=?form frame=?frame mapping=?mapping operation=?mode first=?first count.second=0"
+  when="source.literal_region id=?first result=?result turn=?turn text=?text"
+  emit="ground.source_text_payload ref.turn=?turn ref.result=?result ref.first=?first mode=?mode string.text=?text"
+
+@source.bind_binary_payload graph.rule stage=7
+  when="ground.source_usable result=?result"
+  when="ground.source_application turn=?turn result=?result form=?form frame=?frame mapping=?mapping operation=?mode first=?first second=?second"
+  when="sem.source_application turn=?turn result=?result form=?form frame=?frame mapping=?mapping operation=?mode first=?first second=?second"
+  when="source.literal_region id=?first result=?result turn=?turn text=?text"
+  when="source.literal_region id=?second result=?result turn=?turn text=?argument"
+  emit="ground.source_text_payload ref.turn=?turn ref.result=?result ref.first=?first ref.second=?second mode=?mode string.text=?text string.argument=?argument"
+
+@source.competing_forms graph.rule stage=21
+  when="ground.source_text_payload id=?first turn=?turn result=?result"
+  when="ground.source_text_payload different.id=?first turn=?turn result=?result"
+  emit="ground.source_plan_conflict ref.turn=?turn ref.result=?result"
+
+@source.competing_legacy_plan graph.rule stage=21
+  when="ground.source_text_payload turn=?turn result=?result mode=?mode text=?text all.argument=?arguments"
+  when="plan.text_goal id=?legacy source=?turn count.source_application=0"
+  unless="plan.text_goal id=?legacy mode=?mode text=?text all.argument=?arguments"
+  emit="ground.source_plan_conflict ref.turn=?turn ref.result=?result"
+
+@source.competing_legacy_first_interval graph.rule stage=21
+  when="ground.source_text_payload turn=?turn result=?result first=?first"
+  when="source.literal_region id=?first result=?result turn=?turn container_start=?start container_end=?end"
+  when="plan.text_goal source=?turn application=?legacy"
+  when="ground.application_authority id=?legacy turn=?turn first=?old"
+  unless="tool.action_source_value id=?old turn=?turn codec=quoted container_start=?start container_end=?end"
+  emit="ground.source_plan_conflict ref.turn=?turn ref.result=?result"
+
+@source.competing_legacy_second_interval graph.rule stage=21
+  when="ground.source_text_payload turn=?turn result=?result second=?second"
+  when="source.literal_region id=?second result=?result turn=?turn container_start=?start container_end=?end"
+  when="plan.text_goal source=?turn application=?legacy"
+  when="ground.application_authority id=?legacy turn=?turn second=?old"
+  unless="tool.action_source_value id=?old turn=?turn codec=quoted container_start=?start container_end=?end"
+  emit="ground.source_plan_conflict ref.turn=?turn ref.result=?result"
+
+@source.withdraw_legacy_plan graph.rule stage=23
+  when="ground.source_application turn=?turn"
+  when="plan.text_goal id=?legacy source=?turn count.source_application=0"
+  consume=?legacy
+
+@source.publish_unary_goal graph.rule stage=22
+  when="ground.source_text_payload turn=?turn result=?result first=?first count.second=0 mode=?mode text=?text"
+  when="ground.source_tape_seal id=?seal turn=?turn result=?result"
+  collect="sem.source_application turn=?turn result=?result first=?first count.second=0 operation=?mode as=?sources"
+  collect="plan.text_goal source=?turn mode=?mode text=?text count.argument=0 project=application as=?legacy"
+  unless="ground.source_plan_conflict turn=?turn result=?result"
+  emit="plan.text_goal ref.source=?turn refs.source_application=?sources ref.source_seal=?seal refs.legacy_application=?legacy mode=?mode string.text=?text"
+
+@source.publish_binary_goal graph.rule stage=22
+  when="ground.source_text_payload turn=?turn result=?result first=?first second=?second mode=?mode text=?text argument=?argument"
+  when="ground.source_tape_seal id=?seal turn=?turn result=?result"
+  collect="sem.source_application turn=?turn result=?result first=?first second=?second operation=?mode as=?sources"
+  collect="plan.text_goal source=?turn mode=?mode text=?text argument=?argument project=application as=?legacy"
+  unless="ground.source_plan_conflict turn=?turn result=?result"
+  emit="plan.text_goal ref.source=?turn refs.source_application=?sources ref.source_seal=?seal refs.legacy_application=?legacy mode=?mode string.text=?text string.argument=?argument"
+
+@source.trailing_residual graph.rule stage=8
+  when="ground.source_cursor turn=?turn result=?result form=?form frame=?frame next=?index count.remaining=0"
+  when="source.item id=?item result=?result turn=?turn index=?index"
+  unless="ground.source_application turn=?turn result=?result"
+  emit="sem.source_form_residual ref.turn=?turn ref.result=?result ref.form=?form ref.frame=?frame ref.item=?item reason=trailing_input"
+
+@source.unmatched_slot_residual graph.rule stage=8
+  when="ground.source_cursor id=?cursor turn=?turn result=?result form=?form frame=?frame next=?index first.remaining=?slot all.use=?uses"
+  when="sem.source_slot id=?slot count.optional=0"
+  when="ground.source_slot_use inside.id=?uses slot=?verb_slot"
+  when="sem.source_slot id=?verb_slot kind=verb"
+  collect="source.item result=?result turn=?turn index=?index as=?items"
+  unless="ground.source_slot_use cursor=?cursor slot=?slot"
+  unless="ground.source_application turn=?turn result=?result"
+  emit="sem.source_form_residual ref.turn=?turn ref.result=?result ref.form=?form ref.frame=?frame refs.item=?items reason=missing_or_unlicensed_slot"
+
+@source.conflict_residual graph.rule stage=22
+  when="ground.source_plan_conflict turn=?turn result=?result"
+  when="ground.source_application turn=?turn result=?result form=?form frame=?frame"
+  emit="sem.source_form_residual ref.turn=?turn ref.result=?result ref.form=?form ref.frame=?frame reason=competing_mappings"

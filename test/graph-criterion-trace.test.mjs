@@ -49,6 +49,7 @@ const fields = (wire, keys) => keys.map((key) => attrFirst(wire, key));
 
 function inspect(turn, outcome) {
   assert.deepEqual(turn.stages.map(({ name, status }) => [name, status]), [
+    ['source_analysis', 'quiescent'],
     ['syntax_to_semantics', 'quiescent'],
     ['expression_analysis', 'quiescent'], ['expression_validation', 'quiescent'],
     ['syntax_to_plan', 'quiescent'], ['plan_refinement', 'quiescent'], ['plan_to_tool', 'quiescent'],

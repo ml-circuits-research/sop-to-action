@@ -84,7 +84,9 @@ test('bounded text commands traverse syntax, plan, native execution, and CNL rea
       const reply = output(result, 'chat.reply');
       assert.deepEqual(['source', 'mode', 'text', 'argument'].map((key) => attrFirst(goal, key)),
         ['turn.input', mode, source, argument]);
-      assert.ok(result.circuit.get(attrFirst(goal, 'syntax')));
+      const proof = attrFirst(goal, 'source_application');
+      if (proof) assert.equal(result.circuit.get(proof).type, 'sem.source_application');
+      else assert.ok(result.circuit.get(attrFirst(goal, 'syntax')));
       assert.equal(attrFirst(step, 'goal'), goal.id);
       assert.equal(attrFirst(call, 'input'), step.id);
       assert.equal(attrFirst(transformed, 'step'), step.id);
@@ -93,10 +95,10 @@ test('bounded text commands traverse syntax, plan, native execution, and CNL rea
   });
 });
 
-test('text transformation requires both syntax evidence and explicit input boundaries', async () => {
+test('text transformation requires complete authority and explicit input boundaries', async () => {
   await withSession(async (turn) => {
     for (const [text, syntax] of [
-      ['Repeat "alpha".', ''],
+      ['Say "alpha".', ''],
       ['Repeat the summary.', repeatPart],
       ['He said Repeat "alpha".', repeatPart],
       ['Do not repeat "alpha".', repeatPart],
@@ -113,7 +115,7 @@ test('text transformation requires both syntax evidence and explicit input bound
 `],
       ['Count occurrences of "aba".', countLiterals],
       ['Does "cat" occur in "cat"?', countLiterals],
-      ['Repeat "alpha".', repeatPart + '\n@x2 syntax.clause form=imperative verb="Repeat" complement=$x1'],
+      ['Say "alpha".', repeatPart.replace('Repeat', 'Say') + '\n@x2 syntax.clause form=imperative verb="Say" complement=$x1'],
       ['Say ping after each word in: red green.', '@x0 syntax.clause form=imperative verb="Say"'],
     ]) {
       const result = await turn(text, syntax);

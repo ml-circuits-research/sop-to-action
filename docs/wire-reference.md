@@ -1306,8 +1306,11 @@ Inherits `plan.text_payload` and adds provenance references.
 | `text` | 1 | string | Literal text captured from the source. |
 | `argument` | 0–1 | string | Literal substring to count or text to insert. Required by those two modes. |
 | `source` | 1 | ref to `turn.input` | Original turn containing the command and payload. |
-| `syntax` | 1 | ref to `syntax.clause` | Clause supplying syntactic evidence for the command. |
+| `syntax` | 0–1 | ref to `syntax.clause` | Clause supplying syntactic evidence for the command. |
 | `application` | 0–1 | ref to `ground.application_authority` | Shared ordered argument authority when the command is compiled as an application. |
+| `source_application` | 0+ | ref to `sem.source_application` | Complete declared source forms that agree on exact action and ordered quote intervals. |
+| `source_seal` | 0–1 | ref to `ground.source_tape_seal` | Required validation evidence for the source-form authority path. |
+| `legacy_application` | 0+ | ref to `ground.application_authority` | Independent syntax-backed application that agreed on the same literal intervals and result. |
 
 ### `ground.text_candidate`
 
@@ -1319,8 +1322,11 @@ Internal grounding candidate. Inherits all `plan.text_goal` slots and adds none.
 | `text` | 1 | string | Literal text captured from the source. |
 | `argument` | 0–1 | string | Literal substring to count or text to insert. Required by those two modes. |
 | `source` | 1 | ref to `turn.input` | Original turn containing the command and payload. |
-| `syntax` | 1 | ref to `syntax.clause` | Clause supplying syntactic evidence for the command. |
+| `syntax` | 0–1 | ref to `syntax.clause` | Clause supplying syntactic evidence for the command. |
 | `application` | 0–1 | ref to `ground.application_authority` | Shared ordered argument authority when the command is compiled as an application. |
+| `source_application` | 0+ | ref to `sem.source_application` | Complete declared source forms that agree on exact action and ordered quote intervals. |
+| `source_seal` | 0–1 | ref to `ground.source_tape_seal` | Required validation evidence for the source-form authority path. |
+| `legacy_application` | 0+ | ref to `ground.application_authority` | Independent syntax-backed application that agreed on the same literal intervals and result. |
 
 ### `plan.text_step`
 
@@ -3386,6 +3392,8 @@ Connects an activation type to a native primitive. The type must be a declared i
 
 | Stage | Activation type | Native primitive |
 | --- | --- | --- |
+| `source_analysis` | `tool.scan_source` | `scan_source` |
+| `expression_analysis` | `tool.scan_source` | `scan_source` |
 | `expression_analysis` | `tool.parse_expression_ir` | `parse_expression_ir` |
 | `syntax_to_plan` | `ground.path_probe` | `read_graph_path` |
 | `plan_refinement` | `plan.state_search` | `search_state_space` |
@@ -5175,3 +5183,370 @@ Internal preflight fold over the original structural reference inventory. Repeat
 | `layout` | 1 | ref to `tool.action_layout_result` | Layout whose original structure is being counted. |
 | `pending` | 0+ | ref to `syntax.clause` or `syntax.relation` or `syntax.coordination` | Original syntax owners whose references have yet to be counted. |
 | `child` | 0+ | ref to original syntax wires | Structural reference occurrences counted so far. |
+
+## Source regions and literal forms
+
+Source analysis precedes semantic interpretation. The scanner establishes physical quote identity independently of reader syntax. A source form consumes the entire ordered tape under declarative slot and port rules. Its text goal carries both a semantic application and the independent source seal. The syntax-backed path retains the original governing clause. When both paths agree on the selected physical role intervals, the plan records both proofs.
+
+The installed source forms admit affirmative repetition, reversal, and counting with quoted arguments. An outside command or undeclared option keeps the source form open. Separate formatter instructions still require their existing independently grounded scope.
+
+### `source.delimiter_policy`
+
+Declares paired delimiters, ignored delimiters inside words and scanner resource settings. It contains no action vocabulary.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `open` | 1+ | string | Literal opening delimiters in declaration order. |
+| `close` | 1+ | string | Literal closing delimiters paired by declaration position. |
+| `reject` | 0+ | string | Recognized but unsupported delimiter characters. |
+| `in_word` | 0+ | string | Characters whose in-word occurrence belongs to the word. |
+| `escape` | 0–1 | string | Optional character that shields a declared delimiter or itself inside a literal. |
+| `max_depth` | 1 | integer | Maximum nesting depth under the policy. |
+| `whitespace` | 1 | `ecmascript` | Declared whitespace classification used for physical gaps. |
+
+### `tool.scan_source`
+
+Native physical source inspection activation. Its inventory names the exact raw turn, policy, optional supplied-passage record, original syntax and lexical occurrences.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Original unmodified turn. |
+| `policy` | 1 | ref to `source.delimiter_policy` | Declared physical delimiter policy. |
+| `passage` | 0–1 | ref to `turn.passage` | Existing supplied-passage envelope, whose content is excluded from this method. |
+| `input` | 1+ | ref to `turn.input` or `source.delimiter_policy` or `turn.passage` or `turn.lexical_span` or `syntax.clause` or `syntax.nominal` or `syntax.relation` or `syntax.coordination` | Exact original input-wire inventory. |
+
+### `source.scan_result`
+
+Native physical inspection result for an unchanged raw turn. A successful quoted scan has an ordered outer tape and exact literal regions.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `query` | 1 | ref to `tool.scan_source` | Original source-scan activation. |
+| `turn` | 1 | ref to `turn.input` | Original unmodified turn. |
+| `policy` | 1 | ref to `source.delimiter_policy` | Declared physical delimiter policy. |
+| `input_text` | 1 | string | Complete original raw input text. |
+| `status` | 1 | `plain`, `verified`, `invalid`, `limit`, `excluded` | Physical scan status. |
+| `reason` | 0–1 | `inventory`, `policy`, `mismatched_delimiter`, `unsupported_delimiter`, `unclosed_delimiter`, `text`, `regions`, `outside_atoms`, `input_inventory`, `nesting`, `supplied_passage` | Specific reason for a limited, malformed or unresolved interpretation. |
+| `region` | 0+ | ref to `source.literal_region` | Original literal-container region or ordered region inventory. |
+| `item` | 0+ | ref to `source.item` | Original matched item or ordered original tape inventory. |
+| `occurrence` | 0+ | ref to `source.occurrence` | Exact original lexical occurrence index or source-snapshot inventory. |
+| `trailing_gap` | 0–1 | string | Exact whitespace after the final tape item. |
+
+### `source.literal_region`
+
+Verified opaque quoted body and its enclosing delimiter interval. Its physical identity comes from the original turn and complete container bounds.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `query` | 1 | ref to `tool.scan_source` | Original source-scan activation. |
+| `result` | 1 | ref to `source.scan_result` | Original native source-scan result. |
+| `turn` | 1 | ref to `turn.input` | Original unmodified turn. |
+| `policy` | 1 | ref to `source.delimiter_policy` | Declared physical delimiter policy. |
+| `index` | 1 | integer | Zero-based source order. |
+| `container_start` | 1 | integer | Inclusive UTF-16 start of the complete quote, including the opening delimiter. |
+| `container_end` | 1 | integer | Exclusive UTF-16 end of the complete quote, including the closing delimiter. |
+| `start` | 1 | integer | Inclusive UTF-16 start. |
+| `end` | 1 | integer | Exclusive UTF-16 end. |
+| `text` | 1 | string | Exact original lexical or literal payload text. |
+
+### `source.item`
+
+One ordered outside word or punctuation item, or one opaque top-level literal reference. Its gap is the exact whitespace before the item.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `query` | 1 | ref to `tool.scan_source` | Original source-scan activation. |
+| `result` | 1 | ref to `source.scan_result` | Original native source-scan result. |
+| `turn` | 1 | ref to `turn.input` | Original unmodified turn. |
+| `index` | 1 | integer | Zero-based source order. |
+| `kind` | 1 | `word`, `punct`, `literal` | Physical tape item category or declared grammar-slot kind. |
+| `start` | 1 | integer | Inclusive UTF-16 start. |
+| `end` | 1 | integer | Exclusive UTF-16 end. |
+| `gap` | 1 | string | Exact raw whitespace preceding this tape item. |
+| `text` | 0–1 | string | Exact original lexical or literal payload text. |
+| `region` | 0–1 | ref to `source.literal_region` | Original literal-container region or ordered region inventory. |
+
+### `source.occurrence`
+
+Native snapshot of an original lexical occurrence. The scanner preserves original field ownership and classifies its physical relation to a quote.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Original unmodified turn. |
+| `source` | 1 | ref to `syntax.nominal` or `syntax.clause` or `syntax.relation` or `syntax.coordination` | Original syntax owner of this field occurrence. |
+| `field` | 1 | atom | Lexical slot of the original syntax wire. |
+| `occurrence` | 1 | integer | Exact original lexical occurrence index or source-snapshot inventory. |
+| `first` | 1 | integer | First aligned token position or first region in declared tool-port order. |
+| `last` | 1 | integer | Last aligned token position. |
+| `last_start` | 0–1 | integer | UTF-16 start of the final aligned token, when present. |
+| `start` | 1 | integer | Inclusive UTF-16 start. |
+| `end` | 1 | integer | Exclusive UTF-16 end. |
+| `text` | 1 | string | Exact original lexical or literal payload text. |
+| `penultimate_end` | 0–1 | integer | UTF-16 end of the preceding token, when present. |
+| `query` | 1 | ref to `tool.scan_source` | Original source-scan activation. |
+| `result` | 1 | ref to `source.scan_result` | Original native source-scan result. |
+| `origin` | 1 | ref to `turn.lexical_span` | Exact original native or lexical occurrence reference. |
+| `owner_value` | 0+ | string | Exact ordered original syntax field values, when verified. |
+| `scope` | 1 | `outside`, `literal`, `crossing`, `unverified` | Physical relation between this occurrence and original quotes. |
+| `region` | 0–1 | ref to `source.literal_region` | Original literal-container region or ordered region inventory. |
+
+### `sem.source_slot`
+
+Declares one grammatical slot in a source form. The operation word, literal roles, wrapper and relation positions can draw vocabulary from an action frame.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `kind` | 1 | `verb`, `word`, `object`, `marked`, `relation`, `wrapper`, `wrapper_relation` | Physical tape item category or declared grammar-slot kind. |
+| `word` | 0+ | string | Declared vocabulary permitted at this slot. |
+| `optional` | 0–1 | boolean | Whether this grammar slot can be skipped. |
+
+### `sem.source_form`
+
+An ordered grammar over the unquoted tape and opaque literal items, shared by one or more declared action frames.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `frame` | 1+ | ref to `sem.action_frame` | Declared action frame or frames eligible for the form. |
+| `slot` | 1+ | ref to `sem.source_slot` | Exact grammar slot or ordered slot inventory. |
+
+### `ground.source_cursor`
+
+Internal monotone source-form state. It records the next tape position, remaining slots and original uses already matched.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Original unmodified turn. |
+| `result` | 1 | ref to `source.scan_result` | Original native source-scan result. |
+| `form` | 1 | ref to `sem.source_form` | Declared grammar form whose source proof is being reconstructed. |
+| `frame` | 1 | ref to `sem.action_frame` | Declared action frame or frames eligible for the form. |
+| `next` | 1 | integer | Next canonical tape position to consume. |
+| `remaining` | 0+ | ref to `sem.source_slot` | Original grammar slots still to consume. |
+| `use` | 0+ | ref to `ground.source_slot_use` | Original matched source-slot evidence in consumption order. |
+
+### `ground.source_slot_use`
+
+Internal evidence that one exact source item matched one declared slot. An opaque role slot additionally identifies its physical literal and role.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `cursor` | 1 | ref to `ground.source_cursor` | Specific source-form state that licensed this match. |
+| `item` | 1 | ref to `source.item` | Original matched item or ordered original tape inventory. |
+| `slot` | 1 | ref to `sem.source_slot` | Exact grammar slot or ordered slot inventory. |
+| `next` | 1 | integer | Next canonical tape position to consume. |
+| `region` | 0–1 | ref to `source.literal_region` | Original literal-container region or ordered region inventory. |
+| `role` | 0–1 | ref to `sem.action_role_spec` | Declared action role for an opaque argument. |
+
+### `sem.source_application`
+
+Provisional complete source-form interpretation with the original physical role regions in tool input order. Its own grammar can license a plan without an original reader clause.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Original unmodified turn. |
+| `result` | 1 | ref to `source.scan_result` | Original native source-scan result. |
+| `form` | 1 | ref to `sem.source_form` | Declared grammar form whose source proof is being reconstructed. |
+| `frame` | 1 | ref to `sem.action_frame` | Declared action frame or frames eligible for the form. |
+| `mapping` | 1 | ref to `sem.action_port_map` | Declared operation and role-to-tool port map. |
+| `operation` | 1 | `repeat`, `reverse`, `count` | Selected text operation. |
+| `first` | 1 | ref to `source.literal_region` | First aligned token position or first region in declared tool-port order. |
+| `second` | 0–1 | ref to `source.literal_region` | Second literal region in declared tool-port order, when present. |
+
+### `ground.source_application`
+
+Internal reconstruction of a complete source-form interpretation. Inherits its full semantic tuple.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Original unmodified turn. |
+| `result` | 1 | ref to `source.scan_result` | Original native source-scan result. |
+| `form` | 1 | ref to `sem.source_form` | Declared grammar form whose source proof is being reconstructed. |
+| `frame` | 1 | ref to `sem.action_frame` | Declared action frame or frames eligible for the form. |
+| `mapping` | 1 | ref to `sem.action_port_map` | Declared operation and role-to-tool port map. |
+| `operation` | 1 | `repeat`, `reverse`, `count` | Selected text operation. |
+| `first` | 1 | ref to `source.literal_region` | First aligned token position or first region in declared tool-port order. |
+| `second` | 0–1 | ref to `source.literal_region` | Second literal region in declared tool-port order, when present. |
+
+### `ground.source_tape_seal`
+
+Read-only validation seal for the complete original turn, query and inventories after separately scoped scan results agree.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Original unmodified turn. |
+| `result` | 1 | ref to `source.scan_result` | Original native source-scan result. |
+| `recheck` | 1 | ref to `source.scan_result` | Independent analysis-stage scan of the same raw input. |
+| `policy` | 1 | ref to `source.delimiter_policy` | Declared physical delimiter policy. |
+| `input_text` | 1 | string | Complete original raw input text. |
+| `item` | 1+ | ref to `source.item` | Original matched item or ordered original tape inventory. |
+| `region` | 1+ | ref to `source.literal_region` | Original literal-container region or ordered region inventory. |
+| `occurrence` | 0+ | ref to `source.occurrence` | Exact original lexical occurrence index or source-snapshot inventory. |
+| `trailing_gap` | 1 | string | Exact whitespace after the final tape item. |
+| `query` | 1 | ref to `tool.scan_source` | Original source-scan activation. |
+| `input` | 1+ | ref | Exact original input-wire inventory. |
+
+### `ground.source_item_seal`
+
+Read-only validation seal of one exact tape item. Inherits the native item tuple.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `query` | 1 | ref to `tool.scan_source` | Original source-scan activation. |
+| `result` | 1 | ref to `source.scan_result` | Original native source-scan result. |
+| `turn` | 1 | ref to `turn.input` | Original unmodified turn. |
+| `index` | 1 | integer | Zero-based source order. |
+| `kind` | 1 | `word`, `punct`, `literal` | Physical tape item category or declared grammar-slot kind. |
+| `start` | 1 | integer | Inclusive UTF-16 start. |
+| `end` | 1 | integer | Exclusive UTF-16 end. |
+| `gap` | 1 | string | Exact raw whitespace preceding this tape item. |
+| `text` | 0–1 | string | Exact original lexical or literal payload text. |
+| `region` | 0–1 | ref to `source.literal_region` | Original literal-container region or ordered region inventory. |
+| `origin` | 1 | ref to `source.item` | Exact original native or lexical occurrence reference. |
+
+### `ground.source_region_seal`
+
+Read-only validation seal of one exact original literal region. Inherits its native coordinates and text.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `query` | 1 | ref to `tool.scan_source` | Original source-scan activation. |
+| `result` | 1 | ref to `source.scan_result` | Original native source-scan result. |
+| `turn` | 1 | ref to `turn.input` | Original unmodified turn. |
+| `policy` | 1 | ref to `source.delimiter_policy` | Declared physical delimiter policy. |
+| `index` | 1 | integer | Zero-based source order. |
+| `container_start` | 1 | integer | Inclusive UTF-16 start of the complete quote, including the opening delimiter. |
+| `container_end` | 1 | integer | Exclusive UTF-16 end of the complete quote, including the closing delimiter. |
+| `start` | 1 | integer | Inclusive UTF-16 start. |
+| `end` | 1 | integer | Exclusive UTF-16 end. |
+| `text` | 1 | string | Exact original lexical or literal payload text. |
+| `origin` | 1 | ref to `source.literal_region` | Exact original native or lexical occurrence reference. |
+
+### `ground.source_occurrence_seal`
+
+Read-only validation seal of a native lexical occurrence snapshot.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Original unmodified turn. |
+| `source` | 1 | ref to `syntax.nominal` or `syntax.clause` or `syntax.relation` or `syntax.coordination` | Original syntax owner of this field occurrence. |
+| `field` | 1 | atom | Lexical slot of the original syntax wire. |
+| `occurrence` | 1 | integer | Exact original lexical occurrence index or source-snapshot inventory. |
+| `first` | 1 | integer | First aligned token position or first region in declared tool-port order. |
+| `last` | 1 | integer | Last aligned token position. |
+| `last_start` | 0–1 | integer | UTF-16 start of the final aligned token, when present. |
+| `start` | 1 | integer | Inclusive UTF-16 start. |
+| `end` | 1 | integer | Exclusive UTF-16 end. |
+| `text` | 1 | string | Exact original lexical or literal payload text. |
+| `penultimate_end` | 0–1 | integer | UTF-16 end of the preceding token, when present. |
+| `query` | 1 | ref to `tool.scan_source` | Original source-scan activation. |
+| `result` | 1 | ref to `source.scan_result` | Original native source-scan result. |
+| `origin` | 1 | ref to `turn.lexical_span` | Exact original native or lexical occurrence reference. |
+| `owner_value` | 0+ | string | Exact ordered original syntax field values, when verified. |
+| `scope` | 1 | `outside`, `literal`, `crossing`, `unverified` | Physical relation between this occurrence and original quotes. |
+| `region` | 0–1 | ref to `source.literal_region` | Original literal-container region or ordered region inventory. |
+| `prior` | 1 | ref to `source.occurrence` | Original occurrence snapshot compared to the independent recheck. |
+
+### `ground.source_replayed`
+
+Internal planner evidence that an original tape item, quote region or occurrence still equals its independent seal.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `result` | 1 | ref to `source.scan_result` | Original native source-scan result. |
+| `origin` | 1 | ref to `source.item` or `source.literal_region` or `source.occurrence` | Exact original native or lexical occurrence reference. |
+
+### `sem.source_form_residual`
+
+Diagnostic for an open source form or a conflict between independently grounded operation or role assignments.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Original unmodified turn. |
+| `result` | 1 | ref to `source.scan_result` | Original native source-scan result. |
+| `form` | 1 | ref to `sem.source_form` | Declared grammar form whose source proof is being reconstructed. |
+| `frame` | 1 | ref to `sem.action_frame` | Declared action frame or frames eligible for the form. |
+| `item` | 0+ | ref to `source.item` | Original matched item or ordered original tape inventory. |
+| `reason` | 1 | `trailing_input`, `missing_or_unlicensed_slot`, `competing_mappings` | Specific reason for a limited, malformed or unresolved interpretation. |
+
+### `ground.source_word_policy`
+
+Internal vocabulary projection from a declared grammar slot and action frame under a demanded source match.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `frame` | 1 | ref to `sem.action_frame` | Declared action frame or frames eligible for the form. |
+| `slot` | 1 | ref to `sem.source_slot` | Exact grammar slot or ordered slot inventory. |
+| `word` | 1+ | string | Declared vocabulary permitted at this slot. |
+
+### `ground.source_scan_pair`
+
+Internal validation relation between the native first scan and independent recheck of that turn.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Original unmodified turn. |
+| `result` | 1 | ref to `source.scan_result` | Original native source-scan result. |
+| `recheck` | 1 | ref to `source.scan_result` | Independent analysis-stage scan of the same raw input. |
+
+### `ground.source_blocked_boundary`
+
+Internal finding that a lexical occurrence cannot govern an action or reply boundary because of its physical scope.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Original unmodified turn. |
+| `boundary` | 1 | ref to `turn.lexical_span` | Original reader occurrence proposed as a governing boundary. |
+
+### `ground.source_usable`
+
+Internal planner clearance for one source tape after current text, original inventory and all sealed records have been checked.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `result` | 1 | ref to `source.scan_result` | Original native source-scan result. |
+
+### `ground.source_text_payload`
+
+Internal candidate payload assembled from a fully verified source form and its exact mapped region order.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `mode` | 1 | `repeat`, `reverse`, `count`, `insert_after_word` | Selected text tool operation. |
+| `text` | 1 | string | Exact original lexical or literal payload text. |
+| `argument` | 0–1 | string | Exact mapped second-role payload, when present. |
+| `turn` | 1 | ref to `turn.input` | Original unmodified turn. |
+| `result` | 1 | ref to `source.scan_result` | Original native source-scan result. |
+| `first` | 1 | ref to `source.literal_region` | First aligned token position or first region in declared tool-port order. |
+| `second` | 0–1 | ref to `source.literal_region` | Second literal region in declared tool-port order, when present. |
+
+### `ground.source_plan_conflict`
+
+Internal indication that two independently complete operation or physical role assignments disagree.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Original unmodified turn. |
+| `result` | 1 | ref to `source.scan_result` | Original native source-scan result. |
+
+### `ground.source_scan_ends`
+
+Internal boundary proof that both tapes have canonical first and last positions for their verified item count.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `result` | 1 | ref to `source.scan_result` | Original native source-scan result. |
+
+### `ground.source_scan_order_conflict`
+
+Internal signal that neighboring tape entries disagree with their canonical indices.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `result` | 1 | ref to `source.scan_result` | Original native source-scan result. |
+
+### `ground.source_occurrence_owner`
+
+Internal planner evidence that the complete current source field matches the native occurrence snapshot.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `prior` | 1 | ref to `source.occurrence` | Original occurrence snapshot compared to the independent recheck. |

@@ -1,0 +1,13 @@
+@source.slot.command sem.source_slot kind=verb
+@source.slot.polite sem.source_slot kind=word word="please" optional=true
+@source.slot.colon sem.source_slot kind=word word=":" optional=true
+@source.slot.object sem.source_slot kind=object
+@source.slot.marked sem.source_slot kind=marked
+@source.slot.relation sem.source_slot kind=relation
+@source.slot.wrapper sem.source_slot kind=wrapper
+@source.slot.wrapper_relation sem.source_slot kind=wrapper_relation
+@source.slot.terminal sem.source_slot kind=word word="." word="!" word="?" optional=true
+
+@source.form.unary sem.source_form frame=$action.repeat frame=$action.reverse slot=$source.slot.polite slot=$source.slot.command slot=$source.slot.colon slot=$source.slot.object slot=$source.slot.terminal
+@source.form.binary sem.source_form frame=$action.count slot=$source.slot.polite slot=$source.slot.command slot=$source.slot.object slot=$source.slot.relation slot=$source.slot.marked slot=$source.slot.terminal
+@source.form.wrapped_binary sem.source_form frame=$action.count slot=$source.slot.polite slot=$source.slot.command slot=$source.slot.wrapper slot=$source.slot.wrapper_relation slot=$source.slot.object slot=$source.slot.relation slot=$source.slot.marked slot=$source.slot.terminal

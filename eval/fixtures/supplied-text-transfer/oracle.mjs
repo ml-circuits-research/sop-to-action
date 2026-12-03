@@ -2,6 +2,7 @@ import { attrFirst as a, attrValues as values, readVal } from '../../../src/core
 
 const normal = text => (text ?? '').trim().replace(/\s+/gu, ' ');
 const sentences = new Intl.Segmenter('en',{granularity:'sentence'});
+const taskScopes = new Set(['tool_execution', 'result_to_reply']);
 const chunks = text => Array.from(sentences.segment(text), row=>normal(row.segment)).filter(Boolean);
 
 function subsequence(selected, source) {
@@ -79,6 +80,7 @@ export function verify(row, turn) {
   if(family==='control'){
     const passages=circuit.byType('turn.passage');
     const consumed=circuit.byType('exec.receipt').some(receipt=>{
+      if (!taskScopes.has(a(receipt, 'scope'))) return false;
       const activation=circuit.get(a(receipt,'activation'));
       if(!activation?.type.startsWith('tool.'))return false;
       const linked=reachable(circuit,activation);
@@ -92,7 +94,7 @@ export function verify(row, turn) {
   const emitted=receipts.some(wire=>{
     const activation=circuit.get(a(wire,'activation'));
     return activation && a(wire,'operation')===activation.type && values(wire,'writes').includes(effect?.id)
-      && ['tool_execution','result_to_reply'].includes(a(wire,'scope')) && sourceBound(row,circuit,activation);
+      && taskScopes.has(a(wire,'scope')) && sourceBound(row,circuit,activation);
   });
   const render=circuit.byType('cnl.render').find(wire=>values(wire,'input').includes(effect?.id) && values(wire,'input').includes(a(chat,'template')));
   const realized=render && receipts.some(wire=>a(wire,'activation')===render.id && a(wire,'operation')===render.type

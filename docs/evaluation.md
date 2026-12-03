@@ -1,5 +1,29 @@
 # Evaluate a stage and a conversation
 
+## Source-first quoted actions
+
+The source-first implementation was evaluated against `99cc180` on a frozen panel of 32 live-captured requests and 16 authored reader overrides. Verified delivery checks the exact operands, UTF-16 source intervals, declared operation, tool result and public reply. The paired run reuses the original reader outputs.
+
+| Frozen measurement | Baseline | Candidate |
+| --- | ---: | ---: |
+| Exact live positive replies | 5/19 | 15/19 |
+| Exact typed positive replies | 2/10 | 8/10 |
+| Exact typed positive replies with empty reader syntax | 0/5 | 3/5 |
+| Live controls meeting original abstention gold | 9/9 | 8/9 |
+| Typed controls meeting original abstention gold | 4/4 | 3/4 |
+| Exact native-invalid live outcomes | 0/4 | 4/4 |
+| Exact native-invalid typed outcomes | 0/2 | 2/2 |
+
+All 15 live unformatted positives delivered exactly. Thirteen used the independently verified source form and two retained a legacy path. All four live formatter requests and both typed formatter requests had valid source tapes but failed before source-form authority. One of the four live suffix pairs had a working baseline plain request. The other three did not. Blank payloads and an empty needle earned native-invalid credit only when the unchanged input reached the tool and it returned the explicit invalid status without a value. [Frozen panel and reproduction](https://github.com/ml-circuits-research/sop-to-action/tree/main/eval/fixtures/source-region-transfer)
+
+The control missed in each candidate stratum expects abstention on balanced nested delimiters. The candidate repeated the exact enclosing literal. No inner operation executed. Both outcomes remain failures under the original control gold.
+
+The earlier literal panel rose from **5/20 to 16/20 live** and from **1/8 to 7/8 typed** in development replay using provenance-aware checks against unchanged answer gold. The earlier action-text subset rose from **4/8 to 6/8 live** and stayed at **4/4 typed**. The previous rubric still appears in the evidence and can mark replies unverified when a source-form goal has no reader-clause owner. No previously correct tool delivery was lost under the provenance-aware check. These are bounded transfer results. They do not establish improved broad dialogue performance. [Source contracts and measurements](source-regions-proposal.md) · [Prior-panel receipts](https://github.com/ml-circuits-research/sop-to-action/tree/main/eval/fixtures/source-region-transfer)
+
+In the earlier supplied-text controls, a source observation can reference a passage while excluding it from quoted-action compilation. The control oracle now shares the positive oracle’s execution scopes, `tool_execution` and `result_to_reply`, when it counts passage-linked receipts. Existing edit and extraction activations still fail a negative control. This corrects a false routing signal on unchanged replies and statuses. The frozen gold and raw before-results remain available for comparison. [Supplied-text oracle and tests](https://github.com/ml-circuits-research/sop-to-action/tree/main/eval/fixtures/supplied-text-transfer)
+
+## Earlier iterations
+
 The quoted-data ownership iteration passes **442 tests** and **1,526 intermediate cases** but regresses on a new frozen panel: live delivery **7/20 → 5/20**, typed delivery **3/8 → 1/8**, with **10/10** and **6/6** controls safe. All retained deliveries have independently checked literal-source authority. The older quoted-count case recovers, but both new losses occur before an executable tool. The mixed **1,368-turn** replay retains all public replies and statuses and its **46 complete paths**. [Mechanism, failed transfer, performance and proposed earlier source analysis](literal-ownership.md) · [Frozen evidence and reproduction](https://github.com/ml-circuits-research/sop-to-action/tree/main/eval/fixtures/literal-owner-transfer)
 
 The action-argument iteration adds one SOP role interpreter shared by arithmetic and literal text counting. The independent 27-turn panel improves exact delivery **4/18 → 7/18**, with **9/9** controls safe. Arithmetic rises **1/10 → 4/10**; count stays **3/8**, with one gain and one lost quoted-payload case. The independent typed panel improves **4/8 → 6/8**, retaining **5/5** safe controls. The loss and unsupported structures remain explicit. [Mechanism, validation attempts and limitations](action-application.md) · [Frozen inputs, receipts and reproduction](https://github.com/ml-circuits-research/sop-to-action/tree/main/eval/fixtures/action-role-transfer)

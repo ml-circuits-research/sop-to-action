@@ -3,6 +3,7 @@ import { formatSop, parseSop, readVal } from '../src/core/sop.mjs';
 const colors = [109, 151, 110, 144, 108, 139, 146, 152];
 const descriptions = {
   admission: 'English input and syntax from the external reader',
+  source_analysis: 'Scan original source regions and keep quoted values opaque before semantic interpretation',
   syntax_to_semantics: 'Align source constituents, bind candidate argument roles and verify references',
   expression_analysis: 'Parse exact operand intervals and independently recheck declared source layouts',
   expression_validation: 'Seal native source snapshots and verify expression coverage and binding powers',

@@ -1,5 +1,6 @@
 @surface.publish graph.rule stage=1
   when="ground.surface_relation_shape turn=?turn edge=?edge parser_owner=?parser surface_owner=?surface target=?target owner_span=?owner_span marker_span=?marker_span target_span=?target_span policy=?policy mode=?mode all.root=?roots all.path=?paths all.edge_path=?edge_paths"
   when="ground.surface_site id=?site turn=?turn owner=?surface owner_span=?owner_span policy=?policy"
+  unless="ground.source_blocked_boundary turn=?turn boundary=?owner_span"
   emit="sem.surface_relation as=?relation ref.turn=?turn ref.edge=?edge ref.parser_owner=?parser ref.surface_owner=?surface ref.target=?target ref.owner_span=?owner_span ref.marker_span=?marker_span ref.target_span=?target_span ref.policy=?policy mode=?mode refs.root=?roots refs.path=?paths refs.edge_path=?edge_paths"
   emit="ground.surface_relation ref.evidence=?relation ref.site=?site"

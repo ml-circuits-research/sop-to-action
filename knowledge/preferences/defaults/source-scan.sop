@@ -1,0 +1,8 @@
+@source.delimiters.default source.delimiter_policy
+  open="\"" close="\"" open="“" close="”"
+  reject="'" reject="‘" reject="’" reject="«" reject="»" reject="‹" reject="›" reject="`"
+  reject="‚" reject="‛" reject="„" reject="‟" reject="⹂" reject="「" reject="」" reject="『" reject="』"
+  reject="〝" reject="〞" reject="〟" reject="﹁" reject="﹂" reject="﹃" reject="﹄"
+  reject="＂" reject="＇" reject="｢" reject="｣"
+  in_word="'" in_word="’"
+  escape="\\" max_depth=8 whitespace=ecmascript

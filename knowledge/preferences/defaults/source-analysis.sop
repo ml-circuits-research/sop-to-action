@@ -1,0 +1,1 @@
+@budget.source_analysis wire.stage_preference stage=source_analysis max_waves=8 max_firings=64

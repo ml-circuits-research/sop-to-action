@@ -1,0 +1,101 @@
+# Compile declared vocabulary from the existing action frame, role and
+# marker policies. These are grammar slots, not full-utterance patterns.
+@source.command_word graph.rule
+  when="ground.source_cursor frame=?frame form=?form next=0"
+  when="sem.source_form id=?form frame=?frame slot=?slot"
+  when="sem.source_slot id=?slot kind=verb"
+  when="sem.action_frame id=?frame verb=?word"
+  emit="ground.source_word_policy ref.frame=?frame ref.slot=?slot string.word=?word"
+
+@source.fixed_word graph.rule
+  when="ground.source_cursor frame=?frame form=?form next=0"
+  when="sem.source_form id=?form frame=?frame slot=?slot"
+  when="sem.source_slot id=?slot kind=word word=?word"
+  emit="ground.source_word_policy ref.frame=?frame ref.slot=?slot string.word=?word"
+
+@source.marked_relation graph.rule
+  when="ground.source_cursor frame=?frame form=?form next=0"
+  when="sem.source_form id=?form frame=?frame slot=?slot"
+  when="sem.source_slot id=?slot kind=relation"
+  when="sem.action_frame id=?frame marked=?role"
+  when="sem.action_role_spec id=?role marker=?word"
+  emit="ground.source_word_policy ref.frame=?frame ref.slot=?slot string.word=?word"
+
+@source.wrapper_word graph.rule
+  when="ground.source_cursor frame=?frame form=?form next=0"
+  when="sem.source_form id=?form frame=?frame slot=?slot"
+  when="sem.source_slot id=?slot kind=wrapper"
+  when="sem.action_frame id=?frame object=?role"
+  when="sem.action_role_spec id=?role wrapper=?word"
+  emit="ground.source_word_policy ref.frame=?frame ref.slot=?slot string.word=?word"
+
+@source.wrapper_relation_word graph.rule
+  when="ground.source_cursor frame=?frame form=?form next=0"
+  when="sem.source_form id=?form frame=?frame slot=?slot"
+  when="sem.source_slot id=?slot kind=wrapper_relation"
+  when="sem.action_frame id=?frame object=?role"
+  when="sem.action_role_spec id=?role wrapper_marker=?word"
+  emit="ground.source_word_policy ref.frame=?frame ref.slot=?slot string.word=?word"
+
+@source.start_form graph.rule
+  when="source.scan_result id=?result turn=?turn query=?query status=verified"
+  when="exec.receipt scope=source_analysis operation=tool.scan_source activation=?query writes=?result"
+  when="sem.source_form id=?form frame=?frame all.slot=?slots"
+  when="sem.action_frame id=?frame verb=?verb"
+  when="source.item result=?result turn=?turn kind=word range.index=\"0 1\" fold.text=?verb"
+  unless="turn.passage turn=?turn"
+  emit="ground.source_cursor ref.turn=?turn ref.result=?result ref.form=?form ref.frame=?frame next=0 refs.remaining=?slots"
+
+@source.skip_optional_slot graph.rule stage=3
+  when="ground.source_cursor turn=?turn result=?result form=?form frame=?frame next=?index first.remaining=?slot rest.remaining=?rest all.use=?uses"
+  when="sem.source_slot id=?slot optional=true"
+  emit="ground.source_cursor ref.turn=?turn ref.result=?result ref.form=?form ref.frame=?frame next=?index refs.remaining=?rest refs.use=?uses"
+
+@source.match_word graph.rule stage=3
+  when="ground.source_cursor id=?cursor turn=?turn result=?result frame=?frame next=?index first.remaining=?slot"
+  when="ground.source_word_policy frame=?frame slot=?slot word=?word"
+  when="source.item id=?item result=?result turn=?turn index=?index next.index=?next fold.text=?word inside.kind=\"word punct\""
+  when="source.scan_result id=?result item=?item"
+  emit="ground.source_slot_use ref.cursor=?cursor ref.item=?item ref.slot=?slot next=?next"
+
+@source.match_object graph.rule stage=3
+  when="ground.source_cursor id=?cursor turn=?turn result=?result frame=?frame next=?index first.remaining=?slot"
+  when="sem.source_slot id=?slot kind=object"
+  when="sem.action_frame id=?frame object=?role"
+  when="sem.action_role_spec id=?role port=object codec=quoted"
+  when="source.item id=?item result=?result turn=?turn index=?index next.index=?next kind=literal region=?region"
+  when="source.scan_result id=?result item=?item region=?region"
+  when="source.literal_region id=?region result=?result turn=?turn"
+  emit="ground.source_slot_use ref.cursor=?cursor ref.item=?item ref.slot=?slot next=?next ref.region=?region ref.role=?role"
+
+@source.match_marked graph.rule stage=3
+  when="ground.source_cursor id=?cursor turn=?turn result=?result frame=?frame next=?index first.remaining=?slot"
+  when="sem.source_slot id=?slot kind=marked"
+  when="sem.action_frame id=?frame marked=?role"
+  when="sem.action_role_spec id=?role port=marked codec=quoted"
+  when="source.item id=?item result=?result turn=?turn index=?index next.index=?next kind=literal region=?region"
+  when="source.scan_result id=?result item=?item region=?region"
+  when="source.literal_region id=?region result=?result turn=?turn"
+  emit="ground.source_slot_use ref.cursor=?cursor ref.item=?item ref.slot=?slot next=?next ref.region=?region ref.role=?role"
+
+@source.advance_slot graph.rule stage=3
+  when="ground.source_cursor id=?cursor turn=?turn result=?result form=?form frame=?frame first.remaining=?slot rest.remaining=?rest all.use=?uses"
+  when="ground.source_slot_use id=?use cursor=?cursor slot=?slot next=?next"
+  emit="ground.source_cursor ref.turn=?turn ref.result=?result ref.form=?form ref.frame=?frame next=?next refs.remaining=?rest refs.use=?uses ref.use=?use"
+
+@source.complete_unary graph.rule stage=4
+  when="ground.source_cursor turn=?turn result=?result form=?form frame=?frame next=?length count.remaining=0 all.use=?uses"
+  when="source.scan_result id=?result count.item=?length count.region=1"
+  when="sem.action_frame id=?frame mapping=?mapping count.marked=0"
+  when="sem.action_port_map id=?mapping family=text operation=?operation inside.operation=\"repeat reverse\" first=?first_role count.second=0"
+  when="ground.source_slot_use inside.id=?uses role=?first_role region=?first"
+  emit="ground.source_application ref.turn=?turn ref.result=?result ref.form=?form ref.frame=?frame ref.mapping=?mapping operation=?operation ref.first=?first"
+
+@source.complete_binary graph.rule stage=4
+  when="ground.source_cursor turn=?turn result=?result form=?form frame=?frame next=?length count.remaining=0 all.use=?uses"
+  when="source.scan_result id=?result count.item=?length count.region=2"
+  when="sem.action_frame id=?frame mapping=?mapping count.marked=1"
+  when="sem.action_port_map id=?mapping family=text operation=count first=?first_role second=?second_role"
+  when="ground.source_slot_use inside.id=?uses role=?first_role region=?first"
+  when="ground.source_slot_use inside.id=?uses role=?second_role region=?second different.region=?first"
+  emit="ground.source_application ref.turn=?turn ref.result=?result ref.form=?form ref.frame=?frame ref.mapping=?mapping operation=count ref.first=?first ref.second=?second"

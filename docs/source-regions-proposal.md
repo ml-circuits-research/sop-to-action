@@ -1,52 +1,48 @@
 ---
-title: Proposed source regions before semantic interpretation
+title: Source regions before semantic interpretation
 ---
 
-# Proposed source regions before semantic interpretation
+# Source regions before semantic interpretation
 
-This is the next architectural experiment, not an implemented stage. Production currently has eleven stages. The [quoted-data evaluation](literal-ownership.md) shows why the next iteration should establish literal identity before action matching: requiring an interior nominal first rejects valid requests, and quoted instructions can propose unrelated semantic roles before their scope is known.
+The source-first implementation establishes quote boundaries before semantic rules propose action and presentation roles. The earlier quoted-data experiment required an interior nominal before it could recognize a literal. That experiment exposed failures in admission even when the downstream tools could perform the requested transformation. [Earlier quoted-data evaluation](literal-ownership.md)
 
-## Source evidence first
+## Physical source evidence
 
-Add a `source_analysis` stage before `syntax_to_semantics`. It would read the unchanged turn, original syntax, lexical occurrences and an SOP delimiter policy. A native scanning primitive would know delimiters, nesting, escapes and resource bounds, with no English verbs or tool meanings.
-
-Its proposed outputs are:
+`source_analysis` runs before `syntax_to_semantics` in the twelve-stage runtime. It reads the unchanged turn, original syntax, lexical occurrences and the SOP delimiter policy. The native scanner handles paired delimiters, nesting, escaping, whitespace and resource bounds. Operation vocabulary and role assignments are defined in SOP.
 
 | Evidence | Contract |
 | --- | --- |
-| Scan result | Full original text, policy, status and ordered inventory. |
-| Literal region | Original turn/query/policy, container and body UTF-16 bounds, exact bytes. Its identity is the turn plus verified container interval. |
-| Command tape | Ordered outside words/punctuation and opaque literal-region references. Interior words do not become action candidates. |
-| Occurrence snapshot | Exact original lexical tuple and owner-field inventory, classified as outside, wholly in one literal, crossing or unverified. |
+| Scan result | Full original text, policy, status and ordered inventories. |
+| Literal region | Original turn, query and policy. The body and enclosing delimiters have separate UTF-16 intervals. Literal identity comes from the turn and enclosing interval. |
+| Command tape | Ordered outside words and punctuation, with one opaque item per top-level quoted region. |
+| Occurrence snapshot | Exact original lexical occurrence and its owner-field inventory, classified as outside, within one literal, crossing a boundary or unverified. |
 
-Do not rewrite or fabricate `syntax.clause` or nominal wires. The original parse remains context with explicit source-scope diagnostics. A body without a noun, a coordinated body, or an empty reader result must not force invention of a nominal merely to identify a quoted value.
+The installed policy recognizes straight and curly double quotes. It treats a nested quote as part of its containing literal and preserves the original body bytes. Nested quotes do not create additional command positions. Mismatched or unsupported delimiters leave the source-form interpretation unresolved. When a supplied-passage envelope is present, this scanner excludes the turn from the quoted-action method. The passage retains its own source contract.
 
-Malformed or unsupported delimiters prevent this source method from claiming a complete request. A quote around an entire command cannot supply an outside governing action.
+An interior word such as “Reply” cannot govern an answer-format instruction. If a reader field crosses a delimiter, a candidate outside instruction needs an independently attested outside token at its proposed boundary. The original syntax and any unverified placements remain available as context.
 
-## A declared SOP source method
+## Declared source forms
 
-Reuse action frames, role specifications and capability port maps. Declare source forms as ordered slots: a frame verb class, a literal-role slot, a marked-relation class, an optional declared wrapper, and punctuation or presentation boundaries. These are data-driven grammar forms rather than one whole-sentence regular expression per verb.
+The installed forms cover affirmative quoted repetition, reversal and counting. Declarations specify ordered slots for the governing verb, literal roles, relation markers, a declared wrapper, and applicable polite words and punctuation. Repeat and Reverse share a one-argument form. Count's two-argument forms use the same matcher with an explicit source and search-term mapping.
 
-For example, the same one-literal form can serve declared repetition and reversal capabilities. A two-literal form can bind object and marked roles for counting; its port map still orders haystack before needle. Vocabulary belongs to the existing declarations. Optional polite words can be a shared declared class rather than separate copies of every command.
+The matcher advances one source position for each required slot. A complete interpretation accounts for the entire outside tape and every opaque operand used by the form. An extra operation or unrecognized option leaves a typed residual. Complete interpretations that agree on the operation and exact ordered literal intervals share one goal with their provenance. Conflicting complete interpretations leave no goal.
 
-A monotone SOP fold would track form, turn, next tape position, remaining slots and accumulated role evidence. Each transition consumes the exact adjacent tape item. Success requires start-to-end coverage and an unambiguous capability/role mapping. Unconsumed outside atoms become residuals. Equivalent successful methods may share a plan with distinct provenance; conflicting complete mappings require abstention.
+A reader may return a nominal, a coordination, a fragment or an empty parse for the same quoted payload. A complete source form can still emit a `plan.text_goal` linked to `sem.source_application` and `ground.source_tape_seal`. It needs no invented `syntax.clause`. The syntax-backed method remains available when its own evidence closes. A separate formatter suffix remains outside the source-only forms. Existing independently grounded syntax-backed formatting remains available.
 
-This would be a genuinely alternative source-backed authority, not a fictitious `ground.expression` or an imaginary syntax owner. Downstream goal and projection contracts must explicitly accept it. The NLU-backed method remains available where its original port evidence is complete.
+## Independent checks and limits
 
-## Semantic scope and preservation
+For a nominated source application, `expression_analysis` repeats the physical scan against the same original input inventory. `expression_validation` checks the separately scoped scans, exact turn text, tape order, literal intervals and lexical tuples. Planning reconstructs the declared form and compares the current raw turn, tape, syntax inventory and original occurrence fields against the seals before forming a tool goal. A receipt identifies which operation ran. Content equality comes from the source and tuple checks. [Wire contracts](wire-reference.md#source-regions-and-literal-forms)
 
-Only a governing occurrence proved outside quoted regions may nominate an action or answer-format instruction. An interior `Reply` or `Count` is data. A field crossing a delimiter is not wholly outside merely because part of it looks instructional; any independent suffix interpretation needs its own exact boundary and owner evidence.
+The scanner bounds a turn at 16,000 UTF-16 code units, 64 top-level literal regions and 512 outside tape atoms. It separately bounds original syntax owners and lexical occurrences at 512 each. The installed delimiter policy allows nesting to depth eight. The declared budgets are 1,024 graph firings in `expression_validation` and 2,048 in `syntax_to_plan`.
 
-A supplied-passage envelope requires separate treatment. The current runtime can align only the directive and preserve the body in `turn.passage`. That body must not be rescanned as outside command text or gain a source-only action unless an explicit policy licenses it.
+An earlier stage replay of Repeat with 500 aligned nominal heads took about 113 seconds to return the exact 3,999 UTF-16 code units. The unreleased optimized matcher returned the same body in 3.097 seconds under the current declared budgets. Validation took 0.518 seconds and planning took 0.923 seconds.
 
-Literal data may have rich or incomplete parser structure. A complete source grammar establishes the operation over its exact opaque bytes; it does not certify the linguistic truth of every interior parse edge. Aligned extra instructions outside the data remain obligations and cannot disappear under an ownership label.
+In a separate paired N500 replay using identical SOP, the matcher at `04df649` took 125.44 seconds and the optimized matcher took 3.01 seconds. Validation fell from 60.74 seconds to 0.596 seconds with 513 firings. Planning fell from 62.94 seconds to 0.905 seconds with 1,535 firings. The paired runs matched the full circuit, stage firings and witnesses, turn metadata and reply exactly. Seven mixed differential cases also matched exactly. The shared SOP digest was `31da20efbb80f618294ee508afdb9ff2473246aa55f88b6fbf00b32f7c14fd77`. These checks measure matcher behavior on the replayed inputs. Scaling to larger or structurally different circuits remains open. [Stress replay runner](https://github.com/ml-circuits-research/sop-to-action/blob/main/eval/fixtures/source-region-transfer/stress.mjs)
 
-## Validation and experiment gate
+## Frozen transfer results
 
-Recheck nominated source applications in analysis, preserving the original turn and occurrence inventory. Validation compares typed region/tape/snapshot tuples before sealing them. Planning rejoins current source bytes, the ordered slot proof, role values and read-only seals. Receipt IDs alone cannot attest source bytes.
+The current candidate was compared with `99cc180` on identical saved reader outputs and independent typed inputs. Exact positive delivery rose from 5/19 to 15/19 on the live-captured panel and from 2/10 to 8/10 on the typed panel. All 15 live unformatted positives delivered. The four live and two typed formatter variants still failed before source-form authority. [Frozen panel and reproduction](https://github.com/ml-circuits-research/sop-to-action/tree/main/eval/fixtures/source-region-transfer)
 
-Initially bound the physical scan to 64 regions and 512 outside atoms or supplied occurrence inputs. Keep the original payload opaque and resource limits explicit. Measure physical scanning, SOP matching and complete turn cost separately.
+Controls against the original gold moved from 9/9 to 8/9 live and from 4/4 to 3/4 typed. The candidate repeated the exact outer payload in the balanced nested-quote control in each stratum. No inner command ran. The oracle expected abstention, so these results remain control failures under the frozen rubric.
 
-Before default migration, compare the unchanged legacy path, masked NLU-backed path and source-form path on identical original turns. Required tests include noun/coordination/fragment/empty-reader variants over the same tape; instructions inside versus outside quotes; mismatched and whole-command quotes; extra operations; equal repeated payloads; competing complete maps; changed source snapshots; plain arithmetic; and supplied-passage controls.
-
-Preserve all frozen prior successes under the same output gold, verify no new false actions on broad controls, and use a fresh independent panel for transfer claims. The current failed-transfer receipts remain part of the record.
+On the earlier literal-ownership panel, a development replay with provenance-aware checks and the original answer gold rose from 5/20 to 16/20 live and from 1/8 to 7/8 typed. No previously correct tool delivery was lost under that check. The earlier regression and its original oracle remain part of the record. These panels measure bounded quoted actions. Broad dialogue performance requires separate evaluation. [Earlier literal-ownership results](literal-ownership.md)

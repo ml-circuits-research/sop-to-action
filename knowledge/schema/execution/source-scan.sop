@@ -1,0 +1,58 @@
+@source.delimiter_policy core.type of=source.delimiter_policy closed=true
+@source.delimiter_policy.open core.slot of=source.delimiter_policy key=open kind=string many=true required=true
+@source.delimiter_policy.close core.slot of=source.delimiter_policy key=close kind=string many=true required=true
+@source.delimiter_policy.reject core.slot of=source.delimiter_policy key=reject kind=string many=true
+@source.delimiter_policy.in_word core.slot of=source.delimiter_policy key=in_word kind=string many=true
+@source.delimiter_policy.escape core.slot of=source.delimiter_policy key=escape kind=string
+@source.delimiter_policy.max_depth core.slot of=source.delimiter_policy key=max_depth kind=integer min=1 max=16 required=true
+@source.delimiter_policy.whitespace core.slot of=source.delimiter_policy key=whitespace enum=ecmascript required=true
+
+@tool.scan_source core.type of=tool.scan_source closed=true
+@tool.scan_source.turn core.slot of=tool.scan_source key=turn kind=ref type=turn.input required=true
+@tool.scan_source.policy core.slot of=tool.scan_source key=policy kind=ref type=source.delimiter_policy required=true
+@tool.scan_source.passage core.slot of=tool.scan_source key=passage kind=ref type=turn.passage
+@tool.scan_source.input core.slot of=tool.scan_source key=input kind=ref type=turn.input type=source.delimiter_policy type=turn.passage type=turn.lexical_span type=syntax.clause type=syntax.nominal type=syntax.relation type=syntax.coordination many=true required=true
+
+@source.scan_result core.type of=source.scan_result closed=true
+@source.scan_result.query core.slot of=source.scan_result key=query kind=ref type=tool.scan_source required=true
+@source.scan_result.turn core.slot of=source.scan_result key=turn kind=ref type=turn.input required=true
+@source.scan_result.policy core.slot of=source.scan_result key=policy kind=ref type=source.delimiter_policy required=true
+@source.scan_result.input_text core.slot of=source.scan_result key=input_text kind=string required=true
+@source.scan_result.status core.slot of=source.scan_result key=status enum=plain enum=verified enum=invalid enum=limit enum=excluded required=true
+@source.scan_result.reason core.slot of=source.scan_result key=reason enum=inventory enum=policy enum=mismatched_delimiter enum=unsupported_delimiter enum=unclosed_delimiter enum=text enum=regions enum=outside_atoms enum=input_inventory enum=nesting enum=supplied_passage
+@source.scan_result.region core.slot of=source.scan_result key=region kind=ref type=source.literal_region many=true
+@source.scan_result.item core.slot of=source.scan_result key=item kind=ref type=source.item many=true
+@source.scan_result.occurrence core.slot of=source.scan_result key=occurrence kind=ref type=source.occurrence many=true
+@source.scan_result.trailing_gap core.slot of=source.scan_result key=trailing_gap kind=string
+
+@source.literal_region core.type of=source.literal_region closed=true
+@source.literal_region.query core.slot of=source.literal_region key=query kind=ref type=tool.scan_source required=true
+@source.literal_region.result core.slot of=source.literal_region key=result kind=ref type=source.scan_result required=true
+@source.literal_region.turn core.slot of=source.literal_region key=turn kind=ref type=turn.input required=true
+@source.literal_region.policy core.slot of=source.literal_region key=policy kind=ref type=source.delimiter_policy required=true
+@source.literal_region.index core.slot of=source.literal_region key=index kind=integer min=0 required=true
+@source.literal_region.container_start core.slot of=source.literal_region key=container_start kind=integer min=0 required=true
+@source.literal_region.container_end core.slot of=source.literal_region key=container_end kind=integer min=1 required=true
+@source.literal_region.start core.slot of=source.literal_region key=start kind=integer min=0 required=true
+@source.literal_region.end core.slot of=source.literal_region key=end kind=integer min=0 required=true
+@source.literal_region.text core.slot of=source.literal_region key=text kind=string required=true
+
+@source.item core.type of=source.item closed=true
+@source.item.query core.slot of=source.item key=query kind=ref type=tool.scan_source required=true
+@source.item.result core.slot of=source.item key=result kind=ref type=source.scan_result required=true
+@source.item.turn core.slot of=source.item key=turn kind=ref type=turn.input required=true
+@source.item.index core.slot of=source.item key=index kind=integer min=0 required=true
+@source.item.kind core.slot of=source.item key=kind enum=word enum=punct enum=literal required=true
+@source.item.start core.slot of=source.item key=start kind=integer min=0 required=true
+@source.item.end core.slot of=source.item key=end kind=integer min=1 required=true
+@source.item.gap core.slot of=source.item key=gap kind=string required=true
+@source.item.text core.slot of=source.item key=text kind=string
+@source.item.region core.slot of=source.item key=region kind=ref type=source.literal_region
+
+@source.occurrence core.type of=source.occurrence extends=turn.lexical_span closed=true
+@source.occurrence.query core.slot of=source.occurrence key=query kind=ref type=tool.scan_source required=true
+@source.occurrence.result core.slot of=source.occurrence key=result kind=ref type=source.scan_result required=true
+@source.occurrence.origin core.slot of=source.occurrence key=origin kind=ref type=turn.lexical_span required=true
+@source.occurrence.owner_value core.slot of=source.occurrence key=owner_value kind=string many=true
+@source.occurrence.scope core.slot of=source.occurrence key=scope enum=outside enum=literal enum=crossing enum=unverified required=true
+@source.occurrence.region core.slot of=source.occurrence key=region kind=ref type=source.literal_region

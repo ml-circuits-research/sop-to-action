@@ -39,11 +39,28 @@ Run `npm run chat -- --once "What is (12+8)*3-4? Answer with only the number." -
 
 A source-supported surface interpretation can now preserve a parser edge while testing a different local owner. A fused factual name can use an exact occurrence inside the verified content region. Both proofs are reconstructed at planning; the lookup goal retains the occurrence reference. Rooted syntax membership does not discharge the meaning of an extra predicate. [Surface ownership and lexical projection](surface-roles.md)
 
-The running pipeline names eleven stages. The expression-analysis and expression-validation stages are optional on unrelated turns. Their schemas, bounded costs and an embedded-operator trace are documented in [source-backed expression circuits](expression-circuits.md).
+The running pipeline has twelve stages, in this order.
+
+1. `source_analysis`
+2. `syntax_to_semantics`
+3. `expression_analysis`
+4. `expression_validation`
+5. `syntax_to_plan`
+6. `plan_refinement`
+7. `plan_to_tool`
+8. `tool_execution`
+9. `effect_verification`
+10. `result_to_reply`
+11. `realization`
+12. `session_export`
+
+Expression analysis and validation can emit no evidence on turns that need neither expression parsing nor an independent source check. [Source-backed expression circuits](expression-circuits.md)
 
 Source-owned action arguments use the same stage boundaries. SOP frames declare required roles and their mapping to ordered tool inputs. A source-layout tool verifies exact original values, analysis schedules an independent recheck, and validation seals the tuples before planning authorizes a complete application. The numeric operands and quoted text remain separate circuits throughout. [Action argument contracts and validation](action-application.md)
 
-Quoted arguments additionally require a field, node and edge ledger with no unresolved scope. Repetition and reversal use one port in the same contract. Native execution-time source snapshots protect later validation, and a monotone SOP child-list fold handles nested literal structures. Current natural-language admission still loses valid requests; earlier region analysis is proposed and not yet implemented. [Mechanism, failed transfer and next experiment](literal-ownership.md)
+For quoted text, `source_analysis` establishes delimiter intervals and emits a tape of outside tokens and opaque literal regions. SOP forms use that tape to bind Repeat, Reverse and Count even when the reader supplies no syntax. The source-backed goal points to the complete interpretation and the independent tape seal. A separately grounded syntax-backed application can contribute its own provenance. A format suffix still needs the independently verified syntax-backed route. [Source regions, verification and measured limits](source-regions-proposal.md)
+
+The unreleased graph matcher resumes ordered positive matches when a firing leaves their inputs unchanged. When a firing changes a type, it refreshes the indexes for that type and retains the start-of-stratum snapshot for collections and negative guards. [Exact trace comparisons and stress results](source-regions-proposal.md#independent-checks-and-limits)
 
 A stage may load several rule modules. A rule can also schedule a declared native primitive within that stage. The debugger shows the paths alongside the actual firings. Source spans, operands, final values and unsupported forms are independently testable. For numeric sequence questions, extrapolation beyond the supplied observations requires a stated model assumption. For literal text tasks, the action acts on a bound source string. [Wire contracts](wire-reference.md) · [Benchmark evidence](evaluation.md#computational-tasks-on-the-conversation-benchmark)
 
@@ -201,7 +218,7 @@ The installed method covers a narrow same-turn English grammar. It cannot establ
 
 The stage guide traces one complete argument into a tool result and the following turn. [Semantic evidence and planning](semantic-stage.md)
 
-The first interpreter, `syntax_to_semantics`, reads the original syntactic circuit, attested word positions and discourse context. It publishes mentions and possible antecedents. The existing `syntax_to_plan` interpreter then reads both the original syntax and any semantic evidence. Tasks with no reference can continue with an empty semantic output. A planner must still prove the requested operation, its arguments and any additional obligations before it calls a tool.
+After physical source analysis, `syntax_to_semantics` reads the original syntactic circuit, attested word positions and discourse context. It publishes mentions and possible antecedents. The existing `syntax_to_plan` interpreter then reads both the original syntax and any semantic evidence. Tasks with no reference can continue with an empty semantic output. A planner must still prove the requested operation, its arguments and any additional obligations before it calls a tool.
 
 The reader schema leaves pronoun resolution to downstream interpreters. Its validator assigns lexical slots to occurrences of words. The adapter preserves those placements as `turn.lexical_span` wires with source references, word ordinals and original UTF-16 offsets. “The box” can occur twice with different positions. Wire IDs and execution order do not provide those positions. The current bridge obtains spans only for a fully validated original directive of at most 16,000 UTF-16 units and 512 tokenizer words. A mismatch with the original wording leaves positional evidence unavailable.
 

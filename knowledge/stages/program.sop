@@ -1,6 +1,19 @@
+@source-analysis wire.stage
+  name=source_analysis entry=exec.graph interface=graph_rewrite root=true optional_output=true
+  input_schema=syntax output_schema=source_regions
+  rule_world=source-analysis/scan.sop
+  binding_world=source-analysis/bindings.sop
+  context_world=preferences/defaults/source-scan.sop
+  preference_world=defaults/source-analysis.sop
+  input_type=turn.input input_type=turn.passage input_type=turn.lexical_span
+  input_type=syntax.clause input_type=syntax.nominal input_type=syntax.relation input_type=syntax.coordination
+  input_type=source.delimiter_policy
+  internal_type=tool.scan_source
+  output_type=source.scan_result output_type=source.literal_region output_type=source.item output_type=source.occurrence
+
 @semantics wire.stage
-  name=syntax_to_semantics entry=exec.graph interface=graph_rewrite root=true optional_output=true
-  input_schema=syntax output_schema=semantics
+  name=syntax_to_semantics entry=exec.graph interface=graph_rewrite after=source_analysis optional_output=true
+  input_schema=source_regions output_schema=semantics
 
   rule_world=answer-projection/surface-relation.sop context_world=preferences/defaults/surface-relation.sop
   input_type=sem.surface_relation_policy
@@ -71,6 +84,28 @@
 
   # Source-backed action argument roles.
   input_type=sem.literal_budget
+
+  # Source regions and declarative application forms.
+  rule_world=source-forms/match.sop
+  rule_world=source-forms/scope.sop
+  rule_world=syntax-to-semantics/source-forms.sop
+  context_world=preferences/defaults/source-forms.sop
+  context_world=preferences/defaults/source-scan.sop
+  input_type=exec.receipt
+  input_type=sem.source_form
+  input_type=sem.source_slot
+  input_type=source.delimiter_policy
+  input_type=source.item
+  input_type=source.literal_region
+  input_type=source.occurrence
+  input_type=source.scan_result
+  input_type=tool.scan_source
+  output_type=sem.source_application
+  internal_type=ground.source_application
+  internal_type=ground.source_blocked_boundary diagnostic_type=ground.source_blocked_boundary
+  internal_type=ground.source_cursor
+  internal_type=ground.source_slot_use
+  internal_type=ground.source_word_policy
 
 @analyze-expression wire.stage
   name=expression_analysis entry=exec.graph interface=graph_rewrite after=syntax_to_semantics optional_output=true
@@ -165,6 +200,28 @@
   # Source-backed action argument roles.
   input_type=sem.literal_budget
 
+  # Source regions and declarative application forms.
+  rule_world=expression-analysis/source-recheck.sop
+  rule_world=source-forms/scope.sop
+  context_world=preferences/defaults/source-forms.sop
+  context_world=preferences/defaults/source-scan.sop
+  binding_world=source-analysis/bindings.sop
+  input_type=sem.source_application
+  input_type=sem.source_form
+  input_type=sem.source_slot
+  input_type=source.delimiter_policy
+  input_type=source.item
+  input_type=source.literal_region
+  input_type=source.occurrence
+  input_type=source.scan_result
+  input_type=tool.scan_source
+  internal_type=ground.source_blocked_boundary diagnostic_type=ground.source_blocked_boundary
+  internal_type=source.item
+  internal_type=source.literal_region
+  internal_type=source.occurrence
+  internal_type=source.scan_result
+  internal_type=tool.scan_source
+
 @validate-expression wire.stage
   name=expression_validation entry=exec.graph interface=graph_rewrite after=expression_analysis optional_output=true
   input_schema=expression_analysis output_schema=validated_expression
@@ -247,6 +304,30 @@
 
   # Source-backed action argument roles.
   input_type=sem.literal_budget
+
+  # Source regions and declarative application forms.
+  rule_world=expression-validation/source-seal.sop
+  rule_world=source-forms/scope.sop
+  context_world=preferences/defaults/source-forms.sop
+  context_world=preferences/defaults/source-scan.sop
+  input_type=graph.value_class
+  input_type=sem.source_application
+  input_type=sem.source_form
+  input_type=sem.source_slot
+  input_type=source.delimiter_policy
+  input_type=source.item
+  input_type=source.literal_region
+  input_type=source.occurrence
+  input_type=source.scan_result
+  input_type=tool.scan_source
+  output_type=ground.source_item_seal
+  output_type=ground.source_occurrence_seal
+  output_type=ground.source_region_seal
+  output_type=ground.source_tape_seal
+  internal_type=ground.source_blocked_boundary diagnostic_type=ground.source_blocked_boundary
+  internal_type=ground.source_scan_ends
+  internal_type=ground.source_scan_order_conflict diagnostic_type=ground.source_scan_order_conflict
+  internal_type=ground.source_scan_pair
 
 @syntax wire.stage
   name=syntax_to_plan entry=exec.graph interface=graph_rewrite after=expression_validation
@@ -474,6 +555,37 @@
   # Source-backed action argument roles.
   diagnostic_type=ground.literal_closed
 
+  # Source regions and declarative application forms.
+  rule_world=source-forms/match.sop
+  rule_world=source-forms/scope.sop
+  rule_world=syntax-to-plan/source-forms.sop
+  context_world=preferences/defaults/source-forms.sop
+  context_world=preferences/defaults/source-scan.sop
+  input_type=ground.source_item_seal
+  input_type=ground.source_occurrence_seal
+  input_type=ground.source_region_seal
+  input_type=ground.source_tape_seal
+  input_type=sem.source_application
+  input_type=sem.source_form
+  input_type=sem.source_slot
+  input_type=source.delimiter_policy
+  input_type=source.item
+  input_type=source.literal_region
+  input_type=source.occurrence
+  input_type=source.scan_result
+  input_type=tool.scan_source
+  internal_type=ground.source_application
+  internal_type=ground.source_blocked_boundary diagnostic_type=ground.source_blocked_boundary
+  internal_type=ground.source_cursor
+  internal_type=ground.source_occurrence_owner
+  internal_type=ground.source_plan_conflict
+  internal_type=ground.source_replayed
+  internal_type=ground.source_slot_use
+  internal_type=ground.source_text_payload
+  internal_type=ground.source_usable
+  internal_type=ground.source_word_policy
+  internal_type=sem.source_form_residual diagnostic_type=sem.source_form_residual
+
 @refine wire.stage
   name=plan_refinement entry=exec.graph interface=graph_rewrite after=syntax_to_plan
   input_schema=goal output_schema=plan
@@ -536,6 +648,11 @@
   input_type=ground.reshape_frame
   internal_type=plan.reshape_effect_proof
   diagnostic_type=plan.reshape_effect_proof
+
+  # Source regions and declarative application forms.
+  input_type=ground.source_tape_seal
+  input_type=sem.source_application
+  input_type=source.literal_region
 
 @lower wire.stage
   name=plan_to_tool entry=exec.graph interface=graph_rewrite after=plan_refinement
@@ -625,6 +742,12 @@
   input_type=tool.request_region_result
   internal_type=ground.answer_arithmetic_goal
 
+  # Source regions and declarative application forms.
+  input_type=sem.source_application
+  input_type=source.literal_region
+  input_type=source.occurrence
+  input_type=source.scan_result
+
 @select wire.stage
   name=result_to_reply entry=exec.graph interface=graph_rewrite after=effect_verification
   input_schema=verified_result output_schema=message
@@ -700,6 +823,12 @@
   input_type=ground.application_authority
   input_type=tool.request_region_result
   internal_type=ground.answer_arithmetic_goal
+
+  # Source regions and declarative application forms.
+  input_type=sem.source_application
+  input_type=source.literal_region
+  input_type=source.occurrence
+  input_type=source.scan_result
 
 @speak wire.stage
   name=realization entry=exec.graph interface=graph_rewrite after=result_to_reply

@@ -121,18 +121,16 @@ test('the shared quote ledger treats original modifiers and inner edges as liter
 
 test('quoted scope still leaves crossing edges and outward modifiers unresolved', async (t) => {
   const session = await fixture(t);
-  for (const [text, syntax] of [
-    ['Count “sand” in “sand then sand”.', quotedCount.replace('from=$target to=$extra', 'from=$object to=$extra')],
-    ['Count “sand” in “sand sand” then.', quotedCount],
-  ]) {
-    const result = await session.turn(text, { syntaxSopOverride: syntax });
-    assert.deepEqual(result.circuit.byType('ground.application_authority'), []);
-    assert.deepEqual(result.circuit.byType('tool.text_transform'), []);
-  }
+  const outward = await session.turn('Count “sand” in “sand sand” then.', { syntaxSopOverride: quotedCount });
+  assert.deepEqual(outward.circuit.byType('ground.application_authority'), []);
+  assert.deepEqual(outward.circuit.byType('tool.text_transform'), []);
   const crossing = await session.turn('Count “sand” in “sand then sand”.', {
     syntaxSopOverride: quotedCount.replace('from=$target to=$extra', 'from=$object to=$extra'),
   });
   assert.ok(crossing.circuit.byType('sem.literal_residual').some(wire => attrFirst(wire, 'owner') === 'inside'));
+  assert.deepEqual(crossing.circuit.byType('ground.application_authority'), []);
+  assert.equal(crossing.reply, '2');
+  assert.ok(attrFirst(crossing.circuit.byType('plan.text_goal')[0], 'source_application'));
 });
 
 test('literal closure folds original nested groups, fragments, and relations', async (t) => {

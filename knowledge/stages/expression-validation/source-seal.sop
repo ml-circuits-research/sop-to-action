@@ -1,0 +1,106 @@
+# Match by source identity and position, then check result membership.
+# Enumerating both inventories before joining positions is quadratic.
+@source.attest_scan_pair graph.rule
+  when="sem.source_application turn=?turn result=?result"
+  when="source.scan_result id=?result query=?initial turn=?turn policy=?policy status=verified input_text=?text trailing_gap=?trailing count.item=?items count.region=?regions count.occurrence=?occurrences"
+  when="turn.input id=?turn count.text=1 text=?text"
+  when="tool.scan_source id=?initial turn=?turn policy=?policy count.passage=0 all.input=?inputs"
+  when="tool.scan_source id=?fresh different.id=?initial turn=?turn policy=?policy count.passage=0 all.input=?inputs"
+  when="source.scan_result id=?recheck query=?fresh turn=?turn policy=?policy status=verified input_text=?text trailing_gap=?trailing count.item=?items count.region=?regions count.occurrence=?occurrences"
+  when="exec.receipt scope=source_analysis operation=tool.scan_source activation=?initial writes=?result"
+  when="exec.receipt scope=expression_analysis operation=tool.scan_source activation=?fresh writes=?recheck"
+  emit="ground.source_scan_pair ref.turn=?turn ref.result=?result ref.recheck=?recheck"
+
+@source.seal_region graph.rule stage=1
+  when="ground.source_scan_pair result=?result recheck=?recheck turn=?turn"
+  when="source.literal_region id=?origin query=?query result=?result turn=?turn policy=?policy index=?index container_start=?container_start container_end=?container_end start=?start end=?end text=?text"
+  when="source.literal_region id=?other query=?fresh result=?recheck turn=?turn policy=?policy index=?index container_start=?container_start container_end=?container_end start=?start end=?end text=?text"
+  when="source.scan_result id=?result query=?query region=?origin"
+  when="source.scan_result id=?recheck query=?fresh region=?other"
+  when="exec.receipt scope=source_analysis activation=?query writes=?origin"
+  when="exec.receipt scope=expression_analysis activation=?fresh writes=?other"
+  emit="ground.source_region_seal ref.origin=?origin ref.query=?query ref.result=?result ref.turn=?turn ref.policy=?policy index=?index container_start=?container_start container_end=?container_end start=?start end=?end string.text=?text"
+
+@source.seal_text_item graph.rule stage=2
+  when="ground.source_scan_pair result=?result recheck=?recheck turn=?turn"
+  when="source.item id=?origin query=?query result=?result turn=?turn index=?index kind=?kind start=?start end=?end gap=?gap text=?text count.region=0"
+  when="source.item id=?other query=?fresh result=?recheck turn=?turn index=?index kind=?kind start=?start end=?end gap=?gap text=?text count.region=0"
+  when="source.scan_result id=?result query=?query item=?origin"
+  when="source.scan_result id=?recheck query=?fresh item=?other"
+  when="exec.receipt scope=source_analysis activation=?query writes=?origin"
+  when="exec.receipt scope=expression_analysis activation=?fresh writes=?other"
+  emit="ground.source_item_seal ref.origin=?origin ref.query=?query ref.result=?result ref.turn=?turn index=?index kind=?kind start=?start end=?end string.gap=?gap string.text=?text"
+
+@source.seal_literal_item graph.rule stage=2
+  when="ground.source_scan_pair result=?result recheck=?recheck turn=?turn"
+  when="source.item id=?origin query=?query result=?result turn=?turn index=?index kind=literal start=?start end=?end gap=?gap region=?region"
+  when="source.item id=?other query=?fresh result=?recheck turn=?turn index=?index kind=literal start=?start end=?end gap=?gap region=?other_region"
+  when="ground.source_region_seal origin=?region result=?result index=?region_index container_start=?start container_end=?end start=?body_start end=?body_end text=?text"
+  when="source.literal_region id=?other_region result=?recheck index=?region_index container_start=?start container_end=?end start=?body_start end=?body_end text=?text"
+  when="source.scan_result id=?result query=?query item=?origin"
+  when="source.scan_result id=?recheck query=?fresh item=?other"
+  when="exec.receipt scope=source_analysis activation=?query writes=?origin"
+  when="exec.receipt scope=expression_analysis activation=?fresh writes=?other"
+  emit="ground.source_item_seal ref.origin=?origin ref.query=?query ref.result=?result ref.turn=?turn index=?index kind=literal start=?start end=?end string.gap=?gap ref.region=?region"
+
+@source.seal_occurrence graph.rule stage=2
+  when="ground.source_scan_pair result=?result recheck=?recheck turn=?turn"
+  when="source.occurrence id=?prior query=?query result=?result turn=?turn origin=?origin source=?owner field=?field occurrence=?occurrence first=?first last=?last start=?start end=?end text=?text scope=?scope count.region=0 all.last_start=?last_start all.penultimate_end=?penultimate_end all.owner_value=?values"
+  when="source.occurrence id=?fresh_occurrence query=?fresh result=?recheck turn=?turn origin=?origin source=?owner field=?field occurrence=?occurrence first=?first last=?last start=?start end=?end text=?text scope=?scope count.region=0 all.last_start=?last_start all.penultimate_end=?penultimate_end all.owner_value=?values"
+  when="source.scan_result id=?result query=?query occurrence=?prior"
+  when="source.scan_result id=?recheck query=?fresh occurrence=?fresh_occurrence"
+  when="exec.receipt scope=source_analysis activation=?query writes=?prior"
+  when="exec.receipt scope=expression_analysis activation=?fresh writes=?fresh_occurrence"
+  emit="ground.source_occurrence_seal ref.prior=?prior ref.query=?query ref.result=?result ref.turn=?turn ref.origin=?origin ref.source=?owner field=?field occurrence=?occurrence first=?first last=?last start=?start end=?end string.text=?text scope=?scope atoms.last_start=?last_start atoms.penultimate_end=?penultimate_end strings.owner_value=?values"
+
+
+@source.seal_literal_occurrence graph.rule stage=2
+  when="ground.source_scan_pair result=?result recheck=?recheck turn=?turn"
+  when="source.occurrence id=?prior query=?query result=?result turn=?turn origin=?origin source=?owner field=?field occurrence=?occurrence first=?first last=?last start=?start end=?end text=?text scope=literal region=?region all.last_start=?last_start all.penultimate_end=?penultimate_end all.owner_value=?values"
+  when="source.occurrence id=?fresh_occurrence query=?fresh result=?recheck turn=?turn origin=?origin source=?owner field=?field occurrence=?occurrence first=?first last=?last start=?start end=?end text=?text scope=literal region=?other_region all.last_start=?last_start all.penultimate_end=?penultimate_end all.owner_value=?values"
+  when="ground.source_region_seal origin=?region result=?result index=?index container_start=?container_start container_end=?container_end start=?body_start end=?body_end text=?body_text"
+  when="source.literal_region id=?other_region result=?recheck index=?index container_start=?container_start container_end=?container_end start=?body_start end=?body_end text=?body_text"
+  when="source.scan_result id=?result query=?query occurrence=?prior"
+  when="source.scan_result id=?recheck query=?fresh occurrence=?fresh_occurrence"
+  when="exec.receipt scope=source_analysis activation=?query writes=?prior"
+  when="exec.receipt scope=expression_analysis activation=?fresh writes=?fresh_occurrence"
+  emit="ground.source_occurrence_seal ref.prior=?prior ref.query=?query ref.result=?result ref.turn=?turn ref.origin=?origin ref.source=?owner field=?field occurrence=?occurrence first=?first last=?last start=?start end=?end string.text=?text scope=literal ref.region=?region atoms.last_start=?last_start atoms.penultimate_end=?penultimate_end strings.owner_value=?values"
+
+
+@source.seal_tape graph.rule stage=3
+  when="ground.source_scan_pair result=?result recheck=?recheck turn=?turn"
+  when="source.scan_result id=?result query=?query turn=?turn policy=?policy input_text=?text trailing_gap=?trailing all.item=?items all.region=?regions all.occurrence=?occurrences"
+  when="tool.scan_source id=?query turn=?turn policy=?policy all.input=?inputs"
+  when="ground.source_scan_ends result=?result"
+  collect="ground.source_item_seal result=?result project=origin as=?sealed_items"
+  collect="ground.source_region_seal result=?result project=origin as=?sealed_regions"
+  collect="ground.source_occurrence_seal result=?result project=prior as=?sealed_occurrences"
+  unless="ground.source_scan_order_conflict result=?result"
+  unless="source.item inside.id=?items outside.id=?sealed_items"
+  unless="source.literal_region inside.id=?regions outside.id=?sealed_regions"
+  unless="source.occurrence inside.id=?occurrences outside.id=?sealed_occurrences"
+  emit="ground.source_tape_seal ref.turn=?turn ref.result=?result ref.recheck=?recheck ref.query=?query refs.input=?inputs ref.policy=?policy string.input_text=?text refs.item=?items refs.region=?regions refs.occurrence=?occurrences string.trailing_gap=?trailing"
+
+@source.scan_members_seen graph.rule stage=1
+  when="ground.source_scan_pair result=?result recheck=?recheck"
+  when="source.scan_result id=?result query=?query first.item=?first last.item=?last count.item=?length"
+  when="source.scan_result id=?recheck query=?fresh first.item=?fresh_first last.item=?fresh_last"
+  when="source.item id=?first query=?query result=?result index=0"
+  when="source.item id=?last query=?query result=?result next.index=?length"
+  when="source.item id=?fresh_first query=?fresh result=?recheck index=0"
+  when="source.item id=?fresh_last query=?fresh result=?recheck next.index=?length"
+  emit="ground.source_scan_ends ref.result=?result"
+
+@source.scan_item_order_conflict graph.rule stage=1
+  when="ground.source_scan_pair result=?result recheck=?recheck"
+  when="source.scan_result id=?result adjacent.item=\"?left ?right\""
+  when="source.item id=?left result=?result next.index=?next"
+  unless="source.item id=?right result=?result index=?next"
+  emit="ground.source_scan_order_conflict ref.result=?result"
+
+@source.scan_recheck_order_conflict graph.rule stage=1
+  when="ground.source_scan_pair result=?result recheck=?recheck"
+  when="source.scan_result id=?recheck adjacent.item=\"?left ?right\""
+  when="source.item id=?left result=?recheck next.index=?next"
+  unless="source.item id=?right result=?recheck index=?next"
+  emit="ground.source_scan_order_conflict ref.result=?result"

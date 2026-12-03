@@ -46,9 +46,17 @@ async function capture(text, grammar) {
   }
 }
 
+// These isolated mutations audit the original syntax-backed application
+// method. The independent quote-tape method has its own mutation tests.
+function sourceMethod(wire) {
+  return ['tool.scan_source', 'sem.source_application'].includes(wire.type)
+    || wire.type.startsWith('source.') || wire.type.startsWith('ground.source_')
+    || (wire.type === 'exec.receipt' && attrFirst(wire, 'operation') === 'tool.scan_source');
+}
+
 function inputAt(turn, stageName) {
   const stage = turn.stages.find(trace => trace.name === stageName);
-  return parseSop(stage.input).filter(wire => wire.id !== 'stage.' + stageName + '.entry');
+  return parseSop(stage.input).filter(wire => wire.id !== 'stage.' + stageName + '.entry' && !sourceMethod(wire));
 }
 
 function stageResult(stageName, inputs) {

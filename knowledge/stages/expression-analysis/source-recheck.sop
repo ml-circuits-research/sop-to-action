@@ -1,0 +1,8 @@
+# The original and recheck queries use the same immutable operand inventory.
+# A named activation remains distinct in the analysis-stage address space.
+@source.recheck graph.rule
+  when="sem.source_application turn=?turn result=?result"
+  when="source.scan_result id=?result query=?original turn=?turn policy=?policy status=verified"
+  when="tool.scan_source id=?original turn=?turn policy=?policy count.passage=0 all.input=?inputs"
+  when="exec.receipt scope=source_analysis operation=tool.scan_source activation=?original writes=?result"
+  emit="tool.scan_source as=?fresh ref.turn=?turn ref.policy=?policy refs.input=?inputs"

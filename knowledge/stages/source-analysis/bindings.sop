@@ -1,0 +1,1 @@
+@source.scan.native exec.binding type=tool.scan_source primitive=scan_source

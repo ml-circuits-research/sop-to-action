@@ -1,0 +1,107 @@
+@sem.source_slot core.type of=sem.source_slot closed=true
+@sem.source_slot.kind core.slot of=sem.source_slot key=kind enum=verb enum=word enum=object enum=marked enum=relation enum=wrapper enum=wrapper_relation required=true
+@sem.source_slot.word core.slot of=sem.source_slot key=word kind=string many=true
+@sem.source_slot.optional core.slot of=sem.source_slot key=optional kind=boolean
+
+@sem.source_form core.type of=sem.source_form closed=true
+@sem.source_form.frame core.slot of=sem.source_form key=frame kind=ref type=sem.action_frame required=true many=true
+@sem.source_form.slot core.slot of=sem.source_form key=slot kind=ref type=sem.source_slot required=true many=true
+
+@ground.source_cursor core.type of=ground.source_cursor closed=true
+@ground.source_cursor.turn core.slot of=ground.source_cursor key=turn kind=ref type=turn.input required=true
+@ground.source_cursor.result core.slot of=ground.source_cursor key=result kind=ref type=source.scan_result required=true
+@ground.source_cursor.form core.slot of=ground.source_cursor key=form kind=ref type=sem.source_form required=true
+@ground.source_cursor.frame core.slot of=ground.source_cursor key=frame kind=ref type=sem.action_frame required=true
+@ground.source_cursor.next core.slot of=ground.source_cursor key=next kind=integer min=0 required=true
+@ground.source_cursor.remaining core.slot of=ground.source_cursor key=remaining kind=ref type=sem.source_slot many=true
+@ground.source_cursor.use core.slot of=ground.source_cursor key=use kind=ref type=ground.source_slot_use many=true
+
+@ground.source_slot_use core.type of=ground.source_slot_use closed=true
+@ground.source_slot_use.cursor core.slot of=ground.source_slot_use key=cursor kind=ref type=ground.source_cursor required=true
+@ground.source_slot_use.item core.slot of=ground.source_slot_use key=item kind=ref type=source.item required=true
+@ground.source_slot_use.slot core.slot of=ground.source_slot_use key=slot kind=ref type=sem.source_slot required=true
+@ground.source_slot_use.next core.slot of=ground.source_slot_use key=next kind=integer min=0 required=true
+@ground.source_slot_use.region core.slot of=ground.source_slot_use key=region kind=ref type=source.literal_region
+@ground.source_slot_use.role core.slot of=ground.source_slot_use key=role kind=ref type=sem.action_role_spec
+
+@sem.source_application core.type of=sem.source_application closed=true
+@sem.source_application.turn core.slot of=sem.source_application key=turn kind=ref type=turn.input required=true
+@sem.source_application.result core.slot of=sem.source_application key=result kind=ref type=source.scan_result required=true
+@sem.source_application.form core.slot of=sem.source_application key=form kind=ref type=sem.source_form required=true
+@sem.source_application.frame core.slot of=sem.source_application key=frame kind=ref type=sem.action_frame required=true
+@sem.source_application.mapping core.slot of=sem.source_application key=mapping kind=ref type=sem.action_port_map required=true
+@sem.source_application.operation core.slot of=sem.source_application key=operation enum=repeat enum=reverse enum=count required=true
+@sem.source_application.first core.slot of=sem.source_application key=first kind=ref type=source.literal_region required=true
+@sem.source_application.second core.slot of=sem.source_application key=second kind=ref type=source.literal_region
+
+@ground.source_application core.type of=ground.source_application extends=sem.source_application closed=true
+
+@ground.source_tape_seal core.type of=ground.source_tape_seal closed=true
+@ground.source_tape_seal.turn core.slot of=ground.source_tape_seal key=turn kind=ref type=turn.input required=true
+@ground.source_tape_seal.result core.slot of=ground.source_tape_seal key=result kind=ref type=source.scan_result required=true
+@ground.source_tape_seal.recheck core.slot of=ground.source_tape_seal key=recheck kind=ref type=source.scan_result required=true
+@ground.source_tape_seal.policy core.slot of=ground.source_tape_seal key=policy kind=ref type=source.delimiter_policy required=true
+@ground.source_tape_seal.input_text core.slot of=ground.source_tape_seal key=input_text kind=string required=true
+@ground.source_tape_seal.item core.slot of=ground.source_tape_seal key=item kind=ref type=source.item required=true many=true
+@ground.source_tape_seal.region core.slot of=ground.source_tape_seal key=region kind=ref type=source.literal_region required=true many=true
+@ground.source_tape_seal.occurrence core.slot of=ground.source_tape_seal key=occurrence kind=ref type=source.occurrence many=true
+@ground.source_tape_seal.trailing_gap core.slot of=ground.source_tape_seal key=trailing_gap kind=string required=true
+
+@ground.source_item_seal core.type of=ground.source_item_seal extends=source.item closed=true
+@ground.source_item_seal.origin core.slot of=ground.source_item_seal key=origin kind=ref type=source.item required=true
+
+@ground.source_region_seal core.type of=ground.source_region_seal extends=source.literal_region closed=true
+@ground.source_region_seal.origin core.slot of=ground.source_region_seal key=origin kind=ref type=source.literal_region required=true
+
+@ground.source_occurrence_seal core.type of=ground.source_occurrence_seal extends=source.occurrence closed=true
+@ground.source_occurrence_seal.prior core.slot of=ground.source_occurrence_seal key=prior kind=ref type=source.occurrence required=true
+
+@ground.source_replayed core.type of=ground.source_replayed closed=true
+@ground.source_replayed.result core.slot of=ground.source_replayed key=result kind=ref type=source.scan_result required=true
+@ground.source_replayed.origin core.slot of=ground.source_replayed key=origin kind=ref type=source.item type=source.literal_region type=source.occurrence required=true
+
+@sem.source_form_residual core.type of=sem.source_form_residual closed=true
+@sem.source_form_residual.turn core.slot of=sem.source_form_residual key=turn kind=ref type=turn.input required=true
+@sem.source_form_residual.result core.slot of=sem.source_form_residual key=result kind=ref type=source.scan_result required=true
+@sem.source_form_residual.form core.slot of=sem.source_form_residual key=form kind=ref type=sem.source_form required=true
+@sem.source_form_residual.frame core.slot of=sem.source_form_residual key=frame kind=ref type=sem.action_frame required=true
+@sem.source_form_residual.item core.slot of=sem.source_form_residual key=item kind=ref type=source.item many=true
+@sem.source_form_residual.reason core.slot of=sem.source_form_residual key=reason enum=trailing_input enum=missing_or_unlicensed_slot enum=competing_mappings required=true
+
+@ground.source_word_policy core.type of=ground.source_word_policy closed=true
+@ground.source_word_policy.frame core.slot of=ground.source_word_policy key=frame kind=ref type=sem.action_frame required=true
+@ground.source_word_policy.slot core.slot of=ground.source_word_policy key=slot kind=ref type=sem.source_slot required=true
+@ground.source_word_policy.word core.slot of=ground.source_word_policy key=word kind=string required=true many=true
+
+@ground.source_scan_pair core.type of=ground.source_scan_pair closed=true
+@ground.source_scan_pair.turn core.slot of=ground.source_scan_pair key=turn kind=ref type=turn.input required=true
+@ground.source_scan_pair.result core.slot of=ground.source_scan_pair key=result kind=ref type=source.scan_result required=true
+@ground.source_scan_pair.recheck core.slot of=ground.source_scan_pair key=recheck kind=ref type=source.scan_result required=true
+
+@ground.source_blocked_boundary core.type of=ground.source_blocked_boundary closed=true
+@ground.source_blocked_boundary.turn core.slot of=ground.source_blocked_boundary key=turn kind=ref type=turn.input required=true
+@ground.source_blocked_boundary.boundary core.slot of=ground.source_blocked_boundary key=boundary kind=ref type=turn.lexical_span required=true
+
+@ground.source_usable core.type of=ground.source_usable closed=true
+@ground.source_usable.result core.slot of=ground.source_usable key=result kind=ref type=source.scan_result required=true
+
+@ground.source_text_payload core.type of=ground.source_text_payload extends=plan.text_payload closed=true
+@ground.source_text_payload.turn core.slot of=ground.source_text_payload key=turn kind=ref type=turn.input required=true
+@ground.source_text_payload.result core.slot of=ground.source_text_payload key=result kind=ref type=source.scan_result required=true
+@ground.source_text_payload.first core.slot of=ground.source_text_payload key=first kind=ref type=source.literal_region required=true
+@ground.source_text_payload.second core.slot of=ground.source_text_payload key=second kind=ref type=source.literal_region
+
+@ground.source_plan_conflict core.type of=ground.source_plan_conflict closed=true
+@ground.source_plan_conflict.turn core.slot of=ground.source_plan_conflict key=turn kind=ref type=turn.input required=true
+@ground.source_plan_conflict.result core.slot of=ground.source_plan_conflict key=result kind=ref type=source.scan_result required=true
+
+@ground.source_scan_ends core.type of=ground.source_scan_ends closed=true
+@ground.source_scan_ends.result core.slot of=ground.source_scan_ends key=result kind=ref type=source.scan_result required=true
+
+@ground.source_scan_order_conflict core.type of=ground.source_scan_order_conflict closed=true
+@ground.source_scan_order_conflict.result core.slot of=ground.source_scan_order_conflict key=result kind=ref type=source.scan_result required=true
+
+@ground.source_occurrence_owner core.type of=ground.source_occurrence_owner closed=true
+@ground.source_occurrence_owner.prior core.slot of=ground.source_occurrence_owner key=prior kind=ref type=source.occurrence required=true
+@ground.source_tape_seal.query core.slot of=ground.source_tape_seal key=query kind=ref type=tool.scan_source required=true
+@ground.source_tape_seal.input core.slot of=ground.source_tape_seal key=input kind=ref many=true required=true
