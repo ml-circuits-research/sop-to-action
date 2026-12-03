@@ -1,0 +1,2 @@
+@surface.answer sem.surface_relation_policy
+  action_class=$answer.verbs marker_class=$answer.markers allow_projection=true

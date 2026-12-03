@@ -1,6 +1,14 @@
 @semantics wire.stage
   name=syntax_to_semantics entry=exec.graph interface=graph_rewrite root=true optional_output=true
   input_schema=syntax output_schema=semantics
+
+  rule_world=answer-projection/surface-relation.sop context_world=preferences/defaults/surface-relation.sop
+  input_type=sem.surface_relation_policy
+  internal_type=ground.surface_site internal_type=ground.surface_member internal_type=ground.surface_relation_shape
+  internal_type=ground.surface_edge internal_type=ground.surface_path_conflict internal_type=ground.surface_relation
+  rule_world=syntax-to-semantics/surface-relation.sop output_type=sem.surface_relation
+  binding_world=surface-occurrence/bindings.sop internal_type=tool.project_surface_occurrence output_type=tool.surface_occurrence_result
+  diagnostic_type=ground.surface_path_conflict
   rule_world=syntax-to-semantics/answer-obligation.sop rule_world=answer-projection/interpretation.sop internal_type=ground.answer_shape binding_world=syntax-to-semantics/answer-bindings.sop
   context_world=preferences/defaults/answer-obligation.sop context_world=preferences/defaults/answer-projection.sop
   input_type=sem.answer_policy input_type=sem.answer_kind input_type=tool.request_region_policy input_type=tool.answer_projection_profile
@@ -31,6 +39,15 @@
 @syntax wire.stage
   name=syntax_to_plan entry=exec.graph interface=graph_rewrite after=syntax_to_semantics
   input_schema=semantics output_schema=goal
+
+  rule_world=answer-projection/surface-relation.sop context_world=preferences/defaults/surface-relation.sop
+  input_type=sem.surface_relation_policy
+  internal_type=ground.surface_site internal_type=ground.surface_member internal_type=ground.surface_relation_shape
+  internal_type=ground.surface_edge internal_type=ground.surface_path_conflict internal_type=ground.surface_relation
+  rule_world=syntax-to-plan/surface-relation.sop rule_world=syntax-to-plan/nominal-surface-label.sop
+  input_type=sem.surface_relation input_type=tool.project_surface_occurrence input_type=tool.surface_occurrence_result
+  internal_type=ground.nominal_label_request internal_type=ground.nominal_label internal_type=ground.nominal_projection internal_type=ground.surface_span_conflict
+  diagnostic_type=ground.nominal_projection diagnostic_type=ground.surface_path_conflict
   rule_world=syntax-to-plan/answer-obligation.sop rule_world=answer-projection/interpretation.sop
   internal_type=ground.answer_shape internal_type=ground.answer_port internal_type=ground.answer_payload
   context_world=preferences/defaults/answer-obligation.sop context_world=preferences/defaults/answer-projection.sop

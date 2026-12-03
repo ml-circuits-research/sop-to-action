@@ -28,11 +28,19 @@
   unless="ground.request_ports source=?clause different.operation=property"
   emit="ground.property_target ref.source=?clause ref.property=?property refs.participant=?participants relation=?relation"
 
+@property.label_request graph.rule stage=2
+  when="ground.property_target source=?clause property=?property all.participant=?participants"
+  when="syntax.nominal id=?property count.dependent=1 fold.dependent=the"
+  when="syntax.relation from=?property count.marker=1 fold.marker=of count.negation=0 to=?entity outside.to=?participants different.to=?property"
+  when="syntax.nominal id=?entity"
+  unless="ground.context_needed nominal=?entity"
+  emit="ground.nominal_label_request ref.source=?clause ref.nominal=?entity"
+
 @property.goal graph.rule stage=3
   when="ground.property_target source=?clause property=?property relation=?relation all.participant=?participants"
   when="syntax.nominal id=?property count.dependent=1 fold.dependent=the"
   when="syntax.relation id=?edge from=?property count.marker=1 fold.marker=of count.negation=0 to=?entity outside.to=?participants different.to=?property"
-  when="syntax.nominal id=?entity head=?head all.dependent=?prefix"
+  when="ground.nominal_label nominal=?entity source=?clause text=?label all.projection=?projection"
   unless="ground.context_needed nominal=?entity"
   collect="ground.answer_scope clause=?clause project=presentation_clause as=?presenters"
   collect="ground.answer_scope clause=?clause project=presentation_relation as=?answer_edges"
@@ -41,5 +49,5 @@
   unless="syntax.relation different.id=?edge outside.id=?answer_edges"
   unless="syntax.nominal outside.id=?participants different.id=?property different.id=?entity outside.id=?answer_nominals"
   unless="syntax.coordination"
-  unless="ground.answer_scope clause=?clause count.mixed=1"
-  emit="plan.goal ref.source=?clause ref.property_source=?edge relation=?relation words.label=?prefix words.label=?head"
+  unless="ground.answer_scope clause=?clause count.mixed=1 different.mixed=?entity"
+  emit="plan.goal ref.source=?clause ref.property_source=?edge relation=?relation string.label=?label refs.surface_occurrence=?projection"

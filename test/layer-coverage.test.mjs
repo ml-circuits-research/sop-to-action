@@ -28,14 +28,20 @@ test('layer inventory lists production declarations even where fixtures supply n
     assert.match(stage.fingerprint, /^[a-f0-9]{64}$/u);
     assert.match(stage.fixtureDigest, /^[a-f0-9]{64}$/u);
   }
-  const grounding = layer('syntax_to_plan').declarations.find(({ id }) => id === 'ground.subject');
+  const grounding = layer('syntax_to_plan').declarations.find(({ id }) => id === 'ground.bare_lookup');
   assert.equal(grounding.source, 'stages/syntax-to-plan/rules.sop');
   assert.ok(grounding.operators.includes('join'));
-  assert.ok(grounding.reads.includes('syntax.clause'));
+  assert.ok(grounding.reads.includes('ground.nominal_label_request'));
+  const demand = layer('syntax_to_plan').declarations.find(({ id }) => id === 'ground.subject_label_request');
+  assert.ok(demand.reads.includes('syntax.clause'));
+  assert.deepEqual(demand.writes, ['ground.nominal_label_request']);
+  assert.equal(demand.measured.activations, 2);
+  assert.equal(demand.measured.usesDefault, 1);
+  assert.equal(demand.measured.direct, 1);
   assert.deepEqual(grounding.writes, ['plan.goal']);
   assert.equal(grounding.measured.activations, 2);
-  assert.equal(grounding.measured.usesDefault, 1);
-  assert.equal(grounding.measured.direct, 1);
+  assert.equal(grounding.measured.usesDefault, 0);
+  assert.equal(grounding.measured.direct, 2);
   assert.ok(layer('syntax_to_plan').declarations.some(({ measured }) => measured.activations === 0));
   assert.equal(layer('plan_refinement').fixtures, 0);
   assert.ok(layer('plan_refinement').declarations.every(({ measured }) => measured.activations === 0));

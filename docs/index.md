@@ -12,6 +12,8 @@ For an end-to-end example, follow an English request to summarize a pasted passa
 
 Presentation constraints now have a shared contract across factual lookup, arithmetic and literal text results. [Answer obligations and boundary checks](answer-obligations.md)
 
+A tentative surface relation preserves the parser owner while testing another reading against original occurrences. Exact lexical projection retains complete source-backed arguments. [Surface roles and component validation](surface-roles.md)
+
 The ordered reshape tool copies source payload into bullet lines or a paragraph, with exact input and output ranges for every unit. [Reshape contracts and measured transfer](reshape.md)
 
 The semantic stage records which words belong together, which references can be resolved, and what survives into the next turn. One replay follows “its” from a precise source span to Uruguay and a separate capital lookup. Another follows the same object into an email and then a revision. [Semantic evidence, constraints, and context](semantic-stage.md) · [Rule compression and experiments](learning-rules.md#prioritized-compression-experiments)

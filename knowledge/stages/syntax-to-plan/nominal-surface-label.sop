@@ -1,0 +1,35 @@
+@surface.nominal_dependent_conflict graph.rule
+  when="syntax.nominal id=?nominal"
+  when="turn.lexical_span id=?first turn=?turn source=?nominal field=dependent occurrence=?index"
+  when="turn.lexical_span different.id=?first turn=?turn source=?nominal field=dependent occurrence=?index"
+  emit="ground.surface_span_conflict ref.turn=?turn ref.nominal=?nominal"
+
+@surface.nominal_projection graph.rule stage=2
+  when="ground.nominal_label_request source=?clause nominal=?nominal"
+  when="ground.answer_scope clause=?clause turn=?turn mixed=?nominal region=?region obligation=?obligation"
+  when="sem.answer_obligation id=?obligation turn=?turn owner=?nominal boundary=?span split=?split"
+  when="tool.request_region_result id=?region query=?query turn=?turn owner=?nominal boundary=?span status=verified end=?split"
+  when="tool.request_region id=?query policy=?geometry"
+  when="tool.project_surface_occurrence id=?projection turn=?turn owner=?nominal span=?span region_query=?query count.region=0"
+  when="tool.surface_occurrence_result id=?occurrence query=?projection turn=?turn owner=?nominal span=?span region_query=?query count.region=0 status=verified start=?start end=?end text=?head gap=?gap capture.gap=\"^\\\\s*(?<separator>\\\\p{P})\\\\s*$\""
+  when="exec.receipt scope=syntax_to_semantics operation=tool.project_surface_occurrence activation=?projection writes=?occurrence"
+  when="syntax.nominal id=?nominal head=?original_head all.dependent=?dependents"
+  when="turn.lexical_span id=?span turn=?turn source=?nominal field=head occurrence=1 text=?original_head start=?start penultimate_end=?end less.start=?end less.penultimate_end=?split"
+  when="tool.request_region_policy id=?geometry separator=?separator terminal=?separator"
+  when="turn.input id=?turn matches_slice.text=\"?start ?end ?head\" matches_slice.text=\"?end ?split ?gap\""
+  collect="turn.lexical_span turn=?turn source=?nominal field=dependent inside.text=?dependents less.end=?start as=?preceding"
+  unless="ground.surface_span_conflict turn=?turn nominal=?nominal"
+  unless="tool.surface_occurrence_result query=?projection different.id=?occurrence"
+  unless="turn.lexical_span turn=?turn source=?nominal field=head occurrence=1 different.id=?span"
+  emit="ground.nominal_projection ref.source=?clause ref.nominal=?nominal ref.occurrence=?occurrence string.head=?head refs.dependent=?preceding"
+
+@surface.projected_label graph.rule stage=2
+  when="ground.nominal_projection source=?clause nominal=?nominal occurrence=?occurrence head=?head count.dependent=?count"
+  when="syntax.nominal id=?nominal count.dependent=?count all.dependent=?prefix"
+  emit="ground.nominal_label ref.source=?clause ref.nominal=?nominal words.text=?prefix words.text=?head ref.projection=?occurrence"
+
+@surface.raw_label graph.rule stage=2
+  when="ground.nominal_label_request source=?clause nominal=?nominal"
+  when="syntax.nominal id=?nominal head=?head all.dependent=?prefix"
+  unless="ground.answer_scope clause=?clause mixed=?nominal"
+  emit="ground.nominal_label ref.source=?clause ref.nominal=?nominal words.text=?prefix words.text=?head"

@@ -1,0 +1,20 @@
+@tool.project_surface_occurrence core.type of=tool.project_surface_occurrence closed=true
+@tool.project_surface_occurrence.turn core.slot of=tool.project_surface_occurrence key=turn kind=ref type=turn.input required=true
+@tool.project_surface_occurrence.owner core.slot of=tool.project_surface_occurrence key=owner kind=ref type=syntax.clause type=syntax.nominal type=syntax.relation type=syntax.coordination required=true
+@tool.project_surface_occurrence.span core.slot of=tool.project_surface_occurrence key=span kind=ref type=turn.lexical_span required=true
+@tool.project_surface_occurrence.region_query core.slot of=tool.project_surface_occurrence key=region_query kind=ref type=tool.request_region required=true
+@tool.project_surface_occurrence.region core.slot of=tool.project_surface_occurrence key=region kind=ref type=tool.request_region_result
+@tool.project_surface_occurrence.input core.slot of=tool.project_surface_occurrence key=input kind=ref type=turn.input type=syntax.clause type=syntax.nominal type=syntax.relation type=syntax.coordination type=turn.lexical_span type=tool.request_region type=tool.request_region_result type=tool.request_region_policy many=true required=true
+
+@tool.surface_occurrence_result core.type of=tool.surface_occurrence_result closed=true
+@tool.surface_occurrence_result.query core.slot of=tool.surface_occurrence_result key=query kind=ref type=tool.project_surface_occurrence required=true
+@tool.surface_occurrence_result.turn core.slot of=tool.surface_occurrence_result key=turn kind=ref type=turn.input required=true
+@tool.surface_occurrence_result.owner core.slot of=tool.surface_occurrence_result key=owner kind=ref type=syntax.clause type=syntax.nominal type=syntax.relation type=syntax.coordination required=true
+@tool.surface_occurrence_result.span core.slot of=tool.surface_occurrence_result key=span kind=ref type=turn.lexical_span required=true
+@tool.surface_occurrence_result.region_query core.slot of=tool.surface_occurrence_result key=region_query kind=ref type=tool.request_region required=true
+@tool.surface_occurrence_result.region core.slot of=tool.surface_occurrence_result key=region kind=ref type=tool.request_region_result
+@tool.surface_occurrence_result.status core.slot of=tool.surface_occurrence_result key=status enum=verified enum=invalid enum=limit required=true
+@tool.surface_occurrence_result.start core.slot of=tool.surface_occurrence_result key=start kind=integer min=0
+@tool.surface_occurrence_result.end core.slot of=tool.surface_occurrence_result key=end kind=integer min=1
+@tool.surface_occurrence_result.text core.slot of=tool.surface_occurrence_result key=text kind=string
+@tool.surface_occurrence_result.gap core.slot of=tool.surface_occurrence_result key=gap kind=string

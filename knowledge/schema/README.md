@@ -3,7 +3,7 @@
 | Directory | Contract | Producer |
 | --- | --- | --- |
 | syntax | Input normalization and source-envelope declarations, plus the typed supplied passage and its original offsets. Validated lexical spans preserve the source-word order. Grammatical wires use the sibling `soplang-nlu/schemas/syntax/schema.sop` contract. | Reader adapter and external reader |
-| semantic | Source-linked mentions, candidate antecedents, grammatical role evidence, selected reference and original-span answer obligations. | Semantic SOP stage in this repository |
+| semantic | Source-linked mentions, candidate antecedents, grammatical role evidence, selected reference, original-span answer obligations and tentative surface-relation ownership. | Semantic SOP stage in this repository |
 | data | Attributed descriptions (`kb.record`), entity-to-entity assertions (`kb.edge`), and source-linked name mappings (`kb.label`). The release catalog identifies the source and license. | Mechanical source adapters |
 | planning | Grounded goals, method settings, refined steps, and operation-specific plan contracts | SOP stage rules |
 | execution | Stage dependencies, graph rules, budgets, native bindings, invocations, results and evidence, including extraction spans, complete answer projections and physical effect checks | Stage loader, interpreter and tools |

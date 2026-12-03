@@ -993,6 +993,7 @@ Grounded request for a relation and label, attributed to the originating clause.
 | `context` | 0–1 | ref to `session.focus` | Previous frame that supplied the missing relation. |
 | `right_label` | 0–1 | string | When present, the second lookup label. The first operand is in `label`. |
 | `criterion` | 0–1 | atom | Explicit categorical comparison property, when requested. |
+| `surface_occurrence` | 0–1 | ref to `tool.surface_occurrence_result` | Exact region-verified lexical head used for the original factual argument. |
 
 ### `plan.method`
 
@@ -1960,6 +1961,7 @@ The reader validator assigns the words of each quoted syntax field to their occu
 | `end` | 1 | integer | Exclusive UTF-16 offset. |
 | `text` | 1 | string | Original text between the offsets. |
 | `last_start` | 0–1 | integer ≥ 0 | UTF-16 start of the final aligned token. Existing span-only fixtures may omit it. |
+| `penultimate_end` | 0–1 | integer ≥ 1 | UTF-16 end of the penultimate token in a span containing multiple tokens. |
 
 ### `ground.claim_polarity`
 
@@ -3782,6 +3784,7 @@ Original syntax and lexical boundary for a candidate presentation suffix. If the
 | `form` | 1 | `command`, `fragment`, `fused` | Reader shape of this presentation candidate. |
 | `split` | 1 | integer ≥ 1 | UTF-16 start of the first presentation token in this turn. |
 | `token` | 1 | string | Exact original bytes of that token. |
+| `surface_relation` | 0–1 | ref to `sem.surface_relation` | Original relation and verified surface ownership when the format uses a marker edge. |
 
 ### `ground.answer_payload`
 
@@ -3809,6 +3812,7 @@ Presentation obligation on the original turn. The source text remains intact. Co
 | `span` | 1+ | ref to `turn.lexical_span` | Original aligned lexical span or ordered spans that witness the form. |
 | `split` | 1 | integer ≥ 1 | Exact original boundary, including a final token inside an aligned mixed span. |
 | `token` | 1 | string | Exact original string of the boundary token. |
+| `surface_relation` | 0–1 | ref to `sem.surface_relation` | Original relation and verified surface ownership when the format uses a marker edge. |
 
 ### `ground.answer_shape`
 
@@ -3826,6 +3830,7 @@ Reconstructed presentation shape shared by the semantic publisher and planner. E
 | `span` | 1+ | ref to `turn.lexical_span` | Original aligned lexical span or ordered spans that witness the form. |
 | `split` | 1 | integer ≥ 1 | Exact original boundary, including a final token inside an aligned mixed span. |
 | `token` | 1 | string | Exact original string of the boundary token. |
+| `surface_relation` | 0–1 | ref to `sem.surface_relation` | Original relation and verified surface ownership when the format uses a marker edge. |
 
 ### `ground.answer_scope`
 
@@ -3843,6 +3848,7 @@ Closed presentation suffix and same-turn content-clause anchor. The original suf
 | `mixed` | 0–1 | ref to `syntax.nominal` | Original content nominal shared with presentation syntax, including an initial question marker the reader attached to the format command. Only a complete literal operation may consume this mixed shape. |
 | `kind` | 1 | ref to `sem.answer_kind` | Exact presentation kind reverified against the original structural and lexical shape. |
 | `content_span` | 1 | ref to `turn.lexical_span` | Unique aligned lexical anchor of the content clause, inside the verified prefix. |
+| `surface_relation` | 0–1 | ref to `sem.surface_relation` | Original relation and verified surface ownership when the format uses a marker edge. |
 
 ### `plan.answer_projection`
 
@@ -3989,3 +3995,187 @@ An original nominal in the wrapped request that is neither a bare lookup argumen
 | --- | --- | --- | --- |
 | `clause` | 1 | ref to `syntax.clause` | Original content clause whose lookup would leave the nominal unused. |
 | `nominal` | 1 | ref to `syntax.nominal` | The unaccounted original nominal. |
+
+### `sem.surface_relation_policy`
+
+Declares which action and marker classes can supply an adjacent surface attachment and whether a rooted disagreement can be projected.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `action_class` | 1 | ref to `graph.value_class` | Lexical class that licenses the proposed action. |
+| `marker_class` | 1 | ref to `graph.value_class` | Lexical class of allowed relation markers. |
+| `allow_projection` | 1 | boolean | Allows projection of a rooted parser-owner disagreement. |
+
+### `ground.surface_site`
+
+A policy-eligible aligned action occurrence followed by a candidate marker. Projection uses this point as the content boundary.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Original turn containing the action, arguments and lexical evidence. |
+| `owner` | 1 | ref to `syntax.clause`, `syntax.nominal` | Exact original owner of the lexical field or proposed action site. |
+| `owner_span` | 1 | ref to `turn.lexical_span` | Original verb or nominal head span that contains the aligned action token. |
+| `policy` | 1 | ref to `sem.surface_relation_policy` | Exact declared policy underwriting the candidate. |
+| `split` | 1 | integer | UTF-16 start of the potential presentation tail. |
+| `token` | 1 | string | Exact aligned token at the split. |
+| `form` | 1 | `command`, `fused` | Direct command or fused nominal reader shape. |
+
+### `ground.surface_member`
+
+Membership reached from an original action through its original syntax ports, relation or coordination. The bounded graph carries the original parent and edge where present.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `site` | 1 | ref to `ground.surface_site` | Exact aligned site associated with the relation candidate. |
+| `root` | 1 | ref to `syntax.clause` | Original content clause anchoring the component. |
+| `node` | 1 | ref to `syntax.clause`, `syntax.nominal`, `syntax.coordination` | One original syntax member reached from the root. |
+| `parent` | 0–1 | ref to `syntax.clause`, `syntax.nominal`, `syntax.coordination` | Original parent through which this member was reached. |
+| `edge` | 0–1 | ref to `syntax.relation` | Exact original relation, whose parser owner is preserved. |
+
+### `sem.surface_relation`
+
+A candidate relation with both the parser’s owner and the owner supported by the written order. Written and projected forms use the same downstream port. A projected form carries its original content root and the bounded node and relation inventory. The planner reconstructs that inventory before consuming the relation.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Original turn containing the action, arguments and lexical evidence. |
+| `edge` | 1 | ref to `syntax.relation` | Exact original relation, whose parser owner is preserved. |
+| `parser_owner` | 1 | ref to `syntax.clause`, `syntax.nominal`, `syntax.coordination` | Original `from` endpoint on the syntax edge. |
+| `surface_owner` | 1 | ref to `syntax.clause`, `syntax.nominal` | Candidate owner whose aligned occurrence directly precedes the marker. |
+| `target` | 1 | ref to `syntax.nominal` | Original nominal reached by the relation; the projection does not change it. |
+| `owner_span` | 1 | ref to `turn.lexical_span` | Original verb or nominal head span that contains the aligned action token. |
+| `marker_span` | 1 | ref to `turn.lexical_span` | Original aligned relation marker occurrence. |
+| `target_span` | 1 | ref to `turn.lexical_span` | First aligned lexical occurrence in the original target. |
+| `policy` | 1 | ref to `sem.surface_relation_policy` | Exact declared policy underwriting the candidate. |
+| `mode` | 1 | `written`, `projected` | Whether parser and surface owner agree or the policy admits a rooted projection. |
+| `root` | 0–1 | ref to `syntax.clause` | Original content clause anchoring the component. |
+| `path` | 0+ | ref to `syntax.clause`, `syntax.nominal`, `syntax.coordination` | Set of original node references supporting the content component, stored in ID order. It does not encode a traversal route. |
+| `edge_path` | 0+ | ref to `syntax.relation` | Set of original relation references in the content component, stored in ID order. It does not encode traversal order. |
+
+### `ground.surface_relation`
+
+Private evidence that the published surface relation agrees with the same exact site and reconstructed original graph.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `evidence` | 1 | ref to `sem.surface_relation` | Published relation witness whose full tuple matched the local reconstruction. |
+| `site` | 1 | ref to `ground.surface_site` | Exact aligned site associated with the relation candidate. |
+
+### `ground.nominal_label`
+
+Scoped lookup label for the original nominal. If the original head crosses the presentation boundary, only the native exact content-side occurrence may supply its text.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `source` | 1 | ref to `syntax.clause` | Original clause that requested this lookup label. |
+| `nominal` | 1 | ref to `syntax.nominal` | Original syntax nominal being projected or labeled. |
+| `text` | 1 | string | Unchanged raw occurrence text or source-aligned lookup label, as appropriate. |
+| `projection` | 0–1 | ref to `tool.surface_occurrence_result` | Exact native head occurrence used for the label where needed. |
+
+### `ground.surface_relation_shape`
+
+Local relation interpretation reconstructed independently by the semantics and planning stages.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Original turn containing the action, arguments and lexical evidence. |
+| `edge` | 1 | ref to `syntax.relation` | Exact original relation, whose parser owner is preserved. |
+| `parser_owner` | 1 | ref to `syntax.clause`, `syntax.nominal`, `syntax.coordination` | Original `from` endpoint on the syntax edge. |
+| `surface_owner` | 1 | ref to `syntax.clause`, `syntax.nominal` | Candidate owner whose aligned occurrence directly precedes the marker. |
+| `target` | 1 | ref to `syntax.nominal` | Original nominal reached by the relation; the projection does not change it. |
+| `owner_span` | 1 | ref to `turn.lexical_span` | Original verb or nominal head span that contains the aligned action token. |
+| `marker_span` | 1 | ref to `turn.lexical_span` | Original aligned relation marker occurrence. |
+| `target_span` | 1 | ref to `turn.lexical_span` | First aligned lexical occurrence in the original target. |
+| `policy` | 1 | ref to `sem.surface_relation_policy` | Exact declared policy underwriting the candidate. |
+| `mode` | 1 | `written`, `projected` | Whether parser and surface owner agree or the policy admits a rooted projection. |
+| `root` | 0–1 | ref to `syntax.clause` | Original content clause anchoring the component. |
+| `path` | 0+ | ref to `syntax.clause`, `syntax.nominal`, `syntax.coordination` | Set of original node references supporting the content component, stored in ID order. It does not encode a traversal route. |
+| `edge_path` | 0+ | ref to `syntax.relation` | Set of original relation references in the content component, stored in ID order. It does not encode traversal order. |
+
+### `ground.surface_edge`
+
+Original edge and adjacent aligned surface site before a policy chooses written or projected ownership.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `site` | 1 | ref to `ground.surface_site` | Exact aligned site associated with the relation candidate. |
+| `turn` | 1 | ref to `turn.input` | Original turn containing the action, arguments and lexical evidence. |
+| `edge` | 1 | ref to `syntax.relation` | Exact original relation, whose parser owner is preserved. |
+| `parser_owner` | 1 | ref to `syntax.clause`, `syntax.nominal`, `syntax.coordination` | Original `from` endpoint on the syntax edge. |
+| `surface_owner` | 1 | ref to `syntax.clause`, `syntax.nominal` | Candidate owner whose aligned occurrence directly precedes the marker. |
+| `target` | 1 | ref to `syntax.nominal` | Original nominal reached by the relation; the projection does not change it. |
+| `owner_span` | 1 | ref to `turn.lexical_span` | Original verb or nominal head span that contains the aligned action token. |
+| `marker_span` | 1 | ref to `turn.lexical_span` | Original aligned relation marker occurrence. |
+| `target_span` | 1 | ref to `turn.lexical_span` | First aligned lexical occurrence in the original target. |
+| `policy` | 1 | ref to `sem.surface_relation_policy` | Exact declared policy underwriting the candidate. |
+
+### `ground.surface_path_conflict`
+
+More than one raw parent path reaches a member under the same candidate root. The conflict prevents projected ownership.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `site` | 1 | ref to `ground.surface_site` | Exact aligned site associated with the relation candidate. |
+| `root` | 1 | ref to `syntax.clause` | Original content clause anchoring the component. |
+
+### `ground.nominal_projection`
+
+Exact native occurrence whose text and separator gap both match the original turn. Its original lexical dependents must remain on the content side.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `source` | 1 | ref to `syntax.clause` | Original clause that requested this lookup label. |
+| `nominal` | 1 | ref to `syntax.nominal` | Original syntax nominal being projected or labeled. |
+| `occurrence` | 1 | ref to `tool.surface_occurrence_result` | Verified native result carrying the original head interval. |
+| `head` | 1 | string | Exact raw content-side head from the verified lexical interval. |
+| `dependent` | 0+ | ref to `turn.lexical_span` | Original aligned dependents retained from the content side of the same nominal. |
+
+### `ground.surface_span_conflict`
+
+Duplicate lexical evidence for a dependent slot of an original nominal.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Original turn containing the action, arguments and lexical evidence. |
+| `nominal` | 1 | ref to `syntax.nominal` | Original syntax nominal being projected or labeled. |
+
+### `tool.project_surface_occurrence`
+
+Projects the exact canonical part of an aligned occurrence inside the authorized content region. The native primitive rechecks the original region query and optional region result.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Original turn containing the action, arguments and lexical evidence. |
+| `owner` | 1 | ref to `syntax.clause`, `syntax.nominal`, `syntax.relation`, `syntax.coordination` | Exact original owner of the lexical field or proposed action site. |
+| `span` | 1 | ref to `turn.lexical_span` | Original aligned lexical field occurrence. |
+| `region_query` | 1 | ref to `tool.request_region` | Exact original request-region invocation, rechecked by the native tool. |
+| `region` | 0–1 | ref to `tool.request_region_result` | Optional original verified region result for independent rechecking. |
+| `input` | 1+ | ref to `turn.input`, `syntax.clause`, `syntax.nominal`, `syntax.relation`, `syntax.coordination`, `turn.lexical_span`, `tool.request_region`, `tool.request_region_result`, `tool.request_region_policy` | Complete union of the region query’s operands and the occurrence operands. |
+
+### `tool.surface_occurrence_result`
+
+Native result of a lexical interval projection. A verified clipped occurrence retains the full content head and the exact separator gap up to its region boundary.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `query` | 1 | ref to `tool.project_surface_occurrence` | Exact native invocation that projected the occurrence. |
+| `turn` | 1 | ref to `turn.input` | Original turn containing the action, arguments and lexical evidence. |
+| `owner` | 1 | ref to `syntax.clause`, `syntax.nominal`, `syntax.relation`, `syntax.coordination` | Exact original owner of the lexical field or proposed action site. |
+| `span` | 1 | ref to `turn.lexical_span` | Original aligned lexical field occurrence. |
+| `region_query` | 1 | ref to `tool.request_region` | Exact original request-region invocation, rechecked by the native tool. |
+| `region` | 0–1 | ref to `tool.request_region_result` | Optional original verified region result for independent rechecking. |
+| `status` | 1 | `verified`, `invalid`, `limit` | Whether interval verification succeeded, failed, or hit a resource limit. |
+| `start` | 0–1 | integer | Inclusive UTF-16 start in the unmodified turn. |
+| `end` | 0–1 | integer | Exclusive UTF-16 end in the unmodified turn. |
+| `text` | 0–1 | string | Unchanged raw occurrence text or source-aligned lookup label, as appropriate. |
+| `gap` | 0–1 | string | Exact bytes between a clipped occurrence’s end and the content boundary, including the declared separator. |
+
+### `ground.nominal_label_request`
+
+Requests a label only for an original nominal licensed by a bare or property lookup. Unrelated nouns do not trigger label construction.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `nominal` | 1 | ref to `syntax.nominal` | Original lookup argument whose label is needed. |
+| `source` | 1 | ref to `syntax.clause` | Original clause that owns the lookup request. |
+| `relation` | 0–1 | atom | Grounded lookup predicate for the bare copular query. Property requests obtain the predicate from their separate role proof. |

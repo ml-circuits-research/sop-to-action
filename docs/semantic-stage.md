@@ -10,6 +10,8 @@ A supported presentation clause produces `sem.answer_obligation` with its origin
 
 `syntax_to_semantics` adds evidence to the current turn. `syntax_to_plan` can read that evidence alongside the original syntax. A `sem.nominal_phrase` establishes which words and edges form a nominal constituent. A `sem.reference_candidate` records a possible antecedent. A `sem.reference` or `sem.artifact_reference` records a binding under its own grammar. The planner still has to establish the requested operation, its arguments, and its scope. A task whose rules require only syntax can proceed with an empty semantic output.
 
+`sem.surface_relation` keeps both the parser owner and a proposed surface owner. An exact lexical projection can retain a complete argument from a fused field. The planner reconstructs the relation and checks the projected source interval before using its label. Original paths and unresolved clauses remain visible. [Surface roles, maximal lexical bounds and independent controls](surface-roles.md)
+
 The SOP schemas define fields, cardinality, and reference targets. The stage declaration specifies which wire types each interpreter can read, write internally, and publish. Graph rules specify the conditions under which one type of evidence can support another. A type-valid candidate can remain uncommitted, for example when several earlier participants could be the antecedent. [Stage declarations](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/program.sop) · [Wire reference](wire-reference.md) · [Layer coverage](layer-coverage.md#syntax_to_semantics)
 
 | Evidence available on a turn | What the planner can establish | When the evidence is insufficient |

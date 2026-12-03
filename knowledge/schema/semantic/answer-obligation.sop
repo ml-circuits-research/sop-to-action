@@ -13,6 +13,7 @@
 @sem.answer_kind.descriptor core.slot of=sem.answer_kind key=descriptor kind=string
 
 @ground.answer_port core.type of=ground.answer_port closed=true
+@ground.answer_port.surface_relation core.slot of=ground.answer_port key=surface_relation kind=ref type=sem.surface_relation
 @ground.answer_port.split core.slot of=ground.answer_port key=split kind=integer min=1 required=true
 @ground.answer_port.token core.slot of=ground.answer_port key=token kind=string required=true
 @ground.answer_port.turn core.slot of=ground.answer_port key=turn kind=ref type=turn.input required=true
@@ -30,6 +31,7 @@
 @ground.answer_payload.span core.slot of=ground.answer_payload key=span kind=ref type=turn.lexical_span required=true many=true
 
 @sem.answer_obligation core.type of=sem.answer_obligation closed=true
+@sem.answer_obligation.surface_relation core.slot of=sem.answer_obligation key=surface_relation kind=ref type=sem.surface_relation
 @sem.answer_obligation.split core.slot of=sem.answer_obligation key=split kind=integer min=1 required=true
 @sem.answer_obligation.token core.slot of=sem.answer_obligation key=token kind=string required=true
 @sem.answer_obligation.turn core.slot of=sem.answer_obligation key=turn kind=ref type=turn.input required=true
@@ -44,6 +46,7 @@
 @ground.answer_shape core.type of=ground.answer_shape extends=sem.answer_obligation closed=true
 
 @ground.answer_scope core.type of=ground.answer_scope closed=true
+@ground.answer_scope.surface_relation core.slot of=ground.answer_scope key=surface_relation kind=ref type=sem.surface_relation
 @ground.answer_scope.kind core.slot of=ground.answer_scope key=kind kind=ref type=sem.answer_kind required=true
 @ground.answer_scope.content_span core.slot of=ground.answer_scope key=content_span kind=ref type=turn.lexical_span required=true
 @ground.answer_scope.turn core.slot of=ground.answer_scope key=turn kind=ref type=turn.input required=true

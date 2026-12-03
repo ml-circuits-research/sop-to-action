@@ -11,6 +11,7 @@
 @ground.criterion.word core.slot of=ground.criterion key=word kind=string required=true
 @ground.criterion.relation core.slot of=ground.criterion key=relation kind=atom required=true
 @plan.goal core.type of=plan.goal closed=true
+@plan.goal.surface_occurrence core.slot of=plan.goal key=surface_occurrence kind=ref type=tool.surface_occurrence_result
 @plan.goal.source core.slot of=plan.goal key=source kind=ref type=syntax.clause required=true
 @plan.goal.relation core.slot of=plan.goal key=relation kind=atom required=true
 @plan.goal.label core.slot of=plan.goal key=label kind=string required=true

@@ -9,3 +9,4 @@
 @turn.lexical_span.start core.slot of=turn.lexical_span key=start kind=integer min=0 required=true
 @turn.lexical_span.end core.slot of=turn.lexical_span key=end kind=integer min=1 required=true
 @turn.lexical_span.text core.slot of=turn.lexical_span key=text kind=string required=true
+@turn.lexical_span.penultimate_end core.slot of=turn.lexical_span key=penultimate_end kind=integer min=1

@@ -1,0 +1,6 @@
+@surface.verify graph.rule stage=1
+  when="sem.surface_relation id=?relation turn=?turn edge=?edge parser_owner=?parser surface_owner=?surface target=?target owner_span=?owner_span marker_span=?marker_span target_span=?target_span policy=?policy mode=?mode all.root=?roots all.path=?paths all.edge_path=?edge_paths"
+  when="ground.surface_relation_shape turn=?turn edge=?edge parser_owner=?parser surface_owner=?surface target=?target owner_span=?owner_span marker_span=?marker_span target_span=?target_span policy=?policy mode=?mode all.root=?roots all.path=?paths all.edge_path=?edge_paths"
+  when="ground.surface_site id=?site turn=?turn owner=?surface owner_span=?owner_span policy=?policy"
+  unless="sem.surface_relation turn=?turn edge=?edge policy=?policy different.id=?relation"
+  emit="ground.surface_relation ref.evidence=?relation ref.site=?site"

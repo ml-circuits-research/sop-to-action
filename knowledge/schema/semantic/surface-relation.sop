@@ -1,0 +1,79 @@
+@sem.surface_relation_policy core.type of=sem.surface_relation_policy closed=true
+@sem.surface_relation_policy.action_class core.slot of=sem.surface_relation_policy key=action_class kind=ref type=graph.value_class required=true
+@sem.surface_relation_policy.marker_class core.slot of=sem.surface_relation_policy key=marker_class kind=ref type=graph.value_class required=true
+@sem.surface_relation_policy.allow_projection core.slot of=sem.surface_relation_policy key=allow_projection kind=boolean required=true
+
+@ground.surface_site core.type of=ground.surface_site closed=true
+@ground.surface_site.turn core.slot of=ground.surface_site key=turn kind=ref type=turn.input required=true
+@ground.surface_site.owner core.slot of=ground.surface_site key=owner kind=ref type=syntax.clause type=syntax.nominal required=true
+@ground.surface_site.owner_span core.slot of=ground.surface_site key=owner_span kind=ref type=turn.lexical_span required=true
+@ground.surface_site.policy core.slot of=ground.surface_site key=policy kind=ref type=sem.surface_relation_policy required=true
+@ground.surface_site.split core.slot of=ground.surface_site key=split kind=integer min=1 required=true
+@ground.surface_site.token core.slot of=ground.surface_site key=token kind=string required=true
+@ground.surface_site.form core.slot of=ground.surface_site key=form enum=command enum=fused required=true
+
+@ground.surface_member core.type of=ground.surface_member closed=true
+@ground.surface_member.site core.slot of=ground.surface_member key=site kind=ref type=ground.surface_site required=true
+@ground.surface_member.root core.slot of=ground.surface_member key=root kind=ref type=syntax.clause required=true
+@ground.surface_member.node core.slot of=ground.surface_member key=node kind=ref type=syntax.clause type=syntax.nominal type=syntax.coordination required=true
+@ground.surface_member.parent core.slot of=ground.surface_member key=parent kind=ref type=syntax.clause type=syntax.nominal type=syntax.coordination
+@ground.surface_member.edge core.slot of=ground.surface_member key=edge kind=ref type=syntax.relation
+
+@sem.surface_relation core.type of=sem.surface_relation closed=true
+@sem.surface_relation.turn core.slot of=sem.surface_relation key=turn kind=ref type=turn.input required=true
+@sem.surface_relation.edge core.slot of=sem.surface_relation key=edge kind=ref type=syntax.relation required=true
+@sem.surface_relation.parser_owner core.slot of=sem.surface_relation key=parser_owner kind=ref type=syntax.clause type=syntax.nominal type=syntax.coordination required=true
+@sem.surface_relation.surface_owner core.slot of=sem.surface_relation key=surface_owner kind=ref type=syntax.clause type=syntax.nominal required=true
+@sem.surface_relation.target core.slot of=sem.surface_relation key=target kind=ref type=syntax.nominal required=true
+@sem.surface_relation.owner_span core.slot of=sem.surface_relation key=owner_span kind=ref type=turn.lexical_span required=true
+@sem.surface_relation.marker_span core.slot of=sem.surface_relation key=marker_span kind=ref type=turn.lexical_span required=true
+@sem.surface_relation.target_span core.slot of=sem.surface_relation key=target_span kind=ref type=turn.lexical_span required=true
+@sem.surface_relation.policy core.slot of=sem.surface_relation key=policy kind=ref type=sem.surface_relation_policy required=true
+@sem.surface_relation.mode core.slot of=sem.surface_relation key=mode enum=written enum=projected required=true
+@sem.surface_relation.root core.slot of=sem.surface_relation key=root kind=ref type=syntax.clause
+@sem.surface_relation.path core.slot of=sem.surface_relation key=path kind=ref type=syntax.clause type=syntax.nominal type=syntax.coordination many=true
+@sem.surface_relation.edge_path core.slot of=sem.surface_relation key=edge_path kind=ref type=syntax.relation many=true
+
+@ground.surface_relation core.type of=ground.surface_relation closed=true
+@ground.surface_relation.evidence core.slot of=ground.surface_relation key=evidence kind=ref type=sem.surface_relation required=true
+@ground.surface_relation.site core.slot of=ground.surface_relation key=site kind=ref type=ground.surface_site required=true
+
+@ground.nominal_label core.type of=ground.nominal_label closed=true
+@ground.nominal_label.source core.slot of=ground.nominal_label key=source kind=ref type=syntax.clause required=true
+@ground.nominal_label.nominal core.slot of=ground.nominal_label key=nominal kind=ref type=syntax.nominal required=true
+@ground.nominal_label.text core.slot of=ground.nominal_label key=text kind=string required=true
+@ground.nominal_label.projection core.slot of=ground.nominal_label key=projection kind=ref type=tool.surface_occurrence_result
+
+@ground.surface_relation_shape core.type of=ground.surface_relation_shape extends=sem.surface_relation closed=true
+
+@ground.surface_edge core.type of=ground.surface_edge closed=true
+@ground.surface_edge.site core.slot of=ground.surface_edge key=site kind=ref type=ground.surface_site required=true
+@ground.surface_edge.turn core.slot of=ground.surface_edge key=turn kind=ref type=turn.input required=true
+@ground.surface_edge.edge core.slot of=ground.surface_edge key=edge kind=ref type=syntax.relation required=true
+@ground.surface_edge.parser_owner core.slot of=ground.surface_edge key=parser_owner kind=ref type=syntax.clause type=syntax.nominal type=syntax.coordination required=true
+@ground.surface_edge.surface_owner core.slot of=ground.surface_edge key=surface_owner kind=ref type=syntax.clause type=syntax.nominal required=true
+@ground.surface_edge.target core.slot of=ground.surface_edge key=target kind=ref type=syntax.nominal required=true
+@ground.surface_edge.owner_span core.slot of=ground.surface_edge key=owner_span kind=ref type=turn.lexical_span required=true
+@ground.surface_edge.marker_span core.slot of=ground.surface_edge key=marker_span kind=ref type=turn.lexical_span required=true
+@ground.surface_edge.target_span core.slot of=ground.surface_edge key=target_span kind=ref type=turn.lexical_span required=true
+@ground.surface_edge.policy core.slot of=ground.surface_edge key=policy kind=ref type=sem.surface_relation_policy required=true
+
+@ground.surface_path_conflict core.type of=ground.surface_path_conflict closed=true
+@ground.surface_path_conflict.site core.slot of=ground.surface_path_conflict key=site kind=ref type=ground.surface_site required=true
+@ground.surface_path_conflict.root core.slot of=ground.surface_path_conflict key=root kind=ref type=syntax.clause required=true
+
+@ground.nominal_projection core.type of=ground.nominal_projection closed=true
+@ground.nominal_projection.source core.slot of=ground.nominal_projection key=source kind=ref type=syntax.clause required=true
+@ground.nominal_projection.nominal core.slot of=ground.nominal_projection key=nominal kind=ref type=syntax.nominal required=true
+@ground.nominal_projection.occurrence core.slot of=ground.nominal_projection key=occurrence kind=ref type=tool.surface_occurrence_result required=true
+@ground.nominal_projection.head core.slot of=ground.nominal_projection key=head kind=string required=true
+@ground.nominal_projection.dependent core.slot of=ground.nominal_projection key=dependent kind=ref type=turn.lexical_span many=true
+
+@ground.surface_span_conflict core.type of=ground.surface_span_conflict closed=true
+@ground.surface_span_conflict.turn core.slot of=ground.surface_span_conflict key=turn kind=ref type=turn.input required=true
+@ground.surface_span_conflict.nominal core.slot of=ground.surface_span_conflict key=nominal kind=ref type=syntax.nominal required=true
+
+@ground.nominal_label_request core.type of=ground.nominal_label_request closed=true
+@ground.nominal_label_request.nominal core.slot of=ground.nominal_label_request key=nominal kind=ref type=syntax.nominal required=true
+@ground.nominal_label_request.source core.slot of=ground.nominal_label_request key=source kind=ref type=syntax.clause required=true
+@ground.nominal_label_request.relation core.slot of=ground.nominal_label_request key=relation kind=atom

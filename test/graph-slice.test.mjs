@@ -49,3 +49,14 @@ test('slice grammar and preflight reject malformed tuples and list-valued source
     assert.throws(() => preflightGraphRules(bad, stage, { schemaValidator: schema }), /scalar|absent/u);
   }
 });
+
+test('collection slice filters enforce their bound operands before scanning facts', () => {
+  const program = parseGraphRules('@collect graph.rule when="data.region start=?start end=?end text=?text" '
+    + 'collect=' + JSON.stringify(sliceSelector() + ' as=?matches') + ' emit="proof.slice refs.matches=?matches"');
+  const input = parseSop('@region data.region start=1 end=2 text="B"\n@source data.source text="ABC"');
+  const proof = runGraphProgram(input, program).wires.find(wire => wire.type === 'proof.slice');
+  assert.deepEqual(proof.attrs.matches, ['$source']);
+  const unbound = parseGraphRules('@collect graph.rule when="data.region text=?text" '
+    + 'collect=' + JSON.stringify(sliceSelector() + ' as=?matches') + ' emit="proof.slice refs.matches=?matches"');
+  assert.throws(() => runGraphProgram(input, unbound), /Unbound collection filter \?start/u);
+});

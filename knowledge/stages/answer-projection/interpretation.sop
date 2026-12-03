@@ -1,15 +1,11 @@
-@answer.command_port graph.rule
-  when="turn.input id=?turn"
-  when="sem.answer_policy id=answer.policy verbs=?verbs markers=?markers"
-  when="graph.value_class id=?verbs all.member=?verb_forms"
-  when="graph.value_class id=?markers all.member=?marker_forms"
-  when="syntax.clause id=?owner form=imperative count.verb=1 inside.fold.verb=?verb_forms count.subject=0 range.count.complement=\"0 1\" count.auxiliary=0 count.negation=0 count.ellipsis=0 count.discourse=0 range.count.modifier=\"0 1\" all.modifier=?modifiers"
-  when="syntax.relation id=?edge from=?owner to=?nominal marker=?marker count.marker=1 inside.fold.marker=?marker_forms count.negation=0 count.attachment=0"
-  when="turn.lexical_span id=?boundary turn=?turn source=?owner field=verb occurrence=1 text=?token fold.text=?folded last_start=?split different.last_start=0 different.last=0 next.last=?first"
-  when="syntax.clause id=?owner fold.verb=?folded"
-  when="turn.lexical_span id=?marker_span turn=?turn source=?edge field=marker occurrence=1 text=?marker first=?first"
-  # A reader can put the initial question word on the reply command. It is
-  # eligible only as the first bare, aligned lexical question word.
+# Operation-independent surface proof supplies the same port for written and
+# projected attachments. The original relation remains on its parser owner.
+@answer.command_port graph.rule stage=1
+  when="ground.surface_relation evidence=?proof site=?site"
+  when="ground.surface_site id=?site turn=?turn owner=?owner owner_span=?boundary policy=surface.answer split=?split token=?token form=command"
+  when="sem.surface_relation id=?proof turn=?turn edge=?edge surface_owner=?owner target=?nominal marker_span=?marker_span"
+  when="syntax.clause id=?owner count.subject=0 range.count.complement=\"0 1\" count.auxiliary=0 count.negation=0 count.ellipsis=0 count.discourse=0 range.count.modifier=\"0 1\" all.modifier=?modifiers"
+  # A reader can put the initial question word on the reply command.
   collect="turn.lexical_span turn=?turn field=head first=0 last=0 fold.text=what less.end=?split project=source as=?opening_question"
   collect="syntax.clause id=?owner project=complement as=?operands"
   unless="syntax.clause id=?owner outside.complement=?opening_question"
@@ -21,28 +17,16 @@
   unless="syntax.relation from=?owner different.id=?edge"
   unless="syntax.relation to=?owner"
   unless="syntax.coordination conjunct=?owner"
-  unless="turn.lexical_span turn=?turn source=?owner field=verb occurrence=1 different.id=?boundary"
-  unless="turn.lexical_span turn=?turn source=?edge field=marker occurrence=1 different.id=?marker_span"
-  emit="ground.answer_port ref.turn=?turn ref.owner=?owner ref.nominal=?nominal ref.boundary=?boundary split=?split string.token=?token ref.relation=?edge ref.marker_span=?marker_span refs.trailing=?trailing form=command"
+  emit="ground.answer_port ref.turn=?turn ref.owner=?owner ref.nominal=?nominal ref.boundary=?boundary split=?split string.token=?token ref.relation=?edge ref.marker_span=?marker_span refs.trailing=?trailing ref.surface_relation=?proof form=command"
 
-# The original mixed nominal stays part of the operation syntax. Only its
-# aligned presentation head and independently owned suffix are interpreted.
-@answer.fused_port graph.rule
-  when="turn.input id=?turn"
-  when="sem.answer_policy id=answer.policy verbs=?verbs markers=?markers"
-  when="graph.value_class id=?markers all.member=?marker_forms"
-  when="syntax.nominal id=?owner count.head=1 head=?head"
-  when="syntax.relation id=?edge from=?owner to=?nominal marker=?marker count.marker=1 inside.fold.marker=?marker_forms count.negation=0 range.count.attachment=\"0 1\""
-  when="turn.lexical_span id=?boundary turn=?turn source=?owner field=head occurrence=1 text=?head last_start=?split different.last_start=0 different.last=0 next.last=?first capture.text=\"(?:^|\\\\s)(?<token>\\\\p{L}+)$\" capture.fold.text=\"(?:^|\\\\s)(?<verb>\\\\p{L}+)$\""
-  when="graph.value_class id=?verbs member=?verb"
-  unless="syntax.relation id=?edge different.attachment=ambiguous"
-  when="turn.lexical_span id=?marker_span turn=?turn source=?edge field=marker occurrence=1 text=?marker first=?first"
+@answer.fused_port graph.rule stage=1
+  when="ground.surface_relation evidence=?proof site=?site"
+  when="ground.surface_site id=?site turn=?turn owner=?owner owner_span=?boundary policy=surface.answer split=?split token=?token form=fused"
+  when="sem.surface_relation id=?proof turn=?turn edge=?edge surface_owner=?owner target=?nominal marker_span=?marker_span"
   unless="syntax.relation from=?owner different.id=?edge"
-  unless="turn.lexical_span turn=?turn source=?owner field=head occurrence=1 different.id=?boundary"
-  unless="turn.lexical_span turn=?turn source=?edge field=marker occurrence=1 different.id=?marker_span"
-  emit="ground.answer_port ref.turn=?turn ref.owner=?owner ref.nominal=?nominal ref.boundary=?boundary split=?split string.token=?token ref.relation=?edge ref.marker_span=?marker_span form=fused"
+  emit="ground.answer_port ref.turn=?turn ref.owner=?owner ref.nominal=?nominal ref.boundary=?boundary split=?split string.token=?token ref.relation=?edge ref.marker_span=?marker_span ref.surface_relation=?proof form=fused"
 
-@answer.fragment_port graph.rule
+@answer.fragment_port graph.rule stage=1
   when="turn.input id=?turn"
   when="sem.answer_policy id=answer.policy only=?only"
   when="graph.value_class id=?only all.member=?only_forms"
@@ -55,7 +39,7 @@
   unless="turn.lexical_span turn=?turn source=?nominal field=dependent occurrence=1 different.id=?boundary"
   emit="ground.answer_port ref.turn=?turn ref.owner=?owner ref.nominal=?nominal ref.boundary=?boundary split=?split string.token=?token form=fragment"
 
-@answer.unit_payload graph.rule
+@answer.unit_payload graph.rule stage=1
   when="ground.answer_port id=?port turn=?turn owner=?owner nominal=?nominal marker_span=?start relation=?edge count.trailing=0"
   when="sem.answer_policy id=answer.policy quantity=?quantity"
   when="graph.value_class id=?quantity all.member=?quantities"
@@ -70,7 +54,7 @@
   unless="turn.lexical_span turn=?turn source=?nominal field=head occurrence=1 different.id=?end"
   emit="ground.answer_payload ref.port=?port ref.kind=?kind ref.span=?number ref.span=?end"
 
-@answer.leading_only_payload graph.rule
+@answer.leading_only_payload graph.rule stage=1
   when="ground.answer_port id=?port turn=?turn owner=?owner nominal=?nominal marker_span=?start relation=?edge count.trailing=0"
   when="sem.answer_policy id=answer.policy only=?only definite=?definite"
   when="graph.value_class id=?only all.member=?only_forms"
@@ -89,7 +73,7 @@
   unless="turn.lexical_span turn=?turn source=?nominal field=head occurrence=1 different.id=?end"
   emit="ground.answer_payload ref.port=?port ref.kind=?kind ref.span=?restrict ref.span=?determiner ref.span=?end"
 
-@answer.fragment_payload graph.rule
+@answer.fragment_payload graph.rule stage=1
   when="ground.answer_port id=?port turn=?turn owner=?owner nominal=?nominal boundary=?boundary form=fragment"
   when="sem.answer_policy id=answer.policy definite=?definite"
   when="graph.value_class id=?definite all.member=?definites"
@@ -103,7 +87,7 @@
   unless="turn.lexical_span turn=?turn source=?nominal field=head occurrence=1 different.id=?end"
   emit="ground.answer_payload ref.port=?port ref.kind=?kind ref.span=?determiner ref.span=?end"
 
-@answer.trailing_only_payload graph.rule
+@answer.trailing_only_payload graph.rule stage=1
   when="ground.answer_port id=?port turn=?turn owner=?owner nominal=?nominal marker_span=?start relation=?edge trailing=?trailing"
   when="sem.answer_policy id=answer.policy only=?only definite=?definite"
   when="graph.value_class id=?only all.member=?only_forms"
@@ -122,7 +106,7 @@
   unless="turn.lexical_span turn=?turn source=?nominal field=head occurrence=1 different.id=?end"
   emit="ground.answer_payload ref.port=?port ref.kind=?kind ref.span=?determiner ref.span=?end ref.span=?trailing"
 
-@answer.described_payload graph.rule
+@answer.described_payload graph.rule stage=1
   when="ground.answer_port id=?port turn=?turn owner=?owner nominal=?nominal marker_span=?start relation=?edge trailing=?trailing"
   when="sem.answer_policy id=answer.policy only=?only definite=?definite"
   when="graph.value_class id=?only all.member=?only_forms"
@@ -142,13 +126,13 @@
   unless="turn.lexical_span turn=?turn source=?nominal field=head occurrence=1 different.id=?end"
   emit="ground.answer_payload ref.port=?port ref.kind=?kind ref.span=?determiner ref.span=?adjective ref.span=?end ref.span=?trailing"
 
-@answer.attest graph.rule
+@answer.attest graph.rule stage=1
   when="ground.answer_payload port=?port kind=?kind all.span=?payload"
-  when="ground.answer_port id=?port turn=?turn owner=?owner nominal=?nominal boundary=?boundary split=?split token=?token all.relation=?edges all.marker_span=?markers"
+  when="ground.answer_port id=?port turn=?turn owner=?owner nominal=?nominal boundary=?boundary split=?split token=?token all.relation=?edges all.marker_span=?markers all.surface_relation=?proofs"
   when="sem.answer_policy id=answer.policy id=?policy"
   unless="syntax.relation from=?nominal"
   unless="syntax.relation to=?nominal outside.id=?edges"
   unless="syntax.coordination conjunct=?nominal"
   unless="syntax.clause different.id=?owner complement=?nominal"
   unless="syntax.clause subject=?nominal"
-  emit="ground.answer_shape ref.turn=?turn ref.owner=?owner ref.nominal=?nominal ref.boundary=?boundary split=?split string.token=?token refs.relation=?edges ref.kind=?kind ref.policy=?policy ref.span=?boundary refs.span=?markers refs.span=?payload"
+  emit="ground.answer_shape ref.turn=?turn ref.owner=?owner ref.nominal=?nominal ref.boundary=?boundary split=?split string.token=?token refs.relation=?edges ref.kind=?kind ref.policy=?policy refs.surface_relation=?proofs ref.span=?boundary refs.span=?markers refs.span=?payload"

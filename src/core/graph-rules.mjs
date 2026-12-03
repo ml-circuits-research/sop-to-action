@@ -344,7 +344,7 @@ function collectWitnesses(patterns, earlier, active, binding, witnesses) {
   for (const { type, fields, target, project } of patterns) {
     if (binding.has(target)) throw new Error(`Reused collection variable ?${target}`);
     for (const field of fields) {
-      const variables = field.pair ?? [field.value];
+      const variables = field.pair ?? field.slice ?? [field.value];
       for (const value of variables) {
         if (value.kind === 'var' && !binding.has(value.v)) throw new Error(`Unbound collection filter ?${value.v}`);
       }

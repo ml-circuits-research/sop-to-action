@@ -1,0 +1,131 @@
+# One actual action occurrence nominates a possible surface attachment site.
+@surface.command_site graph.rule
+  when="sem.surface_relation_policy id=?policy action_class=?class marker_class=?marker_class"
+  when="graph.value_class id=?class all.member=?verbs"
+  when="syntax.clause id=?owner form=imperative count.verb=1 count.negation=0 count.auxiliary=0 fold.verb=?verb inside.fold.verb=?verbs"
+  when="turn.lexical_span id=?span turn=?turn source=?owner field=verb occurrence=1 text=?token fold.text=?verb last_start=?split different.last_start=0 different.last=0 next.last=?next"
+  when="turn.input id=?turn"
+  when="graph.value_class id=?marker_class all.member=?markers"
+  when="syntax.relation id=?edge marker=?marker inside.fold.marker=?markers count.marker=1"
+  when="turn.lexical_span turn=?turn source=?edge field=marker occurrence=1 text=?marker first=?next"
+  unless="turn.lexical_span turn=?turn source=?owner field=verb occurrence=1 different.id=?span"
+  emit="ground.surface_site ref.turn=?turn ref.owner=?owner ref.owner_span=?span ref.policy=?policy split=?split string.token=?token form=command"
+
+@surface.fused_site graph.rule
+  when="sem.surface_relation_policy id=?policy action_class=?class marker_class=?marker_class"
+  when="syntax.nominal id=?owner count.head=1 head=?head"
+  when="turn.lexical_span id=?span turn=?turn source=?owner field=head occurrence=1 text=?head last_start=?split different.last_start=0 different.last=0 next.last=?next capture.text=\"(?:^|\\\\s)(?<token>\\\\p{L}+)$\" capture.fold.text=\"(?:^|\\\\s)(?<verb>\\\\p{L}+)$\""
+  when="graph.value_class id=?class member=?verb"
+  when="turn.input id=?turn"
+  when="graph.value_class id=?marker_class all.member=?markers"
+  when="syntax.relation id=?edge marker=?marker inside.fold.marker=?markers count.marker=1"
+  when="turn.lexical_span turn=?turn source=?edge field=marker occurrence=1 text=?marker first=?next"
+  unless="turn.lexical_span turn=?turn source=?owner field=head occurrence=1 different.id=?span"
+  emit="ground.surface_site ref.turn=?turn ref.owner=?owner ref.owner_span=?span ref.policy=?policy split=?split string.token=?token form=fused"
+
+# Traverse only original clause ports, relations whose marker lies inside the
+# content region, and declared coordination membership. Parent/edge stay raw.
+@surface.verb_root graph.rule
+  when="ground.surface_site id=?site turn=?turn owner=?owner split=?split"
+  when="syntax.clause id=?root different.id=?owner inside.form=\"interrogative imperative\" count.verb=1 verb=?verb count.negation=0"
+  when="turn.lexical_span id=?span turn=?turn source=?root occurrence=1 field=verb text=?verb less.end=?split"
+  unless="turn.lexical_span turn=?turn source=?root field=verb occurrence=1 different.id=?span"
+  emit="ground.surface_member ref.site=?site ref.root=?root ref.node=?root"
+
+@surface.fragment_root graph.rule
+  when="ground.surface_site id=?site turn=?turn owner=?owner split=?split"
+  when="syntax.clause id=?root different.id=?owner form=fragment count.complement=1 complement=?object count.negation=0"
+  when="syntax.nominal id=?object head=?head"
+  when="turn.lexical_span id=?span turn=?turn source=?object field=head occurrence=1 text=?head less.end=?split"
+  unless="turn.lexical_span turn=?turn source=?object field=head occurrence=1 different.id=?span"
+  emit="ground.surface_member ref.site=?site ref.root=?root ref.node=?root"
+
+@surface.subject_member graph.rule
+  when="ground.surface_member site=?site root=?root node=?parent"
+  when="syntax.clause id=?parent subject=?node"
+  emit="ground.surface_member ref.site=?site ref.root=?root ref.node=?node ref.parent=?parent"
+
+@surface.object_member graph.rule
+  when="ground.surface_member site=?site root=?root node=?parent"
+  when="syntax.clause id=?parent complement=?node"
+  emit="ground.surface_member ref.site=?site ref.root=?root ref.node=?node ref.parent=?parent"
+
+@surface.relation_member graph.rule
+  when="ground.surface_member site=?site root=?root node=?parent"
+  when="ground.surface_site id=?site turn=?turn split=?split"
+  when="syntax.relation id=?edge from=?parent to=?node count.marker=1 marker=?marker count.negation=0 count.attachment=0"
+  when="turn.lexical_span turn=?turn source=?edge field=marker occurrence=1 text=?marker less.end=?split"
+  emit="ground.surface_member ref.site=?site ref.root=?root ref.node=?node ref.parent=?parent ref.edge=?edge"
+
+# An original markerless edge may connect a lexical nonfinite child. This
+# establishes component membership only; it does not waive a content clause.
+@surface.nonfinite_member graph.rule
+  when="ground.surface_member site=?site root=?root node=?parent"
+  when="ground.surface_site id=?site turn=?turn split=?split"
+  when="syntax.relation id=?edge from=?parent to=?node count.marker=0 count.negation=0 count.attachment=0"
+  when="syntax.clause id=?node form=nonfinite count.verb=1 verb=?verb count.negation=0"
+  when="turn.lexical_span turn=?turn source=?node field=verb occurrence=1 text=?verb less.end=?split"
+  emit="ground.surface_member ref.site=?site ref.root=?root ref.node=?node ref.parent=?parent ref.edge=?edge"
+
+@surface.conjunct_member graph.rule
+  when="ground.surface_member site=?site root=?root node=?parent"
+  when="ground.surface_site id=?site turn=?turn split=?split"
+  when="syntax.coordination id=?parent conjunct=?node conjunction=?connective"
+  when="turn.lexical_span turn=?turn source=?parent field=conjunction occurrence=1 text=?connective less.end=?split"
+  emit="ground.surface_member ref.site=?site ref.root=?root ref.node=?node ref.parent=?parent"
+
+# A choice between distinct raw parent paths is not a unique component proof.
+@surface.competing_path graph.rule
+  when="ground.surface_member id=?first site=?site root=?root node=?node"
+  when="ground.surface_member different.id=?first site=?site root=?root node=?node"
+  emit="ground.surface_path_conflict ref.site=?site ref.root=?root"
+
+# The raw marker and first target occurrence immediately follow the owner.
+# The native exact-tail verification later closes all characters and syntax.
+@surface.local_edge graph.rule stage=1
+  when="ground.surface_site id=?site turn=?turn owner=?surface owner_span=?owner_span policy=?policy"
+  when="sem.surface_relation_policy id=?policy marker_class=?class"
+  when="graph.value_class id=?class all.member=?markers"
+  when="syntax.relation id=?edge from=?parser to=?target different.to=?surface count.marker=1 marker=?marker inside.fold.marker=?markers count.negation=0 range.count.attachment=\"0 1\""
+  when="syntax.nominal id=?target count.head=1"
+  when="turn.lexical_span id=?owner_span next.last=?marker_first"
+  when="turn.lexical_span id=?marker_span turn=?turn source=?edge field=marker occurrence=1 text=?marker first=?marker_first next.last=?target_first start=?marker_start"
+  when="turn.lexical_span id=?target_span turn=?turn source=?target inside.field=\"head dependent\" first=?target_first start=?target_start"
+  when="turn.lexical_span id=?owner_span less.end=?marker_start"
+  when="turn.lexical_span id=?marker_span less.end=?target_start"
+  unless="turn.lexical_span turn=?turn source=?edge field=marker occurrence=1 different.id=?marker_span"
+  unless="turn.lexical_span turn=?turn source=?target first=?target_first different.id=?target_span"
+  unless="turn.lexical_span turn=?turn source=?target inside.field=\"head dependent\" less.start=?target_start"
+  emit="ground.surface_edge ref.site=?site ref.turn=?turn ref.edge=?edge ref.parser_owner=?parser ref.surface_owner=?surface ref.target=?target ref.owner_span=?owner_span ref.marker_span=?marker_span ref.target_span=?target_span ref.policy=?policy"
+
+@surface.written graph.rule stage=1
+  when="ground.surface_edge site=?site turn=?turn edge=?edge parser_owner=?owner surface_owner=?owner target=?target owner_span=?owner_span marker_span=?marker_span target_span=?target_span policy=?policy"
+  emit="ground.surface_relation_shape ref.turn=?turn ref.edge=?edge ref.parser_owner=?owner ref.surface_owner=?owner ref.target=?target ref.owner_span=?owner_span ref.marker_span=?marker_span ref.target_span=?target_span ref.policy=?policy mode=written"
+
+@surface.projected_fused graph.rule stage=1
+  when="ground.surface_edge site=?site turn=?turn edge=?edge parser_owner=?parser surface_owner=?surface different.surface_owner=?parser target=?target owner_span=?owner_span marker_span=?marker_span target_span=?target_span policy=?policy"
+  when="sem.surface_relation_policy id=?policy allow_projection=true"
+  when="ground.surface_site id=?site form=fused split=?split"
+  when="turn.lexical_span turn=?turn source=?surface less.start=?split"
+  when="turn.lexical_span turn=?turn source=?parser less.start=?split"
+  when="ground.surface_member site=?site root=?root node=?parser"
+  when="ground.surface_member site=?site root=?root node=?surface"
+  collect="ground.surface_member site=?site root=?root project=node as=?path"
+  collect="ground.surface_member site=?site root=?root project=edge as=?edge_path"
+  unless="ground.surface_path_conflict site=?site root=?root"
+  unless="ground.surface_member site=?site node=?parser different.root=?root"
+  unless="ground.surface_member site=?site node=?surface different.root=?root"
+  emit="ground.surface_relation_shape ref.turn=?turn ref.edge=?edge ref.parser_owner=?parser ref.surface_owner=?surface ref.target=?target ref.owner_span=?owner_span ref.marker_span=?marker_span ref.target_span=?target_span ref.policy=?policy mode=projected ref.root=?root refs.path=?path refs.edge_path=?edge_path"
+
+@surface.projected_command graph.rule stage=1
+  when="ground.surface_edge site=?site turn=?turn edge=?edge parser_owner=?parser surface_owner=?surface different.surface_owner=?parser target=?target owner_span=?owner_span marker_span=?marker_span target_span=?target_span policy=?policy"
+  when="sem.surface_relation_policy id=?policy allow_projection=true"
+  when="ground.surface_site id=?site form=command split=?split"
+  when="turn.lexical_span turn=?turn source=?parser less.start=?split"
+  when="ground.surface_member site=?site root=?root node=?parser"
+  collect="ground.surface_member site=?site root=?root project=node as=?path"
+  collect="ground.surface_member site=?site root=?root project=edge as=?edge_path"
+  unless="ground.surface_path_conflict site=?site root=?root"
+  unless="ground.surface_member site=?site different.root=?root"
+  unless="ground.surface_member site=?site root=?root node=?surface"
+  emit="ground.surface_relation_shape ref.turn=?turn ref.edge=?edge ref.parser_owner=?parser ref.surface_owner=?surface ref.target=?target ref.owner_span=?owner_span ref.marker_span=?marker_span ref.target_span=?target_span ref.policy=?policy mode=projected ref.root=?root refs.path=?path refs.edge_path=?edge_path"
