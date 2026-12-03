@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { ExecutionLimit } from './wave-executor.mjs';
 import { parseSop, tokenizeSop, readVal, writeVal, attrFirst, attrValues } from './sop.mjs';
 
-const inputOperators = new Set(['matches', 'capture', 'different', 'adjacent', 'outside', 'inside', 'before', 'range', 'less', 'starts_with', 'matches_slice']);
+const inputOperators = new Set(['matches', 'capture', 'capture_span', 'different', 'adjacent', 'outside', 'inside', 'before', 'range', 'less', 'starts_with', 'matches_slice']);
 
 function integer(value) {
   return typeof value === 'string' && /^-?\d+$/u.test(value) ? BigInt(value) : null;
@@ -27,6 +27,7 @@ const nonscalarBindings = new WeakMap();
 // matches_slice.slot="?start ?end ?text" checks an exact scalar source interval.
 // field.var.slot reads the exact attribute named by an already bound slot variable.
 // capture.slot binds the named groups of a regular expression.
+// capture_span.slot also binds group.start/group.end relative to one raw scalar.
 // In outputs, refs.slot copies a bound list and words.slot joins text parts with spaces.
 function selector(text, output = false) {
   const [wire, ...extra] = parseSop(`@selector ${text}`);
@@ -36,8 +37,12 @@ function selector(text, output = false) {
     const operator = !output && inputOperators.has(mode) ? mode : 'equal';
     const slot = operator === 'equal' ? key : key.slice(mode.length + 1);
     const value = readVal(raw);
-    const regex = ['matches', 'capture'].includes(operator) ? new RegExp(value.v, 'iu') : null;
+    const regex = ['matches', 'capture', 'capture_span'].includes(operator)
+      ? new RegExp(value.v, operator === 'capture_span' ? 'diu' : 'iu') : null;
     if (regex && value.kind === 'var') throw new Error(`Regex is not constant: ${text}`);
+    if (operator === 'capture_span' && /^(fold|length|count|next|all|rest)\./u.test(slot)) {
+      throw new Error(`Span capture requires an untransformed scalar field: ${text}`);
+    }
     if (output && slot === 'as' && value.kind !== 'var') throw new Error(`Output id must be a variable: ${text}`);
     const pair = operator === 'adjacent' ? value.v.trim().split(/\s+/u).filter(Boolean).map(readVal) : null;
     if (pair && (value.kind !== 'string' || pair.length !== 2 || pair.some(({ kind, v }) => kind !== 'var' || !v))) {
@@ -210,15 +215,22 @@ function* onFact(fact, fields, binding, index = 0) {
   for (const actual of values) {
     if (operator === 'matches') {
       if (regex.test(actual)) yield* onFact(fact, fields, binding, index + 1);
-    } else if (operator === 'capture') {
-      if (typeof actual !== 'string') continue;
-      const groups = regex.exec(actual)?.groups;
+    } else if (operator === 'capture' || operator === 'capture_span') {
+      if (typeof actual !== 'string' || (operator === 'capture_span' && values.length !== 1)) continue;
+      const match = regex.exec(actual);
+      const groups = match?.groups;
       if (!groups) continue;
       let matched = binding;
       for (const [name, captured] of Object.entries(groups)) {
         if (captured === undefined) continue;
         matched = bind(matched, name, captured, values.length === 1);
         if (!matched) break;
+        if (operator === 'capture_span') {
+          const [start, end] = match.indices.groups[name];
+          matched = bind(matched, name + '.start', String(start));
+          if (matched) matched = bind(matched, name + '.end', String(end));
+          if (!matched) break;
+        }
       }
       if (matched) yield* onFact(fact, fields, matched, index + 1);
     } else if (operator === 'different') {
@@ -377,6 +389,8 @@ function collectWitnesses(patterns, earlier, active, binding, witnesses) {
 function activate(rule, index, earlier, active, fired, addressScope) {
   for (const match of join(index, rule.when, new Map())) {
     const binding = rule.collect?.length ? new Map(match.binding) : match.binding;
+    const ambiguous = nonscalarBindings.get(match.binding);
+    if (binding !== match.binding && ambiguous) nonscalarBindings.set(binding, new Set(ambiguous));
     const witnesses = [...match.witnesses];
     if (!collectWitnesses(rule.collect ?? [], earlier, active, binding, witnesses)) continue;
     if (rule.unless.some((guard) => !join(earlier, [guard], binding).next().done)) continue;
