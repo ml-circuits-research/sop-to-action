@@ -1,0 +1,13 @@
+@argument.request_for_demand graph.rule
+  when="relation.demand id=?demand role=?role scope=?scope predicate=?predicate"
+  when="relation.role id=?role scope=?scope site=?site"
+  when="relation.scope id=?scope turn=?turn mention=?mention"
+  when="turn.input id=?turn"
+  when="sem.reference_site id=?site turn=?turn mention=?mention"
+  when="plan.read_only_argument_consumer id=?consumer use=?use"
+  unless="plan.read_only_argument_consumer id=?consumer different.predicate=?predicate"
+  unless="relation.role scope=?scope different.id=?role"
+  unless="relation.demand role=?role different.id=?demand"
+  collect="plan.read_only_argument_consumer use=?use count.predicate=0 as=?generic"
+  collect="plan.read_only_argument_consumer use=?use predicate=?predicate as=?exact"
+  emit="plan.argument_request ref.role=?role ref.demand=?demand string.predicate=?predicate use=?use refs.consumer=?generic refs.consumer=?exact"

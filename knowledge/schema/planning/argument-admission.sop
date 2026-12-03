@@ -1,0 +1,46 @@
+@plan.argument_request core.type of=plan.argument_request closed=true
+@plan.argument_request.role core.slot of=plan.argument_request key=role kind=ref type=relation.role required=true
+@plan.argument_request.predicate core.slot of=plan.argument_request key=predicate kind=string required=true
+@plan.argument_request.demand core.slot of=plan.argument_request key=demand kind=ref type=relation.demand
+@plan.argument_request.consumer core.slot of=plan.argument_request key=consumer kind=ref type=plan.read_only_argument_consumer many=true
+@plan.argument_request.use core.slot of=plan.argument_request key=use kind=atom required=true
+
+@plan.argument_policy core.type of=plan.argument_policy closed=true
+@plan.argument_policy.use core.slot of=plan.argument_policy key=use kind=atom required=true
+@plan.argument_policy.authority core.slot of=plan.argument_policy key=authority kind=atom enum=provisional required=true
+
+@plan.argument_disposition core.type of=plan.argument_disposition closed=true
+@plan.argument_disposition.semantic core.slot of=plan.argument_disposition key=semantic kind=atom required=true
+@plan.argument_disposition.status core.slot of=plan.argument_disposition key=status kind=atom enum=pending enum=blocked required=true
+
+@plan.argument_context core.type of=plan.argument_context closed=true
+@plan.argument_context.request core.slot of=plan.argument_context key=request kind=ref type=plan.argument_request required=true
+@plan.argument_context.role core.slot of=plan.argument_context key=role kind=ref type=relation.role required=true
+@plan.argument_context.scope core.slot of=plan.argument_context key=scope kind=ref type=relation.scope required=true
+@plan.argument_context.predicate core.slot of=plan.argument_context key=predicate kind=string required=true
+@plan.argument_context.use core.slot of=plan.argument_context key=use kind=atom required=true
+@plan.argument_context.candidate core.slot of=plan.argument_context key=candidate kind=ref type=sem.reference_candidate many=true
+@plan.argument_context.evidence core.slot of=plan.argument_context key=evidence kind=ref type=relation.result many=true
+
+@plan.argument_witness core.type of=plan.argument_witness closed=true
+@plan.argument_witness.context core.slot of=plan.argument_witness key=context kind=ref type=plan.argument_context required=true
+@plan.argument_witness.proof core.slot of=plan.argument_witness key=proof kind=ref type=relation.support required=true
+@plan.argument_witness.selected core.slot of=plan.argument_witness key=selected kind=ref type=sem.reference_candidate required=true
+@plan.argument_witness.entity core.slot of=plan.argument_witness key=entity kind=string required=true
+
+@plan.argument_unverified core.type of=plan.argument_unverified closed=true
+@plan.argument_unverified.context core.slot of=plan.argument_unverified key=context kind=ref type=plan.argument_context required=true
+@plan.argument_unverified.proof core.slot of=plan.argument_unverified key=proof kind=ref type=relation.support required=true
+
+@plan.argument_admission core.type of=plan.argument_admission closed=true
+@plan.argument_admission.request core.slot of=plan.argument_admission key=request kind=ref type=plan.argument_request required=true
+@plan.argument_admission.role core.slot of=plan.argument_admission key=role kind=ref type=relation.role required=true
+@plan.argument_admission.scope core.slot of=plan.argument_admission key=scope kind=ref type=relation.scope
+@plan.argument_admission.candidate core.slot of=plan.argument_admission key=candidate kind=ref type=sem.reference_candidate many=true
+@plan.argument_admission.evidence core.slot of=plan.argument_admission key=evidence kind=ref type=relation.result many=true
+@plan.argument_admission.status core.slot of=plan.argument_admission key=status kind=atom enum=admitted enum=pending enum=blocked required=true
+@plan.argument_admission.reason core.slot of=plan.argument_admission key=reason kind=atom required=true
+@plan.argument_admission.authority core.slot of=plan.argument_admission key=authority kind=atom enum=provisional
+@plan.argument_admission.selected core.slot of=plan.argument_admission key=selected kind=ref type=sem.reference_candidate
+@plan.argument_admission.entity core.slot of=plan.argument_admission key=entity kind=string
+@plan.argument_admission.proof core.slot of=plan.argument_admission key=proof kind=ref type=relation.support many=true

@@ -1,0 +1,81 @@
+@argument.context graph.rule
+  when="plan.argument_request id=?request role=?role predicate=?predicate use=?use"
+  when="relation.role id=?role scope=?scope site=?site property=?property clause=?clause"
+  when="relation.scope id=?scope turn=?turn mention=?mention basis=?basis state=?state span=?span all.candidate=?candidates"
+  when="sem.resolution_state id=?state turn=?turn mention=?mention basis=?basis inside.status=\"ambiguous candidate_only no_candidate unassessed\" all.candidate=?candidates"
+  when="sem.candidate_set id=?basis turn=?turn mention=?mention span=?span all.candidate=?candidates"
+  when="sem.reference_site id=?site turn=?turn mention=?mention"
+  unless="sem.reference turn=?turn mention=?mention"
+  unless="relation.role scope=?scope different.id=?role"
+  collect="relation.result scope=?scope as=?evidence"
+  emit="plan.argument_context ref.request=?request ref.role=?role ref.scope=?scope string.predicate=?predicate use=?use refs.candidate=?candidates refs.evidence=?evidence"
+
+@argument.witness graph.rule stage=1
+  when="plan.argument_context id=?context scope=?scope role=?role predicate=?predicate candidate=?selected count.evidence=1 evidence=?result"
+  when="relation.scope id=?scope turn=?turn mention=?mention span=?span"
+  when="sem.reference_candidate id=?selected turn=?turn mention=?mention span=?span"
+  when="sem.candidate_license turn=?turn mention=?mention candidate=?selected"
+  when="relation.result id=?result scope=?scope count.demand=1 demand=?demand status=assumed count.selected=1 selected=?selected proof=?proof"
+  when="relation.demand id=?demand scope=?scope role=?role predicate=?predicate namespace=?namespace source=?source"
+  when="relation.support id=?proof demand=?demand candidate=?selected evidence=?attested"
+  when="relation.attested id=?attested demand=?demand candidate=?selected receipt=?receipt edge=?edge object=?object"
+  when="relation.receipt id=?receipt request=?lookup status=resolved subject=?entity starts_with.subject=?namespace edge=?edge"
+  when="relation.lookup id=?lookup demand=?demand candidate=?selected"
+  when="kb.edge id=?edge subject=?entity predicate=?predicate object=?object source=?source matches.source_id=\".+\""
+  unless="relation.excluded demand=?demand candidate=?selected"
+  unless="relation.open demand=?demand candidate=?selected"
+  unless="relation.demand scope=?scope role=?role different.id=?demand"
+  unless="relation.uncertain demand=?demand"
+  unless="relation.support demand=?demand different.candidate=?selected"
+  emit="plan.argument_witness ref.context=?context ref.proof=?proof ref.selected=?selected string.entity=?entity"
+
+@argument.unverified_proof graph.rule stage=2
+  when="plan.argument_context id=?context count.evidence=1 evidence=?result"
+  when="relation.result id=?result status=assumed proof=?proof"
+  unless="plan.argument_witness context=?context proof=?proof"
+  emit="plan.argument_unverified ref.context=?context ref.proof=?proof"
+
+@argument.unsupported_use graph.rule stage=3
+  when="plan.argument_context request=?request role=?role scope=?scope use=?use all.candidate=?candidates all.evidence=?evidence"
+  unless="plan.argument_policy use=?use"
+  emit="plan.argument_admission ref.request=?request ref.role=?role ref.scope=?scope refs.candidate=?candidates refs.evidence=?evidence status=blocked reason=unsupported_use"
+
+@argument.missing_role graph.rule stage=3
+  when="plan.argument_request id=?request role=?role"
+  unless="plan.argument_context request=?request"
+  emit="plan.argument_admission ref.request=?request ref.role=?role status=blocked reason=unowned_role"
+
+@argument.predicate_mismatch graph.rule stage=3
+  when="plan.argument_context request=?request role=?role scope=?scope predicate=?predicate use=?use all.candidate=?candidates all.evidence=?evidence"
+  when="plan.argument_policy use=?use"
+  when="relation.demand scope=?scope role=?role different.predicate=?predicate"
+  emit="plan.argument_admission ref.request=?request ref.role=?role ref.scope=?scope refs.candidate=?candidates refs.evidence=?evidence status=blocked reason=predicate_mismatch"
+
+@argument.disposition graph.rule stage=3
+  when="plan.argument_context request=?request role=?role scope=?scope predicate=?predicate use=?use all.candidate=?candidates all.evidence=?evidence evidence=?result"
+  when="plan.argument_policy use=?use"
+  when="relation.result id=?result scope=?scope status=?semantic"
+  when="plan.argument_disposition semantic=?semantic status=?status"
+  unless="relation.result scope=?scope different.status=?semantic"
+  unless="relation.demand scope=?scope role=?role different.predicate=?predicate"
+  emit="plan.argument_admission ref.request=?request ref.role=?role ref.scope=?scope refs.candidate=?candidates refs.evidence=?evidence status=?status reason=?semantic"
+
+@argument.admit graph.rule stage=3
+  when="plan.argument_context id=?context request=?request role=?role scope=?scope predicate=?predicate use=?use all.candidate=?candidates all.evidence=?evidence count.evidence=1 evidence=?result"
+  when="plan.argument_policy use=?use authority=?authority"
+  when="relation.result id=?result status=assumed all.proof=?proofs"
+  when="plan.argument_witness context=?context selected=?selected entity=?entity"
+  unless="relation.demand scope=?scope role=?role different.predicate=?predicate"
+  unless="plan.argument_unverified context=?context"
+  unless="plan.argument_witness context=?context different.entity=?entity"
+  emit="plan.argument_admission ref.request=?request ref.role=?role ref.scope=?scope refs.candidate=?candidates refs.evidence=?evidence status=admitted reason=verified_assumption authority=?authority ref.selected=?selected string.entity=?entity refs.proof=?proofs"
+
+@argument.no_evidence graph.rule stage=4
+  when="plan.argument_context request=?request role=?role scope=?scope count.evidence=0 all.candidate=?candidates"
+  unless="plan.argument_admission request=?request"
+  emit="plan.argument_admission ref.request=?request ref.role=?role ref.scope=?scope refs.candidate=?candidates status=pending reason=missing_evidence"
+
+@argument.proof_conflict graph.rule stage=5
+  when="plan.argument_context request=?request role=?role scope=?scope all.candidate=?candidates all.evidence=?evidence"
+  unless="plan.argument_admission request=?request"
+  emit="plan.argument_admission ref.request=?request ref.role=?role ref.scope=?scope refs.candidate=?candidates refs.evidence=?evidence status=blocked reason=insufficient_or_conflicting_proof"

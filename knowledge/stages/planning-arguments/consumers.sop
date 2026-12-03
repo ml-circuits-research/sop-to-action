@@ -1,0 +1,2 @@
+# A read-only consumer can accept any predicate already licensed by semantics.
+@argument.outgoing_relation plan.read_only_argument_consumer use=read_only_lookup

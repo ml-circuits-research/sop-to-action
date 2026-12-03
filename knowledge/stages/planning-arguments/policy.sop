@@ -1,0 +1,13 @@
+@argument.lookup plan.argument_policy use=read_only_lookup authority=provisional
+
+@argument.tie plan.argument_disposition semantic=tie status=pending
+@argument.no_support plan.argument_disposition semantic=no_positive_support status=pending
+@argument.ambiguous_label plan.argument_disposition semantic=ambiguous_label status=pending
+@argument.budget plan.argument_disposition semantic=budget_exceeded status=pending
+@argument.unavailable plan.argument_disposition semantic=unavailable status=pending
+@argument.unlicensed_term plan.argument_disposition semantic=unlicensed_term status=pending
+@argument.unlicensed_role plan.argument_disposition semantic=unlicensed_role status=blocked
+@argument.ownership plan.argument_disposition semantic=ownership_conflict status=blocked
+@argument.lexicon plan.argument_disposition semantic=conflicting_lexicon status=blocked
+@argument.role plan.argument_disposition semantic=conflicting_role status=blocked
+@argument.constraint plan.argument_disposition semantic=conflicting_constraint status=blocked

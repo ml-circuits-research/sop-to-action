@@ -36,6 +36,8 @@ There is no target wire count for a correct interpretation. Distinguish active o
 
 Planning owns the inventory of goals. A request with two independent questions can yield two sibling goals; a request that uses the first answer in the second needs a dependency. Preserve each goal's source, applicable constraints and disposition through refinement, tool calls and answer composition. A finished first branch may coexist with a blocked second branch. Tests must distinguish partial completion from total success. This is a planning acceptance requirement. The existence of individual goal and plan fixtures does not establish general multi-goal coverage.
 
+The current lookup refiner illustrates the remaining gap. Its `refine.dominates` rule already compares two methods within their owning goal, using an explicit SOP preference. Its later `refine.select` rule requires that no other goal be present. Before lifting that restriction, independently test two sibling goals, a second goal that consumes the first result, and an unsupported sibling. Each branch needs its own argument bindings and completion evidence. [Lookup refinement rules](knowledge/stages/plan-refinement/rules.sop) · [Goal-to-tool contract and acceptance interventions](docs/circuit-transformations.md#from-an-open-goal-to-tool-arguments)
+
 ### Review sequence for a rewrite strategy
 
 1. Freeze inputs and their provenance before tuning. Keep normal requests, ambiguity, missing evidence, changed context and scope conflicts distinguishable in the report.

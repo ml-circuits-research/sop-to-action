@@ -1,0 +1,3 @@
+@plan.read_only_argument_consumer core.type of=plan.read_only_argument_consumer closed=true
+@plan.read_only_argument_consumer.use core.slot of=plan.read_only_argument_consumer key=use kind=atom enum=read_only_lookup required=true
+@plan.read_only_argument_consumer.predicate core.slot of=plan.read_only_argument_consumer key=predicate kind=string
