@@ -1,6 +1,6 @@
 # SOP catalog in the browser pack
 
-The version-two browser SQLite file stores source-attributed SOP wires alongside the existing records and graph. The current release contains 2,298 wires from 84 source files in 31 worlds. The source manifest enumerates the included data and stage programs. A declared world and wire ID identify a wire. A source row records its source key, original relative path, SHA-256, and wire count.
+The version-two browser SQLite file stores source-attributed SOP wires alongside the existing records and graph. The current release contains 2,342 wires from 86 source files in 31 worlds. The source manifest enumerates the included data and stage programs. A declared world and wire ID identify a wire. A source row records its source key, original relative path, SHA-256, and wire count.
 
 The wire table stores canonical SOP. The slot table also records each value's slot, occurrence, canonical position, token kind, raw token, decoded value, and JavaScript-lowercase value. Even equal decoded values remain separate occurrences. Original source indentation and comments belong to the pinned source file. The references table points to the target in the same world first, then to a unique target in a directly imported world. Generic manifests can retain unresolved, ambiguous, or variable references. The declaration index and `sop_wire_declared_type` view expose direct visible type attestations. Schema inheritance is handled by the SOP schema validator.
 
@@ -73,3 +73,5 @@ sha256sum .cache/sop-catalog/first-v2.sqlite
 ```
 
 Use the staged file with `--pack` in the indexed-property replay or breadth runner when comparing against the historical receipts. [Frozen source revision and release manifest](https://github.com/ml-circuits-research/sop-to-action/blob/02a78d6e24505a8d67822e7d0af05a550f3d9960/knowledge/data/browser-manifest.json)
+
+The composed native A2 session receipt uses the later release at commit `7761e8c`, SHA-256 `857177c04dfcb13c54c1696679ebf5cf8f66ced990bb748ce96f6722d2b54755`. To reproduce it, extract that revision with the same procedure and stage into a separate directory as `browser.sqlite`. Copy the matching archived `knowledge/data/browser-manifest.json` beside it, then pass that directory as `--pack-directory` to the session replay.

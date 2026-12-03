@@ -46,6 +46,39 @@ A7 fills English SOP templates from scoped A6 values or pending reasons. An obse
 
 Run `npm run eval:a7` for 122 frozen handoffs, plus five display-name controls. Eight observed values were rendered by the SQLite-backed controls, with 13 label lookups. All 108 official-sample inputs produced status explanations. Those official inputs yielded zero factual answers. The separate masked review found repetitive wording on multi-value and pending cases and one disputed explanation. The stage is independently callable. [A7 API and SOP catalog](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/realization/src/native-observations.md) · [Coverage and Luna/Sol review](https://github.com/ml-circuits-research/sop-to-action/tree/main/libs/realization/eval/native-observations)
 
+## Where the native implementation lives
+
+This inventory covers the native stage entry points, the selectable A4 preparation strategies and their statically imported runtime modules. Each module is counted once under the stage that owns its circuit contract. A validator for A5 output belongs to A5 even when A6 calls it. Lines count physical JavaScript lines containing a token, excluding comment-only and blank lines. SOP counts are installed `graph.rule` wires, including optional strategies. A rule may validate ownership or report a pending state.
+
+| Level | First module to read | JS files | JS lines | SOP rules |
+| --- | --- | ---: | ---: | ---: |
+| A2 | [Semantic turn and history](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/semantics/src/native-session.mjs) | 15 | 1,475 | 229 |
+| A3 | [Goal preservation](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/planning/src/goal-preservation.mjs) | 4 | 569 | 17 |
+| A4 | [Refinement](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/planning/src/native-refinement.mjs) and [method preparation](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/planning/src/native-methods.mjs) | 3 | 363 | 91 |
+| A5 | [Invocation lowering](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/lowering/src/native-lowering.mjs) | 2 | 231 | 11 |
+| A6 | [Observation execution](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/execution/src/native-observations.mjs) | 3 | 215 | 11 |
+| A7 | [Controlled realization](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/realization/src/native-observations.mjs) | 2 | 295 | 18 |
+| Total | | 29 | 3,148 | 377 |
+
+The same imports reach five shared kernel modules with 1,486 token-bearing lines. They implement SOP syntax, the circuit representation, schema validation, graph rewriting and wave execution. The figures exclude the demo adapter, storage implementations, tests and evaluation. The active browser manifest records the catalog revision. [Graph rule interpreter](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/kernel/src/graph-rules.mjs) · [Wave executor](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/kernel/src/wave-executor.mjs)
+
+## How many tools can a circuit call?
+
+The native A5 catalog has **one invocation type**, `lower.local_invocation`, and **one installed operation**, `project_relation_observations`. Its signature has four ports for subject, predicate, evidence and edges. Each admitted read step creates one invocation with a destination. A6 projects the captured values and records their provenance. A7 composes the CNL response. In the frozen 122-case A5 suite, the 108 official cases produced zero invocations and the 14 SQLite cases produced five, with 20 argument wires and five destinations. Those five invocations yielded eight values in A6. [Signature](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/native-lowering/signatures.sop) · [A5 receipt](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/lowering/eval/native-observations/receipt.json) · [A6 receipt](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/execution/eval/native-observations/receipt.json)
+
+The compiled default demo program has **15 tool invocation types at execution**. Its lowering rules can emit 12 of them. Three are generated while executing a previous call. There are 31 distinct primitive bindings across the twelve demo stages after excluding the shared graph-rule executor. Two helper primitives are reused in multiple stages. A binding count measures installed capabilities. The number of actual calls depends on the turn.
+
+| Demo capability | Call wire types |
+| --- | --- |
+| Knowledge and article lookup | `tool.lookup`, `tool.graph_lookup`, `tool.article_summary` |
+| Arithmetic, sequences and field comparison | `tool.arithmetic`, `tool.sequence`, `tool.field_compare` |
+| Text transformation and rendering | `tool.text_transform`, `tool.reshape`, `tool.template_render` |
+| Extract source units | `tool.segment_extract` emits `tool.select_extract`, which can emit `tool.join_extract` |
+| Apply an edit to source spans | `tool.edit_scan` can emit `tool.edit_apply` |
+| Execute a state-space plan | `tool.state_execute` |
+
+Earlier demo bindings scan sources and expressions, recover grammatical structure, probe identity and graph paths, or search a state space. Later bindings verify effects, select an excerpt and realize CNL. The demo's 15 execution bindings are separate from the native A5/A6 operation catalog. [Compiled stage declarations](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/program.sop)
+
 ## From reader input to the installed demo circuit
 
 Each interpreter can request additional facts, rules and preferences from memory to settle an obligation in its own schema. Semantic interpretation preserves the user's expressed goals and relevant context, including unsupported wishes and unresolved readings. Evaluate it by asking whether another reader can recover what the user asked and what remains uncertain. Method availability, dependency ordering and tool signatures enter during planning and lowering. Execution contributes observed results. A circuit can therefore be faithful at one boundary and expose a precise gap at the next. [Stage responsibilities and acceptance criteria](https://github.com/ml-circuits-research/sop-to-action/blob/main/refactory_plan.md#a-stage-explains-the-question-it-owns)

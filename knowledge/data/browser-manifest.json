@@ -1,7 +1,7 @@
 {
-  "bytes": 944611328,
+  "bytes": 944750592,
   "maxBytes": 1073741824,
-  "sqliteSha256": "857177c04dfcb13c54c1696679ebf5cf8f66ced990bb748ce96f6722d2b54755",
+  "sqliteSha256": "301be31e0cf14f31df99c9179a40c389243f4930154a639029ae1e8eb2171d10",
   "records": {
     "simplewiki": 241787,
     "enwiki": 3708,
@@ -69,16 +69,16 @@
   },
   "format": 2,
   "catalog": {
-    "manifestSha256": "ee56e39f0e2c80d223a429e54b71df2297c3d8179f78ed6e4832a95e900d2ebf",
+    "manifestSha256": "692ea140cb1028397dfc8dad3a99f03aacd9a9631c73bc8968601ef9d8f5a1c1",
     "validation": {
-      "coreDeclarations": 984,
-      "concreteWires": 1314,
-      "graphRules": 373
+      "coreDeclarations": 1012,
+      "concreteWires": 1330,
+      "graphRules": 377
     },
-    "wires": 2298,
-    "slots": 10481,
-    "references": 57,
-    "declarations": 981,
+    "wires": 2342,
+    "slots": 10659,
+    "references": 65,
+    "declarations": 1009,
     "sources": [
       {
         "world": "a2.command-catalog",
@@ -175,7 +175,7 @@
         "world": "a2.native-record-evidence",
         "source": "stages/native-record-evidence/budget.sop",
         "path": "stages/native-record-evidence/budget.sop",
-        "sha256": "1f10574ed8656ac826ee2811a0d6504abfbd3996375c6ddb4476309dfd3c8714",
+        "sha256": "b4f0926bad494d7680554c1b27f90f7d7e761d2711081e7c486f1bada13e008f",
         "wires": 1
       },
       {
@@ -210,8 +210,8 @@
         "world": "a2.native-relation-evidence",
         "source": "stages/native-relation-evidence/extended-shapes.sop",
         "path": "stages/native-relation-evidence/extended-shapes.sop",
-        "sha256": "bb045fec0d7a39330ad8b8ac080592fda0e379950c3973092e7394deec029a14",
-        "wires": 2
+        "sha256": "db52d68bde890bbf1155263422c7e219bbf410dd0b7599df4009c8fa1759fd0d",
+        "wires": 4
       },
       {
         "world": "a2.native-relation-evidence",
@@ -240,6 +240,13 @@
         "path": "stages/native-relation-evidence/property-classification.sop",
         "sha256": "163cf0c626fe11f3736f722837d5d64bc14b1d1ef9cc48c2f7d33cf936072779",
         "wires": 10
+      },
+      {
+        "world": "a2.native-relation-evidence",
+        "source": "stages/native-relation-evidence/property-lookup.sop",
+        "path": "stages/native-relation-evidence/property-lookup.sop",
+        "sha256": "b58807d93014b95f77dbecc3013071d5c0b35f35414b5f8c749f89c8e2413625",
+        "wires": 2
       },
       {
         "world": "a2.native-relation-evidence",
@@ -315,8 +322,8 @@
         "world": "a2.semantic-outcome",
         "source": "stages/semantic-outcome/ownership.sop",
         "path": "stages/semantic-outcome/ownership.sop",
-        "sha256": "167e36a6558e32f7b3cc513b328f5861d40a80442735b75fbef6e87c8e76b209",
-        "wires": 15
+        "sha256": "5da617d31f1a835c0c0ac94f706c878f513c541ba02c0925906796fc19e4bd84",
+        "wires": 23
       },
       {
         "world": "a2.semantic-outcome",
@@ -348,10 +355,17 @@
       },
       {
         "world": "a3",
+        "source": "stages/goal-preservation/record-integrity.sop",
+        "path": "stages/goal-preservation/record-integrity.sop",
+        "sha256": "e8cc4b1fbf53a0be0d2c7c03fa1dcb7de1930f1c04036d50e5b61f727ee02812",
+        "wires": 3
+      },
+      {
+        "world": "a3",
         "source": "stages/goal-preservation/rules.sop",
         "path": "stages/goal-preservation/rules.sop",
-        "sha256": "e95a8243b8625d8ab61b3d574c7efa8173edf2cd203793aee02d9dd97be37f35",
-        "wires": 13
+        "sha256": "1ce0e2f6957979ab4c66b66106366a5bd1ac8811caec859df31ad431790c7c5a",
+        "wires": 14
       },
       {
         "world": "a4.methods",
@@ -546,15 +560,15 @@
         "world": "schema.a2",
         "source": "schema/semantic/native-record-evidence.sop",
         "path": "schema/semantic/native-record-evidence.sop",
-        "sha256": "07a81abda745b744abd6fe4d910c15701b084aaec44d71079f7d529ae421e210",
-        "wires": 46
+        "sha256": "a84d52b302c4694dda9ab3964f4c8f65b5f0573babdff0f6f864ac0abb63b5e5",
+        "wires": 48
       },
       {
         "world": "schema.a2",
         "source": "schema/semantic/native-relation-evidence.sop",
         "path": "schema/semantic/native-relation-evidence.sop",
-        "sha256": "9ef05c1bbe1938953caa27d0f47c82e9e447ec154851aa0457629e9aeaa37bf4",
-        "wires": 80
+        "sha256": "cb88538c29f77e981487947b6d6d947df1904ebc2cb46fdcf8ff2755e0bc4a92",
+        "wires": 98
       },
       {
         "world": "schema.a2",
@@ -595,8 +609,8 @@
         "world": "schema.a3",
         "source": "schema/planning/goal-preservation.sop",
         "path": "schema/planning/goal-preservation.sop",
-        "sha256": "442d986020d28e19d9d24ab2e78dffa0a5235992e27e99a4ba963aef8ccb50d4",
-        "wires": 48
+        "sha256": "f90d55d8199979fc775811c6bd77646406300fe1a1f1fc8b6ba07c2997dcff51",
+        "wires": 56
       },
       {
         "world": "schema.a4-methods",
