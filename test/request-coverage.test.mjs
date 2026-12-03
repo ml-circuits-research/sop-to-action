@@ -46,3 +46,27 @@ test('uncovered obligations retain exact original nodes and leave no goal', () =
     assert.ok(residuals.every(wire => attrFirst(wire, 'coverage') === coverage.id), name);
   }
 });
+
+test('coordination remains a residual even when the endpoints already have roles', () => {
+  const execution = execute('coordination-over-owned-nodes-blocks-nominal-reshape');
+  assert.deepEqual(execution.outputs, []);
+  const candidate = execution.wires.find(wire => wire.type === 'ground.supplied_directive_candidate');
+  const directive = execution.wires.find(wire => wire.id === attrFirst(candidate, 'evidence'));
+  assert.deepEqual(attrValues(directive, 'pending_coordination'), ['endpoints']);
+  assert.ok(execution.wires.some(wire => wire.type === 'sem.supplied_nominal_operation'));
+  assert.ok(!execution.wires.some(wire => wire.type === 'ground.supplied_directive'));
+  const [coverage] = execution.wires.filter(wire => wire.type === 'sem.request_coverage');
+  assert.ok(attrValues(coverage, 'used').includes('artifact'));
+  assert.ok(attrValues(coverage, 'used').includes('recipient'));
+  assert.equal(attrFirst(coverage, 'complete'), undefined);
+  assert.deepEqual(execution.diagnosticWires.map(wire => attrFirst(wire, 'node')), ['endpoints']);
+});
+
+test('pending local nominal evidence does not authorize a summary or a generic request port', () => {
+  const execution = execute('coordinated-nominal-summary-keeps-closed-authority');
+  assert.deepEqual(execution.outputs, []);
+  assert.ok(execution.wires.some(wire => wire.type === 'sem.supplied_nominal_operation'));
+  for (const type of ['ground.supplied_directive', 'ground.extract_request', 'ground.request_ports']) {
+    assert.ok(!execution.wires.some(wire => wire.type === type), type);
+  }
+});

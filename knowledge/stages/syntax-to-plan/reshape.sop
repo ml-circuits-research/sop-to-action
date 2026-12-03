@@ -4,7 +4,7 @@
 # The exact marker/article/head/modifier sequence discharges that modifier
 # only for a wording-preserving reshape.
 @reshape.trailing_preservation graph.rule
-  when="ground.supplied_directive evidence=?directive"
+  when="ground.supplied_directive_candidate evidence=?directive"
   when="sem.supplied_directive id=?directive turn=?turn passage=?source clause=?clause"
   when="turn.passage id=?source turn=?turn next.directive_end=?bound"
   when="syntax.clause id=?clause count.modifier=1 modifier=?modifier fold.modifier=unchanged"
@@ -28,7 +28,7 @@
   emit="ground.supplied_clear_clause ref.clause=?clause ref.tail_preservation=?tail"
 
 @reshape.frame graph.rule stage=1
-  when="ground.supplied_directive evidence=?witness"
+  when="ground.supplied_directive_candidate evidence=?witness"
   when="sem.supplied_directive id=?witness turn=?turn passage=?source envelope=?envelope clause=?clause verb=?verb all.listener=?listeners"
   when="turn.passage id=?source turn=?turn boundary=?envelope"
   when="nlu.source_envelope id=?envelope family=transform verb=?verb"
@@ -177,11 +177,15 @@
 @reshape.plan_bullets graph.rule stage=4
   when="ground.reshape_scope source=?source clause=?clause coverage=?coverage all.selector=?selectors all.relative=?relatives all.attachment=?attachments all.nominal_operation=?operations all.tail_preservation=?tails all.quantity=?quantities"
   when="sem.request_coverage id=?coverage frame=?frame complete=true"
+  when="sem.supplied_directive id=?directive clause=?clause passage=?source"
+  when="ground.supplied_directive_candidate evidence=?directive"
   when="ground.reshape_output frame=?frame input_unit=sentence output_layout=bullet_lines count=?count"
   emit="plan.reshape_goal ref.source=?source ref.clause=?clause input_unit=sentence output_layout=bullet_lines count=?count refs.selector=?selectors refs.relative=?relatives refs.attachment=?attachments refs.nominal_operation=?operations refs.tail_preservation=?tails refs.quantity=?quantities ref.coverage=?coverage"
 
 @reshape.plan_paragraph graph.rule stage=4
   when="ground.reshape_scope source=?source clause=?clause coverage=?coverage all.selector=?selectors all.relative=?relatives all.attachment=?attachments all.tail_preservation=?tails"
   when="sem.request_coverage id=?coverage frame=?frame complete=true"
+  when="sem.supplied_directive id=?directive clause=?clause passage=?source"
+  when="ground.supplied_directive_candidate evidence=?directive"
   when="ground.reshape_output frame=?frame input_unit=numbered_line output_layout=single_paragraph"
   emit="plan.reshape_goal ref.source=?source ref.clause=?clause input_unit=numbered_line output_layout=single_paragraph refs.selector=?selectors refs.relative=?relatives refs.attachment=?attachments refs.tail_preservation=?tails ref.coverage=?coverage"

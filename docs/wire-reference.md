@@ -237,7 +237,7 @@ An exactly aligned nominal constituent and the evidence for its lexical span. A 
 
 ### `sem.supplied_directive`
 
-Records the outer directive and its source ownership when the envelope declares the affirmative operation role. Semantic matching is independent of the envelope’s purpose value. Planning requires a consumer for that purpose and checks the operation’s target and constraints.
+Records the locally aligned outer clause and its source ownership when the envelope declares the affirmative operation role. Semantic matching is independent of the envelope’s purpose value. A later consumer for that purpose checks the operation’s target, pending coordination, and other constraints.
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
@@ -251,10 +251,11 @@ Records the outer directive and its source ownership when the envelope declares 
 | `listener` | 0–1 | ref to `syntax.nominal` | Bare second-person subject. Required by the modal rule and absent from the imperative. |
 | `listener_span` | 0–1 | ref to `turn.lexical_span` | Modal listener's aligned head. |
 | `modal_span` | 0–1 | ref to `turn.lexical_span` | Aligned modal auxiliary preceding the listener. |
+| `pending_coordination` | 0+ | ref to `syntax.coordination` | Complete original coordination inventory for this turn in canonical ID order. These obligations stay pending at local verification. |
 
 ### `sem.supplied_directive_shape`
 
-Temporary role tuple computed by the shared SOP matcher. The semantic stage publishes the tuple as `sem.supplied_directive`. The planning stage independently computes it again and checks it against the published tuple.
+Temporary role tuple computed by the shared SOP matcher. The semantic stage publishes the tuple as `sem.supplied_directive`. The planning stage independently computes it again and compares every role and the complete canonical pending list with the published tuple.
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
@@ -268,14 +269,23 @@ Temporary role tuple computed by the shared SOP matcher. The semantic stage publ
 | `listener` | 0–1 | ref to `syntax.nominal` | Bare second-person subject. Required by the modal rule and absent from the imperative. |
 | `listener_span` | 0–1 | ref to `turn.lexical_span` | Modal listener's aligned head. |
 | `modal_span` | 0–1 | ref to `turn.lexical_span` | Aligned modal auxiliary preceding the listener. |
+| `pending_coordination` | 0+ | ref to `syntax.coordination` | Complete original coordination inventory for this turn in canonical ID order. These obligations stay pending at local verification. |
 
-### `ground.supplied_directive`
+### `ground.supplied_directive_candidate`
 
-Planning proof that the one published tuple agrees field for field with the rechecked directive shape.
+Planning proof that the one published local tuple matches the independently reconstructed shape, including all pending coordination. Source, nominal, and relative rules can use the local proof to build partial evidence. Reshape can build a frame and preserve residual obligations. Its goal also requires complete coverage and a unique output role.
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
-| `evidence` | 1 | ref to `sem.supplied_directive` | Verified tuple that edit and extract grounding may use. |
+| `evidence` | 1 | ref to `sem.supplied_directive` | Sole published tuple that agrees with the original syntax and lexical evidence. |
+
+### `ground.supplied_directive`
+
+Closed coordination authority for the existing edit and extract consumers. It requires the exact local proof and an empty pending coordination inventory. Each operation still checks its own scope.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `evidence` | 1 | ref to `sem.supplied_directive` | Verified uncoordinated tuple required by edit and extract grounding, including nominal summary. |
 
 ### `ground.supplied_owner`
 
@@ -589,7 +599,7 @@ A shared grounding witness for a nonempty turn that passes the quotation-punctua
 | `layout` | 1 | `object`, `recipient_object`, `recipient_with_object` | An object complement, two ordered complements, or a recipient complement and an object governed by a `with` relation. |
 | `operation` | 1 | atom | Operation licensed by this frame. |
 | `object` | 0+ | string | Optional case-folded object heads that restrict the frame. |
-| `supplied_only` | 0–1 | boolean | Selects the supplied-directive grammar mode. A matching mode on the request form and head keeps ordinary request grammar separate. |
+| `supplied_only` | 0–1 | boolean | Selects the supplied-directive grammar mode. The request shape requires the same mode on the form and head. Generic request-port rules accept ordinary forms. |
 
 ### `ground.request_head`
 
@@ -598,7 +608,7 @@ A shared grounding witness for a nonempty turn that passes the quotation-punctua
 | `source` | 1 | ref to `syntax.clause` | Imperative or modal interrogative that owns the request. |
 | `verb` | 1 | string | Folded verb admitted by the frame. |
 | `participant` | 0–1 | ref to `syntax.nominal` | Listener in the subject position of an admitted modal interrogative. |
-| `supplied_only` | 0–1 | boolean | Selects the supplied-directive grammar mode. A matching mode on the request form and head keeps ordinary request grammar separate. |
+| `supplied_only` | 0–1 | boolean | Selects the supplied-directive grammar mode. The request shape requires the same mode on the form and head. Generic request-port rules accept ordinary forms. |
 
 ### `ground.outer_clause`
 
@@ -2290,7 +2300,7 @@ A validated role accounts for specific original syntax nodes in one frame. Curre
 
 ### `sem.request_coverage`
 
-Collects role proofs for a single frame and compares their node union with the original syntax. Its result is an accounting guarantee after each producer validates its own slots and ownership. It does not independently establish that the reader or the chosen interpretation is correct. Both verbal and nominal reshape use this verifier. The comparison rules are generic over the node inventory, and the current frame and proof schemas admit the reshape family.
+Collects role proofs for a single frame and compares their node union with the original syntax. Its result is an accounting guarantee after each producer validates its own slots and ownership. It does not independently establish that the reader or the chosen interpretation is correct. Both verbal and nominal reshape use this verifier. Pending coordination can reach the local frame, and the coverage pass currently leaves every coordination wire unresolved. The comparison rules are generic over the node inventory, and the current frame and proof schemas admit the reshape family.
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |

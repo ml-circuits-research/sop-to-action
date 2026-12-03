@@ -1,5 +1,5 @@
 # Keep the public role tuple after the shared matching rules finish.
 @sem.publish_supplied_directive graph.rule
-  when="sem.supplied_directive_shape id=?shape turn=?turn passage=?passage envelope=?envelope clause=?clause form=?form verb=?verb verb_span=?verb_span all.listener=?listeners all.listener_span=?listener_spans all.modal_span=?modal_spans"
+  when="sem.supplied_directive_shape id=?shape turn=?turn passage=?passage envelope=?envelope clause=?clause form=?form verb=?verb verb_span=?verb_span all.listener=?listeners all.listener_span=?listener_spans all.modal_span=?modal_spans all.pending_coordination=?pending"
   consume=?shape
-  emit="sem.supplied_directive ref.turn=?turn ref.passage=?passage ref.envelope=?envelope ref.clause=?clause form=?form string.verb=?verb ref.verb_span=?verb_span refs.listener=?listeners refs.listener_span=?listener_spans refs.modal_span=?modal_spans"
+  emit="sem.supplied_directive ref.turn=?turn ref.passage=?passage ref.envelope=?envelope ref.clause=?clause form=?form string.verb=?verb ref.verb_span=?verb_span refs.listener=?listeners refs.listener_span=?listener_spans refs.modal_span=?modal_spans refs.pending_coordination=?pending"

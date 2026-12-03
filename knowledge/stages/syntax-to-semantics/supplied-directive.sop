@@ -1,5 +1,5 @@
-# License the owning outer clause on the admitted directive. The planner
-# still has to consume the operation's target and all requested constraints.
+# Recognize the local outer clause of an admitted directive. Coordination
+# remains an open obligation even when the local verb and its roles align.
 @sem.supplied_imperative graph.rule
   when="turn.input id=?turn"
   when="turn.passage id=?passage turn=?turn boundary=?envelope next.directive_end=?header_bound"
@@ -10,9 +10,9 @@
   unless="turn.passage different.id=?passage"
   unless="turn.lexical_span turn=?turn source=?clause field=verb occurrence=1 different.id=?span"
   unless="syntax.clause id=?clause different.discourse=please"
-  unless="syntax.coordination"
+  collect="syntax.coordination as=?pending"
   unless="syntax.relation to=?clause"
-  emit="sem.supplied_directive_shape ref.turn=?turn ref.passage=?passage ref.envelope=?envelope ref.clause=?clause form=imperative string.verb=?verb ref.verb_span=?span"
+  emit="sem.supplied_directive_shape ref.turn=?turn ref.passage=?passage ref.envelope=?envelope ref.clause=?clause form=imperative string.verb=?verb ref.verb_span=?span refs.pending_coordination=?pending"
 
 @sem.supplied_modal graph.rule
   when="turn.input id=?turn"
@@ -32,6 +32,6 @@
   unless="turn.lexical_span turn=?turn source=?clause field=auxiliary occurrence=1 different.id=?modal_span"
   unless="turn.lexical_span turn=?turn source=?listener field=head occurrence=1 different.id=?listener_span"
   unless="syntax.clause id=?clause different.discourse=please"
-  unless="syntax.coordination"
+  collect="syntax.coordination as=?pending"
   unless="syntax.relation to=?clause"
-  emit="sem.supplied_directive_shape ref.turn=?turn ref.passage=?passage ref.envelope=?envelope ref.clause=?clause form=modal string.verb=?verb ref.verb_span=?span ref.listener=?listener ref.listener_span=?listener_span ref.modal_span=?modal_span"
+  emit="sem.supplied_directive_shape ref.turn=?turn ref.passage=?passage ref.envelope=?envelope ref.clause=?clause form=modal string.verb=?verb ref.verb_span=?span ref.listener=?listener ref.listener_span=?listener_span ref.modal_span=?modal_span refs.pending_coordination=?pending"

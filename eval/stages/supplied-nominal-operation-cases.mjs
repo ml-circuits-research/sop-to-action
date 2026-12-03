@@ -210,3 +210,19 @@ example('coverage-does-not-cover-unknown-words-in-count', 'Give me a bullet list
   replace(external, externalAmount, externalAmount + ' dependent="short"'));
 example('source-first-ordinal-remains-open', 'Give me a bullet list from this report in the second points',
   replace(external, externalAmount, '@amount syntax.nominal head="points" dependent="the" dependent="second"'));
+
+// An unmarked coordination over otherwise consumed endpoints is still an
+// independent syntax obligation. Its nominal targets alone cannot close it.
+const coveredEndpoints = '@endpoints syntax.coordination conjunct=$recipient conjunct=$artifact';
+example('coordination-over-owned-nodes-blocks-nominal-reshape', 'Give me a two-bullet list of this report', [
+  ...replace(base, summary, scopedForm('list', 'a', 'two', 'bullet')), coveredEndpoints,
+]);
+example('coordinated-nominal-summary-keeps-closed-authority', 'Give me a summary of this report', [
+  ...base, coveredEndpoints,
+]);
+example('second-operation-remains-outside-reshape', 'Give me a two-bullet list of this report and translate it', [
+  ...replace(base, summary, scopedForm('list', 'a', 'two', 'bullet')),
+  '@translate syntax.clause form=imperative verb="translate" complement=$it',
+  '@it syntax.nominal head="it"',
+  '@and syntax.coordination conjunction="and" conjunct=$clause conjunct=$translate',
+]);

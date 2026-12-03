@@ -25,14 +25,14 @@
 # A source noun following the deictic can appear in the clause's modifier slot.
 # The lexical span order recovers the source reading without rewriting syntax.
 @supplied.nominal_direct_owner graph.rule
-  when="ground.supplied_directive evidence=?directive"
+  when="ground.supplied_directive_candidate evidence=?directive"
   when="sem.supplied_directive id=?directive turn=?turn passage=?passage clause=?clause"
   when="syntax.clause id=?clause count.complement=1 complement=?nominal"
   when="ground.supplied_nominal nominal=?nominal"
   emit="ground.supplied_owner ref.directive=?directive ref.turn=?turn ref.passage=?passage ref.clause=?clause ref.nominal=?nominal"
 
 @supplied.nominal_attached_owner graph.rule
-  when="ground.supplied_directive evidence=?directive"
+  when="ground.supplied_directive_candidate evidence=?directive"
   when="sem.supplied_directive id=?directive turn=?turn passage=?passage clause=?clause"
   when="syntax.clause id=?clause count.complement=1 complement=?object"
   when="syntax.relation id=?edge from=?governor to=?nominal different.to=?object count.marker=1 fold.marker=in count.negation=0 count.attachment=0"
@@ -66,7 +66,7 @@
   emit="sem.supplied_selector ref.directive=?directive ref.turn=?turn ref.passage=?passage ref.clause=?clause ref.nominal=?nominal ref.head_span=?head_span ref.marker_span=?marker_span refs.edge=?edges"
 
 @supplied.clear_clause graph.rule
-  when="ground.supplied_directive evidence=?directive"
+  when="ground.supplied_directive_candidate evidence=?directive"
   when="sem.supplied_directive id=?directive clause=?clause"
   when="syntax.clause id=?clause count.modifier=0"
   emit="ground.supplied_clear_clause ref.clause=?clause"

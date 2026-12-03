@@ -14,3 +14,8 @@
 
 @ground.supplied_directive core.type of=ground.supplied_directive closed=true
 @ground.supplied_directive.evidence core.slot of=ground.supplied_directive key=evidence kind=ref type=sem.supplied_directive required=true
+
+@sem.supplied_directive.pending_coordination core.slot of=sem.supplied_directive key=pending_coordination kind=ref type=syntax.coordination many=true
+
+@ground.supplied_directive_candidate core.type of=ground.supplied_directive_candidate closed=true
+@ground.supplied_directive_candidate.evidence core.slot of=ground.supplied_directive_candidate key=evidence kind=ref type=sem.supplied_directive required=true

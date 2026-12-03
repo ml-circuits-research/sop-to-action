@@ -73,13 +73,13 @@
 
 @request.open_port graph.rule stage=1
   when="ground.request_shape source=?source form=?form object=?object all.participant=?participants"
-  when="ground.request_form id=?form count.object=0 operation=?operation"
+  when="ground.request_form id=?form count.object=0 operation=?operation count.supplied_only=0"
   emit="ground.request_ports ref.source=?source ref.object=?object refs.participant=?participants operation=?operation"
 
 @request.typed_port graph.rule stage=1
   when="ground.request_shape source=?source form=?form object=?object all.participant=?participants all.relation=?relations"
   when="syntax.nominal id=?object fold.head=?noun"
-  when="ground.request_form id=?form object=?noun operation=?operation"
+  when="ground.request_form id=?form object=?noun operation=?operation count.supplied_only=0"
   emit="ground.request_ports ref.source=?source ref.object=?object refs.participant=?participants refs.relation=?relations operation=?operation"
 
 # A bare lexical term requests a definition. Qualified, demonstrative, and

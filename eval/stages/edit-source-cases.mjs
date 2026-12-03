@@ -283,3 +283,9 @@ example('source-relative-with-unsupported-agent', 'Expand the contractions in th
   relation('relative', null, 'source', 'show'), '@show syntax.clause form=nonfinite verb="shown" modifier="below"',
   relation('agent', 'by', 'show', 'mira'), nominal('mira', 'Mira'),
 ]);
+
+example('coordination-over-owned-nodes-blocks-edit', 'Expand the contractions in this note', [
+  clause('Expand', 'contractions'), nominal('contractions', 'contractions', 'the'),
+  nominal('source', 'note', 'this'), relation('in', 'in', 'contractions', 'source'),
+  '@endpoints syntax.coordination conjunct=$contractions conjunct=$source',
+]);

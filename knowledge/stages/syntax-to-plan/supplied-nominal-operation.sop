@@ -1,7 +1,7 @@
 # Reuse the ordinary complement/recipient grammar only for frames explicitly
 # licensed to start from a verified supplied directive.
 @request.supplied_head graph.rule
-  when="ground.supplied_directive evidence=?directive"
+  when="ground.supplied_directive_candidate evidence=?directive"
   when="sem.supplied_directive id=?directive clause=?clause verb=?verb envelope=?envelope all.listener=?listeners"
   when="nlu.source_envelope id=?envelope purpose=nominal_operation verb=?verb"
   when="ground.request_form verb=?verb operation=supplied_nominal supplied_only=true"
@@ -50,7 +50,7 @@
   emit="ground.supplied_slot_span ref.scope=?frame ref.turn=?turn role=recipient ref.span=?span"
 
 @supplied.nominal_operation_source graph.rule
-  when="ground.supplied_directive evidence=?directive"
+  when="ground.supplied_directive_candidate evidence=?directive"
   when="sem.supplied_directive id=?directive turn=?turn passage=?passage clause=?clause envelope=?envelope"
   when="nlu.source_envelope id=?envelope purpose=nominal_operation"
   when="turn.passage id=?passage turn=?turn next.directive_end=?bound"
@@ -83,6 +83,7 @@
 # contract used for a lexical summary verb.
 @supplied.nominal_summary_request graph.rule stage=1
   when="sem.supplied_nominal_operation id=?operation directive=?directive clause=?clause passage=?passage nominal=?source source_edge=?of artifact=?artifact policy=?policy frame=?frame all.quantity=?quantities"
+  when="ground.supplied_directive evidence=?directive"
   when="ground.supplied_operation_policy id=?policy operation=summary"
   when="ground.supplied_operation_object artifact=?artifact policy=?policy all.quantity=?quantities all.quantity_edge=?quantity_edges all.quantity_nominal=?quantity_nominals"
   when="ground.request_shape id=?frame all.participant=?participants all.relation=?frame_edges"

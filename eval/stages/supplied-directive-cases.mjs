@@ -20,7 +20,9 @@ function alignedEvidence(header, syntax, clauseId, boundary) {
   const listener = subject && grammar.find(({ id }) => id === subject);
   const form = attrFirst(clause, 'form');
   let witness = '@witness sem.supplied_directive turn=$turn passage=$passage envelope=$' + boundary
-    + ' clause=$' + clauseId + ' verb=' + quote(verb) + ' verb_span=$' + verbSpan.id;
+    + ' clause=$' + clauseId + ' verb=' + quote(verb) + ' verb_span=$' + verbSpan.id
+    + grammar.filter(wire => wire.type === 'syntax.coordination').map(wire => wire.id).sort()
+      .map(id => ' pending_coordination=$' + id).join('');
   if (form === 'imperative') {
     return { spans, witness: witness + ' form=imperative', verb };
   }
@@ -75,6 +77,18 @@ check('negated-modal', makeContext(negativeHeader), negativeSyntax, lexicalSpans
 const wrongVerbSpan = spans.map(wire => attrFirst(wire, 'field') === 'verb'
   ? { ...wire, attrs: { ...wire.attrs, end: [String(header.length + 3)] } } : wire);
 check('verb-outside-directive', context, syntax, wrongVerbSpan);
+
+const coordinatedHeader = 'Could you summarize this passage and compare two towns';
+const coordinated = [
+  ...syntax,
+  '@compare syntax.clause form=imperative verb="compare" complement=$towns',
+  '@towns syntax.nominal head="towns" dependent="two"',
+  '@and syntax.coordination conjunction="and" conjunct=$clause conjunct=$compare',
+];
+const coordinatedContext = makeContext(coordinatedHeader);
+const coordinatedAligned = alignedEvidence(coordinatedHeader, coordinated, 'clause', 'nlu.envelope.extract');
+check('local-modal-retains-pending-coordination', coordinatedContext, coordinated,
+  coordinatedAligned.spans, coordinatedAligned.witness);
 
 const planning = suppliedPlanningEvidence(header, syntax, 'clause', 'extract');
 const planCase = (name, context, evidence, expected = '') => cases.push({
@@ -141,5 +155,16 @@ for (const [form, directive, grammar] of [
     expected: '',
   });
 }
+
+const coordinatedPlanning = suppliedPlanningEvidence(coordinatedHeader, coordinated, 'clause', 'extract');
+const coordinatedPlan = (name, grammar, evidence) => cases.push({
+  id: 'syntax_to_plan/supplied-directive/' + name, stage: 'syntax_to_plan', family: 'supplied-directive',
+  input: [...coordinatedContext, ...grammar, ...evidence].join('\n'), expected: '',
+});
+coordinatedPlan('verified-local-directive-does-not-authorize-extract', coordinated, coordinatedPlanning);
+coordinatedPlan('published-directive-cannot-omit-coordination', coordinated,
+  patchWitness(coordinatedPlanning, tuple => tuple.replace(' pending_coordination=$and', '')));
+coordinatedPlan('published-directive-cannot-duplicate-coordination', coordinated,
+  patchWitness(coordinatedPlanning, tuple => tuple + ' pending_coordination=$and'));
 
 export { cases as suppliedDirectiveCases };

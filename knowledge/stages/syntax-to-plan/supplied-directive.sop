@@ -1,7 +1,14 @@
 # Re-run the same role rules against the planning inputs. An externally
-# supplied tuple is usable only when its complete set of roles agrees.
+# supplied tuple requires exactly the same roles and pending obligations.
 @ground.verify_supplied_directive graph.rule
-  when="sem.supplied_directive id=?directive turn=?turn passage=?passage envelope=?envelope clause=?clause form=?form verb=?verb verb_span=?verb_span all.listener=?listeners all.listener_span=?listener_spans all.modal_span=?modal_spans"
-  when="sem.supplied_directive_shape turn=?turn passage=?passage envelope=?envelope clause=?clause form=?form verb=?verb verb_span=?verb_span all.listener=?listeners all.listener_span=?listener_spans all.modal_span=?modal_spans"
+  when="sem.supplied_directive id=?directive turn=?turn passage=?passage envelope=?envelope clause=?clause form=?form verb=?verb verb_span=?verb_span all.listener=?listeners all.listener_span=?listener_spans all.modal_span=?modal_spans all.pending_coordination=?pending"
+  when="sem.supplied_directive_shape turn=?turn passage=?passage envelope=?envelope clause=?clause form=?form verb=?verb verb_span=?verb_span all.listener=?listeners all.listener_span=?listener_spans all.modal_span=?modal_spans all.pending_coordination=?pending"
   unless="sem.supplied_directive different.id=?directive"
+  emit="ground.supplied_directive_candidate ref.evidence=?directive"
+
+# Existing execution consumers require local verification and an empty
+# coordination inventory. They still validate the operation-specific scope.
+@ground.authorize_uncoordinated_directive graph.rule
+  when="ground.supplied_directive_candidate evidence=?directive"
+  when="sem.supplied_directive id=?directive count.pending_coordination=0"
   emit="ground.supplied_directive ref.evidence=?directive"
