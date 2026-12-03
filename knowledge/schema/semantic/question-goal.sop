@@ -1,0 +1,24 @@
+@sem.question_candidate core.type of=sem.question_candidate closed=true
+@sem.question_candidate.turn core.slot of=sem.question_candidate key=turn kind=ref type=turn.input required=true
+@sem.question_candidate.clause core.slot of=sem.question_candidate key=clause kind=ref type=syntax.clause required=true
+@sem.question_candidate.target core.slot of=sem.question_candidate key=target kind=atom enum=unknown_value enum=proposition_truth required=true
+@sem.question_candidate.intent core.slot of=sem.question_candidate key=intent kind=atom enum=underdetermined enum=question_or_request required=true
+@sem.question_candidate.opening_span core.slot of=sem.question_candidate key=opening_span kind=ref type=turn.lexical_span required=true
+@sem.question_candidate.verb_span core.slot of=sem.question_candidate key=verb_span kind=ref type=turn.lexical_span required=true
+@sem.question_candidate.subject_span core.slot of=sem.question_candidate key=subject_span kind=ref type=turn.lexical_span
+@sem.question_candidate.relation core.slot of=sem.question_candidate key=relation kind=ref type=sem.question_relation many=true
+@sem.question_candidate.mention core.slot of=sem.question_candidate key=mention kind=ref type=sem.mention many=true
+@sem.question_candidate.reference_option core.slot of=sem.question_candidate key=reference_option kind=ref type=sem.reference_candidate many=true
+@sem.question_candidate.evidence core.slot of=sem.question_candidate key=evidence kind=ref many=true
+  type=sem.reference type=sem.candidate_license
+  type=relation.role type=relation.candidate type=relation.applicable_constraint type=relation.block type=relation.demand
+  type=relation.lookup type=relation.receipt type=relation.attested type=relation.support type=relation.excluded
+  type=relation.open type=relation.uncertain type=relation.result
+
+@sem.question_relation core.type of=sem.question_relation closed=true
+@sem.question_relation.turn core.slot of=sem.question_relation key=turn kind=ref type=turn.input required=true
+@sem.question_relation.clause core.slot of=sem.question_relation key=clause kind=ref type=syntax.clause required=true
+@sem.question_relation.edge core.slot of=sem.question_relation key=edge kind=ref type=syntax.relation required=true
+@sem.question_relation.owner_span core.slot of=sem.question_relation key=owner_span kind=ref type=turn.lexical_span required=true
+@sem.question_relation.marker_span core.slot of=sem.question_relation key=marker_span kind=ref type=turn.lexical_span required=true
+@sem.question_relation.target_span core.slot of=sem.question_relation key=target_span kind=ref type=turn.lexical_span required=true

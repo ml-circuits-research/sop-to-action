@@ -1,0 +1,199 @@
+# Only one current user turn and one direct, punctuated interrogative clause.
+# Quotes, supplied passages, and additional sentence boundaries stay outside
+# this projection. Preserve the complete source on the turn.
+@question_goals.scope graph.rule
+  when="dialogue.current id=?current speaker=user"
+  when="turn.input id=?turn matches.text=\"^[ \\\\t]*[\\\\p{L}][^?!;:\\\\r\\\\n\\\\u2028\\\\u2029]*\\\\?[ \\\\t]*(?![\\\\s\\\\S])\""
+  when="syntax.clause id=?clause form=interrogative count.verb=1 count.ellipsis=0"
+  unless="dialogue.current different.id=?current"
+  unless="turn.input different.id=?turn"
+  unless="syntax.clause different.id=?clause"
+  unless="syntax.relation to=?clause"
+  unless="turn.passage"
+  unless="sem.supplied_directive turn=?turn clause=?clause"
+  unless="turn.input id=?turn matches.text=\"[\\\"“”«»„\\\\x60]|(?<![\\\\p{L}\\\\p{N}])['‘’]|['‘’](?![\\\\p{L}\\\\p{N}])|(?<![\\\\p{N}])\\\\.|\\\\.(?![\\\\p{N}])\""
+  emit="ground.question_scope ref.turn=?turn ref.clause=?clause"
+
+# A lexical witness must match the field of its own source, in the current
+# turn. The opening additionally must follow only horizontal whitespace.
+@question_goals.verb graph.rule stage=1
+  when="ground.question_scope turn=?turn clause=?clause"
+  when="syntax.clause id=?clause verb=?verb"
+  when="turn.lexical_span id=?span turn=?turn source=?clause field=verb occurrence=1 start=?start end=?end text=?verb"
+  when="turn.input id=?turn matches_slice.text=\"?start ?end ?verb\""
+  unless="turn.lexical_span turn=?turn source=?clause field=verb different.id=?span"
+  emit="ground.question_verb ref.turn=?turn ref.clause=?clause ref.span=?span"
+
+@question_goals.opening graph.rule stage=1
+  when="ground.question_scope turn=?turn clause=?clause"
+  when="turn.input id=?turn capture_span.text=\"^[ \\\\t]*(?<token>[\\\\p{L}][\\\\p{L}\\\\p{M}]*)\""
+  when="turn.lexical_span id=?span turn=?turn source=?owner field=?field occurrence=1 first=0 start=?token.start end=?token.end text=?token"
+  unless="turn.lexical_span turn=?turn source=?owner field=?field different.id=?span start=?token.start end=?token.end"
+  emit="ground.question_opening ref.turn=?turn ref.clause=?clause ref.span=?span ref.owner=?owner field=?field string.token=?token"
+
+@question_goals.subject graph.rule stage=1
+  when="ground.question_scope turn=?turn clause=?clause"
+  when="syntax.clause id=?clause count.subject=1 subject=?nominal"
+  when="syntax.nominal id=?nominal count.head=1 head=?head"
+  when="turn.lexical_span id=?span turn=?turn source=?nominal field=head occurrence=1 start=?start end=?end text=?head"
+  when="turn.input id=?turn matches_slice.text=\"?start ?end ?head\""
+  unless="turn.lexical_span turn=?turn source=?nominal field=head different.id=?span"
+  emit="ground.question_subject ref.turn=?turn ref.clause=?clause ref.nominal=?nominal ref.span=?span start=?start"
+
+@question_goals.nominal_scope graph.rule stage=1
+  when="ground.question_scope turn=?turn clause=?clause"
+  when="syntax.clause id=?clause subject=?nominal"
+  when="syntax.nominal id=?nominal"
+  emit="ground.question_nominal_scope ref.turn=?turn ref.clause=?clause ref.nominal=?nominal"
+
+@question_goals.object_scope graph.rule stage=1
+  when="ground.question_scope turn=?turn clause=?clause"
+  when="syntax.clause id=?clause complement=?nominal"
+  when="syntax.nominal id=?nominal"
+  emit="ground.question_nominal_scope ref.turn=?turn ref.clause=?clause ref.nominal=?nominal"
+
+@question_goals.nominal graph.rule stage=1
+  when="ground.question_nominal_scope turn=?turn clause=?clause nominal=?nominal"
+  when="syntax.nominal id=?nominal count.head=1 head=?head"
+  when="turn.lexical_span id=?span turn=?turn source=?nominal field=head occurrence=1 start=?start end=?end text=?head"
+  when="turn.input id=?turn matches_slice.text=\"?start ?end ?head\""
+  unless="turn.lexical_span turn=?turn source=?nominal field=head different.id=?span"
+  emit="ground.question_nominal ref.turn=?turn ref.clause=?clause ref.nominal=?nominal ref.span=?span"
+
+@question_goals.clause_owner graph.rule stage=2
+  when="ground.question_verb turn=?turn clause=?clause span=?span"
+  emit="ground.question_owner ref.turn=?turn ref.clause=?clause ref.owner=?clause ref.span=?span"
+
+@question_goals.nominal_owner graph.rule stage=2
+  when="ground.question_nominal turn=?turn clause=?clause nominal=?nominal span=?span"
+  emit="ground.question_owner ref.turn=?turn ref.clause=?clause ref.owner=?nominal ref.span=?span"
+
+@question_goals.wh_modifier graph.rule stage=2
+  when="ground.question_opening turn=?turn clause=?clause owner=?clause span=?opening field=modifier token=?token inside.fold.token=\"what who whom whose which where when why how\""
+  when="syntax.clause id=?clause modifier=?token"
+  when="ground.question_verb turn=?turn clause=?clause span=?verb"
+  when="turn.lexical_span id=?verb start=?verb_start"
+  when="turn.lexical_span id=?opening less.end=?verb_start"
+  emit="ground.question_target ref.turn=?turn ref.clause=?clause ref.opening=?opening ref.verb=?verb target=unknown_value"
+
+@question_goals.wh_nominal graph.rule stage=2
+  when="ground.question_opening turn=?turn clause=?clause owner=?nominal span=?opening field=?field inside.field=\"head dependent\" token=?token inside.fold.token=\"what who whom whose which where when why how\""
+  when="ground.question_nominal turn=?turn clause=?clause nominal=?nominal"
+  when="syntax.nominal id=?nominal field.var.field=?token"
+  when="ground.question_verb turn=?turn clause=?clause span=?verb"
+  when="turn.lexical_span id=?verb start=?verb_start"
+  when="turn.lexical_span id=?opening less.end=?verb_start"
+  emit="ground.question_target ref.turn=?turn ref.clause=?clause ref.opening=?opening ref.verb=?verb target=unknown_value"
+
+@question_goals.polar_auxiliary graph.rule stage=2
+  when="ground.question_opening turn=?turn clause=?clause owner=?clause span=?opening field=auxiliary token=?token inside.fold.token=\"am is are was were be has have had do does did can could shall should will would may might must\""
+  when="syntax.clause id=?clause auxiliary=?token"
+  when="ground.question_subject turn=?turn clause=?clause span=?subject start=?subject_start"
+  when="turn.lexical_span id=?opening less.end=?subject_start"
+  when="ground.question_verb turn=?turn clause=?clause span=?verb"
+  when="turn.lexical_span id=?verb start=?verb_start"
+  when="turn.lexical_span id=?subject less.end=?verb_start"
+  emit="ground.question_target ref.turn=?turn ref.clause=?clause ref.opening=?opening ref.verb=?verb ref.subject=?subject target=proposition_truth"
+
+@question_goals.polar_main_verb graph.rule stage=2
+  when="ground.question_opening turn=?turn clause=?clause owner=?clause span=?opening field=verb inside.fold.token=\"am is are was were have has had do does did\""
+  when="syntax.clause id=?clause count.auxiliary=0"
+  when="ground.question_subject turn=?turn clause=?clause span=?subject start=?subject_start"
+  when="turn.lexical_span id=?opening less.end=?subject_start"
+  when="ground.question_verb turn=?turn clause=?clause span=?opening"
+  emit="ground.question_target ref.turn=?turn ref.clause=?clause ref.opening=?opening ref.verb=?opening ref.subject=?subject target=proposition_truth"
+
+@question_goals.unique_target graph.rule stage=3
+  when="ground.question_target id=?target_wire turn=?turn clause=?clause opening=?opening verb=?verb target=?target all.subject=?subject"
+  unless="ground.question_target turn=?turn clause=?clause different.id=?target_wire"
+  emit="ground.question_direct_target ref.turn=?turn ref.clause=?clause ref.opening=?opening ref.verb=?verb target=?target refs.subject=?subject"
+
+# A second-person modal can function as a question or an indirect request.
+# The surface target is available either way. The intended act stays open.
+@question_goals.second_person_modal graph.rule stage=3
+  when="ground.question_target turn=?turn clause=?clause opening=?opening subject=?subject target=proposition_truth"
+  when="turn.lexical_span id=?opening field=auxiliary inside.fold.text=\"can could shall should will would may might must\""
+  when="turn.lexical_span id=?subject fold.text=you"
+  emit="ground.question_modal_use ref.turn=?turn ref.clause=?clause"
+
+@question_goals.modal_intent graph.rule stage=4
+  when="ground.question_direct_target turn=?turn clause=?clause"
+  when="ground.question_modal_use turn=?turn clause=?clause"
+  emit="ground.question_intent ref.turn=?turn ref.clause=?clause interpretation=question_or_request"
+
+@question_goals.open_intent graph.rule stage=4
+  when="ground.question_direct_target turn=?turn clause=?clause"
+  unless="ground.question_modal_use turn=?turn clause=?clause"
+  emit="ground.question_intent ref.turn=?turn ref.clause=?clause interpretation=underdetermined"
+
+# Preserve observed marked relations with exact endpoints and marker. These
+# witnesses carry the syntax edge, without assigning a relation predicate.
+@question_goals.relation graph.rule stage=4
+  when="ground.question_direct_target turn=?turn clause=?clause"
+  when="ground.question_owner turn=?turn clause=?clause owner=?owner span=?owner_span"
+  when="syntax.relation id=?edge from=?owner to=?nominal count.marker=1 marker=?marker count.attachment=0"
+  when="syntax.nominal id=?nominal count.head=1 head=?head"
+  when="turn.lexical_span id=?target_span turn=?turn source=?nominal field=head occurrence=1 start=?target_start end=?target_end text=?head"
+  when="turn.lexical_span id=?marker_span turn=?turn source=?edge field=marker occurrence=1 start=?marker_start end=?marker_end less.end=?target_start text=?marker"
+  when="turn.input id=?turn matches_slice.text=\"?target_start ?target_end ?head\" matches_slice.text=\"?marker_start ?marker_end ?marker\""
+  unless="syntax.relation to=?nominal different.id=?edge"
+  unless="turn.lexical_span turn=?turn source=?nominal field=head different.id=?target_span"
+  unless="turn.lexical_span turn=?turn source=?edge field=marker different.id=?marker_span"
+  emit="sem.question_relation ref.turn=?turn ref.clause=?clause ref.edge=?edge ref.owner_span=?owner_span ref.marker_span=?marker_span ref.target_span=?target_span"
+
+@question_goals.direct_mention_owner graph.rule stage=4
+  when="ground.question_direct_target turn=?turn clause=?clause"
+  when="ground.question_nominal turn=?turn clause=?clause nominal=?nominal"
+  emit="ground.question_mention_owner ref.turn=?turn ref.clause=?clause ref.nominal=?nominal"
+
+@question_goals.marked_mention_owner graph.rule stage=4
+  when="sem.question_relation turn=?turn clause=?clause target_span=?span"
+  when="turn.lexical_span id=?span source=?nominal"
+  emit="ground.question_mention_owner ref.turn=?turn ref.clause=?clause ref.nominal=?nominal"
+
+@question_goals.mention graph.rule stage=4
+  when="ground.question_mention_owner turn=?turn clause=?clause nominal=?nominal"
+  when="sem.mention id=?mention turn=?turn nominal=?nominal span=?span token=?token"
+  when="turn.lexical_span id=?span turn=?turn source=?nominal start=?start end=?end text=?token"
+  when="turn.input id=?turn matches_slice.text=\"?start ?end ?token\""
+  emit="ground.question_mention ref.turn=?turn ref.clause=?clause ref.mention=?mention"
+
+# Reuse already interpreted property evidence only when its role, site,
+# property anchor and mention are owned by this question. Keep all companion
+# evidence for those scopes, including conflicting and incomplete readings.
+@question_goals.property_role graph.rule stage=4
+  when="ground.question_direct_target turn=?turn clause=?clause"
+  when="ground.question_nominal turn=?turn clause=?clause nominal=?property span=?span"
+  when="relation.role id=?role clause=?clause property=?property span=?span scope=?scope site=?site"
+  when="relation.scope id=?scope turn=?turn mention=?mention"
+  when="sem.reference_site id=?site turn=?turn mention=?mention"
+  when="ground.question_mention turn=?turn clause=?clause mention=?mention"
+  emit="ground.question_property_role ref.turn=?turn ref.clause=?clause ref.role=?role ref.scope=?scope"
+
+@question_goals.candidate graph.rule stage=5
+  when="ground.question_direct_target turn=?turn clause=?clause opening=?opening verb=?verb target=?target all.subject=?subject"
+  when="ground.question_intent turn=?turn clause=?clause interpretation=?intent"
+  collect="sem.question_relation turn=?turn clause=?clause as=?relations"
+  collect="ground.question_mention turn=?turn clause=?clause project=mention as=?mentions"
+  collect="sem.reference_candidate turn=?turn inside.mention=?mentions as=?options"
+  collect="sem.reference turn=?turn inside.mention=?mentions as=?references"
+  collect="sem.candidate_license turn=?turn inside.mention=?mentions inside.candidate=?options as=?licenses"
+  collect="ground.question_property_role turn=?turn clause=?clause project=role as=?roles"
+  collect="ground.question_property_role turn=?turn clause=?clause project=scope as=?scopes"
+  collect="relation.candidate inside.scope=?scopes as=?relation_candidates"
+  collect="relation.applicable_constraint inside.role=?roles as=?constraints"
+  collect="relation.block inside.scope=?scopes as=?blocks"
+  collect="relation.demand inside.role=?roles inside.scope=?scopes as=?demands"
+  collect="relation.lookup inside.demand=?demands as=?lookups"
+  collect="relation.receipt inside.request=?lookups as=?receipts"
+  collect="relation.attested inside.demand=?demands as=?attestations"
+  collect="relation.support inside.demand=?demands as=?supports"
+  collect="relation.excluded inside.demand=?demands as=?exclusions"
+  collect="relation.open inside.demand=?demands as=?opens"
+  collect="relation.uncertain inside.demand=?demands as=?uncertainties"
+  collect="relation.result inside.scope=?scopes as=?results"
+  emit="sem.question_candidate ref.turn=?turn ref.clause=?clause ref.opening_span=?opening ref.verb_span=?verb refs.subject_span=?subject target=?target intent=?intent refs.relation=?relations refs.mention=?mentions refs.reference_option=?options refs.evidence=?references refs.evidence=?licenses refs.evidence=?roles refs.evidence=?relation_candidates refs.evidence=?constraints refs.evidence=?blocks refs.evidence=?demands refs.evidence=?lookups refs.evidence=?receipts refs.evidence=?attestations refs.evidence=?supports refs.evidence=?exclusions refs.evidence=?opens refs.evidence=?uncertainties refs.evidence=?results"
+
+@question_goals.root graph.rule stage=6
+  when="sem.question_candidate id=?candidate turn=?turn clause=?clause"
+  emit="sem.request_goal ref.candidate=?candidate ref.turn=?turn ref.clause=?clause"
