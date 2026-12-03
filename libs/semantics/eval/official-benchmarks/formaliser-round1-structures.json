@@ -1,0 +1,226 @@
+{
+  "readerRevision": "3cc54f4bfd067ab6f9bf4367632305e31bd4c79f",
+  "handoffRevision": "cc7afff7e4d56ea092aa6a67c25b90a0027a516a",
+  "model": {
+    "name": "v10-ka-c7-slim",
+    "sha256": "27a98a7a50fabf8ca906852d9da18a6df68100f28945090ad0229c6a66b1dfd2"
+  },
+  "station": {
+    "name": "webmeet-2026-11-27",
+    "sha256": "e15d5c48dfe10f59ad0f69dc505a3648550c2d40591f0c08edcb2133ca850cda"
+  },
+  "device": "cpu",
+  "beam": 8,
+  "delta": 1,
+  "source": "Pinned public turns identified by SHA-256 of complete UTF-8 source text.",
+  "cases": [
+    {
+      "id": "AKDE&ED_2008_8_36",
+      "promptSha256": "88ca37561658921037b4d7506dfb78f5f9783f76bca796c735802a55637897c4",
+      "originalObservation": "still_present",
+      "runs": [
+        {
+          "requestedReadings": 1,
+          "observedCandidates": [
+            {
+              "sopSha256": "20249dcae931aba4a2a7a5eec2874b965302cf039c0f68f6e1feaa287dbd9d19",
+              "observedWires": [
+                "@x0 syntax.nominal dependent=\"A\" head=\"student\"",
+                "@x1 syntax.clause form=imperative modifier=\"rapidly\" verb=\"rubs\" modifier=\"together\" complement=$x0 complement=$x2",
+                "@x2 syntax.nominal dependent=\"the\" head=\"palms\""
+              ]
+            }
+          ]
+        },
+        {
+          "requestedReadings": 3,
+          "observedCandidates": [
+            {
+              "sopSha256": "20249dcae931aba4a2a7a5eec2874b965302cf039c0f68f6e1feaa287dbd9d19",
+              "observedWires": [
+                "@x0 syntax.nominal dependent=\"A\" head=\"student\"",
+                "@x1 syntax.clause form=imperative modifier=\"rapidly\" verb=\"rubs\" modifier=\"together\" complement=$x0 complement=$x2",
+                "@x2 syntax.nominal dependent=\"the\" head=\"palms\""
+              ]
+            },
+            {
+              "sopSha256": "da2aa2177e87c48290821b67ee6222fa72b3d3fd40bf3d09e8b8a4ab52747387",
+              "observedWires": [
+                "@x0 syntax.nominal dependent=\"A\" head=\"student\"",
+                "@x1 syntax.clause form=imperative modifier=\"rapidly\" verb=\"rubs\" modifier=\"together\" complement=$x0 complement=$x2",
+                "@x2 syntax.nominal dependent=\"the\" head=\"palms\""
+              ]
+            },
+            {
+              "sopSha256": "75fa25aa542990eb1d4d2cf268e08603a7a0cf4deebb7900a411727945224673",
+              "observedWires": [
+                "@x0 syntax.nominal dependent=\"A\" head=\"student\"",
+                "@x1 syntax.clause form=imperative modifier=\"rapidly\" verb=\"rubs\" modifier=\"together\" complement=$x0 complement=$x2",
+                "@x2 syntax.nominal dependent=\"the\" head=\"palms\""
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kinetic-energy",
+      "promptSha256": "f45b84264d8ad7467924c1f57cf8fc25855e8eed05b6ca07fc0567d18033deee",
+      "originalObservation": "resolved",
+      "runs": [
+        {
+          "requestedReadings": 1,
+          "observedCandidates": [
+            {
+              "sopSha256": "5b045ccf2298144ce2ba047d7eee391099363952af336d720788eead73fa0ad1",
+              "observedWires": [
+                "@x0 syntax.nominal head=\"What\"",
+                "@x1 syntax.clause form=interrogative auxiliary=\"does\" verb=\"mean\" complement=$x0 subject=$x2",
+                "@x2 syntax.nominal dependent=\"kinetic\" head=\"energy\""
+              ]
+            }
+          ]
+        },
+        {
+          "requestedReadings": 3,
+          "observedCandidates": [
+            {
+              "sopSha256": "5b045ccf2298144ce2ba047d7eee391099363952af336d720788eead73fa0ad1",
+              "observedWires": [
+                "@x0 syntax.nominal head=\"What\"",
+                "@x1 syntax.clause form=interrogative auxiliary=\"does\" verb=\"mean\" complement=$x0 subject=$x2",
+                "@x2 syntax.nominal dependent=\"kinetic\" head=\"energy\""
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "email-with-feature",
+      "promptSha256": "610d1650316437aead32b4c3227734d5a31ef0dc7abc2f484503e3c71ecc844d",
+      "originalObservation": "still_present",
+      "runs": [
+        {
+          "requestedReadings": 1,
+          "observedCandidates": [
+            {
+              "sopSha256": "e8f052fe5fdfb58aebf187d6be0554c51cb653498ba995cf56a6f8932ea3a7e1",
+              "observedWires": [
+                "@x5 syntax.clause form=nonfinite verb=\"requesting\" complement=$x6",
+                "@x7 syntax.relation marker=\"with\" from=$x5 to=$x8",
+                "@x8 syntax.nominal dependent=\"the\" dependent=\"glass\" head=\"doors\""
+              ]
+            }
+          ]
+        },
+        {
+          "requestedReadings": 3,
+          "observedCandidates": [
+            {
+              "sopSha256": "e8f052fe5fdfb58aebf187d6be0554c51cb653498ba995cf56a6f8932ea3a7e1",
+              "observedWires": [
+                "@x5 syntax.clause form=nonfinite verb=\"requesting\" complement=$x6",
+                "@x7 syntax.relation marker=\"with\" from=$x5 to=$x8",
+                "@x8 syntax.nominal dependent=\"the\" dependent=\"glass\" head=\"doors\""
+              ]
+            },
+            {
+              "sopSha256": "0325eb6eec0536e93e393878ba84487dda937ee6ef43cee9efdb506a3331d3b9",
+              "observedWires": [
+                "@x5 syntax.clause form=nonfinite verb=\"requesting\" complement=$x6",
+                "@x7 syntax.relation marker=\"with\" from=$x5 to=$x8",
+                "@x8 syntax.nominal dependent=\"the\" dependent=\"glass\" head=\"doors\""
+              ]
+            },
+            {
+              "sopSha256": "b08cf435afd3588ac91804e63e6ce86c59c2abd70a53b016c3160c203d284784",
+              "observedWires": [
+                "@x1 syntax.nominal dependent=\"an\" head=\"email\"",
+                "@x7 syntax.relation marker=\"with\" from=$x1 to=$x8",
+                "@x8 syntax.nominal dependent=\"the\" dependent=\"glass\" head=\"doors\""
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "note-from-source",
+      "promptSha256": "6fdc466a73220a1d5d7f83c2447f6cf404f5a70950528506be6e309f3e689316",
+      "originalObservation": "still_present",
+      "runs": [
+        {
+          "requestedReadings": 1,
+          "observedCandidates": [
+            {
+              "sopSha256": "45e3ec08860716c5e0b6dceefc8c67d290c71994eaac10d6c01c98c51c17bcee",
+              "observedWires": [
+                "@x5 syntax.clause form=nonfinite verb=\"requesting\" complement=$x6",
+                "@x7 syntax.relation marker=\"from\" from=$x5 to=$x8",
+                "@x8 syntax.nominal dependent=\"the\" dependent=\"repair\" head=\"shop\""
+              ]
+            }
+          ]
+        },
+        {
+          "requestedReadings": 3,
+          "observedCandidates": [
+            {
+              "sopSha256": "45e3ec08860716c5e0b6dceefc8c67d290c71994eaac10d6c01c98c51c17bcee",
+              "observedWires": [
+                "@x5 syntax.clause form=nonfinite verb=\"requesting\" complement=$x6",
+                "@x7 syntax.relation marker=\"from\" from=$x5 to=$x8",
+                "@x8 syntax.nominal dependent=\"the\" dependent=\"repair\" head=\"shop\""
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "email-in-place",
+      "promptSha256": "3b9ba2996237cefc940f19264025fa350fc0a513063f73832f85b15947dc26a8",
+      "originalObservation": "still_present",
+      "runs": [
+        {
+          "requestedReadings": 1,
+          "observedCandidates": [
+            {
+              "sopSha256": "63b3b167bd126cf0390e297be8bdd6cfe21bfaa9e2e72cc13e86ff8b676c4f27",
+              "observedWires": [
+                "@x0 syntax.clause form=imperative verb=\"Write\" modifier=\"locker\" complement=$x1",
+                "@x6 syntax.nominal dependent=\"the\" head=\"parcel\"",
+                "@x7 syntax.relation marker=\"in\" from=$x6 to=$x8",
+                "@x8 syntax.nominal dependent=\"the\" head=\"side\""
+              ]
+            }
+          ]
+        },
+        {
+          "requestedReadings": 3,
+          "observedCandidates": [
+            {
+              "sopSha256": "63b3b167bd126cf0390e297be8bdd6cfe21bfaa9e2e72cc13e86ff8b676c4f27",
+              "observedWires": [
+                "@x0 syntax.clause form=imperative verb=\"Write\" modifier=\"locker\" complement=$x1",
+                "@x6 syntax.nominal dependent=\"the\" head=\"parcel\"",
+                "@x7 syntax.relation marker=\"in\" from=$x6 to=$x8",
+                "@x8 syntax.nominal dependent=\"the\" head=\"side\""
+              ]
+            },
+            {
+              "sopSha256": "b34a605a61878fe7e72d27abd4bc0c680c5281a90e3a64e602032451ab88d3fd",
+              "observedWires": [
+                "@x5 syntax.clause form=nonfinite verb=\"requesting\" modifier=\"locker\" complement=$x6",
+                "@x6 syntax.nominal dependent=\"the\" head=\"parcel\"",
+                "@x7 syntax.relation marker=\"in\" from=$x6 to=$x8",
+                "@x8 syntax.nominal dependent=\"the\" head=\"side\""
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
