@@ -20,6 +20,14 @@ Use the full prefix for the principal evaluation. A first turn naturally has an 
 
 Later stages can take the current circuit and its evidence as their unit. When planning or execution needs older context, carry the relevant witness or an explicit retrievable reference through the contract. Preserve the original conversation and turn identifiers so a failing intermediate case can be replayed in context.
 
+### One operating method for the semantic library
+
+The normal dialogue entry point should use one coherent interpretation strategy. Maintain comparison settings only where an archived experiment needs a reproducible baseline. Adding an operation, a relation declaration or a constraint should ordinarily extend the shared strategy.
+
+The semantic handoff is an evidence-backed space of options. For every supported open role, publish its owner and the candidates licensed by the current utterance and prior circuits. A lexical or indexed semantic match can propose a candidate. A retrieved edge can support a relationship. A witnessed hard conflict can exclude an option for this role. A missing edge in an incomplete knowledge store leaves an option open. A selected assumption retains the alternatives and its justification. Planning owns commitments, subgoals and decisions about further search.
+
+A stage resource is relevant through an explicit dependency. Admit a fact if it proposes a value for an open slot, evaluates an applicable constraint, or justifies a surviving or excluded alternative. Keep accessible catalog data and old conversation circuits addressable. Reuse a lookup within a stable snapshot, and expose uncertainty when the available data or operating budget is exhausted. A strategy must demonstrate this behavior on the normal library path before it is described as operational.
+
 ### Circuit size and goal continuity
 
 Use one logical working circuit after the conversation boundary. Every stage reads the portion admitted by its schema and returns the rewritten state. The working set may grow when planning discovers another goal, interpretation, fact, method or dependency. It may shrink when a hypothesis is defeated, work is consumed or an intermediate result is no longer reachable. Shared catalogs, historical source circuits and indexed facts may reside outside the active set. Any item they supply to a decision needs a typed witness with a resolvable identity.
