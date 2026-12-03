@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { gzipSync } from 'node:zlib';
 import { join } from 'node:path';
@@ -10,7 +10,7 @@ import { formatSop, parseSop } from '../../kernel/src/sop.mjs';
 import { openKnowledgeStore } from '../src/index.mjs';
 import { prepareSopCatalog } from '../src/sop-catalog.mjs';
 import { buildBrowser } from '../../../tools/knowledge/build-browser.mjs';
-import { stageBrowserCatalog } from '../../../tools/knowledge/upgrade-browser.mjs';
+import { stageBrowserCatalog, upgradeBrowserPack } from '../../../tools/knowledge/upgrade-browser.mjs';
 import { ingestSopCatalog, readCatalogManifest } from '../../../tools/knowledge/sop-catalog.mjs';
 
 const generated = new URL('../../../knowledge/data/wikidata5m/property-names.sop', import.meta.url);
@@ -142,4 +142,28 @@ test('browser build and upgrade preserve original records and produce the same S
       assert.equal(store.sopCatalog.declarations('types', 'world.person').length, name === 'v1' ? 0 : 2);
     } finally { store.close(); }
   }
+});
+
+test('interrupted publication recovers a committed manifest or rejects unexplained bytes', async t => {
+  const directory = mkdtempSync(join(tmpdir(), 'sop-catalog-recovery-'));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const active = join(directory, 'browser.sqlite');
+  const manifestPath = join(directory, 'browser-manifest.json');
+  const pending = active + '-manifest.pending';
+  const base = join(directory, 'base.sqlite');
+  const historical = JSON.stringify({
+    sqliteSha256: '1057a0ca6977596c7ec8beb1b4371013d23b79540a7708f0d105a27cad096d84',
+  });
+  writeFileSync(join(directory, 'browser-v1-manifest.json'), historical);
+  writeFileSync(manifestPath, historical);
+  writeFileSync(active, 'new bytes');
+  writeFileSync(base, 'wrong base');
+  const nextManifest = JSON.stringify({ sqliteSha256: createHash('sha256').update('new bytes').digest('hex') });
+  writeFileSync(pending, nextManifest);
+  await assert.rejects(upgradeBrowserPack({ directory, source: base }), /not the exact pinned/);
+  assert.equal(readFileSync(manifestPath, 'utf8'), nextManifest);
+  assert.equal(existsSync(pending), false);
+  writeFileSync(active, 'unknown bytes');
+  await assert.rejects(upgradeBrowserPack({ directory, source: base }), /does not match its manifest/);
+  assert.equal(readFileSync(active, 'utf8'), 'unknown bytes');
 });
