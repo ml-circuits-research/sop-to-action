@@ -1,0 +1,7 @@
+# Comparing refinement strategies
+
+Run `node libs/planning/eval/strategy-comparison/run.mjs` from the repository root. Each arm gets its own evaluator cache and the same stage-local fixtures, context and constraints. The output includes the ordered case digest, paired verdicts, output counts and SHA-256 digests of the actual SOP outputs. Different digests indicate different serialized circuits. They can include differences in wire IDs and do not imply a difference in meaning.
+
+At the 217-case baseline the reference accepted all 217. The scoped graph-method strategy accepted 91 and lost 126. In 89 accepted cases both returned empty circuits. In the remaining two, both produced nonempty, individually admissible plans with different serialized circuits. The open constraints and exploration contracts accepted these distinct methods. Historical output assertions accounted for 123 losses and three losses occurred on exploration cases. The graph method alone does not cover the catalog's other planning tasks. The reference remains the default on this evidence.
+
+Counts describe objective contract outcomes. A positive exploration request that passes structural checks but returns an unusable result counts as unfulfilled. The comparison preserves the case and failing criterion for inspection. Independent transfer and subjective review can assess cases where both outputs satisfy the applicable checks.
