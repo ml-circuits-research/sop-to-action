@@ -13,3 +13,6 @@ The boundary accepts typed, text-free semantic and native evidence only. It veri
 ## Opt-in native event evidence
 
 The same entry accepts a typed A2 circuit augmented by `projectNativeEventFrames`. Each A3 obligation cites its own hypotheses in `event_frame` and their requirement evidence in `event_role`. Roles retain open, supported, and alternative port states. Port, relation, frame and role catalog references remain reachable in the retained A2 circuit. A3 admission verifies the standalone goal anchor, native predicate, frame declaration, and the ownership and attachment of each role’s cited port. A4 accepts structurally equivalent reordered or renamed A3 handoffs and carries this evidence forward. Event hypotheses remain advisory. The method catalog and normal A3 and A4 outputs for unaugmented inputs are unchanged.
+
+
+The SOP transfer rule attaches event hypotheses to an obligation. The admission verifier checks native ownership in Node before the next interpreter receives them. Catalog authors can add a verb family or role using either installed port kind without editing that verifier. Introducing a new port kind currently requires both a schema change and a new provenance check. [Transfer rule](../../../knowledge/stages/goal-preservation/rules.sop) · [Admission verifier](goal-event-evidence.mjs)
