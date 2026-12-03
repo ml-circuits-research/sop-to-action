@@ -5999,3 +5999,18 @@ Provisional directional interpretation before the set policy checks same-dimensi
 | `unit` | 1 | atom | Dimension of the comparison. |
 | `coordination` | 0–1 | ref to `syntax.coordination` | Original two-relation group for an explicitly additive link. |
 | `conjunction_span` | 0–1 | ref to `turn.lexical_span` | Aligned conjunction occurrence, carried with the group. |
+
+### `sem.constraint_group_status`
+
+The opt-in conflict strategy records opposing independently grounded directions for one unit under the same source, action and target. It keeps the underlying witnesses available while the set strategy withholds the conflicting active constraints. Repeated observations with the same direction do not create conflict.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Current unmodified turn. |
+| `scope` | 1 | ref to `sem.supplied_directive` | Shared source-bound directive. |
+| `owner` | 1 | ref to `syntax.clause` | Shared governing action. |
+| `source` | 1 | ref to `turn.passage` | Shared admitted source. |
+| `target` | 1 | ref to `syntax.nominal` | Shared original target operand. |
+| `unit` | 1 | atom | Compared dimension within the ownership group. |
+| `status` | 1 | atom | Conflicting directions were independently witnessed. |
+| `evidence` | 1+ | ref to `ground.edit_quantity_candidate` | Witnessed observations with original relation and same-turn spans. A conflict requires at least two distinct original relations with opposing directions. |

@@ -1,14 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { attrFirst, parseSop } from '../../kernel/src/sop.mjs';
+import { readFileSync } from 'node:fs';
+import { attrFirst, attrValues, parseSop } from '../../kernel/src/sop.mjs';
+import { parseGraphRules, runGraphProgram } from '../../kernel/src/graph-rules.mjs';
 import { executeWireStage } from '../../kernel/src/wire-stages.mjs';
 import { compileWireProgram } from '../../../src/runtime/program.mjs';
 import { lexicalSpans } from '../../../src/nlu/lexical-spans.mjs';
-import { editQuantitySetStrategies } from '../src/strategies/edit-quantity.mjs';
+import { editQuantitySetStrategies, editQuantityConflictStrategies } from '../src/strategies/edit-quantity.mjs';
 
-const { validator, program: [{ stage, registry, limits, defaults }] } = compileWireProgram(null, 'syntax_to_semantics', {
-  stageStrategies: editQuantitySetStrategies,
-});
+const set = compileWireProgram(null, 'syntax_to_semantics', { stageStrategies: editQuantitySetStrategies });
+const conflict = compileWireProgram(null, 'syntax_to_semantics', { stageStrategies: editQuantityConflictStrategies });
 function fixture(axes, { connector, group = Boolean(connector), reverseGroup = false, gap = ' ', intrusion = '', wrongOwner = false } = {}) {
   const body = 'The northern tram stopped before dawn.';
   const suffix = axes.map(([degree, unit], index) => [
@@ -33,11 +34,13 @@ function fixture(axes, { connector, group = Boolean(connector), reverseGroup = f
   ];
 }
 
-function circuit(input) {
+function run(input, { validator, program: [{ stage, registry, limits, defaults }] } = set) {
   return executeWireStage([...input, ...defaults], stage, registry, {
     ...limits, schemas: new Map([[stage.inputSchema, validator], [stage.outputSchema, validator]]),
-  }).outputs.filter(wire => wire.type === 'sem.edit_quantity_constraint');
+  });
 }
+
+const circuit = input => run(input).outputs.filter(wire => wire.type === 'sem.edit_quantity_constraint');
 
 const dimensions = wires => wires.map(w => attrFirst(w, 'unit') + ':' + attrFirst(w, 'direction')).sort();
 const compatible = [['fewer', 'words'], ['more', 'paragraphs']];
@@ -89,4 +92,60 @@ test('disjunction, missing or foreign authority, reversed coordination and intru
   const degree = input.find(w => w.type === 'turn.lexical_span' && attrFirst(w, 'source') === 'q1'
     && attrFirst(w, 'field') === 'dependent');
   assert.deepEqual(circuit([...input, { ...degree, id: 'duplicate.degree' }]), []);
+});
+
+test('explicit conflicts preserve the witnessed occurrences and leave independent axes active', () => {
+  for (const [name, unit, unrelated] of [
+    ['words', 'word', 'paragraphs'],
+    ['sentences', 'sentence', 'words'],
+    ['paragraphs', 'paragraph', 'characters'],
+    ['characters', 'character', 'sentences'],
+  ]) {
+    for (const degrees of [['fewer', 'more'], ['more', 'fewer']]) {
+      const original = fixture([[degrees[0], name], ['more', unrelated], [degrees[1], name]]);
+      const { outputs, wires } = run(original, conflict);
+      const reports = outputs.filter(w => w.type === 'sem.constraint_group_status');
+      assert.equal(reports.length, 1);
+      const [report] = reports;
+      assert.equal(attrFirst(report, 'status'), 'conflict');
+      assert.equal(attrFirst(report, 'unit'), unit);
+      assert.equal(attrFirst(report, 'owner'), 'edit');
+      assert.equal(attrFirst(report, 'source'), 'passage');
+      assert.equal(attrFirst(report, 'target'), 'target');
+      const evidence = attrValues(report, 'evidence').map(id => wires.find(w => w.id === id));
+      assert.deepEqual(evidence.map(w => attrFirst(w, 'direction')).sort(), ['decrease', 'increase']);
+      assert.deepEqual(evidence.map(w => attrFirst(w, 'relation')).sort(), ['r0', 'r2']);
+      for (const item of evidence) {
+        assert.equal(attrFirst(item, 'directive'), attrFirst(report, 'scope'));
+        for (const key of ['marker_span', 'degree_span', 'unit_span']) {
+          assert.ok(original.some(w => w.id === attrFirst(item, key) && w.type === 'turn.lexical_span'));
+        }
+      }
+      assert.deepEqual(dimensions(outputs.filter(w => w.type === 'sem.edit_quantity_constraint')),
+        [unrelated.slice(0, -1) + ':increase']);
+      assert.ok(run(original).outputs.every(w => w.type !== 'sem.constraint_group_status'));
+    }
+  }
+  const repeats = fixture([['fewer', 'words'], ['less', 'words']]);
+  assert.ok(run(repeats, conflict).outputs.every(w => w.type !== 'sem.constraint_group_status'));
+});
+
+test('the conflict rule does not compare observations from distinct owners or an identical original relation', () => {
+  const { wires } = run(fixture([['fewer', 'words'], ['more', 'words']]), conflict);
+  const candidates = wires.filter(wire => wire.type === 'ground.edit_quantity_candidate');
+  const [first, second] = candidates;
+  const originalOwner = wires.find(wire => wire.id === attrFirst(first, 'action'));
+  const anotherOwner = { ...originalOwner, id: 'another.owner' };
+  const source = readFileSync(new URL('../../../knowledge/stages/syntax-to-semantics/edit-quantity-conflict.sop', import.meta.url), 'utf8');
+  const rules = parseGraphRules(source);
+  const retained = wires.filter(w => !['ground.edit_quantity_candidate', 'sem.constraint_group_status'].includes(w.type));
+  function count(altered) {
+    const input = [...retained, anotherOwner, first, altered];
+    const shape = conflict.validator.validate(input, { strictUnknownTypes: true });
+    assert.equal(shape.ok, true, JSON.stringify(shape.violations[0]));
+    return runGraphProgram(input, rules).wires.filter(w => w.type === 'sem.constraint_group_status').length;
+  }
+  assert.equal(count(second), 1);
+  assert.equal(count({ ...second, attrs: { ...second.attrs, action: ['$another.owner'] } }), 0);
+  assert.equal(count({ ...second, attrs: { ...second.attrs, relation: first.attrs.relation } }), 0);
 });

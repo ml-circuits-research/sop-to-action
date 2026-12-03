@@ -1,0 +1,9 @@
+# Publish a disposition only when distinct original relations in one
+# ownership group provide opposing observations. Preserve the full evidence.
+@edit.quantity_report_conflict graph.rule stage=7
+  when="ground.edit_quantity_candidate turn=?turn directive=?scope action=?owner passage=?source target=?target unit=?unit direction=increase relation=?increase"
+  when="ground.edit_quantity_candidate turn=?turn directive=?scope action=?owner passage=?source target=?target unit=?unit direction=decrease relation=?decrease different.relation=?increase"
+  unless="ground.edit_quantity_candidate turn=?turn directive=?scope action=?owner passage=?source target=?target relation=?increase direction=decrease"
+  unless="ground.edit_quantity_candidate turn=?turn directive=?scope action=?owner passage=?source target=?target relation=?decrease direction=increase"
+  collect="ground.edit_quantity_candidate turn=?turn directive=?scope action=?owner passage=?source target=?target unit=?unit as=?evidence"
+  emit="sem.constraint_group_status ref.turn=?turn ref.scope=?scope ref.owner=?owner ref.source=?source ref.target=?target unit=?unit status=conflict refs.evidence=?evidence"

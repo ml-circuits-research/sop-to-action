@@ -37,6 +37,7 @@
   input_type=sem.edit_quantity_policy internal_type=ground.edit_quantity_target output_type=sem.edit_quantity_constraint
   input_type=sem.edit_quantity_join_policy internal_type=ground.edit_quantity_phrase internal_type=ground.edit_quantity_link
   internal_type=ground.edit_quantity_cursor internal_type=ground.edit_quantity_candidate
+  output_type=sem.constraint_group_status
   context_world=stages/admission/source-envelope.sop context_world=preferences/defaults/supplied-directive.sop
   input_type=nlu.source_envelope input_type=nlu.opener_frame input_type=nlu.marker_slot input_type=nlu.source_layout
   rule_world=syntax-to-semantics/directive-relation.sop rule_world=syntax-to-semantics/publish-directive-relation.sop

@@ -37,3 +37,9 @@ export const editQuantitySetStrategies = quantityStrategy(
   ['preferences/defaults/edit-quantity-multiaxis.sop', 'preferences/defaults/edit-quantity-set.sop'],
   ['syntax-to-semantics/edit-quantity-set.sop'],
 );
+
+export const editQuantityConflictStrategies = quantityStrategy(
+  'semantics.supplied-edit-quantity-conflict',
+  ['preferences/defaults/edit-quantity-multiaxis.sop', 'preferences/defaults/edit-quantity-set.sop'],
+  ['syntax-to-semantics/edit-quantity-set.sop', 'syntax-to-semantics/edit-quantity-conflict.sop'],
+);

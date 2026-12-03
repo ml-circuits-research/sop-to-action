@@ -24,3 +24,13 @@
 @ground.edit_quantity_candidate core.type of=ground.edit_quantity_candidate extends=sem.edit_quantity_constraint closed=true
 @sem.edit_quantity_constraint.coordination core.slot of=sem.edit_quantity_constraint key=coordination kind=ref type=syntax.coordination
 @sem.edit_quantity_constraint.conjunction_span core.slot of=sem.edit_quantity_constraint key=conjunction_span kind=ref type=turn.lexical_span
+
+@sem.constraint_group_status core.type of=sem.constraint_group_status closed=true
+@sem.constraint_group_status.turn core.slot of=sem.constraint_group_status key=turn kind=ref type=turn.input required=true
+@sem.constraint_group_status.scope core.slot of=sem.constraint_group_status key=scope kind=ref type=sem.supplied_directive required=true
+@sem.constraint_group_status.owner core.slot of=sem.constraint_group_status key=owner kind=ref type=syntax.clause required=true
+@sem.constraint_group_status.source core.slot of=sem.constraint_group_status key=source kind=ref type=turn.passage required=true
+@sem.constraint_group_status.target core.slot of=sem.constraint_group_status key=target kind=ref type=syntax.nominal required=true
+@sem.constraint_group_status.unit core.slot of=sem.constraint_group_status key=unit kind=atom enum=word enum=sentence enum=paragraph enum=character required=true
+@sem.constraint_group_status.status core.slot of=sem.constraint_group_status key=status kind=atom enum=conflict required=true
+@sem.constraint_group_status.evidence core.slot of=sem.constraint_group_status key=evidence kind=ref type=ground.edit_quantity_candidate many=true required=true
