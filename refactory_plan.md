@@ -46,6 +46,12 @@ The semantic handoff is an evidence-backed space of options. For every supported
 
 A stage resource is relevant through an explicit dependency. Admit a fact if it proposes a value for an open slot, evaluates an applicable constraint, or justifies a surviving or excluded alternative. Keep accessible catalog data and old conversation circuits addressable. Reuse a lookup within a stable snapshot, and expose uncertainty when the available data or operating budget is exhausted. A strategy must demonstrate this behavior on the normal library path before it is described as operational.
 
+#### Selecting relevant evidence with exact indexes and BM25
+
+Keep selection deterministic. Start with the open port, its owning goal or clause, expected type, scope and active constraints. Follow exact references, typed session members and indexed graph relations first. For an unresolved lexical match, use SQLite FTS5/BM25 to shortlist names, aliases or descriptions of eligible relation and rule families. Fetch the corresponding SOP wires and check their types, ownership and preconditions before they can influence a rewrite. Preserve the mandatory constraints and directly referenced witnesses across lexical ranking.
+
+The existing offline benchmark measures English-to-capability retrieval. On its 35 single-operation requests BM25 placed the expected operation in the first three on 31. On 12 of the 14 controls it selected a candidate, which makes a separate applicability check essential. A semantic evidence selector has a different target. Before enabling BM25 on that path, measure retrieval of independently verified witnesses within the first *k* candidates, new valid bindings, incorrect bindings, candidates examined and p95 latency. Split by conversation and paraphrase family. Report cases where no candidate could satisfy the port. This design uses the existing symbolic evidence checks and needs no model training. [Capability retrieval experiment](docs/evaluation.md#retrieving-candidate-capabilities)
+
 ### Circuit size and goal continuity
 
 Use one logical working circuit after the conversation boundary. Every stage reads the portion admitted by its schema and returns the rewritten state. The working set may grow when planning discovers another goal, interpretation, fact, method or dependency. It may shrink when a hypothesis is defeated, work is consumed or an intermediate result is no longer reachable. Shared catalogs, historical source circuits and indexed facts may reside outside the active set. Any item they supply to a decision needs a typed witness with a resolvable identity.
@@ -156,7 +162,7 @@ Shared libraries are `libs/kernel`, `libs/memory`, `libs/knowledge`, and `libs/e
 
 - **Kernel:** typed graph operations, matching/unification, ordered collection, rewrite patches, schema validation, provenance, budgets, and dependency tracking. The existing Node kernel is the starting point. Domain decisions remain in SOP.
 - **Memory:** append-only conversation events and a revisable active view; stable identity, scoped preferences, task state, artifact versions, assumptions, and dependency-based invalidation. Memory and SQLite are interchangeable storage providers under the same semantic tests.
-- **Knowledge:** indexed candidate retrieval and evidence access. Exact, alias, lexical, ontology, and optional vector retrieval expose their match kinds. Retrieval ranking does not make a candidate true.
+- **Knowledge:** indexed candidate retrieval and evidence access. Exact, alias, graph-relation and lexical lookups expose their match kinds. The owning stage checks the evidence for each proposed binding.
 - **Evaluation:** case loading, isolated contexts, graph assertions, replay, metamorphic transformations, sampling, scoring, timing, and strategy comparison. No per-example production dispatch or LLM judge is required.
 
 Strategies cannot import another stage's implementation. They receive versioned circuits, catalogs, and provider interfaces. Tool implementations perform the general semantics of declared primitives. The orchestrator schedules the stages and isolates hypotheses; it contains no intent-specific branches.
@@ -326,7 +332,7 @@ Imported facts, lexical/frame associations, method definitions, and transformati
 
 Compact rule templates use typed variables, ontology classes, property predicates, enumerated sets, numeric intervals, and port signatures. A shared property-query rule should bind a declared relation and subject; it should not generate a new rule for every country, city, or wording. Prefer lazy instantiation of applicable templates over materializing a Cartesian product of all facts and rules.
 
-Mechanical expansion can populate lexical associations and instantiate reviewed templates from machine-readable records. Induction from input/context/output examples proposes candidate transformations. Promotion requires discriminating examples, counterexamples, intervention tests, and transfer to an untouched family. A learned ranking policy may propose candidates; the same symbolic constraints and evidence checks still determine admissibility.
+Mechanical expansion can populate lexical associations and instantiate reviewed templates from machine-readable records. Induction from input/context/output examples proposes candidate transformations. Promotion requires discriminating examples, counterexamples, intervention tests, and transfer to an untouched family. The stage applies symbolic constraints and evidence checks to every proposed candidate.
 
 Measure newly covered semantic families and the need for interpreter changes, not imported row count alone. If each new operation needs another source recognizer, goal type, special lowerer, and response branch, the library contract has failed its generalization test.
 
