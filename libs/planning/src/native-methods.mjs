@@ -43,7 +43,9 @@ function declaration(wire, allowedTypes) {
   check(Reflect.ownKeys(fields).every(key => ['id', 'type', 'attrs'].includes(key)), 'unexpected catalog field');
   const id = dataValue(fields.id);
   const type = dataValue(fields.type);
-  check(typeof id === 'string' && id && allowedTypes.has(type), 'expected a native method declaration');
+  check(typeof id === 'string' && id && allowedTypes.has(type), allowedTypes === catalogTypes
+    ? 'expected a native method declaration or parameter'
+    : 'expected a native method assumption policy');
   const raw = dataValue(fields.attrs);
   check(raw && typeof raw === 'object' && !Array.isArray(raw), 'expected catalog attributes');
   const attrs = Object.getOwnPropertyDescriptors(raw);
