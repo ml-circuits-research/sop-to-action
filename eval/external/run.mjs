@@ -3,6 +3,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { checkFixedTurn, readFixedPool } from '../fixed.mjs';
+import { scoreExactArithmetic, summarizeObjectiveArithmetic } from './arithmetic-oracle.mjs';
 import { evaluateExternalTurn } from './indicators.mjs';
 import { installedStageOrder, stageProgress } from './stage-progress.mjs';
 import { readPool, sampleCases } from './sample.mjs';
@@ -62,6 +63,7 @@ export function tally(results, stageOrder = installedStageOrder) {
       for (const id of turn.errorIds) count(summary.errorIds, id);
     }
   }
+  summary.objectiveArithmetic = summarizeObjectiveArithmetic(results.flatMap(({ transcript }) => transcript));
   summary.stageProgress = stageProgress(results, stageOrder);
   return summary;
 }
@@ -108,9 +110,11 @@ export async function runExternal(options = {}) {
         const n = transcript.length + 1;
         const assistant = result.reply ?? null;
         const { checks, signals } = evaluateExternalTurn({ user, reply: assistant, outcome: result.meta?.status, history: transcript });
+        const objectiveArithmetic = scoreExactArithmetic({ user, reply: assistant, outcome: result.meta?.status });
         if (pool === 'fixed') checks.push(...checkFixedTurn(item, n, assistant, transcript));
         transcript.push({
           n, user, assistant, checks, signals,
+          ...(objectiveArithmetic && { objectiveArithmetic }),
           outcome: result.meta?.status ?? 'unreported',
           nlu: { status: result.meta?.nluStatus ?? 'unreported', candidates: candidateCount(result.meta?.candidates) },
           stages: (result.stages ?? []).map(({ name, status, outputCount, outputTypes, optionalOutput }) => ({
