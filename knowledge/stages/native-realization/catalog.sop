@@ -48,3 +48,42 @@
   pattern="The captured graph records {object} under {relation} for a subject I can’t name."
 @native_cnl.unnamed_terms cnl.native_template kind=observation status=projected rank=23 field=relation
   pattern="The captured graph contains a value for {relation}. I don’t have names for the subject or that value."
+
+@native_cnl.group_selection cnl.native_group_policy template=$native_cnl.selection scope=reply
+  pattern="For {count} parts, I found observations but couldn’t determine which subjects the questions refer to."
+@native_cnl.group_scope cnl.native_group_policy template=$native_cnl.scope scope=reply
+  pattern="For {count} parts, there’s more than one possible relation. Which relations did you mean?"
+@native_cnl.group_budget cnl.native_group_policy template=$native_cnl.budget scope=reply
+  pattern="Lookup limits left {count} parts unresolved."
+@native_cnl.group_open_evidence cnl.native_group_policy template=$native_cnl.open_evidence scope=reply
+  pattern="I don’t have enough verified evidence to answer {count} parts."
+@native_cnl.group_fit cnl.native_group_policy template=$native_cnl.fit scope=reply
+  pattern="The available relation values don’t answer {count} parts of the request."
+@native_cnl.group_dependent cnl.native_group_policy template=$native_cnl.dependent scope=reply
+  pattern="{count} parts still depend on clauses whose roles are unresolved."
+@native_cnl.group_predicate cnl.native_group_policy template=$native_cnl.predicate scope=reply
+  pattern="The reading leaves the actions for {count} requests unspecified."
+@native_cnl.group_action cnl.native_group_policy template=$native_cnl.action scope=reply
+  pattern="I haven’t established how to carry out {count} requests."
+@native_cnl.group_action_named cnl.native_group_policy template=$native_cnl.action_named scope=reply
+  pattern="I haven’t established how to carry out the {count} “{predicate}” requests."
+@native_cnl.group_question cnl.native_group_policy template=$native_cnl.question scope=reply
+  pattern="I don’t have a supported way to answer {count} parts of the question."
+@native_cnl.group_pending cnl.native_group_policy template=$native_cnl.pending scope=reply
+  pattern="{count} parts of the request remain unresolved."
+@native_cnl.group_unnamed_value cnl.native_group_policy template=$native_cnl.unnamed_value scope=observation_key
+  pattern="The captured graph includes {count} records for the {relation} of {subject}, with values I can’t name."
+@native_cnl.group_unnamed_terms cnl.native_group_policy template=$native_cnl.unnamed_terms scope=observation_key
+  pattern="The captured graph includes {count} records under {relation} for one subject. I don’t have display names for the subject or the values."
+@native_cnl.group_owner_tied cnl.native_group_policy template=$native_cnl.owner_tied scope=reply
+  pattern="For {count} parts, I found evidence for more than one possible subject. Which subjects did you mean?"
+@native_cnl.group_role cnl.native_group_policy template=$native_cnl.role scope=reply
+  pattern="For {count} parts, I can’t tell whether they’re requests or answer choices. Which reading did you intend?"
+@native_cnl.group_target cnl.native_group_policy template=$native_cnl.target scope=reply
+  pattern="For {count} parts, I can’t tell where the response restrictions apply."
+@native_cnl.group_composite cnl.native_group_policy template=$native_cnl.composite scope=reply
+  pattern="I still can’t tell how the coordinated clauses fit together in {count} parts."
+@native_cnl.group_incomplete cnl.native_group_policy template=$native_cnl.incomplete scope=reply
+  pattern="Required inputs are missing for {count} parts that use captured observations."
+@native_cnl.group_unsupported cnl.native_group_policy template=$native_cnl.unsupported scope=reply
+  pattern="The local projection can’t handle {count} of the requested operations."

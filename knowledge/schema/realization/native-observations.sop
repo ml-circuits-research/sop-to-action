@@ -42,3 +42,33 @@
   enum=missing_syntax enum=no_licensed_goal enum=projected enum=pending enum=incomplete enum=unsupported enum=mixed
 @cnl.native_reply.sentence core.slot of=cnl.native_reply key=sentence kind=ref type=cnl.native_sentence many=true required=true
 @cnl.native_reply.text core.slot of=cnl.native_reply key=text kind=string required=true
+@cnl.native_group_policy core.type of=cnl.native_group_policy closed=true
+@cnl.native_group_policy.template core.slot of=cnl.native_group_policy key=template kind=ref type=cnl.native_template required=true
+@cnl.native_group_policy.scope core.slot of=cnl.native_group_policy key=scope kind=atom enum=reply enum=observation_key required=true
+@cnl.native_group_policy.pattern core.slot of=cnl.native_group_policy key=pattern kind=string required=true
+
+@cnl.native_group core.type of=cnl.native_group closed=true
+@cnl.native_group.policy core.slot of=cnl.native_group key=policy kind=ref type=cnl.native_group_policy required=true
+@cnl.native_group.member core.slot of=cnl.native_group key=member kind=ref type=cnl.native_sentence many=true required=true
+@cnl.native_group.text core.slot of=cnl.native_group key=text kind=string required=true
+
+@cnl.native_reply.group core.slot of=cnl.native_reply key=group kind=ref type=cnl.native_group many=true
+
+@ground.native_cnl_reply_member core.type of=ground.native_cnl_reply_member closed=true
+@ground.native_cnl_reply_member.sentence core.slot of=ground.native_cnl_reply_member key=sentence kind=ref type=cnl.native_sentence required=true
+@ground.native_cnl_reply_member.policy core.slot of=ground.native_cnl_reply_member key=policy kind=ref type=cnl.native_group_policy required=true
+@ground.native_cnl_reply_member.section core.slot of=ground.native_cnl_reply_member key=section kind=integer min=1 required=true
+@ground.native_cnl_reply_member.text core.slot of=ground.native_cnl_reply_member key=text kind=string required=true
+
+@ground.native_cnl_observation_member core.type of=ground.native_cnl_observation_member closed=true
+@ground.native_cnl_observation_member.sentence core.slot of=ground.native_cnl_observation_member key=sentence kind=ref type=cnl.native_sentence required=true
+@ground.native_cnl_observation_member.policy core.slot of=ground.native_cnl_observation_member key=policy kind=ref type=cnl.native_group_policy required=true
+@ground.native_cnl_observation_member.section core.slot of=ground.native_cnl_observation_member key=section kind=integer min=1 required=true
+@ground.native_cnl_observation_member.text core.slot of=ground.native_cnl_observation_member key=text kind=string required=true
+@ground.native_cnl_observation_member.obligation core.slot of=ground.native_cnl_observation_member key=obligation kind=ref type=plan.goal_obligation required=true
+@ground.native_cnl_observation_member.subject core.slot of=ground.native_cnl_observation_member key=subject kind=string required=true
+@ground.native_cnl_observation_member.predicate core.slot of=ground.native_cnl_observation_member key=predicate kind=string required=true
+
+@ground.native_cnl_group_plan core.type of=ground.native_cnl_group_plan closed=true
+@ground.native_cnl_group_plan.policy core.slot of=ground.native_cnl_group_plan key=policy kind=ref type=cnl.native_group_policy required=true
+@ground.native_cnl_group_plan.member core.slot of=ground.native_cnl_group_plan key=member kind=ref type=cnl.native_sentence many=true required=true

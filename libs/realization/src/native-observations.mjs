@@ -9,6 +9,7 @@ import { interpolateCnl } from './composition.mjs';
 
 const knowledge = path => new URL('../../../knowledge/' + path + '.sop', import.meta.url);
 const rules = loadGraphRules(knowledge('stages/native-realization/rules'));
+const groupRules = loadGraphRules(knowledge('stages/native-realization/repetition'));
 const catalog = parseSop(readFileSync(knowledge('stages/native-realization/catalog'), 'utf8'));
 const schema = new SchemaValidator([knowledge('schema/realization/native-observations')]);
 const templateType = 'cnl.native_template';
@@ -16,6 +17,7 @@ const slotType = 'cnl.native_slot';
 const labelType = 'cnl.native_label';
 const templatePlanType = 'ground.native_cnl_plan';
 const templates = catalog.filter(wire => wire.type === templateType);
+const groupPolicies = catalog.filter(wire => wire.type === 'cnl.native_group_policy');
 const [labelPolicy] = catalog.filter(wire => wire.type === 'cnl.native_label_policy');
 const defaultBudget = Number(field(labelPolicy, 'budget'));
 const maximumBudget = Number(field(labelPolicy, 'maximum'));
@@ -38,6 +40,19 @@ for (const template of templates) {
   const declared = attrValues(template, 'field');
   check(declared.length === used.size && new Set(declared).size === used.size && declared.every(key => used.has(key)),
     'template does not declare its exact slots: ' + template.id);
+}
+
+check(new Set(groupPolicies.map(wire => field(wire, 'template'))).size === groupPolicies.length, 'duplicate group policy');
+for (const policy of groupPolicies) {
+  const base = templates.find(template => template.id === field(policy, 'template'));
+  const fields = new Set(attrValues(base, 'field'));
+  let counted = false;
+  interpolateCnl(policy, key => {
+    counted ||= key === 'count';
+    check(key === 'count' || fields.has(key), 'invalid group slot: ' + key);
+    return [''];
+  });
+  check(counted, 'group policy must render a member count');
 }
 
 function installTemplates(factory) {
@@ -106,12 +121,61 @@ function compareSentences(left, right) {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
+function composeRepeatedSentences(factory, sentences, installed) {
+  const activeTemplates = new Set(sentences.map(sentence => field(sentence, 'template')));
+  const policies = groupPolicies.flatMap(policy => {
+    const template = installed[templates.findIndex(row => row.id === field(policy, 'template'))].id;
+    if (!activeTemplates.has(template)) return [];
+    return [factory.makeWire(factory.nextId('native.cnl.group_policy.'), policy.type,
+      { template, scope: field(policy, 'scope'), pattern: field(policy, 'pattern') },
+      { template: 'ref', pattern: 'string' })];
+  });
+  const { wires } = runGraphProgram([...factory.wires, ...policies], groupRules, { addressScope: 'native_cnl_group' });
+  const plans = wires.filter(wire => wire.type === 'ground.native_cnl_group_plan');
+  const groupBySentence = new Map();
+  for (const plan of plans) {
+    const members = attrValues(plan, 'member');
+    check(new Set(members).size === members.length && members.length > 1, 'invalid group membership');
+    for (const id of members) {
+      check(!groupBySentence.has(id), 'ambiguous group membership');
+      groupBySentence.set(id, plan);
+    }
+  }
+  const policyById = new Map(policies.map(wire => [wire.id, wire]));
+  const buckets = Map.groupBy(sentences, sentence => groupBySentence.get(sentence.id) ?? sentence);
+  const groups = [];
+  const usedPolicies = new Map();
+  const text = [...buckets.values()].map(members => {
+    const [first] = members;
+    if (members.length === 1) return field(first, 'text');
+    const policy = policyById.get(field(groupBySentence.get(first.id), 'policy'));
+    if (!usedPolicies.has(policy.id)) {
+      factory.addWire(policy);
+      usedPolicies.set(policy.id, policy);
+    }
+    const slots = new Map(attrValues(first, 'slot').map(id => {
+      const slot = factory.get(id);
+      return [field(slot, 'name'), field(slot, 'value')];
+    }));
+    const summary = interpolateCnl(policy, name => name === 'count' ? [String(members.length)] : [slots.get(name)]);
+    const group = factory.makeWire(factory.nextId('native.cnl.group.'), 'cnl.native_group', {
+      policy: policy.id, member: members.map(wire => wire.id), text: summary,
+    }, { policy: 'ref', member: 'ref', text: 'string' });
+    groups.push(group);
+    factory.addWire(group);
+    return summary;
+  }).join('\n');
+  return { groups, groupDeclarations: [...usedPolicies.values()], text };
+}
+
 /** Realize one verified A6 circuit into grounded English CNL. */
 export function realizeNativeObservations(source, options = {}) {
   const fields = Object.getOwnPropertyDescriptors(options);
-  check(Reflect.ownKeys(fields).every(key => ['knowledgeStore', 'labelBudget'].includes(key)), 'unsupported option');
+  check(Reflect.ownKeys(fields).every(key => ['knowledgeStore', 'labelBudget', 'composeRepeated'].includes(key)), 'unsupported option');
   const budget = (fields.labelBudget ? dataValue(fields.labelBudget) : undefined) ?? defaultBudget;
   check(Number.isSafeInteger(budget) && budget >= 0 && budget <= maximumBudget, 'invalid display-label budget');
+  const composeRepeated = fields.composeRepeated ? dataValue(fields.composeRepeated) : false;
+  check(typeof composeRepeated === 'boolean', 'invalid repeated composition option');
   const store = fields.knowledgeStore ? dataValue(fields.knowledgeStore) : undefined;
   const input = admitNativeObservations(source);
   const original = input.circuit.wires;
@@ -132,13 +196,15 @@ export function realizeNativeObservations(source, options = {}) {
   check(slots.every(wire => !addresses.has(wire.id)), 'generated slot address collision');
   for (const slot of slots) factory.addWire(slot);
   const sentences = plans.map(plan => makeSentence(factory, graph, plan)).sort(compareSentences);
-  const text = sentences.map(wire => field(wire, 'text')).join('\n');
+  const { groups, groupDeclarations, text } = composeRepeated
+    ? composeRepeatedSentences(factory, sentences, installed)
+    : { groups: [], groupDeclarations: [], text: sentences.map(wire => field(wire, 'text')).join('\n') };
   const reply = factory.makeWire(factory.nextId('native.cnl.reply.'), 'cnl.native_reply', {
     execution: input.receipt.id, turn: field(input.receipt, 'turn'), status: input.status,
-    sentence: sentences.map(wire => wire.id), text,
-  }, { execution: 'ref', turn: 'ref', sentence: 'ref', text: 'string' });
+    sentence: sentences.map(wire => wire.id), group: groups.map(wire => wire.id), text,
+  }, { execution: 'ref', turn: 'ref', sentence: 'ref', group: 'ref', text: 'string' });
   const usedTemplates = new Set(sentences.map(wire => field(wire, 'template')));
-  const emitted = [...installed.filter(wire => usedTemplates.has(wire.id)), ...labels, ...slots, ...sentences, reply];
+  const emitted = [...installed.filter(wire => usedTemplates.has(wire.id)), ...labels, ...slots, ...sentences, ...groupDeclarations, ...groups, reply];
   validate(emitted, original);
-  return { status: input.status, text, reply, sentences, slots, labels, circuit: new Circuit([...original, ...emitted]) };
+  return { status: input.status, text, reply, sentences, slots, labels, ...(composeRepeated ? { groups } : {}), circuit: new Circuit([...original, ...emitted]) };
 }

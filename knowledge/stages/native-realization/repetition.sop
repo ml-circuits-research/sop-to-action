@@ -1,0 +1,24 @@
+@native_cnl.reply_group_member graph.rule
+  when="cnl.native_template id=?template kind=disposition"
+  when="cnl.native_sentence id=?sentence template=?template section=?section text=?text"
+  when="cnl.native_group_policy id=?policy template=?template scope=reply"
+  emit="ground.native_cnl_reply_member ref.sentence=?sentence ref.policy=?policy section=?section string.text=?text"
+
+@native_cnl.observation_group_member graph.rule
+  when="cnl.native_template id=?template kind=observation"
+  when="cnl.native_sentence id=?sentence template=?template source=?source section=?section text=?text"
+  when="cnl.native_group_policy id=?policy template=?template scope=observation_key"
+  when="exec.observed_relation_value id=?source obligation=?obligation subject=?subject predicate=?predicate"
+  emit="ground.native_cnl_observation_member ref.sentence=?sentence ref.policy=?policy section=?section string.text=?text ref.obligation=?obligation string.subject=?subject string.predicate=?predicate"
+
+@native_cnl.compose_reply_group graph.rule stage=1
+  when="ground.native_cnl_reply_member sentence=?sentence policy=?policy section=?section text=?text"
+  when="ground.native_cnl_reply_member different.sentence=?sentence policy=?policy section=?section text=?text"
+  collect="ground.native_cnl_reply_member policy=?policy section=?section text=?text project=sentence as=?members"
+  emit="ground.native_cnl_group_plan ref.policy=?policy refs.member=?members"
+
+@native_cnl.compose_observation_group graph.rule stage=1
+  when="ground.native_cnl_observation_member sentence=?sentence policy=?policy section=?section text=?text obligation=?obligation subject=?subject predicate=?predicate"
+  when="ground.native_cnl_observation_member different.sentence=?sentence policy=?policy section=?section text=?text obligation=?obligation subject=?subject predicate=?predicate"
+  collect="ground.native_cnl_observation_member policy=?policy section=?section text=?text obligation=?obligation subject=?subject predicate=?predicate project=sentence as=?members"
+  emit="ground.native_cnl_group_plan ref.policy=?policy refs.member=?members"

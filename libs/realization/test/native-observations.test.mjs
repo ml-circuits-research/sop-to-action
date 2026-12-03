@@ -191,3 +191,52 @@ test('unlabelled remembered subjects and values are stated honestly, with every 
   assert.deepEqual(result.sentences.map(wire => field(wire, 'source')).sort(), a6.results.map(wire => wire.id).sort());
   for (const sentence of result.sentences) assert.equal(attrValues(sentence, 'label').length, 2);
 });
+
+test('opt-in repetition keeps mixed goals and every member trace', () => {
+  const a6 = observed(query() + '\n@one syntax.clause form=imperative verb="report"\n@two syntax.clause form=imperative verb="report"');
+  const original = structuredClone(a6.circuit.wires);
+  const result = realizeNativeObservations(original, { composeRepeated: true });
+  assert.equal(result.status, 'mixed');
+  assert.equal(result.groups.length, 2);
+  const sentences = result.groups.map(group => attrValues(group, 'member').map(id => result.circuit.get(id)));
+  assert.ok(sentences.every(group => group.length === 2));
+  const sources = sentences.flat().map(sentence => field(sentence, 'source'));
+  assert.equal(new Set(sources).size, 4);
+  assert.match(result.text, /2 records for the capital of Country Alpha/u);
+  assert.match(result.text, /2 “report” requests/u);
+  assert.deepEqual(original, a6.circuit.wires);
+  assert.deepEqual(result.circuit.wires.slice(0, original.length), original);
+  assert.deepEqual(result.sentences, realizeNativeObservations(original).sentences);
+});
+
+test('repeated observation wording cannot group separate obligations', () => {
+  const second = query().replace(/\$(lookup|property|what|country|of)\b|@(lookup|property|what|country|of)\b/gu,
+    value => value + '_second');
+  const a6 = observed(query() + '\n' + second);
+  const result = realizeNativeObservations(a6.circuit, { composeRepeated: true });
+  assert.equal(result.groups.length, 2);
+  for (const group of result.groups) {
+    assert.equal(attrValues(group, 'member').length, 2);
+    const members = attrValues(group, 'member').map(id => result.circuit.get(id));
+    assert.equal(new Set(members.map(wire => field(wire, 'obligation'))).size, 1);
+  }
+});
+
+test('repetition excludes nonmatching blockers and preserves a tied owner trace', () => {
+  const previous = label => parseSop(`@mention syntax.clause form=declarative verb="appeared" subject=$country
+@country syntax.nominal head="${label}"`);
+  const a6 = observed(query('it') + '\n@current dialogue.current speaker=user position=3\n@action syntax.clause form=imperative verb="report"', {
+    priorFrames: [
+      { id: 'first', position: 1, speaker: 'assistant', syntax: previous('Country Alpha') },
+      { id: 'second', position: 2, speaker: 'user', syntax: previous('Country Beta') },
+    ],
+  });
+  const grouped = realizeNativeObservations(a6.circuit, { composeRepeated: true });
+  assert.deepEqual(grouped.groups, []);
+  assert.equal(grouped.text, realizeNativeObservations(a6.circuit).text);
+  const blockers = grouped.sentences.flatMap(sentence => attrValues(sentence, 'blocker'))
+    .map(id => grouped.circuit.get(id));
+  const tie = blockers.find(wire => field(wire, 'reason') === 'relation_owner_tied');
+  assert.ok(attrValues(tie, 'evidence').length > 1);
+  assert.match(grouped.text, /more than one possible subject/u);
+});
