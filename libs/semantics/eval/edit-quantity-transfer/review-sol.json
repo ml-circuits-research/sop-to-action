@@ -1,0 +1,57 @@
+{
+  "packetSha256": "82557b854e25402ae3610dec65d1bf1babcbc2fc5fb4601c8bd14b85d755b02b",
+  "judgeModel": "GPT-6 (Codex)",
+  "configuredModel": "gpt-6.2-sol",
+  "stage": "syntax_to_semantics",
+  "judgments": [
+    {
+      "caseId": "071513498e5ca4d4",
+      "judgment": "approve",
+      "reason": "Rewrite owns the header relation, and the constraint links the exact supplied lantern passage, the complement “this,” and all three comparative spans.",
+      "score": 5
+    },
+    {
+      "caseId": "0e552811a0cde5e3",
+      "judgment": "approve",
+      "reason": "The edit retains the archivist passage and the phrase “more words.” The positive comparison falls outside the decrease policy.",
+      "score": 5
+    },
+    {
+      "caseId": "18916e7a3f9d8d6e",
+      "judgment": "approve",
+      "reason": "The supplied relation starts at nominal “this.” The circuit preserves that attachment and withholds an action-owned decrease despite the surface wording.",
+      "score": 5
+    },
+    {
+      "caseId": "274e96cae0b8e5da",
+      "judgment": "approve",
+      "reason": "The decrease uses the header’s “less words” spans and the complete line-delimited passage, including its quoted phrase and second sentence.",
+      "score": 5
+    },
+    {
+      "caseId": "50d88dd79443d962",
+      "judgment": "approve",
+      "reason": "The turn contains passage-like text, but the input has no admitted passage record or envelope policy. The circuit retains the unassessed deictic mention and withholds the edit constraint.",
+      "score": 5
+    },
+    {
+      "caseId": "8ab3fe5e1a26cd3f",
+      "judgment": "approve",
+      "reason": "The modal revise directive preserves the garden passage, listener, and “fewer sentences,” which falls outside the word-unit policy.",
+      "score": 5
+    },
+    {
+      "caseId": "a873881d39b01b2e",
+      "judgment": "approve",
+      "reason": "The modal revise directive retains “you” as listener and “this” as complement. The decrease is grounded in the header’s “less words” and linked to the garden passage.",
+      "score": 5
+    },
+    {
+      "caseId": "d75ae0be5bb371a7",
+      "judgment": "approve",
+      "reason": "The edit constraint targets the nominal headed by “text,” preserves “this” as its deictic dependent, and links the archivist passage and header comparison.",
+      "score": 5
+    }
+  ],
+  "machineCheckableCriterion": "For each admitted affirmative edit directive, require exactly one sem.edit_quantity_constraint per eligible relation: the relation starts at the directive clause and ends at the quantity nominal, the clause complement is the target, and the same-turn marker, degree and unit spans match their linked syntax fields, occur in that order before the passage boundary, and match in + fewer/less + words. Require the constraint to reference the same directive, action, target and exact passage, with direction=decrease and unit=word. Require zero such constraints for relations that fail any prerequisite. Verify that referenced lexical and passage intervals slice to their declared text."
+}
