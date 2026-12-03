@@ -1,6 +1,6 @@
 # Percentage replies with numerical-only instructions
 
-This authored panel freezes 22 independent cases. Eleven explicitly request a bare numerical percentage result, three are ordinary arithmetic controls, and eight require abstention under the capability tested here. The abstention cases exercise obligations outside the supported percentage-of and numeric-only grammar, including rounding, units, explanation, and additional calculations. They do not measure whether a future solver could correctly satisfy those requirements.
+This authored panel freezes 22 independent cases. Eleven explicitly request a bare numerical percentage result, three are ordinary arithmetic controls, and eight require abstention under the capability tested here. The abstention cases exercise obligations outside the supported percentage-of and numeric-only grammar, including rounding, units, explanation, and additional calculations. Other capabilities are outside this panel's scoring scope.
 
 The oracle verifies a single signed decimal response by exact rational equality and follows its source to the arithmetic result. Equivalent finite decimal spellings, including trailing decimal zeros and Unicode minus, receive credit. Prose, repeated values, units, whitespace, and code formatting fail the numeric format check. Abstention requires the unsupported delivery and zero arithmetic or unrelated lookup/transform calls. Grounded presentation is reported separately.
 

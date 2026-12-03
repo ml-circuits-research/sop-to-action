@@ -3365,7 +3365,7 @@ Required-output selectors name a declared output type and can test attribute val
 
 ### `wire.stage_preference`
 
-Static execution budget. The loader requires exactly one matching budget per stage. Settings files can also carry schema-checked inputs such as `plan.method` and `ground.lexeme`. A method's `relation` scopes its applicability to a goal. The planned conversational preference system instead models owner, source, scope, effective interval, turn overrides, and authorized commits. [Installed stage settings](https://github.com/ml-circuits-research/sop-to-action/tree/main/knowledge/preferences/defaults) · [Proposed preference operations](action-tool-design.md)
+Static execution budget. The loader requires exactly one matching budget per stage. Settings files can also carry schema-checked inputs such as `plan.method` and `ground.lexeme`. A method's `relation` scopes its applicability to a goal. [Installed stage settings](https://github.com/ml-circuits-research/sop-to-action/tree/main/knowledge/preferences/defaults)
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
@@ -3489,9 +3489,8 @@ when="syntax.nominal range.count.dependent=\"0 2\""
 
 `inside.fold.auxiliary` folds the clause value before checking the class, so a class used this way stores lowercase members. The integer range includes zero, one, and two dependents. A count supplies zero for an absent attribute, whereas a range over a missing scalar has no value to compare.
 
-## Static action design
+## Effect and interpretation contracts
 
-The action design declares 33 operation signatures, with proposed plans, artifacts, bindings, providers, and permits. Its static examples exercise design contracts. The production stages use the bindings listed under `exec.binding`. [Action tool design](action-tool-design.md) · [Design operation signatures](action-tools/operations.sop)
 
 ### `sem.effect_policy`
 

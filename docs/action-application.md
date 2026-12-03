@@ -51,7 +51,7 @@ The current source verifier is bounded to 16,000 UTF-16 code units, 256 input wi
 
 ## Validation boundaries
 
-The running pipeline retains its eleven named stages. Each stage has one SOP graph invocation followed by any native activations it schedules. A rule cannot consume a native result that will only be produced after its invocation.
+The running pipeline has twelve named stages. Each stage has one SOP graph invocation followed by any native activations it schedules. A rule cannot consume a native result that will only be produced after its invocation.
 
 | Boundary | Work and published evidence |
 | --- | --- |
@@ -68,7 +68,7 @@ The validated application also retains the complete original turn text. Planning
 
 Each header and argument anchor also has a separate seal. It retains source, field, occurrence, token positions, offsets, raw text, optional geometry and the original ordered field inventory. Keeping an anchor ID while moving it to an equal-spelling occurrence or changing its owner's field invalidates the proof. A correct final number alone would miss that provenance error.
 
-Source verification, complete semantic authority, ordered lowering, exact primitive results and final response format are separate assertions. Tests should report which boundary fails rather than infer success from a plausible final string. Independent live-reader and controlled-syntax panels distinguish upstream representation losses from local interpreter failures.
+Source verification, complete semantic authority, ordered lowering, exact primitive results and final response format are separate assertions. The evaluation reports these boundaries separately from the final string. Independent live-reader and controlled-syntax panels distinguish upstream representation losses from local interpreter failures.
 
 ## Scope and open limits
 

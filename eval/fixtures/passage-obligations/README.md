@@ -46,7 +46,7 @@ Three positive patterns propose an outer imperative, a modal question addressed 
 
 Two of the seven single-sentence proposals lost an obligation. The garden request depended on a separate Saturday exception. The appointment request depended on an explicit exclusion in the preceding sentence. The probe also missed a request expressed indirectly and two passages containing quotes. A blanket quote guard can hide a legitimate request alongside a reported example or inside a sentence that quotes an object label.
 
-The production extractor continues to protect what the renderer can establish. Promotion of body-derived witnesses needs a test for which other source sentences may be omitted. Compare candidate rules for dependency, exception and exclusion on fresh passages, including counterexamples where a neighboring sentence is unrelated. Measure both lost obligations and unjustified abstention before allowing a protected range to justify a rewrite.
+The production extractor continues to protect what the renderer can establish. Body-derived witnesses were not promoted to production.
 
 The pinned BrainVSS snapshot uses reader revision `1f0a0b3d3e79519b5983eab7f3f1b1571eef9a00`, with SHA-256 `24ec50ca1234f0e741fd8ba60958f3c7e5f1194cfc6105e1279d28cfb0f18330`. Replay runs without a reader service or language-model judge.
 

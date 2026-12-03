@@ -54,12 +54,4 @@ The mixed replay retains all public replies and statuses on 1,368 turns, with 46
 
 [Frozen inputs, unchanged gold, receipts and reproduction](https://github.com/ml-circuits-research/sop-to-action/tree/main/eval/fixtures/literal-owner-transfer)
 
-## Next architectural experiment
-
-The remaining dependency is circular: current argument nomination needs a suitable syntactic port before the physical quoted region can establish that its interior syntax is data. That rejects valid source structures and can let quoted words propose unrelated semantic instructions before ownership is known.
-
-The next experiment should establish source regions before deriving semantic action or answer-format proposals. A generic delimiter primitive would publish source-only region and occurrence evidence under an SOP layout policy, without choosing an operation. SOP would then bind action ports to those regions, account for the original syntax, and derive effective instructions only from the appropriate source scope. Literal identity would come from the original turn and verified interval, rather than from an arbitrarily selected interior nominal.
-
-This is proposed work. It needs isolated region, port-binding and semantic-scope tests, followed by a new independent panel before replacing more default routes. The results above remain the record of the current implementation.
-
-[Proposed stage interfaces, source forms and migration gate](source-regions-proposal.md)
+Source-only region analysis and presentation composition are now implemented. [Current source-region contracts and measured results](source-regions.md)

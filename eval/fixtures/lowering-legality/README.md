@@ -23,7 +23,7 @@ The legality pass adds three checks in SOP and runs them through the normal stag
 2. The lookup method must agree with the step's operation, limit and applicable retrieval fields. A graph lookup also matches the declared graph predicate and subject namespace.
 3. Every eligible source step requires exactly one newly written invocation of the appropriate kind, and every candidate target must have an eligible source. Previous wires can supply context and evidence. The verifier only counts invocations in the candidate output projection.
 
-The test labels describe this lookup-only sub-boundary. Other plan operations may already exist in the input. A different experiment would need to declare the rules for their legitimate lowerings. This pass covers direct and paired lookup and exact bounded descriptions. It does not assess article or lexical alternatives, retrieval quality, or general translation correctness.
+The test labels describe this lookup-only sub-boundary. Other plan operations may already exist in the input. This pass covers direct and paired lookup and exact bounded descriptions. It does not assess article or lexical alternatives, retrieval quality, or general translation correctness.
 
 ## Results
 
@@ -36,9 +36,9 @@ The test labels describe this lookup-only sub-boundary. Other plan operations ma
 
 Moving a valid invocation into the prior context left a missing-activation witness. Keeping a prior invocation alongside the actual new target remained legal. Reusing the right operand for both outputs yielded separate missing-left and duplicate-right witnesses. Wrong label, relation, criterion, lookup kind, limit, predicate and bound mutations remained schema-valid.
 
-## Reuse
+## Diagnostic output and measurement
 
-A lowering strategy can use the same pattern at another boundary. Declare the eligible source witnesses and the production output projection, establish what makes one target legal for one source, then check coverage and uniqueness after the rewrite. A missing activation identifies the source that still needs a target. A duplicate identifies a rewrite to inspect or discard. An unproved target requires checking which source or method witness failed. The output retains those addresses for diagnosis. This finite fixture set measures discrimination on the declared rules and mutations. It provides no coverage estimate for arbitrary programs. The legality pass runs only in the evaluator. On one local run Node reported about 0.46 seconds for the full test, including fixture execution, loading and both checks. This measurement does not isolate verifier cost.
+A missing activation identifies the source that still needs a target. A duplicate identifies a rewrite to inspect or discard. An unproved target requires checking which source or method witness failed. The output retains those addresses for diagnosis. This finite fixture set measures discrimination on the declared rules and mutations. It provides no coverage estimate for arbitrary programs. The legality pass runs only in the evaluator. On one local run Node reported about 0.46 seconds for the full test, including fixture execution, loading and both checks. This measurement does not isolate verifier cost.
 
 ## Frozen conversation shadow check
 

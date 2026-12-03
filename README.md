@@ -8,7 +8,7 @@ Bare comparison requests can now compile to two independent lookups and one sour
 
 Short fiction can bind a protagonist from an explicit role or verified lexical class, plan actions in a declared world, and render their effects as a story. The measured external sample still had zero deliveries on 64 natural story requests. [Worked example](docs/architecture.md#from-a-fiction-request-to-an-event-sequence) · [Evaluation](docs/evaluation/fiction.md)
 
-[Start with the documentation](docs/index.md) for the knowledge installation, a worked circuit trace, transformation rules, proposed actions and evaluation.
+[Start with the documentation](docs/index.md) for the knowledge installation, a worked circuit trace, transformation rules and evaluation.
 
 ## Run locally
 
@@ -19,4 +19,4 @@ npm run chat -- --once "What is Saturn?" --debug
 npm test
 ```
 
-[Public documentation](https://ml-circuits-research.github.io/sop-to-action/) · [Interactive CLI](demo-chat/README.md) · [Open issues](asta_review.md)
+[Refactoring plan](refactory_plan.md) · [Public documentation](https://ml-circuits-research.github.io/sop-to-action/) · [Interactive CLI](demo-chat/README.md) · [Open issues](asta_review.md)

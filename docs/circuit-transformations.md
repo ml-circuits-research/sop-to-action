@@ -2,7 +2,7 @@
 
 A translation method is SOP knowledge describing how to replace an obligation in one circuit with a connected fragment in the next schema. Executing the fragment must satisfy the original obligation under the same effective constraints, or produce a typed outcome explaining what is missing. Method selection and action execution are separate decisions. Selecting a retrieval action establishes a plan. The source records appear when the action runs.
 
-The working theories connect these contracts to discourse continuity, target legality, hierarchical planning and learning from verified traces. [Working theories](working-theories.md)
+This guide describes the installed transformation contracts. Future changes are consolidated in the [refactoring plan](https://github.com/ml-circuits-research/sop-to-action/blob/main/refactory_plan.md).
 
 ## What executes today
 
@@ -41,19 +41,11 @@ SOP rules bind the goal, actor, problem, actions, and search policy to one invoc
 
 Changing an action's requirements, effects, or priority can change the plan on the same goal. Taking away a resource can make the traveler choose the ferry, while deleting the only action that establishes a required fact can leave the target unreachable. Mutating the effects after planning causes replay to reject the old plan. These interventions exercise the causal model and its verification directly. [State-space boundary cases](https://github.com/ml-circuits-research/sop-to-action/blob/main/eval/stages/state-space-cases.mjs) · [Fiction counterfactual tests](https://github.com/ml-circuits-research/sop-to-action/blob/main/test/story-world.test.mjs)
 
-## Planned method selection and repair
+## Installed method selection
 
-Record lookup has two selection tiers. Explicit categorical criteria require a unique scoped graph method with a predicate and subject namespace. User and session preference precedence, typed explanations of ties, and trying another method after a blocker are further work. The following contract guides those extensions. [Target circuits](action-tool-design.md)
+Record lookup has two selection tiers. Explicit categorical criteria require a unique scoped graph method with a predicate and subject namespace. The installed rules record eligible candidates, tier dominance, survivors, selection, and bound steps. A selection is absent when the surviving candidate is not unique. [Installed refinement rules](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/plan-refinement/rules.sop)
 
-| Part of the contract | Required meaning |
-| --- | --- |
-| Goal and input pattern | Identify the result to produce, bind its arguments by typed references, and preserve the originating request or subgoal. A comparison must retain the roles of both operands. |
-| Context and eligibility | Declare which session facts, capabilities, active constraints, knowledge evidence and permissions the method reads. An absent match means absence in this visible circuit. Treat a missing world fact as unknown unless the source explicitly supports a negative conclusion. |
-| Replacement fragment | Declare typed subgoals or action nodes, their input and output ports, and their shared artifact references. The fragment can fork, join or consist of a single node. Preserve the requested return port, provenance and effective constraints across the boundary. |
-| Choice | Generate eligible candidates as data. Hard constraints determine eligibility. SOP preferences rank the survivors within scope. An explicit turn override can shadow a session default and expire after delivery. A meaningful unresolved tie can yield clarification. Record the candidates, decision and reasons. |
-| Completion and recovery | Declare what counts as progress and what evidence satisfies the result. Distinguish success, ambiguity, missing evidence, unsupported action and exhausted budget. A repair rule reads the blocker and already attempted method, then proposes an admissible alternative within the remaining budget. |
-
-Use the existing `graph.rule` representation for deterministic structural rewrites. For multi-method refinement, introduce typed SOP declarations for methods, fragment nodes and ports, candidate bindings, and selection outcomes. A generic interpreter can instantiate a selected fragment with fresh internal IDs and the bound inputs. Shared references express dependencies. Reusable fragment definitions, eligibility and preference comparisons belong in stage knowledge. A new native primitive needs a general execution contract and independent tests for its semantics.
+The wave executor exposes bounded blockage-policy hooks. The production stage declarations do not currently install a general method-repair policy.
 
 ## A comparison across the boundaries
 
@@ -62,30 +54,13 @@ Use the existing `graph.rule` representation for deterministic structural rewrit
 3. Lowering emits an invocation per step. Both reads can execute in the same wave. If they publish the same source record, identical observations share a canonical wire. Conflicting content for the same identity interrupts the wave.
 4. The reply rules join results by the step references in the pair. A `cnl.comparison` carries both results and their statuses through realization. Two found branches yield a found answer. A missing, ambiguous or unavailable branch yields an incomplete answer with wording for each side. Reversing the operands reverses the presented order.
 
-An explicit criterion such as mass needs a grounded property, compatible typed values and an operation that computes the requested relation. The example below the design guide uses graph retrieval and aggregates. Bare comparisons juxtapose indexed descriptions. With a declared categorical criterion, each step instead binds the same outgoing predicate and resolves one subject. The terminal comparison tests object IRIs for equality. A missing or ambiguous side yields INCOMPLETE. A new categorical property of this shape can use the same rules with a new lexeme and method declaration. The planning transfer test introduces continent without changing the interpreter. [Static graph comparison design](action-tools/graph-comparison.sop) · [Executable comparison tests](https://github.com/ml-circuits-research/sop-to-action/blob/main/test/pair-trace.test.mjs)
+An explicit criterion such as mass needs a grounded property, compatible typed values and an operation that computes the requested relation. Bare comparisons juxtapose indexed descriptions. With a declared categorical criterion, each step instead binds the same outgoing predicate and resolves one subject. The terminal comparison tests object IRIs for equality. A missing or ambiguous side yields INCOMPLETE. The planning transfer test introduces continent without changing the interpreter. · [Executable comparison tests](https://github.com/ml-circuits-research/sop-to-action/blob/main/test/pair-trace.test.mjs)
 
 ## Acceptance for a transformation
 
 Supply an input circuit, the visible context and an expected output pattern. Check wire types, joins, role bindings, inherited constraints, evidence and blockers independently of generated IDs and declaration order. Run a transfer case with different entities, a negative case with one unmet precondition, and an intervention that changes just one operand, evidence item or preference. Replay the firing trace. For methods with alternatives, also check the rejected candidate, tie behavior and the bound on repeated repair. The decisive assertion is whether the resulting action circuit computes the requested relation or transformation on controlled inputs.
 
-See [Learning rules from examples](learning-rules.md) for candidate induction and promotion.
-
-## How development advances across layers
-
-Use the [request typology](action-tool-design.md#request-typology) to select a capability shared by several kinds of request. Use the [production coverage inventory](layer-coverage.md) to see each rule, native binding, output signature and tested case family. For each boundary, keep a reference circuit with explicit roles and evidence. Inspect the earliest boundary that loses an obligation. Extending later layers while the requested operation is already lost makes a successful rendering a misleading signal.
-
-| Boundary | What a positive case has to establish | Counterexamples and interventions |
-| --- | --- | --- |
-| Syntax → goal and constraints | A grammatical head governs the requested artifact or operand. Each count, source, topic and applicable constraint has its owner. | Change the artifact and domain with the same grammar. Reverse a relation, negate the clause, quote an instruction, or introduce another plausible owner. An unresolved instruction must remain visible as an open limitation. |
-| Goal → refined plan | An eligible method covers the goal's required inputs and constraints. Ordered subgoals preserve provenance. | Remove a prerequisite, add a competing eligible method or change the effective preference. An unimplemented method or tie needs a diagnosable outcome. |
-| Plan → tool circuit | Each step lowers to a declared invocation with the correct input references and output ports. | Swap independent operands, alter the arity, withhold a required input or introduce a dependency. A lowerer must preserve the meaning of argument order. |
-| Tool circuit → result | Topological execution returns evidence or a typed failure for the requested operation. | Mutate one input or source fact. Check which dependent results change. Include a missing relation, conflicting source, invalid operand and exhausted budget where applicable. |
-| Result → CNL circuit | Select a template compatible with the actual result, evidence and constraints. | Supply a missing value, competing results or an incomplete branch. A missing result must not select a success template. |
-| CNL circuit → delivered text | Each required field is bound, facts and numbers survive rendering, and the reply references its source and template. | Change one slot, repeat a value, vary Unicode and omit a required field. Check the actual text and its evidence. |
-
-These are acceptance questions for development. The coverage inventory distinguishes cases already exercised from open work. Multiple passing wordings with identical syntax provide one kind of evidence. Independent graph shapes, negative controls, interventions and turns sampled outside development test different failure modes. At the dialogue level, report the earliest empty boundary, exact outcomes, scored checks and the unscored denominator together.
-
-The current practice-generator experiment did not pass architectural review. Its numeric recipes embedded executable expressions in JSON strings inside SOP, and request-specific JavaScript decided which recipes to use. The production program has no such binding. A future implementation needs individually addressable, schema-checked method, constraint and operand wires. A planner must show which requirements each candidate covers before lowering to generic execution primitives.
+Completed induction and factoring measurements are recorded in [rule experiments](rule-experiments.md).
 
 ## Compact conditions over a circuit
 

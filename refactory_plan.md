@@ -1,8 +1,8 @@
 ---
-title: Library architecture and general inference plan
+title: Refactoring plan
 ---
 
-# Library architecture and general inference plan
+# Refactoring plan
 
 Status: proposed architecture, not an implemented replacement runtime. This document records the user's clarification-last policy: clarification is the last response to an unresolved interpretation, after using local context, session memory, knowledge, and reasonable explicit assumptions. The existing runtime remains the baseline. Implementation is paused; writing this plan does not resume it.
 
@@ -14,7 +14,7 @@ Develop the libraries inside `sop-to-action` first. Use explicit package boundar
 
 The external `soplang-nlu` repository retains ownership of the syntax schema and NL formalization. This plan does not authorize changes there or in any other sibling repository.
 
-The design is informed by the local, user-supplied `carbon_proposal.md`, reviewed without modifying it. Reviewed source SHA-256: `d867b0d96ba1c32ca9daf05ee4045dc36f6416a03ce24ee8f9ff1d337ff175fa`. Carbon's numbered tickets are design proposals, not evidence of implementation.
+This is the sole refactoring plan. It consolidates the reviewed Carbon proposal and the library architecture design; their superseded standalone documents and old task instructions have been removed. The reviewed Carbon source had SHA-256 `d867b0d96ba1c32ca9daf05ee4045dc36f6416a03ce24ee8f9ff1d337ff175fa`. Its ticket identifiers below preserve the review decisions, not a second backlog or an implementation claim.
 
 ## Review of Carbon
 
@@ -116,7 +116,7 @@ Candidate NLU branches use isolated namespaces and snapshots. A cheaper executab
 
 Equivalence saturation is an optional optimizer for proven equivalent pure circuits. Competing meanings, contradictory memories, and alternative user intentions remain distinct hypotheses. Expert iteration can later learn proposal/ranking policies from verified traces; it is not part of the initial correctness claim.
 
-The earlier theories have concrete responsibilities in this design: DisCoCirc motivates occurrence/entity/event continuity in semantics and memory; MLIR-style legality governs lowering; HTN supplies recursive method decomposition; e-graphs optimize established equivalences; expert iteration can learn from independently verified search traces. Abductive reasoning supplies missing bindings and explicit assumptions. None of those responsibilities is fulfilled merely by naming a module after a theory. [Working theories and implementation limits](working-theories.md)
+The earlier theories have concrete responsibilities in this design: DisCoCirc motivates occurrence/entity/event continuity in semantics and memory; MLIR-style legality governs lowering; HTN supplies recursive method decomposition; e-graphs optimize established equivalences; expert iteration can learn from independently verified search traces. Abductive reasoning supplies missing bindings and explicit assumptions. None of those responsibilities is fulfilled merely by naming a module after a theory. [Installed transformation contracts](docs/circuit-transformations.md)
 
 ## Independent input/context/expected-output cases
 
