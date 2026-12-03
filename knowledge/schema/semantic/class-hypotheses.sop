@@ -1,0 +1,46 @@
+@sem.class_hypothesis_policy core.type of=sem.class_hypothesis_policy closed=true
+@sem.class_hypothesis_policy.source core.slot of=sem.class_hypothesis_policy key=source kind=atom required=true
+@sem.class_hypothesis_policy.type_predicate core.slot of=sem.class_hypothesis_policy key=type_predicate kind=string required=true
+@sem.class_hypothesis_policy.disjoint_source core.slot of=sem.class_hypothesis_policy key=disjoint_source kind=atom required=true
+@sem.class_hypothesis_policy.disjoint_predicate core.slot of=sem.class_hypothesis_policy key=disjoint_predicate kind=string required=true
+@sem.class_hypothesis_policy.max_evidence core.slot of=sem.class_hypothesis_policy key=max_evidence kind=integer min=1 max=128 required=true
+@sem.class_hypothesis_policy.min_shared_anchors core.slot of=sem.class_hypothesis_policy key=min_shared_anchors kind=integer min=2 max=32 required=true
+@sem.class_hypothesis_policy.max_anchors core.slot of=sem.class_hypothesis_policy key=max_anchors kind=integer min=2 max=32 required=true
+@sem.class_hypothesis_policy.anchor_rank_direction core.slot of=sem.class_hypothesis_policy key=anchor_rank_direction kind=integer min=-1 max=1 required=true
+@sem.class_hypothesis_policy.peer_rank_field core.slot of=sem.class_hypothesis_policy key=peer_rank_field kind=atom enum=shared_anchors enum=peer many=true required=true
+@sem.class_hypothesis_policy.peer_rank_direction core.slot of=sem.class_hypothesis_policy key=peer_rank_direction kind=integer min=-1 max=1 many=true required=true
+@sem.class_hypothesis_policy.scan_limit core.slot of=sem.class_hypothesis_policy key=scan_limit kind=integer min=1 max=1024 required=true
+@sem.class_hypothesis_policy.max_peers core.slot of=sem.class_hypothesis_policy key=max_peers kind=integer min=2 max=64 required=true
+@sem.class_hypothesis_policy.max_peer_edges core.slot of=sem.class_hypothesis_policy key=max_peer_edges kind=integer min=1 max=99 required=true
+@sem.class_hypothesis_policy.min_supporting_peers core.slot of=sem.class_hypothesis_policy key=min_supporting_peers kind=integer min=2 max=64 required=true
+@sem.class_hypothesis_policy.max_hypotheses core.slot of=sem.class_hypothesis_policy key=max_hypotheses kind=integer min=1 max=16 required=true
+@sem.class_hypothesis_policy.rank_field core.slot of=sem.class_hypothesis_policy key=rank_field kind=atom enum=supporting_peers enum=shared_anchors enum=class_iri many=true required=true
+@sem.class_hypothesis_policy.rank_direction core.slot of=sem.class_hypothesis_policy key=rank_direction kind=integer min=-1 max=1 many=true required=true
+
+@sem.class_hypothesis_request core.type of=sem.class_hypothesis_request closed=true
+@sem.class_hypothesis_request.subject core.slot of=sem.class_hypothesis_request key=subject kind=string required=true
+@sem.class_hypothesis_request.source core.slot of=sem.class_hypothesis_request key=source kind=atom required=true
+@sem.class_hypothesis_request.evidence core.slot of=sem.class_hypothesis_request key=evidence kind=ref type=kb.edge many=true
+
+@ground.class_hypothesis_route core.type of=ground.class_hypothesis_route closed=true
+@ground.class_hypothesis_route.request core.slot of=ground.class_hypothesis_route key=request kind=ref type=sem.class_hypothesis_request required=true
+@ground.class_hypothesis_route.policy core.slot of=ground.class_hypothesis_route key=policy kind=ref type=sem.class_hypothesis_policy required=true
+@ground.class_hypothesis_route.mode core.slot of=ground.class_hypothesis_route key=mode kind=ref type=kb.relational_hint_mode required=true
+
+@sem.class_hypothesis_support core.type of=sem.class_hypothesis_support closed=true
+@sem.class_hypothesis_support.request core.slot of=sem.class_hypothesis_support key=request kind=ref type=sem.class_hypothesis_request required=true
+@sem.class_hypothesis_support.peer core.slot of=sem.class_hypothesis_support key=peer kind=string required=true
+@sem.class_hypothesis_support.source core.slot of=sem.class_hypothesis_support key=source kind=atom required=true
+@sem.class_hypothesis_support.class_iri core.slot of=sem.class_hypothesis_support key=class_iri kind=string required=true
+@sem.class_hypothesis_support.type_source_id core.slot of=sem.class_hypothesis_support key=type_source_id kind=string many=true required=true
+@sem.class_hypothesis_support.peer_anchor_source_id core.slot of=sem.class_hypothesis_support key=peer_anchor_source_id kind=string many=true required=true
+@sem.class_hypothesis_support.anchor core.slot of=sem.class_hypothesis_support key=anchor kind=ref type=kb.edge many=true required=true
+
+@sem.class_hypothesis core.type of=sem.class_hypothesis closed=true
+@sem.class_hypothesis.request core.slot of=sem.class_hypothesis key=request kind=ref type=sem.class_hypothesis_request required=true
+@sem.class_hypothesis.policy core.slot of=sem.class_hypothesis key=policy kind=ref type=sem.class_hypothesis_policy required=true
+@sem.class_hypothesis.mode core.slot of=sem.class_hypothesis key=mode kind=ref type=kb.relational_hint_mode required=true
+@sem.class_hypothesis.class_iri core.slot of=sem.class_hypothesis key=class_iri kind=string required=true
+@sem.class_hypothesis.supporting_peers core.slot of=sem.class_hypothesis key=supporting_peers kind=integer min=2 required=true
+@sem.class_hypothesis.shared_anchors core.slot of=sem.class_hypothesis key=shared_anchors kind=integer min=2 required=true
+@sem.class_hypothesis.support core.slot of=sem.class_hypothesis key=support kind=ref type=sem.class_hypothesis_support many=true required=true

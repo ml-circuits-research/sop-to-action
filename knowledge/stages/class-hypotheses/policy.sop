@@ -1,0 +1,8 @@
+@class_hypothesis.wikidata sem.class_hypothesis_policy
+  source=wikidata5m type_predicate="http://www.wikidata.org/prop/direct/P31"
+  disjoint_source=w3c_owl disjoint_predicate="http://www.w3.org/2002/07/owl#disjointWith"
+  max_evidence=64 min_shared_anchors=2 max_anchors=16 anchor_rank_direction=1 scan_limit=128
+  max_peers=24 max_peer_edges=64 min_supporting_peers=2 max_hypotheses=3
+  peer_rank_field=shared_anchors peer_rank_direction=-1 peer_rank_field=peer peer_rank_direction=1
+  rank_field=supporting_peers rank_direction=-1 rank_field=shared_anchors rank_direction=-1
+  rank_field=class_iri rank_direction=1

@@ -1,0 +1,2285 @@
+{
+  "sqliteSha256": "e6863f127a44797858b098ceaa2a36a87bb62d4a7bc1488fbc5b16e9e628c4ff",
+  "policySha256": "461199fed2e38307242a3cb51a0b1baed5a2828580fb058f7563cae38d4c415a",
+  "routesSha256": "68e574818fd7ebb7491fa723f41dd24c8023def4b2bd2dfaced2435f71586ecf",
+  "runnerSha256": "7a691837d3b1655671fd8ae5f4225fd72568e0d3d2b679c65bebd12e9e6642c3",
+  "cases": [
+    {
+      "scope": "people",
+      "classIri": "http://www.wikidata.org/entity/Q5",
+      "masked": [
+        {
+          "subject": "http://www.wikidata.org/entity/Q10061",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q5"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q5"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q5",
+          "reads": {
+            "reverse": 14,
+            "profiles": 9
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q101581",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q5"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q5"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q5",
+          "reads": {
+            "reverse": 12,
+            "profiles": 6
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q100440",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q5"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q5"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q5",
+          "reads": {
+            "reverse": 16,
+            "profiles": 24
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q100412",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q5"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q5"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q5",
+          "reads": {
+            "reverse": 10,
+            "profiles": 24
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1008322",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q5"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q5"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q5",
+          "reads": {
+            "reverse": 9,
+            "profiles": 24
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1010227",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q5"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q5"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q5",
+          "reads": {
+            "reverse": 13,
+            "profiles": 24
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q100673",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q5"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q5"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q5",
+          "reads": {
+            "reverse": 6,
+            "profiles": 24
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1001933",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q5"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q5"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q5",
+          "reads": {
+            "reverse": 10,
+            "profiles": 4
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1007516",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q5"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q5"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q5",
+          "reads": {
+            "reverse": 8,
+            "profiles": 24
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1007923",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q5"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q5"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q5",
+          "reads": {
+            "reverse": 12,
+            "profiles": 24
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1007993",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q5"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q5"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q5",
+          "reads": {
+            "reverse": 4,
+            "profiles": 24
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1016897",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q5"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q5"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q5",
+          "reads": {
+            "reverse": 10,
+            "profiles": 24
+          }
+        }
+      ],
+      "open": []
+    },
+    {
+      "scope": "film",
+      "classIri": "http://www.wikidata.org/entity/Q11424",
+      "masked": [
+        {
+          "subject": "http://www.wikidata.org/entity/Q102754",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q11424"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q11424"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q11424",
+          "reads": {
+            "reverse": 16,
+            "profiles": 19
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q332330",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q11424"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q11424"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q11424",
+          "reads": {
+            "reverse": 16,
+            "profiles": 19
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q107724",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q11424",
+            "http://www.wikidata.org/entity/Q5"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q11424"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q11424",
+          "reads": {
+            "reverse": 16,
+            "profiles": 24
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q309086",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q11424"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q11424"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q11424",
+          "reads": {
+            "reverse": 16,
+            "profiles": 19
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q46717",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q11424",
+            "http://www.wikidata.org/entity/Q229390",
+            "http://www.wikidata.org/entity/Q5"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q11424"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q11424",
+          "reads": {
+            "reverse": 16,
+            "profiles": 22
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q181803",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q11424",
+            "http://www.wikidata.org/entity/Q229390"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q11424"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q11424",
+          "reads": {
+            "reverse": 16,
+            "profiles": 14
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q320423",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q11424",
+            "http://www.wikidata.org/entity/Q229390"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q11424"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q11424",
+          "reads": {
+            "reverse": 16,
+            "profiles": 24
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q47703",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q5",
+            "http://www.wikidata.org/entity/Q11424"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q11424"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q11424",
+          "reads": {
+            "reverse": 16,
+            "profiles": 9
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q6074",
+          "visibleTypes": [
+            "http://www.wikidata.org/entity/Q229390"
+          ],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q11424",
+            "http://www.wikidata.org/entity/Q5"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q11424"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q11424",
+          "reads": {
+            "reverse": 16,
+            "profiles": 22
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q332368",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q11424"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q11424"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q11424",
+          "reads": {
+            "reverse": 16,
+            "profiles": 18
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q17738",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q5",
+            "http://www.wikidata.org/entity/Q11424",
+            "http://www.wikidata.org/entity/Q229390"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q11424"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q11424",
+          "reads": {
+            "reverse": 16,
+            "profiles": 24
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q5887360",
+          "visibleTypes": [
+            "http://www.wikidata.org/entity/Q229390"
+          ],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q11424",
+            "http://www.wikidata.org/entity/Q5"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q11424"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q11424",
+          "reads": {
+            "reverse": 16,
+            "profiles": 15
+          }
+        }
+      ],
+      "open": [
+        {
+          "subject": "http://www.wikidata.org/entity/Q390405",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "reads": {
+            "reverse": 16,
+            "profiles": 0
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q17572811",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "reads": {
+            "reverse": 16,
+            "profiles": 2
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q32450",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q24856",
+            "http://www.wikidata.org/entity/Q11424",
+            "http://www.wikidata.org/entity/Q1259759"
+          ],
+          "verified": [],
+          "reads": {
+            "reverse": 16,
+            "profiles": 15
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q928429",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "reads": {
+            "reverse": 16,
+            "profiles": 2
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q2947967",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q11424",
+            "http://www.wikidata.org/entity/Q5"
+          ],
+          "verified": [],
+          "reads": {
+            "reverse": 16,
+            "profiles": 5
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q2080272",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "reads": {
+            "reverse": 16,
+            "profiles": 3
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1035150",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q11424"
+          ],
+          "verified": [],
+          "reads": {
+            "reverse": 16,
+            "profiles": 5
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q28214",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "reads": {
+            "reverse": 16,
+            "profiles": 1
+          }
+        }
+      ]
+    },
+    {
+      "scope": "book",
+      "classIri": "http://www.wikidata.org/entity/Q571",
+      "masked": [
+        {
+          "subject": "http://www.wikidata.org/entity/Q222784",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q571",
+          "reads": {
+            "reverse": 3,
+            "profiles": 0
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q164974",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q571",
+            "http://www.wikidata.org/entity/Q11424"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q571"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q571",
+          "reads": {
+            "reverse": 12,
+            "profiles": 23
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1138524",
+          "visibleTypes": [
+            "http://www.wikidata.org/entity/Q5292"
+          ],
+          "hypotheses": [],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q571",
+          "reads": {
+            "reverse": 6,
+            "profiles": 0
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q223880",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q571"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q571"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q571",
+          "reads": {
+            "reverse": 9,
+            "profiles": 14
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q15955936",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q571"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q571"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q571",
+          "reads": {
+            "reverse": 6,
+            "profiles": 4
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q2170732",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q571",
+          "reads": {
+            "reverse": 12,
+            "profiles": 0
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q189509",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q571",
+            "http://www.wikidata.org/entity/Q5"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q571"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q571",
+          "reads": {
+            "reverse": 16,
+            "profiles": 8
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q3766392",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q571",
+            "http://www.wikidata.org/entity/Q11424"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q571"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q571",
+          "reads": {
+            "reverse": 10,
+            "profiles": 24
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q219552",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q571",
+            "http://www.wikidata.org/entity/Q11424"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q571"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q571",
+          "reads": {
+            "reverse": 14,
+            "profiles": 24
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q19507487",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q11424",
+            "http://www.wikidata.org/entity/Q571"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q571"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q571",
+          "reads": {
+            "reverse": 5,
+            "profiles": 13
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1073160",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q571",
+            "http://www.wikidata.org/entity/Q5"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q571"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q571",
+          "reads": {
+            "reverse": 9,
+            "profiles": 11
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1396889",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q571"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q571"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q571",
+          "reads": {
+            "reverse": 15,
+            "profiles": 7
+          }
+        }
+      ],
+      "open": [
+        {
+          "subject": "http://www.wikidata.org/entity/Q3930",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "reads": {
+            "reverse": 7,
+            "profiles": 1
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q24558579",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q101352",
+            "http://www.wikidata.org/entity/Q7889",
+            "http://www.wikidata.org/entity/Q3409032"
+          ],
+          "verified": [],
+          "reads": {
+            "reverse": 16,
+            "profiles": 24
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q147787",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q571"
+          ],
+          "verified": [],
+          "reads": {
+            "reverse": 4,
+            "profiles": 3
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1550383",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q215380",
+            "http://www.wikidata.org/entity/Q5"
+          ],
+          "verified": [],
+          "reads": {
+            "reverse": 10,
+            "profiles": 14
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q3215140",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q3409032"
+          ],
+          "verified": [],
+          "reads": {
+            "reverse": 6,
+            "profiles": 4
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q37080",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q101352",
+            "http://www.wikidata.org/entity/Q3409032"
+          ],
+          "verified": [],
+          "reads": {
+            "reverse": 9,
+            "profiles": 16
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q847",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "reads": {
+            "reverse": 3,
+            "profiles": 1
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q215410",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q571",
+            "http://www.wikidata.org/entity/Q482994",
+            "http://www.wikidata.org/entity/Q5"
+          ],
+          "verified": [],
+          "reads": {
+            "reverse": 15,
+            "profiles": 13
+          }
+        }
+      ]
+    },
+    {
+      "scope": "organisation",
+      "classIri": "http://www.wikidata.org/entity/Q43229",
+      "masked": [
+        {
+          "subject": "http://www.wikidata.org/entity/Q2296900",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q43229",
+          "reads": {
+            "reverse": 2,
+            "profiles": 0
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q3578450",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q43229",
+          "reads": {
+            "reverse": 3,
+            "profiles": 1
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q3050859",
+          "visibleTypes": [
+            "http://www.wikidata.org/entity/Q1897098",
+            "http://www.wikidata.org/entity/Q79913"
+          ],
+          "hypotheses": [],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q43229",
+          "reads": {
+            "reverse": 8,
+            "profiles": 0
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1377135",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q18127"
+          ],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q43229",
+          "reads": {
+            "reverse": 2,
+            "profiles": 2
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1425328",
+          "visibleTypes": [
+            "http://www.wikidata.org/entity/Q5183590"
+          ],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q5"
+          ],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q43229",
+          "reads": {
+            "reverse": 11,
+            "profiles": 18
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q2092629",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q43229",
+          "reads": {
+            "reverse": 2,
+            "profiles": 0
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1108347",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q43229",
+          "reads": {
+            "reverse": 2,
+            "profiles": 1
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q2575910",
+          "visibleTypes": [
+            "http://www.wikidata.org/entity/Q8436"
+          ],
+          "hypotheses": [],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q43229",
+          "reads": {
+            "reverse": 4,
+            "profiles": 0
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q12110155",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q43229",
+          "reads": {
+            "reverse": 2,
+            "profiles": 0
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q3001112",
+          "visibleTypes": [
+            "http://www.wikidata.org/entity/Q7603882"
+          ],
+          "hypotheses": [],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q43229",
+          "reads": {
+            "reverse": 3,
+            "profiles": 0
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q2518047",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q43229",
+          "reads": {
+            "reverse": 2,
+            "profiles": 0
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1665181",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q43229",
+          "reads": {
+            "reverse": 4,
+            "profiles": 0
+          }
+        }
+      ],
+      "open": [
+        {
+          "subject": "http://www.wikidata.org/entity/Q1045524",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "reads": {
+            "reverse": 5,
+            "profiles": 0
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1056040",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q34442"
+          ],
+          "verified": [],
+          "reads": {
+            "reverse": 3,
+            "profiles": 3
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1052288",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "reads": {
+            "reverse": 5,
+            "profiles": 1
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1006696",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "reads": {
+            "reverse": 3,
+            "profiles": 0
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q10311458",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "reads": {
+            "reverse": 4,
+            "profiles": 0
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1000642",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q515",
+            "http://www.wikidata.org/entity/Q7830213",
+            "http://www.wikidata.org/entity/Q2911266"
+          ],
+          "verified": [],
+          "reads": {
+            "reverse": 8,
+            "profiles": 24
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1057349",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q34442"
+          ],
+          "verified": [],
+          "reads": {
+            "reverse": 4,
+            "profiles": 3
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1002926",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "reads": {
+            "reverse": 2,
+            "profiles": 0
+          }
+        }
+      ]
+    },
+    {
+      "scope": "business",
+      "classIri": "http://www.wikidata.org/entity/Q4830453",
+      "masked": [
+        {
+          "subject": "http://www.wikidata.org/entity/Q1092839",
+          "visibleTypes": [
+            "http://www.wikidata.org/entity/Q249556"
+          ],
+          "hypotheses": [],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q4830453",
+          "reads": {
+            "reverse": 14,
+            "profiles": 2
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q113215",
+          "visibleTypes": [
+            "http://www.wikidata.org/entity/Q131734",
+            "http://www.wikidata.org/entity/Q891723"
+          ],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q4830453"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q4830453"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q4830453",
+          "reads": {
+            "reverse": 15,
+            "profiles": 22
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1136242",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q210167"
+          ],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q4830453",
+          "reads": {
+            "reverse": 4,
+            "profiles": 5
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1026582",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q4830453",
+          "reads": {
+            "reverse": 4,
+            "profiles": 0
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1073100",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q4830453"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q4830453"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q4830453",
+          "reads": {
+            "reverse": 4,
+            "profiles": 3
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1016699",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q4830453"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q4830453"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q4830453",
+          "reads": {
+            "reverse": 5,
+            "profiles": 20
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1161666",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q4830453",
+          "reads": {
+            "reverse": 16,
+            "profiles": 0
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q10931299",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q4830453",
+          "reads": {
+            "reverse": 7,
+            "profiles": 0
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1172285",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q4830453",
+          "reads": {
+            "reverse": 2,
+            "profiles": 0
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q102673",
+          "visibleTypes": [
+            "http://www.wikidata.org/entity/Q270791"
+          ],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q4830453",
+            "http://www.wikidata.org/entity/Q3918"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q4830453"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q4830453",
+          "reads": {
+            "reverse": 16,
+            "profiles": 15
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q10854572",
+          "visibleTypes": [
+            "http://www.wikidata.org/entity/Q507619",
+            "http://www.wikidata.org/entity/Q726870"
+          ],
+          "hypotheses": [],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q4830453",
+          "reads": {
+            "reverse": 4,
+            "profiles": 1
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1172222",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q4830453",
+          "reads": {
+            "reverse": 4,
+            "profiles": 0
+          }
+        }
+      ],
+      "open": [
+        {
+          "subject": "http://www.wikidata.org/entity/Q1002445",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "reads": {
+            "reverse": 3,
+            "profiles": 0
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1000136",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q515",
+            "http://www.wikidata.org/entity/Q2911266"
+          ],
+          "verified": [],
+          "reads": {
+            "reverse": 6,
+            "profiles": 20
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1006232",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "reads": {
+            "reverse": 3,
+            "profiles": 2
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q100026",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "reads": {
+            "reverse": 16,
+            "profiles": 0
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q787363",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q4830453"
+          ],
+          "verified": [],
+          "reads": {
+            "reverse": 3,
+            "profiles": 10
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1004225",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q515",
+            "http://www.wikidata.org/entity/Q2911266"
+          ],
+          "verified": [],
+          "reads": {
+            "reverse": 3,
+            "profiles": 19
+          }
+        }
+      ]
+    },
+    {
+      "scope": "settlement",
+      "classIri": "http://www.wikidata.org/entity/Q486972",
+      "masked": [
+        {
+          "subject": "http://www.wikidata.org/entity/Q1017387",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q486972"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q486972"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q486972",
+          "reads": {
+            "reverse": 3,
+            "profiles": 3
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q104059",
+          "visibleTypes": [
+            "http://www.wikidata.org/entity/Q192287",
+            "http://www.wikidata.org/entity/Q515"
+          ],
+          "hypotheses": [],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q486972",
+          "reads": {
+            "reverse": 3,
+            "profiles": 1
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1000217",
+          "visibleTypes": [
+            "http://www.wikidata.org/entity/Q515"
+          ],
+          "hypotheses": [],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q486972",
+          "reads": {
+            "reverse": 3,
+            "profiles": 6
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1006303",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q486972",
+          "reads": {
+            "reverse": 2,
+            "profiles": 0
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1021051",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q486972",
+          "reads": {
+            "reverse": 2,
+            "profiles": 1
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q102152",
+          "visibleTypes": [
+            "http://www.wikidata.org/entity/Q515"
+          ],
+          "hypotheses": [],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q486972",
+          "reads": {
+            "reverse": 2,
+            "profiles": 0
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q103620",
+          "visibleTypes": [
+            "http://www.wikidata.org/entity/Q515"
+          ],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q486972"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q486972"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q486972",
+          "reads": {
+            "reverse": 2,
+            "profiles": 2
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1012476",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q486972"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q486972"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q486972",
+          "reads": {
+            "reverse": 2,
+            "profiles": 2
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1020643",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q515"
+          ],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q486972",
+          "reads": {
+            "reverse": 3,
+            "profiles": 6
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1006277",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q486972",
+            "http://www.wikidata.org/entity/Q515"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q486972"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q486972",
+          "reads": {
+            "reverse": 4,
+            "profiles": 24
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1026436",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q486972",
+            "http://www.wikidata.org/entity/Q515"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q486972"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q486972",
+          "reads": {
+            "reverse": 3,
+            "profiles": 24
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1020901",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q486972",
+          "reads": {
+            "reverse": 3,
+            "profiles": 0
+          }
+        }
+      ],
+      "open": [
+        {
+          "subject": "http://www.wikidata.org/entity/Q505874",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q515"
+          ],
+          "verified": [],
+          "reads": {
+            "reverse": 10,
+            "profiles": 6
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q48664",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q7278"
+          ],
+          "verified": [],
+          "reads": {
+            "reverse": 4,
+            "profiles": 3
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1002194",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "reads": {
+            "reverse": 4,
+            "profiles": 0
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1140106",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "reads": {
+            "reverse": 6,
+            "profiles": 0
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1008927",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "reads": {
+            "reverse": 2,
+            "profiles": 0
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1003649",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "reads": {
+            "reverse": 3,
+            "profiles": 0
+          }
+        }
+      ]
+    },
+    {
+      "scope": "river",
+      "classIri": "http://www.wikidata.org/entity/Q4022",
+      "masked": [
+        {
+          "subject": "http://www.wikidata.org/entity/Q1242878",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q4022",
+          "reads": {
+            "reverse": 3,
+            "profiles": 0
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1470945",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q4022",
+          "reads": {
+            "reverse": 2,
+            "profiles": 0
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1298091",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q777120"
+          ],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q4022",
+          "reads": {
+            "reverse": 3,
+            "profiles": 2
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1433715",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q4022",
+          "reads": {
+            "reverse": 2,
+            "profiles": 0
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q13655",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q4022",
+          "reads": {
+            "reverse": 13,
+            "profiles": 1
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1127173",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q4022",
+          "reads": {
+            "reverse": 3,
+            "profiles": 0
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q12556970",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q4022",
+          "reads": {
+            "reverse": 9,
+            "profiles": 2
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1143718",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q4022",
+          "reads": {
+            "reverse": 5,
+            "profiles": 1
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1050460",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q4022",
+          "reads": {
+            "reverse": 2,
+            "profiles": 0
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q131071",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q4022"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q4022"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q4022",
+          "reads": {
+            "reverse": 6,
+            "profiles": 3
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1346326",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q484170"
+          ],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q4022",
+          "reads": {
+            "reverse": 3,
+            "profiles": 16
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1219",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q4022"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q4022"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q4022",
+          "reads": {
+            "reverse": 10,
+            "profiles": 4
+          }
+        }
+      ],
+      "open": [
+        {
+          "subject": "http://www.wikidata.org/entity/Q3417702",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q777120"
+          ],
+          "verified": [],
+          "reads": {
+            "reverse": 2,
+            "profiles": 2
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1108078",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q777120"
+          ],
+          "verified": [],
+          "reads": {
+            "reverse": 3,
+            "profiles": 2
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1024338",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "reads": {
+            "reverse": 7,
+            "profiles": 3
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1022923",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "reads": {
+            "reverse": 8,
+            "profiles": 0
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q494086",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q777120"
+          ],
+          "verified": [],
+          "reads": {
+            "reverse": 10,
+            "profiles": 2
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1082815",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "reads": {
+            "reverse": 2,
+            "profiles": 1
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q11700336",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "reads": {
+            "reverse": 2,
+            "profiles": 0
+          }
+        }
+      ]
+    },
+    {
+      "scope": "road",
+      "classIri": "http://www.wikidata.org/entity/Q34442",
+      "masked": [
+        {
+          "subject": "http://www.wikidata.org/entity/Q2231949",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q34442"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q34442"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q34442",
+          "reads": {
+            "reverse": 16,
+            "profiles": 24
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q2351623",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q34442",
+          "reads": {
+            "reverse": 16,
+            "profiles": 0
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q2003243",
+          "visibleTypes": [
+            "http://www.wikidata.org/entity/Q155930"
+          ],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q34442"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q34442"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q34442",
+          "reads": {
+            "reverse": 16,
+            "profiles": 24
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1537326",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q34442",
+          "reads": {
+            "reverse": 3,
+            "profiles": 1
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1631609",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q34442"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q34442"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q34442",
+          "reads": {
+            "reverse": 4,
+            "profiles": 3
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q11421453",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q34442",
+            "http://www.wikidata.org/entity/Q155930"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q34442"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q34442",
+          "reads": {
+            "reverse": 16,
+            "profiles": 24
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1057674",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q34442"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q34442"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q34442",
+          "reads": {
+            "reverse": 16,
+            "profiles": 24
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q11421463",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q34442",
+            "http://www.wikidata.org/entity/Q155930"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q34442"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q34442",
+          "reads": {
+            "reverse": 16,
+            "profiles": 24
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q11421454",
+          "visibleTypes": [
+            "http://www.wikidata.org/entity/Q155930"
+          ],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q34442"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q34442"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q34442",
+          "reads": {
+            "reverse": 16,
+            "profiles": 24
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1356926",
+          "visibleTypes": [
+            "http://www.wikidata.org/entity/Q79007"
+          ],
+          "hypotheses": [],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q34442",
+          "reads": {
+            "reverse": 8,
+            "profiles": 1
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q127212",
+          "visibleTypes": [
+            "http://www.wikidata.org/entity/Q174782"
+          ],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q34442"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q34442"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q34442",
+          "reads": {
+            "reverse": 3,
+            "profiles": 3
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q11421436",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q34442"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q34442"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q34442",
+          "reads": {
+            "reverse": 16,
+            "profiles": 24
+          }
+        }
+      ],
+      "open": [
+        {
+          "subject": "http://www.wikidata.org/entity/Q1054717",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q34442"
+          ],
+          "verified": [],
+          "reads": {
+            "reverse": 3,
+            "profiles": 6
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1043806",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "reads": {
+            "reverse": 3,
+            "profiles": 1
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q5361916",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "reads": {
+            "reverse": 3,
+            "profiles": 2
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1063924",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "reads": {
+            "reverse": 6,
+            "profiles": 1
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1064077",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "reads": {
+            "reverse": 3,
+            "profiles": 1
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1057758",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q34442"
+          ],
+          "verified": [],
+          "reads": {
+            "reverse": 5,
+            "profiles": 3
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1056563",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "reads": {
+            "reverse": 3,
+            "profiles": 1
+          }
+        }
+      ]
+    },
+    {
+      "scope": "taxon",
+      "classIri": "http://www.wikidata.org/entity/Q16521",
+      "masked": [
+        {
+          "subject": "http://www.wikidata.org/entity/Q10295489",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q16521",
+          "reads": {
+            "reverse": 2,
+            "profiles": 0
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q101274",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q16521",
+            "http://www.wikidata.org/entity/Q5",
+            "http://www.wikidata.org/entity/Q3957"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q16521"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q16521",
+          "reads": {
+            "reverse": 6,
+            "profiles": 16
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q10278250",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q16521"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q16521"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q16521",
+          "reads": {
+            "reverse": 2,
+            "profiles": 21
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1009981",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q16521",
+          "reads": {
+            "reverse": 2,
+            "profiles": 0
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q101680",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q16521",
+          "reads": {
+            "reverse": 2,
+            "profiles": 0
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q10290515",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q16521"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q16521"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q16521",
+          "reads": {
+            "reverse": 2,
+            "profiles": 2
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q10350502",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q16521"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q16521"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q16521",
+          "reads": {
+            "reverse": 2,
+            "profiles": 21
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1016710",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q16521",
+          "reads": {
+            "reverse": 5,
+            "profiles": 1
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1031499",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q16521",
+          "reads": {
+            "reverse": 2,
+            "profiles": 0
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q10295300",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q16521"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q16521"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q16521",
+          "reads": {
+            "reverse": 2,
+            "profiles": 2
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q10295000",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q16521"
+          ],
+          "verified": [
+            "http://www.wikidata.org/entity/Q16521"
+          ],
+          "maskedType": "http://www.wikidata.org/entity/Q16521",
+          "reads": {
+            "reverse": 2,
+            "profiles": 21
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q10261234",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "maskedType": "http://www.wikidata.org/entity/Q16521",
+          "reads": {
+            "reverse": 2,
+            "profiles": 1
+          }
+        }
+      ],
+      "open": [
+        {
+          "subject": "http://www.wikidata.org/entity/Q131557",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q5",
+            "http://www.wikidata.org/entity/Q16521",
+            "http://www.wikidata.org/entity/Q3957"
+          ],
+          "verified": [],
+          "reads": {
+            "reverse": 6,
+            "profiles": 18
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1073",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "reads": {
+            "reverse": 10,
+            "profiles": 0
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q33196",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "reads": {
+            "reverse": 6,
+            "profiles": 0
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q102561",
+          "visibleTypes": [],
+          "hypotheses": [],
+          "verified": [],
+          "reads": {
+            "reverse": 6,
+            "profiles": 0
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q134154",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q5",
+            "http://www.wikidata.org/entity/Q16521",
+            "http://www.wikidata.org/entity/Q3957"
+          ],
+          "verified": [],
+          "reads": {
+            "reverse": 3,
+            "profiles": 18
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1052",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q7278",
+            "http://www.wikidata.org/entity/Q11344",
+            "http://www.wikidata.org/entity/Q5"
+          ],
+          "verified": [],
+          "reads": {
+            "reverse": 10,
+            "profiles": 24
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1029291",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q5",
+            "http://www.wikidata.org/entity/Q16521",
+            "http://www.wikidata.org/entity/Q3957"
+          ],
+          "verified": [],
+          "reads": {
+            "reverse": 2,
+            "profiles": 12
+          }
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q154628",
+          "visibleTypes": [],
+          "hypotheses": [
+            "http://www.wikidata.org/entity/Q5",
+            "http://www.wikidata.org/entity/Q16521",
+            "http://www.wikidata.org/entity/Q3957"
+          ],
+          "verified": [],
+          "reads": {
+            "reverse": 7,
+            "profiles": 12
+          }
+        }
+      ]
+    },
+    {
+      "scope": "television",
+      "classIri": "http://www.wikidata.org/entity/Q5398426",
+      "masked": [],
+      "open": []
+    }
+  ],
+  "total": {
+    "masked": {
+      "subjects": 108,
+      "withVisibleType": 19,
+      "suggestions": 88,
+      "verified": 59,
+      "subjectsWithHypotheses": 65,
+      "subjectsWithMultipleHypotheses": 20,
+      "hitAt1": 56,
+      "hitAt3": 59,
+      "reverseReads": 843,
+      "profileReads": 1041,
+      "strictReads": 0,
+      "unsupportedAddedEdges": 0
+    },
+    "open": {
+      "subjects": 58,
+      "withVisibleType": 0,
+      "suggestions": 50,
+      "verified": 0,
+      "subjectsWithHypotheses": 27,
+      "subjectsWithMultipleHypotheses": 14,
+      "hitAt1": 0,
+      "hitAt3": 0,
+      "reverseReads": 405,
+      "profileReads": 309,
+      "strictReads": 0,
+      "unsupportedAddedEdges": 0
+    }
+  },
+  "maskedByVisibleTypes": {
+    "none": {
+      "subjects": 89,
+      "hitAt1": 48,
+      "hitAt3": 51
+    },
+    "some": {
+      "subjects": 19,
+      "hitAt1": 8,
+      "hitAt3": 8
+    }
+  }
+}

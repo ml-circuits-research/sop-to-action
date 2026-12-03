@@ -1,0 +1,99 @@
+{
+  "cases": [
+    {
+      "name": "two independent peer supports and competing classes",
+      "hypotheses": [
+        "urn:fixture:class1",
+        "urn:fixture:class2"
+      ],
+      "reads": {
+        "reverse": 2,
+        "profiles": 2
+      }
+    },
+    {
+      "name": "removed observed anchor",
+      "hypotheses": [],
+      "reads": {
+        "reverse": 0,
+        "profiles": 0
+      }
+    },
+    {
+      "name": "duplicate observations count as one anchor",
+      "hypotheses": [],
+      "reads": {
+        "reverse": 0,
+        "profiles": 0
+      }
+    },
+    {
+      "name": "foreign target feature is excluded",
+      "hypotheses": [],
+      "reads": {
+        "reverse": 0,
+        "profiles": 0
+      }
+    },
+    {
+      "name": "removed independent support despite duplicate assertions",
+      "hypotheses": [],
+      "reads": {
+        "reverse": 2,
+        "profiles": 1
+      }
+    },
+    {
+      "name": "foreign peer support",
+      "hypotheses": [],
+      "reads": {
+        "reverse": 2,
+        "profiles": 1
+      }
+    },
+    {
+      "name": "known disjoint class",
+      "hypotheses": [
+        "urn:fixture:class1"
+      ],
+      "reads": {
+        "reverse": 2,
+        "profiles": 2
+      }
+    },
+    {
+      "name": "foreign disjointness cannot exclude",
+      "hypotheses": [
+        "urn:fixture:class1",
+        "urn:fixture:class2"
+      ],
+      "reads": {
+        "reverse": 2,
+        "profiles": 2
+      }
+    },
+    {
+      "name": "incompatible inferred alternatives remain provisional",
+      "hypotheses": [
+        "urn:fixture:class1",
+        "urn:fixture:class2"
+      ],
+      "reads": {
+        "reverse": 2,
+        "profiles": 2
+      }
+    },
+    {
+      "name": "already captured class stays evidence",
+      "hypotheses": [
+        "urn:fixture:class2"
+      ],
+      "reads": {
+        "reverse": 2,
+        "profiles": 2
+      }
+    }
+  ],
+  "canonicalA2Equal": true,
+  "canonicalA3Equal": true
+}

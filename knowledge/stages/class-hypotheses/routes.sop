@@ -1,0 +1,5 @@
+@class_hypothesis.route graph.rule
+  when="sem.class_hypothesis_request id=?request source=?source"
+  when="sem.class_hypothesis_policy id=?policy source=?source"
+  when="kb.relational_hint_mode id=?mode use=hypothetical_analogy direction=outgoing"
+  emit="ground.class_hypothesis_route ref.request=?request ref.policy=?policy ref.mode=?mode"
