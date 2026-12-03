@@ -1,0 +1,25 @@
+@sem.native_relation_hint_policy core.type of=sem.native_relation_hint_policy closed=true
+@sem.native_relation_hint_policy.mode core.slot of=sem.native_relation_hint_policy key=mode kind=ref type=kb.relational_hint_mode required=true
+@sem.native_relation_hint_policy.minimum_similarity core.slot of=sem.native_relation_hint_policy key=minimum_similarity kind=number required=true
+@sem.native_relation_hint_policy.max_peers core.slot of=sem.native_relation_hint_policy key=max_peers kind=integer min=1 max=64 required=true
+@sem.native_relation_hint_policy.max_edges core.slot of=sem.native_relation_hint_policy key=max_edges kind=integer min=1 max=99 required=true
+@sem.native_relation_hint_policy.max_routes core.slot of=sem.native_relation_hint_policy key=max_routes kind=integer min=1 max=32 required=true
+
+@ground.native_relation_hint_route core.type of=ground.native_relation_hint_route closed=true
+@ground.native_relation_hint_route.goal core.slot of=ground.native_relation_hint_route key=goal kind=ref type=sem.request_goal required=true
+@ground.native_relation_hint_route.receipt core.slot of=ground.native_relation_hint_route key=receipt kind=ref type=sem.native_relation_receipt required=true
+@ground.native_relation_hint_route.subject core.slot of=ground.native_relation_hint_route key=subject kind=string required=true
+@ground.native_relation_hint_route.predicate core.slot of=ground.native_relation_hint_route key=predicate kind=string required=true
+@ground.native_relation_hint_route.source core.slot of=ground.native_relation_hint_route key=source kind=atom required=true
+
+@sem.native_relation_hint core.type of=sem.native_relation_hint closed=true
+@sem.native_relation_hint.policy core.slot of=sem.native_relation_hint key=policy kind=ref type=sem.native_relation_hint_policy required=true
+@sem.native_relation_hint.goal core.slot of=sem.native_relation_hint key=goal kind=ref type=sem.request_goal required=true
+@sem.native_relation_hint.receipt core.slot of=sem.native_relation_hint key=receipt kind=ref type=sem.native_relation_receipt required=true
+@sem.native_relation_hint.subject core.slot of=sem.native_relation_hint key=subject kind=string required=true
+@sem.native_relation_hint.predicate core.slot of=sem.native_relation_hint key=predicate kind=string required=true
+@sem.native_relation_hint.source core.slot of=sem.native_relation_hint key=source kind=atom required=true
+@sem.native_relation_hint.peer core.slot of=sem.native_relation_hint key=peer kind=string required=true
+@sem.native_relation_hint.similarity core.slot of=sem.native_relation_hint key=similarity kind=number required=true
+@sem.native_relation_hint.subject_source_id core.slot of=sem.native_relation_hint key=subject_source_id kind=string many=true required=true
+@sem.native_relation_hint.peer_source_id core.slot of=sem.native_relation_hint key=peer_source_id kind=string many=true required=true

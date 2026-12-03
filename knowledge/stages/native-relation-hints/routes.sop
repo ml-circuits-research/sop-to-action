@@ -1,0 +1,9 @@
+@native_relation_hint.route graph.rule
+  when="sem.native_relation_hint_policy mode=?mode"
+  when="kb.relational_hint_mode id=?mode use=hypothetical_analogy direction=outgoing"
+  when="sem.native_relation_assessment scope=?scope status=open"
+  when="sem.native_relation_request id=?request scope=?scope"
+  when="sem.native_relation_receipt id=?receipt request=?request status=no_edge subject=?subject"
+  when="sem.native_relation_scope id=?scope goal=?goal lexeme=?lexeme"
+  when="relation.lexeme id=?lexeme predicate=?predicate source=?source"
+  emit="ground.native_relation_hint_route ref.goal=?goal ref.receipt=?receipt string.subject=?subject string.predicate=?predicate source=?source"

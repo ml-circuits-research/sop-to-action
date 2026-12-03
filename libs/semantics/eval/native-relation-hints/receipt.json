@@ -1,0 +1,148 @@
+{
+  "fixtureSha256": "82250846dcedb0b937c6b3f7e4c89540b241542503edbb4621abe965a6c92f02",
+  "policySha256": "0276f72988d6286aa3fbcd20d6b2f7a10e5b02f648debd48878c21cab4e3861b",
+  "routesSha256": "fc6942ec83042116dffe72f04cc90abdb0697800eb15817c4a135717c8ddbd5d",
+  "modePolicySha256": "16edfbf07ff74a67609ecc5de3eaebee94a867888114f86ff1638e268e7f4321",
+  "store": "frozen synthetic in-memory graph",
+  "cases": [
+    {
+      "name": "indexed property",
+      "hidden": true,
+      "strictHints": 0,
+      "exploratoryHints": 1,
+      "hintsRecoveringHidden": 1,
+      "hintsUnverifiedInFixture": 0,
+      "profileReads": 2
+    },
+    {
+      "name": "government",
+      "hidden": true,
+      "strictHints": 0,
+      "exploratoryHints": 1,
+      "hintsRecoveringHidden": 1,
+      "hintsUnverifiedInFixture": 0,
+      "profileReads": 2
+    },
+    {
+      "name": "currency",
+      "hidden": true,
+      "strictHints": 0,
+      "exploratoryHints": 1,
+      "hintsRecoveringHidden": 1,
+      "hintsUnverifiedInFixture": 0,
+      "profileReads": 2
+    },
+    {
+      "name": "film",
+      "hidden": true,
+      "strictHints": 0,
+      "exploratoryHints": 1,
+      "hintsRecoveringHidden": 1,
+      "hintsUnverifiedInFixture": 0,
+      "profileReads": 2
+    },
+    {
+      "name": "literature",
+      "hidden": true,
+      "strictHints": 0,
+      "exploratoryHints": 1,
+      "hintsRecoveringHidden": 1,
+      "hintsUnverifiedInFixture": 0,
+      "profileReads": 2
+    },
+    {
+      "name": "language",
+      "hidden": false,
+      "strictHints": 0,
+      "exploratoryHints": 1,
+      "hintsRecoveringHidden": 0,
+      "hintsUnverifiedInFixture": 1,
+      "profileReads": 2
+    },
+    {
+      "name": "unrelated profiles",
+      "hidden": true,
+      "strictHints": 0,
+      "exploratoryHints": 0,
+      "hintsRecoveringHidden": 0,
+      "hintsUnverifiedInFixture": 0,
+      "profileReads": 2
+    },
+    {
+      "name": "no profile",
+      "hidden": true,
+      "strictHints": 0,
+      "exploratoryHints": 0,
+      "hintsRecoveringHidden": 0,
+      "hintsUnverifiedInFixture": 0,
+      "profileReads": 1
+    },
+    {
+      "name": "removed peer evidence",
+      "hidden": true,
+      "strictHints": 0,
+      "exploratoryHints": 0,
+      "hintsRecoveringHidden": 0,
+      "hintsUnverifiedInFixture": 0,
+      "profileReads": 2
+    },
+    {
+      "name": "other source only",
+      "hidden": true,
+      "strictHints": 0,
+      "exploratoryHints": 0,
+      "hintsRecoveringHidden": 0,
+      "hintsUnverifiedInFixture": 0,
+      "profileReads": 2
+    },
+    {
+      "name": "exact evidence retained",
+      "hidden": false,
+      "strictHints": 0,
+      "exploratoryHints": 0,
+      "hintsRecoveringHidden": 0,
+      "hintsUnverifiedInFixture": 0,
+      "profileReads": 0
+    },
+    {
+      "name": "unresolved alias",
+      "hidden": false,
+      "strictHints": 0,
+      "exploratoryHints": 0,
+      "hintsRecoveringHidden": 0,
+      "hintsUnverifiedInFixture": 0,
+      "profileReads": 0
+    },
+    {
+      "name": "unlicensed syntax",
+      "hidden": false,
+      "strictHints": 0,
+      "exploratoryHints": 0,
+      "hintsRecoveringHidden": 0,
+      "hintsUnverifiedInFixture": 0,
+      "profileReads": 0
+    },
+    {
+      "name": "profile overflow",
+      "hidden": true,
+      "strictHints": 0,
+      "exploratoryHints": 0,
+      "hintsRecoveringHidden": 0,
+      "hintsUnverifiedInFixture": 0,
+      "profileReads": 1
+    }
+  ],
+  "total": {
+    "cases": 14,
+    "hidden": 10,
+    "strictHints": 0,
+    "exploratoryHints": 6,
+    "hintsRecoveringHidden": 5,
+    "hintsUnverifiedInFixture": 1,
+    "strictExtraProfileReads": 0,
+    "exploratoryExtraProfileReads": 20,
+    "divergentCanonicalA2": 0,
+    "divergentA3": 0,
+    "unsupportedAssertedEdges": 0
+  }
+}

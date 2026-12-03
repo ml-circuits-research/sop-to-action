@@ -1,0 +1,526 @@
+{
+  "sqliteSha256": "e6863f127a44797858b098ceaa2a36a87bb62d4a7bc1488fbc5b16e9e628c4ff",
+  "panel": "subjects with an observed requested predicate, deliberately masked at replay",
+  "runnerSha256": "ecf2e5fc6235969057bab532f90a7518f2858f9a811ac170ae251852ce1e4226",
+  "policySha256": "0276f72988d6286aa3fbcd20d6b2f7a10e5b02f648debd48878c21cab4e3861b",
+  "routesSha256": "fc6942ec83042116dffe72f04cc90abdb0697800eb15817c4a135717c8ddbd5d",
+  "modePolicySha256": "16edfbf07ff74a67609ecc5de3eaebee94a867888114f86ff1638e268e7f4321",
+  "sourceSha256": {
+    "wikidata5m": "523e37015143a4903df6cc5159fa668a9aca6d16449ca97784cb7af0d4e1fa8d"
+  },
+  "cases": [
+    {
+      "property": "capital",
+      "predicate": "http://www.wikidata.org/prop/direct/P36",
+      "source": "wikidata5m",
+      "sampledSubjects": 384,
+      "peers": [
+        "http://www.wikidata.org/entity/Q109289",
+        "http://www.wikidata.org/entity/Q1070481",
+        "http://www.wikidata.org/entity/Q104257",
+        "http://www.wikidata.org/entity/Q108106",
+        "http://www.wikidata.org/entity/Q1053723",
+        "http://www.wikidata.org/entity/Q100082",
+        "http://www.wikidata.org/entity/Q109651",
+        "http://www.wikidata.org/entity/Q1009",
+        "http://www.wikidata.org/entity/Q10449",
+        "http://www.wikidata.org/entity/Q1066809",
+        "http://www.wikidata.org/entity/Q10559",
+        "http://www.wikidata.org/entity/Q108418",
+        "http://www.wikidata.org/entity/Q10469",
+        "http://www.wikidata.org/entity/Q1049",
+        "http://www.wikidata.org/entity/Q1046126",
+        "http://www.wikidata.org/entity/Q10434"
+      ],
+      "targets": [
+        {
+          "subject": "http://www.wikidata.org/entity/Q109155",
+          "label": "Carson County",
+          "admitted": true,
+          "exploratoryHints": 6,
+          "extraProfileReads": 17
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1033",
+          "label": "Nigeria",
+          "admitted": true,
+          "exploratoryHints": 0,
+          "extraProfileReads": 1
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q109204",
+          "label": "Comal County",
+          "admitted": true,
+          "exploratoryHints": 9,
+          "extraProfileReads": 17
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q109447",
+          "label": "Crane County",
+          "admitted": true,
+          "exploratoryHints": 6,
+          "extraProfileReads": 17
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1032358",
+          "label": "canton of Roisel",
+          "admitted": true,
+          "exploratoryHints": 7,
+          "extraProfileReads": 17
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q104926",
+          "label": "Uppsala County",
+          "admitted": true,
+          "exploratoryHints": 5,
+          "extraProfileReads": 17
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1027327",
+          "label": "Xinle City",
+          "admitted": true,
+          "exploratoryHints": 6,
+          "extraProfileReads": 17
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q10493",
+          "label": "Neuburg-Schrobenhausen District",
+          "admitted": true,
+          "exploratoryHints": 9,
+          "extraProfileReads": 17
+        }
+      ]
+    },
+    {
+      "property": "currency",
+      "predicate": "http://www.wikidata.org/prop/direct/P38",
+      "source": "wikidata5m",
+      "sampledSubjects": 384,
+      "peers": [
+        "http://www.wikidata.org/entity/Q1032",
+        "http://www.wikidata.org/entity/Q29999",
+        "http://www.wikidata.org/entity/Q28025",
+        "http://www.wikidata.org/entity/Q105313",
+        "http://www.wikidata.org/entity/Q1183",
+        "http://www.wikidata.org/entity/Q253094",
+        "http://www.wikidata.org/entity/Q206411",
+        "http://www.wikidata.org/entity/Q2895",
+        "http://www.wikidata.org/entity/Q298",
+        "http://www.wikidata.org/entity/Q210036",
+        "http://www.wikidata.org/entity/Q2415901",
+        "http://www.wikidata.org/entity/Q13353",
+        "http://www.wikidata.org/entity/Q1020",
+        "http://www.wikidata.org/entity/Q26988",
+        "http://www.wikidata.org/entity/Q330756",
+        "http://www.wikidata.org/entity/Q154849"
+      ],
+      "targets": [
+        {
+          "subject": "http://www.wikidata.org/entity/Q212056",
+          "label": "Mongolian People's Republic",
+          "admitted": true,
+          "exploratoryHints": 2,
+          "extraProfileReads": 17
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q26253",
+          "label": "Madeira",
+          "admitted": true,
+          "exploratoryHints": 0,
+          "extraProfileReads": 17
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q217196",
+          "label": "Crown of Castile",
+          "admitted": true,
+          "exploratoryHints": 0,
+          "extraProfileReads": 17
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q163239",
+          "label": "Balochistan",
+          "admitted": true,
+          "exploratoryHints": 0,
+          "extraProfileReads": 17
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q130229",
+          "label": "Georgian SSR",
+          "admitted": true,
+          "exploratoryHints": 1,
+          "extraProfileReads": 17
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q131337",
+          "label": "Azerbaijan Soviet Socialist Republic",
+          "admitted": true,
+          "exploratoryHints": 1,
+          "extraProfileReads": 17
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q13116",
+          "label": "Benelux",
+          "admitted": true,
+          "exploratoryHints": 0,
+          "extraProfileReads": 17
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1005",
+          "label": "The Gambia",
+          "admitted": true,
+          "exploratoryHints": 0,
+          "extraProfileReads": 1
+        }
+      ]
+    },
+    {
+      "property": "official language",
+      "predicate": "http://www.wikidata.org/prop/direct/P37",
+      "source": "wikidata5m",
+      "sampledSubjects": 384,
+      "peers": [
+        "http://www.wikidata.org/entity/Q1240096",
+        "http://www.wikidata.org/entity/Q183021",
+        "http://www.wikidata.org/entity/Q132856",
+        "http://www.wikidata.org/entity/Q1095",
+        "http://www.wikidata.org/entity/Q158445",
+        "http://www.wikidata.org/entity/Q1631311",
+        "http://www.wikidata.org/entity/Q1028",
+        "http://www.wikidata.org/entity/Q188553",
+        "http://www.wikidata.org/entity/Q12755",
+        "http://www.wikidata.org/entity/Q1001927",
+        "http://www.wikidata.org/entity/Q12771",
+        "http://www.wikidata.org/entity/Q177773",
+        "http://www.wikidata.org/entity/Q1129564",
+        "http://www.wikidata.org/entity/Q172640",
+        "http://www.wikidata.org/entity/Q165040",
+        "http://www.wikidata.org/entity/Q1001783"
+      ],
+      "targets": [
+        {
+          "subject": "http://www.wikidata.org/entity/Q120730",
+          "label": "Kyoto Prefecture",
+          "admitted": true,
+          "exploratoryHints": 0,
+          "extraProfileReads": 1
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1448131",
+          "label": "Italian protectorate of Albania",
+          "admitted": true,
+          "exploratoryHints": 1,
+          "extraProfileReads": 17
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q149805",
+          "label": "Kingdom of Iraq",
+          "admitted": true,
+          "exploratoryHints": 1,
+          "extraProfileReads": 17
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q189",
+          "label": "Iceland",
+          "admitted": true,
+          "exploratoryHints": 0,
+          "extraProfileReads": 1
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q17834",
+          "label": "Rebstein",
+          "admitted": true,
+          "exploratoryHints": 5,
+          "extraProfileReads": 17
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1108445",
+          "label": "Kievan Rus'",
+          "admitted": true,
+          "exploratoryHints": 2,
+          "extraProfileReads": 17
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1844",
+          "label": "Vaduz",
+          "admitted": true,
+          "exploratoryHints": 0,
+          "extraProfileReads": 17
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1180",
+          "label": "Jammu and Kashmir",
+          "admitted": true,
+          "exploratoryHints": 0,
+          "extraProfileReads": 17
+        }
+      ]
+    },
+    {
+      "property": "motto",
+      "predicate": "http://www.wikidata.org/prop/direct/P1451",
+      "source": "wikidata5m",
+      "sampledSubjects": 0,
+      "peers": [],
+      "targets": []
+    },
+    {
+      "property": "manufacturer",
+      "predicate": "http://www.wikidata.org/prop/direct/P176",
+      "source": "wikidata5m",
+      "sampledSubjects": 328,
+      "peers": [
+        "http://www.wikidata.org/entity/Q235396",
+        "http://www.wikidata.org/entity/Q135321",
+        "http://www.wikidata.org/entity/Q61504",
+        "http://www.wikidata.org/entity/Q1089464",
+        "http://www.wikidata.org/entity/Q29190",
+        "http://www.wikidata.org/entity/Q683041",
+        "http://www.wikidata.org/entity/Q1626706",
+        "http://www.wikidata.org/entity/Q752208",
+        "http://www.wikidata.org/entity/Q3017175",
+        "http://www.wikidata.org/entity/Q751719",
+        "http://www.wikidata.org/entity/Q3087816",
+        "http://www.wikidata.org/entity/Q5551294",
+        "http://www.wikidata.org/entity/Q182172",
+        "http://www.wikidata.org/entity/Q54382",
+        "http://www.wikidata.org/entity/Q48475",
+        "http://www.wikidata.org/entity/Q891786"
+      ],
+      "targets": [
+        {
+          "subject": "http://www.wikidata.org/entity/Q1061441",
+          "label": "Intellivision",
+          "admitted": true,
+          "exploratoryHints": 3,
+          "extraProfileReads": 17
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q62161",
+          "label": "McDonnell Douglas MD-11",
+          "admitted": true,
+          "exploratoryHints": 0,
+          "extraProfileReads": 17
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q4027334",
+          "label": "Casa Grande-class dock landing ship",
+          "admitted": true,
+          "exploratoryHints": 1,
+          "extraProfileReads": 17
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q139289",
+          "label": "Boeing 737 MAX",
+          "admitted": true,
+          "exploratoryHints": 0,
+          "extraProfileReads": 17
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1124097",
+          "label": "Concordia-class cruise ship",
+          "admitted": true,
+          "exploratoryHints": 4,
+          "extraProfileReads": 17
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1532254",
+          "label": "Hunt-class mine countermeasures vessel",
+          "admitted": true,
+          "exploratoryHints": 1,
+          "extraProfileReads": 17
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q218932",
+          "label": "M2 Browning",
+          "admitted": true,
+          "exploratoryHints": 0,
+          "extraProfileReads": 17
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q10227",
+          "label": "Cointreau",
+          "admitted": true,
+          "exploratoryHints": 0,
+          "extraProfileReads": 17
+        }
+      ]
+    },
+    {
+      "property": "director",
+      "predicate": "http://www.wikidata.org/prop/direct/P57",
+      "source": "wikidata5m",
+      "sampledSubjects": 139,
+      "peers": [
+        "http://www.wikidata.org/entity/Q2111133",
+        "http://www.wikidata.org/entity/Q23831",
+        "http://www.wikidata.org/entity/Q272506",
+        "http://www.wikidata.org/entity/Q238235",
+        "http://www.wikidata.org/entity/Q714753",
+        "http://www.wikidata.org/entity/Q5887360",
+        "http://www.wikidata.org/entity/Q207916",
+        "http://www.wikidata.org/entity/Q350405",
+        "http://www.wikidata.org/entity/Q1135966",
+        "http://www.wikidata.org/entity/Q6074",
+        "http://www.wikidata.org/entity/Q212135",
+        "http://www.wikidata.org/entity/Q3225260",
+        "http://www.wikidata.org/entity/Q865612",
+        "http://www.wikidata.org/entity/Q1145690",
+        "http://www.wikidata.org/entity/Q106571",
+        "http://www.wikidata.org/entity/Q550555"
+      ],
+      "targets": [
+        {
+          "subject": "http://www.wikidata.org/entity/Q425628",
+          "label": "'Allo 'Allo!",
+          "admitted": false,
+          "exploratoryHints": 0,
+          "extraProfileReads": 0
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q77522",
+          "label": "Winx Club",
+          "admitted": true,
+          "exploratoryHints": 0,
+          "extraProfileReads": 1
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1079",
+          "label": "Breaking Bad",
+          "admitted": true,
+          "exploratoryHints": 0,
+          "extraProfileReads": 1
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q80044",
+          "label": "Prison Break",
+          "admitted": true,
+          "exploratoryHints": 0,
+          "extraProfileReads": 1
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q494202",
+          "label": "Shortland Street",
+          "admitted": true,
+          "exploratoryHints": 0,
+          "extraProfileReads": 17
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1247718",
+          "label": "Disney anthology television series",
+          "admitted": true,
+          "exploratoryHints": 1,
+          "extraProfileReads": 17
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q751917",
+          "label": "Midsomer Murders",
+          "admitted": true,
+          "exploratoryHints": 5,
+          "extraProfileReads": 17
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q387674",
+          "label": "Final Fantasy VII: Advent Children",
+          "admitted": true,
+          "exploratoryHints": 0,
+          "extraProfileReads": 1
+        }
+      ]
+    },
+    {
+      "property": "author",
+      "predicate": "http://www.wikidata.org/prop/direct/P50",
+      "source": "wikidata5m",
+      "sampledSubjects": 366,
+      "peers": [
+        "http://www.wikidata.org/entity/Q1247790",
+        "http://www.wikidata.org/entity/Q274744",
+        "http://www.wikidata.org/entity/Q16169047",
+        "http://www.wikidata.org/entity/Q503921",
+        "http://www.wikidata.org/entity/Q180736",
+        "http://www.wikidata.org/entity/Q470937",
+        "http://www.wikidata.org/entity/Q681849",
+        "http://www.wikidata.org/entity/Q1210336",
+        "http://www.wikidata.org/entity/Q106199",
+        "http://www.wikidata.org/entity/Q936276",
+        "http://www.wikidata.org/entity/Q62879",
+        "http://www.wikidata.org/entity/Q193417",
+        "http://www.wikidata.org/entity/Q18701944",
+        "http://www.wikidata.org/entity/Q853855",
+        "http://www.wikidata.org/entity/Q7115636",
+        "http://www.wikidata.org/entity/Q674832"
+      ],
+      "targets": [
+        {
+          "subject": "http://www.wikidata.org/entity/Q221211",
+          "label": "Twelfth Night",
+          "admitted": true,
+          "exploratoryHints": 4,
+          "extraProfileReads": 17
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q83186",
+          "label": "Romeo and Juliet",
+          "admitted": true,
+          "exploratoryHints": 5,
+          "extraProfileReads": 17
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q7369552",
+          "label": "Ross O'Carroll-Kelly (character)",
+          "admitted": true,
+          "exploratoryHints": 5,
+          "extraProfileReads": 17
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q219457",
+          "label": "A Journey to the Centre of the Earth",
+          "admitted": true,
+          "exploratoryHints": 1,
+          "extraProfileReads": 17
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q174596",
+          "label": "Moby-Dick",
+          "admitted": true,
+          "exploratoryHints": 4,
+          "extraProfileReads": 17
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q165318",
+          "label": "Crime and Punishment",
+          "admitted": true,
+          "exploratoryHints": 2,
+          "extraProfileReads": 17
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q735744",
+          "label": "Justice League",
+          "admitted": true,
+          "exploratoryHints": 0,
+          "extraProfileReads": 17
+        },
+        {
+          "subject": "http://www.wikidata.org/entity/Q1643098",
+          "label": "Sailor Moon",
+          "admitted": true,
+          "exploratoryHints": 4,
+          "extraProfileReads": 17
+        }
+      ]
+    }
+  ],
+  "total": {
+    "properties": 7,
+    "maskedSubjects": 48,
+    "admittedSubjects": 47,
+    "strictHints": 0,
+    "exploratoryHints": 101,
+    "exploratorySubjectsWithHint": 27,
+    "strictExtraProfileReads": 0,
+    "exploratoryExtraProfileReads": 671,
+    "divergentCanonicalA2": 0,
+    "divergentA3": 0,
+    "unsupportedAssertedEdges": 0
+  }
+}
