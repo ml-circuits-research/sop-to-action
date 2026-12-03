@@ -103,7 +103,6 @@ const proof = [
   unit('second', tail, sourceStart + lead.length + 1, lead.length + 5),
   result + 'reshape_found value=' + quote(shaped) + ' unit=$first unit=$second',
 ];
-const spanPolicy = readFileSync(new URL('../../knowledge/preferences/defaults/span-map.sop', import.meta.url), 'utf8');
 const nativeReceipt = '@receipt.call exec.receipt activation=call operation=tool.reshape scope=tool_execution writes=first writes=second writes=result';
 const verify = '@verify tool.verify_span_map context=$span.map.bullets source=$passage turn=$turn result=$result'
   + ' invocation=$call receipt=$receipt.call unit=$first unit=$second'
@@ -117,7 +116,7 @@ const crossedProof = proof.map(wire => wire.startsWith('@second')
   : wire);
 example('effect_verification', 'crossed-source-occurrence-fails-verification', wires(routed, crossedProof, nativeReceipt),
   '@map tool.span_map_result source=$passage result=$result status=invalid');
-const verifiedProof = wires(routed, proof, spanPolicy, nativeReceipt, verify, verificationReceipt);
+const verifiedProof = wires(routed, proof, nativeReceipt, verify, verificationReceipt);
 example('result_to_reply', 'verified-layout-result-renders-verbatim-value', wires(verifiedProof, map + 'verified unit=$first unit=$second'),
   '@render cnl.render input=$result input=$reshape.found');
 example('result_to_reply', 'unverified-found-result-uses-typed-refusal', wires(verifiedProof, map + 'invalid'),

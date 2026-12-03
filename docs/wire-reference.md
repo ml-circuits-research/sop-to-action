@@ -3608,7 +3608,7 @@ Evidence that the exact tool result satisfied a required effect. This joins a de
 
 ### `plan.reshape_effect_profile`
 
-Selects the span-map verification profile for an authorized reshape layout.
+Selects the span-map verification profile for an authorized reshape layout. Reply selection and effect realization require a single profile for the selected step layout and the exact policy from that profile on the verifier invocation.
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |

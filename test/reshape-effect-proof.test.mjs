@@ -212,6 +212,23 @@ test('realization binds the exact proven map rather than trusting a forged effec
       return [...replace(wires, verified.id, 'invocation', ['$claimed']), { ...actual, id: 'claimed' }];
     },
   ]) assert.equal(success(replay(turn, replyStage, mutate).outputs), false);
+  for (const mutate of [
+    wires => {
+      const actual = wires.find(wire => wire.id === call);
+      const policy = '$span.map.paragraph';
+      const inputs = actual.attrs.input.map(token => token === actual.attrs.context[0] ? policy : token);
+      return replace(replace(wires, call, 'context', [policy]), call, 'input', inputs);
+    },
+    wires => {
+      const profile = wires.find(wire => wire.id === 'reshape.effect_check.bullets');
+      return [...wires, { ...profile, id: 'competing.layout.profile',
+        attrs: { ...profile.attrs, policy: ['$span.map.paragraph'] } }];
+    },
+  ]) {
+    const result = replay(turn, replyStage, mutate);
+    assert.equal(success(result.outputs), false);
+    assert.ok(result.wires.every(wire => wire.type !== 'sem.realized_effect'));
+  }
   const forged = replay(turn, replyStage,
     wires => [...replace(wires, verified.id, 'status', ['invalid']), { ...realized, id: 'claimed.effect' }]);
   assert.equal(success(forged.outputs), false);
