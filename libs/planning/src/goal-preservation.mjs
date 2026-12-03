@@ -19,6 +19,8 @@ const goalAttachments = [
   ['relation_receipt', 'sem.native_relation_receipt'],
   ['relation_evidence', 'sem.native_relation_evidence'],
   ['goal_role_alternative', 'sem.goal_role_alternative'],
+  ['event_frame', 'sem.native_event_frame'],
+  ['event_role', 'sem.native_event_role'],
 ];
 
 /** Preserve one typed A2 interpretation as open planning obligations. */
@@ -37,7 +39,11 @@ export function preserveSemanticGoals(source) {
   validate(wires);
   const goalCount = checkScope(new Circuit(wires));
   const { firings, wires: projected } = runGraphProgram([...wires, ...installedPolicy], rules, { addressScope: 'goal_preservation' });
-  const produced = firings.flatMap(firing => firing.produced.filter(wire => outputTypes.has(wire.type)));
+  const producedById = new Map();
+  for (const firing of firings) {
+    for (const wire of firing.produced) if (outputTypes.has(wire.type)) producedById.set(wire.id, wire);
+  }
+  const produced = [...producedById.values()];
   check(produced.every(wire => !occupied.has(wire.id)), 'generated address conflicts with A2 evidence');
   validate(produced, wires);
   const circuit = new Circuit([...wires, ...produced]);

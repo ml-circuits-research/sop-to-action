@@ -50,3 +50,6 @@
 @plan.goal_gap core.type of=plan.goal_gap closed=true
 @plan.goal_gap.goal core.slot of=plan.goal_gap key=goal kind=ref type=sem.request_goal required=true
 @plan.goal_gap.reason core.slot of=plan.goal_gap key=reason kind=atom enum=predicate_missing enum=unattached_clauses enum=dependent_scope_open enum=participant_reference_open required=true
+
+@plan.goal_obligation.event_frame core.slot of=plan.goal_obligation key=event_frame kind=ref type=sem.native_event_frame many=true
+@plan.goal_obligation.event_role core.slot of=plan.goal_obligation key=event_role kind=ref type=sem.native_event_role many=true

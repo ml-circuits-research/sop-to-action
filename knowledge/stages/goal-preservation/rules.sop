@@ -75,3 +75,11 @@
   collect="plan.goal_obligation turn=?turn as=?obligations"
   collect="plan.goal_constraint_alternative turn=?turn as=?alternatives"
   emit="plan.goal_preservation ref.turn=?turn ref.outcome=?outcome status=?status atoms.reason=?reason refs.goal_group=?group refs.obligation=?obligations refs.constraint_alternative=?alternatives"
+
+# Add only admitted opt-in event evidence. The original obligation address
+# and the ordinary receipt and alternatives retain their existing bindings.
+@goal_preservation.event_evidence graph.rule stage=6
+  when="plan.goal_obligation id=?obligation goal=?goal turn=?turn clause=?clause candidate=?candidate"
+  collect="sem.native_event_frame goal=?goal turn=?turn clause=?clause candidate=?candidate min_count=1 as=?events"
+  collect="sem.native_event_role inside.event=?events as=?roles"
+  update="plan.goal_obligation at=?obligation refs.event_frame=?events refs.event_role=?roles"
