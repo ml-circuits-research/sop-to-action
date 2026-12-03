@@ -1,0 +1,642 @@
+@wikidata5m.property.P6 relation.lexeme head="head of government" predicate="http://www.wikidata.org/prop/direct/P6" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P16 relation.lexeme head="transport network" predicate="http://www.wikidata.org/prop/direct/P16" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P17 relation.lexeme head="country" predicate="http://www.wikidata.org/prop/direct/P17" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P19 relation.lexeme head="place of birth" predicate="http://www.wikidata.org/prop/direct/P19" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P20 relation.lexeme head="place of death" predicate="http://www.wikidata.org/prop/direct/P20" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P21 relation.lexeme head="sex or gender" predicate="http://www.wikidata.org/prop/direct/P21" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P22 relation.lexeme head="father" predicate="http://www.wikidata.org/prop/direct/P22" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P25 relation.lexeme head="mother" predicate="http://www.wikidata.org/prop/direct/P25" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P26 relation.lexeme head="spouse" predicate="http://www.wikidata.org/prop/direct/P26" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P27 relation.lexeme head="country of citizenship" predicate="http://www.wikidata.org/prop/direct/P27" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P30 relation.lexeme head="continent" predicate="http://www.wikidata.org/prop/direct/P30" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P31 relation.lexeme head="instance of" predicate="http://www.wikidata.org/prop/direct/P31" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P35 relation.lexeme head="head of state" predicate="http://www.wikidata.org/prop/direct/P35" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P36 relation.lexeme head="capital" predicate="http://www.wikidata.org/prop/direct/P36" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P37 relation.lexeme head="official language" predicate="http://www.wikidata.org/prop/direct/P37" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P38 relation.lexeme head="currency" predicate="http://www.wikidata.org/prop/direct/P38" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P39 relation.lexeme head="position held" predicate="http://www.wikidata.org/prop/direct/P39" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P40 relation.lexeme head="child" predicate="http://www.wikidata.org/prop/direct/P40" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P47 relation.lexeme head="shares border with" predicate="http://www.wikidata.org/prop/direct/P47" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P50 relation.lexeme head="author" predicate="http://www.wikidata.org/prop/direct/P50" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P53 relation.lexeme head="family" predicate="http://www.wikidata.org/prop/direct/P53" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P54 relation.lexeme head="member of sports team" predicate="http://www.wikidata.org/prop/direct/P54" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P57 relation.lexeme head="director" predicate="http://www.wikidata.org/prop/direct/P57" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P58 relation.lexeme head="screenwriter" predicate="http://www.wikidata.org/prop/direct/P58" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P59 relation.lexeme head="constellation" predicate="http://www.wikidata.org/prop/direct/P59" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P61 relation.lexeme head="discoverer or inventor" predicate="http://www.wikidata.org/prop/direct/P61" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P65 relation.lexeme head="site of astronomical discovery" predicate="http://www.wikidata.org/prop/direct/P65" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P66 relation.lexeme head="ancestral home" predicate="http://www.wikidata.org/prop/direct/P66" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P69 relation.lexeme head="educated at" predicate="http://www.wikidata.org/prop/direct/P69" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P78 relation.lexeme head="top-level Internet domain" predicate="http://www.wikidata.org/prop/direct/P78" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P81 relation.lexeme head="connecting line" predicate="http://www.wikidata.org/prop/direct/P81" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P84 relation.lexeme head="architect" predicate="http://www.wikidata.org/prop/direct/P84" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P85 relation.lexeme head="anthem" predicate="http://www.wikidata.org/prop/direct/P85" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P86 relation.lexeme head="composer" predicate="http://www.wikidata.org/prop/direct/P86" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P87 relation.lexeme head="librettist" predicate="http://www.wikidata.org/prop/direct/P87" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P88 relation.lexeme head="commissioned by" predicate="http://www.wikidata.org/prop/direct/P88" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P91 relation.lexeme head="sexual orientation" predicate="http://www.wikidata.org/prop/direct/P91" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P92 relation.lexeme head="main regulatory text" predicate="http://www.wikidata.org/prop/direct/P92" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P97 relation.lexeme head="noble title" predicate="http://www.wikidata.org/prop/direct/P97" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P98 relation.lexeme head="editor" predicate="http://www.wikidata.org/prop/direct/P98" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P101 relation.lexeme head="field of work" predicate="http://www.wikidata.org/prop/direct/P101" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P102 relation.lexeme head="member of political party" predicate="http://www.wikidata.org/prop/direct/P102" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P103 relation.lexeme head="native language" predicate="http://www.wikidata.org/prop/direct/P103" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P105 relation.lexeme head="taxon rank" predicate="http://www.wikidata.org/prop/direct/P105" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P106 relation.lexeme head="occupation" predicate="http://www.wikidata.org/prop/direct/P106" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P108 relation.lexeme head="employer" predicate="http://www.wikidata.org/prop/direct/P108" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P110 relation.lexeme head="illustrator" predicate="http://www.wikidata.org/prop/direct/P110" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P111 relation.lexeme head="measured physical quantity" predicate="http://www.wikidata.org/prop/direct/P111" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P112 relation.lexeme head="founder" predicate="http://www.wikidata.org/prop/direct/P112" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P113 relation.lexeme head="airline hub" predicate="http://www.wikidata.org/prop/direct/P113" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P114 relation.lexeme head="airline alliance" predicate="http://www.wikidata.org/prop/direct/P114" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P115 relation.lexeme head="home venue" predicate="http://www.wikidata.org/prop/direct/P115" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P118 relation.lexeme head="league or competition" predicate="http://www.wikidata.org/prop/direct/P118" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P119 relation.lexeme head="place of burial" predicate="http://www.wikidata.org/prop/direct/P119" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P121 relation.lexeme head="item operated" predicate="http://www.wikidata.org/prop/direct/P121" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P122 relation.lexeme head="basic form of government" predicate="http://www.wikidata.org/prop/direct/P122" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P123 relation.lexeme head="publisher" predicate="http://www.wikidata.org/prop/direct/P123" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P126 relation.lexeme head="maintained by" predicate="http://www.wikidata.org/prop/direct/P126" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P127 relation.lexeme head="owned by" predicate="http://www.wikidata.org/prop/direct/P127" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P129 relation.lexeme head="physically interacts with" predicate="http://www.wikidata.org/prop/direct/P129" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P131 relation.lexeme head="located in the administrative territorial entity" predicate="http://www.wikidata.org/prop/direct/P131" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P135 relation.lexeme head="movement" predicate="http://www.wikidata.org/prop/direct/P135" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P136 relation.lexeme head="genre" predicate="http://www.wikidata.org/prop/direct/P136" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P137 relation.lexeme head="operator" predicate="http://www.wikidata.org/prop/direct/P137" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P138 relation.lexeme head="named after" predicate="http://www.wikidata.org/prop/direct/P138" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P140 relation.lexeme head="religion or worldview" predicate="http://www.wikidata.org/prop/direct/P140" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P141 relation.lexeme head="IUCN conservation status" predicate="http://www.wikidata.org/prop/direct/P141" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P144 relation.lexeme head="based on" predicate="http://www.wikidata.org/prop/direct/P144" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P149 relation.lexeme head="architectural style" predicate="http://www.wikidata.org/prop/direct/P149" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P150 relation.lexeme head="contains the administrative territorial entity" predicate="http://www.wikidata.org/prop/direct/P150" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P155 relation.lexeme head="follows" predicate="http://www.wikidata.org/prop/direct/P155" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P156 relation.lexeme head="followed by" predicate="http://www.wikidata.org/prop/direct/P156" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P157 relation.lexeme head="killed by" predicate="http://www.wikidata.org/prop/direct/P157" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P159 relation.lexeme head="headquarters location" predicate="http://www.wikidata.org/prop/direct/P159" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P161 relation.lexeme head="cast member" predicate="http://www.wikidata.org/prop/direct/P161" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P162 relation.lexeme head="producer" predicate="http://www.wikidata.org/prop/direct/P162" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P163 relation.lexeme head="flag" predicate="http://www.wikidata.org/prop/direct/P163" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P166 relation.lexeme head="award received" predicate="http://www.wikidata.org/prop/direct/P166" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P167 relation.lexeme head="structure replaced by" predicate="http://www.wikidata.org/prop/direct/P167" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P169 relation.lexeme head="chief executive officer" predicate="http://www.wikidata.org/prop/direct/P169" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P170 relation.lexeme head="creator" predicate="http://www.wikidata.org/prop/direct/P170" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P171 relation.lexeme head="parent taxon" predicate="http://www.wikidata.org/prop/direct/P171" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P172 relation.lexeme head="ethnic group" predicate="http://www.wikidata.org/prop/direct/P172" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P175 relation.lexeme head="performer" predicate="http://www.wikidata.org/prop/direct/P175" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P176 relation.lexeme head="manufacturer" predicate="http://www.wikidata.org/prop/direct/P176" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P177 relation.lexeme head="crosses" predicate="http://www.wikidata.org/prop/direct/P177" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P178 relation.lexeme head="developer" predicate="http://www.wikidata.org/prop/direct/P178" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P179 relation.lexeme head="part of the series" predicate="http://www.wikidata.org/prop/direct/P179" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P180 relation.lexeme head="depicts" predicate="http://www.wikidata.org/prop/direct/P180" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P183 relation.lexeme head="endemic to" predicate="http://www.wikidata.org/prop/direct/P183" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P184 relation.lexeme head="doctoral advisor" predicate="http://www.wikidata.org/prop/direct/P184" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P185 relation.lexeme head="doctoral student" predicate="http://www.wikidata.org/prop/direct/P185" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P186 relation.lexeme head="made from material" predicate="http://www.wikidata.org/prop/direct/P186" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P189 relation.lexeme head="location of discovery" predicate="http://www.wikidata.org/prop/direct/P189" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P190 relation.lexeme head="twinned administrative body" predicate="http://www.wikidata.org/prop/direct/P190" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P193 relation.lexeme head="main building contractor" predicate="http://www.wikidata.org/prop/direct/P193" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P194 relation.lexeme head="legislative body" predicate="http://www.wikidata.org/prop/direct/P194" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P195 relation.lexeme head="collection" predicate="http://www.wikidata.org/prop/direct/P195" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P196 relation.lexeme head="minor planet group" predicate="http://www.wikidata.org/prop/direct/P196" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P197 relation.lexeme head="adjacent station" predicate="http://www.wikidata.org/prop/direct/P197" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P199 relation.lexeme head="organizational division" predicate="http://www.wikidata.org/prop/direct/P199" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P200 relation.lexeme head="inflows" predicate="http://www.wikidata.org/prop/direct/P200" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P201 relation.lexeme head="outflows" predicate="http://www.wikidata.org/prop/direct/P201" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P205 relation.lexeme head="basin country" predicate="http://www.wikidata.org/prop/direct/P205" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P206 relation.lexeme head="located in or next to body of water" predicate="http://www.wikidata.org/prop/direct/P206" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P208 relation.lexeme head="executive body" predicate="http://www.wikidata.org/prop/direct/P208" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P209 relation.lexeme head="highest judicial authority" predicate="http://www.wikidata.org/prop/direct/P209" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P210 relation.lexeme head="party chief representative" predicate="http://www.wikidata.org/prop/direct/P210" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P237 relation.lexeme head="coat of arms" predicate="http://www.wikidata.org/prop/direct/P237" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P241 relation.lexeme head="military branch" predicate="http://www.wikidata.org/prop/direct/P241" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P248 relation.lexeme head="stated in" predicate="http://www.wikidata.org/prop/direct/P248" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P263 relation.lexeme head="official residence" predicate="http://www.wikidata.org/prop/direct/P263" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P264 relation.lexeme head="record label" predicate="http://www.wikidata.org/prop/direct/P264" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P272 relation.lexeme head="production company" predicate="http://www.wikidata.org/prop/direct/P272" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P275 relation.lexeme head="copyright license" predicate="http://www.wikidata.org/prop/direct/P275" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P276 relation.lexeme head="location" predicate="http://www.wikidata.org/prop/direct/P276" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P277 relation.lexeme head="programmed in" predicate="http://www.wikidata.org/prop/direct/P277" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P279 relation.lexeme head="subclass of" predicate="http://www.wikidata.org/prop/direct/P279" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P282 relation.lexeme head="writing system" predicate="http://www.wikidata.org/prop/direct/P282" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P286 relation.lexeme head="head coach" predicate="http://www.wikidata.org/prop/direct/P286" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P287 relation.lexeme head="designed by" predicate="http://www.wikidata.org/prop/direct/P287" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P289 relation.lexeme head="vessel class" predicate="http://www.wikidata.org/prop/direct/P289" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P291 relation.lexeme head="place of publication" predicate="http://www.wikidata.org/prop/direct/P291" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P306 relation.lexeme head="operating system" predicate="http://www.wikidata.org/prop/direct/P306" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P344 relation.lexeme head="director of photography" predicate="http://www.wikidata.org/prop/direct/P344" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P355 relation.lexeme head="child organization or unit" predicate="http://www.wikidata.org/prop/direct/P355" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P358 relation.lexeme head="discography" predicate="http://www.wikidata.org/prop/direct/P358" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P360 relation.lexeme head="is a list of" predicate="http://www.wikidata.org/prop/direct/P360" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P361 relation.lexeme head="part of" predicate="http://www.wikidata.org/prop/direct/P361" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P364 relation.lexeme head="original language of film or TV show" predicate="http://www.wikidata.org/prop/direct/P364" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P366 relation.lexeme head="has use" predicate="http://www.wikidata.org/prop/direct/P366" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P371 relation.lexeme head="presenter" predicate="http://www.wikidata.org/prop/direct/P371" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P375 relation.lexeme head="space launch vehicle" predicate="http://www.wikidata.org/prop/direct/P375" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P376 relation.lexeme head="located on astronomical body" predicate="http://www.wikidata.org/prop/direct/P376" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P397 relation.lexeme head="parent astronomical body" predicate="http://www.wikidata.org/prop/direct/P397" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P398 relation.lexeme head="child astronomical body" predicate="http://www.wikidata.org/prop/direct/P398" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P400 relation.lexeme head="platform" predicate="http://www.wikidata.org/prop/direct/P400" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P403 relation.lexeme head="mouth of the watercourse" predicate="http://www.wikidata.org/prop/direct/P403" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P404 relation.lexeme head="game mode" predicate="http://www.wikidata.org/prop/direct/P404" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P406 relation.lexeme head="soundtrack release" predicate="http://www.wikidata.org/prop/direct/P406" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P407 relation.lexeme head="language of work or name" predicate="http://www.wikidata.org/prop/direct/P407" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P408 relation.lexeme head="software engine" predicate="http://www.wikidata.org/prop/direct/P408" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P410 relation.lexeme head="military, police or special rank" predicate="http://www.wikidata.org/prop/direct/P410" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P411 relation.lexeme head="canonization status" predicate="http://www.wikidata.org/prop/direct/P411" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P412 relation.lexeme head="voice type" predicate="http://www.wikidata.org/prop/direct/P412" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P413 relation.lexeme head="position played on team / speciality" predicate="http://www.wikidata.org/prop/direct/P413" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P414 relation.lexeme head="stock exchange" predicate="http://www.wikidata.org/prop/direct/P414" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P415 relation.lexeme head="radio format" predicate="http://www.wikidata.org/prop/direct/P415" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P417 relation.lexeme head="patron saint" predicate="http://www.wikidata.org/prop/direct/P417" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P418 relation.lexeme head="has seal, badge, or sigil" predicate="http://www.wikidata.org/prop/direct/P418" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P421 relation.lexeme head="located in time zone" predicate="http://www.wikidata.org/prop/direct/P421" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P425 relation.lexeme head="field of this occupation" predicate="http://www.wikidata.org/prop/direct/P425" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P427 relation.lexeme head="taxonomic type" predicate="http://www.wikidata.org/prop/direct/P427" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P437 relation.lexeme head="distribution format" predicate="http://www.wikidata.org/prop/direct/P437" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P449 relation.lexeme head="original broadcaster" predicate="http://www.wikidata.org/prop/direct/P449" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P451 relation.lexeme head="unmarried partner" predicate="http://www.wikidata.org/prop/direct/P451" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P452 relation.lexeme head="industry" predicate="http://www.wikidata.org/prop/direct/P452" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P457 relation.lexeme head="foundational text" predicate="http://www.wikidata.org/prop/direct/P457" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P460 relation.lexeme head="said to be the same as" predicate="http://www.wikidata.org/prop/direct/P460" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P461 relation.lexeme head="opposite of" predicate="http://www.wikidata.org/prop/direct/P461" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P462 relation.lexeme head="color" predicate="http://www.wikidata.org/prop/direct/P462" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P463 relation.lexeme head="member of" predicate="http://www.wikidata.org/prop/direct/P463" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P466 relation.lexeme head="occupant" predicate="http://www.wikidata.org/prop/direct/P466" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P467 relation.lexeme head="legislated by" predicate="http://www.wikidata.org/prop/direct/P467" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P469 relation.lexeme head="lake on watercourse" predicate="http://www.wikidata.org/prop/direct/P469" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P479 relation.lexeme head="input device" predicate="http://www.wikidata.org/prop/direct/P479" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P483 relation.lexeme head="recorded at studio or venue" predicate="http://www.wikidata.org/prop/direct/P483" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P485 relation.lexeme head="archives at" predicate="http://www.wikidata.org/prop/direct/P485" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P488 relation.lexeme head="chairperson" predicate="http://www.wikidata.org/prop/direct/P488" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P489 relation.lexeme head="currency sign" predicate="http://www.wikidata.org/prop/direct/P489" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P495 relation.lexeme head="country of origin" predicate="http://www.wikidata.org/prop/direct/P495" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P500 relation.lexeme head="exclave of" predicate="http://www.wikidata.org/prop/direct/P500" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P501 relation.lexeme head="enclave within" predicate="http://www.wikidata.org/prop/direct/P501" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P504 relation.lexeme head="shipping port" predicate="http://www.wikidata.org/prop/direct/P504" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P505 relation.lexeme head="general manager" predicate="http://www.wikidata.org/prop/direct/P505" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P509 relation.lexeme head="cause of death" predicate="http://www.wikidata.org/prop/direct/P509" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P511 relation.lexeme head="honorific prefix" predicate="http://www.wikidata.org/prop/direct/P511" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P512 relation.lexeme head="academic degree" predicate="http://www.wikidata.org/prop/direct/P512" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P516 relation.lexeme head="powered by" predicate="http://www.wikidata.org/prop/direct/P516" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P517 relation.lexeme head="interaction" predicate="http://www.wikidata.org/prop/direct/P517" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P518 relation.lexeme head="applies to part" predicate="http://www.wikidata.org/prop/direct/P518" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P520 relation.lexeme head="armament" predicate="http://www.wikidata.org/prop/direct/P520" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P521 relation.lexeme head="scheduled service destination" predicate="http://www.wikidata.org/prop/direct/P521" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P522 relation.lexeme head="type of orbit" predicate="http://www.wikidata.org/prop/direct/P522" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P523 relation.lexeme head="temporal range start" predicate="http://www.wikidata.org/prop/direct/P523" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P524 relation.lexeme head="temporal range end" predicate="http://www.wikidata.org/prop/direct/P524" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P527 relation.lexeme head="has part(s)" predicate="http://www.wikidata.org/prop/direct/P527" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P530 relation.lexeme head="diplomatic relation" predicate="http://www.wikidata.org/prop/direct/P530" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P532 relation.lexeme head="port of registry" predicate="http://www.wikidata.org/prop/direct/P532" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P533 relation.lexeme head="target" predicate="http://www.wikidata.org/prop/direct/P533" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P534 relation.lexeme head="streak color" predicate="http://www.wikidata.org/prop/direct/P534" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P538 relation.lexeme head="mineral fracture" predicate="http://www.wikidata.org/prop/direct/P538" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P541 relation.lexeme head="office contested" predicate="http://www.wikidata.org/prop/direct/P541" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P542 relation.lexeme head="officially opened by" predicate="http://www.wikidata.org/prop/direct/P542" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P543 relation.lexeme head="oath made by" predicate="http://www.wikidata.org/prop/direct/P543" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P545 relation.lexeme head="torch lit by" predicate="http://www.wikidata.org/prop/direct/P545" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P546 relation.lexeme head="docking port" predicate="http://www.wikidata.org/prop/direct/P546" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P547 relation.lexeme head="commemorates" predicate="http://www.wikidata.org/prop/direct/P547" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P551 relation.lexeme head="residence" predicate="http://www.wikidata.org/prop/direct/P551" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P552 relation.lexeme head="handedness" predicate="http://www.wikidata.org/prop/direct/P552" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P553 relation.lexeme head="website account on" predicate="http://www.wikidata.org/prop/direct/P553" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P556 relation.lexeme head="crystal system" predicate="http://www.wikidata.org/prop/direct/P556" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P559 relation.lexeme head="terminus" predicate="http://www.wikidata.org/prop/direct/P559" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P562 relation.lexeme head="central bank/issuer" predicate="http://www.wikidata.org/prop/direct/P562" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P565 relation.lexeme head="crystal habit" predicate="http://www.wikidata.org/prop/direct/P565" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P567 relation.lexeme head="underlies" predicate="http://www.wikidata.org/prop/direct/P567" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P588 relation.lexeme head="coolant" predicate="http://www.wikidata.org/prop/direct/P588" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P598 relation.lexeme head="commander of (DEPRECATED)" predicate="http://www.wikidata.org/prop/direct/P598" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P607 relation.lexeme head="participated in conflict" predicate="http://www.wikidata.org/prop/direct/P607" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P608 relation.lexeme head="exhibition history" predicate="http://www.wikidata.org/prop/direct/P608" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P609 relation.lexeme head="terminus location" predicate="http://www.wikidata.org/prop/direct/P609" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P610 relation.lexeme head="highest point" predicate="http://www.wikidata.org/prop/direct/P610" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P611 relation.lexeme head="religious order" predicate="http://www.wikidata.org/prop/direct/P611" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P612 relation.lexeme head="mother house" predicate="http://www.wikidata.org/prop/direct/P612" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P618 relation.lexeme head="source of energy" predicate="http://www.wikidata.org/prop/direct/P618" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P624 relation.lexeme head="guidance system" predicate="http://www.wikidata.org/prop/direct/P624" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P629 relation.lexeme head="version, edition or translation of" predicate="http://www.wikidata.org/prop/direct/P629" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P631 relation.lexeme head="structural engineer" predicate="http://www.wikidata.org/prop/direct/P631" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P634 relation.lexeme head="team captain" predicate="http://www.wikidata.org/prop/direct/P634" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P636 relation.lexeme head="route of administration" predicate="http://www.wikidata.org/prop/direct/P636" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P641 relation.lexeme head="sport" predicate="http://www.wikidata.org/prop/direct/P641" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P647 relation.lexeme head="drafted by" predicate="http://www.wikidata.org/prop/direct/P647" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P654 relation.lexeme head="direction relative to location" predicate="http://www.wikidata.org/prop/direct/P654" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P655 relation.lexeme head="translator" predicate="http://www.wikidata.org/prop/direct/P655" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P658 relation.lexeme head="tracklist" predicate="http://www.wikidata.org/prop/direct/P658" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P664 relation.lexeme head="organizer" predicate="http://www.wikidata.org/prop/direct/P664" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P669 relation.lexeme head="located on street" predicate="http://www.wikidata.org/prop/direct/P669" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P674 relation.lexeme head="characters" predicate="http://www.wikidata.org/prop/direct/P674" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P676 relation.lexeme head="lyricist" predicate="http://www.wikidata.org/prop/direct/P676" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P681 relation.lexeme head="cell component" predicate="http://www.wikidata.org/prop/direct/P681" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P682 relation.lexeme head="biological process" predicate="http://www.wikidata.org/prop/direct/P682" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P689 relation.lexeme head="afflicts" predicate="http://www.wikidata.org/prop/direct/P689" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P702 relation.lexeme head="encoded by" predicate="http://www.wikidata.org/prop/direct/P702" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P703 relation.lexeme head="found in taxon" predicate="http://www.wikidata.org/prop/direct/P703" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P706 relation.lexeme head="located in/on physical feature" predicate="http://www.wikidata.org/prop/direct/P706" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P708 relation.lexeme head="diocese" predicate="http://www.wikidata.org/prop/direct/P708" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P710 relation.lexeme head="participant" predicate="http://www.wikidata.org/prop/direct/P710" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P720 relation.lexeme head="asteroid spectral type" predicate="http://www.wikidata.org/prop/direct/P720" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P725 relation.lexeme head="voice actor" predicate="http://www.wikidata.org/prop/direct/P725" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P726 relation.lexeme head="candidate" predicate="http://www.wikidata.org/prop/direct/P726" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P734 relation.lexeme head="family name" predicate="http://www.wikidata.org/prop/direct/P734" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P735 relation.lexeme head="given name" predicate="http://www.wikidata.org/prop/direct/P735" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P736 relation.lexeme head="cover art by" predicate="http://www.wikidata.org/prop/direct/P736" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P737 relation.lexeme head="influenced by" predicate="http://www.wikidata.org/prop/direct/P737" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P739 relation.lexeme head="ammunition" predicate="http://www.wikidata.org/prop/direct/P739" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P740 relation.lexeme head="location of formation" predicate="http://www.wikidata.org/prop/direct/P740" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P744 relation.lexeme head="asteroid family" predicate="http://www.wikidata.org/prop/direct/P744" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P747 relation.lexeme head="has version, edition or translation" predicate="http://www.wikidata.org/prop/direct/P747" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P748 relation.lexeme head="appointed by" predicate="http://www.wikidata.org/prop/direct/P748" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P749 relation.lexeme head="parent organization or unit" predicate="http://www.wikidata.org/prop/direct/P749" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P750 relation.lexeme head="distributed by" predicate="http://www.wikidata.org/prop/direct/P750" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P751 relation.lexeme head="introduced feature" predicate="http://www.wikidata.org/prop/direct/P751" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P756 relation.lexeme head="removed feature" predicate="http://www.wikidata.org/prop/direct/P756" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P765 relation.lexeme head="surface played on" predicate="http://www.wikidata.org/prop/direct/P765" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P767 relation.lexeme head="contributor to the creative work or subject" predicate="http://www.wikidata.org/prop/direct/P767" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P768 relation.lexeme head="electoral district" predicate="http://www.wikidata.org/prop/direct/P768" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P769 relation.lexeme head="significant drug interaction" predicate="http://www.wikidata.org/prop/direct/P769" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P770 relation.lexeme head="cause of destruction" predicate="http://www.wikidata.org/prop/direct/P770" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P780 relation.lexeme head="symptoms and signs" predicate="http://www.wikidata.org/prop/direct/P780" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P783 relation.lexeme head="hymenium type" predicate="http://www.wikidata.org/prop/direct/P783" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P787 relation.lexeme head="spore print color" predicate="http://www.wikidata.org/prop/direct/P787" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P788 relation.lexeme head="mushroom ecological type" predicate="http://www.wikidata.org/prop/direct/P788" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P789 relation.lexeme head="edibility" predicate="http://www.wikidata.org/prop/direct/P789" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P790 relation.lexeme head="approved by" predicate="http://www.wikidata.org/prop/direct/P790" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P793 relation.lexeme head="significant event" predicate="http://www.wikidata.org/prop/direct/P793" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P795 relation.lexeme head="located on linear feature" predicate="http://www.wikidata.org/prop/direct/P795" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P797 relation.lexeme head="authority" predicate="http://www.wikidata.org/prop/direct/P797" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P800 relation.lexeme head="notable work" predicate="http://www.wikidata.org/prop/direct/P800" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P802 relation.lexeme head="student" predicate="http://www.wikidata.org/prop/direct/P802" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P803 relation.lexeme head="professorship" predicate="http://www.wikidata.org/prop/direct/P803" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P805 relation.lexeme head="statement is subject of" predicate="http://www.wikidata.org/prop/direct/P805" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P807 relation.lexeme head="separated from" predicate="http://www.wikidata.org/prop/direct/P807" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P812 relation.lexeme head="academic major" predicate="http://www.wikidata.org/prop/direct/P812" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P822 relation.lexeme head="mascot" predicate="http://www.wikidata.org/prop/direct/P822" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P825 relation.lexeme head="dedicated to" predicate="http://www.wikidata.org/prop/direct/P825" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P826 relation.lexeme head="tonality" predicate="http://www.wikidata.org/prop/direct/P826" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P828 relation.lexeme head="has cause" predicate="http://www.wikidata.org/prop/direct/P828" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P831 relation.lexeme head="parent club" predicate="http://www.wikidata.org/prop/direct/P831" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P832 relation.lexeme head="public holiday" predicate="http://www.wikidata.org/prop/direct/P832" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P833 relation.lexeme head="interchange station" predicate="http://www.wikidata.org/prop/direct/P833" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P834 relation.lexeme head="train depot" predicate="http://www.wikidata.org/prop/direct/P834" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P837 relation.lexeme head="day in year for periodic occurrence" predicate="http://www.wikidata.org/prop/direct/P837" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P840 relation.lexeme head="narrative location" predicate="http://www.wikidata.org/prop/direct/P840" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P841 relation.lexeme head="feast day" predicate="http://www.wikidata.org/prop/direct/P841" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P859 relation.lexeme head="sponsor" predicate="http://www.wikidata.org/prop/direct/P859" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P868 relation.lexeme head="foods traditionally associated" predicate="http://www.wikidata.org/prop/direct/P868" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P870 relation.lexeme head="instrumentation" predicate="http://www.wikidata.org/prop/direct/P870" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P872 relation.lexeme head="printed by" predicate="http://www.wikidata.org/prop/direct/P872" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P873 relation.lexeme head="phase point" predicate="http://www.wikidata.org/prop/direct/P873" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P880 relation.lexeme head="CPU" predicate="http://www.wikidata.org/prop/direct/P880" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P885 relation.lexeme head="origin of the watercourse" predicate="http://www.wikidata.org/prop/direct/P885" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P910 relation.lexeme head="topic's main category" predicate="http://www.wikidata.org/prop/direct/P910" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P912 relation.lexeme head="has facility" predicate="http://www.wikidata.org/prop/direct/P912" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P913 relation.lexeme head="notation" predicate="http://www.wikidata.org/prop/direct/P913" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P915 relation.lexeme head="filming location" predicate="http://www.wikidata.org/prop/direct/P915" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P921 relation.lexeme head="main subject" predicate="http://www.wikidata.org/prop/direct/P921" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P922 relation.lexeme head="magnetic ordering" predicate="http://www.wikidata.org/prop/direct/P922" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P923 relation.lexeme head="medical examination" predicate="http://www.wikidata.org/prop/direct/P923" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P924 relation.lexeme head="possible treatment" predicate="http://www.wikidata.org/prop/direct/P924" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P927 relation.lexeme head="anatomical location" predicate="http://www.wikidata.org/prop/direct/P927" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P930 relation.lexeme head="type of electrification" predicate="http://www.wikidata.org/prop/direct/P930" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P931 relation.lexeme head="place served by transport hub" predicate="http://www.wikidata.org/prop/direct/P931" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P937 relation.lexeme head="work location" predicate="http://www.wikidata.org/prop/direct/P937" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P941 relation.lexeme head="inspired by" predicate="http://www.wikidata.org/prop/direct/P941" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P942 relation.lexeme head="theme music" predicate="http://www.wikidata.org/prop/direct/P942" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P943 relation.lexeme head="programmer" predicate="http://www.wikidata.org/prop/direct/P943" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P944 relation.lexeme head="Code of nomenclature" predicate="http://www.wikidata.org/prop/direct/P944" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P945 relation.lexeme head="allegiance" predicate="http://www.wikidata.org/prop/direct/P945" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P972 relation.lexeme head="catalog" predicate="http://www.wikidata.org/prop/direct/P972" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P974 relation.lexeme head="tributary" predicate="http://www.wikidata.org/prop/direct/P974" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P991 relation.lexeme head="successful candidate" predicate="http://www.wikidata.org/prop/direct/P991" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1000 relation.lexeme head="record held" predicate="http://www.wikidata.org/prop/direct/P1000" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1001 relation.lexeme head="applies to jurisdiction" predicate="http://www.wikidata.org/prop/direct/P1001" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1002 relation.lexeme head="engine configuration" predicate="http://www.wikidata.org/prop/direct/P1002" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1018 relation.lexeme head="language regulatory body" predicate="http://www.wikidata.org/prop/direct/P1018" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1026 relation.lexeme head="academic thesis" predicate="http://www.wikidata.org/prop/direct/P1026" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1027 relation.lexeme head="conferred by" predicate="http://www.wikidata.org/prop/direct/P1027" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1028 relation.lexeme head="donated by" predicate="http://www.wikidata.org/prop/direct/P1028" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1029 relation.lexeme head="crew members" predicate="http://www.wikidata.org/prop/direct/P1029" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1032 relation.lexeme head="digital rights management system" predicate="http://www.wikidata.org/prop/direct/P1032" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1034 relation.lexeme head="main food source" predicate="http://www.wikidata.org/prop/direct/P1034" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1035 relation.lexeme head="honorific suffix" predicate="http://www.wikidata.org/prop/direct/P1035" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1037 relation.lexeme head="director / manager" predicate="http://www.wikidata.org/prop/direct/P1037" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1038 relation.lexeme head="relative" predicate="http://www.wikidata.org/prop/direct/P1038" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1040 relation.lexeme head="film editor" predicate="http://www.wikidata.org/prop/direct/P1040" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1049 relation.lexeme head="worshipped by" predicate="http://www.wikidata.org/prop/direct/P1049" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1050 relation.lexeme head="medical condition" predicate="http://www.wikidata.org/prop/direct/P1050" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1056 relation.lexeme head="product or material produced" predicate="http://www.wikidata.org/prop/direct/P1056" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1057 relation.lexeme head="chromosome" predicate="http://www.wikidata.org/prop/direct/P1057" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1060 relation.lexeme head="disease transmission process" predicate="http://www.wikidata.org/prop/direct/P1060" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1064 relation.lexeme head="track gauge" predicate="http://www.wikidata.org/prop/direct/P1064" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1066 relation.lexeme head="student of" predicate="http://www.wikidata.org/prop/direct/P1066" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1068 relation.lexeme head="instruction set" predicate="http://www.wikidata.org/prop/direct/P1068" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1071 relation.lexeme head="location of creation" predicate="http://www.wikidata.org/prop/direct/P1071" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1072 relation.lexeme head="readable file format" predicate="http://www.wikidata.org/prop/direct/P1072" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1073 relation.lexeme head="writable file format" predicate="http://www.wikidata.org/prop/direct/P1073" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1074 relation.lexeme head="fictional or mythical analog of" predicate="http://www.wikidata.org/prop/direct/P1074" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1075 relation.lexeme head="rector" predicate="http://www.wikidata.org/prop/direct/P1075" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1080 relation.lexeme head="from narrative universe" predicate="http://www.wikidata.org/prop/direct/P1080" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1142 relation.lexeme head="political ideology" predicate="http://www.wikidata.org/prop/direct/P1142" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1158 relation.lexeme head="location of landing" predicate="http://www.wikidata.org/prop/direct/P1158" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1165 relation.lexeme head="home world" predicate="http://www.wikidata.org/prop/direct/P1165" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1192 relation.lexeme head="connecting service" predicate="http://www.wikidata.org/prop/direct/P1192" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1196 relation.lexeme head="manner of death" predicate="http://www.wikidata.org/prop/direct/P1196" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1202 relation.lexeme head="carries scientific instrument" predicate="http://www.wikidata.org/prop/direct/P1202" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1264 relation.lexeme head="valid in period" predicate="http://www.wikidata.org/prop/direct/P1264" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1268 relation.lexeme head="represents" predicate="http://www.wikidata.org/prop/direct/P1268" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1269 relation.lexeme head="facet of" predicate="http://www.wikidata.org/prop/direct/P1269" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1283 relation.lexeme head="filmography" predicate="http://www.wikidata.org/prop/direct/P1283" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1290 relation.lexeme head="godparent" predicate="http://www.wikidata.org/prop/direct/P1290" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1299 relation.lexeme head="depicted by" predicate="http://www.wikidata.org/prop/direct/P1299" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1302 relation.lexeme head="primary destinations" predicate="http://www.wikidata.org/prop/direct/P1302" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1303 relation.lexeme head="instrument" predicate="http://www.wikidata.org/prop/direct/P1303" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1304 relation.lexeme head="central bank" predicate="http://www.wikidata.org/prop/direct/P1304" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1308 relation.lexeme head="position holder" predicate="http://www.wikidata.org/prop/direct/P1308" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1312 relation.lexeme head="has facet polytope" predicate="http://www.wikidata.org/prop/direct/P1312" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1313 relation.lexeme head="office held by the head of government" predicate="http://www.wikidata.org/prop/direct/P1313" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1321 relation.lexeme head="municipal affiliation of a Swiss national" predicate="http://www.wikidata.org/prop/direct/P1321" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1322 relation.lexeme head="dual to" predicate="http://www.wikidata.org/prop/direct/P1322" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1327 relation.lexeme head="partner in business or sport" predicate="http://www.wikidata.org/prop/direct/P1327" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1336 relation.lexeme head="territory claimed by" predicate="http://www.wikidata.org/prop/direct/P1336" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1343 relation.lexeme head="described by source" predicate="http://www.wikidata.org/prop/direct/P1343" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1344 relation.lexeme head="participant in" predicate="http://www.wikidata.org/prop/direct/P1344" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1346 relation.lexeme head="winner" predicate="http://www.wikidata.org/prop/direct/P1346" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1347 relation.lexeme head="military casualty classification" predicate="http://www.wikidata.org/prop/direct/P1347" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1365 relation.lexeme head="replaces" predicate="http://www.wikidata.org/prop/direct/P1365" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1366 relation.lexeme head="replaced by" predicate="http://www.wikidata.org/prop/direct/P1366" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1376 relation.lexeme head="capital of" predicate="http://www.wikidata.org/prop/direct/P1376" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1382 relation.lexeme head="partially coincident with" predicate="http://www.wikidata.org/prop/direct/P1382" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1383 relation.lexeme head="contains settlement" predicate="http://www.wikidata.org/prop/direct/P1383" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1387 relation.lexeme head="political alignment" predicate="http://www.wikidata.org/prop/direct/P1387" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1398 relation.lexeme head="structure replaces" predicate="http://www.wikidata.org/prop/direct/P1398" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1399 relation.lexeme head="convicted of" predicate="http://www.wikidata.org/prop/direct/P1399" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1406 relation.lexeme head="script directionality" predicate="http://www.wikidata.org/prop/direct/P1406" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1408 relation.lexeme head="licensed to broadcast to" predicate="http://www.wikidata.org/prop/direct/P1408" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1411 relation.lexeme head="nominated for" predicate="http://www.wikidata.org/prop/direct/P1411" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1412 relation.lexeme head="languages spoken, written or signed" predicate="http://www.wikidata.org/prop/direct/P1412" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1414 relation.lexeme head="GUI toolkit or framework" predicate="http://www.wikidata.org/prop/direct/P1414" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1416 relation.lexeme head="affiliation" predicate="http://www.wikidata.org/prop/direct/P1416" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1419 relation.lexeme head="shape" predicate="http://www.wikidata.org/prop/direct/P1419" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1420 relation.lexeme head="taxon synonym" predicate="http://www.wikidata.org/prop/direct/P1420" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1424 relation.lexeme head="topic has template" predicate="http://www.wikidata.org/prop/direct/P1424" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1427 relation.lexeme head="start point" predicate="http://www.wikidata.org/prop/direct/P1427" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1429 relation.lexeme head="has pet" predicate="http://www.wikidata.org/prop/direct/P1429" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1431 relation.lexeme head="executive producer" predicate="http://www.wikidata.org/prop/direct/P1431" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1433 relation.lexeme head="published in" predicate="http://www.wikidata.org/prop/direct/P1433" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1434 relation.lexeme head="takes place in fictional universe" predicate="http://www.wikidata.org/prop/direct/P1434" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1435 relation.lexeme head="heritage designation" predicate="http://www.wikidata.org/prop/direct/P1435" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1441 relation.lexeme head="present in work" predicate="http://www.wikidata.org/prop/direct/P1441" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1444 relation.lexeme head="destination point" predicate="http://www.wikidata.org/prop/direct/P1444" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1445 relation.lexeme head="fictional universe described in" predicate="http://www.wikidata.org/prop/direct/P1445" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1454 relation.lexeme head="legal form" predicate="http://www.wikidata.org/prop/direct/P1454" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1455 relation.lexeme head="list of works" predicate="http://www.wikidata.org/prop/direct/P1455" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1456 relation.lexeme head="list of monuments" predicate="http://www.wikidata.org/prop/direct/P1456" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1462 relation.lexeme head="standards body" predicate="http://www.wikidata.org/prop/direct/P1462" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1464 relation.lexeme head="category for people born here" predicate="http://www.wikidata.org/prop/direct/P1464" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1478 relation.lexeme head="has immediate cause" predicate="http://www.wikidata.org/prop/direct/P1478" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1479 relation.lexeme head="has contributing factor" predicate="http://www.wikidata.org/prop/direct/P1479" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1531 relation.lexeme head="hybrid of" predicate="http://www.wikidata.org/prop/direct/P1531" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1532 relation.lexeme head="country for sport" predicate="http://www.wikidata.org/prop/direct/P1532" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1533 relation.lexeme head="family name identical to this given name" predicate="http://www.wikidata.org/prop/direct/P1533" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1534 relation.lexeme head="end cause" predicate="http://www.wikidata.org/prop/direct/P1534" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1535 relation.lexeme head="used by" predicate="http://www.wikidata.org/prop/direct/P1535" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1536 relation.lexeme head="immediate cause of" predicate="http://www.wikidata.org/prop/direct/P1536" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1537 relation.lexeme head="contributing factor of" predicate="http://www.wikidata.org/prop/direct/P1537" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1542 relation.lexeme head="has effect" predicate="http://www.wikidata.org/prop/direct/P1542" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1546 relation.lexeme head="motto" predicate="http://www.wikidata.org/prop/direct/P1546" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1547 relation.lexeme head="depends on software" predicate="http://www.wikidata.org/prop/direct/P1547" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1552 relation.lexeme head="has characteristic" predicate="http://www.wikidata.org/prop/direct/P1552" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1557 relation.lexeme head="manifestation of" predicate="http://www.wikidata.org/prop/direct/P1557" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1560 relation.lexeme head="given name version for other gender" predicate="http://www.wikidata.org/prop/direct/P1560" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1568 relation.lexeme head="definition domain" predicate="http://www.wikidata.org/prop/direct/P1568" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1571 relation.lexeme head="codomain" predicate="http://www.wikidata.org/prop/direct/P1571" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1576 relation.lexeme head="lifestyle" predicate="http://www.wikidata.org/prop/direct/P1576" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1582 relation.lexeme head="natural product of taxon" predicate="http://www.wikidata.org/prop/direct/P1582" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1589 relation.lexeme head="lowest point" predicate="http://www.wikidata.org/prop/direct/P1589" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1595 relation.lexeme head="charge" predicate="http://www.wikidata.org/prop/direct/P1595" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1596 relation.lexeme head="penalty" predicate="http://www.wikidata.org/prop/direct/P1596" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1598 relation.lexeme head="consecrator" predicate="http://www.wikidata.org/prop/direct/P1598" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1606 relation.lexeme head="natural reservoir of" predicate="http://www.wikidata.org/prop/direct/P1606" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1637 relation.lexeme head="undercarriage" predicate="http://www.wikidata.org/prop/direct/P1637" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1640 relation.lexeme head="curator" predicate="http://www.wikidata.org/prop/direct/P1640" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1654 relation.lexeme head="wing configuration" predicate="http://www.wikidata.org/prop/direct/P1654" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1656 relation.lexeme head="unveiled by" predicate="http://www.wikidata.org/prop/direct/P1656" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1672 relation.lexeme head="this taxon is source of" predicate="http://www.wikidata.org/prop/direct/P1672" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1678 relation.lexeme head="has vertex figure" predicate="http://www.wikidata.org/prop/direct/P1678" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1704 relation.lexeme head="is pollinator of" predicate="http://www.wikidata.org/prop/direct/P1704" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1716 relation.lexeme head="brand" predicate="http://www.wikidata.org/prop/direct/P1716" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1731 relation.lexeme head="Fach vocal classification" predicate="http://www.wikidata.org/prop/direct/P1731" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1750 relation.lexeme head="name day" predicate="http://www.wikidata.org/prop/direct/P1750" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1789 relation.lexeme head="chief operating officer" predicate="http://www.wikidata.org/prop/direct/P1789" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1792 relation.lexeme head="category of associated people" predicate="http://www.wikidata.org/prop/direct/P1792" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1811 relation.lexeme head="list of episodes" predicate="http://www.wikidata.org/prop/direct/P1811" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1817 relation.lexeme head="addressee" predicate="http://www.wikidata.org/prop/direct/P1817" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1830 relation.lexeme head="owner of" predicate="http://www.wikidata.org/prop/direct/P1830" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1851 relation.lexeme head="partial function domain" predicate="http://www.wikidata.org/prop/direct/P1851" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1855 relation.lexeme head="Wikidata property example" predicate="http://www.wikidata.org/prop/direct/P1855" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1875 relation.lexeme head="represented by" predicate="http://www.wikidata.org/prop/direct/P1875" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1876 relation.lexeme head="vessel" predicate="http://www.wikidata.org/prop/direct/P1876" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1877 relation.lexeme head="after a work by" predicate="http://www.wikidata.org/prop/direct/P1877" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1880 relation.lexeme head="measurement scale" predicate="http://www.wikidata.org/prop/direct/P1880" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1881 relation.lexeme head="list of characters" predicate="http://www.wikidata.org/prop/direct/P1881" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1884 relation.lexeme head="hair color" predicate="http://www.wikidata.org/prop/direct/P1884" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1885 relation.lexeme head="cathedral" predicate="http://www.wikidata.org/prop/direct/P1885" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1889 relation.lexeme head="different from" predicate="http://www.wikidata.org/prop/direct/P1889" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1891 relation.lexeme head="signatory" predicate="http://www.wikidata.org/prop/direct/P1891" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1897 relation.lexeme head="highest note" predicate="http://www.wikidata.org/prop/direct/P1897" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1898 relation.lexeme head="lowest note" predicate="http://www.wikidata.org/prop/direct/P1898" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1906 relation.lexeme head="office held by head of state" predicate="http://www.wikidata.org/prop/direct/P1906" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1923 relation.lexeme head="participating team" predicate="http://www.wikidata.org/prop/direct/P1923" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1950 relation.lexeme head="second family name in Spanish name" predicate="http://www.wikidata.org/prop/direct/P1950" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1956 relation.lexeme head="takeoff and landing capability" predicate="http://www.wikidata.org/prop/direct/P1956" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1990 relation.lexeme head="species kept" predicate="http://www.wikidata.org/prop/direct/P1990" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P1995 relation.lexeme head="health specialty" predicate="http://www.wikidata.org/prop/direct/P1995" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2061 relation.lexeme head="aspect ratio (W:H)" predicate="http://www.wikidata.org/prop/direct/P2061" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2079 relation.lexeme head="fabrication method" predicate="http://www.wikidata.org/prop/direct/P2079" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2094 relation.lexeme head="competition class" predicate="http://www.wikidata.org/prop/direct/P2094" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2098 relation.lexeme head="substitute/deputy/replacement of office/officeholder" predicate="http://www.wikidata.org/prop/direct/P2098" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2152 relation.lexeme head="antiparticle" predicate="http://www.wikidata.org/prop/direct/P2152" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2155 relation.lexeme head="solid solution series with" predicate="http://www.wikidata.org/prop/direct/P2155" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2159 relation.lexeme head="computes solution to" predicate="http://www.wikidata.org/prop/direct/P2159" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2175 relation.lexeme head="medical condition treated" predicate="http://www.wikidata.org/prop/direct/P2175" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2176 relation.lexeme head="drug or therapy used for treatment" predicate="http://www.wikidata.org/prop/direct/P2176" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2184 relation.lexeme head="history of topic" predicate="http://www.wikidata.org/prop/direct/P2184" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2238 relation.lexeme head="official symbol" predicate="http://www.wikidata.org/prop/direct/P2238" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2239 relation.lexeme head="first aid measures" predicate="http://www.wikidata.org/prop/direct/P2239" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2283 relation.lexeme head="uses" predicate="http://www.wikidata.org/prop/direct/P2283" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2286 relation.lexeme head="arterial supply" predicate="http://www.wikidata.org/prop/direct/P2286" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2288 relation.lexeme head="lymphatic drainage" predicate="http://www.wikidata.org/prop/direct/P2288" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2289 relation.lexeme head="venous drainage" predicate="http://www.wikidata.org/prop/direct/P2289" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2291 relation.lexeme head="charted in" predicate="http://www.wikidata.org/prop/direct/P2291" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2293 relation.lexeme head="genetic association" predicate="http://www.wikidata.org/prop/direct/P2293" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2318 relation.lexeme head="debut participant" predicate="http://www.wikidata.org/prop/direct/P2318" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2319 relation.lexeme head="elector" predicate="http://www.wikidata.org/prop/direct/P2319" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2321 relation.lexeme head="general classification of race participants" predicate="http://www.wikidata.org/prop/direct/P2321" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2341 relation.lexeme head="indigenous to" predicate="http://www.wikidata.org/prop/direct/P2341" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2348 relation.lexeme head="time period" predicate="http://www.wikidata.org/prop/direct/P2348" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2354 relation.lexeme head="has list" predicate="http://www.wikidata.org/prop/direct/P2354" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2358 relation.lexeme head="praenomen" predicate="http://www.wikidata.org/prop/direct/P2358" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2360 relation.lexeme head="intended public" predicate="http://www.wikidata.org/prop/direct/P2360" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2365 relation.lexeme head="cognomen" predicate="http://www.wikidata.org/prop/direct/P2365" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2366 relation.lexeme head="agnomen" predicate="http://www.wikidata.org/prop/direct/P2366" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2375 relation.lexeme head="has superpartner" predicate="http://www.wikidata.org/prop/direct/P2375" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2378 relation.lexeme head="issued by" predicate="http://www.wikidata.org/prop/direct/P2378" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2388 relation.lexeme head="position held by head of the organization" predicate="http://www.wikidata.org/prop/direct/P2388" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2389 relation.lexeme head="organization directed by the office or position" predicate="http://www.wikidata.org/prop/direct/P2389" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2408 relation.lexeme head="set in period" predicate="http://www.wikidata.org/prop/direct/P2408" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2416 relation.lexeme head="sports discipline competed in" predicate="http://www.wikidata.org/prop/direct/P2416" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2438 relation.lexeme head="narrator" predicate="http://www.wikidata.org/prop/direct/P2438" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2445 relation.lexeme head="metasubclass of" predicate="http://www.wikidata.org/prop/direct/P2445" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2453 relation.lexeme head="nominee" predicate="http://www.wikidata.org/prop/direct/P2453" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2462 relation.lexeme head="member of the deme" predicate="http://www.wikidata.org/prop/direct/P2462" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2499 relation.lexeme head="league level above" predicate="http://www.wikidata.org/prop/direct/P2499" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2500 relation.lexeme head="league level below" predicate="http://www.wikidata.org/prop/direct/P2500" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2505 relation.lexeme head="carries thoroughfare" predicate="http://www.wikidata.org/prop/direct/P2505" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2512 relation.lexeme head="has spin-off" predicate="http://www.wikidata.org/prop/direct/P2512" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2515 relation.lexeme head="costume designer" predicate="http://www.wikidata.org/prop/direct/P2515" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2522 relation.lexeme head="competition won" predicate="http://www.wikidata.org/prop/direct/P2522" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2541 relation.lexeme head="operating area" predicate="http://www.wikidata.org/prop/direct/P2541" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2546 relation.lexeme head="sidekick of" predicate="http://www.wikidata.org/prop/direct/P2546" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2551 relation.lexeme head="used metre" predicate="http://www.wikidata.org/prop/direct/P2551" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2554 relation.lexeme head="production designer" predicate="http://www.wikidata.org/prop/direct/P2554" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2560 relation.lexeme head="GPU" predicate="http://www.wikidata.org/prop/direct/P2560" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2563 relation.lexeme head="superhuman feature or ability" predicate="http://www.wikidata.org/prop/direct/P2563" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2564 relation.lexeme head="Köppen climate classification" predicate="http://www.wikidata.org/prop/direct/P2564" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2575 relation.lexeme head="measures" predicate="http://www.wikidata.org/prop/direct/P2575" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2578 relation.lexeme head="is the study of" predicate="http://www.wikidata.org/prop/direct/P2578" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2579 relation.lexeme head="studied by" predicate="http://www.wikidata.org/prop/direct/P2579" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2596 relation.lexeme head="culture" predicate="http://www.wikidata.org/prop/direct/P2596" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2597 relation.lexeme head="Gram staining" predicate="http://www.wikidata.org/prop/direct/P2597" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2632 relation.lexeme head="place of detention" predicate="http://www.wikidata.org/prop/direct/P2632" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2633 relation.lexeme head="geography of topic" predicate="http://www.wikidata.org/prop/direct/P2633" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2647 relation.lexeme head="source of material" predicate="http://www.wikidata.org/prop/direct/P2647" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2650 relation.lexeme head="interested in" predicate="http://www.wikidata.org/prop/direct/P2650" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2652 relation.lexeme head="partnership with" predicate="http://www.wikidata.org/prop/direct/P2652" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2670 relation.lexeme head="has part(s) of the class" predicate="http://www.wikidata.org/prop/direct/P2670" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2679 relation.lexeme head="author of foreword" predicate="http://www.wikidata.org/prop/direct/P2679" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2680 relation.lexeme head="author of afterword" predicate="http://www.wikidata.org/prop/direct/P2680" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2700 relation.lexeme head="protocol" predicate="http://www.wikidata.org/prop/direct/P2700" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2743 relation.lexeme head="this zoological name is coordinate with" predicate="http://www.wikidata.org/prop/direct/P2743" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2746 relation.lexeme head="production statistics" predicate="http://www.wikidata.org/prop/direct/P2746" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2770 relation.lexeme head="source of income" predicate="http://www.wikidata.org/prop/direct/P2770" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2789 relation.lexeme head="connects with" predicate="http://www.wikidata.org/prop/direct/P2789" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2813 relation.lexeme head="house publication" predicate="http://www.wikidata.org/prop/direct/P2813" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2820 relation.lexeme head="set cardinality" predicate="http://www.wikidata.org/prop/direct/P2820" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2821 relation.lexeme head="by-product" predicate="http://www.wikidata.org/prop/direct/P2821" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2822 relation.lexeme head="by-product of" predicate="http://www.wikidata.org/prop/direct/P2822" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2828 relation.lexeme head="corporate officer" predicate="http://www.wikidata.org/prop/direct/P2828" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2838 relation.lexeme head="professional name" predicate="http://www.wikidata.org/prop/direct/P2838" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2839 relation.lexeme head="gait" predicate="http://www.wikidata.org/prop/direct/P2839" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2848 relation.lexeme head="Wi-Fi access" predicate="http://www.wikidata.org/prop/direct/P2848" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2849 relation.lexeme head="produced by" predicate="http://www.wikidata.org/prop/direct/P2849" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2851 relation.lexeme head="payment types accepted" predicate="http://www.wikidata.org/prop/direct/P2851" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2852 relation.lexeme head="emergency phone number" predicate="http://www.wikidata.org/prop/direct/P2852" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2853 relation.lexeme head="electrical plug type" predicate="http://www.wikidata.org/prop/direct/P2853" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2860 relation.lexeme head="cites work" predicate="http://www.wikidata.org/prop/direct/P2860" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2868 relation.lexeme head="subject has role" predicate="http://www.wikidata.org/prop/direct/P2868" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2869 relation.lexeme head="record or record progression" predicate="http://www.wikidata.org/prop/direct/P2869" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2872 relation.lexeme head="visitor center" predicate="http://www.wikidata.org/prop/direct/P2872" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2881 relation.lexeme head="promoted" predicate="http://www.wikidata.org/prop/direct/P2881" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2882 relation.lexeme head="relegated" predicate="http://www.wikidata.org/prop/direct/P2882" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2894 relation.lexeme head="day of week" predicate="http://www.wikidata.org/prop/direct/P2894" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2922 relation.lexeme head="month of the year" predicate="http://www.wikidata.org/prop/direct/P2922" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2925 relation.lexeme head="domain of saint or deity" predicate="http://www.wikidata.org/prop/direct/P2925" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2935 relation.lexeme head="connector" predicate="http://www.wikidata.org/prop/direct/P2935" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2936 relation.lexeme head="language used" predicate="http://www.wikidata.org/prop/direct/P2936" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2959 relation.lexeme head="permanent duplicated item" predicate="http://www.wikidata.org/prop/direct/P2959" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2962 relation.lexeme head="title of chess person" predicate="http://www.wikidata.org/prop/direct/P2962" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2974 relation.lexeme head="habitat" predicate="http://www.wikidata.org/prop/direct/P2974" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2976 relation.lexeme head="patronym or matronym for this name" predicate="http://www.wikidata.org/prop/direct/P2976" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2978 relation.lexeme head="wheel arrangement" predicate="http://www.wikidata.org/prop/direct/P2978" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2989 relation.lexeme head="has grammatical case" predicate="http://www.wikidata.org/prop/direct/P2989" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P2992 relation.lexeme head="software quality assurance" predicate="http://www.wikidata.org/prop/direct/P2992" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3015 relation.lexeme head="backup or reserve team or crew" predicate="http://www.wikidata.org/prop/direct/P3015" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3018 relation.lexeme head="located in protected area" predicate="http://www.wikidata.org/prop/direct/P3018" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3019 relation.lexeme head="railway signalling system" predicate="http://www.wikidata.org/prop/direct/P3019" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3022 relation.lexeme head="flag bearer" predicate="http://www.wikidata.org/prop/direct/P3022" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3025 relation.lexeme head="open days" predicate="http://www.wikidata.org/prop/direct/P3025" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3033 relation.lexeme head="package management system" predicate="http://www.wikidata.org/prop/direct/P3033" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3075 relation.lexeme head="official religion" predicate="http://www.wikidata.org/prop/direct/P3075" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3080 relation.lexeme head="game artist" predicate="http://www.wikidata.org/prop/direct/P3080" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3082 relation.lexeme head="destroyed" predicate="http://www.wikidata.org/prop/direct/P3082" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3085 relation.lexeme head="qualifies for event" predicate="http://www.wikidata.org/prop/direct/P3085" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3091 relation.lexeme head="mount" predicate="http://www.wikidata.org/prop/direct/P3091" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3092 relation.lexeme head="film crew member" predicate="http://www.wikidata.org/prop/direct/P3092" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3093 relation.lexeme head="recovered by" predicate="http://www.wikidata.org/prop/direct/P3093" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3094 relation.lexeme head="develops from" predicate="http://www.wikidata.org/prop/direct/P3094" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3095 relation.lexeme head="practiced by" predicate="http://www.wikidata.org/prop/direct/P3095" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3103 relation.lexeme head="has tense" predicate="http://www.wikidata.org/prop/direct/P3103" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3113 relation.lexeme head="does not have part" predicate="http://www.wikidata.org/prop/direct/P3113" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3137 relation.lexeme head="parent peak" predicate="http://www.wikidata.org/prop/direct/P3137" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3150 relation.lexeme head="birthday" predicate="http://www.wikidata.org/prop/direct/P3150" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3161 relation.lexeme head="has grammatical mood" predicate="http://www.wikidata.org/prop/direct/P3161" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3174 relation.lexeme head="art director" predicate="http://www.wikidata.org/prop/direct/P3174" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3179 relation.lexeme head="territory overlaps" predicate="http://www.wikidata.org/prop/direct/P3179" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3189 relation.lexeme head="innervated by" predicate="http://www.wikidata.org/prop/direct/P3189" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3190 relation.lexeme head="innervates" predicate="http://www.wikidata.org/prop/direct/P3190" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3195 relation.lexeme head="league points system" predicate="http://www.wikidata.org/prop/direct/P3195" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3259 relation.lexeme head="intangible cultural heritage status" predicate="http://www.wikidata.org/prop/direct/P3259" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3261 relation.lexeme head="anatomical branch of" predicate="http://www.wikidata.org/prop/direct/P3261" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3262 relation.lexeme head="has anatomical branch" predicate="http://www.wikidata.org/prop/direct/P3262" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3275 relation.lexeme head="storyboard artist" predicate="http://www.wikidata.org/prop/direct/P3275" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3279 relation.lexeme head="statistical leader" predicate="http://www.wikidata.org/prop/direct/P3279" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3300 relation.lexeme head="musical conductor" predicate="http://www.wikidata.org/prop/direct/P3300" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3301 relation.lexeme head="broadcast by" predicate="http://www.wikidata.org/prop/direct/P3301" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3320 relation.lexeme head="board member" predicate="http://www.wikidata.org/prop/direct/P3320" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3342 relation.lexeme head="significant person" predicate="http://www.wikidata.org/prop/direct/P3342" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3349 relation.lexeme head="designed to carry" predicate="http://www.wikidata.org/prop/direct/P3349" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3373 relation.lexeme head="sibling" predicate="http://www.wikidata.org/prop/direct/P3373" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3403 relation.lexeme head="coextensive with" predicate="http://www.wikidata.org/prop/direct/P3403" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3415 relation.lexeme head="start period" predicate="http://www.wikidata.org/prop/direct/P3415" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3416 relation.lexeme head="end period" predicate="http://www.wikidata.org/prop/direct/P3416" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3438 relation.lexeme head="vehicle normally used" predicate="http://www.wikidata.org/prop/direct/P3438" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3448 relation.lexeme head="stepparent" predicate="http://www.wikidata.org/prop/direct/P3448" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3450 relation.lexeme head="sports season of league or competition" predicate="http://www.wikidata.org/prop/direct/P3450" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3461 relation.lexeme head="designated as terrorist by" predicate="http://www.wikidata.org/prop/direct/P3461" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3494 relation.lexeme head="points classification" predicate="http://www.wikidata.org/prop/direct/P3494" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3497 relation.lexeme head="teams classification by time" predicate="http://www.wikidata.org/prop/direct/P3497" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3512 relation.lexeme head="means of locomotion" predicate="http://www.wikidata.org/prop/direct/P3512" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3602 relation.lexeme head="candidacy in election" predicate="http://www.wikidata.org/prop/direct/P3602" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3679 relation.lexeme head="stock market index" predicate="http://www.wikidata.org/prop/direct/P3679" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3701 relation.lexeme head="incarnation of" predicate="http://www.wikidata.org/prop/direct/P3701" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3712 relation.lexeme head="has goal" predicate="http://www.wikidata.org/prop/direct/P3712" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3716 relation.lexeme head="social classification" predicate="http://www.wikidata.org/prop/direct/P3716" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3719 relation.lexeme head="regulated by" predicate="http://www.wikidata.org/prop/direct/P3719" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3730 relation.lexeme head="next higher rank" predicate="http://www.wikidata.org/prop/direct/P3730" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3815 relation.lexeme head="volcano observatory" predicate="http://www.wikidata.org/prop/direct/P3815" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3828 relation.lexeme head="wears" predicate="http://www.wikidata.org/prop/direct/P3828" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3833 relation.lexeme head="diaspora" predicate="http://www.wikidata.org/prop/direct/P3833" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3842 relation.lexeme head="located in the present-day administrative territorial entity" predicate="http://www.wikidata.org/prop/direct/P3842" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3902 relation.lexeme head="had as last meal" predicate="http://www.wikidata.org/prop/direct/P3902" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3912 relation.lexeme head="newspaper format" predicate="http://www.wikidata.org/prop/direct/P3912" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3919 relation.lexeme head="contributed to creative work" predicate="http://www.wikidata.org/prop/direct/P3919" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3938 relation.lexeme head="named by" predicate="http://www.wikidata.org/prop/direct/P3938" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3966 relation.lexeme head="programming paradigm" predicate="http://www.wikidata.org/prop/direct/P3966" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3967 relation.lexeme head="final event" predicate="http://www.wikidata.org/prop/direct/P3967" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3969 relation.lexeme head="signed form" predicate="http://www.wikidata.org/prop/direct/P3969" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3975 relation.lexeme head="general secretary" predicate="http://www.wikidata.org/prop/direct/P3975" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P3989 relation.lexeme head="members have occupation" predicate="http://www.wikidata.org/prop/direct/P3989" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P4000 relation.lexeme head="has fruit type" predicate="http://www.wikidata.org/prop/direct/P4000" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P4043 relation.lexeme head="emulates" predicate="http://www.wikidata.org/prop/direct/P4043" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P4132 relation.lexeme head="linguistic typology" predicate="http://www.wikidata.org/prop/direct/P4132" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P4147 relation.lexeme head="conjugate acid" predicate="http://www.wikidata.org/prop/direct/P4147" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P4149 relation.lexeme head="conjugate base" predicate="http://www.wikidata.org/prop/direct/P4149" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P4151 relation.lexeme head="game mechanics" predicate="http://www.wikidata.org/prop/direct/P4151" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P4185 relation.lexeme head="iconographic symbol" predicate="http://www.wikidata.org/prop/direct/P4185" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P4220 relation.lexeme head="order of battle" predicate="http://www.wikidata.org/prop/direct/P4220" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P4292 relation.lexeme head="possessed by spirit" predicate="http://www.wikidata.org/prop/direct/P4292" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P4312 relation.lexeme head="camera setup" predicate="http://www.wikidata.org/prop/direct/P4312" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P4320 relation.lexeme head="mountains classification" predicate="http://www.wikidata.org/prop/direct/P4320" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P4321 relation.lexeme head="best combative classification" predicate="http://www.wikidata.org/prop/direct/P4321" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P4322 relation.lexeme head="best sprinter classification" predicate="http://www.wikidata.org/prop/direct/P4322" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P4323 relation.lexeme head="young rider classification" predicate="http://www.wikidata.org/prop/direct/P4323" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P4330 relation.lexeme head="contains" predicate="http://www.wikidata.org/prop/direct/P4330" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P4345 relation.lexeme head="director of archaeological fieldwork" predicate="http://www.wikidata.org/prop/direct/P4345" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P4353 relation.lexeme head="nominated by" predicate="http://www.wikidata.org/prop/direct/P4353" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P4379 relation.lexeme head="youth wing" predicate="http://www.wikidata.org/prop/direct/P4379" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P4387 relation.lexeme head="update method" predicate="http://www.wikidata.org/prop/direct/P4387" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P4425 relation.lexeme head="mtDNA haplogroup" predicate="http://www.wikidata.org/prop/direct/P4425" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P4426 relation.lexeme head="Y-DNA Haplogroup" predicate="http://www.wikidata.org/prop/direct/P4426" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P4545 relation.lexeme head="sexually homologous with" predicate="http://www.wikidata.org/prop/direct/P4545" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@wikidata5m.property.P4552 relation.lexeme head="mountain range" predicate="http://www.wikidata.org/prop/direct/P4552" namespace="http://www.wikidata.org/entity/" source=wikidata5m

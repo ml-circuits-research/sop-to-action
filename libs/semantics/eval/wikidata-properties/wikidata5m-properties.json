@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "sqliteSha256": "1057a0ca6977596c7ec8beb1b4371013d23b79540a7708f0d105a27cad096d84",
+  "source": "wikidata5m",
+  "table": "preferred_label",
+  "propertyNamespace": "http://www.wikidata.org/prop/direct/",
+  "predicateCount": 650,
+  "preferredLabelCount": 642,
+  "unnamed": [
+    "P134",
+    "P450",
+    "P642",
+    "P1773",
+    "P1962",
+    "P2157",
+    "P2439",
+    "P3484"
+  ],
+  "catalogSha256": "ac083c835a71da306931fa479ba36dc0031245dd197a6723efede3f5b05979d5"
+}
