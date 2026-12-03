@@ -23,7 +23,7 @@ export function sourceIdentity(item, filename) {
 }
 
 /** Reconstruct A2 from the current and earlier native wires only. */
-export function semanticInput(item) {
+export function semanticInput(item, strategy) {
   evaluateFixture(item);
   const { syntax, position, speaker } = item.current;
   let id = 'official.current';
@@ -31,5 +31,5 @@ export function semanticInput(item) {
   while (ids.has(id)) id += '.next';
   const input = [...syntax, { id, type: 'dialogue.current', attrs: { position: [String(position)], speaker: [speaker] } }];
   const priorFrames = item.prior.map(frame => ({ ...frame, id: item.pool + '/' + item.id + '/m' + frame.position }));
-  return interpretSemanticGoals(input, { priorFrames });
+  return interpretSemanticGoals(input, { priorFrames, strategy });
 }

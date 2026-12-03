@@ -47,3 +47,5 @@ A Sol reviewer saw nine masked A2→A3 cases after the deterministic gates passe
 | P08, P09 | Adequate | Scope relations and open composite goals survived. Unattached clauses remain recoverable through a group reference rather than an explicit per-clause A3 gap. |
 
 All nine were adequate for faithful transfer into planning. Two were adequate specifically because no actionable goal could be justified. The sample gives no estimate of end-to-end task success. [Separate persisted-session and SQLite evidence controls](../session-knowledge/README.md)
+
+For a new A2 strategy, run `node libs/planning/eval/goal-continuity/run.mjs --live-chain --strategy syntax-only-unlinked`. This checks every A3 result against its actual incoming circuit, reports how many A2 inputs changed and compares their feature counts with the frozen suite. Use `--verify-chain` to reproduce the original A2 inputs byte for byte.
