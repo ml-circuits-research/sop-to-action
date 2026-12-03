@@ -8,7 +8,7 @@
 @participant.her sem.participant_reference_form head=her surface=her surface=Her
 
 # A head in this list supplies no independent antecedent in this projection.
-@participant.non_names sem.participant_excluded_heads head=i head=me head=myself head=you head=yourself head=yourselves head=we head=us head=ourselves head=itself head=himself head=herself head=themselves head=oneself head=who head=whom head=which head=what head=this head=that head=these head=those head=there head=one head=ones head=all head=both head=some head=any head=none head=nothing head=anything head=something head=everything head=noone head=nobody head=anyone head=anybody head=someone head=somebody head=everyone head=everybody
+@participant.non_names sem.participant_excluded_heads head=i head=me head=myself head=you head=yourself head=yourselves head=we head=us head=ourselves head=itself head=himself head=herself head=themselves head=oneself head=who head=whom head=which head=what head=this head=that head=these head=those head=there head=one head=ones head=all head=both head=some head=any head=none head=nothing head=anything head=something head=everything head=noone head=nobody head=anyone head=anybody head=someone head=somebody head=everyone head=everybody head=whose head=why head=where head=when head=how head=whether head=whatever head=whichever head=whoever head=whomever head=mine head=yours head=his head=hers head=ours head=theirs head=its head=my head=your head=our head=their head=each head=every head=many head=few head=several head=most head=more head=less
 
 # Subject and direct complement ownership are syntactic claims. Predicative
 # complements of the forms below are outside this participant policy.
@@ -18,3 +18,12 @@
 # A dummy subject and an anaphoric subject can share a form. Abstain in
 # contexts where the native grammar alone is insufficient.
 @participant.it_copular sem.participant_site_exclusion head=it slot=subject verb=am verb=is verb=are verb=was verb=were verb=be verb=been verb=being verb=seem verb=seems verb=seemed
+
+# Both speakers' independent clause forms can introduce potential participants.
+@participant.history.context sem.participant_context_policy source=history form=declarative form=interrogative form=imperative
+# Local clauses are context only when there is one independent statement.
+@participant.local.context sem.participant_context_policy source=local form=declarative
+@participant.recency sem.participant_preference_policy source=history basis=frame_position
+@participant.local_scope sem.participant_preference_policy source=local basis=independent_local_context
+
+@participant.non_referential_modifiers sem.participant_excluded_dependents dependent=which dependent=what dependent=whose dependent=whichever dependent=whatever dependent=each dependent=every dependent=any dependent=all dependent=no dependent=many dependent=few dependent=several

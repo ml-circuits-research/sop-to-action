@@ -17,8 +17,11 @@ const schema = new SchemaValidator([
 const frameType = 'sem.participant_frame';
 const siteType = 'sem.participant_site';
 const optionType = 'sem.participant_option';
-const projectionTypes = new Set([frameType, siteType, optionType]);
+const preferenceType = 'sem.participant_preference';
+const outputTypes = new Set([siteType, optionType, preferenceType]);
+const projectionTypes = new Set([frameType, ...outputTypes]);
 const policyTypes = new Set(catalog.map(({ type }) => type));
+const evidenceTypes = new Set([...projectionTypes, ...policyTypes]);
 const frameFields = ['id', 'position', 'speaker', 'syntax'];
 const wireFields = new Set(['id', 'type', 'attrs']);
 const own = (record, key) => dataValue(record && Object.getOwnPropertyDescriptor(record, key));
@@ -117,10 +120,10 @@ export function projectParticipantOptions(source, { priorFrames = [] } = {}) {
     if (typeof type !== 'string' || typeof id !== 'string' || !id) {
       throw new TypeError('Invalid participant wire address or type');
     }
-    if (policyTypes.has(type) || type.startsWith('ground.participant_')) {
+    if (type.startsWith('ground.participant_')) {
       throw new TypeError('Participant policies and ground evidence are library-owned');
     }
-    return projectionTypes.has(type) ? admitEvidence(wire, type) : { id, type, wire };
+    return evidenceTypes.has(type) ? admitEvidence(wire, type) : { id, type, wire };
   });
   if (new Set(entries.map(({ id }) => id)).size !== entries.length) {
     throw new TypeError('Participant interpretation requires distinct native addresses');
@@ -130,7 +133,7 @@ export function projectParticipantOptions(source, { priorFrames = [] } = {}) {
   const existing = [];
   const originalInput = [];
   for (const entry of entries) {
-    if (projectionTypes.has(entry.type)) existing.push(entry);
+    if (evidenceTypes.has(entry.type)) existing.push(entry);
     else if (archived.has(entry.id) && entry.type.startsWith('syntax.')) existing.push(admitEvidence(entry.wire, entry.type));
     else originalInput.push(entry.wire);
   }
@@ -138,7 +141,7 @@ export function projectParticipantOptions(source, { priorFrames = [] } = {}) {
   const original = base.circuit.wires;
   const [current] = base.circuit.byType('dialogue.current');
   const run = history => runGraphProgram([...original, ...history, ...catalog], rules, { addressScope: 'participant_options' })
-    .wires.filter(({ type }) => type === siteType || type === optionType);
+    .wires.filter(({ type }) => outputTypes.has(type));
   const sites = base.roots.length && attrFirst(current, 'speaker') === 'user' ? run([]) : [];
   const frames = typeof priorFrames === 'function' ? (sites.length ? priorFrames() : []) : priorFrames;
   const history = projectHistory(frames, current, [...original, ...catalog]);
@@ -147,7 +150,9 @@ export function projectParticipantOptions(source, { priorFrames = [] } = {}) {
   const retainedIds = new Set(history.filter(({ id }) => usedFrames.has(id))
     .flatMap(wire => [wire.id, ...attrValues(wire, 'syntax')]));
   const retained = history.filter(({ id }) => retainedIds.has(id));
-  const evidence = [...retained, ...outputs];
+  const usedPolicies = new Set(outputs.flatMap(wire =>
+    ['policy', 'slot_policy', 'context_policy', 'reference_form'].flatMap(slot => attrValues(wire, slot))));
+  const evidence = [...retained, ...catalog.filter(({ id }) => usedPolicies.has(id)), ...outputs];
   if (existing.length && !isDeepStrictEqual(existing, evidence)) {
     throw new TypeError('Invalid or conflicting participant option replay');
   }
@@ -156,11 +161,16 @@ export function projectParticipantOptions(source, { priorFrames = [] } = {}) {
   }
   validate(evidence, original);
   const enriched = new Circuit([...original, ...evidence]);
+  const preferences = outputs.filter(({ type }) => type === preferenceType);
+  const positions = new Map(preferences.map(wire => [attrFirst(wire, 'option'), Number(attrFirst(wire, 'position', '0'))]));
+  const options = outputs.filter(({ type }) => type === optionType);
+  options.sort((left, right) => positions.get(right.id) - positions.get(left.id));
   return {
     ...base,
     circuit: enriched,
     goalCircuits: semanticGoalCircuits(enriched),
     participantSites: outputs.filter(({ type }) => type === siteType),
-    participantOptions: outputs.filter(({ type }) => type === optionType),
+    participantOptions: options,
+    participantPreferences: preferences,
   };
 }

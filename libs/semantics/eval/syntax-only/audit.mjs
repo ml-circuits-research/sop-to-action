@@ -3,6 +3,11 @@ import { attrFirst as field, attrValues, readVal } from '../../../kernel/src/sop
 
 const nativeTypes = new Set(['syntax.clause', 'syntax.nominal', 'syntax.relation', 'syntax.coordination']);
 const requestForms = new Set(['imperative', 'interrogative']);
+const participantOwnership = new Map([
+  ['sem.request_goal', ['sem.participant_site', 'goal']],
+  ['sem.participant_site', ['sem.participant_option', 'site']],
+  ['sem.participant_option', ['sem.participant_preference', 'option']],
+]);
 
 export class SyntaxOnlyError extends Error {}
 
@@ -63,8 +68,7 @@ function auditSlice(circuit, slice, root, group, siblingRoots) {
       const value = readVal(token);
       if (value.kind === 'ref') visited.add(value.v);
     }
-    const ownership = target.type === 'sem.request_goal' ? ['sem.participant_site', 'goal']
-      : target.type === 'sem.participant_site' ? ['sem.participant_option', 'site'] : null;
+    const ownership = participantOwnership.get(target.type);
     if (ownership) {
       const [type, slot] = ownership;
       for (const child of circuit.byType(type)) if (field(child, slot) === id) visited.add(child.id);
@@ -91,7 +95,9 @@ export function measure(input, result) {
   const historicalMatrices = eligible.filter(wire => attrValues(wire, 'verb').length === 1);
   const assistant = input.some(wire => wire.type === 'dialogue.current' && field(wire, 'speaker') === 'assistant');
   const historicalMatrix = !assistant && historicalMatrices.length === 1 ? historicalMatrices[0].id : undefined;
-  check(isDeepStrictEqual(circuit.wires.filter(wire => nativeTypes.has(wire.type)), syntax), 'native_syntax_changed');
+  const archived = new Set(circuit.byType('sem.participant_frame').flatMap(frame => attrValues(frame, 'syntax')));
+  check(isDeepStrictEqual(circuit.wires.filter(wire => nativeTypes.has(wire.type) && !archived.has(wire.id)), syntax),
+    'native_syntax_changed');
   check(selectNativeInput(input).every(wire => isDeepStrictEqual(circuit.get(wire.id), wire)), 'typed_native_input_changed');
   check(isDeepStrictEqual(circuit.byType('sem.interpretation_outcome'), [outcome]), 'native_outcome_inventory');
   check(isDeepStrictEqual(circuit.byType('sem.request_goal'), roots), 'native_root_inventory');

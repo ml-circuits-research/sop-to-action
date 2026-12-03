@@ -1,10 +1,22 @@
+import { readFileSync } from 'node:fs';
 import { Circuit } from '../../kernel/src/circuit.mjs';
-import { readVal } from '../../kernel/src/sop.mjs';
+import { SchemaValidator } from '../../kernel/src/schema-validator.mjs';
+import { attrFirst, parseSop, readVal } from '../../kernel/src/sop.mjs';
 
-const inverseOwnership = [
-  ['sem.request_goal', 'sem.participant_site', 'goal'],
-  ['sem.participant_site', 'sem.participant_option', 'site'],
-];
+const world = name => new URL('../../../knowledge/' + name + '.sop', import.meta.url);
+const ownership = parseSop(readFileSync(world('stages/semantic-outcome/ownership'), 'utf8'));
+const schema = new SchemaValidator(['goal-membership', 'command-roles', 'participant-options']
+  .map(name => world('schema/semantic/' + name)));
+if (!schema.validate(ownership, { strictUnknownTypes: true }).ok) throw new Error('Invalid goal membership policy');
+const inverseOwnership = ownership.map(rule => {
+  const owner = attrFirst(rule, 'owner');
+  const member = attrFirst(rule, 'member');
+  const field = attrFirst(rule, 'field');
+  if (rule.type !== 'sem.goal_membership' || !schema.types.has(owner) || !schema.declaresRefSlot(member, field)) {
+    throw new Error('Undeclared goal membership in ' + rule.id);
+  }
+  return [owner, member, field];
+});
 
 function ownedChildren(circuit) {
   const children = new Map();

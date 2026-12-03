@@ -1,0 +1,3 @@
+@goal_members.sites sem.goal_membership owner=sem.request_goal member=sem.participant_site field=goal
+@goal_members.options sem.goal_membership owner=sem.participant_site member=sem.participant_option field=site
+@goal_members.preferences sem.goal_membership owner=sem.participant_option member=sem.participant_preference field=option

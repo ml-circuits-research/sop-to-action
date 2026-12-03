@@ -1,0 +1,4 @@
+@sem.goal_membership core.type of=sem.goal_membership closed=true
+@sem.goal_membership.owner core.slot of=sem.goal_membership key=owner kind=atom required=true
+@sem.goal_membership.member core.slot of=sem.goal_membership key=member kind=atom required=true
+@sem.goal_membership.field core.slot of=sem.goal_membership key=field kind=atom required=true

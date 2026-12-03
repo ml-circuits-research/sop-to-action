@@ -3,34 +3,94 @@
   when="syntax.clause id=?clause field.var.slot=?nominal fold.verb=?verb"
   when="syntax.nominal id=?nominal fold.head=?head"
   unless="sem.participant_slot_policy id=?policy excluded_verb=?verb"
-  emit="ground.participant_slot ref.clause=?clause ref.nominal=?nominal slot=?slot string.head=?head string.verb=?verb"
+  emit="ground.participant_slot ref.clause=?clause ref.nominal=?nominal slot=?slot string.head=?head string.verb=?verb ref.policy=?policy"
 
 @participant.matrix graph.rule
-  when="sem.participant_frame id=?frame syntax=?clause"
-  when="syntax.clause id=?clause inside.form=\"imperative interrogative declarative\" count.ellipsis=0"
+  when="syntax.clause id=?clause form=?form count.verb=1 count.ellipsis=0"
   unless="syntax.relation to=?clause"
   unless="syntax.coordination conjunct=?clause"
-  emit="ground.participant_matrix ref.frame=?frame ref.clause=?clause"
+  emit="ground.participant_matrix ref.clause=?clause form=?form"
 
-@participant.site graph.rule stage=1
-  when="sem.request_goal id=?goal candidate=?candidate clause=?clause turn=?turn"
-  when="sem.syntax_goal_candidate id=?candidate clause=?clause turn=?turn current=?current"
-  when="dialogue.current id=?current speaker=user"
-  when="ground.participant_slot clause=?clause nominal=?nominal slot=?slot head=?head verb=?verb"
-  when="syntax.nominal id=?nominal head=?surface"
-  when="sem.participant_reference_form head=?head surface=?surface"
-  unless="sem.participant_site_exclusion head=?head slot=?slot verb=?verb"
-  emit="sem.participant_site ref.goal=?goal ref.current=?current ref.clause=?clause ref.nominal=?nominal slot=?slot"
-
-@participant.option graph.rule stage=2
-  when="sem.participant_site id=?site"
-  when="ground.participant_matrix frame=?frame clause=?clause"
-  when="syntax.clause id=?clause form=declarative"
-  unless="ground.participant_matrix frame=?frame different.clause=?clause"
-  when="ground.participant_slot clause=?clause nominal=?nominal slot=?slot head=?head"
+@participant.eligible_slot graph.rule
+  when="ground.participant_slot clause=?clause nominal=?nominal slot=?slot head=?head policy=?policy"
   when="syntax.nominal id=?nominal matches.head=\"^\\\\p{L}\""
   unless="syntax.clause different.id=?clause subject=?nominal"
   unless="syntax.clause different.id=?clause complement=?nominal"
   unless="sem.participant_reference_form head=?head"
   unless="sem.participant_excluded_heads head=?head"
-  emit="sem.participant_option ref.site=?site ref.frame=?frame ref.clause=?clause ref.nominal=?nominal slot=?slot"
+  emit="ground.participant_possible_slot ref.clause=?clause ref.nominal=?nominal slot=?slot ref.policy=?policy"
+
+@participant.eligible_nominal graph.rule stage=1
+  when="ground.participant_possible_slot clause=?clause nominal=?nominal slot=?slot policy=?policy"
+  unless="ground.participant_generic_nominal nominal=?nominal"
+  emit="ground.participant_eligible_slot ref.clause=?clause ref.nominal=?nominal slot=?slot ref.policy=?policy"
+
+@participant.generic_nominal graph.rule
+  when="sem.participant_excluded_dependents dependent=?dependent"
+  when="syntax.nominal id=?nominal fold.dependent=?dependent"
+  emit="ground.participant_generic_nominal ref.nominal=?nominal"
+
+@participant.site graph.rule stage=1
+  when="sem.request_goal id=?goal candidate=?candidate clause=?clause turn=?turn"
+  when="sem.syntax_goal_candidate id=?candidate clause=?clause turn=?turn current=?current"
+  when="dialogue.current id=?current speaker=user"
+  when="ground.participant_slot clause=?clause nominal=?nominal slot=?slot head=?head verb=?verb policy=?policy"
+  when="syntax.nominal id=?nominal head=?surface"
+  when="sem.participant_reference_form id=?reference head=?head surface=?surface"
+  unless="sem.participant_site_exclusion head=?head slot=?slot verb=?verb"
+  emit="sem.participant_site ref.goal=?goal ref.current=?current ref.clause=?clause ref.nominal=?nominal slot=?slot ref.slot_policy=?policy ref.reference_form=?reference"
+
+@participant.local_context graph.rule stage=1
+  when="sem.syntax_goal_candidate id=?candidate current=?current clause=?matrix unattached_clause=?clause"
+  when="ground.participant_matrix clause=?clause form=?form"
+  when="sem.participant_context_policy id=?policy source=local form=?form"
+  emit="ground.participant_local_context ref.current=?current ref.clause=?clause ref.policy=?policy"
+
+@participant.history_option graph.rule stage=2
+  when="sem.participant_site id=?site"
+  when="sem.participant_frame id=?frame syntax=?clause"
+  when="ground.participant_matrix clause=?clause form=?form"
+  when="sem.participant_context_policy id=?context_policy source=history form=?form"
+  when="ground.participant_eligible_slot clause=?clause nominal=?nominal slot=?slot policy=?slot_policy"
+  emit="sem.participant_option ref.site=?site source=history ref.frame=?frame ref.clause=?clause ref.nominal=?nominal slot=?slot ref.slot_policy=?slot_policy ref.context_policy=?context_policy"
+
+@participant.local_option graph.rule stage=2
+  when="sem.participant_site id=?site current=?current"
+  when="ground.participant_local_context current=?current clause=?clause policy=?context_policy"
+  unless="ground.participant_local_context current=?current different.clause=?clause"
+  when="ground.participant_eligible_slot clause=?clause nominal=?nominal slot=?slot policy=?slot_policy"
+  emit="sem.participant_option ref.site=?site source=local ref.current=?current ref.clause=?clause ref.nominal=?nominal slot=?slot ref.slot_policy=?slot_policy ref.context_policy=?context_policy"
+
+@participant.history_position graph.rule stage=3
+  when="sem.participant_option site=?site source=history frame=?frame"
+  when="sem.participant_frame id=?frame position=?position"
+  emit="ground.participant_history_frame ref.site=?site ref.frame=?frame position=?position"
+
+@participant.later_frame graph.rule stage=4
+  when="ground.participant_history_frame site=?site frame=?later position=?position"
+  when="ground.participant_history_frame site=?site frame=?earlier less.position=?position"
+  emit="ground.participant_later_frame ref.site=?site ref.earlier=?earlier ref.later=?later"
+
+@participant.latest_frame graph.rule stage=5
+  when="ground.participant_history_frame site=?site frame=?frame"
+  unless="ground.participant_later_frame site=?site earlier=?frame"
+  emit="ground.participant_latest_frame ref.site=?site ref.frame=?frame"
+
+@participant.recent_preference graph.rule stage=6
+  when="sem.participant_option id=?option site=?site source=history frame=?frame"
+  when="ground.participant_latest_frame site=?site frame=?frame"
+  when="sem.participant_frame id=?frame position=?position"
+  when="sem.participant_preference_policy id=?policy source=history basis=frame_position"
+  emit="sem.participant_preference ref.option=?option tier=most_recent_history ref.policy=?policy position=?position ref.latest_frame=?frame"
+
+@participant.older_preference graph.rule stage=6
+  when="sem.participant_option id=?option site=?site source=history frame=?frame"
+  when="ground.participant_latest_frame site=?site frame=?latest different.frame=?frame"
+  when="sem.participant_frame id=?frame position=?position"
+  when="sem.participant_preference_policy id=?policy source=history basis=frame_position"
+  emit="sem.participant_preference ref.option=?option tier=earlier_history ref.policy=?policy position=?position ref.latest_frame=?latest"
+
+@participant.local_preference graph.rule stage=6
+  when="sem.participant_option id=?option source=local"
+  when="sem.participant_preference_policy id=?policy source=local basis=independent_local_context"
+  emit="sem.participant_preference ref.option=?option tier=local_context ref.policy=?policy"

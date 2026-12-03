@@ -73,7 +73,7 @@ test('a subject can open a site only when owned by a user goal and licensed by i
   }
 });
 
-test('history excludes unattached nominals, reported participants, prior questions and predicative complements', () => {
+test('history accepts an asked-about participant and excludes unattached nominals, reported participants and predicative complements', () => {
   const reported = frame(1, 'assistant',
     '@outer syntax.clause form=declarative verb="reported" subject=$source',
     '@source syntax.nominal head="operator"',
@@ -104,9 +104,10 @@ test('history excludes unattached nominals, reported participants, prior questio
   assert.equal(reads, 1);
   assert.deepEqual(labels(result), [
     ['history.1', 'assistant', 'subject', 'operator'],
+    ['history.3', 'user', 'subject', 'panel'],
     ['history.5', 'assistant', 'subject', 'beacon'],
   ]);
-  assert.equal(result.circuit.byType('sem.participant_frame').length, 2);
+  assert.equal(result.circuit.byType('sem.participant_frame').length, 3);
 });
 
 test('replay rederives evidence, rejects tampering, and keeps a site open without antecedents', () => {
@@ -153,12 +154,101 @@ test('goal slices include only their own inverse participant evidence and its re
     '@other.goal sem.request_goal',
     '@other.site sem.participant_site goal=$other.goal',
     '@other.option sem.participant_option site=$other.site',
+    '@other.preference sem.participant_preference option=$other.option',
   ].join('\n'));
   const slices = semanticGoalCircuits(new Circuit([...result.circuit.wires, ...second]));
   const [original, unrelated] = slices;
   assert.ok(original.get(firstGoal.id));
   assert.ok(!original.get('other.option'));
+  assert.ok(!original.get('other.preference'));
+  assert.ok(unrelated.get('other.preference'));
+  assert.equal(unrelated.byType('sem.participant_preference').length, 1);
   assert.ok(unrelated.get('other.option'));
   assert.ok(!unrelated.get(firstSite.id));
   assert.equal(unrelated.byType('sem.participant_frame').length, 0);
+});
+
+function preferenceByOption(result) {
+  return new Map(result.participantPreferences.map(wire => [field(wire, 'option'), wire]));
+}
+
+test('interrogatives and imperatives from either speaker can introduce prior mentions', () => {
+  for (const speaker of ['user', 'assistant']) {
+    for (const form of ['interrogative', 'imperative']) {
+      const recent = frame(6, speaker,
+        `@clause syntax.clause form=${form} verb="inspect" complement=$target`,
+        '@target syntax.nominal head="actuator"',
+      );
+      const result = interpretSemanticGoals(request(), { priorFrames: [recent, previous] });
+      const [first, ...rest] = result.participantOptions;
+      assert.equal(field(result.circuit.get(field(first, 'nominal')), 'head'), 'actuator');
+      assert.deepEqual(rest.map(wire => field(wire, 'frame')), ['participant.frame.4', 'participant.frame.4']);
+      const preferences = preferenceByOption(result);
+      const top = preferences.get(first.id);
+      assert.equal(field(top, 'tier'), 'most_recent_history');
+      assert.equal(field(top, 'position'), '6');
+      assert.equal(field(top, 'latest_frame'), field(first, 'frame'));
+      assert.ok(rest.every(wire => field(preferences.get(wire.id), 'tier') === 'earlier_history'));
+      const [slice] = result.goalCircuits;
+      assert.ok(slice.get(field(top, 'policy')));
+      assert.ok(slice.get(field(first, 'slot_policy')));
+      assert.ok(slice.get(field(first, 'context_policy')));
+      assert.ok(slice.get(field(result.participantSites[0], 'reference_form')));
+    }
+  }
+});
+
+test('latest eligible frame preserves ties, excludes question operators and quantifiers, and allows multiple independent roots', () => {
+  const recent = frame(5, 'user',
+    '@first syntax.clause form=interrogative verb="inspect" subject=$who complement=$sensor complement=$generic',
+    '@who syntax.nominal head="Who"',
+    '@sensor syntax.nominal head="sensor"',
+    '@generic syntax.nominal head="valve" dependent="which"',
+    '@second syntax.clause form=imperative verb="replace" complement=$controller complement=$quantified',
+    '@controller syntax.nominal head="controller"',
+    '@quantified syntax.nominal head="module" dependent="each"',
+  );
+  const distractor = frame(6, 'assistant',
+    '@only syntax.clause form=interrogative verb="move" subject=$actor complement=$generic',
+    '@actor syntax.nominal head="they"',
+    '@generic syntax.nominal head="anything"',
+  );
+  const inputs = [previous, recent, distractor];
+  const result = interpretSemanticGoals(request(), { priorFrames: inputs });
+  const preferences = preferenceByOption(result);
+  const strongest = result.participantOptions.filter(option => field(preferences.get(option.id), 'tier') === 'most_recent_history');
+  assert.deepEqual(strongest.map(wire => field(result.circuit.get(field(wire, 'nominal')), 'head')).sort(), ['controller', 'sensor']);
+  assert.ok(result.participantPreferences.every(preference => field(preference, 'latest_frame') === 'participant.frame.5'));
+  assert.deepEqual(interpretSemanticGoals(result.circuit.wires, { priorFrames: [...inputs].reverse() }).circuit.wires,
+    result.circuit.wires);
+  const forged = structuredClone(result.circuit.wires);
+  forged.find(wire => wire.type === 'sem.participant_preference').attrs.tier = ['local_context'];
+  assert.throws(() => interpretSemanticGoals(forged, { priorFrames: inputs }), /replay/);
+  const alteredPolicy = structuredClone(result.circuit.wires);
+  alteredPolicy.find(wire => wire.type === 'sem.participant_context_policy').attrs.form = ['declarative'];
+  assert.throws(() => interpretSemanticGoals(alteredPolicy, { priorFrames: inputs }), /replay/);
+});
+
+test('an isolated local statement supplies unordered topic options while multiple or embedded statements abstain', () => {
+  const question = '@clause syntax.clause form=interrogative verb="stopped" subject=$target';
+  const pronoun = '@target syntax.nominal head="it"';
+  const description = '@context_clause syntax.clause form=declarative verb="has" subject=$component';
+  const nominal = '@component syntax.nominal head="lamp"';
+  const result = interpretSemanticGoals(current(question, pronoun, description, nominal), { priorFrames: [previous] });
+  const [local] = result.participantOptions.filter(option => field(option, 'source') === 'local');
+  assert.equal(field(local, 'current'), 'current');
+  assert.equal(field(local, 'frame'), undefined);
+  assert.equal(field(local, 'nominal'), 'component');
+  const localPreference = preferenceByOption(result).get(local.id);
+  assert.equal(field(localPreference, 'tier'), 'local_context');
+  assert.equal(field(localPreference, 'position'), undefined);
+  assert.equal(field(localPreference, 'latest_frame'), undefined);
+  const reversed = interpretSemanticGoals(current(description, nominal, question, pronoun));
+  assert.equal(field(reversed.participantOptions[0], 'nominal'), 'component');
+  for (const extra of [
+    ['@relation syntax.relation from=$clause to=$context_clause marker="when"'],
+    ['@other syntax.clause form=declarative verb="shines" subject=$other_nominal', '@other_nominal syntax.nominal head="bulb"'],
+  ]) {
+    assert.deepEqual(interpretSemanticGoals(current(question, pronoun, description, nominal, ...extra)).participantOptions, []);
+  }
 });

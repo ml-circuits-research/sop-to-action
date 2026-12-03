@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { attrFirst, formatSop, parseSop } from '../../../kernel/src/sop.mjs';
 import { openConversationHistory } from '../../../memory/src/history.mjs';
 import { createNativeSemanticSession } from '../../src/native-session.mjs';
+import { verifyContext } from './audit.mjs';
 import { loadNaturalDialogues } from '../natural-dialogues/inputs.mjs';
 
 const { conversations } = await loadNaturalDialogues();
@@ -16,7 +17,9 @@ const empty = openConversationHistory();
 const [disabled] = parseSop('@control session.syntax_window frames=0');
 const sums = () => ({ conversations: 0, turns: 0, turnsWithPriorSyntax: 0, turnsWithSites: 0,
   priorFramesRead: 0, sites: 0, sitesWithOptions: 0, sitesWithOneOption: 0, sitesWithMultipleOptions: 0,
-  options: 0, turnsWithOptions: 0, turnsWithIdenticalBackendOutput: 0 });
+  options: 0, historicalOptions: 0, localOptions: 0, sitesWithHistory: 0, sitesWithOnlyLocal: 0,
+  sitesWithOneMostRecent: 0, sitesWithTiedMostRecent: 0, sitesWithOlderAlternatives: 0,
+  turnsWithOptions: 0, turnsWithIdenticalBackendOutput: 0 });
 const all = sums();
 const byPool = {};
 const hash = createHash('sha256');
@@ -35,26 +38,23 @@ try {
       assert.deepEqual(local.session, persisted.session);
       assert.deepEqual(local.roots, control.roots);
       assert.deepEqual(local.participantSites, control.participantSites);
-      assert.equal(control.participantOptions.length, 0);
-      const bySite = new Map(local.participantSites.map(wire => [wire.id, 0]));
-      const visited = new Set();
-      for (const option of local.participantOptions) {
-        const siteId = attrFirst(option, 'site');
-        assert.ok(bySite.has(siteId));
-        assert.ok(!visited.has(option.id));
-        visited.add(option.id);
-        bySite.set(siteId, bySite.get(siteId) + 1);
-        const frame = local.circuit.get(attrFirst(option, 'frame'));
-        const position = Number(attrFirst(frame, 'position'));
-        assert.ok(local.session.positionsRead.includes(position));
+      const localOptions = result => result.participantOptions.filter(wire => attrFirst(wire, 'source') === 'local');
+      assert.deepEqual(control.participantOptions, localOptions(local));
+      const readFrames = local.session.positionsRead.map(position => {
         assert.ok(position > 0 && position < current.position);
-        assert.equal(attrFirst(frame, 'key'), previous[position - 1].id);
-        const nominal = local.circuit.get(attrFirst(option, 'nominal'));
-        assert.equal(nominal.type, 'syntax.nominal');
-        const prior = previous[position - 1].syntax;
-        assert.ok(prior.some(wire => wire.type === 'syntax.nominal' && attrFirst(wire, 'head') === attrFirst(nominal, 'head')));
+        return previous[position - 1];
+      });
+      verifyContext(local, current.syntax, readFrames);
+      const bySite = new Map(local.participantSites.map(wire => [wire.id, []]));
+      const options = new Map(local.participantOptions.map(option => [option.id, option]));
+      for (const preference of local.participantPreferences) {
+        const option = options.get(attrFirst(preference, 'option'));
+        bySite.get(attrFirst(option, 'site')).push(attrFirst(preference, 'tier'));
       }
-      const counts = [...bySite.values()];
+      const tiers = [...bySite.values()];
+      const counts = tiers.map(list => list.length);
+      const recent = tiers.map(list => list.filter(tier => tier === 'most_recent_history').length);
+      const localCount = localOptions(local).length;
       for (const count of buckets) {
         count.turns++;
         count.turnsWithPriorSyntax += Number(previous.some(frame => frame.syntax.length));
@@ -65,11 +65,18 @@ try {
         count.sitesWithOneOption += counts.filter(n => n === 1).length;
         count.sitesWithMultipleOptions += counts.filter(n => n > 1).length;
         count.options += local.participantOptions.length;
+        count.historicalOptions += local.participantOptions.length - localCount;
+        count.localOptions += localCount;
+        count.sitesWithHistory += recent.filter(n => n > 0).length;
+        count.sitesWithOneMostRecent += recent.filter(n => n === 1).length;
+        count.sitesWithTiedMostRecent += recent.filter(n => n > 1).length;
+        count.sitesWithOlderAlternatives += tiers.filter(list => list.includes('earlier_history')).length;
+        count.sitesWithOnlyLocal += tiers.filter(list => list.length && list.every(tier => tier === 'local_context')).length;
         count.turnsWithOptions += Number(local.participantOptions.length > 0);
         count.turnsWithIdenticalBackendOutput++;
       }
       hash.update(formatSop(persisted.circuit.wires)).update('\0');
-      previous.push({ id: local.session.frame, syntax: current.syntax });
+      previous.push({ id: local.session.frame, position: current.position, speaker: current.speaker, syntax: current.syntax });
     }
   }
 } finally {
