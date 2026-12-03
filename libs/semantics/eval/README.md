@@ -31,7 +31,7 @@ Both tentative phrases and surface occurrence receipts cross the semantic bounda
 
 `answer.project_fused_content` submits `tool.project_surface_occurrence` after a nominal-owned answer boundary is identified. Its binding publishes `tool.surface_occurrence_result` for downstream use. Two positive cards require the verified original owner, source span, UTF-16 range, text and punctuation gap. Two controls preserve the verified request prefix while forbidding a verified clip after a nonterminal separator or a stale span offset. A separate formatting clause still yields the prefix and requires no projection. [Semantic projection rule](../../../knowledge/stages/syntax-to-semantics/answer-obligation.sop) · [Occurrence binding](../../../knowledge/stages/surface-occurrence/bindings.sop)
 
-Two declared output types had no observed output or positive field check. `sem.discourse_act` and `sem.edit_quantity_constraint` have experimental catalogs. Forty-nine of 60 guarded rules fired at least once. The report lists the unobserved rule IDs and the types with no targeted suppression.
+Three declared output types had no observed output or positive field check in the default suite. The opt-in catalogs exercise `sem.discourse_act`, `sem.edit_quantity_constraint` and `sem.constraint_group_status`. Forty-nine of 60 guarded rules fired at least once. The report lists the unobserved rule IDs and the types with no targeted suppression.
 
 [Standalone discourse experiment](standalone-discourse-transfer/README.md)
 
@@ -41,4 +41,4 @@ Two declared output types had no observed output or positive field check. `sem.d
 node libs/semantics/eval/check-gates.mjs
 ```
 
-The command reports default family metrics, compares the opt-in set strategy on the same core cards, runs the frozen set panel, and verifies that the saved eight-item packet matches the gated outputs byte-for-byte. Symbolic failures or a packet mismatch return a nonzero exit code. Saved judge dispositions appear separately and require the current packet SHA-256 and exactly one disposition per item. Missing or stale review evidence carries no judgment. The command makes no reader or model calls.
+The command reports default family metrics, compares the opt-in set strategy on the same core cards, runs the frozen set panel, and verifies that the saved eight-item packet matches the gated context, request and outputs. A catalog-only change marks matching saved judgments as archived, with zero current approvals and a successful symbolic exit. Symbolic failures or a packet mismatch return a nonzero exit code. Saved judge dispositions appear separately and require the current packet SHA-256 and exactly one disposition per item. Missing or stale review evidence carries no judgment. The command makes no reader or model calls.

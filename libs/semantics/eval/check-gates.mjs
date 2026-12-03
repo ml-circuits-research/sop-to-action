@@ -1,9 +1,9 @@
 import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { compareStageStrategies } from '../../evaluation/compare-strategies.mjs';
 import { editQuantitySetStrategies } from '../src/strategies/edit-quantity.mjs';
+import { inspectReview, packetStatus } from './gate-review.mjs';
 import { formatReport, loadCases, measureFamilies } from './family-metrics.mjs';
 
 const transfer = new URL('./edit-quantity-set-transfer/', import.meta.url);
@@ -18,31 +18,23 @@ function runSet(...args) {
   return result.stdout;
 }
 
-function reportReview(packet, bytes) {
-  const hash = createHash('sha256').update(bytes).digest('hex');
+function reportReview(packet, bytes, archived) {
   let review;
   try {
     review = JSON.parse(readFileSync(new URL('review-sol.json', transfer), 'utf8'));
   } catch (error) {
-    if (error.code === 'ENOENT') {
-      console.log('Saved review: missing for packet ' + hash);
-      return;
-    }
-    if (!(error instanceof SyntaxError)) throw error;
+    if (error instanceof SyntaxError) review = null;
+    else if (error.code !== 'ENOENT') throw error;
   }
-  const ids = new Set(packet.cases.map(row => row.caseId));
-  const judgments = review?.judgments;
-  const dispositions = ['approve', 'reject', 'uncertain'];
-  if (review?.packetSha256 !== hash || review.stage !== packet.stage || !Array.isArray(judgments)
-    || judgments.length !== ids.size || new Set(judgments.map(row => row?.caseId)).size !== ids.size
-    || judgments.some(row => !ids.has(row?.caseId) || !dispositions.includes(row.judgment))) {
-    console.log('Saved review: stale or invalid for packet ' + hash);
+  const result = inspectReview(packet, bytes, review);
+  const label = archived ? 'Archived review' : 'Saved review';
+  if (result.status !== 'valid') {
+    console.log(label + ': ' + result.status + ' for packet ' + result.hash);
     return;
   }
-  for (const disposition of dispositions) {
-    const matching = judgments.filter(row => row.judgment === disposition);
-    console.log('Saved review ' + disposition + ': ' + matching.length + '/' + ids.size
-      + (disposition !== 'approve' && matching.length ? ' (' + matching.map(row => row.caseId).join(', ') + ')' : ''));
+  for (const [disposition, ids] of Object.entries(result.byDisposition)) {
+    console.log(label + ' ' + disposition + ': ' + ids.length + '/' + packet.cases.length
+      + (disposition !== 'approve' && ids.length ? ' (' + ids.join(', ') + ')' : ''));
   }
 }
 
@@ -72,14 +64,18 @@ if (families.failures.length || preserved !== comparison.cases || failed.length)
   console.log('Review packet: skipped because a symbolic gate failed');
   process.exitCode = 1;
 } else {
-  const actual = runSet('--review');
-  const saved = readFileSync(new URL('review-packet.json', transfer));
-  const packet = JSON.parse(actual);
-  if (packet.cases.length !== 8 || !actual.equals(saved)) {
-    console.log('Review packet: stale or incorrect against current gated outputs');
+  const actual = JSON.parse(runSet('--review'));
+  const savedBytes = readFileSync(new URL('review-packet.json', transfer));
+  const saved = JSON.parse(savedBytes);
+  const status = packetStatus(actual, saved);
+  if (status === 'stale-packet') {
+    console.log('Review packet: stale against current gated circuit content');
     process.exitCode = 1;
+  } else if (status === 'stale-catalog') {
+    console.log('Review packet: 8/8 circuit contents match; stale catalog, zero current approvals');
+    reportReview(saved, savedBytes, true);
   } else {
-    console.log('Review packet: 8/8 items match current gated outputs');
-    reportReview(packet, actual);
+    console.log('Review packet: 8/8 items match current gated outputs and catalog');
+    reportReview(saved, savedBytes, false);
   }
 }

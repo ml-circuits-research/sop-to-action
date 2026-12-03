@@ -24,3 +24,15 @@ Generate the packet with `node "$panel/run.mjs" editQuantitySetStrategies "$(pwd
 
 
 The independent review approved five of eight outputs, rejected one and marked two uncertain. One foreign-turn witness coincided with loss of a separately supported dimension. Both uncertain cases omitted an explicit disposition for conflicting directions. These judgments are recorded individually and the library gate checks their packet identity. [Stored Sol judgments](review-sol.json)
+
+
+## Interpreting unresolved groups
+
+A separate opt-in preset, `editQuantityConflictStrategies`, emits one `sem.constraint_group_status` when different original relations support opposite directions for the same owner, source, target and unit. It retains the evidence for both and preserves independent dimensions. The unchanged 39-case gate still scores the effective constraints. The status itself is checked by the stage tests across all four units, both orders, equivalent repetitions and unrelated owners.
+
+```sh
+node libs/semantics/eval/edit-quantity-set-transfer/run.mjs editQuantityConflictStrategies
+node --test libs/semantics/test/edit-quantity-set.test.mjs
+```
+
+The foreign-turn case exposes two separate boundaries. With two `turn.input` wires the existing supplied-directive rule declines ownership and emits no directive. Removing the extra turn and its span restores the directive. A still-missing local lexical witness prevents the quantity sequence from closing. Restoring that witness yields two backed constraints. Recovery of an independently supported dimension from a partly unowned sequence remains open. The saved eight-case judgment applies to the earlier set preset.
