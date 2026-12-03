@@ -13,6 +13,7 @@
     "eval": "node eval/external/run.mjs",
     "eval:a3": "node libs/planning/eval/goal-continuity/run.mjs",
     "eval:a4": "node libs/planning/eval/plan-refinement/run.mjs",
+    "eval:a5": "node libs/lowering/eval/native-observations/run.mjs",
     "eval:a2:official": "node libs/semantics/eval/official-benchmarks/fixtures.mjs",
     "eval:circuits": "node libs/evaluation/run.mjs",
     "eval:circuits:smoke": "node libs/evaluation/run.mjs --smoke",

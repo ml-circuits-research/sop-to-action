@@ -1,0 +1,281 @@
+{
+  "a4FixtureSha256": "cb60ef35fa368901571d5294b5cad43a4d3be591f6975d26aad037305fd4619b",
+  "fixtureSha256": "cf84a633e6e710c7fdcfd295420f5ba92bdcc11b1147c8bcaab6f44e54b32988",
+  "sqliteSha256": "1057a0ca6977596c7ec8beb1b4371013d23b79540a7708f0d105a27cad096d84",
+  "sourceVerified": true,
+  "summary": {
+    "official": {
+      "turns": 108,
+      "a4Statuses": {
+        "pending": 86,
+        "no_licensed_goal": 12,
+        "missing_syntax": 10
+      },
+      "a5Statuses": {
+        "pending": 86,
+        "no_licensed_goal": 12,
+        "missing_syntax": 10
+      },
+      "refinements": 193,
+      "dispositions": {
+        "lowered": 0,
+        "pending": 193,
+        "unsupported_method": 0
+      },
+      "invocations": 0,
+      "arguments": 0,
+      "destinations": 0,
+      "evidenceValues": 0,
+      "multivalueInvocations": 0,
+      "pendingReasons": {
+        "method_missing": 113,
+        "dependent_scope_open": 40,
+        "composite_activation_unresolved": 30,
+        "goal_role_unresolved": 2,
+        "response_target_unresolved": 8
+      }
+    },
+    "sqlite": {
+      "turns": 14,
+      "a4Statuses": {
+        "pending": 9,
+        "mixed": 1,
+        "refined": 4
+      },
+      "a5Statuses": {
+        "pending": 9,
+        "mixed": 1,
+        "lowered": 4
+      },
+      "refinements": 15,
+      "dispositions": {
+        "lowered": 5,
+        "pending": 10,
+        "unsupported_method": 0
+      },
+      "invocations": 5,
+      "arguments": 20,
+      "destinations": 5,
+      "evidenceValues": 8,
+      "multivalueInvocations": 1,
+      "pendingReasons": {
+        "relation_evidence_open": 4,
+        "dependent_scope_open": 1,
+        "method_missing": 1,
+        "value_demand_missing": 3,
+        "relation_owner_tied": 1
+      }
+    }
+  },
+  "byPool": {
+    "arc": {
+      "turns": 36,
+      "a4Statuses": {
+        "pending": 25,
+        "no_licensed_goal": 6,
+        "missing_syntax": 5
+      },
+      "a5Statuses": {
+        "pending": 25,
+        "no_licensed_goal": 6,
+        "missing_syntax": 5
+      },
+      "refinements": 56,
+      "dispositions": {
+        "lowered": 0,
+        "pending": 56,
+        "unsupported_method": 0
+      },
+      "invocations": 0,
+      "arguments": 0,
+      "destinations": 0,
+      "evidenceValues": 0,
+      "multivalueInvocations": 0,
+      "pendingReasons": {
+        "method_missing": 34,
+        "dependent_scope_open": 16,
+        "composite_activation_unresolved": 4,
+        "goal_role_unresolved": 2
+      }
+    },
+    "ifeval": {
+      "turns": 36,
+      "a4Statuses": {
+        "pending": 32,
+        "no_licensed_goal": 2,
+        "missing_syntax": 2
+      },
+      "a5Statuses": {
+        "pending": 32,
+        "no_licensed_goal": 2,
+        "missing_syntax": 2
+      },
+      "refinements": 78,
+      "dispositions": {
+        "lowered": 0,
+        "pending": 78,
+        "unsupported_method": 0
+      },
+      "invocations": 0,
+      "arguments": 0,
+      "destinations": 0,
+      "evidenceValues": 0,
+      "multivalueInvocations": 0,
+      "pendingReasons": {
+        "method_missing": 42,
+        "dependent_scope_open": 13,
+        "composite_activation_unresolved": 15,
+        "response_target_unresolved": 8
+      }
+    },
+    "mtbench": {
+      "turns": 36,
+      "a4Statuses": {
+        "pending": 29,
+        "missing_syntax": 3,
+        "no_licensed_goal": 4
+      },
+      "a5Statuses": {
+        "pending": 29,
+        "missing_syntax": 3,
+        "no_licensed_goal": 4
+      },
+      "refinements": 59,
+      "dispositions": {
+        "lowered": 0,
+        "pending": 59,
+        "unsupported_method": 0
+      },
+      "invocations": 0,
+      "arguments": 0,
+      "destinations": 0,
+      "evidenceValues": 0,
+      "multivalueInvocations": 0,
+      "pendingReasons": {
+        "method_missing": 37,
+        "composite_activation_unresolved": 11,
+        "dependent_scope_open": 11
+      }
+    }
+  },
+  "controls": {
+    "ambiguous-alias": {
+      "a4": "pending",
+      "a5": "pending",
+      "invocations": 0,
+      "evidenceValues": 0,
+      "pendingReasons": {
+        "relation_evidence_open": 1
+      }
+    },
+    "dependent-scope-blocks-read": {
+      "a4": "pending",
+      "a5": "pending",
+      "invocations": 0,
+      "evidenceValues": 0,
+      "pendingReasons": {
+        "dependent_scope_open": 1
+      }
+    },
+    "lookup-control-edges-withheld": {
+      "a4": "pending",
+      "a5": "pending",
+      "invocations": 0,
+      "evidenceValues": 0,
+      "pendingReasons": {
+        "relation_evidence_open": 1
+      }
+    },
+    "matched-owner-no-edge": {
+      "a4": "pending",
+      "a5": "pending",
+      "invocations": 0,
+      "evidenceValues": 0,
+      "pendingReasons": {
+        "relation_evidence_open": 1
+      }
+    },
+    "mixed-independent-goals": {
+      "a4": "mixed",
+      "a5": "mixed",
+      "invocations": 1,
+      "evidenceValues": 1,
+      "pendingReasons": {
+        "method_missing": 1
+      }
+    },
+    "polar-not-property-value": {
+      "a4": "pending",
+      "a5": "pending",
+      "invocations": 0,
+      "evidenceValues": 0,
+      "pendingReasons": {
+        "value_demand_missing": 1
+      }
+    },
+    "quantity-not-property-value": {
+      "a4": "pending",
+      "a5": "pending",
+      "invocations": 0,
+      "evidenceValues": 0,
+      "pendingReasons": {
+        "value_demand_missing": 1
+      }
+    },
+    "read-author": {
+      "a4": "refined",
+      "a5": "lowered",
+      "invocations": 1,
+      "evidenceValues": 1,
+      "pendingReasons": {}
+    },
+    "read-capital": {
+      "a4": "refined",
+      "a5": "lowered",
+      "invocations": 1,
+      "evidenceValues": 1,
+      "pendingReasons": {}
+    },
+    "read-currency": {
+      "a4": "refined",
+      "a5": "lowered",
+      "invocations": 1,
+      "evidenceValues": 1,
+      "pendingReasons": {}
+    },
+    "read-multiple-values": {
+      "a4": "refined",
+      "a5": "lowered",
+      "invocations": 1,
+      "evidenceValues": 4,
+      "pendingReasons": {}
+    },
+    "reason-not-property-value": {
+      "a4": "pending",
+      "a5": "pending",
+      "invocations": 0,
+      "evidenceValues": 0,
+      "pendingReasons": {
+        "value_demand_missing": 1
+      }
+    },
+    "tied-historical-owners": {
+      "a4": "pending",
+      "a5": "pending",
+      "invocations": 0,
+      "evidenceValues": 0,
+      "pendingReasons": {
+        "relation_owner_tied": 1
+      }
+    },
+    "unresolved-historical-owner": {
+      "a4": "pending",
+      "a5": "pending",
+      "invocations": 0,
+      "evidenceValues": 0,
+      "pendingReasons": {
+        "relation_evidence_open": 1
+      }
+    }
+  }
+}
