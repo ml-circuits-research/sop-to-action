@@ -1,13 +1,23 @@
-@argument.request_for_demand graph.rule
+@argument.scoped_demand graph.rule
   when="relation.demand id=?demand role=?role scope=?scope predicate=?predicate"
   when="relation.role id=?role scope=?scope site=?site"
   when="relation.scope id=?scope turn=?turn mention=?mention"
   when="turn.input id=?turn"
   when="sem.reference_site id=?site turn=?turn mention=?mention"
-  when="plan.read_only_argument_consumer id=?consumer use=?use"
-  unless="plan.read_only_argument_consumer id=?consumer different.predicate=?predicate"
   unless="relation.role scope=?scope different.id=?role"
   unless="relation.demand role=?role different.id=?demand"
+  emit="plan.argument_demand ref.demand=?demand ref.role=?role ref.scope=?scope string.predicate=?predicate use=read_only_lookup"
+
+@argument.request_for_demand graph.rule stage=1
+  when="plan.argument_demand demand=?demand role=?role predicate=?predicate use=?use"
+  when="plan.read_only_argument_consumer id=?consumer use=?use"
+  unless="plan.read_only_argument_consumer id=?consumer different.predicate=?predicate"
   collect="plan.read_only_argument_consumer use=?use count.predicate=0 as=?generic"
   collect="plan.read_only_argument_consumer use=?use predicate=?predicate as=?exact"
   emit="plan.argument_request ref.role=?role ref.demand=?demand string.predicate=?predicate use=?use refs.consumer=?generic refs.consumer=?exact"
+
+@argument.no_consumer graph.rule stage=2
+  when="plan.argument_demand demand=?demand role=?role scope=?scope predicate=?predicate use=?use"
+  unless="plan.argument_request demand=?demand use=?use"
+  collect="plan.read_only_argument_consumer use=?use as=?considered"
+  emit="plan.argument_gap ref.demand=?demand ref.role=?role ref.scope=?scope string.predicate=?predicate use=?use reason=no_compatible_consumer refs.considered_consumer=?considered"

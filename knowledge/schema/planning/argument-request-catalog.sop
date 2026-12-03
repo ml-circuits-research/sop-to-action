@@ -1,3 +1,12 @@
 @plan.read_only_argument_consumer core.type of=plan.read_only_argument_consumer closed=true
 @plan.read_only_argument_consumer.use core.slot of=plan.read_only_argument_consumer key=use kind=atom enum=read_only_lookup required=true
 @plan.read_only_argument_consumer.predicate core.slot of=plan.read_only_argument_consumer key=predicate kind=string
+
+@plan.argument_gap core.type of=plan.argument_gap closed=true
+@plan.argument_gap.demand core.slot of=plan.argument_gap key=demand kind=ref type=relation.demand required=true
+@plan.argument_gap.role core.slot of=plan.argument_gap key=role kind=ref type=relation.role required=true
+@plan.argument_gap.scope core.slot of=plan.argument_gap key=scope kind=ref type=relation.scope required=true
+@plan.argument_gap.predicate core.slot of=plan.argument_gap key=predicate kind=string required=true
+@plan.argument_gap.use core.slot of=plan.argument_gap key=use kind=atom enum=read_only_lookup required=true
+@plan.argument_gap.reason core.slot of=plan.argument_gap key=reason kind=atom enum=no_compatible_consumer required=true
+@plan.argument_gap.considered_consumer core.slot of=plan.argument_gap key=considered_consumer kind=ref type=plan.read_only_argument_consumer many=true

@@ -3,7 +3,7 @@ import test from 'node:test';
 import { attrFirst, attrValues, parseSop, writeVal } from '../../kernel/src/sop.mjs';
 import { openKnowledgeStore } from '../../knowledge/src/index.mjs';
 import { createDialogueSemantics } from '../../semantics/src/dialogue.mjs';
-import { admitPlanningArguments, requestPlanningArguments } from '../src/index.mjs';
+import { admitPlanningArguments, explainPlanningArguments, requestPlanningArguments } from '../src/index.mjs';
 
 const iri = id => 'http://www.wikidata.org/entity/' + id;
 const predicate = id => 'http://www.wikidata.org/prop/direct/' + id;
@@ -161,4 +161,49 @@ test('admission rejects automatic provenance that belongs to a different demand 
   wrongConsumer.attrs.predicate = [writeVal(field(second, 'predicate'), 'string')];
   assert.throws(() => admitPlanningArguments([...wires, wrongConsumer, first]),
     /invalid demand or consumer provenance/iu);
+});
+
+test('explanation binds missing consumers to each licensed demand in the inspected catalog', t => {
+  const wires = replay(t, ['capital', 'currency', 'ornament']);
+  assert.ok(wires.some(wire => wire.type === 'relation.role' && field(wire, 'term') === 'ornament'));
+  for (const consumers of [[], catalog(predicate('P19'))]) {
+    const graph = explainPlanningArguments(wires, { consumers });
+    const gaps = graph.byType('plan.argument_gap');
+    assert.deepEqual(graph.wires.slice(0, wires.length), wires);
+    assert.deepEqual(gaps.map(gap => field(gap, 'predicate')).sort(), [predicate('P36'), predicate('P38')]);
+    for (const gap of gaps) {
+      const demand = graph.get(field(gap, 'demand'));
+      const role = graph.get(field(gap, 'role'));
+      assert.equal(field(gap, 'scope'), field(demand, 'scope'));
+      assert.equal(field(gap, 'scope'), field(role, 'scope'));
+      assert.equal(role.id, field(demand, 'role'));
+      assert.equal(field(gap, 'use'), 'read_only_lookup');
+      assert.equal(field(gap, 'reason'), 'no_compatible_consumer');
+      assert.deepEqual(attrValues(gap, 'considered_consumer'), consumers.map(wire => wire.id));
+    }
+    assert.deepEqual(addedTypes(wires, graph), new Set([
+      'plan.argument_gap',
+      ...consumers.map(wire => wire.type),
+    ]));
+    assert.deepEqual(requestPlanningArguments(wires, { consumers }).wires, wires);
+  }
+});
+
+test('a matched consumer retains its own admission reason while a sibling has a catalog gap', t => {
+  const wires = replay(t, ['capital', 'currency']);
+  const consumers = catalog(predicate('P38'));
+  const graph = explainPlanningArguments(wires, { consumers });
+  const [gap] = graph.byType('plan.argument_gap');
+  assert.equal(graph.byType('plan.argument_gap').length, 1);
+  assert.equal(field(gap, 'predicate'), predicate('P36'));
+  const [admission] = graph.byType('plan.argument_admission');
+  const request = graph.get(field(admission, 'request'));
+  assert.equal(graph.byType('plan.argument_request').length, 1);
+  assert.equal(field(request, 'predicate'), predicate('P38'));
+  assert.equal(field(admission, 'status'), 'pending');
+  assert.equal(field(admission, 'reason'), 'no_positive_support');
+  assert.deepEqual(graph.wires.filter(wire => wire !== gap), requestPlanningArguments(wires, { consumers }).wires);
+  assert.deepEqual(addedTypes(wires, graph), new Set([
+    'plan.argument_gap', 'plan.argument_request', 'plan.argument_admission', 'plan.read_only_argument_consumer',
+  ]));
 });

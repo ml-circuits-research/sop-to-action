@@ -15,3 +15,12 @@ If the referenced role has one semantic assumption with an intact evidence chain
 The SOP policy allows provisional arguments for read-only lookup. Ties, missing positive evidence, ambiguous labels, and unavailable stores remain pending. A mismatched predicate, unsupported use, or broken assumption proof is blocked. Known exclusion remains in the semantic graph and the excluded candidate address stays in the inventory. Other roles retain independent evidence and dispositions. A planning admission establishes authority only at this boundary. It creates no plan, reference commitment, fact or effect, and it performs no lookup itself.
 
 The input request and output are schema-validated against their referenced circuits. A request produced by [automatic demand matching](../eval/argument-admission/AUTOMATIC-REQUESTS.md) carries one `demand` reference and one or more `consumer` references. Admission checks their agreement with the request before using the semantic proof. A hand-authored request may omit both fields. Caller-supplied internal argument policy and results are rejected. Supply trusted current semantic output from the semantic library, including its original candidate set, role and supporting receipts.
+
+To inspect the catalog decision as well as evidence admission, call
+`explainPlanningArguments(wires, { consumers })`. A
+`plan.argument_gap` with `reason=no_compatible_consumer` identifies the
+scoped semantic demand, role, predicate, and read-only use for which the
+supplied or installed catalog has no match. It cites the declarations
+considered for that use. When a consumer does match, its request and admission
+record carry the evidence decision and reason. A term with no scoped semantic
+demand produces no planning gap. This diagnostic performs no lookup.

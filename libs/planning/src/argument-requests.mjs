@@ -9,7 +9,7 @@ const rules = parseGraphRules(read('request.sop'));
 const installedConsumers = parseSop(read('consumers.sop'));
 const schema = new SchemaValidator([new URL('../../../knowledge/schema/planning/argument-request-catalog.sop', import.meta.url)]);
 
-export function requestPlanningArguments(semanticWires, { consumers = installedConsumers } = {}) {
+function projectPlanningArguments(semanticWires, consumers, includeGaps) {
   if (semanticWires.some(wire => wire.type === 'plan.read_only_argument_consumer' || wire.type.startsWith('plan.argument_'))) {
     throw new TypeError('Argument requests require an outgoing semantic circuit');
   }
@@ -26,8 +26,25 @@ export function requestPlanningArguments(semanticWires, { consumers = installedC
     throw new TypeError('The argument. address namespace is reserved for installed planning policy');
   }
   const { firings } = runGraphProgram(initial, rules, { addressScope: 'planning_argument_request' });
-  const requests = firings.flatMap(firing => firing.produced);
-  const referenced = new Set(requests.flatMap(request => attrValues(request, 'consumer')));
+  const produced = firings.flatMap(firing => firing.produced);
+  const requests = produced.filter(wire => wire.type === 'plan.argument_request');
+  const gaps = includeGaps ? produced.filter(wire => wire.type === 'plan.argument_gap') : [];
+  const referenced = new Set([
+    ...requests.flatMap(request => attrValues(request, 'consumer')),
+    ...gaps.flatMap(gap => attrValues(gap, 'considered_consumer')),
+  ]);
   const activeConsumers = consumers.filter(wire => referenced.has(wire.id));
-  return admitPlanningArguments([...semanticWires, ...activeConsumers, ...requests]);
+  const circuit = admitPlanningArguments([...semanticWires, ...activeConsumers, ...requests]);
+  const validation = schema.validate(gaps, { strictUnknownTypes: true, referenceWires: circuit.wires });
+  if (!validation.ok) throw new TypeError('Invalid planning argument gap: ' + JSON.stringify(validation.violations[0]));
+  for (const gap of gaps) circuit.addWire(gap);
+  return circuit;
+}
+
+export function requestPlanningArguments(semanticWires, { consumers = installedConsumers } = {}) {
+  return projectPlanningArguments(semanticWires, consumers, false);
+}
+
+export function explainPlanningArguments(semanticWires, { consumers = installedConsumers } = {}) {
+  return projectPlanningArguments(semanticWires, consumers, true);
 }
