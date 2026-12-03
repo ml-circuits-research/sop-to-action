@@ -12,6 +12,8 @@ The [test location guide](https://github.com/ml-circuits-research/sop-to-action/
 
 For an end-to-end example, follow an English request to summarize a pasted passage through a shared semantic directive, its sentence-count constraint, tool results and the actual chat reply. The same source contract also supplies wording edits. [Validating supplied text stage by stage](supplied-text.md)
 
+The [supplied editing audit](source-edit-audit.md) measures where natural editing requests with attached text stop in the current circuit.
+
 Presentation constraints now have a shared contract across factual lookup, arithmetic and literal text results. [Answer obligations and boundary checks](answer-obligations.md)
 
 A tentative surface relation preserves the parser owner while testing another reading against original occurrences. Exact lexical projection retains complete source-backed arguments. [Surface roles and component validation](surface-roles.md)
