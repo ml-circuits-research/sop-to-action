@@ -1,13 +1,11 @@
 import assert from 'node:assert/strict';
-import { createReadStream, existsSync } from 'node:fs';
-import { createHash } from 'node:crypto';
 import { attrFirst as field, parseSop } from '../../../kernel/src/sop.mjs';
 import { openKnowledgeStore } from '../../../knowledge/src/index.mjs';
+import { browserV1Digest, resolvePinnedBrowserPack } from '../../../knowledge/src/pinned-browser-pack.mjs';
 import { projectNativeRelationEvidence } from '../../../semantics/src/native-relation-evidence.mjs';
 import { preserveSemanticGoals } from '../../src/index.mjs';
 
-export const browser = new URL('../../../../knowledge/data/browser.sqlite', import.meta.url);
-export const sqliteDigest = '1057a0ca6977596c7ec8beb1b4371013d23b79540a7708f0d105a27cad096d84';
+export const sqliteDigest = browserV1Digest;
 
 export const controls = [
   { name: 'read-capital', property: 'capital', label: 'Portuguese Republic', assessment: 'supported', edges: 1 },
@@ -58,11 +56,7 @@ export function specification(name) {
 }
 
 export async function openPinnedStore() {
-  assert.ok(existsSync(browser), 'The pinned browser.sqlite is required to regenerate the controlled A3 inputs');
-  const sha = createHash('sha256');
-  for await (const bytes of createReadStream(browser)) sha.update(bytes);
-  assert.equal(sha.digest('hex'), sqliteDigest, 'Installed SQLite control source has changed');
-  return openKnowledgeStore({ path: browser });
+  return openKnowledgeStore({ path: await resolvePinnedBrowserPack(sqliteDigest) });
 }
 
 /** Hand-authored native syntax shapes, with evidence produced from the installed SQLite release. */

@@ -1,21 +1,19 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { createReadStream, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 import { formatSop, parseSop, writeVal } from '../../../kernel/src/sop.mjs';
 import { SchemaValidator } from '../../../kernel/src/schema-validator.mjs';
+import { browserV1Digest, resolvePinnedBrowserPack } from '../../../knowledge/src/pinned-browser-pack.mjs';
 
 const root = new URL('../../../../', import.meta.url);
-const pack = new URL('knowledge/data/browser.sqlite', root);
 const catalog = new URL('knowledge/data/wikidata5m/property-names.sop', root);
 const manifest = new URL('wikidata5m-properties.json', new URL('./', import.meta.url));
-const sqliteSha256 = '1057a0ca6977596c7ec8beb1b4371013d23b79540a7708f0d105a27cad096d84';
+const sqliteSha256 = browserV1Digest;
 const options = process.argv.slice(2);
 assert.ok(options.length === 0 || options.length === 1 && options[0] === '--write');
-const hash = createHash('sha256');
-for await (const chunk of createReadStream(pack)) hash.update(chunk);
-assert.equal(hash.digest('hex'), sqliteSha256, 'SQLite pack digest does not match');
+const pack = await resolvePinnedBrowserPack(sqliteSha256);
 const namespace = 'http://www.wikidata.org/entity/';
 const propertyNamespace = 'http://www.wikidata.org/prop/direct/';
 const db = new DatabaseSync(fileURLToPath(pack), { readOnly: true });

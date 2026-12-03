@@ -1,17 +1,13 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { createReadStream } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { attrFirst as field, attrValues } from '../../../kernel/src/sop.mjs';
 import { openKnowledgeStore } from '../../../knowledge/src/index.mjs';
+import { browserV1Digest, resolvePinnedBrowserPack } from '../../../knowledge/src/pinned-browser-pack.mjs';
 import { readCases } from '../../../planning/eval/goal-continuity/fixtures.mjs';
 import { arms, proposeMemory } from './proposal.mjs';
 
-const pack = fileURLToPath(new URL('../../../../knowledge/data/browser.sqlite', import.meta.url));
-const hash = createHash('sha256');
-for await (const chunk of createReadStream(pack)) hash.update(chunk);
-const sqliteSha256 = hash.digest('hex');
-assert.equal(sqliteSha256, '1057a0ca6977596c7ec8beb1b4371013d23b79540a7708f0d105a27cad096d84');
+const sqliteSha256 = browserV1Digest;
+const pack = await resolvePinnedBrowserPack(sqliteSha256);
 const cases = readCases();
 const cohortHash = createHash('sha256');
 for (const { filename, document } of cases) cohortHash.update(filename).update('\0').update(document).update('\0');
