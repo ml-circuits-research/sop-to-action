@@ -1,30 +1,42 @@
 # Planning rechecks both source tuples against the independently sealed
 # layout. Exact source roles then authorize only the chosen tool mapping.
 @application.replay_value graph.rule stage=9
-  when="ground.application_value_proof origin=?origin query=?query layout=?layout turn=?turn policy=?policy action=?clause all.region_query=?regions argument=?argument role=?role owner=?owner all.anchor=?anchor codec=?codec start=?start end=?end text=?text container_start=?container_start container_end=?container_end"
-  when="tool.action_source_value id=?origin query=?query layout=?layout turn=?turn policy=?policy action=?clause all.region_query=?regions argument=?argument role=?role owner=?owner all.anchor=?anchor codec=?codec start=?start end=?end text=?text container_start=?container_start container_end=?container_end"
+  when="ground.application_value_proof origin=?origin query=?query layout=?layout turn=?turn policy=?policy action=?clause all.region_query=?regions argument=?argument role=?role owner=?owner all.anchor=?anchor all.support=?support codec=?codec start=?start end=?end text=?text container_start=?container_start container_end=?container_end"
+  when="tool.action_source_value id=?origin query=?query layout=?layout turn=?turn policy=?policy action=?clause all.region_query=?regions argument=?argument role=?role owner=?owner all.anchor=?anchor all.support=?support codec=?codec start=?start end=?end text=?text container_start=?container_start container_end=?container_end"
   emit="ground.application_value_replayed ref.origin=?origin ref.layout=?layout"
 
-@application.authorize graph.rule stage=10
-  when="ground.application_layout shape=?shape query=?query layout=?layout object=?object marked=?marked"
+@application.authority_candidate graph.rule stage=17
+  when="ground.application_layout shape=?shape query=?query layout=?layout object=?object all.marked=?marked_values"
   when="ground.application_shape id=?shape frame=?frame turn=?turn clause=?clause all.region_query=?regions"
   when="sem.action_frame id=?frame mapping=?map"
-  when="sem.action_port_map id=?map family=?family operation=?operation first=?first_role second=?second_role"
-  when="ground.application_verified turn=?turn clause=?clause frame=?frame mapping=?map query=?query layout=?layout first=?first second=?second family=?family operation=?operation input_text=?input_text object=?object marked=?marked all.argument=?arguments all.header=?header all.input=?inputs all.region_query=?regions"
+  when="sem.action_port_map id=?map family=?family operation=?operation first=?first_role all.second=?second_roles"
+  when="ground.application_verified turn=?turn clause=?clause frame=?frame mapping=?map query=?query layout=?layout first=?first all.second=?second_values family=?family operation=?operation input_text=?input_text object=?object all.marked=?marked_values all.argument=?arguments all.header=?header all.inspect=?inspect all.input=?inputs all.region_query=?regions"
   when="turn.input id=?turn count.text=1 text=?input_text"
-  when="tool.verify_action_layout id=?query all.argument=?arguments all.header=?header all.input=?inputs all.region_query=?regions"
+  when="tool.verify_action_layout id=?query all.argument=?arguments all.header=?header all.inspect=?inspect all.input=?inputs all.region_query=?regions"
   when="tool.action_source_value id=?first layout=?layout role=?first_role"
-  when="tool.action_source_value id=?second different.id=?first layout=?layout role=?second_role"
   when="ground.application_anchors_replayed query=?query layout=?layout"
+  when="ground.application_scope_ready turn=?turn query=?query layout=?layout all.literal_proof=?literal"
   when="ground.application_value_replayed origin=?object layout=?layout"
-  when="ground.application_value_replayed origin=?marked layout=?layout"
   collect="ground.answer_scope turn=?turn clause=?clause project=region as=?presentation_regions"
   collect="tool.request_region_result turn=?turn status=verified inside.id=?presentation_regions inside.query=?regions project=query as=?verified_regions"
   unless="tool.request_region inside.id=?regions outside.id=?verified_regions"
-  unless="tool.action_source_value query=?query layout=?layout different.id=?object different.id=?marked"
+  collect="ground.application_value_replayed layout=?layout project=origin as=?replayed"
+  unless="tool.action_source_value query=?query layout=?layout different.id=?object outside.id=?marked_values"
+  unless="tool.action_source_value inside.id=?marked_values outside.id=?replayed"
+  unless="tool.action_source_value inside.id=?second_values outside.role=?second_roles"
   unless="ground.application_layout shape=?shape different.layout=?layout"
-  unless="ground.application_shape turn=?turn different.id=?shape"
-  emit="ground.application_authority ref.turn=?turn ref.clause=?clause ref.frame=?frame ref.mapping=?map ref.query=?query ref.layout=?layout ref.first=?first ref.second=?second refs.region_query=?regions"
+  emit="ground.application_authority_candidate ref.turn=?turn ref.clause=?clause ref.frame=?frame ref.mapping=?map ref.query=?query ref.layout=?layout ref.first=?first refs.second=?second_values refs.region_query=?regions refs.literal_proof=?literal"
+
+@application.field_scope graph.rule stage=10
+  when="ground.application_layout query=?query layout=?layout object=?object marked=?marked"
+  when="tool.action_source_value id=?object turn=?turn codec=field"
+  when="tool.action_source_value id=?marked turn=?turn codec=field"
+  emit="ground.application_scope_ready ref.turn=?turn ref.query=?query ref.layout=?layout"
+
+@application.authorize graph.rule stage=18
+  when="ground.application_authority_candidate id=?proof turn=?turn clause=?clause frame=?frame mapping=?map query=?query layout=?layout first=?first all.second=?second all.region_query=?regions all.literal_proof=?literal"
+  unless="ground.application_authority_candidate turn=?turn different.id=?proof"
+  emit="ground.application_authority ref.turn=?turn ref.clause=?clause ref.frame=?frame ref.mapping=?map ref.query=?query ref.layout=?layout ref.first=?first refs.second=?second refs.region_query=?regions refs.literal_proof=?literal"
 
 @application.literal_operand graph.rule stage=10
   when="ground.application_layout id=?layout shape=?shape layout=?source_layout"
@@ -50,7 +62,7 @@
   unless="ground.expression_replay_conflict result=?result"
   emit="ground.application_operand ref.layout=?layout ref.value=?value ref.request=?request ref.result=?result ref.root=?root string.literal=?literal"
 
-@application.compile_arithmetic graph.rule stage=11
+@application.compile_arithmetic graph.rule stage=19
   when="ground.application_authority mapping=?map layout=?layout first=?first second=?second"
   when="sem.action_port_map id=?map family=arithmetic inside.operation=\"add subtract multiply divide\""
   when="ground.application_layout id=?roles layout=?layout"
@@ -61,7 +73,7 @@
   emit="ground.expression_compile_permission ref.result=?left_result"
   emit="ground.expression_compile_permission ref.result=?right_result"
 
-@application.arithmetic_goal graph.rule stage=12
+@application.arithmetic_goal graph.rule stage=20
   when="ground.application_authority id=?authority mapping=?map layout=?layout first=?first second=?second"
   when="sem.action_port_map id=?map family=arithmetic operation=?op inside.operation=\"add subtract multiply divide\""
   when="ground.application_layout id=?roles layout=?layout"
@@ -72,9 +84,16 @@
   emit="plan.arithmetic_node as=?root op=?op ref.left=?lhs ref.right=?rhs"
   emit="plan.arithmetic_goal ref.source=?authority ref.root=?root presentation=plain"
 
-@application.text_goal graph.rule stage=11
+@application.text_goal graph.rule stage=19
   when="ground.application_authority id=?authority turn=?turn clause=?clause mapping=?map layout=?layout first=?first second=?second"
   when="sem.action_port_map id=?map family=text operation=count"
   when="tool.action_source_value id=?first layout=?layout codec=quoted text=?text"
   when="tool.action_source_value id=?second layout=?layout codec=quoted text=?argument"
   emit="plan.text_goal ref.source=?turn ref.syntax=?clause ref.application=?authority mode=count string.text=?text string.argument=?argument"
+
+
+@application.unary_text_goal graph.rule stage=19
+  when="ground.application_authority id=?authority turn=?turn clause=?clause mapping=?map layout=?layout first=?first count.second=0"
+  when="sem.action_port_map id=?map family=text operation=?operation inside.operation=\"repeat reverse\""
+  when="tool.action_source_value id=?first layout=?layout codec=quoted text=?text"
+  emit="plan.text_goal ref.source=?turn ref.syntax=?clause ref.application=?authority mode=?operation string.text=?text"

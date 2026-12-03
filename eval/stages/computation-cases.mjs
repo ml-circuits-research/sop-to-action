@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { attrValues, attrFirst, parseSop, formatSop } from '../../src/core/sop.mjs';
 import { parseExpressionIr } from '../../src/runtime/expression-ir.mjs';
 import { verifiedPrefixInput } from './answer-obligation-cases.mjs';
+import { verifiedRepeatApplication } from './action-application-cases.mjs';
 
 // The expected arithmetic order, sample results, and strings are specified
 // independently of the stage interpreter. IDs in expected outputs are aliases.
@@ -232,7 +233,8 @@ const textGoal = '@goal plan.text_goal source=$turn.input syntax=$say mode=repea
 const textStep = '@step plan.text_step goal=$goal mode=repeat text="Quiet, please!"';
 const textCall = '@call tool.text_transform input=$step';
 
-example('syntax_to_plan', 'text-source-boundaries', 'retain-quoted-case-and-punctuation', repeatContext, textGoal);
+example('syntax_to_plan', 'text-source-boundaries', 'retain-quoted-case-and-punctuation',
+  verifiedRepeatApplication('Quiet, please!', ':'), textGoal.replace('syntax=$say', 'syntax=$act'));
 example('syntax_to_plan', 'text-source-boundaries', 'unquoted-coordinated-command',
   wires(repeatSyntax, turn('Repeat: quiet and write a poem.'),
     '@other syntax.clause form=imperative verb="Write"',

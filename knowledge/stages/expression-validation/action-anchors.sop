@@ -1,6 +1,12 @@
 # Seal the complete lexical field occurrence only after the layout's two
 # native evaluations agree on the selected source values.
 @application.seal_anchor graph.rule stage=10
-  when="ground.application_verified query=?query layout=?layout"
+  when="ground.application_verified query=?query layout=?layout recheck=?recheck"
   when="ground.application_anchor_binding query=?query layout=?layout origin=?origin turn=?turn source=?source field=?field occurrence=?occurrence first=?first last=?last start=?start end=?end text=?text all.last_start=?last_start all.penultimate_end=?penultimate_end all.owner_value=?values"
+  when="tool.action_source_anchor id=?original query=?query layout=?layout origin=?origin turn=?turn source=?source field=?field occurrence=?occurrence first=?first last=?last start=?start end=?end text=?text all.last_start=?last_start all.penultimate_end=?penultimate_end all.owner_value=?values"
+  when="tool.action_source_anchor id=?fresh query=?fresh_query layout=?recheck origin=?origin turn=?turn source=?source field=?field occurrence=?occurrence first=?first last=?last start=?start end=?end text=?text all.last_start=?last_start all.penultimate_end=?penultimate_end all.owner_value=?values"
+  when="tool.action_layout_result id=?layout query=?query anchor=?original"
+  when="tool.action_layout_result id=?recheck query=?fresh_query anchor=?fresh"
+  when="exec.receipt scope=syntax_to_semantics operation=tool.verify_action_layout activation=?query writes=?original"
+  when="exec.receipt scope=expression_analysis operation=tool.verify_action_layout activation=?fresh_query writes=?fresh"
   emit="ground.application_anchor_proof ref.query=?query ref.layout=?layout ref.origin=?origin ref.turn=?turn ref.source=?source field=?field occurrence=?occurrence first=?first last=?last start=?start end=?end string.text=?text atoms.last_start=?last_start atoms.penultimate_end=?penultimate_end strings.owner_value=?values"

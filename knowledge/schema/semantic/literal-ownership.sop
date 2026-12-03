@@ -1,0 +1,90 @@
+@sem.literal_field_policy core.type of=sem.literal_field_policy closed=true
+@sem.literal_field_policy.syntax core.slot of=sem.literal_field_policy key=syntax enum=clause enum=nominal enum=relation enum=coordination required=true
+@sem.literal_field_policy.key core.slot of=sem.literal_field_policy key=key kind=atom required=true
+
+@ground.literal_site core.type of=ground.literal_site closed=true
+@ground.literal_site.turn core.slot of=ground.literal_site key=turn kind=ref type=turn.input required=true
+@ground.literal_site.query core.slot of=ground.literal_site key=query kind=ref type=tool.verify_action_layout required=true
+@ground.literal_site.layout core.slot of=ground.literal_site key=layout kind=ref type=tool.action_layout_result required=true
+
+@ground.literal_field core.type of=ground.literal_field closed=true
+@ground.literal_field.turn core.slot of=ground.literal_field key=turn kind=ref type=turn.input required=true
+@ground.literal_field.query core.slot of=ground.literal_field key=query kind=ref type=tool.verify_action_layout required=true
+@ground.literal_field.layout core.slot of=ground.literal_field key=layout kind=ref type=tool.action_layout_result required=true
+@ground.literal_field.owner core.slot of=ground.literal_field key=owner kind=ref type=syntax.clause type=syntax.nominal type=syntax.relation type=syntax.coordination required=true
+@ground.literal_field.field core.slot of=ground.literal_field key=field kind=atom required=true
+@ground.literal_field.size core.slot of=ground.literal_field key=size kind=integer min=1 required=true
+
+@ground.literal_field_cover core.type of=ground.literal_field_cover closed=true
+@ground.literal_field_cover.field core.slot of=ground.literal_field_cover key=field kind=ref type=ground.literal_field required=true
+@ground.literal_field_cover.layout core.slot of=ground.literal_field_cover key=layout kind=ref type=tool.action_layout_result required=true
+@ground.literal_field_cover.value core.slot of=ground.literal_field_cover key=value kind=ref type=tool.action_source_value required=true
+@ground.literal_field_cover.span core.slot of=ground.literal_field_cover key=span kind=ref type=turn.lexical_span required=true many=true
+
+@ground.literal_node core.type of=ground.literal_node closed=true
+@ground.literal_node.layout core.slot of=ground.literal_node key=layout kind=ref type=tool.action_layout_result required=true
+@ground.literal_node.value core.slot of=ground.literal_node key=value kind=ref type=tool.action_source_value required=true
+@ground.literal_node.node core.slot of=ground.literal_node key=node kind=ref type=syntax.nominal type=syntax.clause type=syntax.coordination type=syntax.relation required=true
+
+@ground.literal_edge core.type of=ground.literal_edge closed=true
+@ground.literal_edge.layout core.slot of=ground.literal_edge key=layout kind=ref type=tool.action_layout_result required=true
+@ground.literal_edge.value core.slot of=ground.literal_edge key=value kind=ref type=tool.action_source_value required=true
+@ground.literal_edge.edge core.slot of=ground.literal_edge key=edge kind=ref type=syntax.relation required=true
+
+@sem.literal_residual core.type of=sem.literal_residual closed=true
+@sem.literal_residual.turn core.slot of=sem.literal_residual key=turn kind=ref type=turn.input required=true
+@sem.literal_residual.query core.slot of=sem.literal_residual key=query kind=ref type=tool.verify_action_layout required=true
+@sem.literal_residual.layout core.slot of=sem.literal_residual key=layout kind=ref type=tool.action_layout_result required=true
+@sem.literal_residual.owner core.slot of=sem.literal_residual key=owner kind=ref type=syntax.clause type=syntax.nominal type=syntax.relation type=syntax.coordination required=true
+@sem.literal_residual.field core.slot of=sem.literal_residual key=field kind=ref type=ground.literal_field
+@sem.literal_residual.reason core.slot of=sem.literal_residual key=reason enum=unowned_field enum=unowned_node enum=unowned_edge enum=scope_limit required=true
+
+@ground.literal_closed core.type of=ground.literal_closed closed=true
+@ground.literal_closed.turn core.slot of=ground.literal_closed key=turn kind=ref type=turn.input required=true
+@ground.literal_closed.query core.slot of=ground.literal_closed key=query kind=ref type=tool.verify_action_layout required=true
+@ground.literal_closed.layout core.slot of=ground.literal_closed key=layout kind=ref type=tool.action_layout_result required=true
+@ground.literal_complete_field core.type of=ground.literal_complete_field closed=true
+@ground.literal_complete_field.field core.slot of=ground.literal_complete_field key=field kind=ref type=ground.literal_field required=true
+@ground.literal_complete_field.layout core.slot of=ground.literal_complete_field key=layout kind=ref type=tool.action_layout_result required=true
+@ground.literal_complete_field.value core.slot of=ground.literal_complete_field key=value kind=ref type=tool.action_source_value required=true
+
+@ground.literal_owned_span core.type of=ground.literal_owned_span closed=true
+@ground.literal_owned_span.layout core.slot of=ground.literal_owned_span key=layout kind=ref type=tool.action_layout_result required=true
+@ground.literal_owned_span.value core.slot of=ground.literal_owned_span key=value kind=ref type=tool.action_source_value required=true
+@ground.literal_owned_span.owner core.slot of=ground.literal_owned_span key=owner kind=ref type=syntax.clause type=syntax.nominal type=syntax.relation type=syntax.coordination required=true
+@ground.literal_owned_span.field core.slot of=ground.literal_owned_span key=field kind=atom required=true
+@ground.literal_owned_span.span core.slot of=ground.literal_owned_span key=span kind=ref type=turn.lexical_span required=true
+
+@ground.application_scope_ready core.type of=ground.application_scope_ready closed=true
+@ground.application_scope_ready.turn core.slot of=ground.application_scope_ready key=turn kind=ref type=turn.input required=true
+@ground.application_scope_ready.query core.slot of=ground.application_scope_ready key=query kind=ref type=tool.verify_action_layout required=true
+@ground.application_scope_ready.layout core.slot of=ground.application_scope_ready key=layout kind=ref type=tool.action_layout_result required=true
+@ground.application_authority_candidate core.type of=ground.application_authority_candidate extends=ground.application_authority closed=true
+
+@ground.literal_pending core.type of=ground.literal_pending closed=true
+@ground.literal_pending.layout core.slot of=ground.literal_pending key=layout kind=ref type=tool.action_layout_result required=true
+@ground.literal_pending.value core.slot of=ground.literal_pending key=value kind=ref type=tool.action_source_value required=true
+@ground.literal_pending.node core.slot of=ground.literal_pending key=node kind=ref type=syntax.nominal type=syntax.clause type=syntax.coordination type=syntax.relation required=true
+@ground.literal_pending.child core.slot of=ground.literal_pending key=child kind=ref type=syntax.nominal type=syntax.clause type=syntax.coordination type=syntax.relation many=true
+
+@sem.literal_budget core.type of=sem.literal_budget closed=true
+@sem.literal_budget.anchor_bound core.slot of=sem.literal_budget key=anchor_bound kind=integer min=1 required=true
+@sem.literal_budget.node_bound core.slot of=sem.literal_budget key=node_bound kind=integer min=1 required=true
+
+@ground.literal_inventory core.type of=ground.literal_inventory closed=true
+@ground.literal_inventory.turn core.slot of=ground.literal_inventory key=turn kind=ref type=turn.input required=true
+@ground.literal_inventory.query core.slot of=ground.literal_inventory key=query kind=ref type=tool.verify_action_layout required=true
+@ground.literal_inventory.layout core.slot of=ground.literal_inventory key=layout kind=ref type=tool.action_layout_result required=true
+@ground.literal_inventory.node core.slot of=ground.literal_inventory key=node kind=ref type=syntax.clause type=syntax.nominal type=syntax.relation type=syntax.coordination required=true many=true
+@sem.literal_budget.child_bound core.slot of=sem.literal_budget key=child_bound kind=integer min=1 required=true
+@ground.literal_inventory.structure core.slot of=ground.literal_inventory key=structure kind=ref type=syntax.clause type=syntax.relation type=syntax.coordination many=true
+
+@ground.literal_fuel core.type of=ground.literal_fuel closed=true
+@ground.literal_fuel.layout core.slot of=ground.literal_fuel key=layout kind=ref type=tool.action_layout_result required=true
+@ground.literal_fuel.pending core.slot of=ground.literal_fuel key=pending kind=ref type=syntax.clause type=syntax.relation type=syntax.coordination many=true
+@ground.literal_fuel.child core.slot of=ground.literal_fuel key=child kind=ref type=syntax.clause type=syntax.nominal type=syntax.relation type=syntax.coordination many=true
+@ground.literal_closed.field core.slot of=ground.literal_closed key=field kind=ref type=ground.literal_complete_field many=true
+@ground.literal_closed.node core.slot of=ground.literal_closed key=node kind=ref type=ground.literal_node many=true
+@ground.literal_closed.edge core.slot of=ground.literal_closed key=edge kind=ref type=ground.literal_edge many=true
+@ground.literal_complete_field.cover core.slot of=ground.literal_complete_field key=cover kind=ref type=ground.literal_field_cover required=true
+@ground.application_scope_ready.literal_proof core.slot of=ground.application_scope_ready key=literal_proof kind=ref type=ground.literal_closed

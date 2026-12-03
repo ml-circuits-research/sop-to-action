@@ -4,6 +4,7 @@ import { createSynthesizer } from '../src/index.mjs';
 import { attrFirst, parseSop } from '../src/core/sop.mjs';
 
 const repeatPart = '@x0 syntax.clause form=imperative verb="Repeat" complement=$x1\n@x1 syntax.nominal head="alpha"';
+const repeatQuoted = payload => repeatPart.replace('head="alpha"', 'head=' + JSON.stringify(payload));
 const repeatAfterMe = `
 @x0 syntax.clause form=imperative verb="Repeat" complement=$x3
 @x1 syntax.relation marker="after" from=$x0 to=$x2
@@ -64,8 +65,8 @@ test('bounded text commands traverse syntax, plan, native execution, and CNL rea
   await withSession(async (turn) => {
     for (const [text, syntax, mode, source, argument, expected] of [
       ['Repeat after me: alpha.', repeatAfterMe, 'repeat', 'alpha', undefined, 'alpha'],
-      ['Repeat "I will say {value}, exactly!"', repeatPart, 'repeat', 'I will say {value}, exactly!', undefined, 'I will say {value}, exactly!'],
-      ['Repeat: “MiXeD?”', repeatPart, 'repeat', 'MiXeD?', undefined, 'MiXeD?'],
+      ['Repeat "I will say {value}, exactly!"', repeatQuoted('I will say {value}, exactly!'), 'repeat', 'I will say {value}, exactly!', undefined, 'I will say {value}, exactly!'],
+      ['Repeat: “MiXeD?”', repeatQuoted('MiXeD?'), 'repeat', 'MiXeD?', undefined, 'MiXeD?'],
       ['Spell cat backwards. Answer with one word.', spellFragment, 'reverse', 'cat', undefined, 'tac'],
       ['Reverse "café 👩‍🔬"', reverseFragment, 'reverse', 'café 👩‍🔬', undefined, '👩‍🔬 éfac'],
       ['Count occurrences of "aba" in "ababa".', countLiterals, 'count', 'ababa', 'aba', '1'],
@@ -125,8 +126,8 @@ test('text transformation requires both syntax evidence and explicit input bound
 test('runtime bounds produce typed failures before formatting or expansion', async () => {
   await withSession(async (turn) => {
     for (const [text, syntax, status] of [
-      ['Repeat "' + 'á'.repeat(4097) + '".', repeatPart, 'limit'],
-      ['Repeat "  ".', repeatPart, 'invalid'],
+      ['Repeat "' + 'á'.repeat(4097) + '".', repeatQuoted('á'.repeat(4097)), 'limit'],
+      ['Say "  ".', repeatPart.replace('Repeat', 'Say'), 'invalid'],
       ['Say "' + 'x'.repeat(256) + '" after each word in "' + 'a '.repeat(70) + '"', insertDelimit, 'limit'],
     ]) {
       const result = await turn(text, syntax);

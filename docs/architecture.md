@@ -43,6 +43,8 @@ The running pipeline names eleven stages. The expression-analysis and expression
 
 Source-owned action arguments use the same stage boundaries. SOP frames declare required roles and their mapping to ordered tool inputs. A source-layout tool verifies exact original values, analysis schedules an independent recheck, and validation seals the tuples before planning authorizes a complete application. The numeric operands and quoted text remain separate circuits throughout. [Action argument contracts and validation](action-application.md)
 
+Quoted arguments additionally require a field, node and edge ledger with no unresolved scope. Repetition and reversal use one port in the same contract. Native execution-time source snapshots protect later validation, and a monotone SOP child-list fold handles nested literal structures. Current natural-language admission still loses valid requests; earlier region analysis is proposed and not yet implemented. [Mechanism, failed transfer and next experiment](literal-ownership.md)
+
 A stage may load several rule modules. A rule can also schedule a declared native primitive within that stage. The debugger shows the paths alongside the actual firings. Source spans, operands, final values and unsupported forms are independently testable. For numeric sequence questions, extrapolation beyond the supplied observations requires a stated model assumption. For literal text tasks, the action acts on a bound source string. [Wire contracts](wire-reference.md) · [Benchmark evidence](evaluation.md#computational-tasks-on-the-conversation-benchmark)
 
 ## Extract a summary from a supplied passage

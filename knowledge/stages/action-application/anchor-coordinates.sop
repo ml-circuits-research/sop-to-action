@@ -5,6 +5,11 @@
   when="tool.verify_action_layout id=?query header=?origin"
   emit="ground.application_anchor_use ref.query=?query ref.layout=?layout ref.origin=?origin"
 
+@application.use_inspect_anchor graph.rule stage=8
+  when="ground.application_layout query=?query layout=?layout"
+  when="tool.verify_action_layout id=?query inspect=?origin"
+  emit="ground.application_anchor_use ref.query=?query ref.layout=?layout ref.origin=?origin"
+
 @application.use_argument_anchor graph.rule stage=8
   when="ground.application_layout query=?query layout=?layout"
   when="tool.verify_action_layout id=?query argument=?argument"

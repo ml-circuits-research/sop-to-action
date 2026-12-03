@@ -1,0 +1,63 @@
+# Demand is confined to original nominal ports of a declared action frame.
+@application.object_literal_nominal graph.rule
+  when="sem.action_frame verb=?verb object=?spec"
+  when="sem.action_role_spec id=?spec codec=?codec"
+  when="syntax.clause form=imperative fold.verb=?verb count.complement=1 complement=?owner"
+  when="syntax.nominal id=?owner count.head=1 count.dependent=0"
+  emit="ground.application_nominal ref.owner=?owner codec=?codec"
+
+@application.quoted_object_literal_nominal graph.rule
+  when="sem.action_frame verb=?verb object=?spec"
+  when="sem.action_role_spec id=?spec codec=quoted"
+  when="syntax.clause form=imperative fold.verb=?verb count.complement=1 complement=?owner"
+  when="syntax.nominal id=?owner count.head=1"
+  emit="ground.application_nominal ref.owner=?owner codec=quoted"
+
+@application.numeric_marked_nominal graph.rule
+  when="ground.application_governor spec=?spec nominal=?governor"
+  when="sem.action_role_spec id=?spec codec=field marker=?word"
+  when="syntax.relation from=?governor to=?owner fold.marker=?word"
+  when="syntax.nominal id=?owner count.head=1 count.dependent=0"
+  emit="ground.application_nominal ref.owner=?owner codec=field"
+
+@application.quoted_marked_nominal graph.rule
+  when="ground.application_governor spec=?spec nominal=?governor"
+  when="sem.action_role_spec id=?spec codec=quoted marker=?word"
+  when="syntax.relation from=?governor to=?owner fold.marker=?word"
+  when="syntax.nominal id=?owner count.head=1"
+  emit="ground.application_nominal ref.owner=?owner codec=quoted"
+
+@application.quoted_wrapped_nominal graph.rule
+  when="sem.action_frame verb=?verb object=?spec"
+  when="sem.action_role_spec id=?spec codec=quoted wrapper=?noun wrapper_marker=?marker"
+  when="syntax.clause form=imperative fold.verb=?verb count.complement=1 complement=?wrapper"
+  when="syntax.nominal id=?wrapper fold.head=?noun count.head=1 count.dependent=0"
+  when="syntax.relation from=?wrapper to=?owner fold.marker=?marker"
+  when="syntax.nominal id=?owner count.head=1"
+  emit="ground.application_nominal ref.owner=?owner codec=quoted"
+
+@application.quoted_binary_ports graph.rule stage=2
+  when="ground.application_role id=?object turn=?turn clause=?clause frame=?frame spec=?object_spec"
+  when="ground.application_role id=?marked turn=?turn clause=?clause frame=?frame spec=?marked_spec"
+  when="sem.action_frame id=?frame object=?object_spec marked=?marked_spec"
+  when="sem.action_role_spec id=?object_spec codec=quoted"
+  when="sem.action_role_spec id=?marked_spec codec=quoted"
+  emit="ground.application_quoted_candidate ref.turn=?turn ref.clause=?clause ref.frame=?frame ref.object=?object ref.marked=?marked"
+
+@application.quoted_unary_port graph.rule stage=2
+  when="ground.application_role id=?object turn=?turn clause=?clause frame=?frame spec=?object_spec count.wrapper=0"
+  when="sem.action_frame id=?frame object=?object_spec count.marked=0 mapping=?map"
+  when="sem.action_port_map id=?map family=text inside.operation=\"repeat reverse\" count.second=0 first=?object_spec"
+  when="sem.action_role_spec id=?object_spec codec=quoted"
+  emit="ground.application_quoted_candidate ref.turn=?turn ref.clause=?clause ref.frame=?frame ref.object=?object"
+
+# This shape schedules geometry. Extra lexical fields and structural wires
+# are still pending and cannot authorize a plan without the literal ledger.
+@application.quoted_shape graph.rule stage=5
+  when="ground.application_quoted_candidate turn=?turn clause=?clause frame=?frame object=?object all.marked=?marked"
+  when="sem.action_frame id=?frame verb=?verb"
+  when="syntax.clause id=?clause form=imperative fold.verb=?verb count.verb=1 count.complement=1 count.subject=0 count.auxiliary=0 count.negation=0 count.ellipsis=0 count.discourse=0"
+  when="turn.lexical_span id=?verb_span turn=?turn source=?clause field=verb fold.text=?verb"
+  when="ground.application_scope turn=?turn clause=?clause all.region_query=?regions"
+  unless="turn.lexical_span turn=?turn source=?clause field=verb different.id=?verb_span"
+  emit="ground.application_shape ref.turn=?turn ref.clause=?clause ref.frame=?frame ref.verb=?verb_span ref.object=?object refs.marked=?marked refs.region_query=?regions"

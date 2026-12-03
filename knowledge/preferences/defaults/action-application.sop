@@ -12,3 +12,27 @@
 @action.count.haystack sem.action_role_spec role=haystack port=marked codec=quoted marker="in" governor=action governor=object governor=wrapper ambiguous=true
 @action.count.ports sem.action_port_map family=text operation=count first=$action.count.haystack second=$action.count.needle
 @action.count sem.action_frame verb="count" object=$action.count.needle marked=$action.count.haystack mapping=$action.count.ports layout_policy=$action.layout.default
+
+@action.repeat.payload sem.action_role_spec role=payload port=object codec=quoted
+@action.repeat.ports sem.action_port_map family=text operation=repeat first=$action.repeat.payload
+@action.repeat sem.action_frame verb="repeat" object=$action.repeat.payload mapping=$action.repeat.ports layout_policy=$action.layout.default
+@action.reverse.payload sem.action_role_spec role=payload port=object codec=quoted
+@action.reverse.ports sem.action_port_map family=text operation=reverse first=$action.reverse.payload
+@action.reverse sem.action_frame verb="reverse" object=$action.reverse.payload mapping=$action.reverse.ports layout_policy=$action.layout.default
+
+@literal.field.clause.verb sem.literal_field_policy syntax=clause key=verb
+@literal.field.clause.auxiliary sem.literal_field_policy syntax=clause key=auxiliary
+@literal.field.clause.negation sem.literal_field_policy syntax=clause key=negation
+@literal.field.clause.modifier sem.literal_field_policy syntax=clause key=modifier
+@literal.field.clause.discourse sem.literal_field_policy syntax=clause key=discourse
+
+@literal.field.nominal.head sem.literal_field_policy syntax=nominal key=head
+@literal.field.nominal.dependent sem.literal_field_policy syntax=nominal key=dependent
+
+@literal.field.relation.marker sem.literal_field_policy syntax=relation key=marker
+@literal.field.relation.negation sem.literal_field_policy syntax=relation key=negation
+
+@literal.field.coordination.conjunction sem.literal_field_policy syntax=coordination key=conjunction
+
+# Exclusive bounds on the quoted planner's original evidence inventory.
+@literal.budget.standard sem.literal_budget anchor_bound=65 node_bound=257 child_bound=513

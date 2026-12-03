@@ -170,21 +170,21 @@
   when="ground.expression_authority result=?result"
   emit="ground.expression_compile_permission ref.result=?result"
 
-@expression.compile_literal graph.rule stage=11
+@expression.compile_literal graph.rule stage=19
   when="ground.expression_compile_permission result=?result"
   when="expr.parse_result id=?result node=?node"
   when="expr.node id=?node kind=literal literal=?literal"
   emit="plan.arithmetic_node as=?value op=literal string.literal=?literal"
   emit="ground.expression_node_map ref.result=?result ref.node=?node ref.value=?value"
 
-@expression.compile_group graph.rule stage=11
+@expression.compile_group graph.rule stage=19
   when="ground.expression_compile_permission result=?result"
   when="expr.parse_result id=?result node=?node"
   when="expr.node id=?node kind=group child=?child"
   when="ground.expression_node_map result=?result node=?child value=?value"
   emit="ground.expression_node_map ref.result=?result ref.node=?node ref.value=?value"
 
-@expression.compile_binary graph.rule stage=11
+@expression.compile_binary graph.rule stage=19
   when="ground.expression_compile_permission result=?result"
   when="expr.parse_result id=?result node=?node"
   when="expr.node id=?node kind=infix operator=?operator left=?left right=?right"
@@ -194,7 +194,7 @@
   emit="plan.arithmetic_node as=?value op=?primitive ref.left=?lhs ref.right=?rhs"
   emit="ground.expression_node_map ref.result=?result ref.node=?node ref.value=?value"
 
-@expression.compile_identity graph.rule stage=11
+@expression.compile_identity graph.rule stage=19
   when="ground.expression_compile_permission result=?result"
   when="expr.parse_result id=?result node=?node"
   when="expr.node id=?node kind=prefix operator=?operator child=?child"
@@ -202,7 +202,7 @@
   when="ground.expression_node_map result=?result node=?child value=?value"
   emit="ground.expression_node_map ref.result=?result ref.node=?node ref.value=?value"
 
-@expression.compile_left_constant graph.rule stage=11
+@expression.compile_left_constant graph.rule stage=19
   when="ground.expression_compile_permission result=?result"
   when="expr.parse_result id=?result node=?node"
   when="expr.node id=?node kind=prefix operator=?operator child=?child"
@@ -212,7 +212,7 @@
   emit="plan.arithmetic_node as=?value op=?primitive ref.left=?lhs ref.right=?rhs"
   emit="ground.expression_node_map ref.result=?result ref.node=?node ref.value=?value"
 
-@expression.compile_preprocess_left graph.rule stage=11
+@expression.compile_preprocess_left graph.rule stage=19
   when="ground.expression_compile_permission result=?result"
   when="expr.parse_result id=?result node=?node"
   when="expr.node id=?node kind=infix operator=?operator left=?left right=?right"
@@ -224,7 +224,7 @@
   emit="plan.arithmetic_node as=?value op=?primitive ref.left=?prepared ref.right=?rhs"
   emit="ground.expression_node_map ref.result=?result ref.node=?node ref.value=?value"
 
-@expression.goal graph.rule stage=12
+@expression.goal graph.rule stage=20
   when="ground.expression_authority request=?request result=?result root=?root"
   when="ground.expression id=?request presentation=?presentation"
   when="ground.expression_node_map result=?result node=?root value=?value"

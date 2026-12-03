@@ -64,7 +64,7 @@ This repairs two legacy requests with a prefatory statement and a topic fragment
 
 ## Bounded costs and explicit failures
 
-The parser supports up to 40 tokens and bounded nesting. A measured valid 39-token expression required 4 analysis, 314 validation and 53 planning graph firings. A valid 40-token expression required 4, 323 and 54. The dedicated validation budget is 512; the planner keeps its previous 128-firing limit. A 41-token expression produces a budget result and no arithmetic or speculative factual lookup.
+The parser supports up to 40 tokens and bounded nesting. A measured valid 39-token expression required 4 analysis, 314 validation and 53 planning graph firings. A valid 40-token expression required 4, 323 and 54. The dedicated validation budget remains 512. Those measurements used the earlier 128-firing planner limit; the later [literal-ownership contract](literal-ownership.md) raises the shared planner budget to 1,024 and adds explicit quoted-scope resource limits. A 41-token expression produces a budget result and no arithmetic or speculative factual lookup.
 
 The validator accepts default spaced aliases, variable whitespace in two-atom aliases, and compact symbol–identifier spellings such as `%of`. Longer custom multi-atom aliases still need the supported exact spacing form. Numeric literal and grouping syntax remain bounded; adding an unknown semantic operation requires a corresponding executable capability.
 

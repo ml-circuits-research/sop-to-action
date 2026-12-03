@@ -16,12 +16,14 @@ const str = value => writeVal(value, 'string');
 function fixture({
   text = 'Move -17 through 52.', verb = 'Move', marker = 'through',
   left = '-17', right = '52', codec = 'field', format = false, policy = defaultLayout,
+  actionFields = '', extraSyntax = [],
 } = {}) {
   const grammar = [
-    '@action syntax.clause form=imperative verb=' + JSON.stringify(verb) + ' complement=$left',
+    '@action syntax.clause form=imperative verb=' + JSON.stringify(verb) + ' complement=$left' + actionFields,
     '@left syntax.nominal head=' + JSON.stringify(left),
     '@edge syntax.relation from=$action to=$right marker=' + JSON.stringify(marker),
     '@right syntax.nominal head=' + JSON.stringify(right),
+    ...extraSyntax,
     ...(format ? [
       '@format syntax.clause form=imperative verb="Reply"',
       '@with syntax.relation from=$format to=$form marker="with"',
@@ -30,8 +32,9 @@ function fixture({
   ].join('\n');
   const syntax = parseSop(grammar);
   const spans = lexicalSpans('turn', text, grammar);
-  const span = owner => {
-    const selected = spans.find(wire => attrFirst(wire, 'source') === owner);
+  const span = (owner, field) => {
+    const selected = spans.find(wire => attrFirst(wire, 'source') === owner
+      && (!field || attrFirst(wire, 'field') === field));
     assert.ok(selected, 'Test requires actual lexical alignment for ' + owner);
     return selected;
   };
@@ -63,13 +66,16 @@ function fixture({
     turn: turn.id, action: 'action', policy: policy.id, header: header.map(wire => wire.id),
     argument: sources.map(wire => wire.id), region_query: region?.id, input: inputs.map(wire => wire.id),
   }, { turn: 'ref', action: 'ref', policy: 'ref', header: 'ref', argument: 'ref', region_query: 'ref', input: 'ref' });
-  return { inputs, query, span, turn, region, sources };
+  return { inputs, query, span, syntax, turn, region, sources };
 }
 
 function evaluate(f, query = f.query, inputs = f.inputs) {
-  const [layout, ...values] = verifyActionLayout(inputs, query).add;
+  const [layout, ...evidence] = verifyActionLayout(inputs, query).add;
+  const values = evidence.filter(wire => wire.type === 'tool.action_source_value');
+  const anchors = evidence.filter(wire => wire.type === 'tool.action_source_anchor');
   assert.deepEqual(attrValues(layout, 'value'), values.map(wire => wire.id));
-  return { status: attrFirst(layout, 'status'), layout, values };
+  assert.deepEqual(attrValues(layout, 'anchor'), anchors.map(wire => wire.id));
+  return { status: attrFirst(layout, 'status'), layout, values, anchors };
 }
 
 const inspect = wire => ['role', 'owner', 'start', 'end', 'text', 'container_start', 'container_end']
@@ -218,4 +224,110 @@ test('source and operand limits refuse without emitting partial values', () => {
   const flooded = f.inputs.concat(Array.from({ length: 256 }, (_, index) =>
     c.makeWire('other.' + index, 'syntax.nominal', { head: 'X' }, { head: 'string' })));
   assert.equal(evaluate(f, f.query, flooded).status, 'limit');
+});
+
+function inspectSpans(f, spans, owners = []) {
+  const records = new Map([...f.inputs, ...f.syntax, ...owners].map(wire => [wire.id, wire]));
+  const inputs = new Map(f.inputs.map(wire => [wire.id, wire]));
+  for (const span of spans) {
+    inputs.set(span.id, span);
+    const owner = records.get(attrFirst(span, 'source'));
+    assert.ok(owner);
+    inputs.set(owner.id, owner);
+  }
+  const query = edit(f.query, {
+    inspect: spans.map(span => ref(span.id)),
+    input: [...inputs.keys()].map(ref),
+  });
+  return { ...f, inputs: [...inputs.values()], query };
+}
+
+function quoteInspection() {
+  return fixture({
+    text: 'Count “divide” in “divide then divide”. Reply with one word.',
+    verb: 'Count', marker: 'in', left: 'divide', right: 'divide', codec: 'quoted', format: true,
+    actionFields: ' modifier="then"',
+    extraSyntax: ['@extra syntax.nominal head="divide"', '@internal syntax.relation from=$right to=$extra'],
+  });
+}
+
+test('inspection assigns only quoted interior evidence and retains unrepresented payload bytes', () => {
+  const f = quoteInspection();
+  const modifier = f.span('action', 'modifier');
+  const extra = f.span('extra');
+  const outside = f.span('format', 'verb');
+  const cases = [
+    [f, []],
+    [inspectSpans(f, [extra]), [extra.id]],
+    [inspectSpans(f, [outside, extra, modifier]), [modifier.id, extra.id]],
+  ];
+  for (const [input, expected] of cases) {
+    const { status, values } = evaluate(input);
+    assert.equal(status, 'verified');
+    assert.deepEqual(values.map(value => attrFirst(value, 'text')), ['divide then divide', 'divide']);
+    assert.deepEqual(values.map(value => attrValues(value, 'support')), [expected, []]);
+  }
+});
+
+test('overlapping distinct owner fields may be observed, while a proved delimiter straddle stays outside', () => {
+  const f = quoteInspection();
+  const modifier = f.span('action', 'modifier');
+  const second = { ...edit(modifier, { source: [ref('outside.second')], field: [writeVal('head')] }), id: 'fixture.second_span' };
+  const third = { ...edit(f.span('left'), { source: [ref('outside.third')] }), id: 'fixture.third_span' };
+  const owners = parseSop('@outside.second syntax.nominal head="then"\n@outside.third syntax.nominal head="divide”"');
+  const { status, values } = evaluate(inspectSpans(f, [second, modifier, third], owners));
+  assert.equal(status, 'verified');
+  assert.deepEqual(attrValues(values[0], 'support'), [second.id, modifier.id]);
+  assert.deepEqual(attrValues(values[1], 'support'), []);
+});
+
+test('inspection inventories and canonical owner slots fail closed without reinterpreting data', () => {
+  const f = quoteInspection();
+  const modifier = f.span('action', 'modifier');
+  const extra = f.span('extra');
+  const inspected = inspectSpans(f, [modifier, extra]);
+  const expectation = (query, inputs) => assert.equal(evaluate(inspected, query, inputs).status, 'invalid');
+  for (const span of [
+    edit(modifier, { text: [str('Then')] }),
+    edit(modifier, { occurrence: [writeVal(2)] }),
+    ...['constructor', 'toString', 'missing_field'].map(field => edit(modifier, { field: [writeVal(field)] })),
+    edit(modifier, { last_start: [writeVal(Number(attrFirst(modifier, 'start')) + 1)] }),
+    edit(modifier, { penultimate_end: [writeVal(Number(attrFirst(modifier, 'end')) - 1)] }),
+  ]) {
+    expectation(inspected.query, inspected.inputs.map(wire => wire.id === span.id ? span : wire));
+  }
+  expectation(inspected.query, inspected.inputs.filter(wire => wire.id !== 'extra'));
+  expectation(edit(inspected.query, { inspect: [ref(modifier.id), ref(modifier.id)] }), inspected.inputs);
+  expectation(edit(inspected.query, { inspect: [ref(f.span('action', 'verb').id), ref(extra.id)] }), inspected.inputs);
+  expectation(edit(inspected.query, { inspect: [ref(modifier.id), ref(f.span('right').id)] }), inspected.inputs);
+});
+
+test('native source snapshots retain the actual full turn and exact occurrence tuples', () => {
+  const f = quoteInspection();
+  const modifier = f.span('action', 'modifier');
+  const inspected = inspectSpans(f, [modifier, f.span('extra')]);
+  const { status, layout, anchors } = evaluate(inspected);
+  assert.equal(status, 'verified');
+  const originalText = attrFirst(f.turn, 'text');
+  assert.equal(attrFirst(layout, 'input_text'), originalText);
+  assert.ok(originalText.includes('Reply with one word.'));
+  const required = new Set([
+    ...attrValues(inspected.query, 'header'), ...attrValues(inspected.query, 'inspect'),
+    ...f.sources.flatMap(source => attrValues(source, 'anchor')),
+  ]);
+  assert.deepEqual(new Set(anchors.map(anchor => attrFirst(anchor, 'origin'))), required);
+  for (const snapshot of anchors) {
+    const original = inspected.inputs.find(wire => wire.id === attrFirst(snapshot, 'origin'));
+    for (const [field, raw] of Object.entries(original.attrs)) assert.deepEqual(snapshot.attrs[field], raw, field);
+    const owner = inspected.inputs.find(wire => wire.id === attrFirst(original, 'source'));
+    assert.deepEqual(attrValues(snapshot, 'owner_value'), attrValues(owner, attrFirst(original, 'field')));
+    assert.equal(attrFirst(snapshot, 'query'), inspected.query.id);
+    assert.equal(attrFirst(snapshot, 'layout'), layout.id);
+  }
+  const copied = anchors.find(anchor => attrFirst(anchor, 'origin') === modifier.id);
+  const originalStart = [...copied.attrs.start];
+  modifier.attrs.start[0] = '999';
+  f.turn.attrs.text[0] = str('Changed after execution.');
+  assert.deepEqual(copied.attrs.start, originalStart);
+  assert.equal(attrFirst(layout, 'input_text'), originalText);
 });

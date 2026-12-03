@@ -1,0 +1,236 @@
+# Only a physically valid quoted layout can nominate a literal ledger.
+# Current syntax remains intact and every nonempty lexical field is counted.
+@literal.inventory graph.rule stage=9
+  when="ground.application_layout query=?query layout=?layout object=?object"
+  when="tool.action_source_value id=?object turn=?turn codec=quoted"
+  collect="syntax.clause as=?clauses"
+  collect="syntax.nominal as=?nominals"
+  collect="syntax.relation as=?relations"
+  collect="syntax.coordination as=?groups"
+  emit="ground.literal_inventory ref.turn=?turn ref.query=?query ref.layout=?layout refs.node=?clauses refs.node=?nominals refs.node=?relations refs.node=?groups refs.structure=?clauses refs.structure=?relations refs.structure=?groups"
+
+# Count original reference occurrences, preserving multiplicity even when
+# different edges refer to the same node. The checked ledger uses the same
+# original inventory. No execution authority is issued by this fuel fold.
+@literal.fuel_start graph.rule stage=9
+  when="sem.literal_budget id=literal.budget.standard node_bound=?bound"
+  when="ground.literal_inventory layout=?layout less.count.node=?bound all.structure=?structure"
+  emit="ground.literal_fuel ref.layout=?layout refs.pending=?structure"
+
+@literal.fuel_clause graph.rule stage=9
+  when="sem.literal_budget id=literal.budget.standard child_bound=?bound"
+  when="ground.literal_fuel layout=?layout less.count.child=?bound first.pending=?next rest.pending=?remaining all.child=?children"
+  when="syntax.clause id=?next less.count.complement=?bound all.subject=?subjects all.complement=?complements all.ellipsis=?ellipses"
+  emit="ground.literal_fuel ref.layout=?layout refs.pending=?remaining refs.child=?children refs.child=?subjects refs.child=?complements refs.child=?ellipses"
+
+@literal.fuel_relation graph.rule stage=9
+  when="sem.literal_budget id=literal.budget.standard child_bound=?bound"
+  when="ground.literal_fuel layout=?layout less.count.child=?bound first.pending=?next rest.pending=?remaining all.child=?children"
+  when="syntax.relation id=?next from=?from to=?to"
+  emit="ground.literal_fuel ref.layout=?layout refs.pending=?remaining refs.child=?children ref.child=?from ref.child=?to"
+
+@literal.fuel_coordination graph.rule stage=9
+  when="sem.literal_budget id=literal.budget.standard child_bound=?bound"
+  when="ground.literal_fuel layout=?layout less.count.child=?bound first.pending=?next rest.pending=?remaining all.child=?children"
+  when="syntax.coordination id=?next less.count.conjunct=?bound all.conjunct=?conjuncts"
+  emit="ground.literal_fuel ref.layout=?layout refs.pending=?remaining refs.child=?children refs.child=?conjuncts"
+
+@literal.site graph.rule stage=9
+  when="sem.literal_budget id=literal.budget.standard child_bound=?bound"
+  when="ground.literal_inventory turn=?turn query=?query layout=?layout"
+  when="ground.literal_fuel layout=?layout count.pending=0 less.count.child=?bound"
+  emit="ground.literal_site ref.turn=?turn ref.query=?query ref.layout=?layout"
+
+@literal.anchor_limit graph.rule stage=9
+  when="sem.literal_budget id=literal.budget.standard anchor_bound=?bound"
+  when="tool.action_layout_result id=?layout query=?query turn=?turn status=verified action=?action value=?value"
+  when="tool.action_source_value id=?value codec=quoted"
+  when="exec.receipt scope=syntax_to_semantics operation=tool.verify_action_layout activation=?query writes=?layout"
+  unless="tool.action_layout_result id=?layout less.count.anchor=?bound"
+  emit="sem.literal_residual ref.turn=?turn ref.query=?query ref.layout=?layout ref.owner=?action reason=scope_limit"
+
+@literal.node_limit graph.rule stage=10
+  when="sem.literal_budget id=literal.budget.standard node_bound=?bound"
+  when="ground.literal_inventory turn=?turn query=?query layout=?layout"
+  when="tool.action_layout_result id=?layout action=?action"
+  unless="ground.literal_inventory turn=?turn query=?query layout=?layout less.count.node=?bound"
+  emit="sem.literal_residual ref.turn=?turn ref.query=?query ref.layout=?layout ref.owner=?action reason=scope_limit"
+
+@literal.child_limit graph.rule stage=10
+  when="sem.literal_budget id=literal.budget.standard node_bound=?bound"
+  when="ground.literal_inventory turn=?turn query=?query layout=?layout less.count.node=?bound"
+  when="tool.action_layout_result id=?layout action=?action"
+  unless="ground.literal_site turn=?turn query=?query layout=?layout"
+  emit="sem.literal_residual ref.turn=?turn ref.query=?query ref.layout=?layout ref.owner=?action reason=scope_limit"
+
+@literal.field_clause graph.rule stage=9
+  when="ground.literal_site turn=?turn query=?query layout=?layout"
+  when="sem.literal_field_policy syntax=clause key=?field"
+  when="syntax.clause id=?owner count.field.var.field=?size different.count.field.var.field=0"
+  emit="ground.literal_field ref.turn=?turn ref.query=?query ref.layout=?layout ref.owner=?owner field=?field size=?size"
+
+@literal.field_nominal graph.rule stage=9
+  when="ground.literal_site turn=?turn query=?query layout=?layout"
+  when="sem.literal_field_policy syntax=nominal key=?field"
+  when="syntax.nominal id=?owner count.field.var.field=?size different.count.field.var.field=0"
+  emit="ground.literal_field ref.turn=?turn ref.query=?query ref.layout=?layout ref.owner=?owner field=?field size=?size"
+
+@literal.field_relation graph.rule stage=9
+  when="ground.literal_site turn=?turn query=?query layout=?layout"
+  when="sem.literal_field_policy syntax=relation key=?field"
+  when="syntax.relation id=?owner count.field.var.field=?size different.count.field.var.field=0"
+  emit="ground.literal_field ref.turn=?turn ref.query=?query ref.layout=?layout ref.owner=?owner field=?field size=?size"
+
+@literal.field_coordination graph.rule stage=9
+  when="ground.literal_site turn=?turn query=?query layout=?layout"
+  when="sem.literal_field_policy syntax=coordination key=?field"
+  when="syntax.coordination id=?owner count.field.var.field=?size different.count.field.var.field=0"
+  emit="ground.literal_field ref.turn=?turn ref.query=?query ref.layout=?layout ref.owner=?owner field=?field size=?size"
+
+# Both the role anchor and independently verified inspect support can
+# cover original instances of a declared lexical field.
+@literal.argument_occurrence graph.rule stage=9
+  when="ground.literal_site turn=?turn layout=?layout"
+  when="tool.action_layout_result id=?layout value=?value"
+  when="tool.action_source_value id=?value codec=quoted anchor=?span"
+  when="turn.lexical_span id=?span turn=?turn source=?owner field=?field occurrence=?occurrence"
+  unless="turn.lexical_span turn=?turn source=?owner field=?field occurrence=?occurrence different.id=?span"
+  emit="ground.literal_owned_span ref.layout=?layout ref.value=?value ref.owner=?owner field=?field ref.span=?span"
+
+@literal.support_occurrence graph.rule stage=9
+  when="ground.literal_site turn=?turn layout=?layout"
+  when="tool.action_layout_result id=?layout value=?value"
+  when="tool.action_source_value id=?value codec=quoted support=?span"
+  when="turn.lexical_span id=?span turn=?turn source=?owner field=?field occurrence=?occurrence"
+  unless="turn.lexical_span turn=?turn source=?owner field=?field occurrence=?occurrence different.id=?span"
+  emit="ground.literal_owned_span ref.layout=?layout ref.value=?value ref.owner=?owner field=?field ref.span=?span"
+
+@literal.cover_field graph.rule stage=10
+  when="ground.literal_field id=?field layout=?layout owner=?owner field=?key"
+  when="ground.literal_owned_span layout=?layout value=?value owner=?owner field=?key"
+  collect="ground.literal_owned_span layout=?layout value=?value owner=?owner field=?key project=span as=?spans"
+  emit="ground.literal_field_cover ref.field=?field ref.layout=?layout ref.value=?value refs.span=?spans"
+
+@literal.complete_field graph.rule stage=11
+  when="ground.literal_field id=?field layout=?layout size=?size"
+  when="ground.literal_field_cover id=?cover field=?field layout=?layout value=?value count.span=?size"
+  emit="ground.literal_complete_field ref.field=?field ref.layout=?layout ref.value=?value ref.cover=?cover"
+
+@literal.nominal graph.rule stage=12
+  when="ground.literal_field id=?head layout=?layout owner=?node field=head"
+  when="syntax.nominal id=?node"
+  when="ground.literal_complete_field field=?head layout=?layout value=?value"
+  collect="ground.literal_complete_field layout=?layout value=?value project=field as=?complete"
+  unless="ground.literal_field layout=?layout owner=?node outside.id=?complete"
+  emit="ground.literal_node ref.layout=?layout ref.value=?value ref.node=?node"
+
+# Seed checked child lists, then monotonically fold verified same-value
+# nodes in one stratum. A cycle cannot invent its first owned occurrence.
+@literal.seed_coordination graph.rule stage=12
+  when="ground.literal_site layout=?layout"
+  when="tool.action_layout_result id=?layout value=?value"
+  when="syntax.coordination id=?node all.conjunct=?children different.count.conjunct=0"
+  collect="ground.literal_complete_field layout=?layout value=?value project=field as=?complete"
+  unless="ground.literal_field layout=?layout owner=?node outside.id=?complete"
+  emit="ground.literal_pending ref.layout=?layout ref.value=?value ref.node=?node refs.child=?children"
+
+@literal.seed_lexical_clause graph.rule stage=12
+  when="ground.literal_field id=?one layout=?layout owner=?node"
+  when="ground.literal_complete_field field=?one layout=?layout value=?value"
+  when="syntax.clause id=?node count.ellipsis=0 all.subject=?subject all.complement=?complement"
+  collect="ground.literal_complete_field layout=?layout value=?value project=field as=?complete"
+  unless="ground.literal_field layout=?layout owner=?node outside.id=?complete"
+  emit="ground.literal_pending ref.layout=?layout ref.value=?value ref.node=?node refs.child=?subject refs.child=?complement"
+
+@literal.seed_subject_fragment graph.rule stage=12
+  when="ground.literal_node layout=?layout value=?value node=?child"
+  when="syntax.clause id=?node form=fragment count.ellipsis=0 subject=?child all.subject=?subject all.complement=?complement"
+  unless="ground.literal_field layout=?layout owner=?node"
+  emit="ground.literal_pending ref.layout=?layout ref.value=?value ref.node=?node refs.child=?subject refs.child=?complement"
+
+@literal.seed_complement_fragment graph.rule stage=12
+  when="ground.literal_node layout=?layout value=?value node=?child"
+  when="syntax.clause id=?node form=fragment count.ellipsis=0 complement=?child all.subject=?subject all.complement=?complement"
+  unless="ground.literal_field layout=?layout owner=?node"
+  emit="ground.literal_pending ref.layout=?layout ref.value=?value ref.node=?node refs.child=?subject refs.child=?complement"
+
+@literal.seed_relation graph.rule stage=12
+  when="ground.literal_site layout=?layout"
+  when="tool.action_layout_result id=?layout value=?value"
+  when="syntax.relation id=?node from=?from to=?to count.attachment=0"
+  collect="ground.literal_complete_field layout=?layout value=?value project=field as=?complete"
+  unless="ground.literal_field layout=?layout owner=?node outside.id=?complete"
+  emit="ground.literal_pending ref.layout=?layout ref.value=?value ref.node=?node ref.child=?from ref.child=?to"
+
+@literal.consume_owned_child graph.rule stage=12
+  when="ground.literal_pending layout=?layout value=?value node=?node first.child=?first rest.child=?rest"
+  when="ground.literal_node layout=?layout value=?value node=?first"
+  emit="ground.literal_pending ref.layout=?layout ref.value=?value ref.node=?node refs.child=?rest"
+
+@literal.finish_owned_children graph.rule stage=12
+  when="ground.literal_pending layout=?layout value=?value node=?node count.child=0"
+  emit="ground.literal_node ref.layout=?layout ref.value=?value ref.node=?node"
+
+@literal.internal_relation graph.rule stage=12
+  when="ground.literal_node layout=?layout value=?value node=?edge"
+  when="syntax.relation id=?edge"
+  emit="ground.literal_edge ref.layout=?layout ref.value=?value ref.edge=?edge"
+
+# Consume neither original syntax nor any field occurrence. Residual wires
+# report the original scope that has no assigned action or literal role.
+@literal.missing_outer_modifier graph.rule stage=15
+  when="ground.application_layout shape=?shape query=?query layout=?layout"
+  when="ground.application_shape id=?shape turn=?turn clause=?clause"
+  when="ground.literal_field id=?field layout=?layout owner=?clause field=modifier"
+  unless="ground.literal_complete_field field=?field layout=?layout"
+  emit="sem.literal_residual ref.turn=?turn ref.query=?query ref.layout=?layout ref.owner=?clause ref.field=?field reason=unowned_field"
+
+@literal.unowned_nominal graph.rule stage=15
+  when="ground.literal_site turn=?turn query=?query layout=?layout"
+  when="ground.application_layout shape=?shape layout=?layout"
+  when="ground.application_shape id=?shape clause=?clause object=?object"
+  when="ground.application_role id=?object all.wrapper=?wrappers"
+  when="ground.application_scope turn=?turn clause=?clause all.format=?formats"
+  when="syntax.nominal id=?node outside.id=?wrappers outside.id=?formats"
+  unless="ground.literal_node layout=?layout node=?node"
+  emit="sem.literal_residual ref.turn=?turn ref.query=?query ref.layout=?layout ref.owner=?node reason=unowned_node"
+
+@literal.unowned_clause graph.rule stage=15
+  when="ground.literal_site turn=?turn query=?query layout=?layout"
+  when="ground.application_layout shape=?shape layout=?layout"
+  when="ground.application_shape id=?shape clause=?clause"
+  when="ground.application_scope turn=?turn clause=?clause all.presenter=?presenters"
+  when="syntax.clause id=?node different.id=?clause outside.id=?presenters"
+  unless="ground.literal_node layout=?layout node=?node"
+  emit="sem.literal_residual ref.turn=?turn ref.query=?query ref.layout=?layout ref.owner=?node reason=unowned_node"
+
+@literal.unowned_coordination graph.rule stage=15
+  when="ground.literal_site turn=?turn query=?query layout=?layout"
+  when="syntax.coordination id=?node"
+  unless="ground.literal_node layout=?layout node=?node"
+  emit="sem.literal_residual ref.turn=?turn ref.query=?query ref.layout=?layout ref.owner=?node reason=unowned_node"
+
+@literal.unowned_relation graph.rule stage=15
+  when="ground.literal_site turn=?turn query=?query layout=?layout"
+  when="ground.application_layout shape=?shape layout=?layout"
+  when="ground.application_shape id=?shape clause=?clause object=?object all.marked=?marked"
+  when="ground.application_role id=?object all.edge=?object_edges"
+  when="ground.application_scope turn=?turn clause=?clause all.relation=?presentation_edges"
+  collect="ground.application_role inside.id=?marked project=edge as=?marked_edges"
+  when="syntax.relation id=?edge outside.id=?object_edges outside.id=?presentation_edges"
+  unless="syntax.relation id=?edge inside.id=?marked_edges"
+  unless="ground.literal_edge layout=?layout edge=?edge"
+  emit="sem.literal_residual ref.turn=?turn ref.query=?query ref.layout=?layout ref.owner=?edge reason=unowned_edge"
+
+@literal.closed graph.rule stage=16
+  when="ground.literal_site turn=?turn query=?query layout=?layout"
+  unless="sem.literal_residual turn=?turn query=?query layout=?layout"
+  collect="ground.literal_complete_field layout=?layout as=?fields"
+  collect="ground.literal_node layout=?layout as=?nodes"
+  collect="ground.literal_edge layout=?layout as=?edges"
+  emit="ground.literal_closed ref.turn=?turn ref.query=?query ref.layout=?layout refs.field=?fields refs.node=?nodes refs.edge=?edges"
+
+
+@literal.ready graph.rule stage=16
+  when="ground.literal_closed id=?literal turn=?turn query=?query layout=?layout"
+  emit="ground.application_scope_ready ref.turn=?turn ref.query=?query ref.layout=?layout ref.literal_proof=?literal"

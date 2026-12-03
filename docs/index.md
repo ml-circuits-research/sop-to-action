@@ -18,6 +18,10 @@ Expression parsing now has separate neutral analysis, source/tree validation and
 
 Imperative arithmetic and literal counting share source-owned argument roles, independent layout checks and validated tool input order. [Source-backed action arguments](action-application.md)
 
+Quoted-data ownership now has shared field and structural proofs for count, repeat and reverse. Its independent evaluation exposes admission regressions and motivates earlier source-region analysis. [Quoted-data ownership and measured limits](literal-ownership.md)
+
+[Proposed source regions before semantic interpretation](source-regions-proposal.md) specifies the next experiment and its migration gate; that stage is not yet implemented.
+
 The ordered reshape tool copies source payload into bullet lines or a paragraph, with exact input and output ranges for every unit. [Reshape contracts and measured transfer](reshape.md)
 
 The semantic stage records which words belong together, which references can be resolved, and what survives into the next turn. One replay follows “its” from a precise source span to Uruguay and a separate capital lookup. Another follows the same object into an email and then a revision. [Semantic evidence, constraints, and context](semantic-stage.md) · [Rule compression and experiments](learning-rules.md#prioritized-compression-experiments)

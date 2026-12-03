@@ -11,7 +11,8 @@ const fieldName = /^[a-z][a-z0-9_]{0,63}$/u;
 const punctuation = /^\p{P}$/u;
 
 function slots(wire, key, kind) {
-  const raw = wire?.attrs?.[key] ?? [];
+  const attrs = wire?.attrs;
+  const raw = attrs && Object.hasOwn(attrs, key) ? attrs[key] : [];
   if (!Array.isArray(raw) || raw.some(value => typeof value !== 'string' || !value)) return null;
   try {
     const values = raw.map(readVal);
@@ -86,6 +87,9 @@ function lexicalAnchor(span, turn, text, tokens, byId) {
   if (!ownerTypes.has(owner?.type) || !fieldName.test(field ?? '') || !occurrence
       || end > text.length || !tokens[first] || !tokens[last] || last < first || tokens[first].start !== start || tokens[last].end !== end
       || text.slice(start, end) !== one(span, 'text', 'string')) return null;
+  if ((span.attrs.last_start?.length && integer(span, 'last_start') !== tokens[last].start)
+      || (span.attrs.penultimate_end?.length
+        && (first === last || integer(span, 'penultimate_end') !== tokens[last - 1].end))) return null;
   const value = slots(owner, field, 'string')?.[occurrence - 1];
   if (value === undefined) return null;
   const words = wordsOf(value);
@@ -152,11 +156,12 @@ function profile(inputs, query) {
   const original = one(turn, 'text', 'string');
   const header = slots(query, 'header', 'ref');
   const arguments_ = slots(query, 'argument', 'ref');
+  const inspect = slots(query, 'inspect', 'ref');
   const inventory = slots(query, 'input', 'ref');
   if (turn?.type !== 'turn.input' || original === undefined || action?.type !== 'syntax.clause' || !policy
       || !header?.length || !arguments_?.length || !unique(header) || !unique(arguments_)
-      || !inventory || !unique(inventory) || byId.size !== inputs.length) return invalid;
-  if (original.length > maxText || header.length + arguments_.length > maxParts) return { status: 'limit' };
+      || !inspect || !unique(inspect) || !inventory || !unique(inventory) || byId.size !== inputs.length) return invalid;
+  if (original.length > maxText || header.length + arguments_.length + inspect.length > maxParts) return { status: 'limit' };
 
   const required = new Set([turn.id, action.id, policyWire.id, ...header, ...arguments_]);
   let text = original;
@@ -220,7 +225,7 @@ function profile(inputs, query) {
     const ids = slots(argument, 'anchor', 'ref');
     if (argument?.type !== 'tool.action_argument_source' || !role || roles.has(role) || byId.get(role)?.type !== 'sem.action_role_spec'
         || !['syntax.nominal', 'syntax.coordination'].includes(byId.get(owner)?.type) || !ids?.length || !unique(ids)) return invalid;
-    if (ids.length + allAnchorIds.size > maxParts) return { status: 'limit' };
+    if (ids.length + allAnchorIds.size + inspect.length > maxParts) return { status: 'limit' };
     const anchors = anchorsFor(ids);
     if (!anchors?.some(anchor => anchor.owner === owner)) return invalid;
     const ordered = order(anchors);
@@ -233,10 +238,30 @@ function profile(inputs, query) {
     values.push({ argument: id, role, owner, anchor: ids, codec, ...bounds, text: text.slice(bounds.start, bounds.end) });
   }
 
+  const observed = [];
+  for (const id of inspect) {
+    if (allAnchorIds.has(id)) return invalid;
+    // Inspection checks the whole original turn, so an exact witness in a
+    // verified formatting suffix stays observable without becoming payload.
+    const span = lexicalAnchor(byId.get(id), turn, original, tokens, byId);
+    if (!span) return invalid;
+    allAnchorIds.add(id);
+    required.add(id);
+    required.add(span.owner);
+    observed.push(span);
+  }
+  for (const span of order(observed)) {
+    const start = span.exact ? span.fieldStart : span.start;
+    const end = span.exact ? span.fieldEnd : span.end;
+    const containing = values.filter(value => value.codec === 'quoted' && value.start <= start && end <= value.end);
+    if (containing.length === 1) (containing[0].support ??= []).push(span.id);
+  }
+
   if (required.size !== inventory.length || required.size !== inputs.length
       || inventory.some(id => !required.has(id) || !byId.has(id))) return invalid;
   const sourceParts = values.map(value => ({ start: value.container_start, end: value.container_end }));
-  return closedSurface([...headerParts, ...sourceParts], text, policy) ? { status: 'verified', values } : invalid;
+  return closedSurface([...headerParts, ...sourceParts], text, policy)
+    ? { status: 'verified', values, anchors: [...allAnchorIds].map(id => byId.get(id)) } : invalid;
 }
 
 export function verifyActionLayout(inputs, query) {
@@ -244,12 +269,23 @@ export function verifyActionLayout(inputs, query) {
   const refs = ['turn', 'policy', 'action', 'region_query'];
   const context = { query: query.id, ...Object.fromEntries(refs.map(key => [key, one(query, key, 'ref')])) };
   const kinds = Object.fromEntries(['query', ...refs].map(key => [key, 'ref']));
-  const { status, values = [] } = profile(inputs, query);
+  const { status, values = [], anchors = [] } = profile(inputs, query);
   const layout = query.id + '.result';
   const results = values.map((value, index) => circuit.makeWire(query.id + '.value.' + index, 'tool.action_source_value', {
     ...context, layout, ...value,
-  }, { ...kinds, layout: 'ref', argument: 'ref', role: 'ref', owner: 'ref', anchor: 'ref', text: 'string' }));
+  }, { ...kinds, layout: 'ref', argument: 'ref', role: 'ref', owner: 'ref', anchor: 'ref', support: 'ref', text: 'string' }));
+  const byId = new Map(inputs.map(wire => [wire.id, wire]));
+  const snapshots = anchors.map((span, index) => {
+    const owner = byId.get(one(span, 'source', 'ref'));
+    const field = one(span, 'field', 'atom');
+    const proof = circuit.makeWire(query.id + '.anchor.' + index, 'tool.action_source_anchor', {
+      query: query.id, layout, origin: span.id, owner_value: slots(owner, field, 'string'),
+    }, { query: 'ref', layout: 'ref', origin: 'ref', owner_value: 'string' });
+    proof.attrs = { ...Object.fromEntries(Object.entries(span.attrs).map(([key, entries]) => [key, [...entries]])), ...proof.attrs };
+    return proof;
+  });
   return { add: [circuit.makeWire(layout, 'tool.action_layout_result', {
-    ...context, status, value: results.map(result => result.id),
-  }, { ...kinds, value: 'ref' }), ...results] };
+    ...context, status, input_text: one(byId.get(context.turn), 'text', 'string') ?? '',
+    value: results.map(result => result.id), anchor: snapshots.map(proof => proof.id),
+  }, { ...kinds, input_text: 'string', value: 'ref', anchor: 'ref' }), ...results, ...snapshots] };
 }

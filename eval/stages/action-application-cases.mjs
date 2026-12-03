@@ -17,33 +17,43 @@ function example(stage, name, input, expected) {
   cases.push({ stage, family: 'action-application', id: `${stage}/action-application/${name}`, input, expected });
 }
 
-function fixture({ verb, object, marker, target, family, operation, frame, map, direct, marked, reversed = false, profile = '' }) {
+function fixture({ verb, object, marker, target, family, operation, frame, map, direct, marked, reversed = false, profile = '',
+  objectHead = object, targetHead = target, extraSyntax = [], actionFields = '', delimiter = '' }) {
   const quoted = family === 'text';
-  const text = `${verb} ${quoted ? q(object) : object} ${marker} ${quoted ? q(target) : target}.`;
+  const tail = marked ? ` ${marker} ${quoted ? q(target) : target}` : '';
+  const text = `${verb}${delimiter} ${quoted ? q(object) : object}${tail}.`;
   const syntax = join(
-    `@act syntax.clause form=imperative verb=${q(verb)} complement=$object`,
-    `@object syntax.nominal head=${q(object)}`,
-    `@edge syntax.relation marker=${q(marker)} from=$act to=$target`,
-    `@target syntax.nominal head=${q(target)}`,
+    `@act syntax.clause form=imperative verb=${q(verb)} complement=$object${actionFields}`,
+    `@object syntax.nominal head=${q(objectHead)}`,
+    marked && `@edge syntax.relation marker=${q(marker)} from=$act to=$target`,
+    marked && `@target syntax.nominal head=${q(targetHead)}`,
+    ...extraSyntax,
   );
   const spans = lexicalSpans('turn.input', text, syntax);
   const alignment = (owner, field) => spans.find(span => attrFirst(span, 'source') === owner && attrFirst(span, 'field') === field).id;
-  const header = [alignment('act', 'verb'), alignment('edge', 'marker')];
+  const header = [alignment('act', 'verb'), ...(marked ? [alignment('edge', 'marker')] : [])];
+  const args = marked ? ['arg.1', 'arg.2'] : ['arg.1'];
   const codec = quoted ? 'quoted' : 'field';
+  const objectAnchor = alignment('object', 'head');
+  const targetAnchor = marked && alignment('target', 'head');
+  const argumentAnchors = [objectAnchor, ...(marked ? [targetAnchor] : [])];
+  const inspected = quoted ? spans.filter(span => ![...header, ...argumentAnchors].includes(span.id)) : [];
   const descriptor = join(
     `@arg.1 tool.action_argument_source role=$${direct} owner=$object anchor=$${alignment('object', 'head')} codec=${codec}`,
-    `@arg.2 tool.action_argument_source role=$${marked} owner=$target anchor=$${alignment('target', 'head')} codec=${codec}`,
+    marked && `@arg.2 tool.action_argument_source role=$${marked} owner=$target anchor=$${alignment('target', 'head')} codec=${codec}`,
   );
   const base = join(syntax, `@turn.input turn.input text=${q(text)}`, formatSop(spans), profile);
-  const inputs = ['turn.input', 'action.layout.default', 'act', 'arg.1', 'arg.2',
-    ...header, direct, marked, 'object', 'target', alignment('object', 'head'), alignment('target', 'head'), 'edge'];
+  const inputs = [...new Set(['turn.input', 'action.layout.default', 'act', ...args,
+    ...header, direct, ...(marked ? [marked] : []), 'object', ...(marked ? ['target'] : []),
+    objectAnchor, ...(marked ? [targetAnchor, 'edge'] : []), ...inspected.flatMap(span => [span.id, attrFirst(span, 'source')])])];
   const query = id => `@${id} tool.verify_action_layout turn=$turn.input action=$act policy=$action.layout.default`
-    + refs('header', header) + refs('argument', ['arg.1', 'arg.2']) + refs('input', inputs);
+    + refs('header', header) + refs('inspect', inspected.map(span => span.id)) + refs('argument', args) + refs('input', inputs);
   const handoff = (id, scope) => {
     const [call] = parseSop(query(id));
     const available = [...parseSop(join(base, descriptor)), ...appPolicies];
     const output = verifyActionLayout(inputs.map(id => available.find(wire => wire.id === id)), call).add;
-    const [layout, first, second] = output;
+    const [layout] = output;
+    const [first, second] = output.filter(wire => wire.type === 'tool.action_source_value');
     const receipt = `@receipt.${id} exec.receipt scope=${scope} operation=tool.verify_action_layout activation=${id}`
       + output.map(wire => ' writes=' + wire.id).join('');
     return { native: join(formatSop([call, ...output]), receipt), layout, first, second };
@@ -51,10 +61,10 @@ function fixture({ verb, object, marker, target, family, operation, frame, map, 
   const original = handoff('layout.initial', 'syntax_to_semantics');
   const recheck = handoff('layout.rechecked', 'expression_analysis');
   const [first, second] = reversed ? ['layout.initial.value.1', 'layout.initial.value.0'] : ['layout.initial.value.0', 'layout.initial.value.1'];
-  const authority = `turn=$turn.input clause=$act frame=$${frame} mapping=$${map} query=$layout.initial layout=$${original.layout.id} first=$${first} second=$${second}`;
-  const seal = `@verified ground.application_verified ${authority} family=${family} operation=${operation} input_text=${q(text)} object=$${original.first.id} marked=$${original.second.id}`
-    + refs('argument', ['arg.1', 'arg.2']) + refs('header', header) + refs('input', inputs);
-  const values = [original.first, original.second].map((wire, index) => ({
+  const authority = `turn=$turn.input clause=$act frame=$${frame} mapping=$${map} query=$layout.initial layout=$${original.layout.id} first=$${first}${marked ? ' second=$' + second : ''}`;
+  const seal = `@verified ground.application_verified ${authority} recheck=$${recheck.layout.id} family=${family} operation=${operation} input_text=${q(text)} object=$${original.first.id}${marked ? ' marked=$' + original.second.id : ''}`
+    + refs('argument', args) + refs('header', header) + refs('inspect', inspected.map(span => span.id)) + refs('input', inputs);
+  const values = [original.first, original.second].filter(Boolean).map((wire, index) => ({
     ...wire, id: `value.proof.${index + 1}`, type: 'ground.application_value_proof',
     attrs: { origin: ['$' + wire.id], ...wire.attrs },
   }));
@@ -74,7 +84,7 @@ function fixture({ verb, object, marker, target, family, operation, frame, map, 
     authority: '@authority ground.application_authority ' + authority,
     provided: [
       { wire: original.first, value: object },
-      { wire: original.second, value: target },
+      ...(marked ? [{ wire: original.second, value: target }] : []),
     ],
   };
 }
@@ -110,27 +120,53 @@ export function verifiedCountApplication(object, target) {
   return join(handoff.validationInput, handoff.seal);
 }
 
+export function verifiedRepeatApplication(object, delimiter = '') {
+  const handoff = fixture({
+    verb: 'Repeat', object, family: 'text', operation: 'repeat', frame: 'action.repeat',
+    map: 'action.repeat.ports', direct: 'action.repeat.payload', delimiter,
+  });
+  return join(handoff.validationInput, handoff.seal);
+}
+
 const textFixture = fixture(textFrame);
 const nominalPhrases = join(
   '@needle.phrase sem.nominal_phrase turn=$turn.input root=$object governor=$act role=complement text="ab"',
   '@source.phrase sem.nominal_phrase turn=$turn.input root=$target governor=$edge role=relation_target text="abab"',
 );
-example('syntax_to_semantics', 'opaque-operands',
-  textFixture.base, join(
-    textFixture.descriptor, nominalPhrases,
-    '@layout tool.action_layout_result turn=$turn.input status=verified value=$needle value=$haystack',
-    '@needle tool.action_source_value role=$action.count.needle owner=$object text="ab" argument=$arg.1',
-    '@haystack tool.action_source_value role=$action.count.haystack owner=$target text="abab" argument=$arg.2',
-  ));
-example('syntax_to_semantics', 'unowned-extra-command',
-  textFixture.base + '\n@other syntax.clause form=imperative verb="Translate"', nominalPhrases);
+const quotedLayout = join(
+  textFixture.descriptor, nominalPhrases,
+  '@layout tool.action_layout_result turn=$turn.input status=verified value=$needle value=$haystack',
+  '@needle tool.action_source_value role=$action.count.needle owner=$object text="ab" argument=$arg.1',
+  '@haystack tool.action_source_value role=$action.count.haystack owner=$target text="abab" argument=$arg.2',
+);
+const unownedCommand = '@other syntax.clause form=imperative verb="Translate"';
+example('syntax_to_semantics', 'opaque-operands', textFixture.base, quotedLayout);
+example('syntax_to_semantics', 'extra-syntax-stays-pending-after-byte-layout',
+  join(textFixture.base, unownedCommand), quotedLayout);
 example('expression_validation', 'seal-exact-layout', textFixture.validationInput, textFixture.seal);
 example('expression_validation', 'changed-needle-cannot-seal', textFixture.validationInput.replace('container_end=10 text="ab"', 'container_end=10 text="a"'), '');
 
 const textGoal = '@goal plan.text_goal source=$turn.input syntax=$act mode=count text="abab" argument="ab"';
 example('syntax_to_plan', 'count-maps-source-and-needle',
   join(textFixture.validationInput, textFixture.seal), textGoal);
+example('syntax_to_plan', 'unowned-extra-command',
+  join(textFixture.validationInput, textFixture.seal, unownedCommand), '');
 example('syntax_to_plan', 'byte-layout-without-seal-stays-open', textFixture.validationInput, '');
+
+const interior = fixture({
+  ...textFrame, object: 'fern', target: 'fern then fern', targetHead: 'fern', actionFields: ' modifier="then"',
+  extraSyntax: [
+    '@echo syntax.nominal head="fern"',
+    '@inner syntax.relation from=$target to=$echo',
+  ],
+});
+const interiorGoal = '@goal plan.text_goal source=$turn.input syntax=$act mode=count text="fern then fern" argument="fern"';
+example('syntax_to_plan', 'literal-owned-outer-modifier-and-inner-relation',
+  join(interior.validationInput, interior.seal), interiorGoal);
+example('syntax_to_plan', 'cross-quote-relation-keeps-application-open',
+  join(interior.validationInput.replace('from=$target to=$echo', 'from=$object to=$echo'), interior.seal), '');
+example('syntax_to_plan', 'missing-outer-field-occurrence-keeps-application-open',
+  join(interior.validationInput.replace('modifier="then"', 'modifier="then" modifier="after"'), interior.seal), '');
 
 const divideFrame = {
   verb: 'Divide', object: '24', marker: 'by', target: '6',

@@ -4,6 +4,8 @@ title: Source-backed action arguments
 
 # Source-backed action arguments
 
+The subsequent [quoted-data ownership iteration](literal-ownership.md) extends this contract to one-port repetition and reversal, adds native execution-time anchor snapshots and exposes new admission regressions. The measurements below record the original argument-role release.
+
 A parsed number or quoted string does not identify its role in a request. In an imperative subtraction request, the written object is the subtrahend, while the argument introduced by `from` is the minuend. In a literal counting request, the fragment being counted and the text being searched must remain distinct. The application contract represents those roles before constructing a plan.
 
 The interpreter has no JavaScript dispatch on those verbs. SOP frame declarations select syntactic ports, source codecs and capability port order. A native verifier checks source geometry. SOP rules decide whether the entire request is supported and bind its roles to an executable capability.
@@ -70,9 +72,9 @@ Source verification, complete semantic authority, ordered lowering, exact primit
 
 ## Scope and open limits
 
-The first installed frame family has two required roles. It is not yet a general variable-arity application language or a complete English argument parser. Unsupported attachment structures, coordinated arguments, additional constraints and missing source occurrences must remain explicit failures. Adding a verb declaration does not by itself prove that a new capability or interpretation is correct.
+Arithmetic and count use two required roles. Quoted repeat and reverse now use one role in the same contract. This is not a general variable-arity application language or a complete English argument parser. Unsupported attachment structures, coordinated argument roots, additional constraints and missing source occurrences can still prevent admission. Adding a verb declaration does not by itself prove that a new capability or interpretation is correct.
 
-The installed numeric role accepts a literal or one supported signed literal. Compound operand trees are not yet admitted by this application profile. A quoted role needs an aligned single-head nominal; punctuation-only strings and arbitrary internal syntax do not yet have a complete source-role contract. Polite/modal requests and presentation fused into the action's modifiers remain unsupported by this frame. A separate, owned imperative presentation clause can use the existing request-region and answer-projection contracts.
+The installed numeric role accepts a literal or one supported signed literal. Compound operand trees are not yet admitted by this application profile. A quoted role still needs an aligned nominal seed; additional interior syntax can now be accounted by the shared literal ledger. Punctuation-only strings and unsuitable argument roots remain limitations. Polite/modal requests and presentation fused into the action's modifiers remain unsupported by this frame. A separate, owned imperative presentation clause can use the existing request-region and answer-projection contracts.
 
 This contract addresses argument binding. It does not solve unrestricted composition, implicit discourse requests or factual knowledge selection. Those require their own typed evidence and independently validated transformations.
 

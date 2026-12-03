@@ -1,12 +1,42 @@
-@application.layout_check graph.rule stage=7
-  when="ground.application_shape turn=?turn clause=?clause frame=?frame verb=?verb object=?object marked=?marked all.region_query=?regions"
+@application.binary_layout_ports graph.rule stage=7
+  when="ground.application_shape id=?shape object=?object marked=?marked"
+  when="ground.application_role id=?object spec=?object_spec owner=?object_owner anchor=?object_anchor"
+  when="ground.application_role id=?marked spec=?marked_spec owner=?owner anchor=?anchor marker=?marker edge=?edge"
+  when="tool.action_argument_source id=?first role=?object_spec owner=?object_owner anchor=?object_anchor"
+  when="tool.action_argument_source id=?second role=?marked_spec owner=?owner anchor=?anchor"
+  emit="ground.application_layout_ports ref.shape=?shape ref.first=?first ref.second=?second ref.spec=?marked_spec ref.owner=?owner ref.anchor=?anchor ref.marker=?marker ref.edge=?edge"
+
+@application.unary_layout_ports graph.rule stage=7
+  when="ground.application_shape id=?shape object=?object count.marked=0"
+  when="ground.application_role id=?object spec=?object_spec owner=?object_owner anchor=?object_anchor"
+  when="tool.action_argument_source id=?first role=?object_spec owner=?object_owner anchor=?object_anchor codec=quoted"
+  emit="ground.application_layout_ports ref.shape=?shape ref.first=?first"
+
+# Inspect extra original fields for quoted roles. Scope closure still
+# needs an SOP proof for each inspected field and original structural edge.
+@application.inspect_quote graph.rule stage=8
+  when="ground.application_shape id=?shape turn=?turn verb=?verb object=?object"
+  when="ground.application_role id=?object spec=?spec anchor=?object_anchor all.wrapper_head=?wrapper_head all.marker=?object_marker"
+  when="sem.action_role_spec id=?spec codec=quoted"
+  when="ground.application_layout_ports shape=?shape all.anchor=?marks all.marker=?marked_headers"
+  collect="turn.lexical_span turn=?turn different.id=?verb different.id=?object_anchor outside.id=?wrapper_head outside.id=?object_marker outside.id=?marks outside.id=?marked_headers as=?spans"
+  collect="turn.lexical_span turn=?turn different.id=?verb different.id=?object_anchor outside.id=?wrapper_head outside.id=?object_marker outside.id=?marks outside.id=?marked_headers project=source as=?owners"
+  emit="ground.application_inspect ref.shape=?shape refs.span=?spans refs.owner=?owners"
+
+@application.layout_check graph.rule stage=9
+  when="ground.application_shape id=?shape turn=?turn clause=?clause frame=?frame verb=?verb object=?object all.region_query=?regions"
   when="sem.action_frame id=?frame layout_policy=?policy"
   when="ground.application_role id=?object spec=?object_spec owner=?object_owner anchor=?object_anchor all.wrapper=?wrapper all.wrapper_head=?wrapper_head all.marker=?object_marker all.edge=?object_edges"
-  when="ground.application_role id=?marked spec=?marked_spec owner=?marked_owner anchor=?marked_anchor marker=?marker edge=?relation"
-  when="tool.action_argument_source id=?first role=?object_spec owner=?object_owner anchor=?object_anchor"
-  when="tool.action_argument_source id=?second role=?marked_spec owner=?marked_owner anchor=?marked_anchor"
+  when="ground.application_layout_ports shape=?shape first=?first all.second=?second all.owner=?marked_owners all.spec=?marked_specs all.anchor=?marked_anchors all.marker=?marked_headers all.edge=?marked_edges"
   collect="tool.request_region inside.id=?regions project=input as=?region_inputs"
   collect="tool.request_region_policy inside.id=?region_inputs as=?region_policies"
   collect="turn.lexical_span inside.id=?region_inputs as=?region_spans"
   collect="syntax.clause inside.id=?region_inputs different.id=?clause as=?region_owners"
-  emit="tool.verify_action_layout as=?call ref.turn=?turn ref.policy=?policy ref.action=?clause ref.header=?verb refs.header=?wrapper_head refs.header=?object_marker ref.header=?marker ref.argument=?first ref.argument=?second refs.region_query=?regions ref.input=?turn ref.input=?policy ref.input=?clause ref.input=?first ref.input=?second ref.input=?verb refs.input=?wrapper_head refs.input=?object_marker ref.input=?marker ref.input=?object_spec ref.input=?marked_spec ref.input=?object_owner ref.input=?marked_owner ref.input=?object_anchor ref.input=?marked_anchor refs.input=?wrapper refs.input=?object_edges ref.input=?relation refs.input=?regions refs.input=?region_policies refs.input=?region_spans refs.input=?region_owners"
+  collect="ground.application_inspect shape=?shape project=span as=?inspect"
+  collect="ground.application_inspect shape=?shape project=owner as=?inspect_owners"
+  collect="turn.lexical_span inside.id=?inspect outside.id=?region_spans as=?extra_spans"
+  collect="syntax.clause inside.id=?inspect_owners different.id=?clause outside.id=?region_owners as=?extra_clauses"
+  collect="syntax.nominal inside.id=?inspect_owners different.id=?object_owner outside.id=?marked_owners outside.id=?wrapper as=?extra_nominals"
+  collect="syntax.relation inside.id=?inspect_owners outside.id=?object_edges outside.id=?marked_edges as=?extra_relations"
+  collect="syntax.coordination inside.id=?inspect_owners as=?extra_groups"
+  emit="tool.verify_action_layout as=?call ref.turn=?turn ref.policy=?policy ref.action=?clause ref.header=?verb refs.header=?wrapper_head refs.header=?object_marker refs.header=?marked_headers ref.argument=?first refs.argument=?second refs.region_query=?regions refs.inspect=?inspect ref.input=?turn ref.input=?policy ref.input=?clause ref.input=?first refs.input=?second ref.input=?verb refs.input=?wrapper_head refs.input=?object_marker refs.input=?marked_headers ref.input=?object_spec refs.input=?marked_specs ref.input=?object_owner refs.input=?marked_owners ref.input=?object_anchor refs.input=?marked_anchors refs.input=?wrapper refs.input=?object_edges refs.input=?marked_edges refs.input=?regions refs.input=?region_policies refs.input=?region_spans refs.input=?region_owners refs.input=?extra_spans refs.input=?extra_clauses refs.input=?extra_nominals refs.input=?extra_relations refs.input=?extra_groups"

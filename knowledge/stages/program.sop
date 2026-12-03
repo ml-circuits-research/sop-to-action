@@ -58,6 +58,20 @@
   # Source-backed action argument roles.
   internal_type=ground.application_scope
 
+  # Source-backed action argument roles.
+  rule_world=action-application/literal-candidate.sop
+  internal_type=ground.application_inspect
+  internal_type=ground.application_layout_ports
+  internal_type=ground.application_nominal
+  internal_type=ground.application_quoted_candidate
+  input_type=sem.literal_field_policy
+
+  # Source-backed action argument roles.
+  internal_type=tool.action_source_anchor
+
+  # Source-backed action argument roles.
+  input_type=sem.literal_budget
+
 @analyze-expression wire.stage
   name=expression_analysis entry=exec.graph interface=graph_rewrite after=syntax_to_semantics optional_output=true
   input_schema=semantics output_schema=expression_analysis
@@ -137,6 +151,20 @@
   # Source-backed action argument roles.
   internal_type=ground.application_scope
 
+  # Source-backed action argument roles.
+  rule_world=action-application/literal-candidate.sop
+  input_type=sem.literal_field_policy
+  internal_type=ground.application_inspect
+  internal_type=ground.application_layout_ports
+  internal_type=ground.application_nominal
+  internal_type=ground.application_quoted_candidate
+
+  # Source-backed action argument roles.
+  internal_type=tool.action_source_anchor
+
+  # Source-backed action argument roles.
+  input_type=sem.literal_budget
+
 @validate-expression wire.stage
   name=expression_validation entry=exec.graph interface=graph_rewrite after=expression_analysis optional_output=true
   input_schema=expression_analysis output_schema=validated_expression
@@ -207,6 +235,18 @@
   internal_type=ground.application_anchor_binding
   internal_type=ground.application_anchor_use
   internal_type=ground.application_scope
+
+  # Source-backed action argument roles.
+  rule_world=action-application/literal-candidate.sop
+  input_type=sem.literal_field_policy
+  internal_type=ground.application_nominal
+  internal_type=ground.application_quoted_candidate
+
+  # Source-backed action argument roles.
+  input_type=tool.action_source_anchor
+
+  # Source-backed action argument roles.
+  input_type=sem.literal_budget
 
 @syntax wire.stage
   name=syntax_to_plan entry=exec.graph interface=graph_rewrite after=expression_validation
@@ -401,6 +441,38 @@
   internal_type=ground.application_anchor_use
   internal_type=ground.application_anchors_replayed
   internal_type=ground.application_scope
+
+  # Source-backed action argument roles.
+  rule_world=action-application/literal-candidate.sop
+  rule_world=syntax-to-plan/literal-ownership.sop
+  input_type=sem.literal_field_policy
+  diagnostic_type=sem.literal_residual
+  internal_type=ground.application_authority_candidate
+  internal_type=ground.application_nominal
+  internal_type=ground.application_quoted_candidate
+  internal_type=ground.application_scope_ready
+  internal_type=ground.literal_closed
+  internal_type=ground.literal_complete_field
+  internal_type=ground.literal_edge
+  internal_type=ground.literal_field
+  internal_type=ground.literal_field_cover
+  internal_type=ground.literal_node
+  internal_type=ground.literal_owned_span
+  internal_type=ground.literal_site
+  internal_type=sem.literal_residual
+
+  # Source-backed action argument roles.
+  internal_type=ground.literal_pending
+
+  # Source-backed action argument roles.
+  input_type=sem.literal_budget
+  internal_type=ground.literal_inventory
+
+  # Source-backed action argument roles.
+  internal_type=ground.literal_fuel
+
+  # Source-backed action argument roles.
+  diagnostic_type=ground.literal_closed
 
 @refine wire.stage
   name=plan_refinement entry=exec.graph interface=graph_rewrite after=syntax_to_plan

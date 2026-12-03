@@ -1,10 +1,10 @@
 # A complete request captures literal data from the original turn. The parser supplies independent clause evidence.
 # Quoted sources retain their contents. The final unquoted period or exclamation mark ends the command.
 
-@text.repeat_quoted graph.rule stage=2
+@text.repeat_after_me_quoted graph.rule stage=2
   when="syntax.clause id=?clause form=imperative fold.verb=repeat count.negation=0"
   unless="syntax.clause different.id=?clause form=imperative fold.verb=repeat count.negation=0"
-  when="ground.answer_input turn=?source clause=?clause capture.text=\"^(?=[\\\\s\\\\S]{0,8192}$)\\\\s*(?:please\\\\s+)?repeat(?:\\\\s+after\\\\s+me\\\\s*:|\\\\s*:)?\\\\s*(?:\\\"(?=[^\\\"”\\\\r\\\\n]+\\\")|“(?=[^\\\"”\\\\r\\\\n]+”))(?<text>[^\\\"”\\\\r\\\\n]+)[\\\"”][.!]?\\\\s*(?![\\\\s\\\\S])\""
+  when="ground.answer_input turn=?source clause=?clause capture.text=\"^(?=[\\\\s\\\\S]{0,8192}$)\\\\s*(?:please\\\\s+)?repeat\\\\s+after\\\\s+me\\\\s*:\\\\s*(?:\\\"(?=[^\\\"”\\\\r\\\\n]+\\\")|“(?=[^\\\"”\\\\r\\\\n]+”))(?<text>[^\\\"”\\\\r\\\\n]+)[\\\"”][.!]?\\\\s*(?![\\\\s\\\\S])\""
   emit="ground.text_candidate ref.source=?source ref.syntax=?clause mode=repeat string.text=?text"
 
 @text.say_quoted graph.rule stage=2
@@ -20,10 +20,10 @@
   when="ground.answer_input turn=?source clause=?clause capture.text=\"^(?=[\\\\s\\\\S]{0,8192}$)\\\\s*(?:please\\\\s+)?repeat(?:\\\\s+after\\\\s+me)?\\\\s*:\\\\s*(?<text>[^\\\"“”.!?;\\\\s](?:[^\\\"“”.!?;\\\\r\\\\n]*[^\\\"“”.!?;\\\\s])?)[.!]?\\\\s*(?![\\\\s\\\\S])\""
   emit="ground.text_candidate ref.source=?source ref.syntax=?clause mode=repeat string.text=?text"
 
-@text.reverse_quoted graph.rule stage=2
+@text.reverse_wrapper_quoted graph.rule stage=2
   when="syntax.clause id=?clause form=imperative fold.verb=reverse count.negation=0"
   unless="syntax.clause different.id=?clause form=imperative fold.verb=reverse count.negation=0"
-  when="ground.answer_input turn=?source clause=?clause capture.text=\"^(?=[\\\\s\\\\S]{0,8192}$)\\\\s*(?:please\\\\s+)?reverse(?:\\\\s+the\\\\s+text\\\\s*:?)?\\\\s+(?:\\\"(?=[^\\\"”\\\\r\\\\n]+\\\")|“(?=[^\\\"”\\\\r\\\\n]+”))(?<text>[^\\\"”\\\\r\\\\n]+)[\\\"”][.!]?\\\\s*(?![\\\\s\\\\S])\""
+  when="ground.answer_input turn=?source clause=?clause capture.text=\"^(?=[\\\\s\\\\S]{0,8192}$)\\\\s*(?:please\\\\s+)?reverse\\\\s+the\\\\s+text\\\\s*:?\\\\s+(?:\\\"(?=[^\\\"”\\\\r\\\\n]+\\\")|“(?=[^\\\"”\\\\r\\\\n]+”))(?<text>[^\\\"”\\\\r\\\\n]+)[\\\"”][.!]?\\\\s*(?![\\\\s\\\\S])\""
   emit="ground.text_candidate ref.source=?source ref.syntax=?clause mode=reverse string.text=?text"
 
 @text.reverse_fragment_head graph.rule stage=2

@@ -4576,9 +4576,9 @@ Maps semantic roles into operation inputs. For arithmetic, first and second are 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
 | `first` | 1 | ref to `sem.action_role_spec` | Role mapped to the first tool input, or its verified source value. |
-| `second` | 1 | ref to `sem.action_role_spec` | Role mapped to the second tool input, or its verified source value. |
+| `second` | 0–1 | ref to `sem.action_role_spec` | Role mapped to the second tool input, or its verified source value. |
 | `family` | 1 | `arithmetic`, `text` | Installed operation family selected by the mapping. |
-| `operation` | 1 | `add`, `subtract`, `multiply`, `divide`, `count` | Installed operation selected by the mapping. |
+| `operation` | 1 | `add`, `subtract`, `multiply`, `divide`, `count`, `repeat`, `reverse` | Installed operation selected by the mapping. |
 
 ### `sem.action_frame`
 
@@ -4587,7 +4587,7 @@ Declares a binary action frame. Adding an affirmative verb and independently sup
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
 | `object` | 1 | ref to `sem.action_role_spec` | Direct-port specification, original role, or its verified source value. |
-| `marked` | 1 | ref to `sem.action_role_spec` | Marked-port specification, original role, or its verified source value. |
+| `marked` | 0–1 | ref to `sem.action_role_spec` | Marked-port specification, original role, or its verified source value. |
 | `mapping` | 1 | ref to `sem.action_port_map` | Declared tool port mapping for the action. |
 | `layout_policy` | 1 | ref to `tool.action_layout_policy` | Source geometry policy selected by the frame. |
 | `verb` | 1+ | string | Folded command form licensed by the frame. |
@@ -4620,7 +4620,7 @@ Closed affirmative syntax shape keyed to both roles. Native byte coverage is che
 | `frame` | 1 | ref to `sem.action_frame` | Declared action frame matched by the governing clause. |
 | `verb` | 1 | ref to `turn.lexical_span` | Folded command form licensed by the frame. |
 | `object` | 1 | ref to `ground.application_role` | Direct-port specification, original role, or its verified source value. |
-| `marked` | 1 | ref to `ground.application_role` | Marked-port specification, original role, or its verified source value. |
+| `marked` | 0–1 | ref to `ground.application_role` | Marked-port specification, original role, or its verified source value. |
 | `region_query` | 0–1 | ref to `tool.request_region` | Optional verified read of the content prefix before a separate presenter. |
 
 ### `ground.application_layout`
@@ -4633,7 +4633,7 @@ Internal exact join from the reconstructed syntax to the prior native layout and
 | `query` | 1 | ref to `tool.verify_action_layout` | Original source-layout activation. |
 | `layout` | 1 | ref to `tool.action_layout_result` | Original native source-layout result. |
 | `object` | 1 | ref to `tool.action_source_value` | Direct-port specification, original role, or its verified source value. |
-| `marked` | 1 | ref to `tool.action_source_value` | Marked-port specification, original role, or its verified source value. |
+| `marked` | 0–1 | ref to `tool.action_source_value` | Marked-port specification, original role, or its verified source value. |
 
 ### `ground.application_operand`
 
@@ -4661,8 +4661,9 @@ Complete action frame and ordered argument proof after planner replay. By itself
 | `query` | 1 | ref to `tool.verify_action_layout` | Original source-layout activation. |
 | `layout` | 1 | ref to `tool.action_layout_result` | Original native source-layout result. |
 | `first` | 1 | ref to `tool.action_source_value` | Role mapped to the first tool input, or its verified source value. |
-| `second` | 1 | ref to `tool.action_source_value` | Role mapped to the second tool input, or its verified source value. |
+| `second` | 0–1 | ref to `tool.action_source_value` | Role mapped to the second tool input, or its verified source value. |
 | `region_query` | 0–1 | ref to `tool.request_region` | Optional verified read of the content prefix before a separate presenter. |
+| `literal_proof` | 0–1 | ref to `ground.literal_closed` | Complete literal-ownership evidence for a quoted action. |
 
 ### `ground.application_governor`
 
@@ -4696,16 +4697,20 @@ Validation-stage seal produced when two separately scoped native activations agr
 | `query` | 1 | ref to `tool.verify_action_layout` | Original source-layout activation. |
 | `layout` | 1 | ref to `tool.action_layout_result` | Original native source-layout result. |
 | `first` | 1 | ref to `tool.action_source_value` | Role mapped to the first tool input, or its verified source value. |
-| `second` | 1 | ref to `tool.action_source_value` | Role mapped to the second tool input, or its verified source value. |
+| `second` | 0–1 | ref to `tool.action_source_value` | Role mapped to the second tool input, or its verified source value. |
 | `region_query` | 0–1 | ref to `tool.request_region` | Optional verified read of the content prefix before a separate presenter. |
 | `input_text` | 1 | string | Complete unchanged turn text. Planning rechecks exact equality so additional instructions outside the operand slices invalidate the seal. |
 | `family` | 1 | `arithmetic`, `text` | Installed operation family in the sealed port mapping. |
-| `operation` | 1 | `add`, `subtract`, `multiply`, `divide`, `count` | Exact installed operation in the sealed mapping. |
+| `operation` | 1 | `add`, `subtract`, `multiply`, `divide`, `count`, `repeat`, `reverse` | Exact installed operation in the sealed mapping. |
 | `object` | 1 | ref to `tool.action_source_value` | Direct-port specification, original role, or its verified source value. |
-| `marked` | 1 | ref to `tool.action_source_value` | Marked-port specification, original role, or its verified source value. |
+| `marked` | 0–1 | ref to `tool.action_source_value` | Marked-port specification, original role, or its verified source value. |
 | `argument` | 1+ | ref to `tool.action_argument_source` | Supplied argument descriptor or ordered descriptor inventory. |
 | `header` | 1+ | ref to `turn.lexical_span` | Original verb and relation-marker occurrences, including any nominal wrapper head. |
 | `input` | 1+ | ref | Exact referenced operand inventory used by the source-layout verification. |
+| `inspect` | 0+ | ref to `turn.lexical_span` | Original additional lexical occurrences offered to the geometry checker. The inventory excludes argument anchors and headers. |
+| `recheck` | 1 | ref to `tool.action_layout_result` | Independent analysis-stage verification of the same source and argument inventory. |
+| `literal_proof` | 0–1 | ref to `ground.literal_closed` | Planner literal closure inherited from the authority schema. The native verification seal leaves this unset. |
+
 
 ### `ground.application_value_proof`
 
@@ -4730,6 +4735,7 @@ Validation-stage seal for an individual argument. Inherits the complete native s
 | `container_start` | 1 | integer | Inclusive UTF-16 start of the complete operand container. |
 | `container_end` | 1 | integer | Exclusive UTF-16 end of the complete operand container. |
 | `origin` | 1 | ref to `tool.action_source_value` | Original input wire whose exact tuple is preserved or replayed. |
+| `support` | 0+ | ref to `turn.lexical_span` | Original inspected lexical field occurrences contained inside this verified quoted payload. |
 
 ### `ground.application_value_replayed`
 
@@ -4797,6 +4803,7 @@ Activation that checks full raw source coverage and binds each supplied argument
 | `argument` | 1+ | ref to `tool.action_argument_source` | Supplied argument descriptor or ordered descriptor inventory. |
 | `region_query` | 0–1 | ref to `tool.request_region` | Optional verified read of the content prefix before a separate presenter. |
 | `input` | 1+ | ref to `turn.input` or `tool.action_layout_policy` or `tool.action_argument_source` or `sem.action_role_spec` or `turn.lexical_span` or `syntax.clause` or `syntax.nominal` or `syntax.relation` or `syntax.coordination` or `tool.request_region` or `tool.request_region_policy` | Exact referenced operand inventory used by the source-layout verification. |
+| `inspect` | 0+ | ref to `turn.lexical_span` | Original additional lexical occurrences offered to the geometry checker. The inventory excludes argument anchors and headers. |
 
 ### `tool.action_layout_result`
 
@@ -4811,6 +4818,9 @@ Native geometry result. Successful values follow descriptor order.
 | `region_query` | 0–1 | ref to `tool.request_region` | Optional verified read of the content prefix before a separate presenter. |
 | `status` | 1 | `verified`, `invalid`, `limit` | Native layout outcome. |
 | `value` | 0+ | ref to `tool.action_source_value` | Source argument result or proved value inventory. |
+| `input_text` | 1 | string | Complete original turn seen during this native verification. |
+| `anchor` | 0+ | ref to `tool.action_source_anchor` | Exact original occurrence snapshots for a verified source layout. |
+
 
 ### `tool.action_source_value`
 
@@ -4834,6 +4844,7 @@ Exact source bytes of one operand. The container includes any surrounding quote 
 | `text` | 1 | string | Unchanged original source payload. |
 | `container_start` | 1 | integer | Inclusive UTF-16 start of the complete operand container. |
 | `container_end` | 1 | integer | Exclusive UTF-16 end of the complete operand container. |
+| `support` | 0+ | ref to `turn.lexical_span` | Original inspected lexical field occurrences contained inside this verified quoted payload. |
 
 ### `ground.application_anchor_use`
 
@@ -4909,3 +4920,258 @@ Internal exact inventory closure over all original header and argument occurrenc
 | --- | --- | --- | --- |
 | `query` | 1 | ref to `tool.verify_action_layout` | Original source-layout activation. |
 | `layout` | 1 | ref to `tool.action_layout_result` | Original native source-layout result. |
+
+## Quoted literal ownership
+
+### `ground.application_nominal`
+
+Internal candidate lexical owner licensed for a field or quoted operand.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `owner` | 1 | ref to `syntax.nominal` | Original owner whose syntax is being bound or inspected. |
+| `codec` | 1 | `quoted`, `field` | Native source codec for this original operand. |
+
+### `ground.application_quoted_candidate`
+
+Provisional one- or two-port action with strictly affirmative outer action syntax. Other lexical fields and structure await geometry and the literal ledger.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Original unmodified turn owning the layout. |
+| `clause` | 1 | ref to `syntax.clause` | Original main action clause. |
+| `frame` | 1 | ref to `sem.action_frame` | Declared action frame used by this candidate. |
+| `object` | 1 | ref to `ground.application_role` | Original object-port role witness. |
+| `marked` | 0–1 | ref to `ground.application_role` | Original marked-port role witness when the frame has two arguments. |
+
+### `ground.application_layout_ports`
+
+Internal exact activation operands and marked role witnesses for a candidate layout.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `shape` | 1 | ref to `ground.application_shape` | Exact provisional action shape for the layout. |
+| `first` | 1 | ref to `tool.action_argument_source` | Original object argument descriptor. |
+| `second` | 0–1 | ref to `tool.action_argument_source` | Original marked argument descriptor when present. |
+| `anchor` | 0–1 | ref to `turn.lexical_span` | Original aligned marked operand span. |
+| `owner` | 0–1 | ref to `syntax.nominal` | Original owner whose syntax is being bound or inspected. |
+| `marker` | 0–1 | ref to `turn.lexical_span` | Original aligned marked relation occurrence. |
+| `edge` | 0–1 | ref to `syntax.relation` | Original syntax relation being bound or accounted for. |
+| `spec` | 0–1 | ref to `sem.action_role_spec` | Declared marked argument role policy. |
+
+### `ground.application_inspect`
+
+Internal extra same-turn lexical occurrence and owner inventory for a provisional quoted layout.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `shape` | 1 | ref to `ground.application_shape` | Exact provisional action shape for the layout. |
+| `span` | 0+ | ref to `turn.lexical_span` | Exact original occurrence references, in the verified inventory where repeated. |
+| `owner` | 0+ | ref to `syntax.clause` or `syntax.nominal` or `syntax.relation` or `syntax.coordination` | Original owner whose syntax is being bound or inspected. |
+
+### `sem.literal_field_policy`
+
+Declares which original syntax slots carry lexical values requiring coverage.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `syntax` | 1 | `clause`, `nominal`, `relation`, `coordination` | Original syntax wire type to which the field policy applies. |
+| `key` | 1 | atom | Name of the original lexical attribute. |
+
+### `ground.literal_site`
+
+Internal ledger scope for one physically verified quoted layout. Scope authority still requires replay and complete accounting.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Original unmodified turn owning the layout. |
+| `query` | 1 | ref to `tool.verify_action_layout` | Original native layout activation. |
+| `layout` | 1 | ref to `tool.action_layout_result` | Original native layout result for this ledger. |
+
+### `ground.literal_field`
+
+One nonempty original lexical field and its exact required occurrence count.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Original unmodified turn owning the layout. |
+| `query` | 1 | ref to `tool.verify_action_layout` | Original native layout activation. |
+| `layout` | 1 | ref to `tool.action_layout_result` | Original native layout result for this ledger. |
+| `owner` | 1 | ref to `syntax.clause` or `syntax.nominal` or `syntax.relation` or `syntax.coordination` | Original owner whose syntax is being bound or inspected. |
+| `field` | 1 | atom | Original lexical field name or its typed obligation. |
+| `size` | 1 | integer | Required number of source occurrences of the original field. |
+
+### `ground.literal_field_cover`
+
+Internal original occurrence inventory within one value for a lexical field.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `field` | 1 | ref to `ground.literal_field` | Original lexical field name or its typed obligation. |
+| `layout` | 1 | ref to `tool.action_layout_result` | Original native layout result for this ledger. |
+| `value` | 1 | ref to `tool.action_source_value` | Exactly one verified quoted value, containing all assigned evidence. |
+| `span` | 1+ | ref to `turn.lexical_span` | Exact original occurrence references, in the verified inventory where repeated. |
+
+### `ground.literal_node`
+
+Internal syntax node fully assigned to one quoted value. Any original child must close in that same value.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `layout` | 1 | ref to `tool.action_layout_result` | Original native layout result for this ledger. |
+| `value` | 1 | ref to `tool.action_source_value` | Exactly one verified quoted value, containing all assigned evidence. |
+| `node` | 1 | ref to `syntax.nominal` or `syntax.clause` or `syntax.coordination` or `syntax.relation` | Original syntax node being assigned to that value. |
+
+### `ground.literal_edge`
+
+Internal original relation fully assigned to one quoted value, with both endpoints and all required lexical fields aligned.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `layout` | 1 | ref to `tool.action_layout_result` | Original native layout result for this ledger. |
+| `value` | 1 | ref to `tool.action_source_value` | Exactly one verified quoted value, containing all assigned evidence. |
+| `edge` | 1 | ref to `syntax.relation` | Original syntax relation being bound or accounted for. |
+
+### `sem.literal_residual`
+
+Planner diagnostic for original syntax or a field that has neither an action role nor a complete assignment to a quoted input. An unresolved record prevents authority for this layout.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Original unmodified turn owning the layout. |
+| `query` | 1 | ref to `tool.verify_action_layout` | Original native layout activation. |
+| `layout` | 1 | ref to `tool.action_layout_result` | Original native layout result for this ledger. |
+| `owner` | 1 | ref to `syntax.clause` or `syntax.nominal` or `syntax.relation` or `syntax.coordination` | Original owner whose syntax is being bound or inspected. |
+| `field` | 0–1 | ref to `ground.literal_field` | Original lexical field name or its typed obligation. |
+| `reason` | 1 | `unowned_field`, `unowned_node`, `unowned_edge`, `scope_limit` | Class of original material left unresolved. |
+
+### `ground.literal_closed`
+
+Internal closed ledger for one layout whose original action, presentation and quoted syntax are all accounted for.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Original unmodified turn owning the layout. |
+| `query` | 1 | ref to `tool.verify_action_layout` | Original native layout activation. |
+| `layout` | 1 | ref to `tool.action_layout_result` | Original native layout result for this ledger. |
+| `field` | 0+ | ref to `ground.literal_complete_field` | Checked original fields fully owned by a quoted value. |
+| `node` | 0+ | ref to `ground.literal_node` | Checked original syntax nodes fully owned by a quoted value. |
+| `edge` | 0+ | ref to `ground.literal_edge` | Checked original edges fully owned by a quoted value. |
+
+### `ground.literal_complete_field`
+
+Internal proof that one quoted value accounts for every required original occurrence of a field.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `field` | 1 | ref to `ground.literal_field` | Original lexical field name or its typed obligation. |
+| `layout` | 1 | ref to `tool.action_layout_result` | Original native layout result for this ledger. |
+| `value` | 1 | ref to `tool.action_source_value` | Exactly one verified quoted value, containing all assigned evidence. |
+| `cover` | 1 | ref to `ground.literal_field_cover` | Exact original occurrence inventory used to close this field. |
+
+### `ground.literal_owned_span`
+
+Internal join between a physical quoted-value occurrence witness and its original field and owner.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `layout` | 1 | ref to `tool.action_layout_result` | Original native layout result for this ledger. |
+| `value` | 1 | ref to `tool.action_source_value` | Exactly one verified quoted value, containing all assigned evidence. |
+| `owner` | 1 | ref to `syntax.clause` or `syntax.nominal` or `syntax.relation` or `syntax.coordination` | Original owner whose syntax is being bound or inspected. |
+| `field` | 1 | atom | Original lexical field name or its typed obligation. |
+| `span` | 1 | ref to `turn.lexical_span` | Exact original occurrence references, in the verified inventory where repeated. |
+
+### `ground.application_scope_ready`
+
+Internal source-scope clearance from strict field syntax or a closed quoted-literal ledger.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Original unmodified turn owning the layout. |
+| `query` | 1 | ref to `tool.verify_action_layout` | Original native layout activation. |
+| `layout` | 1 | ref to `tool.action_layout_result` | Original native layout result for this ledger. |
+| `literal_proof` | 0–1 | ref to `ground.literal_closed` | Original closure when the resolved scope contains quoted operands. |
+
+### `ground.application_authority_candidate`
+
+Complete replayed application candidate, subject to unique final authority for the current turn. Inherits the full application authority tuple.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Current unmodified input turn. |
+| `clause` | 1 | ref to `syntax.clause` | Original governing action clause. |
+| `frame` | 1 | ref to `sem.action_frame` | Declared action frame matched by the governing clause. |
+| `mapping` | 1 | ref to `sem.action_port_map` | Declared tool port mapping for the action. |
+| `query` | 1 | ref to `tool.verify_action_layout` | Original source-layout activation. |
+| `layout` | 1 | ref to `tool.action_layout_result` | Original native source-layout result. |
+| `first` | 1 | ref to `tool.action_source_value` | Role mapped to the first tool input, or its verified source value. |
+| `second` | 0–1 | ref to `tool.action_source_value` | Role mapped to the second tool input, or its verified source value. |
+| `region_query` | 0–1 | ref to `tool.request_region` | Optional verified read of the content prefix before a separate presenter. |
+| `literal_proof` | 0–1 | ref to `ground.literal_closed` | Complete literal-ownership evidence for a quoted action. |
+
+### `ground.literal_pending`
+
+Internal structural fold state. The remaining original children must each be owned by the same quoted value before the node closes.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `layout` | 1 | ref to `tool.action_layout_result` | Original native layout result for this ledger. |
+| `value` | 1 | ref to `tool.action_source_value` | Exactly one verified quoted value, containing all assigned evidence. |
+| `node` | 1 | ref to `syntax.nominal` or `syntax.clause` or `syntax.coordination` or `syntax.relation` | Original syntax node being assigned to that value. |
+| `child` | 0+ | ref to `syntax.nominal` or `syntax.clause` or `syntax.coordination` or `syntax.relation` | Remaining original children to prove in the same quoted value. |
+
+
+### `tool.action_source_anchor`
+
+Native snapshot of the original source occurrence and its complete field inventory. It inherits the lexical span fields.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | reference | Original user turn. |
+| `source` | 1 | reference | Upstream clause, nominal, relation or coordination owning the field. |
+| `field` | 1 | atom | Lexical slot in that syntax wire. |
+| `occurrence` | 1 | integer | One-based occurrence of this field on this wire. |
+| `first` | 1 | integer | Zero-based index of the first word in the upstream tokenizer. |
+| `last` | 1 | integer | Inclusive index of the last word. |
+| `start` | 1 | integer | Starting UTF-16 offset in the turn. |
+| `end` | 1 | integer | Exclusive UTF-16 offset. |
+| `text` | 1 | string | Original text between the offsets. |
+| `last_start` | 0–1 | integer ≥ 0 | UTF-16 start of the final aligned token. Existing span-only fixtures may omit it. |
+| `penultimate_end` | 0–1 | integer ≥ 1 | UTF-16 end of the penultimate token in a span containing multiple tokens. |
+| `query` | 1 | ref to `tool.verify_action_layout` | Layout activation that checked the occurrence. |
+| `layout` | 1 | ref to `tool.action_layout_result` | Native result carrying this snapshot. |
+| `origin` | 1 | ref to `turn.lexical_span` | Exact original span independently inspected by the native verifier. |
+| `owner_value` | 1+ | string | Entire ordered value list of the original syntax field. |
+
+
+### `sem.literal_budget`
+
+Limits the amount of quoted-scope evidence that enters the planner ledger. The defaults admit up to 64 anchors, 256 original syntax wires and 512 original structural references. The verifier can also report its own physical limits.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `anchor_bound` | 1 | integer | Exclusive bound on the number of checked layout anchors. |
+| `node_bound` | 1 | integer | Exclusive bound on the complete original syntax inventory. |
+| `child_bound` | 1 | integer | Exclusive bound on original structural reference occurrences. |
+
+### `ground.literal_inventory`
+
+Internal inventory of original syntax wires for a verified layout. Owners with no lexical occurrence still count.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Full original turn supplying the syntax. |
+| `query` | 1 | ref to `tool.verify_action_layout` | Original native layout activation. |
+| `layout` | 1 | ref to `tool.action_layout_result` | Original native layout result for this ledger. |
+| `node` | 1+ | ref to original syntax wires | Entire original syntax inventory. |
+| `structure` | 0+ | ref to `syntax.clause` or `syntax.relation` or `syntax.coordination` | Original syntax wires carrying grammar references. |
+
+### `ground.literal_fuel`
+
+Internal preflight fold over the original structural reference inventory. Repeated references count once per original occurrence.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `layout` | 1 | ref to `tool.action_layout_result` | Layout whose original structure is being counted. |
+| `pending` | 0+ | ref to `syntax.clause` or `syntax.relation` or `syntax.coordination` | Original syntax owners whose references have yet to be counted. |
+| `child` | 0+ | ref to original syntax wires | Structural reference occurrences counted so far. |

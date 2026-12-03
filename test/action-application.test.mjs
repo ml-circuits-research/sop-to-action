@@ -88,3 +88,72 @@ test('a verified separate formatter composes with source-backed action roles', a
   const crossed = await session.turn(prompt, { syntaxSopOverride: syntax.replace('to=$number', 'to=$object') });
   assert.deepEqual(crossed.circuit.byType('plan.arithmetic_node'), []);
 });
+
+const quotedCount = [
+  '@action syntax.clause form=imperative verb="Count" complement=$object modifier="then"',
+  '@object syntax.nominal head="sand"',
+  '@edge syntax.relation marker="in" from=$action to=$target',
+  '@target syntax.nominal head="sand"',
+  '@extra syntax.nominal head="sand"',
+  '@inside syntax.relation from=$target to=$extra',
+].join('\n');
+
+test('the shared quote ledger treats original modifiers and inner edges as literal data', async (t) => {
+  const session = await fixture(t);
+  const list = 'Count “sand” in “sand then sand”.';
+  const count = await session.turn(list, { syntaxSopOverride: quotedCount });
+  assert.equal(count.reply, '2');
+  const [authority] = count.circuit.byType('ground.application_authority');
+  const closure = count.circuit.get(attrFirst(authority, 'literal_proof'));
+  assert.equal(closure.type, 'ground.literal_closed');
+  assert.ok(closure.attrs.edge.length);
+  const repeat = await session.turn('Repeat “amber then amber”.', { syntaxSopOverride: [
+    '@action syntax.clause form=imperative verb="Repeat" complement=$object modifier="then"',
+    '@object syntax.nominal head="amber"',
+    '@extra syntax.nominal head="amber"',
+    '@inside syntax.relation from=$object to=$extra',
+  ].join('\n') });
+  assert.equal(repeat.reply, 'amber then amber');
+  assert.equal(repeat.circuit.byType('tool.action_source_value').filter(wire =>
+    attrFirst(wire, 'text') === 'amber then amber').length, 2);
+  assert.ok(repeat.circuit.byType('ground.literal_closed').length);
+});
+
+test('quoted scope still leaves crossing edges and outward modifiers unresolved', async (t) => {
+  const session = await fixture(t);
+  for (const [text, syntax] of [
+    ['Count “sand” in “sand then sand”.', quotedCount.replace('from=$target to=$extra', 'from=$object to=$extra')],
+    ['Count “sand” in “sand sand” then.', quotedCount],
+  ]) {
+    const result = await session.turn(text, { syntaxSopOverride: syntax });
+    assert.deepEqual(result.circuit.byType('ground.application_authority'), []);
+    assert.deepEqual(result.circuit.byType('tool.text_transform'), []);
+  }
+  const crossing = await session.turn('Count “sand” in “sand then sand”.', {
+    syntaxSopOverride: quotedCount.replace('from=$target to=$extra', 'from=$object to=$extra'),
+  });
+  assert.ok(crossing.circuit.byType('sem.literal_residual').some(wire => attrFirst(wire, 'owner') === 'inside'));
+});
+
+test('literal closure folds original nested groups, fragments, and relations', async (t) => {
+  const session = await fixture(t);
+  const text = 'Repeat “amber and copper, green”.';
+  const syntax = [
+    '@action syntax.clause form=imperative verb="Repeat" complement=$object',
+    '@object syntax.nominal head="amber"',
+    '@other syntax.nominal head="copper"',
+    '@green syntax.nominal head="green"',
+    '@inner syntax.coordination conjunction="and" conjunct=$object conjunct=$other',
+    '@fragment syntax.clause form=fragment complement=$inner',
+    '@link syntax.relation from=$fragment to=$green',
+  ].join('\n');
+  const result = await session.turn(text, { syntaxSopOverride: syntax });
+  assert.equal(result.reply, 'amber and copper, green');
+  for (const id of ['inner', 'fragment', 'link']) {
+    assert.ok(result.circuit.byType('ground.literal_node').some(wire => attrFirst(wire, 'node') === id), id);
+  }
+  const cyclic = await session.turn(text, {
+    syntaxSopOverride: syntax.replace('conjunct=$object conjunct=$other', 'conjunct=$fragment conjunct=$other'),
+  });
+  assert.deepEqual(cyclic.circuit.byType('ground.application_authority'), []);
+});
