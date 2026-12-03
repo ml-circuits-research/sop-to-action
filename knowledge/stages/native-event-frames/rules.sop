@@ -1,0 +1,127 @@
+# These are interpretations of predicates already attached to an A2 root.
+@native_events.frame graph.rule
+  when="sem.interpretation_outcome turn=?turn status=goal_hypotheses goal=?goal clause=?clause"
+  when="sem.request_goal id=?goal turn=?turn clause=?clause candidate=?candidate count.coordination=0"
+  when="sem.syntax_goal_candidate id=?candidate turn=?turn clause=?clause observed_verb=?predicate form=?form illocution=unknown"
+  when="syntax.clause id=?clause count.verb=1 verb=?predicate fold.verb=?lexeme count.ellipsis=0 form=?form"
+  when="ground.native_event_polarity clause=?clause polarity=?polarity"
+  when="sem.command_frame id=?frame fold.verb=?lexeme"
+  unless="syntax.relation to=?clause"
+  unless="syntax.coordination conjunct=?clause"
+  emit="sem.native_event_frame ref.goal=?goal ref.turn=?turn ref.clause=?clause ref.candidate=?candidate ref.frame=?frame string.predicate=?predicate form=?form polarity=?polarity status=hypothesis"
+
+@native_events.complement graph.rule stage=1
+  when="sem.native_event_frame id=?event clause=?clause frame=?frame"
+  when="sem.command_role_requirement id=?requirement frame=?frame port_kind=direct_complement"
+  when="syntax.clause id=?clause complement=?nominal"
+  when="syntax.nominal id=?nominal"
+  emit="ground.native_event_port ref.event=?event ref.clause=?clause ref.requirement=?requirement ref.nominal=?nominal kind=direct_complement"
+
+@native_events.marked graph.rule stage=1
+  when="sem.native_event_frame id=?event clause=?clause frame=?frame"
+  when="sem.command_role_requirement id=?requirement frame=?frame port_kind=prepositional_object fold.marker=?marker"
+  when="syntax.relation id=?relation from=?clause to=?nominal count.marker=1 fold.marker=?marker count.negation=0"
+  when="syntax.nominal id=?nominal"
+  emit="ground.native_event_port ref.event=?event ref.clause=?clause ref.requirement=?requirement ref.nominal=?nominal kind=prepositional_object ref.relation=?relation"
+
+@native_events.unrestricted graph.rule stage=2
+  when="ground.native_event_port id=?port requirement=?requirement"
+  when="sem.command_role_requirement id=?requirement count.head_class=0"
+  emit="ground.native_event_match ref.port=?port"
+
+@native_events.head_class graph.rule stage=2
+  when="ground.native_event_port id=?port requirement=?requirement nominal=?nominal"
+  when="sem.command_role_requirement id=?requirement head_class=?class"
+  when="syntax.nominal id=?nominal fold.head=?head"
+  when="sem.command_head_class id=?class fold.member=?head"
+  emit="ground.native_event_match ref.port=?port ref.head_class=?class"
+
+# Tentative alternates preserve the projected port and its original native
+# edge while withholding a uniquely owned interpretation.
+@native_events.ambiguous_relation graph.rule stage=2
+  when="ground.native_event_port id=?port relation=?relation"
+  when="syntax.relation id=?relation attachment=ambiguous"
+  emit="ground.native_event_tentative ref.port=?port"
+
+@native_events.competing_relation graph.rule stage=2
+  when="ground.native_event_port id=?port nominal=?nominal relation=?relation"
+  when="syntax.relation to=?nominal different.id=?relation"
+  emit="ground.native_event_tentative ref.port=?port"
+
+@native_events.complement_relation graph.rule stage=2
+  when="ground.native_event_port id=?port kind=direct_complement nominal=?nominal"
+  when="syntax.relation to=?nominal"
+  emit="ground.native_event_tentative ref.port=?port"
+
+@native_events.shared_subject graph.rule stage=2
+  when="ground.native_event_port id=?port nominal=?nominal"
+  when="syntax.clause subject=?nominal"
+  emit="ground.native_event_tentative ref.port=?port"
+
+@native_events.shared_complement graph.rule stage=2
+  when="ground.native_event_port id=?port clause=?clause nominal=?nominal"
+  when="syntax.clause complement=?nominal different.id=?clause"
+  emit="ground.native_event_tentative ref.port=?port"
+
+@native_events.marked_is_also_complement graph.rule stage=2
+  when="ground.native_event_port id=?port kind=prepositional_object clause=?clause nominal=?nominal"
+  when="syntax.clause id=?clause complement=?nominal"
+  emit="ground.native_event_tentative ref.port=?port"
+
+@native_events.shared_coordination graph.rule stage=2
+  when="ground.native_event_port id=?port nominal=?nominal"
+  when="syntax.coordination conjunct=?nominal"
+  emit="ground.native_event_tentative ref.port=?port"
+
+@native_events.direct_port graph.rule stage=3
+  when="ground.native_event_port id=?port event=?event requirement=?requirement nominal=?nominal kind=?kind all.relation=?relation"
+  when="ground.native_event_match port=?port all.head_class=?class"
+  unless="ground.native_event_tentative port=?port"
+  emit="sem.native_event_port ref.event=?event ref.requirement=?requirement ref.nominal=?nominal kind=?kind refs.relation=?relation refs.head_class=?class attachment=direct"
+
+@native_events.tentative_port graph.rule stage=3
+  when="ground.native_event_port id=?port event=?event requirement=?requirement nominal=?nominal kind=?kind all.relation=?relation"
+  when="ground.native_event_match port=?port all.head_class=?class"
+  when="ground.native_event_tentative port=?port"
+  emit="sem.native_event_port ref.event=?event ref.requirement=?requirement ref.nominal=?nominal kind=?kind refs.relation=?relation refs.head_class=?class attachment=tentative"
+
+@native_events.open graph.rule stage=4
+  when="sem.native_event_frame id=?event frame=?frame"
+  when="sem.command_role_requirement id=?requirement frame=?frame role=?role"
+  unless="sem.native_event_port event=?event requirement=?requirement"
+  emit="sem.native_event_role ref.event=?event ref.requirement=?requirement role=?role status=open"
+
+@native_events.supported graph.rule stage=4
+  when="sem.native_event_frame id=?event frame=?frame"
+  when="sem.command_role_requirement id=?requirement frame=?frame role=?role"
+  when="sem.native_event_port id=?port event=?event requirement=?requirement attachment=direct"
+  unless="sem.native_event_port event=?event requirement=?requirement different.id=?port"
+  emit="sem.native_event_role ref.event=?event ref.requirement=?requirement role=?role status=supported ref.port=?port"
+
+@native_events.competing graph.rule stage=4
+  when="sem.native_event_frame id=?event frame=?frame"
+  when="sem.command_role_requirement id=?requirement frame=?frame role=?role"
+  collect="sem.native_event_port event=?event requirement=?requirement min_count=2 as=?ports"
+  emit="sem.native_event_role ref.event=?event ref.requirement=?requirement role=?role status=alternatives refs.port=?ports"
+
+@native_events.only_tentative graph.rule stage=4
+  when="sem.native_event_frame id=?event frame=?frame"
+  when="sem.command_role_requirement id=?requirement frame=?frame role=?role"
+  when="sem.native_event_port id=?port event=?event requirement=?requirement attachment=tentative"
+  unless="sem.native_event_port event=?event requirement=?requirement different.id=?port"
+  emit="sem.native_event_role ref.event=?event ref.requirement=?requirement role=?role status=alternatives ref.port=?port"
+
+
+# Polarity reports the native negation slot. Its absence leaves polarity unmarked.
+@native_events.negated graph.rule
+  when="syntax.clause id=?clause negation=?negation"
+  emit="ground.native_event_polarity ref.clause=?clause polarity=explicit_negative"
+
+@native_events.unmarked graph.rule
+  when="syntax.clause id=?clause count.negation=0"
+  emit="ground.native_event_polarity ref.clause=?clause polarity=unmarked"
+
+@native_events.ordered_requirement graph.rule stage=2
+  when="ground.native_event_port id=?port requirement=?requirement"
+  when="sem.command_role_requirement id=?requirement order=?order"
+  emit="ground.native_event_tentative ref.port=?port"

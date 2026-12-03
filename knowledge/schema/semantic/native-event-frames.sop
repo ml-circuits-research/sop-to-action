@@ -1,0 +1,26 @@
+@sem.native_event_frame core.type of=sem.native_event_frame closed=true
+@sem.native_event_frame.goal core.slot of=sem.native_event_frame key=goal kind=ref type=sem.request_goal required=true
+@sem.native_event_frame.turn core.slot of=sem.native_event_frame key=turn kind=ref type=turn.input type=turn.syntax_input required=true
+@sem.native_event_frame.clause core.slot of=sem.native_event_frame key=clause kind=ref type=syntax.clause required=true
+@sem.native_event_frame.candidate core.slot of=sem.native_event_frame key=candidate kind=ref type=sem.syntax_goal_candidate required=true
+@sem.native_event_frame.frame core.slot of=sem.native_event_frame key=frame kind=ref type=sem.command_frame required=true
+@sem.native_event_frame.predicate core.slot of=sem.native_event_frame key=predicate kind=string required=true
+@sem.native_event_frame.form core.slot of=sem.native_event_frame key=form kind=atom enum=imperative enum=interrogative required=true
+@sem.native_event_frame.polarity core.slot of=sem.native_event_frame key=polarity kind=atom enum=explicit_negative enum=unmarked required=true
+@sem.native_event_frame.status core.slot of=sem.native_event_frame key=status kind=atom enum=hypothesis required=true
+
+@sem.native_event_role core.type of=sem.native_event_role closed=true
+@sem.native_event_role.event core.slot of=sem.native_event_role key=event kind=ref type=sem.native_event_frame required=true
+@sem.native_event_role.requirement core.slot of=sem.native_event_role key=requirement kind=ref type=sem.command_role_requirement required=true
+@sem.native_event_role.role core.slot of=sem.native_event_role key=role kind=atom required=true
+@sem.native_event_role.status core.slot of=sem.native_event_role key=status kind=atom enum=open enum=supported enum=alternatives required=true
+@sem.native_event_role.port core.slot of=sem.native_event_role key=port kind=ref type=sem.native_event_port many=true
+
+@sem.native_event_port core.type of=sem.native_event_port closed=true
+@sem.native_event_port.event core.slot of=sem.native_event_port key=event kind=ref type=sem.native_event_frame required=true
+@sem.native_event_port.requirement core.slot of=sem.native_event_port key=requirement kind=ref type=sem.command_role_requirement required=true
+@sem.native_event_port.nominal core.slot of=sem.native_event_port key=nominal kind=ref type=syntax.nominal required=true
+@sem.native_event_port.kind core.slot of=sem.native_event_port key=kind kind=atom enum=direct_complement enum=prepositional_object required=true
+@sem.native_event_port.relation core.slot of=sem.native_event_port key=relation kind=ref type=syntax.relation
+@sem.native_event_port.attachment core.slot of=sem.native_event_port key=attachment kind=atom enum=direct enum=tentative required=true
+@sem.native_event_port.head_class core.slot of=sem.native_event_port key=head_class kind=ref type=sem.command_head_class
