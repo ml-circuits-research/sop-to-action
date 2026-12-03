@@ -1,0 +1,40 @@
+{
+  "reference": "95a4089",
+  "strategyRevision": "5deadae",
+  "reviewer": "Sol",
+  "cases": 12,
+  "changed": 4,
+  "packetSha256": "72861276d8f8e9ff9d01d9e8fa34325288703e43d0b71dbed45ad0f60f1d6aa7",
+  "preferred": {
+    "ranked": 3,
+    "historical": 1,
+    "tie": 5,
+    "no_applicable_reference": 3
+  },
+  "directReferentInMostPreferred": {
+    "ranked": [
+      "N4",
+      "N10"
+    ],
+    "historical": []
+  },
+  "verdicts": {
+    "N1": "no_applicable_reference",
+    "N2": "tie",
+    "N3": "no_applicable_reference",
+    "N4": "ranked",
+    "N5": "tie",
+    "N6": "tie",
+    "N7": "tie",
+    "N8": "tie",
+    "N9": "no_applicable_reference",
+    "N10": "ranked",
+    "N11": "historical",
+    "N12": "ranked_with_reservation"
+  },
+  "limitations": [
+    "N11 gained alternatives judged irrelevant. The reviewer preferred no suggested antecedent.",
+    "In N12 the latest clause gave an indirect clue; the ranked nominal itself was still misleading.",
+    "The four changed cases belong to a deliberately selected fixed-benchmark panel. No population accuracy estimate follows."
+  ]
+}

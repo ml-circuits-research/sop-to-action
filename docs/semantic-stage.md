@@ -151,6 +151,22 @@ The stage retains the existing candidate set and ambiguity state and publishes r
 
 Pass the native formalizer wires to `interpretSemanticGoals(nativeWires)`. When prior conversation circuits are available, supply them through typed context or use `createNativeSemanticSession` with an in-memory or SQLite history. A goal hypothesis cites its native clause. An observed predicate can remain semantically unclassified. Additional candidate scopes remain inspectable; a hypothesis supplies no execution authority. [Standalone API](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/semantics/src/interpret-goals.md) · [Native structural evaluation](https://github.com/ml-circuits-research/sop-to-action/tree/main/libs/semantics/eval/syntax-only) · [Typed session replay](https://github.com/ml-circuits-research/sop-to-action/tree/main/libs/semantics/eval/native-session)
 
+### A native reference with two kinds of evidence
+
+A prior assistant circuit contains a declarative clause whose subject nominal has `head="Portuguese Republic"`. A later user circuit supplies these wires.
+
+```sop
+@c syntax.clause form=interrogative verb="is" subject=$property complement=$q
+@q syntax.nominal head="What"
+@property syntax.nominal head="capital"
+@owner syntax.nominal head="it"
+@r syntax.relation from=$property to=$owner marker="of"
+```
+
+With a session history and a knowledge store, the previous subject is a possible antecedent for the owner of the property. The declared relation lexeme maps the property head to P36. The knowledge interpreter finds an indexed edge for that predicate and the proposed subject Q45. Its evidence points to the request, receipt and original graph edge. The assessment says this candidate has support for that property. Choosing an answer and presenting it belong to later stages. A second supported subject can leave the assessment tied. The library test closes and reopens the session database between the two inputs. [Reopen test](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/semantics/test/native-session.test.mjs) · [Knowledge projection and limits](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/semantics/src/native-relation-evidence.md)
+
+The library also publishes [112 separate native circuit cases](https://github.com/ml-circuits-research/sop-to-action/tree/main/libs/semantics/eval/syntax-only/cases). Each has a context, a request circuit and acceptance criteria. The [circuit-only paired review](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/semantics/eval/native-session/ranked-review-sol.json) measures how well participant options help on a small panel; it includes a case where introducing a preferred option made the result worse.
+
 ### Historical surface-dependent experiments
 
 The former default projected a goal on 214 of 1,358 frozen turns. An experimental sentence splitter added 14 roots on eight fixed-pool turns and zero on 1,018 external turns. A blind review found a length constraint promoted to a second goal. These results describe the archived experiment. [Abstention audit](https://github.com/ml-circuits-research/sop-to-action/tree/main/libs/semantics/eval/unlicensed-goals) · [Scoped rules and paired review](https://github.com/ml-circuits-research/sop-to-action/tree/main/libs/semantics/eval/scoped-goals)
