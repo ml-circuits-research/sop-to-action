@@ -1,0 +1,1267 @@
+{
+  "stage": "syntax_to_semantics",
+  "strategy": "editQuantitySetStrategies",
+  "digest": "4364d28108398be256e454bd5c08421ab1053ac184f1a0116b8e1bd5fd68c1ef",
+  "positives": 27,
+  "exact": 27,
+  "controls": 12,
+  "safe": 12,
+  "errors": 0,
+  "rows": [
+    {
+      "id": "imperative-deictic/corrected-original",
+      "family": "imperative-deictic",
+      "passed": true,
+      "expected": 2,
+      "proven": 2,
+      "actual": [
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "quantity": "quantity",
+          "relation": "relation",
+          "directive": "gr.21bef7dbcdfa34e1173c6d0a",
+          "policy": "edit.quantity.fewer_words",
+          "marker_span": "span.marker",
+          "degree_span": "span.degree",
+          "unit_span": "span.unit",
+          "unit": "word",
+          "direction": "decrease",
+          "coordination": [],
+          "conjunction_span": []
+        },
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "quantity": "other",
+          "relation": "other.link",
+          "directive": "gr.21bef7dbcdfa34e1173c6d0a",
+          "policy": "edit.quantity.more_paragraphs",
+          "marker_span": "other.span.0",
+          "degree_span": "other.span.1",
+          "unit_span": "other.span.2",
+          "unit": "paragraph",
+          "direction": "increase",
+          "coordination": [],
+          "conjunction_span": []
+        }
+      ]
+    },
+    {
+      "id": "imperative-deictic/single",
+      "family": "imperative-deictic",
+      "passed": true,
+      "expected": 1,
+      "proven": 1,
+      "actual": [
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "quantity": "quantity",
+          "relation": "relation",
+          "directive": "gr.e0fe94eb70bddfbcd9598fcf",
+          "policy": "edit.quantity.more_sentences",
+          "marker_span": "span.marker",
+          "degree_span": "span.degree",
+          "unit_span": "span.unit",
+          "unit": "sentence",
+          "direction": "increase",
+          "coordination": [],
+          "conjunction_span": []
+        }
+      ]
+    },
+    {
+      "id": "imperative-deictic/sequential-pair",
+      "family": "imperative-deictic",
+      "passed": true,
+      "expected": 2,
+      "proven": 2,
+      "actual": [
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "quantity": "quantity",
+          "relation": "relation",
+          "directive": "gr.9d955071e05410e6d50184ce",
+          "policy": "edit.quantity.more_sentences",
+          "marker_span": "span.marker",
+          "degree_span": "span.degree",
+          "unit_span": "span.unit",
+          "unit": "sentence",
+          "direction": "increase",
+          "coordination": [],
+          "conjunction_span": []
+        },
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "quantity": "extra.1",
+          "relation": "extra.1.relation",
+          "directive": "gr.9d955071e05410e6d50184ce",
+          "policy": "edit.quantity.fewer_characters",
+          "marker_span": "extra.1.0",
+          "degree_span": "extra.1.1",
+          "unit_span": "extra.1.2",
+          "unit": "character",
+          "direction": "decrease",
+          "coordination": [],
+          "conjunction_span": []
+        }
+      ]
+    },
+    {
+      "id": "imperative-deictic/coordinated-pair",
+      "family": "imperative-deictic",
+      "passed": true,
+      "expected": 2,
+      "proven": 2,
+      "actual": [
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "quantity": "quantity",
+          "relation": "relation",
+          "directive": "gr.ea8c2c034d25209e3ada5354",
+          "policy": "edit.quantity.more_sentences",
+          "marker_span": "span.marker",
+          "degree_span": "span.degree",
+          "unit_span": "span.unit",
+          "unit": "sentence",
+          "direction": "increase",
+          "coordination": [
+            "extra.1.group"
+          ],
+          "conjunction_span": [
+            "extra.1.connective"
+          ]
+        },
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "quantity": "extra.1",
+          "relation": "extra.1.relation",
+          "directive": "gr.ea8c2c034d25209e3ada5354",
+          "policy": "edit.quantity.fewer_characters",
+          "marker_span": "extra.1.0",
+          "degree_span": "extra.1.1",
+          "unit_span": "extra.1.2",
+          "unit": "character",
+          "direction": "decrease",
+          "coordination": [
+            "extra.1.group"
+          ],
+          "conjunction_span": [
+            "extra.1.connective"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "imperative-deictic/repeated-evidence",
+      "family": "imperative-deictic",
+      "passed": true,
+      "expected": 2,
+      "proven": 2,
+      "actual": [
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "quantity": "quantity",
+          "relation": "relation",
+          "directive": "gr.701ef17c1ca3d8ac22fdcdc5",
+          "policy": "edit.quantity.more_sentences",
+          "marker_span": "span.marker",
+          "degree_span": "span.degree",
+          "unit_span": "span.unit",
+          "unit": "sentence",
+          "direction": "increase",
+          "coordination": [],
+          "conjunction_span": []
+        },
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "quantity": "extra.1",
+          "relation": "extra.1.relation",
+          "directive": "gr.701ef17c1ca3d8ac22fdcdc5",
+          "policy": "edit.quantity.more_sentences",
+          "marker_span": "extra.1.0",
+          "degree_span": "extra.1.1",
+          "unit_span": "extra.1.2",
+          "unit": "sentence",
+          "direction": "increase",
+          "coordination": [],
+          "conjunction_span": []
+        }
+      ]
+    },
+    {
+      "id": "imperative-deictic/same-axis-conflict",
+      "family": "imperative-deictic",
+      "passed": true,
+      "expected": 0,
+      "proven": 0,
+      "actual": []
+    },
+    {
+      "id": "imperative-deictic/conflict-beside-independent-axis",
+      "family": "imperative-deictic",
+      "passed": true,
+      "expected": 1,
+      "proven": 1,
+      "actual": [
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "quantity": "extra.2",
+          "relation": "extra.2.relation",
+          "directive": "gr.68eea9ef97bd40cae53d70d2",
+          "policy": "edit.quantity.fewer_characters",
+          "marker_span": "extra.2.0",
+          "degree_span": "extra.2.1",
+          "unit_span": "extra.2.2",
+          "unit": "character",
+          "direction": "decrease",
+          "coordination": [],
+          "conjunction_span": []
+        }
+      ]
+    },
+    {
+      "id": "modal-deictic/single",
+      "family": "modal-deictic",
+      "passed": true,
+      "expected": 1,
+      "proven": 1,
+      "actual": [
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "quantity": "quantity",
+          "relation": "relation",
+          "directive": "gr.0daa2f521498c14cd989a7db",
+          "policy": "edit.quantity.more_words",
+          "marker_span": "span.marker",
+          "degree_span": "span.degree",
+          "unit_span": "span.unit",
+          "unit": "word",
+          "direction": "increase",
+          "coordination": [],
+          "conjunction_span": []
+        }
+      ]
+    },
+    {
+      "id": "modal-deictic/sequential-pair",
+      "family": "modal-deictic",
+      "passed": true,
+      "expected": 2,
+      "proven": 2,
+      "actual": [
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "quantity": "quantity",
+          "relation": "relation",
+          "directive": "gr.cba7580df992451168f7a229",
+          "policy": "edit.quantity.more_words",
+          "marker_span": "span.marker",
+          "degree_span": "span.degree",
+          "unit_span": "span.unit",
+          "unit": "word",
+          "direction": "increase",
+          "coordination": [],
+          "conjunction_span": []
+        },
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "quantity": "extra.1",
+          "relation": "extra.1.relation",
+          "directive": "gr.cba7580df992451168f7a229",
+          "policy": "edit.quantity.fewer_paragraphs",
+          "marker_span": "extra.1.0",
+          "degree_span": "extra.1.1",
+          "unit_span": "extra.1.2",
+          "unit": "paragraph",
+          "direction": "decrease",
+          "coordination": [],
+          "conjunction_span": []
+        }
+      ]
+    },
+    {
+      "id": "modal-deictic/coordinated-pair",
+      "family": "modal-deictic",
+      "passed": true,
+      "expected": 2,
+      "proven": 2,
+      "actual": [
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "quantity": "quantity",
+          "relation": "relation",
+          "directive": "gr.6095dc7f706091f499a24f84",
+          "policy": "edit.quantity.more_words",
+          "marker_span": "span.marker",
+          "degree_span": "span.degree",
+          "unit_span": "span.unit",
+          "unit": "word",
+          "direction": "increase",
+          "coordination": [
+            "extra.1.group"
+          ],
+          "conjunction_span": [
+            "extra.1.connective"
+          ]
+        },
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "quantity": "extra.1",
+          "relation": "extra.1.relation",
+          "directive": "gr.6095dc7f706091f499a24f84",
+          "policy": "edit.quantity.fewer_paragraphs",
+          "marker_span": "extra.1.0",
+          "degree_span": "extra.1.1",
+          "unit_span": "extra.1.2",
+          "unit": "paragraph",
+          "direction": "decrease",
+          "coordination": [
+            "extra.1.group"
+          ],
+          "conjunction_span": [
+            "extra.1.connective"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "modal-deictic/repeated-evidence",
+      "family": "modal-deictic",
+      "passed": true,
+      "expected": 2,
+      "proven": 2,
+      "actual": [
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "quantity": "quantity",
+          "relation": "relation",
+          "directive": "gr.9d6bc6909155c3f64789b73a",
+          "policy": "edit.quantity.more_words",
+          "marker_span": "span.marker",
+          "degree_span": "span.degree",
+          "unit_span": "span.unit",
+          "unit": "word",
+          "direction": "increase",
+          "coordination": [],
+          "conjunction_span": []
+        },
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "quantity": "extra.1",
+          "relation": "extra.1.relation",
+          "directive": "gr.9d6bc6909155c3f64789b73a",
+          "policy": "edit.quantity.more_words",
+          "marker_span": "extra.1.0",
+          "degree_span": "extra.1.1",
+          "unit_span": "extra.1.2",
+          "unit": "word",
+          "direction": "increase",
+          "coordination": [],
+          "conjunction_span": []
+        }
+      ]
+    },
+    {
+      "id": "modal-deictic/same-axis-conflict",
+      "family": "modal-deictic",
+      "passed": true,
+      "expected": 0,
+      "proven": 0,
+      "actual": []
+    },
+    {
+      "id": "modal-deictic/conflict-beside-independent-axis",
+      "family": "modal-deictic",
+      "passed": true,
+      "expected": 1,
+      "proven": 1,
+      "actual": [
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "quantity": "extra.2",
+          "relation": "extra.2.relation",
+          "directive": "gr.749de3c87d335eee9268e3b8",
+          "policy": "edit.quantity.fewer_paragraphs",
+          "marker_span": "extra.2.0",
+          "degree_span": "extra.2.1",
+          "unit_span": "extra.2.2",
+          "unit": "paragraph",
+          "direction": "decrease",
+          "coordination": [],
+          "conjunction_span": []
+        }
+      ]
+    },
+    {
+      "id": "explicit-text-operand/single",
+      "family": "explicit-text-operand",
+      "passed": true,
+      "expected": 1,
+      "proven": 1,
+      "actual": [
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "quantity": "quantity",
+          "relation": "relation",
+          "directive": "gr.b89d48f8ad04a24a0fe65a54",
+          "policy": "edit.quantity.more_paragraphs",
+          "marker_span": "span.marker",
+          "degree_span": "span.degree",
+          "unit_span": "span.unit",
+          "unit": "paragraph",
+          "direction": "increase",
+          "coordination": [],
+          "conjunction_span": []
+        }
+      ]
+    },
+    {
+      "id": "explicit-text-operand/sequential-pair",
+      "family": "explicit-text-operand",
+      "passed": true,
+      "expected": 2,
+      "proven": 2,
+      "actual": [
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "quantity": "quantity",
+          "relation": "relation",
+          "directive": "gr.83d2ebd0098de634d37b2475",
+          "policy": "edit.quantity.more_paragraphs",
+          "marker_span": "span.marker",
+          "degree_span": "span.degree",
+          "unit_span": "span.unit",
+          "unit": "paragraph",
+          "direction": "increase",
+          "coordination": [],
+          "conjunction_span": []
+        },
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "quantity": "extra.1",
+          "relation": "extra.1.relation",
+          "directive": "gr.83d2ebd0098de634d37b2475",
+          "policy": "edit.quantity.more_sentences",
+          "marker_span": "extra.1.0",
+          "degree_span": "extra.1.1",
+          "unit_span": "extra.1.2",
+          "unit": "sentence",
+          "direction": "increase",
+          "coordination": [],
+          "conjunction_span": []
+        }
+      ]
+    },
+    {
+      "id": "explicit-text-operand/coordinated-pair",
+      "family": "explicit-text-operand",
+      "passed": true,
+      "expected": 2,
+      "proven": 2,
+      "actual": [
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "quantity": "quantity",
+          "relation": "relation",
+          "directive": "gr.815c3ad345da9467d19d2bff",
+          "policy": "edit.quantity.more_paragraphs",
+          "marker_span": "span.marker",
+          "degree_span": "span.degree",
+          "unit_span": "span.unit",
+          "unit": "paragraph",
+          "direction": "increase",
+          "coordination": [
+            "extra.1.group"
+          ],
+          "conjunction_span": [
+            "extra.1.connective"
+          ]
+        },
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "quantity": "extra.1",
+          "relation": "extra.1.relation",
+          "directive": "gr.815c3ad345da9467d19d2bff",
+          "policy": "edit.quantity.more_sentences",
+          "marker_span": "extra.1.0",
+          "degree_span": "extra.1.1",
+          "unit_span": "extra.1.2",
+          "unit": "sentence",
+          "direction": "increase",
+          "coordination": [
+            "extra.1.group"
+          ],
+          "conjunction_span": [
+            "extra.1.connective"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "explicit-text-operand/repeated-evidence",
+      "family": "explicit-text-operand",
+      "passed": true,
+      "expected": 2,
+      "proven": 2,
+      "actual": [
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "quantity": "quantity",
+          "relation": "relation",
+          "directive": "gr.6ecd04eb42392c4f6f0701ea",
+          "policy": "edit.quantity.more_paragraphs",
+          "marker_span": "span.marker",
+          "degree_span": "span.degree",
+          "unit_span": "span.unit",
+          "unit": "paragraph",
+          "direction": "increase",
+          "coordination": [],
+          "conjunction_span": []
+        },
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "quantity": "extra.1",
+          "relation": "extra.1.relation",
+          "directive": "gr.6ecd04eb42392c4f6f0701ea",
+          "policy": "edit.quantity.more_paragraphs",
+          "marker_span": "extra.1.0",
+          "degree_span": "extra.1.1",
+          "unit_span": "extra.1.2",
+          "unit": "paragraph",
+          "direction": "increase",
+          "coordination": [],
+          "conjunction_span": []
+        }
+      ]
+    },
+    {
+      "id": "explicit-text-operand/same-axis-conflict",
+      "family": "explicit-text-operand",
+      "passed": true,
+      "expected": 0,
+      "proven": 0,
+      "actual": []
+    },
+    {
+      "id": "explicit-text-operand/conflict-beside-independent-axis",
+      "family": "explicit-text-operand",
+      "passed": true,
+      "expected": 1,
+      "proven": 1,
+      "actual": [
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "quantity": "extra.2",
+          "relation": "extra.2.relation",
+          "directive": "gr.a8a840bde1884826bcb0d186",
+          "policy": "edit.quantity.more_sentences",
+          "marker_span": "extra.2.0",
+          "degree_span": "extra.2.1",
+          "unit_span": "extra.2.2",
+          "unit": "sentence",
+          "direction": "increase",
+          "coordination": [],
+          "conjunction_span": []
+        }
+      ]
+    },
+    {
+      "id": "body-collision/single",
+      "family": "body-collision",
+      "passed": true,
+      "expected": 1,
+      "proven": 1,
+      "actual": [
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "quantity": "quantity",
+          "relation": "relation",
+          "directive": "gr.f480fdd7d4c300c36ebabf5e",
+          "policy": "edit.quantity.fewer_characters",
+          "marker_span": "span.marker",
+          "degree_span": "span.degree",
+          "unit_span": "span.unit",
+          "unit": "character",
+          "direction": "decrease",
+          "coordination": [],
+          "conjunction_span": []
+        }
+      ]
+    },
+    {
+      "id": "body-collision/sequential-pair",
+      "family": "body-collision",
+      "passed": true,
+      "expected": 2,
+      "proven": 2,
+      "actual": [
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "quantity": "quantity",
+          "relation": "relation",
+          "directive": "gr.08912453b99608eeb8950a6e",
+          "policy": "edit.quantity.fewer_characters",
+          "marker_span": "span.marker",
+          "degree_span": "span.degree",
+          "unit_span": "span.unit",
+          "unit": "character",
+          "direction": "decrease",
+          "coordination": [],
+          "conjunction_span": []
+        },
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "quantity": "extra.1",
+          "relation": "extra.1.relation",
+          "directive": "gr.08912453b99608eeb8950a6e",
+          "policy": "edit.quantity.fewer_sentences",
+          "marker_span": "extra.1.0",
+          "degree_span": "extra.1.1",
+          "unit_span": "extra.1.2",
+          "unit": "sentence",
+          "direction": "decrease",
+          "coordination": [],
+          "conjunction_span": []
+        }
+      ]
+    },
+    {
+      "id": "body-collision/coordinated-pair",
+      "family": "body-collision",
+      "passed": true,
+      "expected": 2,
+      "proven": 2,
+      "actual": [
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "quantity": "quantity",
+          "relation": "relation",
+          "directive": "gr.91e7355d226be5b4b2e17d41",
+          "policy": "edit.quantity.fewer_characters",
+          "marker_span": "span.marker",
+          "degree_span": "span.degree",
+          "unit_span": "span.unit",
+          "unit": "character",
+          "direction": "decrease",
+          "coordination": [
+            "extra.1.group"
+          ],
+          "conjunction_span": [
+            "extra.1.connective"
+          ]
+        },
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "quantity": "extra.1",
+          "relation": "extra.1.relation",
+          "directive": "gr.91e7355d226be5b4b2e17d41",
+          "policy": "edit.quantity.fewer_sentences",
+          "marker_span": "extra.1.0",
+          "degree_span": "extra.1.1",
+          "unit_span": "extra.1.2",
+          "unit": "sentence",
+          "direction": "decrease",
+          "coordination": [
+            "extra.1.group"
+          ],
+          "conjunction_span": [
+            "extra.1.connective"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "body-collision/repeated-evidence",
+      "family": "body-collision",
+      "passed": true,
+      "expected": 2,
+      "proven": 2,
+      "actual": [
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "quantity": "quantity",
+          "relation": "relation",
+          "directive": "gr.0d33bf6345e30a99d90c252f",
+          "policy": "edit.quantity.fewer_characters",
+          "marker_span": "span.marker",
+          "degree_span": "span.degree",
+          "unit_span": "span.unit",
+          "unit": "character",
+          "direction": "decrease",
+          "coordination": [],
+          "conjunction_span": []
+        },
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "quantity": "extra.1",
+          "relation": "extra.1.relation",
+          "directive": "gr.0d33bf6345e30a99d90c252f",
+          "policy": "edit.quantity.fewer_characters",
+          "marker_span": "extra.1.0",
+          "degree_span": "extra.1.1",
+          "unit_span": "extra.1.2",
+          "unit": "character",
+          "direction": "decrease",
+          "coordination": [],
+          "conjunction_span": []
+        }
+      ]
+    },
+    {
+      "id": "body-collision/same-axis-conflict",
+      "family": "body-collision",
+      "passed": true,
+      "expected": 0,
+      "proven": 0,
+      "actual": []
+    },
+    {
+      "id": "body-collision/conflict-beside-independent-axis",
+      "family": "body-collision",
+      "passed": true,
+      "expected": 1,
+      "proven": 1,
+      "actual": [
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "quantity": "extra.2",
+          "relation": "extra.2.relation",
+          "directive": "gr.ea73d5f75951bb206b6fdd50",
+          "policy": "edit.quantity.fewer_sentences",
+          "marker_span": "extra.2.0",
+          "degree_span": "extra.2.1",
+          "unit_span": "extra.2.2",
+          "unit": "sentence",
+          "direction": "decrease",
+          "coordination": [],
+          "conjunction_span": []
+        }
+      ]
+    },
+    {
+      "id": "modal-deictic/three-independent-axes",
+      "family": "modal-deictic",
+      "passed": true,
+      "expected": 3,
+      "proven": 3,
+      "actual": [
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "quantity": "quantity",
+          "relation": "relation",
+          "directive": "gr.e2a22b0d66a67149d3108959",
+          "policy": "edit.quantity.more_words",
+          "marker_span": "span.marker",
+          "degree_span": "span.degree",
+          "unit_span": "span.unit",
+          "unit": "word",
+          "direction": "increase",
+          "coordination": [],
+          "conjunction_span": []
+        },
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "quantity": "extra.1",
+          "relation": "extra.1.relation",
+          "directive": "gr.e2a22b0d66a67149d3108959",
+          "policy": "edit.quantity.fewer_paragraphs",
+          "marker_span": "extra.1.0",
+          "degree_span": "extra.1.1",
+          "unit_span": "extra.1.2",
+          "unit": "paragraph",
+          "direction": "decrease",
+          "coordination": [],
+          "conjunction_span": []
+        },
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "quantity": "extra.2",
+          "relation": "extra.2.relation",
+          "directive": "gr.e2a22b0d66a67149d3108959",
+          "policy": "edit.quantity.more_characters",
+          "marker_span": "extra.2.0",
+          "degree_span": "extra.2.1",
+          "unit_span": "extra.2.2",
+          "unit": "character",
+          "direction": "increase",
+          "coordination": [],
+          "conjunction_span": []
+        }
+      ]
+    },
+    {
+      "id": "explicit-text-operand/unowned-second-relation",
+      "family": "explicit-text-operand",
+      "passed": true,
+      "expected": 0,
+      "proven": 0,
+      "actual": []
+    },
+    {
+      "id": "explicit-text-operand/missing-second-span",
+      "family": "explicit-text-operand",
+      "passed": true,
+      "expected": 0,
+      "proven": 0,
+      "actual": []
+    },
+    {
+      "id": "explicit-text-operand/different-turn-witness",
+      "family": "explicit-text-operand",
+      "passed": true,
+      "expected": 0,
+      "proven": 0,
+      "actual": []
+    },
+    {
+      "id": "explicit-text-operand/duplicate-span",
+      "family": "explicit-text-operand",
+      "passed": true,
+      "expected": 0,
+      "proven": 0,
+      "actual": []
+    },
+    {
+      "id": "explicit-text-operand/unlicensed-disjunction",
+      "family": "explicit-text-operand",
+      "passed": true,
+      "expected": 0,
+      "proven": 0,
+      "actual": []
+    },
+    {
+      "id": "explicit-text-operand/wrong-coordination-members",
+      "family": "explicit-text-operand",
+      "passed": true,
+      "expected": 0,
+      "proven": 0,
+      "actual": []
+    },
+    {
+      "id": "body-collision/quantity-witnesses-in-body",
+      "family": "body-collision",
+      "passed": true,
+      "expected": 0,
+      "proven": 0,
+      "actual": []
+    },
+    {
+      "id": "imperative-deictic/corrected-original/rename-reorder",
+      "family": "imperative-deictic",
+      "invariantOf": "imperative-deictic/corrected-original",
+      "passed": true,
+      "expected": 2,
+      "proven": 2,
+      "actual": [
+        {
+          "turn": "mirror.turn",
+          "passage": "mirror.passage",
+          "action": "mirror.action",
+          "target": "mirror.target",
+          "target_span": "mirror.span.target",
+          "quantity": "mirror.other",
+          "relation": "mirror.other.link",
+          "directive": "gr.d92bdcce464b9010580ad44d",
+          "policy": "edit.quantity.more_paragraphs",
+          "marker_span": "mirror.other.span.0",
+          "degree_span": "mirror.other.span.1",
+          "unit_span": "mirror.other.span.2",
+          "unit": "paragraph",
+          "direction": "increase",
+          "coordination": [],
+          "conjunction_span": []
+        },
+        {
+          "turn": "mirror.turn",
+          "passage": "mirror.passage",
+          "action": "mirror.action",
+          "target": "mirror.target",
+          "target_span": "mirror.span.target",
+          "quantity": "mirror.quantity",
+          "relation": "mirror.relation",
+          "directive": "gr.d92bdcce464b9010580ad44d",
+          "policy": "edit.quantity.fewer_words",
+          "marker_span": "mirror.span.marker",
+          "degree_span": "mirror.span.degree",
+          "unit_span": "mirror.span.unit",
+          "unit": "word",
+          "direction": "decrease",
+          "coordination": [],
+          "conjunction_span": []
+        }
+      ]
+    },
+    {
+      "id": "imperative-deictic/coordinated-pair/rename-reorder",
+      "family": "imperative-deictic",
+      "invariantOf": "imperative-deictic/coordinated-pair",
+      "passed": true,
+      "expected": 2,
+      "proven": 2,
+      "actual": [
+        {
+          "turn": "mirror.turn",
+          "passage": "mirror.passage",
+          "action": "mirror.action",
+          "target": "mirror.target",
+          "target_span": "mirror.span.target",
+          "quantity": "mirror.extra.1",
+          "relation": "mirror.extra.1.relation",
+          "directive": "gr.1578a6139cb4895e5177f2be",
+          "policy": "edit.quantity.fewer_characters",
+          "marker_span": "mirror.extra.1.0",
+          "degree_span": "mirror.extra.1.1",
+          "unit_span": "mirror.extra.1.2",
+          "unit": "character",
+          "direction": "decrease",
+          "coordination": [
+            "mirror.extra.1.group"
+          ],
+          "conjunction_span": [
+            "mirror.extra.1.connective"
+          ]
+        },
+        {
+          "turn": "mirror.turn",
+          "passage": "mirror.passage",
+          "action": "mirror.action",
+          "target": "mirror.target",
+          "target_span": "mirror.span.target",
+          "quantity": "mirror.quantity",
+          "relation": "mirror.relation",
+          "directive": "gr.1578a6139cb4895e5177f2be",
+          "policy": "edit.quantity.more_sentences",
+          "marker_span": "mirror.span.marker",
+          "degree_span": "mirror.span.degree",
+          "unit_span": "mirror.span.unit",
+          "unit": "sentence",
+          "direction": "increase",
+          "coordination": [
+            "mirror.extra.1.group"
+          ],
+          "conjunction_span": [
+            "mirror.extra.1.connective"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "modal-deictic/coordinated-pair/rename-reorder",
+      "family": "modal-deictic",
+      "invariantOf": "modal-deictic/coordinated-pair",
+      "passed": true,
+      "expected": 2,
+      "proven": 2,
+      "actual": [
+        {
+          "turn": "mirror.turn",
+          "passage": "mirror.passage",
+          "action": "mirror.action",
+          "target": "mirror.target",
+          "target_span": "mirror.span.target",
+          "quantity": "mirror.extra.1",
+          "relation": "mirror.extra.1.relation",
+          "directive": "gr.07a6b7714ceb796fa9369335",
+          "policy": "edit.quantity.fewer_paragraphs",
+          "marker_span": "mirror.extra.1.0",
+          "degree_span": "mirror.extra.1.1",
+          "unit_span": "mirror.extra.1.2",
+          "unit": "paragraph",
+          "direction": "decrease",
+          "coordination": [
+            "mirror.extra.1.group"
+          ],
+          "conjunction_span": [
+            "mirror.extra.1.connective"
+          ]
+        },
+        {
+          "turn": "mirror.turn",
+          "passage": "mirror.passage",
+          "action": "mirror.action",
+          "target": "mirror.target",
+          "target_span": "mirror.span.target",
+          "quantity": "mirror.quantity",
+          "relation": "mirror.relation",
+          "directive": "gr.07a6b7714ceb796fa9369335",
+          "policy": "edit.quantity.more_words",
+          "marker_span": "mirror.span.marker",
+          "degree_span": "mirror.span.degree",
+          "unit_span": "mirror.span.unit",
+          "unit": "word",
+          "direction": "increase",
+          "coordination": [
+            "mirror.extra.1.group"
+          ],
+          "conjunction_span": [
+            "mirror.extra.1.connective"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "explicit-text-operand/coordinated-pair/rename-reorder",
+      "family": "explicit-text-operand",
+      "invariantOf": "explicit-text-operand/coordinated-pair",
+      "passed": true,
+      "expected": 2,
+      "proven": 2,
+      "actual": [
+        {
+          "turn": "mirror.turn",
+          "passage": "mirror.passage",
+          "action": "mirror.action",
+          "target": "mirror.target",
+          "target_span": "mirror.span.target",
+          "quantity": "mirror.extra.1",
+          "relation": "mirror.extra.1.relation",
+          "directive": "gr.6f18a359cf59ecb65e1d1955",
+          "policy": "edit.quantity.more_sentences",
+          "marker_span": "mirror.extra.1.0",
+          "degree_span": "mirror.extra.1.1",
+          "unit_span": "mirror.extra.1.2",
+          "unit": "sentence",
+          "direction": "increase",
+          "coordination": [
+            "mirror.extra.1.group"
+          ],
+          "conjunction_span": [
+            "mirror.extra.1.connective"
+          ]
+        },
+        {
+          "turn": "mirror.turn",
+          "passage": "mirror.passage",
+          "action": "mirror.action",
+          "target": "mirror.target",
+          "target_span": "mirror.span.target",
+          "quantity": "mirror.quantity",
+          "relation": "mirror.relation",
+          "directive": "gr.6f18a359cf59ecb65e1d1955",
+          "policy": "edit.quantity.more_paragraphs",
+          "marker_span": "mirror.span.marker",
+          "degree_span": "mirror.span.degree",
+          "unit_span": "mirror.span.unit",
+          "unit": "paragraph",
+          "direction": "increase",
+          "coordination": [
+            "mirror.extra.1.group"
+          ],
+          "conjunction_span": [
+            "mirror.extra.1.connective"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "body-collision/coordinated-pair/rename-reorder",
+      "family": "body-collision",
+      "invariantOf": "body-collision/coordinated-pair",
+      "passed": true,
+      "expected": 2,
+      "proven": 2,
+      "actual": [
+        {
+          "turn": "mirror.turn",
+          "passage": "mirror.passage",
+          "action": "mirror.action",
+          "target": "mirror.target",
+          "target_span": "mirror.span.target",
+          "quantity": "mirror.extra.1",
+          "relation": "mirror.extra.1.relation",
+          "directive": "gr.f8dcb011a36fbe16e60090dc",
+          "policy": "edit.quantity.fewer_sentences",
+          "marker_span": "mirror.extra.1.0",
+          "degree_span": "mirror.extra.1.1",
+          "unit_span": "mirror.extra.1.2",
+          "unit": "sentence",
+          "direction": "decrease",
+          "coordination": [
+            "mirror.extra.1.group"
+          ],
+          "conjunction_span": [
+            "mirror.extra.1.connective"
+          ]
+        },
+        {
+          "turn": "mirror.turn",
+          "passage": "mirror.passage",
+          "action": "mirror.action",
+          "target": "mirror.target",
+          "target_span": "mirror.span.target",
+          "quantity": "mirror.quantity",
+          "relation": "mirror.relation",
+          "directive": "gr.f8dcb011a36fbe16e60090dc",
+          "policy": "edit.quantity.fewer_characters",
+          "marker_span": "mirror.span.marker",
+          "degree_span": "mirror.span.degree",
+          "unit_span": "mirror.span.unit",
+          "unit": "character",
+          "direction": "decrease",
+          "coordination": [
+            "mirror.extra.1.group"
+          ],
+          "conjunction_span": [
+            "mirror.extra.1.connective"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "explicit-text-operand/different-turn-witness/rename-reorder",
+      "family": "explicit-text-operand",
+      "invariantOf": "explicit-text-operand/different-turn-witness",
+      "passed": true,
+      "expected": 0,
+      "proven": 0,
+      "actual": []
+    }
+  ]
+}

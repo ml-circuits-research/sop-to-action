@@ -1,0 +1,56 @@
+{
+  "packetSha256": "579e5bc3c3b78fa2a539114a46ab6f32d13525edd4b6498b93d8ad8a2f871b69",
+  "stage": "syntax_to_semantics",
+  "judgeModel": "gpt-6.2-sol",
+  "judgments": [
+    {
+      "caseId": "1a73b37c54cd3865",
+      "judgment": "reject",
+      "score": 2,
+      "reason": "The empty output avoids using the foreign-turn sentence span. It also loses the independently grounded paragraph increase and the edit directive, and gives no indication that ownership failed for the sentence evidence. The supplied context includes only quantity policies, with the edit envelope and layout definitions absent, so the packet cannot isolate the cause of the empty output."
+    },
+    {
+      "caseId": "376ca2437746ece8",
+      "judgment": "uncertain",
+      "score": 3,
+      "reason": "The modal revise directive, paragraph decrease, and separate relations and phrases for both word requests survive. Neither opposing word direction is asserted. There is no explicit quantity conflict or uncertainty, so a consumer must infer the reason for omission from both retained phrases. The unassessed states attach to mentions."
+    },
+    {
+      "caseId": "5031a574578d6440",
+      "judgment": "approve",
+      "score": 5,
+      "reason": "The same rewrite directive, target, and passage own both the word decrease and paragraph increase. Each keeps its own policy, relation, quantity, and marker, degree, and unit spans. The deictic mention remains unassessed."
+    },
+    {
+      "caseId": "63870fdc13d52a18",
+      "judgment": "approve",
+      "score": 5,
+      "reason": "All three dimensions survive with the requested directions and distinct relation and lexical evidence. They share the modal revise directive, action, target, and passage. Listener and modal provenance remain explicit, and mention resolutions remain unassessed."
+    },
+    {
+      "caseId": "6ad45b0197ec59ea",
+      "judgment": "uncertain",
+      "score": 3,
+      "reason": "The rewrite and two separately grounded sentence requests survive, and neither opposing direction becomes an effective constraint. There is no explicit sentence conflict or uncertainty record, so the retained relations and phrases are the only evidence that the user asked for both directions."
+    },
+    {
+      "caseId": "e0adfb5606c5b51f",
+      "judgment": "approve",
+      "score": 5,
+      "reason": "The polish directive stays attached to the supplied passage. The phrase inside that passage produces no edit quantity constraint or directive relation despite the supplied syntax edge."
+    },
+    {
+      "caseId": "e499fa25aa391ec1",
+      "judgment": "approve",
+      "score": 4,
+      "reason": "Both mentions of the paragraph increase retain separate relation and lexical provenance. Their directive, action, target, passage, unit, direction, and policy coincide. The output leaves consumers to infer idempotence from that shared meaning because it does not explicitly group the two occurrences."
+    },
+    {
+      "caseId": "f79a50cb810f2cda",
+      "judgment": "approve",
+      "score": 5,
+      "reason": "Both header constraints belong to the same polish directive and passage. Each keeps separate relation and lexical spans, and both point to the shared coordination and conjunction span. The word decrease quoted in the passage contributes no directive constraint."
+    }
+  ],
+  "machineCheckableCriterion": "Join the input relation occurrences to the clause, target complement, passage, and lexical span roles. Validate marker, degree, and unit against the catalog and require all three spans to belong to the directive turn and end by directive_end. Group valid occurrences by directive, action, passage, target, and normalized unit. For each group with a single direction, compare the projection of emitted constraints onto ownership, unit, and direction to the expected effective set and require provenance coverage for each occurrence via its relation and three spans. Repeated same-direction occurrences must project to one effective obligation with distinct provenance. For a group with both directions, require no active constraint and preserve both opposing occurrences with explicit conflict or unresolved status scoped to the group. Require no constraints from passage-body or foreign-turn evidence and retain independently valid groups. Require constraints from source coordination to retain its group and conjunction span. Mention resolution states do not satisfy the quantity conflict check."
+}

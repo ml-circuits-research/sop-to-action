@@ -23,10 +23,22 @@ Each family row uses the same definitions.
 
 Evidence and suppression can overlap. The JSON lists each public output type's observed cases, passed evidence checks, and targeted absence or prohibition checks. A whole empty Result checks the total output count without isolating a type. A firing trace records a successful guarded match. A never-observed rule can be dormant, redundant, or uncovered by these fixtures.
 
-The default stage audit passed 121 cards in 16 families. Eighty-eight checked fields and references. Forty-two checked suppression, including 21 all-empty contracts, 19 Forbidden checks, and two absent-slot cases. Every card scored an output assertion. Seventeen emitted wires lacked scored field witnesses. The artifact-revision and semantic-reference families account for 48 cases together. Six families check only suppression, and most scored alternatives use partial patterns. These counts measure the authored boundary checks.
+The default stage audit passed 129 cards in 18 families. Ninety-six checked fields and references. Fifty checked suppression, including 21 all-empty contracts, 27 Forbidden checks, and two absent-slot cases. Every card scored an output assertion. Thirty emitted wires lacked scored field witnesses. The artifact-revision and semantic-reference families account for 48 cases together. Six families check only suppression, and most scored alternatives use partial patterns. These counts measure the authored boundary checks.
 
 The competing-history card requires the original possessive mention and its grammatical site. It forbids a committed reference because two history views claim selection for the same turn. The diagnostic status may vary with the strategy. Removing the newer view selects the older source even though the newer focus remains in the input. The paired card checks the binding through the selected candidate and forbids an out-of-view reference.
 
-Four declared output types had no observed output or positive field check. `sem.discourse_act` and `sem.edit_quantity_constraint` have experimental catalogs. `sem.tentative_nominal_phrase` and `tool.surface_occurrence_result` are gaps in the active local corpus. Forty-five of 60 guarded rules fired at least once. The report lists the unobserved rule IDs and the types with no targeted suppression.
+Both tentative phrases and surface occurrence receipts cross the semantic boundary. The nominal assembly rule submits a lexical inventory through `sem.nominal_phrase_query`. Its binding publishes `sem.tentative_nominal_phrase` for a contiguous constituent with one ambiguous incoming owner. The cards check exact UTF-16 slices, original owner and span references, and the different commitments supported by clear or ambiguous nested qualifiers. [Nominal assembly rule](../../../knowledge/stages/syntax-to-semantics/nominal-phrase.sop) · [Tentative constituent cards](../cases/syntax_to_semantics/)
+
+`answer.project_fused_content` submits `tool.project_surface_occurrence` after a nominal-owned answer boundary is identified. Its binding publishes `tool.surface_occurrence_result` for downstream use. Two positive cards require the verified original owner, source span, UTF-16 range, text and punctuation gap. Two controls preserve the verified request prefix while forbidding a verified clip after a nonterminal separator or a stale span offset. A separate formatting clause still yields the prefix and requires no projection. [Semantic projection rule](../../../knowledge/stages/syntax-to-semantics/answer-obligation.sop) · [Occurrence binding](../../../knowledge/stages/surface-occurrence/bindings.sop)
+
+Two declared output types had no observed output or positive field check. `sem.discourse_act` and `sem.edit_quantity_constraint` have experimental catalogs. Forty-nine of 60 guarded rules fired at least once. The report lists the unobserved rule IDs and the types with no targeted suppression.
 
 [Standalone discourse experiment](standalone-discourse-transfer/README.md)
+
+## Ready symbolic gates
+
+```sh
+node libs/semantics/eval/check-gates.mjs
+```
+
+The command reports default family metrics, compares the opt-in set strategy on the same core cards, runs the frozen set panel, and verifies that the saved eight-item packet matches the gated outputs byte-for-byte. Symbolic failures or a packet mismatch return a nonzero exit code. Saved judge dispositions appear separately and require the current packet SHA-256 and exactly one disposition per item. Missing or stale review evidence carries no judgment. The command makes no reader or model calls.

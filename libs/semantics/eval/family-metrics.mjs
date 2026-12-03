@@ -9,7 +9,7 @@ import { compileWireProgram } from '../../../src/runtime/program.mjs';
 
 const stageName = 'syntax_to_semantics';
 
-function loadCases() {
+export function loadCases() {
   const directory = stageCaseDirectory(stageName);
   const ids = new Set();
   return readdirSync(directory).filter(filename => filename.endsWith('.md')).sort().map(filename => {
@@ -117,7 +117,7 @@ export function measureFamilies(fixtures = loadCases()) {
   };
 }
 
-function formatReport(report) {
+export function formatReport(report) {
   const body = (name, row) => [
     name, row.cases, row.passed, row.evidencePassed + '/' + row.evidence, row.referencesPassed,
     row.emptyPassed + '/' + row.empty, row.forbiddenPassed + '/' + row.forbidden,

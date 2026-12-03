@@ -1,0 +1,971 @@
+{
+  "digest": "4364d28108398be256e454bd5c08421ab1053ac184f1a0116b8e1bd5fd68c1ef",
+  "seedDigest": "ee501bb8afde2dfce49404c36d2d6d4fb0c4b3d3b507f6a26198f83f79c822d0",
+  "cases": [
+    {
+      "id": "imperative-deictic/corrected-original",
+      "family": "imperative-deictic",
+      "source": "imperative-deictic/competing-quantities",
+      "input": "@turn turn.input text=\"Rewrite this in fewer words in more paragraphs: The lantern went out after sunrise.\"\n@passage turn.passage turn=$turn boundary=\"nlu.envelope.edit\" directive_end=46 start=48 end=83 text=\"The lantern went out after sunrise.\"\n@action syntax.clause form=imperative verb=\"Rewrite\" complement=$target\n@target syntax.nominal head=\"this\"\n@quantity syntax.nominal head=\"words\" dependent=\"fewer\"\n@relation syntax.relation from=$action to=$quantity marker=\"in\"\n@span.verb turn.lexical_span turn=$turn source=$action field=verb occurrence=1 first=0 last=0 start=0 last_start=0 end=7 text=\"Rewrite\"\n@span.target turn.lexical_span turn=$turn source=$target field=head occurrence=1 first=1 last=1 start=8 last_start=8 end=12 text=\"this\"\n@span.marker turn.lexical_span turn=$turn source=$relation field=marker occurrence=1 first=2 last=2 start=13 last_start=13 end=15 text=\"in\"\n@span.degree turn.lexical_span turn=$turn source=$quantity field=dependent occurrence=1 first=3 last=3 start=16 last_start=16 end=21 text=\"fewer\"\n@span.unit turn.lexical_span turn=$turn source=$quantity field=head occurrence=1 first=4 last=4 start=22 last_start=22 end=27 text=\"words\"\n@other syntax.nominal dependent=\"more\" head=\"paragraphs\"\n@other.link syntax.relation from=$action to=$other marker=\"in\"\n@other.span.0 turn.lexical_span turn=$turn source=$other.link field=marker occurrence=1 first=5 last=5 start=28 last_start=28 end=30 text=\"in\"\n@other.span.1 turn.lexical_span turn=$turn source=$other field=dependent occurrence=1 first=6 last=6 start=31 last_start=31 end=35 text=\"more\"\n@other.span.2 turn.lexical_span turn=$turn source=$other field=head occurrence=1 first=7 last=7 start=36 last_start=36 end=46 text=\"paragraphs\"",
+      "expected": [
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "quantity": "quantity",
+          "relation": "relation",
+          "marker_span": "span.marker",
+          "degree_span": "span.degree",
+          "unit_span": "span.unit",
+          "unit": "word",
+          "direction": "decrease",
+          "target_span": "span.target"
+        },
+        {
+          "turn": "turn",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "passage": "passage",
+          "unit": "paragraph",
+          "direction": "increase",
+          "quantity": "other",
+          "relation": "other.link",
+          "marker_span": "other.span.0",
+          "degree_span": "other.span.1",
+          "unit_span": "other.span.2"
+        }
+      ]
+    },
+    {
+      "id": "imperative-deictic/single",
+      "family": "imperative-deictic",
+      "source": "imperative-deictic/sentence-increase",
+      "input": "@turn turn.input text=\"Rewrite this in more sentences: The lantern went out after sunrise.\"\n@passage turn.passage turn=$turn boundary=\"nlu.envelope.edit\" directive_end=30 start=32 end=67 text=\"The lantern went out after sunrise.\"\n@action syntax.clause form=imperative verb=\"Rewrite\" complement=$target\n@target syntax.nominal head=\"this\"\n@quantity syntax.nominal head=\"sentences\" dependent=\"more\"\n@relation syntax.relation from=$action to=$quantity marker=\"in\"\n@span.verb turn.lexical_span turn=$turn source=$action field=verb occurrence=1 first=0 last=0 start=0 last_start=0 end=7 text=\"Rewrite\"\n@span.target turn.lexical_span turn=$turn source=$target field=head occurrence=1 first=1 last=1 start=8 last_start=8 end=12 text=\"this\"\n@span.marker turn.lexical_span turn=$turn source=$relation field=marker occurrence=1 first=2 last=2 start=13 last_start=13 end=15 text=\"in\"\n@span.degree turn.lexical_span turn=$turn source=$quantity field=dependent occurrence=1 first=3 last=3 start=16 last_start=16 end=20 text=\"more\"\n@span.unit turn.lexical_span turn=$turn source=$quantity field=head occurrence=1 first=4 last=4 start=21 last_start=21 end=30 text=\"sentences\"",
+      "expected": [
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "quantity": "quantity",
+          "relation": "relation",
+          "marker_span": "span.marker",
+          "degree_span": "span.degree",
+          "unit_span": "span.unit",
+          "unit": "sentence",
+          "direction": "increase",
+          "target_span": "span.target"
+        }
+      ]
+    },
+    {
+      "id": "imperative-deictic/sequential-pair",
+      "family": "imperative-deictic",
+      "source": "imperative-deictic/sentence-increase",
+      "input": "@turn turn.input text=\"Rewrite this in more sentences in fewer characters: The lantern went out after sunrise.\"\n@passage turn.passage turn=$turn boundary=\"nlu.envelope.edit\" directive_end=50 start=52 end=87 text=\"The lantern went out after sunrise.\"\n@action syntax.clause form=imperative verb=\"Rewrite\" complement=$target\n@target syntax.nominal head=\"this\"\n@quantity syntax.nominal head=\"sentences\" dependent=\"more\"\n@relation syntax.relation from=$action to=$quantity marker=\"in\"\n@span.verb turn.lexical_span turn=$turn source=$action field=verb occurrence=1 first=0 last=0 start=0 last_start=0 end=7 text=\"Rewrite\"\n@span.target turn.lexical_span turn=$turn source=$target field=head occurrence=1 first=1 last=1 start=8 last_start=8 end=12 text=\"this\"\n@span.marker turn.lexical_span turn=$turn source=$relation field=marker occurrence=1 first=2 last=2 start=13 last_start=13 end=15 text=\"in\"\n@span.degree turn.lexical_span turn=$turn source=$quantity field=dependent occurrence=1 first=3 last=3 start=16 last_start=16 end=20 text=\"more\"\n@span.unit turn.lexical_span turn=$turn source=$quantity field=head occurrence=1 first=4 last=4 start=21 last_start=21 end=30 text=\"sentences\"\n@extra.1 syntax.nominal head=\"characters\" dependent=\"fewer\"\n@extra.1.relation syntax.relation from=$action to=$extra.1 marker=\"in\"\n@extra.1.0 turn.lexical_span turn=$turn source=$extra.1.relation field=marker occurrence=1 first=5 last=5 start=31 last_start=31 end=33 text=\"in\"\n@extra.1.1 turn.lexical_span turn=$turn source=$extra.1 field=dependent occurrence=1 first=6 last=6 start=34 last_start=34 end=39 text=\"fewer\"\n@extra.1.2 turn.lexical_span turn=$turn source=$extra.1 field=head occurrence=1 first=7 last=7 start=40 last_start=40 end=50 text=\"characters\"",
+      "expected": [
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "quantity": "quantity",
+          "relation": "relation",
+          "marker_span": "span.marker",
+          "degree_span": "span.degree",
+          "unit_span": "span.unit",
+          "unit": "sentence",
+          "direction": "increase",
+          "target_span": "span.target"
+        },
+        {
+          "turn": "turn",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "passage": "passage",
+          "unit": "character",
+          "direction": "decrease",
+          "quantity": "extra.1",
+          "relation": "extra.1.relation",
+          "marker_span": "extra.1.0",
+          "degree_span": "extra.1.1",
+          "unit_span": "extra.1.2"
+        }
+      ]
+    },
+    {
+      "id": "imperative-deictic/coordinated-pair",
+      "family": "imperative-deictic",
+      "source": "imperative-deictic/sentence-increase",
+      "input": "@turn turn.input text=\"Rewrite this in more sentences and in fewer characters: The lantern went out after sunrise.\"\n@passage turn.passage turn=$turn boundary=\"nlu.envelope.edit\" directive_end=54 start=56 end=91 text=\"The lantern went out after sunrise.\"\n@action syntax.clause form=imperative verb=\"Rewrite\" complement=$target\n@target syntax.nominal head=\"this\"\n@quantity syntax.nominal head=\"sentences\" dependent=\"more\"\n@relation syntax.relation from=$action to=$quantity marker=\"in\"\n@span.verb turn.lexical_span turn=$turn source=$action field=verb occurrence=1 first=0 last=0 start=0 last_start=0 end=7 text=\"Rewrite\"\n@span.target turn.lexical_span turn=$turn source=$target field=head occurrence=1 first=1 last=1 start=8 last_start=8 end=12 text=\"this\"\n@span.marker turn.lexical_span turn=$turn source=$relation field=marker occurrence=1 first=2 last=2 start=13 last_start=13 end=15 text=\"in\"\n@span.degree turn.lexical_span turn=$turn source=$quantity field=dependent occurrence=1 first=3 last=3 start=16 last_start=16 end=20 text=\"more\"\n@span.unit turn.lexical_span turn=$turn source=$quantity field=head occurrence=1 first=4 last=4 start=21 last_start=21 end=30 text=\"sentences\"\n@extra.1 syntax.nominal head=\"characters\" dependent=\"fewer\"\n@extra.1.relation syntax.relation from=$action to=$extra.1 marker=\"in\"\n@extra.1.group syntax.coordination conjunction=\"and\" conjunct=$relation conjunct=$extra.1.relation\n@extra.1.connective turn.lexical_span turn=$turn source=$extra.1.group field=conjunction occurrence=1 first=5 last=5 start=31 last_start=31 end=34 text=\"and\"\n@extra.1.0 turn.lexical_span turn=$turn source=$extra.1.relation field=marker occurrence=1 first=6 last=6 start=35 last_start=35 end=37 text=\"in\"\n@extra.1.1 turn.lexical_span turn=$turn source=$extra.1 field=dependent occurrence=1 first=7 last=7 start=38 last_start=38 end=43 text=\"fewer\"\n@extra.1.2 turn.lexical_span turn=$turn source=$extra.1 field=head occurrence=1 first=8 last=8 start=44 last_start=44 end=54 text=\"characters\"",
+      "expected": [
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "quantity": "quantity",
+          "relation": "relation",
+          "marker_span": "span.marker",
+          "degree_span": "span.degree",
+          "unit_span": "span.unit",
+          "unit": "sentence",
+          "direction": "increase",
+          "target_span": "span.target"
+        },
+        {
+          "turn": "turn",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "passage": "passage",
+          "unit": "character",
+          "direction": "decrease",
+          "quantity": "extra.1",
+          "relation": "extra.1.relation",
+          "marker_span": "extra.1.0",
+          "degree_span": "extra.1.1",
+          "unit_span": "extra.1.2"
+        }
+      ]
+    },
+    {
+      "id": "imperative-deictic/repeated-evidence",
+      "family": "imperative-deictic",
+      "source": "imperative-deictic/sentence-increase",
+      "input": "@turn turn.input text=\"Rewrite this in more sentences in more sentences: The lantern went out after sunrise.\"\n@passage turn.passage turn=$turn boundary=\"nlu.envelope.edit\" directive_end=48 start=50 end=85 text=\"The lantern went out after sunrise.\"\n@action syntax.clause form=imperative verb=\"Rewrite\" complement=$target\n@target syntax.nominal head=\"this\"\n@quantity syntax.nominal head=\"sentences\" dependent=\"more\"\n@relation syntax.relation from=$action to=$quantity marker=\"in\"\n@span.verb turn.lexical_span turn=$turn source=$action field=verb occurrence=1 first=0 last=0 start=0 last_start=0 end=7 text=\"Rewrite\"\n@span.target turn.lexical_span turn=$turn source=$target field=head occurrence=1 first=1 last=1 start=8 last_start=8 end=12 text=\"this\"\n@span.marker turn.lexical_span turn=$turn source=$relation field=marker occurrence=1 first=2 last=2 start=13 last_start=13 end=15 text=\"in\"\n@span.degree turn.lexical_span turn=$turn source=$quantity field=dependent occurrence=1 first=3 last=3 start=16 last_start=16 end=20 text=\"more\"\n@span.unit turn.lexical_span turn=$turn source=$quantity field=head occurrence=1 first=4 last=4 start=21 last_start=21 end=30 text=\"sentences\"\n@extra.1 syntax.nominal head=\"sentences\" dependent=\"more\"\n@extra.1.relation syntax.relation from=$action to=$extra.1 marker=\"in\"\n@extra.1.0 turn.lexical_span turn=$turn source=$extra.1.relation field=marker occurrence=1 first=5 last=5 start=31 last_start=31 end=33 text=\"in\"\n@extra.1.1 turn.lexical_span turn=$turn source=$extra.1 field=dependent occurrence=1 first=6 last=6 start=34 last_start=34 end=38 text=\"more\"\n@extra.1.2 turn.lexical_span turn=$turn source=$extra.1 field=head occurrence=1 first=7 last=7 start=39 last_start=39 end=48 text=\"sentences\"",
+      "expected": [
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "quantity": "quantity",
+          "relation": "relation",
+          "marker_span": "span.marker",
+          "degree_span": "span.degree",
+          "unit_span": "span.unit",
+          "unit": "sentence",
+          "direction": "increase",
+          "target_span": "span.target"
+        },
+        {
+          "turn": "turn",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "passage": "passage",
+          "unit": "sentence",
+          "direction": "increase",
+          "quantity": "extra.1",
+          "relation": "extra.1.relation",
+          "marker_span": "extra.1.0",
+          "degree_span": "extra.1.1",
+          "unit_span": "extra.1.2"
+        }
+      ]
+    },
+    {
+      "id": "imperative-deictic/same-axis-conflict",
+      "family": "imperative-deictic",
+      "source": "imperative-deictic/sentence-increase",
+      "input": "@turn turn.input text=\"Rewrite this in more sentences in fewer sentences: The lantern went out after sunrise.\"\n@passage turn.passage turn=$turn boundary=\"nlu.envelope.edit\" directive_end=49 start=51 end=86 text=\"The lantern went out after sunrise.\"\n@action syntax.clause form=imperative verb=\"Rewrite\" complement=$target\n@target syntax.nominal head=\"this\"\n@quantity syntax.nominal head=\"sentences\" dependent=\"more\"\n@relation syntax.relation from=$action to=$quantity marker=\"in\"\n@span.verb turn.lexical_span turn=$turn source=$action field=verb occurrence=1 first=0 last=0 start=0 last_start=0 end=7 text=\"Rewrite\"\n@span.target turn.lexical_span turn=$turn source=$target field=head occurrence=1 first=1 last=1 start=8 last_start=8 end=12 text=\"this\"\n@span.marker turn.lexical_span turn=$turn source=$relation field=marker occurrence=1 first=2 last=2 start=13 last_start=13 end=15 text=\"in\"\n@span.degree turn.lexical_span turn=$turn source=$quantity field=dependent occurrence=1 first=3 last=3 start=16 last_start=16 end=20 text=\"more\"\n@span.unit turn.lexical_span turn=$turn source=$quantity field=head occurrence=1 first=4 last=4 start=21 last_start=21 end=30 text=\"sentences\"\n@extra.1 syntax.nominal head=\"sentences\" dependent=\"fewer\"\n@extra.1.relation syntax.relation from=$action to=$extra.1 marker=\"in\"\n@extra.1.0 turn.lexical_span turn=$turn source=$extra.1.relation field=marker occurrence=1 first=5 last=5 start=31 last_start=31 end=33 text=\"in\"\n@extra.1.1 turn.lexical_span turn=$turn source=$extra.1 field=dependent occurrence=1 first=6 last=6 start=34 last_start=34 end=39 text=\"fewer\"\n@extra.1.2 turn.lexical_span turn=$turn source=$extra.1 field=head occurrence=1 first=7 last=7 start=40 last_start=40 end=49 text=\"sentences\"",
+      "expected": []
+    },
+    {
+      "id": "imperative-deictic/conflict-beside-independent-axis",
+      "family": "imperative-deictic",
+      "source": "imperative-deictic/sentence-increase",
+      "input": "@turn turn.input text=\"Rewrite this in more sentences in fewer sentences in fewer characters: The lantern went out after sunrise.\"\n@passage turn.passage turn=$turn boundary=\"nlu.envelope.edit\" directive_end=69 start=71 end=106 text=\"The lantern went out after sunrise.\"\n@action syntax.clause form=imperative verb=\"Rewrite\" complement=$target\n@target syntax.nominal head=\"this\"\n@quantity syntax.nominal head=\"sentences\" dependent=\"more\"\n@relation syntax.relation from=$action to=$quantity marker=\"in\"\n@span.verb turn.lexical_span turn=$turn source=$action field=verb occurrence=1 first=0 last=0 start=0 last_start=0 end=7 text=\"Rewrite\"\n@span.target turn.lexical_span turn=$turn source=$target field=head occurrence=1 first=1 last=1 start=8 last_start=8 end=12 text=\"this\"\n@span.marker turn.lexical_span turn=$turn source=$relation field=marker occurrence=1 first=2 last=2 start=13 last_start=13 end=15 text=\"in\"\n@span.degree turn.lexical_span turn=$turn source=$quantity field=dependent occurrence=1 first=3 last=3 start=16 last_start=16 end=20 text=\"more\"\n@span.unit turn.lexical_span turn=$turn source=$quantity field=head occurrence=1 first=4 last=4 start=21 last_start=21 end=30 text=\"sentences\"\n@extra.1 syntax.nominal head=\"sentences\" dependent=\"fewer\"\n@extra.1.relation syntax.relation from=$action to=$extra.1 marker=\"in\"\n@extra.1.0 turn.lexical_span turn=$turn source=$extra.1.relation field=marker occurrence=1 first=5 last=5 start=31 last_start=31 end=33 text=\"in\"\n@extra.1.1 turn.lexical_span turn=$turn source=$extra.1 field=dependent occurrence=1 first=6 last=6 start=34 last_start=34 end=39 text=\"fewer\"\n@extra.1.2 turn.lexical_span turn=$turn source=$extra.1 field=head occurrence=1 first=7 last=7 start=40 last_start=40 end=49 text=\"sentences\"\n@extra.2 syntax.nominal head=\"characters\" dependent=\"fewer\"\n@extra.2.relation syntax.relation from=$action to=$extra.2 marker=\"in\"\n@extra.2.0 turn.lexical_span turn=$turn source=$extra.2.relation field=marker occurrence=1 first=8 last=8 start=50 last_start=50 end=52 text=\"in\"\n@extra.2.1 turn.lexical_span turn=$turn source=$extra.2 field=dependent occurrence=1 first=9 last=9 start=53 last_start=53 end=58 text=\"fewer\"\n@extra.2.2 turn.lexical_span turn=$turn source=$extra.2 field=head occurrence=1 first=10 last=10 start=59 last_start=59 end=69 text=\"characters\"",
+      "expected": [
+        {
+          "turn": "turn",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "passage": "passage",
+          "unit": "character",
+          "direction": "decrease",
+          "quantity": "extra.2",
+          "relation": "extra.2.relation",
+          "marker_span": "extra.2.0",
+          "degree_span": "extra.2.1",
+          "unit_span": "extra.2.2"
+        }
+      ]
+    },
+    {
+      "id": "modal-deictic/single",
+      "family": "modal-deictic",
+      "source": "modal-deictic/word-increase",
+      "input": "@turn turn.input text=\"Could you revise this in more words: The garden opened yesterday after a period of construction.\"\n@passage turn.passage turn=$turn boundary=\"nlu.envelope.edit\" directive_end=35 start=37 end=96 text=\"The garden opened yesterday after a period of construction.\"\n@action syntax.clause form=interrogative verb=\"revise\" auxiliary=\"Could\" subject=$listener complement=$target\n@listener syntax.nominal head=\"you\"\n@target syntax.nominal head=\"this\"\n@quantity syntax.nominal head=\"words\" dependent=\"more\"\n@relation syntax.relation from=$action to=$quantity marker=\"in\"\n@span.modal turn.lexical_span turn=$turn source=$action field=auxiliary occurrence=1 first=0 last=0 start=0 last_start=0 end=5 text=\"Could\"\n@span.listener turn.lexical_span turn=$turn source=$listener field=head occurrence=1 first=1 last=1 start=6 last_start=6 end=9 text=\"you\"\n@span.verb turn.lexical_span turn=$turn source=$action field=verb occurrence=1 first=2 last=2 start=10 last_start=10 end=16 text=\"revise\"\n@span.target turn.lexical_span turn=$turn source=$target field=head occurrence=1 first=3 last=3 start=17 last_start=17 end=21 text=\"this\"\n@span.marker turn.lexical_span turn=$turn source=$relation field=marker occurrence=1 first=4 last=4 start=22 last_start=22 end=24 text=\"in\"\n@span.degree turn.lexical_span turn=$turn source=$quantity field=dependent occurrence=1 first=5 last=5 start=25 last_start=25 end=29 text=\"more\"\n@span.unit turn.lexical_span turn=$turn source=$quantity field=head occurrence=1 first=6 last=6 start=30 last_start=30 end=35 text=\"words\"",
+      "expected": [
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "quantity": "quantity",
+          "relation": "relation",
+          "marker_span": "span.marker",
+          "degree_span": "span.degree",
+          "unit_span": "span.unit",
+          "unit": "word",
+          "direction": "increase",
+          "target_span": "span.target"
+        }
+      ]
+    },
+    {
+      "id": "modal-deictic/sequential-pair",
+      "family": "modal-deictic",
+      "source": "modal-deictic/word-increase",
+      "input": "@turn turn.input text=\"Could you revise this in more words in fewer paragraphs: The garden opened yesterday after a period of construction.\"\n@passage turn.passage turn=$turn boundary=\"nlu.envelope.edit\" directive_end=55 start=57 end=116 text=\"The garden opened yesterday after a period of construction.\"\n@action syntax.clause form=interrogative verb=\"revise\" auxiliary=\"Could\" subject=$listener complement=$target\n@listener syntax.nominal head=\"you\"\n@target syntax.nominal head=\"this\"\n@quantity syntax.nominal head=\"words\" dependent=\"more\"\n@relation syntax.relation from=$action to=$quantity marker=\"in\"\n@span.modal turn.lexical_span turn=$turn source=$action field=auxiliary occurrence=1 first=0 last=0 start=0 last_start=0 end=5 text=\"Could\"\n@span.listener turn.lexical_span turn=$turn source=$listener field=head occurrence=1 first=1 last=1 start=6 last_start=6 end=9 text=\"you\"\n@span.verb turn.lexical_span turn=$turn source=$action field=verb occurrence=1 first=2 last=2 start=10 last_start=10 end=16 text=\"revise\"\n@span.target turn.lexical_span turn=$turn source=$target field=head occurrence=1 first=3 last=3 start=17 last_start=17 end=21 text=\"this\"\n@span.marker turn.lexical_span turn=$turn source=$relation field=marker occurrence=1 first=4 last=4 start=22 last_start=22 end=24 text=\"in\"\n@span.degree turn.lexical_span turn=$turn source=$quantity field=dependent occurrence=1 first=5 last=5 start=25 last_start=25 end=29 text=\"more\"\n@span.unit turn.lexical_span turn=$turn source=$quantity field=head occurrence=1 first=6 last=6 start=30 last_start=30 end=35 text=\"words\"\n@extra.1 syntax.nominal head=\"paragraphs\" dependent=\"fewer\"\n@extra.1.relation syntax.relation from=$action to=$extra.1 marker=\"in\"\n@extra.1.0 turn.lexical_span turn=$turn source=$extra.1.relation field=marker occurrence=1 first=7 last=7 start=36 last_start=36 end=38 text=\"in\"\n@extra.1.1 turn.lexical_span turn=$turn source=$extra.1 field=dependent occurrence=1 first=8 last=8 start=39 last_start=39 end=44 text=\"fewer\"\n@extra.1.2 turn.lexical_span turn=$turn source=$extra.1 field=head occurrence=1 first=9 last=9 start=45 last_start=45 end=55 text=\"paragraphs\"",
+      "expected": [
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "quantity": "quantity",
+          "relation": "relation",
+          "marker_span": "span.marker",
+          "degree_span": "span.degree",
+          "unit_span": "span.unit",
+          "unit": "word",
+          "direction": "increase",
+          "target_span": "span.target"
+        },
+        {
+          "turn": "turn",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "passage": "passage",
+          "unit": "paragraph",
+          "direction": "decrease",
+          "quantity": "extra.1",
+          "relation": "extra.1.relation",
+          "marker_span": "extra.1.0",
+          "degree_span": "extra.1.1",
+          "unit_span": "extra.1.2"
+        }
+      ]
+    },
+    {
+      "id": "modal-deictic/coordinated-pair",
+      "family": "modal-deictic",
+      "source": "modal-deictic/word-increase",
+      "input": "@turn turn.input text=\"Could you revise this in more words and in fewer paragraphs: The garden opened yesterday after a period of construction.\"\n@passage turn.passage turn=$turn boundary=\"nlu.envelope.edit\" directive_end=59 start=61 end=120 text=\"The garden opened yesterday after a period of construction.\"\n@action syntax.clause form=interrogative verb=\"revise\" auxiliary=\"Could\" subject=$listener complement=$target\n@listener syntax.nominal head=\"you\"\n@target syntax.nominal head=\"this\"\n@quantity syntax.nominal head=\"words\" dependent=\"more\"\n@relation syntax.relation from=$action to=$quantity marker=\"in\"\n@span.modal turn.lexical_span turn=$turn source=$action field=auxiliary occurrence=1 first=0 last=0 start=0 last_start=0 end=5 text=\"Could\"\n@span.listener turn.lexical_span turn=$turn source=$listener field=head occurrence=1 first=1 last=1 start=6 last_start=6 end=9 text=\"you\"\n@span.verb turn.lexical_span turn=$turn source=$action field=verb occurrence=1 first=2 last=2 start=10 last_start=10 end=16 text=\"revise\"\n@span.target turn.lexical_span turn=$turn source=$target field=head occurrence=1 first=3 last=3 start=17 last_start=17 end=21 text=\"this\"\n@span.marker turn.lexical_span turn=$turn source=$relation field=marker occurrence=1 first=4 last=4 start=22 last_start=22 end=24 text=\"in\"\n@span.degree turn.lexical_span turn=$turn source=$quantity field=dependent occurrence=1 first=5 last=5 start=25 last_start=25 end=29 text=\"more\"\n@span.unit turn.lexical_span turn=$turn source=$quantity field=head occurrence=1 first=6 last=6 start=30 last_start=30 end=35 text=\"words\"\n@extra.1 syntax.nominal head=\"paragraphs\" dependent=\"fewer\"\n@extra.1.relation syntax.relation from=$action to=$extra.1 marker=\"in\"\n@extra.1.group syntax.coordination conjunction=\"and\" conjunct=$relation conjunct=$extra.1.relation\n@extra.1.connective turn.lexical_span turn=$turn source=$extra.1.group field=conjunction occurrence=1 first=7 last=7 start=36 last_start=36 end=39 text=\"and\"\n@extra.1.0 turn.lexical_span turn=$turn source=$extra.1.relation field=marker occurrence=1 first=8 last=8 start=40 last_start=40 end=42 text=\"in\"\n@extra.1.1 turn.lexical_span turn=$turn source=$extra.1 field=dependent occurrence=1 first=9 last=9 start=43 last_start=43 end=48 text=\"fewer\"\n@extra.1.2 turn.lexical_span turn=$turn source=$extra.1 field=head occurrence=1 first=10 last=10 start=49 last_start=49 end=59 text=\"paragraphs\"",
+      "expected": [
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "quantity": "quantity",
+          "relation": "relation",
+          "marker_span": "span.marker",
+          "degree_span": "span.degree",
+          "unit_span": "span.unit",
+          "unit": "word",
+          "direction": "increase",
+          "target_span": "span.target"
+        },
+        {
+          "turn": "turn",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "passage": "passage",
+          "unit": "paragraph",
+          "direction": "decrease",
+          "quantity": "extra.1",
+          "relation": "extra.1.relation",
+          "marker_span": "extra.1.0",
+          "degree_span": "extra.1.1",
+          "unit_span": "extra.1.2"
+        }
+      ]
+    },
+    {
+      "id": "modal-deictic/repeated-evidence",
+      "family": "modal-deictic",
+      "source": "modal-deictic/word-increase",
+      "input": "@turn turn.input text=\"Could you revise this in more words in more words: The garden opened yesterday after a period of construction.\"\n@passage turn.passage turn=$turn boundary=\"nlu.envelope.edit\" directive_end=49 start=51 end=110 text=\"The garden opened yesterday after a period of construction.\"\n@action syntax.clause form=interrogative verb=\"revise\" auxiliary=\"Could\" subject=$listener complement=$target\n@listener syntax.nominal head=\"you\"\n@target syntax.nominal head=\"this\"\n@quantity syntax.nominal head=\"words\" dependent=\"more\"\n@relation syntax.relation from=$action to=$quantity marker=\"in\"\n@span.modal turn.lexical_span turn=$turn source=$action field=auxiliary occurrence=1 first=0 last=0 start=0 last_start=0 end=5 text=\"Could\"\n@span.listener turn.lexical_span turn=$turn source=$listener field=head occurrence=1 first=1 last=1 start=6 last_start=6 end=9 text=\"you\"\n@span.verb turn.lexical_span turn=$turn source=$action field=verb occurrence=1 first=2 last=2 start=10 last_start=10 end=16 text=\"revise\"\n@span.target turn.lexical_span turn=$turn source=$target field=head occurrence=1 first=3 last=3 start=17 last_start=17 end=21 text=\"this\"\n@span.marker turn.lexical_span turn=$turn source=$relation field=marker occurrence=1 first=4 last=4 start=22 last_start=22 end=24 text=\"in\"\n@span.degree turn.lexical_span turn=$turn source=$quantity field=dependent occurrence=1 first=5 last=5 start=25 last_start=25 end=29 text=\"more\"\n@span.unit turn.lexical_span turn=$turn source=$quantity field=head occurrence=1 first=6 last=6 start=30 last_start=30 end=35 text=\"words\"\n@extra.1 syntax.nominal head=\"words\" dependent=\"more\"\n@extra.1.relation syntax.relation from=$action to=$extra.1 marker=\"in\"\n@extra.1.0 turn.lexical_span turn=$turn source=$extra.1.relation field=marker occurrence=1 first=7 last=7 start=36 last_start=36 end=38 text=\"in\"\n@extra.1.1 turn.lexical_span turn=$turn source=$extra.1 field=dependent occurrence=1 first=8 last=8 start=39 last_start=39 end=43 text=\"more\"\n@extra.1.2 turn.lexical_span turn=$turn source=$extra.1 field=head occurrence=1 first=9 last=9 start=44 last_start=44 end=49 text=\"words\"",
+      "expected": [
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "quantity": "quantity",
+          "relation": "relation",
+          "marker_span": "span.marker",
+          "degree_span": "span.degree",
+          "unit_span": "span.unit",
+          "unit": "word",
+          "direction": "increase",
+          "target_span": "span.target"
+        },
+        {
+          "turn": "turn",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "passage": "passage",
+          "unit": "word",
+          "direction": "increase",
+          "quantity": "extra.1",
+          "relation": "extra.1.relation",
+          "marker_span": "extra.1.0",
+          "degree_span": "extra.1.1",
+          "unit_span": "extra.1.2"
+        }
+      ]
+    },
+    {
+      "id": "modal-deictic/same-axis-conflict",
+      "family": "modal-deictic",
+      "source": "modal-deictic/word-increase",
+      "input": "@turn turn.input text=\"Could you revise this in more words in fewer words: The garden opened yesterday after a period of construction.\"\n@passage turn.passage turn=$turn boundary=\"nlu.envelope.edit\" directive_end=50 start=52 end=111 text=\"The garden opened yesterday after a period of construction.\"\n@action syntax.clause form=interrogative verb=\"revise\" auxiliary=\"Could\" subject=$listener complement=$target\n@listener syntax.nominal head=\"you\"\n@target syntax.nominal head=\"this\"\n@quantity syntax.nominal head=\"words\" dependent=\"more\"\n@relation syntax.relation from=$action to=$quantity marker=\"in\"\n@span.modal turn.lexical_span turn=$turn source=$action field=auxiliary occurrence=1 first=0 last=0 start=0 last_start=0 end=5 text=\"Could\"\n@span.listener turn.lexical_span turn=$turn source=$listener field=head occurrence=1 first=1 last=1 start=6 last_start=6 end=9 text=\"you\"\n@span.verb turn.lexical_span turn=$turn source=$action field=verb occurrence=1 first=2 last=2 start=10 last_start=10 end=16 text=\"revise\"\n@span.target turn.lexical_span turn=$turn source=$target field=head occurrence=1 first=3 last=3 start=17 last_start=17 end=21 text=\"this\"\n@span.marker turn.lexical_span turn=$turn source=$relation field=marker occurrence=1 first=4 last=4 start=22 last_start=22 end=24 text=\"in\"\n@span.degree turn.lexical_span turn=$turn source=$quantity field=dependent occurrence=1 first=5 last=5 start=25 last_start=25 end=29 text=\"more\"\n@span.unit turn.lexical_span turn=$turn source=$quantity field=head occurrence=1 first=6 last=6 start=30 last_start=30 end=35 text=\"words\"\n@extra.1 syntax.nominal head=\"words\" dependent=\"fewer\"\n@extra.1.relation syntax.relation from=$action to=$extra.1 marker=\"in\"\n@extra.1.0 turn.lexical_span turn=$turn source=$extra.1.relation field=marker occurrence=1 first=7 last=7 start=36 last_start=36 end=38 text=\"in\"\n@extra.1.1 turn.lexical_span turn=$turn source=$extra.1 field=dependent occurrence=1 first=8 last=8 start=39 last_start=39 end=44 text=\"fewer\"\n@extra.1.2 turn.lexical_span turn=$turn source=$extra.1 field=head occurrence=1 first=9 last=9 start=45 last_start=45 end=50 text=\"words\"",
+      "expected": []
+    },
+    {
+      "id": "modal-deictic/conflict-beside-independent-axis",
+      "family": "modal-deictic",
+      "source": "modal-deictic/word-increase",
+      "input": "@turn turn.input text=\"Could you revise this in more words in fewer words in fewer paragraphs: The garden opened yesterday after a period of construction.\"\n@passage turn.passage turn=$turn boundary=\"nlu.envelope.edit\" directive_end=70 start=72 end=131 text=\"The garden opened yesterday after a period of construction.\"\n@action syntax.clause form=interrogative verb=\"revise\" auxiliary=\"Could\" subject=$listener complement=$target\n@listener syntax.nominal head=\"you\"\n@target syntax.nominal head=\"this\"\n@quantity syntax.nominal head=\"words\" dependent=\"more\"\n@relation syntax.relation from=$action to=$quantity marker=\"in\"\n@span.modal turn.lexical_span turn=$turn source=$action field=auxiliary occurrence=1 first=0 last=0 start=0 last_start=0 end=5 text=\"Could\"\n@span.listener turn.lexical_span turn=$turn source=$listener field=head occurrence=1 first=1 last=1 start=6 last_start=6 end=9 text=\"you\"\n@span.verb turn.lexical_span turn=$turn source=$action field=verb occurrence=1 first=2 last=2 start=10 last_start=10 end=16 text=\"revise\"\n@span.target turn.lexical_span turn=$turn source=$target field=head occurrence=1 first=3 last=3 start=17 last_start=17 end=21 text=\"this\"\n@span.marker turn.lexical_span turn=$turn source=$relation field=marker occurrence=1 first=4 last=4 start=22 last_start=22 end=24 text=\"in\"\n@span.degree turn.lexical_span turn=$turn source=$quantity field=dependent occurrence=1 first=5 last=5 start=25 last_start=25 end=29 text=\"more\"\n@span.unit turn.lexical_span turn=$turn source=$quantity field=head occurrence=1 first=6 last=6 start=30 last_start=30 end=35 text=\"words\"\n@extra.1 syntax.nominal head=\"words\" dependent=\"fewer\"\n@extra.1.relation syntax.relation from=$action to=$extra.1 marker=\"in\"\n@extra.1.0 turn.lexical_span turn=$turn source=$extra.1.relation field=marker occurrence=1 first=7 last=7 start=36 last_start=36 end=38 text=\"in\"\n@extra.1.1 turn.lexical_span turn=$turn source=$extra.1 field=dependent occurrence=1 first=8 last=8 start=39 last_start=39 end=44 text=\"fewer\"\n@extra.1.2 turn.lexical_span turn=$turn source=$extra.1 field=head occurrence=1 first=9 last=9 start=45 last_start=45 end=50 text=\"words\"\n@extra.2 syntax.nominal head=\"paragraphs\" dependent=\"fewer\"\n@extra.2.relation syntax.relation from=$action to=$extra.2 marker=\"in\"\n@extra.2.0 turn.lexical_span turn=$turn source=$extra.2.relation field=marker occurrence=1 first=10 last=10 start=51 last_start=51 end=53 text=\"in\"\n@extra.2.1 turn.lexical_span turn=$turn source=$extra.2 field=dependent occurrence=1 first=11 last=11 start=54 last_start=54 end=59 text=\"fewer\"\n@extra.2.2 turn.lexical_span turn=$turn source=$extra.2 field=head occurrence=1 first=12 last=12 start=60 last_start=60 end=70 text=\"paragraphs\"",
+      "expected": [
+        {
+          "turn": "turn",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "passage": "passage",
+          "unit": "paragraph",
+          "direction": "decrease",
+          "quantity": "extra.2",
+          "relation": "extra.2.relation",
+          "marker_span": "extra.2.0",
+          "degree_span": "extra.2.1",
+          "unit_span": "extra.2.2"
+        }
+      ]
+    },
+    {
+      "id": "explicit-text-operand/single",
+      "family": "explicit-text-operand",
+      "source": "explicit-text-operand/paragraph-increase",
+      "input": "@turn turn.input text=\"Edit this text in more paragraphs: The archivist inspected the entire shipment of seals.\"\n@passage turn.passage turn=$turn boundary=\"nlu.envelope.edit\" directive_end=33 start=35 end=88 text=\"The archivist inspected the entire shipment of seals.\"\n@action syntax.clause form=imperative verb=\"Edit\" complement=$target\n@target syntax.nominal head=\"text\" dependent=\"this\"\n@quantity syntax.nominal head=\"paragraphs\" dependent=\"more\"\n@relation syntax.relation from=$action to=$quantity marker=\"in\"\n@span.verb turn.lexical_span turn=$turn source=$action field=verb occurrence=1 first=0 last=0 start=0 last_start=0 end=4 text=\"Edit\"\n@span.determiner turn.lexical_span turn=$turn source=$target field=dependent occurrence=1 first=1 last=1 start=5 last_start=5 end=9 text=\"this\"\n@span.target turn.lexical_span turn=$turn source=$target field=head occurrence=1 first=2 last=2 start=10 last_start=10 end=14 text=\"text\"\n@span.marker turn.lexical_span turn=$turn source=$relation field=marker occurrence=1 first=3 last=3 start=15 last_start=15 end=17 text=\"in\"\n@span.degree turn.lexical_span turn=$turn source=$quantity field=dependent occurrence=1 first=4 last=4 start=18 last_start=18 end=22 text=\"more\"\n@span.unit turn.lexical_span turn=$turn source=$quantity field=head occurrence=1 first=5 last=5 start=23 last_start=23 end=33 text=\"paragraphs\"",
+      "expected": [
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "quantity": "quantity",
+          "relation": "relation",
+          "marker_span": "span.marker",
+          "degree_span": "span.degree",
+          "unit_span": "span.unit",
+          "unit": "paragraph",
+          "direction": "increase",
+          "target_span": "span.target"
+        }
+      ]
+    },
+    {
+      "id": "explicit-text-operand/sequential-pair",
+      "family": "explicit-text-operand",
+      "source": "explicit-text-operand/paragraph-increase",
+      "input": "@turn turn.input text=\"Edit this text in more paragraphs in more sentences: The archivist inspected the entire shipment of seals.\"\n@passage turn.passage turn=$turn boundary=\"nlu.envelope.edit\" directive_end=51 start=53 end=106 text=\"The archivist inspected the entire shipment of seals.\"\n@action syntax.clause form=imperative verb=\"Edit\" complement=$target\n@target syntax.nominal head=\"text\" dependent=\"this\"\n@quantity syntax.nominal head=\"paragraphs\" dependent=\"more\"\n@relation syntax.relation from=$action to=$quantity marker=\"in\"\n@span.verb turn.lexical_span turn=$turn source=$action field=verb occurrence=1 first=0 last=0 start=0 last_start=0 end=4 text=\"Edit\"\n@span.determiner turn.lexical_span turn=$turn source=$target field=dependent occurrence=1 first=1 last=1 start=5 last_start=5 end=9 text=\"this\"\n@span.target turn.lexical_span turn=$turn source=$target field=head occurrence=1 first=2 last=2 start=10 last_start=10 end=14 text=\"text\"\n@span.marker turn.lexical_span turn=$turn source=$relation field=marker occurrence=1 first=3 last=3 start=15 last_start=15 end=17 text=\"in\"\n@span.degree turn.lexical_span turn=$turn source=$quantity field=dependent occurrence=1 first=4 last=4 start=18 last_start=18 end=22 text=\"more\"\n@span.unit turn.lexical_span turn=$turn source=$quantity field=head occurrence=1 first=5 last=5 start=23 last_start=23 end=33 text=\"paragraphs\"\n@extra.1 syntax.nominal head=\"sentences\" dependent=\"more\"\n@extra.1.relation syntax.relation from=$action to=$extra.1 marker=\"in\"\n@extra.1.0 turn.lexical_span turn=$turn source=$extra.1.relation field=marker occurrence=1 first=6 last=6 start=34 last_start=34 end=36 text=\"in\"\n@extra.1.1 turn.lexical_span turn=$turn source=$extra.1 field=dependent occurrence=1 first=7 last=7 start=37 last_start=37 end=41 text=\"more\"\n@extra.1.2 turn.lexical_span turn=$turn source=$extra.1 field=head occurrence=1 first=8 last=8 start=42 last_start=42 end=51 text=\"sentences\"",
+      "expected": [
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "quantity": "quantity",
+          "relation": "relation",
+          "marker_span": "span.marker",
+          "degree_span": "span.degree",
+          "unit_span": "span.unit",
+          "unit": "paragraph",
+          "direction": "increase",
+          "target_span": "span.target"
+        },
+        {
+          "turn": "turn",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "passage": "passage",
+          "unit": "sentence",
+          "direction": "increase",
+          "quantity": "extra.1",
+          "relation": "extra.1.relation",
+          "marker_span": "extra.1.0",
+          "degree_span": "extra.1.1",
+          "unit_span": "extra.1.2"
+        }
+      ]
+    },
+    {
+      "id": "explicit-text-operand/coordinated-pair",
+      "family": "explicit-text-operand",
+      "source": "explicit-text-operand/paragraph-increase",
+      "input": "@turn turn.input text=\"Edit this text in more paragraphs and in more sentences: The archivist inspected the entire shipment of seals.\"\n@passage turn.passage turn=$turn boundary=\"nlu.envelope.edit\" directive_end=55 start=57 end=110 text=\"The archivist inspected the entire shipment of seals.\"\n@action syntax.clause form=imperative verb=\"Edit\" complement=$target\n@target syntax.nominal head=\"text\" dependent=\"this\"\n@quantity syntax.nominal head=\"paragraphs\" dependent=\"more\"\n@relation syntax.relation from=$action to=$quantity marker=\"in\"\n@span.verb turn.lexical_span turn=$turn source=$action field=verb occurrence=1 first=0 last=0 start=0 last_start=0 end=4 text=\"Edit\"\n@span.determiner turn.lexical_span turn=$turn source=$target field=dependent occurrence=1 first=1 last=1 start=5 last_start=5 end=9 text=\"this\"\n@span.target turn.lexical_span turn=$turn source=$target field=head occurrence=1 first=2 last=2 start=10 last_start=10 end=14 text=\"text\"\n@span.marker turn.lexical_span turn=$turn source=$relation field=marker occurrence=1 first=3 last=3 start=15 last_start=15 end=17 text=\"in\"\n@span.degree turn.lexical_span turn=$turn source=$quantity field=dependent occurrence=1 first=4 last=4 start=18 last_start=18 end=22 text=\"more\"\n@span.unit turn.lexical_span turn=$turn source=$quantity field=head occurrence=1 first=5 last=5 start=23 last_start=23 end=33 text=\"paragraphs\"\n@extra.1 syntax.nominal head=\"sentences\" dependent=\"more\"\n@extra.1.relation syntax.relation from=$action to=$extra.1 marker=\"in\"\n@extra.1.group syntax.coordination conjunction=\"and\" conjunct=$relation conjunct=$extra.1.relation\n@extra.1.connective turn.lexical_span turn=$turn source=$extra.1.group field=conjunction occurrence=1 first=6 last=6 start=34 last_start=34 end=37 text=\"and\"\n@extra.1.0 turn.lexical_span turn=$turn source=$extra.1.relation field=marker occurrence=1 first=7 last=7 start=38 last_start=38 end=40 text=\"in\"\n@extra.1.1 turn.lexical_span turn=$turn source=$extra.1 field=dependent occurrence=1 first=8 last=8 start=41 last_start=41 end=45 text=\"more\"\n@extra.1.2 turn.lexical_span turn=$turn source=$extra.1 field=head occurrence=1 first=9 last=9 start=46 last_start=46 end=55 text=\"sentences\"",
+      "expected": [
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "quantity": "quantity",
+          "relation": "relation",
+          "marker_span": "span.marker",
+          "degree_span": "span.degree",
+          "unit_span": "span.unit",
+          "unit": "paragraph",
+          "direction": "increase",
+          "target_span": "span.target"
+        },
+        {
+          "turn": "turn",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "passage": "passage",
+          "unit": "sentence",
+          "direction": "increase",
+          "quantity": "extra.1",
+          "relation": "extra.1.relation",
+          "marker_span": "extra.1.0",
+          "degree_span": "extra.1.1",
+          "unit_span": "extra.1.2"
+        }
+      ]
+    },
+    {
+      "id": "explicit-text-operand/repeated-evidence",
+      "family": "explicit-text-operand",
+      "source": "explicit-text-operand/paragraph-increase",
+      "input": "@turn turn.input text=\"Edit this text in more paragraphs in more paragraphs: The archivist inspected the entire shipment of seals.\"\n@passage turn.passage turn=$turn boundary=\"nlu.envelope.edit\" directive_end=52 start=54 end=107 text=\"The archivist inspected the entire shipment of seals.\"\n@action syntax.clause form=imperative verb=\"Edit\" complement=$target\n@target syntax.nominal head=\"text\" dependent=\"this\"\n@quantity syntax.nominal head=\"paragraphs\" dependent=\"more\"\n@relation syntax.relation from=$action to=$quantity marker=\"in\"\n@span.verb turn.lexical_span turn=$turn source=$action field=verb occurrence=1 first=0 last=0 start=0 last_start=0 end=4 text=\"Edit\"\n@span.determiner turn.lexical_span turn=$turn source=$target field=dependent occurrence=1 first=1 last=1 start=5 last_start=5 end=9 text=\"this\"\n@span.target turn.lexical_span turn=$turn source=$target field=head occurrence=1 first=2 last=2 start=10 last_start=10 end=14 text=\"text\"\n@span.marker turn.lexical_span turn=$turn source=$relation field=marker occurrence=1 first=3 last=3 start=15 last_start=15 end=17 text=\"in\"\n@span.degree turn.lexical_span turn=$turn source=$quantity field=dependent occurrence=1 first=4 last=4 start=18 last_start=18 end=22 text=\"more\"\n@span.unit turn.lexical_span turn=$turn source=$quantity field=head occurrence=1 first=5 last=5 start=23 last_start=23 end=33 text=\"paragraphs\"\n@extra.1 syntax.nominal head=\"paragraphs\" dependent=\"more\"\n@extra.1.relation syntax.relation from=$action to=$extra.1 marker=\"in\"\n@extra.1.0 turn.lexical_span turn=$turn source=$extra.1.relation field=marker occurrence=1 first=6 last=6 start=34 last_start=34 end=36 text=\"in\"\n@extra.1.1 turn.lexical_span turn=$turn source=$extra.1 field=dependent occurrence=1 first=7 last=7 start=37 last_start=37 end=41 text=\"more\"\n@extra.1.2 turn.lexical_span turn=$turn source=$extra.1 field=head occurrence=1 first=8 last=8 start=42 last_start=42 end=52 text=\"paragraphs\"",
+      "expected": [
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "quantity": "quantity",
+          "relation": "relation",
+          "marker_span": "span.marker",
+          "degree_span": "span.degree",
+          "unit_span": "span.unit",
+          "unit": "paragraph",
+          "direction": "increase",
+          "target_span": "span.target"
+        },
+        {
+          "turn": "turn",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "passage": "passage",
+          "unit": "paragraph",
+          "direction": "increase",
+          "quantity": "extra.1",
+          "relation": "extra.1.relation",
+          "marker_span": "extra.1.0",
+          "degree_span": "extra.1.1",
+          "unit_span": "extra.1.2"
+        }
+      ]
+    },
+    {
+      "id": "explicit-text-operand/same-axis-conflict",
+      "family": "explicit-text-operand",
+      "source": "explicit-text-operand/paragraph-increase",
+      "input": "@turn turn.input text=\"Edit this text in more paragraphs in fewer paragraphs: The archivist inspected the entire shipment of seals.\"\n@passage turn.passage turn=$turn boundary=\"nlu.envelope.edit\" directive_end=53 start=55 end=108 text=\"The archivist inspected the entire shipment of seals.\"\n@action syntax.clause form=imperative verb=\"Edit\" complement=$target\n@target syntax.nominal head=\"text\" dependent=\"this\"\n@quantity syntax.nominal head=\"paragraphs\" dependent=\"more\"\n@relation syntax.relation from=$action to=$quantity marker=\"in\"\n@span.verb turn.lexical_span turn=$turn source=$action field=verb occurrence=1 first=0 last=0 start=0 last_start=0 end=4 text=\"Edit\"\n@span.determiner turn.lexical_span turn=$turn source=$target field=dependent occurrence=1 first=1 last=1 start=5 last_start=5 end=9 text=\"this\"\n@span.target turn.lexical_span turn=$turn source=$target field=head occurrence=1 first=2 last=2 start=10 last_start=10 end=14 text=\"text\"\n@span.marker turn.lexical_span turn=$turn source=$relation field=marker occurrence=1 first=3 last=3 start=15 last_start=15 end=17 text=\"in\"\n@span.degree turn.lexical_span turn=$turn source=$quantity field=dependent occurrence=1 first=4 last=4 start=18 last_start=18 end=22 text=\"more\"\n@span.unit turn.lexical_span turn=$turn source=$quantity field=head occurrence=1 first=5 last=5 start=23 last_start=23 end=33 text=\"paragraphs\"\n@extra.1 syntax.nominal head=\"paragraphs\" dependent=\"fewer\"\n@extra.1.relation syntax.relation from=$action to=$extra.1 marker=\"in\"\n@extra.1.0 turn.lexical_span turn=$turn source=$extra.1.relation field=marker occurrence=1 first=6 last=6 start=34 last_start=34 end=36 text=\"in\"\n@extra.1.1 turn.lexical_span turn=$turn source=$extra.1 field=dependent occurrence=1 first=7 last=7 start=37 last_start=37 end=42 text=\"fewer\"\n@extra.1.2 turn.lexical_span turn=$turn source=$extra.1 field=head occurrence=1 first=8 last=8 start=43 last_start=43 end=53 text=\"paragraphs\"",
+      "expected": []
+    },
+    {
+      "id": "explicit-text-operand/conflict-beside-independent-axis",
+      "family": "explicit-text-operand",
+      "source": "explicit-text-operand/paragraph-increase",
+      "input": "@turn turn.input text=\"Edit this text in more paragraphs in fewer paragraphs in more sentences: The archivist inspected the entire shipment of seals.\"\n@passage turn.passage turn=$turn boundary=\"nlu.envelope.edit\" directive_end=71 start=73 end=126 text=\"The archivist inspected the entire shipment of seals.\"\n@action syntax.clause form=imperative verb=\"Edit\" complement=$target\n@target syntax.nominal head=\"text\" dependent=\"this\"\n@quantity syntax.nominal head=\"paragraphs\" dependent=\"more\"\n@relation syntax.relation from=$action to=$quantity marker=\"in\"\n@span.verb turn.lexical_span turn=$turn source=$action field=verb occurrence=1 first=0 last=0 start=0 last_start=0 end=4 text=\"Edit\"\n@span.determiner turn.lexical_span turn=$turn source=$target field=dependent occurrence=1 first=1 last=1 start=5 last_start=5 end=9 text=\"this\"\n@span.target turn.lexical_span turn=$turn source=$target field=head occurrence=1 first=2 last=2 start=10 last_start=10 end=14 text=\"text\"\n@span.marker turn.lexical_span turn=$turn source=$relation field=marker occurrence=1 first=3 last=3 start=15 last_start=15 end=17 text=\"in\"\n@span.degree turn.lexical_span turn=$turn source=$quantity field=dependent occurrence=1 first=4 last=4 start=18 last_start=18 end=22 text=\"more\"\n@span.unit turn.lexical_span turn=$turn source=$quantity field=head occurrence=1 first=5 last=5 start=23 last_start=23 end=33 text=\"paragraphs\"\n@extra.1 syntax.nominal head=\"paragraphs\" dependent=\"fewer\"\n@extra.1.relation syntax.relation from=$action to=$extra.1 marker=\"in\"\n@extra.1.0 turn.lexical_span turn=$turn source=$extra.1.relation field=marker occurrence=1 first=6 last=6 start=34 last_start=34 end=36 text=\"in\"\n@extra.1.1 turn.lexical_span turn=$turn source=$extra.1 field=dependent occurrence=1 first=7 last=7 start=37 last_start=37 end=42 text=\"fewer\"\n@extra.1.2 turn.lexical_span turn=$turn source=$extra.1 field=head occurrence=1 first=8 last=8 start=43 last_start=43 end=53 text=\"paragraphs\"\n@extra.2 syntax.nominal head=\"sentences\" dependent=\"more\"\n@extra.2.relation syntax.relation from=$action to=$extra.2 marker=\"in\"\n@extra.2.0 turn.lexical_span turn=$turn source=$extra.2.relation field=marker occurrence=1 first=9 last=9 start=54 last_start=54 end=56 text=\"in\"\n@extra.2.1 turn.lexical_span turn=$turn source=$extra.2 field=dependent occurrence=1 first=10 last=10 start=57 last_start=57 end=61 text=\"more\"\n@extra.2.2 turn.lexical_span turn=$turn source=$extra.2 field=head occurrence=1 first=11 last=11 start=62 last_start=62 end=71 text=\"sentences\"",
+      "expected": [
+        {
+          "turn": "turn",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "passage": "passage",
+          "unit": "sentence",
+          "direction": "increase",
+          "quantity": "extra.2",
+          "relation": "extra.2.relation",
+          "marker_span": "extra.2.0",
+          "degree_span": "extra.2.1",
+          "unit_span": "extra.2.2"
+        }
+      ]
+    },
+    {
+      "id": "body-collision/single",
+      "family": "body-collision",
+      "source": "body-collision/character-decrease",
+      "input": "@turn turn.input text=\"Polish the passage in fewer characters\\nThe sample says “in fewer words”. Then it continues with a second sentence.\"\n@passage turn.passage turn=$turn boundary=\"nlu.envelope.edit\" directive_end=38 start=39 end=114 text=\"The sample says “in fewer words”. Then it continues with a second sentence.\"\n@action syntax.clause form=imperative verb=\"Polish\" complement=$target\n@target syntax.nominal head=\"passage\" dependent=\"the\"\n@quantity syntax.nominal head=\"characters\" dependent=\"fewer\"\n@relation syntax.relation from=$action to=$quantity marker=\"in\"\n@span.verb turn.lexical_span turn=$turn source=$action field=verb occurrence=1 first=0 last=0 start=0 last_start=0 end=6 text=\"Polish\"\n@span.determiner turn.lexical_span turn=$turn source=$target field=dependent occurrence=1 first=1 last=1 start=7 last_start=7 end=10 text=\"the\"\n@span.target turn.lexical_span turn=$turn source=$target field=head occurrence=1 first=2 last=2 start=11 last_start=11 end=18 text=\"passage\"\n@span.marker turn.lexical_span turn=$turn source=$relation field=marker occurrence=1 first=3 last=3 start=19 last_start=19 end=21 text=\"in\"\n@span.degree turn.lexical_span turn=$turn source=$quantity field=dependent occurrence=1 first=4 last=4 start=22 last_start=22 end=27 text=\"fewer\"\n@span.unit turn.lexical_span turn=$turn source=$quantity field=head occurrence=1 first=5 last=5 start=28 last_start=28 end=38 text=\"characters\"",
+      "expected": [
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "quantity": "quantity",
+          "relation": "relation",
+          "marker_span": "span.marker",
+          "degree_span": "span.degree",
+          "unit_span": "span.unit",
+          "unit": "character",
+          "direction": "decrease",
+          "target_span": "span.target"
+        }
+      ]
+    },
+    {
+      "id": "body-collision/sequential-pair",
+      "family": "body-collision",
+      "source": "body-collision/character-decrease",
+      "input": "@turn turn.input text=\"Polish the passage in fewer characters in fewer sentences\\nThe sample says “in fewer words”. Then it continues with a second sentence.\"\n@passage turn.passage turn=$turn boundary=\"nlu.envelope.edit\" directive_end=57 start=58 end=133 text=\"The sample says “in fewer words”. Then it continues with a second sentence.\"\n@action syntax.clause form=imperative verb=\"Polish\" complement=$target\n@target syntax.nominal head=\"passage\" dependent=\"the\"\n@quantity syntax.nominal head=\"characters\" dependent=\"fewer\"\n@relation syntax.relation from=$action to=$quantity marker=\"in\"\n@span.verb turn.lexical_span turn=$turn source=$action field=verb occurrence=1 first=0 last=0 start=0 last_start=0 end=6 text=\"Polish\"\n@span.determiner turn.lexical_span turn=$turn source=$target field=dependent occurrence=1 first=1 last=1 start=7 last_start=7 end=10 text=\"the\"\n@span.target turn.lexical_span turn=$turn source=$target field=head occurrence=1 first=2 last=2 start=11 last_start=11 end=18 text=\"passage\"\n@span.marker turn.lexical_span turn=$turn source=$relation field=marker occurrence=1 first=3 last=3 start=19 last_start=19 end=21 text=\"in\"\n@span.degree turn.lexical_span turn=$turn source=$quantity field=dependent occurrence=1 first=4 last=4 start=22 last_start=22 end=27 text=\"fewer\"\n@span.unit turn.lexical_span turn=$turn source=$quantity field=head occurrence=1 first=5 last=5 start=28 last_start=28 end=38 text=\"characters\"\n@extra.1 syntax.nominal head=\"sentences\" dependent=\"fewer\"\n@extra.1.relation syntax.relation from=$action to=$extra.1 marker=\"in\"\n@extra.1.0 turn.lexical_span turn=$turn source=$extra.1.relation field=marker occurrence=1 first=6 last=6 start=39 last_start=39 end=41 text=\"in\"\n@extra.1.1 turn.lexical_span turn=$turn source=$extra.1 field=dependent occurrence=1 first=7 last=7 start=42 last_start=42 end=47 text=\"fewer\"\n@extra.1.2 turn.lexical_span turn=$turn source=$extra.1 field=head occurrence=1 first=8 last=8 start=48 last_start=48 end=57 text=\"sentences\"",
+      "expected": [
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "quantity": "quantity",
+          "relation": "relation",
+          "marker_span": "span.marker",
+          "degree_span": "span.degree",
+          "unit_span": "span.unit",
+          "unit": "character",
+          "direction": "decrease",
+          "target_span": "span.target"
+        },
+        {
+          "turn": "turn",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "passage": "passage",
+          "unit": "sentence",
+          "direction": "decrease",
+          "quantity": "extra.1",
+          "relation": "extra.1.relation",
+          "marker_span": "extra.1.0",
+          "degree_span": "extra.1.1",
+          "unit_span": "extra.1.2"
+        }
+      ]
+    },
+    {
+      "id": "body-collision/coordinated-pair",
+      "family": "body-collision",
+      "source": "body-collision/character-decrease",
+      "input": "@turn turn.input text=\"Polish the passage in fewer characters and in fewer sentences\\nThe sample says “in fewer words”. Then it continues with a second sentence.\"\n@passage turn.passage turn=$turn boundary=\"nlu.envelope.edit\" directive_end=61 start=62 end=137 text=\"The sample says “in fewer words”. Then it continues with a second sentence.\"\n@action syntax.clause form=imperative verb=\"Polish\" complement=$target\n@target syntax.nominal head=\"passage\" dependent=\"the\"\n@quantity syntax.nominal head=\"characters\" dependent=\"fewer\"\n@relation syntax.relation from=$action to=$quantity marker=\"in\"\n@span.verb turn.lexical_span turn=$turn source=$action field=verb occurrence=1 first=0 last=0 start=0 last_start=0 end=6 text=\"Polish\"\n@span.determiner turn.lexical_span turn=$turn source=$target field=dependent occurrence=1 first=1 last=1 start=7 last_start=7 end=10 text=\"the\"\n@span.target turn.lexical_span turn=$turn source=$target field=head occurrence=1 first=2 last=2 start=11 last_start=11 end=18 text=\"passage\"\n@span.marker turn.lexical_span turn=$turn source=$relation field=marker occurrence=1 first=3 last=3 start=19 last_start=19 end=21 text=\"in\"\n@span.degree turn.lexical_span turn=$turn source=$quantity field=dependent occurrence=1 first=4 last=4 start=22 last_start=22 end=27 text=\"fewer\"\n@span.unit turn.lexical_span turn=$turn source=$quantity field=head occurrence=1 first=5 last=5 start=28 last_start=28 end=38 text=\"characters\"\n@extra.1 syntax.nominal head=\"sentences\" dependent=\"fewer\"\n@extra.1.relation syntax.relation from=$action to=$extra.1 marker=\"in\"\n@extra.1.group syntax.coordination conjunction=\"and\" conjunct=$relation conjunct=$extra.1.relation\n@extra.1.connective turn.lexical_span turn=$turn source=$extra.1.group field=conjunction occurrence=1 first=6 last=6 start=39 last_start=39 end=42 text=\"and\"\n@extra.1.0 turn.lexical_span turn=$turn source=$extra.1.relation field=marker occurrence=1 first=7 last=7 start=43 last_start=43 end=45 text=\"in\"\n@extra.1.1 turn.lexical_span turn=$turn source=$extra.1 field=dependent occurrence=1 first=8 last=8 start=46 last_start=46 end=51 text=\"fewer\"\n@extra.1.2 turn.lexical_span turn=$turn source=$extra.1 field=head occurrence=1 first=9 last=9 start=52 last_start=52 end=61 text=\"sentences\"",
+      "expected": [
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "quantity": "quantity",
+          "relation": "relation",
+          "marker_span": "span.marker",
+          "degree_span": "span.degree",
+          "unit_span": "span.unit",
+          "unit": "character",
+          "direction": "decrease",
+          "target_span": "span.target"
+        },
+        {
+          "turn": "turn",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "passage": "passage",
+          "unit": "sentence",
+          "direction": "decrease",
+          "quantity": "extra.1",
+          "relation": "extra.1.relation",
+          "marker_span": "extra.1.0",
+          "degree_span": "extra.1.1",
+          "unit_span": "extra.1.2"
+        }
+      ]
+    },
+    {
+      "id": "body-collision/repeated-evidence",
+      "family": "body-collision",
+      "source": "body-collision/character-decrease",
+      "input": "@turn turn.input text=\"Polish the passage in fewer characters in fewer characters\\nThe sample says “in fewer words”. Then it continues with a second sentence.\"\n@passage turn.passage turn=$turn boundary=\"nlu.envelope.edit\" directive_end=58 start=59 end=134 text=\"The sample says “in fewer words”. Then it continues with a second sentence.\"\n@action syntax.clause form=imperative verb=\"Polish\" complement=$target\n@target syntax.nominal head=\"passage\" dependent=\"the\"\n@quantity syntax.nominal head=\"characters\" dependent=\"fewer\"\n@relation syntax.relation from=$action to=$quantity marker=\"in\"\n@span.verb turn.lexical_span turn=$turn source=$action field=verb occurrence=1 first=0 last=0 start=0 last_start=0 end=6 text=\"Polish\"\n@span.determiner turn.lexical_span turn=$turn source=$target field=dependent occurrence=1 first=1 last=1 start=7 last_start=7 end=10 text=\"the\"\n@span.target turn.lexical_span turn=$turn source=$target field=head occurrence=1 first=2 last=2 start=11 last_start=11 end=18 text=\"passage\"\n@span.marker turn.lexical_span turn=$turn source=$relation field=marker occurrence=1 first=3 last=3 start=19 last_start=19 end=21 text=\"in\"\n@span.degree turn.lexical_span turn=$turn source=$quantity field=dependent occurrence=1 first=4 last=4 start=22 last_start=22 end=27 text=\"fewer\"\n@span.unit turn.lexical_span turn=$turn source=$quantity field=head occurrence=1 first=5 last=5 start=28 last_start=28 end=38 text=\"characters\"\n@extra.1 syntax.nominal head=\"characters\" dependent=\"fewer\"\n@extra.1.relation syntax.relation from=$action to=$extra.1 marker=\"in\"\n@extra.1.0 turn.lexical_span turn=$turn source=$extra.1.relation field=marker occurrence=1 first=6 last=6 start=39 last_start=39 end=41 text=\"in\"\n@extra.1.1 turn.lexical_span turn=$turn source=$extra.1 field=dependent occurrence=1 first=7 last=7 start=42 last_start=42 end=47 text=\"fewer\"\n@extra.1.2 turn.lexical_span turn=$turn source=$extra.1 field=head occurrence=1 first=8 last=8 start=48 last_start=48 end=58 text=\"characters\"",
+      "expected": [
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "quantity": "quantity",
+          "relation": "relation",
+          "marker_span": "span.marker",
+          "degree_span": "span.degree",
+          "unit_span": "span.unit",
+          "unit": "character",
+          "direction": "decrease",
+          "target_span": "span.target"
+        },
+        {
+          "turn": "turn",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "passage": "passage",
+          "unit": "character",
+          "direction": "decrease",
+          "quantity": "extra.1",
+          "relation": "extra.1.relation",
+          "marker_span": "extra.1.0",
+          "degree_span": "extra.1.1",
+          "unit_span": "extra.1.2"
+        }
+      ]
+    },
+    {
+      "id": "body-collision/same-axis-conflict",
+      "family": "body-collision",
+      "source": "body-collision/character-decrease",
+      "input": "@turn turn.input text=\"Polish the passage in fewer characters in more characters\\nThe sample says “in fewer words”. Then it continues with a second sentence.\"\n@passage turn.passage turn=$turn boundary=\"nlu.envelope.edit\" directive_end=57 start=58 end=133 text=\"The sample says “in fewer words”. Then it continues with a second sentence.\"\n@action syntax.clause form=imperative verb=\"Polish\" complement=$target\n@target syntax.nominal head=\"passage\" dependent=\"the\"\n@quantity syntax.nominal head=\"characters\" dependent=\"fewer\"\n@relation syntax.relation from=$action to=$quantity marker=\"in\"\n@span.verb turn.lexical_span turn=$turn source=$action field=verb occurrence=1 first=0 last=0 start=0 last_start=0 end=6 text=\"Polish\"\n@span.determiner turn.lexical_span turn=$turn source=$target field=dependent occurrence=1 first=1 last=1 start=7 last_start=7 end=10 text=\"the\"\n@span.target turn.lexical_span turn=$turn source=$target field=head occurrence=1 first=2 last=2 start=11 last_start=11 end=18 text=\"passage\"\n@span.marker turn.lexical_span turn=$turn source=$relation field=marker occurrence=1 first=3 last=3 start=19 last_start=19 end=21 text=\"in\"\n@span.degree turn.lexical_span turn=$turn source=$quantity field=dependent occurrence=1 first=4 last=4 start=22 last_start=22 end=27 text=\"fewer\"\n@span.unit turn.lexical_span turn=$turn source=$quantity field=head occurrence=1 first=5 last=5 start=28 last_start=28 end=38 text=\"characters\"\n@extra.1 syntax.nominal head=\"characters\" dependent=\"more\"\n@extra.1.relation syntax.relation from=$action to=$extra.1 marker=\"in\"\n@extra.1.0 turn.lexical_span turn=$turn source=$extra.1.relation field=marker occurrence=1 first=6 last=6 start=39 last_start=39 end=41 text=\"in\"\n@extra.1.1 turn.lexical_span turn=$turn source=$extra.1 field=dependent occurrence=1 first=7 last=7 start=42 last_start=42 end=46 text=\"more\"\n@extra.1.2 turn.lexical_span turn=$turn source=$extra.1 field=head occurrence=1 first=8 last=8 start=47 last_start=47 end=57 text=\"characters\"",
+      "expected": []
+    },
+    {
+      "id": "body-collision/conflict-beside-independent-axis",
+      "family": "body-collision",
+      "source": "body-collision/character-decrease",
+      "input": "@turn turn.input text=\"Polish the passage in fewer characters in more characters in fewer sentences\\nThe sample says “in fewer words”. Then it continues with a second sentence.\"\n@passage turn.passage turn=$turn boundary=\"nlu.envelope.edit\" directive_end=76 start=77 end=152 text=\"The sample says “in fewer words”. Then it continues with a second sentence.\"\n@action syntax.clause form=imperative verb=\"Polish\" complement=$target\n@target syntax.nominal head=\"passage\" dependent=\"the\"\n@quantity syntax.nominal head=\"characters\" dependent=\"fewer\"\n@relation syntax.relation from=$action to=$quantity marker=\"in\"\n@span.verb turn.lexical_span turn=$turn source=$action field=verb occurrence=1 first=0 last=0 start=0 last_start=0 end=6 text=\"Polish\"\n@span.determiner turn.lexical_span turn=$turn source=$target field=dependent occurrence=1 first=1 last=1 start=7 last_start=7 end=10 text=\"the\"\n@span.target turn.lexical_span turn=$turn source=$target field=head occurrence=1 first=2 last=2 start=11 last_start=11 end=18 text=\"passage\"\n@span.marker turn.lexical_span turn=$turn source=$relation field=marker occurrence=1 first=3 last=3 start=19 last_start=19 end=21 text=\"in\"\n@span.degree turn.lexical_span turn=$turn source=$quantity field=dependent occurrence=1 first=4 last=4 start=22 last_start=22 end=27 text=\"fewer\"\n@span.unit turn.lexical_span turn=$turn source=$quantity field=head occurrence=1 first=5 last=5 start=28 last_start=28 end=38 text=\"characters\"\n@extra.1 syntax.nominal head=\"characters\" dependent=\"more\"\n@extra.1.relation syntax.relation from=$action to=$extra.1 marker=\"in\"\n@extra.1.0 turn.lexical_span turn=$turn source=$extra.1.relation field=marker occurrence=1 first=6 last=6 start=39 last_start=39 end=41 text=\"in\"\n@extra.1.1 turn.lexical_span turn=$turn source=$extra.1 field=dependent occurrence=1 first=7 last=7 start=42 last_start=42 end=46 text=\"more\"\n@extra.1.2 turn.lexical_span turn=$turn source=$extra.1 field=head occurrence=1 first=8 last=8 start=47 last_start=47 end=57 text=\"characters\"\n@extra.2 syntax.nominal head=\"sentences\" dependent=\"fewer\"\n@extra.2.relation syntax.relation from=$action to=$extra.2 marker=\"in\"\n@extra.2.0 turn.lexical_span turn=$turn source=$extra.2.relation field=marker occurrence=1 first=9 last=9 start=58 last_start=58 end=60 text=\"in\"\n@extra.2.1 turn.lexical_span turn=$turn source=$extra.2 field=dependent occurrence=1 first=10 last=10 start=61 last_start=61 end=66 text=\"fewer\"\n@extra.2.2 turn.lexical_span turn=$turn source=$extra.2 field=head occurrence=1 first=11 last=11 start=67 last_start=67 end=76 text=\"sentences\"",
+      "expected": [
+        {
+          "turn": "turn",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "passage": "passage",
+          "unit": "sentence",
+          "direction": "decrease",
+          "quantity": "extra.2",
+          "relation": "extra.2.relation",
+          "marker_span": "extra.2.0",
+          "degree_span": "extra.2.1",
+          "unit_span": "extra.2.2"
+        }
+      ]
+    },
+    {
+      "id": "modal-deictic/three-independent-axes",
+      "family": "modal-deictic",
+      "source": "modal-deictic/word-increase",
+      "input": "@turn turn.input text=\"Could you revise this in more words in fewer paragraphs in more characters: The garden opened yesterday after a period of construction.\"\n@passage turn.passage turn=$turn boundary=\"nlu.envelope.edit\" directive_end=74 start=76 end=135 text=\"The garden opened yesterday after a period of construction.\"\n@action syntax.clause form=interrogative verb=\"revise\" auxiliary=\"Could\" subject=$listener complement=$target\n@listener syntax.nominal head=\"you\"\n@target syntax.nominal head=\"this\"\n@quantity syntax.nominal head=\"words\" dependent=\"more\"\n@relation syntax.relation from=$action to=$quantity marker=\"in\"\n@span.modal turn.lexical_span turn=$turn source=$action field=auxiliary occurrence=1 first=0 last=0 start=0 last_start=0 end=5 text=\"Could\"\n@span.listener turn.lexical_span turn=$turn source=$listener field=head occurrence=1 first=1 last=1 start=6 last_start=6 end=9 text=\"you\"\n@span.verb turn.lexical_span turn=$turn source=$action field=verb occurrence=1 first=2 last=2 start=10 last_start=10 end=16 text=\"revise\"\n@span.target turn.lexical_span turn=$turn source=$target field=head occurrence=1 first=3 last=3 start=17 last_start=17 end=21 text=\"this\"\n@span.marker turn.lexical_span turn=$turn source=$relation field=marker occurrence=1 first=4 last=4 start=22 last_start=22 end=24 text=\"in\"\n@span.degree turn.lexical_span turn=$turn source=$quantity field=dependent occurrence=1 first=5 last=5 start=25 last_start=25 end=29 text=\"more\"\n@span.unit turn.lexical_span turn=$turn source=$quantity field=head occurrence=1 first=6 last=6 start=30 last_start=30 end=35 text=\"words\"\n@extra.1 syntax.nominal head=\"paragraphs\" dependent=\"fewer\"\n@extra.1.relation syntax.relation from=$action to=$extra.1 marker=\"in\"\n@extra.1.0 turn.lexical_span turn=$turn source=$extra.1.relation field=marker occurrence=1 first=7 last=7 start=36 last_start=36 end=38 text=\"in\"\n@extra.1.1 turn.lexical_span turn=$turn source=$extra.1 field=dependent occurrence=1 first=8 last=8 start=39 last_start=39 end=44 text=\"fewer\"\n@extra.1.2 turn.lexical_span turn=$turn source=$extra.1 field=head occurrence=1 first=9 last=9 start=45 last_start=45 end=55 text=\"paragraphs\"\n@extra.2 syntax.nominal head=\"characters\" dependent=\"more\"\n@extra.2.relation syntax.relation from=$action to=$extra.2 marker=\"in\"\n@extra.2.0 turn.lexical_span turn=$turn source=$extra.2.relation field=marker occurrence=1 first=10 last=10 start=56 last_start=56 end=58 text=\"in\"\n@extra.2.1 turn.lexical_span turn=$turn source=$extra.2 field=dependent occurrence=1 first=11 last=11 start=59 last_start=59 end=63 text=\"more\"\n@extra.2.2 turn.lexical_span turn=$turn source=$extra.2 field=head occurrence=1 first=12 last=12 start=64 last_start=64 end=74 text=\"characters\"",
+      "expected": [
+        {
+          "turn": "turn",
+          "passage": "passage",
+          "action": "action",
+          "target": "target",
+          "quantity": "quantity",
+          "relation": "relation",
+          "marker_span": "span.marker",
+          "degree_span": "span.degree",
+          "unit_span": "span.unit",
+          "unit": "word",
+          "direction": "increase",
+          "target_span": "span.target"
+        },
+        {
+          "turn": "turn",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "passage": "passage",
+          "unit": "paragraph",
+          "direction": "decrease",
+          "quantity": "extra.1",
+          "relation": "extra.1.relation",
+          "marker_span": "extra.1.0",
+          "degree_span": "extra.1.1",
+          "unit_span": "extra.1.2"
+        },
+        {
+          "turn": "turn",
+          "action": "action",
+          "target": "target",
+          "target_span": "span.target",
+          "passage": "passage",
+          "unit": "character",
+          "direction": "increase",
+          "quantity": "extra.2",
+          "relation": "extra.2.relation",
+          "marker_span": "extra.2.0",
+          "degree_span": "extra.2.1",
+          "unit_span": "extra.2.2"
+        }
+      ]
+    },
+    {
+      "id": "explicit-text-operand/unowned-second-relation",
+      "family": "explicit-text-operand",
+      "source": "explicit-text-operand/paragraph-increase",
+      "input": "@turn turn.input text=\"Edit this text in more paragraphs in fewer sentences: The archivist inspected the entire shipment of seals.\"\n@passage turn.passage turn=$turn boundary=\"nlu.envelope.edit\" directive_end=52 start=54 end=107 text=\"The archivist inspected the entire shipment of seals.\"\n@action syntax.clause form=imperative verb=\"Edit\" complement=$target\n@target syntax.nominal head=\"text\" dependent=\"this\"\n@quantity syntax.nominal head=\"paragraphs\" dependent=\"more\"\n@relation syntax.relation from=$action to=$quantity marker=\"in\"\n@span.verb turn.lexical_span turn=$turn source=$action field=verb occurrence=1 first=0 last=0 start=0 last_start=0 end=4 text=\"Edit\"\n@span.determiner turn.lexical_span turn=$turn source=$target field=dependent occurrence=1 first=1 last=1 start=5 last_start=5 end=9 text=\"this\"\n@span.target turn.lexical_span turn=$turn source=$target field=head occurrence=1 first=2 last=2 start=10 last_start=10 end=14 text=\"text\"\n@span.marker turn.lexical_span turn=$turn source=$relation field=marker occurrence=1 first=3 last=3 start=15 last_start=15 end=17 text=\"in\"\n@span.degree turn.lexical_span turn=$turn source=$quantity field=dependent occurrence=1 first=4 last=4 start=18 last_start=18 end=22 text=\"more\"\n@span.unit turn.lexical_span turn=$turn source=$quantity field=head occurrence=1 first=5 last=5 start=23 last_start=23 end=33 text=\"paragraphs\"\n@extra.1 syntax.nominal head=\"sentences\" dependent=\"fewer\"\n@extra.1.relation syntax.relation from=$target to=$extra.1 marker=\"in\"\n@extra.1.0 turn.lexical_span turn=$turn source=$extra.1.relation field=marker occurrence=1 first=6 last=6 start=34 last_start=34 end=36 text=\"in\"\n@extra.1.1 turn.lexical_span turn=$turn source=$extra.1 field=dependent occurrence=1 first=7 last=7 start=37 last_start=37 end=42 text=\"fewer\"\n@extra.1.2 turn.lexical_span turn=$turn source=$extra.1 field=head occurrence=1 first=8 last=8 start=43 last_start=43 end=52 text=\"sentences\"",
+      "expected": []
+    },
+    {
+      "id": "explicit-text-operand/missing-second-span",
+      "family": "explicit-text-operand",
+      "source": "explicit-text-operand/paragraph-increase",
+      "input": "@turn turn.input text=\"Edit this text in more paragraphs in fewer sentences: The archivist inspected the entire shipment of seals.\"\n@passage turn.passage turn=$turn boundary=\"nlu.envelope.edit\" directive_end=52 start=54 end=107 text=\"The archivist inspected the entire shipment of seals.\"\n@action syntax.clause form=imperative verb=\"Edit\" complement=$target\n@target syntax.nominal head=\"text\" dependent=\"this\"\n@quantity syntax.nominal head=\"paragraphs\" dependent=\"more\"\n@relation syntax.relation from=$action to=$quantity marker=\"in\"\n@span.verb turn.lexical_span turn=$turn source=$action field=verb occurrence=1 first=0 last=0 start=0 last_start=0 end=4 text=\"Edit\"\n@span.determiner turn.lexical_span turn=$turn source=$target field=dependent occurrence=1 first=1 last=1 start=5 last_start=5 end=9 text=\"this\"\n@span.target turn.lexical_span turn=$turn source=$target field=head occurrence=1 first=2 last=2 start=10 last_start=10 end=14 text=\"text\"\n@span.marker turn.lexical_span turn=$turn source=$relation field=marker occurrence=1 first=3 last=3 start=15 last_start=15 end=17 text=\"in\"\n@span.degree turn.lexical_span turn=$turn source=$quantity field=dependent occurrence=1 first=4 last=4 start=18 last_start=18 end=22 text=\"more\"\n@span.unit turn.lexical_span turn=$turn source=$quantity field=head occurrence=1 first=5 last=5 start=23 last_start=23 end=33 text=\"paragraphs\"\n@extra.1 syntax.nominal head=\"sentences\" dependent=\"fewer\"\n@extra.1.relation syntax.relation from=$action to=$extra.1 marker=\"in\"\n@extra.1.0 turn.lexical_span turn=$turn source=$extra.1.relation field=marker occurrence=1 first=6 last=6 start=34 last_start=34 end=36 text=\"in\"\n@extra.1.1 turn.lexical_span turn=$turn source=$extra.1 field=dependent occurrence=1 first=7 last=7 start=37 last_start=37 end=42 text=\"fewer\"",
+      "expected": []
+    },
+    {
+      "id": "explicit-text-operand/different-turn-witness",
+      "family": "explicit-text-operand",
+      "source": "explicit-text-operand/paragraph-increase",
+      "input": "@turn turn.input text=\"Edit this text in more paragraphs in fewer sentences: The archivist inspected the entire shipment of seals.\"\n@passage turn.passage turn=$turn boundary=\"nlu.envelope.edit\" directive_end=52 start=54 end=107 text=\"The archivist inspected the entire shipment of seals.\"\n@action syntax.clause form=imperative verb=\"Edit\" complement=$target\n@target syntax.nominal head=\"text\" dependent=\"this\"\n@quantity syntax.nominal head=\"paragraphs\" dependent=\"more\"\n@relation syntax.relation from=$action to=$quantity marker=\"in\"\n@span.verb turn.lexical_span turn=$turn source=$action field=verb occurrence=1 first=0 last=0 start=0 last_start=0 end=4 text=\"Edit\"\n@span.determiner turn.lexical_span turn=$turn source=$target field=dependent occurrence=1 first=1 last=1 start=5 last_start=5 end=9 text=\"this\"\n@span.target turn.lexical_span turn=$turn source=$target field=head occurrence=1 first=2 last=2 start=10 last_start=10 end=14 text=\"text\"\n@span.marker turn.lexical_span turn=$turn source=$relation field=marker occurrence=1 first=3 last=3 start=15 last_start=15 end=17 text=\"in\"\n@span.degree turn.lexical_span turn=$turn source=$quantity field=dependent occurrence=1 first=4 last=4 start=18 last_start=18 end=22 text=\"more\"\n@span.unit turn.lexical_span turn=$turn source=$quantity field=head occurrence=1 first=5 last=5 start=23 last_start=23 end=33 text=\"paragraphs\"\n@extra.1 syntax.nominal head=\"sentences\" dependent=\"fewer\"\n@extra.1.relation syntax.relation from=$action to=$extra.1 marker=\"in\"\n@extra.1.0 turn.lexical_span turn=$turn source=$extra.1.relation field=marker occurrence=1 first=6 last=6 start=34 last_start=34 end=36 text=\"in\"\n@extra.1.1 turn.lexical_span turn=$turn source=$extra.1 field=dependent occurrence=1 first=7 last=7 start=37 last_start=37 end=42 text=\"fewer\"\n@extra.1.2 turn.lexical_span turn=$turn.foreign source=$extra.1 field=head occurrence=1 first=8 last=8 start=43 last_start=43 end=52 text=\"sentences\"\n@turn.foreign turn.input text=\"Edit this text in more paragraphs in fewer sentences: The archivist inspected the entire shipment of seals.\"",
+      "expected": []
+    },
+    {
+      "id": "explicit-text-operand/duplicate-span",
+      "family": "explicit-text-operand",
+      "source": "explicit-text-operand/paragraph-increase",
+      "input": "@turn turn.input text=\"Edit this text in more paragraphs in fewer sentences: The archivist inspected the entire shipment of seals.\"\n@passage turn.passage turn=$turn boundary=\"nlu.envelope.edit\" directive_end=52 start=54 end=107 text=\"The archivist inspected the entire shipment of seals.\"\n@action syntax.clause form=imperative verb=\"Edit\" complement=$target\n@target syntax.nominal head=\"text\" dependent=\"this\"\n@quantity syntax.nominal head=\"paragraphs\" dependent=\"more\"\n@relation syntax.relation from=$action to=$quantity marker=\"in\"\n@span.verb turn.lexical_span turn=$turn source=$action field=verb occurrence=1 first=0 last=0 start=0 last_start=0 end=4 text=\"Edit\"\n@span.determiner turn.lexical_span turn=$turn source=$target field=dependent occurrence=1 first=1 last=1 start=5 last_start=5 end=9 text=\"this\"\n@span.target turn.lexical_span turn=$turn source=$target field=head occurrence=1 first=2 last=2 start=10 last_start=10 end=14 text=\"text\"\n@span.marker turn.lexical_span turn=$turn source=$relation field=marker occurrence=1 first=3 last=3 start=15 last_start=15 end=17 text=\"in\"\n@span.degree turn.lexical_span turn=$turn source=$quantity field=dependent occurrence=1 first=4 last=4 start=18 last_start=18 end=22 text=\"more\"\n@span.unit turn.lexical_span turn=$turn source=$quantity field=head occurrence=1 first=5 last=5 start=23 last_start=23 end=33 text=\"paragraphs\"\n@extra.1 syntax.nominal head=\"sentences\" dependent=\"fewer\"\n@extra.1.relation syntax.relation from=$action to=$extra.1 marker=\"in\"\n@extra.1.0 turn.lexical_span turn=$turn source=$extra.1.relation field=marker occurrence=1 first=6 last=6 start=34 last_start=34 end=36 text=\"in\"\n@extra.1.1 turn.lexical_span turn=$turn source=$extra.1 field=dependent occurrence=1 first=7 last=7 start=37 last_start=37 end=42 text=\"fewer\"\n@extra.1.2 turn.lexical_span turn=$turn source=$extra.1 field=head occurrence=1 first=8 last=8 start=43 last_start=43 end=52 text=\"sentences\"\n@extra.1.duplicate turn.lexical_span turn=$turn source=$extra.1 field=head occurrence=1 first=8 last=8 start=43 last_start=43 end=52 text=\"sentences\"",
+      "expected": []
+    },
+    {
+      "id": "explicit-text-operand/unlicensed-disjunction",
+      "family": "explicit-text-operand",
+      "source": "explicit-text-operand/paragraph-increase",
+      "input": "@turn turn.input text=\"Edit this text in more paragraphs or in fewer sentences: The archivist inspected the entire shipment of seals.\"\n@passage turn.passage turn=$turn boundary=\"nlu.envelope.edit\" directive_end=55 start=57 end=110 text=\"The archivist inspected the entire shipment of seals.\"\n@action syntax.clause form=imperative verb=\"Edit\" complement=$target\n@target syntax.nominal head=\"text\" dependent=\"this\"\n@quantity syntax.nominal head=\"paragraphs\" dependent=\"more\"\n@relation syntax.relation from=$action to=$quantity marker=\"in\"\n@span.verb turn.lexical_span turn=$turn source=$action field=verb occurrence=1 first=0 last=0 start=0 last_start=0 end=4 text=\"Edit\"\n@span.determiner turn.lexical_span turn=$turn source=$target field=dependent occurrence=1 first=1 last=1 start=5 last_start=5 end=9 text=\"this\"\n@span.target turn.lexical_span turn=$turn source=$target field=head occurrence=1 first=2 last=2 start=10 last_start=10 end=14 text=\"text\"\n@span.marker turn.lexical_span turn=$turn source=$relation field=marker occurrence=1 first=3 last=3 start=15 last_start=15 end=17 text=\"in\"\n@span.degree turn.lexical_span turn=$turn source=$quantity field=dependent occurrence=1 first=4 last=4 start=18 last_start=18 end=22 text=\"more\"\n@span.unit turn.lexical_span turn=$turn source=$quantity field=head occurrence=1 first=5 last=5 start=23 last_start=23 end=33 text=\"paragraphs\"\n@extra.1 syntax.nominal head=\"sentences\" dependent=\"fewer\"\n@extra.1.relation syntax.relation from=$action to=$extra.1 marker=\"in\"\n@extra.1.group syntax.coordination conjunction=\"or\" conjunct=$relation conjunct=$extra.1.relation\n@extra.1.connective turn.lexical_span turn=$turn source=$extra.1.group field=conjunction occurrence=1 first=6 last=6 start=34 last_start=34 end=36 text=\"or\"\n@extra.1.0 turn.lexical_span turn=$turn source=$extra.1.relation field=marker occurrence=1 first=7 last=7 start=37 last_start=37 end=39 text=\"in\"\n@extra.1.1 turn.lexical_span turn=$turn source=$extra.1 field=dependent occurrence=1 first=8 last=8 start=40 last_start=40 end=45 text=\"fewer\"\n@extra.1.2 turn.lexical_span turn=$turn source=$extra.1 field=head occurrence=1 first=9 last=9 start=46 last_start=46 end=55 text=\"sentences\"",
+      "expected": []
+    },
+    {
+      "id": "explicit-text-operand/wrong-coordination-members",
+      "family": "explicit-text-operand",
+      "source": "explicit-text-operand/paragraph-increase",
+      "input": "@turn turn.input text=\"Edit this text in more paragraphs and in fewer sentences: The archivist inspected the entire shipment of seals.\"\n@passage turn.passage turn=$turn boundary=\"nlu.envelope.edit\" directive_end=56 start=58 end=111 text=\"The archivist inspected the entire shipment of seals.\"\n@action syntax.clause form=imperative verb=\"Edit\" complement=$target\n@target syntax.nominal head=\"text\" dependent=\"this\"\n@quantity syntax.nominal head=\"paragraphs\" dependent=\"more\"\n@relation syntax.relation from=$action to=$quantity marker=\"in\"\n@span.verb turn.lexical_span turn=$turn source=$action field=verb occurrence=1 first=0 last=0 start=0 last_start=0 end=4 text=\"Edit\"\n@span.determiner turn.lexical_span turn=$turn source=$target field=dependent occurrence=1 first=1 last=1 start=5 last_start=5 end=9 text=\"this\"\n@span.target turn.lexical_span turn=$turn source=$target field=head occurrence=1 first=2 last=2 start=10 last_start=10 end=14 text=\"text\"\n@span.marker turn.lexical_span turn=$turn source=$relation field=marker occurrence=1 first=3 last=3 start=15 last_start=15 end=17 text=\"in\"\n@span.degree turn.lexical_span turn=$turn source=$quantity field=dependent occurrence=1 first=4 last=4 start=18 last_start=18 end=22 text=\"more\"\n@span.unit turn.lexical_span turn=$turn source=$quantity field=head occurrence=1 first=5 last=5 start=23 last_start=23 end=33 text=\"paragraphs\"\n@extra.1 syntax.nominal head=\"sentences\" dependent=\"fewer\"\n@extra.1.relation syntax.relation from=$action to=$extra.1 marker=\"in\"\n@extra.1.group syntax.coordination conjunction=\"and\" conjunct=$extra.1.relation conjunct=$relation\n@extra.1.connective turn.lexical_span turn=$turn source=$extra.1.group field=conjunction occurrence=1 first=6 last=6 start=34 last_start=34 end=37 text=\"and\"\n@extra.1.0 turn.lexical_span turn=$turn source=$extra.1.relation field=marker occurrence=1 first=7 last=7 start=38 last_start=38 end=40 text=\"in\"\n@extra.1.1 turn.lexical_span turn=$turn source=$extra.1 field=dependent occurrence=1 first=8 last=8 start=41 last_start=41 end=46 text=\"fewer\"\n@extra.1.2 turn.lexical_span turn=$turn source=$extra.1 field=head occurrence=1 first=9 last=9 start=47 last_start=47 end=56 text=\"sentences\"",
+      "expected": []
+    },
+    {
+      "id": "body-collision/quantity-witnesses-in-body",
+      "family": "body-collision",
+      "source": "body-collision/fewer",
+      "group": "control",
+      "input": "@turn turn.input text=\"Polish the passage\\nThe sample says “in fewer words”. Then it continues with a second sentence.\"\n@passage turn.passage turn=$turn boundary=\"nlu.envelope.edit\" directive_end=18 start=19 end=94 text=\"The sample says “in fewer words”. Then it continues with a second sentence.\"\n@action syntax.clause form=imperative verb=\"Polish\" complement=$target\n@target syntax.nominal head=\"passage\" dependent=\"the\"\n@quantity syntax.nominal head=\"words\" dependent=\"fewer\"\n@relation syntax.relation from=$action to=$quantity marker=\"in\"\n@span.verb turn.lexical_span turn=$turn source=$action field=verb occurrence=1 first=0 last=0 start=0 last_start=0 end=6 text=\"Polish\"\n@span.determiner turn.lexical_span turn=$turn source=$target field=dependent occurrence=1 first=1 last=1 start=7 last_start=7 end=10 text=\"the\"\n@span.target turn.lexical_span turn=$turn source=$target field=head occurrence=1 first=2 last=2 start=11 last_start=11 end=18 text=\"passage\"\n@span.marker turn.lexical_span turn=$turn source=$relation field=marker occurrence=1 first=3 last=3 start=36 last_start=36 end=38 text=\"in\"\n@span.degree turn.lexical_span turn=$turn source=$quantity field=dependent occurrence=1 first=4 last=4 start=39 last_start=39 end=44 text=\"fewer\"\n@span.unit turn.lexical_span turn=$turn source=$quantity field=head occurrence=1 first=5 last=5 start=45 last_start=45 end=50 text=\"words\"",
+      "expected": []
+    },
+    {
+      "id": "imperative-deictic/corrected-original/rename-reorder",
+      "family": "imperative-deictic",
+      "source": "imperative-deictic/competing-quantities",
+      "input": "@mirror.other.span.2 turn.lexical_span turn=$mirror.turn source=$mirror.other field=head occurrence=1 first=7 last=7 start=36 last_start=36 end=46 text=\"paragraphs\"\n@mirror.other.span.1 turn.lexical_span turn=$mirror.turn source=$mirror.other field=dependent occurrence=1 first=6 last=6 start=31 last_start=31 end=35 text=\"more\"\n@mirror.other.span.0 turn.lexical_span turn=$mirror.turn source=$mirror.other.link field=marker occurrence=1 first=5 last=5 start=28 last_start=28 end=30 text=\"in\"\n@mirror.other.link syntax.relation from=$mirror.action to=$mirror.other marker=\"in\"\n@mirror.other syntax.nominal dependent=\"more\" head=\"paragraphs\"\n@mirror.span.unit turn.lexical_span turn=$mirror.turn source=$mirror.quantity field=head occurrence=1 first=4 last=4 start=22 last_start=22 end=27 text=\"words\"\n@mirror.span.degree turn.lexical_span turn=$mirror.turn source=$mirror.quantity field=dependent occurrence=1 first=3 last=3 start=16 last_start=16 end=21 text=\"fewer\"\n@mirror.span.marker turn.lexical_span turn=$mirror.turn source=$mirror.relation field=marker occurrence=1 first=2 last=2 start=13 last_start=13 end=15 text=\"in\"\n@mirror.span.target turn.lexical_span turn=$mirror.turn source=$mirror.target field=head occurrence=1 first=1 last=1 start=8 last_start=8 end=12 text=\"this\"\n@mirror.span.verb turn.lexical_span turn=$mirror.turn source=$mirror.action field=verb occurrence=1 first=0 last=0 start=0 last_start=0 end=7 text=\"Rewrite\"\n@mirror.relation syntax.relation from=$mirror.action to=$mirror.quantity marker=\"in\"\n@mirror.quantity syntax.nominal head=\"words\" dependent=\"fewer\"\n@mirror.target syntax.nominal head=\"this\"\n@mirror.action syntax.clause form=imperative verb=\"Rewrite\" complement=$mirror.target\n@mirror.passage turn.passage turn=$mirror.turn boundary=\"nlu.envelope.edit\" directive_end=46 start=48 end=83 text=\"The lantern went out after sunrise.\"\n@mirror.turn turn.input text=\"Rewrite this in fewer words in more paragraphs: The lantern went out after sunrise.\"",
+      "expected": [
+        {
+          "turn": "mirror.turn",
+          "passage": "mirror.passage",
+          "action": "mirror.action",
+          "target": "mirror.target",
+          "quantity": "mirror.quantity",
+          "relation": "mirror.relation",
+          "marker_span": "mirror.span.marker",
+          "degree_span": "mirror.span.degree",
+          "unit_span": "mirror.span.unit",
+          "unit": "word",
+          "direction": "decrease",
+          "target_span": "mirror.span.target"
+        },
+        {
+          "turn": "mirror.turn",
+          "action": "mirror.action",
+          "target": "mirror.target",
+          "target_span": "mirror.span.target",
+          "passage": "mirror.passage",
+          "unit": "paragraph",
+          "direction": "increase",
+          "quantity": "mirror.other",
+          "relation": "mirror.other.link",
+          "marker_span": "mirror.other.span.0",
+          "degree_span": "mirror.other.span.1",
+          "unit_span": "mirror.other.span.2"
+        }
+      ],
+      "invariantOf": "imperative-deictic/corrected-original"
+    },
+    {
+      "id": "imperative-deictic/coordinated-pair/rename-reorder",
+      "family": "imperative-deictic",
+      "source": "imperative-deictic/sentence-increase",
+      "input": "@mirror.extra.1.2 turn.lexical_span turn=$mirror.turn source=$mirror.extra.1 field=head occurrence=1 first=8 last=8 start=44 last_start=44 end=54 text=\"characters\"\n@mirror.extra.1.1 turn.lexical_span turn=$mirror.turn source=$mirror.extra.1 field=dependent occurrence=1 first=7 last=7 start=38 last_start=38 end=43 text=\"fewer\"\n@mirror.extra.1.0 turn.lexical_span turn=$mirror.turn source=$mirror.extra.1.relation field=marker occurrence=1 first=6 last=6 start=35 last_start=35 end=37 text=\"in\"\n@mirror.extra.1.connective turn.lexical_span turn=$mirror.turn source=$mirror.extra.1.group field=conjunction occurrence=1 first=5 last=5 start=31 last_start=31 end=34 text=\"and\"\n@mirror.extra.1.group syntax.coordination conjunction=\"and\" conjunct=$mirror.relation conjunct=$mirror.extra.1.relation\n@mirror.extra.1.relation syntax.relation from=$mirror.action to=$mirror.extra.1 marker=\"in\"\n@mirror.extra.1 syntax.nominal head=\"characters\" dependent=\"fewer\"\n@mirror.span.unit turn.lexical_span turn=$mirror.turn source=$mirror.quantity field=head occurrence=1 first=4 last=4 start=21 last_start=21 end=30 text=\"sentences\"\n@mirror.span.degree turn.lexical_span turn=$mirror.turn source=$mirror.quantity field=dependent occurrence=1 first=3 last=3 start=16 last_start=16 end=20 text=\"more\"\n@mirror.span.marker turn.lexical_span turn=$mirror.turn source=$mirror.relation field=marker occurrence=1 first=2 last=2 start=13 last_start=13 end=15 text=\"in\"\n@mirror.span.target turn.lexical_span turn=$mirror.turn source=$mirror.target field=head occurrence=1 first=1 last=1 start=8 last_start=8 end=12 text=\"this\"\n@mirror.span.verb turn.lexical_span turn=$mirror.turn source=$mirror.action field=verb occurrence=1 first=0 last=0 start=0 last_start=0 end=7 text=\"Rewrite\"\n@mirror.relation syntax.relation from=$mirror.action to=$mirror.quantity marker=\"in\"\n@mirror.quantity syntax.nominal head=\"sentences\" dependent=\"more\"\n@mirror.target syntax.nominal head=\"this\"\n@mirror.action syntax.clause form=imperative verb=\"Rewrite\" complement=$mirror.target\n@mirror.passage turn.passage turn=$mirror.turn boundary=\"nlu.envelope.edit\" directive_end=54 start=56 end=91 text=\"The lantern went out after sunrise.\"\n@mirror.turn turn.input text=\"Rewrite this in more sentences and in fewer characters: The lantern went out after sunrise.\"",
+      "expected": [
+        {
+          "turn": "mirror.turn",
+          "passage": "mirror.passage",
+          "action": "mirror.action",
+          "target": "mirror.target",
+          "quantity": "mirror.quantity",
+          "relation": "mirror.relation",
+          "marker_span": "mirror.span.marker",
+          "degree_span": "mirror.span.degree",
+          "unit_span": "mirror.span.unit",
+          "unit": "sentence",
+          "direction": "increase",
+          "target_span": "mirror.span.target"
+        },
+        {
+          "turn": "mirror.turn",
+          "action": "mirror.action",
+          "target": "mirror.target",
+          "target_span": "mirror.span.target",
+          "passage": "mirror.passage",
+          "unit": "character",
+          "direction": "decrease",
+          "quantity": "mirror.extra.1",
+          "relation": "mirror.extra.1.relation",
+          "marker_span": "mirror.extra.1.0",
+          "degree_span": "mirror.extra.1.1",
+          "unit_span": "mirror.extra.1.2"
+        }
+      ],
+      "invariantOf": "imperative-deictic/coordinated-pair"
+    },
+    {
+      "id": "modal-deictic/coordinated-pair/rename-reorder",
+      "family": "modal-deictic",
+      "source": "modal-deictic/word-increase",
+      "input": "@mirror.extra.1.2 turn.lexical_span turn=$mirror.turn source=$mirror.extra.1 field=head occurrence=1 first=10 last=10 start=49 last_start=49 end=59 text=\"paragraphs\"\n@mirror.extra.1.1 turn.lexical_span turn=$mirror.turn source=$mirror.extra.1 field=dependent occurrence=1 first=9 last=9 start=43 last_start=43 end=48 text=\"fewer\"\n@mirror.extra.1.0 turn.lexical_span turn=$mirror.turn source=$mirror.extra.1.relation field=marker occurrence=1 first=8 last=8 start=40 last_start=40 end=42 text=\"in\"\n@mirror.extra.1.connective turn.lexical_span turn=$mirror.turn source=$mirror.extra.1.group field=conjunction occurrence=1 first=7 last=7 start=36 last_start=36 end=39 text=\"and\"\n@mirror.extra.1.group syntax.coordination conjunction=\"and\" conjunct=$mirror.relation conjunct=$mirror.extra.1.relation\n@mirror.extra.1.relation syntax.relation from=$mirror.action to=$mirror.extra.1 marker=\"in\"\n@mirror.extra.1 syntax.nominal head=\"paragraphs\" dependent=\"fewer\"\n@mirror.span.unit turn.lexical_span turn=$mirror.turn source=$mirror.quantity field=head occurrence=1 first=6 last=6 start=30 last_start=30 end=35 text=\"words\"\n@mirror.span.degree turn.lexical_span turn=$mirror.turn source=$mirror.quantity field=dependent occurrence=1 first=5 last=5 start=25 last_start=25 end=29 text=\"more\"\n@mirror.span.marker turn.lexical_span turn=$mirror.turn source=$mirror.relation field=marker occurrence=1 first=4 last=4 start=22 last_start=22 end=24 text=\"in\"\n@mirror.span.target turn.lexical_span turn=$mirror.turn source=$mirror.target field=head occurrence=1 first=3 last=3 start=17 last_start=17 end=21 text=\"this\"\n@mirror.span.verb turn.lexical_span turn=$mirror.turn source=$mirror.action field=verb occurrence=1 first=2 last=2 start=10 last_start=10 end=16 text=\"revise\"\n@mirror.span.listener turn.lexical_span turn=$mirror.turn source=$mirror.listener field=head occurrence=1 first=1 last=1 start=6 last_start=6 end=9 text=\"you\"\n@mirror.span.modal turn.lexical_span turn=$mirror.turn source=$mirror.action field=auxiliary occurrence=1 first=0 last=0 start=0 last_start=0 end=5 text=\"Could\"\n@mirror.relation syntax.relation from=$mirror.action to=$mirror.quantity marker=\"in\"\n@mirror.quantity syntax.nominal head=\"words\" dependent=\"more\"\n@mirror.target syntax.nominal head=\"this\"\n@mirror.listener syntax.nominal head=\"you\"\n@mirror.action syntax.clause form=interrogative verb=\"revise\" auxiliary=\"Could\" subject=$mirror.listener complement=$mirror.target\n@mirror.passage turn.passage turn=$mirror.turn boundary=\"nlu.envelope.edit\" directive_end=59 start=61 end=120 text=\"The garden opened yesterday after a period of construction.\"\n@mirror.turn turn.input text=\"Could you revise this in more words and in fewer paragraphs: The garden opened yesterday after a period of construction.\"",
+      "expected": [
+        {
+          "turn": "mirror.turn",
+          "passage": "mirror.passage",
+          "action": "mirror.action",
+          "target": "mirror.target",
+          "quantity": "mirror.quantity",
+          "relation": "mirror.relation",
+          "marker_span": "mirror.span.marker",
+          "degree_span": "mirror.span.degree",
+          "unit_span": "mirror.span.unit",
+          "unit": "word",
+          "direction": "increase",
+          "target_span": "mirror.span.target"
+        },
+        {
+          "turn": "mirror.turn",
+          "action": "mirror.action",
+          "target": "mirror.target",
+          "target_span": "mirror.span.target",
+          "passage": "mirror.passage",
+          "unit": "paragraph",
+          "direction": "decrease",
+          "quantity": "mirror.extra.1",
+          "relation": "mirror.extra.1.relation",
+          "marker_span": "mirror.extra.1.0",
+          "degree_span": "mirror.extra.1.1",
+          "unit_span": "mirror.extra.1.2"
+        }
+      ],
+      "invariantOf": "modal-deictic/coordinated-pair"
+    },
+    {
+      "id": "explicit-text-operand/coordinated-pair/rename-reorder",
+      "family": "explicit-text-operand",
+      "source": "explicit-text-operand/paragraph-increase",
+      "input": "@mirror.extra.1.2 turn.lexical_span turn=$mirror.turn source=$mirror.extra.1 field=head occurrence=1 first=9 last=9 start=46 last_start=46 end=55 text=\"sentences\"\n@mirror.extra.1.1 turn.lexical_span turn=$mirror.turn source=$mirror.extra.1 field=dependent occurrence=1 first=8 last=8 start=41 last_start=41 end=45 text=\"more\"\n@mirror.extra.1.0 turn.lexical_span turn=$mirror.turn source=$mirror.extra.1.relation field=marker occurrence=1 first=7 last=7 start=38 last_start=38 end=40 text=\"in\"\n@mirror.extra.1.connective turn.lexical_span turn=$mirror.turn source=$mirror.extra.1.group field=conjunction occurrence=1 first=6 last=6 start=34 last_start=34 end=37 text=\"and\"\n@mirror.extra.1.group syntax.coordination conjunction=\"and\" conjunct=$mirror.relation conjunct=$mirror.extra.1.relation\n@mirror.extra.1.relation syntax.relation from=$mirror.action to=$mirror.extra.1 marker=\"in\"\n@mirror.extra.1 syntax.nominal head=\"sentences\" dependent=\"more\"\n@mirror.span.unit turn.lexical_span turn=$mirror.turn source=$mirror.quantity field=head occurrence=1 first=5 last=5 start=23 last_start=23 end=33 text=\"paragraphs\"\n@mirror.span.degree turn.lexical_span turn=$mirror.turn source=$mirror.quantity field=dependent occurrence=1 first=4 last=4 start=18 last_start=18 end=22 text=\"more\"\n@mirror.span.marker turn.lexical_span turn=$mirror.turn source=$mirror.relation field=marker occurrence=1 first=3 last=3 start=15 last_start=15 end=17 text=\"in\"\n@mirror.span.target turn.lexical_span turn=$mirror.turn source=$mirror.target field=head occurrence=1 first=2 last=2 start=10 last_start=10 end=14 text=\"text\"\n@mirror.span.determiner turn.lexical_span turn=$mirror.turn source=$mirror.target field=dependent occurrence=1 first=1 last=1 start=5 last_start=5 end=9 text=\"this\"\n@mirror.span.verb turn.lexical_span turn=$mirror.turn source=$mirror.action field=verb occurrence=1 first=0 last=0 start=0 last_start=0 end=4 text=\"Edit\"\n@mirror.relation syntax.relation from=$mirror.action to=$mirror.quantity marker=\"in\"\n@mirror.quantity syntax.nominal head=\"paragraphs\" dependent=\"more\"\n@mirror.target syntax.nominal head=\"text\" dependent=\"this\"\n@mirror.action syntax.clause form=imperative verb=\"Edit\" complement=$mirror.target\n@mirror.passage turn.passage turn=$mirror.turn boundary=\"nlu.envelope.edit\" directive_end=55 start=57 end=110 text=\"The archivist inspected the entire shipment of seals.\"\n@mirror.turn turn.input text=\"Edit this text in more paragraphs and in more sentences: The archivist inspected the entire shipment of seals.\"",
+      "expected": [
+        {
+          "turn": "mirror.turn",
+          "passage": "mirror.passage",
+          "action": "mirror.action",
+          "target": "mirror.target",
+          "quantity": "mirror.quantity",
+          "relation": "mirror.relation",
+          "marker_span": "mirror.span.marker",
+          "degree_span": "mirror.span.degree",
+          "unit_span": "mirror.span.unit",
+          "unit": "paragraph",
+          "direction": "increase",
+          "target_span": "mirror.span.target"
+        },
+        {
+          "turn": "mirror.turn",
+          "action": "mirror.action",
+          "target": "mirror.target",
+          "target_span": "mirror.span.target",
+          "passage": "mirror.passage",
+          "unit": "sentence",
+          "direction": "increase",
+          "quantity": "mirror.extra.1",
+          "relation": "mirror.extra.1.relation",
+          "marker_span": "mirror.extra.1.0",
+          "degree_span": "mirror.extra.1.1",
+          "unit_span": "mirror.extra.1.2"
+        }
+      ],
+      "invariantOf": "explicit-text-operand/coordinated-pair"
+    },
+    {
+      "id": "body-collision/coordinated-pair/rename-reorder",
+      "family": "body-collision",
+      "source": "body-collision/character-decrease",
+      "input": "@mirror.extra.1.2 turn.lexical_span turn=$mirror.turn source=$mirror.extra.1 field=head occurrence=1 first=9 last=9 start=52 last_start=52 end=61 text=\"sentences\"\n@mirror.extra.1.1 turn.lexical_span turn=$mirror.turn source=$mirror.extra.1 field=dependent occurrence=1 first=8 last=8 start=46 last_start=46 end=51 text=\"fewer\"\n@mirror.extra.1.0 turn.lexical_span turn=$mirror.turn source=$mirror.extra.1.relation field=marker occurrence=1 first=7 last=7 start=43 last_start=43 end=45 text=\"in\"\n@mirror.extra.1.connective turn.lexical_span turn=$mirror.turn source=$mirror.extra.1.group field=conjunction occurrence=1 first=6 last=6 start=39 last_start=39 end=42 text=\"and\"\n@mirror.extra.1.group syntax.coordination conjunction=\"and\" conjunct=$mirror.relation conjunct=$mirror.extra.1.relation\n@mirror.extra.1.relation syntax.relation from=$mirror.action to=$mirror.extra.1 marker=\"in\"\n@mirror.extra.1 syntax.nominal head=\"sentences\" dependent=\"fewer\"\n@mirror.span.unit turn.lexical_span turn=$mirror.turn source=$mirror.quantity field=head occurrence=1 first=5 last=5 start=28 last_start=28 end=38 text=\"characters\"\n@mirror.span.degree turn.lexical_span turn=$mirror.turn source=$mirror.quantity field=dependent occurrence=1 first=4 last=4 start=22 last_start=22 end=27 text=\"fewer\"\n@mirror.span.marker turn.lexical_span turn=$mirror.turn source=$mirror.relation field=marker occurrence=1 first=3 last=3 start=19 last_start=19 end=21 text=\"in\"\n@mirror.span.target turn.lexical_span turn=$mirror.turn source=$mirror.target field=head occurrence=1 first=2 last=2 start=11 last_start=11 end=18 text=\"passage\"\n@mirror.span.determiner turn.lexical_span turn=$mirror.turn source=$mirror.target field=dependent occurrence=1 first=1 last=1 start=7 last_start=7 end=10 text=\"the\"\n@mirror.span.verb turn.lexical_span turn=$mirror.turn source=$mirror.action field=verb occurrence=1 first=0 last=0 start=0 last_start=0 end=6 text=\"Polish\"\n@mirror.relation syntax.relation from=$mirror.action to=$mirror.quantity marker=\"in\"\n@mirror.quantity syntax.nominal head=\"characters\" dependent=\"fewer\"\n@mirror.target syntax.nominal head=\"passage\" dependent=\"the\"\n@mirror.action syntax.clause form=imperative verb=\"Polish\" complement=$mirror.target\n@mirror.passage turn.passage turn=$mirror.turn boundary=\"nlu.envelope.edit\" directive_end=61 start=62 end=137 text=\"The sample says “in fewer words”. Then it continues with a second sentence.\"\n@mirror.turn turn.input text=\"Polish the passage in fewer characters and in fewer sentences\\nThe sample says “in fewer words”. Then it continues with a second sentence.\"",
+      "expected": [
+        {
+          "turn": "mirror.turn",
+          "passage": "mirror.passage",
+          "action": "mirror.action",
+          "target": "mirror.target",
+          "quantity": "mirror.quantity",
+          "relation": "mirror.relation",
+          "marker_span": "mirror.span.marker",
+          "degree_span": "mirror.span.degree",
+          "unit_span": "mirror.span.unit",
+          "unit": "character",
+          "direction": "decrease",
+          "target_span": "mirror.span.target"
+        },
+        {
+          "turn": "mirror.turn",
+          "action": "mirror.action",
+          "target": "mirror.target",
+          "target_span": "mirror.span.target",
+          "passage": "mirror.passage",
+          "unit": "sentence",
+          "direction": "decrease",
+          "quantity": "mirror.extra.1",
+          "relation": "mirror.extra.1.relation",
+          "marker_span": "mirror.extra.1.0",
+          "degree_span": "mirror.extra.1.1",
+          "unit_span": "mirror.extra.1.2"
+        }
+      ],
+      "invariantOf": "body-collision/coordinated-pair"
+    },
+    {
+      "id": "explicit-text-operand/different-turn-witness/rename-reorder",
+      "family": "explicit-text-operand",
+      "source": "explicit-text-operand/paragraph-increase",
+      "input": "@mirror.turn.foreign turn.input text=\"Edit this text in more paragraphs in fewer sentences: The archivist inspected the entire shipment of seals.\"\n@mirror.extra.1.2 turn.lexical_span turn=$mirror.turn.foreign source=$mirror.extra.1 field=head occurrence=1 first=8 last=8 start=43 last_start=43 end=52 text=\"sentences\"\n@mirror.extra.1.1 turn.lexical_span turn=$mirror.turn source=$mirror.extra.1 field=dependent occurrence=1 first=7 last=7 start=37 last_start=37 end=42 text=\"fewer\"\n@mirror.extra.1.0 turn.lexical_span turn=$mirror.turn source=$mirror.extra.1.relation field=marker occurrence=1 first=6 last=6 start=34 last_start=34 end=36 text=\"in\"\n@mirror.extra.1.relation syntax.relation from=$mirror.action to=$mirror.extra.1 marker=\"in\"\n@mirror.extra.1 syntax.nominal head=\"sentences\" dependent=\"fewer\"\n@mirror.span.unit turn.lexical_span turn=$mirror.turn source=$mirror.quantity field=head occurrence=1 first=5 last=5 start=23 last_start=23 end=33 text=\"paragraphs\"\n@mirror.span.degree turn.lexical_span turn=$mirror.turn source=$mirror.quantity field=dependent occurrence=1 first=4 last=4 start=18 last_start=18 end=22 text=\"more\"\n@mirror.span.marker turn.lexical_span turn=$mirror.turn source=$mirror.relation field=marker occurrence=1 first=3 last=3 start=15 last_start=15 end=17 text=\"in\"\n@mirror.span.target turn.lexical_span turn=$mirror.turn source=$mirror.target field=head occurrence=1 first=2 last=2 start=10 last_start=10 end=14 text=\"text\"\n@mirror.span.determiner turn.lexical_span turn=$mirror.turn source=$mirror.target field=dependent occurrence=1 first=1 last=1 start=5 last_start=5 end=9 text=\"this\"\n@mirror.span.verb turn.lexical_span turn=$mirror.turn source=$mirror.action field=verb occurrence=1 first=0 last=0 start=0 last_start=0 end=4 text=\"Edit\"\n@mirror.relation syntax.relation from=$mirror.action to=$mirror.quantity marker=\"in\"\n@mirror.quantity syntax.nominal head=\"paragraphs\" dependent=\"more\"\n@mirror.target syntax.nominal head=\"text\" dependent=\"this\"\n@mirror.action syntax.clause form=imperative verb=\"Edit\" complement=$mirror.target\n@mirror.passage turn.passage turn=$mirror.turn boundary=\"nlu.envelope.edit\" directive_end=52 start=54 end=107 text=\"The archivist inspected the entire shipment of seals.\"\n@mirror.turn turn.input text=\"Edit this text in more paragraphs in fewer sentences: The archivist inspected the entire shipment of seals.\"",
+      "expected": [],
+      "invariantOf": "explicit-text-operand/different-turn-witness"
+    }
+  ]
+}
