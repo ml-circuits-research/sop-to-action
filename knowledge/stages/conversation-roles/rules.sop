@@ -1,0 +1,88 @@
+# An embedded or coordinated clause does not inherit the current speaker.
+@conversation_roles.scope graph.rule
+  when="ground.syntax_goal_input turn=?turn current=?current speaker=?speaker"
+  when="source.conversation_voice id=?voice speaker=?speaker addressee=?addressee different.addressee=?speaker"
+  unless="source.conversation_voice speaker=?speaker different.id=?voice"
+  emit="ground.conversation_scope ref.turn=?turn ref.current=?current ref.voice=?voice speaker=?speaker addressee=?addressee"
+
+@conversation_roles.matrix graph.rule
+  when="ground.conversation_scope turn=?turn"
+  when="syntax.clause id=?clause"
+  unless="syntax.relation to=?clause"
+  unless="syntax.coordination conjunct=?clause"
+  emit="ground.conversation_matrix ref.turn=?turn ref.clause=?clause"
+
+@conversation_roles.subject graph.rule stage=1
+  when="ground.conversation_matrix turn=?turn clause=?clause"
+  when="syntax.clause id=?clause subject=?nominal"
+  unless="syntax.clause id=?clause complement=?nominal"
+  emit="ground.conversation_direct ref.turn=?turn ref.clause=?clause ref.nominal=?nominal port=subject"
+
+@conversation_roles.complement graph.rule stage=1
+  when="ground.conversation_matrix turn=?turn clause=?clause"
+  when="syntax.clause id=?clause complement=?nominal"
+  unless="syntax.clause id=?clause subject=?nominal"
+  emit="ground.conversation_direct ref.turn=?turn ref.clause=?clause ref.nominal=?nominal port=complement"
+
+@conversation_roles.direct_owner graph.rule stage=2
+  when="ground.conversation_direct turn=?turn clause=?clause nominal=?nominal port=?port"
+  when="syntax.nominal id=?nominal"
+  unless="syntax.clause different.id=?clause subject=?nominal"
+  unless="syntax.clause different.id=?clause complement=?nominal"
+  unless="syntax.relation to=?nominal"
+  unless="syntax.coordination conjunct=?nominal"
+  emit="ground.conversation_owner ref.turn=?turn ref.clause=?clause ref.owner=?clause ref.nominal=?nominal port=?port"
+
+@conversation_roles.clause_relation_origin graph.rule stage=2
+  when="ground.conversation_matrix turn=?turn clause=?clause"
+  emit="ground.conversation_origin ref.turn=?turn ref.clause=?clause ref.from=?clause"
+
+@conversation_roles.nominal_relation_origin graph.rule stage=2
+  when="ground.conversation_owner turn=?turn clause=?clause nominal=?nominal"
+  emit="ground.conversation_origin ref.turn=?turn ref.clause=?clause ref.from=?nominal"
+
+@conversation_roles.relation_owner graph.rule stage=2
+  when="ground.conversation_origin turn=?turn clause=?clause from=?from"
+  when="syntax.relation id=?relation from=?from to=?nominal count.attachment=0"
+  when="syntax.nominal id=?nominal"
+  unless="syntax.relation to=?nominal different.id=?relation"
+  unless="syntax.clause subject=?nominal"
+  unless="syntax.clause complement=?nominal"
+  unless="syntax.coordination conjunct=?nominal"
+  emit="ground.conversation_owner ref.turn=?turn ref.clause=?clause ref.owner=?relation ref.nominal=?nominal port=relation_object"
+
+@conversation_roles.head graph.rule stage=3
+  when="ground.conversation_owner turn=?turn clause=?clause owner=?owner nominal=?nominal port=?port"
+  when="source.conversation_pronoun id=?entry surface=?surface slot=head form=?form person=?person number=?number"
+  when="syntax.nominal id=?nominal count.head=1 head=?surface count.dependent=0"
+  emit="ground.conversation_offer ref.turn=?turn ref.clause=?clause ref.owner=?owner ref.nominal=?nominal port=?port ref.entry=?entry string.surface=?surface slot=head form=?form person=?person number=?number"
+
+@conversation_roles.possessive_dependent graph.rule stage=3
+  when="ground.conversation_owner turn=?turn clause=?clause owner=?owner nominal=?nominal port=?port"
+  when="source.conversation_pronoun id=?entry surface=?surface slot=dependent form=?form person=?person number=?number"
+  when="syntax.nominal id=?nominal count.head=1 head=?head dependent=?surface"
+  unless="source.conversation_pronoun slot=head surface=?head"
+  emit="ground.conversation_offer ref.turn=?turn ref.clause=?clause ref.owner=?owner ref.nominal=?nominal port=?port ref.entry=?entry string.surface=?surface slot=dependent form=?form person=?person number=?number"
+
+@conversation_roles.speaker graph.rule stage=4
+  when="ground.conversation_scope turn=?turn current=?current voice=?voice speaker=?speaker"
+  when="ground.conversation_offer id=?offer turn=?turn clause=?clause owner=?owner nominal=?nominal port=?port entry=?entry surface=?surface slot=?slot form=?form person=first number=singular"
+  unless="ground.conversation_offer turn=?turn nominal=?nominal different.id=?offer"
+  emit="sem.conversation_role ref.turn=?turn ref.current=?current ref.clause=?clause ref.owner=?owner ref.nominal=?nominal port=?port ref.entry=?entry ref.voice=?voice string.surface=?surface slot=?slot form=?form person=first number=singular perspective=speaker status=anchored_role participant=?speaker"
+
+@conversation_roles.speaker_group graph.rule stage=4
+  when="ground.conversation_scope turn=?turn current=?current voice=?voice speaker=?speaker"
+  when="ground.conversation_offer id=?offer turn=?turn clause=?clause owner=?owner nominal=?nominal port=?port entry=?entry surface=?surface slot=?slot form=?form person=first number=plural"
+  unless="ground.conversation_offer turn=?turn nominal=?nominal different.id=?offer"
+  emit="sem.conversation_role ref.turn=?turn ref.current=?current ref.clause=?clause ref.owner=?owner ref.nominal=?nominal port=?port ref.entry=?entry ref.voice=?voice string.surface=?surface slot=?slot form=?form person=first number=plural perspective=speaker status=open_group included_participant=?speaker"
+
+# Generic "you" remains possible. The other channel role is a candidate.
+@conversation_roles.addressee graph.rule stage=4
+  when="ground.conversation_scope turn=?turn current=?current voice=?voice addressee=?addressee"
+  when="ground.conversation_offer id=?offer turn=?turn clause=?clause owner=?owner nominal=?nominal port=?port entry=?entry surface=?surface slot=?slot form=?form person=second number=undetermined"
+  unless="ground.conversation_offer turn=?turn nominal=?nominal different.id=?offer"
+  emit="sem.conversation_role ref.turn=?turn ref.current=?current ref.clause=?clause ref.owner=?owner ref.nominal=?nominal port=?port ref.entry=?entry ref.voice=?voice string.surface=?surface slot=?slot form=?form person=second number=undetermined perspective=addressee status=possible_addressee candidate_participant=?addressee"
+
+@conversation_roles.possession graph.rule stage=5
+  when="sem.conversation_role id=?possessor turn=?turn current=?current nominal=?nominal slot=dependent form=possessive_determiner"
+  emit="sem.conversation_possessive ref.turn=?turn ref.current=?current ref.possessor=?possessor ref.possessed=?nominal"

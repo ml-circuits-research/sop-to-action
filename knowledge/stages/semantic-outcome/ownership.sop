@@ -6,3 +6,6 @@
 @goal_members.native_relation_assessment sem.goal_membership owner=sem.native_relation_scope member=sem.native_relation_assessment field=scope
 @goal_members.native_relation_receipt sem.goal_membership owner=sem.native_relation_request member=sem.native_relation_receipt field=request
 @goal_members.native_relation_evidence sem.goal_membership owner=sem.native_relation_request member=sem.native_relation_evidence field=request
+@goal_members.conversation_role sem.goal_membership owner=syntax.nominal member=sem.conversation_role field=nominal
+@goal_members.conversation_possessive sem.goal_membership owner=sem.conversation_role member=sem.conversation_possessive field=possessor
+@goal_members.information_demand sem.goal_membership owner=sem.request_goal member=sem.information_demand field=goal

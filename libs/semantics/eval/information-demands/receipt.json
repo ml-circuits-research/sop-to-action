@@ -1,0 +1,36 @@
+{
+  "corpus": "frozen native dialogue replay",
+  "digest": "111796b4242ad7bd8d56500e6b02cfb147106818c86a1bfb1ddfd6768845c0f5",
+  "turns": 1358,
+  "interrogativeRoots": 487,
+  "rootsWithDemands": 275,
+  "turnsWithDemands": 262,
+  "demands": 275,
+  "reviewedPositives": 18,
+  "reviewedDistractors": 12,
+  "kind": {
+    "quantity": 30,
+    "person": 16,
+    "value": 131,
+    "reason": 14,
+    "selection": 20,
+    "place": 3,
+    "manner": 51,
+    "degree": 9,
+    "time": 1
+  },
+  "port": {
+    "complement": 150,
+    "modifier": 83,
+    "subject": 38,
+    "oblique": 4
+  },
+  "site": {
+    "dependent": 38,
+    "head": 154,
+    "modifier": 83
+  },
+  "scope": {
+    "matrix": 275
+  }
+}

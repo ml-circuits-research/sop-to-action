@@ -1,0 +1,360 @@
+{
+  "corpus": {
+    "conversations": 631,
+    "turns": 1358,
+    "nativeSnapshotDigest": "111796b4242ad7bd8d56500e6b02cfb147106818c86a1bfb1ddfd6768845c0f5",
+    "speakerControl": "same native input with typed assistant speaker"
+  },
+  "projectionDigest": "ebc4d102904fc65a8f83ae2bdb8fd865b48ba7859a30580d67657d1447cf1d68",
+  "genericControl": {
+    "user": "assistant",
+    "assistant": "user"
+  },
+  "all": {
+    "recordedUser": {
+      "turns": 1358,
+      "withRoles": 405,
+      "possessiveLinks": 74,
+      "nativeOccurrences": {
+        "firstSingular": 607,
+        "firstPlural": 89,
+        "second": 339
+      },
+      "nativeForms": {
+        "personal": 852,
+        "possessive_pronoun": 0,
+        "possessive_determiner": 183
+      },
+      "roles": {
+        "firstSingular": 336,
+        "firstPlural": 47,
+        "second": 184
+      },
+      "forms": {
+        "personal": 493,
+        "possessive_pronoun": 0,
+        "possessive_determiner": 74
+      },
+      "ports": {
+        "subject": 382,
+        "complement": 144,
+        "relation_object": 41
+      },
+      "statuses": {
+        "anchored_role": 336,
+        "open_group": 47,
+        "possible_addressee": 184
+      },
+      "clauseForms": {
+        "declarative": 250,
+        "imperative": 96,
+        "interrogative": 210,
+        "fragment": 10,
+        "nonfinite": 1
+      }
+    },
+    "counterfactualAssistant": {
+      "turns": 1358,
+      "withRoles": 405,
+      "possessiveLinks": 74,
+      "nativeOccurrences": {
+        "firstSingular": 607,
+        "firstPlural": 89,
+        "second": 339
+      },
+      "nativeForms": {
+        "personal": 852,
+        "possessive_pronoun": 0,
+        "possessive_determiner": 183
+      },
+      "roles": {
+        "firstSingular": 336,
+        "firstPlural": 47,
+        "second": 184
+      },
+      "forms": {
+        "personal": 493,
+        "possessive_pronoun": 0,
+        "possessive_determiner": 74
+      },
+      "ports": {
+        "subject": 382,
+        "complement": 144,
+        "relation_object": 41
+      },
+      "statuses": {
+        "anchored_role": 336,
+        "open_group": 47,
+        "possible_addressee": 184
+      },
+      "clauseForms": {
+        "declarative": 250,
+        "imperative": 96,
+        "interrogative": 210,
+        "fragment": 10,
+        "nonfinite": 1
+      }
+    }
+  },
+  "byPool": {
+    "fixed": {
+      "recordedUser": {
+        "turns": 340,
+        "withRoles": 112,
+        "possessiveLinks": 20,
+        "nativeOccurrences": {
+          "firstSingular": 126,
+          "firstPlural": 5,
+          "second": 82
+        },
+        "nativeForms": {
+          "personal": 186,
+          "possessive_pronoun": 0,
+          "possessive_determiner": 27
+        },
+        "roles": {
+          "firstSingular": 81,
+          "firstPlural": 2,
+          "second": 60
+        },
+        "forms": {
+          "personal": 123,
+          "possessive_pronoun": 0,
+          "possessive_determiner": 20
+        },
+        "ports": {
+          "subject": 95,
+          "complement": 35,
+          "relation_object": 13
+        },
+        "statuses": {
+          "anchored_role": 81,
+          "open_group": 2,
+          "possible_addressee": 60
+        },
+        "clauseForms": {
+          "declarative": 53,
+          "imperative": 22,
+          "interrogative": 68,
+          "fragment": 0,
+          "nonfinite": 0
+        }
+      },
+      "counterfactualAssistant": {
+        "turns": 340,
+        "withRoles": 112,
+        "possessiveLinks": 20,
+        "nativeOccurrences": {
+          "firstSingular": 126,
+          "firstPlural": 5,
+          "second": 82
+        },
+        "nativeForms": {
+          "personal": 186,
+          "possessive_pronoun": 0,
+          "possessive_determiner": 27
+        },
+        "roles": {
+          "firstSingular": 81,
+          "firstPlural": 2,
+          "second": 60
+        },
+        "forms": {
+          "personal": 123,
+          "possessive_pronoun": 0,
+          "possessive_determiner": 20
+        },
+        "ports": {
+          "subject": 95,
+          "complement": 35,
+          "relation_object": 13
+        },
+        "statuses": {
+          "anchored_role": 81,
+          "open_group": 2,
+          "possible_addressee": 60
+        },
+        "clauseForms": {
+          "declarative": 53,
+          "imperative": 22,
+          "interrogative": 68,
+          "fragment": 0,
+          "nonfinite": 0
+        }
+      }
+    },
+    "wildbench-100": {
+      "recordedUser": {
+        "turns": 16,
+        "withRoles": 4,
+        "possessiveLinks": 1,
+        "nativeOccurrences": {
+          "firstSingular": 3,
+          "firstPlural": 1,
+          "second": 5
+        },
+        "nativeForms": {
+          "personal": 5,
+          "possessive_pronoun": 0,
+          "possessive_determiner": 4
+        },
+        "roles": {
+          "firstSingular": 1,
+          "firstPlural": 1,
+          "second": 3
+        },
+        "forms": {
+          "personal": 4,
+          "possessive_pronoun": 0,
+          "possessive_determiner": 1
+        },
+        "ports": {
+          "subject": 4,
+          "complement": 0,
+          "relation_object": 1
+        },
+        "statuses": {
+          "anchored_role": 1,
+          "open_group": 1,
+          "possible_addressee": 3
+        },
+        "clauseForms": {
+          "declarative": 3,
+          "imperative": 0,
+          "interrogative": 2,
+          "fragment": 0,
+          "nonfinite": 0
+        }
+      },
+      "counterfactualAssistant": {
+        "turns": 16,
+        "withRoles": 4,
+        "possessiveLinks": 1,
+        "nativeOccurrences": {
+          "firstSingular": 3,
+          "firstPlural": 1,
+          "second": 5
+        },
+        "nativeForms": {
+          "personal": 5,
+          "possessive_pronoun": 0,
+          "possessive_determiner": 4
+        },
+        "roles": {
+          "firstSingular": 1,
+          "firstPlural": 1,
+          "second": 3
+        },
+        "forms": {
+          "personal": 4,
+          "possessive_pronoun": 0,
+          "possessive_determiner": 1
+        },
+        "ports": {
+          "subject": 4,
+          "complement": 0,
+          "relation_object": 1
+        },
+        "statuses": {
+          "anchored_role": 1,
+          "open_group": 1,
+          "possible_addressee": 3
+        },
+        "clauseForms": {
+          "declarative": 3,
+          "imperative": 0,
+          "interrogative": 2,
+          "fragment": 0,
+          "nonfinite": 0
+        }
+      }
+    },
+    "wildchat-1m": {
+      "recordedUser": {
+        "turns": 1002,
+        "withRoles": 289,
+        "possessiveLinks": 53,
+        "nativeOccurrences": {
+          "firstSingular": 478,
+          "firstPlural": 83,
+          "second": 252
+        },
+        "nativeForms": {
+          "personal": 661,
+          "possessive_pronoun": 0,
+          "possessive_determiner": 152
+        },
+        "roles": {
+          "firstSingular": 254,
+          "firstPlural": 44,
+          "second": 121
+        },
+        "forms": {
+          "personal": 366,
+          "possessive_pronoun": 0,
+          "possessive_determiner": 53
+        },
+        "ports": {
+          "subject": 283,
+          "complement": 109,
+          "relation_object": 27
+        },
+        "statuses": {
+          "anchored_role": 254,
+          "open_group": 44,
+          "possible_addressee": 121
+        },
+        "clauseForms": {
+          "declarative": 194,
+          "imperative": 74,
+          "interrogative": 140,
+          "fragment": 10,
+          "nonfinite": 1
+        }
+      },
+      "counterfactualAssistant": {
+        "turns": 1002,
+        "withRoles": 289,
+        "possessiveLinks": 53,
+        "nativeOccurrences": {
+          "firstSingular": 478,
+          "firstPlural": 83,
+          "second": 252
+        },
+        "nativeForms": {
+          "personal": 661,
+          "possessive_pronoun": 0,
+          "possessive_determiner": 152
+        },
+        "roles": {
+          "firstSingular": 254,
+          "firstPlural": 44,
+          "second": 121
+        },
+        "forms": {
+          "personal": 366,
+          "possessive_pronoun": 0,
+          "possessive_determiner": 53
+        },
+        "ports": {
+          "subject": 283,
+          "complement": 109,
+          "relation_object": 27
+        },
+        "statuses": {
+          "anchored_role": 254,
+          "open_group": 44,
+          "possible_addressee": 121
+        },
+        "clauseForms": {
+          "declarative": 194,
+          "imperative": 74,
+          "interrogative": 140,
+          "fragment": 10,
+          "nonfinite": 1
+        }
+      }
+    }
+  },
+  "failures": []
+}

@@ -1,0 +1,36 @@
+@source.conversation_pronoun core.type of=source.conversation_pronoun closed=true
+@source.conversation_pronoun.surface core.slot of=source.conversation_pronoun key=surface kind=string required=true many=true
+@source.conversation_pronoun.slot core.slot of=source.conversation_pronoun key=slot kind=atom enum=head enum=dependent required=true
+@source.conversation_pronoun.form core.slot of=source.conversation_pronoun key=form kind=atom enum=personal enum=possessive_pronoun enum=possessive_determiner required=true
+@source.conversation_pronoun.person core.slot of=source.conversation_pronoun key=person kind=atom enum=first enum=second required=true
+@source.conversation_pronoun.number core.slot of=source.conversation_pronoun key=number kind=atom enum=singular enum=plural enum=undetermined required=true
+
+@source.conversation_voice core.type of=source.conversation_voice closed=true
+@source.conversation_voice.speaker core.slot of=source.conversation_voice key=speaker kind=atom enum=user enum=assistant required=true
+@source.conversation_voice.addressee core.slot of=source.conversation_voice key=addressee kind=atom enum=user enum=assistant required=true
+
+@sem.conversation_role core.type of=sem.conversation_role closed=true
+@sem.conversation_role.turn core.slot of=sem.conversation_role key=turn kind=ref type=turn.input type=turn.syntax_input required=true
+@sem.conversation_role.current core.slot of=sem.conversation_role key=current kind=ref type=dialogue.current required=true
+@sem.conversation_role.clause core.slot of=sem.conversation_role key=clause kind=ref type=syntax.clause required=true
+@sem.conversation_role.owner core.slot of=sem.conversation_role key=owner kind=ref type=syntax.clause type=syntax.relation required=true
+@sem.conversation_role.nominal core.slot of=sem.conversation_role key=nominal kind=ref type=syntax.nominal required=true
+@sem.conversation_role.port core.slot of=sem.conversation_role key=port kind=atom enum=subject enum=complement enum=relation_object required=true
+@sem.conversation_role.entry core.slot of=sem.conversation_role key=entry kind=ref type=source.conversation_pronoun required=true
+@sem.conversation_role.voice core.slot of=sem.conversation_role key=voice kind=ref type=source.conversation_voice required=true
+@sem.conversation_role.surface core.slot of=sem.conversation_role key=surface kind=string required=true
+@sem.conversation_role.slot core.slot of=sem.conversation_role key=slot kind=atom enum=head enum=dependent required=true
+@sem.conversation_role.form core.slot of=sem.conversation_role key=form kind=atom enum=personal enum=possessive_pronoun enum=possessive_determiner required=true
+@sem.conversation_role.person core.slot of=sem.conversation_role key=person kind=atom enum=first enum=second required=true
+@sem.conversation_role.number core.slot of=sem.conversation_role key=number kind=atom enum=singular enum=plural enum=undetermined required=true
+@sem.conversation_role.perspective core.slot of=sem.conversation_role key=perspective kind=atom enum=speaker enum=addressee required=true
+@sem.conversation_role.status core.slot of=sem.conversation_role key=status kind=atom enum=anchored_role enum=open_group enum=possible_addressee required=true
+@sem.conversation_role.participant core.slot of=sem.conversation_role key=participant kind=atom enum=user enum=assistant
+@sem.conversation_role.included_participant core.slot of=sem.conversation_role key=included_participant kind=atom enum=user enum=assistant
+@sem.conversation_role.candidate_participant core.slot of=sem.conversation_role key=candidate_participant kind=atom enum=user enum=assistant
+
+@sem.conversation_possessive core.type of=sem.conversation_possessive closed=true
+@sem.conversation_possessive.turn core.slot of=sem.conversation_possessive key=turn kind=ref type=turn.input type=turn.syntax_input required=true
+@sem.conversation_possessive.current core.slot of=sem.conversation_possessive key=current kind=ref type=dialogue.current required=true
+@sem.conversation_possessive.possessor core.slot of=sem.conversation_possessive key=possessor kind=ref type=sem.conversation_role required=true
+@sem.conversation_possessive.possessed core.slot of=sem.conversation_possessive key=possessed kind=ref type=syntax.nominal required=true

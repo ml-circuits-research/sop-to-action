@@ -3,11 +3,14 @@ import { attrFirst as field, attrValues, readVal } from '../../../kernel/src/sop
 
 const nativeTypes = new Set(['syntax.clause', 'syntax.nominal', 'syntax.relation', 'syntax.coordination']);
 const requestForms = new Set(['imperative', 'interrogative']);
-const participantOwnership = new Map([
-  ['sem.request_goal', ['sem.participant_site', 'goal']],
-  ['sem.participant_site', ['sem.participant_option', 'site']],
-  ['sem.participant_option', ['sem.participant_preference', 'option']],
-]);
+const inverseOwnership = [
+  ['sem.request_goal', 'sem.participant_site', 'goal'],
+  ['sem.request_goal', 'sem.information_demand', 'goal'],
+  ['sem.participant_site', 'sem.participant_option', 'site'],
+  ['sem.participant_option', 'sem.participant_preference', 'option'],
+  ['syntax.nominal', 'sem.conversation_role', 'nominal'],
+  ['sem.conversation_role', 'sem.conversation_possessive', 'possessor'],
+];
 
 export class SyntaxOnlyError extends Error {}
 
@@ -68,9 +71,8 @@ function auditSlice(circuit, slice, root, group, siblingRoots) {
       const value = readVal(token);
       if (value.kind === 'ref') visited.add(value.v);
     }
-    const ownership = participantOwnership.get(target.type);
-    if (ownership) {
-      const [type, slot] = ownership;
+    for (const [ownerType, type, slot] of inverseOwnership) {
+      if (target.type !== ownerType) continue;
       for (const child of circuit.byType(type)) if (field(child, slot) === id) visited.add(child.id);
     }
   }

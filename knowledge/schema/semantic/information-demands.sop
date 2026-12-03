@@ -1,0 +1,27 @@
+@lex.information_form core.type of=lex.information_form closed=true
+@lex.information_form.lead core.slot of=lex.information_form key=lead kind=string required=true
+@lex.information_form.tail core.slot of=lex.information_form key=tail kind=string
+@lex.information_form.nominal_head core.slot of=lex.information_form key=nominal_head kind=string many=true
+@lex.information_form.site core.slot of=lex.information_form key=site kind=atom enum=head enum=dependent enum=modifier required=true many=true
+@lex.information_form.kind core.slot of=lex.information_form key=kind kind=atom required=true
+  enum=value enum=selection enum=person enum=possessor enum=place enum=time enum=reason enum=manner enum=quantity enum=degree enum=frequency
+
+@lex.information_argument_marker core.type of=lex.information_argument_marker closed=true
+@lex.information_argument_marker.marker core.slot of=lex.information_argument_marker key=marker kind=string required=true many=true
+
+@lex.information_nominal_port core.type of=lex.information_nominal_port closed=true
+@lex.information_nominal_port.port core.slot of=lex.information_nominal_port key=port kind=atom enum=subject enum=complement required=true
+
+@sem.information_demand core.type of=sem.information_demand closed=true
+@sem.information_demand.goal core.slot of=sem.information_demand key=goal kind=ref type=sem.request_goal required=true
+@sem.information_demand.clause core.slot of=sem.information_demand key=clause kind=ref type=syntax.clause required=true
+@sem.information_demand.scope core.slot of=sem.information_demand key=scope kind=atom enum=matrix enum=nested required=true
+@sem.information_demand.scope_relation core.slot of=sem.information_demand key=scope_relation kind=ref type=syntax.relation
+@sem.information_demand.port core.slot of=sem.information_demand key=port kind=atom enum=subject enum=complement enum=oblique enum=modifier required=true
+@sem.information_demand.site core.slot of=sem.information_demand key=site kind=atom enum=head enum=dependent enum=modifier required=true
+@sem.information_demand.owner core.slot of=sem.information_demand key=owner kind=ref type=syntax.clause type=syntax.nominal required=true
+@sem.information_demand.relation core.slot of=sem.information_demand key=relation kind=ref type=syntax.relation
+@sem.information_demand.lexeme core.slot of=sem.information_demand key=lexeme kind=ref type=lex.information_form required=true
+@sem.information_demand.kind core.slot of=sem.information_demand key=kind kind=atom required=true
+  enum=value enum=selection enum=person enum=possessor enum=place enum=time enum=reason enum=manner enum=quantity enum=degree enum=frequency
+@sem.information_demand.status core.slot of=sem.information_demand key=status kind=atom enum=candidate required=true

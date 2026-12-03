@@ -3,7 +3,11 @@ import { Circuit } from '../../kernel/src/circuit.mjs';
 import { loadGraphRules, runGraphProgram } from '../../kernel/src/graph-rules.mjs';
 import { SchemaValidator } from '../../kernel/src/schema-validator.mjs';
 import { attrFirst } from '../../kernel/src/sop.mjs';
+import {
+  conversationPolicyTypes, conversationPossessiveType, conversationRoleType, deriveConversationRoles,
+} from './conversation-roles.mjs';
 import { semanticGoalCircuits } from './goal-circuits.mjs';
+import { deriveInformationDemands, informationDemandType, informationFormType } from './information-demands.mjs';
 import { deriveResponseConstraints, responseConstraintType } from './response-constraints.mjs';
 
 const knowledge = path => new URL('../../../knowledge/' + path + '.sop', import.meta.url);
@@ -12,13 +16,14 @@ const outcomeRules = loadGraphRules(knowledge('stages/semantic-outcome/rules'));
 const reasonRules = loadGraphRules(knowledge('stages/syntax-goals/outcome'));
 const schema = new SchemaValidator([
   new URL('../../../../soplang-nlu/schemas/syntax/schema.sop', import.meta.url),
-  ...['command-roles', 'interpretation-outcome', 'syntax-goals', 'response-constraints'].map(name => knowledge('schema/semantic/' + name)),
+  ...['command-roles', 'interpretation-outcome', 'syntax-goals', 'response-constraints', 'conversation-roles', 'information-demands'].map(name => knowledge('schema/semantic/' + name)),
 ]);
 
 const contextTypes = new Set(['turn.input', 'turn.syntax_input', 'turn.context', 'dialogue.current']);
 const projectionTypes = new Map([
   ['sem.syntax_goal_candidate', 0], ['sem.request_goal', 1], ['sem.syntax_goal_group', 2], ['sem.interpretation_outcome', 3],
-  [responseConstraintType, 4],
+  [responseConstraintType, 4], ...[...conversationPolicyTypes].map(type => [type, 5]),
+  [conversationRoleType, 6], [conversationPossessiveType, 7], [informationFormType, 8], [informationDemandType, 9],
 ]);
 const wireFields = new Set(['id', 'type', 'attrs']);
 
@@ -102,7 +107,12 @@ export function interpretSyntaxSemanticGoals(semanticCircuit) {
   const goals = run([...syntax, scope], goalRules);
   const interpreted = run([...goals, syntaxInventory], outcomeRules);
   const resolved = run(interpreted, reasonRules);
-  const projected = [...resolved.filter(wire => projectionTypes.has(wire.type)), ...deriveResponseConstraints(resolved)]
+  const projected = [
+    ...resolved.filter(wire => projectionTypes.has(wire.type)),
+    ...deriveResponseConstraints(resolved),
+    ...deriveConversationRoles(original, scope),
+    ...deriveInformationDemands(original, resolved),
+  ]
     .sort((left, right) => projectionTypes.get(left.type) - projectionTypes.get(right.type) || left.id.localeCompare(right.id));
 
   const expected = admitted.filter(wire => projectionTypes.has(wire.type));
@@ -116,5 +126,6 @@ export function interpretSyntaxSemanticGoals(semanticCircuit) {
   const [outcome] = circuit.byType('sem.interpretation_outcome');
   const roots = circuit.byType('sem.request_goal');
   return { status: attrFirst(outcome, 'status'), outcome, circuit, roots, goalCircuits: semanticGoalCircuits(circuit),
-    responseConstraints: circuit.byType(responseConstraintType) };
+    responseConstraints: circuit.byType(responseConstraintType), conversationRoles: circuit.byType(conversationRoleType),
+    conversationPossessives: circuit.byType(conversationPossessiveType), informationDemands: circuit.byType(informationDemandType) };
 }

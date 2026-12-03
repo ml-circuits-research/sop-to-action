@@ -1,0 +1,16 @@
+# Match a complete formalizer field. Case variants are explicit because "US"
+# can be a name rather than the first-person objective form.
+@conversation.i source.conversation_pronoun surface="I" surface="i" slot=head form=personal person=first number=singular
+@conversation.me source.conversation_pronoun surface="me" surface="Me" slot=head form=personal person=first number=singular
+@conversation.we source.conversation_pronoun surface="we" surface="We" slot=head form=personal person=first number=plural
+@conversation.us source.conversation_pronoun surface="us" surface="Us" slot=head form=personal person=first number=plural
+@conversation.you source.conversation_pronoun surface="you" surface="You" slot=head form=personal person=second number=undetermined
+@conversation.mine source.conversation_pronoun surface="mine" surface="Mine" slot=head form=possessive_pronoun person=first number=singular
+@conversation.ours source.conversation_pronoun surface="ours" surface="Ours" slot=head form=possessive_pronoun person=first number=plural
+@conversation.yours source.conversation_pronoun surface="yours" surface="Yours" slot=head form=possessive_pronoun person=second number=undetermined
+@conversation.my source.conversation_pronoun surface="my" surface="My" slot=dependent form=possessive_determiner person=first number=singular
+@conversation.our source.conversation_pronoun surface="our" surface="Our" slot=dependent form=possessive_determiner person=first number=plural
+@conversation.your source.conversation_pronoun surface="your" surface="Your" slot=dependent form=possessive_determiner person=second number=undetermined
+
+@conversation.user_voice source.conversation_voice speaker=user addressee=assistant
+@conversation.assistant_voice source.conversation_voice speaker=assistant addressee=user

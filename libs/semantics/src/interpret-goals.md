@@ -39,6 +39,12 @@ means there are no native syntax wires. `no_licensed_goal` distinguishes
 an assistant turn from the absence of an independent request-form clause
 through its `reason` field.
 
+The native [conversation-role projection](conversation-roles.md) keeps
+speaker and possible addressee evidence separate from remembered names. It
+also records open first-person groups and grammatical possession when the
+native nominal supports those readings. It runs on statements and fragments
+as well as on goal-bearing turns.
+
 ## Historical diagnostic profiles
 
 Historical evaluators use the separate `interpretLegacySemanticGoals` adapter.

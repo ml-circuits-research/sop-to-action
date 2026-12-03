@@ -1,0 +1,88 @@
+# The form and ownership witnesses are from the shared native goal projection.
+# A nested site remains on its own clause and cites the native dependent edge.
+@information.matrix graph.rule
+  when="sem.request_goal id=?goal clause=?clause candidate=?candidate"
+  when="sem.syntax_goal_candidate id=?candidate clause=?clause form=interrogative"
+  emit="ground.information_scope ref.goal=?goal ref.clause=?clause scope=matrix"
+
+@information.nested graph.rule
+  when="sem.request_goal id=?goal clause=?matrix candidate=?candidate"
+  when="sem.syntax_goal_candidate id=?candidate clause=?matrix dependent_relation=?edge"
+  when="syntax.relation id=?edge to=?clause"
+  when="syntax.clause id=?clause form=interrogative"
+  emit="ground.information_scope ref.goal=?goal ref.clause=?clause scope=nested ref.scope_relation=?edge"
+
+@information.argument_marker graph.rule
+  when="syntax.relation id=?edge count.marker=1 fold.marker=?marker"
+  when="lex.information_argument_marker marker=?marker"
+  emit="ground.information_argument_edge ref.relation=?edge"
+
+@information.unmarked_argument graph.rule
+  when="syntax.relation id=?edge count.marker=0"
+  emit="ground.information_argument_edge ref.relation=?edge"
+
+@information.oblique graph.rule stage=1
+  when="ground.information_scope clause=?clause"
+  when="syntax.relation id=?relation from=?clause to=?nominal count.attachment=0 count.negation=0"
+  when="ground.information_argument_edge relation=?relation"
+  when="syntax.nominal id=?nominal"
+  unless="syntax.relation to=?nominal different.id=?relation"
+  unless="syntax.clause different.id=?clause subject=?nominal"
+  unless="syntax.clause different.id=?clause complement=?nominal"
+  unless="syntax.coordination conjunct=?nominal"
+  emit="ground.information_nominal ref.clause=?clause ref.owner=?nominal port=oblique ref.relation=?relation"
+
+@information.direct_nominal graph.rule stage=2
+  when="ground.information_scope clause=?clause"
+  when="lex.information_nominal_port port=?port"
+  when="syntax.clause id=?clause field.var.port=?nominal"
+  when="syntax.nominal id=?nominal"
+  unless="syntax.clause different.id=?clause subject=?nominal"
+  unless="syntax.clause different.id=?clause complement=?nominal"
+  unless="syntax.relation to=?nominal different.from=?clause"
+  unless="syntax.coordination conjunct=?nominal"
+  unless="ground.information_nominal clause=?clause owner=?nominal port=oblique"
+  emit="ground.information_nominal ref.clause=?clause ref.owner=?nominal port=?port"
+
+@information.nominal_head graph.rule stage=3
+  when="ground.information_nominal clause=?clause owner=?nominal port=?port all.relation=?relation"
+  when="syntax.nominal id=?nominal count.dependent=0 fold.head=?lead"
+  when="lex.information_form id=?lexeme lead=?lead count.tail=0 site=head kind=?kind"
+  emit="ground.information_site ref.clause=?clause ref.owner=?nominal port=?port refs.relation=?relation site=head ref.lexeme=?lexeme kind=?kind"
+
+@information.restricted_nominal graph.rule stage=3
+  when="ground.information_nominal clause=?clause owner=?nominal port=?port all.relation=?relation"
+  when="syntax.nominal id=?nominal fold.dependent=?lead fold.head=?head"
+  when="lex.information_form id=?lexeme lead=?lead count.tail=0 site=dependent nominal_head=?head kind=?kind"
+  emit="ground.information_site ref.clause=?clause ref.owner=?nominal port=?port refs.relation=?relation site=dependent ref.lexeme=?lexeme kind=?kind string.restricted_lead=?lead"
+
+@information.nominal_dependent graph.rule stage=4
+  when="ground.information_nominal clause=?clause owner=?nominal port=?port all.relation=?relation"
+  when="syntax.nominal id=?nominal fold.dependent=?lead"
+  when="lex.information_form id=?lexeme lead=?lead count.tail=0 count.nominal_head=0 site=dependent kind=?kind"
+  unless="ground.information_site clause=?clause owner=?nominal port=?port site=dependent restricted_lead=?lead"
+  emit="ground.information_site ref.clause=?clause ref.owner=?nominal port=?port refs.relation=?relation site=dependent ref.lexeme=?lexeme kind=?kind"
+
+@information.nominal_pair graph.rule stage=3
+  when="ground.information_nominal clause=?clause owner=?nominal port=?port all.relation=?relation"
+  when="syntax.nominal id=?nominal adjacent.fold.dependent=\"?lead ?tail\""
+  when="lex.information_form id=?lexeme lead=?lead tail=?tail site=dependent kind=?kind"
+  emit="ground.information_site ref.clause=?clause ref.owner=?nominal port=?port refs.relation=?relation site=dependent ref.lexeme=?lexeme kind=?kind"
+
+@information.modifier_pair graph.rule stage=3
+  when="ground.information_scope clause=?clause"
+  when="syntax.clause id=?clause adjacent.fold.modifier=\"?lead ?tail\""
+  when="lex.information_form id=?lexeme lead=?lead tail=?tail site=modifier kind=?kind"
+  emit="ground.information_site ref.clause=?clause ref.owner=?clause port=modifier site=modifier ref.lexeme=?lexeme kind=?kind string.pair_lead=?lead"
+
+@information.modifier graph.rule stage=4
+  when="ground.information_scope clause=?clause"
+  when="syntax.clause id=?clause fold.modifier=?lead"
+  when="lex.information_form id=?lexeme lead=?lead count.tail=0 site=modifier kind=?kind"
+  unless="ground.information_site clause=?clause site=modifier pair_lead=?lead"
+  emit="ground.information_site ref.clause=?clause ref.owner=?clause port=modifier site=modifier ref.lexeme=?lexeme kind=?kind"
+
+@information.demand graph.rule stage=5
+  when="ground.information_scope goal=?goal clause=?clause scope=?scope all.scope_relation=?scope_relation"
+  when="ground.information_site clause=?clause owner=?owner port=?port site=?site lexeme=?lexeme kind=?kind all.relation=?relation"
+  emit="sem.information_demand ref.goal=?goal ref.clause=?clause scope=?scope refs.scope_relation=?scope_relation port=?port site=?site ref.owner=?owner refs.relation=?relation ref.lexeme=?lexeme kind=?kind status=candidate"

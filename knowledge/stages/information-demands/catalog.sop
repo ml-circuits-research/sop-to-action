@@ -1,0 +1,39 @@
+# Each lexeme is licensed only at the declared native grammar ports.
+@information.what lex.information_form lead="what" site=head site=dependent kind=value
+@information.what_time lex.information_form lead="what" site=dependent kind=time
+  nominal_head="time" nominal_head="date" nominal_head="day" nominal_head="year" nominal_head="month"
+@information.what_place lex.information_form lead="what" site=dependent kind=place
+  nominal_head="place" nominal_head="location" nominal_head="address" nominal_head="city" nominal_head="country"
+@information.which lex.information_form lead="which" site=head site=dependent kind=selection
+@information.who lex.information_form lead="who" site=head kind=person
+@information.whom lex.information_form lead="whom" site=head kind=person
+@information.whose lex.information_form lead="whose" site=head site=dependent kind=possessor
+@information.where lex.information_form lead="where" site=head site=modifier kind=place
+@information.when lex.information_form lead="when" site=head site=modifier kind=time
+@information.why lex.information_form lead="why" site=head site=modifier kind=reason
+@information.how lex.information_form lead="how" site=head site=modifier kind=manner
+@information.how_many lex.information_form lead="how" tail="many" site=dependent site=modifier kind=quantity
+@information.how_much lex.information_form lead="how" tail="much" site=dependent site=modifier kind=quantity
+@information.how_long lex.information_form lead="how" tail="long" site=modifier kind=degree
+@information.how_far lex.information_form lead="how" tail="far" site=modifier kind=degree
+@information.how_often lex.information_form lead="how" tail="often" site=modifier kind=frequency
+@information.how_soon lex.information_form lead="how" tail="soon" site=modifier kind=time
+@information.how_late lex.information_form lead="how" tail="late" site=modifier kind=time
+@information.how_early lex.information_form lead="how" tail="early" site=modifier kind=time
+@information.how_big lex.information_form lead="how" tail="big" site=modifier kind=degree
+@information.how_large lex.information_form lead="how" tail="large" site=modifier kind=degree
+@information.how_small lex.information_form lead="how" tail="small" site=modifier kind=degree
+@information.how_high lex.information_form lead="how" tail="high" site=modifier kind=degree
+@information.how_deep lex.information_form lead="how" tail="deep" site=modifier kind=degree
+@information.how_fast lex.information_form lead="how" tail="fast" site=modifier kind=degree
+@information.how_slow lex.information_form lead="how" tail="slow" site=modifier kind=degree
+@information.how_old lex.information_form lead="how" tail="old" site=modifier kind=degree
+@information.how_well lex.information_form lead="how" tail="well" site=modifier kind=degree
+@information.how_risky lex.information_form lead="how" tail="risky" site=modifier kind=degree
+
+# Relative and clausal markers are not argument prepositions.
+@information.oblique lex.information_argument_marker marker="about" marker="after" marker="against" marker="at"
+  marker="before" marker="between" marker="by" marker="for" marker="from" marker="in" marker="into" marker="of"
+  marker="on" marker="over" marker="through" marker="to" marker="under" marker="with" marker="without"
+@information.subject lex.information_nominal_port port=subject
+@information.complement lex.information_nominal_port port=complement
