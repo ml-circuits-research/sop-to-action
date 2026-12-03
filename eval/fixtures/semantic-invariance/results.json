@@ -1,0 +1,738 @@
+{
+  "summary": {
+    "baseline": {
+      "total": 78,
+      "preserved": 78,
+      "positiveGold": 58,
+      "positiveGoldPreserved": 58
+    },
+    "renamed": {
+      "total": 78,
+      "preserved": 78,
+      "positiveGold": 58,
+      "positiveGoldPreserved": 58
+    },
+    "reordered": {
+      "total": 78,
+      "preserved": 78,
+      "positiveGold": 58,
+      "positiveGoldPreserved": 58
+    },
+    "both": {
+      "total": 78,
+      "preserved": 78,
+      "positiveGold": 58,
+      "positiveGoldPreserved": 58
+    },
+    "crossedOccurrence": {
+      "total": 52,
+      "preserved": 27,
+      "positiveGold": 40,
+      "positiveGoldPreserved": 15
+    }
+  },
+  "results": [
+    {
+      "id": "syntax_to_semantics/answer-obligation/same-turn-exact-unit",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": true
+    },
+    {
+      "id": "syntax_to_semantics/answer-obligation/leading-command-cannot-split-empty-content",
+      "expectsOutputs": false,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": true
+    },
+    {
+      "id": "syntax_to_semantics/answer-obligation/leading-command-with-spaces-cannot-split-empty-content",
+      "expectsOutputs": false,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": true
+    },
+    {
+      "id": "syntax_to_semantics/answer-obligation/unrecognized-unit-is-not-a-format-proof",
+      "expectsOutputs": false,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": true
+    },
+    {
+      "id": "syntax_to_semantics/answer-obligation/negative-instruction-is-not-a-format-proof",
+      "expectsOutputs": false,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": true
+    },
+    {
+      "id": "syntax_to_semantics/directive-relation/exact-two-ordered-members",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": true
+    },
+    {
+      "id": "syntax_to_semantics/directive-relation/exact-three-ordered-members",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": true
+    },
+    {
+      "id": "syntax_to_semantics/directive-relation/exact-eight-ordered-members",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": true
+    },
+    {
+      "id": "syntax_to_semantics/directive-relation/direct-complement-keeps-written-owner",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": true
+    },
+    {
+      "id": "syntax_to_semantics/directive-relation/nine-members-keep-coordination-pending",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": true
+    },
+    {
+      "id": "syntax_to_semantics/directive-relation/disjunction-remains-pending",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": true
+    },
+    {
+      "id": "syntax_to_semantics/directive-relation/declared-marker-policy-removed",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": true
+    },
+    {
+      "id": "syntax_to_semantics/directive-relation/unseen-marker-needs-a-policy",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": true
+    },
+    {
+      "id": "syntax_to_semantics/directive-relation/unseen-marker-uses-declared-policy",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": true
+    },
+    {
+      "id": "syntax_to_semantics/directive-relation/ambiguous-parent-is-unresolved",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": true
+    },
+    {
+      "id": "syntax_to_semantics/directive-relation/singleton-group-is-malformed",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": true
+    },
+    {
+      "id": "syntax_to_semantics/directive-relation/duplicate-member-is-unresolved",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": true
+    },
+    {
+      "id": "syntax_to_semantics/directive-relation/wrong-nonfinal-member-order",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": true
+    },
+    {
+      "id": "syntax_to_semantics/directive-relation/crossed-marker-owner-is-unresolved",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": true
+    },
+    {
+      "id": "syntax_to_semantics/supplied-directive/aligned-modal",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": false
+    },
+    {
+      "id": "syntax_to_semantics/supplied-directive/no-aligned-verb",
+      "expectsOutputs": false,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": true
+    },
+    {
+      "id": "syntax_to_semantics/supplied-directive/cross-turn-passage",
+      "expectsOutputs": false,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": true
+    },
+    {
+      "id": "syntax_to_semantics/supplied-directive/wrong-envelope",
+      "expectsOutputs": false,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": true
+    },
+    {
+      "id": "syntax_to_semantics/supplied-directive/negated-modal",
+      "expectsOutputs": false,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": true
+    },
+    {
+      "id": "syntax_to_semantics/supplied-directive/verb-outside-directive",
+      "expectsOutputs": false,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": true
+    },
+    {
+      "id": "syntax_to_semantics/supplied-directive/local-modal-retains-pending-coordination",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": false
+    },
+    {
+      "id": "syntax_to_semantics/supplied-directive/unfamiliar-purpose-with-role-imperative",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": null
+    },
+    {
+      "id": "syntax_to_semantics/supplied-directive/same-layout-without-role-imperative",
+      "expectsOutputs": false,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": null
+    },
+    {
+      "id": "syntax_to_semantics/supplied-directive/unfamiliar-purpose-with-role-modal",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": false
+    },
+    {
+      "id": "syntax_to_semantics/supplied-directive/same-layout-without-role-modal",
+      "expectsOutputs": false,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": true
+    },
+    {
+      "id": "syntax_to_semantics/semantic-reference/possessive-role-persists",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": false
+    },
+    {
+      "id": "syntax_to_semantics/semantic-reference/explicit-prepositional-object",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": false
+    },
+    {
+      "id": "syntax_to_semantics/semantic-reference/expletive-candidate-is-not-a-link",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": null
+    },
+    {
+      "id": "syntax_to_semantics/semantic-reference/stale-focus-is-not-a-candidate",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": false
+    },
+    {
+      "id": "syntax_to_semantics/semantic-reference/missing-result-provenance-is-not-a-candidate",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": false
+    },
+    {
+      "id": "syntax_to_semantics/semantic-reference/prior-property-can-have-several-salient-referents",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": false
+    },
+    {
+      "id": "syntax_to_semantics/semantic-reference/two-previous-topics-preserve-both-candidates",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": false
+    },
+    {
+      "id": "syntax_to_semantics/semantic-reference/three-topics-produce-one-ambiguity-observation",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": false
+    },
+    {
+      "id": "syntax_to_semantics/semantic-reference/quoted-mention-stays-unbound",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": false
+    },
+    {
+      "id": "syntax_to_semantics/semantic-reference/plural-possessive-unassessed",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": false
+    },
+    {
+      "id": "syntax_to_semantics/semantic-reference/deictic-cannot-be-resolved-by-position",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": false
+    },
+    {
+      "id": "syntax_to_semantics/semantic-reference/no-span-no-claim",
+      "expectsOutputs": false,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": null
+    },
+    {
+      "id": "syntax_to_semantics/semantic-reference/upper-case-name-is-not-a-pronoun",
+      "expectsOutputs": false,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": true
+    },
+    {
+      "id": "syntax_to_semantics/semantic-reference/earlier-head-is-a-candidate-without-commitment",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": false
+    },
+    {
+      "id": "syntax_to_semantics/semantic-reference/all-earlier-governed-participants-remain-candidates",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": false
+    },
+    {
+      "id": "syntax_to_semantics/semantic-reference/a-later-mention-does-not-become-a-preceding-candidate",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": false
+    },
+    {
+      "id": "syntax_to_semantics/semantic-reference/duplicate-labels-keep-distinct-aligned-mentions",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": false
+    },
+    {
+      "id": "syntax_to_semantics/semantic-reference/a-copular-predicate-is-not-a-participant",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": false
+    },
+    {
+      "id": "syntax_to_semantics/semantic-reference/quoted-context-does-not-propose-an-antecedent",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": false
+    },
+    {
+      "id": "syntax_to_semantics/semantic-reference/reported-context-does-not-propose-an-antecedent",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": false
+    },
+    {
+      "id": "syntax_to_semantics/semantic-reference/embedded-context-does-not-propose-an-antecedent",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": false
+    },
+    {
+      "id": "syntax_to_semantics/semantic-reference/prior-mention-competes-with-previous-turn-topic",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": false
+    },
+    {
+      "id": "syntax_to_semantics/semantic-reference/closed-class-quantifier-is-not-a-lexical-participant",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": false
+    },
+    {
+      "id": "syntax_to_semantics/semantic-reference/bare-lexical-participant-is-not-a-verified-identity",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": false
+    },
+    {
+      "id": "syntax_to_semantics/semantic-reference/a-common-noun-is-eligible-in-an-actual-participant-role",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": false
+    },
+    {
+      "id": "syntax_to_semantics/artifact-revision/binds-aligned-pronoun-to-immediately-prior-artifact",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": null
+    },
+    {
+      "id": "syntax_to_semantics/artifact-revision/comparative-uses-revision-lexicon",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": null
+    },
+    {
+      "id": "syntax_to_semantics/artifact-revision/unknown-comparative-does-not-select-artifact",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": null
+    },
+    {
+      "id": "syntax_to_semantics/artifact-revision/generic-pronoun-abstains-with-two-artifacts",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": null
+    },
+    {
+      "id": "syntax_to_semantics/artifact-revision/definite-kind-disambiguates",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": null
+    },
+    {
+      "id": "syntax_to_semantics/artifact-revision/kind-mismatch-cannot-resolve",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": null
+    },
+    {
+      "id": "syntax_to_semantics/artifact-revision/carried-kind-email",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": null
+    },
+    {
+      "id": "syntax_to_semantics/artifact-revision/carried-kind-letter",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": null
+    },
+    {
+      "id": "syntax_to_semantics/artifact-revision/carried-kind-announcement",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": null
+    },
+    {
+      "id": "syntax_to_semantics/artifact-revision/carried-kind-note",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": null
+    },
+    {
+      "id": "syntax_to_semantics/artifact-revision/generic-noun-retains-competing-kinds",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": null
+    },
+    {
+      "id": "syntax_to_semantics/artifact-revision/quoted-carried-kind-is-inert",
+      "expectsOutputs": false,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": null
+    },
+    {
+      "id": "syntax_to_semantics/artifact-revision/ambiguous-name-policy-cannot-select",
+      "expectsOutputs": false,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": null
+    },
+    {
+      "id": "syntax_to_semantics/artifact-revision/duplicate-carried-kind-keeps-both-candidates",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": null
+    },
+    {
+      "id": "syntax_to_semantics/artifact-revision/unknown-noun-cannot-name-an-artifact",
+      "expectsOutputs": false,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": null
+    },
+    {
+      "id": "syntax_to_semantics/artifact-revision/stale-artifact-cannot-resolve",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": null
+    },
+    {
+      "id": "syntax_to_semantics/artifact-revision/competing-numbered-contexts-cannot-license-commitment",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": null
+    },
+    {
+      "id": "syntax_to_semantics/artifact-revision/multiple-input-turns-cannot-license-commitment",
+      "expectsOutputs": false,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": null
+    },
+    {
+      "id": "syntax_to_semantics/artifact-revision/blank-provenance-cannot-resolve",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": null
+    },
+    {
+      "id": "syntax_to_semantics/artifact-revision/missing-lexical-evidence-prevents-target",
+      "expectsOutputs": false,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": null
+    },
+    {
+      "id": "syntax_to_semantics/artifact-revision/quotation-cannot-resolve",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": null
+    },
+    {
+      "id": "syntax_to_semantics/artifact-revision/unrecognized-target-qualifier",
+      "expectsOutputs": false,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": null
+    },
+    {
+      "id": "syntax_to_semantics/artifact-revision/unresolved-story-topic-cannot-select-by-kind-alone",
+      "expectsOutputs": false,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": true
+    }
+  ]
+}
