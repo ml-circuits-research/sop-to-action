@@ -114,3 +114,49 @@ test('native strategy selection is honored with memory-only or graph-enriched tu
   assert.throws(() => createNativeSemanticSession({ history, sessionId: 'unused', strategy: 'missing' }),
     /Unknown native semantic strategy/u);
 });
+
+test('session record lookup follows a retained name and preserves unresolved evidence in its goal', t => {
+  const [record] = parseSop('@fixture.person kb.record label="Tavia Orr" relation=description value="A musician." source=fixtures source_id="fixture:named-person"');
+  const knowledgeStore = openKnowledgeStore({ storage: 'memory', records: [record] });
+  const history = openConversationHistory();
+  t.after(() => { history.close(); knowledgeStore.close(); });
+  const session = createNativeSemanticSession({ sessionId: 'concert', knowledgeStore, history });
+  session.turn({ position: 1, speaker: 'assistant', syntax: parseSop(
+    '@c syntax.clause form=declarative subject=$n verb="appeared"\n@n syntax.nominal head="Tavia Orr"') });
+  const syntax = parseSop('@q syntax.clause form=interrogative subject=$n complement=$who verb="are"\n@n syntax.nominal head="they"\n@who syntax.nominal head="Who"');
+  const result = session.turn({ position: 2, speaker: 'user', syntax });
+  assert.deepEqual(result.session.positionsRead, [1]);
+  assert.equal(result.recordRequests.length, 1);
+  assert.equal(attrFirst(result.recordRequests[0], 'origin'), 'history');
+  assert.equal(result.recordEvidence.length, 1);
+  assert.equal(attrFirst(result.recordEvidence[0], 'relevance'), 'unresolved');
+  for (const wire of [record, ...result.recordEvidence, ...result.recordRequests, ...result.recordReceipts]) {
+    assert.deepEqual(result.goalCircuits[0].get(wire.id), wire);
+  }
+  const other = createNativeSemanticSession({ sessionId: 'isolated', knowledgeStore, history });
+  assert.deepEqual(other.turn({ position: 1, speaker: 'user', syntax }).recordRequests, []);
+});
+
+test('each goal has only its own descriptive query and witnessed records', t => {
+  const history = openConversationHistory();
+  const knowledgeStore = openKnowledgeStore({ storage: 'memory', records: parseSop(
+    '@first kb.record label="Aster" relation=description value="One." source=fixtures source_id="fixture:first"\n@second kb.record label="Zinnia" relation=description value="Two." source=fixtures source_id="fixture:second"') });
+  t.after(() => { history.close(); knowledgeStore.close(); });
+  const syntax = parseSop(`
+@c1 syntax.clause form=interrogative subject=$n1 complement=$q1 verb="is"
+@n1 syntax.nominal head="Aster"
+@q1 syntax.nominal head="What"
+@c2 syntax.clause form=interrogative subject=$n2 complement=$q2 verb="is"
+@n2 syntax.nominal head="Zinnia"
+@q2 syntax.nominal head="What"`);
+  const result = createNativeSemanticSession({ sessionId: 'flowers', history, knowledgeStore })
+    .turn({ position: 1, speaker: 'user', syntax });
+  assert.deepEqual(result.records.map(wire => wire.id).sort(), ['first', 'second']);
+  assert.equal(result.goalCircuits.length, 2);
+  for (const circuit of result.goalCircuits) {
+    assert.equal(circuit.byType('kb.record').length, 1);
+    const [scope] = circuit.byType('sem.native_record_scope');
+    const topic = circuit.get(attrFirst(scope, 'topic'));
+    assert.equal(attrFirst(circuit.byType('kb.record')[0], 'label'), attrFirst(topic, 'head'));
+  }
+});

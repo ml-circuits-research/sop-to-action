@@ -1,0 +1,283 @@
+{
+  "packSha256": "857177c04dfcb13c54c1696679ebf5cf8f66ced990bb748ce96f6722d2b54755",
+  "window": 4,
+  "policySha256": {
+    "contextWindow": "73525c7af2b211d46701be986cadc7433f0a8744729939420b481ee5840b8439",
+    "recordBudget": "b4f0926bad494d7680554c1b27f90f7d7e761d2711081e7c486f1bada13e008f"
+  },
+  "sources": {
+    "official": {
+      "mtbench": {
+        "turns": 160,
+        "fixtureSha256": "18ce02f3ce9cadcb02ad397d4d91641addc9daa4feaa01240fcd98cb9b8e6186",
+        "captureSha256": "c572ecb73a755078bf34148707bcefb0e43f3e1bd0dc154abbc75ad225fb42cd"
+      },
+      "ifeval": {
+        "turns": 220,
+        "fixtureSha256": "72ee2e562ae9d2a1aa8e8ec5d66cd07a2c555fc605ea8eea7a7791a327c6e963",
+        "captureSha256": "8d1d702c30ab8f28286d8bd650b425dadef08edb9c3c48197c69239b71db0f93"
+      },
+      "arc": {
+        "turns": 100,
+        "fixtureSha256": "23252fe311a44979e9c975374aec580bf4e15dd95ef3cc87c4358e1bc13b763d",
+        "captureSha256": "b632308273fc1a01c3c5b373036147200eae0d4725ca08c54daf2119327edc52"
+      }
+    },
+    "natural": "111796b4242ad7bd8d56500e6b02cfb147106818c86a1bfb1ddfd6768845c0f5"
+  },
+  "projectionSha256": "f37b788f9b6db9c845a070fa42c5ee0a202e1a54f9a1003d02fea1f27fb04237",
+  "panels": {
+    "official": {
+      "turns": 480,
+      "compared": 480,
+      "baselineRoots": 698,
+      "compositeRoots": 698,
+      "equalRootTurns": 480,
+      "changedRootTurns": 0,
+      "preservedBaselineWireTurns": 480,
+      "frames": 140,
+      "framesByKind": {
+        "imperative": 134,
+        "interrogative": 6
+      },
+      "roles": 141,
+      "rolesByStatus": {
+        "supported": 132,
+        "alternatives": 6,
+        "open": 3
+      },
+      "ports": 143,
+      "rolePreferences": 2,
+      "recordScopes": 1,
+      "recordRequests": 2,
+      "recordReceiptsByStatus": {
+        "matches": 2
+      },
+      "records": 4,
+      "recordEvidence": 4,
+      "goalsWithNewEvidence": 141,
+      "membershipChecks": 435,
+      "membershipFailures": 0,
+      "errors": 0
+    },
+    "natural": {
+      "turns": 1358,
+      "compared": 1358,
+      "baselineRoots": 1294,
+      "compositeRoots": 1294,
+      "equalRootTurns": 1358,
+      "changedRootTurns": 0,
+      "preservedBaselineWireTurns": 1358,
+      "frames": 193,
+      "framesByKind": {
+        "interrogative": 11,
+        "imperative": 182
+      },
+      "roles": 206,
+      "rolesByStatus": {
+        "supported": 162,
+        "open": 21,
+        "alternatives": 23
+      },
+      "ports": 208,
+      "rolePreferences": 2,
+      "recordScopes": 19,
+      "recordRequests": 34,
+      "recordReceiptsByStatus": {
+        "no_match": 9,
+        "matches": 24,
+        "record_budget_exceeded": 1
+      },
+      "records": 35,
+      "recordEvidence": 35,
+      "goalsWithNewEvidence": 212,
+      "membershipChecks": 731,
+      "membershipFailures": 0,
+      "errors": 0
+    }
+  },
+  "byPool": {
+    "official/mtbench": {
+      "turns": 160,
+      "compared": 160,
+      "baselineRoots": 197,
+      "compositeRoots": 197,
+      "equalRootTurns": 160,
+      "changedRootTurns": 0,
+      "preservedBaselineWireTurns": 160,
+      "frames": 17,
+      "framesByKind": {
+        "imperative": 16,
+        "interrogative": 1
+      },
+      "roles": 17,
+      "rolesByStatus": {
+        "supported": 17
+      },
+      "ports": 17,
+      "rolePreferences": 0,
+      "recordScopes": 0,
+      "recordRequests": 0,
+      "recordReceiptsByStatus": {},
+      "records": 0,
+      "recordEvidence": 0,
+      "goalsWithNewEvidence": 17,
+      "membershipChecks": 51,
+      "membershipFailures": 0,
+      "errors": 0
+    },
+    "official/ifeval": {
+      "turns": 220,
+      "compared": 220,
+      "baselineRoots": 391,
+      "compositeRoots": 391,
+      "equalRootTurns": 220,
+      "changedRootTurns": 0,
+      "preservedBaselineWireTurns": 220,
+      "frames": 123,
+      "framesByKind": {
+        "imperative": 118,
+        "interrogative": 5
+      },
+      "roles": 124,
+      "rolesByStatus": {
+        "supported": 115,
+        "alternatives": 6,
+        "open": 3
+      },
+      "ports": 126,
+      "rolePreferences": 2,
+      "recordScopes": 1,
+      "recordRequests": 2,
+      "recordReceiptsByStatus": {
+        "matches": 2
+      },
+      "records": 4,
+      "recordEvidence": 4,
+      "goalsWithNewEvidence": 124,
+      "membershipChecks": 384,
+      "membershipFailures": 0,
+      "errors": 0
+    },
+    "official/arc": {
+      "turns": 100,
+      "compared": 100,
+      "baselineRoots": 110,
+      "compositeRoots": 110,
+      "equalRootTurns": 100,
+      "changedRootTurns": 0,
+      "preservedBaselineWireTurns": 100,
+      "frames": 0,
+      "framesByKind": {},
+      "roles": 0,
+      "rolesByStatus": {},
+      "ports": 0,
+      "rolePreferences": 0,
+      "recordScopes": 0,
+      "recordRequests": 0,
+      "recordReceiptsByStatus": {},
+      "records": 0,
+      "recordEvidence": 0,
+      "goalsWithNewEvidence": 0,
+      "membershipChecks": 0,
+      "membershipFailures": 0,
+      "errors": 0
+    },
+    "natural/fixed": {
+      "turns": 340,
+      "compared": 340,
+      "baselineRoots": 298,
+      "compositeRoots": 298,
+      "equalRootTurns": 340,
+      "changedRootTurns": 0,
+      "preservedBaselineWireTurns": 340,
+      "frames": 4,
+      "framesByKind": {
+        "interrogative": 2,
+        "imperative": 2
+      },
+      "roles": 4,
+      "rolesByStatus": {
+        "supported": 4
+      },
+      "ports": 4,
+      "rolePreferences": 0,
+      "recordScopes": 16,
+      "recordRequests": 28,
+      "recordReceiptsByStatus": {
+        "no_match": 4,
+        "matches": 23,
+        "record_budget_exceeded": 1
+      },
+      "records": 34,
+      "recordEvidence": 34,
+      "goalsWithNewEvidence": 20,
+      "membershipChecks": 118,
+      "membershipFailures": 0,
+      "errors": 0
+    },
+    "natural/wildbench-100": {
+      "turns": 16,
+      "compared": 16,
+      "baselineRoots": 11,
+      "compositeRoots": 11,
+      "equalRootTurns": 16,
+      "changedRootTurns": 0,
+      "preservedBaselineWireTurns": 16,
+      "frames": 1,
+      "framesByKind": {
+        "imperative": 1
+      },
+      "roles": 1,
+      "rolesByStatus": {
+        "open": 1
+      },
+      "ports": 0,
+      "rolePreferences": 0,
+      "recordScopes": 0,
+      "recordRequests": 0,
+      "recordReceiptsByStatus": {},
+      "records": 0,
+      "recordEvidence": 0,
+      "goalsWithNewEvidence": 1,
+      "membershipChecks": 2,
+      "membershipFailures": 0,
+      "errors": 0
+    },
+    "natural/wildchat-1m": {
+      "turns": 1002,
+      "compared": 1002,
+      "baselineRoots": 985,
+      "compositeRoots": 985,
+      "equalRootTurns": 1002,
+      "changedRootTurns": 0,
+      "preservedBaselineWireTurns": 1002,
+      "frames": 188,
+      "framesByKind": {
+        "imperative": 179,
+        "interrogative": 9
+      },
+      "roles": 201,
+      "rolesByStatus": {
+        "alternatives": 23,
+        "open": 20,
+        "supported": 158
+      },
+      "ports": 204,
+      "rolePreferences": 2,
+      "recordScopes": 3,
+      "recordRequests": 6,
+      "recordReceiptsByStatus": {
+        "no_match": 5,
+        "matches": 1
+      },
+      "records": 1,
+      "recordEvidence": 1,
+      "goalsWithNewEvidence": 191,
+      "membershipChecks": 611,
+      "membershipFailures": 0,
+      "errors": 0
+    }
+  },
+  "errors": []
+}

@@ -13,3 +13,11 @@
 @goal_members.native_property_candidate sem.goal_membership owner=sem.request_goal member=sem.native_property_candidate field=goal
 @goal_members.native_property_probe sem.goal_membership owner=sem.native_property_candidate member=sem.native_property_probe field=candidate
 @goal_members.native_property_observation sem.goal_membership owner=sem.native_property_probe member=sem.native_property_observation field=probe
+@goal_members.event sem.goal_membership owner=sem.request_goal member=sem.native_event_frame field=goal
+@goal_members.event_role sem.goal_membership owner=sem.native_event_frame member=sem.native_event_role field=event
+@goal_members.event_port sem.goal_membership owner=sem.native_event_frame member=sem.native_event_port field=event
+@goal_members.event_role_preference sem.goal_membership owner=sem.native_event_frame member=sem.native_event_role_preference field=event
+@goal_members.record_scope sem.goal_membership owner=sem.request_goal member=sem.native_record_scope field=goal
+@goal_members.record_request sem.goal_membership owner=sem.native_record_scope member=sem.native_record_request field=scope
+@goal_members.record_receipt sem.goal_membership owner=sem.native_record_request member=sem.native_record_receipt field=request
+@goal_members.record_evidence sem.goal_membership owner=sem.native_record_request member=sem.native_record_evidence field=request

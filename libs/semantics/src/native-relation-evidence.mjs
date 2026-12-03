@@ -54,6 +54,23 @@ function validate(wires, referenceWires = []) {
 }
 
 validate([...knowledge, ...extendedShapes, ...propertyRoutes]);
+const shapeOptions = extendedShapes.filter(wire => wire.type === 'sem.native_property_shape_strategy');
+const shapePolicies = new Map([...policy, ...extendedShapes].filter(wire => wire.type === 'sem.native_relation_policy')
+  .map(wire => [wire.id, wire]));
+const shapes = new Map(shapeOptions.map(wire => [attrFirst(wire, 'option'), wire]));
+if (!shapes.has(undefined) || shapes.size !== shapeOptions.length
+    || shapeOptions.some(wire => new Set(attrValues(wire, 'policy')).size !== attrValues(wire, 'policy').length)) {
+  throw new Error('Invalid native property shape strategies');
+}
+
+function selectShapePolicies(option, catalog) {
+  const strategy = shapes.get(option);
+  if (!strategy || JSON.parse(attrFirst(strategy, 'requires_catalog')) && !catalog) {
+    throw new TypeError('Unknown native property shape strategy');
+  }
+  return attrValues(strategy, 'policy').map(id => shapePolicies.get(id));
+}
+
 for (const rule of propertyRules) {
   for (const { type, fields } of rule.emit) {
     const names = new Set(fields.map(({ slot }) => slot.split('.').at(-1)));
@@ -186,9 +203,7 @@ function provisional(store, intents, declarations) {
 /** Enrich a strict native goal circuit with verified property-ownership observations. */
 export function projectNativeRelationEvidence(source, { knowledgeStore, priorFrames, strategy, propertyCatalog, propertyShapes } = {}) {
   const lookupPolicy = propertyCatalog === undefined ? undefined : nativePropertyLookup(propertyCatalog);
-  if (propertyShapes !== undefined && (propertyShapes !== 'of-and-possessive' || !propertyCatalog)) {
-    throw new TypeError('Unknown native property shape strategy');
-  }
+  const selectedShapes = selectShapePolicies(propertyShapes, lookupPolicy);
   if (!knowledgeStore && !propertyCatalog) return interpretSemanticGoals(source, { priorFrames, strategy });
   const semanticPolicy = nativeSemanticStrategy(strategy);
   const wrapper = source && Object.getOwnPropertyDescriptor(source, 'circuit');
@@ -213,7 +228,7 @@ export function projectNativeRelationEvidence(source, { knowledgeStore, priorFra
     ? selectNativeProperties(attrValues(base.outcome, 'syntax').map(id => base.circuit.get(id)), knowledgeStore?.sopCatalog, lookupPolicy)
     : undefined;
   const selected = selection?.selected ?? curatedExact;
-  const inventory = [...selected, ...policy, ...(propertyShapes ? extendedShapes : [])];
+  const inventory = [...selected, ...selectedShapes];
   const declarations = new Map(selected.map(wire => [wire.id, wire]));
   const seed = [...wires, ...inventory, ...referentialPolicy.filter(({ id }) => !base.circuit.get(id))];
   const proposals = runGraphProgram(seed, demandRules, { addressScope: 'native_relation_demand' }).wires;

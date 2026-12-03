@@ -22,6 +22,8 @@
 @sem.native_record_budget.queries core.slot of=sem.native_record_budget key=queries kind=integer min=1 max=32 required=true
 @sem.native_record_budget.records core.slot of=sem.native_record_budget key=records kind=integer min=1 max=8 required=true
 @sem.native_record_budget.record_chars core.slot of=sem.native_record_budget key=record_chars kind=integer min=1 max=4096 required=true
+@sem.native_record_budget.query_order core.slot of=sem.native_record_budget key=query_order kind=atom enum=label enum=relation many=true required=true
+@sem.native_record_budget.normalize core.slot of=sem.native_record_budget key=normalize kind=atom enum=label required=true
 
 @sem.native_record_scope core.type of=sem.native_record_scope closed=true
 @sem.native_record_scope.goal core.slot of=sem.native_record_scope key=goal kind=ref type=sem.request_goal required=true

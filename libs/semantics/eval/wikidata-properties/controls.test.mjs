@@ -273,3 +273,20 @@ test('a named grant is read through the policy orientation world and compared wi
     store.close();
   }
 });
+
+test('shape opt-in resolves the declared typographic marker policy and requires its property catalog', () => {
+  const store = openKnowledgeStore({ path: sqlite });
+  try {
+    const input = reading('occupation', 'Jane Austen', { marker: '’s' });
+    assert.equal(projectNativeRelationEvidence(input, { knowledgeStore: store, ...catalog }).relationScopes.length, 0);
+    const options = { knowledgeStore: store, ...catalog, propertyShapes: 'of-and-possessive' };
+    const expanded = projectNativeRelationEvidence(input, options);
+    assert.equal(expanded.relationScopes.length, 1);
+    assert.equal(field(expanded.circuit.get(field(expanded.relationScopes[0], 'policy')), 'marker'), '’s');
+    assert.equal(expanded.relationEvidence.length, 2);
+    assert.throws(() => projectNativeRelationEvidence(input, { ...options, propertyCatalog: undefined }), /shape strategy/u);
+    assert.throws(() => projectNativeRelationEvidence(input, { ...options, propertyShapes: 'unregistered' }), /shape strategy/u);
+  } finally {
+    store.close();
+  }
+});

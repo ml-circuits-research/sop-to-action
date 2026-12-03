@@ -8,7 +8,7 @@ export { semanticGoalCircuits } from './goal-circuits.mjs';
 export { projectQuestionGoals } from './question-goals.mjs';
 export { interpretSemanticGoals } from './interpret-goals.mjs';
 export { projectNativeRelationEvidence } from './native-relation-evidence.mjs';
-export { createNativeSemanticSession } from './native-session.mjs';
+export { createNativeSemanticSession, projectNativeSemanticTurn } from './native-session.mjs';
 export { interpretScopedSemanticGoals } from './scoped-goals.mjs';
 export { projectNativeEventFrames } from './native-event-frames.mjs';
 export { projectNativeEventRolePreferences } from './native-event-role-preferences.mjs';

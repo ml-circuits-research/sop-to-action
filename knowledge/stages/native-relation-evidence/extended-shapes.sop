@@ -1,3 +1,8 @@
 # Native possessive marker uses the same property-to-owner orientation as of.
 @native_relation.property_possessive sem.native_relation_policy slot=subject slot=complement marker='s determiner=the
 @native_relation.property_typographic_possessive sem.native_relation_policy slot=subject slot=complement marker=’s determiner=the
+
+# The option determines which typed shape policies seed the common scope rules.
+@native_relation.default_shapes sem.native_property_shape_strategy requires_catalog=false policy=$native_relation.property_of
+@native_relation.opt_in_possessives sem.native_property_shape_strategy option=of-and-possessive requires_catalog=true
+  policy=$native_relation.property_of policy=$native_relation.property_possessive policy=$native_relation.property_typographic_possessive

@@ -105,3 +105,8 @@
 
 @sem.native_property_lookup_default core.type of=sem.native_property_lookup_default closed=true
 @sem.native_property_lookup_default.policy core.slot of=sem.native_property_lookup_default key=policy kind=ref type=sem.native_property_lookup required=true
+
+@sem.native_property_shape_strategy core.type of=sem.native_property_shape_strategy closed=true
+@sem.native_property_shape_strategy.option core.slot of=sem.native_property_shape_strategy key=option kind=atom
+@sem.native_property_shape_strategy.requires_catalog core.slot of=sem.native_property_shape_strategy key=requires_catalog kind=boolean required=true
+@sem.native_property_shape_strategy.policy core.slot of=sem.native_property_shape_strategy key=policy kind=ref type=sem.native_relation_policy many=true required=true

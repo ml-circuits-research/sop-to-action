@@ -17,16 +17,17 @@ const requestType = 'sem.native_record_request';
 const receiptType = 'sem.native_record_receipt';
 const evidenceType = 'sem.native_record_evidence';
 const recordType = 'kb.record';
+const budgetType = 'sem.native_record_budget';
 const declarationTypes = new Set([frameType, policyType]);
 const installed = read('stages/native-record-evidence/catalog');
-const [budget] = read('stages/native-record-evidence/budget');
+const [defaultBudget, ...additionalBudgets] = read('stages/native-record-evidence/budget');
 const referencePolicy = read('stages/participant-options/catalog').filter(wire =>
   ['sem.participant_reference_form', 'sem.participant_excluded_heads'].includes(wire.type));
 const schema = new SchemaValidator([
   new URL('../../../../soplang-nlu/schemas/syntax/schema.sop', import.meta.url),
   ...['syntax-goals', 'command-roles', 'interpretation-outcome', 'information-demands', 'participant-options',
     'response-constraints', 'conversation-roles', 'goal-role-alternatives', 'native-relation-evidence',
-    'relation-evidence', 'native-event-frames', 'native-record-evidence'].map(name => world('schema/semantic/' + name)),
+    'relation-evidence', 'native-event-frames', 'native-event-role-preferences', 'native-record-evidence'].map(name => world('schema/semantic/' + name)),
   world('schema/data/edge'), world('schema/data/record'),
 ]);
 const own = (record, key) => dataValue(record && Object.getOwnPropertyDescriptor(record, key));
@@ -41,7 +42,16 @@ function validate(wires, referenceWires = []) {
   check(checked.ok, checked.violations[0]?.kind);
 }
 
-validate([...installed, ...referencePolicy, budget]);
+function validateBudget(budget) {
+  check(budget?.type === budgetType, 'expected one record budget declaration');
+  validate([budget]);
+  const order = attrValues(budget, 'query_order');
+  check(order.length === 2 && new Set(order).size === order.length, 'query order must cover each lookup slot exactly once');
+}
+
+check(additionalBudgets.length === 0, 'expected one installed record budget');
+validateBudget(defaultBudget);
+validate([...installed, ...referencePolicy]);
 
 function snapshot(wire, admitsType) {
   check(wire && typeof wire === 'object' && !Array.isArray(wire), 'expected a typed wire');
@@ -122,7 +132,7 @@ function queryKey(request) {
   return JSON.stringify([normalizeLabel(field(request, 'label')), field(request, 'relation')]);
 }
 
-function inspectRows(rows, request, cap, occupied) {
+function inspectRows(rows, request, cap, occupied, budget) {
   if (!Array.isArray(rows) || rows.length > cap + 1) return { status: 'invalid_evidence', records: [] };
   if (rows.length > cap) return { status: 'record_budget_exceeded', records: [] };
   try {
@@ -146,16 +156,26 @@ function inspectRows(rows, request, cap, occupied) {
   }
 }
 
-function observe(requests, store, factory) {
+function orderedGroups(groups, budget) {
+  const order = attrValues(budget, 'query_order');
+  const normalized = field(budget, 'normalize');
+  const key = request => JSON.stringify(order.map(slot => {
+    const value = field(request, slot);
+    return slot === normalized ? normalizeLabel(value) : value;
+  }));
+  return [...groups.values()].map(group => ({ group, sortKey: key(group[0]) }))
+    .sort((left, right) => left.sortKey < right.sortKey ? -1 : left.sortKey > right.sortKey ? 1 : 0)
+    .map(({ group }) => group);
+}
+
+function observe(requests, store, factory, budget) {
   const groups = Map.groupBy(requests, queryKey);
   const cap = Number(field(budget, 'records'));
   const max = Number(field(budget, 'queries'));
   const occupied = new Set(factory.wires.map(wire => wire.id));
   const receipts = [];
   const records = new Map();
-  const keys = [...groups.keys()].sort();
-  for (const [index, key] of keys.entries()) {
-    const group = groups.get(key);
+  for (const [index, group] of orderedGroups(groups, budget).entries()) {
     const first = group[0];
     let result = { status: 'unavailable', records: [] };
     if (typeof store?.lookup === 'function') {
@@ -169,7 +189,7 @@ function observe(requests, store, factory) {
         } catch {
           available = false;
         }
-        if (available) result = inspectRows(rows, first, cap, occupied);
+        if (available) result = inspectRows(rows, first, cap, occupied, budget);
       }
     }
     if (result.records.some(wire => records.has(wire.id) && !isDeepStrictEqual(wire, records.get(wire.id)))) {
@@ -199,9 +219,11 @@ function makeReceipt(factory, request, { status, records }) {
 /** Attach bounded, unresolved record observations to one typed A2 circuit. */
 export function projectNativeRecordEvidence(source, options = {}) {
   const fields = Object.getOwnPropertyDescriptors(options);
-  check(Reflect.ownKeys(fields).every(key => ['knowledgeStore', 'catalog'].includes(key)), 'unsupported option');
+  check(Reflect.ownKeys(fields).every(key => ['knowledgeStore', 'catalog', 'budget'].includes(key)), 'unsupported option');
   const store = fields.knowledgeStore ? dataValue(fields.knowledgeStore) : undefined;
   const override = fields.catalog ? dataValue(fields.catalog) : undefined;
+  const budget = fields.budget ? snapshot(dataValue(fields.budget), type => type === budgetType) : defaultBudget;
+  validateBudget(budget);
   const original = admittedInput(source);
   const declarations = override === undefined ? installed : [
     ...installed.filter(wire => !declarationTypes.has(wire.type)),
@@ -225,7 +247,7 @@ export function projectNativeRecordEvidence(source, options = {}) {
   const factory = new Circuit([...original, ...active, ...prepared]);
   check(factory.wires.length === original.length + active.length + prepared.length, 'generated address conflicts with evidence');
   const requests = factory.byType(requestType);
-  const observations = observe(requests, store, factory);
+  const observations = observe(requests, store, factory, budget);
   validate(observations, [...original, ...prepared]);
   const evidence = runGraphProgram([...requests, ...observations], rules[1], { addressScope: 'native_record_evidence' }).wires
     .filter(wire => wire.type === evidenceType);

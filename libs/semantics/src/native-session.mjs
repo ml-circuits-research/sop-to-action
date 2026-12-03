@@ -5,6 +5,10 @@ import { SchemaValidator } from '../../kernel/src/schema-validator.mjs';
 import { attrFirst, parseSop } from '../../kernel/src/sop.mjs';
 import { ConversationTurnConflict } from '../../memory/src/history.mjs';
 import { projectNativeRelationEvidence } from './native-relation-evidence.mjs';
+import { projectNativeEventFrames } from './native-event-frames.mjs';
+import { projectNativeEventRolePreferences } from './native-event-role-preferences.mjs';
+import { projectNativeRecordEvidence } from './native-record-evidence.mjs';
+import { semanticGoalCircuits } from './goal-circuits.mjs';
 import { nativeSemanticStrategy } from './native-strategies.mjs';
 import { dataArray, dataValue } from './syntax-goals.mjs';
 
@@ -12,8 +16,36 @@ const file = path => new URL('../../../knowledge/' + path, import.meta.url);
 const [defaultWindow] = parseSop(readFileSync(file('preferences/defaults/semantic-context-window.sop'), 'utf8'));
 const windowSchema = new SchemaValidator([file('schema/dialogue/semantic-context-window.sop')]);
 
+/** Compose the installed A2 projections, preserving the complete typed circuit. */
+export function projectNativeSemanticTurn(source, options = {}) {
+  const descriptors = Object.getOwnPropertyDescriptors(options);
+  const keys = Reflect.ownKeys(descriptors);
+  if (keys.some(key => !['knowledgeStore', 'priorFrames', 'strategy', 'propertyCatalog', 'propertyShapes'].includes(key))) {
+    throw new TypeError('Unsupported native semantic turn option');
+  }
+  const settings = Object.fromEntries(keys.map(key => [key, dataValue(descriptors[key])]));
+  const relations = projectNativeRelationEvidence(source, settings);
+  const events = projectNativeEventFrames(relations.circuit);
+  const preferences = projectNativeEventRolePreferences(events.circuit);
+  const records = projectNativeRecordEvidence(preferences.circuit, { knowledgeStore: settings.knowledgeStore });
+  return {
+    ...relations,
+    circuit: records.circuit,
+    goalCircuits: semanticGoalCircuits(records.circuit),
+    eventFrames: events.eventFrames,
+    eventRoles: events.eventRoles,
+    eventPorts: events.eventPorts,
+    rolePreferences: preferences.rolePreferences,
+    recordScopes: records.scopes,
+    recordRequests: records.requests,
+    recordReceipts: records.receipts,
+    records: records.records,
+    recordEvidence: records.evidence,
+  };
+}
+
 /** Run successive native readings over a caller-owned memory or SQLite history. */
-export function createNativeSemanticSession({ history, sessionId, windowPolicy = defaultWindow, knowledgeStore, strategy }) {
+export function createNativeSemanticSession({ history, sessionId, windowPolicy = defaultWindow, knowledgeStore, strategy, propertyCatalog, propertyShapes }) {
   if (typeof sessionId !== 'string' || !sessionId.trim()) throw new TypeError('Expected a semantic session identity');
   const policy = nativeSemanticStrategy(strategy);
   const valid = windowSchema.validate([windowPolicy], { strictUnknownTypes: true });
@@ -58,7 +90,7 @@ export function createNativeSemanticSession({ history, sessionId, windowPolicy =
       return frames;
     }
     const input = [...syntax, current];
-    const interpretation = projectNativeRelationEvidence(input, { priorFrames, knowledgeStore, strategy: policy.name });
+    const interpretation = projectNativeSemanticTurn(input, { priorFrames, knowledgeStore, strategy: policy.name, propertyCatalog, propertyShapes });
     // Append only after interpretation and validation. The history store checks
     // the same position again under its write lock.
     history.append(key, position, input);
