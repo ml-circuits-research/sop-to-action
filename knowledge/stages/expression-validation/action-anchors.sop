@@ -1,0 +1,6 @@
+# Seal the complete lexical field occurrence only after the layout's two
+# native evaluations agree on the selected source values.
+@application.seal_anchor graph.rule stage=10
+  when="ground.application_verified query=?query layout=?layout"
+  when="ground.application_anchor_binding query=?query layout=?layout origin=?origin turn=?turn source=?source field=?field occurrence=?occurrence first=?first last=?last start=?start end=?end text=?text all.last_start=?last_start all.penultimate_end=?penultimate_end all.owner_value=?values"
+  emit="ground.application_anchor_proof ref.query=?query ref.layout=?layout ref.origin=?origin ref.turn=?turn ref.source=?source field=?field occurrence=?occurrence first=?first last=?last start=?start end=?end string.text=?text atoms.last_start=?last_start atoms.penultimate_end=?penultimate_end strings.owner_value=?values"

@@ -1,8 +1,12 @@
 # Evaluate a stage and a conversation
 
+The action-argument iteration adds one SOP role interpreter shared by arithmetic and literal text counting. The independent 27-turn panel improves exact delivery **4/18 → 7/18**, with **9/9** controls safe. Arithmetic rises **1/10 → 4/10**; count stays **3/8**, with one gain and one lost quoted-payload case. The independent typed panel improves **4/8 → 6/8**, retaining **5/5** safe controls. The loss and unsupported structures remain explicit. [Mechanism, validation attempts and limitations](action-application.md)
+
+All **423 tests** and **1,522 intermediate cases** pass. Twelve new isolated cases cover seven stage boundaries, including a new SOP declaration and reversed input map without JavaScript changes. All 138 previous supplied-text/effect verdicts are retained. The **1,368-turn** broad replay preserves all public replies and statuses, with **46 complete paths**. This supports the local role mechanism and preservation; it does not show improved general conversation performance.
+
 The operator-ownership iteration separates neutral parsing, source/tree validation and SOP arithmetic compilation. On 26 independently frozen live turns, exact positive delivery rises **12/16 → 13/16**, with **8/10** standalone answers retained and eligible verified formatting **4/5 → 5/5**. The one formatting pair without a working baseline remains separate at 0/1. All **10/10** negative controls are safe. The typed panel retains its six delivered positives and four safe negatives. [Architecture, bounds and corrections](expression-circuits.md) · [Frozen evidence](https://github.com/ml-circuits-research/sop-to-action/tree/main/eval/fixtures/operator-ownership-transfer)
 
-All **402 tests** and **1,510 intermediate cases** pass across eleven named stages. Earlier answer/surface panels each gain one verified division answer; all 138 supplied-text/effect cases retain their verdicts. The broad **1,368-turn** replay preserves all public replies and statuses, with 46 complete paths. This is an authored arithmetic gain with no observed broad delivery gain.
+That release passed **402 tests** and **1,510 intermediate cases** across eleven named stages. Earlier answer/surface panels each gained one verified division answer; all 138 supplied-text/effect cases retained their verdicts. The broad **1,368-turn** replay preserved all public replies and statuses, with 46 complete paths. This was an authored arithmetic gain with no observed broad delivery gain.
 
 
 

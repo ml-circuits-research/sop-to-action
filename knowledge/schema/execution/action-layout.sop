@@ -1,0 +1,47 @@
+@tool.action_layout_policy core.type of=tool.action_layout_policy closed=true
+@tool.action_layout_policy.open core.slot of=tool.action_layout_policy key=open kind=string many=true
+@tool.action_layout_policy.close core.slot of=tool.action_layout_policy key=close kind=string many=true
+@tool.action_layout_policy.gap core.slot of=tool.action_layout_policy key=gap kind=string many=true
+@tool.action_layout_policy.terminal core.slot of=tool.action_layout_policy key=terminal kind=string many=true
+
+@tool.action_argument_source core.type of=tool.action_argument_source closed=true
+@tool.action_argument_source.role core.slot of=tool.action_argument_source key=role kind=ref type=sem.action_role_spec required=true
+@tool.action_argument_source.owner core.slot of=tool.action_argument_source key=owner kind=ref type=syntax.nominal type=syntax.coordination required=true
+@tool.action_argument_source.anchor core.slot of=tool.action_argument_source key=anchor kind=ref type=turn.lexical_span many=true required=true
+@tool.action_argument_source.codec core.slot of=tool.action_argument_source key=codec enum=quoted enum=field required=true
+
+@tool.verify_action_layout core.type of=tool.verify_action_layout closed=true
+@tool.verify_action_layout.turn core.slot of=tool.verify_action_layout key=turn kind=ref type=turn.input required=true
+@tool.verify_action_layout.policy core.slot of=tool.verify_action_layout key=policy kind=ref type=tool.action_layout_policy required=true
+@tool.verify_action_layout.action core.slot of=tool.verify_action_layout key=action kind=ref type=syntax.clause required=true
+@tool.verify_action_layout.header core.slot of=tool.verify_action_layout key=header kind=ref type=turn.lexical_span many=true required=true
+@tool.verify_action_layout.argument core.slot of=tool.verify_action_layout key=argument kind=ref type=tool.action_argument_source many=true required=true
+@tool.verify_action_layout.region_query core.slot of=tool.verify_action_layout key=region_query kind=ref type=tool.request_region
+@tool.verify_action_layout.input core.slot of=tool.verify_action_layout key=input kind=ref type=turn.input type=tool.action_layout_policy type=tool.action_argument_source type=sem.action_role_spec type=turn.lexical_span type=syntax.clause type=syntax.nominal type=syntax.relation type=syntax.coordination type=tool.request_region type=tool.request_region_policy many=true required=true
+
+@tool.action_layout_result core.type of=tool.action_layout_result closed=true
+@tool.action_layout_result.query core.slot of=tool.action_layout_result key=query kind=ref type=tool.verify_action_layout required=true
+@tool.action_layout_result.turn core.slot of=tool.action_layout_result key=turn kind=ref type=turn.input required=true
+@tool.action_layout_result.policy core.slot of=tool.action_layout_result key=policy kind=ref type=tool.action_layout_policy required=true
+@tool.action_layout_result.action core.slot of=tool.action_layout_result key=action kind=ref type=syntax.clause required=true
+@tool.action_layout_result.region_query core.slot of=tool.action_layout_result key=region_query kind=ref type=tool.request_region
+@tool.action_layout_result.status core.slot of=tool.action_layout_result key=status enum=verified enum=invalid enum=limit required=true
+@tool.action_layout_result.value core.slot of=tool.action_layout_result key=value kind=ref type=tool.action_source_value many=true
+
+@tool.action_source_value core.type of=tool.action_source_value closed=true
+@tool.action_source_value.query core.slot of=tool.action_source_value key=query kind=ref type=tool.verify_action_layout required=true
+@tool.action_source_value.layout core.slot of=tool.action_source_value key=layout kind=ref type=tool.action_layout_result required=true
+@tool.action_source_value.turn core.slot of=tool.action_source_value key=turn kind=ref type=turn.input required=true
+@tool.action_source_value.policy core.slot of=tool.action_source_value key=policy kind=ref type=tool.action_layout_policy required=true
+@tool.action_source_value.action core.slot of=tool.action_source_value key=action kind=ref type=syntax.clause required=true
+@tool.action_source_value.region_query core.slot of=tool.action_source_value key=region_query kind=ref type=tool.request_region
+@tool.action_source_value.argument core.slot of=tool.action_source_value key=argument kind=ref type=tool.action_argument_source required=true
+@tool.action_source_value.role core.slot of=tool.action_source_value key=role kind=ref type=sem.action_role_spec required=true
+@tool.action_source_value.owner core.slot of=tool.action_source_value key=owner kind=ref type=syntax.nominal type=syntax.coordination required=true
+@tool.action_source_value.anchor core.slot of=tool.action_source_value key=anchor kind=ref type=turn.lexical_span many=true required=true
+@tool.action_source_value.codec core.slot of=tool.action_source_value key=codec enum=quoted enum=field required=true
+@tool.action_source_value.start core.slot of=tool.action_source_value key=start kind=integer min=0 required=true
+@tool.action_source_value.end core.slot of=tool.action_source_value key=end kind=integer min=1 required=true
+@tool.action_source_value.text core.slot of=tool.action_source_value key=text kind=string required=true
+@tool.action_source_value.container_start core.slot of=tool.action_source_value key=container_start kind=integer min=0 required=true
+@tool.action_source_value.container_end core.slot of=tool.action_source_value key=container_end kind=integer min=1 required=true

@@ -36,6 +36,28 @@
   input_type=turn.input input_type=turn.context input_type=turn.passage input_type=turn.lexical_span input_type=session.focus input_type=graph.value_class input_type=sem.reference_form
   internal_type=sem.candidate_license internal_type=sem.antecedent_anchor internal_type=sem.antecedent_scope_block output_type=sem.reference_site output_type=sem.mention output_type=sem.reference_candidate output_type=sem.reference internal_type=sem.candidate_set output_type=sem.resolution_state
 
+  # Source-backed action argument roles.
+  rule_world=action-application/layout-query.sop
+  rule_world=action-application/roles.sop
+  rule_world=syntax-to-semantics/action-application.sop
+  binding_world=action-layout/bindings.sop
+  context_world=preferences/defaults/action-application.sop
+  context_world=preferences/defaults/action-layout.sop
+  internal_type=ground.application_governor
+  internal_type=ground.application_role
+  internal_type=ground.application_shape
+  internal_type=tool.verify_action_layout
+  output_type=tool.action_argument_source
+  output_type=tool.action_layout_result
+  output_type=tool.action_source_value
+  input_type=sem.action_frame
+  input_type=sem.action_port_map
+  input_type=sem.action_role_spec
+  input_type=tool.action_layout_policy
+
+  # Source-backed action argument roles.
+  internal_type=ground.application_scope
+
 @analyze-expression wire.stage
   name=expression_analysis entry=exec.graph interface=graph_rewrite after=syntax_to_semantics optional_output=true
   input_schema=semantics output_schema=expression_analysis
@@ -88,6 +110,33 @@
   output_type=expr.token
   diagnostic_type=ground.expression diagnostic_type=ground.answer_content_scope
 
+  # Source-backed action argument roles.
+  rule_world=action-application/layout-query.sop
+  rule_world=action-application/layout.sop
+  rule_world=action-application/roles.sop
+  rule_world=expression-analysis/action-application.sop
+  binding_world=action-layout/bindings.sop
+  context_world=preferences/defaults/action-application.sop
+  context_world=preferences/defaults/action-layout.sop
+  input_type=sem.action_frame
+  input_type=sem.action_port_map
+  input_type=sem.action_role_spec
+  input_type=tool.action_argument_source
+  input_type=tool.action_layout_policy
+  input_type=tool.action_layout_result
+  input_type=tool.action_source_value
+  input_type=tool.verify_action_layout
+  internal_type=ground.application_governor
+  internal_type=ground.application_layout
+  internal_type=ground.application_role
+  internal_type=ground.application_shape
+  internal_type=tool.action_layout_result
+  internal_type=tool.action_source_value
+  internal_type=tool.verify_action_layout
+
+  # Source-backed action argument roles.
+  internal_type=ground.application_scope
+
 @validate-expression wire.stage
   name=expression_validation entry=exec.graph interface=graph_rewrite after=expression_analysis optional_output=true
   input_schema=expression_analysis output_schema=validated_expression
@@ -122,6 +171,42 @@
   output_type=ground.expression_token_proof
   output_type=ground.expression_verified
   diagnostic_type=ground.expression_ir_conflict
+
+  # Source-backed action argument roles.
+  rule_world=action-application/layout.sop
+  rule_world=action-application/roles.sop
+  rule_world=expression-validation/action-application.sop
+  context_world=preferences/defaults/action-application.sop
+  context_world=preferences/defaults/action-layout.sop
+  input_type=sem.action_frame
+  input_type=sem.action_port_map
+  input_type=sem.action_role_spec
+  input_type=sem.answer_obligation
+  input_type=syntax.clause
+  input_type=syntax.coordination
+  input_type=syntax.nominal
+  input_type=syntax.relation
+  input_type=tool.action_argument_source
+  input_type=tool.action_layout_policy
+  input_type=tool.action_layout_result
+  input_type=tool.action_source_value
+  input_type=tool.verify_action_layout
+  input_type=turn.lexical_span
+  output_type=ground.application_value_proof
+  output_type=ground.application_verified
+  internal_type=ground.application_governor
+  internal_type=ground.application_layout
+  internal_type=ground.application_role
+  internal_type=ground.application_shape
+
+  # Source-backed action argument roles.
+  rule_world=action-application/anchor-coordinates.sop
+  rule_world=expression-validation/action-anchors.sop
+  input_type=tool.request_region
+  output_type=ground.application_anchor_proof
+  internal_type=ground.application_anchor_binding
+  internal_type=ground.application_anchor_use
+  internal_type=ground.application_scope
 
 @syntax wire.stage
   name=syntax_to_plan entry=exec.graph interface=graph_rewrite after=expression_validation
@@ -281,6 +366,42 @@
   diagnostic_type=sem.request_residual
   internal_type=sem.reshape_preservation_tail internal_type=ground.reshape_preservation internal_type=ground.reshape_frame internal_type=ground.reshape_scope internal_type=ground.reshape_count output_type=plan.reshape_goal
 
+  # Source-backed action argument roles.
+  rule_world=action-application/layout.sop
+  rule_world=action-application/roles.sop
+  rule_world=syntax-to-plan/action-application.sop
+  context_world=preferences/defaults/action-application.sop
+  context_world=preferences/defaults/action-layout.sop
+  input_type=ground.application_value_proof
+  input_type=ground.application_verified
+  input_type=sem.action_frame
+  input_type=sem.action_port_map
+  input_type=sem.action_role_spec
+  input_type=tool.action_argument_source
+  input_type=tool.action_layout_policy
+  input_type=tool.action_layout_result
+  input_type=tool.action_source_value
+  input_type=tool.verify_action_layout
+  diagnostic_type=ground.application_authority
+  internal_type=ground.application_authority
+  internal_type=ground.application_governor
+  internal_type=ground.application_layout
+  internal_type=ground.application_operand
+  internal_type=ground.application_role
+  internal_type=ground.application_shape
+  internal_type=ground.application_value_replayed
+  internal_type=ground.expression_compile_permission
+
+  # Source-backed action argument roles.
+  rule_world=action-application/anchor-coordinates.sop
+  rule_world=syntax-to-plan/action-anchors.sop
+  input_type=ground.application_anchor_proof
+  internal_type=ground.application_anchor_binding
+  internal_type=ground.application_anchor_replayed
+  internal_type=ground.application_anchor_use
+  internal_type=ground.application_anchors_replayed
+  internal_type=ground.application_scope
+
 @refine wire.stage
   name=plan_refinement entry=exec.graph interface=graph_rewrite after=syntax_to_plan
   input_schema=goal output_schema=plan
@@ -427,6 +548,11 @@
   internal_type=tool.verify_span_map output_type=tool.span_map_result
   require_on_input="tool.reshape_result status=reshape_found => tool.span_map_result"
 
+  # Source-backed action argument roles.
+  input_type=ground.application_authority
+  input_type=tool.request_region_result
+  internal_type=ground.answer_arithmetic_goal
+
 @select wire.stage
   name=result_to_reply entry=exec.graph interface=graph_rewrite after=effect_verification
   input_schema=verified_result output_schema=message
@@ -497,6 +623,11 @@
   input_type=plan.reshape_effect_profile input_type=tool.span_map_policy
   context_world=preferences/defaults/reshape-effect-check.sop context_world=preferences/defaults/span-map.sop
   diagnostic_type=sem.realized_effect
+
+  # Source-backed action argument roles.
+  input_type=ground.application_authority
+  input_type=tool.request_region_result
+  internal_type=ground.answer_arithmetic_goal
 
 @speak wire.stage
   name=realization entry=exec.graph interface=graph_rewrite after=result_to_reply

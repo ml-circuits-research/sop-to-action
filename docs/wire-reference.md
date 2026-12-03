@@ -1192,6 +1192,7 @@ Grounded source candidate. Its exact text, original turn, and bounds support a s
 | `end` | 0–1 | integer ≥ 1 | Exclusive absolute UTF-16 end of the captured expression. |
 | `scope` | 0–1 | ref to `ground.answer_content_scope` | Provisional content region, if a separate answer format was supplied. |
 | `question_start` | 0–1 | integer | UTF-16 start of the opening question marker when the admitted expression frame is interrogative. The planner aligns it with the original clause before classifying prelude context. |
+| `application_value` | 0–1 | ref to `tool.action_source_value` | Argument-role occurrence supplying this independent numeric parse. Its full application must close before it can compile. |
 
 ### `plan.arithmetic_node`
 
@@ -1208,7 +1209,7 @@ One node of the expression tree. A literal carries `literal`. A binary operation
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
-| `source` | 1 | ref to `ground.expression` | Expression and grounding provenance. |
+| `source` | 1 | ref to `ground.expression` or `ground.application_authority` | Provenance for a closed expression or a closed application with ordered argument roles. |
 | `root` | 1 | ref to `plan.arithmetic_node` | Root of the expression tree. |
 | `presentation` | 1 | `plain`, `bare` | Presentation requested by the grounding rule. |
 | `parse` | 0–1 | ref to `expr.parse_result` | Original neutral parse authorized by SOP. Legacy staged plan fixtures may omit it. |
@@ -1297,7 +1298,7 @@ Common slots inherited by both the goal and the step.
 
 ### `plan.text_goal`
 
-Inherits `plan.text_payload` and adds two provenance references.
+Inherits `plan.text_payload` and adds provenance references.
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
@@ -1306,6 +1307,7 @@ Inherits `plan.text_payload` and adds two provenance references.
 | `argument` | 0–1 | string | Literal substring to count or text to insert. Required by those two modes. |
 | `source` | 1 | ref to `turn.input` | Original turn containing the command and payload. |
 | `syntax` | 1 | ref to `syntax.clause` | Clause supplying syntactic evidence for the command. |
+| `application` | 0–1 | ref to `ground.application_authority` | Shared ordered argument authority when the command is compiled as an application. |
 
 ### `ground.text_candidate`
 
@@ -1318,6 +1320,7 @@ Internal grounding candidate. Inherits all `plan.text_goal` slots and adds none.
 | `argument` | 0–1 | string | Literal substring to count or text to insert. Required by those two modes. |
 | `source` | 1 | ref to `turn.input` | Original turn containing the command and payload. |
 | `syntax` | 1 | ref to `syntax.clause` | Clause supplying syntactic evidence for the command. |
+| `application` | 0–1 | ref to `ground.application_authority` | Shared ordered argument authority when the command is compiled as an application. |
 
 ### `plan.text_step`
 
@@ -3454,10 +3457,10 @@ A rule needs at least one `emit`, `update`, or `consume`. Selectors omit the lea
 ```
 
 - **Positive joins.** The selector type chooses a wire type. A bare field tests decoded values. Constants compare case-insensitively. A variable binds the decoded value on its first occurrence and compares subsequent bindings exactly. `id` addresses the wire ID. Each repeated selector is joined to the current binding.
-- **Virtual fields.** `first.` and `last.` select an end of an ordered attribute. `all.` returns its full ordered list and `rest.` drops the first item. `count.` gives its length, including zero. `fold.` gives lowercase values. `next.` gives the safe-integer successor of a single integer value. `field.var.NAME` reads the attribute named by a bound scalar variable and `count.field.var.NAME` counts its values.
+- **Virtual fields.** `first.` and `last.` select an end of an ordered attribute. `all.` returns its full ordered list and `rest.` drops the first item. `count.` gives its length, including zero. `fold.` gives lowercase values. `next.` gives the safe-integer successor of a single integer value. `field.var.NAME` reads the attribute named by a bound scalar variable. `all.field.var.NAME` preserves its full ordered value list and `count.field.var.NAME` counts its values.
 - **Comparisons in the core interpreter.** `matches.` applies a constant JavaScript regular expression with `iu` flags. `capture.` uses such a regex to bind named groups. `different.` tests inequality with a literal or an already bound variable. `adjacent.` takes a quoted pair of variables and binds neighboring values. `before.` compares a scalar with a bound scalar in lexical order. `less.` tests strict numeric order against an already bound scalar. Both projections must supply exactly one decimal integer with an optional minus sign and at most 128 digits. Comparisons use exact integer arithmetic beyond the JavaScript safe-integer range. A missing, multi-valued, or noninteger projection does not match. Use `less.last=?first` to compare ordinal fields. `inside.` tests exact membership in a bound list or a quoted nonempty set of SOP literal tokens. `outside.` tests absence from a bound list. `range.` tests a decimal integer against two inclusive integer bounds in a quoted string, in lower-to-upper order. Bounds may be negative and comparisons use exact integer arithmetic. These operators can address virtual fields, as in `inside.fold.auxiliary=?modals` and `range.count.dependent="0 2"`.
 - **Negative guards.** Each `unless` checks the circuit snapshot at the start of its numeric stratum with the positive binding. Wires emitted in the same stratum can feed later positive matches. They do not enter the negative snapshot.
-- **Outputs.** `ref.field` writes one reference, `refs.field` expands an ordered list into references, `string.field` forces a string, and repeated `words.field` joins scalar or list parts with spaces. A plain field writes a scalar, with explicit literal token kinds preserved and variable scalars encoded by the emitter. `as=?name` binds a generated ID for references elsewhere in the same firing. `at` addresses an already matched ID. Each output accepts at most one of these address fields. Replacements and consumption require a matched witness.
+- **Outputs.** `ref.field` writes one reference, `refs.field` expands an ordered list into references, `string.field` forces a string, `strings.field` expands an ordered list into string values, `atoms.field` expands one into atom values, and repeated `words.field` joins scalar or list parts with spaces. A plain field writes a scalar, with explicit literal token kinds preserved and variable scalars encoded by the emitter. `as=?name` binds a generated ID for references elsewhere in the same firing. `at` addresses an already matched ID. Each output accepts at most one of these address fields. Replacements and consumption require a matched witness.
 - **Preflight and execution.** Read patterns must use declared input, internal, or output types. Writes must use declared internal or output types. Statically named fields must be allowed by the closed schema. Dynamically selected fields resolve at runtime. The wave executor enforces the stage write and retraction signature, and the stage validates its typed inputs, outputs, and references. Rules run under the firing budget. Firings record rule IDs, matched wire IDs, and produced and consumed wires for replay.
 
 These selector fragments use the installed `graph.value_class`, `syntax.clause`, and `syntax.nominal` fields.
@@ -4547,3 +4550,362 @@ Internal planner evidence that an original clause belongs to the bounded context
 | `anchor` | 1 | ref to `turn.lexical_span` | Original predicate or discourse occurrence before the question. |
 | `parent` | 0–1 | ref to `syntax.clause` | Verified declarative governor of a nonfinite context predicate. |
 | `edge` | 0–1 | ref to `syntax.relation` | Original unmarked attachment for that predicate. |
+
+
+## Source-backed action applications
+
+### `sem.action_role_spec`
+
+Declares a meaning-bearing role and the syntax and source codec that can bind it.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `role` | 1 | atom | Declared role identity or the role specification for the original argument. |
+| `port` | 1 | `object`, `marked` | Source grammar port of the role. |
+| `codec` | 1 | `field`, `quoted` | Source layout interpretation for the argument interval. |
+| `marker` | 0+ | string | Licensed relation marker or its original lexical occurrence. |
+| `governor` | 0+ | `action`, `object`, `wrapper` | Declared alternative owner of the marked relation. |
+| `wrapper` | 0+ | string | Licensed nominal wrapper or its actual syntax occurrence. |
+| `wrapper_marker` | 0–1 | string | Marker connecting the nominal wrapper to its payload. |
+| `ambiguous` | 0–1 | boolean | Whether an original ambiguous marked attachment can qualify under this complete frame, subject to native source verification. |
+
+### `sem.action_port_map`
+
+Maps semantic roles into operation inputs. For arithmetic, first and second are left and right. For counting, first is the text source and second is the needle.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `first` | 1 | ref to `sem.action_role_spec` | Role mapped to the first tool input, or its verified source value. |
+| `second` | 1 | ref to `sem.action_role_spec` | Role mapped to the second tool input, or its verified source value. |
+| `family` | 1 | `arithmetic`, `text` | Installed operation family selected by the mapping. |
+| `operation` | 1 | `add`, `subtract`, `multiply`, `divide`, `count` | Installed operation selected by the mapping. |
+
+### `sem.action_frame`
+
+Declares a binary action frame. Adding an affirmative verb and independently supported role and capability policies uses the same compiler.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `object` | 1 | ref to `sem.action_role_spec` | Direct-port specification, original role, or its verified source value. |
+| `marked` | 1 | ref to `sem.action_role_spec` | Marked-port specification, original role, or its verified source value. |
+| `mapping` | 1 | ref to `sem.action_port_map` | Declared tool port mapping for the action. |
+| `layout_policy` | 1 | ref to `tool.action_layout_policy` | Source geometry policy selected by the frame. |
+| `verb` | 1+ | string | Folded command form licensed by the frame. |
+
+### `ground.application_role`
+
+One original syntax port and its exact lexical occurrence. A wrapper contributes its original edge and header anchors.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `clause` | 1 | ref to `syntax.clause` | Original governing action clause. |
+| `turn` | 1 | ref to `turn.input` | Current unmodified input turn. |
+| `frame` | 1 | ref to `sem.action_frame` | Declared action frame matched by the governing clause. |
+| `spec` | 1 | ref to `sem.action_role_spec` | Policy used to resolve this operand role. |
+| `owner` | 1 | ref to `syntax.nominal` | Original syntax owner of this argument interval. |
+| `anchor` | 1 | ref to `turn.lexical_span` | Original lexical occurrence within the source operand. |
+| `wrapper` | 0–1 | ref to `syntax.nominal` | Licensed nominal wrapper or its actual syntax occurrence. |
+| `wrapper_head` | 0–1 | ref to `turn.lexical_span` | Original lexical occurrence of the nominal wrapper head. |
+| `edge` | 0–1 | ref to `syntax.relation` | Original clause or wrapper relation used to bind this role. |
+| `marker` | 0–1 | ref to `turn.lexical_span` | Licensed relation marker or its original lexical occurrence. |
+
+### `ground.application_shape`
+
+Closed affirmative syntax shape keyed to both roles. Native byte coverage is checked separately.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `clause` | 1 | ref to `syntax.clause` | Original governing action clause. |
+| `turn` | 1 | ref to `turn.input` | Current unmodified input turn. |
+| `frame` | 1 | ref to `sem.action_frame` | Declared action frame matched by the governing clause. |
+| `verb` | 1 | ref to `turn.lexical_span` | Folded command form licensed by the frame. |
+| `object` | 1 | ref to `ground.application_role` | Direct-port specification, original role, or its verified source value. |
+| `marked` | 1 | ref to `ground.application_role` | Marked-port specification, original role, or its verified source value. |
+| `region_query` | 0–1 | ref to `tool.request_region` | Optional verified read of the content prefix before a separate presenter. |
+
+### `ground.application_layout`
+
+Internal exact join from the reconstructed syntax to the prior native layout and argument outputs.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `shape` | 1 | ref to `ground.application_shape` | Reconstructed current action syntax shape. |
+| `query` | 1 | ref to `tool.verify_action_layout` | Original source-layout activation. |
+| `layout` | 1 | ref to `tool.action_layout_result` | Original native source-layout result. |
+| `object` | 1 | ref to `tool.action_source_value` | Direct-port specification, original role, or its verified source value. |
+| `marked` | 1 | ref to `tool.action_source_value` | Marked-port specification, original role, or its verified source value. |
+
+### `ground.application_operand`
+
+A validated numeric argument tied to one original source role and one neutral parse root. The initial policy admits one decimal or declared number-word literal, with one supported unary sign.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `layout` | 1 | ref to `ground.application_layout` | Original native source-layout result. |
+| `value` | 1 | ref to `tool.action_source_value` | Source argument result or proved value inventory. |
+| `request` | 1 | ref to `ground.expression` | Grounded neutral parser request for this operand. |
+| `root` | 1 | ref to `expr.node` | Root of the independently parsed operand tree. |
+| `result` | 1 | ref to `expr.parse_result` | Neutral parse result authorized for compilation. |
+| `literal` | 1 | string | Normalized literal carried by the validated operand tree. |
+
+### `ground.application_authority`
+
+Complete action frame and ordered argument proof after planner replay. By itself, it grants no authority to compile an unverified numeric operand.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Current unmodified input turn. |
+| `clause` | 1 | ref to `syntax.clause` | Original governing action clause. |
+| `frame` | 1 | ref to `sem.action_frame` | Declared action frame matched by the governing clause. |
+| `mapping` | 1 | ref to `sem.action_port_map` | Declared tool port mapping for the action. |
+| `query` | 1 | ref to `tool.verify_action_layout` | Original source-layout activation. |
+| `layout` | 1 | ref to `tool.action_layout_result` | Original native source-layout result. |
+| `first` | 1 | ref to `tool.action_source_value` | Role mapped to the first tool input, or its verified source value. |
+| `second` | 1 | ref to `tool.action_source_value` | Role mapped to the second tool input, or its verified source value. |
+| `region_query` | 0–1 | ref to `tool.request_region` | Optional verified read of the content prefix before a separate presenter. |
+
+### `ground.application_governor`
+
+Internal licensed governor alternative for a marked role. Its original ownership is still checked against the relation.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `frame` | 1 | ref to `sem.action_frame` | Declared action frame matched by the governing clause. |
+| `spec` | 1 | ref to `sem.action_role_spec` | Policy used to resolve this operand role. |
+| `clause` | 1 | ref to `syntax.clause` | Original governing action clause. |
+| `nominal` | 1 | ref to `syntax.clause` or `syntax.nominal` | Original clause or nominal governor licensed for the marked role. |
+
+### `ground.expression_compile_permission`
+
+Internal permission to allocate arithmetic nodes after the original expression or both operands of a complete application are authorized.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `result` | 1 | ref to `expr.parse_result` | Neutral parse result authorized for compilation. |
+
+### `ground.application_verified`
+
+Validation-stage seal produced when two separately scoped native activations agree. Inherits the application authority fields and additionally records the original input inventories.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Current unmodified input turn. |
+| `clause` | 1 | ref to `syntax.clause` | Original governing action clause. |
+| `frame` | 1 | ref to `sem.action_frame` | Declared action frame matched by the governing clause. |
+| `mapping` | 1 | ref to `sem.action_port_map` | Declared tool port mapping for the action. |
+| `query` | 1 | ref to `tool.verify_action_layout` | Original source-layout activation. |
+| `layout` | 1 | ref to `tool.action_layout_result` | Original native source-layout result. |
+| `first` | 1 | ref to `tool.action_source_value` | Role mapped to the first tool input, or its verified source value. |
+| `second` | 1 | ref to `tool.action_source_value` | Role mapped to the second tool input, or its verified source value. |
+| `region_query` | 0–1 | ref to `tool.request_region` | Optional verified read of the content prefix before a separate presenter. |
+| `input_text` | 1 | string | Complete unchanged turn text. Planning rechecks exact equality so additional instructions outside the operand slices invalidate the seal. |
+| `family` | 1 | `arithmetic`, `text` | Installed operation family in the sealed port mapping. |
+| `operation` | 1 | `add`, `subtract`, `multiply`, `divide`, `count` | Exact installed operation in the sealed mapping. |
+| `object` | 1 | ref to `tool.action_source_value` | Direct-port specification, original role, or its verified source value. |
+| `marked` | 1 | ref to `tool.action_source_value` | Marked-port specification, original role, or its verified source value. |
+| `argument` | 1+ | ref to `tool.action_argument_source` | Supplied argument descriptor or ordered descriptor inventory. |
+| `header` | 1+ | ref to `turn.lexical_span` | Original verb and relation-marker occurrences, including any nominal wrapper head. |
+| `input` | 1+ | ref | Exact referenced operand inventory used by the source-layout verification. |
+
+### `ground.application_value_proof`
+
+Validation-stage seal for an individual argument. Inherits the complete native source value tuple.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `query` | 1 | ref to `tool.verify_action_layout` | Original source-layout activation. |
+| `layout` | 1 | ref to `tool.action_layout_result` | Original native source-layout result. |
+| `turn` | 1 | ref to `turn.input` | Current unmodified input turn. |
+| `policy` | 1 | ref to `tool.action_layout_policy` | Declared source geometry policy used by the native tool. |
+| `action` | 1 | ref to `syntax.clause` | Original governing action clause. |
+| `region_query` | 0–1 | ref to `tool.request_region` | Optional verified read of the content prefix before a separate presenter. |
+| `argument` | 1 | ref to `tool.action_argument_source` | Supplied argument descriptor or ordered descriptor inventory. |
+| `role` | 1 | ref to `sem.action_role_spec` | Declared role identity or the role specification for the original argument. |
+| `owner` | 1 | ref to `syntax.nominal` or `syntax.coordination` | Original syntax owner of this argument interval. |
+| `anchor` | 1+ | ref to `turn.lexical_span` | Original lexical occurrence within the source operand. |
+| `codec` | 1 | `quoted`, `field` | Source layout interpretation for the argument interval. |
+| `start` | 1 | integer | Inclusive UTF-16 start of the unchanged payload. |
+| `end` | 1 | integer | Exclusive UTF-16 end of the unchanged payload. |
+| `text` | 1 | string | Unchanged original source payload. |
+| `container_start` | 1 | integer | Inclusive UTF-16 start of the complete operand container. |
+| `container_end` | 1 | integer | Exclusive UTF-16 end of the complete operand container. |
+| `origin` | 1 | ref to `tool.action_source_value` | Original input wire whose exact tuple is preserved or replayed. |
+
+### `ground.application_value_replayed`
+
+Internal planner proof that a current raw argument exactly matches its validation-stage seal.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `origin` | 1 | ref to `tool.action_source_value` | Original input wire whose exact tuple is preserved or replayed. |
+| `layout` | 1 | ref to `tool.action_layout_result` | Original native source-layout result. |
+
+### `ground.application_scope`
+
+Internal original-turn scope. A separate recognized presentation clause contributes its own exact syntax and region query.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Current unmodified input turn. |
+| `clause` | 1 | ref to `syntax.clause` | Original governing action clause. |
+| `region_query` | 0–1 | ref to `tool.request_region` | Optional verified read of the content prefix before a separate presenter. |
+| `presenter` | 0–1 | ref to `syntax.clause` | Separate clause carrying the answer-format request. |
+| `format` | 0–1 | ref to `syntax.nominal` | Original nominal expressing the requested format. |
+| `relation` | 0+ | ref to `syntax.relation` | Original edges accounted for by the presentation request. |
+
+### `ground.answer_arithmetic_goal`
+
+Internal link from the selected arithmetic goal to the content clause supplying a verified presentation obligation.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `goal` | 1 | ref to `plan.arithmetic_goal` | Selected arithmetic goal that can supply a result. |
+| `clause` | 1 | ref to `syntax.clause` | Original governing action clause. |
+
+### `tool.action_layout_policy`
+
+Paired punctuation and allowed inter-part and terminal marks for generic source geometry.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `open` | 0+ | string | Allowed opening delimiter in paired declaration order. |
+| `close` | 0+ | string | Closing delimiter paired with the corresponding opening delimiter. |
+| `gap` | 0+ | string | Literal punctuation allowed in a gap between anchored source parts. |
+| `terminal` | 0+ | string | Literal punctuation allowed after the final anchored source part. |
+
+### `tool.action_argument_source`
+
+Original argument descriptor for a declared role. It identifies syntax and lexical anchors without interpreting the value.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `role` | 1 | ref to `sem.action_role_spec` | Declared role identity or the role specification for the original argument. |
+| `owner` | 1 | ref to `syntax.nominal` or `syntax.coordination` | Original syntax owner of this argument interval. |
+| `anchor` | 1+ | ref to `turn.lexical_span` | Original lexical occurrence within the source operand. |
+| `codec` | 1 | `quoted`, `field` | Source layout interpretation for the argument interval. |
+
+### `tool.verify_action_layout`
+
+Activation that checks full raw source coverage and binds each supplied argument interval. It supports a bounded prefix for a separately witnessed presentation clause.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Current unmodified input turn. |
+| `policy` | 1 | ref to `tool.action_layout_policy` | Declared source geometry policy used by the native tool. |
+| `action` | 1 | ref to `syntax.clause` | Original governing action clause. |
+| `header` | 1+ | ref to `turn.lexical_span` | Original verb and relation-marker occurrences, including any nominal wrapper head. |
+| `argument` | 1+ | ref to `tool.action_argument_source` | Supplied argument descriptor or ordered descriptor inventory. |
+| `region_query` | 0–1 | ref to `tool.request_region` | Optional verified read of the content prefix before a separate presenter. |
+| `input` | 1+ | ref to `turn.input` or `tool.action_layout_policy` or `tool.action_argument_source` or `sem.action_role_spec` or `turn.lexical_span` or `syntax.clause` or `syntax.nominal` or `syntax.relation` or `syntax.coordination` or `tool.request_region` or `tool.request_region_policy` | Exact referenced operand inventory used by the source-layout verification. |
+
+### `tool.action_layout_result`
+
+Native geometry result. Successful values follow descriptor order.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `query` | 1 | ref to `tool.verify_action_layout` | Original source-layout activation. |
+| `turn` | 1 | ref to `turn.input` | Current unmodified input turn. |
+| `policy` | 1 | ref to `tool.action_layout_policy` | Declared source geometry policy used by the native tool. |
+| `action` | 1 | ref to `syntax.clause` | Original governing action clause. |
+| `region_query` | 0–1 | ref to `tool.request_region` | Optional verified read of the content prefix before a separate presenter. |
+| `status` | 1 | `verified`, `invalid`, `limit` | Native layout outcome. |
+| `value` | 0+ | ref to `tool.action_source_value` | Source argument result or proved value inventory. |
+
+### `tool.action_source_value`
+
+Exact source bytes of one operand. The container includes any surrounding quote marks, while the payload retains its original interior bytes.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `query` | 1 | ref to `tool.verify_action_layout` | Original source-layout activation. |
+| `layout` | 1 | ref to `tool.action_layout_result` | Original native source-layout result. |
+| `turn` | 1 | ref to `turn.input` | Current unmodified input turn. |
+| `policy` | 1 | ref to `tool.action_layout_policy` | Declared source geometry policy used by the native tool. |
+| `action` | 1 | ref to `syntax.clause` | Original governing action clause. |
+| `region_query` | 0–1 | ref to `tool.request_region` | Optional verified read of the content prefix before a separate presenter. |
+| `argument` | 1 | ref to `tool.action_argument_source` | Supplied argument descriptor or ordered descriptor inventory. |
+| `role` | 1 | ref to `sem.action_role_spec` | Declared role identity or the role specification for the original argument. |
+| `owner` | 1 | ref to `syntax.nominal` or `syntax.coordination` | Original syntax owner of this argument interval. |
+| `anchor` | 1+ | ref to `turn.lexical_span` | Original lexical occurrence within the source operand. |
+| `codec` | 1 | `quoted`, `field` | Source layout interpretation for the argument interval. |
+| `start` | 1 | integer | Inclusive UTF-16 start of the unchanged payload. |
+| `end` | 1 | integer | Exclusive UTF-16 end of the unchanged payload. |
+| `text` | 1 | string | Unchanged original source payload. |
+| `container_start` | 1 | integer | Inclusive UTF-16 start of the complete operand container. |
+| `container_end` | 1 | integer | Exclusive UTF-16 end of the complete operand container. |
+
+### `ground.application_anchor_use`
+
+Internal occurrence membership in an action layout query.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `query` | 1 | ref to `tool.verify_action_layout` | Original source-layout activation. |
+| `layout` | 1 | ref to `tool.action_layout_result` | Original native source-layout result. |
+| `origin` | 1 | ref to `turn.lexical_span` | Original input wire whose exact tuple is preserved or replayed. |
+
+### `ground.application_anchor_binding`
+
+Internal geometry and exact syntax-field evidence for one layout header or role occurrence. Inherits all original lexical span coordinates.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | reference | Original user turn. |
+| `source` | 1 | reference | Upstream clause, nominal, relation or coordination owning the field. |
+| `field` | 1 | atom | Lexical slot in that syntax wire. |
+| `occurrence` | 1 | integer | One-based occurrence of this field on this wire. |
+| `first` | 1 | integer | Zero-based index of the first word in the upstream tokenizer. |
+| `last` | 1 | integer | Inclusive index of the last word. |
+| `start` | 1 | integer | Starting UTF-16 offset in the turn. |
+| `end` | 1 | integer | Exclusive UTF-16 offset. |
+| `text` | 1 | string | Original text between the offsets. |
+| `last_start` | 0–1 | integer ≥ 0 | UTF-16 start of the final aligned token. Existing span-only fixtures may omit it. |
+| `penultimate_end` | 0–1 | integer ≥ 1 | UTF-16 end of the penultimate token in a span containing multiple tokens. |
+| `query` | 1 | ref to `tool.verify_action_layout` | Original source-layout activation. |
+| `layout` | 1 | ref to `tool.action_layout_result` | Original native source-layout result. |
+| `origin` | 1 | ref to `turn.lexical_span` | Original input wire whose exact tuple is preserved or replayed. |
+| `owner_value` | 1+ | string | Exact ordered values of the original syntax field supplying the occurrence. |
+
+### `ground.application_anchor_proof`
+
+Validation-stage seal for one original layout occurrence. Inherits the full anchor binding.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | reference | Original user turn. |
+| `source` | 1 | reference | Upstream clause, nominal, relation or coordination owning the field. |
+| `field` | 1 | atom | Lexical slot in that syntax wire. |
+| `occurrence` | 1 | integer | One-based occurrence of this field on this wire. |
+| `first` | 1 | integer | Zero-based index of the first word in the upstream tokenizer. |
+| `last` | 1 | integer | Inclusive index of the last word. |
+| `start` | 1 | integer | Starting UTF-16 offset in the turn. |
+| `end` | 1 | integer | Exclusive UTF-16 offset. |
+| `text` | 1 | string | Original text between the offsets. |
+| `last_start` | 0–1 | integer ≥ 0 | UTF-16 start of the final aligned token. Existing span-only fixtures may omit it. |
+| `penultimate_end` | 0–1 | integer ≥ 1 | UTF-16 end of the penultimate token in a span containing multiple tokens. |
+| `query` | 1 | ref to `tool.verify_action_layout` | Original source-layout activation. |
+| `layout` | 1 | ref to `tool.action_layout_result` | Original native source-layout result. |
+| `origin` | 1 | ref to `turn.lexical_span` | Original input wire whose exact tuple is preserved or replayed. |
+| `owner_value` | 1+ | string | Exact ordered values of the original syntax field supplying the occurrence. |
+
+
+### `ground.application_anchor_replayed`
+
+Internal equality proof for an occurrence and its sealed lexical field. Inherits the occurrence membership tuple.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `query` | 1 | ref to `tool.verify_action_layout` | Original source-layout activation. |
+| `layout` | 1 | ref to `tool.action_layout_result` | Original native source-layout result. |
+| `origin` | 1 | ref to `turn.lexical_span` | Original input wire whose exact tuple is preserved or replayed. |
+
+
+### `ground.application_anchors_replayed`
+
+Internal exact inventory closure over all original header and argument occurrences.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `query` | 1 | ref to `tool.verify_action_layout` | Original source-layout activation. |
+| `layout` | 1 | ref to `tool.action_layout_result` | Original native source-layout result. |

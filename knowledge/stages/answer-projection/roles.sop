@@ -11,13 +11,27 @@
   unless="tool.result id=?source relation=kind_definition different.count.evidence=1"
   emit="plan.answer_projection ref.scope=?scope ref.obligation=?obligation ref.profile=?profile ref.step=?step ref.source=?source string.value=?value"
 
+# Both expression trees and applied arithmetic actions identify a
+# content clause. Result eligibility still comes from answer_capability.
+@answer.expression_goal graph.rule
+  when="ground.expression id=?expression source=?clause count.application_value=0"
+  when="plan.arithmetic_goal id=?goal source=?expression"
+  emit="ground.answer_arithmetic_goal ref.goal=?goal ref.clause=?clause"
+
+@answer.application_goal graph.rule
+  when="ground.application_authority id=?authority clause=?clause region_query=?region_query"
+  when="tool.request_region_result id=?region query=?region_query status=verified"
+  when="ground.answer_scope clause=?clause region=?region"
+  when="plan.arithmetic_goal id=?goal source=?authority"
+  emit="ground.answer_arithmetic_goal ref.goal=?goal ref.clause=?clause"
+
 @answer.arithmetic_result graph.rule
   when="ground.answer_scope id=?scope clause=?clause obligation=?obligation kind=?kind"
   when="sem.answer_obligation id=?obligation kind=?kind"
   when="plan.answer_capability kind=?kind profile=?profile"
   when="tool.answer_projection_profile id=?profile source_type=tool.arithmetic_value"
-  when="ground.expression id=?expression source=?clause"
-  when="plan.arithmetic_goal id=?goal source=?expression root=?root"
+  when="ground.answer_arithmetic_goal goal=?goal clause=?clause"
+  when="plan.arithmetic_goal id=?goal root=?root"
   when="plan.arithmetic_step id=?step goal=?goal root=?root"
   when="plan.arithmetic_mapping node=?root value=?source"
   when="tool.arithmetic_value id=?source root=true status=found count.value=1 value=?value"

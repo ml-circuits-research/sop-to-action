@@ -1,0 +1,14 @@
+@action.subtract.subtrahend sem.action_role_spec role=subtrahend port=object codec=field
+@action.subtract.minuend sem.action_role_spec role=minuend port=marked codec=field marker="from" governor=action governor=object ambiguous=true
+@action.subtract.ports sem.action_port_map family=arithmetic operation=subtract first=$action.subtract.minuend second=$action.subtract.subtrahend
+@action.subtract sem.action_frame verb="subtract" object=$action.subtract.subtrahend marked=$action.subtract.minuend mapping=$action.subtract.ports layout_policy=$action.layout.default
+
+@action.divide.dividend sem.action_role_spec role=dividend port=object codec=field
+@action.divide.divisor sem.action_role_spec role=divisor port=marked codec=field marker="by" governor=action governor=object
+@action.divide.ports sem.action_port_map family=arithmetic operation=divide first=$action.divide.dividend second=$action.divide.divisor
+@action.divide sem.action_frame verb="divide" object=$action.divide.dividend marked=$action.divide.divisor mapping=$action.divide.ports layout_policy=$action.layout.default
+
+@action.count.needle sem.action_role_spec role=needle port=object codec=quoted wrapper="occurrences" wrapper_marker="of"
+@action.count.haystack sem.action_role_spec role=haystack port=marked codec=quoted marker="in" governor=action governor=object governor=wrapper ambiguous=true
+@action.count.ports sem.action_port_map family=text operation=count first=$action.count.haystack second=$action.count.needle
+@action.count sem.action_frame verb="count" object=$action.count.needle marked=$action.count.haystack mapping=$action.count.ports layout_policy=$action.layout.default

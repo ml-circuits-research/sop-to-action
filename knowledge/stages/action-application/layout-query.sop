@@ -1,0 +1,12 @@
+@application.layout_check graph.rule stage=7
+  when="ground.application_shape turn=?turn clause=?clause frame=?frame verb=?verb object=?object marked=?marked all.region_query=?regions"
+  when="sem.action_frame id=?frame layout_policy=?policy"
+  when="ground.application_role id=?object spec=?object_spec owner=?object_owner anchor=?object_anchor all.wrapper=?wrapper all.wrapper_head=?wrapper_head all.marker=?object_marker all.edge=?object_edges"
+  when="ground.application_role id=?marked spec=?marked_spec owner=?marked_owner anchor=?marked_anchor marker=?marker edge=?relation"
+  when="tool.action_argument_source id=?first role=?object_spec owner=?object_owner anchor=?object_anchor"
+  when="tool.action_argument_source id=?second role=?marked_spec owner=?marked_owner anchor=?marked_anchor"
+  collect="tool.request_region inside.id=?regions project=input as=?region_inputs"
+  collect="tool.request_region_policy inside.id=?region_inputs as=?region_policies"
+  collect="turn.lexical_span inside.id=?region_inputs as=?region_spans"
+  collect="syntax.clause inside.id=?region_inputs different.id=?clause as=?region_owners"
+  emit="tool.verify_action_layout as=?call ref.turn=?turn ref.policy=?policy ref.action=?clause ref.header=?verb refs.header=?wrapper_head refs.header=?object_marker ref.header=?marker ref.argument=?first ref.argument=?second refs.region_query=?regions ref.input=?turn ref.input=?policy ref.input=?clause ref.input=?first ref.input=?second ref.input=?verb refs.input=?wrapper_head refs.input=?object_marker ref.input=?marker ref.input=?object_spec ref.input=?marked_spec ref.input=?object_owner ref.input=?marked_owner ref.input=?object_anchor ref.input=?marked_anchor refs.input=?wrapper refs.input=?object_edges ref.input=?relation refs.input=?regions refs.input=?region_policies refs.input=?region_spans refs.input=?region_owners"

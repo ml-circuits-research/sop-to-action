@@ -15,7 +15,7 @@
 @plan.arithmetic_node.left core.slot of=plan.arithmetic_node key=left kind=ref type=plan.arithmetic_node
 @plan.arithmetic_node.right core.slot of=plan.arithmetic_node key=right kind=ref type=plan.arithmetic_node
 @plan.arithmetic_goal core.type of=plan.arithmetic_goal closed=true
-@plan.arithmetic_goal.source core.slot of=plan.arithmetic_goal key=source kind=ref type=ground.expression required=true
+@plan.arithmetic_goal.source core.slot of=plan.arithmetic_goal key=source kind=ref type=ground.expression type=ground.application_authority required=true
 @plan.arithmetic_goal.root core.slot of=plan.arithmetic_goal key=root kind=ref type=plan.arithmetic_node required=true
 @plan.arithmetic_goal.presentation core.slot of=plan.arithmetic_goal key=presentation enum=plain enum=bare required=true
 @plan.arithmetic_step core.type of=plan.arithmetic_step closed=true
@@ -26,3 +26,4 @@
 @plan.arithmetic_mapping.node core.slot of=plan.arithmetic_mapping key=node kind=ref type=plan.arithmetic_node required=true
 @plan.arithmetic_mapping.value core.slot of=plan.arithmetic_mapping key=value kind=ref type=tool.arithmetic_value required=true
 @ground.expression.question_start core.slot of=ground.expression key=question_start kind=integer min=0
+@ground.expression.application_value core.slot of=ground.expression key=application_value kind=ref type=tool.action_source_value

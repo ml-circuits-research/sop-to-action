@@ -33,6 +33,7 @@ import { descriptionCases } from './description-cases.mjs';
 import { transferCases } from './transfer-cases.mjs';
 import { artifactCases } from './artifact-cases.mjs';
 import { computationCases } from './computation-cases.mjs';
+import { actionApplicationCases } from './action-application-cases.mjs';
 
 // These fixtures name the expected wires directly. The generators only substitute
 // English data and bind fixture IDs. They never run a stage to obtain an answer.
@@ -862,4 +863,4 @@ family(shorthand.realize, 'criterion-graph-outcome', (profile) => {
   };
 }, graphProfiles);
 
-export const cases = [...answerObligationCases, ...directiveRelationCases, ...examples, ...computationCases, ...transferCases, ...artifactCases, ...propertyCases, ...nominalReferenceCases, ...descriptionCases, ...labelCases, ...focusCases, ...extractCases, ...suppliedDirectiveCases, ...suppliedNominalOperationCases, ...suppliedSelectorAuditCases, ...stateSpaceCases, ...storyRealizationCases, ...graphPathCases, ...fictionGroundingCases, ...unplannedBoundCases, ...outputBoundCases, ...boundedDescriptionCases, ...sourceExcerptCases, ...spanEditCases, ...editSourceCases, ...documentGroundingCases, ...documentComposeCases, ...editPipelineCases, ...concisionCases, ...reshapeCases, ...reshapePlanningCases, ...fieldCompareCases, ...claimCases, ...claimPipelineCases, ...semanticReferenceCases, ...artifactRevisionCases];
+export const cases = [...answerObligationCases, ...directiveRelationCases, ...examples, ...computationCases, ...actionApplicationCases, ...transferCases, ...artifactCases, ...propertyCases, ...nominalReferenceCases, ...descriptionCases, ...labelCases, ...focusCases, ...extractCases, ...suppliedDirectiveCases, ...suppliedNominalOperationCases, ...suppliedSelectorAuditCases, ...stateSpaceCases, ...storyRealizationCases, ...graphPathCases, ...fictionGroundingCases, ...unplannedBoundCases, ...outputBoundCases, ...boundedDescriptionCases, ...sourceExcerptCases, ...spanEditCases, ...editSourceCases, ...documentGroundingCases, ...documentComposeCases, ...editPipelineCases, ...concisionCases, ...reshapeCases, ...reshapePlanningCases, ...fieldCompareCases, ...claimCases, ...claimPipelineCases, ...semanticReferenceCases, ...artifactRevisionCases];

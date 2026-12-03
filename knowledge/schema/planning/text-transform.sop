@@ -19,3 +19,4 @@
 @tool.text_result.value core.slot of=tool.text_result key=value kind=string
 
 @ground.text_candidate core.type of=ground.text_candidate extends=plan.text_goal closed=true
+@plan.text_goal.application core.slot of=plan.text_goal key=application kind=ref type=ground.application_authority

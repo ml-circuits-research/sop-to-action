@@ -1,0 +1,9 @@
+# Parse each proven numeric input independently. No infix string is assembled.
+@application.analyze_operand graph.rule stage=8
+  when="ground.application_layout shape=?shape layout=?layout"
+  when="ground.application_shape id=?shape frame=?frame turn=?turn clause=?clause"
+  when="sem.action_frame id=?frame mapping=?mapping"
+  when="sem.action_port_map id=?mapping family=arithmetic"
+  when="tool.action_source_value id=?value layout=?layout turn=?turn action=?clause codec=field start=?start end=?end text=?text"
+  when="expr.grammar id=?grammar"
+  emit="ground.expression ref.source=?clause ref.input=?grammar ref.turn=?turn ref.application_value=?value start=?start end=?end string.text=?text presentation=plain"

@@ -1,0 +1,29 @@
+# Ask the same concrete verifier to check current bytes and current syntax
+# witnesses again. Receipt scope distinguishes this check from admission.
+@application.recheck_layout graph.rule stage=9
+  when="ground.application_layout shape=?shape query=?original layout=?layout object=?object marked=?marked"
+  when="ground.application_shape id=?shape frame=?frame turn=?turn clause=?clause all.region_query=?regions"
+  when="turn.input id=?turn count.text=1 text=?input_text"
+  when="sem.action_frame id=?frame mapping=?map layout_policy=?policy"
+  when="sem.action_port_map id=?map family=?family operation=?operation first=?first_role second=?second_role"
+  when="tool.verify_action_layout id=?original all.argument=?arguments all.header=?header all.input=?inputs"
+  when="tool.verify_action_layout id=?recheck different.id=?original turn=?turn action=?clause policy=?policy all.argument=?arguments all.header=?header all.input=?inputs all.region_query=?regions"
+  when="tool.action_layout_result id=?fresh query=?recheck turn=?turn action=?clause policy=?policy status=verified all.region_query=?regions count.value=2 first.value=?fresh_object last.value=?fresh_marked"
+  when="exec.receipt scope=expression_analysis operation=tool.verify_action_layout activation=?recheck writes=?fresh writes=?fresh_object writes=?fresh_marked"
+  when="tool.action_source_value id=?object layout=?layout all.region_query=?regions role=?object_role argument=?object_arg owner=?object_owner all.anchor=?object_anchors codec=?object_codec start=?object_start end=?object_end text=?object_text container_start=?object_container_start container_end=?object_container_end"
+  when="tool.action_source_value id=?marked layout=?layout all.region_query=?regions role=?marked_role argument=?marked_arg owner=?marked_owner all.anchor=?marked_anchors codec=?marked_codec start=?marked_start end=?marked_end text=?marked_text container_start=?marked_container_start container_end=?marked_container_end"
+  when="tool.action_source_value id=?fresh_object layout=?fresh query=?recheck turn=?turn action=?clause policy=?policy all.region_query=?regions role=?object_role argument=?object_arg owner=?object_owner all.anchor=?object_anchors codec=?object_codec start=?object_start end=?object_end text=?object_text container_start=?object_container_start container_end=?object_container_end"
+  when="tool.action_source_value id=?fresh_marked layout=?fresh query=?recheck turn=?turn action=?clause policy=?policy all.region_query=?regions role=?marked_role argument=?marked_arg owner=?marked_owner all.anchor=?marked_anchors codec=?marked_codec start=?marked_start end=?marked_end text=?marked_text container_start=?marked_container_start container_end=?marked_container_end"
+  when="tool.action_source_value id=?first layout=?layout role=?first_role"
+  when="tool.action_source_value id=?second different.id=?first layout=?layout role=?second_role"
+  collect="tool.action_source_value query=?original layout=?layout as=?values"
+  unless="tool.action_source_value inside.id=?values different.id=?object different.id=?marked"
+  unless="ground.application_layout shape=?shape different.layout=?layout"
+  unless="ground.application_shape turn=?turn different.id=?shape"
+  emit="ground.application_verified ref.turn=?turn ref.clause=?clause ref.frame=?frame ref.mapping=?map ref.query=?original ref.layout=?layout ref.first=?first ref.second=?second family=?family operation=?operation string.input_text=?input_text ref.object=?object ref.marked=?marked refs.argument=?arguments refs.header=?header refs.input=?inputs refs.region_query=?regions"
+
+@application.seal_value graph.rule stage=10
+  when="ground.application_verified query=?query layout=?layout turn=?turn clause=?clause"
+  when="tool.action_layout_result id=?layout value=?origin"
+  when="tool.action_source_value id=?origin query=?query layout=?layout turn=?turn policy=?policy action=?clause all.region_query=?regions argument=?argument role=?role owner=?owner all.anchor=?anchor codec=?codec start=?start end=?end text=?text container_start=?container_start container_end=?container_end"
+  emit="ground.application_value_proof ref.origin=?origin ref.query=?query ref.layout=?layout ref.turn=?turn ref.policy=?policy ref.action=?clause refs.region_query=?regions ref.argument=?argument ref.role=?role ref.owner=?owner refs.anchor=?anchor codec=?codec start=?start end=?end string.text=?text container_start=?container_start container_end=?container_end"

@@ -1,0 +1,14 @@
+@application.replay_anchor graph.rule stage=9
+  when="ground.application_anchor_proof id=?proof query=?query layout=?layout origin=?origin turn=?turn source=?source field=?field occurrence=?occurrence first=?first last=?last start=?start end=?end text=?text all.last_start=?last_start all.penultimate_end=?penultimate_end all.owner_value=?values"
+  when="ground.application_anchor_binding query=?query layout=?layout origin=?origin turn=?turn source=?source field=?field occurrence=?occurrence first=?first last=?last start=?start end=?end text=?text all.last_start=?last_start all.penultimate_end=?penultimate_end all.owner_value=?values"
+  unless="ground.application_anchor_proof query=?query layout=?layout origin=?origin different.id=?proof"
+  emit="ground.application_anchor_replayed ref.query=?query ref.layout=?layout ref.origin=?origin"
+
+@application.replay_all_anchors graph.rule stage=10
+  when="ground.application_verified query=?query layout=?layout"
+  when="ground.application_anchor_use query=?query layout=?layout"
+  collect="ground.application_anchor_use query=?query layout=?layout project=origin as=?expected"
+  collect="ground.application_anchor_replayed query=?query layout=?layout project=origin as=?replayed"
+  unless="ground.application_anchor_use query=?query layout=?layout outside.origin=?replayed"
+  unless="ground.application_anchor_proof query=?query layout=?layout outside.origin=?expected"
+  emit="ground.application_anchors_replayed ref.query=?query ref.layout=?layout"

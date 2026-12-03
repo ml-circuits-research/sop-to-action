@@ -1,0 +1,19 @@
+# Rejoin the original role and verb witnesses. A receipt alone cannot identify
+# the request or which operand an occurrence represents.
+@application.layout graph.rule stage=8
+  when="ground.application_shape id=?shape turn=?turn clause=?clause frame=?frame verb=?verb object=?object marked=?marked all.region_query=?regions"
+  when="sem.action_frame id=?frame layout_policy=?policy"
+  when="ground.application_role id=?object spec=?object_spec owner=?object_owner anchor=?object_anchor all.wrapper_head=?wrapper_head all.marker=?object_marker"
+  when="ground.application_role id=?marked spec=?marked_spec owner=?marked_owner anchor=?marked_anchor marker=?marker"
+  when="sem.action_role_spec id=?object_spec codec=?object_codec"
+  when="sem.action_role_spec id=?marked_spec codec=?marked_codec"
+  when="tool.verify_action_layout id=?query turn=?turn action=?clause policy=?policy count.argument=2 first.argument=?first last.argument=?second header=?verb header=?marker all.region_query=?regions"
+  when="tool.action_argument_source id=?first role=?object_spec owner=?object_owner count.anchor=1 anchor=?object_anchor codec=?object_codec"
+  when="tool.action_argument_source id=?second different.id=?first role=?marked_spec owner=?marked_owner count.anchor=1 anchor=?marked_anchor codec=?marked_codec"
+  when="tool.action_layout_result id=?layout query=?query turn=?turn action=?clause policy=?policy status=verified count.value=2 first.value=?object_value last.value=?marked_value all.region_query=?regions"
+  when="exec.receipt scope=syntax_to_semantics operation=tool.verify_action_layout activation=?query writes=?layout writes=?object_value writes=?marked_value"
+  when="tool.action_source_value id=?object_value layout=?layout query=?query turn=?turn action=?clause policy=?policy argument=?first role=?object_spec owner=?object_owner count.anchor=1 anchor=?object_anchor codec=?object_codec start=?object_start end=?object_end text=?object_text all.region_query=?regions"
+  when="tool.action_source_value id=?marked_value different.id=?object_value layout=?layout query=?query turn=?turn action=?clause policy=?policy argument=?second role=?marked_spec owner=?marked_owner count.anchor=1 anchor=?marked_anchor codec=?marked_codec start=?marked_start end=?marked_end text=?marked_text all.region_query=?regions"
+  when="turn.input id=?turn matches_slice.text=\"?object_start ?object_end ?object_text\" matches_slice.text=\"?marked_start ?marked_end ?marked_text\""
+  unless="tool.action_layout_result different.id=?layout query=?query status=verified"
+  emit="ground.application_layout ref.shape=?shape ref.query=?query ref.layout=?layout ref.object=?object_value ref.marked=?marked_value"

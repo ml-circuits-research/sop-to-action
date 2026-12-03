@@ -1,0 +1,109 @@
+# Roles carry original syntactic owners and a source occurrence. Select only
+# affirmative, single-action frames; the byte layout is checked separately.
+@application.direct_object graph.rule
+  when="turn.input id=?turn"
+  when="sem.action_frame id=?frame verb=?verb object=?spec"
+  when="sem.action_role_spec id=?spec port=object all.wrapper_marker=?wrapper_markers"
+  when="syntax.clause id=?clause form=imperative fold.verb=?verb count.verb=1 count.complement=1 complement=?owner"
+  when="syntax.nominal id=?owner head=?head count.head=1 count.dependent=0"
+  when="turn.lexical_span id=?anchor turn=?turn source=?owner field=head"
+  unless="turn.lexical_span different.id=?anchor turn=?turn source=?owner field=head"
+  unless="syntax.relation from=?owner inside.fold.marker=?wrapper_markers"
+  emit="ground.application_role ref.turn=?turn ref.clause=?clause ref.frame=?frame ref.spec=?spec ref.owner=?owner ref.anchor=?anchor"
+
+@application.wrapped_object graph.rule
+  when="turn.input id=?turn"
+  when="sem.action_frame id=?frame verb=?verb object=?spec"
+  when="sem.action_role_spec id=?spec port=object wrapper=?noun wrapper_marker=?word"
+  when="syntax.clause id=?clause form=imperative fold.verb=?verb count.verb=1 count.complement=1 complement=?wrapper"
+  when="syntax.nominal id=?wrapper head=?noun count.head=1 count.dependent=0"
+  when="turn.lexical_span id=?wrapper_head turn=?turn source=?wrapper field=head fold.text=?noun"
+  when="syntax.relation id=?edge from=?wrapper to=?owner count.marker=1 fold.marker=?word count.negation=0 count.attachment=0"
+  when="turn.lexical_span id=?marker turn=?turn source=?edge field=marker fold.text=?word"
+  when="syntax.nominal id=?owner different.id=?wrapper count.head=1 count.dependent=0"
+  when="turn.lexical_span id=?anchor turn=?turn source=?owner field=head"
+  unless="turn.lexical_span different.id=?anchor turn=?turn source=?owner field=head"
+  unless="turn.lexical_span different.id=?wrapper_head turn=?turn source=?wrapper field=head"
+  unless="turn.lexical_span different.id=?marker turn=?turn source=?edge field=marker"
+  emit="ground.application_role ref.turn=?turn ref.clause=?clause ref.frame=?frame ref.spec=?spec ref.owner=?owner ref.anchor=?anchor ref.wrapper=?wrapper ref.wrapper_head=?wrapper_head ref.edge=?edge ref.marker=?marker"
+
+# The written owner can be the action, its direct object, or an explicit
+# wrapper, only as licensed by the frame. The exact written edge survives.
+@application.edge_port graph.rule stage=1
+  when="ground.application_role turn=?turn clause=?clause frame=?frame spec=?object_spec owner=?object all.wrapper=?wrappers"
+  when="sem.action_frame id=?frame object=?object_spec marked=?spec"
+  when="sem.action_role_spec id=?spec port=marked marker=?word"
+  when="syntax.relation id=?edge from=?governor to=?owner different.to=?object outside.to=?wrappers count.marker=1 fold.marker=?word count.negation=0 count.attachment=0"
+  when="turn.lexical_span id=?marker turn=?turn source=?edge field=marker fold.text=?word"
+  when="syntax.nominal id=?owner count.head=1 count.dependent=0"
+  when="turn.lexical_span id=?anchor turn=?turn source=?owner field=head"
+  unless="turn.lexical_span different.id=?anchor turn=?turn source=?owner field=head"
+  unless="turn.lexical_span different.id=?marker turn=?turn source=?edge field=marker"
+  when="ground.application_governor frame=?frame spec=?spec clause=?clause nominal=?governor"
+  emit="ground.application_role ref.turn=?turn ref.clause=?clause ref.frame=?frame ref.spec=?spec ref.owner=?owner ref.anchor=?anchor ref.edge=?edge ref.marker=?marker"
+
+@application.ambiguous_edge_port graph.rule stage=1
+  when="ground.application_role turn=?turn clause=?clause frame=?frame spec=?object_spec owner=?object all.wrapper=?wrappers"
+  when="sem.action_frame id=?frame object=?object_spec marked=?spec"
+  when="sem.action_role_spec id=?spec port=marked marker=?word ambiguous=true"
+  when="syntax.relation id=?edge from=?governor to=?owner different.to=?object outside.to=?wrappers count.marker=1 fold.marker=?word count.negation=0 count.attachment=1 attachment=ambiguous"
+  when="turn.lexical_span id=?marker turn=?turn source=?edge field=marker fold.text=?word"
+  when="syntax.nominal id=?owner count.head=1 count.dependent=0"
+  when="turn.lexical_span id=?anchor turn=?turn source=?owner field=head"
+  unless="turn.lexical_span different.id=?anchor turn=?turn source=?owner field=head"
+  unless="turn.lexical_span different.id=?marker turn=?turn source=?edge field=marker"
+  when="ground.application_governor frame=?frame spec=?spec clause=?clause nominal=?governor"
+  emit="ground.application_role ref.turn=?turn ref.clause=?clause ref.frame=?frame ref.spec=?spec ref.owner=?owner ref.anchor=?anchor ref.edge=?edge ref.marker=?marker"
+
+@application.action_governor graph.rule
+  when="ground.application_role clause=?clause frame=?frame spec=?object_spec"
+  when="sem.action_frame id=?frame object=?object_spec marked=?role"
+  when="sem.action_role_spec id=?role governor=action"
+  emit="ground.application_governor ref.frame=?frame ref.spec=?role ref.clause=?clause ref.nominal=?clause"
+
+@application.object_governor graph.rule
+  when="ground.application_role clause=?clause frame=?frame spec=?object_spec owner=?owner"
+  when="sem.action_frame id=?frame object=?object_spec marked=?role"
+  when="sem.action_role_spec id=?role governor=object"
+  emit="ground.application_governor ref.frame=?frame ref.spec=?role ref.clause=?clause ref.nominal=?owner"
+
+@application.wrapper_governor graph.rule
+  when="ground.application_role clause=?clause frame=?frame spec=?object_spec wrapper=?wrapper"
+  when="sem.action_frame id=?frame object=?object_spec marked=?role"
+  when="sem.action_role_spec id=?role governor=wrapper"
+  emit="ground.application_governor ref.frame=?frame ref.spec=?role ref.clause=?clause ref.nominal=?wrapper"
+
+# A separate syntax-backed presentation clause may bound the source. The
+# layout tool independently recomputes the original region before any bytes
+# can be treated as arguments. Other clauses remain outside the application.
+@application.scope_whole graph.rule stage=4
+  when="ground.application_role turn=?turn clause=?clause"
+  unless="sem.answer_obligation turn=?turn"
+  emit="ground.application_scope ref.turn=?turn ref.clause=?clause"
+
+@application.scope_formatted graph.rule stage=4
+  when="ground.application_role turn=?turn clause=?clause"
+  when="sem.answer_obligation id=?obligation turn=?turn owner=?presenter nominal=?format boundary=?boundary split=?split token=?token all.relation=?links all.span=?tail"
+  when="syntax.clause id=?presenter different.id=?clause form=imperative"
+  when="turn.lexical_span id=?boundary source=?presenter turn=?turn field=verb last_start=?split"
+  when="tool.request_region id=?region turn=?turn owner=?presenter boundary=?boundary boundary_token=?token split=?split side=before all.tail=?tail"
+  when="turn.lexical_span turn=?turn source=?clause field=verb less.end=?split"
+  unless="sem.answer_obligation turn=?turn different.id=?obligation"
+  unless="tool.request_region turn=?turn different.id=?region"
+  emit="ground.application_scope ref.turn=?turn ref.clause=?clause ref.region_query=?region ref.presenter=?presenter ref.format=?format refs.relation=?links"
+
+@application.shape graph.rule stage=5
+  when="ground.application_role id=?object turn=?turn clause=?clause frame=?frame spec=?object_spec owner=?primary all.wrapper=?wrappers all.edge=?object_edges"
+  when="ground.application_role id=?marked turn=?turn clause=?clause frame=?frame spec=?marked_spec owner=?secondary edge=?edge"
+  when="sem.action_frame id=?frame object=?object_spec marked=?marked_spec verb=?verb"
+  when="syntax.clause id=?clause form=imperative fold.verb=?verb count.verb=1 count.complement=1 count.subject=0 count.auxiliary=0 count.negation=0 count.modifier=0 count.ellipsis=0 count.discourse=0"
+  when="turn.lexical_span id=?verb_span turn=?turn source=?clause field=verb fold.text=?verb"
+  unless="turn.lexical_span turn=?turn source=?clause field=verb different.id=?verb_span"
+  when="ground.application_scope turn=?turn clause=?clause all.region_query=?regions all.presenter=?presenters all.format=?formats all.relation=?presentation_links"
+  unless="syntax.clause different.id=?clause outside.id=?presenters"
+  unless="syntax.coordination"
+  unless="syntax.nominal different.id=?primary different.id=?secondary outside.id=?wrappers outside.id=?formats"
+  unless="syntax.relation different.id=?edge outside.id=?object_edges outside.id=?presentation_links"
+  unless="ground.application_role turn=?turn clause=?clause frame=?frame spec=?object_spec different.id=?object"
+  unless="ground.application_role turn=?turn clause=?clause frame=?frame spec=?marked_spec different.id=?marked"
+  emit="ground.application_shape ref.turn=?turn ref.clause=?clause ref.frame=?frame ref.verb=?verb_span ref.object=?object ref.marked=?marked refs.region_query=?regions"

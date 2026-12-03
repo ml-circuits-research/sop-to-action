@@ -1,33 +1,33 @@
 {
   "summary": {
     "baseline": {
-      "total": 81,
-      "preserved": 81,
-      "positiveGold": 61,
-      "positiveGoldPreserved": 61
+      "total": 83,
+      "preserved": 83,
+      "positiveGold": 63,
+      "positiveGoldPreserved": 63
     },
     "renamed": {
-      "total": 81,
-      "preserved": 81,
-      "positiveGold": 61,
-      "positiveGoldPreserved": 61
+      "total": 83,
+      "preserved": 83,
+      "positiveGold": 63,
+      "positiveGoldPreserved": 63
     },
     "reordered": {
-      "total": 81,
-      "preserved": 81,
-      "positiveGold": 61,
-      "positiveGoldPreserved": 61
+      "total": 83,
+      "preserved": 83,
+      "positiveGold": 63,
+      "positiveGoldPreserved": 63
     },
     "both": {
-      "total": 81,
-      "preserved": 81,
-      "positiveGold": 61,
-      "positiveGoldPreserved": 61
+      "total": 83,
+      "preserved": 83,
+      "positiveGold": 63,
+      "positiveGoldPreserved": 63
     },
     "crossedOccurrence": {
-      "total": 55,
+      "total": 57,
       "preserved": 30,
-      "positiveGold": 43,
+      "positiveGold": 45,
       "positiveGoldPreserved": 18
     }
   },
@@ -229,6 +229,24 @@
       "reordered": true,
       "both": true,
       "crossedOccurrence": true
+    },
+    {
+      "id": "syntax_to_semantics/action-application/opaque-operands",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": false
+    },
+    {
+      "id": "syntax_to_semantics/action-application/unowned-extra-command",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": false
     },
     {
       "id": "syntax_to_semantics/supplied-directive/aligned-modal",

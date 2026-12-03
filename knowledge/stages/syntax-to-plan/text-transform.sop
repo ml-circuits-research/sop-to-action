@@ -66,13 +66,6 @@
   when="ground.answer_input turn=?source clause=?clause capture.text=\"^(?=[\\\\s\\\\S]{0,8192}$)\\\\s*(?:please\\\\s+)?spell\\\\s+(?<text>[\\\\p{L}\\\\p{M}\\\\p{N}]+(?:['’\\\\-][\\\\p{L}\\\\p{M}\\\\p{N}]+)*)\\\\s+backwards[.!]?\\\\s*(?![\\\\s\\\\S])\""
   emit="ground.text_candidate ref.source=?source ref.syntax=?clause mode=reverse string.text=?text"
 
-@text.count_quoted graph.rule stage=2
-  when="syntax.clause id=?clause form=imperative fold.verb=count count.negation=0"
-  unless="syntax.clause different.id=?clause form=imperative fold.verb=count count.negation=0"
-  when="syntax.relation from=?clause fold.marker=in count.negation=0"
-  when="ground.answer_input turn=?source clause=?clause capture.text=\"^(?=[\\\\s\\\\S]{0,8192}$)\\\\s*(?:please\\\\s+)?count\\\\s+(?:occurrences\\\\s+of\\\\s+)?(?:\\\"(?=[^\\\"”\\\\r\\\\n]+\\\")|“(?=[^\\\"”\\\\r\\\\n]+”))(?<argument>[^\\\"”\\\\r\\\\n]+)[\\\"”]\\\\s+in\\\\s+(?:\\\"(?=[^\\\"”\\\\r\\\\n]+\\\")|“(?=[^\\\"”\\\\r\\\\n]+”))(?<text>[^\\\"”\\\\r\\\\n]+)[\\\"”][.!]?\\\\s*(?![\\\\s\\\\S])\""
-  emit="ground.text_candidate ref.source=?source ref.syntax=?clause mode=count string.text=?text string.argument=?argument"
-
 @text.insert_delimited graph.rule stage=2
   when="syntax.clause id=?clause form=imperative fold.verb=say count.negation=0"
   unless="syntax.clause different.id=?clause form=imperative fold.verb=say count.negation=0"

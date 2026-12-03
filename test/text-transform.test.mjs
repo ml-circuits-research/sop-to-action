@@ -69,7 +69,7 @@ test('bounded text commands traverse syntax, plan, native execution, and CNL rea
       ['Spell cat backwards. Answer with one word.', spellFragment, 'reverse', 'cat', undefined, 'tac'],
       ['Reverse "café 👩‍🔬"', reverseFragment, 'reverse', 'café 👩‍🔬', undefined, '👩‍🔬 éfac'],
       ['Count occurrences of "aba" in "ababa".', countLiterals, 'count', 'ababa', 'aba', '1'],
-      ['Count occurrences of "Ä" in "äÄÄ".', countLiterals, 'count', 'äÄÄ', 'Ä', '2'],
+      ['Count occurrences of "Ä" in "äÄÄ".', countLiterals.replace('head="aba"', 'head="Ä"').replace('head="ababa"', 'head="äÄÄ"'), 'count', 'äÄÄ', 'Ä', '2'],
       ['Say ping after each word in: red green. Reply with the transformed phrase only.',
         insertDelimit, 'insert_after_word', 'red green', 'ping', 'red ping green ping'],
       ['Say "火" after each word in "Oslo,  Roma!"', insertDelimit, 'insert_after_word', 'Oslo,  Roma!', '火', 'Oslo 火,  Roma 火!'],

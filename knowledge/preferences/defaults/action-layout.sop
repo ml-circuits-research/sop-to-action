@@ -1,0 +1,4 @@
+@action.layout.default tool.action_layout_policy
+  open="\"" close="\"" open="“" close="”"
+  gap="," gap=":"
+  terminal="." terminal="?" terminal="!"

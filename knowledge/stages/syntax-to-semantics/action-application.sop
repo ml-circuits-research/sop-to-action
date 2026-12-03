@@ -1,0 +1,12 @@
+@application.argument_source graph.rule stage=6
+  when="ground.application_shape object=?role"
+  when="ground.application_role id=?role spec=?spec owner=?owner anchor=?anchor"
+  when="sem.action_role_spec id=?spec codec=?codec"
+  emit="tool.action_argument_source ref.role=?spec ref.owner=?owner ref.anchor=?anchor codec=?codec"
+
+@application.marked_source graph.rule stage=6
+  when="ground.application_shape marked=?role"
+  when="ground.application_role id=?role spec=?spec owner=?owner anchor=?anchor"
+  when="sem.action_role_spec id=?spec codec=?codec"
+  emit="tool.action_argument_source ref.role=?spec ref.owner=?owner ref.anchor=?anchor codec=?codec"
+

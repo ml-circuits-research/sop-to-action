@@ -1,0 +1,36 @@
+# The selected layout owns its header and argument anchors. Formatting-tail
+# evidence belongs to the separate answer-region proof.
+@application.use_header_anchor graph.rule stage=8
+  when="ground.application_layout query=?query layout=?layout"
+  when="tool.verify_action_layout id=?query header=?origin"
+  emit="ground.application_anchor_use ref.query=?query ref.layout=?layout ref.origin=?origin"
+
+@application.use_argument_anchor graph.rule stage=8
+  when="ground.application_layout query=?query layout=?layout"
+  when="tool.verify_action_layout id=?query argument=?argument"
+  when="tool.action_argument_source id=?argument anchor=?origin"
+  emit="ground.application_anchor_use ref.query=?query ref.layout=?layout ref.origin=?origin"
+
+@application.bind_clause_anchor graph.rule stage=8
+  when="ground.application_anchor_use query=?query layout=?layout origin=?origin"
+  when="turn.lexical_span id=?origin turn=?turn source=?source field=?field occurrence=?occurrence first=?first last=?last start=?start end=?end text=?text all.last_start=?last_start all.penultimate_end=?penultimate_end"
+  when="syntax.clause id=?source different.count.field.var.field=0 all.field.var.field=?values"
+  emit="ground.application_anchor_binding ref.query=?query ref.layout=?layout ref.origin=?origin ref.turn=?turn ref.source=?source field=?field occurrence=?occurrence first=?first last=?last start=?start end=?end string.text=?text atoms.last_start=?last_start atoms.penultimate_end=?penultimate_end strings.owner_value=?values"
+
+@application.bind_nominal_anchor graph.rule stage=8
+  when="ground.application_anchor_use query=?query layout=?layout origin=?origin"
+  when="turn.lexical_span id=?origin turn=?turn source=?source field=?field occurrence=?occurrence first=?first last=?last start=?start end=?end text=?text all.last_start=?last_start all.penultimate_end=?penultimate_end"
+  when="syntax.nominal id=?source different.count.field.var.field=0 all.field.var.field=?values"
+  emit="ground.application_anchor_binding ref.query=?query ref.layout=?layout ref.origin=?origin ref.turn=?turn ref.source=?source field=?field occurrence=?occurrence first=?first last=?last start=?start end=?end string.text=?text atoms.last_start=?last_start atoms.penultimate_end=?penultimate_end strings.owner_value=?values"
+
+@application.bind_relation_anchor graph.rule stage=8
+  when="ground.application_anchor_use query=?query layout=?layout origin=?origin"
+  when="turn.lexical_span id=?origin turn=?turn source=?source field=?field occurrence=?occurrence first=?first last=?last start=?start end=?end text=?text all.last_start=?last_start all.penultimate_end=?penultimate_end"
+  when="syntax.relation id=?source different.count.field.var.field=0 all.field.var.field=?values"
+  emit="ground.application_anchor_binding ref.query=?query ref.layout=?layout ref.origin=?origin ref.turn=?turn ref.source=?source field=?field occurrence=?occurrence first=?first last=?last start=?start end=?end string.text=?text atoms.last_start=?last_start atoms.penultimate_end=?penultimate_end strings.owner_value=?values"
+
+@application.bind_coordination_anchor graph.rule stage=8
+  when="ground.application_anchor_use query=?query layout=?layout origin=?origin"
+  when="turn.lexical_span id=?origin turn=?turn source=?source field=?field occurrence=?occurrence first=?first last=?last start=?start end=?end text=?text all.last_start=?last_start all.penultimate_end=?penultimate_end"
+  when="syntax.coordination id=?source different.count.field.var.field=0 all.field.var.field=?values"
+  emit="ground.application_anchor_binding ref.query=?query ref.layout=?layout ref.origin=?origin ref.turn=?turn ref.source=?source field=?field occurrence=?occurrence first=?first last=?last start=?start end=?end string.text=?text atoms.last_start=?last_start atoms.penultimate_end=?penultimate_end strings.owner_value=?values"

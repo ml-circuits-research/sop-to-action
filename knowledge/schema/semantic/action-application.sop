@@ -1,0 +1,108 @@
+@sem.action_role_spec core.type of=sem.action_role_spec closed=true
+@sem.action_role_spec.role core.slot of=sem.action_role_spec key=role kind=atom required=true
+@sem.action_role_spec.port core.slot of=sem.action_role_spec key=port enum=object enum=marked required=true
+@sem.action_role_spec.codec core.slot of=sem.action_role_spec key=codec enum=field enum=quoted required=true
+@sem.action_role_spec.marker core.slot of=sem.action_role_spec key=marker kind=string many=true
+@sem.action_role_spec.governor core.slot of=sem.action_role_spec key=governor enum=action enum=object enum=wrapper many=true
+@sem.action_role_spec.wrapper core.slot of=sem.action_role_spec key=wrapper kind=string many=true
+@sem.action_role_spec.wrapper_marker core.slot of=sem.action_role_spec key=wrapper_marker kind=string
+@sem.action_role_spec.ambiguous core.slot of=sem.action_role_spec key=ambiguous kind=boolean
+
+@sem.action_port_map core.type of=sem.action_port_map closed=true
+@sem.action_port_map.first core.slot of=sem.action_port_map key=first kind=ref type=sem.action_role_spec required=true
+@sem.action_port_map.second core.slot of=sem.action_port_map key=second kind=ref type=sem.action_role_spec required=true
+@sem.action_port_map.family core.slot of=sem.action_port_map key=family enum=arithmetic enum=text required=true
+@sem.action_port_map.operation core.slot of=sem.action_port_map key=operation enum=add enum=subtract enum=multiply enum=divide enum=count required=true
+
+@sem.action_frame core.type of=sem.action_frame closed=true
+@sem.action_frame.object core.slot of=sem.action_frame key=object kind=ref type=sem.action_role_spec required=true
+@sem.action_frame.marked core.slot of=sem.action_frame key=marked kind=ref type=sem.action_role_spec required=true
+@sem.action_frame.mapping core.slot of=sem.action_frame key=mapping kind=ref type=sem.action_port_map required=true
+@sem.action_frame.layout_policy core.slot of=sem.action_frame key=layout_policy kind=ref type=tool.action_layout_policy required=true
+@sem.action_frame.verb core.slot of=sem.action_frame key=verb kind=string required=true many=true
+
+@ground.application_role core.type of=ground.application_role closed=true
+@ground.application_role.clause core.slot of=ground.application_role key=clause kind=ref type=syntax.clause required=true
+@ground.application_role.turn core.slot of=ground.application_role key=turn kind=ref type=turn.input required=true
+@ground.application_role.frame core.slot of=ground.application_role key=frame kind=ref type=sem.action_frame required=true
+@ground.application_role.spec core.slot of=ground.application_role key=spec kind=ref type=sem.action_role_spec required=true
+@ground.application_role.owner core.slot of=ground.application_role key=owner kind=ref type=syntax.nominal required=true
+@ground.application_role.anchor core.slot of=ground.application_role key=anchor kind=ref type=turn.lexical_span required=true
+@ground.application_role.wrapper core.slot of=ground.application_role key=wrapper kind=ref type=syntax.nominal
+@ground.application_role.wrapper_head core.slot of=ground.application_role key=wrapper_head kind=ref type=turn.lexical_span
+@ground.application_role.edge core.slot of=ground.application_role key=edge kind=ref type=syntax.relation
+@ground.application_role.marker core.slot of=ground.application_role key=marker kind=ref type=turn.lexical_span
+
+@ground.application_shape core.type of=ground.application_shape closed=true
+@ground.application_shape.clause core.slot of=ground.application_shape key=clause kind=ref type=syntax.clause required=true
+@ground.application_shape.turn core.slot of=ground.application_shape key=turn kind=ref type=turn.input required=true
+@ground.application_shape.frame core.slot of=ground.application_shape key=frame kind=ref type=sem.action_frame required=true
+@ground.application_shape.verb core.slot of=ground.application_shape key=verb kind=ref type=turn.lexical_span required=true
+@ground.application_shape.object core.slot of=ground.application_shape key=object kind=ref type=ground.application_role required=true
+@ground.application_shape.marked core.slot of=ground.application_shape key=marked kind=ref type=ground.application_role required=true
+@ground.application_shape.region_query core.slot of=ground.application_shape key=region_query kind=ref type=tool.request_region
+
+@ground.application_layout core.type of=ground.application_layout closed=true
+@ground.application_layout.shape core.slot of=ground.application_layout key=shape kind=ref type=ground.application_shape required=true
+@ground.application_layout.query core.slot of=ground.application_layout key=query kind=ref type=tool.verify_action_layout required=true
+@ground.application_layout.layout core.slot of=ground.application_layout key=layout kind=ref type=tool.action_layout_result required=true
+@ground.application_layout.object core.slot of=ground.application_layout key=object kind=ref type=tool.action_source_value required=true
+@ground.application_layout.marked core.slot of=ground.application_layout key=marked kind=ref type=tool.action_source_value required=true
+
+@ground.application_operand core.type of=ground.application_operand closed=true
+@ground.application_operand.layout core.slot of=ground.application_operand key=layout kind=ref type=ground.application_layout required=true
+@ground.application_operand.value core.slot of=ground.application_operand key=value kind=ref type=tool.action_source_value required=true
+@ground.application_operand.request core.slot of=ground.application_operand key=request kind=ref type=ground.expression required=true
+@ground.application_operand.root core.slot of=ground.application_operand key=root kind=ref type=expr.node required=true
+@ground.application_operand.result core.slot of=ground.application_operand key=result kind=ref type=expr.parse_result required=true
+@ground.application_operand.literal core.slot of=ground.application_operand key=literal kind=string required=true
+
+@ground.application_authority core.type of=ground.application_authority closed=true
+@ground.application_authority.turn core.slot of=ground.application_authority key=turn kind=ref type=turn.input required=true
+@ground.application_authority.clause core.slot of=ground.application_authority key=clause kind=ref type=syntax.clause required=true
+@ground.application_authority.frame core.slot of=ground.application_authority key=frame kind=ref type=sem.action_frame required=true
+@ground.application_authority.mapping core.slot of=ground.application_authority key=mapping kind=ref type=sem.action_port_map required=true
+@ground.application_authority.query core.slot of=ground.application_authority key=query kind=ref type=tool.verify_action_layout required=true
+@ground.application_authority.layout core.slot of=ground.application_authority key=layout kind=ref type=tool.action_layout_result required=true
+@ground.application_authority.first core.slot of=ground.application_authority key=first kind=ref type=tool.action_source_value required=true
+@ground.application_authority.second core.slot of=ground.application_authority key=second kind=ref type=tool.action_source_value required=true
+
+@ground.application_governor core.type of=ground.application_governor closed=true
+@ground.application_governor.frame core.slot of=ground.application_governor key=frame kind=ref type=sem.action_frame required=true
+@ground.application_governor.spec core.slot of=ground.application_governor key=spec kind=ref type=sem.action_role_spec required=true
+@ground.application_governor.clause core.slot of=ground.application_governor key=clause kind=ref type=syntax.clause required=true
+@ground.application_governor.nominal core.slot of=ground.application_governor key=nominal kind=ref type=syntax.clause type=syntax.nominal required=true
+
+@ground.expression_compile_permission core.type of=ground.expression_compile_permission closed=true
+@ground.expression_compile_permission.result core.slot of=ground.expression_compile_permission key=result kind=ref type=expr.parse_result required=true
+
+@ground.application_verified core.type of=ground.application_verified extends=ground.application_authority closed=true
+@ground.application_verified.input_text core.slot of=ground.application_verified key=input_text kind=string required=true
+@ground.application_verified.family core.slot of=ground.application_verified key=family enum=arithmetic enum=text required=true
+@ground.application_verified.operation core.slot of=ground.application_verified key=operation enum=add enum=subtract enum=multiply enum=divide enum=count required=true
+@ground.application_verified.object core.slot of=ground.application_verified key=object kind=ref type=tool.action_source_value required=true
+@ground.application_verified.marked core.slot of=ground.application_verified key=marked kind=ref type=tool.action_source_value required=true
+@ground.application_verified.argument core.slot of=ground.application_verified key=argument kind=ref type=tool.action_argument_source many=true required=true
+@ground.application_verified.header core.slot of=ground.application_verified key=header kind=ref type=turn.lexical_span many=true required=true
+@ground.application_verified.input core.slot of=ground.application_verified key=input kind=ref many=true required=true
+
+@ground.application_value_proof core.type of=ground.application_value_proof extends=tool.action_source_value closed=true
+@ground.application_value_proof.origin core.slot of=ground.application_value_proof key=origin kind=ref type=tool.action_source_value required=true
+
+@ground.application_value_replayed core.type of=ground.application_value_replayed closed=true
+@ground.application_value_replayed.origin core.slot of=ground.application_value_replayed key=origin kind=ref type=tool.action_source_value required=true
+@ground.application_value_replayed.layout core.slot of=ground.application_value_replayed key=layout kind=ref type=tool.action_layout_result required=true
+
+
+@ground.application_scope core.type of=ground.application_scope closed=true
+@ground.application_scope.turn core.slot of=ground.application_scope key=turn kind=ref type=turn.input required=true
+@ground.application_scope.clause core.slot of=ground.application_scope key=clause kind=ref type=syntax.clause required=true
+@ground.application_scope.region_query core.slot of=ground.application_scope key=region_query kind=ref type=tool.request_region
+@ground.application_scope.presenter core.slot of=ground.application_scope key=presenter kind=ref type=syntax.clause
+@ground.application_scope.format core.slot of=ground.application_scope key=format kind=ref type=syntax.nominal
+@ground.application_scope.relation core.slot of=ground.application_scope key=relation kind=ref type=syntax.relation many=true
+@ground.application_authority.region_query core.slot of=ground.application_authority key=region_query kind=ref type=tool.request_region
+
+@ground.answer_arithmetic_goal core.type of=ground.answer_arithmetic_goal closed=true
+@ground.answer_arithmetic_goal.goal core.slot of=ground.answer_arithmetic_goal key=goal kind=ref type=plan.arithmetic_goal required=true
+@ground.answer_arithmetic_goal.clause core.slot of=ground.answer_arithmetic_goal key=clause kind=ref type=syntax.clause required=true

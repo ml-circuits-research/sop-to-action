@@ -1,0 +1,17 @@
+@ground.application_anchor_use core.type of=ground.application_anchor_use closed=true
+@ground.application_anchor_use.query core.slot of=ground.application_anchor_use key=query kind=ref type=tool.verify_action_layout required=true
+@ground.application_anchor_use.layout core.slot of=ground.application_anchor_use key=layout kind=ref type=tool.action_layout_result required=true
+@ground.application_anchor_use.origin core.slot of=ground.application_anchor_use key=origin kind=ref type=turn.lexical_span required=true
+
+@ground.application_anchor_binding core.type of=ground.application_anchor_binding extends=turn.lexical_span closed=true
+@ground.application_anchor_binding.query core.slot of=ground.application_anchor_binding key=query kind=ref type=tool.verify_action_layout required=true
+@ground.application_anchor_binding.layout core.slot of=ground.application_anchor_binding key=layout kind=ref type=tool.action_layout_result required=true
+@ground.application_anchor_binding.origin core.slot of=ground.application_anchor_binding key=origin kind=ref type=turn.lexical_span required=true
+@ground.application_anchor_binding.owner_value core.slot of=ground.application_anchor_binding key=owner_value kind=string many=true required=true
+
+@ground.application_anchor_proof core.type of=ground.application_anchor_proof extends=ground.application_anchor_binding closed=true
+@ground.application_anchor_replayed core.type of=ground.application_anchor_replayed extends=ground.application_anchor_use closed=true
+
+@ground.application_anchors_replayed core.type of=ground.application_anchors_replayed closed=true
+@ground.application_anchors_replayed.query core.slot of=ground.application_anchors_replayed key=query kind=ref type=tool.verify_action_layout required=true
+@ground.application_anchors_replayed.layout core.slot of=ground.application_anchors_replayed key=layout kind=ref type=tool.action_layout_result required=true

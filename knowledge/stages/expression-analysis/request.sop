@@ -37,7 +37,7 @@
   when="ground.expression_surface turn=?turn source=?clause all.scope=?scopes capture_span.text=\"^\\\\s*(?<expression>(?=[0-9.(+−\\\\-])[0-9. +−*×/÷()%\\\\t\\\\-]{1,256}?)\\\\s*[?!.]?\\\\s*$\""
   emit="ground.expression ref.source=?clause ref.input=?grammar ref.turn=?turn start=?expression.start end=?expression.end string.text=?expression refs.scope=?scopes presentation=plain"
 
-@expression.parse graph.rule stage=3
+@expression.parse graph.rule stage=9
   when="ground.expression id=?request turn=?turn input=?grammar start=?start end=?end text=?text"
   when="turn.input id=?turn matches_slice.text=\"?start ?end ?text\""
   when="expr.grammar id=?grammar all.operator=?operators all.lexeme=?lexicon"

@@ -1,3 +1,4 @@
+import { verifiedCountApplication } from './action-application-cases.mjs';
 import { expressionHandoff } from './computation-cases.mjs';
 // Structural transfers for installed computation rules. Each expected circuit
 import { verifiedPrefixInput } from './answer-obligation-cases.mjs';
@@ -161,7 +162,7 @@ export const transferCases = [
   fixture(syntaxToPlan, 'text-source-boundaries', 'mismatched-quote-pairs',
     lines(quotedVerb('Reverse', 'tulip'), turn('Reverse “tulip".')), ''),
   fixture(syntaxToPlan, 'text-source-boundaries', 'count-remembers-which-operand-is-the-source',
-    lines(substringCount, turn('Count "aba" in "aba aba".')), textGoal('count', 'aba aba', 'aba')),
+    verifiedCountApplication('aba', 'aba aba'), textGoal('count', 'aba aba', 'aba').replace('syntax=$q', 'syntax=$act')),
   fixture(syntaxToPlan, 'text-source-boundaries', 'count-attachment-from-wrong-origin',
     lines(substringCount.replace('from=$q', 'from=$body'), turn('Count "aba" in "aba aba".')), ''),
   fixture(syntaxToPlan, 'text-source-boundaries', 'word-insertion-inline-source',
