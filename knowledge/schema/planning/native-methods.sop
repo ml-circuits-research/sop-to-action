@@ -1,0 +1,47 @@
+@plan.native_method_declaration core.type of=plan.native_method_declaration closed=true
+@plan.native_method_declaration.frame core.slot of=plan.native_method_declaration key=frame kind=ref type=sem.command_frame required=true
+@plan.native_method_declaration.purpose core.slot of=plan.native_method_declaration key=purpose kind=atom enum=preparatory required=true
+@plan.native_method_declaration.result_kind core.slot of=plan.native_method_declaration key=result_kind kind=atom required=true
+@plan.native_method_declaration.label core.slot of=plan.native_method_declaration key=label kind=string required=true
+
+@plan.native_method_parameter core.type of=plan.native_method_parameter closed=true
+@plan.native_method_parameter.method core.slot of=plan.native_method_parameter key=method kind=ref type=plan.native_method_declaration required=true
+@plan.native_method_parameter.role core.slot of=plan.native_method_parameter key=role kind=atom required=true
+@plan.native_method_parameter.value_kind core.slot of=plan.native_method_parameter key=value_kind kind=atom enum=nominal_mention enum=verified_payload enum=verified_identity required=true
+@plan.native_method_parameter.required core.slot of=plan.native_method_parameter key=required kind=atom enum=true enum=false required=true
+
+@plan.native_method_candidate core.type of=plan.native_method_candidate closed=true
+@plan.native_method_candidate.obligation core.slot of=plan.native_method_candidate key=obligation kind=ref type=plan.goal_obligation required=true
+@plan.native_method_candidate.event core.slot of=plan.native_method_candidate key=event kind=ref type=sem.native_event_frame required=true
+@plan.native_method_candidate.method core.slot of=plan.native_method_candidate key=method kind=ref type=plan.native_method_declaration required=true
+@plan.native_method_candidate.result_kind core.slot of=plan.native_method_candidate key=result_kind kind=atom required=true
+@plan.native_method_candidate.binding core.slot of=plan.native_method_candidate key=binding kind=ref type=plan.native_method_binding required=true many=true
+@plan.native_method_candidate.blocker core.slot of=plan.native_method_candidate key=blocker kind=ref type=plan.native_method_blocker many=true
+@plan.native_method_candidate.status core.slot of=plan.native_method_candidate key=status kind=atom enum=eligible enum=pending required=true
+@plan.native_method_candidate.authority core.slot of=plan.native_method_candidate key=authority kind=atom enum=none required=true
+
+@plan.native_method_binding core.type of=plan.native_method_binding closed=true
+@plan.native_method_binding.obligation core.slot of=plan.native_method_binding key=obligation kind=ref type=plan.goal_obligation required=true
+@plan.native_method_binding.event core.slot of=plan.native_method_binding key=event kind=ref type=sem.native_event_frame required=true
+@plan.native_method_binding.parameter core.slot of=plan.native_method_binding key=parameter kind=ref type=plan.native_method_parameter required=true
+@plan.native_method_binding.role core.slot of=plan.native_method_binding key=role kind=ref type=sem.native_event_role many=true
+@plan.native_method_binding.option core.slot of=plan.native_method_binding key=option kind=ref type=sem.native_event_port many=true
+@plan.native_method_binding.nominal core.slot of=plan.native_method_binding key=nominal kind=ref type=syntax.nominal
+@plan.native_method_binding.status core.slot of=plan.native_method_binding key=status kind=atom enum=bound enum=open enum=ambiguous enum=unverified required=true
+
+@plan.native_method_blocker core.type of=plan.native_method_blocker closed=true
+@plan.native_method_blocker.obligation core.slot of=plan.native_method_blocker key=obligation kind=ref type=plan.goal_obligation required=true
+@plan.native_method_blocker.event core.slot of=plan.native_method_blocker key=event kind=ref type=sem.native_event_frame required=true
+@plan.native_method_blocker.method core.slot of=plan.native_method_blocker key=method kind=ref type=plan.native_method_declaration required=true
+@plan.native_method_blocker.reason core.slot of=plan.native_method_blocker key=reason kind=atom required=true
+  enum=question_form enum=negative_polarity enum=goal_role_unresolved enum=response_constraint_unresolved
+  enum=response_target_unresolved enum=dependent_scope_open enum=pending_required_parameter enum=participant_reference_open
+@plan.native_method_blocker.witness core.slot of=plan.native_method_blocker key=witness kind=ref required=true
+  type=sem.native_event_frame type=sem.goal_role_alternative type=sem.owned_response_constraint_candidate type=plan.goal_constraint_alternative
+  type=syntax.relation type=plan.native_method_binding type=sem.participant_site
+
+@plan.native_method_receipt core.type of=plan.native_method_receipt closed=true
+@plan.native_method_receipt.preservation core.slot of=plan.native_method_receipt key=preservation kind=ref type=plan.goal_preservation required=true
+@plan.native_method_receipt.turn core.slot of=plan.native_method_receipt key=turn kind=ref type=turn.input type=turn.syntax_input required=true
+@plan.native_method_receipt.status core.slot of=plan.native_method_receipt key=status kind=atom enum=missing_syntax enum=no_licensed_goal enum=no_candidates enum=eligible enum=pending enum=mixed required=true
+@plan.native_method_receipt.candidate core.slot of=plan.native_method_receipt key=candidate kind=ref type=plan.native_method_candidate many=true

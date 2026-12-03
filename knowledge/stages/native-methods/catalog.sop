@@ -1,0 +1,8 @@
+# Preparing a structure can use an artifact mention without having the artifact.
+@native_method.prepare_structure plan.native_method_declaration frame=$command.create purpose=preparatory result_kind=artifact_structure_specification label="Specify artifact structure"
+@native_method.prepare_structure.theme plan.native_method_parameter method=$native_method.prepare_structure role=theme value_kind=nominal_mention required=true
+
+# Preparing a delivery review depends on proofs beyond a message mention or name.
+@native_method.prepare_delivery_review plan.native_method_declaration frame=$command.communicate purpose=preparatory result_kind=delivery_readiness_assessment label="Assess delivery readiness"
+@native_method.prepare_delivery_review.payload plan.native_method_parameter method=$native_method.prepare_delivery_review role=theme value_kind=verified_payload required=true
+@native_method.prepare_delivery_review.recipient plan.native_method_parameter method=$native_method.prepare_delivery_review role=recipient value_kind=verified_identity required=true

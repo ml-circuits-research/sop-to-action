@@ -6,3 +6,4 @@ export { admitPlanningArguments } from './argument-admission.mjs';
 export { explainPlanningArguments, requestPlanningArguments } from './argument-requests.mjs';
 export { preserveSemanticGoals } from './goal-preservation.mjs';
 export { refinePlanningGoals } from './native-refinement.mjs';
+export { instantiateNativeMethods } from './native-methods.mjs';

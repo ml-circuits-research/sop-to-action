@@ -1,0 +1,148 @@
+@native_methods.match graph.rule
+  when="plan.goal_preservation obligation=?obligation"
+  when="plan.goal_obligation id=?obligation turn=?turn event_frame=?event"
+  when="sem.native_event_frame id=?event frame=?frame"
+  when="plan.native_method_declaration id=?method frame=?frame purpose=preparatory result_kind=?result_kind"
+  emit="ground.native_method_match ref.obligation=?obligation ref.turn=?turn ref.event=?event ref.method=?method result_kind=?result_kind"
+
+@native_methods.parameter graph.rule stage=1
+  when="ground.native_method_match obligation=?obligation event=?event method=?method"
+  when="plan.goal_obligation id=?obligation all.event_role=?owned"
+  when="plan.native_method_parameter id=?parameter method=?method role=?role"
+  collect="sem.native_event_role inside.id=?owned event=?event role=?role as=?roles"
+  collect="sem.native_event_role inside.id=?roles project=port as=?options"
+  emit="ground.native_method_parameter ref.obligation=?obligation ref.event=?event ref.parameter=?parameter refs.role=?roles refs.option=?options"
+
+@native_methods.ambiguous_one graph.rule stage=2
+  when="ground.native_method_parameter obligation=?obligation event=?event parameter=?parameter count.role=1 role=?role all.option=?options"
+  when="sem.native_event_role id=?role status=alternatives"
+  emit="plan.native_method_binding ref.obligation=?obligation ref.event=?event ref.parameter=?parameter ref.role=?role refs.option=?options status=ambiguous"
+
+@native_methods.ambiguous_roles graph.rule stage=2
+  when="ground.native_method_parameter obligation=?obligation event=?event parameter=?parameter all.role=?roles all.option=?options"
+  collect="sem.native_event_role inside.id=?roles min_count=2 as=?competing"
+  emit="plan.native_method_binding ref.obligation=?obligation ref.event=?event ref.parameter=?parameter refs.role=?roles refs.option=?options status=ambiguous"
+
+@native_methods.no_role graph.rule stage=2
+  when="ground.native_method_parameter obligation=?obligation event=?event parameter=?parameter count.role=0"
+  emit="plan.native_method_binding ref.obligation=?obligation ref.event=?event ref.parameter=?parameter status=open"
+
+@native_methods.open_role graph.rule stage=2
+  when="ground.native_method_parameter obligation=?obligation event=?event parameter=?parameter count.role=1 role=?role"
+  when="sem.native_event_role id=?role status=open"
+  emit="plan.native_method_binding ref.obligation=?obligation ref.event=?event ref.parameter=?parameter ref.role=?role status=open"
+
+@native_methods.direct_role graph.rule stage=2
+  when="ground.native_method_parameter obligation=?obligation event=?event parameter=?parameter count.role=1 role=?role count.option=1 option=?port"
+  when="sem.native_event_role id=?role status=supported port=?port"
+  when="sem.native_event_port id=?port nominal=?nominal attachment=direct"
+  emit="ground.native_method_direct ref.obligation=?obligation ref.event=?event ref.parameter=?parameter ref.role=?role ref.port=?port ref.nominal=?nominal"
+
+@native_methods.nominal_binding graph.rule stage=3
+  when="ground.native_method_direct obligation=?obligation event=?event parameter=?parameter role=?role port=?port nominal=?nominal"
+  when="plan.native_method_parameter id=?parameter value_kind=nominal_mention"
+  emit="plan.native_method_binding ref.obligation=?obligation ref.event=?event ref.parameter=?parameter ref.role=?role ref.option=?port ref.nominal=?nominal status=bound"
+
+@native_methods.verification_gap graph.rule stage=3
+  when="ground.native_method_direct obligation=?obligation event=?event parameter=?parameter role=?role port=?port"
+  when="plan.native_method_parameter id=?parameter inside.value_kind=\"verified_payload verified_identity\""
+  emit="plan.native_method_binding ref.obligation=?obligation ref.event=?event ref.parameter=?parameter ref.role=?role ref.option=?port status=unverified"
+
+@native_methods.missing_binding graph.rule stage=4
+  when="ground.native_method_match obligation=?obligation event=?event method=?method"
+  when="plan.native_method_parameter id=?parameter method=?method required=true"
+  when="plan.native_method_binding id=?binding obligation=?obligation event=?event parameter=?parameter inside.status=\"open ambiguous unverified\""
+  emit="plan.native_method_blocker ref.obligation=?obligation ref.event=?event ref.method=?method reason=pending_required_parameter ref.witness=?binding"
+
+@native_methods.question graph.rule stage=1
+  when="ground.native_method_match obligation=?obligation event=?event method=?method"
+  when="sem.native_event_frame id=?event form=interrogative"
+  emit="plan.native_method_blocker ref.obligation=?obligation ref.event=?event ref.method=?method reason=question_form ref.witness=?event"
+
+@native_methods.negated graph.rule stage=1
+  when="ground.native_method_match obligation=?obligation event=?event method=?method"
+  when="sem.native_event_frame id=?event polarity=explicit_negative"
+  emit="plan.native_method_blocker ref.obligation=?obligation ref.event=?event ref.method=?method reason=negative_polarity ref.witness=?event"
+
+@native_methods.goal_role graph.rule stage=1
+  when="ground.native_method_match obligation=?obligation event=?event method=?method"
+  when="sem.native_event_frame id=?event goal=?goal"
+  when="sem.goal_role_alternative id=?witness goal=?goal activation=unresolved"
+  emit="plan.native_method_blocker ref.obligation=?obligation ref.event=?event ref.method=?method reason=goal_role_unresolved ref.witness=?witness"
+
+@native_methods.response_constraint graph.rule stage=1
+  when="ground.native_method_match obligation=?obligation event=?event method=?method"
+  when="sem.native_event_frame id=?event goal=?goal"
+  when="sem.owned_response_constraint_candidate id=?witness goal=?goal"
+  emit="plan.native_method_blocker ref.obligation=?obligation ref.event=?event ref.method=?method reason=response_constraint_unresolved ref.witness=?witness"
+
+@native_methods.response_target graph.rule stage=1
+  when="ground.native_method_match obligation=?obligation event=?event method=?method"
+  when="plan.goal_constraint_alternative id=?witness target=?obligation disposition=open"
+  emit="plan.native_method_blocker ref.obligation=?obligation ref.event=?event ref.method=?method reason=response_target_unresolved ref.witness=?witness"
+
+@native_methods.response_source graph.rule stage=1
+  when="ground.native_method_match obligation=?obligation event=?event method=?method"
+  when="plan.goal_constraint_alternative id=?witness source=?obligation disposition=open"
+  emit="plan.native_method_blocker ref.obligation=?obligation ref.event=?event ref.method=?method reason=response_target_unresolved ref.witness=?witness"
+
+@native_methods.dependent_scope graph.rule stage=1
+  when="ground.native_method_match obligation=?obligation event=?event method=?method"
+  when="sem.native_event_frame id=?event candidate=?candidate"
+  when="sem.syntax_goal_candidate id=?candidate dependent_relation=?witness"
+  emit="plan.native_method_blocker ref.obligation=?obligation ref.event=?event ref.method=?method reason=dependent_scope_open ref.witness=?witness"
+
+@native_methods.open_reference graph.rule stage=4
+  when="ground.native_method_match obligation=?obligation event=?event method=?method"
+  when="sem.native_event_frame id=?event goal=?goal"
+  when="plan.native_method_parameter id=?parameter method=?method required=true"
+  when="plan.native_method_binding obligation=?obligation event=?event parameter=?parameter nominal=?nominal status=bound"
+  when="sem.participant_site id=?witness goal=?goal nominal=?nominal"
+  emit="plan.native_method_blocker ref.obligation=?obligation ref.event=?event ref.method=?method reason=participant_reference_open ref.witness=?witness"
+
+@native_methods.method_binding graph.rule stage=4
+  when="plan.native_method_binding id=?binding parameter=?parameter"
+  when="plan.native_method_parameter id=?parameter method=?method"
+  emit="ground.native_method_binding ref.binding=?binding ref.method=?method"
+
+@native_methods.eligible graph.rule stage=5
+  when="ground.native_method_match obligation=?obligation event=?event method=?method result_kind=?result_kind"
+  unless="plan.native_method_blocker obligation=?obligation event=?event method=?method"
+  collect="ground.native_method_binding method=?method project=binding as=?method_bindings"
+  collect="plan.native_method_binding inside.id=?method_bindings obligation=?obligation event=?event min_count=1 as=?bindings"
+  emit="plan.native_method_candidate ref.obligation=?obligation ref.event=?event ref.method=?method result_kind=?result_kind refs.binding=?bindings status=eligible authority=none"
+
+@native_methods.pending graph.rule stage=5
+  when="ground.native_method_match obligation=?obligation event=?event method=?method result_kind=?result_kind"
+  collect="plan.native_method_blocker obligation=?obligation event=?event method=?method min_count=1 as=?blockers"
+  collect="ground.native_method_binding method=?method project=binding as=?method_bindings"
+  collect="plan.native_method_binding inside.id=?method_bindings obligation=?obligation event=?event min_count=1 as=?bindings"
+  emit="plan.native_method_candidate ref.obligation=?obligation ref.event=?event ref.method=?method result_kind=?result_kind refs.binding=?bindings refs.blocker=?blockers status=pending authority=none"
+
+@native_methods.empty graph.rule stage=6
+  when="plan.goal_preservation id=?preservation turn=?turn status=?status inside.status=\"missing_syntax no_licensed_goal\""
+  emit="plan.native_method_receipt ref.preservation=?preservation ref.turn=?turn status=?status"
+
+@native_methods.no_candidates graph.rule stage=6
+  when="plan.goal_preservation id=?preservation turn=?turn status=goal_hypotheses"
+  unless="plan.native_method_candidate"
+  emit="plan.native_method_receipt ref.preservation=?preservation ref.turn=?turn status=no_candidates"
+
+@native_methods.eligible_receipt graph.rule stage=6
+  when="plan.goal_preservation id=?preservation turn=?turn status=goal_hypotheses"
+  collect="plan.native_method_candidate status=eligible min_count=1 as=?candidates"
+  unless="plan.native_method_candidate status=pending"
+  emit="plan.native_method_receipt ref.preservation=?preservation ref.turn=?turn status=eligible refs.candidate=?candidates"
+
+@native_methods.pending_receipt graph.rule stage=6
+  when="plan.goal_preservation id=?preservation turn=?turn status=goal_hypotheses"
+  collect="plan.native_method_candidate status=pending min_count=1 as=?candidates"
+  unless="plan.native_method_candidate status=eligible"
+  emit="plan.native_method_receipt ref.preservation=?preservation ref.turn=?turn status=pending refs.candidate=?candidates"
+
+@native_methods.mixed_receipt graph.rule stage=6
+  when="plan.goal_preservation id=?preservation turn=?turn status=goal_hypotheses"
+  when="plan.native_method_candidate status=eligible"
+  when="plan.native_method_candidate status=pending"
+  collect="plan.native_method_candidate as=?candidates"
+  emit="plan.native_method_receipt ref.preservation=?preservation ref.turn=?turn status=mixed refs.candidate=?candidates"
