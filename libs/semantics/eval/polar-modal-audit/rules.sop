@@ -1,0 +1,126 @@
+# Only an A2 anchor behind an explicit interrogative A1 clause supplies
+# a goal address. All licensing evidence is native syntax or declarations.
+@audit.matrix graph.rule
+  when="sem.interpretation_outcome status=goal_hypotheses goal=?goal clause=?clause syntax=?clause"
+  when="sem.request_goal id=?goal clause=?clause candidate=?candidate count.coordination=0"
+  when="sem.syntax_goal_candidate id=?candidate clause=?clause form=interrogative"
+  when="syntax.clause id=?clause form=interrogative"
+  emit="audit.polar_anchor ref.goal=?goal ref.clause=?clause"
+
+@audit.regular_auxiliary graph.rule
+  when="audit.polar_anchor clause=?clause"
+  when="syntax.clause id=?clause count.auxiliary=1 fold.auxiliary=?auxiliary"
+  when="audit.auxiliary_family id=?family fold.word=?auxiliary"
+  emit="audit.polar_native_auxiliary ref.clause=?clause ref.family=?family"
+
+@audit.native_subject graph.rule
+  when="audit.polar_anchor clause=?clause"
+  when="syntax.clause id=?clause count.subject=1 subject=?subject"
+  when="syntax.nominal id=?subject count.head=1"
+  unless="syntax.clause subject=?subject different.id=?clause"
+  unless="syntax.clause complement=?subject"
+  unless="syntax.coordination conjunct=?subject"
+  unless="syntax.relation to=?subject"
+  emit="audit.polar_native_subject ref.clause=?clause ref.nominal=?subject"
+
+@audit.auxiliary_stack graph.rule stage=1
+  when="audit.polar_anchor goal=?goal clause=?clause"
+  when="syntax.clause id=?clause different.count.auxiliary=1"
+  emit="audit.polar_blocker ref.goal=?goal ref.witness=?clause reason=unresolved_auxiliary_inventory"
+
+@audit.unknown_auxiliary graph.rule stage=1
+  when="audit.polar_anchor goal=?goal clause=?clause"
+  when="syntax.clause id=?clause count.auxiliary=1"
+  unless="audit.polar_native_auxiliary clause=?clause"
+  emit="audit.polar_blocker ref.goal=?goal ref.witness=?clause reason=auxiliary_not_declared"
+
+@audit.unowned_subject graph.rule stage=1
+  when="audit.polar_anchor goal=?goal clause=?clause"
+  unless="audit.polar_native_subject clause=?clause"
+  emit="audit.polar_blocker ref.goal=?goal ref.witness=?clause reason=subject_ownership_open"
+
+@audit.predicate_or_ellipsis graph.rule stage=1
+  when="audit.polar_anchor goal=?goal clause=?clause"
+  unless="syntax.clause id=?clause count.verb=1 count.ellipsis=0"
+  emit="audit.polar_blocker ref.goal=?goal ref.witness=?clause reason=predicate_incomplete"
+
+@audit.matrix_attachment graph.rule stage=1
+  when="audit.polar_anchor goal=?goal clause=?clause"
+  when="syntax.relation id=?edge to=?clause"
+  emit="audit.polar_blocker ref.goal=?goal ref.witness=?edge reason=matrix_ownership_open"
+
+@audit.matrix_group graph.rule stage=1
+  when="audit.polar_anchor goal=?goal clause=?clause"
+  when="syntax.coordination id=?group conjunct=?clause"
+  emit="audit.polar_blocker ref.goal=?goal ref.witness=?group reason=matrix_ownership_open"
+
+@audit.ambiguous_attachment graph.rule stage=1
+  when="audit.polar_anchor goal=?goal clause=?clause"
+  when="syntax.relation id=?edge from=?clause attachment=?attachment"
+  emit="audit.polar_blocker ref.goal=?goal ref.witness=?edge reason=dependent_attachment_open"
+
+@audit.coordinated_argument graph.rule stage=1
+  when="audit.polar_anchor goal=?goal clause=?clause"
+  when="syntax.clause id=?clause complement=?argument"
+  when="syntax.coordination id=?argument"
+  emit="audit.polar_blocker ref.goal=?goal ref.witness=?argument reason=coordinated_argument_open"
+
+@audit.shared_complement graph.rule stage=1
+  when="audit.polar_anchor goal=?goal clause=?clause"
+  when="syntax.clause id=?clause complement=?argument"
+  when="syntax.clause id=?other different.id=?clause complement=?argument"
+  emit="audit.polar_blocker ref.goal=?goal ref.witness=?other reason=complement_ownership_open"
+
+@audit.subject_as_complement graph.rule stage=1
+  when="audit.polar_anchor goal=?goal clause=?clause"
+  when="syntax.clause id=?clause complement=?argument"
+  when="syntax.clause id=?owner subject=?argument"
+  emit="audit.polar_blocker ref.goal=?goal ref.witness=?owner reason=complement_ownership_open"
+
+@audit.incoming_complement graph.rule stage=1
+  when="audit.polar_anchor goal=?goal clause=?clause"
+  when="syntax.clause id=?clause complement=?argument"
+  when="syntax.relation id=?edge to=?argument different.from=?clause"
+  emit="audit.polar_blocker ref.goal=?goal ref.witness=?edge reason=complement_ownership_open"
+
+@audit.explicit_modifier graph.rule stage=1
+  when="audit.polar_anchor goal=?goal clause=?clause"
+  when="syntax.clause id=?clause fold.modifier=?lead"
+  when="lex.information_form lead=?lead site=modifier"
+  emit="audit.polar_blocker ref.goal=?goal ref.witness=?clause reason=explicit_operator"
+
+@audit.explicit_nominal_head graph.rule stage=1
+  when="audit.polar_anchor goal=?goal clause=?clause"
+  when="lex.information_nominal_port port=?port"
+  when="syntax.clause id=?clause field.var.port=?nominal"
+  when="syntax.nominal id=?nominal fold.head=?lead"
+  when="lex.information_form lead=?lead site=head"
+  emit="audit.polar_blocker ref.goal=?goal ref.witness=?nominal reason=explicit_operator"
+
+@audit.explicit_nominal_dependent graph.rule stage=1
+  when="audit.polar_anchor goal=?goal clause=?clause"
+  when="lex.information_nominal_port port=?port"
+  when="syntax.clause id=?clause field.var.port=?nominal"
+  when="syntax.nominal id=?nominal fold.dependent=?lead"
+  when="lex.information_form lead=?lead site=dependent"
+  emit="audit.polar_blocker ref.goal=?goal ref.witness=?nominal reason=explicit_operator"
+
+@audit.polar_candidate graph.rule stage=2
+  when="audit.polar_anchor goal=?goal clause=?clause"
+  when="audit.polar_native_subject clause=?clause nominal=?subject"
+  when="audit.polar_native_auxiliary clause=?clause family=?family"
+  when="syntax.clause id=?clause verb=?verb auxiliary=?auxiliary all.negation=?negation all.complement=?objects"
+  unless="audit.polar_blocker goal=?goal"
+  emit="audit.polar_modal_hypothesis ref.goal=?goal ref.clause=?clause ref.subject=?subject refs.complement=?objects ref.family=?family string.verb=?verb string.auxiliary=?auxiliary strings.negation=?negation status=defeasible"
+
+@audit.modal_alternative graph.rule stage=3
+  when="audit.polar_modal_hypothesis id=?hypothesis family=?family"
+  when="audit.auxiliary_family id=?family family=modal"
+  emit="audit.illocution_alternative ref.hypothesis=?hypothesis kind=modal_force_open"
+
+@audit.addressee_alternative graph.rule stage=3
+  when="audit.polar_modal_hypothesis id=?hypothesis subject=?subject family=?family"
+  when="audit.auxiliary_family id=?family family=modal"
+  when="syntax.nominal id=?subject fold.head=?head"
+  when="audit.addressee_form fold.word=?head"
+  emit="audit.illocution_alternative ref.hypothesis=?hypothesis kind=possible_indirect_request"

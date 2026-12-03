@@ -1,0 +1,6 @@
+# A shadow handoff joins the hypothesis to an identical A3 goal and clause.
+# It grants no source request, method, or answer authority.
+@audit.advisory_planning_transfer graph.rule
+  when="audit.polar_modal_hypothesis id=?hypothesis goal=?goal clause=?clause status=defeasible"
+  when="plan.goal_obligation id=?obligation goal=?goal clause=?clause disposition=open refinement=information_question"
+  emit="audit.planning_advisory ref.hypothesis=?hypothesis ref.obligation=?obligation ref.goal=?goal"

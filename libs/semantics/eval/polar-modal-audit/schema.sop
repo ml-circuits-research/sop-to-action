@@ -1,0 +1,22 @@
+@audit.hypothesis core.type of=audit.polar_modal_hypothesis closed=true
+@audit.hypothesis.goal core.slot of=audit.polar_modal_hypothesis key=goal kind=ref type=sem.request_goal required=true
+@audit.hypothesis.clause core.slot of=audit.polar_modal_hypothesis key=clause kind=ref type=syntax.clause required=true
+@audit.hypothesis.subject core.slot of=audit.polar_modal_hypothesis key=subject kind=ref type=syntax.nominal required=true
+@audit.hypothesis.complement core.slot of=audit.polar_modal_hypothesis key=complement kind=ref type=syntax.nominal many=true
+@audit.hypothesis.family core.slot of=audit.polar_modal_hypothesis key=family kind=ref type=audit.auxiliary_family required=true
+@audit.hypothesis.verb core.slot of=audit.polar_modal_hypothesis key=verb kind=string required=true
+@audit.hypothesis.auxiliary core.slot of=audit.polar_modal_hypothesis key=auxiliary kind=string required=true
+@audit.hypothesis.negation core.slot of=audit.polar_modal_hypothesis key=negation kind=string many=true
+@audit.hypothesis.status core.slot of=audit.polar_modal_hypothesis key=status kind=atom enum=defeasible required=true
+@audit.alternative core.type of=audit.illocution_alternative closed=true
+@audit.alternative.hypothesis core.slot of=audit.illocution_alternative key=hypothesis kind=ref type=audit.polar_modal_hypothesis required=true
+@audit.alternative.kind core.slot of=audit.illocution_alternative key=kind kind=atom enum=modal_force_open enum=possible_indirect_request required=true
+@audit.family core.type of=audit.auxiliary_family closed=true
+@audit.family.family core.slot of=audit.auxiliary_family key=family kind=atom enum=do_support enum=perfect enum=finite_be enum=modal required=true
+@audit.family.word core.slot of=audit.auxiliary_family key=word kind=string many=true required=true
+@audit.addressee core.type of=audit.addressee_form closed=true
+@audit.addressee.word core.slot of=audit.addressee_form key=word kind=string many=true required=true
+@audit.planning core.type of=audit.planning_advisory closed=true
+@audit.planning.hypothesis core.slot of=audit.planning_advisory key=hypothesis kind=ref type=audit.polar_modal_hypothesis required=true
+@audit.planning.obligation core.slot of=audit.planning_advisory key=obligation kind=ref type=plan.goal_obligation required=true
+@audit.planning.goal core.slot of=audit.planning_advisory key=goal kind=ref type=sem.request_goal required=true

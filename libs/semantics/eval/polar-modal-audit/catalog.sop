@@ -1,0 +1,6 @@
+@audit.do_support audit.auxiliary_family family=do_support word="do" word="does" word="did"
+@audit.have audit.auxiliary_family family=perfect word="have" word="has" word="had"
+@audit.be audit.auxiliary_family family=finite_be word="am" word="is" word="are" word="was" word="were"
+@audit.modal audit.auxiliary_family family=modal word="can" word="could" word="may" word="might" word="must"
+  word="shall" word="should" word="will" word="would"
+@audit.addressee audit.addressee_form word="you"

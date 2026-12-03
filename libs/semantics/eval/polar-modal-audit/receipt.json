@@ -1,0 +1,521 @@
+{
+  "source": {
+    "natural": {
+      "version": 1,
+      "sha256": "111796b4242ad7bd8d56500e6b02cfb147106818c86a1bfb1ddfd6768845c0f5",
+      "source": [
+        "1421814177721ea5f9a15a94f1069cd56456cac230a77997d37f4b802c866658",
+        "98e8ca79c056c57ff0e042be3ef123ff4e0f32297758ef360946a06b8c932b71"
+      ],
+      "conversations": 631,
+      "turns": 1358
+    },
+    "official": {
+      "mtbench": {
+        "turns": 160,
+        "fixtureSha256": "18ce02f3ce9cadcb02ad397d4d91641addc9daa4feaa01240fcd98cb9b8e6186",
+        "captureSha256": "c572ecb73a755078bf34148707bcefb0e43f3e1bd0dc154abbc75ad225fb42cd"
+      },
+      "ifeval": {
+        "turns": 220,
+        "fixtureSha256": "72ee2e562ae9d2a1aa8e8ec5d66cd07a2c555fc605ea8eea7a7791a327c6e963",
+        "captureSha256": "8d1d702c30ab8f28286d8bd650b425dadef08edb9c3c48197c69239b71db0f93"
+      },
+      "arc": {
+        "turns": 100,
+        "fixtureSha256": "23252fe311a44979e9c975374aec580bf4e15dd95ef3cc87c4358e1bc13b763d",
+        "captureSha256": "b632308273fc1a01c3c5b373036147200eae0d4725ca08c54daf2119327edc52"
+      }
+    },
+    "contextFrames": 4,
+    "selected": 160,
+    "auditedTargetSha256": "4db9273b267445a704b628e4a4671707aa8eecb6d7c4f8d7464458dfbd70c91c",
+    "sqliteSha256": "a0b650c51936a0e3179e8c52b3ccff51da7b8b55e6c01405d6906e73db38742d",
+    "catalogSha256": "2d6ef2acd4a74ea5a156ebbb9bb9a268e23498e0993a03fa5eaf0ba56e9d7711",
+    "ruleSha256": "3a3da5ebe97964c17fdb64307ca3e95324181128bb030e9eddec7a2545b4bfb2",
+    "transferSha256": "363364b35cb6831fcfd1fb028b026f0e5b9f4c184765868ce29140646a08df9a",
+    "auditSchemaSha256": "c7c7d5261789c5edaf921fefc37c9bf5c68dc046f854257cc4848e6c1afd6637"
+  },
+  "stats": {
+    "natural": {
+      "targets": 130,
+      "hypotheses": 114,
+      "eligibleWithoutModalAlternative": 37,
+      "modalForceOpen": 77,
+      "possibleIndirectRequest": 50,
+      "negatedHypotheses": 0,
+      "blockedGoals": 16,
+      "blockers": {
+        "unresolved_auxiliary_inventory": 4,
+        "subject_ownership_open": 5,
+        "complement_ownership_open": 1,
+        "dependent_attachment_open": 3,
+        "coordinated_argument_open": 5
+      },
+      "auxInventory": {
+        "can": 59,
+        "do": 13,
+        "did": 14,
+        "have": 1,
+        "was": 1,
+        "would": 7,
+        "could": 14,
+        "does": 4,
+        "should": 4,
+        "will": 2,
+        "must/be": 1,
+        "are": 1,
+        "can/is": 1,
+        "may": 2,
+        "is": 4,
+        "are/upon": 1,
+        "have/be": 1
+      },
+      "advisoryCarries": 114,
+      "a3Category": {
+        "information_question": 130
+      },
+      "a4Status": {
+        "pending": 130
+      },
+      "a4PrimaryBlocker": {
+        "method_missing": 92,
+        "dependent_scope_open": 22,
+        "response_target_unresolved": 16
+      },
+      "a4WithAnyStep": 0,
+      "rolesOnSelectedGoals": {}
+    },
+    "official": {
+      "targets": 30,
+      "hypotheses": 25,
+      "eligibleWithoutModalAlternative": 7,
+      "modalForceOpen": 18,
+      "possibleIndirectRequest": 15,
+      "negatedHypotheses": 1,
+      "blockedGoals": 5,
+      "blockers": {
+        "auxiliary_not_declared": 1,
+        "dependent_attachment_open": 3,
+        "coordinated_argument_open": 1
+      },
+      "auxInventory": {
+        "could": 5,
+        "can": 14,
+        "would": 2,
+        "does": 3,
+        "*": 1,
+        "have": 1,
+        "do": 2,
+        "is": 2
+      },
+      "advisoryCarries": 25,
+      "a3Category": {
+        "information_question": 30
+      },
+      "a4Status": {
+        "pending": 30
+      },
+      "a4PrimaryBlocker": {
+        "method_missing": 24,
+        "dependent_scope_open": 6
+      },
+      "a4WithAnyStep": 0,
+      "rolesOnSelectedGoals": {}
+    }
+  },
+  "examples": {
+    "modal_force_open": [
+      {
+        "group": "natural",
+        "turn": "fixed/introduction-story-and-math/5",
+        "goal": "gr.e02e8f108c11bf49d8820ad1",
+        "clause": "x7",
+        "candidates": [
+          {
+            "id": "gr.27e773a182d8e667422f355d",
+            "subject": "x8",
+            "complement": [],
+            "auxiliary": "Can",
+            "family": "audit.modal",
+            "status": "defeasible",
+            "negation": [],
+            "alternatives": [
+              "modal_force_open",
+              "possible_indirect_request"
+            ]
+          }
+        ],
+        "blockers": [],
+        "obligation": "gr.8feae7e9619d8ef151f152b2",
+        "refinement": "gr.e26c5f597ab1c259310a6a3a",
+        "refinementStatus": "pending"
+      },
+      {
+        "group": "natural",
+        "turn": "fixed/honest-unknown/7",
+        "goal": "gr.b65ff7683b9c082d4ac7bccb",
+        "clause": "x0",
+        "candidates": [
+          {
+            "id": "gr.c2d8297fb2e6be1e637f287c",
+            "subject": "x1",
+            "complement": [
+              "x2"
+            ],
+            "auxiliary": "Would",
+            "family": "audit.modal",
+            "status": "defeasible",
+            "negation": [],
+            "alternatives": [
+              "modal_force_open",
+              "possible_indirect_request"
+            ]
+          }
+        ],
+        "blockers": [],
+        "obligation": "gr.8256d63cbb42b7f5f4ba1719",
+        "refinement": "gr.f1bc80d473c2f3bf6958f6ea",
+        "refinementStatus": "pending"
+      }
+    ],
+    "possible_indirect_request": [
+      {
+        "group": "natural",
+        "turn": "fixed/introduction-story-and-math/5",
+        "goal": "gr.e02e8f108c11bf49d8820ad1",
+        "clause": "x7",
+        "candidates": [
+          {
+            "id": "gr.27e773a182d8e667422f355d",
+            "subject": "x8",
+            "complement": [],
+            "auxiliary": "Can",
+            "family": "audit.modal",
+            "status": "defeasible",
+            "negation": [],
+            "alternatives": [
+              "modal_force_open",
+              "possible_indirect_request"
+            ]
+          }
+        ],
+        "blockers": [],
+        "obligation": "gr.8feae7e9619d8ef151f152b2",
+        "refinement": "gr.e26c5f597ab1c259310a6a3a",
+        "refinementStatus": "pending"
+      },
+      {
+        "group": "natural",
+        "turn": "fixed/honest-unknown/7",
+        "goal": "gr.b65ff7683b9c082d4ac7bccb",
+        "clause": "x0",
+        "candidates": [
+          {
+            "id": "gr.c2d8297fb2e6be1e637f287c",
+            "subject": "x1",
+            "complement": [
+              "x2"
+            ],
+            "auxiliary": "Would",
+            "family": "audit.modal",
+            "status": "defeasible",
+            "negation": [],
+            "alternatives": [
+              "modal_force_open",
+              "possible_indirect_request"
+            ]
+          }
+        ],
+        "blockers": [],
+        "obligation": "gr.8256d63cbb42b7f5f4ba1719",
+        "refinement": "gr.f1bc80d473c2f3bf6958f6ea",
+        "refinementStatus": "pending"
+      }
+    ],
+    "non_modal_hypothesis": [
+      {
+        "group": "natural",
+        "turn": "fixed/memory-preferences/3",
+        "goal": "gr.81d16df09341478b6ba17162",
+        "clause": "x0",
+        "candidates": [
+          {
+            "id": "gr.7429139207951c366115e45c",
+            "subject": "x1",
+            "complement": [
+              "x2"
+            ],
+            "auxiliary": "Do",
+            "family": "audit.do_support",
+            "status": "defeasible",
+            "negation": [],
+            "alternatives": []
+          }
+        ],
+        "blockers": [],
+        "obligation": "gr.d931304b38bd7b6e102fde0b",
+        "refinement": "gr.ad2a1ed09d99ff0e53fc4bcc",
+        "refinementStatus": "pending"
+      },
+      {
+        "group": "natural",
+        "turn": "fixed/memory-preferences/10",
+        "goal": "gr.135ec6fe594c92da498d8bc2",
+        "clause": "x1",
+        "candidates": [
+          {
+            "id": "gr.cebc44a805709fecd0e9ad6c",
+            "subject": "x2",
+            "complement": [
+              "x3"
+            ],
+            "auxiliary": "Do",
+            "family": "audit.do_support",
+            "status": "defeasible",
+            "negation": [],
+            "alternatives": []
+          }
+        ],
+        "blockers": [],
+        "obligation": "gr.76b066a8873b5f5fed622e5a",
+        "refinement": "gr.f09e8684e6dccade6ad09de4",
+        "refinementStatus": "pending"
+      }
+    ],
+    "modal_without_addressee": [
+      {
+        "group": "natural",
+        "turn": "fixed/define-not-myth/7",
+        "goal": "gr.4909f2ecc410c95b8c18d7b7",
+        "clause": "x0",
+        "candidates": [
+          {
+            "id": "gr.050fdee3cfa195cc1c299eaa",
+            "subject": "x1",
+            "complement": [],
+            "auxiliary": "Can",
+            "family": "audit.modal",
+            "status": "defeasible",
+            "negation": [],
+            "alternatives": [
+              "modal_force_open"
+            ]
+          }
+        ],
+        "blockers": [],
+        "obligation": "gr.762572f9c925584f285b260c",
+        "refinement": "gr.0e4144f67cada3b6b94299bf",
+        "refinementStatus": "pending"
+      },
+      {
+        "group": "natural",
+        "turn": "fixed/chat-preference-replacement/4",
+        "goal": "gr.3675e7fd49df7403bc94ca5f",
+        "clause": "x0",
+        "candidates": [
+          {
+            "id": "gr.e94066cc3c884dcd28f39477",
+            "subject": "x1",
+            "complement": [],
+            "auxiliary": "Can",
+            "family": "audit.modal",
+            "status": "defeasible",
+            "negation": [],
+            "alternatives": [
+              "modal_force_open"
+            ]
+          }
+        ],
+        "blockers": [],
+        "obligation": "gr.a52a00147ae3accf7d38de59",
+        "refinement": "gr.a1d622e3d0a208ff37e1ffa9",
+        "refinementStatus": "pending"
+      }
+    ],
+    "unresolved_auxiliary_inventory": [
+      {
+        "group": "natural",
+        "turn": "wildchat-1m/wildchat-d1721c470fbf9e5bf5034a7c0b21df91-2680537/2",
+        "goal": "gr.734c549bbc8dfb3342ce58c7",
+        "clause": "x16",
+        "candidates": [],
+        "blockers": [
+          {
+            "reason": "unresolved_auxiliary_inventory",
+            "witness": "x16"
+          }
+        ],
+        "obligation": "gr.3af17f6e20652256a3e7981c",
+        "refinement": "gr.ed1de004a70d4378d0e52028",
+        "refinementStatus": "pending"
+      },
+      {
+        "group": "natural",
+        "turn": "wildchat-1m/wildchat-db78f28a095ecbfa13d69e8890a6f5c9-1242049/1",
+        "goal": "gr.979b88a63485292749f07d7e",
+        "clause": "x0",
+        "candidates": [],
+        "blockers": [
+          {
+            "reason": "unresolved_auxiliary_inventory",
+            "witness": "x0"
+          }
+        ],
+        "obligation": "gr.fd8bb6cfbdfbd64d5a62b543",
+        "refinement": "gr.e7053ee1031da2ebaea488bc",
+        "refinementStatus": "pending"
+      }
+    ],
+    "subject_ownership_open": [
+      {
+        "group": "natural",
+        "turn": "wildchat-1m/wildchat-5fdaee5054b606296a44c58912f7deb7-1753404/1",
+        "goal": "gr.d674a6d04c0f977d77fff6a6",
+        "clause": "x0",
+        "candidates": [],
+        "blockers": [
+          {
+            "reason": "subject_ownership_open",
+            "witness": "x0"
+          }
+        ],
+        "obligation": "gr.de06aba8ee9434bd056b6fa9",
+        "refinement": "gr.63b394ea1917cc4596ca00ab",
+        "refinementStatus": "pending"
+      },
+      {
+        "group": "natural",
+        "turn": "wildchat-1m/wildchat-f3aed858f12b16b6d45b591f4bffc7bd-375110/1",
+        "goal": "gr.9c1659f89a1b649474faa5ac",
+        "clause": "x4",
+        "candidates": [],
+        "blockers": [
+          {
+            "reason": "subject_ownership_open",
+            "witness": "x4"
+          }
+        ],
+        "obligation": "gr.aeede3d13cdefffeb1fce9c3",
+        "refinement": "gr.dae028bc4b349de85f3219fc",
+        "refinementStatus": "pending"
+      }
+    ],
+    "complement_ownership_open": [
+      {
+        "group": "natural",
+        "turn": "wildchat-1m/wildchat-9f05047f1acb78fd7e884ad259dfb602-716184/2",
+        "goal": "gr.61bca07bbebc07de87b616ca",
+        "clause": "x0",
+        "candidates": [],
+        "blockers": [
+          {
+            "reason": "complement_ownership_open",
+            "witness": "x4"
+          }
+        ],
+        "obligation": "gr.cc564151556616118e72a06b",
+        "refinement": "gr.be054068b15f55464d1ed8cc",
+        "refinementStatus": "pending"
+      }
+    ],
+    "dependent_attachment_open": [
+      {
+        "group": "natural",
+        "turn": "wildchat-1m/wildchat-1c9cde4690ebbf5151ec1b5b79e152a7-938451/1",
+        "goal": "gr.2a4b6336d8c45aaed6429cd0",
+        "clause": "x8",
+        "candidates": [],
+        "blockers": [
+          {
+            "reason": "dependent_attachment_open",
+            "witness": "x14"
+          },
+          {
+            "reason": "coordinated_argument_open",
+            "witness": "x12"
+          }
+        ],
+        "obligation": "gr.f992c47052c2f67be31524d1",
+        "refinement": "gr.2cca4814e3bcbb8765d5a16e",
+        "refinementStatus": "pending"
+      },
+      {
+        "group": "natural",
+        "turn": "wildchat-1m/wildchat-c7b41031b6d8f264e1d71336934735e5-2193089/2",
+        "goal": "gr.d4f1a3e95ef8a673c34b7ead",
+        "clause": "x11",
+        "candidates": [],
+        "blockers": [
+          {
+            "reason": "unresolved_auxiliary_inventory",
+            "witness": "x11"
+          },
+          {
+            "reason": "dependent_attachment_open",
+            "witness": "x14"
+          }
+        ],
+        "obligation": "gr.cc6447c3289365acbb3b7e3d",
+        "refinement": "gr.97147842fafd082b7e70e46c",
+        "refinementStatus": "pending"
+      }
+    ],
+    "coordinated_argument_open": [
+      {
+        "group": "natural",
+        "turn": "wildchat-1m/wildchat-1c9cde4690ebbf5151ec1b5b79e152a7-938451/1",
+        "goal": "gr.2a4b6336d8c45aaed6429cd0",
+        "clause": "x8",
+        "candidates": [],
+        "blockers": [
+          {
+            "reason": "dependent_attachment_open",
+            "witness": "x14"
+          },
+          {
+            "reason": "coordinated_argument_open",
+            "witness": "x12"
+          }
+        ],
+        "obligation": "gr.f992c47052c2f67be31524d1",
+        "refinement": "gr.2cca4814e3bcbb8765d5a16e",
+        "refinementStatus": "pending"
+      },
+      {
+        "group": "natural",
+        "turn": "wildchat-1m/wildchat-1c9cde4690ebbf5151ec1b5b79e152a7-938451/1",
+        "goal": "gr.3a4844a0167509db8f7908c5",
+        "clause": "x0",
+        "candidates": [],
+        "blockers": [
+          {
+            "reason": "coordinated_argument_open",
+            "witness": "x4"
+          }
+        ],
+        "obligation": "gr.ade2c0fc51ad3ee2ed518c7e",
+        "refinement": "gr.776341417a20ab34b246ab5c",
+        "refinementStatus": "pending"
+      }
+    ],
+    "auxiliary_not_declared": [
+      {
+        "group": "official",
+        "turn": "mtbench/105",
+        "goal": "gr.d98711c322b4e3470b1f991f",
+        "clause": "x72",
+        "candidates": [],
+        "blockers": [
+          {
+            "reason": "auxiliary_not_declared",
+            "witness": "x72"
+          }
+        ],
+        "obligation": "gr.5f5a8cdc0fb5df2583290a42",
+        "refinement": "gr.2cb525959fc1acc6234dc27c",
+        "refinementStatus": "pending"
+      }
+    ]
+  }
+}
