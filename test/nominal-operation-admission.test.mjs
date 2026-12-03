@@ -87,6 +87,42 @@ test('quantity words and a delimiter alone do not establish the bullet-list sour
   }
 });
 
+test('an exact quantity after the supplied source admits the full directive across forward selectors', () => {
+  for (const [directive, separator] of [
+    ['Give me a bullet list of this with two points', ': '],
+    ['Give a bullet list of this note in exactly 3 lines', ':\r\n'],
+    ['Provide a bullet list of the following with two items', '\n'],
+    ['Can you provide me with a bullet list of the following report in three bullets', '?\r\n'],
+    ['Give me a bullet list from the report below with two points', ':\t'],
+    ['Provide a bullet list of the report in two points without changing the wording', ': '],
+  ]) {
+    const text = directive + separator + payload;
+    const expected = {
+      type: 'source_envelope', boundary: 'nlu.envelope.nominal_operation',
+      directiveEnd: directive.length, passageStart: directive.length + separator.length, passageEnd: text.length,
+    };
+    assert.deepEqual(sourceEnvelopeProjection(text), { status: 'bounded', admission: expected }, directive);
+    assert.deepEqual(verifySourceEnvelope(text, expected), expected);
+    assert.equal(text.slice(expected.passageStart, expected.passageEnd), payload);
+  }
+});
+
+test('an uncounted list or an unrelated qualifier cannot enable the after-source admission gate', () => {
+  for (const directive of [
+    'Give me a bullet list of this',
+    'Give me a bullet list of the following report',
+    'Give me a list of this note in two points',
+    'Give me a bullet list of this note about the launch with two points',
+    'Give me a bullet list of the report above with two points',
+    'Give me a bullet list of this note with wording unchanged',
+    'Give me a bullet list of this note with at most two points',
+    'Give me a bullet list of this note with two paragraphs',
+    'Give me a bullet list of reports from Europe with two points',
+  ]) {
+    assert.deepEqual(sourceEnvelopeProjection(directive + ': ' + payload), { status: 'ordinary' }, directive);
+  }
+});
+
 test('existing summary, editing, reshape and document snapshots preserve their source bounds', () => {
   for (const [directive, sourceDirective, boundary] of [
     ['Summarize this passage', 'Summarize this passage', 'extract'],
