@@ -1,0 +1,1403 @@
+{
+  "sqliteSha256": "132643fb0d64c2de2e81fcc5dd59eaf0dd650fb609fd07331f88671237632ba5",
+  "policySha256": "effa5a86ae671d7304cd589e345f57fd9229d2137b6b34bbd827e29d3a4b4d3b",
+  "modePolicySha256": "16edfbf07ff74a67609ecc5de3eaebee94a867888114f86ff1638e268e7f4321",
+  "result": {
+    "relation_support.wikidata_instances": {
+      "source": "wikidata5m",
+      "releaseSha256": "523e37015143a4903df6cc5159fa668a9aca6d16449ca97784cb7af0d4e1fa8d",
+      "targets": 24,
+      "coldTypeModels": 24,
+      "result": {
+        "typed_directional": {
+          "targets": 24,
+          "withCandidates": 24,
+          "crossTypeUnsupported": 0,
+          "hitAt": {
+            "1": 11,
+            "3": 18,
+            "5": 19
+          },
+          "calibrationTargets": 9,
+          "testTargets": 15,
+          "mode": {
+            "mode.strict": {
+              "calibration": {
+                "threshold": 0.6875961231369936,
+                "emitted": 5,
+                "unverified": 1
+              },
+              "emitted": 7,
+              "abstained": 8,
+              "recovered": 5,
+              "unverified": 2,
+              "liveEmitted": 10,
+              "liveUnverified": 10,
+              "example": {
+                "mode": "mode.strict",
+                "use": "verification_priority",
+                "assertion": false,
+                "direction": "outgoing",
+                "subject": "http://www.wikidata.org/entity/Q42362",
+                "predicate": "http://www.wikidata.org/prop/direct/P6",
+                "source": "wikidata5m",
+                "releaseSha256": "523e37015143a4903df6cc5159fa668a9aca6d16449ca97784cb7af0d4e1fa8d",
+                "packSha256": "132643fb0d64c2de2e81fcc5dd59eaf0dd650fb609fd07331f88671237632ba5",
+                "policy": "relation_support.wikidata_instances",
+                "trainingPeers": 25,
+                "trainingWitness": {
+                  "id": "wikidata5m.903543",
+                  "source": "wikidata5m",
+                  "sourceId": "edges.csv:903543",
+                  "subject": "http://www.wikidata.org/entity/Q119158",
+                  "predicate": "http://www.wikidata.org/prop/direct/P6",
+                  "object": "http://www.wikidata.org/entity/Q10363936",
+                  "role": "training"
+                },
+                "inputWitnesses": [
+                  {
+                    "id": "wikidata5m.10615846",
+                    "source": "wikidata5m",
+                    "sourceId": "edges.csv:10615846",
+                    "subject": "http://www.wikidata.org/entity/Q42362",
+                    "predicate": "http://www.wikidata.org/prop/direct/P1343",
+                    "object": "http://www.wikidata.org/entity/Q2657718",
+                    "role": "outgoing"
+                  },
+                  {
+                    "id": "wikidata5m.10615720",
+                    "source": "wikidata5m",
+                    "sourceId": "edges.csv:10615720",
+                    "subject": "http://www.wikidata.org/entity/Q42362",
+                    "predicate": "http://www.wikidata.org/prop/direct/P47",
+                    "object": "http://www.wikidata.org/entity/Q43695",
+                    "role": "outgoing"
+                  },
+                  {
+                    "id": "wikidata5m.10308154",
+                    "source": "wikidata5m",
+                    "sourceId": "edges.csv:10308154",
+                    "subject": "http://www.wikidata.org/entity/Q39517",
+                    "predicate": "http://www.wikidata.org/prop/direct/P47",
+                    "object": "http://www.wikidata.org/entity/Q42362",
+                    "role": "incoming"
+                  },
+                  {
+                    "id": "wikidata5m.4296009",
+                    "source": "wikidata5m",
+                    "sourceId": "edges.csv:4296009",
+                    "subject": "http://www.wikidata.org/entity/Q1807313",
+                    "predicate": "http://www.wikidata.org/prop/direct/P131",
+                    "object": "http://www.wikidata.org/entity/Q42362",
+                    "role": "incoming"
+                  },
+                  {
+                    "id": "wikidata5m.10615815",
+                    "source": "wikidata5m",
+                    "sourceId": "edges.csv:10615815",
+                    "subject": "http://www.wikidata.org/entity/Q42362",
+                    "predicate": "http://www.wikidata.org/prop/direct/P31",
+                    "object": "http://www.wikidata.org/entity/Q485258",
+                    "role": "type"
+                  }
+                ]
+              }
+            },
+            "mode.exploratory": {
+              "calibration": {
+                "threshold": 0.41089204268501844,
+                "emitted": 9,
+                "unverified": 5
+              },
+              "emitted": 13,
+              "abstained": 2,
+              "recovered": 7,
+              "unverified": 6,
+              "liveEmitted": 13,
+              "liveUnverified": 13,
+              "example": {
+                "mode": "mode.exploratory",
+                "use": "hypothetical_analogy",
+                "assertion": false,
+                "direction": "outgoing",
+                "subject": "http://www.wikidata.org/entity/Q42362",
+                "predicate": "http://www.wikidata.org/prop/direct/P6",
+                "source": "wikidata5m",
+                "releaseSha256": "523e37015143a4903df6cc5159fa668a9aca6d16449ca97784cb7af0d4e1fa8d",
+                "packSha256": "132643fb0d64c2de2e81fcc5dd59eaf0dd650fb609fd07331f88671237632ba5",
+                "policy": "relation_support.wikidata_instances",
+                "trainingPeers": 25,
+                "trainingWitness": {
+                  "id": "wikidata5m.903543",
+                  "source": "wikidata5m",
+                  "sourceId": "edges.csv:903543",
+                  "subject": "http://www.wikidata.org/entity/Q119158",
+                  "predicate": "http://www.wikidata.org/prop/direct/P6",
+                  "object": "http://www.wikidata.org/entity/Q10363936",
+                  "role": "training"
+                },
+                "inputWitnesses": [
+                  {
+                    "id": "wikidata5m.10615846",
+                    "source": "wikidata5m",
+                    "sourceId": "edges.csv:10615846",
+                    "subject": "http://www.wikidata.org/entity/Q42362",
+                    "predicate": "http://www.wikidata.org/prop/direct/P1343",
+                    "object": "http://www.wikidata.org/entity/Q2657718",
+                    "role": "outgoing"
+                  },
+                  {
+                    "id": "wikidata5m.10615720",
+                    "source": "wikidata5m",
+                    "sourceId": "edges.csv:10615720",
+                    "subject": "http://www.wikidata.org/entity/Q42362",
+                    "predicate": "http://www.wikidata.org/prop/direct/P47",
+                    "object": "http://www.wikidata.org/entity/Q43695",
+                    "role": "outgoing"
+                  },
+                  {
+                    "id": "wikidata5m.10308154",
+                    "source": "wikidata5m",
+                    "sourceId": "edges.csv:10308154",
+                    "subject": "http://www.wikidata.org/entity/Q39517",
+                    "predicate": "http://www.wikidata.org/prop/direct/P47",
+                    "object": "http://www.wikidata.org/entity/Q42362",
+                    "role": "incoming"
+                  },
+                  {
+                    "id": "wikidata5m.4296009",
+                    "source": "wikidata5m",
+                    "sourceId": "edges.csv:4296009",
+                    "subject": "http://www.wikidata.org/entity/Q1807313",
+                    "predicate": "http://www.wikidata.org/prop/direct/P131",
+                    "object": "http://www.wikidata.org/entity/Q42362",
+                    "role": "incoming"
+                  },
+                  {
+                    "id": "wikidata5m.10615815",
+                    "source": "wikidata5m",
+                    "sourceId": "edges.csv:10615815",
+                    "subject": "http://www.wikidata.org/entity/Q42362",
+                    "predicate": "http://www.wikidata.org/prop/direct/P31",
+                    "object": "http://www.wikidata.org/entity/Q485258",
+                    "role": "type"
+                  }
+                ]
+              }
+            }
+          },
+          "indexBytes": {
+            "prototypes": 139264,
+            "roleMemory": 593920
+          }
+        },
+        "relational_outgoing": {
+          "targets": 24,
+          "withCandidates": 22,
+          "crossTypeUnsupported": 0,
+          "hitAt": {
+            "1": 11,
+            "3": 14,
+            "5": 15
+          },
+          "calibrationTargets": 9,
+          "testTargets": 15,
+          "mode": {
+            "mode.strict": {
+              "calibration": {
+                "threshold": null,
+                "emitted": 0,
+                "unverified": 0
+              },
+              "emitted": 0,
+              "abstained": 15,
+              "recovered": 0,
+              "unverified": 0,
+              "liveEmitted": 0,
+              "liveUnverified": 0,
+              "example": null
+            },
+            "mode.exploratory": {
+              "calibration": {
+                "threshold": 0.20159200967728702,
+                "emitted": 7,
+                "unverified": 4
+              },
+              "emitted": 15,
+              "abstained": 0,
+              "recovered": 8,
+              "unverified": 7,
+              "liveEmitted": 14,
+              "liveUnverified": 14,
+              "example": {
+                "mode": "mode.exploratory",
+                "use": "hypothetical_analogy",
+                "assertion": false,
+                "direction": "outgoing",
+                "subject": "http://www.wikidata.org/entity/Q115318",
+                "predicate": "http://www.wikidata.org/prop/direct/P38",
+                "source": "wikidata5m",
+                "releaseSha256": "523e37015143a4903df6cc5159fa668a9aca6d16449ca97784cb7af0d4e1fa8d",
+                "packSha256": "132643fb0d64c2de2e81fcc5dd59eaf0dd650fb609fd07331f88671237632ba5",
+                "policy": "relation_support.wikidata_instances",
+                "trainingPeers": 8,
+                "trainingWitness": {
+                  "id": "wikidata5m.6415409",
+                  "source": "wikidata5m",
+                  "sourceId": "edges.csv:6415409",
+                  "subject": "http://www.wikidata.org/entity/Q2347909",
+                  "predicate": "http://www.wikidata.org/prop/direct/P38",
+                  "object": "http://www.wikidata.org/entity/Q188289",
+                  "role": "training"
+                },
+                "inputWitnesses": [
+                  {
+                    "id": "wikidata5m.709370",
+                    "source": "wikidata5m",
+                    "sourceId": "edges.csv:709370",
+                    "subject": "http://www.wikidata.org/entity/Q115318",
+                    "predicate": "http://www.wikidata.org/prop/direct/P138",
+                    "object": "http://www.wikidata.org/entity/Q746779",
+                    "role": "outgoing"
+                  },
+                  {
+                    "id": "wikidata5m.709373",
+                    "source": "wikidata5m",
+                    "sourceId": "edges.csv:709373",
+                    "subject": "http://www.wikidata.org/entity/Q115318",
+                    "predicate": "http://www.wikidata.org/prop/direct/P36",
+                    "object": "http://www.wikidata.org/entity/Q794813",
+                    "role": "outgoing"
+                  }
+                ]
+              }
+            }
+          },
+          "indexBytes": {
+            "prototypes": 139264,
+            "roleMemory": 241664
+          }
+        },
+        "relational_directional": {
+          "targets": 24,
+          "withCandidates": 24,
+          "crossTypeUnsupported": 0,
+          "hitAt": {
+            "1": 13,
+            "3": 16,
+            "5": 17
+          },
+          "calibrationTargets": 9,
+          "testTargets": 15,
+          "mode": {
+            "mode.strict": {
+              "calibration": {
+                "threshold": 0.8129240830407629,
+                "emitted": 3,
+                "unverified": 0
+              },
+              "emitted": 5,
+              "abstained": 10,
+              "recovered": 5,
+              "unverified": 0,
+              "liveEmitted": 6,
+              "liveUnverified": 6,
+              "example": {
+                "mode": "mode.strict",
+                "use": "verification_priority",
+                "assertion": false,
+                "direction": "outgoing",
+                "subject": "http://www.wikidata.org/entity/Q42362",
+                "predicate": "http://www.wikidata.org/prop/direct/P6",
+                "source": "wikidata5m",
+                "releaseSha256": "523e37015143a4903df6cc5159fa668a9aca6d16449ca97784cb7af0d4e1fa8d",
+                "packSha256": "132643fb0d64c2de2e81fcc5dd59eaf0dd650fb609fd07331f88671237632ba5",
+                "policy": "relation_support.wikidata_instances",
+                "trainingPeers": 25,
+                "trainingWitness": {
+                  "id": "wikidata5m.903543",
+                  "source": "wikidata5m",
+                  "sourceId": "edges.csv:903543",
+                  "subject": "http://www.wikidata.org/entity/Q119158",
+                  "predicate": "http://www.wikidata.org/prop/direct/P6",
+                  "object": "http://www.wikidata.org/entity/Q10363936",
+                  "role": "training"
+                },
+                "inputWitnesses": [
+                  {
+                    "id": "wikidata5m.10615846",
+                    "source": "wikidata5m",
+                    "sourceId": "edges.csv:10615846",
+                    "subject": "http://www.wikidata.org/entity/Q42362",
+                    "predicate": "http://www.wikidata.org/prop/direct/P1343",
+                    "object": "http://www.wikidata.org/entity/Q2657718",
+                    "role": "outgoing"
+                  },
+                  {
+                    "id": "wikidata5m.10615720",
+                    "source": "wikidata5m",
+                    "sourceId": "edges.csv:10615720",
+                    "subject": "http://www.wikidata.org/entity/Q42362",
+                    "predicate": "http://www.wikidata.org/prop/direct/P47",
+                    "object": "http://www.wikidata.org/entity/Q43695",
+                    "role": "outgoing"
+                  },
+                  {
+                    "id": "wikidata5m.10308154",
+                    "source": "wikidata5m",
+                    "sourceId": "edges.csv:10308154",
+                    "subject": "http://www.wikidata.org/entity/Q39517",
+                    "predicate": "http://www.wikidata.org/prop/direct/P47",
+                    "object": "http://www.wikidata.org/entity/Q42362",
+                    "role": "incoming"
+                  },
+                  {
+                    "id": "wikidata5m.4296009",
+                    "source": "wikidata5m",
+                    "sourceId": "edges.csv:4296009",
+                    "subject": "http://www.wikidata.org/entity/Q1807313",
+                    "predicate": "http://www.wikidata.org/prop/direct/P131",
+                    "object": "http://www.wikidata.org/entity/Q42362",
+                    "role": "incoming"
+                  }
+                ]
+              }
+            },
+            "mode.exploratory": {
+              "calibration": {
+                "threshold": 0.4469882759369585,
+                "emitted": 9,
+                "unverified": 5
+              },
+              "emitted": 14,
+              "abstained": 1,
+              "recovered": 9,
+              "unverified": 5,
+              "liveEmitted": 13,
+              "liveUnverified": 13,
+              "example": {
+                "mode": "mode.exploratory",
+                "use": "hypothetical_analogy",
+                "assertion": false,
+                "direction": "outgoing",
+                "subject": "http://www.wikidata.org/entity/Q115318",
+                "predicate": "http://www.wikidata.org/prop/direct/P194",
+                "source": "wikidata5m",
+                "releaseSha256": "523e37015143a4903df6cc5159fa668a9aca6d16449ca97784cb7af0d4e1fa8d",
+                "packSha256": "132643fb0d64c2de2e81fcc5dd59eaf0dd650fb609fd07331f88671237632ba5",
+                "policy": "relation_support.wikidata_instances",
+                "trainingPeers": 3,
+                "trainingWitness": {
+                  "id": "wikidata5m.4031183",
+                  "source": "wikidata5m",
+                  "sourceId": "edges.csv:4031183",
+                  "subject": "http://www.wikidata.org/entity/Q175",
+                  "predicate": "http://www.wikidata.org/prop/direct/P194",
+                  "object": "http://www.wikidata.org/entity/Q4808730",
+                  "role": "training"
+                },
+                "inputWitnesses": [
+                  {
+                    "id": "wikidata5m.709370",
+                    "source": "wikidata5m",
+                    "sourceId": "edges.csv:709370",
+                    "subject": "http://www.wikidata.org/entity/Q115318",
+                    "predicate": "http://www.wikidata.org/prop/direct/P138",
+                    "object": "http://www.wikidata.org/entity/Q746779",
+                    "role": "outgoing"
+                  },
+                  {
+                    "id": "wikidata5m.709373",
+                    "source": "wikidata5m",
+                    "sourceId": "edges.csv:709373",
+                    "subject": "http://www.wikidata.org/entity/Q115318",
+                    "predicate": "http://www.wikidata.org/prop/direct/P36",
+                    "object": "http://www.wikidata.org/entity/Q794813",
+                    "role": "outgoing"
+                  },
+                  {
+                    "id": "wikidata5m.19345233",
+                    "source": "wikidata5m",
+                    "sourceId": "edges.csv:19345233",
+                    "subject": "http://www.wikidata.org/entity/Q794813",
+                    "predicate": "http://www.wikidata.org/prop/direct/P1376",
+                    "object": "http://www.wikidata.org/entity/Q115318",
+                    "role": "incoming"
+                  },
+                  {
+                    "id": "wikidata5m.20223899",
+                    "source": "wikidata5m",
+                    "sourceId": "edges.csv:20223899",
+                    "subject": "http://www.wikidata.org/entity/Q924",
+                    "predicate": "http://www.wikidata.org/prop/direct/P150",
+                    "object": "http://www.wikidata.org/entity/Q115318",
+                    "role": "incoming"
+                  }
+                ]
+              }
+            }
+          },
+          "indexBytes": {
+            "prototypes": 139264,
+            "roleMemory": 395264
+          }
+        },
+        "relational_cold_type": {
+          "targets": 24,
+          "withCandidates": 24,
+          "crossTypeUnsupported": 0,
+          "hitAt": {
+            "1": 2,
+            "3": 8,
+            "5": 8
+          },
+          "calibrationTargets": 9,
+          "testTargets": 15,
+          "mode": {
+            "mode.strict": {
+              "calibration": {
+                "threshold": null,
+                "emitted": 0,
+                "unverified": 0
+              },
+              "emitted": 0,
+              "abstained": 15,
+              "recovered": 0,
+              "unverified": 0,
+              "liveEmitted": 0,
+              "liveUnverified": 0,
+              "example": null
+            },
+            "mode.exploratory": {
+              "calibration": {
+                "threshold": null,
+                "emitted": 0,
+                "unverified": 0
+              },
+              "emitted": 0,
+              "abstained": 15,
+              "recovered": 0,
+              "unverified": 0,
+              "liveEmitted": 0,
+              "liveUnverified": 0,
+              "example": null
+            }
+          },
+          "indexBytes": {
+            "prototypes": 3237888,
+            "roleMemory": 9193472
+          }
+        }
+      }
+    },
+    "relation_support.wikidata_subclasses": {
+      "source": "wikidata5m",
+      "releaseSha256": "523e37015143a4903df6cc5159fa668a9aca6d16449ca97784cb7af0d4e1fa8d",
+      "targets": 24,
+      "coldTypeModels": 24,
+      "result": {
+        "typed_directional": {
+          "targets": 24,
+          "withCandidates": 24,
+          "crossTypeUnsupported": 0,
+          "hitAt": {
+            "1": 7,
+            "3": 13,
+            "5": 17
+          },
+          "calibrationTargets": 6,
+          "testTargets": 18,
+          "mode": {
+            "mode.strict": {
+              "calibration": {
+                "threshold": null,
+                "emitted": 0,
+                "unverified": 0
+              },
+              "emitted": 0,
+              "abstained": 18,
+              "recovered": 0,
+              "unverified": 0,
+              "liveEmitted": 0,
+              "liveUnverified": 0,
+              "example": null
+            },
+            "mode.exploratory": {
+              "calibration": {
+                "threshold": null,
+                "emitted": 0,
+                "unverified": 0
+              },
+              "emitted": 0,
+              "abstained": 18,
+              "recovered": 0,
+              "unverified": 0,
+              "liveEmitted": 0,
+              "liveUnverified": 0,
+              "example": null
+            }
+          },
+          "indexBytes": {
+            "prototypes": 59392,
+            "roleMemory": 493568
+          }
+        },
+        "relational_outgoing": {
+          "targets": 24,
+          "withCandidates": 12,
+          "crossTypeUnsupported": 0,
+          "hitAt": {
+            "1": 3,
+            "3": 8,
+            "5": 9
+          },
+          "calibrationTargets": 6,
+          "testTargets": 18,
+          "mode": {
+            "mode.strict": {
+              "calibration": {
+                "threshold": null,
+                "emitted": 0,
+                "unverified": 0
+              },
+              "emitted": 0,
+              "abstained": 18,
+              "recovered": 0,
+              "unverified": 0,
+              "liveEmitted": 0,
+              "liveUnverified": 0,
+              "example": null
+            },
+            "mode.exploratory": {
+              "calibration": {
+                "threshold": 0.3439388347162194,
+                "emitted": 3,
+                "unverified": 2
+              },
+              "emitted": 7,
+              "abstained": 11,
+              "recovered": 2,
+              "unverified": 5,
+              "liveEmitted": 17,
+              "liveUnverified": 17,
+              "example": {
+                "mode": "mode.exploratory",
+                "use": "hypothetical_analogy",
+                "assertion": false,
+                "direction": "outgoing",
+                "subject": "http://www.wikidata.org/entity/Q2299009",
+                "predicate": "http://www.wikidata.org/prop/direct/P176",
+                "source": "wikidata5m",
+                "releaseSha256": "523e37015143a4903df6cc5159fa668a9aca6d16449ca97784cb7af0d4e1fa8d",
+                "packSha256": "132643fb0d64c2de2e81fcc5dd59eaf0dd650fb609fd07331f88671237632ba5",
+                "policy": "relation_support.wikidata_subclasses",
+                "trainingPeers": 8,
+                "trainingWitness": {
+                  "id": "wikidata5m.525990",
+                  "source": "wikidata5m",
+                  "sourceId": "edges.csv:525990",
+                  "subject": "http://www.wikidata.org/entity/Q1109767",
+                  "predicate": "http://www.wikidata.org/prop/direct/P176",
+                  "object": "http://www.wikidata.org/entity/Q4654142",
+                  "role": "training"
+                },
+                "inputWitnesses": [
+                  {
+                    "id": "wikidata5m.6277118",
+                    "source": "wikidata5m",
+                    "sourceId": "edges.csv:6277118",
+                    "subject": "http://www.wikidata.org/entity/Q2299009",
+                    "predicate": "http://www.wikidata.org/prop/direct/P137",
+                    "object": "http://www.wikidata.org/entity/Q172771",
+                    "role": "outgoing"
+                  },
+                  {
+                    "id": "wikidata5m.6277115",
+                    "source": "wikidata5m",
+                    "sourceId": "edges.csv:6277115",
+                    "subject": "http://www.wikidata.org/entity/Q2299009",
+                    "predicate": "http://www.wikidata.org/prop/direct/P155",
+                    "object": "http://www.wikidata.org/entity/Q1785063",
+                    "role": "outgoing"
+                  }
+                ]
+              }
+            }
+          },
+          "indexBytes": {
+            "prototypes": 59392,
+            "roleMemory": 135168
+          }
+        },
+        "relational_directional": {
+          "targets": 24,
+          "withCandidates": 18,
+          "crossTypeUnsupported": 0,
+          "hitAt": {
+            "1": 6,
+            "3": 11,
+            "5": 13
+          },
+          "calibrationTargets": 6,
+          "testTargets": 18,
+          "mode": {
+            "mode.strict": {
+              "calibration": {
+                "threshold": null,
+                "emitted": 0,
+                "unverified": 0
+              },
+              "emitted": 0,
+              "abstained": 18,
+              "recovered": 0,
+              "unverified": 0,
+              "liveEmitted": 0,
+              "liveUnverified": 0,
+              "example": null
+            },
+            "mode.exploratory": {
+              "calibration": {
+                "threshold": 0.2919754379245965,
+                "emitted": 3,
+                "unverified": 2
+              },
+              "emitted": 12,
+              "abstained": 6,
+              "recovered": 5,
+              "unverified": 7,
+              "liveEmitted": 16,
+              "liveUnverified": 16,
+              "example": {
+                "mode": "mode.exploratory",
+                "use": "hypothetical_analogy",
+                "assertion": false,
+                "direction": "outgoing",
+                "subject": "http://www.wikidata.org/entity/Q2266376",
+                "predicate": "http://www.wikidata.org/prop/direct/P495",
+                "source": "wikidata5m",
+                "releaseSha256": "523e37015143a4903df6cc5159fa668a9aca6d16449ca97784cb7af0d4e1fa8d",
+                "packSha256": "132643fb0d64c2de2e81fcc5dd59eaf0dd650fb609fd07331f88671237632ba5",
+                "policy": "relation_support.wikidata_subclasses",
+                "trainingPeers": 14,
+                "trainingWitness": {
+                  "id": "wikidata5m.5360801",
+                  "source": "wikidata5m",
+                  "sourceId": "edges.csv:5360801",
+                  "subject": "http://www.wikidata.org/entity/Q2045695",
+                  "predicate": "http://www.wikidata.org/prop/direct/P495",
+                  "object": "http://www.wikidata.org/entity/Q30",
+                  "role": "training"
+                },
+                "inputWitnesses": [
+                  {
+                    "id": "wikidata5m.2663750",
+                    "source": "wikidata5m",
+                    "sourceId": "edges.csv:2663750",
+                    "subject": "http://www.wikidata.org/entity/Q158462",
+                    "predicate": "http://www.wikidata.org/prop/direct/P136",
+                    "object": "http://www.wikidata.org/entity/Q2266376",
+                    "role": "incoming"
+                  }
+                ]
+              }
+            }
+          },
+          "indexBytes": {
+            "prototypes": 59392,
+            "roleMemory": 233472
+          }
+        },
+        "relational_cold_type": {
+          "targets": 24,
+          "withCandidates": 18,
+          "crossTypeUnsupported": 0,
+          "hitAt": {
+            "1": 2,
+            "3": 7,
+            "5": 8
+          },
+          "calibrationTargets": 6,
+          "testTargets": 18,
+          "mode": {
+            "mode.strict": {
+              "calibration": {
+                "threshold": null,
+                "emitted": 0,
+                "unverified": 0
+              },
+              "emitted": 0,
+              "abstained": 18,
+              "recovered": 0,
+              "unverified": 0,
+              "liveEmitted": 0,
+              "liveUnverified": 0,
+              "example": null
+            },
+            "mode.exploratory": {
+              "calibration": {
+                "threshold": 0.12715414534886316,
+                "emitted": 3,
+                "unverified": 2
+              },
+              "emitted": 11,
+              "abstained": 7,
+              "recovered": 1,
+              "unverified": 10,
+              "liveEmitted": 18,
+              "liveUnverified": 18,
+              "example": {
+                "mode": "mode.exploratory",
+                "use": "hypothetical_analogy",
+                "assertion": false,
+                "direction": "outgoing",
+                "subject": "http://www.wikidata.org/entity/Q2266376",
+                "predicate": "http://www.wikidata.org/prop/direct/P461",
+                "source": "wikidata5m",
+                "releaseSha256": "523e37015143a4903df6cc5159fa668a9aca6d16449ca97784cb7af0d4e1fa8d",
+                "packSha256": "132643fb0d64c2de2e81fcc5dd59eaf0dd650fb609fd07331f88671237632ba5",
+                "policy": "relation_support.wikidata_subclasses",
+                "trainingPeers": 5,
+                "trainingWitness": {
+                  "id": "wikidata5m.548900",
+                  "source": "wikidata5m",
+                  "sourceId": "edges.csv:548900",
+                  "subject": "http://www.wikidata.org/entity/Q11158",
+                  "predicate": "http://www.wikidata.org/prop/direct/P461",
+                  "object": "http://www.wikidata.org/entity/Q11193",
+                  "role": "training"
+                },
+                "inputWitnesses": [
+                  {
+                    "id": "wikidata5m.2663750",
+                    "source": "wikidata5m",
+                    "sourceId": "edges.csv:2663750",
+                    "subject": "http://www.wikidata.org/entity/Q158462",
+                    "predicate": "http://www.wikidata.org/prop/direct/P136",
+                    "object": "http://www.wikidata.org/entity/Q2266376",
+                    "role": "incoming"
+                  }
+                ]
+              }
+            }
+          },
+          "indexBytes": {
+            "prototypes": 1396736,
+            "roleMemory": 5392384
+          }
+        }
+      }
+    },
+    "relation_support.conceptnet": {
+      "source": "conceptnet57",
+      "releaseSha256": "793c2e8fe852e3f50c6856ef65848e95413ea383b633d9b0843d688c8a4437f8",
+      "targets": 9,
+      "coldTypeModels": 9,
+      "result": {
+        "typed_directional": {
+          "targets": 9,
+          "withCandidates": 9,
+          "crossTypeUnsupported": 0,
+          "hitAt": {
+            "1": 3,
+            "3": 6,
+            "5": 6
+          },
+          "calibrationTargets": 2,
+          "testTargets": 7,
+          "mode": {
+            "mode.strict": {
+              "calibration": {
+                "threshold": null,
+                "emitted": 0,
+                "unverified": 0
+              },
+              "emitted": 0,
+              "abstained": 7,
+              "recovered": 0,
+              "unverified": 0,
+              "liveEmitted": 0,
+              "liveUnverified": 0,
+              "example": null
+            },
+            "mode.exploratory": {
+              "calibration": {
+                "threshold": null,
+                "emitted": 0,
+                "unverified": 0
+              },
+              "emitted": 0,
+              "abstained": 7,
+              "recovered": 0,
+              "unverified": 0,
+              "liveEmitted": 0,
+              "liveUnverified": 0,
+              "example": null
+            }
+          },
+          "indexBytes": {
+            "prototypes": 6144,
+            "roleMemory": 237568
+          }
+        },
+        "relational_outgoing": {
+          "targets": 9,
+          "withCandidates": 1,
+          "crossTypeUnsupported": 0,
+          "hitAt": {
+            "1": 0,
+            "3": 0,
+            "5": 0
+          },
+          "calibrationTargets": 2,
+          "testTargets": 7,
+          "mode": {
+            "mode.strict": {
+              "calibration": {
+                "threshold": null,
+                "emitted": 0,
+                "unverified": 0
+              },
+              "emitted": 0,
+              "abstained": 7,
+              "recovered": 0,
+              "unverified": 0,
+              "liveEmitted": 0,
+              "liveUnverified": 0,
+              "example": null
+            },
+            "mode.exploratory": {
+              "calibration": {
+                "threshold": null,
+                "emitted": 0,
+                "unverified": 0
+              },
+              "emitted": 0,
+              "abstained": 7,
+              "recovered": 0,
+              "unverified": 0,
+              "liveEmitted": 0,
+              "liveUnverified": 0,
+              "example": null
+            }
+          },
+          "indexBytes": {
+            "prototypes": 6144,
+            "roleMemory": 20480
+          }
+        },
+        "relational_directional": {
+          "targets": 9,
+          "withCandidates": 4,
+          "crossTypeUnsupported": 0,
+          "hitAt": {
+            "1": 2,
+            "3": 4,
+            "5": 4
+          },
+          "calibrationTargets": 2,
+          "testTargets": 7,
+          "mode": {
+            "mode.strict": {
+              "calibration": {
+                "threshold": null,
+                "emitted": 0,
+                "unverified": 0
+              },
+              "emitted": 0,
+              "abstained": 7,
+              "recovered": 0,
+              "unverified": 0,
+              "liveEmitted": 0,
+              "liveUnverified": 0,
+              "example": null
+            },
+            "mode.exploratory": {
+              "calibration": {
+                "threshold": null,
+                "emitted": 0,
+                "unverified": 0
+              },
+              "emitted": 0,
+              "abstained": 7,
+              "recovered": 0,
+              "unverified": 0,
+              "liveEmitted": 0,
+              "liveUnverified": 0,
+              "example": null
+            }
+          },
+          "indexBytes": {
+            "prototypes": 6144,
+            "roleMemory": 34816
+          }
+        },
+        "relational_cold_type": {
+          "targets": 9,
+          "withCandidates": 4,
+          "crossTypeUnsupported": 0,
+          "hitAt": {
+            "1": 2,
+            "3": 4,
+            "5": 4
+          },
+          "calibrationTargets": 2,
+          "testTargets": 7,
+          "mode": {
+            "mode.strict": {
+              "calibration": {
+                "threshold": null,
+                "emitted": 0,
+                "unverified": 0
+              },
+              "emitted": 0,
+              "abstained": 7,
+              "recovered": 0,
+              "unverified": 0,
+              "liveEmitted": 0,
+              "liveUnverified": 0,
+              "example": null
+            },
+            "mode.exploratory": {
+              "calibration": {
+                "threshold": null,
+                "emitted": 0,
+                "unverified": 0
+              },
+              "emitted": 0,
+              "abstained": 7,
+              "recovered": 0,
+              "unverified": 0,
+              "liveEmitted": 0,
+              "liveUnverified": 0,
+              "example": null
+            }
+          },
+          "indexBytes": {
+            "prototypes": 53248,
+            "roleMemory": 282624
+          }
+        }
+      }
+    },
+    "relation_support.wordnet": {
+      "source": "wordnet_graph31",
+      "releaseSha256": "163212c9badd7df906f55ac4c618ba032d3b085028d93bb4a14093b224c02cd7",
+      "targets": 23,
+      "coldTypeModels": 23,
+      "result": {
+        "typed_directional": {
+          "targets": 23,
+          "withCandidates": 23,
+          "crossTypeUnsupported": 0,
+          "hitAt": {
+            "1": 19,
+            "3": 19,
+            "5": 19
+          },
+          "calibrationTargets": 9,
+          "testTargets": 14,
+          "mode": {
+            "mode.strict": {
+              "calibration": {
+                "threshold": 0.14272074188566058,
+                "emitted": 8,
+                "unverified": 1
+              },
+              "emitted": 13,
+              "abstained": 1,
+              "recovered": 12,
+              "unverified": 1,
+              "liveEmitted": 11,
+              "liveUnverified": 11,
+              "example": {
+                "mode": "mode.strict",
+                "use": "verification_priority",
+                "assertion": false,
+                "direction": "outgoing",
+                "subject": "urn:wordnet:3.1:n:09824081",
+                "predicate": "urn:wordnet:3.1:relation:has_instance",
+                "source": "wordnet_graph31",
+                "releaseSha256": "163212c9badd7df906f55ac4c618ba032d3b085028d93bb4a14093b224c02cd7",
+                "packSha256": "132643fb0d64c2de2e81fcc5dd59eaf0dd650fb609fd07331f88671237632ba5",
+                "policy": "relation_support.wordnet",
+                "trainingPeers": 5,
+                "trainingWitness": {
+                  "id": "wordnet_graph31.11016158003002",
+                  "source": "wordnet_graph31",
+                  "sourceId": "urn:wordnet:3.1:n:10161580",
+                  "subject": "urn:wordnet:3.1:n:10161580",
+                  "predicate": "urn:wordnet:3.1:relation:has_instance",
+                  "object": "urn:wordnet:3.1:n:11095011",
+                  "role": "training"
+                },
+                "inputWitnesses": [
+                  {
+                    "id": "wordnet_graph31.11099765603001",
+                    "source": "wordnet_graph31",
+                    "sourceId": "urn:wordnet:3.1:n:10997656",
+                    "subject": "urn:wordnet:3.1:n:10997656",
+                    "predicate": "urn:wordnet:3.1:relation:instance_of",
+                    "object": "urn:wordnet:3.1:n:09824081",
+                    "role": "incoming"
+                  },
+                  {
+                    "id": "wordnet_graph31.10982408103001",
+                    "source": "wordnet_graph31",
+                    "sourceId": "urn:wordnet:3.1:n:09824081",
+                    "subject": "urn:wordnet:3.1:n:09824081",
+                    "predicate": "urn:wordnet:3.1:relation:hypernym",
+                    "object": "urn:wordnet:3.1:n:10492384",
+                    "role": "type"
+                  }
+                ]
+              }
+            },
+            "mode.exploratory": {
+              "calibration": {
+                "threshold": 0.10580810606505052,
+                "emitted": 9,
+                "unverified": 2
+              },
+              "emitted": 14,
+              "abstained": 0,
+              "recovered": 12,
+              "unverified": 2,
+              "liveEmitted": 12,
+              "liveUnverified": 12,
+              "example": {
+                "mode": "mode.exploratory",
+                "use": "hypothetical_analogy",
+                "assertion": false,
+                "direction": "outgoing",
+                "subject": "urn:wordnet:3.1:n:09824081",
+                "predicate": "urn:wordnet:3.1:relation:has_instance",
+                "source": "wordnet_graph31",
+                "releaseSha256": "163212c9badd7df906f55ac4c618ba032d3b085028d93bb4a14093b224c02cd7",
+                "packSha256": "132643fb0d64c2de2e81fcc5dd59eaf0dd650fb609fd07331f88671237632ba5",
+                "policy": "relation_support.wordnet",
+                "trainingPeers": 5,
+                "trainingWitness": {
+                  "id": "wordnet_graph31.11016158003002",
+                  "source": "wordnet_graph31",
+                  "sourceId": "urn:wordnet:3.1:n:10161580",
+                  "subject": "urn:wordnet:3.1:n:10161580",
+                  "predicate": "urn:wordnet:3.1:relation:has_instance",
+                  "object": "urn:wordnet:3.1:n:11095011",
+                  "role": "training"
+                },
+                "inputWitnesses": [
+                  {
+                    "id": "wordnet_graph31.11099765603001",
+                    "source": "wordnet_graph31",
+                    "sourceId": "urn:wordnet:3.1:n:10997656",
+                    "subject": "urn:wordnet:3.1:n:10997656",
+                    "predicate": "urn:wordnet:3.1:relation:instance_of",
+                    "object": "urn:wordnet:3.1:n:09824081",
+                    "role": "incoming"
+                  },
+                  {
+                    "id": "wordnet_graph31.10982408103001",
+                    "source": "wordnet_graph31",
+                    "sourceId": "urn:wordnet:3.1:n:09824081",
+                    "subject": "urn:wordnet:3.1:n:09824081",
+                    "predicate": "urn:wordnet:3.1:relation:hypernym",
+                    "object": "urn:wordnet:3.1:n:10492384",
+                    "role": "type"
+                  }
+                ]
+              }
+            }
+          },
+          "indexBytes": {
+            "prototypes": 18432,
+            "roleMemory": 116736
+          }
+        },
+        "relational_outgoing": {
+          "targets": 23,
+          "withCandidates": 3,
+          "crossTypeUnsupported": 0,
+          "hitAt": {
+            "1": 2,
+            "3": 3,
+            "5": 3
+          },
+          "calibrationTargets": 9,
+          "testTargets": 14,
+          "mode": {
+            "mode.strict": {
+              "calibration": {
+                "threshold": null,
+                "emitted": 0,
+                "unverified": 0
+              },
+              "emitted": 0,
+              "abstained": 14,
+              "recovered": 0,
+              "unverified": 0,
+              "liveEmitted": 0,
+              "liveUnverified": 0,
+              "example": null
+            },
+            "mode.exploratory": {
+              "calibration": {
+                "threshold": null,
+                "emitted": 0,
+                "unverified": 0
+              },
+              "emitted": 0,
+              "abstained": 14,
+              "recovered": 0,
+              "unverified": 0,
+              "liveEmitted": 0,
+              "liveUnverified": 0,
+              "example": null
+            }
+          },
+          "indexBytes": {
+            "prototypes": 18432,
+            "roleMemory": 22528
+          }
+        },
+        "relational_directional": {
+          "targets": 23,
+          "withCandidates": 23,
+          "crossTypeUnsupported": 0,
+          "hitAt": {
+            "1": 19,
+            "3": 19,
+            "5": 19
+          },
+          "calibrationTargets": 9,
+          "testTargets": 14,
+          "mode": {
+            "mode.strict": {
+              "calibration": {
+                "threshold": 0.09969314890593206,
+                "emitted": 8,
+                "unverified": 1
+              },
+              "emitted": 13,
+              "abstained": 1,
+              "recovered": 12,
+              "unverified": 1,
+              "liveEmitted": 12,
+              "liveUnverified": 12,
+              "example": {
+                "mode": "mode.strict",
+                "use": "verification_priority",
+                "assertion": false,
+                "direction": "outgoing",
+                "subject": "urn:wordnet:3.1:n:09824081",
+                "predicate": "urn:wordnet:3.1:relation:has_instance",
+                "source": "wordnet_graph31",
+                "releaseSha256": "163212c9badd7df906f55ac4c618ba032d3b085028d93bb4a14093b224c02cd7",
+                "packSha256": "132643fb0d64c2de2e81fcc5dd59eaf0dd650fb609fd07331f88671237632ba5",
+                "policy": "relation_support.wordnet",
+                "trainingPeers": 5,
+                "trainingWitness": {
+                  "id": "wordnet_graph31.11016158003002",
+                  "source": "wordnet_graph31",
+                  "sourceId": "urn:wordnet:3.1:n:10161580",
+                  "subject": "urn:wordnet:3.1:n:10161580",
+                  "predicate": "urn:wordnet:3.1:relation:has_instance",
+                  "object": "urn:wordnet:3.1:n:11095011",
+                  "role": "training"
+                },
+                "inputWitnesses": [
+                  {
+                    "id": "wordnet_graph31.11099765603001",
+                    "source": "wordnet_graph31",
+                    "sourceId": "urn:wordnet:3.1:n:10997656",
+                    "subject": "urn:wordnet:3.1:n:10997656",
+                    "predicate": "urn:wordnet:3.1:relation:instance_of",
+                    "object": "urn:wordnet:3.1:n:09824081",
+                    "role": "incoming"
+                  }
+                ]
+              }
+            },
+            "mode.exploratory": {
+              "calibration": {
+                "threshold": 0.07325676388588706,
+                "emitted": 9,
+                "unverified": 2
+              },
+              "emitted": 14,
+              "abstained": 0,
+              "recovered": 12,
+              "unverified": 2,
+              "liveEmitted": 14,
+              "liveUnverified": 14,
+              "example": {
+                "mode": "mode.exploratory",
+                "use": "hypothetical_analogy",
+                "assertion": false,
+                "direction": "outgoing",
+                "subject": "urn:wordnet:3.1:n:09824081",
+                "predicate": "urn:wordnet:3.1:relation:has_instance",
+                "source": "wordnet_graph31",
+                "releaseSha256": "163212c9badd7df906f55ac4c618ba032d3b085028d93bb4a14093b224c02cd7",
+                "packSha256": "132643fb0d64c2de2e81fcc5dd59eaf0dd650fb609fd07331f88671237632ba5",
+                "policy": "relation_support.wordnet",
+                "trainingPeers": 5,
+                "trainingWitness": {
+                  "id": "wordnet_graph31.11016158003002",
+                  "source": "wordnet_graph31",
+                  "sourceId": "urn:wordnet:3.1:n:10161580",
+                  "subject": "urn:wordnet:3.1:n:10161580",
+                  "predicate": "urn:wordnet:3.1:relation:has_instance",
+                  "object": "urn:wordnet:3.1:n:11095011",
+                  "role": "training"
+                },
+                "inputWitnesses": [
+                  {
+                    "id": "wordnet_graph31.11099765603001",
+                    "source": "wordnet_graph31",
+                    "sourceId": "urn:wordnet:3.1:n:10997656",
+                    "subject": "urn:wordnet:3.1:n:10997656",
+                    "predicate": "urn:wordnet:3.1:relation:instance_of",
+                    "object": "urn:wordnet:3.1:n:09824081",
+                    "role": "incoming"
+                  }
+                ]
+              }
+            }
+          },
+          "indexBytes": {
+            "prototypes": 18432,
+            "roleMemory": 49152
+          }
+        },
+        "relational_cold_type": {
+          "targets": 23,
+          "withCandidates": 23,
+          "crossTypeUnsupported": 0,
+          "hitAt": {
+            "1": 17,
+            "3": 17,
+            "5": 17
+          },
+          "calibrationTargets": 9,
+          "testTargets": 14,
+          "mode": {
+            "mode.strict": {
+              "calibration": {
+                "threshold": 0.17713594318396753,
+                "emitted": 7,
+                "unverified": 1
+              },
+              "emitted": 11,
+              "abstained": 3,
+              "recovered": 11,
+              "unverified": 0,
+              "liveEmitted": 10,
+              "liveUnverified": 10,
+              "example": {
+                "mode": "mode.strict",
+                "use": "verification_priority",
+                "assertion": false,
+                "direction": "outgoing",
+                "subject": "urn:wordnet:3.1:n:05468925",
+                "predicate": "urn:wordnet:3.1:relation:has_part",
+                "source": "wordnet_graph31",
+                "releaseSha256": "163212c9badd7df906f55ac4c618ba032d3b085028d93bb4a14093b224c02cd7",
+                "packSha256": "132643fb0d64c2de2e81fcc5dd59eaf0dd650fb609fd07331f88671237632ba5",
+                "policy": "relation_support.wordnet",
+                "trainingPeers": 7,
+                "trainingWitness": {
+                  "id": "wordnet_graph31.10352879603002",
+                  "source": "wordnet_graph31",
+                  "sourceId": "urn:wordnet:3.1:n:03528796",
+                  "subject": "urn:wordnet:3.1:n:03528796",
+                  "predicate": "urn:wordnet:3.1:relation:has_part",
+                  "object": "urn:wordnet:3.1:n:04105607",
+                  "role": "training"
+                },
+                "inputWitnesses": [
+                  {
+                    "id": "wordnet_graph31.10546892503002",
+                    "source": "wordnet_graph31",
+                    "sourceId": "urn:wordnet:3.1:n:05468925",
+                    "subject": "urn:wordnet:3.1:n:05468925",
+                    "predicate": "urn:wordnet:3.1:relation:part_of",
+                    "object": "urn:wordnet:3.1:n:05468446",
+                    "role": "outgoing"
+                  },
+                  {
+                    "id": "wordnet_graph31.10546844603005",
+                    "source": "wordnet_graph31",
+                    "sourceId": "urn:wordnet:3.1:n:05468446",
+                    "subject": "urn:wordnet:3.1:n:05468446",
+                    "predicate": "urn:wordnet:3.1:relation:has_part",
+                    "object": "urn:wordnet:3.1:n:05468925",
+                    "role": "incoming"
+                  },
+                  {
+                    "id": "wordnet_graph31.10546918603002",
+                    "source": "wordnet_graph31",
+                    "sourceId": "urn:wordnet:3.1:n:05469186",
+                    "subject": "urn:wordnet:3.1:n:05469186",
+                    "predicate": "urn:wordnet:3.1:relation:part_of",
+                    "object": "urn:wordnet:3.1:n:05468925",
+                    "role": "incoming"
+                  }
+                ]
+              }
+            },
+            "mode.exploratory": {
+              "calibration": {
+                "threshold": 0.07325676388588706,
+                "emitted": 9,
+                "unverified": 3
+              },
+              "emitted": 13,
+              "abstained": 1,
+              "recovered": 11,
+              "unverified": 2,
+              "liveEmitted": 14,
+              "liveUnverified": 14,
+              "example": {
+                "mode": "mode.exploratory",
+                "use": "hypothetical_analogy",
+                "assertion": false,
+                "direction": "outgoing",
+                "subject": "urn:wordnet:3.1:n:05091940",
+                "predicate": "urn:wordnet:3.1:relation:member_of",
+                "source": "wordnet_graph31",
+                "releaseSha256": "163212c9badd7df906f55ac4c618ba032d3b085028d93bb4a14093b224c02cd7",
+                "packSha256": "132643fb0d64c2de2e81fcc5dd59eaf0dd650fb609fd07331f88671237632ba5",
+                "policy": "relation_support.wordnet",
+                "trainingPeers": 157,
+                "trainingWitness": {
+                  "id": "wordnet_graph31.11173975503002",
+                  "source": "wordnet_graph31",
+                  "sourceId": "urn:wordnet:3.1:n:11739755",
+                  "subject": "urn:wordnet:3.1:n:11739755",
+                  "predicate": "urn:wordnet:3.1:relation:member_of",
+                  "object": "urn:wordnet:3.1:n:11739589",
+                  "role": "training"
+                },
+                "inputWitnesses": [
+                  {
+                    "id": "wordnet_graph31.10708919303194",
+                    "source": "wordnet_graph31",
+                    "sourceId": "urn:wordnet:3.1:n:07089193",
+                    "subject": "urn:wordnet:3.1:n:07089193",
+                    "predicate": "urn:wordnet:3.1:relation:has_usage_member",
+                    "object": "urn:wordnet:3.1:n:05091940",
+                    "role": "incoming"
+                  }
+                ]
+              }
+            }
+          },
+          "indexBytes": {
+            "prototypes": 417792,
+            "roleMemory": 1122304
+          }
+        }
+      }
+    }
+  }
+}

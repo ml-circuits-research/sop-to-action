@@ -1,0 +1,34 @@
+@kb.relation_support_policy core.type of=kb.relation_support_policy closed=true
+@kb.relation_support_policy.source core.slot of=kb.relation_support_policy key=source kind=atom required=true
+@kb.relation_support_policy.membership core.slot of=kb.relation_support_policy key=membership kind=string required=true
+@kb.relation_support_policy.exclude core.slot of=kb.relation_support_policy key=exclude kind=string many=true
+@kb.relation_support_policy.min_members core.slot of=kb.relation_support_policy key=min_members kind=integer min=1 max=1024 required=true
+@kb.relation_support_policy.max_members core.slot of=kb.relation_support_policy key=max_members kind=integer min=1 max=1024 required=true
+@kb.relation_support_policy.max_edges core.slot of=kb.relation_support_policy key=max_edges kind=integer min=1 max=2048 required=true
+@kb.relation_support_policy.min_support core.slot of=kb.relation_support_policy key=min_support kind=integer min=1 max=1024 required=true
+@kb.relation_support_policy.min_coverage_bp core.slot of=kb.relation_support_policy key=min_coverage_bp kind=integer min=0 max=10000 required=true
+@kb.relation_support_policy.max_types core.slot of=kb.relation_support_policy key=max_types kind=integer min=1 max=32 required=true
+@kb.relation_support_policy.candidates core.slot of=kb.relation_support_policy key=candidates kind=integer min=1 max=32 required=true
+@kb.relation_support_policy.rank_field core.slot of=kb.relation_support_policy key=rank_field kind=atom
+  enum=coverage_bp enum=supporting_members enum=training_members many=true required=true
+# Direction is the sign applied to the numeric comparison. +1 ascends and -1 descends.
+@kb.relation_support_policy.rank_direction core.slot of=kb.relation_support_policy key=rank_direction kind=integer
+  min=-1 max=1 many=true required=true
+
+@kb.type_relation_support core.type of=kb.type_relation_support closed=true
+@kb.type_relation_support.policy core.slot of=kb.type_relation_support key=policy kind=ref type=kb.relation_support_policy required=true
+@kb.type_relation_support.type_iri core.slot of=kb.type_relation_support key=type_iri kind=string required=true
+@kb.type_relation_support.predicate core.slot of=kb.type_relation_support key=predicate kind=string required=true
+@kb.type_relation_support.training_members core.slot of=kb.type_relation_support key=training_members kind=integer min=1 required=true
+@kb.type_relation_support.supporting_members core.slot of=kb.type_relation_support key=supporting_members kind=integer min=1 required=true
+@kb.type_relation_support.coverage_bp core.slot of=kb.type_relation_support key=coverage_bp kind=integer min=0 max=10000 required=true
+@kb.type_relation_support.source core.slot of=kb.type_relation_support key=source kind=atom required=true
+@kb.type_relation_support.release_digest core.slot of=kb.type_relation_support key=release_digest kind=string required=true
+@kb.type_relation_support.cohort_digest core.slot of=kb.type_relation_support key=cohort_digest kind=string required=true
+@kb.type_relation_support.training_source_id core.slot of=kb.type_relation_support key=training_source_id kind=string required=true
+
+@kb.relation_lookup_candidate core.type of=kb.relation_lookup_candidate closed=true
+@kb.relation_lookup_candidate.subject core.slot of=kb.relation_lookup_candidate key=subject kind=string required=true
+@kb.relation_lookup_candidate.predicate core.slot of=kb.relation_lookup_candidate key=predicate kind=string required=true
+@kb.relation_lookup_candidate.support core.slot of=kb.relation_lookup_candidate key=support kind=ref type=kb.type_relation_support required=true
+@kb.relation_lookup_candidate.membership_source_id core.slot of=kb.relation_lookup_candidate key=membership_source_id kind=string required=true

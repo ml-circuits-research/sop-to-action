@@ -1,0 +1,168 @@
+{
+  "sqliteSha256": "132643fb0d64c2de2e81fcc5dd59eaf0dd650fb609fd07331f88671237632ba5",
+  "policySha256": "effa5a86ae671d7304cd589e345f57fd9229d2137b6b34bbd827e29d3a4b4d3b",
+  "result": {
+    "relation_support.wikidata_instances": {
+      "source": "wikidata5m",
+      "releaseDigest": "523e37015143a4903df6cc5159fa668a9aca6d16449ca97784cb7af0d4e1fa8d",
+      "sourceEdges": 1497027,
+      "relationKinds": 650,
+      "typeMemberships": {
+        "edges": 142616,
+        "subjects": 134288,
+        "types": 3307
+      },
+      "cohortsWithinBudget": 703,
+      "cohortsOverBudget": 41,
+      "targets": 24,
+      "withCandidates": 24,
+      "candidateSlots": 51,
+      "hitAt1": 20,
+      "hitAt3": 22,
+      "sourceFrequencyHitAt3": 11,
+      "visibleDuplicates": 0,
+      "untypedCandidates": 0,
+      "liveCandidateSlots": 35,
+      "liveExamples": [
+        {
+          "target": "http://www.wikidata.org/entity/Q192860",
+          "candidate": "http://www.wikidata.org/prop/direct/P206",
+          "support": "15"
+        },
+        {
+          "target": "http://www.wikidata.org/entity/Q735603",
+          "candidate": "http://www.wikidata.org/prop/direct/P361",
+          "support": "3"
+        }
+      ],
+      "signature": {
+        "trainingPeers": 793,
+        "withCandidates": 24,
+        "candidateSlots": 72,
+        "hitAt1": 11,
+        "hitAt3": 18,
+        "visibleDuplicates": 0,
+        "unseenTypeCandidates": 0
+      }
+    },
+    "relation_support.wikidata_subclasses": {
+      "source": "wikidata5m",
+      "releaseDigest": "523e37015143a4903df6cc5159fa668a9aca6d16449ca97784cb7af0d4e1fa8d",
+      "sourceEdges": 1497027,
+      "relationKinds": 650,
+      "typeMemberships": {
+        "edges": 13084,
+        "subjects": 10596,
+        "types": 4670
+      },
+      "cohortsWithinBudget": 245,
+      "cohortsOverBudget": 1,
+      "targets": 24,
+      "withCandidates": 19,
+      "candidateSlots": 34,
+      "hitAt1": 11,
+      "hitAt3": 12,
+      "sourceFrequencyHitAt3": 6,
+      "visibleDuplicates": 0,
+      "untypedCandidates": 0,
+      "liveCandidateSlots": 24,
+      "liveExamples": [
+        {
+          "target": "http://www.wikidata.org/entity/Q904139",
+          "candidate": "http://www.wikidata.org/prop/direct/P1308",
+          "support": "48"
+        },
+        {
+          "target": "http://www.wikidata.org/entity/Q726004",
+          "candidate": "http://www.wikidata.org/prop/direct/P1343",
+          "support": "6"
+        }
+      ],
+      "signature": {
+        "trainingPeers": 407,
+        "withCandidates": 24,
+        "candidateSlots": 72,
+        "hitAt1": 6,
+        "hitAt3": 15,
+        "visibleDuplicates": 0,
+        "unseenTypeCandidates": 0
+      }
+    },
+    "relation_support.conceptnet": {
+      "source": "conceptnet57",
+      "releaseDigest": "793c2e8fe852e3f50c6856ef65848e95413ea383b633d9b0843d688c8a4437f8",
+      "sourceEdges": 672365,
+      "relationKinds": 47,
+      "typeMemberships": {
+        "edges": 76817,
+        "subjects": 68826,
+        "types": 26946
+      },
+      "cohortsWithinBudget": 1129,
+      "cohortsOverBudget": 29,
+      "targets": 9,
+      "withCandidates": 1,
+      "candidateSlots": 1,
+      "hitAt1": 0,
+      "hitAt3": 0,
+      "sourceFrequencyHitAt3": 6,
+      "visibleDuplicates": 0,
+      "untypedCandidates": 0,
+      "liveCandidateSlots": 1,
+      "liveExamples": [
+        {
+          "target": "https://api.conceptnet.io/c/en/prolog",
+          "candidate": "https://api.conceptnet.io/r/dbpedia/influencedBy",
+          "support": "3"
+        }
+      ],
+      "signature": {
+        "trainingPeers": 598,
+        "withCandidates": 9,
+        "candidateSlots": 20,
+        "hitAt1": 3,
+        "hitAt3": 5,
+        "visibleDuplicates": 0,
+        "unseenTypeCandidates": 0
+      }
+    },
+    "relation_support.wordnet": {
+      "source": "wordnet_graph31",
+      "releaseDigest": "163212c9badd7df906f55ac4c618ba032d3b085028d93bb4a14093b224c02cd7",
+      "sourceEdges": 910528,
+      "relationKinds": 30,
+      "typeMemberships": {
+        "edges": 89172,
+        "subjects": 87677,
+        "types": 20017
+      },
+      "cohortsWithinBudget": 2052,
+      "cohortsOverBudget": 29,
+      "targets": 23,
+      "withCandidates": 9,
+      "candidateSlots": 9,
+      "hitAt1": 8,
+      "hitAt3": 8,
+      "sourceFrequencyHitAt3": 5,
+      "visibleDuplicates": 0,
+      "untypedCandidates": 0,
+      "liveCandidateSlots": 1,
+      "liveExamples": [
+        {
+          "target": "urn:wordnet:3.1:n:08389226",
+          "candidate": "urn:wordnet:3.1:relation:has_member",
+          "support": "7"
+        }
+      ],
+      "signature": {
+        "trainingPeers": 517,
+        "withCandidates": 23,
+        "candidateSlots": 67,
+        "hitAt1": 13,
+        "hitAt3": 15,
+        "visibleDuplicates": 0,
+        "unseenTypeCandidates": 0
+      }
+    }
+  }
+}

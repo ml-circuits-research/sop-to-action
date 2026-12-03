@@ -1,0 +1,7 @@
+@panel.release kb.relational_hint_panel
+  pack_sha256="132643fb0d64c2de2e81fcc5dd59eaf0dd650fb609fd07331f88671237632ba5"
+  calibration_stride=3 minimum_calibration=3 evidence_limit=2 seed="relation-modes-v1"
+  k=1 k=3 k=5 source=wikidata5m source=conceptnet57 source=wordnet_graph31
+
+@mode.strict kb.relational_hint_mode use=verification_priority direction=outgoing maximum_unverified=0.20
+@mode.exploratory kb.relational_hint_mode use=hypothetical_analogy direction=outgoing maximum_unverified=0.75

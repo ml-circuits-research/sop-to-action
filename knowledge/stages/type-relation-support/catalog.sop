@@ -1,0 +1,22 @@
+@relation_support.wikidata_instances kb.relation_support_policy source=wikidata5m
+  membership="http://www.wikidata.org/prop/direct/P31"
+  exclude="http://www.wikidata.org/prop/direct/P31" exclude="http://www.wikidata.org/prop/direct/P279"
+  min_members=8 max_members=256 max_edges=128 min_support=3 min_coverage_bp=1500 max_types=8 candidates=3
+  rank_field=coverage_bp rank_field=supporting_members rank_direction=-1 rank_direction=-1
+@relation_support.wikidata_subclasses kb.relation_support_policy source=wikidata5m
+  membership="http://www.wikidata.org/prop/direct/P279"
+  exclude="http://www.wikidata.org/prop/direct/P31" exclude="http://www.wikidata.org/prop/direct/P279"
+  min_members=8 max_members=128 max_edges=128 min_support=3 min_coverage_bp=1500 max_types=8 candidates=3
+  rank_field=coverage_bp rank_field=supporting_members rank_direction=-1 rank_direction=-1
+@relation_support.conceptnet kb.relation_support_policy source=conceptnet57
+  membership="https://api.conceptnet.io/r/IsA"
+  exclude="https://api.conceptnet.io/r/IsA" exclude="https://api.conceptnet.io/r/RelatedTo" exclude="https://api.conceptnet.io/r/ExternalURL"
+  min_members=8 max_members=128 max_edges=128 min_support=3 min_coverage_bp=1500 max_types=8 candidates=3
+  rank_field=coverage_bp rank_field=supporting_members rank_direction=-1 rank_direction=-1
+@relation_support.wordnet kb.relation_support_policy source=wordnet_graph31
+  membership="urn:wordnet:3.1:relation:hypernym"
+  exclude="urn:wordnet:3.1:relation:hypernym" exclude="urn:wordnet:3.1:relation:instance_hypernym"
+  exclude="urn:wordnet:3.1:relation:hyponym" exclude="urn:wordnet:3.1:relation:instance_hyponym"
+  exclude="urn:wordnet:3.1:relation:lexical_domain" exclude="urn:wordnet:3.1:relation:has_sense" exclude="urn:wordnet:3.1:relation:in_synset"
+  min_members=8 max_members=128 max_edges=128 min_support=3 min_coverage_bp=1500 max_types=8 candidates=3
+  rank_field=coverage_bp rank_field=supporting_members rank_direction=-1 rank_direction=-1

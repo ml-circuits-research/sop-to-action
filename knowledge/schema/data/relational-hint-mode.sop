@@ -1,0 +1,13 @@
+@hint.mode core.type of=kb.relational_hint_mode closed=true
+@hint.mode.use core.slot of=kb.relational_hint_mode key=use kind=atom enum=verification_priority enum=hypothetical_analogy required=true
+@hint.mode.direction core.slot of=kb.relational_hint_mode key=direction kind=atom enum=outgoing required=true
+@hint.mode.maximum_unverified core.slot of=kb.relational_hint_mode key=maximum_unverified kind=number required=true
+
+@hint.panel core.type of=kb.relational_hint_panel closed=true
+@hint.panel.calibration_stride core.slot of=kb.relational_hint_panel key=calibration_stride kind=integer min=2 max=10 required=true
+@hint.panel.evidence_limit core.slot of=kb.relational_hint_panel key=evidence_limit kind=integer min=1 max=5 required=true
+@hint.panel.pack_sha256 core.slot of=kb.relational_hint_panel key=pack_sha256 kind=string required=true
+@hint.panel.seed core.slot of=kb.relational_hint_panel key=seed kind=string required=true
+@hint.panel.k core.slot of=kb.relational_hint_panel key=k kind=integer many=true required=true
+@hint.panel.source core.slot of=kb.relational_hint_panel key=source kind=atom many=true required=true
+@hint.panel.minimum_calibration core.slot of=kb.relational_hint_panel key=minimum_calibration kind=integer min=1 max=20 required=true
