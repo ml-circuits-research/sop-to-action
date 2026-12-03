@@ -1473,7 +1473,10 @@ A bounded opening excerpt, attributed to a source record. An edition profile ide
 | `lookup_limit` | 1 | integer | Maximum records examined per route, with at least two to detect ambiguity. |
 | `min_sentences` | 1 | integer | Minimum number of complete excerpt sentences. |
 | `url_suffix_pattern` | 1 | string | Pattern matched against the entire suffix after the source URL prefix. |
-| `missing`, `ambiguous`, `invalid`, `unavailable` | 1 each | atom | Result classifications for the corresponding lookup or extraction outcomes. |
+| `missing` | 1 | atom | Result when all routes return empty. |
+| `ambiguous` | 1 | atom | Result for multiple candidate records. |
+| `invalid` | 1 | atom | Result when source or excerpt validation fails. |
+| `unavailable` | 1 | atom | Result when the store is unavailable. |
 
 ### `plan.article_edition`
 
