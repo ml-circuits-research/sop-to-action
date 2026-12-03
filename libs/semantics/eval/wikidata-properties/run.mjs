@@ -13,7 +13,7 @@ import { officialNativeCases } from '../native-event-frames/source.mjs';
 import { loadNativeDialogues } from '../natural-dialogues/native-inputs.mjs';
 import { controlledProbes, controlledReads, reading } from './controls.mjs';
 
-const { values: flags } = parseArgs({ options: { 'require-index': { type: 'boolean' }, 'controls-only': { type: 'boolean' },
+const { values: flags } = parseArgs({ options: { 'require-index': { type: 'boolean' }, 'controls-only': { type: 'boolean' }, details: { type: 'boolean' },
   pack: { type: 'string' } } });
 const pack = flags.pack ? pathToFileURL(resolve(flags.pack)) : new URL('../../../../knowledge/data/browser.sqlite', import.meta.url);
 const hash = createHash('sha256');
@@ -88,7 +88,7 @@ function turn(pool, key, native, position, speaker, prior) {
         arms[arm][field] = Math.max(arms[arm][field], value);
       } else arms[arm][field] += value;
     }
-    if (report.candidates || report.scopes) (details[pool] ??= []).push({ key, arm, ...report });
+    if (flags.details && (report.candidates || report.scopes)) (details[pool] ??= []).push({ key, arm, ...report });
   }
 }
 
@@ -152,4 +152,4 @@ try {
 } finally {
   store.close();
 }
-console.log(JSON.stringify({ sqliteSha256, indexedSop: checked, ...(indexedDeclarations ? { indexedDeclarations } : {}), pins, counts, proofs, details }, null, 2));
+console.log(JSON.stringify({ sqliteSha256, indexedSop: checked, ...(indexedDeclarations ? { indexedDeclarations } : {}), pins, counts, proofs, ...(flags.details ? { details } : {}) }, null, 2));
