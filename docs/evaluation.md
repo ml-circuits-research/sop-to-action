@@ -1,5 +1,7 @@
 # Evaluate a stage and a conversation
 
+The latest frozen supplied-text panel verifies **7/10** positive deliveries, up from 4/10, with **7/7** negative controls. Admission-only refresh yields 5/10; the full program on fixed reader outputs yields 6/10. Independent typed stages, method capability checks and the new physical span-map verifier distinguish request coverage from actual effect. This is a small authored study. The broad 1,368-turn replay remains unchanged, with 45 structurally complete paths. [Current contract and open scope errors](supplied-text.md#required-effects-from-request-to-verified-result) · [Gold and reproduction](https://github.com/ml-circuits-research/sop-to-action/tree/main/eval/fixtures/effect-scope-transfer)
+
 Start with the smallest boundary for which you know the expected result. A completed scheduler wave tells you what executed. A test of the bound role, returned value or evidence tells you whether it satisfied the request.
 
 The supplied-text iteration reports 1,326 isolated stage cases, a blind 22-turn panel and a paired replay of 1,368 turn executions. The held-out delivery score stayed at 1/14 reader-scorable positives. The report traces which requests lost their source, failed to form a goal or reached a tool that made no change. [Stage-by-stage results and chat verification](supplied-text.md)

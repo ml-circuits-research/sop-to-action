@@ -20,6 +20,8 @@ In a measured run BrainVSS admitted one candidate. The final reply was “Saturn
 
 In the interactive CLI, `/debug` explains the **last completed user turn**. Each stage shows its program and defaults, fired rules or operations, and emitted wires. Use `/debug full` for its full input circuit. [CLI guide](https://github.com/ml-circuits-research/sop-to-action/blob/main/demo-chat/README.md)
 
+Text transformations also pass through `effect_verification` after tool execution. Its span-map tool checks the entire original payload and declared output layout before a transformed reply is selected. Other tool families can leave this conditional stage empty. Required user effects are SOP wires carried through method selection, lowering and realization. Exact ordered payload preservation differs from whole-string equality because a valid layout can add bullet markers or change separators. [Effect contracts, verification and measured limits](supplied-text.md#required-effects-from-request-to-verified-result)
+
 ## Follow two independent branches
 
 Run `npm run chat -- --once "Compare Saturn and Jupiter." --debug` with the portable database. In the measured run, `ground.pair_coordination` emitted one description goal. Refinement selected one method and emitted two steps and their ordered `plan.pair`. Lowering produced two invocations. Execution returned the Saturn record `simplewiki.802.description` and the Jupiter record `simplewiki.408.description`. The render input then pointed to a single `cnl.comparison` with both result references. Changing the question to ask for comparison by mass is outside this method's declared scope. [Compilation and joins](circuit-transformations.md)
