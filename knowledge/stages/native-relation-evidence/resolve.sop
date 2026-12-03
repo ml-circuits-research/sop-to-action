@@ -1,0 +1,23 @@
+@native_relation.verified_join graph.rule
+  when="sem.native_relation_request id=?request scope=?scope"
+  when="sem.native_relation_scope id=?scope lexeme=?lexeme"
+  when="relation.lexeme id=?lexeme predicate=?predicate source=?source"
+  when="sem.native_relation_receipt id=?receipt request=?request status=supported subject=?subject edge=?edge"
+  when="kb.edge id=?edge subject=?subject predicate=?predicate source=?source"
+  emit="sem.native_relation_evidence ref.request=?request ref.receipt=?receipt ref.edge=?edge"
+  emit="ground.native_relation_subject ref.scope=?scope string.subject=?subject"
+
+@native_relation.open graph.rule stage=1
+  when="sem.native_relation_scope id=?scope"
+  unless="ground.native_relation_subject scope=?scope"
+  emit="sem.native_relation_assessment ref.scope=?scope status=open"
+
+@native_relation.supported graph.rule stage=1
+  when="ground.native_relation_subject scope=?scope subject=?subject"
+  unless="ground.native_relation_subject scope=?scope different.subject=?subject"
+  emit="sem.native_relation_assessment ref.scope=?scope status=supported"
+
+@native_relation.tied graph.rule stage=1
+  when="ground.native_relation_subject scope=?scope subject=?subject"
+  when="ground.native_relation_subject scope=?scope different.subject=?subject"
+  emit="sem.native_relation_assessment ref.scope=?scope status=tied"

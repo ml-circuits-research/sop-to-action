@@ -1,0 +1,17 @@
+@native_relation.explicit_request graph.rule stage=1
+  when="sem.native_relation_scope id=?scope owner=?nominal policy=?policy"
+  when="sem.native_relation_policy id=?policy determiner=?determiner"
+  when="syntax.nominal id=?nominal head=?label fold.head=?head matches.head=\"^\\\\p{L}\" range.count.dependent=\"0 1\""
+  unless="syntax.nominal id=?nominal count.dependent=1 different.fold.dependent=?determiner"
+  unless="sem.participant_reference_form head=?head"
+  unless="sem.participant_excluded_heads head=?head"
+  emit="sem.native_relation_request ref.scope=?scope ref.nominal=?nominal string.label=?label origin=explicit"
+
+@native_relation.history_request graph.rule stage=1
+  when="sem.native_relation_scope id=?scope goal=?goal owner=?owner relation=?relation policy=?policy"
+  when="sem.native_relation_policy id=?policy determiner=?determiner"
+  when="sem.participant_site id=?site goal=?goal nominal=?owner slot=property_owner relation=?relation"
+  when="sem.participant_option id=?option site=?site source=history nominal=?nominal"
+  when="syntax.nominal id=?nominal head=?label range.count.dependent=\"0 1\""
+  unless="syntax.nominal id=?nominal count.dependent=1 different.fold.dependent=?determiner"
+  emit="sem.native_relation_request ref.scope=?scope ref.nominal=?nominal string.label=?label origin=history ref.option=?option"

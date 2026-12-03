@@ -9,6 +9,11 @@ import { dataArray, dataValue, interpretSyntaxSemanticGoals } from './syntax-goa
 
 const directory = new URL('../../../knowledge/stages/participant-options/', import.meta.url);
 const catalog = parseSop(readFileSync(new URL('catalog.sop', directory), 'utf8'));
+const relation = new URL('../native-relation-evidence/', directory);
+const propertyRules = ['scope.sop', 'participant.sop'].flatMap(name => loadGraphRules(new URL(name, relation)));
+const propertyPolicy = parseSop(readFileSync(new URL('participant-policy.sop', relation), 'utf8'));
+const propertyKnowledge = [...propertyPolicy, ...['catalog.sop', '../relation-evidence/lexicon.sop']
+  .flatMap(name => parseSop(readFileSync(new URL(name, relation), 'utf8')))];
 const rules = loadGraphRules(new URL('rules.sop', directory));
 const schema = new SchemaValidator([
   new URL('../../../knowledge/schema/semantic/participant-options.sop', import.meta.url),
@@ -54,7 +59,7 @@ function validate(wires, referenceWires = []) {
   if (!checked.ok) throw new TypeError('Invalid participant evidence: ' + checked.violations[0].kind);
 }
 
-validate(catalog);
+validate([...catalog, ...propertyPolicy]);
 
 function projectHistory(priorFrames, current, original) {
   const limit = Number(attrFirst(current, 'position'));
@@ -110,7 +115,7 @@ function projectHistory(priorFrames, current, original) {
 }
 
 /** Derive possible earlier mentions from independently supplied native frames. */
-export function projectParticipantOptions(source, { priorFrames = [] } = {}) {
+export function projectParticipantOptions(source, { priorFrames = [], propertyOwners = false } = {}) {
   const wrapped = source && Object.getOwnPropertyDescriptor(source, 'circuit');
   const circuit = wrapped ? dataValue(wrapped) : source;
   const input = dataArray(Array.isArray(circuit) ? circuit : own(circuit, 'wires'));
@@ -140,11 +145,13 @@ export function projectParticipantOptions(source, { priorFrames = [] } = {}) {
   const base = interpretSyntaxSemanticGoals(originalInput);
   const original = base.circuit.wires;
   const [current] = base.circuit.byType('dialogue.current');
-  const run = history => runGraphProgram([...original, ...history, ...catalog], rules, { addressScope: 'participant_options' })
+  const available = propertyOwners ? [...catalog, ...propertyKnowledge] : catalog;
+  const executable = propertyOwners ? [...rules, ...propertyRules] : rules;
+  const run = history => runGraphProgram([...original, ...history, ...available], executable, { addressScope: 'participant_options' })
     .wires.filter(({ type }) => outputTypes.has(type));
   const sites = base.roots.length && attrFirst(current, 'speaker') === 'user' ? run([]) : [];
   const frames = typeof priorFrames === 'function' ? (sites.length ? priorFrames() : []) : priorFrames;
-  const history = projectHistory(frames, current, [...original, ...catalog]);
+  const history = projectHistory(frames, current, [...original, ...available]);
   const outputs = sites.length && history.length ? run(history) : sites;
   const usedFrames = new Set(outputs.filter(({ type }) => type === optionType).map(wire => attrFirst(wire, 'frame')));
   const retainedIds = new Set(history.filter(({ id }) => usedFrames.has(id))
@@ -152,7 +159,7 @@ export function projectParticipantOptions(source, { priorFrames = [] } = {}) {
   const retained = history.filter(({ id }) => retainedIds.has(id));
   const usedPolicies = new Set(outputs.flatMap(wire =>
     ['policy', 'slot_policy', 'context_policy', 'reference_form'].flatMap(slot => attrValues(wire, slot))));
-  const evidence = [...retained, ...catalog.filter(({ id }) => usedPolicies.has(id)), ...outputs];
+  const evidence = [...retained, ...available.filter(({ id }) => usedPolicies.has(id)), ...outputs];
   if (existing.length && !isDeepStrictEqual(existing, evidence)) {
     throw new TypeError('Invalid or conflicting participant option replay');
   }

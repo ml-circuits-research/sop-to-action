@@ -1,15 +1,48 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { attrFirst, parseSop } from '../../kernel/src/sop.mjs';
 import { openConversationHistory, ConversationTurnConflict } from '../../memory/src/history.mjs';
+import { openKnowledgeStore } from '../../knowledge/src/index.mjs';
 import { createNativeSemanticSession } from '../src/native-session.mjs';
 
 const earlier = parseSop('@n syntax.nominal head="sensor"\n@c syntax.clause form=declarative subject=$n verb="failed"');
 const later = parseSop('@n syntax.nominal head="it"\n@c syntax.clause form=imperative complement=$n verb="replace"');
 const ask = (session, position) => session.turn({ position, speaker: 'user', syntax: later });
+const browserPack = new URL('../../../knowledge/data/browser.sqlite', import.meta.url);
+
+test('a reopened native session can support a property owner with a knowledge graph edge', {
+  skip: !existsSync(browserPack),
+}, t => {
+  const directory = mkdtempSync(join(tmpdir(), 'native-graph-history-'));
+  const path = join(directory, 'session.sqlite');
+  const knowledgeStore = openKnowledgeStore({ path: browserPack });
+  let history = openConversationHistory({ storage: 'sqlite', path });
+  t.after(() => { history.close(); knowledgeStore.close(); rmSync(directory, { recursive: true, force: true }); });
+  const open = () => createNativeSemanticSession({ history, sessionId: 'reference', knowledgeStore });
+  open().turn({ position: 1, speaker: 'assistant',
+    syntax: parseSop('@n syntax.nominal head="Portuguese Republic"\n@c syntax.clause form=declarative subject=$n verb="joined"') });
+  history.close();
+  history = openConversationHistory({ storage: 'sqlite', path });
+  const result = open().turn({ position: 2, speaker: 'user', syntax: parseSop(`
+    @c syntax.clause form=interrogative verb="is" subject=$property complement=$q
+    @q syntax.nominal head="What"
+    @property syntax.nominal head="capital"
+    @owner syntax.nominal head="it"
+    @relation syntax.relation from=$property to=$owner marker="of"
+  `) });
+  assert.deepEqual(result.session.positionsRead, [1]);
+  assert.equal(attrFirst(result.relationRequests[0], 'origin'), 'history');
+  assert.equal(attrFirst(result.relationAssessments[0], 'status'), 'supported');
+  for (const proof of result.relationEvidence) {
+    const edge = result.goalCircuits[0].get(attrFirst(proof, 'edge'));
+    assert.equal(attrFirst(edge, 'predicate'), 'http://www.wikidata.org/prop/direct/P36');
+    assert.equal(attrFirst(edge, 'subject'), 'http://www.wikidata.org/entity/Q45');
+  }
+  assert.ok(result.relationEvidence.length);
+});
 
 for (const storage of ['memory', 'sqlite']) {
   test(storage + ' retrieves native participants on demand from the same session', t => {

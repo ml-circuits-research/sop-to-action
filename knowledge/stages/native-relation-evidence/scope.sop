@@ -1,0 +1,18 @@
+# The current goal owns the property nominal. An unambiguous nominal-to-nominal
+# marker supplies the owner. This rule does not identify either nominal.
+@native_relation.scope graph.rule
+  when="sem.request_goal id=?goal candidate=?candidate clause=?clause"
+  when="sem.syntax_goal_candidate id=?candidate clause=?clause"
+  when="sem.native_relation_policy id=?policy slot=?slot marker=?marker determiner=?determiner"
+  when="syntax.clause id=?clause field.var.slot=?property count.negation=0"
+  unless="syntax.clause different.id=?clause subject=?property"
+  unless="syntax.clause different.id=?clause complement=?property"
+  when="syntax.nominal id=?property fold.head=?head range.count.dependent=\"0 1\""
+  unless="syntax.nominal id=?property count.dependent=1 different.fold.dependent=?determiner"
+  when="relation.lexeme id=?lexeme fold.head=?head"
+  unless="relation.lexeme fold.head=?head different.id=?lexeme"
+  when="syntax.relation id=?relation from=?property to=?owner count.marker=1 fold.marker=?marker count.attachment=0 count.negation=0"
+  unless="syntax.relation from=?property fold.marker=?marker different.id=?relation"
+  unless="syntax.relation to=?owner different.id=?relation"
+  when="syntax.nominal id=?owner different.id=?property"
+  emit="sem.native_relation_scope ref.goal=?goal ref.clause=?clause ref.property=?property ref.owner=?owner ref.relation=?relation slot=?slot ref.lexeme=?lexeme ref.policy=?policy"

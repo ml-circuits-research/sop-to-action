@@ -1,0 +1,36 @@
+@sem.native_relation_policy core.type of=sem.native_relation_policy closed=true
+@sem.native_relation_policy.slot core.slot of=sem.native_relation_policy key=slot kind=atom enum=subject enum=complement many=true required=true
+@sem.native_relation_policy.marker core.slot of=sem.native_relation_policy key=marker kind=atom required=true
+@sem.native_relation_policy.determiner core.slot of=sem.native_relation_policy key=determiner kind=atom required=true
+
+@sem.native_relation_scope core.type of=sem.native_relation_scope closed=true
+@sem.native_relation_scope.goal core.slot of=sem.native_relation_scope key=goal kind=ref type=sem.request_goal required=true
+@sem.native_relation_scope.clause core.slot of=sem.native_relation_scope key=clause kind=ref type=syntax.clause required=true
+@sem.native_relation_scope.property core.slot of=sem.native_relation_scope key=property kind=ref type=syntax.nominal required=true
+@sem.native_relation_scope.owner core.slot of=sem.native_relation_scope key=owner kind=ref type=syntax.nominal required=true
+@sem.native_relation_scope.relation core.slot of=sem.native_relation_scope key=relation kind=ref type=syntax.relation required=true
+@sem.native_relation_scope.slot core.slot of=sem.native_relation_scope key=slot kind=atom enum=subject enum=complement required=true
+@sem.native_relation_scope.lexeme core.slot of=sem.native_relation_scope key=lexeme kind=ref type=relation.lexeme required=true
+@sem.native_relation_scope.policy core.slot of=sem.native_relation_scope key=policy kind=ref type=sem.native_relation_policy required=true
+
+@sem.native_relation_request core.type of=sem.native_relation_request closed=true
+@sem.native_relation_request.scope core.slot of=sem.native_relation_request key=scope kind=ref type=sem.native_relation_scope required=true
+@sem.native_relation_request.nominal core.slot of=sem.native_relation_request key=nominal kind=ref type=syntax.nominal required=true
+@sem.native_relation_request.label core.slot of=sem.native_relation_request key=label kind=string required=true
+@sem.native_relation_request.origin core.slot of=sem.native_relation_request key=origin kind=atom enum=explicit enum=history required=true
+@sem.native_relation_request.option core.slot of=sem.native_relation_request key=option kind=ref type=sem.participant_option
+
+@sem.native_relation_receipt core.type of=sem.native_relation_receipt closed=true
+@sem.native_relation_receipt.request core.slot of=sem.native_relation_receipt key=request kind=ref type=sem.native_relation_request required=true
+@sem.native_relation_receipt.status core.slot of=sem.native_relation_receipt key=status kind=atom enum=unavailable enum=unmatched_label enum=ambiguous_label enum=no_edge enum=supported enum=invalid_evidence enum=budget_exceeded required=true
+@sem.native_relation_receipt.subject core.slot of=sem.native_relation_receipt key=subject kind=string
+@sem.native_relation_receipt.edge core.slot of=sem.native_relation_receipt key=edge kind=ref type=kb.edge many=true
+
+@sem.native_relation_evidence core.type of=sem.native_relation_evidence closed=true
+@sem.native_relation_evidence.request core.slot of=sem.native_relation_evidence key=request kind=ref type=sem.native_relation_request required=true
+@sem.native_relation_evidence.receipt core.slot of=sem.native_relation_evidence key=receipt kind=ref type=sem.native_relation_receipt required=true
+@sem.native_relation_evidence.edge core.slot of=sem.native_relation_evidence key=edge kind=ref type=kb.edge required=true
+
+@sem.native_relation_assessment core.type of=sem.native_relation_assessment closed=true
+@sem.native_relation_assessment.scope core.slot of=sem.native_relation_assessment key=scope kind=ref type=sem.native_relation_scope required=true
+@sem.native_relation_assessment.status core.slot of=sem.native_relation_assessment key=status kind=atom enum=open enum=supported enum=tied required=true

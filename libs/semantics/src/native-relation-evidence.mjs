@@ -1,0 +1,176 @@
+import { readFileSync } from 'node:fs';
+import { isDeepStrictEqual } from 'node:util';
+import { Circuit } from '../../kernel/src/circuit.mjs';
+import { loadGraphRules, runGraphProgram } from '../../kernel/src/graph-rules.mjs';
+import { SchemaValidator } from '../../kernel/src/schema-validator.mjs';
+import { attrFirst, attrValues, parseSop } from '../../kernel/src/sop.mjs';
+import { semanticGoalCircuits } from './goal-circuits.mjs';
+import { interpretSemanticGoals } from './interpret-goals.mjs';
+import { projectParticipantOptions } from './participant-options.mjs';
+import { dataArray, dataValue } from './syntax-goals.mjs';
+
+const world = name => new URL('../../../knowledge/' + name + '.sop', import.meta.url);
+const rules = name => loadGraphRules(world('stages/native-relation-evidence/' + name));
+const read = name => parseSop(readFileSync(world('stages/' + name), 'utf8'));
+const lexicon = read('relation-evidence/lexicon');
+const policy = read('native-relation-evidence/catalog');
+const referentialPolicy = read('participant-options/catalog').filter(({ type }) =>
+  type === 'sem.participant_reference_form' || type === 'sem.participant_excluded_heads');
+const knowledge = [...lexicon, ...policy];
+const demandRules = [...rules('scope'), ...rules('request')];
+const resolutionRules = rules('resolve');
+const schema = new SchemaValidator(['semantic/native-relation-evidence', 'semantic/relation-evidence', 'data/edge']
+  .map(name => world('schema/' + name)));
+const scopeType = 'sem.native_relation_scope';
+const requestType = 'sem.native_relation_request';
+const receiptType = 'sem.native_relation_receipt';
+const evidenceType = 'sem.native_relation_evidence';
+const assessmentType = 'sem.native_relation_assessment';
+const edgeType = 'kb.edge';
+const ownedTypes = new Set([scopeType, requestType, receiptType, evidenceType, assessmentType, edgeType,
+  'relation.lexeme', 'sem.native_relation_policy']);
+const edgeBudget = 16;
+const own = (obj, field) => dataValue(obj && Object.getOwnPropertyDescriptor(obj, field));
+const { makeWire } = new Circuit();
+
+function validate(wires, referenceWires = []) {
+  const checked = schema.validate(wires, { strictUnknownTypes: true, referenceWires });
+  if (!checked.ok) throw new TypeError('Invalid native relation evidence: ' + checked.violations[0].kind);
+}
+
+validate(knowledge);
+
+function admit(wire, type, id) {
+  const descriptors = Object.getOwnPropertyDescriptors(wire);
+  if (Reflect.ownKeys(descriptors).some(field => !['id', 'type', 'attrs'].includes(field))) {
+    throw new TypeError('Unsupported native relation evidence field');
+  }
+  const original = own(wire, 'attrs');
+  if (!original || typeof original !== 'object' || Array.isArray(original)) {
+    throw new TypeError('Invalid native relation evidence attributes');
+  }
+  const attrs = {};
+  for (const field of Reflect.ownKeys(original)) {
+    if (typeof field !== 'string' || !schema.declaresSlot(type, field)) {
+      throw new TypeError('Unsupported native relation evidence attribute');
+    }
+    const tokens = dataArray(own(original, field));
+    if (!tokens.length || tokens.some(token => typeof token !== 'string' || !token)) {
+      throw new TypeError('Invalid native relation evidence values');
+    }
+    attrs[field] = tokens;
+  }
+  return { id, type, attrs };
+}
+
+function graphObservation(store, request, declaration) {
+  if (!store.graphAvailable) return { status: 'unavailable' };
+  const namespace = attrFirst(declaration, 'namespace');
+  const predicate = attrFirst(declaration, 'predicate');
+  const source = attrFirst(declaration, 'source');
+  const terms = store.resolve(attrFirst(request, 'label'), 2, namespace, 'prefix');
+  if (!Array.isArray(terms) || terms.some(term => typeof term !== 'string' || !term.startsWith(namespace)
+      || term.length === namespace.length)) return { status: 'invalid_evidence' };
+  if (!terms.length) return { status: 'unmatched_label' };
+  if (terms.length > 1) return { status: 'ambiguous_label' };
+  const [subject] = terms;
+  const hits = store.neighbors(subject, { predicate, source, limit: edgeBudget + 1 });
+  if (!Array.isArray(hits)) return { status: 'invalid_evidence' };
+  if (hits.length > edgeBudget) return { status: 'budget_exceeded' };
+  if (!hits.length) return { status: 'no_edge', subject };
+  const edges = [];
+  const seen = new Map();
+  for (const hit of hits) {
+    let edge;
+    try {
+      if (own(hit, 'type') !== edgeType) return { status: 'invalid_evidence' };
+      const id = own(hit, 'id');
+      if (typeof id !== 'string' || !id) return { status: 'invalid_evidence' };
+      edge = admit(hit, edgeType, id);
+      validate([edge]);
+    } catch (error) {
+      if (error instanceof TypeError || error instanceof SyntaxError) return { status: 'invalid_evidence' };
+      throw error;
+    }
+    if (attrFirst(edge, 'subject') !== subject || attrFirst(edge, 'predicate') !== predicate
+        || attrFirst(edge, 'source') !== source || !attrFirst(edge, 'object').trim()
+        || !attrFirst(edge, 'source_id').trim()) return { status: 'invalid_evidence' };
+    const prior = seen.get(edge.id);
+    if (prior && !isDeepStrictEqual(prior, edge)) return { status: 'invalid_evidence' };
+    if (!prior) edges.push(edge);
+    seen.set(edge.id, edge);
+  }
+  return { status: 'supported', subject, edges };
+}
+
+function retrieve(store, scopes, requests) {
+  const declarations = new Map(lexicon.map(wire => [wire.id, wire]));
+  const scopeById = new Map(scopes.map(wire => [wire.id, wire]));
+  const receipts = [];
+  const edges = new Map();
+  for (const request of requests) {
+    const scope = scopeById.get(attrFirst(request, 'scope'));
+    const declaration = declarations.get(attrFirst(scope, 'lexeme'));
+    const { status, subject, edges: hits = [] } = graphObservation(store, request, declaration);
+    if (hits.some(edge => edges.has(edge.id) && !isDeepStrictEqual(edges.get(edge.id), edge))) {
+      throw new TypeError('Knowledge provider returned conflicting native relation edge identities');
+    }
+    for (const edge of hits) edges.set(edge.id, edge);
+    receipts.push(makeWire(request.id + '.receipt', receiptType, {
+      request: request.id, status, subject, edge: hits.map(({ id }) => id),
+    }, { request: 'ref', subject: 'string', edge: 'ref' }));
+  }
+  return [...receipts, ...edges.values()];
+}
+
+/** Enrich a strict native goal circuit with verified property-ownership observations. */
+export function projectNativeRelationEvidence(source, { knowledgeStore, priorFrames } = {}) {
+  if (!knowledgeStore) return interpretSemanticGoals(source, { priorFrames });
+  const wrapper = source && Object.getOwnPropertyDescriptor(source, 'circuit');
+  const circuit = wrapper ? dataValue(wrapper) : source;
+  const input = dataArray(Array.isArray(circuit) ? circuit : own(circuit, 'wires'));
+  const original = [];
+  const replay = [];
+  const seen = new Set();
+  for (const wire of input) {
+    const id = own(wire, 'id');
+    const type = own(wire, 'type');
+    if (typeof id !== 'string' || !id || seen.has(id) || typeof type !== 'string') {
+      throw new TypeError('Native relation evidence requires distinct wire addresses');
+    }
+    seen.add(id);
+    if (ownedTypes.has(type)) replay.push(admit(wire, type, id));
+    else original.push(wire);
+  }
+  const base = projectParticipantOptions(original, { priorFrames, propertyOwners: true });
+  const wires = base.circuit.wires;
+  const seed = [...wires, ...knowledge, ...referentialPolicy.filter(({ id }) => !base.circuit.get(id))];
+  const proposals = runGraphProgram(seed, demandRules, { addressScope: 'native_relation_demand' }).wires;
+  const scopes = proposals.filter(({ type }) => type === scopeType);
+  const requests = proposals.filter(({ type }) => type === requestType);
+  const used = new Set(scopes.flatMap(wire => [...attrValues(wire, 'lexeme'), ...attrValues(wire, 'policy')]));
+  const projected = [...knowledge.filter(({ id }) => used.has(id)), ...scopes, ...requests];
+  validate(projected, wires);
+  const observations = retrieve(knowledgeStore, scopes, requests);
+  const resolved = runGraphProgram([...projected, ...observations], resolutionRules, { addressScope: 'native_relation_evidence' })
+    .wires.filter(({ type }) => type === evidenceType || type === assessmentType);
+  const evidence = [...projected, ...observations, ...resolved];
+  if (replay.length && !isDeepStrictEqual(replay, evidence)) {
+    throw new TypeError('Invalid or conflicting native relation evidence replay');
+  }
+  if (new Set([...wires, ...evidence].map(({ id }) => id)).size !== wires.length + evidence.length) {
+    throw new TypeError('Native relation evidence collides with existing wire addresses');
+  }
+  validate(evidence, wires);
+  const enriched = new Circuit([...wires, ...evidence]);
+  return {
+    ...base,
+    circuit: enriched,
+    goalCircuits: semanticGoalCircuits(enriched),
+    relationScopes: scopes,
+    relationRequests: requests,
+    relationReceipts: observations.filter(({ type }) => type === receiptType),
+    relationEvidence: resolved.filter(({ type }) => type === evidenceType),
+    relationAssessments: resolved.filter(({ type }) => type === assessmentType),
+  };
+}

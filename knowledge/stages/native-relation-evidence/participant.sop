@@ -1,0 +1,9 @@
+# Loaded only by the opt-in knowledge enrichment.
+@native_relation.participant_site graph.rule stage=1
+  when="sem.native_relation_scope goal=?goal clause=?clause owner=?nominal relation=?relation"
+  when="sem.syntax_goal_candidate clause=?clause current=?current"
+  when="dialogue.current id=?current speaker=user"
+  when="syntax.nominal id=?nominal fold.head=?head head=?surface count.dependent=0"
+  when="sem.participant_reference_form id=?reference head=?head surface=?surface"
+  when="sem.participant_slot_policy id=?policy slot=property_owner"
+  emit="sem.participant_site ref.goal=?goal ref.current=?current ref.clause=?clause ref.nominal=?nominal slot=property_owner ref.slot_policy=?policy ref.reference_form=?reference ref.relation=?relation"

@@ -1,3 +1,8 @@
 @goal_members.sites sem.goal_membership owner=sem.request_goal member=sem.participant_site field=goal
 @goal_members.options sem.goal_membership owner=sem.participant_site member=sem.participant_option field=site
 @goal_members.preferences sem.goal_membership owner=sem.participant_option member=sem.participant_preference field=option
+@goal_members.native_relation_scope sem.goal_membership owner=sem.request_goal member=sem.native_relation_scope field=goal
+@goal_members.native_relation_request sem.goal_membership owner=sem.native_relation_scope member=sem.native_relation_request field=scope
+@goal_members.native_relation_assessment sem.goal_membership owner=sem.native_relation_scope member=sem.native_relation_assessment field=scope
+@goal_members.native_relation_receipt sem.goal_membership owner=sem.native_relation_request member=sem.native_relation_receipt field=request
+@goal_members.native_relation_evidence sem.goal_membership owner=sem.native_relation_request member=sem.native_relation_evidence field=request

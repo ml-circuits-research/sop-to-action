@@ -5,7 +5,7 @@ import { attrFirst, parseSop, readVal } from '../../kernel/src/sop.mjs';
 
 const world = name => new URL('../../../knowledge/' + name + '.sop', import.meta.url);
 const ownership = parseSop(readFileSync(world('stages/semantic-outcome/ownership'), 'utf8'));
-const schema = new SchemaValidator(['goal-membership', 'command-roles', 'participant-options']
+const schema = new SchemaValidator(['goal-membership', 'command-roles', 'participant-options', 'native-relation-evidence']
   .map(name => world('schema/semantic/' + name)));
 if (!schema.validate(ownership, { strictUnknownTypes: true }).ok) throw new Error('Invalid goal membership policy');
 const inverseOwnership = ownership.map(rule => {

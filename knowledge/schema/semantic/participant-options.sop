@@ -9,7 +9,8 @@
 @sem.participant_site.current core.slot of=sem.participant_site key=current kind=ref type=dialogue.current required=true
 @sem.participant_site.clause core.slot of=sem.participant_site key=clause kind=ref type=syntax.clause required=true
 @sem.participant_site.nominal core.slot of=sem.participant_site key=nominal kind=ref type=syntax.nominal required=true
-@sem.participant_site.slot core.slot of=sem.participant_site key=slot kind=atom enum=subject enum=complement required=true
+@sem.participant_site.slot core.slot of=sem.participant_site key=slot kind=atom enum=subject enum=complement enum=property_owner required=true
+@sem.participant_site.relation core.slot of=sem.participant_site key=relation kind=ref type=syntax.relation
 
 @sem.participant_site.slot_policy core.slot of=sem.participant_site key=slot_policy kind=ref type=sem.participant_slot_policy required=true
 @sem.participant_site.reference_form core.slot of=sem.participant_site key=reference_form kind=ref type=sem.participant_reference_form required=true
@@ -52,7 +53,7 @@
 @sem.participant_excluded_heads.head core.slot of=sem.participant_excluded_heads key=head kind=atom many=true required=true
 
 @sem.participant_slot_policy core.type of=sem.participant_slot_policy closed=true
-@sem.participant_slot_policy.slot core.slot of=sem.participant_slot_policy key=slot kind=atom enum=subject enum=complement required=true
+@sem.participant_slot_policy.slot core.slot of=sem.participant_slot_policy key=slot kind=atom enum=subject enum=complement enum=property_owner required=true
 @sem.participant_slot_policy.excluded_verb core.slot of=sem.participant_slot_policy key=excluded_verb kind=atom many=true
 
 @sem.participant_site_exclusion core.type of=sem.participant_site_exclusion closed=true
