@@ -4,5 +4,9 @@
 @session.semantic_memory_read core.type of=session.semantic_memory_read closed=true
 @session.semantic_memory_read.turn core.slot of=session.semantic_memory_read key=turn kind=integer min=1 required=true
 @session.semantic_memory_read.request core.slot of=session.semantic_memory_read key=request kind=ref type=session.semantic_memory_request required=true many=true
-@session.semantic_memory_read.status core.slot of=session.semantic_memory_read key=status enum=available enum=no_eligible_frame required=true
-@session.semantic_memory_read.input core.slot of=session.semantic_memory_read key=input kind=ref many=true
+@session.semantic_memory_read.status core.slot of=session.semantic_memory_read key=status enum=available enum=no_earlier_frame enum=no_eligible_frame enum=blocked_by_topic_boundary required=true
+@session.semantic_memory_read.frontier_turn core.slot of=session.semantic_memory_read key=frontier_turn kind=integer min=1
+@session.semantic_memory_read.source_turn core.slot of=session.semantic_memory_read key=source_turn kind=integer min=1
+@session.semantic_memory_read.barrier_turn core.slot of=session.semantic_memory_read key=barrier_turn kind=integer min=1
+@session.semantic_memory_read.barrier_source_id core.slot of=session.semantic_memory_read key=barrier_source_id kind=string many=true
+@session.semantic_memory_read.input core.slot of=session.semantic_memory_read key=input kind=ref type=session.focus type=session.artifact type=session.required_unit type=session.history_view many=true

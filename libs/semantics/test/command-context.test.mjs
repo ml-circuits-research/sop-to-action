@@ -133,6 +133,12 @@ for (const storage of ['memory', 'sqlite']) {
     save(history, 'active', 2, '');
     save(history, 'reset', 1, artifact);
     save(history, 'reset', 2, barrier);
+    save(history, 'past-reset', 1, artifact);
+    save(history, 'past-reset', 2, barrier);
+    save(history, 'past-reset', 3, '');
+    save(history, 'neutral-only', 1, '');
+    save(history, 'direct', 1, artifact);
+    save(history, 'moving-frontier', 1, '');
     if (storage === 'sqlite') {
       history.close();
       history = open();
@@ -140,7 +146,12 @@ for (const storage of ['memory', 'sqlite']) {
     let frameReads = 0;
     const runtime = createDialogueSemantics({ knowledgeStore: null, historyStore: {
       nextTurn: history.nextTurn,
-      latest(...args) { frameReads++; return history.latest(...args); },
+      latest(session, options) {
+        frameReads++;
+        const frame = history.latest(session, options);
+        if (session === 'moving-frontier') save(history, session, 2, artifact.replace('turn=1', 'turn=2'));
+        return frame;
+      },
       latestOfType(...args) { frameReads++; return history.latestOfType(...args); },
     } });
     t.after(() => runtime.close());
@@ -153,12 +164,16 @@ for (const storage of ['memory', 'sqlite']) {
     const [goal] = interpretSemanticGoals(resumed.semantics.wires).goalCircuits;
     const [option] = goal.byType('sem.command_role_context_option');
     assert.equal(attrFirst(goal.get(attrFirst(option, 'source')), 'text'), 'A note about the harvest.');
-    assert.ok(frameReads > 0);
+    assert.equal(frameReads, 1 + policy.barrierTypes.length + policy.carryTypes.length);
     const receipt = resumed.sessionMemory.find(wire => wire.type === 'session.semantic_memory_read');
     assert.equal(attrFirst(receipt, 'turn'), '4');
     assert.equal(attrFirst(receipt, 'status'), 'available');
+    assert.equal(attrFirst(receipt, 'frontier_turn'), '2');
+    assert.equal(attrFirst(receipt, 'source_turn'), '1');
+    assert.equal(attrFirst(receipt, 'barrier_turn'), undefined);
     const archivedReceipt = conversation.readCircuit(resumed.semantics.id).sessionMemory.at(-1);
     assert.deepEqual(conversation.resolve(archivedReceipt.id), archivedReceipt);
+    assert.equal(attrFirst(archivedReceipt, 'source_turn'), '1');
     for (const id of attrValues(archivedReceipt, 'request')) {
       const request = conversation.resolve(id);
       assert.equal(request.type, 'session.semantic_memory_request');
@@ -168,17 +183,46 @@ for (const storage of ['memory', 'sqlite']) {
     for (const demand of resumed.sessionMemory.filter(wire => wire.type === 'session.semantic_memory_request')) {
       assert.ok(resumed.semantics.wires.some(wire => wire.id === attrFirst(demand, 'owner')));
     }
+    assert.equal(frameReads, 1 + policy.barrierTypes.length + policy.carryTypes.length);
     const readCount = frameReads;
     conversation.turn({ ...command('Find', 'it'), history: 'none' });
     conversation.turn({ ...command('Find', 'it'), focus: [] });
     assert.equal(frameReads, readCount);
-    for (const key of ['reset', 'another-session']) {
-      const turn = runtime.createConversation(key).turn(command('Translate', 'it'));
+    for (const [key, status, frontier, boundary] of [
+      ['reset', 'blocked_by_topic_boundary', '2', '2'],
+      ['past-reset', 'blocked_by_topic_boundary', '3', '2'],
+      ['neutral-only', 'no_eligible_frame', '1', undefined],
+      ['another-session', 'no_earlier_frame', undefined, undefined],
+    ]) {
+      const reader = runtime.createConversation(key);
+      const turn = reader.turn(command('Translate', 'it'));
       const result = interpretSemanticGoals(turn.semantics.wires);
       assert.equal(result.roots.length, 1);
       assert.equal(result.goalCircuits[0].byType('sem.command_role_context_option').length, 0);
-      assert.equal(attrFirst(turn.sessionMemory.at(-1), 'status'), 'no_eligible_frame');
+      const receipt = reader.readCircuit(turn.semantics.id).sessionMemory.at(-1);
+      assert.deepEqual(reader.resolve(receipt.id), receipt);
+      assert.equal(attrFirst(receipt, 'status'), status);
+      assert.equal(attrFirst(receipt, 'frontier_turn'), frontier);
+      assert.equal(attrFirst(receipt, 'barrier_turn'), boundary);
+      assert.equal(attrFirst(receipt, 'barrier_source_id'), boundary ? 'new.topic' : undefined);
+      assert.equal(attrFirst(receipt, 'source_turn'), undefined);
+      assert.deepEqual(attrValues(receipt, 'input'), []);
+      assert.equal(turn.semantics.wires.some(wire => wire.id.startsWith('carry.')), false);
     }
+    const direct = runtime.createConversation('direct').turn(command('Translate', 'it'));
+    const directReceipt = direct.sessionMemory.at(-1);
+    assert.equal(attrFirst(directReceipt, 'status'), 'available');
+    assert.equal(attrFirst(directReceipt, 'frontier_turn'), '1');
+    assert.equal(attrFirst(directReceipt, 'source_turn'), '1');
+    assert.deepEqual(attrValues(directReceipt, 'input'), ['carry.1.draft']);
+
+    const moving = runtime.createConversation('moving-frontier');
+    moving.turn(neutral);
+    const snapshot = moving.turn(command('Translate', 'it')).sessionMemory.at(-1);
+    assert.equal(attrFirst(snapshot, 'turn'), '3');
+    assert.equal(attrFirst(snapshot, 'frontier_turn'), '1');
+    assert.equal(attrFirst(snapshot, 'status'), 'no_eligible_frame');
+    assert.equal(history.nextTurn('moving-frontier'), 3);
     // A newer external writer can advance the same persisted session while a
     // local reader still owns its earlier turn. That turn must not see the future.
     const earlier = runtime.createConversation('active');
@@ -187,7 +231,8 @@ for (const storage of ['memory', 'sqlite']) {
     assert.equal(attrFirst(past.message, 'round'), '3');
     assert.equal(attrFirst(past.sessionMemory.at(-1), 'status'), 'available');
     const next = earlier.turn(command('Find', 'it'));
-    assert.equal(attrFirst(next.sessionMemory.at(-1), 'status'), 'no_eligible_frame');
+    assert.equal(attrFirst(next.sessionMemory.at(-1), 'status'), 'blocked_by_topic_boundary');
+    assert.equal(attrFirst(next.sessionMemory.at(-1), 'barrier_turn'), '3');
     runtime.close();
     assert.equal(history.nextTurn('active'), 4);
   });

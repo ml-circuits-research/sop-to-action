@@ -28,20 +28,35 @@ function latestTypedFrame(history, sessionId, types, beforeTurn) {
   return chosen;
 }
 
-function selectHistoryFrame(history, sessionId, frontier, policy, number) {
-  if (!policy || !frontier) return frontier;
-  if (frontier.wires.some(({ type }) => policy.barrierTypes.includes(type))) return null;
-  if (frontier.wires.some(({ type }) => policy.carryTypes.includes(type))) return frontier;
-  const boundary = latestTypedFrame(history, sessionId, policy.barrierTypes, number);
-  const selected = latestTypedFrame(history, sessionId, policy.carryTypes, number);
-  return selected && (!boundary || selected.turn > boundary.turn) ? selected : null;
+function selectHistoryFrame(history, sessionId, frontier, policy) {
+  if (!frontier) return {};
+  if (!policy) return { selected: frontier };
+  if (frontier.wires.some(({ type }) => policy.barrierTypes.includes(type))) return { boundary: frontier };
+  if (frontier.wires.some(({ type }) => policy.carryTypes.includes(type))) return { selected: frontier };
+  // The frontier has neither type. An exclusive bound at that turn keeps
+  // both indexed lookups within the same append-only prefix.
+  const boundary = latestTypedFrame(history, sessionId, policy.barrierTypes, frontier.turn);
+  const selected = latestTypedFrame(history, sessionId, policy.carryTypes, frontier.turn);
+  return selected && (!boundary || selected.turn > boundary.turn) ? { selected } : { boundary };
 }
 
-export function historyTurnInput({ history, sessionId, policy, carryTypes, validator, beforeTurn }) {
+function selectionTrace(frontier, selected, boundary, policy) {
+  if (!frontier) return { status: 'no_earlier_frame' };
+  const frontierTurn = frontier.turn;
+  if (selected) return { status: 'available', frontierTurn, sourceTurn: selected.turn };
+  if (!boundary) return { status: 'no_eligible_frame', frontierTurn };
+  return {
+    status: 'blocked_by_topic_boundary', frontierTurn, barrierTurn: boundary.turn,
+    barrierMarkers: boundary.wires.filter(({ type }) => policy.barrierTypes.includes(type)),
+  };
+}
+
+export function historyTurnInput({ history, sessionId, policy, carryTypes, validator, beforeTurn, traceSelection = false }) {
   const frontier = history.latest(sessionId, { beforeTurn });
   const number = beforeTurn ?? (frontier?.turn ?? 0) + 1;
-  const selected = selectHistoryFrame(history, sessionId, frontier, policy, number);
-  if (!selected) return { number, wires: [] };
+  const { selected, boundary } = selectHistoryFrame(history, sessionId, frontier, policy);
+  const selection = traceSelection ? { selection: selectionTrace(frontier, selected, boundary, policy) } : {};
+  if (!selected) return { number, wires: [], ...selection };
 
   const carried = selected.wires;
   if (!Number.isSafeInteger(selected.turn) || selected.turn < 1 || selected.turn >= number
@@ -49,11 +64,11 @@ export function historyTurnInput({ history, sessionId, policy, carryTypes, valid
     throw new Error('Invalid historical frame');
   }
   validate(validator, carried);
-  if (selected.turn === number - 1) return { number, wires: carried };
+  if (selected.turn === number - 1) return { number, wires: carried, ...selection };
 
   const view = new Circuit().makeWire('session.history_view', 'session.history_view', {
     source_turn: selected.turn, current_turn: number, input: carried.map(wire => wire.id),
   }, { input: 'ref' });
   validate(validator, [view], carried);
-  return { number, wires: [...carried, view] };
+  return { number, wires: [...carried, view], ...selection };
 }
