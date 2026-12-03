@@ -1,0 +1,202 @@
+{
+  "source": {
+    "natural": {
+      "version": 1,
+      "sha256": "111796b4242ad7bd8d56500e6b02cfb147106818c86a1bfb1ddfd6768845c0f5",
+      "source": [
+        "1421814177721ea5f9a15a94f1069cd56456cac230a77997d37f4b802c866658",
+        "98e8ca79c056c57ff0e042be3ef123ff4e0f32297758ef360946a06b8c932b71"
+      ],
+      "conversations": 631,
+      "turns": 1358
+    },
+    "official": {
+      "mtbench": {
+        "turns": 160,
+        "fixtureSha256": "18ce02f3ce9cadcb02ad397d4d91641addc9daa4feaa01240fcd98cb9b8e6186",
+        "captureSha256": "c572ecb73a755078bf34148707bcefb0e43f3e1bd0dc154abbc75ad225fb42cd"
+      },
+      "ifeval": {
+        "turns": 220,
+        "fixtureSha256": "72ee2e562ae9d2a1aa8e8ec5d66cd07a2c555fc605ea8eea7a7791a327c6e963",
+        "captureSha256": "8d1d702c30ab8f28286d8bd650b425dadef08edb9c3c48197c69239b71db0f93"
+      },
+      "arc": {
+        "turns": 100,
+        "fixtureSha256": "23252fe311a44979e9c975374aec580bf4e15dd95ef3cc87c4358e1bc13b763d",
+        "captureSha256": "b632308273fc1a01c3c5b373036147200eae0d4725ca08c54daf2119327edc52"
+      }
+    },
+    "sqliteSha256": "132643fb0d64c2de2e81fcc5dd59eaf0dd650fb609fd07331f88671237632ba5",
+    "contextFrames": 4
+  },
+  "cohorts": {
+    "natural": {
+      "turns": 1358,
+      "goals": 1294,
+      "turnsWithHistory": 720,
+      "goalsWithHistory": 652,
+      "goalsWithEligibleHistory": 505,
+      "goalsWithMissingPredicate": 0,
+      "compositeGoals": 164,
+      "goalsWithRoleAlternative": 0,
+      "unresolvedEventGoals": 44,
+      "unresolvedEventGoalsWithHistory": 11,
+      "unresolvedEventGoalsWithEligibleHistory": 8,
+      "unresolvedEventGoalsWithParticipantOptions": 0,
+      "unresolvedEventGoalsWithScopedSQLiteProof": 0,
+      "roleStates": {
+        "supported": 162,
+        "open": 21,
+        "alternatives": 23
+      },
+      "openRoles": {
+        "direct_complement/theme": 16,
+        "prepositional_object/target_language": 3,
+        "prepositional_object/recipient": 1,
+        "prepositional_object/target_format": 1
+      },
+      "openRolePorts": {
+        "direct_complement_present": 4,
+        "direct_complement_absent": 12,
+        "marked_relation_present": 3,
+        "marked_relation_absent": 2
+      },
+      "openPremises": {
+        "direct_complement_not_nominal": 4,
+        "direct_complement_absent": 12,
+        "declared_head_class_missing": 3,
+        "licensed_marker_absent": 2
+      },
+      "alternativesByRole": {
+        "direct_complement/theme": 23
+      },
+      "participantGoals": 63,
+      "siteStates": {
+        "empty": 26,
+        "sole_option": 15,
+        "competing_options": 22
+      },
+      "emptySitesWithHistory": 9,
+      "emptySitesWithEligibleHistory": 0,
+      "sitesWithHistoryOption": 36,
+      "sitesWithLocalOption": 4,
+      "sitesWithOwnedSQLiteProof": 0,
+      "absentSiteShape": {
+        "subject/it/is": 12,
+        "subject/it/be": 2
+      },
+      "absentSiteWithEligibleHistory": {
+        "subject/it/is": 7,
+        "subject/it/be": 1
+      },
+      "absentSiteDemand": {
+        "interrogative/(none)": 8,
+        "interrogative/degree": 4,
+        "interrogative/reason": 1,
+        "interrogative/value": 1
+      },
+      "selectorSites": 0,
+      "selectorSitesWithEligibleHistory": 0,
+      "markedSites": 4,
+      "markedSitesWithEligibleHistory": 1,
+      "markedSiteMarkers": {
+        "to": 3,
+        "for": 1
+      },
+      "markedSitesWithEligibleHistoryAndNoGoalOptions": 1,
+      "markedSitesForUnresolvedEventGoals": 0,
+      "rolePreferences": 2,
+      "propertyScopesByStatus": {
+        "open": 1
+      },
+      "propertyReceipts": {
+        "ambiguous_label": 1
+      },
+      "propertyOrigins": {
+        "explicit": 1
+      },
+      "recordScopes": 24,
+      "recordEvidence": 38,
+      "recordReceiptStatuses": {
+        "no_match": 13,
+        "matches": 27,
+        "record_budget_exceeded": 1
+      },
+      "historicalRecordRequests": 0
+    },
+    "official": {
+      "turns": 480,
+      "goals": 698,
+      "turnsWithHistory": 71,
+      "goalsWithHistory": 77,
+      "goalsWithEligibleHistory": 64,
+      "goalsWithMissingPredicate": 0,
+      "compositeGoals": 78,
+      "goalsWithRoleAlternative": 2,
+      "unresolvedEventGoals": 9,
+      "unresolvedEventGoalsWithHistory": 0,
+      "unresolvedEventGoalsWithEligibleHistory": 0,
+      "unresolvedEventGoalsWithParticipantOptions": 0,
+      "unresolvedEventGoalsWithScopedSQLiteProof": 0,
+      "roleStates": {
+        "supported": 132,
+        "alternatives": 6,
+        "open": 3
+      },
+      "openRoles": {
+        "direct_complement/theme": 2,
+        "prepositional_object/target_format": 1
+      },
+      "openRolePorts": {
+        "direct_complement_present": 2,
+        "marked_relation_absent": 1
+      },
+      "openPremises": {
+        "direct_complement_not_nominal": 2,
+        "licensed_marker_absent": 1
+      },
+      "alternativesByRole": {
+        "direct_complement/theme": 6
+      },
+      "participantGoals": 15,
+      "siteStates": {
+        "empty": 11,
+        "competing_options": 2,
+        "sole_option": 2
+      },
+      "emptySitesWithHistory": 2,
+      "emptySitesWithEligibleHistory": 0,
+      "sitesWithHistoryOption": 4,
+      "sitesWithLocalOption": 2,
+      "sitesWithOwnedSQLiteProof": 0,
+      "absentSiteShape": {
+        "subject/it/is": 2
+      },
+      "absentSiteWithEligibleHistory": {},
+      "absentSiteDemand": {
+        "interrogative/(none)": 2
+      },
+      "selectorSites": 0,
+      "selectorSitesWithEligibleHistory": 0,
+      "markedSites": 1,
+      "markedSitesWithEligibleHistory": 0,
+      "markedSiteMarkers": {
+        "about": 1
+      },
+      "markedSitesWithEligibleHistoryAndNoGoalOptions": 0,
+      "markedSitesForUnresolvedEventGoals": 0,
+      "rolePreferences": 2,
+      "propertyScopesByStatus": {},
+      "propertyReceipts": {},
+      "propertyOrigins": {},
+      "recordScopes": 3,
+      "recordEvidence": 5,
+      "recordReceiptStatuses": {
+        "no_match": 3,
+        "matches": 3
+      },
+      "historicalRecordRequests": 0
+    }
+  }
+}

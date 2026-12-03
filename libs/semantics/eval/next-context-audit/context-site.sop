@@ -1,0 +1,18 @@
+# Read-only audit witness for an unambiguous A1 path from a current goal to
+# a reference-form nominal in a declared marked argument port.
+@audit.owned_reference_port graph.rule
+  when="sem.interpretation_outcome status=goal_hypotheses goal=?goal clause=?clause syntax=?relation syntax=?nominal"
+  when="sem.request_goal id=?goal clause=?clause candidate=?candidate"
+  when="sem.syntax_goal_candidate id=?candidate clause=?clause current=?current"
+  when="dialogue.current id=?current speaker=user"
+  when="syntax.relation id=?relation from=?clause to=?nominal count.marker=1 fold.marker=?marker count.attachment=0 count.negation=0"
+  when="audit.context_site_policy id=?policy fold.marker=?marker"
+  when="syntax.nominal id=?nominal count.dependent=0 head=?surface"
+  when="sem.participant_reference_form id=?form surface=?surface"
+  unless="sem.goal_role_alternative goal=?goal activation=unresolved"
+  unless="sem.participant_site goal=?goal nominal=?nominal"
+  unless="syntax.relation to=?nominal different.id=?relation"
+  unless="syntax.clause subject=?nominal"
+  unless="syntax.clause complement=?nominal"
+  unless="syntax.coordination conjunct=?nominal"
+  emit="audit.reference_port ref.goal=?goal ref.clause=?clause ref.nominal=?nominal ref.relation=?relation ref.policy=?policy ref.form=?form"

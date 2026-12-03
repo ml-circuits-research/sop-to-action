@@ -23,7 +23,7 @@ Among the 663 previously unscoped standalone interrogatives, 270 had no informat
 
 Eight unscoped copular questions had one native subject, one complement, a matrix value demand at a nominal head, and no explicit modifier, polarity, auxiliary, ellipsis or relation on the clause or nominal ports. The captured topics were `a language model`, `media equation theory`, `multivariate analysis`, `mustering fields`, `my name`, `that`, `the oldest country`, and `the top 6 resorts`. Each occurred once.
 
-A follow-up could construct exact full-topic keys from ordered A1 nominal dependents for the first four shapes. The other four supply negative controls for possession, deixis, superlatives and quantity. Additional controls should include a stored head-only decoy, the captured `central limit theorem` case with its extra native relation, an ambiguous attachment, and a sibling's topic. The exact-key arm should keep an explicit no-match result when no complete topic is stored.
+The whole-topic arm below tests exact keys assembled from ordered A1 nominal dependents for the first four shapes. The other four serve as negative controls for possession, deixis, superlatives and quantity. Its tests include a stored head-only decoy and a sibling's topic. The captured `central limit theorem` case retains its extra native relation and does not license an exact whole-topic request. A request with no complete stored topic keeps an explicit no-match result.
 
 ## Whole-topic replay
 
