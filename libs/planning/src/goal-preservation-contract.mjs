@@ -3,14 +3,14 @@ import { Circuit } from '../../kernel/src/circuit.mjs';
 import { SchemaValidator } from '../../kernel/src/schema-validator.mjs';
 import { attrFirst, attrValues, parseSop } from '../../kernel/src/sop.mjs';
 import { dataArray, dataValue } from '../../semantics/src/syntax-goals.mjs';
-import { eventCatalogTypes, validateEventEvidence } from './goal-event-evidence.mjs';
+import { eventCatalogTypes, validateEventEvidence, validateEventRolePreferences } from './goal-event-evidence.mjs';
 
 const knowledge = path => new URL('../../../knowledge/' + path + '.sop', import.meta.url);
 const policy = parseSop(readFileSync(knowledge('stages/goal-preservation/policy'), 'utf8'));
 const schema = new SchemaValidator([
   new URL('../../../../soplang-nlu/schemas/syntax/schema.sop', import.meta.url),
   ...['command-roles', 'interpretation-outcome', 'syntax-goals', 'response-constraints', 'conversation-roles',
-    'information-demands', 'participant-options', 'native-relation-evidence', 'relation-evidence', 'goal-role-alternatives', 'native-event-frames'].map(name => knowledge('schema/semantic/' + name)),
+    'information-demands', 'participant-options', 'native-relation-evidence', 'relation-evidence', 'goal-role-alternatives', 'native-event-frames', 'native-event-role-preferences'].map(name => knowledge('schema/semantic/' + name)),
   knowledge('schema/data/edge'),
   knowledge('schema/planning/goal-preservation'),
 ]);
@@ -122,6 +122,7 @@ function checkScope(circuit) {
     'constraint alternatives must cite distinct targets in the same goal group');
   }
   validateEventEvidence(circuit, currentSyntax, check);
+  validateEventRolePreferences(circuit, check);
   return goals.length;
 }
 
@@ -167,7 +168,7 @@ export function admitGoalPreservation(source) {
       scopedClauses.add(id);
     }
   }
-  for (const [slot, type] of [['event_frame', 'sem.native_event_frame'], ['event_role', 'sem.native_event_role']]) {
+  for (const [slot, type] of [['event_frame', 'sem.native_event_frame'], ['event_role', 'sem.native_event_role'], ['event_role_preference', 'sem.native_event_role_preference']]) {
     check(sameMembership(obligations.flatMap(wire => attrValues(wire, slot)),
       new Set(circuit.byType(type).map(wire => wire.id))), 'event evidence must reach its own obligation: ' + slot);
   }
@@ -215,6 +216,11 @@ function validateObligation(circuit, obligation) {
     ['event_role', wire => {
       const event = linked(wire, 'event');
       return scopedGoal(event) && attrValues(obligation, 'event_frame').includes(event.id);
+    }],
+    ['event_role_preference', wire => {
+      const event = linked(wire, 'event');
+      return scopedGoal(event) && attrValues(obligation, 'event_frame').includes(event.id)
+        && attrValues(obligation, 'event_role').includes(attrFirst(wire, 'role'));
     }],
     ['gap', ownsGoal],
   ];

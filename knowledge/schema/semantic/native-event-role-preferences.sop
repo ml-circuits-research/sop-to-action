@@ -1,5 +1,5 @@
 @sem.event_role_preference_policy core.type of=sem.event_role_preference_policy closed=true
-@sem.event_role_preference_policy.frame_key core.slot of=sem.event_role_preference_policy key=frame_key kind=string required=true
+@sem.event_role_preference_policy.frame core.slot of=sem.event_role_preference_policy key=frame kind=ref type=sem.command_frame required=true
 @sem.event_role_preference_policy.role core.slot of=sem.event_role_preference_policy key=role kind=atom required=true
 @sem.event_role_preference_policy.favored_class core.slot of=sem.event_role_preference_policy key=favored_class kind=ref type=sem.event_role_preference_head_class required=true
 @sem.event_role_preference_policy.disfavored_class core.slot of=sem.event_role_preference_policy key=disfavored_class kind=atom enum=anchored_personal_head required=true

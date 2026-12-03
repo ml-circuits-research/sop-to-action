@@ -16,12 +16,22 @@
 @native_methods.ambiguous_one graph.rule stage=2
   when="ground.native_method_parameter obligation=?obligation event=?event parameter=?parameter count.role=1 role=?role all.option=?options"
   when="sem.native_event_role id=?role status=alternatives"
+  unless="ground.native_method_assumption obligation=?obligation event=?event parameter=?parameter role=?role"
   emit="plan.native_method_binding ref.obligation=?obligation ref.event=?event ref.parameter=?parameter ref.role=?role refs.option=?options status=ambiguous"
 
 @native_methods.ambiguous_roles graph.rule stage=2
   when="ground.native_method_parameter obligation=?obligation event=?event parameter=?parameter all.role=?roles all.option=?options"
   collect="sem.native_event_role inside.id=?roles min_count=2 as=?competing"
   emit="plan.native_method_binding ref.obligation=?obligation ref.event=?event ref.parameter=?parameter refs.role=?roles refs.option=?options status=ambiguous"
+
+@native_methods.assumption_premise graph.rule stage=2
+  when="ground.native_method_assumption obligation=?obligation event=?event parameter=?parameter role=?role policy=?policy chosen_port=?chosen all.option=?options all.preference=?preferences"
+  emit="plan.native_method_assumption ref.obligation=?obligation ref.event=?event ref.parameter=?parameter ref.role=?role ref.policy=?policy ref.chosen_port=?chosen refs.option=?options refs.preference=?preferences status=local_preparation_only"
+
+@native_methods.assumed_binding graph.rule stage=3
+  when="plan.native_method_assumption id=?premise obligation=?obligation event=?event parameter=?parameter role=?role chosen_port=?chosen all.option=?options"
+  when="sem.native_event_port id=?chosen nominal=?nominal"
+  emit="plan.native_method_binding ref.obligation=?obligation ref.event=?event ref.parameter=?parameter ref.role=?role refs.option=?options ref.nominal=?nominal ref.premise=?premise status=assumed"
 
 @native_methods.no_role graph.rule stage=2
   when="ground.native_method_parameter obligation=?obligation event=?event parameter=?parameter count.role=0"
@@ -105,19 +115,42 @@
   when="plan.native_method_parameter id=?parameter method=?method"
   emit="ground.native_method_binding ref.binding=?binding ref.method=?method"
 
+@native_methods.method_premise graph.rule stage=4
+  when="plan.native_method_assumption id=?premise obligation=?obligation event=?event parameter=?parameter"
+  when="plan.native_method_parameter id=?parameter method=?method"
+  emit="ground.native_method_premise ref.premise=?premise ref.obligation=?obligation ref.event=?event ref.method=?method"
+
+@native_methods.assumed graph.rule stage=5
+  when="ground.native_method_match obligation=?obligation event=?event method=?method result_kind=?result_kind"
+  unless="plan.native_method_blocker obligation=?obligation event=?event method=?method"
+  collect="ground.native_method_premise obligation=?obligation event=?event method=?method project=premise min_count=1 as=?premises"
+  collect="ground.native_method_binding method=?method project=binding as=?method_bindings"
+  collect="plan.native_method_binding inside.id=?method_bindings obligation=?obligation event=?event min_count=1 as=?bindings"
+  emit="plan.native_method_candidate ref.obligation=?obligation ref.event=?event ref.method=?method result_kind=?result_kind refs.binding=?bindings refs.premise=?premises status=assumed authority=none"
+
 @native_methods.eligible graph.rule stage=5
   when="ground.native_method_match obligation=?obligation event=?event method=?method result_kind=?result_kind"
   unless="plan.native_method_blocker obligation=?obligation event=?event method=?method"
+  unless="ground.native_method_premise obligation=?obligation event=?event method=?method"
   collect="ground.native_method_binding method=?method project=binding as=?method_bindings"
   collect="plan.native_method_binding inside.id=?method_bindings obligation=?obligation event=?event min_count=1 as=?bindings"
   emit="plan.native_method_candidate ref.obligation=?obligation ref.event=?event ref.method=?method result_kind=?result_kind refs.binding=?bindings status=eligible authority=none"
 
 @native_methods.pending graph.rule stage=5
   when="ground.native_method_match obligation=?obligation event=?event method=?method result_kind=?result_kind"
+  unless="ground.native_method_premise obligation=?obligation event=?event method=?method"
   collect="plan.native_method_blocker obligation=?obligation event=?event method=?method min_count=1 as=?blockers"
   collect="ground.native_method_binding method=?method project=binding as=?method_bindings"
   collect="plan.native_method_binding inside.id=?method_bindings obligation=?obligation event=?event min_count=1 as=?bindings"
   emit="plan.native_method_candidate ref.obligation=?obligation ref.event=?event ref.method=?method result_kind=?result_kind refs.binding=?bindings refs.blocker=?blockers status=pending authority=none"
+
+@native_methods.pending_with_assumption graph.rule stage=5
+  when="ground.native_method_match obligation=?obligation event=?event method=?method result_kind=?result_kind"
+  collect="plan.native_method_blocker obligation=?obligation event=?event method=?method min_count=1 as=?blockers"
+  collect="ground.native_method_premise obligation=?obligation event=?event method=?method project=premise min_count=1 as=?premises"
+  collect="ground.native_method_binding method=?method project=binding as=?method_bindings"
+  collect="plan.native_method_binding inside.id=?method_bindings obligation=?obligation event=?event min_count=1 as=?bindings"
+  emit="plan.native_method_candidate ref.obligation=?obligation ref.event=?event ref.method=?method result_kind=?result_kind refs.binding=?bindings refs.blocker=?blockers refs.premise=?premises status=pending authority=none"
 
 @native_methods.empty graph.rule stage=6
   when="plan.goal_preservation id=?preservation turn=?turn status=?status inside.status=\"missing_syntax no_licensed_goal\""
@@ -132,17 +165,33 @@
   when="plan.goal_preservation id=?preservation turn=?turn status=goal_hypotheses"
   collect="plan.native_method_candidate status=eligible min_count=1 as=?candidates"
   unless="plan.native_method_candidate status=pending"
+  unless="plan.native_method_candidate status=assumed"
   emit="plan.native_method_receipt ref.preservation=?preservation ref.turn=?turn status=eligible refs.candidate=?candidates"
 
 @native_methods.pending_receipt graph.rule stage=6
   when="plan.goal_preservation id=?preservation turn=?turn status=goal_hypotheses"
   collect="plan.native_method_candidate status=pending min_count=1 as=?candidates"
   unless="plan.native_method_candidate status=eligible"
+  unless="plan.native_method_candidate status=assumed"
   emit="plan.native_method_receipt ref.preservation=?preservation ref.turn=?turn status=pending refs.candidate=?candidates"
 
 @native_methods.mixed_receipt graph.rule stage=6
   when="plan.goal_preservation id=?preservation turn=?turn status=goal_hypotheses"
   when="plan.native_method_candidate status=eligible"
   when="plan.native_method_candidate status=pending"
+  unless="plan.native_method_candidate status=assumed"
+  collect="plan.native_method_candidate as=?candidates"
+  emit="plan.native_method_receipt ref.preservation=?preservation ref.turn=?turn status=mixed refs.candidate=?candidates"
+
+@native_methods.assumed_receipt graph.rule stage=6
+  when="plan.goal_preservation id=?preservation turn=?turn status=goal_hypotheses"
+  collect="plan.native_method_candidate status=assumed min_count=1 as=?candidates"
+  unless="plan.native_method_candidate inside.status=\"eligible pending\""
+  emit="plan.native_method_receipt ref.preservation=?preservation ref.turn=?turn status=assumed refs.candidate=?candidates"
+
+@native_methods.mixed_with_assumption_receipt graph.rule stage=6
+  when="plan.goal_preservation id=?preservation turn=?turn status=goal_hypotheses"
+  when="plan.native_method_candidate status=assumed"
+  when="plan.native_method_candidate inside.status=\"eligible pending\""
   collect="plan.native_method_candidate as=?candidates"
   emit="plan.native_method_receipt ref.preservation=?preservation ref.turn=?turn status=mixed refs.candidate=?candidates"

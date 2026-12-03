@@ -1,6 +1,6 @@
 # Partial comparison for the explicitly produced-artifact role.
 @event.preference.created_theme sem.event_role_preference_policy
-  frame_key="command.create" role=theme favored_class=$event.preference.produced_artifact disfavored_class=anchored_personal_head
+  frame=$command.create role=theme favored_class=$event.preference.produced_artifact disfavored_class=anchored_personal_head
 
 # Candidate evidence class for produced content. A lexical match only contributes
 # to the comparison; it does not assert the actual type or existence of an entity.

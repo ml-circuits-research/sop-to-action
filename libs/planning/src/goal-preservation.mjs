@@ -21,6 +21,7 @@ const goalAttachments = [
   ['goal_role_alternative', 'sem.goal_role_alternative'],
   ['event_frame', 'sem.native_event_frame'],
   ['event_role', 'sem.native_event_role'],
+  ['event_role_preference', 'sem.native_event_role_preference'],
 ];
 
 /** Preserve one typed A2 interpretation as open planning obligations. */

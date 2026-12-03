@@ -1,0 +1,157 @@
+{
+  "source": {
+    "mtbench": {
+      "turns": 160,
+      "fixtureSha256": "18ce02f3ce9cadcb02ad397d4d91641addc9daa4feaa01240fcd98cb9b8e6186",
+      "captureSha256": "c572ecb73a755078bf34148707bcefb0e43f3e1bd0dc154abbc75ad225fb42cd"
+    },
+    "ifeval": {
+      "turns": 220,
+      "fixtureSha256": "72ee2e562ae9d2a1aa8e8ec5d66cd07a2c555fc605ea8eea7a7791a327c6e963",
+      "captureSha256": "8d1d702c30ab8f28286d8bd650b425dadef08edb9c3c48197c69239b71db0f93"
+    },
+    "arc": {
+      "turns": 100,
+      "fixtureSha256": "23252fe311a44979e9c975374aec580bf4e15dd95ef3cc87c4358e1bc13b763d",
+      "captureSha256": "b632308273fc1a01c3c5b373036147200eae0d4725ca08c54daf2119327edc52"
+    }
+  },
+  "transfer": {
+    "turns": 321,
+    "compressedSha256": "53384822bf883d10f19c719834ef1de6aaade3a65b1dea166bf80edf8d6c1d6c",
+    "snapshotSha256": "1d4fa17768bdaa2146a0ce1f41e82067230ed4aa6a4043fea32f36a9a3bbda5a"
+  },
+  "policySha256": "d82a0e7b7091697aa0cb7617051a54a17131c273dce67e45f2083ff59146122f",
+  "rulesSha256": "70039b33b044aadc4a3c68fa4fc49d9a0739e5d891ae87b6d6ea70aea0c0bd3a",
+  "grouped": {
+    "official": {
+      "turns": 480,
+      "turnsWithNative": 458,
+      "goals": 698,
+      "frames": 140,
+      "roles": 141,
+      "alternativeRoles": 6,
+      "rolesWithMultiplePorts": 5,
+      "declaredAlternativeRoles": 5,
+      "declaredRolesWithMultipleDirectPorts": 5,
+      "coveredRolesWithAnchoredCompetitor": 4,
+      "coveredRolesWithArtifactEvidence": 2,
+      "turnsWithPreferences": 2,
+      "rolesWithPreferences": 2,
+      "preferences": 2
+    },
+    "mtbench": {
+      "turns": 160,
+      "turnsWithNative": 151,
+      "goals": 197,
+      "frames": 17,
+      "roles": 17,
+      "alternativeRoles": 0,
+      "rolesWithMultiplePorts": 0,
+      "declaredAlternativeRoles": 0,
+      "declaredRolesWithMultipleDirectPorts": 0,
+      "coveredRolesWithAnchoredCompetitor": 0,
+      "coveredRolesWithArtifactEvidence": 0,
+      "turnsWithPreferences": 0,
+      "rolesWithPreferences": 0,
+      "preferences": 0
+    },
+    "ifeval": {
+      "turns": 220,
+      "turnsWithNative": 213,
+      "goals": 391,
+      "frames": 123,
+      "roles": 124,
+      "alternativeRoles": 6,
+      "rolesWithMultiplePorts": 5,
+      "declaredAlternativeRoles": 5,
+      "declaredRolesWithMultipleDirectPorts": 5,
+      "coveredRolesWithAnchoredCompetitor": 4,
+      "coveredRolesWithArtifactEvidence": 2,
+      "turnsWithPreferences": 2,
+      "rolesWithPreferences": 2,
+      "preferences": 2
+    },
+    "arc": {
+      "turns": 100,
+      "turnsWithNative": 94,
+      "goals": 110,
+      "frames": 0,
+      "roles": 0,
+      "alternativeRoles": 0,
+      "rolesWithMultiplePorts": 0,
+      "declaredAlternativeRoles": 0,
+      "declaredRolesWithMultipleDirectPorts": 0,
+      "coveredRolesWithAnchoredCompetitor": 0,
+      "coveredRolesWithArtifactEvidence": 0,
+      "turnsWithPreferences": 0,
+      "rolesWithPreferences": 0,
+      "preferences": 0
+    },
+    "ifeval-transfer": {
+      "turns": 321,
+      "turnsWithNative": 307,
+      "goals": 635,
+      "frames": 165,
+      "roles": 165,
+      "alternativeRoles": 3,
+      "rolesWithMultiplePorts": 3,
+      "declaredAlternativeRoles": 3,
+      "declaredRolesWithMultipleDirectPorts": 3,
+      "coveredRolesWithAnchoredCompetitor": 2,
+      "coveredRolesWithArtifactEvidence": 1,
+      "turnsWithPreferences": 1,
+      "rolesWithPreferences": 1,
+      "preferences": 1
+    }
+  },
+  "panel": {
+    "E01": {
+      "frames": 1,
+      "roles": 1,
+      "alternatives": 0,
+      "preferences": 0,
+      "favoredAndAlternativeNominals": []
+    },
+    "E02": {
+      "frames": 0,
+      "roles": 0,
+      "alternatives": 0,
+      "preferences": 0,
+      "favoredAndAlternativeNominals": []
+    },
+    "E03": {
+      "frames": 0,
+      "roles": 0,
+      "alternatives": 0,
+      "preferences": 0,
+      "favoredAndAlternativeNominals": []
+    },
+    "E04": {
+      "frames": 1,
+      "roles": 2,
+      "alternatives": 0,
+      "preferences": 0,
+      "favoredAndAlternativeNominals": []
+    },
+    "E05": {
+      "frames": 1,
+      "roles": 1,
+      "alternatives": 1,
+      "preferences": 1,
+      "favoredAndAlternativeNominals": [
+        [
+          "x3",
+          "x2"
+        ]
+      ]
+    },
+    "E06": {
+      "frames": 1,
+      "roles": 1,
+      "alternatives": 0,
+      "preferences": 0,
+      "favoredAndAlternativeNominals": []
+    }
+  }
+}

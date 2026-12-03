@@ -9,6 +9,8 @@ const knowledge = path => new URL('../../../knowledge/' + path + '.sop', import.
 const stage = 'stages/native-event-role-preferences/';
 const defaults = parseSop(readFileSync(knowledge(stage + 'catalog'), 'utf8'));
 const rules = loadGraphRules(knowledge(stage + 'rules'));
+const sharedFrames = parseSop(readFileSync(knowledge('stages/command-roles/catalog'), 'utf8'))
+  .filter(wire => wire.type === 'sem.command_frame');
 const schema = new SchemaValidator([
   new URL('../../../../soplang-nlu/schemas/syntax/schema.sop', import.meta.url),
   ...['command-roles', 'interpretation-outcome', 'syntax-goals', 'participant-options', 'native-relation-evidence',
@@ -59,10 +61,12 @@ export function projectNativeEventRolePreferences(source, options = {}) {
   const seed = [...original, ...policy];
   demand(new Set(seed.map(wire => wire.id)).size === seed.length, 'duplicate wire address');
   validate(original);
-  validate(policy);
+  const frameIds = new Set(original.filter(wire => wire.type === 'sem.command_frame').map(wire => wire.id));
+  validate(policy, [...original, ...sharedFrames.filter(wire => !frameIds.has(wire.id))]);
   const outcomes = original.filter(wire => wire.type === 'sem.interpretation_outcome');
   demand(outcomes.length === 1, 'expected one A2 outcome');
-  const { firings } = runGraphProgram(seed, rules, { addressScope: 'native_event_role_preferences' });
+  const { firings } = runGraphProgram(seed.filter(wire => wire.type !== 'sem.event_role_preference_policy'
+    || frameIds.has(attrFirst(wire, 'frame'))), rules, { addressScope: 'native_event_role_preferences' });
   const preferences = firings.flatMap(firing => firing.produced.filter(wire => wire.type === outputType));
   const used = new Set(preferences.flatMap(wire => ['policy', 'head_class'].map(slot => attrFirst(wire, slot))));
   const evidence = [...original, ...policy.filter(wire => used.has(wire.id))];

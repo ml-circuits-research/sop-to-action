@@ -103,3 +103,59 @@ function validatePort(circuit, port, clause, requirement, native, check) {
       'event port overstates a tentative attachment');
   }
 }
+
+/** Each comparison cites the direct ports of one event requirement and its premise. */
+export function validateEventRolePreferences(circuit, check) {
+  const preferences = circuit.byType('sem.native_event_role_preference');
+  const declarations = circuit.byType('sem.event_role_preference_policy');
+  const classes = circuit.byType('sem.event_role_preference_head_class');
+  const used = new Set();
+  const comparisons = new Set();
+  const get = (wire, slot) => circuit.get(field(wire, slot));
+
+  for (const preference of preferences) {
+    const event = get(preference, 'event');
+    const role = get(preference, 'role');
+    const favored = get(preference, 'favored_port');
+    const alternative = get(preference, 'alternative_port');
+    const policy = get(preference, 'policy');
+    const headClass = get(preference, 'head_class');
+    const anchor = get(preference, 'anchor');
+    const favoredNominal = get(favored, 'nominal');
+    const alternativeNominal = get(alternative, 'nominal');
+    check(field(role, 'event') === event.id && field(role, 'status') === 'alternatives'
+      && favoredNominal.id !== alternativeNominal.id
+      && [favored, alternative].every(port => cites(role, 'port', port.id) && field(port, 'event') === event.id
+        && field(port, 'requirement') === field(role, 'requirement') && field(port, 'kind') === 'direct_complement'
+        && field(port, 'attachment') === 'direct'),
+    'event preference cites ports outside its direct role scope');
+    check(field(policy, 'frame') === field(event, 'frame') && field(policy, 'role') === field(role, 'role')
+      && field(policy, 'favored_class') === headClass.id && field(policy, 'disfavored_class') === 'anchored_personal_head'
+      && foldedContains(headClass, 'member', field(favoredNominal, 'head'))
+      && !circuit.byType('source.conversation_pronoun').some(wire => field(wire, 'slot') === 'head'
+        && field(wire, 'form') === 'personal' && cites(wire, 'surface', field(favoredNominal, 'head')))
+      && !circuit.byType('sem.conversation_role').some(wire => field(wire, 'nominal') === favoredNominal.id
+        && field(wire, 'slot') === 'head' && field(wire, 'form') === 'personal'),
+    'event preference disagrees with its frame policy or favored evidence');
+    const entry = get(anchor, 'entry');
+    const current = get(anchor, 'current');
+    const voice = get(anchor, 'voice');
+    const speaker = field(current, 'speaker');
+    const surface = field(alternativeNominal, 'head');
+    check(field(anchor, 'nominal') === alternativeNominal.id && field(anchor, 'turn') === field(event, 'turn')
+      && ['clause', 'owner'].every(slot => field(anchor, slot) === field(event, 'clause'))
+      && field(anchor, 'port') === 'complement' && field(anchor, 'slot') === 'head' && field(anchor, 'form') === 'personal'
+      && field(anchor, 'person') === 'first' && field(anchor, 'number') === 'singular' && field(anchor, 'perspective') === 'speaker'
+      && field(anchor, 'status') === 'anchored_role' && field(anchor, 'participant') === speaker
+      && field(voice, 'speaker') === speaker && field(anchor, 'surface') === surface
+      && field(entry, 'slot') === 'head' && field(entry, 'form') === 'personal' && field(entry, 'person') === 'first'
+      && field(entry, 'number') === 'singular' && cites(entry, 'surface', surface),
+    'event preference cites an unrelated conversation anchor');
+    const comparison = JSON.stringify([role.id, favored.id, alternative.id, anchor.id, policy.id]);
+    check(!comparisons.has(comparison), 'duplicate event role preference');
+    comparisons.add(comparison);
+    used.add(policy.id);
+    used.add(headClass.id);
+  }
+  check([...declarations, ...classes].every(wire => used.has(wire.id)), 'unused event preference declaration');
+}

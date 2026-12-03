@@ -53,3 +53,4 @@
 
 @plan.goal_obligation.event_frame core.slot of=plan.goal_obligation key=event_frame kind=ref type=sem.native_event_frame many=true
 @plan.goal_obligation.event_role core.slot of=plan.goal_obligation key=event_role kind=ref type=sem.native_event_role many=true
+@plan.goal_obligation.event_role_preference core.slot of=plan.goal_obligation key=event_role_preference kind=ref type=sem.native_event_role_preference many=true

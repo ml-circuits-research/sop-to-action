@@ -31,7 +31,7 @@
   emit="ground.event_preference_anchor ref.direct=?direct ref.anchor=?anchor"
 
 @event_preference.compare graph.rule stage=3
-  when="sem.event_role_preference_policy id=?policy frame_key=?frame role=?role_name favored_class=?class disfavored_class=anchored_personal_head"
+  when="sem.event_role_preference_policy id=?policy frame=?frame role=?role_name favored_class=?class disfavored_class=anchored_personal_head"
   when="ground.event_preference_direct id=?favored event=?event role=?role frame=?frame role_name=?role_name port=?favored_port nominal=?nominal"
   when="ground.event_preference_direct id=?alternative event=?event role=?role frame=?frame role_name=?role_name port=?alternative_port different.nominal=?nominal"
   when="ground.event_preference_anchor direct=?alternative anchor=?anchor"

@@ -83,3 +83,8 @@
   collect="sem.native_event_frame goal=?goal turn=?turn clause=?clause candidate=?candidate min_count=1 as=?events"
   collect="sem.native_event_role inside.event=?events as=?roles"
   update="plan.goal_obligation at=?obligation refs.event_frame=?events refs.event_role=?roles"
+
+@goal_preservation.event_role_preferences graph.rule stage=7
+  when="plan.goal_obligation id=?obligation all.event_frame=?events all.event_role=?roles"
+  collect="sem.native_event_role_preference inside.event=?events inside.role=?roles min_count=1 as=?preferences"
+  update="plan.goal_obligation at=?obligation refs.event_role_preference=?preferences"

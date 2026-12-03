@@ -58,10 +58,6 @@ function connected(entry) {
           assert.ok(ids.has(field.v));
           return writeVal(ids.get(field.v), 'ref');
         }
-        if (wire.type === 'sem.event_role_preference_policy' && slot === 'frame_key') {
-          assert.ok(ids.has(field.v));
-          return writeVal(ids.get(field.v), 'string');
-        }
         return token;
       })])),
   });

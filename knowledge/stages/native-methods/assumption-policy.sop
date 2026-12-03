@@ -1,0 +1,2 @@
+@native_method.prepare_structure.local_assumption plan.native_method_assumption_policy
+  parameter=$native_method.prepare_structure.theme use=local_preparation

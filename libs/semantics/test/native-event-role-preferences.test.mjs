@@ -70,7 +70,7 @@ test('shared or relation-governed ports cannot contribute to the preference', ()
 test('a separate policy can choose a head class for a frame without changing event admission', () => {
   const event = fixture('retrieve', 'head="record"', 'head="me"');
   const policy = parseSop(`
-@local.policy sem.event_role_preference_policy frame_key="command.retrieve" role=theme favored_class=$local.records disfavored_class=anchored_personal_head
+@local.policy sem.event_role_preference_policy frame=$command.retrieve role=theme favored_class=$local.records disfavored_class=anchored_personal_head
 @local.records sem.event_role_preference_head_class member="record"
 `);
   const result = projectNativeEventRolePreferences(event.circuit, { policy });

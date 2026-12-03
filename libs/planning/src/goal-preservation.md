@@ -16,3 +16,5 @@ The same entry accepts a typed A2 circuit augmented by `projectNativeEventFrames
 
 
 The SOP transfer rule attaches event hypotheses to an obligation. The admission verifier checks native ownership in Node before the next interpreter receives them. Catalog authors can add a verb family or role using either installed port kind without editing that verifier. Introducing a new port kind currently requires both a schema change and a new provenance check. [Transfer rule](../../../knowledge/stages/goal-preservation/rules.sop) · [Admission verifier](goal-event-evidence.mjs)
+
+An event circuit may also carry opt-in A2 role comparisons. An obligation cites its own comparisons through `event_role_preference`, preserving the compared ports and the typed frame, policy, lexical class, and conversation anchor. A3 checks ownership and the stated comparison witnesses directly. Wire addresses may be renamed consistently and reordered. These comparisons are evidence for a later advisory method premise. The A3 obligation stays open.

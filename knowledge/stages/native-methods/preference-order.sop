@@ -1,0 +1,33 @@
+# The ordering rules reason over typed method-role contenders and scoped
+# comparison witnesses. They do not promote a preference to proof.
+@method_preference.port graph.rule
+  when="ground.method_preference_order id=?ordering port=?port"
+  emit="ground.method_preference_port ref.ordering=?ordering ref.port=?port"
+
+@method_preference.edge_reach graph.rule
+  when="ground.method_preference_edge ordering=?ordering favored=?from alternative=?to"
+  emit="ground.method_preference_reach ref.ordering=?ordering ref.from=?from ref.to=?to"
+
+@method_preference.transitive_reach graph.rule
+  when="ground.method_preference_reach ordering=?ordering from=?from to=?via"
+  when="ground.method_preference_edge ordering=?ordering favored=?via alternative=?to"
+  emit="ground.method_preference_reach ref.ordering=?ordering ref.from=?from ref.to=?to"
+
+@method_preference.cycle graph.rule stage=1
+  when="ground.method_preference_reach ordering=?ordering from=?port to=?port"
+  emit="ground.method_preference_cycle ref.ordering=?ordering"
+
+@method_preference.uncovered graph.rule stage=1
+  when="ground.method_preference_order id=?ordering port=?candidate"
+  when="ground.method_preference_port ordering=?ordering port=?other different.port=?candidate"
+  when="ground.method_preference_edge ordering=?ordering favored=?candidate"
+  unless="ground.method_preference_edge ordering=?ordering favored=?candidate alternative=?other"
+  emit="ground.method_preference_uncovered ref.ordering=?ordering ref.candidate=?candidate"
+
+@method_preference.dominant graph.rule stage=2
+  when="ground.method_preference_order id=?ordering"
+  when="ground.method_preference_edge ordering=?ordering favored=?candidate"
+  unless="ground.method_preference_uncovered ordering=?ordering candidate=?candidate"
+  unless="ground.method_preference_cycle ordering=?ordering"
+  unless="ground.method_preference_edge ordering=?ordering alternative=?candidate"
+  emit="ground.method_preference_dominant ref.ordering=?ordering ref.port=?candidate"

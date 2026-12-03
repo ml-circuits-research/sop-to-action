@@ -81,7 +81,7 @@ function independentCounts(event, a2, item, projected) {
     const ports = values(role, 'port').map(id => c.get(id));
     counts.rolesWithMultiplePorts += Number(ports.length > 1);
     const hypothesis = c.get(field(role, 'event'));
-    const framePolicies = policies.filter(policy => field(policy, 'frame_key') === field(hypothesis, 'frame')
+    const framePolicies = policies.filter(policy => field(policy, 'frame') === field(hypothesis, 'frame')
       && field(policy, 'role') === field(role, 'role'));
     if (!framePolicies.length || field(role, 'status') !== 'alternatives') continue;
     counts.declaredAlternativeRoles++;

@@ -1,0 +1,126 @@
+{
+  "source": {
+    "mtbench": {
+      "turns": 160,
+      "fixtureSha256": "18ce02f3ce9cadcb02ad397d4d91641addc9daa4feaa01240fcd98cb9b8e6186",
+      "captureSha256": "c572ecb73a755078bf34148707bcefb0e43f3e1bd0dc154abbc75ad225fb42cd"
+    },
+    "ifeval": {
+      "turns": 220,
+      "fixtureSha256": "72ee2e562ae9d2a1aa8e8ec5d66cd07a2c555fc605ea8eea7a7791a327c6e963",
+      "captureSha256": "8d1d702c30ab8f28286d8bd650b425dadef08edb9c3c48197c69239b71db0f93"
+    },
+    "arc": {
+      "turns": 100,
+      "fixtureSha256": "23252fe311a44979e9c975374aec580bf4e15dd95ef3cc87c4358e1bc13b763d",
+      "captureSha256": "b632308273fc1a01c3c5b373036147200eae0d4725ca08c54daf2119327edc52"
+    }
+  },
+  "transfer": {
+    "compressedSha256": "53384822bf883d10f19c719834ef1de6aaade3a65b1dea166bf80edf8d6c1d6c",
+    "snapshotSha256": "1d4fa17768bdaa2146a0ce1f41e82067230ed4aa6a4043fea32f36a9a3bbda5a"
+  },
+  "verifiedA2MigrationFrom": "fc68b54",
+  "localPreparationPolicySha256": "b260ab0ead3d1b7ad908353a86457322270c07dcf700b2ff6ba0af5bfed85be4",
+  "grouped": {
+    "official": {
+      "turns": 480,
+      "events": 140,
+      "roles": 141,
+      "a2PreferenceTurns": 2,
+      "a2Preferences": 2,
+      "a2PreferenceMigrationsChanged": 0,
+      "a3Obligations": 698,
+      "a3PreferencesRetained": 2,
+      "nativeMethods": 130,
+      "unchangedTurns": 478,
+      "assumptionTurns": 2,
+      "assumptions": 2,
+      "assumptionsOnPendingCandidates": 1,
+      "assumedCandidates": 1,
+      "questionBlockersRetained": 1,
+      "eligibleChanges": 0,
+      "changedCandidateStatuses": {
+        "pending_to_assumed": 1
+      }
+    },
+    "mtbench": {
+      "turns": 160,
+      "events": 17,
+      "roles": 17,
+      "a2PreferenceTurns": 0,
+      "a2Preferences": 0,
+      "a2PreferenceMigrationsChanged": 0,
+      "a3Obligations": 197,
+      "a3PreferencesRetained": 0,
+      "nativeMethods": 13,
+      "unchangedTurns": 160,
+      "assumptionTurns": 0,
+      "assumptions": 0,
+      "assumptionsOnPendingCandidates": 0,
+      "assumedCandidates": 0,
+      "questionBlockersRetained": 0,
+      "eligibleChanges": 0,
+      "changedCandidateStatuses": {}
+    },
+    "ifeval": {
+      "turns": 220,
+      "events": 123,
+      "roles": 124,
+      "a2PreferenceTurns": 2,
+      "a2Preferences": 2,
+      "a2PreferenceMigrationsChanged": 0,
+      "a3Obligations": 391,
+      "a3PreferencesRetained": 2,
+      "nativeMethods": 117,
+      "unchangedTurns": 218,
+      "assumptionTurns": 2,
+      "assumptions": 2,
+      "assumptionsOnPendingCandidates": 1,
+      "assumedCandidates": 1,
+      "questionBlockersRetained": 1,
+      "eligibleChanges": 0,
+      "changedCandidateStatuses": {
+        "pending_to_assumed": 1
+      }
+    },
+    "arc": {
+      "turns": 100,
+      "events": 0,
+      "roles": 0,
+      "a2PreferenceTurns": 0,
+      "a2Preferences": 0,
+      "a2PreferenceMigrationsChanged": 0,
+      "a3Obligations": 110,
+      "a3PreferencesRetained": 0,
+      "nativeMethods": 0,
+      "unchangedTurns": 100,
+      "assumptionTurns": 0,
+      "assumptions": 0,
+      "assumptionsOnPendingCandidates": 0,
+      "assumedCandidates": 0,
+      "questionBlockersRetained": 0,
+      "eligibleChanges": 0,
+      "changedCandidateStatuses": {}
+    },
+    "ifeval-transfer": {
+      "turns": 321,
+      "events": 165,
+      "roles": 165,
+      "a2PreferenceTurns": 1,
+      "a2Preferences": 1,
+      "a2PreferenceMigrationsChanged": 0,
+      "a3Obligations": 635,
+      "a3PreferencesRetained": 1,
+      "nativeMethods": 156,
+      "unchangedTurns": 320,
+      "assumptionTurns": 1,
+      "assumptions": 1,
+      "assumptionsOnPendingCandidates": 1,
+      "assumedCandidates": 0,
+      "questionBlockersRetained": 1,
+      "eligibleChanges": 0,
+      "changedCandidateStatuses": {}
+    }
+  }
+}
