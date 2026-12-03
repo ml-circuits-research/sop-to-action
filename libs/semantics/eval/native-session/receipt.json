@@ -1,0 +1,63 @@
+{
+  "corpus": "frozen natural dialogue syntax",
+  "prefix": "previous native user circuits only",
+  "digest": "e3e003e620cad39c77036d60e666f4f7db7e55fbc0954b8d101d6fecef72a1f4",
+  "all": {
+    "conversations": 631,
+    "turns": 1358,
+    "turnsWithPriorSyntax": 720,
+    "turnsWithSites": 58,
+    "priorFramesRead": 114,
+    "sites": 63,
+    "sitesWithOptions": 9,
+    "sitesWithOneOption": 8,
+    "sitesWithMultipleOptions": 1,
+    "options": 10,
+    "turnsWithOptions": 9,
+    "turnsWithIdenticalBackendOutput": 1358
+  },
+  "byPool": {
+    "fixed": {
+      "conversations": 27,
+      "turns": 340,
+      "turnsWithPriorSyntax": 313,
+      "turnsWithSites": 29,
+      "priorFramesRead": 96,
+      "sites": 29,
+      "sitesWithOptions": 8,
+      "sitesWithOneOption": 7,
+      "sitesWithMultipleOptions": 1,
+      "options": 9,
+      "turnsWithOptions": 8,
+      "turnsWithIdenticalBackendOutput": 340
+    },
+    "wildbench-100": {
+      "conversations": 10,
+      "turns": 16,
+      "turnsWithPriorSyntax": 6,
+      "turnsWithSites": 0,
+      "priorFramesRead": 0,
+      "sites": 0,
+      "sitesWithOptions": 0,
+      "sitesWithOneOption": 0,
+      "sitesWithMultipleOptions": 0,
+      "options": 0,
+      "turnsWithOptions": 0,
+      "turnsWithIdenticalBackendOutput": 16
+    },
+    "wildchat-1m": {
+      "conversations": 594,
+      "turns": 1002,
+      "turnsWithPriorSyntax": 401,
+      "turnsWithSites": 29,
+      "priorFramesRead": 18,
+      "sites": 34,
+      "sitesWithOptions": 1,
+      "sitesWithOneOption": 1,
+      "sitesWithMultipleOptions": 0,
+      "options": 1,
+      "turnsWithOptions": 1,
+      "turnsWithIdenticalBackendOutput": 1002
+    }
+  }
+}

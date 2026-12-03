@@ -1,0 +1,115 @@
+{
+  "revision": "95a4089",
+  "reviewer": "Sol",
+  "source": "native current and prior circuits, fixed benchmark",
+  "packetSha256": "37e2700085573ccfd57a7e059a27dc59f01bfa21fe0202a7618e557c7c4cd419",
+  "selection": "Up to one case per conversation across five structural output families. Purposive sample.",
+  "overall": {
+    "adequate": 0,
+    "partial": 10,
+    "inadequate": 2
+  },
+  "cases": [
+    {
+      "id": "N1",
+      "overall": "partial",
+      "rootInventory": "adequate",
+      "scope": "inadequate",
+      "references": null
+    },
+    {
+      "id": "N2",
+      "overall": "partial",
+      "rootInventory": "adequate",
+      "scope": "inadequate",
+      "references": "inadequate"
+    },
+    {
+      "id": "N3",
+      "overall": "inadequate",
+      "rootInventory": "inadequate",
+      "scope": "inadequate",
+      "references": null
+    },
+    {
+      "id": "N4",
+      "overall": "partial",
+      "rootInventory": "adequate",
+      "scope": "inadequate",
+      "references": "inadequate"
+    },
+    {
+      "id": "N5",
+      "overall": "partial",
+      "rootInventory": "adequate",
+      "scope": "partial",
+      "references": "inadequate"
+    },
+    {
+      "id": "N6",
+      "overall": "inadequate",
+      "rootInventory": "inadequate",
+      "scope": "inadequate",
+      "references": "inadequate"
+    },
+    {
+      "id": "N7",
+      "overall": "partial",
+      "rootInventory": "partial",
+      "scope": "inadequate",
+      "references": "partial"
+    },
+    {
+      "id": "N8",
+      "overall": "partial",
+      "rootInventory": "partial",
+      "scope": "inadequate",
+      "references": "inadequate"
+    },
+    {
+      "id": "N9",
+      "overall": "partial",
+      "rootInventory": "partial",
+      "scope": "inadequate",
+      "references": null
+    },
+    {
+      "id": "N10",
+      "overall": "partial",
+      "rootInventory": "adequate",
+      "scope": "inadequate",
+      "references": "inadequate"
+    },
+    {
+      "id": "N11",
+      "overall": "partial",
+      "rootInventory": "partial",
+      "scope": "partial",
+      "references": "inadequate"
+    },
+    {
+      "id": "N12",
+      "overall": "partial",
+      "rootInventory": "adequate",
+      "scope": "inadequate",
+      "references": "inadequate"
+    }
+  ],
+  "findings": {
+    "implausibleIfUsedAsSoleAntecedent": [
+      "N4",
+      "N10",
+      "N12"
+    ],
+    "possibleConstraintOrTransitionRepresentedAsRoot": [
+      "N7",
+      "N9",
+      "N11"
+    ],
+    "noRootDespiteOtherStructuredCues": [
+      "N3",
+      "N6"
+    ]
+  },
+  "verification": "A reviewer also suspected a mistyped historical clause pointer in N10. Direct lookup in the cited second frame verified x0 is syntax.clause, x1 is syntax.nominal, and x0.subject points to x1. The negative relevance grade stands."
+}
