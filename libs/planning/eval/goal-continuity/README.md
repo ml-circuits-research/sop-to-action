@@ -8,11 +8,11 @@ Run from the repository root:
 
 ```sh
 npm run eval:a3
-node libs/planning/eval/goal-continuity/run.mjs --verify-chain
+node libs/planning/eval/goal-continuity/run.mjs --live-chain
 node --test libs/planning/eval/goal-continuity/run.test.mjs
 ```
 
-The first command evaluates the stored A2 inputs in the isolated A3 library. The chain check independently reopens each official source fixture, verifies its native identity, runs A2 on its current and earlier native syntax, compares the reconstructed A2 circuit with the stored Request, and verifies A3 on that in-memory A2 result. Neither mode opens an official raw-prompt cache or uses an LLM judge.
+The first command evaluates the stored A2 inputs in the isolated A3 library. The live chain check independently reopens each official source fixture, verifies its native identity, runs A2 on its current and earlier native syntax, counts changes from the stored Request and verifies A3 against the actual in-memory A2 result. Neither mode opens an official raw-prompt cache or uses an LLM judge.
 
 The selection is frozen at 108 cases and one turn per source conversation within each pool. To regenerate it from the working A2 strategy:
 
@@ -48,4 +48,4 @@ A Sol reviewer saw nine masked A2→A3 cases after the deterministic gates passe
 
 All nine were adequate for faithful transfer into planning. Two were adequate specifically because no actionable goal could be justified. The sample gives no estimate of end-to-end task success. [Separate persisted-session and SQLite evidence controls](../session-knowledge/README.md)
 
-For a new A2 strategy, run `node libs/planning/eval/goal-continuity/run.mjs --live-chain --strategy syntax-only-unlinked`. This checks every A3 result against its actual incoming circuit, reports how many A2 inputs changed and compares their feature counts with the frozen suite. Use `--verify-chain` to reproduce the original A2 inputs byte for byte.
+For a new A2 strategy, run `node libs/planning/eval/goal-continuity/run.mjs --live-chain --strategy syntax-only-unlinked`. This checks every A3 result against its actual incoming circuit, reports how many A2 inputs changed and compares their feature counts with the frozen suite. Exact historical replay with `--verify-chain` requires the A2 rules at commit `553d42b`. The addition of bound comparators subsequently changed two live A2 inputs. The 108 frozen A3 handoffs and their private review packet retain their historical identities.

@@ -14,8 +14,13 @@ const maximumProjection = 28;
 const evaluate = new URL('run.mjs', import.meta.url);
 const tests = new URL('run.test.mjs', import.meta.url);
 const receipt = JSON.parse(readFileSync(new URL('receipt.json', import.meta.url), 'utf8'));
-const gate = JSON.parse(execFileSync(process.execPath, [fileURLToPath(evaluate), '--verify-chain'], { encoding: 'utf8' }));
-assert.deepEqual(gate, receipt);
+const { liveChain, verifiedChain, ...gate } = JSON.parse(execFileSync(
+  process.execPath, [fileURLToPath(evaluate), '--live-chain'], { encoding: 'utf8' }));
+const { verifiedChain: originalChain, ...frozenReceipt } = receipt;
+assert.deepEqual(gate, frozenReceipt);
+assert.equal(originalChain, true);
+assert.equal(verifiedChain, false);
+assert.equal(liveChain.all.fixtures, receipt.all.fixtures);
 execFileSync(process.execPath, ['--test', fileURLToPath(tests)], { encoding: 'utf8' });
 
 const population = readCases();
