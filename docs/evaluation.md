@@ -1,8 +1,18 @@
 # Evaluate a stage and a conversation
 
+## Current semantic library measurements
+
+The reference `syntax_to_semantics` suite has 121 cases. All 121 run successfully. Of those, 88 check a field on an actual output wire, 21 require empty output, 19 check a forbidden pattern and two check absent slots. These groups overlap. Every case now has a scored assertion, and 17 emitted wires have no field-level witness in the matched expectations. The family report names these gaps. [Run the family report](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/semantics/eval/family-metrics.mjs)
+
+The opt-in comparative edit strategy has a separate 28-input panel. The reference bound the operation and source on all eight positives but produced no linked quantity. The candidate bound all eight and withheld an out-of-contract claim in all 20 controls. The controls include legitimate requests beyond the narrow policy’s vocabulary. The broader policy catalog tests their meaning separately. [Comparative edit panel and receipts](https://github.com/ml-circuits-research/sop-to-action/tree/main/libs/semantics/eval/edit-quantity-transfer)
+
+The multi-unit strategy keeps the same graph rules and adds SOP policies for increasing or decreasing words, sentences, paragraphs and characters. On a controlled matrix with four supplied-text contexts, the reference binds 0/32, the narrow policy binds 4/32, and the expanded policy binds 32/32. Its public output circuits also match the reference on all 120 earlier semantic regression cases. One independent Sol batch approved seven of eight actual circuits. Its rejection exposed an incorrect expected abstention for two simultaneous changes on compatible dimensions. Structural gate success overstated semantic coverage for this case. The matrix exercises combinations of four source structures. It does not measure the prevalence or variety of these constructions in natural requests. [Multi-unit semantic evaluation](https://github.com/ml-circuits-research/sop-to-action/tree/main/libs/semantics/eval/edit-quantity-multiaxis-transfer)
+
+On the same saved BrainVSS circuits, the reader-aligned discourse rules delivered 4 of 19 held-out standalone acts. Complete-surface composition covered six more. The composite retained the original typed evidence on all seven reader-aligned deliveries across development and heldout. Twenty-two control inputs preserved their prior outcomes. A historical integration experiment measured 49 complete paths across 1,368 turns, compared with 46 on the reference configuration. Discourse remains an opt-in library experiment. One case occurs in both samples. [Frozen semantic strategy comparison](https://github.com/ml-circuits-research/sop-to-action/tree/main/libs/semantics/eval/standalone-discourse-transfer)
+
 ## Input-first stage batches
 
-The default corpus has 2,441 Markdown cases across the twelve installed stages. Each owning library stores its cases in `libs/<owner>/cases/<stage>/`. The 149 exploration cases in this corpus accept a circuit against independent checks. Most historical cases still assert known behavior. Run `npm run --silent eval:circuits -- --library planning --sample 20 --seed stage-review` for fast repeatable feedback on both planning stages. The full application is evaluated separately. [Test locations](https://github.com/ml-circuits-research/sop-to-action/blob/main/test/README.md)
+The default corpus has 2,442 Markdown cases across the twelve installed stages. Each owning library stores its cases in `libs/<owner>/cases/<stage>/`. The 150 exploration cases in this corpus accept a circuit against independent checks. Most historical cases still assert known behavior. Run `npm run --silent eval:circuits -- --library planning --sample 20 --seed stage-review` for fast repeatable feedback on both planning stages. The full application is evaluated separately. [Test locations](https://github.com/ml-circuits-research/sop-to-action/blob/main/test/README.md)
 
 The input-first batch runs 146 regression cases and 12 separate transfer cases from the phase libraries. Of the 158, 52 request positive behavior and 106 are controls. The controls include 101 interventions. In 65 of those, the original input demonstrably licensed the behavior being withheld and the intervention suppressed it in all 65. The others check preservation without counting an unobserved behavior as a successful intervention.
 
@@ -10,7 +20,7 @@ Run `node tools/eval-input-first-batch.mjs` to evaluate both groups. Initial sco
 
 For a change in fluency, compare actual response text, evidence custody and typed outcome. In a panel of 64 graph-backed property queries, the CNL rules removed 34 duplicated terminal marks and preserved the 30 other replies. In 35 comparison circuits, all 25 incomplete replies identify the unavailable part in reader-facing English and the ten complete replies retain their previous text. [Property punctuation results](https://github.com/ml-circuits-research/sop-to-action/tree/main/libs/realization/eval/property-punctuation-transfer) · [Comparison results](https://github.com/ml-circuits-research/sop-to-action/tree/main/libs/realization/eval/incomplete-comparison-transfer)
 
-The final paired replay of 1,368 saved conversational turns preserved all public replies and outcomes, with 46 complete paths before and after. This sample contained neither a delivered property statement nor an incomplete comparison. The controlled fluency gains therefore have a separate denominator.
+The property and comparison replay of 1,368 saved conversational turns preserved all public replies and outcomes, with 46 complete paths before and after. This sample contained neither a delivered property statement nor an incomplete comparison. The controlled fluency gains therefore have a separate denominator.
 
 After the combined 158-case batch passed, Sol inspected three actual outputs covering plan formation, refinement with a sentence budget and verbatim delivery of quoted text. All three were approved. Each stored example can be traced to its input, catalog and candidate digest. Alternative valid outputs remain admissible. Three judgments are too few to estimate a corpus-wide plausibility rate. [Review decisions and reasons](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/evaluation/calibration/phase-reviews.json)
 
@@ -332,7 +342,7 @@ The external evaluator recognizes a narrow set of English summary directives wit
 ## Reuse a syntax snapshot
 
 ```sh
-npm run eval -- --pool fixed --nlu hmm-rules --sample-seed regression-1 --record-syntax build/eval/fixed-syntax.json --report build/eval/fixed-live.json
+npm run eval -- --pool fixed --nlu brainvss --sample-seed regression-1 --record-syntax build/eval/fixed-syntax.json --report build/eval/fixed-live.json
 npm run eval -- --replay-syntax build/eval/fixed-syntax.json --report build/eval/fixed-replay.json
 ```
 

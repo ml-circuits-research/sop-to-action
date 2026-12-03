@@ -1,0 +1,57 @@
+{
+  "packetSha256": "a6d873c96f8df4bc7ba423432dbdc935be5a6314445b2851daeb2fa33a714f8e",
+  "stage": "syntax_to_semantics",
+  "judgeModel": "gpt-6.2-sol",
+  "configuredModel": "gpt-6.2-sol",
+  "judgments": [
+    {
+      "caseId": "23c9b71b6fa20431",
+      "judgment": "approve",
+      "score": 4,
+      "reason": "The deictic mention stays unassessed and no source-bound directive or quantity is asserted because the request has no passage wire or envelope declaration. The raw colon-delimited text plainly supports rewriting the lantern sentence with fewer words, so the withholding is a loss at the source-admission boundary."
+    },
+    {
+      "caseId": "96e6c43c42b9d958",
+      "judgment": "reject",
+      "score": 2,
+      "reason": "The rewrite directive binds the passage and retains both action-linked relations and nominal phrases, but emits neither typed constraint. Fewer words and more paragraphs govern independent units, and each has its own contiguous directive-side spans. Withholding both drops plainly supported meaning."
+    },
+    {
+      "caseId": "9ab29dfd846dd2fa",
+      "judgment": "approve",
+      "score": 5,
+      "reason": "The imperative rewrite binds the supplied passage and the constraint points to its complement, the action's in relation, and the original in, more, and characters spans, correctly expressing an increase in character count."
+    },
+    {
+      "caseId": "b75bdb9931c12b6a",
+      "judgment": "approve",
+      "score": 5,
+      "reason": "The modal revise directive retains Could and the listener you separately from the complement this, and the original quantity spans correctly ground a decrease in sentence count for the admitted passage."
+    },
+    {
+      "caseId": "ce47966204bce731",
+      "judgment": "approve",
+      "score": 4,
+      "reason": "The modal revise directive and generic relation are preserved while the unspanned no between in and fewer blocks a decrease claim. The text plainly expresses an inclusive lower bound on word count, which the declared strict increase/decrease policies cannot represent."
+    },
+    {
+      "caseId": "cf9348ffd68e1592",
+      "judgment": "approve",
+      "score": 5,
+      "reason": "The imperative edit binds the supplied passage and the constraint refers to the this text complement through its text head and full nominal phrase, correctly preserving fewer paragraphs as a decrease with original quantity spans."
+    },
+    {
+      "caseId": "e48e68ace5667fd8",
+      "judgment": "approve",
+      "score": 5,
+      "reason": "The output preserves the polish directive and admitted passage while withholding quantity semantics for a relation whose in, fewer, and words spans all lie within the quoted passage."
+    },
+    {
+      "caseId": "faf58fffdc104017",
+      "judgment": "approve",
+      "score": 5,
+      "reason": "The output binds the polish directive to the passage and emits only the increase in word count grounded in the directive-side in more words spans. The quoted fewer words belongs to the passage and has no effect on that direction."
+    }
+  ],
+  "machineCheckableCriterion": "For each supplied directive, require every emitted quantity to link the same turn, action, and admitted passage, the action's complement as target, and a relation from that action to its quantity nominal. Require the target, marker, degree, and unit span references to resolve to the corresponding input fields and reproduce the exact turn substrings inside the directive boundary. Match marker, degree, unit surface, unit, and direction to a declared policy, with whitespace-only gaps inside the comparative phrase. Group eligible claims by directive, target, and canonical unit. Require one constraint for each uniquely supported direction in each group even when other units occur, and withhold competing directions for the same unit, unbound or missing quantities, negated phrases, and passage-side quantities."
+}
