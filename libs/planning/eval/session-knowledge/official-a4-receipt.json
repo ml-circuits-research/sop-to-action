@@ -1,0 +1,632 @@
+{
+  "cohort": {
+    "a3FixtureSha256": "d2cd38cfe5454f16f3897024c0212ddb41874dbac460f2b06fd8ced7c5fa7957",
+    "selectedNativeSha256": "bf51637574643b249833326ca29cf5d8c1481b5deaf50a86bac8a238b7c14eb4",
+    "turns": 108,
+    "prior": "available captured native user frames from each official fixture"
+  },
+  "sqlite": {
+    "packSha256": "1057a0ca6977596c7ec8beb1b4371013d23b79540a7708f0d105a27cad096d84",
+    "graphAvailable": true,
+    "mode": "read-only",
+    "retrieval": "not_requested"
+  },
+  "a2Strategy": "syntax-only",
+  "withoutGraph": {
+    "turns": 108,
+    "turnsWithPriorNative": 18,
+    "priorNativeFrames": 18,
+    "a2Outcomes": {
+      "goal_hypotheses": 86,
+      "no_licensed_goal": 12,
+      "missing_syntax": 10
+    },
+    "a4Outcomes": {
+      "pending": 86,
+      "no_licensed_goal": 12,
+      "missing_syntax": 10
+    },
+    "relationScopes": 0,
+    "relationRequests": 0,
+    "requestsByOrigin": {},
+    "labelLookups": 0,
+    "edgeLookups": 0,
+    "turnsWithStoreCalls": 0,
+    "turnsWithoutStoreCalls": 108,
+    "relationReceipts": 0,
+    "receiptsByStatus": {
+      "supported": 0,
+      "unmatched_label": 0,
+      "ambiguous_label": 0,
+      "no_edge": 0,
+      "budget_exceeded": 0,
+      "invalid_evidence": 0,
+      "unavailable": 0
+    },
+    "completedMisses": 0,
+    "assessmentsByStatus": {
+      "supported": 0,
+      "tied": 0,
+      "open": 0
+    },
+    "openAssessmentsWithoutRequests": 0,
+    "relationEvidence": 0,
+    "obligations": 193,
+    "refined": 0,
+    "pending": 193,
+    "obligationsByKind": {
+      "requested_action": {
+        "total": 102,
+        "refined": 0,
+        "pending": 102
+      },
+      "information_question": {
+        "total": 60,
+        "refined": 0,
+        "pending": 60
+      },
+      "composite_relationship": {
+        "total": 31,
+        "refined": 0,
+        "pending": 31
+      }
+    },
+    "provisionalSubgoals": 47,
+    "declarativeReadSteps": 0,
+    "observedEdgeJoins": 0,
+    "blockers": 272,
+    "blockersByReason": {
+      "dependent_scope_open": 65,
+      "method_missing": 162,
+      "composite_activation_unresolved": 31,
+      "goal_role_unresolved": 2,
+      "response_target_unresolved": 12
+    },
+    "pendingPrimaryReasons": {
+      "method_missing": 110,
+      "dependent_scope_open": 40,
+      "composite_activation_unresolved": 30,
+      "goal_role_unresolved": 2,
+      "response_target_unresolved": 11
+    }
+  },
+  "withSqlite": {
+    "turns": 108,
+    "turnsWithPriorNative": 18,
+    "priorNativeFrames": 18,
+    "a2Outcomes": {
+      "goal_hypotheses": 86,
+      "no_licensed_goal": 12,
+      "missing_syntax": 10
+    },
+    "a4Outcomes": {
+      "pending": 86,
+      "no_licensed_goal": 12,
+      "missing_syntax": 10
+    },
+    "relationScopes": 0,
+    "relationRequests": 0,
+    "requestsByOrigin": {},
+    "labelLookups": 0,
+    "edgeLookups": 0,
+    "turnsWithStoreCalls": 0,
+    "turnsWithoutStoreCalls": 108,
+    "relationReceipts": 0,
+    "receiptsByStatus": {
+      "supported": 0,
+      "unmatched_label": 0,
+      "ambiguous_label": 0,
+      "no_edge": 0,
+      "budget_exceeded": 0,
+      "invalid_evidence": 0,
+      "unavailable": 0
+    },
+    "completedMisses": 0,
+    "assessmentsByStatus": {
+      "supported": 0,
+      "tied": 0,
+      "open": 0
+    },
+    "openAssessmentsWithoutRequests": 0,
+    "relationEvidence": 0,
+    "obligations": 193,
+    "refined": 0,
+    "pending": 193,
+    "obligationsByKind": {
+      "requested_action": {
+        "total": 102,
+        "refined": 0,
+        "pending": 102
+      },
+      "information_question": {
+        "total": 60,
+        "refined": 0,
+        "pending": 60
+      },
+      "composite_relationship": {
+        "total": 31,
+        "refined": 0,
+        "pending": 31
+      }
+    },
+    "provisionalSubgoals": 47,
+    "declarativeReadSteps": 0,
+    "observedEdgeJoins": 0,
+    "blockers": 272,
+    "blockersByReason": {
+      "dependent_scope_open": 65,
+      "method_missing": 162,
+      "composite_activation_unresolved": 31,
+      "goal_role_unresolved": 2,
+      "response_target_unresolved": 12
+    },
+    "pendingPrimaryReasons": {
+      "method_missing": 110,
+      "dependent_scope_open": 40,
+      "composite_activation_unresolved": 30,
+      "goal_role_unresolved": 2,
+      "response_target_unresolved": 11
+    }
+  },
+  "changedTurns": [],
+  "byPool": {
+    "mtbench": {
+      "withoutGraph": {
+        "turns": 36,
+        "turnsWithPriorNative": 18,
+        "priorNativeFrames": 18,
+        "a2Outcomes": {
+          "goal_hypotheses": 29,
+          "missing_syntax": 3,
+          "no_licensed_goal": 4
+        },
+        "a4Outcomes": {
+          "pending": 29,
+          "missing_syntax": 3,
+          "no_licensed_goal": 4
+        },
+        "relationScopes": 0,
+        "relationRequests": 0,
+        "requestsByOrigin": {},
+        "labelLookups": 0,
+        "edgeLookups": 0,
+        "turnsWithStoreCalls": 0,
+        "turnsWithoutStoreCalls": 36,
+        "relationReceipts": 0,
+        "receiptsByStatus": {
+          "supported": 0,
+          "unmatched_label": 0,
+          "ambiguous_label": 0,
+          "no_edge": 0,
+          "budget_exceeded": 0,
+          "invalid_evidence": 0,
+          "unavailable": 0
+        },
+        "completedMisses": 0,
+        "assessmentsByStatus": {
+          "supported": 0,
+          "tied": 0,
+          "open": 0
+        },
+        "openAssessmentsWithoutRequests": 0,
+        "relationEvidence": 0,
+        "obligations": 59,
+        "refined": 0,
+        "pending": 59,
+        "obligationsByKind": {
+          "requested_action": {
+            "total": 25,
+            "refined": 0,
+            "pending": 25
+          },
+          "composite_relationship": {
+            "total": 11,
+            "refined": 0,
+            "pending": 11
+          },
+          "information_question": {
+            "total": 23,
+            "refined": 0,
+            "pending": 23
+          }
+        },
+        "provisionalSubgoals": 17,
+        "declarativeReadSteps": 0,
+        "observedEdgeJoins": 0,
+        "blockers": 79,
+        "blockersByReason": {
+          "method_missing": 48,
+          "composite_activation_unresolved": 11,
+          "dependent_scope_open": 20
+        },
+        "pendingPrimaryReasons": {
+          "method_missing": 37,
+          "composite_activation_unresolved": 11,
+          "dependent_scope_open": 11
+        }
+      },
+      "withSqlite": {
+        "turns": 36,
+        "turnsWithPriorNative": 18,
+        "priorNativeFrames": 18,
+        "a2Outcomes": {
+          "goal_hypotheses": 29,
+          "missing_syntax": 3,
+          "no_licensed_goal": 4
+        },
+        "a4Outcomes": {
+          "pending": 29,
+          "missing_syntax": 3,
+          "no_licensed_goal": 4
+        },
+        "relationScopes": 0,
+        "relationRequests": 0,
+        "requestsByOrigin": {},
+        "labelLookups": 0,
+        "edgeLookups": 0,
+        "turnsWithStoreCalls": 0,
+        "turnsWithoutStoreCalls": 36,
+        "relationReceipts": 0,
+        "receiptsByStatus": {
+          "supported": 0,
+          "unmatched_label": 0,
+          "ambiguous_label": 0,
+          "no_edge": 0,
+          "budget_exceeded": 0,
+          "invalid_evidence": 0,
+          "unavailable": 0
+        },
+        "completedMisses": 0,
+        "assessmentsByStatus": {
+          "supported": 0,
+          "tied": 0,
+          "open": 0
+        },
+        "openAssessmentsWithoutRequests": 0,
+        "relationEvidence": 0,
+        "obligations": 59,
+        "refined": 0,
+        "pending": 59,
+        "obligationsByKind": {
+          "requested_action": {
+            "total": 25,
+            "refined": 0,
+            "pending": 25
+          },
+          "composite_relationship": {
+            "total": 11,
+            "refined": 0,
+            "pending": 11
+          },
+          "information_question": {
+            "total": 23,
+            "refined": 0,
+            "pending": 23
+          }
+        },
+        "provisionalSubgoals": 17,
+        "declarativeReadSteps": 0,
+        "observedEdgeJoins": 0,
+        "blockers": 79,
+        "blockersByReason": {
+          "method_missing": 48,
+          "composite_activation_unresolved": 11,
+          "dependent_scope_open": 20
+        },
+        "pendingPrimaryReasons": {
+          "method_missing": 37,
+          "composite_activation_unresolved": 11,
+          "dependent_scope_open": 11
+        }
+      }
+    },
+    "ifeval": {
+      "withoutGraph": {
+        "turns": 36,
+        "turnsWithPriorNative": 0,
+        "priorNativeFrames": 0,
+        "a2Outcomes": {
+          "goal_hypotheses": 32,
+          "no_licensed_goal": 2,
+          "missing_syntax": 2
+        },
+        "a4Outcomes": {
+          "pending": 32,
+          "no_licensed_goal": 2,
+          "missing_syntax": 2
+        },
+        "relationScopes": 0,
+        "relationRequests": 0,
+        "requestsByOrigin": {},
+        "labelLookups": 0,
+        "edgeLookups": 0,
+        "turnsWithStoreCalls": 0,
+        "turnsWithoutStoreCalls": 36,
+        "relationReceipts": 0,
+        "receiptsByStatus": {
+          "supported": 0,
+          "unmatched_label": 0,
+          "ambiguous_label": 0,
+          "no_edge": 0,
+          "budget_exceeded": 0,
+          "invalid_evidence": 0,
+          "unavailable": 0
+        },
+        "completedMisses": 0,
+        "assessmentsByStatus": {
+          "supported": 0,
+          "tied": 0,
+          "open": 0
+        },
+        "openAssessmentsWithoutRequests": 0,
+        "relationEvidence": 0,
+        "obligations": 78,
+        "refined": 0,
+        "pending": 78,
+        "obligationsByKind": {
+          "requested_action": {
+            "total": 51,
+            "refined": 0,
+            "pending": 51
+          },
+          "information_question": {
+            "total": 12,
+            "refined": 0,
+            "pending": 12
+          },
+          "composite_relationship": {
+            "total": 15,
+            "refined": 0,
+            "pending": 15
+          }
+        },
+        "provisionalSubgoals": 25,
+        "declarativeReadSteps": 0,
+        "observedEdgeJoins": 0,
+        "blockers": 112,
+        "blockersByReason": {
+          "response_target_unresolved": 12,
+          "method_missing": 63,
+          "dependent_scope_open": 22,
+          "composite_activation_unresolved": 15
+        },
+        "pendingPrimaryReasons": {
+          "response_target_unresolved": 11,
+          "dependent_scope_open": 13,
+          "method_missing": 39,
+          "composite_activation_unresolved": 15
+        }
+      },
+      "withSqlite": {
+        "turns": 36,
+        "turnsWithPriorNative": 0,
+        "priorNativeFrames": 0,
+        "a2Outcomes": {
+          "goal_hypotheses": 32,
+          "no_licensed_goal": 2,
+          "missing_syntax": 2
+        },
+        "a4Outcomes": {
+          "pending": 32,
+          "no_licensed_goal": 2,
+          "missing_syntax": 2
+        },
+        "relationScopes": 0,
+        "relationRequests": 0,
+        "requestsByOrigin": {},
+        "labelLookups": 0,
+        "edgeLookups": 0,
+        "turnsWithStoreCalls": 0,
+        "turnsWithoutStoreCalls": 36,
+        "relationReceipts": 0,
+        "receiptsByStatus": {
+          "supported": 0,
+          "unmatched_label": 0,
+          "ambiguous_label": 0,
+          "no_edge": 0,
+          "budget_exceeded": 0,
+          "invalid_evidence": 0,
+          "unavailable": 0
+        },
+        "completedMisses": 0,
+        "assessmentsByStatus": {
+          "supported": 0,
+          "tied": 0,
+          "open": 0
+        },
+        "openAssessmentsWithoutRequests": 0,
+        "relationEvidence": 0,
+        "obligations": 78,
+        "refined": 0,
+        "pending": 78,
+        "obligationsByKind": {
+          "requested_action": {
+            "total": 51,
+            "refined": 0,
+            "pending": 51
+          },
+          "information_question": {
+            "total": 12,
+            "refined": 0,
+            "pending": 12
+          },
+          "composite_relationship": {
+            "total": 15,
+            "refined": 0,
+            "pending": 15
+          }
+        },
+        "provisionalSubgoals": 25,
+        "declarativeReadSteps": 0,
+        "observedEdgeJoins": 0,
+        "blockers": 112,
+        "blockersByReason": {
+          "response_target_unresolved": 12,
+          "method_missing": 63,
+          "dependent_scope_open": 22,
+          "composite_activation_unresolved": 15
+        },
+        "pendingPrimaryReasons": {
+          "response_target_unresolved": 11,
+          "dependent_scope_open": 13,
+          "method_missing": 39,
+          "composite_activation_unresolved": 15
+        }
+      }
+    },
+    "arc": {
+      "withoutGraph": {
+        "turns": 36,
+        "turnsWithPriorNative": 0,
+        "priorNativeFrames": 0,
+        "a2Outcomes": {
+          "goal_hypotheses": 25,
+          "no_licensed_goal": 6,
+          "missing_syntax": 5
+        },
+        "a4Outcomes": {
+          "pending": 25,
+          "no_licensed_goal": 6,
+          "missing_syntax": 5
+        },
+        "relationScopes": 0,
+        "relationRequests": 0,
+        "requestsByOrigin": {},
+        "labelLookups": 0,
+        "edgeLookups": 0,
+        "turnsWithStoreCalls": 0,
+        "turnsWithoutStoreCalls": 36,
+        "relationReceipts": 0,
+        "receiptsByStatus": {
+          "supported": 0,
+          "unmatched_label": 0,
+          "ambiguous_label": 0,
+          "no_edge": 0,
+          "budget_exceeded": 0,
+          "invalid_evidence": 0,
+          "unavailable": 0
+        },
+        "completedMisses": 0,
+        "assessmentsByStatus": {
+          "supported": 0,
+          "tied": 0,
+          "open": 0
+        },
+        "openAssessmentsWithoutRequests": 0,
+        "relationEvidence": 0,
+        "obligations": 56,
+        "refined": 0,
+        "pending": 56,
+        "obligationsByKind": {
+          "requested_action": {
+            "total": 26,
+            "refined": 0,
+            "pending": 26
+          },
+          "information_question": {
+            "total": 25,
+            "refined": 0,
+            "pending": 25
+          },
+          "composite_relationship": {
+            "total": 5,
+            "refined": 0,
+            "pending": 5
+          }
+        },
+        "provisionalSubgoals": 5,
+        "declarativeReadSteps": 0,
+        "observedEdgeJoins": 0,
+        "blockers": 81,
+        "blockersByReason": {
+          "dependent_scope_open": 23,
+          "method_missing": 51,
+          "composite_activation_unresolved": 5,
+          "goal_role_unresolved": 2
+        },
+        "pendingPrimaryReasons": {
+          "method_missing": 34,
+          "dependent_scope_open": 16,
+          "composite_activation_unresolved": 4,
+          "goal_role_unresolved": 2
+        }
+      },
+      "withSqlite": {
+        "turns": 36,
+        "turnsWithPriorNative": 0,
+        "priorNativeFrames": 0,
+        "a2Outcomes": {
+          "goal_hypotheses": 25,
+          "no_licensed_goal": 6,
+          "missing_syntax": 5
+        },
+        "a4Outcomes": {
+          "pending": 25,
+          "no_licensed_goal": 6,
+          "missing_syntax": 5
+        },
+        "relationScopes": 0,
+        "relationRequests": 0,
+        "requestsByOrigin": {},
+        "labelLookups": 0,
+        "edgeLookups": 0,
+        "turnsWithStoreCalls": 0,
+        "turnsWithoutStoreCalls": 36,
+        "relationReceipts": 0,
+        "receiptsByStatus": {
+          "supported": 0,
+          "unmatched_label": 0,
+          "ambiguous_label": 0,
+          "no_edge": 0,
+          "budget_exceeded": 0,
+          "invalid_evidence": 0,
+          "unavailable": 0
+        },
+        "completedMisses": 0,
+        "assessmentsByStatus": {
+          "supported": 0,
+          "tied": 0,
+          "open": 0
+        },
+        "openAssessmentsWithoutRequests": 0,
+        "relationEvidence": 0,
+        "obligations": 56,
+        "refined": 0,
+        "pending": 56,
+        "obligationsByKind": {
+          "requested_action": {
+            "total": 26,
+            "refined": 0,
+            "pending": 26
+          },
+          "information_question": {
+            "total": 25,
+            "refined": 0,
+            "pending": 25
+          },
+          "composite_relationship": {
+            "total": 5,
+            "refined": 0,
+            "pending": 5
+          }
+        },
+        "provisionalSubgoals": 5,
+        "declarativeReadSteps": 0,
+        "observedEdgeJoins": 0,
+        "blockers": 81,
+        "blockersByReason": {
+          "dependent_scope_open": 23,
+          "method_missing": 51,
+          "composite_activation_unresolved": 5,
+          "goal_role_unresolved": 2
+        },
+        "pendingPrimaryReasons": {
+          "method_missing": 34,
+          "dependent_scope_open": 16,
+          "composite_activation_unresolved": 4,
+          "goal_role_unresolved": 2
+        }
+      }
+    }
+  }
+}
