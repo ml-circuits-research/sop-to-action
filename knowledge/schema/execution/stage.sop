@@ -17,6 +17,7 @@
 @wire.stage.root core.slot of=wire.stage key=root kind=boolean
 @wire.stage.after core.slot of=wire.stage key=after kind=atom many=true
 @wire.stage.internal_type core.slot of=wire.stage key=internal_type kind=atom many=true
+@wire.stage.diagnostic_type core.slot of=wire.stage key=diagnostic_type kind=atom many=true
 @wire.stage.consume_type core.slot of=wire.stage key=consume_type kind=atom many=true
 @wire.stage.require_output core.slot of=wire.stage key=require_output kind=string many=true
 @wire.stage.require_on_input core.slot of=wire.stage key=require_on_input kind=string many=true

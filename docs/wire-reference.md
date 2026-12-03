@@ -331,6 +331,32 @@ Maps a result noun to a supported operation and states how the noun can carry a 
 | `quantity_edge` | 0–1 | ref to `syntax.relation` | Exact link from the artifact to the separate quantity. |
 | `quantity_nominal` | 0–1 | ref to `syntax.nominal` | Separate quantity nominal to account for during scope closure. |
 | `count_span` | 0–1 | ref to `turn.lexical_span` | Aligned cardinal from the quantity proof. |
+| `descriptor_span` | 0–1 | ref to `turn.lexical_span` | Aligned explicit layout descriptor for a result nominal whose count can appear separately. |
+
+### `ground.supplied_quantity_anchor`
+
+Candidate end of the selected source phrase. An after-source marker must immediately follow this aligned span.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `operation` | 1 | ref to `sem.supplied_nominal_operation` | Owner of the source phrase and requested result. |
+| `tail` | 1 | ref to `turn.lexical_span` | Aligned final source word, selector, or relative predicate. |
+| `governor` | 0–1 | ref to `syntax.clause` | Verified source-relative clause that may own the nearby quantity edge. |
+
+### `ground.supplied_quantity_parent`
+
+A candidate original attachment to an output quantity. The separate count grammar reads this same contract for both before-source and after-source attachments.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Turn containing the output and quantity attachment. |
+| `artifact` | 1 | ref to `syntax.nominal` | Result nominal whose output is quantified. |
+| `policy` | 1 | ref to `ground.supplied_operation_policy` | Result descriptor and allowed unit words. |
+| `edge` | 1 | ref to `syntax.relation` | Original relation to the separately stated quantity. |
+| `edge_span` | 1 | ref to `turn.lexical_span` | Aligned marker of the quantity relation. |
+| `descriptor_span` | 1 | ref to `turn.lexical_span` | Exact explicit layout descriptor. |
+| `operation` | 0–1 | ref to `sem.supplied_nominal_operation` | Source-bound operation that owns the marker after its source. |
+| `marker_policy` | 0–1 | ref to `graph.value_class` | Marker eligibility used for the after-source interpretation. |
 
 ### `ground.supplied_quantity_form`
 
@@ -350,6 +376,8 @@ Candidate structural reading of a complete counted nominal. The common quantity 
 | `cardinal_occurrence` | 1 | integer 1–3 | Ordinal of the cardinal in the quantity nominal's dependent slot. |
 | `unit_field` | 1 | `head`, `dependent` | Original syntax slot containing the unit. |
 | `unit_occurrence` | 1 | integer 1–3 | Ordinal of the unit within that slot. |
+| `operation` | 0–1 | ref to `sem.supplied_nominal_operation` | Verified source-bound nominal operation that owns an after-source count. |
+| `marker_policy` | 0–1 | ref to `graph.value_class` | Policy allowing the after-source marker to describe output quantity in a complete operation frame. |
 
 ### `sem.supplied_quantity`
 
@@ -369,6 +397,8 @@ Binds the format and quantity to the same admitted directive. Adjacent count and
 | `passage` | 1 | ref to `turn.passage` | Passage whose admission specifies the directive ceiling and source. |
 | `count_span` | 1 | ref to `turn.lexical_span` | Unique aligned cardinal occurrence within the directive. |
 | `unit_span` | 1 | ref to `turn.lexical_span` | Unique aligned unit immediately after the cardinal. |
+| `operation` | 0–1 | ref to `sem.supplied_nominal_operation` | Verified source-bound nominal operation that owns an after-source count. |
+| `marker_policy` | 0–1 | ref to `graph.value_class` | Policy allowing the after-source marker to describe output quantity in a complete operation frame. |
 
 ### `ground.supplied_slot_span`
 
@@ -404,6 +434,7 @@ Evidence that a complement or recipient construction requests a declared result 
 | `count_span` | 0–1 | ref to `turn.lexical_span` | Aligned cardinal in the result or its owned quantity nominal, when present. |
 | `quantity` | 0–1 | ref to `sem.supplied_quantity` | Count, unit, and optional format descriptor owned by the requested output. |
 | `source_selector_span` | 0–1 | ref to `turn.lexical_span` | Verified postposed source modifier that the reader attached to the source nominal. |
+| `descriptor_span` | 0–1 | ref to `turn.lexical_span` | Aligned explicit layout descriptor for a result nominal whose count can appear separately. |
 
 ### `sem.supplied_relative`
 
@@ -2171,6 +2202,8 @@ Temporary witness for a verified directive with an owned source nominal and outp
 | `participant` | 0+ | ref to `syntax.nominal` | Participants and any separate quantity nominal accounted for by the verified request frame. |
 | `source_edge` | 0+ | ref to `syntax.relation` | Supplementary consumed relations from the nominal-operation frame, such as the recipient's “with” edge. The source attachment itself occupies the frame's `link` slot. |
 | `tail_preservation` | 0–1 | ref to `sem.reshape_preservation_tail` | Wording-preservation evidence for a clause modifier tied to an owned source reshape. |
+| `coverage` | 0–1 | ref to `sem.request_coverage` | Closed role coverage. The current compiler links it on every reshape goal. |
+| `quantity` | 0–1 | ref to `sem.supplied_quantity` | Resolved output's original nominal quantity evidence, including counts written after the source. |
 
 ### `ground.reshape_scope`
 
@@ -2188,6 +2221,8 @@ Closed syntax scope after accounting for the source, layout, and any supported e
 | `attachment` | 0–1 | ref to `sem.supplied_attachment` | Original attachment given a task-output interpretation under the shared policy. |
 | `nominal_operation` | 0–1 | ref to `sem.supplied_nominal_operation` | Bound nominal-operation proof when the request names the result. |
 | `tail_preservation` | 0–1 | ref to `sem.reshape_preservation_tail` | Wording-preservation evidence for a clause modifier tied to an owned source reshape. |
+| `coverage` | 0–1 | ref to `sem.request_coverage` | Closed role coverage. The current compiler links it on every reshape goal. |
+| `quantity` | 0–1 | ref to `sem.supplied_quantity` | Resolved output's original nominal quantity evidence, including counts written after the source. |
 
 ### `sem.reshape_preservation_tail`
 
@@ -2218,6 +2253,7 @@ Proof that an explicit wording constraint is equivalent to keeping every source 
 | `constraint` | 1 | ref to `syntax.relation` | Relation attaching the preservation wording to the directive or its format. |
 | `content` | 1 | ref to `syntax.nominal` | Wording or words to preserve. |
 | `action` | 0–1 | ref to `syntax.clause` | Nonfinite clause or fragment expressing preservation. |
+| `frame` | 1 | ref to `ground.reshape_frame` | Exact frame whose wording-preservation obligation this proof discharges. |
 
 ### `ground.reshape_count`
 
@@ -2225,6 +2261,52 @@ Proof that an explicit wording constraint is equivalent to keeping every source 
 | --- | --- | --- | --- |
 | `format` | 1 | ref to `syntax.nominal` | Bullet format that owns the exact count expression. |
 | `token` | 1 | string | Count spelling resolved as a cardinal word or digit sequence. |
+| `frame` | 1 | ref to `ground.reshape_frame` | Frame that owns the counted format. |
+| `quantity` | 0–1 | ref to `sem.supplied_quantity` | Original semantic quantity proof for nominal requests. |
+
+### `ground.reshape_output`
+
+A layout and count accepted by the output grammar for a single frame. Multiple eligible outputs leave the output role open.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `frame` | 1 | ref to `ground.reshape_frame` | Exact frame this output belongs to. |
+| `format` | 1 | ref to `syntax.nominal` | Original nominal that specifies the layout. |
+| `input_unit` | 1 | `sentence`, `numbered_line` | Source unit to preserve in the layout. |
+| `output_layout` | 1 | `bullet_lines`, `single_paragraph` | Licensed destination layout. |
+| `count` | 0–1 | integer 1–99 | Exact count resolved for bullet output. |
+| `quantity` | 0–1 | ref to `sem.supplied_quantity` | Original quantity proof when the requester names the result. |
+
+### `sem.request_role_use`
+
+A validated role accounts for specific original syntax nodes in one frame. Current producers cover the directive and source, the unique output, and each recognized wording-preservation obligation.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `frame` | 1 | ref to `ground.reshape_frame` | Exact request frame whose syntax is being accounted for. |
+| `role` | 1 | `frame`, `output`, `preservation` | Role discharged by the producer. |
+| `evidence` | 1 | ref to `ground.reshape_frame`, `ground.reshape_output`, or `ground.reshape_preservation` | Typed proof that licenses these nodes. |
+| `node` | 1+ | ref to `syntax.clause`, `syntax.nominal`, `syntax.relation`, or `syntax.coordination` | Original syntax nodes consumed by the role. |
+
+### `sem.request_coverage`
+
+Collects role proofs for a single frame and compares their node union with the original syntax. Its result is an accounting guarantee after each producer validates its own slots and ownership. It does not independently establish that the reader or the chosen interpretation is correct. Both verbal and nominal reshape use this verifier. The comparison rules are generic over the node inventory, and the current frame and proof schemas admit the reshape family.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `frame` | 1 | ref to `ground.reshape_frame` | Single frame under consideration. |
+| `use` | 1+ | ref to `sem.request_role_use` | Validated uses collected for that frame. |
+| `used` | 1+ | ref to `syntax.clause`, `syntax.nominal`, `syntax.relation`, or `syntax.coordination` | Deduplicated union of accounted syntax nodes. |
+| `complete` | 0–1 | boolean | True when every original syntax node is accounted for. A reshape goal also requires the unique output role. |
+
+### `sem.request_residual`
+
+Preserves an original syntax node that no validated role uses in the given frame. The diagnostic remains available even when that frame produces no goal.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `coverage` | 1 | ref to `sem.request_coverage` | Coverage inventory in which this node is absent. |
+| `node` | 1 | ref to `syntax.clause`, `syntax.nominal`, `syntax.relation`, or `syntax.coordination` | Exact original uncovered node. |
 
 ### `plan.reshape_goal`
 
@@ -2240,6 +2322,8 @@ Proof that an explicit wording constraint is equivalent to keeping every source 
 | `attachment` | 0–1 | ref to `sem.supplied_attachment` | Original attachment given a task-output interpretation under the shared policy. |
 | `nominal_operation` | 0–1 | ref to `sem.supplied_nominal_operation` | Bound nominal-operation proof when the request names the result. |
 | `tail_preservation` | 0–1 | ref to `sem.reshape_preservation_tail` | Wording-preservation evidence for a clause modifier tied to an owned source reshape. |
+| `coverage` | 0–1 | ref to `sem.request_coverage` | Closed role coverage. The current compiler links it on every reshape goal. |
+| `quantity` | 0–1 | ref to `sem.supplied_quantity` | Resolved output's original nominal quantity evidence, including counts written after the source. |
 
 ### `plan.reshape_method`
 
@@ -3069,6 +3153,7 @@ Declares a named stage. The graph requires one root with no predecessors. Other 
 | `require_on_output` | 0+ | string | `guard => required-output` with the guard evaluated on stage output. |
 | `preference_world` | 0–1 | atom | Settings path relative to `knowledge/preferences/`. The production loader expects it. |
 | `context_world` | 0+ | atom | Additional facts loaded from paths relative to `knowledge/`. |
+| `diagnostic_type` | 0+ | atom | Declared internal type included in diagnostic capture. Diagnostic wires remain separate from public stage outputs. |
 
 Required-output selectors name a declared output type and can test attribute values or use `nonempty.field=true`. They are checked after the stage reaches quiescence.
 

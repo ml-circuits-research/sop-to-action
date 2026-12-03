@@ -1,0 +1,35 @@
+# Compare the original syntax inventory with the union of independently
+# discharged roles for this frame. Keep uncovered nodes as explicit evidence.
+@request.coverage graph.rule stage=3
+  when="sem.request_role_use frame=?frame role=frame"
+  collect="sem.request_role_use frame=?frame as=?uses"
+  collect="sem.request_role_use frame=?frame project=node as=?used"
+  emit="sem.request_coverage ref.frame=?frame refs.use=?uses refs.used=?used"
+
+@request.coverage_complete graph.rule stage=4
+  when="sem.request_coverage id=?coverage all.used=?used count.complete=0"
+  unless="syntax.clause outside.id=?used"
+  unless="syntax.nominal outside.id=?used"
+  unless="syntax.relation outside.id=?used"
+  unless="syntax.coordination outside.id=?used"
+  update="sem.request_coverage at=?coverage complete=true"
+
+@request.unused_clause graph.rule stage=4
+  when="sem.request_coverage id=?coverage all.used=?used"
+  when="syntax.clause id=?node outside.id=?used"
+  emit="sem.request_residual ref.coverage=?coverage ref.node=?node"
+
+@request.unused_nominal graph.rule stage=4
+  when="sem.request_coverage id=?coverage all.used=?used"
+  when="syntax.nominal id=?node outside.id=?used"
+  emit="sem.request_residual ref.coverage=?coverage ref.node=?node"
+
+@request.unused_relation graph.rule stage=4
+  when="sem.request_coverage id=?coverage all.used=?used"
+  when="syntax.relation id=?node outside.id=?used"
+  emit="sem.request_residual ref.coverage=?coverage ref.node=?node"
+
+@request.unused_coordination graph.rule stage=4
+  when="sem.request_coverage id=?coverage all.used=?used"
+  when="syntax.coordination id=?node outside.id=?used"
+  emit="sem.request_residual ref.coverage=?coverage ref.node=?node"

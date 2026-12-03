@@ -182,3 +182,31 @@ example('extra-preservation-word-remains-unconsumed', separateHeader + ' with on
   ...compactPreservation.slice(0, -1),
   compactPreservation.at(-1).replace('dependent="the"', 'dependent="only" dependent="the"'),
 ]);
+
+const externalHeader = 'Give me a bullet list from this report in exactly two points';
+const externalAmount = '@amount syntax.nominal head="points" dependent="exactly" dependent="two"';
+const externalLink = '@amount_link syntax.relation from=$clause to=$amount marker="in" attachment=ambiguous';
+const external = [...replace(base.slice(0, 4), summary, separateList), from, externalAmount, externalLink];
+example('after-source-count-with-owned-ambiguous-marker', externalHeader, external, bullets);
+example('after-source-count-without-marker-policy', externalHeader, external, '', {
+  withoutDefaults: ['supplied.operation.external_quantity_markers'],
+});
+const preservationFromAmount = [
+  '@with syntax.relation from=$amount to=$preservation marker="with"',
+  '@preservation syntax.clause form=fragment modifier="unchanged" complement=$wording',
+  '@wording syntax.nominal head="wording" dependent="the"',
+];
+example('coverage-composes-count-and-preservation', externalHeader + ' with the wording unchanged',
+  [...external, ...preservationFromAmount], bullets);
+example('coverage-retains-unlicensed-audience', externalHeader + ' for apprentices', [
+  ...external, '@audience syntax.nominal head="apprentices"',
+  '@for syntax.relation from=$clause to=$audience marker="for"',
+]);
+example('count-cannot-be-owned-by-the-source-object', externalHeader,
+  replace(external, externalLink, externalLink.replace('from=$clause', 'from=$object')));
+example('conflicting-embedded-and-after-source-counts-leave-residual', 'Give me a three-point bullet list from this report in exactly two points',
+  replace(external, separateList, describedList('point', 'three')));
+example('coverage-does-not-cover-unknown-words-in-count', 'Give me a bullet list from this report in exactly two short points',
+  replace(external, externalAmount, externalAmount + ' dependent="short"'));
+example('source-first-ordinal-remains-open', 'Give me a bullet list from this report in the second points',
+  replace(external, externalAmount, '@amount syntax.nominal head="points" dependent="the" dependent="second"'));

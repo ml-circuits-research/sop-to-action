@@ -1,0 +1,15 @@
+@sem.request_role_use core.type of=sem.request_role_use closed=true
+@sem.request_role_use.frame core.slot of=sem.request_role_use key=frame kind=ref type=ground.reshape_frame required=true
+@sem.request_role_use.role core.slot of=sem.request_role_use key=role enum=frame enum=output enum=preservation required=true
+@sem.request_role_use.evidence core.slot of=sem.request_role_use key=evidence kind=ref type=ground.reshape_frame type=ground.reshape_output type=ground.reshape_preservation required=true
+@sem.request_role_use.node core.slot of=sem.request_role_use key=node kind=ref type=syntax.clause type=syntax.nominal type=syntax.relation type=syntax.coordination required=true many=true
+
+@sem.request_coverage core.type of=sem.request_coverage closed=true
+@sem.request_coverage.frame core.slot of=sem.request_coverage key=frame kind=ref type=ground.reshape_frame required=true
+@sem.request_coverage.use core.slot of=sem.request_coverage key=use kind=ref type=sem.request_role_use required=true many=true
+@sem.request_coverage.used core.slot of=sem.request_coverage key=used kind=ref type=syntax.clause type=syntax.nominal type=syntax.relation type=syntax.coordination required=true many=true
+@sem.request_coverage.complete core.slot of=sem.request_coverage key=complete kind=boolean
+
+@sem.request_residual core.type of=sem.request_residual closed=true
+@sem.request_residual.coverage core.slot of=sem.request_residual key=coverage kind=ref type=sem.request_coverage required=true
+@sem.request_residual.node core.slot of=sem.request_residual key=node kind=ref type=syntax.clause type=syntax.nominal type=syntax.relation type=syntax.coordination required=true

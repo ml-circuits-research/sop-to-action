@@ -9,6 +9,8 @@
 @ground.reshape_scope.attachment core.slot of=ground.reshape_scope key=attachment kind=ref type=sem.supplied_attachment
 @ground.reshape_scope.nominal_operation core.slot of=ground.reshape_scope key=nominal_operation kind=ref type=sem.supplied_nominal_operation
 @ground.reshape_scope.tail_preservation core.slot of=ground.reshape_scope key=tail_preservation kind=ref type=sem.reshape_preservation_tail
+@ground.reshape_scope.coverage core.slot of=ground.reshape_scope key=coverage kind=ref type=sem.request_coverage
+@ground.reshape_scope.quantity core.slot of=ground.reshape_scope key=quantity kind=ref type=sem.supplied_quantity
 
 @ground.reshape_frame core.type of=ground.reshape_frame extends=ground.reshape_scope closed=true
 @ground.reshape_frame.listener core.slot of=ground.reshape_frame key=listener kind=ref type=syntax.nominal many=true
@@ -20,6 +22,7 @@
 @ground.reshape_frame.source_edge core.slot of=ground.reshape_frame key=source_edge kind=ref type=syntax.relation many=true
 
 @ground.reshape_preservation core.type of=ground.reshape_preservation closed=true
+@ground.reshape_preservation.frame core.slot of=ground.reshape_preservation key=frame kind=ref type=ground.reshape_frame required=true
 @ground.reshape_preservation.clause core.slot of=ground.reshape_preservation key=clause kind=ref type=syntax.clause required=true
 @ground.reshape_preservation.object core.slot of=ground.reshape_preservation key=object kind=ref type=syntax.nominal required=true
 @ground.reshape_preservation.format core.slot of=ground.reshape_preservation key=format kind=ref type=syntax.nominal required=true
@@ -29,6 +32,8 @@
 
 @ground.reshape_count core.type of=ground.reshape_count closed=true
 @ground.reshape_count.format core.slot of=ground.reshape_count key=format kind=ref type=syntax.nominal required=true
+@ground.reshape_count.frame core.slot of=ground.reshape_count key=frame kind=ref type=ground.reshape_frame required=true
+@ground.reshape_count.quantity core.slot of=ground.reshape_count key=quantity kind=ref type=sem.supplied_quantity
 @ground.reshape_count.token core.slot of=ground.reshape_count key=token kind=string required=true
 
 @plan.reshape_goal core.type of=plan.reshape_goal closed=true
@@ -42,6 +47,8 @@
 @plan.reshape_goal.attachment core.slot of=plan.reshape_goal key=attachment kind=ref type=sem.supplied_attachment
 @plan.reshape_goal.nominal_operation core.slot of=plan.reshape_goal key=nominal_operation kind=ref type=sem.supplied_nominal_operation
 @plan.reshape_goal.tail_preservation core.slot of=plan.reshape_goal key=tail_preservation kind=ref type=sem.reshape_preservation_tail
+@plan.reshape_goal.coverage core.slot of=plan.reshape_goal key=coverage kind=ref type=sem.request_coverage
+@plan.reshape_goal.quantity core.slot of=plan.reshape_goal key=quantity kind=ref type=sem.supplied_quantity
 
 @plan.reshape_method core.type of=plan.reshape_method closed=true
 @plan.reshape_method.input_unit core.slot of=plan.reshape_method key=input_unit enum=sentence enum=numbered_line required=true
@@ -66,3 +73,12 @@
 @sem.reshape_preservation_tail.head_span core.slot of=sem.reshape_preservation_tail key=head_span kind=ref type=turn.lexical_span required=true
 @sem.reshape_preservation_tail.modifier_span core.slot of=sem.reshape_preservation_tail key=modifier_span kind=ref type=turn.lexical_span required=true
 @sem.reshape_preservation_tail.policy core.slot of=sem.reshape_preservation_tail key=policy kind=ref type=graph.value_class required=true
+
+
+@ground.reshape_output core.type of=ground.reshape_output closed=true
+@ground.reshape_output.frame core.slot of=ground.reshape_output key=frame kind=ref type=ground.reshape_frame required=true
+@ground.reshape_output.format core.slot of=ground.reshape_output key=format kind=ref type=syntax.nominal required=true
+@ground.reshape_output.input_unit core.slot of=ground.reshape_output key=input_unit enum=sentence enum=numbered_line required=true
+@ground.reshape_output.output_layout core.slot of=ground.reshape_output key=output_layout enum=bullet_lines enum=single_paragraph required=true
+@ground.reshape_output.count core.slot of=ground.reshape_output key=count kind=integer min=1 max=99
+@ground.reshape_output.quantity core.slot of=ground.reshape_output key=quantity kind=ref type=sem.supplied_quantity

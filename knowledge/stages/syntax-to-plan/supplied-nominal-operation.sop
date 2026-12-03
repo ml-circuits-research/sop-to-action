@@ -17,8 +17,18 @@
   emit="ground.supplied_operation_object ref.artifact=?artifact ref.policy=?policy ref.governor=?artifact ref.marker_policy=$supplied.operation.source_markers ref.quantity=?quantity ref.count_span=?span string.token=?token"
 
 @supplied.nominal_operation_separate graph.rule
-  when="sem.supplied_quantity id=?quantity artifact=?artifact nominal=?nominal policy=?policy token=?token count_span=?span edge=?edge"
+  when="sem.supplied_quantity id=?quantity artifact=?artifact nominal=?nominal policy=?policy token=?token count_span=?span edge=?edge count.operation=0"
   emit="ground.supplied_operation_object ref.artifact=?artifact ref.policy=?policy ref.governor=?nominal ref.marker_policy=$supplied.operation.quantity_source_markers ref.quantity=?quantity ref.quantity_edge=?edge ref.quantity_nominal=?nominal ref.count_span=?span string.token=?token"
+
+@supplied.nominal_operation_separate_descriptor graph.rule
+  when="ground.supplied_operation_policy id=?policy artifact=?head descriptor=?descriptor separate=true"
+  when="syntax.nominal id=?artifact count.head=1 head=?surface fold.head=?head count.dependent=2 first.dependent=a last.dependent=?descriptor"
+  when="turn.passage turn=?turn next.directive_end=?bound"
+  when="turn.lexical_span id=?descriptor_span turn=?turn source=?artifact field=dependent occurrence=2 text=?descriptor next.last=?head_first less.end=?bound"
+  when="turn.lexical_span turn=?turn source=?artifact field=head occurrence=1 text=?surface first=?head_first start=?head_start less.end=?bound"
+  when="turn.lexical_span id=?descriptor_span less.end=?head_start"
+  unless="turn.lexical_span turn=?turn source=?artifact field=dependent occurrence=2 different.id=?descriptor_span"
+  emit="ground.supplied_operation_object ref.artifact=?artifact ref.policy=?policy ref.governor=?artifact ref.marker_policy=$supplied.operation.source_markers ref.descriptor_span=?descriptor_span"
 
 # Optional ports are closed separately. An absent port supplies an empty
 # choice. A present port must resolve to one original lexical occurrence.
@@ -46,7 +56,7 @@
   when="turn.passage id=?passage turn=?turn next.directive_end=?bound"
   when="ground.request_shape id=?frame source=?clause form=?form object=?artifact all.participant=?participants"
   when="ground.request_form id=?form supplied_only=true operation=supplied_nominal"
-  when="ground.supplied_operation_object artifact=?artifact policy=?policy governor=?governor marker_policy=?marker_policy all.quantity=?quantities all.count_span=?count_spans"
+  when="ground.supplied_operation_object artifact=?artifact policy=?policy governor=?governor marker_policy=?marker_policy all.quantity=?quantities all.count_span=?count_spans all.descriptor_span=?descriptors"
   when="ground.supplied_slot_span scope=?frame turn=?turn role=recipient all.span=?recipient_spans"
   when="syntax.nominal id=?artifact head=?artifact_head"
   when="graph.value_class id=?marker_policy all.member=?markers"
@@ -63,7 +73,7 @@
   unless="turn.lexical_span turn=?turn source=?of field=marker occurrence=1 different.id=?marker_span"
   unless="turn.lexical_span turn=?turn source=?nominal field=head occurrence=1 different.id=?source_span"
   unless="turn.lexical_span turn=?turn source=?governor field=head occurrence=1 different.id=?governor_span"
-  emit="sem.supplied_nominal_operation ref.directive=?directive ref.turn=?turn ref.passage=?passage ref.clause=?clause ref.nominal=?nominal ref.edge=?of ref.frame=?frame ref.policy=?policy ref.artifact=?artifact ref.source_edge=?of ref.artifact_span=?artifact_span ref.marker_span=?marker_span ref.source_span=?source_span refs.recipient_span=?recipient_spans refs.count_span=?count_spans refs.quantity=?quantities refs.source_selector_span=?source_selectors"
+  emit="sem.supplied_nominal_operation ref.directive=?directive ref.turn=?turn ref.passage=?passage ref.clause=?clause ref.nominal=?nominal ref.edge=?of ref.frame=?frame ref.policy=?policy ref.artifact=?artifact ref.source_edge=?of ref.artifact_span=?artifact_span ref.marker_span=?marker_span ref.source_span=?source_span refs.recipient_span=?recipient_spans refs.count_span=?count_spans refs.quantity=?quantities refs.source_selector_span=?source_selectors refs.descriptor_span=?descriptors"
 
 @supplied.nominal_operation_owner graph.rule
   when="sem.supplied_nominal_operation directive=?directive turn=?turn passage=?passage clause=?clause nominal=?nominal source_edge=?of"
@@ -97,12 +107,22 @@
 @supplied.nominal_bullet_frame graph.rule stage=1
   when="sem.supplied_nominal_operation id=?operation directive=?directive clause=?clause passage=?passage nominal=?source source_edge=?of artifact=?artifact policy=?policy frame=?frame all.quantity=?quantities"
   when="ground.supplied_operation_policy id=?policy operation=bullet_list"
-  when="ground.supplied_operation_object artifact=?artifact policy=?policy token=?token all.quantity=?quantities all.quantity_edge=?quantity_edges all.quantity_nominal=?quantity_nominals"
+  when="ground.supplied_operation_object artifact=?artifact policy=?policy all.quantity=?quantities"
   when="ground.request_shape id=?frame all.participant=?participants all.relation=?frame_edges"
   when="ground.supplied_clear_clause clause=?clause all.selector=?selectors all.tail_preservation=?tails"
   unless="sem.supplied_selector inside.id=?selectors different.nominal=?source"
   collect="sem.supplied_relative directive=?directive passage=?passage clause=?clause nominal=?source edge=?of as=?relatives"
   collect="sem.supplied_relative directive=?directive passage=?passage clause=?clause nominal=?source edge=?of project=relative_clause as=?relative_clauses"
   collect="sem.supplied_relative directive=?directive passage=?passage clause=?clause nominal=?source edge=?of project=relative_edge as=?relative_edges"
-  emit="ground.reshape_frame ref.source=?passage ref.clause=?clause ref.object=?source ref.format=?artifact ref.link=?of refs.selector=?selectors refs.relative=?relatives refs.relative_clause=?relative_clauses refs.relative_edge=?relative_edges ref.nominal_operation=?operation refs.participant=?participants refs.participant=?quantity_nominals refs.source_edge=?frame_edges refs.source_edge=?quantity_edges refs.tail_preservation=?tails"
-  emit="ground.reshape_count ref.format=?artifact string.token=?token"
+  emit="ground.reshape_frame ref.source=?passage ref.clause=?clause ref.object=?source ref.format=?artifact ref.link=?of refs.selector=?selectors refs.relative=?relatives refs.relative_clause=?relative_clauses refs.relative_edge=?relative_edges ref.nominal_operation=?operation refs.participant=?participants refs.source_edge=?frame_edges refs.tail_preservation=?tails"
+
+@supplied.nominal_bullet_quantity graph.rule stage=1
+  when="ground.reshape_frame id=?frame nominal_operation=?operation format=?artifact source=?passage"
+  when="sem.supplied_nominal_operation id=?operation quantity=?quantity"
+  when="sem.supplied_quantity id=?quantity artifact=?artifact passage=?passage token=?token"
+  emit="ground.reshape_count ref.frame=?frame ref.format=?artifact ref.quantity=?quantity string.token=?token"
+
+@supplied.nominal_bullet_external_quantity graph.rule stage=1
+  when="ground.reshape_frame id=?frame nominal_operation=?operation format=?artifact source=?passage"
+  when="sem.supplied_quantity id=?quantity operation=?operation artifact=?artifact passage=?passage token=?token"
+  emit="ground.reshape_count ref.frame=?frame ref.format=?artifact ref.quantity=?quantity string.token=?token"

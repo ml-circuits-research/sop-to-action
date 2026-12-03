@@ -66,3 +66,25 @@
 @sem.supplied_quantity.count_span core.slot of=sem.supplied_quantity key=count_span kind=ref type=turn.lexical_span required=true
 @sem.supplied_quantity.unit_span core.slot of=sem.supplied_quantity key=unit_span kind=ref type=turn.lexical_span required=true
 @sem.supplied_quantity.passage core.slot of=sem.supplied_quantity key=passage kind=ref type=turn.passage required=true
+
+@ground.supplied_quantity_anchor core.type of=ground.supplied_quantity_anchor closed=true
+@ground.supplied_quantity_anchor.operation core.slot of=ground.supplied_quantity_anchor key=operation kind=ref type=sem.supplied_nominal_operation required=true
+@ground.supplied_quantity_anchor.tail core.slot of=ground.supplied_quantity_anchor key=tail kind=ref type=turn.lexical_span required=true
+@ground.supplied_quantity_anchor.governor core.slot of=ground.supplied_quantity_anchor key=governor kind=ref type=syntax.clause
+
+@ground.supplied_quantity_parent core.type of=ground.supplied_quantity_parent closed=true
+@ground.supplied_quantity_parent.turn core.slot of=ground.supplied_quantity_parent key=turn kind=ref type=turn.input required=true
+@ground.supplied_quantity_parent.artifact core.slot of=ground.supplied_quantity_parent key=artifact kind=ref type=syntax.nominal required=true
+@ground.supplied_quantity_parent.policy core.slot of=ground.supplied_quantity_parent key=policy kind=ref type=ground.supplied_operation_policy required=true
+@ground.supplied_quantity_parent.edge core.slot of=ground.supplied_quantity_parent key=edge kind=ref type=syntax.relation required=true
+@ground.supplied_quantity_parent.edge_span core.slot of=ground.supplied_quantity_parent key=edge_span kind=ref type=turn.lexical_span required=true
+@ground.supplied_quantity_parent.descriptor_span core.slot of=ground.supplied_quantity_parent key=descriptor_span kind=ref type=turn.lexical_span required=true
+@ground.supplied_quantity_parent.operation core.slot of=ground.supplied_quantity_parent key=operation kind=ref type=sem.supplied_nominal_operation
+@ground.supplied_quantity_parent.marker_policy core.slot of=ground.supplied_quantity_parent key=marker_policy kind=ref type=graph.value_class
+
+@ground.supplied_quantity_form.operation core.slot of=ground.supplied_quantity_form key=operation kind=ref type=sem.supplied_nominal_operation
+@ground.supplied_quantity_form.marker_policy core.slot of=ground.supplied_quantity_form key=marker_policy kind=ref type=graph.value_class
+@sem.supplied_quantity.operation core.slot of=sem.supplied_quantity key=operation kind=ref type=sem.supplied_nominal_operation
+@sem.supplied_quantity.marker_policy core.slot of=sem.supplied_quantity key=marker_policy kind=ref type=graph.value_class
+@ground.supplied_operation_object.descriptor_span core.slot of=ground.supplied_operation_object key=descriptor_span kind=ref type=turn.lexical_span
+@sem.supplied_nominal_operation.descriptor_span core.slot of=sem.supplied_nominal_operation key=descriptor_span kind=ref type=turn.lexical_span

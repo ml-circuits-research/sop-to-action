@@ -67,6 +67,7 @@ export function parseWireStages(text) {
     const carries = attrValues(wire, 'carry_type');
     const carryTypes = new Set(carries);
     const internalTypes = new Set(attrValues(wire, 'internal_type'));
+    const diagnosticTypes = new Set(attrValues(wire, 'diagnostic_type'));
     const consumeTypes = new Set(attrValues(wire, 'consume_type'));
     const after = attrValues(wire, 'after');
     const root = attrFirst(wire, 'root') === 'true';
@@ -81,12 +82,13 @@ export function parseWireStages(text) {
     if (wire.type !== 'wire.stage' || !name || stages.has(name)
       || new Set([...ruleWorlds, ...bindingWorlds]).size !== ruleWorlds.length + bindingWorlds.length
       || carryTypes.size !== carries.length || carries.some((type) => !outputTypes.has(type))
+      || [...diagnosticTypes].some((type) => !internalTypes.has(type) || outputTypes.has(type))
       || !inputSchema || !outputSchema || !ruleWorld || !interfaceName || (policyWorld && !policy)
       || requirements.some(({ alternatives }) => alternatives.some(({ type }) => !outputTypes.has(type)))) {
       throw new Error(`Invalid wire stage ${wire.id}`);
     }
     stages.set(name, { name, entry, inputSchema, outputSchema, ruleWorld, ruleWorlds, bindingWorlds, interfaceName,
-      inputTypes, outputTypes, carryTypes, internalTypes, consumeTypes, after, root, requirements, policy, policyWorld, policyInputs,
+      inputTypes, outputTypes, carryTypes, internalTypes, diagnosticTypes, consumeTypes, after, root, requirements, policy, policyWorld, policyInputs,
       preferenceWorld: attrFirst(wire, 'preference_world'), contextWorlds: attrValues(wire, 'context_world') });
   }
   return orderStages(stages);
@@ -158,5 +160,6 @@ export function executeWireStage(input, stage, registry, { maxWaves, maxFirings,
       }
     }
   }
-  return { ...outcome, stage: stage.name, initial, outputs };
+  const diagnosticWires = committed.filter((wire) => stage.diagnosticTypes?.has(wire.type));
+  return { ...outcome, stage: stage.name, initial, outputs, diagnosticWires };
 }
