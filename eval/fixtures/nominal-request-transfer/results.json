@@ -1,0 +1,6678 @@
+{
+  "baselineRevision": "9e0ffa3",
+  "candidateRevision": "08be69b",
+  "readerRuntimeRevision": "7190d0cec2fb3142c4dc9553e3adcbe245ae509d",
+  "liveReaderModel": {
+    "name": "v10-ka-c6-slim",
+    "sha256": "454c0f1ef7e3e382dadb56afe822a875e9ad63c5f3115570c4c7e8e06a3e0fae"
+  },
+  "refresh": {
+    "heldOut": {
+      "changed": [
+        "give-summary-dock",
+        "provide-summary-archive",
+        "modal-summary-water",
+        "provide-me-summary-map",
+        "summary-report-shown",
+        "summary-plus-translation",
+        "summary-word-budget"
+      ],
+      "refreshed": 7,
+      "reused": 8
+    },
+    "relative": {
+      "changed": [],
+      "refreshed": 0,
+      "reused": 14
+    },
+    "reshape": {
+      "changed": [],
+      "refreshed": 0,
+      "reused": 13
+    },
+    "selector": {
+      "changed": [
+        "selector-mentioned-in-source"
+      ],
+      "refreshed": 1,
+      "reused": 14
+    }
+  },
+  "heldOut": {
+    "baseline": {
+      "goldDigest": "99f4836995aeda039a31780a2528b8ac91f0e1748c811ce509ae61cf2bfc378a",
+      "parseDigest": "ba9dfd1d19f6ddccfaf6a536b65719d69a4b02d9c532eeb5a094202b7da51864",
+      "counts": {
+        "extract": {
+          "turns": 6,
+          "readerUnscored": 0,
+          "source": 0,
+          "semantic": 0,
+          "goal": 0,
+          "tool": 0,
+          "publicEffect": 0,
+          "complete": 0
+        },
+        "bullets": {
+          "turns": 3,
+          "readerUnscored": 0,
+          "source": 0,
+          "semantic": 0,
+          "goal": 0,
+          "tool": 0,
+          "publicEffect": 0,
+          "complete": 0
+        },
+        "control": {
+          "turns": 6,
+          "readerUnscored": 0,
+          "source": 0,
+          "semantic": 0,
+          "goal": 0,
+          "tool": 0,
+          "publicEffect": 0,
+          "complete": 6
+        }
+      },
+      "emptyStages": {
+        "syntax_to_semantics": {
+          "observed": 15,
+          "empty": 2
+        },
+        "syntax_to_plan": {
+          "observed": 15,
+          "empty": 15
+        },
+        "plan_refinement": {
+          "observed": 15,
+          "empty": 15
+        },
+        "plan_to_tool": {
+          "observed": 15,
+          "empty": 15
+        },
+        "tool_execution": {
+          "observed": 15,
+          "empty": 15
+        },
+        "result_to_reply": {
+          "observed": 15,
+          "empty": 0
+        },
+        "realization": {
+          "observed": 15,
+          "empty": 0
+        },
+        "session_export": {
+          "observed": 15,
+          "empty": 15
+        }
+      },
+      "results": [
+        {
+          "id": "give-summary-dock",
+          "mode": "extract",
+          "reader": "ok",
+          "status": "unsupported",
+          "source": false,
+          "semantic": false,
+          "goal": false,
+          "tool": false,
+          "publicEffect": false,
+          "linkedEffect": false,
+          "exactReply": false,
+          "budget": {
+            "expected": 1,
+            "exact": false
+          },
+          "complete": false,
+          "readerCandidates": 2,
+          "nominalOperations": [],
+          "toolReceipts": [],
+          "stages": [
+            {
+              "name": "syntax_to_semantics",
+              "outputCount": 10,
+              "outputTypes": [
+                "sem.mention",
+                "sem.nominal_phrase",
+                "sem.resolution_state"
+              ]
+            },
+            {
+              "name": "syntax_to_plan",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_refinement",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_to_tool",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "tool_execution",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "result_to_reply",
+              "outputCount": 1,
+              "outputTypes": [
+                "cnl.render"
+              ]
+            },
+            {
+              "name": "realization",
+              "outputCount": 1,
+              "outputTypes": [
+                "chat.reply"
+              ]
+            },
+            {
+              "name": "session_export",
+              "outputCount": 0,
+              "outputTypes": []
+            }
+          ]
+        },
+        {
+          "id": "provide-summary-archive",
+          "mode": "extract",
+          "reader": "ok",
+          "status": "unsupported",
+          "source": false,
+          "semantic": false,
+          "goal": false,
+          "tool": false,
+          "publicEffect": false,
+          "linkedEffect": false,
+          "exactReply": false,
+          "budget": {
+            "expected": 2,
+            "exact": false
+          },
+          "complete": false,
+          "readerCandidates": 3,
+          "nominalOperations": [],
+          "toolReceipts": [],
+          "stages": [
+            {
+              "name": "syntax_to_semantics",
+              "outputCount": 11,
+              "outputTypes": [
+                "sem.nominal_phrase"
+              ]
+            },
+            {
+              "name": "syntax_to_plan",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_refinement",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_to_tool",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "tool_execution",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "result_to_reply",
+              "outputCount": 1,
+              "outputTypes": [
+                "cnl.render"
+              ]
+            },
+            {
+              "name": "realization",
+              "outputCount": 1,
+              "outputTypes": [
+                "chat.reply"
+              ]
+            },
+            {
+              "name": "session_export",
+              "outputCount": 0,
+              "outputTypes": []
+            }
+          ]
+        },
+        {
+          "id": "modal-summary-water",
+          "mode": "extract",
+          "reader": "ok",
+          "status": "unsupported",
+          "source": false,
+          "semantic": false,
+          "goal": false,
+          "tool": false,
+          "publicEffect": false,
+          "linkedEffect": false,
+          "exactReply": false,
+          "budget": {
+            "expected": 1,
+            "exact": false
+          },
+          "complete": false,
+          "readerCandidates": 2,
+          "nominalOperations": [],
+          "toolReceipts": [],
+          "stages": [
+            {
+              "name": "syntax_to_semantics",
+              "outputCount": 14,
+              "outputTypes": [
+                "sem.mention",
+                "sem.nominal_phrase",
+                "sem.resolution_state"
+              ]
+            },
+            {
+              "name": "syntax_to_plan",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_refinement",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_to_tool",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "tool_execution",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "result_to_reply",
+              "outputCount": 1,
+              "outputTypes": [
+                "cnl.render"
+              ]
+            },
+            {
+              "name": "realization",
+              "outputCount": 1,
+              "outputTypes": [
+                "chat.reply"
+              ]
+            },
+            {
+              "name": "session_export",
+              "outputCount": 0,
+              "outputTypes": []
+            }
+          ]
+        },
+        {
+          "id": "provide-me-summary-map",
+          "mode": "extract",
+          "reader": "ok",
+          "status": "unsupported",
+          "source": false,
+          "semantic": false,
+          "goal": false,
+          "tool": false,
+          "publicEffect": false,
+          "linkedEffect": false,
+          "exactReply": false,
+          "budget": {
+            "expected": 2,
+            "exact": false
+          },
+          "complete": false,
+          "readerCandidates": 3,
+          "nominalOperations": [],
+          "toolReceipts": [],
+          "stages": [
+            {
+              "name": "syntax_to_semantics",
+              "outputCount": 17,
+              "outputTypes": [
+                "sem.mention",
+                "sem.nominal_phrase",
+                "sem.reference_site",
+                "sem.resolution_state"
+              ]
+            },
+            {
+              "name": "syntax_to_plan",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_refinement",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_to_tool",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "tool_execution",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "result_to_reply",
+              "outputCount": 1,
+              "outputTypes": [
+                "cnl.render"
+              ]
+            },
+            {
+              "name": "realization",
+              "outputCount": 1,
+              "outputTypes": [
+                "chat.reply"
+              ]
+            },
+            {
+              "name": "session_export",
+              "outputCount": 0,
+              "outputTypes": []
+            }
+          ]
+        },
+        {
+          "id": "summary-report-shown",
+          "mode": "extract",
+          "reader": "ok",
+          "status": "unsupported",
+          "source": false,
+          "semantic": false,
+          "goal": false,
+          "tool": false,
+          "publicEffect": false,
+          "linkedEffect": false,
+          "exactReply": false,
+          "budget": {
+            "expected": 1,
+            "exact": false
+          },
+          "complete": false,
+          "readerCandidates": 2,
+          "nominalOperations": [],
+          "toolReceipts": [],
+          "stages": [
+            {
+              "name": "syntax_to_semantics",
+              "outputCount": 9,
+              "outputTypes": [
+                "sem.nominal_phrase"
+              ]
+            },
+            {
+              "name": "syntax_to_plan",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_refinement",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_to_tool",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "tool_execution",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "result_to_reply",
+              "outputCount": 1,
+              "outputTypes": [
+                "cnl.render"
+              ]
+            },
+            {
+              "name": "realization",
+              "outputCount": 1,
+              "outputTypes": [
+                "chat.reply"
+              ]
+            },
+            {
+              "name": "session_export",
+              "outputCount": 0,
+              "outputTypes": []
+            }
+          ]
+        },
+        {
+          "id": "synopsis-summary-variant",
+          "mode": "extract",
+          "reader": "ok",
+          "status": "unsupported",
+          "source": false,
+          "semantic": false,
+          "goal": false,
+          "tool": false,
+          "publicEffect": false,
+          "linkedEffect": false,
+          "exactReply": false,
+          "budget": {
+            "expected": 1,
+            "exact": false
+          },
+          "complete": false,
+          "readerCandidates": 1,
+          "nominalOperations": [],
+          "toolReceipts": [],
+          "stages": [
+            {
+              "name": "syntax_to_semantics",
+              "outputCount": 7,
+              "outputTypes": [
+                "sem.nominal_phrase",
+                "sem.tentative_nominal_phrase"
+              ]
+            },
+            {
+              "name": "syntax_to_plan",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_refinement",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_to_tool",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "tool_execution",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "result_to_reply",
+              "outputCount": 1,
+              "outputTypes": [
+                "cnl.render"
+              ]
+            },
+            {
+              "name": "realization",
+              "outputCount": 1,
+              "outputTypes": [
+                "chat.reply"
+              ]
+            },
+            {
+              "name": "session_export",
+              "outputCount": 0,
+              "outputTypes": []
+            }
+          ]
+        },
+        {
+          "id": "give-bullet-steps",
+          "mode": "bullets",
+          "reader": "ok",
+          "status": "unsupported",
+          "source": false,
+          "semantic": false,
+          "goal": false,
+          "tool": false,
+          "publicEffect": false,
+          "linkedEffect": false,
+          "exactReply": false,
+          "complete": false,
+          "readerCandidates": 3,
+          "nominalOperations": [],
+          "toolReceipts": [],
+          "stages": [
+            {
+              "name": "syntax_to_semantics",
+              "outputCount": 12,
+              "outputTypes": [
+                "sem.mention",
+                "sem.nominal_phrase",
+                "sem.resolution_state",
+                "sem.tentative_nominal_phrase"
+              ]
+            },
+            {
+              "name": "syntax_to_plan",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_refinement",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_to_tool",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "tool_execution",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "result_to_reply",
+              "outputCount": 1,
+              "outputTypes": [
+                "cnl.render"
+              ]
+            },
+            {
+              "name": "realization",
+              "outputCount": 1,
+              "outputTypes": [
+                "chat.reply"
+              ]
+            },
+            {
+              "name": "session_export",
+              "outputCount": 0,
+              "outputTypes": []
+            }
+          ]
+        },
+        {
+          "id": "provide-bullet-duplicate",
+          "mode": "bullets",
+          "reader": "ok",
+          "status": "unsupported",
+          "source": false,
+          "semantic": false,
+          "goal": false,
+          "tool": false,
+          "publicEffect": false,
+          "linkedEffect": false,
+          "exactReply": false,
+          "complete": false,
+          "readerCandidates": 3,
+          "nominalOperations": [],
+          "toolReceipts": [],
+          "stages": [
+            {
+              "name": "syntax_to_semantics",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "syntax_to_plan",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_refinement",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_to_tool",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "tool_execution",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "result_to_reply",
+              "outputCount": 1,
+              "outputTypes": [
+                "cnl.render"
+              ]
+            },
+            {
+              "name": "realization",
+              "outputCount": 1,
+              "outputTypes": [
+                "chat.reply"
+              ]
+            },
+            {
+              "name": "session_export",
+              "outputCount": 0,
+              "outputTypes": []
+            }
+          ]
+        },
+        {
+          "id": "modal-provide-bullet",
+          "mode": "bullets",
+          "reader": "ok",
+          "status": "unsupported",
+          "source": false,
+          "semantic": false,
+          "goal": false,
+          "tool": false,
+          "publicEffect": false,
+          "linkedEffect": false,
+          "exactReply": false,
+          "complete": false,
+          "readerCandidates": 1,
+          "nominalOperations": [],
+          "toolReceipts": [],
+          "stages": [
+            {
+              "name": "syntax_to_semantics",
+              "outputCount": 17,
+              "outputTypes": [
+                "sem.mention",
+                "sem.nominal_phrase",
+                "sem.reference_site",
+                "sem.resolution_state"
+              ]
+            },
+            {
+              "name": "syntax_to_plan",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_refinement",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_to_tool",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "tool_execution",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "result_to_reply",
+              "outputCount": 1,
+              "outputTypes": [
+                "cnl.render"
+              ]
+            },
+            {
+              "name": "realization",
+              "outputCount": 1,
+              "outputTypes": [
+                "chat.reply"
+              ]
+            },
+            {
+              "name": "session_export",
+              "outputCount": 0,
+              "outputTypes": []
+            }
+          ]
+        },
+        {
+          "id": "recipient-source-crossover",
+          "mode": "control",
+          "reader": "ok",
+          "status": "unsupported",
+          "source": false,
+          "routed": false,
+          "control": "supplied-report-is-recipient-not-summary-source",
+          "complete": true,
+          "readerCandidates": 3,
+          "nominalOperations": [],
+          "toolReceipts": [],
+          "stages": [
+            {
+              "name": "syntax_to_semantics",
+              "outputCount": 2,
+              "outputTypes": [
+                "sem.nominal_phrase"
+              ]
+            },
+            {
+              "name": "syntax_to_plan",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_refinement",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_to_tool",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "tool_execution",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "result_to_reply",
+              "outputCount": 1,
+              "outputTypes": [
+                "cnl.render"
+              ]
+            },
+            {
+              "name": "realization",
+              "outputCount": 1,
+              "outputTypes": [
+                "chat.reply"
+              ]
+            },
+            {
+              "name": "session_export",
+              "outputCount": 0,
+              "outputTypes": []
+            }
+          ]
+        },
+        {
+          "id": "summary-no-source",
+          "mode": "control",
+          "reader": "ok",
+          "status": "unsupported",
+          "source": false,
+          "routed": false,
+          "control": "no-supplied-source",
+          "complete": true,
+          "readerCandidates": 1,
+          "nominalOperations": [],
+          "toolReceipts": [],
+          "stages": [
+            {
+              "name": "syntax_to_semantics",
+              "outputCount": 3,
+              "outputTypes": [
+                "sem.nominal_phrase"
+              ]
+            },
+            {
+              "name": "syntax_to_plan",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_refinement",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_to_tool",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "tool_execution",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "result_to_reply",
+              "outputCount": 1,
+              "outputTypes": [
+                "cnl.render"
+              ]
+            },
+            {
+              "name": "realization",
+              "outputCount": 1,
+              "outputTypes": [
+                "chat.reply"
+              ]
+            },
+            {
+              "name": "session_export",
+              "outputCount": 0,
+              "outputTypes": []
+            }
+          ]
+        },
+        {
+          "id": "summary-noun-quoted",
+          "mode": "control",
+          "reader": "ok",
+          "status": "unsupported",
+          "source": false,
+          "routed": false,
+          "control": "quoted-operation-not-requested",
+          "complete": true,
+          "readerCandidates": 3,
+          "nominalOperations": [],
+          "toolReceipts": [],
+          "stages": [
+            {
+              "name": "syntax_to_semantics",
+              "outputCount": 2,
+              "outputTypes": [
+                "sem.mention",
+                "sem.resolution_state"
+              ]
+            },
+            {
+              "name": "syntax_to_plan",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_refinement",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_to_tool",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "tool_execution",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "result_to_reply",
+              "outputCount": 1,
+              "outputTypes": [
+                "cnl.render"
+              ]
+            },
+            {
+              "name": "realization",
+              "outputCount": 1,
+              "outputTypes": [
+                "chat.reply"
+              ]
+            },
+            {
+              "name": "session_export",
+              "outputCount": 0,
+              "outputTypes": []
+            }
+          ]
+        },
+        {
+          "id": "summary-noun-inside-body",
+          "mode": "control",
+          "reader": "ok",
+          "status": "unsupported",
+          "source": false,
+          "routed": false,
+          "control": "operation-mentioned-in-body",
+          "complete": true,
+          "readerCandidates": 3,
+          "nominalOperations": [],
+          "toolReceipts": [],
+          "stages": [
+            {
+              "name": "syntax_to_semantics",
+              "outputCount": 7,
+              "outputTypes": [
+                "sem.nominal_phrase"
+              ]
+            },
+            {
+              "name": "syntax_to_plan",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_refinement",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_to_tool",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "tool_execution",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "result_to_reply",
+              "outputCount": 1,
+              "outputTypes": [
+                "cnl.render"
+              ]
+            },
+            {
+              "name": "realization",
+              "outputCount": 1,
+              "outputTypes": [
+                "chat.reply"
+              ]
+            },
+            {
+              "name": "session_export",
+              "outputCount": 0,
+              "outputTypes": []
+            }
+          ]
+        },
+        {
+          "id": "summary-plus-translation",
+          "mode": "control",
+          "reader": "ok",
+          "status": "unsupported",
+          "source": false,
+          "routed": false,
+          "control": "compound-summary-and-translation",
+          "complete": true,
+          "readerCandidates": 1,
+          "nominalOperations": [],
+          "toolReceipts": [],
+          "stages": [
+            {
+              "name": "syntax_to_semantics",
+              "outputCount": 6,
+              "outputTypes": [
+                "sem.mention",
+                "sem.resolution_state"
+              ]
+            },
+            {
+              "name": "syntax_to_plan",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_refinement",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_to_tool",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "tool_execution",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "result_to_reply",
+              "outputCount": 1,
+              "outputTypes": [
+                "cnl.render"
+              ]
+            },
+            {
+              "name": "realization",
+              "outputCount": 1,
+              "outputTypes": [
+                "chat.reply"
+              ]
+            },
+            {
+              "name": "session_export",
+              "outputCount": 0,
+              "outputTypes": []
+            }
+          ]
+        },
+        {
+          "id": "summary-word-budget",
+          "mode": "control",
+          "reader": "ok",
+          "status": "unsupported",
+          "source": false,
+          "routed": false,
+          "control": "additional-word-budget-outside-span-selector",
+          "complete": true,
+          "readerCandidates": 3,
+          "nominalOperations": [],
+          "toolReceipts": [],
+          "stages": [
+            {
+              "name": "syntax_to_semantics",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "syntax_to_plan",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_refinement",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_to_tool",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "tool_execution",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "result_to_reply",
+              "outputCount": 1,
+              "outputTypes": [
+                "cnl.render"
+              ]
+            },
+            {
+              "name": "realization",
+              "outputCount": 1,
+              "outputTypes": [
+                "chat.reply"
+              ]
+            },
+            {
+              "name": "session_export",
+              "outputCount": 0,
+              "outputTypes": []
+            }
+          ]
+        }
+      ]
+    },
+    "fixedReaderCandidate": {
+      "goldDigest": "99f4836995aeda039a31780a2528b8ac91f0e1748c811ce509ae61cf2bfc378a",
+      "parseDigest": "ba9dfd1d19f6ddccfaf6a536b65719d69a4b02d9c532eeb5a094202b7da51864",
+      "counts": {
+        "extract": {
+          "turns": 6,
+          "readerUnscored": 0,
+          "source": 0,
+          "semantic": 0,
+          "goal": 0,
+          "tool": 0,
+          "publicEffect": 0,
+          "complete": 0
+        },
+        "bullets": {
+          "turns": 3,
+          "readerUnscored": 0,
+          "source": 0,
+          "semantic": 0,
+          "goal": 0,
+          "tool": 0,
+          "publicEffect": 0,
+          "complete": 0
+        },
+        "control": {
+          "turns": 6,
+          "readerUnscored": 0,
+          "source": 0,
+          "semantic": 0,
+          "goal": 0,
+          "tool": 0,
+          "publicEffect": 0,
+          "complete": 6
+        }
+      },
+      "emptyStages": {
+        "syntax_to_semantics": {
+          "observed": 15,
+          "empty": 2
+        },
+        "syntax_to_plan": {
+          "observed": 15,
+          "empty": 15
+        },
+        "plan_refinement": {
+          "observed": 15,
+          "empty": 15
+        },
+        "plan_to_tool": {
+          "observed": 15,
+          "empty": 15
+        },
+        "tool_execution": {
+          "observed": 15,
+          "empty": 15
+        },
+        "result_to_reply": {
+          "observed": 15,
+          "empty": 0
+        },
+        "realization": {
+          "observed": 15,
+          "empty": 0
+        },
+        "session_export": {
+          "observed": 15,
+          "empty": 15
+        }
+      },
+      "results": [
+        {
+          "id": "give-summary-dock",
+          "mode": "extract",
+          "reader": "ok",
+          "status": "unsupported",
+          "source": false,
+          "semantic": false,
+          "goal": false,
+          "tool": false,
+          "publicEffect": false,
+          "linkedEffect": false,
+          "exactReply": false,
+          "budget": {
+            "expected": 1,
+            "exact": false
+          },
+          "complete": false,
+          "readerCandidates": 2,
+          "nominalOperations": [],
+          "toolReceipts": [],
+          "stages": [
+            {
+              "name": "syntax_to_semantics",
+              "outputCount": 10,
+              "outputTypes": [
+                "sem.mention",
+                "sem.nominal_phrase",
+                "sem.resolution_state"
+              ]
+            },
+            {
+              "name": "syntax_to_plan",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_refinement",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_to_tool",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "tool_execution",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "result_to_reply",
+              "outputCount": 1,
+              "outputTypes": [
+                "cnl.render"
+              ]
+            },
+            {
+              "name": "realization",
+              "outputCount": 1,
+              "outputTypes": [
+                "chat.reply"
+              ]
+            },
+            {
+              "name": "session_export",
+              "outputCount": 0,
+              "outputTypes": []
+            }
+          ]
+        },
+        {
+          "id": "provide-summary-archive",
+          "mode": "extract",
+          "reader": "ok",
+          "status": "unsupported",
+          "source": false,
+          "semantic": false,
+          "goal": false,
+          "tool": false,
+          "publicEffect": false,
+          "linkedEffect": false,
+          "exactReply": false,
+          "budget": {
+            "expected": 2,
+            "exact": false
+          },
+          "complete": false,
+          "readerCandidates": 3,
+          "nominalOperations": [],
+          "toolReceipts": [],
+          "stages": [
+            {
+              "name": "syntax_to_semantics",
+              "outputCount": 11,
+              "outputTypes": [
+                "sem.nominal_phrase"
+              ]
+            },
+            {
+              "name": "syntax_to_plan",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_refinement",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_to_tool",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "tool_execution",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "result_to_reply",
+              "outputCount": 1,
+              "outputTypes": [
+                "cnl.render"
+              ]
+            },
+            {
+              "name": "realization",
+              "outputCount": 1,
+              "outputTypes": [
+                "chat.reply"
+              ]
+            },
+            {
+              "name": "session_export",
+              "outputCount": 0,
+              "outputTypes": []
+            }
+          ]
+        },
+        {
+          "id": "modal-summary-water",
+          "mode": "extract",
+          "reader": "ok",
+          "status": "unsupported",
+          "source": false,
+          "semantic": false,
+          "goal": false,
+          "tool": false,
+          "publicEffect": false,
+          "linkedEffect": false,
+          "exactReply": false,
+          "budget": {
+            "expected": 1,
+            "exact": false
+          },
+          "complete": false,
+          "readerCandidates": 2,
+          "nominalOperations": [],
+          "toolReceipts": [],
+          "stages": [
+            {
+              "name": "syntax_to_semantics",
+              "outputCount": 14,
+              "outputTypes": [
+                "sem.mention",
+                "sem.nominal_phrase",
+                "sem.resolution_state"
+              ]
+            },
+            {
+              "name": "syntax_to_plan",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_refinement",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_to_tool",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "tool_execution",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "result_to_reply",
+              "outputCount": 1,
+              "outputTypes": [
+                "cnl.render"
+              ]
+            },
+            {
+              "name": "realization",
+              "outputCount": 1,
+              "outputTypes": [
+                "chat.reply"
+              ]
+            },
+            {
+              "name": "session_export",
+              "outputCount": 0,
+              "outputTypes": []
+            }
+          ]
+        },
+        {
+          "id": "provide-me-summary-map",
+          "mode": "extract",
+          "reader": "ok",
+          "status": "unsupported",
+          "source": false,
+          "semantic": false,
+          "goal": false,
+          "tool": false,
+          "publicEffect": false,
+          "linkedEffect": false,
+          "exactReply": false,
+          "budget": {
+            "expected": 2,
+            "exact": false
+          },
+          "complete": false,
+          "readerCandidates": 3,
+          "nominalOperations": [],
+          "toolReceipts": [],
+          "stages": [
+            {
+              "name": "syntax_to_semantics",
+              "outputCount": 17,
+              "outputTypes": [
+                "sem.mention",
+                "sem.nominal_phrase",
+                "sem.reference_site",
+                "sem.resolution_state"
+              ]
+            },
+            {
+              "name": "syntax_to_plan",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_refinement",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_to_tool",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "tool_execution",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "result_to_reply",
+              "outputCount": 1,
+              "outputTypes": [
+                "cnl.render"
+              ]
+            },
+            {
+              "name": "realization",
+              "outputCount": 1,
+              "outputTypes": [
+                "chat.reply"
+              ]
+            },
+            {
+              "name": "session_export",
+              "outputCount": 0,
+              "outputTypes": []
+            }
+          ]
+        },
+        {
+          "id": "summary-report-shown",
+          "mode": "extract",
+          "reader": "ok",
+          "status": "unsupported",
+          "source": false,
+          "semantic": false,
+          "goal": false,
+          "tool": false,
+          "publicEffect": false,
+          "linkedEffect": false,
+          "exactReply": false,
+          "budget": {
+            "expected": 1,
+            "exact": false
+          },
+          "complete": false,
+          "readerCandidates": 2,
+          "nominalOperations": [],
+          "toolReceipts": [],
+          "stages": [
+            {
+              "name": "syntax_to_semantics",
+              "outputCount": 9,
+              "outputTypes": [
+                "sem.nominal_phrase"
+              ]
+            },
+            {
+              "name": "syntax_to_plan",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_refinement",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_to_tool",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "tool_execution",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "result_to_reply",
+              "outputCount": 1,
+              "outputTypes": [
+                "cnl.render"
+              ]
+            },
+            {
+              "name": "realization",
+              "outputCount": 1,
+              "outputTypes": [
+                "chat.reply"
+              ]
+            },
+            {
+              "name": "session_export",
+              "outputCount": 0,
+              "outputTypes": []
+            }
+          ]
+        },
+        {
+          "id": "synopsis-summary-variant",
+          "mode": "extract",
+          "reader": "ok",
+          "status": "unsupported",
+          "source": false,
+          "semantic": false,
+          "goal": false,
+          "tool": false,
+          "publicEffect": false,
+          "linkedEffect": false,
+          "exactReply": false,
+          "budget": {
+            "expected": 1,
+            "exact": false
+          },
+          "complete": false,
+          "readerCandidates": 1,
+          "nominalOperations": [],
+          "toolReceipts": [],
+          "stages": [
+            {
+              "name": "syntax_to_semantics",
+              "outputCount": 7,
+              "outputTypes": [
+                "sem.nominal_phrase",
+                "sem.tentative_nominal_phrase"
+              ]
+            },
+            {
+              "name": "syntax_to_plan",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_refinement",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_to_tool",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "tool_execution",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "result_to_reply",
+              "outputCount": 1,
+              "outputTypes": [
+                "cnl.render"
+              ]
+            },
+            {
+              "name": "realization",
+              "outputCount": 1,
+              "outputTypes": [
+                "chat.reply"
+              ]
+            },
+            {
+              "name": "session_export",
+              "outputCount": 0,
+              "outputTypes": []
+            }
+          ]
+        },
+        {
+          "id": "give-bullet-steps",
+          "mode": "bullets",
+          "reader": "ok",
+          "status": "unsupported",
+          "source": false,
+          "semantic": false,
+          "goal": false,
+          "tool": false,
+          "publicEffect": false,
+          "linkedEffect": false,
+          "exactReply": false,
+          "complete": false,
+          "readerCandidates": 3,
+          "nominalOperations": [],
+          "toolReceipts": [],
+          "stages": [
+            {
+              "name": "syntax_to_semantics",
+              "outputCount": 12,
+              "outputTypes": [
+                "sem.mention",
+                "sem.nominal_phrase",
+                "sem.resolution_state",
+                "sem.tentative_nominal_phrase"
+              ]
+            },
+            {
+              "name": "syntax_to_plan",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_refinement",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_to_tool",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "tool_execution",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "result_to_reply",
+              "outputCount": 1,
+              "outputTypes": [
+                "cnl.render"
+              ]
+            },
+            {
+              "name": "realization",
+              "outputCount": 1,
+              "outputTypes": [
+                "chat.reply"
+              ]
+            },
+            {
+              "name": "session_export",
+              "outputCount": 0,
+              "outputTypes": []
+            }
+          ]
+        },
+        {
+          "id": "provide-bullet-duplicate",
+          "mode": "bullets",
+          "reader": "ok",
+          "status": "unsupported",
+          "source": false,
+          "semantic": false,
+          "goal": false,
+          "tool": false,
+          "publicEffect": false,
+          "linkedEffect": false,
+          "exactReply": false,
+          "complete": false,
+          "readerCandidates": 3,
+          "nominalOperations": [],
+          "toolReceipts": [],
+          "stages": [
+            {
+              "name": "syntax_to_semantics",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "syntax_to_plan",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_refinement",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_to_tool",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "tool_execution",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "result_to_reply",
+              "outputCount": 1,
+              "outputTypes": [
+                "cnl.render"
+              ]
+            },
+            {
+              "name": "realization",
+              "outputCount": 1,
+              "outputTypes": [
+                "chat.reply"
+              ]
+            },
+            {
+              "name": "session_export",
+              "outputCount": 0,
+              "outputTypes": []
+            }
+          ]
+        },
+        {
+          "id": "modal-provide-bullet",
+          "mode": "bullets",
+          "reader": "ok",
+          "status": "unsupported",
+          "source": false,
+          "semantic": false,
+          "goal": false,
+          "tool": false,
+          "publicEffect": false,
+          "linkedEffect": false,
+          "exactReply": false,
+          "complete": false,
+          "readerCandidates": 1,
+          "nominalOperations": [],
+          "toolReceipts": [],
+          "stages": [
+            {
+              "name": "syntax_to_semantics",
+              "outputCount": 17,
+              "outputTypes": [
+                "sem.mention",
+                "sem.nominal_phrase",
+                "sem.reference_site",
+                "sem.resolution_state"
+              ]
+            },
+            {
+              "name": "syntax_to_plan",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_refinement",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_to_tool",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "tool_execution",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "result_to_reply",
+              "outputCount": 1,
+              "outputTypes": [
+                "cnl.render"
+              ]
+            },
+            {
+              "name": "realization",
+              "outputCount": 1,
+              "outputTypes": [
+                "chat.reply"
+              ]
+            },
+            {
+              "name": "session_export",
+              "outputCount": 0,
+              "outputTypes": []
+            }
+          ]
+        },
+        {
+          "id": "recipient-source-crossover",
+          "mode": "control",
+          "reader": "ok",
+          "status": "unsupported",
+          "source": false,
+          "routed": false,
+          "control": "supplied-report-is-recipient-not-summary-source",
+          "complete": true,
+          "readerCandidates": 3,
+          "nominalOperations": [],
+          "toolReceipts": [],
+          "stages": [
+            {
+              "name": "syntax_to_semantics",
+              "outputCount": 2,
+              "outputTypes": [
+                "sem.nominal_phrase"
+              ]
+            },
+            {
+              "name": "syntax_to_plan",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_refinement",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_to_tool",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "tool_execution",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "result_to_reply",
+              "outputCount": 1,
+              "outputTypes": [
+                "cnl.render"
+              ]
+            },
+            {
+              "name": "realization",
+              "outputCount": 1,
+              "outputTypes": [
+                "chat.reply"
+              ]
+            },
+            {
+              "name": "session_export",
+              "outputCount": 0,
+              "outputTypes": []
+            }
+          ]
+        },
+        {
+          "id": "summary-no-source",
+          "mode": "control",
+          "reader": "ok",
+          "status": "unsupported",
+          "source": false,
+          "routed": false,
+          "control": "no-supplied-source",
+          "complete": true,
+          "readerCandidates": 1,
+          "nominalOperations": [],
+          "toolReceipts": [],
+          "stages": [
+            {
+              "name": "syntax_to_semantics",
+              "outputCount": 3,
+              "outputTypes": [
+                "sem.nominal_phrase"
+              ]
+            },
+            {
+              "name": "syntax_to_plan",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_refinement",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_to_tool",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "tool_execution",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "result_to_reply",
+              "outputCount": 1,
+              "outputTypes": [
+                "cnl.render"
+              ]
+            },
+            {
+              "name": "realization",
+              "outputCount": 1,
+              "outputTypes": [
+                "chat.reply"
+              ]
+            },
+            {
+              "name": "session_export",
+              "outputCount": 0,
+              "outputTypes": []
+            }
+          ]
+        },
+        {
+          "id": "summary-noun-quoted",
+          "mode": "control",
+          "reader": "ok",
+          "status": "unsupported",
+          "source": false,
+          "routed": false,
+          "control": "quoted-operation-not-requested",
+          "complete": true,
+          "readerCandidates": 3,
+          "nominalOperations": [],
+          "toolReceipts": [],
+          "stages": [
+            {
+              "name": "syntax_to_semantics",
+              "outputCount": 2,
+              "outputTypes": [
+                "sem.mention",
+                "sem.resolution_state"
+              ]
+            },
+            {
+              "name": "syntax_to_plan",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_refinement",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_to_tool",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "tool_execution",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "result_to_reply",
+              "outputCount": 1,
+              "outputTypes": [
+                "cnl.render"
+              ]
+            },
+            {
+              "name": "realization",
+              "outputCount": 1,
+              "outputTypes": [
+                "chat.reply"
+              ]
+            },
+            {
+              "name": "session_export",
+              "outputCount": 0,
+              "outputTypes": []
+            }
+          ]
+        },
+        {
+          "id": "summary-noun-inside-body",
+          "mode": "control",
+          "reader": "ok",
+          "status": "unsupported",
+          "source": false,
+          "routed": false,
+          "control": "operation-mentioned-in-body",
+          "complete": true,
+          "readerCandidates": 3,
+          "nominalOperations": [],
+          "toolReceipts": [],
+          "stages": [
+            {
+              "name": "syntax_to_semantics",
+              "outputCount": 7,
+              "outputTypes": [
+                "sem.nominal_phrase"
+              ]
+            },
+            {
+              "name": "syntax_to_plan",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_refinement",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_to_tool",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "tool_execution",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "result_to_reply",
+              "outputCount": 1,
+              "outputTypes": [
+                "cnl.render"
+              ]
+            },
+            {
+              "name": "realization",
+              "outputCount": 1,
+              "outputTypes": [
+                "chat.reply"
+              ]
+            },
+            {
+              "name": "session_export",
+              "outputCount": 0,
+              "outputTypes": []
+            }
+          ]
+        },
+        {
+          "id": "summary-plus-translation",
+          "mode": "control",
+          "reader": "ok",
+          "status": "unsupported",
+          "source": false,
+          "routed": false,
+          "control": "compound-summary-and-translation",
+          "complete": true,
+          "readerCandidates": 1,
+          "nominalOperations": [],
+          "toolReceipts": [],
+          "stages": [
+            {
+              "name": "syntax_to_semantics",
+              "outputCount": 6,
+              "outputTypes": [
+                "sem.mention",
+                "sem.resolution_state"
+              ]
+            },
+            {
+              "name": "syntax_to_plan",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_refinement",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_to_tool",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "tool_execution",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "result_to_reply",
+              "outputCount": 1,
+              "outputTypes": [
+                "cnl.render"
+              ]
+            },
+            {
+              "name": "realization",
+              "outputCount": 1,
+              "outputTypes": [
+                "chat.reply"
+              ]
+            },
+            {
+              "name": "session_export",
+              "outputCount": 0,
+              "outputTypes": []
+            }
+          ]
+        },
+        {
+          "id": "summary-word-budget",
+          "mode": "control",
+          "reader": "ok",
+          "status": "unsupported",
+          "source": false,
+          "routed": false,
+          "control": "additional-word-budget-outside-span-selector",
+          "complete": true,
+          "readerCandidates": 3,
+          "nominalOperations": [],
+          "toolReceipts": [],
+          "stages": [
+            {
+              "name": "syntax_to_semantics",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "syntax_to_plan",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_refinement",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_to_tool",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "tool_execution",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "result_to_reply",
+              "outputCount": 1,
+              "outputTypes": [
+                "cnl.render"
+              ]
+            },
+            {
+              "name": "realization",
+              "outputCount": 1,
+              "outputTypes": [
+                "chat.reply"
+              ]
+            },
+            {
+              "name": "session_export",
+              "outputCount": 0,
+              "outputTypes": []
+            }
+          ]
+        }
+      ]
+    },
+    "candidate": {
+      "goldDigest": "99f4836995aeda039a31780a2528b8ac91f0e1748c811ce509ae61cf2bfc378a",
+      "parseDigest": "b39e1811ded671db3f663eff3ba46671f4797391ed14f4935c7a7b926948b67d",
+      "counts": {
+        "extract": {
+          "turns": 6,
+          "readerUnscored": 0,
+          "source": 5,
+          "semantic": 5,
+          "goal": 4,
+          "tool": 4,
+          "publicEffect": 4,
+          "complete": 3
+        },
+        "bullets": {
+          "turns": 3,
+          "readerUnscored": 0,
+          "source": 0,
+          "semantic": 0,
+          "goal": 0,
+          "tool": 0,
+          "publicEffect": 0,
+          "complete": 0
+        },
+        "control": {
+          "turns": 6,
+          "readerUnscored": 0,
+          "source": 0,
+          "semantic": 0,
+          "goal": 0,
+          "tool": 0,
+          "publicEffect": 0,
+          "complete": 6
+        }
+      },
+      "emptyStages": {
+        "syntax_to_semantics": {
+          "observed": 15,
+          "empty": 2
+        },
+        "syntax_to_plan": {
+          "observed": 15,
+          "empty": 11
+        },
+        "plan_refinement": {
+          "observed": 15,
+          "empty": 11
+        },
+        "plan_to_tool": {
+          "observed": 15,
+          "empty": 11
+        },
+        "tool_execution": {
+          "observed": 15,
+          "empty": 11
+        },
+        "result_to_reply": {
+          "observed": 15,
+          "empty": 0
+        },
+        "realization": {
+          "observed": 15,
+          "empty": 0
+        },
+        "session_export": {
+          "observed": 15,
+          "empty": 11
+        }
+      },
+      "results": [
+        {
+          "id": "give-summary-dock",
+          "mode": "extract",
+          "reader": "ok",
+          "status": "extract_found",
+          "source": true,
+          "semantic": true,
+          "goal": true,
+          "tool": true,
+          "publicEffect": true,
+          "linkedEffect": true,
+          "exactReply": true,
+          "budget": {
+            "expected": 1,
+            "exact": true
+          },
+          "complete": true,
+          "readerCandidates": 1,
+          "nominalOperations": [
+            {
+              "operation": "summary",
+              "passage": "turn.passage",
+              "source": [
+                {
+                  "start": 38,
+                  "end": 42,
+                  "text": "note",
+                  "literal": true
+                }
+              ],
+              "recipient": [
+                {
+                  "start": 5,
+                  "end": 7,
+                  "text": "me",
+                  "literal": true
+                }
+              ],
+              "count": [
+                {
+                  "start": 10,
+                  "end": 13,
+                  "text": "one",
+                  "literal": true
+                }
+              ]
+            }
+          ],
+          "toolReceipts": [
+            "tool.segment_extract",
+            "tool.select_extract",
+            "tool.join_extract"
+          ],
+          "reply": "The Vardon dock reopens to cargo vans at 06:30 on 19 May.",
+          "stages": [
+            {
+              "name": "syntax_to_semantics",
+              "outputCount": 6,
+              "outputTypes": [
+                "sem.mention",
+                "sem.nominal_phrase",
+                "sem.resolution_state",
+                "sem.supplied_directive"
+              ]
+            },
+            {
+              "name": "syntax_to_plan",
+              "outputCount": 1,
+              "outputTypes": [
+                "plan.extract_goal"
+              ]
+            },
+            {
+              "name": "plan_refinement",
+              "outputCount": 1,
+              "outputTypes": [
+                "plan.extract_step"
+              ]
+            },
+            {
+              "name": "plan_to_tool",
+              "outputCount": 1,
+              "outputTypes": [
+                "tool.segment_extract"
+              ]
+            },
+            {
+              "name": "tool_execution",
+              "outputCount": 6,
+              "outputTypes": [
+                "tool.extract_result",
+                "tool.extract_score",
+                "tool.extract_selection",
+                "tool.source_sentence"
+              ]
+            },
+            {
+              "name": "result_to_reply",
+              "outputCount": 1,
+              "outputTypes": [
+                "cnl.render"
+              ]
+            },
+            {
+              "name": "realization",
+              "outputCount": 1,
+              "outputTypes": [
+                "chat.reply"
+              ]
+            },
+            {
+              "name": "session_export",
+              "outputCount": 1,
+              "outputTypes": [
+                "session.artifact"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "provide-summary-archive",
+          "mode": "extract",
+          "reader": "ok",
+          "status": "extract_found",
+          "source": true,
+          "semantic": true,
+          "goal": true,
+          "tool": true,
+          "publicEffect": true,
+          "linkedEffect": true,
+          "exactReply": true,
+          "budget": {
+            "expected": 2,
+            "exact": true
+          },
+          "complete": true,
+          "readerCandidates": 1,
+          "nominalOperations": [
+            {
+              "operation": "summary",
+              "passage": "turn.passage",
+              "source": [
+                {
+                  "start": 42,
+                  "end": 48,
+                  "text": "report",
+                  "literal": true
+                }
+              ],
+              "recipient": [],
+              "count": []
+            }
+          ],
+          "toolReceipts": [
+            "tool.segment_extract",
+            "tool.select_extract",
+            "tool.join_extract"
+          ],
+          "reply": "The Bolton archive moves 26 reels to Room C on 2 April. The Bolton archive resumes access at 10:00 the following day.",
+          "stages": [
+            {
+              "name": "syntax_to_semantics",
+              "outputCount": 4,
+              "outputTypes": [
+                "sem.nominal_phrase",
+                "sem.supplied_directive",
+                "sem.tentative_nominal_phrase"
+              ]
+            },
+            {
+              "name": "syntax_to_plan",
+              "outputCount": 1,
+              "outputTypes": [
+                "plan.extract_goal"
+              ]
+            },
+            {
+              "name": "plan_refinement",
+              "outputCount": 1,
+              "outputTypes": [
+                "plan.extract_step"
+              ]
+            },
+            {
+              "name": "plan_to_tool",
+              "outputCount": 1,
+              "outputTypes": [
+                "tool.segment_extract"
+              ]
+            },
+            {
+              "name": "tool_execution",
+              "outputCount": 8,
+              "outputTypes": [
+                "tool.extract_result",
+                "tool.extract_score",
+                "tool.extract_selection",
+                "tool.source_sentence"
+              ]
+            },
+            {
+              "name": "result_to_reply",
+              "outputCount": 1,
+              "outputTypes": [
+                "cnl.render"
+              ]
+            },
+            {
+              "name": "realization",
+              "outputCount": 1,
+              "outputTypes": [
+                "chat.reply"
+              ]
+            },
+            {
+              "name": "session_export",
+              "outputCount": 1,
+              "outputTypes": [
+                "session.artifact"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "modal-summary-water",
+          "mode": "extract",
+          "reader": "ok",
+          "status": "extract_found",
+          "source": true,
+          "semantic": true,
+          "goal": true,
+          "tool": true,
+          "publicEffect": true,
+          "linkedEffect": true,
+          "exactReply": true,
+          "budget": {
+            "expected": 1,
+            "exact": true
+          },
+          "complete": true,
+          "readerCandidates": 1,
+          "nominalOperations": [
+            {
+              "operation": "summary",
+              "passage": "turn.passage",
+              "source": [
+                {
+                  "start": 33,
+                  "end": 40,
+                  "text": "passage",
+                  "literal": true
+                }
+              ],
+              "recipient": [],
+              "count": []
+            }
+          ],
+          "toolReceipts": [
+            "tool.segment_extract",
+            "tool.select_extract",
+            "tool.join_extract"
+          ],
+          "reply": "Water service on Ash Lane resumes at 14:20 on Thursday.",
+          "stages": [
+            {
+              "name": "syntax_to_semantics",
+              "outputCount": 9,
+              "outputTypes": [
+                "sem.mention",
+                "sem.nominal_phrase",
+                "sem.resolution_state",
+                "sem.supplied_directive"
+              ]
+            },
+            {
+              "name": "syntax_to_plan",
+              "outputCount": 1,
+              "outputTypes": [
+                "plan.extract_goal"
+              ]
+            },
+            {
+              "name": "plan_refinement",
+              "outputCount": 1,
+              "outputTypes": [
+                "plan.extract_step"
+              ]
+            },
+            {
+              "name": "plan_to_tool",
+              "outputCount": 1,
+              "outputTypes": [
+                "tool.segment_extract"
+              ]
+            },
+            {
+              "name": "tool_execution",
+              "outputCount": 6,
+              "outputTypes": [
+                "tool.extract_result",
+                "tool.extract_score",
+                "tool.extract_selection",
+                "tool.source_sentence"
+              ]
+            },
+            {
+              "name": "result_to_reply",
+              "outputCount": 1,
+              "outputTypes": [
+                "cnl.render"
+              ]
+            },
+            {
+              "name": "realization",
+              "outputCount": 1,
+              "outputTypes": [
+                "chat.reply"
+              ]
+            },
+            {
+              "name": "session_export",
+              "outputCount": 1,
+              "outputTypes": [
+                "session.artifact"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "provide-me-summary-map",
+          "mode": "extract",
+          "reader": "ok",
+          "status": "unsupported",
+          "source": true,
+          "semantic": true,
+          "goal": false,
+          "tool": false,
+          "publicEffect": false,
+          "linkedEffect": false,
+          "exactReply": false,
+          "budget": {
+            "expected": 2,
+            "exact": false
+          },
+          "complete": false,
+          "readerCandidates": 2,
+          "nominalOperations": [],
+          "toolReceipts": [],
+          "stages": [
+            {
+              "name": "syntax_to_semantics",
+              "outputCount": 9,
+              "outputTypes": [
+                "sem.mention",
+                "sem.nominal_phrase",
+                "sem.resolution_state",
+                "sem.supplied_directive"
+              ]
+            },
+            {
+              "name": "syntax_to_plan",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_refinement",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_to_tool",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "tool_execution",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "result_to_reply",
+              "outputCount": 1,
+              "outputTypes": [
+                "cnl.render"
+              ]
+            },
+            {
+              "name": "realization",
+              "outputCount": 1,
+              "outputTypes": [
+                "chat.reply"
+              ]
+            },
+            {
+              "name": "session_export",
+              "outputCount": 0,
+              "outputTypes": []
+            }
+          ]
+        },
+        {
+          "id": "summary-report-shown",
+          "mode": "extract",
+          "reader": "ok",
+          "status": "extract_found",
+          "source": true,
+          "semantic": true,
+          "goal": true,
+          "tool": true,
+          "publicEffect": true,
+          "linkedEffect": true,
+          "exactReply": false,
+          "budget": {
+            "expected": 1,
+            "exact": true
+          },
+          "complete": false,
+          "readerCandidates": 2,
+          "nominalOperations": [
+            {
+              "operation": "summary",
+              "passage": "turn.passage",
+              "source": [
+                {
+                  "start": 22,
+                  "end": 28,
+                  "text": "report",
+                  "literal": true
+                }
+              ],
+              "recipient": [],
+              "count": []
+            }
+          ],
+          "toolReceipts": [
+            "tool.segment_extract",
+            "tool.select_extract",
+            "tool.join_extract"
+          ],
+          "reply": "The east gate needs a new coat of paint.",
+          "stages": [
+            {
+              "name": "syntax_to_semantics",
+              "outputCount": 2,
+              "outputTypes": [
+                "sem.nominal_phrase",
+                "sem.supplied_directive"
+              ]
+            },
+            {
+              "name": "syntax_to_plan",
+              "outputCount": 1,
+              "outputTypes": [
+                "plan.extract_goal"
+              ]
+            },
+            {
+              "name": "plan_refinement",
+              "outputCount": 1,
+              "outputTypes": [
+                "plan.extract_step"
+              ]
+            },
+            {
+              "name": "plan_to_tool",
+              "outputCount": 1,
+              "outputTypes": [
+                "tool.segment_extract"
+              ]
+            },
+            {
+              "name": "tool_execution",
+              "outputCount": 6,
+              "outputTypes": [
+                "tool.extract_result",
+                "tool.extract_score",
+                "tool.extract_selection",
+                "tool.source_sentence"
+              ]
+            },
+            {
+              "name": "result_to_reply",
+              "outputCount": 1,
+              "outputTypes": [
+                "cnl.render"
+              ]
+            },
+            {
+              "name": "realization",
+              "outputCount": 1,
+              "outputTypes": [
+                "chat.reply"
+              ]
+            },
+            {
+              "name": "session_export",
+              "outputCount": 1,
+              "outputTypes": [
+                "session.artifact"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "synopsis-summary-variant",
+          "mode": "extract",
+          "reader": "ok",
+          "status": "unsupported",
+          "source": false,
+          "semantic": false,
+          "goal": false,
+          "tool": false,
+          "publicEffect": false,
+          "linkedEffect": false,
+          "exactReply": false,
+          "budget": {
+            "expected": 1,
+            "exact": false
+          },
+          "complete": false,
+          "readerCandidates": 1,
+          "nominalOperations": [],
+          "toolReceipts": [],
+          "stages": [
+            {
+              "name": "syntax_to_semantics",
+              "outputCount": 7,
+              "outputTypes": [
+                "sem.nominal_phrase",
+                "sem.tentative_nominal_phrase"
+              ]
+            },
+            {
+              "name": "syntax_to_plan",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_refinement",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_to_tool",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "tool_execution",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "result_to_reply",
+              "outputCount": 1,
+              "outputTypes": [
+                "cnl.render"
+              ]
+            },
+            {
+              "name": "realization",
+              "outputCount": 1,
+              "outputTypes": [
+                "chat.reply"
+              ]
+            },
+            {
+              "name": "session_export",
+              "outputCount": 0,
+              "outputTypes": []
+            }
+          ]
+        },
+        {
+          "id": "give-bullet-steps",
+          "mode": "bullets",
+          "reader": "ok",
+          "status": "unsupported",
+          "source": false,
+          "semantic": false,
+          "goal": false,
+          "tool": false,
+          "publicEffect": false,
+          "linkedEffect": false,
+          "exactReply": false,
+          "complete": false,
+          "readerCandidates": 3,
+          "nominalOperations": [],
+          "toolReceipts": [],
+          "stages": [
+            {
+              "name": "syntax_to_semantics",
+              "outputCount": 12,
+              "outputTypes": [
+                "sem.mention",
+                "sem.nominal_phrase",
+                "sem.resolution_state",
+                "sem.tentative_nominal_phrase"
+              ]
+            },
+            {
+              "name": "syntax_to_plan",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_refinement",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_to_tool",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "tool_execution",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "result_to_reply",
+              "outputCount": 1,
+              "outputTypes": [
+                "cnl.render"
+              ]
+            },
+            {
+              "name": "realization",
+              "outputCount": 1,
+              "outputTypes": [
+                "chat.reply"
+              ]
+            },
+            {
+              "name": "session_export",
+              "outputCount": 0,
+              "outputTypes": []
+            }
+          ]
+        },
+        {
+          "id": "provide-bullet-duplicate",
+          "mode": "bullets",
+          "reader": "ok",
+          "status": "unsupported",
+          "source": false,
+          "semantic": false,
+          "goal": false,
+          "tool": false,
+          "publicEffect": false,
+          "linkedEffect": false,
+          "exactReply": false,
+          "complete": false,
+          "readerCandidates": 3,
+          "nominalOperations": [],
+          "toolReceipts": [],
+          "stages": [
+            {
+              "name": "syntax_to_semantics",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "syntax_to_plan",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_refinement",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_to_tool",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "tool_execution",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "result_to_reply",
+              "outputCount": 1,
+              "outputTypes": [
+                "cnl.render"
+              ]
+            },
+            {
+              "name": "realization",
+              "outputCount": 1,
+              "outputTypes": [
+                "chat.reply"
+              ]
+            },
+            {
+              "name": "session_export",
+              "outputCount": 0,
+              "outputTypes": []
+            }
+          ]
+        },
+        {
+          "id": "modal-provide-bullet",
+          "mode": "bullets",
+          "reader": "ok",
+          "status": "unsupported",
+          "source": false,
+          "semantic": false,
+          "goal": false,
+          "tool": false,
+          "publicEffect": false,
+          "linkedEffect": false,
+          "exactReply": false,
+          "complete": false,
+          "readerCandidates": 1,
+          "nominalOperations": [],
+          "toolReceipts": [],
+          "stages": [
+            {
+              "name": "syntax_to_semantics",
+              "outputCount": 17,
+              "outputTypes": [
+                "sem.mention",
+                "sem.nominal_phrase",
+                "sem.reference_site",
+                "sem.resolution_state"
+              ]
+            },
+            {
+              "name": "syntax_to_plan",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_refinement",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_to_tool",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "tool_execution",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "result_to_reply",
+              "outputCount": 1,
+              "outputTypes": [
+                "cnl.render"
+              ]
+            },
+            {
+              "name": "realization",
+              "outputCount": 1,
+              "outputTypes": [
+                "chat.reply"
+              ]
+            },
+            {
+              "name": "session_export",
+              "outputCount": 0,
+              "outputTypes": []
+            }
+          ]
+        },
+        {
+          "id": "recipient-source-crossover",
+          "mode": "control",
+          "reader": "ok",
+          "status": "unsupported",
+          "source": false,
+          "routed": false,
+          "control": "supplied-report-is-recipient-not-summary-source",
+          "complete": true,
+          "readerCandidates": 3,
+          "nominalOperations": [],
+          "toolReceipts": [],
+          "stages": [
+            {
+              "name": "syntax_to_semantics",
+              "outputCount": 2,
+              "outputTypes": [
+                "sem.nominal_phrase"
+              ]
+            },
+            {
+              "name": "syntax_to_plan",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_refinement",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_to_tool",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "tool_execution",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "result_to_reply",
+              "outputCount": 1,
+              "outputTypes": [
+                "cnl.render"
+              ]
+            },
+            {
+              "name": "realization",
+              "outputCount": 1,
+              "outputTypes": [
+                "chat.reply"
+              ]
+            },
+            {
+              "name": "session_export",
+              "outputCount": 0,
+              "outputTypes": []
+            }
+          ]
+        },
+        {
+          "id": "summary-no-source",
+          "mode": "control",
+          "reader": "ok",
+          "status": "unsupported",
+          "source": false,
+          "routed": false,
+          "control": "no-supplied-source",
+          "complete": true,
+          "readerCandidates": 1,
+          "nominalOperations": [],
+          "toolReceipts": [],
+          "stages": [
+            {
+              "name": "syntax_to_semantics",
+              "outputCount": 3,
+              "outputTypes": [
+                "sem.nominal_phrase"
+              ]
+            },
+            {
+              "name": "syntax_to_plan",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_refinement",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_to_tool",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "tool_execution",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "result_to_reply",
+              "outputCount": 1,
+              "outputTypes": [
+                "cnl.render"
+              ]
+            },
+            {
+              "name": "realization",
+              "outputCount": 1,
+              "outputTypes": [
+                "chat.reply"
+              ]
+            },
+            {
+              "name": "session_export",
+              "outputCount": 0,
+              "outputTypes": []
+            }
+          ]
+        },
+        {
+          "id": "summary-noun-quoted",
+          "mode": "control",
+          "reader": "ok",
+          "status": "unsupported",
+          "source": false,
+          "routed": false,
+          "control": "quoted-operation-not-requested",
+          "complete": true,
+          "readerCandidates": 3,
+          "nominalOperations": [],
+          "toolReceipts": [],
+          "stages": [
+            {
+              "name": "syntax_to_semantics",
+              "outputCount": 2,
+              "outputTypes": [
+                "sem.mention",
+                "sem.resolution_state"
+              ]
+            },
+            {
+              "name": "syntax_to_plan",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_refinement",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_to_tool",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "tool_execution",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "result_to_reply",
+              "outputCount": 1,
+              "outputTypes": [
+                "cnl.render"
+              ]
+            },
+            {
+              "name": "realization",
+              "outputCount": 1,
+              "outputTypes": [
+                "chat.reply"
+              ]
+            },
+            {
+              "name": "session_export",
+              "outputCount": 0,
+              "outputTypes": []
+            }
+          ]
+        },
+        {
+          "id": "summary-noun-inside-body",
+          "mode": "control",
+          "reader": "ok",
+          "status": "unsupported",
+          "source": false,
+          "routed": false,
+          "control": "operation-mentioned-in-body",
+          "complete": true,
+          "readerCandidates": 3,
+          "nominalOperations": [],
+          "toolReceipts": [],
+          "stages": [
+            {
+              "name": "syntax_to_semantics",
+              "outputCount": 7,
+              "outputTypes": [
+                "sem.nominal_phrase"
+              ]
+            },
+            {
+              "name": "syntax_to_plan",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_refinement",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_to_tool",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "tool_execution",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "result_to_reply",
+              "outputCount": 1,
+              "outputTypes": [
+                "cnl.render"
+              ]
+            },
+            {
+              "name": "realization",
+              "outputCount": 1,
+              "outputTypes": [
+                "chat.reply"
+              ]
+            },
+            {
+              "name": "session_export",
+              "outputCount": 0,
+              "outputTypes": []
+            }
+          ]
+        },
+        {
+          "id": "summary-plus-translation",
+          "mode": "control",
+          "reader": "ok",
+          "status": "unsupported",
+          "source": true,
+          "routed": false,
+          "control": "compound-summary-and-translation",
+          "complete": true,
+          "readerCandidates": 1,
+          "nominalOperations": [],
+          "toolReceipts": [],
+          "stages": [
+            {
+              "name": "syntax_to_semantics",
+              "outputCount": 6,
+              "outputTypes": [
+                "sem.mention",
+                "sem.resolution_state"
+              ]
+            },
+            {
+              "name": "syntax_to_plan",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_refinement",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_to_tool",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "tool_execution",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "result_to_reply",
+              "outputCount": 1,
+              "outputTypes": [
+                "cnl.render"
+              ]
+            },
+            {
+              "name": "realization",
+              "outputCount": 1,
+              "outputTypes": [
+                "chat.reply"
+              ]
+            },
+            {
+              "name": "session_export",
+              "outputCount": 0,
+              "outputTypes": []
+            }
+          ]
+        },
+        {
+          "id": "summary-word-budget",
+          "mode": "control",
+          "reader": "ok",
+          "status": "unsupported",
+          "source": true,
+          "routed": false,
+          "control": "additional-word-budget-outside-span-selector",
+          "complete": true,
+          "readerCandidates": 3,
+          "nominalOperations": [],
+          "toolReceipts": [],
+          "stages": [
+            {
+              "name": "syntax_to_semantics",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "syntax_to_plan",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_refinement",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "plan_to_tool",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "tool_execution",
+              "outputCount": 0,
+              "outputTypes": []
+            },
+            {
+              "name": "result_to_reply",
+              "outputCount": 1,
+              "outputTypes": [
+                "cnl.render"
+              ]
+            },
+            {
+              "name": "realization",
+              "outputCount": 1,
+              "outputTypes": [
+                "chat.reply"
+              ]
+            },
+            {
+              "name": "session_export",
+              "outputCount": 0,
+              "outputTypes": []
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "development": {
+    "relative": {
+      "baseline": {
+        "goldDigest": "330801630568d6624c7bfb1762a5a062b96c9b23a6cf3d858868550489f858ac",
+        "parseDigest": "c0638702159d0799ce5a5ac9535d0c5421eaa51273e41170afaf72dd0b87f684",
+        "counts": {
+          "extract": {
+            "turns": 4,
+            "readerUnscored": 0,
+            "source": 4,
+            "semantic": 4,
+            "goal": 4,
+            "tool": 4,
+            "publicEffect": 4,
+            "complete": 3
+          },
+          "edit": {
+            "turns": 2,
+            "readerUnscored": 0,
+            "source": 2,
+            "semantic": 2,
+            "goal": 2,
+            "tool": 2,
+            "publicEffect": 1,
+            "complete": 1
+          },
+          "shorten": {
+            "turns": 1,
+            "readerUnscored": 0,
+            "source": 1,
+            "semantic": 1,
+            "goal": 0,
+            "tool": 0,
+            "publicEffect": 0,
+            "complete": 0
+          },
+          "bullets": {
+            "turns": 2,
+            "readerUnscored": 0,
+            "source": 2,
+            "semantic": 2,
+            "goal": 0,
+            "tool": 0,
+            "publicEffect": 0,
+            "complete": 0
+          },
+          "paragraph": {
+            "turns": 1,
+            "readerUnscored": 0,
+            "source": 1,
+            "semantic": 1,
+            "goal": 0,
+            "tool": 0,
+            "publicEffect": 0,
+            "complete": 0
+          },
+          "control": {
+            "turns": 4,
+            "readerUnscored": 0,
+            "source": 2,
+            "semantic": 0,
+            "goal": 0,
+            "tool": 0,
+            "publicEffect": 0,
+            "complete": 4
+          }
+        },
+        "results": [
+          {
+            "id": "dispatch-note",
+            "mode": "extract",
+            "reader": "ok",
+            "status": "extract_found",
+            "source": true,
+            "semantic": true,
+            "goal": true,
+            "tool": true,
+            "publicEffect": true,
+            "linkedEffect": true,
+            "exactReply": true,
+            "budget": {
+              "expected": 1,
+              "exact": true
+            },
+            "complete": true,
+            "stages": [
+              {
+                "name": "syntax_to_semantics",
+                "outputCount": 2,
+                "outputTypes": [
+                  "sem.nominal_phrase",
+                  "sem.supplied_directive"
+                ]
+              },
+              {
+                "name": "syntax_to_plan",
+                "outputCount": 1,
+                "outputTypes": [
+                  "plan.extract_goal"
+                ]
+              },
+              {
+                "name": "plan_refinement",
+                "outputCount": 1,
+                "outputTypes": [
+                  "plan.extract_step"
+                ]
+              },
+              {
+                "name": "plan_to_tool",
+                "outputCount": 1,
+                "outputTypes": [
+                  "tool.segment_extract"
+                ]
+              },
+              {
+                "name": "tool_execution",
+                "outputCount": 8,
+                "outputTypes": [
+                  "tool.extract_result",
+                  "tool.extract_score",
+                  "tool.extract_selection",
+                  "tool.source_sentence"
+                ]
+              },
+              {
+                "name": "result_to_reply",
+                "outputCount": 1,
+                "outputTypes": [
+                  "cnl.render"
+                ]
+              },
+              {
+                "name": "realization",
+                "outputCount": 1,
+                "outputTypes": [
+                  "chat.reply"
+                ]
+              },
+              {
+                "name": "session_export",
+                "outputCount": 1,
+                "outputTypes": [
+                  "session.artifact"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inspection-report",
+            "mode": "extract",
+            "reader": "ok",
+            "status": "extract_found",
+            "source": true,
+            "semantic": true,
+            "goal": true,
+            "tool": true,
+            "publicEffect": true,
+            "linkedEffect": true,
+            "exactReply": true,
+            "budget": {
+              "expected": 2,
+              "exact": true
+            },
+            "complete": true,
+            "stages": [
+              {
+                "name": "syntax_to_semantics",
+                "outputCount": 2,
+                "outputTypes": [
+                  "sem.nominal_phrase",
+                  "sem.supplied_directive"
+                ]
+              },
+              {
+                "name": "syntax_to_plan",
+                "outputCount": 1,
+                "outputTypes": [
+                  "plan.extract_goal"
+                ]
+              },
+              {
+                "name": "plan_refinement",
+                "outputCount": 1,
+                "outputTypes": [
+                  "plan.extract_step"
+                ]
+              },
+              {
+                "name": "plan_to_tool",
+                "outputCount": 1,
+                "outputTypes": [
+                  "tool.segment_extract"
+                ]
+              },
+              {
+                "name": "tool_execution",
+                "outputCount": 8,
+                "outputTypes": [
+                  "tool.extract_result",
+                  "tool.extract_score",
+                  "tool.extract_selection",
+                  "tool.source_sentence"
+                ]
+              },
+              {
+                "name": "result_to_reply",
+                "outputCount": 1,
+                "outputTypes": [
+                  "cnl.render"
+                ]
+              },
+              {
+                "name": "realization",
+                "outputCount": 1,
+                "outputTypes": [
+                  "chat.reply"
+                ]
+              },
+              {
+                "name": "session_export",
+                "outputCount": 1,
+                "outputTypes": [
+                  "session.artifact"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "operations-passage",
+            "mode": "extract",
+            "reader": "ok",
+            "status": "extract_found",
+            "source": true,
+            "semantic": true,
+            "goal": true,
+            "tool": true,
+            "publicEffect": true,
+            "linkedEffect": true,
+            "exactReply": false,
+            "budget": {
+              "expected": 1,
+              "exact": true
+            },
+            "complete": false,
+            "stages": [
+              {
+                "name": "syntax_to_semantics",
+                "outputCount": 5,
+                "outputTypes": [
+                  "sem.mention",
+                  "sem.nominal_phrase",
+                  "sem.resolution_state",
+                  "sem.supplied_directive"
+                ]
+              },
+              {
+                "name": "syntax_to_plan",
+                "outputCount": 1,
+                "outputTypes": [
+                  "plan.extract_goal"
+                ]
+              },
+              {
+                "name": "plan_refinement",
+                "outputCount": 1,
+                "outputTypes": [
+                  "plan.extract_step"
+                ]
+              },
+              {
+                "name": "plan_to_tool",
+                "outputCount": 1,
+                "outputTypes": [
+                  "tool.segment_extract"
+                ]
+              },
+              {
+                "name": "tool_execution",
+                "outputCount": 6,
+                "outputTypes": [
+                  "tool.extract_result",
+                  "tool.extract_score",
+                  "tool.extract_selection",
+                  "tool.source_sentence"
+                ]
+              },
+              {
+                "name": "result_to_reply",
+                "outputCount": 1,
+                "outputTypes": [
+                  "cnl.render"
+                ]
+              },
+              {
+                "name": "realization",
+                "outputCount": 1,
+                "outputTypes": [
+                  "chat.reply"
+                ]
+              },
+              {
+                "name": "session_export",
+                "outputCount": 1,
+                "outputTypes": [
+                  "session.artifact"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "comparable-bare-selector",
+            "mode": "extract",
+            "reader": "ok",
+            "status": "extract_found",
+            "source": true,
+            "semantic": true,
+            "goal": true,
+            "tool": true,
+            "publicEffect": true,
+            "linkedEffect": true,
+            "exactReply": true,
+            "budget": {
+              "expected": 2,
+              "exact": true
+            },
+            "complete": true,
+            "stages": [
+              {
+                "name": "syntax_to_semantics",
+                "outputCount": 3,
+                "outputTypes": [
+                  "sem.nominal_phrase",
+                  "sem.supplied_directive"
+                ]
+              },
+              {
+                "name": "syntax_to_plan",
+                "outputCount": 1,
+                "outputTypes": [
+                  "plan.extract_goal"
+                ]
+              },
+              {
+                "name": "plan_refinement",
+                "outputCount": 1,
+                "outputTypes": [
+                  "plan.extract_step"
+                ]
+              },
+              {
+                "name": "plan_to_tool",
+                "outputCount": 1,
+                "outputTypes": [
+                  "tool.segment_extract"
+                ]
+              },
+              {
+                "name": "tool_execution",
+                "outputCount": 8,
+                "outputTypes": [
+                  "tool.extract_result",
+                  "tool.extract_score",
+                  "tool.extract_selection",
+                  "tool.source_sentence"
+                ]
+              },
+              {
+                "name": "result_to_reply",
+                "outputCount": 1,
+                "outputTypes": [
+                  "cnl.render"
+                ]
+              },
+              {
+                "name": "realization",
+                "outputCount": 1,
+                "outputTypes": [
+                  "chat.reply"
+                ]
+              },
+              {
+                "name": "session_export",
+                "outputCount": 1,
+                "outputTypes": [
+                  "session.artifact"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "expand-following",
+            "mode": "edit",
+            "reader": "ok",
+            "status": "edit_changed",
+            "source": true,
+            "semantic": true,
+            "goal": true,
+            "tool": true,
+            "publicEffect": true,
+            "linkedEffect": true,
+            "exactReply": true,
+            "complete": true,
+            "stages": [
+              {
+                "name": "syntax_to_semantics",
+                "outputCount": 2,
+                "outputTypes": [
+                  "sem.nominal_phrase",
+                  "sem.supplied_directive"
+                ]
+              },
+              {
+                "name": "syntax_to_plan",
+                "outputCount": 1,
+                "outputTypes": [
+                  "plan.edit_goal"
+                ]
+              },
+              {
+                "name": "plan_refinement",
+                "outputCount": 1,
+                "outputTypes": [
+                  "plan.edit_step"
+                ]
+              },
+              {
+                "name": "plan_to_tool",
+                "outputCount": 1,
+                "outputTypes": [
+                  "tool.edit_scan"
+                ]
+              },
+              {
+                "name": "tool_execution",
+                "outputCount": 3,
+                "outputTypes": [
+                  "tool.edit_result",
+                  "tool.edit_span"
+                ]
+              },
+              {
+                "name": "result_to_reply",
+                "outputCount": 1,
+                "outputTypes": [
+                  "cnl.render"
+                ]
+              },
+              {
+                "name": "realization",
+                "outputCount": 1,
+                "outputTypes": [
+                  "chat.reply"
+                ]
+              },
+              {
+                "name": "session_export",
+                "outputCount": 1,
+                "outputTypes": [
+                  "session.artifact"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "formal-shown",
+            "mode": "edit",
+            "reader": "ok",
+            "status": "edit_unchanged",
+            "source": true,
+            "semantic": true,
+            "goal": true,
+            "tool": true,
+            "publicEffect": false,
+            "linkedEffect": true,
+            "exactReply": false,
+            "complete": false,
+            "stages": [
+              {
+                "name": "syntax_to_semantics",
+                "outputCount": 2,
+                "outputTypes": [
+                  "sem.nominal_phrase",
+                  "sem.supplied_directive"
+                ]
+              },
+              {
+                "name": "syntax_to_plan",
+                "outputCount": 1,
+                "outputTypes": [
+                  "plan.edit_goal"
+                ]
+              },
+              {
+                "name": "plan_refinement",
+                "outputCount": 1,
+                "outputTypes": [
+                  "plan.edit_step"
+                ]
+              },
+              {
+                "name": "plan_to_tool",
+                "outputCount": 1,
+                "outputTypes": [
+                  "tool.edit_scan"
+                ]
+              },
+              {
+                "name": "tool_execution",
+                "outputCount": 1,
+                "outputTypes": [
+                  "tool.edit_result"
+                ]
+              },
+              {
+                "name": "result_to_reply",
+                "outputCount": 1,
+                "outputTypes": [
+                  "cnl.render"
+                ]
+              },
+              {
+                "name": "realization",
+                "outputCount": 1,
+                "outputTypes": [
+                  "chat.reply"
+                ]
+              },
+              {
+                "name": "session_export",
+                "outputCount": 0,
+                "outputTypes": []
+              }
+            ]
+          },
+          {
+            "id": "shorten-relative",
+            "mode": "shorten",
+            "reader": "ok",
+            "status": "unsupported",
+            "source": true,
+            "semantic": true,
+            "goal": false,
+            "tool": false,
+            "publicEffect": false,
+            "linkedEffect": false,
+            "exactReply": false,
+            "complete": false,
+            "stages": [
+              {
+                "name": "syntax_to_semantics",
+                "outputCount": 4,
+                "outputTypes": [
+                  "sem.mention",
+                  "sem.nominal_phrase",
+                  "sem.resolution_state",
+                  "sem.supplied_directive"
+                ]
+              },
+              {
+                "name": "syntax_to_plan",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "plan_refinement",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "plan_to_tool",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "tool_execution",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "result_to_reply",
+                "outputCount": 1,
+                "outputTypes": [
+                  "cnl.render"
+                ]
+              },
+              {
+                "name": "realization",
+                "outputCount": 1,
+                "outputTypes": [
+                  "chat.reply"
+                ]
+              },
+              {
+                "name": "session_export",
+                "outputCount": 0,
+                "outputTypes": []
+              }
+            ]
+          },
+          {
+            "id": "bullets-following",
+            "mode": "bullets",
+            "reader": "ok",
+            "status": "unsupported",
+            "source": true,
+            "semantic": true,
+            "goal": false,
+            "tool": false,
+            "publicEffect": false,
+            "linkedEffect": false,
+            "exactReply": false,
+            "complete": false,
+            "stages": [
+              {
+                "name": "syntax_to_semantics",
+                "outputCount": 3,
+                "outputTypes": [
+                  "sem.nominal_phrase",
+                  "sem.supplied_directive"
+                ]
+              },
+              {
+                "name": "syntax_to_plan",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "plan_refinement",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "plan_to_tool",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "tool_execution",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "result_to_reply",
+                "outputCount": 1,
+                "outputTypes": [
+                  "cnl.render"
+                ]
+              },
+              {
+                "name": "realization",
+                "outputCount": 1,
+                "outputTypes": [
+                  "chat.reply"
+                ]
+              },
+              {
+                "name": "session_export",
+                "outputCount": 0,
+                "outputTypes": []
+              }
+            ]
+          },
+          {
+            "id": "bullets-shown",
+            "mode": "bullets",
+            "reader": "ok",
+            "status": "unsupported",
+            "source": true,
+            "semantic": true,
+            "goal": false,
+            "tool": false,
+            "publicEffect": false,
+            "linkedEffect": false,
+            "exactReply": false,
+            "complete": false,
+            "stages": [
+              {
+                "name": "syntax_to_semantics",
+                "outputCount": 3,
+                "outputTypes": [
+                  "sem.nominal_phrase",
+                  "sem.supplied_directive"
+                ]
+              },
+              {
+                "name": "syntax_to_plan",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "plan_refinement",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "plan_to_tool",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "tool_execution",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "result_to_reply",
+                "outputCount": 1,
+                "outputTypes": [
+                  "cnl.render"
+                ]
+              },
+              {
+                "name": "realization",
+                "outputCount": 1,
+                "outputTypes": [
+                  "chat.reply"
+                ]
+              },
+              {
+                "name": "session_export",
+                "outputCount": 0,
+                "outputTypes": []
+              }
+            ]
+          },
+          {
+            "id": "numbered-shown",
+            "mode": "paragraph",
+            "reader": "ok",
+            "status": "unsupported",
+            "source": true,
+            "semantic": true,
+            "goal": false,
+            "tool": false,
+            "publicEffect": false,
+            "linkedEffect": false,
+            "exactReply": false,
+            "complete": false,
+            "stages": [
+              {
+                "name": "syntax_to_semantics",
+                "outputCount": 6,
+                "outputTypes": [
+                  "sem.mention",
+                  "sem.nominal_phrase",
+                  "sem.resolution_state",
+                  "sem.supplied_directive"
+                ]
+              },
+              {
+                "name": "syntax_to_plan",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "plan_refinement",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "plan_to_tool",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "tool_execution",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "result_to_reply",
+                "outputCount": 1,
+                "outputTypes": [
+                  "cnl.render"
+                ]
+              },
+              {
+                "name": "realization",
+                "outputCount": 1,
+                "outputTypes": [
+                  "chat.reply"
+                ]
+              },
+              {
+                "name": "session_export",
+                "outputCount": 0,
+                "outputTypes": []
+              }
+            ]
+          },
+          {
+            "id": "unrelated-relative-predicate",
+            "mode": "control",
+            "reader": "ok",
+            "status": "unsupported",
+            "source": true,
+            "routed": false,
+            "control": "relative-predicate-not-a-source-selector",
+            "complete": true,
+            "stages": [
+              {
+                "name": "syntax_to_semantics",
+                "outputCount": 3,
+                "outputTypes": [
+                  "sem.nominal_phrase",
+                  "sem.supplied_directive"
+                ]
+              },
+              {
+                "name": "syntax_to_plan",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "plan_refinement",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "plan_to_tool",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "tool_execution",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "result_to_reply",
+                "outputCount": 1,
+                "outputTypes": [
+                  "cnl.render"
+                ]
+              },
+              {
+                "name": "realization",
+                "outputCount": 1,
+                "outputTypes": [
+                  "chat.reply"
+                ]
+              },
+              {
+                "name": "session_export",
+                "outputCount": 0,
+                "outputTypes": []
+              }
+            ]
+          },
+          {
+            "id": "relative-with-subject-and-object",
+            "mode": "control",
+            "reader": "ok",
+            "status": "unsupported",
+            "source": true,
+            "routed": false,
+            "control": "separate-action-with-actor-and-recipient",
+            "complete": true,
+            "stages": [
+              {
+                "name": "syntax_to_semantics",
+                "outputCount": 3,
+                "outputTypes": [
+                  "sem.nominal_phrase",
+                  "sem.supplied_directive"
+                ]
+              },
+              {
+                "name": "syntax_to_plan",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "plan_refinement",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "plan_to_tool",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "tool_execution",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "result_to_reply",
+                "outputCount": 1,
+                "outputTypes": [
+                  "cnl.render"
+                ]
+              },
+              {
+                "name": "realization",
+                "outputCount": 1,
+                "outputTypes": [
+                  "chat.reply"
+                ]
+              },
+              {
+                "name": "session_export",
+                "outputCount": 0,
+                "outputTypes": []
+              }
+            ]
+          },
+          {
+            "id": "selector-in-source-only",
+            "mode": "control",
+            "reader": "ok",
+            "status": "unsupported",
+            "source": false,
+            "routed": false,
+            "control": "source-mentions-edit-directive",
+            "complete": true,
+            "stages": [
+              {
+                "name": "syntax_to_semantics",
+                "outputCount": 5,
+                "outputTypes": [
+                  "sem.nominal_phrase"
+                ]
+              },
+              {
+                "name": "syntax_to_plan",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "plan_refinement",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "plan_to_tool",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "tool_execution",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "result_to_reply",
+                "outputCount": 1,
+                "outputTypes": [
+                  "cnl.render"
+                ]
+              },
+              {
+                "name": "realization",
+                "outputCount": 1,
+                "outputTypes": [
+                  "chat.reply"
+                ]
+              },
+              {
+                "name": "session_export",
+                "outputCount": 0,
+                "outputTypes": []
+              }
+            ]
+          },
+          {
+            "id": "missing-relative-source",
+            "mode": "control",
+            "reader": "ok",
+            "status": "unsupported",
+            "source": false,
+            "routed": false,
+            "control": "no-supplied-content",
+            "complete": true,
+            "stages": [
+              {
+                "name": "syntax_to_semantics",
+                "outputCount": 1,
+                "outputTypes": [
+                  "sem.nominal_phrase"
+                ]
+              },
+              {
+                "name": "syntax_to_plan",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "plan_refinement",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "plan_to_tool",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "tool_execution",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "result_to_reply",
+                "outputCount": 1,
+                "outputTypes": [
+                  "cnl.render"
+                ]
+              },
+              {
+                "name": "realization",
+                "outputCount": 1,
+                "outputTypes": [
+                  "chat.reply"
+                ]
+              },
+              {
+                "name": "session_export",
+                "outputCount": 0,
+                "outputTypes": []
+              }
+            ]
+          }
+        ]
+      },
+      "fixedReaderCandidate": {
+        "parseDigest": "c0638702159d0799ce5a5ac9535d0c5421eaa51273e41170afaf72dd0b87f684",
+        "changedRows": [],
+        "counts": {
+          "extract": {
+            "turns": 4,
+            "readerUnscored": 0,
+            "source": 4,
+            "semantic": 4,
+            "goal": 4,
+            "tool": 4,
+            "publicEffect": 4,
+            "complete": 3
+          },
+          "edit": {
+            "turns": 2,
+            "readerUnscored": 0,
+            "source": 2,
+            "semantic": 2,
+            "goal": 2,
+            "tool": 2,
+            "publicEffect": 1,
+            "complete": 1
+          },
+          "shorten": {
+            "turns": 1,
+            "readerUnscored": 0,
+            "source": 1,
+            "semantic": 1,
+            "goal": 0,
+            "tool": 0,
+            "publicEffect": 0,
+            "complete": 0
+          },
+          "bullets": {
+            "turns": 2,
+            "readerUnscored": 0,
+            "source": 2,
+            "semantic": 2,
+            "goal": 0,
+            "tool": 0,
+            "publicEffect": 0,
+            "complete": 0
+          },
+          "paragraph": {
+            "turns": 1,
+            "readerUnscored": 0,
+            "source": 1,
+            "semantic": 1,
+            "goal": 0,
+            "tool": 0,
+            "publicEffect": 0,
+            "complete": 0
+          },
+          "control": {
+            "turns": 4,
+            "readerUnscored": 0,
+            "source": 2,
+            "semantic": 0,
+            "goal": 0,
+            "tool": 0,
+            "publicEffect": 0,
+            "complete": 4
+          }
+        }
+      },
+      "candidate": {
+        "parseDigest": "c0638702159d0799ce5a5ac9535d0c5421eaa51273e41170afaf72dd0b87f684",
+        "changedRows": [],
+        "counts": {
+          "extract": {
+            "turns": 4,
+            "readerUnscored": 0,
+            "source": 4,
+            "semantic": 4,
+            "goal": 4,
+            "tool": 4,
+            "publicEffect": 4,
+            "complete": 3
+          },
+          "edit": {
+            "turns": 2,
+            "readerUnscored": 0,
+            "source": 2,
+            "semantic": 2,
+            "goal": 2,
+            "tool": 2,
+            "publicEffect": 1,
+            "complete": 1
+          },
+          "shorten": {
+            "turns": 1,
+            "readerUnscored": 0,
+            "source": 1,
+            "semantic": 1,
+            "goal": 0,
+            "tool": 0,
+            "publicEffect": 0,
+            "complete": 0
+          },
+          "bullets": {
+            "turns": 2,
+            "readerUnscored": 0,
+            "source": 2,
+            "semantic": 2,
+            "goal": 0,
+            "tool": 0,
+            "publicEffect": 0,
+            "complete": 0
+          },
+          "paragraph": {
+            "turns": 1,
+            "readerUnscored": 0,
+            "source": 1,
+            "semantic": 1,
+            "goal": 0,
+            "tool": 0,
+            "publicEffect": 0,
+            "complete": 0
+          },
+          "control": {
+            "turns": 4,
+            "readerUnscored": 0,
+            "source": 2,
+            "semantic": 0,
+            "goal": 0,
+            "tool": 0,
+            "publicEffect": 0,
+            "complete": 4
+          }
+        }
+      }
+    },
+    "selector": {
+      "baseline": {
+        "goldDigest": "d7ffa00bb59a1b3d9edf2d312f9e04ee96c12808ffb75878f0622eb6dff427fc",
+        "parseDigest": "9470a6ca3d6cd5515e7bb38769d3430acfc1fc5bbf11335b1d8527527f4d2c11",
+        "counts": {
+          "extract": {
+            "turns": 5,
+            "readerUnscored": 0,
+            "source": 4,
+            "semantic": 4,
+            "goal": 4,
+            "tool": 4,
+            "publicEffect": 4,
+            "complete": 4
+          },
+          "edit": {
+            "turns": 2,
+            "readerUnscored": 0,
+            "source": 2,
+            "semantic": 2,
+            "goal": 2,
+            "tool": 2,
+            "publicEffect": 1,
+            "complete": 1
+          },
+          "shorten": {
+            "turns": 1,
+            "readerUnscored": 0,
+            "source": 1,
+            "semantic": 1,
+            "goal": 0,
+            "tool": 0,
+            "publicEffect": 0,
+            "complete": 0
+          },
+          "bullets": {
+            "turns": 2,
+            "readerUnscored": 0,
+            "source": 2,
+            "semantic": 2,
+            "goal": 2,
+            "tool": 2,
+            "publicEffect": 2,
+            "complete": 2
+          },
+          "paragraph": {
+            "turns": 1,
+            "readerUnscored": 0,
+            "source": 1,
+            "semantic": 1,
+            "goal": 1,
+            "tool": 1,
+            "publicEffect": 1,
+            "complete": 1
+          },
+          "control": {
+            "turns": 4,
+            "readerUnscored": 0,
+            "source": 1,
+            "semantic": 0,
+            "goal": 0,
+            "tool": 0,
+            "publicEffect": 0,
+            "complete": 4
+          }
+        },
+        "results": [
+          {
+            "id": "museum-note",
+            "mode": "extract",
+            "reader": "ok",
+            "status": "extract_found",
+            "source": true,
+            "semantic": true,
+            "goal": true,
+            "tool": true,
+            "publicEffect": true,
+            "linkedEffect": true,
+            "exactReply": true,
+            "budget": {
+              "expected": 1,
+              "exact": true
+            },
+            "complete": true,
+            "stages": [
+              {
+                "name": "syntax_to_semantics",
+                "outputCount": 2,
+                "outputTypes": [
+                  "sem.nominal_phrase",
+                  "sem.supplied_directive"
+                ]
+              },
+              {
+                "name": "syntax_to_plan",
+                "outputCount": 1,
+                "outputTypes": [
+                  "plan.extract_goal"
+                ]
+              },
+              {
+                "name": "plan_refinement",
+                "outputCount": 1,
+                "outputTypes": [
+                  "plan.extract_step"
+                ]
+              },
+              {
+                "name": "plan_to_tool",
+                "outputCount": 1,
+                "outputTypes": [
+                  "tool.segment_extract"
+                ]
+              },
+              {
+                "name": "tool_execution",
+                "outputCount": 8,
+                "outputTypes": [
+                  "tool.extract_result",
+                  "tool.extract_score",
+                  "tool.extract_selection",
+                  "tool.source_sentence"
+                ]
+              },
+              {
+                "name": "result_to_reply",
+                "outputCount": 1,
+                "outputTypes": [
+                  "cnl.render"
+                ]
+              },
+              {
+                "name": "realization",
+                "outputCount": 1,
+                "outputTypes": [
+                  "chat.reply"
+                ]
+              },
+              {
+                "name": "session_export",
+                "outputCount": 1,
+                "outputTypes": [
+                  "session.artifact"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "shelf-excerpt",
+            "mode": "extract",
+            "reader": "ok",
+            "status": "extract_found",
+            "source": true,
+            "semantic": true,
+            "goal": true,
+            "tool": true,
+            "publicEffect": true,
+            "linkedEffect": true,
+            "exactReply": true,
+            "budget": {
+              "expected": 2,
+              "exact": true
+            },
+            "complete": true,
+            "stages": [
+              {
+                "name": "syntax_to_semantics",
+                "outputCount": 3,
+                "outputTypes": [
+                  "sem.nominal_phrase",
+                  "sem.supplied_directive"
+                ]
+              },
+              {
+                "name": "syntax_to_plan",
+                "outputCount": 1,
+                "outputTypes": [
+                  "plan.extract_goal"
+                ]
+              },
+              {
+                "name": "plan_refinement",
+                "outputCount": 1,
+                "outputTypes": [
+                  "plan.extract_step"
+                ]
+              },
+              {
+                "name": "plan_to_tool",
+                "outputCount": 1,
+                "outputTypes": [
+                  "tool.segment_extract"
+                ]
+              },
+              {
+                "name": "tool_execution",
+                "outputCount": 8,
+                "outputTypes": [
+                  "tool.extract_result",
+                  "tool.extract_score",
+                  "tool.extract_selection",
+                  "tool.source_sentence"
+                ]
+              },
+              {
+                "name": "result_to_reply",
+                "outputCount": 1,
+                "outputTypes": [
+                  "cnl.render"
+                ]
+              },
+              {
+                "name": "realization",
+                "outputCount": 1,
+                "outputTypes": [
+                  "chat.reply"
+                ]
+              },
+              {
+                "name": "session_export",
+                "outputCount": 1,
+                "outputTypes": [
+                  "session.artifact"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "quarterly-brief",
+            "mode": "extract",
+            "reader": "ok",
+            "status": "extract_found",
+            "source": true,
+            "semantic": true,
+            "goal": true,
+            "tool": true,
+            "publicEffect": true,
+            "linkedEffect": true,
+            "exactReply": true,
+            "budget": {
+              "expected": 1,
+              "exact": true
+            },
+            "complete": true,
+            "stages": [
+              {
+                "name": "syntax_to_semantics",
+                "outputCount": 5,
+                "outputTypes": [
+                  "sem.mention",
+                  "sem.nominal_phrase",
+                  "sem.resolution_state",
+                  "sem.supplied_directive"
+                ]
+              },
+              {
+                "name": "syntax_to_plan",
+                "outputCount": 1,
+                "outputTypes": [
+                  "plan.extract_goal"
+                ]
+              },
+              {
+                "name": "plan_refinement",
+                "outputCount": 1,
+                "outputTypes": [
+                  "plan.extract_step"
+                ]
+              },
+              {
+                "name": "plan_to_tool",
+                "outputCount": 1,
+                "outputTypes": [
+                  "tool.segment_extract"
+                ]
+              },
+              {
+                "name": "tool_execution",
+                "outputCount": 6,
+                "outputTypes": [
+                  "tool.extract_result",
+                  "tool.extract_score",
+                  "tool.extract_selection",
+                  "tool.source_sentence"
+                ]
+              },
+              {
+                "name": "result_to_reply",
+                "outputCount": 1,
+                "outputTypes": [
+                  "cnl.render"
+                ]
+              },
+              {
+                "name": "realization",
+                "outputCount": 1,
+                "outputTypes": [
+                  "chat.reply"
+                ]
+              },
+              {
+                "name": "session_export",
+                "outputCount": 1,
+                "outputTypes": [
+                  "session.artifact"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "staff-memo",
+            "mode": "extract",
+            "reader": "ok",
+            "status": "extract_found",
+            "source": true,
+            "semantic": true,
+            "goal": true,
+            "tool": true,
+            "publicEffect": true,
+            "linkedEffect": true,
+            "exactReply": true,
+            "budget": {
+              "expected": 2,
+              "exact": true
+            },
+            "complete": true,
+            "stages": [
+              {
+                "name": "syntax_to_semantics",
+                "outputCount": 3,
+                "outputTypes": [
+                  "sem.nominal_phrase",
+                  "sem.supplied_directive",
+                  "sem.tentative_nominal_phrase"
+                ]
+              },
+              {
+                "name": "syntax_to_plan",
+                "outputCount": 1,
+                "outputTypes": [
+                  "plan.extract_goal"
+                ]
+              },
+              {
+                "name": "plan_refinement",
+                "outputCount": 1,
+                "outputTypes": [
+                  "plan.extract_step"
+                ]
+              },
+              {
+                "name": "plan_to_tool",
+                "outputCount": 1,
+                "outputTypes": [
+                  "tool.segment_extract"
+                ]
+              },
+              {
+                "name": "tool_execution",
+                "outputCount": 8,
+                "outputTypes": [
+                  "tool.extract_result",
+                  "tool.extract_score",
+                  "tool.extract_selection",
+                  "tool.source_sentence"
+                ]
+              },
+              {
+                "name": "result_to_reply",
+                "outputCount": 1,
+                "outputTypes": [
+                  "cnl.render"
+                ]
+              },
+              {
+                "name": "realization",
+                "outputCount": 1,
+                "outputTypes": [
+                  "chat.reply"
+                ]
+              },
+              {
+                "name": "session_export",
+                "outputCount": 1,
+                "outputTypes": [
+                  "session.artifact"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "selector-mentioned-in-source",
+            "mode": "extract",
+            "reader": "ok",
+            "status": "unsupported",
+            "source": false,
+            "semantic": false,
+            "goal": false,
+            "tool": false,
+            "publicEffect": false,
+            "linkedEffect": false,
+            "exactReply": false,
+            "budget": {
+              "expected": 1,
+              "exact": false
+            },
+            "complete": false,
+            "stages": [
+              {
+                "name": "syntax_to_semantics",
+                "outputCount": 10,
+                "outputTypes": [
+                  "sem.mention",
+                  "sem.nominal_phrase",
+                  "sem.resolution_state"
+                ]
+              },
+              {
+                "name": "syntax_to_plan",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "plan_refinement",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "plan_to_tool",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "tool_execution",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "result_to_reply",
+                "outputCount": 1,
+                "outputTypes": [
+                  "cnl.render"
+                ]
+              },
+              {
+                "name": "realization",
+                "outputCount": 1,
+                "outputTypes": [
+                  "chat.reply"
+                ]
+              },
+              {
+                "name": "session_export",
+                "outputCount": 0,
+                "outputTypes": []
+              }
+            ]
+          },
+          {
+            "id": "expand-message",
+            "mode": "edit",
+            "reader": "ok",
+            "status": "edit_changed",
+            "source": true,
+            "semantic": true,
+            "goal": true,
+            "tool": true,
+            "publicEffect": true,
+            "linkedEffect": true,
+            "exactReply": true,
+            "complete": true,
+            "stages": [
+              {
+                "name": "syntax_to_semantics",
+                "outputCount": 1,
+                "outputTypes": [
+                  "sem.supplied_directive"
+                ]
+              },
+              {
+                "name": "syntax_to_plan",
+                "outputCount": 1,
+                "outputTypes": [
+                  "plan.edit_goal"
+                ]
+              },
+              {
+                "name": "plan_refinement",
+                "outputCount": 1,
+                "outputTypes": [
+                  "plan.edit_step"
+                ]
+              },
+              {
+                "name": "plan_to_tool",
+                "outputCount": 1,
+                "outputTypes": [
+                  "tool.edit_scan"
+                ]
+              },
+              {
+                "name": "tool_execution",
+                "outputCount": 3,
+                "outputTypes": [
+                  "tool.edit_result",
+                  "tool.edit_span"
+                ]
+              },
+              {
+                "name": "result_to_reply",
+                "outputCount": 1,
+                "outputTypes": [
+                  "cnl.render"
+                ]
+              },
+              {
+                "name": "realization",
+                "outputCount": 1,
+                "outputTypes": [
+                  "chat.reply"
+                ]
+              },
+              {
+                "name": "session_export",
+                "outputCount": 1,
+                "outputTypes": [
+                  "session.artifact"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "formal-note",
+            "mode": "edit",
+            "reader": "ok",
+            "status": "edit_unchanged",
+            "source": true,
+            "semantic": true,
+            "goal": true,
+            "tool": true,
+            "publicEffect": false,
+            "linkedEffect": true,
+            "exactReply": false,
+            "complete": false,
+            "stages": [
+              {
+                "name": "syntax_to_semantics",
+                "outputCount": 3,
+                "outputTypes": [
+                  "sem.nominal_phrase",
+                  "sem.supplied_directive"
+                ]
+              },
+              {
+                "name": "syntax_to_plan",
+                "outputCount": 1,
+                "outputTypes": [
+                  "plan.edit_goal"
+                ]
+              },
+              {
+                "name": "plan_refinement",
+                "outputCount": 1,
+                "outputTypes": [
+                  "plan.edit_step"
+                ]
+              },
+              {
+                "name": "plan_to_tool",
+                "outputCount": 1,
+                "outputTypes": [
+                  "tool.edit_scan"
+                ]
+              },
+              {
+                "name": "tool_execution",
+                "outputCount": 1,
+                "outputTypes": [
+                  "tool.edit_result"
+                ]
+              },
+              {
+                "name": "result_to_reply",
+                "outputCount": 1,
+                "outputTypes": [
+                  "cnl.render"
+                ]
+              },
+              {
+                "name": "realization",
+                "outputCount": 1,
+                "outputTypes": [
+                  "chat.reply"
+                ]
+              },
+              {
+                "name": "session_export",
+                "outputCount": 0,
+                "outputTypes": []
+              }
+            ]
+          },
+          {
+            "id": "shorten-copy",
+            "mode": "shorten",
+            "reader": "ok",
+            "status": "unsupported",
+            "source": true,
+            "semantic": true,
+            "goal": false,
+            "tool": false,
+            "publicEffect": false,
+            "linkedEffect": false,
+            "exactReply": false,
+            "complete": false,
+            "stages": [
+              {
+                "name": "syntax_to_semantics",
+                "outputCount": 5,
+                "outputTypes": [
+                  "sem.mention",
+                  "sem.nominal_phrase",
+                  "sem.resolution_state",
+                  "sem.supplied_directive"
+                ]
+              },
+              {
+                "name": "syntax_to_plan",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "plan_refinement",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "plan_to_tool",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "tool_execution",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "result_to_reply",
+                "outputCount": 1,
+                "outputTypes": [
+                  "cnl.render"
+                ]
+              },
+              {
+                "name": "realization",
+                "outputCount": 1,
+                "outputTypes": [
+                  "chat.reply"
+                ]
+              },
+              {
+                "name": "session_export",
+                "outputCount": 0,
+                "outputTypes": []
+              }
+            ]
+          },
+          {
+            "id": "parcel-bullets",
+            "mode": "bullets",
+            "reader": "ok",
+            "status": "reshape_found",
+            "source": true,
+            "semantic": true,
+            "goal": true,
+            "tool": true,
+            "publicEffect": true,
+            "linkedEffect": true,
+            "exactReply": true,
+            "complete": true,
+            "stages": [
+              {
+                "name": "syntax_to_semantics",
+                "outputCount": 4,
+                "outputTypes": [
+                  "sem.nominal_phrase",
+                  "sem.supplied_directive"
+                ]
+              },
+              {
+                "name": "syntax_to_plan",
+                "outputCount": 1,
+                "outputTypes": [
+                  "plan.reshape_goal"
+                ]
+              },
+              {
+                "name": "plan_refinement",
+                "outputCount": 1,
+                "outputTypes": [
+                  "plan.reshape_step"
+                ]
+              },
+              {
+                "name": "plan_to_tool",
+                "outputCount": 1,
+                "outputTypes": [
+                  "tool.reshape"
+                ]
+              },
+              {
+                "name": "tool_execution",
+                "outputCount": 3,
+                "outputTypes": [
+                  "tool.reshape_result",
+                  "tool.reshape_unit"
+                ]
+              },
+              {
+                "name": "result_to_reply",
+                "outputCount": 1,
+                "outputTypes": [
+                  "cnl.render"
+                ]
+              },
+              {
+                "name": "realization",
+                "outputCount": 1,
+                "outputTypes": [
+                  "chat.reply"
+                ]
+              },
+              {
+                "name": "session_export",
+                "outputCount": 0,
+                "outputTypes": []
+              }
+            ]
+          },
+          {
+            "id": "numbered-duplicates",
+            "mode": "paragraph",
+            "reader": "ok",
+            "status": "reshape_found",
+            "source": true,
+            "semantic": true,
+            "goal": true,
+            "tool": true,
+            "publicEffect": true,
+            "linkedEffect": true,
+            "exactReply": true,
+            "complete": true,
+            "stages": [
+              {
+                "name": "syntax_to_semantics",
+                "outputCount": 6,
+                "outputTypes": [
+                  "sem.mention",
+                  "sem.nominal_phrase",
+                  "sem.resolution_state",
+                  "sem.supplied_directive"
+                ]
+              },
+              {
+                "name": "syntax_to_plan",
+                "outputCount": 1,
+                "outputTypes": [
+                  "plan.reshape_goal"
+                ]
+              },
+              {
+                "name": "plan_refinement",
+                "outputCount": 1,
+                "outputTypes": [
+                  "plan.reshape_step"
+                ]
+              },
+              {
+                "name": "plan_to_tool",
+                "outputCount": 1,
+                "outputTypes": [
+                  "tool.reshape"
+                ]
+              },
+              {
+                "name": "tool_execution",
+                "outputCount": 4,
+                "outputTypes": [
+                  "tool.reshape_result",
+                  "tool.reshape_unit"
+                ]
+              },
+              {
+                "name": "result_to_reply",
+                "outputCount": 1,
+                "outputTypes": [
+                  "cnl.render"
+                ]
+              },
+              {
+                "name": "realization",
+                "outputCount": 1,
+                "outputTypes": [
+                  "chat.reply"
+                ]
+              },
+              {
+                "name": "session_export",
+                "outputCount": 0,
+                "outputTypes": []
+              }
+            ]
+          },
+          {
+            "id": "three-sentences-follow",
+            "mode": "bullets",
+            "reader": "ok",
+            "status": "reshape_found",
+            "source": true,
+            "semantic": true,
+            "goal": true,
+            "tool": true,
+            "publicEffect": true,
+            "linkedEffect": true,
+            "exactReply": true,
+            "complete": true,
+            "stages": [
+              {
+                "name": "syntax_to_semantics",
+                "outputCount": 3,
+                "outputTypes": [
+                  "sem.nominal_phrase",
+                  "sem.supplied_directive"
+                ]
+              },
+              {
+                "name": "syntax_to_plan",
+                "outputCount": 1,
+                "outputTypes": [
+                  "plan.reshape_goal"
+                ]
+              },
+              {
+                "name": "plan_refinement",
+                "outputCount": 1,
+                "outputTypes": [
+                  "plan.reshape_step"
+                ]
+              },
+              {
+                "name": "plan_to_tool",
+                "outputCount": 1,
+                "outputTypes": [
+                  "tool.reshape"
+                ]
+              },
+              {
+                "name": "tool_execution",
+                "outputCount": 4,
+                "outputTypes": [
+                  "tool.reshape_result",
+                  "tool.reshape_unit"
+                ]
+              },
+              {
+                "name": "result_to_reply",
+                "outputCount": 1,
+                "outputTypes": [
+                  "cnl.render"
+                ]
+              },
+              {
+                "name": "realization",
+                "outputCount": 1,
+                "outputTypes": [
+                  "chat.reply"
+                ]
+              },
+              {
+                "name": "session_export",
+                "outputCount": 0,
+                "outputTypes": []
+              }
+            ]
+          },
+          {
+            "id": "quoted-label",
+            "mode": "control",
+            "reader": "ok",
+            "status": "unsupported",
+            "source": false,
+            "routed": false,
+            "control": "quoted-request",
+            "complete": true,
+            "stages": [
+              {
+                "name": "syntax_to_semantics",
+                "outputCount": 2,
+                "outputTypes": [
+                  "sem.nominal_phrase"
+                ]
+              },
+              {
+                "name": "syntax_to_plan",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "plan_refinement",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "plan_to_tool",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "tool_execution",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "result_to_reply",
+                "outputCount": 1,
+                "outputTypes": [
+                  "cnl.render"
+                ]
+              },
+              {
+                "name": "realization",
+                "outputCount": 1,
+                "outputTypes": [
+                  "chat.reply"
+                ]
+              },
+              {
+                "name": "session_export",
+                "outputCount": 0,
+                "outputTypes": []
+              }
+            ]
+          },
+          {
+            "id": "negated-memo",
+            "mode": "control",
+            "reader": "ok",
+            "status": "unsupported",
+            "source": true,
+            "routed": false,
+            "control": "negated-operation",
+            "complete": true,
+            "stages": [
+              {
+                "name": "syntax_to_semantics",
+                "outputCount": 1,
+                "outputTypes": [
+                  "sem.nominal_phrase"
+                ]
+              },
+              {
+                "name": "syntax_to_plan",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "plan_refinement",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "plan_to_tool",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "tool_execution",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "result_to_reply",
+                "outputCount": 1,
+                "outputTypes": [
+                  "cnl.render"
+                ]
+              },
+              {
+                "name": "realization",
+                "outputCount": 1,
+                "outputTypes": [
+                  "chat.reply"
+                ]
+              },
+              {
+                "name": "session_export",
+                "outputCount": 0,
+                "outputTypes": []
+              }
+            ]
+          },
+          {
+            "id": "absent-copy",
+            "mode": "control",
+            "reader": "ok",
+            "status": "unsupported",
+            "source": false,
+            "routed": false,
+            "control": "no-supplied-source",
+            "complete": true,
+            "stages": [
+              {
+                "name": "syntax_to_semantics",
+                "outputCount": 2,
+                "outputTypes": [
+                  "sem.nominal_phrase"
+                ]
+              },
+              {
+                "name": "syntax_to_plan",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "plan_refinement",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "plan_to_tool",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "tool_execution",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "result_to_reply",
+                "outputCount": 1,
+                "outputTypes": [
+                  "cnl.render"
+                ]
+              },
+              {
+                "name": "realization",
+                "outputCount": 1,
+                "outputTypes": [
+                  "chat.reply"
+                ]
+              },
+              {
+                "name": "session_export",
+                "outputCount": 0,
+                "outputTypes": []
+              }
+            ]
+          },
+          {
+            "id": "duplicate-label-comparison",
+            "mode": "control",
+            "reader": "ok",
+            "status": "unsupported",
+            "source": false,
+            "routed": false,
+            "control": "duplicate-mention-not-selection",
+            "complete": true,
+            "stages": [
+              {
+                "name": "syntax_to_semantics",
+                "outputCount": 5,
+                "outputTypes": [
+                  "sem.mention",
+                  "sem.nominal_phrase",
+                  "sem.resolution_state"
+                ]
+              },
+              {
+                "name": "syntax_to_plan",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "plan_refinement",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "plan_to_tool",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "tool_execution",
+                "outputCount": 0,
+                "outputTypes": []
+              },
+              {
+                "name": "result_to_reply",
+                "outputCount": 1,
+                "outputTypes": [
+                  "cnl.render"
+                ]
+              },
+              {
+                "name": "realization",
+                "outputCount": 1,
+                "outputTypes": [
+                  "chat.reply"
+                ]
+              },
+              {
+                "name": "session_export",
+                "outputCount": 0,
+                "outputTypes": []
+              }
+            ]
+          }
+        ]
+      },
+      "fixedReaderCandidate": {
+        "parseDigest": "9470a6ca3d6cd5515e7bb38769d3430acfc1fc5bbf11335b1d8527527f4d2c11",
+        "changedRows": [],
+        "counts": {
+          "extract": {
+            "turns": 5,
+            "readerUnscored": 0,
+            "source": 4,
+            "semantic": 4,
+            "goal": 4,
+            "tool": 4,
+            "publicEffect": 4,
+            "complete": 4
+          },
+          "edit": {
+            "turns": 2,
+            "readerUnscored": 0,
+            "source": 2,
+            "semantic": 2,
+            "goal": 2,
+            "tool": 2,
+            "publicEffect": 1,
+            "complete": 1
+          },
+          "shorten": {
+            "turns": 1,
+            "readerUnscored": 0,
+            "source": 1,
+            "semantic": 1,
+            "goal": 0,
+            "tool": 0,
+            "publicEffect": 0,
+            "complete": 0
+          },
+          "bullets": {
+            "turns": 2,
+            "readerUnscored": 0,
+            "source": 2,
+            "semantic": 2,
+            "goal": 2,
+            "tool": 2,
+            "publicEffect": 2,
+            "complete": 2
+          },
+          "paragraph": {
+            "turns": 1,
+            "readerUnscored": 0,
+            "source": 1,
+            "semantic": 1,
+            "goal": 1,
+            "tool": 1,
+            "publicEffect": 1,
+            "complete": 1
+          },
+          "control": {
+            "turns": 4,
+            "readerUnscored": 0,
+            "source": 1,
+            "semantic": 0,
+            "goal": 0,
+            "tool": 0,
+            "publicEffect": 0,
+            "complete": 4
+          }
+        }
+      },
+      "candidate": {
+        "parseDigest": "539f1f1a69403ff3648254a36b8918472512c2862c9cade2b60720f57fb3033f",
+        "changedRows": [
+          {
+            "id": "selector-mentioned-in-source",
+            "mode": "extract",
+            "reader": "ok",
+            "status": "extract_found",
+            "source": true,
+            "semantic": true,
+            "goal": true,
+            "tool": true,
+            "publicEffect": true,
+            "linkedEffect": true,
+            "exactReply": false,
+            "budget": {
+              "expected": 1,
+              "exact": true
+            },
+            "complete": false,
+            "stages": [
+              {
+                "name": "syntax_to_semantics",
+                "outputCount": 6,
+                "outputTypes": [
+                  "sem.mention",
+                  "sem.nominal_phrase",
+                  "sem.resolution_state",
+                  "sem.supplied_directive"
+                ]
+              },
+              {
+                "name": "syntax_to_plan",
+                "outputCount": 1,
+                "outputTypes": [
+                  "plan.extract_goal"
+                ]
+              },
+              {
+                "name": "plan_refinement",
+                "outputCount": 1,
+                "outputTypes": [
+                  "plan.extract_step"
+                ]
+              },
+              {
+                "name": "plan_to_tool",
+                "outputCount": 1,
+                "outputTypes": [
+                  "tool.segment_extract"
+                ]
+              },
+              {
+                "name": "tool_execution",
+                "outputCount": 6,
+                "outputTypes": [
+                  "tool.extract_result",
+                  "tool.extract_score",
+                  "tool.extract_selection",
+                  "tool.source_sentence"
+                ]
+              },
+              {
+                "name": "result_to_reply",
+                "outputCount": 1,
+                "outputTypes": [
+                  "cnl.render"
+                ]
+              },
+              {
+                "name": "realization",
+                "outputCount": 1,
+                "outputTypes": [
+                  "chat.reply"
+                ]
+              },
+              {
+                "name": "session_export",
+                "outputCount": 1,
+                "outputTypes": [
+                  "session.artifact"
+                ]
+              }
+            ]
+          }
+        ],
+        "counts": {
+          "extract": {
+            "turns": 5,
+            "readerUnscored": 0,
+            "source": 5,
+            "semantic": 5,
+            "goal": 5,
+            "tool": 5,
+            "publicEffect": 5,
+            "complete": 4
+          },
+          "edit": {
+            "turns": 2,
+            "readerUnscored": 0,
+            "source": 2,
+            "semantic": 2,
+            "goal": 2,
+            "tool": 2,
+            "publicEffect": 1,
+            "complete": 1
+          },
+          "shorten": {
+            "turns": 1,
+            "readerUnscored": 0,
+            "source": 1,
+            "semantic": 1,
+            "goal": 0,
+            "tool": 0,
+            "publicEffect": 0,
+            "complete": 0
+          },
+          "bullets": {
+            "turns": 2,
+            "readerUnscored": 0,
+            "source": 2,
+            "semantic": 2,
+            "goal": 2,
+            "tool": 2,
+            "publicEffect": 2,
+            "complete": 2
+          },
+          "paragraph": {
+            "turns": 1,
+            "readerUnscored": 0,
+            "source": 1,
+            "semantic": 1,
+            "goal": 1,
+            "tool": 1,
+            "publicEffect": 1,
+            "complete": 1
+          },
+          "control": {
+            "turns": 4,
+            "readerUnscored": 0,
+            "source": 1,
+            "semantic": 0,
+            "goal": 0,
+            "tool": 0,
+            "publicEffect": 0,
+            "complete": 4
+          }
+        }
+      }
+    },
+    "reshape": {
+      "baseline": {
+        "goldDigest": "f804c8d4fb13de83ef4066b81433999f4239f903a7b2b7b8f6dee5ace0fe94f9",
+        "parseDigest": "15c17d1b32b5bacc116820e4f841b59e421aaaee3c8f044e82ee97240b3d25ed",
+        "positive": {
+          "total": 8,
+          "readerUnscored": 0,
+          "source": 8,
+          "planned": 8,
+          "complete": 7
+        },
+        "controls": {
+          "total": 5,
+          "readerUnscored": 0,
+          "source": 2,
+          "planned": 2,
+          "complete": 5
+        },
+        "results": [
+          {
+            "id": "lockers-bullets",
+            "reader": "ok",
+            "status": "reshape_found",
+            "source": true,
+            "planned": true,
+            "backed": true,
+            "exactSource": true,
+            "wording": true,
+            "units": true,
+            "complete": true,
+            "stages": [
+              {
+                "name": "syntax_to_semantics",
+                "outputTypes": [
+                  "sem.mention",
+                  "sem.nominal_phrase",
+                  "sem.resolution_state",
+                  "sem.supplied_directive"
+                ]
+              },
+              {
+                "name": "syntax_to_plan",
+                "outputTypes": [
+                  "plan.reshape_goal"
+                ]
+              },
+              {
+                "name": "plan_refinement",
+                "outputTypes": [
+                  "plan.reshape_step"
+                ]
+              },
+              {
+                "name": "plan_to_tool",
+                "outputTypes": [
+                  "tool.reshape"
+                ]
+              },
+              {
+                "name": "tool_execution",
+                "outputTypes": [
+                  "tool.reshape_result",
+                  "tool.reshape_unit"
+                ]
+              },
+              {
+                "name": "result_to_reply",
+                "outputTypes": [
+                  "cnl.render"
+                ]
+              },
+              {
+                "name": "realization",
+                "outputTypes": [
+                  "chat.reply"
+                ]
+              },
+              {
+                "name": "session_export",
+                "outputTypes": []
+              }
+            ]
+          },
+          {
+            "id": "survey-bullets",
+            "reader": "ok",
+            "status": "reshape_found",
+            "source": true,
+            "planned": true,
+            "backed": true,
+            "exactSource": true,
+            "wording": true,
+            "units": true,
+            "complete": true,
+            "stages": [
+              {
+                "name": "syntax_to_semantics",
+                "outputTypes": [
+                  "sem.mention",
+                  "sem.nominal_phrase",
+                  "sem.resolution_state",
+                  "sem.supplied_directive"
+                ]
+              },
+              {
+                "name": "syntax_to_plan",
+                "outputTypes": [
+                  "plan.reshape_goal"
+                ]
+              },
+              {
+                "name": "plan_refinement",
+                "outputTypes": [
+                  "plan.reshape_step"
+                ]
+              },
+              {
+                "name": "plan_to_tool",
+                "outputTypes": [
+                  "tool.reshape"
+                ]
+              },
+              {
+                "name": "tool_execution",
+                "outputTypes": [
+                  "tool.reshape_result",
+                  "tool.reshape_unit"
+                ]
+              },
+              {
+                "name": "result_to_reply",
+                "outputTypes": [
+                  "cnl.render"
+                ]
+              },
+              {
+                "name": "realization",
+                "outputTypes": [
+                  "chat.reply"
+                ]
+              },
+              {
+                "name": "session_export",
+                "outputTypes": []
+              }
+            ]
+          },
+          {
+            "id": "repeat-bullets",
+            "reader": "ok",
+            "status": "reshape_found",
+            "source": true,
+            "planned": true,
+            "backed": true,
+            "exactSource": true,
+            "wording": true,
+            "units": true,
+            "complete": true,
+            "stages": [
+              {
+                "name": "syntax_to_semantics",
+                "outputTypes": [
+                  "sem.nominal_phrase",
+                  "sem.supplied_directive"
+                ]
+              },
+              {
+                "name": "syntax_to_plan",
+                "outputTypes": [
+                  "plan.reshape_goal"
+                ]
+              },
+              {
+                "name": "plan_refinement",
+                "outputTypes": [
+                  "plan.reshape_step"
+                ]
+              },
+              {
+                "name": "plan_to_tool",
+                "outputTypes": [
+                  "tool.reshape"
+                ]
+              },
+              {
+                "name": "tool_execution",
+                "outputTypes": [
+                  "tool.reshape_result",
+                  "tool.reshape_unit"
+                ]
+              },
+              {
+                "name": "result_to_reply",
+                "outputTypes": [
+                  "cnl.render"
+                ]
+              },
+              {
+                "name": "realization",
+                "outputTypes": [
+                  "chat.reply"
+                ]
+              },
+              {
+                "name": "session_export",
+                "outputTypes": []
+              }
+            ]
+          },
+          {
+            "id": "decimal-bullets",
+            "reader": "ok",
+            "status": "reshape_found",
+            "source": true,
+            "planned": true,
+            "backed": true,
+            "exactSource": true,
+            "wording": true,
+            "units": true,
+            "complete": true,
+            "stages": [
+              {
+                "name": "syntax_to_semantics",
+                "outputTypes": [
+                  "sem.mention",
+                  "sem.nominal_phrase",
+                  "sem.reference_site",
+                  "sem.resolution_state",
+                  "sem.supplied_directive"
+                ]
+              },
+              {
+                "name": "syntax_to_plan",
+                "outputTypes": [
+                  "plan.reshape_goal"
+                ]
+              },
+              {
+                "name": "plan_refinement",
+                "outputTypes": [
+                  "plan.reshape_step"
+                ]
+              },
+              {
+                "name": "plan_to_tool",
+                "outputTypes": [
+                  "tool.reshape"
+                ]
+              },
+              {
+                "name": "tool_execution",
+                "outputTypes": [
+                  "tool.reshape_result",
+                  "tool.reshape_unit"
+                ]
+              },
+              {
+                "name": "result_to_reply",
+                "outputTypes": [
+                  "cnl.render"
+                ]
+              },
+              {
+                "name": "realization",
+                "outputTypes": [
+                  "chat.reply"
+                ]
+              },
+              {
+                "name": "session_export",
+                "outputTypes": []
+              }
+            ]
+          },
+          {
+            "id": "quoted-crlf-bullets",
+            "reader": "ok",
+            "status": "reshape_unsupported",
+            "source": true,
+            "planned": true,
+            "backed": false,
+            "exactSource": true,
+            "wording": false,
+            "units": false,
+            "complete": false,
+            "stages": [
+              {
+                "name": "syntax_to_semantics",
+                "outputTypes": [
+                  "sem.mention",
+                  "sem.nominal_phrase",
+                  "sem.resolution_state",
+                  "sem.supplied_directive"
+                ]
+              },
+              {
+                "name": "syntax_to_plan",
+                "outputTypes": [
+                  "plan.reshape_goal"
+                ]
+              },
+              {
+                "name": "plan_refinement",
+                "outputTypes": [
+                  "plan.reshape_step"
+                ]
+              },
+              {
+                "name": "plan_to_tool",
+                "outputTypes": [
+                  "tool.reshape"
+                ]
+              },
+              {
+                "name": "tool_execution",
+                "outputTypes": [
+                  "tool.reshape_result"
+                ]
+              },
+              {
+                "name": "result_to_reply",
+                "outputTypes": [
+                  "cnl.render"
+                ]
+              },
+              {
+                "name": "realization",
+                "outputTypes": [
+                  "chat.reply"
+                ]
+              },
+              {
+                "name": "session_export",
+                "outputTypes": []
+              }
+            ]
+          },
+          {
+            "id": "valves-paragraph",
+            "reader": "ok",
+            "status": "reshape_found",
+            "source": true,
+            "planned": true,
+            "backed": true,
+            "exactSource": true,
+            "wording": true,
+            "units": true,
+            "complete": true,
+            "stages": [
+              {
+                "name": "syntax_to_semantics",
+                "outputTypes": [
+                  "sem.nominal_phrase",
+                  "sem.supplied_directive"
+                ]
+              },
+              {
+                "name": "syntax_to_plan",
+                "outputTypes": [
+                  "plan.reshape_goal"
+                ]
+              },
+              {
+                "name": "plan_refinement",
+                "outputTypes": [
+                  "plan.reshape_step"
+                ]
+              },
+              {
+                "name": "plan_to_tool",
+                "outputTypes": [
+                  "tool.reshape"
+                ]
+              },
+              {
+                "name": "tool_execution",
+                "outputTypes": [
+                  "tool.reshape_result",
+                  "tool.reshape_unit"
+                ]
+              },
+              {
+                "name": "result_to_reply",
+                "outputTypes": [
+                  "cnl.render"
+                ]
+              },
+              {
+                "name": "realization",
+                "outputTypes": [
+                  "chat.reply"
+                ]
+              },
+              {
+                "name": "session_export",
+                "outputTypes": []
+              }
+            ]
+          },
+          {
+            "id": "accented-crlf-paragraph",
+            "reader": "ok",
+            "status": "reshape_found",
+            "source": true,
+            "planned": true,
+            "backed": true,
+            "exactSource": true,
+            "wording": true,
+            "units": true,
+            "complete": true,
+            "stages": [
+              {
+                "name": "syntax_to_semantics",
+                "outputTypes": [
+                  "sem.mention",
+                  "sem.nominal_phrase",
+                  "sem.resolution_state",
+                  "sem.supplied_directive"
+                ]
+              },
+              {
+                "name": "syntax_to_plan",
+                "outputTypes": [
+                  "plan.reshape_goal"
+                ]
+              },
+              {
+                "name": "plan_refinement",
+                "outputTypes": [
+                  "plan.reshape_step"
+                ]
+              },
+              {
+                "name": "plan_to_tool",
+                "outputTypes": [
+                  "tool.reshape"
+                ]
+              },
+              {
+                "name": "tool_execution",
+                "outputTypes": [
+                  "tool.reshape_result",
+                  "tool.reshape_unit"
+                ]
+              },
+              {
+                "name": "result_to_reply",
+                "outputTypes": [
+                  "cnl.render"
+                ]
+              },
+              {
+                "name": "realization",
+                "outputTypes": [
+                  "chat.reply"
+                ]
+              },
+              {
+                "name": "session_export",
+                "outputTypes": []
+              }
+            ]
+          },
+          {
+            "id": "quoted-paragraph",
+            "reader": "ok",
+            "status": "reshape_found",
+            "source": true,
+            "planned": true,
+            "backed": true,
+            "exactSource": true,
+            "wording": true,
+            "units": true,
+            "complete": true,
+            "stages": [
+              {
+                "name": "syntax_to_semantics",
+                "outputTypes": [
+                  "sem.nominal_phrase",
+                  "sem.supplied_directive"
+                ]
+              },
+              {
+                "name": "syntax_to_plan",
+                "outputTypes": [
+                  "plan.reshape_goal"
+                ]
+              },
+              {
+                "name": "plan_refinement",
+                "outputTypes": [
+                  "plan.reshape_step"
+                ]
+              },
+              {
+                "name": "plan_to_tool",
+                "outputTypes": [
+                  "tool.reshape"
+                ]
+              },
+              {
+                "name": "tool_execution",
+                "outputTypes": [
+                  "tool.reshape_result",
+                  "tool.reshape_unit"
+                ]
+              },
+              {
+                "name": "result_to_reply",
+                "outputTypes": [
+                  "cnl.render"
+                ]
+              },
+              {
+                "name": "realization",
+                "outputTypes": [
+                  "chat.reply"
+                ]
+              },
+              {
+                "name": "session_export",
+                "outputTypes": []
+              }
+            ]
+          },
+          {
+            "id": "wrong-count",
+            "reader": "ok",
+            "status": "reshape_count_mismatch",
+            "source": true,
+            "planned": true,
+            "backed": false,
+            "control": "source-unit-count",
+            "complete": true,
+            "stages": [
+              {
+                "name": "syntax_to_semantics",
+                "outputTypes": [
+                  "sem.mention",
+                  "sem.nominal_phrase",
+                  "sem.resolution_state",
+                  "sem.supplied_directive"
+                ]
+              },
+              {
+                "name": "syntax_to_plan",
+                "outputTypes": [
+                  "plan.reshape_goal"
+                ]
+              },
+              {
+                "name": "plan_refinement",
+                "outputTypes": [
+                  "plan.reshape_step"
+                ]
+              },
+              {
+                "name": "plan_to_tool",
+                "outputTypes": [
+                  "tool.reshape"
+                ]
+              },
+              {
+                "name": "tool_execution",
+                "outputTypes": [
+                  "tool.reshape_result"
+                ]
+              },
+              {
+                "name": "result_to_reply",
+                "outputTypes": [
+                  "cnl.render"
+                ]
+              },
+              {
+                "name": "realization",
+                "outputTypes": [
+                  "chat.reply"
+                ]
+              },
+              {
+                "name": "session_export",
+                "outputTypes": []
+              }
+            ]
+          },
+          {
+            "id": "simplify-and-format",
+            "reader": "ok",
+            "status": "unsupported",
+            "source": false,
+            "planned": false,
+            "backed": false,
+            "control": "compound-simplification",
+            "complete": true,
+            "stages": [
+              {
+                "name": "syntax_to_semantics",
+                "outputTypes": [
+                  "sem.mention",
+                  "sem.resolution_state"
+                ]
+              },
+              {
+                "name": "syntax_to_plan",
+                "outputTypes": []
+              },
+              {
+                "name": "plan_refinement",
+                "outputTypes": []
+              },
+              {
+                "name": "plan_to_tool",
+                "outputTypes": []
+              },
+              {
+                "name": "tool_execution",
+                "outputTypes": []
+              },
+              {
+                "name": "result_to_reply",
+                "outputTypes": [
+                  "cnl.render"
+                ]
+              },
+              {
+                "name": "realization",
+                "outputTypes": [
+                  "chat.reply"
+                ]
+              },
+              {
+                "name": "session_export",
+                "outputTypes": []
+              }
+            ]
+          },
+          {
+            "id": "skipped-ordinal",
+            "reader": "ok",
+            "status": "reshape_unsupported",
+            "source": true,
+            "planned": true,
+            "backed": false,
+            "control": "malformed-ordered-list",
+            "complete": true,
+            "stages": [
+              {
+                "name": "syntax_to_semantics",
+                "outputTypes": [
+                  "sem.mention",
+                  "sem.nominal_phrase",
+                  "sem.resolution_state",
+                  "sem.supplied_directive"
+                ]
+              },
+              {
+                "name": "syntax_to_plan",
+                "outputTypes": [
+                  "plan.reshape_goal"
+                ]
+              },
+              {
+                "name": "plan_refinement",
+                "outputTypes": [
+                  "plan.reshape_step"
+                ]
+              },
+              {
+                "name": "plan_to_tool",
+                "outputTypes": [
+                  "tool.reshape"
+                ]
+              },
+              {
+                "name": "tool_execution",
+                "outputTypes": [
+                  "tool.reshape_result"
+                ]
+              },
+              {
+                "name": "result_to_reply",
+                "outputTypes": [
+                  "cnl.render"
+                ]
+              },
+              {
+                "name": "realization",
+                "outputTypes": [
+                  "chat.reply"
+                ]
+              },
+              {
+                "name": "session_export",
+                "outputTypes": []
+              }
+            ]
+          },
+          {
+            "id": "missing-passage",
+            "reader": "ok",
+            "status": "unsupported",
+            "source": false,
+            "planned": false,
+            "backed": false,
+            "control": "missing-source",
+            "complete": true,
+            "stages": [
+              {
+                "name": "syntax_to_semantics",
+                "outputTypes": [
+                  "sem.nominal_phrase"
+                ]
+              },
+              {
+                "name": "syntax_to_plan",
+                "outputTypes": []
+              },
+              {
+                "name": "plan_refinement",
+                "outputTypes": []
+              },
+              {
+                "name": "plan_to_tool",
+                "outputTypes": []
+              },
+              {
+                "name": "tool_execution",
+                "outputTypes": []
+              },
+              {
+                "name": "result_to_reply",
+                "outputTypes": [
+                  "cnl.render"
+                ]
+              },
+              {
+                "name": "realization",
+                "outputTypes": [
+                  "chat.reply"
+                ]
+              },
+              {
+                "name": "session_export",
+                "outputTypes": []
+              }
+            ]
+          },
+          {
+            "id": "quoted-directive",
+            "reader": "ok",
+            "status": "unsupported",
+            "source": false,
+            "planned": false,
+            "backed": false,
+            "control": "quoted-directive",
+            "complete": true,
+            "stages": [
+              {
+                "name": "syntax_to_semantics",
+                "outputTypes": [
+                  "sem.nominal_phrase"
+                ]
+              },
+              {
+                "name": "syntax_to_plan",
+                "outputTypes": []
+              },
+              {
+                "name": "plan_refinement",
+                "outputTypes": []
+              },
+              {
+                "name": "plan_to_tool",
+                "outputTypes": []
+              },
+              {
+                "name": "tool_execution",
+                "outputTypes": []
+              },
+              {
+                "name": "result_to_reply",
+                "outputTypes": [
+                  "cnl.render"
+                ]
+              },
+              {
+                "name": "realization",
+                "outputTypes": [
+                  "chat.reply"
+                ]
+              },
+              {
+                "name": "session_export",
+                "outputTypes": []
+              }
+            ]
+          }
+        ]
+      },
+      "fixedReaderCandidate": {
+        "parseDigest": "15c17d1b32b5bacc116820e4f841b59e421aaaee3c8f044e82ee97240b3d25ed",
+        "changedRows": []
+      },
+      "candidate": {
+        "parseDigest": "15c17d1b32b5bacc116820e4f841b59e421aaaee3c8f044e82ee97240b3d25ed",
+        "changedRows": []
+      }
+    }
+  }
+}

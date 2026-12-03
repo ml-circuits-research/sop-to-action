@@ -26,8 +26,8 @@ Declares how the reader separates an opted-in directive from a supplied passage.
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
-| `purpose` | 1 | atom | Consumer of the envelope. Installed values are `extract`, `edit`, `reshape`, and `document`. |
-| `directive_role` | 0–1 | `affirmative_operation` | Allows the shared rules to attest an affirmative imperative or second-person modal instruction over the bounded passage. Edit, extract, and reshape opt in. A layout alone determines source boundaries. |
+| `purpose` | 1 | atom | Consumer of the envelope. Installed values are `extract`, `edit`, `reshape`, `nominal_operation`, and `document`. |
+| `directive_role` | 0–1 | `affirmative_operation` | Allows the shared rules to attest an affirmative imperative or second-person modal instruction over the bounded passage. Edit, extract, reshape, and nominal operations opt in. A layout alone determines source boundaries. |
 | `verb` | 1+ | string | Lowercase opening verb that opts into this boundary. |
 | `prefix` | 0+ | string | Lowercase phrase of one to four words permitted before the verb, such as `please` or `could you`. |
 | `marker_slot` | 0+ | ref to `nlu.marker_slot` | Ordered word slots defining the source marker. |
@@ -39,6 +39,7 @@ Declares how the reader separates an opted-in directive from a supplied passage.
 | `activation` | 0–1 | `separator` | Reserve the configured opening only when punctuation or a configured layout delimiter is present. An omitted value reserves the opening even when a delimiter is missing. |
 | `max_header` | 1 | integer 1–1,024 | Longest directive before the separator, in UTF-16 code units. |
 | `family` | 0–1 | atom | Optional group of compatible operations. Edit and reshape share `transform`; each consumer independently proves its operation and constraints. |
+| `opener_frame` | 0+ | ref to `nlu.opener_frame` | Alternative sequences after the opening verb that qualify an otherwise valid source boundary. Matching keeps all directive words in the parsed header. |
 
 ### `nlu.source_layout`
 
@@ -50,6 +51,14 @@ Shared admission policy for editing and extractive summarization. Layout establi
 | `form` | 0+ | `line`, `question_line` | Optional LF or CRLF separation. The question form omits the terminal question mark and any following horizontal whitespace from the parsed directive. |
 | `address` | 0+ | string | Lowercase opening phrase allowed before an envelope verb when a delimiter is present. The phrase remains in the parsed directive. |
 
+### `nlu.opener_frame`
+
+Restricts source admission for broadly used verbs such as “give” and “provide.” The ordered sequence must match at the start of the remaining header immediately after the verb.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `slot` | 1+ | ref to `nlu.marker_slot` | Ordered token classes to match. The classifier proceeds to ordinary syntax analysis after admission. |
+
 ### `nlu.marker_slot`
 
 One position in a source-marker grammar. For example, a modifier can admit “exact” or “following” and can be omitted. The containing envelope specifies the order.
@@ -58,6 +67,7 @@ One position in a source-marker grammar. For example, a modifier can admit “ex
 | --- | --- | --- | --- |
 | `token` | 1+ | string | Accepted lexical alternatives at this position. |
 | `optional` | 0–1 | boolean | Allows the entire position to be omitted. |
+| `numeric_suffix` | 0–1 | string | Literal lowercase hyphen suffix. Also permits a one- or two-digit positive integer immediately before that suffix in the slot. |
 
 ### `turn.context`
 
@@ -295,6 +305,58 @@ Recovers a source selector when the reader places a licensed source word in the 
 | `head_span` | 1 | ref to `turn.lexical_span` | Exact head of the source nominal. |
 | `marker_span` | 1 | ref to `turn.lexical_span` | Immediately following clause modifier licensed as part of the source selector. |
 
+### `ground.supplied_operation_policy`
+
+Maps a result noun to a supported operation and states how the noun can carry a count.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `artifact` | 1 | string | Result-noun head recognized by this policy. |
+| `operation` | 1 | `summary`, `bullet_list` | Operation chosen by the policy. |
+| `unit` | 1 | string | Unit paired with an embedded cardinal in the result noun. |
+| `default_budget` | 0–1 | boolean | Permits the result noun without an embedded count. A separate budget may still be present. |
+
+### `ground.supplied_operation_object`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `artifact` | 1 | ref to `syntax.nominal` | Result nominal matching the declared noun and count form. |
+| `policy` | 1 | ref to `ground.supplied_operation_policy` | Policy used to classify the nominal. |
+| `token` | 0–1 | string | Embedded cardinal spelling, if specified. |
+
+### `ground.supplied_slot_span`
+
+Closes one optional role in the nominal request. When the role is present, the proof requires one same-turn span that agrees with the original syntax. When the role is absent, the proof carries no span.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `scope` | 1 | ref to `ground.request_shape` or `ground.supplied_operation_object` | Request shape for a recipient role or result nominal for an embedded count. |
+| `turn` | 1 | ref to `turn.input` | Turn in which the role was checked. |
+| `role` | 1 | `recipient`, `count` | Optional role discharged by this proof. |
+| `span` | 0–1 | ref to `turn.lexical_span` | Unique matching lexical occurrence, or absent when the role was omitted. |
+
+### `sem.supplied_nominal_operation`
+
+Evidence that a complement or recipient construction requests a declared result over the admitted source. The semantic role keeps the original result, participant, and source syntax. Operation-specific planning still checks the entire budget and remaining obligations.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `directive` | 1 | ref to `sem.supplied_directive` | Verified supplied directive licensing the nominal request. |
+| `turn` | 1 | ref to `turn.input` | Turn containing the directive and source. |
+| `passage` | 1 | ref to `turn.passage` | Source bytes admitted from that turn. |
+| `clause` | 1 | ref to `syntax.clause` | Outer directive that governs the request. |
+| `nominal` | 1 | ref to `syntax.nominal` | Source nominal selecting the passage. |
+| `edge` | 0–1 | ref to `syntax.relation` | Inherited source owner edge, populated with the same relation as `source_edge`. |
+| `frame` | 1 | ref to `ground.request_shape` | Exact complement and recipient roles selected by the declared form. |
+| `policy` | 1 | ref to `ground.supplied_operation_policy` | Result interpretation and unit policy. |
+| `artifact` | 1 | ref to `syntax.nominal` | Outer result nominal, such as “a two-bullet list.” |
+| `source_edge` | 1 | ref to `syntax.relation` | Owning “of” relation from the result nominal to the source. |
+| `artifact_span` | 1 | ref to `turn.lexical_span` | Aligned head of the result nominal. |
+| `marker_span` | 1 | ref to `turn.lexical_span` | Aligned source marker immediately following the result head. |
+| `source_span` | 1 | ref to `turn.lexical_span` | Aligned head of the selected source nominal. |
+| `recipient_span` | 0–1 | ref to `turn.lexical_span` | Aligned bare recipient of the request, when present. |
+| `count_span` | 0–1 | ref to `turn.lexical_span` | Aligned cardinal in the counted result nominal, when present. |
+
 ### `sem.supplied_relative`
 
 The source noun owns a neighboring closed relative such as “that follows” or “shown below.” The matcher preserves the original syntax and records lexical evidence from the admitted directive.
@@ -447,6 +509,7 @@ A shared grounding witness for a nonempty turn that passes the quotation-punctua
 | `layout` | 1 | `object`, `recipient_object`, `recipient_with_object` | An object complement, two ordered complements, or a recipient complement and an object governed by a `with` relation. |
 | `operation` | 1 | atom | Operation licensed by this frame. |
 | `object` | 0+ | string | Optional case-folded object heads that restrict the frame. |
+| `supplied_only` | 0–1 | boolean | Selects the supplied-directive grammar mode. A matching mode on the request form and head keeps ordinary request grammar separate. |
 
 ### `ground.request_head`
 
@@ -455,6 +518,7 @@ A shared grounding witness for a nonempty turn that passes the quotation-punctua
 | `source` | 1 | ref to `syntax.clause` | Imperative or modal interrogative that owns the request. |
 | `verb` | 1 | string | Folded verb admitted by the frame. |
 | `participant` | 0–1 | ref to `syntax.nominal` | Listener in the subject position of an admitted modal interrogative. |
+| `supplied_only` | 0–1 | boolean | Selects the supplied-directive grammar mode. A matching mode on the request form and head keeps ordinary request grammar separate. |
 
 ### `ground.outer_clause`
 
@@ -1072,6 +1136,10 @@ Grounding joins an explicit summary directive to an admitted passage. Refinement
 | `relative` | 0–1 | ref to `sem.supplied_relative` | Proof of the exact source-relative occurrence consumed by this request. |
 | `relative_clause` | 0+ | ref to `syntax.clause` | Source-relative clauses proven by the attached role. These are accounted for when checking the remaining clauses. |
 | `relative_edge` | 0+ | ref to `syntax.relation` | Owning source-relative edges. Remaining relations still require separate grounding. |
+| `nominal_operation` | 0–1 | ref to `sem.supplied_nominal_operation` | Bound nominal-operation proof when the request names the result. |
+| `artifact` | 0–1 | ref to `syntax.nominal` | Requested result nominal, such as “summary.” Its count or separate budget is resolved by the extraction planner. |
+| `participant` | 0+ | ref to `syntax.nominal` | Participants already discharged through the verified request frame. |
+| `source_edge` | 0+ | ref to `syntax.relation` | Closed source and recipient relations of the nominal-operation frame. |
 
 ### `ground.extract_limit`
 
@@ -1085,6 +1153,7 @@ Grounding joins an explicit summary directive to an admitted passage. Refinement
 | `selector` | 0–1 | ref to `sem.supplied_selector` | Aligned source selector consumed from the directive modifier when present. |
 | `relative` | 0–1 | ref to `sem.supplied_relative` | Proof of the exact source-relative occurrence consumed by this request. |
 | `attachment` | 0–1 | ref to `sem.supplied_attachment` | Original attachment given a task-output interpretation under the shared policy. |
+| `nominal_operation` | 0–1 | ref to `sem.supplied_nominal_operation` | Bound nominal-operation proof when the request names the result. |
 
 ### `ground.extract_number`
 
@@ -1422,6 +1491,7 @@ A template component located by its exact UTF-16 offsets in the render result.
 | `selector` | 0–1 | ref to `sem.supplied_selector` | Aligned source selector consumed from the directive modifier when present. |
 | `relative` | 0–1 | ref to `sem.supplied_relative` | Proof of the exact source-relative occurrence consumed by this request. |
 | `attachment` | 0–1 | ref to `sem.supplied_attachment` | Original attachment given a task-output interpretation under the shared policy. |
+| `nominal_operation` | 0–1 | ref to `sem.supplied_nominal_operation` | Bound nominal-operation proof when the request names the result. |
 
 ### `plan.extract_method`
 
@@ -2048,6 +2118,9 @@ Temporary witness for a verified directive with an owned source nominal and outp
 | `attachment` | 0–1 | ref to `sem.supplied_attachment` | Original attachment given a task-output interpretation under the shared policy. |
 | `relative_clause` | 0+ | ref to `syntax.clause` | Source-relative clauses proven by the attached role. These are accounted for when checking the remaining clauses. |
 | `relative_edge` | 0+ | ref to `syntax.relation` | Owning source-relative edges. Remaining relations still require separate grounding. |
+| `nominal_operation` | 0–1 | ref to `sem.supplied_nominal_operation` | Bound nominal-operation proof when the request names the result. |
+| `participant` | 0+ | ref to `syntax.nominal` | Participants already discharged through the verified request frame. |
+| `source_edge` | 0+ | ref to `syntax.relation` | Supplementary consumed relations from the nominal-operation frame, such as the recipient's “with” edge. The source attachment itself occupies the frame's `link` slot. |
 
 ### `ground.reshape_scope`
 
@@ -2063,6 +2136,7 @@ Closed syntax scope after accounting for the source, layout, and any supported e
 | `selector` | 0–1 | ref to `sem.supplied_selector` | Aligned source selector consumed from the directive modifier when present. |
 | `relative` | 0–1 | ref to `sem.supplied_relative` | Proof of the exact source-relative occurrence consumed by this request. |
 | `attachment` | 0–1 | ref to `sem.supplied_attachment` | Original attachment given a task-output interpretation under the shared policy. |
+| `nominal_operation` | 0–1 | ref to `sem.supplied_nominal_operation` | Bound nominal-operation proof when the request names the result. |
 
 ### `ground.reshape_preservation`
 
@@ -2096,6 +2170,7 @@ Proof that an explicit wording constraint is equivalent to keeping every source 
 | `selector` | 0–1 | ref to `sem.supplied_selector` | Aligned source selector consumed from the directive modifier when present. |
 | `relative` | 0–1 | ref to `sem.supplied_relative` | Proof of the exact source-relative occurrence consumed by this request. |
 | `attachment` | 0–1 | ref to `sem.supplied_attachment` | Original attachment given a task-output interpretation under the shared policy. |
+| `nominal_operation` | 0–1 | ref to `sem.supplied_nominal_operation` | Bound nominal-operation proof when the request names the result. |
 
 ### `plan.reshape_method`
 
