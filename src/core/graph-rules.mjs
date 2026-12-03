@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { ExecutionLimit } from './wave-executor.mjs';
 import { parseSop, tokenizeSop, readVal, writeVal, attrFirst, attrValues } from './sop.mjs';
 
-const inputOperators = new Set(['matches', 'capture', 'different', 'adjacent', 'outside', 'inside', 'before', 'range', 'less', 'starts_with']);
+const inputOperators = new Set(['matches', 'capture', 'different', 'adjacent', 'outside', 'inside', 'before', 'range', 'less', 'starts_with', 'matches_slice']);
 
 function integer(value) {
   return typeof value === 'string' && /^-?\d+$/u.test(value) ? BigInt(value) : null;
@@ -24,6 +24,7 @@ const nonscalarBindings = new WeakMap();
 // members of a bound list, and range.slot checks inclusive integer bounds.
 // next.slot reads an integer successor; length.slot reads a single decoded
 // value's UTF-16 length. starts_with.slot checks an exact literal prefix.
+// matches_slice.slot="?start ?end ?text" checks an exact scalar source interval.
 // field.var.slot reads the exact attribute named by an already bound slot variable.
 // capture.slot binds the named groups of a regular expression.
 // In outputs, refs.slot copies a bound list and words.slot joins text parts with spaces.
@@ -41,6 +42,10 @@ function selector(text, output = false) {
     const pair = operator === 'adjacent' ? value.v.trim().split(/\s+/u).filter(Boolean).map(readVal) : null;
     if (pair && (value.kind !== 'string' || pair.length !== 2 || pair.some(({ kind, v }) => kind !== 'var' || !v))) {
       throw new Error(`Adjacent selector requires two variables: ${text}`);
+    }
+    const slice = operator === 'matches_slice' && value.kind === 'string' ? tokenizeSop(value.v).map(readVal) : null;
+    if (operator === 'matches_slice' && (!slice || slice.length !== 3 || slice.some(({ kind, v }) => kind !== 'var' || !v))) {
+      throw new Error(`Slice selector requires three bound variables: ${text}`);
     }
     if (operator === 'before' && value.kind !== 'var') throw new Error(`Before selector requires a bound variable: ${text}`);
     if (operator === 'less' && (value.kind !== 'var' || !value.v)) {
@@ -62,7 +67,7 @@ function selector(text, output = false) {
         throw new Error(`Range selector requires two ordered integer bounds: ${text}`);
       }
     }
-    return { slot, operator, value, pair, regex, members, bounds };
+    return { slot, operator, value, pair, slice, regex, members, bounds };
   }));
   return { type: wire.type, fields };
 }
@@ -159,7 +164,7 @@ function* onFact(fact, fields, binding, index = 0) {
     yield binding;
     return;
   }
-  const { slot, operator, value, pair, regex, members, bounds } = field;
+  const { slot, operator, value, pair, slice, regex, members, bounds } = field;
   const variable = value.kind === 'var';
   const dynamic = /^(count\.)?field\.var\.(.+)$/u.exec(slot);
   const attribute = dynamic && binding.get(dynamic[2]);
@@ -176,6 +181,20 @@ function* onFact(fact, fields, binding, index = 0) {
     const prefix = variable ? binding.get(value.v) : value.v;
     if (values.length === 1 && typeof values[0] === 'string' && typeof prefix === 'string'
       && (!variable || !nonscalarBindings.get(binding)?.has(value.v)) && values[0].startsWith(prefix)) {
+      yield* onFact(fact, fields, binding, index + 1);
+    }
+    return;
+  }
+  if (operator === 'matches_slice') {
+    const parameters = slice.map(({ v }) => binding.get(v));
+    const start = orderedInteger(parameters[0]), end = orderedInteger(parameters[1]);
+    if (values.length !== 1 || typeof values[0] !== 'string' || typeof parameters[2] !== 'string'
+      || slice.some(({ v }) => nonscalarBindings.get(binding)?.has(v))
+      || start === null || end === null || start < 0n || end < start || end > BigInt(values[0].length)) return;
+    const source = values[0], low = Number(start), high = Number(end);
+    const safe = offset => !(source.charCodeAt(offset - 1) >= 0xd800 && source.charCodeAt(offset - 1) <= 0xdbff
+      && source.charCodeAt(offset) >= 0xdc00 && source.charCodeAt(offset) <= 0xdfff);
+    if (safe(low) && safe(high) && source.slice(low, high) === parameters[2]) {
       yield* onFact(fact, fields, binding, index + 1);
     }
     return;
