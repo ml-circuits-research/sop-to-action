@@ -5,10 +5,22 @@ import { runStageCase } from '../../stages/run.mjs';
 function relabel(wires, names) {
   return wires.map(wire => ({
     id: names.get(wire.id) ?? wire.id, type: wire.type,
-    attrs: Object.fromEntries(Object.entries(wire.attrs).map(([key, tokens]) => [key, tokens.map(token => {
-      const value = readVal(token);
-      return value.kind === 'ref' && names.has(value.v) ? writeVal(names.get(value.v), 'ref') : token;
-    })])),
+    attrs: Object.fromEntries(Object.entries(wire.attrs).map(([key, tokens]) => {
+      const relabeled = tokens.map(token => {
+        const value = readVal(token);
+        return value.kind === 'ref' && names.has(value.v) ? writeVal(names.get(value.v), 'ref') : token;
+      });
+      // These two slots store reference sets in the collector's ID order.
+      // The bijection changes that order without changing any membership.
+      if (wire.type === 'sem.surface_relation' && (key === 'path' || key === 'edge_path')) {
+        relabeled.sort((a, b) => {
+          const left = readVal(a).v;
+          const right = readVal(b).v;
+          return left < right ? -1 : left > right ? 1 : 0;
+        });
+      }
+      return [key, relabeled];
+    })),
   }));
 }
 

@@ -4,6 +4,8 @@ title: Answer obligations across capabilities
 
 # Answer obligations across capabilities
 
+The subsequent surface-role iteration raises eligible formatted delivery on this panel from 0/4 to 1/4, with its standalone and negative verdicts retained. The measurements below record the original answer-obligation iteration. [Current surface-role results and exact source projections](surface-roles.md)
+
 An answer instruction is a constraint on a result produced for a particular request. It must not supply a missing fact, change a numeric value, shorten an indivisible name or authorize another action. The shared mechanism supports typed presentation obligations for factual lookup, arithmetic and literal text transformations. Its English vocabulary and capability eligibility are SOP data. Native code verifies source geometry and complete result shape.
 
 ## Separate, testable boundaries

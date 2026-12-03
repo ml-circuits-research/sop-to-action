@@ -1,34 +1,34 @@
 {
   "summary": {
     "baseline": {
-      "total": 78,
-      "preserved": 78,
-      "positiveGold": 58,
-      "positiveGoldPreserved": 58
+      "total": 81,
+      "preserved": 81,
+      "positiveGold": 61,
+      "positiveGoldPreserved": 61
     },
     "renamed": {
-      "total": 78,
-      "preserved": 78,
-      "positiveGold": 58,
-      "positiveGoldPreserved": 58
+      "total": 81,
+      "preserved": 81,
+      "positiveGold": 61,
+      "positiveGoldPreserved": 61
     },
     "reordered": {
-      "total": 78,
-      "preserved": 78,
-      "positiveGold": 58,
-      "positiveGoldPreserved": 58
+      "total": 81,
+      "preserved": 81,
+      "positiveGold": 61,
+      "positiveGoldPreserved": 61
     },
     "both": {
-      "total": 78,
-      "preserved": 78,
-      "positiveGold": 58,
-      "positiveGoldPreserved": 58
+      "total": 81,
+      "preserved": 81,
+      "positiveGold": 61,
+      "positiveGoldPreserved": 61
     },
     "crossedOccurrence": {
-      "total": 52,
-      "preserved": 27,
-      "positiveGold": 40,
-      "positiveGoldPreserved": 15
+      "total": 55,
+      "preserved": 30,
+      "positiveGold": 43,
+      "positiveGoldPreserved": 18
     }
   },
   "results": [
@@ -61,7 +61,7 @@
     },
     {
       "id": "syntax_to_semantics/answer-obligation/unrecognized-unit-is-not-a-format-proof",
-      "expectsOutputs": false,
+      "expectsOutputs": true,
       "baseline": true,
       "renamed": true,
       "reordered": true,
@@ -70,6 +70,33 @@
     },
     {
       "id": "syntax_to_semantics/answer-obligation/negative-instruction-is-not-a-format-proof",
+      "expectsOutputs": false,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": true
+    },
+    {
+      "id": "syntax_to_semantics/answer-obligation/same-component-surface-owner",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": true
+    },
+    {
+      "id": "syntax_to_semantics/answer-obligation/new-surface-verb-from-policy",
+      "expectsOutputs": true,
+      "baseline": true,
+      "renamed": true,
+      "reordered": true,
+      "both": true,
+      "crossedOccurrence": true
+    },
+    {
+      "id": "syntax_to_semantics/answer-obligation/same-action-without-policy-is-open",
       "expectsOutputs": false,
       "baseline": true,
       "renamed": true,

@@ -67,3 +67,8 @@ The independent panel has 23 authored English turns: seven working standalone re
 On the previous 24-turn panel, eligible formatted delivery rises from 0/4 to 1/4, with all five successful standalone requests and ten controls retained. Its two formatted requests without a working standalone baseline remain unproven. A composite capital now produces an explicit format mismatch; missing and ambiguous values produce their own statuses. The previous 13 typed cases keep the same delivery identities. These authored panels show a retrieval gain; they do not establish a new conversational arithmetic or text gain.
 
 In one local snapshot replay, the new 23-turn panel has p50 90.2 ms and p95 179.8 ms per turn, versus baseline 77.4 and 116.4 ms. Timings exclude startup, live reader capture and scoring; concurrent machine work limits conclusions about the difference. No LLM judge runs during these checks.
+
+
+The final program passes 386 tests and 1,504 intermediate cases. All 81 semantic fixtures preserve their expected observations under address renaming, wire listing reversal and both changes. The two path fields are set inventories with canonical ID serialization; the bijection re-sorts only these sets, retaining exact membership and cardinality. Ordered syntax fields retain their original order.
+
+The final broad replay preserves all 1,368 public responses and statuses, with 46 complete stage paths. All 138 earlier supplied-text cases retain their verdicts and admission geometry. These results bound the observed change to the authored transfer panels. [Frozen report and replay commands](https://github.com/ml-circuits-research/sop-to-action/tree/main/eval/fixtures/surface-role-transfer)
