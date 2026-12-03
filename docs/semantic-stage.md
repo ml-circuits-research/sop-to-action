@@ -157,6 +157,12 @@ The stage retains the existing candidate set and ambiguity state and publishes r
 
 Pass the native formalizer wires to `interpretSemanticGoals(nativeWires)`. When prior conversation circuits are available, supply them through typed context or use `createNativeSemanticSession` with an in-memory or SQLite history. A goal hypothesis cites its native clause. An observed predicate can remain semantically unclassified. Additional candidate scopes remain inspectable; a hypothesis supplies no execution authority. [Standalone API](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/semantics/src/interpret-goals.md) · [Native structural evaluation](https://github.com/ml-circuits-research/sop-to-action/tree/main/libs/semantics/eval/syntax-only) · [Typed session replay](https://github.com/ml-circuits-research/sop-to-action/tree/main/libs/semantics/eval/native-session)
 
+### An event and its participants
+
+The opt-in native event projection joins an already licensed goal to a frame declaration through the predicate on its current clause. A frame declares the roles it can take. A role can cite a directly supported port, retain several candidate ports or stay open. The frame retains the native question or imperative form and any explicit negation. It remains a semantic hypothesis throughout this stage.
+
+In 480 saved official turns, this projection emitted 140 frame hypotheses across 139 turns. Of 698 A2 goals, 480 had predicates outside the installed catalog and 78 were composites outside this projection. Creation supplied 130 of the 140 frames. The remaining ten were rewriting, retrieval or conversion. The fixtures exercised no marked prepositional port. Controlled cases separately exercise recipient and target bindings, negation and new catalog declarations. These counts describe which evidence can be projected. A proposed participant can still be implausible. [Native event schema and API](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/semantics/src/native-event-frames.md) · [Evaluation and review](https://github.com/ml-circuits-research/sop-to-action/tree/main/libs/semantics/eval/native-event-frames)
+
 ### A native reference with two kinds of evidence
 
 A prior assistant circuit contains a declarative clause whose subject nominal has `head="Portuguese Republic"`. A later user circuit supplies these wires.

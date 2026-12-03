@@ -1,0 +1,237 @@
+{
+  "source": {
+    "mtbench": {
+      "turns": 160,
+      "fixtureSha256": "18ce02f3ce9cadcb02ad397d4d91641addc9daa4feaa01240fcd98cb9b8e6186",
+      "captureSha256": "c572ecb73a755078bf34148707bcefb0e43f3e1bd0dc154abbc75ad225fb42cd"
+    },
+    "ifeval": {
+      "turns": 220,
+      "fixtureSha256": "72ee2e562ae9d2a1aa8e8ec5d66cd07a2c555fc605ea8eea7a7791a327c6e963",
+      "captureSha256": "8d1d702c30ab8f28286d8bd650b425dadef08edb9c3c48197c69239b71db0f93"
+    },
+    "arc": {
+      "turns": 100,
+      "fixtureSha256": "23252fe311a44979e9c975374aec580bf4e15dd95ef3cc87c4358e1bc13b763d",
+      "captureSha256": "b632308273fc1a01c3c5b373036147200eae0d4725ca08c54daf2119327edc52"
+    }
+  },
+  "catalogSha256": "f052ddc0d2a9247164a6af3293237f0a12dc19c02eafd454de607e7f4b009610",
+  "total": {
+    "turns": 480,
+    "noNativeSyntaxTurns": 22,
+    "noGoalTurns": 61,
+    "ineligibleGoalTurns": 280,
+    "eligibleWithoutFrameTurns": 0,
+    "zeroFrameTurns": 341,
+    "withFrameTurns": 139,
+    "goals": 698,
+    "eligibleGoals": 140,
+    "ineligibleGoals": 558,
+    "eligibleGoalsWithoutFrames": 0,
+    "goalsWithFrames": 140,
+    "goalsWithMultipleFrames": 0,
+    "ineligibleByReason": {
+      "predicate_outside_catalog": 480,
+      "composite": 78
+    },
+    "frames": 140,
+    "framesWithoutPortEvidence": 2,
+    "frameCounts": {
+      "command.create": 130,
+      "command.rewrite": 7,
+      "command.retrieve": 2,
+      "command.convert": 1
+    },
+    "forms": {
+      "imperative": 134,
+      "interrogative": 6
+    },
+    "polarities": {
+      "unmarked": 140,
+      "explicit_negative": 0
+    },
+    "roles": {
+      "open": 3,
+      "supported": 132,
+      "alternatives": 6
+    },
+    "rolesByName": {
+      "theme": {
+        "supported": 132,
+        "alternatives": 6,
+        "open": 2
+      },
+      "target_format": {
+        "open": 1
+      }
+    },
+    "ports": {
+      "direct": 142,
+      "tentative": 1
+    },
+    "portKinds": {
+      "direct_complement": 143,
+      "prepositional_object": 0
+    },
+    "projectedCallWires": 0
+  },
+  "byPool": {
+    "mtbench": {
+      "turns": 160,
+      "noNativeSyntaxTurns": 9,
+      "noGoalTurns": 25,
+      "ineligibleGoalTurns": 118,
+      "eligibleWithoutFrameTurns": 0,
+      "zeroFrameTurns": 143,
+      "withFrameTurns": 17,
+      "goals": 197,
+      "eligibleGoals": 17,
+      "ineligibleGoals": 180,
+      "eligibleGoalsWithoutFrames": 0,
+      "goalsWithFrames": 17,
+      "goalsWithMultipleFrames": 0,
+      "ineligibleByReason": {
+        "predicate_outside_catalog": 153,
+        "composite": 27
+      },
+      "frames": 17,
+      "framesWithoutPortEvidence": 0,
+      "frameCounts": {
+        "command.create": 13,
+        "command.rewrite": 2,
+        "command.retrieve": 2
+      },
+      "forms": {
+        "imperative": 16,
+        "interrogative": 1
+      },
+      "polarities": {
+        "unmarked": 17,
+        "explicit_negative": 0
+      },
+      "roles": {
+        "open": 0,
+        "supported": 17,
+        "alternatives": 0
+      },
+      "rolesByName": {
+        "theme": {
+          "supported": 17
+        }
+      },
+      "ports": {
+        "direct": 17,
+        "tentative": 0
+      },
+      "portKinds": {
+        "direct_complement": 17,
+        "prepositional_object": 0
+      },
+      "projectedCallWires": 0
+    },
+    "ifeval": {
+      "turns": 220,
+      "noNativeSyntaxTurns": 7,
+      "noGoalTurns": 9,
+      "ineligibleGoalTurns": 89,
+      "eligibleWithoutFrameTurns": 0,
+      "zeroFrameTurns": 98,
+      "withFrameTurns": 122,
+      "goals": 391,
+      "eligibleGoals": 123,
+      "ineligibleGoals": 268,
+      "eligibleGoalsWithoutFrames": 0,
+      "goalsWithFrames": 123,
+      "goalsWithMultipleFrames": 0,
+      "ineligibleByReason": {
+        "predicate_outside_catalog": 222,
+        "composite": 46
+      },
+      "frames": 123,
+      "framesWithoutPortEvidence": 2,
+      "frameCounts": {
+        "command.create": 117,
+        "command.rewrite": 5,
+        "command.convert": 1
+      },
+      "forms": {
+        "imperative": 118,
+        "interrogative": 5
+      },
+      "polarities": {
+        "unmarked": 123,
+        "explicit_negative": 0
+      },
+      "roles": {
+        "open": 3,
+        "supported": 115,
+        "alternatives": 6
+      },
+      "rolesByName": {
+        "theme": {
+          "supported": 115,
+          "alternatives": 6,
+          "open": 2
+        },
+        "target_format": {
+          "open": 1
+        }
+      },
+      "ports": {
+        "direct": 125,
+        "tentative": 1
+      },
+      "portKinds": {
+        "direct_complement": 126,
+        "prepositional_object": 0
+      },
+      "projectedCallWires": 0
+    },
+    "arc": {
+      "turns": 100,
+      "noNativeSyntaxTurns": 6,
+      "noGoalTurns": 27,
+      "ineligibleGoalTurns": 73,
+      "eligibleWithoutFrameTurns": 0,
+      "zeroFrameTurns": 100,
+      "withFrameTurns": 0,
+      "goals": 110,
+      "eligibleGoals": 0,
+      "ineligibleGoals": 110,
+      "eligibleGoalsWithoutFrames": 0,
+      "goalsWithFrames": 0,
+      "goalsWithMultipleFrames": 0,
+      "ineligibleByReason": {
+        "predicate_outside_catalog": 105,
+        "composite": 5
+      },
+      "frames": 0,
+      "framesWithoutPortEvidence": 0,
+      "frameCounts": {},
+      "forms": {
+        "imperative": 0,
+        "interrogative": 0
+      },
+      "polarities": {
+        "unmarked": 0,
+        "explicit_negative": 0
+      },
+      "roles": {
+        "open": 0,
+        "supported": 0,
+        "alternatives": 0
+      },
+      "rolesByName": {},
+      "ports": {
+        "direct": 0,
+        "tentative": 0
+      },
+      "portKinds": {
+        "direct_complement": 0,
+        "prepositional_object": 0
+      },
+      "projectedCallWires": 0
+    }
+  }
+}
