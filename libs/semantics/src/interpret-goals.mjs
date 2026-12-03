@@ -8,6 +8,7 @@ import { semanticGoalCircuits } from './goal-circuits.mjs';
 import { governingArgumentType, projectGoverningArguments } from './governing-arguments.mjs';
 import { interpretGoverningSemanticGoals } from './governing-goals.mjs';
 import { projectInterpretationOutcome } from './interpretation-outcome.mjs';
+import { isNominalQuantifierProjection, projectNominalQuantifiers } from './nominal-quantifiers.mjs';
 import { projectQuestionGoals } from './question-goals.mjs';
 
 const governingGoalRules = loadGraphRules(new URL('../../../knowledge/stages/governing-goals/request-goal.sop', import.meta.url));
@@ -72,7 +73,7 @@ function governingFallback(input, includeArguments) {
   return result;
 }
 
-export function interpretSemanticGoals(semanticCircuit, { strategy = 'evidence-first', preference } = {}) {
+export function interpretSemanticGoals(semanticCircuit, { strategy = 'evidence-first', preference, quantifiers = false } = {}) {
   if (!['evidence-first', 'baseline', 'linguistic-frames', 'governing-fallback', 'governing-arguments'].includes(strategy)) {
     throw new TypeError('Unknown semantic goal strategy: ' + strategy);
   }
@@ -80,9 +81,14 @@ export function interpretSemanticGoals(semanticCircuit, { strategy = 'evidence-f
     throw new TypeError('Frame preferences require the linguistic-frames semantic goal strategy');
   }
 
+  if (typeof quantifiers !== 'boolean') throw new TypeError('The quantifiers option must be a boolean');
   const input = Array.isArray(semanticCircuit) ? semanticCircuit : semanticCircuit.wires;
-  if (strategy === 'governing-fallback' || strategy === 'governing-arguments') {
-    return governingFallback(input, strategy === 'governing-arguments');
-  }
-  return projectCanonical(input, strategy, preference);
+  if (quantifiers && input.some(isNominalQuantifierProjection)) return summarize(projectInterpretationOutcome(input));
+  const interpreted = strategy === 'governing-fallback' || strategy === 'governing-arguments'
+    ? governingFallback(input, strategy === 'governing-arguments')
+    : projectCanonical(input, strategy, preference);
+  if (!quantifiers) return interpreted;
+  const source = interpreted.circuit.wires;
+  const quantified = projectNominalQuantifiers(source);
+  return quantified === source ? interpreted : summarize(projectInterpretationOutcome(quantified));
 }

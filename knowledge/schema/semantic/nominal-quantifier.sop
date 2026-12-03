@@ -1,0 +1,21 @@
+@sem.nominal_quantifier core.type of=sem.nominal_quantifier closed=true
+@sem.nominal_quantifier.turn core.slot of=sem.nominal_quantifier key=turn kind=ref type=turn.input required=true
+@sem.nominal_quantifier.clause core.slot of=sem.nominal_quantifier key=clause kind=ref type=syntax.clause required=true
+@sem.nominal_quantifier.nominal core.slot of=sem.nominal_quantifier key=nominal kind=ref type=syntax.nominal required=true
+@sem.nominal_quantifier.role core.slot of=sem.nominal_quantifier key=role kind=atom enum=subject enum=complement required=true
+@sem.nominal_quantifier.kind core.slot of=sem.nominal_quantifier key=kind kind=atom enum=universal enum=existential required=true
+@sem.nominal_quantifier.span core.slot of=sem.nominal_quantifier key=span kind=ref type=turn.lexical_span required=true
+@sem.nominal_quantifier.head_span core.slot of=sem.nominal_quantifier key=head_span kind=ref type=turn.lexical_span required=true
+@sem.request_goal.quantifier core.slot of=sem.request_goal key=quantifier kind=ref type=sem.nominal_quantifier many=true
+@sem.nominal_quantifier.entry core.slot of=sem.nominal_quantifier key=entry kind=ref type=source.nominal_quantifier_word required=true
+
+@source.nominal_quantifier_word core.type of=source.nominal_quantifier_word closed=true
+@source.nominal_quantifier_word.word core.slot of=source.nominal_quantifier_word key=word kind=string required=true
+@source.nominal_quantifier_word.kind core.slot of=source.nominal_quantifier_word key=kind kind=atom enum=universal enum=existential required=true
+
+@source.nominal_quantifier_port core.type of=source.nominal_quantifier_port closed=true
+@source.nominal_quantifier_port.role core.slot of=source.nominal_quantifier_port key=role kind=atom enum=subject enum=complement required=true
+@source.nominal_quantifier_port.other core.slot of=source.nominal_quantifier_port key=other kind=atom enum=subject enum=complement required=true
+
+@source.nominal_quantifier_copula core.type of=source.nominal_quantifier_copula closed=true
+@source.nominal_quantifier_copula.word core.slot of=source.nominal_quantifier_copula key=word kind=string required=true

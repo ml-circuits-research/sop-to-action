@@ -1,0 +1,19 @@
+# English nominal determiners with an eligible local quantifier reading.
+@quantifier.all source.nominal_quantifier_word word="all" kind=universal
+@quantifier.each source.nominal_quantifier_word word="each" kind=universal
+@quantifier.every source.nominal_quantifier_word word="every" kind=universal
+@quantifier.some source.nominal_quantifier_word word="some" kind=existential
+
+@quantifier.subject source.nominal_quantifier_port role=subject other=complement
+@quantifier.complement source.nominal_quantifier_port role=complement other=subject
+
+# Copular syntax can leave the attachment of "all" ambiguous even for
+# a plural predicate nominal.
+@quantifier.copula.am source.nominal_quantifier_copula word="am"
+@quantifier.copula.is source.nominal_quantifier_copula word="is"
+@quantifier.copula.are source.nominal_quantifier_copula word="are"
+@quantifier.copula.was source.nominal_quantifier_copula word="was"
+@quantifier.copula.were source.nominal_quantifier_copula word="were"
+@quantifier.copula.be source.nominal_quantifier_copula word="be"
+@quantifier.copula.being source.nominal_quantifier_copula word="being"
+@quantifier.copula.been source.nominal_quantifier_copula word="been"

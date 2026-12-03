@@ -5,13 +5,14 @@ import { SchemaValidator } from '../../kernel/src/schema-validator.mjs';
 import { attrFirst, readVal } from '../../kernel/src/sop.mjs';
 import { governingArgumentType, projectGoverningArguments } from './governing-arguments.mjs';
 import { interpretGoverningSemanticGoals } from './governing-goals.mjs';
+import { isNominalQuantifierProjection, nominalQuantifierEntryType, nominalQuantifierType, projectNominalQuantifiers, withoutNominalQuantifiers } from './nominal-quantifiers.mjs';
 
 const knowledgeFile = path => new URL('../../../knowledge/' + path, import.meta.url);
 const rules = loadGraphRules(knowledgeFile('stages/semantic-outcome/rules.sop'));
 const validator = new SchemaValidator([
   ...[
     'syntax/lexical-span', 'semantic/command-candidate', 'semantic/command-roles',
-    'semantic/question-goal', 'semantic/governing-goals', 'semantic/interpretation-outcome',
+    'semantic/question-goal', 'semantic/governing-goals', 'semantic/interpretation-outcome', 'semantic/nominal-quantifier',
   ].map(path => knowledgeFile('schema/' + path + '.sop')),
   new URL('../../../../soplang-nlu/schemas/syntax/schema.sop', import.meta.url),
 ]);
@@ -20,7 +21,7 @@ const inputType = 'ground.semantic_interpretation_input';
 const inputId = 'semantic_outcome.input';
 const governingTypes = new Set(['sem.governing_request', 'sem.governing_dependent', governingArgumentType]);
 const sourceTypes = new Set([
-  'turn.lexical_span', 'sem.request_goal', 'sem.command_candidate', 'sem.question_candidate', ...governingTypes,
+  'turn.lexical_span', 'sem.request_goal', 'sem.command_candidate', 'sem.question_candidate', nominalQuantifierType, nominalQuantifierEntryType, ...governingTypes,
 ]);
 
 function validate(wires, referenceWires) {
@@ -82,6 +83,13 @@ export function projectInterpretationOutcome(circuit) {
     }
   }
   validateGoverningProjection(input);
+  const quantifiers = input.filter(isNominalQuantifierProjection);
+  if (quantifiers.length) {
+    const derived = projectNominalQuantifiers(withoutNominalQuantifiers(input)).filter(isNominalQuantifierProjection);
+    if (!isDeepStrictEqual(quantifiers, derived)) {
+      throw new TypeError('Nominal quantifier requires the original owned source evidence');
+    }
+  }
 
   const existing = input.filter(wire => wire.type === outcomeType);
   const seed = input.filter(wire => wire.type !== outcomeType);

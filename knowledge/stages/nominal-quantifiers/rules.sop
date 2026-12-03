@@ -1,0 +1,84 @@
+# Opaque source and quoted readings cannot license a qualifier.
+@nominal_quantifier.matrix graph.rule
+  when="sem.request_goal id=?goal turn=?turn clause=?clause candidate=?candidate"
+  unless="sem.command_candidate id=?candidate form=opaque_tail"
+  unless="turn.passage"
+  unless="sem.supplied_directive"
+  unless="dialogue.current speaker=assistant"
+  unless="turn.input id=?turn matches.text=\"[\\\"“”«»„\\\\x60]|(?<![\\\\p{L}\\\\p{N}])['‘’]|['‘’](?![\\\\p{L}\\\\p{N}])\""
+  emit="ground.quantified_clause ref.turn=?turn ref.goal=?goal ref.clause=?clause ref.candidate=?candidate"
+
+@nominal_quantifier.dependent graph.rule stage=1
+  when="ground.quantified_clause turn=?turn goal=?goal clause=?matrix candidate=?candidate"
+  when="sem.governing_request id=?candidate turn=?turn clause=?matrix dependent=?dependent"
+  when="sem.governing_dependent id=?dependent turn=?turn clause=?clause"
+  emit="ground.quantified_clause ref.turn=?turn ref.goal=?goal ref.clause=?clause"
+
+@nominal_quantifier.port graph.rule stage=1
+  when="ground.quantified_clause turn=?turn clause=?clause"
+  when="source.nominal_quantifier_port role=?role other=?other"
+  when="syntax.clause id=?clause count.ellipsis=0 count.negation=0 field.var.role=?nominal"
+  when="syntax.nominal id=?nominal count.head=1"
+  unless="syntax.clause id=?clause field.var.other=?nominal"
+  unless="syntax.clause different.id=?clause subject=?nominal"
+  unless="syntax.clause different.id=?clause complement=?nominal"
+  unless="syntax.relation to=?nominal"
+  unless="syntax.coordination conjunct=?nominal"
+  emit="ground.quantified_port ref.turn=?turn ref.clause=?clause ref.nominal=?nominal role=?role"
+
+@nominal_quantifier.hit graph.rule stage=1
+  when="ground.quantified_port turn=?turn clause=?clause nominal=?nominal role=?role"
+  when="source.nominal_quantifier_word id=?entry word=?word kind=?kind"
+  when="turn.lexical_span id=?span turn=?turn source=?nominal field=dependent first=?first last=?first fold.text=?word"
+  emit="ground.quantifier_hit ref.turn=?turn ref.clause=?clause ref.nominal=?nominal ref.span=?span ref.entry=?entry role=?role kind=?kind"
+
+# The only eligible reading is a single overt nominal modifier, before its
+# head, at the beginning of the nominal's own lexical material.
+@nominal_quantifier.anchor graph.rule stage=2
+  when="ground.quantifier_hit id=?hit turn=?turn clause=?clause nominal=?nominal span=?span entry=?entry role=?role kind=?kind"
+  when="turn.lexical_span id=?span first=?first next.first=?next start=?start end=?end text=?word"
+  when="turn.lexical_span id=?head turn=?turn source=?nominal field=head occurrence=1 start=?head_start end=?head_end text=?head_text matches.text=\"^\\\\p{L}\""
+  when="turn.lexical_span id=?span less.end=?head_start"
+  when="turn.input id=?turn matches_slice.text=\"?start ?end ?word\" matches_slice.text=\"?head_start ?head_end ?head_text\""
+  when="turn.input id=?turn matches_slice_regex.text=\"?end ?head_start \\\"[ \\\\\\\\t\\\\\\\\p{L}\\\\\\\\p{M}\\\\\\\\p{N}_'’\\\\\\\\-]+\\\"\""
+  unless="ground.quantifier_hit turn=?turn nominal=?nominal different.id=?hit"
+  unless="turn.lexical_span turn=?turn source=?nominal less.start=?start"
+  unless="turn.lexical_span turn=?turn next.last=?first matches.text=\"(?:^|[ \\\\t])(?:not|never)$|n['’]t$\""
+  emit="ground.quantifier_anchor ref.turn=?turn ref.clause=?clause ref.nominal=?nominal ref.span=?span ref.head=?head ref.entry=?entry role=?role kind=?kind start=?start end=?end head_start=?head_start next=?next"
+
+@nominal_quantifier.foreign_between graph.rule stage=3
+  when="ground.quantifier_anchor id=?anchor turn=?turn nominal=?nominal head_start=?head_start"
+  when="turn.lexical_span turn=?turn different.source=?nominal start=?foreign less.start=?head_start"
+  when="ground.quantifier_anchor id=?anchor less.start=?foreign"
+  emit="ground.quantifier_block ref.anchor=?anchor"
+
+# "Some" before a cardinal can express approximation. Abstain when the
+# first following word is a digit or an English cardinal spelling.
+@nominal_quantifier.approximation graph.rule stage=3
+  when="ground.quantifier_anchor id=?anchor turn=?turn kind=existential next=?next"
+  when="turn.lexical_span turn=?turn first=?next matches.text=\"^(?:[+-]?\\\\p{N}|(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|dozen)(?![\\\\p{L}\\\\p{M}\\\\p{N}]))\""
+  emit="ground.quantifier_block ref.anchor=?anchor"
+
+# In copular predication with an overt subject, "all" on the
+# complement can concern the subject or the predicate as a whole.
+@nominal_quantifier.copular_all graph.rule stage=3
+  when="ground.quantifier_anchor id=?anchor span=?span clause=?clause role=complement"
+  when="turn.lexical_span id=?span fold.text=all"
+  when="syntax.clause id=?clause count.subject=1 fold.verb=?verb"
+  when="source.nominal_quantifier_copula word=?verb"
+  emit="ground.quantifier_block ref.anchor=?anchor"
+
+@nominal_quantifier.evidence graph.rule stage=4
+  when="ground.quantifier_anchor id=?anchor turn=?turn clause=?clause nominal=?nominal span=?span head=?head entry=?entry role=?role kind=?kind"
+  unless="ground.quantifier_block anchor=?anchor"
+  emit="sem.nominal_quantifier ref.turn=?turn ref.clause=?clause ref.nominal=?nominal role=?role kind=?kind ref.span=?span ref.head_span=?head ref.entry=?entry"
+
+@nominal_quantifier.attachment graph.rule stage=5
+  when="ground.quantified_clause turn=?turn clause=?clause goal=?goal"
+  when="sem.nominal_quantifier id=?quantifier turn=?turn clause=?clause"
+  emit="ground.quantifier_attachment ref.goal=?goal ref.quantifier=?quantifier"
+
+@nominal_quantifier.link graph.rule stage=6
+  when="sem.request_goal id=?goal count.quantifier=0"
+  collect="ground.quantifier_attachment goal=?goal project=quantifier as=?quantifiers min_count=1"
+  update="sem.request_goal at=?goal refs.quantifier=?quantifiers"

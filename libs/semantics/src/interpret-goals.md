@@ -50,3 +50,22 @@ lower fidelity ratings, five unchanged ratings, and zero higher ratings.
 Seven reviewed goals had frames and one was frameless. The sample contained
 no history-backed role options. These judgments apply to the reviewed excerpts
 and give neither an overall accuracy estimate nor a test of history options.
+
+### Nominal quantifiers
+
+Set `quantifiers: true` with any goal strategy to add nominal quantifier
+evidence. A goal links its qualifiers through `quantifier`. Each
+`sem.nominal_quantifier` cites the original turn, the owning clause and its
+subject or complement port, the nominal, the exact modifier and head spans, and its authored lexicon entry.
+The local nominal reading is universal for `all`, `each`, and `every` and
+existential for `some`. A qualifier in a verified conditional dependent
+belongs to that clause. The evidence carries no claim about operator ordering,
+the truth of the condition, or a wider sentence scope.
+
+The [SOP rules](../../../knowledge/stages/nominal-quantifiers/rules.sop) require
+a uniquely owned nominal, a single quantifier at the start of its lexical
+material, and an expressed alphabetic head. The lexicon appears alongside
+the rules. Clause negation, immediate `not` or `never`, competing
+determiners from the quantifier lexicon, `some` used before a cardinal,
+ambiguous `all` in a copular complement with an overt subject, quoted or opaque material, and incomplete reader evidence keep their existing
+interpretation. An occurrence used as the nominal head stays syntax evidence.
