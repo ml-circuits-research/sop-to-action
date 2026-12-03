@@ -6,7 +6,7 @@
   when="nlu.source_envelope id=?envelope purpose=extract verb=?verb"
   when="syntax.clause id=?source all.subject=?listeners count.complement=1 complement=?object"
   when="ground.supplied_nominal nominal=?object count.numbered=0"
-  when="ground.supplied_clear_clause clause=?source all.selector=?selectors"
+  when="ground.supplied_clear_clause clause=?source all.selector=?selectors count.tail_preservation=0"
   unless="sem.supplied_selector inside.id=?selectors different.nominal=?object"
   collect="sem.supplied_relative directive=?directive passage=?passage clause=?source nominal=?object count.edge=0 as=?relatives"
   collect="sem.supplied_relative directive=?directive passage=?passage clause=?source nominal=?object count.edge=0 project=relative_clause as=?relative_clauses"

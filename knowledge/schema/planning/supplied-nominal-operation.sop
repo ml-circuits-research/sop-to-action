@@ -1,13 +1,23 @@
 @ground.supplied_operation_policy core.type of=ground.supplied_operation_policy closed=true
 @ground.supplied_operation_policy.artifact core.slot of=ground.supplied_operation_policy key=artifact kind=string required=true
 @ground.supplied_operation_policy.operation core.slot of=ground.supplied_operation_policy key=operation enum=summary enum=bullet_list required=true
-@ground.supplied_operation_policy.unit core.slot of=ground.supplied_operation_policy key=unit kind=string required=true
+@ground.supplied_operation_policy.unit core.slot of=ground.supplied_operation_policy key=unit kind=string many=true required=true
 @ground.supplied_operation_policy.default_budget core.slot of=ground.supplied_operation_policy key=default_budget kind=boolean
+
+@ground.supplied_operation_policy.descriptor core.slot of=ground.supplied_operation_policy key=descriptor kind=string
+@ground.supplied_operation_policy.separate core.slot of=ground.supplied_operation_policy key=separate kind=boolean
 
 @ground.supplied_operation_object core.type of=ground.supplied_operation_object closed=true
 @ground.supplied_operation_object.artifact core.slot of=ground.supplied_operation_object key=artifact kind=ref type=syntax.nominal required=true
 @ground.supplied_operation_object.policy core.slot of=ground.supplied_operation_object key=policy kind=ref type=ground.supplied_operation_policy required=true
 @ground.supplied_operation_object.token core.slot of=ground.supplied_operation_object key=token kind=string
+
+@ground.supplied_operation_object.governor core.slot of=ground.supplied_operation_object key=governor kind=ref type=syntax.nominal required=true
+@ground.supplied_operation_object.marker_policy core.slot of=ground.supplied_operation_object key=marker_policy kind=ref type=graph.value_class required=true
+@ground.supplied_operation_object.quantity core.slot of=ground.supplied_operation_object key=quantity kind=ref type=sem.supplied_quantity
+@ground.supplied_operation_object.quantity_edge core.slot of=ground.supplied_operation_object key=quantity_edge kind=ref type=syntax.relation
+@ground.supplied_operation_object.quantity_nominal core.slot of=ground.supplied_operation_object key=quantity_nominal kind=ref type=syntax.nominal
+@ground.supplied_operation_object.count_span core.slot of=ground.supplied_operation_object key=count_span kind=ref type=turn.lexical_span
 
 @sem.supplied_nominal_operation core.type of=sem.supplied_nominal_operation extends=ground.supplied_owner closed=true
 @sem.supplied_nominal_operation.frame core.slot of=sem.supplied_nominal_operation key=frame kind=ref type=ground.request_shape required=true
@@ -20,8 +30,39 @@
 @sem.supplied_nominal_operation.recipient_span core.slot of=sem.supplied_nominal_operation key=recipient_span kind=ref type=turn.lexical_span
 @sem.supplied_nominal_operation.count_span core.slot of=sem.supplied_nominal_operation key=count_span kind=ref type=turn.lexical_span
 
+@sem.supplied_nominal_operation.quantity core.slot of=sem.supplied_nominal_operation key=quantity kind=ref type=sem.supplied_quantity
+@sem.supplied_nominal_operation.source_selector_span core.slot of=sem.supplied_nominal_operation key=source_selector_span kind=ref type=turn.lexical_span
+
 @ground.supplied_slot_span core.type of=ground.supplied_slot_span closed=true
-@ground.supplied_slot_span.scope core.slot of=ground.supplied_slot_span key=scope kind=ref type=ground.request_shape type=ground.supplied_operation_object required=true
+@ground.supplied_slot_span.scope core.slot of=ground.supplied_slot_span key=scope kind=ref type=ground.request_shape required=true
 @ground.supplied_slot_span.turn core.slot of=ground.supplied_slot_span key=turn kind=ref type=turn.input required=true
-@ground.supplied_slot_span.role core.slot of=ground.supplied_slot_span key=role enum=recipient enum=count required=true
+@ground.supplied_slot_span.role core.slot of=ground.supplied_slot_span key=role enum=recipient required=true
 @ground.supplied_slot_span.span core.slot of=ground.supplied_slot_span key=span kind=ref type=turn.lexical_span
+
+@ground.supplied_quantity_form core.type of=ground.supplied_quantity_form closed=true
+@ground.supplied_quantity_form.artifact core.slot of=ground.supplied_quantity_form key=artifact kind=ref type=syntax.nominal required=true
+@ground.supplied_quantity_form.nominal core.slot of=ground.supplied_quantity_form key=nominal kind=ref type=syntax.nominal required=true
+@ground.supplied_quantity_form.policy core.slot of=ground.supplied_quantity_form key=policy kind=ref type=ground.supplied_operation_policy required=true
+@ground.supplied_quantity_form.token core.slot of=ground.supplied_quantity_form key=token kind=string required=true
+@ground.supplied_quantity_form.unit core.slot of=ground.supplied_quantity_form key=unit kind=string required=true
+@ground.supplied_quantity_form.edge core.slot of=ground.supplied_quantity_form key=edge kind=ref type=syntax.relation
+@ground.supplied_quantity_form.edge_span core.slot of=ground.supplied_quantity_form key=edge_span kind=ref type=turn.lexical_span
+@ground.supplied_quantity_form.descriptor_span core.slot of=ground.supplied_quantity_form key=descriptor_span kind=ref type=turn.lexical_span
+@ground.supplied_quantity_form.turn core.slot of=ground.supplied_quantity_form key=turn kind=ref type=turn.input required=true
+@ground.supplied_quantity_form.cardinal_occurrence core.slot of=ground.supplied_quantity_form key=cardinal_occurrence kind=integer min=1 max=3 required=true
+@ground.supplied_quantity_form.unit_field core.slot of=ground.supplied_quantity_form key=unit_field enum=head enum=dependent required=true
+@ground.supplied_quantity_form.unit_occurrence core.slot of=ground.supplied_quantity_form key=unit_occurrence kind=integer min=1 max=3 required=true
+
+@sem.supplied_quantity core.type of=sem.supplied_quantity closed=true
+@sem.supplied_quantity.artifact core.slot of=sem.supplied_quantity key=artifact kind=ref type=syntax.nominal required=true
+@sem.supplied_quantity.nominal core.slot of=sem.supplied_quantity key=nominal kind=ref type=syntax.nominal required=true
+@sem.supplied_quantity.policy core.slot of=sem.supplied_quantity key=policy kind=ref type=ground.supplied_operation_policy required=true
+@sem.supplied_quantity.token core.slot of=sem.supplied_quantity key=token kind=string required=true
+@sem.supplied_quantity.unit core.slot of=sem.supplied_quantity key=unit kind=string required=true
+@sem.supplied_quantity.edge core.slot of=sem.supplied_quantity key=edge kind=ref type=syntax.relation
+@sem.supplied_quantity.edge_span core.slot of=sem.supplied_quantity key=edge_span kind=ref type=turn.lexical_span
+@sem.supplied_quantity.descriptor_span core.slot of=sem.supplied_quantity key=descriptor_span kind=ref type=turn.lexical_span
+@sem.supplied_quantity.turn core.slot of=sem.supplied_quantity key=turn kind=ref type=turn.input required=true
+@sem.supplied_quantity.count_span core.slot of=sem.supplied_quantity key=count_span kind=ref type=turn.lexical_span required=true
+@sem.supplied_quantity.unit_span core.slot of=sem.supplied_quantity key=unit_span kind=ref type=turn.lexical_span required=true
+@sem.supplied_quantity.passage core.slot of=sem.supplied_quantity key=passage kind=ref type=turn.passage required=true

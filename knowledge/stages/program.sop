@@ -68,6 +68,7 @@
   rule_world=syntax-to-semantics/supplied-directive.sop rule_world=syntax-to-plan/supplied-directive.sop
   internal_type=sem.supplied_directive_shape internal_type=ground.supplied_directive
   rule_world=syntax-to-plan/supplied-relative.sop internal_type=sem.supplied_relative internal_type=sem.supplied_attachment
+  rule_world=syntax-to-plan/supplied-quantity.sop internal_type=ground.supplied_quantity_form internal_type=sem.supplied_quantity
   rule_world=syntax-to-plan/supplied-nominal-operation.sop context_world=preferences/defaults/supplied-nominal-operation.sop
   input_type=ground.supplied_operation_policy internal_type=ground.supplied_operation_object internal_type=ground.supplied_slot_span internal_type=sem.supplied_nominal_operation
   rule_world=syntax-to-plan/supplied-nominal.sop context_world=preferences/defaults/supplied-nominal.sop
@@ -114,7 +115,7 @@
   input_type=sem.nominal_phrase output_type=plan.document_act output_type=plan.document_act_ready
 
   rule_world=syntax-to-plan/reshape.sop context_world=preferences/defaults/reshape-grounding.sop
-  internal_type=ground.reshape_preservation internal_type=ground.reshape_frame internal_type=ground.reshape_scope internal_type=ground.reshape_count output_type=plan.reshape_goal
+  internal_type=sem.reshape_preservation_tail internal_type=ground.reshape_preservation internal_type=ground.reshape_frame internal_type=ground.reshape_scope internal_type=ground.reshape_count output_type=plan.reshape_goal
 
 @refine wire.stage
   name=plan_refinement entry=exec.graph interface=graph_rewrite after=syntax_to_plan

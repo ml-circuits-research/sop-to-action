@@ -4,3 +4,7 @@
 
 @supplied.operation.summary ground.supplied_operation_policy artifact="summary" operation=summary unit="sentence" default_budget=true
 @supplied.operation.bullet_list ground.supplied_operation_policy artifact="list" operation=bullet_list unit="bullet"
+@supplied.operation.described_bullet_list ground.supplied_operation_policy artifact="list" operation=bullet_list
+  unit="item" unit="items" unit="point" unit="points" unit="bullet" unit="bullets" descriptor="bullet" separate=true
+@supplied.operation.source_markers graph.value_class member="of" member="from"
+@supplied.operation.quantity_source_markers graph.value_class member="from"

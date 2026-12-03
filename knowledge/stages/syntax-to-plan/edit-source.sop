@@ -31,7 +31,7 @@
 
 @edit.expand_in_passage graph.rule stage=1
   when="ground.edit_request source=?source passage=?passage verb=expand all.listener=?listeners"
-  when="ground.supplied_clear_clause clause=?source all.selector=?selectors"
+  when="ground.supplied_clear_clause clause=?source all.selector=?selectors count.tail_preservation=0"
   when="syntax.clause id=?source count.complement=1 complement=?object"
   when="ground.edit_contractions_nominal nominal=?object"
   when="syntax.relation id=?link count.marker=1 fold.marker=in to=?target different.to=?object count.negation=0"
@@ -95,7 +95,7 @@
 @edit.register_style graph.rule stage=2
   when="ground.edit_request source=?source passage=?passage all.listener=?listeners"
   when="ground.edit_target source=?source all.nominal=?targets"
-  when="ground.supplied_clear_clause clause=?source all.selector=?selectors"
+  when="ground.supplied_clear_clause clause=?source all.selector=?selectors count.tail_preservation=0"
   when="syntax.relation id=?link to=?style count.marker=1 fold.marker=in count.negation=0"
   when="ground.edit_register_nominal nominal=?style requirement=?requirement"
   collect="sem.supplied_relative clause=?source passage=?passage inside.nominal=?targets count.edge=0 as=?relatives"

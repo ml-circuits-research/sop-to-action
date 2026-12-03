@@ -19,15 +19,15 @@ const scopedForm = (head, ...dependents) =>
   '@artifact syntax.nominal head=' + JSON.stringify(head) + dependents.map(word => ' dependent=' + JSON.stringify(word)).join('');
 const replace = (syntax, wire, value) => syntax.map(row => row === wire ? value : row);
 
-function example(id, header, syntax, expected = '', { extra = [], withoutDefaults, remove } = {}) {
-  const text = header + ': ' + body;
+function example(id, header, syntax, expected = '', { extra = [], withoutDefaults, remove, body: fixtureBody = body } = {}) {
+  const text = header + ': ' + fixtureBody;
   const scope = suppliedPlanningEvidence(header, syntax, 'clause', 'nominal_operation');
   suppliedNominalOperationCases.push({
     id: [stage, family, id].join('/'), stage, family,
     input: [
       '@turn turn.input text=' + JSON.stringify(text),
       '@passage turn.passage turn=$turn boundary="nlu.envelope.nominal_operation" directive_end=' + header.length
-        + ' start=' + (header.length + 2) + ' end=' + text.length + ' text=' + JSON.stringify(body),
+        + ' start=' + (header.length + 2) + ' end=' + text.length + ' text=' + JSON.stringify(fixtureBody),
       ...syntax, ...(remove ? scope.map(remove) : scope), ...extra,
     ].join('\n'), expected, ...(withoutDefaults && { withoutDefaults }),
   });
@@ -98,3 +98,87 @@ example('duplicate-recipient-witness-is-rejected', 'Give me a summary of this re
 example('duplicate-count-witness-is-rejected', 'Give me a one-sentence summary of this report', countedSummary, '', {
   remove: block => alterSpan(block, artifactCardinal, duplicate),
 });
+
+const describedList = (unit, number = 'two', descriptor = 'bullet') => scopedForm('list', 'a', number, unit, descriptor);
+const separateList = scopedForm('list', 'a', 'bullet');
+const from = '@from syntax.relation marker="from" from=$artifact to=$object';
+const quantities = [
+  '@amount syntax.nominal head="points" dependent="exactly" dependent="two"',
+  '@amount_link syntax.relation marker="of" from=$artifact to=$amount',
+  from.replace('from=$artifact', 'from=$amount'),
+];
+const explicitQuantity = [...base.slice(0, 4), ...quantities];
+example('counted-descriptor-with-from', 'Give me a two-item bullet list from this report', [
+  ...replace(base.slice(0, 4), summary, describedList('item')), from,
+], bullets);
+example('counted-descriptor-with-of', 'Give me a two-point bullet list of this report',
+  replace(base, summary, describedList('point')), bullets);
+example('separate-counted-format-and-source', 'Give me a bullet list of exactly two points from this report',
+  replace(explicitQuantity, summary, separateList), bullets);
+example('numeric-count-uses-the-same-quantity-proof', 'Give me a bullet list of 2 points from this report',
+  replace(replace(explicitQuantity, summary, separateList), quantities[0],
+    '@amount syntax.nominal head="points" dependent="2"'), bullets);
+example('separately-owned-source-suffix-is-retained', 'Give me a bullet list of exactly two points from the report below',
+  replace(replace(explicitQuantity, summary, separateList), report,
+    '@object syntax.nominal head="report" dependent="the" dependent="below"'), bullets);
+example('count-relation-must-belong-to-output', 'Give me a bullet list from this report of exactly two points',
+  replace(replace(replace(explicitQuantity, summary, separateList), quantities[1],
+    quantities[1].replace('from=$artifact', 'from=$object')), quantities[2], from));
+example('ordinal-does-not-specify-quantity', 'Give me a bullet list of the second points from this report',
+  replace(replace(explicitQuantity, summary, separateList), quantities[0],
+    '@amount syntax.nominal head="points" dependent="the" dependent="second"'));
+example('competing-embedded-and-separate-counts', 'Give me a two-item bullet list of exactly two points from this report',
+  replace(explicitQuantity, summary, describedList('item')));
+example('unrecognized-format-descriptor', 'Give me a two-point nested list of this report',
+  replace(base, summary, describedList('point', 'two', 'nested')));
+example('unknown-unit-remains-unlicensed', 'Give me a two-entry bullet list of this report',
+  replace(base, summary, describedList('entry')));
+example('substitute-unit-policy-in-same-descriptor-frame', 'Give me a two-entry bullet list of this report',
+  replace(base, summary, describedList('entry')), bullets, {
+    withoutDefaults: ['supplied.operation.described_bullet_list'],
+    extra: ['@supplied.operation.entries ground.supplied_operation_policy artifact="list" operation=bullet_list unit="entry" descriptor="bullet" separate=true'],
+  });
+example('extra-descriptor-is-not-consumed', 'Give me a two-point nested bullet list of this report',
+  replace(base, summary, scopedForm('list', 'a', 'two', 'point', 'nested', 'bullet')));
+example('quantity-proof-requires-unique-unit-span', 'Give me a two-point bullet list of this report',
+  replace(base, summary, describedList('point')), '', {
+    remove: block => alterSpan(block, 'source=$artifact field=dependent occurrence=3', duplicate),
+  });
+
+const separateHeader = 'Give me a bullet list of exactly two points from this report';
+const separateGrammar = replace(explicitQuantity, summary, separateList);
+const repeatedSource = 'Two is not the same as two points. The lights dimmed.';
+const toRepeatedSource = (line, word) => {
+  const start = separateHeader.length + 2 + repeatedSource.indexOf(word);
+  return [line.replace(/start=\d+ end=\d+/u, 'start=' + start + ' end=' + (start + word.length))];
+};
+example('count-span-cannot-point-into-passage', separateHeader, separateGrammar, '', {
+  body: repeatedSource,
+  remove: block => alterSpan(block, 'source=$amount field=dependent occurrence=2', line => toRepeatedSource(line, 'two')),
+});
+example('unit-span-cannot-point-into-passage', separateHeader, separateGrammar, '', {
+  body: repeatedSource,
+  remove: block => alterSpan(block, 'source=$amount field=head', line => toRepeatedSource(line, 'points')),
+});
+example('unit-must-abut-format-descriptor', 'Give me a two-point bullet list of this report',
+  replace(base, summary, describedList('point')), '', {
+    remove: block => alterSpan(
+      alterSpan(block, 'source=$artifact field=dependent occurrence=2', line => [line.replace(/first=\d+ last=\d+/u, 'first=1 last=1')]),
+      'source=$artifact field=dependent occurrence=3', line => [line.replace(/first=\d+ last=\d+/u, 'first=2 last=2')],
+    ),
+  });
+
+const preservationHeader = separateHeader + ' with the wording unchanged';
+const compactPreservation = [
+  separateGrammar[0] + ' modifier="unchanged"', ...separateGrammar.slice(1),
+  '@with syntax.relation marker="with" from=$clause to=$wording attachment=ambiguous',
+  '@wording syntax.nominal head="wording" dependent="the"',
+];
+example('closed-preservation-tail-after-quantity', preservationHeader, compactPreservation, bullets);
+example('ambiguous-tail-requires-interpretation-policy', preservationHeader, compactPreservation, '', {
+  withoutDefaults: ['reshape.tail_preservation_markers'],
+});
+example('extra-preservation-word-remains-unconsumed', separateHeader + ' with only the wording unchanged', [
+  ...compactPreservation.slice(0, -1),
+  compactPreservation.at(-1).replace('dependent="the"', 'dependent="only" dependent="the"'),
+]);

@@ -6,3 +6,6 @@
 @reshape.bullets graph.value_class member="bullet" member="bullets"
 @reshape.one_paragraph graph.value_class member="a" member="one" member="1"
 @reshape.preserving_verbs graph.value_class member="leaving" member="keeping"
+# In the closed preservation frame, the marker may introduce the unchanged
+# wording requirement even when the reader leaves its attachment ambiguous.
+@reshape.tail_preservation_markers graph.value_class member="with"

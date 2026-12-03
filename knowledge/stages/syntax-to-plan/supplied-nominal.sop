@@ -83,3 +83,14 @@
 @supplied.nominal_following_numbered graph.rule
   when="syntax.nominal id=?nominal count.head=1 fold.head=list count.dependent=3 first.dependent=the dependent=following last.dependent=numbered"
   emit="ground.supplied_nominal ref.nominal=?nominal numbered=true"
+
+# A reader may attach a postposed source selector to the noun itself.
+@supplied.nominal_owned_suffix graph.rule
+  when="graph.value_class id=supplied.nominal.source_nouns all.member=?heads"
+  when="graph.value_class id=supplied.nominal.suffixes all.member=?suffixes"
+  when="syntax.nominal id=?nominal count.head=1 head=?head inside.fold.head=?heads count.dependent=2 first.dependent=the last.dependent=?suffix inside.last.dependent=?suffixes"
+  when="turn.passage turn=?turn next.directive_end=?bound"
+  when="turn.lexical_span turn=?turn source=?nominal field=head occurrence=1 text=?head next.last=?first less.end=?bound"
+  when="turn.lexical_span id=?span turn=?turn source=?nominal field=dependent occurrence=2 text=?suffix first=?first less.end=?bound"
+  unless="turn.lexical_span turn=?turn source=?nominal field=dependent occurrence=2 different.id=?span"
+  emit="ground.supplied_nominal ref.nominal=?nominal ref.selector_span=?span"

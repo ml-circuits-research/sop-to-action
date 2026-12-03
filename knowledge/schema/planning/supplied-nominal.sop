@@ -3,6 +3,8 @@
 
 @ground.supplied_nominal.numbered core.slot of=ground.supplied_nominal key=numbered kind=boolean
 
+@ground.supplied_nominal.selector_span core.slot of=ground.supplied_nominal key=selector_span kind=ref type=turn.lexical_span
+
 @ground.supplied_owner core.type of=ground.supplied_owner closed=true
 @ground.supplied_owner.directive core.slot of=ground.supplied_owner key=directive kind=ref type=sem.supplied_directive required=true
 @ground.supplied_owner.turn core.slot of=ground.supplied_owner key=turn kind=ref type=turn.input required=true
@@ -34,3 +36,5 @@
 @sem.supplied_attachment.edge core.slot of=sem.supplied_attachment key=edge kind=ref type=syntax.relation required=true
 @sem.supplied_attachment.marker_span core.slot of=sem.supplied_attachment key=marker_span kind=ref type=turn.lexical_span required=true
 @sem.supplied_attachment.policy core.slot of=sem.supplied_attachment key=policy kind=ref type=graph.value_class required=true
+
+@ground.supplied_clear_clause.tail_preservation core.slot of=ground.supplied_clear_clause key=tail_preservation kind=ref type=sem.reshape_preservation_tail

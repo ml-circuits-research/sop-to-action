@@ -8,6 +8,7 @@
 @ground.reshape_scope.relative core.slot of=ground.reshape_scope key=relative kind=ref type=sem.supplied_relative
 @ground.reshape_scope.attachment core.slot of=ground.reshape_scope key=attachment kind=ref type=sem.supplied_attachment
 @ground.reshape_scope.nominal_operation core.slot of=ground.reshape_scope key=nominal_operation kind=ref type=sem.supplied_nominal_operation
+@ground.reshape_scope.tail_preservation core.slot of=ground.reshape_scope key=tail_preservation kind=ref type=sem.reshape_preservation_tail
 
 @ground.reshape_frame core.type of=ground.reshape_frame extends=ground.reshape_scope closed=true
 @ground.reshape_frame.listener core.slot of=ground.reshape_frame key=listener kind=ref type=syntax.nominal many=true
@@ -40,6 +41,7 @@
 @plan.reshape_goal.relative core.slot of=plan.reshape_goal key=relative kind=ref type=sem.supplied_relative
 @plan.reshape_goal.attachment core.slot of=plan.reshape_goal key=attachment kind=ref type=sem.supplied_attachment
 @plan.reshape_goal.nominal_operation core.slot of=plan.reshape_goal key=nominal_operation kind=ref type=sem.supplied_nominal_operation
+@plan.reshape_goal.tail_preservation core.slot of=plan.reshape_goal key=tail_preservation kind=ref type=sem.reshape_preservation_tail
 
 @plan.reshape_method core.type of=plan.reshape_method closed=true
 @plan.reshape_method.input_unit core.slot of=plan.reshape_method key=input_unit enum=sentence enum=numbered_line required=true
@@ -52,3 +54,15 @@
 @plan.reshape_step.input_unit core.slot of=plan.reshape_step key=input_unit enum=sentence enum=numbered_line required=true
 @plan.reshape_step.output_layout core.slot of=plan.reshape_step key=output_layout enum=bullet_lines enum=single_paragraph required=true
 @plan.reshape_step.count core.slot of=plan.reshape_step key=count kind=integer min=1 max=99
+
+@sem.reshape_preservation_tail core.type of=sem.reshape_preservation_tail closed=true
+@sem.reshape_preservation_tail.turn core.slot of=sem.reshape_preservation_tail key=turn kind=ref type=turn.input required=true
+@sem.reshape_preservation_tail.source core.slot of=sem.reshape_preservation_tail key=source kind=ref type=turn.passage required=true
+@sem.reshape_preservation_tail.clause core.slot of=sem.reshape_preservation_tail key=clause kind=ref type=syntax.clause required=true
+@sem.reshape_preservation_tail.edge core.slot of=sem.reshape_preservation_tail key=edge kind=ref type=syntax.relation required=true
+@sem.reshape_preservation_tail.content core.slot of=sem.reshape_preservation_tail key=content kind=ref type=syntax.nominal required=true
+@sem.reshape_preservation_tail.marker_span core.slot of=sem.reshape_preservation_tail key=marker_span kind=ref type=turn.lexical_span required=true
+@sem.reshape_preservation_tail.determiner_span core.slot of=sem.reshape_preservation_tail key=determiner_span kind=ref type=turn.lexical_span required=true
+@sem.reshape_preservation_tail.head_span core.slot of=sem.reshape_preservation_tail key=head_span kind=ref type=turn.lexical_span required=true
+@sem.reshape_preservation_tail.modifier_span core.slot of=sem.reshape_preservation_tail key=modifier_span kind=ref type=turn.lexical_span required=true
+@sem.reshape_preservation_tail.policy core.slot of=sem.reshape_preservation_tail key=policy kind=ref type=graph.value_class required=true
