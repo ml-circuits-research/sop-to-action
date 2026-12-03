@@ -2,6 +2,7 @@ import { Circuit } from '../../kernel/src/circuit.mjs';
 import { loadGraphRules, runGraphProgram } from '../../kernel/src/graph-rules.mjs';
 import { attrFirst, attrValues } from '../../kernel/src/sop.mjs';
 import { dataArray, dataValue } from '../../semantics/src/syntax-goals.mjs';
+import { recordAttachments } from './goal-record-evidence.mjs';
 import {
   alternativeType, obligationType, receiptType, outputTypes, policy, check, validate, snapshot, sameMembership, checkScope,
 } from './goal-preservation-contract.mjs';
@@ -22,6 +23,7 @@ const goalAttachments = [
   ['event_frame', 'sem.native_event_frame'],
   ['event_role', 'sem.native_event_role'],
   ['event_role_preference', 'sem.native_event_role_preference'],
+  ...recordAttachments,
 ];
 
 /** Preserve one typed A2 interpretation as open planning obligations. */

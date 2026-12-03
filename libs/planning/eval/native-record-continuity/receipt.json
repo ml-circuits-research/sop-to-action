@@ -1,0 +1,226 @@
+{
+  "source": {
+    "natural": {
+      "version": 1,
+      "sha256": "111796b4242ad7bd8d56500e6b02cfb147106818c86a1bfb1ddfd6768845c0f5",
+      "source": [
+        "1421814177721ea5f9a15a94f1069cd56456cac230a77997d37f4b802c866658",
+        "98e8ca79c056c57ff0e042be3ef123ff4e0f32297758ef360946a06b8c932b71"
+      ],
+      "conversations": 631,
+      "turns": 1358
+    },
+    "official": {
+      "mtbench": {
+        "turns": 160,
+        "fixtureSha256": "18ce02f3ce9cadcb02ad397d4d91641addc9daa4feaa01240fcd98cb9b8e6186",
+        "captureSha256": "c572ecb73a755078bf34148707bcefb0e43f3e1bd0dc154abbc75ad225fb42cd"
+      },
+      "ifeval": {
+        "turns": 220,
+        "fixtureSha256": "72ee2e562ae9d2a1aa8e8ec5d66cd07a2c555fc605ea8eea7a7791a327c6e963",
+        "captureSha256": "8d1d702c30ab8f28286d8bd650b425dadef08edb9c3c48197c69239b71db0f93"
+      },
+      "arc": {
+        "turns": 100,
+        "fixtureSha256": "23252fe311a44979e9c975374aec580bf4e15dd95ef3cc87c4358e1bc13b763d",
+        "captureSha256": "b632308273fc1a01c3c5b373036147200eae0d4725ca08c54daf2119327edc52"
+      }
+    },
+    "contextFrames": 4
+  },
+  "sqliteSha256": "1057a0ca6977596c7ec8beb1b4371013d23b79540a7708f0d105a27cad096d84",
+  "all": {
+    "natural": {
+      "turns": 1358,
+      "goalObligations": 1294,
+      "turnsWithScope": 19,
+      "scopes": 19,
+      "requests": 34,
+      "historicalRequests": 0,
+      "receipts": 34,
+      "singleRecordReceipts": 18,
+      "multiRecordReceipts": 6,
+      "distinctRecordsPerTurn": 35,
+      "unresolvedEvidence": 35,
+      "turnsWithEvidence": 15,
+      "a3RetainedEvidence": 35,
+      "a4RetainedEvidence": 35,
+      "unchangedA4Refinements": 1358,
+      "newReadSteps": 0,
+      "receiptStatuses": {
+        "no_match": 9,
+        "matches": 24,
+        "record_budget_exceeded": 1
+      },
+      "recordSources": {
+        "simplewiki": 14,
+        "wordnet31": 21
+      }
+    },
+    "official": {
+      "turns": 480,
+      "goalObligations": 698,
+      "turnsWithScope": 1,
+      "scopes": 1,
+      "requests": 2,
+      "historicalRequests": 0,
+      "receipts": 2,
+      "singleRecordReceipts": 1,
+      "multiRecordReceipts": 1,
+      "distinctRecordsPerTurn": 4,
+      "unresolvedEvidence": 4,
+      "turnsWithEvidence": 1,
+      "a3RetainedEvidence": 4,
+      "a4RetainedEvidence": 4,
+      "unchangedA4Refinements": 480,
+      "newReadSteps": 0,
+      "receiptStatuses": {
+        "matches": 2
+      },
+      "recordSources": {
+        "simplewiki": 1,
+        "wordnet31": 3
+      }
+    }
+  },
+  "byPool": {
+    "natural/fixed": {
+      "turns": 340,
+      "goalObligations": 298,
+      "turnsWithScope": 16,
+      "scopes": 16,
+      "requests": 28,
+      "historicalRequests": 0,
+      "receipts": 28,
+      "singleRecordReceipts": 17,
+      "multiRecordReceipts": 6,
+      "distinctRecordsPerTurn": 34,
+      "unresolvedEvidence": 34,
+      "turnsWithEvidence": 14,
+      "a3RetainedEvidence": 34,
+      "a4RetainedEvidence": 34,
+      "unchangedA4Refinements": 340,
+      "newReadSteps": 0,
+      "receiptStatuses": {
+        "no_match": 4,
+        "matches": 23,
+        "record_budget_exceeded": 1
+      },
+      "recordSources": {
+        "simplewiki": 14,
+        "wordnet31": 20
+      }
+    },
+    "natural/wildbench-100": {
+      "turns": 16,
+      "goalObligations": 11,
+      "turnsWithScope": 0,
+      "scopes": 0,
+      "requests": 0,
+      "historicalRequests": 0,
+      "receipts": 0,
+      "singleRecordReceipts": 0,
+      "multiRecordReceipts": 0,
+      "distinctRecordsPerTurn": 0,
+      "unresolvedEvidence": 0,
+      "turnsWithEvidence": 0,
+      "a3RetainedEvidence": 0,
+      "a4RetainedEvidence": 0,
+      "unchangedA4Refinements": 16,
+      "newReadSteps": 0,
+      "receiptStatuses": {},
+      "recordSources": {}
+    },
+    "natural/wildchat-1m": {
+      "turns": 1002,
+      "goalObligations": 985,
+      "turnsWithScope": 3,
+      "scopes": 3,
+      "requests": 6,
+      "historicalRequests": 0,
+      "receipts": 6,
+      "singleRecordReceipts": 1,
+      "multiRecordReceipts": 0,
+      "distinctRecordsPerTurn": 1,
+      "unresolvedEvidence": 1,
+      "turnsWithEvidence": 1,
+      "a3RetainedEvidence": 1,
+      "a4RetainedEvidence": 1,
+      "unchangedA4Refinements": 1002,
+      "newReadSteps": 0,
+      "receiptStatuses": {
+        "no_match": 5,
+        "matches": 1
+      },
+      "recordSources": {
+        "wordnet31": 1
+      }
+    },
+    "official/mtbench": {
+      "turns": 160,
+      "goalObligations": 197,
+      "turnsWithScope": 0,
+      "scopes": 0,
+      "requests": 0,
+      "historicalRequests": 0,
+      "receipts": 0,
+      "singleRecordReceipts": 0,
+      "multiRecordReceipts": 0,
+      "distinctRecordsPerTurn": 0,
+      "unresolvedEvidence": 0,
+      "turnsWithEvidence": 0,
+      "a3RetainedEvidence": 0,
+      "a4RetainedEvidence": 0,
+      "unchangedA4Refinements": 160,
+      "newReadSteps": 0,
+      "receiptStatuses": {},
+      "recordSources": {}
+    },
+    "official/ifeval": {
+      "turns": 220,
+      "goalObligations": 391,
+      "turnsWithScope": 1,
+      "scopes": 1,
+      "requests": 2,
+      "historicalRequests": 0,
+      "receipts": 2,
+      "singleRecordReceipts": 1,
+      "multiRecordReceipts": 1,
+      "distinctRecordsPerTurn": 4,
+      "unresolvedEvidence": 4,
+      "turnsWithEvidence": 1,
+      "a3RetainedEvidence": 4,
+      "a4RetainedEvidence": 4,
+      "unchangedA4Refinements": 220,
+      "newReadSteps": 0,
+      "receiptStatuses": {
+        "matches": 2
+      },
+      "recordSources": {
+        "simplewiki": 1,
+        "wordnet31": 3
+      }
+    },
+    "official/arc": {
+      "turns": 100,
+      "goalObligations": 110,
+      "turnsWithScope": 0,
+      "scopes": 0,
+      "requests": 0,
+      "historicalRequests": 0,
+      "receipts": 0,
+      "singleRecordReceipts": 0,
+      "multiRecordReceipts": 0,
+      "distinctRecordsPerTurn": 0,
+      "unresolvedEvidence": 0,
+      "turnsWithEvidence": 0,
+      "a3RetainedEvidence": 0,
+      "a4RetainedEvidence": 0,
+      "unchangedA4Refinements": 100,
+      "newReadSteps": 0,
+      "receiptStatuses": {},
+      "recordSources": {}
+    }
+  }
+}

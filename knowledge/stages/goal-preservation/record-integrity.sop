@@ -1,0 +1,12 @@
+# Receipts are observations of the declared lookup. A nonmatch never carries a record.
+@preserved_record.matches graph.rule
+  when="sem.native_record_receipt id=?receipt status=matches record=?record"
+  emit="ground.preserved_record_receipt ref.receipt=?receipt"
+
+@preserved_record.without_match graph.rule
+  when="sem.native_record_receipt id=?receipt different.status=matches count.record=0"
+  emit="ground.preserved_record_receipt ref.receipt=?receipt"
+
+@preserved_record.executed_lookup graph.rule
+  when="sem.native_record_receipt id=?receipt inside.status=\"matches no_match record_budget_exceeded invalid_evidence\""
+  emit="ground.preserved_record_lookup ref.receipt=?receipt"

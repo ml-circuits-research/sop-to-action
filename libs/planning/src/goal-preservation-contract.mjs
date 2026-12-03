@@ -4,14 +4,16 @@ import { SchemaValidator } from '../../kernel/src/schema-validator.mjs';
 import { attrFirst, attrValues, parseSop } from '../../kernel/src/sop.mjs';
 import { dataArray, dataValue } from '../../semantics/src/syntax-goals.mjs';
 import { eventCatalogTypes, validateEventEvidence, validateEventRolePreferences } from './goal-event-evidence.mjs';
+import { recordAttachments, validateRecordEvidence } from './goal-record-evidence.mjs';
 
 const knowledge = path => new URL('../../../knowledge/' + path + '.sop', import.meta.url);
 const policy = parseSop(readFileSync(knowledge('stages/goal-preservation/policy'), 'utf8'));
 const schema = new SchemaValidator([
   new URL('../../../../soplang-nlu/schemas/syntax/schema.sop', import.meta.url),
   ...['command-roles', 'interpretation-outcome', 'syntax-goals', 'response-constraints', 'conversation-roles',
-    'information-demands', 'participant-options', 'native-relation-evidence', 'relation-evidence', 'goal-role-alternatives', 'native-event-frames', 'native-event-role-preferences'].map(name => knowledge('schema/semantic/' + name)),
+    'information-demands', 'participant-options', 'native-relation-evidence', 'relation-evidence', 'goal-role-alternatives', 'native-event-frames', 'native-event-role-preferences', 'native-record-evidence'].map(name => knowledge('schema/semantic/' + name)),
   knowledge('schema/data/edge'),
+  knowledge('schema/data/record'),
   knowledge('schema/planning/goal-preservation'),
 ]);
 const obligationType = 'plan.goal_obligation';
@@ -39,7 +41,7 @@ function snapshot(wire, allowedPlanning = null) {
   const id = dataValue(fields.id);
   const type = dataValue(fields.type);
   check(typeof id === 'string' && id.length && typeof type === 'string' && schema.types.has(type)
-    && (!type.startsWith('plan.') || allowedPlanning?.has(type))
+    && !type.startsWith('ground.') && (!type.startsWith('plan.') || allowedPlanning?.has(type))
     && (!type.startsWith('sem.command_') || eventCatalogTypes.has(type)),
   allowedPlanning ? 'expected a typed A3 wire' : 'expected a typed A2 wire');
   const attrs = dataValue(fields.attrs);
@@ -123,6 +125,7 @@ function checkScope(circuit) {
   }
   validateEventEvidence(circuit, currentSyntax, check);
   validateEventRolePreferences(circuit, check);
+  validateRecordEvidence(circuit, check);
   return goals.length;
 }
 
@@ -168,9 +171,10 @@ export function admitGoalPreservation(source) {
       scopedClauses.add(id);
     }
   }
-  for (const [slot, type] of [['event_frame', 'sem.native_event_frame'], ['event_role', 'sem.native_event_role'], ['event_role_preference', 'sem.native_event_role_preference']]) {
+  for (const [slot, type] of [['event_frame', 'sem.native_event_frame'], ['event_role', 'sem.native_event_role'],
+    ['event_role_preference', 'sem.native_event_role_preference'], ...recordAttachments]) {
     check(sameMembership(obligations.flatMap(wire => attrValues(wire, slot)),
-      new Set(circuit.byType(type).map(wire => wire.id))), 'event evidence must reach its own obligation: ' + slot);
+      new Set(circuit.byType(type).map(wire => wire.id))), slot.split('_', 1)[0] + ' evidence must reach its own obligation: ' + slot);
   }
   const citedGaps = obligations.flatMap(wire => attrValues(wire, 'gap'));
   check(sameMembership(citedGaps, new Set(circuit.byType('plan.goal_gap').map(wire => wire.id))),
@@ -222,6 +226,12 @@ function validateObligation(circuit, obligation) {
       return scopedGoal(event) && attrValues(obligation, 'event_frame').includes(event.id)
         && attrValues(obligation, 'event_role').includes(attrFirst(wire, 'role'));
     }],
+    ['record_scope', wire => scopedGoal(wire) && attrFirst(wire, 'turn') === turn
+      && attrValues(obligation, 'information_demand').includes(attrFirst(wire, 'demand'))],
+    ['record_request', wire => attrValues(obligation, 'record_scope').includes(attrFirst(wire, 'scope'))],
+    ['record_receipt', wire => attrValues(obligation, 'record_request').includes(attrFirst(wire, 'request'))],
+    ['record_evidence', wire => attrValues(obligation, 'record_request').includes(attrFirst(wire, 'request'))
+      && attrValues(obligation, 'record_receipt').includes(attrFirst(wire, 'receipt'))],
     ['gap', ownsGoal],
   ];
   for (const [slot, belongs] of checks) {

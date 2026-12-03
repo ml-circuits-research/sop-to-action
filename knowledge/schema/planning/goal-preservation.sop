@@ -54,3 +54,12 @@
 @plan.goal_obligation.event_frame core.slot of=plan.goal_obligation key=event_frame kind=ref type=sem.native_event_frame many=true
 @plan.goal_obligation.event_role core.slot of=plan.goal_obligation key=event_role kind=ref type=sem.native_event_role many=true
 @plan.goal_obligation.event_role_preference core.slot of=plan.goal_obligation key=event_role_preference kind=ref type=sem.native_event_role_preference many=true
+@plan.goal_obligation.record_scope core.slot of=plan.goal_obligation key=record_scope kind=ref type=sem.native_record_scope many=true
+@plan.goal_obligation.record_request core.slot of=plan.goal_obligation key=record_request kind=ref type=sem.native_record_request many=true
+@plan.goal_obligation.record_receipt core.slot of=plan.goal_obligation key=record_receipt kind=ref type=sem.native_record_receipt many=true
+@plan.goal_obligation.record_evidence core.slot of=plan.goal_obligation key=record_evidence kind=ref type=sem.native_record_evidence many=true
+
+@ground.preserved_record_receipt core.type of=ground.preserved_record_receipt closed=true
+@ground.preserved_record_receipt.receipt core.slot of=ground.preserved_record_receipt key=receipt kind=ref type=sem.native_record_receipt required=true
+@ground.preserved_record_lookup core.type of=ground.preserved_record_lookup closed=true
+@ground.preserved_record_lookup.receipt core.slot of=ground.preserved_record_lookup key=receipt kind=ref type=sem.native_record_receipt required=true

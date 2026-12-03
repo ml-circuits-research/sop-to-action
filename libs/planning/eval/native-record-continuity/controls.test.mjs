@@ -1,0 +1,162 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { attrFirst as field, attrValues, parseSop, readVal, writeVal } from '../../../kernel/src/sop.mjs';
+import { openKnowledgeStore } from '../../../knowledge/src/index.mjs';
+import { interpretSemanticGoals, projectNativeSemanticTurn, projectNativeRecordEvidence } from '../../../semantics/src/index.mjs';
+import { preserveSemanticGoals, refinePlanningGoals } from '../../src/index.mjs';
+
+const compile = (topics, options = {}) => topics.map((head, i) =>
+  `@q${i} syntax.clause form=interrogative verb="${options.verb ?? "is"}" subject=$${options.topicSubject ? "topic" : "select"}${i} complement=$${options.topicSubject ? "select" : "topic"}${i}
+@select${i} syntax.nominal head="${options.question ?? 'What'}"
+@topic${i} syntax.nominal head="${head}"`).join('\n');
+const result = (topics, store, options = {}) => {
+  const input = parseSop(compile(topics, options) + (options.extra ?? ''));
+  return projectNativeRecordEvidence(interpretSemanticGoals(input, { priorFrames: options.priorFrames }).circuit, {
+    knowledgeStore: store, ...(options.catalog && { catalog: options.catalog }),
+  });
+};
+const record = (id, label, relation) => parseSop(
+  `@${id} kb.record label="${label}" relation=${relation} value="A stored candidate record" source=fixture source_id="fixture:${id}"`,
+)[0];
+const store = { lookup(label, { relation }) {
+  return relation === 'description' ? [record(label.toLowerCase(), label, relation)] : [];
+} };
+const preserved = (circuit, type) => circuit.byType(type).map(wire => wire.id);
+const replace = (wires, id, key, tokens) => wires.map(wire => wire.id === id
+  ? { ...wire, attrs: { ...wire.attrs, [key]: tokens } } : wire);
+
+function beyond(a2) {
+  const a3 = preserveSemanticGoals(a2.circuit);
+  const a4 = refinePlanningGoals(a3.circuit);
+  assert.deepEqual(a3.circuit.wires.slice(0, a2.circuit.wires.length), a2.circuit.wires);
+  assert.deepEqual(a4.circuit.wires.slice(0, a3.circuit.wires.length), a3.circuit.wires);
+  assert.equal(a4.steps.length, 0);
+  assert.ok(a2.evidence.every(wire => field(wire, 'relevance') === 'unresolved'));
+  assert.ok(a3.obligations.every(wire => field(wire, 'disposition') === 'open'));
+  return a3;
+}
+
+test('a unique sourced result stays unresolved and reachable from its one obligation', () => {
+  const a2 = result(['Saturn'], store);
+  assert.deepEqual([a2.scopes.length, a2.requests.length, a2.receipts.length, a2.evidence.length], [1, 2, 2, 1]);
+  const a3 = beyond(a2);
+  const [obligation] = a3.obligations;
+  assert.deepEqual(attrValues(obligation, 'record_scope'), preserved(a2.circuit, 'sem.native_record_scope'));
+  assert.deepEqual(attrValues(obligation, 'record_request').sort(), preserved(a2.circuit, 'sem.native_record_request').sort());
+  assert.deepEqual(attrValues(obligation, 'record_receipt').sort(), preserved(a2.circuit, 'sem.native_record_receipt').sort());
+  assert.deepEqual(attrValues(obligation, 'record_evidence'), preserved(a2.circuit, 'sem.native_record_evidence'));
+  assert.equal(field(a3.circuit.get(field(a2.evidence[0], 'record')), 'source_id'), 'fixture:saturn');
+});
+
+test('sibling lookups retain separate provenance, and equal queries share only their actual record', () => {
+  for (const topics of [['Saturn', 'Venus'], ['Saturn', 'Saturn']]) {
+    const a2 = result(topics, store);
+    const a3 = beyond(a2);
+    assert.equal(a3.obligations.length, 2);
+    const [one, two] = a3.obligations;
+    assert.notEqual(field(one, 'record_evidence'), field(two, 'record_evidence'));
+    for (const obligation of a3.obligations) {
+      const evidence = a3.circuit.get(field(obligation, 'record_evidence'));
+      const request = a3.circuit.get(field(evidence, 'request'));
+      assert.equal(field(a3.circuit.get(field(request, 'scope')), 'goal'), field(obligation, 'goal'));
+    }
+    assert.equal(a2.records.length, new Set(topics).size);
+    const mixedHandoff = replace(a3.circuit.wires, one.id, 'record_evidence', [writeVal(field(two, 'record_evidence'), 'ref')]);
+    assert.throws(() => refinePlanningGoals(mixedHandoff), /outside its source/);
+    const scope = a2.scopes[0];
+    const mixedScope = replace(a2.circuit.wires, scope.id, 'goal', [writeVal(field(a2.scopes[1], 'goal'), 'ref')]);
+    assert.throws(() => preserveSemanticGoals(mixedScope), /record scope/);
+  }
+});
+
+test('unavailable, empty and over-budget evidence are retained receipt states', () => {
+  for (const [status, source] of [['unavailable', undefined], ['no_match', { lookup: () => [] }],
+    ['record_budget_exceeded', { lookup: (label, { relation }) => Array.from({ length: 5 }, (_, i) => record('record' + i, label, relation)) }]]) {
+    const a2 = result(['Saturn'], source);
+    assert.ok(a2.receipts.every(wire => field(wire, 'status') === status));
+    const a3 = beyond(a2);
+    assert.equal(attrValues(a3.obligations[0], 'record_receipt').length, 2);
+    assert.equal(attrValues(a3.obligations[0], 'record_evidence').length, 0);
+  }
+});
+
+test('wrong label, missing source identity, and crossed receipt fail admission', () => {
+  const handoff = result(['Saturn'], store);
+  const [wire] = handoff.records;
+  for (const [key, value] of [['label', '"Venus"'], ['source_id', '" "']]) {
+    assert.throws(() => preserveSemanticGoals(replace(handoff.circuit.wires, wire.id, key, [value])), /lookup provenance/);
+  }
+  const evidence = handoff.evidence[0];
+  const receipt = handoff.receipts.find(wire => wire.id !== field(evidence, 'receipt'));
+  assert.throws(() => preserveSemanticGoals(replace(handoff.circuit.wires, evidence.id, 'receipt', [writeVal(receipt.id, 'ref')])),
+    /lookup receipt/);
+  assert.throws(() => preserveSemanticGoals([...handoff.circuit.wires, record('extra', 'Saturn', 'description')]), /no scoped receipt/);
+});
+
+function rename(wires) {
+  const map = new Map(wires.map((wire, i) => [wire.id, 'renamed.' + (i + 1)]));
+  return wires.map(wire => ({ id: map.get(wire.id), type: wire.type,
+    attrs: Object.fromEntries(Object.entries(wire.attrs).map(([key, tokens]) => [key, tokens.map(token => {
+      const { kind, v } = readVal(token);
+      return kind === 'ref' ? writeVal(map.get(v), 'ref') : token;
+    })])) })).reverse();
+}
+
+test('an installed alternative policy survives address renaming and independent A4 admission', () => {
+  const catalog = parseSop(`@frame sem.native_record_frame verb="is"
+@policy sem.native_record_policy frame=$frame demand_kind=person question_head="who" relation=kind_definition`);
+  const a2 = result(['Navigator'], { lookup: (name, { relation }) => [record('sense', name, relation)] }, { catalog, question: 'Who' });
+  assert.equal(a2.evidence.length, 1);
+  assert.equal(field(a2.requests[0], 'relation'), 'kind_definition');
+  const a3 = preserveSemanticGoals(rename(a2.circuit.wires));
+  assert.equal(attrValues(a3.obligations[0], 'record_evidence').length, 1);
+  const reordered = rename(a3.circuit.wires);
+  assert.deepEqual(refinePlanningGoals(reordered).circuit.wires.slice(0, reordered.length), reordered);
+});
+
+test('history must use the captured option and the earlier owned nominal', () => {
+  const a2 = result(['they'], store, {
+    topicSubject: true, question: 'Who', verb: 'are', extra: '\n@current dialogue.current speaker=user position=2',
+    priorFrames: [{ id: 'prior', position: 1, speaker: 'user',
+      syntax: parseSop('@c syntax.clause form=imperative verb="describe" complement=$m\n@m syntax.nominal head="Saturn"') }],
+  });
+  assert.equal(a2.scopes.length, 1);
+  assert.ok(a2.requests.every(wire => field(wire, 'origin') === 'history'));
+  beyond(a2);
+  assert.throws(() => preserveSemanticGoals(replace(a2.circuit.wires, a2.requests[0].id, 'nominal', ['$topic0'])), /earlier option/);
+});
+
+test('different source senses remain alternative observations on the same goal', () => {
+  const a2 = result(['Bank'], { lookup: (name, { relation }) => relation === 'kind_definition'
+    ? [record('sense.one', name, relation), record('sense.two', name, relation)] : [] });
+  assert.equal(a2.evidence.length, 2);
+  const a3 = beyond(a2);
+  assert.equal(attrValues(a3.obligations[0], 'record_evidence').length, 2);
+  const matchingReceipt = a2.receipts.find(wire => field(wire, 'status') === 'matches');
+  const forged = replace(a2.circuit.wires, matchingReceipt.id, 'status', ['no_match']);
+  assert.throws(() => preserveSemanticGoals(forged), /receipt status/);
+});
+
+test('the composed turn carries event preferences and record evidence to different obligations', () => {
+  const knowledgeStore = openKnowledgeStore({ storage: 'memory', records: [record('stored', 'Saturn', 'description')] });
+  try {
+    const native = parseSop(compile(['Saturn']) + `
+@current dialogue.current speaker=user position=1
+@command syntax.clause form=imperative verb="write" complement=$speaker complement=$artifact
+@speaker syntax.nominal head="me"
+@artifact syntax.nominal head="letter"`);
+    const a2 = projectNativeSemanticTurn(native, { knowledgeStore });
+    assert.equal(a2.eventFrames.length, 1);
+    assert.equal(a2.rolePreferences.length, 1);
+    assert.equal(a2.recordEvidence.length, 1);
+    const a3 = beyond({ ...a2, evidence: a2.recordEvidence });
+    const question = a3.obligations.find(wire => field(wire, 'clause') === 'q0');
+    const command = a3.obligations.find(wire => field(wire, 'clause') === 'command');
+    assert.deepEqual(attrValues(question, 'record_evidence'), a2.recordEvidence.map(wire => wire.id));
+    assert.deepEqual(attrValues(question, 'event_role_preference'), []);
+    assert.deepEqual(attrValues(command, 'event_role_preference'), a2.rolePreferences.map(wire => wire.id));
+    assert.deepEqual(attrValues(command, 'record_evidence'), []);
+  } finally {
+    knowledgeStore.close();
+  }
+});
