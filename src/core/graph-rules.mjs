@@ -357,9 +357,11 @@ function factKey(wire, cache) {
 
 function typeIndex(active, decoded) {
   const index = new Map();
-  index.byId = new Map(active);
+  index.byId = active;
   index.byField = new Map();
   index.decoded = decoded;
+  index.revision = 0;
+  index.changedAt = new Map();
   for (const node of active.values()) {
     if (!index.has(node.type)) index.set(node.type, []);
     index.get(node.type).push(node);
@@ -367,10 +369,35 @@ function typeIndex(active, decoded) {
   return index;
 }
 
+function snapshotIndex(index) {
+  return Object.assign(new Map(index), {
+    byId: new Map(index.byId),
+    byField: new Map(index.byField),
+    decoded: index.decoded,
+  });
+}
+
+function updateIndex(index, firing) {
+  const removed = new Set(firing.consumed);
+  const changed = new Map();
+  for (const id of removed) changed.set(index.byId.get(id).type, []);
+  for (const wire of firing.produced) {
+    if (!changed.has(wire.type)) changed.set(wire.type, []);
+    changed.get(wire.type).push(wire);
+  }
+  index.revision++;
+  for (const [type, additions] of changed) {
+    const surviving = (index.get(type) ?? []).filter(wire => !removed.has(wire.id));
+    index.set(type, surviving.concat(additions));
+    index.byField.delete(type);
+    index.changedAt.set(type, index.revision);
+  }
+}
+
 // Index only already-bound scalar equality. Literal selectors retain their
 // case-insensitive matching, and virtual projections keep their own semantics.
-// Each index belongs to one immutable fact snapshot, including a stratum's
-// earlier snapshot used by collections and negative guards.
+// Changes replace each affected type's indexed facts, so the earlier snapshot
+// used by collections and negative guards keeps its original candidates.
 function candidates(index, { type, fields }, binding) {
   let selected = index.get(type) ?? [];
   for (const { slot, operator, value } of fields) {
@@ -437,8 +464,16 @@ function collectWitnesses(patterns, earlier, active, binding, witnesses) {
   return true;
 }
 
-function activate(rule, index, earlier, active, fired, addressScope, keys) {
-  for (const match of join(index, rule.when, new Map())) {
+function activate(state, index, earlier, active, addressScope, keys) {
+  const { rule, fired } = state;
+  // A cursor yields the same ordered matches until a positive input or a
+  // collection witness changes. Negative guards only read the earlier snapshot.
+  if (!state.matches || state.reads.some(type => index.changedAt.get(type) > state.revision)) {
+    state.matches = join(index, rule.when, new Map());
+    state.revision = index.revision;
+  }
+  for (let next = state.matches.next(); !next.done; next = state.matches.next()) {
+    const match = next.value;
     const binding = rule.collect?.length ? new Map(match.binding) : match.binding;
     const ambiguous = nonscalarBindings.get(match.binding);
     if (binding !== match.binding && ambiguous) nonscalarBindings.set(binding, new Set(ambiguous));
@@ -503,22 +538,24 @@ export function runGraphProgram(input, rules, { maxFirings = 2000, addressScope 
   const firings = [];
   const decoded = new WeakMap();
   const keys = new WeakMap();
+  const index = typeIndex(active, decoded);
   const stages = [...new Set(rules.map((rule) => rule.stage))].sort((a, b) => a - b);
   for (const stage of stages) {
-    const current = rules.filter((rule) => rule.stage === stage).map((rule) => ({ rule, fired: new Set() }));
-    const earlier = typeIndex(active, decoded);
-    let index = earlier;
+    const current = rules.filter((rule) => rule.stage === stage).map(rule => ({
+      rule, fired: new Set(), reads: [...new Set([...rule.when, ...(rule.collect ?? [])].map(({ type }) => type))],
+    }));
+    const earlier = snapshotIndex(index);
     let changed;
     do {
       changed = false;
       // One firing per enabled rule per round. Earlier rules cannot exhaust
       // a chain before the others get a chance to run.
-      for (const { rule, fired } of current) {
-        const firing = activate(rule, index, earlier, active, fired, addressScope, keys);
+      for (const state of current) {
+        const firing = activate(state, index, earlier, active, addressScope, keys);
         if (!firing) continue;
         if (firings.length >= maxFirings) throw new ExecutionLimit('Graph rule firing limit exceeded', 'graph_firings');
+        updateIndex(index, firing);
         applyFiring(active, firing);
-        index = typeIndex(active, decoded);
         firings.push(firing);
         changed = true;
       }

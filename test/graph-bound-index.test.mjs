@@ -87,3 +87,47 @@ test('decoded values and fact keys are not retained across separate interpreter 
   input[1].attrs.label[0] = '"different"';
   assert.equal(runGraphProgram(input, rules).wires.filter(wire => wire.type === 'selected').length, 0);
 });
+
+test('resumed joins revisit newly enabled earlier matches in round order', () => {
+  const input = parseSop(`
+@first query
+@second query
+@third query
+@m2 record owner=$second
+@m2_duplicate record owner=$second
+@m3 record owner=$third
+`);
+  const rules = parseGraphRules(`
+@select graph.rule when="query id=?owner" when="record owner=?owner" emit="selected ref.owner=?owner"
+@add graph.rule when="query id=first id=?owner" emit="record ref.owner=?owner"
+`);
+  const { wires, firings } = runGraphProgram(input, rules);
+  assert.deepEqual(firings.map(firing => [firing.rule, firing.witnesses[0]]), [
+    ['select', 'second'], ['add', 'first'], ['select', 'first'], ['select', 'third'],
+  ]);
+  assert.deepEqual(firings[0].witnesses, ['second', 'm2']);
+  assert.deepEqual(replayGraphFirings(input, firings), wires);
+});
+
+test('resumed collections and guards retain snapshot identities after a live replacement', () => {
+  const input = parseSop(`
+@q1 query record=$r1
+@q2 query record=$r2
+@r1 record locked=false
+@r2 record locked=true
+`);
+  const rules = parseGraphRules(`
+@group graph.rule when="query record=?record"
+ collect="record id=?record as=?members" emit="selected.group ref.record=?record refs.member=?members"
+@guard graph.rule when="query record=?record"
+ unless="record id=?record locked=true" emit="selected.guard ref.record=?record"
+@replace graph.rule when="record id=?record locked=true" update="record at=?record locked=false"
+@later graph.rule stage=1 when="query record=?record"
+ collect="record id=?record as=?members" emit="selected.later ref.record=?record refs.member=?members"
+`);
+  const { wires, firings } = runGraphProgram(input, rules);
+  assert.deepEqual(firings.map(firing => firing.rule), ['group', 'guard', 'replace', 'later', 'later']);
+  assert.deepEqual(wires.filter(wire => wire.type === 'selected.later').map(wire => attrFirst(wire, 'member')),
+    ['r1', 'r2']);
+  assert.deepEqual(replayGraphFirings(input, firings), wires);
+});
