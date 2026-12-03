@@ -1,0 +1,4 @@
+@sem.native_strategy core.type of=sem.native_strategy closed=true
+@sem.native_strategy.name core.slot of=sem.native_strategy key=name kind=atom required=true present=true
+@sem.native_strategy.default core.slot of=sem.native_strategy key=default kind=atom enum=true enum=false required=true present=true
+@sem.native_strategy.clause_links core.slot of=sem.native_strategy key=clause_links kind=atom enum=include enum=omit required=true present=true

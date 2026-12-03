@@ -1,0 +1,4 @@
+# The first policy includes scope-checked links between clauses in the current turn.
+# Both policies admit the same native inputs, historical frames and verified graph evidence.
+@strategy.native.linked sem.native_strategy name=syntax-only default=true clause_links=include
+@strategy.native.frame sem.native_strategy name=syntax-only-unlinked default=false clause_links=omit

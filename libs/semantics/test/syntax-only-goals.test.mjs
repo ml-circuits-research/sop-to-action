@@ -29,7 +29,7 @@ test('native syntax alone leads to the same clean default as the explicit strate
   assert.equal(field(candidate(result), 'clause'), 'command');
   assert.equal(field(candidate(result), 'illocution'), 'unknown');
   assertSameNativeResult(result, interpretSemanticGoals(input, { strategy: 'syntax-only' }));
-  assert.throws(() => interpretSemanticGoals(input, { strategy: 'evidence-first' }), /only the syntax-only strategy/u);
+  assert.throws(() => interpretSemanticGoals(input, { strategy: 'evidence-first' }), /Unknown native semantic strategy/u);
   assert.equal(native([]).status, 'missing_syntax');
 });
 

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { attrFirst as field } from '../../../../kernel/src/sop.mjs';
-import { projectParticipantOptions } from '../../../src/participant-options.mjs';
+import { interpretSemanticGoals } from '../../../src/interpret-goals.mjs';
 import { verifyContext } from '../../native-session/audit.mjs';
 import { evaluateFixture, readFixture } from '../fixtures.mjs';
 
@@ -18,8 +18,8 @@ function compare(current, earlier) {
   const input = [...current.syntax, { id: currentId, type: 'dialogue.current', attrs: {
     speaker: [current.speaker], position: [String(current.position)],
   } }];
-  const control = projectParticipantOptions(input, { priorFrames: earlier, linkedLocalContexts: false });
-  const experiment = projectParticipantOptions(input, { priorFrames: earlier });
+  const control = interpretSemanticGoals(input, { priorFrames: earlier, strategy: 'syntax-only-unlinked' });
+  const experiment = interpretSemanticGoals(input, { priorFrames: earlier });
   assert.deepEqual(experiment.roots, control.roots);
   assert.deepEqual(experiment.outcome, control.outcome);
   assert.deepEqual(experiment.participantSites, control.participantSites);

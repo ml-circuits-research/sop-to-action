@@ -5,6 +5,10 @@ library entry. Its default `syntax-only` strategy accepts a native formalizer
 SOP circuit or its parsed wires. The result includes `status`, `outcome`,
 `circuit`, `roots`, and the reference closure of each root in `goalCircuits`.
 
+The [installed strategy preferences](../../../knowledge/preferences/defaults/native-semantic-strategies.sop) select one default. With `strategy: 'syntax-only'`, local antecedents can be proposed across evidence-linked clauses. `strategy: 'syntax-only-unlinked'` omits that source of antecedents. Both strategies use the same schemas, admit the same historical frames, retain the same native roots, and can use the same knowledge store. Pass the strategy name to `interpretSemanticGoals`, `projectNativeRelationEvidence` or `createNativeSemanticSession`. The returned `strategy` names the selected policy. The selection applies a stage policy stored in SOP.
+
+The [480-turn ablation](../eval/official-benchmarks/review/linked-local-receipt.json) found three additional local options on two turns, with the other participant options and roots preserved. An independent reviewer preferred the linked policy on the one changed reference case in the fixed nine-case comparison. This evidence supports the default for the tested relation shapes. It leaves broader antecedent ranking open.
+
 The result keeps native syntax addresses and references. It also retains an
 optional `turn.input` or `turn.syntax_input` address as a text-free identity.
 A circuit without an envelope receives a `turn.syntax_input` identity.

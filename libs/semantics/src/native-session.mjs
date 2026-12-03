@@ -5,6 +5,7 @@ import { SchemaValidator } from '../../kernel/src/schema-validator.mjs';
 import { attrFirst, parseSop } from '../../kernel/src/sop.mjs';
 import { ConversationTurnConflict } from '../../memory/src/history.mjs';
 import { projectNativeRelationEvidence } from './native-relation-evidence.mjs';
+import { nativeSemanticStrategy } from './native-strategies.mjs';
 import { dataArray, dataValue } from './syntax-goals.mjs';
 
 const file = path => new URL('../../../knowledge/' + path, import.meta.url);
@@ -12,8 +13,9 @@ const [defaultWindow] = parseSop(readFileSync(file('preferences/defaults/semanti
 const windowSchema = new SchemaValidator([file('schema/dialogue/semantic-context-window.sop')]);
 
 /** Run successive native readings over a caller-owned memory or SQLite history. */
-export function createNativeSemanticSession({ history, sessionId, windowPolicy = defaultWindow, knowledgeStore }) {
+export function createNativeSemanticSession({ history, sessionId, windowPolicy = defaultWindow, knowledgeStore, strategy }) {
   if (typeof sessionId !== 'string' || !sessionId.trim()) throw new TypeError('Expected a semantic session identity');
+  const policy = nativeSemanticStrategy(strategy);
   const valid = windowSchema.validate([windowPolicy], { strictUnknownTypes: true });
   const limit = Number(attrFirst(windowPolicy, 'frames'));
   if (!valid.ok || !Number.isSafeInteger(limit)) throw new TypeError('Invalid semantic context window');
@@ -56,7 +58,7 @@ export function createNativeSemanticSession({ history, sessionId, windowPolicy =
       return frames;
     }
     const input = [...syntax, current];
-    const interpretation = projectNativeRelationEvidence(input, { priorFrames, knowledgeStore });
+    const interpretation = projectNativeRelationEvidence(input, { priorFrames, knowledgeStore, strategy: policy.name });
     // Append only after interpretation and validation. The history store checks
     // the same position again under its write lock.
     history.append(key, position, input);

@@ -5,6 +5,7 @@ import { loadGraphRules, runGraphProgram } from '../../kernel/src/graph-rules.mj
 import { SchemaValidator } from '../../kernel/src/schema-validator.mjs';
 import { attrFirst, attrValues, parseSop } from '../../kernel/src/sop.mjs';
 import { semanticGoalCircuits } from './goal-circuits.mjs';
+import { nativeSemanticStrategy } from './native-strategies.mjs';
 import { interpretSemanticGoals } from './interpret-goals.mjs';
 import { projectParticipantOptions } from './participant-options.mjs';
 import { dataArray, dataValue } from './syntax-goals.mjs';
@@ -124,8 +125,9 @@ function retrieve(store, scopes, requests) {
 }
 
 /** Enrich a strict native goal circuit with verified property-ownership observations. */
-export function projectNativeRelationEvidence(source, { knowledgeStore, priorFrames } = {}) {
-  if (!knowledgeStore) return interpretSemanticGoals(source, { priorFrames });
+export function projectNativeRelationEvidence(source, { knowledgeStore, priorFrames, strategy } = {}) {
+  if (!knowledgeStore) return interpretSemanticGoals(source, { priorFrames, strategy });
+  const policy = nativeSemanticStrategy(strategy);
   const wrapper = source && Object.getOwnPropertyDescriptor(source, 'circuit');
   const circuit = wrapper ? dataValue(wrapper) : source;
   const input = dataArray(Array.isArray(circuit) ? circuit : own(circuit, 'wires'));
@@ -142,7 +144,7 @@ export function projectNativeRelationEvidence(source, { knowledgeStore, priorFra
     if (ownedTypes.has(type)) replay.push(admit(wire, type, id));
     else original.push(wire);
   }
-  const base = projectParticipantOptions(original, { priorFrames, propertyOwners: true });
+  const base = projectParticipantOptions(original, { priorFrames, propertyOwners: true, linkedLocalContexts: policy.linkedLocalContexts });
   const wires = base.circuit.wires;
   const seed = [...wires, ...knowledge, ...referentialPolicy.filter(({ id }) => !base.circuit.get(id))];
   const proposals = runGraphProgram(seed, demandRules, { addressScope: 'native_relation_demand' }).wires;
@@ -165,6 +167,7 @@ export function projectNativeRelationEvidence(source, { knowledgeStore, priorFra
   const enriched = new Circuit([...wires, ...evidence]);
   return {
     ...base,
+    strategy: policy.name,
     circuit: enriched,
     goalCircuits: semanticGoalCircuits(enriched),
     relationScopes: scopes,

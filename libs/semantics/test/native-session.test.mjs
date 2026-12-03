@@ -89,3 +89,28 @@ test('rejected frames do not advance the session and its SOP retrieval window is
   assert.deepEqual(result.participantOptions, []);
   assert.deepEqual(result.session.windowPolicy, windowPolicy);
 });
+
+test('native strategy selection is honored with memory-only or graph-enriched turns', t => {
+  const history = openConversationHistory();
+  t.after(() => history.close());
+  const syntax = parseSop(`
+    @command syntax.clause form=imperative verb="adjust" complement=$ref
+    @ref syntax.nominal head="it"
+    @condition syntax.relation marker="after" from=$command to=$event
+    @event syntax.clause form=declarative verb="warms" subject=$subject
+    @subject syntax.nominal head="radiator"
+  `);
+  for (const [index, knowledgeStore] of [undefined, { graphAvailable: false }].entries()) {
+    const session = strategy => createNativeSemanticSession({ history, sessionId: index + '-' + strategy,
+      strategy, knowledgeStore }).turn({ syntax, position: 1, speaker: 'user' });
+    const actual = session(undefined);
+    const control = session('syntax-only-unlinked');
+    assert.equal(actual.strategy, 'syntax-only');
+    assert.equal(control.strategy, 'syntax-only-unlinked');
+    assert.deepEqual(actual.roots, control.roots);
+    assert.ok(actual.participantOptions.some(wire => attrFirst(wire, 'context_relation') === 'condition'));
+    assert.ok(control.participantOptions.every(wire => !attrFirst(wire, 'context_relation')));
+  }
+  assert.throws(() => createNativeSemanticSession({ history, sessionId: 'unused', strategy: 'missing' }),
+    /Unknown native semantic strategy/u);
+});

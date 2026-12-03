@@ -66,5 +66,5 @@ test('standalone semantics rejects raw carriers and old profiles before reading 
   assert.throws(() => interpretSemanticGoals([rawSpan, ...input]), /Unsupported wire type at the syntax-only boundary/u);
   assert.throws(() => interpretSemanticGoals([untypedRole, ...input]), /Unsupported attribute at the syntax-only boundary/u);
   assert.throws(() => interpretSemanticGoals({ get wires() { return prohibited(); } }, { strategy: 'evidence-first' }),
-    /only the syntax-only strategy/u);
+    /Unknown native semantic strategy/u);
 });
