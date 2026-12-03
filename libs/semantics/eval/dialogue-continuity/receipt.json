@@ -1,0 +1,294 @@
+{
+  "controlledDigest": "5e5348aa3355bba913c8db994420ab62308ab82f2f9494322030380f59339ace",
+  "controlled": {
+    "cases": 40,
+    "passed": 40,
+    "failed": [],
+    "changedAgainstNoHistory": 28,
+    "speaker": {
+      "user": 12,
+      "assistant": 16
+    }
+  },
+  "portableOriginalRoles": {
+    "conversations": 631,
+    "singleton": 366,
+    "multiTurn": 265,
+    "userTurns": 1358,
+    "openings": 631,
+    "followUps": 727,
+    "followUpsWithPrefix": 727,
+    "followUpsWithBothSpeakers": 727,
+    "followUpsWithBothSpeakerTexts": 727,
+    "prefixMessages": {
+      "user": 3177,
+      "assistant": 3177
+    },
+    "prefixCircuits": {
+      "source_analysis": 3177,
+      "syntax_to_semantics": 3177
+    },
+    "sourceStageStatus": {
+      "quiescent": 1358
+    },
+    "semanticStageStatus": {
+      "quiescent": 1358
+    },
+    "syntaxPresent": 1334,
+    "statuses": {
+      "structurally_checked_no_history_candidate": 1150,
+      "no_independent_semantic_output": 184,
+      "missing_current_syntax": 24
+    },
+    "independentOutput": {
+      "sem.mention": 735,
+      "sem.resolution_state": 734,
+      "sem.nominal_phrase": 794,
+      "sem.surface_relation": 44,
+      "sem.answer_obligation": 24,
+      "sem.reference_site": 156,
+      "sem.tentative_nominal_phrase": 49,
+      "sem.dialogue_topic": 3,
+      "sem.artifact_target": 1,
+      "sem.supplied_directive": 23,
+      "sem.directive_relation": 4
+    },
+    "historyCandidateTurns": 0,
+    "historyCandidates": 0,
+    "historyCandidateSpeakers": {},
+    "mandatoryBindings": 0,
+    "ablated": 727,
+    "variedSemanticOutput": 0,
+    "verifiedContextInfluence": 0,
+    "mechanicalFailures": [],
+    "unscored": 1358,
+    "sourceFidelityChecks": {
+      "mention": 1720,
+      "nominalPhrase": 2602,
+      "suppliedDirective": 23,
+      "answerObligation": 24,
+      "historyCandidate": 0
+    },
+    "followUpStatuses": {
+      "structurally_checked_no_history_candidate": 627,
+      "no_independent_semantic_output": 91,
+      "missing_current_syntax": 9
+    }
+  },
+  "portableExtendedRoles": {
+    "conversations": 631,
+    "singleton": 366,
+    "multiTurn": 265,
+    "userTurns": 1358,
+    "openings": 631,
+    "followUps": 727,
+    "followUpsWithPrefix": 727,
+    "followUpsWithBothSpeakers": 727,
+    "followUpsWithBothSpeakerTexts": 727,
+    "prefixMessages": {
+      "user": 3177,
+      "assistant": 3177
+    },
+    "prefixCircuits": {
+      "source_analysis": 3177,
+      "syntax_to_semantics": 3177
+    },
+    "sourceStageStatus": {
+      "quiescent": 1358
+    },
+    "semanticStageStatus": {
+      "quiescent": 1358
+    },
+    "syntaxPresent": 1334,
+    "statuses": {
+      "structurally_checked_no_history_candidate": 1149,
+      "no_independent_semantic_output": 184,
+      "structurally_attested_history_candidate": 1,
+      "missing_current_syntax": 24
+    },
+    "independentOutput": {
+      "sem.mention": 735,
+      "sem.resolution_state": 734,
+      "sem.nominal_phrase": 794,
+      "sem.surface_relation": 44,
+      "sem.answer_obligation": 24,
+      "sem.reference_site": 156,
+      "sem.tentative_nominal_phrase": 49,
+      "sem.dialogue_topic": 39,
+      "sem.reference_candidate": 1,
+      "sem.artifact_target": 1,
+      "sem.supplied_directive": 23,
+      "sem.directive_relation": 4
+    },
+    "historyCandidateTurns": 1,
+    "historyCandidates": 1,
+    "historyCandidateSpeakers": {
+      "user": 1
+    },
+    "mandatoryBindings": 0,
+    "ablated": 727,
+    "variedSemanticOutput": 1,
+    "verifiedContextInfluence": 1,
+    "mechanicalFailures": [],
+    "unscored": 1358,
+    "sourceFidelityChecks": {
+      "mention": 1720,
+      "nominalPhrase": 2602,
+      "suppliedDirective": 23,
+      "answerObligation": 24,
+      "historyCandidate": 1
+    },
+    "followUpStatuses": {
+      "structurally_checked_no_history_candidate": 626,
+      "no_independent_semantic_output": 91,
+      "structurally_attested_history_candidate": 1,
+      "missing_current_syntax": 9
+    }
+  },
+  "authenticWildChatExtendedRoles": {
+    "conversations": 83,
+    "singleton": 0,
+    "multiTurn": 83,
+    "userTurns": 218,
+    "openings": 83,
+    "followUps": 135,
+    "followUpsWithPrefix": 135,
+    "followUpsWithBothSpeakers": 135,
+    "followUpsWithBothSpeakerTexts": 135,
+    "prefixMessages": {
+      "user": 209,
+      "assistant": 209
+    },
+    "prefixCircuits": {
+      "source_analysis": 209,
+      "syntax_to_semantics": 209
+    },
+    "sourceStageStatus": {
+      "quiescent": 218
+    },
+    "semanticStageStatus": {
+      "quiescent": 218
+    },
+    "syntaxPresent": 214,
+    "statuses": {
+      "structurally_checked_no_history_candidate": 183,
+      "no_independent_semantic_output": 31,
+      "missing_current_syntax": 4
+    },
+    "independentOutput": {
+      "sem.supplied_directive": 15,
+      "sem.directive_relation": 3,
+      "sem.nominal_phrase": 128,
+      "sem.tentative_nominal_phrase": 12,
+      "sem.mention": 111,
+      "sem.resolution_state": 111,
+      "sem.dialogue_topic": 7,
+      "sem.reference_site": 35
+    },
+    "historyCandidateTurns": 0,
+    "historyCandidates": 0,
+    "historyCandidateSpeakers": {},
+    "mandatoryBindings": 0,
+    "ablated": 135,
+    "variedSemanticOutput": 0,
+    "verifiedContextInfluence": 0,
+    "mechanicalFailures": [],
+    "unscored": 218,
+    "sourceFidelityChecks": {
+      "mention": 299,
+      "nominalPhrase": 421,
+      "suppliedDirective": 15,
+      "answerObligation": 0,
+      "historyCandidate": 0
+    },
+    "followUpStatuses": {
+      "no_independent_semantic_output": 21,
+      "structurally_checked_no_history_candidate": 111,
+      "missing_current_syntax": 3
+    }
+  },
+  "authenticWildChatSource": {
+    "revision": "7d6490e462285cf85d91eabea0f9a954fbddcd1f",
+    "inputDigest": "b8c6b58598a821559f7a057e86604df444b217a9390b83511d843aaf96e18c11",
+    "selectedConversations": 234,
+    "eligibleConversations": 83,
+    "byOutcome": {
+      "assistant_length_or_format": 137,
+      "eligible": 83,
+      "assistant_language_or_flags": 11,
+      "assistant_privacy_filter": 3
+    },
+    "precedingPairsByOutcome": {
+      "assistant_length_or_format": 248,
+      "eligible": 135,
+      "assistant_language_or_flags": 19,
+      "assistant_privacy_filter": 6
+    }
+  },
+  "authenticBlindPacket": {
+    "eligible": 69,
+    "strata": {
+      "task_signal": 4,
+      "limited_output": 65
+    },
+    "cases": [
+      {
+        "case": "C1",
+        "conversationDigest": "441db822290e14ac4f45135c318e0070a93ac56c5153d34f5a52fc6ad117c808",
+        "turn": 2,
+        "selectionDigest": "028aac8f2134a0c39bedac666ba92259abb212a0a15b993d9cb3be125133c8e5",
+        "stratum": "limited_output"
+      },
+      {
+        "case": "C2",
+        "conversationDigest": "0d27a9077bde4afbae2e888999bada9a245e900da364a54e318dcad984de9026",
+        "turn": 2,
+        "selectionDigest": "0329b1d3efea827bf16ff9ab89a4e2e9fa61188d81f776278832c8683e7f6e02",
+        "stratum": "limited_output"
+      },
+      {
+        "case": "C3",
+        "conversationDigest": "77ed896abca49cbc3999edb9b6f93127df63cc4e124f3a4989cb641b956f7e27",
+        "turn": 2,
+        "selectionDigest": "07b7bb191d0719555f85201231c5e97cb85dcc6876e08aac1c09a9884ab9db8e",
+        "stratum": "limited_output"
+      },
+      {
+        "case": "C4",
+        "conversationDigest": "f742fc7694d7bfcfa592e2ae76be837b26b59f5845db277fc392a362c1d42c08",
+        "turn": 2,
+        "selectionDigest": "07b9e849177607c0d6e3bb24c599753a165add63aef0d68aeb6d5112984787dc",
+        "stratum": "limited_output"
+      },
+      {
+        "case": "C5",
+        "conversationDigest": "e068791635d585b5f51b3bdc3211c2f90e133a0102666c953f720c39149f65e7",
+        "turn": 2,
+        "selectionDigest": "0d7e3c48a0f961d97c7564e508d8f5dbfb0153dae30f22a86072e7cb5d432a4a",
+        "stratum": "limited_output"
+      },
+      {
+        "case": "C6",
+        "conversationDigest": "b933dfcc02d6779f54d27177a4845d010400c03afe46b9172fd9dd6c18312d38",
+        "turn": 3,
+        "selectionDigest": "14fac39eb3d20b9b3e24043e41ac0c6f4b95941279ad37b3a2ea9664438d02e0",
+        "stratum": "limited_output"
+      },
+      {
+        "case": "C7",
+        "conversationDigest": "a06c04695c2d8999bd44d3dddded12413df7e508fe3534d5dc699b114610276b",
+        "turn": 2,
+        "selectionDigest": "21ff00048d2d9e4c370c09cad02142aa55ae0eef21a284ac35ffb9458994844b",
+        "stratum": "task_signal"
+      },
+      {
+        "case": "C8",
+        "conversationDigest": "ad3ee96e2d29f6df9764825adea10e33190447780663719a1f6f598f44aa312a",
+        "turn": 2,
+        "selectionDigest": "52b8e0c4904df7ad8b45b5cf3f65da1df62337e3b2394677458404d9a513dff6",
+        "stratum": "task_signal"
+      }
+    ],
+    "packetDigest": "5035c980c1a24c99a11e6c61e777598ee6261c1cef9fa8d746695a373a2564e6"
+  }
+}

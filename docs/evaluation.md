@@ -1,5 +1,11 @@
 # Evaluate a stage and a conversation
 
+## Conversational semantic evaluation
+
+The primary dialogue unit is a current saved BrainVSS reading and the preceding conversation's circuits. The portable evaluation contains 631 distinct conversations, 265 with follow-ups, and 1,358 user turns. Each of the 727 follow-ups is run with a full prefix and a matched empty-prefix control. The portable arm uses the historical Olivaw answers. The separately screened authentic arm restores original assistant messages for 83 WildChat conversations with 135 follow-ups. These natural assistant messages currently contribute speaker-attributed literal text. Controlled cases can also include typed assistant circuits.
+
+In the exploratory portable strategy, one of the 727 later turns gained a tentative candidate from history. No contextual candidate changed the recorded semantic interpretation on the 135 authentic follow-ups. Forty controlled dialogue cases passed, including 28 observed changes when removing history. In a separately judged targeted sample from eight authentic conversations, two semantic outputs adequately represented the task, four were partial and two were inadequate. Both cases that needed earlier meaning omitted it. This sample does not estimate a corpus-wide rate. [Dialogue gate and receipt](https://github.com/ml-circuits-research/sop-to-action/tree/main/libs/semantics/eval/dialogue-continuity) · [Portable corpus provenance](https://github.com/ml-circuits-research/sop-to-action/tree/main/libs/semantics/eval/natural-dialogues)
+
 ## Current semantic library measurements
 
 The reference `syntax_to_semantics` suite has 129 cases in 18 families. All 129 pass. Of those, 96 check fields and references, 21 require empty output, 27 check a forbidden pattern and two check absent slots. These groups overlap. Each case has a scored assertion. Thirty emitted wires lack a field-level witness in the matched expectations. Run `node libs/semantics/eval/check-gates.mjs` for the reference corpus, candidate comparison, corrected set-valued panel and saved batch judgment. [Library gate and scoring definitions](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/semantics/eval/README.md)

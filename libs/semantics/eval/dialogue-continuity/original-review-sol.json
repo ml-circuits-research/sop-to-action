@@ -1,0 +1,115 @@
+{
+  "packetSha256": "5035c980c1a24c99a11e6c61e777598ee6261c1cef9fa8d746695a373a2564e6",
+  "stage": "syntax_to_semantics",
+  "configuredModel": "gpt-6.2-sol",
+  "cases": [
+    {
+      "id": "C1",
+      "coherence": "coherent",
+      "adequacy": "partial",
+      "priorContextNeeded": false,
+      "priorContextRepresented": "not_applicable",
+      "reason": "The requested attribute and its target are grounded. The implied lookup operation has no representation."
+    },
+    {
+      "id": "C2",
+      "coherence": "mixed",
+      "adequacy": "partial",
+      "priorContextNeeded": false,
+      "priorContextRepresented": "not_applicable",
+      "reason": "The linked imperative identifies the operation and recipient. The subject argument treats a politeness marker as its lexical head."
+    },
+    {
+      "id": "C3",
+      "coherence": "mixed",
+      "adequacy": "inadequate",
+      "priorContextNeeded": true,
+      "priorContextRepresented": false,
+      "reason": "The immediately preceding exchange supplies a likely transformation operation. The current circuit only marks individual mentions and reports no candidate for a local referent with an available antecedent."
+    },
+    {
+      "id": "C4",
+      "coherence": "mixed",
+      "adequacy": "partial",
+      "priorContextNeeded": false,
+      "priorContextRepresented": "not_applicable",
+      "reason": "Linked clauses recover much of the choice content. The query topic receives an incorrect syntactic role, and the selection operation and choice grouping are absent."
+    },
+    {
+      "id": "C5",
+      "coherence": "coherent",
+      "adequacy": "inadequate",
+      "priorContextNeeded": false,
+      "priorContextRepresented": "not_applicable",
+      "reason": "The possessive annotation is grounded. It leaves the selection operation, its negative criterion, and the choices outside the semantic representation."
+    },
+    {
+      "id": "C6",
+      "coherence": "coherent",
+      "adequacy": "partial",
+      "priorContextNeeded": true,
+      "priorContextRepresented": false,
+      "reason": "The new input is grounded as a nominal argument. Only the preceding exchange supplies the operation, output plurality, and tone, which the circuit omits."
+    },
+    {
+      "id": "C7",
+      "coherence": "coherent",
+      "adequacy": "adequate",
+      "priorContextNeeded": false,
+      "priorContextRepresented": "not_applicable",
+      "reason": "The explicit operation and linked supplied passage capture the self-contained request."
+    },
+    {
+      "id": "C8",
+      "coherence": "coherent",
+      "adequacy": "adequate",
+      "priorContextNeeded": false,
+      "priorContextRepresented": "not_applicable",
+      "reason": "The operation and passage are explicit. The linked clause reaches both stated style constraints through a syntactic relation."
+    }
+  ],
+  "summary": {
+    "total": 8,
+    "coherence": {
+      "coherent": 5,
+      "mixed": 3,
+      "unsupported": 0
+    },
+    "adequacy": {
+      "adequate": 2,
+      "partial": 4,
+      "inadequate": 2
+    },
+    "priorContextNeeded": {
+      "true": 2,
+      "false": 6,
+      "uncertain": 0
+    },
+    "priorContextRepresented": {
+      "true": 0,
+      "false": 2,
+      "uncertain": 0,
+      "not_applicable": 6
+    },
+    "automaticIndicators": {
+      "explicitSuppliedDirectiveCases": [
+        "C7",
+        "C8"
+      ],
+      "currentCircuitHistoryReferenceCases": [],
+      "nominalPhraseOnlyCases": [
+        "C1",
+        "C4",
+        "C6"
+      ],
+      "mentionOrReferenceOnlyCases": [
+        "C3",
+        "C5"
+      ],
+      "currentClauseReachableFromSuppliedDirectiveCases": [
+        "C7",
+        "C8"
+      ]
+    }
+  }
+}

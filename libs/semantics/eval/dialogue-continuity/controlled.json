@@ -1,0 +1,1254 @@
+[
+  {
+    "id": "corsica/user-a",
+    "prefix": [
+      {
+        "text": "Describe Corsica.",
+        "parse": {
+          "sop": "@request syntax.clause form=imperative verb=\"Describe\" complement=$entity\n@entity syntax.nominal head=\"Corsica\"\n",
+          "status": "parsed",
+          "candidateCount": 1
+        }
+      }
+    ],
+    "current": {
+      "text": "What is its emblem?",
+      "parse": {
+        "sop": "@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"its\" head=\"emblem\"\n",
+        "status": "parsed",
+        "candidateCount": 1
+      }
+    },
+    "expected": [
+      [
+        "Corsica",
+        "user",
+        1
+      ]
+    ]
+  },
+  {
+    "id": "corsica/user-b",
+    "prefix": [
+      {
+        "text": "Describe Sardinia.",
+        "parse": {
+          "sop": "@request syntax.clause form=imperative verb=\"Describe\" complement=$entity\n@entity syntax.nominal head=\"Sardinia\"\n",
+          "status": "parsed",
+          "candidateCount": 1
+        }
+      }
+    ],
+    "current": {
+      "text": "What is its emblem?",
+      "parse": {
+        "sop": "@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"its\" head=\"emblem\"\n",
+        "status": "parsed",
+        "candidateCount": 1
+      }
+    },
+    "expected": [
+      [
+        "Sardinia",
+        "user",
+        1
+      ]
+    ]
+  },
+  {
+    "id": "corsica/missing",
+    "prefix": [
+      {
+        "text": "Hello.",
+        "parse": {
+          "sop": "@greeting syntax.clause form=fragment discourse=\"Hello\"\n",
+          "status": "parsed",
+          "candidateCount": 1
+        }
+      }
+    ],
+    "current": {
+      "text": "What is its emblem?",
+      "parse": {
+        "sop": "@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"its\" head=\"emblem\"\n",
+        "status": "parsed",
+        "candidateCount": 1
+      }
+    },
+    "expected": []
+  },
+  {
+    "id": "corsica/assistant-a",
+    "prefix": [
+      {
+        "text": "Hello.",
+        "parse": {
+          "sop": "@greeting syntax.clause form=fragment discourse=\"Hello\"\n",
+          "status": "parsed",
+          "candidateCount": 1
+        },
+        "assistant": {
+          "text": "Corsica is coastal.",
+          "parse": {
+            "sop": "@subject syntax.nominal head=\"Corsica\"\n@statement syntax.clause form=declarative verb=\"is\" subject=$subject complement=$property\n@property syntax.nominal head=\"coastal\"\n",
+            "status": "parsed",
+            "candidateCount": 1
+          }
+        }
+      }
+    ],
+    "current": {
+      "text": "What is its emblem?",
+      "parse": {
+        "sop": "@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"its\" head=\"emblem\"\n",
+        "status": "parsed",
+        "candidateCount": 1
+      }
+    },
+    "expected": [
+      [
+        "Corsica",
+        "assistant",
+        1
+      ]
+    ]
+  },
+  {
+    "id": "corsica/assistant-b",
+    "prefix": [
+      {
+        "text": "Hello.",
+        "parse": {
+          "sop": "@greeting syntax.clause form=fragment discourse=\"Hello\"\n",
+          "status": "parsed",
+          "candidateCount": 1
+        },
+        "assistant": {
+          "text": "Sardinia is coastal.",
+          "parse": {
+            "sop": "@subject syntax.nominal head=\"Sardinia\"\n@statement syntax.clause form=declarative verb=\"is\" subject=$subject complement=$property\n@property syntax.nominal head=\"coastal\"\n",
+            "status": "parsed",
+            "candidateCount": 1
+          }
+        }
+      }
+    ],
+    "current": {
+      "text": "What is its emblem?",
+      "parse": {
+        "sop": "@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"its\" head=\"emblem\"\n",
+        "status": "parsed",
+        "candidateCount": 1
+      }
+    },
+    "expected": [
+      [
+        "Sardinia",
+        "assistant",
+        1
+      ]
+    ]
+  },
+  {
+    "id": "corsica/untyped-assistant",
+    "prefix": [
+      {
+        "text": "Hello.",
+        "parse": {
+          "sop": "@greeting syntax.clause form=fragment discourse=\"Hello\"\n",
+          "status": "parsed",
+          "candidateCount": 1
+        },
+        "assistant": "Corsica is coastal."
+      }
+    ],
+    "current": {
+      "text": "What is its emblem?",
+      "parse": {
+        "sop": "@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"its\" head=\"emblem\"\n",
+        "status": "parsed",
+        "candidateCount": 1
+      }
+    },
+    "expected": []
+  },
+  {
+    "id": "corsica/wrong-speaker",
+    "prefix": [
+      {
+        "text": "Describe Corsica.",
+        "parse": {
+          "sop": "@request syntax.clause form=imperative verb=\"Describe\" complement=$entity\n@entity syntax.nominal head=\"Corsica\"\n",
+          "status": "parsed",
+          "candidateCount": 1
+        },
+        "assistant": {
+          "text": "Sardinia is coastal.",
+          "parse": {
+            "sop": "@subject syntax.nominal head=\"Sardinia\"\n@statement syntax.clause form=declarative verb=\"is\" subject=$subject complement=$property\n@property syntax.nominal head=\"coastal\"\n",
+            "status": "parsed",
+            "candidateCount": 1
+          }
+        }
+      }
+    ],
+    "current": {
+      "text": "What is its emblem?",
+      "parse": {
+        "sop": "@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"its\" head=\"emblem\"\n",
+        "status": "parsed",
+        "candidateCount": 1
+      }
+    },
+    "history": "assistant",
+    "expected": [
+      [
+        "Sardinia",
+        "assistant",
+        1
+      ]
+    ]
+  },
+  {
+    "id": "corsica/speaker-control",
+    "prefix": [
+      {
+        "text": "Describe Corsica.",
+        "parse": {
+          "sop": "@request syntax.clause form=imperative verb=\"Describe\" complement=$entity\n@entity syntax.nominal head=\"Corsica\"\n",
+          "status": "parsed",
+          "candidateCount": 1
+        },
+        "assistant": {
+          "text": "Sardinia is coastal.",
+          "parse": {
+            "sop": "@subject syntax.nominal head=\"Sardinia\"\n@statement syntax.clause form=declarative verb=\"is\" subject=$subject complement=$property\n@property syntax.nominal head=\"coastal\"\n",
+            "status": "parsed",
+            "candidateCount": 1
+          }
+        }
+      }
+    ],
+    "current": {
+      "text": "What is its emblem?",
+      "parse": {
+        "sop": "@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"its\" head=\"emblem\"\n",
+        "status": "parsed",
+        "candidateCount": 1
+      }
+    },
+    "history": "user",
+    "expected": [
+      [
+        "Corsica",
+        "user",
+        1
+      ]
+    ]
+  },
+  {
+    "id": "corsica/speaker-precedence",
+    "prefix": [
+      {
+        "text": "Describe Corsica.",
+        "parse": {
+          "sop": "@request syntax.clause form=imperative verb=\"Describe\" complement=$entity\n@entity syntax.nominal head=\"Corsica\"\n",
+          "status": "parsed",
+          "candidateCount": 1
+        },
+        "assistant": {
+          "text": "Sardinia is coastal.",
+          "parse": {
+            "sop": "@subject syntax.nominal head=\"Sardinia\"\n@statement syntax.clause form=declarative verb=\"is\" subject=$subject complement=$property\n@property syntax.nominal head=\"coastal\"\n",
+            "status": "parsed",
+            "candidateCount": 1
+          }
+        }
+      }
+    ],
+    "current": {
+      "text": "What is its emblem?",
+      "parse": {
+        "sop": "@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"its\" head=\"emblem\"\n",
+        "status": "parsed",
+        "candidateCount": 1
+      }
+    },
+    "expected": [
+      [
+        "Sardinia",
+        "assistant",
+        1
+      ]
+    ]
+  },
+  {
+    "id": "corsica/stale-user",
+    "prefix": [
+      {
+        "text": "Describe Corsica.",
+        "parse": {
+          "sop": "@request syntax.clause form=imperative verb=\"Describe\" complement=$entity\n@entity syntax.nominal head=\"Corsica\"\n",
+          "status": "parsed",
+          "candidateCount": 1
+        }
+      },
+      {
+        "text": "Hello.",
+        "parse": {
+          "sop": "@greeting syntax.clause form=fragment discourse=\"Hello\"\n",
+          "status": "parsed",
+          "candidateCount": 1
+        }
+      }
+    ],
+    "current": {
+      "text": "What is its emblem?",
+      "parse": {
+        "sop": "@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"its\" head=\"emblem\"\n",
+        "status": "parsed",
+        "candidateCount": 1
+      }
+    },
+    "expected": []
+  },
+  {
+    "id": "valencia/user-a",
+    "prefix": [
+      {
+        "text": "Describe Valencia.",
+        "parse": {
+          "sop": "@request syntax.clause form=imperative verb=\"Describe\" complement=$entity\n@entity syntax.nominal head=\"Valencia\"\n",
+          "status": "parsed",
+          "candidateCount": 1
+        }
+      }
+    ],
+    "current": {
+      "text": "What is its emblem?",
+      "parse": {
+        "sop": "@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"its\" head=\"emblem\"\n",
+        "status": "parsed",
+        "candidateCount": 1
+      }
+    },
+    "expected": [
+      [
+        "Valencia",
+        "user",
+        1
+      ]
+    ]
+  },
+  {
+    "id": "valencia/user-b",
+    "prefix": [
+      {
+        "text": "Describe Bilbao.",
+        "parse": {
+          "sop": "@request syntax.clause form=imperative verb=\"Describe\" complement=$entity\n@entity syntax.nominal head=\"Bilbao\"\n",
+          "status": "parsed",
+          "candidateCount": 1
+        }
+      }
+    ],
+    "current": {
+      "text": "What is its emblem?",
+      "parse": {
+        "sop": "@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"its\" head=\"emblem\"\n",
+        "status": "parsed",
+        "candidateCount": 1
+      }
+    },
+    "expected": [
+      [
+        "Bilbao",
+        "user",
+        1
+      ]
+    ]
+  },
+  {
+    "id": "valencia/missing",
+    "prefix": [
+      {
+        "text": "Hello.",
+        "parse": {
+          "sop": "@greeting syntax.clause form=fragment discourse=\"Hello\"\n",
+          "status": "parsed",
+          "candidateCount": 1
+        }
+      }
+    ],
+    "current": {
+      "text": "What is its emblem?",
+      "parse": {
+        "sop": "@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"its\" head=\"emblem\"\n",
+        "status": "parsed",
+        "candidateCount": 1
+      }
+    },
+    "expected": []
+  },
+  {
+    "id": "valencia/assistant-a",
+    "prefix": [
+      {
+        "text": "Hello.",
+        "parse": {
+          "sop": "@greeting syntax.clause form=fragment discourse=\"Hello\"\n",
+          "status": "parsed",
+          "candidateCount": 1
+        },
+        "assistant": {
+          "text": "Valencia is coastal.",
+          "parse": {
+            "sop": "@subject syntax.nominal head=\"Valencia\"\n@statement syntax.clause form=declarative verb=\"is\" subject=$subject complement=$property\n@property syntax.nominal head=\"coastal\"\n",
+            "status": "parsed",
+            "candidateCount": 1
+          }
+        }
+      }
+    ],
+    "current": {
+      "text": "What is its emblem?",
+      "parse": {
+        "sop": "@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"its\" head=\"emblem\"\n",
+        "status": "parsed",
+        "candidateCount": 1
+      }
+    },
+    "expected": [
+      [
+        "Valencia",
+        "assistant",
+        1
+      ]
+    ]
+  },
+  {
+    "id": "valencia/assistant-b",
+    "prefix": [
+      {
+        "text": "Hello.",
+        "parse": {
+          "sop": "@greeting syntax.clause form=fragment discourse=\"Hello\"\n",
+          "status": "parsed",
+          "candidateCount": 1
+        },
+        "assistant": {
+          "text": "Bilbao is coastal.",
+          "parse": {
+            "sop": "@subject syntax.nominal head=\"Bilbao\"\n@statement syntax.clause form=declarative verb=\"is\" subject=$subject complement=$property\n@property syntax.nominal head=\"coastal\"\n",
+            "status": "parsed",
+            "candidateCount": 1
+          }
+        }
+      }
+    ],
+    "current": {
+      "text": "What is its emblem?",
+      "parse": {
+        "sop": "@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"its\" head=\"emblem\"\n",
+        "status": "parsed",
+        "candidateCount": 1
+      }
+    },
+    "expected": [
+      [
+        "Bilbao",
+        "assistant",
+        1
+      ]
+    ]
+  },
+  {
+    "id": "valencia/untyped-assistant",
+    "prefix": [
+      {
+        "text": "Hello.",
+        "parse": {
+          "sop": "@greeting syntax.clause form=fragment discourse=\"Hello\"\n",
+          "status": "parsed",
+          "candidateCount": 1
+        },
+        "assistant": "Valencia is coastal."
+      }
+    ],
+    "current": {
+      "text": "What is its emblem?",
+      "parse": {
+        "sop": "@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"its\" head=\"emblem\"\n",
+        "status": "parsed",
+        "candidateCount": 1
+      }
+    },
+    "expected": []
+  },
+  {
+    "id": "valencia/wrong-speaker",
+    "prefix": [
+      {
+        "text": "Describe Valencia.",
+        "parse": {
+          "sop": "@request syntax.clause form=imperative verb=\"Describe\" complement=$entity\n@entity syntax.nominal head=\"Valencia\"\n",
+          "status": "parsed",
+          "candidateCount": 1
+        },
+        "assistant": {
+          "text": "Bilbao is coastal.",
+          "parse": {
+            "sop": "@subject syntax.nominal head=\"Bilbao\"\n@statement syntax.clause form=declarative verb=\"is\" subject=$subject complement=$property\n@property syntax.nominal head=\"coastal\"\n",
+            "status": "parsed",
+            "candidateCount": 1
+          }
+        }
+      }
+    ],
+    "current": {
+      "text": "What is its emblem?",
+      "parse": {
+        "sop": "@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"its\" head=\"emblem\"\n",
+        "status": "parsed",
+        "candidateCount": 1
+      }
+    },
+    "history": "assistant",
+    "expected": [
+      [
+        "Bilbao",
+        "assistant",
+        1
+      ]
+    ]
+  },
+  {
+    "id": "valencia/speaker-control",
+    "prefix": [
+      {
+        "text": "Describe Valencia.",
+        "parse": {
+          "sop": "@request syntax.clause form=imperative verb=\"Describe\" complement=$entity\n@entity syntax.nominal head=\"Valencia\"\n",
+          "status": "parsed",
+          "candidateCount": 1
+        },
+        "assistant": {
+          "text": "Bilbao is coastal.",
+          "parse": {
+            "sop": "@subject syntax.nominal head=\"Bilbao\"\n@statement syntax.clause form=declarative verb=\"is\" subject=$subject complement=$property\n@property syntax.nominal head=\"coastal\"\n",
+            "status": "parsed",
+            "candidateCount": 1
+          }
+        }
+      }
+    ],
+    "current": {
+      "text": "What is its emblem?",
+      "parse": {
+        "sop": "@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"its\" head=\"emblem\"\n",
+        "status": "parsed",
+        "candidateCount": 1
+      }
+    },
+    "history": "user",
+    "expected": [
+      [
+        "Valencia",
+        "user",
+        1
+      ]
+    ]
+  },
+  {
+    "id": "valencia/speaker-precedence",
+    "prefix": [
+      {
+        "text": "Describe Valencia.",
+        "parse": {
+          "sop": "@request syntax.clause form=imperative verb=\"Describe\" complement=$entity\n@entity syntax.nominal head=\"Valencia\"\n",
+          "status": "parsed",
+          "candidateCount": 1
+        },
+        "assistant": {
+          "text": "Bilbao is coastal.",
+          "parse": {
+            "sop": "@subject syntax.nominal head=\"Bilbao\"\n@statement syntax.clause form=declarative verb=\"is\" subject=$subject complement=$property\n@property syntax.nominal head=\"coastal\"\n",
+            "status": "parsed",
+            "candidateCount": 1
+          }
+        }
+      }
+    ],
+    "current": {
+      "text": "What is its emblem?",
+      "parse": {
+        "sop": "@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"its\" head=\"emblem\"\n",
+        "status": "parsed",
+        "candidateCount": 1
+      }
+    },
+    "expected": [
+      [
+        "Bilbao",
+        "assistant",
+        1
+      ]
+    ]
+  },
+  {
+    "id": "valencia/stale-user",
+    "prefix": [
+      {
+        "text": "Describe Valencia.",
+        "parse": {
+          "sop": "@request syntax.clause form=imperative verb=\"Describe\" complement=$entity\n@entity syntax.nominal head=\"Valencia\"\n",
+          "status": "parsed",
+          "candidateCount": 1
+        }
+      },
+      {
+        "text": "Hello.",
+        "parse": {
+          "sop": "@greeting syntax.clause form=fragment discourse=\"Hello\"\n",
+          "status": "parsed",
+          "candidateCount": 1
+        }
+      }
+    ],
+    "current": {
+      "text": "What is its emblem?",
+      "parse": {
+        "sop": "@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"its\" head=\"emblem\"\n",
+        "status": "parsed",
+        "candidateCount": 1
+      }
+    },
+    "expected": []
+  },
+  {
+    "id": "orkney/user-a",
+    "prefix": [
+      {
+        "text": "Describe Orkney.",
+        "parse": {
+          "sop": "@request syntax.clause form=imperative verb=\"Describe\" complement=$entity\n@entity syntax.nominal head=\"Orkney\"\n",
+          "status": "parsed",
+          "candidateCount": 1
+        }
+      }
+    ],
+    "current": {
+      "text": "What is its emblem?",
+      "parse": {
+        "sop": "@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"its\" head=\"emblem\"\n",
+        "status": "parsed",
+        "candidateCount": 1
+      }
+    },
+    "expected": [
+      [
+        "Orkney",
+        "user",
+        1
+      ]
+    ]
+  },
+  {
+    "id": "orkney/user-b",
+    "prefix": [
+      {
+        "text": "Describe Shetland.",
+        "parse": {
+          "sop": "@request syntax.clause form=imperative verb=\"Describe\" complement=$entity\n@entity syntax.nominal head=\"Shetland\"\n",
+          "status": "parsed",
+          "candidateCount": 1
+        }
+      }
+    ],
+    "current": {
+      "text": "What is its emblem?",
+      "parse": {
+        "sop": "@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"its\" head=\"emblem\"\n",
+        "status": "parsed",
+        "candidateCount": 1
+      }
+    },
+    "expected": [
+      [
+        "Shetland",
+        "user",
+        1
+      ]
+    ]
+  },
+  {
+    "id": "orkney/missing",
+    "prefix": [
+      {
+        "text": "Hello.",
+        "parse": {
+          "sop": "@greeting syntax.clause form=fragment discourse=\"Hello\"\n",
+          "status": "parsed",
+          "candidateCount": 1
+        }
+      }
+    ],
+    "current": {
+      "text": "What is its emblem?",
+      "parse": {
+        "sop": "@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"its\" head=\"emblem\"\n",
+        "status": "parsed",
+        "candidateCount": 1
+      }
+    },
+    "expected": []
+  },
+  {
+    "id": "orkney/assistant-a",
+    "prefix": [
+      {
+        "text": "Hello.",
+        "parse": {
+          "sop": "@greeting syntax.clause form=fragment discourse=\"Hello\"\n",
+          "status": "parsed",
+          "candidateCount": 1
+        },
+        "assistant": {
+          "text": "Orkney is coastal.",
+          "parse": {
+            "sop": "@subject syntax.nominal head=\"Orkney\"\n@statement syntax.clause form=declarative verb=\"is\" subject=$subject complement=$property\n@property syntax.nominal head=\"coastal\"\n",
+            "status": "parsed",
+            "candidateCount": 1
+          }
+        }
+      }
+    ],
+    "current": {
+      "text": "What is its emblem?",
+      "parse": {
+        "sop": "@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"its\" head=\"emblem\"\n",
+        "status": "parsed",
+        "candidateCount": 1
+      }
+    },
+    "expected": [
+      [
+        "Orkney",
+        "assistant",
+        1
+      ]
+    ]
+  },
+  {
+    "id": "orkney/assistant-b",
+    "prefix": [
+      {
+        "text": "Hello.",
+        "parse": {
+          "sop": "@greeting syntax.clause form=fragment discourse=\"Hello\"\n",
+          "status": "parsed",
+          "candidateCount": 1
+        },
+        "assistant": {
+          "text": "Shetland is coastal.",
+          "parse": {
+            "sop": "@subject syntax.nominal head=\"Shetland\"\n@statement syntax.clause form=declarative verb=\"is\" subject=$subject complement=$property\n@property syntax.nominal head=\"coastal\"\n",
+            "status": "parsed",
+            "candidateCount": 1
+          }
+        }
+      }
+    ],
+    "current": {
+      "text": "What is its emblem?",
+      "parse": {
+        "sop": "@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"its\" head=\"emblem\"\n",
+        "status": "parsed",
+        "candidateCount": 1
+      }
+    },
+    "expected": [
+      [
+        "Shetland",
+        "assistant",
+        1
+      ]
+    ]
+  },
+  {
+    "id": "orkney/untyped-assistant",
+    "prefix": [
+      {
+        "text": "Hello.",
+        "parse": {
+          "sop": "@greeting syntax.clause form=fragment discourse=\"Hello\"\n",
+          "status": "parsed",
+          "candidateCount": 1
+        },
+        "assistant": "Orkney is coastal."
+      }
+    ],
+    "current": {
+      "text": "What is its emblem?",
+      "parse": {
+        "sop": "@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"its\" head=\"emblem\"\n",
+        "status": "parsed",
+        "candidateCount": 1
+      }
+    },
+    "expected": []
+  },
+  {
+    "id": "orkney/wrong-speaker",
+    "prefix": [
+      {
+        "text": "Describe Orkney.",
+        "parse": {
+          "sop": "@request syntax.clause form=imperative verb=\"Describe\" complement=$entity\n@entity syntax.nominal head=\"Orkney\"\n",
+          "status": "parsed",
+          "candidateCount": 1
+        },
+        "assistant": {
+          "text": "Shetland is coastal.",
+          "parse": {
+            "sop": "@subject syntax.nominal head=\"Shetland\"\n@statement syntax.clause form=declarative verb=\"is\" subject=$subject complement=$property\n@property syntax.nominal head=\"coastal\"\n",
+            "status": "parsed",
+            "candidateCount": 1
+          }
+        }
+      }
+    ],
+    "current": {
+      "text": "What is its emblem?",
+      "parse": {
+        "sop": "@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"its\" head=\"emblem\"\n",
+        "status": "parsed",
+        "candidateCount": 1
+      }
+    },
+    "history": "assistant",
+    "expected": [
+      [
+        "Shetland",
+        "assistant",
+        1
+      ]
+    ]
+  },
+  {
+    "id": "orkney/speaker-control",
+    "prefix": [
+      {
+        "text": "Describe Orkney.",
+        "parse": {
+          "sop": "@request syntax.clause form=imperative verb=\"Describe\" complement=$entity\n@entity syntax.nominal head=\"Orkney\"\n",
+          "status": "parsed",
+          "candidateCount": 1
+        },
+        "assistant": {
+          "text": "Shetland is coastal.",
+          "parse": {
+            "sop": "@subject syntax.nominal head=\"Shetland\"\n@statement syntax.clause form=declarative verb=\"is\" subject=$subject complement=$property\n@property syntax.nominal head=\"coastal\"\n",
+            "status": "parsed",
+            "candidateCount": 1
+          }
+        }
+      }
+    ],
+    "current": {
+      "text": "What is its emblem?",
+      "parse": {
+        "sop": "@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"its\" head=\"emblem\"\n",
+        "status": "parsed",
+        "candidateCount": 1
+      }
+    },
+    "history": "user",
+    "expected": [
+      [
+        "Orkney",
+        "user",
+        1
+      ]
+    ]
+  },
+  {
+    "id": "orkney/speaker-precedence",
+    "prefix": [
+      {
+        "text": "Describe Orkney.",
+        "parse": {
+          "sop": "@request syntax.clause form=imperative verb=\"Describe\" complement=$entity\n@entity syntax.nominal head=\"Orkney\"\n",
+          "status": "parsed",
+          "candidateCount": 1
+        },
+        "assistant": {
+          "text": "Shetland is coastal.",
+          "parse": {
+            "sop": "@subject syntax.nominal head=\"Shetland\"\n@statement syntax.clause form=declarative verb=\"is\" subject=$subject complement=$property\n@property syntax.nominal head=\"coastal\"\n",
+            "status": "parsed",
+            "candidateCount": 1
+          }
+        }
+      }
+    ],
+    "current": {
+      "text": "What is its emblem?",
+      "parse": {
+        "sop": "@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"its\" head=\"emblem\"\n",
+        "status": "parsed",
+        "candidateCount": 1
+      }
+    },
+    "expected": [
+      [
+        "Shetland",
+        "assistant",
+        1
+      ]
+    ]
+  },
+  {
+    "id": "orkney/stale-user",
+    "prefix": [
+      {
+        "text": "Describe Orkney.",
+        "parse": {
+          "sop": "@request syntax.clause form=imperative verb=\"Describe\" complement=$entity\n@entity syntax.nominal head=\"Orkney\"\n",
+          "status": "parsed",
+          "candidateCount": 1
+        }
+      },
+      {
+        "text": "Hello.",
+        "parse": {
+          "sop": "@greeting syntax.clause form=fragment discourse=\"Hello\"\n",
+          "status": "parsed",
+          "candidateCount": 1
+        }
+      }
+    ],
+    "current": {
+      "text": "What is its emblem?",
+      "parse": {
+        "sop": "@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"its\" head=\"emblem\"\n",
+        "status": "parsed",
+        "candidateCount": 1
+      }
+    },
+    "expected": []
+  },
+  {
+    "id": "normandy/user-a",
+    "prefix": [
+      {
+        "text": "Describe Normandy.",
+        "parse": {
+          "sop": "@request syntax.clause form=imperative verb=\"Describe\" complement=$entity\n@entity syntax.nominal head=\"Normandy\"\n",
+          "status": "parsed",
+          "candidateCount": 1
+        }
+      }
+    ],
+    "current": {
+      "text": "What is its emblem?",
+      "parse": {
+        "sop": "@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"its\" head=\"emblem\"\n",
+        "status": "parsed",
+        "candidateCount": 1
+      }
+    },
+    "expected": [
+      [
+        "Normandy",
+        "user",
+        1
+      ]
+    ]
+  },
+  {
+    "id": "normandy/user-b",
+    "prefix": [
+      {
+        "text": "Describe Brittany.",
+        "parse": {
+          "sop": "@request syntax.clause form=imperative verb=\"Describe\" complement=$entity\n@entity syntax.nominal head=\"Brittany\"\n",
+          "status": "parsed",
+          "candidateCount": 1
+        }
+      }
+    ],
+    "current": {
+      "text": "What is its emblem?",
+      "parse": {
+        "sop": "@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"its\" head=\"emblem\"\n",
+        "status": "parsed",
+        "candidateCount": 1
+      }
+    },
+    "expected": [
+      [
+        "Brittany",
+        "user",
+        1
+      ]
+    ]
+  },
+  {
+    "id": "normandy/missing",
+    "prefix": [
+      {
+        "text": "Hello.",
+        "parse": {
+          "sop": "@greeting syntax.clause form=fragment discourse=\"Hello\"\n",
+          "status": "parsed",
+          "candidateCount": 1
+        }
+      }
+    ],
+    "current": {
+      "text": "What is its emblem?",
+      "parse": {
+        "sop": "@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"its\" head=\"emblem\"\n",
+        "status": "parsed",
+        "candidateCount": 1
+      }
+    },
+    "expected": []
+  },
+  {
+    "id": "normandy/assistant-a",
+    "prefix": [
+      {
+        "text": "Hello.",
+        "parse": {
+          "sop": "@greeting syntax.clause form=fragment discourse=\"Hello\"\n",
+          "status": "parsed",
+          "candidateCount": 1
+        },
+        "assistant": {
+          "text": "Normandy is coastal.",
+          "parse": {
+            "sop": "@subject syntax.nominal head=\"Normandy\"\n@statement syntax.clause form=declarative verb=\"is\" subject=$subject complement=$property\n@property syntax.nominal head=\"coastal\"\n",
+            "status": "parsed",
+            "candidateCount": 1
+          }
+        }
+      }
+    ],
+    "current": {
+      "text": "What is its emblem?",
+      "parse": {
+        "sop": "@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"its\" head=\"emblem\"\n",
+        "status": "parsed",
+        "candidateCount": 1
+      }
+    },
+    "expected": [
+      [
+        "Normandy",
+        "assistant",
+        1
+      ]
+    ]
+  },
+  {
+    "id": "normandy/assistant-b",
+    "prefix": [
+      {
+        "text": "Hello.",
+        "parse": {
+          "sop": "@greeting syntax.clause form=fragment discourse=\"Hello\"\n",
+          "status": "parsed",
+          "candidateCount": 1
+        },
+        "assistant": {
+          "text": "Brittany is coastal.",
+          "parse": {
+            "sop": "@subject syntax.nominal head=\"Brittany\"\n@statement syntax.clause form=declarative verb=\"is\" subject=$subject complement=$property\n@property syntax.nominal head=\"coastal\"\n",
+            "status": "parsed",
+            "candidateCount": 1
+          }
+        }
+      }
+    ],
+    "current": {
+      "text": "What is its emblem?",
+      "parse": {
+        "sop": "@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"its\" head=\"emblem\"\n",
+        "status": "parsed",
+        "candidateCount": 1
+      }
+    },
+    "expected": [
+      [
+        "Brittany",
+        "assistant",
+        1
+      ]
+    ]
+  },
+  {
+    "id": "normandy/untyped-assistant",
+    "prefix": [
+      {
+        "text": "Hello.",
+        "parse": {
+          "sop": "@greeting syntax.clause form=fragment discourse=\"Hello\"\n",
+          "status": "parsed",
+          "candidateCount": 1
+        },
+        "assistant": "Normandy is coastal."
+      }
+    ],
+    "current": {
+      "text": "What is its emblem?",
+      "parse": {
+        "sop": "@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"its\" head=\"emblem\"\n",
+        "status": "parsed",
+        "candidateCount": 1
+      }
+    },
+    "expected": []
+  },
+  {
+    "id": "normandy/wrong-speaker",
+    "prefix": [
+      {
+        "text": "Describe Normandy.",
+        "parse": {
+          "sop": "@request syntax.clause form=imperative verb=\"Describe\" complement=$entity\n@entity syntax.nominal head=\"Normandy\"\n",
+          "status": "parsed",
+          "candidateCount": 1
+        },
+        "assistant": {
+          "text": "Brittany is coastal.",
+          "parse": {
+            "sop": "@subject syntax.nominal head=\"Brittany\"\n@statement syntax.clause form=declarative verb=\"is\" subject=$subject complement=$property\n@property syntax.nominal head=\"coastal\"\n",
+            "status": "parsed",
+            "candidateCount": 1
+          }
+        }
+      }
+    ],
+    "current": {
+      "text": "What is its emblem?",
+      "parse": {
+        "sop": "@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"its\" head=\"emblem\"\n",
+        "status": "parsed",
+        "candidateCount": 1
+      }
+    },
+    "history": "assistant",
+    "expected": [
+      [
+        "Brittany",
+        "assistant",
+        1
+      ]
+    ]
+  },
+  {
+    "id": "normandy/speaker-control",
+    "prefix": [
+      {
+        "text": "Describe Normandy.",
+        "parse": {
+          "sop": "@request syntax.clause form=imperative verb=\"Describe\" complement=$entity\n@entity syntax.nominal head=\"Normandy\"\n",
+          "status": "parsed",
+          "candidateCount": 1
+        },
+        "assistant": {
+          "text": "Brittany is coastal.",
+          "parse": {
+            "sop": "@subject syntax.nominal head=\"Brittany\"\n@statement syntax.clause form=declarative verb=\"is\" subject=$subject complement=$property\n@property syntax.nominal head=\"coastal\"\n",
+            "status": "parsed",
+            "candidateCount": 1
+          }
+        }
+      }
+    ],
+    "current": {
+      "text": "What is its emblem?",
+      "parse": {
+        "sop": "@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"its\" head=\"emblem\"\n",
+        "status": "parsed",
+        "candidateCount": 1
+      }
+    },
+    "history": "user",
+    "expected": [
+      [
+        "Normandy",
+        "user",
+        1
+      ]
+    ]
+  },
+  {
+    "id": "normandy/speaker-precedence",
+    "prefix": [
+      {
+        "text": "Describe Normandy.",
+        "parse": {
+          "sop": "@request syntax.clause form=imperative verb=\"Describe\" complement=$entity\n@entity syntax.nominal head=\"Normandy\"\n",
+          "status": "parsed",
+          "candidateCount": 1
+        },
+        "assistant": {
+          "text": "Brittany is coastal.",
+          "parse": {
+            "sop": "@subject syntax.nominal head=\"Brittany\"\n@statement syntax.clause form=declarative verb=\"is\" subject=$subject complement=$property\n@property syntax.nominal head=\"coastal\"\n",
+            "status": "parsed",
+            "candidateCount": 1
+          }
+        }
+      }
+    ],
+    "current": {
+      "text": "What is its emblem?",
+      "parse": {
+        "sop": "@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"its\" head=\"emblem\"\n",
+        "status": "parsed",
+        "candidateCount": 1
+      }
+    },
+    "expected": [
+      [
+        "Brittany",
+        "assistant",
+        1
+      ]
+    ]
+  },
+  {
+    "id": "normandy/stale-user",
+    "prefix": [
+      {
+        "text": "Describe Normandy.",
+        "parse": {
+          "sop": "@request syntax.clause form=imperative verb=\"Describe\" complement=$entity\n@entity syntax.nominal head=\"Normandy\"\n",
+          "status": "parsed",
+          "candidateCount": 1
+        }
+      },
+      {
+        "text": "Hello.",
+        "parse": {
+          "sop": "@greeting syntax.clause form=fragment discourse=\"Hello\"\n",
+          "status": "parsed",
+          "candidateCount": 1
+        }
+      }
+    ],
+    "current": {
+      "text": "What is its emblem?",
+      "parse": {
+        "sop": "@ask syntax.clause form=interrogative verb=\"is\" subject=$property complement=$question\n@question syntax.nominal head=\"What\"\n@property syntax.nominal dependent=\"its\" head=\"emblem\"\n",
+        "status": "parsed",
+        "candidateCount": 1
+      }
+    },
+    "expected": []
+  }
+]
