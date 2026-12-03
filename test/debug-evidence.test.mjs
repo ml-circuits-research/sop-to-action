@@ -45,7 +45,7 @@ test('declared internal diagnostics explain a failed stage without producing a p
   for (const full of [false, true]) {
     const debug = formatDebug(turn, { full });
     assert.match(debug, /0 output wire\(s\)/u);
-    assert.match(debug, /Unresolved stage evidence/u);
+    assert.match(debug, /Internal stage evidence/u);
     assert.match(debug, /sem.fixture_residual/u);
     if (!full) assert.match(debug, /@unknown syntax.nominal/u);
   }

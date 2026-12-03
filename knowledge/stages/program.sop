@@ -194,6 +194,7 @@
   input_type=sem.required_effect input_type=sem.supplied_directive input_type=sem.request_coverage input_type=sem.request_role_use
   input_type=sem.effect_policy context_world=preferences/defaults/reshape-effect.sop
   internal_type=plan.reshape_effect_proof
+  diagnostic_type=plan.reshape_effect_proof
 
 @lower wire.stage
   name=plan_to_tool entry=exec.graph interface=graph_rewrite after=plan_refinement
@@ -320,6 +321,7 @@
   input_type=sem.request_coverage input_type=sem.request_role_use input_type=tool.reshape_unit input_type=exec.receipt
   input_type=sem.effect_policy input_type=sem.supplied_directive input_type=graph.value_class context_world=preferences/defaults/reshape-effect.sop
   input_type=tool.span_map_result input_type=tool.verify_span_map internal_type=sem.realized_effect
+  diagnostic_type=sem.realized_effect
 
 @speak wire.stage
   name=realization entry=exec.graph interface=graph_rewrite after=result_to_reply

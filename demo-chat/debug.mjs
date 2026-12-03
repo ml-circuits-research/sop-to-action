@@ -54,8 +54,8 @@ export function formatDebug(turn, { color = false, full = false } = {}) {
     const operations = [...new Set(fired.map(firing => firing.type))];
     const provenance = rules.length ? 'Applied rules: ' + rules.join(', ') : 'Fired operations: ' + (operations.join(', ') || '(none)');
     const inputs = full ? '\nInput circuit\n' + stage.input + '\nOutput circuit' : '';
-    const diagnostics = stage.diagnostics ? '\nUnresolved stage evidence\n' + stage.diagnostics : '';
-    const evidence = !full && ['syntax_to_semantics', 'syntax_to_plan'].includes(stage.name)
+    const diagnostics = stage.diagnostics ? '\nInternal stage evidence\n' + stage.diagnostics : '';
+    const evidence = !full
       ? semanticEvidence(turn.circuit, [stage.output, stage.diagnostics].filter(Boolean).join('\n'), shownEvidence) : '';
     sections.push(header(stage.name + ' — ' + (descriptions[stage.name] || stage.interface), i + 1) +
       `\nProgram: ${(stage.worlds ?? [stage.world]).map(path => 'knowledge/stages/' + path).join(', ')}\nDefaults: knowledge/preferences/${stage.preferences}\n${provenance}${inputs}\n${stage.status} · ${stage.outputCount} output wire(s)\n${stage.output || '(no output wires)'}${diagnostics}${evidence}`);
