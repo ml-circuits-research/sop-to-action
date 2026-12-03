@@ -1,0 +1,4 @@
+@discourse.publish graph.rule stage=3
+  when="ground.discourse_act id=?candidate turn=?turn lexeme=?lexeme act=?act text=?text start=?start end=?end all.fragment=?fragments all.modifier=?modifiers all.span=?spans"
+  unless="ground.discourse_act turn=?turn different.id=?candidate"
+  emit="sem.discourse_act ref.turn=?turn ref.lexeme=?lexeme act=?act string.text=?text start=?start end=?end refs.fragment=?fragments refs.span=?spans refs.modifier=?modifiers"

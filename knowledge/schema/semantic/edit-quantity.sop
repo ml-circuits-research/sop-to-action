@@ -1,0 +1,28 @@
+@sem.edit_quantity_policy core.type of=sem.edit_quantity_policy closed=true
+@sem.edit_quantity_policy.marker core.slot of=sem.edit_quantity_policy key=marker kind=string required=true
+@sem.edit_quantity_policy.degree core.slot of=sem.edit_quantity_policy key=degree kind=string many=true required=true
+@sem.edit_quantity_policy.unit_surface core.slot of=sem.edit_quantity_policy key=unit_surface kind=string required=true
+@sem.edit_quantity_policy.unit core.slot of=sem.edit_quantity_policy key=unit kind=atom enum=word enum=sentence enum=paragraph enum=character required=true
+@sem.edit_quantity_policy.direction core.slot of=sem.edit_quantity_policy key=direction kind=atom enum=increase enum=decrease required=true
+
+@ground.edit_quantity_target core.type of=ground.edit_quantity_target closed=true
+@ground.edit_quantity_target.turn core.slot of=ground.edit_quantity_target key=turn kind=ref type=turn.input required=true
+@ground.edit_quantity_target.directive core.slot of=ground.edit_quantity_target key=directive kind=ref type=sem.supplied_directive required=true
+@ground.edit_quantity_target.target core.slot of=ground.edit_quantity_target key=target kind=ref type=syntax.nominal required=true
+@ground.edit_quantity_target.target_span core.slot of=ground.edit_quantity_target key=target_span kind=ref type=turn.lexical_span required=true
+
+@sem.edit_quantity_constraint core.type of=sem.edit_quantity_constraint closed=true
+@sem.edit_quantity_constraint.turn core.slot of=sem.edit_quantity_constraint key=turn kind=ref type=turn.input required=true
+@sem.edit_quantity_constraint.directive core.slot of=sem.edit_quantity_constraint key=directive kind=ref type=sem.supplied_directive required=true
+@sem.edit_quantity_constraint.passage core.slot of=sem.edit_quantity_constraint key=passage kind=ref type=turn.passage required=true
+@sem.edit_quantity_constraint.action core.slot of=sem.edit_quantity_constraint key=action kind=ref type=syntax.clause required=true
+@sem.edit_quantity_constraint.target core.slot of=sem.edit_quantity_constraint key=target kind=ref type=syntax.nominal required=true
+@sem.edit_quantity_constraint.target_span core.slot of=sem.edit_quantity_constraint key=target_span kind=ref type=turn.lexical_span required=true
+@sem.edit_quantity_constraint.quantity core.slot of=sem.edit_quantity_constraint key=quantity kind=ref type=syntax.nominal required=true
+@sem.edit_quantity_constraint.relation core.slot of=sem.edit_quantity_constraint key=relation kind=ref type=syntax.relation required=true
+@sem.edit_quantity_constraint.policy core.slot of=sem.edit_quantity_constraint key=policy kind=ref type=sem.edit_quantity_policy required=true
+@sem.edit_quantity_constraint.marker_span core.slot of=sem.edit_quantity_constraint key=marker_span kind=ref type=turn.lexical_span required=true
+@sem.edit_quantity_constraint.degree_span core.slot of=sem.edit_quantity_constraint key=degree_span kind=ref type=turn.lexical_span required=true
+@sem.edit_quantity_constraint.unit_span core.slot of=sem.edit_quantity_constraint key=unit_span kind=ref type=turn.lexical_span required=true
+@sem.edit_quantity_constraint.direction core.slot of=sem.edit_quantity_constraint key=direction kind=atom enum=increase enum=decrease required=true
+@sem.edit_quantity_constraint.unit core.slot of=sem.edit_quantity_constraint key=unit kind=atom enum=word enum=sentence enum=paragraph enum=character required=true

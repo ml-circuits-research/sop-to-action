@@ -5758,3 +5758,176 @@ Typed evidence in the source-backed request composition circuit.
 | --- | --- | --- | --- |
 | `goal` | 1 | ref to `plan.text_goal` | Selected plan goal. |
 | `region` | 1 | ref to `source.literal_region` | Declared region evidence. |
+
+## Standalone discourse acts
+
+A declared phrase can bind a discourse act when the whole turn is the lexical surface plus optional outer whitespace and one terminal mark. When reader syntax is present, recognition requires a sole discourse fragment and its aligned occurrence. The planner reconstructs that evidence and matches the complete semantic record before selecting a goal. The default preserves the aligned fragment when it licenses an act. Its fallback accepts a bare head or one declared modifier before or after a head from the same act class. The fallback consumes the complete raw turn independently of reader attachment, allows up to three terminal marks and checks for explicit reader negation. A declared method invokes the existing template tool. Reply selection checks the linked execution receipt and returned value before replacing the unsupported fallback.
+
+### `sem.discourse_lexeme`
+
+Standalone lexical licensing in SOP.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `surface` | 1 | string | Lowercase surface spelling used for exact case-folded matching. |
+| `act` | 1 | atom | Declared discourse class. |
+
+### `ground.discourse_surface`
+
+Internal current-turn surface candidate before lexical licensing.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Current turn containing the standalone utterance. |
+| `text` | 1 | string | Exact letters and internal spacing of the recognized utterance. |
+| `start` | 1 | integer | Inclusive UTF-16 offset of the lexical surface. |
+| `end` | 1 | integer | Exclusive UTF-16 offset of the lexical surface. |
+
+### `ground.discourse_act`
+
+Internal discourse interpretation reconstructed from current input.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Current turn containing the standalone utterance. |
+| `text` | 1 | string | Exact letters and internal spacing of the recognized utterance. |
+| `start` | 1 | integer | Inclusive UTF-16 offset of the lexical surface. |
+| `end` | 1 | integer | Exclusive UTF-16 offset of the lexical surface. |
+| `lexeme` | 1 | ref to `sem.discourse_lexeme` | Declared phrase that licenses this act. |
+| `act` | 1 | atom | Declared discourse class. |
+| `fragment` | 0–1 | ref to `syntax.clause` | The sole reader fragment when syntax was supplied. |
+| `span` | 0–1 | ref to `turn.lexical_span` | Exact aligned discourse occurrence, present together with the fragment. |
+| `modifier` | 0–1 | ref to `sem.discourse_modifier` | Declared prefix or suffix license for the composed surface. |
+
+### `sem.discourse_act`
+
+Published interpretation of a complete standalone utterance.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Current turn containing the standalone utterance. |
+| `text` | 1 | string | Exact letters and internal spacing of the recognized utterance. |
+| `start` | 1 | integer | Inclusive UTF-16 offset of the lexical surface. |
+| `end` | 1 | integer | Exclusive UTF-16 offset of the lexical surface. |
+| `lexeme` | 1 | ref to `sem.discourse_lexeme` | Declared phrase that licenses this act. |
+| `act` | 1 | atom | Declared discourse class. |
+| `fragment` | 0–1 | ref to `syntax.clause` | The sole reader fragment when syntax was supplied. |
+| `span` | 0–1 | ref to `turn.lexical_span` | Exact aligned discourse occurrence, present together with the fragment. |
+| `modifier` | 0–1 | ref to `sem.discourse_modifier` | Declared prefix or suffix license for the composed surface. |
+
+### `plan.discourse_goal`
+
+Goal grounded in the reconstructed discourse act.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Current turn containing the standalone utterance. |
+| `act` | 1 | atom | Declared discourse class. |
+| `evidence` | 1 | ref to `sem.discourse_act` | Verified semantic record licensing the goal. |
+
+### `plan.discourse_method`
+
+Declared response method selected by discourse class.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `act` | 1 | atom | Declared discourse class. |
+| `template` | 1 | ref to `cnl.template` | Constant response template for this class. |
+
+### `plan.discourse_step`
+
+Selected method for the standalone dialogue goal.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `goal` | 1 | ref to `plan.discourse_goal` | Goal served by this step. |
+| `method` | 1 | ref to `plan.discourse_method` | Declared method binding the response template. |
+
+
+### `sem.discourse_modifier`
+
+Lexical license for an optional modifier in the source composition strategy.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `surface` | 1 | string | Lowercase modifier used for exact case-folded matching. |
+| `act` | 1 | atom | Discourse class in which the attachment is permitted. |
+| `position` | 1 | atom | Licensed position before or after the head. |
+
+### `ground.discourse_composition`
+
+Internal split candidate. The recognizer fills all three composition slots together and uses the whole-turn surface for source custody.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Unmodified turn. |
+| `text` | 1 | string | Exact surface before terminal punctuation. |
+| `start` | 1 | integer | Inclusive UTF-16 offset of the surface. |
+| `end` | 1 | integer | Exclusive UTF-16 offset of the surface. |
+| `head` | 0–1 | string | Captured head phrase. |
+| `affix` | 0–1 | string | Captured modifier token. |
+| `position` | 0–1 | atom | Captured placement relative to the head. |
+
+### `ground.composed_discourse_act`
+
+Provisional source-composition interpretation before fallback selection. It carries the raw utterance and lexical licenses. The fragment and span slots are inherited and empty on this proof.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Current turn containing the standalone utterance. |
+| `text` | 1 | string | Exact letters and internal spacing of the recognized utterance. |
+| `start` | 1 | integer | Inclusive UTF-16 offset of the lexical surface. |
+| `end` | 1 | integer | Exclusive UTF-16 offset of the lexical surface. |
+| `lexeme` | 1 | ref to `sem.discourse_lexeme` | Declared phrase that licenses this act. |
+| `act` | 1 | atom | Declared discourse class. |
+| `fragment` | 0–1 | ref to `syntax.clause` | The sole reader fragment when syntax was supplied. |
+| `span` | 0–1 | ref to `turn.lexical_span` | Exact aligned discourse occurrence, present together with the fragment. |
+| `modifier` | 0–1 | ref to `sem.discourse_modifier` | Declared prefix or suffix license for the composed surface. |
+
+## Comparative supplied-edit quantity
+
+The isolated semantics presets bind a directional quantity to a current supplied edit directive. The narrow preset declares a decrease in words. The multiaxis preset adds policies for both directions over words, sentences, paragraphs and characters, using the same rule world. It requires an admitted passage, a scoped nominal complement and a governed comparative quantity whose lexical occurrences align with the raw directive. The preset publishes a constraint for later experiments. Default semantics and planning do not consume it.
+
+### `sem.edit_quantity_policy`
+
+SOP lexical and dimensional policy for the comparative attachment.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `marker` | 1 | string | Declared preposition introducing the quantity. |
+| `degree` | 1+ | string | Licensed comparative terms. |
+| `unit_surface` | 1 | string | Declared lexical surface for the quantity unit. |
+| `unit` | 1 | atom | Declared dimension, one of word, sentence, paragraph or character. |
+| `direction` | 1 | atom | Declared comparison direction, increase or decrease. |
+
+### `ground.edit_quantity_target`
+
+Internal classification of the directive's original complement as the target of the supplied edit.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Current unmodified turn. |
+| `directive` | 1 | ref to `sem.supplied_directive` | Source-bound action directive. |
+| `target` | 1 | ref to `syntax.nominal` | Original target complement. |
+| `target_span` | 1 | ref to `turn.lexical_span` | Aligned occurrence of the target head. |
+
+### `sem.edit_quantity_constraint`
+
+A directional constraint on the result of editing the selected passage.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Current unmodified turn. |
+| `directive` | 1 | ref to `sem.supplied_directive` | Source-bound action directive. |
+| `passage` | 1 | ref to `turn.passage` | Exact supplied body in the current turn. |
+| `action` | 1 | ref to `syntax.clause` | Original governing action clause. |
+| `target` | 1 | ref to `syntax.nominal` | Original source target. |
+| `target_span` | 1 | ref to `turn.lexical_span` | Aligned target head occurrence. |
+| `quantity` | 1 | ref to `syntax.nominal` | Original comparative quantity nominal. |
+| `relation` | 1 | ref to `syntax.relation` | Original attachment from the action to the quantity. |
+| `policy` | 1 | ref to `sem.edit_quantity_policy` | Declared lexical and dimensional policy. |
+| `marker_span` | 1 | ref to `turn.lexical_span` | Aligned quantity marker occurrence. |
+| `degree_span` | 1 | ref to `turn.lexical_span` | Aligned comparative term occurrence. |
+| `unit_span` | 1 | ref to `turn.lexical_span` | Aligned measurement unit occurrence. |
+| `direction` | 1 | atom | Relative direction requested by the user. |
+| `unit` | 1 | atom | Dimension of the comparison. |

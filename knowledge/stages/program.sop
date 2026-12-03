@@ -14,6 +14,7 @@
 @semantics wire.stage
   name=syntax_to_semantics entry=exec.graph interface=graph_rewrite after=source_analysis optional_output=true
   input_schema=source_regions output_schema=semantics
+  input_type=sem.discourse_lexeme input_type=turn.passage input_type=sem.discourse_modifier internal_type=ground.discourse_composition internal_type=ground.composed_discourse_act internal_type=ground.discourse_surface internal_type=ground.discourse_act output_type=sem.discourse_act
 
   rule_world=answer-projection/surface-relation.sop context_world=preferences/defaults/surface-relation.sop
   input_type=sem.surface_relation_policy
@@ -33,6 +34,7 @@
   rule_world=syntax-to-semantics/artifact-reference.sop input_type=session.artifact
   rule_world=syntax-to-semantics/supplied-directive.sop rule_world=syntax-to-semantics/publish-supplied-directive.sop
   internal_type=sem.supplied_directive_shape consume_type=sem.supplied_directive_shape output_type=sem.supplied_directive
+  input_type=sem.edit_quantity_policy internal_type=ground.edit_quantity_target output_type=sem.edit_quantity_constraint
   context_world=stages/admission/source-envelope.sop context_world=preferences/defaults/supplied-directive.sop
   input_type=nlu.source_envelope input_type=nlu.opener_frame input_type=nlu.marker_slot input_type=nlu.source_layout
   rule_world=syntax-to-semantics/directive-relation.sop rule_world=syntax-to-semantics/publish-directive-relation.sop
@@ -348,6 +350,7 @@
 @syntax wire.stage
   name=syntax_to_plan entry=exec.graph interface=graph_rewrite after=expression_validation
   input_schema=validated_expression output_schema=goal
+  input_type=sem.discourse_lexeme input_type=sem.discourse_act input_type=turn.passage input_type=sem.discourse_modifier internal_type=ground.discourse_composition internal_type=ground.composed_discourse_act internal_type=ground.discourse_surface internal_type=ground.discourse_act output_type=plan.discourse_goal
 
   rule_world=answer-projection/surface-relation.sop context_world=preferences/defaults/surface-relation.sop
   input_type=sem.surface_relation_policy
@@ -620,6 +623,7 @@
 @refine wire.stage
   name=plan_refinement entry=exec.graph interface=graph_rewrite after=syntax_to_plan
   input_schema=goal output_schema=plan
+  input_type=plan.discourse_goal input_type=sem.discourse_act input_type=plan.discourse_method input_type=cnl.template output_type=plan.discourse_step
   rule_world=plan-refinement/rules.sop rule_world=plan-refinement/arithmetic.sop
   rule_world=plan-refinement/article-summary.sop
   input_type=ground.article_title input_type=sem.terminal_constituent_check input_type=sem.terminal_constituent_query
@@ -702,6 +706,7 @@
 @lower wire.stage
   name=plan_to_tool entry=exec.graph interface=graph_rewrite after=plan_refinement
   input_schema=plan output_schema=invocation
+  input_type=plan.discourse_goal input_type=plan.discourse_step input_type=plan.discourse_method input_type=cnl.template output_type=tool.template_render
   rule_world=plan-to-tool/rules.sop rule_world=plan-to-tool/arithmetic.sop rule_world=plan-to-tool/sequence.sop
   rule_world=plan-to-tool/text-transform.sop
   preference_world=defaults/plan-to-tool.sop
@@ -816,6 +821,7 @@
 @select wire.stage
   name=result_to_reply entry=exec.graph interface=graph_rewrite after=effect_verification
   input_schema=verified_result output_schema=message
+  input_type=sem.discourse_act input_type=plan.discourse_goal input_type=plan.discourse_step input_type=plan.discourse_method input_type=tool.template_render input_type=tool.template_result input_type=exec.receipt
   rule_world=answer-projection/roles.sop
   context_world=preferences/defaults/answer-obligation.sop context_world=preferences/defaults/answer-capability.sop context_world=preferences/defaults/answer-projection.sop
   input_type=ground.answer_scope input_type=sem.answer_obligation input_type=sem.answer_kind input_type=sem.answer_policy input_type=graph.value_class

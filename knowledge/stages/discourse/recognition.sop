@@ -1,0 +1,34 @@
+# Capture physical surface only. The installed lexeme, not this geometry, supplies the act.
+@discourse.surface graph.rule stage=0
+  when="turn.input id=?turn capture_span.text=\"^\\\\s*(?<surface>[\\\\p{L}\\\\p{M}]+(?:[ \\t]+[\\\\p{L}\\\\p{M}]+)*)[.!?]?\\\\s*$\""
+  unless="turn.passage turn=?turn"
+  unless="syntax.nominal"
+  unless="syntax.relation"
+  unless="syntax.coordination"
+  unless="syntax.clause different.form=fragment"
+  emit="ground.discourse_surface ref.turn=?turn string.text=?surface start=?surface.start end=?surface.end"
+
+@discourse.fragment graph.rule stage=1
+  when="ground.discourse_surface turn=?turn text=?text start=?start end=?end"
+  when="sem.discourse_lexeme id=?lexeme surface=?surface act=?act"
+  when="ground.discourse_surface turn=?turn fold.text=?surface"
+  when="syntax.clause id=?fragment form=fragment discourse=?text count.discourse=1 count.verb=0 count.subject=0 count.complement=0 count.modifier=0 count.auxiliary=0 count.negation=0 count.ellipsis=0"
+  when="turn.lexical_span id=?span turn=?turn source=?fragment field=discourse occurrence=1 start=?start end=?end text=?text"
+  unless="turn.lexical_span turn=?turn source=?fragment field=discourse different.id=?span"
+  unless="syntax.clause different.id=?fragment"
+  unless="syntax.nominal"
+  unless="syntax.relation"
+  unless="syntax.coordination"
+  emit="ground.discourse_act ref.turn=?turn ref.lexeme=?lexeme act=?act string.text=?text start=?start end=?end ref.fragment=?fragment ref.span=?span"
+
+# The lexical grammar can license a standalone act when there is no reader parse.
+@discourse.lexical graph.rule stage=1
+  when="ground.discourse_surface turn=?turn text=?text start=?start end=?end"
+  when="sem.discourse_lexeme id=?lexeme surface=?surface act=?act"
+  when="ground.discourse_surface turn=?turn fold.text=?surface"
+  unless="syntax.clause"
+  unless="syntax.nominal"
+  unless="syntax.relation"
+  unless="syntax.coordination"
+  unless="turn.lexical_span turn=?turn"
+  emit="ground.discourse_act ref.turn=?turn ref.lexeme=?lexeme act=?act string.text=?text start=?start end=?end"

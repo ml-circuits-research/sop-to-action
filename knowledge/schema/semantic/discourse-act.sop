@@ -1,0 +1,41 @@
+@sem.discourse_lexeme core.type of=sem.discourse_lexeme closed=true
+@sem.discourse_lexeme.surface core.slot of=sem.discourse_lexeme key=surface kind=string required=true
+@sem.discourse_lexeme.act core.slot of=sem.discourse_lexeme key=act kind=atom required=true
+
+@ground.discourse_surface core.type of=ground.discourse_surface closed=true
+@ground.discourse_surface.turn core.slot of=ground.discourse_surface key=turn kind=ref type=turn.input required=true
+@ground.discourse_surface.text core.slot of=ground.discourse_surface key=text kind=string required=true
+@ground.discourse_surface.start core.slot of=ground.discourse_surface key=start kind=integer min=0 required=true
+@ground.discourse_surface.end core.slot of=ground.discourse_surface key=end kind=integer min=1 required=true
+
+@ground.discourse_act core.type of=ground.discourse_act extends=ground.discourse_surface closed=true
+@ground.discourse_act.lexeme core.slot of=ground.discourse_act key=lexeme kind=ref type=sem.discourse_lexeme required=true
+@ground.discourse_act.act core.slot of=ground.discourse_act key=act kind=atom required=true
+@ground.discourse_act.fragment core.slot of=ground.discourse_act key=fragment kind=ref type=syntax.clause
+@ground.discourse_act.span core.slot of=ground.discourse_act key=span kind=ref type=turn.lexical_span
+@sem.discourse_act core.type of=sem.discourse_act extends=ground.discourse_act closed=true
+
+@plan.discourse_goal core.type of=plan.discourse_goal closed=true
+@plan.discourse_goal.turn core.slot of=plan.discourse_goal key=turn kind=ref type=turn.input required=true
+@plan.discourse_goal.act core.slot of=plan.discourse_goal key=act kind=atom required=true
+@plan.discourse_goal.evidence core.slot of=plan.discourse_goal key=evidence kind=ref type=sem.discourse_act required=true
+
+@plan.discourse_method core.type of=plan.discourse_method closed=true
+@plan.discourse_method.act core.slot of=plan.discourse_method key=act kind=atom required=true
+@plan.discourse_method.template core.slot of=plan.discourse_method key=template kind=ref type=cnl.template required=true
+
+@plan.discourse_step core.type of=plan.discourse_step closed=true
+@plan.discourse_step.goal core.slot of=plan.discourse_step key=goal kind=ref type=plan.discourse_goal required=true
+@plan.discourse_step.method core.slot of=plan.discourse_step key=method kind=ref type=plan.discourse_method required=true
+
+@sem.discourse_modifier core.type of=sem.discourse_modifier closed=true
+@sem.discourse_modifier.surface core.slot of=sem.discourse_modifier key=surface kind=string required=true
+@sem.discourse_modifier.act core.slot of=sem.discourse_modifier key=act kind=atom required=true
+@sem.discourse_modifier.position core.slot of=sem.discourse_modifier key=position kind=atom enum=prefix enum=suffix required=true
+@ground.discourse_composition core.type of=ground.discourse_composition extends=ground.discourse_surface closed=true
+@ground.discourse_composition.head core.slot of=ground.discourse_composition key=head kind=string
+@ground.discourse_composition.affix core.slot of=ground.discourse_composition key=affix kind=string
+@ground.discourse_composition.position core.slot of=ground.discourse_composition key=position kind=atom enum=prefix enum=suffix
+@ground.discourse_act.modifier core.slot of=ground.discourse_act key=modifier kind=ref type=sem.discourse_modifier
+
+@ground.composed_discourse_act core.type of=ground.composed_discourse_act extends=ground.discourse_act closed=true

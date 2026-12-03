@@ -1,0 +1,11 @@
+@discourse.hello sem.discourse_lexeme surface="hello" act=greeting
+@discourse.hi sem.discourse_lexeme surface="hi" act=greeting
+@discourse.hey sem.discourse_lexeme surface="hey" act=greeting
+@discourse.good_morning sem.discourse_lexeme surface="good morning" act=greeting
+@discourse.good_afternoon sem.discourse_lexeme surface="good afternoon" act=greeting
+@discourse.good_evening sem.discourse_lexeme surface="good evening" act=greeting
+@discourse.thanks sem.discourse_lexeme surface="thanks" act=gratitude
+@discourse.thank_you sem.discourse_lexeme surface="thank you" act=gratitude
+@discourse.bye sem.discourse_lexeme surface="bye" act=farewell
+@discourse.goodbye sem.discourse_lexeme surface="goodbye" act=farewell
+@discourse.good_night sem.discourse_lexeme surface="good night" act=farewell

@@ -1,0 +1,5 @@
+@discourse.modifier.there sem.discourse_modifier surface="there" act=greeting position=suffix
+@discourse.modifier.everyone_greeting sem.discourse_modifier surface="everyone" act=greeting position=suffix
+@discourse.modifier.everyone_farewell sem.discourse_modifier surface="everyone" act=farewell position=suffix
+@discourse.modifier.again sem.discourse_modifier surface="again" act=gratitude position=suffix
+@discourse.modifier.many sem.discourse_modifier surface="many" act=gratitude position=prefix

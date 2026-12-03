@@ -1,0 +1,8 @@
+@discourse.method.greeting plan.discourse_method act=greeting template=$discourse.response.greeting
+@discourse.method.gratitude plan.discourse_method act=gratitude template=$discourse.response.gratitude
+@discourse.method.farewell plan.discourse_method act=farewell template=$discourse.response.farewell
+
+@discourse.response.greeting cnl.template scope=discourse_value status=greeting pattern="Hello!"
+@discourse.response.gratitude cnl.template scope=discourse_value status=gratitude pattern="You're welcome."
+@discourse.response.farewell cnl.template scope=discourse_value status=farewell pattern="Goodbye!"
+@discourse.response.render cnl.template scope=discourse status=discourse_found pattern="{value}"

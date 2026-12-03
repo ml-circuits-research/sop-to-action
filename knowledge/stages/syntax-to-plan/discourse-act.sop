@@ -1,0 +1,6 @@
+@discourse.plan graph.rule stage=3
+  when="ground.discourse_act id=?candidate turn=?turn lexeme=?lexeme act=?act text=?text start=?start end=?end all.fragment=?fragment all.modifier=?modifiers all.span=?span"
+  unless="ground.discourse_act turn=?turn different.id=?candidate"
+  when="sem.discourse_act id=?evidence turn=?turn lexeme=?lexeme act=?act text=?text start=?start end=?end all.fragment=?fragment all.modifier=?modifiers all.span=?span"
+  unless="sem.discourse_act turn=?turn different.id=?evidence"
+  emit="plan.discourse_goal ref.turn=?turn ref.evidence=?evidence act=?act"

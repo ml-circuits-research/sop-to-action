@@ -1,0 +1,7 @@
+@discourse.lower graph.rule stage=0
+  when="plan.discourse_step id=?step goal=?goal method=?method"
+  when="plan.discourse_goal id=?goal act=?act"
+  when="plan.discourse_method id=?method act=?act template=?template"
+  when="cnl.template id=?template scope=discourse_value status=?act"
+  unless="plan.discourse_method act=?act different.id=?method"
+  emit="tool.template_render ref.source=?step ref.template=?template ref.input=?step ref.input=?template"

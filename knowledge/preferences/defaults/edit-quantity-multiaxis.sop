@@ -1,0 +1,8 @@
+# These additional lexical policies share the original matcher.
+@edit.quantity.more_words sem.edit_quantity_policy marker="in" degree="more" unit_surface="words" unit=word direction=increase
+@edit.quantity.fewer_sentences sem.edit_quantity_policy marker="in" degree="fewer" unit_surface="sentences" unit=sentence direction=decrease
+@edit.quantity.more_sentences sem.edit_quantity_policy marker="in" degree="more" unit_surface="sentences" unit=sentence direction=increase
+@edit.quantity.fewer_paragraphs sem.edit_quantity_policy marker="in" degree="fewer" unit_surface="paragraphs" unit=paragraph direction=decrease
+@edit.quantity.more_paragraphs sem.edit_quantity_policy marker="in" degree="more" unit_surface="paragraphs" unit=paragraph direction=increase
+@edit.quantity.fewer_characters sem.edit_quantity_policy marker="in" degree="fewer" degree="less" unit_surface="characters" unit=character direction=decrease
+@edit.quantity.more_characters sem.edit_quantity_policy marker="in" degree="more" unit_surface="characters" unit=character direction=increase

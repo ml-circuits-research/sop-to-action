@@ -1,0 +1,7 @@
+@discourse.refine graph.rule stage=0
+  when="plan.discourse_goal id=?goal turn=?turn evidence=?evidence act=?act"
+  when="sem.discourse_act id=?evidence turn=?turn act=?act"
+  when="plan.discourse_method id=?method act=?act template=?template"
+  when="cnl.template id=?template scope=discourse_value status=?act"
+  unless="plan.discourse_method act=?act different.id=?method"
+  emit="plan.discourse_step ref.goal=?goal ref.method=?method"
