@@ -1,0 +1,5 @@
+@native_record.candidate graph.rule
+  when="sem.native_record_request id=?request relation=?relation"
+  when="sem.native_record_receipt id=?receipt request=?request status=matches record=?record"
+  when="kb.record id=?record relation=?relation"
+  emit="sem.native_record_evidence ref.request=?request ref.receipt=?receipt ref.record=?record relevance=unresolved"

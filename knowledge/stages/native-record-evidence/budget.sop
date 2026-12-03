@@ -1,0 +1,1 @@
+@native_record.window sem.native_record_budget queries=16 records=4 record_chars=2048

@@ -1,0 +1,193 @@
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import test from 'node:test';
+import { Circuit } from '../../kernel/src/circuit.mjs';
+import { attrFirst as field, attrValues, parseSop } from '../../kernel/src/sop.mjs';
+import { openKnowledgeStore } from '../../knowledge/src/index.mjs';
+import { interpretSemanticGoals, projectNativeRecordEvidence } from '../src/index.mjs';
+
+const browser = new URL('../../../knowledge/data/browser.sqlite', import.meta.url);
+const { makeWire } = new Circuit();
+const record = (id, label, relation, value, source = 'test_release') => makeWire(id, 'kb.record', {
+  label, relation, value, source, source_id: 'record:' + id,
+}, { label: 'string', value: 'string', source_id: 'string' });
+
+function reading(label, { id = 'q', selector = 'What', determiner, verb = 'is', inverse = false, clauseAttrs = '' } = {}) {
+  return `
+@${id} syntax.clause form=interrogative verb="${verb}" subject=$${id}.${inverse ? 'selector' : 'topic'} complement=$${id}.${inverse ? 'topic' : 'selector'} ${clauseAttrs}
+@${id}.selector syntax.nominal head="${selector}"
+@${id}.topic syntax.nominal head="${label}" ${determiner ? 'dependent="' + determiner + '"' : ''}`;
+}
+
+function interpret(source, options) {
+  return interpretSemanticGoals(parseSop(source), options);
+}
+
+const scopeFor = (result, clause) => result.scopes.find(wire => field(wire, 'clause') === clause);
+
+test('bounded record matches preserve distinct senses and exact source provenance without selecting a definition', t => {
+  const a2 = interpret(reading('Bank'));
+  const rows = [
+    record('sense.bank.water', 'bank', 'kind_definition', 'Ground alongside a river.'),
+    record('sense.bank.finance', 'bank', 'kind_definition', 'An institution that handles funds.'),
+    record('bank.summary', 'Bank', 'description', 'A term used in several domains.', 'another_release'),
+    record('unrelated.article', 'bank', 'article_text', 'Unbounded content.'),
+  ];
+  const store = openKnowledgeStore({ storage: 'memory', records: rows });
+  t.after(() => store.close());
+  const queries = [];
+  const result = projectNativeRecordEvidence(a2.circuit, { knowledgeStore: {
+    lookup(label, options) {
+      queries.push([label, options]);
+      return store.lookup(label, options);
+    },
+  } });
+  assert.deepEqual(queries.map(([, options]) => options).sort((a, b) => a.relation.localeCompare(b.relation)), [
+    { relation: 'description', limit: 5 }, { relation: 'kind_definition', limit: 5 },
+  ]);
+  const [scope] = result.scopes;
+  assert.equal(field(scope, 'reading'), 'descriptive_alternative');
+  assert.equal(field(scope, 'goal'), a2.roots[0].id);
+  assert.equal(field(scope, 'demand'), a2.informationDemands[0].id);
+  assert.deepEqual(result.records.map(wire => wire.id).sort(), rows.slice(0, 3).map(wire => wire.id).sort());
+  assert.equal(result.evidence.length, 3);
+  assert.ok(result.evidence.every(wire => field(wire, 'relevance') === 'unresolved'));
+  for (const expected of rows.slice(0, 3)) assert.deepEqual(result.circuit.get(expected.id), expected);
+  assert.deepEqual(result.circuit.wires.slice(0, a2.circuit.wires.length), a2.circuit.wires);
+  assert.equal(result.circuit.byType('sem.request_goal').length, 1);
+});
+
+test('one exact record is evidence for a possible reading, even for an indefinite discourse noun', t => {
+  const knowledgeStore = openKnowledgeStore({ storage: 'memory', records: [
+    record('arithmetic.remainder', 'remainder', 'kind_definition', 'The quantity left over after division.'),
+  ] });
+  t.after(() => knowledgeStore.close());
+  const result = projectNativeRecordEvidence(interpret(reading('remainder', { determiner: 'a' })).circuit, { knowledgeStore });
+  assert.deepEqual(result.receipts.map(wire => field(wire, 'status')).sort(), ['matches', 'no_match']);
+  assert.equal(result.evidence.length, 1);
+  assert.equal(field(result.evidence[0], 'relevance'), 'unresolved');
+  assert.equal(field(result.scopes[0], 'reading'), 'descriptive_alternative');
+});
+
+test('abstains on definite answer cues, ambiguous qualifiers, other demand shapes and unsupported clauses', () => {
+  const unsupported = [
+    reading('answer', { determiner: 'the' }), reading('remainder', { determiner: 'the' }),
+    reading('bank', { determiner: 'central' }),
+    reading('bank') + '\n@qualifier syntax.relation from=$q.topic to=$place marker="by" attachment=ambiguous\n@place syntax.nominal head="river"',
+    reading('bank') + '\n@qualifier syntax.relation from=$q to=$place marker="near"\n@place syntax.nominal head="river"',
+    reading('bank', { selector: 'Where' }), reading('bank', { clauseAttrs: 'modifier="why"' }),
+    reading('bank', { clauseAttrs: 'auxiliary="would"' }), reading('bank', { clauseAttrs: 'negation="not"' }),
+    reading('bank', { verb: 'mean' }),
+    reading('bank') + '\n@report syntax.clause form=declarative verb="said"\n@embedded syntax.relation from=$report to=$q marker="that"',
+  ];
+  for (const source of unsupported) {
+    const result = projectNativeRecordEvidence(interpret(source).circuit, { knowledgeStore: {
+      lookup() { assert.fail('unsupported shape triggered retrieval'); },
+    } });
+    assert.deepEqual(result.requests, [], source);
+  }
+});
+
+test('independent current questions use their own topic slots and never borrow a qualified sibling', () => {
+  const a2 = interpret(reading('mycelium', { id: 'fungus', inverse: true })
+    + reading('bank', { id: 'finance', determiner: 'central' }));
+  const result = projectNativeRecordEvidence(a2.circuit);
+  assert.equal(result.scopes.length, 1);
+  assert.equal(field(scopeFor(result, 'fungus'), 'topic'), 'fungus.topic');
+  assert.ok(result.requests.every(wire => field(wire, 'label') === 'mycelium'));
+  assert.ok(result.receipts.every(wire => field(wire, 'status') === 'unavailable'));
+  assert.deepEqual(result.evidence, []);
+});
+
+test('a sole retained same-goal participant option can witness a name and competing options stay unresolved', t => {
+  const source = reading('they', { selector: 'Who', verb: 'are' }) + '\n@current dialogue.current position=3 speaker=user';
+  const frame = (label, position) => ({
+    id: 'frame-' + position, position, speaker: 'assistant',
+    syntax: parseSop(`@mention syntax.clause form=declarative verb="appeared" subject=$name
+@name syntax.nominal head="${label}"`),
+  });
+  const knowledgeStore = openKnowledgeStore({ storage: 'memory', records: [
+    record('ada.description', 'Ada Lovelace', 'description', 'A mathematician.'),
+  ] });
+  t.after(() => knowledgeStore.close());
+  const single = interpret(source, { priorFrames: [frame('Ada Lovelace', 1)] });
+  const result = projectNativeRecordEvidence(single.circuit, { knowledgeStore });
+  assert.equal(result.requests.length, 1);
+  assert.equal(field(result.requests[0], 'origin'), 'history');
+  assert.equal(field(result.requests[0], 'option'), single.participantOptions[0].id);
+  assert.equal(field(result.requests[0], 'nominal'), field(single.participantOptions[0], 'nominal'));
+  assert.equal(field(result.evidence[0], 'relevance'), 'unresolved');
+  const competing = interpret(source, { priorFrames: [frame('Ada Lovelace', 1), frame('Grace Hopper', 2)] });
+  assert.equal(competing.participantOptions.length, 2);
+  assert.deepEqual(projectNativeRecordEvidence(competing.circuit, { knowledgeStore }).requests, []);
+  assert.deepEqual(projectNativeRecordEvidence(interpret(source).circuit, { knowledgeStore }).requests, []);
+});
+
+test('a data-only frame and lookup policy can change the record relation', t => {
+  const catalog = parseSop(`@authored sem.native_record_frame verb="is"
+@authored.request sem.native_record_policy frame=$authored demand_kind=person question_head="who" relation=kind_definition`);
+  const knowledgeStore = openKnowledgeStore({ storage: 'memory', records: [
+    record('ada.description', 'Ada Lovelace', 'description', 'A mathematician.'),
+    record('ada.kind', 'Ada Lovelace', 'kind_definition', 'An early contributor to computing.'),
+  ] });
+  t.after(() => knowledgeStore.close());
+  const a2 = interpret(reading('Ada Lovelace', { selector: 'Who' }));
+  const baseline = projectNativeRecordEvidence(a2.circuit, { knowledgeStore });
+  const changed = projectNativeRecordEvidence(a2.circuit, { knowledgeStore, catalog });
+  assert.deepEqual(baseline.records.map(wire => wire.id), ['ada.description']);
+  assert.deepEqual(changed.records.map(wire => wire.id), ['ada.kind']);
+  assert.equal(field(changed.requests[0], 'policy'), 'authored.request');
+  assert.throws(() => projectNativeRecordEvidence(a2.circuit, {
+    catalog: parseSop(`@authored sem.native_record_frame verb="is"
+@bad sem.native_record_policy frame=$authored demand_kind=person question_head="who" relation=article_text`),
+  }), /domain/u);
+});
+
+test('query and record limits, unavailable storage and mismatched records have explicit receipts', () => {
+  const single = interpret(reading('bank')).circuit;
+  const excessive = projectNativeRecordEvidence(single, { knowledgeStore: {
+    lookup(label, { relation }) { return Array.from({ length: 5 }, (_, id) => record('many.' + id, label, relation, 'Value')); },
+  } });
+  assert.ok(excessive.receipts.every(wire => field(wire, 'status') === 'record_budget_exceeded'));
+  assert.deepEqual(excessive.records, []);
+  const wrong = projectNativeRecordEvidence(single, { knowledgeStore: {
+    lookup() { return [record('wrong', 'other label', 'article_text', 'Wrong evidence')]; },
+  } });
+  assert.ok(wrong.receipts.every(wire => field(wire, 'status') === 'invalid_evidence'));
+  assert.deepEqual(wrong.evidence, []);
+  const offline = projectNativeRecordEvidence(single, { knowledgeStore: {
+    lookup() { throw Error('closed'); },
+  } });
+  assert.ok(offline.receipts.every(wire => field(wire, 'status') === 'unavailable'));
+
+  const source = Array.from({ length: 10 }, (_, i) => reading('topic ' + i, { id: 'q' + i })).join('\n');
+  let calls = 0;
+  const limited = projectNativeRecordEvidence(interpret(source).circuit, { knowledgeStore: {
+    lookup() { calls++; return []; },
+  } });
+  assert.equal(calls, 16);
+  assert.equal(limited.receipts.filter(wire => field(wire, 'status') === 'query_budget_exceeded').length, 4);
+});
+
+test('installed SQLite supplies actual description and kind records for a native topic', { skip: !existsSync(browser) }, t => {
+  const knowledgeStore = openKnowledgeStore({ path: browser });
+  t.after(() => knowledgeStore.close());
+  const result = projectNativeRecordEvidence(interpret(reading('mycelium')).circuit, { knowledgeStore });
+  assert.deepEqual(result.records.map(wire => field(wire, 'relation')).sort(), ['description', 'kind_definition']);
+  assert.ok(result.records.every(wire => field(wire, 'source') && field(wire, 'source_id')));
+  assert.ok(result.evidence.every(wire => field(wire, 'relevance') === 'unresolved'));
+});
+
+test('rejects an outcome that claims archived syntax as its current lookup clause', () => {
+  const a2 = interpret(reading('they', { selector: 'Who', verb: 'are' }) + '\n@current dialogue.current position=2 speaker=user', {
+    priorFrames: [{ id: 'history', position: 1, speaker: 'assistant', syntax: parseSop(
+      '@mention syntax.clause form=declarative verb="appeared" subject=$person\n@person syntax.nominal head="Ada Lovelace"',
+    ) }],
+  });
+  const archived = field(a2.participantOptions[0], 'clause');
+  const forged = a2.circuit.wires.map(wire => wire.id === a2.outcome.id
+    ? { ...wire, attrs: { ...wire.attrs, clause: [...wire.attrs.clause, '$' + archived] } } : wire);
+  assert.throws(() => projectNativeRecordEvidence(forged, { knowledgeStore: {
+    lookup() { assert.fail('cross-frame forged outcome reached storage'); },
+  } }), /current clause inventory/u);
+});

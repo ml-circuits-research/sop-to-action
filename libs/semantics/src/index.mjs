@@ -12,3 +12,4 @@ export { createNativeSemanticSession } from './native-session.mjs';
 export { interpretScopedSemanticGoals } from './scoped-goals.mjs';
 export { projectNativeEventFrames } from './native-event-frames.mjs';
 export { projectNativeEventRolePreferences } from './native-event-role-preferences.mjs';
+export { projectNativeRecordEvidence } from './native-record-evidence.mjs';

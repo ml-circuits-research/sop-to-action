@@ -1,0 +1,86 @@
+# A description is one possible reading of an owned matrix value/person
+# demand. Extra native conditions leave the lookup shape outside this policy.
+@native_record.pair graph.rule
+  when="sem.interpretation_outcome status=goal_hypotheses turn=?turn goal=?goal clause=?clause"
+  when="sem.request_goal id=?goal turn=?turn clause=?clause count.coordination=0 candidate=?candidate"
+  when="sem.syntax_goal_candidate id=?candidate turn=?turn clause=?clause form=interrogative observed_verb=?observed"
+  when="sem.information_demand id=?demand goal=?goal clause=?clause scope=matrix site=head owner=?selector port=?question_port kind=?kind"
+  when="sem.native_record_port_pair id=?pair question_port=?question_port topic_port=?topic_port"
+  when="syntax.clause id=?clause form=interrogative count.verb=1 verb=?observed fold.verb=?verb count.subject=1 count.complement=1 count.negation=0 count.auxiliary=0 count.ellipsis=0 count.modifier=0 field.var.question_port=?selector field.var.topic_port=?topic"
+  when="syntax.nominal id=?selector different.id=?topic count.dependent=0 fold.head=?question"
+  when="syntax.nominal id=?topic"
+  when="sem.native_record_frame id=?frame fold.verb=?verb"
+  unless="sem.information_demand goal=?goal clause=?clause scope=matrix different.id=?demand"
+  unless="sem.goal_role_alternative goal=?goal activation=unresolved"
+  unless="syntax.relation from=?clause"
+  unless="syntax.relation to=?clause"
+  unless="syntax.relation from=?selector"
+  unless="syntax.relation to=?selector"
+  unless="syntax.coordination conjunct=?clause"
+  unless="syntax.coordination conjunct=?topic"
+  unless="syntax.clause subject=?topic different.id=?clause"
+  unless="syntax.clause complement=?topic different.id=?clause"
+  emit="ground.native_record_pair ref.goal=?goal ref.turn=?turn ref.clause=?clause ref.demand=?demand ref.topic=?topic ref.port_pair=?pair ref.frame=?frame kind=?kind string.question=?question"
+
+@native_record.simple_head graph.rule
+  when="syntax.nominal id=?nominal count.dependent=0 head=?label"
+  emit="ground.native_record_simple ref.nominal=?nominal string.label=?label"
+
+@native_record.determined_head graph.rule
+  when="syntax.nominal id=?nominal count.dependent=1 fold.dependent=?determiner head=?label"
+  when="sem.native_record_determiner fold.word=?determiner"
+  emit="ground.native_record_simple ref.nominal=?nominal string.label=?label"
+
+@native_record.discourse_head graph.rule
+  when="syntax.nominal id=?nominal fold.head=?head fold.dependent=?determiner"
+  when="sem.native_record_discourse_exclusion fold.head=?head fold.determiner=?determiner"
+  emit="ground.native_record_excluded ref.nominal=?nominal"
+
+@native_record.direct_argument graph.rule stage=1
+  when="ground.native_record_pair id=?pair goal=?goal topic=?topic"
+  when="ground.native_record_simple nominal=?topic label=?label"
+  when="syntax.nominal id=?topic fold.head=?head"
+  unless="ground.native_record_excluded nominal=?topic"
+  unless="sem.participant_reference_form fold.head=?head"
+  unless="sem.participant_excluded_heads fold.head=?head"
+  unless="sem.participant_site goal=?goal nominal=?topic"
+  unless="syntax.relation from=?topic"
+  unless="syntax.relation to=?topic"
+  emit="ground.native_record_argument ref.pair=?pair ref.nominal=?topic origin=current string.label=?label"
+
+# A prior mention is an alternative label witness only when the actual
+# participant site has a single option, with an owned nominal in an earlier
+# retained frame. Recency and text matching do not settle competing options.
+@native_record.retained_argument graph.rule stage=1
+  when="ground.native_record_pair id=?pair goal=?goal clause=?clause topic=?topic"
+  when="sem.participant_site id=?site goal=?goal clause=?clause nominal=?topic current=?current"
+  when="dialogue.current id=?current position=?position"
+  when="sem.participant_option id=?option site=?site source=history frame=?frame clause=?earlier nominal=?nominal slot=?slot"
+  when="sem.participant_frame id=?frame less.position=?position syntax=?earlier syntax=?nominal"
+  when="syntax.clause id=?earlier field.var.slot=?nominal"
+  when="syntax.nominal id=?nominal fold.head=?head"
+  when="ground.native_record_simple nominal=?nominal label=?label"
+  unless="ground.native_record_excluded nominal=?nominal"
+  unless="sem.participant_reference_form fold.head=?head"
+  unless="sem.participant_excluded_heads fold.head=?head"
+  unless="sem.participant_option site=?site different.id=?option"
+  unless="syntax.relation from=?topic"
+  unless="syntax.relation to=?topic"
+  unless="syntax.relation from=?nominal"
+  unless="syntax.relation to=?nominal"
+  unless="syntax.coordination conjunct=?nominal"
+  emit="ground.native_record_argument ref.pair=?pair ref.nominal=?nominal ref.option=?option origin=history string.label=?label"
+
+@native_record.scope graph.rule stage=2
+  when="ground.native_record_pair id=?pair goal=?goal turn=?turn clause=?clause demand=?demand topic=?topic frame=?frame port_pair=?port_pair kind=?kind question=?question"
+  when="ground.native_record_argument pair=?pair"
+  when="sem.native_record_policy frame=?frame demand_kind=?kind fold.question_head=?question"
+  emit="sem.native_record_scope ref.goal=?goal ref.turn=?turn ref.clause=?clause ref.demand=?demand ref.topic=?topic ref.frame=?frame ref.port_pair=?port_pair reading=descriptive_alternative"
+
+@native_record.request graph.rule stage=3
+  when="sem.native_record_scope id=?scope goal=?goal demand=?demand frame=?frame"
+  when="ground.native_record_pair id=?pair goal=?goal demand=?demand frame=?frame kind=?kind question=?question"
+  when="ground.native_record_argument pair=?pair nominal=?nominal all.option=?option origin=?origin label=?label"
+  when="sem.native_record_policy id=?policy frame=?frame demand_kind=?kind fold.question_head=?question relation=?relation"
+  when="sem.native_record_budget id=?budget"
+  emit="sem.native_record_request ref.scope=?scope ref.policy=?policy ref.budget=?budget ref.nominal=?nominal refs.option=?option origin=?origin string.label=?label relation=?relation"

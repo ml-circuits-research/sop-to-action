@@ -1,0 +1,9 @@
+@native_record.copular sem.native_record_frame verb="be" verb="is" verb="are" verb="was" verb="were" verb="'s"
+@native_record.value_definition sem.native_record_policy frame=$native_record.copular demand_kind=value question_head="what" relation=kind_definition
+@native_record.value_description sem.native_record_policy frame=$native_record.copular demand_kind=value question_head="what" relation=description
+@native_record.person_description sem.native_record_policy frame=$native_record.copular demand_kind=person question_head="who" relation=description
+
+@native_record.subject_topic sem.native_record_port_pair question_port=complement topic_port=subject
+@native_record.complement_topic sem.native_record_port_pair question_port=subject topic_port=complement
+@native_record.simple_determiner sem.native_record_determiner word="the" word="a" word="an"
+@native_record.definite_discourse sem.native_record_discourse_exclusion determiner="the" head="answer" head="result" head="remainder" head="solution" head="output"
