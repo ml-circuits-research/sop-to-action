@@ -70,7 +70,7 @@ test('an opt-in source directive without a trustworthy separator is quarantined'
 });
 
 test('the reader exposes only directive syntax for a scoped passage and leaves malformed payload opaque', async (t) => {
-  const reader = await createNluReader({ strategy: 'hmm-rules' });
+  const reader = await createNluReader();
   t.after(() => reader.close());
   const directive = 'Summarize this passage';
   const text = directive + ': What is France? Compare Portugal with Spain.';
@@ -78,6 +78,7 @@ test('the reader exposes only directive syntax for a scoped passage and leaves m
   assert.equal(result.text, text);
   assert.equal(result.normalizedText, directive);
   assert.deepEqual(result.admission, sourceEnvelope(text));
+  assert.equal(result.engine, 'brainvss');
   assert.doesNotMatch(result.sop ?? '', /France|Portugal|Spain/u);
   const paragraph = await reader.parseDiscourse(text);
   assert.equal(paragraph.sentences.length, 1);
