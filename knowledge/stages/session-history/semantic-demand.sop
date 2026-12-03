@@ -1,0 +1,13 @@
+# First resolve the current reading with its dialogue prefix. Read stored
+# session evidence for a licensed reference or an identified revision request.
+@session_memory.mention graph.rule
+  when="sem.mention id=?owner turn=?turn nominal=?nominal span=?span form=?form token=?token"
+  when="sem.reference_form id=?form resolution=description_focus token=?token"
+  when="turn.lexical_span id=?span turn=?turn source=?nominal text=?token start=?start end=?end"
+  when="turn.input id=?turn matches_slice.text=\"?start ?end ?token\""
+  unless="turn.passage"
+  emit="session.semantic_memory_request ref.turn=?turn ref.owner=?owner"
+
+@session_memory.revision graph.rule
+  when="sem.artifact_request id=?owner turn=?turn"
+  emit="session.semantic_memory_request ref.turn=?turn ref.owner=?owner"

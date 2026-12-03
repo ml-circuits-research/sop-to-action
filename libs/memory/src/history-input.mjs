@@ -37,9 +37,9 @@ function selectHistoryFrame(history, sessionId, frontier, policy, number) {
   return selected && (!boundary || selected.turn > boundary.turn) ? selected : null;
 }
 
-export function historyTurnInput({ history, sessionId, policy, carryTypes, validator }) {
-  const frontier = history.latest(sessionId);
-  const number = (frontier?.turn ?? 0) + 1;
+export function historyTurnInput({ history, sessionId, policy, carryTypes, validator, beforeTurn }) {
+  const frontier = history.latest(sessionId, { beforeTurn });
+  const number = beforeTurn ?? (frontier?.turn ?? 0) + 1;
   const selected = selectHistoryFrame(history, sessionId, frontier, policy, number);
   if (!selected) return { number, wires: [] };
 

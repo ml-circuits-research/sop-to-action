@@ -1,0 +1,8 @@
+@session.semantic_memory_request core.type of=session.semantic_memory_request closed=true
+@session.semantic_memory_request.turn core.slot of=session.semantic_memory_request key=turn kind=ref type=turn.input required=true
+@session.semantic_memory_request.owner core.slot of=session.semantic_memory_request key=owner kind=ref type=sem.mention type=sem.artifact_request required=true
+@session.semantic_memory_read core.type of=session.semantic_memory_read closed=true
+@session.semantic_memory_read.turn core.slot of=session.semantic_memory_read key=turn kind=integer min=1 required=true
+@session.semantic_memory_read.request core.slot of=session.semantic_memory_read key=request kind=ref type=session.semantic_memory_request required=true many=true
+@session.semantic_memory_read.status core.slot of=session.semantic_memory_read key=status enum=available enum=no_eligible_frame required=true
+@session.semantic_memory_read.input core.slot of=session.semantic_memory_read key=input kind=ref many=true

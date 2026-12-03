@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { attrFirst, parseSop } from '../../kernel/src/sop.mjs';
+import { attrFirst, attrValues, parseSop } from '../../kernel/src/sop.mjs';
 import { openConversationHistory } from '../../memory/src/history.mjs';
 import { historyTurnInput, parseHistoryPolicy } from '../../memory/src/history-input.mjs';
 import { sessionFrame } from '../../memory/src/session-frame.mjs';
@@ -121,3 +121,74 @@ test('the same referential role cites its conversation topic, with an unresolved
   assert.equal(previous.resolve(attrFirst(topic, 'source_id')).type, 'sem.dialogue_topic');
   assert.equal(project(runtime.createConversation('empty'), request, []).byType('sem.command_role_context_option').length, 0);
 });
+
+for (const storage of ['memory', 'sqlite']) {
+  test(storage + ' resolves from a resumed session on demand without replaying its old turns', t => {
+    const dir = mkdtempSync(join(tmpdir(), 'resume-semantics-'));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const open = () => openConversationHistory({ storage, path: join(dir, 'history.sqlite') });
+    let history = open();
+    t.after(() => history.close());
+    save(history, 'active', 1, artifact + '\n' + subject);
+    save(history, 'active', 2, '');
+    save(history, 'reset', 1, artifact);
+    save(history, 'reset', 2, barrier);
+    if (storage === 'sqlite') {
+      history.close();
+      history = open();
+    }
+    let frameReads = 0;
+    const runtime = createDialogueSemantics({ knowledgeStore: null, historyStore: {
+      nextTurn: history.nextTurn,
+      latest(...args) { frameReads++; return history.latest(...args); },
+      latestOfType(...args) { frameReads++; return history.latestOfType(...args); },
+    } });
+    t.after(() => runtime.close());
+    const conversation = runtime.createConversation('active');
+    const literal = conversation.turn(command('Find', 'grain'));
+    assert.equal(attrFirst(literal.message, 'round'), '3');
+    assert.deepEqual(literal.sessionMemory, []);
+    assert.equal(frameReads, 0);
+    const resumed = conversation.turn(command('Translate', 'it'));
+    const [goal] = interpretSemanticGoals(resumed.semantics.wires).goalCircuits;
+    const [option] = goal.byType('sem.command_role_context_option');
+    assert.equal(attrFirst(goal.get(attrFirst(option, 'source')), 'text'), 'A note about the harvest.');
+    assert.ok(frameReads > 0);
+    const receipt = resumed.sessionMemory.find(wire => wire.type === 'session.semantic_memory_read');
+    assert.equal(attrFirst(receipt, 'turn'), '4');
+    assert.equal(attrFirst(receipt, 'status'), 'available');
+    const archivedReceipt = conversation.readCircuit(resumed.semantics.id).sessionMemory.at(-1);
+    assert.deepEqual(conversation.resolve(archivedReceipt.id), archivedReceipt);
+    for (const id of attrValues(archivedReceipt, 'request')) {
+      const request = conversation.resolve(id);
+      assert.equal(request.type, 'session.semantic_memory_request');
+      assert.ok(conversation.resolve(attrFirst(request, 'owner')));
+    }
+    for (const id of attrValues(archivedReceipt, 'input')) assert.ok(conversation.resolve(id));
+    for (const demand of resumed.sessionMemory.filter(wire => wire.type === 'session.semantic_memory_request')) {
+      assert.ok(resumed.semantics.wires.some(wire => wire.id === attrFirst(demand, 'owner')));
+    }
+    const readCount = frameReads;
+    conversation.turn({ ...command('Find', 'it'), history: 'none' });
+    conversation.turn({ ...command('Find', 'it'), focus: [] });
+    assert.equal(frameReads, readCount);
+    for (const key of ['reset', 'another-session']) {
+      const turn = runtime.createConversation(key).turn(command('Translate', 'it'));
+      const result = interpretSemanticGoals(turn.semantics.wires);
+      assert.equal(result.roots.length, 1);
+      assert.equal(result.goalCircuits[0].byType('sem.command_role_context_option').length, 0);
+      assert.equal(attrFirst(turn.sessionMemory.at(-1), 'status'), 'no_eligible_frame');
+    }
+    // A newer external writer can advance the same persisted session while a
+    // local reader still owns its earlier turn. That turn must not see the future.
+    const earlier = runtime.createConversation('active');
+    save(history, 'active', 3, barrier.replace('turn=2', 'turn=3'));
+    const past = earlier.turn(command('Find', 'it'));
+    assert.equal(attrFirst(past.message, 'round'), '3');
+    assert.equal(attrFirst(past.sessionMemory.at(-1), 'status'), 'available');
+    const next = earlier.turn(command('Find', 'it'));
+    assert.equal(attrFirst(next.sessionMemory.at(-1), 'status'), 'no_eligible_frame');
+    runtime.close();
+    assert.equal(history.nextTurn('active'), 4);
+  });
+}

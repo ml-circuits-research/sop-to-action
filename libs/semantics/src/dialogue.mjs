@@ -5,6 +5,7 @@ import { attrFirst, readVal, writeVal } from '../../kernel/src/sop.mjs';
 import { parseWireStages } from '../../kernel/src/wire-stages.mjs';
 import { mergeWireDefaults } from '../../kernel/src/wire-context.mjs';
 import { openKnowledgeStore } from '../../knowledge/src/index.mjs';
+import { sessionEvidenceReader } from './session-memory.mjs';
 import { buildSemanticTurnInput, compileWireProgram, ensureUniqueTurnAddresses } from '../../../src/runtime/program.mjs';
 
 const { makeWire } = new Circuit();
@@ -44,7 +45,8 @@ function archivedCircuit(stage, id) {
   const earlier = new Set(stage.initial.filter(wire => contextTypes.has(wire.type)).map(wire => wire.id));
   const scopedId = address => earlier.has(address) ? address : id + '.' + address;
   const writes = stage.waves.flatMap(wave => wave.firings.flatMap(({ patch }) => [...patch.add, ...patch.rewrite]));
-  const sources = new Map([...stage.initial, ...writes, ...stage.wires].map(wire => [wire.id, wire]));
+  const sessionMemory = stage.sessionMemory ?? [];
+  const sources = new Map([...stage.initial, ...writes, ...stage.wires, ...sessionMemory].map(wire => [wire.id, wire]));
   function scoped(wire) {
     return {
       id: scopedId(wire.id), type: wire.type,
@@ -72,7 +74,8 @@ function archivedCircuit(stage, id) {
   return {
     wire: read,
     read() {
-      return { id, name, status, wires: outgoing.map(read), outputs: outputs.map(read) };
+      return { id, name, status, wires: outgoing.map(read), outputs: outputs.map(read),
+        ...(stage.sessionMemory && { sessionMemory: sessionMemory.map(wire => read(scopedId(wire.id))) }) };
     },
   };
 }
@@ -106,7 +109,7 @@ function assistantInput(value) {
  * Run the two semantics stages on existing readings. Each conversation owns
  * its ordered message prefix and its store of scoped outgoing stage circuits.
  */
-export function createDialogueSemantics({ stageStrategies = {}, extendedRoles = true, knowledgeStore } = {}) {
+export function createDialogueSemantics({ stageStrategies = {}, extendedRoles = true, knowledgeStore, historyStore } = {}) {
   let ownedStore;
   let closed = false;
   const store = knowledgeStore === undefined ? {
@@ -122,6 +125,7 @@ export function createDialogueSemantics({ stageStrategies = {}, extendedRoles = 
   const compiled = ['source_analysis', semanticStage]
     .map(name => compileWireProgram(store, name, { stageStrategies: dialogueStageStrategies(stageStrategies, extendedRoles) }));
   const [sourceProgram, semanticProgram] = compiled;
+  const readSession = historyStore && sessionEvidenceReader(historyStore, semanticProgram.validator, stages);
 
   function execute(compilation, input, id) {
     const { validator, program: [{ stage, registry, defaults, limits, fingerprint }], strategies } = compilation;
@@ -140,9 +144,9 @@ export function createDialogueSemantics({ stageStrategies = {}, extendedRoles = 
     const records = [];
     const descriptorIndex = new Map();
     const circuits = new Map();
-    let round = 1;
+    let round = historyStore ? historyStore.nextTurn(key) : 1;
 
-    function interpretedMessage({ text, parse, speaker, position, earlier, focus, relationConstraints = [] }) {
+    function interpretedMessage({ text, parse, speaker, position, earlier, focus, relationConstraints = [], retrieve = false }) {
       const { wires } = buildSemanticTurnInput(sourceProgram.validator, round, text, parse);
       const id = prefix + '.m' + position;
       const current = makeWire('dialogue.current', 'dialogue.current', {
@@ -150,9 +154,17 @@ export function createDialogueSemantics({ stageStrategies = {}, extendedRoles = 
       }, { context: 'ref' });
       const context = structuredClone(earlier.flatMap(record => record.context));
       const source = execute(sourceProgram, wires, id + '.source_analysis');
-      const semantics = execute(semanticProgram, [...source.wires, ...focus, current, ...context, ...relationConstraints], id + '.syntax_to_semantics');
+      const interpret = evidence => execute(semanticProgram, [...source.wires, ...evidence, current, ...context, ...relationConstraints], id + '.syntax_to_semantics');
+      let semantics = interpret(focus);
+      let sessionMemory = [];
+      if (retrieve) {
+        const { carried, trace } = readSession(semantics.wires, key, round);
+        sessionMemory = trace;
+        if (carried.length) semantics = interpret(carried);
+        semantics.sessionMemory = trace;
+      }
       const stages = [source, semantics];
-      return { source, semantics, stages, context,
+      return { source, semantics, stages, context, ...(retrieve && { sessionMemory }),
         record: messageRecord({ prefix, position, round, speaker, text, stages }) };
     }
 
@@ -165,13 +177,13 @@ export function createDialogueSemantics({ stageStrategies = {}, extendedRoles = 
     }
 
     return {
-      turn({ text, parse, assistant = null, focus = [], history = 'all', relationConstraints = [] }) {
+      turn({ text, parse, assistant = null, focus, history = 'all', relationConstraints = [] }) {
         if (closed) throw new Error('Dialogue semantics is closed');
         if (typeof text !== 'string' || !parse || typeof parse !== 'object') {
           throw new TypeError('User turn requires text and a saved reading');
         }
         if (!historyModes.has(history)) throw new TypeError('Unknown history mode ' + history);
-        if (!Array.isArray(focus) || focus.some(wire => !focusTypes.has(wire?.type))) {
+        if (focus !== undefined && (!Array.isArray(focus) || focus.some(wire => !focusTypes.has(wire?.type)))) {
           throw new TypeError('External focus requires session context wires');
         }
         if (!Array.isArray(relationConstraints) || relationConstraints.some(wire => wire?.type !== 'relation.constraint'
@@ -181,12 +193,14 @@ export function createDialogueSemantics({ stageStrategies = {}, extendedRoles = 
         }
         const reply = assistantInput(assistant);
         const prefixRecords = history === 'all' ? records : records.filter(record => record.speaker === history);
+        const userPosition = historyStore ? (round - 1) * 2 + 1 : records.length + 1;
         const result = interpretedMessage({
-          text, parse, speaker: 'user', position: records.length + 1, earlier: prefixRecords, focus, relationConstraints,
+          text, parse, speaker: 'user', position: userPosition, earlier: prefixRecords, focus: focus ?? [], relationConstraints,
+          retrieve: Boolean(readSession && history === 'all' && focus === undefined),
         });
         // The current assistant can use the current user circuit. Commit the pair
         // only after both readings run, so a failed assistant cannot leave a half-turn.
-        const position = records.length + 2;
+        const position = userPosition + 1;
         const assistantResult = reply.parse ? interpretedMessage({
           ...reply, speaker: 'assistant', position, earlier: [...prefixRecords, result.record], focus: [],
         }) : null;

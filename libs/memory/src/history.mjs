@@ -66,6 +66,7 @@ function latestBefore(frames, beforeTurn) {
 function memoryBackend() {
   const sessions = new Map();
   return {
+    nextTurn(sessionId) { return (sessions.get(sessionId)?.frames.at(-1)?.turn ?? 0) + 1; },
     latest(sessionId, beforeTurn, type) {
       const history = sessions.get(sessionId);
       const frames = type === undefined ? history?.frames : history?.byType.get(type);
@@ -137,6 +138,7 @@ function sqliteBackend(path) {
     const insertFrame = db.prepare('INSERT INTO conversation_history_frames VALUES (?, ?, ?)');
     const insertType = db.prepare('INSERT INTO conversation_history_frame_types VALUES (?, ?, ?)');
     return {
+      nextTurn(sessionId) { return (head.get(sessionId)?.turn ?? 0) + 1; },
       latest(sessionId, beforeTurn, type) {
         return type === undefined ? latest.get(sessionId, beforeTurn) : latestType.get(sessionId, type, beforeTurn);
       },
@@ -175,6 +177,10 @@ export function openConversationHistory({ storage = 'memory', path } = {}) {
   }
 
   return {
+    nextTurn(sessionId) {
+      checkSession(sessionId);
+      return backend.nextTurn(sessionId);
+    },
     latest(sessionId, { beforeTurn } = {}) { return latest(sessionId, beforeTurn); },
     latestOfType(sessionId, type, { beforeTurn } = {}) {
       nonempty(type, 'wire type');
