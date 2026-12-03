@@ -70,3 +70,37 @@ test('pending local nominal evidence does not authorize a summary or a generic r
     assert.ok(!execution.wires.some(wire => wire.type === type), type);
   }
 });
+
+test('coordination closes only through one reverified role per original ordered member', () => {
+  const execution = execute('three-coordinated-members-cover-exact-roles');
+  const [goal] = execution.outputs;
+  const get = id => execution.wires.find(wire => wire.id === id);
+  const coverage = get(attrFirst(goal, 'coverage'));
+  const coordinationRole = attrValues(coverage, 'use').map(get).find(use => attrFirst(use, 'role') === 'coordination');
+  const proof = get(attrFirst(coordinationRole, 'evidence'));
+  assert.equal(proof?.type, 'sem.reshape_coordination_use');
+  assert.equal(attrFirst(proof, 'edge'), 'composed_edge');
+  assert.equal(attrFirst(proof, 'group'), 'group');
+  assert.deepEqual(attrValues(proof, 'member'), ['amount', 'change', 'alteration']);
+  const assignments = attrValues(proof, 'assignment').map(get);
+  assert.equal(assignments.length, 3);
+  assert.deepEqual(new Set(assignments.map(assignment => attrFirst(assignment, 'nominal'))),
+    new Set(attrValues(proof, 'member')));
+  for (const assignment of assignments) {
+    const use = get(attrFirst(assignment, 'use'));
+    const relation = get(attrFirst(assignment, 'relation'));
+    const projection = get(attrFirst(relation, 'evidence'));
+    assert.equal(attrFirst(use, 'frame'), attrFirst(proof, 'frame'));
+    assert.equal(attrFirst(use, 'relation'), relation.id);
+    assert.equal(attrFirst(projection, 'edge'), 'composed_edge');
+    assert.equal(attrFirst(projection, 'to'), attrFirst(assignment, 'nominal'));
+  }
+  assert.deepEqual(execution.diagnosticWires, []);
+});
+
+test('an independently unsupported conjunct leaves its original group and node visible', () => {
+  const execution = execute('unlicensed-third-member-remains-residual');
+  assert.deepEqual(execution.outputs, []);
+  assert.ok(!execution.wires.some(wire => wire.type === 'sem.reshape_coordination_use'));
+  assert.deepEqual(new Set(execution.diagnosticWires.map(wire => attrFirst(wire, 'node'))), new Set(['group', 'audience']));
+});

@@ -1,6 +1,6 @@
 # A source-relative predicate selects the admitted source only in a closed
 # frame. The exact head and relation spans prove which occurrence it selects.
-@supplied.relative_finite graph.rule
+@supplied.relative_finite graph.rule stage=4
   when="ground.supplied_owner directive=?directive turn=?turn passage=?passage clause=?clause nominal=?nominal all.edge=?edges"
   when="turn.passage id=?passage turn=?turn next.directive_end=?bound"
   when="syntax.nominal id=?nominal count.head=1 head=?head"
@@ -16,7 +16,7 @@
   unless="syntax.relation to=?relative different.id=?edge"
   emit="sem.supplied_relative ref.directive=?directive ref.turn=?turn ref.passage=?passage ref.clause=?clause ref.nominal=?nominal refs.edge=?edges ref.relative_clause=?relative ref.relative_edge=?edge ref.head_span=?head_span ref.verb_span=?verb_span ref.marker_span=?marker_span ref.tail_span=?verb_span"
 
-@supplied.relative_reduced graph.rule
+@supplied.relative_reduced graph.rule stage=4
   when="ground.supplied_owner directive=?directive turn=?turn passage=?passage clause=?clause nominal=?nominal all.edge=?edges"
   when="turn.passage id=?passage turn=?turn next.directive_end=?bound"
   when="syntax.nominal id=?nominal count.head=1 head=?head"
@@ -35,7 +35,7 @@
 
 # Leave the relation in its original position. Consumers may interpret this
 # adjacent attachment only if they independently license its target and scope.
-@supplied.relative_attachment graph.rule
+@supplied.relative_attachment graph.rule stage=4
   when="sem.supplied_relative id=?relative turn=?turn passage=?passage relative_clause=?local tail_span=?tail"
   when="turn.passage id=?passage turn=?turn next.directive_end=?bound"
   when="graph.value_class id=supplied.relative.task_attachments id=?policy all.member=?markers"

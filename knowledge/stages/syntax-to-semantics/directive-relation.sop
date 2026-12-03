@@ -1,0 +1,93 @@
+# An endpoint has a unique lexical head in the admitted header. Neither
+# constituent discovery nor relation projection modifies the syntax.
+@directive_relation.nominal_endpoint graph.rule stage=1
+  when="turn.passage turn=?turn next.directive_end=?bound"
+  when="syntax.nominal id=?node count.head=1 head=?head"
+  when="turn.lexical_span id=?span turn=?turn source=?node field=head occurrence=1 text=?head end=?end less.end=?bound"
+  when="turn.lexical_span id=?span less.start=?end"
+  unless="turn.lexical_span turn=?turn source=?node field=head occurrence=1 different.id=?span"
+  emit="ground.directive_relation_endpoint ref.turn=?turn ref.node=?node ref.span=?span kind=nominal"
+
+@directive_relation.clause_endpoint graph.rule stage=1
+  when="turn.passage turn=?turn next.directive_end=?bound"
+  when="syntax.clause id=?node count.verb=1 verb=?verb"
+  when="turn.lexical_span id=?span turn=?turn source=?node field=verb occurrence=1 text=?verb end=?end less.end=?bound"
+  when="turn.lexical_span id=?span less.start=?end"
+  unless="turn.lexical_span turn=?turn source=?node field=verb occurrence=1 different.id=?span"
+  emit="ground.directive_relation_endpoint ref.turn=?turn ref.node=?node ref.span=?span kind=clause"
+
+# Keep the written governor. A complement may own its own relation without
+# being reinterpreted as an edge from the outer request.
+@directive_relation.outer_owner graph.rule stage=1
+  when="sem.supplied_directive id=?directive turn=?turn clause=?clause verb_span=?span"
+  when="ground.directive_relation_endpoint turn=?turn node=?clause span=?span"
+  emit="ground.directive_relation_owner ref.directive=?directive ref.from=?clause ref.span=?span"
+
+@directive_relation.complement_owner graph.rule stage=1
+  when="sem.supplied_directive id=?directive turn=?turn clause=?clause"
+  when="syntax.clause id=?clause complement=?nominal"
+  when="syntax.nominal id=?nominal"
+  when="ground.directive_relation_endpoint turn=?turn node=?nominal span=?span"
+  emit="ground.directive_relation_owner ref.directive=?directive ref.from=?nominal ref.span=?span"
+
+@directive_relation.edge graph.rule stage=1
+  when="sem.supplied_directive id=?directive turn=?turn passage=?passage envelope=?envelope"
+  when="turn.input id=?turn"
+  when="turn.passage id=?passage turn=?turn boundary=?envelope next.directive_end=?bound"
+  when="ground.directive_relation_owner directive=?directive from=?from span=?owner_span"
+  when="sem.directive_relation_policy id=?policy marker=?marker"
+  when="syntax.relation id=?edge from=?from to=?target different.to=?from count.marker=1 fold.marker=?marker count.negation=0 count.attachment=0"
+  when="turn.lexical_span id=?marker_span turn=?turn source=?edge field=marker occurrence=1 fold.text=?marker first=?word last=?word start=?marker_start end=?marker_end less.end=?bound"
+  when="turn.lexical_span id=?marker_span less.start=?marker_end"
+  when="turn.lexical_span id=?owner_span less.end=?marker_start"
+  unless="turn.input different.id=?turn"
+  unless="turn.passage different.id=?passage"
+  unless="sem.supplied_directive different.id=?directive"
+  unless="sem.directive_relation_policy marker=?marker different.id=?policy"
+  unless="turn.lexical_span turn=?turn source=?edge field=marker occurrence=1 different.id=?marker_span"
+  emit="ground.directive_relation_edge ref.turn=?turn ref.directive=?directive ref.passage=?passage ref.edge=?edge ref.from=?from ref.target=?target ref.policy=?policy ref.marker_span=?marker_span"
+
+@directive_relation.direct graph.rule stage=2
+  when="ground.directive_relation_edge turn=?turn directive=?directive passage=?passage edge=?edge from=?from target=?to policy=?policy marker_span=?marker_span"
+  when="ground.directive_relation_endpoint turn=?turn node=?to span=?target_span"
+  when="turn.lexical_span id=?target_span start=?target_start"
+  when="turn.lexical_span id=?marker_span less.end=?target_start"
+  emit="sem.directive_relation_shape ref.turn=?turn ref.directive=?directive ref.passage=?passage ref.edge=?edge ref.from=?from ref.to=?to ref.policy=?policy ref.marker_span=?marker_span ref.target_span=?target_span"
+
+# Explicit list membership has one lexical connective across the final
+# adjacent pair. Endpoint collection is distinct and is checked against the
+# original list cardinality before any member is projected.
+@directive_relation.group graph.rule stage=2
+  when="ground.directive_relation_edge id=?binding turn=?turn directive=?directive passage=?passage target=?group policy=?policy marker_span=?marker_span"
+  when="sem.supplied_directive id=?directive all.pending_coordination=?pending"
+  when="sem.directive_relation_policy id=?policy conjunction=?connective"
+  when="turn.passage id=?passage turn=?turn next.directive_end=?bound"
+  when="syntax.coordination id=?group inside.id=?pending count.conjunction=1 fold.conjunction=?connective range.count.conjunct=\"2 8\" count.conjunct=?count all.conjunct=?members first.conjunct=?first last.conjunct=?last adjacent.conjunct=\"?penultimate ?last\""
+  when="ground.directive_relation_endpoint turn=?turn node=?first span=?first_span kind=nominal"
+  when="ground.directive_relation_endpoint turn=?turn node=?penultimate span=?penultimate_span kind=nominal"
+  when="ground.directive_relation_endpoint turn=?turn node=?last span=?last_span kind=nominal"
+  when="turn.lexical_span id=?first_span start=?first_start"
+  when="turn.lexical_span id=?marker_span less.end=?first_start"
+  when="turn.lexical_span id=?last_span start=?last_start"
+  when="turn.lexical_span id=?conjunction_span turn=?turn source=?group field=conjunction occurrence=1 fold.text=?connective first=?word last=?word start=?start end=?end less.end=?bound less.end=?last_start"
+  when="turn.lexical_span id=?conjunction_span less.start=?end"
+  when="turn.lexical_span id=?penultimate_span less.end=?start"
+  unless="turn.lexical_span turn=?turn source=?group field=conjunction occurrence=1 different.id=?conjunction_span"
+  collect="ground.directive_relation_endpoint turn=?turn inside.node=?members kind=nominal project=node as=?aligned"
+  emit="ground.directive_relation_group ref.binding=?binding ref.group=?group ref.conjunction_span=?conjunction_span refs.member=?members refs.aligned=?aligned size=?count"
+
+@directive_relation.order_conflict graph.rule stage=2
+  when="ground.directive_relation_edge id=?binding turn=?turn target=?group"
+  when="syntax.coordination id=?group adjacent.conjunct=\"?left ?right\""
+  when="ground.directive_relation_endpoint turn=?turn node=?left span=?left_span"
+  when="ground.directive_relation_endpoint turn=?turn node=?right span=?right_span"
+  when="turn.lexical_span id=?right_span start=?right_start"
+  unless="turn.lexical_span id=?left_span less.end=?right_start"
+  emit="ground.directive_relation_order_conflict ref.binding=?binding"
+
+@directive_relation.project graph.rule stage=3
+  when="ground.directive_relation_group binding=?binding group=?group conjunction_span=?conjunction_span size=?count count.aligned=?count all.member=?members"
+  when="ground.directive_relation_edge id=?binding turn=?turn directive=?directive passage=?passage edge=?edge from=?from policy=?policy marker_span=?marker_span"
+  when="ground.directive_relation_endpoint turn=?turn inside.node=?members node=?to span=?target_span"
+  unless="ground.directive_relation_order_conflict binding=?binding"
+  emit="sem.directive_relation_shape ref.turn=?turn ref.directive=?directive ref.passage=?passage ref.edge=?edge ref.from=?from ref.to=?to ref.policy=?policy ref.marker_span=?marker_span ref.target_span=?target_span ref.group=?group ref.conjunction_span=?conjunction_span refs.member=?members"

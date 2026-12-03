@@ -1,6 +1,6 @@
 # These rules classify complete forms. Only the shared lexical rule below
 # produces the quantity evidence consumed by an operation.
-@supplied.quantity_compound graph.rule
+@supplied.quantity_compound graph.rule stage=4
   when="turn.passage turn=?turn next.directive_end=?bound"
   when="ground.supplied_operation_policy id=?policy artifact=?head all.unit=?units count.descriptor=0"
   when="syntax.nominal id=?artifact count.head=1 head=?surface fold.head=?head count.dependent=3 first.dependent=?article first.dependent=a last.dependent=?unit inside.last.dependent=?units adjacent.dependent=\"?article ?token\""
@@ -8,7 +8,7 @@
   when="turn.lexical_span turn=?turn source=?artifact field=dependent occurrence=3 text=?unit next.last=?head_first less.end=?head_start"
   emit="ground.supplied_quantity_form ref.turn=?turn ref.artifact=?artifact ref.nominal=?artifact ref.policy=?policy string.token=?token string.unit=?unit cardinal_occurrence=2 unit_field=dependent unit_occurrence=3"
 
-@supplied.quantity_described_compound graph.rule
+@supplied.quantity_described_compound graph.rule stage=4
   when="ground.supplied_operation_policy id=?policy artifact=?head all.unit=?units descriptor=?descriptor"
   when="syntax.nominal id=?artifact count.head=1 head=?surface fold.head=?head count.dependent=4 first.dependent=?article first.dependent=a last.dependent=?descriptor adjacent.dependent=\"?article ?token\" adjacent.dependent=\"?token ?unit\" inside.dependent=?units"
   when="turn.passage turn=?turn next.directive_end=?bound"
@@ -21,69 +21,87 @@
 
 # Before-source and after-source attachments share one exact count grammar.
 # Each producer licenses the unique original edge from its own verified anchor.
-@supplied.quantity_first_parent graph.rule
+@supplied.quantity_first_parent graph.rule stage=4
   when="ground.supplied_operation_policy id=?policy artifact=?head descriptor=?descriptor separate=true"
   when="syntax.nominal id=?artifact count.head=1 head=?surface fold.head=?head count.dependent=2 first.dependent=a last.dependent=?descriptor"
-  when="syntax.relation id=?edge from=?artifact count.marker=1 marker=?marker fold.marker=of count.negation=0 count.attachment=0"
-  when="turn.passage turn=?turn next.directive_end=?bound"
+  when="syntax.relation id=?edge from=?artifact to=?target count.marker=1 marker=?marker fold.marker=of count.negation=0 count.attachment=0"
+  when="turn.passage id=?passage turn=?turn next.directive_end=?bound"
   when="turn.lexical_span id=?descriptor_span turn=?turn source=?artifact field=dependent occurrence=2 text=?descriptor next.last=?head_first less.end=?bound"
   when="turn.lexical_span id=?head_span turn=?turn source=?artifact field=head occurrence=1 text=?surface first=?head_first start=?head_start next.last=?edge_first less.end=?bound"
-  when="turn.lexical_span id=?edge_span turn=?turn source=?edge field=marker occurrence=1 text=?marker first=?edge_first start=?edge_start less.end=?bound"
+  when="turn.lexical_span id=?edge_span turn=?turn source=?edge field=marker occurrence=1 text=?marker first=?edge_first start=?edge_start next.last=?first less.end=?bound"
   when="turn.lexical_span id=?descriptor_span less.end=?head_start"
   when="turn.lexical_span id=?head_span less.end=?edge_start"
   unless="turn.lexical_span turn=?turn source=?artifact field=dependent occurrence=2 different.id=?descriptor_span"
   unless="turn.lexical_span turn=?turn source=?edge field=marker occurrence=1 different.id=?edge_span"
-  emit="ground.supplied_quantity_parent ref.turn=?turn ref.artifact=?artifact ref.policy=?policy ref.edge=?edge ref.edge_span=?edge_span ref.descriptor_span=?descriptor_span"
+  collect="sem.directive_relation turn=?turn passage=?passage edge=?edge to=?target count.group=0 as=?direct"
+  collect="ground.directive_relation inside.evidence=?direct as=?relations"
+  unless="syntax.clause id=?target"
+  emit="ground.supplied_quantity_parent ref.turn=?turn ref.artifact=?artifact ref.policy=?policy ref.edge=?edge ref.edge_span=?edge_span ref.target=?target first=?first refs.relation=?relations ref.descriptor_span=?descriptor_span"
 
-@supplied.quantity_source_head graph.rule
+@supplied.quantity_source_head graph.rule stage=4
   when="sem.supplied_nominal_operation id=?operation source_span=?tail count.quantity=0"
   emit="ground.supplied_quantity_anchor ref.operation=?operation ref.tail=?tail"
 
-@supplied.quantity_source_suffix graph.rule
+@supplied.quantity_source_suffix graph.rule stage=4
   when="sem.supplied_nominal_operation id=?operation source_selector_span=?tail count.quantity=0"
   emit="ground.supplied_quantity_anchor ref.operation=?operation ref.tail=?tail"
 
-@supplied.quantity_source_modifier graph.rule
+@supplied.quantity_source_modifier graph.rule stage=4
   when="sem.supplied_nominal_operation id=?operation directive=?directive clause=?clause passage=?passage nominal=?nominal source_edge=?source_edge count.quantity=0"
   when="sem.supplied_selector directive=?directive clause=?clause passage=?passage nominal=?nominal edge=?source_edge marker_span=?tail"
   emit="ground.supplied_quantity_anchor ref.operation=?operation ref.tail=?tail"
 
-@supplied.quantity_source_relative graph.rule
+@supplied.quantity_source_relative graph.rule stage=4
   when="sem.supplied_nominal_operation id=?operation directive=?directive clause=?clause passage=?passage nominal=?nominal source_edge=?source_edge count.quantity=0"
   when="sem.supplied_relative directive=?directive clause=?clause passage=?passage nominal=?nominal edge=?source_edge relative_clause=?local tail_span=?tail"
   emit="ground.supplied_quantity_anchor ref.operation=?operation ref.tail=?tail ref.governor=?local"
 
-@supplied.quantity_after_source_parent graph.rule
+@supplied.quantity_after_source_parent graph.rule stage=4
   when="sem.supplied_nominal_operation id=?operation turn=?turn passage=?passage clause=?clause artifact=?artifact nominal=?source source_edge=?source_edge policy=?policy descriptor_span=?descriptor_span count.quantity=0"
   when="ground.supplied_operation_policy id=?policy separate=true"
   when="ground.supplied_quantity_anchor operation=?operation tail=?tail all.governor=?governors"
   when="turn.passage id=?passage turn=?turn next.directive_end=?bound"
   when="graph.value_class id=supplied.operation.external_quantity_markers id=?marker_policy all.member=?markers"
-  when="syntax.relation id=?edge to=?nominal different.to=?source different.to=?artifact different.id=?source_edge count.marker=1 marker=?marker inside.fold.marker=?markers count.negation=0"
+  when="syntax.relation id=?edge to=?target different.to=?source different.to=?artifact different.id=?source_edge count.marker=1 marker=?marker inside.fold.marker=?markers count.negation=0"
   when="turn.lexical_span id=?tail turn=?turn next.last=?edge_first less.end=?bound"
-  when="turn.lexical_span id=?edge_span turn=?turn source=?edge field=marker occurrence=1 text=?marker first=?edge_first start=?edge_start less.end=?bound"
+  when="turn.lexical_span id=?edge_span turn=?turn source=?edge field=marker occurrence=1 text=?marker first=?edge_first start=?edge_start next.last=?first less.end=?bound"
   when="turn.lexical_span id=?tail less.end=?edge_start"
   unless="syntax.relation id=?edge different.from=?clause different.from=?artifact outside.from=?governors"
   unless="turn.lexical_span turn=?turn source=?edge field=marker occurrence=1 different.id=?edge_span"
-  emit="ground.supplied_quantity_parent ref.turn=?turn ref.artifact=?artifact ref.policy=?policy ref.edge=?edge ref.edge_span=?edge_span ref.descriptor_span=?descriptor_span ref.operation=?operation ref.marker_policy=?marker_policy"
+  collect="sem.directive_relation turn=?turn passage=?passage edge=?edge to=?target count.group=0 as=?direct"
+  collect="ground.directive_relation inside.evidence=?direct as=?relations"
+  unless="syntax.clause id=?target"
+  emit="ground.supplied_quantity_parent ref.turn=?turn ref.artifact=?artifact ref.policy=?policy ref.edge=?edge ref.edge_span=?edge_span ref.target=?target first=?first refs.relation=?relations ref.descriptor_span=?descriptor_span ref.operation=?operation ref.marker_policy=?marker_policy"
 
-@supplied.quantity_linked graph.rule
-  when="ground.supplied_quantity_parent turn=?turn artifact=?artifact policy=?policy edge=?edge edge_span=?edge_span descriptor_span=?descriptor_span all.operation=?operations all.marker_policy=?marker_policies"
+# The original edge owns the coordination. A reverified port nominates
+# one member as a possible target of the same edge, never a replacement edge.
+@supplied.quantity_projected_parent graph.rule stage=4
+  when="ground.supplied_quantity_parent turn=?turn artifact=?artifact policy=?policy edge=?edge edge_span=?edge_span descriptor_span=?descriptor_span operation=?operation marker_policy=?marker_policy target=?group"
+  when="syntax.coordination id=?group"
+  when="sem.supplied_nominal_operation id=?operation directive=?directive passage=?passage"
+  when="ground.directive_relation id=?relation evidence=?evidence"
+  when="sem.directive_relation id=?evidence directive=?directive turn=?turn passage=?passage edge=?edge group=?group to=?target marker_span=?edge_span"
+  when="syntax.nominal id=?target"
+  when="turn.passage id=?passage turn=?turn next.directive_end=?bound"
+  when="turn.lexical_span turn=?turn source=?target field=dependent occurrence=1 first=?first start=?start less.end=?bound"
+  when="turn.lexical_span id=?edge_span less.end=?start"
+  emit="ground.supplied_quantity_parent ref.turn=?turn ref.artifact=?artifact ref.policy=?policy ref.edge=?edge ref.edge_span=?edge_span ref.target=?target first=?first ref.relation=?relation ref.descriptor_span=?descriptor_span ref.operation=?operation ref.marker_policy=?marker_policy"
+
+@supplied.quantity_linked graph.rule stage=4
+  when="ground.supplied_quantity_parent turn=?turn artifact=?artifact policy=?policy edge=?edge edge_span=?edge_span target=?nominal first=?quantity_first descriptor_span=?descriptor_span all.operation=?operations all.marker_policy=?marker_policies all.relation=?relations"
   when="ground.supplied_operation_policy id=?policy all.unit=?units"
   when="turn.passage turn=?turn next.directive_end=?bound"
-  when="syntax.relation id=?edge to=?nominal different.to=?artifact"
   when="syntax.nominal id=?nominal count.head=1 head=?unit inside.fold.head=?units range.count.dependent=\"1 2\" count.dependent=?ordinal first.dependent=?first_word last.dependent=?token"
-  when="turn.lexical_span id=?edge_span next.last=?quantity_first"
   when="turn.lexical_span id=?initial_span turn=?turn source=?nominal field=dependent occurrence=1 text=?first_word first=?quantity_first start=?quantity_start next.last=?after_initial less.end=?bound"
   when="turn.lexical_span id=?ordinal_span turn=?turn source=?nominal field=dependent occurrence=?ordinal text=?token"
   when="turn.lexical_span id=?edge_span less.end=?quantity_start"
   unless="syntax.nominal id=?nominal count.dependent=2 different.first.dependent=exactly"
   unless="turn.lexical_span id=?ordinal_span different.id=?initial_span different.first=?after_initial"
   unless="turn.lexical_span turn=?turn source=?nominal field=dependent occurrence=1 different.id=?initial_span"
-  emit="ground.supplied_quantity_form ref.turn=?turn ref.artifact=?artifact ref.nominal=?nominal ref.policy=?policy string.token=?token string.unit=?unit cardinal_occurrence=?ordinal unit_field=head unit_occurrence=1 ref.edge=?edge ref.edge_span=?edge_span ref.descriptor_span=?descriptor_span refs.operation=?operations refs.marker_policy=?marker_policies"
+  emit="ground.supplied_quantity_form ref.turn=?turn ref.artifact=?artifact ref.nominal=?nominal ref.policy=?policy string.token=?token string.unit=?unit cardinal_occurrence=?ordinal unit_field=head unit_occurrence=1 ref.edge=?edge ref.edge_span=?edge_span ref.descriptor_span=?descriptor_span refs.operation=?operations refs.marker_policy=?marker_policies refs.relation=?relations"
 
-@supplied.quantity_evidence graph.rule
-  when="ground.supplied_quantity_form turn=?turn artifact=?artifact nominal=?nominal policy=?policy token=?token unit=?unit cardinal_occurrence=?ordinal unit_field=?field unit_occurrence=?unit_ordinal all.edge=?edges all.edge_span=?edge_spans all.descriptor_span=?descriptors all.operation=?operations all.marker_policy=?marker_policies"
+@supplied.quantity_evidence graph.rule stage=4
+  when="ground.supplied_quantity_form turn=?turn artifact=?artifact nominal=?nominal policy=?policy token=?token unit=?unit cardinal_occurrence=?ordinal unit_field=?field unit_occurrence=?unit_ordinal all.edge=?edges all.edge_span=?edge_spans all.descriptor_span=?descriptors all.operation=?operations all.marker_policy=?marker_policies all.relation=?relations"
   when="ground.supplied_operation_policy id=?policy all.unit=?units"
   when="turn.passage id=?passage turn=?turn next.directive_end=?bound"
   when="turn.lexical_span id=?count_span turn=?turn source=?nominal field=dependent occurrence=?ordinal text=?token next.last=?unit_first end=?count_end less.end=?bound"
@@ -93,4 +111,4 @@
   unless="turn.passage different.id=?passage"
   unless="turn.lexical_span turn=?turn source=?nominal field=dependent occurrence=?ordinal different.id=?count_span"
   unless="turn.lexical_span turn=?turn source=?nominal field=?field occurrence=?unit_ordinal different.id=?unit_span"
-  emit="sem.supplied_quantity ref.turn=?turn ref.passage=?passage ref.artifact=?artifact ref.nominal=?nominal ref.policy=?policy string.token=?token string.unit=?unit ref.count_span=?count_span ref.unit_span=?unit_span refs.edge=?edges refs.edge_span=?edge_spans refs.descriptor_span=?descriptors refs.operation=?operations refs.marker_policy=?marker_policies"
+  emit="sem.supplied_quantity ref.turn=?turn ref.passage=?passage ref.artifact=?artifact ref.nominal=?nominal ref.policy=?policy string.token=?token string.unit=?unit ref.count_span=?count_span ref.unit_span=?unit_span refs.edge=?edges refs.edge_span=?edge_spans refs.descriptor_span=?descriptors refs.operation=?operations refs.marker_policy=?marker_policies refs.relation=?relations"

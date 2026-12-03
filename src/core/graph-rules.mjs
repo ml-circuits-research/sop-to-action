@@ -238,12 +238,13 @@ function bound(binding, value, rule) {
   return binding.get(value.v);
 }
 
-function stableId(rule, key, position) {
-  const hash = createHash('sha256').update(JSON.stringify([rule, key, position])).digest('hex');
+function stableId(rule, key, position, addressScope) {
+  const address = addressScope === undefined ? [rule, key, position] : [addressScope, rule, key, position];
+  const hash = createHash('sha256').update(JSON.stringify(address)).digest('hex');
   return `gr.${hash.slice(0, 24)}`;
 }
 
-function prepareOutputs(rule, binding, key, active, witnesses) {
+function prepareOutputs(rule, binding, key, active, witnesses, addressScope) {
   const available = new Map(binding);
   const outputs = [...rule.emit, ...rule.update];
   const ids = outputs.map((output, position) => {
@@ -253,7 +254,7 @@ function prepareOutputs(rule, binding, key, active, witnesses) {
       if (!witnesses.includes(id)) throw new Error(`Graph rule ${rule.id} can only replace matched facts`);
       return id;
     }
-    const id = stableId(rule.id, key, position);
+    const id = stableId(rule.id, key, position, addressScope);
     const binder = output.fields.find((field) => field.slot === 'as');
     if (binder) {
       if (available.has(binder.value.v)) throw new Error(`Reused graph output id in ${rule.id}`);
@@ -344,7 +345,7 @@ function collectWitnesses(patterns, earlier, active, binding, witnesses) {
   return true;
 }
 
-function activate(rule, index, earlier, active, fired) {
+function activate(rule, index, earlier, active, fired, addressScope) {
   for (const match of join(index, rule.when, new Map())) {
     const binding = rule.collect?.length ? new Map(match.binding) : match.binding;
     const witnesses = [...match.witnesses];
@@ -356,7 +357,7 @@ function activate(rule, index, earlier, active, fired) {
     if (consumed.some((id) => !active.has(id) || !witnesses.includes(id))) {
       throw new Error(`Graph rule ${rule.id} can only consume matched facts`);
     }
-    const produced = prepareOutputs(rule, binding, key, active, witnesses);
+    const produced = prepareOutputs(rule, binding, key, active, witnesses, addressScope);
     const known = new Set([...active.values()].filter((wire) => !consumed.includes(wire.id)).map(factKey));
     const fresh = [];
     // A named output owns an address and can be referenced from other emitted
@@ -403,7 +404,7 @@ function initialMap(input) {
   return active;
 }
 
-export function runGraphProgram(input, rules, { maxFirings = 2000 } = {}) {
+export function runGraphProgram(input, rules, { maxFirings = 2000, addressScope } = {}) {
   const active = initialMap(input);
   const firings = [];
   const stages = [...new Set(rules.map((rule) => rule.stage))].sort((a, b) => a - b);
@@ -417,7 +418,7 @@ export function runGraphProgram(input, rules, { maxFirings = 2000 } = {}) {
       // One firing per enabled rule per round. Earlier rules cannot exhaust
       // a chain before the others get a chance to run.
       for (const { rule, fired } of current) {
-        const firing = activate(rule, index, earlier, active, fired);
+        const firing = activate(rule, index, earlier, active, fired, addressScope);
         if (!firing) continue;
         if (firings.length >= maxFirings) throw new ExecutionLimit('Graph rule firing limit exceeded', 'graph_firings');
         applyFiring(active, firing);
@@ -441,8 +442,11 @@ export function replayGraphFirings(input, firings) {
 export function graphRulePrimitive(rules, options) {
   return {
     reads: new Set(rules.flatMap((rule) => [...rule.when, ...rule.unless, ...(rule.collect ?? [])].map((selector) => selector.type))),
-    execute(input) {
-      const { wires, firings } = runGraphProgram(input, rules, options);
+    execute(input, node) {
+      // Each interpreter reconstructs its own proof addresses. Explicit
+      // references and update targets keep the original circuit identity.
+      const { wires, firings } = runGraphProgram(input, rules,
+        { ...options, ...(node && { addressScope: attrFirst(node, 'stage') }) });
       const previous = new Map(input.map((wire) => [wire.id, wire]));
       const current = new Set(wires.map((wire) => wire.id));
       return {

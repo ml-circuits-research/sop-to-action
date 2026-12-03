@@ -1,0 +1,53 @@
+@sem.directive_relation_policy core.type of=sem.directive_relation_policy closed=true
+@sem.directive_relation_policy.marker core.slot of=sem.directive_relation_policy key=marker kind=string required=true
+@sem.directive_relation_policy.conjunction core.slot of=sem.directive_relation_policy key=conjunction kind=string
+
+@sem.directive_relation core.type of=sem.directive_relation closed=true
+@sem.directive_relation.turn core.slot of=sem.directive_relation key=turn kind=ref type=turn.input required=true
+@sem.directive_relation.directive core.slot of=sem.directive_relation key=directive kind=ref type=sem.supplied_directive required=true
+@sem.directive_relation.passage core.slot of=sem.directive_relation key=passage kind=ref type=turn.passage required=true
+@sem.directive_relation.edge core.slot of=sem.directive_relation key=edge kind=ref type=syntax.relation required=true
+@sem.directive_relation.from core.slot of=sem.directive_relation key=from kind=ref type=syntax.clause type=syntax.nominal required=true
+@sem.directive_relation.to core.slot of=sem.directive_relation key=to kind=ref type=syntax.nominal type=syntax.clause required=true
+@sem.directive_relation.policy core.slot of=sem.directive_relation key=policy kind=ref type=sem.directive_relation_policy required=true
+@sem.directive_relation.marker_span core.slot of=sem.directive_relation key=marker_span kind=ref type=turn.lexical_span required=true
+@sem.directive_relation.target_span core.slot of=sem.directive_relation key=target_span kind=ref type=turn.lexical_span required=true
+@sem.directive_relation.group core.slot of=sem.directive_relation key=group kind=ref type=syntax.coordination
+@sem.directive_relation.conjunction_span core.slot of=sem.directive_relation key=conjunction_span kind=ref type=turn.lexical_span
+@sem.directive_relation.member core.slot of=sem.directive_relation key=member kind=ref type=syntax.nominal many=true
+
+@sem.directive_relation_shape core.type of=sem.directive_relation_shape extends=sem.directive_relation closed=true
+@ground.directive_relation core.type of=ground.directive_relation closed=true
+@ground.directive_relation.evidence core.slot of=ground.directive_relation key=evidence kind=ref type=sem.directive_relation required=true
+
+@ground.directive_relation_endpoint core.type of=ground.directive_relation_endpoint closed=true
+@ground.directive_relation_endpoint.turn core.slot of=ground.directive_relation_endpoint key=turn kind=ref type=turn.input required=true
+@ground.directive_relation_endpoint.node core.slot of=ground.directive_relation_endpoint key=node kind=ref type=syntax.clause type=syntax.nominal required=true
+@ground.directive_relation_endpoint.kind core.slot of=ground.directive_relation_endpoint key=kind enum=nominal enum=clause required=true
+@ground.directive_relation_endpoint.span core.slot of=ground.directive_relation_endpoint key=span kind=ref type=turn.lexical_span required=true
+
+@ground.directive_relation_owner core.type of=ground.directive_relation_owner closed=true
+@ground.directive_relation_owner.directive core.slot of=ground.directive_relation_owner key=directive kind=ref type=sem.supplied_directive required=true
+@ground.directive_relation_owner.from core.slot of=ground.directive_relation_owner key=from kind=ref type=syntax.clause type=syntax.nominal required=true
+@ground.directive_relation_owner.span core.slot of=ground.directive_relation_owner key=span kind=ref type=turn.lexical_span required=true
+
+@ground.directive_relation_edge core.type of=ground.directive_relation_edge closed=true
+@ground.directive_relation_edge.turn core.slot of=ground.directive_relation_edge key=turn kind=ref type=turn.input required=true
+@ground.directive_relation_edge.directive core.slot of=ground.directive_relation_edge key=directive kind=ref type=sem.supplied_directive required=true
+@ground.directive_relation_edge.passage core.slot of=ground.directive_relation_edge key=passage kind=ref type=turn.passage required=true
+@ground.directive_relation_edge.edge core.slot of=ground.directive_relation_edge key=edge kind=ref type=syntax.relation required=true
+@ground.directive_relation_edge.from core.slot of=ground.directive_relation_edge key=from kind=ref type=syntax.clause type=syntax.nominal required=true
+@ground.directive_relation_edge.target core.slot of=ground.directive_relation_edge key=target kind=ref type=syntax.clause type=syntax.nominal type=syntax.coordination required=true
+@ground.directive_relation_edge.policy core.slot of=ground.directive_relation_edge key=policy kind=ref type=sem.directive_relation_policy required=true
+@ground.directive_relation_edge.marker_span core.slot of=ground.directive_relation_edge key=marker_span kind=ref type=turn.lexical_span required=true
+
+@ground.directive_relation_group core.type of=ground.directive_relation_group closed=true
+@ground.directive_relation_group.binding core.slot of=ground.directive_relation_group key=binding kind=ref type=ground.directive_relation_edge required=true
+@ground.directive_relation_group.group core.slot of=ground.directive_relation_group key=group kind=ref type=syntax.coordination required=true
+@ground.directive_relation_group.conjunction_span core.slot of=ground.directive_relation_group key=conjunction_span kind=ref type=turn.lexical_span required=true
+@ground.directive_relation_group.member core.slot of=ground.directive_relation_group key=member kind=ref type=syntax.nominal many=true required=true
+@ground.directive_relation_group.aligned core.slot of=ground.directive_relation_group key=aligned kind=ref type=syntax.nominal many=true
+@ground.directive_relation_group.size core.slot of=ground.directive_relation_group key=size kind=integer min=2 max=8 required=true
+
+@ground.directive_relation_order_conflict core.type of=ground.directive_relation_order_conflict closed=true
+@ground.directive_relation_order_conflict.binding core.slot of=ground.directive_relation_order_conflict key=binding kind=ref type=ground.directive_relation_edge required=true

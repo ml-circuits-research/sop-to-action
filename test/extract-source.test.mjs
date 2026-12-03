@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { attrFirst, parseSop } from '../src/core/sop.mjs';
 import { executeWireStage } from '../src/core/wire-stages.mjs';
+import { mergeWireDefaults } from '../src/core/wire-context.mjs';
 import { lexicalSpans } from '../src/nlu/lexical-spans.mjs';
 import { createNluReader } from '../src/nlu/reader.mjs';
 import { sourceEnvelope, sourceEnvelopeProjection } from '../src/nlu/source-envelope.mjs';
@@ -28,7 +29,7 @@ function grounds(text, sop, { admission = sourceEnvelope(text), omitWitness = fa
     const { validator, program: [compiled] } = compileWireProgram(null, name);
     const { stage, defaults, registry, limits } = compiled;
     const schemas = new Map([[stage.inputSchema, validator], [stage.outputSchema, validator]]);
-    const outcome = executeWireStage([...wires, ...defaults], stage, registry, { ...limits, schemas });
+    const outcome = executeWireStage(mergeWireDefaults(wires, defaults), stage, registry, { ...limits, schemas });
     assert.equal(outcome.status, 'quiescent');
     return outcome;
   };

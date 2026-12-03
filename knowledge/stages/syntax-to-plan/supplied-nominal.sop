@@ -40,7 +40,7 @@
   when="ground.supplied_nominal nominal=?nominal"
   emit="ground.supplied_owner ref.directive=?directive ref.turn=?turn ref.passage=?passage ref.clause=?clause ref.nominal=?nominal ref.edge=?edge"
 
-@supplied.nominal_postposed_selector graph.rule
+@supplied.nominal_postposed_selector graph.rule stage=4
   when="ground.supplied_owner directive=?directive turn=?turn passage=?passage clause=?clause nominal=?nominal all.edge=?edges"
   when="turn.passage id=?passage turn=?turn next.directive_end=?bound"
   when="graph.value_class id=supplied.nominal.suffixes all.member=?suffixes"
@@ -52,7 +52,7 @@
   unless="turn.lexical_span turn=?turn source=?clause field=modifier occurrence=1 different.id=?marker_span"
   emit="sem.supplied_selector ref.directive=?directive ref.turn=?turn ref.passage=?passage ref.clause=?clause ref.nominal=?nominal ref.head_span=?head_span ref.marker_span=?marker_span refs.edge=?edges"
 
-@supplied.nominal_deictic_selector graph.rule
+@supplied.nominal_deictic_selector graph.rule stage=4
   when="ground.supplied_owner directive=?directive turn=?turn passage=?passage clause=?clause nominal=?nominal all.edge=?edges"
   when="turn.passage id=?passage turn=?turn next.directive_end=?bound"
   when="graph.value_class id=supplied.nominal.source_nouns all.member=?nouns"
@@ -65,13 +65,13 @@
   unless="turn.lexical_span turn=?turn source=?clause field=modifier occurrence=1 different.id=?marker_span"
   emit="sem.supplied_selector ref.directive=?directive ref.turn=?turn ref.passage=?passage ref.clause=?clause ref.nominal=?nominal ref.head_span=?head_span ref.marker_span=?marker_span refs.edge=?edges"
 
-@supplied.clear_clause graph.rule
+@supplied.clear_clause graph.rule stage=4
   when="ground.supplied_directive_candidate evidence=?directive"
   when="sem.supplied_directive id=?directive clause=?clause"
   when="syntax.clause id=?clause count.modifier=0"
   emit="ground.supplied_clear_clause ref.clause=?clause"
 
-@supplied.clear_selected_clause graph.rule
+@supplied.clear_selected_clause graph.rule stage=4
   when="sem.supplied_selector id=?selector clause=?clause"
   emit="ground.supplied_clear_clause ref.clause=?clause ref.selector=?selector"
 

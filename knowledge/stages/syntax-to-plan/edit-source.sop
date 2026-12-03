@@ -20,7 +20,7 @@
   when="syntax.nominal id=?nominal fold.head=contractions count.dependent=2 first.dependent=all last.dependent=the"
   emit="ground.edit_contractions_nominal ref.nominal=?nominal"
 
-@edit.expand_direct graph.rule stage=1
+@edit.expand_direct graph.rule stage=5
   when="ground.edit_request source=?source passage=?passage verb=expand all.listener=?listeners"
   when="syntax.clause id=?source count.complement=1 complement=?object count.modifier=0"
   when="ground.edit_contractions_nominal nominal=?object"
@@ -29,7 +29,7 @@
   unless="syntax.relation"
   emit="plan.edit_goal ref.source=?source ref.passage=?passage requirement=expand_contractions"
 
-@edit.expand_in_passage graph.rule stage=1
+@edit.expand_in_passage graph.rule stage=5
   when="ground.edit_request source=?source passage=?passage verb=expand all.listener=?listeners"
   when="ground.supplied_clear_clause clause=?source all.selector=?selectors count.tail_preservation=0"
   when="syntax.clause id=?source count.complement=1 complement=?object"
@@ -46,7 +46,7 @@
   unless="sem.supplied_selector inside.id=?selectors different.nominal=?target"
   emit="plan.edit_goal ref.source=?source ref.passage=?passage requirement=expand_contractions refs.selector=?selectors refs.relative=?relatives"
 
-@edit.expand_by_rewriting graph.rule stage=1
+@edit.expand_by_rewriting graph.rule stage=5
   when="graph.value_class id=edit.revision_verbs all.member=?verbs"
   when="ground.edit_request source=?source passage=?passage inside.verb=?verbs all.listener=?listeners"
   when="syntax.clause id=?source count.complement=1 complement=?target count.modifier=0"
@@ -59,14 +59,14 @@
   unless="syntax.nominal outside.id=?listeners different.id=?object different.id=?target"
   emit="plan.edit_goal ref.source=?source ref.passage=?passage requirement=expand_contractions"
 
-@edit.revision_target graph.rule stage=1
+@edit.revision_target graph.rule stage=5
   when="graph.value_class id=edit.revision_verbs all.member=?verbs"
   when="ground.edit_request source=?source inside.verb=?verbs"
   when="syntax.clause id=?source count.complement=1 complement=?target"
   when="ground.edit_passage_nominal nominal=?target"
   emit="ground.edit_target ref.source=?source ref.nominal=?target"
 
-@edit.implicit_revision_target graph.rule stage=1
+@edit.implicit_revision_target graph.rule stage=5
   when="graph.value_class id=edit.revision_verbs all.member=?verbs"
   when="ground.edit_request source=?source inside.verb=?verbs"
   when="syntax.clause id=?source count.complement=0"
@@ -92,7 +92,7 @@
   when="ground.edit_register form=adjective word=?surface requirement=?requirement"
   emit="ground.edit_register_nominal ref.nominal=?nominal requirement=?requirement"
 
-@edit.register_style graph.rule stage=2
+@edit.register_style graph.rule stage=6
   when="ground.edit_request source=?source passage=?passage all.listener=?listeners"
   when="ground.edit_target source=?source all.nominal=?targets"
   when="ground.supplied_clear_clause clause=?source all.selector=?selectors count.tail_preservation=0"
@@ -111,7 +111,7 @@
   unless="sem.supplied_selector inside.id=?selectors outside.nominal=?targets"
   emit="plan.edit_goal ref.source=?source ref.passage=?passage requirement=?requirement refs.selector=?selectors refs.relative=?relatives refs.attachment=?attachments"
 
-@edit.register_adverb graph.rule stage=2
+@edit.register_adverb graph.rule stage=6
   when="ground.edit_request source=?source passage=?passage all.listener=?listeners"
   when="ground.edit_target source=?source all.nominal=?targets"
   when="ground.edit_register_modifier clause=?source form=adverb requirement=?requirement"
@@ -123,7 +123,7 @@
   unless="syntax.relation outside.id=?relative_edges"
   emit="plan.edit_goal ref.source=?source ref.passage=?passage requirement=?requirement refs.relative=?relatives"
 
-@edit.register_modifier graph.rule stage=1
+@edit.register_modifier graph.rule stage=5
   when="ground.edit_request source=?source passage=?passage verb=make all.listener=?listeners"
   when="syntax.clause id=?source count.complement=1 complement=?target"
   when="ground.edit_passage_nominal nominal=?target"
@@ -133,7 +133,7 @@
   unless="syntax.relation"
   emit="plan.edit_goal ref.source=?source ref.passage=?passage requirement=?requirement"
 
-@edit.register_sound graph.rule stage=1
+@edit.register_sound graph.rule stage=5
   when="ground.edit_request source=?source passage=?passage verb=make all.listener=?listeners"
   when="syntax.clause id=?source count.complement=0 count.modifier=0"
   when="syntax.relation id=?link from=?source to=?action different.to=?source count.marker=0 count.negation=0 count.attachment=0"
@@ -145,7 +145,7 @@
   unless="syntax.relation different.id=?link"
   emit="plan.edit_goal ref.source=?source ref.passage=?passage requirement=?requirement"
 
-@edit.register_revision_result graph.rule stage=2
+@edit.register_revision_result graph.rule stage=6
   when="ground.edit_request source=?source passage=?passage all.listener=?listeners"
   when="ground.edit_target source=?source all.nominal=?targets"
   when="syntax.clause id=?source count.modifier=0"
@@ -159,7 +159,7 @@
   unless="syntax.nominal outside.id=?listeners outside.id=?targets"
   emit="plan.edit_goal ref.source=?source ref.passage=?passage requirement=?requirement"
 
-@edit.register_revision_make graph.rule stage=2
+@edit.register_revision_make graph.rule stage=6
   when="ground.edit_request source=?source passage=?passage all.listener=?listeners"
   when="ground.edit_target source=?source nominal=?target"
   when="syntax.clause id=?source count.modifier=0"
@@ -172,7 +172,7 @@
   unless="syntax.nominal outside.id=?listeners different.id=?target different.id=?pronoun"
   emit="plan.edit_goal ref.source=?source ref.passage=?passage requirement=?requirement"
 
-@edit.register_revision_make_sound graph.rule stage=2
+@edit.register_revision_make_sound graph.rule stage=6
   when="ground.edit_request source=?source passage=?passage all.listener=?listeners"
   when="ground.edit_target source=?source nominal=?target"
   when="syntax.clause id=?source count.modifier=0"

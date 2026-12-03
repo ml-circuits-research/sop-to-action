@@ -1,3 +1,4 @@
+import { attrFirst, parseSop } from "../../src/core/sop.mjs";
 import { suppliedPlanningEvidence } from './supplied-directive-cases.mjs';
 
 export const suppliedNominalOperationCases = [];
@@ -226,3 +227,52 @@ example('second-operation-remains-outside-reshape', 'Give me a two-bullet list o
   '@it syntax.nominal head="it"',
   '@and syntax.coordination conjunction="and" conjunct=$clause conjunct=$translate',
 ]);
+
+const projectedPrefix = 'Give me a bullet list from this report with ';
+const projectedBase = [...replace(base.slice(0, 4), summary, separateList), from];
+const zeroWording = ['change', 'no wording changes', '@change syntax.nominal head="changes" dependent="no" dependent="wording"'];
+const zeroAlterations = ['alteration', 'no wording alterations', '@alteration syntax.nominal head="alterations" dependent="no" dependent="wording"'];
+const twoPoints = ['amount', 'exactly two points', '@amount syntax.nominal head="points" dependent="exactly" dependent="two"'];
+const unknownAudience = ['audience', 'family audiences', '@audience syntax.nominal head="audiences" dependent="family"'];
+const threeItems = ['second_amount', 'three items', '@second_amount syntax.nominal head="items" dependent="three"'];
+
+function composed(id, members, { connective = 'and', expected = bullets, mutate = nominations => nominations } = {}) {
+  const ids = members.map(([member]) => member);
+  const surface = members.map(([, words]) => words);
+  const header = projectedPrefix + (surface.length === 2
+    ? surface.join(' ' + connective + ' ')
+    : surface.slice(0, -1).join(', ') + ', ' + connective + ' ' + surface.at(-1));
+  const syntax = [
+    ...projectedBase, ...members.map(member => member[2]),
+    '@composed_edge syntax.relation from=$artifact to=$group marker="with"',
+    '@group syntax.coordination conjunction=' + JSON.stringify(connective) + ids.map(id => ' conjunct=$' + id).join(''),
+  ];
+  const wires = parseSop(suppliedPlanningEvidence(header, syntax, 'clause', 'nominal_operation').join('\n'));
+  const span = (source, field) => wires.find(wire => wire.type === 'turn.lexical_span'
+    && attrFirst(wire, 'source') === source && attrFirst(wire, 'field') === field).id;
+  const nominations = ids.map(target => '@projection_' + target + ' sem.directive_relation turn=$turn directive=$witness passage=$passage'
+    + ' edge=$composed_edge from=$artifact to=$' + target + ' policy=$directive.relation.with'
+    + ' marker_span=$' + span('composed_edge', 'marker') + ' target_span=$' + span(target, 'head')
+    + ' group=$group conjunction_span=$' + span('group', 'conjunction') + ids.map(id => ' member=$' + id).join(''));
+  example(id, header, syntax, expected, {
+    extra: mutate(nominations),
+  });
+}
+
+composed('coordinated-quantity-and-invariance', [twoPoints, zeroWording]);
+composed('coordinated-invariance-before-quantity', [zeroWording, twoPoints]);
+composed('three-coordinated-members-cover-exact-roles', [twoPoints, zeroWording, zeroAlterations]);
+composed('unlicensed-third-member-remains-residual', [twoPoints, zeroWording, unknownAudience], { expected: '' });
+composed('disjunction-is-not-a-joint-obligation', [twoPoints, zeroWording], { connective: 'or', expected: '' });
+composed('conflicting-coordinated-counts-remain-unresolved', [twoPoints, threeItems, zeroWording], { expected: '' });
+composed('projected-member-must-retain-original-edge', [twoPoints, zeroWording], {
+  expected: '', mutate: ([quantity, preservation]) => [quantity.replace('edge=$composed_edge', 'edge=$from'), preservation],
+});
+composed('duplicate-projection-cannot-discharge-count', [twoPoints, zeroWording], {
+  expected: '', mutate: ([quantity, preservation]) => [quantity, preservation, quantity.replace('@projection_amount', '@duplicate_projection')],
+});
+composed('forged-projected-order-cannot-discharge-count', [twoPoints, zeroWording], {
+  expected: '', mutate: ([quantity, preservation]) => [
+    quantity.replace('member=$amount member=$change', 'member=$change member=$amount'), preservation,
+  ],
+});

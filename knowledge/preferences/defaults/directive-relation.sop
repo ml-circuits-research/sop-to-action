@@ -1,0 +1,3 @@
+@directive.relation.with sem.directive_relation_policy marker="with" conjunction="and"
+@directive.relation.of sem.directive_relation_policy marker="of"
+@directive.relation.in sem.directive_relation_policy marker="in"

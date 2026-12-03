@@ -4,6 +4,30 @@ import { graphRulePrimitive, parseGraphRules, replayGraphFirings, runGraphProgra
 import { SchemaValidator } from '../src/core/schema-validator.mjs';
 import { attrFirst, formatSop, parseSop, writeVal } from '../src/core/sop.mjs';
 import { executeWaves, replayWaves, WaveConflict } from '../src/core/wave-executor.mjs';
+import { executeWireStage, parseWireStages } from '../src/core/wire-stages.mjs';
+
+test('shared rules reconstruct independent proof addresses in successive interpreter stages', () => {
+  const stages = [...parseWireStages(`
+@one wire.stage name=first root=true entry=exec.graph interface=graph_rewrite rule_world=shared.sop input_schema=raw output_schema=proof input_type=seed.value internal_type=proof.local output_type=proof.export
+@two wire.stage name=second after=first entry=exec.graph interface=graph_rewrite rule_world=shared.sop input_schema=proof output_schema=proof input_type=seed.value input_type=proof.export internal_type=proof.local output_type=proof.export
+`).values()];
+  const rules = parseGraphRules(`
+@local graph.rule when="seed.value id=?seed" emit="proof.local as=?local ref.source=?seed" emit="proof.export ref.proof=?local"
+`);
+  const registry = new Map([['exec.graph', graphRulePrimitive(rules)]]);
+  const initial = parseSop('@seed seed.value');
+  const first = executeWireStage(initial, stages[0], registry);
+  const second = executeWireStage(first.wires, stages[1], registry);
+  const proofs = second.wires.filter(wire => wire.type === 'proof.local');
+  assert.equal(first.outputs.length, 1);
+  assert.equal(second.outputs.length, 1);
+  assert.equal(proofs.length, 2);
+  assert.notEqual(proofs[0].id, proofs[1].id);
+  assert.equal(attrFirst(first.outputs[0], 'proof'), proofs[0].id);
+  assert.equal(attrFirst(second.outputs[0], 'proof'), proofs[1].id);
+  assert.deepEqual(replayWaves(second.initial, second.waves), second.wires);
+  assert.deepEqual(executeWireStage(initial, stages[0], registry).wires, first.wires);
+});
 
 test('A typed graph program matches and answers by bindings without the chat strategies', () => {
   const graph = parseGraphRules(`

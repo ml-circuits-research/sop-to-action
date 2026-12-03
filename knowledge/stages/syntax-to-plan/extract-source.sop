@@ -1,5 +1,5 @@
 # Consume the shared outer-clause witness only for an extraction envelope.
-@extract.request graph.rule stage=1
+@extract.request graph.rule stage=5
   when="ground.supplied_directive evidence=?directive"
   when="sem.supplied_directive id=?directive turn=?turn passage=?passage envelope=?envelope clause=?source verb=?verb all.listener=?listeners"
   when="turn.passage id=?passage turn=?turn boundary=?envelope"
@@ -15,7 +15,7 @@
   emit="ground.extract_request ref.source=?source ref.passage=?passage ref.object=?object refs.listener=?listeners refs.selector=?selectors refs.relative=?relatives refs.relative_clause=?relative_clauses refs.relative_edge=?relative_edges"
 
 # Without a requested count, the method's configured maximum applies.
-@extract.default_budget graph.rule stage=2
+@extract.default_budget graph.rule stage=6
   when="ground.extract_request source=?source passage=?passage object=?object all.listener=?listeners all.selector=?selectors all.relative=?relatives all.relative_edge=?relative_edges all.participant=?participants all.artifact=?artifacts all.source_edge=?source_edges all.nominal_operation=?operations"
   unless="ground.supplied_operation_object inside.artifact=?artifacts count.token=1"
   unless="syntax.nominal outside.id=?listeners outside.id=?participants outside.id=?artifacts different.id=?object"
@@ -23,7 +23,7 @@
   emit="plan.extract_goal ref.source=?source ref.passage=?passage mode=max refs.selector=?selectors refs.relative=?relatives refs.nominal_operation=?operations"
 
 # The bound sentence nominal must be the request's sole attached constraint.
-@extract.exact graph.rule stage=2
+@extract.exact graph.rule stage=6
   when="ground.extract_request source=?source passage=?passage object=?object all.listener=?listeners all.selector=?selectors all.relative=?relatives all.relative_edge=?relative_edges all.participant=?participants all.artifact=?artifacts all.source_edge=?source_edges all.nominal_operation=?operations"
   when="syntax.relation id=?link to=?count different.to=?object count.marker=1 fold.marker=in count.negation=0"
   when="syntax.nominal id=?count matches.head=\"^sentences?$\" count.dependent=1 last.dependent=?token"
@@ -35,7 +35,7 @@
   unless="syntax.nominal outside.id=?listeners outside.id=?participants outside.id=?artifacts different.id=?object different.id=?count"
   emit="ground.extract_limit ref.source=?source ref.passage=?passage ref.nominal=?count string.token=?token mode=exact refs.selector=?selectors refs.relative=?relatives refs.attachment=?attachments refs.nominal_operation=?operations"
 
-@extract.explicit_exact graph.rule stage=2
+@extract.explicit_exact graph.rule stage=6
   when="ground.extract_request source=?source passage=?passage object=?object all.listener=?listeners all.selector=?selectors all.relative=?relatives all.relative_edge=?relative_edges all.participant=?participants all.artifact=?artifacts all.source_edge=?source_edges all.nominal_operation=?operations"
   when="syntax.relation id=?link to=?count different.to=?object count.marker=1 fold.marker=in count.negation=0"
   when="syntax.nominal id=?count matches.head=\"^sentences?$\" count.dependent=2 first.dependent=exactly last.dependent=?token"
@@ -47,7 +47,7 @@
   unless="syntax.nominal outside.id=?listeners outside.id=?participants outside.id=?artifacts different.id=?object different.id=?count"
   emit="ground.extract_limit ref.source=?source ref.passage=?passage ref.nominal=?count string.token=?token mode=exact refs.selector=?selectors refs.relative=?relatives refs.attachment=?attachments refs.nominal_operation=?operations"
 
-@extract.maximum graph.rule stage=2
+@extract.maximum graph.rule stage=6
   when="ground.extract_request source=?source passage=?passage object=?object all.listener=?listeners all.selector=?selectors all.relative=?relatives all.relative_edge=?relative_edges all.participant=?participants all.artifact=?artifacts all.source_edge=?source_edges all.nominal_operation=?operations"
   when="syntax.relation id=?link to=?count different.to=?object count.marker=1 fold.marker=in count.negation=0"
   when="syntax.nominal id=?count matches.head=\"^sentences?$\" count.dependent=3 first.dependent=at first.dependent=?at adjacent.dependent=\"?at ?most\" dependent=?most fold.dependent=most last.dependent=?token"
@@ -60,7 +60,7 @@
   unless="syntax.nominal outside.id=?listeners outside.id=?participants outside.id=?artifacts different.id=?object different.id=?count"
   emit="ground.extract_limit ref.source=?source ref.passage=?passage ref.nominal=?count string.token=?token mode=max refs.selector=?selectors refs.relative=?relatives refs.attachment=?attachments refs.nominal_operation=?operations"
 
-@extract.single_sentence graph.rule stage=2
+@extract.single_sentence graph.rule stage=6
   when="ground.extract_request source=?source passage=?passage object=?object all.listener=?listeners all.selector=?selectors all.relative=?relatives all.relative_edge=?relative_edges all.participant=?participants all.artifact=?artifacts all.source_edge=?source_edges all.nominal_operation=?operations"
   when="syntax.relation id=?link to=?count different.to=?object count.marker=1 fold.marker=in count.negation=0"
   when="syntax.nominal id=?count fold.head=sentence count.dependent=2 first.dependent=a last.dependent=single"
@@ -72,11 +72,11 @@
   unless="syntax.nominal outside.id=?listeners outside.id=?participants outside.id=?artifacts different.id=?object different.id=?count"
   emit="plan.extract_goal ref.source=?source ref.passage=?passage mode=exact limit=1 refs.selector=?selectors refs.relative=?relatives refs.attachment=?attachments refs.nominal_operation=?operations"
 
-@extract.word_limit graph.rule stage=3
+@extract.word_limit graph.rule stage=7
   when="ground.extract_limit source=?source passage=?passage fold.token=?word mode=?mode all.selector=?selectors all.relative=?relatives all.attachment=?attachments all.nominal_operation=?operations"
   when="ground.extract_number word=?word value=?value"
   emit="plan.extract_goal ref.source=?source ref.passage=?passage mode=?mode limit=?value refs.selector=?selectors refs.relative=?relatives refs.attachment=?attachments refs.nominal_operation=?operations"
 
-@extract.digit_limit graph.rule stage=3
+@extract.digit_limit graph.rule stage=7
   when="ground.extract_limit source=?source passage=?passage capture.token=\"^(?<value>[1-9][0-9]?)$\" mode=?mode all.selector=?selectors all.relative=?relatives all.attachment=?attachments all.nominal_operation=?operations"
   emit="plan.extract_goal ref.source=?source ref.passage=?passage mode=?mode limit=?value refs.selector=?selectors refs.relative=?relatives refs.attachment=?attachments refs.nominal_operation=?operations"

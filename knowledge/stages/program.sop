@@ -7,6 +7,11 @@
   internal_type=sem.supplied_directive_shape consume_type=sem.supplied_directive_shape output_type=sem.supplied_directive
   context_world=stages/admission/source-envelope.sop context_world=preferences/defaults/supplied-directive.sop
   input_type=nlu.source_envelope input_type=nlu.opener_frame input_type=nlu.marker_slot input_type=nlu.source_layout
+  rule_world=syntax-to-semantics/directive-relation.sop rule_world=syntax-to-semantics/publish-directive-relation.sop
+  context_world=preferences/defaults/directive-relation.sop input_type=sem.directive_relation_policy
+  internal_type=ground.directive_relation_endpoint internal_type=ground.directive_relation_owner internal_type=ground.directive_relation_edge
+  internal_type=ground.directive_relation_group internal_type=ground.directive_relation_order_conflict internal_type=sem.directive_relation_shape
+  output_type=sem.directive_relation
   rule_world=syntax-to-semantics/nominal-phrase.sop binding_world=syntax-to-semantics/nominal-phrase-bindings.sop
   context_world=preferences/defaults/nominal-phrase.sop input_type=sem.nominal_phrase_policy
   internal_type=sem.nominal_phrase_query output_type=sem.nominal_phrase output_type=sem.tentative_nominal_phrase
@@ -67,6 +72,10 @@
   input_type=ground.article_edition internal_type=ground.article_selection internal_type=ground.article_publication_name
   rule_world=syntax-to-semantics/supplied-directive.sop rule_world=syntax-to-plan/supplied-directive.sop
   internal_type=sem.supplied_directive_shape internal_type=ground.supplied_directive_candidate internal_type=ground.supplied_directive
+  rule_world=syntax-to-semantics/directive-relation.sop rule_world=syntax-to-plan/directive-relation.sop
+  context_world=preferences/defaults/directive-relation.sop input_type=sem.directive_relation_policy input_type=sem.directive_relation
+  internal_type=ground.directive_relation_endpoint internal_type=ground.directive_relation_owner internal_type=ground.directive_relation_edge
+  internal_type=ground.directive_relation_group internal_type=ground.directive_relation_order_conflict internal_type=sem.directive_relation_shape internal_type=ground.directive_relation
   rule_world=syntax-to-plan/supplied-relative.sop internal_type=sem.supplied_relative internal_type=sem.supplied_attachment
   rule_world=syntax-to-plan/supplied-quantity.sop internal_type=ground.supplied_quantity_form internal_type=sem.supplied_quantity
   internal_type=ground.supplied_quantity_anchor internal_type=ground.supplied_quantity_parent
@@ -117,6 +126,8 @@
 
   rule_world=syntax-to-plan/reshape.sop context_world=preferences/defaults/reshape-grounding.sop
   rule_world=syntax-to-plan/request-coverage.sop
+  rule_world=syntax-to-plan/reshape-coordination.sop
+  internal_type=ground.reshape_relation_target internal_type=ground.reshape_coordination_member internal_type=ground.reshape_coordination_set internal_type=sem.reshape_coordination_use
   internal_type=sem.request_role_use internal_type=sem.request_coverage internal_type=sem.request_residual internal_type=ground.reshape_output
   diagnostic_type=sem.request_residual
   internal_type=sem.reshape_preservation_tail internal_type=ground.reshape_preservation internal_type=ground.reshape_frame internal_type=ground.reshape_scope internal_type=ground.reshape_count output_type=plan.reshape_goal

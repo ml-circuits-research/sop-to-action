@@ -1,0 +1,26 @@
+# A projected endpoint is only a candidate until a typed role consumes that
+# exact projection in this frame. Count assignments as well as destinations.
+@reshape.coordination_member graph.rule stage=6
+  when="sem.request_role_use id=?use frame=?frame inside.role=\"output preservation\" relation=?relation"
+  when="ground.reshape_frame id=?frame clause=?clause source=?passage"
+  when="sem.supplied_directive id=?directive clause=?clause passage=?passage"
+  when="ground.directive_relation id=?relation evidence=?evidence"
+  when="sem.directive_relation id=?evidence directive=?directive passage=?passage edge=?edge group=?group to=?nominal policy=?policy all.member=?members"
+  when="syntax.coordination id=?group conjunct=?nominal all.conjunct=?members"
+  when="syntax.relation id=?edge to=?group"
+  emit="ground.reshape_coordination_member ref.frame=?frame ref.group=?group ref.edge=?edge ref.nominal=?nominal ref.relation=?relation ref.use=?use ref.policy=?policy"
+
+@reshape.coordination_members graph.rule stage=7
+  when="ground.reshape_coordination_member frame=?frame group=?group edge=?edge policy=?policy"
+  collect="ground.reshape_coordination_member frame=?frame group=?group edge=?edge policy=?policy as=?assignments"
+  collect="ground.reshape_coordination_member frame=?frame group=?group edge=?edge policy=?policy project=nominal as=?nominals"
+  emit="ground.reshape_coordination_set ref.frame=?frame ref.group=?group ref.edge=?edge ref.policy=?policy refs.assignment=?assignments refs.nominal=?nominals"
+
+@reshape.use_coordination graph.rule stage=7
+  when="ground.reshape_coordination_set frame=?frame group=?group edge=?edge policy=?policy count.assignment=?arity count.nominal=?arity all.assignment=?assignments"
+  when="sem.directive_relation_policy id=?policy conjunction=?connective"
+  when="graph.value_class id=reshape.coordination_connectives member=?connective"
+  when="syntax.coordination id=?group range.count.conjunct=\"2 8\" count.conjunct=?arity all.conjunct=?original count.conjunction=1 fold.conjunction=?connective"
+  when="syntax.relation id=?edge to=?group"
+  emit="sem.reshape_coordination_use as=?proof ref.frame=?frame ref.group=?group ref.edge=?edge ref.policy=?policy refs.member=?original refs.assignment=?assignments"
+  emit="sem.request_role_use ref.frame=?frame role=coordination ref.evidence=?proof ref.node=?group"

@@ -23,6 +23,7 @@ import { createHash } from 'node:crypto';
 import { Circuit } from '../core/circuit.mjs';
 import { parseSop, formatSop, attrFirst, attrValues, readVal, writeVal } from '../core/sop.mjs';
 import { executeWireStage, parseWireStages } from '../core/wire-stages.mjs';
+import { mergeWireDefaults } from '../core/wire-context.mjs';
 import { graphRulePrimitive, parseGraphRules } from '../core/graph-rules.mjs';
 import { preflightGraphRules } from '../core/graph-rule-preflight.mjs';
 import { SchemaValidator } from '../core/schema-validator.mjs';
@@ -33,7 +34,7 @@ const knowledge = new URL('../../knowledge/', import.meta.url);
 const read = (path) => readFileSync(new URL(path, knowledge), 'utf8');
 const file = (path) => fileURLToPath(new URL(path, knowledge));
 const syntaxSchema = fileURLToPath(new URL('../../../soplang-nlu/schemas/syntax/schema.sop', import.meta.url));
-const schemaFiles = ['execution/reshape', 'planning/reshape', 'planning/request-coverage', 'syntax/normalization', 'syntax/lexical-span', 'semantic/reference', 'semantic/artifact-reference', 'semantic/resolution-state', 'semantic/nominal-phrase', 'semantic/terminal-constituent', 'semantic/lexical-definition', 'semantic/supplied-directive', 'syntax/source-envelope', 'data/record', 'data/edge', 'data/label', 'planning/plan', 'planning/fiction', 'planning/edit-source', 'planning/edit-concision', 'planning/document-grounding', 'planning/document-act', 'planning/document-compose', 'planning/edit-method', 'dialogue/edit', 'execution/span-edit', 'execution/field-compare', 'planning/claims', 'planning/claim-method', 'dialogue/claims', 'planning/output-bound', 'planning/bounded-description', 'planning/factual-paragraph', 'planning/place-topic', 'dialogue/source-excerpt', 'dialogue/bound-source', 'dialogue/unplanned-bound', 'dialogue/bounded-composition', 'planning/graph-path', 'planning/state-space', 'dialogue/composition', 'planning/request-ports', 'planning/label-alternative', 'planning/label-identity', 'planning/arithmetic', 'planning/sequence', 'planning/text-transform', 'planning/artifact', 'planning/artifact-revision', 'planning/description', 'planning/supplied-nominal', 'planning/supplied-nominal-operation', 'planning/extract-source', 'planning/extract', 'planning/article-summary', 'execution/extract', 'execution/arithmetic', 'execution/stage', 'execution/rule', 'execution/tools', 'dialogue/realization', 'dialogue/session-artifact'];
+const schemaFiles = ['execution/reshape', 'planning/reshape', 'planning/request-coverage', 'syntax/normalization', 'syntax/lexical-span', 'semantic/reference', 'semantic/artifact-reference', 'semantic/resolution-state', 'semantic/nominal-phrase', 'semantic/terminal-constituent', 'semantic/lexical-definition', 'semantic/supplied-directive', 'semantic/directive-relation', 'syntax/source-envelope', 'data/record', 'data/edge', 'data/label', 'planning/plan', 'planning/fiction', 'planning/edit-source', 'planning/edit-concision', 'planning/document-grounding', 'planning/document-act', 'planning/document-compose', 'planning/edit-method', 'dialogue/edit', 'execution/span-edit', 'execution/field-compare', 'planning/claims', 'planning/claim-method', 'dialogue/claims', 'planning/output-bound', 'planning/bounded-description', 'planning/factual-paragraph', 'planning/place-topic', 'dialogue/source-excerpt', 'dialogue/bound-source', 'dialogue/unplanned-bound', 'dialogue/bounded-composition', 'planning/graph-path', 'planning/state-space', 'dialogue/composition', 'planning/request-ports', 'planning/label-alternative', 'planning/label-identity', 'planning/arithmetic', 'planning/sequence', 'planning/text-transform', 'planning/artifact', 'planning/artifact-revision', 'planning/description', 'planning/supplied-nominal', 'planning/supplied-nominal-operation', 'planning/extract-source', 'planning/extract', 'planning/article-summary', 'execution/extract', 'execution/arithmetic', 'execution/stage', 'execution/rule', 'execution/tools', 'dialogue/realization', 'dialogue/session-artifact'];
 
 function validate(validator, wires, referenceWires = []) {
   const check = validator.validate(wires, { strictUnknownTypes: true, referenceWires });
@@ -234,7 +235,7 @@ export function createWireSession({ validator, program, reader }) {
     const traces = [];
     for (const { stage, registry, defaults, limits, fingerprint } of program) {
       const schemas = new Map([[stage.inputSchema, validator], [stage.outputSchema, validator]]);
-      const execution = executeWireStage([...wires, ...defaults], stage, registry, { schemas, ...limits });
+      const execution = executeWireStage(mergeWireDefaults(wires, defaults), stage, registry, { schemas, ...limits });
       traces.push({ name: stage.name, status: execution.status, program: fingerprint, world: stage.ruleWorld,
         worlds: [...stage.ruleWorlds, ...stage.bindingWorlds], preferences: stage.preferenceWorld,
         interface: stage.interfaceName, outputCount: execution.outputs.length,

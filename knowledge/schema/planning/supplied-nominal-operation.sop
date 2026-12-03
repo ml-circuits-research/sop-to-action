@@ -88,3 +88,9 @@
 @sem.supplied_quantity.marker_policy core.slot of=sem.supplied_quantity key=marker_policy kind=ref type=graph.value_class
 @ground.supplied_operation_object.descriptor_span core.slot of=ground.supplied_operation_object key=descriptor_span kind=ref type=turn.lexical_span
 @sem.supplied_nominal_operation.descriptor_span core.slot of=sem.supplied_nominal_operation key=descriptor_span kind=ref type=turn.lexical_span
+
+@ground.supplied_quantity_parent.target core.slot of=ground.supplied_quantity_parent key=target kind=ref type=syntax.nominal type=syntax.coordination required=true
+@ground.supplied_quantity_parent.first core.slot of=ground.supplied_quantity_parent key=first kind=integer min=0 required=true
+@ground.supplied_quantity_parent.relation core.slot of=ground.supplied_quantity_parent key=relation kind=ref type=ground.directive_relation
+@ground.supplied_quantity_form.relation core.slot of=ground.supplied_quantity_form key=relation kind=ref type=ground.directive_relation
+@sem.supplied_quantity.relation core.slot of=sem.supplied_quantity key=relation kind=ref type=ground.directive_relation

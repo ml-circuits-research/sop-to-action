@@ -7,20 +7,20 @@
   when="ground.request_form verb=?verb operation=supplied_nominal supplied_only=true"
   emit="ground.request_head ref.source=?clause string.verb=?verb refs.participant=?listeners supplied_only=true"
 
-@supplied.nominal_operation_default graph.rule
+@supplied.nominal_operation_default graph.rule stage=4
   when="ground.supplied_operation_policy id=?policy artifact=?head default_budget=true"
   when="syntax.nominal id=?artifact count.head=1 fold.head=?head count.dependent=1 fold.dependent=a"
   emit="ground.supplied_operation_object ref.artifact=?artifact ref.policy=?policy ref.governor=?artifact ref.marker_policy=$supplied.operation.source_markers"
 
-@supplied.nominal_operation_embedded graph.rule
+@supplied.nominal_operation_embedded graph.rule stage=4
   when="sem.supplied_quantity id=?quantity artifact=?artifact nominal=?artifact policy=?policy token=?token count_span=?span count.edge=0"
   emit="ground.supplied_operation_object ref.artifact=?artifact ref.policy=?policy ref.governor=?artifact ref.marker_policy=$supplied.operation.source_markers ref.quantity=?quantity ref.count_span=?span string.token=?token"
 
-@supplied.nominal_operation_separate graph.rule
+@supplied.nominal_operation_separate graph.rule stage=4
   when="sem.supplied_quantity id=?quantity artifact=?artifact nominal=?nominal policy=?policy token=?token count_span=?span edge=?edge count.operation=0"
   emit="ground.supplied_operation_object ref.artifact=?artifact ref.policy=?policy ref.governor=?nominal ref.marker_policy=$supplied.operation.quantity_source_markers ref.quantity=?quantity ref.quantity_edge=?edge ref.quantity_nominal=?nominal ref.count_span=?span string.token=?token"
 
-@supplied.nominal_operation_separate_descriptor graph.rule
+@supplied.nominal_operation_separate_descriptor graph.rule stage=4
   when="ground.supplied_operation_policy id=?policy artifact=?head descriptor=?descriptor separate=true"
   when="syntax.nominal id=?artifact count.head=1 head=?surface fold.head=?head count.dependent=2 first.dependent=a last.dependent=?descriptor"
   when="turn.passage turn=?turn next.directive_end=?bound"
@@ -49,7 +49,7 @@
   unless="turn.lexical_span turn=?turn source=?recipient field=head occurrence=1 different.id=?span"
   emit="ground.supplied_slot_span ref.scope=?frame ref.turn=?turn role=recipient ref.span=?span"
 
-@supplied.nominal_operation_source graph.rule
+@supplied.nominal_operation_source graph.rule stage=4
   when="ground.supplied_directive_candidate evidence=?directive"
   when="sem.supplied_directive id=?directive turn=?turn passage=?passage clause=?clause envelope=?envelope"
   when="nlu.source_envelope id=?envelope purpose=nominal_operation"
@@ -75,13 +75,13 @@
   unless="turn.lexical_span turn=?turn source=?governor field=head occurrence=1 different.id=?governor_span"
   emit="sem.supplied_nominal_operation ref.directive=?directive ref.turn=?turn ref.passage=?passage ref.clause=?clause ref.nominal=?nominal ref.edge=?of ref.frame=?frame ref.policy=?policy ref.artifact=?artifact ref.source_edge=?of ref.artifact_span=?artifact_span ref.marker_span=?marker_span ref.source_span=?source_span refs.recipient_span=?recipient_spans refs.count_span=?count_spans refs.quantity=?quantities refs.source_selector_span=?source_selectors refs.descriptor_span=?descriptors"
 
-@supplied.nominal_operation_owner graph.rule
+@supplied.nominal_operation_owner graph.rule stage=4
   when="sem.supplied_nominal_operation directive=?directive turn=?turn passage=?passage clause=?clause nominal=?nominal source_edge=?of"
   emit="ground.supplied_owner ref.directive=?directive ref.turn=?turn ref.passage=?passage ref.clause=?clause ref.nominal=?nominal ref.edge=?of"
 
 # Lower the verified nominal source into precisely the same extraction request
 # contract used for a lexical summary verb.
-@supplied.nominal_summary_request graph.rule stage=1
+@supplied.nominal_summary_request graph.rule stage=5
   when="sem.supplied_nominal_operation id=?operation directive=?directive clause=?clause passage=?passage nominal=?source source_edge=?of artifact=?artifact policy=?policy frame=?frame all.quantity=?quantities"
   when="ground.supplied_directive evidence=?directive"
   when="ground.supplied_operation_policy id=?policy operation=summary"
@@ -95,7 +95,7 @@
   unless="syntax.clause different.id=?clause outside.id=?relative_clauses"
   emit="ground.extract_request ref.source=?clause ref.passage=?passage ref.object=?source refs.selector=?selectors refs.relative=?relatives refs.relative_clause=?relative_clauses refs.relative_edge=?relative_edges ref.nominal_operation=?operation ref.artifact=?artifact refs.participant=?participants refs.participant=?quantity_nominals ref.source_edge=?of refs.source_edge=?frame_edges refs.source_edge=?quantity_edges"
 
-@supplied.nominal_summary_embed_count graph.rule stage=2
+@supplied.nominal_summary_embed_count graph.rule stage=6
   when="ground.extract_request nominal_operation=?operation source=?clause passage=?passage object=?source artifact=?artifact all.participant=?participants all.source_edge=?source_edges all.relative=?relatives all.relative_edge=?relative_edges all.selector=?selectors"
   when="sem.supplied_nominal_operation id=?operation policy=?policy all.quantity=?quantities"
   when="ground.supplied_operation_object artifact=?artifact policy=?policy token=?token all.quantity=?quantities all.quantity_edge=?quantity_edges all.quantity_nominal=?quantity_nominals"
@@ -105,7 +105,7 @@
 
 # The counted list nominal is a format role. The same reshape scope discharges
 # any preservation wording and rejects other unconsumed relations.
-@supplied.nominal_bullet_frame graph.rule stage=1
+@supplied.nominal_bullet_frame graph.rule stage=5
   when="sem.supplied_nominal_operation id=?operation directive=?directive clause=?clause passage=?passage nominal=?source source_edge=?of artifact=?artifact policy=?policy frame=?frame all.quantity=?quantities"
   when="ground.supplied_operation_policy id=?policy operation=bullet_list"
   when="ground.supplied_operation_object artifact=?artifact policy=?policy all.quantity=?quantities"
@@ -117,13 +117,13 @@
   collect="sem.supplied_relative directive=?directive passage=?passage clause=?clause nominal=?source edge=?of project=relative_edge as=?relative_edges"
   emit="ground.reshape_frame ref.source=?passage ref.clause=?clause ref.object=?source ref.format=?artifact ref.link=?of refs.selector=?selectors refs.relative=?relatives refs.relative_clause=?relative_clauses refs.relative_edge=?relative_edges ref.nominal_operation=?operation refs.participant=?participants refs.source_edge=?frame_edges refs.tail_preservation=?tails"
 
-@supplied.nominal_bullet_quantity graph.rule stage=1
+@supplied.nominal_bullet_quantity graph.rule stage=5
   when="ground.reshape_frame id=?frame nominal_operation=?operation format=?artifact source=?passage"
   when="sem.supplied_nominal_operation id=?operation quantity=?quantity"
   when="sem.supplied_quantity id=?quantity artifact=?artifact passage=?passage token=?token"
   emit="ground.reshape_count ref.frame=?frame ref.format=?artifact ref.quantity=?quantity string.token=?token"
 
-@supplied.nominal_bullet_external_quantity graph.rule stage=1
+@supplied.nominal_bullet_external_quantity graph.rule stage=5
   when="ground.reshape_frame id=?frame nominal_operation=?operation format=?artifact source=?passage"
   when="sem.supplied_quantity id=?quantity operation=?operation artifact=?artifact passage=?passage token=?token"
   emit="ground.reshape_count ref.frame=?frame ref.format=?artifact ref.quantity=?quantity string.token=?token"

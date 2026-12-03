@@ -1,0 +1,8 @@
+# Reconstruct the same local nomination in this stage. Public relations
+# cannot replace their original edge, change members, or discharge a group.
+@directive_relation.verify graph.rule stage=3
+  when="ground.supplied_directive_candidate evidence=?directive"
+  when="sem.directive_relation id=?published turn=?turn directive=?directive passage=?passage edge=?edge from=?from to=?to policy=?policy marker_span=?marker_span target_span=?target_span all.group=?groups all.conjunction_span=?conjunction_spans all.member=?members"
+  when="sem.directive_relation_shape turn=?turn directive=?directive passage=?passage edge=?edge from=?from to=?to policy=?policy marker_span=?marker_span target_span=?target_span all.group=?groups all.conjunction_span=?conjunction_spans all.member=?members"
+  unless="sem.directive_relation directive=?directive edge=?edge to=?to different.id=?published"
+  emit="ground.directive_relation ref.evidence=?published"

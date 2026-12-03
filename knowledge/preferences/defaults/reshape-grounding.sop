@@ -9,3 +9,7 @@
 # In the closed preservation frame, the marker may introduce the unchanged
 # wording requirement even when the reader leaves its attachment ambiguous.
 @reshape.tail_preservation_markers graph.value_class member="with"
+@reshape.zero_change_negators graph.value_class member="no"
+@reshape.zero_change_actions graph.value_class member="change" member="changes" member="alteration" member="alterations"
+@reshape.zero_change_properties graph.value_class member="wording"
+@reshape.coordination_connectives graph.value_class member="and"

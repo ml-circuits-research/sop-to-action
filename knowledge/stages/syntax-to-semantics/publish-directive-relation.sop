@@ -1,0 +1,4 @@
+# Preserve a nomination for planning. It carries no coordination authority.
+@directive_relation.publish graph.rule stage=3
+  when="sem.directive_relation_shape turn=?turn directive=?directive passage=?passage edge=?edge from=?from to=?to policy=?policy marker_span=?marker_span target_span=?target_span all.group=?groups all.conjunction_span=?conjunction_spans all.member=?members"
+  emit="sem.directive_relation ref.turn=?turn ref.directive=?directive ref.passage=?passage ref.edge=?edge ref.from=?from ref.to=?to ref.policy=?policy ref.marker_span=?marker_span ref.target_span=?target_span refs.group=?groups refs.conjunction_span=?conjunction_spans refs.member=?members"

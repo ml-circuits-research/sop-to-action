@@ -287,6 +287,118 @@ Closed coordination authority for the existing edit and extract consumers. It re
 | --- | --- | --- | --- |
 | `evidence` | 1 | ref to `sem.supplied_directive` | Verified uncoordinated tuple required by edit and extract grounding, including nominal summary. |
 
+### `sem.directive_relation_policy`
+
+Declares which relation markers admit local endpoint proof and which connective permits distribution to separate nominal members.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `marker` | 1 | string | Licensed single-word relation marker. |
+| `conjunction` | 0–1 | string | Connective licensed for projection to coordinated nominals. |
+
+### `sem.directive_relation`
+
+Source-bound proof of an original directive relation. A direct port retains the original endpoint, and a projected port points at one nominal from the original coordination under the same edge. Projection offers a target to a consumer for interpretation. The original relation and coordination remain in syntax.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Current turn containing the aligned directive. |
+| `directive` | 1 | ref to `sem.supplied_directive` | Locally verified directive that owns the passage. |
+| `passage` | 1 | ref to `turn.passage` | Admitted source paired with this directive. |
+| `edge` | 1 | ref to `syntax.relation` | Original relation in the reader graph. |
+| `from` | 1 | ref to `syntax.clause` or `syntax.nominal` | Original governor written in the syntax. |
+| `to` | 1 | ref to `syntax.nominal` or `syntax.clause` | Direct endpoint or one original coordinated nominal. |
+| `policy` | 1 | ref to `sem.directive_relation_policy` | Marker and optional connective policy. |
+| `marker_span` | 1 | ref to `turn.lexical_span` | Unique original marker occurrence. |
+| `target_span` | 1 | ref to `turn.lexical_span` | Aligned head or verb of the target. |
+| `group` | 0–1 | ref to `syntax.coordination` | Original coordination for a projected endpoint. |
+| `conjunction_span` | 0–1 | ref to `turn.lexical_span` | Aligned connective licensing projection. |
+| `member` | 0+ | ref to `syntax.nominal` | Original ordered member list for a projected endpoint. |
+
+### `sem.directive_relation_shape`
+
+Transient reconstructed relation tuple. The semantic publisher exposes it as a relation port. The planner recomputes the complete tuple before a consumer may use that port.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Current turn containing the aligned directive. |
+| `directive` | 1 | ref to `sem.supplied_directive` | Locally verified directive that owns the passage. |
+| `passage` | 1 | ref to `turn.passage` | Admitted source paired with this directive. |
+| `edge` | 1 | ref to `syntax.relation` | Original relation in the reader graph. |
+| `from` | 1 | ref to `syntax.clause` or `syntax.nominal` | Original governor written in the syntax. |
+| `to` | 1 | ref to `syntax.nominal` or `syntax.clause` | Direct endpoint or one original coordinated nominal. |
+| `policy` | 1 | ref to `sem.directive_relation_policy` | Marker and optional connective policy. |
+| `marker_span` | 1 | ref to `turn.lexical_span` | Unique original marker occurrence. |
+| `target_span` | 1 | ref to `turn.lexical_span` | Aligned head or verb of the target. |
+| `group` | 0–1 | ref to `syntax.coordination` | Original coordination for a projected endpoint. |
+| `conjunction_span` | 0–1 | ref to `turn.lexical_span` | Aligned connective licensing projection. |
+| `member` | 0+ | ref to `syntax.nominal` | Original ordered member list for a projected endpoint. |
+
+### `ground.directive_relation`
+
+Independently verified relation port. Operation-specific consumers still have to license its target and check their remaining obligations.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `evidence` | 1 | ref to `sem.directive_relation` | Published port whose entire tuple matches the reconstruction. |
+
+### `ground.directive_relation_endpoint`
+
+Candidate endpoint with a unique lexical head in the admitted header.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Current turn. |
+| `node` | 1 | ref to `syntax.clause` or `syntax.nominal` | Original endpoint. |
+| `kind` | 1 | `nominal`, `clause` | Grammatical node family. |
+| `span` | 1 | ref to `turn.lexical_span` | Exact aligned head or verb. |
+
+### `ground.directive_relation_owner`
+
+Witness for the written governor under a particular directive.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `directive` | 1 | ref to `sem.supplied_directive` | Local directive licensing consideration of the governor. |
+| `from` | 1 | ref to `syntax.clause` or `syntax.nominal` | Actual clause or nominal owner. |
+| `span` | 1 | ref to `turn.lexical_span` | Aligned governor head or verb. |
+
+### `ground.directive_relation_edge`
+
+Original relation, anchored by the owner, marker, and passage before target projection.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Current turn containing the aligned directive. |
+| `directive` | 1 | ref to `sem.supplied_directive` | Locally verified directive that owns the passage. |
+| `passage` | 1 | ref to `turn.passage` | Admitted source paired with this directive. |
+| `edge` | 1 | ref to `syntax.relation` | Original relation in the reader graph. |
+| `from` | 1 | ref to `syntax.clause` or `syntax.nominal` | Original governor written in the syntax. |
+| `target` | 1 | ref to `syntax.clause`, `syntax.nominal`, or `syntax.coordination` | Actual target in the original syntax. |
+| `policy` | 1 | ref to `sem.directive_relation_policy` | Marker and optional connective policy. |
+| `marker_span` | 1 | ref to `turn.lexical_span` | Unique original marker occurrence. |
+
+### `ground.directive_relation_group`
+
+Candidate coordination under a declared marker and connective. The projector compares the aligned distinct endpoints with the original cardinality and order.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `binding` | 1 | ref to `ground.directive_relation_edge` | Exact parent relation. |
+| `group` | 1 | ref to `syntax.coordination` | Original pending coordination. |
+| `conjunction_span` | 1 | ref to `turn.lexical_span` | Aligned original connective. |
+| `member` | 1+ | ref to `syntax.nominal` | Ordered original member list. |
+| `aligned` | 0+ | ref to `syntax.nominal` | Distinct members with aligned endpoints. |
+| `size` | 1 | integer 2–8 | Original conjunct count. |
+
+### `ground.directive_relation_order_conflict`
+
+Records an original coordination whose adjacent member heads fail the lexical order check.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `binding` | 1 | ref to `ground.directive_relation_edge` | Original relation whose target group has conflicting order evidence. |
+
 ### `ground.supplied_owner`
 
 A classified source nominal governed directly by the verified directive or attached to its clause or object by the supported source relation.
@@ -367,6 +479,9 @@ A candidate original attachment to an output quantity. The separate count gramma
 | `descriptor_span` | 1 | ref to `turn.lexical_span` | Exact explicit layout descriptor. |
 | `operation` | 0–1 | ref to `sem.supplied_nominal_operation` | Source-bound operation that owns the marker after its source. |
 | `marker_policy` | 0–1 | ref to `graph.value_class` | Marker eligibility used for the after-source interpretation. |
+| `target` | 1 | ref to `syntax.nominal` or `syntax.coordination` | Raw quantity target, or the individual target selected by a verified relation port. |
+| `first` | 1 | integer ≥ 0 | Expected first lexical position of the quantity phrase. |
+| `relation` | 0–1 | ref to `ground.directive_relation` | Verified port for the original edge. Required for a projected member. |
 
 ### `ground.supplied_quantity_form`
 
@@ -388,6 +503,7 @@ Candidate structural reading of a complete counted nominal. The common quantity 
 | `unit_occurrence` | 1 | integer 1–3 | Ordinal of the unit within that slot. |
 | `operation` | 0–1 | ref to `sem.supplied_nominal_operation` | Verified source-bound nominal operation that owns an after-source count. |
 | `marker_policy` | 0–1 | ref to `graph.value_class` | Policy allowing the after-source marker to describe output quantity in a complete operation frame. |
+| `relation` | 0–1 | ref to `ground.directive_relation` | Exact verified relation port consumed for a direct or projected quantity, when present. |
 
 ### `sem.supplied_quantity`
 
@@ -409,6 +525,7 @@ Binds the format and quantity to the same admitted directive. Adjacent count and
 | `unit_span` | 1 | ref to `turn.lexical_span` | Unique aligned unit immediately after the cardinal. |
 | `operation` | 0–1 | ref to `sem.supplied_nominal_operation` | Verified source-bound nominal operation that owns an after-source count. |
 | `marker_policy` | 0–1 | ref to `graph.value_class` | Policy allowing the after-source marker to describe output quantity in a complete operation frame. |
+| `relation` | 0–1 | ref to `ground.directive_relation` | Exact verified relation port consumed for a direct or projected quantity, when present. |
 
 ### `ground.supplied_slot_span`
 
@@ -2264,6 +2381,9 @@ Proof that an explicit wording constraint is equivalent to keeping every source 
 | `content` | 1 | ref to `syntax.nominal` | Wording or words to preserve. |
 | `action` | 0–1 | ref to `syntax.clause` | Nonfinite clause or fragment expressing preservation. |
 | `frame` | 1 | ref to `ground.reshape_frame` | Exact frame whose wording-preservation obligation this proof discharges. |
+| `relation` | 0–1 | ref to `ground.directive_relation` | Verified direct or projected relation consumed by the preservation role. |
+| `polarity_span` | 0–1 | ref to `turn.lexical_span` | Aligned negative quantity in a zero-change nominal. |
+| `property_span` | 0–1 | ref to `turn.lexical_span` | Aligned preserved property in the same nominal. |
 
 ### `ground.reshape_count`
 
@@ -2287,6 +2407,57 @@ A layout and count accepted by the output grammar for a single frame. Multiple e
 | `count` | 0–1 | integer 1–99 | Exact count resolved for bullet output. |
 | `quantity` | 0–1 | ref to `sem.supplied_quantity` | Original quantity proof when the requester names the result. |
 
+### `ground.reshape_relation_target`
+
+Candidate target of an owned reshape constraint. Direct targets retain the original syntax endpoint. A projected nominal also carries the verified relation port.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `frame` | 1 | ref to `ground.reshape_frame` | Exact reshape frame that may account for these nodes. |
+| `edge` | 1 | ref to `syntax.relation` | Original constraint edge. |
+| `target` | 1 | ref to `syntax.nominal`, `syntax.clause`, or `syntax.coordination` | Original endpoint or verified projected nominal. |
+| `relation` | 0–1 | ref to `ground.directive_relation` | Direct port when available, or required verification for a projected member. |
+
+### `ground.reshape_coordination_member`
+
+Assignment of an independently verified output or preservation role to one original member. The role consumes the exact projected port in the same frame.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `frame` | 1 | ref to `ground.reshape_frame` | Exact reshape frame that may account for these nodes. |
+| `group` | 1 | ref to `syntax.coordination` | Original ordered coordination owned by the edge. |
+| `edge` | 1 | ref to `syntax.relation` | Original relation that owns the group. |
+| `nominal` | 1 | ref to `syntax.nominal` | Original member consumed by this role. |
+| `relation` | 1 | ref to `ground.directive_relation` | Exact reverified projection. |
+| `use` | 1 | ref to `sem.request_role_use` | Independent role-use proof for this value. |
+| `policy` | 1 | ref to `sem.directive_relation_policy` | Original relation and connective policy used by every assignment. |
+
+### `ground.reshape_coordination_set`
+
+Collects independently validated assignments, preserving the assignment inventory separately from the distinct nominal set.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `frame` | 1 | ref to `ground.reshape_frame` | Exact reshape frame that may account for these nodes. |
+| `group` | 1 | ref to `syntax.coordination` | Original ordered coordination owned by the edge. |
+| `edge` | 1 | ref to `syntax.relation` | Original relation that owns the group. |
+| `policy` | 1 | ref to `sem.directive_relation_policy` | Original relation and connective policy used by every assignment. |
+| `nominal` | 1+ | ref to `syntax.nominal` | Distinct original members that have role assignments. |
+| `assignment` | 1+ | ref to `ground.reshape_coordination_member` | All independently verified member assignments for this group. |
+
+### `sem.reshape_coordination_use`
+
+Accounts for the coordination only after the supported connective, original order, unique member count, and assignment count agree. One output or preservation role must consume each projected member. A shared endpoint alone cannot discharge the group.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `frame` | 1 | ref to `ground.reshape_frame` | Exact reshape frame that may account for these nodes. |
+| `group` | 1 | ref to `syntax.coordination` | Original ordered coordination owned by the edge. |
+| `edge` | 1 | ref to `syntax.relation` | Original relation that owns the group. |
+| `policy` | 1 | ref to `sem.directive_relation_policy` | Original relation and connective policy used by every assignment. |
+| `member` | 1+ | ref to `syntax.nominal` | Original conjuncts in their written order. |
+| `assignment` | 1+ | ref to `ground.reshape_coordination_member` | All independently verified member assignments for this group. |
+
 ### `sem.request_role_use`
 
 A validated role accounts for specific original syntax nodes in one frame. Current producers cover the directive and source, the unique output, and each recognized wording-preservation obligation.
@@ -2294,13 +2465,14 @@ A validated role accounts for specific original syntax nodes in one frame. Curre
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
 | `frame` | 1 | ref to `ground.reshape_frame` | Exact request frame whose syntax is being accounted for. |
-| `role` | 1 | `frame`, `output`, `preservation` | Role discharged by the producer. |
-| `evidence` | 1 | ref to `ground.reshape_frame`, `ground.reshape_output`, or `ground.reshape_preservation` | Typed proof that licenses these nodes. |
+| `role` | 1 | `frame`, `output`, `preservation`, `coordination` | Role discharged by the producer. |
+| `evidence` | 1 | ref to `ground.reshape_frame`, `ground.reshape_output`, `ground.reshape_preservation`, or `sem.reshape_coordination_use` | Typed proof that licenses these nodes. |
 | `node` | 1+ | ref to `syntax.clause`, `syntax.nominal`, `syntax.relation`, or `syntax.coordination` | Original syntax nodes consumed by the role. |
+| `relation` | 0–1 | ref to `ground.directive_relation` | Exact relation port used by this output or preservation role. |
 
 ### `sem.request_coverage`
 
-Collects role proofs for a single frame and compares their node union with the original syntax. Its result is an accounting guarantee after each producer validates its own slots and ownership. It does not independently establish that the reader or the chosen interpretation is correct. Both verbal and nominal reshape use this verifier. Pending coordination can reach the local frame, and the coverage pass currently leaves every coordination wire unresolved. The comparison rules are generic over the node inventory, and the current frame and proof schemas admit the reshape family.
+Collects role proofs for a single frame and compares their node union with the original syntax. Its result is an accounting guarantee after each producer validates its own slots and ownership. It does not independently establish that the reader or the chosen interpretation is correct. Both verbal and nominal reshape use this verifier. Pending coordination can reach a local frame. A supported nominal conjunction becomes covered only through one reverified role assignment for each original member. Additional members, count conflicts, and unsupported connective or clause coordination remain residual. The comparison rules are generic over the node inventory, and the current frame and proof schemas admit the reshape family.
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
