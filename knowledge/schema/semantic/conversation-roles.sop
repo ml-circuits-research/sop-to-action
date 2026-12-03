@@ -34,3 +34,8 @@
 @sem.conversation_possessive.current core.slot of=sem.conversation_possessive key=current kind=ref type=dialogue.current required=true
 @sem.conversation_possessive.possessor core.slot of=sem.conversation_possessive key=possessor kind=ref type=sem.conversation_role required=true
 @sem.conversation_possessive.possessed core.slot of=sem.conversation_possessive key=possessed kind=ref type=syntax.nominal required=true
+
+@ground.syntax_goal_input core.type of=ground.syntax_goal_input closed=true
+@ground.syntax_goal_input.turn core.slot of=ground.syntax_goal_input key=turn kind=ref type=turn.input type=turn.syntax_input required=true
+@ground.syntax_goal_input.current core.slot of=ground.syntax_goal_input key=current kind=ref type=dialogue.current
+@ground.syntax_goal_input.speaker core.slot of=ground.syntax_goal_input key=speaker kind=atom enum=user enum=assistant

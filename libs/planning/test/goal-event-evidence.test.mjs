@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { attrFirst as field, attrValues, parseSop } from '../../kernel/src/sop.mjs';
-import { interpretSemanticGoals, projectNativeEventFrames } from '../../semantics/src/index.mjs';
+import { interpretSemanticGoals, projectNativeEventFrames, projectNativeEventRolePreferences } from '../../semantics/src/index.mjs';
 import { preserveSemanticGoals, refinePlanningGoals } from '../src/index.mjs';
 
 const input = `
@@ -114,4 +114,57 @@ test('plain A3 obligations keep their original addresses and A4 method results',
   })), plain.obligations);
   assert.deepEqual(augmented.receipt, plain.receipt);
   assert.deepEqual(refinePlanningGoals(plain.circuit).refinements, refinePlanningGoals(augmented.circuit).refinements);
+});
+
+const preferenceInput = `
+@current dialogue.current speaker=user position=1
+@write syntax.clause form=imperative verb="write" complement=$one complement=$two
+@one syntax.nominal head="me"
+@two syntax.nominal head="letter"`;
+
+function comparison(source = preferenceInput, options, eventOptions) {
+  const input = event(source, eventOptions);
+  const result = projectNativeEventRolePreferences(input.circuit, options);
+  assert.equal(result.rolePreferences.length, 1);
+  const [preference] = result.rolePreferences;
+  return { wires: result.circuit.wires, preference, anchor: result.circuit.get(field(preference, 'anchor')) };
+}
+
+test('A3 rejects a preference anchor rebound to an unrelated current and voice', () => {
+  const { wires, anchor } = comparison();
+  const extras = parseSop(`
+@foreign dialogue.current speaker=assistant position=11
+@foreign_voice source.conversation_voice speaker=assistant addressee=user`);
+  const moved = replace(wires, anchor.id, { current: ['$foreign'], voice: ['$foreign_voice'], participant: ['assistant'] });
+  assert.throws(() => preserveSemanticGoals([...moved, ...extras]), /one current dialogue/u);
+
+  const wrongVoice = replace(wires, field(anchor, 'voice'), { addressee: ['user'] });
+  assert.throws(() => preserveSemanticGoals(wrongVoice), /trusted current conversation anchor/u);
+});
+
+test('A3 rejects a fabricated first-person pronoun declaration and anchor', () => {
+  const { wires, anchor } = comparison();
+  const nominal = replace(wires, field(anchor, 'nominal'), { head: ['"Morgan"'] });
+  const declaration = replace(nominal, field(anchor, 'entry'), { surface: ['"Morgan"'] });
+  const forged = replace(declaration, anchor.id, { surface: ['"Morgan"'] });
+  assert.throws(() => preserveSemanticGoals(forged), /trusted current conversation anchor/u);
+});
+
+test('A3 accepts an alternate preference catalog with renamed evidence and reordered slots', () => {
+  const catalog = parseSop(`
+@custom.frame sem.command_frame verb="write"
+@custom.requirement sem.command_role_requirement frame=$custom.frame role=theme port_kind=direct_complement`);
+  const policy = parseSop(`
+@custom.policy sem.event_role_preference_policy frame=$custom.frame role=theme favored_class=$custom.class disfavored_class=anchored_personal_head
+@custom.class sem.event_role_preference_head_class member="zine"`);
+  const { wires, preference } = comparison(preferenceInput.replace('"letter"', '"zine"'), { policy }, { catalog });
+  const names = new Map(wires.map((wire, index) => [wire.id, 'caller.' + index]));
+  const renamed = wires.map(wire => ({
+    id: names.get(wire.id), type: wire.type,
+    attrs: Object.fromEntries(Object.entries(wire.attrs).reverse().map(([slot, values]) => [
+      slot, values.map(value => value.startsWith('$') ? '$' + names.get(value.slice(1)) : value).reverse(),
+    ])),
+  })).reverse();
+  const result = preserveSemanticGoals(renamed);
+  assert.deepEqual(attrValues(result.obligations[0], 'event_role_preference'), [names.get(preference.id)]);
 });

@@ -50,6 +50,15 @@ function validate(wires, referenceWires = []) {
   demand(result.ok, result.violations[0]?.kind);
 }
 
+/** Execute the same SOP premises when projecting or checking an advisory comparison. */
+export function deriveNativeEventRolePreferences(wires) {
+  const frameIds = new Set(wires.filter(wire => wire.type === 'sem.command_frame').map(wire => wire.id));
+  const seed = wires.filter(wire => wire.type !== outputType && !wire.type.startsWith('ground.')
+    && (wire.type !== 'sem.event_role_preference_policy' || frameIds.has(attrFirst(wire, 'frame'))));
+  const { firings } = runGraphProgram(seed, rules, { addressScope: 'native_event_role_preferences' });
+  return firings.flatMap(firing => firing.produced.filter(wire => wire.type === outputType));
+}
+
 /** Add advisory pairwise comparisons to a typed native event circuit. */
 export function projectNativeEventRolePreferences(source, options = {}) {
   const fields = Object.getOwnPropertyDescriptors(options);
@@ -65,9 +74,7 @@ export function projectNativeEventRolePreferences(source, options = {}) {
   validate(policy, [...original, ...sharedFrames.filter(wire => !frameIds.has(wire.id))]);
   const outcomes = original.filter(wire => wire.type === 'sem.interpretation_outcome');
   demand(outcomes.length === 1, 'expected one A2 outcome');
-  const { firings } = runGraphProgram(seed.filter(wire => wire.type !== 'sem.event_role_preference_policy'
-    || frameIds.has(attrFirst(wire, 'frame'))), rules, { addressScope: 'native_event_role_preferences' });
-  const preferences = firings.flatMap(firing => firing.produced.filter(wire => wire.type === outputType));
+  const preferences = deriveNativeEventRolePreferences(seed);
   const used = new Set(preferences.flatMap(wire => ['policy', 'head_class'].map(slot => attrFirst(wire, slot))));
   const evidence = [...original, ...policy.filter(wire => used.has(wire.id))];
   validate(preferences, evidence);

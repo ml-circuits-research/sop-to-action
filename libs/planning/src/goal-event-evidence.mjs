@@ -1,4 +1,7 @@
+import { Circuit } from '../../kernel/src/circuit.mjs';
+import { conversationRoleType, deriveConversationRoles } from '../../semantics/src/conversation-roles.mjs';
 import { attrFirst as field, attrValues } from '../../kernel/src/sop.mjs';
+import { deriveNativeEventRolePreferences } from '../../semantics/src/native-event-role-preferences.mjs';
 
 export const eventCatalogTypes = new Set(['sem.command_frame', 'sem.command_head_class', 'sem.command_role_requirement']);
 const frameType = 'sem.native_event_frame';
@@ -104,58 +107,50 @@ function validatePort(circuit, port, clause, requirement, native, check) {
   }
 }
 
-/** Each comparison cites the direct ports of one event requirement and its premise. */
+// Compare role references to their declaration content so independent address
+// allocation does not weaken or invalidate an otherwise equivalent witness.
+function conversationRoleSignature(role, circuit) {
+  const citedDeclarations = new Set(['entry', 'voice']);
+  return JSON.stringify(Object.keys(role.attrs).sort().map(slot => [slot, attrValues(role, slot).map(value => {
+    if (!citedDeclarations.has(slot)) return value;
+    const declaration = circuit.get(value);
+    return [declaration.type, Object.keys(declaration.attrs).sort()
+      .map(key => [key, attrValues(declaration, key).sort()])];
+  })]));
+}
+
+function validatePreferenceAnchors(circuit, preferences, check) {
+  const currents = circuit.byType('dialogue.current');
+  check(currents.length === 1, 'event preference requires one current dialogue');
+  const [current] = currents;
+  const [outcome] = circuit.byType('sem.interpretation_outcome');
+  const syntax = attrValues(outcome, 'syntax').map(id => circuit.get(id));
+  const seed = new Circuit(syntax);
+  const scope = seed.makeWire(seed.nextId('a3.conversation_input.'), 'ground.syntax_goal_input', {
+    turn: field(outcome, 'turn'), current: current.id, speaker: field(current, 'speaker'),
+  }, { turn: 'ref', current: 'ref' });
+  const trusted = new Circuit(deriveConversationRoles(syntax, scope));
+  const licensed = new Set(trusted.byType(conversationRoleType).map(role => conversationRoleSignature(role, trusted)));
+  for (const preference of preferences) {
+    const anchor = circuit.get(field(preference, 'anchor'));
+    check(licensed.has(conversationRoleSignature(anchor, circuit)),
+      'event preference lacks a trusted current conversation anchor');
+  }
+}
+
+/** Verify the declared comparisons by their content, independently of allocation order. */
 export function validateEventRolePreferences(circuit, check) {
   const preferences = circuit.byType('sem.native_event_role_preference');
-  const declarations = circuit.byType('sem.event_role_preference_policy');
-  const classes = circuit.byType('sem.event_role_preference_head_class');
+  const declarations = [...circuit.byType('sem.event_role_preference_policy'), ...circuit.byType('sem.event_role_preference_head_class')];
+  if (!preferences.length && !declarations.length) return;
+  if (preferences.length) validatePreferenceAnchors(circuit, preferences, check);
+  const signature = wire => JSON.stringify(Object.keys(wire.attrs).sort().map(slot => [slot, attrValues(wire, slot)]));
+  const licensed = new Set(deriveNativeEventRolePreferences(circuit.wires).map(signature));
   const used = new Set();
-  const comparisons = new Set();
-  const get = (wire, slot) => circuit.get(field(wire, slot));
-
   for (const preference of preferences) {
-    const event = get(preference, 'event');
-    const role = get(preference, 'role');
-    const favored = get(preference, 'favored_port');
-    const alternative = get(preference, 'alternative_port');
-    const policy = get(preference, 'policy');
-    const headClass = get(preference, 'head_class');
-    const anchor = get(preference, 'anchor');
-    const favoredNominal = get(favored, 'nominal');
-    const alternativeNominal = get(alternative, 'nominal');
-    check(field(role, 'event') === event.id && field(role, 'status') === 'alternatives'
-      && favoredNominal.id !== alternativeNominal.id
-      && [favored, alternative].every(port => cites(role, 'port', port.id) && field(port, 'event') === event.id
-        && field(port, 'requirement') === field(role, 'requirement') && field(port, 'kind') === 'direct_complement'
-        && field(port, 'attachment') === 'direct'),
-    'event preference cites ports outside its direct role scope');
-    check(field(policy, 'frame') === field(event, 'frame') && field(policy, 'role') === field(role, 'role')
-      && field(policy, 'favored_class') === headClass.id && field(policy, 'disfavored_class') === 'anchored_personal_head'
-      && foldedContains(headClass, 'member', field(favoredNominal, 'head'))
-      && !circuit.byType('source.conversation_pronoun').some(wire => field(wire, 'slot') === 'head'
-        && field(wire, 'form') === 'personal' && cites(wire, 'surface', field(favoredNominal, 'head')))
-      && !circuit.byType('sem.conversation_role').some(wire => field(wire, 'nominal') === favoredNominal.id
-        && field(wire, 'slot') === 'head' && field(wire, 'form') === 'personal'),
-    'event preference disagrees with its frame policy or favored evidence');
-    const entry = get(anchor, 'entry');
-    const current = get(anchor, 'current');
-    const voice = get(anchor, 'voice');
-    const speaker = field(current, 'speaker');
-    const surface = field(alternativeNominal, 'head');
-    check(field(anchor, 'nominal') === alternativeNominal.id && field(anchor, 'turn') === field(event, 'turn')
-      && ['clause', 'owner'].every(slot => field(anchor, slot) === field(event, 'clause'))
-      && field(anchor, 'port') === 'complement' && field(anchor, 'slot') === 'head' && field(anchor, 'form') === 'personal'
-      && field(anchor, 'person') === 'first' && field(anchor, 'number') === 'singular' && field(anchor, 'perspective') === 'speaker'
-      && field(anchor, 'status') === 'anchored_role' && field(anchor, 'participant') === speaker
-      && field(voice, 'speaker') === speaker && field(anchor, 'surface') === surface
-      && field(entry, 'slot') === 'head' && field(entry, 'form') === 'personal' && field(entry, 'person') === 'first'
-      && field(entry, 'number') === 'singular' && cites(entry, 'surface', surface),
-    'event preference cites an unrelated conversation anchor');
-    const comparison = JSON.stringify([role.id, favored.id, alternative.id, anchor.id, policy.id]);
-    check(!comparisons.has(comparison), 'duplicate event role preference');
-    comparisons.add(comparison);
-    used.add(policy.id);
-    used.add(headClass.id);
+    check(licensed.delete(signature(preference)), 'unlicensed or duplicate event preference outside its direct role scope');
+    used.add(field(preference, 'policy'));
+    used.add(field(preference, 'head_class'));
   }
-  check([...declarations, ...classes].every(wire => used.has(wire.id)), 'unused event preference declaration');
+  check(declarations.every(wire => used.has(wire.id)), 'unused event preference declaration');
 }
