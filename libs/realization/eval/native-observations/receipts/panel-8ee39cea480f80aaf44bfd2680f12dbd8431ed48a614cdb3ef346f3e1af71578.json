@@ -1,0 +1,156 @@
+{
+  "a6FixtureSha256": "ba17d423599674409efe6a19966887237a48e6a0a95e03368c89cbad8de8aec8",
+  "sqliteSha256": "1057a0ca6977596c7ec8beb1b4371013d23b79540a7708f0d105a27cad096d84",
+  "fixtureSha256": "21015011b8cf897ad2bfe0b81e346c151040e5dc4d5e13945368e464806f3672",
+  "labelCaptureSha256": "006b45c8d77cd228a882baf4b04daf17014afad97a8e0b01f7c24382b5785658",
+  "realizationSha256": "e83db7503c17b7c735e39f0cec78d435a9bb026cb5c8d7b305d366f8bfb9c174",
+  "sourceVerified": true,
+  "sqliteVerified": true,
+  "report": {
+    "official": {
+      "turns": 108,
+      "statuses": {
+        "pending": 86,
+        "no_licensed_goal": 12,
+        "missing_syntax": 10
+      },
+      "observationSentences": 0,
+      "pendingSentences": 193,
+      "totalSentences": 215,
+      "sentenceShaped": 215,
+      "repeatedSentences": 21,
+      "opaqueTerms": 0,
+      "evidenceVisible": 0,
+      "uncertaintyVisible": 215,
+      "unnamedValues": 0,
+      "unnamedSubjects": 0,
+      "displayLookups": 0,
+      "foundLabels": 0,
+      "multiValueTurns": 0,
+      "mixedTurns": 0,
+      "maxReplyCharacters": 304,
+      "alphaChecks": 108
+    },
+    "controlled": {
+      "turns": 14,
+      "statuses": {
+        "pending": 9,
+        "mixed": 1,
+        "projected": 4
+      },
+      "observationSentences": 8,
+      "pendingSentences": 10,
+      "totalSentences": 18,
+      "sentenceShaped": 18,
+      "repeatedSentences": 3,
+      "opaqueTerms": 0,
+      "evidenceVisible": 8,
+      "uncertaintyVisible": 10,
+      "unnamedValues": 8,
+      "unnamedSubjects": 0,
+      "displayLookups": 0,
+      "foundLabels": 0,
+      "multiValueTurns": 1,
+      "mixedTurns": 1,
+      "maxReplyCharacters": 523,
+      "alphaChecks": 14
+    },
+    "labels": {
+      "turns": 5,
+      "statuses": {
+        "mixed": 1,
+        "projected": 4
+      },
+      "observationSentences": 8,
+      "pendingSentences": 1,
+      "totalSentences": 9,
+      "sentenceShaped": 9,
+      "repeatedSentences": 0,
+      "opaqueTerms": 0,
+      "evidenceVisible": 8,
+      "uncertaintyVisible": 1,
+      "unnamedValues": 0,
+      "unnamedSubjects": 0,
+      "displayLookups": 13,
+      "foundLabels": 13,
+      "multiValueTurns": 1,
+      "mixedTurns": 1,
+      "maxReplyCharacters": 307,
+      "alphaChecks": 5
+    }
+  },
+  "byPool": {
+    "arc": {
+      "turns": 36,
+      "statuses": {
+        "pending": 25,
+        "no_licensed_goal": 6,
+        "missing_syntax": 5
+      },
+      "observationSentences": 0,
+      "pendingSentences": 56,
+      "totalSentences": 67,
+      "sentenceShaped": 67,
+      "repeatedSentences": 6,
+      "opaqueTerms": 0,
+      "evidenceVisible": 0,
+      "uncertaintyVisible": 67,
+      "unnamedValues": 0,
+      "unnamedSubjects": 0,
+      "displayLookups": 0,
+      "foundLabels": 0,
+      "multiValueTurns": 0,
+      "mixedTurns": 0,
+      "maxReplyCharacters": 265,
+      "alphaChecks": 36
+    },
+    "ifeval": {
+      "turns": 36,
+      "statuses": {
+        "pending": 32,
+        "no_licensed_goal": 2,
+        "missing_syntax": 2
+      },
+      "observationSentences": 0,
+      "pendingSentences": 78,
+      "totalSentences": 82,
+      "sentenceShaped": 82,
+      "repeatedSentences": 8,
+      "opaqueTerms": 0,
+      "evidenceVisible": 0,
+      "uncertaintyVisible": 82,
+      "unnamedValues": 0,
+      "unnamedSubjects": 0,
+      "displayLookups": 0,
+      "foundLabels": 0,
+      "multiValueTurns": 0,
+      "mixedTurns": 0,
+      "maxReplyCharacters": 304,
+      "alphaChecks": 36
+    },
+    "mtbench": {
+      "turns": 36,
+      "statuses": {
+        "pending": 29,
+        "missing_syntax": 3,
+        "no_licensed_goal": 4
+      },
+      "observationSentences": 0,
+      "pendingSentences": 59,
+      "totalSentences": 66,
+      "sentenceShaped": 66,
+      "repeatedSentences": 7,
+      "opaqueTerms": 0,
+      "evidenceVisible": 0,
+      "uncertaintyVisible": 66,
+      "unnamedValues": 0,
+      "unnamedSubjects": 0,
+      "displayLookups": 0,
+      "foundLabels": 0,
+      "multiValueTurns": 0,
+      "mixedTurns": 0,
+      "maxReplyCharacters": 246,
+      "alphaChecks": 36
+    }
+  }
+}

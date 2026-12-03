@@ -15,6 +15,7 @@
     "eval:a4": "node libs/planning/eval/plan-refinement/run.mjs",
     "eval:a5": "node libs/lowering/eval/native-observations/run.mjs",
     "eval:a6": "node libs/execution/eval/native-observations/run.mjs",
+    "eval:a7": "node libs/realization/eval/native-observations/run.mjs",
     "eval:a2:official": "node libs/semantics/eval/official-benchmarks/fixtures.mjs",
     "eval:circuits": "node libs/evaluation/run.mjs",
     "eval:circuits:smoke": "node libs/evaluation/run.mjs --smoke",
