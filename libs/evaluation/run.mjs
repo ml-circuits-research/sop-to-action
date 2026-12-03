@@ -1,5 +1,6 @@
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createStageStrategies } from '../stages.mjs';
 import { summarizeDiagnostics } from './diagnostics.mjs';
 import { loadStageCases } from './markdown.mjs';
 import { createStageRunner } from './runner.mjs';
@@ -102,7 +103,7 @@ export function runStageCorpus(fixtures = loadStageCases(), { reviewLimit, seed 
   };
 }
 
-const usage = 'Usage: node libs/evaluation/run.mjs [--stage NAME | --case ID] [--smoke | --sample N] [--seed SEED] [--timing] [--review-limit N]';
+const usage = 'Usage: node libs/evaluation/run.mjs [--library OWNER | --stage NAME | --case ID] [--smoke | --sample N] [--seed SEED] [--timing] [--review-limit N]';
 
 function cliOptions(args) {
   const values = new Map();
@@ -110,13 +111,13 @@ function cliOptions(args) {
     const name = args[index];
     if (values.has(name)) throw new Error('Specify ' + name + ' at most once');
     if (name === '--smoke' || name === '--timing') values.set(name, true);
-    else if (['--stage', '--case', '--sample', '--seed', '--review-limit'].includes(name)) {
+    else if (['--library', '--stage', '--case', '--sample', '--seed', '--review-limit'].includes(name)) {
       const value = args[++index];
       if (!value || value.startsWith('--')) throw new Error(usage);
       values.set(name, value);
     } else throw new Error(usage);
   }
-  if ((values.has('--stage') && values.has('--case')) || (values.has('--smoke') && values.has('--sample'))) {
+  if (['--library', '--stage', '--case'].filter(option => values.has(option)).length > 1 || (values.has('--smoke') && values.has('--sample'))) {
     throw new Error(usage);
   }
   for (const option of ['--sample', '--review-limit']) {
@@ -134,6 +135,12 @@ function main(args) {
   const options = cliOptions(args);
   const all = loadStageCases();
   let fixtures = all;
+  if (options.has('--library')) {
+    const library = options.get('--library');
+    const registry = createStageStrategies();
+    fixtures = fixtures.filter(fixture => registry.owner(fixture.stage) === library);
+    if (!fixtures.length) throw new Error('No installed rewrite cases for library ' + library);
+  }
   const filter = options.has('--stage') ? ['--stage', 'stage'] : options.has('--case') && ['--case', 'id'];
   if (filter) {
     const [option, property] = filter;
@@ -161,6 +168,7 @@ function main(args) {
   console.log(JSON.stringify({
     selection: { mode: smoke ? 'first-per-stage-family' : sample === undefined ? 'all-matching' : 'seeded-per-stage',
       corpus: all.length, eligible, selected: fixtures.length,
+      ...(options.has('--library') && { library: options.get('--library') }),
       ...(sample !== undefined && { perStage: sample, seed }) },
     ...report,
   }, null, 2));
