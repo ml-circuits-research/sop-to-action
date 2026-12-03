@@ -1,0 +1,775 @@
+{
+  "natural": {
+    "turns": 1358,
+    "goals": 1294,
+    "refined": 17,
+    "invocations": 17,
+    "results": 37,
+    "sentences": 1650,
+    "withResult": 17,
+    "withReply": 1358,
+    "withoutGoal": 336,
+    "replyCharacters": 114710,
+    "uniqueReplies": 319,
+    "groundedSentences": 37,
+    "withGroundedSentence": 17,
+    "sentenceKinds": {
+      "receipt": 336,
+      "disposition": 1277,
+      "record_candidate": 37
+    }
+  },
+  "official": {
+    "turns": 480,
+    "goals": 698,
+    "refined": 2,
+    "invocations": 2,
+    "results": 5,
+    "sentences": 762,
+    "withResult": 2,
+    "withReply": 480,
+    "withoutGoal": 61,
+    "replyCharacters": 51508,
+    "uniqueReplies": 236,
+    "groundedSentences": 5,
+    "withGroundedSentence": 2,
+    "sentenceKinds": {
+      "disposition": 696,
+      "receipt": 61,
+      "record_candidate": 5
+    }
+  },
+  "errors": [],
+  "coverage": {
+    "all": {
+      "turns": {
+        "all": 1838,
+        "with_syntax": 1792,
+        "without_syntax": 46
+      },
+      "a2Outcomes": {
+        "no_licensed_goal": 351,
+        "goal_hypotheses": 1441,
+        "missing_syntax": 46
+      },
+      "invocations": 19,
+      "results": 42,
+      "resultSourcedSentences": 42,
+      "turnsWithResultSourcedSentences": 19,
+      "a3Obligations": {
+        "information_question": 683,
+        "requested_action": 1067,
+        "composite_relationship": 242
+      },
+      "a3Evidence": {
+        "information_question": 242,
+        "information_question + information_demand": 354,
+        "requested_action": 720,
+        "composite_relationship": 242,
+        "information_question + information_demand + record_scope": 7,
+        "information_question + information_demand + record_evidence + record_scope": 17,
+        "information_question + information_demand + participant_site": 32,
+        "information_question + event_frame + participant_site": 1,
+        "information_question + participant_site": 13,
+        "information_question + information_demand + relation_scope": 1,
+        "requested_action + record_directive + record_evidence + record_scope": 3,
+        "requested_action + event_frame": 312,
+        "information_question + event_frame": 14,
+        "requested_action + participant_site": 28,
+        "information_question + event_frame + information_demand": 2,
+        "requested_action + event_frame + participant_site": 4
+      },
+      "a4Refinement": {
+        "pending + none": 1729,
+        "pending + provisional_composite": 242,
+        "refined + captured_record_read": 19,
+        "pending + captured_record_read": 1,
+        "pending + observed_relation_read": 1
+      },
+      "a4Pending": {
+        "information_question + method_missing": 469,
+        "requested_action + method_missing": 793,
+        "composite_relationship + composite_activation_unresolved + dependent_scope_open": 83,
+        "information_question + dependent_scope_open + method_missing": 158,
+        "requested_action + dependent_scope_open + method_missing": 221,
+        "requested_action + method_missing + response_target_unresolved": 48,
+        "information_question + method_missing + response_target_unresolved": 28,
+        "composite_relationship + composite_activation_unresolved": 157,
+        "information_question + record_lookup_open": 1,
+        "information_question + dependent_scope_open + method_missing + response_target_unresolved": 10,
+        "information_question + relation_evidence_open + response_target_unresolved": 1,
+        "composite_relationship + composite_activation_unresolved + response_target_unresolved": 1,
+        "requested_action + dependent_scope_open + method_missing + response_target_unresolved": 1,
+        "requested_action + goal_role_unresolved + method_missing": 1,
+        "composite_relationship + composite_activation_unresolved + goal_role_unresolved": 1
+      },
+      "demandOnlyQuestionRelationOwnership": {
+        "nominal_port_link": 101,
+        "none": 86,
+        "clause_link": 120,
+        "clause_link + nominal_port_link": 47
+      },
+      "demandOnlyQuestionDemand": {
+        "matrix + quantity + complement": 15,
+        "matrix + person + complement": 7,
+        "matrix + value + complement": 125,
+        "matrix + quantity + modifier": 7,
+        "matrix + reason + modifier": 17,
+        "matrix + selection + subject": 59,
+        "matrix + person + subject": 4,
+        "matrix + value + subject": 30,
+        "matrix + manner + modifier": 51,
+        "matrix + degree + modifier": 7,
+        "matrix + quantity + oblique": 1,
+        "matrix + place + modifier": 3,
+        "matrix + selection + complement": 17,
+        "matrix + value + oblique": 3,
+        "matrix + quantity + subject": 3,
+        "matrix + time + modifier": 1,
+        "matrix + manner + complement": 1,
+        "matrix + selection + oblique": 2,
+        "nested + manner + modifier": 1
+      },
+      "demandOnlyQuestionDemandRelationOwnership": {
+        "matrix + quantity + complement + nominal_port_link": 2,
+        "matrix + person + complement": 5,
+        "matrix + person + complement + clause_link": 1,
+        "matrix + value + complement + clause_link": 23,
+        "matrix + quantity + modifier + nominal_port_link": 1,
+        "matrix + quantity + modifier": 1,
+        "matrix + value + complement + nominal_port_link": 61,
+        "matrix + reason + modifier + clause_link": 9,
+        "matrix + selection + subject": 7,
+        "matrix + value + complement": 20,
+        "matrix + person + subject": 1,
+        "matrix + value + subject": 5,
+        "matrix + person + subject + clause_link": 3,
+        "matrix + manner + modifier": 22,
+        "matrix + quantity + complement": 11,
+        "matrix + value + subject + nominal_port_link": 5,
+        "matrix + selection + subject + clause_link + nominal_port_link": 14,
+        "matrix + degree + modifier": 1,
+        "matrix + quantity + complement + clause_link": 2,
+        "matrix + quantity + modifier + clause_link": 5,
+        "matrix + quantity + oblique + clause_link": 1,
+        "matrix + degree + modifier + clause_link": 6,
+        "matrix + selection + subject + nominal_port_link": 20,
+        "matrix + value + subject + clause_link": 17,
+        "matrix + reason + modifier": 6,
+        "matrix + place + modifier": 2,
+        "matrix + selection + subject + clause_link": 18,
+        "matrix + selection + complement + clause_link": 7,
+        "matrix + reason + modifier + nominal_port_link": 2,
+        "matrix + value + complement + clause_link + nominal_port_link": 21,
+        "matrix + manner + modifier + clause_link": 22,
+        "matrix + manner + modifier + clause_link + nominal_port_link": 4,
+        "matrix + selection + complement + nominal_port_link": 5,
+        "matrix + value + oblique + clause_link": 3,
+        "matrix + manner + modifier + nominal_port_link": 3,
+        "matrix + value + subject + clause_link + nominal_port_link": 3,
+        "matrix + selection + complement": 4,
+        "matrix + quantity + subject + clause_link + nominal_port_link": 2,
+        "matrix + time + modifier + clause_link + nominal_port_link": 1,
+        "matrix + manner + complement": 1,
+        "matrix + person + complement + nominal_port_link": 1,
+        "matrix + selection + complement + clause_link + nominal_port_link": 1,
+        "matrix + place + modifier + nominal_port_link": 1,
+        "matrix + selection + oblique + clause_link": 1,
+        "matrix + quantity + subject + clause_link": 1,
+        "nested + manner + modifier + clause_link": 1,
+        "matrix + selection + oblique + clause_link + nominal_port_link": 1
+      },
+      "sem.native_record_receipt": {
+        "no_match": 16,
+        "matches": 30,
+        "record_budget_exceeded": 1
+      },
+      "propertyOpportunity": {
+        "typedPair": 19,
+        "unmatchedOwner": 10,
+        "catalogHit": 2,
+        "ambiguousOwner": 6,
+        "uniqueOwner": 3
+      },
+      "sem.native_relation_receipt": {
+        "ambiguous_label": 1
+      }
+    },
+    "fixed": {
+      "turns": {
+        "all": 340,
+        "with_syntax": 340
+      },
+      "a2Outcomes": {
+        "no_licensed_goal": 93,
+        "goal_hypotheses": 247
+      },
+      "invocations": 15,
+      "results": 35,
+      "resultSourcedSentences": 35,
+      "turnsWithResultSourcedSentences": 15,
+      "a3Obligations": {
+        "information_question": 196,
+        "requested_action": 85,
+        "composite_relationship": 17
+      },
+      "a3Evidence": {
+        "information_question": 78,
+        "information_question + information_demand": 73,
+        "requested_action": 79,
+        "composite_relationship": 17,
+        "information_question + information_demand + record_scope": 2,
+        "information_question + information_demand + record_evidence + record_scope": 14,
+        "information_question + information_demand + participant_site": 19,
+        "information_question + event_frame + participant_site": 1,
+        "information_question + participant_site": 7,
+        "information_question + information_demand + relation_scope": 1,
+        "requested_action + record_directive + record_evidence + record_scope": 2,
+        "requested_action + event_frame": 2,
+        "information_question + event_frame": 1,
+        "requested_action + participant_site": 2
+      },
+      "a4Refinement": {
+        "pending + none": 264,
+        "pending + provisional_composite": 17,
+        "refined + captured_record_read": 15,
+        "pending + captured_record_read": 1,
+        "pending + observed_relation_read": 1
+      },
+      "a4Pending": {
+        "information_question + method_missing": 130,
+        "requested_action + method_missing": 34,
+        "composite_relationship + composite_activation_unresolved + dependent_scope_open": 2,
+        "information_question + dependent_scope_open + method_missing": 18,
+        "requested_action + dependent_scope_open + method_missing": 15,
+        "requested_action + method_missing + response_target_unresolved": 34,
+        "information_question + method_missing + response_target_unresolved": 23,
+        "composite_relationship + composite_activation_unresolved": 14,
+        "information_question + record_lookup_open": 1,
+        "information_question + dependent_scope_open + method_missing + response_target_unresolved": 10,
+        "information_question + relation_evidence_open + response_target_unresolved": 1,
+        "composite_relationship + composite_activation_unresolved + response_target_unresolved": 1
+      },
+      "demandOnlyQuestionRelationOwnership": {
+        "nominal_port_link": 16,
+        "none": 34,
+        "clause_link": 22,
+        "clause_link + nominal_port_link": 1
+      },
+      "demandOnlyQuestionDemand": {
+        "matrix + quantity + complement": 12,
+        "matrix + person + complement": 6,
+        "matrix + value + complement": 20,
+        "matrix + quantity + modifier": 4,
+        "matrix + reason + modifier": 4,
+        "matrix + selection + subject": 8,
+        "matrix + person + subject": 3,
+        "matrix + value + subject": 6,
+        "matrix + manner + modifier": 2,
+        "matrix + degree + modifier": 5,
+        "matrix + quantity + oblique": 1,
+        "matrix + place + modifier": 1,
+        "matrix + selection + complement": 1
+      },
+      "demandOnlyQuestionDemandRelationOwnership": {
+        "matrix + quantity + complement + nominal_port_link": 2,
+        "matrix + person + complement": 5,
+        "matrix + person + complement + clause_link": 1,
+        "matrix + value + complement + clause_link": 4,
+        "matrix + quantity + modifier + nominal_port_link": 1,
+        "matrix + quantity + modifier": 1,
+        "matrix + value + complement + nominal_port_link": 10,
+        "matrix + reason + modifier + clause_link": 3,
+        "matrix + selection + subject": 5,
+        "matrix + value + complement": 6,
+        "matrix + person + subject": 1,
+        "matrix + value + subject": 2,
+        "matrix + person + subject + clause_link": 2,
+        "matrix + manner + modifier": 2,
+        "matrix + quantity + complement": 9,
+        "matrix + value + subject + nominal_port_link": 2,
+        "matrix + selection + subject + clause_link + nominal_port_link": 1,
+        "matrix + degree + modifier": 1,
+        "matrix + quantity + complement + clause_link": 1,
+        "matrix + quantity + modifier + clause_link": 2,
+        "matrix + quantity + oblique + clause_link": 1,
+        "matrix + degree + modifier + clause_link": 4,
+        "matrix + selection + subject + nominal_port_link": 1,
+        "matrix + value + subject + clause_link": 2,
+        "matrix + reason + modifier": 1,
+        "matrix + place + modifier": 1,
+        "matrix + selection + subject + clause_link": 1,
+        "matrix + selection + complement + clause_link": 1
+      },
+      "sem.native_record_receipt": {
+        "no_match": 4,
+        "matches": 25,
+        "record_budget_exceeded": 1
+      },
+      "propertyOpportunity": {
+        "typedPair": 2,
+        "unmatchedOwner": 1,
+        "catalogHit": 1,
+        "ambiguousOwner": 1
+      },
+      "sem.native_relation_receipt": {
+        "ambiguous_label": 1
+      }
+    },
+    "wildbench-100": {
+      "turns": {
+        "all": 16,
+        "with_syntax": 16
+      },
+      "a2Outcomes": {
+        "goal_hypotheses": 8,
+        "no_licensed_goal": 8
+      },
+      "a3Obligations": {
+        "requested_action": 7,
+        "information_question": 3,
+        "composite_relationship": 1
+      },
+      "a3Evidence": {
+        "requested_action": 6,
+        "information_question": 2,
+        "requested_action + event_frame": 1,
+        "information_question + information_demand": 1,
+        "composite_relationship": 1
+      },
+      "a4Refinement": {
+        "pending + none": 10,
+        "pending + provisional_composite": 1
+      },
+      "a4Pending": {
+        "requested_action + method_missing": 5,
+        "information_question + method_missing": 3,
+        "requested_action + dependent_scope_open + method_missing": 2,
+        "composite_relationship + composite_activation_unresolved": 1
+      },
+      "invocations": 0,
+      "results": 0,
+      "resultSourcedSentences": 0,
+      "turnsWithResultSourcedSentences": 0,
+      "demandOnlyQuestionRelationOwnership": {
+        "nominal_port_link": 1
+      },
+      "demandOnlyQuestionDemand": {
+        "matrix + value + complement": 1
+      },
+      "demandOnlyQuestionDemandRelationOwnership": {
+        "matrix + value + complement + nominal_port_link": 1
+      }
+    },
+    "wildchat-1m": {
+      "turns": {
+        "all": 1002,
+        "with_syntax": 978,
+        "without_syntax": 24
+      },
+      "a2Outcomes": {
+        "goal_hypotheses": 767,
+        "no_licensed_goal": 211,
+        "missing_syntax": 24
+      },
+      "a3Obligations": {
+        "requested_action": 551,
+        "information_question": 288,
+        "composite_relationship": 146
+      },
+      "a3Evidence": {
+        "requested_action + event_frame": 175,
+        "information_question + information_demand": 150,
+        "information_question + information_demand + participant_site": 8,
+        "requested_action": 352,
+        "composite_relationship": 146,
+        "information_question": 113,
+        "requested_action + participant_site": 19,
+        "information_question + event_frame": 7,
+        "information_question + event_frame + information_demand": 2,
+        "information_question + information_demand + record_evidence + record_scope": 1,
+        "information_question + participant_site": 3,
+        "information_question + information_demand + record_scope": 4,
+        "requested_action + event_frame + participant_site": 4,
+        "requested_action + record_directive + record_evidence + record_scope": 1
+      },
+      "a4Refinement": {
+        "pending + none": 837,
+        "pending + provisional_composite": 146,
+        "refined + captured_record_read": 2
+      },
+      "a4Pending": {
+        "requested_action + method_missing": 441,
+        "information_question + method_missing": 206,
+        "composite_relationship + composite_activation_unresolved": 90,
+        "requested_action + dependent_scope_open + method_missing": 109,
+        "composite_relationship + composite_activation_unresolved + dependent_scope_open": 56,
+        "information_question + dependent_scope_open + method_missing": 81
+      },
+      "invocations": 2,
+      "results": 2,
+      "resultSourcedSentences": 2,
+      "turnsWithResultSourcedSentences": 2,
+      "demandOnlyQuestionRelationOwnership": {
+        "nominal_port_link": 41,
+        "clause_link + nominal_port_link": 26,
+        "clause_link": 51,
+        "none": 32
+      },
+      "demandOnlyQuestionDemand": {
+        "matrix + reason + modifier": 9,
+        "matrix + value + complement": 68,
+        "matrix + manner + modifier": 40,
+        "matrix + selection + complement": 5,
+        "matrix + value + oblique": 1,
+        "matrix + quantity + modifier": 2,
+        "matrix + value + subject": 12,
+        "matrix + selection + subject": 6,
+        "matrix + degree + modifier": 2,
+        "matrix + quantity + subject": 1,
+        "matrix + time + modifier": 1,
+        "matrix + person + subject": 1,
+        "matrix + manner + complement": 1,
+        "matrix + person + complement": 1
+      },
+      "demandOnlyQuestionDemandRelationOwnership": {
+        "matrix + reason + modifier + nominal_port_link": 2,
+        "matrix + value + complement + nominal_port_link": 30,
+        "matrix + value + complement + clause_link + nominal_port_link": 17,
+        "matrix + manner + modifier + clause_link": 19,
+        "matrix + manner + modifier + clause_link + nominal_port_link": 3,
+        "matrix + value + complement + clause_link": 11,
+        "matrix + selection + complement + nominal_port_link": 1,
+        "matrix + manner + modifier": 16,
+        "matrix + value + oblique + clause_link": 1,
+        "matrix + reason + modifier": 3,
+        "matrix + manner + modifier + nominal_port_link": 2,
+        "matrix + value + complement": 10,
+        "matrix + quantity + modifier + clause_link": 2,
+        "matrix + value + subject + clause_link + nominal_port_link": 1,
+        "matrix + selection + complement": 2,
+        "matrix + selection + subject + clause_link + nominal_port_link": 2,
+        "matrix + selection + subject + clause_link": 1,
+        "matrix + value + subject + clause_link": 9,
+        "matrix + degree + modifier + clause_link": 2,
+        "matrix + selection + subject + nominal_port_link": 3,
+        "matrix + selection + complement + clause_link": 1,
+        "matrix + reason + modifier + clause_link": 4,
+        "matrix + quantity + subject + clause_link + nominal_port_link": 1,
+        "matrix + time + modifier + clause_link + nominal_port_link": 1,
+        "matrix + person + subject + clause_link": 1,
+        "matrix + manner + complement": 1,
+        "matrix + value + subject + nominal_port_link": 2,
+        "matrix + person + complement + nominal_port_link": 1,
+        "matrix + selection + complement + clause_link + nominal_port_link": 1
+      },
+      "propertyOpportunity": {
+        "typedPair": 9,
+        "unmatchedOwner": 7,
+        "ambiguousOwner": 2
+      },
+      "sem.native_record_receipt": {
+        "no_match": 9,
+        "matches": 2
+      }
+    },
+    "mtbench": {
+      "turns": {
+        "all": 160,
+        "with_syntax": 151,
+        "without_syntax": 9
+      },
+      "a2Outcomes": {
+        "goal_hypotheses": 135,
+        "no_licensed_goal": 16,
+        "missing_syntax": 9
+      },
+      "a3Obligations": {
+        "requested_action": 102,
+        "composite_relationship": 27,
+        "information_question": 68
+      },
+      "a3Evidence": {
+        "requested_action + event_frame": 16,
+        "requested_action": 84,
+        "composite_relationship": 27,
+        "information_question + event_frame": 1,
+        "information_question + information_demand": 42,
+        "information_question": 19,
+        "information_question + information_demand + record_scope": 1,
+        "information_question + participant_site": 3,
+        "information_question + information_demand + participant_site": 2,
+        "requested_action + participant_site": 2
+      },
+      "a4Refinement": {
+        "pending + none": 170,
+        "pending + provisional_composite": 27
+      },
+      "a4Pending": {
+        "requested_action + method_missing": 71,
+        "requested_action + dependent_scope_open + method_missing": 31,
+        "composite_relationship + composite_activation_unresolved": 20,
+        "information_question + method_missing": 48,
+        "information_question + dependent_scope_open + method_missing": 20,
+        "composite_relationship + composite_activation_unresolved + dependent_scope_open": 7
+      },
+      "invocations": 0,
+      "results": 0,
+      "resultSourcedSentences": 0,
+      "turnsWithResultSourcedSentences": 0,
+      "demandOnlyQuestionRelationOwnership": {
+        "clause_link": 16,
+        "none": 10,
+        "nominal_port_link": 10,
+        "clause_link + nominal_port_link": 6
+      },
+      "demandOnlyQuestionDemand": {
+        "matrix + reason + modifier": 1,
+        "matrix + manner + modifier": 6,
+        "matrix + value + complement": 18,
+        "matrix + value + oblique": 1,
+        "matrix + place + modifier": 2,
+        "matrix + value + subject": 5,
+        "matrix + quantity + complement": 2,
+        "matrix + selection + complement": 2,
+        "matrix + selection + oblique": 1,
+        "matrix + quantity + subject": 2,
+        "matrix + quantity + modifier": 1,
+        "matrix + selection + subject": 1
+      },
+      "demandOnlyQuestionDemandRelationOwnership": {
+        "matrix + reason + modifier + clause_link": 1,
+        "matrix + manner + modifier": 3,
+        "matrix + value + complement + nominal_port_link": 8,
+        "matrix + value + oblique + clause_link": 1,
+        "matrix + manner + modifier + clause_link": 2,
+        "matrix + value + complement + clause_link": 5,
+        "matrix + place + modifier + nominal_port_link": 1,
+        "matrix + place + modifier": 1,
+        "matrix + value + subject": 2,
+        "matrix + quantity + complement": 1,
+        "matrix + selection + complement + clause_link": 2,
+        "matrix + selection + oblique + clause_link": 1,
+        "matrix + value + complement + clause_link + nominal_port_link": 3,
+        "matrix + quantity + subject + clause_link": 1,
+        "matrix + quantity + modifier + clause_link": 1,
+        "matrix + quantity + subject + clause_link + nominal_port_link": 1,
+        "matrix + value + subject + clause_link": 1,
+        "matrix + selection + subject": 1,
+        "matrix + value + complement": 2,
+        "matrix + quantity + complement + clause_link": 1,
+        "matrix + value + subject + clause_link + nominal_port_link": 2,
+        "matrix + manner + modifier + nominal_port_link": 1
+      },
+      "sem.native_record_receipt": {
+        "no_match": 2
+      },
+      "propertyOpportunity": {
+        "typedPair": 3,
+        "ambiguousOwner": 2,
+        "uniqueOwner": 1
+      }
+    },
+    "ifeval": {
+      "turns": {
+        "all": 220,
+        "with_syntax": 213,
+        "without_syntax": 7
+      },
+      "a2Outcomes": {
+        "goal_hypotheses": 211,
+        "no_licensed_goal": 2,
+        "missing_syntax": 7
+      },
+      "a3Obligations": {
+        "requested_action": 287,
+        "information_question": 58,
+        "composite_relationship": 46
+      },
+      "a3Evidence": {
+        "requested_action": 164,
+        "information_question + information_demand": 22,
+        "requested_action + event_frame": 118,
+        "information_question": 28,
+        "composite_relationship": 46,
+        "information_question + event_frame": 5,
+        "information_question + information_demand + record_evidence + record_scope": 2,
+        "requested_action + participant_site": 5,
+        "information_question + information_demand + participant_site": 1
+      },
+      "demandOnlyQuestionRelationOwnership": {
+        "none": 4,
+        "nominal_port_link": 11,
+        "clause_link": 7
+      },
+      "demandOnlyQuestionDemand": {
+        "matrix + selection + complement": 1,
+        "matrix + selection + subject": 2,
+        "matrix + value + complement": 12,
+        "matrix + reason + modifier": 2,
+        "matrix + value + subject": 3,
+        "matrix + value + oblique": 1,
+        "matrix + manner + modifier": 1
+      },
+      "demandOnlyQuestionDemandRelationOwnership": {
+        "matrix + selection + complement": 1,
+        "matrix + selection + subject + nominal_port_link": 2,
+        "matrix + value + complement + clause_link": 2,
+        "matrix + reason + modifier": 1,
+        "matrix + value + subject + clause_link": 3,
+        "matrix + value + complement + nominal_port_link": 9,
+        "matrix + value + complement": 1,
+        "matrix + value + oblique + clause_link": 1,
+        "matrix + manner + modifier": 1,
+        "matrix + reason + modifier + clause_link": 1
+      },
+      "a4Refinement": {
+        "pending + none": 343,
+        "pending + provisional_composite": 46,
+        "refined + captured_record_read": 2
+      },
+      "a4Pending": {
+        "requested_action + method_missing + response_target_unresolved": 14,
+        "information_question + method_missing + response_target_unresolved": 5,
+        "requested_action + method_missing": 217,
+        "information_question + method_missing": 39,
+        "requested_action + dependent_scope_open + method_missing": 55,
+        "composite_relationship + composite_activation_unresolved": 30,
+        "composite_relationship + composite_activation_unresolved + dependent_scope_open": 16,
+        "information_question + dependent_scope_open + method_missing": 12,
+        "requested_action + dependent_scope_open + method_missing + response_target_unresolved": 1
+      },
+      "invocations": 2,
+      "results": 5,
+      "resultSourcedSentences": 5,
+      "turnsWithResultSourcedSentences": 2,
+      "sem.native_record_receipt": {
+        "matches": 3,
+        "no_match": 1
+      },
+      "propertyOpportunity": {
+        "typedPair": 1,
+        "catalogHit": 1,
+        "unmatchedOwner": 1
+      }
+    },
+    "arc": {
+      "turns": {
+        "all": 100,
+        "with_syntax": 94,
+        "without_syntax": 6
+      },
+      "a2Outcomes": {
+        "goal_hypotheses": 73,
+        "no_licensed_goal": 21,
+        "missing_syntax": 6
+      },
+      "a3Obligations": {
+        "requested_action": 35,
+        "information_question": 70,
+        "composite_relationship": 5
+      },
+      "a3Evidence": {
+        "requested_action": 35,
+        "information_question + information_demand": 66,
+        "composite_relationship": 5,
+        "information_question + information_demand + participant_site": 2,
+        "information_question": 2
+      },
+      "demandOnlyQuestionRelationOwnership": {
+        "clause_link + nominal_port_link": 14,
+        "clause_link": 24,
+        "none": 6,
+        "nominal_port_link": 22
+      },
+      "demandOnlyQuestionDemand": {
+        "matrix + selection + subject": 42,
+        "matrix + quantity + complement": 1,
+        "matrix + value + subject": 4,
+        "matrix + manner + modifier": 2,
+        "matrix + value + complement": 6,
+        "matrix + selection + complement": 8,
+        "nested + manner + modifier": 1,
+        "matrix + reason + modifier": 1,
+        "matrix + selection + oblique": 1
+      },
+      "demandOnlyQuestionDemandRelationOwnership": {
+        "matrix + selection + subject + clause_link + nominal_port_link": 11,
+        "matrix + selection + subject + clause_link": 16,
+        "matrix + quantity + complement": 1,
+        "matrix + value + subject + clause_link": 2,
+        "matrix + selection + subject + nominal_port_link": 14,
+        "matrix + manner + modifier + clause_link + nominal_port_link": 1,
+        "matrix + value + complement + nominal_port_link": 3,
+        "matrix + value + complement + clause_link + nominal_port_link": 1,
+        "matrix + value + subject": 1,
+        "matrix + selection + subject": 1,
+        "matrix + value + complement": 1,
+        "matrix + selection + complement + clause_link": 3,
+        "matrix + selection + complement + nominal_port_link": 4,
+        "matrix + selection + complement": 1,
+        "nested + manner + modifier + clause_link": 1,
+        "matrix + reason + modifier": 1,
+        "matrix + selection + oblique + clause_link + nominal_port_link": 1,
+        "matrix + manner + modifier + clause_link": 1,
+        "matrix + value + complement + clause_link": 1,
+        "matrix + value + subject + nominal_port_link": 1
+      },
+      "a4Refinement": {
+        "pending + none": 105,
+        "pending + provisional_composite": 5
+      },
+      "a4Pending": {
+        "requested_action + dependent_scope_open + method_missing": 9,
+        "requested_action + method_missing": 25,
+        "information_question + dependent_scope_open + method_missing": 27,
+        "composite_relationship + composite_activation_unresolved + dependent_scope_open": 2,
+        "information_question + method_missing": 43,
+        "composite_relationship + composite_activation_unresolved": 2,
+        "requested_action + goal_role_unresolved + method_missing": 1,
+        "composite_relationship + composite_activation_unresolved + goal_role_unresolved": 1
+      },
+      "invocations": 0,
+      "results": 0,
+      "resultSourcedSentences": 0,
+      "turnsWithResultSourcedSentences": 0,
+      "propertyOpportunity": {
+        "typedPair": 4,
+        "unmatchedOwner": 1,
+        "uniqueOwner": 2,
+        "ambiguousOwner": 1
+      }
+    }
+  },
+  "source": {
+    "natural": {
+      "version": 1,
+      "sha256": "111796b4242ad7bd8d56500e6b02cfb147106818c86a1bfb1ddfd6768845c0f5",
+      "source": [
+        "1421814177721ea5f9a15a94f1069cd56456cac230a77997d37f4b802c866658",
+        "98e8ca79c056c57ff0e042be3ef123ff4e0f32297758ef360946a06b8c932b71"
+      ],
+      "conversations": 631,
+      "turns": 1358
+    },
+    "official": {
+      "mtbench": {
+        "turns": 160,
+        "fixtureSha256": "18ce02f3ce9cadcb02ad397d4d91641addc9daa4feaa01240fcd98cb9b8e6186",
+        "captureSha256": "c572ecb73a755078bf34148707bcefb0e43f3e1bd0dc154abbc75ad225fb42cd"
+      },
+      "ifeval": {
+        "turns": 220,
+        "fixtureSha256": "72ee2e562ae9d2a1aa8e8ec5d66cd07a2c555fc605ea8eea7a7791a327c6e963",
+        "captureSha256": "8d1d702c30ab8f28286d8bd650b425dadef08edb9c3c48197c69239b71db0f93"
+      },
+      "arc": {
+        "turns": 100,
+        "fixtureSha256": "23252fe311a44979e9c975374aec580bf4e15dd95ef3cc87c4358e1bc13b763d",
+        "captureSha256": "b632308273fc1a01c3c5b373036147200eae0d4725ca08c54daf2119327edc52"
+      }
+    },
+    "sqliteSha256": "e6863f127a44797858b098ceaa2a36a87bb62d4a7bc1488fbc5b16e9e628c4ff",
+    "contextFrames": 4
+  }
+}

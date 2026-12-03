@@ -10,6 +10,7 @@ import { preserveSemanticGoals, refinePlanningGoals } from '../../../planning/sr
 import { lowerNativeRefinement } from '../../../lowering/src/index.mjs';
 import { executeNativeObservations } from '../../../execution/src/index.mjs';
 import { realizeNativeObservations } from '../../../realization/src/index.mjs';
+import { propertyOpportunity } from './property-opportunity.mjs';
 
 const sqlite = new URL('../../../../knowledge/data/browser.sqlite', import.meta.url);
 const store = openKnowledgeStore({ path: sqlite });
@@ -17,7 +18,9 @@ const [windowPolicy] = parseSop(readFileSync(new URL('../../../../knowledge/pref
 const window = Number(attrFirst(windowPolicy, 'frames'));
 const report = { natural: {}, official: {}, errors: [] };
 const inventory = process.argv.includes('--capability-gaps');
+const coverageAudit = process.argv.includes('--coverage-audit');
 const bump = (histogram, key) => { histogram[key] = (histogram[key] ?? 0) + 1; };
+if (coverageAudit) report.coverage = {};
 if (inventory) {
   for (const group of ['natural', 'official']) {
     report[group].capabilityGaps = {
@@ -58,6 +61,59 @@ function auditCapabilityGaps(totals, a4, a5) {
 }
 const seenReplies = { natural: new Set(), official: new Set() };
 
+function auditCoverage(pool, syntax, a2, a3, a4, a5, a6, a7, opportunity) {
+  const counts = report.coverage[pool] ??= {};
+  const tally = (category, value) => bump(counts[category] ??= {}, value);
+  tally('turns', 'all');
+  tally('turns', syntax.length ? 'with_syntax' : 'without_syntax');
+  for (const observation of opportunity) tally('propertyOpportunity', observation);
+  for (const wire of a2.circuit.byType('sem.interpretation_outcome')) tally('a2Outcomes', attrFirst(wire, 'status'));
+  for (const type of ['sem.native_record_receipt', 'sem.native_relation_receipt']) {
+    for (const receipt of a2.circuit.byType(type)) tally(type, attrFirst(receipt, 'status'));
+  }
+  const evidenceSlots = ['event_frame', 'information_demand', 'participant_site', 'record_directive', 'record_evidence',
+    'record_scope', 'relation_evidence', 'relation_scope'];
+  const relations = syntax.filter(wire => wire.type === 'syntax.relation');
+  for (const wire of a3.circuit.byType('plan.goal_obligation')) {
+    const kind = attrFirst(wire, 'refinement');
+    tally('a3Obligations', kind);
+    const evidence = evidenceSlots.filter(slot => attrValues(wire, slot).length);
+    tally('a3Evidence', [kind, ...evidence].join(' + '));
+    if (kind !== 'information_question' || evidence.length !== 1 || evidence[0] !== 'information_demand') continue;
+    const demands = attrValues(wire, 'information_demand');
+    if (!demands.length) continue;
+    const clause = a3.circuit.get(attrFirst(wire, 'clause'));
+    const nominalPorts = ['subject', 'complement'].flatMap(slot => attrValues(clause, slot))
+      .filter(id => a3.circuit.get(id)?.type === 'syntax.nominal');
+    const touches = (relation, id) => ['from', 'to'].some(slot => attrFirst(relation, slot) === id);
+    const ownership = [
+      ...(relations.some(relation => touches(relation, clause.id)) ? ['clause_link'] : []),
+      ...(relations.some(relation => nominalPorts.some(id => touches(relation, id))) ? ['nominal_port_link'] : []),
+    ];
+    tally('demandOnlyQuestionRelationOwnership', ownership.join(' + ') || 'none');
+    for (const id of demands) {
+      const demand = a3.circuit.get(id);
+      const shape = ['scope', 'kind', 'port'].map(slot => attrFirst(demand, slot));
+      tally('demandOnlyQuestionDemand', shape.join(' + '));
+      tally('demandOnlyQuestionDemandRelationOwnership', [...shape, ...ownership].join(' + '));
+    }
+  }
+  for (const wire of a4.refinements) {
+    const status = attrFirst(wire, 'status');
+    tally('a4Refinement', [status, attrFirst(wire, 'method') ?? 'none'].join(' + '));
+    if (status !== 'pending') continue;
+    const obligation = a4.circuit.get(attrFirst(wire, 'obligation'));
+    const reasons = [...new Set(attrValues(wire, 'blocker').map(id => attrFirst(a4.circuit.get(id), 'reason')))].sort();
+    tally('a4Pending', [attrFirst(obligation, 'refinement'), ...reasons].join(' + '));
+  }
+  counts.invocations = (counts.invocations ?? 0) + a5.invocations.length;
+  counts.results = (counts.results ?? 0) + a6.results.length;
+  const ids = new Set(a6.results.map(wire => wire.id));
+  const grounded = a7.sentences.filter(wire => ids.has(attrFirst(wire, 'source')));
+  counts.resultSourcedSentences = (counts.resultSourcedSentences ?? 0) + grounded.length;
+  counts.turnsWithResultSourcedSentences = (counts.turnsWithResultSourcedSentences ?? 0) + Number(grounded.length > 0);
+}
+
 function run(group, id, syntax, position, speaker, priorFrames) {
   const totals = report[group];
   totals.turns = (totals.turns ?? 0) + 1;
@@ -71,6 +127,11 @@ function run(group, id, syntax, position, speaker, priorFrames) {
     if (inventory) auditCapabilityGaps(totals, a4, a5);
     const a6 = executeNativeObservations(a5.circuit);
     const a7 = realizeNativeObservations(a6.circuit, { knowledgeStore: store });
+    if (coverageAudit) {
+      const opportunity = propertyOpportunity(syntax, a3, store);
+      auditCoverage('all', syntax, a2, a3, a4, a5, a6, a7, opportunity);
+      auditCoverage(id.split('/')[0], syntax, a2, a3, a4, a5, a6, a7, opportunity);
+    }
     for (const [key, count] of [
       ['goals', a2.roots.length], ['refined', a4.refinements.filter(wire => attrFirst(wire, 'status') === 'refined').length],
       ['invocations', a5.invocations.length], ['results', a6.results.length], ['sentences', a7.sentences.length],
@@ -113,7 +174,7 @@ try {
     const { position, syntax, speaker } = item.current;
     run('official', pool + '/' + item.id, syntax, position, speaker, item.prior.slice(-window).map(frame => ({ ...frame, id: pool + '/' + item.id + '/m' + frame.position })));
   }
-  if (inventory) {
+  if (inventory || coverageAudit) {
     assert.equal(report.natural.turns, 1358);
     assert.equal(report.official.turns, 480);
     const hash = createHash('sha256');
