@@ -1,3 +1,4 @@
+import { expressionHandoff } from './computation-cases.mjs';
 // Structural transfers for installed computation rules. Each expected circuit
 import { verifiedPrefixInput } from './answer-obligation-cases.mjs';
 // specifies the independent result of binding the roles in the fixture input.
@@ -88,11 +89,11 @@ const insert = lines(
 
 export const transferCases = [
   fixture(syntaxToPlan, 'arithmetic-structure', 'bare-fragment-expression',
-    lines(expressionSyntax, turn('8 × 7')), multiplyAST),
+    expressionHandoff(lines(expressionSyntax, turn('8 × 7')), '8 × 7'), multiplyAST),
   fixture(syntaxToPlan, 'arithmetic-admission', 'fragment-has-competing-goal',
     lines(expressionSyntax, '@other syntax.clause form=imperative verb="Explain"', turn('8 × 7')), ''),
   fixture(syntaxToPlan, 'arithmetic-structure', 'imperative-subtraction-order',
-    lines(quotedVerb('Evaluate'), turn('Evaluate 34 - (9 + 2).')), lines(
+    expressionHandoff(lines(quotedVerb('Evaluate'), turn('Evaluate 34 - (9 + 2).')), '34 - (9 + 2)'), lines(
       '@goal plan.arithmetic_goal root=$root presentation=plain',
       '@left plan.arithmetic_node op=literal literal="34"',
       '@subtrahend.left plan.arithmetic_node op=literal literal="9"',

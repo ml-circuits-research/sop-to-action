@@ -1,39 +1,7 @@
-@answer.content_clause_anchor graph.rule
-  when="syntax.clause id=?clause count.verb=1 fold.verb=?verb"
-  when="turn.lexical_span id=?span turn=?turn source=?clause field=verb occurrence=1 fold.text=?verb"
-  unless="turn.lexical_span turn=?turn source=?clause field=verb occurrence=1 different.id=?span"
-  emit="ground.answer_clause_anchor ref.turn=?turn ref.clause=?clause ref.span=?span"
-
-@answer.fragment_clause_anchor graph.rule
-  when="syntax.clause id=?clause form=fragment count.complement=1 complement=?nominal"
-  when="syntax.nominal id=?nominal count.head=1 fold.head=?head"
-  when="turn.lexical_span id=?span turn=?turn source=?nominal field=head occurrence=1 fold.text=?head"
-  unless="turn.lexical_span turn=?turn source=?nominal field=head occurrence=1 different.id=?span"
-  emit="ground.answer_clause_anchor ref.turn=?turn ref.clause=?clause ref.span=?span"
-
-# Validated presentation is a projection over original syntax, never a deletion.
-@answer.scope graph.rule stage=1
-  when="sem.answer_obligation id=?obligation turn=?turn owner=?owner nominal=?nominal boundary=?boundary split=?split token=?token policy=answer.policy kind=?kind all.relation=?edges all.span=?tail all.surface_relation=?surface_proofs"
-  when="ground.answer_shape turn=?turn owner=?owner nominal=?nominal boundary=?boundary split=?split token=?token policy=answer.policy kind=?kind all.relation=?edges all.span=?tail all.surface_relation=?surface_proofs"
-  when="turn.lexical_span id=?boundary turn=?turn source=?token_owner last_start=?split"
-  when="tool.request_region id=?query turn=?turn owner=?token_owner boundary=?boundary split=?split boundary_token=?token side=before policy=answer.region.punctuation all.tail=?tail"
-  when="tool.request_region_result id=?region query=?query turn=?turn owner=?token_owner boundary=?boundary status=verified start=0 end=?split text=?text length.text=?split"
-  when="turn.input id=?turn starts_with.text=?text"
-  when="exec.receipt scope=syntax_to_semantics operation=tool.request_region activation=?query writes=?region"
-  when="syntax.clause id=?clause different.id=?owner count.negation=0 count.ellipsis=0"
-  when="ground.answer_clause_anchor turn=?turn clause=?clause span=?content_span"
-  when="turn.lexical_span id=?content_span less.end=?split"
-  collect="syntax.nominal fold.head=what count.dependent=0 as=?query_words"
-  unless="syntax.clause id=?clause form=fragment complement=?question inside.complement=?query_words"
-  collect="sem.surface_relation inside.id=?surface_proofs project=root as=?roots"
-  unless="syntax.clause inside.id=?roots different.id=?clause"
-  collect="syntax.clause id=?owner as=?presenters"
-  collect="syntax.nominal id=?owner as=?mixed"
-  collect="syntax.clause id=?owner form=imperative project=complement as=?borrowed_question"
-  unless="sem.answer_obligation turn=?turn different.id=?obligation"
-  unless="tool.request_region_result query=?query different.id=?region"
-  unless="syntax.clause different.id=?clause different.id=?owner different.form=fragment"
-  emit="ground.answer_scope ref.turn=?turn ref.obligation=?obligation ref.kind=?kind ref.region=?region ref.content_span=?content_span refs.surface_relation=?surface_proofs ref.clause=?clause ref.nominal=?nominal refs.presentation_clause=?presenters refs.presentation_relation=?edges refs.mixed=?mixed refs.mixed=?borrowed_question"
+@answer.closed_scope graph.rule stage=1
+  when="ground.answer_content_scope turn=?turn obligation=?obligation kind=?kind region=?region clause=?clause content_span=?content_span nominal=?nominal all.presentation_clause=?presenters all.presentation_relation=?edges all.mixed=?mixed all.surface_relation=?proofs"
+  unless="syntax.clause different.id=?clause outside.id=?presenters different.form=fragment"
+  emit="ground.answer_scope ref.turn=?turn ref.obligation=?obligation ref.kind=?kind ref.region=?region ref.clause=?clause ref.content_span=?content_span ref.nominal=?nominal refs.presentation_clause=?presenters refs.presentation_relation=?edges refs.mixed=?mixed refs.surface_relation=?proofs"
 
 @answer.plain_input graph.rule
   when="turn.input id=?turn text=?text"
@@ -50,14 +18,19 @@
 
 # Some literal arithmetic parses repeat the interrogative as a bare fragment.
 # Represent that harmless query role only for the scoped question.
-@answer.duplicate_question graph.rule stage=1
-  when="ground.answer_scope id=?scope turn=?turn clause=?clause"
+@answer.duplicate_question_candidate graph.rule stage=1
+  when="ground.answer_content_scope turn=?turn clause=?clause"
   when="syntax.clause id=?clause form=interrogative"
   when="syntax.clause id=?fragment different.id=?clause form=fragment count.complement=1 complement=?nominal count.subject=0 count.verb=0 count.auxiliary=0 count.negation=0 count.modifier=0 count.discourse=0 count.ellipsis=0"
   when="syntax.nominal id=?nominal fold.head=what count.dependent=0"
   unless="syntax.relation from=?fragment"
   unless="syntax.relation to=?fragment"
   unless="syntax.coordination conjunct=?fragment"
+  emit="ground.answer_query_fragment_clause ref.turn=?turn ref.clause=?clause ref.fragment=?fragment"
+
+@answer.duplicate_question graph.rule stage=1
+  when="ground.answer_scope id=?scope turn=?turn clause=?clause"
+  when="ground.answer_query_fragment_clause turn=?turn clause=?clause fragment=?fragment"
   emit="ground.answer_query_fragment ref.scope=?scope ref.clause=?fragment"
 
 @answer.lookup_leftover graph.rule stage=1

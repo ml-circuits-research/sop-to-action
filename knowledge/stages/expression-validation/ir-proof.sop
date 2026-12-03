@@ -1,0 +1,167 @@
+# Re-attest exact source coverage with the native token order. Every gap must
+# be the original whitespace-only bytes and the last token closes the interval.
+@expression.token_at_start graph.rule
+  when="expr.parse_result id=?result query=?query turn=?turn status=parsed first.token=?token"
+  when="tool.parse_expression_ir id=?query turn=?turn start=?first"
+  when="expr.token id=?token query=?query turn=?turn index=0 start=?start end=?end text=?text gap=?gap matches.gap=\"^\\\\s*$\""
+  when="turn.input id=?turn matches_slice.text=\"?first ?start ?gap\" matches_slice.text=\"?start ?end ?text\""
+  emit="ground.expression_token_source ref.result=?result ref.token=?token"
+
+@expression.next_token graph.rule
+  when="expr.parse_result id=?result query=?query turn=?turn status=parsed adjacent.token=\"?prior ?token\""
+  when="ground.expression_token_source result=?result token=?prior"
+  when="expr.token id=?prior query=?query turn=?turn next.index=?index end=?prior_end"
+  when="expr.token id=?token query=?query turn=?turn index=?index start=?start end=?end text=?text gap=?gap matches.gap=\"^\\\\s*$\""
+  when="turn.input id=?turn matches_slice.text=\"?prior_end ?start ?gap\" matches_slice.text=\"?start ?end ?text\""
+  emit="ground.expression_token_source ref.result=?result ref.token=?token"
+
+@expression.root_reachable graph.rule
+  when="expr.parse_result id=?result query=?query status=parsed root=?node node=?node"
+  when="expr.node id=?node query=?query"
+  emit="ground.expression_reachable ref.result=?result ref.node=?node"
+
+@expression.left_reachable graph.rule
+  when="ground.expression_reachable result=?result node=?parent"
+  when="expr.parse_result id=?result query=?query node=?node"
+  when="expr.node id=?parent query=?query kind=infix left=?node"
+  emit="ground.expression_reachable ref.result=?result ref.node=?node"
+
+@expression.right_reachable graph.rule
+  when="ground.expression_reachable result=?result node=?parent"
+  when="expr.parse_result id=?result query=?query node=?node"
+  when="expr.node id=?parent query=?query kind=infix right=?node"
+  emit="ground.expression_reachable ref.result=?result ref.node=?node"
+
+@expression.child_reachable graph.rule
+  when="ground.expression_reachable result=?result node=?parent"
+  when="expr.parse_result id=?result query=?query node=?node"
+  when="expr.node id=?parent query=?query inside.kind=\"prefix group\" child=?node"
+  emit="ground.expression_reachable ref.result=?result ref.node=?node"
+
+@expression.primary_token_use graph.rule
+  when="ground.expression_reachable result=?result node=?node"
+  when="expr.parse_result id=?result query=?query token=?token"
+  when="expr.node id=?node query=?query token=?token"
+  emit="ground.expression_token_use ref.result=?result ref.node=?node ref.token=?token"
+
+@expression.closing_token_use graph.rule
+  when="ground.expression_reachable result=?result node=?node"
+  when="expr.parse_result id=?result query=?query token=?token"
+  when="expr.node id=?node query=?query kind=group close=?token different.token=?token"
+  when="expr.token id=?token query=?query kind=close"
+  emit="ground.expression_token_use ref.result=?result ref.node=?node ref.token=?token"
+
+@expression.separator_token_use graph.rule
+  when="ground.expression_reachable result=?result node=?node"
+  when="expr.parse_result id=?result query=?query token=?token adjacent.token=\"?token ?operator_token\""
+  when="expr.node id=?node query=?query kind=infix separator=?token token=?operator_token operator=?operator left=?left"
+  when="expr.operator id=?operator allow_separator=true"
+  when="expr.token id=?token query=?query kind=separator start=?start"
+  when="expr.node id=?left query=?query end=?end"
+  unless="expr.token id=?token less.start=?end"
+  emit="ground.expression_token_use ref.result=?result ref.node=?node ref.token=?token"
+
+@expression.token_shared graph.rule
+  when="ground.expression_token_use result=?result token=?token node=?first"
+  when="ground.expression_token_use result=?result token=?token different.node=?first"
+  emit="ground.expression_ir_conflict ref.result=?result"
+
+# Local Pratt legality. Ungrouped child operators must have the exact
+# binding-power relationships that the declared grammar would parse.
+@expression.left_binding_conflict graph.rule
+  when="expr.parse_result id=?result query=?query node=?parent"
+  when="expr.node id=?parent query=?query kind=infix operator=?operator left=?child"
+  when="expr.node id=?child query=?query inside.kind=\"infix prefix\" operator=?nested"
+  when="expr.operator id=?nested right_bp=?child_right"
+  when="expr.operator id=?operator left_bp=?parent_left"
+  unless="expr.operator id=?operator less.left_bp=?child_right"
+  emit="ground.expression_ir_conflict ref.result=?result"
+
+@expression.right_binding_conflict graph.rule
+  when="expr.parse_result id=?result query=?query node=?parent"
+  when="expr.node id=?parent query=?query kind=infix operator=?operator right=?child"
+  when="expr.node id=?child query=?query kind=infix operator=?nested"
+  when="expr.operator id=?operator right_bp=?parent_right"
+  when="expr.operator id=?nested less.left_bp=?parent_right"
+  emit="ground.expression_ir_conflict ref.result=?result"
+
+@expression.prefix_binding_conflict graph.rule
+  when="expr.parse_result id=?result query=?query node=?parent"
+  when="expr.node id=?parent query=?query kind=prefix operator=?operator child=?child"
+  when="expr.node id=?child query=?query kind=infix operator=?nested"
+  when="expr.operator id=?operator right_bp=?parent_right"
+  when="expr.operator id=?nested less.left_bp=?parent_right"
+  emit="ground.expression_ir_conflict ref.result=?result"
+
+@expression.complete_inventory graph.rule stage=3
+  when="expr.parse_result id=?result query=?query status=parsed last.token=?token"
+  when="tool.parse_expression_ir id=?query end=?end"
+  when="expr.token id=?token query=?query end=?end"
+  collect="ground.expression_reachable result=?result project=node as=?nodes"
+  collect="ground.expression_token_use result=?result project=token as=?usage"
+  collect="ground.expression_token_source result=?result project=token as=?spans"
+  unless="ground.expression_ir_conflict result=?result"
+  emit="ground.expression_inventory ref.result=?result refs.node=?nodes refs.used=?usage refs.aligned=?spans"
+
+@expression.exact_operator_lexeme graph.rule
+  when="expr.parse_result id=?result query=?query grammar=?grammar token=?token"
+  when="ground.expression_token_source result=?result token=?token"
+  when="expr.token id=?token query=?query kind=operator lexeme=?lexeme fold.text=?surface operator=?operator"
+  when="expr.grammar id=?grammar lexeme=?lexeme operator=?operator"
+  when="expr.lexeme id=?lexeme fold.surface=?surface operator=?operator"
+  emit="ground.expression_operator_token ref.result=?result ref.token=?token ref.operator=?operator"
+
+@expression.spaced_operator_lexeme graph.rule
+  when="expr.parse_result id=?result query=?query grammar=?grammar token=?token"
+  when="ground.expression_token_source result=?result token=?token"
+  when="expr.token id=?token query=?query kind=operator lexeme=?lexeme capture.fold.text=\"^(?<left>\\\\S+)\\\\s+(?<right>\\\\S+)$\" operator=?operator"
+  when="expr.grammar id=?grammar lexeme=?lexeme operator=?operator"
+  when="expr.lexeme id=?lexeme capture.fold.surface=\"^(?<left>\\\\S+)\\\\s+(?<right>\\\\S+)$\" operator=?operator"
+  emit="ground.expression_operator_token ref.result=?result ref.token=?token ref.operator=?operator"
+
+@expression.context_root graph.rule
+  when="expr.parse_result id=?result status=parsed root=?root"
+  emit="ground.expression_context ref.result=?result ref.node=?root min_bp=0"
+
+@expression.context_left graph.rule
+  when="ground.expression_context result=?result node=?parent min_bp=?minimum"
+  when="expr.parse_result id=?result query=?query"
+  when="expr.node id=?parent query=?query kind=infix left=?child"
+  emit="ground.expression_context ref.result=?result ref.node=?child min_bp=?minimum"
+
+@expression.context_right graph.rule
+  when="ground.expression_context result=?result node=?parent"
+  when="expr.parse_result id=?result query=?query"
+  when="expr.node id=?parent query=?query kind=infix right=?child operator=?operator"
+  when="expr.operator id=?operator right_bp=?minimum"
+  emit="ground.expression_context ref.result=?result ref.node=?child min_bp=?minimum"
+
+@expression.context_prefix graph.rule
+  when="ground.expression_context result=?result node=?parent"
+  when="expr.parse_result id=?result query=?query"
+  when="expr.node id=?parent query=?query kind=prefix child=?child operator=?operator"
+  when="expr.operator id=?operator right_bp=?minimum"
+  emit="ground.expression_context ref.result=?result ref.node=?child min_bp=?minimum"
+
+@expression.context_group graph.rule
+  when="ground.expression_context result=?result node=?parent"
+  when="expr.parse_result id=?result query=?query"
+  when="expr.node id=?parent query=?query kind=group child=?child"
+  emit="ground.expression_context ref.result=?result ref.node=?child min_bp=0"
+
+@expression.context_binding_conflict graph.rule
+  when="ground.expression_context result=?result node=?node min_bp=?minimum"
+  when="expr.parse_result id=?result query=?query"
+  when="expr.node id=?node query=?query kind=infix operator=?operator"
+  when="expr.operator id=?operator less.left_bp=?minimum"
+  emit="ground.expression_ir_conflict ref.result=?result"
+
+# Symbol/word aliases can be written without an intervening space. Both
+# anchored captures must still agree with the same declared lexeme.
+@expression.adjacent_symbol_lexeme graph.rule
+  when="expr.parse_result id=?result query=?query grammar=?grammar token=?token"
+  when="ground.expression_token_source result=?result token=?token"
+  when="expr.token id=?token query=?query kind=operator lexeme=?lexeme capture.fold.text=\"^(?<left>[^\\\\p{L}\\\\p{M}\\\\p{N}_\\\\s])\\\\s*(?<right>[\\\\p{L}\\\\p{M}_][\\\\p{L}\\\\p{M}\\\\p{N}_]*)$\" operator=?operator"
+  when="expr.grammar id=?grammar lexeme=?lexeme operator=?operator"
+  when="expr.lexeme id=?lexeme capture.fold.surface=\"^(?<left>[^\\\\p{L}\\\\p{M}\\\\p{N}_\\\\s])\\\\s*(?<right>[\\\\p{L}\\\\p{M}_][\\\\p{L}\\\\p{M}\\\\p{N}_]*)$\" operator=?operator"
+  emit="ground.expression_operator_token ref.result=?result ref.token=?token ref.operator=?operator"

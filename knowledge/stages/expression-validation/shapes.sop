@@ -1,0 +1,75 @@
+# The parser can only attest a candidate. Authority remains conditional on
+# the exact current source, a supported complete tree, and closed syntax roles.
+@expression.parsed graph.rule stage=2
+  when="ground.expression id=?request source=?source input=?grammar turn=?turn start=?start end=?end text=?text"
+  when="turn.input id=?turn matches_slice.text=\"?start ?end ?text\""
+  when="tool.parse_expression_ir id=?query turn=?turn grammar=?grammar start=?start end=?end text=?text"
+  when="expr.parse_result id=?result query=?query turn=?turn grammar=?grammar status=parsed root=?root count.node=?arity"
+  when="expr.node id=?root query=?query turn=?turn start=?start end=?end"
+  when="exec.receipt scope=expression_analysis operation=tool.parse_expression_ir activation=?query writes=?result"
+  unless="expr.parse_result query=?query different.id=?result"
+  emit="ground.expression_parse ref.request=?request ref.result=?result ref.query=?query ref.root=?root arity=?arity"
+
+@expression.literal_supported graph.rule stage=2
+  when="ground.expression_parse result=?result query=?query"
+  when="expr.node id=?node query=?query turn=?turn kind=literal count.operator=0 count.left=0 count.right=0 count.child=0 count.close=0 count.separator=0 token=?token literal=?literal start=?start end=?end"
+  when="expr.parse_result id=?result turn=?turn node=?node token=?token"
+  when="expr.token id=?token query=?query turn=?turn kind=literal literal=?literal start=?start end=?end text=?literal count.lexeme=0"
+  when="turn.input id=?turn matches_slice.text=\"?start ?end ?literal\""
+  emit="ground.expression_supported_node ref.result=?result ref.node=?node"
+
+@expression.literal_lexeme_supported graph.rule stage=2
+  when="ground.expression_parse result=?result query=?query"
+  when="expr.node id=?node query=?query turn=?turn kind=literal count.operator=0 count.left=0 count.right=0 count.child=0 count.close=0 count.separator=0 token=?token literal=?literal start=?start end=?end"
+  when="expr.parse_result id=?result turn=?turn grammar=?grammar node=?node token=?token"
+  when="expr.token id=?token query=?query turn=?turn kind=literal literal=?literal start=?start end=?end text=?text fold.text=?surface lexeme=?lexeme"
+  when="expr.grammar id=?grammar lexeme=?lexeme"
+  when="expr.lexeme id=?lexeme fold.surface=?surface literal=?literal count.operator=0"
+  when="turn.input id=?turn matches_slice.text=\"?start ?end ?text\""
+  emit="ground.expression_supported_node ref.result=?result ref.node=?node"
+
+@expression.group_supported graph.rule stage=2
+  when="ground.expression_parse result=?result query=?query"
+  when="expr.node id=?node query=?query kind=group count.operator=0 count.left=0 count.right=0 count.literal=0 count.separator=0 token=?open close=?close child=?child different.child=?node start=?start end=?end"
+  when="expr.parse_result id=?result node=?node node=?child token=?open token=?close"
+  when="expr.token id=?open query=?query kind=open start=?start end=?open_end"
+  when="expr.token id=?close query=?query kind=close start=?close_start end=?end"
+  when="expr.node id=?child query=?query end=?child_end"
+  unless="expr.node id=?child less.start=?open_end"
+  unless="expr.token id=?close less.start=?child_end"
+  when="ground.expression_supported_node result=?result node=?child"
+  emit="ground.expression_supported_node ref.result=?result ref.node=?node"
+
+@expression.infix_supported graph.rule stage=2
+  when="ground.expression_parse result=?result query=?query"
+  when="expr.node id=?node query=?query turn=?turn kind=infix count.child=0 count.close=0 count.literal=0 token=?token operator=?operator left=?left right=?right different.right=?left start=?first end=?last"
+  when="expr.parse_result id=?result turn=?turn node=?node node=?left node=?right token=?token"
+  when="expr.node id=?left query=?query start=?first end=?left_end"
+  when="expr.node id=?right query=?query end=?last"
+  when="expr.token id=?token query=?query turn=?turn kind=operator operator=?operator start=?start end=?end text=?text"
+  when="expr.operator id=?operator fixity=infix"
+  when="ground.expression_operator_token result=?result token=?token operator=?operator"
+  unless="expr.token id=?token less.start=?left_end"
+  unless="expr.node id=?right less.start=?end"
+  when="ground.expression_operation id=?mapping operator=?operator inside.form=\"binary preprocess_left\""
+  when="ground.expression_supported_node result=?result node=?left"
+  when="ground.expression_supported_node result=?result node=?right"
+  when="turn.input id=?turn matches_slice.text=\"?start ?end ?text\""
+  unless="ground.expression_operation operator=?operator different.id=?mapping"
+  emit="ground.expression_supported_node ref.result=?result ref.node=?node"
+
+@expression.prefix_supported graph.rule stage=2
+  when="ground.expression_parse result=?result query=?query"
+  when="expr.node id=?node query=?query turn=?turn kind=prefix count.left=0 count.right=0 count.close=0 count.separator=0 count.literal=0 token=?token operator=?operator child=?child different.child=?node start=?start end=?last"
+  when="expr.parse_result id=?result turn=?turn node=?node node=?child token=?token"
+  when="expr.node id=?child query=?query end=?last"
+  when="expr.token id=?token query=?query turn=?turn kind=operator operator=?operator start=?start end=?end text=?text"
+  when="expr.operator id=?operator fixity=prefix"
+  when="ground.expression_operator_token result=?result token=?token operator=?operator"
+  unless="expr.node id=?child less.start=?end"
+  when="ground.expression_operation id=?mapping operator=?operator inside.form=\"identity prefix_left\""
+  when="ground.expression_supported_node result=?result node=?child"
+  when="turn.input id=?turn matches_slice.text=\"?start ?end ?text\""
+  unless="ground.expression_operation operator=?operator different.id=?mapping"
+  emit="ground.expression_supported_node ref.result=?result ref.node=?node"
+

@@ -1,10 +1,13 @@
-@ground.expression_grammar core.type of=ground.expression_grammar closed=true
-@ground.expression_grammar.words core.slot of=ground.expression_grammar key=words kind=string required=true
 @ground.expression core.type of=ground.expression closed=true
 @ground.expression.source core.slot of=ground.expression key=source kind=ref type=syntax.clause required=true
-@ground.expression.input core.slot of=ground.expression key=input kind=ref type=ground.expression_grammar required=true
+@ground.expression.input core.slot of=ground.expression key=input kind=ref type=expr.grammar required=true
 @ground.expression.text core.slot of=ground.expression key=text kind=string required=true
 @ground.expression.presentation core.slot of=ground.expression key=presentation enum=plain enum=bare required=true
+@ground.expression.turn core.slot of=ground.expression key=turn kind=ref type=turn.input
+@ground.expression.start core.slot of=ground.expression key=start kind=integer min=0
+@ground.expression.end core.slot of=ground.expression key=end kind=integer min=1
+@ground.expression.scope core.slot of=ground.expression key=scope kind=ref type=ground.answer_content_scope
+@plan.arithmetic_goal.parse core.slot of=plan.arithmetic_goal key=parse kind=ref type=expr.parse_result
 
 @plan.arithmetic_node core.type of=plan.arithmetic_node closed=true
 @plan.arithmetic_node.op core.slot of=plan.arithmetic_node key=op enum=literal enum=add enum=subtract enum=multiply enum=divide required=true
@@ -22,3 +25,4 @@
 @plan.arithmetic_mapping core.type of=plan.arithmetic_mapping closed=true
 @plan.arithmetic_mapping.node core.slot of=plan.arithmetic_mapping key=node kind=ref type=plan.arithmetic_node required=true
 @plan.arithmetic_mapping.value core.slot of=plan.arithmetic_mapping key=value kind=ref type=tool.arithmetic_value required=true
+@ground.expression.question_start core.slot of=ground.expression key=question_start kind=integer min=0

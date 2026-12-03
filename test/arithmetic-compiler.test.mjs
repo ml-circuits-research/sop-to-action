@@ -70,6 +70,7 @@ test('composes new exact expressions and preserves division operand order', asyn
   const session = await createFixtureSession(t);
   for (const [expression, result] of [
     ['18% of 250', '45'],
+    ['18%of 250', '45'],
     ['7 times 8, minus 6', '50'],
     ['-12 plus 3', '-9'],
     ['13 - 5 - 2', '6'],
@@ -165,4 +166,64 @@ test('a reply command can carry the opening interrogative marker but no content 
   const crossed = await session.turn(input, { syntaxSopOverride: syntax.replace('complement=$what', 'complement=$amount') });
   assert.equal(crossed.meta.status, 'unsupported');
   assert.deepEqual(crossed.circuit.byType('tool.arithmetic'), []);
+});
+
+test('a standalone calculation may account for one aligned opening question fragment', async (t) => {
+  const session = await createFixtureSession(t);
+  const grammar = [
+    '@what syntax.nominal head="What"',
+    '@q syntax.clause form=interrogative verb="is" subject=$expression',
+    '@expression syntax.nominal head="13 minus 4"',
+    '@query_fragment syntax.clause form=fragment complement=$what',
+  ].join('\n');
+  const prompt = 'What is 13 minus 4?';
+  const good = await session.turn(prompt, { syntaxSopOverride: grammar });
+  assert.equal(good.reply, '9');
+  const percentGrammar = grammar.replace(
+    '@expression syntax.nominal head="13 minus 4"',
+    '@expression syntax.nominal dependent="18" head="%"\n' +
+    '@of syntax.relation marker="of" from=$expression to=$amount\n' +
+    '@amount syntax.nominal head="250"',
+  );
+  const percent = await session.turn('What is 18% of 250?', { syntaxSopOverride: percentGrammar });
+  assert.equal(percent.reply, '45');
+
+  for (const bad of [
+    grammar.replace('complement=$what', 'complement=$expression'),
+    grammar + '\n@extra syntax.nominal head="What"\n@another syntax.clause form=fragment complement=$extra',
+    grammar + '\n@unrelated syntax.clause form=fragment complement=$expression',
+  ]) {
+    const result = await session.turn(prompt, { syntaxSopOverride: bad });
+    assert.deepEqual(result.circuit.byType('tool.arithmetic'), []);
+  }
+});
+
+test('a standalone calculation accounts for aligned clauses in its admitted context prefix', async (t) => {
+  const session = await createFixtureSession(t);
+  const question = [
+    '@question_word syntax.nominal head="What"',
+    '@question syntax.clause form=interrogative verb="is" subject=$expression complement=$question_word',
+    '@expression syntax.nominal head="9 plus 7"',
+  ].join('\n');
+  const topic = [
+    '@context syntax.clause form=declarative verb="works" subject=$subject',
+    '@subject syntax.nominal head="That"',
+    '@topic syntax.clause form=fragment discourse="Now" complement=$device',
+    '@device syntax.nominal dependent="the" head="device"',
+  ].join('\n');
+  const dependent = [
+    '@context syntax.clause form=declarative verb="keep" subject=$subject',
+    '@subject syntax.nominal head="I"',
+    '@dependent syntax.clause form=nonfinite verb="going"',
+    '@owned syntax.relation from=$context to=$dependent',
+  ].join('\n');
+  for (const [prompt, prefix, crossed] of [
+    ['That works. Now the device: What is 9 plus 7?', topic, topic.replace('complement=$device', 'complement=$expression')],
+    ['I keep going. What is 9 plus 7?', dependent, dependent.replace('from=$context', 'from=$question')],
+  ]) {
+    const result = await session.turn(prompt, { syntaxSopOverride: prefix + '\n' + question });
+    assert.equal(result.reply, '16', prompt);
+    const invalid = await session.turn(prompt, { syntaxSopOverride: crossed + '\n' + question });
+    assert.deepEqual(invalid.circuit.byType('tool.arithmetic'), [], prompt);
+  }
 });

@@ -1,0 +1,1 @@
+@budget.expression_validation wire.stage_preference stage=expression_validation max_waves=32 max_firings=512

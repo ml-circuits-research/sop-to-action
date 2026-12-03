@@ -1,0 +1,31 @@
+@expression.seal_node graph.rule stage=4
+  when="ground.expression_verified result=?result node=?origin"
+  when="expr.node id=?origin query=?query turn=?turn start=?start end=?end kind=?kind token=?token all.operator=?operator all.left=?left all.right=?right all.child=?child all.close=?close all.separator=?separator count.literal=0"
+  emit="ground.expression_node_proof ref.result=?result ref.origin=?origin ref.query=?query ref.turn=?turn start=?start end=?end kind=?kind ref.token=?token refs.operator=?operator refs.left=?left refs.right=?right refs.child=?child refs.close=?close refs.separator=?separator"
+
+@expression.seal_node_literal graph.rule stage=4
+  when="ground.expression_verified result=?result node=?origin"
+  when="expr.node id=?origin query=?query turn=?turn start=?start end=?end kind=?kind token=?token all.operator=?operator all.left=?left all.right=?right all.child=?child all.close=?close all.separator=?separator literal=?literal"
+  emit="ground.expression_node_proof ref.result=?result ref.origin=?origin ref.query=?query ref.turn=?turn start=?start end=?end kind=?kind ref.token=?token refs.operator=?operator refs.left=?left refs.right=?right refs.child=?child refs.close=?close refs.separator=?separator string.literal=?literal"
+
+@expression.seal_token graph.rule stage=4
+  when="ground.expression_verified result=?result token=?origin"
+  when="expr.token id=?origin query=?query turn=?turn index=?index start=?start end=?end text=?text gap=?gap kind=?kind all.lexeme=?lexeme all.operator=?operator count.literal=0"
+  emit="ground.expression_token_proof ref.result=?result ref.origin=?origin ref.query=?query ref.turn=?turn index=?index start=?start end=?end string.text=?text string.gap=?gap kind=?kind refs.lexeme=?lexeme refs.operator=?operator"
+
+@expression.seal_token_literal graph.rule stage=4
+  when="ground.expression_verified result=?result token=?origin"
+  when="expr.token id=?origin query=?query turn=?turn index=?index start=?start end=?end text=?text gap=?gap kind=?kind all.lexeme=?lexeme all.operator=?operator literal=?literal"
+  emit="ground.expression_token_proof ref.result=?result ref.origin=?origin ref.query=?query ref.turn=?turn index=?index start=?start end=?end string.text=?text string.gap=?gap kind=?kind refs.lexeme=?lexeme refs.operator=?operator string.literal=?literal"
+
+@expression.seal_parse graph.rule stage=4
+  when="ground.expression_parse request=?request result=?result query=?query root=?root"
+  when="ground.expression id=?request source=?source turn=?turn input=?grammar start=?start end=?end text=?text"
+  when="expr.parse_result id=?result all.node=?original all.token=?tokens count.node=?node_count count.token=?token_count"
+  when="ground.expression_inventory result=?result count.node=?node_count count.used=?token_count count.aligned=?token_count all.node=?reachable all.used=?used all.aligned=?aligned"
+  collect="ground.expression_supported_node result=?result project=node as=?supported"
+  unless="expr.node inside.id=?original outside.id=?supported"
+  unless="expr.node inside.id=?original outside.id=?reachable"
+  unless="expr.token inside.id=?tokens outside.id=?used"
+  unless="expr.token inside.id=?tokens outside.id=?aligned"
+  emit="ground.expression_verified ref.request=?request ref.result=?result ref.query=?query ref.root=?root ref.turn=?turn ref.source=?source ref.grammar=?grammar start=?start end=?end string.text=?text refs.node=?original refs.token=?tokens"

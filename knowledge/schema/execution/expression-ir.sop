@@ -1,0 +1,63 @@
+@expr.grammar core.type of=expr.grammar closed=true
+@expr.grammar.operator core.slot of=expr.grammar key=operator kind=ref type=expr.operator many=true
+@expr.grammar.lexeme core.slot of=expr.grammar key=lexeme kind=ref type=expr.lexeme many=true
+@expr.grammar.open core.slot of=expr.grammar key=open kind=string many=true
+@expr.grammar.close core.slot of=expr.grammar key=close kind=string many=true
+@expr.grammar.separator core.slot of=expr.grammar key=separator kind=string many=true
+
+@expr.operator core.type of=expr.operator closed=true
+@expr.operator.fixity core.slot of=expr.operator key=fixity enum=prefix enum=infix required=true
+@expr.operator.left_bp core.slot of=expr.operator key=left_bp kind=integer min=0 max=1000
+@expr.operator.right_bp core.slot of=expr.operator key=right_bp kind=integer min=0 max=1000 required=true
+@expr.operator.allow_separator core.slot of=expr.operator key=allow_separator kind=boolean
+
+@expr.lexeme core.type of=expr.lexeme closed=true
+@expr.lexeme.surface core.slot of=expr.lexeme key=surface kind=string required=true
+@expr.lexeme.operator core.slot of=expr.lexeme key=operator kind=ref type=expr.operator many=true
+@expr.lexeme.literal core.slot of=expr.lexeme key=literal kind=string
+
+@tool.parse_expression_ir core.type of=tool.parse_expression_ir closed=true
+@tool.parse_expression_ir.turn core.slot of=tool.parse_expression_ir key=turn kind=ref type=turn.input required=true
+@tool.parse_expression_ir.start core.slot of=tool.parse_expression_ir key=start kind=integer min=0 required=true
+@tool.parse_expression_ir.end core.slot of=tool.parse_expression_ir key=end kind=integer min=1 required=true
+@tool.parse_expression_ir.text core.slot of=tool.parse_expression_ir key=text kind=string required=true
+@tool.parse_expression_ir.grammar core.slot of=tool.parse_expression_ir key=grammar kind=ref type=expr.grammar required=true
+@tool.parse_expression_ir.input core.slot of=tool.parse_expression_ir key=input kind=ref type=turn.input type=expr.grammar type=expr.operator type=expr.lexeme many=true required=true
+
+@expr.parse_result core.type of=expr.parse_result closed=true
+@expr.parse_result.query core.slot of=expr.parse_result key=query kind=ref type=tool.parse_expression_ir required=true
+@expr.parse_result.turn core.slot of=expr.parse_result key=turn kind=ref type=turn.input required=true
+@expr.parse_result.grammar core.slot of=expr.parse_result key=grammar kind=ref type=expr.grammar required=true
+@expr.parse_result.status core.slot of=expr.parse_result key=status enum=parsed enum=invalid enum=limit required=true
+@expr.parse_result.reason core.slot of=expr.parse_result key=reason enum=source enum=policy enum=token enum=syntax enum=budget
+@expr.parse_result.root core.slot of=expr.parse_result key=root kind=ref type=expr.node
+@expr.parse_result.token core.slot of=expr.parse_result key=token kind=ref type=expr.token many=true
+@expr.parse_result.node core.slot of=expr.parse_result key=node kind=ref type=expr.node many=true
+
+@expr.token core.type of=expr.token closed=true
+@expr.token.query core.slot of=expr.token key=query kind=ref type=tool.parse_expression_ir required=true
+@expr.token.turn core.slot of=expr.token key=turn kind=ref type=turn.input required=true
+@expr.token.index core.slot of=expr.token key=index kind=integer min=0 required=true
+@expr.token.start core.slot of=expr.token key=start kind=integer min=0 required=true
+@expr.token.end core.slot of=expr.token key=end kind=integer min=1 required=true
+@expr.token.text core.slot of=expr.token key=text kind=string required=true
+@expr.token.gap core.slot of=expr.token key=gap kind=string required=true
+@expr.token.kind core.slot of=expr.token key=kind enum=literal enum=operator enum=open enum=close enum=separator required=true
+@expr.token.literal core.slot of=expr.token key=literal kind=string
+@expr.token.lexeme core.slot of=expr.token key=lexeme kind=ref type=expr.lexeme
+@expr.token.operator core.slot of=expr.token key=operator kind=ref type=expr.operator many=true
+
+@expr.node core.type of=expr.node closed=true
+@expr.node.query core.slot of=expr.node key=query kind=ref type=tool.parse_expression_ir required=true
+@expr.node.turn core.slot of=expr.node key=turn kind=ref type=turn.input required=true
+@expr.node.start core.slot of=expr.node key=start kind=integer min=0 required=true
+@expr.node.end core.slot of=expr.node key=end kind=integer min=1 required=true
+@expr.node.kind core.slot of=expr.node key=kind enum=literal enum=prefix enum=infix enum=group required=true
+@expr.node.token core.slot of=expr.node key=token kind=ref type=expr.token required=true
+@expr.node.operator core.slot of=expr.node key=operator kind=ref type=expr.operator
+@expr.node.literal core.slot of=expr.node key=literal kind=string
+@expr.node.left core.slot of=expr.node key=left kind=ref type=expr.node
+@expr.node.right core.slot of=expr.node key=right kind=ref type=expr.node
+@expr.node.child core.slot of=expr.node key=child kind=ref type=expr.node
+@expr.node.close core.slot of=expr.node key=close kind=ref type=expr.token
+@expr.node.separator core.slot of=expr.node key=separator kind=ref type=expr.token

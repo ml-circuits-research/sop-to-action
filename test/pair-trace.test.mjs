@@ -52,7 +52,9 @@ function one(wires, type) {
 
 function inspect(turn, leftLabel, rightLabel) {
   assert.deepEqual(turn.stages.map(({ name, status }) => [name, status]), [
-    ['syntax_to_semantics', 'quiescent'], ['syntax_to_plan', 'quiescent'], ['plan_refinement', 'quiescent'], ['plan_to_tool', 'quiescent'],
+    ['syntax_to_semantics', 'quiescent'],
+    ['expression_analysis', 'quiescent'], ['expression_validation', 'quiescent'],
+    ['syntax_to_plan', 'quiescent'], ['plan_refinement', 'quiescent'], ['plan_to_tool', 'quiescent'],
     ['tool_execution', 'quiescent'], ['effect_verification', 'quiescent'], ['result_to_reply', 'quiescent'], ['realization', 'quiescent'],
     ['session_export', 'quiescent'],
   ]);
@@ -171,5 +173,8 @@ test('comparison with an explicit criterion does not route to description lookup
     map: syntax.replace('complement=$x2', 'complement=$x2 modifier="by mass"'),
   });
   assert.equal(qualified.meta.status, 'unsupported');
-  assert.deepEqual(qualified.stages.slice(0, 4).map(({ outputCount }) => outputCount), [0, 0, 0, 0]);
+  for (const stage of ['syntax_to_semantics', 'expression_analysis', 'expression_validation',
+    'syntax_to_plan', 'plan_refinement', 'plan_to_tool']) {
+    assert.equal(qualified.stages.find(({ name }) => name === stage).outputCount, 0, stage);
+  }
 });

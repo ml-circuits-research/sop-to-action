@@ -1173,24 +1173,25 @@ A bounded opening excerpt, attributed to a source record. An edition profile ide
 
 ## Arithmetic planning
 
-The grounding rules use an admitted clause and a bounded source span. Supported forms include a bare expression, a calculation imperative, and a question such as “What is (12 + 4) × 3?” The grammar handles decimal literals, unary signs, parentheses, addition, subtraction, multiplication, division, and “percent of.” The parser lowers “percent of” to division by 100 followed by multiplication. Word spellings come from the installed lexicon. The parser requires a fully parsed expression with an operation. Input spans are limited to 256 characters. The parser allows up to 40 tokens and limits expression tree depth and size. [Planning schema](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/schema/planning/arithmetic.sop) · [Grounding rules](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/syntax-to-plan/arithmetic.sop) · [Expression parser](https://github.com/ml-circuits-research/sop-to-action/blob/main/src/runtime/expression.mjs)
+SOP grounds an admitted clause and a source interval of up to 256 UTF-16 code units. Supported entry points include a literal expression, a calculation imperative, and a question such as “What is (12 + 4) × 3?” The expression-analysis stage runs a neutral parser against declared spellings, grouping, fixity, and binding powers. It records exact token offsets, whitespace gaps, and the parsed tree. The parser caps expressions at 40 tokens and also bounds tree depth. [Expression request rules](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/expression-analysis/request.sop) · [Neutral parser](https://github.com/ml-circuits-research/sop-to-action/blob/main/src/runtime/expression-ir.mjs)
 
-### `ground.expression_grammar`
-
-| Attribute | Cardinality | Type | Meaning |
-| --- | --- | --- | --- |
-| `words` | 1 | string | JSON object mapping surface spellings to formal tokens. |
+Expression validation checks the complete source and tree evidence, then publishes witnesses that planning rechecks against the current records. Planning owns arithmetic authorization, including the distinction between a literal and a calculation. SOP maps the verified operators to arithmetic primitives, including the expansion of “percent of” to division by 100 followed by multiplication. [Validation rules](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/expression-validation/ir-proof.sop) · [Arithmetic authorization and lowering](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/syntax-to-plan/expression-authority.sop)
 
 ### `ground.expression`
 
-Internal activation for `parse_expression`. A parse produces a goal and its typed expression tree.
+Grounded source candidate. Its exact text, original turn, and bounds support a separate `tool.parse_expression_ir` invocation. The candidate can remain unplanned if validation or request scope fails.
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
 | `source` | 1 | ref to `syntax.clause` | Clause used to ground the expression. |
-| `input` | 1 | ref to `ground.expression_grammar` | Token lexicon. |
+| `input` | 1 | ref to `expr.grammar` | Declared neutral lexical and operator grammar. |
 | `text` | 1 | string | Captured expression. |
 | `presentation` | 1 | `plain`, `bare` | Grounded presentation request. Both modes currently use the same value-only success template. |
+| `turn` | 0–1 | ref to `turn.input` | Original unmodified turn for a live expression request. |
+| `start` | 0–1 | integer ≥ 0 | Inclusive absolute UTF-16 start of the captured expression. |
+| `end` | 0–1 | integer ≥ 1 | Exclusive absolute UTF-16 end of the captured expression. |
+| `scope` | 0–1 | ref to `ground.answer_content_scope` | Provisional content region, if a separate answer format was supplied. |
+| `question_start` | 0–1 | integer | UTF-16 start of the opening question marker when the admitted expression frame is interrogative. The planner aligns it with the original clause before classifying prelude context. |
 
 ### `plan.arithmetic_node`
 
@@ -1210,6 +1211,7 @@ One node of the expression tree. A literal carries `literal`. A binary operation
 | `source` | 1 | ref to `ground.expression` | Expression and grounding provenance. |
 | `root` | 1 | ref to `plan.arithmetic_node` | Root of the expression tree. |
 | `presentation` | 1 | `plain`, `bare` | Presentation requested by the grounding rule. |
+| `parse` | 0–1 | ref to `expr.parse_result` | Original neutral parse authorized by SOP. Legacy staged plan fixtures may omit it. |
 
 ### `plan.arithmetic_step`
 
@@ -3381,7 +3383,7 @@ Connects an activation type to a native primitive. The type must be a declared i
 
 | Stage | Activation type | Native primitive |
 | --- | --- | --- |
-| `syntax_to_plan` | `ground.expression` | `parse_expression` |
+| `expression_analysis` | `tool.parse_expression_ir` | `parse_expression_ir` |
 | `syntax_to_plan` | `ground.path_probe` | `read_graph_path` |
 | `plan_refinement` | `plan.state_search` | `search_state_space` |
 | `tool_execution` | `tool.lookup` | `indexed_lookup` |
@@ -4179,3 +4181,369 @@ Requests a label only for an original nominal licensed by a bare or property loo
 | `nominal` | 1 | ref to `syntax.nominal` | Original lookup argument whose label is needed. |
 | `source` | 1 | ref to `syntax.clause` | Original clause that owns the lookup request. |
 | `relation` | 0–1 | atom | Grounded lookup predicate for the bare copular query. Property requests obtain the predicate from their separate role proof. |
+
+### `expr.grammar`
+
+Typed lexical and binding policy for a neutral expression. Paired delimiters correspond by list position. The parser never chooses an executable arithmetic meaning.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `operator` | 0+ | ref to `expr.operator` | Opaque operator declaration, or list of eligible operator declarations. |
+| `lexeme` | 0+ | ref to `expr.lexeme` | Typed lexical declaration used for this spelling. |
+| `open` | 0+ | string | Opening grouping delimiters in paired order. |
+| `close` | 0+ | string | Matching closing delimiter or its original token. |
+| `separator` | 0+ | string | Declared infix separator or its original token. |
+
+### `expr.operator`
+
+Opaque operator syntax declaration. The two binding powers govern Pratt parsing and are checked again before planning.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `fixity` | 1 | `prefix`, `infix` | Prefix or infix grammatical use. |
+| `left_bp` | 0–1 | integer | Binding power required to begin an infix continuation. |
+| `right_bp` | 1 | integer | Minimum binding power for the operator’s following argument. |
+| `allow_separator` | 0–1 | boolean | Allows a declared separator immediately before this infix operator. |
+
+### `expr.lexeme`
+
+Declares a literal spelling or operator aliases by fixity. The native tokenizer keeps the original spelling and bounds. The validator accepts exact spelling with case folding, whitespace variation between two atoms, and an optional gap between one symbol and an identifier. Longer aliases require their declared spacing for validation.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `surface` | 1 | string | Literal written lexeme spelling. |
+| `operator` | 0+ | ref to `expr.operator` | Opaque operator declaration, or list of eligible operator declarations. |
+| `literal` | 0–1 | string | Declared or checked decimal value. |
+
+### `tool.parse_expression_ir`
+
+Verifies the exact source interval and parses it against the supplied typed operator and lexical inventory.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Exact original turn whose coordinates and source are used. |
+| `start` | 1 | integer | Inclusive absolute UTF-16 start in that turn. |
+| `end` | 1 | integer | Exclusive absolute UTF-16 end in that turn. |
+| `text` | 1 | string | Original source text at the declared interval. |
+| `grammar` | 1 | ref to `expr.grammar` | Exact typed grammar used to parse this expression. |
+| `input` | 1+ | ref to `turn.input`, `expr.grammar`, `expr.operator`, `expr.lexeme` | Exact source and grammar declaration inventory read by the native parser. |
+
+### `expr.parse_result`
+
+Neutral parse outcome. A successful result carries the complete token inventory and a rooted syntax tree.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `query` | 1 | ref to `tool.parse_expression_ir` | Original neutral parser invocation. |
+| `turn` | 1 | ref to `turn.input` | Exact original turn whose coordinates and source are used. |
+| `grammar` | 1 | ref to `expr.grammar` | Exact typed grammar used to parse this expression. |
+| `status` | 1 | `parsed`, `invalid`, `limit` | Native parse outcome. |
+| `reason` | 0–1 | `source`, `policy`, `token`, `syntax`, `budget` | Specific native rejection or resource-limit reason. |
+| `root` | 0–1 | ref to `expr.node` | Exact root of the original neutral expression tree. |
+| `token` | 0+ | ref to `expr.token` | Original token or complete token inventory as declared by the type. |
+| `node` | 0+ | ref to `expr.node` | Original neutral node or complete node inventory as declared by the type. |
+
+### `expr.token`
+
+One ordered lexical occurrence, including its exact preceding gap and original UTF-16 source offsets.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `query` | 1 | ref to `tool.parse_expression_ir` | Original neutral parser invocation. |
+| `turn` | 1 | ref to `turn.input` | Exact original turn whose coordinates and source are used. |
+| `index` | 1 | integer | Zero-based index in the original token stream. |
+| `start` | 1 | integer | Inclusive absolute UTF-16 start in that turn. |
+| `end` | 1 | integer | Exclusive absolute UTF-16 end in that turn. |
+| `text` | 1 | string | Original source text at the declared interval. |
+| `gap` | 1 | string | Exact source bytes from the previous token’s end, or from expression start for the first token. |
+| `kind` | 1 | `literal`, `operator`, `open`, `close`, `separator` | Neutral syntactic form. |
+| `literal` | 0–1 | string | Declared or checked decimal value. |
+| `lexeme` | 0–1 | ref to `expr.lexeme` | Typed lexical declaration used for this spelling. |
+| `operator` | 0+ | ref to `expr.operator` | Opaque operator declaration, or list of eligible operator declarations. |
+
+### `expr.node`
+
+Neutral expression tree node. Explicit groups, prefix applications, and infix operands retain their original token references.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `query` | 1 | ref to `tool.parse_expression_ir` | Original neutral parser invocation. |
+| `turn` | 1 | ref to `turn.input` | Exact original turn whose coordinates and source are used. |
+| `start` | 1 | integer | Inclusive absolute UTF-16 start in that turn. |
+| `end` | 1 | integer | Exclusive absolute UTF-16 end in that turn. |
+| `kind` | 1 | `literal`, `prefix`, `infix`, `group` | Neutral syntactic form. |
+| `token` | 1 | ref to `expr.token` | Original token or complete token inventory as declared by the type. |
+| `operator` | 0–1 | ref to `expr.operator` | Opaque operator declaration, or list of eligible operator declarations. |
+| `literal` | 0–1 | string | Declared or checked decimal value. |
+| `left` | 0–1 | ref to `expr.node` | Exact left operand. |
+| `right` | 0–1 | ref to `expr.node` | Exact right operand. |
+| `child` | 0–1 | ref to `expr.node` | Exact sole operand or grouped expression. |
+| `close` | 0–1 | ref to `expr.token` | Matching closing delimiter or its original token. |
+| `separator` | 0–1 | ref to `expr.token` | Declared infix separator or its original token. |
+
+### `ground.expression_operation`
+
+SOP mapping from an opaque parsed operator to a supported arithmetic primitive or a bounded compound expansion.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `operator` | 1 | ref to `expr.operator` | Opaque operator declaration, or list of eligible operator declarations. |
+| `form` | 1 | `binary`, `identity`, `prefix_left`, `preprocess_left` | SOP expansion form for the declared opaque operator. |
+| `primitive` | 0–1 | `add`, `subtract`, `multiply`, `divide` | Authorized executable arithmetic primitive for the final operation. |
+| `preparatory` | 0–1 | `add`, `subtract`, `multiply`, `divide` | Executable primitive applied in the left-preprocessing expansion. |
+| `constant` | 0–1 | string | Declared literal used by an expansion. |
+
+### `ground.expression_clause_policy`
+
+Licenses an original verb plus marker as syntax for an already parsed operator. Correct governed operands still require independent proof.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `operator` | 1 | ref to `expr.operator` | Opaque operator declaration, or list of eligible operator declarations. |
+| `verb` | 1 | string | Aligned verb spelling required by this source operator policy. |
+| `marker` | 1 | string | Aligned original relation marker required by this policy. |
+
+### `ground.answer_content_scope`
+
+A verified content region and its original presentation obligation. Independent or unresolved content clauses can still prevent authorization.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Exact original turn containing both the content and the presentation. |
+| `obligation` | 1 | ref to `sem.answer_obligation` | Exact presentation obligation on the original turn. |
+| `region` | 1 | ref to `tool.request_region_result` | Independently checked immutable content region. |
+| `clause` | 1 | ref to `syntax.clause` | Original clause anchoring the content request or literal query role. |
+| `nominal` | 1 | ref to `syntax.nominal` | Original presentation nominal. |
+| `presentation_clause` | 0–1 | ref to `syntax.clause` | Original independent clause consumed by the presentation. |
+| `presentation_relation` | 0–1 | ref to `syntax.relation` | Original relationship consumed by the presentation. |
+| `mixed` | 0–1 | ref to `syntax.nominal` | Original content nominal shared with presentation syntax, including an initial question marker the reader attached to the format command. Only a complete literal operation may consume this mixed shape. |
+| `kind` | 1 | ref to `sem.answer_kind` | Exact presentation kind reverified against the original structural and lexical shape. |
+| `content_span` | 1 | ref to `turn.lexical_span` | Unique aligned lexical anchor of the content clause, inside the verified prefix. |
+| `surface_relation` | 0–1 | ref to `sem.surface_relation` | Original relation and verified surface ownership when the format uses a marker edge. |
+
+### `ground.expression_surface`
+
+Original raw text or independently verified content prefix offered to SOP expression recognition.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Exact original turn whose coordinates and source are used. |
+| `source` | 1 | ref to `syntax.clause` | Original syntax clause that owns the request. |
+| `text` | 1 | string | Original source text at the declared interval. |
+| `scope` | 0–1 | ref to `ground.answer_content_scope` | Provisional original content-region proof. |
+
+### `ground.expression_parse`
+
+Read-only rejoin of request, exact original source, and the corresponding native parser result.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `request` | 1 | ref to `ground.expression` | Original grounded expression candidate. |
+| `result` | 1 | ref to `expr.parse_result` | Exact native parse result being authorized or verified. |
+| `root` | 1 | ref to `expr.node` | Exact root of the original neutral expression tree. |
+| `query` | 1 | ref to `tool.parse_expression_ir` | Original neutral parser invocation. |
+| `arity` | 1 | integer | Number of original neutral nodes declared by the parser. |
+
+### `ground.expression_supported_node`
+
+Evidence that an original neutral node has a supported typed interpretation and valid argument shape.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `result` | 1 | ref to `expr.parse_result` | Exact native parse result being authorized or verified. |
+| `node` | 1 | ref to `expr.node` | Original neutral node or complete node inventory as declared by the type. |
+
+### `ground.expression_operator_clause`
+
+An original nonfinite clause, marker, and exact left and right operand occurrences matched to a single ordered neutral operator node.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `result` | 1 | ref to `expr.parse_result` | Exact native parse result being authorized or verified. |
+| `source` | 1 | ref to `syntax.clause` | Original syntax clause that owns the request. |
+| `clause` | 1 | ref to `syntax.clause` | Original syntax clause verified for this role. |
+| `left` | 1 | ref to `syntax.nominal` | Exact left operand. |
+| `right` | 1 | ref to `syntax.nominal` | Exact right operand. |
+| `attachment` | 1 | ref to `syntax.relation` | Exact original edge attaching the operator clause. |
+| `argument` | 1 | ref to `syntax.relation` | Exact original operator-to-right-operand relation. |
+| `operator` | 1 | ref to `expr.node` | Opaque operator declaration, or list of eligible operator declarations. |
+| `policy` | 1 | ref to `ground.expression_clause_policy` | Declared source operator policy that licenses these roles. |
+
+### `ground.expression_node_map`
+
+Maps one authorized neutral node to its compiled arithmetic value node. A group or identity can share the child value node.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `result` | 1 | ref to `expr.parse_result` | Exact native parse result being authorized or verified. |
+| `node` | 1 | ref to `expr.node` | Original neutral node or complete node inventory as declared by the type. |
+| `value` | 1 | ref to `plan.arithmetic_node` | Compiled arithmetic node preserving the neutral operand order. |
+
+### `ground.expression_authority`
+
+Complete authorization to lower the verified expression after accounting for the current request and its supported syntax.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `request` | 1 | ref to `ground.expression` | Original grounded expression candidate. |
+| `result` | 1 | ref to `expr.parse_result` | Exact native parse result being authorized or verified. |
+| `root` | 1 | ref to `expr.node` | Exact root of the original neutral expression tree. |
+
+### `ground.answer_query_fragment_clause`
+
+A shallow query-word fragment already accounted for under the current content question.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Exact original turn whose coordinates and source are used. |
+| `clause` | 1 | ref to `syntax.clause` | Original syntax clause verified for this role. |
+| `fragment` | 1 | ref to `syntax.clause` | Original additional query-word fragment accounted for. |
+
+### `ground.expression_token_source`
+
+Same-turn evidence for exact token bytes and gap at their declared position in the ordered inventory.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `result` | 1 | ref to `expr.parse_result` | Exact native parse result being authorized or verified. |
+| `token` | 1 | ref to `expr.token` | Original token or complete token inventory as declared by the type. |
+
+### `ground.expression_reachable`
+
+One original neutral node reached from the original expression root through declared child ports.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `result` | 1 | ref to `expr.parse_result` | Exact native parse result being authorized or verified. |
+| `node` | 1 | ref to `expr.node` | Original neutral node or complete node inventory as declared by the type. |
+
+### `ground.expression_token_use`
+
+A single neutral node’s use of an original token.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `result` | 1 | ref to `expr.parse_result` | Exact native parse result being authorized or verified. |
+| `node` | 1 | ref to `expr.node` | Original neutral node or complete node inventory as declared by the type. |
+| `token` | 1 | ref to `expr.token` | Original token or complete token inventory as declared by the type. |
+
+### `ground.expression_ir_conflict`
+
+Neutral expression evidence that violates exact token ownership or the declared Pratt binding powers.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `result` | 1 | ref to `expr.parse_result` | Exact native parse result being authorized or verified. |
+
+### `ground.expression_inventory`
+
+Original neutral nodes reached from the root and the complete set of source-aligned and used tokens.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `result` | 1 | ref to `expr.parse_result` | Exact native parse result being authorized or verified. |
+| `node` | 1+ | ref to `expr.node` | Original neutral node or complete node inventory as declared by the type. |
+| `used` | 1+ | ref to `expr.token` | Complete inventory of token occurrences used by neutral nodes. |
+| `aligned` | 1+ | ref to `expr.token` | Complete inventory of source-aligned tokens. |
+
+### `ground.expression_operator_token`
+
+Rejoins an exact source operator token to the declared lexical alias and eligible opaque operator.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `result` | 1 | ref to `expr.parse_result` | Exact native parse result being authorized or verified. |
+| `token` | 1 | ref to `expr.token` | Original token or complete token inventory as declared by the type. |
+| `operator` | 1 | ref to `expr.operator` | Opaque operator declaration, or list of eligible operator declarations. |
+
+### `ground.expression_context`
+
+Inherited Pratt minimum for one reachable neutral node. Parentheses restart this context at zero.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `result` | 1 | ref to `expr.parse_result` | Exact native parse result being authorized or verified. |
+| `node` | 1 | ref to `expr.node` | Original neutral node or complete node inventory as declared by the type. |
+| `min_bp` | 1 | integer | Minimum inherited binding power for this neutral node. |
+
+### `ground.expression_node_proof`
+
+Published exact neutral node whose full typed tuple the planner checks again before arithmetic lowering.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `query` | 1 | ref to `tool.parse_expression_ir` | Original neutral parser invocation. |
+| `turn` | 1 | ref to `turn.input` | Exact original turn whose coordinates and source are used. |
+| `start` | 1 | integer | Inclusive absolute UTF-16 start in that turn. |
+| `end` | 1 | integer | Exclusive absolute UTF-16 end in that turn. |
+| `kind` | 1 | `literal`, `prefix`, `infix`, `group` | Neutral syntactic form. |
+| `token` | 1 | ref to `expr.token` | Original token or complete token inventory as declared by the type. |
+| `operator` | 0–1 | ref to `expr.operator` | Opaque operator declaration, or list of eligible operator declarations. |
+| `literal` | 0–1 | string | Declared or checked decimal value. |
+| `left` | 0–1 | ref to `expr.node` | Exact left operand. |
+| `right` | 0–1 | ref to `expr.node` | Exact right operand. |
+| `child` | 0–1 | ref to `expr.node` | Exact sole operand or grouped expression. |
+| `close` | 0–1 | ref to `expr.token` | Matching closing delimiter or its original token. |
+| `separator` | 0–1 | ref to `expr.token` | Declared infix separator or its original token. |
+| `result` | 1 | ref to `expr.parse_result` | Exact native parse result being authorized or verified. |
+| `origin` | 1 | ref to `expr.node` | Exact original native record checked by this proof. |
+
+### `ground.expression_token_proof`
+
+Published exact neutral lexical occurrence whose full typed tuple the planner checks again before arithmetic lowering.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `query` | 1 | ref to `tool.parse_expression_ir` | Original neutral parser invocation. |
+| `turn` | 1 | ref to `turn.input` | Exact original turn whose coordinates and source are used. |
+| `index` | 1 | integer | Zero-based index in the original token stream. |
+| `start` | 1 | integer | Inclusive absolute UTF-16 start in that turn. |
+| `end` | 1 | integer | Exclusive absolute UTF-16 end in that turn. |
+| `text` | 1 | string | Original source text at the declared interval. |
+| `gap` | 1 | string | Exact source bytes from the previous token’s end, or from expression start for the first token. |
+| `kind` | 1 | `literal`, `operator`, `open`, `close`, `separator` | Neutral syntactic form. |
+| `literal` | 0–1 | string | Declared or checked decimal value. |
+| `lexeme` | 0–1 | ref to `expr.lexeme` | Typed lexical declaration used for this spelling. |
+| `operator` | 0+ | ref to `expr.operator` | Opaque operator declaration, or list of eligible operator declarations. |
+| `result` | 1 | ref to `expr.parse_result` | Exact native parse result being authorized or verified. |
+| `origin` | 1 | ref to `expr.token` | Exact original native record checked by this proof. |
+
+### `ground.expression_replay_conflict`
+
+Indicates that a current neutral record disagrees with a validated record at the same address.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `result` | 1 | ref to `expr.parse_result` | Exact native parse result being authorized or verified. |
+
+### `ground.expression_verified`
+
+Seals the exact source expression, query, original root, and ordered token and node inventories for the planner.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `request` | 1 | ref to `ground.expression` | Original grounded expression candidate. |
+| `result` | 1 | ref to `expr.parse_result` | Exact native parse result being authorized or verified. |
+| `query` | 1 | ref to `tool.parse_expression_ir` | Original neutral parser invocation. |
+| `root` | 1 | ref to `expr.node` | Exact root of the original neutral expression tree. |
+| `turn` | 1 | ref to `turn.input` | Exact original turn whose coordinates and source are used. |
+| `source` | 1 | ref to `syntax.clause` | Original syntax clause that owns the request. |
+| `grammar` | 1 | ref to `expr.grammar` | Exact typed grammar used to parse this expression. |
+| `start` | 1 | integer | Inclusive absolute UTF-16 start in that turn. |
+| `end` | 1 | integer | Exclusive absolute UTF-16 end in that turn. |
+| `text` | 1 | string | Original source text at the declared interval. |
+| `node` | 1+ | ref to `expr.node` | Original neutral node or complete node inventory as declared by the type. |
+| `token` | 1+ | ref to `expr.token` | Original token or complete token inventory as declared by the type. |
+
+
+### `ground.expression_prelude_clause`
+
+Internal planner evidence that an original clause belongs to the bounded context before an admitted arithmetic question. The question boundary and context anchors must align to the current turn. A declarative, a closed topic fragment, or a closed nonfinite predicate attached to an already verified declarative can contribute context. An operator clause inside the expression still requires its own arithmetic proof.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `request` | 1 | ref to `ground.expression` | Grounded arithmetic request with the original question boundary. |
+| `clause` | 1 | ref to `syntax.clause` | Original context clause. |
+| `anchor` | 1 | ref to `turn.lexical_span` | Original predicate or discourse occurrence before the question. |
+| `parent` | 0–1 | ref to `syntax.clause` | Verified declarative governor of a nonfinite context predicate. |
+| `edge` | 0–1 | ref to `syntax.relation` | Original unmarked attachment for that predicate. |

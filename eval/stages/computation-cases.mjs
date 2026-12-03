@@ -1,4 +1,7 @@
 // Shared fixture data describes a completed semantic handoff.
+import { readFileSync } from 'node:fs';
+import { attrValues, attrFirst, parseSop, formatSop } from '../../src/core/sop.mjs';
+import { parseExpressionIr } from '../../src/runtime/expression-ir.mjs';
 import { verifiedPrefixInput } from './answer-obligation-cases.mjs';
 
 // The expected arithmetic order, sample results, and strings are specified
@@ -26,11 +29,41 @@ const fragmentBareFormat = wires(
   '@format syntax.clause form=fragment complement=$number',
   '@number syntax.nominal head="number" dependent="Just" dependent="the"',
 );
-const verifiedMath = (text, head, format, owner = 'format', relation = 'with', extra = '') =>
-  verifiedPrefixInput({
+const expressionPolicy = parseSop(readFileSync(new URL('../../knowledge/preferences/defaults/expression-grammar.sop', import.meta.url), 'utf8'));
+
+export function expressionHandoff(base, expression, sealed = true, policy = expressionPolicy) {
+  const [turn] = parseSop(base).filter(wire => wire.type === 'turn.input');
+  const original = attrFirst(turn, 'text');
+  const start = original.indexOf(expression);
+  if (start < 0) throw new Error('Missing authored expression in fixture');
+  const end = start + expression.length;
+  const fields = ' turn=$turn.input start=' + start + ' end=' + end + ' text=' + quote(expression);
+  const request = '@expr ground.expression source=$q input=$expression.english presentation=plain' + fields;
+  const operands = [turn, ...policy];
+  const [query] = parseSop('@query tool.parse_expression_ir grammar=$expression.english' + fields
+    + operands.map(wire => ' input=$' + wire.id).join(''));
+  const output = parseExpressionIr(operands, query).add;
+  const result = output.find(wire => wire.type === 'expr.parse_result');
+  if (attrFirst(result, 'status') !== 'parsed') throw new Error('Invalid authored expression in fixture');
+  const receipt = '@receipt.query exec.receipt scope=expression_analysis operation=tool.parse_expression_ir activation=query'
+    + output.map(wire => ' writes=' + wire.id).join('');
+  if (!sealed) return wires(base, request, formatSop([query, ...output]), receipt);
+  const verified = '@verified ground.expression_verified request=$expr result=$' + result.id + ' query=$query root=$'
+    + attrFirst(result, 'root') + ' source=$q grammar=$expression.english' + fields
+    + ['node', 'token'].flatMap(slot => attrValues(result, slot).map(id => ' ' + slot + '=$' + id)).join('');
+  const proofs = output.filter(wire => ['expr.node', 'expr.token'].includes(wire.type)).map(wire => ({
+    id: 'proof.' + wire.id,
+    type: 'ground.expression_' + wire.type.slice(5) + '_proof',
+    attrs: { ...wire.attrs, result: ['$' + result.id], origin: ['$' + wire.id] },
+  }));
+  return wires(base, request, formatSop([query, ...output, ...proofs]), receipt, verified);
+}
+
+const verifiedMath = (text, expression, head, format, owner = 'format', relation = 'with', extra = '') =>
+  expressionHandoff(verifiedPrefixInput({
     text, turn: 'turn.input', syntax: [question.replace('head="expression"', 'head=' + quote(head)), format, extra].filter(Boolean),
     owner, nominal: 'number', relation, kind: 'number', fragment: !relation,
-  });
+  }), expression);
 const arithmeticGoal = (root, presentation) => `@goal plan.arithmetic_goal root=$${root} presentation=${presentation}`;
 const literal = (id, text) => `@${id} plan.arithmetic_node op=literal literal=${quote(text)}`;
 const operation = (id, op, left, right) => `@${id} plan.arithmetic_node op=${op} left=$${left} right=$${right}`;
@@ -38,11 +71,11 @@ const arithmeticOrder = wires(literal('a', '12'), literal('b', '3'), literal('c'
   operation('denom', 'subtract', 'b', 'c'), operation('root', 'divide', 'a', 'denom'));
 
 example('syntax_to_plan', 'arithmetic-structure', 'grouped-ordered-division',
-  verifiedMath('What is 12 / (3 - 2)? Answer with only the number.', '12 / (3 - 2)', fullBareFormat),
+  verifiedMath('What is 12 / (3 - 2)? Answer with only the number.', '12 / (3 - 2)', '12 / (3 - 2)', fullBareFormat),
   wires(arithmeticGoal('root', 'plain'), arithmeticOrder));
 
 example('syntax_to_plan', 'arithmetic-structure', 'percent-composes',
-  wires(question, turn('What is 12.5% of 60?')),
+  expressionHandoff(wires(question, turn('What is 12.5% of 60?')), '12.5% of 60'),
   wires(arithmeticGoal('root', 'plain'), literal('rate', '12.5'), literal('hundred', '100'), literal('base', '60'),
     operation('ratio', 'divide', 'rate', 'hundred'), operation('root', 'multiply', 'ratio', 'base')));
 
@@ -52,7 +85,7 @@ example('syntax_to_plan', 'arithmetic-admission', 'unbound-precision',
 
 
 example('syntax_to_plan', 'arithmetic-structure', 'verified-number-only-fragment',
-  verifiedMath('What is 34 + 15? Just the number.', '34 + 15', fragmentBareFormat, 'format', null),
+  verifiedMath('What is 34 + 15? Just the number.', '34 + 15', '34 + 15', fragmentBareFormat, 'format', null),
   wires(arithmeticGoal('root', 'plain'), literal('left', '34'), literal('right', '15'),
     operation('root', 'add', 'left', 'right')));
 
@@ -63,12 +96,12 @@ const fusedFormat = wires(
 );
 
 example('syntax_to_plan', 'arithmetic-structure', 'explicit-format-fused-with-signed-expression',
-  verifiedMath('What is 34 + −15? Answer with only the number.', '34 + −15? Answer', fusedFormat, 'expression'),
+  verifiedMath('What is 34 + −15? Answer with only the number.', '34 + −15', '34 + −15? Answer', fusedFormat, 'expression'),
   wires(arithmeticGoal('root', 'plain'), literal('left', '34'), literal('zero', '0'), literal('magnitude', '15'),
     operation('negative', 'subtract', 'zero', 'magnitude'), operation('root', 'add', 'left', 'negative')));
 
 example('syntax_to_plan', 'arithmetic-structure', 'explicit-fused-format-with-math-fragment',
-  verifiedMath('What is (34 + 15) / 7? Answer with only the number.', '34 + 15) / 7? Answer', fusedFormat, 'expression', 'with',
+  verifiedMath('What is (34 + 15) / 7? Answer with only the number.', '(34 + 15) / 7', '34 + 15) / 7? Answer', fusedFormat, 'expression', 'with',
     '@other syntax.clause form=fragment complement=$what'),
   wires(arithmeticGoal('root', 'plain'), literal('left', '34'), literal('right', '15'),
     literal('divisor', '7'), operation('sum', 'add', 'left', 'right'),
@@ -99,7 +132,7 @@ example('syntax_to_plan', 'arithmetic-admission', 'extra-reader-clause-does-not-
 const expressionContext = wires(
   question,
   '@expr ground.expression source=$q input=$grammar text="12 / (3 - 2)" presentation=bare',
-  '@grammar ground.expression_grammar words="{}"',
+  '@grammar expr.grammar',
   arithmeticGoal('root', 'bare') + ' source=$expr',
   arithmeticOrder,
 );
@@ -258,3 +291,56 @@ example('realization', 'sequence-template-rendering', 'retain-differences-and-po
   reply('result', 'chosen', 'sequence_no_model', 'Differences: 2, 7, 5. What rule gives position 7?'));
 
 export { cases as computationCases };
+
+const inspectionText = 'What is 13 plus 29?';
+const inspection = wires(question, turn(inspectionText));
+const parsed = expressionHandoff(inspection, '13 plus 29', false);
+const neutralExpected = formatSop(parseSop(parsed).filter(wire => wire.type.startsWith('expr.')).map(wire => {
+  const { query, ...attrs } = wire.attrs;
+  return { ...wire, attrs };
+}));
+example('expression_analysis', 'arithmetic-neutral-ir', 'isolated-parser-publishes-only-the-original-neutral-tree',
+  inspection, neutralExpected);
+
+const handoff = expressionHandoff(inspection, '13 plus 29');
+const sealedExpected = formatSop(parseSop(handoff).filter(wire =>
+  ['ground.expression_verified', 'ground.expression_token_proof', 'ground.expression_node_proof'].includes(wire.type)));
+example('expression_validation', 'arithmetic-neutral-ir', 'seals-exact-ordered-operator-and-operands',
+  parsed, sealedExpected);
+
+example('expression_validation', 'arithmetic-neutral-ir', 'matching-ids-do-not-license-a-different-operand',
+  formatSop(parseSop(parsed).map(wire => ['query.token.2', 'query.node.1'].includes(wire.id)
+    ? { ...wire, attrs: { ...wire.attrs, literal: ['"22"'] } } : wire)), '');
+
+const customLexeme = parseSop('@fixture.join expr.lexeme surface="join" operator=$expr.operator.plus')[0];
+const customGrammar = expressionPolicy.find(wire => wire.type === 'expr.grammar');
+const customDefault = { ...customGrammar, attrs: { ...customGrammar.attrs,
+  lexeme: [...customGrammar.attrs.lexeme, '$fixture.join'] } };
+const customPolicy = expressionPolicy.map(wire => wire.id === customGrammar.id ? customDefault : wire).concat(customLexeme);
+const customRequest = wires(question, turn('What is 13 join 29?'));
+const customNeutral = expressionHandoff(customRequest, '13 join 29', false, customPolicy);
+const customSetup = formatSop([customDefault, customLexeme]);
+const customOutput = formatSop(parseSop(customNeutral).filter(wire => wire.type.startsWith('expr.')).map(wire => {
+  const { query, ...attrs } = wire.attrs;
+  return { ...wire, attrs };
+}));
+example('expression_analysis', 'arithmetic-neutral-ir', 'an-unfamiliar-operator-alias-only-needs-a-grammar-declaration',
+  wires(customRequest, customSetup), customOutput);
+cases.at(-1).withoutDefaults = [customGrammar.id];
+
+example('expression_validation', 'arithmetic-neutral-ir', 'without-an-operator-map-the-neutral-tree-cannot-authorize-a-plan',
+  wires(customNeutral, customSetup), '');
+cases.at(-1).withoutDefaults = [customGrammar.id, 'expression.map.plus'];
+
+const symbolLexeme = parseSop('@fixture.symbol_join expr.lexeme surface="@ join2" operator=$expr.operator.plus')[0];
+const symbolGrammar = { ...customGrammar, attrs: { ...customGrammar.attrs,
+  lexeme: [...customGrammar.attrs.lexeme, '$fixture.symbol_join'] } };
+const symbolPolicy = expressionPolicy.map(wire => wire.id === customGrammar.id ? symbolGrammar : wire).concat(symbolLexeme);
+const symbolRequest = wires(question, turn('What is 13@join2 29?'));
+const symbolNeutral = expressionHandoff(symbolRequest, '13@join2 29', false, symbolPolicy);
+const symbolSealed = expressionHandoff(symbolRequest, '13@join2 29', true, symbolPolicy);
+const symbolExpected = formatSop(parseSop(symbolSealed).filter(wire =>
+  ['ground.expression_verified', 'ground.expression_token_proof', 'ground.expression_node_proof'].includes(wire.type)));
+example('expression_validation', 'arithmetic-neutral-ir', 'a-declared-symbol-and-identifier-alias-can-be-adjacent',
+  wires(symbolNeutral, formatSop([symbolGrammar, symbolLexeme])), symbolExpected);
+cases.at(-1).withoutDefaults = [customGrammar.id];

@@ -6,7 +6,7 @@
 | semantic | Source-linked mentions, candidate antecedents, grammatical role evidence, selected reference, original-span answer obligations and tentative surface-relation ownership. | Semantic SOP stage in this repository |
 | data | Attributed descriptions (`kb.record`), entity-to-entity assertions (`kb.edge`), and source-linked name mappings (`kb.label`). The release catalog identifies the source and license. | Mechanical source adapters |
 | planning | Grounded goals, method settings, refined steps, and operation-specific plan contracts | SOP stage rules |
-| execution | Stage dependencies, graph rules, budgets, native bindings, invocations, results and evidence, including extraction spans, complete answer projections and physical effect checks | Stage loader, interpreter and tools |
+| execution | Stage dependencies, graph rules, budgets, native bindings, invocations, results and evidence, including neutral expression tokens/trees, exact validation proofs, extraction spans, complete answer projections and physical effect checks | Stage loader, interpreter and tools |
 | dialogue | Controlled Natural Language (CNL) template selection, rendering and the delivered English reply | Result selection and realization |
 
 The stage program explicitly declares the types each interpreter can read and write. One validator loads the participating types so it can check references across boundaries. Graph rules undergo a second check against the stage signature before execution.

@@ -1,0 +1,9 @@
+@expression.replay_node graph.rule stage=2
+  when="ground.expression_node_proof result=?result origin=?origin query=?query turn=?turn start=?start end=?end kind=?kind token=?token all.operator=?operator all.left=?left all.right=?right all.child=?child all.close=?close all.separator=?separator all.literal=?literal"
+  unless="expr.node id=?origin query=?query turn=?turn start=?start end=?end kind=?kind token=?token all.operator=?operator all.left=?left all.right=?right all.child=?child all.close=?close all.separator=?separator all.literal=?literal"
+  emit="ground.expression_replay_conflict ref.result=?result"
+
+@expression.replay_token graph.rule stage=2
+  when="ground.expression_token_proof result=?result origin=?origin query=?query turn=?turn index=?index start=?start end=?end text=?text gap=?gap kind=?kind all.lexeme=?lexeme all.operator=?operator all.literal=?literal"
+  unless="expr.token id=?origin query=?query turn=?turn index=?index start=?start end=?end text=?text gap=?gap kind=?kind all.lexeme=?lexeme all.operator=?operator all.literal=?literal"
+  emit="ground.expression_replay_conflict ref.result=?result"

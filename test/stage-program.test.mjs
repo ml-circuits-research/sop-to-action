@@ -51,7 +51,9 @@ test('public wire stages preserve exact bindings from syntax through the CNL rep
   const session = await openSession(t);
   const turn = await session.turn('What is ALDER Station?', { captureStages: true });
   assert.deepEqual(turn.stages.map(({ name, status }) => [name, status]), [
-    ['syntax_to_semantics', 'quiescent'], ['syntax_to_plan', 'quiescent'],
+    ['syntax_to_semantics', 'quiescent'],
+    ['expression_analysis', 'quiescent'], ['expression_validation', 'quiescent'],
+    ['syntax_to_plan', 'quiescent'],
     ['plan_refinement', 'quiescent'],
     ['plan_to_tool', 'quiescent'],
     ['tool_execution', 'quiescent'], ['effect_verification', 'quiescent'],
@@ -92,12 +94,12 @@ test('public wire stages preserve exact bindings from syntax through the CNL rep
   assert.deepEqual(['kind', 'text', 'turn', 'reply_id', 'evidence_id'].map(key => attrFirst(artifact, key)),
     ['description', turn.reply, '1', reply.id, result.id]);
   const unsupported = await session.turn('Summarize', { captureStages: true });
-  const previous = single(parseSop(unsupported.stages[0].input), 'session.artifact');
+  const previous = single(parseSop(unsupported.stages.find(({ name }) => name === 'syntax_to_semantics').input), 'session.artifact');
   assert.equal(previous.id, 'carry.1.' + artifact.id);
   assert.deepEqual(previous.attrs, artifact.attrs);
   assert.equal(unsupported.stages.find(({ name }) => name === 'session_export').outputCount, 0);
   const subsequent = await session.turn('Summarize', { captureStages: true });
-  assert.equal(parseSop(subsequent.stages[0].input).some(({ type }) => type === 'session.artifact'), false);
+  assert.equal(parseSop(subsequent.stages.find(({ name }) => name === 'syntax_to_semantics').input).some(({ type }) => type === 'session.artifact'), false);
 });
 
 test('an unsupported imperative produces an explicit reply without executing a lookup', async (t) => {

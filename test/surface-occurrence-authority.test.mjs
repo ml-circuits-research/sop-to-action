@@ -183,7 +183,7 @@ test('scoped literal arithmetic uses the verified content region and keeps unrel
   assert.ok(!changed.outputs.some(wire => /^plan\.(?:goal|arithmetic_goal)$/u.test(wire.type)));
 });
 
-test('a verified presentation scope alone cannot account for a nonfinite arithmetic operator', async () => {
+test('the projected presentation scope coexists with an independently owned nonfinite operator', async () => {
   const text = 'What is 72 divided by 8? Answer with just the number.';
   const turn = await run(text, nonfiniteArithmetic);
   const input = planningInput(turn);
@@ -193,6 +193,12 @@ test('a verified presentation scope alone cannot account for a nonfinite arithme
   assert.equal(attrFirst(relation, 'parser_owner'), parserOwner.id);
   assert.equal(attrFirst(relation, 'surface_owner'), surfaceOwner.id);
   assert.equal(attrFirst(one(input, 'tool.request_region_result', verifyOccurrence), 'text'), 'What is 72 divided by 8? ');
-  assert.ok(!turn.circuit.wires.some(wire => /^plan\.(?:goal|arithmetic_goal)$/u.test(wire.type)));
-  assert.notEqual(turn.reply, '9');
+  const operator = one(turn.circuit.wires, 'ground.expression_operator_clause');
+  const clause = one(input, 'syntax.clause', wire => attrFirst(wire, 'form') === 'nonfinite');
+  const argument = one(input, 'syntax.relation', wire => attrFirst(wire, 'marker') === 'by');
+  assert.equal(attrFirst(operator, 'clause'), clause.id);
+  assert.equal(attrFirst(operator, 'argument'), argument.id);
+  assert.equal(attrFirst(operator, 'left'), parserOwner.id);
+  assert.equal(attrFirst(operator, 'right'), surfaceOwner.id);
+  assert.equal(turn.reply, '9');
 });

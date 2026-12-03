@@ -1,0 +1,10 @@
+@expression.map.plus ground.expression_operation operator=$expr.operator.plus form=binary primitive=add
+@expression.map.minus ground.expression_operation operator=$expr.operator.minus form=binary primitive=subtract
+@expression.map.times ground.expression_operation operator=$expr.operator.times form=binary primitive=multiply
+@expression.map.divide ground.expression_operation operator=$expr.operator.divide form=binary primitive=divide
+@expression.map.positive ground.expression_operation operator=$expr.operator.positive form=identity
+@expression.map.negative ground.expression_operation operator=$expr.operator.negative form=prefix_left primitive=subtract constant="0"
+@expression.map.pct ground.expression_operation operator=$expr.operator.pct form=preprocess_left primitive=multiply preparatory=divide constant="100"
+
+@expression.surface.division ground.expression_clause_policy operator=$expr.operator.divide verb="divided" marker="by"
+@expression.surface.multiplication ground.expression_clause_policy operator=$expr.operator.times verb="multiplied" marker="by"

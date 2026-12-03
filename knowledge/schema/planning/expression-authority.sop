@@ -1,0 +1,120 @@
+@ground.expression_operation core.type of=ground.expression_operation closed=true
+@ground.expression_operation.operator core.slot of=ground.expression_operation key=operator kind=ref type=expr.operator required=true
+@ground.expression_operation.form core.slot of=ground.expression_operation key=form enum=binary enum=identity enum=prefix_left enum=preprocess_left required=true
+@ground.expression_operation.primitive core.slot of=ground.expression_operation key=primitive enum=add enum=subtract enum=multiply enum=divide
+@ground.expression_operation.preparatory core.slot of=ground.expression_operation key=preparatory enum=add enum=subtract enum=multiply enum=divide
+@ground.expression_operation.constant core.slot of=ground.expression_operation key=constant kind=string
+
+@ground.expression_clause_policy core.type of=ground.expression_clause_policy closed=true
+@ground.expression_clause_policy.operator core.slot of=ground.expression_clause_policy key=operator kind=ref type=expr.operator required=true
+@ground.expression_clause_policy.verb core.slot of=ground.expression_clause_policy key=verb kind=string required=true
+@ground.expression_clause_policy.marker core.slot of=ground.expression_clause_policy key=marker kind=string required=true
+
+@ground.answer_content_scope core.type of=ground.answer_content_scope closed=true extends=ground.answer_scope
+
+@ground.expression_surface core.type of=ground.expression_surface closed=true
+@ground.expression_surface.turn core.slot of=ground.expression_surface key=turn kind=ref type=turn.input required=true
+@ground.expression_surface.source core.slot of=ground.expression_surface key=source kind=ref type=syntax.clause required=true
+@ground.expression_surface.text core.slot of=ground.expression_surface key=text kind=string required=true
+@ground.expression_surface.scope core.slot of=ground.expression_surface key=scope kind=ref type=ground.answer_content_scope
+
+@ground.expression_parse core.type of=ground.expression_parse closed=true
+@ground.expression_parse.request core.slot of=ground.expression_parse key=request kind=ref type=ground.expression required=true
+@ground.expression_parse.result core.slot of=ground.expression_parse key=result kind=ref type=expr.parse_result required=true
+@ground.expression_parse.root core.slot of=ground.expression_parse key=root kind=ref type=expr.node required=true
+@ground.expression_parse.query core.slot of=ground.expression_parse key=query kind=ref type=tool.parse_expression_ir required=true
+@ground.expression_parse.arity core.slot of=ground.expression_parse key=arity kind=integer required=true
+
+@ground.expression_supported_node core.type of=ground.expression_supported_node closed=true
+@ground.expression_supported_node.result core.slot of=ground.expression_supported_node key=result kind=ref type=expr.parse_result required=true
+@ground.expression_supported_node.node core.slot of=ground.expression_supported_node key=node kind=ref type=expr.node required=true
+
+@ground.expression_operator_clause core.type of=ground.expression_operator_clause closed=true
+@ground.expression_operator_clause.result core.slot of=ground.expression_operator_clause key=result kind=ref type=expr.parse_result required=true
+@ground.expression_operator_clause.source core.slot of=ground.expression_operator_clause key=source kind=ref type=syntax.clause required=true
+@ground.expression_operator_clause.clause core.slot of=ground.expression_operator_clause key=clause kind=ref type=syntax.clause required=true
+@ground.expression_operator_clause.left core.slot of=ground.expression_operator_clause key=left kind=ref type=syntax.nominal required=true
+@ground.expression_operator_clause.right core.slot of=ground.expression_operator_clause key=right kind=ref type=syntax.nominal required=true
+@ground.expression_operator_clause.attachment core.slot of=ground.expression_operator_clause key=attachment kind=ref type=syntax.relation required=true
+@ground.expression_operator_clause.argument core.slot of=ground.expression_operator_clause key=argument kind=ref type=syntax.relation required=true
+@ground.expression_operator_clause.operator core.slot of=ground.expression_operator_clause key=operator kind=ref type=expr.node required=true
+@ground.expression_operator_clause.policy core.slot of=ground.expression_operator_clause key=policy kind=ref type=ground.expression_clause_policy required=true
+
+@ground.expression_node_map core.type of=ground.expression_node_map closed=true
+@ground.expression_node_map.result core.slot of=ground.expression_node_map key=result kind=ref type=expr.parse_result required=true
+@ground.expression_node_map.node core.slot of=ground.expression_node_map key=node kind=ref type=expr.node required=true
+@ground.expression_node_map.value core.slot of=ground.expression_node_map key=value kind=ref type=plan.arithmetic_node required=true
+
+@ground.expression_authority core.type of=ground.expression_authority closed=true
+@ground.expression_authority.request core.slot of=ground.expression_authority key=request kind=ref type=ground.expression required=true
+@ground.expression_authority.result core.slot of=ground.expression_authority key=result kind=ref type=expr.parse_result required=true
+@ground.expression_authority.root core.slot of=ground.expression_authority key=root kind=ref type=expr.node required=true
+
+@ground.answer_query_fragment_clause core.type of=ground.answer_query_fragment_clause closed=true
+@ground.answer_query_fragment_clause.turn core.slot of=ground.answer_query_fragment_clause key=turn kind=ref type=turn.input required=true
+@ground.answer_query_fragment_clause.clause core.slot of=ground.answer_query_fragment_clause key=clause kind=ref type=syntax.clause required=true
+@ground.answer_query_fragment_clause.fragment core.slot of=ground.answer_query_fragment_clause key=fragment kind=ref type=syntax.clause required=true
+
+@ground.expression_token_source core.type of=ground.expression_token_source closed=true
+@ground.expression_token_source.result core.slot of=ground.expression_token_source key=result kind=ref type=expr.parse_result required=true
+@ground.expression_token_source.token core.slot of=ground.expression_token_source key=token kind=ref type=expr.token required=true
+
+@ground.expression_reachable core.type of=ground.expression_reachable closed=true
+@ground.expression_reachable.result core.slot of=ground.expression_reachable key=result kind=ref type=expr.parse_result required=true
+@ground.expression_reachable.node core.slot of=ground.expression_reachable key=node kind=ref type=expr.node required=true
+
+@ground.expression_token_use core.type of=ground.expression_token_use closed=true
+@ground.expression_token_use.result core.slot of=ground.expression_token_use key=result kind=ref type=expr.parse_result required=true
+@ground.expression_token_use.node core.slot of=ground.expression_token_use key=node kind=ref type=expr.node required=true
+@ground.expression_token_use.token core.slot of=ground.expression_token_use key=token kind=ref type=expr.token required=true
+
+@ground.expression_ir_conflict core.type of=ground.expression_ir_conflict closed=true
+@ground.expression_ir_conflict.result core.slot of=ground.expression_ir_conflict key=result kind=ref type=expr.parse_result required=true
+
+@ground.expression_inventory core.type of=ground.expression_inventory closed=true
+@ground.expression_inventory.result core.slot of=ground.expression_inventory key=result kind=ref type=expr.parse_result required=true
+@ground.expression_inventory.node core.slot of=ground.expression_inventory key=node kind=ref type=expr.node required=true many=true
+@ground.expression_inventory.used core.slot of=ground.expression_inventory key=used kind=ref type=expr.token required=true many=true
+@ground.expression_inventory.aligned core.slot of=ground.expression_inventory key=aligned kind=ref type=expr.token required=true many=true
+
+@ground.expression_operator_token core.type of=ground.expression_operator_token closed=true
+@ground.expression_operator_token.result core.slot of=ground.expression_operator_token key=result kind=ref type=expr.parse_result required=true
+@ground.expression_operator_token.token core.slot of=ground.expression_operator_token key=token kind=ref type=expr.token required=true
+@ground.expression_operator_token.operator core.slot of=ground.expression_operator_token key=operator kind=ref type=expr.operator required=true
+
+@ground.expression_context core.type of=ground.expression_context closed=true
+@ground.expression_context.result core.slot of=ground.expression_context key=result kind=ref type=expr.parse_result required=true
+@ground.expression_context.node core.slot of=ground.expression_context key=node kind=ref type=expr.node required=true
+@ground.expression_context.min_bp core.slot of=ground.expression_context key=min_bp kind=integer min=0 max=1000 required=true
+
+@ground.expression_node_proof core.type of=ground.expression_node_proof extends=expr.node closed=true
+@ground.expression_node_proof.result core.slot of=ground.expression_node_proof key=result kind=ref type=expr.parse_result required=true
+@ground.expression_node_proof.origin core.slot of=ground.expression_node_proof key=origin kind=ref type=expr.node required=true
+
+@ground.expression_token_proof core.type of=ground.expression_token_proof extends=expr.token closed=true
+@ground.expression_token_proof.result core.slot of=ground.expression_token_proof key=result kind=ref type=expr.parse_result required=true
+@ground.expression_token_proof.origin core.slot of=ground.expression_token_proof key=origin kind=ref type=expr.token required=true
+
+@ground.expression_replay_conflict core.type of=ground.expression_replay_conflict closed=true
+@ground.expression_replay_conflict.result core.slot of=ground.expression_replay_conflict key=result kind=ref type=expr.parse_result required=true
+
+@ground.expression_verified core.type of=ground.expression_verified closed=true
+@ground.expression_verified.request core.slot of=ground.expression_verified key=request kind=ref type=ground.expression required=true
+@ground.expression_verified.result core.slot of=ground.expression_verified key=result kind=ref type=expr.parse_result required=true
+@ground.expression_verified.query core.slot of=ground.expression_verified key=query kind=ref type=tool.parse_expression_ir required=true
+@ground.expression_verified.root core.slot of=ground.expression_verified key=root kind=ref type=expr.node required=true
+@ground.expression_verified.turn core.slot of=ground.expression_verified key=turn kind=ref type=turn.input required=true
+@ground.expression_verified.source core.slot of=ground.expression_verified key=source kind=ref type=syntax.clause required=true
+@ground.expression_verified.grammar core.slot of=ground.expression_verified key=grammar kind=ref type=expr.grammar required=true
+@ground.expression_verified.start core.slot of=ground.expression_verified key=start kind=integer min=0 required=true
+@ground.expression_verified.end core.slot of=ground.expression_verified key=end kind=integer min=1 required=true
+@ground.expression_verified.text core.slot of=ground.expression_verified key=text kind=string required=true
+@ground.expression_verified.node core.slot of=ground.expression_verified key=node kind=ref type=expr.node required=true many=true
+@ground.expression_verified.token core.slot of=ground.expression_verified key=token kind=ref type=expr.token required=true many=true
+
+@ground.expression_prelude_clause core.type of=ground.expression_prelude_clause closed=true
+@ground.expression_prelude_clause.request core.slot of=ground.expression_prelude_clause key=request kind=ref type=ground.expression required=true
+@ground.expression_prelude_clause.clause core.slot of=ground.expression_prelude_clause key=clause kind=ref type=syntax.clause required=true
+@ground.expression_prelude_clause.anchor core.slot of=ground.expression_prelude_clause key=anchor kind=ref type=turn.lexical_span required=true
+@ground.expression_prelude_clause.parent core.slot of=ground.expression_prelude_clause key=parent kind=ref type=syntax.clause
+@ground.expression_prelude_clause.edge core.slot of=ground.expression_prelude_clause key=edge kind=ref type=syntax.relation

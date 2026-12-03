@@ -15,6 +15,8 @@ const digest = (value) => createHash('sha256').update(JSON.stringify(value)).dig
 const unique = (items) => [...new Set(items)].sort();
 
 const layerScope = {
+  expression_analysis: 'Nominates an exact original expression interval and parses it using typed SOP grammar declarations. Outputs are neutral source-linked tokens and syntax trees, including explicit invalid or budget results. No arithmetic plan is authorized here.',
+  expression_validation: 'Checks neutral token/node source custody, complete inventory, declared operator mappings and inherited binding-power legality. Sealed evidence is read-only in planning; current raw tuples must still match. Syntax role and whole-request authorization belong to planning.',
   syntax_to_semantics: 'Projects typed mention and reference evidence before planning. Structural examples measure supported shapes, explicit ambiguity and refusal to invent antecedents. Empty advisory output can still permit other planning methods.',
   syntax_to_plan: 'Grounds supported clauses, bounded computations, text transformations, and formal request constraints. Fixtures seed syntax, so reader recall, ambiguity, and general discourse grounding need separate evaluation.',
   plan_refinement: 'Chooses methods and retains ordered bindings or selectors. The fixture families measure declared refinements and their controls. Open-ended goal decomposition and conversational carry-over need separate evaluation.',

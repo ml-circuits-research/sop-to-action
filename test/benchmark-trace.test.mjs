@@ -45,7 +45,9 @@ function one(wires, type) {
 function inspect(turn, status, template) {
   assert.equal(turn.meta.status, status);
   assert.deepEqual(turn.stages.map(({ name, status }) => [name, status]), [
-    ['syntax_to_semantics', 'quiescent'], ['syntax_to_plan', 'quiescent'],
+    ['syntax_to_semantics', 'quiescent'],
+    ['expression_analysis', 'quiescent'], ['expression_validation', 'quiescent'],
+    ['syntax_to_plan', 'quiescent'],
     ['plan_refinement', 'quiescent'],
     ['plan_to_tool', 'quiescent'],
     ['tool_execution', 'quiescent'], ['effect_verification', 'quiescent'],

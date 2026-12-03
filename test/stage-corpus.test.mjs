@@ -10,6 +10,8 @@ test('the deterministic corpus passes at every production wire boundary', () => 
   assert.equal(new Set(cases.map(({ id }) => id)).size, cases.length);
   assert.deepEqual(report.stages.map(({ stage }) => stage).sort(), [
     'effect_verification',
+    'expression_analysis',
+    'expression_validation',
     'plan_refinement',
     'plan_to_tool',
     'realization',
