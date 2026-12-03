@@ -1,0 +1,42 @@
+# Keep preference local to a licensed event and to directly owned ports.
+@event_preference.direct graph.rule
+  when="sem.interpretation_outcome turn=?turn status=goal_hypotheses goal=?goal clause=?clause syntax=?nominal"
+  when="sem.request_goal id=?goal turn=?turn clause=?clause candidate=?candidate"
+  when="sem.native_event_frame id=?event turn=?turn goal=?goal clause=?clause candidate=?candidate frame=?frame status=hypothesis"
+  when="sem.command_frame id=?frame"
+  when="sem.native_event_role id=?role event=?event requirement=?requirement role=?role_name status=alternatives port=?port"
+  when="sem.command_role_requirement id=?requirement frame=?frame role=?role_name port_kind=direct_complement"
+  when="sem.native_event_port id=?port event=?event requirement=?requirement nominal=?nominal kind=direct_complement attachment=direct"
+  when="syntax.clause id=?clause complement=?nominal"
+  when="syntax.nominal id=?nominal count.head=1"
+  unless="syntax.clause subject=?nominal"
+  unless="syntax.clause different.id=?clause complement=?nominal"
+  unless="syntax.relation to=?nominal"
+  unless="syntax.coordination conjunct=?nominal"
+  emit="ground.event_preference_direct ref.event=?event ref.turn=?turn ref.clause=?clause ref.role=?role role_name=?role_name ref.frame=?frame ref.port=?port ref.nominal=?nominal"
+
+@event_preference.personal graph.rule stage=1
+  when="ground.event_preference_direct id=?direct nominal=?nominal"
+  when="syntax.nominal id=?nominal head=?head"
+  when="source.conversation_pronoun slot=head form=personal surface=?head"
+  emit="ground.event_preference_personal ref.direct=?direct"
+
+@event_preference.anchored graph.rule stage=2
+  when="ground.event_preference_direct id=?direct turn=?turn clause=?clause nominal=?nominal"
+  when="sem.conversation_role id=?anchor turn=?turn current=?current clause=?clause owner=?clause nominal=?nominal port=complement slot=head form=personal status=anchored_role participant=?participant entry=?entry voice=?voice surface=?surface person=first number=singular perspective=speaker"
+  when="dialogue.current id=?current speaker=?participant"
+  when="source.conversation_voice id=?voice speaker=?participant"
+  when="source.conversation_pronoun id=?entry slot=head form=personal person=first number=singular surface=?surface"
+  when="syntax.nominal id=?nominal head=?surface"
+  emit="ground.event_preference_anchor ref.direct=?direct ref.anchor=?anchor"
+
+@event_preference.compare graph.rule stage=3
+  when="sem.event_role_preference_policy id=?policy frame_key=?frame role=?role_name favored_class=?class disfavored_class=anchored_personal_head"
+  when="ground.event_preference_direct id=?favored event=?event role=?role frame=?frame role_name=?role_name port=?favored_port nominal=?nominal"
+  when="ground.event_preference_direct id=?alternative event=?event role=?role frame=?frame role_name=?role_name port=?alternative_port different.nominal=?nominal"
+  when="ground.event_preference_anchor direct=?alternative anchor=?anchor"
+  when="syntax.nominal id=?nominal fold.head=?head"
+  when="sem.event_role_preference_head_class id=?class fold.member=?head"
+  unless="ground.event_preference_personal direct=?favored"
+  unless="sem.conversation_role nominal=?nominal slot=head form=personal"
+  emit="sem.native_event_role_preference ref.event=?event ref.role=?role ref.favored_port=?favored_port ref.alternative_port=?alternative_port ref.anchor=?anchor ref.policy=?policy ref.head_class=?class status=advisory"
