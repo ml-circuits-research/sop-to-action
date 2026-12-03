@@ -26,3 +26,18 @@ expectation: "negative"
 @question syntax.nominal head="What"
 @property syntax.nominal dependent="its" head="capital"
 ```
+
+## Checks
+
+### Required
+
+```sop
+@mention sem.mention turn=$turn nominal=$property span=$span role=possessor token="its"
+@site sem.reference_site turn=$turn mention=$mention governor=$ask binding=possessive_role
+```
+
+### Forbidden
+
+```sop
+@unlicensed sem.reference turn=$turn
+```
