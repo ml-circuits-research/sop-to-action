@@ -1,0 +1,14 @@
+@source.reply.standard sem.source_answer_policy answer=$answer.policy separator="." separator=";" separator="," separator="and"
+
+@source.reply.verb sem.source_answer_slot domain=policy key=verbs
+@source.reply.marker sem.source_answer_slot domain=marker
+@source.reply.quantity sem.source_answer_slot domain=policy key=quantity
+@source.reply.only sem.source_answer_slot domain=policy key=only
+@source.reply.definite sem.source_answer_slot domain=policy key=definite
+@source.reply.head sem.source_answer_slot domain=kind key=head
+@source.reply.descriptor sem.source_answer_slot domain=kind key=descriptor kind_optional=true
+@source.reply.terminal sem.source_answer_slot domain=terminal terminal=$source.slot.terminal
+
+@source.reply.exact sem.source_answer_form mode=exact slot=$source.reply.verb slot=$source.reply.marker slot=$source.reply.quantity slot=$source.reply.descriptor slot=$source.reply.head slot=$source.reply.terminal
+@source.reply.leading_only sem.source_answer_form slot=$source.reply.verb slot=$source.reply.marker slot=$source.reply.only slot=$source.reply.definite slot=$source.reply.descriptor slot=$source.reply.head slot=$source.reply.terminal
+@source.reply.trailing_only sem.source_answer_form slot=$source.reply.verb slot=$source.reply.marker slot=$source.reply.definite slot=$source.reply.descriptor slot=$source.reply.head slot=$source.reply.only slot=$source.reply.terminal

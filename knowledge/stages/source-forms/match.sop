@@ -83,19 +83,27 @@
   when="ground.source_slot_use id=?use cursor=?cursor slot=?slot next=?next"
   emit="ground.source_cursor ref.turn=?turn ref.result=?result ref.form=?form ref.frame=?frame next=?next refs.remaining=?rest refs.use=?uses ref.use=?use"
 
-@source.complete_unary graph.rule stage=4
-  when="ground.source_cursor turn=?turn result=?result form=?form frame=?frame next=?length count.remaining=0 all.use=?uses"
-  when="source.scan_result id=?result count.item=?length count.region=1"
+@source.content_unary graph.rule stage=4
+  when="ground.source_cursor turn=?turn result=?result form=?form frame=?frame next=?end count.remaining=0 all.use=?uses last.use=?last_use"
+  when="source.scan_result id=?result count.region=1"
   when="sem.action_frame id=?frame mapping=?mapping count.marked=0"
   when="sem.action_port_map id=?mapping family=text operation=?operation inside.operation=\"repeat reverse\" first=?first_role count.second=0"
   when="ground.source_slot_use inside.id=?uses role=?first_role region=?first"
-  emit="ground.source_application ref.turn=?turn ref.result=?result ref.form=?form ref.frame=?frame ref.mapping=?mapping operation=?operation ref.first=?first"
+  when="ground.source_slot_use id=?last_use item=?last"
+  emit="ground.source_content end=?end ref.last=?last ref.turn=?turn ref.result=?result ref.form=?form ref.frame=?frame ref.mapping=?mapping operation=?operation ref.first=?first"
 
-@source.complete_binary graph.rule stage=4
-  when="ground.source_cursor turn=?turn result=?result form=?form frame=?frame next=?length count.remaining=0 all.use=?uses"
-  when="source.scan_result id=?result count.item=?length count.region=2"
+@source.content_binary graph.rule stage=4
+  when="ground.source_cursor turn=?turn result=?result form=?form frame=?frame next=?end count.remaining=0 all.use=?uses last.use=?last_use"
+  when="source.scan_result id=?result count.region=2"
   when="sem.action_frame id=?frame mapping=?mapping count.marked=1"
   when="sem.action_port_map id=?mapping family=text operation=count first=?first_role second=?second_role"
   when="ground.source_slot_use inside.id=?uses role=?first_role region=?first"
   when="ground.source_slot_use inside.id=?uses role=?second_role region=?second different.region=?first"
-  emit="ground.source_application ref.turn=?turn ref.result=?result ref.form=?form ref.frame=?frame ref.mapping=?mapping operation=count ref.first=?first ref.second=?second"
+  when="ground.source_slot_use id=?last_use item=?last"
+  emit="ground.source_content end=?end ref.last=?last ref.turn=?turn ref.result=?result ref.form=?form ref.frame=?frame ref.mapping=?mapping operation=count ref.first=?first ref.second=?second"
+
+
+@source.complete_plain_application graph.rule stage=6
+  when="ground.source_content turn=?turn result=?result form=?form frame=?frame mapping=?mapping operation=?operation first=?first all.second=?second end=?end"
+  when="source.scan_result id=?result count.item=?end"
+  emit="ground.source_application ref.turn=?turn ref.result=?result ref.form=?form ref.frame=?frame ref.mapping=?mapping operation=?operation ref.first=?first refs.second=?second"

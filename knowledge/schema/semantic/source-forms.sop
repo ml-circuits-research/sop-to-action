@@ -105,3 +105,11 @@
 @ground.source_occurrence_owner.prior core.slot of=ground.source_occurrence_owner key=prior kind=ref type=source.occurrence required=true
 @ground.source_tape_seal.query core.slot of=ground.source_tape_seal key=query kind=ref type=tool.scan_source required=true
 @ground.source_tape_seal.input core.slot of=ground.source_tape_seal key=input kind=ref many=true required=true
+
+
+@sem.source_application.obligation core.slot of=sem.source_application key=obligation kind=ref type=sem.source_answer_obligation
+@ground.source_text_payload.obligation core.slot of=ground.source_text_payload key=obligation kind=ref type=sem.source_answer_obligation
+
+@ground.source_content core.type of=ground.source_content extends=sem.source_application closed=true
+@ground.source_content.end core.slot of=ground.source_content key=end kind=integer min=1 required=true
+@ground.source_content.last core.slot of=ground.source_content key=last kind=ref type=source.item required=true

@@ -60,8 +60,8 @@
 
 @plan.answer_projection core.type of=plan.answer_projection closed=true
 @plan.answer_projection.value core.slot of=plan.answer_projection key=value kind=string required=true
-@plan.answer_projection.scope core.slot of=plan.answer_projection key=scope kind=ref type=ground.answer_scope required=true
-@plan.answer_projection.obligation core.slot of=plan.answer_projection key=obligation kind=ref type=sem.answer_obligation required=true
+@plan.answer_projection.scope core.slot of=plan.answer_projection key=scope kind=ref type=ground.answer_scope type=ground.source_answer_scope required=true
+@plan.answer_projection.obligation core.slot of=plan.answer_projection key=obligation kind=ref type=sem.answer_obligation type=sem.source_answer_obligation required=true
 @plan.answer_projection.profile core.slot of=plan.answer_projection key=profile kind=ref type=tool.answer_projection_profile required=true
 @plan.answer_projection.step core.slot of=plan.answer_projection key=step kind=ref type=plan.step type=plan.arithmetic_step type=plan.text_step required=true
 @plan.answer_projection.source core.slot of=plan.answer_projection key=source kind=ref type=tool.result type=tool.arithmetic_value type=tool.text_result required=true
@@ -74,7 +74,7 @@
 @ground.answer_input.exempt_clause core.slot of=ground.answer_input key=exempt_clause kind=ref type=syntax.clause many=true
 
 @ground.answer_query_fragment core.type of=ground.answer_query_fragment closed=true
-@ground.answer_query_fragment.scope core.slot of=ground.answer_query_fragment key=scope kind=ref type=ground.answer_scope required=true
+@ground.answer_query_fragment.scope core.slot of=ground.answer_query_fragment key=scope kind=ref type=ground.answer_scope type=ground.source_answer_scope required=true
 @ground.answer_query_fragment.clause core.slot of=ground.answer_query_fragment key=clause kind=ref type=syntax.clause required=true
 
 @ground.answer_clause_anchor core.type of=ground.answer_clause_anchor closed=true

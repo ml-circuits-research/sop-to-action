@@ -6,18 +6,7 @@
   when="plan.text_goal id=?goal syntax=?clause count.source_application=0 count.source_seal=0 mode=?mode text=?text argument=?argument"
   emit="plan.text_step ref.goal=?goal mode=?mode string.text=?text string.argument=?argument"
 
-@text.prepare_unary_source graph.rule
-  when="plan.text_goal id=?goal count.syntax=0 source=?turn source_application=?authority source_seal=?seal mode=?mode text=?text count.argument=0"
-  when="sem.source_application id=?authority turn=?turn operation=?mode result=?result first=?first count.second=0"
-  when="ground.source_tape_seal id=?seal turn=?turn result=?result region=?first"
-  when="source.literal_region id=?first result=?result turn=?turn text=?text"
-  emit="plan.text_step ref.goal=?goal mode=?mode string.text=?text"
-
-@text.prepare_binary_source graph.rule
-  when="plan.text_goal id=?goal count.syntax=0 source=?turn source_application=?authority source_seal=?seal mode=?mode text=?text argument=?argument"
-  when="sem.source_application id=?authority turn=?turn operation=?mode result=?result first=?first second=?second"
-  when="ground.source_tape_seal id=?seal turn=?turn result=?result region=?first"
-  when="source.literal_region id=?first result=?result turn=?turn text=?text"
-  when="ground.source_tape_seal id=?seal turn=?turn result=?result region=?second"
-  when="source.literal_region id=?second result=?result turn=?turn text=?argument"
-  emit="plan.text_step ref.goal=?goal mode=?mode string.text=?text string.argument=?argument"
+@text.prepare_source graph.rule
+  when="ground.source_goal_binding goal=?goal"
+  when="plan.text_goal id=?goal mode=?mode text=?text all.argument=?arguments"
+  emit="plan.text_step ref.goal=?goal mode=?mode string.text=?text strings.argument=?arguments"

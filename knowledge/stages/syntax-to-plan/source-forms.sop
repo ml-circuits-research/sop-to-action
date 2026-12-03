@@ -61,18 +61,18 @@
 
 @source.bind_unary_payload graph.rule stage=7
   when="ground.source_usable result=?result"
-  when="ground.source_application turn=?turn result=?result form=?form frame=?frame mapping=?mapping operation=?mode first=?first count.second=0"
-  when="sem.source_application turn=?turn result=?result form=?form frame=?frame mapping=?mapping operation=?mode first=?first count.second=0"
+  when="ground.source_application turn=?turn result=?result form=?form frame=?frame mapping=?mapping operation=?mode first=?first count.second=0 all.obligation=?obligations"
+  when="sem.source_application turn=?turn result=?result form=?form frame=?frame mapping=?mapping operation=?mode first=?first count.second=0 all.obligation=?obligations"
   when="source.literal_region id=?first result=?result turn=?turn text=?text"
-  emit="ground.source_text_payload ref.turn=?turn ref.result=?result ref.first=?first mode=?mode string.text=?text"
+  emit="ground.source_text_payload ref.turn=?turn ref.result=?result ref.first=?first refs.obligation=?obligations mode=?mode string.text=?text"
 
 @source.bind_binary_payload graph.rule stage=7
   when="ground.source_usable result=?result"
-  when="ground.source_application turn=?turn result=?result form=?form frame=?frame mapping=?mapping operation=?mode first=?first second=?second"
-  when="sem.source_application turn=?turn result=?result form=?form frame=?frame mapping=?mapping operation=?mode first=?first second=?second"
+  when="ground.source_application turn=?turn result=?result form=?form frame=?frame mapping=?mapping operation=?mode first=?first second=?second all.obligation=?obligations"
+  when="sem.source_application turn=?turn result=?result form=?form frame=?frame mapping=?mapping operation=?mode first=?first second=?second all.obligation=?obligations"
   when="source.literal_region id=?first result=?result turn=?turn text=?text"
   when="source.literal_region id=?second result=?result turn=?turn text=?argument"
-  emit="ground.source_text_payload ref.turn=?turn ref.result=?result ref.first=?first ref.second=?second mode=?mode string.text=?text string.argument=?argument"
+  emit="ground.source_text_payload ref.turn=?turn ref.result=?result ref.first=?first ref.second=?second refs.obligation=?obligations mode=?mode string.text=?text string.argument=?argument"
 
 @source.competing_forms graph.rule stage=21
   when="ground.source_text_payload id=?first turn=?turn result=?result"
@@ -101,26 +101,36 @@
   unless="tool.action_source_value id=?old turn=?turn codec=quoted container_start=?start container_end=?end"
   emit="ground.source_plan_conflict ref.turn=?turn ref.result=?result"
 
-@source.withdraw_legacy_plan graph.rule stage=23
+@source.competing_legacy_format graph.rule stage=21
+  when="ground.source_text_payload turn=?turn result=?result obligation=?obligation"
+  when="sem.source_answer_obligation id=?obligation turn=?turn result=?result kind=?kind"
+  when="plan.text_goal source=?turn syntax=?clause"
+  when="ground.answer_scope turn=?turn clause=?clause different.kind=?kind"
+  emit="ground.source_plan_conflict ref.turn=?turn ref.result=?result"
+
+@source.answer_scope graph.rule stage=22
+  when="ground.source_text_payload turn=?turn result=?result first=?first all.second=?second mode=?mode obligation=?obligation"
+  when="sem.source_answer_obligation id=?obligation turn=?turn result=?result kind=?kind content_last=?last separator=?separator all.item=?items"
+  when="ground.source_tape_seal id=?seal turn=?turn result=?result"
+  collect="sem.source_application turn=?turn result=?result first=?first all.second=?second operation=?mode obligation=?obligation as=?sources"
+  unless="ground.source_plan_conflict turn=?turn result=?result"
+  emit="ground.source_answer_scope ref.turn=?turn ref.result=?result refs.application=?sources ref.obligation=?obligation ref.kind=?kind ref.seal=?seal ref.content_last=?last ref.separator=?separator refs.item=?items"
+
+@source.publish_goal graph.rule stage=23
+  when="ground.source_text_payload turn=?turn result=?result first=?first all.second=?second mode=?mode text=?text all.argument=?arguments all.obligation=?obligations"
+  when="ground.source_tape_seal id=?seal turn=?turn result=?result"
+  collect="sem.source_application turn=?turn result=?result first=?first all.second=?second operation=?mode all.obligation=?obligations as=?sources"
+  collect="ground.source_answer_scope turn=?turn result=?result inside.obligation=?obligations as=?scopes"
+  collect="ground.source_answer_scope turn=?turn result=?result inside.obligation=?obligations project=obligation as=?scoped"
+  collect="plan.text_goal source=?turn mode=?mode text=?text all.argument=?arguments project=application as=?legacy"
+  unless="ground.source_plan_conflict turn=?turn result=?result"
+  unless="sem.source_answer_obligation inside.id=?obligations outside.id=?scoped"
+  emit="plan.text_goal ref.source=?turn refs.source_application=?sources ref.source_seal=?seal ref.source_first=?first refs.source_second=?second refs.source_scope=?scopes refs.legacy_application=?legacy mode=?mode string.text=?text strings.argument=?arguments"
+
+@source.withdraw_legacy_plan graph.rule stage=24
   when="ground.source_application turn=?turn"
   when="plan.text_goal id=?legacy source=?turn count.source_application=0"
   consume=?legacy
-
-@source.publish_unary_goal graph.rule stage=22
-  when="ground.source_text_payload turn=?turn result=?result first=?first count.second=0 mode=?mode text=?text"
-  when="ground.source_tape_seal id=?seal turn=?turn result=?result"
-  collect="sem.source_application turn=?turn result=?result first=?first count.second=0 operation=?mode as=?sources"
-  collect="plan.text_goal source=?turn mode=?mode text=?text count.argument=0 project=application as=?legacy"
-  unless="ground.source_plan_conflict turn=?turn result=?result"
-  emit="plan.text_goal ref.source=?turn refs.source_application=?sources ref.source_seal=?seal refs.legacy_application=?legacy mode=?mode string.text=?text"
-
-@source.publish_binary_goal graph.rule stage=22
-  when="ground.source_text_payload turn=?turn result=?result first=?first second=?second mode=?mode text=?text argument=?argument"
-  when="ground.source_tape_seal id=?seal turn=?turn result=?result"
-  collect="sem.source_application turn=?turn result=?result first=?first second=?second operation=?mode as=?sources"
-  collect="plan.text_goal source=?turn mode=?mode text=?text argument=?argument project=application as=?legacy"
-  unless="ground.source_plan_conflict turn=?turn result=?result"
-  emit="plan.text_goal ref.source=?turn refs.source_application=?sources ref.source_seal=?seal refs.legacy_application=?legacy mode=?mode string.text=?text string.argument=?argument"
 
 @source.trailing_residual graph.rule stage=8
   when="ground.source_cursor turn=?turn result=?result form=?form frame=?frame next=?index count.remaining=0"

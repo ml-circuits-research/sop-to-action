@@ -1,0 +1,70 @@
+@sem.source_answer_policy core.type of=sem.source_answer_policy closed=true
+@sem.source_answer_policy.answer core.slot of=sem.source_answer_policy key=answer kind=ref type=sem.answer_policy required=true
+@sem.source_answer_policy.separator core.slot of=sem.source_answer_policy key=separator kind=string required=true many=true
+
+@sem.source_answer_form core.type of=sem.source_answer_form closed=true
+@sem.source_answer_form.slot core.slot of=sem.source_answer_form key=slot kind=ref type=sem.source_answer_slot required=true many=true
+@sem.source_answer_form.mode core.slot of=sem.source_answer_form key=mode enum=exact enum=only
+
+@sem.source_answer_slot core.type of=sem.source_answer_slot closed=true
+@sem.source_answer_slot.domain core.slot of=sem.source_answer_slot key=domain enum=policy enum=kind enum=marker enum=terminal required=true
+@sem.source_answer_slot.key core.slot of=sem.source_answer_slot key=key kind=atom
+@sem.source_answer_slot.kind_optional core.slot of=sem.source_answer_slot key=kind_optional kind=boolean
+@sem.source_answer_slot.terminal core.slot of=sem.source_answer_slot key=terminal kind=ref type=sem.source_slot
+
+@ground.source_answer_cursor core.type of=ground.source_answer_cursor closed=true
+@ground.source_answer_cursor.content core.slot of=ground.source_answer_cursor key=content kind=ref type=ground.source_content required=true
+@ground.source_answer_cursor.form core.slot of=ground.source_answer_cursor key=form kind=ref type=sem.source_answer_form required=true
+@ground.source_answer_cursor.policy core.slot of=ground.source_answer_cursor key=policy kind=ref type=sem.source_answer_policy required=true
+@ground.source_answer_cursor.kind core.slot of=ground.source_answer_cursor key=kind kind=ref type=sem.answer_kind required=true
+@ground.source_answer_cursor.separator core.slot of=ground.source_answer_cursor key=separator kind=ref type=source.item required=true
+@ground.source_answer_cursor.next core.slot of=ground.source_answer_cursor key=next kind=integer min=0 required=true
+@ground.source_answer_cursor.remaining core.slot of=ground.source_answer_cursor key=remaining kind=ref type=sem.source_answer_slot many=true
+@ground.source_answer_cursor.item core.slot of=ground.source_answer_cursor key=item kind=ref type=source.item many=true
+
+@ground.source_answer_word core.type of=ground.source_answer_word closed=true
+@ground.source_answer_word.cursor core.slot of=ground.source_answer_word key=cursor kind=ref type=ground.source_answer_cursor required=true
+@ground.source_answer_word.word core.slot of=ground.source_answer_word key=word kind=string required=true
+
+@sem.source_answer_obligation core.type of=sem.source_answer_obligation closed=true
+@sem.source_answer_obligation.turn core.slot of=sem.source_answer_obligation key=turn kind=ref type=turn.input required=true
+@sem.source_answer_obligation.result core.slot of=sem.source_answer_obligation key=result kind=ref type=source.scan_result required=true
+@sem.source_answer_obligation.policy core.slot of=sem.source_answer_obligation key=policy kind=ref type=sem.source_answer_policy required=true
+@sem.source_answer_obligation.kind core.slot of=sem.source_answer_obligation key=kind kind=ref type=sem.answer_kind required=true
+@sem.source_answer_obligation.content_last core.slot of=sem.source_answer_obligation key=content_last kind=ref type=source.item required=true
+@sem.source_answer_obligation.separator core.slot of=sem.source_answer_obligation key=separator kind=ref type=source.item required=true
+@sem.source_answer_obligation.item core.slot of=sem.source_answer_obligation key=item kind=ref type=source.item required=true many=true
+
+@ground.source_answer_scope core.type of=ground.source_answer_scope closed=true
+@ground.source_answer_scope.turn core.slot of=ground.source_answer_scope key=turn kind=ref type=turn.input required=true
+@ground.source_answer_scope.result core.slot of=ground.source_answer_scope key=result kind=ref type=source.scan_result required=true
+@ground.source_answer_scope.application core.slot of=ground.source_answer_scope key=application kind=ref type=sem.source_application required=true many=true
+@ground.source_answer_scope.obligation core.slot of=ground.source_answer_scope key=obligation kind=ref type=sem.source_answer_obligation required=true
+@ground.source_answer_scope.kind core.slot of=ground.source_answer_scope key=kind kind=ref type=sem.answer_kind required=true
+@ground.source_answer_scope.seal core.slot of=ground.source_answer_scope key=seal kind=ref type=ground.source_tape_seal required=true
+
+@ground.answer_projection_authority core.type of=ground.answer_projection_authority closed=true
+@ground.answer_projection_authority.projection core.slot of=ground.answer_projection_authority key=projection kind=ref type=plan.answer_projection required=true
+@ground.answer_projection_authority.turn core.slot of=ground.answer_projection_authority key=turn kind=ref type=turn.input required=true
+@ground.answer_projection_authority.kind core.slot of=ground.answer_projection_authority key=kind kind=ref type=sem.answer_kind required=true
+@ground.source_answer_scope.content_last core.slot of=ground.source_answer_scope key=content_last kind=ref type=source.item required=true
+@ground.source_answer_scope.separator core.slot of=ground.source_answer_scope key=separator kind=ref type=source.item required=true
+@ground.source_answer_scope.item core.slot of=ground.source_answer_scope key=item kind=ref type=source.item required=true many=true
+
+@ground.source_goal_scope core.type of=ground.source_goal_scope closed=true
+@ground.source_goal_scope.goal core.slot of=ground.source_goal_scope key=goal kind=ref type=plan.text_goal required=true
+@ground.source_goal_scope.application core.slot of=ground.source_goal_scope key=application kind=ref type=sem.source_application required=true
+@ground.source_goal_scope.scope core.slot of=ground.source_goal_scope key=scope kind=ref type=ground.source_answer_scope
+
+@ground.source_goal_binding core.type of=ground.source_goal_binding closed=true
+@ground.source_goal_binding.goal core.slot of=ground.source_goal_binding key=goal kind=ref type=plan.text_goal required=true
+@ground.source_goal_binding.application core.slot of=ground.source_goal_binding key=application kind=ref type=sem.source_application required=true
+@ground.source_goal_binding.scope core.slot of=ground.source_goal_binding key=scope kind=ref type=ground.source_answer_scope
+
+@ground.answer_format_request core.type of=ground.answer_format_request closed=true
+@ground.answer_format_request.turn core.slot of=ground.answer_format_request key=turn kind=ref type=turn.input required=true
+
+
+@ground.source_goal_region core.type of=ground.source_goal_region closed=true
+@ground.source_goal_region.goal core.slot of=ground.source_goal_region key=goal kind=ref type=plan.text_goal required=true
+@ground.source_goal_region.region core.slot of=ground.source_goal_region key=region kind=ref type=source.literal_region required=true

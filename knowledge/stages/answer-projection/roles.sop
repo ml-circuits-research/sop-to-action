@@ -48,3 +48,15 @@
   when="tool.text_result id=?source step=?step status=found count.value=1 value=?value"
   unless="tool.text_result step=?step different.id=?source"
   emit="plan.answer_projection ref.scope=?scope ref.obligation=?obligation ref.profile=?profile ref.step=?step ref.source=?source string.value=?value"
+
+@answer.source_text_result graph.rule
+  when="ground.source_goal_binding goal=?goal scope=?scope"
+  when="ground.source_answer_scope id=?scope obligation=?obligation kind=?kind"
+  when="sem.source_answer_obligation id=?obligation kind=?kind"
+  when="plan.answer_capability kind=?kind profile=?profile"
+  when="tool.answer_projection_profile id=?profile source_type=tool.text_result"
+  when="plan.text_goal id=?goal source_scope=?scope mode=?mode text=?text all.argument=?arguments"
+  when="plan.text_step id=?step goal=?goal mode=?mode text=?text all.argument=?arguments"
+  when="tool.text_result id=?source step=?step status=found count.value=1 value=?value"
+  unless="tool.text_result step=?step different.id=?source"
+  emit="plan.answer_projection ref.scope=?scope ref.obligation=?obligation ref.profile=?profile ref.step=?step ref.source=?source string.value=?value"

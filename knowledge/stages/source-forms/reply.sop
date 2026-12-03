@@ -1,0 +1,85 @@
+# Continue a completed action fragment at a declared separator. Reply slots
+# only see the outside tape, and the exact suffix must close the original turn.
+@source.reply_start graph.rule stage=5
+  when="ground.source_content id=?content turn=?turn result=?result end=?index last=?last"
+  when="source.item id=?last turn=?turn result=?result kind=literal"
+  when="source.item id=?separator turn=?turn result=?result index=?index next.index=?next fold.text=?word"
+  when="sem.source_answer_policy id=?policy answer=?answer separator=?word"
+  when="source.item turn=?turn result=?result index=?next next.index=?marker_index kind=word fold.text=?verb"
+  when="source.item turn=?turn result=?result index=?marker_index next.index=?lead_index kind=word"
+  when="source.item turn=?turn result=?result index=?lead_index kind=word fold.text=?lead_word"
+  when="sem.answer_policy id=?answer verbs=?verbs"
+  when="graph.value_class id=?verbs member=?verb"
+  when="sem.source_answer_form id=?form all.slot=?slots adjacent.slot=\"?verb_slot ?marker_slot\" adjacent.slot=\"?marker_slot ?lead_slot\""
+  when="sem.source_answer_slot id=?verb_slot domain=policy key=verbs"
+  when="sem.source_answer_slot id=?marker_slot domain=marker"
+  when="sem.source_answer_slot id=?lead_slot domain=policy key=?lead_key"
+  when="sem.answer_policy id=?answer field.var.lead_key=?lead_class"
+  when="graph.value_class id=?lead_class member=?lead_word"
+  when="sem.answer_kind id=?kind mode=?mode head=?head"
+  when="source.item turn=?turn result=?result kind=word fold.text=?head index=?head_index"
+  when="source.item id=?separator less.index=?head_index"
+  unless="sem.source_answer_form id=?form mode=?required different.mode=?mode"
+  emit="ground.source_answer_cursor ref.content=?content ref.form=?form ref.policy=?policy ref.kind=?kind ref.separator=?separator next=?next refs.remaining=?slots"
+
+@source.reply_policy_word graph.rule stage=5
+  when="ground.source_answer_cursor id=?cursor policy=?policy first.remaining=?slot"
+  when="sem.source_answer_slot id=?slot domain=policy key=?key"
+  when="sem.source_answer_policy id=?policy answer=?answer"
+  when="sem.answer_policy id=?answer field.var.key=?class"
+  when="graph.value_class id=?class member=?word"
+  emit="ground.source_answer_word ref.cursor=?cursor string.word=?word"
+
+@source.reply_kind_word graph.rule stage=5
+  when="ground.source_answer_cursor id=?cursor kind=?kind first.remaining=?slot"
+  when="sem.source_answer_slot id=?slot domain=kind key=?key"
+  when="sem.answer_kind id=?kind field.var.key=?word"
+  emit="ground.source_answer_word ref.cursor=?cursor string.word=?word"
+
+@source.reply_marker graph.rule stage=5
+  when="ground.source_answer_cursor id=?cursor kind=?kind policy=?policy first.remaining=?slot"
+  when="sem.source_answer_slot id=?slot domain=marker"
+  when="sem.source_answer_policy id=?policy answer=?answer"
+  when="sem.answer_policy id=?answer markers=?markers"
+  when="graph.value_class id=?markers member=?word"
+  when="sem.answer_kind id=?kind marker=?word"
+  emit="ground.source_answer_word ref.cursor=?cursor string.word=?word"
+
+@source.reply_terminal graph.rule stage=5
+  when="ground.source_answer_cursor id=?cursor first.remaining=?slot"
+  when="sem.source_answer_slot id=?slot domain=terminal terminal=?terminal"
+  when="sem.source_slot id=?terminal word=?word"
+  emit="ground.source_answer_word ref.cursor=?cursor string.word=?word"
+
+@source.reply_advance graph.rule stage=5
+  when="ground.source_answer_cursor id=?cursor content=?content form=?form policy=?policy kind=?kind separator=?separator next=?index rest.remaining=?rest all.item=?items"
+  when="ground.source_answer_word cursor=?cursor word=?word"
+  when="ground.source_content id=?content turn=?turn result=?result"
+  when="source.item id=?item turn=?turn result=?result index=?index next.index=?next fold.text=?word inside.kind=\"word punct\""
+  when="source.scan_result id=?result item=?item"
+  emit="ground.source_answer_cursor ref.content=?content ref.form=?form ref.policy=?policy ref.kind=?kind ref.separator=?separator next=?next refs.remaining=?rest refs.item=?items ref.item=?item"
+
+@source.reply_skip_absent_descriptor graph.rule stage=5
+  when="ground.source_answer_cursor content=?content form=?form policy=?policy kind=?kind separator=?separator next=?index first.remaining=?slot rest.remaining=?rest all.item=?items"
+  when="sem.source_answer_slot id=?slot domain=kind key=?key kind_optional=true"
+  when="sem.answer_kind id=?kind count.field.var.key=0"
+  emit="ground.source_answer_cursor ref.content=?content ref.form=?form ref.policy=?policy ref.kind=?kind ref.separator=?separator next=?index refs.remaining=?rest refs.item=?items"
+
+@source.reply_skip_terminal graph.rule stage=5
+  when="ground.source_answer_cursor content=?content form=?form policy=?policy kind=?kind separator=?separator next=?index first.remaining=?slot rest.remaining=?rest all.item=?items"
+  when="sem.source_answer_slot id=?slot domain=terminal terminal=?terminal"
+  when="sem.source_slot id=?terminal optional=true"
+  emit="ground.source_answer_cursor ref.content=?content ref.form=?form ref.policy=?policy ref.kind=?kind ref.separator=?separator next=?index refs.remaining=?rest refs.item=?items"
+
+@source.reply_obligation graph.rule stage=6
+  when="ground.source_answer_cursor content=?content form=?grammar policy=?policy kind=?kind separator=?separator next=?end count.remaining=0 all.item=?items"
+  when="ground.source_content id=?content turn=?turn result=?result last=?last"
+  when="source.scan_result id=?result count.item=?end"
+  emit="sem.source_answer_obligation ref.turn=?turn ref.result=?result ref.policy=?policy ref.kind=?kind ref.content_last=?last ref.separator=?separator refs.item=?items"
+
+@source.reply_application graph.rule stage=6
+  when="ground.source_answer_cursor content=?content form=?grammar policy=?policy kind=?kind separator=?separator next=?end count.remaining=0 all.item=?items"
+  when="ground.source_content id=?content turn=?turn result=?result form=?form frame=?frame mapping=?mapping operation=?operation first=?first all.second=?second last=?last"
+  when="source.scan_result id=?result count.item=?end"
+  when="sem.source_answer_obligation id=?obligation turn=?turn result=?result policy=?policy kind=?kind content_last=?last separator=?separator all.item=?items"
+  emit="ground.source_application ref.turn=?turn ref.result=?result ref.form=?form ref.frame=?frame ref.mapping=?mapping operation=?operation ref.first=?first refs.second=?second ref.obligation=?obligation"

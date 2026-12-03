@@ -1,3 +1,3 @@
-@source.publish_application graph.rule stage=5
-  when="ground.source_application turn=?turn result=?result form=?form frame=?frame mapping=?mapping operation=?operation first=?first all.second=?second"
-  emit="sem.source_application ref.turn=?turn ref.result=?result ref.form=?form ref.frame=?frame ref.mapping=?mapping operation=?operation ref.first=?first refs.second=?second"
+@source.publish_application graph.rule stage=7
+  when="ground.source_application turn=?turn result=?result form=?form frame=?frame mapping=?mapping operation=?operation first=?first all.second=?second all.obligation=?obligation"
+  emit="sem.source_application ref.turn=?turn ref.result=?result ref.form=?form ref.frame=?frame ref.mapping=?mapping operation=?operation ref.first=?first refs.second=?second refs.obligation=?obligation"

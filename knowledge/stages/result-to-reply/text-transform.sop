@@ -2,10 +2,22 @@
   when="tool.text_result id=?result status=?status"
   when="cnl.template id=?template scope=text_transform status=?status"
   unless="ground.answer_scope"
+  unless="ground.source_answer_scope"
   emit="cnl.render ref.input=?result ref.input=?template"
 
 @text.scoped_failure graph.rule
   when="ground.answer_scope"
   when="tool.text_result id=?result status=?status different.status=found"
+  when="cnl.template id=?template scope=text_transform status=?status"
+  emit="cnl.render ref.input=?result ref.input=?template"
+
+
+@text.source_scoped_failure graph.rule
+  when="ground.source_goal_binding goal=?goal scope=?scope"
+  when="plan.text_goal id=?goal source_scope=?scope mode=?mode text=?text all.argument=?arguments"
+  when="plan.text_step id=?step goal=?goal mode=?mode text=?text all.argument=?arguments"
+  when="tool.text_transform id=?activation count.input=1 input=?step"
+  when="tool.text_result id=?result step=?step status=?status different.status=found"
+when="exec.receipt scope=tool_execution operation=tool.text_transform activation=?activation writes=?result"
   when="cnl.template id=?template scope=text_transform status=?status"
   emit="cnl.render ref.input=?result ref.input=?template"

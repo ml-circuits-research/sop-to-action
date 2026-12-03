@@ -1311,6 +1311,9 @@ Inherits `plan.text_payload` and adds provenance references.
 | `source_application` | 0+ | ref to `sem.source_application` | Complete declared source forms that agree on exact action and ordered quote intervals. |
 | `source_seal` | 0–1 | ref to `ground.source_tape_seal` | Required validation evidence for the source-form authority path. |
 | `legacy_application` | 0+ | ref to `ground.application_authority` | Independent syntax-backed application that agreed on the same literal intervals and result. |
+| `source_first` | 0–1 | ref to `source.literal_region` | Frozen original literal region in the first tool port. |
+| `source_second` | 0–1 | ref to `source.literal_region` | Frozen original literal region in the second tool port. |
+| `source_scope` | 0–1 | ref to `ground.source_answer_scope` | Frozen source-backed reply scope, when the request includes a presentation requirement. |
 
 ### `ground.text_candidate`
 
@@ -1327,6 +1330,9 @@ Internal grounding candidate. Inherits all `plan.text_goal` slots and adds none.
 | `source_application` | 0+ | ref to `sem.source_application` | Complete declared source forms that agree on exact action and ordered quote intervals. |
 | `source_seal` | 0–1 | ref to `ground.source_tape_seal` | Required validation evidence for the source-form authority path. |
 | `legacy_application` | 0+ | ref to `ground.application_authority` | Independent syntax-backed application that agreed on the same literal intervals and result. |
+| `source_first` | 0–1 | ref to `source.literal_region` | Frozen original literal region in the first tool port. |
+| `source_second` | 0–1 | ref to `source.literal_region` | Frozen original literal region in the second tool port. |
+| `source_scope` | 0–1 | ref to `ground.source_answer_scope` | Frozen source-backed reply scope, when the request includes a presentation requirement. |
 
 ### `plan.text_step`
 
@@ -3870,8 +3876,8 @@ Links one authorized content step and its exact raw result to a compatible prese
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
 | `value` | 1 | string | Exact raw answer value. |
-| `scope` | 1 | ref to `ground.answer_scope` | Verified wrapper around the original content request. |
-| `obligation` | 1 | ref to `sem.answer_obligation` | Exact presentation obligation on the original turn. |
+| `scope` | 1 | ref to `ground.answer_scope` or `ground.source_answer_scope` | Verified wrapper around the original content request. |
+| `obligation` | 1 | ref to `sem.answer_obligation` or `sem.source_answer_obligation` | Exact presentation obligation on the original turn. |
 | `profile` | 1 | ref to `tool.answer_projection_profile` | Typed result profile specifying how the projection is verified. |
 | `step` | 1 | ref to `plan.step`, `plan.arithmetic_step`, `plan.text_step` | Exact content step selected for this operation. |
 | `source` | 1 | ref to `tool.result`, `tool.arithmetic_value`, `tool.text_result` | Exact original typed result and value being presented. |
@@ -5350,6 +5356,7 @@ Provisional complete source-form interpretation with the original physical role 
 | `operation` | 1 | `repeat`, `reverse`, `count` | Selected text operation. |
 | `first` | 1 | ref to `source.literal_region` | First aligned token position or first region in declared tool-port order. |
 | `second` | 0–1 | ref to `source.literal_region` | Second literal region in declared tool-port order, when present. |
+| `obligation` | 0–1 | ref to `sem.source_answer_obligation` | Complete reply obligation carried by this authority. |
 
 ### `ground.source_application`
 
@@ -5365,6 +5372,7 @@ Internal reconstruction of a complete source-form interpretation. Inherits its f
 | `operation` | 1 | `repeat`, `reverse`, `count` | Selected text operation. |
 | `first` | 1 | ref to `source.literal_region` | First aligned token position or first region in declared tool-port order. |
 | `second` | 0–1 | ref to `source.literal_region` | Second literal region in declared tool-port order, when present. |
+| `obligation` | 0–1 | ref to `sem.source_answer_obligation` | Complete reply obligation carried by this authority. |
 
 ### `ground.source_tape_seal`
 
@@ -5517,6 +5525,7 @@ Internal candidate payload assembled from a fully verified source form and its e
 | `result` | 1 | ref to `source.scan_result` | Original native source-scan result. |
 | `first` | 1 | ref to `source.literal_region` | First aligned token position or first region in declared tool-port order. |
 | `second` | 0–1 | ref to `source.literal_region` | Second literal region in declared tool-port order, when present. |
+| `obligation` | 0–1 | ref to `sem.source_answer_obligation` | Complete reply obligation carried by this authority. |
 
 ### `ground.source_plan_conflict`
 
@@ -5550,3 +5559,154 @@ Internal planner evidence that the complete current source field matches the nat
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
 | `prior` | 1 | ref to `source.occurrence` | Original occurrence snapshot compared to the independent recheck. |
+
+## Source-backed reply composition
+
+### `ground.source_content`
+
+Completed action fragment with its exact final item and the first unconsumed tape position.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Original unmodified conversation turn. |
+| `result` | 1 | ref to `source.scan_result` | Original physical scan whose item addresses define the interpretation. |
+| `form` | 1 | ref to `sem.source_form` | Declared grammar form. |
+| `frame` | 1 | ref to `sem.action_frame` | Declared frame evidence. |
+| `mapping` | 1 | ref to `sem.action_port_map` | Declared mapping evidence. |
+| `operation` | 1 | `repeat`, `reverse`, `count` | Declared operation evidence. |
+| `first` | 1 | ref to `source.literal_region` | Original literal region in the first tool port. |
+| `second` | 0–1 | ref to `source.literal_region` | Original literal region in the second tool port, when present. |
+| `obligation` | 0–1 | ref to `sem.source_answer_obligation` | Complete reply obligation carried by this authority. |
+| `end` | 1 | integer ≥1 | First unconsumed source-tape index. |
+| `last` | 1 | ref to `source.item` | Exact final source item consumed by the content fragment. |
+
+### `sem.source_answer_policy`
+
+Declares the reply vocabulary policy and exact outside separators eligible for composition.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `answer` | 1 | ref to `sem.answer_policy` | Existing reply vocabulary policy. |
+| `separator` | 1+ | string | Exact declared outside separator or its original source-item address. |
+
+### `sem.source_answer_form`
+
+Ordered reusable presentation grammar. Its mode can restrict the eligible answer kinds.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `slot` | 1+ | ref to `sem.source_answer_slot` | Ordered grammar slots to consume. |
+| `mode` | 0–1 | `exact`, `only` | Required projection mode, when restricted by this form. |
+
+### `sem.source_answer_slot`
+
+A declared grammar slot obtains its words from the answer policy, selected answer kind or terminal policy.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `domain` | 1 | `policy`, `kind`, `marker`, `terminal` | Source of the slot’s licensed vocabulary. |
+| `key` | 0–1 | atom | Attribute read from the selected vocabulary policy or kind. |
+| `kind_optional` | 0–1 | boolean | Skip this kind attribute only when that attribute is absent. |
+| `terminal` | 0–1 | ref to `sem.source_slot` | Existing punctuation slot used at the end of the reply fragment. |
+
+### `ground.source_answer_cursor`
+
+Monotone continuation over the original outside tape, tied to one content fragment, kind and separator.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `content` | 1 | ref to `ground.source_content` | Original completed content-fragment evidence. |
+| `form` | 1 | ref to `sem.source_answer_form` | Declared grammar form. |
+| `policy` | 1 | ref to `sem.source_answer_policy` | Declared vocabulary and separator policy. |
+| `kind` | 1 | ref to `sem.answer_kind` | Selected output requirement. |
+| `separator` | 1 | ref to `source.item` | Exact declared outside separator or its original source-item address. |
+| `next` | 1 | integer ≥0 | Next original tape index to consume. |
+| `remaining` | 0+ | ref to `sem.source_answer_slot` | Ordered slots that remain to be consumed. |
+| `item` | 0+ | ref to `source.item` | Original suffix items in consumption order. |
+
+### `ground.source_answer_word`
+
+Vocabulary licensed for the current reply slot by the selected policy or kind.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `cursor` | 1 | ref to `ground.source_answer_cursor` | Exact grammar continuation that licensed the word. |
+| `word` | 1 | string | Licensed surface vocabulary. |
+
+### `sem.source_answer_obligation`
+
+Complete presentation interpretation preserving its exact separator, content boundary and ordered suffix items.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Original unmodified conversation turn. |
+| `result` | 1 | ref to `source.scan_result` | Original physical scan whose item addresses define the interpretation. |
+| `policy` | 1 | ref to `sem.source_answer_policy` | Declared vocabulary and separator policy. |
+| `kind` | 1 | ref to `sem.answer_kind` | Selected output requirement. |
+| `content_last` | 1 | ref to `source.item` | Exact final content item before the separator. |
+| `separator` | 1 | ref to `source.item` | Exact declared outside separator or its original source-item address. |
+| `item` | 1+ | ref to `source.item` | Original suffix items in consumption order. |
+
+### `ground.source_answer_scope`
+
+Planning authority that binds the selected source application, verified tape and its declared reply requirement.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Original unmodified conversation turn. |
+| `result` | 1 | ref to `source.scan_result` | Original physical scan whose item addresses define the interpretation. |
+| `application` | 1+ | ref to `sem.source_application` | Complete source applications agreeing on the selected argument ports. |
+| `obligation` | 1 | ref to `sem.source_answer_obligation` | Complete reply obligation carried by this authority. |
+| `kind` | 1 | ref to `sem.answer_kind` | Selected output requirement. |
+| `seal` | 1 | ref to `ground.source_tape_seal` | Independent full-tape validation seal. |
+| `content_last` | 1 | ref to `source.item` | Exact final content item before the separator. |
+| `separator` | 1 | ref to `source.item` | Exact declared outside separator or its original source-item address. |
+| `item` | 1+ | ref to `source.item` | Original suffix items in consumption order. |
+
+### `ground.answer_projection_authority`
+
+Normalized typed authority for a projection, preserving either syntax-backed or source-backed provenance.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `projection` | 1 | ref to `plan.answer_projection` | Projection whose qualified result and requirement have been joined. |
+| `turn` | 1 | ref to `turn.input` | Original unmodified conversation turn. |
+| `kind` | 1 | ref to `sem.answer_kind` | Selected output requirement. |
+
+### `ground.source_goal_scope`
+
+Reconstructed agreement between a source goal and its frozen presentation scope.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `goal` | 1 | ref to `plan.text_goal` | Selected plan goal. |
+| `application` | 1 | ref to `sem.source_application` | Complete source applications agreeing on the selected argument ports. |
+| `scope` | 0–1 | ref to `ground.source_answer_scope` | Verified interpretation or presentation authority. |
+
+### `ground.source_goal_binding`
+
+Reconstructed agreement between the current source application and the selected goal’s ordered literal ports.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `goal` | 1 | ref to `plan.text_goal` | Selected plan goal. |
+| `application` | 1 | ref to `sem.source_application` | Complete source applications agreeing on the selected argument ports. |
+| `scope` | 0–1 | ref to `ground.source_answer_scope` | Verified interpretation or presentation authority. |
+
+### `ground.answer_format_request`
+
+An established output requirement that must be discharged before a plain successful result can render.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Original unmodified conversation turn. |
+
+
+### `ground.source_goal_region`
+
+Typed evidence in the source-backed request composition circuit.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `goal` | 1 | ref to `plan.text_goal` | Selected plan goal. |
+| `region` | 1 | ref to `source.literal_region` | Declared region evidence. |

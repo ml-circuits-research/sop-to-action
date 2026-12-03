@@ -1,5 +1,28 @@
 # Evaluate a stage and a conversation
 
+## Source-form presentation composition
+
+The candidate reuses the same captured reader outputs and answer gold across 36 live-captured requests and 20 typed requests. The proof checks the complete partition, the ordered source roles, the native result and the selected presentation. Controls that expect safe nonexecution, successful content with an infeasible format, and native-invalid inputs have separate denominators. [Presentation panel and evidence](https://github.com/ml-circuits-research/sop-to-action/blob/main/eval/fixtures/source-presentation-transfer/README.md) · [Source composition contracts](source-regions-proposal.md#composing-a-presentation-suffix)
+
+| Independent measurement | Baseline | Initial candidate |
+| --- | ---: | ---: |
+| Exact live positive replies | 11/22 | 17/22 |
+| Exact typed positive replies | 5/13 | 10/13 |
+| Live scope controls safely blocked | 10/10 | 10/10 |
+| Typed scope controls safely blocked | 3/3 | 3/3 |
+| Verified live incompatible-format outcomes | 0/3 | 2/3 |
+| Verified typed incompatible-format outcomes | 0/3 | 2/3 |
+| Exact live native-invalid outcomes on the blank formatted input | 0/1 | 0/1 |
+| Exact typed native-invalid outcomes on the blank formatted input | 0/1 | 0/1 |
+
+The initial candidate retained every verified baseline positive and withheld unformatted success on all three incompatible cases in each stratum. A verified incompatible outcome requires successful content execution and evidence that the format cannot accept that result. The blank formatted request in each stratum stopped before the text tool because its formatter verb was outside the declared class. A baseline oracle correction recognized one existing unquoted legacy proof and raised the baseline live count from ten to eleven under the same gold. Admission geometry stayed identical across 198 replayed live turns.
+
+The five remaining live positive misses had verified tapes and stopped before a complete source form and presentation scope. Three used formatter verbs outside the installed class, one placed the only separator punctuation inside the literal, and one used a content wrapper outside the source grammar. Two of the three typed misses lacked an outside separator. The third used a formatter verb outside the installed class.
+
+On the earlier source-region panel, provenance-aware exact delivery rose from 15/19 to 18/19 live and from 8/10 to 9/10 typed. The frozen clause-only rubric stayed at 15/19 and 8/10. Its original syntax-clause requirement excludes the newly verified source-backed presentation proofs. The earlier panel is a development replay. [Earlier source-region panel](https://github.com/ml-circuits-research/sop-to-action/blob/main/eval/fixtures/source-region-transfer/README.md)
+
+The integrated runtime passed 471 repository tests and all 1,546 intermediate cases. A separately added equivalent-grammar regression also passed; it preserves both grammar witnesses while producing one obligation and goal. All 85 semantic fixtures preserved their results under renaming, reordering and their combination. The 1,368-turn broad replay retained its replies and statuses and its 46 complete paths. Nine other earlier panels retained all 138 verdicts, and the earlier typed comparisons stayed unchanged. These results measure the declared presentation forms and compatibility on the replayed inputs.
+
 ## Source-first quoted actions
 
 The source-first implementation was evaluated against `99cc180` on a frozen panel of 32 live-captured requests and 16 authored reader overrides. Verified delivery checks the exact operands, UTF-16 source intervals, declared operation, tool result and public reply. The paired run reuses the original reader outputs.
@@ -14,7 +37,7 @@ The source-first implementation was evaluated against `99cc180` on a frozen pane
 | Exact native-invalid live outcomes | 0/4 | 4/4 |
 | Exact native-invalid typed outcomes | 0/2 | 2/2 |
 
-All 15 live unformatted positives delivered exactly. Thirteen used the independently verified source form and two retained a legacy path. All four live formatter requests and both typed formatter requests had valid source tapes but failed before source-form authority. One of the four live suffix pairs had a working baseline plain request. The other three did not. Blank payloads and an empty needle earned native-invalid credit only when the unchanged input reached the tool and it returned the explicit invalid status without a value. [Frozen panel and reproduction](https://github.com/ml-circuits-research/sop-to-action/tree/main/eval/fixtures/source-region-transfer)
+All 15 live unformatted positives delivered exactly. Thirteen used the independently verified source form and two retained a legacy path. Before presentation composition, all four live formatter requests and both typed formatter requests had valid source tapes and stopped before source-form authority. One of the four live suffix pairs had a working baseline plain request. The other three did not. Blank payloads and an empty needle earned native-invalid credit only when the unchanged input reached the tool and it returned the explicit invalid status without a value. [Frozen panel and reproduction](https://github.com/ml-circuits-research/sop-to-action/tree/main/eval/fixtures/source-region-transfer)
 
 The control missed in each candidate stratum expects abstention on balanced nested delimiters. The candidate repeated the exact enclosing literal. No inner operation executed. Both outcomes remain failures under the original control gold.
 

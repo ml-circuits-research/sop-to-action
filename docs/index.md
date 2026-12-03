@@ -20,7 +20,7 @@ Imperative arithmetic and literal counting share source-owned argument roles, in
 
 Quoted-data ownership now has shared field and structural proofs for count, repeat and reverse. Its independent evaluation exposes admission regressions and motivates earlier source-region analysis. [Quoted-data ownership and measured limits](literal-ownership.md)
 
-The twelve-stage runtime scans quote boundaries before semantic interpretation. Declared SOP forms can ground quoted Repeat, Reverse and Count directly from the source, including turns with an empty reader result. [Source regions and verification](source-regions-proposal.md)
+The twelve-stage runtime scans quote boundaries before semantic interpretation. Declared SOP forms can ground quoted Repeat, Reverse and Count with a supported presentation suffix, including turns with an empty reader result. [Source regions and verification](source-regions-proposal.md) · [Worked presentation trace](architecture.md#format-a-quoted-action-without-reader-syntax)
 
 The ordered reshape tool copies source payload into bullet lines or a paragraph, with exact input and output ranges for every unit. [Reshape contracts and measured transfer](reshape.md)
 

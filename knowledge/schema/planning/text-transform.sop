@@ -23,3 +23,7 @@
 @plan.text_goal.source_application core.slot of=plan.text_goal key=source_application kind=ref type=sem.source_application many=true
 @plan.text_goal.source_seal core.slot of=plan.text_goal key=source_seal kind=ref type=ground.source_tape_seal
 @plan.text_goal.legacy_application core.slot of=plan.text_goal key=legacy_application kind=ref type=ground.application_authority many=true
+
+@plan.text_goal.source_first core.slot of=plan.text_goal key=source_first kind=ref type=source.literal_region
+@plan.text_goal.source_second core.slot of=plan.text_goal key=source_second kind=ref type=source.literal_region
+@plan.text_goal.source_scope core.slot of=plan.text_goal key=source_scope kind=ref type=ground.source_answer_scope

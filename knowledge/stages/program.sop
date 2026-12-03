@@ -107,6 +107,17 @@
   internal_type=ground.source_slot_use
   internal_type=ground.source_word_policy
 
+  # Source regions and declarative application forms.
+  rule_world=source-forms/reply.sop
+  context_world=preferences/defaults/source-answer.sop
+  input_type=sem.source_answer_form
+  input_type=sem.source_answer_policy
+  input_type=sem.source_answer_slot
+  output_type=sem.source_answer_obligation
+  internal_type=ground.source_answer_cursor
+  internal_type=ground.source_answer_word
+  internal_type=ground.source_content
+
 @analyze-expression wire.stage
   name=expression_analysis entry=exec.graph interface=graph_rewrite after=syntax_to_semantics optional_output=true
   input_schema=semantics output_schema=expression_analysis
@@ -328,6 +339,9 @@
   internal_type=ground.source_scan_ends
   internal_type=ground.source_scan_order_conflict diagnostic_type=ground.source_scan_order_conflict
   internal_type=ground.source_scan_pair
+
+  # Source regions and declarative application forms.
+  output_type=sem.source_answer_obligation
 
 @syntax wire.stage
   name=syntax_to_plan entry=exec.graph interface=graph_rewrite after=expression_validation
@@ -586,6 +600,19 @@
   internal_type=ground.source_word_policy
   internal_type=sem.source_form_residual diagnostic_type=sem.source_form_residual
 
+  # Source regions and declarative application forms.
+  rule_world=source-forms/reply.sop
+  context_world=preferences/defaults/source-answer.sop
+  input_type=sem.source_answer_form
+  input_type=sem.source_answer_obligation
+  input_type=sem.source_answer_policy
+  input_type=sem.source_answer_slot
+  internal_type=ground.source_answer_cursor
+  internal_type=ground.source_answer_scope diagnostic_type=ground.source_answer_scope
+  internal_type=ground.source_answer_word
+  internal_type=ground.source_content
+  internal_type=sem.source_answer_obligation
+
 @refine wire.stage
   name=plan_refinement entry=exec.graph interface=graph_rewrite after=syntax_to_plan
   input_schema=goal output_schema=plan
@@ -653,6 +680,20 @@
   input_type=ground.source_tape_seal
   input_type=sem.source_application
   input_type=source.literal_region
+
+  # Source regions and declarative application forms.
+  input_type=ground.source_answer_scope
+  input_type=sem.source_answer_obligation
+
+  # Source regions and declarative application forms.
+  rule_world=source-forms/goal-proof.sop
+  internal_type=ground.source_goal_binding
+  internal_type=ground.source_goal_scope
+
+  # Source regions and declarative application forms.
+  input_type=ground.source_region_seal
+  input_type=turn.input
+  internal_type=ground.source_goal_region
 
 @lower wire.stage
   name=plan_to_tool entry=exec.graph interface=graph_rewrite after=plan_refinement
@@ -748,6 +789,26 @@
   input_type=source.occurrence
   input_type=source.scan_result
 
+  # Source regions and declarative application forms.
+  input_type=ground.source_answer_scope
+  input_type=sem.source_answer_obligation
+
+  # Source regions and declarative application forms.
+  rule_world=answer-projection/authority.sop
+  rule_world=source-forms/goal-proof.sop
+  input_type=ground.source_tape_seal
+  internal_type=ground.answer_format_request
+  internal_type=ground.answer_projection_authority
+  internal_type=ground.source_goal_binding
+  internal_type=ground.source_goal_scope
+
+  # Source regions and declarative application forms.
+  input_type=tool.text_transform
+
+  # Source regions and declarative application forms.
+  input_type=ground.source_region_seal
+  internal_type=ground.source_goal_region
+
 @select wire.stage
   name=result_to_reply entry=exec.graph interface=graph_rewrite after=effect_verification
   input_schema=verified_result output_schema=message
@@ -829,6 +890,26 @@
   input_type=source.literal_region
   input_type=source.occurrence
   input_type=source.scan_result
+
+  # Source regions and declarative application forms.
+  input_type=ground.source_answer_scope
+  input_type=sem.source_answer_obligation
+
+  # Source regions and declarative application forms.
+  rule_world=answer-projection/authority.sop
+  rule_world=source-forms/goal-proof.sop
+  input_type=ground.source_tape_seal
+  internal_type=ground.answer_format_request
+  internal_type=ground.answer_projection_authority
+  internal_type=ground.source_goal_binding
+  internal_type=ground.source_goal_scope
+
+  # Source regions and declarative application forms.
+  input_type=tool.text_transform
+
+  # Source regions and declarative application forms.
+  input_type=ground.source_region_seal
+  internal_type=ground.source_goal_region
 
 @speak wire.stage
   name=realization entry=exec.graph interface=graph_rewrite after=result_to_reply

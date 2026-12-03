@@ -1,0 +1,44 @@
+# Each consumer rechecks the selected source goal's frozen role order and
+# presentation partition. Legacy clause-backed goals have separate proofs.
+@source.goal_plain_scope graph.rule
+  when="plan.text_goal id=?goal count.syntax=0 source=?turn source_application=?application count.source_scope=0"
+  when="sem.source_application id=?application turn=?turn count.obligation=0"
+  emit="ground.source_goal_scope ref.goal=?goal ref.application=?application"
+
+@source.goal_formatted_scope graph.rule
+  when="plan.text_goal id=?goal count.syntax=0 source=?turn source_application=?application source_scope=?scope source_seal=?seal"
+  when="sem.source_application id=?application turn=?turn result=?result obligation=?obligation"
+  when="ground.source_answer_scope id=?scope turn=?turn result=?result application=?application seal=?seal obligation=?obligation kind=?kind content_last=?last separator=?separator all.item=?items"
+  when="sem.source_answer_obligation id=?obligation turn=?turn result=?result kind=?kind content_last=?last separator=?separator all.item=?items first.item=?first_reply"
+  when="ground.source_tape_seal id=?seal turn=?turn result=?result adjacent.item=\"?last ?separator\" adjacent.item=\"?separator ?first_reply\""
+  emit="ground.source_goal_scope ref.goal=?goal ref.application=?application ref.scope=?scope"
+
+# Only the selected goal's tape and bounded regions enter this check.
+@source.goal_region_custody graph.rule
+  when="ground.source_goal_scope goal=?goal"
+  when="plan.text_goal id=?goal source=?turn source_seal=?seal"
+  when="ground.source_tape_seal id=?seal turn=?turn result=?result query=?query policy=?policy input_text=?input"
+  when="turn.input id=?turn count.text=1 text=?input"
+  when="source.literal_region id=?region query=?query result=?result turn=?turn policy=?policy index=?index container_start=?container_start container_end=?container_end start=?start end=?end text=?text"
+  when="ground.source_tape_seal id=?seal region=?region"
+  when="ground.source_region_seal origin=?region query=?query result=?result turn=?turn policy=?policy index=?index container_start=?container_start container_end=?container_end start=?start end=?end text=?text"
+  when="turn.input id=?turn matches_slice.text=\"?start ?end ?text\""
+  emit="ground.source_goal_region ref.goal=?goal ref.region=?region"
+
+@source.goal_unary_roles graph.rule
+  when="ground.source_goal_scope goal=?goal application=?application all.scope=?scope"
+  when="plan.text_goal id=?goal source=?turn source_seal=?seal source_first=?first count.source_second=0 mode=?mode text=?text count.argument=0"
+  when="sem.source_application id=?application turn=?turn operation=?mode result=?result first=?first count.second=0"
+  when="ground.source_goal_region goal=?goal region=?first"
+  when="source.literal_region id=?first result=?result turn=?turn text=?text"
+  emit="ground.source_goal_binding ref.goal=?goal ref.application=?application refs.scope=?scope"
+
+@source.goal_binary_roles graph.rule
+  when="ground.source_goal_scope goal=?goal application=?application all.scope=?scope"
+  when="plan.text_goal id=?goal source=?turn source_seal=?seal source_first=?first source_second=?second mode=?mode text=?text argument=?argument"
+  when="sem.source_application id=?application turn=?turn operation=?mode result=?result first=?first second=?second"
+  when="ground.source_goal_region goal=?goal region=?first"
+  when="ground.source_goal_region goal=?goal region=?second"
+  when="source.literal_region id=?first result=?result turn=?turn text=?text"
+  when="source.literal_region id=?second different.id=?first result=?result turn=?turn text=?argument"
+  emit="ground.source_goal_binding ref.goal=?goal ref.application=?application refs.scope=?scope"

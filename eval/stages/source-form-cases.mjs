@@ -8,9 +8,9 @@ const quote = value => JSON.stringify(value);
 const originalTurn = '@turn.input turn.input text=' + quote(text);
 const [turn] = parseSop(originalTurn);
 const [policy] = parseSop(readFileSync(new URL('../../knowledge/preferences/defaults/source-scan.sop', import.meta.url), 'utf8'));
-function capture(id, stage) {
+function capture(id, stage, input = turn) {
   const [query] = parseSop(`@${id} tool.scan_source turn=$turn.input policy=$${policy.id} input=$turn.input input=$${policy.id}`);
-  const outputs = scanSource([turn, policy], query).add;
+  const outputs = scanSource([input, policy], query).add;
   const [result] = outputs;
   const receipt = `@receipt.${id} exec.receipt activation=${id} scope=${stage} operation=tool.scan_source`
     + outputs.map(wire => ' writes=' + wire.id).join('');
@@ -32,7 +32,7 @@ const tupleProofs = first.outputs.filter(wire => wire.type !== 'source.scan_resu
   attrs: { ...wire.attrs, origin: ['$' + wire.id] },
 }));
 const planning = lines(validation, seal, formatSop(tupleProofs));
-const expectedGoal = '@goal plan.text_goal source=$turn.input source_application=$application source_seal=$seal mode=repeat text="clover"';
+const expectedGoal = '@goal plan.text_goal source=$turn.input source_application=$application source_seal=$seal source_first=$original.region.0 mode=repeat text="clover"';
 const basePolicy = readFileSync(new URL('../../knowledge/preferences/defaults/action-application.sop', import.meta.url), 'utf8');
 const layoutPolicy = readFileSync(new URL('../../knowledge/preferences/defaults/action-layout.sop', import.meta.url), 'utf8');
 const sourceForms = readFileSync(new URL('../../knowledge/preferences/defaults/source-forms.sop', import.meta.url), 'utf8');
@@ -77,5 +77,71 @@ example('syntax_to_plan', 'additional-syntax-after-validation-blocks-current-tap
 example('plan_refinement', 'source-goal-retains-exact-payload',
   lines(planning, formatSop([policy]), basePolicy, layoutPolicy, sourceForms, expectedGoal),
   '@step plan.text_step goal=$goal mode=repeat text="clover"');
+
+const answerPolicy = readFileSync(new URL('../../knowledge/preferences/defaults/answer-obligation.sop', import.meta.url), 'utf8');
+const sourceAnswer = readFileSync(new URL('../../knowledge/preferences/defaults/source-answer.sop', import.meta.url), 'utf8');
+const formattedText = 'Repeat “clover”. Answer in one word.';
+const formattedTurn = '@turn.input turn.input text=' + quote(formattedText);
+const [formattedRaw] = parseSop(formattedTurn);
+const formattedFirst = capture('formatted_original', 'source_analysis', formattedRaw);
+const formattedFresh = capture('formatted_fresh', 'expression_analysis', formattedRaw);
+const replyItems = [3, 4, 5, 6, 7].map(i => ` item=$formatted_original.item.${i}`).join('');
+const obligation = '@obligation sem.source_answer_obligation turn=$turn.input result=$formatted_original.result'
+  + ' policy=$source.reply.standard kind=$answer.kind.word content_last=$formatted_original.item.1'
+  + ' separator=$formatted_original.item.2' + replyItems;
+const formattedCandidate = candidate.replaceAll('$original.', '$formatted_original.') + ' obligation=$obligation';
+const formattedValidation = lines(formattedTurn, formattedFirst.handoff, formattedFresh.handoff, obligation, formattedCandidate);
+const formattedSeal = '@seal ground.source_tape_seal turn=$turn.input result=$formatted_original.result recheck=$formatted_fresh.result'
+  + ' query=$formatted_original input=$turn.input input=$source.delimiters.default policy=$source.delimiters.default'
+  + ` input_text=${quote(formattedText)} trailing_gap="" region=$formatted_original.region.0`
+  + Array.from({length: 8}, (_, i) => ` item=$formatted_original.item.${i}`).join('');
+const formattedProofs = formattedFirst.outputs.filter(wire => wire.type !== 'source.scan_result').map(wire => ({
+  ...wire,
+  id: 'seal.' + wire.id,
+  type: wire.type === 'source.item' ? 'ground.source_item_seal' : 'ground.source_region_seal',
+  attrs: { ...wire.attrs, origin: ['$' + wire.id] },
+}));
+const formattedPlanning = lines(formattedValidation, formattedSeal, formatSop(formattedProofs));
+const formattedGoal = expectedGoal.replaceAll('$original.', '$formatted_original.');
+const scope = '@scope ground.source_answer_scope turn=$turn.input result=$formatted_original.result'
+  + ' application=$application obligation=$obligation kind=$answer.kind.word seal=$seal'
+  + ' content_last=$formatted_original.item.1 separator=$formatted_original.item.2' + replyItems;
+
+example('syntax_to_semantics', 'reply-fragment-reuses-the-outside-tape',
+  lines(formattedTurn, formattedFirst.handoff), lines(obligation, formattedCandidate));
+example('expression_validation', 'formatted-source-tape-rechecks-both-fragments',
+  lines(formattedValidation, answerPolicy, sourceAnswer), lines(formattedSeal, formatSop(formattedProofs)));
+example('syntax_to_plan', 'formatted-source-still-requires-its-exact-partition',
+  formattedPlanning, formattedGoal);
+example('syntax_to_plan', 'crossed-reply-boundary-cannot-compile-the-content-alone',
+  formattedPlanning.replace('separator=$formatted_original.item.2', 'separator=$formatted_original.item.3'), '');
+
+const selectedGoal = formattedGoal + ' source_scope=$scope';
+const refinement = lines(formattedPlanning, formatSop([policy]), basePolicy, layoutPolicy, sourceForms,
+  answerPolicy, sourceAnswer, scope, selectedGoal);
+const textStep = '@step plan.text_step goal=$goal mode=repeat text="clover"';
+example('plan_refinement', 'source-format-authorization-retains-selected-partition', refinement, textStep);
+example('plan_refinement', 'a-shifted-partition-invalidates-the-selected-goal',
+  refinement.replace('separator=$formatted_original.item.2', 'separator=$formatted_original.item.3'), '');
+
+const rawFound = '@raw tool.text_result step=$step status=found value="clover"';
+const call = '@text_action tool.text_transform input=$step';
+const callReceipt = '@receipt.text_action exec.receipt activation=text_action operation=tool.text_transform scope=tool_execution writes=raw';
+const effectInput = lines(formattedPlanning, formatSop([policy]), basePolicy, layoutPolicy, sourceForms,
+  sourceAnswer, scope, selectedGoal, textStep, call, callReceipt, rawFound);
+example('effect_verification', 'composed-source-uses-the-shared-native-verifier', effectInput,
+  '@verified tool.answer_projection_result source=$raw status=verified value="clover"');
+example('effect_verification', 'a-crossed-tool-step-does-not-verify-the-same-word',
+  effectInput.replace('goal=$goal mode=repeat text="clover"', 'goal=$goal mode=reverse text="clover"'), '');
+
+const verification = lines(
+  '@verify tool.verify_answer_projection source=$raw profile=$answer.profile.text mode=exact unit=word count=1 input=$raw input=$answer.profile.text',
+  '@proof tool.answer_projection_result invocation=$verify source=$raw status=verified value="clover"',
+  '@receipt.verify exec.receipt activation=verify operation=tool.verify_answer_projection scope=effect_verification writes=proof',
+);
+example('result_to_reply', 'composed-source-renders-only-verified-content', lines(effectInput, verification),
+  '@render cnl.render input=$raw input=$answer.render_value input=$proof');
+example('result_to_reply', 'a-projection-with-no-execution-receipt-cannot-render-plain-success',
+  lines(effectInput.replace(callReceipt, ''), verification), '@render cnl.render input=$turn.input input=$answer.render_unmet');
 
 export const sourceFormCases = cases;
