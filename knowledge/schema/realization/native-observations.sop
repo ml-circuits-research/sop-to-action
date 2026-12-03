@@ -1,0 +1,44 @@
+@cnl.native_template core.type of=cnl.native_template closed=true
+@cnl.native_template.kind core.slot of=cnl.native_template key=kind kind=atom enum=observation enum=disposition enum=receipt required=true
+@cnl.native_template.status core.slot of=cnl.native_template key=status kind=atom
+@cnl.native_template.reason core.slot of=cnl.native_template key=reason kind=atom
+@cnl.native_template.refinement core.slot of=cnl.native_template key=refinement kind=atom
+@cnl.native_template.rank core.slot of=cnl.native_template key=rank kind=integer min=1 required=true
+@cnl.native_template.pattern core.slot of=cnl.native_template key=pattern kind=string required=true
+@cnl.native_template.field core.slot of=cnl.native_template key=field kind=atom enum=subject enum=relation enum=object enum=predicate many=true
+
+@cnl.native_label_policy core.type of=cnl.native_label_policy closed=true
+@cnl.native_label_policy.budget core.slot of=cnl.native_label_policy key=budget kind=integer min=0 required=true
+@cnl.native_label_policy.maximum core.slot of=cnl.native_label_policy key=maximum kind=integer min=0 required=true
+
+@cnl.native_label core.type of=cnl.native_label closed=true
+@cnl.native_label.iri core.slot of=cnl.native_label key=iri kind=string required=true
+@cnl.native_label.status core.slot of=cnl.native_label key=status kind=atom enum=found enum=missing enum=unavailable enum=budget_exceeded required=true
+@cnl.native_label.provider core.slot of=cnl.native_label key=provider kind=atom enum=knowledge_store_display_label required=true
+@cnl.native_label.label core.slot of=cnl.native_label key=label kind=string
+
+@cnl.native_slot core.type of=cnl.native_slot closed=true
+@cnl.native_slot.source core.slot of=cnl.native_slot key=source kind=ref type=exec.observed_relation_value type=exec.observation_execution_disposition required=true
+@cnl.native_slot.name core.slot of=cnl.native_slot key=name kind=atom enum=subject enum=relation enum=object enum=predicate required=true
+@cnl.native_slot.value core.slot of=cnl.native_slot key=value kind=string required=true
+@cnl.native_slot.witness core.slot of=cnl.native_slot key=witness kind=ref type=exec.observed_relation_value type=relation.lexeme type=sem.syntax_goal_candidate type=sem.native_relation_request required=true many=true
+@cnl.native_slot.label core.slot of=cnl.native_slot key=label kind=ref type=cnl.native_label
+
+@cnl.native_sentence core.type of=cnl.native_sentence closed=true
+@cnl.native_sentence.source core.slot of=cnl.native_sentence key=source kind=ref
+  type=exec.observed_relation_value type=exec.observation_execution_disposition type=exec.observation_execution_receipt required=true
+@cnl.native_sentence.template core.slot of=cnl.native_sentence key=template kind=ref type=cnl.native_template required=true
+@cnl.native_sentence.obligation core.slot of=cnl.native_sentence key=obligation kind=ref type=plan.goal_obligation
+@cnl.native_sentence.slot core.slot of=cnl.native_sentence key=slot kind=ref type=cnl.native_slot many=true
+@cnl.native_sentence.label core.slot of=cnl.native_sentence key=label kind=ref type=cnl.native_label many=true
+@cnl.native_sentence.blocker core.slot of=cnl.native_sentence key=blocker kind=ref type=plan.refinement_blocker many=true
+@cnl.native_sentence.section core.slot of=cnl.native_sentence key=section kind=integer min=1 required=true
+@cnl.native_sentence.text core.slot of=cnl.native_sentence key=text kind=string required=true
+
+@cnl.native_reply core.type of=cnl.native_reply closed=true
+@cnl.native_reply.execution core.slot of=cnl.native_reply key=execution kind=ref type=exec.observation_execution_receipt required=true
+@cnl.native_reply.turn core.slot of=cnl.native_reply key=turn kind=ref type=turn.input type=turn.syntax_input required=true
+@cnl.native_reply.status core.slot of=cnl.native_reply key=status kind=atom required=true
+  enum=missing_syntax enum=no_licensed_goal enum=projected enum=pending enum=incomplete enum=unsupported enum=mixed
+@cnl.native_reply.sentence core.slot of=cnl.native_reply key=sentence kind=ref type=cnl.native_sentence many=true required=true
+@cnl.native_reply.text core.slot of=cnl.native_reply key=text kind=string required=true

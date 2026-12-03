@@ -1,0 +1,89 @@
+@native_cnl.observation_source graph.rule
+  when="exec.observed_relation_value id=?source obligation=?obligation"
+  emit="ground.native_cnl_source ref.source=?source ref.obligation=?obligation kind=observation status=projected reason=none refinement=none section=1"
+
+@native_cnl.disposition_source graph.rule
+  when="exec.observation_execution_disposition id=?source lowering=?lowering obligation=?obligation status=?status reason=?reason different.status=projected"
+  when="lower.refinement_disposition id=?lowering refinement=?refinement"
+  when="plan.goal_refinement id=?refinement obligation=?obligation all.blocker=?blockers"
+  when="plan.goal_obligation id=?obligation refinement=?category"
+  emit="ground.native_cnl_source ref.source=?source ref.obligation=?obligation refs.blocker=?blockers kind=disposition status=?status reason=?reason refinement=?category section=2"
+
+@native_cnl.empty_source graph.rule
+  when="exec.observation_execution_receipt id=?source status=?status inside.status=\"missing_syntax no_licensed_goal\""
+  emit="ground.native_cnl_source ref.source=?source kind=receipt status=?status reason=none refinement=none section=3"
+
+@native_cnl.term_subject graph.rule
+  when="exec.observed_relation_value id=?source subject=?iri"
+  emit="ground.native_cnl_term ref.source=?source name=subject string.iri=?iri"
+
+@native_cnl.term_object graph.rule
+  when="exec.observed_relation_value id=?source object=?iri"
+  emit="ground.native_cnl_term ref.source=?source name=object string.iri=?iri"
+
+@native_cnl.labelled_term graph.rule stage=1
+  when="ground.native_cnl_term source=?source name=?name iri=?iri"
+  when="cnl.native_label id=?label iri=?iri status=found label=?value"
+  emit="cnl.native_slot ref.source=?source name=?name string.value=?value ref.witness=?source ref.label=?label"
+
+# A display miss does not turn an internal identifier into English. A
+# directly resolved, explicit request label can still name the subject.
+@native_cnl.explicit_subject graph.rule stage=1
+  when="exec.observed_relation_value id=?source subject=?subject evidence=?proof"
+  when="sem.native_relation_evidence id=?proof request=?request receipt=?receipt"
+  when="sem.native_relation_receipt id=?receipt request=?request status=supported subject=?subject"
+  when="sem.native_relation_request id=?request origin=explicit scope=?scope nominal=?nominal label=?label"
+  when="sem.native_relation_scope id=?scope owner=?nominal"
+  when="syntax.nominal id=?nominal head=?label"
+  emit="ground.native_cnl_explicit_subject ref.source=?source ref.request=?request string.label=?label"
+
+@native_cnl.subject_from_request graph.rule stage=2
+  when="ground.native_cnl_term source=?source name=subject iri=?iri"
+  when="cnl.native_label id=?label iri=?iri different.status=found"
+  when="ground.native_cnl_explicit_subject source=?source label=?value"
+  unless="ground.native_cnl_explicit_subject source=?source different.label=?value"
+  collect="ground.native_cnl_explicit_subject source=?source label=?value project=request as=?requests"
+  emit="cnl.native_slot ref.source=?source name=subject string.value=?value refs.witness=?requests ref.label=?label"
+
+@native_cnl.label_trace graph.rule stage=1
+  when="ground.native_cnl_term source=?source iri=?iri"
+  when="cnl.native_label id=?label iri=?iri"
+  emit="ground.native_cnl_label_trace ref.source=?source ref.label=?label"
+
+@native_cnl.relation graph.rule
+  when="exec.observed_relation_value id=?source predicate=?predicate destination=?destination"
+  when="lower.observation_destination id=?destination scope=?scope"
+  when="sem.native_relation_scope id=?scope lexeme=?lexeme property=?property"
+  when="syntax.nominal id=?property fold.head=?surface"
+  when="relation.lexeme id=?lexeme predicate=?predicate head=?value fold.head=?surface"
+  emit="cnl.native_slot ref.source=?source name=relation string.value=?value ref.witness=?lexeme"
+
+@native_cnl.observed_predicate graph.rule
+  when="ground.native_cnl_source source=?source kind=disposition obligation=?obligation"
+  when="plan.goal_obligation id=?obligation candidate=?candidate"
+  when="sem.syntax_goal_candidate id=?candidate observed_verb=?value"
+  emit="cnl.native_slot ref.source=?source name=predicate string.value=?value ref.witness=?candidate"
+
+@native_cnl.missing_field graph.rule stage=3
+  when="ground.native_cnl_source source=?source kind=?kind"
+  when="cnl.native_template id=?template kind=?kind field=?field"
+  unless="cnl.native_slot source=?source name=?field"
+  emit="ground.native_cnl_missing_field ref.source=?source ref.template=?template"
+
+@native_cnl.offer graph.rule stage=4
+  when="ground.native_cnl_source source=?source kind=?kind status=?status reason=?reason refinement=?category"
+  when="cnl.native_template id=?template kind=?kind rank=?rank"
+  unless="cnl.native_template id=?template different.status=?status"
+  unless="cnl.native_template id=?template different.reason=?reason"
+  unless="cnl.native_template id=?template different.refinement=?category"
+  unless="ground.native_cnl_missing_field source=?source template=?template"
+  emit="ground.native_cnl_offer ref.source=?source ref.template=?template rank=?rank"
+
+@native_cnl.plan graph.rule stage=5
+  when="ground.native_cnl_offer source=?source template=?template rank=?rank"
+  when="ground.native_cnl_source source=?source section=?section all.obligation=?obligation all.blocker=?blockers"
+  when="cnl.native_template id=?template all.field=?fields"
+  unless="ground.native_cnl_offer source=?source less.rank=?rank"
+  collect="cnl.native_slot source=?source inside.name=?fields as=?slots"
+  collect="ground.native_cnl_label_trace source=?source project=label as=?labels"
+  emit="ground.native_cnl_plan refs.label=?labels ref.source=?source ref.template=?template section=?section refs.obligation=?obligation refs.blocker=?blockers refs.slot=?slots"

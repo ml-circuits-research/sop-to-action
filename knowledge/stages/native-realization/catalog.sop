@@ -1,0 +1,50 @@
+@native_cnl.label_policy cnl.native_label_policy budget=12 maximum=64
+@native_cnl.observation cnl.native_template kind=observation status=projected rank=1 field=subject field=relation field=object
+  pattern="One recorded {relation} value for {subject} is {object}."
+
+@native_cnl.missing_syntax cnl.native_template kind=receipt status=missing_syntax rank=2
+  pattern="I have no structured reading of this turn."
+@native_cnl.no_licensed_goal cnl.native_template kind=receipt status=no_licensed_goal rank=3
+  pattern="I don’t have a supported request to answer from this reading."
+
+@native_cnl.owner_tied cnl.native_template kind=disposition reason=relation_owner_tied rank=4
+  pattern="I found evidence for more than one possible subject. Which one did you mean?"
+@native_cnl.selection cnl.native_template kind=disposition reason=relation_selection_unresolved rank=5
+  pattern="I found observations, but I can’t determine which subject they refer to in this question."
+@native_cnl.scope cnl.native_template kind=disposition reason=relation_scope_ambiguous rank=6
+  pattern="I can see more than one possible relation in the question. Which one should I use?"
+@native_cnl.budget cnl.native_template kind=disposition reason=budget_exceeded rank=7
+  pattern="The available lookup was limited, so this part is still unresolved."
+@native_cnl.open_evidence cnl.native_template kind=disposition reason=relation_evidence_open rank=8
+  pattern="I don’t have enough verified evidence to answer this part of the question."
+@native_cnl.fit cnl.native_template kind=disposition reason=value_demand_missing rank=9
+  pattern="The available relation values don’t resolve what this question asks."
+@native_cnl.role cnl.native_template kind=disposition reason=goal_role_unresolved rank=10
+  pattern="This part could be a request or part of the answer choices. Which reading did you intend?"
+@native_cnl.target cnl.native_template kind=disposition reason=response_target_unresolved rank=11
+  pattern="It’s unclear which part the response restriction applies to."
+@native_cnl.composite cnl.native_template kind=disposition reason=composite_activation_unresolved rank=12
+  pattern="The coordinated parts are still open. I can’t determine how they should apply together."
+@native_cnl.dependent cnl.native_template kind=disposition reason=dependent_scope_open rank=13
+  pattern="This part depends on another clause whose role is still unresolved."
+@native_cnl.predicate cnl.native_template kind=disposition reason=predicate_missing rank=14
+  pattern="The reading leaves the requested action unspecified."
+@native_cnl.incomplete cnl.native_template kind=disposition status=incomplete rank=15
+  pattern="A required input for projecting the captured observations is missing."
+@native_cnl.unsupported cnl.native_template kind=disposition status=unsupported rank=16
+  pattern="The current local projection cannot handle this operation."
+@native_cnl.action_named cnl.native_template kind=disposition reason=method_missing refinement=requested_action rank=17 field=predicate
+  pattern="I haven’t established how to carry out the “{predicate}” request."
+@native_cnl.action cnl.native_template kind=disposition reason=method_missing refinement=requested_action rank=18
+  pattern="I haven’t established how to carry out this request."
+@native_cnl.question cnl.native_template kind=disposition reason=method_missing refinement=information_question rank=19
+  pattern="I don’t have a supported way to answer this part of the question."
+@native_cnl.pending cnl.native_template kind=disposition status=pending rank=20
+  pattern="This part of the request remains unresolved."
+
+@native_cnl.unnamed_value cnl.native_template kind=observation status=projected rank=21 field=subject field=relation
+  pattern="The captured graph contains a value for the {relation} of {subject}, but I don’t have a display name for that value."
+@native_cnl.unnamed_subject cnl.native_template kind=observation status=projected rank=22 field=relation field=object
+  pattern="The captured graph records {object} under {relation} for a subject I can’t name."
+@native_cnl.unnamed_terms cnl.native_template kind=observation status=projected rank=23 field=relation
+  pattern="The captured graph contains a value for {relation}. I don’t have names for the subject or that value."

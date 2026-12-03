@@ -1,0 +1,193 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { Circuit } from '../../kernel/src/circuit.mjs';
+import { attrFirst as field, attrValues, parseSop } from '../../kernel/src/sop.mjs';
+import { openKnowledgeStore } from '../../knowledge/src/index.mjs';
+import { interpretSemanticGoals, projectNativeRelationEvidence } from '../../semantics/src/index.mjs';
+import { preserveSemanticGoals, refinePlanningGoals } from '../../planning/src/index.mjs';
+import { lowerNativeRefinement } from '../../lowering/src/index.mjs';
+import { executeNativeObservations } from '../../execution/src/index.mjs';
+import { realizeNativeObservations } from '../src/index.mjs';
+
+const entity = 'http://www.wikidata.org/entity/';
+const predicate = 'http://www.wikidata.org/prop/direct/P36';
+const query = (owner = 'Country Alpha') => `
+@lookup syntax.clause form=interrogative verb="is" subject=$property complement=$what
+@property syntax.nominal head="capital"
+@what syntax.nominal head="What"
+@country syntax.nominal head="${owner}"
+@of syntax.relation from=$property to=$country marker="of"`;
+const lower = a2 => lowerNativeRefinement(refinePlanningGoals(preserveSemanticGoals(a2.circuit).circuit).circuit);
+const plain = source => executeNativeObservations(lower(interpretSemanticGoals(parseSop(source))).circuit);
+
+function store() {
+  const { makeWire } = new Circuit();
+  const edge = (id, subject, object) => makeWire(id, 'kb.edge', {
+    subject: entity + subject, predicate, object: entity + object, source: 'wikidata5m', source_id: 'fixture:' + id,
+  }, { subject: 'string', predicate: 'string', object: 'string', source_id: 'string' });
+  return openKnowledgeStore({
+    storage: 'memory',
+    aliases: [[entity + 'A', 'Country Alpha'], [entity + 'A1', 'First City'], [entity + 'B', 'Country Beta']],
+    edges: [edge('a.first', 'A', 'A1'), edge('a.second', 'A', 'A2'), edge('b.first', 'B', 'B1')],
+  });
+}
+
+function lowerCaptured(source, options = {}) {
+  const knowledgeStore = store();
+  try {
+    return lower(projectNativeRelationEvidence(parseSop(source), { ...options, knowledgeStore }));
+  } finally {
+    knowledgeStore.close();
+  }
+}
+
+const observed = (source, options) => executeNativeObservations(lowerCaptured(source, options).circuit);
+const amend = (wires, id, attrs) => wires.map(wire =>
+  wire.id === id ? { ...wire, attrs: { ...wire.attrs, ...attrs } } : wire);
+
+test('preserves multi-value and mixed scope with native, graph-label and fallback traces', t => {
+  const a6 = observed(query() + '\n@action syntax.clause form=imperative verb="report"');
+  const knowledgeStore = store();
+  t.after(() => knowledgeStore.close());
+  const calls = [];
+  const result = realizeNativeObservations(a6.circuit, { knowledgeStore: {
+    displayLabel(iri) {
+      calls.push(iri);
+      return knowledgeStore.displayLabel(iri);
+    },
+  } });
+  assert.deepEqual(calls, ['A', 'A1', 'A2'].map(id => entity + id));
+  assert.equal(result.status, 'mixed');
+  assert.equal(result.text,
+    'One recorded capital value for Country Alpha is First City.\n'
+    + 'The captured graph contains a value for the capital of Country Alpha, but I don’t have a display name for that value.\n'
+    + 'I haven’t established how to carry out the “report” request.');
+  assert.deepEqual(result.circuit.wires.slice(0, a6.circuit.wires.length), a6.circuit.wires);
+  const renderedValues = result.sentences.filter(wire => field(wire, 'section') === '1');
+  assert.deepEqual(renderedValues.map(wire => field(wire, 'source')).sort(), a6.results.map(wire => wire.id).sort());
+  for (const sentence of renderedValues) {
+    const value = result.circuit.get(field(sentence, 'source'));
+    assert.equal(field(sentence, 'obligation'), field(value, 'obligation'));
+    const slots = attrValues(sentence, 'slot').map(id => result.circuit.get(id));
+    const graphObject = slots.find(wire => field(wire, 'name') === 'object');
+    const objectLabel = attrValues(sentence, 'label').map(id => result.circuit.get(id))
+      .find(wire => field(wire, 'iri') === field(value, 'object'));
+    assert.equal(field(objectLabel, 'iri'), field(value, 'object'));
+    assert.equal(field(objectLabel, 'provider'), 'knowledge_store_display_label');
+    assert.equal(field(objectLabel, 'status'), field(value, 'object') === entity + 'A1' ? 'found' : 'missing');
+    if (field(objectLabel, 'status') === 'found') {
+      assert.equal(field(graphObject, 'witness'), value.id);
+    } else assert.equal(graphObject, undefined);
+    const relation = slots.find(wire => field(wire, 'name') === 'relation');
+    assert.equal(result.circuit.get(field(relation, 'witness')).type, 'relation.lexeme');
+  }
+  const pending = result.sentences[2];
+  assert.notEqual(field(pending, 'obligation'), field(renderedValues[0], 'obligation'));
+  assert.ok(attrValues(pending, 'blocker').every(id => field(result.circuit.get(id), 'obligation') === field(pending, 'obligation')));
+});
+
+test('a unique-term label budget is independent of edge count and missing labels remain exact terms', () => {
+  const a6 = observed(query());
+  const calls = [];
+  const result = realizeNativeObservations(a6.circuit, {
+    labelBudget: 1,
+    knowledgeStore: { displayLabel(iri) { calls.push(iri); return iri === entity + 'A' ? 'Country Alpha' : undefined; } },
+  });
+  assert.deepEqual(calls, [entity + 'A']);
+  assert.equal(result.labels.filter(wire => field(wire, 'status') === 'budget_exceeded').length, 2);
+  assert.ok(!result.text.includes(entity) && result.text.includes('display name'));
+  assert.deepEqual(result.labels.map(wire => field(wire, 'iri')).slice(1), [entity + 'A1', entity + 'A2']);
+  const unavailable = realizeNativeObservations(a6.circuit);
+  assert.ok(unavailable.labels.every(wire => field(wire, 'status') === 'unavailable'));
+  assert.ok(unavailable.text.includes('of Country Alpha') && !unavailable.text.includes(entity));
+  for (const sentence of unavailable.sentences) {
+    const subject = attrValues(sentence, 'slot').map(id => unavailable.circuit.get(id))
+      .find(wire => field(wire, 'name') === 'subject');
+    const request = unavailable.circuit.get(field(subject, 'witness'));
+    assert.equal(request.type, 'sem.native_relation_request');
+    assert.equal(field(request, 'origin'), 'explicit');
+  }
+  assert.throws(() => realizeNativeObservations(a6.circuit, { labelBudget: 65 }), /invalid display-label budget/u);
+});
+
+test('pending reasons and absent inputs select different authored explanations', () => {
+  const previous = label => parseSop(`@mention syntax.clause form=declarative verb="appeared" subject=$country
+@country syntax.nominal head="${label}"`);
+  const tied = observed(query('it') + '\n@current dialogue.current speaker=user position=3', {
+    priorFrames: [
+      { id: 'first', position: 1, speaker: 'assistant', syntax: previous('Country Alpha') },
+      { id: 'second', position: 2, speaker: 'user', syntax: previous('Country Beta') },
+    ],
+  });
+  const cases = [
+    [tied, 'More than one subject', 'more than one possible subject'],
+    [observed(query('Unknown place')), 'Open evidence', 'enough verified evidence'],
+    [plain('@draft syntax.clause form=imperative'), 'Missing predicate', 'action unspecified'],
+    [plain(''), 'Missing syntax', 'no structured reading'],
+    [plain('@statement syntax.clause form=declarative verb="occurred"'), 'Unlicensed goal', 'supported request'],
+  ];
+  for (const [input, label, expected] of cases) {
+    const result = realizeNativeObservations(input.circuit);
+    assert.equal(result.status, input.status, label);
+    assert.ok(result.text.includes(expected), label);
+    assert.equal(result.sentences.length, 1);
+    assert.equal(result.labels.length, 0);
+  }
+  const tiedReply = realizeNativeObservations(tied.circuit);
+  const blocker = tiedReply.circuit.get(field(tiedReply.sentences[0], 'blocker'));
+  assert.equal(field(blocker, 'reason'), 'relation_owner_tied');
+  assert.ok(attrValues(blocker, 'evidence').length > 1);
+});
+
+test('renamed and reordered A6 input yields the same CNL without replay or mutation', () => {
+  const a6 = observed(query() + '\n@action syntax.clause form=imperative verb="report"');
+  const expected = realizeNativeObservations(a6.circuit);
+  const names = new Map(a6.circuit.wires.filter(wire => wire.type.startsWith('exec.'))
+    .map((wire, index) => [wire.id, index === 0 ? 'native_cnl.observation' : 'a6.caller.' + index]));
+  const renamed = a6.circuit.wires.map(wire => ({
+    id: names.get(wire.id) ?? wire.id, type: wire.type,
+    attrs: Object.fromEntries(Object.entries(wire.attrs).reverse().map(([slot, tokens]) => [slot, tokens.map(token =>
+      token.startsWith('$') && names.has(token.slice(1)) ? '$' + names.get(token.slice(1)) : token).reverse()])),
+  })).reverse();
+  const frozen = structuredClone(renamed);
+  const result = realizeNativeObservations(renamed);
+  assert.equal(result.text, expected.text);
+  assert.deepEqual(result.circuit.wires.slice(0, renamed.length), renamed);
+  assert.deepEqual(renamed, frozen);
+});
+
+test('rejects changed result values, evidence and destinations before display lookup', () => {
+  const a6 = observed(query());
+  const [first, second] = a6.results;
+  const provider = { knowledgeStore: { displayLabel() { assert.fail('lookup on a rejected input'); } } };
+  assert.throws(() => realizeNativeObservations(amend(a6.circuit.wires, first.id, { object: second.attrs.object }), provider),
+    /observation changes its captured provenance/u);
+  assert.throws(() => realizeNativeObservations(amend(a6.circuit.wires, first.id, { evidence: second.attrs.evidence }), provider),
+    /observation changes its captured provenance/u);
+
+  const mixed = observed(query() + query('Country Beta').replaceAll('@lookup', '@other').replaceAll('@what', '@other.what')
+    .replaceAll('@property', '@other.property').replaceAll('@country', '@other.country').replaceAll('@of', '@other.of')
+    .replaceAll('$lookup', '$other').replaceAll('$what', '$other.what').replaceAll('$property', '$other.property')
+    .replaceAll('$country', '$other.country'));
+  const one = mixed.results.find(wire => field(wire, 'subject') === entity + 'A');
+  const another = mixed.results.find(wire => field(wire, 'subject') === entity + 'B');
+  assert.throws(() => realizeNativeObservations(amend(mixed.circuit.wires, one.id, { destination: another.attrs.destination }), provider),
+    /observation changes its captured provenance or destination/u);
+});
+
+test('unlabelled remembered subjects and values are stated honestly, with every edge still traced', () => {
+  const previous = parseSop(`@mention syntax.clause form=declarative verb="appeared" subject=$country
+@country syntax.nominal head="Country Alpha"`);
+  const a6 = observed(query('it') + '\n@current dialogue.current speaker=user position=2', {
+    priorFrames: [{ id: 'first', position: 1, speaker: 'assistant', syntax: previous }],
+  });
+  const result = realizeNativeObservations(a6.circuit, {
+    knowledgeStore: { displayLabel: iri => iri === entity + 'A1' ? 'First City' : undefined },
+  });
+  assert.equal(result.sentences.length, 2);
+  assert.ok(result.text.includes('First City under capital for a subject I can’t name.'));
+  assert.ok(result.text.includes('I don’t have names for the subject or that value.'));
+  assert.ok(!result.text.includes(entity) && !result.text.includes('Country Alpha'));
+  assert.deepEqual(result.sentences.map(wire => field(wire, 'source')).sort(), a6.results.map(wire => wire.id).sort());
+  for (const sentence of result.sentences) assert.equal(attrValues(sentence, 'label').length, 2);
+});
