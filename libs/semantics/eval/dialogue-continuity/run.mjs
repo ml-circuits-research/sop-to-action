@@ -90,6 +90,7 @@ async function runNatural() {
     ablated: 0, variedSemanticOutput: 0, verifiedContextInfluence: 0, mechanicalFailures: [], unscored: 0,
     sourceFidelityChecks: { mention: 0, nominalPhrase: 0, suppliedDirective: 0, answerObligation: 0, historyCandidate: 0 },
     followUpStatuses: {},
+    relationEvidence: { committedTurns: 0, roleTurns: 0, demandTurns: 0, resultTurns: 0, statusTurns: { assumed: 0 } },
   };
   const privateEvidence = [];
   for (const { key, pool, rows } of conversations) {
@@ -102,6 +103,15 @@ async function runNatural() {
       natural[index ? 'followUps' : 'openings']++;
       try {
         const result = conversation.turn(row);
+        const relation = natural.relationEvidence;
+        const published = result.semantics.outputs;
+        relation.committedTurns++;
+        if (of(published, 'relation.role').length) relation.roleTurns++;
+        if (of(published, 'relation.demand').length) relation.demandTurns++;
+        const statuses = new Set(of(published, 'relation.result').map(wire => field(wire, 'status')));
+        if (statuses.size) relation.resultTurns++;
+        for (const status of statuses) count(relation.statusTurns, status);
+
         const ablation = control.turn({ ...row, history: 'none' });
         const prefix = checkContext(result, earlier);
         checkContext(ablation, earlier, 'none');
