@@ -18,6 +18,7 @@ import { lookup, graphLookup } from '../../libs/execution/src/lookup.mjs';
 import { createStageStrategies } from '../../libs/stages.mjs';
 import { sessionFrame } from '../../libs/memory/src/session-frame.mjs';
 import { openConversationHistory } from '../../libs/memory/src/history.mjs';
+import { historyTurnInput, parseHistoryPolicy } from '../../libs/memory/src/history-input.mjs';
 import { searchStateSpace, executeStatePlan } from './state-space.mjs';
 import { verifySourceEnvelope } from '../nlu/source-envelope.mjs';
 import { segmentExtract, selectExtract, joinExtract } from './extract.mjs';
@@ -32,7 +33,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { Circuit } from '../core/circuit.mjs';
-import { parseSop, formatSop, attrFirst, attrValues } from '../core/sop.mjs';
+import { parseSop, formatSop, attrFirst } from '../core/sop.mjs';
 import { parseWireStages, executeWireStage } from '../core/wire-stages.mjs';
 import { mergeWireDefaults } from '../core/wire-context.mjs';
 import { graphRulePrimitive, parseGraphRules } from '../core/graph-rules.mjs';
@@ -135,38 +136,6 @@ export function compileWireProgram(store, stageName, { stageStrategies = {} } = 
   return { validator, program: compile(validator, store, stageName, strategies), strategies };
 }
 
-function latestTypedFrame(history, sessionId, types, beforeTurn) {
-  let chosen = null;
-  for (const type of types) {
-    const candidate = history.latestOfType(sessionId, type, { beforeTurn });
-    if (candidate && (!chosen || candidate.turn > chosen.turn)) chosen = candidate;
-  }
-  return chosen;
-}
-
-function selectHistoryFrame(history, sessionId, frontier, historyPolicy, number) {
-  if (!historyPolicy || !frontier) return frontier;
-  if (frontier.wires.some(({ type }) => historyPolicy.barrierTypes.includes(type))) return null;
-  if (frontier.wires.some(({ type }) => historyPolicy.carryTypes.includes(type))) return frontier;
-  const boundary = latestTypedFrame(history, sessionId, historyPolicy.barrierTypes, number);
-  const selected = latestTypedFrame(history, sessionId, historyPolicy.carryTypes, number);
-  return selected && (!boundary || selected.turn > boundary.turn) ? selected : null;
-}
-
-function readHistoryPolicy(validator, program) {
-  const wires = parseSop(read('preferences/defaults/session-history.sop'));
-  validate(validator, wires);
-  if (wires.length !== 1 || wires[0].type !== 'session.history_policy') throw new Error('Invalid session history policy');
-  const carryTypes = attrValues(wires[0], 'carry_type');
-  const barrierTypes = attrValues(wires[0], 'barrier_type');
-  const declared = new Set(program.flatMap(({ stage }) => [...stage.carryTypes]));
-  const types = [...carryTypes, ...barrierTypes];
-  if (!carryTypes.length || new Set(types).size !== types.length || types.some(type => !declared.has(type))) {
-    throw new Error('Invalid session history policy carry type');
-  }
-  return { carryTypes, barrierTypes };
-}
-
 function sameFile(a, b) {
   const path = value => resolve(value instanceof URL ? fileURLToPath(value) : value);
   if (path(a) === path(b)) return true;
@@ -183,17 +152,9 @@ export function createWireSession({ validator, program, reader, strategies, hist
   let queue = Promise.resolve();
 
   async function runTurn(text, { captureStages, captureOutputTypes, syntaxSopOverride }) {
-    const frontier = history ? history.latest(sessionId) : null;
-    const number = history ? (frontier?.turn ?? 0) + 1 : nextNumber;
-    const selected = history ? selectHistoryFrame(history, sessionId, frontier, historyPolicy, number) : null;
-    const carried = history ? selected?.wires ?? [] : frame;
-    if (selected) {
-      if (!Number.isSafeInteger(selected.turn) || selected.turn < 1 || selected.turn >= number
-        || carried.some(wire => !carryTypes.has(wire.type) || !wire.id.startsWith('carry.' + selected.turn + '.'))) {
-        throw new Error('Invalid historical frame');
-      }
-      validate(validator, carried);
-    }
+    const { number, wires: carried } = history
+      ? historyTurnInput({ history, sessionId, policy: historyPolicy, carryTypes, validator })
+      : { number: nextNumber, wires: frame };
     const parsed = syntaxSopOverride === undefined ? await reader.parse(text) : { sop: syntaxSopOverride };
     const syntax = parseSop(parsed.sop || '');
     if (syntax.some((wire) => !wire.type.startsWith('syntax.'))) throw new Error('Non-syntax input from reader');
@@ -202,13 +163,6 @@ export function createWireSession({ validator, program, reader, strategies, hist
     const context = initial.makeWire('turn.context', 'turn.context', { number });
     const input = initial.makeWire('turn.input', 'turn.input', { text }, { text: 'string' });
     let wires = [...syntax, input, context, ...carried];
-    if (selected && selected.turn < number - 1) {
-      const view = initial.makeWire('session.history_view', 'session.history_view', {
-        source_turn: selected.turn, current_turn: number, input: carried.map(wire => wire.id),
-      }, { input: 'ref' });
-      validate(validator, [view], carried);
-      wires.push(view);
-    }
     if (parsed.admission !== undefined) {
       const admitted = verifySourceEnvelope(text, parsed.admission);
       if (!admitted) {
@@ -289,7 +243,8 @@ export async function createSynthesizer({ storage = 'sqlite', sqlitePath = exist
   let history;
   try {
     const { validator, program, strategies } = compileWireProgram(store, undefined, { stageStrategies });
-    const historyPolicy = readHistoryPolicy(validator, program);
+    const historyPolicy = parseHistoryPolicy(read('preferences/defaults/session-history.sop'), validator,
+      new Set(program.flatMap(({ stage }) => [...stage.carryTypes])));
     history = openConversationHistory(historyPath === undefined ? { storage: 'memory' }
       : { storage: 'sqlite', path: historyPath });
     reader = nluReader ?? await createNluReader({ strategy: nluStrategy });

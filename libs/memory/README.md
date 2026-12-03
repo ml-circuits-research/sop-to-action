@@ -1,0 +1,7 @@
+# Conversation history
+
+The memory library stores validated session exports as numbered frames in the in-memory provider or a separate SQLite database. `sessionFrame` rebases the exported addresses. `historyTurnInput` reads the session's next turn and applies the authored carry and boundary policy. For a nonadjacent frame it supplies a `session.history_view` that names the source turn and its exact members.
+
+Run the stage-level continuity suite from the repository root with `node --test libs/memory/test/history-semantics.test.mjs`. Six portable tests exercise the same assertions on both providers. They check adjacent and retained witnesses, reopening SQLite, session isolation, boundaries, superseded focus, and ambiguity between stored and current-turn evidence. Empty stored frames represent neutral intervening turns. The request side uses typed syntax fixtures and runs `syntax_to_semantics` directly.
+
+The seventh test runs when `knowledge/data/browser.sqlite` is available. It independently reads the indexed Simple English Wikipedia description for Portugal, checks the evidence emitted by `tool_execution`, and saves the resulting focus from `result_to_reply` in a temporary history database. After reopening history, semantics binds the possessive reference with that frame as evidence. The source record and tool result remain in the original execution trace. The later semantic stage uses the remembered focus and performs no fresh knowledge lookup.
