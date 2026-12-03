@@ -87,7 +87,7 @@ test('quantity words and a delimiter alone do not establish the bullet-list sour
   }
 });
 
-test('an exact quantity after the supplied source admits the full directive across forward selectors', () => {
+test('a recognized result and source admit the full directive independently of later obligations', () => {
   for (const [directive, separator] of [
     ['Give me a bullet list of this with two points', ': '],
     ['Give a bullet list of this note in exactly 3 lines', ':\r\n'],
@@ -95,6 +95,14 @@ test('an exact quantity after the supplied source admits the full directive acro
     ['Can you provide me with a bullet list of the following report in three bullets', '?\r\n'],
     ['Give me a bullet list from the report below with two points', ':\t'],
     ['Provide a bullet list of the report in two points without changing the wording', ': '],
+    ['Give me a bullet list of this', ': '],
+    ['Give me a bullet list of the following report', '\n'],
+    ['Give me a bullet list of this note about the launch with two points', ': '],
+    ['Give me a bullet list of the report above with two points', ': '],
+    ['Give me a bullet list of this note with wording unchanged', ': '],
+    ['Give me a bullet list of this note with at most two points', ': '],
+    ['Give me a bullet list of this note with two paragraphs', ': '],
+    ['Provide a bullet list of the report without changing the wording in two points', ': '],
   ]) {
     const text = directive + separator + payload;
     const expected = {
@@ -107,20 +115,22 @@ test('an exact quantity after the supplied source admits the full directive acro
   }
 });
 
-test('an uncounted list or an unrelated qualifier cannot enable the after-source admission gate', () => {
+test('missing selectors, unrelated outputs, and opaque framing do not admit bullet sources', () => {
   for (const directive of [
-    'Give me a bullet list of this',
-    'Give me a bullet list of the following report',
+    'Give me a bullet list',
+    'Give me a bullet list of thisism',
+    'Give me a bullet list of the second report',
     'Give me a list of this note in two points',
-    'Give me a bullet list of this note about the launch with two points',
-    'Give me a bullet list of the report above with two points',
-    'Give me a bullet list of this note with wording unchanged',
-    'Give me a bullet list of this note with at most two points',
-    'Give me a bullet list of this note with two paragraphs',
     'Give me a bullet list of reports from Europe with two points',
+    'Explain what “Give me a bullet list of this note” means',
   ]) {
     assert.deepEqual(sourceEnvelopeProjection(directive + ': ' + payload), { status: 'ordinary' }, directive);
   }
+  for (const text of [
+    '“Give me a bullet list of this note: ' + payload + '”',
+    'Give me a bullet list of this note:' + payload,
+    'Give me a bullet list of this note: ',
+  ]) assert.deepEqual(sourceEnvelopeProjection(text), { status: 'quarantined' }, text);
 });
 
 test('existing summary, editing, reshape and document snapshots preserve their source bounds', () => {
@@ -176,5 +186,55 @@ test('admitting a deictic prefix leaves actual source and count authorization to
     const execution = turn.stages.find(({ name }) => name === 'tool_execution');
     assert.equal(execution.outputTypes.includes('tool.extract_result'), expected);
     if (expected) assert.equal(turn.reply, body);
+  }
+});
+
+test('bullet-list admission still requires an exact count and accounted constraints before execution', async (t) => {
+  const body = 'First, check the lights. Then report the result.';
+  const header = 'Give me a bullet list of this report';
+  const frame = [
+    '@directive syntax.clause form=imperative verb="Give" complement=$recipient complement=$operation',
+    '@recipient syntax.nominal head="me"',
+    '@operation syntax.nominal dependent="a" dependent="bullet" head="list"',
+    '@of syntax.relation from=$operation to=$source marker="of"',
+    '@source syntax.nominal dependent="this" head="report"',
+  ];
+  const edge = '@with syntax.relation from=$operation to=$amount marker="with"';
+  const quantity = '@amount syntax.nominal dependent="two" head="points"';
+  const cases = [
+    ['', [], false],
+    [' with the wording unchanged', [
+      '@with syntax.relation from=$operation to=$wording marker="with"',
+      '@wording syntax.nominal dependent="the" dependent="unchanged" head="wording"',
+    ], false],
+    [' with at most two points', [
+      edge, '@amount syntax.nominal dependent="at" dependent="most" dependent="two" head="points"',
+    ], false],
+    [' about radar with two points', [
+      '@about syntax.relation from=$source to=$topic marker="about"',
+      '@topic syntax.nominal head="radar"', edge, quantity,
+    ], false],
+    [' with two points', [edge, quantity], true],
+  ];
+  const textFor = tail => header + tail + ': ' + body;
+  const syntaxes = new Map(cases.map(([tail, syntax]) => [textFor(tail), [...frame, ...syntax].join('\n')]));
+  const app = await createSynthesizer({
+    storage: 'memory',
+    nluReader: {
+      async parse(text) {
+        return { status: 'ok', sop: syntaxes.get(text), admission: sourceEnvelopeProjection(text).admission };
+      },
+      async close() {},
+    },
+  });
+  t.after(() => app.close());
+  for (const [tail, , authorized] of cases) {
+    const text = textFor(tail);
+    assert.equal(sourceEnvelopeProjection(text).status, 'bounded');
+    const turn = await app.createSession().turn(text, { captureOutputTypes: true });
+    const outputs = stage => turn.stages.find(({ name }) => name === stage).outputTypes;
+    assert.equal(outputs('syntax_to_plan').includes('plan.reshape_goal'), authorized, tail);
+    assert.equal(outputs('tool_execution').includes('tool.reshape_result'), authorized, tail);
+    if (authorized) assert.equal(turn.reply, '- First, check the lights.\n- Then report the result.');
   }
 });

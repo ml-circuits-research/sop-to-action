@@ -26,8 +26,7 @@
   opener_frame=$nlu.nominal.bullets.this opener_frame=$nlu.nominal.bullets.following opener_frame=$nlu.nominal.bullets.determined
   opener_frame=$nlu.nominal.measured_bullets.this opener_frame=$nlu.nominal.measured_bullets.following opener_frame=$nlu.nominal.measured_bullets.determined
   opener_frame=$nlu.nominal.bullet_quantity.this opener_frame=$nlu.nominal.bullet_quantity.following opener_frame=$nlu.nominal.bullet_quantity.determined
-  opener_frame=$nlu.nominal.bullet_tail.this opener_frame=$nlu.nominal.bullet_tail.this_source opener_frame=$nlu.nominal.bullet_tail.following
-  opener_frame=$nlu.nominal.bullet_tail.following_source opener_frame=$nlu.nominal.bullet_tail.determined
+  opener_frame=$nlu.nominal.bullet_result.this opener_frame=$nlu.nominal.bullet_result.following opener_frame=$nlu.nominal.bullet_result.determined
 
 @nlu.nominal.summary.this nlu.opener_frame
   slot=$nlu.nominal.recipient slot=$nlu.nominal.with slot=$nlu.nominal.article slot=$nlu.nominal.summary_size slot=$nlu.nominal.summary slot=$nlu.nominal.of slot=$nlu.nominal.this
@@ -57,18 +56,14 @@
 @nlu.nominal.bullet_quantity.determined nlu.opener_frame
   slot=$nlu.nominal.recipient slot=$nlu.nominal.with slot=$nlu.nominal.article slot=$nlu.nominal.bullet slot=$nlu.nominal.list slot=$nlu.nominal.of slot=$nlu.nominal.exact slot=$nlu.nominal.cardinal slot=$nlu.nominal.quantity_unit slot=$nlu.nominal.from slot=$nlu.nominal.the slot=$nlu.nominal.source
 
-# Require the separate quantity to be present when the output noun contains
-# no count. The reader retains the complete directive for scope checks.
-@nlu.nominal.bullet_tail.this nlu.opener_frame
-  slot=$nlu.nominal.recipient slot=$nlu.nominal.with slot=$nlu.nominal.article slot=$nlu.nominal.bullet slot=$nlu.nominal.list slot=$nlu.nominal.bullet_source slot=$nlu.nominal.this slot=$nlu.nominal.quantity_position slot=$nlu.nominal.exact slot=$nlu.nominal.cardinal slot=$nlu.nominal.quantity_unit
-@nlu.nominal.bullet_tail.this_source nlu.opener_frame
-  slot=$nlu.nominal.recipient slot=$nlu.nominal.with slot=$nlu.nominal.article slot=$nlu.nominal.bullet slot=$nlu.nominal.list slot=$nlu.nominal.bullet_source slot=$nlu.nominal.this slot=$nlu.nominal.source slot=$nlu.nominal.below slot=$nlu.nominal.quantity_position slot=$nlu.nominal.exact slot=$nlu.nominal.cardinal slot=$nlu.nominal.quantity_unit
-@nlu.nominal.bullet_tail.following nlu.opener_frame
-  slot=$nlu.nominal.recipient slot=$nlu.nominal.with slot=$nlu.nominal.article slot=$nlu.nominal.bullet slot=$nlu.nominal.list slot=$nlu.nominal.bullet_source slot=$nlu.nominal.the slot=$nlu.nominal.following slot=$nlu.nominal.quantity_position slot=$nlu.nominal.exact slot=$nlu.nominal.cardinal slot=$nlu.nominal.quantity_unit
-@nlu.nominal.bullet_tail.following_source nlu.opener_frame
-  slot=$nlu.nominal.recipient slot=$nlu.nominal.with slot=$nlu.nominal.article slot=$nlu.nominal.bullet slot=$nlu.nominal.list slot=$nlu.nominal.bullet_source slot=$nlu.nominal.the slot=$nlu.nominal.following slot=$nlu.nominal.source slot=$nlu.nominal.below slot=$nlu.nominal.quantity_position slot=$nlu.nominal.exact slot=$nlu.nominal.cardinal slot=$nlu.nominal.quantity_unit
-@nlu.nominal.bullet_tail.determined nlu.opener_frame
-  slot=$nlu.nominal.recipient slot=$nlu.nominal.with slot=$nlu.nominal.article slot=$nlu.nominal.bullet slot=$nlu.nominal.list slot=$nlu.nominal.bullet_source slot=$nlu.nominal.the slot=$nlu.nominal.source slot=$nlu.nominal.below slot=$nlu.nominal.quantity_position slot=$nlu.nominal.exact slot=$nlu.nominal.cardinal slot=$nlu.nominal.quantity_unit
+# A recognized result and source suffice to isolate the passage. Planning
+# checks the full directive for an exact output count and other obligations.
+@nlu.nominal.bullet_result.this nlu.opener_frame
+  slot=$nlu.nominal.recipient slot=$nlu.nominal.with slot=$nlu.nominal.article slot=$nlu.nominal.bullet slot=$nlu.nominal.list slot=$nlu.nominal.bullet_source slot=$nlu.nominal.this
+@nlu.nominal.bullet_result.following nlu.opener_frame
+  slot=$nlu.nominal.recipient slot=$nlu.nominal.with slot=$nlu.nominal.article slot=$nlu.nominal.bullet slot=$nlu.nominal.list slot=$nlu.nominal.bullet_source slot=$nlu.nominal.the slot=$nlu.nominal.following
+@nlu.nominal.bullet_result.determined nlu.opener_frame
+  slot=$nlu.nominal.recipient slot=$nlu.nominal.with slot=$nlu.nominal.article slot=$nlu.nominal.bullet slot=$nlu.nominal.list slot=$nlu.nominal.bullet_source slot=$nlu.nominal.the slot=$nlu.nominal.source
 
 @nlu.nominal.recipient nlu.marker_slot token="me" optional=true
 @nlu.nominal.with nlu.marker_slot token="with" optional=true
@@ -79,7 +74,6 @@
 @nlu.nominal.this nlu.marker_slot token="this"
 @nlu.nominal.the nlu.marker_slot token="the"
 @nlu.nominal.following nlu.marker_slot token="following"
-@nlu.nominal.below nlu.marker_slot token="below" optional=true
 @nlu.nominal.source nlu.marker_slot
   token="article" token="bulletin" token="document" token="email" token="excerpt" token="letter" token="memo" token="message" token="note" token="notice" token="paragraph" token="passage" token="report" token="sentence" token="sentences" token="text"
 @nlu.nominal.summary_size nlu.marker_slot numeric_suffix="-sentence" optional=true
@@ -93,7 +87,6 @@
 @nlu.nominal.bullet_source nlu.marker_slot token="of" token="from"
 @nlu.nominal.from nlu.marker_slot token="from"
 @nlu.nominal.exact nlu.marker_slot token="exactly" optional=true
-@nlu.nominal.quantity_position nlu.marker_slot token="with" token="in"
 @nlu.nominal.quantity_unit nlu.marker_slot token="point" token="points" token="item" token="items" token="bullet" token="bullets" token="line" token="lines"
 @nlu.nominal.cardinal nlu.marker_slot numeric_suffix=""
   token="one" token="two" token="three" token="four" token="five" token="six" token="seven" token="eight" token="nine" token="ten" token="eleven" token="twelve" token="thirteen" token="fourteen" token="fifteen" token="sixteen" token="seventeen" token="eighteen" token="nineteen" token="twenty"
