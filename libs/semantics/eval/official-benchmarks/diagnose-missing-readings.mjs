@@ -3,17 +3,19 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
+import { Session } from 'node:inspector';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { pinModelDirectory } from '../../../../src/nlu/model-provenance.mjs';
 
-const { values: { pool, id, turn, list } } = parseArgs({ options: {
-  pool: { type: 'string' }, id: { type: 'string' }, turn: { type: 'string' }, list: { type: 'boolean' },
+const { values: { pool, id, turn, list, 'trace-repeated-keys': traceRepeatedKeys } } = parseArgs({ options: {
+  pool: { type: 'string' }, id: { type: 'string' }, turn: { type: 'string' }, list: { type: 'boolean' }, 'trace-repeated-keys': { type: 'boolean' },
 } });
 const counts = { mtbench: 9, arc: 6, ifeval: 7, 'ifeval-transfer': 14 };
 assert.ok(Object.hasOwn(counts, pool), 'Select --pool mtbench, arc, ifeval or ifeval-transfer');
+assert.ok(!(list && traceRepeatedKeys), 'Choose listing or a traced replay');
 assert.ok((id === undefined) === (turn === undefined), 'Specify both --id and --turn to replay one case');
 const digest = value => createHash('sha256').update(value).digest('hex');
 const cache = new URL('../../../../.cache/official-a2/', import.meta.url);
@@ -67,6 +69,7 @@ if (list) {
   assert.deepEqual(runtime, binding.runtime, 'Runtime differs from the capture');
 
   const checkout = mkdtempSync(fileURLToPath(new URL('a1-replay-', cache)));
+  let trace;
   try {
     // Read the pinned Git object. The current NLU working tree is never consulted or changed.
     const archive = git(['archive', binding.revision, '--', ...paths], { maxBuffer: 64 * 1024 * 1024 });
@@ -75,6 +78,7 @@ if (list) {
     assert.equal(digest(readFileSync(station)), binding.station.sha256, 'Station model differs from the capture');
     process.env.SOP_STATIONS = station;
     process.env.OMP_NUM_THREADS = '1';
+    if (traceRepeatedKeys) trace = await observeRepeatedKeys(join(checkout, 'lib/syntax.mjs'));
     const { createReader } = await import(pathToFileURL(join(checkout, 'lib/reader.mjs')));
     const { brainvss } = await import(pathToFileURL(join(checkout, 'strategies/brainvss/index.mjs')));
     const { readings, device, delta, beam } = binding;
@@ -90,7 +94,11 @@ if (list) {
         assert.equal(proposed.engine, 'brainvss');
         const error = proposed.error ?? '';
         const result = diagnose(error, proposed.candidates.length);
-        results.push({ ...row, ...result, candidates: proposed.candidates.length, rejected: proposed.rejected.length,
+        const repeatedKeys = trace?.take();
+        if (result.finding === 'repeated-key' && trace) {
+          assert.ok(repeatedKeys.length, 'Pinned validation returned repeated-key without an observed finding');
+        }
+        results.push({ ...row, ...result, ...(trace && { repeatedKeys }), candidates: proposed.candidates.length, rejected: proposed.rejected.length,
           errorDigest: error ? digest(error) : null });
       }
     } finally {
@@ -99,6 +107,7 @@ if (list) {
     console.log(JSON.stringify({ pool, binding, cases: results }, null, 2));
     if (results.some(row => row.candidates > 0 || row.code === 'infrastructure_error')) process.exitCode = 1;
   } finally {
+    trace?.close();
     rmSync(checkout, { recursive: true, force: true });
   }
 }
@@ -114,4 +123,60 @@ function diagnose(error, candidates) {
   if (error === 'no valid circuit') return { code: 'no_valid_circuit' };
   if (error === 'The strategy returned no circuit.') return { code: 'no_circuit' };
   return { code: candidates ? 'native_candidate' : 'other_reader_error' };
+}
+
+async function observeRepeatedKeys(syntax) {
+  // This anchor belongs to validateSyntax in both archived dependency trees.
+  const lines = readFileSync(syntax, 'utf8').split('\n');
+  const lineNumber = lines.indexOf('  return {valid: findings.length === 0, findings, placements, words: words.length}');
+  assert.ok(lineNumber >= 0, 'Pinned validateSyntax return location is missing');
+  const session = new Session();
+  session.connect();
+  let hits = [];
+  let failure;
+  session.on('Debugger.paused', ({ params: { callFrames } }) => {
+    const [frame, caller] = callFrames;
+    if (frame.functionName !== 'validateSyntax' || caller?.functionName !== 'circuitOf') {
+      session.post('Debugger.resume');
+      return;
+    }
+    session.post('Debugger.evaluateOnCallFrame', {
+      callFrameId: frame.callFrameId,
+      expression: `findings.filter(finding => finding.code === 'repeated-key').map(({code, wire, key}) => {
+        const candidate = byId.get(wire);
+        const count = candidate.slots.filter(([slot]) => slot === key).length;
+        return {code, wire, type: candidate.type, key, count};
+      })`,
+      returnByValue: true,
+    }, (error, result) => {
+      try {
+        assert.ifError(error);
+        assert.ok(!result.exceptionDetails && Array.isArray(result.result.value), 'Could not inspect pinned validator findings');
+        hits.push(...result.result.value);
+      } catch (error) {
+        failure = error;
+      } finally {
+        session.post('Debugger.resume');
+      }
+    });
+  });
+  const post = (method, params) => new Promise((resolve, reject) => {
+    session.post(method, params, (error, result) => error ? reject(error) : resolve(result));
+  });
+  try {
+    await post('Debugger.enable');
+    await post('Debugger.setBreakpointByUrl', { url: pathToFileURL(syntax).href, lineNumber });
+  } catch (error) {
+    session.disconnect();
+    throw error;
+  }
+  return {
+    take() {
+      if (failure) throw failure;
+      const observations = [...new Map(hits.map(hit => [JSON.stringify(hit), hit])).values()];
+      hits = [];
+      return observations;
+    },
+    close: () => session.disconnect(),
+  };
 }

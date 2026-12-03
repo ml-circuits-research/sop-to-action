@@ -44,6 +44,27 @@ Both bindings use BrainVSS `v10-ka-c7-slim`, station `webmeet-2026-11-27`, CPU, 
 
 All 22 original misses and all 14 holdout misses reproduced with zero exposed candidates. In the original cohort the decoder reported `RuntimeError: no finished reading` on nine turns. For 13 turns, the strategy constructed a circuit that failed its native syntax check. The first findings were five `coordination-needs-two-conjuncts`, four `repeated-key`, three `missing-key` and one `unknown-key`. The holdout had four decoder non-completions and ten syntax-check failures. The reader returned zero entries in its outer `rejected` list because the strategy filtered these circuits before it could offer them to the reader. There were zero reported timeouts, worker failures or replay exceptions. These observations identify the stage that returned the missing reading.
 
+### Who emits `repeated-key`?
+
+BrainVSS replays its decoded moves into a candidate and calls upstream `validateSyntax(text, sop)`. The SOP parser keeps repeated `key=value` pairs. The native syntax validator counts occurrences per wire and emits `repeated-key` when a key appears again on a slot whose schema lacks `many=true`. For example, the pinned schema declares one `syntax.relation.to` per relation and allows multiple `syntax.coordination.conjunct` or `syntax.clause.complement` values. BrainVSS returns only the first validation finding in its `invalid circuit` error. [Pinned parser and schema reader](https://github.com/ml-circuits-research/soplang-nlu/blob/008320aeb18f1d1352afdf1a09d1e4ce4ff45bed/lib/syntax.mjs#L83-L109) · [Pinned validator](https://github.com/ml-circuits-research/soplang-nlu/blob/008320aeb18f1d1352afdf1a09d1e4ce4ff45bed/lib/syntax.mjs#L133-L141) · [Pinned schema](https://github.com/ml-circuits-research/soplang-nlu/blob/008320aeb18f1d1352afdf1a09d1e4ce4ff45bed/schemas/syntax/schema.sop#L12-L49) · [BrainVSS call site](https://github.com/ml-circuits-research/soplang-nlu/blob/008320aeb18f1d1352afdf1a09d1e4ce4ff45bed/strategies/brainvss/index.mjs#L40-L45)
+
+To see the wire-level findings, add `--trace-repeated-keys` to the pinned A1 replay. The local debugger observes the return from the actual validator during candidate replay and records just the finding, wire ID, wire type, key and count. Any additional repeated keys are included even if the first error was a different finding.
+
+```sh
+node libs/semantics/eval/official-benchmarks/diagnose-missing-readings.mjs --pool mtbench --id 109 --turn 1 --trace-repeated-keys
+```
+
+All six reproduced findings are repeated `to` slots on a candidate `syntax.relation`. These addresses belong to discarded A1 candidates.
+
+| Pool | Publisher ID | User turn | Candidate wire | Repeated scalar key | Occurrences |
+| --- | --- | ---: | --- | --- | ---: |
+| `mtbench` | `109` | 1 | `@x20 syntax.relation` | `to` | 3 |
+| `mtbench` | `135` | 1 | `@x43 syntax.relation` | `to` | 2 |
+| `arc` | `Mercury_415082` | 1 | `@x23 syntax.relation` | `to` | 2 |
+| `ifeval` | `ifeval-2602` | 1 | `@x11 syntax.relation` | `to` | 4 |
+| `ifeval-transfer` | `ifeval-2577` | 1 | `@x5 syntax.relation` | `to` | 2 |
+| `ifeval-transfer` | `ifeval-2943` | 1 | `@x2 syntax.relation` | `to` | 2 |
+
 ### Original cohort
 
 | Pool | Publisher ID | Missing user turn | Native fixture | Second user turn | A1 diagnostic |
