@@ -1,0 +1,7 @@
+@lex.capital relation.lexeme head="capital" predicate="http://www.wikidata.org/prop/direct/P36" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@lex.currency relation.lexeme head="currency" predicate="http://www.wikidata.org/prop/direct/P38" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@lex.official_language relation.lexeme head="official language" predicate="http://www.wikidata.org/prop/direct/P37" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@lex.motto relation.lexeme head="motto" predicate="http://www.wikidata.org/prop/direct/P1451" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@lex.manufacturer relation.lexeme head="manufacturer" predicate="http://www.wikidata.org/prop/direct/P176" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@lex.director relation.lexeme head="director" predicate="http://www.wikidata.org/prop/direct/P57" namespace="http://www.wikidata.org/entity/" source=wikidata5m
+@lex.author relation.lexeme head="author" predicate="http://www.wikidata.org/prop/direct/P50" namespace="http://www.wikidata.org/entity/" source=wikidata5m

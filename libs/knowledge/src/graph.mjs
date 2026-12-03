@@ -21,6 +21,7 @@ export function graphIndex(db) {
     ? db.prepare('SELECT display FROM preferred_label WHERE term=?') : null;
   const displays = db.prepare('SELECT display FROM alias WHERE term=? LIMIT 2');
   const source = db.prepare('SELECT source,prefix FROM graph_sources WHERE id=?');
+  const sourceByName = db.prepare('SELECT id FROM graph_sources WHERE source=?');
   const query = new Map();
   const circuit = new Circuit();
   const bound = (n, max) => {
@@ -43,7 +44,7 @@ export function graphIndex(db) {
       const rows = displays.all(id);
       return rows.length === 1 ? rows[0].display : undefined;
     },
-    neighbors(iri, { predicate, incoming = false, limit = 8 } = {}) {
+    neighbors(iri, { predicate, source: sourceName, incoming = false, limit = 8 } = {}) {
       const id = find.get(...splitTerm(iri))?.id;
       bound(limit, 100);
       if (!id) return [];
@@ -54,8 +55,14 @@ export function graphIndex(db) {
         if (!p) return [];
         args.push(p);
       }
+      if (sourceName !== undefined) {
+        const release = sourceByName.get(sourceName)?.id;
+        if (release === undefined) return [];
+        args.push(release);
+      }
       const sql = 'SELECT s,p,o,src,k,ev FROM edge WHERE ' + endpoint + '=?' +
-        (predicate === undefined ? '' : ' AND p=?') + ' ORDER BY ' + endpoint + ',p,rowid LIMIT ?';
+        (predicate === undefined ? '' : ' AND p=?') + (sourceName === undefined ? '' : ' AND src=?') +
+        ' ORDER BY ' + endpoint + ',p,rowid LIMIT ?';
       if (!query.has(sql)) query.set(sql, db.prepare(sql));
       return query.get(sql).all(...args, limit).map(row => {
         const release = source.get(row.src);

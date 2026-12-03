@@ -62,6 +62,13 @@
   input_type=sem.reference_policy input_type=sem.reference_preference
   internal_type=ground.reference_ranking_scope internal_type=ground.reference_checked internal_type=ground.reference_ranking_issue internal_type=ground.reference_minimum
   output_type=sem.reference_rank output_type=sem.reference_decision
+  # The dialogue library admits current property-slot evidence in this circuit.
+  input_type=relation.constraint internal_type=tool.reference_evidence
+  output_type=relation.scope output_type=relation.role output_type=relation.candidate
+  output_type=relation.lexeme output_type=relation.applicable_constraint output_type=relation.block
+  output_type=relation.demand output_type=relation.lookup output_type=relation.receipt
+  output_type=relation.attested output_type=relation.excluded output_type=relation.support
+  output_type=relation.open output_type=relation.uncertain output_type=relation.result output_type=kb.edge
 
   # Source-backed action argument roles.
   rule_world=action-application/layout-query.sop

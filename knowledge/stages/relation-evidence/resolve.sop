@@ -1,0 +1,68 @@
+@relation.edge_for_candidate graph.rule
+  when="relation.demand id=?demand predicate=?predicate namespace=?namespace source=?release"
+  when="relation.lookup id=?request demand=?demand candidate=?candidate"
+  when="relation.receipt id=?receipt request=?request status=resolved subject=?entity starts_with.subject=?namespace edge=?edge"
+  when="kb.edge id=?edge subject=?entity predicate=?predicate object=?object source=?release source_id=?source matches.source_id=\".+\""
+  emit="relation.attested ref.demand=?demand ref.candidate=?candidate ref.receipt=?receipt ref.edge=?edge string.object=?object"
+
+@relation.forbidden graph.rule stage=1
+  when="relation.demand id=?demand role=?role"
+  when="relation.applicable_constraint constraint=?constraint role=?role forbid=?object"
+  when="relation.attested id=?evidence demand=?demand candidate=?candidate object=?object"
+  emit="relation.excluded ref.demand=?demand ref.candidate=?candidate ref.constraint=?constraint ref.evidence=?evidence"
+
+@relation.support graph.rule stage=2
+  when="relation.demand id=?demand role=?role"
+  when="relation.attested id=?evidence demand=?demand candidate=?candidate"
+  unless="relation.applicable_constraint role=?role count.require=1"
+  unless="relation.excluded demand=?demand candidate=?candidate"
+  emit="relation.support ref.demand=?demand ref.candidate=?candidate ref.evidence=?evidence"
+
+@relation.required_support graph.rule stage=2
+  when="relation.demand id=?demand role=?role"
+  when="relation.applicable_constraint role=?role require=?object"
+  when="relation.attested id=?evidence demand=?demand candidate=?candidate object=?object"
+  unless="relation.excluded demand=?demand candidate=?candidate"
+  emit="relation.support ref.demand=?demand ref.candidate=?candidate ref.evidence=?evidence"
+
+@relation.unknown graph.rule stage=3
+  when="relation.lookup id=?request demand=?demand candidate=?candidate"
+  when="relation.receipt id=?receipt request=?request status=?reason inside.status=\"unmatched_label resolved\""
+  unless="relation.support demand=?demand candidate=?candidate"
+  unless="relation.excluded demand=?demand candidate=?candidate"
+  emit="relation.open ref.demand=?demand ref.candidate=?candidate ref.receipt=?receipt"
+
+@relation.uncertain graph.rule stage=3
+  when="relation.lookup id=?request demand=?demand candidate=?candidate"
+  when="relation.receipt id=?receipt request=?request status=?status inside.status=\"ambiguous_label budget_exceeded unavailable\""
+  emit="relation.uncertain ref.demand=?demand ref.candidate=?candidate ref.receipt=?receipt reason=?status"
+
+@relation.result_blocked graph.rule stage=4
+  when="relation.block id=?block scope=?scope reason=?reason"
+  emit="relation.result ref.scope=?scope ref.cause=?block status=?reason"
+
+@relation.result_uncertain graph.rule stage=4
+  when="relation.demand id=?demand scope=?scope"
+  when="relation.uncertain id=?cause demand=?demand reason=?status"
+  emit="relation.result ref.scope=?scope ref.demand=?demand ref.cause=?cause status=?status"
+
+@relation.tie graph.rule stage=4
+  when="relation.demand id=?demand scope=?scope"
+  when="relation.support demand=?demand candidate=?left"
+  when="relation.support demand=?demand candidate=?right different.candidate=?left"
+  unless="relation.uncertain demand=?demand"
+  emit="relation.result ref.scope=?scope ref.demand=?demand status=tie"
+
+@relation.assumption graph.rule stage=4
+  when="relation.demand id=?demand scope=?scope"
+  when="relation.support demand=?demand candidate=?candidate"
+  unless="relation.support demand=?demand different.candidate=?candidate"
+  unless="relation.uncertain demand=?demand"
+  collect="relation.support demand=?demand candidate=?candidate as=?proof"
+  emit="relation.result ref.scope=?scope ref.demand=?demand status=assumed ref.selected=?candidate refs.proof=?proof"
+
+@relation.no_support graph.rule stage=4
+  when="relation.demand id=?demand scope=?scope"
+  unless="relation.support demand=?demand"
+  unless="relation.uncertain demand=?demand"
+  emit="relation.result ref.scope=?scope ref.demand=?demand status=no_positive_support"

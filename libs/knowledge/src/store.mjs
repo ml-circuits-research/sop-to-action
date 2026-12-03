@@ -15,11 +15,22 @@ export function openKnowledgeStore({ storage = 'sqlite', path, records = [], edg
     const display = new Map();
     const preferred = new Map();
     const order = new Map();
+    const outgoing = new Map();
+    const incomingEdges = new Map();
+    function indexEdge(index, term, predicate, edge) {
+      if (!index.has(term)) index.set(term, new Map());
+      const predicates = index.get(term);
+      if (!predicates.has(predicate)) predicates.set(predicate, []);
+      predicates.get(predicate).push(edge);
+    }
     for (const edge of edges) {
       for (const field of ['subject','predicate','object']) {
         const term = attrFirst(edge,field);
         if (!order.has(term)) order.set(term,order.size);
       }
+      const predicate = attrFirst(edge, 'predicate');
+      indexEdge(outgoing, attrFirst(edge, 'subject'), predicate, edge);
+      indexEdge(incomingEdges, attrFirst(edge, 'object'), predicate, edge);
     }
     for (const [iri, label, isPreferred] of aliases) {
       const key = normalizeLabel(label);
@@ -47,11 +58,22 @@ export function openKnowledgeStore({ storage = 'sqlite', path, records = [], edg
         const choices = display.get(iri);
         return preferred.get(iri) ?? (choices?.size === 1 ? choices.values().next().value : undefined);
       },
-      neighbors(iri, { predicate, incoming = false, limit = 8 } = {}) {
+      neighbors(iri, { predicate, source, incoming = false, limit = 8 } = {}) {
         queryOptions(limit);
-        return structuredClone(edges.filter(edge => attrFirst(edge, incoming ? 'object' : 'subject') === iri
-          && (predicate === undefined || attrFirst(edge, 'predicate') === predicate))
-          .sort((a,b) => order.get(attrFirst(a,'predicate')) - order.get(attrFirst(b,'predicate'))).slice(0, limit));
+        const predicates = (incoming ? incomingEdges : outgoing).get(iri);
+        if (!predicates) return [];
+        const groups = predicate === undefined
+          ? [...predicates.keys()].sort((a, b) => order.get(a) - order.get(b)).map(key => predicates.get(key))
+          : [predicates.get(predicate) ?? []];
+        const matches = [];
+        for (const group of groups) {
+          for (const edge of group) {
+            if (source !== undefined && attrFirst(edge, 'source') !== source) continue;
+            matches.push(edge);
+            if (matches.length === limit) return structuredClone(matches);
+          }
+        }
+        return structuredClone(matches);
       },
       lookup(label, { relation, source, limit = 10 } = {}) {
         queryOptions(limit);

@@ -25,7 +25,7 @@ The stage executor supports an optional policy that receives blockage diagnostic
 
 ## Goal-directed retrieval and constraint propagation
 
-This is the design for the next semantic and planning experiments. The installed stage kernel can already match and rewrite graph patterns. The general demand scheduler described here remains a design target.
+The dialogue semantics library implements this process for the referent of a property question. Its output retains the alternatives, relation evidence, exclusions and any provisional assumption for planning. The general demand scheduler described below remains a design target. [Reference evidence wires](relation-evidence.md)
 
 Consider two candidate referents in the same conversation. A request for a capital supplies a relation and a missing subject. A request about a lid supplies a different relation and different local role evidence. A policy that always prefers the most recent lexical mention can choose the wrong subject even when it records the ranking perfectly.
 
@@ -38,6 +38,16 @@ Consider two candidate referents in the same conversation. A request for a capit
 For example, a verified capital edge supports a country candidate. A second candidate without a recorded edge is still possible in an incomplete database. An explicit user exclusion can rule a candidate out for this request even if it has the correct edge. If both candidates have evidence and equal applicable preferences, both remain viable. These distinctions are independently testable by perturbing the relation, the evidence or the constraint while keeping the other inputs fixed.
 
 Goal-directed query evaluation and memoization have established counterparts in tabled logic programming. Finite-domain constraint propagation separates the remaining possible values from search among them. MLIR's conversion targets help define legal stage outputs. These mechanisms address different parts of the design. [SWI-Prolog tabled execution](https://www.swi-prolog.org/pldoc/man?section=tabling) · [Domains and propagation](https://www.swi-prolog.org/man/clpfd.html) · [MLIR dialect conversion](https://mlir.llvm.org/docs/DialectConversion/)
+
+### From an open goal to tool arguments
+
+In the proposed general planner a goal specifies an observable result pattern with variables. A capability declares its input patterns, preconditions, output patterns and effects in SOP. Planning works backwards from a particular goal occurrence. Unifying a capability's output with that goal binds variables shared with its inputs. Every remaining input becomes a smaller obligation. If a prior turn already supplies a typed value, the plan can refer to that source directly. If another tool must produce the value, the plan records a reference to its output port. The concrete value can arrive at execution time. An explicit ordering request or a conflicting state change can require a predecessor even between steps with no shared value.
+
+Constraints remove incompatible bindings. Preferences can order the surviving bindings and methods. Neither operation produces an input value by itself. The circuit retains the provenance of each provisional argument and the action's policy for accepting it. The executor runs ready steps forward. To close each original goal, a verifier must match its requested observation against the actual result, with the same arguments and constraints. A receipt for invoking a tool proves only that the invocation took place.
+
+Two parts of this protocol already execute. Arithmetic lowering reserves one output address per expression node and wires later operations to those addresses, preserving operand order. State-space refinement finds sequences using declared preconditions and effects in a finite domain, then replays the sequence from its initial state. The installed search emits symbolic state steps within its domain. General synthesis across heterogeneous tool contracts and a general code-execution tool remain open. [Arithmetic lowering](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/plan-to-tool/arithmetic.sop) · [State-space schema](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/schema/planning/state-space.sop)
+
+The transfer test for a general planner should introduce a previously unseen capability by adding only SOP declarations over registered primitives. With the same goal and interpreter, changing a producer's output type should break its consumer's binding, reversing a compatible preference should choose a different legal method, and removing a required producer should expose precisely its open port. A failing producer should leave dependent actions pending and independent goals available. A successful effectful goal needs an observation of its requested postcondition.
 
 ## Identity and shared context across interpreters
 

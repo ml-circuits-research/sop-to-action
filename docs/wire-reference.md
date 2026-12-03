@@ -766,6 +766,199 @@ The ranking outcome for a competing candidate set with a unique grammatical site
 
 Multiple profiles or applicable preference rows yield `policy_conflict`. A mention span or earlier head span that fails exact slicing against the raw turn yields `evidence_conflict`. A candidate origin without a row yields `unranked`. When several issues apply, the decision reports them in that priority order. With a complete ranking, equal minimum ranks yield `tie`; a single minimum yields `assumed`. The opt-in rules produce ranks and decisions only when a policy is supplied. [Rules](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/syntax-to-semantics/reference-ranking.sop) · [Schema](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/schema/semantic/reference-ranking.sop)
 
+## Dialogue property-reference evidence
+
+The dialogue semantic stage publishes these wires with its ordinary reference evidence. [Relation evidence contracts](relation-evidence.md)
+
+### `relation.lexeme`
+
+Declares a property term, graph predicate, candidate term namespace and source release.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `head` | 1 | string | Accepted property term. |
+| `predicate` | 1 | string | Exact outgoing predicate IRI. |
+| `namespace` | 1 | string | Allowed prefix for candidate entity IRIs. |
+| `source` | 1 | atom | Release identity required for usable edges. |
+
+### `relation.constraint`
+
+A caller-supplied exact object condition. Supply one current site or nominal and at least one object condition.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `site` | 0–1 | ref to `sem.reference_site` | Current grammatical reference site. |
+| `property` | 0–1 | ref to `syntax.nominal` | Nominal owning the property term. |
+| `require` | 0–1 | string | Exact object IRI that a candidate must attest to receive support. |
+| `forbid` | 0–1 | string | Exact object IRI whose assertion excludes the subject candidate. |
+
+### `relation.applicable_constraint`
+
+Records why the current licensed property role owns the caller-supplied condition.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `role` | 1 | ref to `relation.role` | Licensed property slot. |
+| `constraint` | 1 | ref to `relation.constraint` | Original caller-supplied condition. |
+| `require` | 0–1 | string | Exact object IRI that a candidate must attest to receive support. |
+| `forbid` | 0–1 | string | Exact object IRI whose assertion excludes the subject candidate. |
+
+### `relation.scope`
+
+The unresolved reference and its complete licensed semantic candidate set.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `state` | 1 | ref to `sem.resolution_state` | Previous semantic resolution state. |
+| `basis` | 1 | ref to `sem.candidate_set` | Complete license inventory for the mention. |
+| `turn` | 1 | ref to `turn.input` | Current raw input. |
+| `mention` | 1 | ref to `sem.mention` | Open referent mention. |
+| `span` | 1 | ref to `turn.lexical_span` | Exact lexical occurrence. |
+| `candidate` | 0+ | ref to `sem.reference_candidate` | Original candidate proposal. |
+
+### `relation.role`
+
+A source-aligned property slot attached to the unbound current reference.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `scope` | 1 | ref to `relation.scope` | Unbound reference and its candidate set. |
+| `site` | 1 | ref to `sem.reference_site` | Current grammatical reference site. |
+| `property` | 1 | ref to `syntax.nominal` | Nominal owning the property term. |
+| `span` | 1 | ref to `turn.lexical_span` | Exact lexical occurrence. |
+| `clause` | 1 | ref to `syntax.clause` | Copular question clause owning the slot. |
+| `term` | 1 | string | Normalized property term. |
+
+### `relation.candidate`
+
+Carries the original semantic proposal into property evidence checking after verifying its ownership.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `scope` | 1 | ref to `relation.scope` | Unbound reference and its candidate set. |
+| `candidate` | 1 | ref to `sem.reference_candidate` | Original candidate proposal. |
+| `label` | 1 | string | Candidate label submitted to the store. |
+
+### `relation.block`
+
+A scope issue that prevents choosing or applying a property demand.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `scope` | 1 | ref to `relation.scope` | Unbound reference and its candidate set. |
+| `candidate` | 0–1 | ref to `sem.reference_candidate` | Original candidate proposal. |
+| `reason` | 1 | `ownership_conflict`, `unlicensed_term`, `conflicting_lexicon`, `conflicting_role`, `unlicensed_role`, `conflicting_constraint` | Reason processing stopped or remained incomplete. |
+
+### `relation.demand`
+
+The exact graph predicate, namespace and release authorized for one current property slot.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `scope` | 1 | ref to `relation.scope` | Unbound reference and its candidate set. |
+| `role` | 1 | ref to `relation.role` | Licensed property slot. |
+| `lexeme` | 1 | ref to `relation.lexeme` | Declared policy that admitted the predicate. |
+| `predicate` | 1 | string | Exact outgoing predicate IRI. |
+| `namespace` | 1 | string | Allowed prefix for candidate entity IRIs. |
+| `source` | 1 | atom | Release identity required for usable edges. |
+
+### `relation.lookup`
+
+A bounded read for one licensed candidate under one property demand.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `demand` | 1 | ref to `relation.demand` | Exact graph query authorized by the role. |
+| `candidate` | 1 | ref to `sem.reference_candidate` | Original candidate proposal. |
+| `label` | 1 | string | Candidate label submitted to the store. |
+| `input` | 1 | ref to `relation.demand` | Referenced facts supplied to the scheduled operation. |
+
+### `relation.receipt`
+
+Reports the exact label read and its attributable outgoing edges, or the reason retrieval could not yield usable evidence.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `request` | 1 | ref to `relation.lookup` | Lookup that produced this receipt. |
+| `status` | 1 | `resolved`, `unmatched_label`, `ambiguous_label`, `budget_exceeded`, `unavailable` | Outcome at this boundary. |
+| `subject` | 0–1 | string | Unique resolved subject IRI when available. |
+| `edge` | 0+ | ref to `kb.edge` | Attributed source assertion. |
+
+### `relation.attested`
+
+Rechecks that the returned subject, predicate and release support the candidate-specific assertion.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `demand` | 1 | ref to `relation.demand` | Exact graph query authorized by the role. |
+| `candidate` | 1 | ref to `sem.reference_candidate` | Original candidate proposal. |
+| `receipt` | 1 | ref to `relation.receipt` | Bounded retrieval receipt. |
+| `edge` | 1 | ref to `kb.edge` | Attributed source assertion. |
+| `object` | 1 | string | Object IRI attested by the edge. |
+
+### `relation.excluded`
+
+Cites exact positive evidence that the subject candidate has a forbidden object.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `demand` | 1 | ref to `relation.demand` | Exact graph query authorized by the role. |
+| `candidate` | 1 | ref to `sem.reference_candidate` | Original candidate proposal. |
+| `constraint` | 1 | ref to `relation.constraint` | Original caller-supplied condition. |
+| `evidence` | 1 | ref to `relation.attested` | Assertion evidence for the candidate judgment. |
+
+### `relation.support`
+
+Cites an assertion that supports a candidate under the active object condition.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `demand` | 1 | ref to `relation.demand` | Exact graph query authorized by the role. |
+| `candidate` | 1 | ref to `sem.reference_candidate` | Original candidate proposal. |
+| `evidence` | 1 | ref to `relation.attested` | Assertion evidence for the candidate judgment. |
+
+### `relation.open`
+
+Retains a candidate without conclusive positive or forbidden evidence.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `demand` | 1 | ref to `relation.demand` | Exact graph query authorized by the role. |
+| `candidate` | 1 | ref to `sem.reference_candidate` | Original candidate proposal. |
+| `receipt` | 1 | ref to `relation.receipt` | Bounded retrieval receipt. |
+
+### `relation.uncertain`
+
+Retains a candidate affected by store availability, label ambiguity or edge-budget overflow.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `demand` | 1 | ref to `relation.demand` | Exact graph query authorized by the role. |
+| `candidate` | 1 | ref to `sem.reference_candidate` | Original candidate proposal. |
+| `receipt` | 1 | ref to `relation.receipt` | Bounded retrieval receipt. |
+| `reason` | 1 | `ambiguous_label`, `budget_exceeded`, `unavailable` | Reason processing stopped or remained incomplete. |
+
+### `relation.result`
+
+Reports the slot outcome. An assumed candidate remains provisional and carries the supporting assertion references.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `scope` | 1 | ref to `relation.scope` | Unbound reference and its candidate set. |
+| `demand` | 0–1 | ref to `relation.demand` | Exact graph query authorized by the role. |
+| `cause` | 0–1 | ref to `relation.block` or `relation.uncertain` | Blocked or uncertain witness. |
+| `status` | 1 | `assumed`, `tie`, `no_positive_support`, `ambiguous_label`, `budget_exceeded`, `unavailable`, `ownership_conflict`, `unlicensed_term`, `conflicting_lexicon`, `conflicting_role`, `unlicensed_role`, `conflicting_constraint` | Outcome at this boundary. |
+| `selected` | 0–1 | ref to `sem.reference_candidate` | Unique candidate under a provisional assumption. |
+| `proof` | 0+ | ref to `relation.support` | Supporting assertions used by the assumption. |
+
+### `tool.reference_evidence`
+
+Schedules the dialogue evidence rules and their declared reads in the semantic stage.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `input` | 1+ | ref | Referenced facts supplied to the scheduled operation. |
+
 ## Planning
 
 The active program grounds supported interrogatives, directed singular requests, and paired imperatives with optional explicit criteria. For lookup, refinement selects a method and emits one step or two ordered steps with a join. Arithmetic, sequence, and text transformation use their own typed goals and steps within the same stage program. Lowering emits typed invocations. [Planning schema](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/schema/planning/plan.sop) · [Worked trace](architecture.md)

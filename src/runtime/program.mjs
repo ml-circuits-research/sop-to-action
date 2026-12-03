@@ -41,12 +41,13 @@ import { preflightGraphRules } from '../core/graph-rule-preflight.mjs';
 import { SchemaValidator } from '../core/schema-validator.mjs';
 import { openKnowledgeStore } from '../knowledge-pack/store.mjs';
 import { createNluReader } from '../nlu/reader.mjs';
+import { evaluateReferenceEvidence, preflightReferenceEvidence, referenceEvidenceWorlds } from '../../libs/semantics/src/relation-evidence/index.mjs';
 
 const knowledge = new URL('../../knowledge/', import.meta.url);
 const read = (path) => readFileSync(new URL(path, knowledge), 'utf8');
 const file = (path) => fileURLToPath(new URL(path, knowledge));
 const syntaxSchema = fileURLToPath(new URL('../../../soplang-nlu/schemas/syntax/schema.sop', import.meta.url));
-const schemaFiles = ['semantic/discourse-act', 'semantic/edit-quantity', 'semantic/edit-quantity-set', 'execution/source-scan', 'semantic/source-forms', 'semantic/source-answer', 'semantic/literal-ownership', 'semantic/action-layout-anchor', 'semantic/action-application', 'execution/action-layout', 'execution/expression-ir', 'planning/expression-authority', 'semantic/surface-relation', 'execution/surface-occurrence', 'semantic/answer-obligation', 'execution/answer-projection', 'execution/reshape', 'planning/reshape', 'planning/reshape-effect', 'planning/reshape-effect-target', 'execution/span-map', 'planning/request-coverage', 'syntax/normalization', 'syntax/lexical-span', 'semantic/reference', 'semantic/artifact-reference', 'semantic/resolution-state', 'semantic/reference-ranking', 'semantic/nominal-phrase', 'semantic/terminal-constituent', 'semantic/lexical-definition', 'semantic/supplied-directive', 'semantic/directive-relation', 'syntax/source-envelope', 'data/record', 'data/edge', 'data/label', 'planning/plan', 'planning/fiction', 'planning/edit-source', 'planning/edit-concision', 'planning/document-grounding', 'planning/document-act', 'planning/document-compose', 'planning/edit-method', 'dialogue/edit', 'execution/span-edit', 'execution/field-compare', 'planning/claims', 'planning/claim-method', 'dialogue/claims', 'planning/output-bound', 'planning/bounded-description', 'planning/factual-paragraph', 'planning/place-topic', 'dialogue/source-excerpt', 'dialogue/bound-source', 'dialogue/unplanned-bound', 'dialogue/bounded-composition', 'planning/graph-path', 'planning/state-space', 'dialogue/composition', 'planning/request-ports', 'planning/label-alternative', 'planning/label-identity', 'planning/arithmetic', 'planning/sequence', 'planning/text-transform', 'planning/artifact', 'planning/artifact-revision', 'planning/description', 'planning/supplied-nominal', 'planning/supplied-nominal-operation', 'planning/extract-source', 'planning/extract', 'planning/article-summary', 'execution/extract', 'execution/arithmetic', 'execution/stage', 'execution/rule', 'execution/tools', 'dialogue/realization', 'dialogue/session-artifact', 'dialogue/session-history', 'semantic/dialogue-context'];
+const schemaFiles = ['semantic/discourse-act', 'semantic/edit-quantity', 'semantic/edit-quantity-set', 'execution/source-scan', 'semantic/source-forms', 'semantic/source-answer', 'semantic/literal-ownership', 'semantic/action-layout-anchor', 'semantic/action-application', 'execution/action-layout', 'execution/expression-ir', 'planning/expression-authority', 'semantic/surface-relation', 'execution/surface-occurrence', 'semantic/answer-obligation', 'execution/answer-projection', 'execution/reshape', 'planning/reshape', 'planning/reshape-effect', 'planning/reshape-effect-target', 'execution/span-map', 'planning/request-coverage', 'syntax/normalization', 'syntax/lexical-span', 'semantic/reference', 'semantic/artifact-reference', 'semantic/resolution-state', 'semantic/reference-ranking', 'semantic/nominal-phrase', 'semantic/terminal-constituent', 'semantic/lexical-definition', 'semantic/supplied-directive', 'semantic/directive-relation', 'syntax/source-envelope', 'data/record', 'data/edge', 'data/label', 'planning/plan', 'planning/fiction', 'planning/edit-source', 'planning/edit-concision', 'planning/document-grounding', 'planning/document-act', 'planning/document-compose', 'planning/edit-method', 'dialogue/edit', 'execution/span-edit', 'execution/field-compare', 'planning/claims', 'planning/claim-method', 'dialogue/claims', 'planning/output-bound', 'planning/bounded-description', 'planning/factual-paragraph', 'planning/place-topic', 'dialogue/source-excerpt', 'dialogue/bound-source', 'dialogue/unplanned-bound', 'dialogue/bounded-composition', 'planning/graph-path', 'planning/state-space', 'dialogue/composition', 'planning/request-ports', 'planning/label-alternative', 'planning/label-identity', 'planning/arithmetic', 'planning/sequence', 'planning/text-transform', 'planning/artifact', 'planning/artifact-revision', 'planning/description', 'planning/supplied-nominal', 'planning/supplied-nominal-operation', 'planning/extract-source', 'planning/extract', 'planning/article-summary', 'execution/extract', 'execution/arithmetic', 'execution/stage', 'execution/rule', 'execution/tools', 'dialogue/realization', 'dialogue/session-artifact', 'dialogue/session-history', 'semantic/dialogue-context', 'semantic/relation-evidence'];
 
 function validate(validator, wires, referenceWires = []) {
   const check = validator.validate(wires, { strictUnknownTypes: true, referenceWires });
@@ -77,6 +78,7 @@ function compile(validator, store, stageName, strategies) {
     const registry = new Map();
     const primitives = new Map([
       ['assemble_nominal_phrases', assembleNominalPhrases],
+      ['reference_evidence', (inputs) => evaluateReferenceEvidence(inputs, store)],
       ['read_graph_path', (inputs, node) => readGraphPath(store, inputs, node)],
       ['search_state_space', searchStateSpace],
       ['execute_state_plan', executeStatePlan],
@@ -125,7 +127,10 @@ function compile(validator, store, stageName, strategies) {
         || !(stage.inputTypes.has(type) || stage.internalTypes.has(type))) throw new Error(`Invalid binding ${binding.id}`);
       registry.set(type, { execute });
     }
-    const fingerprint = createHash('sha256').update(JSON.stringify([declaration, source, bindings, preferences, ...context])).digest('hex');
+    const hasReferenceEvidence = registry.has('tool.reference_evidence');
+    if (hasReferenceEvidence) preflightReferenceEvidence(stage, validator);
+    const nativeWorlds = hasReferenceEvidence ? referenceEvidenceWorlds : [];
+    const fingerprint = createHash('sha256').update(JSON.stringify([declaration, source, bindings, preferences, ...context, ...nativeWorlds])).digest('hex');
     return { stage, registry, defaults, limits, fingerprint };
   });
 }

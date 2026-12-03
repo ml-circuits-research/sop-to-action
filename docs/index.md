@@ -46,6 +46,8 @@ The independent WildChat information panel measures the effect of required seman
 
 Before planning, the semantic stage can bind “its” to a previously described topic, including after intervening turns that leave the topic intact. Within one turn it can also preserve several possible antecedents, each with its original word position and grammatical role. Named sessions can retain their eligible frames in SQLite. [Follow a reference through the circuit](architecture.md#resolve-a-reference-before-planning) · [Conversation history](rewrite-phases.md#conversation-history-and-active-context)
 
+Grounding a property question in dialogue can use exact graph evidence to support an open antecedent and retain competing candidates. [Reference evidence and its limits](relation-evidence.md)
+
 Use the [wire reference](wire-reference.md) alongside the trace. It lists every production wire type, its fields, cardinality, reference targets and the interpreter that uses it.
 
 | Step | What to inspect | How to check it |

@@ -1,0 +1,213 @@
+@relation.scope graph.rule
+  when="sem.resolution_state id=?state turn=?turn mention=?mention inside.status=\"ambiguous candidate_only no_candidate unassessed\" basis=?basis all.candidate=?candidates"
+  when="sem.candidate_set id=?basis turn=?turn mention=?mention span=?span all.candidate=?candidates"
+  when="sem.mention id=?mention turn=?turn span=?span"
+  unless="sem.reference turn=?turn mention=?mention"
+  unless="turn.input different.id=?turn"
+  emit="relation.scope ref.state=?state ref.basis=?basis ref.turn=?turn ref.mention=?mention ref.span=?span refs.candidate=?candidates"
+
+@relation.possessive graph.rule stage=1
+  when="relation.scope id=?scope turn=?turn mention=?mention span=?span"
+  when="sem.mention id=?mention nominal=?property role=possessor token=?token"
+  when="turn.lexical_span id=?span turn=?turn source=?property field=dependent occurrence=1 text=?token start=?start end=?end"
+  when="turn.input id=?turn matches_slice.text=\"?start ?end ?token\""
+  when="sem.reference_site id=?site turn=?turn mention=?mention governor=?clause binding=possessive_role"
+  when="syntax.clause id=?clause form=interrogative count.negation=0 count.subject=1 count.complement=1 count.verb=1 fold.verb=is verb=?verb subject=?property complement=?question"
+  when="syntax.nominal id=?question count.head=1 count.dependent=0 fold.head=what head=?wh"
+  when="turn.lexical_span id=?question_span turn=?turn source=?question field=head occurrence=1 text=?wh start=?question_start end=?question_end"
+  when="turn.lexical_span id=?verb_span turn=?turn source=?clause field=verb occurrence=1 text=?verb start=?verb_start end=?verb_end"
+  when="turn.input id=?turn matches_slice.text=\"?question_start ?question_end ?wh\" matches_slice.text=\"?verb_start ?verb_end ?verb\""
+  when="syntax.nominal id=?property first.dependent=?token count.head=1 head=?word fold.head=?head"
+  when="turn.lexical_span id=?property_span turn=?turn source=?property field=head occurrence=1 text=?word start=?prop_start end=?prop_end"
+  when="turn.input id=?turn matches_slice.text=\"?prop_start ?prop_end ?word\""
+  unless="turn.lexical_span turn=?turn source=?property field=head occurrence=1 different.id=?property_span"
+  unless="turn.lexical_span turn=?turn source=?question field=head occurrence=1 different.id=?question_span"
+  unless="turn.lexical_span turn=?turn source=?clause field=verb occurrence=1 different.id=?verb_span"
+  unless="turn.passage"
+  unless="syntax.coordination"
+  unless="sem.artifact_target selector=?mention"
+  unless="turn.input id=?turn matches.text=\"[\\\"“”«»„\\\\x60]|(?<![\\\\p{L}\\\\p{N}])['‘’]|['‘’](?![\\\\p{L}\\\\p{N}])\""
+  emit="relation.role ref.scope=?scope ref.site=?site ref.property=?property ref.span=?property_span ref.clause=?clause string.term=?head"
+
+@relation.prepositional graph.rule stage=1
+  when="relation.scope id=?scope turn=?turn mention=?mention span=?span"
+  when="sem.mention id=?mention nominal=?pronoun role=referent token=?token"
+  when="turn.lexical_span id=?span turn=?turn source=?pronoun field=head occurrence=1 text=?token start=?start end=?end"
+  when="turn.input id=?turn matches_slice.text=\"?start ?end ?token\""
+  when="sem.reference_site id=?site turn=?turn mention=?mention governor=?edge binding=prepositional_object"
+  when="syntax.relation id=?edge from=?property to=?pronoun count.marker=1 fold.marker=of marker=?marker count.negation=0 count.attachment=0"
+  when="turn.lexical_span id=?marker_span turn=?turn source=?edge field=marker occurrence=1 text=?marker start=?marker_start end=?marker_end"
+  when="turn.input id=?turn matches_slice.text=\"?marker_start ?marker_end ?marker\""
+  unless="turn.lexical_span turn=?turn source=?edge field=marker occurrence=1 different.id=?marker_span"
+  when="syntax.clause id=?clause form=interrogative count.negation=0 count.subject=1 count.complement=1 count.verb=1 fold.verb=is verb=?verb subject=?property complement=?question"
+  when="syntax.nominal id=?question count.head=1 count.dependent=0 fold.head=what head=?wh"
+  when="turn.lexical_span id=?question_span turn=?turn source=?question field=head occurrence=1 text=?wh start=?question_start end=?question_end"
+  when="turn.lexical_span id=?verb_span turn=?turn source=?clause field=verb occurrence=1 text=?verb start=?verb_start end=?verb_end"
+  when="turn.input id=?turn matches_slice.text=\"?question_start ?question_end ?wh\" matches_slice.text=\"?verb_start ?verb_end ?verb\""
+  when="syntax.nominal id=?property count.head=1 head=?word fold.head=?head"
+  when="turn.lexical_span id=?property_span turn=?turn source=?property field=head occurrence=1 text=?word start=?prop_start end=?prop_end"
+  when="turn.input id=?turn matches_slice.text=\"?prop_start ?prop_end ?word\""
+  unless="turn.lexical_span turn=?turn source=?property field=head occurrence=1 different.id=?property_span"
+  unless="turn.lexical_span turn=?turn source=?question field=head occurrence=1 different.id=?question_span"
+  unless="turn.lexical_span turn=?turn source=?clause field=verb occurrence=1 different.id=?verb_span"
+  unless="turn.passage"
+  unless="syntax.coordination"
+  unless="sem.artifact_target selector=?mention"
+  unless="turn.input id=?turn matches.text=\"[\\\"“”«»„\\\\x60]|(?<![\\\\p{L}\\\\p{N}])['‘’]|['‘’](?![\\\\p{L}\\\\p{N}])\""
+  emit="relation.role ref.scope=?scope ref.site=?site ref.property=?property ref.span=?property_span ref.clause=?clause string.term=?head"
+
+@relation.possessive_inverted graph.rule stage=1
+  when="relation.scope id=?scope turn=?turn mention=?mention span=?span"
+  when="sem.mention id=?mention nominal=?property role=possessor token=?token"
+  when="turn.lexical_span id=?span turn=?turn source=?property field=dependent occurrence=1 text=?token start=?start end=?end"
+  when="turn.input id=?turn matches_slice.text=\"?start ?end ?token\""
+  when="sem.reference_site id=?site turn=?turn mention=?mention governor=?clause binding=possessive_role"
+  when="syntax.clause id=?clause form=interrogative count.negation=0 count.subject=1 count.complement=1 count.verb=1 fold.verb=is verb=?verb complement=?property subject=?question"
+  when="syntax.nominal id=?question count.head=1 count.dependent=0 fold.head=what head=?wh"
+  when="turn.lexical_span id=?question_span turn=?turn source=?question field=head occurrence=1 text=?wh start=?question_start end=?question_end"
+  when="turn.lexical_span id=?verb_span turn=?turn source=?clause field=verb occurrence=1 text=?verb start=?verb_start end=?verb_end"
+  when="turn.input id=?turn matches_slice.text=\"?question_start ?question_end ?wh\" matches_slice.text=\"?verb_start ?verb_end ?verb\""
+  when="syntax.nominal id=?property first.dependent=?token count.head=1 head=?word fold.head=?head"
+  when="turn.lexical_span id=?property_span turn=?turn source=?property field=head occurrence=1 text=?word start=?prop_start end=?prop_end"
+  when="turn.input id=?turn matches_slice.text=\"?prop_start ?prop_end ?word\""
+  unless="turn.lexical_span turn=?turn source=?property field=head occurrence=1 different.id=?property_span"
+  unless="turn.lexical_span turn=?turn source=?question field=head occurrence=1 different.id=?question_span"
+  unless="turn.lexical_span turn=?turn source=?clause field=verb occurrence=1 different.id=?verb_span"
+  unless="turn.passage"
+  unless="syntax.coordination"
+  unless="sem.artifact_target selector=?mention"
+  unless="turn.input id=?turn matches.text=\"[\\\"“”«»„\\\\x60]|(?<![\\\\p{L}\\\\p{N}])['‘’]|['‘’](?![\\\\p{L}\\\\p{N}])\""
+  emit="relation.role ref.scope=?scope ref.site=?site ref.property=?property ref.span=?property_span ref.clause=?clause string.term=?head"
+
+@relation.prepositional_inverted graph.rule stage=1
+  when="relation.scope id=?scope turn=?turn mention=?mention span=?span"
+  when="sem.mention id=?mention nominal=?pronoun role=referent token=?token"
+  when="turn.lexical_span id=?span turn=?turn source=?pronoun field=head occurrence=1 text=?token start=?start end=?end"
+  when="turn.input id=?turn matches_slice.text=\"?start ?end ?token\""
+  when="sem.reference_site id=?site turn=?turn mention=?mention governor=?edge binding=prepositional_object"
+  when="syntax.relation id=?edge from=?property to=?pronoun count.marker=1 fold.marker=of marker=?marker count.negation=0 count.attachment=0"
+  when="turn.lexical_span id=?marker_span turn=?turn source=?edge field=marker occurrence=1 text=?marker start=?marker_start end=?marker_end"
+  when="turn.input id=?turn matches_slice.text=\"?marker_start ?marker_end ?marker\""
+  unless="turn.lexical_span turn=?turn source=?edge field=marker occurrence=1 different.id=?marker_span"
+  when="syntax.clause id=?clause form=interrogative count.negation=0 count.subject=1 count.complement=1 count.verb=1 fold.verb=is verb=?verb complement=?property subject=?question"
+  when="syntax.nominal id=?question count.head=1 count.dependent=0 fold.head=what head=?wh"
+  when="turn.lexical_span id=?question_span turn=?turn source=?question field=head occurrence=1 text=?wh start=?question_start end=?question_end"
+  when="turn.lexical_span id=?verb_span turn=?turn source=?clause field=verb occurrence=1 text=?verb start=?verb_start end=?verb_end"
+  when="turn.input id=?turn matches_slice.text=\"?question_start ?question_end ?wh\" matches_slice.text=\"?verb_start ?verb_end ?verb\""
+  when="syntax.nominal id=?property count.head=1 head=?word fold.head=?head"
+  when="turn.lexical_span id=?property_span turn=?turn source=?property field=head occurrence=1 text=?word start=?prop_start end=?prop_end"
+  when="turn.input id=?turn matches_slice.text=\"?prop_start ?prop_end ?word\""
+  unless="turn.lexical_span turn=?turn source=?property field=head occurrence=1 different.id=?property_span"
+  unless="turn.lexical_span turn=?turn source=?question field=head occurrence=1 different.id=?question_span"
+  unless="turn.lexical_span turn=?turn source=?clause field=verb occurrence=1 different.id=?verb_span"
+  unless="turn.passage"
+  unless="syntax.coordination"
+  unless="sem.artifact_target selector=?mention"
+  unless="turn.input id=?turn matches.text=\"[\\\"“”«»„\\\\x60]|(?<![\\\\p{L}\\\\p{N}])['‘’]|['‘’](?![\\\\p{L}\\\\p{N}])\""
+  emit="relation.role ref.scope=?scope ref.site=?site ref.property=?property ref.span=?property_span ref.clause=?clause string.term=?head"
+
+@relation.local_candidate graph.rule stage=1
+  when="relation.scope id=?scope turn=?turn mention=?mention span=?span candidate=?candidate"
+  when="sem.candidate_license turn=?turn mention=?mention candidate=?candidate"
+  when="sem.reference_candidate id=?candidate turn=?turn mention=?mention span=?span origin=prior_mention evidence=?anchor antecedent_span=?prior entity=?label"
+  when="sem.antecedent_anchor id=?anchor nominal=?nominal"
+  when="turn.lexical_span id=?span start=?before"
+  when="turn.lexical_span id=?prior turn=?turn source=?nominal field=head text=?word start=?start end=?end less.end=?before"
+  when="turn.input id=?turn matches_slice.text=\"?start ?end ?word\""
+  emit="relation.candidate ref.scope=?scope ref.candidate=?candidate string.label=?label"
+
+@relation.focus_candidate graph.rule stage=1
+  when="relation.scope id=?scope turn=?turn mention=?mention span=?span candidate=?candidate"
+  when="sem.candidate_license turn=?turn mention=?mention candidate=?candidate"
+  when="sem.reference_candidate id=?candidate turn=?turn mention=?mention span=?span origin=previous_description evidence=?focus entity=?label"
+  when="session.focus id=?focus kind=description relation=description entity=?label turn=?prior count.result_id=1"
+  when="ground.session_member_available member=?focus source_turn=?prior current_turn=?current"
+  when="turn.context number=?current"
+  emit="relation.candidate ref.scope=?scope ref.candidate=?candidate string.label=?label"
+
+@relation.dialogue_candidate graph.rule stage=1
+  when="relation.scope id=?scope turn=?turn mention=?mention span=?span candidate=?candidate"
+  when="sem.candidate_license turn=?turn mention=?mention candidate=?candidate"
+  when="sem.reference_candidate id=?candidate turn=?turn mention=?mention span=?span origin=dialogue_topic evidence=?topic entity=?label"
+  when="dialogue.current id=?current position=?position context=?context prior_round=?round"
+  when="turn.context id=?context"
+  when="dialogue.message id=?message round=?round less.position=?position evidence=typed"
+  when="dialogue.circuit id=?circuit message=?message stage=syntax_to_semantics"
+  when="dialogue.history_topic id=?topic message=?message circuit=?circuit entity=?label"
+  unless="dialogue.current different.id=?current"
+  unless="ground.dialogue_topic_superseded topic=?topic"
+  emit="relation.candidate ref.scope=?scope ref.candidate=?candidate string.label=?label"
+
+@relation.invalid_candidate graph.rule stage=2
+  when="relation.scope id=?scope candidate=?candidate"
+  unless="relation.candidate scope=?scope candidate=?candidate"
+  emit="relation.block ref.scope=?scope ref.candidate=?candidate reason=ownership_conflict"
+
+@relation.unknown_term graph.rule stage=2
+  when="relation.role scope=?scope term=?term"
+  unless="relation.lexeme head=?term"
+  emit="relation.block ref.scope=?scope reason=unlicensed_term"
+
+@relation.conflicting_lexicon graph.rule stage=2
+  when="relation.role scope=?scope term=?term"
+  when="relation.lexeme id=?left head=?term"
+  when="relation.lexeme id=?right head=?term different.id=?left"
+  emit="relation.block ref.scope=?scope reason=conflicting_lexicon"
+
+@relation.competing_site graph.rule stage=2
+  when="relation.scope id=?scope turn=?turn mention=?mention"
+  when="relation.role scope=?scope site=?site"
+  when="sem.reference_site turn=?turn mention=?mention different.id=?site"
+  emit="relation.block ref.scope=?scope reason=conflicting_role"
+
+@relation.conflicting_role graph.rule stage=2
+  when="relation.role id=?left scope=?scope"
+  when="relation.role id=?right scope=?scope different.id=?left"
+  emit="relation.block ref.scope=?scope reason=conflicting_role"
+
+@relation.unlicensed_role graph.rule stage=2
+  when="relation.scope id=?scope"
+  unless="relation.role scope=?scope"
+  emit="relation.block ref.scope=?scope reason=unlicensed_role"
+
+@relation.constraint_by_site graph.rule stage=2
+  when="relation.role id=?role site=?site"
+  when="relation.constraint id=?constraint site=?site count.property=0 all.require=?required all.forbid=?forbidden"
+  emit="relation.applicable_constraint ref.role=?role ref.constraint=?constraint strings.require=?required strings.forbid=?forbidden"
+
+@relation.constraint_by_property graph.rule stage=2
+  when="relation.role id=?role property=?property"
+  when="relation.constraint id=?constraint property=?property count.site=0 all.require=?required all.forbid=?forbidden"
+  emit="relation.applicable_constraint ref.role=?role ref.constraint=?constraint strings.require=?required strings.forbid=?forbidden"
+
+@relation.constraint_multiple_selectors_by_site graph.rule stage=3
+  when="relation.role scope=?scope site=?site"
+  when="relation.constraint site=?site count.property=1"
+  emit="relation.block ref.scope=?scope reason=conflicting_constraint"
+
+@relation.constraint_multiple_selectors_by_property graph.rule stage=3
+  when="relation.role scope=?scope property=?property"
+  when="relation.constraint property=?property count.site=1"
+  emit="relation.block ref.scope=?scope reason=conflicting_constraint"
+
+@relation.conflicting_constraint graph.rule stage=3
+  when="relation.role id=?role scope=?scope"
+  when="relation.applicable_constraint role=?role require=?object forbid=?object"
+  emit="relation.block ref.scope=?scope reason=conflicting_constraint"
+
+@relation.multiple_constraints graph.rule stage=3
+  when="relation.role id=?role scope=?scope"
+  when="relation.applicable_constraint id=?left role=?role"
+  when="relation.applicable_constraint id=?right role=?role different.id=?left"
+  emit="relation.block ref.scope=?scope reason=conflicting_constraint"
+
+@relation.demand graph.rule stage=4
+  when="relation.role id=?role scope=?scope term=?term"
+  when="relation.lexeme id=?lexeme head=?term predicate=?predicate namespace=?namespace source=?source"
+  unless="relation.block scope=?scope"
+  emit="relation.demand ref.scope=?scope ref.role=?role ref.lexeme=?lexeme string.predicate=?predicate string.namespace=?namespace source=?source"
+
+@relation.lookup graph.rule stage=5
+  when="relation.demand id=?demand scope=?scope"
+  when="relation.candidate scope=?scope candidate=?candidate label=?label"
+  emit="relation.lookup ref.input=?demand ref.demand=?demand ref.candidate=?candidate string.label=?label"

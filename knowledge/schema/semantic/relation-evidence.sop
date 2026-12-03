@@ -1,0 +1,104 @@
+@relation.lexeme core.type of=relation.lexeme closed=true
+@relation.lexeme.head core.slot of=relation.lexeme key=head kind=string required=true
+@relation.lexeme.predicate core.slot of=relation.lexeme key=predicate kind=string required=true
+@relation.lexeme.namespace core.slot of=relation.lexeme key=namespace kind=string required=true
+@relation.lexeme.source core.slot of=relation.lexeme key=source kind=atom required=true
+
+@relation.constraint core.type of=relation.constraint closed=true
+@relation.constraint.site core.slot of=relation.constraint key=site kind=ref type=sem.reference_site
+@relation.constraint.property core.slot of=relation.constraint key=property kind=ref type=syntax.nominal
+@relation.constraint.require core.slot of=relation.constraint key=require kind=string
+@relation.constraint.forbid core.slot of=relation.constraint key=forbid kind=string
+
+@relation.applicable_constraint core.type of=relation.applicable_constraint closed=true
+@relation.applicable_constraint.role core.slot of=relation.applicable_constraint key=role kind=ref type=relation.role required=true
+@relation.applicable_constraint.constraint core.slot of=relation.applicable_constraint key=constraint kind=ref type=relation.constraint required=true
+@relation.applicable_constraint.require core.slot of=relation.applicable_constraint key=require kind=string
+@relation.applicable_constraint.forbid core.slot of=relation.applicable_constraint key=forbid kind=string
+
+@relation.scope core.type of=relation.scope closed=true
+@relation.scope.state core.slot of=relation.scope key=state kind=ref type=sem.resolution_state required=true
+@relation.scope.basis core.slot of=relation.scope key=basis kind=ref type=sem.candidate_set required=true
+@relation.scope.turn core.slot of=relation.scope key=turn kind=ref type=turn.input required=true
+@relation.scope.mention core.slot of=relation.scope key=mention kind=ref type=sem.mention required=true
+@relation.scope.span core.slot of=relation.scope key=span kind=ref type=turn.lexical_span required=true
+@relation.scope.candidate core.slot of=relation.scope key=candidate kind=ref type=sem.reference_candidate many=true
+
+@relation.role core.type of=relation.role closed=true
+@relation.role.scope core.slot of=relation.role key=scope kind=ref type=relation.scope required=true
+@relation.role.site core.slot of=relation.role key=site kind=ref type=sem.reference_site required=true
+@relation.role.property core.slot of=relation.role key=property kind=ref type=syntax.nominal required=true
+@relation.role.span core.slot of=relation.role key=span kind=ref type=turn.lexical_span required=true
+@relation.role.clause core.slot of=relation.role key=clause kind=ref type=syntax.clause required=true
+@relation.role.term core.slot of=relation.role key=term kind=string required=true
+
+@relation.candidate core.type of=relation.candidate closed=true
+@relation.candidate.scope core.slot of=relation.candidate key=scope kind=ref type=relation.scope required=true
+@relation.candidate.candidate core.slot of=relation.candidate key=candidate kind=ref type=sem.reference_candidate required=true
+@relation.candidate.label core.slot of=relation.candidate key=label kind=string required=true
+
+@relation.block core.type of=relation.block closed=true
+@relation.block.scope core.slot of=relation.block key=scope kind=ref type=relation.scope required=true
+@relation.block.candidate core.slot of=relation.block key=candidate kind=ref type=sem.reference_candidate
+@relation.block.reason core.slot of=relation.block key=reason kind=atom enum=ownership_conflict enum=unlicensed_term enum=conflicting_lexicon enum=conflicting_role enum=unlicensed_role enum=conflicting_constraint required=true
+
+@relation.demand core.type of=relation.demand closed=true
+@relation.demand.scope core.slot of=relation.demand key=scope kind=ref type=relation.scope required=true
+@relation.demand.role core.slot of=relation.demand key=role kind=ref type=relation.role required=true
+@relation.demand.lexeme core.slot of=relation.demand key=lexeme kind=ref type=relation.lexeme required=true
+@relation.demand.predicate core.slot of=relation.demand key=predicate kind=string required=true
+@relation.demand.namespace core.slot of=relation.demand key=namespace kind=string required=true
+@relation.demand.source core.slot of=relation.demand key=source kind=atom required=true
+
+@relation.lookup core.type of=relation.lookup closed=true
+@relation.lookup.demand core.slot of=relation.lookup key=demand kind=ref type=relation.demand required=true
+@relation.lookup.candidate core.slot of=relation.lookup key=candidate kind=ref type=sem.reference_candidate required=true
+@relation.lookup.label core.slot of=relation.lookup key=label kind=string required=true
+
+@relation.receipt core.type of=relation.receipt closed=true
+@relation.receipt.request core.slot of=relation.receipt key=request kind=ref type=relation.lookup required=true
+@relation.receipt.status core.slot of=relation.receipt key=status kind=atom enum=resolved enum=unmatched_label enum=ambiguous_label enum=budget_exceeded enum=unavailable required=true
+@relation.receipt.subject core.slot of=relation.receipt key=subject kind=string
+@relation.receipt.edge core.slot of=relation.receipt key=edge kind=ref type=kb.edge many=true
+
+@relation.attested core.type of=relation.attested closed=true
+@relation.attested.demand core.slot of=relation.attested key=demand kind=ref type=relation.demand required=true
+@relation.attested.candidate core.slot of=relation.attested key=candidate kind=ref type=sem.reference_candidate required=true
+@relation.attested.receipt core.slot of=relation.attested key=receipt kind=ref type=relation.receipt required=true
+@relation.attested.edge core.slot of=relation.attested key=edge kind=ref type=kb.edge required=true
+@relation.attested.object core.slot of=relation.attested key=object kind=string required=true
+
+@relation.excluded core.type of=relation.excluded closed=true
+@relation.excluded.demand core.slot of=relation.excluded key=demand kind=ref type=relation.demand required=true
+@relation.excluded.candidate core.slot of=relation.excluded key=candidate kind=ref type=sem.reference_candidate required=true
+@relation.excluded.constraint core.slot of=relation.excluded key=constraint kind=ref type=relation.constraint required=true
+@relation.excluded.evidence core.slot of=relation.excluded key=evidence kind=ref type=relation.attested required=true
+
+@relation.support core.type of=relation.support closed=true
+@relation.support.demand core.slot of=relation.support key=demand kind=ref type=relation.demand required=true
+@relation.support.candidate core.slot of=relation.support key=candidate kind=ref type=sem.reference_candidate required=true
+@relation.support.evidence core.slot of=relation.support key=evidence kind=ref type=relation.attested required=true
+
+@relation.open core.type of=relation.open closed=true
+@relation.open.demand core.slot of=relation.open key=demand kind=ref type=relation.demand required=true
+@relation.open.candidate core.slot of=relation.open key=candidate kind=ref type=sem.reference_candidate required=true
+@relation.open.receipt core.slot of=relation.open key=receipt kind=ref type=relation.receipt required=true
+
+@relation.uncertain core.type of=relation.uncertain closed=true
+@relation.uncertain.demand core.slot of=relation.uncertain key=demand kind=ref type=relation.demand required=true
+@relation.uncertain.candidate core.slot of=relation.uncertain key=candidate kind=ref type=sem.reference_candidate required=true
+@relation.uncertain.receipt core.slot of=relation.uncertain key=receipt kind=ref type=relation.receipt required=true
+@relation.uncertain.reason core.slot of=relation.uncertain key=reason kind=atom enum=ambiguous_label enum=budget_exceeded enum=unavailable required=true
+
+@relation.result core.type of=relation.result closed=true
+@relation.result.scope core.slot of=relation.result key=scope kind=ref type=relation.scope required=true
+@relation.result.demand core.slot of=relation.result key=demand kind=ref type=relation.demand
+@relation.result.cause core.slot of=relation.result key=cause kind=ref type=relation.block type=relation.uncertain
+@relation.result.status core.slot of=relation.result key=status kind=atom enum=assumed enum=tie enum=no_positive_support enum=ambiguous_label enum=budget_exceeded enum=unavailable enum=ownership_conflict enum=unlicensed_term enum=conflicting_lexicon enum=conflicting_role enum=unlicensed_role enum=conflicting_constraint required=true
+@relation.result.selected core.slot of=relation.result key=selected kind=ref type=sem.reference_candidate
+@relation.result.proof core.slot of=relation.result key=proof kind=ref type=relation.support many=true
+
+@relation.lookup.input core.slot of=relation.lookup key=input kind=ref type=relation.demand required=true
+
+@tool.reference_evidence core.type of=tool.reference_evidence closed=true
+@tool.reference_evidence.input core.slot of=tool.reference_evidence key=input kind=ref many=true required=true

@@ -1,9 +1,10 @@
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { Circuit } from '../../kernel/src/circuit.mjs';
 import { attrFirst, readVal, writeVal } from '../../kernel/src/sop.mjs';
 import { parseWireStages } from '../../kernel/src/wire-stages.mjs';
 import { mergeWireDefaults } from '../../kernel/src/wire-context.mjs';
+import { openKnowledgeStore } from '../../knowledge/src/index.mjs';
 import { buildSemanticTurnInput, compileWireProgram, ensureUniqueTurnAddresses } from '../../../src/runtime/program.mjs';
 
 const { makeWire } = new Circuit();
@@ -13,18 +14,26 @@ const focusTypes = new Set(['session.focus', 'session.artifact', 'session.histor
 const semanticStage = 'syntax_to_semantics';
 const dialogueWorld = 'syntax-to-semantics/dialogue-context.sop';
 const rolesWorld = 'syntax-to-semantics/dialogue-topic-roles.sop';
+const evidenceWorld = 'relation-evidence/dialogue.sop';
+const evidenceBinding = 'relation-evidence/bindings.sop';
+const browserPack = new URL('../../../knowledge/data/browser.sqlite', import.meta.url);
 const stages = parseWireStages(readFileSync(new URL('../../../knowledge/stages/program.sop', import.meta.url), 'utf8'));
 
 function dialogueStageStrategies(overrides, extendedRoles) {
   const selected = overrides[semanticStage] ?? overrides.semantics;
   const program = selected?.program?.[semanticStage];
-  const ruleWorlds = program?.ruleWorlds ?? stages.get(semanticStage).ruleWorlds;
+  const stage = stages.get(semanticStage);
+  const ruleWorlds = program?.ruleWorlds ?? stage.ruleWorlds;
   return {
     ...overrides,
     [semanticStage]: {
       id: selected ? selected.id + '.dialogue' : 'semantics.dialogue',
       ...(selected?.executeWaves && { executeWaves: selected.executeWaves }),
-      program: { [semanticStage]: { ...program, ruleWorlds: [...new Set([...ruleWorlds, dialogueWorld, ...(extendedRoles ? [rolesWorld] : [])])] } },
+      program: { [semanticStage]: {
+        ...program,
+        ruleWorlds: [...new Set([...ruleWorlds, dialogueWorld, ...(extendedRoles ? [rolesWorld] : []), evidenceWorld])],
+        bindingWorlds: [...new Set([...(program?.bindingWorlds ?? stage.bindingWorlds), evidenceBinding])],
+      } },
     },
   };
 }
@@ -97,9 +106,21 @@ function assistantInput(value) {
  * Run the two semantics stages on existing readings. Each conversation owns
  * its ordered message prefix and its store of scoped outgoing stage circuits.
  */
-export function createDialogueSemantics({ stageStrategies = {}, extendedRoles = true } = {}) {
+export function createDialogueSemantics({ stageStrategies = {}, extendedRoles = true, knowledgeStore } = {}) {
+  let ownedStore;
+  let closed = false;
+  const store = knowledgeStore === undefined ? {
+    get graphAvailable() {
+      if (ownedStore === undefined) {
+        ownedStore = existsSync(browserPack) ? openKnowledgeStore({ path: browserPack }) : null;
+      }
+      return Boolean(ownedStore?.graphAvailable);
+    },
+    resolve(...args) { return ownedStore.resolve(...args); },
+    neighbors(...args) { return ownedStore.neighbors(...args); },
+  } : knowledgeStore;
   const compiled = ['source_analysis', semanticStage]
-    .map(name => compileWireProgram(null, name, { stageStrategies: dialogueStageStrategies(stageStrategies, extendedRoles) }));
+    .map(name => compileWireProgram(store, name, { stageStrategies: dialogueStageStrategies(stageStrategies, extendedRoles) }));
   const [sourceProgram, semanticProgram] = compiled;
 
   function execute(compilation, input, id) {
@@ -121,7 +142,7 @@ export function createDialogueSemantics({ stageStrategies = {}, extendedRoles = 
     const circuits = new Map();
     let round = 1;
 
-    function interpretedMessage({ text, parse, speaker, position, earlier, focus }) {
+    function interpretedMessage({ text, parse, speaker, position, earlier, focus, relationConstraints = [] }) {
       const { wires } = buildSemanticTurnInput(sourceProgram.validator, round, text, parse);
       const id = prefix + '.m' + position;
       const current = makeWire('dialogue.current', 'dialogue.current', {
@@ -129,7 +150,7 @@ export function createDialogueSemantics({ stageStrategies = {}, extendedRoles = 
       }, { context: 'ref' });
       const context = structuredClone(earlier.flatMap(record => record.context));
       const source = execute(sourceProgram, wires, id + '.source_analysis');
-      const semantics = execute(semanticProgram, [...source.wires, ...focus, current, ...context], id + '.syntax_to_semantics');
+      const semantics = execute(semanticProgram, [...source.wires, ...focus, current, ...context, ...relationConstraints], id + '.syntax_to_semantics');
       const stages = [source, semantics];
       return { source, semantics, stages, context,
         record: messageRecord({ prefix, position, round, speaker, text, stages }) };
@@ -144,7 +165,8 @@ export function createDialogueSemantics({ stageStrategies = {}, extendedRoles = 
     }
 
     return {
-      turn({ text, parse, assistant = null, focus = [], history = 'all' }) {
+      turn({ text, parse, assistant = null, focus = [], history = 'all', relationConstraints = [] }) {
+        if (closed) throw new Error('Dialogue semantics is closed');
         if (typeof text !== 'string' || !parse || typeof parse !== 'object') {
           throw new TypeError('User turn requires text and a saved reading');
         }
@@ -152,10 +174,15 @@ export function createDialogueSemantics({ stageStrategies = {}, extendedRoles = 
         if (!Array.isArray(focus) || focus.some(wire => !focusTypes.has(wire?.type))) {
           throw new TypeError('External focus requires session context wires');
         }
+        if (!Array.isArray(relationConstraints) || relationConstraints.some(wire => wire?.type !== 'relation.constraint'
+            || Number(Boolean(wire.attrs?.site)) + Number(Boolean(wire.attrs?.property)) !== 1
+            || !(wire.attrs?.require || wire.attrs?.forbid))) {
+          throw new TypeError('Relation constraints require one current site or property and a required or forbidden object');
+        }
         const reply = assistantInput(assistant);
         const prefixRecords = history === 'all' ? records : records.filter(record => record.speaker === history);
         const result = interpretedMessage({
-          text, parse, speaker: 'user', position: records.length + 1, earlier: prefixRecords, focus,
+          text, parse, speaker: 'user', position: records.length + 1, earlier: prefixRecords, focus, relationConstraints,
         });
         // The current assistant can use the current user circuit. Commit the pair
         // only after both readings run, so a failed assistant cannot leave a half-turn.
@@ -185,5 +212,12 @@ export function createDialogueSemantics({ stageStrategies = {}, extendedRoles = 
     };
   }
 
-  return { createConversation };
+  return {
+    createConversation,
+    close() {
+      if (closed) return;
+      closed = true;
+      ownedStore?.close();
+    },
+  };
 }

@@ -1,0 +1,91 @@
+{
+  "panelDigest": "85e047bcfded490f914f4d35a15248a7fa31e69cb36dd4576c8714db47719165",
+  "sqlite": {
+    "conversations": 6,
+    "openings": 35,
+    "followups": 35,
+    "outcomes": {
+      "tie": 2,
+      "assumed": 18,
+      "no_positive_support": 8,
+      "unlicensed_term": 2,
+      "conflicting_constraint": 1,
+      "ambiguous_label": 1,
+      "unavailable": 3
+    },
+    "totals": {
+      "candidates": 70,
+      "roles": 35,
+      "demands": 32,
+      "support": 23,
+      "open": 30,
+      "excluded": 4,
+      "alternatives": 48,
+      "attestations": 30,
+      "labelReads": 58,
+      "edgeReads": 54
+    },
+    "failures": [],
+    "unsupportedControl": "pass"
+  },
+  "memory": {
+    "conversations": 6,
+    "openings": 35,
+    "followups": 35,
+    "outcomes": {
+      "tie": 2,
+      "assumed": 18,
+      "no_positive_support": 8,
+      "unlicensed_term": 2,
+      "conflicting_constraint": 1,
+      "ambiguous_label": 1,
+      "unavailable": 3
+    },
+    "totals": {
+      "candidates": 70,
+      "roles": 35,
+      "demands": 32,
+      "support": 23,
+      "open": 30,
+      "excluded": 4,
+      "alternatives": 48,
+      "attestations": 30,
+      "labelReads": 58,
+      "edgeReads": 54
+    },
+    "failures": [],
+    "unsupportedControl": "pass"
+  },
+  "browser": [
+    {
+      "term": "capital",
+      "status": "tie",
+      "edges": [
+        "edges.csv:10925404",
+        "edges.csv:9267959"
+      ]
+    },
+    {
+      "term": "capital",
+      "status": "assumed",
+      "edges": [
+        "edges.csv:10925404",
+        "edges.csv:9267959"
+      ]
+    },
+    {
+      "term": "currency",
+      "status": "assumed",
+      "edges": [
+        "edges.csv:10925415",
+        "edges.csv:10925474",
+        "edges.csv:9268040"
+      ]
+    },
+    {
+      "term": "motto",
+      "status": "no_positive_support",
+      "edges": []
+    }
+  ]
+}
