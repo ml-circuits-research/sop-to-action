@@ -19,8 +19,18 @@ and [direct question rules](question-goals.md).
 | Strategy | Command evidence |
 | --- | --- |
 | `evidence-first` (default) | Retains anchored command candidates, grammatical ports, and scope-checked attachments. An individual goal adds only the role assignments and frame hypotheses directly supported by its provenance-backed history options. |
+| `governing-fallback` | Runs `evidence-first` and tries a governing-clause hypothesis only for `no_licensed_goal` turns. |
 | `baseline` | Keeps the grammatical evidence and command goals with an empty linguistic frame catalog. |
 | `linguistic-frames` | Adds the [default linguistic catalog](command-roles.md) wherever applicable, including role candidates, open requirements, and eligible history options. This strategy accepts a local interpretive `preference`. |
+
+The opt-in [governing fallback](governing-goals.md) uses the same
+`sem.request_goal` and `sem.interpretation_outcome` types as the other strategies.
+A recovered goal cites a `sem.governing_request` candidate with the original
+opening, matrix verb, and dependent clause evidence. The dependent roles remain
+unclassified. The fallback preserves the canonical result when it has a goal,
+has no saved syntax, or lacks governing evidence. Outcome validation reruns the
+governing rules on the original reader evidence for circuits carrying governing
+proofs. This adds one governing pass on recovered turns.
 
 An evidence-first command goal cites the installed `sem.command_goal_grouping`
 policy. Its history options also link the specific role, source, and witness

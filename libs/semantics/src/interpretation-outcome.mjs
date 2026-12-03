@@ -3,24 +3,39 @@ import { Circuit } from '../../kernel/src/circuit.mjs';
 import { loadGraphRules, runGraphProgram } from '../../kernel/src/graph-rules.mjs';
 import { SchemaValidator } from '../../kernel/src/schema-validator.mjs';
 import { attrFirst, readVal } from '../../kernel/src/sop.mjs';
+import { interpretGoverningSemanticGoals } from './governing-goals.mjs';
 
 const knowledgeFile = path => new URL('../../../knowledge/' + path, import.meta.url);
 const rules = loadGraphRules(knowledgeFile('stages/semantic-outcome/rules.sop'));
 const validator = new SchemaValidator([
   ...[
     'syntax/lexical-span', 'semantic/command-candidate', 'semantic/command-roles',
-    'semantic/question-goal', 'semantic/interpretation-outcome',
+    'semantic/question-goal', 'semantic/governing-goals', 'semantic/interpretation-outcome',
   ].map(path => knowledgeFile('schema/' + path + '.sop')),
   new URL('../../../../soplang-nlu/schemas/syntax/schema.sop', import.meta.url),
 ]);
 const outcomeType = 'sem.interpretation_outcome';
 const inputType = 'ground.semantic_interpretation_input';
 const inputId = 'semantic_outcome.input';
-const sourceTypes = new Set(['turn.lexical_span', 'sem.request_goal', 'sem.command_candidate', 'sem.question_candidate']);
+const governingTypes = new Set(['sem.governing_request', 'sem.governing_dependent']);
+const sourceTypes = new Set([
+  'turn.lexical_span', 'sem.request_goal', 'sem.command_candidate', 'sem.question_candidate', ...governingTypes,
+]);
 
 function validate(wires, referenceWires) {
   const result = validator.validate(wires, { referenceWires, strictUnknownTypes: true });
   if (!result.ok) throw new TypeError('Invalid semantic interpretation circuit: ' + result.violations[0].kind);
+}
+
+function validateGoverningProjection(input) {
+  const observed = input.filter(wire => governingTypes.has(wire.type));
+  if (!observed.length) return;
+  const original = input.filter(wire => !governingTypes.has(wire.type)
+    && wire.type !== 'sem.request_goal' && wire.type !== outcomeType);
+  const expected = interpretGoverningSemanticGoals(original).circuit.wires.slice(original.length);
+  if (!isDeepStrictEqual(observed, expected)) {
+    throw new TypeError('Governing goal requires the original source and dependent evidence');
+  }
 }
 
 // Takes the finished projections of one trusted current-turn semantic circuit.
@@ -63,6 +78,7 @@ export function projectInterpretationOutcome(circuit) {
       throw new TypeError('Goal evidence requires an exact current verb span');
     }
   }
+  validateGoverningProjection(input);
 
   const existing = input.filter(wire => wire.type === outcomeType);
   const seed = input.filter(wire => wire.type !== outcomeType);

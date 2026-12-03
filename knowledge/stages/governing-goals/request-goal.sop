@@ -1,0 +1,7 @@
+# Publish the governing hypothesis through the common semantic goal interface.
+@governing.request_goal graph.rule
+  when="sem.governing_request id=?candidate turn=?turn clause=?clause verb_span=?verb"
+  when="turn.lexical_span id=?verb turn=?turn source=?clause field=verb start=?start end=?end text=?text"
+  when="turn.input id=?turn matches_slice.text=\"?start ?end ?text\""
+  unless="sem.request_goal turn=?turn"
+  emit="sem.request_goal ref.candidate=?candidate ref.turn=?turn ref.clause=?clause"

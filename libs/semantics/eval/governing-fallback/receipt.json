@@ -1,0 +1,49 @@
+{
+  "replay": {
+    "conversations": 631,
+    "turns": 1358,
+    "digests": {
+      "compressed": "1421814177721ea5f9a15a94f1069cd56456cac230a77997d37f4b802c866658",
+      "unpacked": "98e8ca79c056c57ff0e042be3ef123ff4e0f32297758ef360946a06b8c932b71"
+    }
+  },
+  "projectionDigests": {
+    "canonical": "50449e225826b5898e3be53ca6f97ec3b80ad3ae2c0d2ca0c708c14860d87297",
+    "fallback": "9dac7c321e3cb734b4f4ed01c13a3487641970a848ba9cfc7b7a47249346e8b2"
+  },
+  "all": {
+    "conversations": 631,
+    "turns": 1358,
+    "canonicalRoots": 214,
+    "fallbackRoots": 233,
+    "recoveredTurns": 19,
+    "identicalTurns": 1339
+  },
+  "byPool": {
+    "fixed": {
+      "conversations": 27,
+      "turns": 340,
+      "canonicalRoots": 72,
+      "fallbackRoots": 75,
+      "recoveredTurns": 3,
+      "identicalTurns": 337
+    },
+    "wildbench-100": {
+      "conversations": 10,
+      "turns": 16,
+      "canonicalRoots": 0,
+      "fallbackRoots": 0,
+      "recoveredTurns": 0,
+      "identicalTurns": 16
+    },
+    "wildchat-1m": {
+      "conversations": 594,
+      "turns": 1002,
+      "canonicalRoots": 142,
+      "fallbackRoots": 158,
+      "recoveredTurns": 16,
+      "identicalTurns": 986
+    }
+  },
+  "failures": []
+}
