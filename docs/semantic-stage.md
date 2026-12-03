@@ -4,6 +4,16 @@ title: Semantic evidence and planning
 
 # Semantic evidence and planning
 
+## What each stage can explain
+
+Semantics reads a current utterance in its conversation. Its output can identify a request, carry an unresolved participant or restriction, and cite the local or stored evidence used to interpret it. Planning reads that circuit and compares the requested effects and arguments with its methods. A tool call and an observed effect require later evidence. Each stage can request the knowledge, rules or preferences relevant to its own decision. The installed support varies by stage. [Stage contracts and implementation limits](https://github.com/ml-circuits-research/sop-to-action/blob/main/refactory_plan.md#a-stage-explains-the-question-it-owns)
+
+A library test holds the utterance, dialogue prefix and knowledge fixed. The user first says “Describe Portugal.” and then asks “What is its capital? What is its currency?” The reader establishes separate relation demands for capital and currency. Supplying the planner with a catalog restricted to the currency predicate produces a currency argument request. The fixture contains only a capital fact, so the currency argument stays pending with reason `no_positive_support`. For capital, `plan.argument_gap` records the requested predicate P36, the read-only use, the owning demand, its scope, and the catalog entry considered. Changing the catalog affects the planning diagnosis. The same semantic wires still express both questions. This test exercises a predicate lookup. Reporting the effect and argument types of an arbitrary missing capability remains an open planning problem. [Executable catalog interventions](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/planning/test/argument-requests.test.mjs)
+
+For isolated library work, start with the [goal interpretation and natural-dialogue results](#preserve-an-imperative-before-choosing-a-capability) or the [persisted session read and its evidence](#reading-a-persisted-session-during-interpretation).
+
+## Semantic evidence in the composed runtime
+
 For an instruction followed by its source, `sem.supplied_directive` carries the turn, passage, declared envelope, owning clause, grammatical form, verb and aligned verb occurrence. The modal form additionally binds the listener, its lexical occurrence and the modal auxiliary's occurrence. The semantic producer checks these fields together. Only the directive enters the reader. The planner separately checks the requested edit or summary, its target and constraints. [Schema, counterexamples and live chat trace](supplied-text.md)
 
 A supported presentation clause produces `sem.answer_obligation` with its original owner, nominal, kind, policy, lexical boundary, token and complete presentation span inventory. Planning reconstructs the same SOP interpretation before accepting a content scope. Retrieval, arithmetic and literal text results can then share a value-preserving answer verifier. [Answer obligations, worked capital trace and measured limits](answer-obligations.md)
