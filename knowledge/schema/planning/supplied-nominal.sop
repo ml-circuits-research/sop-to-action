@@ -19,3 +19,18 @@
 @ground.supplied_clear_clause core.type of=ground.supplied_clear_clause closed=true
 @ground.supplied_clear_clause.clause core.slot of=ground.supplied_clear_clause key=clause kind=ref type=syntax.clause required=true
 @ground.supplied_clear_clause.selector core.slot of=ground.supplied_clear_clause key=selector kind=ref type=sem.supplied_selector
+
+@sem.supplied_relative core.type of=sem.supplied_relative extends=ground.supplied_owner closed=true
+@sem.supplied_relative.relative_clause core.slot of=sem.supplied_relative key=relative_clause kind=ref type=syntax.clause required=true
+@sem.supplied_relative.relative_edge core.slot of=sem.supplied_relative key=relative_edge kind=ref type=syntax.relation required=true
+@sem.supplied_relative.head_span core.slot of=sem.supplied_relative key=head_span kind=ref type=turn.lexical_span required=true
+@sem.supplied_relative.verb_span core.slot of=sem.supplied_relative key=verb_span kind=ref type=turn.lexical_span required=true
+@sem.supplied_relative.marker_span core.slot of=sem.supplied_relative key=marker_span kind=ref type=turn.lexical_span
+@sem.supplied_relative.locative_span core.slot of=sem.supplied_relative key=locative_span kind=ref type=turn.lexical_span
+@sem.supplied_relative.tail_span core.slot of=sem.supplied_relative key=tail_span kind=ref type=turn.lexical_span required=true
+
+@sem.supplied_attachment core.type of=sem.supplied_attachment closed=true
+@sem.supplied_attachment.relative core.slot of=sem.supplied_attachment key=relative kind=ref type=sem.supplied_relative required=true
+@sem.supplied_attachment.edge core.slot of=sem.supplied_attachment key=edge kind=ref type=syntax.relation required=true
+@sem.supplied_attachment.marker_span core.slot of=sem.supplied_attachment key=marker_span kind=ref type=turn.lexical_span required=true
+@sem.supplied_attachment.policy core.slot of=sem.supplied_attachment key=policy kind=ref type=graph.value_class required=true

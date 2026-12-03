@@ -129,3 +129,22 @@ example('syntax_to_plan', 'format-attached-wording-change-is-unconsumed', planni
   ...bulletSyntax, '@with syntax.relation from=$format to=$words marker="with"',
   '@words syntax.nominal head="wording" dependent="the" dependent="changed"',
 ]));
+
+const relativeLayout = [
+  clause('Reformat'), '@object syntax.nominal head="sentences" dependent="the"',
+  '@relative_edge syntax.relation from=$object to=$relative marker="that"',
+  '@relative syntax.clause form=declarative verb="follow"',
+  '@layout syntax.relation from=$relative to=$format marker="as"', bulletSyntax[3],
+  '@preserve_edge syntax.relation from=$relative to=$preserve',
+  '@preserve syntax.clause form=nonfinite verb="keeping" modifier="unchanged" complement=$words',
+  '@words syntax.nominal head="word" dependent="every"',
+];
+example('syntax_to_plan', 'source-relative-layout-and-preservation', planning(
+  'Reformat the sentences that follow as two bullet points, keeping every word unchanged', relativeLayout,
+), plan(bullets));
+example('syntax_to_plan', 'source-relative-layout-extra-audience', planning(
+  'Reformat the sentences that follow as two bullet points, keeping every word unchanged for apprentices', [
+    ...relativeLayout, '@for syntax.relation from=$preserve to=$audience marker="for"',
+    '@audience syntax.nominal head="apprentices"',
+  ],
+));

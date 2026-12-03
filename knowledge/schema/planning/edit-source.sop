@@ -34,3 +34,5 @@
 @plan.edit_goal.passage core.slot of=plan.edit_goal key=passage kind=ref type=turn.passage required=true
 @plan.edit_goal.requirement core.slot of=plan.edit_goal key=requirement enum=expand_contractions enum=formal_register enum=professional_register enum=concision required=true
 @plan.edit_goal.selector core.slot of=plan.edit_goal key=selector kind=ref type=sem.supplied_selector
+@plan.edit_goal.relative core.slot of=plan.edit_goal key=relative kind=ref type=sem.supplied_relative
+@plan.edit_goal.attachment core.slot of=plan.edit_goal key=attachment kind=ref type=sem.supplied_attachment

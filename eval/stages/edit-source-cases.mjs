@@ -266,3 +266,20 @@ example('postposed-selector-on-nonsource-contractions', 'Expand contractions bel
   nominal('contractions', 'contractions'), nominal('source', 'paragraph', 'this'),
   relation('in', 'in', 'contractions', 'source'),
 ]);
+
+const relativeMessage = [
+  clause('Expand', 'contractions'), nominal('contractions', 'contractions', 'the'),
+  nominal('source', 'message', 'the'), relation('in', 'in', 'contractions', 'source'),
+  relation('relative', 'that', 'source', 'follow'),
+  '@follow syntax.clause form=declarative verb="follows"',
+];
+example('attached-source-relative', 'Expand the contractions in the message that follows', relativeMessage, 'expand_contractions');
+example('relative-on-nonsource-object', 'Expand the contractions that follow in the message', [
+  ...relativeMessage.slice(0, -2),
+  relation('relative', 'that', 'contractions', 'follow'), '@follow syntax.clause form=declarative verb="follow"',
+]);
+example('source-relative-with-unsupported-agent', 'Expand the contractions in the message shown below by Mira', [
+  ...relativeMessage.slice(0, -2),
+  relation('relative', null, 'source', 'show'), '@show syntax.clause form=nonfinite verb="shown" modifier="below"',
+  relation('agent', 'by', 'show', 'mira'), nominal('mira', 'Mira'),
+]);

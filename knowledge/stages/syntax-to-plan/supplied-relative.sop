@@ -1,0 +1,46 @@
+# A source-relative predicate selects the admitted source only in a closed
+# frame. The exact head and relation spans prove which occurrence it selects.
+@supplied.relative_finite graph.rule
+  when="ground.supplied_owner directive=?directive turn=?turn passage=?passage clause=?clause nominal=?nominal all.edge=?edges"
+  when="turn.passage id=?passage turn=?turn next.directive_end=?bound"
+  when="syntax.nominal id=?nominal count.head=1 head=?head"
+  when="syntax.relation id=?edge from=?nominal to=?relative count.marker=1 marker=?marker fold.marker=that count.negation=0 count.attachment=0"
+  when="graph.value_class id=supplied.relative.sequential_verbs all.member=?verbs"
+  when="syntax.clause id=?relative different.id=?clause form=declarative count.verb=1 verb=?verb inside.fold.verb=?verbs count.subject=0 count.complement=0 count.modifier=0 count.negation=0 count.auxiliary=0 count.discourse=0 count.ellipsis=0"
+  when="turn.lexical_span id=?head_span turn=?turn source=?nominal field=head occurrence=1 text=?head next.last=?marker_first"
+  when="turn.lexical_span id=?marker_span turn=?turn source=?edge field=marker occurrence=1 text=?marker first=?marker_first last=?marker_first next.last=?verb_first"
+  when="turn.lexical_span id=?verb_span turn=?turn source=?relative field=verb occurrence=1 text=?verb first=?verb_first last=?verb_first less.end=?bound"
+  unless="turn.lexical_span turn=?turn source=?nominal field=head occurrence=1 different.id=?head_span"
+  unless="turn.lexical_span turn=?turn source=?edge field=marker occurrence=1 different.id=?marker_span"
+  unless="turn.lexical_span turn=?turn source=?relative field=verb occurrence=1 different.id=?verb_span"
+  unless="syntax.relation to=?relative different.id=?edge"
+  emit="sem.supplied_relative ref.directive=?directive ref.turn=?turn ref.passage=?passage ref.clause=?clause ref.nominal=?nominal refs.edge=?edges ref.relative_clause=?relative ref.relative_edge=?edge ref.head_span=?head_span ref.verb_span=?verb_span ref.marker_span=?marker_span ref.tail_span=?verb_span"
+
+@supplied.relative_reduced graph.rule
+  when="ground.supplied_owner directive=?directive turn=?turn passage=?passage clause=?clause nominal=?nominal all.edge=?edges"
+  when="turn.passage id=?passage turn=?turn next.directive_end=?bound"
+  when="syntax.nominal id=?nominal count.head=1 head=?head"
+  when="syntax.relation id=?edge from=?nominal to=?relative count.marker=0 count.negation=0 count.attachment=0"
+  when="graph.value_class id=supplied.relative.reduced_verbs all.member=?verbs"
+  when="graph.value_class id=supplied.nominal.suffixes all.member=?locatives"
+  when="syntax.clause id=?relative different.id=?clause form=nonfinite count.verb=1 verb=?verb inside.fold.verb=?verbs count.subject=0 count.complement=0 count.modifier=1 modifier=?locative inside.fold.modifier=?locatives count.negation=0 count.auxiliary=0 count.discourse=0 count.ellipsis=0"
+  when="turn.lexical_span id=?head_span turn=?turn source=?nominal field=head occurrence=1 text=?head next.last=?verb_first"
+  when="turn.lexical_span id=?verb_span turn=?turn source=?relative field=verb occurrence=1 text=?verb first=?verb_first last=?verb_first next.last=?locative_first"
+  when="turn.lexical_span id=?locative_span turn=?turn source=?relative field=modifier occurrence=1 text=?locative first=?locative_first last=?locative_first less.end=?bound"
+  unless="turn.lexical_span turn=?turn source=?nominal field=head occurrence=1 different.id=?head_span"
+  unless="turn.lexical_span turn=?turn source=?relative field=verb occurrence=1 different.id=?verb_span"
+  unless="turn.lexical_span turn=?turn source=?relative field=modifier occurrence=1 different.id=?locative_span"
+  unless="syntax.relation to=?relative different.id=?edge"
+  emit="sem.supplied_relative ref.directive=?directive ref.turn=?turn ref.passage=?passage ref.clause=?clause ref.nominal=?nominal refs.edge=?edges ref.relative_clause=?relative ref.relative_edge=?edge ref.head_span=?head_span ref.verb_span=?verb_span ref.locative_span=?locative_span ref.tail_span=?locative_span"
+
+# Leave the relation in its original position. Consumers may interpret this
+# adjacent attachment only if they independently license its target and scope.
+@supplied.relative_attachment graph.rule
+  when="sem.supplied_relative id=?relative turn=?turn passage=?passage relative_clause=?local tail_span=?tail"
+  when="turn.passage id=?passage turn=?turn next.directive_end=?bound"
+  when="graph.value_class id=supplied.relative.task_attachments id=?policy all.member=?markers"
+  when="syntax.relation id=?edge from=?local count.marker=1 marker=?marker inside.fold.marker=?markers count.negation=0 count.attachment=0"
+  when="turn.lexical_span id=?tail next.last=?first"
+  when="turn.lexical_span id=?span turn=?turn source=?edge field=marker occurrence=1 text=?marker first=?first last=?first less.end=?bound"
+  unless="turn.lexical_span turn=?turn source=?edge field=marker occurrence=1 different.id=?span"
+  emit="sem.supplied_attachment ref.relative=?relative ref.edge=?edge ref.marker_span=?span ref.policy=?policy"

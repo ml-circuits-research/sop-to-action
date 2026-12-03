@@ -5,9 +5,14 @@
 @ground.reshape_scope.format core.slot of=ground.reshape_scope key=format kind=ref type=syntax.nominal required=true
 @ground.reshape_scope.link core.slot of=ground.reshape_scope key=link kind=ref type=syntax.relation required=true
 @ground.reshape_scope.selector core.slot of=ground.reshape_scope key=selector kind=ref type=sem.supplied_selector
+@ground.reshape_scope.relative core.slot of=ground.reshape_scope key=relative kind=ref type=sem.supplied_relative
+@ground.reshape_scope.attachment core.slot of=ground.reshape_scope key=attachment kind=ref type=sem.supplied_attachment
 
 @ground.reshape_frame core.type of=ground.reshape_frame extends=ground.reshape_scope closed=true
 @ground.reshape_frame.listener core.slot of=ground.reshape_frame key=listener kind=ref type=syntax.nominal many=true
+
+@ground.reshape_frame.relative_clause core.slot of=ground.reshape_frame key=relative_clause kind=ref type=syntax.clause many=true
+@ground.reshape_frame.relative_edge core.slot of=ground.reshape_frame key=relative_edge kind=ref type=syntax.relation many=true
 
 @ground.reshape_preservation core.type of=ground.reshape_preservation closed=true
 @ground.reshape_preservation.clause core.slot of=ground.reshape_preservation key=clause kind=ref type=syntax.clause required=true
@@ -28,6 +33,8 @@
 @plan.reshape_goal.output_layout core.slot of=plan.reshape_goal key=output_layout enum=bullet_lines enum=single_paragraph required=true
 @plan.reshape_goal.count core.slot of=plan.reshape_goal key=count kind=integer min=1 max=99
 @plan.reshape_goal.selector core.slot of=plan.reshape_goal key=selector kind=ref type=sem.supplied_selector
+@plan.reshape_goal.relative core.slot of=plan.reshape_goal key=relative kind=ref type=sem.supplied_relative
+@plan.reshape_goal.attachment core.slot of=plan.reshape_goal key=attachment kind=ref type=sem.supplied_attachment
 
 @plan.reshape_method core.type of=plan.reshape_method closed=true
 @plan.reshape_method.input_unit core.slot of=plan.reshape_method key=input_unit enum=sentence enum=numbered_line required=true

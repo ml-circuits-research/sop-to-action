@@ -67,6 +67,7 @@
   input_type=ground.article_edition internal_type=ground.article_selection internal_type=ground.article_publication_name
   rule_world=syntax-to-semantics/supplied-directive.sop rule_world=syntax-to-plan/supplied-directive.sop
   internal_type=sem.supplied_directive_shape internal_type=ground.supplied_directive
+  rule_world=syntax-to-plan/supplied-relative.sop internal_type=sem.supplied_relative internal_type=sem.supplied_attachment
   rule_world=syntax-to-plan/supplied-nominal.sop context_world=preferences/defaults/supplied-nominal.sop
   internal_type=ground.supplied_nominal internal_type=ground.supplied_owner internal_type=sem.supplied_selector internal_type=ground.supplied_clear_clause
   rule_world=syntax-to-plan/extract-source.sop

@@ -5,3 +5,4 @@
 @reshape.bullet_points graph.value_class member="point" member="points"
 @reshape.bullets graph.value_class member="bullet" member="bullets"
 @reshape.one_paragraph graph.value_class member="a" member="one" member="1"
+@reshape.preserving_verbs graph.value_class member="leaving" member="keeping"

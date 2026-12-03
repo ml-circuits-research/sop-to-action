@@ -109,6 +109,31 @@ suppliedNominalCase('any-declared-noun-can-recover-a-deictic',
     '@object syntax.nominal head="this"',
   ], goal(), nounPolicy);
 
+const note = '@object syntax.nominal head="note" dependent="the"';
+const relativeEdge = '@relative_edge syntax.relation from=$object to=$relative marker="that"';
+const following = '@relative syntax.clause form=declarative verb="follows"';
+const localBudget = '@limit syntax.relation from=$relative to=$quantity marker="in"';
+const singleBudget = '@quantity syntax.nominal head="sentence" dependent="a" dependent="single"';
+suppliedNominalCase('relative-attached-exact-budget', 'Summarize the note that follows in a single sentence',
+  summarize, [note, relativeEdge, following, localBudget, singleBudget], goal('exact', 1));
+suppliedNominalCase('reduced-relative-attached-budget', 'Summarize the note shown below in a single sentence',
+  summarize, [note, relativeEdge.replace(' marker="that"', ''),
+    '@relative syntax.clause form=nonfinite verb="shown" modifier="below"', localBudget, singleBudget], goal('exact', 1));
+suppliedNominalCase('relative-with-independent-object', 'Summarize the note that follows a rule in a single sentence',
+  summarize, [note, relativeEdge, following + ' complement=$rule', '@rule syntax.nominal head="rule" dependent="a"',
+    localBudget, singleBudget], '');
+suppliedNominalCase('relative-predicate-extra-relation', 'Summarize the note shown below by Mira in a single sentence',
+  summarize, [note, relativeEdge.replace(' marker="that"', ''), '@relative syntax.clause form=nonfinite verb="shown" modifier="below"',
+    '@by syntax.relation from=$relative to=$author marker="by"', '@author syntax.nominal head="Mira"',
+    localBudget, singleBudget], '');
+suppliedNominalCase('relative-count-needs-licensed-projection', 'Summarize the note that follows in a single sentence',
+  summarize, [note, relativeEdge, following, localBudget, singleBudget], '', {
+    withoutDefaults: ['supplied.relative.task_attachments'],
+  });
+suppliedNominalCase('unsupported-outer-modifier-remains', 'Briefly summarize the note that follows in a single sentence',
+  summarize.replace('"Summarize"', '"summarize"') + ' modifier="Briefly"',
+  [note, relativeEdge, following, localBudget, singleBudget], '');
+
 example('plan_refinement', 'extract-method-selection', 'default-budget',
   wire(source(passage), goal()), step());
 example('plan_refinement', 'extract-method-selection', 'exact-requested-budget',
