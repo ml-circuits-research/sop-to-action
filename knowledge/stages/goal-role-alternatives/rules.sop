@@ -1,0 +1,121 @@
+@choice.demand graph.rule
+  when="sem.information_demand id=?demand goal=?goal scope=matrix kind=selection owner=?nominal"
+  when="syntax.nominal id=?nominal"
+  emit="ground.choice_selector ref.nominal=?nominal ref.selection=?demand ref.goal=?goal"
+
+# A corrupted or partial choice question can retain a governed selection
+# word in a fragment. Preserve that cue without inventing a question root.
+@choice.fragment_start graph.rule
+  when="syntax.clause id=?fragment form=fragment count.ellipsis=0 count.verb=0 complement=?node"
+  unless="syntax.relation to=?fragment"
+  unless="syntax.coordination conjunct=?fragment"
+  emit="ground.choice_fragment_reach ref.fragment=?fragment ref.node=?node"
+
+@choice.fragment_step graph.rule
+  when="ground.choice_fragment_reach fragment=?fragment node=?from"
+  when="syntax.relation id=?edge from=?from to=?to count.attachment=0 count.negation=0 count.marker=1 fold.marker=?marker"
+  when="choice.set_relation_marker marker=?marker"
+  unless="syntax.relation to=?to different.id=?edge"
+  emit="ground.choice_fragment_reach ref.fragment=?fragment ref.node=?to ref.relation=?edge"
+
+@choice.fragment_head graph.rule stage=1
+  when="ground.choice_fragment_reach fragment=?fragment node=?nominal all.relation=?edge"
+  when="syntax.nominal id=?nominal fold.head=?word"
+  when="choice.selector_word surface=?word"
+  unless="ground.choice_selector selection=?demand"
+  emit="ground.choice_selector ref.nominal=?nominal ref.fragment=?fragment refs.relation=?edge"
+
+@choice.fragment_dependent graph.rule stage=1
+  when="ground.choice_fragment_reach fragment=?fragment node=?nominal all.relation=?edge"
+  when="syntax.nominal id=?nominal fold.dependent=?word"
+  when="choice.selector_word surface=?word"
+  unless="ground.choice_selector selection=?demand"
+  emit="ground.choice_selector ref.nominal=?nominal ref.fragment=?fragment refs.relation=?edge"
+
+# A label belongs to a coordination member through its native nominal head
+# or nominal dependent. A clause member supplies only direct grammatical ports.
+@choice.nominal_label_head graph.rule
+  when="choice.enumerator family=?family surface=?label"
+  when="syntax.nominal id=?nominal head=?label"
+  emit="ground.choice_label ref.nominal=?nominal family=?family string.label=?label"
+
+@choice.nominal_label_dependent graph.rule
+  when="choice.enumerator family=?family surface=?label"
+  when="syntax.nominal id=?nominal dependent=?label"
+  emit="ground.choice_label ref.nominal=?nominal family=?family string.label=?label"
+
+@choice.labelled_member graph.rule
+  when="ground.choice_label nominal=?nominal family=?family label=?label"
+  emit="ground.choice_member_label ref.member=?nominal ref.nominal=?nominal family=?family string.label=?label"
+
+@choice.labelled_subject graph.rule
+  when="ground.choice_label nominal=?nominal family=?family label=?label"
+  when="syntax.clause id=?member subject=?nominal"
+  emit="ground.choice_member_label ref.member=?member ref.nominal=?nominal family=?family string.label=?label"
+
+@choice.labelled_complement graph.rule
+  when="ground.choice_label nominal=?nominal family=?family label=?label"
+  when="syntax.clause id=?member complement=?nominal"
+  emit="ground.choice_member_label ref.member=?member ref.nominal=?nominal family=?family string.label=?label"
+
+@choice.labelled_coordination graph.rule
+  when="ground.choice_member_label member=?member nominal=?nominal family=?family label=?label"
+  when="syntax.coordination id=?coordination conjunct=?member different.count.conjunct=1 count.conjunct=?arity count.conjunction=1 fold.conjunction=?join"
+  when="choice.parallel_join conjunction=?join"
+  emit="ground.choice_labelled_coordination ref.coordination=?coordination ref.nominal=?nominal family=?family string.label=?label arity=?arity string.join=?join"
+
+# Branches must have compatible native coordinators and arity, independent
+# labels of the same family, and exactly one unambiguous printed label each.
+@choice.shared_conjunct graph.rule
+  when="syntax.coordination id=?focus conjunct=?member"
+  when="syntax.coordination id=?peer different.id=?focus conjunct=?member"
+  emit="ground.choice_shared_conjunct ref.focus=?focus ref.peer=?peer"
+
+@choice.parallel_coordination graph.rule stage=1
+  when="ground.choice_labelled_coordination coordination=?focus nominal=?label family=?family label=?code arity=?arity join=?join"
+  when="ground.choice_labelled_coordination coordination=?peer different.coordination=?focus nominal=?peer_label different.nominal=?label family=?family label=?peer_code different.label=?code arity=?arity join=?join"
+  unless="ground.choice_shared_conjunct focus=?focus peer=?peer"
+  unless="ground.choice_labelled_coordination coordination=?focus different.label=?code"
+  unless="ground.choice_labelled_coordination coordination=?peer different.nominal=?peer_label"
+  unless="ground.choice_labelled_coordination coordination=?focus different.nominal=?label"
+  unless="ground.choice_labelled_coordination coordination=?peer different.label=?peer_code"
+  emit="ground.choice_parallel_coordination ref.focus=?focus ref.peer=?peer ref.focus_label=?label ref.peer_label=?peer_label"
+
+@choice.coordinated_material graph.rule stage=2
+  when="sem.request_goal id=?goal coordination=?focus"
+  when="ground.choice_selector nominal=?selector all.selection=?demand all.fragment=?fragment all.relation=?selector_edge"
+  when="ground.choice_parallel_coordination focus=?focus focus_label=?label"
+  unless="sem.information_demand goal=?goal kind=selection"
+  collect="ground.choice_parallel_coordination focus=?focus project=peer min_count=1 as=?peers"
+  collect="ground.choice_parallel_coordination focus=?focus project=peer_label min_count=1 as=?peer_labels"
+  emit="sem.goal_role_alternative ref.goal=?goal role=answer_option_material activation=unresolved shape=parallel_labelled_coordination ref.selector=?selector refs.selection=?demand refs.fragment=?fragment refs.selector_relation=?selector_edge ref.focus=?focus refs.peer=?peers ref.focus_label=?label refs.peer_label=?peer_labels"
+
+# Parallel symbolic sequences retain separate starting nominals under the
+# same relation symbol. A licensed selection elsewhere supplies the role cue.
+@choice.sequence graph.rule
+  when="syntax.relation id=?edge from=?start to=?next different.to=?start count.attachment=0 count.negation=0 count.marker=1 marker=?marker"
+  when="choice.sequence_marker marker=?marker"
+  when="syntax.nominal id=?start"
+  when="syntax.nominal id=?next"
+  unless="syntax.relation to=?start count.marker=1 marker=?marker"
+  emit="ground.choice_sequence ref.start=?start ref.relation=?edge string.marker=?marker"
+
+@choice.sequence_argument graph.rule
+  when="sem.request_goal id=?goal clause=?clause"
+  when="syntax.clause id=?clause complement=?argument"
+  when="ground.choice_sequence start=?argument relation=?edge marker=?marker"
+  emit="ground.choice_sequence_argument ref.goal=?goal ref.clause=?clause ref.argument=?argument ref.relation=?edge string.marker=?marker"
+
+@choice.sequence_pair graph.rule
+  when="ground.choice_sequence_argument goal=?goal clause=?clause argument=?left relation=?first marker=?marker"
+  when="ground.choice_sequence_argument goal=?goal clause=?clause argument=?right different.argument=?left relation=?second before.relation=?first marker=?marker"
+  when="ground.choice_sequence start=?other different.start=?left different.start=?right relation=?peer marker=?marker"
+  unless="syntax.clause id=?clause complement=?other"
+  emit="ground.choice_sequence_pair ref.goal=?goal ref.first=?first ref.second=?second ref.peer=?peer"
+
+@choice.sequence_material graph.rule stage=2
+  when="ground.choice_selector nominal=?selector selection=?demand goal=?selection"
+  when="ground.choice_sequence_pair goal=?goal different.goal=?selection first=?first second=?second"
+  unless="sem.information_demand goal=?goal kind=selection"
+  collect="ground.choice_sequence_pair goal=?goal first=?first second=?second project=peer min_count=1 as=?peers"
+  emit="sem.goal_role_alternative ref.goal=?goal role=answer_option_material activation=unresolved shape=parallel_sequences ref.selector=?selector ref.selection=?demand ref.focus=?first ref.focus=?second refs.peer=?peers"

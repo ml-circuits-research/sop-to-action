@@ -1,0 +1,13 @@
+# Native forms are matched inside a licensed grammatical port.
+@choice.selector choice.selector_word surface="which"
+@choice.set_relation choice.set_relation_marker marker="of" marker="from" marker="among" marker="between"
+@choice.option_join choice.parallel_join conjunction="and" conjunction="or"
+@choice.transition choice.sequence_marker marker=">" marker="→" marker="->" marker="⇒"
+
+# Printed codes are case-sensitive. An ordinary lowercase article is not a label.
+@choice.alphabetic choice.enumerator family=alphabetic surface="A" surface="B" surface="C" surface="D" surface="E"
+  surface="F" surface="G" surface="H" surface="I" surface="J" surface="K" surface="L" surface="M"
+  surface="N" surface="O" surface="P" surface="Q" surface="R" surface="S" surface="T"
+  surface="U" surface="V" surface="W" surface="X" surface="Y" surface="Z"
+@choice.numeric choice.enumerator family=numeric surface="1" surface="2" surface="3" surface="4" surface="5"
+  surface="6" surface="7" surface="8" surface="9" surface="10"

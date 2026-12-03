@@ -1,0 +1,85 @@
+{
+  "frozenConversations": 631,
+  "official": {
+    "turns": 480,
+    "turnsWithAlternatives": 2,
+    "roots": 698,
+    "rootsWithAlternatives": 2,
+    "labelledCoordination": 1,
+    "parallelSequences": 1,
+    "selectionDemands": 1,
+    "fragmentSelectors": 1
+  },
+  "frozen": {
+    "turns": 1358,
+    "turnsWithAlternatives": 0,
+    "roots": 1294,
+    "rootsWithAlternatives": 0,
+    "labelledCoordination": 0,
+    "parallelSequences": 0,
+    "selectionDemands": 0,
+    "fragmentSelectors": 0
+  },
+  "byPool": {
+    "mtbench": {
+      "turns": 160,
+      "turnsWithAlternatives": 0,
+      "roots": 197,
+      "rootsWithAlternatives": 0,
+      "labelledCoordination": 0,
+      "parallelSequences": 0,
+      "selectionDemands": 0,
+      "fragmentSelectors": 0
+    },
+    "ifeval": {
+      "turns": 220,
+      "turnsWithAlternatives": 0,
+      "roots": 391,
+      "rootsWithAlternatives": 0,
+      "labelledCoordination": 0,
+      "parallelSequences": 0,
+      "selectionDemands": 0,
+      "fragmentSelectors": 0
+    },
+    "arc": {
+      "turns": 100,
+      "turnsWithAlternatives": 2,
+      "roots": 110,
+      "rootsWithAlternatives": 2,
+      "labelledCoordination": 1,
+      "parallelSequences": 1,
+      "selectionDemands": 1,
+      "fragmentSelectors": 1
+    },
+    "fixed": {
+      "turns": 340,
+      "turnsWithAlternatives": 0,
+      "roots": 298,
+      "rootsWithAlternatives": 0,
+      "labelledCoordination": 0,
+      "parallelSequences": 0,
+      "selectionDemands": 0,
+      "fragmentSelectors": 0
+    },
+    "wildbench-100": {
+      "turns": 16,
+      "turnsWithAlternatives": 0,
+      "roots": 11,
+      "rootsWithAlternatives": 0,
+      "labelledCoordination": 0,
+      "parallelSequences": 0,
+      "selectionDemands": 0,
+      "fragmentSelectors": 0
+    },
+    "wildchat-1m": {
+      "turns": 1002,
+      "turnsWithAlternatives": 0,
+      "roots": 985,
+      "rootsWithAlternatives": 0,
+      "labelledCoordination": 0,
+      "parallelSequences": 0,
+      "selectionDemands": 0,
+      "fragmentSelectors": 0
+    }
+  }
+}

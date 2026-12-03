@@ -1,0 +1,15 @@
+# This turn-level interpretation preserves both the request hypothesis and
+# the possibility that its native anchor instead belongs to answer material.
+@sem.goal_role_alternative core.type of=sem.goal_role_alternative closed=true
+@sem.goal_role_alternative.goal core.slot of=sem.goal_role_alternative key=goal kind=ref type=sem.request_goal required=true
+@sem.goal_role_alternative.role core.slot of=sem.goal_role_alternative key=role kind=atom enum=answer_option_material required=true
+@sem.goal_role_alternative.activation core.slot of=sem.goal_role_alternative key=activation kind=atom enum=unresolved required=true
+@sem.goal_role_alternative.shape core.slot of=sem.goal_role_alternative key=shape kind=atom enum=parallel_labelled_coordination enum=parallel_sequences required=true
+@sem.goal_role_alternative.selector core.slot of=sem.goal_role_alternative key=selector kind=ref type=syntax.nominal required=true
+@sem.goal_role_alternative.selection core.slot of=sem.goal_role_alternative key=selection kind=ref type=sem.information_demand
+@sem.goal_role_alternative.fragment core.slot of=sem.goal_role_alternative key=fragment kind=ref type=syntax.clause
+@sem.goal_role_alternative.selector_relation core.slot of=sem.goal_role_alternative key=selector_relation kind=ref type=syntax.relation
+@sem.goal_role_alternative.focus core.slot of=sem.goal_role_alternative key=focus kind=ref type=syntax.coordination type=syntax.relation required=true many=true
+@sem.goal_role_alternative.peer core.slot of=sem.goal_role_alternative key=peer kind=ref type=syntax.coordination type=syntax.relation required=true many=true
+@sem.goal_role_alternative.focus_label core.slot of=sem.goal_role_alternative key=focus_label kind=ref type=syntax.nominal
+@sem.goal_role_alternative.peer_label core.slot of=sem.goal_role_alternative key=peer_label kind=ref type=syntax.nominal many=true
