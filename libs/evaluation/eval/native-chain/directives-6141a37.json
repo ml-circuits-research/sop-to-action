@@ -1,0 +1,25 @@
+{
+  "natural": {
+    "turns": 1358,
+    "goals": 1294,
+    "refined": 15,
+    "invocations": 15,
+    "results": 35,
+    "sentences": 1650,
+    "withResult": 15,
+    "withReply": 1358,
+    "withoutGoal": 336
+  },
+  "official": {
+    "turns": 480,
+    "goals": 698,
+    "refined": 1,
+    "invocations": 1,
+    "results": 4,
+    "sentences": 762,
+    "withResult": 1,
+    "withReply": 480,
+    "withoutGoal": 61
+  },
+  "errors": []
+}

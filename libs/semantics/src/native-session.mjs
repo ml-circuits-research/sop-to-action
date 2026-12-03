@@ -36,6 +36,7 @@ export function projectNativeSemanticTurn(source, options = {}) {
     eventRoles: events.eventRoles,
     eventPorts: events.eventPorts,
     rolePreferences: preferences.rolePreferences,
+    recordDirectives: records.directives,
     recordScopes: records.scopes,
     recordRequests: records.requests,
     recordReceipts: records.receipts,

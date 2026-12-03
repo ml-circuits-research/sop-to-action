@@ -62,7 +62,7 @@
 @plan.captured_record_step.obligation core.slot of=plan.captured_record_step key=obligation kind=ref type=plan.goal_obligation required=true
 @plan.captured_record_step.turn core.slot of=plan.captured_record_step key=turn kind=ref type=turn.input type=turn.syntax_input required=true
 @plan.captured_record_step.scope core.slot of=plan.captured_record_step key=scope kind=ref type=sem.native_record_scope required=true
-@plan.captured_record_step.value_demand core.slot of=plan.captured_record_step key=value_demand kind=ref type=sem.information_demand required=true
+@plan.captured_record_step.value_demand core.slot of=plan.captured_record_step key=value_demand kind=ref type=sem.information_demand type=sem.native_record_directive required=true
 @plan.captured_record_step.evidence core.slot of=plan.captured_record_step key=evidence kind=ref type=sem.native_record_evidence many=true required=true
 @plan.captured_record_step.record core.slot of=plan.captured_record_step key=record kind=ref type=kb.record many=true required=true
 @plan.captured_record_step.result_role core.slot of=plan.captured_record_step key=result_role kind=atom enum=candidate_evidence required=true

@@ -12,6 +12,8 @@ The external formaliser supplies **A1 syntax**. Inside this repository, **A2 sem
 
 A2's independent evaluation passes only native syntax and typed history. It measures the semantics of a turn before testing planning. The twelve named phases below describe the existing demo runtime, including its older source-aware adapter. A passing demo fixture and a passing native A2 fixture exercise different entry points. [Boundary contracts and acceptance order](https://github.com/ml-circuits-research/sop-to-action/blob/main/refactory_plan.md#a1a7-circuit-boundaries)
 
+A2 also recognizes a restricted family of descriptive imperatives through SOP directive frames and typed topic ports. A direct topic or an unambiguous marked topic can request a bounded record lookup. Its evidence remains an unresolved candidate with its receipt and source. A3 preserves the directive under the owning goal. A4 may refine it into the same captured-record operation used for descriptive questions only when the receipt supplies a complete admissible match. [Directive replay](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/semantics/eval/native-record-directives/README.md) · [A4 method-gap audit](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/planning/eval/native-method-gap/README.md)
+
 ## Native A3 goal formation
 
 The standalone A3 entry accepts the actual current A2 circuit, including any scoped memory evidence. For each semantic root it emits one open obligation. Its refinement kind identifies an information question, a requested action or a composite whose internal relationship is unresolved. The obligation cites its native anchor, supported roles, qualifiers and gaps. A response qualifier with several possible targets remains a separate, unresolved wire. Each consumer can trace an obligation back through typed evidence.
@@ -52,13 +54,13 @@ This inventory covers the native stage entry points, the selectable A4 preparati
 
 | Level | First module to read | JS files | JS lines | SOP rules |
 | --- | --- | ---: | ---: | ---: |
-| A2 | [Semantic turn and history](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/semantics/src/native-session.mjs) | 15 | 1,475 | 229 |
-| A3 | [Goal preservation](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/planning/src/goal-preservation.mjs) | 4 | 569 | 17 |
-| A4 | [Refinement](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/planning/src/native-refinement.mjs) and [method preparation](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/planning/src/native-methods.mjs) | 3 | 393 | 95 |
+| A2 | [Semantic turn and history](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/semantics/src/native-session.mjs) | 15 | 1,480 | 235 |
+| A3 | [Goal preservation](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/planning/src/goal-preservation.mjs) | 4 | 585 | 17 |
+| A4 | [Refinement](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/planning/src/native-refinement.mjs) and [method preparation](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/planning/src/native-methods.mjs) | 3 | 393 | 96 |
 | A5 | [Invocation lowering](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/lowering/src/native-lowering.mjs) | 1 | 102 | 14 |
 | A6 | [Observation execution](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/execution/src/native-observations.mjs) | 3 | 257 | 14 |
 | A7 | [Controlled realization](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/realization/src/native-observations.mjs) | 3 | 397 | 21 |
-| Total | | 29 | 3,193 | 390 |
+| Total | | 29 | 3,214 | 397 |
 
 The same imports reach five shared kernel modules with 1,486 token-bearing lines. They implement SOP syntax, the circuit representation, schema validation, graph rewriting and wave execution. The figures exclude the demo adapter, storage implementations, tests and evaluation. The active browser manifest records the catalog revision. [Graph rule interpreter](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/kernel/src/graph-rules.mjs) · [Wave executor](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/kernel/src/wave-executor.mjs)
 

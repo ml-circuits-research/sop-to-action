@@ -29,15 +29,15 @@
 @sem.native_record_scope.goal core.slot of=sem.native_record_scope key=goal kind=ref type=sem.request_goal required=true
 @sem.native_record_scope.turn core.slot of=sem.native_record_scope key=turn kind=ref type=turn.input type=turn.syntax_input required=true
 @sem.native_record_scope.clause core.slot of=sem.native_record_scope key=clause kind=ref type=syntax.clause required=true
-@sem.native_record_scope.demand core.slot of=sem.native_record_scope key=demand kind=ref type=sem.information_demand required=true
+@sem.native_record_scope.demand core.slot of=sem.native_record_scope key=demand kind=ref type=sem.information_demand type=sem.native_record_directive required=true
 @sem.native_record_scope.topic core.slot of=sem.native_record_scope key=topic kind=ref type=syntax.nominal required=true
-@sem.native_record_scope.port_pair core.slot of=sem.native_record_scope key=port_pair kind=ref type=sem.native_record_port_pair required=true
-@sem.native_record_scope.frame core.slot of=sem.native_record_scope key=frame kind=ref type=sem.native_record_frame required=true
+@sem.native_record_scope.port_pair core.slot of=sem.native_record_scope key=port_pair kind=ref type=sem.native_record_port_pair
+@sem.native_record_scope.frame core.slot of=sem.native_record_scope key=frame kind=ref type=sem.native_record_frame
 @sem.native_record_scope.reading core.slot of=sem.native_record_scope key=reading kind=atom enum=descriptive_alternative required=true
 
 @sem.native_record_request core.type of=sem.native_record_request closed=true
 @sem.native_record_request.scope core.slot of=sem.native_record_request key=scope kind=ref type=sem.native_record_scope required=true
-@sem.native_record_request.policy core.slot of=sem.native_record_request key=policy kind=ref type=sem.native_record_policy required=true
+@sem.native_record_request.policy core.slot of=sem.native_record_request key=policy kind=ref type=sem.native_record_policy type=sem.native_record_directive_policy required=true
 @sem.native_record_request.budget core.slot of=sem.native_record_request key=budget kind=ref type=sem.native_record_budget required=true
 @sem.native_record_request.nominal core.slot of=sem.native_record_request key=nominal kind=ref type=syntax.nominal required=true
 @sem.native_record_request.option core.slot of=sem.native_record_request key=option kind=ref type=sem.participant_option
@@ -56,3 +56,25 @@
 @sem.native_record_evidence.receipt core.slot of=sem.native_record_evidence key=receipt kind=ref type=sem.native_record_receipt required=true
 @sem.native_record_evidence.record core.slot of=sem.native_record_evidence key=record kind=ref type=kb.record required=true
 @sem.native_record_evidence.relevance core.slot of=sem.native_record_evidence key=relevance kind=atom enum=unresolved required=true
+
+@sem.native_record_directive_frame core.type of=sem.native_record_directive_frame closed=true
+@sem.native_record_directive_frame.verb core.slot of=sem.native_record_directive_frame key=verb kind=string required=true many=true
+
+@sem.native_record_topic_port core.type of=sem.native_record_topic_port closed=true
+@sem.native_record_topic_port.port core.slot of=sem.native_record_topic_port key=port kind=atom enum=complement enum=oblique required=true
+@sem.native_record_topic_port.marker core.slot of=sem.native_record_topic_port key=marker kind=string
+@sem.native_record_topic_port.recipient_head core.slot of=sem.native_record_topic_port key=recipient_head kind=string
+
+@sem.native_record_directive_policy core.type of=sem.native_record_directive_policy closed=true
+@sem.native_record_directive_policy.frame core.slot of=sem.native_record_directive_policy key=frame kind=ref type=sem.native_record_directive_frame required=true
+@sem.native_record_directive_policy.port core.slot of=sem.native_record_directive_policy key=port kind=ref type=sem.native_record_topic_port required=true
+@sem.native_record_directive_policy.relation core.slot of=sem.native_record_directive_policy key=relation kind=atom enum=description enum=kind_definition required=true
+
+@sem.native_record_directive core.type of=sem.native_record_directive closed=true
+@sem.native_record_directive.goal core.slot of=sem.native_record_directive key=goal kind=ref type=sem.request_goal required=true
+@sem.native_record_directive.turn core.slot of=sem.native_record_directive key=turn kind=ref type=turn.input type=turn.syntax_input required=true
+@sem.native_record_directive.clause core.slot of=sem.native_record_directive key=clause kind=ref type=syntax.clause required=true
+@sem.native_record_directive.owner core.slot of=sem.native_record_directive key=owner kind=ref type=syntax.nominal required=true
+@sem.native_record_directive.frame core.slot of=sem.native_record_directive key=frame kind=ref type=sem.native_record_directive_frame required=true
+@sem.native_record_directive.port core.slot of=sem.native_record_directive key=port kind=ref type=sem.native_record_topic_port required=true
+@sem.native_record_directive.relation core.slot of=sem.native_record_directive key=relation kind=ref type=syntax.relation

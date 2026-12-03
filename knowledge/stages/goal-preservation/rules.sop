@@ -89,11 +89,12 @@
   collect="sem.native_event_role_preference inside.event=?events inside.role=?roles min_count=1 as=?preferences"
   update="plan.goal_obligation at=?obligation refs.event_role_preference=?preferences"
 
-# Records remain alternative evidence under the owning question.
+# Records remain alternative evidence under the owning request.
 @goal_preservation.record_evidence graph.rule stage=8
-  when="plan.goal_obligation id=?obligation goal=?goal turn=?turn clause=?clause all.information_demand=?demands"
-  collect="sem.native_record_scope goal=?goal turn=?turn clause=?clause inside.demand=?demands min_count=1 as=?scopes"
+  when="plan.goal_obligation id=?obligation goal=?goal turn=?turn clause=?clause"
+  collect="sem.native_record_directive goal=?goal turn=?turn clause=?clause as=?directives"
+  collect="sem.native_record_scope goal=?goal turn=?turn clause=?clause min_count=1 as=?scopes"
   collect="sem.native_record_request inside.scope=?scopes as=?requests"
   collect="sem.native_record_receipt inside.request=?requests as=?receipts"
   collect="sem.native_record_evidence inside.request=?requests inside.receipt=?receipts as=?evidence"
-  update="plan.goal_obligation at=?obligation refs.record_scope=?scopes refs.record_request=?requests refs.record_receipt=?receipts refs.record_evidence=?evidence"
+  update="plan.goal_obligation at=?obligation refs.record_directive=?directives refs.record_scope=?scopes refs.record_request=?requests refs.record_receipt=?receipts refs.record_evidence=?evidence"

@@ -272,6 +272,17 @@
   when="sem.native_record_receipt id=?receipt request=?request status=matches record=?record"
   emit="ground.native_refinement_method ref.obligation=?obligation ref.turn=?turn method=captured_record_read"
 
+@native_refinement.record_directive_method graph.rule
+  when="plan.goal_obligation id=?obligation goal=?goal turn=?turn clause=?clause refinement=requested_action count.relation_scope=0 count.record_scope=1 count.record_directive=1 record_scope=?scope record_directive=?demand record_evidence=?evidence"
+  when="sem.native_record_directive id=?demand goal=?goal turn=?turn clause=?clause"
+  unless="sem.owned_response_constraint_candidate goal=?goal"
+  when="sem.native_record_scope id=?scope goal=?goal turn=?turn clause=?clause demand=?demand"
+  when="sem.native_record_evidence id=?evidence request=?request receipt=?receipt record=?record relevance=unresolved"
+  when="plan.goal_obligation id=?obligation record_request=?request record_receipt=?receipt"
+  when="sem.native_record_request id=?request scope=?scope"
+  when="sem.native_record_receipt id=?receipt request=?request status=matches record=?record"
+  emit="ground.native_refinement_method ref.obligation=?obligation ref.turn=?turn method=captured_record_read"
+
 @native_refinement.record_lookup_open graph.rule stage=1
   when="ground.native_refinement_method obligation=?obligation method=captured_record_read"
   when="plan.goal_obligation id=?obligation record_receipt=?receipt"

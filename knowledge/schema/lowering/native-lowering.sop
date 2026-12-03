@@ -21,7 +21,7 @@
 @lower.observation_destination.step core.slot of=lower.observation_destination key=step kind=ref type=plan.declarative_read_step type=plan.captured_record_step required=true
 @lower.observation_destination.turn core.slot of=lower.observation_destination key=turn kind=ref type=turn.input type=turn.syntax_input required=true
 @lower.observation_destination.scope core.slot of=lower.observation_destination key=scope kind=ref type=sem.native_relation_scope type=sem.native_record_scope required=true
-@lower.observation_destination.value_demand core.slot of=lower.observation_destination key=value_demand kind=ref type=sem.information_demand required=true
+@lower.observation_destination.value_demand core.slot of=lower.observation_destination key=value_demand kind=ref type=sem.information_demand type=sem.native_record_directive required=true
 @lower.observation_destination.result_role core.slot of=lower.observation_destination key=result_role kind=atom enum=candidate_evidence required=true
 
 # Invocation data describes a projection of existing observations.

@@ -1,0 +1,371 @@
+{
+  "source": {
+    "official": {
+      "mtbench": {
+        "turns": 160,
+        "fixtureSha256": "18ce02f3ce9cadcb02ad397d4d91641addc9daa4feaa01240fcd98cb9b8e6186",
+        "captureSha256": "c572ecb73a755078bf34148707bcefb0e43f3e1bd0dc154abbc75ad225fb42cd"
+      },
+      "ifeval": {
+        "turns": 220,
+        "fixtureSha256": "72ee2e562ae9d2a1aa8e8ec5d66cd07a2c555fc605ea8eea7a7791a327c6e963",
+        "captureSha256": "8d1d702c30ab8f28286d8bd650b425dadef08edb9c3c48197c69239b71db0f93"
+      },
+      "arc": {
+        "turns": 100,
+        "fixtureSha256": "23252fe311a44979e9c975374aec580bf4e15dd95ef3cc87c4358e1bc13b763d",
+        "captureSha256": "b632308273fc1a01c3c5b373036147200eae0d4725ca08c54daf2119327edc52"
+      }
+    },
+    "natural": {
+      "version": 1,
+      "sha256": "111796b4242ad7bd8d56500e6b02cfb147106818c86a1bfb1ddfd6768845c0f5",
+      "source": [
+        "1421814177721ea5f9a15a94f1069cd56456cac230a77997d37f4b802c866658",
+        "98e8ca79c056c57ff0e042be3ef123ff4e0f32297758ef360946a06b8c932b71"
+      ],
+      "conversations": 631,
+      "turns": 1358
+    },
+    "sqliteSha256": "f8c7ac7769bf40f8706f67f7a438346dda9a7bce4a2a81a74c350557f09ffa85",
+    "contextFrames": 4,
+    "windowSha256": "73525c7af2b211d46701be986cadc7433f0a8744729939420b481ee5840b8439",
+    "recordCatalogSha256": "5c54eeb732cca70106e848f6591a06c4aa2af8c00f13ea095fdb8263980f9230"
+  },
+  "panels": {
+    "all": {
+      "baseline": {
+        "turns": 1838,
+        "obligationStatuses": {
+          "pending": 1977,
+          "refined": 15
+        },
+        "turnStatuses": {
+          "pending": 1426,
+          "no_licensed_goal": 351,
+          "missing_syntax": 46,
+          "mixed": 1,
+          "refined": 14
+        },
+        "blockerCombinations": {
+          "method_missing": 1266,
+          "dependent_scope_open + method_missing": 379,
+          "composite_activation_unresolved": 157,
+          "composite_activation_unresolved + dependent_scope_open": 83,
+          "method_missing + response_target_unresolved": 76,
+          "none": 15,
+          "dependent_scope_open + method_missing + response_target_unresolved": 11,
+          "goal_role_unresolved + method_missing": 1,
+          "composite_activation_unresolved + goal_role_unresolved": 1,
+          "record_lookup_open": 1,
+          "relation_evidence_open + response_target_unresolved": 1,
+          "composite_activation_unresolved + response_target_unresolved": 1
+        },
+        "missingMethodByRefinement": {
+          "requested_action": 1067,
+          "information_question": 666
+        },
+        "soleMissingMethodByRefinement": {
+          "requested_action": 796,
+          "information_question": 470
+        },
+        "cleanActionFrames": {
+          "command.create": 232,
+          "command.rewrite": 27,
+          "none": 520,
+          "command.retrieve": 7,
+          "command.translate": 10
+        },
+        "cleanQuestionDemands": {
+          "none": 189,
+          "manner": 47,
+          "value": 124,
+          "place": 4,
+          "quantity": 28,
+          "selection": 51,
+          "reason": 12,
+          "person": 12,
+          "degree": 3
+        },
+        "directiveScopes": 0,
+        "refinedDirectives": 0,
+        "capturedDirectiveRecords": 0
+      },
+      "directives": {
+        "turns": 1838,
+        "obligationStatuses": {
+          "pending": 1976,
+          "refined": 16
+        },
+        "turnStatuses": {
+          "pending": 1425,
+          "no_licensed_goal": 351,
+          "missing_syntax": 46,
+          "mixed": 1,
+          "refined": 15
+        },
+        "blockerCombinations": {
+          "method_missing": 1265,
+          "dependent_scope_open + method_missing": 379,
+          "composite_activation_unresolved": 157,
+          "composite_activation_unresolved + dependent_scope_open": 83,
+          "method_missing + response_target_unresolved": 76,
+          "none": 16,
+          "dependent_scope_open + method_missing + response_target_unresolved": 11,
+          "goal_role_unresolved + method_missing": 1,
+          "composite_activation_unresolved + goal_role_unresolved": 1,
+          "record_lookup_open": 1,
+          "relation_evidence_open + response_target_unresolved": 1,
+          "composite_activation_unresolved + response_target_unresolved": 1
+        },
+        "missingMethodByRefinement": {
+          "requested_action": 1066,
+          "information_question": 666
+        },
+        "soleMissingMethodByRefinement": {
+          "requested_action": 795,
+          "information_question": 470
+        },
+        "cleanActionFrames": {
+          "command.create": 232,
+          "command.rewrite": 27,
+          "none": 519,
+          "command.retrieve": 7,
+          "command.translate": 10
+        },
+        "cleanQuestionDemands": {
+          "none": 189,
+          "manner": 47,
+          "value": 124,
+          "place": 4,
+          "quantity": 28,
+          "selection": 51,
+          "reason": 12,
+          "person": 12,
+          "degree": 3
+        },
+        "directiveScopes": 1,
+        "refinedDirectives": 1,
+        "capturedDirectiveRecords": 1
+      },
+      "newlyRefined": 1,
+      "previouslyRefinedLost": 0
+    },
+    "official": {
+      "baseline": {
+        "turns": 480,
+        "obligationStatuses": {
+          "pending": 697,
+          "refined": 1
+        },
+        "turnStatuses": {
+          "pending": 418,
+          "no_licensed_goal": 39,
+          "missing_syntax": 22,
+          "mixed": 1
+        },
+        "blockerCombinations": {
+          "method_missing": 444,
+          "dependent_scope_open + method_missing": 154,
+          "composite_activation_unresolved": 52,
+          "composite_activation_unresolved + dependent_scope_open": 25,
+          "method_missing + response_target_unresolved": 19,
+          "none": 1,
+          "dependent_scope_open + method_missing + response_target_unresolved": 1,
+          "goal_role_unresolved + method_missing": 1,
+          "composite_activation_unresolved + goal_role_unresolved": 1
+        },
+        "missingMethodByRefinement": {
+          "requested_action": 424,
+          "information_question": 195
+        },
+        "soleMissingMethodByRefinement": {
+          "requested_action": 313,
+          "information_question": 131
+        },
+        "cleanActionFrames": {
+          "command.create": 110,
+          "command.rewrite": 4,
+          "none": 197,
+          "command.retrieve": 2
+        },
+        "cleanQuestionDemands": {
+          "none": 43,
+          "manner": 9,
+          "value": 35,
+          "place": 2,
+          "quantity": 4,
+          "selection": 36,
+          "reason": 2
+        },
+        "directiveScopes": 0,
+        "refinedDirectives": 0,
+        "capturedDirectiveRecords": 0
+      },
+      "directives": {
+        "turns": 480,
+        "obligationStatuses": {
+          "pending": 697,
+          "refined": 1
+        },
+        "turnStatuses": {
+          "pending": 418,
+          "no_licensed_goal": 39,
+          "missing_syntax": 22,
+          "mixed": 1
+        },
+        "blockerCombinations": {
+          "method_missing": 444,
+          "dependent_scope_open + method_missing": 154,
+          "composite_activation_unresolved": 52,
+          "composite_activation_unresolved + dependent_scope_open": 25,
+          "method_missing + response_target_unresolved": 19,
+          "none": 1,
+          "dependent_scope_open + method_missing + response_target_unresolved": 1,
+          "goal_role_unresolved + method_missing": 1,
+          "composite_activation_unresolved + goal_role_unresolved": 1
+        },
+        "missingMethodByRefinement": {
+          "requested_action": 424,
+          "information_question": 195
+        },
+        "soleMissingMethodByRefinement": {
+          "requested_action": 313,
+          "information_question": 131
+        },
+        "cleanActionFrames": {
+          "command.create": 110,
+          "command.rewrite": 4,
+          "none": 197,
+          "command.retrieve": 2
+        },
+        "cleanQuestionDemands": {
+          "none": 43,
+          "manner": 9,
+          "value": 35,
+          "place": 2,
+          "quantity": 4,
+          "selection": 36,
+          "reason": 2
+        },
+        "directiveScopes": 0,
+        "refinedDirectives": 0,
+        "capturedDirectiveRecords": 0
+      },
+      "newlyRefined": 0,
+      "previouslyRefinedLost": 0
+    },
+    "natural": {
+      "baseline": {
+        "turns": 1358,
+        "obligationStatuses": {
+          "pending": 1280,
+          "refined": 14
+        },
+        "turnStatuses": {
+          "no_licensed_goal": 312,
+          "pending": 1008,
+          "refined": 14,
+          "missing_syntax": 24
+        },
+        "blockerCombinations": {
+          "method_missing": 822,
+          "composite_activation_unresolved + dependent_scope_open": 58,
+          "dependent_scope_open + method_missing": 225,
+          "method_missing + response_target_unresolved": 57,
+          "none": 14,
+          "composite_activation_unresolved": 105,
+          "record_lookup_open": 1,
+          "dependent_scope_open + method_missing + response_target_unresolved": 10,
+          "relation_evidence_open + response_target_unresolved": 1,
+          "composite_activation_unresolved + response_target_unresolved": 1
+        },
+        "missingMethodByRefinement": {
+          "information_question": 471,
+          "requested_action": 643
+        },
+        "soleMissingMethodByRefinement": {
+          "information_question": 339,
+          "requested_action": 483
+        },
+        "cleanActionFrames": {
+          "none": 323,
+          "command.create": 122,
+          "command.rewrite": 23,
+          "command.translate": 10,
+          "command.retrieve": 5
+        },
+        "cleanQuestionDemands": {
+          "none": 146,
+          "quantity": 24,
+          "person": 12,
+          "value": 89,
+          "reason": 10,
+          "selection": 15,
+          "place": 2,
+          "manner": 38,
+          "degree": 3
+        },
+        "directiveScopes": 0,
+        "refinedDirectives": 0,
+        "capturedDirectiveRecords": 0
+      },
+      "directives": {
+        "turns": 1358,
+        "obligationStatuses": {
+          "pending": 1279,
+          "refined": 15
+        },
+        "turnStatuses": {
+          "no_licensed_goal": 312,
+          "pending": 1007,
+          "refined": 15,
+          "missing_syntax": 24
+        },
+        "blockerCombinations": {
+          "method_missing": 821,
+          "composite_activation_unresolved + dependent_scope_open": 58,
+          "dependent_scope_open + method_missing": 225,
+          "method_missing + response_target_unresolved": 57,
+          "none": 15,
+          "composite_activation_unresolved": 105,
+          "record_lookup_open": 1,
+          "dependent_scope_open + method_missing + response_target_unresolved": 10,
+          "relation_evidence_open + response_target_unresolved": 1,
+          "composite_activation_unresolved + response_target_unresolved": 1
+        },
+        "missingMethodByRefinement": {
+          "information_question": 471,
+          "requested_action": 642
+        },
+        "soleMissingMethodByRefinement": {
+          "information_question": 339,
+          "requested_action": 482
+        },
+        "cleanActionFrames": {
+          "none": 322,
+          "command.create": 122,
+          "command.rewrite": 23,
+          "command.translate": 10,
+          "command.retrieve": 5
+        },
+        "cleanQuestionDemands": {
+          "none": 146,
+          "quantity": 24,
+          "person": 12,
+          "value": 89,
+          "reason": 10,
+          "selection": 15,
+          "place": 2,
+          "manner": 38,
+          "degree": 3
+        },
+        "directiveScopes": 1,
+        "refinedDirectives": 1,
+        "capturedDirectiveRecords": 1
+      },
+      "newlyRefined": 1,
+      "previouslyRefinedLost": 0
+    }
+  }
+}

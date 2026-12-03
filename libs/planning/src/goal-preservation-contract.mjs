@@ -226,8 +226,9 @@ function validateObligation(circuit, obligation) {
       return scopedGoal(event) && attrValues(obligation, 'event_frame').includes(event.id)
         && attrValues(obligation, 'event_role').includes(attrFirst(wire, 'role'));
     }],
+    ['record_directive', wire => scopedGoal(wire) && attrFirst(wire, 'turn') === turn],
     ['record_scope', wire => scopedGoal(wire) && attrFirst(wire, 'turn') === turn
-      && attrValues(obligation, 'information_demand').includes(attrFirst(wire, 'demand'))],
+      && ['information_demand', 'record_directive'].some(slot => attrValues(obligation, slot).includes(attrFirst(wire, 'demand')))],
     ['record_request', wire => attrValues(obligation, 'record_scope').includes(attrFirst(wire, 'scope'))],
     ['record_receipt', wire => attrValues(obligation, 'record_request').includes(attrFirst(wire, 'request'))],
     ['record_evidence', wire => attrValues(obligation, 'record_request').includes(attrFirst(wire, 'request'))

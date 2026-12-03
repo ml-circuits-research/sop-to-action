@@ -1,7 +1,7 @@
 {
-  "bytes": 944914432,
+  "bytes": 945029120,
   "maxBytes": 1073741824,
-  "sqliteSha256": "f8c7ac7769bf40f8706f67f7a438346dda9a7bce4a2a81a74c350557f09ffa85",
+  "sqliteSha256": "05e6c7559baeb6b21e18178c8a3953f785fdd6ad87789107dffb6c929b4f1ce1",
   "records": {
     "simplewiki": 241787,
     "enwiki": 3708,
@@ -71,14 +71,14 @@
   "catalog": {
     "manifestSha256": "692ea140cb1028397dfc8dad3a99f03aacd9a9631c73bc8968601ef9d8f5a1c1",
     "validation": {
-      "coreDeclarations": 1045,
-      "concreteWires": 1353,
-      "graphRules": 390
+      "coreDeclarations": 1064,
+      "concreteWires": 1368,
+      "graphRules": 397
     },
-    "wires": 2398,
-    "slots": 10946,
-    "references": 67,
-    "declarations": 1042,
+    "wires": 2432,
+    "slots": 11105,
+    "references": 73,
+    "declarations": 1061,
     "sources": [
       {
         "world": "a2.command-catalog",
@@ -182,8 +182,8 @@
         "world": "a2.native-record-evidence",
         "source": "stages/native-record-evidence/catalog.sop",
         "path": "stages/native-record-evidence/catalog.sop",
-        "sha256": "d75f42c14e5cea5fed0426306544a225694fd4f59aa1f6e63c07dccb0ec42c93",
-        "wires": 8
+        "sha256": "5c54eeb732cca70106e848f6591a06c4aa2af8c00f13ea095fdb8263980f9230",
+        "wires": 16
       },
       {
         "world": "a2.native-record-evidence",
@@ -196,8 +196,8 @@
         "world": "a2.native-record-evidence",
         "source": "stages/native-record-evidence/rules.sop",
         "path": "stages/native-record-evidence/rules.sop",
-        "sha256": "57fd694db6f94de6676e0bdfca3f23df96fa964a793d47d875f8a3231da8563b",
-        "wires": 8
+        "sha256": "2e975cff92ece78c294e84f30f2733bfa8bb3cb8b880240cac1f55ef97e15dd2",
+        "wires": 14
       },
       {
         "world": "a2.native-relation-evidence",
@@ -364,7 +364,7 @@
         "world": "a3",
         "source": "stages/goal-preservation/rules.sop",
         "path": "stages/goal-preservation/rules.sop",
-        "sha256": "1ce0e2f6957979ab4c66b66106366a5bd1ac8811caec859df31ad431790c7c5a",
+        "sha256": "18e9db69f61c3c2eee99cca30ad5e8eea9106bfecb46b21ccb8d4f8c8fcf6ccd",
         "wires": 14
       },
       {
@@ -427,8 +427,8 @@
         "world": "a4.refinement",
         "source": "stages/native-refinement/rules.sop",
         "path": "stages/native-refinement/rules.sop",
-        "sha256": "c025e9344a3abb2499c93d09e2e3dcd5928b8a59ec13633bb6592c563ff43045",
-        "wires": 43
+        "sha256": "b045f5ab9a0cd66866cbaea023d3535cc36da19d4d58175262aca81111279f9c",
+        "wires": 44
       },
       {
         "world": "a5",
@@ -560,8 +560,8 @@
         "world": "schema.a2",
         "source": "schema/semantic/native-record-evidence.sop",
         "path": "schema/semantic/native-record-evidence.sop",
-        "sha256": "a84d52b302c4694dda9ab3964f4c8f65b5f0573babdff0f6f864ac0abb63b5e5",
-        "wires": 48
+        "sha256": "2dc69912b4646e46e197a376683e2018cb83c774a16e9e1f79d4bb5c5f3c04d7",
+        "wires": 66
       },
       {
         "world": "schema.a2",
@@ -609,8 +609,8 @@
         "world": "schema.a3",
         "source": "schema/planning/goal-preservation.sop",
         "path": "schema/planning/goal-preservation.sop",
-        "sha256": "f90d55d8199979fc775811c6bd77646406300fe1a1f1fc8b6ba07c2997dcff51",
-        "wires": 56
+        "sha256": "0c09aa5ab1b3db95126254c0ebb609e58e6ba2217cd24ee5aac767992a4178f5",
+        "wires": 57
       },
       {
         "world": "schema.a4-methods",
@@ -623,14 +623,14 @@
         "world": "schema.a4-refinement",
         "source": "schema/planning/native-refinement.sop",
         "path": "schema/planning/native-refinement.sop",
-        "sha256": "0330564a58170a4ccfee12835261103a70da311363473144db3155d646c05a7e",
+        "sha256": "6e76f0c1a137c9c1873730d80c1bd48a9e4c94f9d61078dc25d0e327f68cf7dd",
         "wires": 52
       },
       {
         "world": "schema.a5",
         "source": "schema/lowering/native-lowering.sop",
         "path": "schema/lowering/native-lowering.sop",
-        "sha256": "cf11c8e97221300b1348f3c77eff1982c6700f2ce4b4bc16e5c3803f5ccf7566",
+        "sha256": "31daacc1624db7b88fcf19afa62d4822cdef0de8567af4f1402267cbc28b5d73",
         "wires": 41
       },
       {

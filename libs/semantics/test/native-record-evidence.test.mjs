@@ -191,3 +191,99 @@ test('rejects an outcome that claims archived syntax as its current lookup claus
     lookup() { assert.fail('cross-frame forged outcome reached storage'); },
   } }), /current clause inventory/u);
 });
+
+test('directive ports license literal topics while preserving typed demand, source and distinct senses', () => {
+  const a2 = interpret(`
+@define syntax.clause form=imperative verb="Define" complement=$technical
+@technical syntax.nominal head="Cairn Field"
+@describe syntax.clause form=imperative verb="Describe" complement=$site
+@site syntax.nominal head="Ione Vault"
+@tell syntax.clause form=imperative verb="Tell" complement=$recipient
+@recipient syntax.nominal head="me"
+@marked syntax.relation from=$tell to=$island marker="about"
+@island syntax.nominal head="Tern Island"
+`);
+  const relationByLabel = new Map([
+    ['Cairn Field', 'kind_definition'], ['Ione Vault', 'description'], ['Tern Island', 'description'],
+  ]);
+  const result = projectNativeRecordEvidence(a2.circuit, { knowledgeStore: {
+    lookup(label, { relation }) {
+      assert.equal(relation, relationByLabel.get(label));
+      return [
+        record(label.replaceAll(' ', '.') + '.first', label, relation, 'Same gloss', 'first_fixture'),
+        record(label.replaceAll(' ', '.') + '.second', label, relation, 'Same gloss', 'second_fixture'),
+      ];
+    },
+  } });
+  assert.equal(result.directives.length, 3);
+  assert.equal(result.scopes.length, 3);
+  assert.equal(result.evidence.length, 6);
+  assert.deepEqual(a2.informationDemands, []);
+  for (const clause of ['define', 'describe', 'tell']) {
+    const scope = scopeFor(result, clause);
+    const demand = result.circuit.get(field(scope, 'demand'));
+    assert.equal(demand.type, 'sem.native_record_directive');
+    assert.equal(field(demand, 'clause'), clause);
+    assert.equal(field(demand, 'goal'), field(scope, 'goal'));
+    assert.equal(field(demand, 'owner'), field(scope, 'topic'));
+    assert.equal(field(demand, 'relation'), clause === 'tell' ? 'marked' : undefined);
+    const request = result.requests.find(wire => field(wire, 'scope') === scope.id);
+    assert.equal(field(request, 'nominal'), field(demand, 'owner'));
+    assert.equal(field(scope, 'reading'), 'descriptive_alternative');
+    const observations = result.evidence.filter(wire => field(wire, 'request') === request.id);
+    assert.equal(observations.length, 2);
+    assert.ok(observations.every(wire => field(wire, 'relevance') === 'unresolved'));
+    assert.deepEqual(new Set(observations.map(wire => field(result.circuit.get(field(wire, 'record')), 'source'))),
+      new Set(['first_fixture', 'second_fixture']));
+  }
+});
+
+test('directive policies abstain when native topic attachment, structure or ownership is unresolved', () => {
+  const direct = (topic, attrs = '', nominal = '') => `
+@q syntax.clause form=imperative verb="Explain" complement=$topic ${attrs}
+@topic syntax.nominal head="${topic}" ${nominal}
+`;
+  const oblique = (attrs = '', recipient = 'me', extra = '') => `
+@q syntax.clause form=imperative verb="Tell" complement=$recipient
+@recipient syntax.nominal head="${recipient}"
+@marked syntax.relation from=$q to=$topic marker="about" ${attrs}
+@topic syntax.nominal head="Tern Island"
+${extra}`;
+  for (const source of [
+    direct('it'), direct('more'), direct('answer', '', 'dependent="the"'), direct('ice', '', 'dependent="black"'),
+    direct('ice', 'modifier="again"'), direct('ice', 'negation="not"'),
+    direct('ice') + '@other syntax.clause form=declarative verb="appeared" subject=$topic',
+    oblique('attachment=ambiguous'), oblique('', 'them'), oblique('negation="not"'),
+    oblique('', 'me', '@other syntax.relation from=$q to=$other_topic marker="near"\n@other_topic syntax.nominal head="Tern"'),
+    oblique('', 'me', '@other syntax.clause form=declarative verb="appeared" complement=$topic'),
+  ]) {
+    const result = projectNativeRecordEvidence(interpret(source).circuit, { knowledgeStore: {
+      lookup() { assert.fail('a competing or unlicensed port triggered retrieval'); },
+    } });
+    assert.deepEqual(result.directives, [], source);
+    assert.deepEqual(result.requests, [], source);
+  }
+});
+
+test('an alternative SOP verb, recipient and marker alone can license a directive relation', () => {
+  const source = `
+@q syntax.clause form=imperative verb="Report" complement=$recipient
+@recipient syntax.nominal head="Us"
+@relation syntax.relation from=$q to=$topic marker="concerning"
+@topic syntax.nominal head="Aster Reach"
+`;
+  const catalog = parseSop(`
+@frame sem.native_record_directive_frame verb="report"
+@port sem.native_record_topic_port port=oblique marker="concerning" recipient_head="us"
+@policy sem.native_record_directive_policy frame=$frame port=$port relation=kind_definition
+`);
+  const a2 = interpret(source);
+  assert.equal(projectNativeRecordEvidence(a2.circuit).directives.length, 0);
+  const result = projectNativeRecordEvidence(a2.circuit, { catalog });
+  assert.equal(result.directives.length, 1);
+  assert.equal(field(result.directives[0], 'relation'), 'relation');
+  assert.equal(field(result.requests[0], 'relation'), 'kind_definition');
+  assert.equal(field(result.receipts[0], 'status'), 'unavailable');
+  const removed = projectNativeRecordEvidence(interpret(source.replace('marker="concerning"', 'marker="near"')).circuit, { catalog });
+  assert.equal(removed.requests.length, 0);
+});

@@ -7,6 +7,7 @@ import { preserveSemanticGoals, refinePlanningGoals } from '../../src/index.mjs'
 import { lowerNativeRefinement } from '../../../lowering/src/index.mjs';
 import { executeNativeObservations } from '../../../execution/src/index.mjs';
 import { admitNativeObservations } from '../../../execution/src/native-observations-contract.mjs';
+import { realizeNativeObservations } from '../../../realization/src/index.mjs';
 
 const compile = (topics, options = {}) => topics.map((head, i) =>
   `@q${i} syntax.clause form=interrogative verb="${options.verb ?? "is"}" subject=$${options.topicSubject ? "topic" : "select"}${i} complement=$${options.topicSubject ? "select" : "topic"}${i}
@@ -217,4 +218,74 @@ test('a matched receipt alongside a budget overrun remains pending rather than l
   const a6 = executeNativeObservations(a5.circuit);
   assert.equal(a6.status, 'pending');
   assert.deepEqual(a6.results, []);
+});
+
+test('a record directive reuses the observed-record operation without borrowing a sibling goal', () => {
+  const syntax = parseSop(`
+@booklet syntax.clause form=imperative verb="write" complement=$book
+@book syntax.nominal head="booklet"
+@explain syntax.clause form=imperative verb="explain" complement=$process
+@process syntax.nominal head="Mica Crossing"
+@define syntax.clause form=imperative verb="define" complement=$term
+@term syntax.nominal head="Quartz Ribbon"`);
+  const store = { lookup(label, { relation }) { return [record(relation, label, relation)]; } };
+  const a2 = projectNativeSemanticTurn(syntax, { knowledgeStore: store });
+  const a3 = preserveSemanticGoals(a2.circuit);
+  assert.equal(a3.obligations.length, 3);
+  for (const { clause, relation } of [{ clause: 'explain', relation: 'description' }, { clause: 'define', relation: 'kind_definition' }]) {
+    const obligation = a3.obligations.find(wire => field(wire, 'clause') === clause);
+    const directive = a3.circuit.get(field(obligation, 'record_directive'));
+    const request = a3.circuit.get(field(obligation, 'record_request'));
+    assert.equal(field(directive, 'goal'), field(obligation, 'goal'));
+    assert.equal(field(request, 'relation'), relation);
+  }
+  const a4 = refinePlanningGoals(a3.circuit);
+  const a5 = lowerNativeRefinement(a4.circuit);
+  const a6 = executeNativeObservations(a5.circuit);
+  assert.equal(a4.status, 'mixed');
+  assert.equal(a6.status, 'mixed');
+  assert.equal(a6.results.length, 2);
+  assert.equal(field(a6.circuit.get(field(a4.steps[0], 'value_demand')), 'clause'),
+    field(a6.circuit.get(field(a4.steps[0], 'obligation')), 'clause'));
+  assert.ok(a6.results.every(wire => field(wire, 'relevance') === 'unresolved'));
+  assert.equal(admitNativeObservations(rename(a6.circuit.wires)).results.length, 2);
+  const a7 = realizeNativeObservations(a6.circuit);
+  assert.equal(a7.sentences.length, 3);
+  assert.match(a7.text, /One possible match for “Mica Crossing” is “A stored candidate record” from fixture\./u);
+  assert.match(a7.text, /One possible match for “Quartz Ribbon” is “A stored candidate record” from fixture\./u);
+  assert.match(a7.text, /I haven’t established how to carry out the “write” request\./u);
+  const directives = a2.circuit.byType('sem.native_record_directive');
+  const plusWrongOwner = replace(a2.circuit.wires, directives[0].id, 'owner', ['$book']);
+  assert.throws(() => preserveSemanticGoals(plusWrongOwner), /record (scope|directive) lacks its own/);
+
+  const uncaptured = projectNativeSemanticTurn(syntax, { knowledgeStore: { lookup() { return []; } } });
+  const pendingA4 = refinePlanningGoals(preserveSemanticGoals(uncaptured.circuit).circuit);
+  assert.equal(pendingA4.status, 'pending');
+  assert.equal(lowerNativeRefinement(pendingA4.circuit).invocations.length, 0);
+});
+
+test('an unseen authored directive frame and port can reach the same bounded read', () => {
+  const catalog = parseSop(`
+@port sem.native_record_topic_port port=oblique marker="on" recipient_head="me"
+@frame sem.native_record_directive_frame verb="brief"
+@policy sem.native_record_directive_policy frame=$frame port=$port relation=description`);
+  const syntax = parseSop(`
+@action syntax.clause form=imperative verb="brief" complement=$recipient
+@recipient syntax.nominal head="me"
+@topic syntax.nominal head="Fall Creek"
+@topic_link syntax.relation from=$action to=$topic marker="on"`);
+  const knowledgeStore = { lookup(label, { relation }) { return [record('authored.result', label, relation)]; } };
+  const interpret = catalog => projectNativeRecordEvidence(interpretSemanticGoals(syntax).circuit, { knowledgeStore, catalog });
+  const a2 = interpret(catalog);
+  const a3 = preserveSemanticGoals(a2.circuit);
+  const a4 = refinePlanningGoals(rename(a3.circuit.wires));
+  const a6 = executeNativeObservations(lowerNativeRefinement(a4.circuit).circuit);
+  assert.deepEqual(a6.results.map(wire => field(wire, 'label')), ['Fall Creek']);
+  assert.equal(field(a2.directives[0], 'relation'), 'topic_link');
+  assert.equal(interpret([]).directives.length, 0);
+  const ambiguous = replace(syntax, 'topic_link', 'attachment', ['ambiguous']);
+  const rejected = projectNativeRecordEvidence(interpretSemanticGoals(ambiguous).circuit, { catalog, knowledgeStore: {
+    lookup() { assert.fail('ambiguous topic cannot authorize capture'); },
+  } });
+  assert.equal(refinePlanningGoals(preserveSemanticGoals(rejected.circuit).circuit).steps.length, 0);
 });

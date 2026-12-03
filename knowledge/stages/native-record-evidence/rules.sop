@@ -84,3 +84,63 @@
   when="sem.native_record_policy id=?policy frame=?frame demand_kind=?kind fold.question_head=?question relation=?relation"
   when="sem.native_record_budget id=?budget"
   emit="sem.native_record_request ref.scope=?scope ref.policy=?policy ref.budget=?budget ref.nominal=?nominal refs.option=?option origin=?origin string.label=?label relation=?relation"
+
+# A descriptive directive is an alternative reading of one owned matrix
+# imperative, under a declared verb, topic-port and record-relation policy.
+@native_record.directive_base graph.rule
+  when="sem.interpretation_outcome status=goal_hypotheses turn=?turn goal=?goal clause=?clause"
+  when="sem.request_goal id=?goal turn=?turn clause=?clause count.coordination=0 candidate=?candidate"
+  when="sem.syntax_goal_candidate id=?candidate turn=?turn clause=?clause form=imperative observed_verb=?observed"
+  when="syntax.clause id=?clause form=imperative count.verb=1 verb=?observed fold.verb=?verb count.subject=0 count.complement=1 count.negation=0 count.auxiliary=0 count.ellipsis=0 count.modifier=0 complement=?complement"
+  when="syntax.nominal id=?complement"
+  when="sem.native_record_directive_frame id=?frame fold.verb=?verb"
+  when="sem.native_record_directive_policy frame=?frame port=?port"
+  unless="sem.goal_role_alternative goal=?goal activation=unresolved"
+  unless="syntax.relation to=?clause"
+  unless="syntax.coordination conjunct=?clause"
+  emit="ground.native_record_directive_base ref.goal=?goal ref.turn=?turn ref.clause=?clause ref.complement=?complement ref.frame=?frame ref.port=?port"
+
+@native_record.directive_complement graph.rule
+  when="ground.native_record_directive_base goal=?goal turn=?turn clause=?clause complement=?topic frame=?frame port=?port"
+  when="sem.native_record_topic_port id=?port port=complement count.marker=0 count.recipient_head=0"
+  unless="syntax.relation from=?clause"
+  unless="syntax.relation to=?topic"
+  emit="ground.native_record_directive_topic ref.goal=?goal ref.turn=?turn ref.clause=?clause ref.topic=?topic ref.frame=?frame ref.port=?port"
+
+@native_record.directive_oblique graph.rule
+  when="ground.native_record_directive_base goal=?goal turn=?turn clause=?clause complement=?recipient frame=?frame port=?port"
+  when="sem.native_record_topic_port id=?port port=oblique fold.marker=?marker fold.recipient_head=?head"
+  when="syntax.nominal id=?recipient fold.head=?head count.dependent=0"
+  when="syntax.relation id=?relation from=?clause to=?topic fold.marker=?marker count.marker=1 count.attachment=0 count.negation=0"
+  when="syntax.nominal id=?topic different.id=?recipient"
+  unless="syntax.relation to=?topic different.id=?relation"
+  unless="syntax.relation from=?clause different.id=?relation"
+  unless="syntax.relation from=?recipient"
+  unless="syntax.relation to=?recipient"
+  emit="ground.native_record_directive_topic ref.goal=?goal ref.turn=?turn ref.clause=?clause ref.topic=?topic ref.frame=?frame ref.port=?port ref.relation=?relation"
+
+@native_record.directive_demand graph.rule stage=1
+  when="ground.native_record_directive_topic goal=?goal turn=?turn clause=?clause topic=?topic frame=?frame port=?port all.relation=?relation"
+  when="ground.native_record_simple nominal=?topic"
+  when="syntax.nominal id=?topic fold.head=?head"
+  unless="ground.native_record_excluded nominal=?topic"
+  unless="sem.participant_reference_form fold.head=?head"
+  unless="sem.participant_excluded_heads fold.head=?head"
+  unless="sem.participant_site goal=?goal nominal=?topic"
+  unless="syntax.relation from=?topic"
+  unless="syntax.coordination conjunct=?topic"
+  unless="syntax.clause subject=?topic"
+  unless="syntax.clause complement=?topic different.id=?clause"
+  emit="sem.native_record_directive ref.goal=?goal ref.turn=?turn ref.clause=?clause ref.owner=?topic ref.frame=?frame ref.port=?port refs.relation=?relation"
+
+@native_record.directive_scope graph.rule stage=2
+  when="sem.native_record_directive id=?demand goal=?goal turn=?turn clause=?clause owner=?topic"
+  emit="sem.native_record_scope ref.goal=?goal ref.turn=?turn ref.clause=?clause ref.demand=?demand ref.topic=?topic reading=descriptive_alternative"
+
+@native_record.directive_request graph.rule stage=3
+  when="sem.native_record_scope id=?scope demand=?demand topic=?topic"
+  when="sem.native_record_directive id=?demand owner=?topic frame=?frame port=?port"
+  when="ground.native_record_simple nominal=?topic label=?label"
+  when="sem.native_record_directive_policy id=?policy frame=?frame port=?port relation=?relation"
+  when="sem.native_record_budget id=?budget"
+  emit="sem.native_record_request ref.scope=?scope ref.policy=?policy ref.budget=?budget ref.nominal=?topic origin=current string.label=?label relation=?relation"

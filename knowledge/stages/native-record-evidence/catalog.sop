@@ -7,3 +7,12 @@
 @native_record.complement_topic sem.native_record_port_pair question_port=subject topic_port=complement
 @native_record.simple_determiner sem.native_record_determiner word="the" word="a" word="an"
 @native_record.definite_discourse sem.native_record_discourse_exclusion determiner="the" head="answer" head="result" head="remainder" head="solution" head="output"
+
+@native_record.directive_definition sem.native_record_directive_frame verb="define"
+@native_record.directive_description sem.native_record_directive_frame verb="describe" verb="explain"
+@native_record.directive_report sem.native_record_directive_frame verb="tell"
+@native_record.direct_topic sem.native_record_topic_port port=complement
+@native_record.about_topic sem.native_record_topic_port port=oblique marker="about" recipient_head="me"
+@native_record.define_direct sem.native_record_directive_policy frame=$native_record.directive_definition port=$native_record.direct_topic relation=kind_definition
+@native_record.describe_direct sem.native_record_directive_policy frame=$native_record.directive_description port=$native_record.direct_topic relation=description
+@native_record.tell_about sem.native_record_directive_policy frame=$native_record.directive_report port=$native_record.about_topic relation=description

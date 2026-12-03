@@ -24,11 +24,13 @@ export const recordAttachments = [
   ['record_request', 'sem.native_record_request'],
   ['record_receipt', 'sem.native_record_receipt'],
   ['record_evidence', 'sem.native_record_evidence'],
+  ['record_directive', 'sem.native_record_directive'],
 ];
-const [scopeType, requestType, receiptType, evidenceType] = recordAttachments.map(([, type]) => type);
+const [scopeType, requestType, receiptType, evidenceType, directiveType] = recordAttachments.map(([, type]) => type);
 const observationTypes = new Set(recordAttachments.map(([, type]) => type));
 const declarationTypes = new Set([
   'sem.native_record_frame', 'sem.native_record_policy', 'sem.native_record_port_pair', 'sem.native_record_budget',
+  'sem.native_record_directive_frame', 'sem.native_record_directive_policy', 'sem.native_record_topic_port',
 ]);
 const recordType = 'kb.record';
 const normalize = (wire, fields = {}) => JSON.stringify([wire.type, Object.entries({ ...wire.attrs, ...fields })
@@ -58,21 +60,32 @@ export function validateRecordEvidence(circuit, check) {
   const requests = circuit.byType(requestType);
   const receipts = circuit.byType(receiptType);
   const evidence = circuit.byType(evidenceType);
+  const directives = circuit.byType(directiveType);
   const records = circuit.byType(recordType);
-  if (![declarations, scopes, requests, receipts, evidence, records].some(wires => wires.length)) return;
+  if (![declarations, scopes, requests, receipts, evidence, directives, records].some(wires => wires.length)) return;
 
   const [outcome] = circuit.byType('sem.interpretation_outcome');
   const current = new Set(attrValues(outcome, 'syntax'));
+  check(directives.every(wire => ['clause', 'owner', 'relation'].flatMap(slot => attrValues(wire, slot))
+    .every(id => current.has(id))), 'record directive does not own current native syntax');
   check(scopes.every(scope => [field(scope, 'clause'), field(scope, 'topic'),
     field(circuit.get(field(scope, 'demand')), 'owner')].every(id => current.has(id))),
   'record scope does not own current native syntax');
 
   const original = circuit.wires.filter(wire => !observationTypes.has(wire.type) && wire.type !== recordType);
   const projected = runGraphProgram(withVisibility(original), demandRules, { addressScope: 'preserved_record_demand' }).wires;
+  const expectedDirectives = new Map(projected.filter(wire => wire.type === directiveType).map(wire => [normalize(wire), wire.id]));
+  const matchedDirectives = new Map(directives.map(wire => [wire.id, expectedDirectives.get(normalize(wire))]));
+  check([...matchedDirectives.values()].every(Boolean) && new Set(matchedDirectives.values()).size === directives.length,
+    'record directive lacks its own native directive and topic evidence');
+  const matchDemand = scope => {
+    const demand = field(scope, 'demand');
+    return matchedDirectives.has(demand) ? { demand: [writeVal(matchedDirectives.get(demand), 'ref')] } : {};
+  };
   const expectedScopes = new Map(projected.filter(wire => wire.type === scopeType).map(wire => [normalize(wire), wire.id]));
-  const matchedScopes = new Map(scopes.map(wire => [wire.id, expectedScopes.get(normalize(wire))]));
+  const matchedScopes = new Map(scopes.map(wire => [wire.id, expectedScopes.get(normalize(wire, matchDemand(wire)))]));
   check([...matchedScopes.values()].every(Boolean) && new Set(matchedScopes.values()).size === scopes.length,
-    'record scope lacks its own native question and topic evidence');
+    'record scope lacks its own native request and topic evidence');
 
   const expectedRequests = new Set(projected.filter(wire => wire.type === requestType).map(wire => normalize(wire)));
   const requestsByShape = requests.map(wire => normalize(wire, { scope: [writeVal(matchedScopes.get(field(wire, 'scope')), 'ref')] }));
@@ -94,7 +107,9 @@ export function validateRecordEvidence(circuit, check) {
       'record request lacks uniquely owned earlier option evidence');
   }
   check(matching([...values(requests, 'scope')], new Set(scopes.map(wire => wire.id))), 'record scope has no request');
-  const citedDeclarations = new Set([...scopes, ...requests].flatMap(wire => ['frame', 'port_pair', 'policy', 'budget']
+  check(matching([...values(scopes, 'demand')].filter(id => matchedDirectives.has(id)),
+    new Set(directives.map(wire => wire.id))), 'record directive has no scope');
+  const citedDeclarations = new Set([...scopes, ...requests, ...directives].flatMap(wire => ['frame', 'port', 'port_pair', 'policy', 'budget']
     .flatMap(slot => attrValues(wire, slot))));
   check(matching(declarations.map(wire => wire.id), citedDeclarations), 'uncited record declaration');
   const budgets = new Set(requests.map(wire => field(wire, 'budget')));

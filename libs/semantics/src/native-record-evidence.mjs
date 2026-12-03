@@ -12,13 +12,17 @@ const read = name => parseSop(readFileSync(world(name), 'utf8'));
 const rules = ['rules', 'resolve'].map(name => loadGraphRules(world('stages/native-record-evidence/' + name)));
 const policyType = 'sem.native_record_policy';
 const frameType = 'sem.native_record_frame';
+const directiveType = 'sem.native_record_directive';
 const scopeType = 'sem.native_record_scope';
 const requestType = 'sem.native_record_request';
 const receiptType = 'sem.native_record_receipt';
 const evidenceType = 'sem.native_record_evidence';
 const recordType = 'kb.record';
 const budgetType = 'sem.native_record_budget';
-const declarationTypes = new Set([frameType, policyType]);
+const declarationTypes = new Set([frameType, policyType,
+  'sem.native_record_directive_frame', 'sem.native_record_directive_policy', 'sem.native_record_topic_port',
+]);
+const demandOutputTypes = new Set([directiveType, scopeType, requestType]);
 const installed = read('stages/native-record-evidence/catalog');
 const [defaultBudget, ...additionalBudgets] = read('stages/native-record-evidence/budget');
 const referencePolicy = read('stages/participant-options/catalog').filter(wire =>
@@ -240,8 +244,8 @@ export function projectNativeRecordEvidence(source, options = {}) {
     seed.push(id === wire.id ? wire : { ...wire, id });
   }
   const prepared = runGraphProgram(seed, rules[0], { addressScope: 'native_record_demand' }).wires
-    .filter(wire => wire.type === scopeType || wire.type === requestType);
-  const scoped = new Set(prepared.flatMap(wire => ['frame', 'port_pair', 'policy', 'budget'].flatMap(slot => attrValues(wire, slot))));
+    .filter(wire => demandOutputTypes.has(wire.type));
+  const scoped = new Set(prepared.flatMap(wire => ['frame', 'port_pair', 'policy', 'budget', 'port'].flatMap(slot => attrValues(wire, slot))));
   const active = [...declarations, budget].filter(wire => scoped.has(wire.id));
   validate([...active, ...prepared], original);
   const factory = new Circuit([...original, ...active, ...prepared]);
@@ -254,6 +258,6 @@ export function projectNativeRecordEvidence(source, options = {}) {
   validate(evidence, factory.wires);
   const circuit = new Circuit([...factory.wires, ...evidence]);
   check(circuit.wires.length === factory.wires.length + evidence.length, 'generated observation address collision');
-  return { circuit, scopes: circuit.byType(scopeType), requests, receipts: circuit.byType(receiptType),
+  return { circuit, directives: circuit.byType(directiveType), scopes: circuit.byType(scopeType), requests, receipts: circuit.byType(receiptType),
     records: circuit.byType(recordType), evidence: circuit.byType(evidenceType) };
 }
