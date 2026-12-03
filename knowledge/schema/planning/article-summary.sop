@@ -14,12 +14,23 @@
 @plan.article_source.relation core.slot of=plan.article_source key=relation kind=atom required=true
 @plan.article_source.url_prefix core.slot of=plan.article_source key=url_prefix kind=string required=true
 @plan.article_source.name core.slot of=plan.article_source key=name kind=string required=true
-@plan.article_source.coverage core.slot of=plan.article_source key=coverage enum=article enum=opening_extract required=true
+@plan.article_source_route core.type of=plan.article_source_route closed=true
+@plan.article_source_route.source core.slot of=plan.article_source_route key=source kind=ref type=plan.article_source required=true
+@plan.article_source_route.result_status core.slot of=plan.article_source_route key=result_status kind=atom required=true
+
+@plan.article_lookup_policy core.type of=plan.article_lookup_policy closed=true
+@plan.article_lookup_policy.lookup_limit core.slot of=plan.article_lookup_policy key=lookup_limit kind=integer min=2 max=100 required=true
+@plan.article_lookup_policy.min_sentences core.slot of=plan.article_lookup_policy key=min_sentences kind=integer min=1 max=99 required=true
+@plan.article_lookup_policy.url_suffix_pattern core.slot of=plan.article_lookup_policy key=url_suffix_pattern kind=string required=true
+@plan.article_lookup_policy.missing core.slot of=plan.article_lookup_policy key=missing kind=atom required=true
+@plan.article_lookup_policy.ambiguous core.slot of=plan.article_lookup_policy key=ambiguous kind=atom required=true
+@plan.article_lookup_policy.invalid core.slot of=plan.article_lookup_policy key=invalid kind=atom required=true
+@plan.article_lookup_policy.unavailable core.slot of=plan.article_lookup_policy key=unavailable kind=atom required=true
 
 @plan.article_edition core.type of=plan.article_edition closed=true
 @plan.article_edition.edition core.slot of=plan.article_edition key=edition kind=atom required=true
-@plan.article_edition.preferred core.slot of=plan.article_edition key=preferred kind=ref type=plan.article_source required=true
-@plan.article_edition.alternative core.slot of=plan.article_edition key=alternative kind=ref type=plan.article_source
+@plan.article_edition.route core.slot of=plan.article_edition key=route kind=ref type=plan.article_source_route many=true required=true
+@plan.article_edition.lookup_policy core.slot of=plan.article_edition key=lookup_policy kind=ref type=plan.article_lookup_policy required=true
 @plan.article_edition.name core.slot of=plan.article_edition key=name kind=string required=true
 
 @tool.article_summary core.type of=tool.article_summary closed=true

@@ -1,6 +1,10 @@
-@article.source.enwiki plan.article_source source=enwiki relation=article_text url_prefix="https://en.wikipedia.org/wiki/" name="English Wikipedia" coverage=article
-@article.source.simplewiki plan.article_source source=simplewiki relation=description url_prefix="https://simple.wikipedia.org/wiki/" name="Simple English Wikipedia" coverage=opening_extract
-@article.edition.wikipedia plan.article_edition edition=wikipedia name="Wikipedia" preferred=$article.source.enwiki alternative=$article.source.simplewiki
-@article.edition.enwiki plan.article_edition edition=enwiki name="English Wikipedia" preferred=$article.source.enwiki
-@article.edition.simplewiki plan.article_edition edition=simplewiki name="Simple English Wikipedia" preferred=$article.source.simplewiki
+@article.source.enwiki plan.article_source source=enwiki relation=article_text url_prefix="https://en.wikipedia.org/wiki/" name="English Wikipedia"
+@article.source.simplewiki plan.article_source source=simplewiki relation=description url_prefix="https://simple.wikipedia.org/wiki/" name="Simple English Wikipedia"
+@article.route.enwiki plan.article_source_route source=$article.source.enwiki result_status=article_summary_lead
+@article.route.simplewiki plan.article_source_route source=$article.source.simplewiki result_status=article_summary_opening
+@article.route.simplewiki_fallback plan.article_source_route source=$article.source.simplewiki result_status=article_summary_alternative
+@article.lookup_policy plan.article_lookup_policy lookup_limit=2 min_sentences=1 url_suffix_pattern="^[^\\s\\u0000-\\u001F]+$" missing=article_summary_missing ambiguous=article_summary_ambiguous invalid=article_summary_invalid unavailable=article_summary_unavailable
+@article.edition.wikipedia plan.article_edition edition=wikipedia name="Wikipedia" route=$article.route.enwiki route=$article.route.simplewiki_fallback lookup_policy=$article.lookup_policy
+@article.edition.enwiki plan.article_edition edition=enwiki name="English Wikipedia" route=$article.route.enwiki lookup_policy=$article.lookup_policy
+@article.edition.simplewiki plan.article_edition edition=simplewiki name="Simple English Wikipedia" route=$article.route.simplewiki lookup_policy=$article.lookup_policy
 @article.excerpt cnl.excerpt_policy method=first_distinct field=value scope=first_paragraph max_chars=16000 max_sentences=160 max_limit=2

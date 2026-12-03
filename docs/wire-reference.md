@@ -1458,22 +1458,37 @@ A bounded opening excerpt, attributed to a source record. An edition profile ide
 | `relation` | 1 | atom | Required text relation. |
 | `url_prefix` | 1 | string | Required article URL prefix. |
 | `name` | 1 | string | Edition attribution. |
-| `coverage` | 1 | enum | Article text or opening extract. |
+
+### `plan.article_source_route`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `source` | 1 | ref to `plan.article_source` | Declared source profile. |
+| `result_status` | 1 | atom | Result classification when this route yields a usable extract. |
+
+### `plan.article_lookup_policy`
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `lookup_limit` | 1 | integer | Maximum records examined per route, with at least two to detect ambiguity. |
+| `min_sentences` | 1 | integer | Minimum number of complete excerpt sentences. |
+| `url_suffix_pattern` | 1 | string | Pattern matched against the entire suffix after the source URL prefix. |
+| `missing`, `ambiguous`, `invalid`, `unavailable` | 1 each | atom | Result classifications for the corresponding lookup or extraction outcomes. |
 
 ### `plan.article_edition`
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
 | `edition` | 1 | atom | Requested edition identifier. |
-| `preferred` | 1 | ref to `plan.article_source` | Primary lookup profile. |
-| `alternative` | 0–1 | ref to `plan.article_source` | Declared fallback after a primary miss. |
+| `route` | 1+ | ref to `plan.article_source_route` | Lookup order. Each empty lookup advances to the next route. Ambiguous records and invalid evidence end the lookup. |
+| `lookup_policy` | 1 | ref to `plan.article_lookup_policy` | Lookup bounds and failure classifications. |
 | `name` | 1 | string | Requested edition name. |
 
 ### `tool.article_summary`
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
-| `input` | 1+ | ref | Goal, edition, source profiles, and extract policy. |
+| `input` | 1+ | ref | Goal, edition, ordered routes, source profiles, lookup policy, and extract policy. |
 | `goal` | 1 | ref to `plan.article_summary` | Request to execute. |
 | `edition` | 1 | ref to `plan.article_edition` | Lookup and fallback policy. |
 | `policy` | 1 | ref to `cnl.excerpt_policy` | Configured source-span selector. |

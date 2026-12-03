@@ -95,29 +95,79 @@ test('a partial title emitted by the syntax reader cannot select a similarly nam
   }
 });
 
+const verifiedTitlePlan = [
+  '@turn turn.input text="For Cedar Island"',
+  '@other turn.input text="For Cedar Island"',
+  '@ask syntax.clause form=imperative verb="Write"',
+  '@nominal syntax.nominal head="Island"',
+  '@selected syntax.relation from=$ask to=$nominal marker="For"',
+  '@crossed syntax.relation from=$ask to=$nominal marker="For"',
+  '@boundary turn.lexical_span turn=$turn source=$selected field=marker occurrence=1 first=0 last=0 start=0 end=3 text="For"',
+  '@proposal sem.terminal_constituent_query input=$turn input=$boundary turn=$turn boundary=$boundary text="Cedar Island"',
+  '@verified sem.terminal_constituent_check query=$proposal status=matched',
+  '@goal plan.article_summary clause=$ask selection=$selected title_check=$verified edition=wikipedia label="Cedar Island"',
+].join('\n');
+
 test('lowering requires a matched title witness for the same text, source turn and selection', () => {
   const { validator, program: [{ stage, registry, defaults, limits }] } = compileWireProgram(null, 'plan_to_tool');
   const schemas = new Map([[stage.inputSchema, validator], [stage.outputSchema, validator]]);
-  const source = [
-    '@turn turn.input text="For Cedar Island"',
-    '@other turn.input text="For Cedar Island"',
-    '@ask syntax.clause form=imperative verb="Write"',
-    '@nominal syntax.nominal head="Island"',
-    '@selected syntax.relation from=$ask to=$nominal marker="For"',
-    '@crossed syntax.relation from=$ask to=$nominal marker="For"',
-    '@boundary turn.lexical_span turn=$turn source=$selected field=marker occurrence=1 first=0 last=0 start=0 end=3 text="For"',
-    '@proposal sem.terminal_constituent_query input=$turn input=$boundary turn=$turn boundary=$boundary text="Cedar Island"',
-    '@verified sem.terminal_constituent_check query=$proposal status=matched',
-    '@goal plan.article_summary clause=$ask selection=$selected title_check=$verified edition=wikipedia label="Cedar Island"',
-  ].join('\n');
   const run = text => executeWireStage([...parseSop(text), ...defaults], stage, registry, { schemas, ...limits }).outputs;
-  assert.deepEqual(run(source).map(({ type }) => type), ['tool.article_summary']);
+  assert.deepEqual(run(verifiedTitlePlan).map(({ type }) => type), ['tool.article_summary']);
   for (const [from, to] of [
     ['status=matched', 'status=unverified'],
     ['selection=$selected', 'selection=$crossed'],
     ['turn=$turn source=$selected', 'turn=$other source=$selected'],
     ['label="Cedar Island"', 'label="Cedar"'],
   ]) {
-    assert.deepEqual(run(source.replace(from, to)), [], to);
+    assert.deepEqual(run(verifiedTitlePlan.replace(from, to)), [], to);
   }
+});
+
+test('SOP controls ordered lookup, status and source admission for a novel edition', () => {
+  const [north, south, rival, wrongUrl] = parseSop(`
+@north.record kb.record label="Cedar Island" relation=overview value="Cedar Island is rocky." source=north source_id="https://north.example/CI"
+@south.record kb.record label="Cedar Island" relation=profile value="Cedar Island has a lighthouse." source=south source_id="https://south.example/CI"
+@rival kb.record label="Cedar Island" relation=overview value="Cedar Island is sheltered." source=north source_id="https://north.example/R"
+@wrong_url kb.record label="Cedar Island" relation=overview value="Cedar Island is rocky." source=north source_id="https://north.example/cedar"`);
+  const declarations = `
+@north.source plan.article_source source=north relation=overview url_prefix="https://north.example/" name="North Gazetteer"
+@south.source plan.article_source source=south relation=profile url_prefix="https://south.example/" name="South Archive"
+@north.route plan.article_source_route source=$north.source result_status=north_selected
+@south.route plan.article_source_route source=$south.source result_status=south_selected
+@novel.lookup plan.article_lookup_policy lookup_limit=3 min_sentences=1 url_suffix_pattern="^[A-Z]+$" missing=no_record ambiguous=multiple_records invalid=bad_record unavailable=store_absent
+@novel.edition plan.article_edition edition=novel name="Test Edition" route=$north.route route=$south.route lookup_policy=$novel.lookup`;
+
+  function run(records, { reverse = false, available = true } = {}) {
+    const calls = [];
+    const store = available ? {
+      lookup(label, { relation, source, limit }) {
+        calls.push({ label, source, limit });
+        return records.filter(row => attrFirst(row, 'label') === label
+          && attrFirst(row, 'relation') === relation && attrFirst(row, 'source') === source);
+      },
+    } : undefined;
+    const { validator, program: [lowering] } = compileWireProgram(store, 'plan_to_tool');
+    const { program: [execution] } = compileWireProgram(store, 'tool_execution');
+    const execute = ({ stage, registry, limits }, wires) =>
+      executeWireStage(wires, stage, registry, {
+        schemas: new Map([[stage.inputSchema, validator], [stage.outputSchema, validator]]), ...limits,
+      });
+    const ordered = reverse ? declarations.replace('route=$north.route route=$south.route', 'route=$south.route route=$north.route') : declarations;
+    const lowered = execute(lowering, [
+      ...parseSop(verifiedTitlePlan.replace('edition=wikipedia', 'edition=novel') + '\n' + ordered), ...lowering.defaults,
+    ]);
+    const result = execute(execution, lowered.wires);
+    const summary = result.outputs.find(row => row.type === 'tool.article_summary_result');
+    assert.ok(summary);
+    assert.ok(calls.every(call => call.label === topic && call.limit === 3));
+    return { status: attrFirst(summary, 'status'), evidence: attrFirst(summary, 'evidence'), calls: calls.map(call => call.source) };
+  }
+
+  assert.deepEqual(run([south, north]), { status: 'north_selected', evidence: north.id, calls: ['north'] });
+  assert.deepEqual(run([north, south], { reverse: true }), { status: 'south_selected', evidence: south.id, calls: ['south'] });
+  assert.deepEqual(run([south]), { status: 'south_selected', evidence: south.id, calls: ['north', 'south'] });
+  assert.deepEqual(run([north, rival, south]), { status: 'multiple_records', evidence: undefined, calls: ['north'] });
+  assert.deepEqual(run([wrongUrl, south]), { status: 'bad_record', evidence: undefined, calls: ['north'] });
+  assert.deepEqual(run([]), { status: 'no_record', evidence: undefined, calls: ['north', 'south'] });
+  assert.deepEqual(run([], { available: false }), { status: 'store_absent', evidence: undefined, calls: [] });
 });

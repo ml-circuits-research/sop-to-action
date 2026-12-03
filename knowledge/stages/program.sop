@@ -733,7 +733,8 @@
   output_type=tool.arithmetic_value output_type=tool.sequence output_type=tool.text_transform
   rule_world=plan-to-tool/article-summary.sop context_world=preferences/defaults/article-sources.sop
   input_type=plan.article_summary input_type=sem.terminal_constituent_check input_type=sem.terminal_constituent_query
-  input_type=turn.lexical_span input_type=plan.article_source input_type=plan.article_edition input_type=cnl.excerpt_policy output_type=tool.article_summary
+  input_type=turn.lexical_span input_type=plan.article_source input_type=plan.article_source_route
+  input_type=plan.article_lookup_policy input_type=plan.article_edition input_type=cnl.excerpt_policy output_type=tool.article_summary
   rule_world=plan-to-tool/extract.sop input_type=plan.extract_step output_type=tool.segment_extract
 
   rule_world=plan-to-tool/state-space.sop input_type=plan.state_plan input_type=state.problem input_type=state.action output_type=tool.state_execute
