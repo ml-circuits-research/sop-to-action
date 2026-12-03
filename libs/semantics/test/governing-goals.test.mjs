@@ -132,3 +132,31 @@ test('a missing, foreign, or rewritten source citation cannot license a dependen
     assert.equal(interpretGoverningSemanticGoals(variant).status, 'unsupported');
   }
 });
+
+test('reader verification rejects duplicate occurrences and altered multiword geometry', () => {
+  const { wires } = reading('Prepare to train beside a field station.', [
+    ...simple,
+    '@station syntax.nominal dependent="a" head="field station"',
+    '@location syntax.relation from=$training to=$station marker="beside"',
+  ]);
+  assert.equal(interpretGoverningSemanticGoals(wires).status, 'goal_hypotheses');
+  const head = wires.find(wire => wire.type === 'turn.lexical_span' && field(wire, 'source') === 'station'
+    && field(wire, 'field') === 'head');
+  assert.ok(field(head, 'penultimate_end'));
+  const verb = wires.find(wire => wire.type === 'turn.lexical_span' && field(wire, 'source') === 'training');
+  for (const variant of [
+    wires.map(wire => wire === head ? { ...wire, attrs: { ...wire.attrs, penultimate_end: ['1'] } } : wire),
+    wires.map(wire => wire === verb ? { ...head, id: verb.id } : wire),
+  ]) {
+    assert.equal(interpretGoverningSemanticGoals(variant).status, 'unsupported');
+  }
+});
+
+test('reader verification retains custom observation addresses independent of wire order', () => {
+  const { wires } = reading('Prepare to train.', simple);
+  const renamed = wires.map(wire => wire.type === 'turn.lexical_span' ? { ...wire, id: 'custom.' + wire.id } : wire).reverse();
+  const result = interpretGoverningSemanticGoals(renamed);
+  assert.equal(result.status, 'goal_hypotheses');
+  assert.ok(field(result.roots[0], 'verb_span').startsWith('custom.'));
+  assert.deepEqual(result.circuit.wires.slice(0, renamed.length), renamed);
+});

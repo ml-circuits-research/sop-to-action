@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
-import { validateSyntax, wordsOf } from '../../../../soplang-nlu/lib/syntax.mjs';
 import { Circuit } from '../../kernel/src/circuit.mjs';
 import { loadGraphRules, runGraphProgram } from '../../kernel/src/graph-rules.mjs';
 import { SchemaValidator } from '../../kernel/src/schema-validator.mjs';
-import { attrFirst, attrValues, formatSop, parseSop, readVal } from '../../kernel/src/sop.mjs';
+import { attrFirst, attrValues, parseSop, readVal } from '../../kernel/src/sop.mjs';
 import { projectCommandRoles } from './command-roles.mjs';
 import { semanticGoalCircuits } from './goal-circuits.mjs';
+import { verifyReaderSpans } from './reader-span-evidence.mjs';
 
 const stageFile = (stage, name) => new URL(`../../../knowledge/stages/${stage}/${name}.sop`, import.meta.url);
 const scopedFile = name => stageFile('scoped-goals', name);
@@ -55,36 +55,6 @@ function distinctAddresses(wires) {
   return new Set(wires.map(wire => wire.id)).size === wires.length;
 }
 
-function fieldKey(owner, field, occurrence) {
-  return JSON.stringify([owner, field, String(occurrence)]);
-}
-
-// The reader's alignment assigns each word once. Verify the archived proof
-// against that same contract and retain the original wires and offsets.
-function verifiedSpans(turn, syntax, spans) {
-  if (!spans.length || spans.length > 512) return null;
-  const text = attrFirst(turn, 'text');
-  const alignment = validateSyntax(text, formatSop(syntax));
-  if (!alignment.valid || alignment.placements.length !== spans.length) return null;
-  const byField = new Map(spans.map(span => [
-    fieldKey(attrFirst(span, 'source'), attrFirst(span, 'field'), attrFirst(span, 'occurrence')), span,
-  ]));
-  const occurrences = new Map();
-  const words = wordsOf(text);
-  return alignment.placements.map(({ wire, key, first, last }) => {
-    const field = fieldKey(wire, key, 0);
-    const occurrence = (occurrences.get(field) ?? 0) + 1;
-    occurrences.set(field, occurrence);
-    const span = byField.get(fieldKey(wire, key, occurrence));
-    const start = words[first].start;
-    const end = words[last].end;
-    return attrFirst(span, 'turn') === turn.id && attrFirst(span, 'first') === String(first)
-      && attrFirst(span, 'last') === String(last) && attrFirst(span, 'start') === String(start)
-      && attrFirst(span, 'end') === String(end) && attrFirst(span, 'text') === text.slice(start, end)
-      ? { span, start, end, owner: wire } : null;
-  });
-}
-
 function references(wire) {
   return Object.values(wire.attrs).flat().map(readVal).filter(value => value.kind === 'ref').map(value => value.v);
 }
@@ -120,8 +90,12 @@ function alignScopes(input, turn, current) {
   const clauses = input.byType('syntax.clause');
   if (sentences.length < 2 || sentences.length !== clauses.length) return [];
   const syntax = input.wires.filter(wire => syntaxTypes.has(wire.type));
-  const spans = verifiedSpans(turn, syntax, input.byType('turn.lexical_span'));
-  if (!spans || spans.includes(null)) return [];
+  const verified = verifyReaderSpans(turn, syntax, input.byType('turn.lexical_span'));
+  if (!verified) return [];
+  const spans = verified.map(span => ({
+    span, owner: attrFirst(span, 'source'),
+    start: Number(attrFirst(span, 'start')), end: Number(attrFirst(span, 'end')),
+  }));
   const components = syntaxComponents(syntax, clauses);
   if (!components) return [];
 

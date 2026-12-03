@@ -41,12 +41,19 @@ test('scoped goals retain the original speaker and syntax evidence in each root 
 
 test('an altered archived occurrence cannot authorize either request', t => {
   const input = read(t);
-  const wires = structuredClone(input.wires);
-  const verb = wires.find(wire => wire.type === 'turn.lexical_span' && attrFirst(wire, 'source') === 'ask');
-  verb.attrs.start = [writeVal(0)];
-  const result = interpretScopedSemanticGoals(wires);
-  assert.equal(result.status, 'unsupported');
-  assert.deepEqual(result.circuit.wires, wires);
-  assert.deepEqual(result.scopes, []);
-  assert.deepEqual(result.roots, []);
+  const verb = input.wires.find(wire => wire.type === 'turn.lexical_span' && attrFirst(wire, 'source') === 'ask');
+  for (const change of [
+    { start: [writeVal(0)] },
+    { last_start: [writeVal(0)] },
+    { turn: [writeVal(attrFirst(verb, 'turn'), 'string')] },
+    { text: [writeVal(attrFirst(verb, 'text'), 'atom')] },
+    { text: [...verb.attrs.text, ...verb.attrs.text] },
+  ]) {
+    const wires = input.wires.map(wire => wire === verb ? { ...wire, attrs: { ...wire.attrs, ...change } } : wire);
+    const result = interpretScopedSemanticGoals(wires);
+    assert.equal(result.status, 'unsupported');
+    assert.deepEqual(result.circuit.wires, wires);
+    assert.deepEqual(result.scopes, []);
+    assert.deepEqual(result.roots, []);
+  }
 });
