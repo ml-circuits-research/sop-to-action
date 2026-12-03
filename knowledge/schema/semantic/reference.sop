@@ -22,10 +22,10 @@
 @sem.reference_candidate.turn core.slot of=sem.reference_candidate key=turn kind=ref type=turn.input required=true
 @sem.reference_candidate.mention core.slot of=sem.reference_candidate key=mention kind=ref type=sem.mention required=true
 @sem.reference_candidate.span core.slot of=sem.reference_candidate key=span kind=ref type=turn.lexical_span required=true
-@sem.reference_candidate.evidence core.slot of=sem.reference_candidate key=evidence kind=ref type=session.focus type=sem.antecedent_anchor required=true
+@sem.reference_candidate.evidence core.slot of=sem.reference_candidate key=evidence kind=ref type=session.focus type=sem.antecedent_anchor type=dialogue.history_topic required=true
 @sem.reference_candidate.antecedent_span core.slot of=sem.reference_candidate key=antecedent_span kind=ref type=turn.lexical_span
 @sem.reference_candidate.entity core.slot of=sem.reference_candidate key=entity kind=string required=true
-@sem.reference_candidate.origin core.slot of=sem.reference_candidate key=origin enum=previous_description enum=prior_mention required=true
+@sem.reference_candidate.origin core.slot of=sem.reference_candidate key=origin enum=previous_description enum=prior_mention enum=dialogue_topic required=true
 
 @sem.candidate_license core.type of=sem.candidate_license closed=true
 @sem.candidate_license.turn core.slot of=sem.candidate_license key=turn kind=ref type=turn.input required=true

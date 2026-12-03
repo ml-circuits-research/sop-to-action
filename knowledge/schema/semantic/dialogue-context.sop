@@ -1,0 +1,66 @@
+@dialogue.current core.type of=dialogue.current closed=true
+@dialogue.current.position core.slot of=dialogue.current key=position kind=integer min=1 required=true
+@dialogue.current.prior_round core.slot of=dialogue.current key=prior_round kind=integer min=0 required=true
+@dialogue.current.speaker core.slot of=dialogue.current key=speaker enum=user enum=assistant required=true
+@dialogue.current.context core.slot of=dialogue.current key=context kind=ref type=turn.context required=true
+
+@dialogue.message core.type of=dialogue.message closed=true
+@dialogue.message.position core.slot of=dialogue.message key=position kind=integer min=1 required=true
+@dialogue.message.round core.slot of=dialogue.message key=round kind=integer min=1 required=true
+@dialogue.message.speaker core.slot of=dialogue.message key=speaker enum=user enum=assistant required=true
+@dialogue.message.text core.slot of=dialogue.message key=text kind=string required=true
+@dialogue.message.evidence core.slot of=dialogue.message key=evidence enum=literal enum=typed required=true
+@dialogue.message.circuit core.slot of=dialogue.message key=circuit kind=ref type=dialogue.circuit many=true
+
+@dialogue.circuit core.type of=dialogue.circuit closed=true
+@dialogue.circuit.message core.slot of=dialogue.circuit key=message kind=ref type=dialogue.message required=true
+@dialogue.circuit.stage core.slot of=dialogue.circuit key=stage enum=source_analysis enum=syntax_to_semantics required=true
+
+@dialogue.history_topic core.type of=dialogue.history_topic closed=true
+@dialogue.history_topic.message core.slot of=dialogue.history_topic key=message kind=ref type=dialogue.message required=true
+@dialogue.history_topic.circuit core.slot of=dialogue.history_topic key=circuit kind=ref type=dialogue.circuit required=true
+@dialogue.history_topic.source_id core.slot of=dialogue.history_topic key=source_id kind=string required=true
+@dialogue.history_topic.entity core.slot of=dialogue.history_topic key=entity kind=string required=true
+@dialogue.history_topic.role core.slot of=dialogue.history_topic key=role enum=subject enum=request_object enum=question_subject required=true
+
+@ground.dialogue_topic_role core.type of=ground.dialogue_topic_role closed=true
+@ground.dialogue_topic_role.nominal core.slot of=ground.dialogue_topic_role key=nominal kind=ref type=syntax.nominal required=true
+@ground.dialogue_topic_role.clause core.slot of=ground.dialogue_topic_role key=clause kind=ref type=syntax.clause required=true
+@ground.dialogue_topic_role.role core.slot of=ground.dialogue_topic_role key=role enum=subject enum=request_object enum=question_subject required=true
+
+@sem.dialogue_topic core.type of=sem.dialogue_topic closed=true
+@sem.dialogue_topic.turn core.slot of=sem.dialogue_topic key=turn kind=ref type=turn.input required=true
+@sem.dialogue_topic.nominal core.slot of=sem.dialogue_topic key=nominal kind=ref type=syntax.nominal required=true
+@sem.dialogue_topic.clause core.slot of=sem.dialogue_topic key=clause kind=ref type=syntax.clause required=true
+@sem.dialogue_topic.span core.slot of=sem.dialogue_topic key=span kind=ref type=turn.lexical_span required=true
+@sem.dialogue_topic.dependent_span core.slot of=sem.dialogue_topic key=dependent_span kind=ref type=turn.lexical_span many=true
+@sem.dialogue_topic.entity core.slot of=sem.dialogue_topic key=entity kind=string required=true
+@sem.dialogue_topic.role core.slot of=sem.dialogue_topic key=role enum=subject enum=request_object enum=question_subject required=true
+
+@ground.dialogue_topic_superseded core.type of=ground.dialogue_topic_superseded closed=true
+@ground.dialogue_topic_superseded.topic core.slot of=ground.dialogue_topic_superseded key=topic kind=ref type=dialogue.history_topic required=true
+
+@ground.dialogue_topic_head core.type of=ground.dialogue_topic_head closed=true
+@ground.dialogue_topic_head.turn core.slot of=ground.dialogue_topic_head key=turn kind=ref type=turn.input required=true
+@ground.dialogue_topic_head.nominal core.slot of=ground.dialogue_topic_head key=nominal kind=ref type=syntax.nominal required=true
+@ground.dialogue_topic_head.clause core.slot of=ground.dialogue_topic_head key=clause kind=ref type=syntax.clause required=true
+@ground.dialogue_topic_head.span core.slot of=ground.dialogue_topic_head key=span kind=ref type=turn.lexical_span required=true
+@ground.dialogue_topic_head.first core.slot of=ground.dialogue_topic_head key=first kind=integer min=0 required=true
+@ground.dialogue_topic_head.start core.slot of=ground.dialogue_topic_head key=start kind=integer min=0 required=true
+@ground.dialogue_topic_head.head core.slot of=ground.dialogue_topic_head key=head kind=string required=true
+@ground.dialogue_topic_head.role core.slot of=ground.dialogue_topic_head key=role enum=subject enum=request_object enum=question_subject required=true
+
+@ground.dialogue_topic_prefix core.type of=ground.dialogue_topic_prefix closed=true
+@ground.dialogue_topic_prefix.turn core.slot of=ground.dialogue_topic_prefix key=turn kind=ref type=turn.input required=true
+@ground.dialogue_topic_prefix.nominal core.slot of=ground.dialogue_topic_prefix key=nominal kind=ref type=syntax.nominal required=true
+@ground.dialogue_topic_prefix.span core.slot of=ground.dialogue_topic_prefix key=span kind=ref type=turn.lexical_span required=true
+@ground.dialogue_topic_prefix.occurrence core.slot of=ground.dialogue_topic_prefix key=occurrence kind=integer min=1 required=true
+@ground.dialogue_topic_prefix.start core.slot of=ground.dialogue_topic_prefix key=start kind=integer min=0 required=true
+@ground.dialogue_topic_prefix.end core.slot of=ground.dialogue_topic_prefix key=end kind=integer min=1 required=true
+@ground.dialogue_topic_prefix.next core.slot of=ground.dialogue_topic_prefix key=next kind=integer min=1 required=true
+@ground.dialogue_topic_prefix.text core.slot of=ground.dialogue_topic_prefix key=text kind=string required=true
+
+@ground.dialogue_reference_site core.type of=ground.dialogue_reference_site closed=true
+@ground.dialogue_reference_site.turn core.slot of=ground.dialogue_reference_site key=turn kind=ref type=turn.input required=true
+@ground.dialogue_reference_site.mention core.slot of=ground.dialogue_reference_site key=mention kind=ref type=sem.mention required=true
+@ground.dialogue_reference_site.governor core.slot of=ground.dialogue_reference_site key=governor kind=ref type=syntax.clause type=syntax.relation required=true

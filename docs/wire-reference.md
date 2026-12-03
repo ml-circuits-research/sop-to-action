@@ -2011,6 +2011,123 @@ Records a grammatical role that can support commitment. The semantic stage expos
 | `governor` | 1 | `syntax.clause`, `syntax.relation` | Syntactic governor providing role evidence. |
 | `binding` | 1 | `possessive_role`, `prepositional_object` | Grammatical role demonstrated by the syntax. |
 
+### `dialogue.current`
+
+Current message envelope for the offline dialogue strategy.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `position` | 1 | `integer` | Conversation-local message order. |
+| `prior_round` | 1 | `integer` | Round eligible to supply tentative topic evidence, or zero on the opening user turn. |
+| `speaker` | 1 | `user, assistant` | Current message attribution. |
+| `context` | 1 | `turn.context` | Current turn coordinate. |
+
+### `dialogue.message`
+
+An attributed message in the causal prefix.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `position` | 1 | `integer` | Conversation-local message order. |
+| `round` | 1 | `integer` | User round to which the message belongs. |
+| `speaker` | 1 | `user, assistant` | Original message speaker. |
+| `text` | 1 | `string` | Original message text. |
+| `evidence` | 1 | `typed, literal` | Whether saved syntax was interpreted or only the original literal is available. |
+| `circuit` | 0+ | `dialogue.circuit` | Archived outgoing circuits for this message, in stage order. |
+
+### `dialogue.circuit`
+
+Address of an earlier message’s outgoing stage circuit.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `message` | 1 | `dialogue.message` | Message that produced the circuit. |
+| `stage` | 1 | `source_analysis, syntax_to_semantics` | Stage that emitted the circuit. |
+
+### `dialogue.history_topic`
+
+Tentative topic evidence projected from an actual prior semantic output.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `message` | 1 | `dialogue.message` | Earlier speaker and position. |
+| `circuit` | 1 | `dialogue.circuit` | Outgoing semantic circuit that produced the topic. |
+| `source_id` | 1 | `string` | Scoped address of the archived semantic output, resolvable through the conversation archive. |
+| `entity` | 1 | `string` | Source-aligned topic label. |
+| `role` | 1 | `subject, request_object, question_subject` | Grammatical role that licensed the topic. |
+
+### `ground.dialogue_topic_role`
+
+A governed nominal eligible for dialogue topic verification.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `nominal` | 1 | `syntax.nominal` | Proposed topic nominal. |
+| `clause` | 1 | `syntax.clause` | Its grammatical governor. |
+| `role` | 1 | `subject, request_object, question_subject` | Role evaluated by the dialogue strategy. |
+
+### `ground.dialogue_topic_head`
+
+An aligned, governed head before dependent verification.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | `turn.input` | Current original text. |
+| `nominal` | 1 | `syntax.nominal` | Topic nominal. |
+| `clause` | 1 | `syntax.clause` | Its grammatical governor. |
+| `span` | 1 | `turn.lexical_span` | Exact head occurrence. |
+| `first` | 1 | `integer` | Head token index. |
+| `start` | 1 | `integer` | Offset into the original text. |
+| `head` | 1 | `string` | Verified head text. |
+| `role` | 1 | `subject, request_object, question_subject` | Topic’s grammatical role. |
+
+### `ground.dialogue_topic_prefix`
+
+An exact dependent occurrence available for a contiguous topic phrase.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | `turn.input` | Current original text. |
+| `nominal` | 1 | `syntax.nominal` | Source nominal. |
+| `span` | 1 | `turn.lexical_span` | Exact dependent occurrence. |
+| `occurrence` | 1 | `integer` | Dependent’s order in the nominal. |
+| `start` | 1 | `integer` | Inclusive offset into the original text. |
+| `end` | 1 | `integer` | Exclusive offset into the original text. |
+| `next` | 1 | `integer` | Token position immediately after the dependent. |
+| `text` | 1 | `string` | Exact dependent text. |
+
+### `ground.dialogue_topic_superseded`
+
+An earlier tentative topic displaced by a newer typed proposal in the eligible round.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `topic` | 1 | `dialogue.history_topic` | Proposal excluded from the current candidate set. |
+
+### `ground.dialogue_reference_site`
+
+A grammatical site eligible for tentative dialogue evidence.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | `turn.input` | Current original text. |
+| `mention` | 1 | `sem.mention` | Current source-aligned referring expression. |
+| `governor` | 1 | `syntax.clause, syntax.relation` | Syntactic owner of the referring expression. |
+
+### `sem.dialogue_topic`
+
+Source-backed topic proposal emitted by the offline dialogue strategy.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | `turn.input` | Original text containing the topic. |
+| `nominal` | 1 | `syntax.nominal` | Reader nominal underlying the topic. |
+| `clause` | 1 | `syntax.clause` | Syntactic governor used to determine the role. |
+| `span` | 1 | `turn.lexical_span` | Exact topic head occurrence. |
+| `dependent_span` | 0+ | `turn.lexical_span` | Exact preceding dependent occurrences in order. |
+| `entity` | 1 | `string` | Topic label assembled from the aligned words. |
+| `role` | 1 | `subject, request_object, question_subject` | Grammatical source of the tentative proposal. |
+
 ### `sem.reference_candidate`
 
 A possible antecedent. A candidate can remain unselected.
@@ -2020,10 +2137,10 @@ A possible antecedent. A candidate can remain unselected.
 | `turn` | 1 | `turn.input` | Turn containing the mention being resolved. |
 | `mention` | 1 | `sem.mention` | Source-bound occurrence under consideration. |
 | `span` | 1 | `turn.lexical_span` | Verified source-word occurrence. |
-| `evidence` | 1 | ref to `session.focus` or `sem.antecedent_anchor` | Adjacent-turn description focus or a governed nominal in the current turn. |
+| `evidence` | 1 | `session.focus`, `sem.antecedent_anchor`, `dialogue.history_topic` | Verified description focus, a governed nominal in the current turn, or a tentative prior topic. |
 | `antecedent_span` | 0–1 | ref to `turn.lexical_span` | Earlier head-word occurrence for a same-turn proposal. |
 | `entity` | 1 | `string` | Label of the proposed or selected referent. |
-| `origin` | 1 | `previous_description`, `prior_mention` | Source of this antecedent hypothesis. |
+| `origin` | 1 | `previous_description`, `prior_mention`, `dialogue_topic` | Source of this antecedent hypothesis. |
 
 ### `sem.candidate_license`
 

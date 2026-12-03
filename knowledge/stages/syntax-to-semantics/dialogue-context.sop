@@ -1,0 +1,80 @@
+# Topic proposals require a locally aligned, governed mention.
+@sem.dialogue_subject graph.rule stage=1
+  when="dialogue.current"
+  when="syntax.clause id=?clause form=declarative count.subject=1 subject=?nominal count.verb=1 count.negation=0"
+  when="syntax.nominal id=?nominal"
+  emit="ground.dialogue_topic_role ref.nominal=?nominal ref.clause=?clause role=subject"
+
+@sem.dialogue_request_object graph.rule stage=1
+  when="dialogue.current"
+  when="syntax.clause id=?clause form=imperative count.subject=0 count.complement=1 complement=?nominal count.verb=1 count.negation=0"
+  when="syntax.nominal id=?nominal"
+  emit="ground.dialogue_topic_role ref.nominal=?nominal ref.clause=?clause role=request_object"
+
+@sem.dialogue_topic_head graph.rule stage=2
+  when="ground.dialogue_topic_role nominal=?nominal clause=?clause role=?role"
+  when="syntax.nominal id=?nominal head=?head matches.head=\"^[\\\\p{L}][\\\\p{L}\\\\p{M}-]*$\""
+  when="turn.lexical_span id=?span turn=?turn source=?nominal field=head occurrence=1 start=?start end=?end text=?head first=?first"
+  when="turn.input id=?turn matches_slice.text=\"?start ?end ?head\""
+  when="graph.value_class id=sem.closed_class_heads all.member=?closed"
+  when="graph.value_class id=sem.nonassertive_scope all.member=?nonassertive"
+  when="graph.value_class id=sem.report_verbs all.member=?reports"
+  unless="turn.input different.id=?turn"
+  unless="turn.lexical_span turn=?turn source=?nominal field=head occurrence=1 different.id=?span"
+  unless="sem.mention turn=?turn nominal=?nominal"
+  unless="syntax.nominal id=?nominal inside.fold.head=?closed"
+  unless="syntax.clause different.id=?clause"
+  unless="syntax.relation to=?clause"
+  unless="syntax.relation from=?nominal"
+  unless="syntax.relation to=?nominal"
+  unless="syntax.clause id=?clause inside.fold.discourse=?nonassertive"
+  unless="syntax.clause id=?clause inside.fold.verb=?reports"
+  unless="syntax.relation inside.fold.marker=?nonassertive"
+  unless="turn.input matches.text=\"[\\\"“”«»„\\\\x60]|(?<![\\\\p{L}\\\\p{N}])['‘’]|['‘’](?![\\\\p{L}\\\\p{N}])\""
+  unless="turn.passage"
+  unless="syntax.coordination"
+  emit="ground.dialogue_topic_head ref.turn=?turn ref.nominal=?nominal ref.clause=?clause ref.span=?span first=?first start=?start string.head=?head role=?role"
+
+@sem.dialogue_topic graph.rule stage=3
+  when="ground.dialogue_topic_head turn=?turn nominal=?nominal clause=?clause span=?span head=?head role=?role"
+  when="syntax.nominal id=?nominal count.dependent=0"
+  emit="sem.dialogue_topic ref.turn=?turn ref.nominal=?nominal ref.clause=?clause ref.span=?span string.entity=?head role=?role"
+
+@sem.dialogue_existing_reference_site graph.rule stage=2
+  when="dialogue.current"
+  when="sem.reference_site turn=?turn mention=?mention governor=?governor"
+  emit="ground.dialogue_reference_site ref.turn=?turn ref.mention=?mention ref.governor=?governor"
+
+# Only the immediately prior round is eligible. Within it, a later typed
+# proposal supersedes an earlier one, even when a literal reply intervenes.
+@sem.dialogue_topic_newer_proposal graph.rule stage=2
+  when="dialogue.current position=?position prior_round=?round"
+  when="dialogue.message id=?newer round=?round position=?later less.position=?position evidence=typed"
+  when="dialogue.history_topic message=?newer"
+  when="dialogue.message id=?message round=?round less.position=?later"
+  when="dialogue.history_topic id=?topic message=?message"
+  emit="ground.dialogue_topic_superseded ref.topic=?topic"
+
+@sem.dialogue_history_candidate graph.rule stage=3
+  when="dialogue.current id=?current position=?position context=?context prior_round=?round"
+  when="turn.context id=?context"
+  when="dialogue.message id=?message round=?round less.position=?position evidence=typed"
+  when="dialogue.circuit id=?circuit message=?message stage=syntax_to_semantics"
+  when="dialogue.history_topic id=?topic message=?message circuit=?circuit entity=?entity"
+  when="sem.mention id=?mention turn=?turn span=?span form=?form role=?role token=?token nominal=?nominal"
+  when="sem.reference_form id=?form resolution=description_focus field=?field token=?token role=?role"
+  when="ground.dialogue_reference_site turn=?turn mention=?mention governor=?governor"
+  when="turn.lexical_span id=?span turn=?turn source=?nominal field=?field occurrence=1 start=?start end=?end text=?token"
+  when="turn.input id=?turn matches_slice.text=\"?start ?end ?token\""
+  unless="dialogue.current different.id=?current"
+  unless="ground.dialogue_topic_superseded topic=?topic"
+  unless="turn.input different.id=?turn"
+  unless="turn.lexical_span turn=?turn source=?nominal field=?field occurrence=1 different.id=?span"
+  unless="turn.input matches.text=\"[\\\"“”«»„\\\\x60]|(?<![\\\\p{L}\\\\p{N}])['‘’]|['‘’](?![\\\\p{L}\\\\p{N}])\""
+  unless="turn.passage"
+  unless="syntax.coordination"
+  unless="sem.artifact_target selector=?mention"
+  unless="ground.dialogue_reference_site turn=?turn mention=?mention different.governor=?governor"
+  unless="sem.reference_candidate turn=?turn mention=?mention origin=previous_description"
+  emit="sem.reference_candidate as=?candidate ref.turn=?turn ref.mention=?mention ref.span=?span origin=dialogue_topic ref.evidence=?topic string.entity=?entity"
+  emit="sem.candidate_license ref.turn=?turn ref.mention=?mention ref.candidate=?candidate"

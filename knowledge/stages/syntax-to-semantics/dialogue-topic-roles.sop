@@ -1,0 +1,55 @@
+# An identification question introduces its grammatical subject as a topic.
+@sem.dialogue_question_subject graph.rule stage=1
+  when="dialogue.current"
+  when="syntax.clause id=?clause form=interrogative count.subject=1 subject=?nominal count.complement=1 complement=?query count.verb=1 verb=?verb count.negation=0"
+  when="graph.value_class id=sem.copulas all.member=?copulas"
+  when="syntax.clause id=?clause inside.fold.verb=?copulas"
+  when="syntax.nominal id=?query different.id=?nominal count.dependent=0 head=?wh inside.fold.head=\"what who\""
+  when="turn.lexical_span turn=?turn source=?query field=head occurrence=1 first=0 start=?start end=?end text=?wh"
+  when="turn.lexical_span turn=?turn source=?clause field=verb occurrence=1 start=?verb_start end=?verb_end text=?verb"
+  when="turn.input id=?turn matches_slice.text=\"?start ?end ?wh\" matches_slice.text=\"?verb_start ?verb_end ?verb\""
+  emit="ground.dialogue_topic_role ref.nominal=?nominal ref.clause=?clause role=question_subject"
+
+# Recover up to two contiguous, fully aligned dependents. The proof retains
+# every source span and excludes incomplete or independently attached phrases.
+@sem.dialogue_topic_prefix graph.rule stage=2
+  when="ground.dialogue_topic_role nominal=?nominal"
+  when="turn.lexical_span id=?prefix turn=?turn source=?nominal field=dependent occurrence=?index next.last=?next start=?start end=?end text=?word matches.text=\"^[\\\\p{L}][\\\\p{L}\\\\p{M}-]*$\""
+  when="turn.input id=?turn matches_slice.text=\"?start ?end ?word\""
+  unless="turn.lexical_span turn=?turn source=?nominal field=dependent occurrence=?index different.id=?prefix"
+  emit="ground.dialogue_topic_prefix ref.turn=?turn ref.nominal=?nominal ref.span=?prefix occurrence=?index start=?start end=?end next=?next string.text=?word"
+
+@sem.dialogue_topic_one_dependent graph.rule stage=3
+  when="ground.dialogue_topic_head turn=?turn nominal=?nominal clause=?clause span=?span first=?first start=?head_start head=?head role=?role"
+  when="syntax.nominal id=?nominal count.dependent=1 dependent=?word"
+  when="ground.dialogue_topic_prefix turn=?turn nominal=?nominal occurrence=1 span=?prefix end=?prefix_end next=?first text=?word"
+  when="turn.input id=?turn matches_slice_regex.text=\"?prefix_end ?head_start \\\"[ \\\\\\\\t]+\\\"\""
+  emit="sem.dialogue_topic ref.turn=?turn ref.nominal=?nominal ref.clause=?clause ref.span=?span ref.dependent_span=?prefix words.entity=?word words.entity=?head role=?role"
+
+@sem.dialogue_topic_two_dependents graph.rule stage=3
+  when="ground.dialogue_topic_head turn=?turn nominal=?nominal clause=?clause span=?span first=?first start=?head_start head=?head role=?role"
+  when="syntax.nominal id=?nominal count.dependent=2 first.dependent=?word1 last.dependent=?word2"
+  when="ground.dialogue_topic_prefix turn=?turn nominal=?nominal occurrence=1 span=?prefix1 end=?end1 next=?next text=?word1"
+  when="ground.dialogue_topic_prefix turn=?turn nominal=?nominal occurrence=2 span=?prefix2 start=?start2 end=?end2 next=?first text=?word2"
+  when="turn.lexical_span id=?prefix2 first=?next"
+  when="turn.input id=?turn matches_slice_regex.text=\"?end1 ?start2 \\\"[ \\\\\\\\t]+\\\"\" matches_slice_regex.text=\"?end2 ?head_start \\\"[ \\\\\\\\t]+\\\"\""
+  emit="sem.dialogue_topic ref.turn=?turn ref.nominal=?nominal ref.clause=?clause ref.span=?span ref.dependent_span=?prefix1 ref.dependent_span=?prefix2 words.entity=?word1 words.entity=?word2 words.entity=?head role=?role"
+
+# A single, overt interrogative object gives a possible referential site.
+# This proof cannot license the existing verified-description binding.
+@sem.dialogue_interrogative_object graph.rule stage=2
+  when="dialogue.current"
+  when="sem.mention id=?mention turn=?turn nominal=?nominal span=?span role=referent"
+  when="syntax.clause id=?clause form=interrogative count.subject=1 subject=?subject count.complement=1 complement=?nominal count.verb=1 verb=?verb count.ellipsis=0"
+  when="syntax.nominal id=?subject different.id=?nominal"
+  when="turn.lexical_span id=?span first=?first"
+  when="turn.lexical_span turn=?turn source=?clause field=verb occurrence=1 text=?verb less.last=?first start=?start end=?end"
+  when="turn.input id=?turn matches_slice.text=\"?start ?end ?verb\""
+  when="graph.value_class id=sem.copulas all.member=?copulas"
+  unless="syntax.clause id=?clause inside.fold.verb=?copulas"
+  unless="syntax.clause different.id=?clause"
+  unless="syntax.relation to=?clause"
+  unless="syntax.relation to=?nominal"
+  unless="syntax.relation from=?nominal"
+  unless="sem.mention turn=?turn role=referent different.id=?mention nominal=?other different.nominal=?subject"
+  emit="ground.dialogue_reference_site ref.turn=?turn ref.mention=?mention ref.governor=?clause"

@@ -31,6 +31,9 @@
   rule_world=session-history/availability.sop input_type=session.history_view input_type=session.history_boundary
   internal_type=ground.session_member_available
   rule_world=syntax-to-semantics/reference.sop rule_world=syntax-to-semantics/resolution-state.sop
+  input_type=dialogue.current input_type=dialogue.message input_type=dialogue.circuit input_type=dialogue.history_topic
+  internal_type=ground.dialogue_topic_role internal_type=ground.dialogue_topic_head internal_type=ground.dialogue_topic_prefix
+  internal_type=ground.dialogue_topic_superseded internal_type=ground.dialogue_reference_site output_type=sem.dialogue_topic
   rule_world=syntax-to-semantics/artifact-reference.sop input_type=session.artifact
   rule_world=syntax-to-semantics/supplied-directive.sop rule_world=syntax-to-semantics/publish-supplied-directive.sop
   internal_type=sem.supplied_directive_shape consume_type=sem.supplied_directive_shape output_type=sem.supplied_directive
