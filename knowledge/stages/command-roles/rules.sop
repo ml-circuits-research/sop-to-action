@@ -93,16 +93,3 @@
   when="sem.command_frame_preference id=?preference candidate=?candidate frame=?frame attachment=?attachment"
   when="sem.command_attachment id=?attachment candidate=?candidate kind=preference"
   emit="sem.command_preferred_frame ref.candidate=?candidate ref.frame=?frame ref.attachment=?attachment ref.preference=?preference"
-
-# Every admitted source command retains a goal, including commands without
-# a linguistic frame or independently anchored ports.
-@command_roles.request_goal graph.rule stage=8
-  when="sem.command_candidate id=?candidate turn=?turn clause=?clause"
-  collect="sem.command_port candidate=?candidate as=?ports"
-  collect="sem.command_attachment candidate=?candidate as=?attachments"
-  collect="sem.command_frame_candidate candidate=?candidate as=?frames"
-  collect="sem.command_role_candidate candidate=?candidate as=?roles"
-  collect="sem.command_role_open candidate=?candidate as=?open_roles"
-  collect="sem.command_role_context_option inside.assignment=?roles as=?context"
-  collect="sem.command_preferred_frame candidate=?candidate as=?preferences"
-  emit="sem.request_goal ref.candidate=?candidate ref.turn=?turn ref.clause=?clause refs.port=?ports refs.attachment=?attachments refs.frame=?frames refs.role=?roles refs.open_role=?open_roles refs.context=?context refs.preference=?preferences"

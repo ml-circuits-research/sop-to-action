@@ -6,3 +6,4 @@ export { projectCommandCandidates } from './command-candidate.mjs';
 export { projectCommandRoles } from './command-roles.mjs';
 export { semanticGoalCircuits } from './goal-circuits.mjs';
 export { projectQuestionGoals } from './question-goals.mjs';
+export { interpretSemanticGoals } from './interpret-goals.mjs';

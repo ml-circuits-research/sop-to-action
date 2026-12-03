@@ -1,0 +1,171 @@
+{
+  "portableReplay": {
+    "conversations": 631,
+    "turns": 1358,
+    "digests": {
+      "compressed": "1421814177721ea5f9a15a94f1069cd56456cac230a77997d37f4b802c866658",
+      "unpacked": "98e8ca79c056c57ff0e042be3ef123ff4e0f32297758ef360946a06b8c932b71"
+    }
+  },
+  "projectionDigests": {
+    "baseline": "959235dd85ffe7644a0b42a166b10737b11398cfab0120ac3c549da1924f72c2",
+    "default": "50449e225826b5898e3be53ca6f97ec3b80ad3ae2c0d2ca0c708c14860d87297"
+  },
+  "strategies": {
+    "baseline": {
+      "turns": 1358,
+      "outcomes": {
+        "missing_syntax": 24,
+        "no_licensed_goal": 1120,
+        "goal_hypotheses": 214
+      },
+      "roots": {
+        "sem.command_candidate": 117,
+        "sem.question_candidate": 97
+      },
+      "goalSlicesChecked": 214,
+      "commandGoalsWithContext": 0,
+      "commandContextOptions": 0,
+      "groupingProvenanceRoots": 0,
+      "projectedPlanningOrExecutionWires": 0
+    },
+    "default": {
+      "turns": 1358,
+      "outcomes": {
+        "missing_syntax": 24,
+        "no_licensed_goal": 1120,
+        "goal_hypotheses": 214
+      },
+      "roots": {
+        "sem.command_candidate": 117,
+        "sem.question_candidate": 97
+      },
+      "goalSlicesChecked": 214,
+      "commandGoalsWithContext": 0,
+      "commandContextOptions": 0,
+      "groupingProvenanceRoots": 117,
+      "projectedPlanningOrExecutionWires": 0
+    }
+  },
+  "byPool": {
+    "fixed": {
+      "conversations": 27,
+      "turns": 340,
+      "baseline": {
+        "turns": 340,
+        "outcomes": {
+          "missing_syntax": 0,
+          "no_licensed_goal": 268,
+          "goal_hypotheses": 72
+        },
+        "roots": {
+          "sem.command_candidate": 16,
+          "sem.question_candidate": 56
+        },
+        "goalSlicesChecked": 72,
+        "commandGoalsWithContext": 0,
+        "commandContextOptions": 0,
+        "groupingProvenanceRoots": 0,
+        "projectedPlanningOrExecutionWires": 0
+      },
+      "default": {
+        "turns": 340,
+        "outcomes": {
+          "missing_syntax": 0,
+          "no_licensed_goal": 268,
+          "goal_hypotheses": 72
+        },
+        "roots": {
+          "sem.command_candidate": 16,
+          "sem.question_candidate": 56
+        },
+        "goalSlicesChecked": 72,
+        "commandGoalsWithContext": 0,
+        "commandContextOptions": 0,
+        "groupingProvenanceRoots": 16,
+        "projectedPlanningOrExecutionWires": 0
+      }
+    },
+    "wildbench-100": {
+      "conversations": 10,
+      "turns": 16,
+      "baseline": {
+        "turns": 16,
+        "outcomes": {
+          "missing_syntax": 0,
+          "no_licensed_goal": 16,
+          "goal_hypotheses": 0
+        },
+        "roots": {
+          "sem.command_candidate": 0,
+          "sem.question_candidate": 0
+        },
+        "goalSlicesChecked": 0,
+        "commandGoalsWithContext": 0,
+        "commandContextOptions": 0,
+        "groupingProvenanceRoots": 0,
+        "projectedPlanningOrExecutionWires": 0
+      },
+      "default": {
+        "turns": 16,
+        "outcomes": {
+          "missing_syntax": 0,
+          "no_licensed_goal": 16,
+          "goal_hypotheses": 0
+        },
+        "roots": {
+          "sem.command_candidate": 0,
+          "sem.question_candidate": 0
+        },
+        "goalSlicesChecked": 0,
+        "commandGoalsWithContext": 0,
+        "commandContextOptions": 0,
+        "groupingProvenanceRoots": 0,
+        "projectedPlanningOrExecutionWires": 0
+      }
+    },
+    "wildchat-1m": {
+      "conversations": 594,
+      "turns": 1002,
+      "baseline": {
+        "turns": 1002,
+        "outcomes": {
+          "missing_syntax": 24,
+          "no_licensed_goal": 836,
+          "goal_hypotheses": 142
+        },
+        "roots": {
+          "sem.command_candidate": 101,
+          "sem.question_candidate": 41
+        },
+        "goalSlicesChecked": 142,
+        "commandGoalsWithContext": 0,
+        "commandContextOptions": 0,
+        "groupingProvenanceRoots": 0,
+        "projectedPlanningOrExecutionWires": 0
+      },
+      "default": {
+        "turns": 1002,
+        "outcomes": {
+          "missing_syntax": 24,
+          "no_licensed_goal": 836,
+          "goal_hypotheses": 142
+        },
+        "roots": {
+          "sem.command_candidate": 101,
+          "sem.question_candidate": 41
+        },
+        "goalSlicesChecked": 142,
+        "commandGoalsWithContext": 0,
+        "commandContextOptions": 0,
+        "groupingProvenanceRoots": 101,
+        "projectedPlanningOrExecutionWires": 0
+      }
+    }
+  },
+  "comparison": {
+    "comparableTurns": 1358,
+    "changedRootEvidence": 0
+  },
+  "mechanicalFailures": []
+}

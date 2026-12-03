@@ -51,3 +51,12 @@
 @sem.request_goal.open_role core.slot of=sem.request_goal key=open_role kind=ref type=sem.command_role_open many=true
 @sem.request_goal.context core.slot of=sem.request_goal key=context kind=ref type=sem.command_role_context_option many=true
 @sem.request_goal.preference core.slot of=sem.request_goal key=preference kind=ref type=sem.command_preferred_frame many=true
+@sem.request_goal.grouping core.slot of=sem.request_goal key=grouping kind=ref type=sem.command_goal_grouping
+
+@sem.command_goal_grouping core.type of=sem.command_goal_grouping closed=true
+@sem.command_goal_grouping.mode core.slot of=sem.command_goal_grouping key=mode kind=atom enum=all enum=evidence_first required=true
+
+@ground.command_goal_contextual core.type of=ground.command_goal_contextual closed=true
+@ground.command_goal_contextual.candidate core.slot of=ground.command_goal_contextual key=candidate kind=ref type=sem.command_candidate required=true
+@ground.command_goal_contextual.frame core.slot of=ground.command_goal_contextual key=frame kind=ref type=sem.command_frame_candidate required=true
+@ground.command_goal_contextual.role core.slot of=ground.command_goal_contextual key=role kind=ref type=sem.command_role_candidate required=true

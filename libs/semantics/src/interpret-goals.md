@@ -1,0 +1,34 @@
+# Interpret semantic goals
+
+`interpretSemanticGoals(current, options)` is the isolated semantics library
+entry for a committed current-turn semantic circuit. Pass the original
+`Circuit` or its parsed SOP wires, including the saved syntax, exact lexical
+spans, and any available provenance-backed history inputs. The result contains
+the full `circuit`, its `roots`, and independent `goalCircuits` built from the
+references on each root.
+
+The `status` comes from the returned `sem.interpretation_outcome` wire, also
+available as `outcome`. It is `goal_hypotheses` when the rules produced a goal,
+`no_licensed_goal` when saved syntax yielded no supported goal, or
+`missing_syntax` when the current turn had no saved syntax. Every outcome
+retains the input, including the source text. A goal can preserve an unknown
+verb, opaque tail, unresolved argument, or unanswered question.
+The supported forms come from the [command candidate rules](command-candidate.md)
+and [direct question rules](question-goals.md).
+
+| Strategy | Command evidence |
+| --- | --- |
+| `evidence-first` (default) | Retains anchored command candidates, grammatical ports, and scope-checked attachments. An individual goal adds only the role assignments and frame hypotheses directly supported by its provenance-backed history options. |
+| `baseline` | Keeps the grammatical evidence and command goals with an empty linguistic frame catalog. |
+| `linguistic-frames` | Adds the [default linguistic catalog](command-roles.md) wherever applicable, including role candidates, open requirements, and eligible history options. This strategy accepts a local interpretive `preference`. |
+
+An evidence-first command goal cites the installed `sem.command_goal_grouping`
+policy. Its history options also link the specific role, source, and witness
+that support their inclusion.
+
+The default is conservative because a [paired blinded review](../eval/command-roles/review-sol.json)
+of eight selected command excerpts gave the frame-enriched presentation three
+lower fidelity ratings, five unchanged ratings, and zero higher ratings.
+Seven reviewed goals had frames and one was frameless. The sample contained
+no history-backed role options. These judgments apply to the reviewed excerpts
+and give neither an overall accuracy estimate nor a test of history options.

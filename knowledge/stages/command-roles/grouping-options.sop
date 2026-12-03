@@ -1,0 +1,2 @@
+@command.goal_grouping.all sem.command_goal_grouping mode=all
+@command.goal_grouping.evidence_first sem.command_goal_grouping mode=evidence_first

@@ -9,6 +9,7 @@ import { historyTurnInput, parseHistoryPolicy } from '../../memory/src/history-i
 import { sessionFrame } from '../../memory/src/session-frame.mjs';
 import { compileWireProgram } from '../../../src/runtime/program.mjs';
 import { createDialogueSemantics } from '../src/dialogue.mjs';
+import { interpretSemanticGoals } from '../src/interpret-goals.mjs';
 import { projectCommandCandidates, projectCommandRoles, semanticGoalCircuits } from '../src/index.mjs';
 
 const read = (text, sop) => ({ text, parse: { sop } });
@@ -34,6 +35,28 @@ function project(conversation, request, focus) {
   const current = conversation.turn({ ...request, focus });
   const [goal] = semanticGoalCircuits(projectCommandRoles(projectCommandCandidates(current.semantics.wires)));
   assert.ok(goal, 'the user request survives independently of contextual options');
+  const result = interpretSemanticGoals(current.semantics.wires);
+  const [preferred] = result.goalCircuits;
+  const [root] = result.roots;
+  const grouping = preferred.get(attrFirst(root, 'grouping'));
+  assert.equal(grouping.type, 'sem.command_goal_grouping');
+  assert.equal(attrFirst(grouping, 'mode'), 'evidence_first');
+  assert.deepEqual(preferred.byType('sem.command_port'), goal.byType('sem.command_port'));
+  const context = goal.byType('sem.command_role_context_option');
+  assert.deepEqual(preferred.byType('sem.command_role_context_option'), context);
+  assert.deepEqual(preferred.byType('sem.command_role_open'), []);
+  if (context.length) {
+    assert.deepEqual(preferred.byType('sem.command_role_candidate').map(wire => wire.id),
+      [...new Set(context.map(option => attrFirst(option, 'assignment')))]);
+    for (const option of context) {
+      for (const slot of ['source', 'witness']) {
+        const id = attrFirst(option, slot);
+        assert.deepEqual(preferred.get(id), goal.get(id));
+      }
+    }
+  } else {
+    assert.deepEqual(preferred.byType('sem.command_frame_candidate'), []);
+  }
   return goal;
 }
 
@@ -54,13 +77,13 @@ for (const storage of ['memory', 'sqlite']) {
     }
     const runtime = createDialogueSemantics({ knowledgeStore: null });
     t.after(() => runtime.close());
-    function scenario(session, verb, object) {
+    function scenario(session, verb, object, request = command(verb, object)) {
       const conversation = runtime.createConversation(session);
       conversation.turn(neutral);
       conversation.turn(neutral);
       const remembered = historyTurnInput({ history, sessionId: session, policy, carryTypes, validator });
       assert.equal(remembered.number, 3);
-      return project(conversation, command(verb, object), remembered.wires);
+      return project(conversation, request, remembered.wires);
     }
     for (const [verb, expected] of [['Translate', 'session.artifact'], ['Rewrite', 'session.artifact'], ['Find', 'session.focus']]) {
       const goal = scenario('active', verb, 'it');
@@ -74,6 +97,11 @@ for (const storage of ['memory', 'sqlite']) {
       assert.equal(goal.get(attrFirst(witness, 'view')).type, 'session.history_view');
       assert.equal(scenario('reset', verb, 'it').byType('sem.command_role_context_option').length, 0);
     }
+    const withLanguage = scenario('active', 'Translate', 'it', read('Translate it into French.',
+      '@c syntax.clause form=imperative verb="Translate" complement=$n\n'
+      + '@n syntax.nominal head="it"\n@language syntax.nominal head="French"\n'
+      + '@into syntax.relation from=$c to=$language marker="into"'));
+    assert.equal(withLanguage.byType('sem.command_role_candidate').length, 2);
     assert.equal(scenario('active', 'Translate', 'grain').byType('sem.command_role_context_option').length, 0);
     assert.equal(scenario('active', 'Create', 'it').byType('sem.command_role_context_option').length, 0);
   });

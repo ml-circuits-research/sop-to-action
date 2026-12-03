@@ -27,6 +27,8 @@ The controlled readings are authored. Natural replay records exposure on saved s
 
 ## Paired Sol judgment
 
+The paired receipt and packet refer to the original role projection. The later default groups only context-backed role hypotheses. Its separate replay checks the default and grammatical baseline on the same inputs, retaining the grouping policy as provenance. [Reviewed implementation](https://github.com/ml-circuits-research/sop-to-action/tree/6a7852a/knowledge/stages/command-roles) · [Default strategy replay](../interpret-goals/README.md)
+
 | Variant | Adequate | Partial | Inadequate | Preferred |
 | --- | ---: | ---: | ---: | ---: |
 | Command candidate | 3 | 5 | 0 | 4 |

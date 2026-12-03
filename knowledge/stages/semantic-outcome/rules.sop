@@ -1,0 +1,18 @@
+# The adapter inventories the typed syntax carried by the current turn.
+@semantic_outcome.missing graph.rule
+  when="ground.semantic_interpretation_input turn=?turn count.syntax=0"
+  emit="sem.interpretation_outcome ref.turn=?turn status=missing_syntax"
+
+@semantic_outcome.no_goal graph.rule
+  when="ground.semantic_interpretation_input turn=?turn all.syntax=?syntax"
+  unless="ground.semantic_interpretation_input turn=?turn count.syntax=0"
+  unless="sem.request_goal turn=?turn"
+  collect="syntax.clause as=?clauses"
+  emit="sem.interpretation_outcome ref.turn=?turn status=no_licensed_goal refs.syntax=?syntax refs.clause=?clauses"
+
+@semantic_outcome.goals graph.rule
+  when="ground.semantic_interpretation_input turn=?turn all.syntax=?syntax"
+  when="sem.request_goal turn=?turn"
+  collect="syntax.clause as=?clauses"
+  collect="sem.request_goal turn=?turn as=?goals"
+  emit="sem.interpretation_outcome ref.turn=?turn status=goal_hypotheses refs.syntax=?syntax refs.clause=?clauses refs.goal=?goals"

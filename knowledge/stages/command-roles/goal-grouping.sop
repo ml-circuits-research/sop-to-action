@@ -1,0 +1,32 @@
+# The evidence-first grouping links only frames and roles with history
+# evidence for this command. All licensed grammatical evidence stays linked.
+@command_roles.contextual_assignment graph.rule stage=8
+  when="sem.command_goal_grouping mode=evidence_first"
+  when="sem.command_role_context_option assignment=?role"
+  when="sem.command_role_candidate id=?role candidate=?candidate frame=?frame"
+  when="sem.command_frame_candidate id=?hypothesis candidate=?candidate frame=?frame"
+  emit="ground.command_goal_contextual ref.candidate=?candidate ref.frame=?hypothesis ref.role=?role"
+
+@command_roles.evidence_first_goal graph.rule stage=9
+  when="sem.command_goal_grouping id=?grouping mode=evidence_first"
+  when="sem.command_candidate id=?candidate turn=?turn clause=?clause"
+  collect="sem.command_port candidate=?candidate as=?ports"
+  collect="sem.command_attachment candidate=?candidate as=?attachments"
+  collect="ground.command_goal_contextual candidate=?candidate project=frame as=?frames"
+  collect="ground.command_goal_contextual candidate=?candidate project=role as=?roles"
+  collect="sem.command_role_context_option inside.assignment=?roles as=?context"
+  emit="sem.request_goal ref.candidate=?candidate ref.turn=?turn ref.clause=?clause refs.port=?ports refs.attachment=?attachments refs.frame=?frames refs.role=?roles refs.context=?context ref.grouping=?grouping"
+
+# Every admitted source command retains a goal, including commands without
+# a linguistic frame or independently anchored ports.
+@command_roles.request_goal graph.rule stage=9
+  when="sem.command_goal_grouping mode=all"
+  when="sem.command_candidate id=?candidate turn=?turn clause=?clause"
+  collect="sem.command_port candidate=?candidate as=?ports"
+  collect="sem.command_attachment candidate=?candidate as=?attachments"
+  collect="sem.command_frame_candidate candidate=?candidate as=?frames"
+  collect="sem.command_role_candidate candidate=?candidate as=?roles"
+  collect="sem.command_role_open candidate=?candidate as=?open_roles"
+  collect="sem.command_role_context_option inside.assignment=?roles as=?context"
+  collect="sem.command_preferred_frame candidate=?candidate as=?preferences"
+  emit="sem.request_goal ref.candidate=?candidate ref.turn=?turn ref.clause=?clause refs.port=?ports refs.attachment=?attachments refs.frame=?frames refs.role=?roles refs.open_role=?open_roles refs.context=?context refs.preference=?preferences"
