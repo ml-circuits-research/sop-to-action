@@ -1,3 +1,6 @@
 @native_relation_hint.policy sem.native_relation_hint_policy
   minimum_similarity=0.5 max_peers=16 max_edges=32 max_routes=8
+  max_anchors=16 anchor_rank_direction=1 scan_limit=128 candidate_source=route
+  rank_field=shared_anchors rank_direction=-1 rank_field=peer rank_direction=1
+  max_hints_per_route=3 hint_rank_field=similarity hint_rank_direction=-1 hint_rank_field=peer hint_rank_direction=1
   mode=$mode.exploratory

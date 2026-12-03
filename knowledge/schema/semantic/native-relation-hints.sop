@@ -1,9 +1,18 @@
 @sem.native_relation_hint_policy core.type of=sem.native_relation_hint_policy closed=true
 @sem.native_relation_hint_policy.mode core.slot of=sem.native_relation_hint_policy key=mode kind=ref type=kb.relational_hint_mode required=true
 @sem.native_relation_hint_policy.minimum_similarity core.slot of=sem.native_relation_hint_policy key=minimum_similarity kind=number required=true
+@sem.native_relation_hint_policy.max_hints_per_route core.slot of=sem.native_relation_hint_policy key=max_hints_per_route kind=integer min=1 max=64 required=true
+@sem.native_relation_hint_policy.hint_rank_field core.slot of=sem.native_relation_hint_policy key=hint_rank_field kind=atom enum=similarity enum=peer many=true required=true
+@sem.native_relation_hint_policy.hint_rank_direction core.slot of=sem.native_relation_hint_policy key=hint_rank_direction kind=integer min=-1 max=1 many=true required=true
 @sem.native_relation_hint_policy.max_peers core.slot of=sem.native_relation_hint_policy key=max_peers kind=integer min=1 max=64 required=true
 @sem.native_relation_hint_policy.max_edges core.slot of=sem.native_relation_hint_policy key=max_edges kind=integer min=1 max=99 required=true
 @sem.native_relation_hint_policy.max_routes core.slot of=sem.native_relation_hint_policy key=max_routes kind=integer min=1 max=32 required=true
+@sem.native_relation_hint_policy.max_anchors core.slot of=sem.native_relation_hint_policy key=max_anchors kind=integer min=1 max=99 required=true
+@sem.native_relation_hint_policy.anchor_rank_direction core.slot of=sem.native_relation_hint_policy key=anchor_rank_direction kind=integer min=-1 max=1 required=true
+@sem.native_relation_hint_policy.scan_limit core.slot of=sem.native_relation_hint_policy key=scan_limit kind=integer min=1 max=1024 required=true
+@sem.native_relation_hint_policy.candidate_source core.slot of=sem.native_relation_hint_policy key=candidate_source kind=atom enum=route required=true
+@sem.native_relation_hint_policy.rank_field core.slot of=sem.native_relation_hint_policy key=rank_field kind=atom enum=shared_anchors enum=peer many=true required=true
+@sem.native_relation_hint_policy.rank_direction core.slot of=sem.native_relation_hint_policy key=rank_direction kind=integer min=-1 max=1 many=true required=true
 
 @ground.native_relation_hint_route core.type of=ground.native_relation_hint_route closed=true
 @ground.native_relation_hint_route.goal core.slot of=ground.native_relation_hint_route key=goal kind=ref type=sem.request_goal required=true

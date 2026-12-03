@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { Circuit } from '../../kernel/src/circuit.mjs';
 import { loadGraphRules, runGraphProgram } from '../../kernel/src/graph-rules.mjs';
 import { SchemaValidator } from '../../kernel/src/schema-validator.mjs';
-import { attrFirst as field, parseSop } from '../../kernel/src/sop.mjs';
+import { attrFirst as field, attrValues, parseSop } from '../../kernel/src/sop.mjs';
 import { dataArray } from './syntax-goals.mjs';
 
 const world = name => new URL('../../../knowledge/' + name + '.sop', import.meta.url);
@@ -18,15 +18,21 @@ const minimum = Number(field(policy, 'minimum_similarity'));
 const maxPeers = Number(field(policy, 'max_peers'));
 const maxEdges = Number(field(policy, 'max_edges'));
 const maxRoutes = Number(field(policy, 'max_routes'));
+const maxAnchors = Number(field(policy, 'max_anchors'));
+const scanLimit = Number(field(policy, 'scan_limit'));
+const anchorDirection = Number(field(policy, 'anchor_rank_direction'));
+const maxHints = Number(field(policy, 'max_hints_per_route'));
 if (!schema.validate([policy, ...modes], { strictUnknownTypes: true }).ok
-    || !(minimum > 0 && minimum <= 1)) throw new Error('Invalid native relation hint policy');
+    || !(minimum > 0 && minimum <= 1) || Math.abs(anchorDirection) !== 1 || maxHints > maxPeers) {
+  throw new Error('Invalid native relation hint policy');
+}
 
 function readProfile(store, subject, source) {
   const edges = store.neighbors(subject, { source, limit: maxEdges + 1 });
   if (!Array.isArray(edges) || edges.length > maxEdges || edges.some(edge => edge?.type !== 'kb.edge')) return [];
   if (!schema.validate(edges, { strictUnknownTypes: true }).ok) return [];
   return edges.every(edge => field(edge, 'subject') === subject && field(edge, 'source') === source
-      && field(edge, 'source_id').trim() && field(edge, 'predicate').trim())
+      && field(edge, 'source_id').trim() && field(edge, 'predicate').trim() && field(edge, 'object').trim())
     ? edges : [];
 }
 
@@ -41,13 +47,57 @@ function similarity(subjectEdges, peerEdges, predicate) {
 
 const citations = edges => [...new Set(edges.map(edge => field(edge, 'source_id')))].sort();
 
+const compare = (left, right) => left < right ? -1 : left > right ? 1 : 0;
+
+function ranking(fieldKey, directionKey) {
+  const keys = attrValues(policy, fieldKey);
+  const directions = attrValues(policy, directionKey).map(Number);
+  if (keys.length !== directions.length || new Set(keys).size !== keys.length
+      || directions.some(sign => Math.abs(sign) !== 1)) throw new Error('Invalid native relation hint rank order');
+  return (left, right) => {
+    for (const [index, key] of keys.entries()) {
+      const order = compare(left[key], right[key]);
+      if (order) return order * directions[index];
+    }
+    return 0;
+  };
+}
+const comparePeers = ranking('rank_field', 'rank_direction');
+const compareHints = ranking('hint_rank_field', 'hint_rank_direction');
+
+function indexedCandidates(store, edges, subject, predicate, source) {
+  if (typeof store.incomingPeerSubjects !== 'function') return [];
+  const anchors = new Map();
+  for (const edge of edges) {
+    const relation = field(edge, 'predicate');
+    const object = field(edge, 'object');
+    if (relation !== predicate) anchors.set(JSON.stringify([relation, object]), [relation, object]);
+  }
+  const counts = new Map();
+  const selected = [...anchors].sort(([left], [right]) => compare(left, right) * anchorDirection).slice(0, maxAnchors);
+  for (const [, [relation, object]] of selected) {
+    const peers = store.incomingPeerSubjects(object, relation, { requiredPredicate: predicate, source, scanLimit });
+    if (!Array.isArray(peers) || peers.length > scanLimit || peers.some(peer => typeof peer !== 'string' || !peer.trim())) continue;
+    for (const peer of new Set(peers)) {
+      if (peer !== subject) counts.set(peer, (counts.get(peer) ?? 0) + 1);
+    }
+  }
+  return [...counts].map(([peer, shared_anchors]) => ({ peer, shared_anchors }))
+    .sort(comparePeers).slice(0, maxPeers).map(({ peer }) => peer);
+}
+
+
 /** A source-local retrieval suggestion alongside a previously verified native reading. */
-export function nativeRelationHints(circuit, store, modeId, peers = []) {
+export function nativeRelationHints(circuit, store, modeId, peers) {
   const mode = modes.find(wire => wire.id === modeId);
   if (!mode) throw new TypeError('Unknown native relation hint mode');
-  if (!Array.isArray(peers) || peers.length > maxPeers) throw new TypeError('Invalid native relation hint peer panel');
-  const candidates = [...new Set(dataArray(peers))];
-  if (candidates.some(peer => typeof peer !== 'string' || !peer.trim())) throw new TypeError('Invalid native relation hint peer panel');
+  let explicit;
+  if (peers !== undefined) {
+    if (!Array.isArray(peers) || peers.length > maxPeers) throw new TypeError('Invalid native relation hint peer panel');
+    explicit = [...new Set(dataArray(peers))];
+    if (explicit.some(peer => typeof peer !== 'string' || !peer.trim())) throw new TypeError('Invalid native relation hint peer panel');
+    explicit.sort();
+  }
 
   const hints = [];
   function freeAddress(id) {
@@ -59,7 +109,7 @@ export function nativeRelationHints(circuit, store, modeId, peers = []) {
   selectedPolicy.attrs.mode = ['$' + selectedMode.id];
   const routeType = 'ground.native_relation_hint_route';
   const seed = [...circuit.wires, selectedPolicy, selectedMode];
-  const routes = store?.graphAvailable && candidates.length
+  const routes = store?.graphAvailable && (explicit ? explicit.length : typeof store.incomingPeerSubjects === 'function')
     ? runGraphProgram(seed, rules, { addressScope: 'native_relation_hint' })
       .firings.flatMap(firing => firing.produced).filter(wire => wire.type === routeType)
     : [];
@@ -70,17 +120,21 @@ export function nativeRelationHints(circuit, store, modeId, peers = []) {
     if (!cache.has(key)) cache.set(key, readProfile(store, subject, source));
     return cache.get(key);
   }
-  candidates.sort();
   for (const route of routes.length <= maxRoutes ? routes : []) {
     const [goal, receipt, subject, predicate, source] = ['goal', 'receipt', 'subject', 'predicate', 'source']
       .map(slot => field(route, slot));
     const subjectEdges = profile(subject, source);
     if (!subjectEdges.length) continue;
-    for (const [index, peer] of candidates.entries()) {
+    const candidates = explicit ?? indexedCandidates(store, subjectEdges, subject, predicate, source);
+    const ranked = [];
+    for (const peer of candidates) {
       if (peer === subject) continue;
       const peerEdges = profile(peer, source);
       const score = similarity(subjectEdges, peerEdges, predicate);
-      if (score < minimum) continue;
+      if (score >= minimum) ranked.push({ peer, similarity: score, peerEdges });
+    }
+    ranked.sort(compareHints);
+    for (const [index, { peer, similarity: score, peerEdges }] of ranked.slice(0, maxHints).entries()) {
       hints.push(makeWire(freeAddress(route.id + '.' + (index + 1)), 'sem.native_relation_hint', {
         policy: selectedPolicy.id, goal, receipt, subject, predicate, source, peer, similarity: score,
         subject_source_id: citations(subjectEdges), peer_source_id: citations(peerEdges),

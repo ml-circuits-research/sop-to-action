@@ -23,6 +23,7 @@ export function graphIndex(db) {
   const source = db.prepare('SELECT source,prefix FROM graph_sources WHERE id=?');
   const sourceByName = db.prepare('SELECT id FROM graph_sources WHERE source=?');
   const query = new Map();
+  let indexedPeers;
   const circuit = new Circuit();
   const bound = (n, max) => {
     if (!Number.isSafeInteger(n) || n < 1 || n > max) throw new RangeError('Invalid graph query budget');
@@ -43,6 +44,25 @@ export function graphIndex(db) {
       if (label !== undefined) return label;
       const rows = displays.all(id);
       return rows.length === 1 ? rows[0].display : undefined;
+    },
+    incomingPeerSubjects(object, predicate, { requiredPredicate, source: sourceName, scanLimit }) {
+      bound(scanLimit, 1024);
+      const objectId = find.get(...splitTerm(object))?.id;
+      const predicateId = find.get(...splitTerm(predicate))?.id;
+      const requiredId = find.get(...splitTerm(requiredPredicate))?.id;
+      const sourceId = sourceByName.get(sourceName)?.id;
+      if ([objectId, predicateId, requiredId, sourceId].includes(undefined)) return [];
+      // Bound the raw index range before source filtering or checking the target predicate.
+      indexedPeers ??= db.prepare(`
+        WITH prefix AS MATERIALIZED (
+          SELECT s, src FROM edge INDEXED BY edge_in WHERE o=? AND p=? ORDER BY rowid LIMIT ?
+        )
+        SELECT DISTINCT prefix.s FROM prefix WHERE src=? AND EXISTS (
+          SELECT 1 FROM (
+            SELECT src FROM edge INDEXED BY edge_out WHERE s=prefix.s AND p=? ORDER BY rowid LIMIT ?
+          ) observed WHERE observed.src=prefix.src
+        )`);
+      return indexedPeers.all(objectId, predicateId, scanLimit, sourceId, requiredId, scanLimit).map(row => name.get(row.s).iri);
     },
     neighbors(iri, { predicate, source: sourceName, incoming = false, limit = 8 } = {}) {
       const id = find.get(...splitTerm(iri))?.id;

@@ -1,5 +1,5 @@
 @native_relation_hint.route graph.rule
-  when="sem.native_relation_hint_policy mode=?mode"
+  when="sem.native_relation_hint_policy mode=?mode candidate_source=route"
   when="kb.relational_hint_mode id=?mode use=hypothetical_analogy direction=outgoing"
   when="sem.native_relation_assessment scope=?scope status=open"
   when="sem.native_relation_request id=?request scope=?scope"

@@ -102,6 +102,7 @@ export function openKnowledgeStore({ storage = 'sqlite', path, records = [], edg
       sopCatalog: version === 2 ? sqliteSopCatalog(db) : memorySopCatalog([]),
       resolve(label, limit = 8, namespace, scope) { queryOptions(limit); return graph?.resolve(label, limit, namespace, scope) ?? []; },
       displayLabel(iri) { return graph?.displayLabel(iri); },
+      incomingPeerSubjects(object, predicate, options) { return graph?.incomingPeerSubjects(object, predicate, options) ?? []; },
       neighbors(iri, options = {}) { queryOptions(options.limit ?? 8); return graph?.neighbors(iri, options) ?? []; },
       lookup(label, { relation, source, limit = 10 } = {}) {
         queryOptions(limit);
