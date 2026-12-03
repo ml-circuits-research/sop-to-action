@@ -1,0 +1,58 @@
+{
+  "inputs": {
+    "compressed": "1421814177721ea5f9a15a94f1069cd56456cac230a77997d37f4b802c866658",
+    "unpacked": "98e8ca79c056c57ff0e042be3ef123ff4e0f32297758ef360946a06b8c932b71"
+  },
+  "projectionDigest": "50449e225826b5898e3be53ca6f97ec3b80ad3ae2c0d2ca0c708c14860d87297",
+  "openingBindings": {
+    "byKind": {
+      "proposition_truth": 39,
+      "unknown_value": 73,
+      "imperative": 188,
+      "second_person_modal": 12
+    },
+    "byRejection": {
+      "no_direct_clause": 305,
+      "no_direct_opening": 351,
+      "unproved_or_competing_question_target": 18,
+      "quotation_or_supplied_source": 115,
+      "no_source_opening": 11,
+      "opening_not_anchored": 6,
+      "reader_alignment_unverified": 2
+    },
+    "byRemainder": {
+      "no_other_clause": 44,
+      "other_clauses_unresolved": 268
+    },
+    "overlap": {
+      "neither_projects": 287,
+      "scoped_matches_opening": 6,
+      "governing_matches_opening": 19
+    },
+    "byPool": {
+      "fixed": {
+        "proposition_truth": 29,
+        "unknown_value": 32,
+        "imperative": 15,
+        "second_person_modal": 2
+      },
+      "wildbench-100": {
+        "imperative": 1
+      },
+      "wildchat-1m": {
+        "unknown_value": 41,
+        "imperative": 172,
+        "second_person_modal": 10,
+        "proposition_truth": 10
+      }
+    },
+    "otherDirectFormPresent": 98,
+    "repairedByPriorExperimentOnly": 2,
+    "turns": 1120
+  },
+  "privateReview": {
+    "selected": 11,
+    "packetDigest": "3821d54faf63e8c871b7845e33679273183611d5fac53e759c87b1a498b50255",
+    "keyDigest": "917ace6b682f26f742e5c609418df854ddca09f943138e0f530e92a98ebacfa6"
+  }
+}

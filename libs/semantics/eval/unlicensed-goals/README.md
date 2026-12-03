@@ -46,3 +46,26 @@ The optional private packet selects 12 short excerpts from distinct conversation
 Sol judged ten excerpts to contain a current request and two to describe completed or speaker-owned work. One of the two could pragmatically ask to pause. Among the requests, a revision left its target uncertain, a causal question left its entity ambiguous, and a question with accompanying options left a possible separate request unresolved. [Scrubbed judgments](review-sol.json)
 
 Several excerpts contained one governing act alongside coordinated arguments, framing, an embedded question, or a dependent constraint. These cases motivate retaining one evidenced request with its argument and constraint structure even when the turn has multiple clauses. Other cases need support for elliptical or noncanonical questions or earlier context. After decoding the held key, the no-measured-anchor pair and the linked-direct-form-only pair each contained one request and one turn without a clear request. The other four pairs contained requests. Clause form and source cues can guide sampling and candidate discovery while leaving the intent decision open. The sample is stratified by visible cues and has no sampling weights, so the judgments describe these excerpts only.
+
+## Opening bindings with unresolved remainder
+
+```sh
+node libs/semantics/eval/unlicensed-goals/run.mjs --opening-bindings
+node libs/semantics/eval/unlicensed-goals/run.mjs --opening-bindings --private-evidence
+```
+
+This diagnostic checks each canonical abstention for one source-initial binding. It validates the original reader alignment, excludes quoted and recognized supplied material, and requires an opening witness owned by an ungoverned, uncoordinated matrix clause. An imperative needs its own initial verb and no subject, auxiliary, negation, ellipsis or discourse marker. An interrogative needs a question mark at the first hard punctuation boundary. The existing wh and polar target rules run over lexical spans before that boundary with a diagnostic scope seed. A second-person modal keeps the question/request ambiguity. An attached clause, fragment, noun list or another imperative may remain unresolved. The experiment emits aggregate observations only.
+
+| Opening binding | Turns |
+| --- | ---: |
+| Imperative | 188 |
+| Wh question | 73 |
+| Polar question | 39 |
+| Second-person modal | 12 |
+| **Total** | **312** |
+
+The 312 turns include 233 WildChat, one WildBench and 78 fixed benchmark turns. There are 268 turns with additional clauses, including 98 with another imperative or interrogative parser label. The governing experiment projects the same opening on 19 turns and the scoped experiment on six. Neither experiment projects a goal on 287 of the measured turns. Two turns outside the opening criterion receive an earlier experimental goal. [Aggregate receipt](opening-bindings.json)
+
+A bounded partial interpretation can retain the exact opening clause and verb, and the independently grounded question target when present. It should preserve the full original turn and mark remaining clauses and uncovered source as unresolved. A polar binding asks about a proposition and a modal binding can leave communicative intent open. Neither licenses a separate request from an embedded or later imperative label. Even a single-clause reading can omit essential detail or leave argument roles unlicensed. These counts measure source-bound opportunities, with no estimate of goal accuracy or execution readiness.
+
+The owner-only spot check sampled six exposed openings and five withheld controls from distinct conversations. All six exposed examples supported the broad act. Each also carried a more specific object, condition, audience or requested detail that the opening alone did not establish. Four withheld controls contained a plausible request despite initial framing, elliptical syntax or a backward reference. The fifth reported completed work. This local, purposive check identifies fidelity limits and counterexamples to treating abstention as absence of a request. It cannot estimate error rates. The receipt records hashes for the screened packet and the separate selection key.

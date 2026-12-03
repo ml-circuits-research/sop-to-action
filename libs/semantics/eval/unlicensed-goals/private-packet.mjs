@@ -95,3 +95,34 @@ export function writePrivatePacket(eligible) {
     packetDigest: digest(content), heldKeyDigest: digest(heldKey),
   };
 }
+
+export function writeOpeningPacket(eligible) {
+  const ranked = eligible.filter(entry => !/\bbattle\b/iu.test(entry.source)).sort((left, right) => left.score.localeCompare(right.score));
+  const selected = [];
+  const lanes = [
+    ['imperative', 2], ['unknown_value', 2], ['proposition_truth', 1], ['second_person_modal', 1],
+    ['no_direct_opening', 2], ['unproved_or_competing_question_target', 1], ['no_direct_clause', 2],
+  ];
+  for (const [lane, count] of lanes) {
+    for (let i = 0; i < count; i++) {
+      const next = ranked.find(entry => entry.lane === lane
+        && !selected.some(previous => previous.key === entry.key || previous.source === entry.source));
+      if (next) selected.push(next);
+    }
+  }
+  selected.sort((left, right) => left.score.localeCompare(right.score));
+  const content = JSON.stringify({
+    cases: selected.map(({ source }, index) => ({ case: 'O' + (index + 1), source })),
+  }, null, 2) + '\n';
+  const key = JSON.stringify(Object.fromEntries(selected.map(({ lane, clauseCount }, index) => [
+    'O' + (index + 1), { lane, clauseCount },
+  ])), null, 2) + '\n';
+  mkdirSync(cache, { recursive: true, mode: 0o700 });
+  chmodSync(cache, 0o700);
+  for (const [name, bytes] of [['opening-packet.json', content], ['opening-key.json', key]]) {
+    const file = new URL(name, cache);
+    writeFileSync(file, bytes, { mode: 0o600 });
+    chmodSync(file, 0o600);
+  }
+  return { selected: selected.length, packetDigest: digest(content), keyDigest: digest(key) };
+}

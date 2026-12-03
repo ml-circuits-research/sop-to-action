@@ -5,10 +5,13 @@ import { attrFirst as field, attrValues as values, formatSop } from '../../../ke
 import { createDialogueSemantics } from '../../src/dialogue.mjs';
 import { interpretSemanticGoals } from '../../src/interpret-goals.mjs';
 import { loadNaturalDialogues } from '../natural-dialogues/inputs.mjs';
-import { reviewEntry, writePrivatePacket } from './private-packet.mjs';
+import { measureOpening, openingMeasurement } from './opening-bindings.mjs';
+import { reviewEntry, writeOpeningPacket, writePrivatePacket } from './private-packet.mjs';
 
 const modes = process.argv.slice(2);
-assert.ok(!modes.length || modes.length === 1 && modes[0] === '--private-evidence');
+assert.ok(modes.length <= 2 && new Set(modes).size === modes.length
+  && modes.every(mode => ['--private-evidence', '--opening-bindings'].includes(mode)));
+const openingReport = modes.includes('--opening-bindings') ? openingMeasurement() : null;
 const forms = new Set(['declarative', 'fragment', 'imperative', 'interrogative', 'nonfinite']);
 const digest = createHash('sha256');
 const [compressed, unpacked] = readFileSync(new URL('../natural-dialogues/inputs.sha256', import.meta.url),
@@ -161,9 +164,13 @@ try {
         digest.update(ordinal + '\0' + formatSop(added) + '\0');
         const observation = result.status === 'no_licensed_goal'
           ? observe(result.circuit, result.outcome, row.text) : null;
-        if (observation && modes.length) {
+        const opening = observation && openingReport
+          ? measureOpening(openingReport, result.circuit, result.outcome, semantics.wires, pool) : null;
+        if (observation && modes.includes('--private-evidence')) {
           const entry = reviewEntry({ key, index, text: row.text, observation });
-          if (entry) eligible.push(entry);
+          if (entry) eligible.push(opening ? {
+            ...entry, lane: opening.kind ?? opening.rejection, clauseCount: observation.descriptors.length,
+          } : entry);
         }
         for (const target of [totals, group]) record(target, result.status, observation, index);
       } catch {
@@ -178,7 +185,15 @@ assert.equal(totals.conversations, 631);
 assert.equal(totals.turns, 1358);
 assert.equal(Object.values(totals.clauseShape).reduce((sum, count) => sum + count, 0), totals.outcomes.no_licensed_goal);
 assert.equal(Object.values(totals.sourceAnchorTier).reduce((sum, count) => sum + count, 0), totals.outcomes.no_licensed_goal);
+if (openingReport) {
+  const sum = bucket => Object.values(bucket).reduce((total, count) => total + count, 0);
+  assert.equal(openingReport.turns, totals.outcomes.no_licensed_goal);
+  assert.equal(sum(openingReport.byKind) + sum(openingReport.byRejection), openingReport.turns);
+  assert.equal(sum(openingReport.byRemainder), sum(openingReport.byKind));
+  assert.equal(sum(openingReport.overlap), sum(openingReport.byKind));
+}
 console.log(JSON.stringify({
   inputs: { compressed, unpacked }, projectionDigest: digest.digest('hex'), totals, byPool,
-  ...(modes.length ? { privateReview: writePrivatePacket(eligible) } : {}),
+  ...(openingReport ? { openingBindings: openingReport } : {}),
+  ...(modes.includes('--private-evidence') ? { privateReview: openingReport ? writeOpeningPacket(eligible) : writePrivatePacket(eligible) } : {}),
 }, null, 2));
