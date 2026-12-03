@@ -24,3 +24,20 @@ The 1,130 roots retain 1,230 unresolved clause occurrences at their own scope, i
 These are structural measurements over saved native syntax. The gate leaves speech-act and argument meanings unresolved and gives no estimate of semantic fidelity. [Frozen aggregate receipt](receipt.json)
 
 The older surface experiments keep their named profiles in the separate legacy entry and retain their original denominators.
+
+## Input-first Markdown cases
+
+Run the [112 Markdown cases](cases/) directly from the repository root.
+
+```sh
+node libs/semantics/eval/syntax-only/cases.mjs
+node libs/semantics/eval/syntax-only/cases.mjs --verify-source
+```
+
+Each file contains `Context`, `Request`, and `Result`. Context uses up to four earlier saved native user circuits with their original message positions. The frozen reader pack lacks native assistant readings, so assistant positions stay absent. Request holds the current saved native syntax. The runner constructs the text-free current identity from the heading. Result defines structural acceptance criteria derived from the fixture syntax. These cases contain no generated reply or expected semantic circuit.
+
+The optional source check rebuilds the selection in memory from the [checksummed formalizer pack](../natural-dialogues/inputs.sha256) and compares every file. The selection covers all 26 repository-authored fixed scenarios. It excludes the fixed scenario marked as an external adaptation and every external replay pool. Cases are stratified by input clause structure and context availability, with hashed scenario and turn identifiers as tie-breakers. The builder and runner both check for duplicate current syntax after normalizing addresses and wire order. Use `--write` to regenerate the selected Markdown files from the same snapshots.
+
+The 112 cases include 89 with earlier syntax and 281 earlier frame occurrences. They cover 14 multiple-matrix turns, 14 matrices with clause attachment, 12 turns with coordinated request forms and no independent matrix, and 38 turns with no licensed goal overall. The runner verifies 88 structural hypotheses and nine historical options across six cases. One case also has a local option. The zero-frame comparison preserves roots, sites, local options, and local preferences. Any historical option must cite the original clause and port within an actual earlier frame.
+
+The source scenarios span factual questions, creative revision, instructional sequences, calculation, and conversational follow-ups. Scenario labels and structural checks do not establish speaker intent or response correctness. All selected current readings contain native syntax. Missing syntax and the form-only predicate are covered by the focused unit tests.
