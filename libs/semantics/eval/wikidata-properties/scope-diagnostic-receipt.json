@@ -1,0 +1,502 @@
+{
+  "pins": {
+    "sqliteSha256": "d29c8a76630a99963929308b65300f8cd9df72512b7413ba430be4086aec607d",
+    "official": {
+      "mtbench": {
+        "turns": 160,
+        "fixtureSha256": "18ce02f3ce9cadcb02ad397d4d91641addc9daa4feaa01240fcd98cb9b8e6186",
+        "captureSha256": "c572ecb73a755078bf34148707bcefb0e43f3e1bd0dc154abbc75ad225fb42cd"
+      },
+      "ifeval": {
+        "turns": 220,
+        "fixtureSha256": "72ee2e562ae9d2a1aa8e8ec5d66cd07a2c555fc605ea8eea7a7791a327c6e963",
+        "captureSha256": "8d1d702c30ab8f28286d8bd650b425dadef08edb9c3c48197c69239b71db0f93"
+      },
+      "arc": {
+        "turns": 100,
+        "fixtureSha256": "23252fe311a44979e9c975374aec580bf4e15dd95ef3cc87c4358e1bc13b763d",
+        "captureSha256": "b632308273fc1a01c3c5b373036147200eae0d4725ca08c54daf2119327edc52"
+      }
+    },
+    "natural": {
+      "version": 1,
+      "sha256": "111796b4242ad7bd8d56500e6b02cfb147106818c86a1bfb1ddfd6768845c0f5",
+      "source": [
+        "1421814177721ea5f9a15a94f1069cd56456cac230a77997d37f4b802c866658",
+        "98e8ca79c056c57ff0e042be3ef123ff4e0f32297758ef360946a06b8c932b71"
+      ],
+      "conversations": 631,
+      "turns": 1358
+    },
+    "transferSha256": "53384822bf883d10f19c719834ef1de6aaade3a65b1dea166bf80edf8d6c1d6c"
+  },
+  "cohorts": {
+    "mtbench": {
+      "turns": 160,
+      "lexicalTurns": 15,
+      "lexicalSites": 21,
+      "furthestTurnClass": {
+        "outside_direct_goal_port": 11,
+        "no_goal": 4
+      },
+      "siteClass": {
+        "outside_direct_goal_port": 15,
+        "no_goal": 6
+      },
+      "indirectPosition": {
+        "no_forward_nominal_path_from_goal": 6,
+        "attached_to_goal_nominal": 1,
+        "other_clause_port": 8
+      },
+      "demandedOwnerMarkers": {},
+      "demandKinds": {},
+      "scopes": 0,
+      "candidates": 0,
+      "probes": 0,
+      "observations": 0,
+      "verified": 0
+    },
+    "ifeval": {
+      "turns": 220,
+      "lexicalTurns": 12,
+      "lexicalSites": 14,
+      "furthestTurnClass": {
+        "outside_direct_goal_port": 10,
+        "goal_port_without_matrix_demand": 1,
+        "current_scope_or_candidate": 1
+      },
+      "siteClass": {
+        "outside_direct_goal_port": 12,
+        "goal_port_without_matrix_demand": 1,
+        "current_scope_or_candidate": 1
+      },
+      "indirectPosition": {
+        "no_forward_nominal_path_from_goal": 9,
+        "other_clause_port": 2,
+        "attached_to_goal_nominal": 1
+      },
+      "demandedOwnerMarkers": {
+        "of": 1
+      },
+      "demandKinds": {
+        "value": 1
+      },
+      "scopes": 0,
+      "candidates": 1,
+      "probes": 0,
+      "observations": 0,
+      "verified": 0
+    },
+    "arc": {
+      "turns": 100,
+      "lexicalTurns": 18,
+      "lexicalSites": 21,
+      "furthestTurnClass": {
+        "no_goal": 4,
+        "outside_direct_goal_port": 11,
+        "goal_port_without_matrix_demand": 1,
+        "matrix_demand_no_outgoing_nominal_link": 2
+      },
+      "siteClass": {
+        "no_goal": 7,
+        "outside_direct_goal_port": 11,
+        "goal_port_without_matrix_demand": 1,
+        "matrix_demand_no_outgoing_nominal_link": 2
+      },
+      "indirectPosition": {
+        "no_forward_nominal_path_from_goal": 4,
+        "other_clause_port": 5,
+        "goal_clause_oblique_or_its_descendant": 1,
+        "attached_to_goal_nominal": 1
+      },
+      "demandedOwnerMarkers": {},
+      "demandKinds": {
+        "selection": 2
+      },
+      "scopes": 0,
+      "candidates": 0,
+      "probes": 0,
+      "observations": 0,
+      "verified": 0
+    },
+    "natural": {
+      "turns": 1358,
+      "lexicalTurns": 70,
+      "lexicalSites": 76,
+      "furthestTurnClass": {
+        "no_goal": 21,
+        "matrix_demand_no_outgoing_nominal_link": 5,
+        "current_scope_or_candidate": 1,
+        "outside_direct_goal_port": 40,
+        "goal_port_without_matrix_demand": 3
+      },
+      "siteClass": {
+        "no_goal": 23,
+        "matrix_demand_no_outgoing_nominal_link": 5,
+        "current_scope_or_candidate": 1,
+        "outside_direct_goal_port": 44,
+        "goal_port_without_matrix_demand": 3
+      },
+      "indirectPosition": {
+        "other_clause_port": 17,
+        "no_forward_nominal_path_from_goal": 21,
+        "attached_to_goal_nominal": 5,
+        "goal_clause_oblique_or_its_descendant": 1
+      },
+      "demandedOwnerMarkers": {
+        "of": 1
+      },
+      "demandKinds": {
+        "value": 5,
+        "selection": 1
+      },
+      "scopes": 1,
+      "candidates": 0,
+      "probes": 0,
+      "observations": 0,
+      "verified": 0
+    },
+    "transfer": {
+      "turns": 321,
+      "lexicalTurns": 33,
+      "lexicalSites": 37,
+      "furthestTurnClass": {
+        "outside_direct_goal_port": 32,
+        "matrix_demand_and_nominal_link": 1
+      },
+      "siteClass": {
+        "outside_direct_goal_port": 36,
+        "matrix_demand_and_nominal_link": 1
+      },
+      "indirectPosition": {
+        "attached_to_goal_nominal": 2,
+        "no_forward_nominal_path_from_goal": 23,
+        "other_clause_port": 8,
+        "goal_clause_oblique_or_its_descendant": 3
+      },
+      "demandedOwnerMarkers": {
+        "for": 1
+      },
+      "demandKinds": {
+        "selection": 1
+      },
+      "scopes": 0,
+      "candidates": 0,
+      "probes": 0,
+      "observations": 0,
+      "verified": 0
+    }
+  },
+  "counterfactual": {
+    "sameNominalValueTurns": 1,
+    "copularTurns": 1,
+    "copularSites": 1,
+    "unmodifiedAnchorTurns": 0,
+    "witnesses": [
+      {
+        "pool": "natural",
+        "key": "fixed/wildchat-british-spelling/m1",
+        "property": "color",
+        "owner": "grass",
+        "ownerDependents": [
+          "fresh"
+        ],
+        "unmodifiedAnchor": false
+      }
+    ]
+  },
+  "examples": {
+    "current_scope_or_candidate": [
+      {
+        "pool": "ifeval",
+        "key": "ifeval-1954",
+        "head": "uses",
+        "dependents": [
+          "the"
+        ],
+        "roles": [
+          {
+            "id": "x1",
+            "port": "subject",
+            "form": "interrogative",
+            "predicate": "are",
+            "demands": [
+              {
+                "kind": "value",
+                "port": "complement",
+                "site": "head",
+                "owner": "other"
+              }
+            ]
+          }
+        ],
+        "paths": [
+          {
+            "endpoint": "from",
+            "marker": [
+              "of"
+            ],
+            "neighbor": "syntax.nominal",
+            "attached": false,
+            "negated": false,
+            "neighborHead": "seeds"
+          }
+        ],
+        "scope": "sem.native_property_candidate"
+      },
+      {
+        "pool": "natural",
+        "key": "fixed/typo-and-clarify/m11",
+        "head": "capital",
+        "dependents": [
+          "the"
+        ],
+        "roles": [
+          {
+            "id": "x1",
+            "port": "subject",
+            "form": "interrogative",
+            "predicate": "is",
+            "demands": [
+              {
+                "kind": "value",
+                "port": "complement",
+                "site": "head",
+                "owner": "other"
+              }
+            ]
+          }
+        ],
+        "paths": [
+          {
+            "endpoint": "from",
+            "marker": [
+              "of"
+            ],
+            "neighbor": "syntax.nominal",
+            "attached": false,
+            "negated": false,
+            "neighborHead": "Franc"
+          }
+        ],
+        "scope": "sem.native_relation_scope"
+      }
+    ],
+    "matrix_demand_no_outgoing_nominal_link": [
+      {
+        "pool": "arc",
+        "key": "NCEOGA_2013_5_20",
+        "head": "child",
+        "dependents": [
+          "a"
+        ],
+        "roles": [
+          {
+            "id": "x1",
+            "port": "subject",
+            "form": "interrogative",
+            "predicate": "inherit",
+            "demands": [
+              {
+                "kind": "selection",
+                "port": "complement",
+                "site": "dependent",
+                "owner": "other"
+              }
+            ]
+          }
+        ],
+        "paths": []
+      },
+      {
+        "pool": "arc",
+        "key": "Mercury_SC_402164",
+        "head": "student",
+        "dependents": [
+          "the"
+        ],
+        "roles": [
+          {
+            "id": "x13",
+            "port": "subject",
+            "form": "interrogative",
+            "predicate": "use",
+            "demands": [
+              {
+                "kind": "selection",
+                "port": "complement",
+                "site": "dependent",
+                "owner": "other"
+              }
+            ]
+          }
+        ],
+        "paths": []
+      },
+      {
+        "pool": "natural",
+        "key": "fixed/wildchat-british-spelling/m1",
+        "head": "color",
+        "dependents": [
+          "What"
+        ],
+        "roles": [
+          {
+            "id": "x1",
+            "port": "subject",
+            "form": "interrogative",
+            "predicate": "is",
+            "demands": [
+              {
+                "kind": "value",
+                "port": "subject",
+                "site": "dependent",
+                "owner": "property"
+              }
+            ]
+          }
+        ],
+        "paths": []
+      },
+      {
+        "pool": "natural",
+        "key": "wildchat-1m/wildchat-8463b482d23bbe807f0c4f2addb3d816-333440/m1",
+        "head": "shape",
+        "dependents": [
+          "a"
+        ],
+        "roles": [
+          {
+            "id": "x1",
+            "port": "subject",
+            "form": "interrogative",
+            "predicate": "called",
+            "demands": [
+              {
+                "kind": "value",
+                "port": "complement",
+                "site": "head",
+                "owner": "other"
+              }
+            ]
+          }
+        ],
+        "paths": []
+      },
+      {
+        "pool": "natural",
+        "key": "wildchat-1m/wildchat-2af5c9284e2be6d3809ca6eed0f8c8d2-1056429/m1",
+        "head": "target",
+        "dependents": [],
+        "roles": [
+          {
+            "id": "x1",
+            "port": "subject",
+            "form": "interrogative",
+            "predicate": "is",
+            "demands": [
+              {
+                "kind": "value",
+                "port": "complement",
+                "site": "head",
+                "owner": "other"
+              }
+            ]
+          }
+        ],
+        "paths": []
+      },
+      {
+        "pool": "natural",
+        "key": "wildchat-1m/wildchat-f3aed858f12b16b6d45b591f4bffc7bd-375110/m1",
+        "head": "developer",
+        "dependents": [
+          "a",
+          "software"
+        ],
+        "roles": [
+          {
+            "id": "x1",
+            "port": "complement",
+            "form": "interrogative",
+            "predicate": "are",
+            "demands": [
+              {
+                "kind": "selection",
+                "port": "complement",
+                "site": "head",
+                "owner": "other"
+              }
+            ]
+          }
+        ],
+        "paths": []
+      },
+      {
+        "pool": "natural",
+        "key": "wildchat-1m/wildchat-21b821b03968beebe7e0669dd26aa10a-1128252/m1",
+        "head": "country",
+        "dependents": [
+          "the",
+          "oldest"
+        ],
+        "roles": [
+          {
+            "id": "x1",
+            "port": "subject",
+            "form": "interrogative",
+            "predicate": "'s",
+            "demands": [
+              {
+                "kind": "value",
+                "port": "complement",
+                "site": "head",
+                "owner": "other"
+              }
+            ]
+          }
+        ],
+        "paths": []
+      }
+    ],
+    "matrix_demand_and_nominal_link": [
+      {
+        "pool": "transfer",
+        "key": "ifeval-1219",
+        "head": "brand",
+        "dependents": [
+          "a",
+          "better"
+        ],
+        "roles": [
+          {
+            "id": "x1",
+            "port": "complement",
+            "form": "interrogative",
+            "predicate": "is",
+            "demands": [
+              {
+                "kind": "selection",
+                "port": "subject",
+                "site": "dependent",
+                "owner": "other"
+              }
+            ]
+          }
+        ],
+        "paths": [
+          {
+            "endpoint": "from",
+            "marker": [
+              "for"
+            ],
+            "neighbor": "syntax.nominal",
+            "attached": false,
+            "negated": false,
+            "neighborHead": "sneakers"
+          }
+        ]
+      }
+    ]
+  }
+}

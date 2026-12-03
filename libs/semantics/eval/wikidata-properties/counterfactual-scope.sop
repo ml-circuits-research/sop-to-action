@@ -1,0 +1,20 @@
+# Compare a same-nominal value demand with the relation-owned baseline.
+# These test-only wires do not provide a runtime scope or authorize a lookup.
+@scope_audit.copular_property_question graph.rule
+  when="sem.request_goal id=?goal clause=?clause"
+  when="sem.information_demand id=?demand goal=?goal clause=?clause owner=?property port=?port site=dependent scope=matrix kind=value"
+  when="audit.copular_property_shape property_port=?port owner_port=?other verb=?verb"
+  when="syntax.clause id=?clause form=interrogative fold.verb=?verb count.subject=1 count.complement=1 count.negation=0 field.var.port=?property field.var.other=?owner"
+  when="syntax.nominal id=?property fold.head=?head count.dependent=1"
+  when="relation.lexeme id=?lexeme fold.head=?head"
+  when="syntax.nominal id=?owner different.id=?property"
+  unless="syntax.clause different.id=?clause subject=?property"
+  unless="syntax.clause different.id=?clause complement=?property"
+  emit="audit.copular_property_reading ref.goal=?goal ref.clause=?clause ref.demand=?demand ref.property=?property ref.owner=?owner ref.lexeme=?lexeme"
+
+@scope_audit.unmodified_anchor graph.rule stage=1
+  when="audit.copular_property_reading id=?candidate owner=?owner"
+  when="syntax.nominal id=?owner range.count.dependent=\"0 1\""
+  unless="syntax.nominal id=?owner count.dependent=1 different.fold.dependent=the"
+  unless="syntax.relation from=?owner"
+  emit="audit.unmodified_anchor ref.candidate=?candidate"

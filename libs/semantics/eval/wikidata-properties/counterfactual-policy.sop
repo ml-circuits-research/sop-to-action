@@ -1,0 +1,2 @@
+@scope_audit.copular_subject audit.copular_property_shape verb=is verb=are verb=was verb=were verb="'s" property_port=subject owner_port=complement
+@scope_audit.copular_complement audit.copular_property_shape verb=is verb=are verb=was verb=were verb="'s" property_port=complement owner_port=subject
