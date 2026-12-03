@@ -81,6 +81,12 @@ The installed method defaults to up to two sentences and accepts explicit exact 
 
 The ranking uses recurring terms, a configurable stop list, and a small lead bonus. Its scores measure lexical recurrence and position. An important fact can omit the dominant vocabulary, and a repeated but irrelevant topic can outrank it. Requests for bullets, additional writing, or summaries of an earlier reply are outside this supplied-passage path. [Wire contracts](wire-reference.md) · [Evaluation](evaluation.md)
 
+## Advisory creative paths in the A2–A7 libraries
+
+The newer native path starts from A1 syntax without reading the original natural-language text. A2 creates an event frame and supported ports; an unambiguous nominal attachment can be cited in `sem.native_event_port.qualifier`. A3 preserves the requested action as an obligation. A4's artifact preparation identifies a possible output form, and `prepareNativeCreativePlans` looks up its SOP grammar. The grammar contributes ordered state transitions and still-open roles. For example, a story grammar can combine either a choice or an obstacle with either a consequence or a reframing. The resulting `plan.native_creative_plan` cites the exact preparation, obligation, event, form and transition wires. Removing the final transition removes the path; introducing an unrelated form works by adding SOP declarations. [A2 relation ownership](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/semantics/eval/native-event-frames/qualifiers.md) · [A4 grammar and tests](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/planning/eval/native-creative-planning/README.md)
+
+This A4 path is advisory: `authority=none`, constraint status open, no created scene or poem, and no A5 invocation. A composition grammar's `world_mode` is a design requirement, separate from the proposed strict or metaphorical conversation preference. On the frozen 1,838-turn panel, 41 of 201 eligible artifact preparations received 162 paths. The ordinary A5 circuit still had 19 invocations in both arms. The earlier installed demo story planner below is a different, narrower execution path and is not evidence that the new A4 plans already produce replies.
+
 ## From a fiction request to an event sequence
 
 Run the installed runtime with the following command.
