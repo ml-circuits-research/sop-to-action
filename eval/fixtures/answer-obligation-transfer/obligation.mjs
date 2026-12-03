@@ -5,7 +5,7 @@ const formatMatch = (format, mode, unit) => {
   return false;
 };
 
-export function inspectObligation(row, circuit, { a, values, delivered, exactResult, chat, renderReceipt }) {
+export function inspectObligation(row, circuit, { a, values, delivered, exactResult, chat, renderReceipt, bindsArithmeticAuthority }) {
   const [prompt] = row.turns;
   const resolve = (wire, key) => circuit.get(a(wire, key));
   const all = type => circuit.byType(type);
@@ -89,8 +89,10 @@ export function inspectObligation(row, circuit, { a, values, delivered, exactRes
       const activation = resolve(source, 'source');
       const mappings = all('plan.arithmetic_mapping').filter(wire => a(wire, 'node') === root || a(wire, 'value') === source.id);
       return step?.type === 'plan.arithmetic_step' && goal?.type === 'plan.arithmetic_goal'
-        && root && root === a(goal, 'root') && expression?.type === 'ground.expression'
-        && a(expression, 'source') === scope.clause && a(source, 'root') === 'true'
+        && root && root === a(goal, 'root')
+        && ((expression?.type === 'ground.expression' && a(expression, 'source') === scope.clause)
+          || bindsArithmeticAuthority?.(expression, scope))
+        && a(source, 'root') === 'true'
         && activation?.type === 'tool.arithmetic' && a(activation, 'root') === 'true'
         && a(activation, 'output') === source.id
         && mappings.length === 1 && a(mappings[0], 'node') === root && a(mappings[0], 'value') === source.id;

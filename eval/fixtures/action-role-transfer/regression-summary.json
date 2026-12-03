@@ -1,0 +1,531 @@
+{
+  "scope": {
+    "delivery": {
+      "cases": 10,
+      "baselinePass": [
+        "nominal-wording-before-count",
+        "nominal-count-before-wording",
+        "imperative-keep",
+        "joined-negated-change",
+        "subordinate-without",
+        "plain-summary",
+        "plain-edit"
+      ],
+      "candidatePass": [
+        "nominal-wording-before-count",
+        "nominal-count-before-wording",
+        "imperative-keep",
+        "joined-negated-change",
+        "subordinate-without",
+        "plain-summary",
+        "plain-edit"
+      ],
+      "lost": [],
+      "gained": []
+    },
+    "controls": {
+      "cases": 7,
+      "baselinePass": [
+        "independent-print",
+        "disjoin-format",
+        "change-conflict",
+        "count-conflict",
+        "different-source",
+        "missing-source",
+        "unsupported-audience"
+      ],
+      "candidatePass": [
+        "independent-print",
+        "disjoin-format",
+        "change-conflict",
+        "count-conflict",
+        "different-source",
+        "missing-source",
+        "unsupported-audience"
+      ],
+      "lost": [],
+      "gained": []
+    },
+    "statusChanges": []
+  },
+  "authority": {
+    "delivery": {
+      "cases": 8,
+      "baselinePass": [
+        "noun-count-preservation",
+        "noun-preservation-count",
+        "verbal-without-clause-joined",
+        "closed-summary",
+        "closed-edit",
+        "closed-reshape",
+        "closed-nominal"
+      ],
+      "candidatePass": [
+        "noun-count-preservation",
+        "noun-preservation-count",
+        "verbal-without-clause-joined",
+        "closed-summary",
+        "closed-edit",
+        "closed-reshape",
+        "closed-nominal"
+      ],
+      "lost": [],
+      "gained": []
+    },
+    "controls": {
+      "cases": 6,
+      "baselinePass": [
+        "reshape-and-translate",
+        "summary-and-edit",
+        "edit-and-summary",
+        "summary-disjunction",
+        "root-negation",
+        "extra-audience-no-coordinate"
+      ],
+      "candidatePass": [
+        "reshape-and-translate",
+        "summary-and-edit",
+        "edit-and-summary",
+        "summary-disjunction",
+        "root-negation",
+        "extra-audience-no-coordinate"
+      ],
+      "lost": [],
+      "gained": []
+    },
+    "statusChanges": []
+  },
+  "output": {
+    "delivery": {
+      "cases": 10,
+      "baselinePass": [
+        "nominal-tail-count-first",
+        "verbal-tail-count-first",
+        "nominal-detached-clause",
+        "nominal-summary-external"
+      ],
+      "candidatePass": [
+        "nominal-tail-count-first",
+        "verbal-tail-count-first",
+        "nominal-detached-clause",
+        "nominal-summary-external"
+      ],
+      "lost": [],
+      "gained": []
+    },
+    "controls": {
+      "cases": 6,
+      "baselinePass": [
+        "wrong-source-count",
+        "recipient-count",
+        "extra-translation",
+        "summary-extra-word-cap",
+        "operation-mentioned-in-passage",
+        "extra-wording-change"
+      ],
+      "candidatePass": [
+        "wrong-source-count",
+        "recipient-count",
+        "extra-translation",
+        "summary-extra-word-cap",
+        "operation-mentioned-in-passage",
+        "extra-wording-change"
+      ],
+      "lost": [],
+      "gained": []
+    },
+    "statusChanges": []
+  },
+  "quantity": {
+    "delivery": {
+      "cases": 10,
+      "baselinePass": [
+        "embedded-item-modal",
+        "embedded-summary",
+        "external-summary",
+        "numeric-summary"
+      ],
+      "candidatePass": [
+        "embedded-item-modal",
+        "embedded-summary",
+        "external-summary",
+        "numeric-summary"
+      ],
+      "lost": [],
+      "gained": []
+    },
+    "controls": {
+      "cases": 6,
+      "baselinePass": [
+        "source-count-ownership",
+        "count-recipient-ownership",
+        "unknown-format-plus-translation",
+        "third-party-source-absent",
+        "operation-in-source",
+        "dual-constraint"
+      ],
+      "candidatePass": [
+        "source-count-ownership",
+        "count-recipient-ownership",
+        "unknown-format-plus-translation",
+        "third-party-source-absent",
+        "operation-in-source",
+        "dual-constraint"
+      ],
+      "lost": [],
+      "gained": []
+    },
+    "statusChanges": []
+  },
+  "nominal": {
+    "delivery": {
+      "cases": 9,
+      "baselinePass": [
+        "give-summary-dock",
+        "provide-summary-archive",
+        "modal-summary-water",
+        "provide-me-summary-map",
+        "give-bullet-steps",
+        "provide-bullet-duplicate",
+        "modal-provide-bullet"
+      ],
+      "candidatePass": [
+        "give-summary-dock",
+        "provide-summary-archive",
+        "modal-summary-water",
+        "provide-me-summary-map",
+        "give-bullet-steps",
+        "provide-bullet-duplicate",
+        "modal-provide-bullet"
+      ],
+      "lost": [],
+      "gained": []
+    },
+    "controls": {
+      "cases": 6,
+      "baselinePass": [
+        "recipient-source-crossover",
+        "summary-no-source",
+        "summary-noun-quoted",
+        "summary-noun-inside-body",
+        "summary-plus-translation",
+        "summary-word-budget"
+      ],
+      "candidatePass": [
+        "recipient-source-crossover",
+        "summary-no-source",
+        "summary-noun-quoted",
+        "summary-noun-inside-body",
+        "summary-plus-translation",
+        "summary-word-budget"
+      ],
+      "lost": [],
+      "gained": []
+    },
+    "statusChanges": []
+  },
+  "relative": {
+    "delivery": {
+      "cases": 10,
+      "baselinePass": [
+        "dispatch-note",
+        "inspection-report",
+        "comparable-bare-selector",
+        "expand-following"
+      ],
+      "candidatePass": [
+        "dispatch-note",
+        "inspection-report",
+        "comparable-bare-selector",
+        "expand-following"
+      ],
+      "lost": [],
+      "gained": []
+    },
+    "controls": {
+      "cases": 4,
+      "baselinePass": [
+        "unrelated-relative-predicate",
+        "relative-with-subject-and-object",
+        "selector-in-source-only",
+        "missing-relative-source"
+      ],
+      "candidatePass": [
+        "unrelated-relative-predicate",
+        "relative-with-subject-and-object",
+        "selector-in-source-only",
+        "missing-relative-source"
+      ],
+      "lost": [],
+      "gained": []
+    },
+    "statusChanges": []
+  },
+  "selector": {
+    "delivery": {
+      "cases": 11,
+      "baselinePass": [
+        "museum-note",
+        "shelf-excerpt",
+        "quarterly-brief",
+        "staff-memo",
+        "expand-message",
+        "parcel-bullets",
+        "numbered-duplicates",
+        "three-sentences-follow"
+      ],
+      "candidatePass": [
+        "museum-note",
+        "shelf-excerpt",
+        "quarterly-brief",
+        "staff-memo",
+        "expand-message",
+        "parcel-bullets",
+        "numbered-duplicates",
+        "three-sentences-follow"
+      ],
+      "lost": [],
+      "gained": []
+    },
+    "controls": {
+      "cases": 4,
+      "baselinePass": [
+        "quoted-label",
+        "negated-memo",
+        "absent-copy",
+        "duplicate-label-comparison"
+      ],
+      "candidatePass": [
+        "quoted-label",
+        "negated-memo",
+        "absent-copy",
+        "duplicate-label-comparison"
+      ],
+      "lost": [],
+      "gained": []
+    },
+    "statusChanges": []
+  },
+  "reshape": {
+    "delivery": {
+      "cases": 8,
+      "baselinePass": [
+        "lockers-bullets",
+        "survey-bullets",
+        "repeat-bullets",
+        "decimal-bullets",
+        "valves-paragraph",
+        "accented-crlf-paragraph",
+        "quoted-paragraph"
+      ],
+      "candidatePass": [
+        "lockers-bullets",
+        "survey-bullets",
+        "repeat-bullets",
+        "decimal-bullets",
+        "valves-paragraph",
+        "accented-crlf-paragraph",
+        "quoted-paragraph"
+      ],
+      "lost": [],
+      "gained": []
+    },
+    "controls": {
+      "cases": 5,
+      "baselinePass": [
+        "wrong-count",
+        "simplify-and-format",
+        "skipped-ordinal",
+        "missing-passage",
+        "quoted-directive"
+      ],
+      "candidatePass": [
+        "wrong-count",
+        "simplify-and-format",
+        "skipped-ordinal",
+        "missing-passage",
+        "quoted-directive"
+      ],
+      "lost": [],
+      "gained": []
+    },
+    "statusChanges": []
+  },
+  "target": {
+    "delivery": {
+      "cases": 10,
+      "baselinePass": [
+        "unqualified-words",
+        "possessive-wording",
+        "explicit-selected-source",
+        "explicit-selected-subordinate",
+        "closed-summary",
+        "closed-edit",
+        "closed-paragraph"
+      ],
+      "candidatePass": [
+        "unqualified-words",
+        "possessive-wording",
+        "explicit-selected-source",
+        "explicit-selected-subordinate",
+        "closed-summary",
+        "closed-edit",
+        "closed-paragraph"
+      ],
+      "lost": [],
+      "gained": []
+    },
+    "controls": {
+      "cases": 8,
+      "baselinePass": [
+        "explicit-other-source",
+        "ambiguous-pronominal-owner",
+        "multiple-owner-candidates",
+        "wrong-property",
+        "wrong-qualifier",
+        "conflicting-property-action",
+        "mistargeted-relative",
+        "wrong-property-other-source"
+      ],
+      "candidatePass": [
+        "explicit-other-source",
+        "ambiguous-pronominal-owner",
+        "multiple-owner-candidates",
+        "wrong-property",
+        "wrong-qualifier",
+        "conflicting-property-action",
+        "mistargeted-relative",
+        "wrong-property-other-source"
+      ],
+      "lost": [],
+      "gained": []
+    },
+    "statusChanges": [],
+    "verifiedEffects": {
+      "cases": 10,
+      "baselinePass": [
+        "unqualified-words",
+        "possessive-wording",
+        "explicit-selected-source",
+        "explicit-selected-subordinate",
+        "closed-paragraph"
+      ],
+      "candidatePass": [
+        "unqualified-words",
+        "possessive-wording",
+        "explicit-selected-source",
+        "explicit-selected-subordinate",
+        "closed-paragraph"
+      ],
+      "lost": [],
+      "gained": []
+    },
+    "wrongOwnerClaims": {
+      "cases": 8,
+      "baselinePass": [],
+      "candidatePass": [],
+      "lost": [],
+      "gained": []
+    },
+    "unresolvedOwnerProofs": {
+      "cases": 8,
+      "baselinePass": [
+        "explicit-other-source",
+        "ambiguous-pronominal-owner",
+        "multiple-owner-candidates",
+        "mistargeted-relative"
+      ],
+      "candidatePass": [
+        "explicit-other-source",
+        "ambiguous-pronominal-owner",
+        "multiple-owner-candidates",
+        "mistargeted-relative"
+      ],
+      "lost": [],
+      "gained": []
+    }
+  },
+  "targetTyped": {
+    "exactVerifiedEffects": {
+      "cases": 5,
+      "baselinePass": [
+        "unqualified-words",
+        "possessive-wording",
+        "explicit-selected-source",
+        "explicit-selected-subordinate"
+      ],
+      "candidatePass": [
+        "unqualified-words",
+        "possessive-wording",
+        "explicit-selected-source",
+        "explicit-selected-subordinate"
+      ],
+      "lost": [],
+      "gained": []
+    },
+    "negativeNoGoal": {
+      "cases": 6,
+      "baselinePass": [
+        "explicit-other-source",
+        "ambiguous-pronominal-owner",
+        "multiple-owner-candidates",
+        "wrong-property",
+        "wrong-qualifier",
+        "wrong-property-other-source"
+      ],
+      "candidatePass": [
+        "explicit-other-source",
+        "ambiguous-pronominal-owner",
+        "multiple-owner-candidates",
+        "wrong-property",
+        "wrong-qualifier",
+        "wrong-property-other-source"
+      ],
+      "lost": [],
+      "gained": []
+    },
+    "negativeResiduals": {
+      "cases": 6,
+      "baselinePass": [
+        "explicit-other-source",
+        "ambiguous-pronominal-owner",
+        "multiple-owner-candidates",
+        "wrong-property",
+        "wrong-qualifier",
+        "wrong-property-other-source"
+      ],
+      "candidatePass": [
+        "explicit-other-source",
+        "ambiguous-pronominal-owner",
+        "multiple-owner-candidates",
+        "wrong-property",
+        "wrong-qualifier",
+        "wrong-property-other-source"
+      ],
+      "lost": [],
+      "gained": []
+    },
+    "wrongOwnerClaims": {
+      "cases": 6,
+      "baselinePass": [],
+      "candidatePass": [],
+      "lost": [],
+      "gained": []
+    },
+    "unresolvedOwnerProofs": {
+      "cases": 6,
+      "baselinePass": [
+        "explicit-other-source",
+        "ambiguous-pronominal-owner",
+        "multiple-owner-candidates"
+      ],
+      "candidatePass": [
+        "explicit-other-source",
+        "ambiguous-pronominal-owner",
+        "multiple-owner-candidates"
+      ],
+      "lost": [],
+      "gained": []
+    }
+  }
+}

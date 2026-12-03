@@ -96,3 +96,9 @@ On the independent 13-circuit panel, exact positive delivery rises **4/8 to 6/8*
 The full suite passes **423 tests**, and the deterministic corpus passes **1,522 intermediate cases**, including twelve new cases across seven boundaries. The corpus also supplies a new declared frame and reversed subtraction map without a JavaScript change. Renaming syntax addresses and reversing wire listing each preserve all **83** semantic fixture expectations. These are finite tests of the declared contracts, not a proof of arbitrary dialogue competence.
 
 All 138 earlier supplied-text/effect cases retain their delivery/control identities and statuses. The mixed 1,368-turn replay retains every public response/status and its 46 complete paths. That broad sample shows preservation and no observed broad delivery gain.
+
+The older operator panel's expression-only rubric still reports 13/16 in both versions. A supplementary replay of all 26 original turns verifies three additional arithmetic deliveries through the new application authority, against the same ordered operands, public values and presentation obligations. The original rubric and supplementary source-contract results are retained separately.
+
+Local reader-free p50/p95 turn times were 70.2/119.9 ms before and 89.3/217.5 ms after the change. The candidate ran alongside other tests; these measurements exclude startup, reader capture and oracle scoring and do not isolate a causal performance cost.
+
+[Frozen gold, original reads, exact proof receipts and replay commands](https://github.com/ml-circuits-research/sop-to-action/tree/main/eval/fixtures/action-role-transfer)

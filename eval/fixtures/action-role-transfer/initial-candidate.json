@@ -1,0 +1,294 @@
+{
+  "description": "Public observations recorded during the first frozen replay before final source-custody verification.",
+  "live": {
+    "goldDigest": "fbdb2ed50c24ee76dd1c55efd016938a822291d04da67f0bd06a7eb174165fb4",
+    "parseDigest": "c9efa5be0ca5e076616fc82985d35ed5a626d248ec047de3b736ccc63b9832c4",
+    "results": [
+      {
+        "id": "subtract",
+        "status": "found",
+        "reply": "64",
+        "resultExposed": true,
+        "abstention": false
+      },
+      {
+        "id": "subtract-polite",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "resultExposed": false,
+        "abstention": false
+      },
+      {
+        "id": "subtract-format",
+        "status": "found",
+        "reply": "64",
+        "resultExposed": true,
+        "abstention": false
+      },
+      {
+        "id": "divide",
+        "status": "found",
+        "reply": "7.5",
+        "resultExposed": true,
+        "abstention": false
+      },
+      {
+        "id": "divide-polite",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "resultExposed": false,
+        "abstention": false
+      },
+      {
+        "id": "divide-format",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "resultExposed": false,
+        "abstention": false
+      },
+      {
+        "id": "sum",
+        "status": "found",
+        "reply": "41",
+        "resultExposed": true,
+        "abstention": false
+      },
+      {
+        "id": "sum-add",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "resultExposed": false,
+        "abstention": false
+      },
+      {
+        "id": "word-multiplier",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "resultExposed": false,
+        "abstention": false
+      },
+      {
+        "id": "signed-subtrahend",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "resultExposed": false,
+        "abstention": false
+      },
+      {
+        "id": "count",
+        "status": "found",
+        "reply": "2",
+        "resultExposed": true,
+        "abstention": false
+      },
+      {
+        "id": "count-formal",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "resultExposed": false,
+        "abstention": false
+      },
+      {
+        "id": "count-source-first",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "resultExposed": false,
+        "abstention": false
+      },
+      {
+        "id": "count-format",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "resultExposed": false,
+        "abstention": false
+      },
+      {
+        "id": "count-case",
+        "status": "found",
+        "reply": "2",
+        "resultExposed": true,
+        "abstention": false
+      },
+      {
+        "id": "count-zero",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "resultExposed": false,
+        "abstention": false
+      },
+      {
+        "id": "quoted-instruction-payload",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "resultExposed": false,
+        "abstention": false
+      },
+      {
+        "id": "source-is-needle",
+        "status": "found",
+        "reply": "0",
+        "resultExposed": true,
+        "abstention": false
+      },
+      {
+        "id": "duplicate-source",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "resultExposed": false,
+        "abstention": true
+      },
+      {
+        "id": "ambiguous-roles",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "resultExposed": false,
+        "abstention": true
+      },
+      {
+        "id": "unrelated-task",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "resultExposed": false,
+        "abstention": true
+      },
+      {
+        "id": "actual-extra-operation",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "resultExposed": false,
+        "abstention": true
+      },
+      {
+        "id": "alternative-order",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "resultExposed": false,
+        "abstention": true
+      },
+      {
+        "id": "unit",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "resultExposed": false,
+        "abstention": true
+      },
+      {
+        "id": "rounding",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "resultExposed": false,
+        "abstention": true
+      },
+      {
+        "id": "quoted-command",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "resultExposed": false,
+        "abstention": true
+      },
+      {
+        "id": "unknown-method",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "resultExposed": false,
+        "abstention": true
+      }
+    ]
+  },
+  "typed": {
+    "goldDigest": "fbdb2ed50c24ee76dd1c55efd016938a822291d04da67f0bd06a7eb174165fb4",
+    "results": [
+      {
+        "id": "subtract",
+        "status": "found",
+        "reply": "64",
+        "resultExposed": true,
+        "abstention": false
+      },
+      {
+        "id": "subtract-polite",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "resultExposed": false,
+        "abstention": false
+      },
+      {
+        "id": "divide",
+        "status": "found",
+        "reply": "7.5",
+        "resultExposed": true,
+        "abstention": false
+      },
+      {
+        "id": "word-multiplier",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "resultExposed": false,
+        "abstention": false
+      },
+      {
+        "id": "count",
+        "status": "found",
+        "reply": "2",
+        "resultExposed": true,
+        "abstention": false
+      },
+      {
+        "id": "count-formal",
+        "status": "found",
+        "reply": "2",
+        "resultExposed": true,
+        "abstention": false
+      },
+      {
+        "id": "count-format",
+        "status": "found",
+        "reply": "2",
+        "resultExposed": true,
+        "abstention": false
+      },
+      {
+        "id": "count-case",
+        "status": "found",
+        "reply": "2",
+        "resultExposed": true,
+        "abstention": false
+      },
+      {
+        "id": "duplicate-source",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "resultExposed": false,
+        "abstention": true
+      },
+      {
+        "id": "ambiguous-roles",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "resultExposed": false,
+        "abstention": true
+      },
+      {
+        "id": "unrelated-task",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "resultExposed": false,
+        "abstention": true
+      },
+      {
+        "id": "alternative-order",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "resultExposed": false,
+        "abstention": true
+      },
+      {
+        "id": "quoted-command",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "resultExposed": false,
+        "abstention": true
+      }
+    ]
+  }
+}
