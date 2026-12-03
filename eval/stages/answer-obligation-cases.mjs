@@ -111,9 +111,9 @@ answerObligationCases.push(
   boundaryCase('syntax_to_plan', 'changed-prefix-cannot-authorize-lookup',
     wrappedLookup.replace(/text="What is mycelium\? "$/u, 'text="What is a fungus? "'), ''),
   boundaryCase('effect_verification', 'exact-payload-verifies-one-sentence', nativeLookup,
-    '@answer tool.answer_projection_result source=$source status=verified value="It is part of a fungus."'),
+    '@projection tool.answer_projection_result source=$source status=verified value="It is part of a fungus."'),
   boundaryCase('effect_verification', 'verification-refuses-to-cut-second-sentence',
-    nativeLookup.replace('It is part of a fungus.', 'It is part of a fungus. It grows.'), '@answer tool.answer_projection_result source=$source status=mismatch'),
+    nativeLookup.replace('It is part of a fungus.', 'It is part of a fungus. It grows.'), '@projection tool.answer_projection_result source=$source status=mismatch'),
 );
 
 const verificationCall = '@check tool.verify_answer_projection source=$source profile=$answer.profile.lookup mode=exact unit=sentence count=1'
@@ -210,7 +210,7 @@ const projectedResult = [
     + ' nominal=$unit presentation_relation=$with mixed=$mixed surface_relation=$surface',
   '@surface.answer sem.surface_relation_policy action_class=$answer.verbs marker_class=$answer.markers allow_projection=true',
   '@methodA plan.method operation=graph_lookup relation=capital predicate="urn:capital" subject_namespace="urn:entity:" limit=3',
-  '@step plan.step goal=$goal method=$methodA operation=graph_lookup limit=3 relation=capital label="New Grove"',
+  '@step plan.step goal=$goal method=$methodA operation=graph_lookup limit=3 relation=capital label="New Grove" predicate="urn:capital" subject_namespace="urn:entity:"',
   '@source tool.result step=$step status=found relation=capital label="New Grove" value="Larksfell"',
 ].join('\n');
 answerObligationCases.push(

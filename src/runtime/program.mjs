@@ -12,7 +12,11 @@ import { scanEdits, applyEdits } from './span-edit.mjs';
 import { selectSourceExcerpt } from './source-excerpt.mjs';
 import { composeBounded } from './bounded-composition.mjs';
 import { readGraphPath } from './graph-path.mjs';
-import { composeText, interpolateCnl, interpolateCnlValue } from './composition.mjs';
+import { composeText } from './composition.mjs';
+import { render, renderTemplateValue } from '../../libs/realization/src/render.mjs';
+import { lookup, graphLookup } from '../../libs/execution/src/lookup.mjs';
+import { createStageStrategies } from '../../libs/stages.mjs';
+import { sessionFrame } from '../../libs/memory/src/session-frame.mjs';
 import { searchStateSpace, executeStatePlan } from './state-space.mjs';
 import { verifySourceEnvelope } from '../nlu/source-envelope.mjs';
 import { segmentExtract, selectExtract, joinExtract } from './extract.mjs';
@@ -26,8 +30,8 @@ import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { Circuit } from '../core/circuit.mjs';
-import { parseSop, formatSop, attrFirst, attrValues, readVal, writeVal } from '../core/sop.mjs';
-import { executeWireStage, parseWireStages } from '../core/wire-stages.mjs';
+import { parseSop, formatSop, attrFirst } from '../core/sop.mjs';
+import { parseWireStages, executeWireStage } from '../core/wire-stages.mjs';
 import { mergeWireDefaults } from '../core/wire-context.mjs';
 import { graphRulePrimitive, parseGraphRules } from '../core/graph-rules.mjs';
 import { preflightGraphRules } from '../core/graph-rule-preflight.mjs';
@@ -46,82 +50,15 @@ function validate(validator, wires, referenceWires = []) {
   if (!check.ok) throw new Error(`Invalid stage circuit: ${JSON.stringify(check.violations[0])}`);
 }
 
-function lookup(store, inputs, node) {
-  const [step] = inputs;
-  const label = attrFirst(step, 'label'), relation = attrFirst(step, 'relation');
-  const limit = Number(attrFirst(step, 'limit'));
-  const rows = store?.lookup(label, { relation, limit: limit + 1 }) ?? [];
-  const values = new Set(rows.map((row) => attrFirst(row, 'value')));
-  const status = !store ? 'unavailable' : !rows.length ? 'missing' : rows.length > limit || values.size > 1 ? 'ambiguous' : 'found';
-  const evidence = rows.slice(0, limit);
-  const result = new Circuit().makeWire(node.id + '.result', 'tool.result', {
-    step: step.id, status, label, relation, evidence: evidence.map((w) => w.id),
-    value: status === 'found' ? attrFirst(rows[0], 'value') : undefined,
-  }, { step: 'ref', evidence: 'ref', label: 'string', value: 'string' });
-  return { publish: evidence, add: [result] };
-}
-
-function graphLookup(store, inputs, node) {
-  const [step] = inputs;
-  const label = attrFirst(step, 'label'), relation = attrFirst(step, 'relation');
-  const predicate = attrFirst(step, 'predicate'), namespace = attrFirst(step, 'subject_namespace');
-  const limit = Number(attrFirst(step, 'limit'));
-  let status = 'unavailable';
-  let evidence = [];
-  let term;
-  if (store?.graphAvailable && /^[a-z][a-z0-9+.-]*:[^\s]+$/iu.test(predicate ?? '')) {
-    const subjects = store.resolve(label, 2, namespace);
-    status = subjects.length > 1 ? 'ambiguous' : 'missing';
-    if (subjects.length === 1) {
-      const edges = store.neighbors(subjects[0], { predicate, limit: limit + 1 });
-      const objects = new Set(edges.map(edge => attrFirst(edge, 'object')));
-      evidence = edges.slice(0, limit);
-      if (edges.length > limit || objects.size > 1) status = 'ambiguous';
-      else if (objects.size === 1) {
-        status = 'found';
-        [term] = objects;
-      }
-    }
-  }
-  const result = new Circuit().makeWire(node.id + '.result', 'tool.result', {
-    step: step.id, status, label, relation, evidence: evidence.map(edge => edge.id),
-    term, value: term === undefined ? undefined : store.displayLabel(term) ?? term,
-  }, { step: 'ref', evidence: 'ref', label: 'string', term: 'string', value: 'string' });
-  return { publish: evidence, add: [result] };
-}
-
-function render(inputs, node) {
-  const template = inputs.find((w) => w.type === 'cnl.template');
-  const source = inputs.find((w) => w.type !== 'cnl.template');
-  const text = interpolateCnl(template, key => attrValues(source, key));
-  return { add: [new Circuit().makeWire(node.id + '.reply', 'chat.reply', {
-    text, result: attrFirst(template, 'status'), source: source.id, template: template.id,
-  }, { text: 'string', source: 'ref', template: 'ref' })] };
-}
-
-function renderTemplateValue(inputs, node) {
-  const template = inputs.find((wire) => wire.id === attrFirst(node, 'template'));
-  const source = inputs.find((wire) => wire.id === attrFirst(node, 'source'));
-  if (template?.type !== 'cnl.template' || !source || source === template || inputs.length !== 2) {
-    throw new Error('Invalid template invocation ' + node.id);
-  }
-  const { value, units = [] } = interpolateCnlValue(template, key => attrValues(source, key));
-  const circuit = new Circuit();
-  const result = circuit.makeWire(node.id + '.result', 'tool.template_result', {
-    invocation: node.id, value, required_count: units.length || undefined,
-  }, { invocation: 'ref', value: 'string' });
-  const rendered = units.map((unit, index) => circuit.makeWire(node.id + '.unit.' + (index + 1), 'tool.template_unit', {
-    result: result.id, ...unit,
-  }, { result: 'ref', text: 'string' }));
-  return { add: [result, ...rendered] };
-}
-
-function compile(validator, store, stageName) {
+function compile(validator, store, stageName, strategies) {
   const declaration = read('stages/program.sop');
   const stages = parseWireStages(declaration);
   if (stageName !== undefined && !stages.has(stageName)) throw new Error(`Unknown stage ${stageName}`);
   const selected = stageName === undefined ? [...stages.values()] : [stages.get(stageName)];
-  return selected.map((stage) => {
+  return selected.map((declared) => {
+    const patch = strategies.program(declared.name);
+    const stage = patch ? { ...declared, ...patch,
+      ruleWorld: patch.ruleWorlds?.[0] ?? declared.ruleWorld } : declared;
     const source = stage.ruleWorlds.map(path => read('stages/' + path)).join('\n');
     const bindings = stage.bindingWorlds.map(path => read('stages/' + path)).join('\n');
     const preferences = read('preferences/' + stage.preferenceWorld);
@@ -190,31 +127,13 @@ function compile(validator, store, stageName) {
   });
 }
 
-export function compileWireProgram(store, stageName) {
+export function compileWireProgram(store, stageName, { stageStrategies = {} } = {}) {
   const validator = new SchemaValidator([...schemaFiles.map((name) => file('schema/' + name + '.sop')), syntaxSchema]);
-  return { validator, program: compile(validator, store, stageName) };
+  const strategies = createStageStrategies(stageStrategies);
+  return { validator, program: compile(validator, store, stageName, strategies), strategies };
 }
 
-function sessionFrame(exports, number, validator) {
-  if (!exports.size) return [];
-  const addresses = new Map([...exports.keys()].map((id) => [id, `carry.${number}.${id}`]));
-  const frame = [...exports.values()].map((wire) => ({
-    id: addresses.get(wire.id),
-    type: wire.type,
-    attrs: Object.fromEntries(Object.entries(wire.attrs).map(([name, values]) => [
-      name, values.map((token) => {
-        const value = readVal(token);
-        if (value.kind !== 'ref') return token;
-        if (!addresses.has(value.v)) throw new Error(`Uncarried reference ${value.v} in ${wire.id}.${name}`);
-        return writeVal(addresses.get(value.v), 'ref');
-      }),
-    ])),
-  }));
-  validate(validator, frame);
-  return frame;
-}
-
-export function createWireSession({ validator, program, reader }) {
+export function createWireSession({ validator, program, reader, strategies }) {
   let frame = [];
   let number = 1;
   let queue = Promise.resolve();
@@ -246,8 +165,13 @@ export function createWireSession({ validator, program, reader }) {
     const traces = [];
     for (const { stage, registry, defaults, limits, fingerprint } of program) {
       const schemas = new Map([[stage.inputSchema, validator], [stage.outputSchema, validator]]);
-      const execution = executeWireStage(mergeWireDefaults(wires, defaults), stage, registry, { schemas, ...limits });
-      traces.push({ name: stage.name, status: execution.status, program: fingerprint, world: stage.ruleWorld,
+      const input = mergeWireDefaults(wires, defaults);
+      const options = { schemas, ...limits };
+      const execution = strategies ? strategies.execute({ input, stage, registry, options })
+        : executeWireStage(input, stage, registry, options);
+      traces.push({ name: stage.name,
+        ...(strategies && { library: strategies.owner(stage.name), strategy: strategies.strategy(stage.name).id }),
+        status: execution.status, program: fingerprint, world: stage.ruleWorld,
         worlds: [...stage.ruleWorlds, ...stage.bindingWorlds], preferences: stage.preferenceWorld,
         interface: stage.interfaceName, outputCount: execution.outputs.length, optionalOutput: stage.optionalOutput,
         ...(captureOutputTypes && { outputTypes: [...new Set(execution.outputs.map(({ type }) => type))].sort() }),
@@ -286,17 +210,17 @@ export function createWireSession({ validator, program, reader }) {
 }
 
 export async function createSynthesizer({ storage = 'sqlite', sqlitePath = existsSync(file('data/browser.sqlite')) ? file('data/browser.sqlite') : file('data/knowledge.sqlite'),
-  records, edges, aliases, nluReader, nluStrategy = 'brainvss', strategy = 'wire' } = {}) {
+  records, edges, aliases, nluReader, nluStrategy = 'brainvss', strategy = 'wire', stageStrategies = {} } = {}) {
   if (strategy !== 'wire') throw new Error(`Unknown strategy ${strategy}`);
   const store = storage === 'sqlite' && !existsSync(sqlitePath) ? null : openKnowledgeStore({ storage, path: sqlitePath, records, edges, aliases });
   let reader;
   try {
-    const { validator, program } = compileWireProgram(store);
+    const { validator, program, strategies } = compileWireProgram(store, undefined, { stageStrategies });
     reader = nluReader ?? await createNluReader({ strategy: nluStrategy });
     return {
       nluEngine: reader.name, schemaValidator: validator, strategy,
       validateCircuit: (c) => validator.validate(c, { strictUnknownTypes: true }),
-      createSession: () => createWireSession({ validator, program, reader }),
+      createSession: () => createWireSession({ validator, program, reader, strategies }),
       async close() { try { if (!nluReader) await reader.close(); } finally { store?.close(); } },
     };
   } catch (error) { store?.close(); throw error; }

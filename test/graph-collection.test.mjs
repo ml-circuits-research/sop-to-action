@@ -76,3 +76,27 @@ test('collection projection requires a static schema-declared ref field', () => 
     assert.throws(() => preflightGraphRules(rules, stage, { schemaValidator }), /must be a declared reference slot/u);
   }
 });
+
+test('collection cardinality gates count distinct projected refs and replay their evidence', () => {
+  const bounded = projected.replace('as=?members', 'min_count=2 max_count=2 as=?members');
+  const result = runGraphProgram(projectionData, parseGraphRules(bounded));
+  const sets = result.wires.filter(wire => wire.type === 'plan.set');
+  assert.equal(sets.length, 1);
+  assert.equal(attrFirst(sets[0], 'owner'), 'r');
+  assert.deepEqual(attrValues(sets[0], 'input'), ['p', 'z']);
+  assert.deepEqual(replayGraphFirings(projectionData, result.firings), result.wires);
+  for (const bounds of ['min_count=3', 'max_count=1', 'min_count=0 max_count=0']) {
+    const rules = parseGraphRules(projected.replace('as=?members', bounds + ' as=?members'));
+    const accepted = runGraphProgram(projectionData, rules).wires.filter(wire => wire.type === 'plan.set');
+    assert.deepEqual(accepted.map(wire => attrFirst(wire, 'owner')), bounds.includes('max_count') ? ['s'] : []);
+  }
+  const unprojected = runGraphProgram(wires, parseGraphRules(group.replace('as=?members', 'min_count=1 as=?members')));
+  assert.deepEqual(unprojected.wires.filter(wire => wire.type === 'plan.set').map(wire => attrFirst(wire, 'owner')), ['r']);
+});
+
+test('collection cardinality rejects invalid and contradictory bounds before execution', () => {
+  for (const bounds of ['min_count=-1', 'min_count=1.5', 'min_count=?count', 'min_count=\\"1\\"',
+    'max_count=9007199254740992', 'min_count=1 min_count=2', 'min_count=2 max_count=1']) {
+    assert.throws(() => parseGraphRules(group.replace('as=?members', bounds + ' as=?members')), /collection/u);
+  }
+});

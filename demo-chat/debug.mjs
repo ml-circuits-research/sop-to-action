@@ -60,8 +60,10 @@ export function formatDebug(turn, { color = false, full = false } = {}) {
     const diagnostics = stage.diagnostics ? '\nInternal stage evidence\n' + stage.diagnostics : '';
     const evidence = !full
       ? semanticEvidence(turn.circuit, [stage.output, stage.diagnostics].filter(Boolean).join('\n'), shownEvidence) : '';
+    const implementation = stage.library && stage.strategy
+      ? `\nLibrary: ${stage.library} · Strategy: ${stage.strategy}` : '';
     sections.push(header(stage.name + ' — ' + (descriptions[stage.name] || stage.interface), i + 1) +
-      `\nProgram: ${(stage.worlds ?? [stage.world]).map(path => 'knowledge/stages/' + path).join(', ')}\nDefaults: knowledge/preferences/${stage.preferences}\n${provenance}${inputs}\n${stage.status} · ${stage.outputCount} output wire(s)\n${stage.output || '(no output wires)'}${diagnostics}${evidence}`);
+      `${implementation}\nProgram: ${(stage.worlds ?? [stage.world]).map(path => 'knowledge/stages/' + path).join(', ')}\nDefaults: knowledge/preferences/${stage.preferences}\n${provenance}${inputs}\n${stage.status} · ${stage.outputCount} output wire(s)\n${stage.output || '(no output wires)'}${diagnostics}${evidence}`);
   }
   return 'Latest completed input: ' + turn.text + '\n\n' + sections.join('\n\n');
 }

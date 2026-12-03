@@ -97,9 +97,9 @@
   when="expr.parse_result id=?result query=?query status=parsed last.token=?token"
   when="tool.parse_expression_ir id=?query end=?end"
   when="expr.token id=?token query=?query end=?end"
-  collect="ground.expression_reachable result=?result project=node as=?nodes"
-  collect="ground.expression_token_use result=?result project=token as=?usage"
-  collect="ground.expression_token_source result=?result project=token as=?spans"
+  collect="ground.expression_reachable result=?result project=node as=?nodes min_count=1"
+  collect="ground.expression_token_use result=?result project=token as=?usage min_count=1"
+  collect="ground.expression_token_source result=?result project=token as=?spans min_count=1"
   unless="ground.expression_ir_conflict result=?result"
   emit="ground.expression_inventory ref.result=?result refs.node=?nodes refs.used=?usage refs.aligned=?spans"
 

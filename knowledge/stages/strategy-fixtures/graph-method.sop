@@ -1,0 +1,8 @@
+# Alternative fixture strategy. A declared relation-specific graph method
+# supplies a direct operation for a closed, single-subject property goal.
+@strategy.graph_method graph.rule
+  when="plan.goal id=?goal relation=?relation label=?label count.criterion=0 count.property_source=0 count.right_label=0"
+  when="plan.method id=?method operation=graph_lookup relation=?relation predicate=?predicate subject_namespace=?namespace limit=?limit"
+  unless="plan.goal different.id=?goal"
+  unless="plan.method operation=graph_lookup relation=?relation different.id=?method"
+  emit="plan.step ref.goal=?goal ref.method=?method operation=graph_lookup relation=?relation string.label=?label string.predicate=?predicate string.subject_namespace=?namespace limit=?limit"
