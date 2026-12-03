@@ -10,7 +10,7 @@ The [rewrite guide](rewrite-phases.md#logical-boundaries-a1a7) maps A1 through A
 
 Follow a conversation about Portugal's capital and currency to see which stage explains an unresolved meaning, a session-memory read, or a missing capability. The native A2 replay covers 631 historical conversations and another 400 external cases from official benchmarks. [Results by source and boundary](semantic-stage.md#a2-on-published-benchmark-inputs) [Stage responsibilities and semantic evaluation](semantic-stage.md#what-each-stage-can-explain)
 
-The standalone A3 suite checks 108 actual A2 circuits for goal and constraint continuity. A separate SQLite panel checks that candidate entities and verified facts survive the handoff with their original ownership. [A3 contracts and measured results](rewrite-phases.md#native-a3-goal-formation)
+The native planning suites can run without the demo. A3 checks goal and constraint continuity across 108 A2 inputs. A4 checks refinement of those same 108 handoffs and 14 additional SQLite controls. On the original official sample, A4 retained 47 provisional subgoals and left all 193 obligations pending. In the controls, five obligations yielded a scoped graph read. [A3 continuity](rewrite-phases.md#native-a3-goal-formation) · [A4 refinement and coverage](rewrite-phases.md#native-a4-plan-refinement)
 
 The [test location guide](https://github.com/ml-circuits-research/sop-to-action/blob/main/test/README.md) maps library suites, stage cases and composed runtime regressions to their commands.
 

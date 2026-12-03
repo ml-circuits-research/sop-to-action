@@ -7,7 +7,7 @@ The library directories hold the installed Node runtime implementation and stage
 | [`kernel`](kernel/src/) | SOP parsing, circuit identity and references, schema validation, graph rules and preflight, stage declarations, bounded wave execution and replay. |
 | [`semantics`](semantics/src/) | Source scanning, source argument and lexical projections, expression parsing, and the reference strategy for `source_analysis`, `syntax_to_semantics`, `expression_analysis`, and `expression_validation`. |
 | [`completion`](completion/src/) | Bounded graph-path and label-identity primitives called from the installed planning rules. |
-| [`planning`](planning/src/) | Strategy ownership for `syntax_to_plan` and `plan_refinement`. Their reference transformations use the installed SOP worlds. |
+| [`planning`](planning/src/) | Native A3 goal formation and A4 plan refinement accept typed circuit inputs. Run `npm run eval:a3` or `npm run eval:a4` for the respective isolated suite. The library also owns the installed demo strategies for `syntax_to_plan` and `plan_refinement`. |
 | [`lowering`](lowering/src/) | Strategy ownership for `plan_to_tool`. SOP rules declare typed executable invocations and ordered operands. |
 | [`execution`](execution/src/) | Primitive bindings for retrieval, arithmetic, text, state-space operations and effect verification. Owns `tool_execution` and `effect_verification`. |
 | [`realization`](realization/src/) | Controlled-language rendering and composition. Owns `result_to_reply` and `realization`. |
