@@ -1,0 +1,54 @@
+@plan.refinement_receipt core.type of=plan.refinement_receipt closed=true
+@plan.refinement_receipt.preservation core.slot of=plan.refinement_receipt key=preservation kind=ref type=plan.goal_preservation required=true
+@plan.refinement_receipt.turn core.slot of=plan.refinement_receipt key=turn kind=ref type=turn.input type=turn.syntax_input required=true
+@plan.refinement_receipt.status core.slot of=plan.refinement_receipt key=status kind=atom enum=missing_syntax enum=no_licensed_goal enum=refined enum=mixed enum=pending required=true
+@plan.refinement_receipt.refinement core.slot of=plan.refinement_receipt key=refinement kind=ref type=plan.goal_refinement many=true
+
+@plan.goal_refinement core.type of=plan.goal_refinement closed=true
+@plan.goal_refinement.obligation core.slot of=plan.goal_refinement key=obligation kind=ref type=plan.goal_obligation required=true
+@plan.goal_refinement.turn core.slot of=plan.goal_refinement key=turn kind=ref type=turn.input type=turn.syntax_input required=true
+@plan.goal_refinement.status core.slot of=plan.goal_refinement key=status kind=atom enum=refined enum=pending required=true
+@plan.goal_refinement.method core.slot of=plan.goal_refinement key=method kind=atom enum=observed_relation_read enum=provisional_composite
+@plan.goal_refinement.reason core.slot of=plan.goal_refinement key=reason kind=atom
+  enum=method_missing enum=goal_role_unresolved enum=response_target_unresolved enum=composite_activation_unresolved
+  enum=relation_owner_tied enum=relation_scope_ambiguous enum=relation_evidence_open enum=budget_exceeded
+  enum=dependent_scope_open enum=predicate_missing enum=value_demand_missing
+@plan.goal_refinement.blocker core.slot of=plan.goal_refinement key=blocker kind=ref type=plan.refinement_blocker many=true
+@plan.goal_refinement.step core.slot of=plan.goal_refinement key=step kind=ref type=plan.declarative_read_step
+@plan.goal_refinement.provisional_subgoal core.slot of=plan.goal_refinement key=provisional_subgoal kind=ref type=plan.provisional_subgoal many=true
+
+@plan.refinement_blocker core.type of=plan.refinement_blocker closed=true
+@plan.refinement_blocker.obligation core.slot of=plan.refinement_blocker key=obligation kind=ref type=plan.goal_obligation required=true
+@plan.refinement_blocker.reason core.slot of=plan.refinement_blocker key=reason kind=atom required=true
+  enum=method_missing enum=goal_role_unresolved enum=response_target_unresolved enum=composite_activation_unresolved
+  enum=relation_owner_tied enum=relation_scope_ambiguous enum=relation_evidence_open enum=budget_exceeded
+  enum=dependent_scope_open enum=predicate_missing enum=value_demand_missing
+@plan.refinement_blocker.witness core.slot of=plan.refinement_blocker key=witness kind=ref
+  type=sem.goal_role_alternative type=plan.goal_constraint_alternative type=sem.coordinated_goal_candidate
+  type=sem.syntax_goal_candidate type=syntax.relation
+  type=sem.native_relation_assessment type=sem.native_relation_scope type=sem.native_relation_receipt type=plan.goal_gap
+
+# A result already observed in the semantic circuit. This is data for refinement.
+@plan.declarative_read_step core.type of=plan.declarative_read_step closed=true
+@plan.declarative_read_step.obligation core.slot of=plan.declarative_read_step key=obligation kind=ref type=plan.goal_obligation required=true
+@plan.declarative_read_step.turn core.slot of=plan.declarative_read_step key=turn kind=ref type=turn.input type=turn.syntax_input required=true
+@plan.declarative_read_step.scope core.slot of=plan.declarative_read_step key=scope kind=ref type=sem.native_relation_scope required=true
+@plan.declarative_read_step.assessment core.slot of=plan.declarative_read_step key=assessment kind=ref type=sem.native_relation_assessment required=true
+@plan.declarative_read_step.subject core.slot of=plan.declarative_read_step key=subject kind=string required=true
+@plan.declarative_read_step.predicate core.slot of=plan.declarative_read_step key=predicate kind=string required=true
+@plan.declarative_read_step.evidence core.slot of=plan.declarative_read_step key=evidence kind=ref type=sem.native_relation_evidence many=true required=true
+@plan.declarative_read_step.edge core.slot of=plan.declarative_read_step key=edge kind=ref type=kb.edge many=true required=true
+
+@plan.provisional_subgoal core.type of=plan.provisional_subgoal closed=true
+@plan.provisional_subgoal.obligation core.slot of=plan.provisional_subgoal key=obligation kind=ref type=plan.goal_obligation required=true
+@plan.provisional_subgoal.turn core.slot of=plan.provisional_subgoal key=turn kind=ref type=turn.input type=turn.syntax_input required=true
+@plan.provisional_subgoal.clause core.slot of=plan.provisional_subgoal key=clause kind=ref type=syntax.clause required=true
+@plan.provisional_subgoal.activation core.slot of=plan.provisional_subgoal key=activation kind=atom enum=pending required=true
+@plan.provisional_subgoal.relation core.slot of=plan.provisional_subgoal key=relation kind=ref type=syntax.relation many=true
+
+@plan.native_refinement_priority core.type of=plan.native_refinement_priority closed=true
+@plan.native_refinement_priority.reason core.slot of=plan.native_refinement_priority key=reason kind=atom required=true
+@plan.native_refinement_priority.rank core.slot of=plan.native_refinement_priority key=rank kind=integer min=1 required=true
+
+@plan.declarative_read_step.value_demand core.slot of=plan.declarative_read_step key=value_demand kind=ref type=sem.information_demand required=true
+@plan.declarative_read_step.result_role core.slot of=plan.declarative_read_step key=result_role kind=atom enum=candidate_evidence required=true

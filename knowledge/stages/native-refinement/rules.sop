@@ -1,0 +1,193 @@
+# Method admission depends on the refinement category and its typed A3 evidence.
+@native_refinement.relation_method graph.rule
+  when="plan.goal_obligation id=?obligation turn=?turn refinement=information_question relation_scope=?scope"
+  emit="ground.native_refinement_method ref.obligation=?obligation ref.turn=?turn method=observed_relation_read"
+
+@native_refinement.composite_method graph.rule
+  when="plan.goal_obligation id=?obligation turn=?turn refinement=composite_relationship candidate=?candidate"
+  when="sem.coordinated_goal_candidate id=?candidate status=partial activation=unresolved"
+  emit="ground.native_refinement_method ref.obligation=?obligation ref.turn=?turn method=provisional_composite"
+
+@native_refinement.role_open graph.rule
+  when="plan.goal_obligation id=?obligation goal=?goal"
+  when="sem.goal_role_alternative id=?alternative goal=?goal activation=unresolved"
+  emit="plan.refinement_blocker ref.obligation=?obligation reason=goal_role_unresolved ref.witness=?alternative"
+
+@native_refinement.response_source graph.rule
+  when="plan.goal_constraint_alternative id=?alternative source=?obligation disposition=open"
+  emit="plan.refinement_blocker ref.obligation=?obligation reason=response_target_unresolved ref.witness=?alternative"
+
+@native_refinement.response_target graph.rule
+  when="plan.goal_constraint_alternative id=?alternative target=?obligation disposition=open"
+  emit="plan.refinement_blocker ref.obligation=?obligation reason=response_target_unresolved ref.witness=?alternative"
+
+@native_refinement.predicate_gap graph.rule
+  when="plan.goal_obligation id=?obligation candidate=?candidate"
+  when="sem.syntax_goal_candidate id=?candidate predicate_status=missing"
+  emit="plan.refinement_blocker ref.obligation=?obligation reason=predicate_missing ref.witness=?candidate"
+
+@native_refinement.ordinary_dependency graph.rule
+  when="plan.goal_obligation id=?obligation candidate=?candidate"
+  when="sem.syntax_goal_candidate id=?candidate dependent_relation=?relation"
+  emit="plan.refinement_blocker ref.obligation=?obligation reason=dependent_scope_open ref.witness=?relation"
+
+@native_refinement.composite_dependency graph.rule
+  when="plan.goal_obligation id=?obligation candidate=?candidate"
+  when="sem.coordinated_goal_candidate id=?candidate dependent_relation=?relation"
+  emit="plan.refinement_blocker ref.obligation=?obligation reason=dependent_scope_open ref.witness=?relation"
+
+@native_refinement.composite_open graph.rule
+  when="plan.goal_obligation id=?obligation refinement=composite_relationship candidate=?candidate"
+  when="sem.coordinated_goal_candidate id=?candidate activation=unresolved"
+  emit="plan.refinement_blocker ref.obligation=?obligation reason=composite_activation_unresolved ref.witness=?candidate"
+
+@native_refinement.multiple_scopes graph.rule
+  when="plan.goal_obligation id=?obligation goal=?goal refinement=information_question"
+  when="sem.native_relation_scope id=?scope goal=?goal"
+  when="sem.native_relation_scope goal=?goal different.id=?scope"
+  emit="plan.refinement_blocker ref.obligation=?obligation reason=relation_scope_ambiguous ref.witness=?scope"
+
+@native_refinement.tied_owner graph.rule
+  when="plan.goal_obligation id=?obligation goal=?goal refinement=information_question"
+  when="sem.native_relation_scope id=?scope goal=?goal"
+  when="sem.native_relation_assessment id=?assessment scope=?scope status=tied"
+  emit="plan.refinement_blocker ref.obligation=?obligation reason=relation_owner_tied ref.witness=?assessment"
+
+@native_refinement.budget graph.rule
+  when="plan.goal_obligation id=?obligation goal=?goal refinement=information_question"
+  when="sem.native_relation_scope id=?scope goal=?goal"
+  when="sem.native_relation_request id=?request scope=?scope"
+  when="sem.native_relation_receipt id=?receipt request=?request status=budget_exceeded"
+  emit="plan.refinement_blocker ref.obligation=?obligation reason=budget_exceeded ref.witness=?receipt"
+
+# The original edge, receipt, request, scope and predicate declaration agree.
+@native_refinement.observed_edge graph.rule
+  when="plan.goal_obligation id=?obligation turn=?turn goal=?goal refinement=information_question count.relation_scope=1 relation_scope=?scope"
+  when="sem.native_relation_scope id=?scope goal=?goal lexeme=?lexeme"
+  when="relation.lexeme id=?lexeme predicate=?predicate source=?source"
+  when="sem.native_relation_assessment id=?assessment scope=?scope status=supported"
+  when="sem.native_relation_evidence id=?evidence request=?request receipt=?receipt edge=?edge"
+  when="sem.native_relation_request id=?request scope=?scope"
+  when="sem.native_relation_receipt id=?receipt request=?request status=supported subject=?subject edge=?edge"
+  when="kb.edge id=?edge subject=?subject predicate=?predicate source=?source"
+  unless="sem.native_relation_assessment scope=?scope different.id=?assessment"
+  emit="ground.native_refinement_observation ref.obligation=?obligation ref.turn=?turn ref.scope=?scope ref.assessment=?assessment string.subject=?subject string.predicate=?predicate ref.evidence=?evidence ref.edge=?edge"
+
+@native_refinement.unique_observation graph.rule stage=1
+  when="ground.native_refinement_observation obligation=?obligation scope=?scope assessment=?assessment subject=?subject predicate=?predicate"
+  unless="ground.native_refinement_observation obligation=?obligation different.assessment=?assessment"
+  unless="ground.native_refinement_observation obligation=?obligation different.subject=?subject"
+  unless="ground.native_refinement_observation obligation=?obligation different.predicate=?predicate"
+  emit="ground.native_refinement_unique ref.obligation=?obligation ref.scope=?scope ref.assessment=?assessment string.subject=?subject string.predicate=?predicate"
+
+@native_refinement.no_observation graph.rule stage=2
+  when="ground.native_refinement_method obligation=?obligation method=observed_relation_read"
+  when="plan.goal_obligation id=?obligation relation_scope=?scope"
+  unless="ground.native_refinement_unique obligation=?obligation"
+  emit="plan.refinement_blocker ref.obligation=?obligation reason=relation_evidence_open ref.witness=?scope"
+
+@native_refinement.no_method graph.rule stage=1
+  when="plan.goal_obligation id=?obligation"
+  unless="ground.native_refinement_method obligation=?obligation"
+  emit="plan.refinement_blocker ref.obligation=?obligation reason=method_missing"
+
+@native_refinement.value_demand graph.rule stage=1
+  when="plan.goal_obligation id=?obligation goal=?goal clause=?clause refinement=information_question all.information_demand=?demands"
+  when="sem.information_demand id=?demand inside.id=?demands goal=?goal clause=?clause scope=matrix kind=value"
+  unless="sem.information_demand goal=?goal clause=?clause scope=matrix different.id=?demand"
+  emit="ground.native_refinement_value_demand ref.obligation=?obligation ref.demand=?demand"
+
+@native_refinement.value_demand_missing graph.rule stage=2
+  when="ground.native_refinement_method obligation=?obligation method=observed_relation_read"
+  unless="ground.native_refinement_value_demand obligation=?obligation"
+  emit="plan.refinement_blocker ref.obligation=?obligation reason=value_demand_missing"
+
+@native_refinement.read_step graph.rule stage=3
+  when="ground.native_refinement_method obligation=?obligation turn=?turn method=observed_relation_read"
+  when="ground.native_refinement_unique obligation=?obligation scope=?scope assessment=?assessment subject=?subject predicate=?predicate"
+  when="ground.native_refinement_value_demand obligation=?obligation demand=?demand"
+  unless="plan.refinement_blocker obligation=?obligation"
+  collect="ground.native_refinement_observation obligation=?obligation project=evidence min_count=1 as=?evidence"
+  collect="ground.native_refinement_observation obligation=?obligation project=edge min_count=1 as=?edges"
+  emit="plan.declarative_read_step ref.obligation=?obligation ref.turn=?turn ref.scope=?scope ref.assessment=?assessment string.subject=?subject string.predicate=?predicate refs.evidence=?evidence refs.edge=?edges ref.value_demand=?demand result_role=candidate_evidence"
+
+# Direct request-form conjuncts are possible subgoals. Other clause members
+# and group-level conditional relations remain in the original obligation.
+@native_refinement.member_from graph.rule stage=1
+  when="ground.native_refinement_method obligation=?obligation method=provisional_composite"
+  when="plan.goal_obligation id=?obligation candidate=?candidate"
+  when="sem.coordinated_goal_candidate id=?candidate request_form_clause=?clause dependent_relation=?relation"
+  when="syntax.relation id=?relation from=?clause"
+  emit="ground.native_refinement_member_relation ref.obligation=?obligation ref.clause=?clause ref.relation=?relation"
+
+@native_refinement.member_internal_from graph.rule stage=1
+  when="ground.native_refinement_method obligation=?obligation method=provisional_composite"
+  when="plan.goal_obligation id=?obligation candidate=?candidate"
+  when="sem.coordinated_goal_candidate id=?candidate request_form_clause=?clause coordination_relation=?relation"
+  when="syntax.relation id=?relation from=?clause"
+  emit="ground.native_refinement_member_relation ref.obligation=?obligation ref.clause=?clause ref.relation=?relation"
+
+@native_refinement.member_internal_to graph.rule stage=1
+  when="ground.native_refinement_method obligation=?obligation method=provisional_composite"
+  when="plan.goal_obligation id=?obligation candidate=?candidate"
+  when="sem.coordinated_goal_candidate id=?candidate request_form_clause=?clause coordination_relation=?relation"
+  when="syntax.relation id=?relation to=?clause"
+  emit="ground.native_refinement_member_relation ref.obligation=?obligation ref.clause=?clause ref.relation=?relation"
+
+@native_refinement.provisional_member graph.rule stage=2
+  when="ground.native_refinement_method obligation=?obligation turn=?turn method=provisional_composite"
+  when="plan.goal_obligation id=?obligation candidate=?candidate coordination=?coordination"
+  when="sem.coordinated_goal_candidate id=?candidate request_form_clause=?clause"
+  when="syntax.coordination id=?coordination conjunct=?clause"
+  collect="ground.native_refinement_member_relation obligation=?obligation clause=?clause project=relation as=?relations"
+  emit="plan.provisional_subgoal ref.obligation=?obligation ref.turn=?turn ref.clause=?clause activation=pending refs.relation=?relations"
+
+@native_refinement.reason_rank graph.rule stage=3
+  when="plan.refinement_blocker obligation=?obligation reason=?reason"
+  when="plan.native_refinement_priority reason=?reason rank=?rank"
+  emit="ground.native_refinement_reason ref.obligation=?obligation reason=?reason rank=?rank"
+
+@native_refinement.refined graph.rule stage=4
+  when="plan.declarative_read_step id=?step obligation=?obligation turn=?turn"
+  emit="plan.goal_refinement ref.obligation=?obligation ref.turn=?turn method=observed_relation_read status=refined ref.step=?step"
+
+@native_refinement.pending_with_method graph.rule stage=4
+  when="ground.native_refinement_method obligation=?obligation turn=?turn method=?method"
+  when="ground.native_refinement_reason obligation=?obligation reason=?reason rank=?rank"
+  unless="ground.native_refinement_reason obligation=?obligation less.rank=?rank"
+  collect="plan.refinement_blocker obligation=?obligation as=?blockers"
+  collect="plan.provisional_subgoal obligation=?obligation as=?members"
+  emit="plan.goal_refinement ref.obligation=?obligation ref.turn=?turn method=?method status=pending reason=?reason refs.blocker=?blockers refs.provisional_subgoal=?members"
+
+@native_refinement.pending_without_method graph.rule stage=4
+  when="plan.goal_obligation id=?obligation turn=?turn"
+  when="ground.native_refinement_reason obligation=?obligation reason=?reason rank=?rank"
+  unless="ground.native_refinement_method obligation=?obligation"
+  unless="ground.native_refinement_reason obligation=?obligation less.rank=?rank"
+  collect="plan.refinement_blocker obligation=?obligation as=?blockers"
+  emit="plan.goal_refinement ref.obligation=?obligation ref.turn=?turn status=pending reason=?reason refs.blocker=?blockers"
+
+@native_refinement.empty graph.rule stage=5
+  when="plan.goal_preservation id=?preservation turn=?turn status=?status inside.status=\"missing_syntax no_licensed_goal\""
+  emit="plan.refinement_receipt ref.preservation=?preservation ref.turn=?turn status=?status"
+
+@native_refinement.complete graph.rule stage=5
+  when="plan.goal_preservation id=?preservation turn=?turn status=goal_hypotheses"
+  when="plan.goal_refinement turn=?turn status=refined"
+  unless="plan.goal_refinement turn=?turn status=pending"
+  collect="plan.goal_refinement turn=?turn as=?refinements"
+  emit="plan.refinement_receipt ref.preservation=?preservation ref.turn=?turn status=refined refs.refinement=?refinements"
+
+@native_refinement.partial graph.rule stage=5
+  when="plan.goal_preservation id=?preservation turn=?turn status=goal_hypotheses"
+  when="plan.goal_refinement turn=?turn status=refined"
+  when="plan.goal_refinement turn=?turn status=pending"
+  collect="plan.goal_refinement turn=?turn as=?refinements"
+  emit="plan.refinement_receipt ref.preservation=?preservation ref.turn=?turn status=mixed refs.refinement=?refinements"
+
+@native_refinement.open graph.rule stage=5
+  when="plan.goal_preservation id=?preservation turn=?turn status=goal_hypotheses"
+  when="plan.goal_refinement turn=?turn status=pending"
+  unless="plan.goal_refinement turn=?turn status=refined"
+  collect="plan.goal_refinement turn=?turn as=?refinements"
+  emit="plan.refinement_receipt ref.preservation=?preservation ref.turn=?turn status=pending refs.refinement=?refinements"
