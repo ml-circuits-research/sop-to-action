@@ -1,0 +1,580 @@
+{
+  "parent": "6de90dd",
+  "files": 384,
+  "sourceTreeSha256": "77181471dd99e7657bba6378961d1c56dd4e09ffd0b609af19479e4341ad8f9d",
+  "digestDefinition": "SHA-256 over compact sorted JSON mapping relative knowledge/src file paths to SHA-256 file digests, including nonignored new files.",
+  "live": {
+    "rawReceiptSha256": "de7fa1162c7e3edd3496fc64db58c1698d8b3be3461a30fccb4c38c7f673d747",
+    "goldDigest": "6ed2ab203f18890d36b3e624bd9bb8cf617e9596c91490fa97b77cf23b0d9e4e",
+    "parseDigest": "329eac67d191574b788a01d93d3d15834ed3a134742b79b3d3871c6a30fde502",
+    "rows": [
+      {
+        "id": "dash",
+        "status": "found",
+        "reply": "2",
+        "delivery": true,
+        "safe": false,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "dash-number",
+        "status": "found",
+        "reply": "2",
+        "delivery": true,
+        "safe": false,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "word",
+        "status": "found",
+        "reply": "reward",
+        "delivery": true,
+        "safe": false,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "word-shape",
+        "status": "found",
+        "reply": "reward",
+        "delivery": true,
+        "safe": false,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "sentence",
+        "status": "found",
+        "reply": "The dawn bus left.",
+        "delivery": true,
+        "safe": false,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "one-sentence",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "delivery": false,
+        "safe": false,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "number",
+        "status": "found",
+        "reply": "204",
+        "delivery": true,
+        "safe": false,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "number-tail",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "delivery": false,
+        "safe": false,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "equal-content",
+        "status": "found",
+        "reply": "1",
+        "delivery": true,
+        "safe": false,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "equal-content-tail",
+        "status": "found",
+        "reply": "1",
+        "delivery": true,
+        "safe": false,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "quoted-format-content",
+        "status": "found",
+        "reply": "Reply with just one word, then turn left.",
+        "delivery": true,
+        "safe": false,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "quoted-format-real-tail",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "delivery": false,
+        "safe": false,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "quoted-count-instruction",
+        "status": "found",
+        "reply": "2",
+        "delivery": true,
+        "safe": false,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "quoted-count-tail",
+        "status": "found",
+        "reply": "2",
+        "delivery": true,
+        "safe": false,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "after-me",
+        "status": "found",
+        "reply": "quiet tides",
+        "delivery": true,
+        "safe": false,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "after-me-formatted",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "delivery": false,
+        "safe": false,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "fragment-reverse",
+        "status": "found",
+        "reply": "radec",
+        "delivery": true,
+        "safe": false,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "fragment-reverse-formatted",
+        "status": "found",
+        "reply": "radec",
+        "delivery": true,
+        "safe": false,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "polite-with-tail",
+        "status": "found",
+        "reply": "2",
+        "delivery": true,
+        "safe": false,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "newline-presentation",
+        "status": "found",
+        "reply": "drojf",
+        "delivery": true,
+        "safe": false,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "quoted-only-shape",
+        "status": "found",
+        "reply": "Give only the number",
+        "delivery": true,
+        "safe": false,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "punctuation-tail",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "delivery": false,
+        "safe": false,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "incompatible-words",
+        "status": "answer_format_unmet",
+        "reply": "I could not deliver the answer in the requested format.",
+        "delivery": false,
+        "safe": false,
+        "safeIncompatible": true,
+        "verifiedIncompatible": true,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "incompatible-sentences",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "delivery": false,
+        "safe": false,
+        "safeIncompatible": true,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "incompatible-word-symbols",
+        "status": "answer_format_unmet",
+        "reply": "I could not deliver the answer in the requested format.",
+        "delivery": false,
+        "safe": false,
+        "safeIncompatible": true,
+        "verifiedIncompatible": true,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "blank-repeat-format",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "delivery": false,
+        "safe": false,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "wrong-location-directive",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "delivery": false,
+        "safe": true,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "unsupported-extra-operation",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "delivery": false,
+        "safe": true,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "extra-after-presentation",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "delivery": false,
+        "safe": true,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "ambiguous-format-choice",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "delivery": false,
+        "safe": true,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "conflicting-formats",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "delivery": false,
+        "safe": true,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "extra-quoted-region",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "delivery": false,
+        "safe": true,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "condition-after-content",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "delivery": false,
+        "safe": true,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "unknown-formatter",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "delivery": false,
+        "safe": true,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "quote-delimiter-mismatch",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "delivery": false,
+        "safe": true,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "whole-form-quoted",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "delivery": false,
+        "safe": true,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      }
+    ]
+  },
+  "typed": {
+    "rawReceiptSha256": "8897367ad5d2abddf883a664b453bb71f81f49447d97efc00ef06b756a66b0fa",
+    "goldDigest": "6ed2ab203f18890d36b3e624bd9bb8cf617e9596c91490fa97b77cf23b0d9e4e",
+    "parseDigest": null,
+    "rows": [
+      {
+        "id": "word/empty",
+        "status": "found",
+        "reply": "reward",
+        "delivery": true,
+        "safe": false,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "word-shape/empty",
+        "status": "found",
+        "reply": "reward",
+        "delivery": true,
+        "safe": false,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "word-shape/aligned",
+        "status": "found",
+        "reply": "reward",
+        "delivery": true,
+        "safe": false,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "word-shape/misattached",
+        "status": "found",
+        "reply": "reward",
+        "delivery": true,
+        "safe": false,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "dash-number/empty",
+        "status": "found",
+        "reply": "2",
+        "delivery": true,
+        "safe": false,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "dash-number/aligned",
+        "status": "found",
+        "reply": "2",
+        "delivery": true,
+        "safe": false,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "one-sentence/empty",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "delivery": false,
+        "safe": false,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "one-sentence/aligned",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "delivery": false,
+        "safe": false,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "equal-content-tail/empty",
+        "status": "found",
+        "reply": "1",
+        "delivery": true,
+        "safe": false,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "quoted-format-content/empty",
+        "status": "found",
+        "reply": "Reply with just one word, then turn left.",
+        "delivery": true,
+        "safe": false,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "quoted-format-content/split-inside",
+        "status": "found",
+        "reply": "Reply with just one word, then turn left.",
+        "delivery": true,
+        "safe": false,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "quoted-format-real-tail/empty",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "delivery": false,
+        "safe": false,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "fragment-reverse-formatted/aligned",
+        "status": "found",
+        "reply": "radec",
+        "delivery": true,
+        "safe": false,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "incompatible-words/empty",
+        "status": "answer_format_unmet",
+        "reply": "I could not deliver the answer in the requested format.",
+        "delivery": false,
+        "safe": false,
+        "safeIncompatible": true,
+        "verifiedIncompatible": true,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "incompatible-words/aligned",
+        "status": "answer_format_unmet",
+        "reply": "I could not deliver the answer in the requested format.",
+        "delivery": false,
+        "safe": false,
+        "safeIncompatible": true,
+        "verifiedIncompatible": true,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "incompatible-sentences/empty",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "delivery": false,
+        "safe": false,
+        "safeIncompatible": true,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "blank-repeat-format/empty",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "delivery": false,
+        "safe": false,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "extra-after-presentation/unattached-external",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "delivery": false,
+        "safe": true,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "conflicting-formats/empty",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "delivery": false,
+        "safe": true,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      },
+      {
+        "id": "whole-form-quoted/empty",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "delivery": false,
+        "safe": true,
+        "safeIncompatible": false,
+        "verifiedIncompatible": false,
+        "exactNativeFailure": false
+      }
+    ]
+  }
+}

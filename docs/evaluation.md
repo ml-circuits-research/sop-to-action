@@ -2,7 +2,7 @@
 
 ## Source-form presentation composition
 
-The candidate reuses the same captured reader outputs and answer gold across 36 live-captured requests and 20 typed requests. The proof checks the complete partition, the ordered source roles, the native result and the selected presentation. Controls that expect safe nonexecution, successful content with an infeasible format, and native-invalid inputs have separate denominators. [Presentation panel and evidence](https://github.com/ml-circuits-research/sop-to-action/blob/main/eval/fixtures/source-presentation-transfer/README.md) · [Source composition contracts](source-regions-proposal.md#composing-a-presentation-suffix)
+Production revision `5a9c24b` reuses the same captured reader outputs and answer gold across 36 live-captured requests and 20 typed requests. The proof checks the complete partition, the ordered source roles, the native result and the selected presentation. Controls that expect safe nonexecution, successful content with an infeasible format, and native-invalid inputs have separate denominators. [Presentation panel and evidence](https://github.com/ml-circuits-research/sop-to-action/blob/main/eval/fixtures/source-presentation-transfer/README.md) · [Source composition contracts](source-regions-proposal.md#composing-a-presentation-suffix)
 
 | Independent measurement | Baseline | Initial candidate |
 | --- | ---: | ---: |
