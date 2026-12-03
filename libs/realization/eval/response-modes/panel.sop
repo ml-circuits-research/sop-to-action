@@ -1,0 +1,18 @@
+@C01 cnl.response_fiction status=requested request="Write a brief fable about a beetle and a broken clock." place="an abandoned station" actor="a beetle" event="mended a clock for a train that no longer ran" outcome="The mice brought their own chairs and called it a waiting room." image="a lantern in rain"
+@C02 cnl.response_fiction status=single_line request="Write one surreal line about Mars and missed calls." place="a crater on Mars" actor="a payphone" event="rang for an absent ocean" outcome="No one answered." image="a bell rung underwater"
+@C03 cnl.response_fiction status=requested request="Invent a brief ghost story set in a laundromat, with no violence." place="a laundromat at closing time" actor="a ghost" event="folded every mismatched sock" outcome="In the morning, every pair belonged to someone who had never lived there." image="folded tissue paper"
+@C04 cnl.response_fiction status=single_line request="Give me a tender, single-line image of a grandmother’s recipe notebook." place="the kitchen drawer" actor="a recipe notebook" event="held her floury fingerprints" outcome="Its cover stayed open." image="a palm learning to hold on"
+@C05 cnl.response_theme status=requested request="Write a brief piece of surreal fiction about an umbrella." theme="an umbrella"
+
+@A01 cnl.response_analogy status=unverified request="Could a library hold queue be explained as a deli ticket system?" target="A library hold queue" comparison="a deli ticket system" premise=$premise.A01
+@A02 cnl.response_analogy status=unverified request="Explain a software cache to an artist using a paint palette." target="A software cache" comparison="a painter’s palette" premise=$premise.A02
+@A03 cnl.response_analogy status=unverified request="Could grief be pictured as a tide without claiming everyone grieves alike?" target="Grief" comparison="a tide" premise=$premise.A03
+@A04 cnl.response_analogy status=unverified request="Compare language drift with a footpath changing over time." target="Language change" comparison="a footpath across a meadow" premise=$premise.A04
+@A05 cnl.response_analogy status=unverified request="Could a checksum be compared to a seal on a letter?" target="A checksum" comparison="a seal on a letter" premise=$premise.A05
+
+@F01 cnl.response_factual status=has_verification_route request="When did the Lantern Room close?" verification=$route.F01
+@F02 cnl.response_factual status=has_verification_route request="Which edition introduced the map in North of Glass?" verification=$route.F02
+@F03 cnl.response_factual status=has_verification_route request="What was the auditorium’s seating capacity before renovation?" verification=$route.F03
+@F04 cnl.response_factual status=has_verification_route request="Did the dock reopen before the ferry resumed service?" verification=$route.F04
+@F05 cnl.response_factual status=has_verification_route request="Who designed the first trail marker for Alder Loop?" verification=$route.F05
+@F06 cnl.response_factual status=has_verification_route request="What is the capital of Country Alpha?" verification=$route.F06

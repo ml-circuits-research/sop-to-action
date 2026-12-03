@@ -1,0 +1,33 @@
+@response.strict cnl.response_mode
+@response.metaphorical cnl.response_mode
+
+@response.append_to_pending cnl.response_native_gate status=pending input_type=cnl.response_factual
+
+@response.strict_fiction cnl.response_route mode=$response.strict input_type=cnl.response_fiction status=requested template=$response.pending_fiction
+@response.metaphorical_scene cnl.response_route mode=$response.metaphorical input_type=cnl.response_fiction status=requested template=$response.invented_scene
+@response.metaphorical_line cnl.response_route mode=$response.metaphorical input_type=cnl.response_fiction status=single_line template=$response.invented_line
+@response.strict_line cnl.response_route mode=$response.strict input_type=cnl.response_fiction status=single_line template=$response.pending_fiction
+
+@response.strict_theme cnl.response_route mode=$response.strict input_type=cnl.response_theme status=requested template=$response.pending_fiction
+@response.metaphorical_theme cnl.response_route mode=$response.metaphorical input_type=cnl.response_theme status=requested template=$response.invented_theme
+@response.strict_no_theme cnl.response_route mode=$response.strict input_type=cnl.response_theme status=pending template=$response.pending_theme
+@response.metaphorical_no_theme cnl.response_route mode=$response.metaphorical input_type=cnl.response_theme status=pending template=$response.pending_theme
+
+@response.strict_analogy cnl.response_route mode=$response.strict input_type=cnl.response_analogy status=unverified template=$response.pending_analogy
+@response.metaphorical_analogy cnl.response_route mode=$response.metaphorical input_type=cnl.response_analogy status=unverified template=$response.hypothetical
+
+@response.strict_fact cnl.response_route mode=$response.strict input_type=cnl.response_factual status=open template=$response.pending_fact
+@response.metaphorical_fact cnl.response_route mode=$response.metaphorical input_type=cnl.response_factual status=has_verification_route template=$response.pending_with_check
+@response.strict_fact_with_route cnl.response_route mode=$response.strict input_type=cnl.response_factual status=has_verification_route template=$response.pending_fact
+@response.metaphorical_fact_without_route cnl.response_route mode=$response.metaphorical input_type=cnl.response_factual status=open template=$response.pending_fact
+
+@response.pending_fiction cnl.response_template epistemic=unresolved pattern="I don’t have a grounded response for this writing request. {request}"
+@response.invented_scene cnl.response_template epistemic=invented pattern="Fiction. In {place}, {actor} {event}. {outcome}"
+@response.invented_line cnl.response_template epistemic=invented pattern="Invented line. In {place}, {actor} {event}, like {image}."
+@response.invented_theme cnl.response_template epistemic=invented pattern="Fiction. At dusk, even {theme} could find a lost word. It carried the word home in its shadow."
+@response.pending_theme cnl.response_template epistemic=unresolved pattern="What subject or image should the writing start with?"
+
+@response.pending_analogy cnl.response_template epistemic=unresolved pattern="I haven’t established a verified comparison between {target} and {comparison}."
+@response.hypothetical cnl.response_template epistemic=hypothetical bind.target_process=premise.target_process bind.comparison_process=premise.comparison_process bind.limit=premise.limit pattern="Hypothetical analogy. {target} could be pictured as {comparison}. {target_process}, much as {comparison_process}. The comparison only illustrates {limit}."
+@response.pending_fact cnl.response_template epistemic=unresolved pattern="I couldn’t verify the answer to “{request}”"
+@response.pending_with_check cnl.response_template epistemic=unresolved bind.check=verification.label pattern="I couldn’t verify the answer to “{request}” One place to check is {check}."

@@ -1,0 +1,6 @@
+@route.F01 cnl.response_verification_source label="the venue’s archived announcements" origin="fixture:venue-records-protocol"
+@route.F02 cnl.response_verification_source label="a copy of each edition’s front matter" origin="fixture:edition-comparison-protocol"
+@route.F03 cnl.response_verification_source label="the pre-renovation building plans" origin="fixture:municipal-records-protocol"
+@route.F04 cnl.response_verification_source label="dated port notices alongside the ferry timetable" origin="fixture:port-notice-comparison-protocol"
+@route.F05 cnl.response_verification_source label="the park authority’s original signage records" origin="fixture:park-sign-inventory-protocol"
+@route.F06 cnl.response_verification_source label="an official listing of the country’s administrative seats" origin="fixture:administrative-seat-verification-protocol"

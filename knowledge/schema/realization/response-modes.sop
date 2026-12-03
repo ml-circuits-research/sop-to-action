@@ -1,0 +1,59 @@
+@response.mode core.type of=cnl.response_mode closed=true
+@response.request core.type of=cnl.response_request closed=true
+@response.request.status core.slot of=cnl.response_request key=status kind=atom required=true
+@response.request.request core.slot of=cnl.response_request key=request kind=string required=true
+
+@response.fiction core.type of=cnl.response_fiction extends=cnl.response_request closed=true
+@response.fiction.actor core.slot of=cnl.response_fiction key=actor kind=string required=true
+@response.fiction.place core.slot of=cnl.response_fiction key=place kind=string required=true
+@response.fiction.event core.slot of=cnl.response_fiction key=event kind=string required=true
+@response.fiction.outcome core.slot of=cnl.response_fiction key=outcome kind=string required=true
+@response.fiction.image core.slot of=cnl.response_fiction key=image kind=string required=true
+
+@response.analogy core.type of=cnl.response_analogy extends=cnl.response_request closed=true
+@response.analogy.target core.slot of=cnl.response_analogy key=target kind=string required=true
+@response.analogy.comparison core.slot of=cnl.response_analogy key=comparison kind=string required=true
+@response.analogy.premise core.slot of=cnl.response_analogy key=premise kind=ref type=cnl.response_analogy_premise required=true
+
+@response.premise core.type of=cnl.response_analogy_premise closed=true
+@response.premise.target_process core.slot of=cnl.response_analogy_premise key=target_process kind=string required=true
+@response.premise.comparison_process core.slot of=cnl.response_analogy_premise key=comparison_process kind=string required=true
+@response.premise.limit core.slot of=cnl.response_analogy_premise key=limit kind=string required=true
+@response.premise.origin core.slot of=cnl.response_analogy_premise key=origin kind=string required=true
+
+@response.factual core.type of=cnl.response_factual extends=cnl.response_request closed=true
+@response.factual.verification core.slot of=cnl.response_factual key=verification kind=ref type=cnl.response_verification_source
+
+@response.verification core.type of=cnl.response_verification_source closed=true
+@response.verification.label core.slot of=cnl.response_verification_source key=label kind=string required=true
+@response.verification.origin core.slot of=cnl.response_verification_source key=origin kind=string required=true
+
+@response.theme core.type of=cnl.response_theme extends=cnl.response_request closed=true
+@response.theme.theme core.slot of=cnl.response_theme key=theme kind=string
+
+@response.route core.type of=cnl.response_route closed=true
+@response.route.mode core.slot of=cnl.response_route key=mode kind=ref type=cnl.response_mode required=true
+@response.route.input_type core.slot of=cnl.response_route key=input_type kind=atom required=true
+@response.route.status core.slot of=cnl.response_route key=status kind=atom required=true
+@response.route.template core.slot of=cnl.response_route key=template kind=ref type=cnl.response_template required=true
+
+@response.template core.type of=cnl.response_template closed=true
+@response.template.epistemic core.slot of=cnl.response_template key=epistemic kind=atom enum=invented enum=hypothetical enum=unresolved required=true
+@response.template.pattern core.slot of=cnl.response_template key=pattern kind=string required=true
+
+@response.template.bind core.slot of=cnl.response_template key=bind. prefix=true kind=atom
+
+@response.gate core.type of=cnl.response_native_gate closed=true
+@response.gate.status core.slot of=cnl.response_native_gate key=status kind=atom enum=pending many=true required=true
+
+@response.gate.input_type core.slot of=cnl.response_native_gate key=input_type kind=atom required=true
+
+@response.segment core.type of=cnl.response_segment closed=true
+@response.segment.source core.slot of=cnl.response_segment key=source kind=ref type=cnl.response_request required=true
+@response.segment.route core.slot of=cnl.response_segment key=route kind=ref type=cnl.response_route required=true
+@response.segment.template core.slot of=cnl.response_segment key=template kind=ref type=cnl.response_template required=true
+@response.segment.epistemic core.slot of=cnl.response_segment key=epistemic kind=atom enum=invented enum=hypothetical enum=unresolved required=true
+@response.segment.text core.slot of=cnl.response_segment key=text kind=string required=true
+@response.segment.native_reply core.slot of=cnl.response_segment key=native_reply kind=ref type=cnl.native_reply
+@response.segment.native_gate core.slot of=cnl.response_segment key=native_gate kind=ref type=cnl.response_native_gate
+@response.segment.witness core.slot of=cnl.response_segment key=witness kind=ref type=cnl.response_verification_source type=cnl.response_analogy_premise many=true
