@@ -124,11 +124,19 @@ export function parseGraphRules(text) {
   return rules.sort((a, b) => a.stage - b.stage);
 }
 
-function fieldValues(fact, key) {
+function decodedValues(fact, key, cache) {
+  if (!cache) return attrValues(fact, key);
+  if (!cache.has(fact)) cache.set(fact, new Map());
+  const fields = cache.get(fact);
+  if (!fields.has(key)) fields.set(key, attrValues(fact, key));
+  return fields.get(key);
+}
+
+function fieldValues(fact, key, cache) {
   if (key === 'id') return [fact.id];
   for (const prefix of ['first.', 'last.', 'count.', 'all.', 'rest.', 'next.', 'fold.', 'length.']) {
     if (!key.startsWith(prefix)) continue;
-    const items = attrValues(fact, key.slice(prefix.length));
+    const items = decodedValues(fact, key.slice(prefix.length), cache);
     if (prefix === 'fold.') return items.map((item) => String(item).toLowerCase());
     if (prefix === 'count.') return [String(items.length)];
     if (prefix === 'length.') return items.length === 1 ? [String(items[0].length)] : [];
@@ -141,7 +149,7 @@ function fieldValues(fact, key) {
     }
     return items.length ? [prefix === 'first.' ? items[0] : items.at(-1)] : [];
   }
-  return attrValues(fact, key);
+  return decodedValues(fact, key, cache);
 }
 
 function sameValue(left, right) {
@@ -164,7 +172,7 @@ function equal(text, literal) {
   return String(text).toLowerCase() === String(literal).toLowerCase();
 }
 
-function* onFact(fact, fields, binding, index = 0) {
+function* onFact(fact, fields, binding, index = 0, decoded) {
   const field = fields[index];
   if (!field) {
     yield binding;
@@ -174,21 +182,21 @@ function* onFact(fact, fields, binding, index = 0) {
   const variable = value.kind === 'var';
   const dynamic = /^(count\.|all\.)?field\.var\.(.+)$/u.exec(slot);
   const attribute = dynamic && binding.get(dynamic[2]);
-  const values = !dynamic ? fieldValues(fact, slot)
+  const values = !dynamic ? fieldValues(fact, slot, decoded)
     : typeof attribute !== 'string' ? []
-    : dynamic[1] === 'count.' ? [String(attrValues(fact, attribute).length)]
-    : dynamic[1] === 'all.' ? [attrValues(fact, attribute)] : attrValues(fact, attribute);
+    : dynamic[1] === 'count.' ? [String(decodedValues(fact, attribute, decoded).length)]
+    : dynamic[1] === 'all.' ? [decodedValues(fact, attribute, decoded)] : decodedValues(fact, attribute, decoded);
   if (operator === 'less') {
     const left = values.length === 1 ? orderedInteger(values[0]) : null;
     const right = nonscalarBindings.get(binding)?.has(value.v) ? null : orderedInteger(binding.get(value.v));
-    if (left !== null && right !== null && left < right) yield* onFact(fact, fields, binding, index + 1);
+    if (left !== null && right !== null && left < right) yield* onFact(fact, fields, binding, index + 1, decoded);
     return;
   }
   if (operator === 'starts_with') {
     const prefix = variable ? binding.get(value.v) : value.v;
     if (values.length === 1 && typeof values[0] === 'string' && typeof prefix === 'string'
       && (!variable || !nonscalarBindings.get(binding)?.has(value.v)) && values[0].startsWith(prefix)) {
-      yield* onFact(fact, fields, binding, index + 1);
+      yield* onFact(fact, fields, binding, index + 1, decoded);
     }
     return;
   }
@@ -202,7 +210,7 @@ function* onFact(fact, fields, binding, index = 0) {
     const safe = offset => !(source.charCodeAt(offset - 1) >= 0xd800 && source.charCodeAt(offset - 1) <= 0xdbff
       && source.charCodeAt(offset) >= 0xdc00 && source.charCodeAt(offset) <= 0xdfff);
     if (safe(low) && safe(high) && source.slice(low, high) === parameters[2]) {
-      yield* onFact(fact, fields, binding, index + 1);
+      yield* onFact(fact, fields, binding, index + 1, decoded);
     }
     return;
   }
@@ -210,13 +218,13 @@ function* onFact(fact, fields, binding, index = 0) {
     for (let position = 1; position < values.length; position++) {
       const first = bind(binding, pair[0].v, values[position - 1]);
       const second = first && bind(first, pair[1].v, values[position]);
-      if (second) yield* onFact(fact, fields, second, index + 1);
+      if (second) yield* onFact(fact, fields, second, index + 1, decoded);
     }
     return;
   }
   for (const actual of values) {
     if (operator === 'matches') {
-      if (regex.test(actual)) yield* onFact(fact, fields, binding, index + 1);
+      if (regex.test(actual)) yield* onFact(fact, fields, binding, index + 1, decoded);
     } else if (operator === 'capture' || operator === 'capture_span') {
       if (typeof actual !== 'string' || (operator === 'capture_span' && values.length !== 1)) continue;
       const match = regex.exec(actual);
@@ -234,30 +242,30 @@ function* onFact(fact, fields, binding, index = 0) {
           if (!matched) break;
         }
       }
-      if (matched) yield* onFact(fact, fields, matched, index + 1);
+      if (matched) yield* onFact(fact, fields, matched, index + 1, decoded);
     } else if (operator === 'different') {
       if (variable ? binding.has(value.v) && !sameValue(binding.get(value.v), actual) : !equal(actual, value.v)) {
-        yield* onFact(fact, fields, binding, index + 1);
+        yield* onFact(fact, fields, binding, index + 1, decoded);
       }
     } else if (operator === 'before') {
       const other = binding.get(value.v);
       if (typeof actual === 'string' && typeof other === 'string' && actual < other) {
-        yield* onFact(fact, fields, binding, index + 1);
+        yield* onFact(fact, fields, binding, index + 1, decoded);
       }
     } else if (operator === 'inside' || operator === 'outside') {
       const list = binding.get(value.v);
       const matches = members ? members.has(actual) : Array.isArray(list) && list.includes(actual);
       if (operator === 'inside' ? matches : Array.isArray(list) && !matches) {
-        yield* onFact(fact, fields, binding, index + 1);
+        yield* onFact(fact, fields, binding, index + 1, decoded);
       }
     } else if (operator === 'range') {
       const number = integer(actual);
       if (number !== null && number >= bounds[0] && number <= bounds[1]) {
-        yield* onFact(fact, fields, binding, index + 1);
+        yield* onFact(fact, fields, binding, index + 1, decoded);
       }
     } else {
       const extended = variable ? bind(binding, value.v, actual, values.length === 1) : equal(actual, value.v) && binding;
-      if (extended) yield* onFact(fact, fields, extended, index + 1);
+      if (extended) yield* onFact(fact, fields, extended, index + 1, decoded);
     }
   }
 }
@@ -268,8 +276,8 @@ function* join(index, selectors, binding, position = 0, witnesses = []) {
     yield { binding, witnesses };
     return;
   }
-  for (const node of index.get(condition.type) || []) {
-    for (const extended of onFact(node, condition.fields, binding)) {
+  for (const node of candidates(index, condition, binding)) {
+    for (const extended of onFact(node, condition.fields, binding, 0, index.decoded)) {
       yield* join(index, selectors, extended, position + 1, [...witnesses, node.id]);
     }
   }
@@ -341,17 +349,56 @@ function prepareOutputs(rule, binding, key, active, witnesses, addressScope) {
   });
 }
 
-function factKey(wire) {
-  return JSON.stringify([wire.type, Object.entries(wire.attrs).sort(([a], [b]) => a.localeCompare(b))]);
+function factKey(wire, cache) {
+  if (!cache.has(wire)) cache.set(wire,
+    JSON.stringify([wire.type, Object.entries(wire.attrs).sort(([a], [b]) => a.localeCompare(b))]));
+  return cache.get(wire);
 }
 
-function typeIndex(active) {
+function typeIndex(active, decoded) {
   const index = new Map();
+  index.byId = new Map(active);
+  index.byField = new Map();
+  index.decoded = decoded;
   for (const node of active.values()) {
     if (!index.has(node.type)) index.set(node.type, []);
     index.get(node.type).push(node);
   }
   return index;
+}
+
+// Index only already-bound scalar equality. Literal selectors retain their
+// case-insensitive matching, and virtual projections keep their own semantics.
+// Each index belongs to one immutable fact snapshot, including a stratum's
+// earlier snapshot used by collections and negative guards.
+function candidates(index, { type, fields }, binding) {
+  let selected = index.get(type) ?? [];
+  for (const { slot, operator, value } of fields) {
+    if (operator !== 'equal' || value.kind !== 'var' || !binding.has(value.v)) continue;
+    const wanted = binding.get(value.v);
+    if (typeof wanted !== 'string') continue;
+    if (slot === 'id') {
+      const node = index.byId.get(wanted);
+      return node?.type === type ? [node] : [];
+    }
+    if (/^(first|last|count|all|rest|next|fold|length|field)\./u.test(slot)) continue;
+    if (!index.byField.has(type)) index.byField.set(type, new Map());
+    const keys = index.byField.get(type);
+    if (!keys.has(slot)) {
+      const values = new Map();
+      for (const fact of index.get(type) ?? []) {
+        for (const scalar of new Set(decodedValues(fact, slot, index.decoded))) {
+          if (!values.has(scalar)) values.set(scalar, []);
+          values.get(scalar).push(fact);
+        }
+      }
+      keys.set(slot, values);
+    }
+    const bucket = keys.get(slot).get(wanted) ?? [];
+    if (bucket.length < selected.length) selected = bucket;
+    if (selected.length <= 1) break;
+  }
+  return selected;
 }
 
 // Collections read one complete stratum. A subsequent stratum can aggregate
@@ -366,8 +413,8 @@ function collectWitnesses(patterns, earlier, active, binding, witnesses) {
       }
     }
     const ids = [];
-    for (const wire of earlier.get(type) ?? []) {
-      if (onFact(wire, fields, binding).next().done) continue;
+    for (const wire of candidates(earlier, { type, fields }, binding)) {
+      if (onFact(wire, fields, binding, 0, earlier.decoded).next().done) continue;
       if (active.get(wire.id) !== wire) return false;
       ids.push(wire.id);
     }
@@ -390,7 +437,7 @@ function collectWitnesses(patterns, earlier, active, binding, witnesses) {
   return true;
 }
 
-function activate(rule, index, earlier, active, fired, addressScope) {
+function activate(rule, index, earlier, active, fired, addressScope, keys) {
   for (const match of join(index, rule.when, new Map())) {
     const binding = rule.collect?.length ? new Map(match.binding) : match.binding;
     const ambiguous = nonscalarBindings.get(match.binding);
@@ -405,16 +452,16 @@ function activate(rule, index, earlier, active, fired, addressScope) {
       throw new Error(`Graph rule ${rule.id} can only consume matched facts`);
     }
     const produced = prepareOutputs(rule, binding, key, active, witnesses, addressScope);
-    const known = new Set([...active.values()].filter((wire) => !consumed.includes(wire.id)).map(factKey));
+    const known = new Set([...active.values()].filter((wire) => !consumed.includes(wire.id)).map(wire => factKey(wire, keys)));
     const fresh = [];
     // A named output owns an address and can be referenced from other emitted
     // nodes. Unnamed facts with equal content do not need a second identity.
     for (const [position, wire] of produced.entries()) {
-      const key = factKey(wire);
+      const key = factKey(wire, keys);
       const replaced = active.get(wire.id);
       const output = rule.emit[position];
       if (replaced && (!output || output.fields.some(({ slot }) => slot === 'at'))) {
-        if (factKey(replaced) === key && !consumed.includes(wire.id)) continue;
+        if (factKey(replaced, keys) === key && !consumed.includes(wire.id)) continue;
         // Record replacement as an attributed consumption and production.
         // The primitive coalesces the two into a wave rewrite.
         if (!consumed.includes(wire.id)) consumed.push(wire.id);
@@ -454,10 +501,12 @@ function initialMap(input) {
 export function runGraphProgram(input, rules, { maxFirings = 2000, addressScope } = {}) {
   const active = initialMap(input);
   const firings = [];
+  const decoded = new WeakMap();
+  const keys = new WeakMap();
   const stages = [...new Set(rules.map((rule) => rule.stage))].sort((a, b) => a - b);
   for (const stage of stages) {
     const current = rules.filter((rule) => rule.stage === stage).map((rule) => ({ rule, fired: new Set() }));
-    const earlier = typeIndex(active);
+    const earlier = typeIndex(active, decoded);
     let index = earlier;
     let changed;
     do {
@@ -465,11 +514,11 @@ export function runGraphProgram(input, rules, { maxFirings = 2000, addressScope 
       // One firing per enabled rule per round. Earlier rules cannot exhaust
       // a chain before the others get a chance to run.
       for (const { rule, fired } of current) {
-        const firing = activate(rule, index, earlier, active, fired, addressScope);
+        const firing = activate(rule, index, earlier, active, fired, addressScope, keys);
         if (!firing) continue;
         if (firings.length >= maxFirings) throw new ExecutionLimit('Graph rule firing limit exceeded', 'graph_firings');
         applyFiring(active, firing);
-        index = typeIndex(active);
+        index = typeIndex(active, decoded);
         firings.push(firing);
         changed = true;
       }
