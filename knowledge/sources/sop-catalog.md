@@ -1,6 +1,6 @@
 # SOP catalog in the browser pack
 
-The version-two browser SQLite file stores source-attributed SOP wires alongside the existing records and graph. The current release contains 2,572 wires from 95 source files in 39 worlds. The source manifest enumerates the included data and stage programs. A declared world and wire ID identify a wire. A source row records its source key, original relative path, SHA-256, and wire count.
+The version-two browser SQLite file stores source-attributed SOP wires alongside the existing records and graph. The current release contains 2,642 wires from 99 source files in 41 worlds. The source manifest enumerates the included data and stage programs. A declared world and wire ID identify a wire. A source row records its source key, original relative path, SHA-256, and wire count.
 
 The wire table stores canonical SOP. The slot table also records each value's slot, occurrence, canonical position, token kind, raw token, decoded value, and JavaScript-lowercase value. Even equal decoded values remain separate occurrences. Original source indentation and comments belong to the pinned source file. The references table points to the target in the same world first, then to a unique target in a directly imported world. Generic manifests can retain unresolved, ambiguous, or variable references. The declaration index and `sop_wire_declared_type` view expose direct visible type attestations. Schema inheritance is handled by the SOP schema validator.
 
@@ -13,7 +13,7 @@ The shipped manifest checks every concrete wire against its owning schema before
 | `schema.knowledge`, `schema.graph-rules`, `schema.a2`–`schema.a7` | Knowledge edge, label, and record schemas, graph rule schema, and native stage schemas |
 | `wikidata5m` | All 642 exact generated preferred property-name wires, with the declaring `relation.lexeme` type and its four slots visible through `schema.a2` |
 | `a2.*` | Native goal interpretation and ownership, context and participant hypotheses, information demands, response restrictions, goal-role alternatives, conversational roles, relation and record evidence, native event frames and advisory role preferences |
-| `a3`, `a4.refinement`, `a4.methods` | Goal preservation, refinement and method policies, including opt-in preparation |
+| `a3`, `a4.refinement`, `a4.methods`, `a4.creative-planning` | Goal preservation, refinement and method policies, including advisory creative composition paths |
 | `a5`, `a6`, `a7` | Lowering signatures and rules, observation execution policy, and native realization templates, repetition grouping policy, and rules |
 
 The manifest gives the complete included path list. Independent rule worlds preserve local addresses that also name catalog wires. For example, the rule and the data wire named `information.oblique` are distinct. The manifest omits the sibling A1 formalizer schema and model, legacy chat and strategy SOP, evaluation-only fixtures and strategies, and unlisted experimental files. Existing record and edge projections keep their own indexed tables.

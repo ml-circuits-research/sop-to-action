@@ -102,6 +102,24 @@ Evaluate Hit@k and recall of verified witnesses, precision after symbolic checki
 
 An SOP preference may select a strict or exploratory use of this index. Strict use prioritizes which source assertions or rules to inspect; a resemblance never itself satisfies a factual premise. Exploratory use may publish an explicitly tentative analogy or suggested search question, preserving support, counterevidence and uncertainty through A2–A7. Its wording must come from SOP CNL templates and must not turn resemblance into identity. Compare both settings on useful coverage, false claims after verification, clarification frequency, response plausibility and latency before choosing any demo default. A "walks and quacks like a duck" inference is a graded hypothesis whose supporting observations are inspectable, not an asserted `IsA` edge.
 
+#### Strict and metaphorical operating modes
+
+Keep the requested goal separate from the evidence standard used to answer it. A strict factual answer needs a cited assertion, verified computation, or executed result. A metaphorical mode may additionally use a clearly marked fictional construction, tentative analogy, or search hypothesis when an exact answer is unavailable. It must leave the original factual obligation open. A poetic response can satisfy an open creative request, but it cannot silently satisfy a question about a real fact. Neither mode should replace an available verified answer with decorative prose.
+
+The mode is a scoped SOP preference, not a JavaScript branch or a new truth value on `kb.edge`. Each tentative item needs a typed owner goal, origin, supporting observations or declared creative inputs, uncertainty kind, and a status that downstream stages preserve. A2 may propose relevant candidates; A3 represents the outstanding goal and competing readings; A4 builds alternative methods or bounded creative paths; A5–A6 execute only admitted steps; A7 chooses SOP CNL forms that name the epistemic status. A candidate that lacks a required owner or loses its status must stop at the boundary. A late factual witness can replace a hypothesis without rewriting historical evidence.
+
+Extend the modes by *wire family*, with separate gates and measurements, rather than by adding phrases to one reply template:
+
+| Situation | Strict behavior | Additional metaphorical behavior | Required boundary check |
+| --- | --- | --- | --- |
+| Missing factual value | Keep the question open and state the verified gap | Offer a labeled relation-based hypothesis or a concrete verification lead | No candidate becomes a factual edge or answer value without independent evidence. |
+| Creative composition | Use declared inputs and executable composition methods | Permit bounded fictional scene, voice or imagery construction | Mark invented content and retain requested form, audience and length constraints. |
+| Ambiguous reference or analogy | Keep alternatives with their original owners | Suggest one explicitly conditional reading or comparison | Preserve alternatives, conflicts and the unresolved original scope. |
+| Contradiction or failed method | Report the witnessed conflict or failed precondition | Offer a conditional repair path or question that would discriminate alternatives | Never erase the blocker or claim the repair ran. |
+| Clarification | Ask only after relevant symbolic search leaves no admissible progress | Use a tentative continuation before asking when its assumptions are visible | A clarification must cite the precise open port and attempted evidence. |
+
+The first realization experiment covers supplied creative ingredients, supplied analogies and supplied verification destinations. It does not create those ingredients, execute a creative plan, or choose a live conversation mode. The current A2 relation hints and class profiles are advisory evidence with measured false-candidate rates; promoting them requires a typed A3–A7 path. Test every new family with data-only SOP substitutions, masked evidence, conflicting evidence, source custody, stage-local plausibility, and latency. Report grounded correctness and useful tentative coverage separately.
+
 ### Circuit size and goal continuity
 
 Use one logical working circuit after the conversation boundary. Every stage reads the portion admitted by its schema and returns the rewritten state. The working set may grow when planning discovers another goal, interpretation, fact, method or dependency. It may shrink when a hypothesis is defeated, work is consumed or an intermediate result is no longer reachable. Shared catalogs, historical source circuits and indexed facts may reside outside the active set. Any item they supply to a decision needs a typed witness with a resolvable identity.

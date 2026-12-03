@@ -3283,6 +3283,12 @@ Rechecks the declared rules and all proposed spans against the original passage.
 | `size` | 0–1 | `brief` | Explicit supported short form. |
 | `name_source` | 0–1 | ref to `syntax.nominal` | Name supplied by an admitted naming construction. |
 
+## Native creative planning candidates
+
+The A4 library entry point `prepareNativeCreativePlans` composes advisory candidates from eligible `plan.native_artifact_preparation` wires. The catalog wires `plan.creative_form` and `plan.creative_theme_marker` map exact artifact heads and supported attachment markers to a `plan.creative_grammar`. Each grammar sets opening and closing states and a composition mode. Its `plan.creative_transition` wires set ordered state changes, abstract composition operations and open roles.
+
+A `plan.native_creative_plan` cites the preparation, A3 obligation, A2 event, form, grammar and an ordered transition path. An available theme cites the original syntax relation and nominal. Constraint evaluation stays open, and `authority=none` limits the output to an A4 candidate. A5 consumes the ordinary refinement circuit. [Closed wire schema](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/schema/planning/native-creative-planning.sop) · [Stage contract and replay](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/planning/eval/native-creative-planning/README.md)
+
 ## Causal state planning for fictional stories
 
 The grounded actor selects a configured domain. Each fictional world supplies starting facts, a target, and actions with preconditions and effects. The bounded planner searches for a shortest route, using action priority and ID to order eligible alternatives. Execution independently replays the selected steps. The world supports traveller, burrower, and named-character domains with more than one possible route when their respective prerequisites are available. [World facts and actions](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/preferences/defaults/story-world.sop) · [Worked story](architecture.md#from-a-fiction-request-to-an-event-sequence)

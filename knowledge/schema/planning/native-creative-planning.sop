@@ -1,0 +1,39 @@
+@plan.creative_grammar core.type of=plan.creative_grammar closed=true
+@plan.creative_grammar.opening core.slot of=plan.creative_grammar key=opening kind=atom required=true
+@plan.creative_grammar.closing core.slot of=plan.creative_grammar key=closing kind=atom required=true
+@plan.creative_grammar.world_mode core.slot of=plan.creative_grammar key=world_mode kind=atom required=true enum=fictional_design enum=expressive_design enum=evidence_required
+
+@plan.creative_form core.type of=plan.creative_form closed=true
+@plan.creative_form.head core.slot of=plan.creative_form key=head kind=string required=true
+@plan.creative_form.grammar core.slot of=plan.creative_form key=grammar kind=ref required=true type=plan.creative_grammar
+
+@plan.creative_theme_marker core.type of=plan.creative_theme_marker closed=true
+@plan.creative_theme_marker.marker core.slot of=plan.creative_theme_marker key=marker kind=string required=true
+@plan.creative_theme_marker.grammar core.slot of=plan.creative_theme_marker key=grammar kind=ref required=true type=plan.creative_grammar
+
+@plan.creative_transition core.type of=plan.creative_transition closed=true
+@plan.creative_transition.grammar core.slot of=plan.creative_transition key=grammar kind=ref required=true type=plan.creative_grammar
+@plan.creative_transition.from_state core.slot of=plan.creative_transition key=from_state kind=atom required=true
+@plan.creative_transition.to_state core.slot of=plan.creative_transition key=to_state kind=atom required=true
+@plan.creative_transition.rank core.slot of=plan.creative_transition key=rank kind=integer required=true
+@plan.creative_transition.operation core.slot of=plan.creative_transition key=operation kind=atom required=true
+@plan.creative_transition.role core.slot of=plan.creative_transition key=role kind=atom required=true many=true
+
+@plan.native_creative_plan core.type of=plan.native_creative_plan closed=true
+@plan.native_creative_plan.preparation core.slot of=plan.native_creative_plan key=preparation kind=ref required=true type=plan.native_artifact_preparation
+@plan.native_creative_plan.obligation core.slot of=plan.native_creative_plan key=obligation kind=ref required=true type=plan.goal_obligation
+@plan.native_creative_plan.event core.slot of=plan.native_creative_plan key=event kind=ref required=true type=sem.native_event_frame
+@plan.native_creative_plan.form core.slot of=plan.native_creative_plan key=form kind=ref required=true type=plan.creative_form
+@plan.native_creative_plan.grammar core.slot of=plan.native_creative_plan key=grammar kind=ref required=true type=plan.creative_grammar
+@plan.native_creative_plan.transition core.slot of=plan.native_creative_plan key=transition kind=ref required=true many=true type=plan.creative_transition
+@plan.native_creative_plan.theme core.slot of=plan.native_creative_plan key=theme kind=ref type=syntax.nominal
+@plan.native_creative_plan.theme_relation core.slot of=plan.native_creative_plan key=theme_relation kind=ref type=syntax.relation
+@plan.native_creative_plan.theme_status core.slot of=plan.native_creative_plan key=theme_status kind=atom required=true enum=mentioned enum=open
+@plan.native_creative_plan.qualifier core.slot of=plan.native_creative_plan key=qualifier kind=ref many=true type=syntax.relation
+@plan.native_creative_plan.dependent_relation core.slot of=plan.native_creative_plan key=dependent_relation kind=ref many=true type=syntax.relation
+@plan.native_creative_plan.owned_constraint core.slot of=plan.native_creative_plan key=owned_constraint kind=ref many=true type=sem.owned_response_constraint_candidate
+@plan.native_creative_plan.constraint_alternative core.slot of=plan.native_creative_plan key=constraint_alternative kind=ref many=true type=plan.goal_constraint_alternative
+@plan.native_creative_plan.blocker core.slot of=plan.native_creative_plan key=blocker kind=ref many=true type=plan.refinement_blocker
+@plan.native_creative_plan.world_mode core.slot of=plan.native_creative_plan key=world_mode kind=atom required=true enum=fictional_design enum=expressive_design enum=evidence_required
+@plan.native_creative_plan.constraint_status core.slot of=plan.native_creative_plan key=constraint_status kind=atom required=true enum=open
+@plan.native_creative_plan.authority core.slot of=plan.native_creative_plan key=authority kind=atom required=true enum=none

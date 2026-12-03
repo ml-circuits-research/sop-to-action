@@ -1,0 +1,32 @@
+# The grammar licenses composition work. A world mode never asserts a fact.
+@creative.narrative plan.creative_grammar opening=unframed closing=closed world_mode=fictional_design
+@creative.lyric plan.creative_grammar opening=unvoiced closing=voiced world_mode=expressive_design
+@creative.description plan.creative_grammar opening=unfocused closing=organized world_mode=evidence_required
+
+@creative.form.story plan.creative_form head="story" grammar=$creative.narrative
+@creative.form.tale plan.creative_form head="tale" grammar=$creative.narrative
+@creative.form.poem plan.creative_form head="poem" grammar=$creative.lyric
+@creative.form.description plan.creative_form head="description" grammar=$creative.description
+
+@creative.theme.narrative plan.creative_theme_marker grammar=$creative.narrative marker="about"
+@creative.theme.lyric plan.creative_theme_marker grammar=$creative.lyric marker="about"
+@creative.theme.description.about plan.creative_theme_marker grammar=$creative.description marker="about"
+@creative.theme.description.of plan.creative_theme_marker grammar=$creative.description marker="of"
+
+# Rank must increase across a path. Matching states allow independent alternatives
+# to combine. Roles are open work slots, with no entity, action or wording assigned.
+@creative.narrative.introduce plan.creative_transition grammar=$creative.narrative from_state=unframed to_state=framed rank=10 operation=frame_situation role=protagonist role=setting
+@creative.narrative.choice plan.creative_transition grammar=$creative.narrative from_state=framed to_state=changed rank=20 operation=pose_choice role=protagonist role=decision role=stakes
+@creative.narrative.obstacle plan.creative_transition grammar=$creative.narrative from_state=framed to_state=changed rank=20 operation=pose_obstacle role=protagonist role=objective role=obstacle
+@creative.narrative.consequence plan.creative_transition grammar=$creative.narrative from_state=changed to_state=closed rank=30 operation=resolve_consequence role=protagonist role=outcome
+@creative.narrative.reversal plan.creative_transition grammar=$creative.narrative from_state=changed to_state=closed rank=30 operation=reframe_situation role=protagonist role=outcome role=setting
+
+@creative.lyric.introduce plan.creative_transition grammar=$creative.lyric from_state=unvoiced to_state=focused rank=10 operation=establish_voice role=speaker role=motif
+@creative.lyric.repeat plan.creative_transition grammar=$creative.lyric from_state=focused to_state=developed rank=20 operation=vary_motif role=motif role=image
+@creative.lyric.contrast plan.creative_transition grammar=$creative.lyric from_state=focused to_state=developed rank=20 operation=contrast_images role=motif role=image role=counterimage
+@creative.lyric.return plan.creative_transition grammar=$creative.lyric from_state=developed to_state=voiced rank=30 operation=return_to_motif role=motif
+@creative.lyric.turn plan.creative_transition grammar=$creative.lyric from_state=developed to_state=voiced rank=30 operation=shift_perspective role=speaker role=motif
+
+@creative.description.focus plan.creative_transition grammar=$creative.description from_state=unfocused to_state=focused rank=10 operation=scope_subject role=subject
+@creative.description.spatial plan.creative_transition grammar=$creative.description from_state=focused to_state=organized rank=20 operation=arrange_spatial_evidence role=subject role=location_evidence
+@creative.description.attribute plan.creative_transition grammar=$creative.description from_state=focused to_state=organized rank=20 operation=arrange_attribute_evidence role=subject role=attribute_evidence

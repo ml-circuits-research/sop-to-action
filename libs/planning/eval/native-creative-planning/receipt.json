@@ -1,0 +1,118 @@
+{
+  "source": {
+    "official": {
+      "mtbench": {
+        "turns": 160,
+        "fixtureSha256": "18ce02f3ce9cadcb02ad397d4d91641addc9daa4feaa01240fcd98cb9b8e6186",
+        "captureSha256": "c572ecb73a755078bf34148707bcefb0e43f3e1bd0dc154abbc75ad225fb42cd"
+      },
+      "ifeval": {
+        "turns": 220,
+        "fixtureSha256": "72ee2e562ae9d2a1aa8e8ec5d66cd07a2c555fc605ea8eea7a7791a327c6e963",
+        "captureSha256": "8d1d702c30ab8f28286d8bd650b425dadef08edb9c3c48197c69239b71db0f93"
+      },
+      "arc": {
+        "turns": 100,
+        "fixtureSha256": "23252fe311a44979e9c975374aec580bf4e15dd95ef3cc87c4358e1bc13b763d",
+        "captureSha256": "b632308273fc1a01c3c5b373036147200eae0d4725ca08c54daf2119327edc52"
+      }
+    },
+    "natural": {
+      "version": 1,
+      "sha256": "111796b4242ad7bd8d56500e6b02cfb147106818c86a1bfb1ddfd6768845c0f5",
+      "source": [
+        "1421814177721ea5f9a15a94f1069cd56456cac230a77997d37f4b802c866658",
+        "98e8ca79c056c57ff0e042be3ef123ff4e0f32297758ef360946a06b8c932b71"
+      ],
+      "conversations": 631,
+      "turns": 1358
+    },
+    "sqliteSha256": "e6863f127a44797858b098ceaa2a36a87bb62d4a7bc1488fbc5b16e9e628c4ff",
+    "contextFrames": 4,
+    "windowSha256": "73525c7af2b211d46701be986cadc7433f0a8744729939420b481ee5840b8439",
+    "methodCatalogSha256": "c104265707c842d90d9a651d98df35f104c0149478c74107f7f901a4472aa602",
+    "preparationRulesSha256": "a955b74715b4d6578d0e38bf5573e5d47391a9667c26cb099767a02e9a2e53b5",
+    "creativeCatalogSha256": "5a594fa01acd6302161497bd1e5db1a74f2576d7df2f72775591e56ada80b915",
+    "creativeRulesSha256": "ea31f6d1cf1ac07ec5db81bdfb05d40c4dbcb7eee861a692cac96514d03c3e23",
+    "creativeSchemaSha256": "81b0530d38c88ec4cb60023bc5fe1b6edf4b0259101ceef417d1c7d545faed4c"
+  },
+  "panels": {
+    "all": {
+      "turns": 1838,
+      "obligations": 1992,
+      "artifactPreparations": 201,
+      "plannedPreparations": 41,
+      "plannedTurns": 41,
+      "unplannedPreparations": {
+        "unsupported_form": 160
+      },
+      "plans": 162,
+      "byForm": {
+        "poem": 15,
+        "story": 25,
+        "description": 1
+      },
+      "themeStatus": {
+        "open": 20,
+        "mentioned": 21
+      },
+      "refinements": {
+        "pending": 1973,
+        "refined": 19
+      },
+      "invocations": 19,
+      "pairedA5": 1838
+    },
+    "official": {
+      "turns": 480,
+      "obligations": 698,
+      "artifactPreparations": 100,
+      "plannedPreparations": 21,
+      "plannedTurns": 21,
+      "unplannedPreparations": {
+        "unsupported_form": 79
+      },
+      "plans": 82,
+      "byForm": {
+        "poem": 12,
+        "story": 8,
+        "description": 1
+      },
+      "themeStatus": {
+        "open": 11,
+        "mentioned": 10
+      },
+      "refinements": {
+        "pending": 696,
+        "refined": 2
+      },
+      "invocations": 2,
+      "pairedA5": 480
+    },
+    "natural": {
+      "turns": 1358,
+      "obligations": 1294,
+      "artifactPreparations": 101,
+      "plannedPreparations": 20,
+      "plannedTurns": 20,
+      "unplannedPreparations": {
+        "unsupported_form": 81
+      },
+      "plans": 80,
+      "byForm": {
+        "story": 17,
+        "poem": 3
+      },
+      "themeStatus": {
+        "mentioned": 11,
+        "open": 9
+      },
+      "refinements": {
+        "pending": 1277,
+        "refined": 17
+      },
+      "invocations": 17,
+      "pairedA5": 1358
+    }
+  }
+}

@@ -1,7 +1,7 @@
 {
-  "bytes": 945422336,
+  "bytes": 945700864,
   "maxBytes": 1073741824,
-  "sqliteSha256": "e6863f127a44797858b098ceaa2a36a87bb62d4a7bc1488fbc5b16e9e628c4ff",
+  "sqliteSha256": "f9db90f149c8e6e750ffc2dd3101d9651a31244e222c80866ff15e1948a52a5b",
   "records": {
     "simplewiki": 241787,
     "enwiki": 3708,
@@ -69,16 +69,16 @@
   },
   "format": 2,
   "catalog": {
-    "manifestSha256": "2b9f85ee489b44ce2b24fafffb2bfd1ba1bd9460abaed4eb4ba8c5915594da7a",
+    "manifestSha256": "241ae5bdefccd43704f6db8868e91997f7768c775c0a33d0a8ebc4d7838cb07c",
     "validation": {
-      "coreDeclarations": 1147,
-      "concreteWires": 1425,
-      "graphRules": 428
+      "coreDeclarations": 1183,
+      "concreteWires": 1459,
+      "graphRules": 438
     },
-    "wires": 2572,
-    "slots": 11770,
-    "references": 81,
-    "declarations": 1144,
+    "wires": 2642,
+    "slots": 12108,
+    "references": 102,
+    "declarations": 1180,
     "sources": [
       {
         "world": "a2.command-catalog",
@@ -128,6 +128,13 @@
         "path": "stages/information-demands/rules.sop",
         "sha256": "46c2442464bef42bb5fc91214a82d6b86fbdc690ce633f811ba67fd1f62dfab4",
         "wires": 13
+      },
+      {
+        "world": "a2.native-event-frames",
+        "source": "stages/native-event-frames/qualifiers.sop",
+        "path": "stages/native-event-frames/qualifiers.sop",
+        "sha256": "c51422d4a21dcf698cded64ef4e83d6a5331a3c7a273b94c6b7b00495b216980",
+        "wires": 2
       },
       {
         "world": "a2.native-event-frames",
@@ -382,6 +389,20 @@
         "wires": 1
       },
       {
+        "world": "a4.creative-planning",
+        "source": "stages/native-creative-planning/catalog.sop",
+        "path": "stages/native-creative-planning/catalog.sop",
+        "sha256": "5a594fa01acd6302161497bd1e5db1a74f2576d7df2f72775591e56ada80b915",
+        "wires": 24
+      },
+      {
+        "world": "a4.creative-planning",
+        "source": "stages/native-creative-planning/rules.sop",
+        "path": "stages/native-creative-planning/rules.sop",
+        "sha256": "ea31f6d1cf1ac07ec5db81bdfb05d40c4dbcb7eee861a692cac96514d03c3e23",
+        "wires": 8
+      },
+      {
         "world": "a4.information-preparation",
         "source": "stages/native-information-preparation/policy.sop",
         "path": "stages/native-information-preparation/policy.sop",
@@ -567,8 +588,8 @@
         "world": "schema.a2",
         "source": "schema/semantic/native-event-frames.sop",
         "path": "schema/semantic/native-event-frames.sop",
-        "sha256": "4e4e63067ae2610003885d699ed515b095d86a7076475852e9cea6d0cb42520c",
-        "wires": 24
+        "sha256": "e1c36177c6751ee623e69de36b76d47577b4da611c10528fc4888314b001ed7b",
+        "wires": 25
       },
       {
         "world": "schema.a2",
@@ -653,6 +674,13 @@
         "path": "schema/planning/native-artifact-preparation.sop",
         "sha256": "1ebac6b22476e183e60d7f4bd0425370afbe78de55d4b0a1c71fee6a6cdb27fe",
         "wires": 10
+      },
+      {
+        "world": "schema.a4-creative-planning",
+        "source": "schema/planning/native-creative-planning.sop",
+        "path": "schema/planning/native-creative-planning.sop",
+        "sha256": "81b0530d38c88ec4cb60023bc5fe1b6edf4b0259101ceef417d1c7d545faed4c",
+        "wires": 35
       },
       {
         "world": "schema.a4-gap",

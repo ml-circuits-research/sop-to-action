@@ -1,0 +1,55 @@
+# Only the existing eligible artifact preparation can license the composition.
+@creative.bind graph.rule
+  when="plan.native_artifact_preparation id=?preparation obligation=?obligation refinement=?refinement event=?event artifact=?artifact authority=none all.qualifier=?qualifiers"
+  when="plan.goal_obligation id=?obligation goal=?goal turn=?turn clause=?clause event_frame=?event all.owned_constraint=?constraints all.dependent_relation=?dependencies"
+  when="plan.goal_refinement id=?refinement obligation=?obligation turn=?turn all.blocker=?blockers"
+  when="sem.native_event_frame id=?event goal=?goal turn=?turn clause=?clause polarity=unmarked"
+  when="syntax.nominal id=?artifact count.head=1 fold.head=?head"
+  when="plan.creative_form id=?form head=?head grammar=?grammar"
+  collect="plan.goal_constraint_alternative target=?obligation as=?alternatives"
+  emit="ground.creative_seed ref.preparation=?preparation ref.obligation=?obligation ref.event=?event ref.form=?form ref.grammar=?grammar refs.qualifier=?qualifiers refs.owned_constraint=?constraints refs.dependent_relation=?dependencies refs.constraint_alternative=?alternatives refs.blocker=?blockers"
+
+# An about-like relation is a request operand. It contributes no assertion.
+@creative.theme graph.rule stage=1
+  when="ground.creative_seed id=?seed grammar=?grammar qualifier=?edge"
+  when="syntax.relation id=?edge count.to=1 to=?nominal count.marker=1 fold.marker=?marker"
+  when="plan.creative_theme_marker grammar=?grammar marker=?marker"
+  when="syntax.nominal id=?nominal count.head=1 fold.head=?head"
+  unless="sem.participant_reference_form fold.head=?head"
+  emit="ground.creative_theme ref.seed=?seed ref.theme=?nominal ref.relation=?edge"
+
+@creative.mentioned_theme graph.rule stage=2
+  when="ground.creative_theme seed=?seed theme=?nominal relation=?edge"
+  unless="ground.creative_theme seed=?seed different.relation=?edge"
+  emit="ground.creative_theme_binding ref.seed=?seed ref.theme=?nominal ref.relation=?edge status=mentioned"
+
+@creative.open_theme graph.rule stage=2
+  when="ground.creative_seed id=?seed"
+  unless="ground.creative_theme seed=?seed"
+  emit="ground.creative_theme_binding ref.seed=?seed status=open"
+
+@creative.competing_themes graph.rule stage=2
+  when="ground.creative_theme seed=?seed relation=?edge"
+  when="ground.creative_theme seed=?seed different.relation=?edge"
+  emit="ground.creative_theme_binding ref.seed=?seed status=open"
+
+# Compose paths independently of the artifact form, bounded by increasing rank.
+@creative.initial_transition graph.rule stage=3
+  when="ground.creative_seed id=?seed grammar=?grammar"
+  when="plan.creative_grammar id=?grammar opening=?state"
+  when="plan.creative_transition id=?step grammar=?grammar from_state=?state to_state=?next rank=?rank"
+  emit="ground.creative_path ref.seed=?seed state=?next rank=?rank ref.transition=?step"
+
+@creative.extend_path graph.rule stage=3
+  when="ground.creative_seed id=?seed grammar=?grammar"
+  when="plan.creative_grammar id=?grammar closing=?final"
+  when="plan.creative_transition id=?step grammar=?grammar from_state=?state to_state=?next rank=?rank"
+  when="ground.creative_path seed=?seed state=?state different.state=?final less.rank=?rank all.transition=?steps"
+  emit="ground.creative_path ref.seed=?seed state=?next rank=?rank refs.transition=?steps ref.transition=?step"
+
+@creative.plan graph.rule stage=4
+  when="ground.creative_seed id=?seed preparation=?preparation obligation=?obligation event=?event form=?form grammar=?grammar all.qualifier=?qualifiers all.owned_constraint=?constraints all.dependent_relation=?dependencies all.constraint_alternative=?alternatives all.blocker=?blockers"
+  when="ground.creative_theme_binding seed=?seed all.theme=?theme all.relation=?theme_relation status=?theme_status"
+  when="plan.creative_grammar id=?grammar closing=?final world_mode=?mode"
+  when="ground.creative_path seed=?seed state=?final all.transition=?steps"
+  emit="plan.native_creative_plan ref.preparation=?preparation ref.obligation=?obligation ref.event=?event ref.form=?form ref.grammar=?grammar refs.transition=?steps refs.theme=?theme refs.theme_relation=?theme_relation theme_status=?theme_status refs.qualifier=?qualifiers refs.owned_constraint=?constraints refs.dependent_relation=?dependencies refs.constraint_alternative=?alternatives refs.blocker=?blockers world_mode=?mode constraint_status=open authority=none"
