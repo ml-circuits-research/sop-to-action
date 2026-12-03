@@ -13,6 +13,8 @@ const catalog = read('stages/native-methods/catalog');
 const assumptionRules = ['assumption-admission', 'preference-order'].flatMap(name =>
   loadGraphRules(knowledge('stages/native-methods/' + name)));
 const assumptionPolicy = read('stages/native-methods/assumption-policy');
+const contextualRules = loadGraphRules(knowledge('stages/native-methods/context-admission'));
+const contextualCatalog = read('stages/native-methods/context-policy');
 const sharedFrames = read('stages/command-roles/catalog').filter(wire => wire.type === 'sem.command_frame');
 const schema = new SchemaValidator([knowledge('schema/planning/native-methods')]);
 
@@ -24,9 +26,13 @@ const blockerType = 'plan.native_method_blocker';
 const receiptType = 'plan.native_method_receipt';
 const assumptionType = 'plan.native_method_assumption';
 const policyType = 'plan.native_method_assumption_policy';
+const contextType = 'plan.native_method_context_assumption';
+const contextPolicyType = 'plan.native_method_context_policy';
 const catalogTypes = new Set([methodType, parameterType]);
 const policyTypes = new Set([policyType]);
-const outputTypes = new Set([candidateType, bindingType, blockerType, receiptType, assumptionType]);
+const contextPolicyTypes = new Set([contextPolicyType]);
+const outputTypes = new Set([candidateType, bindingType, blockerType, receiptType, assumptionType, contextType]);
+const { makeWire } = new Circuit();
 
 function check(condition, message) {
   if (!condition) throw new TypeError('Invalid native method instantiation: ' + message);
@@ -60,14 +66,21 @@ function declaration(wire, allowedTypes) {
 /** Instantiate advisory method candidates over one admitted A3 circuit. */
 export function instantiateNativeMethods(source, options = {}) {
   const fields = Object.getOwnPropertyDescriptors(options);
-  check(Reflect.ownKeys(fields).every(key => ['catalog', 'assumeRolePreferences', 'assumptionPolicy'].includes(key)), 'unsupported option');
+  check(Reflect.ownKeys(fields).every(key => ['catalog', 'assumeRolePreferences', 'assumptionPolicy', 'assumeContextualMentions', 'contextPolicy'].includes(key)), 'unsupported option');
   const override = fields.catalog ? dataValue(fields.catalog) : undefined;
   const assumptive = fields.assumeRolePreferences ? dataValue(fields.assumeRolePreferences) : false;
   check(typeof assumptive === 'boolean' && (assumptive || !fields.assumptionPolicy), 'assumption policy needs opt-in');
   const suppliedPolicy = fields.assumptionPolicy ? dataValue(fields.assumptionPolicy) : override === undefined ? assumptionPolicy : [];
   const methods = dataArray(override === undefined ? catalog : override).map(wire => declaration(wire, catalogTypes));
   const localPolicy = assumptive ? dataArray(suppliedPolicy).map(wire => declaration(wire, policyTypes)) : [];
-  const declarations = [...methods, ...localPolicy];
+  const contextual = fields.assumeContextualMentions ? dataValue(fields.assumeContextualMentions) : false;
+  check(typeof contextual === 'boolean' && (contextual || !fields.contextPolicy), 'contextual policy needs opt-in');
+  const installedContext = contextual && override === undefined ? contextualCatalog : [];
+  const extraMethods = installedContext.filter(wire => catalogTypes.has(wire.type)).map(wire => declaration(wire, catalogTypes));
+  const suppliedContext = fields.contextPolicy ? dataValue(fields.contextPolicy)
+    : installedContext.filter(wire => wire.type === contextPolicyType);
+  const localContext = contextual ? dataArray(suppliedContext).map(wire => declaration(wire, contextPolicyTypes)) : [];
+  const declarations = [...methods, ...extraMethods, ...localPolicy, ...localContext];
   const admitted = admitGoalPreservation(source);
   const original = admitted.circuit.wires;
   const seed = [...original, ...declarations];
@@ -88,7 +101,7 @@ export function instantiateNativeMethods(source, options = {}) {
     signatures.add(signature);
   }
 
-  const allowedParameters = new Set(methods.filter(wire => wire.type === parameterType
+  const allowedParameters = new Set(declarations.filter(wire => wire.type === parameterType
     && attrFirst(wire, 'value_kind') === 'nominal_mention').map(wire => wire.id));
   const assumedParameters = localPolicy.map(wire => attrFirst(wire, 'parameter'));
   check(new Set(assumedParameters).size === assumedParameters.length
@@ -96,7 +109,15 @@ export function instantiateNativeMethods(source, options = {}) {
 
   const premiseSeeds = assumptive ? runGraphProgram(seed, assumptionRules, { addressScope: 'native_method_assumptions' })
     .wires.filter(wire => wire.type === 'ground.native_method_assumption') : [];
-  const { firings } = runGraphProgram([...seed, ...premiseSeeds], rules, { addressScope: 'native_methods' });
+  const contextualParameters = localContext.map(wire => attrFirst(wire, 'parameter'));
+  check(new Set(contextualParameters).size === contextualParameters.length
+    && contextualParameters.every(id => allowedParameters.has(id)), 'expected one contextual policy per nominal-mention parameter');
+  const contextualSeeds = contextual ? runGraphProgram(seed, contextualRules, { addressScope: 'native_method_context' })
+    .wires.filter(wire => wire.type === 'ground.native_method_context') : [];
+  const contextualOnly = extraMethods.filter(wire => wire.type === methodType).map(wire =>
+    makeWire(wire.id + '.context_only', 'ground.native_method_context_only', { method: wire.id }, { method: 'ref' }));
+  const { firings } = runGraphProgram([...seed, ...premiseSeeds, ...contextualSeeds, ...contextualOnly], rules,
+    { addressScope: 'native_methods' });
   const projected = firings.flatMap(firing => firing.produced.filter(wire => outputTypes.has(wire.type)));
   check(new Set(projected.map(wire => wire.id)).size === projected.length
     && projected.every(wire => !occupied.has(wire.id)), 'generated address collision');
@@ -112,5 +133,5 @@ export function instantiateNativeMethods(source, options = {}) {
   check(receipts.length === 1 && attrValues(receipt, 'candidate').length === candidates.length,
     'expected one complete method receipt');
   const assumptions = circuit.byType(assumptionType);
-  return { status: attrFirst(receipt, 'status'), receipt, candidates, bindings, blockers, circuit, ...(assumptive && { assumptions }) };
+  return { status: attrFirst(receipt, 'status'), receipt, candidates, bindings, blockers, circuit, ...(assumptive && { assumptions }), ...(contextual && { contextualAssumptions: circuit.byType(contextType) }) };
 }

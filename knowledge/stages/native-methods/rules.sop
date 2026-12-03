@@ -3,6 +3,18 @@
   when="plan.goal_obligation id=?obligation turn=?turn event_frame=?event"
   when="sem.native_event_frame id=?event frame=?frame"
   when="plan.native_method_declaration id=?method frame=?frame purpose=preparatory result_kind=?result_kind"
+  unless="ground.native_method_context_only method=?method"
+  emit="ground.native_method_match ref.obligation=?obligation ref.turn=?turn ref.event=?event ref.method=?method result_kind=?result_kind"
+
+# A contextual-only method is admitted for the exact obligation with a premise.
+@native_methods.context_only_match graph.rule
+  when="plan.goal_preservation obligation=?obligation"
+  when="plan.goal_obligation id=?obligation turn=?turn event_frame=?event"
+  when="sem.native_event_frame id=?event frame=?frame"
+  when="plan.native_method_declaration id=?method frame=?frame purpose=preparatory result_kind=?result_kind"
+  when="ground.native_method_context_only method=?method"
+  when="ground.native_method_context obligation=?obligation event=?event parameter=?parameter"
+  when="plan.native_method_parameter id=?parameter method=?method"
   emit="ground.native_method_match ref.obligation=?obligation ref.turn=?turn ref.event=?event ref.method=?method result_kind=?result_kind"
 
 @native_methods.parameter graph.rule stage=1
@@ -33,6 +45,14 @@
   when="sem.native_event_port id=?chosen nominal=?nominal"
   emit="plan.native_method_binding ref.obligation=?obligation ref.event=?event ref.parameter=?parameter ref.role=?role refs.option=?options ref.nominal=?nominal ref.premise=?premise status=assumed"
 
+@native_methods.context_premise graph.rule stage=2
+  when="ground.native_method_context obligation=?obligation event=?event parameter=?parameter role=?role policy=?policy port=?port site=?site mentioned=?mentioned nominal=?nominal frame=?frame choice=?choice preference=?preference all.alternative=?alternatives"
+  emit="plan.native_method_context_assumption ref.obligation=?obligation ref.event=?event ref.parameter=?parameter ref.role=?role ref.policy=?policy ref.port=?port ref.site=?site ref.mentioned=?mentioned ref.nominal=?nominal ref.frame=?frame ref.choice=?choice ref.preference=?preference refs.alternative=?alternatives status=local_preparation_only"
+
+@native_methods.context_binding graph.rule stage=3
+  when="plan.native_method_context_assumption id=?premise obligation=?obligation event=?event parameter=?parameter role=?role port=?port nominal=?nominal"
+  emit="plan.native_method_binding ref.obligation=?obligation ref.event=?event ref.parameter=?parameter ref.role=?role ref.option=?port ref.nominal=?nominal ref.premise=?premise status=assumed"
+
 @native_methods.no_role graph.rule stage=2
   when="ground.native_method_parameter obligation=?obligation event=?event parameter=?parameter count.role=0"
   emit="plan.native_method_binding ref.obligation=?obligation ref.event=?event ref.parameter=?parameter status=open"
@@ -46,6 +66,7 @@
   when="ground.native_method_parameter obligation=?obligation event=?event parameter=?parameter count.role=1 role=?role count.option=1 option=?port"
   when="sem.native_event_role id=?role status=supported port=?port"
   when="sem.native_event_port id=?port nominal=?nominal attachment=direct"
+  unless="ground.native_method_context obligation=?obligation event=?event parameter=?parameter"
   emit="ground.native_method_direct ref.obligation=?obligation ref.event=?event ref.parameter=?parameter ref.role=?role ref.port=?port ref.nominal=?nominal"
 
 @native_methods.nominal_binding graph.rule stage=3
@@ -117,6 +138,11 @@
 
 @native_methods.method_premise graph.rule stage=4
   when="plan.native_method_assumption id=?premise obligation=?obligation event=?event parameter=?parameter"
+  when="plan.native_method_parameter id=?parameter method=?method"
+  emit="ground.native_method_premise ref.premise=?premise ref.obligation=?obligation ref.event=?event ref.method=?method"
+
+@native_methods.method_context_premise graph.rule stage=4
+  when="plan.native_method_context_assumption id=?premise obligation=?obligation event=?event parameter=?parameter"
   when="plan.native_method_parameter id=?parameter method=?method"
   emit="ground.native_method_premise ref.premise=?premise ref.obligation=?obligation ref.event=?event ref.method=?method"
 

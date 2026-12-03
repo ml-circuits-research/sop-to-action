@@ -46,8 +46,8 @@
 @plan.native_method_receipt.status core.slot of=plan.native_method_receipt key=status kind=atom enum=missing_syntax enum=no_licensed_goal enum=no_candidates enum=eligible enum=assumed enum=pending enum=mixed required=true
 @plan.native_method_receipt.candidate core.slot of=plan.native_method_receipt key=candidate kind=ref type=plan.native_method_candidate many=true
 
-@plan.native_method_binding.premise core.slot of=plan.native_method_binding key=premise kind=ref type=plan.native_method_assumption
-@plan.native_method_candidate.premise core.slot of=plan.native_method_candidate key=premise kind=ref type=plan.native_method_assumption many=true
+@plan.native_method_binding.premise core.slot of=plan.native_method_binding key=premise kind=ref type=plan.native_method_assumption type=plan.native_method_context_assumption
+@plan.native_method_candidate.premise core.slot of=plan.native_method_candidate key=premise kind=ref type=plan.native_method_assumption type=plan.native_method_context_assumption many=true
 @plan.native_method_assumption core.type of=plan.native_method_assumption closed=true
 @plan.native_method_assumption.obligation core.slot of=plan.native_method_assumption key=obligation kind=ref type=plan.goal_obligation required=true
 @plan.native_method_assumption.event core.slot of=plan.native_method_assumption key=event kind=ref type=sem.native_event_frame required=true
@@ -61,3 +61,77 @@
 @plan.native_method_assumption_policy core.type of=plan.native_method_assumption_policy closed=true
 @plan.native_method_assumption_policy.parameter core.slot of=plan.native_method_assumption_policy key=parameter kind=ref type=plan.native_method_parameter required=true
 @plan.native_method_assumption_policy.use core.slot of=plan.native_method_assumption_policy key=use kind=atom enum=local_preparation required=true
+
+@plan.native_method_context_policy core.type of=plan.native_method_context_policy closed=true
+@plan.native_method_context_policy.parameter core.slot of=plan.native_method_context_policy key=parameter kind=ref type=plan.native_method_parameter required=true
+@plan.native_method_context_policy.tier core.slot of=plan.native_method_context_policy key=tier kind=atom enum=most_recent_history required=true
+@plan.native_method_context_policy.use core.slot of=plan.native_method_context_policy key=use kind=atom enum=local_preparation required=true
+
+@plan.native_method_context_assumption core.type of=plan.native_method_context_assumption closed=true
+@plan.native_method_context_assumption.obligation core.slot of=plan.native_method_context_assumption key=obligation kind=ref type=plan.goal_obligation required=true
+@plan.native_method_context_assumption.event core.slot of=plan.native_method_context_assumption key=event kind=ref type=sem.native_event_frame required=true
+@plan.native_method_context_assumption.parameter core.slot of=plan.native_method_context_assumption key=parameter kind=ref type=plan.native_method_parameter required=true
+@plan.native_method_context_assumption.role core.slot of=plan.native_method_context_assumption key=role kind=ref type=sem.native_event_role required=true
+@plan.native_method_context_assumption.policy core.slot of=plan.native_method_context_assumption key=policy kind=ref type=plan.native_method_context_policy required=true
+@plan.native_method_context_assumption.port core.slot of=plan.native_method_context_assumption key=port kind=ref type=sem.native_event_port required=true
+@plan.native_method_context_assumption.site core.slot of=plan.native_method_context_assumption key=site kind=ref type=sem.participant_site required=true
+@plan.native_method_context_assumption.mentioned core.slot of=plan.native_method_context_assumption key=mentioned kind=ref type=syntax.nominal required=true
+@plan.native_method_context_assumption.nominal core.slot of=plan.native_method_context_assumption key=nominal kind=ref type=syntax.nominal required=true
+@plan.native_method_context_assumption.frame core.slot of=plan.native_method_context_assumption key=frame kind=ref type=sem.participant_frame required=true
+@plan.native_method_context_assumption.choice core.slot of=plan.native_method_context_assumption key=choice kind=ref type=sem.participant_option required=true
+@plan.native_method_context_assumption.preference core.slot of=plan.native_method_context_assumption key=preference kind=ref type=sem.participant_preference required=true
+@plan.native_method_context_assumption.alternative core.slot of=plan.native_method_context_assumption key=alternative kind=ref type=sem.participant_option many=true required=true
+@plan.native_method_context_assumption.status core.slot of=plan.native_method_context_assumption key=status kind=atom enum=local_preparation_only required=true
+
+@ground.method_context_site core.type of=ground.method_context_site closed=true
+@ground.method_context_site.obligation core.slot of=ground.method_context_site key=obligation kind=ref type=plan.goal_obligation required=true
+@ground.method_context_site.event core.slot of=ground.method_context_site key=event kind=ref type=sem.native_event_frame required=true
+@ground.method_context_site.parameter core.slot of=ground.method_context_site key=parameter kind=ref type=plan.native_method_parameter required=true
+@ground.method_context_site.role core.slot of=ground.method_context_site key=role kind=ref type=sem.native_event_role required=true
+@ground.method_context_site.policy core.slot of=ground.method_context_site key=policy kind=ref type=plan.native_method_context_policy required=true
+@ground.method_context_site.port core.slot of=ground.method_context_site key=port kind=ref type=sem.native_event_port required=true
+@ground.method_context_site.site core.slot of=ground.method_context_site key=site kind=ref type=sem.participant_site required=true
+@ground.method_context_site.mentioned core.slot of=ground.method_context_site key=mentioned kind=ref type=syntax.nominal required=true
+@ground.method_context_site.tier core.slot of=ground.method_context_site key=tier kind=atom enum=most_recent_history required=true
+@ground.method_context_site.position core.slot of=ground.method_context_site key=position kind=integer min=1 required=true
+@ground.method_context_site.option core.slot of=ground.method_context_site key=option kind=ref type=sem.participant_option many=true
+@ground.method_context_site.preference core.slot of=ground.method_context_site key=preference kind=ref type=sem.participant_preference many=true
+
+@ground.method_context_history core.type of=ground.method_context_history closed=true
+@ground.method_context_history.context core.slot of=ground.method_context_history key=context kind=ref type=ground.method_context_site required=true
+@ground.method_context_history.option core.slot of=ground.method_context_history key=option kind=ref type=sem.participant_option required=true
+@ground.method_context_history.frame core.slot of=ground.method_context_history key=frame kind=ref type=sem.participant_frame required=true
+@ground.method_context_history.nominal core.slot of=ground.method_context_history key=nominal kind=ref type=syntax.nominal required=true
+@ground.method_context_history.position core.slot of=ground.method_context_history key=position kind=integer min=1 required=true
+
+@ground.method_context_open core.type of=ground.method_context_open closed=true
+@ground.method_context_open.context core.slot of=ground.method_context_open key=context kind=ref type=ground.method_context_site required=true
+
+@ground.method_context_older core.type of=ground.method_context_older closed=true
+@ground.method_context_older.context core.slot of=ground.method_context_older key=context kind=ref type=ground.method_context_site required=true
+@ground.method_context_older.option core.slot of=ground.method_context_older key=option kind=ref type=sem.participant_option required=true
+
+@ground.native_method_context core.type of=ground.native_method_context closed=true
+@ground.native_method_context.obligation core.slot of=ground.native_method_context key=obligation kind=ref type=plan.goal_obligation required=true
+@ground.native_method_context.event core.slot of=ground.native_method_context key=event kind=ref type=sem.native_event_frame required=true
+@ground.native_method_context.parameter core.slot of=ground.native_method_context key=parameter kind=ref type=plan.native_method_parameter required=true
+@ground.native_method_context.role core.slot of=ground.native_method_context key=role kind=ref type=sem.native_event_role required=true
+@ground.native_method_context.policy core.slot of=ground.native_method_context key=policy kind=ref type=plan.native_method_context_policy required=true
+@ground.native_method_context.port core.slot of=ground.native_method_context key=port kind=ref type=sem.native_event_port required=true
+@ground.native_method_context.site core.slot of=ground.native_method_context key=site kind=ref type=sem.participant_site required=true
+@ground.native_method_context.mentioned core.slot of=ground.native_method_context key=mentioned kind=ref type=syntax.nominal required=true
+@ground.native_method_context.nominal core.slot of=ground.native_method_context key=nominal kind=ref type=syntax.nominal required=true
+@ground.native_method_context.frame core.slot of=ground.native_method_context key=frame kind=ref type=sem.participant_frame required=true
+@ground.native_method_context.choice core.slot of=ground.native_method_context key=choice kind=ref type=sem.participant_option required=true
+@ground.native_method_context.preference core.slot of=ground.native_method_context key=preference kind=ref type=sem.participant_preference required=true
+@ground.native_method_context.alternative core.slot of=ground.native_method_context key=alternative kind=ref type=sem.participant_option many=true required=true
+
+@ground.native_method_context_only core.type of=ground.native_method_context_only closed=true
+@ground.native_method_context_only.method core.slot of=ground.native_method_context_only key=method kind=ref type=plan.native_method_declaration required=true
+
+@ground.native_method_match core.type of=ground.native_method_match closed=true
+@ground.native_method_match.obligation core.slot of=ground.native_method_match key=obligation kind=ref type=plan.goal_obligation required=true
+@ground.native_method_match.turn core.slot of=ground.native_method_match key=turn kind=ref type=turn.input type=turn.syntax_input required=true
+@ground.native_method_match.event core.slot of=ground.native_method_match key=event kind=ref type=sem.native_event_frame required=true
+@ground.native_method_match.method core.slot of=ground.native_method_match key=method kind=ref type=plan.native_method_declaration required=true
+@ground.native_method_match.result_kind core.slot of=ground.native_method_match key=result_kind kind=atom required=true

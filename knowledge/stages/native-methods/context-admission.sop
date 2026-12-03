@@ -1,0 +1,73 @@
+# A structurally empty role has no anaphoric site to fill. Retain it as open.
+@method_context.site graph.rule
+  when="plan.goal_preservation obligation=?obligation"
+  when="plan.goal_obligation id=?obligation goal=?goal event_frame=?event event_role=?role all.event_role=?roles participant_site=?site all.participant_option=?options all.participant_preference=?preferences"
+  when="sem.native_event_frame id=?event goal=?goal clause=?clause frame=?frame polarity=unmarked candidate=?candidate"
+  when="plan.native_method_declaration id=?method frame=?frame purpose=preparatory"
+  when="plan.native_method_parameter id=?parameter method=?method role=?role_name value_kind=nominal_mention"
+  when="plan.native_method_context_policy id=?policy parameter=?parameter tier=?tier use=local_preparation"
+  when="sem.native_event_role id=?role event=?event role=?role_name status=supported count.port=1 port=?port"
+  when="sem.native_event_port id=?port event=?event nominal=?mentioned kind=direct_complement attachment=direct"
+  when="sem.participant_site id=?site goal=?goal clause=?clause current=?current nominal=?mentioned slot=complement slot_policy=?site_policy reference_form=?reference"
+  when="sem.syntax_goal_candidate id=?candidate clause=?clause current=?current"
+  when="dialogue.current id=?current speaker=user position=?position"
+  when="sem.participant_slot_policy id=?site_policy slot=complement"
+  when="syntax.nominal id=?mentioned head=?surface fold.head=?folded"
+  when="sem.participant_reference_form id=?reference head=?folded surface=?surface"
+  unless="sem.native_event_role inside.id=?roles event=?event role=?role_name different.id=?role"
+  unless="sem.participant_site goal=?goal clause=?clause nominal=?mentioned slot=complement different.id=?site"
+  unless="sem.participant_option site=?site outside.id=?options"
+  unless="plan.native_method_parameter method=?method required=true different.value_kind=nominal_mention"
+  unless="sem.goal_role_alternative goal=?goal activation=unresolved"
+  unless="sem.owned_response_constraint_candidate goal=?goal"
+  unless="plan.goal_constraint_alternative target=?obligation disposition=open"
+  unless="plan.goal_constraint_alternative source=?obligation disposition=open"
+  unless="plan.goal_gap goal=?goal inside.reason=\"predicate_missing unattached_clauses\""
+  emit="ground.method_context_site ref.obligation=?obligation ref.event=?event ref.parameter=?parameter ref.role=?role ref.policy=?policy ref.port=?port ref.site=?site ref.mentioned=?mentioned tier=?tier position=?position refs.option=?options refs.preference=?preferences"
+
+@method_context.history_offer graph.rule
+  when="ground.method_context_site id=?context site=?site position=?current_position option=?option"
+  when="sem.participant_option id=?option site=?site source=history frame=?frame clause=?clause nominal=?nominal slot=?slot slot_policy=?slot_policy context_policy=?context_policy count.current=0 count.context_relation=0"
+  when="sem.participant_frame id=?frame syntax=?clause position=?position less.position=?current_position"
+  when="sem.participant_frame id=?frame syntax=?nominal"
+  when="syntax.clause id=?clause form=?form field.var.slot=?nominal count.verb=1 count.ellipsis=0"
+  when="sem.participant_slot_policy id=?slot_policy slot=?slot"
+  when="sem.participant_context_policy id=?context_policy source=history form=?form"
+  when="syntax.nominal id=?nominal count.head=1 fold.head=?head matches.head=\"^\\\\p{L}\""
+  unless="sem.interpretation_outcome syntax=?clause"
+  unless="sem.interpretation_outcome syntax=?nominal"
+  unless="syntax.clause different.id=?clause subject=?nominal"
+  unless="syntax.clause different.id=?clause complement=?nominal"
+  unless="syntax.relation to=?clause"
+  unless="syntax.coordination conjunct=?clause"
+  unless="sem.participant_reference_form head=?head"
+  unless="sem.participant_excluded_heads head=?head"
+  emit="ground.method_context_history ref.context=?context ref.option=?option ref.frame=?frame ref.nominal=?nominal position=?position"
+
+# Local and unproven alternatives remain open beside any eligible history.
+@method_context.unproven_alternative graph.rule stage=1
+  when="ground.method_context_site id=?context site=?site option=?option"
+  when="sem.participant_option id=?option site=?site"
+  unless="ground.method_context_history context=?context option=?option"
+  emit="ground.method_context_open ref.context=?context"
+
+@method_context.earlier_option graph.rule stage=1
+  when="ground.method_context_history context=?context option=?later position=?later_position"
+  when="ground.method_context_history context=?context option=?option different.option=?later less.position=?later_position"
+  emit="ground.method_context_older ref.context=?context ref.option=?option"
+
+@method_context.same_position graph.rule stage=1
+  when="ground.method_context_history context=?context option=?option position=?position"
+  when="ground.method_context_history context=?context different.option=?option position=?position"
+  emit="ground.method_context_older ref.context=?context ref.option=?option"
+
+@method_context.prepare graph.rule stage=2
+  when="ground.method_context_site id=?context obligation=?obligation event=?event parameter=?parameter role=?role policy=?policy port=?port site=?site mentioned=?mentioned tier=?tier all.preference=?preferences"
+  when="ground.method_context_history context=?context option=?option frame=?frame nominal=?nominal position=?position"
+  when="sem.participant_preference id=?preference inside.id=?preferences option=?option tier=?tier policy=?rank position=?position latest_frame=?frame"
+  when="sem.participant_preference_policy id=?rank source=history basis=frame_position"
+  collect="ground.method_context_history context=?context project=option min_count=1 as=?options"
+  unless="ground.method_context_open context=?context"
+  unless="ground.method_context_older context=?context option=?option"
+  unless="sem.participant_preference option=?option different.id=?preference"
+  emit="ground.native_method_context ref.obligation=?obligation ref.event=?event ref.parameter=?parameter ref.role=?role ref.policy=?policy ref.port=?port ref.site=?site ref.mentioned=?mentioned ref.nominal=?nominal ref.frame=?frame ref.choice=?option ref.preference=?preference refs.alternative=?options"

@@ -1,0 +1,9 @@
+# Context can supply a possible input mention for a purely local outline.
+@native_method.prepare_rewrite_input plan.native_method_declaration frame=$command.rewrite
+  purpose=preparatory result_kind=rewrite_input_outline label="Outline a rewriting input"
+@native_method.prepare_rewrite_input.theme plan.native_method_parameter method=$native_method.prepare_rewrite_input
+  role=theme value_kind=nominal_mention required=true
+@native_method.prepare_rewrite_input.context plan.native_method_context_policy
+  parameter=$native_method.prepare_rewrite_input.theme tier=most_recent_history use=local_preparation
+@native_method.prepare_structure.context plan.native_method_context_policy
+  parameter=$native_method.prepare_structure.theme tier=most_recent_history use=local_preparation

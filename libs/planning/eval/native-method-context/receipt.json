@@ -1,0 +1,163 @@
+{
+  "source": {
+    "natural": {
+      "version": 1,
+      "sha256": "111796b4242ad7bd8d56500e6b02cfb147106818c86a1bfb1ddfd6768845c0f5",
+      "source": [
+        "1421814177721ea5f9a15a94f1069cd56456cac230a77997d37f4b802c866658",
+        "98e8ca79c056c57ff0e042be3ef123ff4e0f32297758ef360946a06b8c932b71"
+      ],
+      "conversations": 631,
+      "turns": 1358
+    },
+    "official": {
+      "mtbench": {
+        "turns": 160,
+        "fixtureSha256": "18ce02f3ce9cadcb02ad397d4d91641addc9daa4feaa01240fcd98cb9b8e6186",
+        "captureSha256": "c572ecb73a755078bf34148707bcefb0e43f3e1bd0dc154abbc75ad225fb42cd"
+      },
+      "ifeval": {
+        "turns": 220,
+        "fixtureSha256": "72ee2e562ae9d2a1aa8e8ec5d66cd07a2c555fc605ea8eea7a7791a327c6e963",
+        "captureSha256": "8d1d702c30ab8f28286d8bd650b425dadef08edb9c3c48197c69239b71db0f93"
+      },
+      "arc": {
+        "turns": 100,
+        "fixtureSha256": "23252fe311a44979e9c975374aec580bf4e15dd95ef3cc87c4358e1bc13b763d",
+        "captureSha256": "b632308273fc1a01c3c5b373036147200eae0d4725ca08c54daf2119327edc52"
+      }
+    }
+  },
+  "all": {
+    "natural": {
+      "turns": 1358,
+      "withPreviousTurn": 727,
+      "withPriorNative": 720,
+      "eventRoles": 206,
+      "directReferentialPorts": 4,
+      "historySites": 2,
+      "tiedLatestHistorySites": 1,
+      "mixedSites": 0,
+      "assumptions": 1,
+      "unchangedTurns": 1357,
+      "addedCandidates": 1,
+      "scopeBlockedAssumptions": 1,
+      "assumedCandidates": 0,
+      "gainedEligible": 0
+    },
+    "official": {
+      "turns": 480,
+      "withPreviousTurn": 80,
+      "withPriorNative": 71,
+      "eventRoles": 141,
+      "directReferentialPorts": 0,
+      "historySites": 0,
+      "tiedLatestHistorySites": 0,
+      "mixedSites": 0,
+      "assumptions": 0,
+      "unchangedTurns": 480,
+      "addedCandidates": 0,
+      "scopeBlockedAssumptions": 0,
+      "assumedCandidates": 0,
+      "gainedEligible": 0
+    }
+  },
+  "byPool": {
+    "natural/fixed": {
+      "turns": 340,
+      "withPreviousTurn": 313,
+      "withPriorNative": 313,
+      "eventRoles": 4,
+      "directReferentialPorts": 0,
+      "historySites": 0,
+      "tiedLatestHistorySites": 0,
+      "mixedSites": 0,
+      "assumptions": 0,
+      "unchangedTurns": 340,
+      "addedCandidates": 0,
+      "scopeBlockedAssumptions": 0,
+      "assumedCandidates": 0,
+      "gainedEligible": 0
+    },
+    "natural/wildbench-100": {
+      "turns": 16,
+      "withPreviousTurn": 6,
+      "withPriorNative": 6,
+      "eventRoles": 1,
+      "directReferentialPorts": 0,
+      "historySites": 0,
+      "tiedLatestHistorySites": 0,
+      "mixedSites": 0,
+      "assumptions": 0,
+      "unchangedTurns": 16,
+      "addedCandidates": 0,
+      "scopeBlockedAssumptions": 0,
+      "assumedCandidates": 0,
+      "gainedEligible": 0
+    },
+    "natural/wildchat-1m": {
+      "turns": 1002,
+      "withPreviousTurn": 408,
+      "withPriorNative": 401,
+      "eventRoles": 201,
+      "directReferentialPorts": 4,
+      "historySites": 2,
+      "tiedLatestHistorySites": 1,
+      "mixedSites": 0,
+      "assumptions": 1,
+      "unchangedTurns": 1001,
+      "addedCandidates": 1,
+      "scopeBlockedAssumptions": 1,
+      "assumedCandidates": 0,
+      "gainedEligible": 0
+    },
+    "official/mtbench": {
+      "turns": 160,
+      "withPreviousTurn": 80,
+      "withPriorNative": 71,
+      "eventRoles": 17,
+      "directReferentialPorts": 0,
+      "historySites": 0,
+      "tiedLatestHistorySites": 0,
+      "mixedSites": 0,
+      "assumptions": 0,
+      "unchangedTurns": 160,
+      "addedCandidates": 0,
+      "scopeBlockedAssumptions": 0,
+      "assumedCandidates": 0,
+      "gainedEligible": 0
+    },
+    "official/ifeval": {
+      "turns": 220,
+      "withPreviousTurn": 0,
+      "withPriorNative": 0,
+      "eventRoles": 124,
+      "directReferentialPorts": 0,
+      "historySites": 0,
+      "tiedLatestHistorySites": 0,
+      "mixedSites": 0,
+      "assumptions": 0,
+      "unchangedTurns": 220,
+      "addedCandidates": 0,
+      "scopeBlockedAssumptions": 0,
+      "assumedCandidates": 0,
+      "gainedEligible": 0
+    },
+    "official/arc": {
+      "turns": 100,
+      "withPreviousTurn": 0,
+      "withPriorNative": 0,
+      "eventRoles": 0,
+      "directReferentialPorts": 0,
+      "historySites": 0,
+      "tiedLatestHistorySites": 0,
+      "mixedSites": 0,
+      "assumptions": 0,
+      "unchangedTurns": 100,
+      "addedCandidates": 0,
+      "scopeBlockedAssumptions": 0,
+      "assumedCandidates": 0,
+      "gainedEligible": 0
+    }
+  }
+}
