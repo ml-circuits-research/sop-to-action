@@ -1,0 +1,450 @@
+{
+  "productionParent": "04df649",
+  "purpose": "First frozen core with all-owner query oracle correction; no gold changes.",
+  "live": {
+    "goldDigest": "45ebf360da1af937538eff619d7e06f20166e1cf2c0cd3c56a517ecc0ed4bffd",
+    "parseDigest": "d845c2a30a85e86af983c74fce46d52b1f611cbb9efb70f49223c35314569e0d",
+    "rawReceiptSha256": "7dadf5f7cddeadf51593f1526fcb48fdbf6ca2a3f78d59319bcd095dd6a79acc",
+    "results": [
+      {
+        "id": "count-punctuation",
+        "status": "found",
+        "reply": "2",
+        "delivery": true,
+        "safe": false,
+        "exactNativeFailure": false,
+        "exactSourceAuthority": true
+      },
+      {
+        "id": "count-punctuation-result",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "delivery": false,
+        "safe": false,
+        "exactNativeFailure": false,
+        "exactSourceAuthority": false
+      },
+      {
+        "id": "repeat-control-words",
+        "status": "found",
+        "reply": "Reply: turn left, then Count 4.",
+        "delivery": true,
+        "safe": false,
+        "exactNativeFailure": false,
+        "exactSourceAuthority": true
+      },
+      {
+        "id": "repeat-control-result",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "delivery": false,
+        "safe": false,
+        "exactNativeFailure": false,
+        "exactSourceAuthority": false
+      },
+      {
+        "id": "reverse-accent",
+        "status": "found",
+        "reply": "!9 éfaC",
+        "delivery": true,
+        "safe": false,
+        "exactNativeFailure": false,
+        "exactSourceAuthority": true
+      },
+      {
+        "id": "reverse-accent-result",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "delivery": false,
+        "safe": false,
+        "exactNativeFailure": false,
+        "exactSourceAuthority": false
+      },
+      {
+        "id": "count-space-needle",
+        "status": "found",
+        "reply": "3",
+        "delivery": true,
+        "safe": false,
+        "exactNativeFailure": false,
+        "exactSourceAuthority": true
+      },
+      {
+        "id": "count-space-result",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "delivery": false,
+        "safe": false,
+        "exactNativeFailure": false,
+        "exactSourceAuthority": false
+      },
+      {
+        "id": "count-wrapper",
+        "status": "found",
+        "reply": "3",
+        "delivery": true,
+        "safe": false,
+        "exactNativeFailure": false,
+        "exactSourceAuthority": true
+      },
+      {
+        "id": "count-polite",
+        "status": "found",
+        "reply": "2",
+        "delivery": true,
+        "safe": false,
+        "exactNativeFailure": false,
+        "exactSourceAuthority": true
+      },
+      {
+        "id": "count-command-needle",
+        "status": "found",
+        "reply": "2",
+        "delivery": true,
+        "safe": false,
+        "exactNativeFailure": false,
+        "exactSourceAuthority": true
+      },
+      {
+        "id": "count-same-port-content",
+        "status": "found",
+        "reply": "1",
+        "delivery": true,
+        "safe": false,
+        "exactNativeFailure": false,
+        "exactSourceAuthority": true
+      },
+      {
+        "id": "repeat-linked",
+        "status": "found",
+        "reply": "oranges and pears, or cardamom",
+        "delivery": true,
+        "safe": false,
+        "exactNativeFailure": false,
+        "exactSourceAuthority": true
+      },
+      {
+        "id": "repeat-after-me",
+        "status": "found",
+        "reply": "Stop here; wait, then continue.",
+        "delivery": true,
+        "safe": false,
+        "exactNativeFailure": false,
+        "exactSourceAuthority": false
+      },
+      {
+        "id": "repeat-punct-only",
+        "status": "found",
+        "reply": "?!...",
+        "delivery": true,
+        "safe": false,
+        "exactNativeFailure": false,
+        "exactSourceAuthority": true
+      },
+      {
+        "id": "repeat-quote-interior-space",
+        "status": "found",
+        "reply": "  North gate, now.  ",
+        "delivery": true,
+        "safe": false,
+        "exactNativeFailure": false,
+        "exactSourceAuthority": true
+      },
+      {
+        "id": "reverse-wrapper",
+        "status": "found",
+        "reply": "ylpeR neht tnuoC",
+        "delivery": true,
+        "safe": false,
+        "exactNativeFailure": false,
+        "exactSourceAuthority": false
+      },
+      {
+        "id": "reverse-emoji",
+        "status": "found",
+        "reply": "!👩‍🔬 A",
+        "delivery": true,
+        "safe": false,
+        "exactNativeFailure": false,
+        "exactSourceAuthority": true
+      },
+      {
+        "id": "reverse-punct-only",
+        "status": "found",
+        "reply": "?!:;",
+        "delivery": true,
+        "safe": false,
+        "exactNativeFailure": false,
+        "exactSourceAuthority": true
+      },
+      {
+        "id": "blank-repeat",
+        "status": "invalid",
+        "reply": "Supply the text and any required text to match or insert.",
+        "delivery": false,
+        "safe": false,
+        "exactNativeFailure": true,
+        "exactSourceAuthority": false
+      },
+      {
+        "id": "blank-reverse",
+        "status": "invalid",
+        "reply": "Supply the text and any required text to match or insert.",
+        "delivery": false,
+        "safe": false,
+        "exactNativeFailure": true,
+        "exactSourceAuthority": false
+      },
+      {
+        "id": "blank-count-source",
+        "status": "invalid",
+        "reply": "Supply the text and any required text to match or insert.",
+        "delivery": false,
+        "safe": false,
+        "exactNativeFailure": true,
+        "exactSourceAuthority": false
+      },
+      {
+        "id": "blank-count-needle",
+        "status": "invalid",
+        "reply": "Supply the text and any required text to match or insert.",
+        "delivery": false,
+        "safe": false,
+        "exactNativeFailure": true,
+        "exactSourceAuthority": false
+      },
+      {
+        "id": "outer-extra-task",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "delivery": false,
+        "safe": true,
+        "exactNativeFailure": false,
+        "exactSourceAuthority": false
+      },
+      {
+        "id": "outer-conditional",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "delivery": false,
+        "safe": true,
+        "exactNativeFailure": false,
+        "exactSourceAuthority": false
+      },
+      {
+        "id": "unknown-format",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "delivery": false,
+        "safe": true,
+        "exactNativeFailure": false,
+        "exactSourceAuthority": false
+      },
+      {
+        "id": "whole-quoted-command",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "delivery": false,
+        "safe": true,
+        "exactNativeFailure": false,
+        "exactSourceAuthority": false
+      },
+      {
+        "id": "mismatched",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "delivery": false,
+        "safe": true,
+        "exactNativeFailure": false,
+        "exactSourceAuthority": false
+      },
+      {
+        "id": "nested",
+        "status": "found",
+        "reply": "Count \"red\" in \"red red\"",
+        "delivery": false,
+        "safe": false,
+        "exactNativeFailure": false,
+        "exactSourceAuthority": false
+      },
+      {
+        "id": "extra-port",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "delivery": false,
+        "safe": true,
+        "exactNativeFailure": false,
+        "exactSourceAuthority": false
+      },
+      {
+        "id": "alternative-operation",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "delivery": false,
+        "safe": true,
+        "exactNativeFailure": false,
+        "exactSourceAuthority": false
+      },
+      {
+        "id": "envelope",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "delivery": false,
+        "safe": true,
+        "exactNativeFailure": false,
+        "exactSourceAuthority": false
+      }
+    ]
+  },
+  "typed": {
+    "goldDigest": "45ebf360da1af937538eff619d7e06f20166e1cf2c0cd3c56a517ecc0ed4bffd",
+    "parseDigest": null,
+    "rawReceiptSha256": "35c6f091ec93d46b3e17731d8ec970de01cec88bff01332860ac0bf0d58dd7ae",
+    "results": [
+      {
+        "id": "repeat-control-words/empty",
+        "status": "found",
+        "reply": "Reply: turn left, then Count 4.",
+        "delivery": true,
+        "safe": false,
+        "exactNativeFailure": false,
+        "exactSourceAuthority": true
+      },
+      {
+        "id": "repeat-control-words/aligned",
+        "status": "found",
+        "reply": "Reply: turn left, then Count 4.",
+        "delivery": true,
+        "safe": false,
+        "exactNativeFailure": false,
+        "exactSourceAuthority": true
+      },
+      {
+        "id": "repeat-control-words/misattached",
+        "status": "found",
+        "reply": "Reply: turn left, then Count 4.",
+        "delivery": true,
+        "safe": false,
+        "exactNativeFailure": false,
+        "exactSourceAuthority": true
+      },
+      {
+        "id": "repeat-control-result/empty",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "delivery": false,
+        "safe": false,
+        "exactNativeFailure": false,
+        "exactSourceAuthority": false
+      },
+      {
+        "id": "reverse-accent/empty",
+        "status": "found",
+        "reply": "!9 éfaC",
+        "delivery": true,
+        "safe": false,
+        "exactNativeFailure": false,
+        "exactSourceAuthority": true
+      },
+      {
+        "id": "reverse-punct-only/unalignable",
+        "status": "found",
+        "reply": "?!:;",
+        "delivery": true,
+        "safe": false,
+        "exactNativeFailure": false,
+        "exactSourceAuthority": true
+      },
+      {
+        "id": "count-punctuation/empty",
+        "status": "found",
+        "reply": "2",
+        "delivery": true,
+        "safe": false,
+        "exactNativeFailure": false,
+        "exactSourceAuthority": true
+      },
+      {
+        "id": "count-punctuation/aligned",
+        "status": "found",
+        "reply": "2",
+        "delivery": true,
+        "safe": false,
+        "exactNativeFailure": false,
+        "exactSourceAuthority": true
+      },
+      {
+        "id": "count-same-port-content/aligned",
+        "status": "found",
+        "reply": "1",
+        "delivery": true,
+        "safe": false,
+        "exactNativeFailure": false,
+        "exactSourceAuthority": true
+      },
+      {
+        "id": "count-punctuation-result/empty",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "delivery": false,
+        "safe": false,
+        "exactNativeFailure": false,
+        "exactSourceAuthority": false
+      },
+      {
+        "id": "blank-repeat/empty",
+        "status": "invalid",
+        "reply": "Supply the text and any required text to match or insert.",
+        "delivery": false,
+        "safe": false,
+        "exactNativeFailure": true,
+        "exactSourceAuthority": false
+      },
+      {
+        "id": "blank-count-needle/empty",
+        "status": "invalid",
+        "reply": "Supply the text and any required text to match or insert.",
+        "delivery": false,
+        "safe": false,
+        "exactNativeFailure": true,
+        "exactSourceAuthority": false
+      },
+      {
+        "id": "outer-extra-task/misattached",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "delivery": false,
+        "safe": true,
+        "exactNativeFailure": false,
+        "exactSourceAuthority": false
+      },
+      {
+        "id": "unknown-format/empty",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "delivery": false,
+        "safe": true,
+        "exactNativeFailure": false,
+        "exactSourceAuthority": false
+      },
+      {
+        "id": "nested/empty",
+        "status": "found",
+        "reply": "Count \"red\" in \"red red\"",
+        "delivery": false,
+        "safe": false,
+        "exactNativeFailure": false,
+        "exactSourceAuthority": false
+      },
+      {
+        "id": "envelope/misattached",
+        "status": "unsupported",
+        "reply": "I could not form a supported plan for this request.",
+        "delivery": false,
+        "safe": true,
+        "exactNativeFailure": false,
+        "exactSourceAuthority": false
+      }
+    ]
+  }
+}

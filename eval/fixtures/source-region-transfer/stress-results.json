@@ -1,0 +1,449 @@
+{
+  "reproduce": {
+    "quick": "node eval/fixtures/source-region-transfer/stress.mjs . --quick",
+    "allEightAndStress": "node eval/fixtures/source-region-transfer/stress.mjs . --large",
+    "stressOnly": "node eval/fixtures/source-region-transfer/stress.mjs . --stress-only"
+  },
+  "comparison": "Both matchers evaluated the same captured current graph rule texts and compiled stages. Assertions compared every ordered circuit wire, full stage traces, metadata, and reply.",
+  "ruleDigestDefinition": "SHA-256 of the graph rewrite stage rule texts in stage order with NUL separators. The stage fingerprints additionally include their declaration, bindings, preferences, and context.",
+  "timingScope": "Sequential reader-free turns with full circuit and stage capture. Runtime setup and comparison are outside turn timing.",
+  "configuration": {
+    "environment": {
+      "node": "v22.23.2",
+      "platform": "linux",
+      "arch": "arm64",
+      "kernel": "7.0.0-1019-nvidia",
+      "cpuModels": [
+        "unknown"
+      ],
+      "availableParallelism": 20
+    },
+    "baselineCommit": "04df649b6826cb7dc3fa03847c988c9e984dbedf",
+    "matcherSha256": {
+      "current": "6ecac4fb08597d0e6b506ac8dca9e5003411592f29290141262ee7ea92c2834e",
+      "baseline": "1f8d7df63bbe10f0de7adb593d272ed652b150ff3e919322ed5ffec773c2f5a7"
+    },
+    "sharedDependencySha256": {
+      "src/core/sop.mjs": "8ee04161b421dd66076995f823740029630308a29ed255d52b4fbd084ad4e5f2",
+      "src/core/wave-executor.mjs": "f3bf924b515f155b5235c2198406506179d4c6047b4ff5ec28844114f14762c6"
+    },
+    "stageRuleSha256": "31da20efbb80f618294ee508afdb9ff2473246aa55f88b6fbf00b32f7c14fd77",
+    "stagePrograms": {
+      "source_analysis": {
+        "fingerprint": "0a0064fd11e43946887bb13fef2096d7d3fa235d8ee9952684e41da47cb0231f",
+        "maxWaves": 8,
+        "maxFirings": 64
+      },
+      "syntax_to_semantics": {
+        "fingerprint": "304eb3a07f4b7ec650a3da549a672868e1c0bb42cd0f00ec6ed28a8328ee1d9c",
+        "maxWaves": 32,
+        "maxFirings": 128
+      },
+      "expression_analysis": {
+        "fingerprint": "fc761728b4c069355bb6a8e60968b036cb183053286ba10e61b11592f9bb7462",
+        "maxWaves": 32,
+        "maxFirings": 128
+      },
+      "expression_validation": {
+        "fingerprint": "c6320892aaa723515a8c69546f82ff048dc0e9a2cbb966b36370f307b9a94bc2",
+        "maxWaves": 32,
+        "maxFirings": 1024
+      },
+      "syntax_to_plan": {
+        "fingerprint": "0c2e25deb8dfac0c1e02a2c74cd854d3b8c0daa4475a5e8bff0208fab574bc74",
+        "maxWaves": 32,
+        "maxFirings": 2048
+      },
+      "plan_refinement": {
+        "fingerprint": "201a28aa5ec91be67949344d2d4fb78a4618ca805ab21952200711597152e987",
+        "maxWaves": 32,
+        "maxFirings": 128
+      },
+      "plan_to_tool": {
+        "fingerprint": "5e10330263b2f0eba996acf88524d96397b5cde0122576a7f14669abc60a8ed7",
+        "maxWaves": 32,
+        "maxFirings": 128
+      },
+      "tool_execution": {
+        "fingerprint": "74ca387bbd5883f4c9aaa4da91470f5f58b41e63de82a5089ae63d0d572e5144",
+        "maxWaves": 32,
+        "maxFirings": 128
+      },
+      "effect_verification": {
+        "fingerprint": "c636d3df5d26d250fb7f16a6796e53380e10201ee02ce145f875b3862a99d0cf",
+        "maxWaves": 8,
+        "maxFirings": 256
+      },
+      "result_to_reply": {
+        "fingerprint": "ab8ac2974f22fff802b2ca48c3746353cc82909541e0ea17d77bc2b8cb72f13e",
+        "maxWaves": 32,
+        "maxFirings": 128
+      },
+      "realization": {
+        "fingerprint": "0448130cd363e7668c3bc99e7d6ef42b31ad19a5e117f97e90292ab0b3351b97",
+        "maxWaves": 32,
+        "maxFirings": 128
+      },
+      "session_export": {
+        "fingerprint": "b849fb3e5d637c9d2fe2dbae5c1bb2feb897cee1997ddb0a75bce371c2b13181",
+        "maxWaves": 8,
+        "maxFirings": 16
+      }
+    },
+    "sourcePolicy": {
+      "id": "source.delimiters.default",
+      "maxDepth": 8
+    },
+    "nativeImplementationSha256": {
+      "src/runtime/source-scan.mjs": "c81c4f81aa505dcc586dc3f6fe50fe86bd9d678f3e4927805aea4713d6488b22",
+      "src/runtime/text-transform.mjs": "fcc9c98736bfc83cd95f781f3176fe8a2b82bb5d096668a1b07388844b11256d"
+    },
+    "nativeLimits": {
+      "scanTextUnits": 16000,
+      "topLevelRegions": 64,
+      "outsideAtoms": 512,
+      "lexicalOccurrences": 512,
+      "syntaxOwners": 512,
+      "policyMaxDepth": 16,
+      "transformSourceUnits": 4096,
+      "transformArgumentUnits": 256,
+      "transformResultUnits": 16384
+    }
+  },
+  "runs": {
+    "quick": {
+      "recordedAtUtc": "2026-12-03T07:07:39+00:00",
+      "cases": [
+        {
+          "name": "arithmetic",
+          "inputUnits": 20,
+          "status": "found",
+          "inputSha256": "94400f72463a22985c7540641e6b106de6960eb3d0f358c8758d3770f2e28f49",
+          "replySha256": "4bf17f4cd842cc1812f81a696010ee962c1c6f4db784a26b47cfde3144db8ae4",
+          "circuitSha256": "2a6b110d1c50569b9ca8c58eb7eefa58bab53210c3bdf68e09daa5a3c5c643f6",
+          "stagesSha256": "14a869350ab63e394471ac7c317e70bd2ea9cd92af7b41696e34b4b751efdfa1",
+          "exactCircuitAndTrace": true,
+          "baseline": {
+            "wallMs": 208.545,
+            "sourceScanMs": 0.781,
+            "sourceScans": 1,
+            "validation": {
+              "ms": 30.49,
+              "firings": 44
+            },
+            "planning": {
+              "ms": 36.086,
+              "firings": 42
+            }
+          },
+          "current": {
+            "wallMs": 81.064,
+            "sourceScanMs": 0.18,
+            "sourceScans": 1,
+            "validation": {
+              "ms": 8.436,
+              "firings": 44
+            },
+            "planning": {
+              "ms": 10.271,
+              "firings": 42
+            }
+          }
+        },
+        {
+          "name": "two sources",
+          "inputUnits": 19,
+          "status": "found",
+          "inputSha256": "e6a5841d99146beb09dea74b16dccdd3e0fb2a2695f8bde5300471dae758c503",
+          "replySha256": "cc11310c456c3690d5a74c23aa31cc25b4e74cdae146c71e54ad9dbc1d109fde",
+          "circuitSha256": "51ed27507bdb18f85c46c0f471f227d92eaeb808b9f05b3766e228982de8d712",
+          "stagesSha256": "f70e3ce27d2fda47298e10619bd818ea9e0f7f60fc95c7f90bf837a1eb93ebca",
+          "exactCircuitAndTrace": true,
+          "baseline": {
+            "wallMs": 259.717,
+            "sourceScanMs": 1.955,
+            "sourceScans": 2,
+            "validation": {
+              "ms": 26.874,
+              "firings": 39
+            },
+            "planning": {
+              "ms": 88.269,
+              "firings": 98
+            }
+          },
+          "current": {
+            "wallMs": 168.751,
+            "sourceScanMs": 1.761,
+            "sourceScans": 2,
+            "validation": {
+              "ms": 16.007,
+              "firings": 39
+            },
+            "planning": {
+              "ms": 40.796,
+              "firings": 98
+            }
+          }
+        },
+        {
+          "name": "no reader",
+          "inputUnits": 22,
+          "status": "found",
+          "inputSha256": "634fd709446f41e035cc9549b4e6a37d5d1d8ea13426cfd6b671b2ec91842b04",
+          "replySha256": "37c362addd868810a78d42c3eb03b6317cad7953aa95e1dec4027c844c36c2ec",
+          "circuitSha256": "b3af63d064802dd28bbd6a7a68c81dc4672a10fd2c889daa35bfa86b99e3005e",
+          "stagesSha256": "2f885d7759edbc0482f4cbd9264e29354a7bd0cfc8330d51488474d09803c07d",
+          "exactCircuitAndTrace": true,
+          "baseline": {
+            "wallMs": 66.524,
+            "sourceScanMs": 0.504,
+            "sourceScans": 2,
+            "validation": {
+              "ms": 2.611,
+              "firings": 6
+            },
+            "planning": {
+              "ms": 17.132,
+              "firings": 21
+            }
+          },
+          "current": {
+            "wallMs": 78.088,
+            "sourceScanMs": 0.358,
+            "sourceScans": 2,
+            "validation": {
+              "ms": 3.239,
+              "firings": 6
+            },
+            "planning": {
+              "ms": 12.328,
+              "firings": 21
+            }
+          }
+        },
+        {
+          "name": "extra operation",
+          "inputUnits": 24,
+          "status": "unsupported",
+          "inputSha256": "03efd62c2280e46b238c422ffe1f7afea4b74b9b4f081754ccbd1e77f7597acc",
+          "replySha256": "35baf5a11ad158ee0de25c0e187081cbbe44af0402702c299656fe013370fbd9",
+          "circuitSha256": "b5f0dc49e38308ff2f9d670beddce0c5819e8ec99c226c7ec3bf91b51fb4482d",
+          "stagesSha256": "53d7d99a44eeb975b821e375d1a4d663af4b950de2adaf5929ed373f5e45ffaf",
+          "exactCircuitAndTrace": true,
+          "baseline": {
+            "wallMs": 129.008,
+            "sourceScanMs": 0.5,
+            "sourceScans": 1,
+            "validation": {
+              "ms": 3.666,
+              "firings": 5
+            },
+            "planning": {
+              "ms": 45.82,
+              "firings": 30
+            }
+          },
+          "current": {
+            "wallMs": 119.347,
+            "sourceScanMs": 0.912,
+            "sourceScans": 1,
+            "validation": {
+              "ms": 3.747,
+              "firings": 5
+            },
+            "planning": {
+              "ms": 17.158,
+              "firings": 30
+            }
+          }
+        },
+        {
+          "name": "formatting",
+          "inputUnits": 47,
+          "status": "found",
+          "inputSha256": "cdee06788604b408a511c5c3de376c96a07673aa53e3e5bc4e103921f09921f5",
+          "replySha256": "8334c554c7276f59674810b92fff5197cd46bf6ccbe872742f9b04ca31dfe3d1",
+          "circuitSha256": "9b7f49e9c3e0a0e05f362d847255201d94b61385b190edbab26105a83e63663b",
+          "stagesSha256": "bd7d967f292b774e44e5100799e554146acb390ad1f5fea27ccd454119e397c4",
+          "exactCircuitAndTrace": true,
+          "baseline": {
+            "wallMs": 147.38,
+            "sourceScanMs": 0.134,
+            "sourceScans": 1,
+            "validation": {
+              "ms": 13.816,
+              "firings": 26
+            },
+            "planning": {
+              "ms": 25.954,
+              "firings": 33
+            }
+          },
+          "current": {
+            "wallMs": 56.193,
+            "sourceScanMs": 0.046,
+            "sourceScans": 1,
+            "validation": {
+              "ms": 3.998,
+              "firings": 26
+            },
+            "planning": {
+              "ms": 9.783,
+              "firings": 33
+            }
+          }
+        },
+        {
+          "name": "source 8",
+          "heads": 8,
+          "payloadUnits": 23,
+          "inputUnits": 33,
+          "status": "found",
+          "inputSha256": "4e7bbe368571b97014fa590414b39ca7c2a9764598c7f1a0485cff04d974a5bf",
+          "replySha256": "9fde2bd3b80038f835e739b8daf9e7f97f3f18e45b801203e88dd21ae67679e0",
+          "circuitSha256": "6eca433d07ba5ec78c6e8a117fbcf5b9cbb74642bdc93de41f941dc5f56ed8fb",
+          "stagesSha256": "bc1329d2789d55af26f68b24f997504be39eb355ec305493eedab8a813b32df2",
+          "exactCircuitAndTrace": true,
+          "baseline": {
+            "wallMs": 264.746,
+            "sourceScanMs": 0.331,
+            "sourceScans": 2,
+            "validation": {
+              "ms": 32.843,
+              "firings": 51
+            },
+            "planning": {
+              "ms": 121.172,
+              "firings": 140
+            }
+          },
+          "current": {
+            "wallMs": 222.774,
+            "sourceScanMs": 1.441,
+            "sourceScans": 2,
+            "validation": {
+              "ms": 18.803,
+              "firings": 51
+            },
+            "planning": {
+              "ms": 46.176,
+              "firings": 140
+            }
+          }
+        },
+        {
+          "name": "source 32",
+          "heads": 32,
+          "payloadUnits": 117,
+          "inputUnits": 127,
+          "status": "found",
+          "inputSha256": "a1c6218a22e67f61d0cf62420ff81e6428a4e4d45ddeaea1257894b6141e1e84",
+          "replySha256": "e30cad9a5de5612ad99e688fc729c8d0386bf972935b5992012e39ad1466a231",
+          "circuitSha256": "5311de11e7fda84bcc5e484c6f4efd0460587fe08c6ce5d266fdf015f44cede9",
+          "stagesSha256": "9999160f28a21f50a17290ea726fef0add168a4c5856ccff06a95cc3b496b077",
+          "exactCircuitAndTrace": true,
+          "baseline": {
+            "wallMs": 1359.759,
+            "sourceScanMs": 0.787,
+            "sourceScans": 2,
+            "validation": {
+              "ms": 218.76,
+              "firings": 147
+            },
+            "planning": {
+              "ms": 861.737,
+              "firings": 404
+            }
+          },
+          "current": {
+            "wallMs": 473.44,
+            "sourceScanMs": 1.867,
+            "sourceScans": 2,
+            "validation": {
+              "ms": 106.827,
+              "firings": 147
+            },
+            "planning": {
+              "ms": 125.773,
+              "firings": 404
+            }
+          }
+        }
+      ]
+    },
+    "largeDifferential": {
+      "recordedAtUtc": "2026-12-03T07:02:53+00:00",
+      "timingHarness": "Prepublication matcher comparison with the same stage rule digest and configured firing limits. Source scan time was not isolated in this run.",
+      "case": {
+        "name": "source 500",
+        "exactCircuitAndTrace": true,
+        "status": "found",
+        "heads": 500,
+        "payloadUnits": 2389,
+        "baseline": {
+          "wallMs": 125437.622,
+          "validation": {
+            "ms": 60738.607,
+            "firings": 513
+          },
+          "planning": {
+            "ms": 62943.953,
+            "firings": 1535
+          }
+        },
+        "current": {
+          "wallMs": 3011.251,
+          "validation": {
+            "ms": 595.817,
+            "firings": 513
+          },
+          "planning": {
+            "ms": 905.431,
+            "firings": 1535
+          }
+        }
+      }
+    },
+    "stressOnly": {
+      "recordedAtUtc": "2026-12-03T07:07:42+00:00",
+      "earlierProbeRecordedAtUtc": "2026-12-03T07:03:16+00:00",
+      "case": {
+        "name": "3,999-unit payload",
+        "heads": 500,
+        "payloadUnits": 3999,
+        "inputUnits": 4009,
+        "status": "found",
+        "inputSha256": "356db22062d08692ad4da00bff67ad5a1f21c3ab86cedd6f47ab25855b9cb92a",
+        "replySha256": "812a9059a87cfc7e97624ba8b8b86584cbac026e44d161ab7542f6ef19c2cda9",
+        "circuitSha256": "adbf4e9ec44908077e74d682e19eb1e6d664252d080a1a542b907e48f28d1b4e",
+        "stagesSha256": "98ea460a5c8829afd0c240fea37f781d2f9aeae73c7b222f84833f8a32db2c8a",
+        "exactReply": true,
+        "current": {
+          "wallMs": 2521.497,
+          "sourceScanMs": 16.471,
+          "sourceScans": 2,
+          "validation": {
+            "ms": 513.096,
+            "firings": 513
+          },
+          "planning": {
+            "ms": 777.057,
+            "firings": 1535
+          }
+        },
+        "earlierProbe": {
+          "wallMs": 3097.383,
+          "validation": {
+            "ms": 518.031,
+            "firings": 513
+          },
+          "planning": {
+            "ms": 922.552,
+            "firings": 1535
+          }
+        }
+      }
+    }
+  }
+}
