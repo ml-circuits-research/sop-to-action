@@ -12,18 +12,19 @@ import { pinModelDirectory } from '../../../../src/nlu/model-provenance.mjs';
 
 const { values } = parseArgs({ options: { pool: { type: 'string' }, workers: { type: 'string', default: '3' } } });
 const pool = values.pool;
-assert.ok(['mtbench', 'ifeval', 'arc'].includes(pool), 'Unknown prepared benchmark');
 const workers = Number(values.workers);
 assert.ok(Number.isSafeInteger(workers) && workers >= 1 && workers <= 16);
 const cache = new URL('../../../../.cache/official-a2/', import.meta.url);
-const source = readFileSync(new URL(pool + '.json', cache));
-const cases = JSON.parse(source);
 const digest = x => createHash('sha256').update(x).digest('hex');
 const sources = {
+  'ifeval-transfer': '3c6f5d417622cf1cddb6ece90e38e69e1514a576574b1322f27c02748668650f',
   mtbench: '5259fe78ce976c845af9a6e57d65ac352bf88084631de52eacf5501c8568ab72',
   arc: '7179e745b6b46e9d7635f5915d52b266709d67bd9913d94158c4ac87a002f341',
   ifeval: '3a7f055feebdddb30178b2d83ee65fc7b6944f6c38f849a45614a2bdb9abea4d',
 };
+assert.ok(Object.hasOwn(sources, pool), 'Unknown prepared benchmark');
+const source = readFileSync(new URL(pool + '.json', cache));
+const cases = JSON.parse(source);
 assert.equal(digest(source), sources[pool], 'Prepared benchmark differs from the pinned A2 input');
 const nlu = new URL('../../../../../soplang-nlu/', import.meta.url);
 const git = args => execFileSync('git', args, { cwd: fileURLToPath(nlu), encoding: 'utf8' }).trim();

@@ -1,0 +1,223 @@
+{
+  "preparedSha256": "3c6f5d417622cf1cddb6ece90e38e69e1514a576574b1322f27c02748668650f",
+  "labels": [
+    {
+      "id": "ifeval-143",
+      "promptDigest": "5d3ae119fcd9be38d37a38f270a5a50feec5110a299ff420f3b42fdacddb6063",
+      "expected": {
+        "dimension": "exact_quantity",
+        "value": "paragraph",
+        "amount": 2
+      }
+    },
+    {
+      "id": "ifeval-371",
+      "promptDigest": "a9dc9b6581806016da17cc15a8ce5fb9208584bd786349b9e6f432e8b76673b7",
+      "expected": {
+        "dimension": "format",
+        "value": "json"
+      }
+    },
+    {
+      "id": "ifeval-1082",
+      "promptDigest": "abdb9d60b901f8696b97aebb27ae7abd7e4a124acd3fe5b3217f7634ffd83916",
+      "expected": {
+        "dimension": "exact_quantity",
+        "value": "paragraph",
+        "amount": 2
+      }
+    },
+    {
+      "id": "ifeval-1137",
+      "promptDigest": "3298c07f0c8ece5b06fc380628ebd2a9ae46fa8c5a44e36af48c7fa0c7b242a6",
+      "expected": {
+        "dimension": "format",
+        "value": "json"
+      }
+    },
+    {
+      "id": "ifeval-1236",
+      "promptDigest": "54702da40ba697a887f32a128f05e0e8f82a60b2c09c9e61c8b603c8975b1f0c",
+      "expected": {
+        "dimension": "exact_quantity",
+        "value": "paragraph",
+        "amount": 3
+      }
+    },
+    {
+      "id": "ifeval-1242",
+      "promptDigest": "b2b18eec59847a68427ba532cb9b18f68266886296a8d5843e59561b8bed97f1",
+      "expected": {
+        "dimension": "format",
+        "value": "json"
+      }
+    },
+    {
+      "id": "ifeval-1342",
+      "promptDigest": "888ced01b4013a1a91dbb5c4b3673e04ca78f378d38a5797014bc6a9058dd702",
+      "expected": {
+        "dimension": "exact_quantity",
+        "value": "paragraph",
+        "amount": 5
+      }
+    },
+    {
+      "id": "ifeval-1375",
+      "promptDigest": "1039b88183a413641c51e07261ad21aa34eb4334a738e43b953a548b6f018805",
+      "expected": {
+        "dimension": "exact_quantity",
+        "value": "paragraph",
+        "amount": 2
+      }
+    },
+    {
+      "id": "ifeval-1377",
+      "promptDigest": "4e0e144434092c85c4d99ccfcc6bf9e0acf18afe161b7b5721b3b16ebf6a8d00",
+      "expected": {
+        "dimension": "exact_quantity",
+        "value": "paragraph",
+        "amount": 5
+      }
+    },
+    {
+      "id": "ifeval-1845",
+      "promptDigest": "a4e7e637b8fec3fbd826b6f9f50305501012b4499961fc30bbdebc48d509d0ef",
+      "expected": {
+        "dimension": "exact_quantity",
+        "value": "paragraph",
+        "amount": 3
+      }
+    },
+    {
+      "id": "ifeval-1858",
+      "promptDigest": "191b84012061cbef12ff0ff930abd9cd8dbfe34337dca1cbbacc2d705725ed2c",
+      "expected": {
+        "dimension": "exact_quantity",
+        "value": "paragraph",
+        "amount": 4
+      }
+    },
+    {
+      "id": "ifeval-1943",
+      "promptDigest": "e13f71c3069162762d628744c23c2400c2192d3aaac0238f1c25673811a7e434",
+      "expected": {
+        "dimension": "exact_quantity",
+        "value": "paragraph",
+        "amount": 5
+      }
+    },
+    {
+      "id": "ifeval-2118",
+      "promptDigest": "445c9057f48c308aa0c0b2ce2c95bca02f2c78d02e68d686beac1021816e6429",
+      "expected": {
+        "dimension": "exact_quantity",
+        "value": "paragraph",
+        "amount": 3
+      }
+    },
+    {
+      "id": "ifeval-2180",
+      "promptDigest": "24514b95b723498914a8402d13773281055c797932177e22f00495e199205f79",
+      "expected": {
+        "dimension": "exact_quantity",
+        "value": "paragraph",
+        "amount": 5
+      }
+    },
+    {
+      "id": "ifeval-2591",
+      "promptDigest": "88a3b67c1feaa294e8b0253405b94b97e9dad5302fcd58edd4afd7f5e20b8b7b",
+      "expected": {
+        "dimension": "format",
+        "value": "json"
+      }
+    },
+    {
+      "id": "ifeval-2649",
+      "promptDigest": "30fb165a5228fb538859a75d77f882ee1dde820fa121c3053ffb9e0dc089e43f",
+      "expected": {
+        "dimension": "format",
+        "value": "json"
+      }
+    },
+    {
+      "id": "ifeval-2921",
+      "promptDigest": "87f9b9d945641cf27fefe2d94084ee3c3e3daa9fab4280e99284037d1eb0ee8e",
+      "expected": {
+        "dimension": "exact_quantity",
+        "value": "paragraph",
+        "amount": 2
+      }
+    },
+    {
+      "id": "ifeval-2943",
+      "promptDigest": "8e4854a4861e2f4f8981103119bf1a473fff6b1c03d294e6c0b1b79d217f27d9",
+      "expected": {
+        "dimension": "exact_quantity",
+        "value": "paragraph",
+        "amount": 3
+      }
+    },
+    {
+      "id": "ifeval-2977",
+      "promptDigest": "5b55249dcb2834a0b6b8f607647a6abd95c2a3c17bf1ef9f1d0ac831d79720e1",
+      "expected": {
+        "dimension": "exact_quantity",
+        "value": "paragraph",
+        "amount": 3
+      }
+    },
+    {
+      "id": "ifeval-3294",
+      "promptDigest": "c83a3f11ee735599f3c78f483cc3092bbb2aba7c3a915848b88b4d15098745a4",
+      "expected": {
+        "dimension": "exact_quantity",
+        "value": "paragraph",
+        "amount": 5
+      }
+    },
+    {
+      "id": "ifeval-3315",
+      "promptDigest": "4ed425490417883023761c4ddca232f9580556f074bb1c2bf9b7034f455b621e",
+      "expected": {
+        "dimension": "exact_quantity",
+        "value": "paragraph",
+        "amount": 4
+      }
+    },
+    {
+      "id": "ifeval-3351",
+      "promptDigest": "1e013d21b5e9f24e94e47d93e482cc2f358504b00a39782fded65fe4f0428b72",
+      "expected": {
+        "dimension": "exact_quantity",
+        "value": "paragraph",
+        "amount": 2
+      }
+    },
+    {
+      "id": "ifeval-3506",
+      "promptDigest": "4ad68a40a2b0996403abb39f6dc39a5d5e81ca327f92ee919c8f73c7b107ec6c",
+      "expected": {
+        "dimension": "format",
+        "value": "json"
+      }
+    },
+    {
+      "id": "ifeval-3518",
+      "promptDigest": "9e71a8aba3f5829980cfb84701ce8daba1c7a9ea26a53bd34379bd171f89774b",
+      "expected": {
+        "dimension": "format",
+        "value": "json"
+      }
+    },
+    {
+      "id": "ifeval-3565",
+      "promptDigest": "c5a29dbcba9df64a6069b46646b136d2a69018cbc9e2b7aba7fa452e9bd6c221",
+      "expected": {
+        "dimension": "exact_quantity",
+        "value": "paragraph",
+        "amount": 2
+      }
+    }
+  ]
+}
