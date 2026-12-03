@@ -1,5 +1,34 @@
 # Evaluate a stage and a conversation
 
+## Symbolic feedback and optional review
+
+The Markdown evaluator records a case verdict and individual symbolic criteria. A case starts by validating its input circuit and independently declared Result graphs. It then checks execution status, public output schema, cardinality, types, identity and reference binding. A whole-result variant must match its complete expected graph. An admissibility case instead checks its required and forbidden subgraphs. The condition and the actual matched wires stay in the receipt. Scope-dependent indicators such as a selected method have separate `admissibility.signals` observations. [Criteria and case format](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/evaluation/README.md)
+
+| Case or deliberate intervention | Symbolic evidence | Case verdict |
+| --- | --- | --- |
+| Closed Finland capital goal | The required step preserves the original goal, subject and relation. The forbidden population step has no match. `required_pattern` and `forbidden_pattern` pass. `output_bindings` is not applicable under the constraints policy. | Pass |
+| Change that case's required subject to Sweden | The stage still returns a well-formed step for Finland. `required_pattern` fails. `forbidden_pattern` is not reached. | Fail |
+| Point that case's expected goal reference to an absent address | `result_reference_schema` fails before the stage executes. `stage_execution` is not reached. | Fail |
+| Reordered expression inventory | The invalid inventory produces zero authorized proof wires. `output_cardinality` passes with zero, and `output_bindings` is not applicable. | Pass |
+| Successful reshape with no declared verification policy | The fixture expects a contract interruption. The verifier reports `contract`, and `stage_status` passes. | Pass |
+
+The negative examples exercise different checks. The Finland interventions change only the expected graph in an isolated runner call, and the other two rows are repository controls. The stage aggregates retain pass, fail, not applicable and not reached separately for each criterion. `applicable` counts actual pass and fail observations. `total` includes all four statuses. This avoids giving a skipped check credit for a pass or treating an intentionally empty result as a delivery. [Runner implementation](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/evaluation/runner.mjs) · [Criterion interventions](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/evaluation/test/criteria.test.mjs)
+
+The full run passed **2,292/2,292 cases** and recorded **41,256** criterion entries. Of those, **21,835** passed and **19,421** were not applicable. There were no failed or unreached criteria in the unchanged suite. The deliberate interventions above exercised both failure and unreached checks.
+
+```sh
+npm run eval:circuits -- --sample 3 --seed refactor-review --timing
+npm run eval:circuits -- --case benchmark/estonia-capital/realization --review-limit 1
+```
+
+The first command selects up to three cases per stage, rounds across families, and reports its seed and denominators. A repeat on the same 2,292-case corpus selected the same 36 IDs, and all 36 passed. Compilation, preparation, transformation and checking are timed separately. A quick run uses the same symbolic checks as the full suite. Its result applies to the sampled cases. [Selection and timing](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/evaluation/run.mjs) · [Sampling implementation](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/evaluation/report.mjs)
+
+The second command illustrates a last-step review gate. A run with `--review-limit` assembles a bounded local manifest only after every selected case clears its symbolic criteria. It selects eligible, substantive, quiescent actual outputs for optional human or model review. It excludes cases with forbidden-pattern controls, expected interruptions, empty output, and outcomes screened by the typed status gate. The manifest carries the fixture's Context and Request, its actual public SOP and criterion evidence. It supplies inputs for a separate review. Model judgments, when collected, require their own rubric and denominator. The symbolic verdict and exit status come from the deterministic checks. [Review manifest contract](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/evaluation/README.md#optional-review-after-symbolic-checks)
+
+The Estonia command supplies one entry with the actual reply “The capital of Estonia is Tallinn.” In a mixed run that adds the deliberately mismatched Finland case, the Estonia output is still an eligible candidate. The run-wide gate sets `reason: "symbolic_checks_not_cleared"` and exports zero entries.
+
+On the full symbolic run, **1,056** cases were eligible for possible review. The gate classified the other cases as 739 empty outputs, 473 explicit typed negative outputs, 16 expected interruptions and eight declared forbidden-pattern controls. These are eligibility counts, with no model ratings collected.
+
 ## Library refactor verification
 
 The complete repository suite passed 499 tests. On the same working environment, its elapsed time fell from about 275 seconds before shared evaluator caching to 44 seconds afterward. The legacy CLI report stayed byte-for-byte identical across 1,546 cases and all twelve stage aggregates. Coverage also reuses compiled contexts: its measured cached run took 16.6 seconds and produced exactly the same Markdown as the uncached build. These are local observations, not latency guarantees.
@@ -24,6 +53,12 @@ The Markdown corpus passed **2,274 of 2,274** isolated cases. Every installed st
 All 16 evaluator tests passed. They cover schema checking, graph assertions, alternative strategies, continuity and timing. Three benchmark-derived chains feed actual intermediate outputs through the declared downstream stages and verify the final CNL reply and evidence links. The paired saved-syntax replay preserved all public replies and statuses across **1,368 turn executions** in the fixed, WildBench and three WildChat cohorts. Required-stage completion remained **46/1,368**. The corpus measures typed transformations with controlled inputs, and the saved-syntax replay measures compatibility on the sampled turns. [Phase and strategy guide](rewrite-phases.md) · [Stage fixtures](https://github.com/ml-circuits-research/sop-to-action/tree/main/libs/evaluation/cases) · [Continuity tests](https://github.com/ml-circuits-research/sop-to-action/blob/main/libs/evaluation/test/benchmark-continuity.test.mjs)
 
 The new controls exposed two contract errors. A reordered parse inventory can leave the source alignment set empty. Expression validation now requires nonempty alignment, reachability and token-use evidence before publishing a complete inventory. An answer projection could also accept a result linked to a lookup step with a different subject. Projection now checks the declared subject, relation, method parameters and producing step together. The independent rejection expectations remain in the Markdown suite. [Expression inventory rules](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/expression-validation/ir-proof.sop) · [Answer projection roles](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/answer-projection/roles.sop)
+
+## Conversation history verification
+
+The 18 historical-witness cases exercise semantic admission, grounding and boundary export. They check that a delayed reference requires a current view containing its exact older member, that a newer selected frame supplies its own entity, that a boundary on the selected frame blocks reuse, and that a failure message alone cannot establish a new context boundary. All **2,292** Markdown cases passed with these additions.
+
+The conversation tests also carry a capital focus across a successful arithmetic turn, bind the literal occurrence of “its” to a description from an older turn, and shorten an addressed letter across a gap while preserving the original recipient unit. A new unavailable drafting goal blocks use of the previous description for “Shorten it.” A named session can be reopened from its SQLite frame events. In the paired saved-syntax sample of **1,368 turns**, all public replies and statuses stayed the same and **46** required-stage paths completed in each arm. [History contract](rewrite-phases.md#conversation-history-and-active-context) · [Historical stage fixtures](https://github.com/ml-circuits-research/sop-to-action/tree/main/libs/evaluation/cases) · [Conversation and storage test](https://github.com/ml-circuits-research/sop-to-action/blob/main/test/session-history-integration.test.mjs)
 
 ## Source-form presentation composition
 

@@ -18,6 +18,8 @@ There are 2,274 Markdown cases across all twelve installed boundaries, with at l
 
 The comparable saved-syntax replay is unchanged: 46 complete paths out of 1,368 turns, with no public outcome or response changes after extraction. The repository suite passes 499 tests; reusing compiled stage contexts reduced the observed local full-suite time from about 275 to 44 seconds. General abductive completion, durable revisable conversation memory, recursive cross-capability planning, and evidence-based strategy selection remain to be implemented. An all-green fixture suite does not establish those capabilities. [Installed phases](docs/rewrite-phases.md) · [Case format and runner](libs/evaluation/README.md)
 
+The next increment installed named SQLite conversation history, indexed by session, turn and wire type. Delayed references can recover an eligible earlier focus or artifact across a neutral turn. A newer boundary excludes earlier frames. Joint binding and preference revision across events remain open.
+
 ## Decision: one repository, independently testable libraries
 
 Develop the libraries inside `sop-to-action` first. Use explicit package boundaries and versioned contracts, without introducing multiple Git repositories while the intermediate representations are still changing. Later extraction is possible only after a package has a complete dependency manifest and an independent test command.

@@ -1,0 +1,39 @@
+# A completed reply about a newly grounded lookup has established the new
+# topic even if the source data did not license a new focus or artifact.
+@history.lookup_boundary graph.rule stage=2
+  when="turn.context id=?context number=?turn"
+  when="turn.input id=?input matches.text=\"\\\\S\""
+  when="chat.reply source=?result result=?status"
+  when="tool.result id=?result step=?step relation=?relation label=?label status=?status"
+  when="plan.step id=?step goal=?goal relation=?relation label=?label inside.operation=\"lookup graph_lookup\""
+  when="plan.goal id=?goal source=?clause relation=?relation label=?label count.right_label=0"
+  when="syntax.clause id=?clause"
+  unless="turn.context different.id=?context"
+  unless="turn.input different.id=?input"
+  unless="session.focus turn=?turn"
+  unless="session.artifact turn=?turn"
+  emit="session.history_boundary turn=?turn string.source_id=?goal"
+
+# A reply explicitly tied to a new but unresolved drafting goal ends the
+# prior artifact's active scope.
+@history.document_boundary graph.rule stage=2
+  when="turn.context id=?context number=?turn"
+  when="turn.input id=?input matches.text=\"\\\\S\""
+  when="chat.reply source=?goal result=document_unavailable"
+  when="plan.document_goal id=?goal request=?input clause=?clause"
+  when="syntax.clause id=?clause"
+  unless="turn.context different.id=?context"
+  unless="turn.input different.id=?input"
+  unless="session.focus turn=?turn"
+  unless="session.artifact turn=?turn"
+  emit="session.history_boundary turn=?turn string.source_id=?goal"
+
+@history.blank_boundary graph.rule stage=2
+  when="turn.context id=?context number=?turn"
+  when="turn.input id=?input matches.text=\"^\\\\s*$\""
+  when="chat.reply source=?input result=unsupported"
+  unless="turn.context different.id=?context"
+  unless="turn.input different.id=?input"
+  unless="session.focus turn=?turn"
+  unless="session.artifact turn=?turn"
+  emit="session.history_boundary turn=?turn string.source_id=?input"

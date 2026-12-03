@@ -1,0 +1,44 @@
+# An immediately prior frame has the original chronological witness.
+@history.adjacent_focus graph.rule
+  when="turn.context id=?context number=?current"
+  when="session.focus id=?member turn=?origin next.turn=?current"
+  unless="turn.context different.id=?context"
+  unless="session.history_view"
+  unless="session.history_boundary turn=?origin"
+  emit="ground.session_member_available ref.member=?member source_turn=?origin current_turn=?current"
+
+@history.adjacent_artifact graph.rule
+  when="turn.context id=?context number=?current"
+  when="session.artifact id=?member turn=?origin next.turn=?current"
+  unless="turn.context different.id=?context"
+  unless="session.history_view"
+  unless="session.history_boundary turn=?origin"
+  emit="ground.session_member_available ref.member=?member source_turn=?origin current_turn=?current"
+
+# A history view identifies the selected event and its exact available members.
+@history.retained_focus graph.rule
+  when="turn.context id=?context number=?current"
+  when="session.history_view id=?view current_turn=?current source_turn=?origin less.source_turn=?current input=?member"
+  when="session.focus id=?member turn=?origin"
+  unless="turn.context different.id=?context"
+  unless="session.history_view different.id=?view"
+  unless="session.history_boundary turn=?origin"
+  emit="ground.session_member_available ref.member=?member source_turn=?origin current_turn=?current ref.view=?view"
+
+@history.retained_artifact graph.rule
+  when="turn.context id=?context number=?current"
+  when="session.history_view id=?view current_turn=?current source_turn=?origin less.source_turn=?current input=?member"
+  when="session.artifact id=?member turn=?origin"
+  unless="turn.context different.id=?context"
+  unless="session.history_view different.id=?view"
+  unless="session.history_boundary turn=?origin"
+  emit="ground.session_member_available ref.member=?member source_turn=?origin current_turn=?current ref.view=?view"
+
+# A standalone typed continuation can supply a focus in its input context.
+# History is only available through a numbered turn and an admitted view.
+@history.standalone_focus graph.rule
+  when="session.focus id=?member turn=?origin"
+  unless="turn.context"
+  unless="session.history_view"
+  unless="session.history_boundary turn=?origin"
+  emit="ground.session_member_available ref.member=?member source_turn=?origin"

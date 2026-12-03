@@ -1,5 +1,5 @@
 import { performance } from 'node:perf_hooks';
-import { attrFirst, formatSop, parseSop, readVal } from '../kernel/src/sop.mjs';
+import { attrFirst, attrValues, formatSop, parseSop, readVal } from '../kernel/src/sop.mjs';
 import { openKnowledgeStore } from '../knowledge/src/store.mjs';
 import { compileWireProgram } from '../../src/runtime/program.mjs';
 import { validateVariantFields } from './markdown.mjs';
@@ -61,7 +61,7 @@ export function matchesOutput(expected, actual, absent = {}, mode = 'pattern') {
   return findOutputMatch(expected, actual, absent, mode) !== null;
 }
 
-function assertValid(validator, wires, references, label, pattern = false, absent = {}) {
+function schemaErrors(validator, wires, references, pattern = false, absent = {}) {
   const { violations } = validator.validate(wires, { strictUnknownTypes: true, referenceWires: references });
   const errors = pattern ? violations.filter(({ kind, id, key }) =>
     !['open-key', 'missing-present'].includes(kind) || absent[id]?.includes(key)) : violations;
@@ -71,7 +71,61 @@ function assertValid(validator, wires, references, label, pattern = false, absen
       if (!validator.declaresSlot(wire.type, key)) errors.push({ kind: 'unknown-key', id: wire.id, key });
     }
   }
+  return errors;
+}
+
+function assertValid(validator, wires, references, label) {
+  const errors = schemaErrors(validator, wires, references);
   if (errors.length) throw new Error(label + ': ' + JSON.stringify(errors));
+}
+
+const criterionIds = [
+  'stage_setup', 'knowledge_context', 'input_schema', 'result_declarations', 'absence_declarations',
+  'internal_declarations', 'result_slot_schema', 'result_reference_schema', 'stage_execution',
+  'actual_output_schema', 'stage_status', 'output_cardinality', 'output_type_inventory',
+  'pinned_output_addresses', 'internal_custody', 'output_bindings', 'required_pattern', 'forbidden_pattern',
+];
+
+const negativeOutcomes = new Set([
+  'unsupported', 'ambiguous', 'missing', 'unavailable', 'invalid', 'budget', 'limit', 'domain_error',
+  'incomplete', 'mismatch', 'division_by_zero', 'no_candidate', 'unassessed', 'candidate_only',
+  'answer_format_unmet', 'artifact_ambiguous', 'artifact_constraint_unsupported',
+  'artifact_expand_unsupported', 'artifact_missing', 'claim_inconclusive', 'count_infeasible',
+  'document_unavailable', 'edit_ambiguous', 'edit_partial', 'excerpt_invalid', 'excerpt_short',
+  'extract_empty', 'extract_short', 'extract_limit', 'extract_not_shorter', 'path_missing', 'path_unavailable',
+  'reshape_invalid', 'reshape_unsupported', 'reshape_count_mismatch', 'reshape_limit',
+  'sequence_missing_data', 'sequence_no_model', 'state_invalid', 'state_limit', 'state_unreachable', 'unplanned_bound',
+]);
+
+function reviewEligibility(result, fixture, execution) {
+  if (!result.passed || result.criteria.some(({ status }) => status === 'fail' || status === 'not_reached')) {
+    return { eligible: false, reason: 'symbolic_checks_incomplete' };
+  }
+  if (result.status !== 'quiescent') return { eligible: false, reason: 'expected_interruption' };
+  const { outputs, wires } = execution;
+  if (!outputs.length) return { eligible: false, reason: 'empty_output' };
+  if (fixture.forbidden !== undefined) return { eligible: false, reason: 'declared_forbidden_control' };
+  const renderInputs = new Set(outputs.filter(wire => wire.type === 'cnl.render').flatMap(wire => attrValues(wire, 'input')));
+  const templates = renderInputs.size ? wires.filter(wire => wire.type === 'cnl.template' && renderInputs.has(wire.id)) : [];
+  if ([...outputs, ...templates].some(wire =>
+    negativeOutcomes.has(attrFirst(wire, wire.type === 'chat.reply' ? 'result' : 'status')))) {
+    return { eligible: false, reason: 'explicit_negative_output' };
+  }
+  const substantive = outputs.some(wire => wire.type === 'chat.reply'
+    ? Boolean(attrFirst(wire, 'text')?.trim())
+    : Object.keys(wire.attrs).length > 0 && attrFirst(wire, 'status') !== 'pending');
+  return substantive ? { eligible: true, reason: 'symbolic_checks_passed' }
+    : { eligible: false, reason: 'no_assessable_output' };
+}
+
+function typeInventory(wires) {
+  const counts = new Map();
+  for (const { type } of wires) counts.set(type, (counts.get(type) ?? 0) + 1);
+  return counts;
+}
+
+function referenceViolation({ kind, why }) {
+  return kind === 'dangling-ref' || (kind === 'domain' && why?.startsWith('ref target '));
 }
 
 function variantDefinitions(fixture) {
@@ -124,15 +178,32 @@ export function createStageRunner({ compile = compileWireProgram, openStore = op
       activePhase = next;
       phaseStarted = now;
     }
+    const criteria = new Map(criterionIds.map(id => [id, { id, status: 'not_reached', reason: 'earlier_check_failed' }]));
+    result.criteria = [...criteria.values()];
+    let criterion;
+    function begin(id) { criterion = criteria.get(id); }
+    function pass(evidence) {
+      delete criterion.reason;
+      Object.assign(criterion, { status: 'pass', evidence });
+      criterion = undefined;
+    }
+    function skip(reason) {
+      Object.assign(criterion, { status: 'not_applicable', reason });
+      criterion = undefined;
+    }
     let holder;
+    let observedExecution;
     try {
       phase('prepareMs');
+      begin('stage_setup');
       if (!['memory', 'unavailable'].includes(storage)) throw new Error('Unknown fixture storage ' + storage);
       phase();
       const { validator, holder: selectedStore, strategies, entry } = environment(name, storage, timing);
       phase('prepareMs');
       holder = selectedStore;
       const { stage, registry, defaults, limits } = entry;
+      pass({ stage: name, storage });
+      begin('knowledge_context');
       const context = parseSop(fixture.context ?? '');
       const records = [...parseSop(fixture.records ?? ''), ...context.filter(wire => wire.type === 'kb.record')];
       const graph = [...parseSop(fixture.graph ?? ''), ...context.filter(wire => ['kb.edge', 'kb.label'].includes(wire.type))];
@@ -147,6 +218,9 @@ export function createStageRunner({ compile = compileWireProgram, openStore = op
           ]),
         });
       }
+      if (records.length || graph.length) pass({ records: records.length, graphFacts: graph.length });
+      else skip('no_knowledge_context');
+      begin('input_schema');
       const omitted = new Set(fixture.withoutDefaults ?? []);
       for (const id of omitted) {
         if (!defaults.some(wire => wire.id === id)) throw new Error('Unknown excluded stage default ' + id);
@@ -163,7 +237,9 @@ export function createStageRunner({ compile = compileWireProgram, openStore = op
       const input = [...(order ? order.map(id => byId.get(id)) : circuit), ...visible];
       assertValid(validator, input, [], 'Invalid fixture input');
       const inputIds = new Set(input.map(wire => wire.id));
+      pass({ wires: input.length, defaults: visible.length });
       phase('checkMs');
+      begin('result_declarations');
       const policy = fixture.resultPolicy ?? 'alternatives';
       if (!['alternatives', 'constraints'].includes(policy)) throw new Error('Invalid Result policy ' + policy);
       function prepare(variant) {
@@ -175,38 +251,21 @@ export function createStageRunner({ compile = compileWireProgram, openStore = op
         for (const wire of wires) {
           if (!stage.outputTypes.has(wire.type)) throw new Error('Undeclared Result output type ' + wire.type);
         }
-        for (const [id, keys] of Object.entries(absent)) {
-          const wire = wires.find(candidate => candidate.id === id);
-          if (!wire || keys.some(key => !validator.declaresSlot(wire.type, key))) {
-            throw new Error('Unknown Result absence target ' + id);
-          }
-          if (keys.some(key => Object.hasOwn(wire.attrs, key))) throw new Error('Contradictory Result absence target ' + id);
-        }
-        const declarations = Object.entries(internal).map(([id, type]) => {
-          if (!stage.internalTypes.has(type) || wires.some(wire => wire.id === id) || input.some(wire => wire.id === id)) {
-            throw new Error('Invalid Result internal reference declaration ' + id);
-          }
-          if (!wires.some(wire => Object.values(wire.attrs).flat().some(token => token === '$' + id))) {
-            throw new Error('Unused Result internal reference declaration ' + id);
-          }
-          return { id, type, attrs: {} };
-        });
-        assertValid(validator, wires, [...input, ...declarations], 'Invalid Result variant ' + name, mode === 'pattern', absent);
-        return { name, mode, wires, absent, declarations };
+        return { name, mode, wires, absent, internal };
       }
       const constrained = policy === 'constraints';
       if (!constrained && ['required', 'forbidden', 'signals'].some(key => fixture[key] !== undefined)) {
         throw new Error('Result constraints and signals require constraints policy');
       }
       const variants = (constrained ? (fixture.variants ?? []) : variantDefinitions(fixture)).map(prepare);
-      function constraint(name, expected) {
-        const graph = prepare({ name, mode: 'pattern', expected });
-        if (!graph.wires.length) throw new Error(name + ' must declare a nonempty SOP pattern');
+      function constraint(label, expected) {
+        const graph = prepare({ name: label, mode: 'pattern', expected });
+        if (!graph.wires.length) throw new Error(label + ' must declare a nonempty SOP pattern');
         return graph;
       }
       let required;
       let forbidden;
-      let signals;
+      let signals = [];
       if (constrained) {
         required = constraint('Required', fixture.required ?? '');
         if (!required.wires.some(wire => Object.keys(wire.attrs).length)) {
@@ -220,6 +279,61 @@ export function createStageRunner({ compile = compileWireProgram, openStore = op
           return constraint(name, expected);
         });
       }
+      if (!constrained && !variants.length) throw new Error('Expected at least one Result variant');
+      const graphs = [...variants, ...[required, forbidden].filter(Boolean), ...signals];
+      pass({ policy, graphs: graphs.length });
+      begin('absence_declarations');
+      let absentSlots = 0;
+      for (const { wires, absent } of graphs) {
+        for (const [id, keys] of Object.entries(absent)) {
+          const wire = wires.find(candidate => candidate.id === id);
+          if (!wire || keys.some(key => !validator.declaresSlot(wire.type, key))) {
+            throw new Error('Unknown Result absence target ' + id);
+          }
+          if (keys.some(key => Object.hasOwn(wire.attrs, key))) throw new Error('Contradictory Result absence target ' + id);
+          absentSlots += keys.length;
+        }
+      }
+      if (absentSlots) pass({ slots: absentSlots });
+      else skip('no_absence_assertions');
+      begin('internal_declarations');
+      let declarationCount = 0;
+      for (const graph of graphs) {
+        const { wires, internal } = graph;
+        graph.declarations = Object.entries(internal).map(([id, type]) => {
+          if (!stage.internalTypes.has(type) || wires.some(wire => wire.id === id) || inputIds.has(id)) {
+            throw new Error('Invalid Result internal reference declaration ' + id);
+          }
+          if (!wires.some(wire => Object.values(wire.attrs).flat().some(token => token === '$' + id))) {
+            throw new Error('Unused Result internal reference declaration ' + id);
+          }
+          return { id, type, attrs: {} };
+        });
+        declarationCount += graph.declarations.length;
+      }
+      if (declarationCount) pass({ declarations: declarationCount });
+      else skip('no_internal_reference_declarations');
+      begin('result_slot_schema');
+      const checked = graphs.map(({ name, wires, declarations, mode, absent }) => ({
+        name, wires, errors: schemaErrors(validator, wires, [...input, ...declarations], mode === 'pattern', absent),
+      }));
+      function rejectErrors(include) {
+        for (const { name, errors } of checked) {
+          const relevant = errors.filter(include);
+          if (relevant.length) throw new Error('Invalid Result variant ' + name + ': ' + JSON.stringify(relevant));
+        }
+      }
+      rejectErrors(error => !referenceViolation(error));
+      const expectedWireCount = checked.reduce((total, { wires }) => total + wires.length, 0);
+      if (expectedWireCount) pass({ wires: expectedWireCount });
+      else skip('all_result_graphs_empty');
+      begin('result_reference_schema');
+      rejectErrors(referenceViolation);
+      const referencesDeclared = graphs.some(({ wires }) => wires.some(({ attrs }) =>
+        Object.values(attrs).some(tokens => tokens.some(token => token.startsWith('$')))));
+      if (referencesDeclared) pass({ graphs: graphs.length });
+      else skip('no_expected_reference_slots');
+      begin('stage_execution');
       const schemas = new Map([[stage.inputSchema, validator], [stage.outputSchema, validator]]);
       result.strategy = strategies.strategy(name).id;
       phase('transformMs');
@@ -227,6 +341,8 @@ export function createStageRunner({ compile = compileWireProgram, openStore = op
         input, stage, registry, options: { ...limits, schemas, captureInterruptions: true },
       });
       phase('checkMs');
+      pass({ waves: execution.waves.length });
+      observedExecution = execution;
       if (captureExecution) {
         result.execution = execution;
         result.defaultIds = visible.map(wire => wire.id);
@@ -235,45 +351,114 @@ export function createStageRunner({ compile = compileWireProgram, openStore = op
       result.outputCount = execution.outputs.length;
       result.waves = execution.waves.length;
       result.firings = execution.waves.reduce((count, wave) => count + wave.firings.length, 0);
+      begin('actual_output_schema');
       const references = [...input, ...execution.wires];
       assertValid(validator, execution.outputs, references, 'Invalid actual outputs');
+      if (execution.outputs.length) pass({ wires: execution.outputs.length });
+      else skip('no_actual_output_wires');
+      begin('stage_status');
+      const observedStatus = { expected: expectedStatus, actual: result.status };
+      criterion.evidence = observedStatus;
       if (result.status !== expectedStatus) throw new Error('Expected ' + expectedStatus + ', received ' + result.status);
+      pass(observedStatus);
       const actualById = new Map(execution.wires.map(wire => [wire.id, wire]));
-      function witnesses(variant, subset = false) {
-        if (!variant.declarations.every(({ id, type }) => actualById.get(id)?.type === type)) return null;
-        return findOutputMatch(variant.wires, execution.outputs, variant.absent, variant.mode, subset, inputIds);
+      function hasCustody(graph) {
+        return graph.declarations.every(({ id, type }) => actualById.get(id)?.type === type);
       }
-      if (constrained) {
-        const requiredWitnesses = witnesses(required, true);
-        const forbiddenWitnesses = forbidden ? witnesses(forbidden, true) : null;
-        const requiredMatched = requiredWitnesses !== null;
-        const forbiddenMatched = forbidden ? forbiddenWitnesses !== null : null;
-        result.admissibility = {
-          requiredMatched, requiredWires: required.wires.length, requiredWitnesses, forbiddenMatched, forbiddenWitnesses,
-          matchedExamples: variants.filter(variant => witnesses(variant) !== null).map(({ name }) => name),
-          signals: signals.map(signal => {
-            const evidence = witnesses(signal, true);
-            return { name: signal.name, matched: evidence !== null, witnesses: evidence };
-          }),
-        };
-        if (!requiredMatched || forbiddenMatched) throw new Error('Output fails Result constraints');
-      } else {
-        const matched = variants.find(variant => witnesses(variant) !== null);
-        if (!matched) {
-          throw new Error('Expected one Result variant:\n' + variants.map(variant => formatSop(variant.wires)).join('\nOR\n')
-            + '\nActual outputs:\n' + formatSop(execution.outputs));
+      function witnesses(graph, subset = false) {
+        if (!hasCustody(graph)) return null;
+        return findOutputMatch(graph.wires, execution.outputs, graph.absent, graph.mode, subset, inputIds);
+      }
+      function mismatch() {
+        if (constrained) throw new Error('Output fails Result constraints');
+        throw new Error('Expected one Result variant:\n' + variants.map(graph => formatSop(graph.wires)).join('\nOR\n')
+          + '\nActual outputs:\n' + formatSop(execution.outputs));
+      }
+      let candidates = constrained ? [required] : variants;
+      function narrow(id, applicable, predicate, skipped, evidence) {
+        begin(id);
+        if (!candidates.some(applicable)) {
+          skip(skipped);
+          return;
         }
+        candidates = candidates.filter(predicate);
+        const observation = { viableGraphs: candidates.map(graph => graph.name), ...evidence };
+        if (!candidates.length) {
+          criterion.evidence = observation;
+          mismatch();
+        }
+        pass(observation);
+      }
+      narrow('output_cardinality', () => true, graph => constrained
+        ? graph.wires.length <= result.outputCount : graph.wires.length === result.outputCount,
+      'no_result_graph', { actual: result.outputCount });
+      if (!candidates.length) mismatch();
+      const inventory = typeInventory(execution.outputs);
+      narrow('output_type_inventory', graph => graph.wires.length > 0, graph =>
+        [...typeInventory(graph.wires)].every(([type, count]) => (inventory.get(type) ?? 0) >= count),
+      'no_expected_wires', { actual: Object.fromEntries(inventory) });
+      const publicIds = new Set(execution.outputs.map(wire => wire.id));
+      narrow('pinned_output_addresses', graph => graph.wires.some(({ id }) => inputIds.has(id)), graph =>
+        graph.wires.every(({ id }) => !inputIds.has(id) || publicIds.has(id)), 'no_pinned_output_addresses');
+      narrow('internal_custody', graph => graph.declarations.length > 0, hasCustody, 'no_applicable_internal_references');
+      begin('output_bindings');
+      if (constrained) {
+        skip('constraints_use_required_pattern');
+        begin('required_pattern');
+        const requiredWitnesses = witnesses(required, true);
+        const requiredMatched = requiredWitnesses !== null;
+        result.admissibility = {
+          requiredMatched, requiredWires: required.wires.length, requiredWitnesses,
+          forbiddenMatched: null, forbiddenWitnesses: null, matchedExamples: [], signals: [],
+        };
+        if (!requiredMatched) mismatch();
+        pass({ witnesses: requiredWitnesses });
+        begin('forbidden_pattern');
+        if (forbidden) {
+          const forbiddenWitnesses = witnesses(forbidden, true);
+          result.admissibility.forbiddenWitnesses = forbiddenWitnesses;
+          result.admissibility.forbiddenMatched = forbiddenWitnesses !== null;
+          if (forbiddenWitnesses !== null) {
+            criterion.evidence = { witnesses: forbiddenWitnesses };
+            mismatch();
+          }
+          pass({ matches: 0 });
+        } else skip('no_forbidden_pattern');
+        result.admissibility.matchedExamples = variants.filter(graph => witnesses(graph) !== null).map(({ name }) => name);
+        result.admissibility.signals = signals.map(signal => {
+          const evidence = witnesses(signal, true);
+          return { name: signal.name, matched: evidence !== null, witnesses: evidence };
+        });
+      } else {
+        let matched;
+        let evidence;
+        for (const graph of candidates) {
+          const found = witnesses(graph);
+          if (found === null) continue;
+          matched = graph;
+          evidence = found;
+          break;
+        }
+        if (!matched) mismatch();
         result.variant = matched.name;
+        if (evidence.length) pass({ graph: matched.name, witnesses: evidence });
+        else skip('empty_output_contract');
+        begin('required_pattern');
+        skip('alternatives_policy');
+        begin('forbidden_pattern');
+        skip('alternatives_policy');
       }
       result.passed = true;
     } catch (error) {
       result.error = id + ': ' + error.message;
+      if (criterion) Object.assign(criterion, { status: 'fail', reason: error.message });
     } finally {
       phase('prepareMs');
       holder?.store?.close();
       if (holder) holder.store = undefined;
       phase();
     }
+    result.subjectiveEligibility = reviewEligibility(result, fixture, observedExecution);
     return result;
   }
 

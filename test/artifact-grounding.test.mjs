@@ -161,6 +161,35 @@ test('revision candidates and committed references share required current-contex
   }
 });
 
+test('an unavailable new drafting goal prevents revision of the earlier description', async (t) => {
+  const synthesizer = await createSynthesizer({
+    storage: 'memory', nluReader: { name: 'revision-topic-fixture' },
+    records: parseSop('@source kb.record label="Saturn" relation=description value="Saturn has rings. It has many moons." source=fixture source_id="fixture:saturn"'),
+  });
+  t.after(() => synthesizer.close());
+  const session = synthesizer.createSession();
+  const previous = await session.turn('Describe Saturn.', {
+    syntaxSopOverride: '@describe syntax.clause form=imperative verb="Describe" complement=$subject\n@subject syntax.nominal head="Saturn"',
+  });
+  assert.equal(previous.meta.status, 'found');
+  const draft = await session.turn('Draft a letter.', {
+    syntaxSopOverride: '@draft syntax.clause form=imperative verb="Draft" complement=$letter\n@letter syntax.nominal head="letter" dependent="a"',
+  });
+  assert.equal(draft.meta.status, 'document_unavailable');
+  const [goal] = draft.circuit.byType('plan.document_goal');
+  const [boundary] = draft.circuit.byType('session.history_boundary');
+  assert.equal(attrFirst(boundary, 'source_id'), goal.id);
+  assert.equal(attrFirst(boundary, 'turn'), '2');
+  await session.turn('Thanks.', { syntaxSopOverride: '' });
+
+  const revision = await session.turn('Shorten it.', {
+    syntaxSopOverride: '@shorten syntax.clause form=imperative verb="Shorten" complement=$object\n@object syntax.nominal head="it"',
+  });
+  assert.equal(revision.meta.status, 'artifact_missing');
+  assert.deepEqual(revision.circuit.byType('sem.artifact_reference'), []);
+  assert.deepEqual(revision.circuit.byType('tool.extract_result'), []);
+});
+
 test('well-typed crossed or expired selection evidence cannot authorize a revision plan', () => {
   const { validator, program: [{ stage, registry, defaults, limits }] } = compileWireProgram(null, 'syntax_to_plan');
   const schemas = new Map([[stage.inputSchema, validator], [stage.outputSchema, validator]]);

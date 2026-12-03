@@ -93,6 +93,31 @@ test('the planner rejects a candidate whose claimed origin, focus turn, or menti
   }
 });
 
+test('a nonadjacent focus is usable only with its own current history view', () => {
+  const { run } = stageFixture('resolved-possessor-fills-only-owner');
+  const delay = text => text.replace('number=4', 'number=6');
+  const view = '@view session.history_view source_turn=3 current_turn=6 input=$focus';
+
+  const accepted = run(view, delay);
+  assert.deepEqual(accepted.outputs.map(wire => [wire.type, attrFirst(wire, 'label'), attrFirst(wire, 'context')]),
+    [['plan.goal', 'Portugal', 'focus']]);
+  const proof = accepted.wires.find(wire => wire.type === 'ground.session_member_available');
+  assert.deepEqual(['view', 'member', 'source_turn', 'current_turn'].map(key => attrFirst(proof, key)),
+    ['view', 'focus', '3', '6']);
+
+  for (const misplaced of [
+    '',
+    view.replace('source_turn=3', 'source_turn=2'),
+    view.replace('current_turn=6', 'current_turn=5'),
+    view.replace('input=$focus', 'input=$other') + '\n@other session.focus turn=3 kind=property relation=capital entity="Portugal"',
+    view + '\n' + view.replace('@view ', '@duplicate '),
+    view + '\n@boundary session.history_boundary turn=3 source_id="topic"',
+  ]) assert.deepEqual(run(misplaced, delay).outputs, [], misplaced);
+  assert.deepEqual(run(view.replace('source_turn=3', 'source_turn=7'),
+    text => delay(text).replace('turn=3', 'turn=7')).outputs, []);
+  assert.deepEqual(run('@boundary session.history_boundary turn=3 source_id="topic"').outputs, []);
+});
+
 test('semantic resolution exposes the turn, lexical occurrence, and context it used', () => {
   const { run, validator } = stageFixture('possessive-role-persists');
   const { wires } = run();

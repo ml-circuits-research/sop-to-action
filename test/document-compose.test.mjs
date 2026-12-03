@@ -79,6 +79,31 @@ test('unaddressed supplied bodies introduce no required units', async (t) => {
   assert.equal(circuit.byType('session.required_unit').length, 0);
 });
 
+test('a delayed revision retains the exact protected unit and its original provenance', async (t) => {
+  const session = await sessionFor(t, letter);
+  const draft = await session.turn('Draft a letter to Zoë with this body: The gate opens at nine. Leave the sign in place.');
+  const [original] = draft.circuit.byType('session.artifact');
+  const [originalUnit] = draft.circuit.byType('session.required_unit');
+  assert.equal(draft.meta.status, 'document_literal');
+  await session.turn('Thanks for that.', { syntaxSopOverride: '' });
+
+  const revision = await session.turn('Shorten it.');
+  const view = revision.circuit.get('session.history_view');
+  const [reference] = revision.circuit.byType('sem.artifact_reference');
+  const prior = revision.circuit.get(attrFirst(reference, 'artifact'));
+  assert.equal(prior.id, 'carry.1.' + original.id);
+  assert.deepEqual(prior.attrs, original.attrs);
+  assert.equal(attrFirst(view, 'source_turn'), '1');
+  assert.equal(attrFirst(view, 'current_turn'), '3');
+  assert.ok(attrValues(view, 'input').includes('carry.1.' + originalUnit.id));
+  const delivered = revision.circuit.byType('session.artifact').find(wire => attrFirst(wire, 'turn') === '3');
+  const carriedUnit = revision.circuit.byType('session.required_unit').find(wire => attrFirst(wire, 'artifact') === delivered.id);
+  assert.equal(attrFirst(carriedUnit, 'text'), 'Dear Zoë,\n\n');
+  assert.equal(attrFirst(carriedUnit, 'origin_id'), attrFirst(originalUnit, 'origin_id'));
+  assert.equal(attrFirst(carriedUnit, 'origin_turn'), '1');
+  assert.equal(revision.reply, 'Dear Zoë,\n\nThe gate opens at nine.');
+});
+
 test('an addressed literal with one supplied sentence cannot shorten to its header alone', async (t) => {
   const session = await sessionFor(t, letter);
   const first = await session.turn('Draft a letter to Zoë with this body: The date is 5 May.');

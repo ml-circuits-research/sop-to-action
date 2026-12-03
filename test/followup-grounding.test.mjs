@@ -99,6 +99,68 @@ test('property follow-ups inherit the selected relation and attribute across suc
   }
 });
 
+test('an unrelated arithmetic turn leaves the factual topic available, with its original turn', async (t) => {
+  const synth = await open(t);
+  const session = synth.createSession();
+  assert.equal((await turn(session, 'What is the capital of France?', capital)).meta.status, 'found');
+  const arithmetic = await turn(session, 'What is 3 + 4?', description.replace('France', '3 + 4'));
+  assert.equal(arithmetic.reply, '7');
+  assert.equal(arithmetic.stages.find(({ name }) => name === 'session_export').outputCount, 0);
+
+  const next = await turn(session, 'What about Portugal?', about('Portugal'));
+  const { goal, focused } = contextGoal(next, 'property', 'capital', 'France', 'Portugal');
+  const view = next.circuit.get('session.history_view');
+  assert.equal(attrFirst(focused, 'turn'), '1');
+  assert.equal(attrFirst(view, 'source_turn'), '1');
+  assert.equal(attrFirst(view, 'current_turn'), '3');
+  assert.ok(attrValues(view, 'input').includes(focused.id));
+  const [step] = next.circuit.byType('plan.step');
+  assert.equal(attrFirst(step, 'goal'), goal.id);
+  assert.deepEqual(attrValues(next.circuit.byType('tool.result')[0], 'evidence'), ['edge.portugal']);
+  assert.equal(next.reply, 'The capital of Portugal is Lisbon.');
+});
+
+test('an explicit new description replaces the older property when a later fragment is interpreted', async (t) => {
+  const synth = await open(t);
+  const session = synth.createSession();
+  await turn(session, 'What is the capital of Portugal?', capital.replace('France', 'Portugal'));
+  await prime(session);
+  const unrelated = await turn(session, 'Thanks for the explanation.', '');
+  assert.equal(unrelated.stages.find(({ name }) => name === 'session_export').outputCount, 0);
+  const next = await turn(session, 'And Portugal?', and('Portugal'));
+  const { focused } = contextGoal(next, 'description', 'description', 'France', 'Portugal');
+  assert.equal(attrFirst(focused, 'turn'), '2');
+  assert.equal(attrFirst(next.circuit.get('session.history_view'), 'source_turn'), '2');
+  assert.equal(next.reply, 'Description of Portugal.');
+  assert.equal(next.circuit.byType('session.focus').some(wire => attrFirst(wire, 'turn') === '1'), false);
+});
+
+test('a delayed possessive binds to the retained original description and exact mention', async (t) => {
+  const synth = await open(t);
+  const session = synth.createSession();
+  const first = await prime(session);
+  const origin = first.circuit.byType('session.focus')[0];
+  await turn(session, 'Thanks.', '');
+  await turn(session, 'One more question.', '');
+  const result = await turn(session, 'What is its capital?', capital
+    .replace('dependent="the"', 'dependent="its"')
+    .split('\n').filter(line => !line.startsWith('@of ') && !line.startsWith('@entity ')).join('\n'));
+  const [reference] = result.circuit.byType('sem.reference');
+  const focus = result.circuit.get(attrFirst(reference, 'focus'));
+  const view = result.circuit.get('session.history_view');
+  const mention = result.circuit.get(attrFirst(reference, 'mention'));
+  const span = result.circuit.get(attrFirst(mention, 'span'));
+  assert.equal(focus.id, 'carry.1.' + origin.id);
+  assert.deepEqual(focus.attrs, origin.attrs);
+  assert.equal(attrFirst(view, 'source_turn'), '1');
+  assert.equal(attrFirst(view, 'current_turn'), '4');
+  assert.equal(attrFirst(span, 'text'), 'its');
+  assert.equal(attrFirst(span, 'turn'), 'turn.input');
+  assert.equal(attrFirst(result.circuit.byType('plan.goal')[0], 'property_source'), reference.id);
+  assert.deepEqual(attrValues(result.circuit.byType('tool.result')[0], 'evidence'), ['edge.france']);
+  assert.equal(result.reply, 'Paris');
+});
+
 test('a focus does not license bare, quoted, negative, comparative, revision, or qualified fragments', async (t) => {
   const synth = await open(t);
   for (const [text, syntax] of [
@@ -130,6 +192,10 @@ test('no focus carries across a session boundary or survives an unsuccessful int
   assert.deepEqual(empty.circuit.byType('plan.goal'), []);
   const unsuccessful = await turn(session, 'And Norway?', and('Norway'));
   assert.equal(unsuccessful.meta.status, 'missing');
+  const [boundary] = unsuccessful.circuit.byType('session.history_boundary');
+  const [failedGoal] = unsuccessful.circuit.byType('plan.goal');
+  assert.equal(attrFirst(boundary, 'turn'), '2');
+  assert.equal(attrFirst(boundary, 'source_id'), failedGoal.id);
   const after = await turn(session, 'And Portugal?', and('Portugal'));
   assert.deepEqual(after.circuit.byType('plan.goal'), []);
   assert.equal(after.meta.status, 'unsupported');

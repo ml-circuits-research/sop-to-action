@@ -27,6 +27,7 @@
 @followup.bind graph.rule stage=1
   when="ground.followup_subject source=?source target=?target label=?label fold.label=?folded"
   when="syntax.nominal id=?target fold.head=?head_fold different.head=?head_fold"
+  when="ground.session_member_available member=?focus"
   when="session.focus id=?focus relation=?relation different.fold.entity=?folded"
   unless="session.focus different.id=?focus"
   unless="session.focus id=?focus kind=property count.attribute=0"

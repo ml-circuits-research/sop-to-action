@@ -11,7 +11,7 @@ The library directories hold the installed Node runtime implementation and stage
 | [`lowering`](lowering/src/) | Strategy ownership for `plan_to_tool`. SOP rules declare typed executable invocations and ordered operands. |
 | [`execution`](execution/src/) | Primitive bindings for retrieval, arithmetic, text, state-space operations and effect verification. Owns `tool_execution` and `effect_verification`. |
 | [`realization`](realization/src/) | Controlled-language rendering and composition. Owns `result_to_reply` and `realization`. |
-| [`memory`](memory/src/) | The qualified frame of context from the previous completed turn and `session_export` strategy ownership. `result_to_reply` also exports eligible focus. |
+| [`memory`](memory/src/) | Turn-qualified carry frames, indexed in-memory and SQLite conversation history, and `session_export` strategy ownership. `result_to_reply` also exports eligible focus. |
 | [`knowledge`](knowledge/src/) | Shared in-memory and read-only SQLite lookup providers, with record labels and typed graph edges. |
 | [`evaluation`](evaluation/README.md) | Markdown contract cases, case-local context, exact and pattern assertions, admissibility checks, strategy comparison, timed replay and benchmark continuity. |
 

@@ -100,7 +100,13 @@ test('public wire stages preserve exact bindings from syntax through the CNL rep
   assert.deepEqual(previous.attrs, artifact.attrs);
   assert.equal(unsupported.stages.find(({ name }) => name === 'session_export').outputCount, 0);
   const subsequent = await session.turn('Summarize', { captureStages: true });
-  assert.equal(parseSop(subsequent.stages.find(({ name }) => name === 'syntax_to_semantics').input).some(({ type }) => type === 'session.artifact'), false);
+  const retained = parseSop(subsequent.stages.find(({ name }) => name === 'syntax_to_semantics').input);
+  assert.deepEqual(single(retained, 'session.artifact'), previous);
+  const history = single(retained, 'session.history_view');
+  assert.equal(attrFirst(history, 'source_turn'), '1');
+  assert.ok(attrValues(history, 'input').includes(previous.id));
+  assert.equal(subsequent.meta.status, 'unsupported');
+  assert.equal(subsequent.stages.find(({ name }) => name === 'session_export').outputCount, 0);
 });
 
 test('an unsupported imperative produces an explicit reply without executing a lookup', async (t) => {

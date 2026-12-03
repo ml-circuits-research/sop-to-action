@@ -27,6 +27,8 @@
   input_type=sem.answer_policy input_type=sem.answer_kind input_type=tool.request_region_policy input_type=tool.answer_projection_profile
   internal_type=ground.answer_port internal_type=ground.answer_payload internal_type=tool.request_region
   output_type=sem.answer_obligation output_type=tool.request_region_result
+  rule_world=session-history/availability.sop input_type=session.history_view input_type=session.history_boundary
+  internal_type=ground.session_member_available
   rule_world=syntax-to-semantics/reference.sop rule_world=syntax-to-semantics/resolution-state.sop
   rule_world=syntax-to-semantics/artifact-reference.sop input_type=session.artifact
   rule_world=syntax-to-semantics/supplied-directive.sop rule_world=syntax-to-semantics/publish-supplied-directive.sop
@@ -367,6 +369,8 @@
   input_type=sem.definition_question_policy internal_type=sem.definition_question
   input_type=sem.tentative_nominal_phrase
   rule_world=syntax-to-plan/nominal-reference.sop context_world=preferences/defaults/nominal-reference.sop
+  rule_world=session-history/availability.sop input_type=session.history_view input_type=session.history_boundary
+  internal_type=ground.session_member_available
   rule_world=syntax-to-plan/semantic-reference.sop
   rule_world=syntax-to-plan/artifact-revision.sop
   context_world=preferences/defaults/artifact-revision-policy.sop input_type=plan.artifact_revision_policy
@@ -938,6 +942,9 @@
   input_type=tool.extract_result input_type=tool.extract_selection
   input_type=tool.edit_result input_type=plan.edit_step
   rule_world=session-export/document-compose.sop
+  rule_world=session-export/history.sop
+  input_type=turn.input input_type=syntax.clause input_type=session.focus input_type=plan.document_goal
+  output_type=session.history_boundary carry_type=session.history_boundary
   input_type=plan.document_ready input_type=plan.document_step input_type=turn.passage input_type=tool.template_render input_type=tool.template_result
   input_type=plan.document_act_ready input_type=plan.document_act_step
   input_type=plan.document_act input_type=plan.document_role input_type=cnl.document_layout input_type=cnl.document_act_layout input_type=tool.template_unit

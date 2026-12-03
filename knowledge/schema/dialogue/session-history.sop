@@ -1,0 +1,18 @@
+@session.history_policy core.type of=session.history_policy closed=true
+@session.history_policy.carry_type core.slot of=session.history_policy key=carry_type kind=atom required=true many=true
+@session.history_policy.barrier_type core.slot of=session.history_policy key=barrier_type kind=atom many=true
+
+@session.history_view core.type of=session.history_view closed=true
+@session.history_view.source_turn core.slot of=session.history_view key=source_turn kind=integer min=1 required=true
+@session.history_view.current_turn core.slot of=session.history_view key=current_turn kind=integer min=1 required=true
+@session.history_view.input core.slot of=session.history_view key=input kind=ref type=session.focus type=session.artifact type=session.required_unit type=session.history_boundary required=true many=true
+
+@session.history_boundary core.type of=session.history_boundary closed=true
+@session.history_boundary.turn core.slot of=session.history_boundary key=turn kind=integer min=1 required=true
+@session.history_boundary.source_id core.slot of=session.history_boundary key=source_id kind=string required=true
+
+@ground.session_member_available core.type of=ground.session_member_available closed=true
+@ground.session_member_available.member core.slot of=ground.session_member_available key=member kind=ref type=session.focus type=session.artifact required=true
+@ground.session_member_available.source_turn core.slot of=ground.session_member_available key=source_turn kind=integer min=1 required=true
+@ground.session_member_available.current_turn core.slot of=ground.session_member_available key=current_turn kind=integer min=1
+@ground.session_member_available.view core.slot of=ground.session_member_available key=view kind=ref type=session.history_view

@@ -40,7 +40,7 @@ For two simple assertions, the trace can show the subject, predicate and polarit
 
 The independent WildChat information panel measures the effect of required semantic evidence with controlled facts and with the installed SQLite pack. [Results and limits](evaluation.md#context-witnesses-on-independent-requests)
 
-Before planning, the semantic stage can bind “its” to a previously described topic. Within one turn it can also preserve several possible antecedents, each with its original word position and grammatical role. [Follow a reference through the circuit](architecture.md#resolve-a-reference-before-planning)
+Before planning, the semantic stage can bind “its” to a previously described topic, including after intervening turns that leave the topic intact. Within one turn it can also preserve several possible antecedents, each with its original word position and grammatical role. Named sessions can retain their eligible frames in SQLite. [Follow a reference through the circuit](architecture.md#resolve-a-reference-before-planning) · [Conversation history](rewrite-phases.md#conversation-history-and-active-context)
 
 Use the [wire reference](wire-reference.md) alongside the trace. It lists every production wire type, its fields, cardinality, reference targets and the interpreter that uses it.
 

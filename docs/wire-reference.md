@@ -77,7 +77,7 @@ One position in a source-marker grammar. For example, a modifier can admit “ex
 
 ### `session.artifact`
 
-The session export rules join the public reply to its producer in the completed turn. The circuit for the following turn receives a copy with a turn-qualified address. The pair of producing turn and local address identifies evidence in the original trace.
+The session export rules join the public reply to its producer in the completed turn. The selected context frame supplies a copy with a turn-qualified address. The pair of producing turn and local address identifies evidence in the original trace.
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
@@ -107,7 +107,7 @@ An exact unit carried with an artifact and required in a successful revision. Th
 
 ### `session.focus`
 
-A completed factual turn can export its request frame for use on the next turn. Arrival order is serialized within a session. The frame contains no references into the previous turn's circuit. [Session contract](architecture.md#continuing-a-factual-request)
+A completed factual turn can export its request frame for later use. The retained producer address is a turn-qualified provenance value. A supported follow-up uses its selected focus together with fresh evidence for the new result. [Session contract](architecture.md#continuing-a-factual-request)
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
@@ -117,6 +117,45 @@ A completed factual turn can export its request frame for use on the next turn. 
 | `entity` | 1 | string | Original subject of the delivered factual answer. |
 | `attribute` | 0–1 | string | Original natural-language property noun for a property question. |
 | `result_id` | 0–1 | string | Tool-result address in the producing turn's trace. |
+
+### `session.history_policy`
+
+Declares which exported types can make a whole prior frame eligible for retrieval, and which types establish a cutoff. The production adapter validates these names against the program's declared carry types. [Installed history policy](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/preferences/defaults/session-history.sop)
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `carry_type` | 1+ | atom | Carried wire type that makes a frame eligible. |
+| `barrier_type` | 0+ | atom | Carried wire type that establishes a cutoff at its event turn. |
+
+### `session.history_view`
+
+Attests a selected nonadjacent frame. Its member addresses retain the origin turn, and its current turn must agree with the current context before semantics or planning can use the available focus or artifact.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `source_turn` | 1 | integer ≥1 | Completed turn that produced the selected frame. |
+| `current_turn` | 1 | integer ≥1 | Turn that can consult the selected frame. |
+| `input` | 1+ | ref to `session.focus`, `session.artifact`, `session.required_unit`, or `session.history_boundary` | Exact ordered frame membership. A boundary at the origin turn conflicts with availability. |
+
+### `session.history_boundary`
+
+Records a completed turn that ends earlier context. The installed SOP rules can emit it for a linked lookup reply without a new carry frame, an unavailable drafting goal, or a blank unsupported turn. A boundary overrides a conflicting eligible frame from the same turn.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | integer ≥1 | Turn that established the boundary. |
+| `source_id` | 1 | string | Local address of the grounded goal or turn input supporting the boundary. |
+
+### `ground.session_member_available`
+
+Internal evidence in semantic interpretation and planning. The rule checks the source and current turns for an adjacent frame, or the admitted history view for a nonadjacent frame. Standalone typed follow-up fixtures can supply a focus context without numbered dialogue.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `member` | 1 | ref to `session.focus` or `session.artifact` | Exact focus or artifact that can be interpreted in this context. |
+| `source_turn` | 1 | integer ≥1 | Producing turn recorded on the member. |
+| `current_turn` | 0–1 | integer ≥1 | Current numbered turn, where present. |
+| `view` | 0–1 | ref to `session.history_view` | History witness used to admit a member from a nonadjacent frame. |
 
 ### `ground.followup_subject`
 

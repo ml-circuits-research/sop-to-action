@@ -10,7 +10,7 @@ function sharedFixture(fixture) {
   return { ...fixture, variants: [{ name: 'Legacy contract', mode: 'pattern', expected, absent, internal }] };
 }
 
-function legacyReceipt({ strategy, variant, admissibility, timing, scenario, step, predecessor, ...receipt }) {
+function legacyReceipt({ strategy, variant, admissibility, timing, scenario, step, predecessor, criteria, subjectiveEligibility, ...receipt }) {
   if (receipt.error) {
     const prefix = receipt.id + ': ';
     const reason = receipt.error.slice(prefix.length);

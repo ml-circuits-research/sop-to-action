@@ -1,0 +1,3 @@
+@session.history.default session.history_policy
+  carry_type=session.focus carry_type=session.artifact carry_type=session.required_unit
+  barrier_type=session.history_boundary

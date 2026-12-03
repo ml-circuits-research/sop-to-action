@@ -2,6 +2,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadStageCases } from './markdown.mjs';
 import { createStageRunner } from './runner.mjs';
+import { buildReviewManifest, defaultSeed, reviewCandidate, selectStageSample, summarizeCriteria } from './report.mjs';
 
 const timingPhases = ['compileMs', 'prepareMs', 'transformMs', 'checkMs'];
 
@@ -40,9 +41,18 @@ export function summarizeTiming(results) {
   };
 }
 
-export function runStageCorpus(fixtures = loadStageCases(), options) {
+export function runStageCorpus(fixtures = loadStageCases(), { reviewLimit, seed = defaultSeed, ...options } = {}) {
   const runner = createStageRunner(options);
-  const results = fixtures.map(fixture => runner.run(fixture));
+  const candidates = [];
+  const results = fixtures.map(fixture => {
+    if (reviewLimit === undefined) return runner.run(fixture);
+    const receipt = runner.run(fixture, { captureExecution: true });
+    const candidate = reviewCandidate(fixture, receipt);
+    if (candidate) candidates.push(candidate);
+    const { execution, defaultIds, ...publicReceipt } = receipt;
+    return publicReceipt;
+  });
+  const objective = summarizeCriteria(results);
   const stages = new Map();
   let passed = 0;
   for (const [index, result] of results.entries()) {
@@ -80,30 +90,59 @@ export function runStageCorpus(fixtures = loadStageCases(), options) {
     passed, failed: results.length - passed,
     exactVariants: [...stages.values()].reduce((count, stage) => count + stage.exactVariants, 0),
     patternVariants: [...stages.values()].reduce((count, stage) => count + stage.patternVariants, 0),
-    stages: [...stages.values()].map(({ families, ...counts }) => ({ ...counts, families: families.size })),
-    ...(options?.measureTiming && { timing: summarizeTiming(results) }),
+    stages: [...stages.values()].map(({ families, ...counts }) => ({
+      ...counts, families: families.size, criteria: objective.get(counts.stage) ?? [],
+    })),
+    ...(reviewLimit !== undefined && { reviewManifest: buildReviewManifest(results, candidates, reviewLimit, seed) }),
+    ...(options.measureTiming && { timing: summarizeTiming(results) }),
     cases: results,
   };
 }
 
+const usage = 'Usage: node libs/evaluation/run.mjs [--stage NAME | --case ID] [--smoke | --sample N] [--seed SEED] [--timing] [--review-limit N]';
+
+function cliOptions(args) {
+  const values = new Map();
+  for (let index = 0; index < args.length; index++) {
+    const name = args[index];
+    if (values.has(name)) throw new Error('Specify ' + name + ' at most once');
+    if (name === '--smoke' || name === '--timing') values.set(name, true);
+    else if (['--stage', '--case', '--sample', '--seed', '--review-limit'].includes(name)) {
+      const value = args[++index];
+      if (!value || value.startsWith('--')) throw new Error(usage);
+      values.set(name, value);
+    } else throw new Error(usage);
+  }
+  if ((values.has('--stage') && values.has('--case')) || (values.has('--smoke') && values.has('--sample'))) {
+    throw new Error(usage);
+  }
+  for (const option of ['--sample', '--review-limit']) {
+    if (!values.has(option)) continue;
+    const raw = values.get(option);
+    if (!/^[1-9][0-9]*$/u.test(raw) || !Number.isSafeInteger(Number(raw))) {
+      throw new Error(option + ' requires a positive integer');
+    }
+    values.set(option, Number(raw));
+  }
+  return values;
+}
+
 function main(args) {
+  const options = cliOptions(args);
   const all = loadStageCases();
   let fixtures = all;
-  const filters = args.filter(option => !['--smoke', '--timing'].includes(option));
-  const smoke = args.includes('--smoke');
-  const measureTiming = args.includes('--timing');
-  if (args.length - filters.length > Number(smoke) + Number(measureTiming)) {
-    throw new Error('Specify --smoke and --timing at most once');
-  }
-  if (filters.length) {
-    const [option, value] = filters;
-    const property = new Map([['--stage', 'stage'], ['--case', 'id']]).get(option);
-    if (filters.length !== 2 || !property || !value) {
-      throw new Error('Usage: node libs/evaluation/run.mjs [--stage NAME | --case ID] [--smoke] [--timing]');
-    }
+  const filter = options.has('--stage') ? ['--stage', 'stage'] : options.has('--case') && ['--case', 'id'];
+  if (filter) {
+    const [option, property] = filter;
+    const value = options.get(option);
     fixtures = fixtures.filter(fixture => fixture[property] === value);
     if (!fixtures.length) throw new Error('No stage corpus cases match ' + option + ' ' + value);
   }
+  const smoke = options.has('--smoke');
+  const measureTiming = options.has('--timing');
+  const sample = options.get('--sample');
+  const seed = options.get('--seed') ?? defaultSeed;
+  const reviewLimit = options.get('--review-limit');
   const eligible = fixtures.length;
   if (smoke) {
     const families = new Set();
@@ -114,10 +153,12 @@ function main(args) {
       return true;
     });
   }
-  const report = runStageCorpus(fixtures, { measureTiming });
+  if (sample !== undefined) fixtures = selectStageSample(fixtures, sample, seed);
+  const report = runStageCorpus(fixtures, { measureTiming, reviewLimit, seed });
   console.log(JSON.stringify({
-    selection: { mode: smoke ? 'first-per-stage-family' : 'all-matching', corpus: all.length,
-      eligible, selected: fixtures.length },
+    selection: { mode: smoke ? 'first-per-stage-family' : sample === undefined ? 'all-matching' : 'seeded-per-stage',
+      corpus: all.length, eligible, selected: fixtures.length,
+      ...(sample !== undefined && { perStage: sample, seed }) },
     ...report,
   }, null, 2));
   if (report.failed) process.exitCode = 1;

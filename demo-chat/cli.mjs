@@ -8,15 +8,20 @@ import { formatDebug } from './debug.mjs';
 const { values } = parseArgs({ options: {
   once: { type: 'string' }, storage: { type: 'string', default: 'sqlite' },
   nlu: { type: 'string', default: 'brainvss' }, db: { type: 'string' },
+  session: { type: 'string' }, 'history-db': { type: 'string' },
   debug: { type: 'boolean' }, help: { type: 'boolean', short: 'h' },
 } });
 if (values.help) {
-  console.log('Olivaw\n  --once TEXT  --debug  --storage sqlite|memory  --db FILE  --nlu brainvss|hmm|hmm-rules|rvss|spacy\n  /debug shows the last completed turn. /quit exits.');
+  console.log('Olivaw\n  --once TEXT  --debug  --storage sqlite|memory  --db FILE  --nlu brainvss|hmm|hmm-rules|rvss|spacy\n  --session ID --history-db FILE resumes a named session.\n  /debug shows the last completed turn. /quit exits.');
 } else {
-  const runtime = await createSynthesizer({ storage: values.storage, sqlitePath: values.db,
+  if ((values.session === undefined) !== (values['history-db'] === undefined)
+    || (values.session !== undefined && (!values.session.trim() || !values['history-db'].trim()))) {
+    throw new Error('Provide both --session ID and --history-db FILE to persist a conversation');
+  }
+  const runtime = await createSynthesizer({ storage: values.storage, sqlitePath: values.db, historyPath: values['history-db'],
     nluStrategy: values.nlu === 'hmm' ? 'hmm-rules' : values.nlu });
   try {
-    const session = runtime.createSession();
+    const session = runtime.createSession({ sessionId: values.session });
     let previous;
     const debug = (full = false) => console.log(formatDebug(previous, { full, color: stdout.isTTY && !('NO_COLOR' in process.env) }));
     const submit = async text => {
