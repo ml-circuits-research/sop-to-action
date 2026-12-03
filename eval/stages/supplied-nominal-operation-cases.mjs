@@ -81,3 +81,20 @@ example('substituted-result-noun-retains-same-operation', 'Give me a recap of th
     withoutDefaults: ['supplied.operation.summary'],
     extra: ['@supplied.operation.recap ground.supplied_operation_policy artifact="recap" operation=summary unit="sentence" default_budget=true'],
   });
+
+function alterSpan(block, key, alter) {
+  return block.split('\n').flatMap(line => line.includes(key) ? alter(line) : [line]).join('\n');
+}
+const recipientHead = 'source=$recipient field=head';
+const artifactCardinal = 'source=$artifact field=dependent occurrence=2';
+const countedSummary = replace(base, summary, scopedForm('summary', 'a', 'one', 'sentence'));
+const duplicate = line => [line, line.replace(/^@[^ ]+/u, '@duplicate_span')];
+example('crossed-recipient-surface-is-rejected', 'Give me a summary of this report', base, '', {
+  remove: block => alterSpan(block, recipientHead, line => [line.replace('text="me"', 'text="them"')]),
+});
+example('duplicate-recipient-witness-is-rejected', 'Give me a summary of this report', base, '', {
+  remove: block => alterSpan(block, recipientHead, duplicate),
+});
+example('duplicate-count-witness-is-rejected', 'Give me a one-sentence summary of this report', countedSummary, '', {
+  remove: block => alterSpan(block, artifactCardinal, duplicate),
+});

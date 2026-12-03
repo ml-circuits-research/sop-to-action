@@ -17,28 +17,55 @@
   when="syntax.nominal id=?artifact count.head=1 fold.head=?head count.dependent=3 first.dependent=?article first.dependent=a last.dependent=?unit adjacent.dependent=\"?article ?token\""
   emit="ground.supplied_operation_object ref.artifact=?artifact ref.policy=?policy string.token=?token"
 
+# Optional ports are closed separately. An absent port supplies an empty
+# choice. A present port must resolve to one original lexical occurrence.
+@supplied.nominal_operation_no_recipient graph.rule
+  when="sem.supplied_directive turn=?turn clause=?clause all.listener=?listeners"
+  when="ground.request_shape id=?frame source=?clause form=?form all.participant=?participants"
+  when="ground.request_form id=?form supplied_only=true operation=supplied_nominal"
+  unless="syntax.nominal inside.id=?participants outside.id=?listeners"
+  emit="ground.supplied_slot_span ref.scope=?frame ref.turn=?turn role=recipient"
+
+@supplied.nominal_operation_recipient graph.rule
+  when="sem.supplied_directive turn=?turn clause=?clause all.listener=?listeners"
+  when="ground.request_shape id=?frame source=?clause object=?artifact form=?form all.participant=?participants"
+  when="ground.request_form id=?form supplied_only=true operation=supplied_nominal"
+  when="syntax.nominal id=?recipient inside.id=?participants outside.id=?listeners count.head=1 head=?head"
+  when="turn.lexical_span turn=?turn source=?artifact field=head occurrence=1 first=?artifact_first"
+  when="turn.lexical_span id=?span turn=?turn source=?recipient field=head occurrence=1 text=?head less.last=?artifact_first"
+  unless="turn.lexical_span turn=?turn source=?recipient field=head occurrence=1 different.id=?span"
+  emit="ground.supplied_slot_span ref.scope=?frame ref.turn=?turn role=recipient ref.span=?span"
+
+@supplied.nominal_operation_no_count graph.rule
+  when="turn.input id=?turn"
+  when="ground.supplied_operation_object id=?object count.token=0"
+  emit="ground.supplied_slot_span ref.scope=?object ref.turn=?turn role=count"
+
+@supplied.nominal_operation_count graph.rule
+  when="ground.supplied_operation_object id=?object artifact=?artifact token=?token"
+  when="turn.lexical_span turn=?turn source=?artifact field=head occurrence=1 first=?artifact_first"
+  when="turn.lexical_span id=?span turn=?turn source=?artifact field=dependent occurrence=2 text=?token less.last=?artifact_first"
+  unless="turn.lexical_span turn=?turn source=?artifact field=dependent occurrence=2 different.id=?span"
+  emit="ground.supplied_slot_span ref.scope=?object ref.turn=?turn role=count ref.span=?span"
+
 @supplied.nominal_operation_source graph.rule
   when="ground.supplied_directive evidence=?directive"
-  when="sem.supplied_directive id=?directive turn=?turn passage=?passage clause=?clause envelope=?envelope all.listener=?listeners"
+  when="sem.supplied_directive id=?directive turn=?turn passage=?passage clause=?clause envelope=?envelope"
   when="nlu.source_envelope id=?envelope purpose=nominal_operation"
   when="turn.passage id=?passage turn=?turn next.directive_end=?bound"
   when="ground.request_shape id=?frame source=?clause form=?form object=?artifact all.participant=?participants"
   when="ground.request_form id=?form supplied_only=true operation=supplied_nominal"
-  when="ground.supplied_operation_object artifact=?artifact policy=?policy all.token=?tokens"
+  when="ground.supplied_operation_object id=?operation_object artifact=?artifact policy=?policy"
+  when="ground.supplied_slot_span scope=?frame turn=?turn role=recipient all.span=?recipient_spans"
+  when="ground.supplied_slot_span scope=?operation_object turn=?turn role=count all.span=?count_spans"
   when="syntax.nominal id=?artifact head=?artifact_head"
   when="syntax.relation id=?of from=?artifact to=?nominal different.to=?artifact count.marker=1 marker=?marker fold.marker=of count.negation=0 count.attachment=0"
   when="ground.supplied_nominal nominal=?nominal count.numbered=0"
   when="syntax.nominal id=?nominal head=?source_head outside.id=?participants"
-  when="turn.lexical_span id=?artifact_span turn=?turn source=?artifact field=head occurrence=1 text=?artifact_head first=?artifact_first next.last=?marker_first"
+  when="turn.lexical_span id=?artifact_span turn=?turn source=?artifact field=head occurrence=1 text=?artifact_head next.last=?marker_first"
   when="turn.lexical_span id=?marker_span turn=?turn source=?of field=marker occurrence=1 text=?marker first=?marker_first last=?marker_first"
   when="turn.lexical_span id=?source_span turn=?turn source=?nominal field=head occurrence=1 text=?source_head first=?source_first less.end=?bound"
   when="turn.lexical_span id=?marker_span less.last=?source_first"
-  collect="turn.lexical_span turn=?turn source=?artifact field=dependent occurrence=2 inside.text=?tokens less.last=?artifact_first as=?count_spans"
-  collect="turn.lexical_span turn=?turn source=?artifact field=dependent occurrence=2 inside.text=?tokens less.last=?artifact_first project=source as=?counted_artifacts"
-  unless="syntax.nominal id=?artifact count.dependent=3 outside.id=?counted_artifacts"
-  collect="turn.lexical_span turn=?turn inside.source=?participants outside.source=?listeners field=head occurrence=1 less.last=?artifact_first as=?recipient_spans"
-  collect="turn.lexical_span turn=?turn inside.source=?participants outside.source=?listeners field=head occurrence=1 less.last=?artifact_first project=source as=?recipient_nominals"
-  unless="syntax.nominal inside.id=?participants outside.id=?listeners outside.id=?recipient_nominals"
   unless="turn.lexical_span turn=?turn source=?artifact field=head occurrence=1 different.id=?artifact_span"
   unless="turn.lexical_span turn=?turn source=?of field=marker occurrence=1 different.id=?marker_span"
   unless="turn.lexical_span turn=?turn source=?nominal field=head occurrence=1 different.id=?source_span"

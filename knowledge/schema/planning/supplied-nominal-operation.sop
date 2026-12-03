@@ -19,3 +19,9 @@
 @sem.supplied_nominal_operation.source_span core.slot of=sem.supplied_nominal_operation key=source_span kind=ref type=turn.lexical_span required=true
 @sem.supplied_nominal_operation.recipient_span core.slot of=sem.supplied_nominal_operation key=recipient_span kind=ref type=turn.lexical_span
 @sem.supplied_nominal_operation.count_span core.slot of=sem.supplied_nominal_operation key=count_span kind=ref type=turn.lexical_span
+
+@ground.supplied_slot_span core.type of=ground.supplied_slot_span closed=true
+@ground.supplied_slot_span.scope core.slot of=ground.supplied_slot_span key=scope kind=ref type=ground.request_shape type=ground.supplied_operation_object required=true
+@ground.supplied_slot_span.turn core.slot of=ground.supplied_slot_span key=turn kind=ref type=turn.input required=true
+@ground.supplied_slot_span.role core.slot of=ground.supplied_slot_span key=role enum=recipient enum=count required=true
+@ground.supplied_slot_span.span core.slot of=ground.supplied_slot_span key=span kind=ref type=turn.lexical_span
