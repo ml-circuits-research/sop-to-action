@@ -1,0 +1,91 @@
+@sem.answer_policy core.type of=sem.answer_policy closed=true
+@sem.answer_policy.verbs core.slot of=sem.answer_policy key=verbs kind=ref type=graph.value_class required=true
+@sem.answer_policy.markers core.slot of=sem.answer_policy key=markers kind=ref type=graph.value_class required=true
+@sem.answer_policy.quantity core.slot of=sem.answer_policy key=quantity kind=ref type=graph.value_class required=true
+@sem.answer_policy.only core.slot of=sem.answer_policy key=only kind=ref type=graph.value_class required=true
+@sem.answer_policy.definite core.slot of=sem.answer_policy key=definite kind=ref type=graph.value_class required=true
+
+@sem.answer_kind core.type of=sem.answer_kind closed=true
+@sem.answer_kind.head core.slot of=sem.answer_kind key=head kind=string required=true many=true
+@sem.answer_kind.mode core.slot of=sem.answer_kind key=mode enum=only enum=exact required=true
+@sem.answer_kind.unit core.slot of=sem.answer_kind key=unit enum=number enum=word enum=sentence
+@sem.answer_kind.marker core.slot of=sem.answer_kind key=marker kind=string many=true
+@sem.answer_kind.descriptor core.slot of=sem.answer_kind key=descriptor kind=string
+
+@ground.answer_port core.type of=ground.answer_port closed=true
+@ground.answer_port.split core.slot of=ground.answer_port key=split kind=integer min=1 required=true
+@ground.answer_port.token core.slot of=ground.answer_port key=token kind=string required=true
+@ground.answer_port.turn core.slot of=ground.answer_port key=turn kind=ref type=turn.input required=true
+@ground.answer_port.owner core.slot of=ground.answer_port key=owner kind=ref type=syntax.clause type=syntax.nominal required=true
+@ground.answer_port.nominal core.slot of=ground.answer_port key=nominal kind=ref type=syntax.nominal required=true
+@ground.answer_port.boundary core.slot of=ground.answer_port key=boundary kind=ref type=turn.lexical_span required=true
+@ground.answer_port.marker_span core.slot of=ground.answer_port key=marker_span kind=ref type=turn.lexical_span
+@ground.answer_port.relation core.slot of=ground.answer_port key=relation kind=ref type=syntax.relation
+@ground.answer_port.trailing core.slot of=ground.answer_port key=trailing kind=ref type=turn.lexical_span
+@ground.answer_port.form core.slot of=ground.answer_port key=form enum=command enum=fragment enum=fused required=true
+
+@ground.answer_payload core.type of=ground.answer_payload closed=true
+@ground.answer_payload.port core.slot of=ground.answer_payload key=port kind=ref type=ground.answer_port required=true
+@ground.answer_payload.kind core.slot of=ground.answer_payload key=kind kind=ref type=sem.answer_kind required=true
+@ground.answer_payload.span core.slot of=ground.answer_payload key=span kind=ref type=turn.lexical_span required=true many=true
+
+@sem.answer_obligation core.type of=sem.answer_obligation closed=true
+@sem.answer_obligation.split core.slot of=sem.answer_obligation key=split kind=integer min=1 required=true
+@sem.answer_obligation.token core.slot of=sem.answer_obligation key=token kind=string required=true
+@sem.answer_obligation.turn core.slot of=sem.answer_obligation key=turn kind=ref type=turn.input required=true
+@sem.answer_obligation.owner core.slot of=sem.answer_obligation key=owner kind=ref type=syntax.clause type=syntax.nominal required=true
+@sem.answer_obligation.nominal core.slot of=sem.answer_obligation key=nominal kind=ref type=syntax.nominal required=true
+@sem.answer_obligation.boundary core.slot of=sem.answer_obligation key=boundary kind=ref type=turn.lexical_span required=true
+@sem.answer_obligation.relation core.slot of=sem.answer_obligation key=relation kind=ref type=syntax.relation
+@sem.answer_obligation.kind core.slot of=sem.answer_obligation key=kind kind=ref type=sem.answer_kind required=true
+@sem.answer_obligation.policy core.slot of=sem.answer_obligation key=policy kind=ref type=sem.answer_policy required=true
+@sem.answer_obligation.span core.slot of=sem.answer_obligation key=span kind=ref type=turn.lexical_span required=true many=true
+
+@ground.answer_shape core.type of=ground.answer_shape extends=sem.answer_obligation closed=true
+
+@ground.answer_scope core.type of=ground.answer_scope closed=true
+@ground.answer_scope.kind core.slot of=ground.answer_scope key=kind kind=ref type=sem.answer_kind required=true
+@ground.answer_scope.content_span core.slot of=ground.answer_scope key=content_span kind=ref type=turn.lexical_span required=true
+@ground.answer_scope.turn core.slot of=ground.answer_scope key=turn kind=ref type=turn.input required=true
+@ground.answer_scope.obligation core.slot of=ground.answer_scope key=obligation kind=ref type=sem.answer_obligation required=true
+@ground.answer_scope.region core.slot of=ground.answer_scope key=region kind=ref type=tool.request_region_result required=true
+@ground.answer_scope.clause core.slot of=ground.answer_scope key=clause kind=ref type=syntax.clause required=true
+@ground.answer_scope.nominal core.slot of=ground.answer_scope key=nominal kind=ref type=syntax.nominal required=true
+@ground.answer_scope.presentation_clause core.slot of=ground.answer_scope key=presentation_clause kind=ref type=syntax.clause
+@ground.answer_scope.presentation_relation core.slot of=ground.answer_scope key=presentation_relation kind=ref type=syntax.relation
+@ground.answer_scope.mixed core.slot of=ground.answer_scope key=mixed kind=ref type=syntax.nominal
+
+@plan.answer_projection core.type of=plan.answer_projection closed=true
+@plan.answer_projection.value core.slot of=plan.answer_projection key=value kind=string required=true
+@plan.answer_projection.scope core.slot of=plan.answer_projection key=scope kind=ref type=ground.answer_scope required=true
+@plan.answer_projection.obligation core.slot of=plan.answer_projection key=obligation kind=ref type=sem.answer_obligation required=true
+@plan.answer_projection.profile core.slot of=plan.answer_projection key=profile kind=ref type=tool.answer_projection_profile required=true
+@plan.answer_projection.step core.slot of=plan.answer_projection key=step kind=ref type=plan.step type=plan.arithmetic_step type=plan.text_step required=true
+@plan.answer_projection.source core.slot of=plan.answer_projection key=source kind=ref type=tool.result type=tool.arithmetic_value type=tool.text_result required=true
+
+@ground.answer_input core.type of=ground.answer_input closed=true
+@ground.answer_input.turn core.slot of=ground.answer_input key=turn kind=ref type=turn.input required=true
+@ground.answer_input.clause core.slot of=ground.answer_input key=clause kind=ref type=syntax.clause required=true
+@ground.answer_input.text core.slot of=ground.answer_input key=text kind=string required=true
+@ground.answer_input.scope core.slot of=ground.answer_input key=scope kind=ref type=ground.answer_scope
+@ground.answer_input.exempt_clause core.slot of=ground.answer_input key=exempt_clause kind=ref type=syntax.clause many=true
+
+@ground.answer_query_fragment core.type of=ground.answer_query_fragment closed=true
+@ground.answer_query_fragment.scope core.slot of=ground.answer_query_fragment key=scope kind=ref type=ground.answer_scope required=true
+@ground.answer_query_fragment.clause core.slot of=ground.answer_query_fragment key=clause kind=ref type=syntax.clause required=true
+
+@ground.answer_clause_anchor core.type of=ground.answer_clause_anchor closed=true
+@ground.answer_clause_anchor.turn core.slot of=ground.answer_clause_anchor key=turn kind=ref type=turn.input required=true
+@ground.answer_clause_anchor.clause core.slot of=ground.answer_clause_anchor key=clause kind=ref type=syntax.clause required=true
+@ground.answer_clause_anchor.span core.slot of=ground.answer_clause_anchor key=span kind=ref type=turn.lexical_span required=true
+
+@plan.answer_capability core.type of=plan.answer_capability closed=true
+@plan.answer_capability.kind core.slot of=plan.answer_capability key=kind kind=ref type=sem.answer_kind required=true many=true
+@plan.answer_capability.profile core.slot of=plan.answer_capability key=profile kind=ref type=tool.answer_projection_profile required=true
+
+@ground.answer_rendered core.type of=ground.answer_rendered closed=true
+@ground.answer_rendered.source core.slot of=ground.answer_rendered key=source kind=ref type=tool.result type=tool.arithmetic_value type=tool.text_result required=true
+
+@ground.answer_lookup_residual core.type of=ground.answer_lookup_residual closed=true
+@ground.answer_lookup_residual.clause core.slot of=ground.answer_lookup_residual key=clause kind=ref type=syntax.clause required=true
+@ground.answer_lookup_residual.nominal core.slot of=ground.answer_lookup_residual key=nominal kind=ref type=syntax.nominal required=true

@@ -1,3 +1,4 @@
+import { answerObligationCases } from './answer-obligation-cases.mjs';
 import { directiveRelationCases } from './directive-relation-cases.mjs';
 import { suppliedNominalOperationCases } from './supplied-nominal-operation-cases.mjs';
 import { suppliedSelectorAuditCases } from './supplied-selector-audit-cases.mjs';
@@ -861,4 +862,4 @@ family(shorthand.realize, 'criterion-graph-outcome', (profile) => {
   };
 }, graphProfiles);
 
-export const cases = [...directiveRelationCases, ...examples, ...computationCases, ...transferCases, ...artifactCases, ...propertyCases, ...nominalReferenceCases, ...descriptionCases, ...labelCases, ...focusCases, ...extractCases, ...suppliedDirectiveCases, ...suppliedNominalOperationCases, ...suppliedSelectorAuditCases, ...stateSpaceCases, ...storyRealizationCases, ...graphPathCases, ...fictionGroundingCases, ...unplannedBoundCases, ...outputBoundCases, ...boundedDescriptionCases, ...sourceExcerptCases, ...spanEditCases, ...editSourceCases, ...documentGroundingCases, ...documentComposeCases, ...editPipelineCases, ...concisionCases, ...reshapeCases, ...reshapePlanningCases, ...fieldCompareCases, ...claimCases, ...claimPipelineCases, ...semanticReferenceCases, ...artifactRevisionCases];
+export const cases = [...answerObligationCases, ...directiveRelationCases, ...examples, ...computationCases, ...transferCases, ...artifactCases, ...propertyCases, ...nominalReferenceCases, ...descriptionCases, ...labelCases, ...focusCases, ...extractCases, ...suppliedDirectiveCases, ...suppliedNominalOperationCases, ...suppliedSelectorAuditCases, ...stateSpaceCases, ...storyRealizationCases, ...graphPathCases, ...fictionGroundingCases, ...unplannedBoundCases, ...outputBoundCases, ...boundedDescriptionCases, ...sourceExcerptCases, ...spanEditCases, ...editSourceCases, ...documentGroundingCases, ...documentComposeCases, ...editPipelineCases, ...concisionCases, ...reshapeCases, ...reshapePlanningCases, ...fieldCompareCases, ...claimCases, ...claimPipelineCases, ...semanticReferenceCases, ...artifactRevisionCases];

@@ -140,3 +140,24 @@ test('no focus carries across a session boundary or survives an unsuccessful int
   assert.deepEqual(afterEmpty.circuit.byType('plan.goal'), []);
   assert.equal(afterEmpty.meta.status, 'unsupported');
 });
+
+test('a verified one-word property answer exports its factual focus for the next entity', async (t) => {
+  const synth = await open(t);
+  const session = synth.createSession();
+  const format = [
+    '@answer syntax.clause form=imperative verb="Answer"',
+    '@with syntax.relation from=$answer to=$word marker="with"',
+    '@word syntax.nominal head="word" dependent="one"',
+  ].join('\n');
+  const first = await turn(session, 'What is the capital of France? Answer with one word.', capital + '\n' + format);
+  assert.equal(first.reply, 'Paris');
+  const next = await turn(session, 'And Portugal?', and('Portugal'));
+  contextGoal(next, 'property', 'capital', 'France', 'Portugal');
+  assert.deepEqual(attrValues(next.circuit.byType('tool.result')[0], 'evidence'), ['edge.portugal']);
+  const missing = await turn(session, 'What is the capital of Atlantis? Answer with one word.',
+    capital.replace('France', 'Atlantis') + '\n' + format);
+  assert.equal(missing.meta.status, 'missing');
+  const afterMissing = await turn(session, 'And Belgium?', and('Belgium'));
+  assert.equal(afterMissing.meta.status, 'unsupported');
+
+});

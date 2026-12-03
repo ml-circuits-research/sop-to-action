@@ -1,0 +1,11 @@
+@answer.policy sem.answer_policy verbs=$answer.verbs markers=$answer.markers quantity=$answer.one only=$answer.only definite=$answer.definite
+@answer.verbs graph.value_class member="answer" member="reply" member="respond"
+@answer.markers graph.value_class member="with" member="in"
+@answer.one graph.value_class member="one" member="1"
+@answer.only graph.value_class member="only" member="just"
+@answer.definite graph.value_class member="the"
+@answer.kind.number sem.answer_kind head="number" mode=exact unit=number marker="with"
+@answer.kind.word sem.answer_kind head="word" mode=exact unit=word marker="with" marker="in"
+@answer.kind.sentence sem.answer_kind head="sentence" mode=exact unit=sentence marker="in" marker="with"
+@answer.kind.result sem.answer_kind head="result" head="answer" mode=only marker="with"
+@answer.kind.phrase sem.answer_kind head="phrase" mode=only marker="with" descriptor="transformed"

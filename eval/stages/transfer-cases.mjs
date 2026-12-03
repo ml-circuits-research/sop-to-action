@@ -1,4 +1,5 @@
 // Structural transfers for installed computation rules. Each expected circuit
+import { verifiedPrefixInput } from './answer-obligation-cases.mjs';
 // specifies the independent result of binding the roles in the fixture input.
 const lines = (...parts) => parts.filter(Boolean).join('\n');
 const turn = (text) => `@turn.input turn.input text=${JSON.stringify(text)}`;
@@ -148,7 +149,14 @@ export const transferCases = [
   fixture(syntaxToPlan, 'text-source-boundaries', 'spell-a-word-in-reverse',
     lines(quotedVerb('Spell', 'clover', ' modifier="backwards"'), turn('Spell clover backwards.')), textGoal('reverse', 'clover')),
   fixture(syntaxToPlan, 'text-source-boundaries', 'spell-reader-fragment-with-format',
-    lines(spellFragment, turn('Spell marsupial backwards. Reply with one word.')), textGoal('reverse', 'marsupial')),
+    verifiedPrefixInput({
+      text: 'Spell marsupial backwards. Reply with one word.',
+      turn: 'turn.input',
+      syntax: [spellFragment, '@reply syntax.clause form=imperative verb="Reply"',
+        '@with syntax.relation from=$reply to=$length marker="with"',
+        '@length syntax.nominal head="word" dependent="one"'],
+      owner: 'reply', nominal: 'length', relation: 'with', kind: 'word',
+    }), textGoal('reverse', 'marsupial')),
   fixture(syntaxToPlan, 'text-source-boundaries', 'mismatched-quote-pairs',
     lines(quotedVerb('Reverse', 'tulip'), turn('Reverse “tulip".')), ''),
   fixture(syntaxToPlan, 'text-source-boundaries', 'count-remembers-which-operand-is-the-source',

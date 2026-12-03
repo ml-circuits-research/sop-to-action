@@ -5,6 +5,7 @@
 @turn.lexical_span.occurrence core.slot of=turn.lexical_span key=occurrence kind=integer min=1 required=true
 @turn.lexical_span.first core.slot of=turn.lexical_span key=first kind=integer min=0 required=true
 @turn.lexical_span.last core.slot of=turn.lexical_span key=last kind=integer min=0 required=true
+@turn.lexical_span.last_start core.slot of=turn.lexical_span key=last_start kind=integer min=0
 @turn.lexical_span.start core.slot of=turn.lexical_span key=start kind=integer min=0 required=true
 @turn.lexical_span.end core.slot of=turn.lexical_span key=end kind=integer min=1 required=true
 @turn.lexical_span.text core.slot of=turn.lexical_span key=text kind=string required=true

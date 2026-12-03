@@ -53,7 +53,9 @@ test('recovers the fixed expression span and lowers ordered operand references',
   const multiply = ast.get(attrFirst(root, 'left'));
   const plus = ast.get(attrFirst(multiply, 'left'));
   assert.equal(attrFirst(step, 'root'), root.id);
-  assert.equal(attrFirst(step, 'presentation'), 'bare');
+  assert.equal(attrFirst(step, 'presentation'), 'plain');
+  const [presentation] = circuit.byType('tool.answer_projection_result');
+  assert.equal(attrFirst(presentation, 'status'), 'verified');
   assert.deepEqual([root, multiply, plus].map((wire) => attrFirst(wire, 'op')),
     ['subtract', 'multiply', 'add']);
   assert.equal(attrFirst(ast.get(attrFirst(root, 'right')), 'literal'), '4');
@@ -79,7 +81,7 @@ test('composes new exact expressions and preserves division operand order', asyn
     ['9007199254740993 + 13', '9007199254741006'],
   ]) {
     const turn = await session.turn(`What is ${expression}? Answer with only the number.`, {
-      syntaxSopOverride: bareNumberSyntax,
+      syntaxSopOverride: bareNumberSyntax.replace('head="expression"', 'head=' + JSON.stringify(expression)),
     });
     assert.equal(turn.reply, result, expression);
   }
@@ -142,4 +144,25 @@ test('an unattached bare-number constraint licenses neither arithmetic nor a spe
     assert.deepEqual(turn.circuit.byType('tool.arithmetic'), [], text);
     assert.deepEqual(turn.circuit.byType('tool.lookup'), [], text);
   }
+});
+
+test('a reply command can carry the opening interrogative marker but no content operand', async (t) => {
+  const session = await createFixtureSession(t);
+  const syntax = [
+    '@what syntax.nominal head="What"',
+    '@question syntax.clause form=interrogative verb="is" subject=$rate',
+    '@rate syntax.nominal dependent="18" head="%"',
+    '@of syntax.relation marker="of" from=$rate to=$amount',
+    '@amount syntax.nominal head="250"',
+    '@format syntax.clause form=imperative verb="Answer" complement=$what',
+    '@with syntax.relation marker="with" from=$format to=$number',
+    '@number syntax.nominal dependent="only" dependent="the" head="number"',
+  ].join('\n');
+  const input = 'What is 18% of 250? Answer with only the number.';
+  const grounded = await session.turn(input, { syntaxSopOverride: syntax });
+  assert.equal(grounded.reply, '45');
+  assert.equal(attrFirst(grounded.circuit.byType('tool.answer_projection_result')[0], 'status'), 'verified');
+  const crossed = await session.turn(input, { syntaxSopOverride: syntax.replace('complement=$what', 'complement=$amount') });
+  assert.equal(crossed.meta.status, 'unsupported');
+  assert.deepEqual(crossed.circuit.byType('tool.arithmetic'), []);
 });

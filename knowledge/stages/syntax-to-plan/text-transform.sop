@@ -1,102 +1,102 @@
 # A complete request captures literal data from the original turn. The parser supplies independent clause evidence.
 # Quoted sources retain their contents. The final unquoted period or exclamation mark ends the command.
 
-@text.repeat_quoted graph.rule
+@text.repeat_quoted graph.rule stage=2
   when="syntax.clause id=?clause form=imperative fold.verb=repeat count.negation=0"
   unless="syntax.clause different.id=?clause form=imperative fold.verb=repeat count.negation=0"
-  when="turn.input id=?source capture.text=\"^(?=[\\\\s\\\\S]{0,8192}$)\\\\s*(?:please\\\\s+)?repeat(?:\\\\s+after\\\\s+me\\\\s*:|\\\\s*:)?\\\\s*(?:\\\"(?=[^\\\"”\\\\r\\\\n]+\\\")|“(?=[^\\\"”\\\\r\\\\n]+”))(?<text>[^\\\"”\\\\r\\\\n]+)[\\\"”][.!]?\\\\s*(?![\\\\s\\\\S])\""
+  when="ground.answer_input turn=?source clause=?clause capture.text=\"^(?=[\\\\s\\\\S]{0,8192}$)\\\\s*(?:please\\\\s+)?repeat(?:\\\\s+after\\\\s+me\\\\s*:|\\\\s*:)?\\\\s*(?:\\\"(?=[^\\\"”\\\\r\\\\n]+\\\")|“(?=[^\\\"”\\\\r\\\\n]+”))(?<text>[^\\\"”\\\\r\\\\n]+)[\\\"”][.!]?\\\\s*(?![\\\\s\\\\S])\""
   emit="ground.text_candidate ref.source=?source ref.syntax=?clause mode=repeat string.text=?text"
 
-@text.say_quoted graph.rule
+@text.say_quoted graph.rule stage=2
   when="syntax.clause id=?clause form=imperative fold.verb=say count.negation=0"
   unless="syntax.clause different.id=?clause form=imperative fold.verb=say count.negation=0"
-  when="turn.input id=?source capture.text=\"^(?=[\\\\s\\\\S]{0,8192}$)\\\\s*(?:please\\\\s+)?say\\\\s+(?:\\\"(?=[^\\\"”\\\\r\\\\n]+\\\")|“(?=[^\\\"”\\\\r\\\\n]+”))(?<text>[^\\\"”\\\\r\\\\n]+)[\\\"”][.!]?\\\\s*(?![\\\\s\\\\S])\""
+  when="ground.answer_input turn=?source clause=?clause capture.text=\"^(?=[\\\\s\\\\S]{0,8192}$)\\\\s*(?:please\\\\s+)?say\\\\s+(?:\\\"(?=[^\\\"”\\\\r\\\\n]+\\\")|“(?=[^\\\"”\\\\r\\\\n]+”))(?<text>[^\\\"”\\\\r\\\\n]+)[\\\"”][.!]?\\\\s*(?![\\\\s\\\\S])\""
   emit="ground.text_candidate ref.source=?source ref.syntax=?clause mode=repeat string.text=?text"
 
-@text.repeat_delimited graph.rule
+@text.repeat_delimited graph.rule stage=2
   when="syntax.clause id=?clause form=imperative fold.verb=repeat count.negation=0"
   unless="syntax.clause different.id=?clause form=imperative fold.verb=repeat count.negation=0"
   unless="syntax.coordination conjunct=?clause"
-  when="turn.input id=?source capture.text=\"^(?=[\\\\s\\\\S]{0,8192}$)\\\\s*(?:please\\\\s+)?repeat(?:\\\\s+after\\\\s+me)?\\\\s*:\\\\s*(?<text>[^\\\"“”.!?;\\\\s](?:[^\\\"“”.!?;\\\\r\\\\n]*[^\\\"“”.!?;\\\\s])?)[.!]?\\\\s*(?![\\\\s\\\\S])\""
+  when="ground.answer_input turn=?source clause=?clause capture.text=\"^(?=[\\\\s\\\\S]{0,8192}$)\\\\s*(?:please\\\\s+)?repeat(?:\\\\s+after\\\\s+me)?\\\\s*:\\\\s*(?<text>[^\\\"“”.!?;\\\\s](?:[^\\\"“”.!?;\\\\r\\\\n]*[^\\\"“”.!?;\\\\s])?)[.!]?\\\\s*(?![\\\\s\\\\S])\""
   emit="ground.text_candidate ref.source=?source ref.syntax=?clause mode=repeat string.text=?text"
 
-@text.reverse_quoted graph.rule
+@text.reverse_quoted graph.rule stage=2
   when="syntax.clause id=?clause form=imperative fold.verb=reverse count.negation=0"
   unless="syntax.clause different.id=?clause form=imperative fold.verb=reverse count.negation=0"
-  when="turn.input id=?source capture.text=\"^(?=[\\\\s\\\\S]{0,8192}$)\\\\s*(?:please\\\\s+)?reverse(?:\\\\s+the\\\\s+text\\\\s*:?)?\\\\s+(?:\\\"(?=[^\\\"”\\\\r\\\\n]+\\\")|“(?=[^\\\"”\\\\r\\\\n]+”))(?<text>[^\\\"”\\\\r\\\\n]+)[\\\"”][.!]?\\\\s*(?![\\\\s\\\\S])\""
+  when="ground.answer_input turn=?source clause=?clause capture.text=\"^(?=[\\\\s\\\\S]{0,8192}$)\\\\s*(?:please\\\\s+)?reverse(?:\\\\s+the\\\\s+text\\\\s*:?)?\\\\s+(?:\\\"(?=[^\\\"”\\\\r\\\\n]+\\\")|“(?=[^\\\"”\\\\r\\\\n]+”))(?<text>[^\\\"”\\\\r\\\\n]+)[\\\"”][.!]?\\\\s*(?![\\\\s\\\\S])\""
   emit="ground.text_candidate ref.source=?source ref.syntax=?clause mode=reverse string.text=?text"
 
-@text.reverse_fragment_head graph.rule
+@text.reverse_fragment_head graph.rule stage=2
   when="syntax.clause id=?clause form=fragment count.negation=0 count.complement=1 complement=?nominal"
   when="syntax.nominal id=?nominal fold.head=reverse count.dependent=0"
   unless="syntax.clause form=imperative fold.verb=reverse"
-  when="turn.input id=?source capture.text=\"^(?=[\\\\s\\\\S]{0,8192}$)\\\\s*(?:please\\\\s+)?reverse(?:\\\\s+the\\\\s+text\\\\s*:?)?\\\\s+(?:\\\"(?=[^\\\"”\\\\r\\\\n]+\\\")|“(?=[^\\\"”\\\\r\\\\n]+”))(?<text>[^\\\"”\\\\r\\\\n]+)[\\\"”][.!]?\\\\s*(?![\\\\s\\\\S])\""
+  when="ground.answer_input turn=?source clause=?clause capture.text=\"^(?=[\\\\s\\\\S]{0,8192}$)\\\\s*(?:please\\\\s+)?reverse(?:\\\\s+the\\\\s+text\\\\s*:?)?\\\\s+(?:\\\"(?=[^\\\"”\\\\r\\\\n]+\\\")|“(?=[^\\\"”\\\\r\\\\n]+”))(?<text>[^\\\"”\\\\r\\\\n]+)[\\\"”][.!]?\\\\s*(?![\\\\s\\\\S])\""
   emit="ground.text_candidate ref.source=?source ref.syntax=?clause mode=reverse string.text=?text"
 
-@text.reverse_fragment_dependent graph.rule
+@text.reverse_fragment_dependent graph.rule stage=2
   when="syntax.clause id=?clause form=fragment count.negation=0 count.complement=1 complement=?nominal"
   when="syntax.nominal id=?nominal first.dependent=reverse"
   unless="syntax.clause form=imperative fold.verb=reverse"
-  when="turn.input id=?source capture.text=\"^(?=[\\\\s\\\\S]{0,8192}$)\\\\s*(?:please\\\\s+)?reverse(?:\\\\s+the\\\\s+text\\\\s*:?)?\\\\s+(?:\\\"(?=[^\\\"”\\\\r\\\\n]+\\\")|“(?=[^\\\"”\\\\r\\\\n]+”))(?<text>[^\\\"”\\\\r\\\\n]+)[\\\"”][.!]?\\\\s*(?![\\\\s\\\\S])\""
+  when="ground.answer_input turn=?source clause=?clause capture.text=\"^(?=[\\\\s\\\\S]{0,8192}$)\\\\s*(?:please\\\\s+)?reverse(?:\\\\s+the\\\\s+text\\\\s*:?)?\\\\s+(?:\\\"(?=[^\\\"”\\\\r\\\\n]+\\\")|“(?=[^\\\"”\\\\r\\\\n]+”))(?<text>[^\\\"”\\\\r\\\\n]+)[\\\"”][.!]?\\\\s*(?![\\\\s\\\\S])\""
   emit="ground.text_candidate ref.source=?source ref.syntax=?clause mode=reverse string.text=?text"
 
-@text.reverse_delimited graph.rule
+@text.reverse_delimited graph.rule stage=2
   when="syntax.clause id=?clause form=imperative fold.verb=reverse count.negation=0"
   unless="syntax.clause different.id=?clause form=imperative fold.verb=reverse count.negation=0"
   unless="syntax.coordination conjunct=?clause"
-  when="turn.input id=?source capture.text=\"^(?=[\\\\s\\\\S]{0,8192}$)\\\\s*(?:please\\\\s+)?reverse\\\\s+the\\\\s+text\\\\s*:\\\\s*(?<text>[^\\\"“”.!?;\\\\s](?:[^\\\"“”.!?;\\\\r\\\\n]*[^\\\"“”.!?;\\\\s])?)[.!]?\\\\s*(?![\\\\s\\\\S])\""
+  when="ground.answer_input turn=?source clause=?clause capture.text=\"^(?=[\\\\s\\\\S]{0,8192}$)\\\\s*(?:please\\\\s+)?reverse\\\\s+the\\\\s+text\\\\s*:\\\\s*(?<text>[^\\\"“”.!?;\\\\s](?:[^\\\"“”.!?;\\\\r\\\\n]*[^\\\"“”.!?;\\\\s])?)[.!]?\\\\s*(?![\\\\s\\\\S])\""
   emit="ground.text_candidate ref.source=?source ref.syntax=?clause mode=reverse string.text=?text"
 
-@text.spell_quoted graph.rule
+@text.spell_quoted graph.rule stage=2
   when="syntax.clause id=?clause form=imperative fold.verb=spell count.negation=0 fold.modifier=backwards"
   unless="syntax.clause different.id=?clause form=imperative fold.verb=spell count.negation=0"
-  when="turn.input id=?source capture.text=\"^(?=[\\\\s\\\\S]{0,8192}$)\\\\s*(?:please\\\\s+)?spell\\\\s+(?:\\\"(?=[^\\\"”\\\\r\\\\n]+\\\")|“(?=[^\\\"”\\\\r\\\\n]+”))(?<text>[^\\\"”\\\\r\\\\n]+)[\\\"”]\\\\s+backwards[.!]?\\\\s*(?![\\\\s\\\\S])\""
+  when="ground.answer_input turn=?source clause=?clause capture.text=\"^(?=[\\\\s\\\\S]{0,8192}$)\\\\s*(?:please\\\\s+)?spell\\\\s+(?:\\\"(?=[^\\\"”\\\\r\\\\n]+\\\")|“(?=[^\\\"”\\\\r\\\\n]+”))(?<text>[^\\\"”\\\\r\\\\n]+)[\\\"”]\\\\s+backwards[.!]?\\\\s*(?![\\\\s\\\\S])\""
   emit="ground.text_candidate ref.source=?source ref.syntax=?clause mode=reverse string.text=?text"
 
-@text.spell_word graph.rule
+@text.spell_word graph.rule stage=2
   when="syntax.clause id=?clause form=imperative fold.verb=spell count.negation=0 fold.modifier=backwards"
   unless="syntax.clause different.id=?clause form=imperative fold.verb=spell count.negation=0"
-  when="turn.input id=?source capture.text=\"^(?=[\\\\s\\\\S]{0,8192}$)\\\\s*(?:please\\\\s+)?spell\\\\s+(?<text>[\\\\p{L}\\\\p{M}\\\\p{N}]+(?:['’\\\\-][\\\\p{L}\\\\p{M}\\\\p{N}]+)*)\\\\s+backwards(?:\\\\s*\\\\.\\\\s*(?:answer|reply)\\\\s+with\\\\s+one\\\\s+word)?[.!]?\\\\s*(?![\\\\s\\\\S])\""
+  when="ground.answer_input turn=?source clause=?clause capture.text=\"^(?=[\\\\s\\\\S]{0,8192}$)\\\\s*(?:please\\\\s+)?spell\\\\s+(?<text>[\\\\p{L}\\\\p{M}\\\\p{N}]+(?:['’\\\\-][\\\\p{L}\\\\p{M}\\\\p{N}]+)*)\\\\s+backwards[.!]?\\\\s*(?![\\\\s\\\\S])\""
   emit="ground.text_candidate ref.source=?source ref.syntax=?clause mode=reverse string.text=?text"
 
-@text.spell_fragment graph.rule
+@text.spell_fragment graph.rule stage=2
   when="syntax.clause id=?clause form=fragment count.negation=0 count.complement=1 complement=?nominal fold.modifier=backwards"
   when="syntax.nominal id=?nominal first.dependent=spell"
   unless="syntax.clause form=imperative fold.verb=spell"
-  when="turn.input id=?source capture.text=\"^(?=[\\\\s\\\\S]{0,8192}$)\\\\s*(?:please\\\\s+)?spell\\\\s+(?<text>[\\\\p{L}\\\\p{M}\\\\p{N}]+(?:['’\\\\-][\\\\p{L}\\\\p{M}\\\\p{N}]+)*)\\\\s+backwards(?:\\\\s*\\\\.\\\\s*(?:answer|reply)\\\\s+with\\\\s+one\\\\s+word)?[.!]?\\\\s*(?![\\\\s\\\\S])\""
+  when="ground.answer_input turn=?source clause=?clause capture.text=\"^(?=[\\\\s\\\\S]{0,8192}$)\\\\s*(?:please\\\\s+)?spell\\\\s+(?<text>[\\\\p{L}\\\\p{M}\\\\p{N}]+(?:['’\\\\-][\\\\p{L}\\\\p{M}\\\\p{N}]+)*)\\\\s+backwards[.!]?\\\\s*(?![\\\\s\\\\S])\""
   emit="ground.text_candidate ref.source=?source ref.syntax=?clause mode=reverse string.text=?text"
 
-@text.count_quoted graph.rule
+@text.count_quoted graph.rule stage=2
   when="syntax.clause id=?clause form=imperative fold.verb=count count.negation=0"
   unless="syntax.clause different.id=?clause form=imperative fold.verb=count count.negation=0"
   when="syntax.relation from=?clause fold.marker=in count.negation=0"
-  when="turn.input id=?source capture.text=\"^(?=[\\\\s\\\\S]{0,8192}$)\\\\s*(?:please\\\\s+)?count\\\\s+(?:occurrences\\\\s+of\\\\s+)?(?:\\\"(?=[^\\\"”\\\\r\\\\n]+\\\")|“(?=[^\\\"”\\\\r\\\\n]+”))(?<argument>[^\\\"”\\\\r\\\\n]+)[\\\"”]\\\\s+in\\\\s+(?:\\\"(?=[^\\\"”\\\\r\\\\n]+\\\")|“(?=[^\\\"”\\\\r\\\\n]+”))(?<text>[^\\\"”\\\\r\\\\n]+)[\\\"”][.!]?\\\\s*(?![\\\\s\\\\S])\""
+  when="ground.answer_input turn=?source clause=?clause capture.text=\"^(?=[\\\\s\\\\S]{0,8192}$)\\\\s*(?:please\\\\s+)?count\\\\s+(?:occurrences\\\\s+of\\\\s+)?(?:\\\"(?=[^\\\"”\\\\r\\\\n]+\\\")|“(?=[^\\\"”\\\\r\\\\n]+”))(?<argument>[^\\\"”\\\\r\\\\n]+)[\\\"”]\\\\s+in\\\\s+(?:\\\"(?=[^\\\"”\\\\r\\\\n]+\\\")|“(?=[^\\\"”\\\\r\\\\n]+”))(?<text>[^\\\"”\\\\r\\\\n]+)[\\\"”][.!]?\\\\s*(?![\\\\s\\\\S])\""
   emit="ground.text_candidate ref.source=?source ref.syntax=?clause mode=count string.text=?text string.argument=?argument"
 
-@text.insert_delimited graph.rule
+@text.insert_delimited graph.rule stage=2
   when="syntax.clause id=?clause form=imperative fold.verb=say count.negation=0"
   unless="syntax.clause different.id=?clause form=imperative fold.verb=say count.negation=0"
   when="syntax.relation fold.marker=after count.negation=0 to=?each"
   when="syntax.nominal id=?each fold.head=word count.dependent=1 fold.dependent=each"
   unless="syntax.coordination conjunct=?clause"
-  when="turn.input id=?source capture.text=\"^(?=[\\\\s\\\\S]{0,8192}$)\\\\s*(?:please\\\\s+)?say\\\\s+(?<argument>[\\\\p{L}\\\\p{M}\\\\p{N}]+(?:['’\\\\-][\\\\p{L}\\\\p{M}\\\\p{N}]+)*)\\\\s+after\\\\s+each\\\\s+word\\\\s+in\\\\s*:\\\\s*(?<text>[\\\\p{L}\\\\p{M}\\\\p{N}]+(?:['’\\\\-][\\\\p{L}\\\\p{M}\\\\p{N}]+)*(?:[ \\\\t]+[\\\\p{L}\\\\p{M}\\\\p{N}]+(?:['’\\\\-][\\\\p{L}\\\\p{M}\\\\p{N}]+)*)*)(?:\\\\s*\\\\.\\\\s*reply\\\\s+with\\\\s+the\\\\s+transformed\\\\s+phrase\\\\s+only)?[.!]?\\\\s*(?![\\\\s\\\\S])\""
+  when="ground.answer_input turn=?source clause=?clause capture.text=\"^(?=[\\\\s\\\\S]{0,8192}$)\\\\s*(?:please\\\\s+)?say\\\\s+(?<argument>[\\\\p{L}\\\\p{M}\\\\p{N}]+(?:['’\\\\-][\\\\p{L}\\\\p{M}\\\\p{N}]+)*)\\\\s+after\\\\s+each\\\\s+word\\\\s+in\\\\s*:\\\\s*(?<text>[\\\\p{L}\\\\p{M}\\\\p{N}]+(?:['’\\\\-][\\\\p{L}\\\\p{M}\\\\p{N}]+)*(?:[ \\\\t]+[\\\\p{L}\\\\p{M}\\\\p{N}]+(?:['’\\\\-][\\\\p{L}\\\\p{M}\\\\p{N}]+)*)*)[.!]?\\\\s*(?![\\\\s\\\\S])\""
   emit="ground.text_candidate ref.source=?source ref.syntax=?clause mode=insert_after_word string.text=?text string.argument=?argument"
 
-@text.insert_quoted graph.rule
+@text.insert_quoted graph.rule stage=2
   when="syntax.clause id=?clause form=imperative fold.verb=say count.negation=0"
   unless="syntax.clause different.id=?clause form=imperative fold.verb=say count.negation=0"
   when="syntax.relation fold.marker=after count.negation=0 to=?each"
   when="syntax.nominal id=?each fold.head=word count.dependent=1 fold.dependent=each"
-  when="turn.input id=?source capture.text=\"^(?=[\\\\s\\\\S]{0,8192}$)\\\\s*(?:please\\\\s+)?say\\\\s+(?:\\\"(?=[^\\\"”\\\\r\\\\n]+\\\")|“(?=[^\\\"”\\\\r\\\\n]+”))(?<argument>[^\\\"”\\\\r\\\\n]+)[\\\"”]\\\\s+after\\\\s+each\\\\s+word\\\\s+in\\\\s+(?:\\\"(?=[^\\\"”\\\\r\\\\n]+\\\")|“(?=[^\\\"”\\\\r\\\\n]+”))(?<text>[^\\\"”\\\\r\\\\n]+)[\\\"”](?:\\\\s*\\\\.\\\\s*reply\\\\s+with\\\\s+the\\\\s+transformed\\\\s+phrase\\\\s+only)?[.!]?\\\\s*(?![\\\\s\\\\S])\""
+  when="ground.answer_input turn=?source clause=?clause capture.text=\"^(?=[\\\\s\\\\S]{0,8192}$)\\\\s*(?:please\\\\s+)?say\\\\s+(?:\\\"(?=[^\\\"”\\\\r\\\\n]+\\\")|“(?=[^\\\"”\\\\r\\\\n]+”))(?<argument>[^\\\"”\\\\r\\\\n]+)[\\\"”]\\\\s+after\\\\s+each\\\\s+word\\\\s+in\\\\s+(?:\\\"(?=[^\\\"”\\\\r\\\\n]+\\\")|“(?=[^\\\"”\\\\r\\\\n]+”))(?<text>[^\\\"”\\\\r\\\\n]+)[\\\"”][.!]?\\\\s*(?![\\\\s\\\\S])\""
   emit="ground.text_candidate ref.source=?source ref.syntax=?clause mode=insert_after_word string.text=?text string.argument=?argument"
 
 # Admit one grounded request. Multiple candidate witnesses leave the request unsupported.
-@text.admit_unary graph.rule stage=1
+@text.admit_unary graph.rule stage=3
   when="ground.text_candidate id=?candidate source=?source syntax=?clause mode=?mode text=?text count.argument=0"
   unless="ground.text_candidate different.id=?candidate"
   emit="plan.text_goal ref.source=?source ref.syntax=?clause mode=?mode string.text=?text"
 
-@text.admit_binary graph.rule stage=1
+@text.admit_binary graph.rule stage=3
   when="ground.text_candidate id=?candidate source=?source syntax=?clause mode=?mode text=?text argument=?argument"
   unless="ground.text_candidate different.id=?candidate"
   emit="plan.text_goal ref.source=?source ref.syntax=?clause mode=?mode string.text=?text string.argument=?argument"

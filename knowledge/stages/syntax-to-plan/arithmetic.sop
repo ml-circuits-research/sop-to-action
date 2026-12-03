@@ -1,64 +1,46 @@
 # Reader tokenization can omit a parenthesis or absorb sentence punctuation.
 # Retain the complete expression span when the formalizer finds its question
 # or imperative and the source contains only the supported expression vocabulary.
-@ground.arithmetic_question graph.rule
+@ground.arithmetic_question graph.rule stage=2
   when="syntax.clause id=?clause form=interrogative matches.verb=\"^(is|'s)$\" count.negation=0"
   when="syntax.nominal fold.head=what"
   when="ground.expression_grammar id=?grammar"
-  when="turn.input capture.text=\"^\\\\s*(?:(?![^.!?;:]*\\\\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|no|not|never|answer|respond|calculate|compute|evaluate|only|except|without|modulo|modulus|round|rounding|rounded|truncate|nearest|decimal|precision|ignore|excluding|including|assuming|pretend)\\\\b)[^.!?;:\\\\d]{1,100}\\\\.\\\\s*)?(?:now\\\\s+(?:the|a|an)\\\\s+[\\\\p{L}-]{1,32}:\\\\s*)?what(?:\\\\s+is|'s)\\\\s+(?<expression>(?:[0-9.+−*×/÷()%\\\\s,\\\\-]|\\\\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|plus|minus|times|multiplied|divided|by|percent|of)\\\\b){1,256}?)\\\\s*[?!.]?\\\\s*$\""
-  unless="syntax.clause form=imperative"
+  when="ground.answer_input clause=?clause all.exempt_clause=?exempt capture.text=\"^\\\\s*(?:(?![^.!?;:]*\\\\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|no|not|never|answer|respond|calculate|compute|evaluate|only|except|without|modulo|modulus|round|rounding|rounded|truncate|nearest|decimal|precision|ignore|excluding|including|assuming|pretend)\\\\b)[^.!?;:\\\\d]{1,100}\\\\.\\\\s*)?(?:now\\\\s+(?:the|a|an)\\\\s+[\\\\p{L}-]{1,32}:\\\\s*)?what(?:\\\\s+is|'s)\\\\s+(?<expression>(?:[0-9.+−*×/÷()%\\\\s,\\\\-]|\\\\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|plus|minus|times|multiplied|divided|by|percent|of)\\\\b){1,256}?)\\\\s*[?!.]?\\\\s*$\""
+  unless="syntax.clause form=imperative outside.id=?exempt"
   unless="syntax.clause matches.verb=\"^(need|want|expect|require|prefer|request|ask|specify|round|truncate|ignore|exclude|include)$\""
   unless="syntax.clause different.id=?clause matches.auxiliary=\"^(must|should|shall)$\""
   unless="syntax.clause different.id=?clause different.count.negation=0"
-  unless="syntax.clause form=interrogative different.id=?clause"
+  unless="syntax.clause form=interrogative different.id=?clause outside.id=?exempt"
   emit="ground.expression ref.source=?clause ref.input=?grammar string.text=?expression presentation=plain"
 
-@ground.arithmetic_number_only graph.rule
-  when="syntax.clause id=?clause form=interrogative matches.verb=\"^(is|'s)$\" count.negation=0"
-  when="syntax.nominal fold.head=what"
-  when="ground.expression_grammar id=?grammar"
-  when="ground.output_format source=?format kind=bare_number capture.prefix=\"^\\\\s*what(?:\\\\s+is|\\\\x27s)\\\\s+(?<expression>[^?;]{1,256})\\\\?$\""
-  when="syntax.clause id=?format"
-  unless="syntax.clause different.id=?clause different.id=?format"
-  emit="ground.expression ref.source=?clause ref.input=?grammar string.text=?expression presentation=bare"
-
-@ground.arithmetic_number_only_attachment graph.rule
-  when="syntax.clause id=?clause form=interrogative matches.verb=\"^(is|'s)$\" count.negation=0"
-  when="syntax.nominal fold.head=what"
-  when="ground.expression_grammar id=?grammar"
-  when="ground.output_format source=?format kind=bare_number capture.prefix=\"^\\\\s*what(?:\\\\s+is|\\\\x27s)\\\\s+(?<expression>[^?;]{1,256})\\\\?$\""
-  when="syntax.relation id=?format"
-  unless="syntax.clause form=interrogative different.id=?clause"
-  unless="syntax.clause different.id=?clause different.count.negation=0"
-  emit="ground.expression ref.source=?clause ref.input=?grammar string.text=?expression presentation=bare"
-
-@ground.arithmetic_imperative graph.rule
+@ground.arithmetic_imperative graph.rule stage=2
   when="syntax.clause id=?clause form=imperative matches.verb=\"^(calculate|compute|evaluate)$\" count.negation=0"
   when="ground.expression_grammar id=?grammar"
-  unless="syntax.clause form=imperative different.id=?clause"
-  when="turn.input capture.text=\"^\\\\s*(?:calculate|compute|evaluate)\\\\s+(?<expression>[^?;]{1,256}?)\\\\s*[?!.]?\\\\s*$\""
+  unless="syntax.clause form=imperative different.id=?clause outside.id=?exempt"
+  when="ground.answer_input clause=?clause all.exempt_clause=?exempt capture.text=\"^\\\\s*(?:calculate|compute|evaluate)\\\\s+(?<expression>[^?;]{1,256}?)\\\\s*[?!.]?\\\\s*$\""
   emit="ground.expression ref.source=?clause ref.input=?grammar string.text=?expression presentation=plain"
 
-@ground.arithmetic_fragment graph.rule
+@ground.arithmetic_fragment graph.rule stage=2
   when="syntax.clause id=?clause form=fragment count.negation=0 count.complement=1"
   when="ground.expression_grammar id=?grammar"
-  when="turn.input capture.text=\"^\\\\s*(?<expression>(?=[0-9.(+−\\\\-])[0-9. +−*×/÷()%\\\\t\\\\-]{1,256}?)\\\\s*[?!.]?\\\\s*$\""
-  unless="syntax.clause different.id=?clause"
+  when="ground.answer_input clause=?clause all.exempt_clause=?exempt capture.text=\"^\\\\s*(?<expression>(?=[0-9.(+−\\\\-])[0-9. +−*×/÷()%\\\\t\\\\-]{1,256}?)\\\\s*[?!.]?\\\\s*$\""
+  unless="syntax.clause different.id=?clause outside.id=?exempt"
   emit="ground.expression ref.source=?clause ref.input=?grammar string.text=?expression presentation=plain"
 
 # The bare nominal grounding may otherwise treat a symbolic expression as an
 # encyclopedia label. Reserve the clause for its bounded arithmetic candidate.
-@ground.reserve_arithmetic_clause graph.rule stage=1
+@ground.reserve_arithmetic_clause graph.rule stage=3
   when="ground.expression source=?clause matches.text=\"[+−*×/÷()%-]|\\\\b(plus|minus|times|multiplied|divided|percent)\\\\b\""
   when="plan.goal id=?goal source=?clause"
   consume=?goal
 
-# A bare-number suffix can be lexically present when the reader gives no
-# format attachment. Exclude the speculative description of an arithmetic
-# expression while leaving authorization to the attested format rules.
-@ground.reserve_unattached_arithmetic_format graph.rule stage=1
-  when="ground.output_suffix matches.prefix=\"^what(?:\\\\s+is|\\\\x27s)\\\\s+(?=[0-9.(+−-]|(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\\\\b)(?=[^?]*(?:[+−*×/÷%-]|\\\\b(?:plus|minus|times|multiplied|divided|percent)\\\\b))(?:[0-9.+−*×/÷()%\\\\s,-]|\\\\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|plus|minus|times|multiplied|divided|by|percent|of)\\\\b){1,256}\\\\?$\""
-  when="syntax.clause id=?clause form=interrogative matches.verb=\"^(is|'s)$\""
-  unless="ground.expression source=?clause"
+# A literal expression followed by an open obligation is still math-shaped.
+# This is a negative dispatch guard only. The full input or separately
+# verified content region is required to authorize any exact calculation.
+@ground.reserve_unresolved_math graph.rule stage=3
+  when="syntax.clause id=?clause form=interrogative fold.verb=is"
+  when="turn.input capture.text=\"^\\\\s*what\\\\s+is\\\\s+(?<expression>(?:[0-9.+−*×/÷()%\\\\s,\\\\-]|\\\\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|plus|minus|times|multiplied|divided|by|percent|of)\\\\b){1,256}?)\\\\?\\\\s*\\\\S\""
   when="plan.goal id=?goal source=?clause relation=description count.right_label=0 count.property_source=0"
+  when="turn.input matches.text=\"^\\\\s*what\\\\s+is\\\\s+[^?]*(?:[+−*×/÷()%-]|\\\\b(plus|minus|times|divided|percent)\\\\b)[^?]*\\\\?\""
+  unless="ground.expression source=?clause"
   consume=?goal

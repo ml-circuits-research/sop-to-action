@@ -1,0 +1,10 @@
+@answer.publish graph.rule stage=1
+  when="ground.answer_shape turn=?turn owner=?owner nominal=?nominal boundary=?boundary split=?split token=?token all.relation=?edges kind=?kind policy=?policy all.span=?spans"
+  emit="sem.answer_obligation ref.turn=?turn ref.owner=?owner ref.nominal=?nominal ref.boundary=?boundary split=?split string.token=?token refs.relation=?edges ref.kind=?kind ref.policy=?policy refs.span=?spans"
+
+@answer.slice graph.rule stage=2
+  when="sem.answer_obligation id=?obligation turn=?turn boundary=?boundary split=?split token=?token all.span=?tail rest.span=?rest"
+  when="turn.lexical_span id=?boundary source=?owner last_start=?split"
+  when="tool.request_region_policy id=answer.region.punctuation id=?policy"
+  unless="sem.answer_obligation turn=?turn different.id=?obligation"
+  emit="tool.request_region ref.turn=?turn ref.boundary=?boundary ref.owner=?owner split=?split string.boundary_token=?token side=before ref.policy=?policy refs.tail=?tail ref.input=?turn ref.input=?boundary ref.input=?owner ref.input=?policy refs.input=?rest"

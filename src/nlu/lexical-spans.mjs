@@ -19,7 +19,7 @@ export function lexicalSpans(turn, text, sop) {
     const start = words[first].start;
     const end = words[last].end;
     return circuit.makeWire(turn + '.span.' + (i + 1), 'turn.lexical_span', {
-      turn, source: wire, field: key, occurrence, first, last, start, end, text: text.slice(start, end),
+      turn, source: wire, field: key, occurrence, first, last, start, last_start: words[last].start, end, text: text.slice(start, end),
     }, { turn: 'ref', source: 'ref', field: 'atom', text: 'string' });
   });
 }

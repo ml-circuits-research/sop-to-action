@@ -1,3 +1,6 @@
+// Shared fixture data describes a completed semantic handoff.
+import { verifiedPrefixInput } from './answer-obligation-cases.mjs';
+
 // The expected arithmetic order, sample results, and strings are specified
 // independently of the stage interpreter. IDs in expected outputs are aliases.
 const quote = JSON.stringify;
@@ -23,6 +26,11 @@ const fragmentBareFormat = wires(
   '@format syntax.clause form=fragment complement=$number',
   '@number syntax.nominal head="number" dependent="Just" dependent="the"',
 );
+const verifiedMath = (text, head, format, owner = 'format', relation = 'with', extra = '') =>
+  verifiedPrefixInput({
+    text, turn: 'turn.input', syntax: [question.replace('head="expression"', 'head=' + quote(head)), format, extra].filter(Boolean),
+    owner, nominal: 'number', relation, kind: 'number', fragment: !relation,
+  });
 const arithmeticGoal = (root, presentation) => `@goal plan.arithmetic_goal root=$${root} presentation=${presentation}`;
 const literal = (id, text) => `@${id} plan.arithmetic_node op=literal literal=${quote(text)}`;
 const operation = (id, op, left, right) => `@${id} plan.arithmetic_node op=${op} left=$${left} right=$${right}`;
@@ -30,8 +38,8 @@ const arithmeticOrder = wires(literal('a', '12'), literal('b', '3'), literal('c'
   operation('denom', 'subtract', 'b', 'c'), operation('root', 'divide', 'a', 'denom'));
 
 example('syntax_to_plan', 'arithmetic-structure', 'grouped-ordered-division',
-  wires(question, fullBareFormat, turn('What is 12 / (3 - 2)? Answer with only the number.')),
-  wires(arithmeticGoal('root', 'bare'), arithmeticOrder));
+  verifiedMath('What is 12 / (3 - 2)? Answer with only the number.', '12 / (3 - 2)', fullBareFormat),
+  wires(arithmeticGoal('root', 'plain'), arithmeticOrder));
 
 example('syntax_to_plan', 'arithmetic-structure', 'percent-composes',
   wires(question, turn('What is 12.5% of 60?')),
@@ -44,8 +52,8 @@ example('syntax_to_plan', 'arithmetic-admission', 'unbound-precision',
 
 
 example('syntax_to_plan', 'arithmetic-structure', 'verified-number-only-fragment',
-  wires(question, fragmentBareFormat, turn('What is 34 + 15? Just the number.')),
-  wires(arithmeticGoal('root', 'bare'), literal('left', '34'), literal('right', '15'),
+  verifiedMath('What is 34 + 15? Just the number.', '34 + 15', fragmentBareFormat, 'format', null),
+  wires(arithmeticGoal('root', 'plain'), literal('left', '34'), literal('right', '15'),
     operation('root', 'add', 'left', 'right')));
 
 
@@ -55,14 +63,14 @@ const fusedFormat = wires(
 );
 
 example('syntax_to_plan', 'arithmetic-structure', 'explicit-format-fused-with-signed-expression',
-  wires(question, fusedFormat, turn('What is 34 + −15? Answer with only the number.')),
-  wires(arithmeticGoal('root', 'bare'), literal('left', '34'), literal('zero', '0'), literal('magnitude', '15'),
+  verifiedMath('What is 34 + −15? Answer with only the number.', '34 + −15? Answer', fusedFormat, 'expression'),
+  wires(arithmeticGoal('root', 'plain'), literal('left', '34'), literal('zero', '0'), literal('magnitude', '15'),
     operation('negative', 'subtract', 'zero', 'magnitude'), operation('root', 'add', 'left', 'negative')));
 
 example('syntax_to_plan', 'arithmetic-structure', 'explicit-fused-format-with-math-fragment',
-  wires(question, fusedFormat, '@other syntax.clause form=fragment complement=$what',
-    turn('What is (34 + 15) / 7? Answer with only the number.')),
-  wires(arithmeticGoal('root', 'bare'), literal('left', '34'), literal('right', '15'),
+  verifiedMath('What is (34 + 15) / 7? Answer with only the number.', '34 + 15) / 7? Answer', fusedFormat, 'expression', 'with',
+    '@other syntax.clause form=fragment complement=$what'),
+  wires(arithmeticGoal('root', 'plain'), literal('left', '34'), literal('right', '15'),
     literal('divisor', '7'), operation('sum', 'add', 'left', 'right'),
     operation('root', 'divide', 'sum', 'divisor')));
 

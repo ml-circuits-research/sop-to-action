@@ -6,6 +6,8 @@ title: Semantic evidence and planning
 
 For an instruction followed by its source, `sem.supplied_directive` carries the turn, passage, declared envelope, owning clause, grammatical form, verb and aligned verb occurrence. The modal form additionally binds the listener, its lexical occurrence and the modal auxiliary's occurrence. The semantic producer checks these fields together. Only the directive enters the reader. The planner separately checks the requested edit or summary, its target and constraints. [Schema, counterexamples and live chat trace](supplied-text.md)
 
+A supported presentation clause produces `sem.answer_obligation` with its original owner, nominal, kind, policy, lexical boundary, token and complete presentation span inventory. Planning reconstructs the same SOP interpretation before accepting a content scope. Retrieval, arithmetic and literal text results can then share a value-preserving answer verifier. [Answer obligations, worked capital trace and measured limits](answer-obligations.md)
+
 `syntax_to_semantics` adds evidence to the current turn. `syntax_to_plan` can read that evidence alongside the original syntax. A `sem.nominal_phrase` establishes which words and edges form a nominal constituent. A `sem.reference_candidate` records a possible antecedent. A `sem.reference` or `sem.artifact_reference` records a binding under its own grammar. The planner still has to establish the requested operation, its arguments, and its scope. A task whose rules require only syntax can proceed with an empty semantic output.
 
 The SOP schemas define fields, cardinality, and reference targets. The stage declaration specifies which wire types each interpreter can read, write internally, and publish. Graph rules specify the conditions under which one type of evidence can support another. A type-valid candidate can remain uncommitted, for example when several earlier participants could be the antecedent. [Stage declarations](https://github.com/ml-circuits-research/sop-to-action/blob/main/knowledge/stages/program.sop) · [Wire reference](wire-reference.md) · [Layer coverage](layer-coverage.md#syntax_to_semantics)
@@ -15,6 +17,7 @@ The SOP schemas define fields, cardinality, and reference targets. The stage dec
 | A nominal and its source-aligned qualifier edges | The complete object of an eligible act | An attachment to a different predicate leaves the qualifier outside the object. |
 | A mention with one or more proposed antecedents | The alternatives to retain for inspection | Competing participants leave the referent open. |
 | A binding to the previous factual topic | The owner of a supported property lookup | The requested property still needs its own evidence and lookup result. |
+| An exact presentation obligation and verified content region | A content request with separately accounted presentation roles | A fused factual entity, competing instruction or unsupported unit remains unresolved. |
 | A binding to the preceding delivered artifact | The source of a revision | An unsupported revision or unsatisfied length constraint can still block delivery. |
 
 In the chat CLI, `/debug` shows the last completed turn. Under the semantic and planning outputs, the compact trace follows the semantic references and prints the supporting wires, including internal candidate sets, lexical spans and policy rows. Shared evidence is printed once. `/debug full` includes the stage inputs.
@@ -78,11 +81,11 @@ The following wires came from a runtime replay of “Draft a formal email to Mir
 @of syntax.relation from=$copy to=$invoice marker="of"
 @invoice syntax.nominal head="invoice" dependent="the"
 @turn.input turn.input text="Draft a formal email to Mira to request a copy of the invoice."
-@turn.input.span.9 turn.lexical_span turn=$turn.input source=$copy field=head occurrence=1 first=9 last=9 start=42 end=46 text="copy"
-@turn.input.span.10 turn.lexical_span turn=$turn.input source=$copy field=dependent occurrence=1 first=8 last=8 start=40 end=41 text="a"
-@turn.input.span.11 turn.lexical_span turn=$turn.input source=$of field=marker occurrence=1 first=10 last=10 start=47 end=49 text="of"
-@turn.input.span.12 turn.lexical_span turn=$turn.input source=$invoice field=head occurrence=1 first=12 last=12 start=54 end=61 text="invoice"
-@turn.input.span.13 turn.lexical_span turn=$turn.input source=$invoice field=dependent occurrence=1 first=11 last=11 start=50 end=53 text="the"
+@turn.input.span.9 turn.lexical_span turn=$turn.input source=$copy field=head occurrence=1 first=9 last=9 start=42 last_start=42 end=46 text="copy"
+@turn.input.span.10 turn.lexical_span turn=$turn.input source=$copy field=dependent occurrence=1 first=8 last=8 start=40 last_start=40 end=41 text="a"
+@turn.input.span.11 turn.lexical_span turn=$turn.input source=$of field=marker occurrence=1 first=10 last=10 start=47 last_start=47 end=49 text="of"
+@turn.input.span.12 turn.lexical_span turn=$turn.input source=$invoice field=head occurrence=1 first=12 last=12 start=54 last_start=54 end=61 text="invoice"
+@turn.input.span.13 turn.lexical_span turn=$turn.input source=$invoice field=dependent occurrence=1 first=11 last=11 start=50 last_start=50 end=53 text="the"
 @nominal.phrase.policy sem.nominal_phrase_policy marker="of" marker="for" marker="with" marker="from" marker="in" marker="on" marker="at" marker="by" marker="to" marker="about" gap="^(?:\\s*|[-‐‑])$"
 @gr.bf064a3d8a6cc7dc90702565.phrase.1 sem.nominal_phrase turn=$turn.input root=$copy governor=$request role=complement policy=$nominal.phrase.policy nominal=$copy nominal=$invoice relation=$of span=$turn.input.span.10 span=$turn.input.span.9 span=$turn.input.span.11 span=$turn.input.span.13 span=$turn.input.span.12 start=40 end=61 text="a copy of the invoice"
 ```

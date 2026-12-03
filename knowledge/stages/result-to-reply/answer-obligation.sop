@@ -1,0 +1,28 @@
+@answer.render_verified graph.rule stage=1
+  when="plan.answer_projection id=?binding scope=?scope obligation=?obligation source=?source profile=?profile value=?value"
+  when="ground.answer_scope id=?scope turn=?turn obligation=?obligation"
+  when="sem.answer_obligation id=?obligation turn=?turn kind=?kind"
+  when="sem.answer_kind id=?kind mode=?mode all.unit=?units"
+  when="tool.verify_answer_projection id=?invocation source=?source profile=?profile mode=?mode all.unit=?units"
+  when="tool.answer_projection_result id=?result invocation=?invocation source=?source status=verified value=?value"
+  when="exec.receipt operation=tool.verify_answer_projection scope=effect_verification activation=?invocation writes=?result"
+  when="cnl.template id=?template scope=answer_projection status=found"
+  unless="tool.verify_answer_projection id=?invocation mode=exact different.count=1"
+  unless="tool.verify_answer_projection id=?invocation mode=only different.count.count=0"
+  unless="tool.answer_projection_result invocation=?invocation different.id=?result"
+  unless="plan.answer_projection different.id=?binding"
+  emit="ground.answer_rendered ref.source=?source"
+  emit="cnl.render ref.input=?source ref.input=?template ref.input=?result"
+
+# A result may be available while the requested output form is infeasible.
+# The plain result must not escape through a different successful renderer.
+@answer.render_unmet graph.rule stage=2
+  when="ground.answer_scope id=?scope"
+  when="cnl.template id=?template scope=answer_projection status=answer_format_unmet"
+  when="turn.input id=?turn"
+  unless="ground.answer_rendered"
+  unless="tool.result different.status=found"
+  unless="tool.arithmetic_value root=true different.status=found"
+  unless="tool.text_result different.status=found"
+  unless="cnl.render"
+  emit="cnl.render ref.input=?turn ref.input=?template"

@@ -18,3 +18,26 @@
   when="tool.result id=?result status=found relation=?relation evidence=?evidence"
   unless="cnl.render different.id=?render"
   emit="session.focus kind=property relation=?relation string.entity=?entity string.attribute=?attribute turn=?turn string.result_id=?result"
+
+@focus.projected_description graph.rule stage=5
+  when="turn.context number=?turn"
+  when="ground.answer_rendered source=?result"
+  when="cnl.render id=?render count.input=3 first.input=?result input=?template last.input=?verification"
+  when="cnl.template id=?template status=found scope=answer_projection"
+  when="tool.answer_projection_result id=?verification source=?result status=verified"
+  when="tool.result id=?result status=found step=?step evidence=?evidence"
+  when="plan.step id=?step goal=?goal operation=lookup"
+  when="plan.goal id=?goal relation=description label=?entity count.right_label=0 count.property_source=0"
+  unless="cnl.render different.id=?render"
+  emit="session.focus kind=description relation=description string.entity=?entity turn=?turn string.result_id=?result"
+
+@focus.projected_property graph.rule stage=5
+  when="turn.context number=?turn"
+  when="ground.answer_rendered source=?result"
+  when="cnl.render id=?render count.input=3 first.input=?result input=?template last.input=?verification"
+  when="cnl.template id=?template status=found scope=answer_projection"
+  when="tool.answer_projection_result id=?verification source=?result status=verified"
+  when="cnl.property_statement result=?result attribute=?attribute entity=?entity"
+  when="tool.result id=?result status=found relation=?relation evidence=?evidence"
+  unless="cnl.render different.id=?render"
+  emit="session.focus kind=property relation=?relation string.entity=?entity string.attribute=?attribute turn=?turn string.result_id=?result"

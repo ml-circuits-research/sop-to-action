@@ -227,3 +227,11 @@ test('an explicit literal constraint counts missing and added occurrences on the
   assert.equal(check(null).ok, null);
   assert.equal(run('Analyze whether this sounds formal: Reply with the number 10.', '10').checks.some(x => x.name === 'edit_literal_preservation'), false);
 });
+
+
+test('an unmet answer shape is an abstention even when its result tool succeeded', () => {
+  const observed = run('What is the capital? Answer with one word.',
+    'I could not deliver the answer in the requested format.', { outcome: 'answer_format_unmet' });
+  assert.deepEqual(observed.signals, ['abstention']);
+  assert.deepEqual(observed.checks, [{ name: 'oneWord', ok: false }]);
+});

@@ -1,0 +1,2 @@
+@answer.render_value cnl.template scope=answer_projection status=found pattern="{value}"
+@answer.render_unmet cnl.template scope=answer_projection status=answer_format_unmet pattern="I could not deliver the answer in the requested format."

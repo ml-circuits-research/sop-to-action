@@ -20,14 +20,14 @@ const layerScope = {
   plan_refinement: 'Chooses methods and retains ordered bindings or selectors. The fixture families measure declared refinements and their controls. Open-ended goal decomposition and conversational carry-over need separate evaluation.',
   plan_to_tool: 'Lowers selected plans to typed invocations and operand references. Fixtures exercise finite graphs. Provider selection across external capabilities and general dependency recovery need separate evaluation.',
   tool_execution: 'Exercises local operations with controlled records, edges, literals, or strings. Binding firings measure use of a native primitive. They do not enumerate its internal branches or establish open-world data coverage.',
-  effect_verification: 'Checks a successful transformation against complete source/output span mappings and producer evidence. Empty output is valid on unrelated tool families; the runtime requires verification output for successful reshape results. A verified map establishes payload geometry and text equality under its declared policy, not unrestricted English intent.',
+  effect_verification: 'Checks successful transformations against complete source/output span mappings and producer evidence, and checks eligible answer projections against their complete result value and requested shape. Empty output is valid without an applicable successful result; successful reshape results require span verification output. These checks establish declared physical effects, not unrestricted English intent.',
   result_to_reply: 'Selects reply shapes, comparisons, and typed statuses from result wires. Fixtures cover declared joins and fallback cases. General claim synthesis and coverage of all combinations of partial evidence need separate evaluation.',
   realization: 'Renders controlled templates from typed data. These fixtures measure exact surface output for their bindings. Free-form composition, multilingual quality, and usability need separate evaluation.',
   session_export: 'Exports the public text and producing evidence of eligible artifacts for the next turn. An empty export is valid when the reply provides no eligible artifact.',
 };
 
 const failureStatuses = new Set([
-  'unsupported', 'missing', 'ambiguous', 'unavailable', 'incomplete', 'partial', 'invalid', 'limit',
+  'answer_format_unmet', 'unsupported', 'missing', 'ambiguous', 'unavailable', 'incomplete', 'partial', 'invalid', 'limit',
   'division_by_zero', 'sequence_no_model', 'sequence_missing_data', 'practice_unsupported',
   'extract_short', 'extract_invalid', 'extract_limit', 'extract_empty',
 ]);

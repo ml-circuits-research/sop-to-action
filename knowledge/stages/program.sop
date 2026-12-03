@@ -1,6 +1,11 @@
 @semantics wire.stage
   name=syntax_to_semantics entry=exec.graph interface=graph_rewrite root=true optional_output=true
   input_schema=syntax output_schema=semantics
+  rule_world=syntax-to-semantics/answer-obligation.sop rule_world=answer-projection/interpretation.sop internal_type=ground.answer_shape binding_world=syntax-to-semantics/answer-bindings.sop
+  context_world=preferences/defaults/answer-obligation.sop context_world=preferences/defaults/answer-projection.sop
+  input_type=sem.answer_policy input_type=sem.answer_kind input_type=tool.request_region_policy input_type=tool.answer_projection_profile
+  internal_type=ground.answer_port internal_type=ground.answer_payload internal_type=tool.request_region
+  output_type=sem.answer_obligation output_type=tool.request_region_result
   rule_world=syntax-to-semantics/reference.sop rule_world=syntax-to-semantics/resolution-state.sop
   rule_world=syntax-to-semantics/artifact-reference.sop input_type=session.artifact
   rule_world=syntax-to-semantics/supplied-directive.sop rule_world=syntax-to-semantics/publish-supplied-directive.sop
@@ -26,6 +31,13 @@
 @syntax wire.stage
   name=syntax_to_plan entry=exec.graph interface=graph_rewrite after=syntax_to_semantics
   input_schema=semantics output_schema=goal
+  rule_world=syntax-to-plan/answer-obligation.sop rule_world=answer-projection/interpretation.sop
+  internal_type=ground.answer_shape internal_type=ground.answer_port internal_type=ground.answer_payload
+  context_world=preferences/defaults/answer-obligation.sop context_world=preferences/defaults/answer-projection.sop
+  input_type=sem.answer_obligation input_type=tool.request_region_result input_type=tool.request_region input_type=sem.answer_kind input_type=exec.receipt
+  input_type=sem.answer_policy input_type=tool.request_region_policy input_type=tool.answer_projection_profile
+  internal_type=ground.answer_lookup_residual internal_type=ground.answer_scope internal_type=ground.answer_clause_anchor internal_type=ground.answer_input internal_type=ground.answer_query_fragment
+  diagnostic_type=ground.answer_scope
   rule_world=syntax-to-plan/rules.sop rule_world=syntax-to-plan/property.sop
   rule_world=syntax-to-plan/lexical-definition.sop context_world=preferences/defaults/lexical-definition.sop
   input_type=sem.definition_question_policy internal_type=sem.definition_question
@@ -98,7 +110,7 @@
   internal_type=ground.path_probe output_type=ground.path_result output_type=kb.edge
 
   rule_world=syntax-to-plan/output-bound.sop internal_type=ground.output_measure internal_type=ground.output_count
-  internal_type=ground.artifact_scope internal_type=ground.output_format internal_type=ground.output_suffix output_type=plan.output_bound
+  internal_type=ground.artifact_scope output_type=plan.output_bound
 
   rule_world=syntax-to-plan/place-topic.sop context_world=preferences/defaults/place-topic.sop
   internal_type=ground.place_demand output_type=ground.place_scope
@@ -266,6 +278,16 @@
 @verify-effects wire.stage
   name=effect_verification entry=exec.graph interface=graph_rewrite after=tool_execution optional_output=true
   input_schema=result output_schema=verified_result
+  rule_world=answer-projection/roles.sop
+  context_world=preferences/defaults/answer-obligation.sop context_world=preferences/defaults/answer-capability.sop context_world=preferences/defaults/answer-projection.sop
+  input_type=ground.answer_scope input_type=sem.answer_obligation input_type=sem.answer_kind input_type=sem.answer_policy input_type=graph.value_class
+  input_type=plan.answer_capability input_type=tool.answer_projection_profile input_type=tool.request_region_policy
+  input_type=plan.goal input_type=plan.step input_type=plan.method input_type=tool.result input_type=ground.expression
+  input_type=plan.arithmetic_goal input_type=plan.arithmetic_step input_type=plan.arithmetic_mapping input_type=tool.arithmetic_value
+  input_type=plan.text_goal input_type=plan.text_step input_type=tool.text_result
+  internal_type=plan.answer_projection diagnostic_type=plan.answer_projection
+  rule_world=answer-effect-check/answer-obligation.sop binding_world=answer-effect-check/bindings.sop
+  internal_type=tool.verify_answer_projection output_type=tool.answer_projection_result
   rule_world=reshape-effect-check/reshape.sop binding_world=reshape-effect-check/bindings.sop
   preference_world=defaults/effect-verification.sop
   context_world=preferences/defaults/reshape-effect-check.sop context_world=preferences/defaults/span-map.sop
@@ -278,6 +300,17 @@
 @select wire.stage
   name=result_to_reply entry=exec.graph interface=graph_rewrite after=effect_verification
   input_schema=verified_result output_schema=message
+  rule_world=answer-projection/roles.sop
+  context_world=preferences/defaults/answer-obligation.sop context_world=preferences/defaults/answer-capability.sop context_world=preferences/defaults/answer-projection.sop
+  input_type=ground.answer_scope input_type=sem.answer_obligation input_type=sem.answer_kind input_type=sem.answer_policy input_type=graph.value_class
+  input_type=plan.answer_capability input_type=tool.answer_projection_profile input_type=tool.request_region_policy
+  input_type=plan.goal input_type=plan.step input_type=plan.method input_type=tool.result input_type=ground.expression
+  input_type=plan.arithmetic_goal input_type=plan.arithmetic_step input_type=plan.arithmetic_mapping input_type=tool.arithmetic_value
+  input_type=plan.text_goal input_type=plan.text_step input_type=tool.text_result
+  internal_type=plan.answer_projection diagnostic_type=plan.answer_projection
+  rule_world=result-to-reply/answer-obligation.sop context_world=cnl/answer-projection.sop
+  input_type=tool.verify_answer_projection input_type=tool.answer_projection_result
+  internal_type=ground.answer_rendered
   rule_world=result-to-reply/rules.sop rule_world=result-to-reply/arithmetic.sop
   rule_world=result-to-reply/sequence.sop rule_world=result-to-reply/text-transform.sop
   rule_world=result-to-reply/focus.sop

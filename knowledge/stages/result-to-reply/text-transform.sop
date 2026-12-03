@@ -1,4 +1,11 @@
 @text.reply graph.rule
   when="tool.text_result id=?result status=?status"
   when="cnl.template id=?template scope=text_transform status=?status"
+  unless="ground.answer_scope"
+  emit="cnl.render ref.input=?result ref.input=?template"
+
+@text.scoped_failure graph.rule
+  when="ground.answer_scope"
+  when="tool.text_result id=?result status=?status different.status=found"
+  when="cnl.template id=?template scope=text_transform status=?status"
   emit="cnl.render ref.input=?result ref.input=?template"

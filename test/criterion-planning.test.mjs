@@ -1,30 +1,17 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { fileURLToPath } from 'node:url';
-import { preflightGraphRules } from '../src/core/graph-rule-preflight.mjs';
-import { graphRulePrimitive, parseGraphRules } from '../src/core/graph-rules.mjs';
-import { SchemaValidator } from '../src/core/schema-validator.mjs';
 import { attrFirst, parseSop } from '../src/core/sop.mjs';
-import { executeWireStage, parseWireStages } from '../src/core/wire-stages.mjs';
+import { executeWireStage } from '../src/core/wire-stages.mjs';
+import { compileWireProgram } from '../src/runtime/program.mjs';
 
-const knowledge = new URL('../knowledge/', import.meta.url);
-const read = (file) => readFileSync(new URL(file, knowledge), 'utf8');
-const validator = new SchemaValidator([
-  fileURLToPath(new URL('schema/planning/plan.sop', knowledge)),
-  fileURLToPath(new URL('schema/execution/tools.sop', knowledge)),
-  fileURLToPath(new URL('../../soplang-nlu/schemas/syntax/schema.sop', import.meta.url)),
-]);
-const stages = parseWireStages(read('stages/program.sop'));
+const stageNames = ['syntax_to_plan', 'plan_refinement', 'plan_to_tool'];
+const stages = new Map(stageNames.map(name => [name, compileWireProgram(null, name)]));
 
-function compileStage(name, input, { preferences } = {}) {
-  const stage = stages.get(name);
-  const rules = parseGraphRules(read(`stages/${stage.ruleWorld}`));
-  const registry = new Map([[stage.entry, graphRulePrimitive(rules)]]);
+function compileStage(name, input, { preferences = '', replaceMethods = false } = {}) {
+  const { validator, program: [{ stage, registry, defaults, limits }] } = stages.get(name);
   const schemas = new Map([[stage.inputSchema, validator], [stage.outputSchema, validator]]);
-  preflightGraphRules(rules, stage, { schemaValidator: validator, world: stage.ruleWorld });
-  const additions = preferences ?? read(`preferences/${stage.preferenceWorld}`);
-  return executeWireStage([...input, ...parseSop(additions)], stage, registry, { schemas });
+  const retained = defaults.filter(wire => !replaceMethods || wire.type !== 'plan.method');
+  return executeWireStage([...input, ...retained, ...parseSop(preferences)], stage, registry, { ...limits, schemas });
 }
 
 // Captured from BrainVSS for "Compare Paris and Rome by country".
@@ -83,7 +70,7 @@ test('lexical criteria compile from both pair forms to two ordered lookups on on
     });
 
     const lowering = compileStage('plan_to_tool', [...parseSop(syntax), goal, ...refinement.outputs,
-      ...parseSop(read('preferences/defaults/plan-refinement.sop'))]);
+      ...stages.get('plan_refinement').program[0].defaults.filter(wire => wire.type === 'plan.method')]);
     assert.equal(lowering.status, 'quiescent');
     assert.deepEqual(lowering.outputs.map(({ type }) => type), ['tool.graph_lookup', 'tool.graph_lookup']);
     assert.deepEqual(lowering.outputs.map((wire) => attrFirst(wire, 'input')).sort(), steps.map(({ id }) => id).sort());
@@ -93,13 +80,12 @@ test('lexical criteria compile from both pair forms to two ordered lookups on on
 test('declared criterion and method preferences can add a relation without changing the rules', () => {
   const syntax = parseSop(coordinated.replace('head="country"', 'head="continent"'));
   const [goal] = compileStage('syntax_to_plan', syntax, {
-    preferences: read('preferences/defaults/syntax-to-plan.sop')
-      + '\n@criterion.continent ground.criterion marker="by" word="continent" relation=continent',
+    preferences: '@criterion.continent ground.criterion marker="by" word="continent" relation=continent',
   }).outputs;
   assert.equal(attrFirst(goal, 'criterion'), 'continent');
 
   const refinement = compileStage('plan_refinement', [...syntax, goal], {
-    preferences: read('preferences/defaults/plan-refinement.sop') + `
+    preferences: `
       @method.graph.continent plan.method operation=graph_lookup relation=continent predicate="${predicatePrefix}P30" subject_namespace="${entityNamespace}" limit=4
     `,
   });
@@ -120,6 +106,7 @@ test('explicit criteria require one eligible scoped graph method and never use t
   for (const methods of [[], [graph('different', 'birthplace')], [incomplete], [graph('graph1'), graph('graph2')]]) {
     const refinement = compileStage('plan_refinement', [...syntax, goal], {
       preferences: [lookup, scopedLookup, ...methods].join('\n'),
+      replaceMethods: true,
     });
     assert.equal(refinement.status, 'quiescent');
     assert.deepEqual(refinement.outputs, []);

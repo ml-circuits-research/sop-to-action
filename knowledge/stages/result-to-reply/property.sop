@@ -18,4 +18,5 @@
 @property.render graph.rule stage=1
   when="cnl.property_statement id=?statement"
   when="cnl.template id=?template scope=property_statement status=found"
+  unless="ground.answer_scope"
   emit="cnl.render ref.input=?statement ref.input=?template"

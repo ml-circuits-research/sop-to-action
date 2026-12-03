@@ -1,0 +1,45 @@
+@tool.request_region_policy core.type of=tool.request_region_policy closed=true
+@tool.request_region_policy.separator core.slot of=tool.request_region_policy key=separator kind=string many=true required=true
+@tool.request_region_policy.terminal core.slot of=tool.request_region_policy key=terminal kind=string many=true required=true
+
+@tool.request_region core.type of=tool.request_region closed=true
+@tool.request_region.turn core.slot of=tool.request_region key=turn kind=ref type=turn.input required=true
+@tool.request_region.boundary core.slot of=tool.request_region key=boundary kind=ref type=turn.lexical_span required=true
+@tool.request_region.owner core.slot of=tool.request_region key=owner kind=ref type=syntax.clause type=syntax.nominal type=syntax.relation type=syntax.coordination required=true
+@tool.request_region.split core.slot of=tool.request_region key=split kind=integer min=1 required=true
+@tool.request_region.boundary_token core.slot of=tool.request_region key=boundary_token kind=string
+@tool.request_region.side core.slot of=tool.request_region key=side enum=before enum=after required=true
+@tool.request_region.policy core.slot of=tool.request_region key=policy kind=ref type=tool.request_region_policy required=true
+@tool.request_region.tail core.slot of=tool.request_region key=tail kind=ref type=turn.lexical_span many=true
+@tool.request_region.input core.slot of=tool.request_region key=input kind=ref type=turn.input type=turn.lexical_span type=syntax.clause type=syntax.nominal type=syntax.relation type=syntax.coordination type=tool.request_region_policy many=true required=true
+
+@tool.request_region_result core.type of=tool.request_region_result closed=true
+@tool.request_region_result.query core.slot of=tool.request_region_result key=query kind=ref type=tool.request_region required=true
+@tool.request_region_result.turn core.slot of=tool.request_region_result key=turn kind=ref type=turn.input required=true
+@tool.request_region_result.boundary core.slot of=tool.request_region_result key=boundary kind=ref type=turn.lexical_span required=true
+@tool.request_region_result.owner core.slot of=tool.request_region_result key=owner kind=ref type=syntax.clause type=syntax.nominal type=syntax.relation type=syntax.coordination required=true
+@tool.request_region_result.status core.slot of=tool.request_region_result key=status enum=verified enum=invalid enum=limit required=true
+@tool.request_region_result.start core.slot of=tool.request_region_result key=start kind=integer min=0
+@tool.request_region_result.end core.slot of=tool.request_region_result key=end kind=integer min=1
+@tool.request_region_result.text core.slot of=tool.request_region_result key=text kind=string
+
+@tool.answer_projection_profile core.type of=tool.answer_projection_profile closed=true
+@tool.answer_projection_profile.source_type core.slot of=tool.answer_projection_profile key=source_type kind=atom required=true
+@tool.answer_projection_profile.status_field core.slot of=tool.answer_projection_profile key=status_field kind=string required=true
+@tool.answer_projection_profile.success_status core.slot of=tool.answer_projection_profile key=success_status kind=atom required=true
+@tool.answer_projection_profile.value_field core.slot of=tool.answer_projection_profile key=value_field kind=string required=true
+@tool.answer_projection_profile.serialization core.slot of=tool.answer_projection_profile key=serialization enum=verbatim enum=number required=true
+
+@tool.verify_answer_projection core.type of=tool.verify_answer_projection closed=true
+@tool.verify_answer_projection.source core.slot of=tool.verify_answer_projection key=source kind=ref type=tool.result type=tool.arithmetic_value type=tool.text_result required=true
+@tool.verify_answer_projection.profile core.slot of=tool.verify_answer_projection key=profile kind=ref type=tool.answer_projection_profile required=true
+@tool.verify_answer_projection.mode core.slot of=tool.verify_answer_projection key=mode enum=only enum=exact required=true
+@tool.verify_answer_projection.unit core.slot of=tool.verify_answer_projection key=unit enum=number enum=word enum=sentence
+@tool.verify_answer_projection.count core.slot of=tool.verify_answer_projection key=count kind=integer min=1 max=99
+@tool.verify_answer_projection.input core.slot of=tool.verify_answer_projection key=input kind=ref type=tool.result type=tool.arithmetic_value type=tool.text_result type=tool.answer_projection_profile many=true required=true
+
+@tool.answer_projection_result core.type of=tool.answer_projection_result closed=true
+@tool.answer_projection_result.invocation core.slot of=tool.answer_projection_result key=invocation kind=ref type=tool.verify_answer_projection required=true
+@tool.answer_projection_result.source core.slot of=tool.answer_projection_result key=source kind=ref type=tool.result type=tool.arithmetic_value type=tool.text_result required=true
+@tool.answer_projection_result.status core.slot of=tool.answer_projection_result key=status enum=verified enum=invalid enum=mismatch enum=limit required=true
+@tool.answer_projection_result.value core.slot of=tool.answer_projection_result key=value kind=string

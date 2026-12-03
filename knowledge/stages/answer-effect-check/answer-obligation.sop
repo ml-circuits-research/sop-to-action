@@ -1,0 +1,13 @@
+@answer.verify_only graph.rule stage=1
+  when="plan.answer_projection id=?projection obligation=?obligation source=?source profile=?profile"
+  when="sem.answer_obligation id=?obligation kind=?kind"
+  when="sem.answer_kind id=?kind mode=only count.unit=0"
+  unless="plan.answer_projection different.id=?projection"
+  emit="tool.verify_answer_projection ref.source=?source ref.profile=?profile mode=only ref.input=?source ref.input=?profile"
+
+@answer.verify_exact graph.rule stage=1
+  when="plan.answer_projection id=?projection obligation=?obligation source=?source profile=?profile"
+  when="sem.answer_obligation id=?obligation kind=?kind"
+  when="sem.answer_kind id=?kind mode=exact unit=?unit"
+  unless="plan.answer_projection different.id=?projection"
+  emit="tool.verify_answer_projection ref.source=?source ref.profile=?profile mode=exact unit=?unit count=1 ref.input=?source ref.input=?profile"

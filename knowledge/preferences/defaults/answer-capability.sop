@@ -1,0 +1,5 @@
+@answer.capability.lookup plan.answer_capability profile=$answer.profile.lookup kind=$answer.kind.word kind=$answer.kind.sentence kind=$answer.kind.result
+@answer.capability.arithmetic plan.answer_capability profile=$answer.profile.arithmetic kind=$answer.kind.number kind=$answer.kind.result
+@answer.capability.text plan.answer_capability profile=$answer.profile.text kind=$answer.kind.word kind=$answer.kind.sentence kind=$answer.kind.result kind=$answer.kind.phrase
+@answer.capability.numeric_text plan.answer_capability profile=$answer.profile.numeric_text kind=$answer.kind.number
+@answer.profile.numeric_text tool.answer_projection_profile source_type=tool.text_result status_field="status" success_status=found value_field="value" serialization=number

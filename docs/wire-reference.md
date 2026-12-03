@@ -1959,6 +1959,7 @@ The reader validator assigns the words of each quoted syntax field to their occu
 | `start` | 1 | integer | Starting UTF-16 offset in the turn. |
 | `end` | 1 | integer | Exclusive UTF-16 offset. |
 | `text` | 1 | string | Original text between the offsets. |
+| `last_start` | 0–1 | integer ≥ 0 | UTF-16 start of the final aligned token. Existing span-only fixtures may omit it. |
 
 ### `ground.claim_polarity`
 
@@ -2105,26 +2106,6 @@ Retains the comparison evidence and original assertion bodies. Opposition requir
 | `first_body` | 1 | string | Verbatim first assertion body. |
 | `second_body` | 1 | string | Verbatim second assertion body. |
 | `status` | 1 | `claim_opposition`, `claim_agreement`, `claim_inconclusive` | Textual assessment under the admitted reading. |
-
-### `ground.output_suffix`
-
-Preserves the lexical boundary of a numeric reply instruction. A separate syntax witness is required to select the arithmetic presentation.
-
-| Attribute | Cardinality | Type | Meaning |
-| --- | --- | --- | --- |
-| `input` | 1 | ref to `turn.input` | Original user turn. |
-| `prefix` | 1 | string | Question before the format instruction. |
-| `form` | 1 | enum | Recognized numeric fragment, command or explicit imperative suffix. |
-
-### `ground.output_format`
-
-Binds the format instruction to its syntax clause or an explicit prepositional attachment in the current turn. A consuming method must also recognize the preceding request and support the requested presentation.
-
-| Attribute | Cardinality | Type | Meaning |
-| --- | --- | --- | --- |
-| `source` | 1 | ref to `syntax.clause` or `syntax.relation` | Clause, fragment or attachment that corroborates the original format directive. |
-| `kind` | 1 | `bare_number` | Render the verified result as a number alone. |
-| `prefix` | 1 | string | Bounded original text of the preceding question, including its question mark. |
 
 ### `ground.output_measure`
 
@@ -3760,3 +3741,251 @@ Original relation owned by a property nominal, or an aligned qualifier marker di
 | `turn` | 1 | ref to `turn.input` | Current turn containing the directive, source and qualifiers. |
 | `content` | 1 | ref to `syntax.nominal` | Original property or change nominal whose ownership is in question. |
 | `edge` | 1 | ref to `syntax.relation` | Original relation with the owned or adjacent qualifier. |
+
+### `sem.answer_policy`
+
+Declares the lexical classes for a closed presentation directive.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `verbs` | 1 | ref to `graph.value_class` | Presentation verb class. |
+| `markers` | 1 | ref to `graph.value_class` | Allowed presentation markers. |
+| `quantity` | 1 | ref to `graph.value_class` | Recognized one-unit count spellings. |
+| `only` | 1 | ref to `graph.value_class` | Literal exclusivity tokens. |
+| `definite` | 1 | ref to `graph.value_class` | Licensed determiner class. |
+
+### `sem.answer_kind`
+
+Declares a presentation shape and the projection it requests. The current exact forms request one unit.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `head` | 1+ | string | Declared presentation nominal heads. |
+| `mode` | 1 | `only`, `exact` | Whether the presentation is payload-only or requests an exact unit count. |
+| `unit` | 0–1 | `number`, `word`, `sentence` | Unit that the exact presentation must measure. |
+| `marker` | 0+ | string | Markers eligible for this answer kind. |
+| `descriptor` | 0–1 | string | Optional required nominal descriptor. |
+
+### `ground.answer_port`
+
+Original syntax and lexical boundary for a candidate presentation suffix. If the reader attaches the suffix to a content nominal, that nominal remains part of the original content graph.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Exact original turn containing both the content and the presentation. |
+| `owner` | 1 | ref to `syntax.clause`, `syntax.nominal` | Original syntax owner of the lexical boundary or presentation phrase. |
+| `nominal` | 1 | ref to `syntax.nominal` | Original presentation nominal. |
+| `boundary` | 1 | ref to `turn.lexical_span` | Aligned lexical span at the content/presentation boundary. |
+| `marker_span` | 0–1 | ref to `turn.lexical_span` | Aligned marker span of the presentation relation. |
+| `relation` | 0–1 | ref to `syntax.relation` | Original relation introducing the presentation nominal. |
+| `trailing` | 0–1 | ref to `turn.lexical_span` | Aligned final exclusivity modifier, when carried by the presentation clause. |
+| `form` | 1 | `command`, `fragment`, `fused` | Reader shape of this presentation candidate. |
+| `split` | 1 | integer ≥ 1 | UTF-16 start of the first presentation token in this turn. |
+| `token` | 1 | string | Exact original bytes of that token. |
+
+### `ground.answer_payload`
+
+Closed nominal payload of a presentation candidate, with its ordered lexical evidence.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `port` | 1 | ref to `ground.answer_port` | Original presentation port whose payload is being verified. |
+| `kind` | 1 | ref to `sem.answer_kind` | Declared presentation shape and compatible projection. |
+| `span` | 1+ | ref to `turn.lexical_span` | Original aligned lexical span or ordered spans that witness the form. |
+
+### `sem.answer_obligation`
+
+Presentation obligation on the original turn. The source text remains intact. Content admission additionally requires its verified prefix region and independent operation scope.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Exact original turn containing both the content and the presentation. |
+| `owner` | 1 | ref to `syntax.clause`, `syntax.nominal` | Original syntax owner of the lexical boundary or presentation phrase. |
+| `nominal` | 1 | ref to `syntax.nominal` | Original presentation nominal. |
+| `boundary` | 1 | ref to `turn.lexical_span` | Aligned lexical span at the content/presentation boundary. |
+| `relation` | 0–1 | ref to `syntax.relation` | Original relation introducing the presentation nominal. |
+| `kind` | 1 | ref to `sem.answer_kind` | Declared presentation shape and compatible projection. |
+| `policy` | 1 | ref to `sem.answer_policy` | Declared lexical or geometry policy for this proof or invocation. |
+| `span` | 1+ | ref to `turn.lexical_span` | Original aligned lexical span or ordered spans that witness the form. |
+| `split` | 1 | integer ≥ 1 | Exact original boundary, including a final token inside an aligned mixed span. |
+| `token` | 1 | string | Exact original string of the boundary token. |
+
+### `ground.answer_shape`
+
+Reconstructed presentation shape shared by the semantic publisher and planner. Every inherited slot must match the published obligation before the content scope may be opened.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Exact original turn containing both the content and the presentation. |
+| `owner` | 1 | ref to `syntax.clause`, `syntax.nominal` | Original syntax owner of the lexical boundary or presentation phrase. |
+| `nominal` | 1 | ref to `syntax.nominal` | Original presentation nominal. |
+| `boundary` | 1 | ref to `turn.lexical_span` | Aligned lexical span at the content/presentation boundary. |
+| `relation` | 0–1 | ref to `syntax.relation` | Original relation introducing the presentation nominal. |
+| `kind` | 1 | ref to `sem.answer_kind` | Declared presentation shape and compatible projection. |
+| `policy` | 1 | ref to `sem.answer_policy` | Declared lexical or geometry policy for this proof or invocation. |
+| `span` | 1+ | ref to `turn.lexical_span` | Original aligned lexical span or ordered spans that witness the form. |
+| `split` | 1 | integer ≥ 1 | Exact original boundary, including a final token inside an aligned mixed span. |
+| `token` | 1 | string | Exact original string of the boundary token. |
+
+### `ground.answer_scope`
+
+Closed presentation suffix and same-turn content-clause anchor. The original suffix clause, relation and nominal remain visible to other consumers. Only the listed presentation nodes can be exempted from a compatible content scope check.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Exact original turn containing both the content and the presentation. |
+| `obligation` | 1 | ref to `sem.answer_obligation` | Exact presentation obligation on the original turn. |
+| `region` | 1 | ref to `tool.request_region_result` | Independently checked immutable content region. |
+| `clause` | 1 | ref to `syntax.clause` | Original clause anchoring the content request or literal query role. |
+| `nominal` | 1 | ref to `syntax.nominal` | Original presentation nominal. |
+| `presentation_clause` | 0–1 | ref to `syntax.clause` | Original independent clause consumed by the presentation. |
+| `presentation_relation` | 0–1 | ref to `syntax.relation` | Original relationship consumed by the presentation. |
+| `mixed` | 0–1 | ref to `syntax.nominal` | Original content nominal shared with presentation syntax, including an initial question marker the reader attached to the format command. Only a complete literal operation may consume this mixed shape. |
+| `kind` | 1 | ref to `sem.answer_kind` | Exact presentation kind reverified against the original structural and lexical shape. |
+| `content_span` | 1 | ref to `turn.lexical_span` | Unique aligned lexical anchor of the content clause, inside the verified prefix. |
+
+### `plan.answer_projection`
+
+Links one authorized content step and its exact raw result to a compatible presentation profile. Reply selection reconstructs this match before comparing the independently verified value.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `value` | 1 | string | Exact raw answer value. |
+| `scope` | 1 | ref to `ground.answer_scope` | Verified wrapper around the original content request. |
+| `obligation` | 1 | ref to `sem.answer_obligation` | Exact presentation obligation on the original turn. |
+| `profile` | 1 | ref to `tool.answer_projection_profile` | Typed result profile specifying how the projection is verified. |
+| `step` | 1 | ref to `plan.step`, `plan.arithmetic_step`, `plan.text_step` | Exact content step selected for this operation. |
+| `source` | 1 | ref to `tool.result`, `tool.arithmetic_value`, `tool.text_result` | Exact original typed result and value being presented. |
+
+### `ground.answer_input`
+
+Literal surface consumed by arithmetic and text operation grammars. A scoped input is the verified prefix of the original turn. An ordinary input carries the original full turn.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Exact original turn containing both the content and the presentation. |
+| `clause` | 1 | ref to `syntax.clause` | Original clause anchoring the content request or literal query role. |
+| `text` | 1 | string | Unmodified text slice or full turn, as appropriate. |
+| `scope` | 0–1 | ref to `ground.answer_scope` | Verified wrapper around the original content request. |
+| `exempt_clause` | 0+ | ref to `syntax.clause` | Original presentation or verified interrogative fragment excluded from the content clause inventory. |
+
+### `ground.answer_query_fragment`
+
+An otherwise closed arithmetic interrogative whose reader repeats the query word in a bare fragment.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `scope` | 1 | ref to `ground.answer_scope` | Verified wrapper around the original content request. |
+| `clause` | 1 | ref to `syntax.clause` | Original clause anchoring the content request or literal query role. |
+
+### `ground.answer_clause_anchor`
+
+Same-turn lexical word owned by the proposed content clause, or by its original fragment nominal.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Exact original turn containing both the content and the presentation. |
+| `clause` | 1 | ref to `syntax.clause` | Original clause anchoring the content request or literal query role. |
+| `span` | 1 | ref to `turn.lexical_span` | Original aligned lexical span or ordered spans that witness the form. |
+
+### `plan.answer_capability`
+
+Binds declared answer forms to a typed result projection profile. Tool planning and retrieval remain independent of presentation.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `kind` | 1+ | ref to `sem.answer_kind` | Declared presentation shape and compatible projection. |
+| `profile` | 1 | ref to `tool.answer_projection_profile` | Typed result profile specifying how the projection is verified. |
+
+### `ground.answer_rendered`
+
+Local witness that selection produced a verified presentation of this exact result.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `source` | 1 | ref to `tool.result`, `tool.arithmetic_value`, `tool.text_result` | Exact original typed result and value being presented. |
+
+### `tool.request_region_policy`
+
+Character-level delimiter policy for a text region. The primitive checks boundaries and quotes without interpreting English.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `separator` | 1+ | string | Allowed punctuation before the selected split. |
+| `terminal` | 1+ | string | Allowed punctuation after the fully witnessed directive tail. |
+
+### `tool.request_region`
+
+Requests one exact side of a same-turn source boundary. Optional tail spans allow the caller to prove complete coverage of the trailing directive.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Exact original turn containing both the content and the presentation. |
+| `boundary` | 1 | ref to `turn.lexical_span` | Aligned lexical span at the content/presentation boundary. |
+| `owner` | 1 | ref to `syntax.clause`, `syntax.nominal`, `syntax.relation`, `syntax.coordination` | Original syntax owner of the lexical boundary or presentation phrase. |
+| `split` | 1 | integer | UTF-16 index of the boundary in the original turn. |
+| `side` | 1 | `before`, `after` | Which exact side of the boundary to project. |
+| `policy` | 1 | ref to `tool.request_region_policy` | Declared lexical or geometry policy for this proof or invocation. |
+| `tail` | 0+ | ref to `turn.lexical_span` | Optional ordered lexical spans covering the full trailing region. |
+| `input` | 1+ | ref to `turn.input`, `turn.lexical_span`, `syntax.clause`, `syntax.nominal`, `syntax.relation`, `syntax.coordination`, `tool.request_region_policy` | Exact typed operands passed to the native operation. |
+| `boundary_token` | 0–1 | string | Exact final token of the lexical span when the split uses that token’s start. |
+
+### `tool.request_region_result`
+
+Outcome of the exact immutable turn region check. A verified result retains its original UTF-16 bounds and raw text.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `query` | 1 | ref to `tool.request_region` | Actual region verification invocation. |
+| `turn` | 1 | ref to `turn.input` | Exact original turn containing both the content and the presentation. |
+| `boundary` | 1 | ref to `turn.lexical_span` | Aligned lexical span at the content/presentation boundary. |
+| `owner` | 1 | ref to `syntax.clause`, `syntax.nominal`, `syntax.relation`, `syntax.coordination` | Original syntax owner of the lexical boundary or presentation phrase. |
+| `status` | 1 | `verified`, `invalid`, `limit` | Verification outcome. Only verified outcomes carry a public value or region. |
+| `start` | 0–1 | integer | Inclusive UTF-16 start of the unchanged region. |
+| `end` | 0–1 | integer | Exclusive UTF-16 end of the unchanged region. |
+| `text` | 0–1 | string | Unmodified text slice or full turn, as appropriate. |
+
+### `tool.answer_projection_profile`
+
+Describes the result type and fields suitable for exact presentation verification.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `source_type` | 1 | atom | Declared type of the original tool result. |
+| `status_field` | 1 | string | Field identifying native result status. |
+| `success_status` | 1 | atom | Status required before presentation is attempted. |
+| `value_field` | 1 | string | Field containing the untouched answer payload. |
+| `serialization` | 1 | `verbatim`, `number` | Whether the native result is treated as verbatim text or an exact numeric representation. |
+
+### `tool.verify_answer_projection`
+
+Checks the requested presentation against an existing typed result without truncating or rewriting its value.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `source` | 1 | ref to `tool.result`, `tool.arithmetic_value`, `tool.text_result` | Exact original typed result and value being presented. |
+| `profile` | 1 | ref to `tool.answer_projection_profile` | Typed result profile specifying how the projection is verified. |
+| `mode` | 1 | `only`, `exact` | Whether the presentation is payload-only or requests an exact unit count. |
+| `unit` | 0–1 | `number`, `word`, `sentence` | Unit that the exact presentation must measure. |
+| `count` | 0–1 | integer | Required number of units in exact mode. |
+| `input` | 1+ | ref to `tool.result`, `tool.arithmetic_value`, `tool.text_result`, `tool.answer_projection_profile` | Exact typed operands passed to the native operation. |
+
+### `tool.answer_projection_result`
+
+Independent outcome of the presentation check. A verified result retains the exact value of the underlying tool result.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `invocation` | 1 | ref to `tool.verify_answer_projection` | Exact verification call that produced this result. |
+| `source` | 1 | ref to `tool.result`, `tool.arithmetic_value`, `tool.text_result` | Exact original typed result and value being presented. |
+| `status` | 1 | `verified`, `invalid`, `mismatch`, `limit` | Verification outcome. Only verified outcomes carry a public value or region. |
+| `value` | 0–1 | string | Exact raw answer value. |
+
+### `ground.answer_lookup_residual`
+
+An original nominal in the wrapped request that is neither a bare lookup argument nor the witnessed presentation nominal. It blocks the scoped lookup.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `clause` | 1 | ref to `syntax.clause` | Original content clause whose lookup would leave the nominal unused. |
+| `nominal` | 1 | ref to `syntax.nominal` | The unaccounted original nominal. |
