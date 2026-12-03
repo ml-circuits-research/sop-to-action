@@ -13,3 +13,5 @@ The private packet shows native current and earlier SOP, public semantic outputs
 The runner prints the private cache path and SHA-256. Keep the generated packet outside version control. Nine purposively diverse turns support a limited plausibility check and do not estimate a population rate.
 
 [Independent Sol assessment of the first packet](assessment.md)
+
+For a paired comparison with the first panel, add `--fixed`. That mode uses the original nine case IDs, turn positions and prompt digests in the original order. It retains a case when a new strategy changes its semantic output size. Both modes apply the current symbolic gates before writing a packet.

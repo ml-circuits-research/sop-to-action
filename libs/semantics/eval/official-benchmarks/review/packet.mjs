@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { attrFirst as field, attrValues, formatSop, readVal, writeVal } from '../../../../kernel/src/sop.mjs';
 import { interpretSemanticGoals } from '../../../src/interpret-goals.mjs';
@@ -132,7 +133,26 @@ function mask(candidate, index) {
 execFileSync(process.execPath, [fileURLToPath(fixtures)], { encoding: 'utf8' });
 execFileSync(process.execPath, ['--test', fileURLToPath(tests)], { encoding: 'utf8' });
 const coverage = new Set();
-const mixed = pools.flatMap(pool => choose(collect(pool), pool, coverage))
+const { values: options } = parseArgs({ options: { fixed: { type: 'boolean' } } });
+function fixedPanel() {
+  const members = JSON.parse(readFileSync(new URL('first-panel.json', import.meta.url)));
+  assert.equal(members.length, 9);
+  const byDigest = new Map();
+  for (const pool of pools) {
+    const directory = new URL('../' + pool + '/cases/', import.meta.url);
+    for (const file of readdirSync(directory)) {
+      const { item } = readFixture(pool, file, readFileSync(new URL(file, directory), 'utf8'));
+      assert.ok(!byDigest.has(item.promptDigest));
+      byDigest.set(item.promptDigest, item);
+    }
+  }
+  return members.map(({ pool, id, position, promptDigest }) => {
+    const item = byDigest.get(promptDigest);
+    assert.ok(item && item.pool === pool && item.id === id && item.current.position === position);
+    return { item, ...replay(item) };
+  });
+}
+const mixed = options.fixed ? fixedPanel() : pools.flatMap(pool => choose(collect(pool), pool, coverage))
   .sort((left, right) => digest(seed + '/shuffle/' + left.hash).localeCompare(digest(seed + '/shuffle/' + right.hash)));
 const packet = {
   instructions: [
