@@ -106,5 +106,6 @@
   when="ground.reshape_frame id=?frame source=?source clause=?clause"
   when="sem.supplied_directive id=?directive turn=?turn passage=?source clause=?clause"
   when="ground.supplied_directive_candidate evidence=?directive"
+  when="sem.reshape_effect_target id=?target directive=?directive turn=?turn source=?source frame=?frame content=?content candidate=?proof"
   when="sem.effect_policy id=reshape.exact_wording_effect id=?policy property=?property equivalence=?equivalence"
-  emit="sem.required_effect ref.directive=?directive ref.turn=?turn ref.source=?source ref.frame=?frame ref.origin=?origin ref.content=?content ref.polarity_source=?polarity_source ref.policy=?policy ref.proof=?proof property=?property equivalence=?equivalence polarity=?polarity refs.action_span=?actions refs.polarity_span=?negation"
+  emit="sem.required_effect ref.target=?target ref.directive=?directive ref.turn=?turn ref.source=?source ref.frame=?frame ref.origin=?origin ref.content=?content ref.polarity_source=?polarity_source ref.policy=?policy ref.proof=?proof property=?property equivalence=?equivalence polarity=?polarity refs.action_span=?actions refs.polarity_span=?negation"

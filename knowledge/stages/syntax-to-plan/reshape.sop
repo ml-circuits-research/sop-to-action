@@ -232,10 +232,11 @@
 
 @reshape.use_preservation graph.rule stage=6
   when="ground.reshape_preservation id=?proof frame=?frame content=?content all.constraint=?constraints all.action=?actions all.relation=?relations"
-  when="sem.required_effect id=?effect proof=?proof frame=?frame"
+  when="sem.required_effect id=?effect proof=?proof frame=?frame target=?target"
+  when="sem.reshape_effect_target id=?target candidate=?proof frame=?frame all.qualifier=?owner_edges all.qualifier_nominal=?owners"
   when="ground.reshape_frame id=?frame all.listener=?listeners"
   unless="syntax.nominal id=?content inside.id=?listeners"
-  emit="sem.request_role_use ref.frame=?frame role=preservation ref.evidence=?proof ref.node=?content refs.node=?constraints refs.node=?actions refs.relation=?relations ref.effect=?effect"
+  emit="sem.request_role_use ref.frame=?frame role=preservation ref.evidence=?proof ref.node=?content refs.node=?constraints refs.node=?actions refs.node=?owner_edges refs.node=?owners refs.relation=?relations ref.effect=?effect"
 
 @reshape.closed_scope graph.rule stage=9
   when="sem.request_coverage id=?coverage frame=?frame complete=true"

@@ -1,6 +1,11 @@
 @reshape.check_lower_effect graph.rule
-  when="sem.required_effect id=?requirement policy=?policy property=?property equivalence=?equivalence"
+  when="sem.required_effect id=?requirement policy=?policy property=?property equivalence=?equivalence source=?source turn=?target_turn frame=?frame content=?content directive=?directive proof=?candidate target=?target"
+  when="sem.reshape_effect_target id=?target source=?source turn=?target_turn frame=?frame content=?content directive=?directive candidate=?candidate policy=?target_policy source_nominal=?source_nominal"
+  when="ground.reshape_frame id=?frame source=?source object=?source_nominal"
+  when="sem.effect_target_policy id=reshape.wording_target id=?target_policy effect=?policy"
   when="sem.effect_policy id=?policy property=?property equivalence=?equivalence"
+  when="turn.passage id=?source turn=?target_turn"
+  when="sem.supplied_directive id=?directive passage=?source turn=?target_turn"
   emit="ground.reshape_capability_match ref.requirement=?requirement"
 
 @reshape.lower graph.rule stage=1

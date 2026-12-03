@@ -21,6 +21,7 @@
 @ground.reshape_effect_action.polarity_span core.slot of=ground.reshape_effect_action key=polarity_span kind=ref type=turn.lexical_span
 
 @sem.required_effect core.type of=sem.required_effect closed=true
+@sem.required_effect.target core.slot of=sem.required_effect key=target kind=ref type=sem.reshape_effect_target required=true
 @sem.required_effect.directive core.slot of=sem.required_effect key=directive kind=ref type=sem.supplied_directive required=true
 @sem.required_effect.turn core.slot of=sem.required_effect key=turn kind=ref type=turn.input required=true
 @sem.required_effect.source core.slot of=sem.required_effect key=source kind=ref type=turn.passage required=true

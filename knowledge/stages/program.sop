@@ -126,6 +126,10 @@
 
   rule_world=syntax-to-plan/reshape.sop context_world=preferences/defaults/reshape-grounding.sop
   rule_world=syntax-to-plan/reshape-effect.sop context_world=preferences/defaults/reshape-effect.sop input_type=sem.effect_policy
+  rule_world=syntax-to-plan/reshape-effect-target.sop context_world=preferences/defaults/reshape-effect-target.sop
+  input_type=sem.effect_target_policy internal_type=ground.reshape_effect_target_site internal_type=sem.reshape_effect_target internal_type=sem.unresolved_effect_target
+  internal_type=ground.reshape_effect_surface_qualifier
+  diagnostic_type=sem.unresolved_effect_target
   internal_type=ground.reshape_effect_argument internal_type=ground.reshape_effect_action internal_type=sem.required_effect
   internal_type=ground.reshape_clause_group internal_type=ground.reshape_clause_order_conflict internal_type=ground.reshape_count_format
   rule_world=syntax-to-plan/request-coverage.sop
@@ -193,6 +197,8 @@
   input_type=plan.reshape_goal input_type=plan.reshape_method input_type=turn.passage output_type=plan.reshape_step
   input_type=sem.required_effect input_type=sem.supplied_directive input_type=sem.request_coverage input_type=sem.request_role_use
   input_type=sem.effect_policy context_world=preferences/defaults/reshape-effect.sop
+  input_type=sem.reshape_effect_target input_type=sem.effect_target_policy context_world=preferences/defaults/reshape-effect-target.sop
+  input_type=ground.reshape_frame
   internal_type=plan.reshape_effect_proof
   diagnostic_type=plan.reshape_effect_proof
 
@@ -225,6 +231,8 @@
   rule_world=plan-to-tool/reshape.sop input_type=plan.reshape_goal input_type=plan.reshape_method input_type=plan.reshape_step
   input_type=sem.required_effect input_type=sem.supplied_directive input_type=sem.request_coverage input_type=sem.request_role_use input_type=plan.reshape_effect_proof
   input_type=sem.effect_policy input_type=graph.value_class context_world=preferences/defaults/reshape-effect.sop internal_type=ground.reshape_capability_match
+  input_type=sem.reshape_effect_target input_type=sem.effect_target_policy context_world=preferences/defaults/reshape-effect-target.sop
+  input_type=ground.reshape_frame
   input_type=turn.passage output_type=tool.reshape
 
 @call wire.stage
@@ -320,6 +328,8 @@
   input_type=plan.reshape_goal input_type=plan.reshape_method input_type=plan.reshape_effect_proof input_type=sem.required_effect
   input_type=sem.request_coverage input_type=sem.request_role_use input_type=tool.reshape_unit input_type=exec.receipt
   input_type=sem.effect_policy input_type=sem.supplied_directive input_type=graph.value_class context_world=preferences/defaults/reshape-effect.sop
+  input_type=sem.reshape_effect_target input_type=sem.effect_target_policy context_world=preferences/defaults/reshape-effect-target.sop
+  input_type=ground.reshape_frame
   input_type=tool.span_map_result input_type=tool.verify_span_map internal_type=sem.realized_effect
   input_type=plan.reshape_effect_profile input_type=tool.span_map_policy
   context_world=preferences/defaults/reshape-effect-check.sop context_world=preferences/defaults/span-map.sop

@@ -244,3 +244,33 @@ example('syntax_to_plan', 'nested-count-with-extra-unit-modifier-is-unresolved',
     wire.startsWith('@count') ? wire.replace('dependent="bullet"', 'dependent="nested" dependent="bullet"') : wire)));
 example('syntax_to_plan', 'linked-quantity-and-independent-effect-compose',
   planning(nestedHeader + ' and keep the original wording', [...nestedSyntax, keep, originalWording, pair]), plan(bullets));
+
+const ownerEdge = '@owner_edge syntax.relation from=$words to=$owner marker="of"';
+const ownerNominal = (determiner, head) => '@owner syntax.nominal dependent=' + quote(determiner) + ' head=' + quote(head);
+const ownershipSyntax = [...bulletSyntax, keep, originalWording, pair, ownerEdge];
+const ownershipHeader = bulletHeader + ' and keep the original wording of ';
+example('syntax_to_plan', 'effect-owner-grounded-as-current-supplied-source',
+  planning(ownershipHeader + 'this passage', [...ownershipSyntax, ownerNominal('this', 'passage')]), plan(bullets));
+example('syntax_to_plan', 'effect-owner-similar-spelling-is-not-identity',
+  planning(ownershipHeader + 'the report', [...ownershipSyntax, ownerNominal('the', 'report')]));
+example('syntax_to_plan', 'effect-owner-other-document-remains-unresolved',
+  planning(ownershipHeader + 'the memo', [...ownershipSyntax, ownerNominal('the', 'memo')]));
+example('syntax_to_plan', 'effect-owner-more-specific-document-remains-unresolved',
+  planning(ownershipHeader + 'this paragraph', [...ownershipSyntax, ownerNominal('this', 'paragraph')]));
+example('syntax_to_plan', 'effect-possessive-cannot-ignore-explicit-other-owner',
+  planning(bulletHeader + ' and keep its wording of the memo', [
+    ...bulletSyntax, keep, '@words syntax.nominal head="wording" dependent="its"', pair, ownerEdge, ownerNominal('the', 'memo'),
+  ]));
+example('syntax_to_plan', 'second-owner-edge-keeps-effect-unresolved',
+  planning(ownershipHeader + 'this passage and of the memo', [
+    ...ownershipSyntax, ownerNominal('this', 'passage'), '@other syntax.nominal head="memo" dependent="the"',
+    '@other_edge syntax.relation from=$words to=$other marker="of"',
+  ]));
+example('syntax_to_plan', 'without-owner-must-also-resolve',
+  planning(bulletHeader + preservation + ' of the memo', [
+    ...bulletSyntax, ...preserve, ownerEdge, ownerNominal('the', 'memo'),
+  ]));
+example('syntax_to_plan', 'effect-qualifier-adjacency-cannot-erase-crossed-owner',
+  planning(ownershipHeader + 'this passage', [
+    ...ownershipSyntax.slice(0, -1), ownerEdge.replace('from=$words', 'from=$format'), ownerNominal('this', 'passage'),
+  ]));

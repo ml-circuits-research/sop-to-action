@@ -1,0 +1,52 @@
+@sem.effect_target_policy core.type of=sem.effect_target_policy closed=true
+@sem.effect_target_policy.effect core.slot of=sem.effect_target_policy key=effect kind=ref type=sem.effect_policy required=true
+@sem.effect_target_policy.allow_default core.slot of=sem.effect_target_policy key=allow_default kind=boolean required=true
+@sem.effect_target_policy.qualifier_class core.slot of=sem.effect_target_policy key=qualifier_class kind=ref type=graph.value_class required=true
+@sem.effect_target_policy.possessive_class core.slot of=sem.effect_target_policy key=possessive_class kind=ref type=graph.value_class required=true
+@sem.effect_target_policy.general_source_class core.slot of=sem.effect_target_policy key=general_source_class kind=ref type=graph.value_class required=true
+@sem.effect_target_policy.deictic_class core.slot of=sem.effect_target_policy key=deictic_class kind=ref type=graph.value_class required=true
+
+@ground.reshape_effect_target_site core.type of=ground.reshape_effect_target_site closed=true
+@ground.reshape_effect_target_site.turn core.slot of=ground.reshape_effect_target_site key=turn kind=ref type=turn.input required=true
+@ground.reshape_effect_target_site.directive core.slot of=ground.reshape_effect_target_site key=directive kind=ref type=sem.supplied_directive required=true
+@ground.reshape_effect_target_site.frame core.slot of=ground.reshape_effect_target_site key=frame kind=ref type=ground.reshape_frame required=true
+@ground.reshape_effect_target_site.content core.slot of=ground.reshape_effect_target_site key=content kind=ref type=syntax.nominal required=true
+@ground.reshape_effect_target_site.source core.slot of=ground.reshape_effect_target_site key=source kind=ref type=turn.passage required=true
+@ground.reshape_effect_target_site.source_nominal core.slot of=ground.reshape_effect_target_site key=source_nominal kind=ref type=syntax.nominal required=true
+@ground.reshape_effect_target_site.policy core.slot of=ground.reshape_effect_target_site key=policy kind=ref type=sem.effect_target_policy required=true
+@ground.reshape_effect_target_site.candidate core.slot of=ground.reshape_effect_target_site key=candidate kind=ref type=ground.reshape_preservation required=true
+@ground.reshape_effect_target_site.qualifier core.slot of=ground.reshape_effect_target_site key=qualifier kind=ref type=syntax.relation many=true
+@ground.reshape_effect_target_site.possessor core.slot of=ground.reshape_effect_target_site key=possessor kind=ref type=turn.lexical_span many=true
+
+@sem.reshape_effect_target core.type of=sem.reshape_effect_target closed=true
+@sem.reshape_effect_target.site core.slot of=sem.reshape_effect_target key=site kind=ref type=ground.reshape_effect_target_site required=true
+@sem.reshape_effect_target.turn core.slot of=sem.reshape_effect_target key=turn kind=ref type=turn.input required=true
+@sem.reshape_effect_target.directive core.slot of=sem.reshape_effect_target key=directive kind=ref type=sem.supplied_directive required=true
+@sem.reshape_effect_target.frame core.slot of=sem.reshape_effect_target key=frame kind=ref type=ground.reshape_frame required=true
+@sem.reshape_effect_target.content core.slot of=sem.reshape_effect_target key=content kind=ref type=syntax.nominal required=true
+@sem.reshape_effect_target.source core.slot of=sem.reshape_effect_target key=source kind=ref type=turn.passage required=true
+@sem.reshape_effect_target.source_nominal core.slot of=sem.reshape_effect_target key=source_nominal kind=ref type=syntax.nominal required=true
+@sem.reshape_effect_target.policy core.slot of=sem.reshape_effect_target key=policy kind=ref type=sem.effect_target_policy required=true
+@sem.reshape_effect_target.candidate core.slot of=sem.reshape_effect_target key=candidate kind=ref type=ground.reshape_preservation required=true
+@sem.reshape_effect_target.qualifier core.slot of=sem.reshape_effect_target key=qualifier kind=ref type=syntax.relation many=true
+@sem.reshape_effect_target.mode core.slot of=sem.reshape_effect_target key=mode enum=default enum=local_possessive enum=qualified required=true
+@sem.reshape_effect_target.qualifier_nominal core.slot of=sem.reshape_effect_target key=qualifier_nominal kind=ref type=syntax.nominal
+@sem.reshape_effect_target.span core.slot of=sem.reshape_effect_target key=span kind=ref type=turn.lexical_span many=true
+
+@sem.unresolved_effect_target core.type of=sem.unresolved_effect_target closed=true
+@sem.unresolved_effect_target.site core.slot of=sem.unresolved_effect_target key=site kind=ref type=ground.reshape_effect_target_site required=true
+@sem.unresolved_effect_target.turn core.slot of=sem.unresolved_effect_target key=turn kind=ref type=turn.input required=true
+@sem.unresolved_effect_target.directive core.slot of=sem.unresolved_effect_target key=directive kind=ref type=sem.supplied_directive required=true
+@sem.unresolved_effect_target.frame core.slot of=sem.unresolved_effect_target key=frame kind=ref type=ground.reshape_frame required=true
+@sem.unresolved_effect_target.content core.slot of=sem.unresolved_effect_target key=content kind=ref type=syntax.nominal required=true
+@sem.unresolved_effect_target.source core.slot of=sem.unresolved_effect_target key=source kind=ref type=turn.passage required=true
+@sem.unresolved_effect_target.source_nominal core.slot of=sem.unresolved_effect_target key=source_nominal kind=ref type=syntax.nominal required=true
+@sem.unresolved_effect_target.policy core.slot of=sem.unresolved_effect_target key=policy kind=ref type=sem.effect_target_policy required=true
+@sem.unresolved_effect_target.candidate core.slot of=sem.unresolved_effect_target key=candidate kind=ref type=ground.reshape_preservation required=true
+@sem.unresolved_effect_target.qualifier core.slot of=sem.unresolved_effect_target key=qualifier kind=ref type=syntax.relation many=true
+@sem.unresolved_effect_target.possessor core.slot of=sem.unresolved_effect_target key=possessor kind=ref type=turn.lexical_span many=true
+
+@ground.reshape_effect_surface_qualifier core.type of=ground.reshape_effect_surface_qualifier closed=true
+@ground.reshape_effect_surface_qualifier.turn core.slot of=ground.reshape_effect_surface_qualifier key=turn kind=ref type=turn.input required=true
+@ground.reshape_effect_surface_qualifier.content core.slot of=ground.reshape_effect_surface_qualifier key=content kind=ref type=syntax.nominal required=true
+@ground.reshape_effect_surface_qualifier.edge core.slot of=ground.reshape_effect_surface_qualifier key=edge kind=ref type=syntax.relation required=true

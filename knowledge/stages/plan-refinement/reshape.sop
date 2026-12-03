@@ -1,11 +1,15 @@
 # Method declarations are capabilities, not result receipts.
 @reshape.bind_effect_method graph.rule
   when="plan.reshape_goal id=?goal source=?source clause=?clause input_unit=?unit output_layout=?layout required_effect=?requirement coverage=?coverage"
-  when="sem.required_effect id=?requirement source=?source directive=?directive frame=?frame policy=?policy property=?property equivalence=?equivalence"
+  when="sem.required_effect id=?requirement source=?source directive=?directive frame=?frame policy=?policy property=?property equivalence=?equivalence turn=?target_turn content=?content proof=?candidate target=?target"
+  when="sem.reshape_effect_target id=?target source=?source turn=?target_turn frame=?frame content=?content directive=?directive candidate=?candidate policy=?target_policy source_nominal=?source_nominal"
+  when="ground.reshape_frame id=?frame source=?source object=?source_nominal"
+  when="sem.effect_target_policy id=reshape.wording_target id=?target_policy effect=?policy"
   when="sem.effect_policy id=?policy property=?property equivalence=?equivalence"
   when="sem.request_coverage id=?coverage frame=?frame complete=true use=?use"
   when="sem.request_role_use id=?use frame=?frame role=preservation effect=?requirement"
-  when="sem.supplied_directive id=?directive clause=?clause passage=?source"
+  when="sem.supplied_directive id=?directive clause=?clause turn=?target_turn passage=?source"
+  when="turn.passage id=?source turn=?target_turn"
   when="plan.reshape_method id=?method input_unit=?unit output_layout=?layout effect_property=?property effect_equivalence=?equivalence"
   emit="plan.reshape_effect_proof ref.goal=?goal ref.method=?method ref.source=?source ref.requirement=?requirement"
 

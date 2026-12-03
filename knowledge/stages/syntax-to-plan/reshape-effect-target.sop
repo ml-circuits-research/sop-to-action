@@ -1,0 +1,101 @@
+# Inventory both original owned qualifiers and overt qualifiers beside the
+# nominal. A disputed attachment is a reason to withhold the default.
+@reshape.effect_owned_qualifier graph.rule stage=5
+  when="turn.passage turn=?turn"
+  when="syntax.relation id=?edge from=?content"
+  when="syntax.nominal id=?content"
+  emit="ground.reshape_effect_surface_qualifier ref.turn=?turn ref.content=?content ref.edge=?edge"
+
+@reshape.effect_adjacent_qualifier graph.rule stage=5
+  when="turn.passage turn=?turn next.directive_end=?bound"
+  when="sem.effect_target_policy id=reshape.wording_target qualifier_class=?qualifiers"
+  when="graph.value_class id=?qualifiers all.member=?markers"
+  when="syntax.nominal id=?content head=?property"
+  when="turn.lexical_span turn=?turn source=?content field=head occurrence=1 text=?property next.last=?next"
+  when="syntax.relation id=?edge marker=?marker inside.fold.marker=?markers"
+  when="turn.lexical_span turn=?turn source=?edge field=marker occurrence=1 text=?marker first=?next less.end=?bound"
+  emit="ground.reshape_effect_surface_qualifier ref.turn=?turn ref.content=?content ref.edge=?edge"
+
+# Inventory the argument before choosing default, local possessive, or explicit owner.
+@reshape.effect_target_site graph.rule stage=6
+  when="ground.reshape_preservation id=?candidate frame=?frame content=?content policy=?effect"
+  when="ground.reshape_frame id=?frame clause=?clause source=?source object=?source_nominal all.listener=?listeners"
+  when="ground.supplied_nominal nominal=?source_nominal"
+  when="sem.supplied_directive id=?directive turn=?turn clause=?clause passage=?source"
+  when="ground.supplied_directive_candidate evidence=?directive"
+  when="turn.passage id=?source turn=?turn"
+  when="sem.effect_target_policy id=reshape.wording_target id=?policy effect=?effect possessive_class=?possessive_class"
+  when="graph.value_class id=?possessive_class all.member=?possessives"
+  collect="ground.reshape_effect_surface_qualifier turn=?turn content=?content project=edge as=?qualifiers"
+  collect="turn.lexical_span turn=?turn source=?content field=dependent inside.fold.text=?possessives as=?possessors"
+  unless="syntax.nominal id=?content inside.id=?listeners"
+  emit="ground.reshape_effect_target_site ref.turn=?turn ref.directive=?directive ref.frame=?frame ref.content=?content ref.source=?source ref.source_nominal=?source_nominal ref.policy=?policy ref.candidate=?candidate refs.qualifier=?qualifiers refs.possessor=?possessors"
+
+@reshape.effect_unqualified_target graph.rule stage=6
+  when="ground.reshape_effect_target_site id=?site turn=?turn directive=?directive frame=?frame content=?content source=?source source_nominal=?source_nominal policy=?policy candidate=?candidate count.qualifier=0 count.possessor=0"
+  when="sem.effect_target_policy id=?policy allow_default=true possessive_class=?possessive_class"
+  when="graph.value_class id=?possessive_class all.member=?possessives"
+  unless="syntax.nominal id=?content inside.fold.dependent=?possessives"
+  emit="sem.reshape_effect_target ref.site=?site ref.turn=?turn ref.directive=?directive ref.frame=?frame ref.content=?content ref.source=?source ref.source_nominal=?source_nominal ref.policy=?policy ref.candidate=?candidate mode=default"
+
+# The source precedes the aligned possessive, with no competing local nominal
+# apart from result roles already independently verified in this frame.
+@reshape.effect_possessive_target graph.rule stage=6
+  when="ground.reshape_effect_target_site id=?site turn=?turn directive=?directive frame=?frame content=?content source=?source source_nominal=?source_nominal policy=?policy candidate=?candidate count.qualifier=0 count.possessor=1 possessor=?possessor"
+  when="sem.effect_target_policy id=?policy possessive_class=?possessive_class"
+  when="graph.value_class id=?possessive_class all.member=?possessives"
+  when="syntax.nominal id=?content head=?property dependent=?possessive_text inside.fold.dependent=?possessives"
+  when="syntax.nominal id=?source_nominal head=?source_head"
+  when="turn.passage id=?source turn=?turn next.directive_end=?bound"
+  when="turn.lexical_span id=?source_span turn=?turn source=?source_nominal field=head occurrence=1 text=?source_head less.end=?bound"
+  when="turn.lexical_span id=?possessor start=?possessor_start text=?possessive_text next.last=?property_first inside.fold.text=?possessives"
+  when="turn.lexical_span id=?property_span turn=?turn source=?content field=head occurrence=1 text=?property first=?property_first start=?property_start less.end=?bound"
+  when="turn.lexical_span id=?source_span less.end=?possessor_start"
+  when="turn.lexical_span id=?possessor less.end=?property_start"
+  when="ground.reshape_frame id=?frame format=?format all.listener=?listeners all.participant=?participants"
+  when="ground.reshape_output id=?output frame=?frame all.quantity=?quantities all.count_format=?count_formats"
+  collect="sem.supplied_quantity inside.id=?quantities project=nominal as=?amounts"
+  collect="ground.reshape_count_format inside.id=?count_formats project=nominal as=?counts"
+  unless="ground.reshape_output frame=?frame different.id=?output"
+  unless="turn.lexical_span turn=?turn field=head different.source=?source_nominal different.source=?format different.source=?content outside.source=?listeners outside.source=?participants outside.source=?counts outside.source=?amounts less.end=?possessor_start"
+  unless="turn.lexical_span turn=?turn source=?content field=dependent inside.fold.text=?possessives different.id=?possessor"
+  unless="turn.lexical_span turn=?turn source=?source_nominal field=head occurrence=1 different.id=?source_span"
+  unless="turn.lexical_span turn=?turn source=?content field=head occurrence=1 different.id=?property_span"
+  emit="sem.reshape_effect_target ref.site=?site ref.turn=?turn ref.directive=?directive ref.frame=?frame ref.content=?content ref.source=?source ref.source_nominal=?source_nominal ref.policy=?policy ref.candidate=?candidate mode=local_possessive ref.span=?source_span ref.span=?possessor ref.span=?property_span"
+
+# The explicit owner must itself be a closed passage deictic in this directive.
+@reshape.effect_qualified_target graph.rule stage=6
+  when="ground.reshape_effect_target_site id=?site turn=?turn directive=?directive frame=?frame content=?content source=?source source_nominal=?source_nominal policy=?policy candidate=?candidate count.qualifier=1 qualifier=?edge count.possessor=0"
+  when="sem.effect_target_policy id=?policy qualifier_class=?qualifier_class possessive_class=?possessive_class deictic_class=?deictic_class general_source_class=?general_source_class"
+  when="graph.value_class id=?qualifier_class all.member=?markers"
+  when="graph.value_class id=?possessive_class all.member=?possessives"
+  when="graph.value_class id=?deictic_class all.member=?deictics"
+  when="graph.value_class id=?general_source_class all.member=?general_sources"
+  when="syntax.nominal id=?source_nominal fold.head=?source_head"
+  when="syntax.nominal id=?content head=?property"
+  unless="syntax.nominal id=?content inside.fold.dependent=?possessives"
+  when="syntax.relation id=?edge from=?content to=?owner different.to=?content different.to=?source_nominal marker=?marker count.marker=1 inside.fold.marker=?markers count.negation=0 count.attachment=0"
+  when="ground.supplied_nominal nominal=?owner count.numbered=0 count.selector_span=0"
+  when="syntax.nominal id=?owner head=?owner_head count.dependent=1 dependent=?deictic inside.fold.dependent=?deictics"
+  unless="syntax.nominal id=?owner different.fold.head=?source_head outside.fold.head=?general_sources"
+  unless="syntax.relation from=?owner"
+  unless="syntax.relation to=?owner different.id=?edge"
+  unless="syntax.coordination conjunct=?owner"
+  when="turn.passage id=?source turn=?turn next.directive_end=?bound"
+  when="turn.lexical_span id=?property_span turn=?turn source=?content field=head occurrence=1 text=?property next.last=?marker_first"
+  when="turn.lexical_span id=?marker_span turn=?turn source=?edge field=marker occurrence=1 text=?marker first=?marker_first start=?marker_start next.last=?deictic_first"
+  when="turn.lexical_span id=?deictic_span turn=?turn source=?owner field=dependent occurrence=1 text=?deictic first=?deictic_first start=?deictic_start next.last=?owner_first"
+  when="turn.lexical_span id=?owner_span turn=?turn source=?owner field=head occurrence=1 text=?owner_head first=?owner_first start=?owner_start less.end=?bound"
+  when="turn.lexical_span id=?property_span less.end=?marker_start"
+  when="turn.lexical_span id=?marker_span less.end=?deictic_start"
+  when="turn.lexical_span id=?deictic_span less.end=?owner_start"
+  unless="turn.lexical_span turn=?turn source=?content field=head occurrence=1 different.id=?property_span"
+  unless="turn.lexical_span turn=?turn source=?edge field=marker occurrence=1 different.id=?marker_span"
+  unless="turn.lexical_span turn=?turn source=?owner field=dependent occurrence=1 different.id=?deictic_span"
+  unless="turn.lexical_span turn=?turn source=?owner field=head occurrence=1 different.id=?owner_span"
+  emit="sem.reshape_effect_target ref.site=?site ref.turn=?turn ref.directive=?directive ref.frame=?frame ref.content=?content ref.source=?source ref.source_nominal=?source_nominal ref.policy=?policy ref.candidate=?candidate mode=qualified ref.qualifier=?edge ref.qualifier_nominal=?owner ref.span=?property_span ref.span=?marker_span ref.span=?deictic_span ref.span=?owner_span"
+
+@reshape.effect_unresolved_target graph.rule stage=8
+  when="ground.reshape_effect_target_site id=?site turn=?turn directive=?directive frame=?frame content=?content source=?source source_nominal=?source_nominal policy=?policy candidate=?candidate all.qualifier=?qualifiers all.possessor=?possessors"
+  unless="sem.reshape_effect_target site=?site"
+  emit="sem.unresolved_effect_target ref.site=?site ref.turn=?turn ref.directive=?directive ref.frame=?frame ref.content=?content ref.source=?source ref.source_nominal=?source_nominal ref.policy=?policy ref.candidate=?candidate refs.qualifier=?qualifiers refs.possessor=?possessors"

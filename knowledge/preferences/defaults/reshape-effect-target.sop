@@ -1,0 +1,8 @@
+@reshape.wording_target sem.effect_target_policy effect=$reshape.exact_wording_effect allow_default=true
+  qualifier_class=$reshape.effect_target.qualifiers possessive_class=$reshape.effect_target.possessives
+  deictic_class=$reshape.effect_target.deictics general_source_class=$reshape.effect_target.general_sources
+
+@reshape.effect_target.qualifiers graph.value_class member="of"
+@reshape.effect_target.possessives graph.value_class member="its"
+@reshape.effect_target.deictics graph.value_class member="this"
+@reshape.effect_target.general_sources graph.value_class member="text" member="passage"

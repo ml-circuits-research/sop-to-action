@@ -2372,7 +2372,7 @@ Interprets a closed wording-preservation phrase such as “with the wording unch
 
 ### `ground.reshape_preservation`
 
-Proof that an explicit wording constraint is equivalent to keeping every source payload unchanged. Reshape scope must account for any remaining source, layout, clauses, and relations.
+Structural candidate for an exact-wording requirement. Its argument must separately resolve to the frame’s supplied source before it can produce a required effect or discharge any role.
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
@@ -3534,6 +3534,7 @@ An explicit effect normalized from a verified preservation role. For wording, ex
 
 | Attribute | Cardinality | Type | Meaning |
 | --- | --- | --- | --- |
+| `target` | 1 | ref to `sem.reshape_effect_target` | Resolved ownership of the effect argument for this same frame and passage. |
 | `directive` | 1 | ref to `sem.supplied_directive` | Published supplied directive for this same turn and source. |
 | `turn` | 1 | ref to `turn.input` | Original turn containing the supplied passage and directive. |
 | `source` | 1 | ref to `turn.passage` | Exact supplied passage. |
@@ -3681,3 +3682,81 @@ Independent span-map verification result. A verified result carries the complete
 | `result` | 1 | ref to `tool.reshape_result` | Exact result being checked. |
 | `status` | 1 | `verified`, `invalid`, `limit` | Whether verification succeeded, failed, or hit a resource bound. |
 | `unit` | 0+ | ref to `tool.reshape_unit` | Complete ordered source-to-output payload witnesses. |
+
+### `sem.effect_target_policy`
+
+Declares how this effect’s property argument can refer to the current supplied source. The default applies to a closed unqualified argument. Explicit qualifier evidence inhibits the default.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `effect` | 1 | ref to `sem.effect_policy` | Effect interpretation to which this source-target policy applies. |
+| `allow_default` | 1 | boolean | Allows the current supplied source for an unqualified property argument. |
+| `qualifier_class` | 1 | ref to `graph.value_class` | Markers that can introduce a source owner. |
+| `possessive_class` | 1 | ref to `graph.value_class` | Possessive spellings that require current-scope antecedent evidence. |
+| `general_source_class` | 1 | ref to `graph.value_class` | Passage nouns that can denote the current input without repeating the source nominal’s subtype. |
+| `deictic_class` | 1 | ref to `graph.value_class` | Determiners that can identify the current passage in a qualified source nominal. |
+
+### `ground.reshape_effect_target_site`
+
+Candidate-local inventory of the ownership evidence before target resolution. One site concerns one preservation candidate in one supplied reshape frame.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Current turn containing the directive, source and qualifiers. |
+| `directive` | 1 | ref to `sem.supplied_directive` | Verified supplied directive on that turn. |
+| `frame` | 1 | ref to `ground.reshape_frame` | Exact reshape frame whose preservation candidate is being interpreted. |
+| `content` | 1 | ref to `syntax.nominal` | Original property or change nominal whose ownership is in question. |
+| `source` | 1 | ref to `turn.passage` | Frame’s current supplied passage. In a resolved target this is the chosen target. |
+| `source_nominal` | 1 | ref to `syntax.nominal` | Original source nominal selected by this frame. |
+| `policy` | 1 | ref to `sem.effect_target_policy` | Exact effect-target interpretation policy. |
+| `candidate` | 1 | ref to `ground.reshape_preservation` | Original structural preservation candidate being resolved. |
+| `qualifier` | 0+ | ref to `syntax.relation` | Original closure-sensitive qualifier relations or the explicitly resolved owner edge. |
+| `possessor` | 0+ | ref to `turn.lexical_span` | Aligned possessive spans present on the property nominal. |
+
+### `sem.reshape_effect_target`
+
+Resolved target of the preservation effect. A local possessive requires an aligned source antecedent and an eligible scope. An explicit qualifier requires the actual owned relation and aligned same-passage deictic. Later stages compare turn, directive, frame, property argument, passage, selected source nominal, preservation candidate, and policy before using the requirement.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `site` | 1 | ref to `ground.reshape_effect_target_site` | Exact candidate-local inventory used in the decision. |
+| `turn` | 1 | ref to `turn.input` | Current turn containing the directive, source and qualifiers. |
+| `directive` | 1 | ref to `sem.supplied_directive` | Verified supplied directive on that turn. |
+| `frame` | 1 | ref to `ground.reshape_frame` | Exact reshape frame whose preservation candidate is being interpreted. |
+| `content` | 1 | ref to `syntax.nominal` | Original property or change nominal whose ownership is in question. |
+| `source` | 1 | ref to `turn.passage` | Frame’s current supplied passage. In a resolved target this is the chosen target. |
+| `source_nominal` | 1 | ref to `syntax.nominal` | Original source nominal selected by this frame. |
+| `policy` | 1 | ref to `sem.effect_target_policy` | Exact effect-target interpretation policy. |
+| `candidate` | 1 | ref to `ground.reshape_preservation` | Original structural preservation candidate being resolved. |
+| `qualifier` | 0+ | ref to `syntax.relation` | Original closure-sensitive qualifier relations or the explicitly resolved owner edge. |
+| `mode` | 1 | `default`, `local_possessive`, `qualified` | Whether resolution used an unqualified default, a local possessive, or an explicit source qualification. |
+| `qualifier_nominal` | 0–1 | ref to `syntax.nominal` | Original owner nominal in an explicitly qualified argument. |
+| `span` | 0+ | ref to `turn.lexical_span` | Ordered witnesses for the possessive and its antecedent, or for the property head, owner marker and qualified source. |
+
+### `sem.unresolved_effect_target`
+
+A preservation candidate had insufficient, conflicting, or unsupported target evidence. This diagnostic carries the original syntax and any aligned possessive. It has no authority to emit a required effect or discharge a role.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `site` | 1 | ref to `ground.reshape_effect_target_site` | Exact candidate-local inventory used in the decision. |
+| `turn` | 1 | ref to `turn.input` | Current turn containing the directive, source and qualifiers. |
+| `directive` | 1 | ref to `sem.supplied_directive` | Verified supplied directive on that turn. |
+| `frame` | 1 | ref to `ground.reshape_frame` | Exact reshape frame whose preservation candidate is being interpreted. |
+| `content` | 1 | ref to `syntax.nominal` | Original property or change nominal whose ownership is in question. |
+| `source` | 1 | ref to `turn.passage` | Frame’s current supplied passage. In a resolved target this is the chosen target. |
+| `source_nominal` | 1 | ref to `syntax.nominal` | Original source nominal selected by this frame. |
+| `policy` | 1 | ref to `sem.effect_target_policy` | Exact effect-target interpretation policy. |
+| `candidate` | 1 | ref to `ground.reshape_preservation` | Original structural preservation candidate being resolved. |
+| `qualifier` | 0+ | ref to `syntax.relation` | Original closure-sensitive qualifier relations or the explicitly resolved owner edge. |
+| `possessor` | 0+ | ref to `turn.lexical_span` | Aligned possessive spans present on the property nominal. |
+
+### `ground.reshape_effect_surface_qualifier`
+
+Original relation owned by a property nominal, or an aligned qualifier marker directly after it. A marker whose syntax owner differs can suppress the default while leaving the qualifier’s target unresolved.
+
+| Attribute | Cardinality | Type | Meaning |
+| --- | --- | --- | --- |
+| `turn` | 1 | ref to `turn.input` | Current turn containing the directive, source and qualifiers. |
+| `content` | 1 | ref to `syntax.nominal` | Original property or change nominal whose ownership is in question. |
+| `edge` | 1 | ref to `syntax.relation` | Original relation with the owned or adjacent qualifier. |
