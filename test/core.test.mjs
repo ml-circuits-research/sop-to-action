@@ -1,7 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseSop, formatSop, readVal, attrFirst } from '../src/core/sop.mjs';
+import { parseSop, formatSop, readVal, attrFirst, attrValues } from '../src/core/sop.mjs';
 import { Circuit } from '../src/core/circuit.mjs';
+
+test('attribute reads use declared own values, including explicit prototype-named attributes', () => {
+  const [wire] = parseSop('@record fixture label="value"');
+  for (const name of ['constructor', 'toString', '__proto__', 'missing']) {
+    assert.deepEqual(attrValues(wire, name), []);
+  }
+  const inherited = { id: 'inherited', type: 'fixture', attrs: Object.create({ label: ['"inherited"'] }) };
+  assert.deepEqual(attrValues(inherited, 'label'), []);
+  const explicit = { id: 'explicit', type: 'fixture', attrs: { constructor: ['"declared"'] } };
+  assert.deepEqual(attrValues(explicit, 'constructor'), ['declared']);
+});
 
 test('SOP Lang v1.1 parser handles # inside atoms, quoted escapes, refs, vars, and repeated keys', () => {
   const input = `

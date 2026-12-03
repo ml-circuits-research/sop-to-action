@@ -164,7 +164,7 @@ export function formatSop(wires) {
 
 /** Extract decoded plain string/atom/ref values for an attribute on a wire. */
 export function attrValues(wire, key) {
-  const rawList = wire?.attrs?.[key];
+  const rawList = wire?.attrs && Object.hasOwn(wire.attrs, key) ? wire.attrs[key] : undefined;
   if (!rawList?.length) return [];
   return rawList.map((raw) => readVal(raw).v);
 }
