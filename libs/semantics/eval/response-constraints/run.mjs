@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { attrFirst as field, attrValues, parseSop } from '../../../kernel/src/sop.mjs';
 import { interpretSemanticGoals } from '../../src/interpret-goals.mjs';
-import { loadNaturalDialogues } from '../natural-dialogues/inputs.mjs';
+import { loadNativeDialogues } from '../natural-dialogues/native-inputs.mjs';
 
-const source = await loadNaturalDialogues();
+const source = await loadNativeDialogues();
 const expected = new Map();
 // Reviewed output forms by one-based ordinal in the frozen syntax replay.
 for (const [value, ordinals] of [

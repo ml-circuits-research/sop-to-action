@@ -4,13 +4,14 @@ import { readFileSync } from 'node:fs';
 import { isDeepStrictEqual, parseArgs } from 'node:util';
 import { attrFirst as field, attrValues, formatSop, parseSop } from '../../../kernel/src/sop.mjs';
 import { interpretSemanticGoals } from '../../src/interpret-goals.mjs';
-import { loadNaturalDialogues } from '../natural-dialogues/inputs.mjs';
+import { loadNativeDialogues } from '../natural-dialogues/native-inputs.mjs';
 import { assertSameNativeResult, measure, nativeSyntax, selectNativeInput, SyntaxOnlyError } from './audit.mjs';
 
-const { values: options } = parseArgs({ options: { holdout: { type: 'string' } } });
-const { conversations, metadata } = options.holdout
+const { values: options } = parseArgs({ options: { holdout: { type: 'string' }, percent: { type: 'string' }, seed: { type: 'string' } } });
+if (options.holdout && (options.percent || options.seed)) throw new Error('A holdout already has a sample binding');
+const { conversations, metadata, provenance } = options.holdout
   ? await (await import('../natural-dialogues/holdout.mjs')).loadSemanticHoldout(options.holdout)
-  : await loadNaturalDialogues();
+  : loadNativeDialogues({ percent: Number(options.percent ?? 100), seed: options.seed });
 const counters = () => ({
   conversations: 0, turns: 0, explicitTypedSelectionMatches: 0, rawTurnAttributeRejected: 0,
   suppliedPassageRejected: 0, forgedSpanRejected: 0, sameNativeClassificationWithoutIdentity: 0,
@@ -107,7 +108,7 @@ if (!metadata) {
   assert.equal(ordinal, 1358);
 }
 assert.equal(ordinal, conversations.reduce((count, item) => count + item.rows.length, 0));
-const [compressed, unpacked] = readFileSync(new URL('../natural-dialogues/inputs.sha256', import.meta.url), 'utf8').trim().split('\n');
+const [compressed, unpacked] = provenance?.source ?? [];
 const singleMatrixEvidenceDigest = singleMatrixDigest.digest('hex');
 if (!metadata && !failures.length) {
   const reference = JSON.parse(readFileSync(new URL('./single-matrix-receipt.json', import.meta.url), 'utf8'));
@@ -115,7 +116,7 @@ if (!metadata && !failures.length) {
   assert.equal(singleMatrixEvidenceDigest, reference.singleMatrixEvidenceDigest);
 }
 console.log(JSON.stringify({
-  replay: { conversations: conversations.length, turns: ordinal, ...(metadata ?? { digests: { compressed, unpacked } }) },
+  replay: { conversations: conversations.length, turns: ordinal, ...(provenance && { nativePack: provenance.sha256 }), ...(metadata ?? { digests: { compressed, unpacked } }) },
   projectionDigest: digest.digest('hex'), singleMatrixEvidenceDigest, all, byPool, failures,
 }, null, 2));
 if (failures.length) process.exitCode = 1;

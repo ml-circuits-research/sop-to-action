@@ -7,7 +7,7 @@ import { parseArgs } from 'node:util';
 import { readPool, sampleCases } from '../../../../eval/external/sample.mjs';
 import { loadSyntaxSnapshot, recordingSyntaxReader, replaySyntaxReader } from '../../../../eval/external/syntax-snapshot.mjs';
 import { createNluReader } from '../../../../src/nlu/reader.mjs';
-import { loadNaturalDialogues } from './inputs.mjs';
+import { loadNativeDialogues } from './native-inputs.mjs';
 
 const pool = 'wildchat-1m';
 const root = new URL('../../../../.cache/semantic-holdouts/', import.meta.url);
@@ -15,7 +15,7 @@ const root = new URL('../../../../.cache/semantic-holdouts/', import.meta.url);
 async function selection(percent, sampleSeed) {
   assert.match(sampleSeed, /^[a-zA-Z0-9_.-]{1,80}$/u);
   const { cases, manifestDigest } = readPool(pool);
-  const frozen = await loadNaturalDialogues();
+  const frozen = await loadNativeDialogues();
   const excluded = new Set(frozen.conversations.filter(c => c.pool === pool).map(c => c.id));
   const eligible = cases.filter(c => !excluded.has(c.id));
   const selected = sampleCases(eligible, percent, sampleSeed);

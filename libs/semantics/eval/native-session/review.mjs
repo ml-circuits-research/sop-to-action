@@ -3,9 +3,9 @@ import { chmodSync, mkdirSync, writeFileSync } from 'node:fs';
 import { formatSop, parseSop } from '../../../kernel/src/sop.mjs';
 import { openConversationHistory } from '../../../memory/src/history.mjs';
 import { createNativeSemanticSession } from '../../src/native-session.mjs';
-import { loadNaturalDialogues } from '../natural-dialogues/inputs.mjs';
+import { loadNativeDialogues } from '../natural-dialogues/native-inputs.mjs';
 
-const { conversations } = await loadNaturalDialogues();
+const { conversations } = await loadNativeDialogues();
 const history = openConversationHistory();
 const strata = new Map();
 const hash = text => createHash('sha256').update(text).digest('hex');

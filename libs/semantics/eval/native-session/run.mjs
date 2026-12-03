@@ -3,13 +3,15 @@ import { createHash } from 'node:crypto';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { parseArgs } from 'node:util';
 import { attrFirst, formatSop, parseSop } from '../../../kernel/src/sop.mjs';
 import { openConversationHistory } from '../../../memory/src/history.mjs';
 import { createNativeSemanticSession } from '../../src/native-session.mjs';
 import { verifyContext } from './audit.mjs';
-import { loadNaturalDialogues } from '../natural-dialogues/inputs.mjs';
+import { loadNativeDialogues } from '../natural-dialogues/native-inputs.mjs';
 
-const { conversations } = await loadNaturalDialogues();
+const { values } = parseArgs({ options: { percent: { type: 'string' }, seed: { type: 'string' } } });
+const { conversations, metadata, provenance } = loadNativeDialogues({ percent: Number(values.percent ?? 100), seed: values.seed });
 const directory = mkdtempSync(join(tmpdir(), 'olivaw-native-session-gate-'));
 const memory = openConversationHistory();
 const disk = openConversationHistory({ storage: 'sqlite', path: join(directory, 'eval.sqlite') });
@@ -86,4 +88,5 @@ try {
   rmSync(directory, { recursive: true, force: true });
 }
 console.log(JSON.stringify({ corpus: 'frozen natural dialogue syntax', prefix: 'previous native user circuits only',
+  nativePack: provenance.sha256, ...(metadata && { sample: metadata }),
   digest: hash.digest('hex'), all, byPool }, null, 2));

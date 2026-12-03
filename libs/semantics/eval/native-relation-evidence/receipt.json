@@ -1,0 +1,245 @@
+{
+  "corpus": "frozen natural dialogue syntax",
+  "context": "earlier native user readings only",
+  "inputs": {
+    "nativePack": "111796b4242ad7bd8d56500e6b02cfb147106818c86a1bfb1ddfd6768845c0f5",
+    "compressed": "1421814177721ea5f9a15a94f1069cd56456cac230a77997d37f4b802c866658",
+    "uncompressed": "98e8ca79c056c57ff0e042be3ef123ff4e0f32297758ef360946a06b8c932b71",
+    "browserSqlite": "1057a0ca6977596c7ec8beb1b4371013d23b79540a7708f0d105a27cad096d84"
+  },
+  "controls": [
+    "same aliases with no graph edges",
+    "ordinary native session without a knowledge store"
+  ],
+  "all": {
+    "sqlite": {
+      "conversations": 631,
+      "turns": 1358,
+      "rootPreservingTurns": 1358,
+      "replayedTurns": 1358,
+      "turnsWithScope": 1,
+      "scopes": 1,
+      "directRequests": 1,
+      "historicalRequests": 0,
+      "verifiedEdges": 0,
+      "assessments": {
+        "supported": 0,
+        "tied": 0,
+        "open": 1
+      },
+      "receiptReasons": {
+        "ambiguous_label": 1
+      },
+      "openScopeReasons": {
+        "ambiguous_label": 1
+      }
+    },
+    "noEdge": {
+      "conversations": 631,
+      "turns": 1358,
+      "rootPreservingTurns": 1358,
+      "replayedTurns": 1358,
+      "turnsWithScope": 1,
+      "scopes": 1,
+      "directRequests": 1,
+      "historicalRequests": 0,
+      "verifiedEdges": 0,
+      "assessments": {
+        "supported": 0,
+        "tied": 0,
+        "open": 1
+      },
+      "receiptReasons": {
+        "ambiguous_label": 1
+      },
+      "openScopeReasons": {
+        "ambiguous_label": 1
+      }
+    },
+    "nativeDenominator": {
+      "turnsWithLexemeHead": 4,
+      "turnsWithDirectlyOwnedLexemeHead": 1,
+      "lexemeHeads": 4,
+      "directlyOwnedLexemeHeads": 1,
+      "ownership": {
+        "direct_goal_port": 1,
+        "no_goal_on_turn": 2,
+        "port_of_non_goal_clause": 1
+      },
+      "directlyOwnedShapes": {
+        "outgoing_of": 1
+      },
+      "otherShapes": {
+        "outgoing_of": 1,
+        "incoming_relation": 1,
+        "outgoing_other_or_unmarked": 1
+      },
+      "directMissReasons": {}
+    }
+  },
+  "byPool": {
+    "fixed": {
+      "sqlite": {
+        "conversations": 27,
+        "turns": 340,
+        "rootPreservingTurns": 340,
+        "replayedTurns": 340,
+        "turnsWithScope": 1,
+        "scopes": 1,
+        "directRequests": 1,
+        "historicalRequests": 0,
+        "verifiedEdges": 0,
+        "assessments": {
+          "supported": 0,
+          "tied": 0,
+          "open": 1
+        },
+        "receiptReasons": {
+          "ambiguous_label": 1
+        },
+        "openScopeReasons": {
+          "ambiguous_label": 1
+        }
+      },
+      "noEdge": {
+        "conversations": 27,
+        "turns": 340,
+        "rootPreservingTurns": 340,
+        "replayedTurns": 340,
+        "turnsWithScope": 1,
+        "scopes": 1,
+        "directRequests": 1,
+        "historicalRequests": 0,
+        "verifiedEdges": 0,
+        "assessments": {
+          "supported": 0,
+          "tied": 0,
+          "open": 1
+        },
+        "receiptReasons": {
+          "ambiguous_label": 1
+        },
+        "openScopeReasons": {
+          "ambiguous_label": 1
+        }
+      },
+      "nativeDenominator": {
+        "turnsWithLexemeHead": 1,
+        "turnsWithDirectlyOwnedLexemeHead": 1,
+        "lexemeHeads": 1,
+        "directlyOwnedLexemeHeads": 1,
+        "ownership": {
+          "direct_goal_port": 1
+        },
+        "directlyOwnedShapes": {
+          "outgoing_of": 1
+        },
+        "otherShapes": {},
+        "directMissReasons": {}
+      }
+    },
+    "wildbench-100": {
+      "sqlite": {
+        "conversations": 10,
+        "turns": 16,
+        "rootPreservingTurns": 16,
+        "replayedTurns": 16,
+        "turnsWithScope": 0,
+        "scopes": 0,
+        "directRequests": 0,
+        "historicalRequests": 0,
+        "verifiedEdges": 0,
+        "assessments": {
+          "supported": 0,
+          "tied": 0,
+          "open": 0
+        },
+        "receiptReasons": {},
+        "openScopeReasons": {}
+      },
+      "noEdge": {
+        "conversations": 10,
+        "turns": 16,
+        "rootPreservingTurns": 16,
+        "replayedTurns": 16,
+        "turnsWithScope": 0,
+        "scopes": 0,
+        "directRequests": 0,
+        "historicalRequests": 0,
+        "verifiedEdges": 0,
+        "assessments": {
+          "supported": 0,
+          "tied": 0,
+          "open": 0
+        },
+        "receiptReasons": {},
+        "openScopeReasons": {}
+      },
+      "nativeDenominator": {
+        "turnsWithLexemeHead": 0,
+        "turnsWithDirectlyOwnedLexemeHead": 0,
+        "lexemeHeads": 0,
+        "directlyOwnedLexemeHeads": 0,
+        "ownership": {},
+        "directlyOwnedShapes": {},
+        "otherShapes": {},
+        "directMissReasons": {}
+      }
+    },
+    "wildchat-1m": {
+      "sqlite": {
+        "conversations": 594,
+        "turns": 1002,
+        "rootPreservingTurns": 1002,
+        "replayedTurns": 1002,
+        "turnsWithScope": 0,
+        "scopes": 0,
+        "directRequests": 0,
+        "historicalRequests": 0,
+        "verifiedEdges": 0,
+        "assessments": {
+          "supported": 0,
+          "tied": 0,
+          "open": 0
+        },
+        "receiptReasons": {},
+        "openScopeReasons": {}
+      },
+      "noEdge": {
+        "conversations": 594,
+        "turns": 1002,
+        "rootPreservingTurns": 1002,
+        "replayedTurns": 1002,
+        "turnsWithScope": 0,
+        "scopes": 0,
+        "directRequests": 0,
+        "historicalRequests": 0,
+        "verifiedEdges": 0,
+        "assessments": {
+          "supported": 0,
+          "tied": 0,
+          "open": 0
+        },
+        "receiptReasons": {},
+        "openScopeReasons": {}
+      },
+      "nativeDenominator": {
+        "turnsWithLexemeHead": 3,
+        "turnsWithDirectlyOwnedLexemeHead": 0,
+        "lexemeHeads": 3,
+        "directlyOwnedLexemeHeads": 0,
+        "ownership": {
+          "no_goal_on_turn": 2,
+          "port_of_non_goal_clause": 1
+        },
+        "directlyOwnedShapes": {},
+        "otherShapes": {
+          "outgoing_of": 1,
+          "incoming_relation": 1,
+          "outgoing_other_or_unmarked": 1
+        },
+        "directMissReasons": {}
+      }
+    }
+  }
+}

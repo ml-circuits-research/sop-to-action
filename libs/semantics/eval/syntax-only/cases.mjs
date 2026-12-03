@@ -163,8 +163,8 @@ function runCase(item) {
 }
 
 async function selectedCases() {
-  const { loadNaturalDialogues } = await import('../natural-dialogues/inputs.mjs');
-  const { conversations } = await loadNaturalDialogues();
+  const { loadNativeDialogues } = await import('../natural-dialogues/native-inputs.mjs');
+  const { conversations } = await loadNativeDialogues();
   const source = conversations.filter(({ pool, id }) => pool === 'fixed'
     && !/^## Source\s*$/mu.test(readFileSync(new URL(id + '/chat.md', publicCases), 'utf8')));
   const strata = new Map();
@@ -172,14 +172,12 @@ async function selectedCases() {
   const seen = new Set();
   const selected = [];
   const candidates = source.flatMap(({ id: scenario, rows }) => {
-    let position = 1;
     const earlier = [];
-    return rows.map(({ parse, assistant }, index) => {
+    return rows.map(({ parse, position }, index) => {
       const current = { position, speaker: 'user', syntax: parseNative(parse.sop ?? '') };
       const criteria = acceptance(current.syntax);
       const prior = earlier.slice(-contextLimit);
       const round = index + 1;
-      position += assistant === null ? 1 : 2;
       if (current.syntax.length) earlier.push(current);
       return { scenario, round, prior, current, criteria, stratum: criteria.structure + (prior.length ? '/context' : '/initial'),
         signature: signature(current.syntax), score: hash([policy, scenario, round]) };
