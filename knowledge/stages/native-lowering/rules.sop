@@ -1,0 +1,63 @@
+@native_lowering.signature graph.rule
+  when="plan.refinement_receipt refinement=?refinement turn=?turn"
+  when="plan.goal_refinement id=?refinement turn=?turn status=refined obligation=?obligation method=?method step=?step"
+  when="plan.declarative_read_step id=?step obligation=?obligation turn=?turn"
+  when="lower.native_signature id=?signature method=?method purity=local_projection"
+  emit="ground.native_lowering_match ref.refinement=?refinement ref.obligation=?obligation ref.turn=?turn ref.step=?step ref.signature=?signature"
+
+@native_lowering.text_argument graph.rule stage=1
+  when="ground.native_lowering_match step=?step signature=?signature"
+  when="lower.native_port id=?port signature=?signature kind=string source_slot=?slot"
+  when="plan.declarative_read_step id=?step count.field.var.slot=1 field.var.slot=?value"
+  emit="lower.invocation_argument ref.port=?port ref.step=?step string.text=?value"
+
+@native_lowering.reference_argument graph.rule stage=1
+  when="ground.native_lowering_match step=?step signature=?signature"
+  when="lower.native_port id=?port signature=?signature kind=reference source_slot=?slot"
+  when="plan.declarative_read_step id=?step different.count.field.var.slot=0 all.field.var.slot=?values"
+  emit="lower.invocation_argument ref.port=?port ref.step=?step refs.reference=?values"
+
+@native_lowering.destination graph.rule stage=1
+  when="ground.native_lowering_match step=?step obligation=?obligation turn=?turn"
+  when="plan.declarative_read_step id=?step scope=?scope value_demand=?demand result_role=?role"
+  emit="lower.observation_destination ref.step=?step ref.obligation=?obligation ref.turn=?turn ref.scope=?scope ref.value_demand=?demand result_role=?role"
+
+@native_lowering.invocation graph.rule stage=2
+  when="ground.native_lowering_match refinement=?refinement step=?step obligation=?obligation turn=?turn signature=?signature"
+  when="lower.observation_destination id=?destination step=?step obligation=?obligation turn=?turn"
+  collect="lower.native_port signature=?signature min_count=1 as=?ports"
+  collect="lower.invocation_argument step=?step inside.port=?ports min_count=1 as=?arguments"
+  emit="lower.local_invocation ref.signature=?signature ref.refinement=?refinement ref.obligation=?obligation ref.step=?step ref.turn=?turn refs.argument=?arguments ref.destination=?destination"
+
+@native_lowering.lowered graph.rule stage=3
+  when="lower.local_invocation id=?invocation refinement=?refinement obligation=?obligation turn=?turn"
+  emit="lower.refinement_disposition ref.refinement=?refinement ref.obligation=?obligation ref.turn=?turn ref.invocation=?invocation status=lowered"
+
+@native_lowering.pending graph.rule stage=3
+  when="plan.refinement_receipt refinement=?refinement turn=?turn"
+  when="plan.goal_refinement id=?refinement turn=?turn obligation=?obligation status=pending reason=?reason"
+  emit="lower.refinement_disposition ref.refinement=?refinement ref.obligation=?obligation ref.turn=?turn status=pending reason=?reason"
+
+@native_lowering.unsupported graph.rule stage=3
+  when="plan.refinement_receipt refinement=?refinement turn=?turn"
+  when="plan.goal_refinement id=?refinement turn=?turn obligation=?obligation status=refined method=?method"
+  unless="lower.native_signature method=?method"
+  emit="lower.refinement_disposition ref.refinement=?refinement ref.obligation=?obligation ref.turn=?turn status=unsupported_method"
+
+@native_lowering.empty graph.rule stage=4
+  when="plan.refinement_receipt id=?receipt turn=?turn status=?status inside.status=\"missing_syntax no_licensed_goal\""
+  emit="lower.lowering_receipt ref.refinement=?receipt ref.turn=?turn status=?status"
+
+@native_lowering.same_status graph.rule stage=4
+  when="plan.refinement_receipt id=?receipt turn=?turn"
+  when="lower.refinement_disposition turn=?turn status=?status"
+  unless="lower.refinement_disposition turn=?turn different.status=?status"
+  collect="lower.refinement_disposition turn=?turn as=?dispositions"
+  emit="lower.lowering_receipt ref.refinement=?receipt ref.turn=?turn status=?status refs.disposition=?dispositions"
+
+@native_lowering.mixed graph.rule stage=4
+  when="plan.refinement_receipt id=?receipt turn=?turn"
+  when="lower.refinement_disposition turn=?turn status=?one"
+  when="lower.refinement_disposition turn=?turn different.status=?one"
+  collect="lower.refinement_disposition turn=?turn as=?dispositions"
+  emit="lower.lowering_receipt ref.refinement=?receipt ref.turn=?turn status=mixed refs.disposition=?dispositions"
