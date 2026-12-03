@@ -166,3 +166,16 @@ test('an indexed spelling alias does not inherit an exact curated grant by predi
   assert.deepEqual(a2.propertyCandidates.map(wire => field(wire, 'reason')), ['direction_unlicensed']);
   assert.equal(a2.propertyCatalogSelection.sources[0].ordinal, 0);
 });
+
+test('same-head curated rows preserve distinct property tuples and dedupe exact duplicates deterministically', async () => {
+  const { mergeNativePropertyDeclarations } = await import('../../src/native-property-catalog.mjs');
+  const declaration = (id, predicate, source = 'wikidata5m') => ({
+    id, type: 'relation.lexeme', attrs: { head: ['"motto"'], predicate: ['"' + predicate + '"'],
+      namespace: ['"http://www.wikidata.org/entity/"'], source: [source] },
+  });
+  const curated = [declaration('z.curated', 'P1451'), declaration('b.curated', 'P1546'), declaration('a.curated', 'P1451')];
+  const indexed = [declaration('a.indexed', 'P1451'), declaration('b.indexed', 'P1546', 'another_source')];
+  const merged = mergeNativePropertyDeclarations(curated, indexed);
+  assert.deepEqual(merged.map(wire => wire.id), ['a.curated', 'b.curated', 'b.indexed']);
+  assert.deepEqual(mergeNativePropertyDeclarations(curated.toReversed(), indexed.toReversed()), merged);
+});

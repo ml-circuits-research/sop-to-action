@@ -7,7 +7,7 @@ import { attrFirst, attrValues, parseSop } from '../../kernel/src/sop.mjs';
 import { semanticGoalCircuits } from './goal-circuits.mjs';
 import { nativeSemanticStrategy } from './native-strategies.mjs';
 import { interpretSemanticGoals } from './interpret-goals.mjs';
-import { curatedNativePropertyLexicon as lexicon, selectNativeProperties } from './native-property-catalog.mjs';
+import { curatedNativePropertyLexicon as lexicon, mergeNativePropertyDeclarations, selectNativeProperties } from './native-property-catalog.mjs';
 import { projectParticipantOptions } from './participant-options.mjs';
 import { dataArray, dataValue } from './syntax-goals.mjs';
 
@@ -19,6 +19,8 @@ const extendedShapes = read('native-relation-evidence/extended-shapes');
 const referentialPolicy = read('participant-options/catalog').filter(({ type }) =>
   type === 'sem.participant_reference_form' || type === 'sem.participant_excluded_heads');
 const knowledge = [...lexicon, ...policy];
+const canonicalCuratedIds = new Set(mergeNativePropertyDeclarations(lexicon, []).map(wire => wire.id));
+const curatedExact = lexicon.filter(wire => canonicalCuratedIds.has(wire.id));
 const demandRules = [...rules('scope'), ...rules('request')];
 const resolutionRules = rules('resolve');
 const propertyRules = rules('property-classification');
@@ -210,7 +212,7 @@ export function projectNativeRelationEvidence(source, { knowledgeStore, priorFra
   const selection = propertyCatalog
     ? selectNativeProperties(attrValues(base.outcome, 'syntax').map(id => base.circuit.get(id)), knowledgeStore?.sopCatalog)
     : undefined;
-  const selected = selection?.selected ?? lexicon;
+  const selected = selection?.selected ?? curatedExact;
   const inventory = [...selected, ...policy, ...(propertyShapes ? extendedShapes : [])];
   const declarations = new Map(selected.map(wire => [wire.id, wire]));
   const seed = [...wires, ...inventory, ...referentialPolicy.filter(({ id }) => !base.circuit.get(id))];
@@ -219,7 +221,7 @@ export function projectNativeRelationEvidence(source, { knowledgeStore, priorFra
   const allRequests = proposals.filter(({ type }) => type === requestType);
   const applicableGrants = selection?.orientations(new Set(proposedScopes.map(wire => attrFirst(wire, 'lexeme')))) ?? [];
   const routeInput = [...proposedScopes, ...allRequests, ...selected, ...propertyRoutes, ...applicableGrants];
-  const classified = selection && proposedScopes.length
+  const classified = proposedScopes.length
     ? runGraphProgram(routeInput, propertyRules, { addressScope: 'native_property_classification' }).firings
       .flatMap(firing => firing.produced)
     : [];
@@ -227,7 +229,7 @@ export function projectNativeRelationEvidence(source, { knowledgeStore, priorFra
   const directed = new Map(classified.filter(wire => wire.type === 'ground.native_property_read_route')
     .map(wire => [attrFirst(wire, 'scope'), attrFirst(wire, 'orientation')]));
   const usedGrants = new Set();
-  const scopes = proposedScopes.filter(scope => !selection || directed.has(scope.id)).map(scope => {
+  const scopes = proposedScopes.filter(scope => directed.has(scope.id)).map(scope => {
     const grant = directed.get(scope.id);
     if (!grant) return scope;
     usedGrants.add(grant);
@@ -235,8 +237,8 @@ export function projectNativeRelationEvidence(source, { knowledgeStore, priorFra
   });
   const activeScopeIds = new Set(scopes.map(wire => wire.id));
   const requests = allRequests.filter(wire => activeScopeIds.has(attrFirst(wire, 'scope')));
-  const candidates = classified.filter(wire => wire.type === candidateType);
-  const intents = classified.filter(wire => wire.type === 'ground.native_property_probe_intent');
+  const candidates = selection ? classified.filter(wire => wire.type === candidateType) : [];
+  const intents = selection ? classified.filter(wire => wire.type === 'ground.native_property_probe_intent') : [];
   const used = new Set([...scopes, ...candidates].flatMap(wire => [...attrValues(wire, 'lexeme'), ...attrValues(wire, 'policy')]));
   const declarationsUsed = inventory.filter(({ id }) => used.has(id));
   const projected = [...declarationsUsed, ...applicableGrants.filter(({ id }) => usedGrants.has(id)), ...scopes, ...requests];
