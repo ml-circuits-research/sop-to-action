@@ -1,0 +1,168 @@
+{
+  "replay": {
+    "conversations": 631,
+    "turns": 1358,
+    "digests": {
+      "compressed": "1421814177721ea5f9a15a94f1069cd56456cac230a77997d37f4b802c866658",
+      "unpacked": "98e8ca79c056c57ff0e042be3ef123ff4e0f32297758ef360946a06b8c932b71"
+    }
+  },
+  "projectionDigests": {
+    "canonical": "50449e225826b5898e3be53ca6f97ec3b80ad3ae2c0d2ca0c708c14860d87297",
+    "fallback": "9dac7c321e3cb734b4f4ed01c13a3487641970a848ba9cfc7b7a47249346e8b2"
+  },
+  "all": {
+    "conversations": 631,
+    "turns": 1358,
+    "canonicalRoots": 214,
+    "fallbackRoots": 233,
+    "recoveredTurns": 19,
+    "identicalTurns": 1339
+  },
+  "byPool": {
+    "fixed": {
+      "conversations": 27,
+      "turns": 340,
+      "canonicalRoots": 72,
+      "fallbackRoots": 75,
+      "recoveredTurns": 3,
+      "identicalTurns": 337
+    },
+    "wildbench-100": {
+      "conversations": 10,
+      "turns": 16,
+      "canonicalRoots": 0,
+      "fallbackRoots": 0,
+      "recoveredTurns": 0,
+      "identicalTurns": 16
+    },
+    "wildchat-1m": {
+      "conversations": 594,
+      "turns": 1002,
+      "canonicalRoots": 142,
+      "fallbackRoots": 158,
+      "recoveredTurns": 16,
+      "identicalTurns": 986
+    }
+  },
+  "failures": [],
+  "argumentEvidence": {
+    "all": {
+      "turns": 1358,
+      "unchangedRoots": 233,
+      "enrichedTurns": 15,
+      "recoveredTurns": 19,
+      "subject": 2,
+      "complement": 15,
+      "heads": 17,
+      "modifiers": 16,
+      "directlyTraced": 33,
+      "unclassifiedDependents": 21,
+      "availableSubordinateSpans": 79,
+      "baselineSubordinateTraces": 28,
+      "enrichedSubordinateTraces": 61
+    },
+    "byPool": {
+      "fixed": {
+        "turns": 340,
+        "unchangedRoots": 75,
+        "enrichedTurns": 2,
+        "recoveredTurns": 3,
+        "subject": 0,
+        "complement": 2,
+        "heads": 2,
+        "modifiers": 1,
+        "directlyTraced": 3,
+        "unclassifiedDependents": 3,
+        "availableSubordinateSpans": 7,
+        "baselineSubordinateTraces": 3,
+        "enrichedSubordinateTraces": 6
+      },
+      "wildbench-100": {
+        "turns": 16,
+        "unchangedRoots": 0,
+        "enrichedTurns": 0,
+        "recoveredTurns": 0,
+        "subject": 0,
+        "complement": 0,
+        "heads": 0,
+        "modifiers": 0,
+        "directlyTraced": 0,
+        "unclassifiedDependents": 0,
+        "availableSubordinateSpans": 0,
+        "baselineSubordinateTraces": 0,
+        "enrichedSubordinateTraces": 0
+      },
+      "wildchat-1m": {
+        "turns": 1002,
+        "unchangedRoots": 158,
+        "enrichedTurns": 13,
+        "recoveredTurns": 16,
+        "subject": 2,
+        "complement": 13,
+        "heads": 15,
+        "modifiers": 15,
+        "directlyTraced": 30,
+        "unclassifiedDependents": 18,
+        "availableSubordinateSpans": 72,
+        "baselineSubordinateTraces": 25,
+        "enrichedSubordinateTraces": 55
+      }
+    },
+    "interventions": {
+      "complement_modifiers": {
+        "subject": 0,
+        "complement": 1,
+        "heads": 1,
+        "modifiers": 2,
+        "directlyTraced": 3,
+        "unclassifiedDependents": 1,
+        "availableSubordinateSpans": 5,
+        "baselineSubordinateTraces": 2,
+        "enrichedSubordinateTraces": 5
+      },
+      "repeated_words_stay_with_original_role": {
+        "subject": 1,
+        "complement": 1,
+        "heads": 2,
+        "modifiers": 4,
+        "directlyTraced": 6,
+        "unclassifiedDependents": 1,
+        "availableSubordinateSpans": 8,
+        "baselineSubordinateTraces": 2,
+        "enrichedSubordinateTraces": 8
+      },
+      "same_address_across_roles_abstains": {
+        "subject": 0,
+        "complement": 0,
+        "heads": 0,
+        "modifiers": 0,
+        "directlyTraced": 0,
+        "unclassifiedDependents": 1,
+        "availableSubordinateSpans": 5,
+        "baselineSubordinateTraces": 2,
+        "enrichedSubordinateTraces": 2
+      },
+      "relation_target_stays_unattributed": {
+        "subject": 1,
+        "complement": 0,
+        "heads": 1,
+        "modifiers": 2,
+        "directlyTraced": 3,
+        "unclassifiedDependents": 1,
+        "availableSubordinateSpans": 8,
+        "baselineSubordinateTraces": 2,
+        "enrichedSubordinateTraces": 5
+      }
+    },
+    "projectionDigest": "bd4ca9ffc6421e324e239244fbeb50d8218dc75ecb6f988e23dc794691dd5c97",
+    "privateReview": {
+      "eligible": 2,
+      "selected": 2,
+      "digests": {
+        "blind-packet.json": "9b518c1592d4e0c9fcd8b8798e169a49796cbefff9ab72dd718bfc1f8f5f5e7f",
+        "blind-key.json": "aa64862968d5dc107d1125267c1d85686b75888f73b1b325a331a3f9c927e4f4"
+      }
+    }
+  }
+}

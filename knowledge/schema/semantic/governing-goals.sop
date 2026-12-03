@@ -15,3 +15,12 @@
 @sem.governing_dependent.verb_span core.slot of=sem.governing_dependent key=verb_span kind=ref type=turn.lexical_span required=true
 @sem.governing_dependent.marker_span core.slot of=sem.governing_dependent key=marker_span kind=ref type=turn.lexical_span
 @sem.governing_dependent.role core.slot of=sem.governing_dependent key=role kind=atom enum=unclassified required=true
+@sem.governing_dependent.argument core.slot of=sem.governing_dependent key=argument kind=ref type=sem.governing_argument many=true
+
+@sem.governing_argument core.type of=sem.governing_argument closed=true
+@sem.governing_argument.turn core.slot of=sem.governing_argument key=turn kind=ref type=turn.input required=true
+@sem.governing_argument.clause core.slot of=sem.governing_argument key=clause kind=ref type=syntax.clause required=true
+@sem.governing_argument.role core.slot of=sem.governing_argument key=role kind=atom enum=subject enum=complement required=true
+@sem.governing_argument.nominal core.slot of=sem.governing_argument key=nominal kind=ref type=syntax.nominal required=true
+@sem.governing_argument.head_span core.slot of=sem.governing_argument key=head_span kind=ref type=turn.lexical_span required=true
+@sem.governing_argument.modifier_span core.slot of=sem.governing_argument key=modifier_span kind=ref type=turn.lexical_span many=true

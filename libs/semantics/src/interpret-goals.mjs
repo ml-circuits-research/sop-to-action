@@ -5,13 +5,14 @@ import { attrFirst } from '../../kernel/src/sop.mjs';
 import { projectCommandCandidates } from './command-candidate.mjs';
 import { projectCommandRoles } from './command-roles.mjs';
 import { semanticGoalCircuits } from './goal-circuits.mjs';
+import { governingArgumentType, projectGoverningArguments } from './governing-arguments.mjs';
 import { interpretGoverningSemanticGoals } from './governing-goals.mjs';
 import { projectInterpretationOutcome } from './interpretation-outcome.mjs';
 import { projectQuestionGoals } from './question-goals.mjs';
 
 const governingGoalRules = loadGraphRules(new URL('../../../knowledge/stages/governing-goals/request-goal.sop', import.meta.url));
 const outcomeType = 'sem.interpretation_outcome';
-const governingTypes = new Set(['sem.governing_request', 'sem.governing_dependent']);
+const governingTypes = new Set(['sem.governing_request', 'sem.governing_dependent', governingArgumentType]);
 
 function evidenceFirstRoles(commands) {
   const projected = projectCommandRoles(commands, { grouping: 'evidence_first' });
@@ -37,13 +38,13 @@ function projectCanonical(input, strategy, preference) {
   return summarize(projectInterpretationOutcome(projectQuestionGoals(roles)));
 }
 
-function projectGoverningFallback(input) {
+function projectGoverningFallback(input, includeArguments) {
   const canonical = projectCanonical(input, 'evidence-first');
   if (canonical.status !== 'no_licensed_goal') return canonical;
   const governing = interpretGoverningSemanticGoals(input);
   if (!governing.roots.length) return canonical;
-  const seed = [...canonical.circuit.wires.filter(wire => wire.type !== outcomeType),
-    ...governing.circuit.wires.slice(input.length)];
+  const evidence = includeArguments ? projectGoverningArguments(governing.circuit.wires) : governing.circuit.wires;
+  const seed = [...canonical.circuit.wires.filter(wire => wire.type !== outcomeType), ...evidence.slice(input.length)];
   const { wires } = runGraphProgram(seed, governingGoalRules, { addressScope: 'governing_fallback' });
   const result = summarize(projectInterpretationOutcome(wires));
   if (result.roots.length !== governing.roots.length) {
@@ -57,14 +58,14 @@ function isGoverningProjection(wire, candidateIds) {
     || (wire.type === 'sem.request_goal' && candidateIds.has(attrFirst(wire, 'candidate')));
 }
 
-function governingFallback(input) {
-  if (!input.some(wire => governingTypes.has(wire.type))) return projectGoverningFallback(input);
+function governingFallback(input, includeArguments) {
+  if (!input.some(wire => governingTypes.has(wire.type))) return projectGoverningFallback(input, includeArguments);
   // Verify previously returned governing evidence and its outcome by deriving
   // them from the same original reader circuit.
   const candidates = new Set(input.filter(wire => wire.type === 'sem.governing_request').map(wire => wire.id));
   const projected = wire => isGoverningProjection(wire, candidates);
   const original = input.filter(wire => !projected(wire));
-  const result = projectGoverningFallback(original);
+  const result = projectGoverningFallback(original, includeArguments);
   if (!isDeepStrictEqual(input.filter(projected), result.circuit.wires.slice(original.length))) {
     throw new TypeError('Invalid or conflicting governing goal projection');
   }
@@ -72,7 +73,7 @@ function governingFallback(input) {
 }
 
 export function interpretSemanticGoals(semanticCircuit, { strategy = 'evidence-first', preference } = {}) {
-  if (!['evidence-first', 'baseline', 'linguistic-frames', 'governing-fallback'].includes(strategy)) {
+  if (!['evidence-first', 'baseline', 'linguistic-frames', 'governing-fallback', 'governing-arguments'].includes(strategy)) {
     throw new TypeError('Unknown semantic goal strategy: ' + strategy);
   }
   if (strategy !== 'linguistic-frames' && preference !== undefined) {
@@ -80,5 +81,8 @@ export function interpretSemanticGoals(semanticCircuit, { strategy = 'evidence-f
   }
 
   const input = Array.isArray(semanticCircuit) ? semanticCircuit : semanticCircuit.wires;
-  return strategy === 'governing-fallback' ? governingFallback(input) : projectCanonical(input, strategy, preference);
+  if (strategy === 'governing-fallback' || strategy === 'governing-arguments') {
+    return governingFallback(input, strategy === 'governing-arguments');
+  }
+  return projectCanonical(input, strategy, preference);
 }

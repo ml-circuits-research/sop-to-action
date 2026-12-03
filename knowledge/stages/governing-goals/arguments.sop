@@ -1,0 +1,30 @@
+# Only explicit clause ports license an argument. Ambiguous nominal ownership
+# and coordinated ports are left at the syntax layer.
+@governing_argument.subject graph.rule
+  when="sem.governing_dependent turn=?turn clause=?clause"
+  when="syntax.clause id=?clause count.ellipsis=0 subject=?nominal"
+  unless="syntax.clause id=?clause complement=?nominal"
+  emit="ground.governing_argument_port ref.turn=?turn ref.clause=?clause ref.nominal=?nominal role=subject"
+
+@governing_argument.complement graph.rule
+  when="sem.governing_dependent turn=?turn clause=?clause"
+  when="syntax.clause id=?clause count.ellipsis=0 complement=?nominal"
+  unless="syntax.clause id=?clause subject=?nominal"
+  emit="ground.governing_argument_port ref.turn=?turn ref.clause=?clause ref.nominal=?nominal role=complement"
+
+@governing_argument.nominal graph.rule stage=1
+  when="ground.governing_argument_port turn=?turn clause=?clause nominal=?nominal role=?role"
+  when="syntax.nominal id=?nominal count.head=1"
+  when="turn.lexical_span id=?head turn=?turn source=?nominal field=head occurrence=1 start=?start end=?end text=?text"
+  when="turn.input id=?turn matches_slice.text=\"?start ?end ?text\""
+  unless="syntax.clause different.id=?clause subject=?nominal"
+  unless="syntax.clause different.id=?clause complement=?nominal"
+  unless="syntax.relation to=?nominal"
+  unless="syntax.coordination conjunct=?nominal"
+  collect="turn.lexical_span turn=?turn source=?nominal field=dependent as=?modifiers"
+  emit="sem.governing_argument ref.turn=?turn ref.clause=?clause role=?role ref.nominal=?nominal ref.head_span=?head refs.modifier_span=?modifiers"
+
+@governing_argument.link graph.rule stage=2
+  when="sem.governing_dependent id=?dependent turn=?turn clause=?clause count.argument=0"
+  collect="sem.governing_argument turn=?turn clause=?clause as=?arguments min_count=1"
+  update="sem.governing_dependent at=?dependent refs.argument=?arguments"

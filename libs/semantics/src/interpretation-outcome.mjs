@@ -3,6 +3,7 @@ import { Circuit } from '../../kernel/src/circuit.mjs';
 import { loadGraphRules, runGraphProgram } from '../../kernel/src/graph-rules.mjs';
 import { SchemaValidator } from '../../kernel/src/schema-validator.mjs';
 import { attrFirst, readVal } from '../../kernel/src/sop.mjs';
+import { governingArgumentType, projectGoverningArguments } from './governing-arguments.mjs';
 import { interpretGoverningSemanticGoals } from './governing-goals.mjs';
 
 const knowledgeFile = path => new URL('../../../knowledge/' + path, import.meta.url);
@@ -17,7 +18,7 @@ const validator = new SchemaValidator([
 const outcomeType = 'sem.interpretation_outcome';
 const inputType = 'ground.semantic_interpretation_input';
 const inputId = 'semantic_outcome.input';
-const governingTypes = new Set(['sem.governing_request', 'sem.governing_dependent']);
+const governingTypes = new Set(['sem.governing_request', 'sem.governing_dependent', governingArgumentType]);
 const sourceTypes = new Set([
   'turn.lexical_span', 'sem.request_goal', 'sem.command_candidate', 'sem.question_candidate', ...governingTypes,
 ]);
@@ -32,8 +33,10 @@ function validateGoverningProjection(input) {
   if (!observed.length) return;
   const original = input.filter(wire => !governingTypes.has(wire.type)
     && wire.type !== 'sem.request_goal' && wire.type !== outcomeType);
-  const expected = interpretGoverningSemanticGoals(original).circuit.wires.slice(original.length);
-  if (!isDeepStrictEqual(observed, expected)) {
+  const base = interpretGoverningSemanticGoals(original).circuit.wires;
+  const hasArguments = observed.some(wire => wire.type === governingArgumentType || wire.attrs.argument);
+  const expected = hasArguments ? projectGoverningArguments(base) : base;
+  if (!isDeepStrictEqual(observed, expected.slice(original.length))) {
     throw new TypeError('Governing goal requires the original source and dependent evidence');
   }
 }

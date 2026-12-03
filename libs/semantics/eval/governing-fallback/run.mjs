@@ -77,6 +77,11 @@ function auditPair(input, canonical, fallback, isolated) {
   return true;
 }
 
+const args = process.argv.slice(2);
+assert.ok(!args.length || isDeepStrictEqual(args, ['--argument-evidence']) || isDeepStrictEqual(args, ['--argument-evidence', '--private-evidence']));
+const argumentEvaluation = args.length ? (await import('./arguments.mjs')).startArgumentEvaluation({
+  auditCommon, privateEvidence: args.includes('--private-evidence'),
+}) : null;
 const { conversations } = await loadNaturalDialogues();
 const runtime = createDialogueSemantics({ knowledgeStore: null });
 const counts = () => ({ conversations: 0, turns: 0, canonicalRoots: 0, fallbackRoots: 0, recoveredTurns: 0, identicalTurns: 0 });
@@ -101,6 +106,7 @@ try {
         const fallback = interpretSemanticGoals(semantics, { strategy: 'governing-fallback' });
         const isolated = canonical.status === 'no_licensed_goal' ? interpretGoverningSemanticGoals(input) : null;
         const recovered = auditPair(input, canonical, fallback, isolated);
+        argumentEvaluation?.observe({ input, semantics, fallback, recovered, pool, key, row, ordinal });
         check(isDeepStrictEqual(input, semantics.wires), 'reader_mutated');
         for (const report of [all, bucket]) {
           report.turns++;
@@ -126,5 +132,6 @@ console.log(JSON.stringify({
   replay: { conversations: conversations.length, turns: ordinal, digests: { compressed, unpacked } },
   projectionDigests: Object.fromEntries(Object.entries(hashes).map(([name, hash]) => [name, hash.digest('hex')])),
   all, byPool, failures,
+  ...(argumentEvaluation ? { argumentEvidence: argumentEvaluation.summarize(failures) } : {}),
 }, null, 2));
 if (failures.length) process.exitCode = 1;

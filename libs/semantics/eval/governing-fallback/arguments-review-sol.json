@@ -1,0 +1,24 @@
+{
+  "reviewer": "Sol",
+  "packetDigest": "9b518c1592d4e0c9fcd8b8798e169a49796cbefff9ab72dd718bfc1f8f5f5e7f",
+  "reviewedTurns": 2,
+  "storedOffsetMismatches": 0,
+  "fidelityGradeImprovements": 0,
+  "cases": [
+    {
+      "case": "A1",
+      "fallback": "partial",
+      "arguments": "partial",
+      "preferred": "arguments",
+      "preferenceStrength": "slight",
+      "finding": "The explicit complement citation supports the existing grammatical attribution. The application context and ownership of a numerical constraint remain unclear."
+    },
+    {
+      "case": "A2",
+      "fallback": "partial",
+      "arguments": "partial",
+      "preferred": "arguments",
+      "finding": "The citation distinguishes two occurrences with the same spelling. The threshold sought by the question and its relationship to a qualifier remain unresolved."
+    }
+  ]
+}

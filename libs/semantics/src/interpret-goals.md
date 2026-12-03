@@ -16,10 +16,11 @@ verb, opaque tail, unresolved argument, or unanswered question.
 The supported forms come from the [command candidate rules](command-candidate.md)
 and [direct question rules](question-goals.md).
 
-| Strategy | Command evidence |
+| Strategy | Evidence |
 | --- | --- |
 | `evidence-first` (default) | Retains anchored command candidates, grammatical ports, and scope-checked attachments. An individual goal adds only the role assignments and frame hypotheses directly supported by its provenance-backed history options. |
 | `governing-fallback` | Runs `evidence-first` and tries a governing-clause hypothesis only for `no_licensed_goal` turns. |
+| `governing-arguments` | Extends `governing-fallback` with source-verified grammatical ports on recovered dependent clauses. |
 | `baseline` | Keeps the grammatical evidence and command goals with an empty linguistic frame catalog. |
 | `linguistic-frames` | Adds the [default linguistic catalog](command-roles.md) wherever applicable, including role candidates, open requirements, and eligible history options. This strategy accepts a local interpretive `preference`. |
 
@@ -31,6 +32,13 @@ unclassified. The fallback preserves the canonical result when it has a goal,
 has no saved syntax, or lacks governing evidence. Outcome validation reruns the
 governing rules on the original reader evidence for circuits carrying governing
 proofs. This adds one governing pass on recovered turns.
+
+With `governing-arguments`, each recovered dependent can cite a
+`sem.governing_argument` for an overt subject or complement. An argument
+links its clause and nominal to the original head span and any modifier spans
+owned by that nominal. Shared, coordinated, or elliptical arguments remain
+syntax evidence. The argument's role names its grammatical slot. The
+dependent's role remains unclassified.
 
 An evidence-first command goal cites the installed `sem.command_goal_grouping`
 policy. Its history options also link the specific role, source, and witness
