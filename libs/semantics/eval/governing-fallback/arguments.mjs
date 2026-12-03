@@ -4,7 +4,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { Circuit } from '../../../kernel/src/circuit.mjs';
 import { attrFirst as field, attrValues, formatSop, readVal } from '../../../kernel/src/sop.mjs';
 import { createDialogueSemantics } from '../../src/dialogue.mjs';
-import { interpretSemanticGoals } from '../../src/interpret-goals.mjs';
+import { interpretLegacySemanticGoals } from '../../src/interpret-legacy-goals.mjs';
 import { GateError } from '../governing-goals/audit.mjs';
 import { argumentReviewEntry, writeArgumentPacket } from './arguments-packet.mjs';
 
@@ -131,8 +131,8 @@ function controlled(auditCommon) {
     const conversation = runtime.createConversation('governing-arguments-control:' + ordinal++);
     const { semantics } = conversation.turn({ text, parse: { status: 'parsed', candidateCount: 1, sop: syntax.join('\n') } });
     const input = structuredClone(semantics.wires);
-    const bare = interpretSemanticGoals(input, { strategy: 'governing-fallback' });
-    const enriched = interpretSemanticGoals(input, strategy);
+    const bare = interpretLegacySemanticGoals(input, { strategy: 'governing-fallback' });
+    const enriched = interpretLegacySemanticGoals(input, strategy);
     auditCommon(input, enriched);
     const measured = audit(input, bare, enriched);
     assert.equal(enriched.roots.length, 1, name);
@@ -206,7 +206,7 @@ export function startArgumentEvaluation({ auditCommon, privateEvidence }) {
   const eligible = [];
   return {
     observe({ input, semantics, fallback, recovered, pool, key, row, ordinal }) {
-      const enriched = interpretSemanticGoals(semantics, strategy);
+      const enriched = interpretLegacySemanticGoals(semantics, strategy);
       auditCommon(input, enriched);
       const measured = audit(input, fallback, enriched);
       if (!recovered) check(measured.heads === 0, 'enrichment_outside_fallback_scope');

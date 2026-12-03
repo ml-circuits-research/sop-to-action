@@ -1,0 +1,35 @@
+@sem.participant_frame core.type of=sem.participant_frame closed=true
+@sem.participant_frame.key core.slot of=sem.participant_frame key=key kind=string required=true
+@sem.participant_frame.position core.slot of=sem.participant_frame key=position kind=integer min=1 required=true
+@sem.participant_frame.speaker core.slot of=sem.participant_frame key=speaker kind=atom enum=user enum=assistant required=true
+@sem.participant_frame.syntax core.slot of=sem.participant_frame key=syntax kind=ref type=syntax.clause type=syntax.nominal type=syntax.relation type=syntax.coordination many=true
+
+@sem.participant_site core.type of=sem.participant_site closed=true
+@sem.participant_site.goal core.slot of=sem.participant_site key=goal kind=ref type=sem.request_goal required=true
+@sem.participant_site.current core.slot of=sem.participant_site key=current kind=ref type=dialogue.current required=true
+@sem.participant_site.clause core.slot of=sem.participant_site key=clause kind=ref type=syntax.clause required=true
+@sem.participant_site.nominal core.slot of=sem.participant_site key=nominal kind=ref type=syntax.nominal required=true
+@sem.participant_site.slot core.slot of=sem.participant_site key=slot kind=atom enum=subject enum=complement required=true
+
+@sem.participant_option core.type of=sem.participant_option closed=true
+@sem.participant_option.site core.slot of=sem.participant_option key=site kind=ref type=sem.participant_site required=true
+@sem.participant_option.frame core.slot of=sem.participant_option key=frame kind=ref type=sem.participant_frame required=true
+@sem.participant_option.clause core.slot of=sem.participant_option key=clause kind=ref type=syntax.clause required=true
+@sem.participant_option.nominal core.slot of=sem.participant_option key=nominal kind=ref type=syntax.nominal required=true
+@sem.participant_option.slot core.slot of=sem.participant_option key=slot kind=atom enum=subject enum=complement required=true
+
+@sem.participant_reference_form core.type of=sem.participant_reference_form closed=true
+@sem.participant_reference_form.head core.slot of=sem.participant_reference_form key=head kind=atom required=true
+@sem.participant_reference_form.surface core.slot of=sem.participant_reference_form key=surface kind=atom many=true required=true
+
+@sem.participant_excluded_heads core.type of=sem.participant_excluded_heads closed=true
+@sem.participant_excluded_heads.head core.slot of=sem.participant_excluded_heads key=head kind=atom many=true required=true
+
+@sem.participant_slot_policy core.type of=sem.participant_slot_policy closed=true
+@sem.participant_slot_policy.slot core.slot of=sem.participant_slot_policy key=slot kind=atom enum=subject enum=complement required=true
+@sem.participant_slot_policy.excluded_verb core.slot of=sem.participant_slot_policy key=excluded_verb kind=atom many=true
+
+@sem.participant_site_exclusion core.type of=sem.participant_site_exclusion closed=true
+@sem.participant_site_exclusion.head core.slot of=sem.participant_site_exclusion key=head kind=atom required=true
+@sem.participant_site_exclusion.slot core.slot of=sem.participant_site_exclusion key=slot kind=atom enum=subject enum=complement required=true
+@sem.participant_site_exclusion.verb core.slot of=sem.participant_site_exclusion key=verb kind=atom many=true required=true

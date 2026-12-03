@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { isDeepStrictEqual } from 'node:util';
 import { attrFirst as field, attrValues, readVal } from '../../../kernel/src/sop.mjs';
 import { createDialogueSemantics } from '../../src/dialogue.mjs';
-import { interpretSemanticGoals } from '../../src/interpret-goals.mjs';
+import { interpretLegacySemanticGoals } from '../../src/interpret-legacy-goals.mjs';
 import { interpretScopedSemanticGoals } from '../../src/scoped-goals.mjs';
 
 export class GateError extends Error {}
@@ -149,7 +149,7 @@ export function controlled() {
     const conversation = runtime.createConversation('scopes:controlled:' + name);
     const { semantics } = conversation.turn({ text, parse: { status: 'parsed', candidateCount: 1, sop: syntax.join('\n') } });
     const original = structuredClone(semantics.wires);
-    const canonical = interpretSemanticGoals(semantics);
+    const canonical = interpretLegacySemanticGoals(semantics, { strategy: 'evidence-first' });
     const result = interpretScopedSemanticGoals(semantics);
     audit(original, result);
     assert.deepEqual(semantics.wires, original, name);

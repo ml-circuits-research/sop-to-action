@@ -1,6 +1,6 @@
 # Governing fallback API evaluation
 
-Run `node libs/semantics/eval/governing-fallback/run.mjs` from the repository root. The gate reuses the frozen natural-dialogue pack and the isolated governing-goal provenance auditor. It calls `interpretSemanticGoals` with its canonical default and with `strategy: 'governing-fallback'` on the same reader circuit.
+Run `node libs/semantics/eval/governing-fallback/run.mjs` from the repository root. The gate reuses the frozen natural-dialogue pack and the isolated governing-goal provenance auditor. It calls `interpretLegacySemanticGoals` with the explicitly selected `evidence-first` profile and with `strategy: 'governing-fallback'` on the same reader circuit.
 
 Every public result must carry the original turn and reader wires, a single common interpretation outcome, and the corresponding `sem.request_goal` inventory. Each goal slice must exactly cover the reachable references, and every reachable historical message must precede the current user turn. On canonical abstentions, the gate independently runs the isolated governing candidate. Each recovery must wrap that exact candidate and retain its verified closure. The remaining turns must return the canonical wire inventory, outcome, roots, and slices identically. Projection digests use the same method as the [canonical interpretation receipt](../interpret-goals/receipt.json).
 

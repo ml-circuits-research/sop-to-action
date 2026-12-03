@@ -1,0 +1,16 @@
+# Explain a syntax-only abstention without choosing an utterance order.
+@syntax_goals.competing graph.rule
+  when="sem.interpretation_outcome id=?outcome turn=?turn status=no_licensed_goal"
+  collect="ground.syntax_goal_matrix turn=?turn min_count=2 as=?matrices"
+  update="sem.interpretation_outcome at=?outcome reason=competing_clauses"
+
+@syntax_goals.assistant graph.rule
+  when="sem.interpretation_outcome id=?outcome turn=?turn status=no_licensed_goal"
+  when="ground.syntax_goal_input turn=?turn speaker=assistant"
+  update="sem.interpretation_outcome at=?outcome reason=assistant_turn"
+
+@syntax_goals.no_matrix graph.rule
+  when="sem.interpretation_outcome id=?outcome turn=?turn status=no_licensed_goal"
+  unless="ground.syntax_goal_matrix turn=?turn"
+  unless="ground.syntax_goal_input turn=?turn speaker=assistant"
+  update="sem.interpretation_outcome at=?outcome reason=no_independent_request_form"

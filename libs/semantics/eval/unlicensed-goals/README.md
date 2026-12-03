@@ -7,7 +7,7 @@ node libs/semantics/eval/unlicensed-goals/run.mjs
 node libs/semantics/eval/unlicensed-goals/run.mjs --private-evidence
 ```
 
-The runner replays the checksummed natural-dialogue pack through `createDialogueSemantics` with the original conversation order, saved BrainVSS readings and attributed historical replies. It calls the default `interpretSemanticGoals` on each committed user circuit. The null knowledge store matches the portable interpretation replay. The runner checks outcome scope, preserved semantic input, the absence of projected planning or execution wires, and exact source slices for measured passages and verb spans. The projection digest binds every replayed turn to its canonical output and matches the default digest in the [interpretation receipt](../interpret-goals/receipt.json).
+The runner replays the checksummed natural-dialogue pack through `createDialogueSemantics` with the original conversation order, saved BrainVSS readings and attributed historical replies. It calls `interpretLegacySemanticGoals` with `strategy: 'evidence-first'` on each committed user circuit. The null knowledge store matches the portable interpretation replay. The runner checks outcome scope, preserved semantic input, the absence of projected planning or execution wires, and exact source slices for measured passages and verb spans. The projection digest binds every replayed turn to its canonical output and matches the default digest in the [interpretation receipt](../interpret-goals/receipt.json).
 
 | Replay population | Conversations | Turns | Missing syntax | Goal hypotheses | No licensed goal |
 | --- | ---: | ---: | ---: | ---: | ---: |

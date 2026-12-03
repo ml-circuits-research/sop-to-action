@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { attrFirst as field, attrValues as values, readVal } from '../../kernel/src/sop.mjs';
 import { createDialogueSemantics } from '../src/dialogue.mjs';
-import { interpretSemanticGoals } from '../src/interpret-goals.mjs';
+import { interpretLegacySemanticGoals } from '../src/interpret-legacy-goals.mjs';
 import { projectInterpretationOutcome } from '../src/interpretation-outcome.mjs';
 
-const profile = (input, strategy) => interpretSemanticGoals(input, { strategy, quantifiers: true });
+const profile = (input, strategy = 'evidence-first') => interpretLegacySemanticGoals(input, { strategy, quantifiers: true });
 
 function reader(t) {
   const runtime = createDialogueSemantics({ knowledgeStore: null });
@@ -54,7 +54,7 @@ test('opt-in nominal quantifiers preserve original source and canonical goal ide
       '@object syntax.nominal dependent="some" head="gauges"'),
     [['matrix', 'subject', 'existential', 'some', 'gauges']]],
   ]) {
-    const baseline = interpretSemanticGoals(input);
+    const baseline = interpretLegacySemanticGoals(input, { strategy: 'evidence-first' });
     const result = profile(input);
     assert.equal(result.status, 'goal_hypotheses');
     assert.equal(result.roots[0].id, baseline.roots[0].id);
@@ -73,7 +73,7 @@ test('matrix and conditional dependent qualifiers cite separate local owners', t
     '@condition syntax.clause form=declarative verb="moved" subject=$sample',
     '@sample syntax.nominal dependent="every" head="sample"',
     '@if syntax.relation from=$matrix to=$condition marker="if"');
-  const baseline = interpretSemanticGoals(input, { strategy: 'governing-arguments' });
+  const baseline = interpretLegacySemanticGoals(input, { strategy: 'governing-arguments' });
   const result = profile(input, 'governing-arguments');
   assert.equal(result.roots[0].id, baseline.roots[0].id);
   assert.deepEqual(result.outcome, baseline.outcome);
@@ -115,9 +115,9 @@ test('unowned, negated, competing and approximate uses retain their original opa
       '@they syntax.nominal head="they"\n@object syntax.nominal dependent="all" head="students"'],
   ]) {
     const input = read(text, clause, nominal);
-    assert.deepEqual(profile(input), interpretSemanticGoals(input), text);
+    assert.deepEqual(profile(input), interpretLegacySemanticGoals(input, { strategy: 'evidence-first' }), text);
   }
   const reading = read('Inspect every valve.', command, '@object syntax.nominal dependent="every" head="valve"');
   const damaged = reading.wires.filter(wire => wire.type !== 'turn.lexical_span' || field(wire, 'text') !== 'every');
-  assert.deepEqual(profile(damaged), interpretSemanticGoals(damaged));
+  assert.deepEqual(profile(damaged), interpretLegacySemanticGoals(damaged, { strategy: 'evidence-first' }));
 });

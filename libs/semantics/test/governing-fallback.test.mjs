@@ -3,10 +3,10 @@ import test from 'node:test';
 import { attrFirst as field, attrValues as values } from '../../kernel/src/sop.mjs';
 import { createDialogueSemantics } from '../src/dialogue.mjs';
 import { interpretGoverningSemanticGoals } from '../src/governing-goals.mjs';
-import { interpretSemanticGoals } from '../src/interpret-goals.mjs';
+import { interpretLegacySemanticGoals } from '../src/interpret-legacy-goals.mjs';
 import { projectInterpretationOutcome } from '../src/interpretation-outcome.mjs';
 
-const fallback = input => interpretSemanticGoals(input, { strategy: 'governing-fallback' });
+const fallback = input => interpretLegacySemanticGoals(input, { strategy: 'governing-fallback' });
 const matrix = '@matrix syntax.clause form=imperative verb="Prepare"';
 const child = '@training syntax.clause form=nonfinite verb="train"';
 const edge = '@purpose syntax.relation from=$matrix to=$training marker="to"';
@@ -21,7 +21,7 @@ function reader(t) {
 test('governing fallback publishes only the common goal and outcome for an eligible unmatched request', t => {
   const input = reader(t)(source, matrix, child, edge);
   const original = structuredClone(input.wires);
-  const canonical = interpretSemanticGoals(input);
+  const canonical = interpretLegacySemanticGoals(input, { strategy: 'evidence-first' });
   assert.equal(canonical.status, 'no_licensed_goal');
   assert.equal(canonical.roots.length, 0);
 
@@ -64,7 +64,7 @@ test('a governed question keeps its distinct source opening and matrix verb', t 
     '@child syntax.clause form=declarative verb="rained" subject=$it',
     '@it syntax.nominal head="it"',
     '@whether syntax.relation from=$matrix to=$child marker="whether"');
-  assert.equal(interpretSemanticGoals(input).status, 'no_licensed_goal');
+  assert.equal(interpretLegacySemanticGoals(input, { strategy: 'evidence-first' }).status, 'no_licensed_goal');
   const result = fallback(input);
   const [root] = result.roots;
   const [goal] = result.goalCircuits;
@@ -84,7 +84,7 @@ test('canonical and unsupported turns return the ordinary interpretation unchang
     [read('Prepare "to train".', matrix, child, edge), 'no_licensed_goal'],
     [read('No saved reading.'), 'missing_syntax'],
   ]) {
-    const canonical = interpretSemanticGoals(input);
+    const canonical = interpretLegacySemanticGoals(input, { strategy: 'evidence-first' });
     const result = fallback(input);
     assert.equal(canonical.status, status);
     assert.deepEqual(result, canonical);
@@ -95,7 +95,7 @@ test('fallback rejects missing source support and conflicting projected evidence
   const input = reader(t)(source, matrix, child, edge);
   const marker = input.wires.find(wire => wire.type === 'turn.lexical_span' && field(wire, 'source') === 'purpose');
   const incomplete = input.wires.filter(wire => wire !== marker);
-  assert.deepEqual(fallback(incomplete), interpretSemanticGoals(incomplete));
+  assert.deepEqual(fallback(incomplete), interpretLegacySemanticGoals(incomplete, { strategy: 'evidence-first' }));
 
   const result = fallback(input);
   const stale = structuredClone(result.circuit.wires);

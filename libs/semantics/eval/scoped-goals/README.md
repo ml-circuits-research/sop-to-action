@@ -1,6 +1,6 @@
 # Scoped semantic goals evaluation
 
-Run `node libs/semantics/eval/scoped-goals/run.mjs` from the repository root. The runner first checks authored interventions, then replays the frozen semantic-evaluation pack with canonical default interpretation and the opt-in scoped interpretation of the same wire bundle. The parser and dialogue histories come from the existing portable pack.
+Run `node libs/semantics/eval/scoped-goals/run.mjs` from the repository root. The runner first checks authored interventions, then replays the frozen semantic-evaluation pack with the named `evidence-first` profile and the opt-in scoped interpretation of the same wire bundle. The parser and dialogue histories come from the existing portable pack.
 
 The interventions check a command and a question in both source orders, a fact retained as unresolved beside a command, quoted and reported clauses, competing clause owners, and repeated argument text with distinct and shared syntax addresses. They specify the expected source clause for each root. The mixed pair also checks that each independent goal retains its own argument and relation evidence.
 
@@ -10,7 +10,7 @@ The report includes counts and digests. Frozen source text, parser payloads, and
 
 ## Frozen replay findings
 
-The canonical default produced 214 roots across 1,358 turns in 631 conversations. The scoped experiment contributed 14 distinct roots on eight previously uncovered turns. Six turns produced two roots each, and two retained an unresolved sibling alongside one root. The replay found zero canonical displacements and zero mechanical failures. All eight changes were in the 340-turn fixed pool. The 1,018 external WildBench and WildChat turns produced no scoped roots. [Aggregate receipt](receipt.json)
+The named `evidence-first` profile produced 214 roots across 1,358 turns in 631 conversations. The scoped experiment contributed 14 distinct roots on eight previously uncovered turns. Six turns produced two roots each, and two retained an unresolved sibling alongside one root. The replay found zero canonical displacements and zero mechanical failures. All eight changes were in the 340-turn fixed pool. The 1,018 external WildBench and WildChat turns produced no scoped roots. [Aggregate receipt](receipt.json)
 
 ## Blinded review packet
 

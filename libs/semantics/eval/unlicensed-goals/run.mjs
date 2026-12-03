@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { attrFirst as field, attrValues as values, formatSop } from '../../../kernel/src/sop.mjs';
 import { createDialogueSemantics } from '../../src/dialogue.mjs';
-import { interpretSemanticGoals } from '../../src/interpret-goals.mjs';
+import { interpretLegacySemanticGoals } from '../../src/interpret-legacy-goals.mjs';
 import { loadNaturalDialogues } from '../natural-dialogues/inputs.mjs';
 import { measureOpening, openingMeasurement } from './opening-bindings.mjs';
 import { reviewEntry, writeOpeningPacket, writePrivatePacket } from './private-packet.mjs';
@@ -154,7 +154,7 @@ try {
         const { semantics, message } = conversation.turn(row);
         assert.ok(semantics.status === 'quiescent' && conversation.readCircuit(semantics.id));
         assert.ok(field(message, 'speaker') === 'user' && field(message, 'text') === row.text);
-        const result = interpretSemanticGoals(semantics);
+        const result = interpretLegacySemanticGoals(semantics, { strategy: 'evidence-first' });
         assert.ok(equal(result.circuit.wires.slice(0, semantics.wires.length), semantics.wires));
         assert.ok(result.circuit.byType('sem.interpretation_outcome').length === 1);
         assert.ok(result.status === (!semantics.wires.some(wire => wire.type.startsWith('syntax.'))

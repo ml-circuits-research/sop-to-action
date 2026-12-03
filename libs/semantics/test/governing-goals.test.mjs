@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { attrFirst as field, attrValues as values } from '../../kernel/src/sop.mjs';
 import { createDialogueSemantics } from '../src/dialogue.mjs';
-import { interpretSemanticGoals } from '../src/interpret-goals.mjs';
+import { interpretLegacySemanticGoals } from '../src/interpret-legacy-goals.mjs';
 import { interpretGoverningSemanticGoals } from '../src/governing-goals.mjs';
 
 const matrix = '@matrix syntax.clause form=imperative verb="Prepare"';
@@ -30,7 +30,7 @@ test('an opening directive preserves two levels of attached clauses through exac
     '@race syntax.clause form=nonfinite verb="racing"',
     '@time syntax.relation from=$training to=$race marker="before"',
   ]);
-  assert.equal(interpretSemanticGoals(current).status, 'no_licensed_goal');
+  assert.equal(interpretLegacySemanticGoals(current, { strategy: 'evidence-first' }).status, 'no_licensed_goal');
   const original = structuredClone(current.wires);
   const result = interpretGoverningSemanticGoals(current);
   assert.equal(result.status, 'goal_hypotheses');

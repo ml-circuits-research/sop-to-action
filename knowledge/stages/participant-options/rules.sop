@@ -1,0 +1,36 @@
+@participant.slot graph.rule
+  when="sem.participant_slot_policy id=?policy slot=?slot"
+  when="syntax.clause id=?clause field.var.slot=?nominal fold.verb=?verb"
+  when="syntax.nominal id=?nominal fold.head=?head"
+  unless="sem.participant_slot_policy id=?policy excluded_verb=?verb"
+  emit="ground.participant_slot ref.clause=?clause ref.nominal=?nominal slot=?slot string.head=?head string.verb=?verb"
+
+@participant.matrix graph.rule
+  when="sem.participant_frame id=?frame syntax=?clause"
+  when="syntax.clause id=?clause inside.form=\"imperative interrogative declarative\" count.ellipsis=0"
+  unless="syntax.relation to=?clause"
+  unless="syntax.coordination conjunct=?clause"
+  emit="ground.participant_matrix ref.frame=?frame ref.clause=?clause"
+
+@participant.site graph.rule stage=1
+  when="sem.request_goal id=?goal candidate=?candidate clause=?clause turn=?turn"
+  when="sem.syntax_goal_candidate id=?candidate clause=?clause turn=?turn current=?current"
+  when="dialogue.current id=?current speaker=user"
+  when="ground.participant_slot clause=?clause nominal=?nominal slot=?slot head=?head verb=?verb"
+  when="syntax.nominal id=?nominal head=?surface"
+  when="sem.participant_reference_form head=?head surface=?surface"
+  unless="sem.participant_site_exclusion head=?head slot=?slot verb=?verb"
+  emit="sem.participant_site ref.goal=?goal ref.current=?current ref.clause=?clause ref.nominal=?nominal slot=?slot"
+
+@participant.option graph.rule stage=2
+  when="sem.participant_site id=?site"
+  when="ground.participant_matrix frame=?frame clause=?clause"
+  when="syntax.clause id=?clause form=declarative"
+  unless="ground.participant_matrix frame=?frame different.clause=?clause"
+  when="ground.participant_slot clause=?clause nominal=?nominal slot=?slot head=?head"
+  when="syntax.nominal id=?nominal matches.head=\"^\\\\p{L}\""
+  unless="syntax.clause different.id=?clause subject=?nominal"
+  unless="syntax.clause different.id=?clause complement=?nominal"
+  unless="sem.participant_reference_form head=?head"
+  unless="sem.participant_excluded_heads head=?head"
+  emit="sem.participant_option ref.site=?site ref.frame=?frame ref.clause=?clause ref.nominal=?nominal slot=?slot"

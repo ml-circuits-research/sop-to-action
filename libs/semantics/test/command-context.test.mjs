@@ -9,7 +9,7 @@ import { historyTurnInput, parseHistoryPolicy } from '../../memory/src/history-i
 import { sessionFrame } from '../../memory/src/session-frame.mjs';
 import { compileWireProgram } from '../../../src/runtime/program.mjs';
 import { createDialogueSemantics } from '../src/dialogue.mjs';
-import { interpretSemanticGoals } from '../src/interpret-goals.mjs';
+import { interpretLegacySemanticGoals } from '../src/interpret-legacy-goals.mjs';
 import { sessionEvidenceReader } from '../src/session-memory.mjs';
 import { projectCommandCandidates, projectCommandRoles, semanticGoalCircuits } from '../src/index.mjs';
 
@@ -43,7 +43,7 @@ function project(conversation, request, focus) {
   const current = conversation.turn({ ...request, focus });
   const [goal] = semanticGoalCircuits(projectCommandRoles(projectCommandCandidates(current.semantics.wires)));
   assert.ok(goal, 'the user request survives independently of contextual options');
-  const result = interpretSemanticGoals(current.semantics.wires);
+  const result = interpretLegacySemanticGoals(current.semantics.wires, { strategy: 'evidence-first' });
   const [preferred] = result.goalCircuits;
   const [root] = result.roots;
   const grouping = preferred.get(attrFirst(root, 'grouping'));
@@ -169,7 +169,7 @@ for (const storage of ['memory', 'sqlite']) {
     assert.deepEqual(literal.sessionMemory, []);
     assert.equal(frameReads, 0);
     const resumed = conversation.turn(command('Translate', 'it'));
-    const [goal] = interpretSemanticGoals(resumed.semantics.wires).goalCircuits;
+    const [goal] = interpretLegacySemanticGoals(resumed.semantics.wires, { strategy: 'evidence-first' }).goalCircuits;
     const [option] = goal.byType('sem.command_role_context_option');
     assert.equal(attrFirst(goal.get(attrFirst(option, 'source')), 'text'), 'A note about the harvest.');
     assert.equal(frameReads, 1 + policy.barrierTypes.length + policy.carryTypes.length);
@@ -204,7 +204,7 @@ for (const storage of ['memory', 'sqlite']) {
     ]) {
       const reader = runtime.createConversation(key);
       const turn = reader.turn(command('Translate', 'it'));
-      const result = interpretSemanticGoals(turn.semantics.wires);
+      const result = interpretLegacySemanticGoals(turn.semantics.wires, { strategy: 'evidence-first' });
       assert.equal(result.roots.length, 1);
       assert.equal(result.goalCircuits[0].byType('sem.command_role_context_option').length, 0);
       const receipt = reader.readCircuit(turn.semantics.id).sessionMemory.at(-1);

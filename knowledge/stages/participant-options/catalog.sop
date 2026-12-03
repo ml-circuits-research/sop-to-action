@@ -1,0 +1,20 @@
+# These forms can point to earlier mentions in the slots declared below.
+@participant.it sem.participant_reference_form head=it surface=it surface=It
+@participant.they sem.participant_reference_form head=they surface=they surface=They
+@participant.them sem.participant_reference_form head=them surface=them surface=Them
+@participant.he sem.participant_reference_form head=he surface=he surface=He
+@participant.him sem.participant_reference_form head=him surface=him surface=Him
+@participant.she sem.participant_reference_form head=she surface=she surface=She
+@participant.her sem.participant_reference_form head=her surface=her surface=Her
+
+# A head in this list supplies no independent antecedent in this projection.
+@participant.non_names sem.participant_excluded_heads head=i head=me head=myself head=you head=yourself head=yourselves head=we head=us head=ourselves head=itself head=himself head=herself head=themselves head=oneself head=who head=whom head=which head=what head=this head=that head=these head=those head=there head=one head=ones head=all head=both head=some head=any head=none head=nothing head=anything head=something head=everything head=noone head=nobody head=anyone head=anybody head=someone head=somebody head=everyone head=everybody
+
+# Subject and direct complement ownership are syntactic claims. Predicative
+# complements of the forms below are outside this participant policy.
+@participant.subject sem.participant_slot_policy slot=subject
+@participant.complement sem.participant_slot_policy slot=complement excluded_verb=am excluded_verb=is excluded_verb=are excluded_verb=was excluded_verb=were excluded_verb=be excluded_verb=been excluded_verb=being excluded_verb=seem excluded_verb=seems excluded_verb=seemed excluded_verb=become excluded_verb=becomes excluded_verb=became
+
+# A dummy subject and an anaphoric subject can share a form. Abstain in
+# contexts where the native grammar alone is insufficient.
+@participant.it_copular sem.participant_site_exclusion head=it slot=subject verb=am verb=is verb=are verb=was verb=were verb=be verb=been verb=being verb=seem verb=seems verb=seemed

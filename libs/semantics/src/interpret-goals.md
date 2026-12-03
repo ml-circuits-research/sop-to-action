@@ -1,24 +1,46 @@
 # Interpret semantic goals
 
-`interpretSemanticGoals(current, options)` is the isolated semantics library
-entry for a committed current-turn semantic circuit. Pass the original
-`Circuit` or its parsed SOP wires, including the saved syntax, exact lexical
-spans, and any available provenance-backed history inputs. The result contains
-the full `circuit`, its `roots`, and independent `goalCircuits` built from the
-references on each root.
+`interpretSemanticGoals(current, options)` is the standalone semantics
+library entry. Its default `syntax-only` strategy accepts a native formalizer
+SOP circuit or its parsed wires. The result includes `status`, `outcome`,
+`circuit`, `roots`, and the reference closure of each root in `goalCircuits`.
 
-The `status` comes from the returned `sem.interpretation_outcome` wire, also
-available as `outcome`. It is `goal_hypotheses` when the rules produced a goal,
-`no_licensed_goal` when saved syntax yielded no supported goal, or
-`missing_syntax` when the current turn had no saved syntax. Every outcome
-retains the input, including the source text. A goal can preserve an unknown
-verb, opaque tail, unresolved argument, or unanswered question.
-The supported forms come from the [command candidate rules](command-candidate.md)
-and [direct question rules](question-goals.md).
+The result keeps native syntax addresses and references. It also retains an
+optional `turn.input` or `turn.syntax_input` address as a text-free identity.
+A circuit without an envelope receives a `turn.syntax_input` identity.
+The supported structured context is `dialogue.current` with speaker, context,
+position, and prior round, and `turn.context` with its round number. A supplied current-speaker record requires a typed speaker, and a supplied round record requires a typed number. An
+explicit assistant speaker suppresses a request hypothesis. Raw turn text, passage content, lexical spans, and unsupported wires or
+attributes are rejected at the boundary. For an older mixed stage circuit,
+the caller must explicitly select native syntax and allowed text-free context
+before calling this strategy.
+
+The [syntax-only rules](../../../knowledge/stages/syntax-goals/rules.sop)
+offer one hypothesis for a unique native imperative or interrogative clause
+with no incoming syntactic relation or clause coordination. Its candidate
+cites the original clause, records the observed syntactic verb and form, and
+has `illocution=unknown`. Other clauses stay in `unresolved_clause`. A unique
+unambiguous native attachment from the matrix or a reached dependent is cited
+in `dependent_relation`. Clauses with no such path also appear in
+`unattached_clause`. This evidence describes syntactic relationships.
+Speaker intent, independent utterance order, quotation that the formalizer
+does not encode, and executable or question-target meaning remain open.
+
+`goal_hypotheses` means a root was emitted. `missing_syntax` means there are
+no native syntax wires, and `no_licensed_goal` distinguishes competing
+clauses, an assistant turn, and the absence of an independent request-form
+clause through its `reason` field.
+
+## Historical diagnostic profiles
+
+Historical evaluators use the separate `interpretLegacySemanticGoals` adapter.
+It preserves the earlier reader circuit with source text and lexical spans and
+provides the named diagnostic profiles below. The normal semantics entry has
+no routing to this adapter.
 
 | Strategy | Evidence |
 | --- | --- |
-| `evidence-first` (default) | Retains anchored command candidates, grammatical ports, and scope-checked attachments. An individual goal adds only the role assignments and frame hypotheses directly supported by its provenance-backed history options. |
+| `evidence-first` | Retains anchored command candidates, grammatical ports, and scope-checked attachments. An individual goal adds only the role assignments and frame hypotheses directly supported by its provenance-backed history options. |
 | `governing-fallback` | Runs `evidence-first` and tries a governing-clause hypothesis only for `no_licensed_goal` turns. |
 | `governing-arguments` | Extends `governing-fallback` with source-verified grammatical ports on recovered dependent clauses. |
 | `baseline` | Keeps the grammatical evidence and command goals with an empty linguistic frame catalog. |
@@ -44,7 +66,7 @@ An evidence-first command goal cites the installed `sem.command_goal_grouping`
 policy. Its history options also link the specific role, source, and witness
 that support their inclusion.
 
-The default is conservative because a [paired blinded review](../eval/command-roles/review-sol.json)
+The historical evidence-first strategy omits unsupported frames. A [paired blinded review](../eval/command-roles/review-sol.json)
 of eight selected command excerpts gave the frame-enriched presentation three
 lower fidelity ratings, five unchanged ratings, and zero higher ratings.
 Seven reviewed goals had frames and one was frameless. The sample contained
@@ -53,7 +75,7 @@ and give neither an overall accuracy estimate nor a test of history options.
 
 ### Nominal quantifiers
 
-Set `quantifiers: true` with any goal strategy to add nominal quantifier
+Set `quantifiers: true` in the separate historical adapter to add nominal quantifier
 evidence. A goal links its qualifiers through `quantifier`. Each
 `sem.nominal_quantifier` cites the original turn, the owning clause and its
 subject or complement port, the nominal, the exact modifier and head spans, and its authored lexicon entry.

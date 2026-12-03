@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { attrFirst, attrValues, formatSop, readVal } from '../../../kernel/src/sop.mjs';
 import { createDialogueSemantics } from '../../src/dialogue.mjs';
-import { interpretSemanticGoals } from '../../src/interpret-goals.mjs';
+import { interpretLegacySemanticGoals } from '../../src/interpret-legacy-goals.mjs';
 import { loadNaturalDialogues } from '../natural-dialogues/inputs.mjs';
 
 const hash = () => createHash('sha256');
@@ -140,8 +140,8 @@ try {
       for (const strategy of strategies) {
         try {
           const start = mode.length ? process.cpuUsage() : null;
-          const result = strategy === 'default' ? interpretSemanticGoals(semantics)
-            : interpretSemanticGoals(semantics, { strategy });
+          const result = strategy === 'default' ? interpretLegacySemanticGoals(semantics, { strategy: 'evidence-first' })
+            : interpretLegacySemanticGoals(semantics, { strategy });
           if (start) {
             const elapsed = process.cpuUsage(start);
             cpu[strategy] += elapsed.user + elapsed.system;

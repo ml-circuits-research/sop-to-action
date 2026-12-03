@@ -5,7 +5,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { attrFirst as field, formatSop } from '../../../kernel/src/sop.mjs';
 import { createDialogueSemantics } from '../../src/dialogue.mjs';
 import { interpretGoverningSemanticGoals } from '../../src/governing-goals.mjs';
-import { interpretSemanticGoals } from '../../src/interpret-goals.mjs';
+import { interpretLegacySemanticGoals } from '../../src/interpret-legacy-goals.mjs';
 import { interpretScopedSemanticGoals } from '../../src/scoped-goals.mjs';
 import { loadNaturalDialogues } from '../natural-dialogues/inputs.mjs';
 import { audit, controlled, GateError } from './audit.mjs';
@@ -73,7 +73,7 @@ try {
         const { semantics } = dialogue.turn(row);
         if (semantics.status !== 'quiescent') throw new GateError('input_not_quiescent');
         const input = structuredClone(semantics.wires);
-        const canonical = interpretSemanticGoals(semantics);
+        const canonical = interpretLegacySemanticGoals(semantics, { strategy: 'evidence-first' });
         const governing = interpretGoverningSemanticGoals(semantics.wires);
         const coverage = audit(input, governing);
         if (!isDeepStrictEqual(semantics.wires, input)) throw new GateError('input_mutated');

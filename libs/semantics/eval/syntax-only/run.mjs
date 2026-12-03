@@ -1,0 +1,105 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { isDeepStrictEqual, parseArgs } from 'node:util';
+import { attrFirst as field, attrValues, formatSop, parseSop } from '../../../kernel/src/sop.mjs';
+import { interpretSemanticGoals } from '../../src/interpret-goals.mjs';
+import { loadNaturalDialogues } from '../natural-dialogues/inputs.mjs';
+import { assertSameNativeResult, measure, nativeSyntax, selectNativeInput, SyntaxOnlyError } from './audit.mjs';
+
+const { values: options } = parseArgs({ options: { holdout: { type: 'string' } } });
+const { conversations, metadata } = options.holdout
+  ? await (await import('../natural-dialogues/holdout.mjs')).loadSemanticHoldout(options.holdout)
+  : await loadNaturalDialogues();
+const counters = () => ({
+  conversations: 0, turns: 0, explicitTypedSelectionMatches: 0, rawTurnAttributeRejected: 0,
+  suppliedPassageRejected: 0, forgedSpanRejected: 0, sameNativeClassificationWithoutIdentity: 0,
+  outcomes: { goal_hypotheses: 0, no_licensed_goal: 0, missing_syntax: 0 },
+  roots: { imperative: 0, interrogative: 0 },
+  abstentions: { competing_clauses: 0, no_independent_request_form: 0, assistant_turn: 0 },
+  syntax: { clauses: 0, multiClauseTurns: 0, requestForms: 0, eligibleRequestForms: 0, embeddedRequestForms: 0, coordinatedRequestForms: 0 },
+  unresolvedAtLicensedRoots: { clauses: 0, requestFormClauses: 0, nativeDependentRelations: 0, unattachedClauses: 0 },
+});
+const all = counters();
+const byPool = {};
+const failures = [];
+const digest = createHash('sha256');
+const singleMatrixDigest = createHash('sha256');
+let ordinal = 0;
+
+function count(report, metrics) {
+  report.turns++;
+  report.explicitTypedSelectionMatches++;
+  report.rawTurnAttributeRejected++;
+  report.suppliedPassageRejected++;
+  report.forgedSpanRejected++;
+  report.sameNativeClassificationWithoutIdentity++;
+  report.outcomes[metrics.status]++;
+  if (metrics.family !== 'none') report.roots[metrics.family]++;
+  if (metrics.reason) report.abstentions[metrics.reason]++;
+  report.syntax.clauses += metrics.clauses;
+  if (metrics.clauses > 1) report.syntax.multiClauseTurns++;
+  report.syntax.requestForms += metrics.requestForms;
+  report.syntax.eligibleRequestForms += metrics.eligible;
+  report.syntax.embeddedRequestForms += metrics.embeddedRequestForms;
+  report.syntax.coordinatedRequestForms += metrics.coordinatedRequestForms;
+  report.unresolvedAtLicensedRoots.clauses += metrics.unresolvedClauses;
+  report.unresolvedAtLicensedRoots.requestFormClauses += metrics.unresolvedRequestForms;
+  report.unresolvedAtLicensedRoots.nativeDependentRelations += metrics.dependentRelations;
+  report.unresolvedAtLicensedRoots.unattachedClauses += metrics.unattachedClauses;
+}
+
+for (const { pool, rows } of conversations) {
+  const bucket = byPool[pool] ??= counters();
+  all.conversations++;
+  bucket.conversations++;
+  for (const [index, { parse }] of rows.entries()) {
+    ordinal++;
+    try {
+      const round = index + 1;
+      const native = parseSop(parse?.sop ?? '');
+      if (nativeSyntax(native).length !== native.length) throw new SyntaxOnlyError('non_native_reader_output');
+      const identity = parseSop('@turn.input turn.syntax_input\n'
+        + '@turn.context turn.context number=' + round + '\n'
+        + '@dialogue.current dialogue.current speaker=user context=$turn.context position=' + round + ' prior_round=' + index);
+      const input = [...identity, ...native];
+      const original = structuredClone(input);
+      const actual = interpretSemanticGoals(input);
+      const rawTurn = input.map(wire => wire.id === 'turn.input'
+        ? { ...wire, attrs: { get text() { throw new Error('Raw source payload was inspected'); } } } : wire);
+      const [passage, span] = parseSop('@eval.passage turn.passage text="Opaque diagnostic."\n'
+        + '@eval.span turn.lexical_span turn=$turn.input start=999 end=0 text="Stale"');
+      assert.throws(() => interpretSemanticGoals(rawTurn), { name: 'TypeError', message: /Unsupported attribute at the syntax-only boundary/u });
+      for (const unsupported of [passage, span]) {
+        assert.throws(() => interpretSemanticGoals([...input, unsupported]), { name: 'TypeError', message: /Unsupported wire type at the syntax-only boundary/u });
+      }
+      assertSameNativeResult(actual, interpretSemanticGoals(selectNativeInput([...rawTurn, passage, span])));
+      const metrics = measure(input, actual);
+      if (!isDeepStrictEqual(metrics, measure(native, interpretSemanticGoals(native)))) {
+        throw new SyntaxOnlyError('native_result_depends_on_current_identity');
+      }
+      if (!isDeepStrictEqual(input, original)) throw new SyntaxOnlyError('native_input_mutated');
+      for (const report of [all, bucket]) count(report, metrics);
+      digest.update(ordinal + '\0' + formatSop(actual.circuit.wires) + '\0');
+      if (metrics.eligible === 1 && actual.roots.length) {
+        const candidate = actual.circuit.get(field(actual.roots[0], 'candidate'));
+        const scope = ['clause', 'form', 'observed_verb', 'illocution', 'unresolved_clause', 'dependent_relation', 'unattached_clause']
+          .map(slot => attrValues(candidate, slot).sort());
+        singleMatrixDigest.update(JSON.stringify([ordinal, scope]) + '\n');
+      }
+    } catch (error) {
+      failures.push({ ordinal, code: error instanceof SyntaxOnlyError ? error.message : 'projection_error' });
+    }
+  }
+}
+if (!metadata) {
+  assert.equal(conversations.length, 631);
+  assert.equal(ordinal, 1358);
+}
+assert.equal(ordinal, conversations.reduce((count, item) => count + item.rows.length, 0));
+const [compressed, unpacked] = readFileSync(new URL('../natural-dialogues/inputs.sha256', import.meta.url), 'utf8').trim().split('\n');
+console.log(JSON.stringify({
+  replay: { conversations: conversations.length, turns: ordinal, ...(metadata ?? { digests: { compressed, unpacked } }) },
+  projectionDigest: digest.digest('hex'), singleMatrixEvidenceDigest: singleMatrixDigest.digest('hex'), all, byPool, failures,
+}, null, 2));
+if (failures.length) process.exitCode = 1;

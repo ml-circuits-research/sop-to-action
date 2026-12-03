@@ -5,7 +5,7 @@ import { Circuit } from '../../../kernel/src/circuit.mjs';
 import { attrFirst as field, attrValues, readVal } from '../../../kernel/src/sop.mjs';
 import { createDialogueSemantics } from '../../src/dialogue.mjs';
 import { interpretGoverningSemanticGoals } from '../../src/governing-goals.mjs';
-import { interpretSemanticGoals } from '../../src/interpret-goals.mjs';
+import { interpretLegacySemanticGoals } from '../../src/interpret-legacy-goals.mjs';
 
 export class GateError extends Error {}
 
@@ -150,7 +150,7 @@ export function controlled() {
     assert.deepEqual(semantics.wires, original, name);
     assert.deepEqual(result.roots.map(root => [field(root, 'clause'), field(root, 'form')]), expected, name);
     verify?.(result, original);
-    cases[name] = { canonicalRoots: interpretSemanticGoals(semantics).roots.length, governingRoots: result.roots.length, subordinateCount };
+    cases[name] = { canonicalRoots: interpretLegacySemanticGoals(semantics, { strategy: 'evidence-first' }).roots.length, governingRoots: result.roots.length, subordinateCount };
   }
   try {
     checkCase('matrix_command', commandText, command, [['main', 'imperative']], (result, original) => {

@@ -1,6 +1,6 @@
 # Scope record for the current interpretation pass.
 @sem.interpretation_outcome core.type of=sem.interpretation_outcome closed=true
-@sem.interpretation_outcome.turn core.slot of=sem.interpretation_outcome key=turn kind=ref type=turn.input required=true
+@sem.interpretation_outcome.turn core.slot of=sem.interpretation_outcome key=turn kind=ref type=turn.input type=turn.syntax_input required=true
 @sem.interpretation_outcome.status core.slot of=sem.interpretation_outcome key=status kind=atom required=true
   enum=missing_syntax enum=no_licensed_goal enum=goal_hypotheses
 @sem.interpretation_outcome.clause core.slot of=sem.interpretation_outcome key=clause kind=ref type=syntax.clause many=true

@@ -3,7 +3,7 @@ import test from 'node:test';
 import { Circuit } from '../../kernel/src/circuit.mjs';
 import { attrFirst, attrValues, parseSop } from '../../kernel/src/sop.mjs';
 import { createDialogueSemantics } from '../src/dialogue.mjs';
-import { interpretSemanticGoals } from '../src/index.mjs';
+import { interpretLegacySemanticGoals } from '../src/interpret-legacy-goals.mjs';
 
 function reader(t) {
   const dialogue = createDialogueSemantics({ knowledgeStore: null });
@@ -14,7 +14,7 @@ function reader(t) {
   }).semantics.wires);
 }
 
-test('the default preserves unknown and opaque commands and all input evidence without a root', t => {
+test('the evidence-first profile preserves unknown and opaque commands and all input evidence without a root', t => {
   const read = reader(t);
   for (const [verb, text, form] of [
     ['Levitate', 'Levitate the report.', 'standalone'],
@@ -22,7 +22,7 @@ test('the default preserves unknown and opaque commands and all input evidence w
   ]) {
     const input = read(text, `@cmd syntax.clause form=imperative verb="${verb}" complement=$report`,
       '@report syntax.nominal head="report" dependent="the"');
-    const result = interpretSemanticGoals(input);
+    const result = interpretLegacySemanticGoals(input, { strategy: 'evidence-first' });
     assert.equal(result.status, 'goal_hypotheses');
     assert.equal(result.roots.length, 1);
     const [goal] = result.goalCircuits;
@@ -35,14 +35,14 @@ test('the default preserves unknown and opaque commands and all input evidence w
 
   const report = read('The report arrived.', '@cmd syntax.clause form=declarative verb="arrived" subject=$report',
     '@report syntax.nominal head="report" dependent="The"');
-  const unrecognized = interpretSemanticGoals(report.wires);
+  const unrecognized = interpretLegacySemanticGoals(report.wires, { strategy: 'evidence-first' });
   assert.equal(unrecognized.status, 'no_licensed_goal');
   assert.equal(unrecognized.outcome.type, 'sem.interpretation_outcome');
   assert.deepEqual(unrecognized.roots, []);
   assert.deepEqual(unrecognized.goalCircuits, []);
   assert.deepEqual(unrecognized.circuit.wires.slice(0, report.wires.length), report.wires);
 
-  const unparsed = interpretSemanticGoals(read('The report.'));
+  const unparsed = interpretLegacySemanticGoals(read('The report.'), { strategy: 'evidence-first' });
   assert.equal(unparsed.status, 'missing_syntax');
   assert.deepEqual(unparsed.goalCircuits, []);
 });
@@ -50,7 +50,7 @@ test('the default preserves unknown and opaque commands and all input evidence w
 test('a question is represented on the same goal boundary without an answer or downstream input', t => {
   const input = reader(t)('Who called?', '@q syntax.clause form=interrogative verb="called" subject=$person',
     '@person syntax.nominal head="Who"');
-  const baseline = interpretSemanticGoals(input);
+  const baseline = interpretLegacySemanticGoals(input, { strategy: 'evidence-first' });
   const [root] = baseline.roots;
   const [slice] = baseline.goalCircuits;
   const candidate = slice.get(attrFirst(root, 'candidate'));
@@ -60,7 +60,7 @@ test('a question is represented on the same goal boundary without an answer or d
 
   const downstream = parseSop('@consumer plan.read_only_argument_consumer use=read_only_lookup\n'
     + '@tool tool.request source=$' + root.id);
-  const augmented = interpretSemanticGoals([...input.wires, ...downstream]);
+  const augmented = interpretLegacySemanticGoals([...input.wires, ...downstream], { strategy: 'evidence-first' });
   assert.deepEqual(augmented.roots, baseline.roots);
   assert.deepEqual(augmented.goalCircuits[0].wires, slice.wires);
   assert.deepEqual(augmented.circuit.get('tool'), downstream[1]);
@@ -75,7 +75,7 @@ test('linguistic frames are opt-in for a literal argument and take command-local
     turn: 'turn.input', clause: 'cmd', span: span.id, kind: 'preference',
   }, { turn: 'ref', clause: 'ref', span: 'ref' }));
 
-  const basic = interpretSemanticGoals(input);
+  const basic = interpretLegacySemanticGoals(input, { strategy: 'evidence-first' });
   const [root] = basic.roots;
   assert.deepEqual(attrValues(root, 'frame'), []);
   assert.deepEqual(attrValues(root, 'open_role'), []);
@@ -84,11 +84,11 @@ test('linguistic frames are opt-in for a literal argument and take command-local
   assert.ok(attachment);
   const [preference] = parseSop(`@prefer sem.command_frame_preference candidate=$${candidate}
     frame=$command.translate attachment=$${attachment}`);
-  const enriched = interpretSemanticGoals(input, { strategy: 'linguistic-frames', preference });
+  const enriched = interpretLegacySemanticGoals(input, { strategy: 'linguistic-frames', preference });
   const [goal] = enriched.goalCircuits;
   assert.equal(goal.byType('sem.command_preferred_frame').length, 1);
   assert.equal(attrFirst(goal.byType('sem.command_role_candidate')[0], 'role'), 'theme');
   assert.equal(attrFirst(goal.byType('sem.command_role_open')[0], 'role'), 'target_language');
-  assert.throws(() => interpretSemanticGoals(input, { strategy: 'baseline', preference }), /require the linguistic-frames/u);
-  assert.throws(() => interpretSemanticGoals(input, { strategy: 'unsupported' }), /Unknown semantic goal strategy/u);
+  assert.throws(() => interpretLegacySemanticGoals(input, { strategy: 'baseline', preference }), /require the linguistic-frames/u);
+  assert.throws(() => interpretLegacySemanticGoals(input, { strategy: 'unsupported' }), /Unknown semantic goal strategy/u);
 });

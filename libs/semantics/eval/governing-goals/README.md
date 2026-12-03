@@ -1,6 +1,6 @@
 # Governing semantic goals evaluation
 
-Run `node libs/semantics/eval/governing-goals/run.mjs` from the repository root. The runner checks controlled interventions and replays the checksummed 631-conversation pack through canonical default interpretation and the opt-in governing-clause interpreter on the same reader wires. It runs the earlier sentence-scoped interpreter on participating turns solely to measure overlap.
+Run `node libs/semantics/eval/governing-goals/run.mjs` from the repository root. The runner checks controlled interventions and replays the checksummed 631-conversation pack through the named `evidence-first` profile and the opt-in governing-clause interpreter on the same reader wires. It runs the earlier sentence-scoped interpreter on participating turns solely to measure overlap.
 
 A participating turn admits a governing request. Roots are compared by original reader clause and syntactic form, independent of each experiment's output type and generated ID. An additional root has no matching canonical root. Displacement counts canonical roots absent from the governing result on participating turns. A newly covered turn has an additional root and zero canonical roots. Scoped overlap measures additional roots also produced by the earlier experiment, plus participating turns on which the older experiment produced any root. The canonical and experimental root counts describe these runs independently.
 

@@ -5,7 +5,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { attrFirst as field, attrValues, formatSop, readVal } from '../../../kernel/src/sop.mjs';
 import { createDialogueSemantics } from '../../src/dialogue.mjs';
 import { interpretGoverningSemanticGoals } from '../../src/governing-goals.mjs';
-import { interpretSemanticGoals } from '../../src/interpret-goals.mjs';
+import { interpretLegacySemanticGoals } from '../../src/interpret-legacy-goals.mjs';
 import { audit as auditIsolated, GateError } from '../governing-goals/audit.mjs';
 import { loadNaturalDialogues } from '../natural-dialogues/inputs.mjs';
 
@@ -102,8 +102,8 @@ try {
         const { semantics } = dialogue.turn(row);
         check(semantics.status === 'quiescent', 'not_quiescent');
         const input = structuredClone(semantics.wires);
-        const canonical = interpretSemanticGoals(semantics);
-        const fallback = interpretSemanticGoals(semantics, { strategy: 'governing-fallback' });
+        const canonical = interpretLegacySemanticGoals(semantics, { strategy: 'evidence-first' });
+        const fallback = interpretLegacySemanticGoals(semantics, { strategy: 'governing-fallback' });
         const isolated = canonical.status === 'no_licensed_goal' ? interpretGoverningSemanticGoals(input) : null;
         const recovered = auditPair(input, canonical, fallback, isolated);
         argumentEvaluation?.observe({ input, semantics, fallback, recovered, pool, key, row, ordinal });

@@ -1,0 +1,163 @@
+{
+  "replay": {
+    "conversations": 631,
+    "turns": 1358,
+    "digests": {
+      "compressed": "1421814177721ea5f9a15a94f1069cd56456cac230a77997d37f4b802c866658",
+      "unpacked": "98e8ca79c056c57ff0e042be3ef123ff4e0f32297758ef360946a06b8c932b71"
+    }
+  },
+  "projectionDigest": "eace7cbdd69a4ac4faeeed7d41bb4544ab5d14ce7027983604c509c0b4b8563b",
+  "singleMatrixEvidenceDigest": "f65d1cc34ed004b39e3ecb933110d44b04abf54bfe840bfd8bd44a4df3002947",
+  "all": {
+    "conversations": 631,
+    "turns": 1358,
+    "explicitTypedSelectionMatches": 1358,
+    "rawTurnAttributeRejected": 1358,
+    "suppliedPassageRejected": 1358,
+    "forgedSpanRejected": 1358,
+    "sameNativeClassificationWithoutIdentity": 1358,
+    "outcomes": {
+      "goal_hypotheses": 741,
+      "no_licensed_goal": 593,
+      "missing_syntax": 24
+    },
+    "roots": {
+      "imperative": 389,
+      "interrogative": 352
+    },
+    "abstentions": {
+      "competing_clauses": 166,
+      "no_independent_request_form": 427,
+      "assistant_turn": 0
+    },
+    "syntax": {
+      "clauses": 4117,
+      "multiClauseTurns": 881,
+      "requestForms": 1401,
+      "eligibleRequestForms": 1130,
+      "embeddedRequestForms": 17,
+      "coordinatedRequestForms": 254
+    },
+    "unresolvedAtLicensedRoots": {
+      "clauses": 1116,
+      "requestFormClauses": 51,
+      "nativeDependentRelations": 190,
+      "unattachedClauses": 926
+    }
+  },
+  "byPool": {
+    "fixed": {
+      "conversations": 27,
+      "turns": 340,
+      "explicitTypedSelectionMatches": 340,
+      "rawTurnAttributeRejected": 340,
+      "suppliedPassageRejected": 340,
+      "forgedSpanRejected": 340,
+      "sameNativeClassificationWithoutIdentity": 340,
+      "outcomes": {
+        "goal_hypotheses": 187,
+        "no_licensed_goal": 153,
+        "missing_syntax": 0
+      },
+      "roots": {
+        "imperative": 39,
+        "interrogative": 148
+      },
+      "abstentions": {
+        "competing_clauses": 47,
+        "no_independent_request_form": 106,
+        "assistant_turn": 0
+      },
+      "syntax": {
+        "clauses": 634,
+        "multiClauseTurns": 202,
+        "requestForms": 307,
+        "eligibleRequestForms": 281,
+        "embeddedRequestForms": 2,
+        "coordinatedRequestForms": 24
+      },
+      "unresolvedAtLicensedRoots": {
+        "clauses": 138,
+        "requestFormClauses": 4,
+        "nativeDependentRelations": 33,
+        "unattachedClauses": 105
+      }
+    },
+    "wildbench-100": {
+      "conversations": 10,
+      "turns": 16,
+      "explicitTypedSelectionMatches": 16,
+      "rawTurnAttributeRejected": 16,
+      "suppliedPassageRejected": 16,
+      "forgedSpanRejected": 16,
+      "sameNativeClassificationWithoutIdentity": 16,
+      "outcomes": {
+        "goal_hypotheses": 5,
+        "no_licensed_goal": 11,
+        "missing_syntax": 0
+      },
+      "roots": {
+        "imperative": 2,
+        "interrogative": 3
+      },
+      "abstentions": {
+        "competing_clauses": 2,
+        "no_independent_request_form": 9,
+        "assistant_turn": 0
+      },
+      "syntax": {
+        "clauses": 53,
+        "multiClauseTurns": 13,
+        "requestForms": 12,
+        "eligibleRequestForms": 10,
+        "embeddedRequestForms": 0,
+        "coordinatedRequestForms": 2
+      },
+      "unresolvedAtLicensedRoots": {
+        "clauses": 8,
+        "requestFormClauses": 0,
+        "nativeDependentRelations": 1,
+        "unattachedClauses": 7
+      }
+    },
+    "wildchat-1m": {
+      "conversations": 594,
+      "turns": 1002,
+      "explicitTypedSelectionMatches": 1002,
+      "rawTurnAttributeRejected": 1002,
+      "suppliedPassageRejected": 1002,
+      "forgedSpanRejected": 1002,
+      "sameNativeClassificationWithoutIdentity": 1002,
+      "outcomes": {
+        "goal_hypotheses": 549,
+        "no_licensed_goal": 429,
+        "missing_syntax": 24
+      },
+      "roots": {
+        "imperative": 348,
+        "interrogative": 201
+      },
+      "abstentions": {
+        "competing_clauses": 117,
+        "no_independent_request_form": 312,
+        "assistant_turn": 0
+      },
+      "syntax": {
+        "clauses": 3430,
+        "multiClauseTurns": 666,
+        "requestForms": 1082,
+        "eligibleRequestForms": 839,
+        "embeddedRequestForms": 15,
+        "coordinatedRequestForms": 228
+      },
+      "unresolvedAtLicensedRoots": {
+        "clauses": 970,
+        "requestFormClauses": 47,
+        "nativeDependentRelations": 156,
+        "unattachedClauses": 814
+      }
+    }
+  },
+  "failures": []
+}

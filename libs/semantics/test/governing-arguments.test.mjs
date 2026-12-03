@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { attrFirst as field, attrValues as values, readVal } from '../../kernel/src/sop.mjs';
 import { createDialogueSemantics } from '../src/dialogue.mjs';
-import { interpretSemanticGoals } from '../src/interpret-goals.mjs';
+import { interpretLegacySemanticGoals } from '../src/interpret-legacy-goals.mjs';
 import { projectInterpretationOutcome } from '../src/interpretation-outcome.mjs';
 
-const enrich = input => interpretSemanticGoals(input, { strategy: 'governing-arguments' });
-const fallback = input => interpretSemanticGoals(input, { strategy: 'governing-fallback' });
+const enrich = input => interpretLegacySemanticGoals(input, { strategy: 'governing-arguments' });
+const fallback = input => interpretLegacySemanticGoals(input, { strategy: 'governing-fallback' });
 
 function assertAcyclic(goal, root) {
   const open = new Set();
