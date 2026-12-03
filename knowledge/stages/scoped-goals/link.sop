@@ -1,0 +1,5 @@
+# Attach the clause proof to the ordinary goal at its existing address.
+@scoped_goals.link graph.rule
+  when="sem.clause_scope id=?scope turn=?turn clause=?clause"
+  when="sem.request_goal id=?goal turn=?turn clause=?clause count.scope=0"
+  update="sem.request_goal at=?goal ref.scope=?scope"

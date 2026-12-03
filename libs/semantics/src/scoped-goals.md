@@ -1,0 +1,9 @@
+# Experimental sentence-scoped goals
+
+`interpretScopedSemanticGoals(readerCircuit)` accepts a trusted current-turn circuit with native reader syntax and lexical spans. A successful projection keeps the single original `turn.input`, every original wire, and one `sem.clause_scope` for each verified sentence. Each emitted `sem.request_goal` references its own scope. Scope offsets are UTF-16 indices into the original turn, with an exclusive end and terminal punctuation included. The opening and span fields link to unchanged reader spans. The goal circuits are the transitive reference closures of their roots, in source order.
+
+The experiment requires at least two separately punctuated sentences, one independent syntax clause per sentence, and a disjoint, fully aligned syntax component for each clause. The surface policy currently recognizes uppercase-started sentences with ASCII period, question mark, or exclamation mark terminators. Quotes, supplied passages, inter-clause links, coordination, ambiguous relation attachments, and incomplete or cross-sentence source alignment exclude the entire partition. See the surface policy and eligibility rules in `knowledge/stages/scoped-goals/`.
+
+The experiment applies the existing standalone command port rules and direct question rules within each verified sentence. An unsupported question or a declarative sentence can coexist with a licensed neighboring request. History, contextual assignments, and tool evidence stay outside the local rule inputs. Unknown standalone imperatives retain the same command hypothesis semantics as the evidence-first command path.
+
+The returned `status` is `complete` when every verified scope has a request goal, `partial` when some verified scopes are unlicensed, and `unsupported` when there are no request goals. An unsupported result yields the original circuit with no derived scopes. The API is opt-in.

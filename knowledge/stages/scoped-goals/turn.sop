@@ -1,0 +1,11 @@
+# Make the eligibility decision against original turn facts before isolation.
+@scoped_goals.turn graph.rule
+  when="dialogue.current id=?current speaker=user"
+  when="turn.input id=?turn"
+  unless="dialogue.current different.id=?current"
+  unless="turn.input different.id=?turn"
+  unless="turn.passage"
+  unless="syntax.coordination"
+  unless="syntax.relation attachment=ambiguous"
+  unless="sem.supplied_directive turn=?turn"
+  emit="ground.scoped_turn ref.turn=?turn ref.current=?current"

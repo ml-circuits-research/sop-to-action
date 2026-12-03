@@ -1,0 +1,12 @@
+# Select local rules from the shared meaning worlds. The scoped rules supply
+# sentence opening and the original turn instead of the whole-turn gates.
+@scope.reuse.command graph.rule_selection
+  stage=command-candidate
+  include=$command.standalone
+  include=$command.direct_complement
+  include=$command.prepositional_object
+
+@scope.reuse.question graph.rule_selection
+  stage=question-goals
+  exclude=$question_goals.scope
+  exclude=$question_goals.opening

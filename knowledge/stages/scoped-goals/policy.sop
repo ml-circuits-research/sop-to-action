@@ -1,0 +1,7 @@
+# Auditable surface envelope for the experimental scope projection.
+@scope.policy source.sentence_policy
+  sentence="\\p{Lu}[\\p{L}\\p{M}\\p{N}_ \\t'’\\-]*[.!?]"
+  gap="[ \\t\\r\\n]+"
+  edge="[ \\t\\r\\n]*"
+  embedded_apostrophe="(?<=[\\p{L}\\p{N}])['’](?=[\\p{L}\\p{N}])"
+  apostrophe="['’]"

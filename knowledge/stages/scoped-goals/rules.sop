@@ -1,0 +1,14 @@
+# A command's own verb has to open its independently aligned sentence.
+@scoped_goals.command graph.rule
+  when="sem.clause_scope turn=?turn clause=?clause text=?text opening=?span"
+  when="sem.clause_scope turn=?turn clause=?clause capture_span.text=\"^(?<stem>[\\\\p{L}][\\\\p{L}\\\\p{M}-]*)(?<tail>[\\\\s\\\\S]*)$\""
+  when="syntax.clause id=?clause form=imperative count.verb=1 fold.verb=?folded count.auxiliary=0 count.negation=0 count.subject=0 count.ellipsis=0 count.discourse=0 all.complement=?complements"
+  when="turn.lexical_span id=?span turn=?turn source=?clause field=verb occurrence=1 text=?stem fold.text=?folded"
+  emit="sem.command_root ref.turn=?turn ref.clause=?clause ref.verb_span=?span string.verb=?stem string.folded_verb=?folded string.text=?text string.residual=?tail refs.complement=?complements"
+
+@scoped_goals.question graph.rule
+  when="sem.clause_scope turn=?turn clause=?clause opening=?span matches.text=\"\\\\?$\""
+  when="syntax.clause id=?clause form=interrogative count.verb=1 count.ellipsis=0 count.discourse=0"
+  when="turn.lexical_span id=?span turn=?turn source=?owner field=?field occurrence=1 text=?token"
+  emit="ground.question_scope ref.turn=?turn ref.clause=?clause"
+  emit="ground.question_opening ref.turn=?turn ref.clause=?clause ref.span=?span ref.owner=?owner field=?field string.token=?token"

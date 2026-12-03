@@ -1,0 +1,184 @@
+{
+  "replay": {
+    "conversations": 631,
+    "turns": 1358,
+    "digests": {
+      "compressed": "1421814177721ea5f9a15a94f1069cd56456cac230a77997d37f4b802c866658",
+      "unpacked": "98e8ca79c056c57ff0e042be3ef123ff4e0f32297758ef360946a06b8c932b71"
+    },
+    "projectionDigest": "a11de25c57be7487f0dc96fa96d56a24112239359e73f3fdad317c7085a88f98"
+  },
+  "counts": {
+    "conversations": 631,
+    "turns": 1358,
+    "canonicalRoots": 214,
+    "scopedRoots": 14,
+    "turnsWithAdditionalRoots": 8,
+    "additionalRoots": 14,
+    "displacedCanonicalRoots": 0,
+    "newlyCoveredTurns": 8,
+    "multipleScopedRoots": 6,
+    "complete": 6,
+    "partial": 2,
+    "unsupported": 1350
+  },
+  "byPool": {
+    "fixed": {
+      "conversations": 27,
+      "turns": 340,
+      "canonicalRoots": 72,
+      "scopedRoots": 14,
+      "turnsWithAdditionalRoots": 8,
+      "additionalRoots": 14,
+      "displacedCanonicalRoots": 0,
+      "newlyCoveredTurns": 8,
+      "multipleScopedRoots": 6,
+      "complete": 6,
+      "partial": 2,
+      "unsupported": 332
+    },
+    "wildbench-100": {
+      "conversations": 10,
+      "turns": 16,
+      "canonicalRoots": 0,
+      "scopedRoots": 0,
+      "turnsWithAdditionalRoots": 0,
+      "additionalRoots": 0,
+      "displacedCanonicalRoots": 0,
+      "newlyCoveredTurns": 0,
+      "multipleScopedRoots": 0,
+      "complete": 0,
+      "partial": 0,
+      "unsupported": 16
+    },
+    "wildchat-1m": {
+      "conversations": 594,
+      "turns": 1002,
+      "canonicalRoots": 142,
+      "scopedRoots": 0,
+      "turnsWithAdditionalRoots": 0,
+      "additionalRoots": 0,
+      "displacedCanonicalRoots": 0,
+      "newlyCoveredTurns": 0,
+      "multipleScopedRoots": 0,
+      "complete": 0,
+      "partial": 0,
+      "unsupported": 1002
+    }
+  },
+  "byCaptureCohort": {
+    "fixed": {
+      "conversations": 27,
+      "turns": 340,
+      "canonicalRoots": 72,
+      "scopedRoots": 14,
+      "turnsWithAdditionalRoots": 8,
+      "additionalRoots": 14,
+      "displacedCanonicalRoots": 0,
+      "newlyCoveredTurns": 8,
+      "multipleScopedRoots": 6,
+      "complete": 6,
+      "partial": 2,
+      "unsupported": 332
+    },
+    "wb": {
+      "conversations": 10,
+      "turns": 16,
+      "canonicalRoots": 0,
+      "scopedRoots": 0,
+      "turnsWithAdditionalRoots": 0,
+      "additionalRoots": 0,
+      "displacedCanonicalRoots": 0,
+      "newlyCoveredTurns": 0,
+      "multipleScopedRoots": 0,
+      "complete": 0,
+      "partial": 0,
+      "unsupported": 16
+    },
+    "wildchat1": {
+      "conversations": 200,
+      "turns": 332,
+      "canonicalRoots": 51,
+      "scopedRoots": 0,
+      "turnsWithAdditionalRoots": 0,
+      "additionalRoots": 0,
+      "displacedCanonicalRoots": 0,
+      "newlyCoveredTurns": 0,
+      "multipleScopedRoots": 0,
+      "complete": 0,
+      "partial": 0,
+      "unsupported": 332
+    },
+    "fresh": {
+      "conversations": 200,
+      "turns": 347,
+      "canonicalRoots": 43,
+      "scopedRoots": 0,
+      "turnsWithAdditionalRoots": 0,
+      "additionalRoots": 0,
+      "displacedCanonicalRoots": 0,
+      "newlyCoveredTurns": 0,
+      "multipleScopedRoots": 0,
+      "complete": 0,
+      "partial": 0,
+      "unsupported": 347
+    },
+    "wildchat2": {
+      "conversations": 200,
+      "turns": 333,
+      "canonicalRoots": 49,
+      "scopedRoots": 0,
+      "turnsWithAdditionalRoots": 0,
+      "additionalRoots": 0,
+      "displacedCanonicalRoots": 0,
+      "newlyCoveredTurns": 0,
+      "multipleScopedRoots": 0,
+      "complete": 0,
+      "partial": 0,
+      "unsupported": 333
+    }
+  },
+  "interventions": {
+    "command_then_question": {
+      "status": "complete",
+      "canonicalRoots": 0,
+      "scopedRoots": 2
+    },
+    "question_then_command": {
+      "status": "complete",
+      "canonicalRoots": 0,
+      "scopedRoots": 2
+    },
+    "command_then_fact": {
+      "status": "partial",
+      "canonicalRoots": 0,
+      "scopedRoots": 1
+    },
+    "quoted_sentence": {
+      "status": "unsupported",
+      "canonicalRoots": 0,
+      "scopedRoots": 0
+    },
+    "reported_sentence": {
+      "status": "unsupported",
+      "canonicalRoots": 0,
+      "scopedRoots": 0
+    },
+    "ambiguous_clause_owner": {
+      "status": "unsupported",
+      "canonicalRoots": 0,
+      "scopedRoots": 0
+    },
+    "distinct_occurrences_of_same_argument": {
+      "status": "complete",
+      "canonicalRoots": 0,
+      "scopedRoots": 2
+    },
+    "shared_nominal_owner": {
+      "status": "unsupported",
+      "canonicalRoots": 0,
+      "scopedRoots": 0
+    }
+  },
+  "failures": []
+}

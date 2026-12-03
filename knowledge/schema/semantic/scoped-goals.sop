@@ -1,0 +1,12 @@
+@sem.clause_scope core.type of=sem.clause_scope closed=true
+@sem.clause_scope.turn core.slot of=sem.clause_scope key=turn kind=ref type=turn.input required=true
+@sem.clause_scope.current core.slot of=sem.clause_scope key=current kind=ref type=dialogue.current required=true
+@sem.clause_scope.syntax core.slot of=sem.clause_scope key=syntax kind=ref type=syntax.clause type=syntax.nominal type=syntax.relation required=true many=true
+@sem.clause_scope.clause core.slot of=sem.clause_scope key=clause kind=ref type=syntax.clause required=true
+@sem.clause_scope.span core.slot of=sem.clause_scope key=span kind=ref type=turn.lexical_span required=true many=true
+@sem.clause_scope.opening core.slot of=sem.clause_scope key=opening kind=ref type=turn.lexical_span required=true
+@sem.clause_scope.start core.slot of=sem.clause_scope key=start kind=atom required=true
+@sem.clause_scope.end core.slot of=sem.clause_scope key=end kind=atom required=true
+@sem.clause_scope.text core.slot of=sem.clause_scope key=text kind=string required=true
+
+@sem.request_goal.scope core.slot of=sem.request_goal key=scope kind=ref type=sem.clause_scope
