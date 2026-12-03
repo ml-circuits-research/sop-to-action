@@ -1,0 +1,270 @@
+---
+title: Library architecture and general inference plan
+---
+
+# Library architecture and general inference plan
+
+Status: proposed architecture, not an implemented replacement runtime. This document records the user's clarification-last policy: clarification is the last response to an unresolved interpretation, after using local context, session memory, knowledge, and reasonable explicit assumptions. The existing runtime remains the baseline. Implementation is paused; writing this plan does not resume it.
+
+The target is a system whose behavior improves through SOP knowledge, methods, rules, and preferences across task families. Extracting the current vertical handlers into folders would not achieve that target. Each library must implement a reusable transformation over typed partial circuits and demonstrate transfer beyond its development examples.
+
+## Decision: one repository, independently testable libraries
+
+Develop the libraries inside `sop-to-action` first. Use explicit package boundaries and versioned contracts, without introducing multiple Git repositories while the intermediate representations are still changing. Later extraction is possible only after a package has a complete dependency manifest and an independent test command.
+
+The external `soplang-nlu` repository retains ownership of the syntax schema and NL formalization. This plan does not authorize changes there or in any other sibling repository.
+
+The design is informed by the local, user-supplied `carbon_proposal.md`, reviewed without modifying it. Reviewed source SHA-256: `d867b0d96ba1c32ca9daf05ee4045dc36f6416a03ce24ee8f9ff1d337ff175fa`. Carbon's numbered tickets are design proposals, not evidence of implementation.
+
+## Review of Carbon
+
+| Carbon proposal | Decision and required correction |
+| --- | --- |
+| Preserve partial goals, holes, constraints, and residuals (`C-01`, `C-02`) | Accept. Unknown material must remain represented. A benign classification needs a rule and evidence; an unknown clause cannot become benign merely to obtain a plan. |
+| Generic ordered roles instead of unary/binary handlers (`C-03`, `C-18`) | Accept and move to the foundation phase. Generic arity must be exercised beyond two operands. Source parsing and planning are separate coverage questions. |
+| Shared reply arbitration (`C-04`) | Accept. Select or compose a response covering the active goals. Do not discard one requested answer because another goal produced a higher-tier candidate. One final response may contain several verified parts. |
+| Persistent memory and QUD (`C-05`–`C-07`) | Accept. Use persistent events plus a revisable active view, not monotonically true active facts. Corrections, supersession, retractable assumptions, and scope changes are essential. A cache bound must not silently define the lifetime of meaning. |
+| Contextual completion (`C-08`) | Accept the mechanism, replace the immediate tie-to-clarification rule. Search, compare joint hypotheses, use reasonable defaults, and consider conditional or partial answers before asking. |
+| Multiple NLU candidates (`C-09`) | Accept as a bounded input capability. Evaluate candidates in isolated branches. More filled slots or fewer residuals alone do not prove a better interpretation; negation, qualifiers, and source ownership remain decisive. |
+| Tolerant retrieval and ontology bridges (`C-10`, `C-11`) | Accept as candidate generation. A fuzzy hit, similar text, or nearby hypernym is not an identity proof. A source interval such as `(37–68)` needs a semantic extraction rule before either number becomes a death date. |
+| Qualified partial answers (`C-12`) | Accept useful partial answers; reject automatic downgrading of semantic qualifiers. A present-day capital is not the answer to a historical-capital question. It may be a separate, explicitly scoped helpful fact, while the original question remains unresolved. |
+| Blocker-driven repair (`C-13`) | Accept as explicit SOP transitions. Distinguish scheduler deadlock, missing knowledge, ambiguous binding, and method failure. Retry only where the repair changes a relevant premise; do not repeat effects without a declared execution contract. |
+| Constant-time proof envelopes (`C-14`) | Do not accept the stated guarantee. Freezing a primitive's input snapshot and recording a receipt do not establish semantic correctness of all later translations. Consider dependency-aware validation caches after the trust boundary and invalidation rules are defined. |
+| Targeted clarification (`C-15`) | Keep as the final option. Do not optimize for replacing unsupported replies with questions. Missing capability is not an argument the user can supply. |
+| Introspection, social acts, CNL variation (`C-16`, `C-17`) | Accept as ordinary declared goals and methods. Catalog claims must reflect installed capabilities. Wording variety is secondary to relevance and fulfillment. Zero repeated strings is not a correctness criterion. |
+| Failure mining and induction (`C-19`) | Accept. A mined cluster identifies an opportunity, not an automatically sound rule. Preserve untouched family holdouts and counterexamples before promotion. |
+
+Carbon correctly identifies narrow goal families, discarded alternatives, fragile response selection, and session-state loss. Its proposed percentages for rule compression, speed, and answer improvement are targets requiring measurements. They are not guarantees derivable from the architecture.
+
+## Common semantic contract
+
+All stages exchange SOP circuits. The following names describe the proposed contract; their final schemas must be designed and validated before implementation.
+
+| Concept | Required meaning |
+| --- | --- |
+| Goal / application | Requested operation, ordered input and output roles, initiating act, scope, and outstanding obligations. Operation and role definitions are SOP catalog references, not a permanently closed host-language enum of tasks. |
+| Binding / hole | A value bound to a role, or a typed variable with constraints. Bindings retain source evidence and whether they were explicit, inferred, assumed, retrieved, or defaulted. |
+| Constraint | Predicate, arguments, scope, origin, strength, and current satisfaction. Meaning, execution, and presentation constraints are distinguished independently of strength. |
+| Residual | Original material that has not yet received an interpretation, including exact occurrences and possible owners. It stays available for later reasoning. |
+| Hypothesis | A coherent branch of bindings and assumptions. Mutually incompatible branches do not share an active fact namespace. |
+| Method / capability | Preconditions, typed ports, effects, subgoal network or primitive operation, supported observations, and declared resource costs. |
+| Assumption / justification | The selected premise, its evidence and alternatives, the decision policy, and the conclusions depending on it. It can be revised. |
+| Outcome / blocker | Best available result circuit, unresolved obligations, and a typed explanation of limits or failure. An empty circuit is not a complete diagnostic. |
+
+Keep actual facts, user assertions, defeasible assumptions, and constructed fictional content distinct. This permits creative composition without presenting invented events as verified encyclopedia facts. Source fidelity is mandatory where the task requires preservation; it is not a universal prohibition on creating requested content.
+
+Explicit current bindings take precedence within their scope. A newer applicable explicit preference supersedes an older conflicting preference. That is a rule about scoped updates, not a blanket claim that the most recent factual statement is always true.
+
+## General completion and revision loop
+
+1. Preserve the current interpretations, known bindings, residuals, and requirements.
+2. Generate typed candidates from the current turn, active discourse, prior artifacts and entities, user facts, longer-term memory, knowledge, and declared defaults.
+3. Check joint compatibility: entity identity, role type, time, units, ownership, scope, and all mandatory constraints. A set of independently attractive bindings may still be inconsistent together.
+4. Rank remaining hypotheses with SOP policies using evidence quality, discourse relevance, recency where applicable, explanatory coverage, assumption cost, and method feasibility. Raw scores are not probabilities unless calibrated.
+5. Pursue the best admissible hypothesis or a bounded set of alternatives. Record assumptions and preserve enough alternatives to revise the decision.
+6. Plan and execute supported work. A failed lookup can expand retrieval or revise a binding; it must not silently change the requested relation.
+7. On new evidence or preference updates, invalidate dependent assumptions and recompute affected conclusions. Unrelated turns do not erase active tasks.
+8. If the exact task remains incomplete, consider an explicitly scoped partial or conditional answer. Never present an approximation as satisfying a different, unresolved requirement.
+9. Ask a focused clarification only when relevant search has yielded no admissible interpretation, an essential contradiction remains unresolved, or no reasonable assumption or conditional answer can support progress.
+
+Clarification eligibility has its own circuit evidence: the unresolved role or contradiction, attempted sources, remaining candidates, and exhausted search policy. Reaching a time or search budget does not prove that no candidate exists. A budget-limited outcome keeps the best partial state.
+
+The same loop applies to entity interpretation, missing arguments, method selection, plan refinement, execution repair, and response construction. The stage supplies different typed operations and legality conditions, not a different ad hoc controller for each task family.
+
+## Library boundaries and candidate strategies
+
+Every library has one reference strategy first and at least one genuine alternative to test behind the same contract. The table names proposed strategies, not implemented packages. A legacy adapter may provide a comparison baseline but must be labeled as such.
+
+| Proposed library | Input → output | Reference strategy | Alternative strategy |
+| --- | --- | --- | --- |
+| `libs/semantics` | Syntax candidates and source evidence → partial semantic hypotheses, roles, constraints, acts, residuals | Compositional SOP frame projection | Packed candidate interpretation retaining alternative role attachments |
+| `libs/completion` | Partial hypotheses plus visible context → ranked jointly consistent bindings and explicit assumptions | Best-first symbolic abduction | Bounded beam abduction with retrieval-assisted ranking |
+| `libs/planning` | Goals, bindings, constraints, method catalog → abstract and progressively refined plan candidates | HTN-style recursive decomposition | Backward goal-directed method synthesis with constraint propagation |
+| `libs/lowering` | Selected primitive plan and capability signatures → executable tool circuit | Worklist dialect conversion with legality checks | The same contract exercised through a Maude-backed rewrite experiment |
+| `libs/execution` | Legal invocation circuit → results, effects, receipts, and repair requests | Deterministic topological execution | Incremental scheduling with declared independence and effect ordering |
+| `libs/realization` | Results, remaining goals, assumptions, and discourse → response act and CNL circuit, then text | SOP template composition | SOP sentence aggregation and context-sensitive equivalent-template selection |
+
+Shared libraries are `libs/kernel`, `libs/memory`, `libs/knowledge`, and `libs/evaluation`.
+
+- **Kernel:** typed graph operations, matching/unification, ordered collection, rewrite patches, schema validation, provenance, budgets, and dependency tracking. The existing Node kernel is the starting point. Domain decisions remain in SOP.
+- **Memory:** append-only conversation events and a revisable active view; stable identity, scoped preferences, task state, artifact versions, assumptions, and dependency-based invalidation. Memory and SQLite are interchangeable storage providers under the same semantic tests.
+- **Knowledge:** indexed candidate retrieval and evidence access. Exact, alias, lexical, ontology, and optional vector retrieval expose their match kinds. Retrieval ranking does not make a candidate true.
+- **Evaluation:** case loading, isolated contexts, graph assertions, replay, metamorphic transformations, sampling, scoring, timing, and strategy comparison. No per-example production dispatch or LLM judge is required.
+
+Strategies cannot import another stage's implementation. They receive versioned circuits, catalogs, and provider interfaces. Tool implementations perform the general semantics of declared primitives. The orchestrator schedules the stages and isolates hypotheses; it contains no intent-specific branches.
+
+Keep authored schemas under the canonical `knowledge/schema/` tree, and SOP rules, preferences, methods, and CNL under the knowledge catalog. Each library declares the exact assets it owns or depends on in a manifest. Do not create duplicate schema copies. A later distributable package must bundle its declared asset closure reproducibly.
+
+The six principal libraries do not require reducing the runtime immediately from twelve trace stages to six. Analysis, validation, refinement, and export remain explicit subpasses where they provide an independently testable boundary.
+
+## Strategy and execution protocol
+
+The proposed pure transform entry point is:
+
+```text
+transform(inputCircuit, contextSnapshot, knowledgeView, policyCircuit, budget)
+  -> outputCircuit
+```
+
+`outputCircuit` includes a typed stage outcome, candidate hypotheses, justifications, residuals, dependency reads, and relevant cost observations. All business-relevant choices are represented in SOP. A host-language wrapper may carry timings and serialization metadata but may not hide selected bindings or decisions in opaque objects.
+
+Pure stages cannot invoke external effects. Lowering creates tool activations; execution alone performs declared effects. A repair requesting new retrieval or computation becomes a circuit transition through the same protocol.
+
+Outcomes distinguish `progress`, `complete`, `needs_evidence`, `ambiguous`, `contradicted`, `capability_gap`, `budget_exhausted`, and `failed`. These are machine outcomes, not instructions to ask the user. Completeness is defined by the stage's actual obligations. Well-formed unsupported output passes schema validity and still fails task-coverage scoring.
+
+Candidate NLU branches use isolated namespaces and snapshots. A cheaper executable interpretation cannot win by dropping an explicit qualifier. Equal-rank candidates trigger further reasoning or an explicit assumption policy, not an automatic question. Conditional answers can cover several plausible interpretations without merging them into one asserted world.
+
+Equivalence saturation is an optional optimizer for proven equivalent pure circuits. Competing meanings, contradictory memories, and alternative user intentions remain distinct hypotheses. Expert iteration can later learn proposal/ranking policies from verified traces; it is not part of the initial correctness claim.
+
+The earlier theories have concrete responsibilities in this design: DisCoCirc motivates occurrence/entity/event continuity in semantics and memory; MLIR-style legality governs lowering; HTN supplies recursive method decomposition; e-graphs optimize established equivalences; expert iteration can learn from independently verified search traces. Abductive reasoning supplies missing bindings and explicit assumptions. None of those responsibilities is fulfilled merely by naming a module after a theory. [Working theories and implementation limits](working-theories.md)
+
+## Independent input/context/expected-output cases
+
+Each library owns cases with the same layout:
+
+```text
+libs/<library>/test/cases/<family>/<case-id>/
+  case.json
+  input.sop
+  context.sop
+  knowledge.sop
+  policy.sop
+  expected.sop
+  forbidden.sop
+```
+
+`case.json` identifies the boundary, schema/catalog versions, family, split, seed, budget, and input asset hashes. It contains no executable recipes. Expected circuits are annotated independently of the strategy implementation.
+
+`expected.sop` defines required output structure and role relationships. `forbidden.sop` defines disallowed claims, dropped obligations, premature actions, or unsupported identity merges. Preserve a single canonical input reference model when comparing alternatives. Multiple admissible outputs are represented as explicit alternatives with the same required observations, not as increasingly permissive substring checks.
+
+Compare graphs modulo generated IDs and unordered declaration order, preserving ordered ports, value multiplicity, source geometry, hypotheses, and semantic dependency edges. Where the case has one exact answer, check it independently. Where intent is underdetermined, score the declared admissible hypothesis set, assumptions, and constraints; do not pretend to know the user's hidden intent.
+
+### Concrete completion example
+
+The following is a proposed fixture contract, not a claim that these new schemas are installed. It tests the completion boundary before retrieval or English realization.
+
+`input.sop`:
+
+```sop
+@request frame.goal operation=$op.lookup
+@relation frame.role goal=$request slot=$slot.relation value=$predicate.capital provenance=explicit
+@subject frame.hole goal=$request slot=$slot.subject expected_kind=$kind.country required=true
+```
+
+Relevant `context.sop` and `knowledge.sop`:
+
+```sop
+@kind.country ontology.kind
+@kind.city ontology.kind
+@slot.subject capability.port expected_kind=$kind.country
+@slot.relation capability.port
+@op.lookup capability.operation input=$slot.subject input=$slot.relation output_kind=$kind.city
+@predicate.capital knowledge.predicate domain=$kind.country range=$kind.city
+@portugal knowledge.entity kind=$kind.country label="Portugal"
+@uruguay knowledge.entity kind=$kind.country label="Uruguay"
+@older memory.mention entity=$portugal turn=2
+@topic memory.focus entity=$uruguay turn=8 active=true
+@topic_policy inference.preference prefer=active_topic over=older_mention
+```
+
+Required `expected.sop`:
+
+```sop
+@binding frame.role goal=$request slot=$slot.subject value=$uruguay provenance=context evidence=$topic
+@assumption inference.assumption binding=$binding policy=$topic_policy defeasible=true status=active
+@resolution frame.hole_resolution hole=$subject binding=$binding assumption=$assumption
+@outcome stage.outcome status=progress subject=$request
+```
+
+Required checks include no clarification, no invented capital value, and preservation of the explicitly requested capital predicate. Changing only the active topic must change the binding. Replacing the country topic with an incompatible artifact must remove that candidate. An explicit subject in the current input must override topic inference. Later correction must invalidate the assumption and its dependent plan.
+
+The planner's separate case then receives the resolved request and a declared retrieval method. Its expected output is a bound retrieval plan, not an English answer. The lowering case receives that plan and checks its exact tool ports. The execution case supplies controlled capital evidence. The realization case receives that result and verifies the final CNL observation. This prevents an end-to-end answer from hiding an incorrect intermediate transformation.
+
+### Required cross-family and counterfactual cases
+
+| Case family | What the expected circuit must establish |
+| --- | --- |
+| Implicit artifact transformation | Resolve a missing source from a compatible delivered artifact and preserve the requested change and constraints. |
+| Named computation | Complete typed operands across turns, retain partial bindings, and instantiate a variable-arity method. |
+| Correction and preference replacement | New applicable explicit instructions defeat prior assumptions or preferences and invalidate dependent conclusions. |
+| Ambiguous but reasonable interpretation | Rank coherent alternatives, record an assumption or construct a conditional answer before asking. |
+| Fundamental contradiction | Keep distinct evidence, try scope/time/version resolution, and clarify only when that cannot settle an essential conflict. |
+| Entirely new reference | Exhaust declared relevant sources without inventing a referent; retain the understood request and ask only for the missing information. |
+| Missing capability | Preserve the goal, expose the unavailable method or primitive, and provide only genuinely supported work. Rephrasing is not presented as a remedy for a missing tool. |
+| Creative composition | Construct content in the requested hypothetical/fictional scope without asserting it as retrieved fact. |
+| Social and meta acts | Recognize discourse goals and inspect actual session or capability state without routing every nominal into encyclopedia lookup. |
+| Meaning-changing qualifier | Preserve time, unit, relation, polarity, and criterion through all transformations. A partial answer does not receive exact-fulfillment credit. |
+
+## Large suites with a fast development loop
+
+Reuse the 1,546 existing intermediate cases as a migration baseline with a per-case ownership and contract mapping. Do not claim that copying the files supplies coverage of the new generic mechanisms. Retain the current independent panels and their original scoring views.
+
+For each principal library, grow a target suite of at least 100 distinct semantic/structural seed cases and roughly 1,000–3,000 deterministic variations and interventions. These are planned targets, not current counts. Report seed families, distinct structures, and generated variations separately. Greater numbers of renamed examples do not establish broader understanding.
+
+Required variation axes are context depth, omitted roles, competing candidates, rule and preference updates, source ownership, constraints, ontology type, arity, graph shape, Unicode, budget, and absent methods. Include novel operation declarations tested using the existing interpreter, without changing its host code.
+
+Arity cases include zero-input acts, singleton tasks, several ordered operands, and generated larger networks within the declared resource bounds. Duplicated positions, missing required ports, and repeated equal values have separate checks. A valid eight-port planning circuit does not establish that the language interpreter can recognize an eight-part natural-language request.
+
+Suggested run modes:
+
+- **Smoke:** curated small circuits for every major mechanism, all critical negative controls, and a fixed seed. Target seconds, with measured limits on reference hardware.
+- **Change-focused:** affected library families and its boundary consumers, preserving the same shared contracts.
+- **Strategy comparison:** identical input/context/policy/knowledge snapshots and budgets, with per-case outcomes and cost differences.
+- **Full library suite:** all seeds, variations, counterexamples, and metamorphic cases; no live NLU or external network required.
+- **Composition:** connect gold intermediate circuits, then replace one gold boundary at a time with the tested implementation to localize losses.
+- **Conversation:** stable regressions plus seeded rotating samples from the installed 20,000-conversation WildChat pool. A 1% sample means 200 conversations, not 200 individual turns. Report corpus overlap and open-loop replay limits.
+
+Compile schemas and rule worlds once per strategy/catalog version, reuse immutable compiled artifacts, and reset mutable case state. Isolated memory fixtures avoid loading the full SQLite pack for each small test. Saved NLU circuits are fixtures; occasional separately recorded live runs measure changes in the reader.
+
+No LLM judge is part of the fast correctness path. Rare subjective reviews may assess readability or plausibility, but they have separate denominators and cannot replace symbolic role, constraint, or result checks.
+
+## Metrics and promotion gates
+
+| Area | Measurements |
+| --- | --- |
+| Semantic coverage | Intended goals/acts and required roles preserved; residuals classified correctly; known misleading alternatives retained or rejected for the right reason. |
+| Completion | Correct/admissible bindings, invented-reference rate, preserved constraints, assumption cost, useful inference without a question, and correct revision after new evidence. |
+| Memory | Facts, artifacts, and open goals surviving unrelated turns; correct scoped replacement and retraction; absence of cross-session leakage. |
+| Planning | Methods applicable, preconditions discharged, subgoals covered, native capabilities grounded, and new method declarations transferring without interpreter edits. |
+| Lowering and execution | Ordered ports, source and effect custody, trace replay, correct result or domain failure, bounded repair, and no repeated unapproved effect. |
+| Realization | Goal coverage, factual and numeric preservation, assumption visibility when relevant, constraint compliance, and relevance of partial answers. |
+| Efficiency | Compile time separately from warm transform time, p50/p95, knowledge reads, search expansions, peak candidates, memory, and budget-limited cases. |
+| Generality | Untouched family/domain transfer, new operation by SOP data, variable arity, and improvement on a rotating conversation sample. |
+
+Do not promote a strategy merely because it reduces unsupported replies, asks more specific questions, changes template wording, or produces more nonempty circuits. Track correct clarification separately from unnecessary clarification and successful reasonable completion. Keep the original user goal as the denominator for partial fulfillment.
+
+Promotion requires valid contracts, passing critical counterexamples, a demonstrated cross-family benefit, preserved prior verified behavior, and reproducible evidence. Changes to policy or gold receive a new version and paired reports; do not silently rewrite earlier negative expectations to improve a score.
+
+## Implementation sequence
+
+| Phase | Concrete deliverable | Exit condition |
+| --- | --- | --- |
+| 0. Freeze and map | Preserve the current runtime and local unfinished work. Map existing rules, schemas, primitives, and fixtures to the proposed libraries. Record Carbon decisions. | A reviewed dependency graph and explicit implemented/proposed inventory; no deletion of usable code before a replacement is validated. |
+| 1. Contracts and harness | Canonical partial-circuit, hypothesis, constraint, outcome, and strategy contracts; generic ordered-role tests; shared input/context/expected runner. | Independent fixture replay through library adapters with no hidden production assumptions. |
+| 2. Memory and completion | Persistent revisable context, candidate retrieval, joint compatibility, assumptions, preference replacement, and dependency-based revision. | The same completion mechanism works on factual reference, artifact transformation, and computational operands; clarification remains last. |
+| 3. Semantic interpretation | Compositional grammar/lexical knowledge over NLU candidates, normalized acts and goals, preserved residuals. | Variation in wording or candidate attachment changes semantic evidence predictably; new lexical/frame data does not require a separate vertical compiler. |
+| 4. Generic planning | Method signatures, recursive subgoals, precondition propagation, variable-arity decomposition, and explicit repair transitions. | New SOP method declarations compose existing primitives across at least three task families without host-language dispatch changes. |
+| 5. Lowering, execution, realization | Independent legality checks, shared primitive contracts, typed failures and repair, response composition covering all active obligations. | Gold boundary tests and composed tests agree; no facts, qualifiers, or requested parts disappear between libraries. |
+| 6. Knowledge/rule expansion | Mechanical imports into verified schemas, lexical and ontology bridges, frame/method generation with validation, failure clustering and candidate rule promotion. | An untouched family and a fresh conversation sample improve, with original evidence and costs preserved. |
+| 7. Alternative strategies | Add one real alternative per principal library; experiment with Maude or equality saturation only where the contract and measurements justify it. | Paired strategies satisfy identical contracts and expose meaningful quality/cost differences. |
+| 8. Cutover and cleanup | Make the new composition the default, remove superseded vertical handlers, update docs and package manifests. Consider repository extraction only now. | Default chat and all supported entry points use the documented library versions; legacy behavior is explicitly retained, migrated, or retired. |
+
+A complete small contract-level path can be composed early to test interfaces. It does not establish generality until the libraries pass their own diverse suites. Greeting, arithmetic, or one narrative example is a smoke case, not an architecture acceptance test.
+
+## Expanding knowledge and rules mechanically
+
+Imported facts, lexical/frame associations, method definitions, and transformation rules remain separate kinds of SOP knowledge. A fact importer cannot silently turn a source description into an executable procedure. Each import records its source, license, version, field mapping, normalization, and validation report.
+
+Compact rule templates use typed variables, ontology classes, property predicates, enumerated sets, numeric intervals, and port signatures. A shared property-query rule should bind a declared relation and subject; it should not generate a new rule for every country, city, or wording. Prefer lazy instantiation of applicable templates over materializing a Cartesian product of all facts and rules.
+
+Mechanical expansion can populate lexical associations and instantiate reviewed templates from machine-readable records. Induction from input/context/output examples proposes candidate transformations. Promotion requires discriminating examples, counterexamples, intervention tests, and transfer to an untouched family. A learned ranking policy may propose candidates; the same symbolic constraints and evidence checks still determine admissibility.
+
+Measure newly covered semantic families and the need for interpreter changes, not imported row count alone. If each new operation needs another source recognizer, goal type, special lowerer, and response branch, the library contract has failed its generalization test.
+
+Commit and push each validated documentation, extraction, or implementation phase. Publish exact revision identifiers, dataset/rule/schema hashes, known misses, and the state of the public HTML documentation. Do not merge unfinished local experiments into a claimed production stage.
+
+## What this plan does not claim
+
+The libraries, new schemas, generic abductive controller, recursive planner, and alternative engines described here are not implemented by this document. The existing Node rewriting kernel is reusable infrastructure; it is not proof of general semantic reasoning. Mass importing facts alone cannot supply missing lexical semantics, methods, or primitive capabilities.
+
+The next implementation milestone is the common circuit contract and independent fixture harness, followed by memory-backed general completion. It is not another narrowly patched chatbot example.

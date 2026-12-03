@@ -8,6 +8,8 @@ Olivaw turns a supported English question into a circuit of typed SOP Lang wires
 
 The design experiments test entity continuity across turns and preservation of obligations during lowering. [Working theories and experiments](working-theories.md)
 
+The proposed library refactor separates interpretation, contextual completion, planning, lowering, execution, and realization behind a shared partial-circuit contract. It includes a review of Carbon, clarification as the last option, interchangeable strategies, and independent input/context/expected-output suites. This is a design plan, not the current runtime. [Library architecture and evaluation plan](library-architecture-plan.md)
+
 For an end-to-end example, follow an English request to summarize a pasted passage through a shared semantic directive, its sentence-count constraint, tool results and the actual chat reply. The same source contract also supplies wording edits. [Validating supplied text stage by stage](supplied-text.md)
 
 Presentation constraints now have a shared contract across factual lookup, arithmetic and literal text results. [Answer obligations and boundary checks](answer-obligations.md)
