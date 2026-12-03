@@ -12,6 +12,14 @@ The target is a system whose behavior improves through SOP knowledge, methods, r
 
 Work on one rewrite boundary at a time. Start with `libs/semantics` and its `syntax_to_semantics` contract. Freeze BrainVSS input circuits and the context supplied to the stage. Run each candidate strategy on the same inputs. Record which requested slots it preserves, what evidence supports each binding, and which missing or conflicting bindings it leaves unresolved. Count independent families and controls. Cases with no observable evidence stay unscored for that property. Promote a strategy only on the strength of its own stage evaluation. The next consumers are goal formation and plan refinement. Integrated conversation evaluation follows separate verification of the contributing libraries.
 
+### The first-stage unit is a turn in a conversation
+
+Evaluate a conversation in order. For user turn *t*, give the semantic interpreter the saved syntax of the current utterance and the evidence available from turns before *t*. Keep the originating conversation, turn, speaker and wire identifiable. Record the new semantic circuit as the output to the next stage. Later text and reference answers must never influence an earlier circuit. Where an earlier assistant reply is available only as a historical literal, preserve that attribution and record the limit on its interpretation.
+
+Use the full prefix for the principal evaluation. A first turn naturally has an empty history. On a follow-up, comparing a full prefix with an empty, changed or truncated prefix can test whether the particular antecedent mattered. Report actual conversations, singleton conversations, follow-up turns, applicable symbolic checks and independent plausibility judgments with separate denominators. Isolated stage cases continue to test transformations and faults that a natural sample may rarely contain.
+
+Later stages can take the current circuit and its evidence as their unit. When planning or execution needs older context, carry the relevant witness or an explicit retrievable reference through the contract. Preserve the original conversation and turn identifiers so a failing intermediate case can be replayed in context.
+
 ### Review sequence for a rewrite strategy
 
 1. Freeze inputs and their provenance before tuning. Keep normal requests, ambiguity, missing evidence, changed context and scope conflicts distinguishable in the report.
