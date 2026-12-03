@@ -7,7 +7,7 @@ The Result section states the continuity contract without prescribing exact new 
 Run from the repository root:
 
 ```sh
-node libs/planning/eval/goal-continuity/run.mjs
+npm run eval:a3
 node libs/planning/eval/goal-continuity/run.mjs --verify-chain
 node --test libs/planning/eval/goal-continuity/run.test.mjs
 ```
