@@ -1,0 +1,356 @@
+{
+  "fixtureDigest": "cb60ef35fa368901571d5294b5cad43a4d3be591f6975d26aad037305fd4619b",
+  "verifiedA3Chain": true,
+  "verifiedSqliteChain": true,
+  "summary": {
+    "official": {
+      "turns": 108,
+      "obligations": 193,
+      "refined": 0,
+      "pending": 193,
+      "steps": 0,
+      "subgoals": 47,
+      "blockers": 269,
+      "edgeJoins": 0,
+      "inputOutcomes": {
+        "goal_hypotheses": 86,
+        "no_licensed_goal": 12,
+        "missing_syntax": 10
+      },
+      "outcomes": {
+        "pending": 86,
+        "no_licensed_goal": 12,
+        "missing_syntax": 10
+      },
+      "reasons": {
+        "method_missing": 113,
+        "dependent_scope_open": 40,
+        "composite_activation_unresolved": 30,
+        "goal_role_unresolved": 2,
+        "response_target_unresolved": 8
+      }
+    },
+    "sqlite": {
+      "turns": 14,
+      "obligations": 15,
+      "refined": 5,
+      "pending": 10,
+      "steps": 5,
+      "subgoals": 0,
+      "blockers": 10,
+      "edgeJoins": 8,
+      "inputOutcomes": {
+        "goal_hypotheses": 14
+      },
+      "outcomes": {
+        "pending": 9,
+        "mixed": 1,
+        "refined": 4
+      },
+      "reasons": {
+        "relation_evidence_open": 4,
+        "dependent_scope_open": 1,
+        "method_missing": 1,
+        "value_demand_missing": 3,
+        "relation_owner_tied": 1
+      }
+    }
+  },
+  "byPool": {
+    "arc": {
+      "turns": 36,
+      "obligations": 56,
+      "refined": 0,
+      "pending": 56,
+      "steps": 0,
+      "subgoals": 5,
+      "blockers": 81,
+      "edgeJoins": 0,
+      "inputOutcomes": {
+        "goal_hypotheses": 25,
+        "no_licensed_goal": 6,
+        "missing_syntax": 5
+      },
+      "outcomes": {
+        "pending": 25,
+        "no_licensed_goal": 6,
+        "missing_syntax": 5
+      },
+      "reasons": {
+        "method_missing": 34,
+        "dependent_scope_open": 16,
+        "composite_activation_unresolved": 4,
+        "goal_role_unresolved": 2
+      }
+    },
+    "ifeval": {
+      "turns": 36,
+      "obligations": 78,
+      "refined": 0,
+      "pending": 78,
+      "steps": 0,
+      "subgoals": 25,
+      "blockers": 109,
+      "edgeJoins": 0,
+      "inputOutcomes": {
+        "goal_hypotheses": 32,
+        "no_licensed_goal": 2,
+        "missing_syntax": 2
+      },
+      "outcomes": {
+        "pending": 32,
+        "no_licensed_goal": 2,
+        "missing_syntax": 2
+      },
+      "reasons": {
+        "method_missing": 42,
+        "dependent_scope_open": 13,
+        "composite_activation_unresolved": 15,
+        "response_target_unresolved": 8
+      }
+    },
+    "mtbench": {
+      "turns": 36,
+      "obligations": 59,
+      "refined": 0,
+      "pending": 59,
+      "steps": 0,
+      "subgoals": 17,
+      "blockers": 79,
+      "edgeJoins": 0,
+      "inputOutcomes": {
+        "goal_hypotheses": 29,
+        "missing_syntax": 3,
+        "no_licensed_goal": 4
+      },
+      "outcomes": {
+        "pending": 29,
+        "missing_syntax": 3,
+        "no_licensed_goal": 4
+      },
+      "reasons": {
+        "method_missing": 37,
+        "composite_activation_unresolved": 11,
+        "dependent_scope_open": 11
+      }
+    }
+  },
+  "controls": {
+    "ambiguous-alias": {
+      "inputAssessment": "open",
+      "permitsRead": false,
+      "inputStatus": "goal_hypotheses",
+      "status": "pending",
+      "obligations": 1,
+      "pending": 1,
+      "refined": 0,
+      "steps": 0,
+      "subgoals": 0,
+      "blockers": 1,
+      "edgeJoins": 0,
+      "reasons": {
+        "relation_evidence_open": 1
+      }
+    },
+    "dependent-scope-blocks-read": {
+      "inputAssessment": "supported",
+      "permitsRead": false,
+      "inputStatus": "goal_hypotheses",
+      "status": "pending",
+      "obligations": 1,
+      "pending": 1,
+      "refined": 0,
+      "steps": 0,
+      "subgoals": 0,
+      "blockers": 1,
+      "edgeJoins": 0,
+      "reasons": {
+        "dependent_scope_open": 1
+      }
+    },
+    "lookup-control-edges-withheld": {
+      "inputAssessment": "open",
+      "permitsRead": false,
+      "inputStatus": "goal_hypotheses",
+      "status": "pending",
+      "obligations": 1,
+      "pending": 1,
+      "refined": 0,
+      "steps": 0,
+      "subgoals": 0,
+      "blockers": 1,
+      "edgeJoins": 0,
+      "reasons": {
+        "relation_evidence_open": 1
+      }
+    },
+    "matched-owner-no-edge": {
+      "inputAssessment": "open",
+      "permitsRead": false,
+      "inputStatus": "goal_hypotheses",
+      "status": "pending",
+      "obligations": 1,
+      "pending": 1,
+      "refined": 0,
+      "steps": 0,
+      "subgoals": 0,
+      "blockers": 1,
+      "edgeJoins": 0,
+      "reasons": {
+        "relation_evidence_open": 1
+      }
+    },
+    "mixed-independent-goals": {
+      "inputAssessment": "supported",
+      "permitsRead": true,
+      "inputStatus": "goal_hypotheses",
+      "status": "mixed",
+      "obligations": 2,
+      "pending": 1,
+      "refined": 1,
+      "steps": 1,
+      "subgoals": 0,
+      "blockers": 1,
+      "edgeJoins": 1,
+      "reasons": {
+        "method_missing": 1
+      }
+    },
+    "polar-not-property-value": {
+      "inputAssessment": "supported",
+      "permitsRead": false,
+      "inputStatus": "goal_hypotheses",
+      "status": "pending",
+      "obligations": 1,
+      "pending": 1,
+      "refined": 0,
+      "steps": 0,
+      "subgoals": 0,
+      "blockers": 1,
+      "edgeJoins": 0,
+      "reasons": {
+        "value_demand_missing": 1
+      }
+    },
+    "quantity-not-property-value": {
+      "inputAssessment": "supported",
+      "permitsRead": false,
+      "inputStatus": "goal_hypotheses",
+      "status": "pending",
+      "obligations": 1,
+      "pending": 1,
+      "refined": 0,
+      "steps": 0,
+      "subgoals": 0,
+      "blockers": 1,
+      "edgeJoins": 0,
+      "reasons": {
+        "value_demand_missing": 1
+      }
+    },
+    "read-author": {
+      "inputAssessment": "supported",
+      "permitsRead": true,
+      "inputStatus": "goal_hypotheses",
+      "status": "refined",
+      "obligations": 1,
+      "pending": 0,
+      "refined": 1,
+      "steps": 1,
+      "subgoals": 0,
+      "blockers": 0,
+      "edgeJoins": 1,
+      "reasons": {}
+    },
+    "read-capital": {
+      "inputAssessment": "supported",
+      "permitsRead": true,
+      "inputStatus": "goal_hypotheses",
+      "status": "refined",
+      "obligations": 1,
+      "pending": 0,
+      "refined": 1,
+      "steps": 1,
+      "subgoals": 0,
+      "blockers": 0,
+      "edgeJoins": 1,
+      "reasons": {}
+    },
+    "read-currency": {
+      "inputAssessment": "supported",
+      "permitsRead": true,
+      "inputStatus": "goal_hypotheses",
+      "status": "refined",
+      "obligations": 1,
+      "pending": 0,
+      "refined": 1,
+      "steps": 1,
+      "subgoals": 0,
+      "blockers": 0,
+      "edgeJoins": 1,
+      "reasons": {}
+    },
+    "read-multiple-values": {
+      "inputAssessment": "supported",
+      "permitsRead": true,
+      "inputStatus": "goal_hypotheses",
+      "status": "refined",
+      "obligations": 1,
+      "pending": 0,
+      "refined": 1,
+      "steps": 1,
+      "subgoals": 0,
+      "blockers": 0,
+      "edgeJoins": 4,
+      "reasons": {}
+    },
+    "reason-not-property-value": {
+      "inputAssessment": "supported",
+      "permitsRead": false,
+      "inputStatus": "goal_hypotheses",
+      "status": "pending",
+      "obligations": 1,
+      "pending": 1,
+      "refined": 0,
+      "steps": 0,
+      "subgoals": 0,
+      "blockers": 1,
+      "edgeJoins": 0,
+      "reasons": {
+        "value_demand_missing": 1
+      }
+    },
+    "tied-historical-owners": {
+      "inputAssessment": "tied",
+      "permitsRead": false,
+      "inputStatus": "goal_hypotheses",
+      "status": "pending",
+      "obligations": 1,
+      "pending": 1,
+      "refined": 0,
+      "steps": 0,
+      "subgoals": 0,
+      "blockers": 1,
+      "edgeJoins": 0,
+      "reasons": {
+        "relation_owner_tied": 1
+      }
+    },
+    "unresolved-historical-owner": {
+      "inputAssessment": "open",
+      "permitsRead": false,
+      "inputStatus": "goal_hypotheses",
+      "status": "pending",
+      "obligations": 1,
+      "pending": 1,
+      "refined": 0,
+      "steps": 0,
+      "subgoals": 0,
+      "blockers": 1,
+      "edgeJoins": 0,
+      "reasons": {
+        "relation_evidence_open": 1
+      }
+    }
+  }
+}

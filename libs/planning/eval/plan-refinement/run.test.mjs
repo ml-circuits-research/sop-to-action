@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Circuit } from '../../../kernel/src/circuit.mjs';
-import { attrFirst as field, readVal, writeVal } from '../../../kernel/src/sop.mjs';
+import { attrFirst as field, attrValues, readVal, writeVal } from '../../../kernel/src/sop.mjs';
 import { refinePlanningGoals } from '../../src/index.mjs';
 import { readCases } from './fixtures.mjs';
 import { verifyControl, verifyRefinement } from './oracle.mjs';
@@ -108,6 +108,61 @@ test('provisional coordination witnesses preserve incident native dependencies a
     return;
   }
   assert.fail('No official provisional dependency witness fixture');
+});
+
+test('fully observed tied owners do not create a missing-evidence diagnosis', () => {
+  const fixture = pick(row => row.source.kind === 'sqlite' && row.source.control === 'tied-historical-owners');
+  const result = refinePlanningGoals(fixture.wires);
+  assert.equal(verifyRefinement(fixture.wires, result).steps, 0);
+  const witnessLoss = variant(result, fixture.wires);
+  const tie = witnessLoss.circuit.byType('plan.refinement_blocker').find(wire => field(wire, 'reason') === 'relation_owner_tied');
+  assert.equal(attrValues(tie, 'evidence').length, 2);
+  tie.attrs.evidence.pop();
+  assert.throws(() => verifyRefinement(fixture.wires, witnessLoss), /Changed scope for evidence/u);
+  const obligation = fixture.wires.find(wire => wire.type === 'plan.goal_obligation');
+  const fake = makeWire('variant.missing', 'plan.refinement_blocker', {
+    obligation: obligation.id, reason: 'relation_evidence_open', witness: field(obligation, 'relation_scope'),
+  }, { obligation: 'ref', witness: 'ref' });
+  const fabricated = variant(result, fixture.wires);
+  const [refinement] = fabricated.refinements;
+  refinement.attrs.blocker.push(writeVal(fake.id, 'ref'));
+  const circuit = new Circuit([...fabricated.circuit.wires, fake]);
+  assert.throws(() => verifyRefinement(fixture.wires, { ...fabricated, circuit }), /cannot be diagnosed as missing evidence/u);
+});
+
+test('a composite member must cite its licensed qualifier and no sibling or unrelated qualifier', () => {
+  const fixture = pick(row => row.filename === 'mtbench-0063-02.md');
+  const result = refinePlanningGoals(fixture.wires);
+  assert.equal(verifyRefinement(fixture.wires, result).subgoals, 2);
+  const obligation = fixture.wires.find(wire => field(wire, 'refinement') === 'composite_relationship');
+  const qualifier = field(obligation, 'coordination_relation');
+  const nominal = field(result.circuit.get(qualifier), 'from');
+  const member = fixture.wires.find(wire => wire.type === 'syntax.clause' && attrValues(wire, 'complement').includes(nominal));
+  assert.ok(member);
+
+  const dropped = variant(result, fixture.wires);
+  const owner = dropped.provisionalSubgoals.find(wire => field(wire, 'clause') === member.id);
+  assert.ok(attrValues(owner, 'nominal_qualifier').includes(qualifier));
+  owner.attrs.relation = owner.attrs.relation.filter(token => readVal(token).v !== qualifier);
+  assert.throws(() => verifyRefinement(fixture.wires, dropped), /Changed scope for relation/u);
+
+  const sibling = variant(result, fixture.wires);
+  const wrong = sibling.provisionalSubgoals.find(wire => field(wire, 'clause') !== member.id);
+  wrong.attrs.relation = [...wrong.attrs.relation ?? [], writeVal(qualifier, 'ref')];
+  assert.throws(() => verifyRefinement(fixture.wires, sibling), /Changed scope for relation/u);
+
+  const wrongAnnotation = variant(result, fixture.wires);
+  const mislabeled = wrongAnnotation.provisionalSubgoals.find(wire => field(wire, 'clause') !== member.id);
+  mislabeled.attrs.nominal_qualifier = [writeVal(qualifier, 'ref')];
+  assert.throws(() => verifyRefinement(fixture.wires, wrongAnnotation), /Changed scope for nominal_qualifier/u);
+
+  const unrelated = variant(result, fixture.wires);
+  const foreign = fixture.wires.find(wire => wire.type === 'syntax.relation'
+    && !['coordination_relation', 'dependent_relation'].some(slot => attrValues(obligation, slot).includes(wire.id)));
+  assert.ok(foreign);
+  const target = unrelated.provisionalSubgoals.find(wire => field(wire, 'clause') === member.id);
+  target.attrs.relation = [...target.attrs.relation, writeVal(foreign.id, 'ref')];
+  assert.throws(() => verifyRefinement(fixture.wires, unrelated), /Changed scope for relation/u);
 });
 
 test('missing syntax and unlicensed semantic outcomes add no refinement, blockers or methods', () => {

@@ -1,0 +1,60 @@
+{
+  "historicalPacketSha256": "8b86dd2df415308bb2833a7a55ad4e36be8d4a1435a7f4f8dc12486b6612d896",
+  "selectionSha256": "bd5802e4ab4cc670b89993ded069b2325ca88d13710880c20f544819c7b27191",
+  "cases": [
+    {
+      "case": "Q01",
+      "fixture": "ifeval-0078-01.md",
+      "a3Digest": "db24a973aceb31ab7f75a0ca3589f6121240573b472a96760a33ab7149ee374a",
+      "stratum": "ambiguous response target"
+    },
+    {
+      "case": "Q02",
+      "fixture": "sqlite-mixed-independent-goals.md",
+      "a3Digest": "d6690e178d9ff6184765f6c1686e04911d88110926381ec3f17c1c10a1901d6c",
+      "stratum": "positive alongside independent pending obligation"
+    },
+    {
+      "case": "Q03",
+      "fixture": "arc-0009-01.md",
+      "a3Digest": "82c47c5af47d4bdc4ec8288f25c2c20fa0802cfcf85140813c8ac06479091a64",
+      "stratum": "missing input"
+    },
+    {
+      "case": "Q04",
+      "fixture": "sqlite-ambiguous-alias.md",
+      "a3Digest": "e9c74a15958e47def24618080ea03ffa2cf4b9007b8ca3c0586867d62e40772c",
+      "stratum": "ambiguous owner alias"
+    },
+    {
+      "case": "Q05",
+      "fixture": "sqlite-tied-historical-owners.md",
+      "a3Digest": "eb832573f2bd417fe44a3424f065e4cfa00f11127860d7bf6d60d4bcfaafe7d0",
+      "stratum": "tied historical owners"
+    },
+    {
+      "case": "Q06",
+      "fixture": "sqlite-polar-not-property-value.md",
+      "a3Digest": "cf196f141dea7c2148c56514dca7406565be3f16cfff8d191fa05a315ce74ca0",
+      "stratum": "support present but unavailable value demand"
+    },
+    {
+      "case": "Q07",
+      "fixture": "mtbench-0063-02.md",
+      "a3Digest": "60630927d422670d5ddec5a9f159ef51fea7c3bdc4436876040ef1a73c312b0e",
+      "stratum": "provisional composite"
+    },
+    {
+      "case": "Q08",
+      "fixture": "sqlite-read-multiple-values.md",
+      "a3Digest": "1c28d51de2f425b6f0e7631f96da568e8a7db864848488f89deb0d4cc75a4ea6",
+      "stratum": "positive multi-value observation"
+    },
+    {
+      "case": "Q09",
+      "fixture": "ifeval-0054-01.md",
+      "a3Digest": "431000ddbb678e45914927a7325be0f35b0e4cbddc605c48ad85058db5e0732c",
+      "stratum": "unlicensed input"
+    }
+  ]
+}

@@ -47,11 +47,12 @@
   when="sem.native_relation_scope goal=?goal different.id=?scope"
   emit="plan.refinement_blocker ref.obligation=?obligation reason=relation_scope_ambiguous ref.witness=?scope"
 
-@native_refinement.tied_owner graph.rule
+@native_refinement.tied_owner graph.rule stage=1
   when="plan.goal_obligation id=?obligation goal=?goal refinement=information_question"
   when="sem.native_relation_scope id=?scope goal=?goal"
   when="sem.native_relation_assessment id=?assessment scope=?scope status=tied"
-  emit="plan.refinement_blocker ref.obligation=?obligation reason=relation_owner_tied ref.witness=?assessment"
+  collect="ground.native_refinement_observation obligation=?obligation scope=?scope project=evidence as=?evidence"
+  emit="plan.refinement_blocker ref.obligation=?obligation reason=relation_owner_tied ref.witness=?assessment refs.evidence=?evidence"
 
 @native_refinement.budget graph.rule
   when="plan.goal_obligation id=?obligation goal=?goal refinement=information_question"
@@ -62,20 +63,20 @@
 
 # The original edge, receipt, request, scope and predicate declaration agree.
 @native_refinement.observed_edge graph.rule
-  when="plan.goal_obligation id=?obligation turn=?turn goal=?goal refinement=information_question count.relation_scope=1 relation_scope=?scope"
+  when="plan.goal_obligation id=?obligation goal=?goal refinement=information_question relation_scope=?scope"
   when="sem.native_relation_scope id=?scope goal=?goal lexeme=?lexeme"
   when="relation.lexeme id=?lexeme predicate=?predicate source=?source"
-  when="sem.native_relation_assessment id=?assessment scope=?scope status=supported"
   when="sem.native_relation_evidence id=?evidence request=?request receipt=?receipt edge=?edge"
   when="sem.native_relation_request id=?request scope=?scope"
   when="sem.native_relation_receipt id=?receipt request=?request status=supported subject=?subject edge=?edge"
   when="kb.edge id=?edge subject=?subject predicate=?predicate source=?source"
-  unless="sem.native_relation_assessment scope=?scope different.id=?assessment"
-  emit="ground.native_refinement_observation ref.obligation=?obligation ref.turn=?turn ref.scope=?scope ref.assessment=?assessment string.subject=?subject string.predicate=?predicate ref.evidence=?evidence ref.edge=?edge"
+  emit="ground.native_refinement_observation ref.obligation=?obligation ref.scope=?scope string.subject=?subject string.predicate=?predicate ref.evidence=?evidence ref.edge=?edge"
 
 @native_refinement.unique_observation graph.rule stage=1
-  when="ground.native_refinement_observation obligation=?obligation scope=?scope assessment=?assessment subject=?subject predicate=?predicate"
-  unless="ground.native_refinement_observation obligation=?obligation different.assessment=?assessment"
+  when="plan.goal_obligation id=?obligation count.relation_scope=1 relation_scope=?scope"
+  when="sem.native_relation_assessment id=?assessment scope=?scope status=supported"
+  when="ground.native_refinement_observation obligation=?obligation scope=?scope subject=?subject predicate=?predicate"
+  unless="sem.native_relation_assessment scope=?scope different.id=?assessment"
   unless="ground.native_refinement_observation obligation=?obligation different.subject=?subject"
   unless="ground.native_refinement_observation obligation=?obligation different.predicate=?predicate"
   emit="ground.native_refinement_unique ref.obligation=?obligation ref.scope=?scope ref.assessment=?assessment string.subject=?subject string.predicate=?predicate"
@@ -83,8 +84,17 @@
 @native_refinement.no_observation graph.rule stage=2
   when="ground.native_refinement_method obligation=?obligation method=observed_relation_read"
   when="plan.goal_obligation id=?obligation relation_scope=?scope"
-  unless="ground.native_refinement_unique obligation=?obligation"
+  unless="ground.native_refinement_observation obligation=?obligation scope=?scope"
   emit="plan.refinement_blocker ref.obligation=?obligation reason=relation_evidence_open ref.witness=?scope"
+
+@native_refinement.unselected_observation graph.rule stage=2
+  when="ground.native_refinement_method obligation=?obligation method=observed_relation_read"
+  when="plan.goal_obligation id=?obligation count.relation_scope=1 relation_scope=?scope"
+  when="ground.native_refinement_observation obligation=?obligation scope=?scope"
+  unless="ground.native_refinement_unique obligation=?obligation"
+  unless="plan.refinement_blocker obligation=?obligation reason=relation_owner_tied"
+  collect="ground.native_refinement_observation obligation=?obligation scope=?scope project=evidence as=?evidence"
+  emit="plan.refinement_blocker ref.obligation=?obligation reason=relation_selection_unresolved ref.witness=?scope refs.evidence=?evidence"
 
 @native_refinement.no_method graph.rule stage=1
   when="plan.goal_obligation id=?obligation"
@@ -107,8 +117,8 @@
   when="ground.native_refinement_unique obligation=?obligation scope=?scope assessment=?assessment subject=?subject predicate=?predicate"
   when="ground.native_refinement_value_demand obligation=?obligation demand=?demand"
   unless="plan.refinement_blocker obligation=?obligation"
-  collect="ground.native_refinement_observation obligation=?obligation project=evidence min_count=1 as=?evidence"
-  collect="ground.native_refinement_observation obligation=?obligation project=edge min_count=1 as=?edges"
+  collect="ground.native_refinement_observation obligation=?obligation scope=?scope project=evidence min_count=1 as=?evidence"
+  collect="ground.native_refinement_observation obligation=?obligation scope=?scope project=edge min_count=1 as=?edges"
   emit="plan.declarative_read_step ref.obligation=?obligation ref.turn=?turn ref.scope=?scope ref.assessment=?assessment string.subject=?subject string.predicate=?predicate refs.evidence=?evidence refs.edge=?edges ref.value_demand=?demand result_role=candidate_evidence"
 
 # Direct request-form conjuncts are possible subgoals. Other clause members
@@ -134,13 +144,72 @@
   when="syntax.relation id=?relation to=?clause"
   emit="ground.native_refinement_member_relation ref.obligation=?obligation ref.clause=?clause ref.relation=?relation"
 
-@native_refinement.provisional_member graph.rule stage=2
+# Join only a native nominal port unique to a direct request-form member.
+@native_refinement.subject_port graph.rule stage=1
+  when="plan.goal_obligation id=?obligation candidate=?candidate coordination=?coordination"
+  when="sem.coordinated_goal_candidate id=?candidate request_form_clause=?clause"
+  when="syntax.clause id=?clause subject=?nominal"
+  when="syntax.nominal id=?nominal"
+  emit="ground.native_refinement_member_port ref.obligation=?obligation ref.clause=?clause ref.nominal=?nominal"
+
+@native_refinement.complement_port graph.rule stage=1
+  when="plan.goal_obligation id=?obligation candidate=?candidate coordination=?coordination"
+  when="sem.coordinated_goal_candidate id=?candidate request_form_clause=?clause"
+  when="syntax.clause id=?clause complement=?nominal"
+  when="syntax.nominal id=?nominal"
+  emit="ground.native_refinement_member_port ref.obligation=?obligation ref.clause=?clause ref.nominal=?nominal"
+
+@native_refinement.unique_port graph.rule stage=2
+  when="ground.native_refinement_member_port obligation=?obligation clause=?clause nominal=?nominal"
+  unless="syntax.clause different.id=?clause subject=?nominal"
+  unless="syntax.clause different.id=?clause complement=?nominal"
+  unless="syntax.coordination conjunct=?nominal"
+  emit="ground.native_refinement_unique_port ref.obligation=?obligation ref.clause=?clause ref.nominal=?nominal"
+
+@native_refinement.nominal_qualifier graph.rule stage=2
+  when="ground.native_refinement_unique_port obligation=?obligation clause=?clause nominal=?nominal"
+  when="plan.goal_obligation id=?obligation coordination_relation=?relation"
+  when="syntax.relation id=?relation from=?nominal to=?target count.attachment=0"
+  when="syntax.nominal id=?target"
+  unless="syntax.relation different.id=?relation to=?target"
+  unless="syntax.clause different.id=?clause subject=?target"
+  unless="syntax.clause different.id=?clause complement=?target"
+  emit="ground.native_refinement_member_relation ref.obligation=?obligation ref.clause=?clause ref.relation=?relation"
+  emit="ground.native_refinement_nominal_qualifier ref.obligation=?obligation ref.clause=?clause ref.relation=?relation"
+
+# An owned restriction needs both same-member A2 ownership and a unique
+# local native path. A sibling rendering or group-level property stays on A3.
+@native_refinement.constraint_origin_clause graph.rule stage=1
+  when="ground.native_refinement_method obligation=?obligation method=provisional_composite"
+  when="plan.goal_obligation id=?obligation candidate=?candidate"
+  when="sem.coordinated_goal_candidate id=?candidate request_form_clause=?clause"
+  emit="ground.native_refinement_constraint_origin ref.obligation=?obligation ref.clause=?clause ref.origin=?clause"
+
+@native_refinement.constraint_origin_object graph.rule stage=2
+  when="ground.native_refinement_unique_port obligation=?obligation clause=?clause nominal=?nominal"
+  when="syntax.clause id=?clause complement=?nominal"
+  emit="ground.native_refinement_constraint_origin ref.obligation=?obligation ref.clause=?clause ref.origin=?nominal"
+
+@native_refinement.member_constraint graph.rule stage=3
+  when="ground.native_refinement_constraint_origin obligation=?obligation clause=?clause origin=?origin"
+  when="plan.goal_obligation id=?obligation goal=?goal owned_constraint=?restriction"
+  when="sem.owned_response_constraint_candidate id=?restriction goal=?goal producer=?clause clause=?clause relation=?relation operand=?operand"
+  when="syntax.relation id=?relation from=?origin to=?operand count.attachment=0 count.negation=0"
+  unless="syntax.relation different.id=?relation to=?operand"
+  unless="syntax.clause subject=?operand"
+  unless="syntax.clause complement=?operand"
+  unless="syntax.coordination conjunct=?operand"
+  emit="ground.native_refinement_member_constraint ref.obligation=?obligation ref.clause=?clause ref.restriction=?restriction"
+
+@native_refinement.provisional_member graph.rule stage=4
   when="ground.native_refinement_method obligation=?obligation turn=?turn method=provisional_composite"
   when="plan.goal_obligation id=?obligation candidate=?candidate coordination=?coordination"
   when="sem.coordinated_goal_candidate id=?candidate request_form_clause=?clause"
   when="syntax.coordination id=?coordination conjunct=?clause"
   collect="ground.native_refinement_member_relation obligation=?obligation clause=?clause project=relation as=?relations"
-  emit="plan.provisional_subgoal ref.obligation=?obligation ref.turn=?turn ref.clause=?clause activation=pending refs.relation=?relations"
+  collect="ground.native_refinement_nominal_qualifier obligation=?obligation clause=?clause project=relation as=?qualifiers"
+  collect="ground.native_refinement_member_constraint obligation=?obligation clause=?clause project=restriction as=?restrictions"
+  emit="plan.provisional_subgoal ref.obligation=?obligation ref.turn=?turn ref.clause=?clause activation=pending refs.relation=?relations refs.nominal_qualifier=?qualifiers refs.owned_constraint=?restrictions"
 
 @native_refinement.reason_rank graph.rule stage=3
   when="plan.refinement_blocker obligation=?obligation reason=?reason"
@@ -151,7 +220,7 @@
   when="plan.declarative_read_step id=?step obligation=?obligation turn=?turn"
   emit="plan.goal_refinement ref.obligation=?obligation ref.turn=?turn method=observed_relation_read status=refined ref.step=?step"
 
-@native_refinement.pending_with_method graph.rule stage=4
+@native_refinement.pending_with_method graph.rule stage=5
   when="ground.native_refinement_method obligation=?obligation turn=?turn method=?method"
   when="ground.native_refinement_reason obligation=?obligation reason=?reason rank=?rank"
   unless="ground.native_refinement_reason obligation=?obligation less.rank=?rank"
@@ -167,25 +236,25 @@
   collect="plan.refinement_blocker obligation=?obligation as=?blockers"
   emit="plan.goal_refinement ref.obligation=?obligation ref.turn=?turn status=pending reason=?reason refs.blocker=?blockers"
 
-@native_refinement.empty graph.rule stage=5
+@native_refinement.empty graph.rule stage=6
   when="plan.goal_preservation id=?preservation turn=?turn status=?status inside.status=\"missing_syntax no_licensed_goal\""
   emit="plan.refinement_receipt ref.preservation=?preservation ref.turn=?turn status=?status"
 
-@native_refinement.complete graph.rule stage=5
+@native_refinement.complete graph.rule stage=6
   when="plan.goal_preservation id=?preservation turn=?turn status=goal_hypotheses"
   when="plan.goal_refinement turn=?turn status=refined"
   unless="plan.goal_refinement turn=?turn status=pending"
   collect="plan.goal_refinement turn=?turn as=?refinements"
   emit="plan.refinement_receipt ref.preservation=?preservation ref.turn=?turn status=refined refs.refinement=?refinements"
 
-@native_refinement.partial graph.rule stage=5
+@native_refinement.partial graph.rule stage=6
   when="plan.goal_preservation id=?preservation turn=?turn status=goal_hypotheses"
   when="plan.goal_refinement turn=?turn status=refined"
   when="plan.goal_refinement turn=?turn status=pending"
   collect="plan.goal_refinement turn=?turn as=?refinements"
   emit="plan.refinement_receipt ref.preservation=?preservation ref.turn=?turn status=mixed refs.refinement=?refinements"
 
-@native_refinement.open graph.rule stage=5
+@native_refinement.open graph.rule stage=6
   when="plan.goal_preservation id=?preservation turn=?turn status=goal_hypotheses"
   when="plan.goal_refinement turn=?turn status=pending"
   unless="plan.goal_refinement turn=?turn status=refined"

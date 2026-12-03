@@ -112,7 +112,19 @@ test('unsupported, tied, and over-budget owner evidence retain distinguishable p
     const result = fromA2(a2);
     const [refinement] = result.refinements;
     assert.equal(field(refinement, 'reason'), reason);
-    assert.ok(blockers(result, refinement).some(wire => field(wire, 'reason') === reason && field(wire, 'witness')));
+    const reasons = blockers(result, refinement);
+    assert.ok(reasons.some(wire => field(wire, 'reason') === reason && field(wire, 'witness')));
+    if (reason === 'relation_owner_tied') {
+      assert.deepEqual(reasons.map(wire => field(wire, 'reason')), ['relation_owner_tied']);
+      assert.deepEqual(attrValues(reasons[0], 'evidence').sort(), ids(a2.relationEvidence));
+      const owners = new Set(attrValues(reasons[0], 'evidence').map(id => {
+        const proof = result.circuit.get(id);
+        return field(result.circuit.get(field(proof, 'edge')), 'subject');
+      }));
+      assert.deepEqual([...owners].sort(), [entity + 'QCountryA', entity + 'QCountryB']);
+    }
+    if (owner === 'Many matches') assert.ok(reasons.some(wire => field(wire, 'reason') === 'relation_evidence_open'));
+    if (owner === 'it' && reason === 'budget_exceeded') assert.ok(!reasons.some(wire => field(wire, 'reason') === 'relation_evidence_open'));
     assert.deepEqual(result.steps, []);
     if (owner === 'it' && reason === 'budget_exceeded') {
       const preservation = preserveSemanticGoals(a2.circuit);
@@ -258,4 +270,65 @@ test('an answer-option role alternative keeps its own possible request pending',
   assert.equal(field(refinement, 'reason'), 'goal_role_unresolved');
   assert.ok(blockers(result, refinement).some(wire => field(wire, 'witness') === a2.goalRoleAlternatives[0].id));
   assert.deepEqual(result.steps, []);
+});
+
+test('qualifiers reached through a unique nominal port remain on its own provisional member', () => {
+  const source = `
+@describe syntax.clause form=imperative verb="describe" complement=$process
+@process syntax.nominal head="procedure"
+@detail syntax.nominal head="steps"
+@by syntax.relation from=$process to=$detail marker="by"
+@review syntax.clause form=imperative verb="review"
+@join syntax.coordination conjunct=$describe conjunct=$review conjunction="and"`;
+  const result = native(source);
+  const describe = result.provisionalSubgoals.find(wire => field(wire, 'clause') === 'describe');
+  const review = result.provisionalSubgoals.find(wire => field(wire, 'clause') === 'review');
+  assert.deepEqual(attrValues(describe, 'nominal_qualifier'), ['by']);
+  assert.deepEqual(attrValues(describe, 'relation'), ['by']);
+  assert.deepEqual(attrValues(review, 'nominal_qualifier'), []);
+  assert.deepEqual(attrValues(describe, 'owned_constraint'), []);
+  assert.equal(field(result.circuit.get('by'), 'marker'), 'by');
+
+  for (const foil of [
+    source.replace('marker="by"', 'marker="by" attachment=ambiguous'),
+    source.replace('verb="review"', 'verb="review" complement=$process'),
+    source.replace('verb="review"', 'verb="review" complement=$detail'),
+    source + '\n@second syntax.relation from=$review to=$detail marker="with"',
+  ]) {
+    const unresolved = native(foil);
+    assert.ok(unresolved.circuit.get('by'));
+    assert.ok(unresolved.provisionalSubgoals.every(wire => !attrValues(wire, 'nominal_qualifier').length));
+  }
+});
+
+test('a typed restriction follows a same-member native path and ambiguous or sibling constraints stay on the parent', () => {
+  const run = (source, located) => {
+    const a2 = interpretSemanticGoals(parseSop(source));
+    const [restriction] = a2.ownedResponseConstraints;
+    assert.ok(restriction, 'Keep the original A2 restriction available');
+    const a4 = fromA2(a2);
+    assert.ok(a4.circuit.get(restriction.id));
+    for (const member of a4.provisionalSubgoals) {
+      const expected = field(member, 'clause') === located ? [restriction.id] : [];
+      assert.deepEqual(attrValues(member, 'owned_constraint'), expected);
+      assert.equal(field(member, 'activation'), 'pending');
+    }
+  };
+  const direct = `
+@draft syntax.clause form=imperative verb="draft" complement=$report
+@report syntax.nominal head="report"
+@size syntax.nominal head="paragraphs" dependent="three"
+@limit syntax.relation from=$report to=$size marker="in"
+@check syntax.clause form=imperative verb="check"
+@join syntax.coordination conjunct=$draft conjunct=$check conjunction="and"`;
+  run(direct, 'draft');
+  run(direct.replace('marker="in"', 'marker="in" attachment=ambiguous'));
+  run(`
+@draft syntax.clause form=imperative verb="draft" complement=$report
+@report syntax.nominal head="report"
+@wrap syntax.clause form=imperative verb="wrap" complement=$output
+@output syntax.nominal dependent="your" head="reply"
+@format syntax.nominal dependent="JSON" head="format"
+@limit syntax.relation from=$wrap to=$format marker="in"
+@join syntax.coordination conjunct=$draft conjunct=$wrap conjunction="and"`);
 });

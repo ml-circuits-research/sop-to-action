@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { attrFirst as field, formatSop, readVal, writeVal } from '../../../kernel/src/sop.mjs';
 import { refinePlanningGoals } from '../../src/index.mjs';
@@ -8,13 +8,16 @@ import { digest } from '../goal-continuity/fixtures.mjs';
 import { readCases } from './fixtures.mjs';
 import { verifyRefinement } from './oracle.mjs';
 
-const seed = 'a4-native-refinement-review-v1';
 const cache = new URL('../../../../.cache/a4-refinement/', import.meta.url);
 const maximumInput = 72;
 const maximumAdditions = 28;
 const script = url => fileURLToPath(new URL(url, import.meta.url));
-execFileSync(process.execPath, [script('run.mjs'), '--verify-chain', '--verify-sqlite'], { encoding: 'utf8' });
+const gate = execFileSync(process.execPath, [script('run.mjs'), '--verify-chain', '--verify-sqlite'], { encoding: 'utf8' });
+assert.deepEqual(JSON.parse(gate), JSON.parse(readFileSync(new URL('receipt-v2.json', import.meta.url), 'utf8')));
 execFileSync(process.execPath, ['--test', script('run.test.mjs')], { encoding: 'utf8' });
+const panel = JSON.parse(readFileSync(new URL('review-panel.json', import.meta.url), 'utf8'));
+assert.equal(panel.cases.length, 9);
+assert.equal(digest(JSON.stringify(panel.cases)), panel.selectionSha256, 'Fixed panel identity changed');
 
 const inventory = readCases();
 const eligible = inventory.flatMap(fixture => {
@@ -24,7 +27,7 @@ const eligible = inventory.flatMap(fixture => {
   const inputIds = new Set(fixture.wires.map(wire => wire.id));
   const emitted = result.circuit.wires.filter(wire => !inputIds.has(wire.id));
   if (emitted.length > maximumAdditions) return [];
-  return [{ ...fixture, observed, emitted, rank: digest(JSON.stringify([seed, fixture.source.a3Digest])) }];
+  return [{ ...fixture, observed, emitted }];
 });
 
 const strata = [
@@ -40,15 +43,15 @@ const strata = [
   ['tied historical owners', row => row.source.kind === 'sqlite' && row.source.control === 'tied-historical-owners'],
   ['ambiguous owner alias', row => row.source.kind === 'sqlite' && row.source.control === 'ambiguous-alias'],
 ];
-const selected = [];
-for (const [stratum, predicate] of strata) {
-  const candidates = eligible.filter(row => predicate(row) && !selected.some(item => item.filename === row.filename));
-  const prior = pool => selected.filter(row => row.source.pool === pool).length;
-  candidates.sort((left, right) => prior(left.source.pool) - prior(right.source.pool) || left.rank.localeCompare(right.rank));
-  assert.ok(candidates.length, 'No compact case for ' + stratum);
-  selected.push({ ...candidates[0], stratum });
-}
-selected.sort((left, right) => digest(seed + '/order/' + left.rank).localeCompare(digest(seed + '/order/' + right.rank)));
+const selected = panel.cases.map(({ case: label, fixture, a3Digest, stratum }, index) => {
+  assert.equal(label, 'Q' + String(index + 1).padStart(2, '0'));
+  const row = eligible.find(item => item.filename === fixture);
+  assert.ok(row, 'Fixed panel fixture is absent or exceeds the compact limits');
+  assert.equal(row.source.a3Digest, a3Digest, 'Fixed panel A3 substrate changed');
+  const predicate = new Map(strata).get(stratum);
+  assert.ok(predicate?.(row), 'Fixed panel case no longer covers its designated stratum');
+  return { ...row, stratum };
+});
 
 function mask(row, index) {
   const addresses = new Map([...row.wires.map((wire, i) => [wire.id, 'a.' + (i + 1)]),
@@ -92,10 +95,12 @@ mkdirSync(cache, { recursive: true, mode: 0o700 });
 const file = new URL('review-' + sha256 + '.json', cache);
 const key = new URL('review-key-' + sha256 + '.json', cache);
 writeFileSync(file, bytes, { mode: 0o600 });
-writeFileSync(key, JSON.stringify({ population: inventory.length, compactEligible: eligible.length,
+writeFileSync(key, JSON.stringify({ historicalPacketSha256: panel.historicalPacketSha256,
+  selectionSha256: panel.selectionSha256, population: inventory.length, compactEligible: eligible.length,
   strata: Object.fromEntries(strata.map(([label, predicate]) => [label, eligible.filter(predicate).length])),
   selection: selected.map((row, i) => ({ case: packet.cases[i].case, source: row.source.kind,
     file: row.filename, stratum: row.stratum, a3Wires: row.wires.length, a4Wires: row.emitted.length })),
 }, null, 2) + '\n', { mode: 0o600 });
 console.log(JSON.stringify({ privatePacket: fileURLToPath(file), privateKey: fileURLToPath(key), sha256,
+  historicalPacketSha256: panel.historicalPacketSha256, selectionSha256: panel.selectionSha256,
   population: inventory.length, compactEligible: eligible.length, cases: packet.cases.length }));

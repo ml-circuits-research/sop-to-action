@@ -11,7 +11,7 @@
 @plan.goal_refinement.method core.slot of=plan.goal_refinement key=method kind=atom enum=observed_relation_read enum=provisional_composite
 @plan.goal_refinement.reason core.slot of=plan.goal_refinement key=reason kind=atom
   enum=method_missing enum=goal_role_unresolved enum=response_target_unresolved enum=composite_activation_unresolved
-  enum=relation_owner_tied enum=relation_scope_ambiguous enum=relation_evidence_open enum=budget_exceeded
+  enum=relation_owner_tied enum=relation_selection_unresolved enum=relation_scope_ambiguous enum=relation_evidence_open enum=budget_exceeded
   enum=dependent_scope_open enum=predicate_missing enum=value_demand_missing
 @plan.goal_refinement.blocker core.slot of=plan.goal_refinement key=blocker kind=ref type=plan.refinement_blocker many=true
 @plan.goal_refinement.step core.slot of=plan.goal_refinement key=step kind=ref type=plan.declarative_read_step
@@ -21,7 +21,7 @@
 @plan.refinement_blocker.obligation core.slot of=plan.refinement_blocker key=obligation kind=ref type=plan.goal_obligation required=true
 @plan.refinement_blocker.reason core.slot of=plan.refinement_blocker key=reason kind=atom required=true
   enum=method_missing enum=goal_role_unresolved enum=response_target_unresolved enum=composite_activation_unresolved
-  enum=relation_owner_tied enum=relation_scope_ambiguous enum=relation_evidence_open enum=budget_exceeded
+  enum=relation_owner_tied enum=relation_selection_unresolved enum=relation_scope_ambiguous enum=relation_evidence_open enum=budget_exceeded
   enum=dependent_scope_open enum=predicate_missing enum=value_demand_missing
 @plan.refinement_blocker.witness core.slot of=plan.refinement_blocker key=witness kind=ref
   type=sem.goal_role_alternative type=plan.goal_constraint_alternative type=sem.coordinated_goal_candidate
@@ -52,3 +52,7 @@
 
 @plan.declarative_read_step.value_demand core.slot of=plan.declarative_read_step key=value_demand kind=ref type=sem.information_demand required=true
 @plan.declarative_read_step.result_role core.slot of=plan.declarative_read_step key=result_role kind=atom enum=candidate_evidence required=true
+
+@plan.refinement_blocker.evidence core.slot of=plan.refinement_blocker key=evidence kind=ref type=sem.native_relation_evidence many=true
+@plan.provisional_subgoal.nominal_qualifier core.slot of=plan.provisional_subgoal key=nominal_qualifier kind=ref type=syntax.relation many=true
+@plan.provisional_subgoal.owned_constraint core.slot of=plan.provisional_subgoal key=owned_constraint kind=ref type=sem.owned_response_constraint_candidate many=true
