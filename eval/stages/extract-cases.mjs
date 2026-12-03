@@ -159,11 +159,17 @@ const result = (status, value) => '@result tool.extract_result selection=$select
   + (value === undefined ? '' : ' value=' + quote(value));
 const runtime = (text, mode, limit) => wire(source(text), goal(mode, limit), step(mode, limit), method, call);
 
+function selectorExample(family, name, input, expected, options = {}) {
+  example('tool_execution', family, name, input, expected, {
+    ...options, internal: { 'call.select': 'tool.select_extract' },
+  });
+}
+
 const ranked = sentences.map((text, i) => span('span' + i, text, passage.indexOf(text)));
 const scores = [4, 60, 0, 75, 0].map((value, i) => score('score' + i, 'span' + i, value));
 const scoreIds = scores.map((_, i) => 'score' + i);
 for (const [mode, limit, selected] of [['max', 1, [3]], ['exact', 2, [1, 3]], ['max', 3, [0, 1, 3]]]) {
-  example('tool_execution', 'extract-salience', mode + '-' + limit,
+  selectorExample('extract-salience', mode + '-' + limit,
     runtime(passage, mode, limit),
     wire(ranked, scores, selection('extract_found', mode, limit, scoreIds, selected.map((i) => 'span' + i)),
       result('extract_found', selected.map((i) => sentences[i]).join(' '))));
@@ -171,7 +177,7 @@ for (const [mode, limit, selected] of [['max', 1, [3]], ['exact', 2, [1, 3]], ['
 
 const repeat = 'Dr. Vela measured 2.5 mm.';
 const repeated = repeat + '\n' + repeat;
-example('tool_execution', 'extract-source-losslessness', 'duplicate-does-not-fill-exact-budget',
+selectorExample('extract-source-losslessness', 'duplicate-does-not-fill-exact-budget',
   runtime(repeated, 'exact', 2),
   wire(span('first', repeat, 0), span('second', repeat, repeat.length + 1),
     score('one', 'first', 4), score('two', 'second', 'first'),
@@ -179,14 +185,14 @@ example('tool_execution', 'extract-source-losslessness', 'duplicate-does-not-fil
   { absent: { two: ['score'], select: ['span'], result: ['value'] } });
 
 for (const [text, limit, status] of [['  ', 2, 'extract_empty'], [passage, 9, 'extract_limit']]) {
-  example('tool_execution', 'extract-source-losslessness', status,
+  selectorExample('extract-source-losslessness', status,
     runtime(text, 'exact', limit), wire(selection(status, 'exact', limit), result(status)), { absent: { result: ['value'] } });
 }
 
 const quoted = 'She said, “We found the seed.”';
 const checked = 'The lab tested it.';
 const lines = quoted + '  ' + checked + '\n\n- Root inspection';
-example('tool_execution', 'extract-source-losslessness', 'quotation-and-physical-line-boundaries',
+selectorExample('extract-source-losslessness', 'quotation-and-physical-line-boundaries',
   runtime(lines, 'exact', 3),
   wire(span('quote', quoted, 0), span('checked', checked, quoted.length + 2),
     span('item', '- Root inspection', quoted.length + checked.length + 4),
@@ -196,7 +202,7 @@ example('tool_execution', 'extract-source-losslessness', 'quotation-and-physical
 
 // A strict reduction is a plan constraint even for a user-supplied passage.
 const single = 'The nest stayed dry.';
-example('tool_execution', 'extract-source-losslessness', 'strict-reduction-rejects-unchanged-source',
+selectorExample('extract-source-losslessness', 'strict-reduction-rejects-unchanged-source',
   runtime(single, 'max', 1).replace('plan.extract_step goal=', 'plan.extract_step strict_reduction=true goal='),
   wire(span('one', single, 0), score('first', 'one', 4),
     selection('extract_not_shorter', 'max', 1, ['first']) + ' strict_reduction=true', result('extract_not_shorter')),
@@ -225,7 +231,7 @@ example('plan_refinement', 'extract-required-content', 'collects-requirements-fr
   protectedSource, protectedStep);
 example('plan_to_tool', 'extract-required-content', 'routes-each-requirement-to-segmentation',
   wire(protectedSource, method, protectedStep), protectedCall);
-example('tool_execution', 'extract-required-content', 'preserves-required-structure-and-action',
+selectorExample('extract-required-content', 'preserves-required-structure-and-action',
   wire(protectedSource, method, protectedStep, protectedCall),
   wire(span('header-span', header, 0) + ' budget=structural',
     span('background-span', background.trim(), header.length),

@@ -62,3 +62,22 @@ test('the corpus compares evidence links through expected output aliases', () =>
   assert.equal(swapped.passed, false);
   assert.match(swapped.error, /Expected outputs:/u);
 });
+
+test('compatibility receipts retain captured contract diagnostics and declared internal references', () => {
+  const blank = cases.find(({ id }) => id === 'realization/render-with-empty-text/harbor');
+  const plain = runStageCase(blank);
+  const { execution, defaultIds, ...captured } = runStageCase(blank, { captureExecution: true });
+  assert.deepEqual(captured, plain);
+  assert.equal(plain.passed, true, plain.error);
+  assert.equal(plain.status, 'contract');
+  assert.equal(execution.status, 'contract');
+  assert.ok(Array.isArray(defaultIds));
+
+  const selector = cases.find(({ id }) => id === 'tool_execution/extract-source-losslessness/extract_limit');
+  assert.deepEqual(selector.internal, { 'call.select': 'tool.select_extract' });
+  const accepted = runStageCase(selector);
+  assert.equal(accepted.passed, true, accepted.error);
+  const missingDeclaration = runStageCase({ ...selector, internal: undefined });
+  assert.equal(missingDeclaration.passed, false);
+  assert.match(missingDeclaration.error, /Expected outputs:[\s\S]*dangling-ref/u);
+});

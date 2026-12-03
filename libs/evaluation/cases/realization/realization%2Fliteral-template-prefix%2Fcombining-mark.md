@@ -1,0 +1,29 @@
+---
+id: "realization/literal-template-prefix/combining-mark"
+stage: "realization"
+family: "literal-template-prefix"
+origin: "synthetic:declared template structure and exact literal interpolation"
+status: "quiescent"
+variants: [{"name":"Exact rendered text","mode":"exact"}]
+---
+
+## Context
+
+```sop
+@template cnl.template status=unsupported pattern="Seen: {text}"
+```
+
+## Request
+
+```sop
+@turn turn.input text="café"
+@render cnl.render input=$turn input=$template
+```
+
+## Result
+
+### Variant 1
+
+```sop
+@reply chat.reply result=unsupported source=$turn template=$template text="Seen: café"
+```

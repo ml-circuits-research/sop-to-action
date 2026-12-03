@@ -32,9 +32,9 @@ example('result_to_reply', 'no-explicit-role-uses-plain-composition', frame(),
 example('result_to_reply', 'explicit-role-passed-to-outer-template', frame(' role="a hero"'),
   expectedCompose + ' template=$story.role field.actor="Mira" field.role="a hero"');
 example('result_to_reply', 'unreachable-uses-scoped-refusal', frame('', 'state_unreachable'),
-  '@request cnl.render input=$result input=$story.unreachable');
+  '@render cnl.render input=$result input=$story.unreachable');
 example('result_to_reply', 'no-verified-events-uses-invalid-refusal', frame('', 'state_found', false),
-  '@request cnl.render input=$result input=$story.invalid');
+  '@render cnl.render input=$result input=$story.invalid');
 
 const fragments = wires(
   '@fragment.one cnl.fragment group=$result source=$part.one template=$wording.one position=1 field.actor="Mira" field.entity="the fox cub"',

@@ -1,0 +1,40 @@
+---
+id: "syntax_to_plan/artifact-revision/named-selector-cannot-authorize-pronoun"
+stage: "syntax_to_plan"
+family: "artifact-revision"
+origin: "eval/stages/artifact-revision-cases.mjs#syntax_to_plan/artifact-revision/named-selector-cannot-authorize-pronoun"
+inputOrder: ["turn","directive","object","head","context","sem.forms.1","m","story","revision-form","request","target","candidate","reference","names"]
+variants: [{"name":"Expected output","mode":"pattern"}]
+---
+
+## Context
+
+```sop
+@context turn.context number=5
+@story session.artifact kind=story turn=4 reply_id="delivered" evidence_id="verified" text="Rain fell. The nest stayed dry."
+```
+
+## Request
+
+```sop
+@turn turn.input text="Shorten it."
+@directive syntax.clause form=imperative verb="Shorten" complement=$object
+@object syntax.nominal head="it"
+@head turn.lexical_span turn=$turn source=$object field=head occurrence=1 first=1 last=1 start=8 end=10 text="it"
+@sem.forms.1 sem.reference_form field=head role=referent resolution=description_focus token="it"
+@m sem.mention turn=$turn nominal=$object span=$head form=$sem.forms.1 role=referent token="it"
+@revision-form sem.artifact_revision_form verb="shorten" operation=shorten
+@request sem.artifact_request turn=$turn source=$directive object=$object form=$revision-form operation=shorten
+@target sem.artifact_target span=$head match=any selector=$names request=$request
+@candidate sem.artifact_candidate turn=$turn context=$context target=$target artifact=$story
+@reference sem.artifact_reference turn=$turn context=$context target=$target candidate=$candidate artifact=$story
+@names sem.artifact_name name=reply match=any
+```
+
+## Result
+
+### Variant 1
+
+```sop
+# empty
+```

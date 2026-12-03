@@ -6,7 +6,7 @@ import { parseGraphRules } from '../../src/core/graph-rules.mjs';
 import { attrFirst, parseSop } from '../../src/core/sop.mjs';
 import { compileWireProgram } from '../../src/runtime/program.mjs';
 import { cases } from './cases.mjs';
-import { runStageCase } from './run.mjs';
+import { createStageCaseRunner } from './run.mjs';
 
 const knowledge = new URL('../../knowledge/', import.meta.url);
 const destination = new URL('../../docs/layer-coverage.md', import.meta.url);
@@ -117,7 +117,7 @@ function countFamily(group, fixture, result) {
   if (result.expectedStatus !== 'quiescent') group.interrupted++;
 }
 
-function layerRow(compiled, fixtures) {
+function layerRow(compiled, fixtures, runStageCase) {
   const { stage, defaults, registry, limits, fingerprint } = compiled;
   const configured = declarations(stage, registry);
   const measurements = new Map(configured.map(({ id }) => [id, newMeasurement()]));
@@ -174,7 +174,11 @@ export function buildLayerCoverage(fixtures = cases) {
   for (const fixture of fixtures) {
     if (!stages.has(fixture.stage)) throw new Error(`Unknown fixture stage ${fixture.stage}`);
   }
-  return { layers: program.map((compiled) => layerRow(compiled, fixtures.filter(({ stage }) => stage === compiled.stage.name))) };
+  const runStageCase = createStageCaseRunner();
+  return {
+    layers: program.map(compiled => layerRow(compiled,
+      fixtures.filter(({ stage }) => stage === compiled.stage.name), runStageCase)),
+  };
 }
 
 const code = (value) => '`' + value + '`';

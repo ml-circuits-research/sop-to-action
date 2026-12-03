@@ -1,0 +1,48 @@
+---
+id: "syntax_to_plan/answer-obligation/mixed-property-with-conflicting-owner-witness-remains-unresolved"
+stage: "syntax_to_plan"
+family: "answer-obligation"
+origin: "eval/stages/answer-obligation-cases.mjs#syntax_to_plan/answer-obligation/mixed-property-with-conflicting-owner-witness-remains-unresolved"
+variants: [{"name":"Expected output","mode":"pattern"}]
+---
+
+## Context
+
+```sop
+# empty
+```
+
+## Request
+
+```sop
+@turn turn.input text="What is the capital of France? Answer with one word."
+@what syntax.nominal head="What"
+@content syntax.clause form=interrogative verb="is" subject=$capital complement=$what
+@capital syntax.nominal head="capital" dependent="the"
+@of syntax.relation from=$capital to=$mixed marker="of"
+@mixed syntax.nominal head="France? Answer"
+@with syntax.relation from=$mixed to=$unit marker="with"
+@unit syntax.nominal head="word" dependent="one"
+@turn.span.1 turn.lexical_span turn=$turn source=$what field=head occurrence=1 first=0 last=0 start=0 last_start=0 end=4 text="What"
+@turn.span.2 turn.lexical_span turn=$turn source=$content field=verb occurrence=1 first=1 last=1 start=5 last_start=5 end=7 text="is"
+@turn.span.3 turn.lexical_span turn=$turn source=$capital field=head occurrence=1 first=3 last=3 start=12 last_start=12 end=19 text="capital"
+@turn.span.4 turn.lexical_span turn=$turn source=$capital field=dependent occurrence=1 first=2 last=2 start=8 last_start=8 end=11 text="the"
+@turn.span.5 turn.lexical_span turn=$turn source=$of field=marker occurrence=1 first=4 last=4 start=20 last_start=20 end=22 text="of"
+@turn.span.6 turn.lexical_span turn=$turn source=$mixed field=head occurrence=1 first=5 last=6 start=23 last_start=31 penultimate_end=29 end=37 text="France? Answer"
+@turn.span.7 turn.lexical_span turn=$turn source=$with field=marker occurrence=1 first=7 last=7 start=38 last_start=38 end=42 text="with"
+@turn.span.8 turn.lexical_span turn=$turn source=$unit field=head occurrence=1 first=9 last=9 start=47 last_start=47 end=51 text="word"
+@turn.span.9 turn.lexical_span turn=$turn source=$unit field=dependent occurrence=1 first=8 last=8 start=43 last_start=43 end=46 text="one"
+@surface sem.surface_relation turn=$turn edge=$with parser_owner=$mixed surface_owner=$mixed target=$unit owner_span=$turn.span.6 marker_span=$turn.span.7 target_span=$turn.span.9 policy=$surface.answer mode=written
+@obligation sem.answer_obligation turn=$turn owner=$mixed nominal=$unit boundary=$turn.span.6 split=31 token="Answer" relation=$with surface_relation=$surface kind=$answer.kind.word policy=$answer.policy span=$turn.span.6 span=$turn.span.7 span=$turn.span.9 span=$turn.span.8
+@request tool.request_region turn=$turn owner=$mixed boundary=$turn.span.6 split=31 boundary_token="Answer" side=before policy=$answer.region.punctuation tail=$turn.span.6 tail=$turn.span.7 tail=$turn.span.9 tail=$turn.span.8 input=$turn input=$turn.span.6 input=$mixed input=$answer.region.punctuation input=$turn.span.7 input=$turn.span.9 input=$turn.span.8
+@receipt.request exec.receipt scope=syntax_to_semantics operation=tool.request_region activation=request writes=region
+@region tool.request_region_result query=$request turn=$turn owner=$mixed boundary=$turn.span.6 status=verified start=0 end=31 text="What is the capital of France? "
+```
+
+## Result
+
+### Variant 1
+
+```sop
+# empty
+```

@@ -1,0 +1,43 @@
+---
+id: "effect_verification/lookup-result-projection/bare-output-preserves-line-breaks"
+stage: "effect_verification"
+family: "lookup-result-projection"
+origin: "independent contract fixture: lookup-result-projection"
+variants: [{"name":"Expected output","mode":"pattern"}]
+---
+
+## Context
+
+```sop
+# empty
+```
+
+## Request
+
+```sop
+@turn turn.input text="What is Alder Harbor? Answer with only the result."
+@q syntax.clause form=interrogative verb="is" subject=$what complement=$subject
+@what syntax.nominal head="What"
+@subject syntax.nominal head="Alder Harbor"
+@answer syntax.clause form=imperative verb="Answer"
+@edge syntax.relation from=$answer to=$form marker="with"
+@form syntax.nominal head="result" dependent="only" dependent="the"
+@content.verb turn.lexical_span turn=$turn source=$q field=verb occurrence=1 first=1 last=1 start=5 end=7 text="is"
+@answer.verb turn.lexical_span turn=$turn source=$answer field=verb occurrence=1 first=4 last=4 start=22 end=28 text="Answer"
+@obligation sem.answer_obligation turn=$turn owner=$answer nominal=$form relation=$edge boundary=$answer.verb split=22 token="Answer" kind=$answer.kind.result policy=$answer.policy span=$answer.verb
+@request tool.request_region turn=$turn owner=$answer boundary=$answer.verb split=22 side=before policy=$answer.region.punctuation input=$turn input=$answer input=$answer.verb input=$answer.region.punctuation
+@region tool.request_region_result query=$request turn=$turn owner=$answer boundary=$answer.verb status=verified start=0 end=22 text="What is Alder Harbor? "
+@scope ground.answer_scope turn=$turn obligation=$obligation kind=$answer.kind.result region=$region clause=$q content_span=$content.verb nominal=$form presentation_clause=$answer presentation_relation=$edge
+@goal plan.goal source=$q relation=description label="Alder Harbor"
+@method plan.method operation=lookup limit=3
+@step plan.step goal=$goal method=$method operation=lookup limit=3 relation=description label="Alder Harbor"
+@source tool.result step=$step status=found relation=description label="Alder Harbor" value="Alder\nHarbor"
+```
+
+## Result
+
+### Variant 1
+
+```sop
+@projection tool.answer_projection_result source=$source status=verified value="Alder\nHarbor"
+```
